@@ -13,7 +13,7 @@
   import type { GroupElement, MapColorKey, MapSpec } from '../types'
   import type { MapVehicle } from '../types-map'
   import { OpError } from '@gladoffice/platform/op-catalog'
-  import { applyMapOp, type MapOp } from '../agent/map-ops'
+  import { applyMapOp, MapNameError, type MapOp } from '../agent/map-ops'
   import { fetchGeo, loadGeo } from '../agent/map-context'
   import { mapColors, projectionOf, type GeoData } from './build'
 
@@ -51,7 +51,13 @@
       if (offPage) toast(t('The map reaches off the page; move or resize it'))
       return true
     } catch (error) {
-      if (error instanceof OpError) toast(error.message)
+      if (error instanceof MapNameError)
+        toast(
+          error.kind === 'repeated'
+            ? t('The map already has {name}', { name: error.name })
+            : t('No city or country called {name} in the map data', { name: error.name }),
+        )
+      else if (error instanceof OpError) toast(error.message)
       else failed()
       return false
     } finally {

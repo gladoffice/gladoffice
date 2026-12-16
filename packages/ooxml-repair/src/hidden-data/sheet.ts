@@ -174,7 +174,10 @@ const personLists = (pkg: Pkg) => pkg.targets(pkg.main, 'person')
 /** The people of threaded comments, listed when no comment is left to name them. */
 const people = (pkg: Pkg) =>
   personLists(pkg).flatMap((p) =>
-    named(pkg.xml(p), 'person').map((el) => `person: ${decode(attr(el, 'displayName') ?? '')}`),
+    named(pkg.xml(p), 'person').map((el) => ({
+      field: 'person' as const,
+      text: decode(attr(el, 'displayName') ?? ''),
+    })),
   )
 
 export const sheetComments: Handler = {
@@ -355,6 +358,91 @@ function hiddenCells(pkg: Pkg): { sheet: Sheet; root: El; cells: { el: El; ref: 
   })
 }
 
+const TABLE_FORMULAS = ['calculatedColumnFormula', 'totalsRowFormula']
+/** a table's old column names (lower case) to their new ones */
+type Renamed = { table: string; names: Map<string, string> }
+
+const letters = (n: number): string =>
+  (n > 26 ? letters(Math.floor((n - 1) / 26)) : '') + String.fromCharCode(65 + ((n - 1) % 26))
+
+/**
+ * Excel repairs a table whose header cell and column name differ, so a header in an emptied
+ * cell is renamed as Excel names a new column, by its place (`Column4`, made unique); the
+ * column's calculated and totals-row formulas and label go with its cells. Returns the new
+ * header text by cell; each table's renames are added to `tables`.
+ */
+function renameHeaders(
+  pkg: Pkg,
+  sheet: Sheet,
+  emptied: Map<string, El>,
+  tables: Renamed[],
+): Map<El, string> {
+  const headers = new Map<El, string>()
+  for (const part of pkg.targets(sheet.part, 'table')) {
+    const table = pkg.xml(part)
+    if (!table || attr(table, 'headerRowCount') === '0') continue
+    const start = cellAt((attr(table, 'ref') ?? '').split(':')[0])
+    if (!start) continue
+    const columns = named(table, 'tableColumn')
+    const taken = new Set(columns.map((c) => decode(attr(c, 'name') ?? '').toLowerCase()))
+    const names = new Map<string, string>()
+    columns.forEach((column, i) => {
+      const cell = emptied.get(`${letters(start.col + i)}${start.row}`)
+      if (!cell) return
+      let name = `Column${i + 1}`
+      for (let k = 2; taken.has(name.toLowerCase()); k++) name = `Column${i + 1} ${k}`
+      taken.add(name.toLowerCase())
+      names.set(decode(attr(column, 'name') ?? '').toLowerCase(), name)
+      setAttr(column, 'name', name)
+      removeAttr(column, 'totalsRowLabel')
+      removeAttr(column, 'totalsRowFunction')
+      for (const f of children(column).filter((k) => TABLE_FORMULAS.includes(localName(k))))
+        removeEl(f)
+      headers.set(cell, name)
+    })
+    // formulas name a table by its displayName
+    const display = decode(attr(table, 'displayName') ?? attr(table, 'name') ?? '')
+    if (names.size) tables.push({ table: display, names })
+  }
+  return headers
+}
+
+/** The end of the bracket opened at `at`, past `'`-escaped characters; -1 when it never closes. */
+function closing(s: string, at: number): number {
+  let depth = 0
+  for (let i = at; i < s.length; i++) {
+    if (s[i] === "'") i++
+    else if (s[i] === '[') depth++
+    else if (s[i] === ']' && --depth === 0) return i
+  }
+  return -1
+}
+
+/** Structured references to the renamed columns (`Staff[Salary]`, `Staff[[#This Row],[Salary]]`). */
+function renameColumns(formula: string, { table, names }: Renamed): string {
+  const escaped = table.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const swap = (name: string) => names.get(name.replace(/'(.)/g, '$1').toLowerCase()) ?? name
+  return outsideStrings(formula, (part) => {
+    const start = new RegExp(`(?<![\\w.À-￿])${escaped}\\[`, 'gi')
+    let out = ''
+    let from = 0
+    for (let m; (m = start.exec(part));) {
+      const open = m.index + m[0].length - 1
+      const end = closing(part, open)
+      if (end < 0) break
+      const inner = part.slice(open + 1, end)
+      out +=
+        part.slice(from, open + 1) +
+        (inner.startsWith('[')
+          ? inner.replace(/\[((?:'.|[^\]'])*)\]/g, (_, name: string) => `[${swap(name)}]`)
+          : swap(inner)) +
+        ']'
+      from = start.lastIndex = end + 1
+    }
+    return out + part.slice(from)
+  })
+}
+
 export const hiddenRowsColumns: Handler = {
   inspect(pkg) {
     return found(
@@ -363,7 +451,9 @@ export const hiddenRowsColumns: Handler = {
   },
   remove(pkg) {
     const strings = usedStrings(pkg)
-    for (const { root, cells } of hiddenCells(pkg)) {
+    const tables: Renamed[] = []
+    for (const { sheet, root, cells } of hiddenCells(pkg)) {
+      const headers = renameHeaders(pkg, sheet, new Map(cells.map((c) => [c.ref, c.el])), tables)
       dropFormulas(
         root,
         cells.flatMap(({ el }) => children(el).filter((k) => localName(k) === 'f')),
@@ -385,12 +475,20 @@ export const hiddenRowsColumns: Handler = {
         const keep = ['r', 's'].map((a) =>
           attr(el, a) === undefined ? '' : ` ${a}="${attr(el, a)}"`,
         )
-        el.open = `<${tag}${keep.join('')}/>`
-        el.close = ''
-        el.kids = []
+        const header = headers.get(el)
+        const p = tag.includes(':') ? `${tag.split(':')[0]}:` : ''
+        el.open = `<${tag}${keep.join('')}${header ? ' t="inlineStr">' : '/>'}`
+        el.close = header ? `</${tag}>` : ''
+        el.kids = header ? [`<${p}is><${p}t>${header}</${p}t></${p}is>`] : []
         touch(el)
       }
     }
+    if (tables.length)
+      for (const part of pkg
+        .parts()
+        .filter((p) => /^xl\/(worksheets|charts|tables)\/[^/]+\.xml$/.test(p) || p === pkg.main))
+        for (const el of named(pkg.xml(part), ...FORMULAS, ...TABLE_FORMULAS, 'definedName'))
+          rewrite(el, (f) => tables.reduce((out, t) => renameColumns(out, t), f))
     dropCaches(pkg)
     blankStrings(pkg, strings)
     dropCalcChain(pkg)

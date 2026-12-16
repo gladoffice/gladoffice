@@ -3403,4 +3403,7 @@ export default {
   'Zoom to a country or place': 'किसी देश या स्थान पर ज़ूम करें',
   'The map reaches off the page; move or resize it':
     'मैप का कुछ हिस्सा पेज से बाहर है; मैप को खिसकाएँ या उसका आकार बदलें',
+  'The map already has {name}': 'The map already has {name}',
+  'No city or country called {name} in the map data':
+    'No city or country called {name} in the map data',
 } satisfies Record<keyof typeof en, string>

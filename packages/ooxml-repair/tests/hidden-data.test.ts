@@ -3,11 +3,13 @@
 import { describe, expect, it } from 'vitest'
 import { strFromU8, unzipSync } from 'fflate'
 import {
-  inspectHiddenData,
+  inspectHiddenData as inspectItems,
+  itemText,
   removeHiddenData,
   type HiddenCategory,
   type Kind,
 } from '../src/hidden-data/index'
+import { short } from '../src/hidden-data/pkg'
 import {
   newProblems,
   validateOoxml,
@@ -22,6 +24,9 @@ import {
   plainPhoto,
 } from './hidden-fixtures'
 
+/** the findings with their items as the CLI prints them */
+const inspectHiddenData = async (bytes: Uint8Array, kind: Kind) =>
+  (await inspectItems(bytes, kind)).map((f) => ({ ...f, items: f.items.map(itemText) }))
 const ids = async (bytes: Uint8Array, kind: Kind) =>
   (await inspectHiddenData(bytes, kind)).map((f) => f.category)
 const parts = (bytes: Uint8Array) => unzipSync(bytes)
@@ -117,6 +122,32 @@ describe('inspect', () => {
     expect(get('hidden-slides')).toMatchObject({ count: 1, items: ['slide 2: Hidden secret'] })
     expect(get('notes').count).toBe(2)
     expect(get('comments').count).toBe(2)
+  })
+
+  it("an item's field and slide are data, said in the interface language", async () => {
+    const docx = await inspectItems(hiddenDocx(), 'docx')
+    const items = (id: HiddenCategory) => docx.find((f) => f.category === id)!.items
+    expect(items('properties')).toEqual(
+      expect.arrayContaining([
+        { field: 'author', text: 'Jane Doe' },
+        { field: 'last-modified-by', text: 'John Roe' },
+        { text: 'Client: Contoso' },
+      ]),
+    )
+    expect(items('personal-info')).toEqual(
+      expect.arrayContaining([{ field: 'variable', text: 'ClientName' }]),
+    )
+    const pptx = await inspectItems(hiddenPptx(), 'pptx')
+    expect(pptx.find((f) => f.category === 'hidden-slides')!.items).toEqual([
+      { slide: 2, text: 'Hidden secret' },
+    ])
+    expect(itemText({ slide: 1, text: '', pictures: true })).toBe('slide 1: (picture)')
+  })
+
+  it('an item is cut at 60 characters as the CLI prints it, its label counted', () => {
+    const [item] = short([{ field: 'last-modified-by', text: 'x'.repeat(80) }])
+    expect(itemText(item!)).toBe(`last modified by: ${'x'.repeat(41)}…`)
+    expect(itemText(item!)).toHaveLength(60)
   })
 
   it('a clean file has no categories', async () => {

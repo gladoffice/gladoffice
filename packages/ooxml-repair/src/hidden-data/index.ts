@@ -21,8 +21,11 @@ export {
   HIDDEN_DATA_DEFAULTS,
   HIDDEN_DATA_DELETES_CONTENT,
   isHiddenCategory,
+  itemText,
   type HiddenCategory,
   type HiddenFinding,
+  type HiddenItem,
+  type HiddenItemField,
   type Kind,
 } from './types'
 export { jpegOrientation, jpegUpright } from './jpeg'

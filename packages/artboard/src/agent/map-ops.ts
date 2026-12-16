@@ -213,9 +213,20 @@ export type MapOp = {
 }[keyof typeof MAP_OP_SCHEMAS]
 export const MAP_OPS = Object.keys(MAP_OP_SCHEMAS) as (keyof typeof MAP_OP_SCHEMAS)[]
 
+/** A name the map data lacks, or a place the map has already: the panel says it in its own words. */
+export class MapNameError extends OpError {
+  constructor(
+    message: string,
+    readonly kind: 'unknown' | 'repeated',
+    readonly name: string,
+  ) {
+    super(message)
+  }
+}
+
 const country = (geo: GeoData, name: string) => {
   const found = findCountry(geo.countries, name)
-  if (!found) throw new OpError(`No country called "${name}" in the map data`)
+  if (!found) throw new MapNameError(`No country called "${name}" in the map data`, 'unknown', name)
   return found
 }
 
@@ -255,7 +266,12 @@ function mapOf(doc: ArtboardDocument, id: string): GroupElement & { map: MapSpec
 
 function lookUp(geo: GeoData, name: string) {
   const found = findPlace(geo.places, geo.countries, name)
-  if (!found) throw new OpError(`No place called "${name}" in the map data; give lat and lon`)
+  if (!found)
+    throw new MapNameError(
+      `No place called "${name}" in the map data; give lat and lon`,
+      'unknown',
+      name,
+    )
   return { name: found.name, lat: found.lat, lon: found.lon }
 }
 
@@ -323,12 +339,12 @@ export function applyMapOp(doc: ArtboardDocument, op: MapOp, context: OpContext)
     case 'addMapPlace': {
       if ((op.lat === undefined) !== (op.lon === undefined))
         throw new OpError('give lat and lon together, or neither to look the name up')
-      if (map.places?.some((p) => p.name === op.name))
-        throw new OpError(`the map has a place called "${op.name}" already`)
+      const repeated = (name: string) =>
+        new MapNameError(`the map has a place called "${name}" already`, 'repeated', name)
+      if (map.places?.some((p) => p.name === op.name)) throw repeated(op.name)
       found =
         op.lat !== undefined ? { name: op.name, lat: op.lat, lon: op.lon! } : lookUp(geo, op.name)
-      if (map.places?.some((p) => p.name === found!.name))
-        throw new OpError(`the map has a place called "${found.name}" already`)
+      if (map.places?.some((p) => p.name === found!.name)) throw repeated(found.name)
       ;(map.places ??= []).push(found)
       break
     }

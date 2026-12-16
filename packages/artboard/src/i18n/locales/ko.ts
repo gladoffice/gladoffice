@@ -3390,4 +3390,7 @@ export default {
   'Zoom to a country or place': '국가 또는 장소 확대',
   'The map reaches off the page; move or resize it':
     '지도의 일부가 페이지 밖에 있습니다. 지도를 이동하거나 크기를 조정하세요',
+  'The map already has {name}': 'The map already has {name}',
+  'No city or country called {name} in the map data':
+    'No city or country called {name} in the map data',
 } satisfies Record<keyof typeof en, string>

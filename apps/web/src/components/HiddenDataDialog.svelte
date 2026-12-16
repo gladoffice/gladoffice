@@ -11,6 +11,8 @@
     removeHiddenData,
     type HiddenCategory,
     type HiddenFinding,
+    type HiddenItem,
+    type HiddenItemField,
   } from '@gladoffice/ooxml-repair/hidden-data'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import type { ShellKey } from '../i18n/en'
@@ -35,6 +37,30 @@
     'picture-metadata': 'hiddenDataPictureMetadata',
     'external-links': 'hiddenDataExternalLinks',
     macros: 'hiddenDataMacros',
+  }
+  const FIELDS: Record<HiddenItemField, ShellKey> = {
+    author: 'hiddenDataItemAuthor',
+    'last-modified-by': 'hiddenDataItemLastModifiedBy',
+    title: 'hiddenDataItemTitle',
+    subject: 'hiddenDataItemSubject',
+    keywords: 'hiddenDataItemKeywords',
+    description: 'hiddenDataItemDescription',
+    category: 'hiddenDataItemCategory',
+    status: 'hiddenDataItemStatus',
+    'last-printed': 'hiddenDataItemLastPrinted',
+    company: 'hiddenDataItemCompany',
+    manager: 'hiddenDataItemManager',
+    'hyperlink-base': 'hiddenDataItemHyperlinkBase',
+    variable: 'hiddenDataItemVariable',
+    template: 'hiddenDataItemTemplate',
+    person: 'hiddenDataItemPerson',
+  }
+  const itemLabel = (item: HiddenItem): string => {
+    if (item.slide !== undefined)
+      return item.pictures
+        ? t('hiddenDataItemSlidePictures', { n: count.format(item.slide) })
+        : t('hiddenDataItemSlide', { n: count.format(item.slide), value: item.text })
+    return item.field ? t(FIELDS[item.field], { value: item.text }) : item.text
   }
 
   let dialog = $state<HTMLDialogElement>()
@@ -152,7 +178,7 @@
             {#if finding.items.length}
               <ul class="hidden-data-items">
                 {#each finding.items as item, index (index)}
-                  <li>{item}</li>
+                  <li>{itemLabel(item)}</li>
                 {/each}
               </ul>
             {/if}

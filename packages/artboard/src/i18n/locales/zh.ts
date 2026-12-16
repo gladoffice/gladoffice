@@ -3286,4 +3286,7 @@ export default {
   'Ship|map vehicle': '轮船',
   'Zoom to a country or place': '缩放至国家或地点',
   'The map reaches off the page; move or resize it': '地图超出页面范围，请移动地图或调整其尺寸',
+  'The map already has {name}': 'The map already has {name}',
+  'No city or country called {name} in the map data':
+    'No city or country called {name} in the map data',
 } satisfies Record<keyof typeof en, string>

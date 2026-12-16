@@ -3397,4 +3397,7 @@ export default {
   'Zoom to a country or place': 'Phóng to một quốc gia hoặc địa điểm',
   'The map reaches off the page; move or resize it':
     'Một phần bản đồ nằm ngoài trang; hãy dịch chuyển hoặc đổi kích thước bản đồ',
+  'The map already has {name}': 'The map already has {name}',
+  'No city or country called {name} in the map data':
+    'No city or country called {name} in the map data',
 } satisfies Record<keyof typeof en, string>

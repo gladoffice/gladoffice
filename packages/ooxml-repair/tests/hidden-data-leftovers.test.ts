@@ -3,7 +3,12 @@
 // Acceptance): each test unzips the result and searches every part.
 import { describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync } from 'fflate'
-import { inspectHiddenData, removeHiddenData } from '../src/hidden-data/index'
+import {
+  inspectHiddenData as inspectItems,
+  itemText,
+  removeHiddenData,
+  type Kind,
+} from '../src/hidden-data/index'
 import {
   HEAD,
   X,
@@ -17,6 +22,10 @@ import {
   zip,
   type Files,
 } from './hidden-fixtures'
+
+/** the findings with their items as the CLI prints them */
+const inspectHiddenData = async (bytes: Uint8Array, kind: Kind) =>
+  (await inspectItems(bytes, kind)).map((f) => ({ ...f, items: f.items.map(itemText) }))
 
 const O = 'application/vnd.openxmlformats-officedocument.'
 const latin = (b: Uint8Array) => {
@@ -307,6 +316,9 @@ function xlsx(
       ...(extra['xl/externalLinks/externalLink1.xml']
         ? { 'xl/externalLinks/externalLink1.xml': `${O}spreadsheetml.externalLink+xml` }
         : {}),
+      ...(extra['xl/tables/table1.xml']
+        ? { 'xl/tables/table1.xml': `${O}spreadsheetml.table+xml` }
+        : {}),
     }),
     '_rels/.rels': rels([['rId1', 'officeDocument', 'xl/workbook.xml']]),
     'xl/workbook.xml': `${HEAD}<workbook ${X}><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sheets
@@ -464,6 +476,55 @@ describe('Excel', () => {
     expect(sheet).toContain('<c r="A1"/>')
     expect(sheet).toContain('<c r="A2"><f>B2*2</f></c>')
     expect(sheet).toContain('<c r="A3"><f>B3*2</f></c>')
+  })
+
+  it("a hidden table column's header is renamed everywhere it was written", async () => {
+    const head = (ref: string, text: string) =>
+      `<c r="${ref}" t="inlineStr"><is><t>${text}</t></is></c>`
+    const source = xlsx(
+      [
+        {
+          name: 'Pay',
+          xml:
+            '<cols><col min="4" max="5" width="0" hidden="1" customWidth="1"/></cols>' +
+            rows(
+              head('A1', 'Name') +
+                head('B1', 'Column4') +
+                head('C1', 'Total') +
+                head('D1', 'Salary') +
+                head('E1', 'Bonus [%]') +
+                '<c r="F1"><f>SUM(Staff[Salary],Staff[Bonus \'[%\']])</f><v>330</v></c>',
+              head('A2', 'Ann') +
+                '<c r="C2"><f>Staff[[#This Row],[Salary]]*2</f><v>200</v></c><c r="D2"><v>100</v></c><c r="E2"><v>10</v></c>',
+            ) +
+            '<tableParts count="1"><tablePart r:id="rId1"/></tableParts>',
+          rels: [['rId1', 'table', '../tables/table1.xml']],
+        },
+      ],
+      {
+        'xl/tables/table1.xml': `${HEAD}<table ${X} id="1" name="Staff" displayName="Staff" ref="A1:E2" totalsRowShown="0"><autoFilter ref="A1:E2"/><tableColumns count="5"><tableColumn id="1" name="Name"/><tableColumn id="2" name="Column4"/><tableColumn id="3" name="Total"><calculatedColumnFormula>Staff[[#This Row],[Salary]]*2</calculatedColumnFormula></tableColumn><tableColumn id="4" name="Salary" totalsRowLabel="Salary total"/><tableColumn id="5" name="Bonus [%]"><calculatedColumnFormula>Staff[[#This Row],[Salary]]/10</calculatedColumnFormula></tableColumn></tableColumns><tableStyleInfo name="TableStyleMedium2"/></table>`,
+      },
+      [],
+      '<definedNames><definedName name="Payroll">SUM(Staff[[#Data],[Salary]:[Bonus \'[%\']]])</definedName></definedNames>',
+    )
+    const out = await removeHiddenData(source, 'xlsx', ['hidden-rows-columns'])
+    expect(holding(out, 'Salary')).toEqual([])
+    expect(holding(out, 'Bonus')).toEqual([])
+    const sheet = text(out, 'xl/worksheets/sheet1.xml')!
+    // Column4 is taken by a visible column: the next free name
+    expect(sheet).toContain(head('D1', 'Column4 2'))
+    expect(sheet).toContain(head('E1', 'Column5'))
+    expect(sheet).toContain('<f>SUM(Staff[Column4 2],Staff[Column5])</f>')
+    expect(sheet).toContain('<f>Staff[[#This Row],[Column4 2]]*2</f>')
+    const table = text(out, 'xl/tables/table1.xml')!
+    expect(table).toContain('<tableColumn id="4" name="Column4 2"/>')
+    expect(table).toContain('<tableColumn id="5" name="Column5"></tableColumn>')
+    expect(table).toContain(
+      '<calculatedColumnFormula>Staff[[#This Row],[Column4 2]]*2</calculatedColumnFormula>',
+    )
+    expect(text(out, 'xl/workbook.xml')).toContain(
+      '<definedName name="Payroll">SUM(Staff[[#Data],[Column4 2]:[Column5]])</definedName>',
+    )
   })
 
   it('a table reference is no external link', async () => {
