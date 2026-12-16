@@ -112,6 +112,23 @@ test('a new file says Apache-2.0; a template may say MIT, third-party code its o
   )
 })
 
+test('a new file with a licence GladOffice does not accept fails', () => {
+  const header = (licence, copyright = '') =>
+    `// SPDX-License-Identifier: ${licence}\n${copyright}${upstream}`
+  const third = '// Copyright (c) Someone Else\n'
+  for (const refused of ['GPL-3.0-only', 'LGPL-2.1-or-later', 'AGPL-3.0', 'MPL-2.0', 'Custom'])
+    for (const path of ['b.ts', 'packages/templates/src/b.ts'])
+      assert.match(
+        problemOf(path, header(refused, third), undefined),
+        new RegExp(`new file that says ${refused}, a licence GladOffice does not accept`),
+      )
+  assert.equal(problemOf('b.ts', header('BSD-3-Clause', third), undefined), '')
+  assert.match(
+    problemOf('b.ts', header('BSD-3-Clause'), undefined),
+    /says BSD-3-Clause, not Apache-2\.0/,
+  )
+})
+
 test('vendored code, generated output and data are not checked', () => {
   assert.equal(isChecked('apps/x/src/vendor/lucide/icons.ts'), false)
   assert.equal(isChecked('packages/x/generated/a.ts'), false)

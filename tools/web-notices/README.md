@@ -24,14 +24,18 @@ The command-line equivalent, after a successful web build, is:
 
 ```sh
 node tools/gen-web-notices.mjs --root . --graph dist/gladoffice-build.json \
-  --dist dist --fonts packages/fonts/hosted --cutout --output THIRD-PARTY-NOTICES.txt
+  --dist dist --fonts packages/fonts/hosted --cutout --speech --content-site \
+  --dictionaries --output THIRD-PARTY-NOTICES.txt
 node --test tools/web-notices/tests/generator.test.mjs
 ```
 
-`--fonts` matches the build's hosted-font inventory even when those files are served
-from `dist-font` rather than the main `dist`. Keep it when regenerating the root notice,
-and `--cutout` too: the build lists Remove Background's runtime and model (`cutout: true`),
-so without it the root copy misses onnxruntime-web.
+The flags are the build's options (`apps/web/config/licenses-output.ts`), one for one: keep
+every one the build passes when regenerating the root notice, or the root copy misses what
+the build ships. `--fonts` matches the build's hosted-font inventory even when those files
+are served from `dist-font` rather than the main `dist`; `--cutout` adds Remove Background's
+runtime and models (onnxruntime-web), `--speech` the speech model, voices and G2P data,
+`--content-site` lottie-web in the content origin's Lottie page, and `--dictionaries` the
+desktop app's spelling dictionaries (a build with a font site serves them).
 
 A malformed/empty graph, unresolvable package, missing full license, unreviewed
 font binary, or unavailable Cargo source is a build error. Output is replaced
@@ -72,6 +76,92 @@ Copied assets that no module imports are found by their emitted file name and br
 their package: `pdfjs/` files (PDF.js), `harfbuzz-subset*.wasm` (harfbuzzjs 1.5.0 with
 its native engine notices) and fonts (a content-hashed `RareHan.ttf-<hash>.gz` counts
 as a font file). A new copied binary needs the same treatment.
+
+## Bundles that carry other packages
+
+A package's prebuilt file can carry other packages' code (SVGO's browser build, Tesseract's
+worker), which the module graph never sees. For every file of the graph inside an npm
+package:
+
+- a source map beside it (`<file>.map`) names the packages it was built from (its `sources`
+  under `node_modules/<name>/`): each is listed, as Node resolves it from the carrying
+  package, with its own licence files; one that is not installed fails the build;
+- the extracted-comments file beside it (`<file>.LICENSE.txt`, webpack's) is kept with the
+  carrying package's texts;
+- a prebuilt file without a source map has its packages listed in `provenance.json` ›
+  `embedded`, bound to the carrying package's version like a supplement (a new version
+  fails until reviewed). Each named package and the packages it depends on (its
+  `dependencies`, resolved from it) are listed. SVGO 4.1.0's `svgo.browser.js` carries
+  css-select, css-tree, css-what, csso and sax (its other dependencies, commander and
+  picocolors, belong to its command line).
+
+The CLI build's `THIRD-PARTY-LICENSES.txt` lists the same carried packages through the same
+code (`carriedPackages`, called by `thirdPartyLicenses` in `packages/cli/build.mjs`; `the
+licence list carries the packages inside a prebuilt bundle`, `packages/cli/tests/licences.test.ts`).
+
+The packages listed are the installed releases, which the carrying package's ranges allow;
+the carried copy may be another release of the same package under the same licence. A
+bundle that carries code which is no installed package keeps a reviewed supplement instead:
+without a source map (fontkit's ES build: Google's Brotli decoder, Node's string_decoder,
+base64-arraybuffer), or named by its source map and listed in `provenance.json` › `carried`
+for the carrying package's version, whose supplements hold their texts (@mermaid-js/parser
+1.2.1: langium, chevrotain and its three packages, chevrotain-allstar, the four
+vscode-languageserver-node packages and path-browserify; pdfjs-dist 6.2.108's legacy build:
+core-js 3.49.0). A source-map path's package is its innermost `node_modules/<name>/` (pnpm's
+`.pnpm/` folders skipped); html2canvas's map writes its dependencies' own sources as
+`node_modules/<name>/node_modules/src/`, which counts as `<name>`.
+
+Acceptance (`tests/generator.test.mjs`): `a bundle's source map brings in the packages it
+carries`, `a reviewed list names the packages inside a bundle without a source map`.
+
+## Derived source outside vendor/
+
+A module of the graph outside `node_modules/` whose header names another licence than
+Apache-2.0 (`SPDX-License-Identifier: Apache-2.0`) is third-party code GladOffice adapted, unless
+it is the template library's own MIT code (`packages/templates/`). Its header must carry
+the marker of a reviewed entry in `provenance.json` › `derived` (the upstream's name as the
+headers write it); the entry's saved licence text and the files that carry the marker are
+listed once per upstream, and a file without a known marker fails the build. The entries:
+Stirling PDF (`Stirling PDF contributors`: the PDF editor's text editing core and the
+helpers moved out of it; its `LICENSE` at commit `21b53c2`, whose MIT terms cover
+`frontend/editor/src/core/`) and Tiptap (`From @tiptap/core`: the Docs editor's copy of its
+stylesheet; the package's own Apache-2.0 `LICENSE`). Acceptance: `derived source in the graph
+brings in its upstream's licence; an unknown one fails`.
+
+## Rust toolchain
+
+The Rust standard-library notices come from the active `rustc`. Each shipped WASM built
+from a listed Cargo manifest names the compiler that built it (`rustc/<commit>/` in its
+panic paths); a binary built by another compiler than the active one fails the build, so
+its notices are always those of the toolchain that built it. CI pins that toolchain and
+keys the built-WASM cache on it (`.github/actions/wasm/action.yml`). Acceptance: `a WASM
+built by another rustc than the active one fails`.
+
+## Licences the Rust graphs may carry
+
+A crate's licence expression must offer at least one licence of the reviewed set (the
+spreadsheet engine's `deny.toml` list, plus ISC, MIT-0, NCSA, Unicode-DFS-2016,
+CDLA-Permissive-2.0, BlueOak-1.0.0 and MPL-2.0, whose source location the native notices
+print): `OR` takes the best branch, `AND` needs both, `/` reads as `OR`. The web build's
+WASM graphs and the desktop's native graph (`apps/desktop/scripts/native-notices.mjs`)
+both fail on any other (GPL, AGPL, LGPL alone…). Acceptance: `a crate licence outside the
+reviewed set fails`.
+
+## Licence files the asset groups need
+
+A group of independently licensed files names every legal file it needs: Remove
+Background's `LICENSE-U-2-Net` and `LICENSE-rembg.txt`, `LICENSE-Real-ESRGAN`, each model
+folder's own; speech's `LICENSE-kokoro.txt`, `en/LICENSE-cmudict.txt`,
+`zh/LICENSE-jieba.txt` and `zh/LICENSE-pypinyin.txt`. One missing fails the build, however
+long the others are. Acceptance: `each licence an asset group names must be there`.
+
+## Fonts with their own licence file
+
+A font entry in `font-provenance.json` may name its own `licenseFile` (a repository path),
+which replaces the generic OFL or Apache text: GladOffice Rare Han uses
+`apps/pdf/assets/fonts/Hanazono-LICENSE.txt` (the GlyphWiki Project's copyright, its
+reserved names, the Hanazono Font License and the OFL), Noto Sans its `NotoSans-OFL.txt`.
+Acceptance: `a font with its own licence file is listed with it`.
 
 ## Reviewed supplements
 
@@ -179,6 +269,18 @@ license identifiers for text:
 - `fastdom` 1.0.12, `ot-json1` 1.0.2, `ot-text-unicode` 4.0.0 and `unicount` 1.1.0:
   complete legal sections extracted verbatim from the exact installed README.
   Both source README and extracted license SHA-256 are recorded.
+- `@pdf-lib/fontkit` 1.1.1: its ES build carries Google's Brotli decoder (Apache-2.0,
+  `Copyright 2013 Google Inc.`), Node's string_decoder (MIT, Joyent) and base64-arraybuffer (MIT,
+  Niklas von Hertzen), none an installed package; their notices as the bundle writes them,
+  with the full Apache-2.0 and MIT texts, are kept in `fontkit-embedded-NOTICES.txt`.
+- `boolbase` 1.0.0 (inside SVGO) ships no licence file; its repository's ISC `LICENSE` by the
+  same author, added in 2015 for the terms the package declares, is kept.
+- `lazy-val` 1.0.5 (in the desktop main process, through electron-updater) declares MIT with
+  author Vladimir Krivosheev, and neither the package nor its repository has a licence file;
+  the MIT text with that holder is kept, saying so.
+- `pako` 1.0.11 and 2.1.0 declare `MIT AND Zlib` but ship only the MIT `LICENSE`; the Zlib
+  notice that heads their `lib/zlib/` files (Jean-loup Gailly and Mark Adler, Vitaly Puzrin
+  and Andrey Tupitsin) is kept in `pako-zlib-NOTICE.txt` for each.
 
 `ot-text-unicode` 4.0.0 has inconsistent upstream metadata: package.json says
 ISC, while the README labels its reproduced permission text MIT. The generated

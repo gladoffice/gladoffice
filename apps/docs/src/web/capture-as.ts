@@ -14,6 +14,7 @@ import {
   type DocsFormat,
 } from './docs-formats'
 import { encodeDocsAs, savedName } from './save-as'
+import { infoToSave, removesPersonalInfo } from '../renderer/doc-state'
 import type { createSession } from './shared'
 
 /** What the mount lends the capture; getters read its current state. */
@@ -64,11 +65,13 @@ export async function captureAs(
     // the encoder reads the document through one of these, once: the revision is read with
     // it; Info or styles read after it can only hold more (the safe direction)
     docx: async () => {
+      // the file's own bytes, unless the save would scrub them (they may still name the author)
       if (
         isDocsFamily(sourceFormat) &&
         session.file &&
         !mount.controller()!.hasUnsavedChanges &&
-        !mount.encryption()
+        !mount.encryption() &&
+        !removesPersonalInfo(mount.controller()!.fileCtxRef.current)
       ) {
         onSnapshot?.()
         return session.file.bytes
@@ -81,7 +84,7 @@ export async function captureAs(
       return document
     },
     styles: () => mount.controller()!.ribbonStyles,
-    info: () => mount.controller()!.fileCtxRef.current.docInfo ?? null,
+    info: () => infoToSave(mount.controller()!.fileCtxRef.current) ?? null,
     convert: (format, bytes) =>
       mount.convert(
         {

@@ -78,8 +78,32 @@
   /** what Clear all data could not clear (the desktop app names the file) */
   let clearAllError = $state('')
 
+  /** another window shows a document with unsaved work (its recovery copy would go too) */
+  let unsavedThere = $state(false)
+  /** why the other windows could not be asked: Clear all data stays refused */
+  let checkFailed = $state('')
+  const unsaved = () => hasUnsavedWork() || unsavedThere
+  const blocked = () => unsaved() || !!checkFailed
+  async function checkOtherWindows(): Promise<boolean> {
+    try {
+      const locks = await import('../lib/workspace/file-lock')
+      unsavedThere = await locks.unsavedInOtherWindows()
+      checkFailed = ''
+    } catch (error) {
+      checkFailed = t('storageUnavailable', {
+        error: error instanceof Error ? error.message : String(error),
+      })
+    }
+    return unsavedThere || !!checkFailed
+  }
+
+  async function toggleClearAll(): Promise<void> {
+    confirmClearAll = !confirmClearAll
+    if (confirmClearAll) await checkOtherWindows()
+  }
+
   async function clearEverything(): Promise<void> {
-    if (hasUnsavedWork()) return
+    if (hasUnsavedWork() || (await checkOtherWindows())) return
     clearAllError = ''
     try {
       await store.clearAll()
@@ -124,7 +148,7 @@
         aria-expanded={confirmClearAll}
         aria-controls="install-clear-all-confirm"
         aria-describedby={store.clearAllNote ? 'install-clear-all-note' : undefined}
-        onclick={() => (confirmClearAll = !confirmClearAll)}>{t('installClearAll')}</button
+        onclick={() => void toggleClearAll()}>{t('installClearAll')}</button
       >
       {#if store.clearAllNote}
         <p class="install-storage-note" id="install-clear-all-note">{store.clearAllNote}</p>
@@ -148,15 +172,17 @@
         <li>{t('installClearAllOffline')}</li>
       </ul>
       <p>{t('installClearAllKept')}</p>
-      {#if hasUnsavedWork()}
+      {#if unsaved()}
         <p class="install-danger-text" id="install-clear-all-unsaved">
           {t('installClearAllUnsaved')}
         </p>
+      {:else if checkFailed}
+        <p class="install-danger-text" id="install-clear-all-check-failed">{checkFailed}</p>
       {/if}
       <div class="install-panel-buttons">
         <button class="quiet-button" onclick={() => (confirmClearAll = false)}>{t('cancel')}</button
         >
-        {#if !hasUnsavedWork()}
+        {#if !blocked()}
           <button
             class="quiet-button danger-button"
             id="install-clear-all-confirm-button"

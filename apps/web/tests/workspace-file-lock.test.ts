@@ -57,6 +57,9 @@ interface Held {
 /** One profile's lock manager, shared by this window and the test's "other window". */
 class FakeLocks {
   held = new Map<string, Held>()
+  async query(): Promise<LockManagerSnapshot> {
+    return { held: [...this.held.keys()].map((name) => ({ name, mode: 'exclusive' })), pending: [] }
+  }
   request(name: string, options: LockOptions | Callback, given?: Callback): Promise<unknown> {
     const [settings, callback] =
       typeof options === 'function' ? [{} as LockOptions, options] : [options, given!]
@@ -158,6 +161,23 @@ it('a tab takes the lock of its file and releases it when it closes', async () =
   await workspace.closeTab(tab)
   await sync()
   expect(manager.held.has('gladoffice-file:report')).toBe(false)
+})
+
+it('another window with an unsaved document blocks Clear all data; this window’s own do not', async () => {
+  // shell.md, Install › Storage: that window's recovery copy would go with the databases
+  const copy = (id: string) => ({ ...file(id), id })
+  workspace.createTab('code', file())
+  await sync()
+  f.autosave.list.mockResolvedValue([copy('report')] as never)
+  expect(await locks.unsavedInOtherWindows()).toBe(false)
+  const other = otherWindow(manager, 'draft')
+  expect(await locks.unsavedInOtherWindows()).toBe(false)
+  f.autosave.list.mockResolvedValue([copy('report'), copy('draft')] as never)
+  expect(await locks.unsavedInOtherWindows()).toBe(true)
+  other.release()
+  await settle()
+  // an orphaned copy no window shows is what Clear all data deletes
+  expect(await locks.unsavedInOtherWindows()).toBe(false)
 })
 
 it('a tab whose file is locked elsewhere is read-only and its save is refused', async () => {

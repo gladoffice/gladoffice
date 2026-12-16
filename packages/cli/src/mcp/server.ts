@@ -258,7 +258,7 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     name: 'Fly-through recipes',
     argv: ['guide', 'design', 'fly-through-recipes'],
     description:
-      'the fly-through behind a deck or website page: a platformer, a 3D object or a depth road, one recipe per kind',
+      'the fly-through behind a deck or website page: a platformer, a 3D model or a depth road, one recipe per kind',
   },
   {
     uri: 'gladoffice://guide/design/keyframes',

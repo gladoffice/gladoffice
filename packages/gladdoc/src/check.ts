@@ -22,9 +22,12 @@ import { dec } from './opc'
 import { gdtFiles, referencesOf } from './refs'
 import type { GladdocFiles } from './index'
 
-/** an entry of text (a checkout may have given it CRLF line ends: `lfEntries`); media are binary */
+/**
+ * an entry of text (a checkout may have given it CRLF line ends: `lfEntries`); media are
+ * bytes named by their hash whatever their extension (a `.txt` attachment keeps its CRLF)
+ */
 export const isTextEntry = (name: string): boolean =>
-  /\.(gdt|json|xml|txt|rels)$|^mimetype$/.test(name)
+  !name.startsWith('media/') && /\.(gdt|json|xml|txt|rels)$|^mimetype$/.test(name)
 
 /** document.json, checked; throws GladdocError */
 export function readChecked(files: GladdocFiles): GladdocDocument {

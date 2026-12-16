@@ -2,7 +2,7 @@
 // PDF forms and pages on the command line and over MCP (docs/spec/pdf-agent.md, Command line
 // and MCP): pdf read lists form fields, pdf apply runs the in-app PDF agent's ops on a file.
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, resolve, sep } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
@@ -213,6 +213,47 @@ describe('gladoffice pdf read and apply', () => {
     // without --out the part goes beside the input
     const beside = await cli(['pdf', 'apply', pdf, '--ops', extract])
     expect(beside.json()).toMatchObject({ output_path: join(dir, 'source-pages.pdf') })
+  })
+
+  it('pdf apply never writes an extract over its own input given as --out', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'report.pdf'), ['One', 'Two'])
+    const extract = ops(dir, [{ op: 'pdf_pages_extract', pages: [2] }])
+    const result = await cli(['pdf', 'apply', pdf, '--out', pdf, '--force', '--ops', extract])
+    expect(result.json()).toMatchObject({ output_path: join(dir, 'report-pages.pdf') })
+    expect(await texts(pdf)).toEqual(['One', 'Two'])
+    expect(await texts(join(dir, 'report-pages.pdf'))).toEqual(['Two'])
+    // the input by another spelling
+    const again = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--out',
+      `${dir}${sep}.${sep}report.pdf`,
+      '--force',
+      '--ops',
+      extract,
+    ])
+    expect(again.json()).toMatchObject({ output_path: join(dir, 'report-pages.pdf') })
+    expect(await texts(pdf)).toEqual(['One', 'Two'])
+    // a part named after --out that is the input is refused
+    const part = writeMinimalPdf(join(dir, 'a-pages.pdf'), ['One', 'Two'])
+    const both = ops(dir, [
+      { op: 'pdf_pages_rotate', pages: [1], quarterTurns: 1 },
+      { op: 'pdf_pages_extract', pages: [2] },
+    ])
+    const refused = await cli([
+      'pdf',
+      'apply',
+      part,
+      '--out',
+      join(dir, 'a.pdf'),
+      '--force',
+      '--ops',
+      both,
+    ])
+    expect(refused.json()).toMatchObject({ code: 'output_exists' })
+    expect(await texts(part)).toEqual(['One', 'Two'])
   })
 
   it('pdf apply --author names the author of new notes', async () => {

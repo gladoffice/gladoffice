@@ -16,6 +16,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { ADDON, ADDON_IN_APP, BUNDLES, engineName } from '../electron/layout.ts'
 import { addAptSource } from './deb-apt-source.mjs'
+import { generateBundleNotices } from '../../../tools/gen-web-notices.mjs'
 
 const desktop = fileURLToPath(new URL('..', import.meta.url))
 const repo = resolve(desktop, '../..')
@@ -234,6 +235,13 @@ function stageApp({ stage, cargoTarget, libraries, withoutLibraries, version }) 
     join(stage, 'native-notices'),
   ])
   cpSync(join(stage, 'native-notices'), join(resources, 'licenses'), { recursive: true })
+  // the npm packages the main process, preloads and compute process carry (electron-updater…)
+  generateBundleNotices({
+    root: repo,
+    modules: readJson(join(desktop, 'electron/out/bundle-inputs.json')),
+    output: join(resources, 'licenses/THIRD-PARTY-JS-NOTICES.txt'),
+    title: 'GladOffice desktop app (main process, preloads and compute process)',
+  })
   const electron = join(repo, 'node_modules/electron/dist')
   cpSync(join(electron, 'LICENSE'), join(resources, 'licenses/LICENSE.electron.txt'))
   cpSync(

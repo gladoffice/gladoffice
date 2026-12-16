@@ -267,22 +267,30 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
  * file written is recorded. Given `existing`, the file is always created only if missing,
  * and `existing()` is thrown when it is not.
  */
-export function writeOutput(abs: string, bytes: Uint8Array | string, existing?: () => Error): void {
+export function writeOutput(
+  asked: string,
+  bytes: Uint8Array | string,
+  existing?: () => Error,
+): void {
+  const link = lstatSync(asked, { throwIfNoEntry: false })?.isSymbolicLink()
   // a link to nothing: writing would create its target, wherever it points
-  if (!existsSync(abs) && lstatSync(abs, { throwIfNoEntry: false })?.isSymbolicLink())
-    throw new CliError(EXIT.file, `${abs} is a link to a missing file; not written`, undefined, {
+  if (link && !existsSync(asked))
+    throw new CliError(EXIT.file, `${asked} is a link to a missing file; not written`, undefined, {
       reason: 'invalid_argument',
       suggestion: 'remove the link, or choose another output path',
     })
+  // a link is written through to the target the path policy checked (realizedPath): the
+  // rename beside the link would put the document where the link is, outside the roots
+  const abs = link ? realpathSync(asked) : asked
   // a short name: a 255-byte file name must still leave room for its temporary file
   const tmp = join(dirname(abs), `.gladoffice-${randomBytes(6).toString('hex')}.tmp`)
   const scope = writes.getStore()
-  const create = existing !== undefined || scope?.creates.has(abs)
+  const create = existing !== undefined || scope?.creates.has(asked)
   const mode = !create && existsSync(abs) ? statSync(abs).mode & 0o7777 : undefined
   try {
     writeFileSync(tmp, bytes, mode === undefined ? {} : { mode })
     if (create) {
-      createNew(tmp, abs, existing ?? (() => outputExists(abs)))
+      createNew(tmp, asked, existing ?? (() => outputExists(asked)))
       rmSync(tmp)
     } else replaceWith(tmp, abs, mode)
   } catch (err) {
@@ -290,8 +298,8 @@ export function writeOutput(abs: string, bytes: Uint8Array | string, existing?: 
     throw err
   }
   // written once, the file is this command's own: a second write replaces it
-  scope?.creates.delete(abs)
-  scope?.written.add(abs)
+  scope?.creates.delete(asked)
+  scope?.written.add(asked)
 }
 
 /** `tmp` as the new file `abs`, which must still not exist: another caller may have made it */

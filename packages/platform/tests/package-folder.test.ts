@@ -203,6 +203,20 @@ describe('package folders', () => {
     )
   })
 
+  it('a system file in a subfolder (media/Thumbs.db) does not stop a save', async () => {
+    const dir = new MemoryDirectory()
+    const parts = [{ file: 'body.gdt' }]
+    const media = { 'media/0123456789abcdef.png': 'png' }
+    await writePackageFolder(dir, doc({ 'body.gdt': 'x\n', ...media }, parts))
+    const folder = await dir.directory('media')
+    await folder.write('Thumbs.db', strToU8('thumbs'))
+    await folder.write('Icon\r', strToU8(''))
+    const result = await writePackageFolder(dir, doc({ 'body.gdt': 'y\n', ...media }, parts))
+    expect(result.written).toEqual(['body.gdt'])
+    expect(result.removed).toEqual([])
+    expect((await dir.directory('media')).entries.has('Thumbs.db')).toBe(true)
+  })
+
   it('an audio project folder save removes the owned sounds it no longer names and keeps every other file', async () => {
     const AUDIO = 'application/vnd.gladoffice.audio+zip'
     const dir = new MemoryDirectory()

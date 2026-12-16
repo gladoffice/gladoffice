@@ -5,7 +5,9 @@ import { expect, test } from 'vitest'
 import { parseEml } from '../src/mime'
 import { parseMsg } from '../src/msg'
 import { writeEml } from '../src/eml-write'
-import { bodyDocument, sanitizeHtml } from '../src/sanitize'
+import { bodyDocument, htmlText, sanitizeHtml } from '../src/sanitize'
+import { hasPlainBody, type Message } from '../src/message'
+import { wrapUnits } from '../src/text-pdf'
 
 const crlf = (lines: string[]) => new TextEncoder().encode(lines.join('\r\n'))
 
@@ -226,4 +228,138 @@ test('multiparts nested past 32 levels stop there and open fast', () => {
   expect(fastest).toBeLessThan(2000)
   // a message nested a little stays whole
   expect(parseEml(new TextEncoder().encode(`Subject: s\r\n${shallow}`)).text).toBe('hello')
+})
+
+test('every body part of a mixed message is kept in order', () => {
+  const message = parseEml(
+    crlf([
+      'Subject: Directions',
+      'Content-Type: multipart/mixed; boundary="m"',
+      '',
+      '--m',
+      'Content-Type: multipart/alternative; boundary="a"',
+      '',
+      '--a',
+      'Content-Type: text/plain',
+      '',
+      'Here is the map.',
+      '--a',
+      'Content-Type: text/html',
+      '',
+      '<p>Here is the <b>map</b>.</p>',
+      '--a--',
+      '--m',
+      'Content-Type: image/jpeg',
+      'Content-Disposition: inline; filename="map.jpg"',
+      '',
+      'jpeg',
+      '--m',
+      'Content-Type: text/plain',
+      '',
+      'Park <behind> the shop.',
+      '--m--',
+      '',
+    ]),
+  )
+  expect(message.text).toBe('Here is the map.\n\nPark <behind> the shop.')
+  expect(message.html).toBe(
+    '<p>Here is the <b>map</b>.</p>' +
+      '<pre style="white-space:pre-wrap;font:inherit">Park &lt;behind&gt; the shop.</pre>',
+  )
+  // a plain part before an HTML-only one goes into the HTML body, and the plain body,
+  // which would miss the HTML one, is dropped
+  const plainThenHtml = parseEml(
+    crlf([
+      'Content-Type: multipart/mixed; boundary="m"',
+      '',
+      '--m',
+      'Content-Type: text/plain',
+      '',
+      'Intro',
+      '--m',
+      'Content-Type: text/html',
+      '',
+      '<p>Table</p>',
+      '--m--',
+      '',
+    ]),
+  )
+  expect(plainThenHtml.html).toContain('Intro</pre><p>Table</p>')
+  expect(plainThenHtml.text).toBeUndefined()
+  // a blank plain version is none: a plain footer after it cannot stand for the whole body
+  const blankThenFooter = parseEml(
+    crlf([
+      'Content-Type: multipart/mixed; boundary="m"',
+      '',
+      '--m',
+      'Content-Type: multipart/alternative; boundary="a"',
+      '',
+      '--a',
+      'Content-Type: text/plain',
+      '',
+      ' ',
+      '--a',
+      'Content-Type: text/html',
+      '',
+      '<p>The news</p>',
+      '--a--',
+      '--m',
+      'Content-Type: text/plain',
+      '',
+      'Unsubscribe',
+      '--m--',
+      '',
+    ]),
+  )
+  expect(blankThenFooter.text).toBeUndefined()
+  expect(blankThenFooter.html).toContain('<p>The news</p><pre')
+})
+
+test('a Content-ID part the body does not show is an attachment', async () => {
+  const message = parseEml(
+    crlf([
+      'Content-Type: multipart/mixed; boundary="m"',
+      '',
+      '--m',
+      'Content-Type: text/html',
+      '',
+      '<p>Logo:</p><img src="cid:logo@x"> <a href="cid:contract@x">the contract</a>',
+      '--m',
+      'Content-Type: image/png',
+      'Content-ID: <logo@x>',
+      'Content-Disposition: attachment; filename="logo.png"',
+      'Content-Transfer-Encoding: base64',
+      '',
+      'iVBORw0K',
+      '--m',
+      'Content-Type: application/pdf; name="contract.pdf"',
+      'Content-ID: <contract@x>',
+      'Content-Transfer-Encoding: base64',
+      '',
+      'JVBERi0x',
+      '--m--',
+      '',
+    ]),
+  )
+  expect(message.attachments.map((a) => a.name)).toEqual(['logo.png', 'contract.pdf'])
+  expect(message.inline).toEqual([])
+  // the picture marked as an attachment still shows in the body
+  const clean = await sanitizeHtml(message.html!, [...message.inline, ...message.attachments])
+  expect(clean).toContain('src="data:image/png;base64,iVBORw0K"')
+})
+
+test('the PDF of an HTML-only table keeps its cells apart', () => {
+  const table = '<table><tr><td>2</td><td>15.00</td></tr><tr><td>1</td><td>3.50</td></tr></table>'
+  expect(htmlText(table)).toBe('2\t15.00\n1\t3.50')
+  // end tags HTML lets a table leave out
+  expect(htmlText('<table><tr><td>2<td>15.00<tr><td>1<td>3.50</table>')).toBe('2\t15.00\n1\t3.50')
+  // a blank plain version gives way to the HTML text
+  expect(hasPlainBody({ text: ' \r\n' } as Message)).toBe(false)
+  expect(hasPlainBody({ text: 'Hi' } as Message)).toBe(true)
+})
+
+test('a long address after other text wraps inside the page', () => {
+  const url = `https://example.com/${'x'.repeat(30)}`
+  const lines = wrapUnits(['Download:', ' ', url], () => 1, 20, true)
+  expect(lines).toEqual(['Download: ', url.slice(0, 20), url.slice(20, 40), url.slice(40)])
 })

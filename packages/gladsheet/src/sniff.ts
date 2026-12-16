@@ -9,7 +9,7 @@ import { kvParse } from './kv'
  * read as the codec reads it; undefined when the text has none.
  */
 export function gstSheetName(text: string): string | undefined {
-  const line = /^#sheet (.*)$/m.exec(text)?.[1]
+  const line = /^#sheet ([^\n]*)/m.exec(text)?.[1]
   return line === undefined ? undefined : kvParse(line)?.name
 }
 

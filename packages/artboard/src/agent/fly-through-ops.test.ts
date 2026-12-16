@@ -177,7 +177,7 @@ describe('fly-through ops', () => {
     expect(serializeDoc(editor.documentNow)).toBe(before)
   })
 
-  it('setFlyThrough refuses a layer that does not fit a road or a 3D object', async () => {
+  it('setFlyThrough refuses a layer that does not fit a road or a 3D model', async () => {
     const sky = { colors: ['#03050f', '#1a2150'], depth: 0 }
     const hills = { colors: ['#00ff00'], depth: 0.5 }
     const road = applyDesignOps(deck(), [
@@ -196,7 +196,7 @@ describe('fly-through ops', () => {
     const flyThroughPresets = await prepareFlyThroughPresets(ops, async () => svg)
     const preset = applyDesignOpsInPlace(deck(), ops, { flyThroughPresets })
     expect('failure' in preset && preset.failure.error).toMatch(/sky/)
-    // a 3D object takes a standing ground, not a moving layer
+    // a 3D model takes a standing ground, not a moving layer
     const ground = { colors: ['#777777'], depth: 0 }
     const model = (layers: unknown[]) =>
       applyDesignOps(deck(), [
@@ -227,7 +227,7 @@ describe('fly-through ops', () => {
     expect('failure' in canvas).toBe(false)
   })
 
-  it('setFlyThrough takes the lunar preset on a 3D object, whose layers all stand, and refuses it on a road', async () => {
+  it('setFlyThrough takes the lunar preset on a 3D model, whose layers all stand, and refuses it on a road', async () => {
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
     const cube = bytesToDataUrl(

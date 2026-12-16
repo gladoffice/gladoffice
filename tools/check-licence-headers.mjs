@@ -52,6 +52,9 @@ const SPDX = /SPDX-License-Identifier:\s*([A-Za-z0-9.+-]+)/
 const MODIFIED = 'Modified by GladOffice.'
 /** The template library stays MIT (packages/templates/LICENSE). */
 const TEMPLATES = 'packages/templates/'
+/** The permissive licences a new file may keep for third-party code (quality.md, Licence
+ * headers): copyleft and unknown licences never enter GladOffice's own source */
+const THIRD_PARTY_LICENCES = new Set(['MIT', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', 'Zlib', '0BSD'])
 /** A header line that names third-party code by its copyright, e.g. `Portions Copyright (c)` */
 const THIRD_PARTY = /Copyright \(c\)/i
 /** A header line that GladOffice added: the SPDX line, or a line that is only the notice */
@@ -89,8 +92,11 @@ export function problemOf(path, text, baseText) {
   const licence = licenceOf(text)
   if (baseText === undefined) {
     if (!licence) return 'new file without an SPDX-License-Identifier line'
-    if (licence !== 'MIT' || path.startsWith(TEMPLATES) || THIRD_PARTY.test(head(text))) return ''
-    return 'new file that says MIT, not Apache-2.0'
+    if (licence === 'Apache-2.0') return ''
+    if (!THIRD_PARTY_LICENCES.has(licence))
+      return `new file that says ${licence}, a licence GladOffice does not accept`
+    if ((licence === 'MIT' && path.startsWith(TEMPLATES)) || THIRD_PARTY.test(head(text))) return ''
+    return `new file that says ${licence}, not Apache-2.0`
   }
   if (withoutAddedHeader(text) === baseText) return ''
   if (REWRITTEN[path]) return ''

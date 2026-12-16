@@ -2815,6 +2815,19 @@ never shows a download bar`.
     the tab unsaved. Test in Docs, Design, Image, Audio, Music, Code & Text, SVG Vector and
     3D: `an edit made while a save writes keeps the tab unsaved`
   - With the File System Access API, the file is written in place.
+  - A save whose destination the user picked (Save As, or a Save the picker had to place: a
+    file with no handle) onto a file already known under another id (another tab shows it,
+    or a recent file) makes the saving tab's id the one that writes that file: the other id
+    loses its file handle, so its tab's next Save asks where instead of writing the same
+    file under a second identity and version history, and opening the file again finds the
+    saving tab's id. A plain Save checks that its handle is still stored for its id before
+    writing, so a window whose handle another window's Save As took asks where too. The
+    save's result says it picked (`SaveResult.picked`), which drops the tab's opening
+    fingerprint as Save As does (2026-12-16 review). Tests:
+    `Save As onto a file known under another id leaves that id no handle`,
+    `a Save in another window whose file a Save As took asks where`,
+    `a plain Save that picks its destination takes it over too, and says it picked`
+    (`packages/platform/tests/platform.test.ts`).
   - Without it, the file is downloaded, and the shell says so.
   - A save picker that fails to open is never silent. Chrome on Linux shows its picker
     through the desktop's file-chooser portal; when the portal is broken (a missing
@@ -3194,8 +3207,13 @@ to restore or discard`.
     `a declined recovery copy is not restored after a reload`.
   - Opening a file that a tab already shows switches to that tab: the same platform
     file, or, when the browser gives no file handle, the same name, time, size and
-    content. Name, time and size alone never make two files one. Test: `two different
-files with the same name, time and size open in two tabs`.
+    content. Name, time and size alone never make two files one. A save that asked where
+    (Save As, or a Save the picker placed) and an outside tool's save drop that
+    fingerprint: the tab no longer shows the
+    file it was opened from, so picking that file again opens it in its own tab, never in
+    the Save As tab, whose saves would go to the other file (2026-12-16 review). Tests: `two different
+files with the same name, time and size open in two tabs`, `after Save As, reopening the
+original opens it in a tab of its own` (also after a Save that asks where).
   - Closing a clean tab removes only the last recovery copy written by that tab,
     atomically checking its contents before removal. A copy written by another window
     survives. Acceptance: `closing a clean window preserves another window recovery`
@@ -3884,11 +3902,23 @@ done`).
     recent-files list, AI provider keys, the recovery copies of unsaved documents (in the
     danger colour: they cannot be brought back), and the offline downloads and the app's
     offline files; files saved on the computer are not affected. With a tab that has
-    unsaved changes it refuses ("Save or close them first") and offers no confirm button.
+    unsaved changes it refuses ("Save or close them first") and offers no confirm button;
+    so it does when another window shows a document that has a recovery copy (its file's
+    Web Lock held by that window, Same file in several windows; `unsavedInOtherWindows`),
+    checked when the confirmation opens and again on confirm: that window's unsaved work
+    would go with the databases. A check that fails (its module or the recovery copies
+    cannot be read) says so ("Browser storage is unavailable: …") and offers no confirm
+    button either. A recovery copy no window shows is what it deletes.
     Confirmed, it unregisters the service worker and deletes every Cache Storage cache,
     every IndexedDB database of the origin (`indexedDB.databases()`, else
-    `gladoffice-browser-v1`), localStorage and sessionStorage, then loads a fresh Home at
-    the app's base address.
+    `gladoffice-browser-v1` and `gladoffice-versions-v1`), localStorage and sessionStorage,
+    then loads a fresh Home at the app's base address. A database it cannot list or delete
+    may still hold documents and keys: the rest is cleared, the dialog says what failed
+    ("Some data could not be cleared: …") and nothing reloads (2026-12-16 review). Tests:
+    `clearing all data reports a database it could not delete, after clearing the rest`,
+    `Clear all data refuses while another window has unsaved work`,
+    `Clear all data stays refused when the other windows cannot be asked`,
+    `another window with an unsaved document blocks Clear all data; this window’s own do not`.
   - **How to uninstall**, only in the installed app: a disclosure saying that a web app
     cannot remove itself, then the steps: Chrome or Edge on a computer (the app window's
     ⋮ › Uninstall GladOffice), Android (touch and hold the icon › Uninstall), iPhone and

@@ -831,7 +831,9 @@ writes it`; E2E `e2e/web/sheets-region.spec.ts`.
   `a region numfmt does not know takes its names from Intl`, `a/p shows a or p in every
 region`; (`apps/sheets/tests/numfmt-dialog.test.ts`) `the preview shows the Region's
 separators`; (`packages/cli/tests/convert-region.test.ts`) `convert --region writes an
-uncached formula by its format`, `concurrent conversions keep their own regions`;
+uncached formula by its format`, `concurrent conversions keep their own regions`, `a German
+CSV and a US HTML converted at once keep their own regions` (every route that formats by
+  region takes its turn);
   (`apps/sheets/tests/region-display.test.ts`) `the grid's formatter and the engine take the
 Region`; (`packages/cli/tests/convert-region.test.ts`) `convert --region shows dates and
 numbers as that region does`. The owner decisions of 2026-12-09: (`region-formats.test.ts`)

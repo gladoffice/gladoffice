@@ -29,6 +29,7 @@ export {
   markSaved,
   captureRev,
   savedMessage,
+  localVersionsSettled,
 } from './workspace/save'
 export {
   closeTab,

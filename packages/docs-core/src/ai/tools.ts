@@ -16,6 +16,7 @@ import type { AiWatermarkAccess } from './floating-ops'
 import type { AiStyleAccess } from './style-ops'
 import type { PendingNumberingPort } from '../editor/pending-numbering'
 import { loadMoreOps, needsMoreOps } from './more-op-catalog'
+import { canonicalDocOps } from './ops'
 import type { AiNotesAccess } from './note-ops'
 import type { HfRequest } from './hf-access'
 import type { ParaIdLookup } from './block-ids'
@@ -187,8 +188,10 @@ export function executeTool(
   // a 3D op's checks and changes load on use (docs-model3d.md, Laziness and budgets), and so
   // do the list, tab-stop and row-height ops' (docs-shared-agent.md, List numbering) and the
   // Design tab's presets
-  const model3d = needsModel3dOps(call.input.ops)
-  const more = needsMoreOps(call.input.ops)
+  // by their canonical names: find_replace needs findReplace's code (agent-editors.md, Op aliases)
+  const canonical = call.name === 'apply_ops' ? canonicalDocOps(call.input.ops) : undefined
+  const model3d = needsModel3dOps(canonical)
+  const more = needsMoreOps(canonical)
   const presets = call.name === 'set_design' ? extras?.design?.presetsReady?.() : null
   if ((call.name === 'apply_ops' && (model3d || more)) || presets)
     return Promise.all([model3d && loadModel3dOps(), more && loadMoreOps(), presets]).then(() =>

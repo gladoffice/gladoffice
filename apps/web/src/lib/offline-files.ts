@@ -111,7 +111,8 @@ function originData(): OriginData {
 /**
  * Deletes all of the origin's data: the service worker, every cache, every IndexedDB
  * database (recent files, recovery copies, settings, keys) and both storages. The caller
- * reloads afterwards.
+ * reloads afterwards. A database that cannot be listed or deleted may still hold documents and
+ * keys: that is thrown once the rest is cleared, so the dialog says so instead of reloading.
  */
 export async function clearAllData(data: OriginData = originData()): Promise<void> {
   const quietly = async (work: () => Promise<unknown>) => {
@@ -121,6 +122,7 @@ export async function clearAllData(data: OriginData = originData()): Promise<voi
       // what cannot be reached holds nothing to clear
     }
   }
+  let failed: unknown
   await quietly(async () => {
     const registrations = (await data.serviceWorker?.getRegistrations()) ?? []
     await Promise.all(registrations.map((registration) => registration.unregister()))
@@ -129,24 +131,32 @@ export async function clearAllData(data: OriginData = originData()): Promise<voi
     const store = data.caches
     if (store) await Promise.all((await store.keys()).map((name) => store.delete(name)))
   })
-  await quietly(async () => {
-    const factory = data.indexedDB
-    if (!factory) return
-    const names = factory.databases
-      ? (await factory.databases()).flatMap((database) => (database.name ? [database.name] : []))
-      : ['gladoffice-browser-v1', 'gladoffice-versions-v1']
+  const factory = data.indexedDB
+  if (factory) {
+    let names = ['gladoffice-browser-v1', 'gladoffice-versions-v1']
+    if (factory.databases)
+      try {
+        const listed = await factory.databases()
+        names = listed.flatMap((database) => (database.name ? [database.name] : []))
+      } catch (error) {
+        // the shell's own are still deleted
+        failed = error
+      }
     // an open connection closes on versionchange, so a delete waits for it, then succeeds
-    await Promise.all(
+    const results = await Promise.allSettled(
       names.map(
         (name) =>
-          new Promise<void>((resolve) => {
+          new Promise<void>((resolve, reject) => {
             const request = factory.deleteDatabase(name)
             request.onsuccess = () => resolve()
-            request.onerror = () => resolve()
+            request.onerror = () =>
+              reject(new Error(`${name}: ${request.error?.message ?? 'not deleted'}`))
           }),
       ),
     )
-  })
+    failed ??= results.find((result) => result.status === 'rejected')?.reason
+  }
   await quietly(async () => data.localStorage?.clear())
   await quietly(async () => data.sessionStorage?.clear())
+  if (failed) throw failed
 }

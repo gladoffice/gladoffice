@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// The 3D object playing a move (docs/spec/fly-through.md, 3.2 and 9.8): drawn by the space
-// engine's WebGL part (`../space/webgl`) as a space of one object seen from the 3D object's
+// The 3D model playing a move (docs/spec/fly-through.md, 3.2 and 9.8): drawn by the space
+// engine's WebGL part (`../space/webgl`) as a space of one object seen from the 3D model's
 // fixed camera, each pose on the frame turned into the object's world pose (`worldPose`), lit
 // and toned as posters are. three.js loads with this module only (`import()` in layer.ts and
 // PageObject.svelte). The GLB is read with three's plain GLTFLoader, as the website 3D viewer
@@ -25,7 +25,7 @@ export async function flyThroughLive(
   frame: { width: number; height: number },
   opts: { pixelRatio: number; seed: number },
 ): Promise<FlyThroughLive> {
-  if (!glbBytes(flyThrough.src)) throw new Error('The 3D object is not a GLB.')
+  if (!glbBytes(flyThrough.src)) throw new Error('The 3D model is not a GLB.')
   // one stop: the camera is the same at every stop
   const one: Track = {
     kind: 'model',
@@ -41,7 +41,7 @@ export async function flyThroughLive(
   })
   if (!gl.has(MODEL_OBJECT)) {
     gl.dispose()
-    throw new Error('The 3D object did not load.')
+    throw new Error('The 3D model did not load.')
   }
   return {
     draw: (pose) => gl.draw(0, { poses: { [MODEL_OBJECT]: worldPose(flyThrough, pose, frame) } }),

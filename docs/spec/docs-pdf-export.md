@@ -429,7 +429,9 @@ out, insertions as plain text, and no comment balloons or markup strip (until 20
 Markup still printed the comments), nor the shading of commented text (`No Markup shows no
 comment highlight`, `apps/docs/tests/track-changes-views-css.test.ts`; in Chromium's page
 picture, `convert --markup none shades no commented text`,
-`packages/cli/tests/office-export.test.ts`).
+`packages/cli/tests/office-export.test.ts`). The bookmarks take the heading text the page
+shows, so a heading's deleted words are not in the outline either (`No Markup bookmarks leave
+out deleted heading text`, `apps/docs/tests/docs-pdf-outline.test.ts`).
 
 - `exportAs('pdf', { settings: { markup } })` (`ExportSettings.markup`,
   `@gladoffice/platform/export-settings`) asks for a view for one export: `all` (All Markup:

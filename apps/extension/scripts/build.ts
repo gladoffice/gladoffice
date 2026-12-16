@@ -2,18 +2,20 @@
 /**
  * Builds the extension (docs/spec/browser-bridge.md, Extension), with Bun's bundler:
  *
- *   bun scripts/build.ts [--out <dir>]     (default dist/)
+ *   bun scripts/build.ts [--out <dir>] [--dev-origin <origin>]…     (default dist/)
  *
  * into `<out>`: `chrome/` and `firefox/` (the store builds, unpacked),
  * `gladoffice-bridge-chrome-<version>.zip` and `gladoffice-bridge-firefox-<version>.zip`
  * (what goes to the stores), and `dev-chrome/` and `dev-firefox/` (development builds,
- * which also run on localhost and 127.0.0.1; never uploaded). Every script is bundled
- * into one plain file: no remote code, no eval, no minification.
+ * which also admit the pages of the dev server, the test preview and each `--dev-origin`;
+ * never uploaded). Every script is bundled into one plain file: no remote code, no eval,
+ * no minification.
  */
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { strToU8, zipSync, type Zippable } from 'fflate'
+import { DEV_PAGE_ORIGINS, PAGE_ORIGINS, isDevPageOrigin } from '@gladoffice/bridge-protocol'
 import { manifest, ICON_SIZES, type Target } from '../src/manifest'
 
 declare const Bun: {
@@ -82,13 +84,21 @@ async function locales(): Promise<Map<string, string>> {
   return out
 }
 
+const devOrigins = process.argv.flatMap((arg, i) =>
+  process.argv[i - 1] === '--dev-origin' ? [arg] : [],
+)
+for (const origin of devOrigins)
+  if (!isDevPageOrigin(origin))
+    throw new Error(`--dev-origin ${origin}: only http://localhost or 127.0.0.1 with a port`)
+
 async function bundle(entry: string, dev: boolean): Promise<string> {
+  const origins = dev ? [...PAGE_ORIGINS, ...DEV_PAGE_ORIGINS, ...devOrigins] : PAGE_ORIGINS
   const result = await Bun.build({
     entrypoints: [join(app, 'src', entry)],
     target: 'browser',
     format: 'iife',
     minify: false,
-    define: { DEV: String(dev) },
+    define: { DEV: String(dev), ALLOWED_PAGE_ORIGINS: JSON.stringify(origins) },
   })
   if (!result.success || result.outputs.length !== 1)
     throw new Error(`bundling ${entry} failed: ${JSON.stringify(result.logs)}`)

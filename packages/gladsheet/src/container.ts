@@ -7,9 +7,9 @@ import { GladsheetError } from './errors'
 import { GLADSHEET_MIMETYPE, isGladsheetZip } from './sniff'
 import type { GladsheetFiles } from './index'
 
-/** The ZIP form of the entries. */
+/** The ZIP form of the entries; throws GladsheetError('zip') past what a reader opens. */
 export const packGladsheet = (files: GladsheetFiles): Uint8Array =>
-  packForm(files, GLADSHEET_MIMETYPE)
+  packForm(files, GLADSHEET_MIMETYPE, (m) => new GladsheetError('zip', `not saved: ${m}`))
 
 /** The entries of a ZIP form; refuses a ZIP that is not a .gladsheet. Sizes are capped. */
 export function unpackGladsheet(zip: Uint8Array): GladsheetFiles {

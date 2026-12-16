@@ -104,7 +104,8 @@ export function parseBlocks(lines: string[], path: string, first = 1): Blk[] {
     if (CONFLICT_LINE.test(raw))
       throw new GladdocError('conflict', 'a git conflict marker', path, line)
     if (!raw.trim() || raw.startsWith('#')) return
-    const m = /^((?: {2})*)(.*)$/.exec(raw)!
+    // `s`: text may hold U+2028 or U+2029, which `.` alone does not match
+    const m = /^((?: {2})*)(.*)$/s.exec(raw)!
     const depth = m[1]!.length / 2
     const rest = m[2]!
     if (rest.startsWith(' ')) fail('indentation is two spaces per level')

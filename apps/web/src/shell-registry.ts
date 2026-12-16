@@ -694,8 +694,8 @@ export const kindBuild = {
       },
       {
         module:
-          /\/apps\/sheets\/src\/(?:web\/print-pages|web\/pdf-fonts|renderer\/print-html|renderer\/print-visuals)\.ts$/,
-        why: 'Print and Export as PDF (File menu)',
+          /\/apps\/sheets\/src\/(?:web\/print-pages|web\/pdf-fonts|renderer\/print-html|renderer\/print-visuals|renderer\/page-layout-actions)\.ts$/,
+        why: 'Print and Export as PDF (File menu), the Page Layout commands',
       },
       ...pdfOutput,
     ],

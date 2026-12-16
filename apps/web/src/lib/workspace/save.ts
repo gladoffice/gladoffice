@@ -328,7 +328,7 @@ function keepVersion(
   replaced?: Promise<OfficeFile | undefined>,
   from?: string,
 ) {
-  void import('../../versions/store')
+  const write = import('../../versions/store')
     .then(({ versionStore }) => versionStore().record(saved, replaced, from))
     .then(() => {
       tab.versionKept = saved.id
@@ -342,6 +342,27 @@ function keepVersion(
         true,
       )
     })
+  versionWrites.add(write)
+  void write.then(() => versionWrites.delete(write))
+}
+
+/** versions a save is still keeping: a save is done (and its tab clean) before them */
+const versionWrites = new Set<Promise<void>>()
+
+/** A save under way, from its write until its version is queued (or none is kept). */
+function holdLocalVersions(): () => void {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  versionWrites.add(held)
+  return () => {
+    versionWrites.delete(held)
+    release()
+  }
+}
+
+/** The versions saves are still keeping, kept: what closing the desktop window waits for. */
+export async function localVersionsSettled(): Promise<void> {
+  while (versionWrites.size) await Promise.all([...versionWrites])
 }
 
 /** kinds that adopt a file in another format in place, never reopening (shell.md, Save state) */
@@ -548,8 +569,14 @@ export async function saveTab(
     const written = copy || reopens ? { ...file, id: crypto.randomUUID() } : file
     // a package folder's entries as its writer left them: this save's version holds them
     let entries: ReadonlyMap<string, Uint8Array> | undefined
-    // closing the window waits from the write until this save's version is queued
-    releaseVersions = git?.holdVersions()
+    // closing the window waits from the write until this save's version is queued: the tab
+    // is clean before its version starts
+    const releaseGit = git?.holdVersions()
+    const releaseLocal = holdLocalVersions()
+    releaseVersions = () => {
+      releaseGit?.()
+      releaseLocal()
+    }
     // written to disk though its record was not stored: the write decides the tab's file
     let unrecorded: SavePersistenceError | undefined
     const asksWhere = saveAs || (!tab.file && !!tab.seed) || tab.saveAsFirst || !!changedFormat
@@ -625,6 +652,10 @@ export async function saveTab(
     await removeOwnRecovery(tab)
     // a file adopted in another format: the editor reopens on it in its place
     if (reopens) reopen = saved
+    // a save that asked where (Save As, or a Save the picker had to place) may have left the
+    // opened file: a later pick of that file must not find this tab by its fingerprint
+    // (shell.md, Recovery: opening a file a tab shows)
+    if (asksWhere || result?.picked) tab.openedAs = undefined
     tab.file = saved
     tab.title = saved.name
     tab.named = true
@@ -725,6 +756,7 @@ export async function markTabSaved(tab: Tab, file: OfficeFile, revision: number)
     await removeOwnRecovery(tab)
     const previous = tab.outsideFileId
     tab.outsideFileId = stored.id
+    tab.openedAs = undefined
     tab.file = stored
     tab.seed = undefined
     tab.title = stored.name

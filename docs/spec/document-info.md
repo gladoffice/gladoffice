@@ -95,7 +95,11 @@ part of Info and are never changed by it.
   setting, font-embedding.md 1). The save writes it after the Office repair and before font
   embedding; `.gladdoc` carries `docProps/` through its codec (Company included). A save or a
   Save As to `.gladdoc` (from a docx tab too) passes the session's Info to the codec whole,
-  with the fields Word cannot hold (gladdoc.md, Docs editor, Info).
+  with the fields Word cannot hold (gladdoc.md, Docs editor, Info). When "Remove author and
+  organization metadata from this file on save" is on, every save and Save As writes and
+  passes that Info without its authors and company (`infoToSave`), so the scrub, which runs
+  first, stands; a Save As in another format then encodes the scrubbed document, never the
+  unchanged file's own bytes (`removesPersonalInfo`).
 - **Sheets** (xlsx and variants, `.gladsheet`): File › **Document properties…**
   (`data-command="file.document-properties"`, the last row, after Print…) opens a dialog
   (`dialog.document-properties`) with the Info section only. Info is read from the
@@ -272,6 +276,8 @@ Editors:
 - `a title or author name of spaces only is none` (`packages/ui/tests/doc-info-fields.test.ts`)
 - `File lists Document properties and opens the Info dialog` (Sheets)
 - `a save writes the chosen Info and leaves an unchanged file as it was` (Docs)
+- `with Remove personal information on, a save writes no author or company back` (Docs,
+  `apps/docs/tests/doc-info-save.test.ts`)
 - `reads workbook properties from the engine's checked parts` (Sheets: read, then written by a save)
 - `a deck's Info is read from PowerPoint and written back` (`packages/pptx-artboard`)
 - `an untouched over-limit keyword list does not block a save of another Info edit`

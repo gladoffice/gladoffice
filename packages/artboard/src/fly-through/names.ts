@@ -7,7 +7,7 @@ import type { FLY_THROUGH_FEATURES } from './looks'
 
 export const FLY_THROUGH_KIND_NAMES: Record<FlyThroughKind, MessageKey> = {
   strip: 'Platformer|fly-through kind',
-  model: '3D object|fly-through kind',
+  model: '3D model|fly-through kind',
   road: 'Depth road|fly-through kind',
   space: '3D space|fly-through kind',
   canvas: '2D canvas|fly-through kind',

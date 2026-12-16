@@ -14,13 +14,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
 
-/** Account names that are clearly made up, used by tests of path handling. */
+/** Account names that are clearly made up: tests of path handling, examples in third-party texts. */
 export const PLACEHOLDERS = new Set([
   'a',
   'ab',
   'ada',
   'jane',
   'me',
+  // the Spanish spelling dictionary's README (THIRD-PARTY-NOTICES.txt): another program's example
+  'OOo10x',
   'sam',
   'someone',
   'tom',

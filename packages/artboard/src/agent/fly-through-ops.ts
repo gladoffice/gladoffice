@@ -175,7 +175,7 @@ const FLY_THROUGH_OP_SCHEMAS = {
         .enum(KINDS)
         .nullable()
         .describe(
-          'strip: Platformer; model: 3D object; road: Depth road; space: 3D space (slides as boards anywhere in a 3D world, the camera flying between their views); canvas: Canvas; fixed: Fixed camera (one scene in a locked frame, its objects with a state per slide, tweened as Morph tweens); null removes the fly-through',
+          'strip: Platformer; model: 3D model; road: Depth road; space: 3D space (slides as boards anywhere in a 3D world, the camera flying between their views); canvas: Canvas; fixed: Fixed camera (one scene in a locked frame, its objects with a state per slide, tweened as Morph tweens); null removes the fly-through',
         ),
       theme: z
         .string()
@@ -596,7 +596,7 @@ function applyFlyThroughOp(
     } else if (op.layers !== undefined) {
       setLayers(next, cleanLayers(op.layers, next.assets) ?? null)
     }
-    // a road takes sky layers only, a 3D object standing ones (12.1)
+    // a road takes sky layers only, a 3D model standing ones (12.1)
     const misfit = op.preset || op.layers ? misfitLayers(next) : []
     if (misfit.length)
       throw new OpError(
@@ -894,7 +894,7 @@ Recipes:
 - Use surf-sea for a rider on open-water waves; open-water-surf is the matching landscape preset.
 - Use pool for swimming in the water, gym for gymnastics and basketball, and beach for beach volleyball. Their landscape presets are swimming-pool, gymnasium and beach.
 - Use the lunar landscape preset for a Moon background with the Earth above it.
-- 3D object: setFlyThrough {kind:"model", src:"data:model/gltf-binary;base64,…"}; per slide setFlyThroughStop {stop, pose:{x, y, size, rx, ry, rz}, motion:"spin"}; a stop without a pose keeps the previous one. Leave room for the object beside the text.
+- 3D model: setFlyThrough {kind:"model", src:"data:model/gltf-binary;base64,…"}; per slide setFlyThroughStop {stop, pose:{x, y, size, rx, ry, rz}, motion:"spin"}; a stop without a pose keeps the previous one. Leave room for the object beside the text.
 - Depth road: setFlyThrough {kind:"road", theme:"neon"}; use theme:"snow" with foreground:"skis" for skiing or theme:"circuit" with foreground:"car" for racing. Per slide setFlyThroughStop {stop, bend: -0.4, rise: 300} to curve and raise the road, gap for a longer flight. Each slide flies in as a billboard on the road.
 - For sled sports use ice-forest for wooded luge, ice-alpine for mountain bobsleigh or skeleton, and ice-night for a floodlit run; ice-oval is for speed skating.
 - For 3D space, start with setFlyThrough {kind:"space"}. Per slide use setFlyThroughStop {stop, board:{at:[x,y,z], turn:[0,ry,0]}} to place its board in the world. A stop without a board stands 3000 units ahead of the previous one, turned as it is. The camera frames each board at rest unless the stop has a view {eye, target, fov}. Keep boards a few thousand units apart and turn them to make the flight curve.
@@ -912,7 +912,7 @@ const TOPICS: GuideTopic[] = [
   {
     name: 'fly-through-recipes',
     summary:
-      'the fly-through: a platformer, a 3D object, a depth road or a canvas behind every slide',
+      'the fly-through: a platformer, a 3D model, a depth road or a canvas behind every slide',
     text: () => FLY_THROUGH_GUIDE,
   },
 ]

@@ -3033,10 +3033,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'Kéo để di chuyển hoặc nhấn Delete để xóa.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': 'Đối tượng 3D',
+  '3D model|fly-through kind': 'Đối tượng 3D',
   'Model|3D object': 'Mô hình',
   'From a file|3D object': 'Từ tệp',
-  'Pick a model for the 3D object|3D object': 'Chọn mô hình cho đối tượng 3D',
+  'Pick a file for the 3D model|3D object': 'Chọn mô hình cho đối tượng 3D',
   'Pose on this slide|3D object': 'Tư thế trên trang chiếu này',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

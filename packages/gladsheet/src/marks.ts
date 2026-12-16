@@ -35,10 +35,15 @@ function markText(m: Mark): string {
   for (let i = 0; i < m.rows.length; i += 10) out.push('rows ' + m.rows.slice(i, i + 10).join(' '))
   if (m.deleted) out.push(`deleted ${m.deleted}`)
   const sorted = (xs: string[]) => [...new Set(xs)].sort()
-  out.push(...sorted(m.cells.map((c) => `cell ${c.join(' ')}`)))
-  out.push(...sorted(m.names.map((n) => `name ${n.join(' ')}`)))
-  out.push(...sorted(m.lines.map(([s, t]) => `line ${s} ${t.slice(0, 60)}`)))
-  return out.join('\n') + '\n'
+  // concat, not push(...): a mark can name more cells than a call takes arguments
+  return out
+    .concat(
+      sorted(m.cells.map((c) => `cell ${c.join(' ')}`)),
+      sorted(m.names.map((n) => `name ${n.join(' ')}`)),
+      sorted(m.lines.map(([s, t]) => `line ${s} ${t.slice(0, 60)}`)),
+    )
+    .join('\n')
+    .concat('\n')
 }
 
 /** Read a mark strictly; throws GladsheetError (`syntax`, `conflict`) with the line. */
@@ -258,13 +263,43 @@ export function writeMarks(
     }
     const same = ms.filter((x) => x.kind === 'refs' && x.after[0] === m.after[0])
     for (const x of same) {
-      m.cells.push(...x.cells)
-      m.names.push(...x.names)
-      m.lines.push(...x.lines)
+      m.cells = m.cells.concat(x.cells)
+      m.names = m.names.concat(x.names)
+      m.lines = m.lines.concat(x.lines)
     }
     marks.set(sid, [...ms.filter((x) => !same.includes(x)), m])
   }
-  for (const ms of marks.values()) for (const m of ms) files.set(m.path, enc(markText(m)))
+  const live = liveRefs(wb)
+  for (const [sid, ms] of marks)
+    for (let m of ms) {
+      // what the workbook no longer has is nothing to review, and its text (a deleted name,
+      // a removed line) must not outlive it in the file
+      const cells = m.cells.filter(([s, r]) => live.rows.has(`${s} ${r}`))
+      const names = m.names.filter(([s, n]) => live.names.has(`${s} ${n}`))
+      const lines = m.lines.filter(([s, t]) => live.lines.has(`${s} ${t.slice(0, 60)}`))
+      const pruned =
+        cells.length + names.length + lines.length !==
+        m.cells.length + m.names.length + m.lines.length
+      if (m.kind === 'refs' && !cells.length && !names.length && !lines.length) continue
+      // a mark is never edited in place: a branch that folds it away would conflict with the
+      // edit; a pruned mark is a new file (nothing names a refs mark by its id)
+      if (pruned) m = fresh(sid, m.kind, m.after)
+      Object.assign(m, { cells, names, lines })
+      marks.set(sid, [...(marks.get(sid) ?? []), m])
+      files.set(m.path, enc(markText(m)))
+    }
+}
+
+/** The rows, names and positional lines of a workbook, as marks name them. */
+function liveRefs(wb: Workbook) {
+  const rows = new Set<string>()
+  const lines = new Set<string>()
+  for (const sh of wb.sheets) {
+    for (const r of rowsOf(sh)) if (isRow(r)) rows.add(`${sh.id} ${r.id}`)
+    for (const l of [...positionalLines(sh), ...xLines(sh)]) lines.add(`${sh.id} ${l.slice(0, 60)}`)
+  }
+  const names = new Set(wb.names.map((n) => `${n.scope ?? '*'} ${n.name}`))
+  return { rows, names, lines }
 }
 
 /** `Orders!B7` for a cell mark against the current files, or undefined when the row is gone. */
@@ -273,10 +308,13 @@ export function cellName(
   [sid, rid, col]: [string, string, string],
 ): string | undefined {
   const sh = sheets.get(sid)
-  const r =
-    sh &&
-    rowsOf(sh)
-      .filter(isRow)
-      .find((x) => x.id === rid)
-  return r ? `${quoteSheet(sh!.name)}!${col}${r.num}` : undefined
+  if (!sh) return undefined
+  let nums = rowNums.get(sh)
+  if (!nums)
+    rowNums.set(sh, (nums = new Map(rowsOf(sh).flatMap((r) => (isRow(r) ? [[r.id, r.num]] : [])))))
+  const num = nums.get(rid)
+  return num !== undefined ? `${quoteSheet(sh.name)}!${col}${num}` : undefined
 }
+
+/** each sheet's row numbers by row id, built once: a mark can name every row of a sheet */
+const rowNums = new WeakMap<Sheet, Map<string, number>>()

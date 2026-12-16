@@ -15,6 +15,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { allowedLicence } from '../../../tools/gen-web-notices.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const defaultRoot = resolve(here, '../../..')
@@ -156,6 +157,11 @@ export function collectNativeInventory({
       throw new Error(`Missing full license text for native crate ${pkg.name}@${pkg.version}`)
     if (!pkg.license && !pkg.license_file)
       throw new Error(`Missing declared native license: ${pkg.name}@${pkg.version}`)
+    // the reviewed set (tools/web-notices/README.md, Licences the Rust graphs may carry)
+    if (!allowedLicence(pkg.license))
+      throw new Error(
+        `Native crate ${pkg.name}@${pkg.version} is ${pkg.license || 'licensed only by a file'}, outside the reviewed licences`,
+      )
     const sourceArchive =
       pkg.source === 'registry+https://github.com/rust-lang/crates.io-index'
         ? `https://static.crates.io/crates/${pkg.name}/${pkg.name}-${pkg.version}.crate`

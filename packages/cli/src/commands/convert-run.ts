@@ -480,16 +480,13 @@ async function produce(
     })
   }
   if (from === 'xlsx' && to === 'html') {
-    useRegionFormats(regionFlag(args))
-    try {
+    return inRegion(regionFlag(args), async () => {
       const { workbookToHtml } = await import('../formats/xlsx-html')
       const title = basename(input, extname(input))
       const { html, sheets, warnings } = await workbookToHtml(input, title)
       for (const warning of warnings) ctx.warn(warning)
       return { bytes: Buffer.from(html, 'utf-8'), detail: { title, sheets } }
-    } finally {
-      useRegionFormats(undefined)
-    }
+    })
   }
   if (from === 'docx' && to === 'html') {
     const doc = await openDocument(readInput(input))

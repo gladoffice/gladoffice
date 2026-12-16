@@ -73,7 +73,7 @@ describe('library models in templates', () => {
     expect(left.left).toHaveLength(3)
   })
 
-  it('a road or 3D object template with a layer that does not fit the kind is refused', () => {
+  it('a road or 3D model template with a layer that does not fit the kind is refused', () => {
     const sky = { colors: ['#03050f', '#1a2150'] }
     const moving = { colors: ['#00ff00'], depth: 0.5 }
     const road = (layers: object[]) =>
@@ -86,7 +86,7 @@ describe('library models in templates', () => {
     expect(flyThroughCheck(road([sky, moving]))).toEqual([
       'road-deck.json: flyThrough: layer 2 does not fit a road (12.1)',
     ])
-    // a 3D object takes a standing ground; a moving layer is refused
+    // a 3D model takes a standing ground; a moving layer is refused
     const model = {
       id: 'model-deck',
       pages: [{ id: 'a', elements: [] }],

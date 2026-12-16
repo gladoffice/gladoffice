@@ -176,6 +176,13 @@ it("editor-preload.json lists the website parts for design and not for slides, a
     '/repo/apps/docs/src/web-svelte/ContextMenu.svelte',
   ])
     expect(matches(kindBuild.docs.likelyAfterOpen, id), id).toBe(true)
+  // Sheets' first offline Print, Export as PDF or Page Layout command finds its code cached
+  expect(
+    matches(
+      kindBuild.sheets.likelyAfterOpen,
+      '/repo/apps/sheets/src/renderer/page-layout-actions.ts',
+    ),
+  ).toBe(true)
   // the SVG editor's onion skin and motion paths load on first use, offline too
   expect(matches(kindBuild.svg.onUseAfterOpen, '/repo/apps/svg/src/anim-overlay/index.ts')).toBe(
     true,

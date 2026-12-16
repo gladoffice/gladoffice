@@ -106,6 +106,7 @@ function fixture({
     // Electron's and Chromium's licences ship beside the addon's (package.mjs)
     writeFileSync(join(parent, 'LICENSE.electron.txt'), 'Synthetic Electron licence\n')
     writeFileSync(join(parent, 'LICENSES.chromium.html'), '<p>Synthetic Chromium licences</p>\n')
+    writeFileSync(join(parent, 'THIRD-PARTY-JS-NOTICES.txt'), 'Synthetic main-process notices\n')
   }
   nativeLicenseMutation?.({ nativeLicensesDirectory, packagedNativeLicenses, root })
   licenseMutation?.({ licensesDirectory, packagedLicenses, root })
@@ -322,6 +323,11 @@ for (const [name, mutation] of [
   [
     'Chromium licences missing from the',
     ({ packagedNativeLicenses }) => rmSync(join(packagedNativeLicenses, 'LICENSES.chromium.html')),
+  ],
+  [
+    'JavaScript notices missing from the',
+    ({ packagedNativeLicenses }) =>
+      rmSync(join(packagedNativeLicenses, 'THIRD-PARTY-JS-NOTICES.txt')),
   ],
   [
     'symlinked',

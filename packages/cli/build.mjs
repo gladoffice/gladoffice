@@ -31,7 +31,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { brotliCompressSync, constants as zlib } from 'node:zlib'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
-import { requireLicense, rustComponents } from '../../tools/gen-web-notices.mjs'
+import { carriedPackages, requireLicense, rustComponents } from '../../tools/gen-web-notices.mjs'
 import { bundleDiagramPage } from './diagram-page.mjs'
 import { bundleCodePage, bundleDesignPage, bundleSiteRuntime } from './design-page.mjs'
 import { bundleOfficePages, FEATURE_DEFINES } from './office-page.mjs'
@@ -600,18 +600,23 @@ function guideData() {
  * `<namespace>:<path>` is a plugin's virtual module. A one-letter prefix is a Windows drive.
  */
 export function thirdPartyLicenses(metafile) {
-  const dirs = new Set()
-  for (const input of Object.keys(metafile.inputs)) {
-    if (/^(\([^)]*\)|[\w-]{2,}):/.test(input)) continue
+  const dirs = new Map()
+  const modules = Object.keys(metafile.inputs).filter(
+    (input) => !/^(\([^)]*\)|[\w-]{2,}):/.test(input),
+  )
+  for (const input of modules) {
     const m = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input)
-    if (m) dirs.add(resolve(here, m[1]))
+    if (m) dirs.set(resolve(here, m[1]), undefined)
   }
+  // the packages inside a prebuilt file (svgo's browser build), as the web notices find them
+  for (const { directory, host } of carriedPackages(here, modules))
+    if (!dirs.has(directory)) dirs.set(directory, host)
   // the reviewed licence texts a package does not ship itself, as the web build's notices
   // add them (tools/web-notices/README.md)
   const notices = join(repo, 'tools/web-notices')
   const reviewed = JSON.parse(readFileSync(join(notices, 'provenance.json'), 'utf8')).packages
   const sections = []
-  for (const dir of [...dirs].sort()) {
+  for (const [dir, host] of [...dirs].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
     const file = readdirSync(dir).find((f) => /^(licen[cs]e|copying)/i.test(f))
     const texts = (reviewed[`${pkg.name}@${pkg.version}`] ?? []).map((r) =>
@@ -619,7 +624,8 @@ export function thirdPartyLicenses(metafile) {
     )
     if (file) texts.unshift(readFileSync(join(dir, file), 'utf8').trim())
     const text = texts.length ? texts.join('\n\n') : `License: ${pkg.license}`
-    sections.push(`${pkg.name}@${pkg.version} (${pkg.license ?? 'see text'})\n\n${text}`)
+    const inside = host ? ` inside ${host}` : ''
+    sections.push(`${pkg.name}@${pkg.version} (${pkg.license ?? 'see text'})${inside}\n\n${text}`)
   }
   sections.push(ironcalcLicences(), ...wasmCrateLicences())
   return (

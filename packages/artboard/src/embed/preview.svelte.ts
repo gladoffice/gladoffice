@@ -7,6 +7,13 @@ import { embedPreviewEnded, embedPreviewed } from '@gladoffice/platform/desktop-
 export const embedUi = $state({ previewing: null as string | null })
 
 /**
+ * Whether an element can be previewed: a crafted file's `null` id would otherwise equal
+ * "nothing previewed" and load its frame on open (a read receipt).
+ */
+export const previewable = (id: unknown): id is string => typeof id === 'string' && id !== ''
+export const isPreviewing = (id: unknown): boolean => previewable(id) && embedUi.previewing === id
+
+/**
  * Shows a Preview's frame through `show` (which returns its removal) once the desktop app's
  * guard has heard of it, at once elsewhere. The returned function removes it and reports the
  * end, as does closing the editor (its frame removed, so no cleanup of ours runs). A refused

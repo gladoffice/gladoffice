@@ -248,6 +248,51 @@ it('Docs saved adoption keeps edits made during persistence dirty', async () => 
   expect(controller.hasUnsavedChanges).toBe(true)
 })
 
+// docs/spec/shell.md, Save state (Captures): the bytes and the clean snapshot are one state
+it('a text box typed in while the first save loads its code is in the bytes or stays unsaved', async () => {
+  const { Editor } = await import('@tiptap/core')
+  const { default: StarterKit } = await import('@tiptap/starter-kit')
+  const { setActiveSubEditor, notifySubEditorState } =
+    await import('@gladoffice/docs-core/editor/active-editor')
+  const { controller, target, serialize } = runtime()
+  await docsOpened(controller)
+  const host = target.appendChild(document.createElement('div'))
+  const box = new Editor({
+    element: host,
+    extensions: [StarterKit],
+    onTransaction: ({ transaction }) => notifySubEditorState(transaction.docChanged),
+  })
+  setActiveSubEditor(box)
+  box.commands.insertContent('First')
+  flushSync()
+  // the text box's commit, as protected-editing.ts does it; the user types on after the first
+  let typed = false
+  const commit = () => {
+    const text = box.getText()
+    if (controller.editor.getText() !== text)
+      controller.editor.commands.setContent(`<p>${text}</p>`)
+    if (typed) return
+    typed = true
+    box.commands.insertContent(' later')
+  }
+  window.addEventListener('ai-docs-commit-tables', commit)
+  try {
+    const saved = await serialize()
+    const { parseDocx } = await import('@gladoffice/docx-engine')
+    const text = (await parseDocx(saved.bytes)).blocks
+      .flatMap((block) => block.runs?.map((run) => run.text) ?? [])
+      .join('')
+    expect(controller.adoptSavedFile({ ...saved, id: 'f', name: 'F.docx' }, saved)).toBe(true)
+    flushSync()
+    if (!text.includes('First later')) expect(controller.hasUnsavedChanges).toBe(true)
+    expect(text).toContain('First later')
+  } finally {
+    window.removeEventListener('ai-docs-commit-tables', commit)
+    setActiveSubEditor(null)
+    box.destroy()
+  }
+})
+
 it('Docs saved adoption rejects another document and disposed responses', async () => {
   const { controller, serialize, dispose } = runtime()
   await vi.waitFor(() => expect(controller.doc).not.toBeNull())

@@ -40,6 +40,21 @@ describe('markdownPasteHtml strips script-carrying markup', () => {
     expect(html).not.toContain('data:text/html')
   })
 
+  it('keeps a picture embedded in the Markdown', async () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo='
+    const html = await md(
+      '## Chart',
+      '',
+      `![chart](${png})`,
+      '',
+      `![page](data:image/svg+xml;base64,PHN2Zz4=)`,
+    )
+    expect(html).toContain(`src="${png}"`)
+    expect(html).not.toContain('data:image/svg')
+    // a link to a picture is still a link, refused like any data: address
+    expect(await md('## T', '', `[x](${png})`)).not.toContain('href="data:')
+  })
+
   it('removes raw script and iframe elements the converter passes through', async () => {
     const html = await md('<script>alert(1)</script>', '', '- one', '- two')
     expect(html).not.toContain('<script')

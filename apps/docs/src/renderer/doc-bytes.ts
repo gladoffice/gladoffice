@@ -11,7 +11,7 @@ import {
 } from '@gladoffice/docx-engine'
 import { pmDocToSavePlanInSteps, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { buildInkImages } from '@gladoffice/docs-core/editor/ink'
-import { EMPTY_PENDING_NUMBERING } from './doc-state'
+import { EMPTY_PENDING_NUMBERING, infoToSave } from './doc-state'
 import { hfSaveOptions } from './hf-sections'
 import { buildDocxOffThread } from './docx-build-off-thread'
 import { altChunkNumbering, pruneUnreferencedNumbering } from './numbering-actions'
@@ -122,7 +122,7 @@ export async function buildDocBytes(
       options: saveOptions,
       pmJson,
       chartPatches: plan.chartPatches,
-      docInfo: ctx.docInfo,
+      docInfo: infoToSave(ctx),
       recovery: options.recovery,
     },
     options.signal,

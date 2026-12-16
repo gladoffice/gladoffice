@@ -16,7 +16,7 @@ class FlyThroughView {
   /** The layer depth under the slider while it is being edited. */
   layerPreview = $state<{ index: number; depth: number } | null>(null)
   /**
-   * a kind chosen in the chooser that sets no fly-through by itself (the 3D object waits for its
+   * a kind chosen in the chooser that sets no fly-through by itself (the 3D model waits for its
    * model): its panel shows until the fly-through exists
    */
   pending = $state<FlyThroughKind | null>(null)

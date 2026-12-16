@@ -436,6 +436,16 @@ remove).
   options page read it). One content script on `PAGE_MATCHES`
   (`https://gladoffice.com/*`); development builds add `DEV_PAGE_MATCHES`
   (`http://localhost/*`, `http://127.0.0.1/*`). No host permissions, no `tabs`.
+- **Page origins.** A match pattern cannot name a port in Firefox, so the background
+  itself admits a `page` port only from an exact origin: `PAGE_ORIGINS`
+  (`https://gladoffice.com`) in a store build; a development build adds
+  `DEV_PAGE_ORIGINS` (the dev server and the test preview: `http://localhost:4173`,
+  `http://127.0.0.1:4173`, and the same on 4174) and each `--dev-origin <origin>` given
+  to `scripts/build.ts` (a test preview on another port; only `http://localhost` or
+  `http://127.0.0.1` with a port). The origin comes from the browser (`port.sender.url`),
+  never from the page; any other page's port is disconnected before it is registered, so
+  another program serving a page on localhost never reaches the local agents, file paths
+  or documents (2026-12-15 review).
 - **Ids.** Chrome family: the development manifest's `key` is
   `CHROME_DEV_EXTENSION_KEY` (id `CHROME_DEV_EXTENSION_ID`); store ids are added to
   `CHROME_STORE_EXTENSION_IDS` after the first upload (owner), which updates
@@ -472,8 +482,10 @@ remove).
     (the API gives no titles without `tabs`); `focused` marks the tab a `hello` without
     `pageId` would go to: the last one focused, else the newest.
   - **The host.** A native port that stays open 400 ms (`SETTLE_MS`) or sends a message
-    is connected. When it closes, every session's tab gets `bye { reason: 'closed' }`,
-    and the browser's error decides what follows: not installed (`missing`: Chrome's
+    is connected. When it closes, every session's tab gets `bye { reason: 'closed' }`
+    and every local agent a tab started or asked to start ends with `agent_exit`
+    (`code: null`, `reason: 'failed'`), so its pending requests fail and its run tokens
+    go (the relay that ran it is gone; a new relay does not know it), and the browser's error decides what follows: not installed (`missing`: Chrome's
     "not found", Firefox's "No such native application") and installed for other ids
     (`forbidden`) are tried again only when a GladOffice tab gains focus or the popup
     asks; any other exit (`failed`) is retried after 1, 2, 4 … 30 s while tabs are
@@ -710,6 +722,8 @@ To be written by W2a/b/c (names to keep):
 - `extension answers pages and no-page without a GladOffice tab` (W2c)
 - `extension drops a bye from a client that never said hello` (W2c)
 - `extension manifests ask only for nativeMessaging, storage and gladoffice.com` (W2c)
+- `extension admits a page only from an exact GladOffice origin` (W2c)
+- `extension ends its pages' local agents when the native host goes away` (W2c)
 - E2E: `an outside client edits a document through the extension and a fake relay`
   (`e2e/web/browser-bridge.spec.ts`, Playwright with the unpacked extension), and
   `the real CLI works in the page through the real relay and the extension`: the

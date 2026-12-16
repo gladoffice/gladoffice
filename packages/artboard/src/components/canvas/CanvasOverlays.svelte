@@ -30,7 +30,7 @@
 <!-- an empty deck's Choose a template (presentation.md, Choose a template) -->
 <ChooseTemplatePill {width} {height} />
 {#if editor.doc.flyThrough?.kind === 'model'}
-  <!-- a deck's 3D object: selected and posed per slide (docs/spec/fly-through.md, 4.2) -->
+  <!-- a deck's 3D model fly-through: selected and posed per slide (docs/spec/fly-through.md, 4.2) -->
   {#await import('../fly-through/model/PageObject.svelte') then object}<object.default />{/await}
 {/if}
 {#await scrollbars then { default: CanvasScrollbars }}

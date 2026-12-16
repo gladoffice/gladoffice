@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The layers a kind that draws its own world takes (docs/spec/fly-through.md, 12.1): a road only
-// sky layers (standing, a gradient or a picture hung in the upper half of the frame), a 3D object
+// sky layers (standing, a gradient or a picture hung in the upper half of the frame), a 3D model
 // and a 3D space only standing ones (any gradient or picture at depth 0, ground included). Pure
 // and tiny: the kinds, the op, the panel and the templates' check read it.
 import type { FlyThroughBackLayer } from '../../types-fly-through'
@@ -21,11 +21,11 @@ export function isSkyLayer(layer: FlyThroughBackLayer): boolean {
   )
 }
 
-/** whether a layer of `kind` fits it: a road takes sky layers, a 3D object or space standing ones, the rest any */
+/** whether a layer of `kind` fits it: a road takes sky layers, a 3D model or space standing ones, the rest any */
 export const layerFits = (kind: string | undefined, layer: FlyThroughBackLayer): boolean =>
   kind === 'road' ? isSkyLayer(layer) : standsOnly(kind) ? isStandingLayer(layer) : true
 
-/** whether `kind` takes only standing layers (the space engine's kinds: a road, a 3D object, a 3D space) */
+/** whether `kind` takes only standing layers (the space engine's kinds: a road, a 3D model, a 3D space) */
 export const standsOnly = (kind: string | undefined): boolean =>
   kind === 'road' || kind === 'model' || kind === 'space'
 

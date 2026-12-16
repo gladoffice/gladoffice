@@ -944,9 +944,11 @@ Unit (`apps/styles-site/tests/help*.test.ts`):
   all five bold labels match the language's interface strings exactly, in its AI guide.
 - `a translated page has the English page's number of sections, list items, steps and
 questions`: the same count at every array of the page, the hub included (the test's
-  `ENGLISH_AHEAD` names the pages whose English changed and whose translations are owed;
-  it only shrinks). A translation never has an item the English has dropped; an item is
-  removed from every language in the change that removes it from the English.
+  `ENGLISH_AHEAD` names the pages whose English gained items the translations still owe, and
+  for each the arrays and how many items they are short by; any other difference fails, a
+  translation ahead of the English or one that caught up included; it only shrinks). A
+  translation never has an item the English has dropped; an item is removed from every
+  language in the change that removes it from the English.
 - `a page has any number of its own questions, or none`
 - `no question asks about a promise of the whole suite`
 - `no question duplicates a conversion page`

@@ -210,6 +210,20 @@ export function runUserExport(ctx: FileActionContext, kind: PdfExportKind): Prom
 const more = () => import('./file-export-more')
 type ExportCtx = Pick<FileActionContext, 'doc' | 'editor' | 'setStatus' | 'host'>
 
+/** `run` once that code is here; a load that fails (offline) replaces "Exporting…" with why
+ * (quality.md, Nothing spins forever) */
+function withMore(
+  ctx: ExportCtx,
+  isCurrent: () => boolean,
+  failed: 'appExportImagesFailed' | 'appExportEpubFailed' | 'appExportHtmlFailed',
+  run: (m: typeof import('./file-export-more')) => Promise<boolean>,
+): Promise<boolean> {
+  return more().then(run, (error: unknown) => {
+    if (isCurrent()) ctx.setStatus(t(failed, { error: String(error) }))
+    return false
+  })
+}
+
 /**
  * Export Pages as Images: the PDF export renders in memory, PDF.js draws each page
  * into a PNG, and one destination gets the PNG (one page) or a ZIP of all pages.
@@ -223,7 +237,9 @@ export function exportImages(
   if (!ctx.doc) return Promise.resolve(false)
   const isCurrent = exportOwner(ctx.editor)
   ctx.setStatus(t('appExportingImages'))
-  return more().then((m) => m.exportImagesFrom(ctx, isCurrent, take, onPage))
+  return withMore(ctx, isCurrent, 'appExportImagesFailed', (m) =>
+    m.exportImagesFrom(ctx, isCurrent, take, onPage),
+  )
 }
 
 /** What File › Export writes: a PDF, the pages as images, a standalone HTML page or an EPUB. */
@@ -258,7 +274,9 @@ export function exportEpub(
   if (!doc || !editor || editor.isDestroyed) return Promise.resolve(false)
   const isCurrent = exportOwner(editor)
   ctx.setStatus(t('appExportingEpub'))
-  return more().then((m) => m.exportEpubFrom(ctx, isCurrent, ...rest))
+  return withMore(ctx, isCurrent, 'appExportEpubFailed', (m) =>
+    m.exportEpubFrom(ctx, isCurrent, ...rest),
+  )
 }
 
 /** Resolves true only when the HTML file reached its destination (or `take` took it). */
@@ -276,5 +294,7 @@ export function exportHtml(
   if (!doc || !editor || editor.isDestroyed) return Promise.resolve(false)
   const isCurrent = exportOwner(editor)
   ctx.setStatus(t('appExportingHtml'))
-  return more().then((m) => m.exportHtmlFrom(ctx, isCurrent, ...rest))
+  return withMore(ctx, isCurrent, 'appExportHtmlFailed', (m) =>
+    m.exportHtmlFrom(ctx, isCurrent, ...rest),
+  )
 }

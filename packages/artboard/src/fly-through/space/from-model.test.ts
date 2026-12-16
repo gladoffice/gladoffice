@@ -14,7 +14,7 @@ const model: ModelFlyThrough = {
   bounds: { center: [0.2, -0.4, 1.1], radius: 2.5 },
 }
 
-describe('a 3D object through the space engine', () => {
+describe('a 3D model through the space engine', () => {
   it('a model maps to a space whose object poses equal the model’s', () => {
     for (const pose of [
       { x: 960, y: 540, size: 648, rx: 15, ry: -30, rz: 0 },

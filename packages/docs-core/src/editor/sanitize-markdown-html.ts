@@ -65,6 +65,9 @@ const URL_ATTRIBUTES = new Set([
 /// Attributes that execute or load a document inline whatever their value.
 const DROPPED_ATTRIBUTES = new Set(['srcdoc'])
 
+/** picture addresses pmDocToSavePlan can rebuild into the docx (see imageFromProtectedAttrs) */
+export const PERSISTABLE_IMAGE_URL = /^data:image\/(?:png|jpeg|gif);base64,/
+
 function cleanAttributes(el: Element): void {
   for (const { name, value } of Array.from(el.attributes)) {
     const attr = name.toLowerCase()
@@ -76,6 +79,9 @@ function cleanAttributes(el: Element): void {
     }
     if (!URL_ATTRIBUTES.has(attr)) continue
     if (safeLinkHref(value)) continue
+    // a picture carried in the Markdown itself: the formats the document saves
+    if (attr === 'src' && el.localName === 'img' && PERSISTABLE_IMAGE_URL.test(value.trim()))
+      continue
     el.removeAttribute(name)
   }
   for (const child of Array.from(el.children)) cleanAttributes(child)

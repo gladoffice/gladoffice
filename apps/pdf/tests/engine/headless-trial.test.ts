@@ -7,6 +7,7 @@ import { applyPdfOps, type PdfApplyEnv } from '@/headless/apply';
 import { pdfConversionLosses, pdfPagePixels } from '@/headless/convert';
 import { readPdfSections } from '@/headless/read-sections';
 import { readFields } from '@/engine/pdfium/forms';
+import { calloutEnd } from '@/engine/pdfium/annots';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { makeFixture } from './helpers/fixtures';
 import { formScriptPdf, SAMPLE_FIELDS } from './helpers/formScriptFixture';
@@ -73,6 +74,36 @@ describe('PDF trial fixes', () => {
       expect(read!.rect[side]).toBeCloseTo(box[side], 1);
   });
 
+  it("a callout's line meets the side nearest to its point, not the nearest side's middle", () => {
+    // just above the left part of a wide box: the top is nearest, the left side's middle is not
+    expect(calloutEnd(box, { x: 110, y: 620 })).toEqual({ x: 201, y: 600 });
+    expect(calloutEnd(box, { x: 20, y: 580 })).toEqual({ x: 72, y: 580 });
+    expect(calloutEnd(box, { x: 200, y: 500 })).toEqual({ x: 201, y: 560 });
+  });
+
+  it('a resized callout keeps its tip and its line meets the new box', async () => {
+    const made = await apply(await makeFixture('blank'), [
+      { op: 'pdf_textbox_add', page: 1, rect: box, text: 'Note', pointTo: { x: 200, y: 700 } },
+    ]);
+    const [note] = (await readPdfSections(made.bytes!, { pages: [1], sections: ['notes'] }))
+      .notes as { name: string }[];
+    const resized = await apply(made.bytes!, [
+      { op: 'pdf_annotation_update', page: 1, name: note!.name, rect: { ...box, top: 570 } },
+    ]);
+    await pdfPagePixels(resized.bytes!, 72, (page) => {
+      const dark = (x: number, y: number) =>
+        Math.min(
+          ...[x - 1, x, x + 1].map((px) => {
+            const i = ((842 - y) * page.width + px) * 4;
+            return page.rgba[i]! + page.rgba[i + 1]! + page.rgba[i + 2]!;
+          }),
+        ) < 300;
+      // the tip is not clipped, and the line runs on down to the box's new top
+      expect(dark(200, 690)).toBe(true);
+      expect(dark(200, 580)).toBe(true);
+    });
+  });
+
   it('new annotations carry the author given, else AI', async () => {
     const note = { op: 'pdf_notes_add', page: 1, rect: box, contents: 'Why?' };
     const named = await apply(await makeFixture('blank'), [note], { author: 'Ada Lovelace' });
@@ -95,6 +126,7 @@ describe('PDF trial fixes', () => {
     expect(await pdfConversionLosses(result.bytes!)).toEqual({
       annotations: { Highlight: 1, Text: 1, FreeText: 1 },
       fields: 0,
+      choices: 0,
     });
     expect((await pdfConversionLosses(formScriptPdf(SAMPLE_FIELDS))).fields).toBe(5);
   });

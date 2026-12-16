@@ -51,6 +51,16 @@ export interface BackgroundApi {
   openOptions(): void
   /** Development builds log what they drop. */
   log?(...args: unknown[]): void
+  /** The exact origins a `page` port may come from (browser-bridge.md, Page origins). */
+  pageOrigins: readonly string[]
+}
+
+const originOf = (url: string | undefined): string | undefined => {
+  try {
+    return url ? new URL(url).origin : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /** A native port that lived this long without closing is taken as connected. */
@@ -108,10 +118,13 @@ export function createBackground(api: BackgroundApi) {
   const popups = new Set<Port>()
   /** What each running agent's lines are pinned to, from the `agent_started` passed on, by page and agent. */
   const agentPins = new Map<string, AgentLinePin>()
+  /** Every agent a tab asked the host to start that has not exited, by page and agent. */
+  const agents = new Map<string, { pageId: string; agent: string }>()
   const agentKey = (pageId: string, agent: string) => `${pageId}\u0000${agent}`
   const forgetPins = (pageId?: string) => {
-    for (const key of [...agentPins.keys()])
-      if (pageId === undefined || key.startsWith(`${pageId}\u0000`)) agentPins.delete(key)
+    for (const map of [agentPins, agents])
+      for (const key of [...map.keys()])
+        if (pageId === undefined || key.startsWith(`${pageId}\u0000`)) map.delete(key)
   }
   let host: HostState = 'idle'
   let detail: string | undefined
@@ -287,6 +300,12 @@ export function createBackground(api: BackgroundApi) {
     native = undefined
     clearTimer(settleTimer)
     nativeReassembler.clear()
+    // the relay that ran them is gone, and a new one does not know them: the pages end them
+    for (const { pageId, agent } of agents.values()) {
+      const page = pages.get(pageId)
+      if (page)
+        toPage(page, message({ type: 'agent_exit', agent, code: null, reason: 'failed', pageId }))
+    }
     forgetPins()
     // the pages end their runs
     for (const [session, { pageId }] of sessions) {
@@ -387,7 +406,10 @@ export function createBackground(api: BackgroundApi) {
       if (!fromHost || !page?.ready) return log('dropped an agent message from the host', msg.type)
       if (msg.type === 'agent_started')
         agentPins.set(agentKey(page.pageId, msg.agent), { mcp: msg.mcp, cwd: msg.cwd })
-      if (msg.type === 'agent_exit') agentPins.delete(agentKey(page.pageId, msg.agent))
+      if (msg.type === 'agent_exit') {
+        agentPins.delete(agentKey(page.pageId, msg.agent))
+        agents.delete(agentKey(page.pageId, msg.agent))
+      }
       return toPage(page, msg)
     }
     const session = msg.session ? sessions.get(msg.session) : undefined
@@ -574,6 +596,7 @@ export function createBackground(api: BackgroundApi) {
         const run = localAgentRun(await agentSettings(), msg.entry)
         if (!live()) return
         if (!run) return refuse(msg.agent)
+        agents.set(agentKey(pageId, msg.agent), { pageId, agent: msg.agent })
         return toNative(
           message({ type: 'agent_start', agent: msg.agent, entry: msg.entry, run, pageId }),
         )
@@ -641,6 +664,11 @@ export function createBackground(api: BackgroundApi) {
     }
     const tabId = port.sender?.tab?.id
     if (port.name !== PAGE_PORT || tabId === undefined) return port.disconnect()
+    const origin = originOf(port.sender?.url)
+    if (!origin || !api.pageOrigins.includes(origin)) {
+      log('refused a page from', origin)
+      return port.disconnect()
+    }
     const pageId = String(tabId)
     // the same tab again (a navigation the old port has not reported yet)
     const old = pages.get(pageId)

@@ -38,7 +38,10 @@ export async function openEmail(file: OfficeFile, context: EditorContext): Promi
     ? await Promise.all([import('./sanitize'), import('@gladoffice/ui/content-frame')]).then(
         async ([m, { contentFrame }]) =>
           contentFrame('show', {
-            html: m.bodyDocument(await m.sanitizeHtml(message.html!, message.inline), PAGE_CSS),
+            html: m.bodyDocument(
+              await m.sanitizeHtml(message.html!, [...message.inline, ...message.attachments]),
+              PAGE_CSS,
+            ),
           }),
       )
     : undefined

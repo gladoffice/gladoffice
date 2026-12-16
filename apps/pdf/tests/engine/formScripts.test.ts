@@ -64,6 +64,22 @@ describe('form script sandbox', () => {
     expect(written.alerts).toEqual(['hi']);
   });
 
+  it('a validation script sees the typed text', () => {
+    const zip = (value: string) =>
+      evaluateFormScript(
+        quickjs,
+        req('event.rc = /^\\d{5}$/.test(event.value);', { event: 'Validate', value }),
+      ).rc;
+    expect(zip('02108')).toBe(true);
+    expect(zip('2108')).toBe(false);
+    expect(
+      evaluateFormScript(
+        quickjs,
+        req('app.alert(event.value);', { event: 'Validate', value: '12345678901234567890' }),
+      ).alerts,
+    ).toEqual(['12345678901234567890']);
+  });
+
   it('stops runaway scripts and reports errors instead of throwing', () => {
     const started = Date.now();
     const loop = evaluateFormScript(quickjs, req('while (true) {}'), {

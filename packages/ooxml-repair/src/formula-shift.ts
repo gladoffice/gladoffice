@@ -39,6 +39,10 @@ const SHIFT = new RegExp(
 export const groups = (args: unknown[]) =>
   args[args.length - 1] as Record<string, string | undefined>
 
+/** Excel's last column is XFD: `YTD1` past it is a defined name, never a cell */
+const MAX_COL = 16384
+export const pastLastCol = (letters: string) => colNumber(letters.toUpperCase()) > MAX_COL
+
 const shiftCol = (tok: string, d: number): string => {
   if (tok.startsWith('$')) return tok
   const n = Math.max(1, colNumber(tok.toUpperCase()) + d)
@@ -61,6 +65,7 @@ export function shiftFormula(text: string, dRow: number, dCol: number): string {
       return shiftRow(a, dRow) + ':' + shiftRow(b, dRow)
     }
     const { cd = '', cl = '', rd = '', rw = '' } = g
+    if (pastLastCol(cl)) return m
     const col = cd ? cd + cl : shiftCol(cl, dCol)
     return col + (rd ? rd + rw : String(Number(rw) + dRow))
   })

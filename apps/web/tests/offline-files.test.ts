@@ -187,4 +187,41 @@ describe('offline files', () => {
     })
     expect(fallback).toEqual(['gladoffice-browser-v1', 'gladoffice-versions-v1'])
   })
+
+  it('clearing all data reports a database it could not delete, after clearing the rest', async () => {
+    const local = new Map([['k', 'v']])
+    const failing = (fail: string) => ({
+      deleteDatabase: (name: string) => {
+        const request = {} as { onsuccess?: () => void; onerror?: () => void }
+        queueMicrotask(() => (name === fail ? request.onerror?.() : request.onsuccess?.()))
+        return request
+      },
+    })
+    await expect(
+      clearAllData({
+        indexedDB: failing('gladoffice-versions-v1') as unknown as IDBFactory,
+        localStorage: { clear: () => local.clear() } as Storage,
+      }),
+    ).rejects.toThrow('gladoffice-versions-v1')
+    expect(local.size).toBe(0)
+    // a list of databases the browser cannot give: the shell's own are still deleted, and
+    // the failure is reported
+    const deleted: string[] = []
+    await expect(
+      clearAllData({
+        indexedDB: {
+          databases: async () => {
+            throw new Error('unavailable')
+          },
+          deleteDatabase: (name: string) => {
+            deleted.push(name)
+            const request = {} as { onsuccess?: () => void }
+            queueMicrotask(() => request.onsuccess?.())
+            return request
+          },
+        } as unknown as IDBFactory,
+      }),
+    ).rejects.toThrow('unavailable')
+    expect(deleted).toEqual(['gladoffice-browser-v1', 'gladoffice-versions-v1'])
+  })
 })

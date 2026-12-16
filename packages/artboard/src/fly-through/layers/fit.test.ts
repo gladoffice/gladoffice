@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The layers a road, a 3D object and a 3D space take (docs/spec/fly-through.md, 12.1).
+// The layers a road, a 3D model and a 3D space take (docs/spec/fly-through.md, 12.1).
 import { describe, expect, it } from 'vitest'
 import type { FlyThroughBackLayer } from '../../types-fly-through'
 import {
@@ -17,7 +17,7 @@ const CRATERS: FlyThroughBackLayer = { asset: 'craters', height: 0.4 }
 const HILLS: FlyThroughBackLayer = { asset: 'hills', depth: 0.2, height: 0.5, mirror: true }
 const PIECES: FlyThroughBackLayer = { pieces: { assets: ['a'], every: 900, lift: [0, 0] } }
 
-describe('the layers a road, a 3D object and a 3D space take', () => {
+describe('the layers a road, a 3D model and a 3D space take', () => {
   it('a sky layer stands, has no pieces and is a gradient or a picture in the upper half', () => {
     expect(isSkyLayer(GRADIENT)).toBe(true)
     expect(isSkyLayer({ colors: ['#123'] })).toBe(true)
@@ -49,7 +49,7 @@ describe('the layers a road, a 3D object and a 3D space take', () => {
     expect(isStandingLayer({ depth: 0 })).toBe(false)
   })
 
-  it('a road draws only its sky layers, a 3D object and a 3D space only their standing layers', () => {
+  it('a road draws only its sky layers, a 3D model and a 3D space only their standing layers', () => {
     const layers = [GRADIENT, HILLS, MOON, CRATERS]
     expect(drawnLayers({ kind: 'road', layers })).toEqual([GRADIENT, MOON])
     expect(drawnLayers({ kind: 'model', layers })).toEqual([GRADIENT, MOON, CRATERS])

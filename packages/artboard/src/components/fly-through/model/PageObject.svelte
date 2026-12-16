@@ -10,7 +10,7 @@
   import { editStop, flyThroughFrame, flyThroughObject } from './object'
 
   /**
-   * The 3D object in Page mode (docs/spec/fly-through.md, 4.2): a press on the object's sphere
+   * The 3D model in Page mode (docs/spec/fly-through.md, 4.2): a press on the object's sphere
    * that lands on no element selects it on any slide; its gizmo (move inside, size at the
    * corner, turn on the equator, the meridian and the ring) sets this slide's pose in one undo
    * step, drawn live while it is dragged. Escape, or selecting an element, clears it.
@@ -148,7 +148,7 @@
       class="gizmo"
       data-fly-through-gizmo
       role="group"
-      aria-label={t('3D object|fly-through kind')}
+      aria-label={t('3D model|fly-through kind')}
       style:left="{editor.pan.x + pose.x * editor.zoom - r - pad}px"
       style:top="{editor.pan.y + pose.y * editor.zoom - r - pad}px"
       width={2 * (r + pad)}
