@@ -873,7 +873,6 @@ export const TrackChangesExtension = Extension.create<object, TrackChangesStorag
                 tr.setNodeMarkup(pos, undefined, {
                   ...newMiddle[i].attrs,
                   rowRevision: { kind: 'ins', author: storage.author, date: now },
-                  // no w:id: the save gives each tracked row its own (docx-engine generate.ts)
                   rawTrPr:
                     `<w:trPr><w:ins w:author="${escapeMarkup(storage.author)}"` +
                     ` w:date="${now}"/></w:trPr>`,
