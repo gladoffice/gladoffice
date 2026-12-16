@@ -395,7 +395,7 @@ function pageIds(page: Page): Set<string> {
 }
 
 /** auto layout somewhere on the page (else a relayout has nothing to do) */
-function hasAutoLayout(page: Page): boolean {
+export function hasAutoLayout(page: Page): boolean {
   if (page.autoLayout) return true
   const visit = (els: CanvasElement[]): boolean =>
     els.some((el) => el.type === 'group' && (!!el.autoLayout || visit(el.children)))

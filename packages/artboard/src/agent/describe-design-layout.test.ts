@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ArtboardDocument, GroupElement } from '../types'
 import { createDocument, createShape } from '../utils/factory'
 import { relaidOut } from '../store/relaid-out'
-import { describeDesign } from './design-ops'
+import { applyDesignOps, describeDesign } from './design-ops'
 
 vi.mock('../store/relaid-out', async (original) => {
   const real = await original<typeof import('../store/relaid-out')>()
@@ -55,6 +55,31 @@ describe('describeDesign on laid-out pages', () => {
     const page = describeDesign(doc).pages[1]!
     expect(page.elements.map((e) => e.y)).toEqual([0, 400])
     expect(doc).toEqual(before)
+  })
+
+  it('reports a page whose auto layout is only in a group as its layout places it', () => {
+    const doc = staleSite()
+    const page = doc.pages[1]!
+    // an ordinary page holding one auto-layout column (setAutoLayout on a group)
+    const column = { ...section('col', 0, 900), autoLayout: page.autoLayout! }
+    column.children = [section('c1', 0, 400), section('c2', 900, 400)]
+    delete page.autoLayout
+    page.elements = [column]
+    const read = describeDesign(doc, 1).pages[0]
+    const find = (v: unknown, id: string): { y: number } | undefined => {
+      if (!v || typeof v !== 'object') return undefined
+      if ((v as { id?: unknown }).id === id) return v as { y: number }
+      for (const child of Object.values(v)) {
+        const hit = find(child, id)
+        if (hit) return hit
+      }
+      return undefined
+    }
+    expect([find(read, 'c1')?.y, find(read, 'c2')?.y]).toEqual([0, 400])
+    // and a batch places from those boxes
+    vi.mocked(relaidOut).mockClear()
+    applyDesignOps(doc, [{ op: 'renameDocument', name: 'Laid out' }])
+    expect(vi.mocked(relaidOut).mock.calls.map(([, index]) => index)).toContain(1)
   })
 
   it('with one page named, lays out that page only', () => {

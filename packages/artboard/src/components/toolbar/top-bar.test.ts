@@ -80,6 +80,23 @@ describe('the Present split button (design-slide-tools.md, Present button and it
       row.getAttribute('role') === 'separator' ? '—' : row.textContent!.trim(),
     )
 
+  // first, while the menu's chunk has not loaded yet in this file
+  it('a key pressed while the present menu loads stays out of the editor', async () => {
+    open('deck', 2)
+    const reached: string[] = []
+    const editorKeys = (e: KeyboardEvent) => reached.push(e.key)
+    window.addEventListener('keydown', editorKeys)
+    onTestFinished(() => window.removeEventListener('keydown', editorKeys))
+    const arrow = command('Slide show options')
+    arrow.focus()
+    arrow.click()
+    flushSync()
+    expect(document.querySelector('[data-start-show]')).toBeNull()
+    arrow.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+    expect(reached).toEqual([])
+    await vi.waitFor(() => expect(document.querySelector('[data-start-show]')).not.toBeNull())
+  })
+
   it('the Present split button starts the show from the current slide', async () => {
     open('deck', 3)
     editor.setPageIndex(1)
