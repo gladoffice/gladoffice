@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The specs each CI browser run leaves out (e2e/web/ci-specs.ts; docs/testing/ci.md).
 import assert from 'node:assert/strict'
+import { execFile, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
 import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   LOAD_SENSITIVE,
   NEEDS_BASELINES,
@@ -374,4 +378,31 @@ test('every shared web build carries the content site, and a server the tests wa
       .filter((s) => /vite preview|serve-static\.mjs [^\n]*&$/m.test(s)))
       assert.match(step, /tools\/ci\/wait-for-url\.sh /, `${name}: ${step.split('\n')[0]}`)
   }
+})
+
+test('a server that answers at all is up, a 404 for a folder included; one that never answers fails with its log', async (t) => {
+  if (spawnSync('bash', ['-c', 'command -v curl']).status !== 0) return t.skip('no bash and curl')
+  const script = fileURLToPath(new URL('tools/ci/wait-for-url.sh', repo))
+  // a static server without --pages answers 404 for `/` (tools/serve-static.mjs)
+  const server = createServer((_, response) => response.writeHead(404).end()).listen(0)
+  await once(server, 'listening')
+  const run = (url) =>
+    new Promise((done) =>
+      execFile(
+        'bash',
+        [script, '/dev/null', url],
+        { env: { ...process.env, WAIT_SECONDS: '2' } },
+        (error, stdout) => done({ code: error?.code ?? 0, stdout }),
+      ),
+    )
+  const url = `http://127.0.0.1:${server.address().port}/`
+  try {
+    assert.equal((await run(url)).code, 0)
+  } finally {
+    server.close()
+  }
+  await once(server, 'close')
+  const closed = await run(url)
+  assert.equal(closed.code, 1)
+  assert.match(closed.stdout, /did not answer within 2 s/)
 })
