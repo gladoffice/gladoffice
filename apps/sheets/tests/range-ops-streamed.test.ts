@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { executeCopyRange } from '../src/renderer/op-executor/range-copy'
+import { executeFillRange } from '../src/renderer/op-executor/range-fill'
 import { readCopySourceDirect } from '../src/renderer/univer-sync'
 import type { OpRun } from '../src/renderer/op-executor/types'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
@@ -91,6 +92,7 @@ function makeRun(state: LazyWorkbookState, sheet: unknown): OpRun {
       lazyWorkbookRef: { current: state },
       setMessage: () => {},
       setPendingEdits: () => {},
+      queueChartDataSync: () => {},
     },
     workbook: null,
     sheetById: () => sheet,
@@ -137,6 +139,20 @@ describe('copy_range Paste Values in value mode', () => {
         makeRun(valueModeState(), sheet),
       ),
     ).rejects.toThrow(/C2/)
+    expect(written.size).toBe(0)
+  })
+})
+
+describe('fill_range in value mode', () => {
+  it('refuses a source whose formula is only in the file index instead of filling its cached result', async () => {
+    const { sheet, written } = fakeSheet(new Map([['1:3', { v: 12 }]]))
+    const state = valueModeState(new Map([['1:3', '=B2*C2']]))
+    await expect(
+      executeFillRange(
+        { op: 'fill_range', sheetId: 's1', source: 'D2', target: 'D3:D9' },
+        makeRun(state, sheet),
+      ),
+    ).rejects.toThrow(/D2.*copy_range/)
     expect(written.size).toBe(0)
   })
 })
