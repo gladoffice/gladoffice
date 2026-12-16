@@ -700,6 +700,16 @@ describe('music command', () => {
       ['x-1.png', 'x-2.png', 'x-3.png', 'x-10.png'].map((name) => join(dir, name)),
     )
     for (const name of names) expect(existsSync(join(dir, name))).toBe(true)
+    // a folder that cannot be listed names none: the pages were written all the same
+    expect(stalePages(join(dir, 'gone', 'x.png'), 'x.png', [join(dir, 'gone', 'x.png')])).toEqual(
+      [],
+    )
+    // Windows and macOS file names ignore case: X-4.PNG is a page of x.png there, and the
+    // x-3.png written over X-3.PNG keeps the older name
+    writeFileSync(join(dir, 'X-4.PNG'), '')
+    expect(stalePages(written[0]!, 'x.png', [...written, join(dir, 'X-3.PNG')])).toEqual(
+      ['X-4.PNG', 'x-10.png'].map((name) => join(dir, name)),
+    )
   })
 
   it('convert turns gladmusic into MusicXML and MIDI and back', async () => {
