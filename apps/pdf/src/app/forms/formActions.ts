@@ -120,17 +120,23 @@ interface FormFillResult {
 let pendingFieldCommit: Promise<boolean> | null = null;
 let fillingRequest = 0;
 
-async function prepareFilling(request: number): Promise<FormFillResult['status'] | null> {
-  const { sourceGeneration } = documentStore.getState();
-  if (!canFillForms()) return 'unavailable';
+/** Ends the field edit in progress and waits for every field commit; false when one was refused. */
+export async function settleFieldCommits(): Promise<boolean> {
   const pending = pendingFieldCommit;
   const accepted = await formFieldFocus.commitActive();
   const previousAccepted = pending ? await pending : true;
+  return accepted && previousAccepted;
+}
+
+async function prepareFilling(request: number): Promise<FormFillResult['status'] | null> {
+  const { sourceGeneration } = documentStore.getState();
+  if (!canFillForms()) return 'unavailable';
+  const settled = await settleFieldCommits();
   const current = documentStore.getState();
   if (request !== fillingRequest || current.sourceGeneration !== sourceGeneration || !current.doc)
     return 'stale';
   if (!canFillForms()) return 'unavailable';
-  if (!accepted || !previousAccepted) return 'rejected';
+  if (!settled) return 'rejected';
   formStore.setState({ filling: true, selected: null });
   viewStore.getState().setTool('hand');
   return null;
@@ -403,12 +409,8 @@ export const formActions = {
   async chooseStaticMark(kind: StaticFormMark): Promise<boolean> {
     const generation = documentStore.getState().sourceGeneration;
     const request = ++fillingRequest;
-    const pending = pendingFieldCommit;
-    const accepted = await formFieldFocus.commitActive();
-    const previousAccepted = pending ? await pending : true;
     if (
-      !accepted ||
-      !previousAccepted ||
+      !(await settleFieldCommits()) ||
       generation !== documentStore.getState().sourceGeneration ||
       request !== fillingRequest
     )

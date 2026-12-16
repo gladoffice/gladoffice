@@ -22,6 +22,7 @@ import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { copyReadingPosition, flushReadingPositions } from '@/app/view/reading-position';
 import { installXfaWarningSession } from '@/app/forms/xfa-session';
+import { settleFieldCommits } from '@/app/forms/formActions';
 import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/cjk-region';
 import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/editor/editorSession';
 import { isSigned } from '@/app/document/saveDocument';
@@ -311,15 +312,27 @@ export async function mountEditor(
       return step && Object.assign(() => !disposed && step(), { cancel: () => step.cancel?.() });
     },
     async save(options) {
-      const before = documentStore.getState();
       const background = options?.background === true;
       const generation = background ? userSaveGeneration : ++userSaveGeneration;
-      if (disposed || getPlatform() !== platform || before.loading || before.doc?.isDisposed)
+      const opened = documentStore.getState().sourceGeneration;
+      if (!background) {
+        // The shell takes Ctrl+S before the editor's own handler: end the text edit in
+        // progress first, as that handler does, so what the edit commits on blur is saved.
+        if (isFocusInContentEditable()) (document.activeElement as HTMLElement | null)?.blur();
+        // A form field commits on blur through the async document pipeline, which
+        // replaces the document; save what it leaves.
+        if (!(await settleFieldCommits())) throw cancelled();
+      }
+      const before = documentStore.getState();
+      if (
+        disposed ||
+        getPlatform() !== platform ||
+        before.loading ||
+        before.doc?.isDisposed ||
+        before.sourceGeneration !== opened ||
+        (!background && generation !== userSaveGeneration)
+      )
         throw cancelled();
-      // The shell takes Ctrl+S before the editor's own handler: end the text edit in
-      // progress first, as that handler does, so what the edit commits on blur is saved.
-      if (!background && isFocusInContentEditable())
-        (document.activeElement as HTMLElement | null)?.blur();
       if (before.doc && !(await warning.beforeSave(background ? 'recovery' : 'user')))
         throw cancelled();
       let target = documentStore.getState();
