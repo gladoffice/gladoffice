@@ -147,7 +147,7 @@ every start`, `PowerPoint gets at steps as a chain`.
     name: string
     /** ms on the video's clock when it starts */
     start: number
-    /** ms played (after `offset`); a looped clip repeats its source to fill it */
+    /** ms played (after `offset`); a looped clip repeats its source after `offset` to fill it, in the preview and the export */
     duration: number
     /** ms into the source where playing starts (trim) */
     offset?: number
