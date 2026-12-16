@@ -357,7 +357,10 @@ origin only`, `Preview original animation plays the Lottie on the content origin
   with `r`; it becomes `<ellipse>` only when its radii differ); a pure move folds into
   `cx`/`cy` or `x`/`y` where nothing else depends on the local coordinates; other
   transforms leave out identity parts; default attributes (`opacity="1"`, `rx="0"`, an
-  initial `stroke="none"`) are not written. Ids the canvas renders are scoped to the tab;
+  initial `stroke="none"`) are not written, except below a group that sets a stroke, where a
+  layer's own initial stroke parts (`stroke-dasharray="none"` too) are written so it does not
+  take the group's (`io/svg-import.test.ts`: `a kept url() stroke exports its paint as written
+and its parts from the model`). Ids the canvas renders are scoped to the tab;
   saved and exported files keep their own stable ids.
 
 ## Editing and animation
@@ -1304,9 +1307,13 @@ never name the tracing library or any other tracer.
   colour, everywhere; Subject: what the subject model does not keep);
   Draw (Fill, Outline only, Centreline: line art only); Perfect shapes (on); Gradients
   (off); Quality (Low 1024, Medium 1600, High 2048 px on the long edge); Advanced: custom
-  palette (Snap within ΔE 12, or Strict), decimals (2), node warning (50,000), keep the
+  palette (Snap within ΔE 12, or Strict: only its colours, so no gradient fills either, and in Black & white its darkest
+  colour is the ink, `Black & white with a strict palette inks in its darkest colour`), decimals (2), node warning (50,000), keep the
   original visible (off: it is hidden). Presets set Detail, Smoothness, Corners, Mode,
-  Perfect shapes and Ignore background (`packages/trace-wasm/src/settings.ts`, PRESETS).
+  Perfect shapes and Ignore background (`packages/trace-wasm/src/settings.ts`, PRESETS);
+  a setting changed after the preset wins, so Line art in Colour mode keeps its ink's
+  colours (`Line art in Colour mode keeps the colour of its ink`, `a strict palette keeps
+its colours with Gradients on`).
 - **Result:** one group "Traced image" at the picture's place and size, holding one group
   per colour (named by its colour, the background colour at the bottom), each holding that
   colour's shapes (gradient fills keep their gradient). Inserted and the original hidden

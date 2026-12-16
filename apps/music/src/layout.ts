@@ -29,6 +29,9 @@ import {
   isRest,
   OTTAVA_SHIFT,
   ottavaBar,
+  overlaps,
+  REST_CLEARANCE,
+  REST_INK,
   staffVoices,
   timeOrder,
   timeStaff,
@@ -418,6 +421,9 @@ const CLEAR = 14
 const NAME = 28
 /** below the last staff */
 const FOOT = 16
+const STAFF_SPACE = STAFF / 4
+/** VexFlow's names of the rests REST_INK measures, by `dur.base` */
+const REST_NAMES: Record<number, string> = { 1: 'w', 2: 'h', 4: 'q' }
 /** the stem from the farthest head: 3.5 spaces, longer with flags and beams */
 const stemLength = (base: number) => (base >= 64 ? 52 : base >= 32 ? 45 : base >= 8 ? 38 : 35)
 
@@ -455,6 +461,38 @@ function staffRoom(spec: SystemSpec, s: number) {
     const lines = ottavaBar(events, ottava)
     ottava = lines.out
     const multi = staffVoices(events).length > 1
+    const timed = multi ? timeOrder(events).filter((t) => !t.event.grace) : []
+    const shift = (e: StaffEvent) => {
+      const line = lines.at.get(e)
+      return clef === 'percussion' || !line ? 0 : OTTAVA_SHIFT[line]
+    }
+    // a voice's rest moves clear of the other voices' heads and of the rests already placed
+    // its way, higher voices first (notation-notes.ts, placeVoiceRests): its whole glyph,
+    // rounded up a space, beyond them
+    const placed: { rest: (typeof timed)[number]; far: number }[] = []
+    for (const rest of timed.filter((t) => isRest(t.event)).sort((a, b) => b.voice - a.voice)) {
+      const ink = REST_INK[REST_NAMES[rest.event.dur.base] ?? String(rest.event.dur.base)]
+      if (!ink) continue
+      const up = rest.voice % 2 === 1
+      const edges = [
+        ...timed
+          .filter((t) => t.voice !== rest.voice && !isRest(t.event) && overlaps(t, rest))
+          .flatMap((t) => headYs(t.event, clef, key, shift(t.event)).map((y) => y + (up ? -5 : 5))),
+        ...placed
+          .filter((p) => p.rest.voice % 2 === rest.voice % 2 && overlaps(p.rest, rest))
+          .map((p) => p.far),
+      ]
+      const glyph = (REST_CLEARANCE + ink[0] + ink[1] + 1) * STAFF_SPACE
+      // unmoved, a rest keeps its place on the middle line
+      const far = !edges.length
+        ? STAFF / 2 + (up ? -ink[1] : ink[0]) * STAFF_SPACE
+        : up
+          ? Math.min(...edges) - glyph
+          : Math.max(...edges) + glyph
+      placed.push({ rest, far })
+      if (up) top = Math.min(top, far)
+      else bottom = Math.max(bottom, far)
+    }
     let barWords = 0
     for (const e of events) {
       const line = lines.at.get(e)

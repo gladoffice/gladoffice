@@ -24,10 +24,11 @@ describe('a stroke the model cannot paint', () => {
     expect(['wide', 'outer', 'kid', 'share', 'dashed', 'solid'].map(tag)).toEqual([
       '<rect fill="#000000" stroke="url(#dots)" stroke-width="4" width="10" height="10" id="wide"/>',
       '<g fill="#000000" stroke="url(#dots)" id="outer">',
-      '<rect fill="#000000" stroke="url(#dots)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dashoffset="0" width="5" height="5" id="kid"/>',
+      '<rect fill="#000000" stroke="url(#dots)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="none" stroke-dashoffset="0" width="5" height="5" id="kid"/>',
       '<rect fill="#000000" stroke="url(#dots)" stroke-width="20" width="10" height="10" id="share"/>',
       '<g fill="#000000" stroke="url(#dots)" stroke-dasharray="8 4" id="dashed">',
-      '<rect fill="#000000" stroke="url(#dots)" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-dashoffset="0" width="5" height="5" id="solid"/>',
+      // its own "none" stays solid under the dashed group, as the other parts do
+      '<rect fill="#000000" stroke="url(#dots)" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke-dasharray="none" stroke-dashoffset="0" width="5" height="5" id="solid"/>',
     ])
   })
 })

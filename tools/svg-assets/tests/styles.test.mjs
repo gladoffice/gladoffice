@@ -56,6 +56,14 @@ test('an isometric drawing that mixes the 30° and the 2:1 axes fails iso-angle'
 
 test('an isometric swatch in four colours fails iso-faces', () => {
   assert.ok(rules(check('invalid/objects-crate-four-tones-isometric.svg')).includes('iso-faces'))
+  // a face that takes its colour and swatch from a group counts too
+  const [text, file] = fixture('invalid/objects-crate-four-tones-isometric.svg')
+  const grouped = text.replace(
+    /<path (d="[^"]+") fill="#8C5E2B" data-gladoffice-swatch="wood.deep"\/>/,
+    '<g fill="#8C5E2B" data-gladoffice-swatch="wood.deep"><path $1/></g>',
+  )
+  assert.notEqual(grouped, text)
+  assert.ok(rules(checkAsset(grouped, file)).includes('iso-faces'))
 })
 
 test('isometric refuses gradients, outlines round filled shapes, a standard rig and a side view', () => {
@@ -109,6 +117,16 @@ test('a hand-drawn stroke with square caps or outside 3 to 16 fails hand-stroke'
   const [text, file] = fixture(MUG)
   const thick = text.replace('stroke-width="8"', 'stroke-width="18"')
   assert.ok(rules(checkAsset(thick, file)).includes('hand-stroke'))
+})
+
+test("a hand-drawn physical object's stroke is outside the line weights", () => {
+  const [text, file] = fixture(MUG)
+  const handle = text.replace(
+    'stroke-width="10" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline"/>\n<path d="M700 470',
+    'stroke-width="24" stroke-linecap="round" stroke-linejoin="round" data-gladoffice-swatch="outline" data-gladoffice-stroke-object="mug-handle"/>\n<path d="M700 470',
+  )
+  assert.notEqual(handle, text)
+  assert.deepEqual(checkAsset(handle, file).errors, [])
 })
 
 test('a hand-drawn file with more than eight colours fails hand-palette', () => {

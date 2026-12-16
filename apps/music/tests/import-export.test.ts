@@ -432,6 +432,11 @@ it("music score image (PNG) is the PDF's pages: one PNG, or a zip of one a page"
   expect(zip).toMatchObject({ name: 'song.zip', mimeType: 'application/zip' })
   const { unzipSync } = await import('fflate')
   expect(unzipSync(zip.bytes)).toEqual({ 'song-1.png': pages[0], 'song-2.png': pages[1] })
+  // a bridge client reads from the format list that PNG may come as a zip
+  expect(app.handle.exportFormats!().find((format) => format.id === 'png')?.extensions).toEqual([
+    'png',
+    'zip',
+  ])
 })
 
 it('File › Export is a submenu with every format and the accompaniment option', async () => {

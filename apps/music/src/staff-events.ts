@@ -48,6 +48,23 @@ export const fromNote = ({ pitch, chord, vel: _vel, ...marks }: NoteEvent): Staf
   pitches: pitch === null ? null : eventPitches({ pitch, chord, ...marks }).sort((a, b) => a - b),
 })
 export const isRest = (e: StaffEvent) => e.pitches === null && !e.perc?.length
+
+/**
+ * A Bravura rest's ink below and above its key line, in staff spaces, measured from the
+ * drawn glyphs (VexFlow draws a whole rest under its line, a half rest on it). Keyed by
+ * VexFlow's duration names.
+ */
+export const REST_INK: Record<string, [below: number, above: number]> = {
+  w: [0.5, 0],
+  h: [0, 0.6],
+  q: [1.5, 1.5],
+  '8': [1, 0.75],
+  '16': [2, 0.75],
+  '32': [2, 1.75],
+  '64': [3, 1.75],
+}
+/** free room between a moved rest and the nearest notehead, in staff spaces */
+export const REST_CLEARANCE = 0.25
 export const staffVoices = (events: StaffEvent[]): VoiceNo[] =>
   VOICE_NUMBERS.filter((v) => events.some((e) => (e.voice ?? 1) === v))
 
@@ -99,6 +116,12 @@ export function timeStaff(events: StaffEvent[], voice: VoiceNo = 1) {
 
 /** A beat's key: tuplet starts are fractions, so one beat in two voices may differ in the last bits. */
 export const beatKey = (start: number) => Math.round(start * 1000) / 1000
+
+/** Two timed events sound together at some tick (a tuplet's end compared by its beat key). */
+export const overlaps = (
+  a: { start: number; ticks: number },
+  b: { start: number; ticks: number },
+) => beatKey(a.start) < beatKey(b.start + b.ticks) && beatKey(b.start) < beatKey(a.start + a.ticks)
 
 /** Every voice's events in time order (voice order at one start), graces included. */
 export const timeOrder = (events: StaffEvent[]) =>

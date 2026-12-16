@@ -752,7 +752,8 @@ music without switching tabs`.
     the user is waiting for: autosave and recovery, running exports and other long
     actions, and sound that is playing (Music and Audio keep sounding while the score
     scroll, playhead, waveform and meters stop; an Audio sound that ends behind leaves its
-    playhead where it stopped). A playing video plays on behind with its sound: its scene
+    playhead where it stopped; the tab's playback control still reports the sound's position,
+    `audio behind reports the sound's position to its tab, not the resting playhead`). A playing video plays on behind with its sound: its scene
     clips and effect sounds follow the playhead, so the playhead still moves, but ten times a
     second on a timer instead of every frame (2026-12-08); a scene it plays into still sounds
     from its start. What only shows stops until the tab

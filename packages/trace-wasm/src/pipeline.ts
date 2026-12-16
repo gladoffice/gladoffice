@@ -96,7 +96,7 @@ export async function tracePicture(
   const kind = settings.preset
   const rgba = withoutSubject(picture, settings, extras)
   const clean = prepass(rgba, kind)
-  const bw = settings.mode === 'bw' || kind === 'lineart'
+  const bw = settings.mode === 'bw'
   let map = bw
     ? binarize(clean, kind === 'lineart')
     : quantize(clean, {
@@ -106,6 +106,10 @@ export async function tracePicture(
         snapEdges: kind === 'flat' || settings.gradients,
         flatColours: kind === 'flat',
       })
+  // a strict palette's darkest colour is the ink of a black-and-white trace
+  const strict = settings.palette?.strict ? settings.palette.colors : []
+  if (bw && strict.length)
+    map.palette = [strict.reduce((a, b) => (srgbToOklab(...b)[0] < srgbToOklab(...a)[0] ? b : a))]
   if (kind === 'photo') map = vote3(map)
   map = mergeSmallRegions(
     map,
@@ -114,7 +118,8 @@ export async function tracePicture(
   )
   const bands = map
   let gradients = new Map<number, Gradient>()
-  if (settings.gradients && !bw) {
+  // a strict palette's colours are the only fills, so its bands never merge into ramps
+  if (settings.gradients && !bw && !settings.palette?.strict) {
     ;({ map, gradients } = mergeRamps(map, clean))
     for (const [c, gradient] of regionGradients(map, clean, gradients)) gradients.set(c, gradient)
   }
