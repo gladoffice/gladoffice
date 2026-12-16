@@ -74,21 +74,21 @@
   ])
   const placeOptions = $derived(places.map((p) => ({ value: p.name, label: p.name })))
   const colors = $derived(mapColors(editor.doc, spec))
-  const colorLabels = <[MapColorKey, string][]>[
+  const colorLabels = $derived<[MapColorKey, string][]>([
     ['land', t('Land|map colour')],
     ['water', t('Water')],
     ['border', t('Borders|map colour')],
     ['highlight', t('Highlight')],
     ['route', t('Routes')],
-  ]
+  ])
   const countryName = (id: string) => geo?.countries.find((c) => c.id === id)?.name ?? id
-  const vehicleOptions = [
+  const vehicleOptions = $derived([
     { value: 'none', label: t('None') },
     { value: 'plane', label: t('Plane|map vehicle') },
     { value: 'rocket', label: t('Rocket|map vehicle') },
     { value: 'car', label: t('Car|map vehicle') },
     { value: 'ship', label: t('Ship|map vehicle') },
-  ]
+  ])
   let zoomTo = $state('')
 </script>
 

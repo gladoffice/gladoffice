@@ -6,6 +6,8 @@ import type { GroupElement } from '../types'
 import { GEO } from '../map/fixtures/geo'
 import { mapContext } from './map-context'
 import { newMap } from '../map/build'
+import { MAP_STEP_MS } from '../types-map'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 
 const doc = () => createDocument({ width: 1920, height: 1080 })
 const run = (ops: unknown[], d = doc()) => applyDesignOps(d, ops, { geo: GEO })
@@ -125,10 +127,69 @@ describe('map ops', () => {
     expect(JSON.stringify(bad)).toContain('no route from')
   })
 
+  it('a map op writes only what the file and the document check keep', () => {
+    const base = ok(
+      run([
+        { op: 'addMap', page: 0, id: 'm' },
+        { op: 'addMapRoute', id: 'm', from: 'Paris', to: 'Rome' },
+      ]),
+    )
+    const refused = (op: object) =>
+      expect('failure' in run([{ id: 'm', ...op }], base.doc), JSON.stringify(op)).toBe(true)
+    refused({ op: 'setMapValues', values: { France: 2e15 } })
+    refused({ op: 'setMapRoute', from: 'Paris', to: 'Rome', delay: 12000 })
+    refused({ op: 'addMapCameraMove', view: 'Rome', zoom: 200 })
+    refused({ op: 'addMapCameraMove', view: 'Rome', easing: 'on-twos' })
+    refused({ op: 'addMapCameraMove', view: 'Rome', at: 19000, duration: 2000 })
+    // nine default moves would end at 22,500 ms: the ninth is refused, the eight kept
+    const ops: unknown[] = []
+    for (let i = 0; i < 9; i++)
+      ops.push({ op: 'addMapCameraMove', id: 'm', view: i % 2 ? 'France' : 'Italy' })
+    const nine = run(ops, base.doc)
+    expect(JSON.stringify(nine)).toContain('20000 ms')
+    const eight = ok(run(ops.slice(0, 8), base.doc))
+    const view = mapIn(eight).children.find((c) => c.name === 'View')!
+    expect(view.animation!.duration).toBeLessThanOrEqual(MAP_STEP_MS)
+    const saved = ok(run([{ op: 'setMapValues', id: 'm', values: { France: 1e15 } }], base.doc))
+    const back = parseGladOfficeFile(serializeDoc(saved.doc)).pages[0]!.elements[0] as GroupElement
+    expect(back.map!.values).toEqual({ FRA: 1e15 })
+  })
+
+  it("setMapRoute with null timing gives the route the map's own again", () => {
+    const route = (r: ReturnType<typeof ok>) =>
+      mapIn(r).children.find((c) => c.name === 'Route: Paris → Rome')!.animation!
+    const plain = ok(
+      run([
+        { op: 'addMap', page: 0, id: 'm' },
+        { op: 'addMapRoute', id: 'm', from: 'Paris', to: 'Rome' },
+      ]),
+    )
+    const own = { ...route(plain) }
+    const timed = ok(
+      run(
+        [{ op: 'setMapRoute', id: 'm', from: 'Paris', to: 'Rome', duration: 8000, delay: 2000 }],
+        plain.doc,
+      ),
+    )
+    expect(route(timed)).toMatchObject({ duration: 8000, delay: 2000 })
+    const cleared = ok(
+      run(
+        [{ op: 'setMapRoute', id: 'm', from: 'Paris', to: 'Rome', duration: null, delay: null }],
+        timed.doc,
+      ),
+    )
+    expect(route(cleared)).toMatchObject({ duration: own.duration, delay: own.delay })
+  })
+
   it('a camera keeps at most 16 stops, so its keyframes fit', () => {
     const ops: unknown[] = [{ op: 'addMap', page: 0, id: 'm' }]
     for (let i = 0; i < 15; i++)
-      ops.push({ op: 'addMapCameraMove', id: 'm', view: i % 2 ? 'France' : 'Italy' })
+      ops.push({
+        op: 'addMapCameraMove',
+        id: 'm',
+        view: i % 2 ? 'France' : 'Italy',
+        duration: 500,
+      })
     const r = ok(run(ops))
     expect(mapIn(r).map!.camera).toHaveLength(16)
     const more = run([{ op: 'addMapCameraMove', id: 'm', view: 'Brazil' }], r.doc)

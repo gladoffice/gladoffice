@@ -3,13 +3,14 @@
 import { describe, expect, it } from 'vitest'
 import { createDocument } from '../utils/factory'
 import type { CanvasElement, GroupElement, ImageElement, ShapeElement, TextElement } from '../types'
-import { createMap, mapColors, rebuildMap } from './build'
+import { clearRouteTiming, createMap, mapColors, rebuildMap } from './build'
 import { GEO } from './fixtures/geo'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { themeOf } from '../utils/theme'
 import { contrastRatio, mixColors } from '../utils/color'
 import { buildTimeline } from '../animation/timeline-build'
 import { sampleTimeline } from '../animation/sample'
+import { path } from '../animation/effects/path'
 
 const framesOf = (map: GroupElement, t: number) => {
   const doc = createDocument({ width: 1000, height: 500 })
@@ -82,6 +83,83 @@ describe('the full map', () => {
     expect(map.children.some((c) => c.name === 'View')).toBe(false)
     expect(map.clipShape).toBeUndefined()
     expect(part(map, 'Route: Paris → Rome').id).toBe(routeId)
+  })
+
+  it("a part the user added inside the camera's View stays there on a rebuild", () => {
+    const map = trip({ camera: [{ view: 'world' }, { view: { country: 'FRA' } }] })
+    const view = map.children[0] as GroupElement
+    const note = { ...part(map, 'Label: Paris'), id: 'note', name: 'My note' }
+    view.children.push(note)
+    map.map!.colors = { route: '#ff0000' }
+    rebuildMap({}, map, GEO)
+    expect((map.children[0] as GroupElement).children.at(-1)).toMatchObject({ id: 'note' })
+    // without the camera it stays in the map
+    delete map.map!.camera
+    rebuildMap({}, map, GEO)
+    expect(map.children.some((c) => c.id === 'note')).toBe(true)
+  })
+
+  it('a starting view without moves holds for the whole run', () => {
+    const map = trip({ camera: [{ view: { country: 'FRA' } }] })
+    const view = map.children[0] as GroupElement
+    for (const t of [0, 5000, 30000])
+      expect(framesOf(map, t).get(view.id)!.scale).toBeGreaterThan(2)
+  })
+
+  it('a zoom past the keyframes scale keeps its place in the middle', () => {
+    const map = trip({
+      camera: [{ view: 'world' }, { view: { lat: 41.9, lon: 12.5, zoom: 1000 } }],
+    })
+    const view = map.children[0] as GroupElement
+    const last = (JSON.parse(view.animation!.params!.kf as string) as Record<string, number>[]).at(
+      -1,
+    )!
+    expect(last.scale).toBe(100)
+    const rome = part(map, 'Marker: Rome')
+    expect(500 + (rome.x + rome.width / 2 - 500) * last.scale + last.x!).toBeCloseTo(500, 0)
+  })
+
+  it("a route's cleared timing goes back to the map's own; a rebuild keeps its rider", () => {
+    const map = trip({ routes: [{ from: 'Paris', to: 'Rome', duration: 8000, delay: 2000 }] })
+    const route = () => part(map, 'Route: Paris → Rome')
+    const own = part(trip(), 'Route: Paris → Rome').animation!
+    expect(route().animation).toMatchObject({ duration: 8000, delay: 2000 })
+    const r = map.map!.routes![0]!
+    clearRouteTiming(map, r, ['duration', 'delay'])
+    delete r.duration
+    delete r.delay
+    rebuildMap({}, map, GEO)
+    expect(route().animation).toMatchObject({ duration: own.duration, delay: own.delay })
+    // the rider chosen in the Animate panel stays through an unrelated edit
+    route().animation!.params = { follower: 'pin' }
+    map.map!.colors = { water: '#0000ff' }
+    rebuildMap({}, map, GEO)
+    expect(route().animation!.params).toEqual({ follower: 'pin' })
+    // a vehicle takes the rider's place; without it the default dot comes back
+    map.map!.routes![0]!.vehicle = 'car'
+    rebuildMap({}, map, GEO)
+    expect(route().animation!.params).toEqual({ follower: 'none' })
+    delete map.map!.routes![0]!.vehicle
+    rebuildMap({}, map, GEO)
+    expect(route().animation!.params).toBeUndefined()
+  })
+
+  it('a vehicle on a route across the map edge jumps the edge, never flies over the map', () => {
+    const map = trip({
+      places: [
+        { name: 'Tokyo', lat: 35.68, lon: 139.69 },
+        { name: 'San Francisco', lat: 37.77, lon: -122.42 },
+      ],
+      routes: [{ from: 'Tokyo', to: 'San Francisco', vehicle: 'plane' }],
+    })
+    const plane = part(map, 'Vehicle: Tokyo → San Francisco')
+    expect(plane.animation!.path).toMatch(/M.*M/)
+    const kf = path.keyframes({ path: plane.animation!.path!, params: { orient: true } } as never)
+    for (let i = 1; i < kf.length; i++) {
+      const [a, b] = [kf[i - 1]!, kf[i]!]
+      // a long step is the jump at the edge, taken at once
+      if (Math.abs(b.x! - a.x!) > 200) expect(b.o - a.o, `keyframe ${i}`).toBeLessThan(0.001)
+    }
   })
 
   it('a vehicle rides its route with a synced path step', () => {

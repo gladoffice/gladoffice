@@ -2,7 +2,7 @@
 // A map's camera (docs/spec/map-element.md, 7): its stops as one keyframes step of the
 // `View` group, a scale about the map's centre and a move.
 import type { ElementAnimation } from '../types'
-import type { MapCameraStop } from '../types-map'
+import { MAP_ZOOM_MAX, type MapCameraStop } from '../types-map'
 import { easing } from '../animation/easing'
 import { MAX_KEYFRAMES } from '../animation/effects/keyframes'
 
@@ -27,9 +27,19 @@ export const cameraShots = (
   stops.map(({ view }) => {
     const frame = frameOf(view)
     const [x0, y0, x1, y1] = frame
-    const s = Math.max(1, Math.min(w / Math.max(x1 - x0, 1), h / Math.max(y1 - y0, 1)))
+    const fit = Math.min(w / Math.max(x1 - x0, 1), h / Math.max(y1 - y0, 1))
+    // the keyframes clamp a larger scale, which the move's x and y would not follow
+    const s = Math.max(1, Math.min(MAP_ZOOM_MAX, fit))
     return { s, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, frame }
   })
+
+/** ms on the map's clock when the camera's last move ends (map-element.md, 7) */
+export function cameraEnd(stops: MapCameraStop[]): number {
+  let end = 0
+  for (const stop of stops.slice(1))
+    end = Math.max(end, stop.at ?? end + 500) + (stop.duration ?? 2000)
+  return end
+}
 
 /** the View group's step: its stops held and moved between, on the map's clock from 0 */
 export function cameraStep(
@@ -72,6 +82,8 @@ export function cameraStep(
     end = start + duration
   }
   const total = Math.max(end, 1)
+  // a starting view alone: held at the end too, or the step's end would show the whole map
+  if (list.length === 1) list.push(frame(total, shots[0]!))
   const kf = list.map(({ t, ...k }) => ({ offset: Math.round((t / total) * 1e4) / 1e4, ...k }))
   return {
     effect: 'keyframes',

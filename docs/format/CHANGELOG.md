@@ -24,7 +24,10 @@ contained or covering by `fit`, unfiltered.
 
 A group's optional `map` (2026-12-11, compatible): the spec of a map whose parts the group
 holds (docs/spec/map-element.md); a reader without it keeps the group and its parts. A shape
-path inside such a group may be 500,000 characters long (elsewhere 20,000).
+path may be 500,000 characters long (before, 20,000), in such a group or out of one. A map
+route's `delay` is at most 10,000 ms, a camera stop's `at` and `duration` at most 20,000 and
+its `easing` never `on-twos` or `on-threes` (2026-12-16, the document check's step limits;
+a reader drops a field past them).
 
 ## .gladdoc
 

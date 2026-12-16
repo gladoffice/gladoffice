@@ -169,13 +169,44 @@ function polylines(d: string): Point[][] {
   return lines
 }
 
-/** the path's length: its pieces' lengths, without the jumps between them */
-export function pathLength(d: string): number {
+const lineLength = (line: Point[]) => {
   let total = 0
-  for (const line of polylines(d))
-    for (let k = 1; k < line.length; k++)
-      total += Math.hypot(line[k]!.x - line[k - 1]!.x, line[k]!.y - line[k - 1]!.y)
+  for (let k = 1; k < line.length; k++)
+    total += Math.hypot(line[k]!.x - line[k - 1]!.x, line[k]!.y - line[k - 1]!.y)
   return total
+}
+
+/** the path's length: its pieces' lengths, without the jumps between them */
+export const pathLength = (d: string): number =>
+  polylines(d).reduce((sum, line) => sum + lineLength(line), 0)
+
+/** how far apart, as a fraction of the run, a piece's end and the next one's start are */
+const CUT = 1e-4
+
+/**
+ * `pathPoints` with each one's place along the length. Where one piece ends and the next
+ * begins (a route broken at the map's edge) both points come CUT apart, so the element jumps
+ * the gap instead of travelling across it; `cuts` are the indices of each pair's first.
+ */
+function pathFrames(d: string, n: number): { frames: { o: number; p: Point }[]; cuts: number[] } {
+  const points = pathPoints(d, n)
+  let frames = points.map((p, i) => ({ o: i / (points.length - 1), p }))
+  const lines = polylines(d).filter((line) => line.length)
+  const total = pathLength(d)
+  if (lines.length < 2 || !total) return { frames, cuts: [] }
+  let at = 0
+  const pairs = lines.slice(1).map((line, i) => {
+    at += lineLength(lines[i]!)
+    const o = at / total
+    return [
+      { o: Math.max(0, o - CUT), p: lines[i]!.at(-1)! },
+      { o, p: line[0]! },
+    ]
+  })
+  frames = frames.filter((f) => pairs.every(([a, b]) => f.o <= a!.o - CUT || f.o >= b!.o + CUT))
+  frames = [...frames, ...pairs.flat()].sort((a, b) => a.o - b.o)
+  const firsts = new Set(pairs.map(([a]) => a))
+  return { frames, cuts: frames.flatMap((f, i) => (firsts.has(f) ? [i] : [])) }
 }
 
 /**
@@ -252,12 +283,17 @@ export const path: MotionEffect = {
   curve: true,
   holds: true,
   keyframes: ({ path: d, at = { x: 0, y: 0 }, params }) => {
-    const points = pathPoints(d || 'M0 0')
+    const { frames, cuts } = pathFrames(d || 'M0 0', 32)
     // `orient`: it turns along the path, less the way the drawing faces at rest (custom-motion-extras.md 12.4)
     const facing = typeof params.facing === 'number' ? params.facing : 0
-    const turn = params.orient === true ? headings(points) : null
-    return points.map((p, i) => ({
-      o: i / (points.length - 1),
+    const turn = params.orient === true ? headings(frames.map((f) => f.p)) : null
+    // across a jump the heading is the piece's own on each side
+    for (const i of turn ? cuts : []) {
+      turn![i] = turn![i - 1] ?? turn![i]!
+      turn![i + 1] = turn![i + 2] ?? turn![i + 1]!
+    }
+    return frames.map(({ o, p }, i) => ({
+      o,
       x: round(at.x + p.x),
       y: round(at.y + p.y),
       ...(turn ? { rotate: round(turn[i]! - facing) } : {}),

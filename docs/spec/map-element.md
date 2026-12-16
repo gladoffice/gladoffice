@@ -102,10 +102,10 @@ interface MapSpec {
 <name>` (a text box beside the marker; Labels below). Shapes are `path` shapes (the 0–100 box
   stretched over the part), clipped to the map's box, simplified to half a pixel of the
   map's width, with two decimals. The world's land is about 110,000 characters of path, so a
-  `.glad` file keeps the path of a part inside a group with `map` up to 500,000 characters;
-  any other shape's path stays at most 20,000 (with 20,000 everywhere the reader dropped the
-  land and drew its box). Acceptance: `a shape path keeps 20,000 characters, a map part
-500,000` (`export/gladoffice-file.test.ts`).
+  `.glad` file keeps a shape's path up to 500,000 characters, inside a map or not (Ungroup
+  takes the land out of its map; with 20,000 the reader dropped the land and drew its box).
+  Acceptance: `a shape path keeps 500,000 characters, in a map or out of one`
+  (`export/gladoffice-file.test.ts`).
 - **Box.** A new map is 80 % of the page's width or height, centred, at the region's
   aspect. A rebuild (a region change, any map op) never moves or resizes the box: the
   region's frame is widened to the box's aspect, centred, so the whole region shows inside
@@ -150,7 +150,8 @@ interface MapSpec {
 - **Rebuild.** Every map edit rebuilds the parts from the spec and the data. A part whose
   name is still there keeps its id, its animations and its time; a new part gets the
   default steps after the last step of the map's parts. Parts the user added to the group
-  by hand (any other name) stay, on top.
+  by hand (any other name) stay, on top; those added inside the camera's `View` (section 7)
+  stay on top inside it, and in the map itself once the camera is gone.
 
 Acceptance (`packages/geo/tests/`): `equal earth matches the published projection`,
 `mercator is conformal and clamps the poles`, `finds a place by name, accents and country`,
@@ -254,7 +255,13 @@ interface MapRoute {
   lowest `order` of its parts, `delay` 0) and lasts until the last move ends. A move runs
   from `at` (default: 500 ms after the move before it ends, the first at 500) for `duration`
   (default 2000 ms), its zoom interpolated on its logarithm and sampled every tenth of the
-  move, eased by `easing` (one of EASING_IDS, default `glide`). Every output plays it as it plays
+  move, eased by `easing` (one of EASING_IDS but `on-twos` and `on-threes`, which step a whole
+  step's time, not a move inside it; default `glide`). A stop's scale is at most 100
+  (`MAP_ZOOM_MAX`, the keyframes' own limit), its frame centred all the same. The camera is
+  one step, so its last move ends by 20,000 ms (`MAP_STEP_MS`, the longest any step runs in
+  the document check): `addMapCameraMove` refuses a move that would end later, and `at` and
+  `duration` are each at most 20,000. A starting view with no moves holds for the whole run.
+  Every output plays it as it plays
   keyframes. The motion checker counts a map's `View` group as a camera layer (its moves
   are pushes, pulls, glides … as a full-frame layer's), though it covers only the map's
   box. No camera: no `View` group and no clip. A camera has at most 16 stops
@@ -281,14 +288,22 @@ interface MapRoute {
   `path` step along the route synced to the route's `route-draw`, with its duration and its
   easing, so it rides the head; the plane and the rocket turn with the path (`orient`,
   `facing` -45°, the way their drawings point), the car and the ship stay upright. The
-  route's follower dot is then off (`follower: 'none'`). The vehicle is hidden until its
-  route starts: a `fade` entrance (250 ms) synced to the route.
+  route's follower dot is then off (`follower: 'none'`); without a vehicle the rider is the
+  Animate panel's (a rebuild keeps it), and the dot comes back when a vehicle is removed. The
+  vehicle is hidden until its route starts: a `fade` entrance (250 ms) synced to the route.
+  On a route broken at the map's edge the vehicle jumps the gap: a `path` step's pieces end
+  and begin 0.01 % of its run apart, never travelling across the map between them.
 - **Route styles and timing.** A route's own `color` (the route, its arrow and its
   vehicle), `width` (px, 0.5–40), `dash` (the shape's `strokeStyle`), `arrow` (a part
   `Arrow: <from> → <to>`, a filled triangle along the route's last segment that pops with
   the end marker: `scale-in` synced to the route), `duration` (300–20000 ms) and `delay`
-  (0–20000 ms, its step's delay); absent, the map's own. A rebuild applies a route's
-  `duration` and `delay` to its kept step too. Routes never share a part or a step.
+  (0–10000 ms, its step's delay; both the document check's limits for any step); absent, the
+  map's own. A rebuild applies a route's `duration` and `delay` to its kept step too;
+  `setMapRoute` clearing one (null) gives the step the map's own again (the draw time at
+  600 px/s, a 300 ms wait), and a field the route lacks is otherwise the Animate panel's.
+  Routes never share a part or a step. A dashed or dotted route draws solid while its
+  `route-draw` plays and shows its dashes once drawn (every output draws a line by a dash of
+  its own over the stroke, motion.md 9.36; a draw that keeps the dashes is left for later).
 - **A choropleth.** `values` fill their countries on a scale of five steps (fewer with fewer
   distinct values), equal intervals between the smallest and the largest value, from the
   highlight colour mixed 80 % towards the land colour (the lowest) to the highlight colour
@@ -309,7 +324,8 @@ duration?, easing? }` appends a move (a map without a camera starts from its who
   `view` is `"world"`, a country, a place (looked up as `addMapPlace` does; `zoom` default 6) or `[west, south, east, north]`: a name is a country first, else a place.
   `addMapRoute` takes the route fields above, `setMapRoute { id, from, to, … }` changes
   them (null clears one). `setMapValues { id, values }` maps country names or ids to
-  numbers (a null value removes one; `values` null clears them all). An id the data has no
+  numbers between −10¹⁵ and 10¹⁵, what the reader keeps (a null value removes one; `values`
+  null clears them all). An id the data has no
   country for (from a file) sets no part of the scale or its legend.
 - **Editing.** The map's panel adds, per route, its colour, its dashes, an arrow switch and
   a vehicle; Camera: Zoom to (a country or a place, typed) adds a move, and Clear removes the
@@ -328,11 +344,18 @@ countries on the theme's scale with a legend`, `the lowest value step stands out
 and land`, `a video legend keeps the motion checker's label size`, `labels that would
 overlap move aside or drop, their markers kept`, `a map's font is one we ship`, `a rebuild
 keeps the map's box`, `a full map survives save and reopen`, `a world map's land keeps its long path through save
-and reopen`;
+and reopen`, `a part the user added inside the camera's View stays there on a rebuild`, `a
+starting view without moves holds for the whole run`, `a zoom past the keyframes scale keeps
+its place in the middle`, `a route's cleared timing goes back to the map's own; a rebuild
+keeps its rider`, `a vehicle on a route across the map edge jumps the edge, never flies over
+the map`;
 (`packages/artboard/src/agent/map-ops.test.ts`): `camera, route style and value ops change
 the spec`, `a map op that leaves the box off the page warns`, `a map that covers the whole
-page does not warn`; (`packages/artboard/src/map/MapControls.test.ts`): `the map panel warns
-when its change leaves the map off the page`;
+page does not warn`, `a map op writes only what the file and the document check keep`,
+`setMapRoute with null timing gives the route the map's own again`;
+(`packages/artboard/src/map/MapControls.test.ts`): `the map panel warns
+when its change leaves the map off the page`, `the map panel's vehicles and colours follow a
+language switch`;
 (`packages/artboard/src/video/motion-check.test.ts`): `a map's camera move counts as a
 camera move`; (`packages/cli/tests/design-map.test.ts`): `the CLI flies the camera and renders
 a vehicle`.
