@@ -313,7 +313,7 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
     if (!isAppDownload(item.getURL())) event.preventDefault()
   })
   app.on('web-contents-created', (_, contents) => {
-    keepOnTheApp((event, listener) => contents.on(event as 'will-navigate', listener))
+    keepOnTheApp(contents)
     const links = new ExternalLinks()
     contents.on('input-event', (_, input) => {
       if (!/^(mouseDown|rawKeyDown|keyDown|gestureTap|touchStart)$/.test(input.type)) return

@@ -242,11 +242,15 @@ describe("the updater's requests", () => {
 
 describe('navigation (desktop-electron.md, Security model)', () => {
   function contents() {
-    const listeners = new Map<string, (event: { preventDefault(): void }, url: string) => void>()
-    keepOnTheApp((name, listener) => void listeners.set(name, listener))
+    type Listener = (event: { preventDefault(): void }, ...rest: never[]) => void
+    const listeners = new Map<string, Listener>()
+    keepOnTheApp({ on: (name: string, listener: Listener) => void listeners.set(name, listener) })
     return (name: string, url = '') => {
       let refused = false
-      listeners.get(name)!({ preventDefault: () => void (refused = true) }, url)
+      const event = { preventDefault: () => void (refused = true) }
+      // a webview's listener gets its web preferences and parameters, not a URL
+      const rest = name === 'will-attach-webview' ? [{}, { src: url }] : [url]
+      listeners.get(name)!(event, ...(rest as never[]))
       return refused
     }
   }

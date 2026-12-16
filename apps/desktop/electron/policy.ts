@@ -58,22 +58,23 @@ export class ExternalLinks {
 
 type Refusable = { preventDefault(): void }
 
-/**
- * Keeps a web contents on the app's origin (desktop-electron.md, Security model, Navigation).
- * `on` is the contents' own listener registration.
- */
-export function keepOnTheApp(
-  on: (
-    event: 'will-navigate' | 'will-redirect' | 'will-attach-webview',
+/** the part of Electron's `WebContents` that navigation and webviews go through */
+interface Navigable {
+  on(
+    event: 'will-navigate' | 'will-redirect',
     listener: (event: Refusable, url: string) => void,
-  ) => void,
-): void {
+  ): unknown
+  on(event: 'will-attach-webview', listener: (event: Refusable) => void): unknown
+}
+
+/** Keeps a web contents on the app's origin (desktop-electron.md, Security model, Navigation). */
+export function keepOnTheApp(contents: Navigable): void {
   const refuseOutside = (event: Refusable, url: string) => {
     if (!isAppUrl(url)) event.preventDefault()
   }
-  on('will-navigate', refuseOutside)
-  on('will-redirect', refuseOutside)
-  on('will-attach-webview', (event) => event.preventDefault())
+  contents.on('will-navigate', refuseOutside)
+  contents.on('will-redirect', refuseOutside)
+  contents.on('will-attach-webview', (event) => event.preventDefault())
 }
 
 /**
