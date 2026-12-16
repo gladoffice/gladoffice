@@ -52,8 +52,9 @@ function readResults(setDir) {
   return results
 }
 
+// the script joins its notes with '; ', and a dialog seen earlier comes before the timeout
 const statusOf = (result) =>
-  result.ok ? 'ok' : /^gave up after \d+ s/.test(result.note ?? '') ? 'timeout' : 'failed'
+  result.ok ? 'ok' : /(^|; )gave up after \d+ s/.test(result.note ?? '') ? 'timeout' : 'failed'
 
 /** Why a file is not a whole PDF (empty, no header, cut off before `%%EOF`), or '' when it is. */
 function pdfProblem(file) {

@@ -11,9 +11,12 @@
 # - N worker processes; worker k takes files k, k+N, k+2N, ... (per kind).
 # - Each child reports the PID of its own Office process (Word: unique Caption -> window ->
 #   PID; Excel/PowerPoint: Application.Hwnd -> PID), so the watchdog and dialog check touch
-#   only that process. Unclaimed Office processes started during this run and older than
-#   60 s (a hung start-up) are killed by the launcher.
+#   only that process. Unclaimed Office processes started by automation (/Automation on the
+#   command line) during this run and older than 60 s (a hung start-up) are killed by the
+#   launcher; an Office the user opens is never touched.
 # - Each result is appended at once to out\parallel\results-w<k>.jsonl, so a stop loses nothing.
+#   Office writes into out\parallel\w<k>.pdf, which moves into place only after its result is
+#   written: a PDF in out\ always has a result, and a stop in between leaves the file to redo.
 # - At the end the launcher merges these, plus results of earlier sequential runs recovered
 #   from out\log.txt, into out\results.csv and out\results.json (same columns as before).
 # Same as before: 180 s per file, 20 s dialog limit, files with a PDF are skipped,
@@ -23,6 +26,11 @@ param([int]$Workers = 4, [int]$Worker = -1, [string]$OneKind, [string]$OneFile, 
 $ErrorActionPreference = 'Stop'
 
 function Release($o) { if ($o) { try { [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($o) } catch { } } }
+# ids of the Office processes that COM started (their command line has /Automation -Embedding)
+function AutomatedOffice {
+  Get-CimInstance Win32_Process -Filter "Name='WINWORD.EXE' OR Name='EXCEL.EXE' OR Name='POWERPNT.EXE'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -match '/automation' } | ForEach-Object { [int]$_.ProcessId }
+}
 
 Add-Type @'
 using System; using System.Text; using System.Runtime.InteropServices; using System.Collections.Generic;
@@ -141,10 +149,12 @@ if ($Worker -ge 0) {
       Remove-Item $pidFile -ErrorAction SilentlyContinue
       $tmpOut = Join-Path $par "child-w$Worker.out"
       Remove-Item $tmpOut -ErrorAction SilentlyContinue
+      $tmpPdf = Join-Path $par "w$Worker.pdf"
+      Remove-Item $tmpPdf -ErrorAction SilentlyContinue
       $sw = [Diagnostics.Stopwatch]::StartNew()
       $child = Start-Process powershell -PassThru -WindowStyle Hidden -RedirectStandardOutput $tmpOut -ArgumentList @(
         '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$self`"", '-OneKind', $k.kind,
-        '-OneFile', "`"$($f.FullName)`"", '-OnePdf', "`"$pdf`"", '-PidFile', "`"$pidFile`"")
+        '-OneFile', "`"$($f.FullName)`"", '-OnePdf', "`"$tmpPdf`"", '-PidFile', "`"$pidFile`"")
       $dialog = ''; $seen = $null; $why = ''; $opid = 0
       while (-not $child.WaitForExit(1000)) {
         if (-not $opid -and (Test-Path $pidFile)) { $opid = [int](Get-Content $pidFile -ErrorAction SilentlyContinue | Select-Object -First 1) }
@@ -169,27 +179,30 @@ if ($Worker -ge 0) {
       $ms = $sw.ElapsedMilliseconds
       $note = @()
       if ($dialog) { $note += "Office dialog: $dialog" }
-      if ($text -match 'PAGES=(\d+)' -and (Test-Path $pdf)) {
+      if ($text -match 'PAGES=(\d+)' -and (Test-Path $tmpPdf)) {
         $r = [pscustomobject]@{ kind = $k.kind; file = $f.Name; ok = $true; pages = [int]$Matches[1]; note = ($note -join '; '); ms = $ms }
         Say ("   OK  pages={0}  {1:N1} s{2}" -f $r.pages, ($ms / 1000), $(if ($r.note) { "  ($($r.note))" }))
       } else {
         if ($why) { $note += $why }
         if ($text -match 'ERROR=(.*)') { $note += $Matches[1].Trim() }
         if (-not $note) { $note += 'no PDF written' }
-        if (Test-Path $pdf) { Remove-Item $pdf -Force }
         $r = [pscustomobject]@{ kind = $k.kind; file = $f.Name; ok = $false; pages = $null; note = ($note -join '; '); ms = $ms }
         Write-Host ("   FAILED: " + $r.note)
       }
       # Append with sharing and retries: a reader (progress count, merge, a watcher) holding
       # the file must not kill the worker (that happened in the first corpus run).
       $bytes = [Text.Encoding]::UTF8.GetBytes(($r | ConvertTo-Json -Compress) + "`r`n")
+      $written = $false
       for ($try = 1; $try -le 60; $try++) {
         try {
           $fs = [IO.File]::Open($resFile, 'Append', 'Write', 'ReadWrite')
           try { $fs.Write($bytes, 0, $bytes.Length) } finally { $fs.Close() }
+          $written = $true
           break
         } catch { if ($try -eq 60) { Write-Host "   could not write result: $_" } else { Start-Sleep -Milliseconds 500 } }
       }
+      # the PDF goes in place only once its result is written (a stop in between redoes the file)
+      if ($r.ok -and $written) { Move-Item $tmpPdf $pdf -Force } else { Remove-Item $tmpPdf -Force -ErrorAction SilentlyContinue }
     }
   }
   Remove-Item (Join-Path $par "child-w$Worker.out") -ErrorAction SilentlyContinue
@@ -208,10 +221,12 @@ if (-not $MergeOnly) {
     Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$self`"", '-Workers', $Workers, '-Worker', $_) })
   while (@($ws | Where-Object { -not $_.HasExited }).Count) {
     Start-Sleep 15
-    # orphans: Office started during this run, not claimed by any worker, older than 60 s
+    # orphans: Office started by automation during this run, not claimed by any worker, older
+    # than 60 s. COM starts Office with /Automation; one the user opens has no such switch.
     $claimed = @(Get-ChildItem $pids -Filter *.pid -ErrorAction SilentlyContinue | ForEach-Object { [int](Get-Content $_.FullName -ErrorAction SilentlyContinue | Select-Object -First 1) })
+    $automated = @(AutomatedOffice)
     Get-Process WINWORD, EXCEL, POWERPNT -ErrorAction SilentlyContinue | Where-Object {
-      $before -notcontains $_.Id -and $claimed -notcontains $_.Id -and $_.StartTime -gt $start -and ((Get-Date) - $_.StartTime).TotalSeconds -gt 60 } |
+      $automated -contains $_.Id -and $before -notcontains $_.Id -and $claimed -notcontains $_.Id -and $_.StartTime -gt $start -and ((Get-Date) - $_.StartTime).TotalSeconds -gt 60 } |
       ForEach-Object { Say "killing orphan $($_.ProcessName) $($_.Id) (started $($_.StartTime))"; Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue }
     $n = 0; Get-ChildItem $par -Filter 'results-w*.jsonl' -ErrorAction SilentlyContinue | ForEach-Object { try { $fs = [IO.File]::Open($_.FullName, 'Open', 'Read', 'ReadWrite'); try { $t = (New-Object IO.StreamReader($fs)).ReadToEnd() } finally { $fs.Close() }; $n += @($t -split "`n" | Where-Object { $_.Trim() }).Count } catch {} }
     Write-Host ("`r[{0}] results so far this run: {1}   " -f (Get-Date).ToString('HH:mm:ss'), $n) -NoNewline
@@ -221,6 +236,15 @@ if (-not $MergeOnly) {
 
 # ---------- merge ----------
 $all = @{}
+function PdfOf($r) { Join-Path (Join-Path $out @{ word = 'docs'; excel = 'sheets'; ppt = 'slides' }[$r.kind]) ([IO.Path]::GetFileNameWithoutExtension($r.file) + '.pdf') }
+function Fits($r) { [bool]$r.ok -eq (Test-Path (PdfOf $r)) }
+# A result that matches the disk (ok with its PDF, a failure without one) beats one that does
+# not; among equals the later wins. The worker files do not say which was written last: a
+# retry with fewer workers leaves an older failure in a higher worker's file.
+function Keep($r) {
+  $key = "$($r.kind)|$($r.file)"; $old = $all[$key]
+  if (-not $old -or (Fits $r) -or -not (Fits $old)) { $all[$key] = $r }
+}
 # 1. earlier sequential runs (export-pdf.ps1), recovered from its transcript
 $log = Join-Path $out 'log.txt'
 if (Test-Path $log) {
@@ -228,20 +252,18 @@ if (Test-Path $log) {
   foreach ($line in Get-Content $log) {
     if ($line -match '^\[\d\d:\d\d:\d\d\] (word|excel|ppt) \d+/\d+ (.+?)(: PDF already there, skipped)?$') { $cur = if ($Matches[3]) { $null } else { @{ kind = $Matches[1]; file = $Matches[2] } }; continue }
     if ($cur -and $line -match '^\[\d\d:\d\d:\d\d\]\s+OK\s+pages=(\d+)\s+([\d.,]+) s(?:\s+\((.*)\))?') {
-      $all["$($cur.kind)|$($cur.file)"] = [pscustomobject]@{ kind = $cur.kind; file = $cur.file; ok = $true; pages = [int]$Matches[1]; note = "$($Matches[3])"; ms = [int]([double]($Matches[2] -replace ',', '.') * 1000) }; $cur = $null
+      Keep ([pscustomobject]@{ kind = $cur.kind; file = $cur.file; ok = $true; pages = [int]$Matches[1]; note = "$($Matches[3])"; ms = [int]([double]($Matches[2] -replace ',', '.') * 1000) }); $cur = $null
     } elseif ($cur -and $line -match '^\s+FAILED: (.*)') {
-      $all["$($cur.kind)|$($cur.file)"] = [pscustomobject]@{ kind = $cur.kind; file = $cur.file; ok = $false; pages = $null; note = $Matches[1]; ms = $null }; $cur = $null
+      Keep ([pscustomobject]@{ kind = $cur.kind; file = $cur.file; ok = $false; pages = $null; note = $Matches[1]; ms = $null }); $cur = $null
     }
   }
 }
-# 2. parallel runs (later entries win)
+# 2. parallel runs
 Get-ChildItem $par -Filter 'results-w*.jsonl' -ErrorAction SilentlyContinue | ForEach-Object {
-  foreach ($l in Get-Content $_.FullName -Encoding UTF8) { if ($l.Trim()) { $r = $l | ConvertFrom-Json; $all["$($r.kind)|$($r.file)"] = $r } }
+  foreach ($l in Get-Content $_.FullName -Encoding UTF8) { if ($l.Trim()) { Keep ($l | ConvertFrom-Json) } }
 }
-# keep only results whose state matches the PDFs on disk (an OK without PDF was interrupted)
-$results = @($all.Values | Where-Object {
-  $pdf = Join-Path (Join-Path $out @{ word = 'docs'; excel = 'sheets'; ppt = 'slides' }[$_.kind]) ([IO.Path]::GetFileNameWithoutExtension($_.file) + '.pdf')
-  (-not $_.ok) -or (Test-Path $pdf) } | Sort-Object @{ e = { @('word', 'excel', 'ppt').IndexOf($_.kind) } }, file)
+# an OK without its PDF was interrupted before the PDF moved into place: the file is redone
+$results = @($all.Values | Where-Object { (-not $_.ok) -or (Test-Path (PdfOf $_)) } | Sort-Object @{ e = { @('word', 'excel', 'ppt').IndexOf($_.kind) } }, file)
 $info = [pscustomobject]@{
   when = (Get-Date).ToString('s'); machine = $env:COMPUTERNAME; printer = $printer
   office = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration' -ErrorAction SilentlyContinue).VersionToReport
