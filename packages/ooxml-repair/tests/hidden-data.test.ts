@@ -9,6 +9,7 @@ import {
   type HiddenCategory,
   type Kind,
 } from '../src/hidden-data/index'
+import { short } from '../src/hidden-data/pkg'
 import {
   newProblems,
   validateOoxml,
@@ -141,6 +142,12 @@ describe('inspect', () => {
       { slide: 2, text: 'Hidden secret' },
     ])
     expect(itemText({ slide: 1, text: '', pictures: true })).toBe('slide 1: (picture)')
+  })
+
+  it('an item is cut at 60 characters as the CLI prints it, its label counted', () => {
+    const [item] = short([{ field: 'last-modified-by', text: 'x'.repeat(80) }])
+    expect(itemText(item!)).toBe(`last modified by: ${'x'.repeat(41)}…`)
+    expect(itemText(item!)).toHaveLength(60)
   })
 
   it('a clean file has no categories', async () => {
