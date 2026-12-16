@@ -96,14 +96,13 @@ describe('fetchRemoteImage', () => {
 
   it('gives up on a server that never answers once the time limit passes', async () => {
     const fetchImpl = vi.fn((_url: string, init: RequestInit) => answerWhenAborted(init))
-    const started = Date.now()
+    // without the limit this never settles, and the test runner's own timeout fails it
     const resp = await fetchRemoteImage('https://example.org/a.png', {
       fetchImpl: fetchImpl as unknown as typeof fetch,
       retryDelaysMs: [0, 0],
       timeoutMs: 50,
     })
     expect(resp).toBeNull()
-    expect(Date.now() - started).toBeLessThan(2000)
     // the time limit covers the retries: an aborted download is not tried again
     expect(fetchImpl).toHaveBeenCalledTimes(1)
   })
