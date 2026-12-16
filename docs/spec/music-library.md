@@ -357,6 +357,18 @@ composed again once more by GPT 6.3 Astra max (jobs `dot-musr-<id>`, owner reque
 delivered by Dot in six lanes of batches of five): every metadata field kept except the author,
 the byte size and the length (within 5 %), `game-romance-04` with its timing skeleton and film
 cuts kept as above. No GPT 6.2 Astra max piece is left in the library.
+Eight video scores (below) by GPT 6.2 Astra xhigh, chosen as likely weak and likely heard (the
+same structure scan, each score ranked against the other video scores, weighed by how common
+its style and uses are; each is the soundtrack of one video template), were composed again by
+Gemini 4 Neon xhigh (author "Gemini 4 Neon xhigh", one job each, `antigravity-neon-x-<id>`,
+owner request 2026-12-16) and replace them in the shard through the same `--add`:
+`video-score-115` "A Bite in Motion", `video-score-168` "Week in Good Order",
+`video-score-102` "Keep the Warmth In", `video-score-064` "Three Colours, One Ruler",
+`video-score-030` "An Unrolled Room", `video-score-153` "A Page Held Open", `video-score-039`
+"Counter Print" and `video-score-020` "Along the Keybed". Every metadata field is kept, and so
+is the timing its template is cut to: every bar keeps its meter and tempo, so the bar starts and
+the length stay the same, and each scene cut and each restart of the template's music clip lands
+on an accent or a section start. Only the notes are new.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
