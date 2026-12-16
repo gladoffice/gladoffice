@@ -204,6 +204,8 @@ fn profiles_never_run_document_macros() {
         ("DisableMacrosExecution", "true"),
         ("MacroSecurityLevel", "3"),
         ("BlockUntrustedRefererLinks", "true"),
+        // Writer's and Calc's link updates: never
+        ("Link", "0"),
     ] {
         let item = settings
             .lines()
