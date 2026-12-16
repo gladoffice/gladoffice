@@ -2,7 +2,7 @@
 // The workbook worker of the round-trip harness (tools/roundtrip/README.md). run.mjs starts
 // it under the checked checkout's own apps/sheets Vitest config; the engine, the bridge's
 // schemas and the browser's save path (tests/helpers/browser-save.ts: planWorkbookChanges,
-// applyBrowserPlan) are that checkout's. The real WebAssembly engine runs in a Node worker
+// applyBrowserPlan, then src/web/formula-results.ts) are that checkout's. The real WebAssembly engine runs in a Node worker
 // thread as in the corpus sweep. Skipped unless RT_LIST names the files to run.
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'vitest'
@@ -14,8 +14,14 @@ import {
   openMeta,
   snapshot,
 } from '../../../../apps/sheets/tests/helpers/corpus-compare'
-import { normalizeParts, packageCheck, xlsxSheetPart } from '../../checks.mjs'
-import { keepSaved, runList, timed } from '../worker-loop.mjs'
+import {
+  normalizeParts,
+  packageCheck,
+  withoutFormulaResults,
+  xlsxCalcChainPart,
+  xlsxSheetPart,
+} from '../../checks.mjs'
+import { keepSaved, passwordProtected, runList, timed, timeoutOf } from '../worker-loop.mjs'
 
 const repo = process.env.RT_REPO ?? ''
 
@@ -31,30 +37,44 @@ async function load() {
   const worker: Any = await import(
     /* @vite-ignore */ `${repo}/apps/sheets/tests/helpers/node-worker.ts`
   )
+  const results: Any = await import(
+    /* @vite-ignore */ `${repo}/apps/sheets/src/web/formula-results.ts`
+  )
   const client = () =>
     new wasm.XlsxWorkerClient({ workerFactory: worker.nodeWorker, timeoutMs: 60_000 })
-  return { api, browser, client }
+  return { api, browser, results, client }
 }
 
 type Mods = Awaited<ReturnType<typeof load>>
 
-/** Excel's calculation chain is a cache the gateway drops on purpose. */
-const lostOk = (name: string) => /^xl\/(calcChain\.xml|_rels\/calcChain\.xml\.rels)$/.test(name)
+/** Excel's calculation chain is a cache the gateway drops on purpose, under any spelling. */
+function calcChainLostOk(original: Record<string, Uint8Array>) {
+  const part = xlsxCalcChainPart(original)?.toLowerCase()
+  if (!part) return () => false
+  const rels = part.replace(/([^/]*)$/, '_rels/$1.rels')
+  return (name: string) => [part, rels].includes(name.toLowerCase())
+}
+
+/** A time limit ends the file as `timeout`; any other error is the caller's to record. */
+function rethrowTimeout(error: unknown) {
+  if (timeoutOf(error)) throw error
+}
 
 async function roundTrip(mods: Mods, state: { client: Any }, file: string) {
-  const { api, browser } = mods
+  const { api, browser, results } = mods
   const client = state.client
   const raw = new Uint8Array(readFileSync(file))
+  if (passwordProtected(raw)) return { status: 'refused', reason: 'password-protected' }
   let bytes: Uint8Array
   let meta: Any
   try {
-    // as the bridge opens it: entries spelled as their relationships spell them
-    bytes = await timed(browser.partCaseBytes(raw).catch(() => raw))
+    // as the bridge opens it: entries spelled as their relationships spell them (a failure
+    // fails the open there too)
+    bytes = await timed(browser.partCaseBytes(client, raw))
     meta = await timed(openMeta(client, bytes, 'book.xlsx', api.workbookFileSchema))
   } catch (error) {
-    const reason = String((error as Error)?.message ?? error)
-    if (/timed out/.test(reason)) throw error
-    return { status: 'refused', reason }
+    rethrowTimeout(error)
+    return { status: 'refused', reason: String((error as Error)?.message ?? error) }
   }
   const original = normalizeParts(unzipSync(bytes))
   const before = await timed(snapshot(client, meta, api.workbookRangeResultSchema))
@@ -68,6 +88,7 @@ async function roundTrip(mods: Mods, state: { client: Any }, file: string) {
     unchanged = packageCheck('xlsx', original, normalizeParts(unzipSync(clean.saved)), {})
     keepSaved(file, 'unedited', clean.saved, unchanged)
   } catch (error) {
+    rethrowTimeout(error)
     unchanged = [`save failed: ${String((error as Error)?.message ?? error)}`]
   }
   // the edit: the first constant cell of the first worksheet, or A1 when it has none; a
@@ -79,27 +100,59 @@ async function roundTrip(mods: Mods, state: { client: Any }, file: string) {
     const request = browser.saveRequest(meta.sessionId, [
       { sheetId: first.id, row, column, writeValue: true, value: MARKER },
     ])
+    let planned: Uint8Array | undefined
     let saved: Uint8Array | undefined
+    const stripped = results.changesValues(request)
     try {
-      saved = (await timed(browser.save(client, bytes, meta, request))).saved
+      planned = (await timed(browser.save(client, bytes, meta, request))).saved
+      // the bridge's last step after the planner (apps/sheets/src/web/bridge.ts)
+      saved = stripped
+        ? await timed(
+            results.withoutFormulaValues(client, planned, {
+              original: bytes,
+              batch: results.requestBatch(
+                request,
+                new Map(meta.sheets.map((s: Any) => [s.id, s.name])),
+              ),
+              generated: true,
+            }),
+          )
+        : planned
     } catch (error) {
+      rethrowTimeout(error)
       edited = [`save failed: ${String((error as Error)?.message ?? error)}`]
     }
-    if (saved) {
+    if (planned && saved) {
       const part = xlsxSheetPart(original, first.name)
-      edited = packageCheck('xlsx', original, normalizeParts(unzipSync(saved)), {
-        edited: new Set(part ? [part] : []),
-        lostOk,
-      })
+      const lostOk = calcChainLostOk(original)
+      const plannedParts = normalizeParts(unzipSync(planned))
+      const savedParts = normalizeParts(unzipSync(saved))
+      // the planner may change the edited part, the last pass the worksheets (and the
+      // bookkeeping parts), and neither may lose a part or break a count
+      const sheets = meta.sheets.map((s: Any) => xlsxSheetPart(original, s.name)).filter(Boolean)
+      edited = [
+        ...new Set([
+          ...packageCheck('xlsx', original, plannedParts, {
+            edited: new Set(part ? [part] : []),
+            lostOk,
+          }),
+          ...packageCheck('xlsx', plannedParts, savedParts, { edited: new Set(sheets), lostOk }),
+        ]),
+      ]
       try {
         const reopened = await timed(openMeta(client, saved, 'book.xlsx', api.workbookFileSchema))
-        const after = await timed(snapshot(client, reopened, api.workbookRangeResultSchema))
-        edited.push(...compareSnapshots(before, after, { sheet: first.name, key }))
+        let after = await timed(snapshot(client, reopened, api.workbookRangeResultSchema))
+        let from = before
+        if (stripped) {
+          const [a, b] = withoutFormulaResults(before.cells, after.cells)
+          from = { ...before, cells: a }
+          after = { ...after, cells: b }
+        }
+        edited.push(...compareSnapshots(from, after, { sheet: first.name, key }))
         await client.close(reopened.sessionId)
       } catch (error) {
-        const reason = String((error as Error)?.message ?? error)
-        if (/timed out/.test(reason)) throw error
-        edited.push(`does not reopen: ${reason}`)
+        rethrowTimeout(error)
+        edited.push(`does not reopen: ${String((error as Error)?.message ?? error)}`)
       }
       keepSaved(file, 'cell', saved, edited)
     }

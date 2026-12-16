@@ -696,7 +696,9 @@ Package (`packages/bridge-protocol/tests/`):
 
 Control (`apps/web/tests/control.test.ts`, `control-host.test.ts`; listed in
 [agent-rpc.md](agent-rpc.md#workspace-control)): bytes deliveries with a revision,
-`document_mark_saved`, `file_open` from bytes.
+`document_mark_saved`, `file_open` from bytes;
+`AI provider keys never cross the bridge: no message the page sends holds a configured key`
+(`control-host.test.ts`).
 
 To be written by W2a/b/c (names to keep):
 

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { encodeText, type EditorContext, type OfficeFile } from '@gladoffice/platform'
 import { convertText } from '../src/convert/data'
+import { ConvertError } from '../src/convert/error'
 import { codeSaveFormats } from '../src/save-formats'
 import { mountEditor } from '../src/index'
 
@@ -142,6 +143,19 @@ describe('data conversions', () => {
     // a header-only file keeps its header
     expect(await convertText('a\tb\n', 'tsv', 'csv')).toBe('a,b\n')
     expect(await convertText('"a,b"\tc\n', 'tsv', 'csv')).toBe('"a,b",c\n')
+  })
+
+  it('a header row naming a column twice is refused with the name', async () => {
+    for (const to of ['json', 'yaml', 'xml'] as const) {
+      const error = await convertText('Cost,id,Cost,id,x\n1,2,3,4,5\n', 'csv', to).catch(
+        (e: unknown) => e,
+      )
+      expect(error, to).toBeInstanceOf(ConvertError)
+      expect((error as ConvertError).code).toBe('parse')
+      expect((error as Error).message).toContain('"Cost", "id"')
+    }
+    // empty header cells are not names
+    expect(JSON.parse(await convertText('a,,\n1,2,3\n', 'csv', 'json'))).toMatchObject([{ a: 1 }])
   })
 
   it('SRT becomes WebVTT and back', async () => {

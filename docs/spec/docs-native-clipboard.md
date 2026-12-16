@@ -40,7 +40,11 @@ rather than the HTML: a copy tags each equation with a random token and keeps it
 OMML, LaTeX and text in the tab's `sessionStorage` (shared by every editor frame of the
 tab, written only by our code). A paste restores an equation only from a token of the
 latest copy; any other token, or none, leaves it empty as above
-(`packages/docs-core/src/editor/math-clipboard.ts`).
+(`packages/docs-core/src/editor/math-clipboard.ts`). A field (an `instrField` run: a
+DATE, a Zotero or EndNote citation…) comes back the same way: its instruction, code and
+other saved attributes are never read from pasted HTML, and a field copied within
+GladOffice is restored from its token, so a pasted citation is a second citation of the
+same source (docs-citation-fields.md).
 
 Acceptance:
 
@@ -49,6 +53,8 @@ Acceptance:
 - `Docs inline equations render their MathML from the OMML, not a stored markup string`
 - `Docs paste never takes a protected block payload from pasted HTML`
 - `Docs copy and paste within GladOffice keeps inline equations`
+- `a citation copied and pasted inside the editor keeps its code`
+  (`apps/docs/tests/citation-fields.test.ts`)
 
 A pasted horizontal rule (`span[data-inline-rule]`) keeps only its typed properties:
 colour as six hex digits, thickness, width and alignment as positive numbers. Its

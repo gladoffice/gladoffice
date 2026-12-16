@@ -34,6 +34,7 @@ const SETTINGS = [
   'perfectShapes',
   'gradients',
   'quality',
+  'decimals',
 ] as const
 
 /** null when the palette is malformed: the op is not traced and its schema check rejects it */

@@ -73,7 +73,11 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
   })
 
   it('a tampered file is discarded and never kept', async () => {
-    const tampered = { ...BODIES, 'https://img0.gladoffice.com/cat.webp': 'other picture' }
+    // as long as the pinned 'full picture', so only the SHA-256 can refuse it
+    const tampered = { ...BODIES, 'https://img0.gladoffice.com/cat.webp': 'fake picture' }
+    expect(tampered['https://img0.gladoffice.com/cat.webp'].length).toBe(
+      list.files['https://img0.gladoffice.com/cat.webp']![0],
+    )
     const { offline } = store('tampered', tampered)
     const answer = await offline.serve(
       new Request('gladoffice-offline://img0.gladoffice.com/cat.webp'),
@@ -82,6 +86,7 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
     const result = await offline.download('everything')
     expect(result.failed).toBe(1)
     expect(readdirSync(join(base, 'tampered'))).not.toContain(sha('full picture'))
+    expect(readdirSync(join(base, 'tampered'))).not.toContain(sha('fake picture'))
     expect(readdirSync(join(base, 'tampered')).filter((name) => name.endsWith('.part'))).toEqual([])
   })
 

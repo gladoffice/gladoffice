@@ -27,7 +27,14 @@ function makeSet(dir, { extra = [], files = {} } = {}) {
     result('word', 'bbbbbbbbbbbb-two.docx', false, null, 'The file appears to be corrupted.'),
     result('excel', 'cccccccccccc-sheet.xlsx', true, 0),
     result('excel', 'dddddddddddd-big.xls.xlsx', false, null, 'gave up after 180 s'),
-    result('excel', 'eeeeeeeeeeee-huge.xlsx', false, null, 'gave up after 180 s'),
+    // a dialog that came and went before the time ran out is noted before the timeout
+    result(
+      'excel',
+      'eeeeeeeeeeee-huge.xlsx',
+      false,
+      null,
+      'Office dialog: [#32770] Please wait; gave up after 180 s',
+    ),
     ...extra,
   ]
   writeFileSync(

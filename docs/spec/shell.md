@@ -752,7 +752,8 @@ music without switching tabs`.
     the user is waiting for: autosave and recovery, running exports and other long
     actions, and sound that is playing (Music and Audio keep sounding while the score
     scroll, playhead, waveform and meters stop; an Audio sound that ends behind leaves its
-    playhead where it stopped). A playing video plays on behind with its sound: its scene
+    playhead where it stopped; the tab's playback control still reports the sound's position,
+    `audio behind reports the sound's position to its tab, not the resting playhead`). A playing video plays on behind with its sound: its scene
     clips and effect sounds follow the playhead, so the playhead still moves, but ten times a
     second on a timer instead of every frame (2026-12-08); a scene it plays into still sounds
     from its start. What only shows stops until the tab
@@ -2201,7 +2202,8 @@ sorted by name and removed on its own`.
     Files over 20 MB keep the tile. Nothing is fetched to draw it. Test:
     `a cached thumbnail is reused until the file changes` (`apps/web/tests/thumbnails.test.ts`);
     acceptance: `a design in Recent files shows a thumbnail of its first page`
-    (`e2e/web/design.spec.ts`).
+    (`e2e/web/design.spec.ts`), `.glad design in Recent files: its thumbnail is drawn without
+asking any other site` (`e2e/web/no-third-party-hostile.spec.ts`).
 - **Home choices** (owner, 2026-10-26). Each create card has a small Hide button,
   revealed on hover or focus and always visible on phones and coarse pointers. Hidden
   cards, Recent files, Templates, Music and the dismissed install hint collect in one token-based
@@ -2460,7 +2462,7 @@ ZIP checks offline, not the synthesizer's instruments`,
 first time offline once the installed app prefetched Music`, `e2e/web/offline.spec.ts`).
       Docs keeps the OOXML repair its save worker imports on every Save, so a first offline
       save finds it (`a first offline DOCX save finds the save worker's own lazy chunks in
-the offline copy`, same file).
+the offline copy`, `e2e/web/offline.spec.ts`).
     - Every `likelyAfterOpen`, `onUseAfterOpen` and `workerPartsOnUse` rule of an editor in
       the build, and every top-level alternative of its pattern, matches a module of the
       build (the page's chunks or a worker's); the build fails on one that matches nothing,
@@ -2481,7 +2483,9 @@ on-use parts, not Slides'`, `apps/web/tests/prefetch.test.ts`).
       preload leaves it until an opening fetches it or the browser's `online` event
       (coordinator decision, 2026-12-05; build 25: offline, one chunk was requested 8,754
       times in 20 s; `offline, the idle preload asks for each file at most 3 times in 60 s,
-then again once online`, `apps/web/tests/prefetch.test.ts`).
+then again once online`, `apps/web/tests/prefetch.test.ts`). The `online` event also asks
+      again for the preload list itself when its request failed (`a preload list that
+failed offline is asked for again once online`).
   - Opening an editor (a card, a file, a drop, a `/new` link, a restored tab) downloads
     the files its opening needs (Opening, Download progress). Once that editor has
     mounted, it fetches while idle, on any connection, its likely parts: what it is
@@ -3348,8 +3352,8 @@ and releases it when it closes`, `a tab whose file is locked elsewhere is read-o
 save is refused`, `Edit here steals the lock and the tab that lost it becomes read-only`,
 `a tab that loses the lock writes its unsaved edit to its recovery copy`, `a read-only tab
 writes no recovery copy without an edit of its own`, `a tab reopened in place keeps its
-window's lock`, `the editor hears read-only when it mounts and when the lock changes`,
-`viewers take no lock`, `without Web Locks every tab stays editable`;
+window's lock`, `the lock follows the tab’s file when a save gives it another id`, `the
+editor hears read-only when it mounts and when the lock changes`, `viewers take no lock`, `without Web Locks every tab stays editable`;
 (`apps/music/tests/read-only.test.ts`) `a score open in another window refuses edits, Undo and
 Redo`; (`apps/docs/tests/read-only-elsewhere.test.ts`) `the lock's read-only opens Read mode
 and Edit here leaves it`, `Edit here keeps the Read mode the user chose`;
@@ -3920,6 +3924,8 @@ done`).
     ("Some data could not be cleared: …") and nothing reloads (2026-12-16 review). Tests:
     `clearing all data reports a database it could not delete, after clearing the rest`,
     `Clear all data refuses while another window has unsaved work`,
+    `Clear all data refuses with unsaved changes in this window and offers no confirm button`,
+    `Clear all data asks the other windows again on confirm and refuses when one has unsaved work by then`,
     `Clear all data stays refused when the other windows cannot be asked`,
     `another window with an unsaved document blocks Clear all data; this window’s own do not`.
   - **How to uninstall**, only in the installed app: a disclosure saying that a web app

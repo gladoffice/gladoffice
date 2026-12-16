@@ -233,9 +233,14 @@ outside 1-24000`). A voice of a newer `engine` is checked only for its size (an 
     voice, every 2.0 file and every library piece, never loads it. `readMusicFile` of a score
     that keeps one throws `VoiceCheckNotLoaded` until `loadVoiceCheck()` has run;
     `openMusicFile` (what the editor opens with) loads it when the score needs it and reads
-    again; the CLI and `readMusicPackage` import it. Test
+    again; the CLI and `readMusicPackage` import it. A song whose sounds are kept in this
+    session never opened with them, so the editor's Save loads it before reading the score
+    back, and `loadStretchRhythm` loads it with the stretch engine. Tests
     (`packages/music-core/tests/voice-check-lazy.test.ts`): `a file without kept sounds never
-loads the voice check; one with them loads it on open`.
+loads the voice check; one with them loads it on open`;
+    (`packages/music-core/tests/voice-check-stretch.test.ts`): `music ops stretchRhythm
+doubles a song that keeps its sounds in a fresh session`; (`apps/music/tests/keep-sounds-save.test.ts`):
+    `saves a new song after Keep the instrument sounds is turned on`.
   - _Playing_ (`trackVoice`, `synth/voice-render.ts`): a playable kept voice plays with the
     track's `params`, defaults from the voice's specs, each value clamped to its spec's
     range; else the track's preset plays as before (`playedTrack`, `effectiveParams`). A

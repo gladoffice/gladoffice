@@ -4,8 +4,8 @@ import type { RefObject, Dispatch, SetStateAction } from 'react'
 import { EditorNotReadyError } from '@gladoffice/platform'
 import type { ChromeActions } from '../../chrome/types'
 import { afterFullLoad } from '../after-full-load'
-import { delimitedSaveWouldLose } from '../delimited-save'
-import { toUniverStyle, preloadEntireWorkbook } from '../univer-sync'
+import { liveDelimitedSaveWouldLose } from '../delimited-save'
+import { preloadEntireWorkbook } from '../univer-sync'
 import type { UniverRuntime, LazyWorkbookState } from '../univer-state'
 import { IUniverInstanceService, type Workbook, UniverInstanceType } from '@univerjs/core'
 import { closeFind } from '../find-loader'
@@ -179,35 +179,7 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
       const workbook = univerRef.current?.univerAPI.getActiveWorkbook()
       // the sheet has not started yet: not ready, never a failed save (spreadsheet.md)
       if (!workbook) throw new EditorNotReadyError('The workbook is still opening.')
-      const worksheets = workbook.getSheets()
-      const state = lazyWorkbookRef.current
-      const journal = state?.editJournal
-      const visuals =
-        state?.file.visuals.some((visual) => !journal?.visualEdits.get(visual.id)?.remove) ||
-        journal?.visualAdds.length
-      const features =
-        !!visuals ||
-        worksheets.some(
-          (sheet) =>
-            sheet.getNotes().length > 0 ||
-            sheet.getDataValidations().length > 0 ||
-            (
-              sheet as unknown as { getConditionalFormattingRules(): unknown[] }
-            ).getConditionalFormattingRules().length > 0 ||
-            !!sheet.getFilter(),
-        ) ||
-        !!journal?.tableAdds.length ||
-        !!journal?.pivotAdds.length ||
-        !!journal?.sparklineAdds.length
-      return delimitedSaveWouldLose(
-        worksheets.map((sheet) => ({
-          ...sheet.getSheet().getConfig(),
-          cellData: sheet.getSheet().getCellMatrix().getMatrix(),
-        })),
-        workbook.getWorkbook().getStyles().toJSON(),
-        features,
-        state?.file.styles[0] ? toUniverStyle(state.file.styles[0]) : {},
-      )
+      return liveDelimitedSaveWouldLose(workbook, lazyWorkbookRef.current)
     },
     toggleStatusBarFunc: toggleStatusBarStat,
     isCellEditing,

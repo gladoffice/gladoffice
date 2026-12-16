@@ -316,7 +316,9 @@ export async function mountEditor(
     // an effect's preview is a plain sound for the tab
     controls: !controller.previewing,
     paused: controller.paused,
-    position: controller.playhead / controller.rate,
+    // behind another tab the playhead rests while the sound plays on
+    position:
+      (controller.playing ? controller.player.position() : controller.playhead) / controller.rate,
     length: controller.doc.length / controller.rate,
     seekable: true,
   }))

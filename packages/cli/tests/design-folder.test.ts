@@ -12,6 +12,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { zipSync } from 'fflate'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
@@ -418,6 +419,73 @@ describe('schema 6 from the CLI', () => {
     expect(written.pages).toHaveLength(2)
     const again = await run(['design', 'check', out, '--json'])
     expect(again.json().detail.issues.map((i: { code: string }) => i.code)).not.toContain(
+      'newer_minor',
+    )
+  })
+
+  it('apply-template and a packed newer-minor .glad are refused in place too, and nothing is written over them', async () => {
+    // ai.md, a newer minor: apply, apply-template and write never write it back where read
+    const dir = tempDir()
+    // an empty page: a template is laid over it (a design with content is refused for that)
+    const folder = handWritten(dir, { elements: [] }, { minor: 1, slideTimeline: [] })
+    // `design pack` refuses fields it does not know, so the newer app's packed file is zipped
+    // here as it would write it: the mimetype first and stored
+    const packed = join(dir, 'packed.glad')
+    const entry = (name: string) => new Uint8Array(readFileSync(join(folder, name)))
+    writeFileSync(
+      packed,
+      zipSync({
+        mimetype: [entry('mimetype'), { level: 0 }],
+        'document.json': entry('document.json'),
+        'pages/p1.json': entry('pages/p1.json'),
+      }),
+    )
+    expect(isGladPackage(readFileSync(packed))).toBe(true)
+    const read = await run(['design', 'read', packed, '--json'])
+    expect(read.code, read.stdout).toBe(0)
+    expect(read.json().warnings.map((w: { code: string }) => w.code)).toContain('newer_minor')
+    const ops = join(dir, 'page.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'addPage' }]))
+    const content = join(dir, 'content.json')
+    writeFileSync(content, JSON.stringify({ pages: [{ role: 'title', title: 'Hello' }] }))
+    const deck = 'presentation-alberta-living-ornament-g7026'
+    const before = snapshot(folder)
+    const packedBefore = readFileSync(packed)
+    for (const target of [folder, packed])
+      for (const argv of [
+        ['design', 'apply-template', target, '--template', deck, '--json'],
+        ['design', 'apply-template', target, '--template', deck, '--template-page', '1', '--json'],
+        [
+          'design',
+          'apply-template',
+          target,
+          '--template',
+          deck,
+          '--out',
+          target,
+          '--force',
+          '--json',
+        ],
+        ...(target === packed
+          ? [
+              ['design', 'apply', target, '--ops', ops, '--json'],
+              ['design', 'apply', target, '--ops', ops, '--out', target, '--force', '--json'],
+              ['design', 'write', target, '--content', content, '--template', deck, '--json'],
+            ]
+          : []),
+      ]) {
+        const r = await run(argv)
+        expect(r.json(), `${argv.join(' ')}: ${r.stdout}`).toMatchObject({ code: 'unsupported' })
+        expect(r.json().suggestion, argv.join(' ')).toContain('--out')
+      }
+    expect(snapshot(folder)).toEqual(before)
+    expect(readFileSync(packed).equals(packedBefore)).toBe(true)
+    // written elsewhere it is a schema 6.0 file
+    const out = join(dir, 'copy.glad')
+    const r = await run(['design', 'apply', packed, '--ops', ops, '--out', out, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const check = await run(['design', 'check', out, '--json'])
+    expect(check.json().detail.issues.map((i: { code: string }) => i.code)).not.toContain(
       'newer_minor',
     )
   })

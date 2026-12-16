@@ -12,6 +12,7 @@ import {
   SavePersistenceError,
   type SaveResult,
   isPlatformCancellation,
+  isSaveRefused,
   platform,
 } from '@gladoffice/platform'
 import { Tab, findTab, linkedTabs, requests, scheduleSession, workspace } from './state.svelte'
@@ -682,7 +683,15 @@ export async function saveTab(
     return true
   } catch (error) {
     if (!isPlatformCancellation(error))
-      notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), error)
+      notify(
+        () => t('saveFailed', { name: tab.title, error: messageForError(error) }),
+        error,
+        // the file stays as it was; a copy elsewhere may still be written (spreadsheet.md,
+        // A refused workbook is never saved in place)
+        isSaveRefused(error) && !saveAs
+          ? { label: () => t('saveAs'), run: () => void saveTab(tab, true) }
+          : undefined,
+      )
     return false
   } finally {
     releaseVersions?.()

@@ -378,7 +378,11 @@ Preview starts only right after a press, and its end or a new page load refuses 
   Wayland included. `pathOf(file)` in the preload calls `webUtils.getPathForFile`; the main
   process grants that path, so a dropped file saves in place like an opened one. The page
   cannot forge it: a `File` it builds itself has no path, and the preload is the only way to
-  the IPC.
+  the IPC. The page asks for the path as it imports a dropped file (`platform.files.fromFile`
+  with the desktop's `handleOf`, `droppedFileHandle` in `packages/platform/src/desktop.ts`)
+  and opens the file from that path, as a picked one; a `File` without a path opens as a copy
+  that Save As places. Unit test: `packages/platform/tests/desktop.test.ts` ›
+  `a dropped file opens from its path, granted first, and saves back in place`.
 
 ### IPC calls
 
@@ -1126,7 +1130,10 @@ Beta looks at downloading the models on demand instead of shipping them.
 - **Unit (Vitest).** `packages/platform`'s Tauri tests become desktop transport tests with a
   fake `gladofficeDesktop`; `electron/` gets tests for the gate (unknown command, wrong frame,
   bad arguments refused), the protocol handler (no path outside `dist/`, headers present),
-  window state and the close guard. They run in `bun run test:all`
+  window state and the close guard. `policy.test.ts` holds
+  `will-navigate, will-redirect and will-attach-webview refuse anything but the app origin`
+  and `a packaged app never takes another update key or feed from its environment`. They run
+  in `bun run test:all`
   (`bun run --filter @gladoffice/desktop test:electron`) and first in the desktop's `test`.
 - **E2E (Playwright's `_electron`), Linux only** (owner decision, 2026-12-10). A project
   `electron` in `e2e/desktop/` launches the packaged app with a temporary `userData` folder,
@@ -1141,7 +1148,8 @@ Beta looks at downloading the models on demand instead of shipping them.
   - `Open and Save As use the system dialogs and start in the remembered folder`
   - `a file dropped on Home opens and Save writes it in place` (a real file: Playwright sets
     it on a file input, so the `File` carries its path; the page receives it through a `drop`
-    event with that `File`, and the test checks the bytes on disk after Save)
+    event with that `File`, and the test checks the bytes on disk after Save, with no dialog;
+    `files.spec.ts`)
   - `a file named on the command line opens, and a second launch hands its file to the running window`
   - `a pending git version is made before the window closes`
   - `Version history turns on a git folder, Save with note makes a version, and its Preview shows the saved text`

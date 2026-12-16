@@ -161,6 +161,20 @@ test('a continent map keeps only its own land and passes the checker without war
   assert.match(svg, /viewBox="0 0 (1000 \d+|\d+ 1000)"/)
 })
 
+test('a recolour of the land leaves the coastline: the ground and outline swatches differ', () => {
+  const data = readNaturalEarth(download())
+  const spec = {
+    slug: 'alpha',
+    name: 'Map of Alpha',
+    tags: ['map'],
+    continent: 'Alpha',
+    centre: [0, 0],
+  }
+  const { meta } = checkAsset(mapSvg(spec, data, { cells: 1 }), 'symbols-map-alpha-mono-line.svg')
+  const colour = (id) => meta.swatches.find((swatch) => swatch.id === id).color.toLowerCase()
+  assert.notEqual(colour('ground'), colour('outline'))
+})
+
 test('a framed region map cuts the land at its frame and passes the checker without warnings', () => {
   const data = readNaturalEarth(download())
   const spec = {

@@ -612,6 +612,7 @@ Client and session (`packages/ai-web/tests/acp-*.test.ts`):
 - `acp client answers unknown agent requests with method not found`
 - `acp session streams text and tool calls into the snapshot`
 - `acp session asks the panel for permission and answers allow and deny`
+- `Allow selects the first allow_once option, falling back to allow_always; Deny the first reject_once, falling back to reject_always`
 - `a host that asks in its own dialog answers the agent; the panel only waits`
 - `a question the desktop app asks in its own dialog only shows that the agent waits` (`agent-panel.test.ts`)
 - `acp session stop cancels the prompt and answers a waiting permission cancelled`

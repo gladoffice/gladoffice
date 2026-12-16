@@ -136,7 +136,10 @@ tab open` (`apps/web/tests/workspace-versions.test.ts`); the dialog's
 `packages/ooxml-repair/tests/hidden-data-leftovers.test.ts` (nothing removed stays anywhere in
 the package; each test unzips the result and searches every part):
 `accepted deletions take their pictures and embedded files with them`,
-`hidden runs take their pictures with them`, `a fully hidden field and hidden text in comments go`,
+`hidden runs take their pictures with them`,
+`hidden text is deleted, not unhidden, and an emptied paragraph whose mark is hidden joins the next`,
+`accepting revisions keeps moves-to, drops moves-from and deleted rows`,
+`breaking external links keeps a linked picture with its embedded copy`, `a fully hidden field and hidden text in comments go`,
 `removed hidden sheets leave no value in formula or chart caches`,
 `3-D references naming a removed sheet become #REF!`,
 `cleared hidden cells lose their hyperlinks`,

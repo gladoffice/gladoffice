@@ -36,11 +36,12 @@ import {
   EmbedPreview,
   ExternalLinks,
   isAppDownload,
-  isAppUrl,
+  keepOnTheApp,
   mayLeave,
   ownOrigins,
   permissionAllowed,
   updaterMayReach,
+  updateTrust,
 } from './policy'
 import { OFFLINE_SCHEME, OfflineStore, offlineUrl, type OfflineList, type Tier } from './offline'
 import { spellCommands, withoutSpelling } from './spell'
@@ -312,13 +313,7 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
     if (!isAppDownload(item.getURL())) event.preventDefault()
   })
   app.on('web-contents-created', (_, contents) => {
-    contents.on('will-navigate', (event, url) => {
-      if (!isAppUrl(url)) event.preventDefault()
-    })
-    contents.on('will-redirect', (event, url) => {
-      if (!isAppUrl(url)) event.preventDefault()
-    })
-    contents.on('will-attach-webview', (event) => event.preventDefault())
+    keepOnTheApp(contents)
     const links = new ExternalLinks()
     contents.on('input-event', (_, input) => {
       if (!/^(mouseDown|rawKeyDown|keyDown|gestureTap|touchStart)$/.test(input.type)) return
@@ -375,7 +370,7 @@ function startAddon(): Addon {
   return loaded
 }
 
-const feed = app.isPackaged ? undefined : process.env.GLADOFFICE_UPDATE_URL
+const { feed, key: updateKey } = updateTrust(app.isPackaged, process.env)
 
 function electronUpdater(fetch: Fetch): Updater {
   autoUpdater.autoDownload = false
@@ -431,10 +426,10 @@ function startUpdates(native: Addon): Updates {
     },
     quit: () => app.quit(),
     feed,
-    key: app.isPackaged ? null : (process.env.GLADOFFICE_UPDATE_PUBLIC_KEY ?? null),
+    key: updateKey,
   })
   network.webRequest.onBeforeRequest((details, callback) => {
-    const allowed = updaterMayReach(details.url, started.requesting && !offline?.noNetwork, feed)
+    const allowed = updaterMayReach(details.url, started, offline, feed)
     if (!allowed) console.warn(`Refused an update request to ${details.url.slice(0, 200)}`)
     callback({ cancel: !allowed })
   })

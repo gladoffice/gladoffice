@@ -51,9 +51,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\export-pdf-parallel.ps1 -W
   again. `-Workers 1` is a convenient way to re-check only the failed files one at a time.
 - To stop cleanly, kill the launcher and the workers (PowerShell command lines that contain
   `export-pdf-parallel.ps1`), then any `WINWORD.EXE`, `EXCEL.EXE` or `POWERPNT.EXE` whose command
-  line contains `/Automation`. A PDF cut off in the middle (no `%%EOF` at its end) should then be
-  deleted, so that it is redone; so should Office's temp files (`out\docs\mso*.tmp`,
-  `out\sheets\mso*.tmp`).
+  line contains `/Automation`. Office writes each PDF to `out\parallel\w<k>.pdf`, and the worker
+  moves it into `out\docs` (or `sheets`, `slides`) only after its result is written, so a stop
+  leaves no half-written or unrecorded PDF there: the file is simply redone. Office's temp files
+  (`out\parallel\mso*.tmp`) can be deleted.
 
 Speed, measured: 1 worker (the one-at-a-time script this replaces) 0.20 files/s, 5.1 s a file,
 about 15 h for the corpus; 4 workers about 1.5 s a file; 6 workers about 1.27 s a file (CPU 25 to
@@ -73,11 +74,15 @@ about 15 h for the corpus; 4 workers about 1.5 s a file; 6 workers about 1.27 s 
 ### How it works
 
 - The **launcher** starts N hidden worker PowerShells, watches them, kills orphan Office
-  processes and at the end merges the results. A result counts only if it matches the disk: an
-  `ok` without a PDF is dropped, later results win.
+  processes and at the end merges the results. A result that matches the disk (`ok` with its PDF,
+  a failure without one) beats one that does not, so a success on a retry with fewer workers is
+  not undone by an older failure in a higher worker's file; among equals the later one wins. An
+  `ok` without a PDF is dropped.
 - **Worker k** takes files `k, k+N, k+2N, …` of each kind (docx, then xlsx, then pptx) and, for
   each, starts a **child** PowerShell with a fresh Office (a long-lived Office hung in an earlier
-  round).
+  round). PowerPoint runs a single instance that every caller shares, so worker 0 takes all
+  `.pptx` files, one at a time, and a child refuses to start while another PowerPoint runs (it
+  would join it, and quit or kill it at the end): close PowerPoint before a run.
 - **Watchdog**: 180 s per file, or 20 s of a blocking Office dialog; the dialog's text goes into
   `note`.
 - **Each child names its own Office process**, which is what makes parallel runs safe. Word: the
@@ -85,9 +90,11 @@ about 15 h for the corpus; 4 workers about 1.5 s a file; 6 workers about 1.27 s 
   PID; Excel and PowerPoint: `Application.Hwnd` → process id. The PID goes to
   `out\parallel\pids\w<k>.pid`; the worker only looks at the dialogs of that process and only kills
   it.
-- **Orphans**: an Office process started during the run, claimed by no pid file and older than
-  60 s (hung before its child could claim it) is killed by the launcher. Office processes that
-  were running before the run started are never touched; one that you start during the run is.
+- **Orphans**: an Office process started by automation (`/Automation` on its command line) during
+  the run, claimed by no pid file and older than 60 s (hung before its child could claim it) is
+  killed by the launcher. Office processes that were running before the run started, and any
+  that you open yourself during the run, are never touched (still, Office windows come and go
+  all the time, so do not work in Office meanwhile).
 - Per child: Office visible, alerts off, macros disabled (`AutomationSecurity = 3`), file opened
   read-only and closed without saving. Word: `ComputeStatistics`, then
   `ExportAsFixedFormat(wdExportFormatPDF)`; Excel: `CalculateFull`, then
@@ -100,8 +107,8 @@ about 15 h for the corpus; 4 workers about 1.5 s a file; 6 workers about 1.27 s 
 - It writes only inside `out\`, and it reads the registry only for the Office version.
 - It sets three Word application options and does not put them back: `Options.BackgroundSave`,
   `CheckSpellingAsYouType` and `CheckGrammarAsYouType`, all off. Word may keep them for the user.
-- It kills Office processes: its own children's, and any Office process started during the run
-  that no child claimed (above).
+- It kills Office processes: its own children's, and any Office process started by automation
+  during the run that no child claimed (above).
 - Office leaves `mso*.tmp` files in the output folders when a process is killed, and a document
   recovery record under `HKCU\Software\Microsoft\Office\16.0\Word\Resiliency\DocumentRecovery`
   (harmless).

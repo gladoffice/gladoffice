@@ -14,6 +14,8 @@ interface ZoteroTextRef {
   node: PmNode
   markIndex: number
   instr: string
+  /** EndNote's citations share one instruction; their records (the code) tell them apart */
+  code: string | null
   fieldId: number | null
   part: string | null
 }
@@ -50,6 +52,7 @@ export function normalizeZoteroFieldParts(doc: PmNode): PmNode {
       node,
       markIndex,
       instr: String(attrs.instr ?? ''),
+      code: attrs.code == null ? null : String(attrs.code),
       fieldId: Number.isSafeInteger(id) && id > 0 ? id : null,
       part: typeof attrs.fieldPart === 'string' ? attrs.fieldPart : null,
     })
@@ -62,7 +65,7 @@ export function normalizeZoteroFieldParts(doc: PmNode): PmNode {
 
   let nextId = Math.max(0, ...refs.map((ref) => ref.fieldId ?? 0)) + 1
   // runs that lost their id (clipboard round trip) rejoin as one field while they
-  // touch each other with the same instruction (or end one paragraph and open the
+  // touch each other with the same instruction and no other code (or end one paragraph and open the
   // next); two copies of a citation with text between them stay two fields, and
   // they never join a field that kept its id
   const touches = (prev: ZoteroTextRef, next: ZoteroTextRef) =>
@@ -72,13 +75,22 @@ export function normalizeZoteroFieldParts(doc: PmNode): PmNode {
         prev.leafIndex === leafCounts[prev.blockIndex] - 1 &&
         next.leafIndex === 0
   const lostId = new Set<ZoteroTextRef>()
+  // each rejoined field's code so far: a run with another code is another citation (a
+  // field read from a file has it on its first run only)
+  const groupCode = new Map<number, string | null>()
   for (let i = 0; i < refs.length; i++) {
     const ref = refs[i]
     if (ref.fieldId !== null) continue
     const prev = refs[i - 1]
+    const code = prev?.fieldId != null ? groupCode.get(prev.fieldId) : undefined
     const joins =
-      prev !== undefined && lostId.has(prev) && prev.instr === ref.instr && touches(prev, ref)
+      prev !== undefined &&
+      lostId.has(prev) &&
+      prev.instr === ref.instr &&
+      (ref.code === null || code == null || code === ref.code) &&
+      touches(prev, ref)
     ref.fieldId = joins ? prev.fieldId : nextId++
+    groupCode.set(ref.fieldId!, joins ? (code ?? ref.code) : ref.code)
     ref.part = null
     lostId.add(ref)
   }

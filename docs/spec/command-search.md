@@ -549,6 +549,7 @@ Unit and component tests:
 - `Search commands is the last quick-access button with its name and key`
 - `Alt+Q opens the search on Windows and Linux; AltGr+Q and Alt+Shift+Q do not` (nor from a
   modal dialog)
+- `a hidden editor in another tab never answers the search shortcut`
 - `Control-Command-U opens the search on macOS; Option-Q does not`
 - `every shown command is spotlit: a scrim with a cut-out and a ring, over a File menu row too`
   (`packages/ui/tests/command-search.test.ts`)

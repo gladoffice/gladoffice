@@ -241,6 +241,18 @@ const QUICKBAR_COMMANDS: Readonly<Record<string, Command>> = {
 export const checkQuickBarCall = (command: string, args: unknown, body: unknown): unknown[] =>
   checkCall(command, args, body, QUICKBAR_COMMANDS)
 
+interface Sent {
+  sender: { mainFrame: unknown }
+  senderFrame: { origin: string } | null | undefined
+}
+
+/** Only the bar's own page (`bar`, its web contents), its top frame, at the app's origin. */
+export const fromBar = (event: Sent, bar: unknown, origin: string): boolean =>
+  !!bar &&
+  event.sender === bar &&
+  event.senderFrame === event.sender.mainFrame &&
+  event.senderFrame?.origin === origin
+
 /** a given file's bytes, refused past the gate's read ceiling */
 export const readGiven = (path: string, max: number): Promise<Uint8Array> =>
   statSync(path).size > max ? Promise.reject(new Error('The file is too large.')) : readFile(path)

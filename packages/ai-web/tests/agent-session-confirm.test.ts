@@ -82,6 +82,34 @@ describe('dock confirm', () => {
     expect(agent.snapshot.tools[0]?.execution).toMatchObject({ isError: true })
   })
 
+  it('Allow once runs that one call: a second destructive call in the same run asks again', async () => {
+    await setConfiguration(config)
+    const { state, fetch, agent } = setup()
+    fetch.mockResolvedValueOnce(response('', true))
+    fetch.mockResolvedValueOnce(response('', true))
+    const answers = [true, false, true]
+    const asked: string[] = []
+    agent.subscribe((snapshot) => {
+      const confirm = snapshot.confirm
+      if (!confirm || asked.includes(confirm.id)) return
+      asked.push(confirm.id)
+      const allow = answers[asked.length - 1]
+      queueMicrotask(() => agent.confirm(confirm.id, allow))
+    })
+    const result = await agent.send({ text: 'Delete the pages three times' })
+    // three destructive calls, three questions; the denied second one ran nothing
+    expect(asked).toHaveLength(3)
+    expect(new Set(asked).size).toBe(3)
+    expect(state.surface.execute).toHaveBeenCalledTimes(2)
+    expect(state.document()).toBe('base AI AI')
+    expect(result).toMatchObject({ outcome: 'finished' })
+    expect(agent.snapshot.tools.map((tool) => !!tool.execution?.isError)).toEqual([
+      false,
+      true,
+      false,
+    ])
+  })
+
   it('Stop denies a waiting confirm and ends the run', async () => {
     await setConfiguration(config)
     const { state, agent } = setup()

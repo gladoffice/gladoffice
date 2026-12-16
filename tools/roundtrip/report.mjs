@@ -194,8 +194,12 @@ export function writeSummary(out, expected = []) {
  * second run has (new) and only the first has (fixed), counted by kind, with examples.
  */
 export function compareRuns(before, after) {
-  const classes = (record) =>
-    new Set(problemsOf(record).map((p) => `${p.phase} | ${problemClass(p.problem)}`))
+  const classes = (record) => {
+    const out = new Set(problemsOf(record).map((p) => `${p.phase} | ${problemClass(p.problem)}`))
+    if (record.status === 'refused')
+      out.add(`status | refused: ${problemClass(record.reason ?? '')}`)
+    return out
+  }
   const old = new Map(before.map((r) => [r.file, r]))
   const added = new Map()
   const fixed = new Map()
@@ -212,6 +216,8 @@ export function compareRuns(before, after) {
     const a = classes(was)
     const b = classes(record)
     for (const cls of b) if (!a.has(cls)) note(added, cls, record.file)
+    // a file the branch no longer opens and saves has not fixed what the base found in it
+    if (record.status !== 'opened' && was.status === 'opened') continue
     for (const cls of a) if (!b.has(cls)) note(fixed, cls, record.file)
   }
   const rows = (map) =>

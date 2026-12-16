@@ -10,7 +10,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { PNG } from 'pngjs'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
-import { pptxLossWarnings } from '../src/exports/design'
+import { missingAltWarning, pptxLossWarnings } from '../src/exports/design'
 import { findBrowser } from '../src/formats/diagrams'
 import { createContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
@@ -70,6 +70,21 @@ const text = (page: number, id: string, value: string) => ({
     fontFamily: 'Inter',
   },
 })
+
+/** a picture element as a .glad file holds it */
+const picture = {
+  type: 'image',
+  x: 0,
+  y: 0,
+  width: 400,
+  height: 300,
+  rotation: 0,
+  opacity: 1,
+  src: '',
+  cropX: 0.5,
+  cropY: 0.5,
+  cropScale: 1,
+}
 
 /** a PDF's page count and its text layer, read by PDFium (`pdf read`) */
 async function pdfText(path: string): Promise<{ pages: number; text: string }> {
@@ -343,6 +358,25 @@ describe('design and deck exports without the browser', () => {
     expect(changed).toMatchObject({ code: 'animations_changed' })
     expect(changed!.message).toContain('text-rise, block-slam')
     expect(pptxLossWarnings({ lost: [], effects: [] })).toEqual([])
+  })
+
+  it('the HTML export of a website warns about pictures without alt text', async () => {
+    const file = await design('alt', 'site', '1440x900', [], (doc) => {
+      doc.pages[0].name = 'Home'
+      doc.pages[0].elements.push(
+        { ...picture, id: 'a', name: 'Harbour photo' },
+        { ...picture, id: 'b', alt: '' },
+        { ...picture, id: 'c', alt: 'Boats at dawn' },
+      )
+    })
+    const doc = await readGladFile(file)
+    expect(missingAltWarning(doc)).toEqual({
+      code: 'missing_alt',
+      message: 'pictures without alt text: Home: Harbour photo',
+      suggestion: expect.any(String),
+    })
+    doc.pages[0].elements = doc.pages[0].elements.filter((e: { id: string }) => e.id !== 'a')
+    expect(missingAltWarning(doc)).toBeNull()
   })
 
   it('convert glad→pptx refuses a website', async () => {

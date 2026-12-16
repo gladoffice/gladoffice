@@ -120,6 +120,57 @@ describe('redaction of non-page content', () => {
     doc.dispose();
   });
 
+  it('removes the linked popup of a redacted annotation, though the popup lies outside the mark', async () => {
+    const bytes = buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+        {
+          num: 3,
+          body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Annots [4 0 R 5 0 R 6 0 R 7 0 R] >>',
+        },
+        {
+          num: 4,
+          body: '<< /Type /Annot /Subtype /Text /Rect [50 400 70 420] /Contents (PRIVATE_NOTE) /Popup 5 0 R >>',
+        },
+        {
+          num: 5,
+          body: '<< /Type /Annot /Subtype /Popup /Rect [300 600 500 700] /Parent 4 0 R /T (PRIVATE_POPUP_TITLE) >>',
+        },
+        {
+          num: 6,
+          body: '<< /Type /Annot /Subtype /Text /Rect [50 100 70 120] /Contents (KEEP_NOTE) /Popup 7 0 R >>',
+        },
+        {
+          num: 7,
+          body: '<< /Type /Annot /Subtype /Popup /Rect [300 200 500 300] /Parent 6 0 R /T (KEEP_POPUP_TITLE) >>',
+        },
+      ],
+      1,
+    );
+    const doc = await PdfDocument.open(bytes);
+    markAreaRedaction(doc, 0, { left: 40, bottom: 390, right: 80, top: 430 });
+    applyRedactions(doc);
+    const saved = doc.save();
+    doc.dispose();
+    const reopened = await PdfDocument.open(saved);
+    try {
+      const m = reopened.m;
+      const page = reopened.page(0);
+      const subtypes: number[] = [];
+      for (let i = 0; i < m.FPDFPage_GetAnnotCount(page); i++) {
+        const a = m.FPDFPage_GetAnnot(page, i);
+        subtypes.push(m.FPDFAnnot_GetSubtype(a));
+        m.FPDFPage_CloseAnnot(a);
+      }
+      expect(subtypes.sort()).toEqual([ANNOT.TEXT, ANNOT.POPUP].sort());
+      expect(toLatin1(saved)).not.toContain('PRIVATE');
+      expect(toLatin1(saved)).toContain('KEEP_POPUP_TITLE');
+    } finally {
+      reopened.dispose();
+    }
+  });
+
   it('uses individual quads, preserving annotations in the gap between them', async () => {
     const doc = await PdfDocument.open(await makeFixture('text'));
     createAnnotation(doc, 0, {

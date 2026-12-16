@@ -27,8 +27,14 @@ import {
 import { checkAsset } from './lib/rules.mjs'
 
 const RAD = Math.PI / 180
-/** The ink of every map: land fill (`ground`) and coastline (`outline`), one colour. */
+/** The ink of every map's land fill (`ground`). */
 const INK = '#2F4858'
+/**
+ * The coastline (`outline`) looks the same, one step off: the editor resolves the group's
+ * stroke onto the land path and matches a stroke to the path's own swatch first, so with one
+ * colour a recolour of the land would take the coastline with it.
+ */
+const COAST_INK = '#2F4857'
 /** Coastline width on the 1000-unit side: thin enough to keep bays, thick enough for islets. */
 const COAST = 3
 /** Raster cells per output unit. */
@@ -347,7 +353,7 @@ function assetSvg(spec, W, H, d) {
     size: null,
     swatches: [
       { id: 'ground', color: INK },
-      { id: 'outline', color: INK },
+      { id: 'outline', color: COAST_INK },
     ],
     bones: {},
     poses: {},
@@ -356,7 +362,7 @@ function assetSvg(spec, W, H, d) {
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">` +
     `<metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">${JSON.stringify(meta)}</gladoffice:asset></metadata>` +
-    `<g stroke="${INK}" stroke-width="${COAST}" stroke-linejoin="round" stroke-linecap="round" data-gladoffice-swatch="outline">` +
+    `<g stroke="${COAST_INK}" stroke-width="${COAST}" stroke-linejoin="round" stroke-linecap="round" data-gladoffice-swatch="outline">` +
     `<path d="${d}" fill="${INK}" fill-rule="evenodd" data-gladoffice-swatch="ground"/></g>` +
     '</svg>\n'
   )

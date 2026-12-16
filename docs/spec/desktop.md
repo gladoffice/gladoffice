@@ -168,13 +168,15 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   connector exposes the offline status read-only when it comes.
 
 Acceptance: (`apps/desktop/electron/offline.test.ts`) `a pinned URL maps to its file by content
-and an unpinned one goes to the network`, `a tampered file is discarded and never kept`,
+and an unpinned one goes to the network`, `a tampered file is discarded and never kept` (as
+long as its pin, so only the SHA-256 refuses it),
 `Essentials leaves out only full-size pictures`, `a download skips kept files and stops when
 paused`, `files no longer pinned are stale`, `without network a missing picture is answered
 with its kept thumbnail`, `Remove offline copy deletes only files named by a SHA-256`, `a kept
 file cut short is fetched again`, `a request for a file a paused download was fetching still
 gets it`, `the list is taken without blocking and the start waits only for the switch`;
-(`apps/web/tests/components/offline-settings.test.ts`) `a stopped download says why in the
+(`apps/desktop/electron/policy.test.ts`) `Work fully offline: no request leaves the app, update
+checks included`; (`apps/web/tests/components/offline-settings.test.ts`) `a stopped download says why in the
 page's words`, `each choice shows what is kept of its size and downloads its own tier`, `a
 running download shows its progress and Pause, and no second download starts`, `the no-network
 switch shows the kept state, is sent as it changes and stops downloads`, `Remove offline copy
@@ -446,7 +448,8 @@ Acceptance (`apps/desktop/electron/quickbar.test.ts`): `a quick bar launch names
 files`, `files given within two seconds are added, later ones replace them`, `the shortcut is
 on by default with a default that suits each system`, `a broken setting gives the default and
 an invalid shortcut is never stored`, `a result never replaces a file and goes to Downloads when
-its folder refuses it`, `the quick bar's calls are checked`;
+its folder refuses it`, `the quick bar's calls are checked`, `answers only the bar's own web
+contents, its top frame, at the app's origin`;
 (`apps/web/tests/quickbar-entries.test.ts`) `with files the bar offers every target they reach,
 the most useful first`, `pdf to docx finds the PDF to DOCX conversion in any language`,
 `compress image finds the lossy picture targets`, `without a query the bar shows the five newest
@@ -624,7 +627,8 @@ Store install names Windows for uninstalling and the Store for updates`, `a
 setting and a check for updates go to the app, and an update found can be installed`,
 `clearing cached files asks the app and says how much it freed`. Native (`cargo test`):
 `measures_each_folder_once_and_the_http_cache_alone`,
-`the_http_cache_is_the_webviews_own_folder`.
+`the_http_cache_is_the_webviews_own_folder`,
+`clear_all_data_revokes_the_granted_paths_now_and_after_a_restart`.
 
 ## Updates
 

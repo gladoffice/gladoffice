@@ -24,7 +24,12 @@ import type { AgentNavigate, AgentTrackEvent, AgentTrackSet } from './agent-view
 import type { Lang } from '@gladoffice/i18n'
 import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
 import type { FileMenuChoice, SaveTypeChoice } from '@gladoffice/ui/file-menu-host'
-import { isEditorNotReady, isPlatformCancellation } from '@gladoffice/platform'
+import {
+  SaveRefusedError,
+  isEditorNotReady,
+  isPlatformCancellation,
+  isSaveRefused,
+} from '@gladoffice/platform'
 import type { NewerFormat } from '@gladoffice/platform/newer-format'
 
 export type ShellToEditor =
@@ -238,6 +243,8 @@ export type EditorToShell =
       stack?: string
       /** a known browser limit, not a fault: no Try again or bug report (shell.md, Opening) */
       limit?: boolean
+      /** a save the editor refused to write over its file: the notice offers Save As */
+      saveAs?: boolean
       /** made with a newer GladOffice: the newer-file panel (shell.md, A file of a newer version) */
       newer?: NewerFormat
     }
@@ -363,6 +370,7 @@ export function captureFailure(
     requestId,
     message,
     ...(isPlatformCancellation(error) ? { cancelled: true } : {}),
+    ...(isSaveRefused(error) ? { saveAs: true } : {}),
   }
 }
 /**
@@ -384,7 +392,8 @@ export async function newerField(error: unknown): Promise<{ newer?: NewerFormat 
 
 /** Call only after the response's tab and request ID have been verified. */
 export function captureFailureError(failure: Extract<EditorToShell, { type: 'failed' }>): Error {
-  return failure.cancelled === true
-    ? new DOMException(failure.message, 'AbortError')
+  if (failure.cancelled === true) return new DOMException(failure.message, 'AbortError')
+  return failure.saveAs === true
+    ? new SaveRefusedError(failure.message)
     : new Error(failure.message)
 }

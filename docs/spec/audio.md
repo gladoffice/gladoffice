@@ -1040,7 +1040,9 @@ the FLAC encoder, the muxers, noise reduction and the tempo and pitch code each 
 first use and stay out of the first open; so do the effect Worker (`effect.worker.ts`), with
 the first Preview or Apply of an effect, and an effect's dialog with the effect runner (one
 chunk, `effect-run`: `EffectDialog.svelte`, `effect-run.ts`), with the first effect opened:
-the Effects rows are disabled and the toolbar says "Working…" while it loads, a failed load
+the Effects rows are disabled and the toolbar says "Working…" while it loads, even when a
+Play that mixed meanwhile is done first (`Play's mix while the dialog loads leaves Working…
+and Effects disabled until it is there`, `apps/audio/tests/effect-dialog-play.test.ts`), a failed load
 says why there and the next try loads it again. The editor fetches that chunk while idle
 after its opening (kindBuild `likelyAfterOpen`), so it is usually there by the first click
 and in the installed app's offline copy (`Audio's first open holds no effect Worker`,

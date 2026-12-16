@@ -69,7 +69,8 @@ records sharing a bookmark name are refused`, `two records sharing a bookmark id
 `a bookmark in a text box and in its fallback copy is read once`, `bookmarks written with
 single quotes are read by their names and ids`, `each record keeps its own _GoBack, written
 as before`, `a CSV file is read as records, every value as text`, `a CSV file with two columns
-of one name is refused`; `guide search finds a
+of one name is refused`, `two records that would write the same file are refused`, `each
+record starts a new page with the template page size, margins and headers`; `guide search finds a
 command by its summary`, `guide search finds a command by its options`
 (`packages/cli/tests/guide-search.test.ts`); the
 single-record tests in `packages/cli/tests/merge.test.ts` keep passing. No E2E: there is no

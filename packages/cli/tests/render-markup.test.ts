@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { strToU8, zipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
 import { run, tempDir, writeMinimalPdf } from './helpers'
 
@@ -33,4 +34,24 @@ describe('render --markup (docs/spec/docs-pdf-export.md, Markup)', () => {
     expect(sheet.json().message).toContain('a .docx takes all or none')
     expect(officePdf.mock.calls.length).toBe(calls)
   }, 180_000)
+
+  it('convert refuses --markup for a file that is not a .docx', async () => {
+    const dir = tempDir()
+    const deck = join(dir, 'deck.pptx')
+    // enough of a package to pass the file check, which comes first
+    writeFileSync(deck, zipSync({ 'ppt/presentation.xml': strToU8('<p:presentation/>') }))
+    const converted = await run([
+      'convert',
+      deck,
+      '--to',
+      'pdf',
+      '--out',
+      join(dir, 'deck.pdf'),
+      '--markup',
+      'none',
+      '--json',
+    ])
+    expect(converted.code, converted.stdout + converted.stderr).toBe(1)
+    expect(converted.json().message).toContain('a .docx takes all or none')
+  }, 60_000)
 })

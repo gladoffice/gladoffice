@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The two errors an editor's opening throws that the shell recognizes by name
- * (docs/spec/shell.md, Opening): a browser limit and an editor that is not ready yet. A
+ * The errors an editor throws that the shell recognizes by name (docs/spec/shell.md,
+ * Opening): a browser limit, an editor that is not ready yet, and a refused save. A
  * module of their own (`@gladoffice/platform/browser-limit`, re-exported by the package's
  * entry), so the viewers and the image editor open without the platform's entry chunk
  * (apps/web/config/shared-helpers.ts, platformBasics).
@@ -43,4 +43,20 @@ export class EditorNotReadyError extends Error {
 
 export function isEditorNotReady(error: unknown): boolean {
   return errorName(error) === 'EditorNotReadyError'
+}
+
+/**
+ * An editor refuses to write its document over its file (a workbook the canonical reader
+ * refuses): the file stays as it was and the shell's notice offers Save As
+ * (docs/spec/editors/spreadsheet.md, A refused workbook is never saved in place).
+ */
+export class SaveRefusedError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'SaveRefusedError'
+  }
+}
+
+export function isSaveRefused(error: unknown): boolean {
+  return errorName(error) === 'SaveRefusedError'
 }

@@ -51,10 +51,12 @@ rules those cases hold:
   rewritten, its mark keeps the revision id and each run wrapper takes a fresh id
   above every w:id in the part (either quote style), so no two revisions share an id;
   a new tracked block without an id takes a fresh one too, above the ids its own runs
-  were written with; consecutive runs (and
+  were written with; a new tracked run takes the next id of one sequence for the whole
+  save, so two paragraphs never share one; consecutive runs (and
   the comment markers between them) share one wrapper, as in the file.
   - `a whole-paragraph revision author with references is escaped once on save`
   - `a rewritten whole-paragraph revision gives its runs ids apart from the paragraph mark`
+  - `new tracked runs in two paragraphs take ids apart from each other and from the part`
   - `a rewritten deleted paragraph with comments keeps one deletion around its runs`
   - `a paragraph mark and runs by different authors stay separate revisions`
   - `reads single-quoted revision attributes`
@@ -448,3 +450,5 @@ keeps that mark` (`apps/web/tests/workspace-recovery.test.ts`)
 - `bytes written as read are not unpacked`
 - `deleting the paragraph with the field begin keeps one balanced field`
   (`apps/docs/tests/zotero-field-parts.test.ts`, saved through the check)
+- `a docs apply that would lose a field exits with a conversion error naming the part and the field`
+  (`packages/cli/tests/docx-field-guard.test.ts`)

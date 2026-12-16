@@ -1364,14 +1364,18 @@ library controls are links to the library route that handle only a plain click`
   account, and every version of the file is published with the history. A path to work files
   outside the checkout is written relative to it (`../tmp/<job>/`) or with `~`; a record of
   an import keeps the source's URL and edition, not the downloaded file's path; a test of path
-  handling uses a placeholder account (`PLACEHOLDERS` in the tool: `user`, `me`, `jane`, …);
-  an example account in a third-party text the notices quote unchanged is one too (`OOo10x`,
-  the Spanish spelling dictionary's README).
+  handling uses a placeholder account (`PLACEHOLDERS` in the tool: `user`, `me`, `jane`, …),
+  allowed in test files only (a `test`, `tests` or `fixtures` folder, a `*.test.*` or
+  `*_tests.rs` file, a Rust source after its `#[cfg(test)]`), so a contributor whose account
+  is `sam` or `tom` cannot paste a real path elsewhere; an example account in a third-party
+  text quoted unchanged is allowed in that file only (`QUOTED`: `OOo10x` in the Spanish
+  spelling dictionary's README, a PDMX source path in the classical import record).
   `bun run check:home-paths` (`tools/check-home-paths.mjs`, in CI and in `test:affected` for
   every change) searches the tracked files with `git grep`. Acceptance
   (`tools/tests/check-home-paths.test.mjs`):
   `a real account name is a problem, a placeholder in a test is not`,
-  `check reads tracked files in the worktree, an untracked or binary file is not read`.
+  `check reads tracked files in the worktree, an untracked or binary file is not read`,
+  `a placeholder account passes only where tests or quoted texts use one`.
 
 ### Type checking and lint
 
@@ -2115,7 +2119,8 @@ rest too`, `a hidden page writes the recovery copy at once`,
   `edits after the first are still copied every 15 seconds` (continuous typing, the upper
   bound), `a tab with no edit since
 its last copy is not captured again`, `a hidden page captures an unsaved tab even
-without a new edit`, `an unsaved new document comes back after a crash`, `a recovery
+without a new edit`, `a hidden page captures every unsaved tab at once, not only the active
+one`, `an unsaved new document comes back after a crash`, `a recovery
 copy that cannot be written is reported once and the tab stays unsaved`, `in Safari the
 restore notices say copies last 7 days unless installed`; with the existing Recovery
   tests in shell.md. Elsewhere: `a slide or design text edit is captured as typed and

@@ -13,6 +13,8 @@ import { PNG } from 'pngjs'
 import { exportsToSlides } from '@gladoffice/artboard/export/formats'
 import { writeGlad } from '@gladoffice/artboard/export/glad-package'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
+import { missingAlt, missingAltList } from '@gladoffice/artboard/export/html/missing-alt'
+import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { pageDeadEnds } from '@gladoffice/artboard/agent/site-dead-ends'
 import { captionsFile } from '@gladoffice/artboard/video/subtitles'
 import { flagBool, flagString } from '../args'
@@ -263,6 +265,18 @@ export function pptxLossWarnings({ lost, effects }: PptxLosses) {
   return warnings
 }
 
+/** The export dialog's missing-alt notice as a warning (website-app.md, Semantic HTML export). */
+export function missingAltWarning(doc: ArtboardDocument) {
+  const found = missingAlt(doc)
+  if (!found.length) return null
+  return {
+    code: 'missing_alt',
+    message: `pictures without alt text: ${missingAltList(found, 'Picture', (count) => `${count} more`)}`,
+    suggestion:
+      'give each picture its alt text (design apply), or an empty alt for a decorative one',
+  }
+}
+
 /** the dialog's HTML: a website or app as its folder in a zip, the rest as one file */
 async function html({ input, output, args, ctx }: ExportCall): Promise<Produced> {
   const raw = flagString(args, 'html-format')
@@ -280,6 +294,8 @@ async function html({ input, output, args, ctx }: ExportCall): Promise<Produced>
     for (const d of pageDeadEnds(doc, page))
       ctx.warn({ code: d.code, message: `page ${i}: ${d.message}`, suggestion: d.fix })
   })
+  const noAlt = missingAltWarning(doc)
+  if (noAlt) ctx.warn(noAlt)
   const { bytes, made, fonts } = await headlessExport<{ bytes: number; missingFonts: string[] }>(
     input,
     ctx,
@@ -471,7 +487,10 @@ async function subtitles({ input }: ExportCall, to: 'srt' | 'vtt'): Promise<Prod
 /** a website or app as an Astro project (docs/spec/editors/website-app.md, Export) */
 async function astro(call: ExportCall): Promise<Produced> {
   const { input, ctx } = call
-  const kind = resolveKind(await openDesign(input))
+  const doc = await openDesign(input)
+  const kind = resolveKind(doc)
+  const noAlt = missingAltWarning(doc)
+  if (noAlt) ctx.warn(noAlt)
   if (kind !== 'site' && kind !== 'app')
     throw new CliError(
       EXIT.usage,

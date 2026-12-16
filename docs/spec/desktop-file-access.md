@@ -188,5 +188,6 @@ connector sidecar before launch-file handling and opens no window
 - `a listing names no hidden entry but counts each`
 - `a folder swapped for a link after the check is not followed`
 - `remove path leaves an entry that became a link and its target`
+- `a save through a granted link writes the file it leads to`
 - `a hidden entry under a granted folder is refused, a picked dotfile and a package save are not` (`e2e/desktop/files.spec.ts`)
 - `desktop pickers ask the native commands, not the dialog plugin`

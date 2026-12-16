@@ -364,6 +364,28 @@ test('a compressed MusicXML file opens for the first time offline once the insta
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
 
+// docs/spec/shell.md, Idle preload of the main editors: the .docx save worker imports its
+// field check and OOXML repair on every save, which must be in Docs' offline copy
+test("a first offline DOCX save finds the save worker's own lazy chunks in the offline copy", async ({
+  page,
+  context,
+  browserName,
+}, testInfo) => {
+  if (!(await prefetchedThenOffline(page, context, browserName, 'docs'))) return
+  await page.getByRole('link', { name: homeCardName('New Doc') }).click()
+  const frame = await editor(page, 'docs')
+  const text = frame.locator('.tiptap').first()
+  await text.click()
+  await page.keyboard.type('Saved offline for the first time')
+  await expect(text).toContainText('Saved offline for the first time')
+  const { bytes } = await saveDownload(page, testInfo, 'offline.docx', 'docx')
+  expect(bytes.subarray(0, 2).toString('latin1')).toBe('PK')
+  const { strFromU8, unzipSync } = await import('fflate')
+  const body = strFromU8(unzipSync(new Uint8Array(bytes))['word/document.xml']!)
+  expect(body).toContain('Saved offline for the first time')
+  await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+})
+
 // the lazy parts of the image editor and the viewers (kind-build-rules.ts: imageLikely,
 // imageOnUse, ebookLikely, videoLikely, viewerOnUse), in their offline lists
 const samples = resolve(repoRoot, 'e2e/fixtures/conversion-matrix')

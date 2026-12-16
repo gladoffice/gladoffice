@@ -22,7 +22,8 @@ export const EXPORT_FORMATS: SaveFormat[] = [
   { id: 'flac', extensions: ['flac'], mimeType: 'audio/flac' },
   { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
   { id: 'svg', extensions: ['svg'], mimeType: 'image/svg+xml' },
-  { id: 'png', extensions: ['png'], mimeType: 'image/png' },
+  // a score of more than one page comes as a zip of one PNG a page (interchange.md, Image)
+  { id: 'png', extensions: ['png', 'zip'], mimeType: 'image/png' },
 ]
 /** what a reference recording may be: any audio the browser decodes (music/reference.md) */
 export const REFERENCE_ACCEPT = 'audio/*,.wav,.mp3,.m4a,.aac,.ogg,.oga,.opus,.flac,.webm'

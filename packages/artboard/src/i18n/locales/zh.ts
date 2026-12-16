@@ -292,6 +292,9 @@ export default {
   'Editable slides (.pptx)': '可编辑的演示文稿(.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint plays {count} animation effects as others or leaves them out',
+  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
+  'Picture|missing alt text': 'Picture',
+  '{count} more|missing alt text': '{count} more',
   '{count} elements could not be exported to PowerPoint': '有{count}个元素无法导出到PowerPoint',
   'Show or hide the page strip': '显示或隐藏页面栏',
   'Undo / redo': '撤销 / 重做',

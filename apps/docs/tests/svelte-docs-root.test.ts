@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { Editor } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   setActiveSubEditor,
@@ -285,6 +286,39 @@ it('Docs saved baseline includes an uncommitted subeditor draft and its undo', a
   expect(target.querySelector<HTMLButtonElement>('.gladoffice-quick-access-button')?.disabled).toBe(
     true,
   )
+})
+
+it('Docs saved while a subeditor draft holds edits: a later draft edit is dirty, its undo is clean', async () => {
+  const { controller, target } = await ui()
+  const sub = new Editor({
+    element: target.querySelector('.app')!.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+    content: '<p>Header draft</p>',
+  })
+  sub.on('transaction', ({ transaction }) => notifySubEditorState(transaction.docChanged))
+  setActiveSubEditor(sub)
+  cleanups.unshift(async () => {
+    setActiveSubEditor(null)
+    sub.destroy()
+  })
+  sub.commands.insertContent(' typed')
+  sub.commands.insertContent(' before save')
+  flushSync()
+  expect(controller.hasUnsavedChanges).toBe(true)
+  const saved = await controller.serializeDocument()
+  controller.adoptSavedFile({ ...saved, id: 'saved.docx' }, { receipt: saved.receipt })
+  flushSync()
+  // the draft as it was when saved is the clean baseline, before blur commits it
+  expect(controller.hasUnsavedChanges).toBe(false)
+  // typing right after the save would otherwise join the saved text's undo step
+  sub.view.dispatch(closeHistory(sub.state.tr))
+  sub.commands.insertContent(' after save')
+  flushSync()
+  expect(controller.hasUnsavedChanges).toBe(true)
+  sub.commands.undo()
+  flushSync()
+  expect(sub.getText()).toContain('before save')
+  expect(controller.hasUnsavedChanges).toBe(false)
 })
 
 it('Docs root shortcuts preserve composing text and alignment', async () => {

@@ -26,6 +26,8 @@ export {
   isBrowserLimit,
   EditorNotReadyError,
   isEditorNotReady,
+  SaveRefusedError,
+  isSaveRefused,
   isPlatformCancellation,
 } from './errors'
 export type { PlatformErrorCode } from './errors'

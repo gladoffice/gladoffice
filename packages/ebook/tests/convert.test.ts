@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { strFromU8, unzipSync } from 'fflate'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { toModel } from '../src/convert/model'
 import { writeEpub } from '../src/epub-write'
 import { makeBook } from '../src/foliate'
-import { sampleBook, sampleCbz } from './fixtures'
+import { PNG2, sampleBook, sampleCbz } from './fixtures'
 
 describe('convert', () => {
   it('a CBZ becomes an EPUB with a page per picture', async () => {
@@ -49,5 +49,25 @@ describe('convert', () => {
       .map((p) => [...p.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map((t) => t[1]).join(''))
     expect(headings).toEqual(['Chapter One', 'Chapter Two'])
     expect(xml).toContain('It begins &amp; goes on.')
+  })
+
+  it('a book becomes a DOCX whose chapters keep their pictures', async () => {
+    // the browser decodes a picture for its size; jsdom has no decoder
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 4, height: 3, close() {} }))
+    try {
+      const { toDocx } = await import('../src/convert/docx')
+      const files = unzipSync(await toDocx(sampleBook()))
+      const media = Object.keys(files).filter((name) => /^word\/media\/./.test(name))
+      expect(media).toHaveLength(1)
+      expect(files[media[0]!]).toEqual(PNG2)
+      const target = media[0]!.slice('word/'.length)
+      const rels = strFromU8(files['word/_rels/document.xml.rels']!)
+      const id = new RegExp(`Id="([^"]+)"[^>]*Target="${target}"`).exec(rels)?.[1]
+      expect(id).toBeDefined()
+      const xml = strFromU8(files['word/document.xml']!)
+      expect(xml).toMatch(new RegExp(`<w:drawing>[\\s\\S]*r:embed="${id}"`))
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

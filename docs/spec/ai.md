@@ -1817,7 +1817,8 @@ rewritten`, `info names a .glad saved under an Office name as the design it is`.
     file. They are command-line verbs only (a git workflow), not MCP tools. Tests
     (`packages/cli/tests/design-folder.test.ts`): `pack then unpack is byte-identical with
 the pages/ files`, `check warns on reset values`, `check warns on a newer minor and an
-in-place write is refused while --out works`, `a renamed folder is written back
+in-place write is refused while --out works`, `apply-template and a packed newer-minor .glad
+are refused in place too, and nothing is written over them`, `a renamed folder is written back
 unchanged: the name is never the folder name`, `pack refuses a folder without the mimetype file`, `pack refuses an existing
 output without --force`, `unpack refuses a folder that
 holds other files`, `unpack updates a .glad folder in place and keeps its dot-files`,
@@ -2410,6 +2411,7 @@ user`, `a long answer without visible text reports thinking and the tool being w
   `a decision never thinks and gives up after its own deadline`; agent-core: `the conversation keeps the 2 newest tool pictures`
 - `the dock asks before a destructive call and runs it only when allowed` (unit:
   `packages/ai-web/tests/agent-session-confirm.test.ts`; E2E: `e2e/web/agent-confirm.spec.ts`)
+- `Allow once runs that one call: a second destructive call in the same run asks again`
 - `a denied call changes nothing and tells the model the user declined`
 - `Stop denies a waiting confirm and ends the run`
 - `a destructive call waits in the panel for Allow once or Deny`

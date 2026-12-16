@@ -129,6 +129,31 @@ describe('headless redaction', () => {
     ).toMatchObject({ ok: true });
   });
 
+  it('pdf apply refuses to apply saved Redact marks without the modify or the copy permission', async () => {
+    // pdf-agent.md, Redaction: all three redaction ops need modify and copy
+    const plain = await textPdf();
+    const mark = await around(plain, 1, 'Page two');
+    const marked = await edit(plain, (doc) => markAreaRedaction(doc, 1, mark));
+    for (const missing of [PERMISSION.COPY, PERMISSION.MODIFY]) {
+      const doc = await PdfDocument.open(marked);
+      encryptDocument(doc, {
+        userPassword: 'user',
+        ownerPassword: 'owner',
+        permissions: ALL_PERMISSIONS & ~missing,
+      });
+      const source = doc.save();
+      doc.dispose();
+      expect(await withDoc(source, (opened) => listRedactions(opened).length, 'owner')).toBe(1);
+      expect(
+        await applyPdfOps(source, [{ op: 'pdf_redactions_apply' }], { ...env, password: 'user' }),
+        `without ${missing}`,
+      ).toMatchObject({ ok: false, failure: { error: /permissions do not allow redaction/ } });
+      expect(
+        await applyPdfOps(source, [{ op: 'pdf_redactions_apply' }], { ...env, password: 'owner' }),
+      ).toMatchObject({ ok: true, records: ['applied 1 redaction mark'] });
+    }
+  });
+
   it('pdf apply redacts text in a PDF with a blank signature field', async () => {
     const source = await addSignatureField(
       await textPdf(),

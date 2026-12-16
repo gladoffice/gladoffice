@@ -29,7 +29,12 @@ Part of [music.md](../music.md).
   spaces (at least one), until its whole glyph clears every notehead of the other voices
   sounding during it and the rests already placed of voices stemmed its way (voice 1
   ends outermost above, voice 2 below), however far outside the staff that is; a
-  whole-bar rest of a voice too. A staff of one voice keeps its rests in
+  whole-bar rest of a voice too. Two rests stemmed one way and set apart both show
+  (`draws both rests of two voices stemmed one way that rest together`); a note that ends
+  where a rest begins is not sounding during it, a tuplet's end too (`a rest after a
+quintuplet does not meet the note that ended on its beat`). The staff's room reserves the
+  moved rest, so it stays inside the drawing (`music spacing: a voice's rest moved clear
+of the other voice stays inside the drawing`). A staff of one voice keeps its rests in
   place. The model keeps no rest position from a file, so imported rests follow the
   same rule. Grace
   notes take no cursor time; tuplets use their sounding ticks. Selection addresses

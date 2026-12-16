@@ -145,6 +145,33 @@ describe('the copy permission through the commands', () => {
     const read = await run(['pdf', 'read', out, '--password', 'owner', '--json'])
     expect(read.json().detail.pages_read[0].text).not.toContain('Private pay')
   })
+
+  it('the edited PDF goes to --out and a redaction leaves the input byte for byte', async () => {
+    // pdf-agent.md, Outputs: a redacted copy for sharing never touches the master
+    const pdf = await noCopyPdf((pdf) => addContent(pdf, 'SECRET'))
+    const before = readFileSync(pdf)
+    const ops = join(tempDir(), 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'pdf_redact_text', page: 1, find: 'Private pay' }]))
+    const out = join(tempDir(), 'shared.pdf')
+    const ok = await run([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops,
+      '--password',
+      'owner',
+      '--out',
+      out,
+      '--json',
+    ])
+    expect(ok.code, ok.stdout).toBe(0)
+    expect(readFileSync(pdf).equals(before)).toBe(true)
+    const source = await run(['pdf', 'read', pdf, '--password', 'owner', '--json'])
+    expect(source.json().detail.pages_read[0].text).toContain('Private pay')
+    const read = await run(['pdf', 'read', out, '--password', 'owner', '--json'])
+    expect(read.json().detail.pages_read[0].text).not.toContain('Private pay')
+  })
 })
 
 describe('pdf read --with images', () => {

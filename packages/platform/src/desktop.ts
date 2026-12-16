@@ -46,6 +46,8 @@ export interface ElectronDesktop {
   on(event: string, listener: (payload: unknown) => void): () => void
   /** posts `{ gladofficeComputePort: request }` with a port to the window holding the app */
   computePort(request: string): Promise<void>
+  /** a dropped File's path, granted by the main process first; '' for a File the page built */
+  pathOf(file: File): string
 }
 
 export const electron = () => appIpc()?.window.gladofficeDesktop as ElectronDesktop | undefined
@@ -259,6 +261,12 @@ function pathHandle(path: string): PathHandle {
       }
     },
   }
+}
+
+/** A dropped file's handle by its path, so it saves in place (desktop-electron.md, Drag and drop). */
+export function droppedFileHandle(file: File): PathHandle | undefined {
+  const path = electron()?.pathOf(file)
+  return path ? pathHandle(path) : undefined
 }
 
 /** A package folder's handle by its path; the folder code loads only for a folder. */
@@ -575,6 +583,7 @@ export function desktopPlatformOptions(): PlatformOptions {
   if (mobile) return tauriMobileShellOptions()
   return {
     pickers: () => desktopPickers,
+    handleOf: droppedFileHandle,
     abortIsClose: true,
     storage: pathHandleStorage(new IndexedDbStorage()),
     keychain: desktopKeychain,

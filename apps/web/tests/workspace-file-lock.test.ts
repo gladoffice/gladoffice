@@ -262,6 +262,31 @@ it("a tab reopened in place keeps its window's lock", async () => {
   expect(manager.held.get('gladoffice-file:report')).toBe(held)
 })
 
+it('the lock follows the tab’s file when a save gives it another id', async () => {
+  const tab = workspace.createTab('code', file())
+  await mount(tab)
+  await sync()
+  expect(manager.held.has('gladoffice-file:report')).toBe(true)
+  // Save As picks another file, which the platform keeps under its own id
+  f.files.save.mockImplementationOnce(async (saved: unknown) => ({
+    ...(saved as OfficeFile),
+    id: 'report-copy',
+    name: 'copy.txt',
+  }))
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(tab.docId).toBe('report-copy')
+  await sync()
+  expect(manager.held.has('gladoffice-file:report-copy')).toBe(true)
+  expect(manager.held.has('gladoffice-file:report')).toBe(false)
+  // another window may now edit the old file, and is refused the new one
+  const other = otherWindow(manager, 'report')
+  await settle()
+  expect(other.lost).not.toHaveBeenCalled()
+  expect(manager.held.has('gladoffice-file:report')).toBe(true)
+  expect(tab.openElsewhere).toBe(false)
+  other.release()
+})
+
 it('the editor hears read-only when it mounts and when the lock changes', async () => {
   otherWindow(manager, 'report')
   const tab = workspace.createTab('code', file())
