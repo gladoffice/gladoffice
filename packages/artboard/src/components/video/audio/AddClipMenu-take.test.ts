@@ -133,6 +133,51 @@ it('Record counts in 3-2-1, records, and Stop puts a Voice recording of its leng
   menu.unmount()
 })
 
+/** the Voice menu at 3000 ms, recording past its count-in */
+async function recording() {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+  mic.stop.mockClear()
+  mic.blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/webm' })
+  const props = { add: vi.fn(), onclose: vi.fn(), onRecordStart: vi.fn(), onRecordStop: vi.fn() }
+  const menu = render(AddClipMenu, { lane: 'voice', at: 3000, ...props })
+  flushSync()
+  await fireEvent.click(menu.container.querySelector('[data-voice-record]')!)
+  await vi.waitFor(() => expect(menu.container.querySelector('[data-voice-count]')).not.toBeNull())
+  vi.advanceTimersByTime(3000)
+  flushSync()
+  expect(props.onRecordStart).toHaveBeenCalledWith(3000)
+  return { menu, ...props }
+}
+
+it('Esc while recording stops the take and adds it at the playhead', async () => {
+  const { menu, add, onRecordStop } = await recording()
+  await fireEvent.keyDown(window, { key: 'Escape' })
+  await vi.waitFor(() => expect(add).toHaveBeenCalled())
+  expect(mic.stop).toHaveBeenCalled()
+  expect(onRecordStop).toHaveBeenCalled()
+  expect(add.mock.calls[0]![0]).toMatchObject({
+    track: 'voice',
+    name: 'Voice recording',
+    start: 3000,
+  })
+  menu.unmount()
+})
+
+it('a click outside while recording keeps the popover open and the take recording', async () => {
+  const { menu, add, onclose } = await recording()
+  const outside = document.createElement('div')
+  document.body.append(outside)
+  await fireEvent.pointerDown(outside)
+  await fireEvent.mouseDown(outside)
+  flushSync()
+  expect(onclose).not.toHaveBeenCalled()
+  expect(mic.stop).not.toHaveBeenCalled()
+  expect(menu.container.querySelector('[data-voice-stop]')).not.toBeNull()
+  await fireEvent.click(menu.container.querySelector('[data-voice-stop]')!)
+  await vi.waitFor(() => expect(add).toHaveBeenCalled())
+  menu.unmount()
+})
+
 it('the voice meter rests behind its tab, the take records on and is kept on return', async () => {
   // docs/spec/shell.md, Background tabs rest
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })

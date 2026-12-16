@@ -57,7 +57,13 @@ async function clip(): Promise<{ dir: string; file: string }> {
 }
 
 /** tools/verify-mp4.mjs on `mp4` against `glad`: its report */
-function verify(mp4: string, glad: string, audioCodec: string, audio = 'auto') {
+function verify(
+  mp4: string,
+  glad: string,
+  audioCodec: string,
+  audio = 'auto',
+  more: string[] = [],
+) {
   const r = spawnSync(
     process.execPath,
     [
@@ -69,6 +75,7 @@ function verify(mp4: string, glad: string, audioCodec: string, audio = 'auto') {
       audio,
       '--audio-codec',
       audioCodec,
+      ...more,
       '--json',
     ],
     { encoding: 'utf8', cwd: REPO },
@@ -76,6 +83,7 @@ function verify(mp4: string, glad: string, audioCodec: string, audio = 'auto') {
   const report = JSON.parse(r.stdout) as {
     ok: boolean
     checks: { name: string; status: string; detail: string }[]
+    sync?: { ok: boolean; offset?: number }[]
   }
   return { ...report, failed: report.checks.filter((c) => c.status === 'failed') }
 }
@@ -99,7 +107,11 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
       video_codec: expect.stringMatching(/^avc/),
       captions: true,
     })
-    expect(detail.audio_codec).toMatch(/^(aac|opus)$/)
+    // the bundled AAC encoder runs where Chrome has none, so the sound is never Opus here
+    expect(detail.audio_codec).toBe('aac')
+    expect(r.json().warnings ?? []).not.toContainEqual(
+      expect.objectContaining({ code: 'audio_opus' }),
+    )
     expect(detail.notes).not.toContain('no-sound')
     expect(detail.notes).not.toContain('fallback')
     expect(readFileSync(out).subarray(4, 8).toString('latin1')).toBe('ftyp')
@@ -172,5 +184,49 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
     expect(r.json().detail).toMatchObject({ audio_codec: null, captions: false })
     expect(existsSync(join(dir, 'quiet.srt'))).toBe(false)
     expect(verify(out, file, 'aac', 'silent').failed).toEqual([])
+  }, 300_000)
+
+  it('the MP4 has effect sounds at their steps and transition sounds at their pages, within a frame', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'sounds.glad')
+    const made = await run(
+      ['design', 'create', '--kind', 'video', '--blank', '640x360', '--out', file, '--json'],
+      { cwd: dir },
+    )
+    expect(made.code, made.stdout).toBe(0)
+    const text = (id: string) => ({ type: 'text', id, text: id, x: 40, y: 40, fontSize: 64 })
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'setSceneLength', page: 0, length: 2000 },
+        { op: 'addElement', page: 0, element: text('one') },
+        { op: 'addAnimation', id: 'one', effect: 'fade', trigger: 'auto', sound: 'pop' },
+        { op: 'addPage' },
+        { op: 'setSceneLength', page: 1, length: 2000 },
+        { op: 'setTransition', page: 1, effect: 'fade', sound: 'coin' },
+        { op: 'addElement', page: 1, element: text('two') },
+        {
+          op: 'addAnimation',
+          id: 'two',
+          effect: 'fade',
+          trigger: 'auto',
+          delay: 700,
+          sound: 'laser',
+        },
+      ]),
+    )
+    const applied = await run(['design', 'apply', file, '--ops', ops, '--json'], { cwd: dir })
+    expect(applied.code, applied.stdout).toBe(0)
+    const out = join(dir, 'sounds.mp4')
+    const r = await run(
+      ['convert', file, '--to', 'mp4', '--out', out, '--resolution', '360', '--json'],
+      { cwd: dir },
+    )
+    expect(r.code, r.stdout).toBe(0)
+    const report = verify(out, file, 'aac', 'required', ['--sync'])
+    expect(report.failed).toEqual([])
+    expect(report.sync).toHaveLength(3)
+    expect(report.sync!.every((e) => e.ok)).toBe(true)
   }, 300_000)
 })

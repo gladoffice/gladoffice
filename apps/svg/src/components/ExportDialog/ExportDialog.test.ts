@@ -60,6 +60,15 @@ vi.mock('../../io/frames-export', () => ({
     fakeRun('frames', options, new Uint8Array([0x50, 0x4b])),
 }))
 
+// jsdom draws no PNG: the still picture's options are what the dialog asks for
+vi.mock('../../io/png-export', async (actual) => ({
+  ...(await actual<typeof import('../../io/png-export')>()),
+  exportPng: async (_project: Project, options: Record<string, unknown>) => {
+    fakes.calls.push({ kind: 'png', options })
+    return new Uint8Array([0x89])
+  },
+}))
+
 /** The fonts and outlines without fetching: what each choice was asked for. */
 vi.mock('../../io/svg-text-export', async (actual) => ({
   ...(await actual<typeof import('../../io/svg-text-export')>()),
@@ -253,14 +262,18 @@ describe('ExportDialog', () => {
     'raster exports carry the embedded fonts',
     async () => {
       localStorage.setItem('gladoffice.svg.exportText', 'names')
-      const dialog = open(textProject())
-      await fireEvent.click(dialog.tab('Animated GIF'))
-      await fireEvent.click(dialog.button('Download')!)
-      await vi.waitFor(() => expect(fakes.calls).toHaveLength(1), WAIT)
-      expect(fakes.calls[0]!.options.text).toEqual(
-        expect.objectContaining({ fontCss: '@font-face{font-family:"Inter"}' }),
-      )
-      fakes.settle?.('done')
+      for (const tab of [...MEDIA_TABS, 'PNG']) {
+        fakes.calls = []
+        const dialog = open(textProject())
+        await fireEvent.click(dialog.tab(tab))
+        await fireEvent.click(dialog.button('Download')!)
+        await vi.waitFor(() => expect(fakes.calls, tab).toHaveLength(1), WAIT)
+        expect(fakes.calls[0]!.options.text, tab).toEqual(
+          expect.objectContaining({ fontCss: '@font-face{font-family:"Inter"}' }),
+        )
+        fakes.settle?.('done')
+        dialog.unmount()
+      }
       localStorage.removeItem('gladoffice.svg.exportText')
     },
     SLOW,

@@ -345,6 +345,34 @@ describe('the full map', () => {
     expect(JSON.stringify(legend.children)).toContain('10')
   })
 
+  it('the value steps are equal intervals between the smallest and the largest value, not ranks', () => {
+    const map = trip({ values: { FRA: 1, ITA: 2, BRA: 100 } })
+    const steps = all(map).filter((c) => c.name?.startsWith('Values '))
+    // three distinct values: three steps of 33; France and Italy share the first, the middle
+    // step is empty and draws no shape, Brazil is alone in the top one
+    expect(steps.map((s) => s.name)).toEqual(['Values 1', 'Values 3'])
+    const [low, top] = steps as ShapeElement[]
+    expect(top!.fill).toBe(themeOf({}).colors.accent1)
+    // Brazil lies south of Europe
+    expect(top!.y).toBeGreaterThan(low!.y + low!.height)
+    const legend = part(map, 'Legend') as GroupElement
+    const ranges = legend.children
+      .filter((c): c is TextElement => c.type === 'text')
+      .map((t) => t.text)
+    expect(ranges).toEqual(['1 – 34', '34 – 67', '67 – 100'])
+
+    const same = trip({ values: { FRA: 5, ITA: 5 } })
+    expect(
+      all(same)
+        .filter((c) => c.name?.startsWith('Values '))
+        .map((c) => c.name),
+    ).toEqual(['Values 1'])
+    const one = part(same, 'Legend') as GroupElement
+    expect(
+      one.children.filter((c) => c.type === 'text').map((t) => (t as TextElement).text),
+    ).toEqual(['5'])
+  })
+
   it('a full map survives save and reopen', () => {
     const doc = createDocument({ width: 1200, height: 700 })
     doc.pages[0]!.elements = [

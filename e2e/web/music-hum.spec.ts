@@ -5,7 +5,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { writeWav } from '@gladoffice/audio-core'
 import { editor } from './helpers'
 
@@ -27,6 +27,25 @@ function sungLine(): Uint8Array {
     }
   })
   return writeWav([samples], RATE)
+}
+
+/**
+ * Every request and socket the page opens from now on that could carry the take away or
+ * fetch something for it (hum.md: "Nothing is uploaded and nothing is downloaded"): a request
+ * with a body, any method but GET, or anything outside our own origin. The hum code's own
+ * chunks are GETs from our origin, as every lazy module.
+ */
+function leaks(page: Page): string[] {
+  const origin = new URL(page.url()).origin
+  const seen: string[] = []
+  page.on('request', (request) => {
+    const url = new URL(request.url())
+    if (url.protocol === 'data:' || url.protocol === 'blob:') return
+    if (request.method() !== 'GET' || request.postDataBuffer() || url.origin !== origin)
+      seen.push(`${request.method()} ${request.url()}`)
+  })
+  page.on('websocket', (socket) => seen.push(`WebSocket ${socket.url()}`))
+  return seen
 }
 
 const folder = join(process.env.TMPDIR ?? tmpdir(), 'gladoffice-music-hum')
@@ -66,6 +85,7 @@ test('Record melody counts in, records, previews and inserts as one undo step', 
   await expect(record).toBeVisible({ timeout: 60_000 })
   const undo = root.locator('[data-command="quick.undo"]')
   await expect(undo).toBeDisabled()
+  const sent = leaks(page)
 
   await record.click()
   const dialog = root.locator('.music-hum')
@@ -93,6 +113,7 @@ test('Record melody counts in, records, previews and inserts as one undo step', 
   await expect(undo).toBeEnabled()
   await undo.click()
   await expect(undo).toBeDisabled()
+  expect(sent).toEqual([])
 })
 
 // docs/spec/music/hum.md, From an audio file
@@ -104,6 +125,7 @@ test('Melody from audio file transcribes a picked WAV as one undo step', async (
   await expect(fromFile).toBeVisible({ timeout: 60_000 })
   const undo = root.locator('[data-command="quick.undo"]')
   await expect(undo).toBeDisabled()
+  const sent = leaks(page)
 
   const chooser = page.waitForEvent('filechooser')
   await fromFile.click()
@@ -123,4 +145,5 @@ test('Melody from audio file transcribes a picked WAV as one undo step', async (
   await expect(undo).toBeEnabled()
   await undo.click()
   await expect(undo).toBeDisabled()
+  expect(sent).toEqual([])
 })

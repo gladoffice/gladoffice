@@ -356,6 +356,54 @@ describe('PPTX import', () => {
     for (const k of ['t', 'r', 'b'] as const) expect(picture.stretch![k]).toBeCloseTo(0, 4)
     expect(report.items.map((i) => i.code)).not.toContain('picture.stretched-crop')
   })
+
+  it('an off-centre crop keeps its position through pptx', async () => {
+    const png = readFileSync(resolve(repo, 'apps/web/public/icon-192.png'))
+    const src = 'data:image/png;base64,' + png.toString('base64')
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Crop' })
+    // a square picture in a 2:1 box shows its upper part; a square in a 1:2 box its right part
+    doc.pages[0]!.elements.push(
+      createImage({ src, x: 100, y: 100, width: 800, height: 400, naturalAspect: 1, cropY: 0.2 }),
+      createImage({ src, x: 1000, y: 100, width: 300, height: 600, naturalAspect: 1, cropX: 0.9 }),
+    )
+    const bytes = (await exportPptx(doc)).bytes
+    const pics = (await openPptx(bytes)).deck.slides[0]!.elements.filter(
+      (e) => e.type === 'picture',
+    ) as { srcRect?: { l?: number; t?: number; r?: number; b?: number } }[]
+    // half of each picture is cut away, split by the crop position
+    expect(pics[0]!.srcRect!.t).toBeCloseTo(0.1, 3)
+    expect(pics[0]!.srcRect!.b).toBeCloseTo(0.4, 3)
+    expect(pics[1]!.srcRect!.l).toBeCloseTo(0.45, 3)
+    expect(pics[1]!.srcRect!.r).toBeCloseTo(0.05, 3)
+    const [wide, tall] = (await importPptx(bytes)).doc.pages[0]!.elements as ImageElement[]
+    expect(wide!.stretch).toBeUndefined()
+    expect(wide!.cropY).toBeCloseTo(0.2, 3)
+    expect(wide!.cropScale).toBeCloseTo(1, 3)
+    expect(tall!.cropX).toBeCloseTo(0.9, 3)
+    expect(tall!.cropScale).toBeCloseTo(1, 3)
+  })
+
+  it('a letterboxed picture keeps its negative crop through pptx', async () => {
+    const png = readFileSync(resolve(repo, 'apps/web/public/icon-192.png'))
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Letterbox' })
+    // a square picture drawn in the middle half of a 2:1 box, margins left and right
+    doc.pages[0]!.elements.push(
+      createImage({
+        src: 'data:image/png;base64,' + png.toString('base64'),
+        x: 100,
+        y: 100,
+        width: 800,
+        height: 400,
+        naturalAspect: 1,
+        stretch: { l: -0.5, t: 0, r: -0.5, b: 0 },
+      }),
+    )
+    const picture = (await importPptx((await exportPptx(doc)).bytes)).doc.pages[0]!
+      .elements[0] as ImageElement
+    expect(picture.stretch!.l).toBeCloseTo(-0.5, 4)
+    expect(picture.stretch!.r).toBeCloseTo(-0.5, 4)
+    for (const k of ['t', 'b'] as const) expect(picture.stretch![k]).toBeCloseTo(0, 4)
+  })
 })
 
 describe('what PowerPoint brings counts as set by hand', () => {

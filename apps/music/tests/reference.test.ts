@@ -2,11 +2,11 @@
 // The reference recording in the editor (docs/spec/music/reference.md).
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
-import { newScore } from '@gladoffice/music-core'
+import { newScore, type MusicReference } from '@gladoffice/music-core'
 import { sha256Hex } from '@gladoffice/platform/sha256'
 import { MusicController } from '../src/controller.svelte'
 import type { Player } from '../src/player.svelte'
-import { closeRecording, recording, takeFile } from '../src/reference/recording'
+import { closeRecording, recording, ReferencePlayback, takeFile } from '../src/reference/recording'
 import ReferenceStrip from '../src/reference/ReferenceStrip.svelte'
 
 // the device's IndexedDB, kept across module loads as a browser keeps it across visits
@@ -170,4 +170,120 @@ it('reference strip reads the same file chosen again', async () => {
   await vi.waitFor(() => expect(target.querySelector('[role="slider"]')).toBeTruthy())
   expect(target.textContent).not.toContain('not the same file')
   unmount(strip)
+})
+
+/** an audio context that records what the follower schedules */
+function scheduling() {
+  const sources: {
+    loop: boolean
+    loopStart: number
+    loopEnd: number
+    started: number[]
+    stopped: (number | undefined)[]
+  }[] = []
+  const gains: { gain: { value: number } }[] = []
+  const context = {
+    destination: {},
+    createGain() {
+      const gain = { gain: { value: 1 }, connect() {}, context }
+      gains.push(gain)
+      return gain
+    },
+    createBufferSource() {
+      const source = {
+        buffer: null,
+        loop: false,
+        loopStart: 0,
+        loopEnd: 0,
+        started: [] as number[],
+        stopped: [] as (number | undefined)[],
+        onended: null,
+        connect() {},
+        disconnect() {},
+        start(...args: number[]) {
+          source.started = args
+        },
+        stop(when?: number) {
+          source.stopped.push(when)
+        },
+      }
+      sources.push(source)
+      return source
+    },
+  } as unknown as AudioContext
+  return { context, sources, gains }
+}
+
+const take = (offsetMs: number, extra: Partial<MusicReference> = {}): MusicReference => ({
+  name: 'take.wav',
+  hash: 'a'.repeat(64),
+  size: 1,
+  offsetMs,
+  volume: 0.8,
+  muted: false,
+  ...extra,
+})
+
+it('reference playback follows the score clock through seeks, a lead-in and loops it covers', () => {
+  const levels: number[] = []
+  const host = {
+    follower: null,
+    setScoreLevel: (level: number) => levels.push(level),
+  } as unknown as Player
+  const follower = new ReferencePlayback(host)
+  expect(host.follower).toBe(follower)
+  follower.buffer = { duration: 60 } as AudioBuffer
+  const { context, sources, gains } = scheduling()
+  // bar 1 is 2 s into the recording: the score's 10 s is its 12 s
+  follower.set(take(2000), 'both')
+  follower.start(context, 5, 10, null)
+  expect(sources[0]!.started).toEqual([5, 12])
+  expect(gains[0]!.gain.value).toBe(0.8)
+  // the recording starts 3 s after bar 1: a start at 1 s waits 2 s for it
+  follower.set(take(-3000), 'both')
+  follower.start(context, 5, 1, null)
+  expect(sources[1]!.started).toEqual([7])
+  // a loop it covers loops with the score, in the recording's time
+  follower.set(take(2000), 'both')
+  follower.start(context, 5, 4, { start: 4, end: 8 })
+  expect(sources[2]).toMatchObject({ loop: true, loopStart: 6, loopEnd: 10, started: [5, 6] })
+  // a loop it does not cover would drift: the score plays it alone
+  follower.start(context, 5, 50, { start: 50, end: 59 })
+  follower.set(take(-3000), 'both')
+  follower.start(context, 5, 0, { start: 0, end: 4 })
+  expect(sources).toHaveLength(3)
+  // one gain for every start in one context; stop stops each scheduled node
+  expect(gains).toHaveLength(1)
+  follower.stop(9)
+  for (const source of sources) expect(source.stopped).toEqual([9])
+  expect(levels.every((level) => level === 1)).toBe(true)
+})
+
+it('reference playback silences the recording when muted or Score only, the score when Reference only', () => {
+  const levels: number[] = []
+  const host = {
+    follower: null,
+    setScoreLevel: (level: number) => levels.push(level),
+  } as unknown as Player
+  const follower = new ReferencePlayback(host)
+  follower.buffer = { duration: 60 } as AudioBuffer
+  const { context, gains } = scheduling()
+  follower.set(take(0), 'both')
+  follower.start(context, 0, 0, null)
+  const gain = gains[0]!.gain
+  expect([gain.value, levels.at(-1)]).toEqual([0.8, 1])
+  // the change reaches the playing recording at once
+  follower.set(take(0), 'score')
+  expect([gain.value, levels.at(-1)]).toEqual([0, 1])
+  follower.set(take(0), 'reference')
+  expect([gain.value, levels.at(-1)]).toEqual([0.8, 0])
+  follower.set(take(0, { muted: true }), 'reference')
+  expect(gain.value).toBe(0)
+  follower.set(take(0, { muted: true }), 'both')
+  expect([gain.value, levels.at(-1)]).toEqual([0, 1])
+  // closing the recording gives the score its sound back
+  follower.set(take(0), 'reference')
+  follower.dispose()
+  expect(host.follower).toBeNull()
+  expect(levels.at(-1)).toBe(1)
 })

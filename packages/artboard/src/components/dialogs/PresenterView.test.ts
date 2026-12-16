@@ -7,6 +7,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createPage, createShape } from '../../utils/factory'
+import type { MediaElement } from '../../types'
 import { ui } from '../uiState.svelte'
 import PresenterView from './PresenterView.svelte'
 
@@ -174,6 +175,42 @@ describe('presenter view plays the show', () => {
       void unmount(app)
       vi.restoreAllMocks()
     }
+  })
+
+  it("media play commands play in both windows, the presenter's copy without sound", async () => {
+    const doc = deck()
+    const clip = {
+      ...createShape({ id: 'clip' }),
+      type: 'media',
+      kind: 'video',
+      src: 'data:video/mp4;base64,AAAA',
+      mimeType: 'video/mp4',
+      animation: { effect: 'play', duration: 0, delay: 0, trigger: 'click', order: 1 },
+    } as unknown as MediaElement
+    doc.pages[0]!.elements = [clip]
+    editor.loadDoc(doc)
+    const win = presenterWindow()
+    // jsdom has no media playback: record which window's clip was told to play, and its sound
+    const plays: { where: string; muted: boolean }[] = []
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      const where = this.ownerDocument === win.document ? 'presenter' : 'audience'
+      plays.push({ where, muted: this.muted })
+      return Promise.resolve()
+    })
+    const app = await start(win)
+    const mine = win.document.querySelector<HTMLVideoElement>('[data-presenter-slide] video')!
+    const theirs = document.querySelector<HTMLVideoElement>('[data-audience-slide] video')!
+    expect(mine.muted).toBe(true)
+    expect(theirs.muted).toBe(false)
+    key(win, 'ArrowRight')
+    await new Promise((r) => setTimeout(r, 20))
+    expect(plays.sort((a, b) => a.where.localeCompare(b.where))).toEqual([
+      { where: 'audience', muted: false },
+      { where: 'presenter', muted: true },
+    ])
+    void unmount(app)
   })
 
   it('the next-slide preview stays still', async () => {

@@ -10,6 +10,7 @@ import { createDocument } from '../utils/factory'
 import { insertCode } from './insert'
 import { codeSrc, codeText, createCode, STARTERS } from './model'
 import { codeDigest, isTrusted } from './trust.svelte'
+import { codeErrors } from './ui.svelte'
 
 beforeEach(() => localStorage.clear())
 
@@ -80,6 +81,20 @@ describe('the Code popover', () => {
     expect(codeText(current().src)).toBe(STARTERS.webgl2)
     expect(isTrusted(await codeDigest(current().src))).toBe(true)
     bar.unmount()
+  })
+
+  it('the popover tells the user the code stopped', async () => {
+    const el = createCode({ width: 400, height: 300 })
+    codeErrors[el.id] = 'The code stopped responding'
+    try {
+      const bar = await open(el)
+      expect(bar.container.ownerDocument.querySelector('[data-code-error]')?.textContent).toBe(
+        'The code stopped responding',
+      )
+      bar.unmount()
+    } finally {
+      delete codeErrors[el.id]
+    }
   })
 })
 

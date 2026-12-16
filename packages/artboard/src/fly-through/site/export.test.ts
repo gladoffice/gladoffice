@@ -381,4 +381,56 @@ describe('the fly-through in the HTML export', () => {
     expect(runtimes).toEqual(['/* fly-through-road */', '/* fly-through-strip */'])
     expect(single.querySelectorAll('style')).toHaveLength(1)
   })
+
+  it('the body pictures load from our own origin and are written into the export', async () => {
+    const asked: string[] = []
+    const picture = (url: string) => new TextEncoder().encode(`webp of ${url}`)
+    vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(String(url))
+      return new Response(picture(String(url)))
+    })
+    try {
+      const doc = deck()
+      doc.flyThrough = {
+        kind: 'space',
+        objects: [
+          { id: 'home', body: 'earth', pose: { at: [0, 0, -1000] } },
+          { id: 'red', body: 'mars', pose: { at: [400, 0, -1000] } },
+        ],
+      }
+      const files = await exportHtmlFiles(doc, 'deck')
+      const dataOf = (html: string) =>
+        readFlyThroughData(new DOMParser().parseFromString(html, 'text/html'))!
+      const { BODY_MAPS } = await import('../space/bodies/maps')
+      // the maps the bodies draw with, from the app's own files: no other address
+      const names = ['earth', 'earth-light', 'earth-night', 'mars']
+      asked.length = 0
+      const folder = await withFlyThrough(files, doc, 'deck', false, ['index.html'], script)
+      expect(asked.sort()).toEqual(names.map((n) => BODY_MAPS[n]!).sort())
+      for (const url of asked) expect(url).not.toMatch(/^[a-z][a-z\d+.-]*:/i)
+      const data = dataOf(folder.get('index.html') as string)
+      expect(data.assets).toEqual(
+        Object.fromEntries(names.map((n) => [n, `assets/space-${n}.webp`])),
+      )
+      for (const n of names)
+        expect([...(folder.get(`assets/space-${n}.webp`) as Uint8Array)]).toEqual([
+          ...picture(BODY_MAPS[n]!),
+        ])
+      // a single file carries them as data URLs and no file beside it
+      const single = await withFlyThrough(
+        new Map([['index.html', files.get('index.html')!]]),
+        doc,
+        'deck',
+        true,
+        ['index.html'],
+        script,
+      )
+      expect([...single.keys()]).toEqual(['index.html'])
+      const inline = dataOf(single.get('index.html') as string).assets!
+      expect(Object.keys(inline).sort()).toEqual([...names].sort())
+      for (const url of Object.values(inline)) expect(url).toMatch(/^data:image\/webp;base64,/)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })

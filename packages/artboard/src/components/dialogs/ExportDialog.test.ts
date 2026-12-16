@@ -12,14 +12,35 @@ import ExportDialog from './ExportDialog.svelte'
 import { lastToast } from '../../../dev/src/toasts'
 
 const { saveExport } = vi.hoisted(() => ({ saveExport: vi.fn(async () => true) }))
+/** the pages each writer was handed: [format, page ids, page indexes] */
+const handed = vi.hoisted(() => [] as [string, string[], number[] | undefined][])
+const ids = (doc: ArtboardDocument) => doc.pages.map((p) => p.id)
 vi.mock('../config', () => ({ getEditorConfig: () => ({ saveExport }) }))
-// the packer itself is tested in export/html/astro.test.ts
+// the packer itself is tested in export/html/astro.test.ts; the writers in their own tests
 vi.mock('../../export/dialog-exports', async (original) => ({
   ...(await original<typeof import('../../export/dialog-exports')>()),
   astroExport: async (_doc: ArtboardDocument, name: string) => ({
     blob: new Blob([], { type: 'application/zip' }),
     file: `${name}-astro.zip`,
   }),
+  pagePicture: async (doc: ArtboardDocument, index: number) => {
+    handed.push(['png', ids(doc), [index]])
+    return new Blob()
+  },
+  pagesZip: async (doc: ArtboardDocument, name: string) => {
+    handed.push(['png', ids(doc), undefined])
+    return { blob: new Blob(), file: `${name}.zip` }
+  },
+  svgExport: async (doc: ArtboardDocument, name: string, pages: number[]) => {
+    handed.push(['svg', ids(doc), pages])
+    return { blob: new Blob(), file: `${name}.svg` }
+  },
+}))
+vi.mock('../../export/pdf', () => ({
+  exportPdf: async (doc: ArtboardDocument, o: { pageIndexes?: number[] }) => {
+    handed.push(['pdf', ids(doc), o.pageIndexes])
+    return new Blob()
+  },
 }))
 /** the video being made: its abort signal, and how to end it */
 const running: { signal?: AbortSignal; finish?: () => void } = {}
@@ -232,3 +253,47 @@ it('the HTML export of a website lists pictures without alt text and still expor
   await vi.waitFor(() => expect(ui.dialog).toBeNull())
   expect(saveExport).toHaveBeenLastCalledWith(expect.anything(), 'Project-astro.zip')
 })
+
+it('PNG, PDF and SVG leave generated pages out, and Current page is the last designed one', async () => {
+  // jsdom has no FontFaceSet: every font loaded
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: Object.assign(new Set<FontFace>(), { ready: Promise.resolve() }),
+  })
+  await openOn('site')
+  ui.dialog = null
+  flushSync()
+  editor.standard.setSwitches({ article: true, lists: true })
+  await vi.waitFor(() => expect(editor.doc.pages.some((p) => p.generated)).toBe(true), {
+    timeout: 20_000,
+  })
+  const designed = editor.doc.pages.filter((p) => !p.generated).map((p) => p.id)
+  expect(designed).toHaveLength(2)
+  // the editor shows a generated page
+  editor.pageIndex = editor.doc.pages.length - 1
+  handed.length = 0
+  const exportAs = async (format: string, range: RegExp) => {
+    ui.dialog = 'export'
+    flushSync()
+    await tick()
+    await fireEvent.click(document.querySelector(`[data-export-format="${format}"]`)!)
+    const button = [...document.querySelectorAll('button')].find((b) =>
+      range.test(b.textContent ?? ''),
+    )
+    if (button) await fireEvent.click(button)
+    await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
+    await vi.waitFor(() => expect(ui.dialog).toBeNull())
+  }
+  await exportAs('png', /^Current page$/)
+  await exportAs('png', /^All \(2\)$/)
+  await exportAs('pdf', /^All \(2\)$/)
+  await exportAs('svg', /^Current page$/)
+  expect(handed).toEqual([
+    ['png', designed, [1]],
+    ['png', designed, undefined],
+    ['pdf', designed, undefined],
+    ['svg', designed, [1]],
+  ])
+  // a website has no PowerPoint tile
+  expect(document.querySelector('[data-export-format="pptx"]')).toBeNull()
+}, 60_000)

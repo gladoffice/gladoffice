@@ -480,7 +480,7 @@ theme button switches the page's look without reloading and keeps it on the next
       `a website without two schemes has no theme button`, `the window button leaves full
 screen without leaving Present`, `the window's edges resize it by drag and by arrow keys
 within its limits`, `a phone-width window has no window button`.
-    - Unit (`apps/web/tests/static-headers.test.ts`): `the present frame runs only its
+    - Unit (`apps/web/tests/usercontent.test.ts`): `the present frame runs only its
 own bootstrap and blob scripts and loads nothing`.
     - E2E (`e2e/web/web-present.spec.ts`): `presenting a website shows its exported HTML
 full screen and Esc leaves` (it also switches light and dark and resizes in a window),

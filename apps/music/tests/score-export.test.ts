@@ -7,7 +7,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
-import { PDFDocument } from 'pdf-lib'
+import { decodePDFRawStream, PDFArray, PDFDocument, PDFName, type PDFRawStream } from 'pdf-lib'
 import { pdfToText } from '@gladoffice/file-parse'
 import { parseMusicFile } from '@gladoffice/music-core'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
@@ -81,6 +81,40 @@ const doc = () => {
   score.meta.authors = [{ name: 'Ada Composer', role: 'composer' }]
   return score
 }
+/** The first page's content streams, decoded. */
+async function pageContent(bytes: Uint8Array): Promise<string> {
+  const page = (await PDFDocument.load(bytes)).getPage(0)
+  const contents = page.node.Contents()
+  const refs =
+    contents instanceof PDFArray ? contents.asArray() : [page.node.get(PDFName.of('Contents'))]
+  return refs
+    .map((ref) => page.doc.context.lookup(ref))
+    .map((stream) =>
+      new TextDecoder('latin1').decode(decodePDFRawStream(stream as PDFRawStream).decode()),
+    )
+    .join('\n')
+}
+
+/** Each painted path of a content stream: its paint operator, colour and points. */
+function drawnShapes(content: string) {
+  const shapes: { paint: string; colour: string; points: number[][] }[] = []
+  let colour = ''
+  let points: number[][] = []
+  for (const line of content.split('\n')) {
+    const words = line.trim().split(/\s+/)
+    const op = words.at(-1)!
+    const numbers = words.slice(0, -1).map(Number)
+    if (op === 'rg') colour = numbers.join(' ')
+    else if (op === 'm' || op === 'l') points.push(numbers)
+    else if (op === 'c') points.push(numbers.slice(4))
+    else if (op === 'f' || op === 'S' || op === 'B') {
+      shapes.push({ paint: op, colour, points })
+      points = []
+    }
+  }
+  return shapes
+}
+
 const options = (locale = 'de-DE', accompaniment = true) => ({
   lang: 'en',
   strings: en,
@@ -379,6 +413,42 @@ it('music score PDF turns SVG paths, colours and transforms into PDF geometry', 
   expect(parseColor('rgb(255, 0, 0)')).toEqual([1, 0, 0])
   const m = parseTransform('translate(5,5) rotate(90) translate(-5,-5)')
   expect(m.map((v) => Math.round(v * 1000) / 1000)).toEqual([0, 1, -1, 0, 10, 0])
+
+  // and the exported file draws them: one staff of the melody, its lines and noteheads
+  const score = doc()
+  score.tracks = score.tracks.filter((t) => t.id === 'melody')
+  const a = score.sections.find((s) => s.id === 'a')!
+  score.sections = [{ ...a, bars: a.bars.slice(0, 2) }]
+  score.form = ['a']
+  const svg = new TextDecoder().decode(await exportScore(score, 'svg', options(undefined, false)))
+  const shapes = drawnShapes(
+    await pageContent(await exportScore(score, 'pdf', options(undefined, false))),
+  )
+  const heads = (svg.match(/class="vf-notehead"/g) ?? []).length
+  const stems = (svg.match(/class="vf-stem"/g) ?? []).length
+  expect(heads).toBeGreaterThanOrEqual(4)
+  // the staff: five stroked horizontal lines from its left edge, evenly spaced
+  const horizontal = shapes.filter(
+    (s) => s.paint === 'S' && s.points.length === 2 && s.points[0]![1] === s.points[1]![1],
+  )
+  const left = Math.min(...horizontal.map((s) => s.points[0]![0]!))
+  const staff = horizontal
+    .filter((s) => s.points[0]![0] === left)
+    .map((s) => s.points[0]![1]!)
+    .sort((x, y) => x - y)
+  expect(staff).toHaveLength(5)
+  const gaps = staff.slice(1).map((y, i) => y - staff[i]!)
+  for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0]!, 3)
+  expect(gaps[0]).toBeGreaterThan(0)
+  // a stem is a stroked vertical line; a notehead a filled glyph outline in black
+  const vertical = shapes.filter(
+    (s) => s.paint === 'S' && s.points.length === 2 && s.points[0]![0] === s.points[1]![0],
+  )
+  expect(vertical.length).toBeGreaterThanOrEqual(stems)
+  const glyphs = shapes.filter(
+    (s) => s.paint === 'f' && s.colour === '0 0 0' && s.points.length > 3,
+  )
+  expect(glyphs.length).toBeGreaterThanOrEqual(heads)
 })
 
 it('music score PDF fills the last system and prints one or two staves larger', async () => {

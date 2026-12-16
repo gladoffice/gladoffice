@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // `gladoffice svg export` and `convert` for an SVG drawing as PDF, GIF, MP4 and PNG frames
 // (docs/spec/svg-editor.md, Samples, (f)): the SVG editor's own exporters.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { strToU8, zipSync } from 'fflate'
 import { PDFDocument } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 import { findBrowser } from '../src/formats/diagrams'
+import { writeFrames } from '../src/formats/svg-media'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -138,5 +140,54 @@ describe('svg export: PDF and media', () => {
         .toString(),
     ).toBe('PNG')
     expect(res.json().detail).toMatchObject({ files: 5 })
+  })
+
+  it.skipIf(!browser)(
+    'svg export --format frames into a non-empty folder needs --force',
+    async () => {
+      const dir = tempDir()
+      const path = await drawing(dir)
+      const folder = join(dir, 'frames')
+      mkdirSync(folder)
+      writeFileSync(join(folder, 'frame-0001.png'), 'earlier render')
+      const args = ['svg', 'export', path, '--format', 'frames', '--out', 'frames']
+      const refused = await cli(args, dir)
+      expect(refused.code).not.toBe(0)
+      expect(refused.json().code).toBe('output_exists')
+      expect(readdirSync(folder)).toEqual(['frame-0001.png'])
+      expect(readFileSync(join(folder, 'frame-0001.png'), 'utf8')).toBe('earlier render')
+      const forced = await cli([...args, '--force'], dir)
+      expect(forced.code, forced.stderr).toBe(0)
+      expect(readdirSync(folder)).toHaveLength(5)
+      expect(readFileSync(join(folder, 'frame-0001.png')).subarray(1, 4).toString()).toBe('PNG')
+    },
+  )
+})
+
+describe('writeFrames', () => {
+  const zip = zipSync({
+    'frame-0001.png': strToU8('new 1'),
+    'frame-0002.png': strToU8('new 2'),
+    'sprite.png': strToU8('sheet'),
+  })
+
+  it('an existing non-empty folder needs --force; nothing in it changes without it', async () => {
+    const dir = join(tempDir(), 'frames')
+    mkdirSync(dir)
+    writeFileSync(join(dir, 'frame-0001.png'), 'old 1')
+    await expect(writeFrames(dir, zip, false)).rejects.toMatchObject({
+      reason: 'output_exists',
+    })
+    expect(readdirSync(dir)).toEqual(['frame-0001.png'])
+    expect(readFileSync(join(dir, 'frame-0001.png'), 'utf8')).toBe('old 1')
+    expect(await writeFrames(dir, zip, true)).toBe(2)
+    expect(readdirSync(dir).sort()).toEqual(['frame-0001.png', 'frame-0002.png'])
+    expect(readFileSync(join(dir, 'frame-0001.png'), 'utf8')).toBe('new 1')
+  })
+
+  it('a new or empty folder is written without --force', async () => {
+    const dir = join(tempDir(), 'new', 'frames')
+    expect(await writeFrames(dir, zip, false)).toBe(2)
+    expect(readdirSync(dir).sort()).toEqual(['frame-0001.png', 'frame-0002.png'])
   })
 })

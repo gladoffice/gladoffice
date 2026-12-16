@@ -34,6 +34,24 @@ describe('music ops transposePiece', () => {
     expect(chords(out)).not.toContain('D')
   })
 
+  it('music ops transposePiece moves partial tie pitches and ornament auxiliaries with their notes', () => {
+    const doc = undoable(newScore(), [
+      { op: 'addTrack', kind: 'notes', id: 'lead' },
+      { op: 'setNote', section: 'a', bar: 1, note: 1, track: 'lead', pitch: 60, dur: '2' },
+      { op: 'setNote', section: 'a', bar: 1, note: 2, track: 'lead', pitch: 64, dur: '2' },
+    ])
+    // a chord with only its E tied on, and a mordent and a trill with their own auxiliaries
+    const [first, second] = doc.sections[0]!.bars[0]!.notes.lead!
+    Object.assign(first!, { chord: [64, 67], tie: [64], orn: { type: 'mordent', lower: 59 } })
+    Object.assign(second!, { orn: { type: 'trill', upper: 66 } })
+    const out = undoable(doc, [{ op: 'transposePiece', semitones: 2 }])
+    const [a, b] = out.sections[0]!.bars[0]!.notes.lead!
+    expect(a).toMatchObject({ pitch: 62, chord: [66, 69], tie: [66] })
+    expect(a!.orn).toMatchObject({ type: 'mordent', lower: 61 })
+    expect(b).toMatchObject({ pitch: 66 })
+    expect(b!.orn).toMatchObject({ type: 'trill', upper: 68 })
+  })
+
   it('music ops transposePiece spells the new key with the fewest accidentals', () => {
     const key = (from: string, semitones: number) =>
       undoable(newScore(), [

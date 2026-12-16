@@ -239,10 +239,25 @@ describe('Edit commands', { timeout: 30_000 }, () => {
   })
 
   it('Intersect and Exclude from the Edit menu combine two overlapping shapes into one path', async () => {
-    // two 100 × 100 squares overlapping by half: (75, 50) is in both, (25, 50) in one only
+    // two 100 × 100 squares overlapping by half: (75, 50) is in both, (25, 50) only in the
+    // lower one, (125, 50) only in the upper one; Subtract would keep (25, 50) but not (125, 50)
     for (const [mode, inside, outside] of [
-      ['Intersect', [75, 50], [25, 50]],
-      ['Exclude', [25, 50], [75, 50]],
+      [
+        'Intersect',
+        [[75, 50]],
+        [
+          [25, 50],
+          [125, 50],
+        ],
+      ],
+      [
+        'Exclude',
+        [
+          [25, 50],
+          [125, 50],
+        ],
+        [[75, 50]],
+      ],
     ] as const) {
       const square = (id: string, x: number) =>
         createRect({ id, name: id, width: 100, height: 100, transform: { x } })
@@ -257,8 +272,12 @@ describe('Edit commands', { timeout: 30_000 }, () => {
       const { x, y } = node.transform
       const path = new Outline(node.type === 'path' ? node.d : '')
       const local = ([px, py]: readonly [number, number]) => [px - x, py - y] as const
-      expect(path.contains(local(inside)), `${mode} keeps ${inside}`).toBe(true)
-      expect(path.contains(local(outside)), `${mode} drops ${outside}`).toBe(false)
+      for (const point of inside) {
+        expect(path.contains(local(point)), `${mode} keeps ${point}`).toBe(true)
+      }
+      for (const point of outside) {
+        expect(path.contains(local(point)), `${mode} drops ${point}`).toBe(false)
+      }
       // one undo step brings both shapes back, Redo the combined path
       editor.document.undo()
       expect(project().rootIds).toEqual(['low', 'high'])
