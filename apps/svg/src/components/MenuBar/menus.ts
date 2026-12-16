@@ -30,7 +30,7 @@ import {
   releaseClipSelection,
 } from '../../store/clip-actions'
 import { BOOLEAN_MODES, booleanSelection, canBooleanSelection } from '../../store/boolean-actions'
-import { enterMode } from '../../store/mode'
+import { enterMode, viewModeOf } from '../../store/mode'
 import { traceImage, traceTarget } from '../../store/trace-actions'
 import { hasOwnScript, scriptPreviewHtml } from '../../io/svg-script'
 import { openContentPreview } from '@gladoffice/ui/content-preview'
@@ -62,7 +62,7 @@ function actionsFor(editor: Editor, menu: MenuName, tr: Translate): MenuBarRow[]
   const row = (key: string, label = `menu.${key}`) => ({ label: tr(label), command: `svg.${key}` })
   const selectedIds = editor.selection.selectedIds
   const project = editor.document.project
-  const mode = editor.mode.mode
+  const mode = viewModeOf(editor)
   const hasSelection = selectedIds.length > 0
   switch (menu) {
     case 'edit':
@@ -199,7 +199,7 @@ function actionsFor(editor: Editor, menu: MenuName, tr: Translate): MenuBarRow[]
         {
           ...row('view.designMode'),
           // Shift+A toggles: shown once, on the mode it switches to
-          shortcut: mode === 'design' ? undefined : tr('shortcuts.keys.toggleMode'),
+          shortcut: mode === 'animate' ? tr('shortcuts.keys.toggleMode') : undefined,
           checked: mode === 'design',
           run: () => enterMode(editor, 'design'),
         },
@@ -208,6 +208,11 @@ function actionsFor(editor: Editor, menu: MenuName, tr: Translate): MenuBarRow[]
           shortcut: mode === 'animate' ? undefined : tr('shortcuts.keys.toggleMode'),
           checked: mode === 'animate',
           run: () => enterMode(editor, 'animate'),
+        },
+        {
+          ...row('view.codeMode'),
+          checked: mode === 'code',
+          run: () => enterMode(editor, 'code'),
         },
         'separator',
         {

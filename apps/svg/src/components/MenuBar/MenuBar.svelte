@@ -8,7 +8,8 @@
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { getEditor } from '../../store/editor.svelte'
   import { menusIn } from './menus'
-  import { enterMode } from '../../store/mode'
+  import { enterMode, VIEW_MODES, viewModeOf } from '../../store/mode'
+  import Icon from '../Icon.svelte'
   import { placeImageFromPicker } from '../../store/place-image'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
 
@@ -20,7 +21,8 @@
   let openMenu = $state<string | null>(null)
   let header = $state<HTMLElement>()
   const project = $derived(editor.document.project)
-  const mode = $derived(editor.mode.mode)
+  const mode = $derived(viewModeOf(editor))
+  const MODE_ICONS = { design: 'modeDesign', animate: 'modeAnimate', code: 'code' } as const
   // Quick access (docs/spec/shell.md): the history and the unsaved state of this tab
   const canUndo = $derived(editor.document.canUndo())
   const canRedo = $derived(editor.document.canRedo())
@@ -113,14 +115,16 @@
   <MenuBar {menus} label={t('app.applicationMenu')} bind:open={openMenu} />
   <div class="topbar-actions" role="group" aria-label={t('app.applicationMenu')}>
     <div class="mode-switch" role="radiogroup" aria-label={t('mode.switch')}>
-      {#each ['design', 'animate'] as const as option (option)}
+      {#each VIEW_MODES as option (option)}
         <button
           type="button"
           role="radio"
           data-command={`svg.mode.${option}`}
           aria-checked={mode === option}
+          aria-label={t(`mode.${option}`)}
+          title={t(`mode.${option}`)}
           class={mode === option ? 'is-active' : undefined}
-          onclick={() => enterMode(editor, option)}>{t(`mode.${option}`)}</button
+          onclick={() => enterMode(editor, option)}><Icon name={MODE_ICONS[option]} /></button
         >
       {/each}
     </div>

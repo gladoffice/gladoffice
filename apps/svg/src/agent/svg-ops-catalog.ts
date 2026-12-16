@@ -843,6 +843,12 @@ export const OPS = {
     },
     required: ['file'],
   },
+  replaceMarkup: {
+    group: 'document',
+    note: 'Replace the drawing with SVG markup, as Code mode’s Apply does; read it again for its ids',
+    fields: { markup: text('the whole SVG document', { minLength: 1 }) },
+    required: ['markup'],
+  },
 } satisfies Record<string, OpDef>
 
 export type SvgOpName = keyof typeof OPS
@@ -862,7 +868,10 @@ const GROUPS: { name: SvgOpGroup; summary: string }[] = [
   },
   { name: 'animate', summary: 'duration, fps, keyframes and easing' },
   { name: 'bones', summary: "bones, attached parts, IK, an asset's motions" },
-  { name: 'document', summary: 'artboard size and background, Info, Lottie import' },
+  {
+    name: 'document',
+    summary: 'artboard size and background, Info, Lottie import, replace with markup',
+  },
 ]
 
 export function opSchema(name: SvgOpName): JsonSchema {

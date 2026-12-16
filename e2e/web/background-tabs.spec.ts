@@ -192,7 +192,7 @@ test('a playing video, a looping drawing and a playing GIF rest behind Home and 
   await openFile(page, resolve(repoRoot, 'e2e/fixtures/conversion-matrix/viewers/drawing.svg'))
   const svg = await editor(page, 'svg')
   const drawing = await frontTab(page)
-  await svg.getByRole('radio', { name: 'Animate' }).click()
+  await svg.locator('[data-command="svg.mode.animate"]').click()
   const loop = svg.getByRole('button', { name: 'Loop playback' })
   if ((await loop.getAttribute('aria-pressed')) !== 'true') await loop.click()
   await svg.getByRole('button', { name: 'Play animation' }).click()

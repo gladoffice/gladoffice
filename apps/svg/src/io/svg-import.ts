@@ -31,7 +31,13 @@ import {
   mapImportedFilters,
   mapImportedMarkers,
 } from './svg-import-effects'
-import { parseStyleSheet, resolveMatchedStyle, type CssRule } from './svg-css'
+import {
+  isAttributeProperty,
+  parseDeclarations,
+  parseStyleSheet,
+  resolveMatchedStyle,
+  type CssRule,
+} from './svg-css'
 import { shapeFromPath } from './shape-file'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
@@ -221,8 +227,8 @@ function collectAttrs(
   resolved: StyleState,
 ): Record<string, string> | undefined {
   const attrs: Record<string, string> = {}
-  // Declarations whose property is not a valid XML name (`-inkscape-…`) cannot become
-  // attributes, so they are kept as a `style` remainder instead.
+  // Declarations that work only as CSS (`animation`, `-inkscape-…`) are kept as a `style`
+  // remainder instead of attributes.
   const style: string[] = []
   // `attrs` is spread onto the canvas element, so it is sanitised like markup.
   const keep = (name: string, value: string) => {
@@ -236,6 +242,8 @@ function collectAttrs(
     if (geometry.has(name) || GEOMETRY_PROPERTIES.has(name) || MAPPED_PROPERTIES.has(name)) continue
     keep(name, attribute.value)
   }
+  // a kept rule may be !important too, so an inline !important must stay one to win
+  const important = parseDeclarations(element.getAttribute('style') ?? '').important
   for (const [property, value] of declarations) {
     if (
       geometry.has(property) ||
@@ -243,8 +251,8 @@ function collectAttrs(
       MAPPED_PROPERTIES.has(property)
     )
       continue
-    if (!XML_NAME.test(property)) style.push(`${property}:${value}`)
-    else keep(property, value)
+    if (isAttributeProperty(property)) keep(property, value)
+    else style.push(`${property}:${value}${important.has(property) ? ' !important' : ''}`)
   }
   const display = propertyValue(element, declarations, 'display')
   if (display !== null && display.trim() !== 'none') keep('display', display)
@@ -460,7 +468,7 @@ function bakedGeometryExceptions(element: Element, context: ImportContext): Set<
  * Bakes the declarations the stylesheet resolves for one element onto it, as
  * presentation attributes. Cascade: presentation attribute < matched rule < inline
  * `style`; a property that is not a valid XML name joins the `style` attribute, the
- * same rule `attrs.style` follows.
+ * same rule `attrs.style` follows. No rule brings an `animation` here (`parseStyleSheet`).
  */
 function bakeElementStyle(element: Element, context: ImportContext, quiet: WarningList): void {
   const geometry = bakedGeometryExceptions(element, context)
@@ -570,18 +578,22 @@ function importElement(
   }
 
   reportUnsupportedChildren(element, context)
+  // a percentage is of the viewport (a full-size background is `width="100%"`)
+  const length = (name: string, axis: 'x' | 'y' | 'diagonal') =>
+    lengthValue(
+      element.getAttribute(name),
+      0,
+      context.viewport,
+      axis,
+      context.warnings,
+      `<${tag}> ${name}`,
+    )
   let node: SceneNode
   if (tag === 'rect') {
-    const width = Math.max(
-      0,
-      numeric(element.getAttribute('width'), 0, context.warnings, '<rect> width'),
-    )
-    const height = Math.max(
-      0,
-      numeric(element.getAttribute('height'), 0, context.warnings, '<rect> height'),
-    )
-    const x = numeric(element.getAttribute('x'), 0, context.warnings, '<rect> x')
-    const y = numeric(element.getAttribute('y'), 0, context.warnings, '<rect> y')
+    const width = Math.max(0, length('width', 'x'))
+    const height = Math.max(0, length('height', 'y'))
+    const x = length('x', 'x')
+    const y = length('y', 'y')
     const bounds = { x: 0, y: 0, width, height }
     // either radius alone rounds both axes (SVG's auto); the model leaves out an equal ry
     const radius = (name: 'rx' | 'ry') =>
@@ -610,21 +622,10 @@ function importElement(
       ...paintAndStroke(style, bounds, context, '<rect>'),
     })
   } else if (tag === 'ellipse' || tag === 'circle') {
-    const rx = Math.max(
-      0,
-      numeric(
-        element.getAttribute(tag === 'circle' ? 'r' : 'rx'),
-        0,
-        context.warnings,
-        `<${tag}> radius`,
-      ),
-    )
-    const ry =
-      tag === 'circle'
-        ? rx
-        : Math.max(0, numeric(element.getAttribute('ry'), 0, context.warnings, '<ellipse> ry'))
-    const cx = numeric(element.getAttribute('cx'), 0, context.warnings, `<${tag}> cx`)
-    const cy = numeric(element.getAttribute('cy'), 0, context.warnings, `<${tag}> cy`)
+    const rx = Math.max(0, tag === 'circle' ? length('r', 'diagonal') : length('rx', 'x'))
+    const ry = tag === 'circle' ? rx : Math.max(0, length('ry', 'y'))
+    const cx = length('cx', 'x')
+    const cy = length('cy', 'y')
     const bounds = { x: -rx, y: -ry, width: rx * 2, height: ry * 2 }
     node = createEllipse({
       ...common,
@@ -634,10 +635,10 @@ function importElement(
       ...paintAndStroke(style, bounds, context, `<${tag}>`),
     })
   } else if (tag === 'line') {
-    const x1 = numeric(element.getAttribute('x1'), 0, context.warnings, '<line> x1')
-    const y1 = numeric(element.getAttribute('y1'), 0, context.warnings, '<line> y1')
-    const x2 = numeric(element.getAttribute('x2'), 0, context.warnings, '<line> x2') - x1
-    const y2 = numeric(element.getAttribute('y2'), 0, context.warnings, '<line> y2') - y1
+    const x1 = length('x1', 'x')
+    const y1 = length('y1', 'y')
+    const x2 = length('x2', 'x') - x1
+    const y2 = length('y2', 'y') - y1
     const bounds = boundsForPoints([
       { x: 0, y: 0 },
       { x: x2, y: y2 },
@@ -708,16 +709,10 @@ function importElement(
       ),
     })
   } else {
-    const width = Math.max(
-      0,
-      numeric(element.getAttribute('width'), 0, context.warnings, '<image> width'),
-    )
-    const height = Math.max(
-      0,
-      numeric(element.getAttribute('height'), 0, context.warnings, '<image> height'),
-    )
-    const x = numeric(element.getAttribute('x'), 0, context.warnings, '<image> x')
-    const y = numeric(element.getAttribute('y'), 0, context.warnings, '<image> y')
+    const width = Math.max(0, length('width', 'x'))
+    const height = Math.max(0, length('height', 'y'))
+    const x = length('x', 'x')
+    const y = length('y', 'y')
     // a picture from another site is not loaded (docs/spec/svg-editor.md, Import safety)
     const source = element.getAttribute('href') ?? element.getAttribute('xlink:href') ?? ''
     const href = isSafeImageHref(source) ? source : ''
@@ -784,17 +779,19 @@ function hasForeignObjectAncestor(element: Element): boolean {
  * Every `<style>` element, consumed and removed from the tree (spec §6.2.1). A
  * stylesheet inside a `<foreignObject>` belongs to that foreign markup and stays.
  */
-function collectStyleSheets(root: Element): { rules: CssRule[]; unsupported: string[] } {
+function collectStyleSheets(root: Element) {
   const rules: CssRule[] = []
   const unsupported: string[] = []
+  const kept: string[] = []
   for (const style of Array.from(root.getElementsByTagName('style'))) {
     if (hasForeignObjectAncestor(style)) continue
     const sheet = parseStyleSheet(style.textContent ?? '')
     for (const rule of sheet.rules) rules.push({ ...rule, order: rules.length })
     unsupported.push(...sheet.unsupported)
+    kept.push(...sheet.kept)
     style.remove()
   }
-  return { rules, unsupported }
+  return { rules, unsupported, kept }
 }
 
 function collectDocumentIds(root: Element): Set<string> {
@@ -918,12 +915,14 @@ export function importSvg(
     }
   }
 
-  if (stylesheet.unsupported.length > 0) {
+  if (stylesheet.kept.length > 0) {
     // `@keyframes` and the other rules stay; nothing in them may load (Import safety)
-    const sheet = sanitizeCss(stylesheet.unsupported.join('\n'))
+    const sheet = sanitizeCss(stylesheet.kept.join('\n'))
     if (sheet.stripped) preservation.scriptStripped = true
     const css = sheet.css
     preservation.head.push(`<style>${css.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</style>`)
+  }
+  if (stylesheet.unsupported.length > 0) {
     const selectors = selectorList(stylesheet.unsupported)
     pushWarning(
       warnings,

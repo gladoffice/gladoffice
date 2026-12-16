@@ -57,7 +57,7 @@ export function openSvgText(
 }
 
 /** A whole new project as one undoable edit, so the tab stays dirty until it is saved. */
-function ReplaceProjectCommand(project: Project, label = 'Import Lottie'): Command {
+export function ReplaceProjectCommand(project: Project, label = 'Import Lottie'): Command {
   return {
     label,
     apply: () => project,

@@ -68,7 +68,10 @@ test('a two-bone leg with IK is built, keyed, played and exported', async ({ pag
   await page.goto('/#/new/svg')
   const svg = await editor(page, 'svg')
   // a new drawing opens in Design mode
-  await expect(svg.getByRole('radio', { name: 'Design' })).toHaveAttribute('aria-checked', 'true')
+  await expect(svg.locator('[data-command="svg.mode.design"]')).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
 
   // the thigh and the shin parts, one above the other
   await drawRectangle(page, svg, [0.45, 0.2], [0.55, 0.45])
@@ -106,7 +109,7 @@ test('a two-bone leg with IK is built, keyed, played and exported', async ({ pag
 
   // Animate: the Bone tool is design-only; Animate records by default, so dragging the
   // target at two times keys it
-  await svg.getByRole('radio', { name: 'Animate' }).click()
+  await svg.locator('[data-command="svg.mode.animate"]').click()
   await expect(svg.getByRole('button', { name: 'Bone', exact: true })).toBeDisabled()
   await expect(svg.getByRole('button', { name: 'Auto-key' })).toHaveAttribute(
     'aria-pressed',

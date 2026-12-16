@@ -47,3 +47,10 @@ export function loadLazyParts(): Promise<unknown> {
     ),
   )
 }
+
+/**
+ * Code mode's pane with Code & Text's code field and CodeMirror, loaded the first time Code
+ * mode is entered (svg-editor.md, Code mode); not in `loadLazyParts`, which tests that never
+ * enter Code mode use.
+ */
+export const codePane = lazyPart(() => import('./components/CodePane/CodePane.svelte'))

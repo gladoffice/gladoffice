@@ -10,5 +10,5 @@
       "@gladoffice/platform": ["../../packages/platform/src/index.ts"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "../../packages/markdown-docx/src/wavedrom.d.ts"]
 }

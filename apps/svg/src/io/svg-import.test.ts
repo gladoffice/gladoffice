@@ -413,7 +413,8 @@ describe('importSvg', () => {
     expect(use.type).toBe('foreign')
     if (use.type !== 'foreign') throw new Error('Expected a foreign node')
     expect(use.markup).not.toContain('fill="red"')
-    expect(use.markup).toContain('style="fill:green;-inkscape-stroke:none"')
+    // a declaration that is no attribute stays in the kept rule (Import safety)
+    expect(use.markup).toContain('style="fill:green"')
   })
 
   it('drops a script in any namespace instead of preserving it as a foreign node', () => {
@@ -514,15 +515,15 @@ describe('importSvg', () => {
     const plain = importSvg(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
         <rect id="boxed" class="c" width="10" height="10"
-          fill="#00ff00" fill-opacity=".25" display="none" style="-inkscape-stroke:none" />
+          fill="#00ff00" fill-opacity=".25" display="none" />
       </svg>
     `)
+    // `-inkscape-stroke` is no attribute: it stays in the kept rule (Import safety)
     expect(styled.project.nodes.boxed).toEqual(plain.project.nodes.boxed)
     expect(styled.project.nodes.boxed.attrs).toEqual({
       id: 'boxed',
       class: 'c',
       'fill-opacity': '.25',
-      style: '-inkscape-stroke:none',
     })
     expect(styled.project.nodes.boxed.visible).toBe(false)
   })
@@ -598,5 +599,24 @@ describe('importSvg', () => {
         expect(applyMatrix(opened, point).y).toBeCloseTo(applyMatrix(source, point).y, 4)
       }
     }
+  })
+})
+
+describe('lengths in percent', () => {
+  it("a shape sized in percent keeps the viewport's size", () => {
+    const { project } = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200">' +
+        '<rect id="bg" width="100%" height="100%" fill="#fff"/>' +
+        '<circle id="dot" cx="50%" cy="50%" r="10%"/>' +
+        '<line id="rule" x1="0" y1="50%" x2="100%" y2="50%" stroke="#000"/>' +
+        '<image id="photo" width="50%" height="100%" href="data:image/png;base64,AA=="/></svg>',
+    )
+    const byName = (name: string) => Object.values(project.nodes).find((node) => node.name === name)
+    expect(byName('bg')).toMatchObject({ type: 'rect', width: 400, height: 200 })
+    const dot = byName('dot')
+    expect(dot).toMatchObject({ type: 'ellipse', transform: { x: 200, y: 100 } })
+    expect(dot?.type === 'ellipse' && dot.rx).toBeCloseTo(Math.sqrt((400 ** 2 + 200 ** 2) / 2) / 10)
+    expect(byName('rule')).toMatchObject({ type: 'line', x2: 400, y2: 0, transform: { y: 100 } })
+    expect(byName('photo')).toMatchObject({ type: 'image', width: 200, height: 200 })
   })
 })

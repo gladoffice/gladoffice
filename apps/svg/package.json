@@ -41,6 +41,7 @@
   },
   "dependencies": {
     "@gladoffice/artboard": "*",
+    "@gladoffice/code": "*",
     "@gladoffice/cutout": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/gladformat": "*",
@@ -57,6 +58,7 @@
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0",
   "devDependencies": {
+    "@codemirror/view": "^6.43.14",
     "@gladoffice/templates": "*",
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@testing-library/svelte": "^5.4.2",

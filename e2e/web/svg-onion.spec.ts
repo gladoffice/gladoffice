@@ -106,7 +106,10 @@ test('onion skin shows ghosts under the artwork and leaves the export unchanged'
   const artboard = svg.getByRole('img', { name: /artboard/ })
   await expect(artboard).toBeVisible()
   // an animated document opens in Animate mode
-  await expect(svg.getByRole('radio', { name: 'Animate' })).toHaveAttribute('aria-checked', 'true')
+  await expect(svg.locator('[data-command="svg.mode.animate"]')).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
 
   const before = await exportAnimatedSvg(page, svg, testInfo, 'before.svg')
 

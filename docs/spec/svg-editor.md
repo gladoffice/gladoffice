@@ -296,6 +296,11 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
     `<meta>`, `<base>`, `<form>`, `<textarea>`, MathML, any unknown SVG element (an
     `<img>` given the SVG namespace would become a real HTML element when parsed into the
     page), and unprefixed elements of other namespaces;
+  - no comment or processing instruction, and a CDATA section becomes its text: kept markup
+    is parsed again as HTML, which reads `<!-->` as a whole comment where XML opened one,
+    so what followed would become elements the allowlist never saw (Opus security audit
+    2026-12-16, P1-1; `svg-import-safety.test.ts` › `a comment in an opened file smuggles no
+frame onto the page`). Dropping them is no stripping: no notice;
   - attributes: no event handler (`on*`, any namespace), no `xml:base`, `srcdoc`,
     `srcset`, nothing with `javascript:`; an address (`href`, `xlink:href`, `src`) only a
     fragment (`#id`), on `<image>`/`<feImage>`/`<img>` also an embedded picture
@@ -310,7 +315,20 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
   - CSS (`<style>`, `style=""`, the kept stylesheet): `@keyframes`, `animation` and
     every other rule stay; `@import`, `url(…)` to anything but a fragment or an embedded
     picture, `image-set()`, `expression()`, `behavior` and `-moz-binding` go, CSS escapes
-    read first; a `<style>` inside a `<foreignObject>` stays in the file but is never
+    read first. A rule the importer consumes (a simple selector) writes onto the elements
+    only the declarations that work as attributes: SVG 2's presentation attributes (but
+    `transform-origin`, which pairs with `transform-box`), `mix-blend-mode` (the blend mode)
+    and custom properties. Every other declaration (`animation`, `-webkit-animation`,
+    `transition`, `transform-box`, `transform-origin`, `offset-*`…) stays a rule of the
+    kept stylesheet, in source order, so a later `@media` or `:hover` rule and an inline
+    `style` still override it as in the original; such a declaration in an inline `style`
+    stays in `style`. Only the rules the importer cannot apply are named in its notice
+    (`every element keeps its CSS animation binding after open and save`, `a rule's
+animation stays in the stylesheet, so later rules and inline style still win`, `a prefixed
+animation stays in the stylesheet before its reduced-motion override`, `a spinner keeps
+transform-box and transform-origin with its animation`, `a rule's declarations kept as CSS
+are sanitised like the rest of the stylesheet`, `open, save, open and save again writes the
+same file`); a `<style>` inside a `<foreignObject>` stays in the file but is never
     drawn on the canvas or mounted for measuring, where it would style the editor's own
     controls (`a foreign label's stylesheet never reaches the editor's page`);
   - the off-screen copy measured on import (the whole document, or a kept fragment on its
@@ -355,7 +373,10 @@ origin only`, `Preview original animation plays the Lottie on the content origin
 - **Clean markup:** a circle stays a `<circle>` (an ellipse with equal radii that came from
   a `<circle>`, or was drawn with the Ellipse tool as a circle, is written as `<circle>`
   with `r`; it becomes `<ellipse>` only when its radii differ); a pure move folds into
-  `cx`/`cy` or `x`/`y` where nothing else depends on the local coordinates; other
+  `cx`/`cy` or `x`/`y` where nothing else depends on the local coordinates (a kept
+  `<animateTransform>` does; a kept `<animate>` of `cx` or `y` needs the fold, its values
+  being the source's own coordinates: `svg-roundtrip.test.ts` › `an animated coordinate
+stays the shape's own, so the animation moves it where it did`); other
   transforms leave out identity parts; default attributes (`opacity="1"`, `rx="0"`, an
   initial `stroke="none"`) are not written, except below a group that sets a stroke, where a
   layer's own initial stroke parts (`stroke-dasharray="none"` too) are written so it does not
@@ -365,10 +386,65 @@ and its parts from the model`). Ids the canvas renders are scoped to the tab;
 
 ## Editing and animation
 
-- Two modes: **Design** (the static artwork; no timeline) and **Animate** (timeline,
-  playhead, auto-key). A document with animation opens in Animate. Entering Animate turns
-  auto-key on, so Animate records by default (the user may turn it off); Design turns it
-  off. Every mode change fits the artboard into the view again, as the canvas changes size.
+- Three modes: **Design** (the static artwork; no timeline), **Animate** (timeline,
+  playhead, auto-key) and **Code** (below). A document with animation opens in Animate.
+  Entering Animate turns auto-key on, so Animate records by default (the user may turn it
+  off); Design and Code turn it off. Every mode change fits the artboard into the view
+  again, as the canvas changes size. The top bar's mode switch is three icon buttons (owner
+  decision, 2026-12-16), each named only by its tooltip and accessible name, "Design mode",
+  "Animate mode", "Code mode": Design an anchor on a curve with its two handles, Animate a
+  running figure with three speed lines (both drawn in `Icon.svelte` in Lucide's 24-unit,
+  2-px stroke style), Code Lucide's `code-xml` (`</>`); tests select them by
+  `data-command="svg.mode.<mode>"`. The View menu shows the same three as checked items with
+  their text labels. Shift+A toggles Design and Animate (from Code it goes to Animate); Code
+  has no key of its own.
+- <a id="code-mode"></a>**Code mode** (owner decisions, 2026-12-16): Design mode with the
+  drawing's markup in a code pane beside the canvas (canvas left, code right; on a phone,
+  under the canvas). The canvas keeps Design's tools, selection and Properties.
+  - **What it shows:** exactly what Save writes (`serializeSvgFile`), in Code & Text's code
+    field (`CodeField` of `@gladoffice/code`: CodeMirror with Code & Text's colours and keys, the
+    XML syntax and line numbers; no search panel, whose labels CodeMirror does not
+    translate). It follows every edit, undo and redo included, about 200 ms after the last
+    one; the new text replaces only the part that changed, so the scroll position and the
+    cursor stay where they were.
+  - **Editing:** the user types in the pane; nothing reaches the drawing until **Apply**
+    (the pane's button, or Ctrl/Cmd+Enter in the pane). Apply reads the text as an opened
+    `.svg` is read, through the core `drawingFromMarkup` (`io/svg-file.ts`): the markup is
+    parsed into the model, never put into the page. When its artwork still matches its
+    GladOffice model, the model is kept (animation and bones too); when the artwork was
+    edited, the artwork wins and is imported as any SVG, as **Open the markup instead**
+    does. The result replaces the drawing as ONE undoable step, in the same tab and file,
+    under the drawing's own name. Markup that does not parse changes nothing: the pane
+    shows the parser's message (the browser's own text) until the next Apply.
+  - **Unapplied edits:** while the pane's text differs from the drawing, the pane says
+    "Not applied" beside Apply and **Discard** (back to the drawing's markup), and edits on
+    the canvas do not overwrite it. Leaving Code mode keeps the pane and its text (with its
+    own undo history) for the tab's life, hidden; coming back shows it as it was. Typing
+    taken back to the shown text catches up with the drawing again. Each time the pane shows
+    the drawing (an edit followed, Apply, Discard) its own undo history starts again, so
+    undoing typing never puts pieces of two texts together. The draft is not part of the
+    document: Save writes the drawing, and closing the tab drops it (the simplest correct
+    behaviour: no extra dialog).
+  - **Keys:** in the pane Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y undo and redo the
+    typing, not the drawing; Escape (with the search panel closed) moves the focus to the
+    canvas. The pane is a labelled region ("Code"), after the canvas in the focus order.
+  - **Lazy:** the pane, its code field and CodeMirror load the first time Code mode is
+    entered (`codePane`, `src/lazy-parts.ts`), in no first open. The field comes from
+    Code & Text's entry (`@gladoffice/code`), so the pane loads Code & Text's own chunk and
+    CodeMirror is never split out of it: Code & Text's first open has no request more.
+    Offline before that chunk was cached, the pane says "The code editor could not be
+    loaded. Open Code mode again to try again." and entering Code mode again loads it anew
+    (`CodePane.offline.test.ts`). Strings are in the editor's dictionaries (`code.*`).
+  - Acceptance: `store/mode.test.ts`: `Code mode is Design with the pane, and Design or
+Animate leaves it`; `io/svg-markup.test.ts`: `markup round trip keeps the drawing`, `edited
+artwork wins over the model`, `invalid markup throws the parser's message`;
+    `components/CodePane/CodePane.test.ts`: `the pane shows what Save writes and follows an
+undo`, `Apply replaces the drawing in one undo step`, `invalid markup shows the error and
+changes nothing`, `unapplied edits are marked and kept across a canvas edit`, `typing taken
+back after a canvas edit catches up with the drawing`, `undo in the pane after Discard never
+mixes two texts`;
+    `e2e/web/svg-code-mode.spec.ts`: `Code mode shows the markup, Apply changes the drawing and
+Undo brings it back`.
 - **Loop** (play once): a **Loop** checkbox beside Duration and Frame rate in the
   timeline's settings, on by default. It is part of the document: undoable, saved in the
   metadata (File format, Loop or play once), set by the agent's `setTiming` op (`loop`).
@@ -957,6 +1033,11 @@ opening`).
     (`4foo`) is ignored with a warning, the inherited width kept (`io/svg-stroke-import.test.ts`:
     `a width in mm or pt is converted to user units`, `a percentage width is resolved
 against the viewport`).
+  - **Shape lengths:** a `<rect>`'s and an `<image>`'s `x`, `y`, `width` and `height`, a
+    `<circle>`'s or `<ellipse>`'s `cx`, `cy`, `r`, `rx`, `ry` and a `<line>`'s ends are read
+    the same way: a percentage of the viewport's width (x lengths), height (y lengths) or
+    normalised diagonal (`r`), so a `width="100%"` background stays full size
+    (`io/svg-import.test.ts` › `a shape sized in percent keeps the viewport's size`).
   - **Cascade** (every property the importer reads): presentation attribute < stylesheet
     rule < inline `style` < stylesheet `!important` < inline `!important`; in one block
     comments are dropped and of duplicates the last wins unless an earlier one is
@@ -1644,7 +1725,11 @@ the Motion menu does, and names the drawing's motions when refused`). On a rigge
     `lottieBatch` imports it before the ops run, as `traceBatch` traces (2026-12-07, parity
     audit S5; `importLottie replaces the drawing with a Lottie JSON or dotLottie file,
 keeping its name; later ops edit it`, `importLottie replaces the drawing with an attached
-Lottie file in one undo step`).
+Lottie file in one undo step`). `replaceMarkup {markup}` replaces the drawing with SVG
+    markup through the same `drawingFromMarkup` as Code mode's Apply (the drawing keeps its
+    name; the importer's notes are `svg_import` warnings; markup that does not parse is
+    rejected with the parser's message; `replaceMarkup replaces the drawing as Code mode's
+Apply does`, `replaceMarkup rejects markup that does not parse`).
 - **In the app:** `EditorHandle.agent` is the shared `AgentSurface` with the tools
   `svg_read`, `svg_apply` and `guide {topic}`. A batch of ops is ONE undo step through
   the editor's command history, like the user's own edits; the selection and playhead are

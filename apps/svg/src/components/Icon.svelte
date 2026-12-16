@@ -22,6 +22,7 @@
     | 'chevronDown'
     | 'chevronRight'
     | 'close'
+    | 'code'
     | 'distributeHorizontal'
     | 'distributeVertical'
     | 'ellipse'
@@ -37,6 +38,8 @@
     | 'lock'
     | 'loop'
     | 'minus'
+    | 'modeAnimate'
+    | 'modeDesign'
     | 'node'
     | 'path'
     | 'pause'
@@ -84,6 +87,7 @@
     group: lucide.Group,
     image: lucide.Image,
     foreign: lucide.Code,
+    code: lucide.CodeXml,
     eye: lucide.Eye,
     eyeOff: lucide.EyeOff,
     lock: lucide.Lock,
@@ -143,6 +147,16 @@
       r="1.8"
       fill="currentColor"
       stroke="none"
+    />
+  {:else if name === 'modeDesign'}<path d="M2 20Q12-4 22 20" /><path
+      d="M5.5 8H10M14 8h4.5"
+    /><circle cx="12" cy="8" r="2" /><circle cx="4" cy="8" r="1.5" /><circle
+      cx="20"
+      cy="8"
+      r="1.5"
+    />
+  {:else if name === 'modeAnimate'}<circle cx="16" cy="4.5" r="2" /><path
+      d="M15 8l-2 6M15 8l3.5 2.5M15 8l-3.5 1.5L10 12M13 14l3.5 2.5-1 4.5M13 14l-2.5 4-3 .5M2 8h4M1 12h4M2 16h3"
     />
   {/if}
 </svg>

@@ -104,6 +104,12 @@ export const Code: IconNode = [
   ['path', { d: 'm8 6-6 6 6 6' }],
 ]
 
+export const CodeXml: IconNode = [
+  ['path', { d: 'm18 16 4-4-4-4' }],
+  ['path', { d: 'm6 8-4 4 4 4' }],
+  ['path', { d: 'm14.5 4-5 16' }],
+]
+
 export const Eye: IconNode = [
   [
     'path',
