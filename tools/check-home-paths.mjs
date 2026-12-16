@@ -51,11 +51,12 @@ export function homePathsIn(line, allowed = PLACEHOLDERS) {
   return [...line.matchAll(HOME)].filter((m) => !allowed.has(m[1])).map((m) => m[0])
 }
 
-/** The line from which a Rust source holds its tests (`#[cfg(test)]`), else none. */
+/** The line from which a Rust source holds its test module (`#[cfg(test)]` on a `mod`), else none. */
 function rustTestsFrom(root, file) {
-  const at = readFileSync(join(root, file), 'utf8')
-    .split('\n')
-    .findIndex((line) => /^\s*#\[cfg\(test\)\]/.test(line))
+  const lines = readFileSync(join(root, file), 'utf8').split('\n')
+  const at = lines.findIndex(
+    (line, i) => /^\s*#\[cfg\(test\)\]/.test(line) && /^\s*(pub\s+)?mod\s/.test(lines[i + 1] ?? ''),
+  )
   return at < 0 ? Infinity : at + 1
 }
 

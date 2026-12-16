@@ -53,7 +53,7 @@ test('a placeholder account passes only where tests or quoted texts use one', ()
   // Rust keeps its tests in the source file, after #[cfg(test)]
   writeFileSync(
     join(root, 'src', 'lib.rs'),
-    'const DIR: &str = "/home/me/x";\n#[cfg(test)]\nmod tests {\n    const P: &str = "/home/me/a";\n}\n',
+    '#[cfg(test)]\nuse std::path::Path;\nconst DIR: &str = "/home/me/x";\n#[cfg(test)]\nmod tests {\n    const P: &str = "/home/me/a";\n}\n',
   )
   // an example in a third-party text quoted unchanged is allowed in that text only
   const example = 'OOo10x'
@@ -62,7 +62,7 @@ test('a placeholder account passes only where tests or quoted texts use one', ()
   git('add', '.')
   assert.deepEqual(check(root).sort(), [
     'notes.md:1: /home/tom',
-    'src/lib.rs:1: /home/me',
+    'src/lib.rs:3: /home/me',
     'src/paths.ts:1: /Users/sam',
     `tests/notices.test.ts:1: /home/${example}`,
   ])
