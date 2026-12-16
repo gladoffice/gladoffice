@@ -11,7 +11,15 @@ import {
   type ShapeElement,
 } from '@gladoffice/artboard/model'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { elementSpid, openPptx, type GroupElement as PptxGroup } from '@gladoffice/pptx-engine'
+import {
+  appendRawElements,
+  copySlide,
+  pasteSlide,
+  elementSpid,
+  openPptx,
+  savePptx,
+  type GroupElement as PptxGroup,
+} from '@gladoffice/pptx-engine'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 import { EMU_PER_PX } from '../src/units'
 
@@ -191,6 +199,247 @@ describe('connectors', () => {
       doc.pages[0]!.elements = doc.pages[0]!.elements.filter((e) => e.id !== b.id)
       const { bytes } = await savePptxOnto(doc, base)
       expect(await connection(bytes)).toEqual({ start: 'A:3', end: undefined })
+    })
+
+    it('when the shapes and the connector were grouped in the editor', async () => {
+      const { doc, base, a, b, line } = await glued()
+      // the editor's Group: the members move into a group, placed relative to its box
+      const members = [a, b, line]
+      const [x, y] = [100, 100]
+      const group: GroupElement = {
+        id: 'grp',
+        type: 'group',
+        x,
+        y,
+        width: 1000,
+        height: 600,
+        rotation: 0,
+        opacity: 1,
+        children: members.map((m) => ({ ...m, x: m.x - x, y: m.y - y })),
+      }
+      doc.pages[0]!.elements = [group]
+      const { bytes } = await savePptxOnto(doc, base)
+      const slide = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
+      const ids = new Set([...slide.matchAll(/<p:cNvPr\b[^>]*\bid="(\d+)"/g)].map((m) => m[1]))
+      const st = /<a:stCxn id="(\d+)" idx="3"\/>/.exec(slide)
+      const end = /<a:endCxn id="(\d+)" idx="1"\/>/.exec(slide)
+      expect(st && ids.has(st[1])).toBe(true)
+      expect(end && ids.has(end[1])).toBe(true)
+    })
+
+    it('when only one end shape was grouped with the connector', async () => {
+      const { doc, base, a, line } = await glued()
+      const [x, y] = [100, 100]
+      const group: GroupElement = {
+        id: 'grp',
+        type: 'group',
+        x,
+        y,
+        width: 800,
+        height: 500,
+        rotation: 0,
+        opacity: 1,
+        children: [a, line].map((m) => ({ ...m, x: m.x - x, y: m.y - y })),
+      }
+      doc.pages[0]!.elements = [
+        group,
+        ...doc.pages[0]!.elements.filter((e) => e !== a && e !== line),
+      ]
+      const { bytes } = await savePptxOnto(doc, base)
+      const slide = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
+      const ids = new Set([...slide.matchAll(/<p:cNvPr\b[^>]*\bid="(\d+)"/g)].map((m) => m[1]))
+      const st = /<a:stCxn id="(\d+)" idx="3"\/>/.exec(slide)
+      const end = /<a:endCxn id="(\d+)" idx="1"\/>/.exec(slide)
+      expect(st && ids.has(st[1])).toBe(true)
+      expect(end && ids.has(end[1])).toBe(true)
+    })
+
+    it('a slide that would be written as malformed XML stops the save', async () => {
+      const { base } = await glued()
+      const opened = await openPptx(base.bytes)
+      const slide = opened.deck.slides[0]!
+      slide.elements[0]!.anchor.originalXml = '<p:sp><p:nvSpPr></p:sp>'
+      slide.structureDirty = true
+      await expect(savePptx(opened)).rejects.toThrow(/damaged XML in ppt\/slides\/slide1\.xml/)
+    })
+
+    it('a slide rewritten before the save as malformed XML stops the save', async () => {
+      const { base } = await glued()
+      const opened = await openPptx(base.bytes)
+      appendRawElements(opened, 0, ['<p:sp><p:nvSpPr></p:spPr></p:sp>'])
+      await expect(savePptx(opened)).rejects.toThrow(/damaged XML in ppt\/slides\/slide1\.xml/)
+    })
+
+    it('a slide pasted as malformed XML stops the save', async () => {
+      const { base } = await glued()
+      const opened = await openPptx(base.bytes)
+      const bundle = copySlide(opened, 0)!
+      pasteSlide(opened, 0, {
+        ...bundle,
+        slideXml: bundle.slideXml.replace(
+          '</p:spTree>',
+          '<p:sp><p:nvSpPr></p:spPr></p:sp></p:spTree>',
+        ),
+      })
+      await expect(savePptx(opened)).rejects.toThrow(/damaged XML in ppt\/slides\/slide2\.xml/)
+    })
+
+    it('a connector glued to a group with a hidden shape is not glued to the other', async () => {
+      const { doc, base, a, b, line } = await glued()
+      const group: GroupElement = {
+        id: 'pair',
+        type: 'group',
+        x: 100,
+        y: 100,
+        width: 1000,
+        height: 600,
+        rotation: 0,
+        opacity: 1,
+        children: [a, { ...b, hidden: true }].map((m) => ({ ...m, x: m.x - 100, y: m.y - 100 })),
+      }
+      line.connector = { kind: 'elbow', end: { id: 'pair', site: 1 } }
+      doc.pages[0]!.elements = [group, line]
+      const { bytes } = await savePptxOnto(doc, base)
+      const slide = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
+      expect(slide).not.toMatch(/<a:endCxn\b/)
+    })
+
+    it('a connector glued to a group is not glued to one of its shapes', async () => {
+      const { doc, base, a, b, line } = await glued()
+      // a and b side by side in a group; the connector's end names the group
+      const group: GroupElement = {
+        id: 'pair',
+        type: 'group',
+        x: 100,
+        y: 100,
+        width: 1000,
+        height: 600,
+        rotation: 0,
+        opacity: 1,
+        children: [a, b].map((m) => ({ ...m, x: m.x - 100, y: m.y - 100 })),
+      }
+      line.connector = { kind: 'elbow', end: { id: 'pair', site: 1 } }
+      doc.pages[0]!.elements = [group, line]
+      const { bytes } = await savePptxOnto(doc, base)
+      const slide = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
+      const shapeIds = [
+        ...slide.matchAll(/<p:sp>\s*<p:nvSpPr>\s*<p:cNvPr\b[^>]*\bid="(\d+)"/g),
+      ].map((m) => m[1])
+      const end = /<a:endCxn id="(\d+)"/.exec(slide)?.[1]
+      expect(end === undefined || !shapeIds.includes(end)).toBe(true)
+    })
+
+    /** the glued deck with shape A and the connector in a group, shape B outside it; the
+     * connector's endCxn as `endCxn` spells it */
+    async function groupedWithOneEnd(endCxn: (id: string) => string) {
+      const exported = await glued()
+      const zip = unzipSync(exported.base.bytes)
+      const path = 'ppt/slides/slide1.xml'
+      const xml = strFromU8(zip[path]!)
+      const [aXml, bXml] = xml.match(/<p:sp>[\s\S]*?<\/p:sp>/g)!
+      const lineXml = xml
+        .match(/<p:cxnSp>[\s\S]*?<\/p:cxnSp>/)![0]
+        .replace(/<a:endCxn\b[^>]*\bid="(\d+)"[^>]*\/>/, (_m, id: string) => endCxn(id))
+      const [cx, cy] = [1920 * EMU_PER_PX, 1080 * EMU_PER_PX]
+      const box = `<a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/>`
+      const first = xml.indexOf('<p:sp>')
+      const last = xml.lastIndexOf('</p:cxnSp>') + '</p:cxnSp>'.length
+      zip[path] = strToU8(
+        xml.slice(0, first) +
+          '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="100" name="Group"/><p:cNvGrpSpPr/><p:nvPr/>' +
+          `</p:nvGrpSpPr><p:grpSpPr><a:xfrm>${box}${box.replace('off', 'chOff').replace('ext', 'chExt')}` +
+          `</a:xfrm></p:grpSpPr>${aXml}${lineXml}</p:grpSp>${bXml}` +
+          xml.slice(last),
+      )
+      const bytes = zipSync(zip)
+      const { doc, source } = await importPptx(bytes)
+      const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+      const group = doc.pages[0]!.elements.find((e) => e.type === 'group') as GroupElement
+      ;(group.children.find((c) => c.type === 'line') as LineElement).stroke = '#0000ff'
+      const saved = strFromU8(unzipSync((await savePptxOnto(doc, base)).bytes)[path]!)
+      const bId = /<p:cNvPr\b[^>]*\bid="(\d+)"/.exec(bXml)![1]
+      return { saved, bId }
+    }
+
+    it('recolouring a grouped connector keeps its end on a shape outside the group', async () => {
+      const { saved, bId } = await groupedWithOneEnd((id) => `<a:endCxn id="${id}" idx="1"/>`)
+      expect(saved).toMatch(new RegExp(`<a:endCxn\\b[^>]*\\bid=["']${bId}["']`))
+      expect(saved).toMatch(/<a:stCxn\b/)
+    })
+
+    it('a grouped connector glued again to another top-level shape takes the new shape', async () => {
+      const exported = await glued()
+      const zip = unzipSync(exported.base.bytes)
+      const path = 'ppt/slides/slide1.xml'
+      const xml = strFromU8(zip[path]!)
+      const [aXml, bXml] = xml.match(/<p:sp>[\s\S]*?<\/p:sp>/g)!
+      const lineXml = xml.match(/<p:cxnSp>[\s\S]*?<\/p:cxnSp>/)![0]
+      // a small shape S shares the group with the connector; A and B stay outside it
+      const sXml = aXml!
+        .replace(/(<p:cNvPr\b[^>]*\bid=")\d+"/, '$150"')
+        .replace(/name="[^"]*"/, 'name="S"')
+      const [cx, cy] = [1920 * EMU_PER_PX, 1080 * EMU_PER_PX]
+      const box = `<a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/>`
+      const first = xml.indexOf('<p:sp>')
+      const last = xml.lastIndexOf('</p:cxnSp>') + '</p:cxnSp>'.length
+      zip[path] = strToU8(
+        xml.slice(0, first) +
+          `${aXml}${bXml}` +
+          '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="100" name="Group"/><p:cNvGrpSpPr/><p:nvPr/>' +
+          `</p:nvGrpSpPr><p:grpSpPr><a:xfrm>${box}${box.replace('off', 'chOff').replace('ext', 'chExt')}` +
+          `</a:xfrm></p:grpSpPr>${lineXml}${sXml}</p:grpSp>` +
+          xml.slice(last),
+      )
+      const bytes = zipSync(zip)
+      const { doc, source } = await importPptx(bytes)
+      const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+      const shapes = doc.pages[0]!.elements.filter((e) => e.type === 'shape')
+      const group = doc.pages[0]!.elements.find((e) => e.type === 'group') as GroupElement
+      const line = group.children.find((c) => c.type === 'line') as LineElement
+      // its end, glued to B, goes to A now
+      line.connector = {
+        ...(line.connector ?? { kind: 'elbow' }),
+        end: { id: shapes[0]!.id, site: 1 },
+      }
+      line.stroke = '#0000ff'
+      const saved = strFromU8(unzipSync((await savePptxOnto(doc, base)).bytes)[path]!)
+      const aId = /<p:cNvPr\b[^>]*\bid="(\d+)"/.exec(aXml!)![1]
+      expect(saved).toMatch(new RegExp(`<a:endCxn\\b[^>]*\\bid=["']${aId}["']`))
+    })
+
+    it('recolouring a grouped connector reads its glue in any attribute order and quotes', async () => {
+      const { saved, bId } = await groupedWithOneEnd((id) => `<a:endCxn idx='1' id='${id}'/>`)
+      expect(saved).toMatch(new RegExp(`<a:endCxn\\b[^>]*\\bid=["']${bId}["']`))
+    })
+
+    it('recolouring a connector inside a group keeps its glue', async () => {
+      const exported = await glued()
+      const zip = unzipSync(exported.base.bytes)
+      const path = 'ppt/slides/slide1.xml'
+      const xml = strFromU8(zip[path]!)
+      const [cx, cy] = [1920 * EMU_PER_PX, 1080 * EMU_PER_PX]
+      const box = `<a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/>`
+      const first = xml.indexOf('<p:sp>')
+      const last = xml.lastIndexOf('</p:cxnSp>') + '</p:cxnSp>'.length
+      zip[path] = strToU8(
+        xml.slice(0, first) +
+          '<p:grpSp><p:nvGrpSpPr><p:cNvPr id="100" name="Group"/><p:cNvGrpSpPr/><p:nvPr/>' +
+          `</p:nvGrpSpPr><p:grpSpPr><a:xfrm>${box}${box.replace('off', 'chOff').replace('ext', 'chExt')}` +
+          `</a:xfrm></p:grpSpPr>${xml.slice(first, last)}</p:grpSp>` +
+          xml.slice(last),
+      )
+      const bytes = zipSync(zip)
+      const { doc, source } = await importPptx(bytes)
+      const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+      const group = doc.pages[0]!.elements[0] as GroupElement
+      ;(group.children[2] as LineElement).stroke = '#0000ff'
+      const saved = (await savePptxOnto(doc, base)).bytes
+      const live = (await openPptx(saved)).deck.slides[0]!.elements[0] as PptxGroup
+      const [sa, sb, connector] = live.children
+      expect(connector!.connection).toEqual({
+        start: { id: Number(sa!.nvId), idx: 3 },
+        end: { id: Number(sb!.nvId), idx: 1 },
+      })
     })
 
     it('inside a group, when a shape it is glued to changed', async () => {

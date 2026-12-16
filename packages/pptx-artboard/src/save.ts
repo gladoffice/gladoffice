@@ -25,6 +25,7 @@ import {
   background,
   backgroundImage,
   exportPptx,
+  glue,
   loadDataUrl,
   writeElements,
   writeLinks,
@@ -168,7 +169,22 @@ export async function savePptxOnto(
       const live = findBySpid(opened, index, spid)
       const done =
         live?.type === 'group' &&
-        (await patchGroup(opened, index, doc, el, was, live, from.children ?? {}, load, notice))
+        (await patchGroup(
+          opened,
+          index,
+          doc,
+          el,
+          was,
+          live,
+          from.children ?? {},
+          load,
+          notice,
+          // a slide shape outside the group that a connector inside it names (one shape)
+          (id) => {
+            const shapes = from.elements[id]
+            return Array.isArray(shapes) && shapes.length === 1 ? shapes[0] : undefined
+          },
+        ))
       if (!done) return false
       Object.assign(children, done.ids)
       // a child written again has a new shape id: the timing follows it
@@ -320,6 +336,22 @@ export async function savePptxOnto(
       rewritten.push(...written)
       replaced = true
     }
+    // connectors written again glue to shapes written in another element (a group's
+    // connector to a shape outside it) or kept as they were; a group, however many of its
+    // shapes are written, or an element written as several shapes has no one shape to glue to
+    const groups = new Set<string>()
+    const findGroups = (els: CanvasElement[]) => {
+      for (const e of els)
+        if (e.type === 'group') {
+          groups.add(e.id)
+          findGroups(e.children)
+        }
+    }
+    findGroups(page.elements)
+    glue(opened.deck.slides[index]!, rewritten, (id) => {
+      const shapes = groups.has(id) ? undefined : (children[id] ?? map[id])
+      return Array.isArray(shapes) && shapes.length === 1 ? shapes[0] : undefined
+    })
     rebindConnectors(opened.deck.slides[index]!, page, from, map, children, rewritten)
     if (
       !same(page.background, old.background) ||
