@@ -2481,7 +2481,9 @@ on-use parts, not Slides'`, `apps/web/tests/prefetch.test.ts`).
       preload leaves it until an opening fetches it or the browser's `online` event
       (coordinator decision, 2026-12-05; build 25: offline, one chunk was requested 8,754
       times in 20 s; `offline, the idle preload asks for each file at most 3 times in 60 s,
-then again once online`, `apps/web/tests/prefetch.test.ts`).
+then again once online`, `apps/web/tests/prefetch.test.ts`). The `online` event also asks
+      again for the preload list itself when its request failed (`a preload list that
+failed offline is asked for again once online`).
   - Opening an editor (a card, a file, a drop, a `/new` link, a restored tab) downloads
     the files its opening needs (Opening, Download progress). Once that editor has
     mounted, it fetches while idle, on any connection, its likely parts: what it is
