@@ -527,9 +527,12 @@ asked for while the window waits for a pending version asks nothing more`.
 ### The quick bar window
 
 The quick bar (desktop.md, Quick bar; `electron/quickbar.ts`) is a second `BrowserWindow` on
-`app://gladoffice/quickbar.html`, with the main window's web preferences (sandbox, context
+`app://gladoffice/?quickbar`, with the main window's web preferences (sandbox, context
 isolation, no Node) and the default session, so every rule above (origins, headers, the
-request guard, navigation, permissions, downloads) holds for it too. It is made on first use
+request guard, navigation, permissions, downloads) holds for it too. It is the shell's page:
+`main.ts` sees `?quickbar` before the shell starts and loads the bar instead. A page of its own
+would be a second build entry, which splits the shell's chunks and put the shell's initial
+JavaScript over its 150 KB (2026-12-15). It is made on first use
 and hidden by Esc; when the main window closes it is destroyed with it, so the app quits as
 before, and when the app runs for the bar alone, closing the bar quits it.
 

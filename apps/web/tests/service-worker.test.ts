@@ -101,7 +101,7 @@ it('Reload on an update another window already applied reloads at once', async (
 })
 
 it("an editor frame names the shell's entry script under the web app's worker only", async () => {
-  const { editorPageUrl } = await import('../src/page-editors')
+  const { editorPageUrl } = await import('../src/editor-page-url')
   const script = document.createElement('script')
   script.type = 'module'
   script.src = new URL('assets/home-AbC123.js', document.baseURI).href

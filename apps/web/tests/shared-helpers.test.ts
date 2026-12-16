@@ -547,35 +547,38 @@ describe("PDF's idle part", () => {
     }
   })
 
-  it('the shell modules the quick bar page shares stay one shell-core chunk', () => {
-    // left to Rollup, the quick bar's entry split them into six chunks: the shell's initial
-    // JavaScript went over its 150 KB (155,573 B)
-    for (const file of [
-      'apps/web/src/language.ts',
-      'apps/web/src/protocol.ts',
-      'apps/web/src/shell-registry.ts',
-      'apps/web/src/agent-endpoint.ts',
-      'apps/web/src/save-format-label.ts',
-      'apps/web/src/settings/stored-keys.ts',
-      'apps/web/src/templates.ts',
-      'apps/web/src/page-editors.ts',
-      'packages/platform/src/library-insert.ts',
-      'packages/ui/src/region-keys.ts',
-    ]) {
-      expect(readFileSync(resolve(repo, file), 'utf8')).toBeTruthy()
-      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('shell-core')
-    }
-    // zod's switch must run before any editor module: never with shell-core, which imports the
-    // shell's dictionary; with the import-free site links, as before the quick bar
-    expect(sharedLibraryChunk('/repo/apps/web/src/zod-jitless.ts')).toBe('site-links')
-    expect(sharedLibraryChunk('/repo/apps/web/src/site-links.ts')).toBe('site-links')
-    // the quick bar's recent files: desktop only, so out of the shell's entry
+  it('the quick bar is the shell page with ?quickbar, never a build entry of its own', () => {
+    // as quickbar.html, a second entry split the shell's chunks: the shell's initial JavaScript
+    // went over its 150 KB (155,573 B)
+    const vite = readFileSync(resolve(repo, 'apps/web/vite.config.ts'), 'utf8')
+    expect(vite).not.toMatch(/quickbar/)
     const main = readFileSync(resolve(repo, 'apps/web/src/main.ts'), 'utf8')
+    // imported from a module without a top-level await: Rollup counts every dynamic import of a
+    // module with one (main.ts) as awaited, and splits the shell's chunks for it
+    // and the shell's start is skipped, never held by an await: the bar's chunks import from the
+    // shell's entry chunk, which would then never finish evaluating
+    expect(main).toMatch(/has\('quickbar'\)\) void loadQuickBar\(\)\nelse \{/)
+    expect(main).not.toMatch(/new Promise<never>/)
+    expect(main).not.toMatch(/import\('\.\/quickbar\//)
+    const load = readFileSync(resolve(repo, 'apps/web/src/quickbar/load.ts'), 'utf8')
+    expect(load).toMatch(/import\('\.\/main'\)/)
+    expect(load).not.toMatch(/^\s*await\b/m)
+    // the quick bar's recent files, the Region and the update checks: desktop only, so out of
+    // the shell's entry, in a chunk only the shell's page imports
     expect(main).toMatch(/import\('\.\/lib\/desktop-startup'\)/)
-    expect(main).not.toMatch(/onQuickBarOpenRecent|system_region/)
+    expect(main).not.toMatch(/onQuickBarOpenRecent|system_region|followUpdates/)
+    expect(sharedLibraryChunk('/repo/apps/web/src/lib/desktop-startup.ts')).toBeUndefined()
+    // nothing from the shell's entry chunk, which Rollup would cut out into a chunk of its own
+    const startup = readFileSync(resolve(repo, 'apps/web/src/lib/desktop-startup.ts'), 'utf8')
+    expect(startup).not.toMatch(/^import (?!type )[^\n]*'\.\/update-prompts\.svelte'/m)
+    // the hidden editor frames take the editor page alone: the page editors' loaders from there
+    // cut page-editors out of the shell's entry
+    const hidden = readFileSync(resolve(repo, 'apps/web/src/hidden-editor.ts'), 'utf8')
+    expect(hidden).not.toMatch(/^import (?!type )[^\n]*'\.\/page-editors'/m)
+    // the service worker loads after the first paint with the clicks rule, never in the entry
+    expect(sharedLibraryChunk('/repo/apps/web/src/service-worker.ts')).toBe('middle-click')
+    expect(main).not.toMatch(/^import [^\n]*'\.\/service-worker'/m)
     // the close guards unsaved work: registered at once, never after a lazy load
     expect(main).toMatch(/void onWindowCloseRequested\(/)
-    for (const file of ['workspace/close-window', 'desktop-startup'])
-      expect(sharedLibraryChunk(`/repo/apps/web/src/lib/${file}.ts`)).toBe('git-folder')
   })
 })

@@ -606,6 +606,8 @@ describe('site pages', () => {
     expect(shown('', { 'gladoffice.ui.language': 'zh' })).toBe(false)
     expect(shown('', { 'gladoffice-lang': 'fr' })).toBe(false)
     expect(shown('?lang=de')).toBe(false)
+    // the desktop quick bar's window is this page too (desktop-electron.md, The quick bar window)
+    expect(shown('?quickbar')).toBe(false)
     expect(shown('#/convert')).toBe(false)
     expect(shown('', { 'gladoffice.home.heading': 'hidden' })).toBe(false)
     expect(shown('', { 'gladoffice-home-heading': 'hidden' })).toBe(false)
