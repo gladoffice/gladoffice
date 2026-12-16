@@ -9,6 +9,7 @@ import type { Plugin } from 'vite'
 import type { OutputChunk } from 'rollup'
 import { findSourceChunk } from './chunk-graph'
 import { serviceWorkerSource } from './service-worker'
+import { libraryFolder } from './template-site'
 import { converterFolders } from './convert-files'
 import { aacCode, modelCode, writeOfflinePlan } from './offline-plan'
 import { chunksFor, walk } from './bundle-files'
@@ -222,6 +223,7 @@ export function staticOutput(): Plugin {
               folder: files.folder(),
             })),
           },
+          libraryFolder(resolve(repoRoot, 'packages/templates')),
         ),
       )
       // measured only: Cloudflare Pages compresses responses itself, and compressed copies

@@ -21,10 +21,11 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { readSiteWorkers } from '../../apps/web/config/site-workers.ts'
+import { readSiteWorkers, workerFor } from '../../apps/web/config/site-workers.ts'
 import {
   DEPLOYED_FOLDERS,
   MANIFEST_NAME,
+  SECTIONS,
   SITES,
   carryOver,
   checkManifest,
@@ -290,6 +291,89 @@ test('a site does not serve _headers and _redirects', async () => {
   assert.deepEqual(requests.map((r) => r.url).sort(), Object.keys(site).sort())
 })
 
+/**
+ * gladoffice.com as the four Workers serve it: the route of each wrangler file picks the
+ * folder, `html_handling` "auto-trailing-slash" maps `/a` to `a.html` and `/a/` to
+ * `a/index.html` (a `.html` address is redirected there, and fetch follows), and a missing
+ * path answers the folder's nearest `404.html` with status 404. `files` maps
+ * `<folder>/<path>` to its body.
+ */
+function workersFetch(files, requests = []) {
+  const workers = readSiteWorkers(ROOT)
+  return async (url, init) => {
+    requests.push({ url, init })
+    const { pathname } = new URL(url)
+    const worker = workerFor(decodeURIComponent(pathname), workers)
+    if (!worker) return new Response('no route', { status: 522 })
+    const folder = worker.directory
+    const path = decodeURIComponent(pathname)
+      .slice(1)
+      .replace(/\.html$/, '')
+    for (const candidate of path === '' || path.endsWith('/')
+      ? [`${path}index.html`]
+      : [path, `${path}.html`, `${path}/index.html`]) {
+      const body = files[`${folder}/${candidate}`]
+      if (body !== undefined) return new Response(body, { status: 200 })
+    }
+    const parts = path.split('/')
+    for (let n = parts.length - 1; n >= 0; n--) {
+      const page = files[`${folder}/${[...parts.slice(0, n), '404.html'].join('/')}`]
+      if (page !== undefined) return new Response(page, { status: 404 })
+    }
+    return new Response('', { status: 404 })
+  }
+}
+
+test("a section Worker's pages are read on its own routes and its not-found page through a missing path", async () => {
+  const files = {
+    'dist/index.html': 'home',
+    'dist/404.html': 'app not found',
+    'dist/about.html': 'about',
+    'dist-help/help.html': 'help',
+    'dist-help/de/help.html': 'hilfe',
+    'dist-help/help/apps.html': 'apps',
+    'dist-help/404.html': 'help not found',
+    'dist-help/sitemap-help-en.xml': '<urlset/>',
+    'dist-docs/docs.html': 'docs',
+    'dist-docs/docs/mcp.html': 'mcp',
+    'dist-docs/404.html': 'docs not found',
+    'dist-styles/styles/index.html': 'styles',
+    'dist-styles/zh-TW/styles/index.html': 'styles zh-TW',
+    'dist-styles/styles/404.html': 'styles not found',
+    'dist-styles/styles/_astro/a.css': 'css',
+  }
+  const entries = Object.entries(files)
+    .map(([path, body]) => entryOf(path, body))
+    .sort((a, b) => Buffer.compare(Buffer.from(a.path), Buffer.from(b.path)))
+  const requests = []
+  const report = await checkManifest(entries, 'https://gladoffice.com/', {
+    fetch: workersFetch(files, requests),
+    retryDelayMs: 0,
+  })
+  assert.deepEqual(report.problems, [])
+  assert.equal(report.checked, entries.length)
+  const asked = requests.map((r) => new URL(r.url).pathname)
+  assert.ok(asked.includes('/help') && asked.includes('/de/help') && asked.includes('/docs'))
+  assert.ok(!asked.some((path) => /^\/(?:[a-z]{2}\/)?(?:help|docs)\.html$/.test(path)), asked)
+  assert.ok(asked.some((path) => /^\/help\/./.test(path) && !path.endsWith('.html')))
+
+  // a not-found page that the Worker does not serve, and a page no route of its Worker takes
+  const wrong = await checkManifest(
+    [
+      ...entries.filter((e) => e.path !== 'dist-help/404.html'),
+      entryOf('dist-help/404.html', 'an older not-found page'),
+      entryOf('dist-help/stray.html', 'stray'),
+    ].sort((a, b) => Buffer.compare(Buffer.from(a.path), Buffer.from(b.path))),
+    'https://gladoffice.com/',
+    { fetch: workersFetch({ ...files, 'dist-help/stray.html': 'stray' }), retryDelayMs: 0 },
+  )
+  assert.deepEqual(
+    wrong.problems.map((p) => `${p.kind} ${p.path}`),
+    ['differs dist-help/404.html', 'error dist-help/stray.html'],
+  )
+  assert.match(wrong.problems[1].detail, /route/)
+})
+
 test('a known site names its folders, an unknown one needs --folder', async () => {
   const entries = [
     entryOf('dist/index.html', 'home'),
@@ -301,9 +385,9 @@ test('a known site names its folders, an unknown one needs --folder', async () =
   const requests = []
   const site = {
     'https://gladoffice.com/index.html': 'home',
-    'https://gladoffice.com/styles/index.html': 'styles',
-    'https://gladoffice.com/help.html': 'help',
-    'https://gladoffice.com/docs.html': 'docs',
+    'https://gladoffice.com/styles/': 'styles',
+    'https://gladoffice.com/help': 'help',
+    'https://gladoffice.com/docs': 'docs',
   }
   const main = await checkManifest(entries, 'https://gladoffice.com/', {
     fetch: fakeFetch(site, requests),
@@ -398,6 +482,71 @@ test("the previous release's pages that the new build does not write are carried
   )
 })
 
+test("a carried page keeps its own header rules, from the previous release's content-named page-headers file checked against its manifest", async () => {
+  const rules = JSON.stringify({
+    'show.a.html': ['! Content-Security-Policy', 'Content-Security-Policy: old a'],
+    'show.b.html': ['! Content-Security-Policy', 'Content-Security-Policy: framed b'],
+  })
+  const entries = () =>
+    [...previousEntries(), entryOf('dist-usercontent/page-headers.0ld.json', rules)].sort((a, b) =>
+      Buffer.compare(Buffer.from(a.path), Buffer.from(b.path)),
+    )
+  // after a deploy that stopped once this folder was up, the site holds both lists, so the
+  // retry still finds the previous release's (the live check of that deploy never passed)
+  const site = {
+    [`${USER}show.b.html`]: 'page b',
+    [`${USER}embed.c.html`]: 'page c',
+    [`${USER}sub/present.d.html`]: 'page d',
+    [`${USER}page-headers.0ld.json`]: rules,
+    [`${USER}page-headers.new.json`]: '{}',
+  }
+  const files = {
+    'dist-usercontent/show.a.html': 'page a, this build',
+    'dist-usercontent/page-headers.new.json': '{}',
+    'dist-usercontent/_headers': '/*\n  X: new\n',
+  }
+  await withFiles(files, async (root) => {
+    const report = await carryOver(entries(), 'dist-usercontent', root, {
+      from: USER,
+      fetch: fakeFetch(site),
+    })
+    // the pages and the list of their rules, which stays on the site for the next retry
+    assert.ok(report.carried.includes('dist-usercontent/page-headers.0ld.json'))
+    assert.equal(report.carried.length, 4)
+    assert.equal(
+      readFileSync(join(root, 'dist-usercontent', '_headers'), 'utf8'),
+      '/*\n  X: new\n/show.b.html\n  ! Content-Security-Policy\n  Content-Security-Policy: framed b\n',
+    )
+    assert.equal(
+      readFileSync(join(root, 'dist-usercontent', 'page-headers.new.json'), 'utf8'),
+      '{}',
+    )
+  })
+  // unchanged rules: the new build wrote the same file, which is read from the folder
+  await withFiles({ ...files, 'dist-usercontent/page-headers.0ld.json': rules }, async (root) => {
+    const { [`${USER}page-headers.0ld.json`]: _, ...rest } = site
+    await carryOver(entries(), 'dist-usercontent', root, { from: USER, fetch: fakeFetch(rest) })
+    assert.match(readFileSync(join(root, 'dist-usercontent', '_headers'), 'utf8'), /framed b/)
+  })
+  // rules that are not the attested ones, or gone from the site: nothing is written
+  for (const answer of ['{"show.b.html":["X: 1"]}', undefined])
+    await withFiles(files, async (root) => {
+      await assert.rejects(
+        carryOver(entries(), 'dist-usercontent', root, {
+          from: USER,
+          fetch: fakeFetch({ ...site, [`${USER}page-headers.0ld.json`]: answer }),
+          retryDelayMs: 0,
+        }),
+        /page-headers\.0ld\.json/,
+      )
+      assert.deepEqual(readdirSync(join(root, 'dist-usercontent')).sort(), [
+        '_headers',
+        'page-headers.new.json',
+        'show.a.html',
+      ])
+    })
+})
+
 test('a page that differs from the previous manifest or cannot be read is not carried over, and nothing is written', async () => {
   await withFiles({ 'dist-usercontent/show.a.html': 'page a, this build' }, async (root) => {
     const options = (site) => ({ from: USER, fetch: fakeFetch(site), retryDelayMs: 0 })
@@ -488,8 +637,25 @@ test("the tool's table of deployed folders is the runbook's and the Workers'", (
   const documented = Object.fromEntries(rows.map((row) => [row[1], `https://${row[2]}/`]))
   assert.deepEqual(SITES, documented)
   assert.deepEqual(DEPLOYED_FOLDERS, Object.keys(SITES))
-  for (const worker of readSiteWorkers(ROOT))
+  for (const worker of readSiteWorkers(ROOT)) {
     assert.equal(SITES[worker.directory], 'https://gladoffice.com/')
+    // the tool's own copy of the section Workers (it imports nothing of the repository)
+    if (worker.site === 'app') assert.equal(SECTIONS[worker.directory], undefined)
+    else {
+      assert.equal(SECTIONS[worker.directory], worker.site)
+      // the route shapes the tool assumes for a section
+      const s = worker.site
+      for (const route of worker.routes)
+        assert.match(
+          route,
+          new RegExp(
+            `^gladoffice\\.com/(?:sitemap-${s}-\\*|(?:[a-z]{2}(?:-[A-Z]{2})?/)?${s}(?:/\\*)?)$`,
+          ),
+          worker.config,
+        )
+    }
+  }
+  assert.equal(Object.keys(SECTIONS).length, 3)
   assert.equal(MANIFEST_NAME, 'gladoffice-web-manifest.txt')
 })
 

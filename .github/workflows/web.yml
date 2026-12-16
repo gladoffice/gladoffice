@@ -47,6 +47,7 @@ jobs:
           name: web-dist
           path: |
             dist
+            dist-usercontent
             apps/sheets/fixtures/generated
           include-hidden-files: true
           # mostly WebP, WOFF2 and minified code
@@ -82,7 +83,7 @@ jobs:
           PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-report
         run: |
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
-          for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           bunx playwright test -c e2e/web/playwright.config.ts --project=chromium \
             --shard=${{ matrix.shard }}/${{ env.SHARDS }} --reporter=list,blob
       - name: Shard report

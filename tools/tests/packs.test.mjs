@@ -18,6 +18,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import fs from 'node:fs'
+import { once } from 'node:events'
 import { createServer } from 'node:http'
 import { syncBuiltinESMExports } from 'node:module'
 import { homedir, tmpdir } from 'node:os'
@@ -324,6 +325,88 @@ describe('fetching', () => {
     })
     assert.deepEqual(models, { packs: 1, files: 2, unpublished: [] })
     assert.equal(readFileSync(join(sparse, `${MODELS}models/a.glb`), 'utf8'), 'glb')
+
+    // a published optional pack that fails to arrive is an error, never "not published yet":
+    // a release build would ship without its feature
+    const broken = temp()
+    mkdirSync(join(broken, 'assets-1'), { recursive: true })
+    for (const name of ['img-1-01.tar', 'fonts-1-01.tar'])
+      copyFileSync(join(release, 'assets-1', name), join(broken, 'assets-1', name))
+    writeFileSync(join(broken, 'assets-1', 'models-1-01.tar'), 'cut short')
+    const again = tree({})
+    writeLock(again, lock)
+    await assert.rejects(
+      fetchPacks(again, lock, { source: broken, cacheDir: temp() }),
+      /models-1-01\.tar does not match packs\.json/,
+    )
+  })
+
+  test('over HTTP only a 404 means not published yet; a server error or a dropped download fails', async () => {
+    const MODELS = 'packages/model-library/files/'
+    const root = tree({ ...FILES, [`${MODELS}models/a.glb`]: 'glb' })
+    const lock = readLock(root)
+    const release = temp()
+    pack(root, lock, { outDir: release, tag: 'assets-1' })
+    const serve = (models) =>
+      createServer((request, response) => {
+        const name = request.url.split('/').at(-1)
+        if (name === 'models-1-01.tar') {
+          response.writeHead(models)
+          return response.end()
+        }
+        response.end(readFileSync(join(release, 'assets-1', name)))
+      })
+    for (const [status, unpublished] of [
+      [404, true],
+      [503, false],
+    ]) {
+      const server = serve(status).listen(0, '127.0.0.1')
+      await once(server, 'listening')
+      try {
+        const clone = tree({})
+        writeLock(clone, lock)
+        const run = fetchPacks(clone, lock, {
+          source: `http://127.0.0.1:${server.address().port}`,
+          cacheDir: temp(),
+        })
+        if (unpublished) assert.deepEqual((await run).unpublished, ['models-1-01.tar'])
+        else await assert.rejects(run, /HTTP 503/)
+      } finally {
+        server.close()
+      }
+    }
+  })
+
+  test('an optional pack the release API lists is published: a 404 on its download fails', async () => {
+    const MODELS = 'packages/model-library/files/'
+    const root = tree({ ...FILES, [`${MODELS}models/a.glb`]: 'glb' })
+    const lock = readLock(root)
+    const release = temp()
+    pack(root, lock, { outDir: release, tag: 'assets-1' })
+    const assets = ['img-1-01.tar', 'fonts-1-01.tar', 'models-1-01.tar']
+    const fetchMock = mock.method(globalThis, 'fetch', async (url) => {
+      if (String(url).startsWith('https://api.github.com/'))
+        return Response.json({
+          assets: assets.map((name) => ({ name, url: `https://api.example/assets/${name}` })),
+        })
+      const name = String(url).split('/').at(-1)
+      if (name === 'models-1-01.tar') return new Response('Not Found', { status: 404 })
+      return new Response(readFileSync(join(release, 'assets-1', name)))
+    })
+    try {
+      const clone = tree({})
+      writeLock(clone, lock)
+      await assert.rejects(
+        fetchPacks(clone, lock, {
+          source: `https://github.com/${lock.repo}/releases/download`,
+          token: 'test-token',
+          cacheDir: temp(),
+        }),
+        /models-1-01\.tar: HTTP 404/,
+      )
+    } finally {
+      fetchMock.mock.restore()
+    }
   })
 
   test('keeps a file edited locally unless asked to replace it', async () => {

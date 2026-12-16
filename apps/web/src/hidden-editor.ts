@@ -25,6 +25,7 @@ import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import type { Lang } from '@gladoffice/i18n'
 import { editorControlFor } from './agent-endpoint'
 import { captureEditor } from './capture-editor'
+import { editorPageUrl } from './page-editors'
 import type { EditorToShell, ShellToEditor } from './protocol'
 
 interface EditorModule {
@@ -336,7 +337,7 @@ function mountIsland(
     )
   }
   window.addEventListener('message', onReady)
-  frame.src = new URL('editor.html', document.baseURI).href
+  frame.src = editorPageUrl()
   append(frame)
   return {
     mounted,

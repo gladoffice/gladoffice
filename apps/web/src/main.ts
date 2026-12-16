@@ -219,11 +219,15 @@ if (
 
 // A window opened before a release asks for lazy chunks the release removed
 // (docs/spec/architecture.md, A release removes the previous release's lazy chunks).
-const reloadForNewRelease = () =>
+// The recovery copies come after the worker's takeover, so they hold edits made meanwhile.
+const reloadNow = () =>
   void prepareReload()
-    .then(() => takeNewestWorker())
     .catch(() => undefined)
     .then(() => location.reload())
+const reloadForNewRelease = () =>
+  void takeNewestWorker()
+    .catch(() => undefined)
+    .then(reloadNow)
 const onStaleChunk = staleChunkHandler({
   build: `${version} ${new URL(import.meta.url).pathname}`,
   storage: sessionStore(),
@@ -236,7 +240,8 @@ const onStaleChunk = staleChunkHandler({
         answer.ok ? answer.text().then((html) => !servesBuild(html, import.meta.url)) : undefined,
       )
       .catch(() => undefined),
-  reload: reloadForNewRelease,
+  takeOver: () => takeNewestWorker(),
+  reload: reloadNow,
   offer: () =>
     notify(
       () => t('newVersionReload'),

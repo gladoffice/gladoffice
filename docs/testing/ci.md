@@ -76,9 +76,15 @@ can:
   `node tools/api-diff.mjs` runs from `test:affected` (docs/spec/agent-connector.md, Contract
   snapshot).
 - `web.yml` › `build`: one sparse `build:web` (`GLADOFFICE_SPARSE_BUILD=1`, the hosted fonts
-  only) and `check-web-build`, uploaded with the sheets fixtures for the shards.
+  only) and `check-web-build`, uploaded with the content site (`dist-usercontent/`, which the
+  preview needs to start) and the sheets fixtures for the shards; `web-dist-full` below holds
+  the same folders.
 - `web.yml` › `e2e`: the `push` set (`e2e/web/ci-specs.ts`) on Chromium in sixteen shards
-  against that build, served by `vite preview` on 4174; `report` merges the shards into one
+  against that build, served by `vite preview` on 4174. Every job waits for the servers it
+  starts with `tools/ci/wait-for-url.sh`, which fails the step with the server's log when one
+  never answers, so no test runs against nothing (`tools/tests/e2e-ci-specs.test.mjs`: `every
+shared web build carries the content site, and a server the tests wait for fails the step
+when it never answers`); `report` merges the shards into one
   HTML and one JSON report (artifact `playwright-report-chromium`).
 
 ### Push tier budget
@@ -331,8 +337,11 @@ node tools/ci/release-gate.mjs main --tag v1.0.1
 
 It never starts a workflow. It passes when:
 
-1. **Push tier:** on that exact commit `ci.yml` and `web.yml` each have a successful run
-   that was not a pull request's (a pull request's run tested a merge commit).
+1. **Push tier:** on that exact commit `ci.yml` and `web.yml` each have a successful run of
+   the push itself. A pull request's run tested a merge commit, and a run started by hand has
+   no `before` commit, so its changed-file checks (formatting, skill versions, binaries, the
+   picture sites) compare nothing and pass; neither counts. A push run that failed or was
+   cancelled is re-run from its page (Re-run jobs keeps the push and its base).
 2. **Release-suite record**, by the tag (`--tag`; on GitHub the tag being released; else the
    strictest `v*` tag at the commit; none counts as formal):
 
@@ -402,7 +411,10 @@ keeps the packages as artifacts (macOS, the `.rpm` and a Flatpak are Beta):
    package's Debian form (`1.0.0~alpha.1`, `apps/desktop/scripts/deb-version.mjs`) as newer
    (semantic-version order: `1.0.0-alpha.1` < `1.0.0-alpha.2` < `1.0.0`), and no MSI is built
    from a pre-release without a numeric `bundle.windows.wix.version` (NSIS takes a
-   pre-release; `verify-deb.mjs` then checks the `.deb`);
+   pre-release; `verify-deb.mjs` then checks the `.deb`); on Windows, which makes the Store's
+   MSIX, `--store` also needs a version the Store can carry (`X.Y.Z` or `-alpha|beta|rc.N`), so
+   a tester tag (`v1.0.0-alpha.1.test.2`) is refused there and only there: the web release and
+   the Linux packages take it;
 2. on Linux, the web build inside the packages, served by `vite preview` on 4174, opens Home
    and one file of each family (`node tools/smoke-deploy.mjs --main http://127.0.0.1:4174/
 --only app-loads,files-open`);
@@ -444,15 +456,17 @@ build every deployed folder comes from, with every pack and the production addre
 `docs/deploy-cloudflare.md` step 5 (`bun run build:site`), `check-deploy` (which runs
 `check-web-build`), `node tools/release-manifest.mjs --out gladoffice-web-manifest.txt` and a
 tarball of the deployed folders, both kept as the artifact `gladoffice-web` (90 days; the
-build job only reads the repository); `provenance` (`id-token`, `attestations` and `contents`
-write; it builds nothing) attests the manifest and the tarball with
-`actions/attest-build-provenance` and attaches the manifest to the tag's release; `on-main`
+build job only reads the repository); `provenance` (`id-token` and `attestations` write; it
+builds nothing) attests the manifest and the tarball with `actions/attest-build-provenance`;
+`on-main`
 fails a tag whose commit is not in `main`; `deploy` (Environment `production`: the owner's
 approval and the Cloudflare secrets; one at a time; `contents` and `attestations` read only)
 verifies the attestation and every file of that artifact, adds the previous release's
 `usercontent` pages (from its attested manifest, one release back) to it, deploys it with the pinned wrangler
 to the Pages asset sites and the three Workers, and checks the live sites against the
-manifest. It reruns none of the suites' checks. Format, tool, deploy and verification:
+manifest; `publish` (`contents` write), only after `deploy` succeeded, attaches the manifest to
+the tag's release, so a release has a web manifest only once its build is live. It reruns
+none of the suites' checks. Format, tool, deploy and verification:
 [docs/RELEASE.md](../RELEASE.md) › The web build's manifest and provenance; the one-time
 setup of the environment: [docs/deploy-cloudflare.md](../deploy-cloudflare.md), step 4. A run
 by hand without a tag builds and keeps the artifact and attests and deploys nothing.

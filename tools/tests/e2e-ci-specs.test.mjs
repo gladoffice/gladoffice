@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The specs each CI browser run leaves out (e2e/web/ci-specs.ts; docs/testing/ci.md).
 import assert from 'node:assert/strict'
+import { execFile, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
 import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   LOAD_SENSITIVE,
   NEEDS_BASELINES,
@@ -353,4 +357,52 @@ test('the picture-site mode serves every picture site up to the one new pictures
       new RegExp(`serve-static\\.mjs dist-img${n || ''} \\d`),
       `dist-img${n || ''}`,
     )
+})
+
+test('every shared web build carries the content site, and a server the tests wait for fails the step when it never answers', () => {
+  // the preview refuses to start without dist-usercontent/_headers (apps/web/config/usercontent-site.ts)
+  for (const [name, artifact] of [
+    ['web.yml', 'web-dist'],
+    ['release-suite.yml', 'web-dist-full'],
+  ]) {
+    const upload = workflow(name).split(`name: ${artifact}\n          path: |`)[1]
+    assert.ok(upload, `${name} uploads ${artifact}`)
+    assert.match(upload.split('include-hidden-files')[0], /^\s+dist-usercontent$/m, name)
+  }
+  for (const name of readdirSync(new URL('.github/workflows/', repo))) {
+    const text = workflow(name)
+    // a bare wait loop goes on to the tests when the server never started
+    assert.doesNotMatch(text, /curl -fsS[^\n]*&& (?:break|exit 0)/, name)
+    for (const step of text
+      .split(/\n\s+- name: /)
+      .filter((s) => /vite preview|serve-static\.mjs [^\n]*&$/m.test(s)))
+      assert.match(step, /tools\/ci\/wait-for-url\.sh /, `${name}: ${step.split('\n')[0]}`)
+  }
+})
+
+test('a server that answers at all is up, a 404 for a folder included; one that never answers fails with its log', async (t) => {
+  if (spawnSync('bash', ['-c', 'command -v curl']).status !== 0) return t.skip('no bash and curl')
+  const script = fileURLToPath(new URL('tools/ci/wait-for-url.sh', repo))
+  // a static server without --pages answers 404 for `/` (tools/serve-static.mjs)
+  const server = createServer((_, response) => response.writeHead(404).end()).listen(0)
+  await once(server, 'listening')
+  const run = (url) =>
+    new Promise((done) =>
+      execFile(
+        'bash',
+        [script, '/dev/null', url],
+        { env: { ...process.env, WAIT_SECONDS: '2' } },
+        (error, stdout) => done({ code: error?.code ?? 0, stdout }),
+      ),
+    )
+  const url = `http://127.0.0.1:${server.address().port}/`
+  try {
+    assert.equal((await run(url)).code, 0)
+  } finally {
+    server.close()
+  }
+  await once(server, 'close')
+  const closed = await run(url)
+  assert.equal(closed.code, 1)
+  assert.match(closed.stdout, /did not answer within 2 s/)
 })

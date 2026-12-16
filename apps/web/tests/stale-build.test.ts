@@ -127,6 +127,37 @@ describe('stale chunks', () => {
     expect(dirty.storage!.getItem('gladoffice-stale-build-reload')).toBeNull()
   })
 
+  it('an edit made while the newest worker takes over shows the notice instead of reloading', async () => {
+    // the page stays editable while it waits for the worker (up to 10 s)
+    let dirty = false
+    const reload = vi.fn()
+    const offer = vi.fn()
+    const handle = staleChunkHandler({
+      build: 'build',
+      storage: memoryStorage(),
+      dirty: () => dirty,
+      online: () => true,
+      takeOver: async () => void (dirty = true),
+      reload,
+      offer,
+    })
+    await handle()
+    expect(reload).not.toHaveBeenCalled()
+    expect(offer).toHaveBeenCalledOnce()
+    // with nothing edited meanwhile it reloads once the worker took over
+    const clean = { reload: vi.fn(), took: false }
+    await staleChunkHandler({
+      build: 'build',
+      storage: memoryStorage(),
+      dirty: () => false,
+      online: () => true,
+      takeOver: async () => void (clean.took = true),
+      reload: () => clean.reload(clean.took),
+      offer,
+    })()
+    expect(clean.reload).toHaveBeenCalledWith(true)
+  })
+
   it('offline nothing reloads and nothing is offered', () => {
     const { reload, offer, page } = setup({ online: false })
     page('build')()

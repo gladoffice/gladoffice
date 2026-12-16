@@ -302,12 +302,23 @@ describe('the content site', () => {
     const dir = mkdtempSync(join(tmpdir(), 'gladoffice-usercontent-'))
     try {
       const written = writeContentSite(dir, `${APP}/`)
+      // the rules list is named by its content, so a retried deploy still finds the previous
+      // release's beside the new one (tools/release-manifest.mjs --carry-over)
+      const list = readdirSync(dir).find((name) => /^page-headers\.[0-9a-z]{12}\.json$/.test(name))
+      expect(list).toBeDefined()
       expect(readdirSync(dir).sort()).toEqual(
-        [...Object.values(written.pages), '_headers', 'desktop-headers.json'].sort(),
+        [...Object.values(written.pages), '_headers', 'desktop-headers.json', list].sort(),
       )
-      const rules = parseStaticHeaders(readFileSync(join(dir, '_headers'), 'utf8'))
+      const text = readFileSync(join(dir, '_headers'), 'utf8')
+      const rules = parseStaticHeaders(text)
       for (const file of Object.values(written.pages))
         expect(headersForPath(rules, `/${file}`)).toEqual(written.headers(file, [APP]))
+      // each page's own lines, which the next release's deploy adds back when it keeps the page
+      // (tools/release-manifest.mjs --carry-over)
+      const own = JSON.parse(readFileSync(join(dir, list!), 'utf8'))
+      expect(Object.keys(own).sort()).toEqual(Object.values(written.pages).sort())
+      for (const [file, lines] of Object.entries(own as Record<string, string[]>))
+        expect(text).toContain(`/${file}\n${lines.map((line) => `  ${line}`).join('\n')}\n`)
       // anything else there is framed by no one and runs nothing
       expect(headersForPath(rules, '/other.html')['Content-Security-Policy']).toBe(
         "default-src 'none'; frame-ancestors 'none'",

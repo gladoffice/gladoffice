@@ -40,6 +40,8 @@ function worker(
   pictures: string[] = [],
   script = 'sw.js',
   onUse: Parameters<typeof serviceWorkerSource>[6] = { converter: [], ocr: '' },
+  shell = ['index.html'],
+  library = '',
 ) {
   const listeners = new Map<string, (event: unknown) => void>()
   const network = vi.fn(async (request: Request | string) => {
@@ -79,12 +81,13 @@ function worker(
   runInNewContext(
     serviceWorkerSource(
       version,
-      ['index.html'],
+      shell,
       assets,
       templates,
       typeof fonts === 'string' ? [fonts].filter(Boolean) : fonts,
       pictures,
       onUse,
+      library,
     ),
     {
       self,
@@ -832,5 +835,193 @@ describe('service worker across a release', () => {
       expect(stores.get('gladoffice-convert')?.entries.size ?? 0).toBe(0)
       expect(stores.get('gladoffice-ocr')?.entries.size ?? 0).toBe(0)
     })
+  })
+})
+
+/** `response` as the browser reports one that went through a redirect */
+const redirected = (response: Response) =>
+  Object.defineProperty(response, 'redirected', { value: true })
+
+/**
+ * A cache that keeps whether each stored response went through a redirect, as a browser's
+ * does; `addAll` follows the host's redirect for every page, as Cloudflare's html_handling
+ * sends /index.html to / and /editor.html to /editor.
+ */
+function redirectingCache(): MemoryCache {
+  const cache = new MemoryCache()
+  const through = new Set<string>()
+  const urlOf = (request: Request | string) => (typeof request === 'string' ? request : request.url)
+  cache.addAll = async (urls: string[]) => {
+    for (const url of urls) {
+      cache.entries.set(url, new Response(`shell ${url}`))
+      if (url.endsWith('.html')) through.add(url)
+    }
+  }
+  cache.put = async (request: Request | string, response: Response) => {
+    if (response.redirected) through.add(urlOf(request))
+    else through.delete(urlOf(request))
+    cache.entries.set(urlOf(request), response)
+  }
+  cache.match = async (request: Request | string) => {
+    const hit = cache.entries.get(urlOf(request))?.clone()
+    return hit && through.has(urlOf(request)) ? redirected(hit) : hit
+  }
+  return cache
+}
+
+describe('releases and the host (docs/spec/architecture.md, Service worker)', () => {
+  it("stores the shell pages without the host's redirect, so a page load can use them", async () => {
+    // a navigation refuses a response that went through a redirect
+    const stores = new Map([['gladoffice-shell-v2', redirectingCache()]])
+    const next = worker('v2', [], stores, '', '', [], 'sw.js', undefined, [
+      'index.html',
+      'editor.html',
+    ])
+    await next.install()
+    for (const [path, page] of [
+      ['', 'index.html'],
+      ['editor.html', 'editor.html'],
+    ]) {
+      const answer = await next.navigate(path!)
+      expect(answer?.redirected, path).toBe(false)
+      expect(await answer?.text()).toBe(`shell ${SCOPE}${page}`)
+    }
+  })
+
+  it("answers and keeps the converter frame without the host's redirect", async () => {
+    const stores = new Map<string, MemoryCache>()
+    const frame = `${SCOPE}convert/writer.0123456789ab/runner.html`
+    const next = worker('v2', [], stores, '', '', [], 'sw.js', {
+      converter: ['convert/writer.0123456789ab/'],
+      ocr: '',
+    })
+    await next.activate()
+    next.network.mockImplementation(async () =>
+      redirected(
+        Object.defineProperty(
+          new Response('<script src="runner.js"></script>', {
+            headers: { 'Content-Type': 'text/html' },
+          }),
+          'type',
+          { value: 'basic' },
+        ),
+      ),
+    )
+    const answer = await next.respond(frame)
+    expect(answer?.redirected).toBe(false)
+    expect(await answer?.text()).toBe('<script src="runner.js"></script>')
+    expect(stores.get('gladoffice-convert')?.entries.get(frame)?.redirected).toBe(false)
+  })
+
+  it('a failed install leaves no cache of its release behind', async () => {
+    const stores = new Map<string, MemoryCache>()
+    const shell = new MemoryCache()
+    shell.addAll = async () => {
+      throw new TypeError('Failed to fetch')
+    }
+    stores.set('gladoffice-shell-v2', shell)
+    const next = worker('v2', [], stores)
+    await expect(next.install()).rejects.toThrow()
+    expect(stores.has('gladoffice-shell-v2')).toBe(false)
+  })
+
+  it('activation keeps the release that was active, not one whose install failed or was superseded', async () => {
+    const stores = new Map<string, MemoryCache>()
+    const first = worker('v1', [], stores)
+    await first.install()
+    await first.activate()
+    await stores
+      .get('gladoffice-shell-v1')!
+      .put(`${SCOPE}assets/sheets-OLD1.js`, new Response('old sheets chunk'))
+    // v2 installed after v1 and never took over: newer caches, but no window runs it
+    stores.set('gladoffice-shell-v2', new MemoryCache())
+    stores.set('gladoffice-assets-v2', new MemoryCache())
+    const next = worker('v3', [], stores)
+    await next.install()
+    await next.activate()
+    expect(stores.has('gladoffice-shell-v1')).toBe(true)
+    expect(stores.has('gladoffice-shell-v2')).toBe(false)
+    expect(stores.has('gladoffice-assets-v2')).toBe(false)
+    next.network.mockRejectedValue(new TypeError('Failed to fetch'))
+    expect(await next.get('assets/sheets-OLD1.js')).toBe('old sheets chunk')
+    // the release after keeps v3 and lets v1 go
+    await worker('v4', [], stores).activate()
+    expect(stores.has('gladoffice-shell-v3')).toBe(true)
+    expect(stores.has('gladoffice-shell-v1')).toBe(false)
+  })
+
+  it('serves a chunk this release shares with the previous one from the kept cache, offline too', async () => {
+    // the page counts it as held (prefetch.ts held), so it is never fetched for this release
+    const stores = new Map<string, MemoryCache>()
+    const old = new MemoryCache()
+    await old.put(`${SCOPE}assets/shared-AAAA.js`, new Response('kept chunk'))
+    stores.set('gladoffice-assets-v1', old)
+    const next = worker('v2', ['assets/shared-AAAA.js'], stores)
+    await next.activate()
+    next.network.mockRejectedValue(new TypeError('Failed to fetch'))
+    expect(await next.get('assets/shared-AAAA.js')).toBe('kept chunk')
+    // copied into this release's cache, so it outlives the previous release
+    expect(stores.get('gladoffice-assets-v2')?.entries.has(`${SCOPE}assets/shared-AAAA.js`)).toBe(
+      true,
+    )
+  })
+
+  it('a window of the previous release opens the editor of its own release', async () => {
+    const stores = new Map<string, MemoryCache>()
+    const old = new MemoryCache()
+    await old.put(`${SCOPE}assets/index-OLD1.js`, new Response('old shell'))
+    await old.put(`${SCOPE}editor.html`, new Response('old editor'))
+    stores.set('gladoffice-shell-v1', old)
+    const next = worker('v2', [], stores, '', '', [], 'sw.js', undefined, [
+      'index.html',
+      'editor.html',
+      'assets/index-NEW2.js',
+    ])
+    await next.install()
+    await next.activate()
+    next.network.mockRejectedValue(new TypeError('Failed to fetch'))
+    const editor = async (path: string) => (await next.navigate(path))?.text()
+    expect(await editor('editor.html?shell=%2Fassets%2Findex-OLD1.js')).toBe('old editor')
+    expect(await editor('editor.html?shell=%2Fassets%2Findex-NEW2.js')).toBe(
+      `shell ${SCOPE}editor.html`,
+    )
+    // a shell no cache knows, or none named: this release's editor
+    expect(await editor('editor.html?shell=%2Fassets%2Findex-GONE.js')).toBe(
+      `shell ${SCOPE}editor.html`,
+    )
+    expect(await editor('editor.html')).toBe(`shell ${SCOPE}editor.html`)
+  })
+
+  it("drops another release's picture index from the template cache", async () => {
+    const site = 'https://tmpl0.gladoffice.test/'
+    const stores = new Map<string, MemoryCache>()
+    const templates = new MemoryCache()
+    for (const file of [
+      'library/index.json',
+      'library/1111/index.json',
+      'library/2222/index.json',
+      'template/a1.json',
+    ])
+      await templates.put(`${site}${file}`, new Response(file))
+    stores.set('gladoffice-templates', templates)
+    const next = worker(
+      'v2',
+      [],
+      stores,
+      site,
+      '',
+      [],
+      'sw.js',
+      undefined,
+      undefined,
+      'library/2222/',
+    )
+    await next.activate()
+    // the unversioned head stays: it names the folder a page reads
+    expect([...templates.entries.keys()].sort()).toEqual([
+      `${site}library/2222/index.json`,
+      `${site}library/index.json`,
+      `${site}template/a1.json`,
+    ])
   })
 })
