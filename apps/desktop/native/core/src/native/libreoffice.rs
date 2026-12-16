@@ -140,15 +140,16 @@ pub fn target(meta: &Meta) -> Result<String, String> {
 // Seeded into every profile before LibreOffice first reads it: document macros never run
 // (the highest security level, and execution switched off), and links from an untrusted
 // document to other places are not followed, nor are its linked sections, DDE fields and
-// linked sheets updated (Writer's and Calc's link update 0, never: sw/inc/linkenum.hxx), so
-// a conversion never reads another file or address into its output.
+// linked sheets updated, so a conversion never reads another file or address into its output.
+// The two number "never" differently: Writer 0 (sw/inc/linkenum.hxx), Calc 1 (ScLkUpdMode in
+// sc/inc/global.hxx, where 0 is always).
 const PROFILE_SETTINGS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 <item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="MacroSecurityLevel" oor:op="fuse"><value>3</value></prop></item>
 <item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="DisableMacrosExecution" oor:op="fuse"><value>true</value></prop></item>
 <item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="BlockUntrustedRefererLinks" oor:op="fuse"><value>true</value></prop></item>
 <item oor:path="/org.openoffice.Office.Writer/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>0</value></prop></item>
-<item oor:path="/org.openoffice.Office.Calc/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>0</value></prop></item>
+<item oor:path="/org.openoffice.Office.Calc/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>1</value></prop></item>
 </oor:items>
 "#;
 

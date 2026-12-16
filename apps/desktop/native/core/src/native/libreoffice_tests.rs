@@ -200,17 +200,18 @@ fn profiles_never_run_document_macros() {
     // LibreOffice rewrites the settings file on exit; ours must survive it
     let settings =
         std::fs::read_to_string(base.join("profile-0/user/registrymodifications.xcu")).unwrap();
-    for (name, value) in [
-        ("DisableMacrosExecution", "true"),
-        ("MacroSecurityLevel", "3"),
-        ("BlockUntrustedRefererLinks", "true"),
-        // Writer's and Calc's link updates: never
-        ("Link", "0"),
+    for (path, name, value) in [
+        ("Security/Scripting", "DisableMacrosExecution", "true"),
+        ("Security/Scripting", "MacroSecurityLevel", "3"),
+        ("Security/Scripting", "BlockUntrustedRefererLinks", "true"),
+        // link updates never: Writer says it with 0, Calc with 1
+        ("Office.Writer/Content/Update", "Link", "0"),
+        ("Office.Calc/Content/Update", "Link", "1"),
     ] {
         let item = settings
             .lines()
-            .find(|line| line.contains(&format!("\"{name}\"")))
-            .unwrap_or_else(|| panic!("{name}"));
+            .find(|line| line.contains(path) && line.contains(&format!("\"{name}\"")))
+            .unwrap_or_else(|| panic!("{path} {name}"));
         assert!(item.contains(&format!("<value>{value}</value>")), "{item}");
     }
     let _ = std::fs::remove_dir_all(&base);

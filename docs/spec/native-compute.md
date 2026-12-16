@@ -703,7 +703,8 @@ is a later decision); the web build and the mobile app keep the WebAssembly conv
   a new slot (`profile-<n>`), so concurrent calls never share one; a warm profile saves
   about 0.2 s a call (Measured). Every profile is seeded before its first start with
   `MacroSecurityLevel` 3, `DisableMacrosExecution` true and `BlockUntrustedRefererLinks`
-  true: **document macros never run**; and with Writer's and Calc's `Content/Update/Link` 0:
+  true: **document macros never run**; and with `Content/Update/Link` at never (Writer 0,
+  Calc 1: the two number it differently):
   linked sections, DDE fields and linked sheets are **never updated**, so a conversion reads no
   other file or address into its output. A stale `.lock` from a killed run is removed before
   a new slot starts.
