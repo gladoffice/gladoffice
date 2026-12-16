@@ -73,7 +73,7 @@ function blendColor(mode: BlendMode, cb: Rgb, cs: Rgb): Rgb {
 }
 
 /** a mask's value (0–1) at picture pixel `p`: its grey (luma) times its alpha */
-function maskValue(mask: Uint8ClampedArray, p: number): number {
+export function maskValue(mask: Uint8ClampedArray, p: number): number {
   const i = p * 4
   return ((0.299 * mask[i]! + 0.587 * mask[i + 1]! + 0.114 * mask[i + 2]!) / 255) * (mask[i + 3]! / 255)
 }

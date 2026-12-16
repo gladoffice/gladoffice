@@ -302,6 +302,17 @@ describe('layer model', () => {
     expect(curves.psd!.read(a!.psd as Record<string, unknown>)).toEqual(values)
   })
 
+  it('PSD writes a mask as the grey the editor reads from it, erased parts hidden', () => {
+    const base = { name: 'Base', visible: true, opacity: 1, pixels: solid(3, 1, [200, 100, 50, 255]) }
+    // white erased to transparent, grey at half alpha, white
+    const data = new Uint8ClampedArray([255, 255, 255, 0, 200, 200, 200, 128, 255, 255, 255, 255])
+    const masked = { ...base, name: 'Masked', mask: { visible: true, pixels: { width: 3, height: 1, data } } }
+    const m = decodePsd(encodePsd([base, masked], 3, 1, solid(3, 1, [1, 2, 3, 255]))).layers[1]!
+    expect(at(m.mask!.pixels, 0, 0)).toEqual([0, 0, 0, 255])
+    expect(at(m.mask!.pixels, 1, 0)).toEqual([100, 100, 100, 255])
+    expect(at(m.mask!.pixels, 2, 0)).toEqual([255, 255, 255, 255])
+  })
+
   it('merge down in the full layer model keeps the look of a blended, faded and masked layer, and undoes and redoes', () => {
     // an opaque base with a gradient, a multiply layer at 60 % with a mask hiding its right half
     const base = solid(4, 2, [0, 0, 0, 255])
