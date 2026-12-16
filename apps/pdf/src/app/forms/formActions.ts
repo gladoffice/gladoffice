@@ -268,13 +268,14 @@ export const formActions = {
     name?: string,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    const st = documentStore.getState();
-    const existing = st.doc
-      ? readFields(st.doc, pageIndex).filter((f) => f.type === FIELD.SIGNATURE).length
-      : 0;
+    const { doc } = documentStore.getState();
+    // Names are document-wide: two fields of one name are one logical field.
+    const taken = new Set(doc ? allFields(doc).map((f) => f.field.name) : []);
+    let n = 1;
+    while (taken.has(`Signature${n}`)) n++;
     return runBytesOp(
       'field',
-      (bytes) => addSignatureField(bytes, pageIndex, rect, name ?? `Signature${existing + 1}`),
+      (bytes) => addSignatureField(bytes, pageIndex, rect, name ?? `Signature${n}`),
       guard,
     );
   },

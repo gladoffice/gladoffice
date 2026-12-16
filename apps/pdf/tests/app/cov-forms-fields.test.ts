@@ -10,11 +10,11 @@ import FormLayer from '@/app/components/stage/FormLayer.svelte';
 import FieldProperties from '@/app/components/panels/FieldProperties.svelte';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { createField, FIELD, readFields, type FormField } from '@/engine/pdfium/forms';
+import { allFields, createField, FIELD, readFields, type FormField } from '@/engine/pdfium/forms';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore, type Tool } from '@/app/stores/viewStore';
 import { historyStore } from '@/app/stores/historyStore';
-import { formStore } from '@/app/forms/formActions';
+import { formActions, formStore } from '@/app/forms/formActions';
 import { rgbToHex } from '@/app/annotations/annotationActions';
 import { blocked, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { initI18n, changeLanguage } from '@/app/i18n.svelte';
@@ -152,6 +152,15 @@ it('signature field tool places an unsigned SignatureN field of default size', a
   expect(signature!.rect.top - signature!.rect.bottom).toBeCloseTo(40, 0);
   expect(await undoDocumentOp()).toBe(true);
   expect(live()).toHaveLength(0);
+});
+
+it('signature fields on different pages get different names', async () => {
+  await open(await makeFixture('two-pages'));
+  const rect = { left: 72, bottom: 100, right: 272, top: 140 };
+  expect(await formActions.createSignatureField(0, rect)).toBe(true);
+  expect(await formActions.createSignatureField(1, rect)).toBe(true);
+  const names = allFields(documentStore.getState().doc!).map((f) => f.field.name);
+  expect(names).toEqual(['Signature1', 'Signature2']);
 });
 
 async function openTextAndCombo() {
