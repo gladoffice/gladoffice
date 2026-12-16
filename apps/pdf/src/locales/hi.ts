@@ -379,6 +379,9 @@ export default {
     'उन पृष्ठों के सभी टेक्स्ट और वेक्टर ऑब्जेक्ट हटा देता है ताकि कुछ भी पुनर्प्राप्त न हो सके, पर खोजने योग्य टेक्स्ट नहीं रहेगा.',
   'dialogs.applyRedactions.submit': 'लागू करें',
   'dialogs.applyRedactions.done': '{count} रिडैक्शन लागू किए गए.',
+  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.removeMetadata.signed':
+    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': 'नई डिजिटल ID',
   'dialogs.createId.body': 'स्व-हस्ताक्षरित प्रमाणपत्र बनाएँ और उसे .p12 फ़ाइल के रूप में सहेजें.',
   'dialogs.createId.name': 'नाम',

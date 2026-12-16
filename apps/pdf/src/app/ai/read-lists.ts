@@ -9,6 +9,7 @@ import type { PdfDocument } from '../../engine/pdfium/document';
 import { readAnnotations } from '../../engine/pdfium/annots';
 import { listAttachments } from '../../engine/pdfium/attachments';
 import { readLinks } from '../../engine/pdfium/links';
+import { getPageBoxes } from '../../engine/pdfium/pages';
 import { isEncrypted, readPermissions } from '../../engine/pdfium/security';
 import { verifySignatures } from '../../engine/sign/verify';
 import { readBookmarks, type Bookmark } from '../../engine/pdfium/bookmarks';
@@ -23,9 +24,16 @@ export const boundedList = (items: unknown[]) => ({
   truncated: items.length > MAX_LIST_ITEMS,
 });
 
-/** Size and rotation of zero-based `indices`, each with its one-based page. */
+/**
+ * Size and rotation of zero-based `indices`, each with its one-based page and its crop box
+ * (`box`, native points): the space rectangles such as redaction areas are given in.
+ */
 export const listPages = (doc: PdfDocument, indices: number[]) =>
-  indices.map((index) => ({ ...doc.pageInfo(index), page: index + 1 }));
+  indices.map((index) => ({
+    ...doc.pageInfo(index),
+    page: index + 1,
+    box: getPageBoxes(doc, index).crop,
+  }));
 
 /** Review annotations; a reply names the note it answers in `inReplyTo`. */
 export const listNotes = (doc: PdfDocument, indices: number[]) =>

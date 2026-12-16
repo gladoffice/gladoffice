@@ -377,6 +377,9 @@ export default {
     'Xóa mọi đối tượng văn bản và vectơ trên các trang đó để không thể khôi phục gì, đổi lại không còn văn bản tìm kiếm được.',
   'dialogs.applyRedactions.submit': 'Áp dụng',
   'dialogs.applyRedactions.done': 'Đã áp dụng {count} vùng che giấu.',
+  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.removeMetadata.signed':
+    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': 'ID số mới',
   'dialogs.createId.body': 'Tạo chứng chỉ tự ký và lưu thành tệp .p12.',
   'dialogs.createId.name': 'Tên',

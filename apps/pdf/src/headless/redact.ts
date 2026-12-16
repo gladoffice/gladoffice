@@ -10,8 +10,14 @@
 import { PdfError } from '../engine/errors';
 import { PdfDocument } from '../engine/pdfium/document';
 import type { Rect } from '../engine/pdfium/links';
-import { clearMetadata } from '../engine/pdfium/metadata';
-import { applyRedactions, listRedactions, markAreaRedaction } from '../engine/pdfium/redact';
+import { clearMetadata, SIGNED_METADATA } from '../engine/pdfium/metadata';
+import {
+  applyRedactions,
+  listRedactions,
+  markAreaRedaction,
+  OFF_PAGE_AREA,
+  onVisiblePage,
+} from '../engine/pdfium/redact';
 import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
 import { redactExactText } from '../engine/pdfdoc/page-tools-redaction';
 import { isSigned } from '../app/document/saveDocument';
@@ -79,6 +85,7 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
     for (const { page, rect } of areas) {
       if (rect.left >= rect.right || rect.bottom >= rect.top)
         refuse('The rectangle needs left < right and bottom < top.');
+      if (!onVisiblePage(doc, pageIndex(page, doc), rect)) refuse(OFF_PAGE_AREA);
       markAreaRedaction(doc, pageIndex(page, doc), rect);
     }
     if (!applyRedactions(doc, { rasterizePages: false }))
@@ -97,6 +104,7 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
   },
   async pdf_metadata_remove(_input, state) {
     if (!canModifyDocument(state.doc)) refuse('The owner password is required to modify this PDF');
+    if (isSigned(state.doc)) refuse(SIGNED_METADATA);
     clearMetadata(state.doc);
     state.edited = true;
     return 'removed the metadata';

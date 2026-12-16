@@ -387,6 +387,9 @@ export default {
     'Entfernt alle Text- und Vektorobjekte auf diesen Seiten, sodass nichts wiederhergestellt werden kann; durchsuchbarer Text geht dabei verloren.',
   'dialogs.applyRedactions.submit': 'Anwenden',
   'dialogs.applyRedactions.done': '{count} Schwärzung(en) angewendet.',
+  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.removeMetadata.signed':
+    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': 'Neue digitale ID',
   'dialogs.createId.body':
     'Ein selbstsigniertes Zertifikat erstellen und als .p12-Datei speichern.',

@@ -8,6 +8,7 @@ import { ANNOT, newAnnotName, readAnnotations, type AnnotationInfo } from './ann
 import { withTextPage } from './text';
 import { renderPage } from './render';
 import { createImageObject, createRectObject, generateContent, insertObject } from './objects';
+import { getPageBoxes } from './pages';
 
 export const FPDF_ANNOT_REDACT = 28;
 
@@ -144,6 +145,14 @@ function lineBoxes(regions: Rect[]): Rect[] {
   }
   return boxes;
 }
+
+/** Whether `rect` (native points) overlaps what the page shows, its crop box. */
+export function onVisiblePage(doc: PdfDocument, pageIndex: number, rect: Rect): boolean {
+  return intersects(rect, getPageBoxes(doc, pageIndex).crop);
+}
+
+export const OFF_PAGE_AREA =
+  "The area lies outside the visible page: give it in native PDF points inside the page's box (pdf_pages_list).";
 
 function intersects(a: Rect, b: Rect): boolean {
   return (
@@ -416,24 +425,27 @@ export function applyRedactions(doc: PdfDocument, opts: ApplyOptions = {}): numb
     generateContent(doc, p);
     touched.push(p);
   }
+  if (touched.length) doc.scrubOnSave({ pageIndices: touched, xfa: true });
   if (opts.rasterizePages) {
     for (const p of touched) rasterizePage(doc, p, opts.dpi ?? 200);
   }
   return touched.length;
 }
 
-/** Replace a page's content with a single image of itself (drops all text/vectors). */
+/**
+ * Replace a page's content with a single image of itself (drops all text/vectors). Its
+ * annotations stay as they are: the redaction already removed the ones it touched.
+ */
 export function rasterizePage(doc: PdfDocument, pageIndex: number, dpi = 200): void {
   const m = doc.m;
   const info = doc.pageInfo(pageIndex);
-  const bmp = renderPage(doc, pageIndex, { scale: dpi / 72, annotations: true, forms: true });
+  const { crop } = getPageBoxes(doc, pageIndex);
+  const bmp = renderPage(doc, pageIndex, { scale: dpi / 72, annotations: false, forms: false });
   const page = doc.page(pageIndex);
   for (let i = m.FPDFPage_CountObjects(page) - 1; i >= 0; i--) {
     const obj = m.FPDFPage_GetObject(page, i);
     if (obj && m.FPDFPage_RemoveObject(page, obj)) m.FPDFPageObj_Destroy(obj);
   }
-  // Annotations were burned into the bitmap; drop them too.
-  for (let i = m.FPDFPage_GetAnnotCount(page) - 1; i >= 0; i--) m.FPDFPage_RemoveAnnot(page, i);
   const rotation = info.rotation;
   const rgba = new Uint8Array(bmp.data.buffer, bmp.data.byteOffset, bmp.data.byteLength);
   // The bitmap shows the page as displayed (after /Rotate). Content lives in
@@ -445,8 +457,8 @@ export function rasterizePage(doc: PdfDocument, pageIndex: number, dpi = 200): v
     doc,
     pageIndex,
     { rgba, width: bmp.width, height: bmp.height },
-    (boxW - info.width) / 2,
-    (boxH - info.height) / 2,
+    crop.left + (boxW - info.width) / 2,
+    crop.bottom + (boxH - info.height) / 2,
     info.width,
     info.height,
     rotation * 90,
