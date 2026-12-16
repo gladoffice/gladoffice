@@ -231,6 +231,7 @@ export async function writeElements(
 ): Promise<Written> {
   const written: Written = []
   for (const top of elements) {
+    if (top.hidden) continue
     // a number input is its label and its field holding the default value (form.ts)
     const placed = (top.type === 'group' ? flatten(top) : [top]).flatMap((el) =>
       isNumberField(el) ? flatten(numberInputGroup(el)) : [el],

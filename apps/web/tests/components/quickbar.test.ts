@@ -130,3 +130,21 @@ it('Esc cancels a running conversion, then closes the bar', async () => {
   await vi.waitFor(() => expect(calls.some(([command]) => command === 'hide')).toBe(true))
   expect(calls.some(([command]) => command === 'clear')).toBe(true)
 })
+
+it('files given while the bar lists others offer no conversion until their own plans are read', async () => {
+  const { bridge, listeners } = fakeBridge(['photo.png'])
+  const call = bridge.call
+  bridge.call = (command, args, body) =>
+    command === 'read' ? new Promise(() => {}) : call(command, args, body)
+  const engine: ConvertEngine = { convertFiles: vi.fn(), convertedOutput: vi.fn() }
+  const target = show(bridge, engine)
+  await vi.waitFor(() =>
+    expect(target.querySelector('[role="option"]')?.textContent).toContain('Convert to'),
+  )
+  // a large document whose kind is still being read
+  listeners.get('quickbar-files')!([{ index: 9, name: 'deck.glad', size: 1 }])
+  flushSync()
+  expect(target.querySelector('[data-quickbar-files]')?.textContent).toContain('deck.glad')
+  const options = [...target.querySelectorAll('[role="option"]')].map((o) => o.textContent)
+  expect(options.some((text) => text?.includes('Convert to'))).toBe(false)
+})

@@ -226,4 +226,61 @@ describe('forms engine', () => {
     expect(extractPageText(doc, 0)).toContain('Ada & Bob');
     doc.dispose();
   });
+
+  it('a multi-select list box takes several selected options and keeps them after saving', async () => {
+    let doc = await PdfDocument.open(await makeFixture('blank'));
+    createField(doc, 0, {
+      type: FIELD.LISTBOX,
+      rect: { left: 72, bottom: 450, right: 200, top: 520 },
+      name: 'toppings',
+      options: ['Cheese', 'Ham', 'Olives'],
+      flags: FIELD_FLAG.MULTISELECT,
+    });
+    doc = await reopen(doc);
+    setFieldValue(doc, 0, 0, ['Cheese', 'Olives']);
+    doc = await reopen(doc);
+    expect(readFields(doc, 0)[0]!.options!.map((o) => o.selected)).toEqual([true, false, true]);
+    setFieldValue(doc, 0, 0, ['Ham']);
+    doc = await reopen(doc);
+    expect(readFields(doc, 0)[0]!.options!.map((o) => o.selected)).toEqual([false, true, false]);
+    doc.dispose();
+  });
+
+  it('a deleted field leaves neither its widget nor its value in the saved file; a radio group keeps its other buttons', async () => {
+    const doc = await PdfDocument.open(await makeFixture('blank'));
+    createField(doc, 0, {
+      type: FIELD.TEXTFIELD,
+      rect: { left: 72, bottom: 700, right: 300, top: 724 },
+      name: 'customer',
+      value: 'Alice Customer',
+    });
+    for (const [bottom, exportValue] of [
+      [600, 'Red'],
+      [570, 'Blue'],
+    ] as const)
+      createField(doc, 0, {
+        type: FIELD.RADIOBUTTON,
+        rect: { left: 72, bottom, right: 86, top: bottom + 14 },
+        name: 'color',
+        exportValue,
+      });
+    expect(new TextDecoder('latin1').decode(doc.save())).toContain('Alice Customer');
+    deleteField(doc, 0, 0);
+    deleteField(doc, 0, 0);
+    const saved = doc.save();
+    doc.dispose();
+    expect(new TextDecoder('latin1').decode(saved)).not.toContain('Alice Customer');
+    const reopened = await PdfDocument.open(saved);
+    expect(readFields(reopened, 0).map((f) => [f.name, f.type])).toEqual([
+      ['color', FIELD.RADIOBUTTON],
+    ]);
+    // a new field of the old name does not inherit the old value
+    createField(reopened, 0, {
+      type: FIELD.TEXTFIELD,
+      rect: { left: 72, bottom: 700, right: 300, top: 724 },
+      name: 'customer',
+    });
+    expect(readFields(reopened, 0).find((f) => f.name === 'customer')?.value).toBe('');
+    reopened.dispose();
+  });
 });

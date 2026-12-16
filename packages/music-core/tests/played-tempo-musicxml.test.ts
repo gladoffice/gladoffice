@@ -251,6 +251,19 @@ describe('music MusicXML sound-only dynamics', () => {
     ])
   })
 
+  it('music MusicXML exports the tempo each section starts at, as playback plays it', async () => {
+    const { doc } = await importMusicXml(score([bar(), bar(), bar()]))
+    bars(doc)[0]!.tempo = 90
+    bars(doc)[1]!.ramp = { bpm: 60, bars: 1 }
+    const opened = await importMusicXml(exportMusicXml(doc).text)
+    expect(opened.doc.global.bpm).toBe(90)
+    // the section played twice: its second pass starts at its own tempo again
+    doc.form = [doc.sections[0]!.id, doc.sections[0]!.id]
+    const twice = bars((await importMusicXml(exportMusicXml(doc).text)).doc)
+    expect(twice[3]!.tempo).toBe(90)
+    expect(twice[4]!.ramp).toEqual({ bpm: 60, bars: 1 })
+  })
+
   it('music MusicXML round-trips a mid-bar ramp and soundLevel', async () => {
     const { doc } = await importMusicXml(
       score([soundOnly('80') + bar(), half + words('rit.') + half, bar(), metronome(100) + bar()]),

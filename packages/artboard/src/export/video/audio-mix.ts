@@ -127,7 +127,13 @@ export function mixWindow(
       if (i < fadeIn) g *= i / fadeIn
       if (played - i < fadeOut) g *= (played - i) / fadeOut
       if (s.duck) g *= duckAt(s.duck, f, cursor)
-      const k = s.loop ? (offset + i) % n : offset + i
+      // an audio-row clip loops what follows its trim, as the preview plays it
+      // (video/preview-audio.ts); a scene's media loop their whole source
+      const k = !s.loop
+        ? offset + i
+        : s.role === 'track' && n > offset
+          ? offset + (i % (n - offset))
+          : (offset + i) % n
       left[f - from]! += l[k]! * g
       right[f - from]! += r[k]! * g
     }

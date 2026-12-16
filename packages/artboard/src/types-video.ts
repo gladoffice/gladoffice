@@ -29,7 +29,7 @@ export interface AudioClip {
   name: string
   /** ms on the video's clock when it starts */
   start: number
-  /** ms played (after `offset`); a looped clip repeats its source to fill it */
+  /** ms played (after `offset`); a looped clip repeats its source after `offset` to fill it */
   duration: number
   /** ms into the source where playing starts (trim) */
   offset?: number

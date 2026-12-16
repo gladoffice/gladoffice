@@ -796,6 +796,33 @@ describe('artboard agent surface', () => {
     expect((byId('title') as TextElement).text).toBe('Hello {{Name}}')
   })
 
+  it('run undo answers not-latest once the user undid it and made another edit', async () => {
+    const { begin, undo } = open(design())
+    const run = await begin('run')
+    await run.call('design_apply', { ops: [{ op: 'setText', id: 'title', text: 'AI text' }] })
+    await run.end()
+    editor.undo()
+    editor.updateElements(['box'], { x: 5 })
+    expect(await undo('run')).toBe('not-latest')
+    expect(byId('box')!.x).toBe(5)
+  })
+
+  it('run undo answers not-latest once the user undid it and edited a master', async () => {
+    const { begin, undo } = open(deck())
+    const run = await begin('run')
+    const store0 = editor.doc
+    await run.call('set_slide_notes', { page: 0, text: 'AI notes' })
+    await run.end()
+    editor.undo()
+    editor.enterMasterView()
+    editor.updateElements([editor.page.elements[0]!.id], { x: 7 })
+    editor.closeMasterView()
+    const edited = editor.doc
+    expect(editor.past.at(-1)).toBe(store0)
+    expect(await undo('run')).toBe('not-latest')
+    expect(editor.doc).toBe(edited)
+  })
+
   it('a run whose history is gone is forgotten', async () => {
     const { begin, undo } = open(design())
     const run = await begin('old')

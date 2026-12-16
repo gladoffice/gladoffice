@@ -50,9 +50,12 @@ const W3C: Record<BlendMode, (b: number[], s: number[]) => number[]> = {
   overlay: (b, s) => b.map((v, i) => (v <= 0.5 ? 2 * v * s[i]! : 1 - 2 * (1 - v) * (1 - s[i]!))),
   darken: (b, s) => b.map((v, i) => Math.min(v, s[i]!)),
   lighten: (b, s) => b.map((v, i) => Math.max(v, s[i]!)),
-  colorDodge: (b, s) => b.map((v, i) => (v === 0 ? 0 : s[i] === 1 ? 1 : Math.min(1, v / (1 - s[i]!)))),
-  colorBurn: (b, s) => b.map((v, i) => (v === 1 ? 1 : s[i] === 0 ? 0 : 1 - Math.min(1, (1 - v) / s[i]!))),
-  hardLight: (b, s) => b.map((v, i) => (s[i]! <= 0.5 ? 2 * v * s[i]! : 1 - 2 * (1 - v) * (1 - s[i]!))),
+  colorDodge: (b, s) =>
+    b.map((v, i) => (v === 0 ? 0 : s[i] === 1 ? 1 : Math.min(1, v / (1 - s[i]!)))),
+  colorBurn: (b, s) =>
+    b.map((v, i) => (v === 1 ? 1 : s[i] === 0 ? 0 : 1 - Math.min(1, (1 - v) / s[i]!))),
+  hardLight: (b, s) =>
+    b.map((v, i) => (s[i]! <= 0.5 ? 2 * v * s[i]! : 1 - 2 * (1 - v) * (1 - s[i]!))),
   softLight: (b, s) =>
     b.map((v, i) => {
       const c = s[i]!
@@ -92,11 +95,15 @@ describe('layer model', () => {
         backdrop.map((v) => v / 255),
         source.map((v) => v / 255),
       ).map((v) => Math.round(v * 255))
-      for (let c = 0; c < 3; c++) expect(Math.abs(got[c]! - want[c]!), `${mode} channel ${c}`).toBeLessThanOrEqual(1)
+      for (let c = 0; c < 3; c++)
+        expect(Math.abs(got[c]! - want[c]!), `${mode} channel ${c}`).toBeLessThanOrEqual(1)
       expect(got[3]).toBe(255)
     }
     // on a half-transparent backdrop: Cs' = (1 − αb)·Cs + αb·B, then source-over
-    const half = one([layer(1, [255, 255, 255, 128]), layer(2, [0, 0, 0, 128], { blend: 'screen' })])
+    const half = one([
+      layer(1, [255, 255, 255, 128]),
+      layer(2, [0, 0, 0, 128], { blend: 'screen' }),
+    ])
     const ab = 128 / 255
     const as = 128 / 255
     const ao = as + ab * (1 - as)
@@ -104,7 +111,10 @@ describe('layer model', () => {
     expect(half[0]).toBe(Math.round(((as * ab + ab * (1 - as)) / ao) * 255))
     expect(half[3]).toBe(Math.round(ao * 255))
     // the opacity scales the source
-    const faint = one([layer(1, [0, 0, 0, 255]), layer(2, [255, 255, 255, 255], { blend: 'multiply', opacity: 0.5 })])
+    const faint = one([
+      layer(1, [0, 0, 0, 255]),
+      layer(2, [255, 255, 255, 255], { blend: 'multiply', opacity: 0.5 }),
+    ])
     expect(faint.slice(0, 3)).toEqual([0, 0, 0])
     const doc = new PictureDoc(1, 1, solid(1, 1, [0, 0, 0, 255]))
     install(doc)
@@ -174,11 +184,20 @@ describe('layer model', () => {
     expect(one([redBase, inGroup, group])).toEqual([128, 0, 0, 255])
     expect(one([redBase, inGroup, { ...group, blend: 'normal' }])).toEqual([128, 128, 128, 255])
     // the group's opacity, mode and visibility
-    expect(one([base, red, { ...group, blend: 'normal', opacity: 0.5 }])).toEqual([255, 128, 128, 255])
+    expect(one([base, red, { ...group, blend: 'normal', opacity: 0.5 }])).toEqual([
+      255, 128, 128, 255,
+    ])
     expect(one([base, red, { ...group, visible: false }])).toEqual([255, 255, 255, 255])
     // nested groups
-    const inner = layer(8, [], { kind: 'group', pixels: solid(0, 0, []), parent: 9, blend: 'normal' })
-    expect(one([base, { ...red, parent: 8 }, inner, { ...group, opacity: 0.5 }])).toEqual([255, 128, 128, 255])
+    const inner = layer(8, [], {
+      kind: 'group',
+      pixels: solid(0, 0, []),
+      parent: 9,
+      blend: 'normal',
+    })
+    expect(one([base, { ...red, parent: 8 }, inner, { ...group, opacity: 0.5 }])).toEqual([
+      255, 128, 128, 255,
+    ])
 
     // Ctrl/⌘+G and Ctrl/⌘+Shift+G, Move up and down through the group's edges, one step each
     const doc = new PictureDoc(1, 1, solid(1, 1, [255, 255, 255, 255]))
@@ -228,6 +247,25 @@ describe('layer model', () => {
     expect(doc.history.steps.at(-1)!.label).toBe('ungroupLayers')
   })
 
+  it('the last pixel layer is never deleted, nor the group it is in', () => {
+    const doc = new PictureDoc(1, 1, solid(1, 1, [255, 255, 255, 255]))
+    install(doc)
+    groupLayer(doc, 'Group 1')
+    expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Group 1'])
+    doc.removeLayer(0)
+    doc.removeLayer(1)
+    expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Group 1'])
+  })
+
+  it('a pass-through group at half opacity over transparency fades its layers, not their colour', () => {
+    const clear = layer(1, [0, 0, 0, 0])
+    const red = layer(2, [255, 0, 0, 255], { parent: 9 })
+    const group = layer(9, [], { kind: 'group', pixels: solid(0, 0, []), opacity: 0.5 })
+    expect(one([clear, red, group])).toEqual([255, 0, 0, 128])
+    // over half-transparent blue: the colours mix by how much of each shows
+    expect(one([layer(1, [0, 0, 255, 128]), red, group])).toEqual([170, 0, 85, 192])
+  })
+
   it('an adjustment layer changes what is under it and its values can be edited again', () => {
     const doc = new PictureDoc(2, 1, solid(2, 1, [100, 100, 100, 255]))
     install(doc)
@@ -263,7 +301,12 @@ describe('layer model', () => {
   })
 
   it('PSD keeps blend modes, masks, groups and adjustment layers', () => {
-    const base = { name: 'Base', visible: true, opacity: 1, pixels: solid(2, 1, [200, 100, 50, 255]) }
+    const base = {
+      name: 'Base',
+      visible: true,
+      opacity: 1,
+      pixels: solid(2, 1, [200, 100, 50, 255]),
+    }
     const masked = {
       name: 'Masked',
       visible: true,
@@ -271,10 +314,37 @@ describe('layer model', () => {
       blend: 'multiply' as const,
       parent: 7,
       pixels: solid(2, 1, [0, 128, 255, 255]),
-      mask: { visible: true, pixels: { width: 2, height: 1, data: new Uint8ClampedArray([255, 255, 255, 255, 0, 0, 0, 255]) } },
+      mask: {
+        visible: true,
+        pixels: {
+          width: 2,
+          height: 1,
+          data: new Uint8ClampedArray([255, 255, 255, 255, 0, 0, 0, 255]),
+        },
+      },
     }
     const curves = adjustmentDef('curves')!
-    const values = { curves: [[[0, 0], [128, 160], [255, 255]], [[0, 0], [255, 255]], [[0, 0], [255, 255]], [[0, 0], [255, 255]]] }
+    const values = {
+      curves: [
+        [
+          [0, 0],
+          [128, 160],
+          [255, 255],
+        ],
+        [
+          [0, 0],
+          [255, 255],
+        ],
+        [
+          [0, 0],
+          [255, 255],
+        ],
+        [
+          [0, 0],
+          [255, 255],
+        ],
+      ],
+    }
     const adjustment = {
       name: 'Curves',
       visible: true,
@@ -283,8 +353,19 @@ describe('layer model', () => {
       pixels: solid(0, 0, []),
       psd: curves.psd!.write(values),
     }
-    const group = { id: 7, name: 'Group', visible: true, opacity: 0.5, kind: 'group' as const, blend: 'screen' as const, folded: true, pixels: solid(0, 0, []) }
-    const back = decodePsd(encodePsd([base, masked, group, adjustment], 2, 1, solid(2, 1, [1, 2, 3, 255])))
+    const group = {
+      id: 7,
+      name: 'Group',
+      visible: true,
+      opacity: 0.5,
+      kind: 'group' as const,
+      blend: 'screen' as const,
+      folded: true,
+      pixels: solid(0, 0, []),
+    }
+    const back = decodePsd(
+      encodePsd([base, masked, group, adjustment], 2, 1, solid(2, 1, [1, 2, 3, 255])),
+    )
     expect(back.layers.map((l) => [l.name, l.kind, l.blend])).toEqual([
       ['Base', undefined, undefined],
       ['Masked', undefined, 'multiply'],
@@ -302,10 +383,31 @@ describe('layer model', () => {
     expect(curves.psd!.read(a!.psd as Record<string, unknown>)).toEqual(values)
   })
 
+  it('PSD writes a mask as the grey the editor reads from it, erased parts hidden', () => {
+    const base = {
+      name: 'Base',
+      visible: true,
+      opacity: 1,
+      pixels: solid(3, 1, [200, 100, 50, 255]),
+    }
+    // white erased to transparent, grey at half alpha, white
+    const data = new Uint8ClampedArray([255, 255, 255, 0, 200, 200, 200, 128, 255, 255, 255, 255])
+    const masked = {
+      ...base,
+      name: 'Masked',
+      mask: { visible: true, pixels: { width: 3, height: 1, data } },
+    }
+    const m = decodePsd(encodePsd([base, masked], 3, 1, solid(3, 1, [1, 2, 3, 255]))).layers[1]!
+    expect(at(m.mask!.pixels, 0, 0)).toEqual([0, 0, 0, 255])
+    expect(at(m.mask!.pixels, 1, 0)).toEqual([100, 100, 100, 255])
+    expect(at(m.mask!.pixels, 2, 0)).toEqual([255, 255, 255, 255])
+  })
+
   it('merge down in the full layer model keeps the look of a blended, faded and masked layer, and undoes and redoes', () => {
     // an opaque base with a gradient, a multiply layer at 60 % with a mask hiding its right half
     const base = solid(4, 2, [0, 0, 0, 255])
-    for (let x = 0; x < 4; x++) for (let y = 0; y < 2; y++) base.data.set([60 * x + 20, 200, 120, 255], (y * 4 + x) * 4)
+    for (let x = 0; x < 4; x++)
+      for (let y = 0; y < 2; y++) base.data.set([60 * x + 20, 200, 120, 255], (y * 4 + x) * 4)
     const doc = new PictureDoc(4, 2, base)
     install(doc)
     const top = doc.addLayer(solid(4, 2, [250, 100, 30, 200]), 'Top')

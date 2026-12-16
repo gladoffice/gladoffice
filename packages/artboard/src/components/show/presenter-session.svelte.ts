@@ -7,7 +7,14 @@ import { editor } from '../../store/editorStore.svelte'
 import { policyMotionLevel } from '../../animation/reduce'
 import { createSoundPlayer } from '../../sound/player'
 import { documentSounds, nearSounds } from '../../sound/sounds'
-import { hiddenNext, nextShown, pageHeight, showOrder, stepShown } from '../../utils/pages'
+import {
+  hiddenNext,
+  nextShown,
+  pageHeight,
+  showOrder,
+  showStart,
+  stepShown,
+} from '../../utils/pages'
 import { CalcLive, fieldKey } from '../../calc/live.svelte'
 import { ui } from '../uiState.svelte'
 import { ShowTools, showMove, type ShowMove } from './tools.svelte'
@@ -20,7 +27,7 @@ export class PresenterSession {
   readonly order = untrack(() => showOrder(editor.doc, ui.customShow))
   readonly show = $state<ShowStep>({
     doc: untrack(() => editor.doc),
-    index: this.order?.[0] ?? untrack(() => editor.pageIndex),
+    index: untrack(() => showStart(editor.doc.pages, this.order) ?? editor.pageIndex),
     nav: 'forward',
     clicks: 0,
   })

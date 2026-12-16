@@ -20,8 +20,14 @@ afterEach(() => {
 
 it("the prompt language select lists all 21 languages and fetches each one's data bucket", async () => {
   // each language's bucket holds that language's data
+  // Korean's bucket fails once, as a server error does
+  let koFails = true
   const fetch = vi.fn(async (url: string) => {
     const lang = /\/prompt\/([^/]+)\//.exec(url)![1] as DataLang | 'zh-TW'
+    if (lang === 'ko' && koFails) {
+      koFails = false
+      return new Response('', { status: 503 })
+    }
     return new Response(JSON.stringify({ woodcut: promptData('woodcut', lang) }))
   })
   vi.stubGlobal('fetch', fetch)
@@ -111,8 +117,20 @@ it("the prompt language select lists all 21 languages and fetches each one's dat
     expect(area.getAttribute('lang')).toBe(lang)
     expect(area.value).not.toContain("Answer in the user's language.")
   }
+  // a failed bucket is asked for again when its language is chosen again
+  await pick(select, 'ko')
+  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(5))
+  await pick(select, 'ru')
+  await pick(select, 'ko')
+  const korean = await stylePrompt({ woodcut: promptData('woodcut', 'ko') }, 'woodcut', {
+    lang: 'ko',
+    purpose: 'user',
+    fonts: { source: 'gladoffice', base: 'https://font0.gladoffice.com/' },
+    guide: await promptGuide(false, 'ko'),
+  })
+  await waitFor(() => expect(area.value).toBe(korean))
   expect(fetch.mock.calls.map(([url]) => url)).toEqual(
-    ['ru', 'ar', 'zh-TW', 'en'].map(
+    ['ru', 'ar', 'zh-TW', 'en', 'ko', 'ko'].map(
       (lang) => `/styles/prompt/${lang}/${String(briefBucket('woodcut')).padStart(2, '0')}.json`,
     ),
   )

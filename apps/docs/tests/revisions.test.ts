@@ -844,6 +844,87 @@ describe('live structural revisions', () => {
     reopenedEditor.destroy()
   })
 
+  it('keeps a cell edit made after accepting an inserted table', async () => {
+    const inserted = await trackedDoc('<w:p><w:r><w:t>base</w:t></w:r></w:p>')
+    inserted.editor.commands.insertContentAt(
+      inserted.editor.state.doc.content.size,
+      tableModelToPmNode({ rows: [[{ paras: ['cell'] }]] }),
+    )
+    const plan = pmDocToSavePlan(inserted.editor.getJSON() as PmNode, inserted.parsed.blocks)
+    const reopened = await parseDocx(await saveDocx(inserted.parsed, plan.saveBlocks))
+    expect(reopened.blocks.some((b) => b.type === 'table' && b.blockRevision?.kind === 'ins')).toBe(
+      true,
+    )
+    const editor = new Editor({
+      extensions: editorExtensions,
+      content: blocksToPmDoc(reopened.blocks),
+    })
+    acceptAllRevisions(editor)
+    let cellText = -1
+    editor.state.doc.descendants((node, pos) => {
+      if (cellText < 0 && node.isText && node.text === 'cell') cellText = pos
+    })
+    editor.view.dispatch(editor.state.tr.insertText('edited', cellText, cellText + 4))
+    const saved = await parseDocx(
+      await saveDocx(
+        reopened,
+        pmDocToSavePlan(editor.getJSON() as PmNode, reopened.blocks).saveBlocks,
+      ),
+    )
+    expect(saved.internal.documentXml).not.toMatch(/<w:ins\b/)
+    expect(saved.internal.documentXml).toContain('edited')
+    expect(saved.internal.documentXml).not.toMatch(/>cell</)
+    inserted.editor.destroy()
+    editor.destroy()
+  })
+
+  it('keeps a resize made after rejecting a picture deletion', async () => {
+    const imageDoc = await trackedDoc(
+      IMAGE_PARAGRAPH_XML + '<w:p><w:r><w:t>tail</w:t></w:r></w:p>',
+      true,
+    )
+    imageDoc.editor.view.dispatch(
+      imageDoc.editor.state.tr.delete(0, imageDoc.editor.state.doc.firstChild!.nodeSize),
+    )
+    const plan = pmDocToSavePlan(imageDoc.editor.getJSON() as PmNode, imageDoc.parsed.blocks)
+    const reopened = await parseDocx(await saveDocx(imageDoc.parsed, plan.saveBlocks))
+    const editor = new Editor({
+      extensions: editorExtensions,
+      content: blocksToPmDoc(reopened.blocks),
+    })
+    rejectAllRevisions(editor)
+    let imagePos = -1
+    let width = 0
+    let height = 0
+    editor.state.doc.descendants((node, pos) => {
+      if (imagePos < 0 && node.attrs?.blockType === 'image') {
+        imagePos = pos
+        width = Number(node.attrs.imageWidthPx)
+        height = Number(node.attrs.imageHeightPx)
+      }
+    })
+    expect(imagePos).toBeGreaterThanOrEqual(0)
+    const node = editor.state.doc.nodeAt(imagePos)!
+    editor.view.dispatch(
+      editor.state.tr.setNodeMarkup(imagePos, undefined, {
+        ...node.attrs,
+        imageWidthPx: width * 2,
+        imageHeightPx: height * 2,
+      }),
+    )
+    const saved = await parseDocx(
+      await saveDocx(
+        reopened,
+        pmDocToSavePlan(editor.getJSON() as PmNode, reopened.blocks).saveBlocks,
+      ),
+    )
+    expect(saved.internal.documentXml).not.toMatch(/<w:del\b/)
+    const image = saved.blocks.find((block) => block.type === 'image')
+    expect(image?.imageWidthPx).toBe(width * 2)
+    imageDoc.editor.destroy()
+    editor.destroy()
+  })
+
   it('records live row insertion and preserves it through DOCX reopen', async () => {
     const { editor, parsed } = await trackedDoc(TABLE_XML)
     let firstCell = -1

@@ -471,6 +471,8 @@ export function flatten(group: Extract<CanvasElement, { type: 'group' }>): Canva
   const cy = group.y + group.height / 2
   const angle = (group.rotation * Math.PI) / 180
   return group.children.flatMap((child) => {
+    // a hidden group hides its children, which carry no hidden flag of their own
+    if (child.hidden) return []
     const ox = group.x + child.x + child.width / 2 - cx
     const oy = group.y + child.y + child.height / 2 - cy
     const px = cx + ox * Math.cos(angle) - oy * Math.sin(angle)

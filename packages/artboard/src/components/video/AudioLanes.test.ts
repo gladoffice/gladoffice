@@ -88,6 +88,24 @@ it('dragging a clip moves it, and its edges trim its start (with the source) and
   view.unmount()
 })
 
+it('trimming the start of a clip at 2× moves its source offset twice as far, never before the source start', async () => {
+  const { view, refresh, el } = lanes({ ...TUNE, rate: 2 })
+  const trim = () => el().querySelector<HTMLElement>('[data-clip-trim="start"]')!
+  let start = trim()
+  await fireEvent.pointerDown(start, { button: 0, pointerId: 1, clientX: 100 })
+  await fireEvent.pointerMove(start, { pointerId: 1, clientX: 120 })
+  await fireEvent.pointerUp(start, { pointerId: 1, clientX: 120 })
+  expect([clip()!.start, clip()!.duration, clip()!.offset]).toEqual([1200, 2800, 900])
+  // back past the source's start: 900 ms of source is 450 ms of timeline at 2×
+  await refresh()
+  start = trim()
+  await fireEvent.pointerDown(start, { button: 0, pointerId: 2, clientX: 120 })
+  await fireEvent.pointerMove(start, { pointerId: 2, clientX: 0 })
+  await fireEvent.pointerUp(start, { pointerId: 2, clientX: 0 })
+  expect([clip()!.start, clip()!.duration, clip()!.offset ?? 0]).toEqual([750, 3250, 0])
+  view.unmount()
+})
+
 it("a clip's keys: arrows move it, Alt+arrows change its length, Enter opens its settings, Delete removes it", async () => {
   const { view, refresh, el } = lanes()
   await fireEvent.keyDown(el(), { key: 'ArrowRight' })

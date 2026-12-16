@@ -423,6 +423,30 @@ describe('saving onto the original pptx', () => {
     for (const anim of anims) expect(spids.has(anim.spid)).toBe(true)
   })
 
+  it('an animation on a new group plays on every shape of the group after a save', async () => {
+    const deck = createDocument({ width: 1920, height: 1080, name: 'Grouped' })
+    deck.pages[0]!.elements.push(
+      createShape({ shapeId: 'rect', fill: '#111111', x: 0, y: 0 }),
+      createShape({ shapeId: 'circle', fill: '#222222', x: 400, y: 0 }),
+    )
+    const { doc, base } = await open((await exportPptx(deck)).bytes)
+    const children = doc.pages[0]!.elements.splice(0, 2)
+    doc.pages[0]!.elements.push({
+      ...createShape({}),
+      type: 'group',
+      x: 0,
+      y: 0,
+      width: 600,
+      height: 200,
+      children,
+      animation: { effect: 'fade', duration: 500, delay: 0, trigger: 'click', order: 1 },
+    } as never)
+    const { bytes } = await savePptxOnto(doc, base)
+    const slide = (await openPptx(bytes)).deck.slides[0]!
+    const animated = new Set(getSlideAnimations(slide).map((x) => x.spid))
+    expect(slide.elements.map((e) => animated.has(elementSpid(e)!))).toEqual([true, true])
+  })
+
   it('a second save starts from the first one', async () => {
     const original = business()
     const { doc, base } = await open(original)

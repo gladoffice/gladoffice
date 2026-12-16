@@ -660,9 +660,13 @@ export function exportMidi(doc: MusicDoc): { bytes: Uint8Array; report: Intercha
         .flatMap((bar) => {
           const notes = bar.section.bars[bar.bar - 1]!.notes[track.id] ?? []
           return voicesIn(notes).flatMap((voice) =>
-            timeVoice(voiceEvents(notes, voice))
-              .filter((t) => t.event.pedal)
-              .map((t) => ({ beat: bar.start + t.start / 48, pedal: t.event.pedal! })),
+            timeVoice(voiceEvents(notes, voice)).flatMap((t) => [
+              ...(t.event.pedal ? [{ beat: bar.start + t.start / 48, pedal: t.event.pedal }] : []),
+              ...(t.event.pedalAt ?? []).map((p) => ({
+                beat: bar.start + (t.start + p.at) / 48,
+                pedal: p.pedal,
+              })),
+            ]),
           )
         })
         .sort((a, b) => a.beat - b.beat)

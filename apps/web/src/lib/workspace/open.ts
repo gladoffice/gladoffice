@@ -33,11 +33,12 @@ import { t } from '../../i18n/runtime.svelte'
 /**
  * The tab already showing this file: the same platform id, or (without file handles a
  * second pick gets a new id) the same name, time, size and content as the file it opened.
- * Name, time and size alone never prove two files are one.
+ * Name, time and size alone never prove two files are one, and a file read through its own
+ * handle is known by its id: an identical copy elsewhere is another file to save to.
  */
 async function findOpenTab(file: OfficeFile): Promise<Tab | undefined> {
   const byId = workspace.tabs.find((tab) => tab.file?.id === file.id)
-  if (byId) return byId
+  if (byId || platform.files.diskReader?.(file.id)) return byId
   const alike = workspace.tabs.filter(
     (tab) =>
       tab.openedAs?.name === file.name &&

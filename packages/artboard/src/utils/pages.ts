@@ -79,6 +79,16 @@ export function remapPageLinks(
 ): void {
   for (const p of pages)
     visit(p.elements, (el) => {
+      const texts =
+        el.type === 'text'
+          ? [el.paragraphs]
+          : el.type === 'table'
+            ? el.rows.flatMap((row) => row.cells.map((c) => c.paragraphs))
+            : []
+      for (const run of texts.flatMap((ps) => ps ?? []).flatMap((para) => para.runs)) {
+        const to = run.href?.startsWith('page:') ? idMap.get(run.href.slice(5)) : undefined
+        if (to) run.href = `page:${to}`
+      }
       if (el.link && 'page' in el.link) {
         const { page, element } = el.link
         const to = idMap.get(page)
@@ -176,6 +186,16 @@ export function stepShown(pages: Page[], from: number, dir: 1 | -1, order?: numb
   }
   for (let i = from + dir; i >= 0 && i < pages.length; i += dir) if (!pages[i]!.hidden) return i
   return from
+}
+
+/**
+ * The slide a custom show opens on: its first one not hidden, or its first when all are
+ * hidden; undefined without a custom show
+ */
+export function showStart(pages: Page[], order: number[] | undefined): number | undefined {
+  if (!order) return undefined
+  const first = stepShown(pages, -1, 1, order)
+  return first >= 0 ? first : order[0]
 }
 
 /**

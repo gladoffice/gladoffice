@@ -7,6 +7,7 @@
  * ReviewContext built fresh per call so state never goes stale.
  */
 import type { Editor } from '@tiptap/core'
+import type { Node as PmNode } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'
 import { nextNoteId, type CommentInfo, type NoteInfo } from '@gladoffice/docx-engine'
 import { currentDocGeneration } from './file-actions'
@@ -52,22 +53,24 @@ export interface NotePrompt {
 }
 
 /** The App state the review actions need; built fresh per call. */
-export interface DeletedComment {
-  info: CommentInfo
+export interface Deleted<T> {
+  info: T
   index: number
 }
+export type DeletedComment = Deleted<CommentInfo>
+export type DeletedNotes = Record<NotePrompt['kind'], Map<string, Deleted<NoteInfo>>>
 
 /**
- * Comment bodies follow their anchors through undo and redo: a deleted comment whose
+ * Comment and note bodies follow their anchors through undo and redo: a deleted one whose
  * anchor is back in the document is listed again at its old place, and one whose
- * anchor went again leaves the list. Only comments that were deleted are considered.
+ * anchor went again leaves the list. Only bodies that were deleted are considered.
  * Returns the new list, or null when nothing changed.
  */
-export function reconcileDeletedComments(
-  comments: CommentInfo[],
-  deleted: Map<string, DeletedComment>,
+export function reconcileDeleted<T extends { id: string }>(
+  comments: T[],
+  deleted: Map<string, Deleted<T>>,
   anchored: Set<string>,
-): CommentInfo[] | null {
+): T[] | null {
   if (deleted.size === 0) return null
   let next = comments.filter((c) => !deleted.has(c.id) || anchored.has(c.id))
   const listed = new Set(next.map((c) => c.id))
@@ -78,6 +81,31 @@ export function reconcileDeletedComments(
     next = [...next.slice(0, d.index), d.info, ...next.slice(d.index)]
   }
   return next.length === comments.length && next.every((c, i) => c === comments[i]) ? null : next
+}
+
+type NotesContext = Pick<
+  ReviewContext,
+  'footnotes' | 'endnotes' | 'setFootnotes' | 'setEndnotes' | 'setNotesDirty'
+> & { deletedNotes: DeletedNotes }
+
+export function reconcileDeletedNotes(ctx: NotesContext, doc: PmNode): void {
+  for (const kind of ['footnote', 'endnote'] as const) {
+    const deleted = ctx.deletedNotes[kind]
+    if (!deleted.size) continue
+    const anchored = new Set<string>()
+    doc.descendants((node) => {
+      if (node.type.name === 'docNoteRef' && node.attrs.kind === kind)
+        anchored.add(String(node.attrs.id))
+    })
+    const next = reconcileDeleted(
+      kind === 'footnote' ? ctx.footnotes : ctx.endnotes,
+      deleted,
+      anchored,
+    )
+    if (!next) continue
+    ;(kind === 'footnote' ? ctx.setFootnotes : ctx.setEndnotes)(next)
+    ctx.setNotesDirty(true)
+  }
 }
 
 export interface ReviewContext {
@@ -102,9 +130,11 @@ export interface ReviewContext {
   setCommentFocus: (focus: { id: string; nonce: number } | null) => void
   /**
    * Bodies of deleted comments, by id, with their place in the list. Undo brings a
-   * comment's anchor back, and the body returns with it (`reconcileDeletedComments`).
+   * comment's anchor back, and the body returns with it (`reconcileDeleted`).
    */
   deletedComments?: Map<string, DeletedComment>
+  /** the same for the bodies of deleted footnotes and endnotes (`reconcileDeletedNotes`) */
+  deletedNotes?: DeletedNotes
   setInkAnnotations: StateSetter<InkAnnotation[]>
   setInksDirty: (dirty: boolean) => void
   setCompareResult: (value: { otherName: string; entries: CompareEntry[] } | null) => void
@@ -121,7 +151,9 @@ export function submitNote(ctx: ReviewContext, text: string): void {
   if (id !== undefined) {
     setList(list.map((n) => (n.id === id ? { ...n, text } : n)))
   } else {
-    const newId = nextNoteId(list)
+    // a deleted note keeps its id while Undo can bring it back
+    const deleted = [...(ctx.deletedNotes?.[kind].values() ?? [])].map((d) => d.info)
+    const newId = nextNoteId([...list, ...deleted])
     setList([...list, { id: newId, text }])
     ctx.editor
       .chain()
@@ -144,6 +176,8 @@ export function submitNote(ctx: ReviewContext, text: string): void {
 /** delete a note, remove its in-text marker, renumber the remaining markers */
 export function deleteNote(ctx: ReviewContext, kind: 'footnote' | 'endnote', id: string): void {
   const list = kind === 'footnote' ? ctx.footnotes : ctx.endnotes
+  const index = list.findIndex((n) => n.id === id)
+  if (index >= 0) ctx.deletedNotes?.[kind].set(id, { info: list[index]!, index })
   const next = list.filter((n) => n.id !== id)
   ;(kind === 'footnote' ? ctx.setFootnotes : ctx.setEndnotes)(next)
   ctx.setNotesDirty(true)
@@ -200,10 +234,16 @@ export function startNewComment(ctx: ReviewContext): void {
   ctx.setCommentComposing(true)
 }
 
+/** a deleted comment keeps its id: Undo can bring it back (reconcileDeleted) */
+function newCommentId(ctx: ReviewContext): string {
+  const deleted = [...(ctx.deletedComments?.values() ?? [])].map((d) => d.info)
+  return nextCommentId([...ctx.comments, ...deleted])
+}
+
 export function submitNewComment(ctx: ReviewContext, text: string): void {
   if (!ctx.editor) return
   setPendingCommentRange(ctx, null)
-  const id = nextCommentId(ctx.comments)
+  const id = newCommentId(ctx)
   if (!addCommentToSelection(ctx.editor, id)) {
     ctx.setStatus(t('appCommentSelectionLost'))
     ctx.setCommentComposing(false)
@@ -226,7 +266,7 @@ export function addCommentAt(
   initials?: string,
 ): string | null {
   if (!ctx.editor) return null
-  const id = nextCommentId(ctx.comments)
+  const id = newCommentId(ctx)
   if (!addCommentToRange(ctx.editor, range.from, range.to, id)) return null
   const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
   ctx.setComments((prev) => [
@@ -247,7 +287,7 @@ export function replyToComment(
   author = 'User',
 ): boolean {
   if (!ctx.editor) return false
-  const id = nextCommentId(ctx.comments)
+  const id = newCommentId(ctx)
   if (!addReplyToCommentRange(ctx.editor, parentId, id)) {
     ctx.setStatus(t('appCommentAnchorGone'))
     return false

@@ -16,6 +16,7 @@ import {
   DRUM_PRESETS,
   newScore,
   sectionContexts,
+  type Bar,
   type MusicDoc,
   type NoteEvent,
 } from '../src/model'
@@ -195,6 +196,9 @@ describe('music ABC import', () => {
     const held = importAbc(tune('^F2 F2 f2 F2-|F2 F6|')).doc
     expect(pitches(track(held, 0))).toEqual([66, 66, 77, 66])
     expect(pitches(track(held, 1))).toEqual([66, 65])
+    // and on through every bar the tie goes on
+    const still = importAbc(tune('^F8-|F8-|F8|')).doc
+    expect([0, 1, 2].map((b) => track(still, b)[0]!.pitch)).toEqual([66, 66, 66])
     // lengths that are no single value become tied notes
     const long = importAbc(tune('C5 z3|')).doc
     expect(track(long, 0)).toEqual([
@@ -675,6 +679,22 @@ describe('music ABC export', () => {
     const back = importAbc(text).doc
     expect(bars(back)[0]!.chords).toEqual(doc.sections[0]!.bars[0]!.chords)
     expect(track(back, 0, 'melody', 0)).toEqual([{ pitch: 60, dur: { base: 1 } }])
+  })
+
+  it('music ABC writes a bar tempo at its own bar when a ramp ends there', () => {
+    const doc = newScore('Ramp then tempo')
+    doc.tracks = doc.tracks.filter((t) => t.kind === 'notes')
+    doc.global.bpm = 120
+    const whole: Bar = { notes: { melody: [{ pitch: 60, dur: { base: 1 } }] } }
+    doc.sections[0]!.bars = [
+      { ...whole, ramp: { bpm: 80, bars: 1 } },
+      { ...whole, tempo: 140 },
+      whole,
+    ]
+    const { text } = exportAbc(doc)
+    const bodyBars = text.slice(text.indexOf('\n', text.indexOf('K:'))).split('|')
+    expect(bodyBars[1]).toContain('[Q:1/4=140]')
+    expect(text).not.toContain('[Q:1/4=80]')
   })
 
   it('music ABC reports export losses', () => {

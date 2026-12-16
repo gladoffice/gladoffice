@@ -41,7 +41,7 @@ import {
 } from '@gladoffice/docs-core/editor/markdown-paste'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { commentAnchors } from '@gladoffice/docs-core/editor/comments'
-import { reconcileDeletedComments } from './review-actions'
+import { reconcileDeleted, reconcileDeletedNotes } from './review-actions'
 import { NodeSelection } from '@tiptap/pm/state'
 import { freshDragCopy, noteDrop } from '@gladoffice/docs-core/editor/drag-copy'
 import { bindDocsHost } from '@gladoffice/docs-core/host'
@@ -347,15 +347,12 @@ export function createDocumentEditor(
         if (transaction.docChanged) {
           host.onDirty(true)
           dirtyRef.current = true
-          // Undo or Redo of a comment deletion brings the body back with its anchor, or
-          // takes it away again
+          // Undo or Redo of a comment or note deletion brings the body back with its
+          // anchor, or takes it away again
+          reconcileDeletedNotes(panels, changed.state.doc)
           if (deletedComments.size) {
             const anchored = new Set(commentAnchors(changed.state.doc).map((a) => a.id))
-            const next = reconcileDeletedComments(
-              commentsLiveRef.current,
-              deletedComments,
-              anchored,
-            )
+            const next = reconcileDeleted(commentsLiveRef.current, deletedComments, anchored)
             if (next) {
               panels.setComments(next)
               setCommentsDirty(true)

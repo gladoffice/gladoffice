@@ -601,7 +601,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         key: id,
         value: { id, handle: handle! } satisfies StoredHandle,
       })
+    // The handle still names the old file: a tab reopened from Recent has no Save As
+    // promise, so without the handle its next Save asks where instead of overwriting.
+    else if (outcome === 'save-as') mutations.push({ store: 'handles', key: id, delete: true })
     if (mutations.length) await storage.write(mutations)
+    if (outcome === 'save-as') handles.set(id, null)
     return outcome
   }
 

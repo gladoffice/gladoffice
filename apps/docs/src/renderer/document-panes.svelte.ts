@@ -14,7 +14,7 @@ import {
   type DocProtection,
   type WriteProtection,
 } from '@gladoffice/docx-engine'
-import type { DeletedComment } from './review-actions'
+import type { DeletedComment, DeletedNotes } from './review-actions'
 import type { FontEmbedSetting } from '@gladoffice/platform/font-embed'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import type { InkAnnotation, InkTool } from '@gladoffice/docs-core/editor/ink'
@@ -150,8 +150,9 @@ export function createDocumentPanes(st: DocumentState) {
   }
 
   const commentsLiveRef: { current: CommentInfo[] } = { current: [] }
-  /** bodies of deleted comments, for Undo (review-actions.ts, reconcileDeletedComments) */
+  /** bodies of deleted comments and notes, for Undo (review-actions.ts, reconcileDeleted) */
   const deletedComments = new Map<string, DeletedComment>()
+  const deletedNotes: DeletedNotes = { footnote: new Map(), endnote: new Map() }
 
   const setComments = $derived.by(() => {
     void []
@@ -591,6 +592,7 @@ export function createDocumentPanes(st: DocumentState) {
     },
     commentsLiveRef,
     deletedComments,
+    deletedNotes,
     get setComments() {
       return setComments
     },

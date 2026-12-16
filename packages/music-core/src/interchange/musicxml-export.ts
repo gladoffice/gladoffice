@@ -75,6 +75,7 @@ export interface ExportBar {
   key: string
   timeSig: TimeSig
   ticks: number
+  sectionStart?: true
 }
 function writtenBars(doc: MusicDoc, report: InterchangeNote[]): ExportBar[] {
   if (doc.sections.length !== 1 || doc.form.length !== 1 || doc.form[0] !== doc.sections[0]?.id)
@@ -86,7 +87,11 @@ function writtenBars(doc: MusicDoc, report: InterchangeNote[]): ExportBar[] {
     const section = doc.sections.find((s) => s.id === id)
     if (!section) throw new Error(`MusicXML: missing section ${id}`)
     const contexts = sectionContexts(doc, section)
-    return section.bars.map((bar, i) => ({ bar: structuredClone(bar), ...contexts[i]! }))
+    return section.bars.map((bar, i) => ({
+      bar: structuredClone(bar),
+      ...contexts[i]!,
+      ...(i === 0 && { sectionStart: true as const }),
+    }))
   })
 }
 /** Materialize one written occurrence at a time so repeats remain written for notes tracks. */
@@ -372,6 +377,14 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
   )
   const bars = writtenBars(doc, report)
   materialize(doc, bars)
+  // each section plays from its own opening tempo again (arrange-tempo.ts, jumpState)
+  let sectionAt = 0
+  const sectionOf = bars.map((b, i) => (b.sectionStart ? (sectionAt = i) : sectionAt))
+  const tempoBars = bars.map((b) => b.bar)
+  const tempoAt = (bi: number, at: number) => {
+    const s = sectionOf[bi]!
+    return writtenTempo(tempoBars.slice(s), tempoBars[s]!.tempo ?? doc.global.bpm, bi - s, at)
+  }
   // the default lyric version's language, none when it is not known
   const version = doc.lyrics?.versions[doc.lyrics.default]
   const lyricLang = version && version.lang !== UNKNOWN_LYRIC_LANG ? version.lang : undefined
@@ -447,8 +460,11 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
         content += '</attributes>'
         content += barDirections(
           bar,
-          bi === 0 ? doc.global.bpm : (bar.tempo ?? 0),
-          bars.slice(0, bi + 1).reduce((bpm, b) => b.bar.tempo ?? bpm, doc.global.bpm),
+          bar.tempo ??
+            (bars[bi]!.sectionStart && (bi === 0 || doc.global.bpm !== tempoAt(bi - 1, Infinity))
+              ? doc.global.bpm
+              : 0),
+          bars.slice(sectionOf[bi], bi + 1).reduce((bpm, b) => b.bar.tempo ?? bpm, doc.global.bpm),
           units,
         )
         for (const t of bar.tempoAt ?? [])
@@ -497,14 +513,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
           timed.forEach(({ event: e, ticks: duration, start }, ei) => {
             // after the grace notes at that time: a direction before them would go to them
             if (!vi && !e.grace) content += flush(start)
-            content += eventDirections(e, voice, ends.get(e), units, () =>
-              writtenTempo(
-                bars.map((b) => b.bar),
-                doc.global.bpm,
-                bi,
-                start,
-              ),
-            )
+            content += eventDirections(e, voice, ends.get(e), units, () => tempoAt(bi, start))
             const group = tupletGroupAt(ve, ei)
             const pitches = eventPitches(e)
             const keptOnNote = writable(e.extra ?? [], [...NOTE_ROOTS, ...NOTATION_ROOTS], report)
