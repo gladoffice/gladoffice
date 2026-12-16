@@ -330,14 +330,12 @@ describe('what a PDF conversion loses', () => {
     const picture = new PNG({ width: 8, height: 8 })
     picture.data.fill(128)
     const source = await PDFDocument.create()
-    source
-      .addPage([612, 792])
-      .drawImage(await source.embedPng(PNG.sync.write(picture)), {
-        x: 0,
-        y: 0,
-        width: 612,
-        height: 792,
-      })
+    source.addPage([612, 792]).drawImage(await source.embedPng(PNG.sync.write(picture)), {
+      x: 0,
+      y: 0,
+      width: 612,
+      height: 792,
+    })
     // an imposition tool's page: the scanned page drawn as a form XObject
     const doc = await PDFDocument.create()
     const [placed] = await doc.embedPdf(await source.save())
