@@ -572,6 +572,9 @@ describe("PDF's idle part", () => {
     // cut page-editors out of the shell's entry
     const hidden = readFileSync(resolve(repo, 'apps/web/src/hidden-editor.ts'), 'utf8')
     expect(hidden).not.toMatch(/^import (?!type )[^\n]*'\.\/page-editors'/m)
+    // the service worker loads after the first paint with the clicks rule, never in the entry
+    expect(sharedLibraryChunk('/repo/apps/web/src/service-worker.ts')).toBe('middle-click')
+    expect(main).not.toMatch(/^import [^\n]*'\.\/service-worker'/m)
     // the close guards unsaved work: registered at once, never after a lazy load
     expect(main).toMatch(/void onWindowCloseRequested\(/)
   })

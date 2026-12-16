@@ -191,10 +191,12 @@ export function editorControlChunk(path: string): string | undefined {
  * (docs/spec/libraries.md, 9). The icons' hover motion (`icon-motion.ts`, its stylesheet
  * about 1.2 KB Brotli; shell.md, Icon hover motion) rides along too: in the shell's first CSS
  * it put Docs' first open over its budget (968,830 B of 946 KiB), and nothing moves before a
- * hover.
+ * hover. So does the shell's service worker code (`service-worker.ts`, about 1 KB): it
+ * registers after `load` anyway, and in the shell's entry it put the initial JavaScript at
+ * 153,576 B of 153,600 (2026-12-16).
  */
 export const middleClick =
-  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/search-lexicon)|apps\/web\/src\/(?:middle-click|library-search|icon-motion))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/search-lexicon)|apps\/web\/src\/(?:middle-click|library-search|icon-motion|service-worker))\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard
