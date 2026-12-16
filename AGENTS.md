@@ -53,11 +53,15 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   loads its embeds as usual (owner decision, 2026-11-03), and, in the desktop app only, the
   update check and download from the
   project's GitHub releases, as the user's update setting allows; the first run asks for that
-  setting before any check (owner decision, 2026-12-10).
+  setting before any check (owner decision, 2026-12-10). The CLI and MCP server run as the
+  user's own command: they download a picture's http(s) URL the user wrote in a spec or op
+  (owner decision, 2026-12-16).
 - **Outside content never runs on the app's origin.** Never insert outside HTML or SVG
   markup into an app page: parse it into our own model and render from data, or sanitise it
-  with an allowlist and show it in a sandboxed frame without `allow-same-origin`
-  (docs/spec/architecture.md, Outside content).
+  with an allowlist and show it in a sandboxed frame without `allow-same-origin`; the one
+  exception is the content origin's HTML-to-Word page, which needs `allow-same-origin` on
+  that origin for html2canvas (owner decision, 2026-12-16) (docs/spec/architecture.md,
+  Outside content).
 - **Licenses.** GladOffice code is Apache-2.0: every new source file starts with
   `SPDX-License-Identifier: Apache-2.0`. Files from GenOffice stay Apache-2.0 and, once
   changed, say `Modified by GladOffice.` after their SPDX line (one short sentence, the same
@@ -176,8 +180,9 @@ Owner-approved, 2026-11-15 (from the architecture refactor):
   `data-opens-document` opens it in a GladOffice tab (`@gladoffice/ui/in-app-clicks`); the
   Settings option "Open links in a new browser tab on middle click" gives those clicks back to
   the browser (owner decisions, 2026-10-29 and 2026-11-20).
-- **External links:** every link to another site (app UI, site pages, exported help text)
-  opens in a new tab with `target="_blank" rel="noopener noreferrer"` (owner decision, 2026-10-26).
+- **External links:** every link to another site (app UI, site pages, exported help text,
+  and links in documents the user exports as HTML or as a site) opens in a new tab with
+  `target="_blank" rel="noopener noreferrer"` (owner decisions, 2026-10-26 and 2026-12-16).
 - **AI:** every AI control is hidden until the user configures a provider. AI
   edits go through the same undoable operations as the user's own edits.
 - Brand: GladOffice. The project's former name and the internal names of the owner's
