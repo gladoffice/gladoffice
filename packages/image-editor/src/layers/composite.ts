@@ -194,7 +194,18 @@ export function composite(
       canvas = undefined
     }
     for (const layer of list) {
-      if (!layer.visible) continue
+      if (!layer.visible) {
+        // a PSD save keeps a hidden adjustment PSD has none of as its result (./psd.ts): it
+        // still sees what would be under it, a hidden group's on a throwaway copy
+        if (capture && (layer.kind === 'adjustment' || layer.kind === 'group')) {
+          back()
+          if (layer.kind === 'group') {
+            const own = layer.blend && layer.blend !== 'passThrough' ? blank(acc.width, acc.height) : clone(acc)
+            stack(children.get(layer.id) ?? [], own)
+          } else if (layer.adjustment) capture(layer, clone(acc))
+        }
+        continue
+      }
       const mask = maskOf(layer)
       const mode = !layer.blend || layer.blend === 'passThrough' ? 'normal' : layer.blend
       if (layer.kind === 'group' && layer.blend && layer.blend !== 'passThrough') {
