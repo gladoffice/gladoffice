@@ -13,7 +13,7 @@ import { useDetector } from '../filters/remove-scratches'
 
 // no Worker here: Remove Scratches & Dust finds and fills in this thread
 scratches.usePatchFill(inpaint)
-useDetector(scratches)
+useDetector({ findDefects: scratches.findDefects, fillDefects: scratches.fillDefects })
 
 /** the content-aware fill in this thread, for `ApplyEnv.fill` where there is no Worker (the command line) */
 export const inProcessFill: Fill = async (picture, hole) => {
