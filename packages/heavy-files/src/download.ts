@@ -108,7 +108,8 @@ export async function loadVerified(
       const hex = [...digest].map((b) => b.toString(16).padStart(2, '0')).join('')
       if (bytes.length !== size || hex !== sha256) throw new Error(`${at} does not match its build`)
       if (kept) onBytes(size)
-      else await store?.put(at, new Response(bytes as Uint8Array<ArrayBuffer>))
+      // A full or blocked store only costs the next use a download: these checked bytes still run.
+      else await store?.put(at, new Response(bytes as Uint8Array<ArrayBuffer>)).catch(() => {})
       return bytes
     }),
   )

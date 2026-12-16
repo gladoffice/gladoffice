@@ -381,6 +381,9 @@ export default {
     'Elimina todos los objetos de texto y vectoriales de esas páginas para impedir su recuperación. El texto dejará de ser buscable.',
   'dialogs.applyRedactions.submit': 'Aplicar',
   'dialogs.applyRedactions.done': 'Se aplicaron {count} censura(s).',
+  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.removeMetadata.signed':
+    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': 'Nuevo ID digital',
   'dialogs.createId.body': 'Crea un certificado autofirmado y guárdalo como archivo .p12.',
   'dialogs.createId.name': 'Nombre',

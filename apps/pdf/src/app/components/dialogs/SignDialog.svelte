@@ -2,7 +2,8 @@
 <script lang="ts">
   import { showToast } from '@gladoffice/ui/toast-bus';
   import Select from '@gladoffice/ui/svelte/Select.svelte';
-  import { untrack } from 'svelte';
+  import { onDestroy, untrack } from 'svelte';
+  import { certifiedWithoutChanges } from '@/engine/sign/verify';
   import { t } from '@/web-svelte/reactive';
   import type { Rect } from '@/engine/pdfium/links';
   import { protectActions, signStore } from '@/app/protect/protectActions';
@@ -40,6 +41,9 @@
   let validationData = $state.raw<ValidationFiles>();
   let submitting = $state(false);
   const canCertify = $derived(!doc || !isSigned(doc));
+  const noChanges = $derived(!!doc && certifiedWithoutChanges(doc));
+  // The unlocked key lives only while this dialog is open (docs/spec/pdf-digital-signatures.md).
+  onDestroy(() => signStore.getState().setId(null));
   const locked = $derived.by(() => {
     if (!doc) return false;
     try {
@@ -233,7 +237,9 @@
     {:else}
       <p class="muted">{t('dialogs.sign.alreadySigned')}</p>
     {/if}
-    {#if locked}
+    {#if noChanges}
+      <p role="alert" class="warning">{t('signatures.docMdp.1')}</p>
+    {:else if locked}
       <p class="warning">{t('dialogs.sign.locked')}</p>
     {/if}
   </div>
@@ -241,7 +247,7 @@
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button
       variant="primary"
-      disabled={!id || submitting || (timestamp && !timestampUrl.trim())}
+      disabled={!id || submitting || noChanges || (timestamp && !timestampUrl.trim())}
       onclick={submit}
       testId="sign-submit"
     >

@@ -392,6 +392,14 @@ test('a release passes the release gate first and is smoke-tested before it is a
   assert.doesNotMatch(workflow, /node --test|cargo test|playwright test/)
   // the tag names the app's version before anything is built
   before(pkg, 'release-check.mjs "$GITHUB_REF_NAME"', 'scripts/package.mjs')
+  // the Store's version forms only where the Store package is made: a tester tag still
+  // releases the web build and the Linux packages
+  assert.match(pkg, /if \[ "\$RUNNER_OS" = "Windows" \]; then store=\(--store\); fi/)
+  assert.equal(
+    pkg.match(/release-check\.mjs "\$GITHUB_REF_NAME"[^\n]*"\$\{store\[@\]\}"/g)?.length,
+    2,
+  )
+  assert.doesNotMatch(read('../../../.github/workflows/release-web.yml'), /--store/)
   // the built web distribution opens Home and a file of each family, and the installed
   // Linux package starts and its page reaches the addon, before the assets leave the job
   assert.match(

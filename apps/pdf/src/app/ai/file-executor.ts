@@ -14,6 +14,8 @@ import type { PdfAgentPermissions } from './agent-failure';
 import { edited, opTool, pageIndex, pageIndices, schema, type PdfOpDefinition } from './ops';
 import { PdfAgentFailure } from './page-executor';
 import { PDF_METADATA_REMOVE_TOOL } from './info-op';
+import { isSigned } from '@/app/document/saveDocument';
+import { SIGNED_METADATA } from '@/engine/pdfium/metadata';
 import { PDF_BOOKMARKS_SET_OP, PDF_COMPRESS_TOOL, PDF_OCR_TOOL } from './file-ops';
 import {
   boundedList,
@@ -44,6 +46,12 @@ const liveDoc = () => {
   if (!doc || doc.isDisposed) throw new PdfAgentFailure('stale', 'The PDF is unavailable.');
   return doc;
 };
+
+/** Removing metadata rewrites the file; only the user's own command may break a signature. */
+function refuseSignedMetadata(removes: boolean): void {
+  const doc = documentStore.getState().doc;
+  if (removes && doc && isSigned(doc)) throw new PdfAgentFailure('unsupported', SIGNED_METADATA);
+}
 
 /** A read of the open document; its result is untrusted PDF data. */
 function readOp(
@@ -159,6 +167,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
     needs: ['modify'],
     effect: 'source-edit',
     async execute(_input, context) {
+      refuseSignedMetadata(true);
       return edited(await protectActions.removeMetadata(context.guard), 'Removed the metadata.');
     },
   },
@@ -167,6 +176,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
     needs: ['modify'],
     effect: 'source-edit',
     async execute(input, context) {
+      refuseSignedMetadata(input.removeMetadata === true);
       const original = documentStore.getState().file?.bytes;
       const before = original?.length ?? 0;
       const applied = await compressPdf(

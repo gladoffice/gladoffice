@@ -10,6 +10,8 @@
  * (`convert/<module>.<hash>/`), the OCR language folder (`pdf/tessdata/<hash>/`) and the
  * heavy files' folders (`<path>/<hash>/`, config/heavy-files.ts: Remove Background's model,
  * the onnxruntime-web runtime, speech's files), each kept in its cache `gladoffice-<path>`.
+ * `library` is the picture index's folder on the template site (`library/<hash>/`), whose
+ * other releases' copies activation drops from the template cache.
  */
 export function serviceWorkerSource(
   version: string,
@@ -23,6 +25,7 @@ export function serviceWorkerSource(
     ocr: string
     heavy?: { path: string; folder: string }[]
   } = { converter: [], ocr: '' },
+  library = '',
 ): string {
   return `// SPDX-License-Identifier: Apache-2.0
 // Generated from the exact build graph. No user documents, API requests, tokens,
@@ -44,6 +47,12 @@ const OCR_CACHE = 'gladoffice-ocr';
 const SCOPE = new URL(self.registration.scope);
 // the template site, or the build's own templates/ folder
 const TEMPLATES = ${JSON.stringify(templates)} && new URL(${JSON.stringify(templates)}, SCOPE).href;
+// this release's picture index folder (library/<hash>/), which the unversioned head names
+const LIBRARY = TEMPLATES && ${JSON.stringify(library)} && new URL(${JSON.stringify(library)}, TEMPLATES).href;
+// which release was active, so activation keeps that one for its windows rather than whichever
+// release installed last (an install that failed or was superseded has no window)
+const RELEASE_CACHE = 'gladoffice-release';
+const ACTIVE_RELEASE = new URL('active-release', SCOPE).href;
 // the picture sites, when the pictures are not with the template files: they share the
 // template cache, so a template opened once opens again offline with its pictures
 const PICTURES = ${JSON.stringify(pictures)}.map(site => new URL(site, SCOPE).href);
@@ -80,6 +89,13 @@ const SITES_ONLY = new URL(self.location.href).searchParams.has('sites');
 function withoutFallbackPage(url, response) {
   if (url.pathname.endsWith('.html') || !isHtml(response)) return response;
   return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+// Cloudflare's html_handling answers /index.html, /editor.html and a converter's runner.html
+// with a redirect to the address without .html. A navigation (a page load, an editor or
+// converter frame) refuses a response that went through a redirect, so such a response is
+// kept and answered as a fresh one with the same body and headers.
+function unredirected(response) {
+  return response.redirected ? new Response(response.body, { status: response.status, statusText: response.statusText, headers: response.headers }) : response;
 }
 function isHtml(response) {
   return (response.headers.get('content-type') || '').toLowerCase().startsWith('text/html');
@@ -125,8 +141,8 @@ function fromFileSite(event, name, strategy, folder) {
   const download = folder && downloading(folder, event.request.signal);
   const network = () => fetch(request, { mode: 'cors', credentials: 'omit', signal: event.request.signal }).then(async answer => {
     const url = new URL(request);
-    const response = url.origin === SCOPE.origin ? await withoutFallbackFrame(url, withoutFallbackPage(url, answer)) : answer;
-    if (response.ok && (response.type === 'cors' || response.type === 'basic')) {
+    const response = url.origin === SCOPE.origin ? unredirected(await withoutFallbackFrame(url, withoutFallbackPage(url, answer))) : answer;
+    if (response.ok && (answer.type === 'cors' || answer.type === 'basic')) {
       const copy = response.clone();
       stored = cache.then(open => open && open.put(request, copy)).catch(cacheWriteFailed);
       if (download) download.written.add(request);
@@ -178,18 +194,47 @@ async function downloaded(name, folder, download, signal) {
     for (const request of download.written) await open.delete(request);
   } catch { /* storage that cannot be read holds nothing to forget */ }
 }
-self.addEventListener('install', event => SITES_ONLY ? self.skipWaiting() : event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL)).catch(async error => { await warnCacheUnavailable(); throw error; })));
+async function precache() {
+  const cache = await caches.open(SHELL_CACHE);
+  await cache.addAll(SHELL);
+  for (const url of SHELL) {
+    const page = await cache.match(url);
+    if (page && page.redirected) await cache.put(url, unredirected(page));
+  }
+}
+// A failed install leaves nothing of its release: activation would otherwise take its
+// half-filled cache for a release a window still runs.
+self.addEventListener('install', event => SITES_ONLY ? self.skipWaiting() : event.waitUntil(precache().catch(async error => {
+  await caches.delete(SHELL_CACHE).catch(() => {});
+  await warnCacheUnavailable();
+  throw error;
+})));
+async function activeRelease() {
+  try {
+    const answer = await (await caches.open(RELEASE_CACHE)).match(ACTIVE_RELEASE);
+    return answer ? await answer.text() : undefined;
+  } catch { return undefined; }
+}
 self.addEventListener('activate', event => event.waitUntil((async () => {
   await self.clients.claim();
-  // Keep one prior release for other open suite windows that still reference
+  // Keep the release that was active for other open suite windows that still reference
   // its hashed lazy chunks. No user document data lives in these caches.
   const names = await caches.keys();
   const versions = [...new Set(names.filter(name => /^gladoffice-(?:shell|assets)-/.test(name)).map(name => name.replace(/^gladoffice-(?:shell|assets)-/, '')))];
-  const previous = versions.filter(version => version !== VERSION).at(-1);
-  await Promise.all(names.filter(name => /^gladoffice-(?:shell|assets)-/.test(name) && !name.endsWith(VERSION) && (!previous || !name.endsWith(previous))).map(name => caches.delete(name)));
+  const before = await activeRelease();
+  // a worker from before the record: the release whose caches came last
+  const previous = before === undefined ? versions.filter(version => version !== VERSION).at(-1) : before !== VERSION ? before : undefined;
+  await Promise.all(names.filter(name => /^gladoffice-(?:shell|assets)-/.test(name) && !name.endsWith('-' + VERSION) && (!previous || !name.endsWith('-' + previous))).map(name => caches.delete(name)));
+  try { await (await caches.open(RELEASE_CACHE)).put(ACTIVE_RELEASE, new Response(VERSION)); } catch { /* the next activation keeps the newest other release */ }
   // The converter modules, OCR data and heavy files of another release are gone from the server;
   // whatever this release still uses stays.
   if (!SITES_ONLY) {
+    // another build's picture index folder; the unversioned head stays (a window of the
+    // previous release whose head names a dropped folder reads the site's head again)
+    if (LIBRARY) {
+      const root = new URL('../', LIBRARY).href;
+      await prune(names, TEMPLATE_CACHE, url => !url.startsWith(root) || !url.slice(root.length).includes('/') || url.startsWith(LIBRARY));
+    }
     await prune(names, CONVERT_CACHE, (url, cache) => url === CONVERT + 'manifest.json' ? currentModules(cache, url) : !url.slice(CONVERT.length).includes('/') || CONVERTER.some(folder => url.startsWith(folder)));
     await prune(names, OCR_CACHE, url => Boolean(OCR_FOLDER) && url.startsWith(OCR_FOLDER));
     for (const heavy of HEAVY) await prune(names, heavy.cache, url => Boolean(heavy.folder) && url.startsWith(heavy.folder));
@@ -198,15 +243,42 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
 // Serve the shell version installed with this worker immediately. Mixing a
 // fresh network HTML file with an older asset allowlist breaks offline use.
 // Browser worker-update checks still discover and offer each new release.
+async function shellResponse(event, name) {
+  try {
+    const cache = await caches.open(SHELL_CACHE);
+    const cached = await cache.match(new URL(name, SCOPE).href);
+    if (cached) return cached;
+  } catch { await warnCacheUnavailable(); }
+  return fetch(event.request);
+}
 function shellPage(event, name) {
+  event.respondWith(shellResponse(event, name));
+}
+// A window still on the previous release opens an editor of its own release: its frame names
+// the shell's entry script (editor.html?shell=…), and the release whose cache holds that
+// script answers. This release comes first, so a shell both share gets this editor.
+function editorFor(event, entry) {
   event.respondWith((async () => {
     try {
-      const cache = await caches.open(SHELL_CACHE);
-      const cached = await cache.match(new URL(name, SCOPE).href);
-      if (cached) return cached;
+      const others = (await caches.keys()).filter(name => name.startsWith('gladoffice-shell-') && name !== SHELL_CACHE);
+      for (const name of [SHELL_CACHE, ...others]) {
+        const cache = await caches.open(name);
+        if (!(await cache.match(entry))) continue;
+        const page = await cache.match(new URL('editor.html', SCOPE).href);
+        if (page) return page;
+      }
     } catch { await warnCacheUnavailable(); }
-    return fetch(event.request);
+    return shellResponse(event, 'editor.html');
   })());
+}
+// a hashed file of the build from the cache another release kept (the same name is the same
+// bytes), or nothing
+async function fromOtherRelease(request) {
+  for (const name of await caches.keys()) {
+    if (!/^gladoffice-(?:shell|assets)-/.test(name) || name.endsWith('-' + VERSION)) continue;
+    const cached = await (await caches.open(name)).match(request);
+    if (cached) return cached;
+  }
 }
 async function prune(names, name, keep) {
   if (!names.includes(name)) return;
@@ -260,6 +332,11 @@ self.addEventListener('fetch', event => {
       event.respondWith(Response.redirect(SCOPE.href + url.search + '#/' + page[1], 302));
       return;
     }
+    const entry = path === SCOPE.href + 'editor.html' && url.searchParams.get('shell');
+    if (entry) {
+      editorFor(event, new URL(entry, SCOPE).href);
+      return;
+    }
     if (url.search && path === SCOPE.href) {
       shellPage(event, 'index.html');
       return;
@@ -294,11 +371,8 @@ self.addEventListener('fetch', event => {
     if (!BUILT.some(folder => url.href.startsWith(folder))) return;
     event.respondWith((async () => {
       try {
-        for (const name of await caches.keys()) {
-          if (!/^gladoffice-(?:shell|assets)-/.test(name) || name.endsWith(VERSION)) continue;
-          const cached = await (await caches.open(name)).match(request);
-          if (cached) return cached;
-        }
+        const cached = await fromOtherRelease(request);
+        if (cached) return cached;
       } catch { await warnCacheUnavailable(); }
       return withoutFallbackPage(url, await fetch(request));
     })());
@@ -311,6 +385,13 @@ self.addEventListener('fetch', event => {
       assets = await caches.open(ASSET_CACHE);
       const cached = await shell.match(request) || await assets.match(request);
       if (cached) return cached;
+      // a file this release shares with the previous one: the page counts it as held
+      // (prefetch.ts), so it is copied here and outlives the previous release
+      const kept = BUILT.some(folder => url.href.startsWith(folder)) && await fromOtherRelease(request);
+      if (kept) {
+        event.waitUntil(assets.put(request, kept.clone()).catch(cacheWriteFailed));
+        return kept;
+      }
     } catch { await warnCacheUnavailable(); }
     const response = withoutFallbackPage(url, await fetch(request));
     // Answer at once and store the copy meanwhile: the page sees the bytes as they

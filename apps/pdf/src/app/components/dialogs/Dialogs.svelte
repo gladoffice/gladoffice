@@ -16,6 +16,7 @@
   import QuickSignDialog from './QuickSignDialog.svelte';
   import ProtectDialog from './ProtectDialog.svelte';
   import RemoveSecurityDialog from './RemoveSecurityDialog.svelte';
+  import RemoveMetadataDialog from './RemoveMetadataDialog.svelte';
   import CreateIdDialog from './CreateIdDialog.svelte';
   import ApplyRedactionsDialog from './ApplyRedactionsDialog.svelte';
   import ExtractTextDialog from './ExtractTextDialog.svelte';
@@ -63,6 +64,7 @@
     properties: PropertiesDialog,
     protect: ProtectDialog,
     removeSecurity: RemoveSecurityDialog,
+    removeMetadata: RemoveMetadataDialog,
     createId: CreateIdDialog,
     applyRedactions: ApplyRedactionsDialog,
     extractText: ExtractTextDialog,

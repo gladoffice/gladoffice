@@ -887,7 +887,7 @@ Malformed files).
 - **Desktop.** `bundle.fileAssociations`: `.gladaudio`, `rank: "Owner"`, the MIME type above;
   macOS gets two exported types like the other packages (`com.gladoffice.gladaudio`, a
   package, and `com.gladoffice.gladaudio.zip`, conforming to `public.zip-archive`); Linux's
-  `gladoffice.xml` matches the ZIP form by the `mimetype` text at offset 30 and the glob;
+  `com.gladoffice.GladOffice.xml` matches the ZIP form by the `mimetype` text at offset 30 and the glob;
   Windows declares the extension. The launch path accepts a `*.gladaudio` folder holding a
   `mimetype` file, as for `.glad`, `.gladdoc` and `.gladsheet`.
 - **Command line and MCP.** `gladoffice audio read`, `apply`, `check` and `render` (and MCP

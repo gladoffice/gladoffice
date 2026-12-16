@@ -13,6 +13,9 @@ import {
 } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { allowedLicence, requireActiveRustc } from './web-notices/rust-licences.mjs'
+
+export { allowedLicence, requireActiveRustc }
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const LEGAL = /^(?:licen[cs]e|copying|notice|copyright|ofl|patents)(?:[._-]|$)/i
@@ -96,10 +99,32 @@ function designFontCatalog(root) {
   return byHash
 }
 
+/**
+ * The named legal files of an asset group (README, Licence files the asset groups need):
+ * each must be there and not empty, so one cannot hide another's absence.
+ */
+function legalFiles(directory, names) {
+  return names.map((file) => {
+    const path = join(directory, file)
+    if (!existsSync(path) || !read(path).trim())
+      throw new Error(
+        `Missing licence ${file} in ${directory}; the asset group needs every one it names.`,
+      )
+    return { file, text: read(path) }
+  })
+}
+const SPEECH_LICENCES = [
+  'LICENSE-kokoro.txt',
+  'en/LICENSE-cmudict.txt',
+  'zh/LICENSE-jieba.txt',
+  'zh/LICENSE-pypinyin.txt',
+]
+
 export function requireLicense(label, texts) {
   // A metadata SPDX identifier, URL, copyright line, or NOTICE is not a license.
   const licenses = texts.filter(({ file }) =>
-    /^(?:licen[cs]e|copying|ofl)(?:[._-]|$)/i.test(basename(file)),
+    // a prefixed name too: a font's own Hanazono-LICENSE.txt or NotoSans-OFL.txt
+    /(?:^|[._-])(?:licen[cs]e|copying|ofl)(?:[._-]|$)/i.test(basename(file)),
   )
   if (!licenses.some(({ text }) => text.trim().length > 200)) {
     throw new Error(
@@ -153,6 +178,156 @@ export function npmPackages(root, modules) {
   return [...packages.values()].sort((a, b) =>
     `${a.pkg.name}@${a.pkg.version}`.localeCompare(`${b.pkg.name}@${b.pkg.version}`),
   )
+}
+
+/** The installed package `name` as Node resolves it from the directory `from`, or null. */
+function installedPackage(from, name) {
+  for (let directory = from; ; directory = dirname(directory)) {
+    const candidate = join(directory, 'node_modules', name)
+    if (existsSync(join(candidate, 'package.json'))) return candidate
+    if (dirname(directory) === directory) return null
+  }
+}
+
+const provenance = () => json(join(HERE, 'web-notices/provenance.json'))
+
+/**
+ * The package a source-map path belongs to: the innermost `node_modules/<name>/` (pnpm writes
+ * `.pnpm/<name>@<version>/node_modules/<name>/`); a bundler that wrote a package's own
+ * `src/` as `node_modules/src` (html2canvas) means the package before it.
+ */
+export function sourcePackage(source) {
+  const names = [...source.matchAll(/node_modules\/((?:@[^/]+\/)?[^/]+)\//g)]
+    .map((match) => match[1])
+    .filter((name) => !name.startsWith('.') && name !== 'src')
+  return names.at(-1)
+}
+
+/**
+ * The packages a prebuilt file of the graph carries inside it (tools/web-notices/README.md,
+ * Bundles that carry other packages): those its source map names, else the reviewed list in
+ * provenance.json `embedded` with their dependencies. Each comes with the package carrying it.
+ * A carried package that is not installed must be in `carried`: the carrying package's
+ * reviewed supplements hold its notice. The CLI build lists them too (packages/cli/build.mjs).
+ */
+export function carriedPackages(root, modules, packages = npmPackages(root, modules)) {
+  const { embedded = {}, carried = {} } = provenance()
+  const files = modules.map((id) => slash(modulePath(root, id)))
+  const found = []
+  const add = (from, name, host, withDependencies) => {
+    const directory = installedPackage(from, name)
+    if (!directory) {
+      if (carried[host]?.includes(name)) return
+      throw new Error(
+        `Cannot find ${name}, inside ${host}; install it or review a supplement for its notice.`,
+      )
+    }
+    // by place, not name: csso's own css-tree 2.2.1 is carried beside SVGO's 3.2.1
+    const canonical = realpathSync(directory)
+    if (found.some((other) => other.canonical === canonical)) return
+    const pkg = json(join(directory, 'package.json'))
+    found.push({ directory, canonical, pkg, host })
+    if (withDependencies)
+      for (const dependency of Object.keys(pkg.dependencies ?? {}))
+        add(directory, dependency, host, true)
+  }
+  for (const { directory, pkg } of packages) {
+    const host = `${pkg.name}@${pkg.version}`
+    if (!embedded[host] && Object.keys(embedded).some((key) => key.startsWith(`${pkg.name}@`)))
+      throw new Error(
+        `Unreviewed list of the packages inside ${host}; review its prebuilt file and update provenance.`,
+      )
+    const prefix = `${slash(directory)}/`
+    const maps = files.filter((file) => file.startsWith(prefix) && existsSync(`${file}.map`))
+    const names = new Set()
+    for (const map of maps)
+      for (const source of json(`${map}.map`).sources ?? []) {
+        const name = sourcePackage(source)
+        if (name && name !== pkg.name) names.add(name)
+      }
+    for (const name of sorted(names)) add(directory, name, host, false)
+    for (const name of embedded[host] ?? []) add(directory, name, host, true)
+  }
+  return found
+}
+
+/** The extracted-comments files (webpack's `<file>.LICENSE.txt`) beside the graph's files. */
+function bundleCommentFiles(root, directory, modules) {
+  const prefix = `${slash(directory)}/`
+  return sorted(
+    new Set(
+      modules
+        .map((id) => `${slash(modulePath(root, id))}.LICENSE.txt`)
+        .filter((file) => file.startsWith(prefix) && existsSync(file)),
+    ),
+  ).map((file) => ({ file: file.slice(prefix.length), text: read(file) }))
+}
+
+/** Every npm package of the graph, and every package carried inside one, as notice components. */
+function npmComponents(root, modules, packages = npmPackages(root, modules)) {
+  const components = []
+  const seen = new Set()
+  for (const { directory, pkg, host } of [
+    ...packages,
+    ...carriedPackages(root, modules, packages),
+  ]) {
+    const canonical = realpathSync(directory)
+    if (seen.has(canonical)) continue
+    seen.add(canonical)
+    const name = `npm: ${pkg.name}@${pkg.version}${host ? ` (inside ${host})` : ''}`
+    const supplements = versionedSupplement(pkg.name, pkg.version)
+    // A nested dependency's LICENSE cannot stand in for the containing npm
+    // package's own license. Additional embedded notices are still retained.
+    requireLicense(name, [...textsAt(directory), ...supplements])
+    const texts = [
+      ...textsAt(directory, true),
+      ...bundleCommentFiles(root, directory, modules),
+      ...supplements,
+    ]
+    const description = host
+      ? `Carried inside a prebuilt file of ${host}; the installed release its version range allows.`
+      : ''
+    components.push({ name, license: spdx(pkg), source: repository(pkg), texts, description })
+  }
+  return components
+}
+
+/**
+ * Modules of the graph outside node_modules whose header names another licence than
+ * Apache-2.0 (tools/web-notices/README.md, Derived source outside vendor/): each needs a
+ * reviewed `derived` entry whose marker its header carries; the template library's own MIT
+ * code is GladOffice's.
+ */
+function derivedComponents(root, modules) {
+  const entries = provenance().derived ?? []
+  const byEntry = new Map()
+  for (const id of modules) {
+    const path = modulePath(root, id)
+    const local = slash(relative(root, path))
+    if (local.startsWith('..') || /(?:^|\/)(?:node_modules|vendor)\//.test(local)) continue
+    if (local.startsWith('packages/templates/') || !existsSync(path)) continue
+    const head = read(path).split('\n', 6).join('\n')
+    const licence = /SPDX-License-Identifier:\s*([A-Za-z0-9.+-]+)/.exec(head)?.[1]
+    if (!licence || licence.startsWith('Apache-2.0')) continue
+    const entry = entries.find(({ marker }) => head.includes(marker))
+    if (!entry)
+      throw new Error(
+        `${local} says ${licence} but names no reviewed upstream; add its licence to provenance.json derived.`,
+      )
+    byEntry.set(entry, [...(byEntry.get(entry) ?? []), local])
+  }
+  return [...byEntry].map(([entry, files]) => {
+    const text = read(join(HERE, 'web-notices', entry.file))
+    if (hash(text) !== entry.sha256)
+      throw new Error(`Changed derived-source license ${entry.file}; review provenance.`)
+    return {
+      name: `Derived source: ${entry.name}`,
+      license: entry.license,
+      source: entry.source,
+      texts: [{ file: `LICENSE-supplement-${basename(entry.file)}`, text }],
+      description: `GladOffice code adapted from ${entry.name}; these files keep its licence:\n${sorted(new Set(files)).join('\n')}`,
+    }
+  })
 }
 
 /** Include target-selected dependencies and code generators, excluding dev-only edges. */
@@ -231,6 +406,7 @@ function rustStandardLibrary(root) {
   const licenses = join(directory, 'licenses')
   return {
     name: `Rust standard library: ${run(['--version'])}`,
+    commit: /^commit-hash: ([0-9a-f]{40})$/m.exec(run(['-vV']))?.[1],
     texts: [
       {
         file: 'COPYRIGHT-library.html (original compiler-distribution inventory)',
@@ -254,7 +430,7 @@ function samePublishedRevision(first, second) {
 }
 
 function versionedSupplement(name, version) {
-  const manifest = json(join(HERE, 'web-notices/provenance.json'))
+  const manifest = provenance()
   const entry = manifest.packages[`${name}@${version}`]
   if (!entry && Object.keys(manifest.packages).some((key) => key.startsWith(`${name}@`))) {
     throw new Error(
@@ -308,6 +484,11 @@ export function rustComponents(root, manifests) {
         .map((pkg) => [pkg.id, pkg]),
     ).values(),
   ].filter((pkg) => !WASM_WRAPPERS.includes(pkg.name))
+  for (const pkg of crates)
+    if (!allowedLicence(pkg.license))
+      throw new Error(
+        `Rust/WASM: ${pkg.name}@${pkg.version} is ${pkg.license || 'without a licence expression'}, outside the reviewed licences (tools/web-notices/README.md).`,
+      )
   const standardLibrary = rustStandardLibrary(root)
   const components = [
     {
@@ -363,7 +544,7 @@ export function rustComponents(root, manifests) {
         'Locked wasm32 dependency or build/code-generation dependency. Original license texts retain upstream ownership.',
     })
   }
-  return { components, crates: crates.length }
+  return { components, crates: crates.length, rustc: standardLibrary.commit }
 }
 
 export function generateWebNotices({
@@ -420,18 +601,11 @@ export function generateWebNotices({
     const directory = join(root, 'node_modules/onnxruntime-web')
     packages.push({ directory, pkg: json(join(directory, 'package.json')) })
   }
-  for (const { directory, pkg } of packages) {
-    const supplements = versionedSupplement(pkg.name, pkg.version)
-    // A nested dependency's LICENSE cannot stand in for the containing npm
-    // package's own license. Additional embedded notices are still retained.
-    requireLicense(`npm: ${pkg.name}@${pkg.version}`, [...textsAt(directory), ...supplements])
-    const texts = [...textsAt(directory, true), ...supplements]
-    add(`npm: ${pkg.name}@${pkg.version}`, spdx(pkg), repository(pkg), texts)
-  }
+  components.push(...npmComponents(root, modules, packages), ...derivedComponents(root, modules))
 
   if (cutout) {
     const assets = join(root, 'packages/cutout/assets')
-    const licences = (...names) => textsAt(assets).filter(({ file }) => names.includes(file))
+    const licences = (...names) => legalFiles(assets, names)
     add(
       'Model: U²-Net small (u2netp), fp16 (Remove Background)',
       'Apache-2.0 (weights); MIT (ONNX export, rembg)',
@@ -450,21 +624,21 @@ export function generateWebNotices({
       'Model: MI-GAN 512 (Places2), fp16 (image editor AI fill)',
       'MIT (code and weights)',
       'https://github.com/Picsart-AI-Research/MI-GAN',
-      textsAt(join(assets, 'inpaint')),
+      legalFiles(join(assets, 'inpaint'), ['LICENSE-MI-GAN']),
       'MI-GAN by Picsart AI Research, its ONNX pipeline converted to fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained on Places2, offered for academic research and education purposes.',
     )
     add(
       'Model: DDColor tiny, fp16 (image editor Colorize)',
       'Apache-2.0 (code and weights)',
       'https://github.com/piddnad/DDColor',
-      textsAt(join(assets, 'colorize')),
+      legalFiles(join(assets, 'colorize'), ['LICENSE-DDColor']),
       'DDColor by Xiaoyang Kang et al., converted to ONNX with fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained on ImageNet, whose terms allow non-commercial research and educational use.',
     )
     add(
       'Model: NAFNet-SIDD-width32, fp16 (image editor Smart Denoise)',
       'MIT (code); Apache-2.0 (BasicSR parts)',
       'https://github.com/megvii-research/NAFNet',
-      textsAt(join(assets, 'denoise')),
+      legalFiles(join(assets, 'denoise'), ['LICENSE-NAFNet']),
       'NAFNet by Megvii Research, converted to ONNX with fp16 weights by GladOffice (ASSET-MODIFICATIONS.md). Trained on SIDD, which its authors publish under the MIT License.',
     )
   }
@@ -493,7 +667,10 @@ export function generateWebNotices({
       'Model: Kokoro-82M v1.1-zh, its voices and the speech G2P data (text to speech)',
       'Apache-2.0 (model and voices); see the texts for the G2P data',
       'https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh',
-      textsAt(speechFiles, true),
+      [
+        ...legalFiles(speechFiles, SPEECH_LICENCES),
+        ...textsAt(speechFiles, true).filter(({ file }) => !SPEECH_LICENCES.includes(file)),
+      ],
       "Kokoro-82M v1.1-zh by hexgrad (Apache-2.0), in the onnx-community ONNX export; its model card says the Chinese speakers' data was licensed from LongMaoData. One English voice (am_adam) is from Kokoro-82M v1.0 (Apache-2.0). Quantised and packed by GladOffice (ASSET-MODIFICATIONS.md).",
     )
   }
@@ -562,9 +739,10 @@ export function generateWebNotices({
     }
     for (const font of [...used.values()].sort((a, b) => a.source.localeCompare(b.source))) {
       const licenseFile =
-        font.license === 'OFL-1.1'
+        font.licenseFile ??
+        (font.license === 'OFL-1.1'
           ? 'apps/docs/src/renderer/fonts/LICENSE-OFL.txt'
-          : 'LICENSE-APACHE'
+          : 'LICENSE-APACHE')
       add(
         `Font: ${basename(font.source)}`,
         font.license,
@@ -612,6 +790,17 @@ export function generateWebNotices({
   if (manifests.length) {
     const rust = rustComponents(root, manifests)
     rustCrates = rust.crates
+    // the crates' own WASM, not PDF.js's prebuilt qcms (README, Rust toolchain)
+    const built = files.filter(
+      (path) =>
+        !slash(relative(dist, path)).startsWith('pdfjs/') &&
+        /(?:gladoffice_xlsx_wasm_bg|rusty_mp3|trace)[^/\\]*\.wasm$/.test(path),
+    )
+    if (rust.rustc)
+      requireActiveRustc(
+        built.map((path) => [slash(relative(dist, path)), readFileSync(path)]),
+        rust.rustc,
+      )
     for (const c of rust.components) add(c.name, c.license, c.source, c.texts, c.description)
   }
 
@@ -642,9 +831,43 @@ export function generateWebNotices({
       [{ file: 'LICENSE-UNICODE.txt', text: read(join(root, 'LICENSE-UNICODE.txt')) }],
     )
   }
+  writeNotices(
+    output,
+    'GladOffice web distribution',
+    'Generated from the emitted browser module graph, copied assets, and locked\nwasm32 Cargo dependency graph. Desktop runtimes and installer-only packages\nare not seeds. Original license and copyright texts follow unchanged.\nThe inventory includes Rust code-generation dependencies conservatively; it\ndoes not claim every build-time crate is statically linked.',
+    components,
+  )
+  return {
+    output,
+    npmPackages: packages.length,
+    rustCrates,
+    components: components.length,
+  }
+}
+
+/**
+ * The npm packages of a bundle other than the web build's, such as the desktop main process
+ * (docs/spec/desktop-native-notices.md, The main process's JavaScript): `modules` are its
+ * input files, as esbuild's metafile names them.
+ */
+export function generateBundleNotices({ root = resolve(HERE, '..'), modules, output, title }) {
+  root = resolve(root)
+  if (!Array.isArray(modules) || !modules.length)
+    throw new Error("A bundle notice needs the bundle's input files.")
+  const components = [...npmComponents(root, modules), ...derivedComponents(root, modules)]
+  writeNotices(
+    resolve(output),
+    title,
+    "Generated from the bundle's input files. Original license and copyright texts follow unchanged.",
+    components,
+  )
+  return { output, components: components.length }
+}
+
+function writeNotices(output, title, about, components) {
   components.sort((a, b) => a.name.localeCompare(b.name))
   const rule = '='.repeat(78)
-  let text = `GladOffice web distribution: third-party software notices\n\nGenerated from the emitted browser module graph, copied assets, and locked\nwasm32 Cargo dependency graph. Desktop runtimes and installer-only packages\nare not seeds. Original license and copyright texts follow unchanged.\nThe inventory includes Rust code-generation dependencies conservatively; it\ndoes not claim every build-time crate is statically linked.\n\nComponents: ${components.length}\n\n`
+  let text = `${title}: third-party software notices\n\n${about}\n\nComponents: ${components.length}\n\n`
   for (const component of components) {
     text += `${rule}\n${component.name}\nLicense: ${component.license}\n`
     if (component.source) text += `Source: ${component.source}\n`
@@ -659,19 +882,13 @@ export function generateWebNotices({
   const temporary = `${output}.tmp-${process.pid}`
   writeFileSync(temporary, text)
   renameSync(temporary, output)
-  return {
-    output,
-    npmPackages: packages.length,
-    rustCrates,
-    components: components.length,
-  }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   /** @type {Record<string, string>} */
   const options = {}
   const argv = process.argv.filter(
-    (arg) => arg !== '--cutout' && arg !== '--speech' && arg !== '--dictionaries',
+    (arg) => !['--cutout', '--speech', '--dictionaries', '--content-site'].includes(arg),
   )
   for (let index = 2; index < argv.length; index += 2) {
     const flag = argv[index]
@@ -680,7 +897,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       !argv[index + 1]
     ) {
       console.error(
-        'Usage: node tools/gen-web-notices.mjs [--root REPO] [--graph dist/gladoffice-build.json] [--dist DIST] [--fonts FONT_DIR] [--output FILE] [--cutout] [--speech] [--dictionaries]',
+        'Usage: node tools/gen-web-notices.mjs [--root REPO] [--graph dist/gladoffice-build.json] [--dist DIST] [--fonts FONT_DIR] [--output FILE] [--cutout] [--speech] [--dictionaries] [--content-site]',
       )
       process.exit(1)
     }
@@ -699,6 +916,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
             cutout: process.argv.includes('--cutout'),
             speech: process.argv.includes('--speech'),
             dictionaries: process.argv.includes('--dictionaries'),
+            contentSite: process.argv.includes('--content-site'),
           }),
         ),
       ),

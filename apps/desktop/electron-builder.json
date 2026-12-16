@@ -298,11 +298,7 @@
     "maintainer": "Tom Chen & GladOffice contributors <packages@gladoffice.com>",
     "vendor": "GladOffice",
     "executableArgs": ["%F"],
-    "syncDesktopName": true,
-    "desktop": {
-      "entry": { "Actions": "quickbar;" },
-      "desktopActions": { "quickbar": { "Name": "Quick bar", "Exec": "gladoffice --quickbar" } }
-    }
+    "syncDesktopName": true
   },
   "deb": {
     "packageName": "gladoffice",
@@ -320,10 +316,18 @@
       "debconf (>= 0.5) | debconf-2.0"
     ],
     "recommends": [],
-    "compression": "xz"
+    "compression": "xz",
+    "desktop": {
+      "entry": { "Actions": "quickbar;" },
+      "desktopActions": { "quickbar": { "Name": "Quick bar", "Exec": "gladoffice --quickbar" } }
+    }
   },
   "appImage": {
-    "artifactName": "GladOffice-linux-x86_64.AppImage"
+    "artifactName": "GladOffice-linux-x86_64.AppImage",
+    "desktop": {
+      "entry": { "Actions": "quickbar;" },
+      "desktopActions": { "quickbar": { "Name": "Quick bar", "Exec": "AppRun --quickbar" } }
+    }
   },
   "win": {
     "target": [

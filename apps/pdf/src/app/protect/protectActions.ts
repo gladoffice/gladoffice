@@ -21,7 +21,6 @@ import {
   createSelfSignedId,
   loadPkcs12,
   signDocument,
-  verifySignatures,
   type DigitalId,
   type SignatureReport,
 } from '@/engine/sign';
@@ -29,6 +28,7 @@ import type { SignOptions } from '@/engine/sign';
 import { getPlatform, hostFetch, type OpenedFile } from '@/platform';
 import { runBytesOp, runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { errorMessage } from '@/app/error-message';
+import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { viewStore } from '@/app/stores/viewStore';
@@ -38,7 +38,10 @@ import { trustedCertificateBytes } from './trustStore';
 const P12_FILTER = { name: 'Digital ID', extensions: ['p12', 'pfx'] };
 
 interface SignState {
-  /** The digital ID loaded or created in this session. */
+  /**
+   * The unlocked digital ID, until a signature, the Sign dialog closing or another document
+   * (docs/spec/pdf-digital-signatures.md, Private key lifetime).
+   */
   id: DigitalId | null;
   idLabel: string;
   setId(id: DigitalId | null, label?: string): void;
@@ -51,6 +54,10 @@ export const signStore = createStore<SignState>((set) => ({
     set({ id, idLabel: id ? label || id.subject : '' });
   },
 }));
+
+documentStore.subscribe((state, previous) => {
+  if (state.doc !== previous.doc && signStore.getState().id) signStore.getState().setId(null);
+});
 
 interface ProtectOptions {
   userPassword: string;
@@ -163,9 +170,10 @@ export const protectActions = {
         password: opts.password,
         days: Math.round(opts.years * 365),
       });
-      signStore.getState().setId(id, id.subject);
       const safe = opts.name.replace(/[^\w.-]+/g, '_') || 'digital-id';
-      await getPlatform().saveAs(`${safe}.p12`, p12, [P12_FILTER]);
+      // An ID the user did not keep would be lost with the session: create nothing.
+      if (!(await getPlatform().saveAs(`${safe}.p12`, p12, [P12_FILTER])).ok) return null;
+      signStore.getState().setId(id, id.subject);
       return id;
     } catch (e) {
       ui.showError(t('dialogs.sign.digitalId'), errorMessage(e));
@@ -187,25 +195,27 @@ export const protectActions = {
       }),
     );
     if (ok) {
+      signStore.getState().setId(null);
       viewStore.getState().setTool('hand');
       viewStore.getState().setLeftPanel('signatures');
     }
     return ok;
   },
 
-  verify(): SignatureReport[] {
-    const st = documentStore.getState();
-    if (!st.doc || !st.file) return [];
-    try {
-      return verifySignatures(st.doc, st.file.bytes);
-    } catch {
-      return [];
-    }
-  },
+  /** Validates the document as it is now, edits included: the bytes the next save writes. */
   async verifyDetailed(): Promise<SignatureReport[]> {
     const { verifySignaturesDetailed } = await import('@/engine/sign/verifyDetailed');
-    const st = documentStore.getState();
-    if (!st.doc || !st.file) return [];
-    return verifySignaturesDetailed(st.doc, st.file.bytes, trustedCertificateBytes());
+    const { doc, file, password } = documentStore.getState();
+    if (!doc || !file) return [];
+    const bytes = await currentDocumentBytes();
+    if (!bytes) return [];
+    if (bytes === file.bytes)
+      return verifySignaturesDetailed(doc, bytes, trustedCertificateBytes());
+    const current = await PdfDocument.open(bytes, password);
+    try {
+      return await verifySignaturesDetailed(current, bytes, trustedCertificateBytes());
+    } finally {
+      current.dispose();
+    }
   },
 };

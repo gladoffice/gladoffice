@@ -3,7 +3,7 @@
   import { Eye, EyeOff } from 'lucide'
   import type { EmbedElement } from '../../types'
   import { t } from '../../i18n'
-  import { embedUi } from '../../embed/preview.svelte'
+  import { embedUi, isPreviewing, previewable } from '../../embed/preview.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
 
@@ -13,7 +13,7 @@
    */
   let { el }: { el: EmbedElement } = $props()
 
-  const previewing = $derived(embedUi.previewing === el.id)
+  const previewing = $derived(isPreviewing(el.id))
 </script>
 
 <span class="host" title={el.src ?? el.host}>
@@ -23,7 +23,7 @@
   label={previewing ? t('Stop preview') : t('Preview')}
   data-command={previewing ? 'toolbar.embed.Stop preview' : 'toolbar.embed.Preview'}
   active={previewing}
-  disabled={!el.code}
+  disabled={!el.code || !previewable(el.id)}
   onclick={() => (embedUi.previewing = previewing ? null : el.id)}
 >
   <Icon icon={previewing ? EyeOff : Eye} size={15} />

@@ -9,7 +9,7 @@ import { htmlPolicy, trustedHtml } from '@gladoffice/platform/trusted-types'
  */
 import { bytesToDataUrl } from '@gladoffice/platform/base64'
 import type { Config } from 'dompurify'
-import type { Attachment } from './message'
+import { cidOf, type Attachment } from './message'
 
 const LOCAL = /^\s*(data:|#)/i
 const SAFE_LINK = /^\s*(https?:|mailto:|#)/i
@@ -56,11 +56,10 @@ export async function sanitizeHtml(
   })
   purify.addHook('uponSanitizeAttribute', (_node, data) => {
     if (data.attrName !== 'src') return
-    const cid = /^\s*cid:(.*)$/i.exec(data.attrValue)
-    if (cid) {
-      const part = cids.get(decodeURIComponent(cid[1]!.trim()).replace(/^<|>$/g, '').toLowerCase())
-      data.attrValue = part ? bytesToDataUrl(part.bytes, part.mimeType) : ''
-    }
+    if (!/^\s*cid:/i.test(data.attrValue)) return
+    const id = cidOf(data.attrValue)
+    const part = id === undefined ? undefined : cids.get(id)
+    data.attrValue = part ? bytesToDataUrl(part.bytes, part.mimeType) : ''
   })
   purify.addHook('afterSanitizeAttributes', (node) => {
     const element = node as Element
@@ -131,9 +130,12 @@ export function htmlText(html: string): string {
   const marked = html
     .replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, '')
     .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|tr|li|h[1-6]|blockquote|table|pre)>/gi, '$&\n')
-  const text =
-    new DOMParser().parseFromString(trustedHtml(marked), 'text/html').body.textContent ?? ''
+    .replace(/<\/(p|div|li|h[1-6]|blockquote|table|pre)>/gi, '$&\n')
+  const body = new DOMParser().parseFromString(trustedHtml(marked), 'text/html').body
+  // after parsing: HTML may leave a cell's or a row's end tag out
+  for (const cell of body.querySelectorAll('td, th')) cell.append('\t')
+  for (const row of body.querySelectorAll('tr')) row.append('\n')
+  const text = body.textContent ?? ''
   return text
     .replace(/[ \t\u00a0]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')

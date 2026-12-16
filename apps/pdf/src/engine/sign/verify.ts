@@ -3,7 +3,7 @@
 import forge from 'node-forge';
 import type { PdfDocument } from '../pdfium/document';
 import { readI32, readUtf16, readUtf8, withAlloc } from '../pdfium/memory';
-import { displayName, toBinary } from './pkcs12';
+import { decodeNames, displayName, fromBinary, toBinary } from './pkcs12';
 
 export interface SignatureReport {
   index: number;
@@ -134,7 +134,54 @@ export function rsaSignatureVerifies(
   });
 }
 
-/** Verify one CMS blob over `data`. */
+/** The CMS encapsulated content (eContent), or null when the signature is detached. */
+function encapsulatedContent(signedData: forge.asn1.Asn1): string | null {
+  const info = (signedData.value as forge.asn1.Asn1[])[2]!.value as forge.asn1.Asn1[];
+  const explicit = info[1];
+  if (!explicit) return null;
+  // BER allows a constructed OCTET STRING: its parts concatenated are the content.
+  const octets = (node: forge.asn1.Asn1): string =>
+    Array.isArray(node.value) ? node.value.map(octets).join('') : node.value;
+  return octets((explicit.value as forge.asn1.Asn1[])[0]!);
+}
+
+/**
+ * What the CMS must sign for this subfilter, in place of the byte range itself
+ * (docs/spec/pdf-digital-signatures.md, Validation). A CMS can carry its own content and
+ * verify over that: accepting it would let any genuine signature vouch for any PDF.
+ */
+function signedContent(subFilter: string, signedData: forge.asn1.Asn1, data: Uint8Array): string {
+  const content = encapsulatedContent(signedData);
+  switch (subFilter) {
+    case 'adbe.pkcs7.detached':
+    case 'ETSI.CAdES.detached':
+      if (content !== null) throw new Error('The signature carries its own content');
+      return toBinary(data);
+    case 'adbe.pkcs7.sha1': {
+      const md = forge.md.sha1.create();
+      md.update(toBinary(data));
+      if (content !== md.digest().getBytes()) throw new Error('Document digest mismatch');
+      return content;
+    }
+    case 'ETSI.RFC3161': {
+      if (content === null) throw new Error('Document timestamp has no TSTInfo');
+      // TSTInfo ::= SEQUENCE { version, policy, messageImprint SEQUENCE { algorithm, digest }, ... }
+      const imprint = (forge.asn1.fromDer(content).value as forge.asn1.Asn1[])[2]!
+        .value as forge.asn1.Asn1[];
+      const md = mdFor(
+        forge.asn1.derToOid((imprint[0]!.value as forge.asn1.Asn1[])[0]!.value as string),
+      );
+      if (!md) throw new Error('Unsupported timestamp digest');
+      md.update(toBinary(data));
+      if (imprint[1]!.value !== md.digest().getBytes()) throw new Error('Document digest mismatch');
+      return content;
+    }
+    default:
+      throw new Error(`Unsupported signature format ${subFilter}`);
+  }
+}
+
+/** Verify one CMS blob over the content `signedContent` gives for `subFilter`. */
 function verifyCms(
   cmsDer: Uint8Array,
   data: Uint8Array,
@@ -146,7 +193,7 @@ function verifyCms(
     const p7 = forge.pkcs7.messageFromAsn1(contentInfo) as forge.pkcs7.PkcsSignedData;
     const signer = parseSigner(signedData);
     if (!signer) return { intact: false, error: 'No signer' };
-    const certs = p7.certificates ?? [];
+    const certs = (p7.certificates ?? []).map(decodeNames);
     // A serial is only unique within its issuing CA.
     const serialAsn = (signer.issuerAndSerial.value as forge.asn1.Asn1[])[1]!;
     const serial = forge.util.bytesToHex(serialAsn.value as string).replace(/^0+(?=.)/, '');
@@ -223,11 +270,27 @@ export function countSignatures(doc: PdfDocument): number {
   return n;
 }
 
+/** A certification signature allows no changes (DocMDP P 1), so nothing may be signed. */
+export function certifiedWithoutChanges(doc: PdfDocument): boolean {
+  const m = doc.m;
+  for (let i = 0; i < m.FPDF_GetSignatureCount(doc.handle); i++) {
+    const sig = m.FPDF_GetSignatureObject(doc.handle, i);
+    if (sig && m.FPDFSignatureObj_GetDocMDPPermission(sig) === 1) return true;
+  }
+  return false;
+}
+
 /** Verify every signature in an open document against its bytes (unsigned fields are skipped). */
 export function verifySignatures(
   doc: PdfDocument,
   bytes: Uint8Array,
-  inspect?: (report: SignatureReport, cms: Uint8Array, data: Uint8Array) => void,
+  /** `content`: what the CMS must sign (signedContent); `range`: the byte range's bytes. */
+  inspect?: (
+    report: SignatureReport,
+    cms: Uint8Array,
+    content: Uint8Array,
+    range: Uint8Array,
+  ) => void,
 ): SignatureReport[] {
   const m = doc.m;
   const out: SignatureReport[] = [];
@@ -294,10 +357,21 @@ export function verifySignatures(
     data.set(bytes.subarray(c, c + d), b);
     // Strip the DER padding zeros PDFium keeps from the hex placeholder.
     const trimmed = trimDer(contents);
-    const v = verifyCms(trimmed, data);
+    report.coversWholeDocument = c + d === bytes.length;
+    let content: Uint8Array;
+    try {
+      const contentInfo = forge.asn1.fromDer(toBinary(trimmed));
+      const signedData = (
+        (contentInfo.value as forge.asn1.Asn1[])[1]!.value as forge.asn1.Asn1[]
+      )[0]!;
+      content = fromBinary(signedContent(report.subFilter, signedData, data));
+    } catch (e) {
+      out.push({ ...report, error: e instanceof Error ? e.message : String(e) });
+      continue;
+    }
+    const v = verifyCms(trimmed, content);
     report.intact = v.intact;
     report.error = v.error;
-    report.coversWholeDocument = c + d === bytes.length;
     if (v.signer) {
       report.signer = displayName(v.signer);
       report.issuer = displayName(v.signer, 'issuer');
@@ -309,7 +383,7 @@ export function verifySignatures(
         v.signer.validity.notBefore <= at && at <= v.signer.validity.notAfter;
     }
     report.signingTime = v.signingTime;
-    inspect?.(report, trimmed, data);
+    inspect?.(report, trimmed, content, data);
     out.push(report);
   }
   return out;
@@ -327,4 +401,3 @@ function trimDer(bytes: Uint8Array): Uint8Array {
   }
   return bytes.subarray(0, Math.min(bytes.length, i + len));
 }
-

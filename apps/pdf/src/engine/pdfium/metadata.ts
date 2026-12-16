@@ -62,7 +62,11 @@ export function writeMetadata(doc: PdfDocument, meta: Partial<Metadata>): void {
   }
 }
 
-/** Remove every info entry except Producer (kept so the writer stays identifiable). */
+/**
+ * Remove every info entry except Producer (kept so the writer stays identifiable) and the
+ * XMP stream; the next save is a full rewrite, which breaks a signature
+ * (docs/spec/editors/pdf.md, What redaction and Remove metadata take out).
+ */
 export function clearMetadata(doc: PdfDocument): void {
   const meta = readMetadata(doc);
   for (const [field, key] of STANDARD) {
@@ -70,7 +74,11 @@ export function clearMetadata(doc: PdfDocument): void {
     writeMetaText(doc, key, null);
   }
   for (const key of Object.keys(meta.custom)) writeMetaText(doc, key, null);
+  doc.scrubOnSave({ xmp: true });
 }
+
+export const SIGNED_METADATA =
+  'Removing metadata is not available here on a signed PDF: it rewrites the file and would break the signatures.';
 
 /** Parse a PDF date string; null when unparseable. */
 export function fromPdfDate(s: string): Date | null {

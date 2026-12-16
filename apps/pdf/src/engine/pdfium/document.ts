@@ -10,6 +10,7 @@ import { free, readF32, readUtf16, withAlloc, writeBytes } from './memory';
 import { rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
 import { closeXrefGaps } from './xref';
 import { stringEncryptor } from '../pdfdoc/stringSecurity';
+import { scrubCopies, type Scrub } from '../pdfdoc/scrub';
 
 export type Rotation = 0 | 1 | 2 | 3;
 
@@ -42,6 +43,7 @@ export class PdfDocument {
   private infos = new Map<number, PageInfo>();
   private fonts = new Map<string, number>();
   private redactedObjects: Set<number> | null = null;
+  private scrub: Scrub = { pages: new Set(), xfa: false, xmp: false };
   private fieldTooltips = new Map<number, string>();
   private passwords = new Set<string>();
   private disposed = false;
@@ -244,29 +246,29 @@ export class PdfDocument {
     if (!this.redactedObjects && !this.fieldTooltips.size) return bytes;
     return rewriteCanonicalPdf(bytes, {
       removed: this.redactedObjects ?? undefined,
-      mutate: this.fieldTooltips.size
-        ? (pdf) => {
-            const encrypt = stringEncryptor(pdf, [...this.passwords]);
-            const numbers = new Set(pdf.numbers);
-            for (const [num, text] of this.fieldTooltips) {
-              if (!numbers.has(num) || this.redactedObjects?.has(num)) continue;
-              const field = pdf.object(num);
-              set(field.value, 'TU', encrypt(text, num, field.gen));
-            }
-            for (const num of pdf.numbers) {
-              const object = pdf.object(num).value;
-              const parent = get(object, 'Parent');
-              const subtype = get(object, 'Subtype');
-              if (
-                subtype?.kind === 'atom' &&
-                subtype.raw === '/Widget' &&
-                parent?.kind === 'ref' &&
-                this.fieldTooltips.has(parent.num)
-              )
-                set(object, 'TU', undefined);
-            }
-          }
-        : undefined,
+      mutate: (pdf) => {
+        scrubCopies(pdf, this.scrub);
+        if (!this.fieldTooltips.size) return;
+        const encrypt = stringEncryptor(pdf, [...this.passwords]);
+        const numbers = new Set(pdf.numbers);
+        for (const [num, text] of this.fieldTooltips) {
+          if (!numbers.has(num) || this.redactedObjects?.has(num)) continue;
+          const field = pdf.object(num);
+          set(field.value, 'TU', encrypt(text, num, field.gen));
+        }
+        for (const num of pdf.numbers) {
+          const object = pdf.object(num).value;
+          const parent = get(object, 'Parent');
+          const subtype = get(object, 'Subtype');
+          if (
+            subtype?.kind === 'atom' &&
+            subtype.raw === '/Widget' &&
+            parent?.kind === 'ref' &&
+            this.fieldTooltips.has(parent.num)
+          )
+            set(object, 'TU', undefined);
+        }
+      },
     });
   }
 
@@ -274,6 +276,20 @@ export class PdfDocument {
   excludeRedactedObjects(objects: Iterable<number>): void {
     this.redactedObjects ??= new Set();
     for (const num of objects) if (num > 0) this.redactedObjects.add(num);
+  }
+
+  /**
+   * Drop other copies of removed content at save (scrub.ts), in a full rewrite: an
+   * incremental save would keep the old objects readable in the earlier revision.
+   */
+  scrubOnSave(change: { pageIndices?: number[]; xfa?: boolean; xmp?: boolean }): void {
+    this.excludeRedactedObjects([]);
+    for (const index of change.pageIndices ?? []) {
+      const num = this.m.EPDFDoc_GetPageObjectNumberByIndex(this.handle, index);
+      if (num > 0) this.scrub.pages.add(num);
+    }
+    if (change.xfa) this.scrub.xfa = true;
+    if (change.xmp) this.scrub.xmp = true;
   }
 
   /** Share embedded font programs across text objects (especially OCR words). */

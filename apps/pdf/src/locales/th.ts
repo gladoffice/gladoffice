@@ -377,6 +377,9 @@ export default {
     'ลบข้อความและออบเจ็กต์เวกเตอร์ทั้งหมดในหน้าเหล่านั้นเพื่อไม่ให้กู้คืนได้ โดยแลกกับการค้นหาข้อความ',
   'dialogs.applyRedactions.submit': 'ใช้',
   'dialogs.applyRedactions.done': 'ใช้การปกปิดข้อมูลแล้ว {count} รายการ',
+  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.removeMetadata.signed':
+    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': 'ID ดิจิทัลใหม่',
   'dialogs.createId.body': 'สร้างใบรับรองที่ลงนามด้วยตนเองและบันทึกเป็นไฟล์ .p12',
   'dialogs.createId.name': 'ชื่อ',

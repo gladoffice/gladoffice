@@ -713,14 +713,16 @@
       "source": "apps/pdf/assets/fonts/NotoSans-Regular.ttf",
       "sha256": "fe8c022f48d8dd29f17b744d16f9346f4357e16f7d4f7be58b000ae7c291b614",
       "license": "OFL-1.1",
-      "notices": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org\n\nhttps://openfontlicense.org"
+      "notices": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org\n\nhttps://openfontlicense.org",
+      "licenseFile": "apps/pdf/assets/fonts/NotoSans-OFL.txt"
     },
     {
       "source": "apps/pdf/assets/fonts/RareHan.ttf.gz",
       "sha256": "33dad953940456ef613f5bf664dd83879890db297b12e2bafc9f496bb54e87ff",
       "license": "OFL-1.1",
       "notices": "Created by GlyphWiki. (http://glyphwiki.org/)",
-      "description": "Gzip-compressed font program, served as is and decompressed in the browser. Derived from Hanazono 2017 HanaMinB (dual OFL-1.1 / Hanazono Font License; used under OFL-1.1, full texts in apps/pdf/assets/fonts/Hanazono-LICENSE.txt), renamed as the OFL requires; see apps/pdf/scripts/build-cjk-font.py."
+      "description": "Gzip-compressed font program, served as is and decompressed in the browser. Derived from Hanazono 2017 HanaMinB (dual OFL-1.1 / Hanazono Font License; used under OFL-1.1, full texts in apps/pdf/assets/fonts/Hanazono-LICENSE.txt), renamed as the OFL requires; see apps/pdf/scripts/build-cjk-font.py.",
+      "licenseFile": "apps/pdf/assets/fonts/Hanazono-LICENSE.txt"
     },
     {
       "source": "node_modules/@vexflow-fonts/bravura/bravura.woff2",

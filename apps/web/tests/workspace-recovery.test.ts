@@ -713,6 +713,40 @@ it('two different files with the same name, time and size open in two tabs', asy
   expect(workspace.workspace.tabs).toHaveLength(2)
 })
 
+it.each([
+  ['Save As', true],
+  ['a Save that asks where (a file without a handle)', false],
+])('after %s, reopening the original opens it in a tab of its own', async (_name, saveAs) => {
+  const { createPlatform } = await import('@gladoffice/platform')
+  platform = createPlatform({ storage, pickers: () => pickers })
+  f.platform = platform
+  let elsewhere = ''
+  pickers = {
+    showSaveFilePicker: async () => ({
+      name: 'Final.docx',
+      kind: 'file',
+      getFile: async () => new File([elsewhere], 'Final.docx'),
+      createWritable: async () => ({
+        write: async (bytes: Uint8Array) => (elsewhere = new TextDecoder().decode(bytes)),
+        close: async () => {},
+      }),
+    }),
+  }
+  const original = { ...officeFile('draft', 'Report.docx', 'v0'), lastModified: 5 }
+  await workspace.openFile(original)
+  const tab = workspace.workspace.tabs[0]!
+  const context = await mount(tab, () => officeFile('draft', 'Report.docx', 'v0'))
+  context.onDirty(true)
+  expect(await workspace.saveTab(tab, saveAs)).toBe(true)
+  expect(tab.file?.name).toBe('Final.docx')
+  // the unchanged original, picked again without a file handle (a new id)
+  await workspace.openFile({ ...officeFile('draft-again', 'Report.docx', 'v0'), lastModified: 5 })
+  expect(workspace.workspace.tabs.map((each) => each.file?.name)).toEqual([
+    'Final.docx',
+    'Report.docx',
+  ])
+})
+
 it('recovery copies no tab claims are offered in one notice, to restore or discard', async () => {
   type Action = { label: () => string; run(): void }
   const offer = () => {
@@ -832,6 +866,29 @@ it('an edit gets a recovery copy once input rests 3 seconds', async () => {
   } finally {
     vi.useRealTimers()
   }
+})
+
+it('the leave-page warning stays on for an edit no recovery copy holds, also once a reload was prepared', async () => {
+  // a reload for a new release waits for the service worker while the page stays editable
+  // (docs/spec/architecture.md, A release removes the previous release's lazy chunks)
+  workspace.startWorkspace()
+  let content = 'v0'
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const context = await mount(tab, () => officeFile('report', 'Report.docx', content))
+  const leave = () => {
+    const event = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(event)
+    return event.defaultPrevented
+  }
+  content = 'typed'
+  context.onDirty(true)
+  expect(leave()).toBe(true)
+  await workspace.prepareReload()
+  // the copy holds every edit: the reload may go
+  expect(leave()).toBe(false)
+  content = 'typed more'
+  context.onDirty(true)
+  expect(leave()).toBe(true)
 })
 
 it('typing keeps the recovery copy waiting', async () => {

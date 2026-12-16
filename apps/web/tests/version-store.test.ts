@@ -114,7 +114,7 @@ it('the first save also keeps the copy it replaced, dated by that file', async (
   const list = await versions.list('report')
   expect(list.map((entry) => entry.savedAt)).toEqual([2000, 1500])
   expect(new TextDecoder().decode((await versions.read(list[1]!))!.bytes)).toBe('as opened')
-  // only the first: a later save keeps no second copy of what it replaced
+  // a later save keeps no second copy of what it replaced while that is the newest version
   await save(file('again'), file('edited'))
   expect(await versions.list('report')).toHaveLength(3)
   // a replaced copy equal to the saved bytes, or another file's, is not kept
@@ -127,6 +127,26 @@ it('the first save also keeps the copy it replaced, dated by that file', async (
   const clocked = await versions.list('clock')
   expect(clocked[0]!.size).toBe(3)
   expect(clocked[1]!.savedAt).toBeLessThan(clocked[0]!.savedAt)
+})
+
+it('a save keeps the copy it replaced when the file changed since its newest version', async () => {
+  // saved here, then edited in another program, reopened, restored to the first version and saved
+  await save(file('one'))
+  await save(file('two'))
+  const outside = { ...file('edited in Word'), lastModified: 3500 }
+  await save(file('one'), outside)
+  const list = await versions.list('report')
+  const text = async (i: number) => new TextDecoder().decode((await versions.read(list[i]!))!.bytes)
+  expect(list).toHaveLength(4)
+  expect([await text(0), await text(1), await text(2)]).toEqual(['one', 'edited in Word', 'two'])
+  // dated between the newest version and this save even when its clock is off
+  await save(file('three'), { ...file('changed again'), lastModified: 1 })
+  const later = await versions.list('report')
+  expect(later[1]!.savedAt).toBeGreaterThan(later[2]!.savedAt)
+  expect(later[1]!.savedAt).toBeLessThan(later[0]!.savedAt)
+  // a replaced copy equal to the newest version is not kept again
+  await save(file('four'), file('three'))
+  expect(await versions.list('report')).toHaveLength(7)
 })
 
 it('a file keeps its last 20 versions, the oldest pruned first', async () => {
@@ -197,6 +217,18 @@ it('overlapping records and forgets work from the current index and leave no str
   expect(await versions.list('b')).toEqual([])
   expect(await versions.list('c')).toHaveLength(1)
   expect(memory.store('files').size).toBe(1)
+})
+
+it('a forget waits for a record of the same file still under way', async () => {
+  // a large save still hashing (or reading the copy it replaced) when the file leaves Recent
+  let read!: (file: OfficeFile) => void
+  const replaced = new Promise<OfficeFile>((resolve) => (read = resolve))
+  const recording = versions.record(file('private'), replaced)
+  const forgetting = versions.forget(['report'])
+  read(file('as opened'))
+  await Promise.all([recording, forgetting])
+  expect(await versions.list('report')).toEqual([])
+  expect(memory.store('files').size).toBe(0)
 })
 
 it('bytes no entry names are deleted by the next record or forget', async () => {

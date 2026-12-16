@@ -133,6 +133,11 @@ export async function closeTab(tab: Tab, options: CloseOptions = {}): Promise<bo
       notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
     }
   }
+  // asked again: the editor took edits while the recovery copy was removed
+  if (options.canClose?.() === false) {
+    tab.closing = false
+    return
+  }
   tab.closing = true
   await tab.agentMount?.dispose()
   const wasActive = workspace.active === tab.id

@@ -801,6 +801,8 @@ export default {
   hiddenDataRemoved:
     'นำข้อมูลที่ซ่อนอยู่ออกแล้ว เอกสารถูกเปิดใหม่ จึงเลิกทำได้เฉพาะการแก้ไขหลังจากนี้',
   hiddenDataFailed: 'ตรวจสอบเอกสารไม่ได้: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'คุณสมบัติเอกสาร',
   hiddenDataPersonalInfo: 'ข้อมูลส่วนบุคคล',
   hiddenDataComments: 'ข้อคิดเห็นและบันทึกย่อ',

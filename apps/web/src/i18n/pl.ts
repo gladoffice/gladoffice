@@ -823,6 +823,8 @@ export default {
   hiddenDataRemoved:
     'Ukryte dane zostały usunięte. Dokument został ponownie otwarty. Polecenie „Cofnij” obejmuje teraz tylko nowe zmiany.',
   hiddenDataFailed: 'Nie udało się sprawdzić dokumentu: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'Właściwości dokumentu',
   hiddenDataPersonalInfo: 'Informacje osobiste',
   hiddenDataComments: 'Komentarze i notatki',

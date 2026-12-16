@@ -25,7 +25,8 @@ const jobOf = (name, next) =>
 const build = jobOf('build', 'provenance')
 const provenance = jobOf('provenance', 'on-main')
 const onMain = jobOf('on-main', 'deploy')
-const deploy = jobOf('deploy')
+const deploy = jobOf('deploy', 'publish')
+const publish = jobOf('publish')
 /** the text of one step of a job, from its `- name:` line to the next step */
 const stepOf = (job, name) => {
   const start = job.indexOf(`- name: ${name}`)
@@ -98,13 +99,10 @@ test("the web release carries the desktop release's pinned office converter, che
   assert.match(step, /GH_TOKEN: \$\{\{ github\.token \}\}/)
 })
 
-test('the manifest and the tarball are attested by their digests and the manifest is attached to the release', () => {
+test('the manifest and the tarball are attested by their digests, and the manifest goes on the release only once that build is live', () => {
   assert.equal(MANIFEST_NAME, 'gladoffice-web-manifest.txt')
   assert.match(provenance, /needs: \[gate, build\]\s+if: startsWith\(github\.ref, 'refs\/tags\/'\)/)
-  assert.match(
-    provenance,
-    /permissions:\s+attestations: write\s+contents: write\s+id-token: write\s+steps:/,
-  )
+  assert.match(provenance, /permissions:\s+attestations: write\s+id-token: write\s+steps:/)
   // the signing permission is in this job alone
   assert.equal(workflow.match(/id-token: write/g).length, 1)
   assert.match(
@@ -112,22 +110,27 @@ test('the manifest and the tarball are attested by their digests and the manifes
     /uses: actions\/attest-build-provenance@[0-9a-f]{40} # v4\.\d+\.\d+\s+with:\s+subject-path: \|\s+gladoffice-web\.tar\.gz\s+gladoffice-web-manifest\.txt/,
   )
   assert.ok(provenance.indexOf('download-artifact') < provenance.indexOf('attest-build-provenance'))
-  assert.ok(provenance.indexOf('attest-build-provenance') < provenance.indexOf('gh release upload'))
+  // a refused or failed deploy, or a tag off main, never publishes a manifest of bytes that are
+  // not live, nor replaces the manifest of the build that is (a rebuild of a deployed tag)
+  assert.doesNotMatch(provenance, /gh release|contents: write/)
+  assert.match(publish, /needs: \[gate, deploy\]\s+if: startsWith\(github\.ref, 'refs\/tags\/v'\)/)
+  assert.match(publish, /permissions:\s+contents: write\s+steps:/)
+  assert.equal(workflow.match(/contents: write/g).length, 1, 'only publish writes the release')
   assert.match(
-    provenance,
+    publish,
     /gh release upload "\$GITHUB_REF_NAME" gladoffice-web-manifest\.txt --clobber/,
   )
   // a web release is never GitHub's latest: that stays the newest desktop release, whose
   // downloads and feeds it holds (the owner's release order, 2026-12-14: web first)
-  assert.match(provenance, /gh release create "\$GITHUB_REF_NAME" --latest=false /)
+  assert.match(publish, /gh release create "\$GITHUB_REF_NAME" --latest=false /)
   assert.doesNotMatch(workflow, /--latest(?!=false)|gh release edit/)
   // the tarball is large: it stays the workflow's artifact and is not uploaded to the release
-  assert.doesNotMatch(provenance, /gh release upload[^\n]*tar\.gz/)
-  // it builds nothing and checks nothing out
-  assert.doesNotMatch(provenance, /actions\/checkout|bun |web-setup/)
+  assert.doesNotMatch(publish, /gh release upload[^\n]*tar\.gz/)
+  // neither builds anything nor checks anything out
+  assert.doesNotMatch(provenance + publish, /actions\/checkout|bun |web-setup/)
   // a release the desktop workflow made first keeps its notes; this one writes the same note
   assert.match(
-    provenance,
+    publish,
     /Release suite skipped by owner \(the skip-release-suite input of this run\)\./,
   )
   assert.match(
@@ -283,15 +286,57 @@ test("the Cloudflare secrets reach only the deploy step, and the targets follow 
     assert.ok(runbook.includes(`\`${project}\``), `${project} is named in the runbook`)
 })
 
+test("a failed lookup of the previous release stops the deploy instead of dropping the live release's pages", (t) => {
+  if (spawnSync('bash', ['-c', 'true']).status !== 0) return t.skip('no bash here')
+  const step = stepOf(deploy, "Keep the previous release's content pages")
+  const script = step
+    .slice(step.indexOf('run: |') + 'run: |'.length)
+    .split('\n')
+    .map((line) => line.slice(10))
+    .join('\n')
+  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-web-lookup-'))
+  try {
+    // a gh that answers `release list` with one tag and fails the command named in FAIL
+    writeFileSync(
+      join(dir, 'gh'),
+      '#!/usr/bin/env bash\ncase "$2" in\n  "$FAIL") echo "HTTP 502" >&2; exit 1 ;;\n  list) echo v1.0.0-alpha.1 ;;\n  view) echo other.txt ;;\nesac\n',
+      { mode: 0o755 },
+    )
+    const run = (fail) =>
+      spawnSync('bash', ['-c', script], {
+        cwd: dir,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          PATH: `${dir}:${process.env.PATH}`,
+          FAIL: fail,
+          GITHUB_REF_NAME: 'v1.0.0-alpha.2',
+        },
+      })
+    for (const fail of ['list', 'view']) {
+      const result = run(fail)
+      assert.notEqual(result.status, 0, `a failed gh release ${fail} fails the step`)
+      assert.doesNotMatch(result.stdout, /no previous release/)
+    }
+    // a lookup that worked and found no manifest: nothing to keep, and the step passes
+    const none = run('none')
+    assert.equal(none.status, 0, none.stderr)
+    assert.match(none.stdout, /no previous release with a web manifest/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test("the previous release's content pages are kept: from one release back, attested, before the upload", () => {
   const step = stepOf(deploy, "Keep the previous release's content pages")
-  // the newest other v* release only, taken from the Releases
+  // the newest other v* release with a manifest: only a build that went live has one (publish)
   assert.match(step, /gh release list --limit \d+ --json tagName/)
-  assert.match(step, /startswith\("v"\) and \. != env\.GITHUB_REF_NAME\)\] \| \.\[0\]/)
+  assert.match(step, /startswith\("v"\) and \. != env\.GITHUB_REF_NAME\)\]/)
+  assert.match(step, /grep -qx gladoffice-web-manifest\.txt/)
+  assert.match(step, /break/)
   assert.equal(step.match(/gh release download/g).length, 1, 'one manifest, one release back')
-  // no manifest, no release: nothing to keep, and it says so
+  // none: nothing to keep, and it says so
   assert.match(step, /no previous release/)
-  assert.match(step, /::warning::\$previous has no file manifest/)
   // that manifest is attested like this one's, then its hashes check what the live site serves
   const verify = step.indexOf('gh attestation verify previous/gladoffice-web-manifest.txt')
   const carry = step.indexOf(

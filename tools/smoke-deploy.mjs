@@ -34,6 +34,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
+import { templateShardFile } from '../packages/templates/scripts/shards.mjs'
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -356,12 +357,13 @@ const CHECKS = {
 
   async 'template-site'() {
     const { id, template, headers } = await sampleTemplate()
-    expectPublic(headers, `${id}.json`)
-    expectHeader(headers, 'cache-control', /no-cache/, `${id}.json`)
-    expect(Array.isArray(template.pages) && template.pages.length > 0, `${id}.json has no pages`)
+    const file = templateShardFile(id)
+    expectPublic(headers, file)
+    expectHeader(headers, 'cache-control', /no-cache/, file)
+    expect(Array.isArray(template.pages) && template.pages.length > 0, `${id} has no pages`)
     const catalog = await get(new URL('catalog/presentation.json', sites.tmpl))
     expectPublic(catalog.headers, 'catalog/presentation.json')
-    return `catalog/presentation.json, ${id}.json (${template.pages.length} pages)`
+    return `catalog/presentation.json, ${id} in ${file} (${template.pages.length} pages)`
   },
 
   async 'picture-sites'() {
@@ -465,7 +467,7 @@ const CHECKS = {
         },
         {
           font,
-          template: new URL(`${id}.json`, sites.tmpl).href,
+          template: new URL(templateShardFile(id), sites.tmpl).href,
           pictures: sites.img.map((site, n) => new URL(pictures[n], site).href),
         },
       )
@@ -474,7 +476,7 @@ const CHECKS = {
       for (const [n, state] of seen.pictures.entries())
         expect(state === 'loaded', `picture from picture site ${n}: ${state}`)
       expect(!problems.length, problems.join('; '))
-      return `a font, ${id}.json and ${seen.pictures.length} pictures load in the app's page`
+      return `a font, ${templateShardFile(id)} and ${seen.pictures.length} pictures load in the app's page`
     })
   },
 
@@ -516,12 +518,9 @@ const CHECKS = {
   async 'template-opens'() {
     return withPage({}, async (page, problems) => {
       await page.goto(sites.main)
-      await page.getByRole('button', { name: 'New Website', exact: true }).click()
-      const frame = await editorShown(page, 'design', 120_000)
-      const search = frame.getByPlaceholder('Search templates')
-      if (!(await search.isVisible()))
-        await frame.getByRole('button', { name: 'Templates', exact: true }).first().click()
-      const card = frame.locator('button.group[title]').first()
+      const frame = await newWebsite(page)
+      const library = await templateLibrary(frame)
+      const card = library.getByTestId('template-card').first()
       await card.waitFor({ timeout: 60_000 })
       // the card's picture comes from a picture site
       const picture = await card
@@ -537,7 +536,13 @@ const CHECKS = {
             }),
         )
       expect(picture.w > 0, `the first template card's picture did not load: ${picture.src}`)
+      // the card opens its preview; an empty new document takes the template with Use
       await card.click()
+      const use = library.locator('[data-template-choice="use"]')
+      await use.waitFor({ timeout: 60_000 })
+      await waitForAsync(() => use.isEnabled(), 30_000, 'the template never loaded')
+      await use.click()
+      await library.waitFor({ state: 'hidden', timeout: 30_000 })
       await frame.locator('[data-page-thumb][data-page-index="0"]').waitFor({ timeout: 60_000 })
       expect(!problems.length, problems.join('; '))
       return `a website template opens; its card picture came from ${origin(picture.src)}`
@@ -547,7 +552,9 @@ const CHECKS = {
   async 'stale-chunk'() {
     // A window opened before a release asks for a chunk the release removed. The page's
     // Present chunk is asked for under a name the site does not have (the host answers
-    // as it does for a removed chunk), and the app must reload once.
+    // as it does for a removed chunk), and the host's app page names another entry script,
+    // as after a release: with this build's entry still served, the failure is the editor's
+    // own and nothing reloads (apps/web/src/stale-build.ts). The app must reload once.
     return withPage({ serviceWorkers: 'block' }, async (page) => {
       const gone = new URL(`assets/present-smoke${Date.now().toString(16)}.js`, sites.main).href
       let asked = 0
@@ -556,12 +563,18 @@ const CHECKS = {
         asked += 1
         return route.continue({ url: gone })
       })
+      const released = /[?&]release=/
+      await page.route(released, (route) =>
+        route.fulfill({
+          contentType: 'text/html',
+          body: '<!doctype html><script type="module" src="./assets/index-next-release.js"></script>',
+        }),
+      )
       let loads = -1
       page.on('load', () => (loads += 1))
       await page.goto(sites.main)
-      await page.getByRole('button', { name: 'New Website', exact: true }).click()
-      let frame = await editorShown(page, 'design', 120_000)
-      await frame.getByRole('button', { name: 'Present', exact: true }).click()
+      let frame = await newWebsite(page)
+      await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
       await waitFor(() => loads === 1, 60_000, 'the page did not reload after the missing chunk')
       expect(asked > 0, 'the Present chunk was never asked for')
       const claimed = await page.evaluate(() =>
@@ -570,9 +583,10 @@ const CHECKS = {
       expect(claimed, 'the reload was not claimed in sessionStorage')
       // the same build, now with its chunk: Present works after the reload
       await page.unroute(/\/assets\/present-[\w-]+\.js$/)
-      await page.getByRole('button', { name: 'New Website', exact: true }).click()
-      frame = await editorShown(page, 'design', 120_000)
-      await frame.getByRole('button', { name: 'Present', exact: true }).click()
+      await page.unroute(released)
+      await page.getByRole('button', { name: 'GladOffice home' }).click()
+      frame = await newWebsite(page)
+      await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
       await frame.locator('[data-web-present="site"]').waitFor({ timeout: 60_000 })
       return `a missing Present chunk reloaded the page once (${asked} request), then Present worked`
     })
@@ -593,11 +607,15 @@ async function catalogue() {
 }
 
 const fetched = new Map()
+/** a template from its shard, `template/<xxx>.json`, which holds several by id, as the app reads it */
 async function template(id) {
   if (!fetched.has(id)) {
-    const { status, headers, response } = await get(new URL(`${id}.json`, sites.tmpl))
-    expect(status === 200, `${id}.json answered ${status}`)
-    fetched.set(id, { id, template: await response.json(), headers })
+    const file = templateShardFile(id)
+    const { status, headers, response } = await get(new URL(file, sites.tmpl))
+    expect(status === 200, `${file} answered ${status}`)
+    const shard = await response.json()
+    expect(shard[id], `${file} does not hold ${id}`)
+    fetched.set(id, { id, template: shard[id], headers })
   }
   return fetched.get(id)
 }
@@ -701,6 +719,35 @@ async function editorShown(page, kind, timeout) {
     : page.frameLocator(`.editor-panel:not([hidden]) iframe[data-editor-kind="${kind}"]`).last()
   await root.locator('.gladoffice-file-menu-trigger').first().waitFor({ timeout })
   return root
+}
+
+/** a new website from Home's Website & App card, a link whose name is its text and its action */
+async function newWebsite(page) {
+  await page.locator('.create-card.web').click()
+  return editorShown(page, 'design', 120_000)
+}
+
+/** the editor's template library, opened from its rail; it loads on first use, so the press is repeated */
+async function templateLibrary(frame) {
+  const library = frame.locator('[data-template-library]')
+  await waitForAsync(
+    async () => {
+      if (await library.isVisible()) return true
+      await frame.locator('[data-command="panel.tab.templates"]:visible').first().click()
+      return library.isVisible()
+    },
+    60_000,
+    'the template library never opened',
+  )
+  return library
+}
+
+async function waitForAsync(ok, timeout, message) {
+  const end = Date.now() + timeout
+  while (!(await ok())) {
+    expect(Date.now() < end, message)
+    await new Promise((done) => setTimeout(done, 500))
+  }
 }
 
 async function waitFor(ok, timeout, message) {

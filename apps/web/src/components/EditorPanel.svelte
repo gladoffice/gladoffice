@@ -2,7 +2,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { t } from '../i18n/runtime.svelte'
-  import { pageEditors } from '../page-editors'
+  import { editorPageUrl, pageEditors } from '../page-editors'
   import ImportStrip from './ImportStrip.svelte'
   import EditorChoiceStrip from './EditorChoiceStrip.svelte'
   import ErrorReport from './ErrorReport.svelte'
@@ -20,7 +20,7 @@
   // A panel never changes its tab or kind.
   const load = untrack(() => pageEditors[tab.kind])
   // Created once: changing an iframe's src or moving it would reload the editor.
-  const src = new URL('editor.html', document.baseURI).href
+  const src = editorPageUrl()
   let page = $state<HTMLElement>()
 
   // Mount once, when the container exists; theme or language changes reach the

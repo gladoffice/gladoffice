@@ -7,7 +7,7 @@
  * agent call.
  */
 import type { ViewerReader } from '@gladoffice/viewer-kit'
-import { attachmentFile, type Message } from './message'
+import { attachmentFile, hasPlainBody, type Message } from './message'
 
 const PARTS = ['headers', 'body', 'attachments']
 /** Save attachment: `<n>` is its place in the attachments part, from 1 */
@@ -54,7 +54,7 @@ export function emailReader(message: Message): ViewerReader {
         }
       if (part === 'body') {
         // plain line breaks, without the trailing ones a message body ends with
-        if (message.text !== undefined || !message.html)
+        if (hasPlainBody(message) || !message.html)
           return { text: (message.text ?? '').replace(/\r\n?/g, '\n').trimEnd() }
         const { htmlText } = await import('./sanitize')
         return { text: htmlText(message.html) }

@@ -10,7 +10,12 @@ import { protectActions } from '@/app/protect/protectActions';
 import { documentStore } from '@/app/stores/documentStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import type { Rect } from '@/engine/pdfium/links';
-import { applyRedactions, markAreaRedaction } from '@/engine/pdfium/redact';
+import {
+  applyRedactions,
+  markAreaRedaction,
+  OFF_PAGE_AREA,
+  onVisiblePage,
+} from '@/engine/pdfium/redact';
 import { edited, pageIndex, validRect, type PdfOpDefinition } from './ops';
 import { PdfAgentFailure } from './page-executor';
 import {
@@ -38,6 +43,9 @@ export const PDF_REDACTION_OPS: readonly PdfOpDefinition[] = [
       }));
       refuseSigned();
       if (protectActions.redactionCount()) throw new PdfAgentFailure('invalid', PENDING_MARKS);
+      const open = documentStore.getState().doc;
+      if (open && areas.some((area) => !onVisiblePage(open, area.index, area.rect)))
+        throw new PdfAgentFailure('invalid', OFF_PAGE_AREA);
       const { password } = documentStore.getState();
       return edited(
         await runBytesOp(

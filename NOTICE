@@ -38,7 +38,9 @@ PDF editor
 
 apps/pdf is by the author of GladOffice and is Apache-2.0 licensed, like the rest of
 GladOffice's code (apps/pdf/LICENSE). Its in-place text editing core is derived from
-Stirling PDF (MIT), and those files keep the MIT licence. Its bundled
+Stirling PDF (MIT, Copyright (c) 2025 Stirling PDF Inc. and the Stirling PDF contributors),
+and those files keep the MIT licence, whose full text licenses/THIRD-PARTY-NOTICES.txt
+lists with them. Its bundled
 fonts, OCR data and libraries are listed in apps/pdf/THIRD_PARTY_NOTICES.md.
 
 Office Open XML schemas
@@ -178,7 +180,9 @@ SVG editor Optimized SVG
 The SVG editor's Optimized SVG export (apps/svg, and the CLI's svg export --format
 optimized) runs SVGO 4.1.0 (https://github.com/svg/svgo, MIT, Copyright (c) Kir Belevich),
 its browser build with css-tree, csso (MIT), css-select, css-what (BSD-2-Clause) and sax
-(BlueOak-1.0.0) inside, used unmodified and loaded only when that export runs. All are
+(BlueOak-1.0.0) inside, and the packages they depend on (boolbase, ISC; nth-check, domutils,
+domhandler, dom-serializer, domelementtype and entities, BSD-2-Clause; mdn-data, CC0-1.0;
+source-map-js, BSD-3-Clause), used unmodified and loaded only when that export runs. All are
 listed with their full licences in licenses/THIRD-PARTY-NOTICES.txt.
 
 MicroType Express decoder
@@ -302,6 +306,27 @@ Group), libpng 1.6.38, zlib 1.2.12, libtiff, libwebp, giflib and OpenLibm. Their
 are in licenses/THIRD-PARTY-NOTICES.txt of the web build and in the npm package's
 THIRD-PARTY-LICENSES.txt (texts reviewed in tools/web-notices/provenance.json). The npm package
 does not ship language data: it downloads it from gladoffice.com, or reads a local folder.
+tesseract.js's browser worker (worker.min.js) carries regenerator-runtime, zlibjs, bmp-js,
+is-url (MIT), wasm-feature-detect, idb-keyval (Apache-2.0) and the browser buffer, base64-js
+(MIT) and ieee754 (BSD-3-Clause) packages; the web build lists each with its licence, and the
+worker's own worker.min.js.LICENSE.txt, in licenses/THIRD-PARTY-NOTICES.txt.
+
+Desktop app updates
+
+The desktop app's main process (apps/desktop/electron) bundles electron-updater 6.8.11
+(https://github.com/electron-userland/electron-builder, MIT, Copyright (c) 2015 Loopline
+Systems) and the packages it uses, unmodified. Every desktop package lists them with their full
+licences in resources/licenses/THIRD-PARTY-JS-NOTICES.txt, generated from the bundle's inputs
+(docs/spec/desktop-native-notices.md).
+
+GladOffice Rare Han
+
+The PDF editor's rare-character fallback font, GladOffice Rare Han, is derived from
+HanaMinB of the Hanazono font 2017 (Copyright (c) 2013, GlyphWiki Project, with Reserved Font
+Name "Hanazono Font", "HanaMinA", "HanaMinB", "花園フォント", "花園明朝A" and "花園明朝B"; glyphs
+created by GlyphWiki, http://glyphwiki.org/), used under the SIL Open Font License 1.1 and
+renamed as it requires. The full Hanazono licence (apps/pdf/assets/fonts/Hanazono-LICENSE.txt)
+is in licenses/THIRD-PARTY-NOTICES.txt.
 
 Image editor Colorize model
 

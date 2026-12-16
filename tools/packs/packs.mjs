@@ -8,8 +8,9 @@
  *       Fetches the files packs.json pins that are not on disk: the template
  *       pictures, the hosted fonts and the model library's files (only the named
  *       groups with --group: img, fonts, models, svg-library, tts, inpaint, colorize, denoise, motion, geo; --only names one). A pack of an optional group
- *       (optional.mjs) that cannot be obtained is not published yet: one line says
- *       so and the fetch goes on. --replace also replaces files whose bytes differ from their pin (after
+ *       (optional.mjs) that its source does not have (a 404, no release asset, no
+ *       local file) is not published yet: one line says so and the fetch goes on; a
+ *       failed or damaged download of one stops it, as for any other pack. --replace also replaces files whose bytes differ from their pin (after
  *       pulling a regenerated file; local edits are lost). --from (or
  *       GLADOFFICE_ASSET_PACKS) names a mirror: a URL or a directory laid out like
  *       the release downloads, <from>/<tag>/<pack>. The packs stay in the machine's

@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   CHROME_DEV_EXTENSION_KEY,
   DEV_PAGE_MATCHES,
+  DEV_PAGE_ORIGINS,
   FIREFOX_EXTENSION_ID,
   PAGE_MATCHES,
+  PAGE_ORIGINS,
 } from '@gladoffice/bridge-protocol'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -97,7 +99,11 @@ describe('the build', () => {
 
   beforeAll(() => {
     out = mkdtempSync(join(tmpdir(), 'gladoffice-extension-'))
-    execFileSync('bun', ['scripts/build.ts', '--out', out], { cwd: app, stdio: 'pipe' })
+    execFileSync(
+      'bun',
+      ['scripts/build.ts', '--out', out, '--dev-origin', 'http://127.0.0.1:4404'],
+      { cwd: app, stdio: 'pipe' },
+    )
   }, 120_000)
   afterAll(() => {
     rmSync(out, { recursive: true, force: true })
@@ -146,9 +152,22 @@ describe('the build', () => {
     for (const target of ['chrome', 'firefox'] as const) {
       const dev = JSON.parse(readFileSync(join(out, `dev-${target}/manifest.json`), 'utf8'))
       expect(dev).toEqual(manifest(target, { version, dev: true }))
-      expect(existsSync(join(out, `dev-${target}/background.js`))).toBe(true)
+      // its background admits exact origins only: the store's, the dev server's, the
+      // preview's and the one given (browser-bridge.md, Page origins)
+      const background = readFileSync(join(out, `dev-${target}/background.js`), 'utf8')
+      for (const origin of [...PAGE_ORIGINS, ...DEV_PAGE_ORIGINS, 'http://127.0.0.1:4404'])
+        expect(background).toContain(JSON.stringify(origin))
+      expect(background).not.toContain('"http://localhost"')
+      expect(strFromU8(zip(target)['background.js']!)).toContain(JSON.stringify([...PAGE_ORIGINS]))
     }
-  })
+    expect(() =>
+      execFileSync(
+        'bun',
+        ['scripts/build.ts', '--out', join(out, 'bad'), '--dev-origin', 'http://evil.test:80'],
+        { cwd: app, stdio: 'pipe' },
+      ),
+    ).toThrow()
+  }, 120_000)
 
   it('the same sources build the same zips', () => {
     const first = readFileSync(join(out, `gladoffice-bridge-chrome-${version}.zip`))

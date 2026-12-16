@@ -148,7 +148,8 @@ function encodeWithStats(
       if (e.name === 'w15:commentEx' && attr(e, 'w15:paraId')) {
         const parent = attr(e, 'w15:paraIdParent')?.toLowerCase()
         exInfo.set(attr(e, 'w15:paraId')!.toLowerCase(), {
-          done: attr(e, 'w15:done') === '1',
+          // an OOXML on/off value: Word writes 1, other writers true or on
+          done: ['1', 'true', 'on'].includes(attr(e, 'w15:done') ?? ''),
           ...(parent ? { parent } : {}),
         })
       }

@@ -74,7 +74,9 @@ test.describe('a first open over a slow connection', () => {
       )
     const network = [
       ...(await transfers(page)),
-      ...(await transfers(page.frames().find((f) => f.url().endsWith('/editor.html'))!)),
+      ...(await transfers(
+        page.frames().find((f) => new URL(f.url()).pathname.endsWith('/editor.html'))!,
+      )),
     ]
     expect(network.filter((name, index) => network.indexOf(name) !== index)).toEqual([])
     await expect(page.locator('.tab-download')).toHaveCount(0)

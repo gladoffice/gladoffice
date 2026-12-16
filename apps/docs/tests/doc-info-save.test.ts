@@ -61,3 +61,31 @@ it('a save writes the chosen Info and leaves an unchanged file as it was', async
     editor.destroy()
   }
 }, 120000)
+
+it('with Remove personal information on, a save writes no author or company back', async () => {
+  setModuleLang('en')
+  const editor = new Editor({
+    element: document.body.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+  })
+  try {
+    const { ctx, state } = fileActionContext(editor)
+    const bytes = new Uint8Array(fs.readFileSync(FILE))
+    const name = path.basename(FILE)
+    expect(await loadFile(ctx, { path: null, name, hash: name, bytes } as never)).toBe('ok')
+    await vi.waitFor(() => expect(state.docLoading).not.toBe(true), { timeout: 60000 })
+    state.docInfo = {
+      title: 'Quarterly report',
+      authors: [{ name: 'Ann Lee' }],
+      company: 'Acme & Co',
+    }
+    state.removePersonalInfo = true
+    state.removePersonalInfoDirty = true
+    const saved = readDocInfo((await buildDocBytes(ctx))!)
+    expect(saved.title).toBe('Quarterly report')
+    expect(saved.authors).toBeUndefined()
+    expect(saved.company).toBeUndefined()
+  } finally {
+    editor.destroy()
+  }
+}, 120000)

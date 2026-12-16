@@ -42,8 +42,8 @@ import {
   ai,
   confirmReload,
   hasUnsavedWork,
+  localVersionsSettled,
   prepareReload,
-  openFile,
   openFromSystem,
   restoreSession,
   startWorkspace,
@@ -54,10 +54,8 @@ import { readOfflineMode } from './offline-pref'
 import { resumesFullDownload } from './install'
 import { askFirstRunIfUnanswered, followUpdates } from './lib/update-prompts.svelte'
 import {
-  appCommand,
   desktopBridgeChannel,
   onDesktopOpen,
-  onQuickBarOpenRecent,
   onWindowCloseRequested,
   platform,
   setDialogHost,
@@ -222,11 +220,15 @@ if (
 
 // A window opened before a release asks for lazy chunks the release removed
 // (docs/spec/architecture.md, A release removes the previous release's lazy chunks).
-const reloadForNewRelease = () =>
+// The recovery copies come after the worker's takeover, so they hold edits made meanwhile.
+const reloadNow = () =>
   void prepareReload()
-    .then(() => takeNewestWorker())
     .catch(() => undefined)
     .then(() => location.reload())
+const reloadForNewRelease = () =>
+  void takeNewestWorker()
+    .catch(() => undefined)
+    .then(reloadNow)
 const onStaleChunk = staleChunkHandler({
   build: `${version} ${new URL(import.meta.url).pathname}`,
   storage: sessionStore(),
@@ -239,7 +241,8 @@ const onStaleChunk = staleChunkHandler({
         answer.ok ? answer.text().then((html) => !servesBuild(html, import.meta.url)) : undefined,
       )
       .catch(() => undefined),
-  reload: reloadForNewRelease,
+  takeOver: () => takeNewestWorker(),
+  reload: reloadNow,
   offer: () =>
     notify(
       () => t('newVersionReload'),
@@ -331,31 +334,19 @@ void restoreSession(
 
 if (platform.app === 'desktop') {
   void onDesktopOpen(openFromSystem)
-  // a recent file the quick bar picked opens here (desktop-electron.md, The quick bar window):
-  // the one it picked before this page listened, then each later one
-  const openRecent = (id: string | null) =>
-    id &&
-    void platform.files.get(id).then((file) => {
-      if (file) void openFile(file)
-    })
-  onQuickBarOpenRecent(openRecent)
-  void appCommand<string | null>('quickbar_recent').then(openRecent, () => undefined)
+  // the quick bar's recent files and the Region
+  void import('./lib/desktop-startup').then((m) => m.startDesktop())
 }
-// the default Region follows the system's regional format (shell.md, Settings › Region)
-if (platform.app === 'desktop')
-  void Promise.all([
-    appCommand<string | null>('system_region'),
-    import('@gladoffice/platform/region'),
-  ]).then(
-    ([locale, regions]) => regions.learnSystemRegion(locale),
-    () => undefined,
-  )
-// any close of the window asks about unsaved changes, then waits for a git version a save is
-// still making (desktop-electron.md, Unsaved changes on close; git-folder.md, Saving)
+// any close of the window asks about unsaved changes, then waits for a version a save is
+// still making, local or git (desktop-electron.md, Unsaved changes on close; git-folder.md,
+// Saving; version-history.md, What is kept)
 if (platform.app === 'desktop')
   void onWindowCloseRequested(
-    async () =>
-      platform.gitFolder && import('./git-folder/shell').then((git) => git.versionsSettled()),
+    () =>
+      Promise.all([
+        localVersionsSettled(),
+        platform.gitFolder && import('./git-folder/shell').then((git) => git.versionsSettled()),
+      ]),
     () => import('./lib/workspace/close-window').then((close) => close.closeUnsavedTabs()),
   ).catch((error: unknown) => console.error('GladOffice could not hold the window close', error))
 // the app's own update checks (docs/spec/desktop.md, Updates), and the first-run question

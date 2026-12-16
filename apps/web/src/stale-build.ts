@@ -91,6 +91,8 @@ interface StaleChunkOptions {
    * failure is the editor's own, which a reload would only bring back.
    */
   release?(): Promise<boolean | undefined>
+  /** let the newest service worker take over before the automatic reload */
+  takeOver?(): Promise<void>
   reload(): void
   /** show the notice with Reload */
   offer(): void
@@ -103,9 +105,15 @@ interface StaleChunkOptions {
  */
 export function staleChunkHandler(options: StaleChunkOptions): () => void | Promise<void> {
   let handled = false
-  const act = () => {
-    if (!options.dirty() && claimReload(options.storage, options.build)) options.reload()
-    else options.offer()
+  const act = (): void | Promise<void> => {
+    if (options.dirty() || !claimReload(options.storage, options.build)) return options.offer()
+    if (!options.takeOver) return options.reload()
+    // The page stays editable while the worker takes over: an edit made meanwhile is never
+    // reloaded away, the notice asks instead.
+    return options
+      .takeOver()
+      .catch(() => undefined)
+      .then(() => (options.dirty() ? options.offer() : options.reload()))
   }
   return () => {
     // Offline the chunk is simply not cached; a reload would not bring it.

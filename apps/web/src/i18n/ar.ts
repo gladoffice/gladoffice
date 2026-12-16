@@ -803,6 +803,8 @@ export default {
   hiddenDataRemoved:
     'أُزيلت البيانات المخفية. أُعيد فتح المستند، ويمكن التراجع عن التغييرات الجديدة فقط.',
   hiddenDataFailed: 'تعذّر فحص المستند: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'خصائص المستند',
   hiddenDataPersonalInfo: 'المعلومات الشخصية',
   hiddenDataComments: 'التعليقات والملاحظات',

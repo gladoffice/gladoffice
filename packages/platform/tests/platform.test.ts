@@ -180,6 +180,79 @@ describe('browser platform', () => {
     expect(right.writer.write).toHaveBeenCalledWith(input.bytes)
   })
 
+  it('Save As onto a file known under another id leaves that id no handle', async () => {
+    // A.docx saved as B.docx, which another tab shows: B's tab must not keep writing the same
+    // file under its own id and history (docs/spec/shell.md, Saving)
+    const { storage } = fixture()
+    const b = mockHandle('b.docx')
+    const save = vi.fn(async () => b.handle)
+    let ids = 0
+    const platform = createPlatform({
+      storage,
+      createId: () => `id-${++ids}`,
+      pickers: () => ({ showOpenFilePicker: async () => [b.handle], showSaveFilePicker: save }),
+    })
+    const [opened] = await platform.files.open()
+    expect(opened!.id).toBe('id-1')
+    await platform.files.save({ ...file(), name: 'a.docx' }, { saveAs: true })
+    expect(save).toHaveBeenCalledTimes(1)
+    // opening B again finds the one id that writes it now
+    const fresh = () =>
+      createPlatform({
+        storage,
+        createId: () => 'id-new',
+        pickers: () => ({ showOpenFilePicker: async () => [b.handle] }),
+      }).files.open()
+    expect((await fresh())[0]!.id).toBe('document-1')
+    // B's tab saving as before is asked where, never written over unasked; picking the file
+    // again takes it back
+    await platform.files.save({ ...opened!, bytes: new Uint8Array([1]) }, {})
+    expect(save).toHaveBeenCalledTimes(2)
+    expect((await fresh())[0]!.id).toBe('id-1')
+  })
+
+  it('a Save in another window whose file a Save As took asks where', async () => {
+    // window A opened B.docx; window B saved another document as B.docx (same storage)
+    const { storage } = fixture()
+    const b = mockHandle('b.docx')
+    const save = vi.fn(async () => b.handle)
+    const windowA = createPlatform({
+      storage,
+      createId: () => 'id-a',
+      pickers: () => ({ showOpenFilePicker: async () => [b.handle], showSaveFilePicker: save }),
+    })
+    const [opened] = await windowA.files.open()
+    const windowB = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => b.handle }),
+    })
+    await windowB.files.save({ ...file(), name: 'a.docx' }, { saveAs: true })
+    await windowA.files.save({ ...opened!, bytes: new Uint8Array([1]) }, {})
+    expect(save).toHaveBeenCalledTimes(1)
+  })
+
+  it('a plain Save that picks its destination takes it over too, and says it picked', async () => {
+    // a dropped file has no handle: Save opens the picker, and the user picks B.docx
+    const { storage } = fixture()
+    const b = mockHandle('b.docx')
+    let ids = 0
+    const platform = createPlatform({
+      storage,
+      createId: () => `id-${++ids}`,
+      pickers: () => ({
+        showOpenFilePicker: async () => [b.handle],
+        showSaveFilePicker: async () => b.handle,
+      }),
+    })
+    const [opened] = await platform.files.open()
+    await platform.files.save({ ...file(), name: 'a.docx' }, {})
+    expect(platform.files.lastSaveResult('document-1')).toMatchObject({ picked: true })
+    expect(await storage.get('handles', opened!.id)).toBeUndefined()
+    // a Save to the file it already writes picked nothing
+    await platform.files.save({ ...file(), name: 'b.docx' }, {})
+    expect(platform.files.lastSaveResult('document-1')?.picked).toBeUndefined()
+  })
+
   it('lets plain text take another extension', async () => {
     const { storage } = fixture()
     const { handle, writer } = mockHandle('script.py')

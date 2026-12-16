@@ -914,7 +914,7 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
   (`windows/file-associations.nsh`) is ported to electron-builder's `customInstall` /
   `customUnInstall` macros with the same "Alternate, never steal the default" behaviour and
   its existing tests. Linux: the desktop file lists every MIME type and the `.deb`
-  installs `gladoffice.xml`. macOS: `Info.plist`'s exported types move to `extendInfo`.
+  installs `com.gladoffice.GladOffice.xml`. macOS: `Info.plist`'s exported types move to `extendInfo`.
 - **Linux in the Alpha update: `.deb` and AppImage only** (owner decision, 2026-12-11). The
   `.rpm` and a Flatpak go to Beta: electron-builder builds no `.rpm` until then. The `.rpm`
   is new (dnf repository later; it updates by download until then). The Flatpak comes first as a self-hosted bundle and repository on our
@@ -948,10 +948,12 @@ decision, 2026-12-11).
   association list into each system's form: Windows and the Store get it as it is; macOS
   gets the four package formats as document types naming their two exported types
   (`LSItemContentTypes`) and the rest by extension; Linux gets the MIME types for its desktop
-  file (`Exec=… %F`) and installs `gladoffice.xml`, never electron-builder's own MIME file,
+  file (`Exec=… %F`) and installs `com.gladoffice.GladOffice.xml`, never electron-builder's own MIME file,
   which would redefine every associated type (`application/pdf` and the rest).
 - **Layout.** `app.asar` holds `package.json` (`main: out/main.cjs`, `desktopName:
-gladoffice.desktop`, so Electron's `WM_CLASS` matches the desktop file), `out/main.cjs`,
+com.gladoffice.GladOffice.desktop`, the Linux app id: desktop.md, The Linux app id; Electron
+  45 makes it the window's Wayland `app_id` and X11 `WM_CLASS`, and electron-builder, with
+  `syncDesktopName`, the desktop file's name and `StartupWMClass`), `out/main.cjs`,
   `out/preload.cjs`, `dist/` and `dist-usercontent/`; the addon is
   `native/gladoffice-desktop-node.node`, unpacked to `app.asar.unpacked/native/`. Beside the
   asar in `resources/` (`process.resourcesPath`, the folder the main process hands the addon
@@ -960,7 +962,9 @@ gladoffice.desktop`, so Electron's `WM_CLASS` matches the desktop file), `out/ma
   `THIRD-PARTY-NATIVE-NOTICES.txt`, `native-inventory.json`). The `.deb` also
   installs the web build's notices in `/usr/share/doc/gladoffice/licenses`, the native ones in
   `…/native-licenses`, the apt key in `/usr/share/gladoffice/gladoffice.gpg` and the MIME
-  definitions in `/usr/share/mime/packages/gladoffice.xml`, the paths `verify-deb.mjs` reads.
+  definitions in `/usr/share/mime/packages/com.gladoffice.GladOffice.xml`, the paths
+  `verify-deb.mjs` reads; it also checks that the launcher is
+  `/usr/share/applications/com.gladoffice.GladOffice.desktop` with that `StartupWMClass`.
 - **The `.deb`.** electron-builder's own maintainer scripts (the `/usr/bin/gladoffice`
   link, the sandbox helper's mode, the MIME and desktop databases, the AppArmor profile)
   stay; `deb-apt-source.mjs` puts the debconf question, the config script and the apt
@@ -1050,7 +1054,7 @@ Done in step 9 (2026-12-11):
   `tauri-driver` smoke test (`scripts/smoke.mjs`). `@tauri-apps/cli` stays: the mobile app
   builds with it and `scripts/icons.mjs` derives the icons with `tauri icon`. The icons and
   the shared-MIME definition moved to `apps/desktop/icons/` and
-  `apps/desktop/resources/gladoffice.xml`; the staged native libraries default to
+  `apps/desktop/resources/` (`com.gladoffice.GladOffice.xml` since 2026-12-15); the staged native libraries default to
   `.cache/desktop-libraries/`, as in CI.
 - `linux_webview.rs` (`JSC_useSharedArrayBuffer`, the DMA-buffer sink switch, `linux_distro`),
   `usercontent.rs`, `fonts.rs`, `utf8_relaunch`, `close_guard.rs` (moved to TypeScript),

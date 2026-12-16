@@ -380,6 +380,9 @@ export default {
     'Menghapus semua objek teks dan vektor di halaman tersebut agar tidak ada yang dapat dipulihkan, dengan konsekuensi teks tidak lagi dapat dicari.',
   'dialogs.applyRedactions.submit': 'Terapkan',
   'dialogs.applyRedactions.done': '{count} penyensoran diterapkan.',
+  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.removeMetadata.signed':
+    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': 'ID digital baru',
   'dialogs.createId.body': 'Buat sertifikat tertanda tangan sendiri dan simpan sebagai file .p12.',
   'dialogs.createId.name': 'Nama',

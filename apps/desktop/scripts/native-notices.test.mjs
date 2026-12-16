@@ -112,6 +112,13 @@ test('native notices fail closed when a full license text is unavailable', (t) =
   writeFileSync(join(root, 'normal', 'LICENSE'), 'MIT')
   assert.throws(() => collectNativeInventory(options), /full license.*normal/i)
 })
+test('native notices refuse a crate licence outside the reviewed set', (t) => {
+  const { metadata, options } = fixture(t)
+  metadata.packages.find(({ name }) => name === 'normal').license = 'GPL-3.0-only'
+  assert.throws(() => collectNativeInventory(options), /normal@1\.0\.0 is GPL-3\.0-only/)
+  metadata.packages.find(({ name }) => name === 'normal').license = 'MIT OR GPL-3.0-only'
+  assert.doesNotThrow(() => collectNativeInventory(options))
+})
 test('native notices leave out the app’s own crates but keep a vendored one', (t) => {
   const { root, metadata, options } = fixture(t)
   const local = (name) => {

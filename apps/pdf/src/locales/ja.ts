@@ -380,6 +380,9 @@ export default {
     'これらのページのテキストとベクター オブジェクトをすべて削除して復元できないようにします。その代わり、テキスト検索はできなくなります。',
   'dialogs.applyRedactions.submit': '適用',
   'dialogs.applyRedactions.done': '{count}件の墨消しを適用しました。',
+  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.removeMetadata.signed':
+    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': '新しい電子ID',
   'dialogs.createId.body': '自己署名証明書を作成し、.p12ファイルとして保存します。',
   'dialogs.createId.name': '名前',

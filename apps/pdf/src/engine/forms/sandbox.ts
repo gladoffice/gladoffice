@@ -96,7 +96,7 @@ function __field(name) {
 }
 function getField(name) { return __field(String(name)); }
 var event = {
-  name: __in.event, type: 'Field', rc: true, value: __num(__in.value), changeEx: '', change: '', willCommit: true,
+  name: __in.event, type: 'Field', rc: true, value: __in.event === 'Validate' ? __in.value : __num(__in.value), changeEx: '', change: '', willCommit: true,
   target: __field(__in.target), targetName: __in.target, source: null,
 };
 var app = {

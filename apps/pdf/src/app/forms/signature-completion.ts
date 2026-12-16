@@ -29,7 +29,14 @@ export function completedSignatureFields(doc: PdfDocument, bytes: Uint8Array): S
   if (!fields.length) return complete;
   try {
     const reports = verifySignatures(doc, bytes);
-    if (!reports.some((report) => report.intact && report.certificateValid && !report.error))
+    // Nothing may change after the last signature; an earlier one counts when a later
+    // signature covers the whole file (co-signing; docs/spec/pdf-digital-signatures.md).
+    if (
+      !reports.some(
+        (report) =>
+          report.intact && report.certificateValid && !report.error && report.coversWholeDocument,
+      )
+    )
       return complete;
     const validSignatures = new Set<string>();
     let reportIndex = 0;

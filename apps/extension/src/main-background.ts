@@ -15,5 +15,6 @@ createBackground({
       if (area === 'local' && AGENT_SETTINGS_KEY in changes) listener()
     }),
   openOptions: () => void chrome.runtime.openOptionsPage(),
+  pageOrigins: ALLOWED_PAGE_ORIGINS,
   ...(DEV ? { log: (...args: unknown[]) => console.debug('[gladoffice bridge]', ...args) } : {}),
 })

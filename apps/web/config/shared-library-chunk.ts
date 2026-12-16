@@ -31,6 +31,7 @@ import {
   editorControlChunk,
   shapeGeometry,
   sharedHelpers,
+  shellCore,
   shellEditorShared,
   shortcutTables,
   soundTags,
@@ -164,6 +165,11 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // chunk instead of two split off the artboard's; with the editor's capability registry and
   // id helper (config/shared-helpers.ts, artboardShared)
   if (exportFonts.test(path) || artboardShared.test(path)) return 'export-fonts'
+  // the shell's modules the quick bar's page shares (config/shared-helpers.ts)
+  if (shellCore.test(path)) return 'shell-core'
+  // zod's switch and the site links, both without imports, stay one chunk as before the quick
+  // bar's page split them (2026-12-15): the switch running early anywhere is what it is for
+  if (siteLinks.test(path)) return 'site-links'
   // three.js (config/scene3d-chunks.ts)
   return editorControlChunk(path) ?? scene3dChunk(path)
 }
@@ -172,6 +178,7 @@ const svelteRuntime =
 const preloadHelper = '\0vite/preload-helper.js'
 const reactCore =
   /\/node_modules\/react\/(?:index|jsx-runtime|cjs\/react(?:-jsx-runtime)?\.production)\.js/
+const siteLinks = /\/apps\/web\/src\/(?:site-links|zod-jitless)\.ts$/
 const shellLanguage = /\/packages\/i18n\/src\/(?:index|key-names)\.ts$/
 const offThread =
   /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/(?:timed-worker|content-digest-off-page|content-digest-job)\.ts$|\/node_modules\/w3c-keyname\//

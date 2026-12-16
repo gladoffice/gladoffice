@@ -16,10 +16,18 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { ADDON, ADDON_IN_APP, BUNDLES, engineName } from '../electron/layout.ts'
 import { addAptSource } from './deb-apt-source.mjs'
+import { generateBundleNotices } from '../../../tools/gen-web-notices.mjs'
 
 const desktop = fileURLToPath(new URL('..', import.meta.url))
 const repo = resolve(desktop, '../..')
 export const LIBRARIES = ['onnxruntime', 'tesseract']
+/**
+ * The Linux app id (owner decision, 2026-12-15): reverse-DNS, as GNOME 50.0 and 50.1 grant
+ * portal shortcuts only to such ids. It names the desktop file, Electron's Wayland app_id and
+ * X11 WM_CLASS (desktopName), the MIME definitions and the file manager menus; the command
+ * and the icon stay `gladoffice`.
+ */
+export const LINUX_APP_ID = 'com.gladoffice.GladOffice'
 /** What cargo names the addon on each system (a `.node` is that library renamed). */
 const CDYLIB = {
   linux: 'libgladoffice_desktop_node.so',
@@ -60,8 +68,8 @@ export function menuExtensions(associations, kinds) {
 
 /** where the .deb installs each menu file */
 const MENU_FILES = {
-  'gladoffice-servicemenu.desktop': '/usr/share/kio/servicemenus/gladoffice.desktop',
-  'gladoffice-convert.nemo_action': '/usr/share/nemo/actions/gladoffice-convert.nemo_action',
+  [`${LINUX_APP_ID}.desktop`]: '/usr/share/kio/servicemenus',
+  [`${LINUX_APP_ID}.nemo_action`]: '/usr/share/nemo/actions',
 }
 
 /** Dolphin's service menu (by MIME type) and Nemo's action (by extension). */
@@ -74,7 +82,7 @@ export function linuxMenus(associations, kinds) {
     'application/epub+zip',
   ]
   return {
-    'gladoffice-servicemenu.desktop': [
+    [`${LINUX_APP_ID}.desktop`]: [
       '[Desktop Entry]',
       'Type=Service',
       // Plasma 5 reads the service type, Plasma 6 the folder
@@ -94,7 +102,7 @@ export function linuxMenus(associations, kinds) {
       'Exec=gladoffice %F',
       '',
     ].join('\n'),
-    'gladoffice-convert.nemo_action': [
+    [`${LINUX_APP_ID}.nemo_action`]: [
       '[Nemo Action]',
       'Name=Convert with GladOffice…',
       'Comment=Convert the selected files with the GladOffice quick bar',
@@ -111,8 +119,8 @@ export function linuxMenus(associations, kinds) {
  * electron-builder's configuration for one build: electron-builder.json with each system's
  * form of the association list. electron-builder would write its own MIME definition for
  * every type on Linux (redefining application/pdf and the rest), so Linux gets the MIME
- * types for its desktop file only and installs gladoffice.xml; macOS reads `contentTypes`
- * (a package format's folder and ZIP forms) as document types of their own.
+ * types for its desktop file only and installs our own definitions; macOS reads
+ * `contentTypes` (a package format's folder and ZIP forms) as document types of their own.
  */
 export function builderConfig(base, { stage, output, dist, content, version }) {
   const { $comment: _, fileAssociations, ...config } = structuredClone(base)
@@ -130,9 +138,11 @@ export function builderConfig(base, { stage, output, dist, content, version }) {
   config.win.fileAssociations = fileAssociations.map(plain)
   config.linux.mimeTypes = [...new Set(fileAssociations.map((a) => a.mimeType))]
   config.deb.fpm = [
-    `${join(desktop, 'resources/gladoffice.xml')}=/usr/share/mime/packages/gladoffice.xml`,
+    `${join(desktop, `resources/${LINUX_APP_ID}.xml`)}=/usr/share/mime/packages/${LINUX_APP_ID}.xml`,
     `${join(desktop, 'apt/gladoffice.gpg')}=/usr/share/gladoffice/gladoffice.gpg`,
-    ...Object.entries(MENU_FILES).map(([file, path]) => `${join(stage, 'menus', file)}=${path}`),
+    ...Object.entries(MENU_FILES).map(
+      ([file, folder]) => `${join(stage, 'menus', file)}=${folder}/${file}`,
+    ),
     `${join(dist, 'licenses')}/=/usr/share/doc/gladoffice/licenses`,
     `${join(stage, 'resources/licenses')}/=/usr/share/doc/gladoffice/native-licenses`,
   ]
@@ -167,6 +177,23 @@ function run(command, args, options = {}) {
   if (result.status !== 0) throw new Error(`${command} ${args.join(' ')} failed`)
 }
 
+/** The packaged app's package.json. */
+export function appManifest(version, description) {
+  return {
+    name: 'gladoffice',
+    productName: 'GladOffice',
+    version,
+    description,
+    author: 'Tom Chen & GladOffice contributors <packages@gladoffice.com>',
+    homepage: 'https://gladoffice.com',
+    license: 'Apache-2.0',
+    // Electron's Wayland app_id and X11 WM_CLASS; electron-builder names the desktop file and
+    // its StartupWMClass after it (syncDesktopName)
+    desktopName: `${LINUX_APP_ID}.desktop`,
+    main: 'out/main.cjs',
+  }
+}
+
 /** The app folder electron-builder packs and the resources beside it. */
 function stageApp({ stage, cargoTarget, libraries, withoutLibraries, version }) {
   rmSync(stage, { recursive: true, force: true })
@@ -178,25 +205,9 @@ function stageApp({ stage, cargoTarget, libraries, withoutLibraries, version }) 
   mkdirSync(join(app, 'out'))
   for (const bundle of BUNDLES)
     cpSync(join(desktop, 'electron/out', bundle), join(app, 'out', bundle))
-  const pkg = readJson(join(desktop, 'package.json'))
   writeFileSync(
     join(app, 'package.json'),
-    `${JSON.stringify(
-      {
-        name: 'gladoffice',
-        productName: 'GladOffice',
-        version,
-        description: pkg.description,
-        author: 'Tom Chen & GladOffice contributors <packages@gladoffice.com>',
-        homepage: 'https://gladoffice.com',
-        license: 'Apache-2.0',
-        // Electron's app_id and WM_CLASS on Linux, matching the desktop file's name
-        desktopName: 'gladoffice.desktop',
-        main: 'out/main.cjs',
-      },
-      null,
-      2,
-    )}\n`,
+    `${JSON.stringify(appManifest(version, readJson(join(desktop, 'package.json')).description), null, 2)}\n`,
   )
   const release = join(cargoTarget, 'release')
   const engine = engineName(process.platform)
@@ -224,6 +235,13 @@ function stageApp({ stage, cargoTarget, libraries, withoutLibraries, version }) 
     join(stage, 'native-notices'),
   ])
   cpSync(join(stage, 'native-notices'), join(resources, 'licenses'), { recursive: true })
+  // the npm packages the main process, preloads and compute process carry (electron-updater…)
+  generateBundleNotices({
+    root: repo,
+    modules: readJson(join(desktop, 'electron/out/bundle-inputs.json')),
+    output: join(resources, 'licenses/THIRD-PARTY-JS-NOTICES.txt'),
+    title: 'GladOffice desktop app (main process, preloads and compute process)',
+  })
   const electron = join(repo, 'node_modules/electron/dist')
   cpSync(join(electron, 'LICENSE'), join(resources, 'licenses/LICENSE.electron.txt'))
   cpSync(

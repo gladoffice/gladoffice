@@ -5,8 +5,10 @@
  * charsets through `TextDecoder`. DOM-free.
  */
 import { fromBase64 } from '@gladoffice/platform/base64'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import {
   binaryString,
+  cidOf,
   decodeCharset,
   safeName,
   stringBytes,
@@ -37,7 +39,21 @@ export function parseEml(bytes: Uint8Array): Message {
   }
   const sent = message.date ? new Date(message.date) : undefined
   if (sent && !Number.isNaN(sent.getTime())) message.sent = sent
-  walk(root, message, 0)
+  const plainComplete = { ok: true }
+  walk(root, message, 0, (body) => addBody(message, body, plainComplete))
+  if (!plainComplete.ok) delete message.text
+  // a part the HTML body does not show (a picture's `src`, as the sanitizer resolves it) is an
+  // attachment, whatever its Content-ID
+  const shown = new Set(
+    [...(message.html ?? '').matchAll(/\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)].map((m) =>
+      cidOf(m[1] ?? m[2] ?? m[3]!),
+    ),
+  )
+  message.inline = message.inline.filter((part) => {
+    if (shown.has(part.contentId!.toLowerCase())) return true
+    message.attachments.push(part)
+    return false
+  })
   return message
 }
 
@@ -212,21 +228,58 @@ const EXTENSIONS: Record<string, string> = {
  * scans its whole body again (a crafted message nested 20,000 deep took minutes) */
 const MAX_DEPTH = 32
 
-function walk(part: Part, message: Message, depth: number): void {
+/** one body: a single text part, or the versions of a `multipart/alternative` */
+interface Body {
+  text?: string
+  html?: string
+}
+
+/**
+ * The bodies in order (viewers.md, Bodies and parts). The HTML body holds them all, a plain
+ * one as preformatted text; the plain body is dropped once a body has HTML and no plain
+ * version, as it would then miss that body.
+ */
+function addBody(message: Message, body: Body, plainComplete: { ok: boolean }): void {
+  const { text, html } = body
+  if (html !== undefined) {
+    const before = message.text !== undefined ? plainHtml(message.text) : ''
+    message.html = (message.html ?? before) + html
+    if (text === undefined) plainComplete.ok = false
+  } else if (text !== undefined && message.html !== undefined) message.html += plainHtml(text)
+  if (text !== undefined)
+    message.text = message.text === undefined ? text : `${message.text.trimEnd()}\n\n${text}`
+}
+
+const plainHtml = (text: string) =>
+  `<pre style="white-space:pre-wrap;font:inherit">${escapeMarkup(text)}</pre>`
+
+function walk(part: Part, message: Message, depth: number, add: (body: Body) => void): void {
   const type = parseParams(part.headers.get('content-type') ?? 'text/plain')
   const disposition = parseParams(part.headers.get('content-disposition') ?? '')
   if (type.value.startsWith('multipart/')) {
     const boundary = type.params.get('boundary')
-    if (boundary && depth < MAX_DEPTH)
-      for (const child of children(part, boundary)) walk(child, message, depth + 1)
+    if (!boundary || depth >= MAX_DEPTH) return
+    if (type.value !== 'multipart/alternative') {
+      for (const child of children(part, boundary)) walk(child, message, depth + 1, add)
+      return
+    }
+    // the versions of one body: the first plain and the first HTML one; a blank plain version
+    // is none, so an HTML-only body is not hidden by a plain footer after it
+    const versions: Body = {}
+    for (const child of children(part, boundary))
+      walk(child, message, depth + 1, (body) => {
+        if (body.text?.trim()) versions.text ??= body.text
+        versions.html ??= body.html
+      })
+    if (versions.html === undefined && versions.text === undefined) versions.text = ''
+    add(versions)
     return
   }
   const name = disposition.params.get('filename') ?? type.params.get('name')
   const isText = type.value === 'text/plain' || type.value === 'text/html' || type.value === ''
   if (isText && disposition.value !== 'attachment' && !name) {
     const text = decodeCharset(bodyBytes(part), type.params.get('charset'))
-    if (type.value === 'text/html') message.html ??= text
-    else message.text ??= text
+    add(type.value === 'text/html' ? { html: text } : { text })
     return
   }
   const mimeType = type.value || 'application/octet-stream'

@@ -26,12 +26,15 @@ inspector, on what a build actually produced.
 
 The deb inspector extracts a requested build into its own temporary directory
 without installing it or executing any packaged code. It validates package name,
-version/architecture, launcher identity, exact `Exec=gladoffice %F`, MIME associations,
+version/architecture, launcher identity (the desktop file named by the Linux app id,
+`com.gladoffice.GladOffice.desktop`, with that `StartupWMClass`; desktop.md, The Linux app id),
+exact `Exec=/opt/GladOffice/gladoffice %F`, MIME associations,
 resolved template values and the executable ELF. It also checks these Linux-only
 payload requirements, which `scripts/package.mjs` hands electron-builder as the `.deb`'s
 `fpm` file mappings (the `.rpm` gets the same in Beta):
 
-- `apps/desktop/resources/gladoffice.xml` is installed at `/usr/share/mime/packages/gladoffice.xml`.
+- `apps/desktop/resources/com.gladoffice.GladOffice.xml` is installed at
+  `/usr/share/mime/packages/com.gladoffice.GladOffice.xml`.
   This package-owned shared-MIME definition binds `*.glad` case-insensitively to
   `application/vnd.gladoffice.design+zip`, with `application/zip` as its superclass and a
   magic rule for the stored `mimetype` entry a `.glad` package starts with (a ZIP local

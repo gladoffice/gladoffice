@@ -52,8 +52,8 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    Nothing reruns. Check it yourself first with the command
    `node tools/ci/release-gate.mjs v1.0.0-alpha.1`.
 6. **Web build and deploy**: `release-web.yml` (started by the tag) builds every deployed
-   folder on GitHub's runners, attests the build, attaches the file manifest to the release
-   and, once you approve it, deploys that same build to Cloudflare
+   folder on GitHub's runners, attests the build and, once you approve it, deploys that same
+   build to Cloudflare and then attaches the file manifest to the release
    ([The web build's manifest and provenance](#the-web-builds-manifest-and-provenance),
    below). Watch the run in Actions. When `build` and `provenance` are green, `deploy` waits
    for you: open it, check that the tag and commit are the release you meant, and press
@@ -66,17 +66,30 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    hand instead (the job cannot run, or an emergency), take **that** build, never a local one:
 
    ```bash
+   tag=v1.0.0-alpha.1
    gh run download <run id> -R gladoffice/gladoffice -n gladoffice-web   # the tarball and the manifest (they may land in a folder named gladoffice-web)
-   gh attestation verify gladoffice-web.tar.gz -R gladoffice/gladoffice  # built by that workflow, from the tag
-   git clone https://github.com/gladoffice/gladoffice release && cd release && git checkout v1.0.0-alpha.1
+   git clone https://github.com/gladoffice/gladoffice release && cd release && git checkout "$tag"
+   # both built by release-web.yml from this tag and this commit, as the deploy job checks:
+   # an artifact of another run or release fails here
+   verify() { gh attestation verify "$1" -R gladoffice/gladoffice \
+     --signer-workflow gladoffice/gladoffice/.github/workflows/release-web.yml \
+     --source-ref "refs/tags/$tag" --source-digest "$(git rev-parse HEAD)"; }
+   verify ../gladoffice-web.tar.gz && verify ../gladoffice-web-manifest.txt
    tar -xzf ../gladoffice-web.tar.gz                                     # the deployed folders, at the root
    bun install --frozen-lockfile --ignore-scripts                        # the deploy checks need the sources, not a build
    node tools/release-manifest.mjs --check . --manifest ../gladoffice-web-manifest.txt
+   node tools/packs/packs.mjs fetch --only fonts                          # the pinned hosted fonts, which the build check compares with the font sites
+   node tools/ci/release-gate.mjs && node tools/check-deploy.mjs          # every guard of `bun run deploy`, before anything is uploaded
    ```
 
-   Then upload the asset sites and run `bun run deploy` from that checkout
+   Only when both pass, upload the asset sites and run `bun run deploy` from that checkout
    ([deploy-cloudflare.md](deploy-cloudflare.md), steps 6 and 8; no build step). The deploy
-   commands run the release gate first, with the commit's tag, and stop when it fails.
+   commands run the release gate and the deploy guard again, with the commit's tag, and stop
+   when either fails; run first, they can no longer stop the Workers' upload after the asset
+   sites already took the new release. Stop at the first command that fails. The folders are
+   bound to the tag by the two attestations, each tied to the tag and its commit, and the
+   manifest check; a local build is never deployed this way (a deploy of folders built by hand is
+   not bound to the gated commit; TODO.md).
 
 7. **Desktop release**, by hand, when the web release is live, on its tag (or a later one):
 
@@ -231,17 +244,14 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
    `gladoffice-web.tar.gz` and keeps it with the manifest as the workflow artifact
    `gladoffice-web` (90 days). It deploys nothing.
 2. `provenance` attests the manifest and the tarball with GitHub artifact attestations
-   (`actions/attest-build-provenance`, pinned by commit; no key to keep) and attaches
-   `gladoffice-web-manifest.txt` to the tag's GitHub Release, which the first of the two
-   release workflows creates if it does not exist yet, never marked latest
-   (`--latest=false`: GitHub's latest release is always a desktop release, which the Install
-   dialog and the README's links rely on). The attestation names the repository,
-   the workflow file, the tag and the commit. A repository must be public for it (the
-   repository will be).
+   (`actions/attest-build-provenance`, pinned by commit; no key to keep). The attestation
+   names the repository, the workflow file, the tag and the commit. A repository must be
+   public for it (the repository will be). It publishes nothing: the manifest goes on the
+   release only once that build is live (`publish`, below).
 
 3. `on-main` fails a tag whose commit is not in `main` (the compare API: behind or
-   identical), before anyone is asked to approve anything; such a tag is built and released
-   but never deployed.
+   identical), before anyone is asked to approve anything; such a tag is built and attested
+   but never deployed, and its release gets no web manifest.
 4. `deploy` runs for a `v*` tag only, after `provenance` and `on-main`, in the GitHub
    Environment `production`: its required reviewer (the owner) approves each deploy, and the
    two secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` belong to that environment
@@ -258,13 +268,19 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
       this tag (`--source-ref`) and this commit (`--source-digest`);
    3. unpack the tarball and run `release-manifest.mjs --check .` against the attested
       manifest: every file, and no extra file in a deployed folder;
-   4. keep the previous release's content pages: the newest other `v*` release is taken from
-      the Releases (none on a first release, and one without a manifest is skipped with a
-      warning), its manifest asset is downloaded and verified with `gh attestation verify`,
+   4. keep the previous release's content pages: the newest other `v*` release with a web
+      manifest is taken from the Releases, which is the last build that went live (`publish`,
+      below; none on a first release, and releases without a manifest, which never went live,
+      are passed over), its manifest asset is downloaded and verified with `gh attestation verify`,
       and `release-manifest.mjs --carry-over` fetches the files it lists for
       `dist-usercontent/` that this build does not write from the live site, checks each
       against that manifest's hash and adds them to the folder, all or none (a page that
-      differs fails the job; one not on the site is only reported). One release back, never
+      differs fails the job; one not on the site is only reported). The rules of the pages it
+      keeps are appended to the new `_headers`, from the previous release's
+      `page-headers.<hash>.json` (each page's `_headers` lines, written by the build, named by
+      its content), carried and checked like a page, so it stays on the site and a deploy that
+      stopped after this folder's upload can be retried; a carried page without its rule
+      would get the site-wide `default-src 'none'; frame-ancestors 'none'`. One release back, never
       further: this is what keeps a window open on the previous release working, as step 6 of
       [deploy-cloudflare.md](deploy-cloudflare.md) asks, since a Pages upload replaces the
       site's files. These pages are not in this release's manifest (the live check lists no extra
@@ -279,6 +295,15 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
    6. check all ten live hosts against the manifest, up to three times 30 s apart (a site can
       need a moment to serve the new files everywhere); the job fails loudly with the files
       that differ when the last try does not match.
+5. `publish`, only once `deploy` has succeeded (`contents: write`, the only job that writes to
+   the release), attaches `gladoffice-web-manifest.txt` to the tag's GitHub Release, which the
+   first of the two release workflows creates if it does not exist yet, never marked latest
+   (`--latest=false`: GitHub's latest release is always a desktop release, which the Install
+   dialog and the README's links rely on). So a release carries a web manifest only when that
+   build is what went live: a deploy that was refused, failed or never ran (a tag off `main`)
+   publishes none, and a rebuild of a deployed tag replaces its manifest only when the new build
+   is live. The newest `v*` release with a manifest is therefore the last deployed build, the
+   one step 4.4 carries pages from (it skips releases without one).
 
 A run by hand without a tag (`gh workflow run release-web.yml --ref <branch>`) builds and keeps
 the artifact but attests and deploys nothing; `skip-release-suite` is the owner's emergency
@@ -321,7 +346,15 @@ the folder>`, redirects followed, the response body as served, decompressed); it
 the table `SITES` in the tool (the folders of [deploy-cloudflare.md](deploy-cloudflare.md)
 step 5 and their addresses), and `--folder NAME` (repeatable) names the folders of any other
 address or directory instead: such a target serves that folder's files at its root (`--check
-http://127.0.0.1:4179/ --folder dist`, `--check ./dist --folder dist`). `_headers` and
+http://127.0.0.1:4179/ --folder dist`, `--check ./dist --folder dist`). The style site, the
+Help site and the docs (`dist-styles`, `dist-help`, `dist-docs`) are Workers of their own on
+gladoffice.com, which answer only their routes (`sitemap-<section>-*`, `[/<lang>]/<section>` and
+what is under it); the app's Worker answers every other path. So a page of theirs is read at
+the address its Worker serves it (`help.html` at `/help`, `de/help.html` at `/de/help`,
+`styles/index.html` at `/styles/`), their not-found page `404.html` through a path under
+their route that no build writes (status 404 and that page's bytes), and a file whose address
+no route of its Worker takes is a problem, never skipped (`a section Worker's pages are read
+on its own routes and its not-found page through a missing path`). `_headers` and
 `_redirects` are not served by any host and are skipped on an address. `--concurrency N`
 (default 16) sets the parallel reads, `--sample N` checks about N files spread evenly over the
 sorted list (a spot check of a site with tens of thousands of files), and `--manifest FILE`
@@ -370,8 +403,8 @@ the runbook's and the Workers'`, `the command line writes and checks a manifest 
 on a difference`; and in `tools/tests/release-web-workflow.test.mjs`: `the web release builds
 with the runbook's addresses behind the gate and keeps Cloudflare out of the build`, `the web
 release carries the desktop release's pinned office converter, checked against its hash`, `the
-manifest and the tarball are attested by their digests and the manifest is attached to the
-release`, `the tarball holds the folders the manifest lists`, `the deploy job runs only for a v
+manifest and the tarball are attested by their digests, and the manifest goes on the release
+only once that build is live`, `the tarball holds the folders the manifest lists`, `the deploy job runs only for a v
 tag on main, in the production environment, one at a time`, `the deploy job verifies the
 attestation and every file before it uploads anything, and runs nothing else`, `the
 Cloudflare secrets reach only the deploy step, and the targets follow the runbook's order`,
@@ -397,7 +430,9 @@ other Markdown, `.status/` and notes. A product file in the sites' own paths
 (`apps/styles-site/`, `e2e/styles-site/`, `wrangler.styles.toml`, `wrangler.help.toml`,
 `wrangler.docs.toml`) is a **site file**: when every product change since the full or
 lite record is one, a green Release suite (sites) on a later commit covers it. Any other
-product change needs full or lite again.
+product change needs full or lite again. A renamed or moved file counts at both of its
+paths, so a file moved out of the product (`apps/web/public/x` to `docs/x`) is still a
+product change.
 
 The gate prints which run and commit it accepted and what changed since, or what to
 trigger.

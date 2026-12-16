@@ -91,6 +91,45 @@ async function embedFaces(
 
 const WIDE = /[ᄀ-ᇿ⺀-꓏가-힯豈-﫿︰-﹏＀-￯]/u
 
+/** A paragraph's words and spaces in lines no wider than `max`; spaces at a break are dropped. */
+export function wrapUnits(
+  units: string[],
+  charWidth: (char: string) => number,
+  max: number,
+  dropBreakSpaces: boolean,
+): string[] {
+  const lines: string[] = []
+  let line = ''
+  let width = 0
+  for (const unit of units) {
+    const unitWidth = [...unit].reduce((sum, c) => sum + charWidth(c), 0)
+    if (line && width + unitWidth > max) {
+      lines.push(line)
+      line = ''
+      width = 0
+      if (dropBreakSpaces && /^\s+$/.test(unit)) continue
+    }
+    if (unitWidth <= max) {
+      line += unit
+      width += unitWidth
+      continue
+    }
+    // a word wider than the line breaks between its characters
+    for (const char of unit) {
+      const w = charWidth(char)
+      if (width + w > max && line) {
+        lines.push(line)
+        line = ''
+        width = 0
+      }
+      line += char
+      width += w
+    }
+  }
+  lines.push(line)
+  return lines
+}
+
 /** the PDF's bytes */
 export async function textPdf(
   blocks: PdfBlock[],
@@ -160,35 +199,12 @@ export async function textPdf(
           : (paragraph.match(
               new RegExp(`\\s+|${WIDE.source}|[^\\s${WIDE.source.slice(1, -1)}]+`, 'gu'),
             ) ?? [])
-      const lines: string[] = []
-      let line = ''
-      let width = 0
-      for (const unit of units) {
-        const unitWidth = [...unit].reduce((sum, c) => sum + charWidth(map, c, size), 0)
-        if (width + unitWidth <= WIDTH || !line) {
-          if (unitWidth > WIDTH) {
-            // a word wider than the line breaks between its characters
-            for (const char of unit) {
-              const w = charWidth(map, char, size)
-              if (width + w > WIDTH && line) {
-                lines.push(line)
-                line = ''
-                width = 0
-              }
-              line += char
-              width += w
-            }
-          } else {
-            line += unit
-            width += unitWidth
-          }
-        } else {
-          lines.push(line)
-          line = /^\s+$/.test(unit) && block.kind !== 'mono' ? '' : unit
-          width = line ? unitWidth : 0
-        }
-      }
-      lines.push(line)
+      const lines = wrapUnits(
+        units,
+        (char) => charWidth(map, char, size),
+        WIDTH,
+        block.kind !== 'mono',
+      )
       for (const text of lines) {
         room(lineHeight)
         y -= lineHeight

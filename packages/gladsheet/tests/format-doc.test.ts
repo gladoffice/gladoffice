@@ -129,7 +129,7 @@ describe('docs/format/gladsheet.md', () => {
     expect(page).toContain('gladoffice.com/schema/gladsheet.json')
     expect(page).toContain('gladoffice.com/schema/gladsheet-1.0.json')
     expect([...page.matchAll(/```gitattributes\n([\s\S]*?)```/g)].map((m) => m[1])).toEqual([
-      '**/*.gladsheet/** text=auto eol=lf\n',
+      '**/*.gladsheet/** text=auto eol=lf\n**/*.gladsheet/media/** binary\n',
     ])
   })
 

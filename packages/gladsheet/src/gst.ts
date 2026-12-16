@@ -6,7 +6,7 @@ import { colLetters, colNumber } from './a1'
 import { GladsheetError, type GladsheetIssue } from './errors'
 import { ID, freshId } from './ids'
 import { isRow, type Cell, type Row, type RowItem, type Section, type Sheet } from './model'
-import { kvEmit, kvParse } from './kv'
+import { jsonLine, kvEmit, kvParse } from './kv'
 
 export const REL_BASE = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
 /** runs of empty rows up to this long get row blocks of their own; longer runs are `gap <n>` */
@@ -35,13 +35,13 @@ function valueText(c: Cell): string {
     case 'e':
       return c.val!
     case 's':
-      return JSON.stringify(c.val)
+      return jsonLine(c.val!)
     case 'b':
       return c.val === '1' ? 'TRUE' : 'FALSE'
     case 'f':
       return '=' + escFormula(c.val!)
     case 'x':
-      return 'x' + JSON.stringify(c.val)
+      return 'x' + jsonLine(c.val!)
   }
   return ''
 }
@@ -74,8 +74,9 @@ export function cellText(c: Cell): string {
   return v ? head + ' ' + v : head
 }
 
+// `s`: a value or a formula may hold U+2028 or U+2029, which `.` alone does not match
 const CELL_LINE =
-  /^([A-Z]{1,3})(?: ~([0-9a-f]{6,64}))?(?: \{((?:[^}"]|"(?:[^"\\]|\\.)*")*)\})?(?: (.*))?$/
+  /^([A-Z]{1,3})(?: ~([0-9a-f]{6,64}))?(?: \{((?:[^}"]|"(?:[^"\\]|\\.)*")*)\})?(?: (.*))?$/s
 
 export function parseCellText(s: string): Cell | undefined {
   const m = CELL_LINE.exec(s)
@@ -144,7 +145,7 @@ export function sheetText(sh: Sheet): string {
 /** the keys of a `#sheet` line, in the order the writer emits them */
 export const SHEET_KEYS = ['name', 'order', 'state', 'part', 'type', 'ct']
 const REL_KEYS = new Set(['id', 'type', 'target', 'mode'])
-const COLS_LINE = /^([A-Z]{1,3})(?::([A-Z]{1,3}))?(?: (.*))?$/
+const COLS_LINE = /^([A-Z]{1,3})(?::([A-Z]{1,3}))?(?: (.*))?$/s
 const MERGE_LINE = /^[A-Z]{1,3}\d+(?::[A-Z]{1,3}\d+)?$/
 
 interface ReadSheet {

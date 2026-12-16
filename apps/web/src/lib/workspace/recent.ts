@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Home's Recent files: the list, stars and order.
-import { type OfficeFile, platform } from '@gladoffice/platform'
+import { type OfficeFile, PlatformError, platform } from '@gladoffice/platform'
 import { type RecentSort, keptStars } from '../../recent-order'
 import { askConfirm } from '../dialogs.svelte'
 import { messageForError } from '../error-message'
@@ -51,8 +51,9 @@ export async function clearRecent(): Promise<void> {
   })
   if (!confirmed) return
   try {
-    await platform.files.forget(ids)
+    // the versions first: a failure leaves the recent files, so Clear history can be retried
     await forgetVersions(ids)
+    await platform.files.forget(ids)
   } catch (error) {
     notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
   }
@@ -62,7 +63,12 @@ export async function clearRecent(): Promise<void> {
 /** A forgotten file's versions go with the copy kept of it (docs/spec/version-history.md). */
 async function forgetVersions(ids: string[]): Promise<void> {
   const { versionStore } = await import('../../versions/store')
-  await versionStore().forget(ids)
+  await versionStore()
+    .forget(ids)
+    .catch((error: unknown) => {
+      // a browser with no local storage at all kept no versions
+      if (!(error instanceof PlatformError && error.code === 'storage-unavailable')) throw error
+    })
 }
 
 function saveStars(starred: string[]): Promise<void> {
@@ -87,8 +93,8 @@ export function toggleStar(file: OfficeFile): Promise<void> {
 export async function forgetRecent(file: OfficeFile): Promise<void> {
   if (workspace.tabs.some((tab) => tab.file?.id === file.id)) return
   try {
-    await platform.files.forget([file.id])
     await forgetVersions([file.id])
+    await platform.files.forget([file.id])
   } catch (error) {
     notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
   }

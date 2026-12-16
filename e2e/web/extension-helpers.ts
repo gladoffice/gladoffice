@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Chromium with the unpacked development extension and a native host of the test's
 // choosing (docs/spec/browser-bridge.md), for the specs that need the real extension.
-import { NATIVE_HOST_NAME, chromeAllowedOrigins } from '@gladoffice/bridge-protocol'
+import {
+  NATIVE_HOST_NAME,
+  chromeAllowedOrigins,
+  isDevPageOrigin,
+} from '@gladoffice/bridge-protocol'
 import { chromium, test, type BrowserContext } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -26,7 +30,10 @@ export function useExtension(): ExtensionProfiles {
   test.beforeAll(() => {
     root = mkdtempSync(join(tmpdir(), 'gladoffice-bridge-e2e-'))
     const out = join(root, 'build')
-    execFileSync('bun', ['apps/extension/scripts/build.ts', '--out', out], {
+    // the development build admits exact origins only: add the preview this run tests
+    const origin = new URL(process.env.GLADOFFICE_TEST_URL ?? 'http://127.0.0.1:4174').origin
+    const devOrigin = isDevPageOrigin(origin) ? ['--dev-origin', origin] : []
+    execFileSync('bun', ['apps/extension/scripts/build.ts', '--out', out, ...devOrigin], {
       cwd: repoRoot,
       stdio: 'pipe',
     })

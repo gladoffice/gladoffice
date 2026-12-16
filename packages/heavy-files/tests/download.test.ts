@@ -115,6 +115,28 @@ describe('heavy file download', () => {
     expect(kept.has('https://site/models/ab/m.1.onnx')).toBe(false)
   })
 
+  it('a verified download still runs when Cache Storage is full', async () => {
+    const bytes = new Uint8Array([4, 5])
+    const sha256 = Buffer.from(
+      await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>),
+    ).toString('hex')
+    const full = {
+      match: async () => undefined,
+      put: async () => {
+        throw new DOMException('Quota exceeded', 'QuotaExceededError')
+      },
+    }
+    const fetcher = serve({ 'https://site/models/cd/m.onnx': bytes }) as typeof fetch
+    const loaded = await loadVerified(
+      [{ url: 'models/cd/m.onnx', size: 2, sha256 }],
+      'https://site/',
+      full,
+      () => {},
+      { fetcher },
+    )
+    expect([...loaded]).toEqual([4, 5])
+  })
+
   it('stops on an aborted signal', async () => {
     const abort = new AbortController()
     abort.abort()

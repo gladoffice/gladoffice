@@ -69,6 +69,25 @@ Additional acceptance criteria:
 - `deb inspection rejects extra native notice payload`
 - `deb inspection rejects symlinked native notice payload`
 
+## The main process's JavaScript
+
+`electron/build.mjs` bundles the main process, the preloads and the compute process with
+esbuild; the npm packages they carry (electron-updater and what it imports: builder-util-runtime,
+js-yaml, semver, lazy-val, fs-extra and others) are in no Cargo graph and in no web
+graph. The build writes the bundles' inputs (esbuild's metafile) to
+`electron/out/bundle-inputs.json`; `package.mjs` turns them into
+`resources/licenses/THIRD-PARTY-JS-NOTICES.txt` with the web notices' own npm inventory
+(`generateBundleNotices`, `tools/gen-web-notices.mjs`: every package with its full licence
+files and reviewed supplements, and the packages carried inside a prebuilt file), so every
+package ships it beside the native notices. The deb inspector requires it like Electron's
+licences. Acceptance: `the main process bundle's packages are listed with their licences`
+(`tools/web-notices/tests/generator.test.mjs`), `deb inspection rejects JavaScript notices
+missing from the native notice payload` (`verify-deb.test.mjs`).
+
+Every crate's licence expression must offer a licence of the reviewed set
+(`tools/web-notices/README.md`, Licences the Rust graphs may carry); another fails the
+generation. Acceptance: `native notices refuse a crate licence outside the reviewed set`.
+
 ## ONNX Runtime and ort
 
 Native AI inference ([native-compute.md](native-compute.md), ONNX Runtime; owner,

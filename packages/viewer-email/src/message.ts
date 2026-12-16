@@ -29,6 +29,20 @@ export interface Message {
   inline: Attachment[]
 }
 
+/** the Content-ID a `cid:` address names, as `contentId` holds it in lower case; else undefined */
+export function cidOf(address: string): string | undefined {
+  const cid = /^\s*cid:(.*)$/i.exec(address)
+  if (!cid) return undefined
+  try {
+    return decodeURIComponent(cid[1]!.trim()).replace(/^<|>$/g, '').toLowerCase()
+  } catch {
+    return undefined
+  }
+}
+
+/** whether the plain body has text: an automated mail's blank plain version gives way to its HTML */
+export const hasPlainBody = (message: Message): boolean => !!message.text?.trim()
+
 /** an attachment as a file to open or save, dated when the message was sent */
 export const attachmentFile = (message: Message, attachment: Attachment): OfficeFile => ({
   id: crypto.randomUUID(),
