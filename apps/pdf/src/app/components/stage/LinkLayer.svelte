@@ -37,7 +37,7 @@
 
 {#each links as l (l.index)}
   <a
-    href={l.uri ?? '#'}
+    href={l.uri && /^(https?|mailto):/i.test(l.uri) ? l.uri : '#'}
     title={l.uri ??
       (l.pageIndex !== undefined ? t('view.pageLabel', { page: l.pageIndex + 1 }) : undefined)}
     data-testid={`link-${pageIndex}-${l.index}`}

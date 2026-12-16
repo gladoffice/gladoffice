@@ -67,6 +67,7 @@ it('PDF page links preserve zoomed hit boxes and navigate their targets', async 
   const rect = { left: 10, bottom: 20, right: 100, top: 50 };
   addLink(doc, 0, rect, { pageIndex: 1 });
   addLink(doc, 0, rect, { uri: 'https://example.com/' });
+  addLink(doc, 0, rect, { uri: '/settings' });
   await open(doc.save());
   doc.dispose();
   const openExternal = vi.fn(async () => {});
@@ -91,6 +92,10 @@ it('PDF page links preserve zoomed hit boxes and navigate their targets', async 
   expect(viewStore.getState().scrollTarget?.page).toBe(1);
   fireEvent.click(view.getByTestId('link-0-1'));
   expect(openExternal).toHaveBeenCalledExactlyOnceWith('https://example.com/');
+  // only a web or mail address is an href: a middle click passed to the browser never opens
+  // an app route the file names
+  expect(view.getByTestId('link-0-1')).toHaveAttribute('href', 'https://example.com/');
+  expect(view.getByTestId('link-0-2')).toHaveAttribute('href', '#');
   flushSync(() => {
     props.revision = -1;
   });
