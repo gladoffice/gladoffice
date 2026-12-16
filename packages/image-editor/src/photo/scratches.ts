@@ -315,6 +315,7 @@ const margin = (maxSize: number) => 2 * Math.max(1, Math.round(maxSize)) + 16
 /**
  * Fills the pixels of `mask` in `p` (in place) by the Content-aware fill, each group of marks
  * closer than the margin in a box of its own grown by it; `progress` hears the share done.
+ * @public the worker hands this module to filters/remove-scratches.ts (`useDetector`)
  */
 export function fillDefects(
   p: Pixels,
