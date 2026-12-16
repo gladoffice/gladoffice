@@ -29,9 +29,10 @@ interface Doc {
 }
 
 /**
- * Relationship types that an element names by its id (`r:embed`, `r:id`, `o:relid`, `relId`):
- * when no attribute of a changed part names one any more, its content went (an accepted
- * deletion's picture, a cleared cell's hyperlink), so it goes too.
+ * Relationship types that an element of their own part names by its id (`r:embed`, `r:id`,
+ * `o:relid`): when no attribute of a changed part names one any more, its content went (an
+ * accepted deletion's picture, a cleared cell's hyperlink), so it goes too. Not
+ * `diagramDrawing`: the diagram data part names it, not the part holding the relationship.
  */
 const NAMED_BY_ID = new Set([
   'image',
@@ -43,7 +44,6 @@ const NAMED_BY_ID = new Set([
   'diagramLayout',
   'diagramQuickStyle',
   'diagramColors',
-  'diagramDrawing',
   'video',
   'audio',
   'media',
