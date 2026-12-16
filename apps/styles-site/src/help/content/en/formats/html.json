@@ -64,7 +64,7 @@
           "src": [
             "docs/spec/editors/code-text.md › HTML to Word",
             "packages/html2docx",
-            "apps/web/src/html2docx-host.ts"
+            "apps/web/src/html2docx-page.ts"
           ]
         },
         {

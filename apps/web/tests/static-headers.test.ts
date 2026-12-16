@@ -65,7 +65,7 @@ describe('shipped static headers', () => {
   it('reports Trusted Types violations for the named policies without enforcing them yet', () => {
     // docs/spec/architecture.md, Trusted Types: step 4 moves the directive into the enforced
     // policy, a visible change of this test
-    for (const path of ['/', '/index.html', '/editor.html', '/html2docx.html', '/about']) {
+    for (const path of ['/', '/index.html', '/editor.html', '/about']) {
       const headers = headersForPath(rules, path)
       const report = headers['Content-Security-Policy-Report-Only']!
       expect(report, path).toBe(
@@ -83,7 +83,6 @@ describe('shipped static headers', () => {
     for (const entry of [
       'src/main.ts',
       'src/editor-runtime.ts',
-      'src/html2docx-host.ts',
       '../pdf/src/engine/convert/office.worker.ts',
     ]) {
       const first = /^import\s+['"]([^'"]+)['"]/m.exec(
@@ -166,6 +165,8 @@ describe('shipped static headers', () => {
     // docs/spec/architecture.md, Outside content (config/usercontent.ts)
     for (const page of ['web-present.html', 'embed-frame.html'])
       expect(existsSync(resolve('public', page)), page).toBe(false)
+    // HTML to Word too (owner decision, 2026-12-16): the content origin's html2docx page
+    expect(existsSync(resolve('html2docx.html'))).toBe(false)
     expect(readFileSync(resolve('public/_headers'), 'utf8')).not.toMatch(/web-present|embed-frame/)
     // the editor frames embeds the user previews, and nothing else of other sites
     const policy = headersForPath(rules, '/editor.html')['Content-Security-Policy']!

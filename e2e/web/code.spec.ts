@@ -217,15 +217,26 @@ test('markdown diagrams export to Word as SVG pictures with a PNG fallback', asy
 test('an HTML file exports as a Word document through html2docx, loading nothing', async ({
   page,
 }) => {
-  // what the conversion frame asks for (the preview's part: preview-privacy.spec.ts)
+  // what the conversion frame, on the content origin, asks for (the preview's part:
+  // preview-privacy.spec.ts)
   const remote: string[] = []
   page.on('request', (request) => {
     if (
-      request.frame().url().includes('html2docx.html') &&
-      !request.url().startsWith(new URL(page.url()).origin) &&
+      /\/html2docx\./.test(request.frame().url()) &&
+      !ownSite(page.url(), request.url()) &&
       !/^(?:data|blob):/.test(request.url())
     )
       remote.push(request.url())
+  })
+  const frames: { src: string; sandbox: string | null }[] = []
+  page.on('frameattached', (frame) => {
+    // a frame gone before it is read is not the converter's, which lives for the conversion
+    void (async () => {
+      const element = await frame.frameElement()
+      const src = (await element.getAttribute('src')) ?? ''
+      if (/\/html2docx\./.test(src))
+        frames.push({ src, sandbox: await element.getAttribute('sandbox') })
+    })().catch(() => {})
   })
   await dropFile(
     page,
@@ -255,8 +266,15 @@ test('an HTML file exports as a Word document through html2docx, loading nothing
   expect(xml).toContain('<w:tbl>')
   expect(xml).not.toContain('document.title')
   expect(remote).toEqual([])
-  // the conversion frame is gone
-  await expect(page.locator('iframe[src*="html2docx.html"]')).toHaveCount(0)
+  // the conversion frame is gone; it was a sandboxed frame of the content origin
+  expect(frames.length).toBeGreaterThan(0)
+  for (const frame of frames) {
+    expect(frame.sandbox).toBe('allow-scripts')
+    expect(
+      ownSite(page.url(), frame.src) && !frame.src.startsWith(new URL(page.url()).origin),
+    ).toBe(true)
+  }
+  await expect(page.locator('iframe[src*="/html2docx."]')).toHaveCount(0)
 })
 
 test('html preview cannot run scripts', async ({ page }) => {

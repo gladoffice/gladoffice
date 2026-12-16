@@ -128,18 +128,25 @@ nowhere and in-page links still scroll`, `reports whether anything was removed`.
   layout with html2docx (`packages/html2docx`): headings, paragraphs, lists, tables,
   cards, KPI rows and page backgrounds become native Word content, and what Word cannot
   express (gradients, icons, decorated boxes) becomes a picture. html2docx drives a
-  browser page, so the app runs it inside one: a hidden same-origin frame of
-  `html2docx.html` (`apps/web/src/html2docx-host.ts`) gets the source over a MessagePort,
-  replaces its own document with the sanitised page, runs the converter there, takes
-  screenshots with html2canvas and sends back the .docx, which goes to the shell's
-  export like the Markdown one. The app's CSP forbids eval, so the extractor html2docx
-  would inject as text is assembled into code at build time
+  browser page, so the app runs it inside one, on the content origin (owner decision,
+  2026-12-16; architecture.md, Outside content): a hidden frame of its `html2docx` page,
+  sandboxed `allow-scripts` without same-origin, gets the source once it says it is ready,
+  replaces its own document with the sanitised page (`apps/web/src/html2docx-page.ts`),
+  runs the converter there, takes screenshots with html2canvas and sends the .docx to its
+  parent alone; the app takes it only from that frame (origin `null`), and the export goes
+  to the shell like the Markdown one. The page cannot reach its frame element, so for a
+  wider layout it asks its parent to resize the frame (`gladoffice-html2docx-viewport`,
+  sizes the app clamps to 1–8,192 px). The page's policy allows scripts by hash only, so
+  the extractor html2docx would inject as text is assembled into code at build time
   (`apps/web/config/html2docx-extractor.ts`; a unit test keeps it identical to
   html2docx's `EXTRACTOR_SOURCE`). The page is made inert exactly as for the preview
-  (above), so the conversion loads nothing, with or without the app's CSP: html2canvas
-  copies the page, and without it the copy would load what the page names. Acceptance: `an HTML file exports as a Word document through
-html2docx, loading nothing`; unit `assembles the same extractor and helpers html2docx
-injects`.
+  (above), so the conversion loads nothing, with or without the page's policy (which
+  loads nothing but `data:` and `blob:` either): html2canvas copies the page, and without
+  it the copy would load what the page names. Acceptance: `an HTML file exports as a Word
+document through html2docx, loading nothing`; unit `assembles the same extractor and
+helpers html2docx injects`, `the HTML-to-Word page runs only its own scripts and answers
+only its parent`, `Export as Word takes the document only from its own content frame and
+sizes it within bounds` (`apps/code/tests/html-word.test.ts`).
   - **Decision (2026-10-14, revised 2026-11-11):** `.html` has two editors, Code & Text
     first, then Docs (Editor choice above; shell.md, New and Open with; owner approved
     Open with for HTML). Docs opens the page through its HTML session

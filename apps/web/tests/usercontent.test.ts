@@ -5,7 +5,8 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
-import { describe, expect, it } from 'vitest'
+import { JSDOM } from 'jsdom'
+import { describe, expect, it, vi } from 'vitest'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
 import {
   DESKTOP_APP_ORIGINS,
@@ -249,6 +250,57 @@ describe('the content site', () => {
     expect(run('null')).toEqual([])
   })
 
+  it('the HTML-to-Word page runs only its own scripts and answers only its parent', async () => {
+    // html2canvas, the converter and the receiver, by hash: no inline, eval, blob or other site
+    const scripts = scriptsOf('html2docx')
+    expect(scripts).toHaveLength(3)
+    const policy = policyOf('html2docx')
+    expect(policy.get('script-src')!.split(' ')).toEqual(
+      scripts.map((script) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`),
+    )
+    expect(policy.get('connect-src')).toBe("'none'")
+    expect(policy.get('img-src')).toBe('data: blob:')
+    expect(policy.get('sandbox')).toBe('allow-scripts')
+    // the converter answers the parent alone (a top window here: its parent is itself)
+    const { window } = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' })
+    const posted = vi.spyOn(window, 'postMessage').mockImplementation(() => {})
+    // in order, as the page runs them: the converter takes html2canvas from the first
+    window.eval(`${scripts[0]!};${scripts[1]!}`)
+    const convert = (window as unknown as Record<string, unknown>).gladofficeHtml2docx as {
+      answer(data: unknown): Promise<void>
+    }
+    await convert.answer({ html: 1 })
+    // (a bundled library's setImmediate polyfill posts '' to itself)
+    expect(posted.mock.calls.filter(([message]) => message !== '')).toEqual([
+      [{ type: 'gladoffice-html2docx', ok: false, error: 'Not a page to convert.' }, '*', []],
+    ])
+    window.close()
+    // the receiver hands it the page only from the app that framed it, once
+    const run = (origin: string) => {
+      const taken: unknown[] = []
+      const listeners: ((event: unknown) => void)[] = []
+      const parent = { postMessage: () => undefined }
+      runInNewContext(scripts[2]!, {
+        location: { hostname: 'usercontent.gladoffice.com', port: '' },
+        parent,
+        self: {},
+        addEventListener: (_: string, listener: (event: unknown) => void) =>
+          listeners.push(listener),
+        removeEventListener: (_: string, listener: (event: unknown) => void) =>
+          listeners.splice(listeners.indexOf(listener), 1),
+        gladofficeHtml2docx: { answer: (data: unknown) => taken.push(data) },
+      })
+      const data = { type: 'gladoffice-content', html: '<p>x</p>' }
+      for (const listener of [...listeners]) listener({ source: {}, origin: APP, data })
+      for (const listener of [...listeners]) listener({ source: parent, origin, data })
+      for (const listener of [...listeners]) listener({ source: parent, origin, data })
+      return taken
+    }
+    expect(run(APP)).toHaveLength(1)
+    expect(run('https://attacker.example')).toEqual([])
+    expect(run('null')).toEqual([])
+  })
+
   it("the present page allows the code frame's script", () => {
     // docs/spec/code-layer.md, 7: an exported page's srcdoc code frame inherits Present's
     // policy (tools/tests/code-site-runtime.test.mjs checks the hash names that script)
@@ -346,7 +398,7 @@ describe('the content site', () => {
         .digest('base64')
         .replace(/[^a-z0-9]/gi, '')
         .slice(0, 12)
-      expect(file).toMatch(new RegExp(`^[a-z-]+\\.${digest}\\.html$`))
+      expect(file).toMatch(new RegExp(`^[a-z0-9-]+\\.${digest}\\.html$`))
     }
   })
 

@@ -104,7 +104,7 @@ describe('connections narrowed at startup', () => {
   })
 
   it('every page entry narrows connections before loading the app', () => {
-    for (const entry of ['src/main.ts', 'src/editor-runtime.ts', 'src/html2docx-host.ts']) {
+    for (const entry of ['src/main.ts', 'src/editor-runtime.ts']) {
       const imports = [
         ...readFileSync(resolve(__dirname, '..', entry), 'utf8')
           .replace(/\/\*[\s\S]*?\*\//g, '')

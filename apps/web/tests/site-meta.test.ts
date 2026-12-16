@@ -614,7 +614,7 @@ describe('head tags', () => {
         .map((file) => `public/${file}`),
       '../../tools/lo-wasm/runtime/runner.html',
     ]
-    expect(helpers).toEqual(expect.arrayContaining(['editor.html', 'html2docx.html']))
+    expect(helpers).toEqual(expect.arrayContaining(['editor.html']))
     const sitemap = sitemapXml(SITE)
     for (const file of helpers) {
       const html = readFileSync(resolve(file), 'utf8')

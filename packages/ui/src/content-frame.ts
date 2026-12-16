@@ -12,7 +12,7 @@ import { appIpc } from '@gladoffice/platform/desktop-window'
 
 /** the content site's pages (config/usercontent.ts) */
 export type ContentPage =
-  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes' | 'code'
+  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes' | 'code' | 'html2docx'
 
 /** the sandbox each page is framed with; its own policy carries the same */
 export const CONTENT_SANDBOX: Readonly<Record<ContentPage, string>> = {
@@ -23,6 +23,7 @@ export const CONTENT_SANDBOX: Readonly<Record<ContentPage, string>> = {
   'svg-run': 'allow-scripts',
   lottie: 'allow-scripts',
   'measure-hyperframes': 'allow-scripts',
+  html2docx: 'allow-scripts',
 }
 
 // each read as `import.meta.env.<name>`, which the build replaces by its value: a read of the

@@ -18,6 +18,7 @@ import {
   CODE_SCRIPT_SOURCES,
   contentReceiver,
 } from '@gladoffice/artboard/code/page-policy.mjs'
+import { html2docxPageScripts } from './html2docx-extractor'
 
 const SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), '../usercontent')
 const require = createRequire(import.meta.url)
@@ -34,7 +35,7 @@ export const DESKTOP_APP_ORIGINS = [
 
 /** the pages, by the name the app asks for */
 export type ContentPage =
-  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes' | 'code'
+  'show' | 'embed' | 'present' | 'svg-run' | 'lottie' | 'measure-hyperframes' | 'code' | 'html2docx'
 
 const write =
   'function (data) { document.open(); document.write(String(data.html)); document.close() }'
@@ -189,6 +190,18 @@ function pageSources(appOrigins: readonly string[]): Record<ContentPage, PageSou
       scripts: [inline(codePageScript()), contentReceiver(appOrigins, CODE_PAGE_SHOW)],
       scriptSources: CODE_SCRIPT_SOURCES,
       policy: CODE_PAGE_POLICY,
+      sandbox: 'allow-scripts',
+      isolated: true,
+    },
+    // Code & Text's Export as Word of an .html file (editors/code-text.md, HTML to Word): the
+    // sanitised page becomes this page's document and runs nothing; html2canvas and the
+    // converter are ours, by hash
+    html2docx: {
+      scripts: [
+        ...html2docxPageScripts().map(inline),
+        contentReceiver(appOrigins, 'function (data) { gladofficeHtml2docx.answer(data) }'),
+      ],
+      policy: `default-src 'none'; style-src 'unsafe-inline'; ${LOCAL_FILES}; ${COMMON}`,
       sandbox: 'allow-scripts',
       isolated: true,
     },

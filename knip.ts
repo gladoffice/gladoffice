@@ -164,8 +164,8 @@ const config: KnipConfig = {
     },
     'apps/web': {
       entry: [
-        // html2docx.html's own script (Code & Text's HTML → Word frame).
-        'src/html2docx-host.ts',
+        // the content origin's html2docx page script, bundled by config/html2docx-extractor.ts.
+        'src/html2docx-page.ts',
         // quickbar.html's own script (the desktop app's quick bar window).
         'src/quickbar/main.ts',
         // Read with readFileSync and inlined into the static site pages.

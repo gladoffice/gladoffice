@@ -8,7 +8,6 @@ import { resolve, dirname } from 'node:path'
 import { defineConfig } from 'vite'
 import { precomputedCjkRegex } from './config/cjk-regex'
 import { hasMotionPreviews, templateSiteBase } from './config/template-site'
-import { html2docxExtractor } from './config/html2docx-extractor'
 import { buildVersion } from './config/build-version'
 import { newLinks } from './config/new-links'
 import { localSites } from './config/local-sites'
@@ -97,7 +96,6 @@ export default defineConfig(({ command }) => ({
     fluentIconsWithoutSizes(),
     webBoundary(),
     precomputedCjkRegex(),
-    html2docxExtractor(),
     // /new/<type> to the app's hash route (docs/spec/shell.md, New links)
     newLinks(),
     // Static site pages (docs/spec/site-pages.md)
@@ -230,8 +228,6 @@ export default defineConfig(({ command }) => ({
       input: {
         home: resolve(appRoot, 'index.html'),
         editor: resolve(appRoot, 'editor.html'),
-        // Code & Text's HTML → Word (src/html2docx-host.ts)
-        html2docx: resolve(appRoot, 'html2docx.html'),
       },
       output: {
         // A library split into dozens of tiny shared chunks costs a request each (docs/spec/
