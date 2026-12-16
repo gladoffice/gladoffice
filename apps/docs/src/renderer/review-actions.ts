@@ -200,10 +200,16 @@ export function startNewComment(ctx: ReviewContext): void {
   ctx.setCommentComposing(true)
 }
 
+/** a deleted comment keeps its id: Undo can bring it back (reconcileDeletedComments) */
+function newCommentId(ctx: ReviewContext): string {
+  const deleted = [...(ctx.deletedComments?.values() ?? [])].map((d) => d.info)
+  return nextCommentId([...ctx.comments, ...deleted])
+}
+
 export function submitNewComment(ctx: ReviewContext, text: string): void {
   if (!ctx.editor) return
   setPendingCommentRange(ctx, null)
-  const id = nextCommentId(ctx.comments)
+  const id = newCommentId(ctx)
   if (!addCommentToSelection(ctx.editor, id)) {
     ctx.setStatus(t('appCommentSelectionLost'))
     ctx.setCommentComposing(false)
@@ -226,7 +232,7 @@ export function addCommentAt(
   initials?: string,
 ): string | null {
   if (!ctx.editor) return null
-  const id = nextCommentId(ctx.comments)
+  const id = newCommentId(ctx)
   if (!addCommentToRange(ctx.editor, range.from, range.to, id)) return null
   const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z')
   ctx.setComments((prev) => [
@@ -247,7 +253,7 @@ export function replyToComment(
   author = 'User',
 ): boolean {
   if (!ctx.editor) return false
-  const id = nextCommentId(ctx.comments)
+  const id = newCommentId(ctx)
   if (!addReplyToCommentRange(ctx.editor, parentId, id)) {
     ctx.setStatus(t('appCommentAnchorGone'))
     return false
