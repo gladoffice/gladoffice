@@ -20,7 +20,10 @@ import { debianVersion } from './deb-version.mjs'
 
 const config = packageSources()
 // the package-owned definitions (file-associations.test.mjs checks what they declare)
-const mimeDefinition = readFileSync(new URL('../resources/gladoffice.xml', import.meta.url), 'utf8')
+const mimeDefinition = readFileSync(
+  new URL('../resources/com.gladoffice.GladOffice.xml', import.meta.url),
+  'utf8',
+)
 const licenseFiles = Object.fromEntries(
   [
     'LICENSE',
@@ -49,6 +52,8 @@ function fixture({
   architecture = hostArchitecture,
   mime = true,
   desktop = true,
+  desktopFile = 'com.gladoffice.GladOffice.desktop',
+  wmClass = 'com.gladoffice.GladOffice',
   customMime = mimeDefinition,
   licenseMutation,
   nativeLicenseMutation,
@@ -69,10 +74,10 @@ function fixture({
   if (!mime) types.pop()
   if (desktop)
     writeFileSync(
-      join(root, 'usr/share/applications/GladOffice.desktop'),
-      `[Desktop Entry]\nName=GladOffice\nType=Application\nExec=${exec}\nIcon=gladoffice\nTerminal=false\nMimeType=${types.join(';')};\n`,
+      join(root, 'usr/share/applications', desktopFile),
+      `[Desktop Entry]\nName=GladOffice\nType=Application\nExec=${exec}\nIcon=gladoffice\nTerminal=false\nStartupWMClass=${wmClass}\nMimeType=${types.join(';')};\n`,
     )
-  const mimePath = join(root, 'usr/share/mime/packages/gladoffice.xml')
+  const mimePath = join(root, 'usr/share/mime/packages/com.gladoffice.GladOffice.xml')
   mkdirSync(join(root, 'usr/share/mime/packages'), { recursive: true })
   if (customMime !== null) writeFileSync(mimePath, customMime)
   const licensesDirectory = join(directory, 'expected-licenses')
@@ -131,6 +136,8 @@ for (const [name, options, expected] of [
   ['rejects an executable script in place of the ELF binary', { binary: false }, false],
   ['rejects missing advertised MIME associations', { mime: false }, false],
   ['rejects a missing application launcher', { desktop: false }, false],
+  ['rejects a launcher not named by the app id', { desktopFile: 'gladoffice.desktop' }, false],
+  ['rejects a window class other than the app id', { wmClass: 'gladoffice' }, false],
 ]) {
   test(`deb inspection ${name}`, { skip: !hasDpkg }, () => {
     const artifact = fixture(options)
@@ -269,7 +276,7 @@ test(
     const directory = mkdtempSync(join(tmpdir(), 'gladoffice-mime-source-'))
     try {
       mkdirSync(join(directory, 'packages'))
-      writeFileSync(join(directory, 'packages/gladoffice.xml'), mimeDefinition)
+      writeFileSync(join(directory, 'packages/com.gladoffice.GladOffice.xml'), mimeDefinition)
       const result = spawnSync('update-mime-database', [directory], {
         encoding: 'utf8',
         timeout: 10000,

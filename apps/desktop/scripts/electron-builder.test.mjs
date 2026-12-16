@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { validateConfiguration } from 'app-builder-lib/out/util/config/config.js'
-import { builderConfig, refreshFeed } from './package.mjs'
+import { LINUX_APP_ID, appManifest, builderConfig, refreshFeed } from './package.mjs'
 import { RELEASE_ASSETS } from './release-assets.mjs'
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
@@ -24,6 +24,31 @@ test('the configuration is one electron-builder accepts', async () => {
   assert.equal(config.productName, 'GladOffice')
   assert.equal(config.executableName, 'gladoffice')
   assert.equal(config.copyright, '© 2026 Tom Chen & GladOffice contributors')
+})
+
+// owner decision, 2026-12-15: GNOME 50.0 and 50.1 grant portal shortcuts only to such an id
+test('the Linux app id is reverse-DNS and names the desktop file and the window class', () => {
+  assert.equal(LINUX_APP_ID, 'com.gladoffice.GladOffice')
+  const manifest = appManifest('1.0.0-alpha.1', 'd')
+  assert.equal(manifest.desktopName, 'com.gladoffice.GladOffice.desktop')
+  // userData stays ~/.config/GladOffice and the command gladoffice
+  assert.equal(manifest.productName, 'GladOffice')
+  assert.equal(config.executableName, 'gladoffice')
+  // electron-builder names the desktop file and StartupWMClass after desktopName
+  assert.equal(config.linux.syncDesktopName, true)
+})
+
+test('the AppImage launcher action runs the AppImage, which puts nothing on the PATH', () => {
+  // electron-builder merges each target's options over linux's with deepAssign, which keeps a
+  // reference to a nested object it copies: a desktop under linux took the AppImage's Exec into
+  // the .deb as well, so each target has its own
+  assert.equal(config.linux.desktop, undefined)
+  const options = { deb: config.deb, appImage: config.appImage }
+  assert.equal(options.deb.desktop.entry.Actions, 'quickbar;')
+  assert.equal(options.deb.desktop.desktopActions.quickbar.Exec, 'gladoffice --quickbar')
+  // AppRun is what the AppImage's main Exec runs, which the integration tools rewrite
+  assert.equal(options.appImage.desktop.entry.Actions, 'quickbar;')
+  assert.equal(options.appImage.desktop.desktopActions.quickbar.Exec, 'AppRun --quickbar')
 })
 
 test('the fuses turn off running as Node and load the app only from its checked asar', () => {
@@ -102,7 +127,7 @@ test('each system gets its form of the one association list', () => {
   const declared = base.mac.extendInfo.UTExportedTypeDeclarations.map((t) => t.UTTypeIdentifier)
   for (const id of packages.flatMap((entry) => entry.contentTypes)) assert.ok(declared.includes(id))
   assert.equal(config.mac.fileAssociations.length + packages.length, associations.length)
-  // Linux: the desktop file's MIME types, and gladoffice.xml for GladOffice's own
+  // Linux: the desktop file's MIME types, and com.gladoffice.GladOffice.xml for GladOffice's own
   assert.deepEqual(config.linux.mimeTypes, [...new Set(associations.map((a) => a.mimeType))])
   assert.equal(config.linux.executableArgs.join(' '), '%F')
 })
@@ -127,7 +152,7 @@ test('the Linux packages install the MIME definitions, the apt key and the notic
   assert.ok(base.deb.depends.includes('debconf (>= 0.5) | debconf-2.0'))
   assert.deepEqual(base.deb.recommends, [])
   for (const target of [
-    '/usr/share/mime/packages/gladoffice.xml',
+    '/usr/share/mime/packages/com.gladoffice.GladOffice.xml',
     '/usr/share/gladoffice/gladoffice.gpg',
     '/usr/share/doc/gladoffice/licenses',
     '/usr/share/doc/gladoffice/native-licenses',
