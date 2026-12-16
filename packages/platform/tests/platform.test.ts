@@ -180,6 +180,34 @@ describe('browser platform', () => {
     expect(right.writer.write).toHaveBeenCalledWith(input.bytes)
   })
 
+  it('Save As onto a file known under another id leaves that id no handle', async () => {
+    // A.docx saved as B.docx, which another tab shows: B's tab must not keep writing the same
+    // file under its own id and history (docs/spec/shell.md, Saving)
+    const { storage } = fixture()
+    const b = mockHandle('b.docx')
+    const save = vi.fn(async () => b.handle)
+    let ids = 0
+    const platform = createPlatform({
+      storage,
+      createId: () => `id-${++ids}`,
+      pickers: () => ({ showOpenFilePicker: async () => [b.handle], showSaveFilePicker: save }),
+    })
+    const [opened] = await platform.files.open()
+    expect(opened!.id).toBe('id-1')
+    await platform.files.save({ ...file(), name: 'a.docx' }, { saveAs: true })
+    expect(save).toHaveBeenCalledTimes(1)
+    // B's tab saving as before is asked where, never written over unasked
+    await platform.files.save({ ...opened!, bytes: new Uint8Array([1]) }, {})
+    expect(save).toHaveBeenCalledTimes(2)
+    // opening B again finds the one id that writes it now
+    const fresh = createPlatform({
+      storage,
+      createId: () => 'id-new',
+      pickers: () => ({ showOpenFilePicker: async () => [b.handle] }),
+    })
+    expect((await fresh.files.open())[0]!.id).toBe('document-1')
+  })
+
   it('lets plain text take another extension', async () => {
     const { storage } = fixture()
     const { handle, writer } = mockHandle('script.py')

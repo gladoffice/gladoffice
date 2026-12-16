@@ -2815,6 +2815,13 @@ never shows a download bar`.
     the tab unsaved. Test in Docs, Design, Image, Audio, Music, Code & Text, SVG Vector and
     3D: `an edit made while a save writes keeps the tab unsaved`
   - With the File System Access API, the file is written in place.
+  - A Save As onto a file already known under another id (another tab shows it, or a recent
+    file) makes the saving tab's id the one that writes that file: the other id loses its
+    file handle, so its tab's next Save asks where instead of writing the same file under a
+    second identity and version history, and opening the file again finds the saving tab's
+    id (2026-12-16 review). Test:
+    `Save As onto a file known under another id leaves that id no handle`
+    (`packages/platform/tests/platform.test.ts`).
   - Without it, the file is downloaded, and the shell says so.
   - A save picker that fails to open is never silent. Chrome on Linux shows its picker
     through the desktop's file-chooser portal; when the portal is broken (a missing

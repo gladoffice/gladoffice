@@ -302,6 +302,20 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return { id, name: handle.name, ...read, lastModified: now(), form: 'folder' }
   }
 
+  /** the other ids whose stored handle is this same file or folder */
+  async function sameEntryIds(
+    handle: BrowserFileHandle | DirectoryHandleLike,
+    id: string,
+  ): Promise<string[]> {
+    if (!handle.isSameEntry) return []
+    const known = await storage.all<StoredHandle>('handles').catch(() => [])
+    const same: string[] = []
+    for (const entry of known)
+      if (entry.id !== id && (await handle.isSameEntry(entry.handle).catch(() => false)))
+        same.push(entry.id)
+    return same
+  }
+
   async function importHandles(
     selected: (BrowserFileHandle | DirectoryHandleLike)[],
   ): Promise<OfficeFile[]> {
@@ -506,13 +520,21 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       },
       { store: 'autosaves', key: file.id, delete: true, ifFileEquals: input },
     ]
-    if (handle)
+    if (handle) {
       mutations.push({
         store: 'handles',
         key: file.id,
         value: { id: file.id, handle } satisfies StoredHandle,
       })
-    else if (saveOptions.saveAs) mutations.push({ store: 'handles', key: file.id, delete: true })
+      // Save As onto a file known under another id (open in another tab): this id writes it
+      // now, and that one asks where on its next save, so one file never has two live ids
+      // and histories (docs/spec/shell.md, Saving)
+      if (saveOptions.saveAs)
+        for (const other of await sameEntryIds(handle, file.id)) {
+          handles.set(other, null)
+          mutations.push({ store: 'handles', key: other, delete: true })
+        }
+    } else if (saveOptions.saveAs) mutations.push({ store: 'handles', key: file.id, delete: true })
     try {
       await storage.write(mutations)
       result.persistedLocally = true
