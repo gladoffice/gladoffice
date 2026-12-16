@@ -205,9 +205,9 @@ export function sourcePackage(source) {
  * Bundles that carry other packages): those its source map names, else the reviewed list in
  * provenance.json `embedded` with their dependencies. Each comes with the package carrying it.
  * A carried package that is not installed must be in `carried`: the carrying package's
- * reviewed supplements hold its notice.
+ * reviewed supplements hold its notice. The CLI build lists them too (packages/cli/build.mjs).
  */
-function carriedPackages(root, packages, modules) {
+export function carriedPackages(root, modules, packages = npmPackages(root, modules)) {
   const { embedded = {}, carried = {} } = provenance()
   const files = modules.map((id) => slash(modulePath(root, id)))
   const found = []
@@ -264,7 +264,7 @@ function npmComponents(root, modules, packages = npmPackages(root, modules)) {
   const seen = new Set()
   for (const { directory, pkg, host } of [
     ...packages,
-    ...carriedPackages(root, packages, modules),
+    ...carriedPackages(root, modules, packages),
   ]) {
     const canonical = realpathSync(directory)
     if (seen.has(canonical)) continue

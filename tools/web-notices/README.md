@@ -95,6 +95,10 @@ package:
   css-select, css-tree, css-what, csso and sax (its other dependencies, commander and
   picocolors, belong to its command line).
 
+The CLI build's `THIRD-PARTY-LICENSES.txt` lists the same carried packages through the same
+code (`carriedPackages`, called by `thirdPartyLicenses` in `packages/cli/build.mjs`; `the
+licence list carries the packages inside a prebuilt bundle`, `packages/cli/tests/licences.test.ts`).
+
 The packages listed are the installed releases, which the carrying package's ranges allow;
 the carried copy may be another release of the same package under the same licence. A
 bundle that carries code which is no installed package keeps a reviewed supplement instead:

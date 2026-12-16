@@ -37,6 +37,19 @@ describe('third-party licences', () => {
     expect(text).not.toMatch(/^License: MIT$/m)
   })
 
+  it('the licence list carries the packages inside a prebuilt bundle', () => {
+    // svgo's browser build carries css-tree, csso, css-select, css-what and sax, found as the
+    // web build's notices find them (tools/web-notices/README.md, Bundles that carry other packages)
+    const text = thirdPartyLicenses({
+      inputs: { '../../node_modules/svgo/dist/svgo.browser.js': {} },
+    })
+    expect(text).toMatch(/^svgo@4\.1\.0 /m)
+    for (const name of ['css-tree', 'csso', 'css-select', 'css-what', 'sax', 'boolbase'])
+      expect(text).toMatch(new RegExp(`^${name}@\\S+ \\(.*\\) inside svgo@4\\.1\\.0$`, 'm'))
+    // boolbase ships no licence file: its reviewed text
+    expect(text).not.toMatch(/^License: /m)
+  })
+
   it('the licence list carries the libraries inside the OCR WebAssembly core', () => {
     // dist/ocr/ holds tesseract.js-core's SIMD LSTM build: Tesseract with Leptonica and its
     // image libraries, built with Emscripten (NOTICE, Text recognition)
