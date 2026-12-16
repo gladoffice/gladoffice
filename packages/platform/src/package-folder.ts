@@ -690,22 +690,22 @@ async function carryOut(
     })
     await folder?.remove(baseName(path), kind)
   }
-  // A full disk must not leave old and new files mixed: the new files first, then a copy of
-  // each replacing file beside it, so every byte is on disk before any file changes; each
-  // copy goes just before its file is replaced, which frees the room that write needs.
-  const written: string[] = []
+  // A full disk must not mix old and new files: the new files, then a copy of each replacing
+  // file beside it; a copy goes just before its file is replaced, freeing the room it needs.
+  const created: string[] = []
   const replacing = plan.writes.filter((w) => !w.fresh)
   const copies = replacing.map((w, i) => `${parentOf(w.path)}${STAGED_COPY}${i}`)
   let copied = 0
   try {
     for (const w of plan.writes.filter((w) => w.fresh)) {
+      // listed first: a browser makes the file before its bytes land, so a failed write leaves
+      // it empty, as a failed copy may be half written
+      created.push(w.path)
       await write(w.path, w.bytes)
-      written.push(w.path)
     }
     for (; copied < copies.length; copied++) await write(copies[copied]!, replacing[copied]!.bytes)
   } catch (error) {
-    // the copy that failed may be half written
-    for (const path of [...copies.slice(0, copied + 1), ...written])
+    for (const path of [...copies.slice(0, copied + 1), ...created])
       await remove(path, 'file').catch(() => {})
     for (const path of [...plan.made].reverse()) await remove(path, 'directory').catch(() => {})
     throw error
@@ -716,11 +716,8 @@ async function carryOut(
   }
   for (const path of plan.removals) await remove(path, 'file')
   for (const path of plan.emptied) await remove(path, 'directory')
-  return {
-    written: plan.writes.map((w) => w.path),
-    removed: [...plan.removals, ...plan.emptied],
-    entries: plan.entries,
-  }
+  const removed = [...plan.removals, ...plan.emptied]
+  return { written: plan.writes.map((w) => w.path), removed, entries: plan.entries }
 }
 
 const utf8Length = (text: string) => new TextEncoder().encode(text).length

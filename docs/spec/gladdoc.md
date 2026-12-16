@@ -151,7 +151,8 @@ editor replaced after the plan is never written over`), not again before each wr
     program saves meanwhile can be overwritten, a folder swapped for a link meanwhile written
     through. Past a failed write the save is not transactional either: one that stops while it
     replaces files or removes them (the app quit, a removal refused) leaves the folder part
-    written. Only save a package folder while nothing else is changing it.
+    written, and may leave a `.gladoffice-save-<n>` copy, which no reader lists and the next
+    save writes over. Only save a package folder while nothing else is changing it.
 
   A folder is a package only when its `mimetype` is a
   regular file (not a link) of at most 256 bytes naming the media type (acceptance `detects a

@@ -1056,6 +1056,22 @@ describe('package folders', () => {
     expect(await readPackageFolder(dir)).toEqual(before)
   })
 
+  it('a new file a browser made empty before the disk filled goes with the failed save', async () => {
+    const dir = new MemoryDirectory()
+    const before = doc({ 'a.gdt': 'a' }, [{ file: 'a.gdt' }])
+    await writePackageFolder(dir, before)
+    const parts = await dir.directory('parts', true)
+    // getFileHandle(create) makes the file, then the write fails
+    parts.write = async (name) => {
+      parts.entries.set(name, new Uint8Array())
+      throw new Error(`cannot write ${name}`)
+    }
+    await expect(
+      writePackageFolder(dir, doc({ 'a.gdt': 'a', 'parts/new.gdt': 'n' }, [{ file: 'a.gdt' }])),
+    ).rejects.toThrow(/cannot write/)
+    expect(parts.entries.size).toBe(0)
+  })
+
   it('an entry that changed kind after the listing is left', async () => {
     const dir = new MemoryDirectory()
     await writePackageFolder(dir, doc({ 'media/old/x.png': 'x', 'media/y.png': 'y' }))
