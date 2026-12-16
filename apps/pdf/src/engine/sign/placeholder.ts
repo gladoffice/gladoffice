@@ -100,13 +100,18 @@ function setKey(pdf: RawPdf, body: string, key: string, value: string): string {
 
 /** The catalog's /Perms /DocMDP certification has P 1 (P defaults to 2). */
 function certifiedWithoutChanges(pdf: RawPdf, root: string): boolean {
-  const span = pdf.valueSpan(root, 'Perms');
-  if (!span) return false;
-  const ref = /^(\d+)\s+\d+\s+R\b/.exec(span.text.trim());
-  const perms = ref ? (pdf.objectBody(Number(ref[1])) ?? '') : span.text;
-  const docMdp = /\/DocMDP\s+(\d+)\s+\d+\s+R\b/.exec(perms);
-  const signature = docMdp ? (pdf.objectBody(Number(docMdp[1])) ?? '') : '';
-  return /\/TransformParams\s*<<[^>]*\/P\s+1\b/.test(signature);
+  const value = (body: string, key: string) => {
+    const text = pdf.valueSpan(body, key)?.text.trim() ?? '';
+    const ref = /^(\d+)\s+\d+\s+R$/.exec(text);
+    return ref ? (pdf.objectBody(Number(ref[1])) ?? '') : text;
+  };
+  const signature = value(value(root, 'Perms'), 'DocMDP');
+  // /Reference is an array of signature reference dictionaries, each inline or indirect.
+  const references = value(signature, 'Reference').replace(
+    /(\d+)\s+\d+\s+R\b/g,
+    (ref, num: string) => pdf.objectBody(Number(num)) ?? ref,
+  );
+  return /^1\b/.test(value(value(references, 'TransformParams'), 'P') || '2');
 }
 
 /**
@@ -136,10 +141,7 @@ export async function writeSignaturePlaceholder(
   const hexLen = opts.contentsHexLength ?? HEX_LEN_DEFAULT;
   const rect = opts.rect ?? { left: 0, bottom: 0, right: 0, top: 0 };
   const visible = !!opts.rect && rect.right > rect.left && rect.top > rect.bottom;
-  const fieldName = (opts.fieldName?.trim() || `Signature${Date.now().toString(36)}`).replace(
-    /[()\\]/g,
-    '',
-  );
+  const fieldName = opts.fieldName?.trim() || `Signature${Date.now().toString(36)}`;
   const date = opts.date ?? new Date();
 
   // Helvetica for appearances and /DA.

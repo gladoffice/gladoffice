@@ -21,7 +21,9 @@ changed or untrusted, never as valid:
    - `adbe.pkcs7.sha1`: the encapsulated content is exactly the SHA-1 digest of the byte
      range.
    - `ETSI.RFC3161` (a document timestamp): the encapsulated content is a TSTInfo whose
-     message imprint is the digest of the byte range.
+     message imprint is the digest of the byte range. The detailed check verifies it as a
+     timestamp token over the byte range (`verifyTimestamp`: imprint, signature, an
+     authority only for timestamping, its chain at the token's time).
    - Any other subfilter is invalid ("unsupported").
 2. **CMS signature.** The signer's signature over the signed attributes verifies, and their
    `messageDigest` is the digest of the content step 1 gave. The quick check (node-forge,
@@ -32,7 +34,13 @@ changed or untrusted, never as valid:
    when it names extended key usages, names one for documents: any purpose, email
    protection, document signing (1.3.6.1.5.5.7.3.36), Microsoft document signing or Adobe
    Authentic Documents. A client-authentication-only or server-only certificate is not
-   trusted for a signature.
+   trusted for a signature. The path must start at the signer's own certificate (another
+   certificate in the CMS, a copy of the signer's included, never stands in for it). A
+   trusted certificate that is the signer itself (a pinned leaf) is trusted only when no
+   issuer path exists; with one, the path and its revocation evidence decide. When the
+   embedded validation data cannot be read, nothing is trusted.
+   A signature timestamp sets the validation time only when its authority is trusted and
+   not revoked by the embedded evidence.
 
 The Signatures panel validates the document as it is now, edits included (the bytes the
 next save would write), and validates again when any page changes.
@@ -42,11 +50,14 @@ next save would write), and validates again when any page changes.
 Embedded revocation evidence (the DSS) counts only when it is authentic:
 
 - An OCSP response counts only when its signature verifies and its responder is the
-  certificate's issuer or a responder that issuer delegated (OCSP signing purpose, issued
-  by it). It must be current at the validation time: its `nextUpdate` is not before that
-  time, or, without `nextUpdate`, its `thisUpdate` is not before it. Anything else is
-  ignored, as if it were not there.
-- A CRL counts only when the issuer signed it and its `nextUpdate` is not before the
+  certificate's issuer or a responder that issuer delegated (OCSP signing purpose, digital
+  signature key usage, issued by it, valid when the response was produced). It must be
+  current at the validation time: its `nextUpdate` is not before that time, or, without
+  `nextUpdate`, its `thisUpdate` is not before it. Anything else is ignored, as if it were
+  not there. A delegated responder's own revocation is not checked (TODO.md).
+- A CRL counts only when the issuer signed it and its key usage, if any, includes CRL
+  signing. A revoked entry always counts; a CRL says "good" only when it is complete (not a
+  delta CRL, no issuing distribution point) and its `nextUpdate` is not before the
   validation time.
 - A certificate listed as revoked in any counted CRL or OCSP response is revoked, even when
   another response says good.
@@ -60,13 +71,17 @@ Finish counts a required signature field as signed when its own signature is int
 certificate is valid, and the document has not changed since: it covers the whole file, or
 a later signature that covers the whole file is intact too (co-signing). An edit after the
 last signature leaves the field unsigned ([pdf-form-filling.md](pdf-form-filling.md)).
+Finish uses the quick check, so an ECDSA signature never completes a field, and an ECDSA
+last signature leaves earlier fields incomplete (TODO.md).
 
 ## Signing
 
 - The CMS signed attributes are written in DER order (contentType, signingTime,
   messageDigest), so readers that re-encode them before verifying accept the signature.
 - A document certified with "No changes" (DocMDP 1) is not signed again: the Sign dialog
-  says no changes are allowed and Sign stays off, and the engine refuses it.
+  says no changes are allowed and Sign stays off, and the engine refuses it (it follows the
+  catalog's `/Perms /DocMDP` signature to its `/Reference` and `/TransformParams`, each
+  inline or indirect; `/P` defaults to 2).
 - `/Name`, `/Reason`, `/Location`, `/ContactInfo` and the field name keep every character
   (a UTF-16 text string when they are not plain ASCII). The visible appearance still uses
   Helvetica; characters it cannot draw show as `?` (TODO: embed a subset of the text's font).
@@ -101,6 +116,11 @@ otherwise be lost with the session).
 - `signing refuses a document certified with no changes`
 - `a created digital ID has document purposes and UTF-8 names`
 - `a required signature is incomplete after a later unsigned revision`
+- `a second copy of the signer certificate cannot hand trust to another certificate`
+- `a timestamp by a revoked authority is not trusted`
+- `a CRL without nextUpdate does not verify LTV, and a pinned signer stays revocable`
+- `a document timestamp verifies against its byte range`
+- `a digital ID with a non-Latin name signs and verifies after it is saved and loaded`
 
 `apps/pdf/tests/app/protectActions.test.ts`: `validate sees edits that are not saved yet`;
 `redacts, signs, and later changes are incremental so the signature survives` (the ID is

@@ -146,17 +146,25 @@ const tsaFetch = (wrongNonce = false) =>
     timestampResponse(init!.body as ArrayBuffer, wrongNonce),
   );
 
-async function crl(revoked = false): Promise<Uint8Array> {
+async function crl(
+  revoked = false,
+  {
+    target = leaf,
+    nextUpdate = true,
+  }: { target?: forge.pki.Certificate; nextUpdate?: boolean } = {},
+): Promise<Uint8Array> {
   const issuer = pki.Certificate.fromBER(asBuffer(der(root)));
   const revocationList = new pki.CertificateRevocationList({
     version: 1,
     issuer: issuer.subject,
     thisUpdate: new pki.Time({ type: 0, value: new Date(Date.now() - 3600_000) }),
-    nextUpdate: new pki.Time({ type: 0, value: new Date(Date.now() + 86400_000) }),
+    ...(nextUpdate
+      ? { nextUpdate: new pki.Time({ type: 0, value: new Date(Date.now() + 86400_000) }) }
+      : {}),
     revokedCertificates: revoked
       ? [
           new pki.RevokedCertificate({
-            userCertificate: pki.Certificate.fromBER(asBuffer(der(leaf))).serialNumber,
+            userCertificate: pki.Certificate.fromBER(asBuffer(der(target))).serialNumber,
             revocationDate: new pki.Time({ type: 0, value: new Date(Date.now() - 7200_000) }),
           }),
         ]
@@ -284,7 +292,10 @@ const pkiCert = (c: forge.pki.Certificate) => pki.Certificate.fromBER(asBuffer(d
 const binary = (bytes: Uint8Array) => forge.util.binary.raw.encode(bytes);
 
 /** Writes the CMS `build` makes into a fresh signature placeholder, as signDocument does. */
-async function embed(build: (signed: Uint8Array) => Uint8Array, subFilter?: string) {
+async function embed(
+  build: (signed: Uint8Array) => Uint8Array | Promise<Uint8Array>,
+  subFilter?: string,
+) {
   const placeholder = await writeSignaturePlaceholder(await makeFixture('text'), { pageIndex: 0 });
   const out = placeholder.bytes;
   if (subFilter) {
@@ -296,7 +307,7 @@ async function embed(build: (signed: Uint8Array) => Uint8Array, subFilter?: stri
   const signed = new Uint8Array(b + d);
   signed.set(out.subarray(0, b), 0);
   signed.set(out.subarray(c, c + d), b);
-  const hex = Array.from(build(signed), (v) => v.toString(16).padStart(2, '0')).join('');
+  const hex = Array.from(await build(signed), (v) => v.toString(16).padStart(2, '0')).join('');
   out.set(
     new TextEncoder().encode(hex.padEnd(placeholder.contentsEnd - placeholder.contentsStart, '0')),
     placeholder.contentsStart,
@@ -591,5 +602,77 @@ describe('signature review (docs/spec/pdf-digital-signatures.md)', () => {
     const doc = await PdfDocument.open(changed);
     expect(completedSignatureFields(doc, changed).size).toBe(0);
     doc.dispose();
+  });
+
+  it('a second copy of the signer certificate cannot hand trust to another certificate', async () => {
+    const otherRoot = certificate('Other root', '11');
+    const signer = certificate('Other leaf', '12', otherRoot.cert, otherRoot.key);
+    const copy = forge.pki.certificateFromAsn1(forge.pki.certificateToAsn1(signer.cert));
+    copy.sign(certificate('Anyone', '13').key, forge.md.sha256.create());
+    const bytes = await signDocument(await makeFixture('text'), {
+      id: { ...id(), certificate: signer.cert, privateKey: signer.key, chain: [copy, tsa] },
+      pageIndex: 0,
+    });
+    expect((await report(bytes)).detailed).toMatchObject({ intact: true, trusted: false });
+  });
+
+  it('a timestamp by a revoked authority is not trusted', async () => {
+    const signed = await timestamped();
+    const bytes = await appendValidationData(
+      signed,
+      evidence([await crl(true, { target: tsa })], []),
+    );
+    expect((await report(bytes)).detailed.timestamp).toMatchObject({ trusted: false });
+  });
+
+  it('a CRL without nextUpdate does not verify LTV, and a pinned signer stays revocable', async () => {
+    const signed = await timestamped();
+    const open = await appendValidationData(
+      signed,
+      evidence([await crl(false, { nextUpdate: false })], []),
+    );
+    expect((await report(open)).detailed.ltv).not.toBe('verified');
+    const revoked = await appendValidationData(signed, evidence([await crl(true)], []));
+    expect((await report(revoked, [der(root), der(leaf)])).detailed.trusted).toBe(false);
+  });
+
+  it('a document timestamp verifies against its byte range', async () => {
+    const token = async (signed: Uint8Array) => {
+      const request = new pki.TimeStampReq({
+        version: 1,
+        certReq: true,
+        messageImprint: await pki.MessageImprint.create('SHA-256', asBuffer(signed)),
+      });
+      const reply = pki.TimeStampResp.fromBER(
+        await (await timestampResponse(request.toSchema().toBER(false))).arrayBuffer(),
+      );
+      return new Uint8Array(reply.timeStampToken!.toSchema().toBER(false));
+    };
+    const good = await embed(token, 'ETSI.RFC3161');
+    expect((await report(good)).detailed).toMatchObject({ intact: true, trusted: true });
+    const forged = await embed(() => token(new Uint8Array([1, 2, 3])), 'ETSI.RFC3161');
+    const rejected = await report(forged);
+    expect([rejected.quick.intact, rejected.detailed.intact]).toEqual([false, false]);
+  });
+
+  it('a digital ID with a non-Latin name signs and verifies after it is saved and loaded', async () => {
+    const { p12 } = await createSelfSignedId({
+      name: '王五',
+      organization: '测试公司',
+      password: 'pw',
+      days: 5,
+    });
+    const loaded = loadPkcs12(p12, 'pw');
+    expect(loaded.subject).toBe('王五');
+    const bytes = await signDocument(await makeFixture('text'), { id: loaded, pageIndex: 0 });
+    const { quick, detailed } = await report(bytes, [
+      Uint8Array.from(
+        forge.asn1.toDer(forge.pki.certificateToAsn1(loaded.certificate)).getBytes(),
+        (v) => v.charCodeAt(0),
+      ),
+    ]);
+    expect(quick).toMatchObject({ intact: true, signer: '王五' });
+    expect(detailed).toMatchObject({ intact: true, trusted: true });
+    expect(detailed.signer).toContain('王五');
   });
 });

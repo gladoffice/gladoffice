@@ -22,18 +22,25 @@ function attr(
   side: 'subject' | 'issuer',
   name: string,
 ): string | undefined {
-  const f = cert[side].getField(name) as { value?: string; valueTagClass?: number } | null;
-  return f?.value === undefined ? undefined : text(f.value, f.valueTagClass);
+  const f = cert[side].getField(name) as { value?: string } | null;
+  return f?.value;
 }
 
-/** forge keeps a parsed UTF8String as its UTF-8 bytes; one it was given stays as given. */
-function text(value: string, tag?: number): string {
-  if (tag !== forge.asn1.Type.UTF8 || [...value].some((c) => c.charCodeAt(0) > 0xff)) return value;
-  try {
-    return forge.util.decodeUtf8(value);
-  } catch {
-    return value;
+/**
+ * forge keeps a parsed UTF8String name as its UTF-8 bytes but encodes the value again when it
+ * writes the name (the CMS issuer, a certificate lookup): decode them once, after parsing.
+ */
+export function decodeNames(cert: forge.pki.Certificate): forge.pki.Certificate {
+  for (const a of [...cert.subject.attributes, ...cert.issuer.attributes]) {
+    // @types/node-forge types valueTagClass as a Class; forge stores the value's ASN.1 type
+    if (Number(a.valueTagClass) !== forge.asn1.Type.UTF8 || typeof a.value !== 'string') continue;
+    try {
+      a.value = forge.util.decodeUtf8(a.value);
+    } catch {
+      /* not UTF-8 after all: keep the bytes */
+    }
   }
+  return cert;
 }
 
 export function displayName(
@@ -44,9 +51,7 @@ export function displayName(
     attr(cert, side, 'CN') ??
     attr(cert, side, 'O') ??
     attr(cert, side, 'E') ??
-    cert[side].attributes
-      .map((a) => `${a.shortName ?? a.name}=${text(String(a.value), a.valueTagClass)}`)
-      .join(', ')
+    cert[side].attributes.map((a) => `${a.shortName ?? a.name}=${a.value}`).join(', ')
   );
 }
 
@@ -87,7 +92,10 @@ export function loadPkcs12(bytes: Uint8Array, password: string): DigitalId {
   const keys = keyBags
     .map((b) => b.key as forge.pki.rsa.PrivateKey | undefined)
     .filter((k): k is forge.pki.rsa.PrivateKey => !!k);
-  const certs = certBags.map((b) => b.cert).filter((c): c is forge.pki.Certificate => !!c);
+  const certs = certBags
+    .map((b) => b.cert)
+    .filter((c): c is forge.pki.Certificate => !!c)
+    .map(decodeNames);
   if (!keys.length) throw new PdfError('INVALID_FILE', 'The digital ID contains no private key');
   for (const key of keys) {
     const signer = certs.find((c) => {

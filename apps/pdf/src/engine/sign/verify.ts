@@ -3,7 +3,7 @@
 import forge from 'node-forge';
 import type { PdfDocument } from '../pdfium/document';
 import { readI32, readUtf16, readUtf8, withAlloc } from '../pdfium/memory';
-import { displayName, fromBinary, toBinary } from './pkcs12';
+import { decodeNames, displayName, fromBinary, toBinary } from './pkcs12';
 
 export interface SignatureReport {
   index: number;
@@ -139,11 +139,10 @@ function encapsulatedContent(signedData: forge.asn1.Asn1): string | null {
   const info = (signedData.value as forge.asn1.Asn1[])[2]!.value as forge.asn1.Asn1[];
   const explicit = info[1];
   if (!explicit) return null;
-  const octets = (explicit.value as forge.asn1.Asn1[])[0]!;
   // BER allows a constructed OCTET STRING: its parts concatenated are the content.
-  return Array.isArray(octets.value)
-    ? octets.value.map((part) => part.value as string).join('')
-    : octets.value;
+  const octets = (node: forge.asn1.Asn1): string =>
+    Array.isArray(node.value) ? node.value.map(octets).join('') : node.value;
+  return octets((explicit.value as forge.asn1.Asn1[])[0]!);
 }
 
 /**
@@ -194,7 +193,7 @@ function verifyCms(
     const p7 = forge.pkcs7.messageFromAsn1(contentInfo) as forge.pkcs7.PkcsSignedData;
     const signer = parseSigner(signedData);
     if (!signer) return { intact: false, error: 'No signer' };
-    const certs = p7.certificates ?? [];
+    const certs = (p7.certificates ?? []).map(decodeNames);
     // A serial is only unique within its issuing CA.
     const serialAsn = (signer.issuerAndSerial.value as forge.asn1.Asn1[])[1]!;
     const serial = forge.util.bytesToHex(serialAsn.value as string).replace(/^0+(?=.)/, '');
@@ -285,7 +284,13 @@ export function certifiedWithoutChanges(doc: PdfDocument): boolean {
 export function verifySignatures(
   doc: PdfDocument,
   bytes: Uint8Array,
-  inspect?: (report: SignatureReport, cms: Uint8Array, data: Uint8Array) => void,
+  /** `content`: what the CMS must sign (signedContent); `range`: the byte range's bytes. */
+  inspect?: (
+    report: SignatureReport,
+    cms: Uint8Array,
+    content: Uint8Array,
+    range: Uint8Array,
+  ) => void,
 ): SignatureReport[] {
   const m = doc.m;
   const out: SignatureReport[] = [];
@@ -378,7 +383,7 @@ export function verifySignatures(
         v.signer.validity.notBefore <= at && at <= v.signer.validity.notAfter;
     }
     report.signingTime = v.signingTime;
-    inspect?.(report, trimmed, content);
+    inspect?.(report, trimmed, content, data);
     out.push(report);
   }
   return out;

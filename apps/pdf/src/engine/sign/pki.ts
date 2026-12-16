@@ -46,13 +46,28 @@ export async function validateChain(
   revocation = false,
 ) {
   if (!roots.length) return { result: false, resultMessage: 'No trusted certificates configured' };
-  const usage = cert.extensions?.find((e) => e.extnID === '2.5.29.15')?.parsedValue as
-    asn1.BitString | undefined;
-  if (usage && !(usage.valueBlock.valueHexView[0]! & 0xc0))
+  if (!signs(cert, 0xc0))
     return { result: false, resultMessage: 'Certificate key usage does not permit signing' };
-  // Explicitly pinning a leaf trusts that exact certificate, not it as a CA.
-  // Revocation evidence still needs an issuer path and cannot be inferred here.
-  if (roots.some((root) => equalBytes(certBytes(root), certBytes(cert)))) {
+  const pinned = roots.some((root) => equalBytes(certBytes(root), certBytes(cert)));
+  // PKI.js drops certificates with the leaf's TBS and then takes the last one as the leaf,
+  // so a second copy of the leaf's TBS would hand it another certificate to validate.
+  const all = [...certificates, ...materials.certificates].filter(
+    (c) => !equalBytes(c.tbsView, cert.tbsView),
+  );
+  // The leaf goes last: this is PKI.js's explicit target convention. Revocation is checked
+  // below, not by PKI.js: it trusts an OCSP response without checking who signed it, and a
+  // "good" answer there skips the CRLs.
+  const engine = new pki.CertificateChainValidationEngine({
+    certs: [...all, cert],
+    trustedCerts: roots.filter((root) => !equalBytes(root.tbsView, cert.tbsView)),
+    checkDate: date,
+  });
+  const chain = await engine.verify().catch(() => ({ result: false, resultMessage: '' }));
+  const path = 'certificatePath' in chain ? chain.certificatePath : undefined;
+  if (!chain.result || !path || !equalBytes(certBytes(path[0]!), certBytes(cert))) {
+    if (!pinned) return { result: false, resultMessage: chain.resultMessage };
+    // Pinning a leaf trusts that exact certificate, not it as a CA; with no issuer path,
+    // there is nothing to check its revocation against.
     const valid = cert.notBefore.value <= date && date <= cert.notAfter.value;
     return {
       result: valid && !revocation,
@@ -63,20 +78,6 @@ export async function validateChain(
           : '',
     };
   }
-  const all = [...certificates, ...materials.certificates].filter(
-    (c) => !equalBytes(certBytes(c), certBytes(cert)),
-  );
-  // The leaf goes last: this is PKI.js's explicit target convention. Revocation is checked
-  // below, not by PKI.js: it trusts an OCSP response without checking who signed it, and a
-  // "good" answer there skips the CRLs.
-  const engine = new pki.CertificateChainValidationEngine({
-    certs: [...all, cert],
-    trustedCerts: roots,
-    checkDate: date,
-  });
-  const chain = await engine.verify();
-  if (!chain.result || !chain.certificatePath) return chain;
-  const path = chain.certificatePath;
   for (let i = 0; i < path.length - 1; i++) {
     const status = await revocationStatus(path[i]!, path[i + 1]!, materials, date);
     if (status === 'revoked')
@@ -88,6 +89,13 @@ export async function validateChain(
 }
 
 const OCSP_SIGNING = '1.3.6.1.5.5.7.3.9';
+
+/** The certificate's key usage, when it has one, includes `bit` of its first byte. */
+function signs(cert: pki.Certificate, bit: number): boolean {
+  const usage = cert.extensions?.find((e) => e.extnID === '2.5.29.15')?.parsedValue as
+    asn1.BitString | undefined;
+  return !usage || !!(usage.valueBlock.valueHexView[0]! & bit);
+}
 const hashName = (oid: string) => pki.getCrypto(true).getAlgorithmByOID(oid, true).name;
 
 /** The issuer signed the response, or a responder it issued for OCSP signing did (RFC 6960 4.2.2.2). */
@@ -112,6 +120,7 @@ async function ocspAuthentic(
       pki.ExtKeyUsage | undefined;
     if (
       purposes?.keyPurposes.includes(OCSP_SIGNING) &&
+      signs(responder, 0x80) &&
       responder.issuer.isEqual(issuer.subject) &&
       responder.notBefore.value <= producedAt &&
       producedAt <= responder.notAfter.value &&
@@ -135,11 +144,15 @@ async function revocationStatus(
 ): Promise<'good' | 'revoked' | 'unknown'> {
   let good = false;
   for (const crl of materials.crls) {
-    if (!crl.issuer.isEqual(cert.issuer) || (crl.nextUpdate && crl.nextUpdate.value < date))
-      continue;
+    if (!crl.issuer.isEqual(cert.issuer) || !signs(issuer, 0x02)) continue;
     if (!(await crl.verify({ issuerCertificate: issuer }).catch(() => false))) continue;
     if (crl.isCertificateRevoked(cert)) return 'revoked';
-    good = true;
+    // A delta CRL or one for a single distribution point does not list every revocation;
+    // without nextUpdate nothing says until when it holds.
+    const partial = crl.crlExtensions?.extensions.some((e) =>
+      ['2.5.29.27', '2.5.29.28'].includes(e.extnID),
+    );
+    if (!partial && crl.nextUpdate && crl.nextUpdate.value >= date) good = true;
   }
   for (const ocsp of materials.ocsps) {
     const matching = [];
@@ -176,6 +189,7 @@ export async function verifyTimestamp(
   signature: Uint8Array,
   roots: pki.Certificate[],
   nonce?: asn1.Integer,
+  materials?: ValidationMaterials,
 ) {
   const cms = cmsData(token);
   if (cms.encapContentInfo.eContentType !== TST_INFO || !cms.encapContentInfo.eContent)
@@ -212,7 +226,8 @@ export async function verifyTimestamp(
   const certificates = (cms.certificates ?? []).filter(
     (c): c is pki.Certificate => c instanceof pki.Certificate,
   );
-  const chain = await validateChain(leaf, certificates, roots, info.genTime);
+  // a revoked authority's time must not become the validation date
+  const chain = await validateChain(leaf, certificates, roots, info.genTime, materials);
   return {
     time: info.genTime,
     valid: true,
