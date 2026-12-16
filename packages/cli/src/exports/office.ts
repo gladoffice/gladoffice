@@ -113,7 +113,7 @@ export async function officePdf(
  * worksheet, as Excel's Entire workbook (conversions.md, Word and Excel to PDF, Which
  * sheets); chart sheets are left out, as the CSV and HTML exports leave them.
  */
-async function printedSheets(path: string, sheet: string | undefined): Promise<string[]> {
+export async function printedSheets(path: string, sheet: string | undefined): Promise<string[]> {
   const { withOpenWorkbook, pickSheet } = await import('../formats/xlsx')
   return withOpenWorkbook(path, async (_client, wb) =>
     sheet !== undefined

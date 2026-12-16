@@ -136,6 +136,7 @@ const longActionsChunk = /(?:^|\/)long-actions(?:-[\w-]+)?\.js$/
 const LONG_ACTIONS = [
   'editor/long-actions.ts',
   'editor/modal-answer.ts',
+  'editor/on-use.ts',
   'paste.ts',
   'cutout.ts',
   'formats/PdfPage.svelte',

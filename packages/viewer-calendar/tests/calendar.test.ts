@@ -213,6 +213,41 @@ test('events save as CSV with one row each', () => {
   ])
 })
 
+test('a value a spreadsheet would run as a formula is written as text in the CSV, and a phone number stays', () => {
+  const { events } = parseIcs(
+    ics([
+      'BEGIN:VEVENT',
+      'DTSTART;VALUE=DATE:20261111',
+      'SUMMARY:=HYPERLINK("https://evil.example","Open")',
+      'LOCATION:@SUM(1+1)',
+      'DESCRIPTION:+cmd|calc',
+      'END:VEVENT',
+    ]),
+  )
+  const events_ = new TextDecoder().decode(writeCsv(eventRows(events, en, 'en', 'UTC')))
+  const row = events_.split('\r\n')[1]!
+  expect(row).toContain(`"'=HYPERLINK(""https://evil.example"",""Open"")"`)
+  expect(row).toContain(`"'@SUM(1+1)"`)
+  expect(row).toContain(`"'+cmd|calc"`)
+  const contacts = parseVcf(
+    ['BEGIN:VCARD', 'VERSION:3.0', 'FN:-cmd|calc', 'TEL:+1 555 0100', 'END:VCARD'].join('\r\n'),
+  )
+  const cells = new TextDecoder().decode(writeCsv(contactRows(contacts, en))).split('\r\n')[1]!
+  expect(cells).toContain(`"'-cmd|calc"`)
+  // a phone number is not a formula: no quote prefix
+  expect(cells).toContain(',+1 555 0100,')
+  // the readers trim a leading tab or CR; the writer guards them all the same
+  expect(new TextDecoder().decode(writeCsv([['\t=1', '\r=1']]))).toBe(`"'\t=1","'\r=1"\r\n`)
+})
+
+test('a value starting with + or - stays as it is in the CSV only when the rest is digits, spaces, dashes, dots and parentheses', () => {
+  const csv = (value: string) => new TextDecoder().decode(writeCsv([[value]])).slice(0, -2)
+  for (const value of ['-2', '-0.5', '+1 555 0100', '+44 (20) 7946-0018', '-(555) 0100'])
+    expect(csv(value), value).toBe(value)
+  for (const value of ['-2+3', '+1*2', '-1/2', '-2^3', '+1 555 0100 x', '-1,5'])
+    expect(csv(value), value).toBe(`"'${value}"`)
+})
+
 /** a written XLSX read back: the rows of its first sheet */
 function readXlsx(bytes: Uint8Array): string[][] {
   const files = unzipSync(bytes)

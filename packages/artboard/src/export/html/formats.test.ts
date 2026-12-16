@@ -87,6 +87,28 @@ it('HTML website folders carry shared CSS and JavaScript plus page styles and as
   }
 })
 
+it("a folder's stylesheets in css/ still reach the pictures in assets/", () => {
+  const source = buildHtmlFiles(project('site'), 'site', embedded)
+  expect(source.has('assets/1.png')).toBe(true)
+  // the export's own CSS names extracted files this way (fly-through stills)
+  const html = (source.get('index.html') as string)
+    .replace('<style>', '<style>.a{background:url(assets/1.png)}')
+    .replace('</head>', `<style>.b{background:url("assets/1.png")}</style></head>`)
+  source.set('index.html', html)
+  const files = folderHtmlFiles(source)
+  const refs: string[] = []
+  for (const [path, value] of files) {
+    if (!path.startsWith('css/') || typeof value !== 'string') continue
+    for (const [, , ref] of value.matchAll(/url\((["']?)([^)'"]+)\1\)/g)) {
+      if (/^(data:|https?:|#)/.test(ref!)) continue
+      const resolved = new URL(ref!, `https://site.test/${path}`).pathname.slice(1)
+      expect(files.has(resolved), `${path}: ${ref}`).toBe(true)
+      refs.push(resolved)
+    }
+  }
+  expect(refs.filter((r) => r === 'assets/1.png')).toHaveLength(2)
+})
+
 it('single HTML exports inline fonts, pictures, large clips and slide sounds', async () => {
   for (const kind of ['site', 'app', 'design', 'deck'] as const) {
     const doc = project(kind)

@@ -28,7 +28,7 @@ for (const [source, entry, result, magic] of [
     )
     try {
       const { app, page: bar } = launched
-      await expect(bar).toHaveURL(/\/quickbar\.html$/)
+      await expect(bar).toHaveURL(/\/\?quickbar$/)
       // the bar alone: no main window until an entry needs it
       expect(app.windows()).toHaveLength(1)
       await expect(bar.locator('[data-quickbar-files]')).toHaveText(source)

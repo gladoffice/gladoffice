@@ -314,6 +314,26 @@ describe.skipIf(!full)('the built style site', () => {
     expect(src).toMatch(/\/(ja|en|[a-z]{2,3}(?:-[A-Z]{2})?)\/[^/]+\.html$/)
   })
 
+  it('the live preview is a lazy iframe sandboxed with allow-scripts only, titled with the template', () => {
+    let checked = 0
+    for (const lang of ['en', 'ja'])
+      for (const s of data!.styles) {
+        if (s.hero?.kind !== 'site') continue
+        const frames = read(pageFile(lang, s.id)).match(/<iframe\b[^>]*>/g) ?? []
+        // a website whose preview is not rendered yet shows a still instead
+        expect(frames.length, `${lang} ${s.id}`).toBeLessThanOrEqual(1)
+        const frame = frames[0]
+        if (!frame) continue
+        // allow-same-origin beside allow-scripts would let the framed page reach the style
+        // site's storage and document
+        expect(/\ssandbox="([^"]*)"/.exec(frame)?.[1], `${lang} ${s.id}`).toBe('allow-scripts')
+        expect(frame).toContain('loading="lazy"')
+        expect(/\stitle="([^"]+)"/.exec(frame)?.[1]).toBeTruthy()
+        checked++
+      }
+    expect(checked).toBeGreaterThan(0)
+  })
+
   it("every page wears the main site's top bar with the Styles link current", () => {
     for (const lang of SITE_LANGS)
       for (const file of [

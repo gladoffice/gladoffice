@@ -8,10 +8,12 @@ import { PNG } from 'pngjs'
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { designMoves } from '../src/formats/design-export'
+import { findBrowser } from '../src/formats/diagrams'
 import { cutoutModelDir } from '../src/resources'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+const browser = !!findBrowser()
 const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
 
 /** a 4 × 2 PNG: its left half red under alpha 0 (a removed background), its right half opaque green */
@@ -105,6 +107,27 @@ describe('image trial fixes', () => {
     const { decodeTga } = await import('@gladoffice/image-editor/formats/tga')
     const back = decodeTga(new Uint8Array(readFileSync(join(dir, 'out.tga'))))
     expect([...back.data.subarray(0, 4)]).toEqual([0, 0, 0, 0])
+  })
+
+  it.skipIf(!browser)('a JPEG is written on white where the picture is transparent', async () => {
+    const dir = tempDir()
+    const r = await cli(['image', 'apply', cutout(dir), '--out', 'out.jpg'], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    // read back by the same browser codec, as a PNG Node can read
+    const back = await cli(
+      ['convert', join(dir, 'out.jpg'), '--to', 'png', '--out', 'back.png'],
+      dir,
+    )
+    expect(back.code, back.stdout + back.stderr).toBe(0)
+    const out = PNG.sync.read(readFileSync(join(dir, 'back.png')))
+    // the transparent red half, never black or red; JPEG blurs the edge, so its outer column only
+    for (const y of [0, 1]) {
+      const i = y * 4 * 4
+      for (const c of out.data.subarray(i, i + 3)) expect(c).toBeGreaterThan(235)
+      const j = (y * 4 + 3) * 4
+      expect(out.data[j + 1]).toBeGreaterThan(200)
+      expect(out.data[j]).toBeLessThan(60)
+    }
   })
 
   it('image apply and convert write AVIF with the app encoder', async () => {

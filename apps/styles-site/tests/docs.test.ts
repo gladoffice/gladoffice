@@ -152,6 +152,63 @@ describe('developer docs', () => {
     expect(html).not.toMatch(/<b>|<script>/)
   })
 
+  it('no third-party requests: scripts, styles and fonts come from our own origin', () => {
+    // a page's canonical and alternate links name our own site
+    const OWN = /^(?:https?:)?\/\/(?:[a-z0-9-]+\.)?gladoffice\.com(?:\/|$)/
+    /** every URL an HTML text, a style sheet or a script loads from another site */
+    const outsideLoads = (text: string, kind: 'html' | 'css' | 'js') =>
+      (kind === 'html'
+        ? [
+            ...text.matchAll(/\s(?:src|srcset|poster|data|action)="((?:https?:)?\/\/[^"]+)"/g),
+            ...text.matchAll(/<link\b[^>]*\shref="((?:https?:)?\/\/[^"]+)"/g),
+            ...text.matchAll(/url\(\s*(?:&quot;|["'])?((?:https?:)?\/\/[^"')&]+)/g),
+          ].map((m) => m[1]!)
+        : kind === 'css'
+          ? [
+              ...text.matchAll(/url\(\s*["']?((?:https?:)?\/\/[^"')]+)/g),
+              ...text.matchAll(/@import\s+["']((?:https?:)?\/\/[^"']+)/g),
+            ].map((m) => m[1]!)
+          : [...text.matchAll(/\b(?:import|fetch)\s*\(\s*["'`]((?:https?:)?\/\/[^"'`]+)/g)].map(
+              (m) => m[1]!,
+            )
+      ).filter((url) => !url.startsWith('http://www.w3.org/') && !OWN.test(url))
+    for (const page of pages) {
+      const body = renderPage(page, data, { lang: 'en', s: en, translate: (u) => u }, pages)
+      expect(outsideLoads(body.html, 'html'), page.id).toEqual([])
+    }
+    // the check itself sees a remote script, style sheet and font
+    expect(
+      outsideLoads(
+        '<script src="https://cdn.example/x.js"></script><link rel="stylesheet" href="//cdn.example/x.css">',
+        'html',
+      ),
+    ).toHaveLength(2)
+    expect(
+      outsideLoads('@font-face{src:url("https://fonts.example/a.woff2")}', 'css'),
+    ).toHaveLength(1)
+    if (!built) return
+    const walk = (dir: string): string[] =>
+      readdirSync(dir).flatMap((name) => {
+        const path = join(dir, name)
+        return statSync(path).isDirectory() ? walk(path) : [path]
+      })
+    for (const file of walk(OUT)) {
+      const kind = /\.(html|css|js)$/.exec(file)?.[1] as 'html' | 'css' | 'js' | undefined
+      if (kind) expect(outsideLoads(readFileSync(file, 'utf8'), kind), file).toEqual([])
+    }
+    // the policy the host sends allows no other origin for any kind of load
+    const csp = /Content-Security-Policy: (.+)/.exec(
+      readFileSync(join(OUT, '_headers'), 'utf8'),
+    )![1]!
+    for (const directive of csp.split(/;\s*/)) {
+      const [name, ...sources] = directive.split(/\s+/)
+      for (const source of sources)
+        expect(source, `${name} ${source}`).toMatch(
+          /^(?:'self'|'none'|'unsafe-inline'|'sha256-[^']+'|data:)$/,
+        )
+    }
+  })
+
   it('identifiers and code are never translation units; prose is, block by block', () => {
     const units = markdownUnits(
       '# Title\n\nSome `code` prose.\n\n```json\n{"op":"x"}\n```\n\n- a\n- b\n',

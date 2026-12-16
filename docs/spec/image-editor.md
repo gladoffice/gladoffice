@@ -4279,6 +4279,13 @@ with a permissive licence); load everything on use.
   open, the paste, Remove Background's merge (`src/cutout.ts`), the PDF page picker and
   `src/editor/modal-answer.ts` are in the `long-actions` chunk with the long actions, and each
   late-strings language but English is a chunk of its own (2026-12-12).
+- **Release-candidate tier move** (2026-12-16, after a refused workbook's Save As and the lazy
+  dictionaries' retry grew shared chunks): a Save's encoding with a PNG's Info, carried text
+  chunks and paper leaves the tab for `src/codec.ts` (`saveBytes`, which the capture already
+  loads; test `save-bytes.test.ts`), and the loaders of Smart Upscale & Enhance, Smart Denoise,
+  Colorize, the shortcuts list and the command search move to `src/editor/on-use.ts` in the
+  long actions' chunk, so the first open no longer carries the list of files each of them
+  loads. No chunk is added.
 - The next feature added to the image editor first moves other code out to a later tier to make
   room: neither budget below is raised for it (owner decision, 2026-12-10, with the last raise).
 - The whole editor with every module loaded may reach 287,400 B Brotli (289 KiB + 200 B until

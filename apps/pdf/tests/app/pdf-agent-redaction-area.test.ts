@@ -62,6 +62,36 @@ it('PDF agent redacts areas through the redaction commands in one history entry'
   expect(await text(0)).toContain('Page one');
 });
 
+it('PDF agent redacts rectangles on any pages, at most 50, in one history entry', async () => {
+  agent = await openAgent(await textPdf([[1, 'Keep this']]));
+  const one = around(0, 'Page one');
+  const two = around(1, 'Page two');
+  const tooMany = Array.from({ length: 51 }, () => ({ page: 1, rect: one }));
+  const before = documentStore.getState().file!.bytes;
+  const [refused] = await send(agent, 'many', [call('pdf_redact_area', { areas: tooMany })]);
+  expect(refused).toMatchObject({ ok: false });
+  expect(documentStore.getState().file!.bytes).toBe(before);
+
+  const [redacted] = await send(agent, 'redact', [
+    call('pdf_redact_area', {
+      areas: [
+        { page: 1, rect: { ...one, right: (one.left + one.right) / 2 } },
+        { page: 1, rect: { ...one, left: (one.left + one.right) / 2 } },
+        { page: 2, rect: two },
+      ],
+    }),
+  ]);
+  expect(redacted).toMatchObject({ ok: true, value: { mutated: true } });
+  expect(await text(0)).not.toMatch(/Page|one/);
+  expect(await text(1)).not.toContain('Page two');
+  expect(await text(1)).toContain('Keep this');
+  expect(await saved((doc) => listRedactions(doc))).toEqual([]);
+  expect(runs()).toEqual(['redact']);
+  expect(await agent.undoRun({ runId: 'redact' })).toEqual({ ok: true, value: 'undone' });
+  expect(await text(0)).toContain('Page one');
+  expect(await text(1)).toContain('Page two');
+});
+
 it("PDF agent applies the user's pending redaction marks and refuses when there are none", async () => {
   agent = await openAgent(await textPdf());
   const [none] = await send(agent, 'none', [call('pdf_redactions_apply')]);

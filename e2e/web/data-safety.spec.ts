@@ -258,6 +258,50 @@ for (const item of cases) {
   })
 }
 
+// An imported PowerPoint deck's recovery copy is its Save bytes, written onto the original
+// package: the restored tab holds the edit and every part the editor did not touch.
+test('slides: an imported PowerPoint deck with an unsaved edit survives a browser crash', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  const path = resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
+  const name = '01_standard_business.pptx'
+  const original = await JSZip.loadAsync(await readFile(path))
+  const slide1 = (zip: JSZip) => zip.file('ppt/slides/slide1.xml')!.async('string')
+  const before = await slide1(original)
+  await openFile(page, path)
+  const frame = await editor(page, 'slides')
+  await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('t')
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.type(marker)
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  await expect
+    .poll(async () => (await zipText(await recoveryBytes(page, name))).includes(marker), {
+      timeout: 20_000,
+    })
+    .toBe(true)
+  await page.waitForTimeout(500)
+  const stored = (await recoveryBytes(page, name))!
+  const copy = await JSZip.loadAsync(stored)
+  expect(await slide1(copy)).not.toBe(before)
+  for (const entry of Object.values(original.files)) {
+    if (entry.dir || entry.name === 'ppt/slides/slide1.xml') continue
+    expect(await copy.file(entry.name)?.async('base64'), entry.name).toBe(
+      await entry.async('base64'),
+    )
+  }
+  const tabTitle = (await page.locator('.tab[aria-selected="true"] .tab-title').textContent())!
+  const next = await crash(page, context, browserName)
+  const restored = await expectRestored(next, tabTitle.trim(), 'slides')
+  expect(await recoveryBytes(next, name)).toEqual(stored)
+  await expect(restored.getByText(marker).first()).toBeVisible()
+  await expect(restored.getByText('Q3 Business Review').first()).toBeVisible()
+})
+
 // A long text edit on a slide is never only in memory: the copy holds what is typed while
 // the text box is still open, and the capture leaves it open (docs/spec/quality.md).
 test('slides: a text box still being typed in survives a browser crash', async ({

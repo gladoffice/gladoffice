@@ -7,10 +7,12 @@ import { readFile } from 'node:fs/promises'
 import { strFromU8, unzipSync } from 'fflate'
 import {
   createDocument,
+  createImage,
   createPage,
   createShape,
   createText,
 } from '../../packages/artboard/src/utils/factory'
+import { NEUTRAL_FILTERS, type ImageElement } from '../../packages/artboard/src/types'
 import { dropFile, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
@@ -188,6 +190,89 @@ test('SVG from the Export dialog reads back: the current page alone, or every pa
   const texts = svgs.map((f) => strFromU8(files[f]!))
   expect(texts.join('\n')).toContain('Second page')
   expect(texts.join('\n')).toMatch(/#00ff00/i)
+})
+
+/** a solid red PNG drawn by the browser, as a data URL */
+const redPicture = (page: Page) =>
+  page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(40, 40)
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#ff0000'
+    ctx.fillRect(0, 0, 40, 40)
+    const bytes = new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer())
+    return `data:image/png;base64,${btoa(String.fromCharCode(...bytes))}`
+  })
+
+/** a 400 × 400 white design with one red picture in its middle, filtered or recoloured */
+async function openPicture(page: Page, look: Partial<ImageElement>) {
+  const doc = createDocument({ width: 400, height: 400 })
+  doc.name = 'Picture'
+  doc.pages[0]!.background = '#ffffff'
+  doc.pages[0]!.elements = [
+    createImage({
+      src: await redPicture(page),
+      x: 100,
+      y: 100,
+      width: 200,
+      height: 200,
+      naturalAspect: 1,
+      ...look,
+    }),
+  ]
+  await dropFile(page, 'Picture.glad', gladBytes(doc), GLAD_MIME)
+  return designReady(page)
+}
+
+const gray = ([r, g, b]: number[]) => Math.max(r!, g!, b!) - Math.min(r!, g!, b!) <= 6
+
+test('PowerPoint receives PNG pictures with their filters drawn into the pixels', async ({
+  page,
+}, testInfo) => {
+  const frame = await openPicture(page, {
+    filters: { ...NEUTRAL_FILTERS, grayscale: 100 },
+  })
+  const dialog = await exportDialog(frame)
+  await control(dialog, 'export.pptx').click()
+  const out = await download(page, dialog, testInfo)
+  const files = unzipSync(new Uint8Array(out.bytes))
+  const media = Object.keys(files).filter((n) => /^ppt\/media\/[^/]+\.png$/.test(n))
+  expect(media).toHaveLength(1)
+  const [middle] = await pixels(page, Buffer.from(files[media[0]!]!), [[0.5, 0.5]])
+  // red through grayscale(100%): one grey, no longer red, and no filter left to apply
+  expect(gray(middle!)).toBe(true)
+  expect(middle![0]).toBeLessThan(200)
+  const slide = strFromU8(files['ppt/slides/slide1.xml']!)
+  expect(slide).not.toMatch(/<a:grayscl\b/)
+})
+
+test('The PDF and image exports retain the picture’s recolour effect', async ({
+  page,
+}, testInfo) => {
+  const frame = await openPicture(page, { recolor: { kind: 'grayscale' } })
+  for (const format of ['export.png', 'export.jpeg'] as const) {
+    const dialog = await exportDialog(frame)
+    await control(dialog, format).click()
+    const out = await download(page, dialog, testInfo)
+    const [middle, corner] = await pixels(page, out.bytes, [
+      [0.5, 0.5],
+      [0.05, 0.05],
+    ])
+    expect(gray(middle!), format).toBe(true)
+    expect(middle![0], format).toBeLessThan(200)
+    // the white page around it, within JPEG's error
+    expect(Math.min(...corner!.slice(0, 3)), format).toBeGreaterThan(245)
+  }
+  // the PDF's page is one picture of the same capture: its JPEG, decoded by the browser
+  const dialog = await exportDialog(frame)
+  await control(dialog, 'export.pdf').click()
+  const pdf = await download(page, dialog, testInfo)
+  const jpeg = /\/Filter\s*\/DCTDecode[\s\S]*?stream\r?\n/.exec(pdf.bytes.toString('latin1'))
+  expect(jpeg).not.toBeNull()
+  const start = jpeg!.index + jpeg![0].length
+  const end = pdf.bytes.indexOf('endstream', start)
+  const [inPdf] = await pixels(page, pdf.bytes.subarray(start, end), [[0.5, 0.5]])
+  expect(gray(inPdf!)).toBe(true)
+  expect(inPdf![0]).toBeLessThan(200)
 })
 
 test('a design exported to Word holds its text, the current page alone or every page', async ({

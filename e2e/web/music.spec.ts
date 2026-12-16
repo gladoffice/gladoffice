@@ -26,6 +26,14 @@ function thirdParty(page: Page, origin: string): string[] {
   return seen
 }
 
+/** The RMS level of a 16-bit PCM WAV with its data at byte 44, on a 0–1 scale. */
+function wavRms(wav: Buffer): number {
+  let sum = 0
+  const count = (wav.length - 44) >> 1
+  for (let i = 0; i < count; i++) sum += (wav.readInt16LE(44 + 2 * i) / 32_768) ** 2
+  return Math.sqrt(sum / count)
+}
+
 const ready = (music: Awaited<ReturnType<typeof editor>>) =>
   expect(music.locator('.music-render-state')).toHaveText('Ready', { timeout: 120_000 })
 
@@ -357,6 +365,13 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
   await expect(music.locator('.music-clock')).not.toHaveText(/^0:00 \//, { timeout: 30_000 })
   await music.getByRole('button', { name: 'Stop' }).click()
 
+  // the score as it opened, to tell the edited export from a stale one
+  const unedited = page.waitForEvent('download')
+  await fileMenuItem(page, /^WAV \(16-bit\)/, /^Export$/)
+  const uneditedPath = testInfo.outputPath('unedited.wav')
+  await (await unedited).saveAs(uneditedPath)
+  const before = await readFile(uneditedPath)
+
   // select A's first note (F#5) and move it a step up in D major: G5
   // the intro's two whole rests come first on the melody staff
   const notes = music
@@ -388,6 +403,10 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
   expect(bytes.readUInt16LE(34)).toBe(16)
   const seconds = bytes.readUInt32LE(40) / (44_100 * 4)
   expect(Math.abs(seconds - 71.25)).toBeLessThan(0.625)
+  // the music itself, not silence of the right length, and the edited note, not the old one
+  expect(wavRms(bytes)).toBeGreaterThan(0.01)
+  expect(before.length).toBe(bytes.length)
+  expect(before.subarray(44).equals(bytes.subarray(44))).toBe(false)
 
   const mp3Download = page.waitForEvent('download')
   await fileMenuItem(page, /^MP3/, /^Export$/)
@@ -401,7 +420,15 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
       const context = new AudioContext({ sampleRate: 44100 })
       try {
         const audio = await context.decodeAudioData(Uint8Array.from(values).buffer)
-        return { seconds: audio.duration, channels: audio.numberOfChannels, samples: audio.length }
+        let sum = 0
+        for (let c = 0; c < audio.numberOfChannels; c++)
+          for (const sample of audio.getChannelData(c)) sum += sample * sample
+        return {
+          seconds: audio.duration,
+          channels: audio.numberOfChannels,
+          samples: audio.length,
+          rms: Math.sqrt(sum / (audio.length * audio.numberOfChannels)),
+        }
       } finally {
         await context.close()
       }
@@ -410,6 +437,9 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
   )
   expect(decoded.channels).toBe(2)
   expect(Math.abs(decoded.seconds - seconds)).toBeLessThan(0.001)
+  // the same music as the WAV: a lossy copy, louder than silence and near the WAV's level
+  expect(decoded.rms).toBeGreaterThan(0.01)
+  expect(Math.abs(Math.log(decoded.rms / wavRms(bytes)))).toBeLessThan(Math.log(2))
   console.info(
     `${testInfo.project.name} MP3: input ${seconds.toFixed(6)} s, decoded ${decoded.seconds.toFixed(6)} s (${decoded.samples} samples)`,
   )

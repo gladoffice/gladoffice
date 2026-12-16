@@ -152,6 +152,32 @@ describe('the code page', () => {
     expect(canvasSize(10_000, 100, 1)).toEqual({ width: 4096, height: 41 })
   })
 
+  it('WebGL 2 preserves the drawing buffer and resets the viewport before every render', async () => {
+    const gl = { viewport: vi.fn() }
+    const getContext = vi.fn(() => gl)
+    const canvas = { width: 0, height: 0, getContext } as unknown as OffscreenCanvas
+    const { glad, next, send } = await page(
+      'glad.render = () => {}',
+      { runtime: 'webgl2', pixelRatio: 2 },
+      canvas,
+    )
+    await next()
+    // a capture reads the buffer after the render, so it must not be cleared in between
+    expect(getContext).toHaveBeenCalledWith('webgl2', {
+      preserveDrawingBuffer: true,
+      premultipliedAlpha: true,
+    })
+    expect(glad.gl).toBe(gl)
+    expect(glad.ctx).toBeUndefined()
+    send({ op: 'render', id: 1, t: 0 })
+    await next()
+    expect(gl.viewport).toHaveBeenLastCalledWith(0, 0, 400, 200)
+    send({ op: 'resize', width: 50, height: 25, pixelRatio: 1 })
+    send({ op: 'render', id: 2, t: 0 })
+    await next()
+    expect(gl.viewport).toHaveBeenLastCalledWith(0, 0, 50, 25)
+  })
+
   it('a render answers when its promise settles', async () => {
     const { glad, next, send } = await page(`
       glad.render = () => new Promise((resolve) => { glad.finish = resolve })`)

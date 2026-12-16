@@ -2,7 +2,8 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { t } from '../i18n/runtime.svelte'
-  import { editorPageUrl, pageEditors } from '../page-editors'
+  import { editorPageUrl } from '../editor-page-url'
+  import { pageEditors } from '../page-editors'
   import ImportStrip from './ImportStrip.svelte'
   import EditorChoiceStrip from './EditorChoiceStrip.svelte'
   import ErrorReport from './ErrorReport.svelte'

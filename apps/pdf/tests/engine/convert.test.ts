@@ -16,8 +16,34 @@ import {
 import { extractPageText, FPDF_PAGEOBJ_IMAGE } from '@/engine/pdfium/text';
 import { renderPage } from '@/engine/pdfium/render';
 import { makeFixture } from './helpers/fixtures';
+import { buildClassicPdf, streamBody } from './text/pdfFixtures';
+import { unzlibSync } from 'fflate';
 
 const PNG_SIG = [0x89, 0x50, 0x4e, 0x47];
+
+/** An 8-bit RGBA PNG as the exporter writes it: every row with filter 0. */
+function decodePng(png: Uint8Array): { width: number; height: number; rgba: Uint8Array } {
+  const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
+  const width = view.getUint32(16);
+  const height = view.getUint32(20);
+  expect([png[24], png[25]]).toEqual([8, 6]);
+  const idat: Uint8Array[] = [];
+  for (let at = 8; at < png.length;) {
+    const length = view.getUint32(at);
+    const type = String.fromCharCode(...png.subarray(at + 4, at + 8));
+    if (type === 'IDAT') idat.push(png.subarray(at + 8, at + 8 + length));
+    at += length + 12;
+  }
+  const joined = new Uint8Array(idat.reduce((n, part) => n + part.length, 0));
+  idat.reduce((at, part) => (joined.set(part, at), at + part.length), 0);
+  const raw = unzlibSync(joined);
+  const rgba = new Uint8Array(width * height * 4);
+  for (let y = 0; y < height; y++) {
+    expect(raw[y * (width * 4 + 1)]).toBe(0);
+    rgba.set(raw.subarray(y * (width * 4 + 1) + 1, (y + 1) * (width * 4 + 1)), y * width * 4);
+  }
+  return { width, height, rgba };
+}
 
 function solidRgba(w: number, h: number, rgb: [number, number, number]): Uint8Array {
   const out = new Uint8Array(w * h * 4);
@@ -91,6 +117,59 @@ describe('PDF → images / text', () => {
     const w = new DataView(files[0]!.bytes.buffer, files[0]!.bytes.byteOffset).getUint32(16);
     expect(w).toBe(Math.round((595 * 36) / 72));
     doc.dispose();
+  });
+
+  it('PDF to images writes every page as a PNG of its own content, in page order', async () => {
+    const page = (num: number, content: number) => ({
+      num,
+      body: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 50] /Contents ${content} 0 R >>`,
+    });
+    const fill = (num: number, rgb: string) => ({
+      num,
+      body: streamBody('', `${rgb} rg 0 0 100 50 re f`),
+    });
+    const bytes = buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>' },
+        page(3, 6),
+        page(4, 7),
+        page(5, 8),
+        fill(6, '1 0 0'),
+        fill(7, '0 1 0'),
+        fill(8, '0 0 1'),
+      ],
+      1,
+    );
+    const doc = await PdfDocument.open(bytes);
+    try {
+      const centre = (png: Uint8Array) => {
+        const { width, height, rgba } = decodePng(png);
+        const i = ((height >> 1) * width + (width >> 1)) * 4;
+        return [...rgba.subarray(i, i + 4)];
+      };
+      const all = await renderPagesToPng(doc, [0, 1, 2], 72, 'doc');
+      expect(all.map((f) => f.name)).toEqual(['doc-1.png', 'doc-2.png', 'doc-3.png']);
+      expect(all.map((f) => centre(f.bytes))).toEqual([
+        [255, 0, 0, 255],
+        [0, 255, 0, 255],
+        [0, 0, 255, 255],
+      ]);
+      expect(
+        all.map((f) => decodePng(f.bytes)).map(({ width, height }) => [width, height]),
+      ).toEqual([
+        [100, 50],
+        [100, 50],
+        [100, 50],
+      ]);
+      const some = await renderPagesToPng(doc, [2, 0], 72, 'doc');
+      expect(some.map((f) => [f.name, centre(f.bytes)])).toEqual([
+        ['doc-3.png', [0, 0, 255, 255]],
+        ['doc-1.png', [255, 0, 0, 255]],
+      ]);
+    } finally {
+      doc.dispose();
+    }
   });
 
   it('exports text with a form feed between pages', async () => {

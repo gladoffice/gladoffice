@@ -816,18 +816,33 @@ async function open(
  * user's own file (cli-and-acceptance.md, Render formats).
  */
 export function stalePages(beside: string, out: string, written: readonly string[]): string[] {
-  const ext = extname(out)
-  const stem = `${out.slice(0, out.length - ext.length)}-`
+  // Windows and macOS compare file names without case
+  const ext = extname(out).toLowerCase()
+  const stem = `${out.slice(0, out.length - ext.length)}-`.toLowerCase()
   const dir = dirname(beside)
-  const number = (name: string) => name.slice(stem.length, name.length - ext.length)
-  return readdirSync(dir)
-    .filter(
-      (name) =>
-        name.startsWith(stem) &&
-        name.endsWith(ext) &&
+  // the page number cut from the lower-case name: lower case may change a name's length (İ)
+  const number = (name: string) => {
+    const lower = name.toLowerCase()
+    return lower.slice(stem.length, lower.length - ext.length)
+  }
+  const done = new Set(written.map((path) => path.toLowerCase()))
+  let names: string[]
+  try {
+    names = readdirSync(dir)
+  } catch {
+    // a folder that may be written but not listed: the pages are there all the same
+    return []
+  }
+  return names
+    .filter((name) => {
+      const lower = name.toLowerCase()
+      return (
+        lower.startsWith(stem) &&
+        lower.endsWith(ext) &&
         /^[1-9]\d*$/.test(number(name)) &&
-        !written.includes(join(dir, name)),
-    )
+        !done.has(join(dir, name).toLowerCase())
+      )
+    })
     .sort((a, b) => Number(number(a)) - Number(number(b)))
     .map((name) => join(dir, name))
 }

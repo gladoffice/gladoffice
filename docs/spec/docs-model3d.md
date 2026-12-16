@@ -230,6 +230,8 @@ Unit (`packages/docs-core/tests/model3d*.test.ts`):
 - `a 3D picture saves as a picture with its model and opens again with the same model and camera`
 - `a 3D picture is a plain picture to a reader that ignores the extension`
 - `a Word 3D model alone in its paragraph opens as a 3D picture`
+- `a Word 3D model beside text is saved back as received, with its GLB part and relationship`
+- `a Word-made model keeps its transform, lights and extension data through open and save`
 - `a 3D picture written by Docs passes the OOXML schema without the am3d content`
 - `a stale poster is written without am3d:raster and opens stale`
 - `a GLB a namespace-prefixed relationship names is kept when the body model opens`

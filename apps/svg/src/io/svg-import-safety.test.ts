@@ -78,6 +78,18 @@ describe('an imported SVG keeps no frame, script or remote load', () => {
     expect(all).not.toMatch(/x\.example|onload|onclick|onmouseover|javascript|script:|xml:base/i)
   })
 
+  it('an embedded label picture keeps its own picture but no srcset', () => {
+    const png = 'data:image/png;base64,iVBORw0KGgo='
+    const all = kept(
+      `<svg ${SVG}><foreignObject width="9" height="9"><div ${XHTML}>` +
+        `<img src="${png}" srcset="https://x.example/2x.png 2x, https://x.example/3x.png 3x" alt="logo"/>` +
+        `</div></foreignObject><image href="${png}" srcset="https://x.example/i.png 2x" width="1" height="1"/></svg>`,
+    )
+    expect(all).toContain(png)
+    expect(all).toContain('logo')
+    expect(all).not.toMatch(/x\.example|srcset/i)
+  })
+
   it('keeps fragments, embedded pictures, relative pictures and links', () => {
     const png = 'data:image/png;base64,iVBORw0KGgo='
     const all = kept(
@@ -102,6 +114,8 @@ describe('an imported SVG keeps no frame, script or remote load', () => {
       '<set attributeName="fill" to="javascript:alert(1)"/>',
       '<animate attributeName="fill" values="red;url(https://x.example/#p)"/>',
       '<animateMotion><mpath href="https://x.example/p.svg#p"/></animateMotion>',
+      '<set attributeName="src" to="https://x.example/p.png"/>',
+      '<animate attributeName="SRC" values="#a;https://x.example/q.png"/>',
     ]) {
       const all = kept(
         `<svg ${SVG}><a href="#a"><rect id="r" width="2" height="2"/>${animation}</a></svg>`,
@@ -219,6 +233,53 @@ describe('every animation the editor writes or reads still plays after import', 
       expect(after.keyframes, name).toBeGreaterThanOrEqual(Math.min(1, before.keyframes))
     },
   )
+})
+
+/** The `animation` each element of a saved SVG gets from CSS: its style or a matching rule. */
+function animationBindings(svg: string): Record<string, string> {
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml')
+  const css = [...doc.querySelectorAll('style')].map((style) => style.textContent ?? '').join('\n')
+  // the rules outside @keyframes blocks
+  const rules = [
+    ...css
+      .replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
+      .matchAll(/([^{}]+)\{([^{}]*)\}/g),
+  ].map(([, selector, body]) => ({ selector: selector!.trim(), body: body! }))
+  const declared = (body: string) => /(?:^|;)\s*animation(?:-name)?\s*:\s*([^;]+)/.exec(body)?.[1]
+  const out: Record<string, string> = {}
+  for (const element of doc.querySelectorAll('[id]')) {
+    const inline = declared(element.getAttribute('style') ?? '')
+    const ruled = rules.find((rule) => element.matches(rule.selector) && declared(rule.body))
+    const value = inline ?? (ruled && declared(ruled.body))
+    if (value) out[element.id] = value.trim()
+  }
+  return out
+}
+
+describe('an SVG animated by its own CSS saves with its animation', () => {
+  // the importer writes the rules' declarations onto the elements as attributes, and
+  // `animation` is no presentation attribute: browsers ignore it, so the saved drawing
+  // stands still (TODO.md, SVG editor: CSS animation bindings lost on save)
+  it.fails('every element keeps its CSS animation binding after open and save', () => {
+    const svg =
+      `<svg ${SVG} width="200" height="100"><style>` +
+      `@keyframes spin { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }` +
+      `@keyframes blink { 0% { opacity: 1 } 50% { opacity: 0 } 100% { opacity: 1 } }` +
+      `#a { animation: spin 2s linear infinite }` +
+      `.b { animation: blink 1s ease-in-out infinite }</style>` +
+      `<rect id="a" width="40" height="40"/>` +
+      `<circle class="b" id="c1" cx="100" cy="50" r="10"/><circle class="b" id="c2" cx="150" cy="50" r="10"/>` +
+      `<path id="p" d="M0 0 L10 10" style="animation: blink 3s 0.5s infinite"/></svg>`
+    expect(animationBindings(svg)).toEqual({
+      a: 'spin 2s linear infinite',
+      c1: 'blink 1s ease-in-out infinite',
+      c2: 'blink 1s ease-in-out infinite',
+      p: 'blink 3s 0.5s infinite',
+    })
+    const saved = serializeSvgFile(readSvgFile(svg, 'spinner.svg').project)
+    expect(animationOf(saved).keyframes).toBeGreaterThanOrEqual(2)
+    expect(animationBindings(saved)).toEqual(animationBindings(svg))
+  })
 })
 
 describe('the copy measured on import carries no kept metadata', () => {

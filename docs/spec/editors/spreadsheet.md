@@ -48,8 +48,9 @@ Part of [editors.md](../editors.md).
   `styles_without_cell_styles_are_refused`,
   `colors_outside_the_importers_tables_are_refused`, `empty_comment_runs_are_refused`,
   `browser_rejects_underdeclared_decompression_and_empty_archives`; (unit,
-  `apps/sheets/tests/archive-source.test.ts`) `the first part read brings the small
-parts along`, `whole-part reads above the engine's allocation limit are refused`.
+  `apps/sheets/tests/sidecar-session-recovery.test.ts`) `reopens the workbook after a crash
+and reapplies its edits`; (unit, `apps/sheets/tests/archive-source.test.ts`) `the first
+part read brings the small parts along`, `whole-part reads above the engine's allocation limit are refused`.
 - **Excel dates:** Workbook `date1904` applies to date-producing functions and date
   components in live recalculation; negative durations and rounded zero display in
   1904 mode. `YEARFRAC` drops time components and basis 1 uses Excel's actual/actual
@@ -930,7 +931,10 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       Acceptance: `delimited-save labels follow every loaded language and keep the chosen format`.
     - Acceptance: `single-sheet plain values need no delimited warning`,
       `formulas, another sheet and styles need a delimited warning`,
-      `non-value workbook features need a delimited warning`,
+      `non-value workbook features need a delimited warning`, (on the live workbook,
+      `apps/sheets/tests/delimited-save-live.test.ts`) `a note added to a plain sheet needs
+a delimited warning` and the same for conditional formatting, a validation rule and a
+      filter,
       `CSV and TSV saves keep their identity and use the text exporter`,
       `choosing xlsx captures a workbook and cancelling writes nothing`,
       `delimited recovery captures preserve workbook features as xlsx`,
@@ -1617,7 +1621,17 @@ workspace control waits for the full load` (`apps/sheets/tests/control-hooks.tes
     `that reorders the sheets reads the package strictly and refuses it`.
   - **A refused workbook is never saved in place (owner decision, 2026-12-05).** When the
     canonical reader refuses a save, the file on disk stays as it was and Save As is
-    offered instead. `mc:AlternateContent`, OLE objects, form controls and `legacyDrawing`
+    offered instead: the editor marks the failure as refused (`SaveRefusedError`, from the
+    `NonCanonicalPart` text, which is all that crosses the engine worker), and the shell's
+    "Could not save" notice of a Save (not a Save As, not a recovery copy) carries a Save As
+    action. Every workbook format (xlsx, xlsm, .gladsheet, ods, xls) is written from the same
+    edit of the original package, so a Save As in one of them refuses the same way while the
+    edit needs that part; what writes is CSV, TSV or JSON (the active sheet's values), or a
+    copy the user re-saves from Excel, as the message says. Tests:
+    `apps/sheets/tests/save-refused.test.ts` › `a save the canonical reader refuses is marked as refused`;
+    `apps/web/tests/save-cancellation.test.ts` › `a refused save crosses the frame as refused`;
+    `apps/web/tests/save-state.test.ts` › `a refused save keeps the file and its notice offers Save As`.
+    `mc:AlternateContent`, OLE objects, form controls and `legacyDrawing`
     markup the writers do not model are kept as written in every save that goes through.
   - **Relationships:** every relationship, the package's `officeDocument` one included,
     is resolved through the same tokenizer and one resolver (`relationshipTargets`), and

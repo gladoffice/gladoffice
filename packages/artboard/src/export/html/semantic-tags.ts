@@ -7,6 +7,7 @@ import type { CanvasElement, GroupElement, Page, TextElement } from '../../types
 import { elementsIn, headingLevels, pageBands } from './semantic-headings'
 import { retag } from './semantic'
 import { semanticDate } from './semantic-date'
+import { figureParts, type FigureParts } from './figure-parts'
 
 export { headingLevels } from './semantic-headings'
 
@@ -177,26 +178,6 @@ const paragraphClass: Partial<Record<NonNullable<CanvasElement['role']>, string>
   'role-title': 'person__role',
   price: 'price',
   footer: 'site-footer__text',
-}
-
-interface FigureParts {
-  kind: 'quote' | 'figure'
-  main: CanvasElement
-  caption: TextElement
-}
-
-function figureParts(children: CanvasElement[]): FigureParts | undefined {
-  const quote = children.find((child) => child.role === 'quote')
-  const credited = children.find(
-    (child): child is TextElement =>
-      isText(child) && (child.role === 'attribution' || child.role === 'name'),
-  )
-  if (quote && credited) return { kind: 'quote', main: quote, caption: credited }
-  const pictures = children.filter((child) => child.role === 'picture' && !child.deco)
-  const caption = children.find(
-    (child): child is TextElement => isText(child) && child.role === 'caption',
-  )
-  if (pictures.length === 1 && caption) return { kind: 'figure', main: pictures[0]!, caption }
 }
 
 /** Retag the final page DOM. Existing layout boxes, link targets and positions stay in place. */

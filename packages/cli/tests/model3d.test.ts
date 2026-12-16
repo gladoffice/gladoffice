@@ -234,6 +234,47 @@ describe('scene command', () => {
     })
   })
 
+  it('model3d apply refuses a scene of a newer format and writes nothing', async () => {
+    const dir = tempDir()
+    await cli(['model3d', 'create', '--out', 'room.glb', '--ops', writeOps(dir, FIRST)], dir)
+    const bytes = readFileSync(join(dir, 'room.glb'))
+    const marker = '"format":"glad-scene3d","schema":1'
+    const at = bytes.indexOf(marker, 0, 'latin1')
+    expect(at).toBeGreaterThan(0)
+    // same length, so the GLB's chunk sizes stay right
+    bytes.write('9', at + marker.length - 1, 'latin1')
+    writeFileSync(join(dir, 'future.glb'), bytes)
+    const applied = await cli(
+      ['model3d', 'apply', 'future.glb', '--ops', writeOps(dir, [{ op: 'remove', id: 'sun' }])],
+      dir,
+    )
+    expect(applied.code).not.toBe(0)
+    expect(applied.json()).toMatchObject({
+      code: 'newer_format',
+      detail: { format: 'glad-scene3d', file_schema: 9, app_schema: 1 },
+    })
+    expect(readFileSync(join(dir, 'future.glb')).equals(bytes)).toBe(true)
+  })
+
+  it('model3d apply on a file that is not GLB needs a .glb --out and leaves the file as it was', async () => {
+    const dir = tempDir()
+    const obj = join(dir, 'tri.obj')
+    writeFileSync(obj, 'o tri\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n')
+    const before = readFileSync(obj)
+    const ops = writeOps(dir, [{ op: 'scene', background: '#203040' }])
+    const inPlace = await cli(['model3d', 'apply', 'tri.obj', '--ops', ops], dir)
+    expect(inPlace.code).not.toBe(0)
+    expect(inPlace.json().message).toContain('a scene is saved as .glb')
+    expect(readFileSync(obj).equals(before)).toBe(true)
+    const asObj = await cli(['model3d', 'apply', 'tri.obj', '--ops', ops, '--out', 'b.obj'], dir)
+    expect(asObj.code).not.toBe(0)
+    expect(existsSync(join(dir, 'b.obj'))).toBe(false)
+    const out = await cli(['model3d', 'apply', 'tri.obj', '--ops', ops, '--out', 'b.glb'], dir)
+    expect(out.code, out.stdout).toBe(0)
+    expect(readFileSync(obj).equals(before)).toBe(true)
+    expect(readFileSync(join(dir, 'b.glb')).subarray(0, 4).toString('latin1')).toBe('glTF')
+  })
+
   it('model3d check lists the findings in the shared check envelope', async () => {
     const dir = tempDir()
     await cli(

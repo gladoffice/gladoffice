@@ -232,8 +232,6 @@ export default defineConfig(({ command }) => ({
         editor: resolve(appRoot, 'editor.html'),
         // Code & Text's HTML → Word (src/html2docx-host.ts)
         html2docx: resolve(appRoot, 'html2docx.html'),
-        // the desktop app's quick bar window (src/quickbar/; docs/spec/desktop.md)
-        quickbar: resolve(appRoot, 'quickbar.html'),
       },
       output: {
         // A library split into dozens of tiny shared chunks costs a request each (docs/spec/

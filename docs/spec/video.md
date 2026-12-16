@@ -1350,9 +1350,9 @@ and every data URL become files of the zip`, `the export holds nothing active an
 outside address`.
 - **Import** (File › Open and drop of `.html`/`.zip` that holds a
   `[data-composition-id]` root; `export/hyperframes/read.ts`): the composition is laid
-  out in a sandboxed, script-less frame (no `allow-scripts`, CSP `default-src 'none'` plus
-  inline style and the file's own media as blobs; remote URLs are never loaded), and read
-  into one scene:
+  out on a sandboxed page of the content origin where nothing of the file runs (scripts
+  only by our hash, CSP `default-src 'none'` plus inline style and the file's own media as
+  `data:` and `blob:` URLs; remote URLs are never loaded), and read into one scene:
   - the root's size and duration; each clip's box, time and track order;
   - text clips as text elements (font, size, weight, colour, alignment from computed
     style), `img` as pictures, `video`/`audio` as media elements or audio clips with
@@ -1395,12 +1395,16 @@ outside address`.
     (architecture.md, Outside content: sandboxed `allow-scripts` only, so an opaque origin;
     its policy runs nothing but our measuring script, by hash, and loads only `data:` and
     `blob:`), and sends it `{ html, name, notes }` once the page says it is ready. The page
-    takes it only from its parent and only from the app's origins, lays the page out in a
-    frame of its own that is `sandbox="allow-same-origin"` without `allow-scripts` (nothing
-    of the file can run: no script, no handler, no `javascript:` address; the same opaque
-    origin as the page, so our script there can read the computed styles and boxes), with
-    the CSP `default-src 'none'` as the first element of its head, so whatever the cleaning
-    missed (a CSS escape inside `url()`, `image-set()`) loads nothing either. It measures
+    takes it only from its parent and only from the app's origins, and writes the cleaned
+    page as its own document (`document.open`/`write`), with the CSP `default-src 'none'`
+    as the first element of its head. Nothing of the file can run: the page's own policy
+    (its response header, which the written document keeps) runs scripts only by our hash
+    and allows no inline handler or `javascript:` address, so a script or handler the
+    cleaning missed is refused; whatever else the cleaning missed (a CSS escape inside
+    `url()`, `image-set()`, a font) loads nothing either. Not a frame of the page: the page
+    is sandboxed without `allow-same-origin`, and a frame inherits its sandbox, so even a
+    `sandbox="allow-same-origin"` frame would get an opaque origin of its own that our
+    measuring script could not read (spec corrected to the code, 2026-12-16). It measures
     every element (the same values as before: boxes, computed text style, colours, CSS
     animations and `@keyframes`, clip times, media lengths) and answers its parent with
     `{ type: 'gladoffice-measured', measured }` or `{ type: 'gladoffice-measured', error }`:
@@ -1425,10 +1429,15 @@ frame's answer is taken`, `a scripted composition keeps its static layout and no
 script`; `export/hyperframes/measure-protocol.test.ts`: `a measured composition from the
 content origin is checked field by field`, `a request the measuring page takes is a
 cleaned page, a name and notes`; `export/hyperframes/measure.test.ts`: `the measuring page
-lays the composition out in a script-less frame of its own and removes it`;
+lays the composition out in its own document and runs none of its scripts` (jsdom: what is
+    read and sent; it runs no script, so the real-browser test below shows nothing runs);
     `apps/web/tests/usercontent.test.ts`: `the measuring page runs only its measuring script
 and answers only its parent`; Chromium `e2e/web/hyperframes.spec.ts`: `a composition zip
-is measured on the content origin and its elements land where it placed them`.
+is measured on the content origin and its elements land where it placed them`, `the
+measuring page runs nothing of an uncleaned composition and loads nothing the cleaning
+missed` (an uncleaned page with a script, inline handlers, `image-set()`, an escaped
+    `url()` and an outside font, sent to the measuring page directly: the parent hears only
+    the page's ready and measured messages, and no request leaves the two origins).
   - In the editor: a video document's Uploads panel has **Import HyperFrames
     composition** (at its end, under "For developers": section 4), and a composition dropped on it imports too; the scene is added after
     the last scene, fitted to the document's size, its sounds moved to the scene's start.

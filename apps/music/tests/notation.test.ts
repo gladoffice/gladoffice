@@ -14,7 +14,7 @@ import { MARGIN } from '../src/layout'
 import { layoutScore } from '../src/full-score'
 import { drawSystem, staveNotes, type SystemSpec } from '../src/notation'
 import { REST_INK } from '../src/notation-notes'
-import { fromNote } from '../src/staff-events'
+import { fromNote, overlaps } from '../src/staff-events'
 
 beforeAll(() => {
   const metrics = (text: string) => ({
@@ -221,6 +221,27 @@ describe('music notation', () => {
     expect(r3! - r1!).toBeGreaterThanOrEqual((REST_INK.q[0] + REST_INK.q[1]) * space)
     const { staff, mid } = drawn([n(72, 4), n(null, 4), n(72, 2)])
     expect(staff.events[1]!.heads[0]).toBeCloseTo(mid, 5)
+  })
+
+  it('draws both rests of two voices stemmed one way that rest together', () => {
+    const v3 = [n(null, 4, { voice: 3 }), n(69, 4, { voice: 3 }), n(69, 2, { voice: 3 })]
+    const { svg } = draw(system([n(null, 4), n(72, 4), n(72, 2), ...v3]))
+    const rests = (v: number) =>
+      [...svg.querySelectorAll(`[data-voice="${v}"] .vf-stavenote`)].filter((note) =>
+        note.querySelector('.vf-notehead text')?.textContent?.match(/[-]/),
+      )
+    expect(rests(1)).toHaveLength(1)
+    expect(rests(3)).toHaveLength(1)
+  })
+
+  it('a rest after a quintuplet does not meet the note that ended on its beat', () => {
+    // five sixteenths in four from tick 48 end at 95.99999999999999 in the voice's timing
+    let start = 48
+    for (let i = 0; i < 5; i++) start += (12 * 4) / 5
+    const rest = { start, ticks: 48 }
+    expect(rest.start).not.toBe(96)
+    expect(overlaps(rest, { start: 0, ticks: 96 })).toBe(false)
+    expect(overlaps(rest, { start: 0, ticks: 97 })).toBe(true)
   })
 
   it('anchors a tie at the noteheads it joins, on the side away from the stems', () => {

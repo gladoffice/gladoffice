@@ -239,6 +239,39 @@ describe('further adjustments', () => {
     expect(adjustmentDef('hslRanges')!.psd).toBeUndefined()
   })
 
+  it('PSD writes temperature and tint and HSL by colour as their result on a pixel layer', async () => {
+    const red = [200, 40, 40, 255]
+    const base = { name: 'Base', visible: true, opacity: 1, pixels: solid(2, 1, red) }
+    const adjustment = (id: string, change: Values) => ({
+      name: id,
+      visible: true,
+      // PSD keeps opacity in 8 bits: 153 / 255 exactly
+      opacity: 0.6,
+      kind: 'adjustment' as const,
+      pixels: solid(0, 0, []),
+      adjustment: { id, values: { ...adjustmentDef(id)!.defaults(), ...change } },
+    })
+    const warm = adjustment('temperatureTint', { temperature: 100 })
+    const hsl = adjustment('hslRanges', { reds: { hue: 120, saturation: 0, lightness: 0 } })
+    const { forPsd } = await import('../src/layers/psd')
+    const written = await forPsd([base, warm, hsl], 2, 1)
+    const back = decodePsd(encodePsd(written, 2, 1, solid(2, 1, red)))
+    expect(back.layers.map((l) => [l.name, l.kind, l.adjustment, l.opacity])).toEqual([
+      ['Base', undefined, undefined, 1],
+      ['temperatureTint', undefined, undefined, 0.6],
+      ['hslRanges', undefined, undefined, 0.6],
+    ])
+    // each pixel layer holds what was under it, adjusted
+    const warmed = run('temperatureTint', red, { temperature: 100 })
+    expect([...back.layers[1]!.pixels.data.subarray(0, 4)]).toEqual(warmed)
+    const under = [0, 1, 2].map((i) => Math.round(red[i]! * 0.4 + warmed[i]! * 0.6))
+    const turned = run('hslRanges', [...under, 255], { reds: { hue: 120 } })
+    const got = [...back.layers[2]!.pixels.data.subarray(0, 4)]
+    for (const i of [0, 1, 2])
+      expect(Math.abs(got[i]! - turned[i]!), `channel ${i}`).toBeLessThan(4)
+    expect(got[1]).toBeGreaterThan(got[0]!)
+  })
+
   it('the new adjustments are Image menu rows and image_apply ops', async () => {
     const { $ } = mountEditor({ packs: [adjust] })
     await clickMenu($, 'image')

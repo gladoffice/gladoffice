@@ -52,6 +52,20 @@ function streams(bytes: Uint8Array): string {
 const PNG_1X1 =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 
+// a real 2 × 1 baseline JPEG
+const JPEG_2X1 =
+  'data:image/jpeg;base64,' +
+  '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4' +
+  'UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2Nj' +
+  'Y2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAABAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcI' +
+  'CQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRol' +
+  'JicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ip' +
+  'qrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAA' +
+  'AAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLR' +
+  'ChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaX' +
+  'mJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEA' +
+  'PwDHooorhPqD/9k='
+
 describe('exportPdf', () => {
   it('the page is the artboard in points', async () => {
     const { bytes } = await exportPdf(projectOf([]))
@@ -169,8 +183,37 @@ describe('exportPdf', () => {
     const result = await exportPdf(projectOf([text]), {
       text: { outlines: new Map([['t', 'M0 0 L10 0 L10 -10 Z']]) },
     })
-    expect(streams(result.bytes)).not.toMatch(/Helvetica/)
+    const content = streams(result.bytes)
+    expect(content).not.toMatch(/Helvetica/)
     expect(result.notices).toEqual([])
+    // an empty page would pass the two checks above: the outline is painted in the text's fill
+    const paint = /0\.0\d+ 0\.2\d* 0\.3\d+ rg\n([\s\S]*?)\nf\n/.exec(content)
+    expect(paint, 'the outline is filled in #123456').not.toBeNull()
+    expect(paint![1]).toMatch(/^0 0 m\n/m)
+    expect(paint![1]).toMatch(/ 10 0 c\n/)
+    expect(paint![1]).toMatch(/ 10 -10 c\n/)
+  })
+
+  it('PNG and JPEG pictures are fitted as xMidYMid meet', async () => {
+    const png = createImage({ id: 'p', href: PNG_1X1, width: 20, height: 10 })
+    const jpeg = createImage({ id: 'j', href: JPEG_2X1, width: 20, height: 20 })
+    const stretched = createImage({
+      id: 's',
+      href: JPEG_2X1,
+      width: 30,
+      height: 30,
+      attrs: { preserveAspectRatio: 'none' },
+    })
+    const result = await exportPdf(projectOf([png, jpeg, stretched]))
+    expect(result.notices).toEqual([])
+    const content = streams(result.bytes)
+    expect(content).toMatch(/\/Filter\s*\/DCTDecode/)
+    // the matrices of the picture space (y-down, rows top-down): 1 × 1 in 20 × 10 is a
+    // centred 10 × 10, 2 × 1 in 20 × 20 a centred 20 × 10, and "none" fills the frame
+    expect(content).toMatch(/\n10 0 0 -10 5 10 cm\n/)
+    expect(content).toMatch(/\n20 0 0 -10 0 15 cm\n/)
+    expect(content).toMatch(/\n30 0 0 -30 0 30 cm\n/)
+    expect(content.match(/\/GoI-?\d* Do/g)).toHaveLength(3)
   })
 
   it('kept markup and other pictures are left out with a notice', async () => {

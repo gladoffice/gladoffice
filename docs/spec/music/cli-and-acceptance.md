@@ -51,7 +51,9 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
   output's extension. The summary counts "1 page", "2 pages". A render never deletes
   files: page files of the same family (`<stem>-<n>.png`, n a whole number) that this
   render did not write, left by an earlier and longer render, are named in a
-  `stale_pages` warning instead (not with `--page`, which writes `--out` alone).
+  `stale_pages` warning instead (not with `--page`, which writes `--out` alone). Names
+  match without case, as on Windows and macOS; a folder that may be written but not listed
+  names none, and the render still succeeds.
 - **Library search, words.** The query is every word after `search`, quoted or not
   (`music search bach minuet` asks for both words, as `"bach minuet"` does).
 - **Library search, human mode.** Without `--json`, `music search` prints the pieces as a

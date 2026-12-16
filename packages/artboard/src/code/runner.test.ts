@@ -119,6 +119,30 @@ describe('the code runner', () => {
     await expect(runner.render(2)).rejects.toThrow()
   })
 
+  it('the watchdog gives the page and setup 15 s and every frame 5 s', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    cleanup.push(() => vi.useRealTimers())
+    const quiet = framed()
+    let stopped = false
+    quiet.runner.ready.catch(() => (stopped = true))
+    await vi.advanceTimersByTimeAsync(14_999)
+    expect(stopped).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(stopped).toBe(true)
+    expect(quiet.errors).toEqual(['The code stopped responding'])
+
+    const slow = framed()
+    slow.play(() => {})
+    await slow.runner.ready
+    let late = false
+    slow.runner.render(1).catch(() => (late = true))
+    await vi.advanceTimersByTimeAsync(4_999)
+    expect(late).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(late).toBe(true)
+    expect(slow.frame.getAttribute('src')).toBe('about:blank')
+  })
+
   it('a page that never loads or a setup that never ends times out and stops the frame', async () => {
     // never loads: no ready from the page
     const quiet = framed({ startTimeout: 30 })

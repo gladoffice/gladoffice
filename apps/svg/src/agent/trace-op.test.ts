@@ -113,12 +113,14 @@ describe('traceImage', () => {
       ],
       strict: true,
     }
-    expect(asked).toEqual([{ preset: 'lineart', ...settings, palette }])
+    // decimals reach the tracer too: it rounds its curves before they come back
+    expect(asked).toEqual([{ preset: 'lineart', ...settings, palette, decimals: 0 }])
     // the settings win over the preset's, the others stay the preset's
     expect(requestSettings(asked[0]!, () => DEFAULTS)).toEqual({
       ...presetSettings('lineart'),
       ...settings,
       palette,
+      decimals: 0,
     })
     // decimals round the inserted paths, as the dialog's Advanced › decimals does
     const paths = Object.values(r.project.nodes).filter((node) => node.type === 'path')

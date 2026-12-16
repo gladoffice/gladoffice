@@ -355,6 +355,28 @@ describe('gladoffice pdf read and apply', () => {
     expect((await cli(['pdf', 'read', plain])).json().detail.fields).toBeUndefined()
   })
 
+  it('pdf read lists a password field without its value', async () => {
+    const pdf = await PDFDocument.create()
+    const page = pdf.addPage([612, 792])
+    const form = pdf.getForm()
+    const pin = form.createTextField('Pin')
+    pin.setText('secret-pin-4711')
+    pin.enablePassword()
+    pin.addToPage(page, { x: 72, y: 700, width: 200, height: 20 })
+    const user = form.createTextField('User')
+    user.setText('ada')
+    user.addToPage(page, { x: 72, y: 650, width: 200, height: 20 })
+    const path = join(tempDir(), 'password.pdf')
+    writeFileSync(path, await pdf.save())
+    const r = await cli(['pdf', 'read', path])
+    expect(r.code).toBe(0)
+    const list: Field[] = r.json().detail.fields
+    expect(byName(list, 'User').value).toBe('ada')
+    expect(byName(list, 'Pin')).toBeDefined()
+    expect(byName(list, 'Pin').value).toBeUndefined()
+    expect(r.stdout).not.toContain('secret-pin-4711')
+  })
+
   it('pdf read says why a page has no text: a form or a scan', async () => {
     const pdf = await formPdf(tempDir())
     const { detail, summary } = (await cli(['pdf', 'read', pdf])).json()
@@ -574,6 +596,32 @@ describe('gladoffice pdf read and apply', () => {
     expect(again.code).toBe(2)
     expect(again.json().code).toBe('output_exists')
     expect((await cli(['pdf', 'apply', pdf, '--ops', split, '--force'])).code).toBe(0)
+  })
+
+  it('pdf apply refuses a split when one part exists, leaving it as it was and writing no other part', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'three.pdf'), ['One', 'Two', 'Three'])
+    const split = ops(dir, [
+      {
+        op: 'pdf_pages_split',
+        ranges: [
+          { first: 1, last: 1 },
+          { first: 2, last: 3 },
+        ],
+      },
+    ])
+    const existing = join(dir, 'three-2-3.pdf')
+    const edited = writeMinimalPdf(existing, ['My edited copy'])
+    const kept = readFileSync(edited)
+    const refused = await cli(['pdf', 'apply', pdf, '--ops', split])
+    expect(refused.code).toBe(2)
+    expect(refused.json().code).toBe('output_exists')
+    expect(readFileSync(existing)).toEqual(kept)
+    expect(existsSync(join(dir, 'three-1-1.pdf'))).toBe(false)
+    const forced = await cli(['pdf', 'apply', pdf, '--ops', split, '--force'])
+    expect(forced.code).toBe(0)
+    expect(await texts(existing)).toEqual(['Two', 'Three'])
+    expect(await texts(join(dir, 'three-1-1.pdf'))).toEqual(['One'])
   })
 
   it('pdf apply --dry-run validates the whole batch and writes nothing', async () => {

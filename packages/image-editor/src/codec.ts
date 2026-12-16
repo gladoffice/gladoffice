@@ -3,7 +3,7 @@
 // codecs; TIFF, PSD, animated GIF in and out and AVIF out in a worker started the first time
 // such a file opens or saves; HEIC on the page (it needs the browser's video decoder).
 import { sniffMagic } from '@gladoffice/platform/magic'
-import { fitScale } from './doc'
+import { fitScale, type PictureDoc } from './doc'
 import { animated } from './formats/animated'
 import { canvasEncode, drawnPixels } from './formats/canvas-codec'
 import type { SaveOptions } from './formats/save-options'
@@ -543,6 +543,44 @@ export async function encodeLayers(
               },
   )
   return new Blob([bytes.slice()], { type })
+}
+
+/**
+ * A Save's bytes (docs/spec/image-editor.md, Formats › Info): a PNG takes the picture's Info,
+ * the text chunks of the file it was opened from (`source`, a PNG by its bytes, whatever its
+ * type says) and its paper. A damaged text chunk in `source` refuses the save, said with
+ * `damaged`'s words when given. Here rather than in the tab, so its first open does not carry it.
+ */
+export async function saveBytes(
+  doc: Pick<PictureDoc, 'layers' | 'width' | 'height' | 'active' | 'paper' | 'info'>,
+  type: SaveType,
+  options: SaveOptions | undefined,
+  source: Uint8Array | undefined,
+  damaged?: (chunk: string) => string,
+): Promise<Uint8Array> {
+  const blob = await encodeLayers(
+    doc.layers,
+    doc.width,
+    doc.height,
+    type,
+    options,
+    doc.active,
+    doc.paper,
+  )
+  let bytes: Uint8Array = new Uint8Array(await blob.arrayBuffer())
+  if (type !== 'image/png') return bytes
+  if (doc.info || source) {
+    const { withPngInfo, PngTextError } = await import('./formats/png-info')
+    try {
+      bytes = withPngInfo(bytes, doc.info, source)
+    } catch (error) {
+      if (!(error instanceof PngTextError) || !damaged) throw error
+      throw new Error(damaged(error.keyword ?? error.chunk), { cause: error })
+    }
+  }
+  if (doc.paper !== 'smooth' || source)
+    bytes = (await import('./formats/png-info')).withPngPaper(bytes, doc.paper)
+  return bytes
 }
 
 /** the layers with the one at `active` marked as the active layer */

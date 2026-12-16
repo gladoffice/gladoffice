@@ -697,6 +697,50 @@ describe('Standard MIDI File interchange', () => {
     full(result.doc)
   })
 
+  it('music MIDI pairs repeated same-key ons with offs in arrival order', () => {
+    // a key struck again before its off, as a DAW or a pedalled take writes it: the first
+    // off closes the first strike, so the second strike keeps its own, later release
+    const { doc, report } = importMidi(
+      smf(
+        [
+          [
+            { at: 0, data: [0x90, 60, 100] },
+            { at: 480, data: [0x90, 60, 50] },
+            { at: 960, data: [0x80, 60, 0] },
+            { at: 1920, data: [0x80, 60, 0] },
+          ],
+        ],
+        0,
+      ),
+    )
+    // last-in pairing would give the first strike 4 beats and the second 1
+    expect(played(doc)).toEqual([
+      { start: 0, dur: 2, pitch: 60 },
+      { start: 1, dur: 3, pitch: 60 },
+    ])
+    expect(report.some((r) => /unmatched note off|has no off/.test(r.what))).toBe(false)
+    full(doc)
+  })
+
+  it('music MIDI writes offs before ons at equal times', () => {
+    // a repeated key: its off and the next on share a tick, and a synthesizer that read the
+    // on first would cut the new note at once
+    const doc = score([{ notes: { p: [n(60, 4), n(60, 4), n(62, 4), n(62, 4)] } }])
+    const notes = readWire(exportMidi(doc).bytes)
+      .tracks[1]!.filter((e) => [0x80, 0x90].includes(e.status & 0xf0))
+      .map((e) => [e.at, (e.status & 0xf0) === 0x90 ? 'on' : 'off', e.data[0]])
+    expect(notes).toEqual([
+      [0, 'on', 60],
+      [480, 'off', 60],
+      [480, 'on', 60],
+      [960, 'off', 60],
+      [960, 'on', 62],
+      [1440, 'off', 62],
+      [1440, 'on', 62],
+      [1920, 'off', 62],
+    ])
+  })
+
   it('music MIDI retains the longer overlap and keeps chord velocities', () => {
     const { doc, report } = importMidi(
       smf(

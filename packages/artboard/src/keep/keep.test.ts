@@ -4,13 +4,17 @@ import { describe, expect, it } from 'vitest'
 import type { ElementRole, PageRole } from '../roles'
 import type {
   CanvasElement,
+  ChartElement,
   GroupElement,
   ImageElement,
+  MediaElement,
   Page,
+  TableElement,
   TextElement,
   TextParagraph,
 } from '../types'
 import { createImage, createShape, createText } from '../utils/factory'
+import { createTable } from '../utils/table'
 import { keepContent } from './apply'
 import { pageContent } from './content'
 import { coverCrop, gridPlaces } from './fill'
@@ -787,6 +791,177 @@ describe('keeping content', () => {
       ['text', 'Harbour Logistics · Quarterly review', 1001],
     ])
     expect(texts(p).find((t) => t.text.startsWith('Volume'))!.footer).toBeUndefined()
+  })
+
+  const tableOf = () => {
+    const t = createTable({ rows: 2, cols: 2, x: 200, y: 300, width: 800, height: 200 })
+    t.rows[0]!.cells[0]!.text = 'Region'
+    t.rows[1]!.cells[1]!.text = '12.5'
+    return t
+  }
+  const chartOf = (): ChartElement => ({
+    id: 'chart1',
+    type: 'chart',
+    x: 200,
+    y: 300,
+    width: 900,
+    height: 500,
+    rotation: 0,
+    opacity: 1,
+    animation: fade,
+    chart: {
+      type: 'column',
+      categories: ['Q1', 'Q2'],
+      series: [{ name: 'Revenue', values: [3, 5] }],
+      legend: 'bottom',
+    },
+  })
+  const videoOf = (): MediaElement => ({
+    id: 'video1',
+    type: 'media',
+    kind: 'video',
+    src: 'data:video/mp4;base64,AAAA',
+    mimeType: 'video/mp4',
+    x: 200,
+    y: 300,
+    width: 640,
+    height: 360,
+    rotation: 0,
+    opacity: 1,
+  })
+  const titled = (title: string, obj: CanvasElement) =>
+    page([
+      text(undefined, title, { placeholder: 'title', x: 140, y: 60, width: 1640, height: 200 }),
+      obj,
+    ])
+  const objects = (p: Page) =>
+    p.elements.filter((e) => ['table', 'chart', 'media'].includes(e.type))
+
+  it('a table, chart or video takes a picture slot’s box when the template has no slot of its own, kept whole', () => {
+    const source = deck([
+      titled('Figures', tableOf()),
+      titled('Trend', chartOf()),
+      titled('Tour', videoOf()),
+    ])
+    const tpl = template()
+    // the template animates its picture: a chart keeps its own animation, not the slot's
+    tpl.pages[2]!.elements[0]!.animation = zoomIn
+    const result = keepContent(source, tpl, { measurer })
+    expect(result.chosen).toEqual([2, 2, 2])
+    expect(result.placed).toBe(0)
+    const [table, chart, video] = result.pages.map((p) => {
+      const found = objects(p)
+      expect(found).toHaveLength(1)
+      // the template's sample picture goes: the object took its frame
+      expect(p.elements.some((e) => e.type === 'image')).toBe(false)
+      return found[0]!
+    })
+    for (const el of [table!, chart!, video!])
+      expect([el.x, el.y, el.width, el.height]).toEqual([960, 0, 960, 1080])
+    const t = table as TableElement
+    expect(t.rows.map((r) => r.cells.map((c) => c.text))).toEqual([
+      ['Region', ''],
+      ['', '12.5'],
+    ])
+    expect(t.columns.reduce((a, b) => a + b, 0)).toBeCloseTo(960)
+    expect((chart as ChartElement).chart).toEqual(chartOf().chart)
+    expect(chart!.animation).toEqual(fade)
+    expect((video as MediaElement).src).toBe('data:video/mp4;base64,AAAA')
+    expect((video as MediaElement).kind).toBe('video')
+    expect(video!.animation).toBeUndefined()
+  })
+
+  it('a table, chart or video takes a slot of its own role', () => {
+    const tpl = template()
+    const chartSlot: ChartElement = {
+      ...chartOf(),
+      id: 'sample-chart',
+      role: 'chart',
+      x: 120,
+      y: 240,
+      width: 1680,
+      height: 700,
+      chart: { ...chartOf().chart, series: [{ name: 'Sample', values: [1, 1] }] },
+    }
+    delete chartSlot.animation
+    tpl.pages.push(
+      page([
+        text('title', 'Sample chart title', { x: 120, y: 80, width: 1680, height: 100 }),
+        chartSlot,
+      ]),
+    )
+    const result = keepContent(deck([titled('Trend', chartOf())]), tpl, { measurer })
+    expect(result.chosen).toEqual([3])
+    const charts = result.pages[0]!.elements.filter((e): e is ChartElement => e.type === 'chart')
+    expect(charts).toHaveLength(1)
+    expect([charts[0]!.x, charts[0]!.y, charts[0]!.width, charts[0]!.height]).toEqual([
+      120, 240, 1680, 700,
+    ])
+    expect(charts[0]!.chart.series).toEqual([{ name: 'Revenue', values: [3, 5] }])
+  })
+
+  it('a table, chart or video with no slot stays at its own size and place', () => {
+    // a template without a picture page has no frame for them
+    const tpl = template()
+    tpl.pages.pop()
+    const source = deck([
+      titled('Figures', tableOf()),
+      titled('Trend', chartOf()),
+      titled('Tour', videoOf()),
+    ])
+    const result = keepContent(source, tpl, { measurer })
+    expect(result.placed).toBe(3)
+    const kept = result.pages.map((p) => objects(p))
+    expect(kept.map((els) => els.length)).toEqual([1, 1, 1])
+    const [[table], [chart], [video]] = kept
+    expect([table!.x, table!.y, table!.width, table!.height]).toEqual([200, 300, 800, 200])
+    expect((table as TableElement).rows[1]!.cells[1]!.text).toBe('12.5')
+    expect([chart!.width, chart!.height]).toEqual([900, 500])
+    expect((chart as ChartElement).chart).toEqual(chartOf().chart)
+    expect([video!.width, video!.height, (video as MediaElement).src]).toEqual([
+      640,
+      360,
+      'data:video/mp4;base64,AAAA',
+    ])
+  })
+
+  it('Notes, Advance Slide timing, comments, hidden state, name and the page id stay with the page on Apply to every slide', () => {
+    const source = threeSlides()
+    const comment = {
+      id: 'c1',
+      author: 'Ana',
+      text: 'Check the figures',
+      at: '2026-12-01T10:00:00Z',
+      x: 100,
+      y: 100,
+    }
+    Object.assign(source.pages[1]!, {
+      notes: 'Pause here',
+      advanceAfter: 4000,
+      comments: [comment],
+      hidden: true,
+      name: 'Highlights slide',
+    })
+    Object.assign(source.pages[2]!, { advanceAfter: 0 })
+    const tpl = template()
+    // the template's own timing and names never reach the deck
+    for (const p of tpl.pages)
+      Object.assign(p, { advanceAfter: 9000, name: 'Sample page', hidden: true, comments: [] })
+    const result = keepContent(source, tpl, { measurer })
+    const [title, content, pic] = result.pages
+    expect(result.pages.map((p) => p.id)).toEqual(source.pages.map((p) => p.id))
+    expect(content!.notes).toBe('Pause here')
+    expect(content!.advanceAfter).toBe(4000)
+    expect(content!.comments).toEqual([comment])
+    expect(content!.hidden).toBe(true)
+    expect(content!.name).toBe('Highlights slide')
+    expect(pic!.advanceAfter).toBe(0)
+    for (const p of [title!, pic!]) {
+      expect(p.hidden).toBeUndefined()
+      expect(p.name).toBeUndefined()
+      expect(p.comments).toBeUndefined()
+    }
+    expect(title!.advanceAfter).toBeUndefined()
   })
 
   it('redesigns one page only', () => {

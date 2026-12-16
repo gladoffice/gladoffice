@@ -115,6 +115,23 @@ describe('mcp tool parameters', () => {
     ])
   })
 
+  it('convert and render run code only with run_code: true', () => {
+    const tools = resolveTools(defaultRegistry())
+    for (const [name, base] of [
+      ['convert', { file: 'a.glad', to: 'mp4' }],
+      ['render', { file: 'a.glad', out: 'shots' }],
+    ] as const) {
+      const tool = tools.find((t) => t.name === name)!
+      expect(prop(name, 'run_code'), name).toMatchObject({ type: 'boolean' })
+      expect(buildArgv(tool, { ...base, run_code: true }).argv, name).toContain('--run-code')
+      for (const off of [{}, { run_code: false }])
+        expect(
+          buildArgv(tool, { ...base, ...off }).argv.some((a) => a.includes('run-code')),
+          name,
+        ).toBe(false)
+    }
+  })
+
   it('convert takes an image quality as an integer and a video quality by name', () => {
     expect(prop('convert', 'quality')).toMatchObject({ type: 'integer', minimum: 1, maximum: 100 })
     expect(prop('convert', 'video_quality')?.enum).toEqual(['medium', 'high', 'very-high'])

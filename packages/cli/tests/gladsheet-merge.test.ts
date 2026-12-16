@@ -384,6 +384,15 @@ const SCENARIOS: Scenario[] = [
   S('s26', [cfA], [cfB], [cfA, cfB], 'may'),
   S('s27', [dvA], [dvB], [dvA, dvB], 'may'),
   S('s28', [note], [link], [note, link], 'may'),
+  // a chart on one branch and a value outside its range on the other: the merged chart is the
+  // one the edits in sequence give (its series, title and cache are content)
+  S(
+    's30',
+    [chart('Orders', 'E3:G20', 'A chart', 'K3')],
+    [sc('Summary', 'D12', 5)],
+    [chart('Orders', 'E3:G20', 'A chart', 'K3'), sc('Summary', 'D12', 5)],
+    'clean',
+  ),
 ]
 
 const git = (cwd: string, args: string[]) =>
@@ -407,12 +416,17 @@ const git = (cwd: string, args: string[]) =>
  * What a merge must get right, compared with the two edits made in sequence: every sheet's
  * text with the row ids left out (new rows get new ids), and the sheet's order key and xlsx
  * part name (two sheets added on two branches may tie; the decoder allocates the part names),
- * and the defined names. Layout marks are not content.
+ * and the defined names, and the charts and drawings kept as parts (gladsheet.md: no silent
+ * corruption without an issue), compared as a set since each branch numbers its own new parts.
+ * Layout marks are not content.
  */
 function content(files: GladsheetFiles): Map<string, string> {
   const out = new Map<string, string>()
+  const parts = new Map<string, string[]>()
   for (const [path, bytes] of files) {
     if (path === 'names.txt') out.set(path, strFromU8(bytes))
+    const visual = /^parts\/xl\/(charts|drawings)\/[^/]+\.xml$/.exec(path)
+    if (visual) parts.set(visual[1]!, [...(parts.get(visual[1]!) ?? []), strFromU8(bytes)])
     if (!path.endsWith('.gst')) continue
     const text = strFromU8(bytes)
       .replace(/^row \S+/gm, 'row')
@@ -420,6 +434,7 @@ function content(files: GladsheetFiles): Map<string, string> {
       .replace(/^(#sheet .*?) part=\S+/m, '$1')
     out.set(/^#sheet name=("(?:[^"\\]|\\.)*"|\S+)/m.exec(text)?.[1] ?? path, text)
   }
+  for (const [kind, texts] of parts) out.set(kind, texts.sort().join('\n'))
   return out
 }
 

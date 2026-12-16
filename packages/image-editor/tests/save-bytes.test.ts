@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: Apache-2.0
+// A Save's bytes (docs/spec/image-editor.md, Formats › Info): `codec.saveBytes`, which the
+// tab's capture loads with the codec rather than carrying it in its first open (Budgets).
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
+import { saveBytes } from '../src/codec'
+import { PictureDoc } from '../src/doc'
+import { PngTextError, readPngInfo, readPngPaper } from '../src/formats/png-info'
+import { solid } from './harness'
+
+const encoded = encodePng(2, 2, new Uint8Array(16).fill(0))
+
+beforeEach(() => {
+  vi.stubGlobal(
+    'ImageData',
+    class {
+      constructor(
+        public data: Uint8ClampedArray,
+        public width: number,
+        public height: number,
+      ) {}
+    },
+  )
+  // the canvas writes a real PNG, or a JPEG's three bytes
+  vi.stubGlobal(
+    'OffscreenCanvas',
+    class {
+      getContext() {
+        return { putImageData() {}, fillRect() {}, drawImage() {} }
+      }
+      async convertToBlob(options?: { type?: string }) {
+        const type = options?.type ?? 'image/png'
+        return new Blob([type === 'image/png' ? encoded.slice() : new Uint8Array([1, 2, 3])], {
+          type,
+        })
+      }
+    },
+  )
+})
+afterEach(() => vi.unstubAllGlobals())
+
+const picture = () => new PictureDoc(2, 2, solid(2, 2, [0, 0, 0, 255]))
+
+describe('saveBytes', () => {
+  it("a PNG takes the picture's Info, the opened file's text chunks and its paper", async () => {
+    const doc = picture()
+    doc.info = { title: 'Harbour' }
+    doc.paper = 'xuan'
+    const software = pngChunk('tEXt', new TextEncoder().encode('Software\0Recorder'))
+    const opened = concat([encoded.subarray(0, 33), software, encoded.subarray(33)])
+    const bytes = await saveBytes(doc, 'image/png', undefined, opened)
+    expect(readPngInfo(bytes)).toEqual({ title: 'Harbour' })
+    expect(readPngPaper(bytes)).toBe('xuan')
+    expect(Buffer.from(bytes).includes(Buffer.from(software))).toBe(true)
+  })
+
+  it('a damaged text chunk of the opened file refuses the save in the words given', async () => {
+    const title = pngChunk('tEXt', new TextEncoder().encode('Title\0Harbour'))
+    const opened = concat([encoded.subarray(0, 33), title, encoded.subarray(33)])
+    opened[33 + title.length - 1]! ^= 1
+    const error = await saveBytes(
+      picture(),
+      'image/png',
+      undefined,
+      opened,
+      (chunk) => `bad ${chunk}`,
+    ).then(
+      () => null,
+      (e: Error) => e,
+    )
+    expect(error?.message).toBe('bad Title')
+    expect(error?.cause).toBeInstanceOf(PngTextError)
+    // without words, the reader's own error
+    await expect(saveBytes(picture(), 'image/png', undefined, opened)).rejects.toThrow(PngTextError)
+  })
+
+  it('a plain PNG and a JPEG are the bytes the encoder wrote', async () => {
+    expect(await saveBytes(picture(), 'image/png', undefined, undefined)).toEqual(encoded)
+    expect(await saveBytes(picture(), 'image/jpeg', undefined, encoded)).toEqual(
+      new Uint8Array([1, 2, 3]),
+    )
+  })
+})

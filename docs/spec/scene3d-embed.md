@@ -337,6 +337,9 @@ PowerPoint (`packages/pptx-artboard/tests/model3d-element.test.ts`):
 - `an exported 3D model imports back with the same camera`
 - `an imported 3D model with a turned camera saves its block again with the new camera`
 - `an imported 3D model exports its PowerPoint parts back`
+- `a model without a poster is written with a transparent 1 × 1 PNG and named in the notice`
+- `a deleted imported 3D model takes its GLB, picture and relationships out of the saved deck`
+- `an imported 3D model given a new model and poster saves them onto the original`
 
 Without the 3D switch (`packages/artboard/src/fly-through/model/switch.test.ts`):
 `the 3D model element and the 3D model fly-through are offered in Slides with FEATURE_3D off`,

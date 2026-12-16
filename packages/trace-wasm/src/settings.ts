@@ -81,6 +81,7 @@ export type TraceRequest = { preset: TracePreset } & Partial<
     | 'gradients'
     | 'quality'
     | 'palette'
+    | 'decimals'
   > & { ignoreBackground: 'off' | 'color' }
 >
 export const TRACE_PRESETS: readonly TracePreset[] = [

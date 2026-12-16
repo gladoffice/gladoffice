@@ -640,7 +640,8 @@
       "defined": "apps/pdf/src/app/components/ribbon/tabs/",
       "tests": [
         "e2e/web/pdf-forms.spec.ts › pdf forms fill, export and flatten",
-        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields"
+        "apps/pdf/tests/app/pdf-agent-form-fields.test.ts › PDF agent edits, deletes, resets and flattens fields",
+        "apps/pdf/tests/engine/forms-flatten.test.ts › flatten keeps the drawn values of checked boxes, a chosen radio button and chosen combo and list items"
       ],
       "status": "covered"
     },
@@ -1773,7 +1774,9 @@
       "defined": "apps/pdf/src/app/stores/uiStore.ts",
       "tests": [
         "apps/pdf/tests/app/svelte-remaining-dialogs.test.ts › PDF batch dialog reorders files and exports processed PDFs",
-        "e2e/web/pdf-advanced-tools.spec.ts › pdf batch exports sequential Bates files and a report"
+        "e2e/web/pdf-advanced-tools.spec.ts › pdf batch exports sequential Bates files and a report",
+        "apps/pdf/tests/engine/batch.test.ts › batch watermarks, flattens and compresses every file of the archive",
+        "apps/pdf/tests/engine/batch.test.ts › batch refuses an empty or over-long watermark per file and more than five steps"
       ],
       "status": "covered"
     },
@@ -1996,7 +1999,8 @@
       "defined": "apps/pdf/src/app/stores/uiStore.ts",
       "tests": [
         "e2e/web/pdf-password.spec.ts › pdf password protection survives save",
-        "apps/pdf/tests/app/protectActions.test.ts › protects a document with permissions"
+        "apps/pdf/tests/app/protectActions.test.ts › protects a document with permissions",
+        "apps/pdf/tests/engine/protect.test.ts › password protection encrypts with AES-256"
       ],
       "status": "covered"
     },
@@ -2040,7 +2044,9 @@
       "defined": "apps/pdf/src/app/stores/uiStore.ts",
       "tests": [
         "e2e/web/pdf-edit.spec.ts › redaction removes content",
-        "apps/pdf/tests/engine/protect.test.ts › can rasterise the redacted pages"
+        "apps/pdf/tests/engine/protect.test.ts › can rasterise the redacted pages",
+        "apps/pdf/tests/engine/redaction-images.test.ts › redaction applies true content removal: a picture under the mark keeps no recoverable pixels in the saved file",
+        "apps/pdf/tests/engine/redaction-images.test.ts › redaction of part of a picture removes only the pixels under the mark"
       ],
       "status": "covered"
     },
@@ -2051,7 +2057,8 @@
       "defined": "apps/pdf/src/app/stores/uiStore.ts",
       "tests": [
         "e2e/web/pdf-convert.spec.ts › pdf images convert to a new file, export and print",
-        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF image dialog exports the chosen page at the selected resolution"
+        "apps/pdf/tests/app/svelte-dialogs.test.ts › PDF image dialog exports the chosen page at the selected resolution",
+        "apps/pdf/tests/engine/convert.test.ts › PDF to images writes every page as a PNG of its own content, in page order"
       ],
       "status": "covered"
     },
@@ -3469,6 +3476,7 @@
       "defined": "apps/pdf/src/app/ai/",
       "tests": [
         "apps/pdf/tests/app/pdf-agent-redaction-area.test.ts › PDF agent redacts areas through the redaction commands in one history entry",
+        "apps/pdf/tests/app/pdf-agent-redaction-area.test.ts › PDF agent redacts rectangles on any pages, at most 50, in one history entry",
         "apps/pdf/tests/app/pdf-agent-redaction-area.test.ts › PDF agent area redaction refuses pending marks and a signed source"
       ],
       "status": "covered"
@@ -4993,7 +5001,8 @@
       "surface": "cli-op",
       "defined": "apps/pdf/src/headless/catalog.ts",
       "tests": [
-        "packages/cli/tests/pdf-apply.test.ts › pdf apply splits by ranges into files next to the output and leaves the source alone"
+        "packages/cli/tests/pdf-apply.test.ts › pdf apply splits by ranges into files next to the output and leaves the source alone",
+        "packages/cli/tests/pdf-apply.test.ts › pdf apply refuses a split when one part exists, leaving it as it was and writing no other part"
       ],
       "status": "covered"
     },
@@ -5208,7 +5217,8 @@
       "surface": "cli and MCP",
       "defined": "apps/pdf/src/headless/apply.ts",
       "tests": [
-        "apps/pdf/tests/engine/headless-file-ops.test.ts › pdf apply compresses with the given JPEG encoder and keeps a PDF that would not shrink"
+        "apps/pdf/tests/engine/headless-file-ops.test.ts › pdf apply compresses with the given JPEG encoder and keeps a PDF that would not shrink",
+        "packages/cli/tests/pdf-compress-jpeg.test.ts › pdf apply re-encodes a resampled image as JPEG that still shows the picture"
       ],
       "status": "covered"
     }

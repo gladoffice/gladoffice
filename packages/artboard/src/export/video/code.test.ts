@@ -4,15 +4,34 @@
 // the rest shows its poster. The runner is a fake here (the code page is the E2E's).
 import { describe, expect, it, vi } from 'vitest'
 
-const runner = vi.hoisted(() => ({ times: [] as number[], closed: 0 }))
+const runner = vi.hoisted(() => ({
+  times: [] as number[],
+  closed: 0,
+  /** the moments whose capture fails, as a script that throws or stops does */
+  failAt: new Set<number>(),
+  drawn: [] as (number | null | undefined)[],
+}))
 vi.mock('../../code/runner', () => ({
   startCode: () => ({
     capture: async (t: number) => {
       runner.times.push(t)
-      return { width: 8, height: 8, close: () => {} }
+      if (runner.failAt.has(t)) throw new Error('The code stopped responding')
+      return { width: 8, height: 8, t, close: () => {} }
     },
     close: () => runner.closed++,
   }),
+}))
+// the frame as the export would draw it: which moment of the code it shows, if any
+vi.mock('./draw', async (actual) => ({
+  ...(await actual<typeof import('./draw')>()),
+  drawFrame: (
+    _ctx: unknown,
+    scene: { page: number }[],
+    page: (i: number) => { clips?: Map<string, { t: number } | null> },
+  ) => {
+    const frame = page(scene[0]!.page).clips?.get('c')
+    runner.drawn.push(frame === undefined ? undefined : frame === null ? null : frame.t)
+  },
 }))
 
 import type { ArtboardDocument, CodeElement, ImageElement } from '../../types'
@@ -22,8 +41,9 @@ import { drawableDocument } from '../../media/unknown-appearance'
 import { planVideo, videoAt } from './plan'
 import { sampleAt } from './scene'
 import { splitLayers } from './split'
-import { openArtwork } from './layers'
+import { openArtwork, type CapturedPage } from './layers'
 import { codeToRun } from './code'
+import { runFrames, type PageSource } from './run'
 
 const POSTER = 'data:image/webp;base64,UklGRg=='
 
@@ -122,5 +142,46 @@ describe('code elements in the video export', () => {
     expect((untrusted as ImageElement).src).toBe(POSTER)
     // no poster: the stand-in box
     expect(old!.type).toBe('group')
+  })
+
+  it('a frame whose capture fails shows the poster and is noted', async () => {
+    const doc = videoOf(code('c', { poster: POSTER }))
+    const { run, page, meta } = await layersOf(doc)
+    const [clip] = await openArtwork(page, meta, 1, new Map(), run)
+    const plan = planVideo(doc, { pages: [0], perPage: 2000 })
+    const source: PageSource = {
+      page: async () => ({ meta, layers: [], clips: [clip!.clip] }) as unknown as CapturedPage,
+      sample: async () => null,
+      artwork: (_i, _id, ms) => clip!.draw(ms),
+      release() {},
+    }
+    const canvas = { width: 320, height: 180, getContext: () => ({}) } as unknown as OffscreenCanvas
+    const sink = {
+      add: async () => {},
+      finish: async () => ({ blob: new Blob(), ext: 'webm' }),
+      cancel: async () => {},
+    }
+    const notes: string[] = []
+    runner.failAt = new Set([0.5])
+    runner.drawn = []
+    try {
+      await runFrames(
+        { plan, fps: 4, width: 320, height: 180, placements: [] },
+        source,
+        canvas,
+        sink,
+        {
+          onProgress() {},
+          onNote: (n) => notes.push(n),
+        },
+      )
+    } finally {
+      runner.failAt = new Set()
+      clip!.close!()
+    }
+    // the failed moment has no frame of its own (the poster in the page's picture shows), and
+    // the next one is drawn again rather than the previous frame held
+    expect(runner.drawn.slice(0, 4)).toEqual([0, 0.25, null, 0.75])
+    expect(notes).toContain('code-not-run')
   })
 })

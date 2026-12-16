@@ -9,6 +9,11 @@ import { exportPptx, importPptx } from '../src/index'
 const pts = (values: (string | number)[]) =>
   `<cx:lvl ptCount="${values.length}">${values.map((v, i) => `<cx:pt idx="${i}">${v}</cx:pt>`).join('')}</cx:lvl>`
 
+const rects = (svg: string) =>
+  [...svg.matchAll(/<rect [^>]*y="([-\d.]+)"[^>]*height="([\d.]+)"[^>]*fill="([^"]+)"/g)].map(
+    (m) => ({ y: Number(m[1]), height: Number(m[2]), fill: m[3] }),
+  )
+
 function chartEx(opts: {
   layout: string
   cats?: (string | number)[][]
@@ -76,6 +81,87 @@ describe('chartex charts the renderer lacks are drawn here', () => {
     expect(svg).toContain('100%')
     // largest first
     expect(svg.indexOf('>B<')).toBeLessThan(svg.indexOf('>C<'))
+  })
+
+  it('a waterfall bar starts where the running total stands; a subtotal restarts from zero', () => {
+    const svg = chartExSvg(
+      parseChartEx(
+        chartEx({
+          layout: 'waterfall',
+          cats: [['Start', 'Up', 'Down', 'Mid', 'Up2']],
+          values: [[100, 30, -20, 110, 15]],
+          layoutPr: '<cx:layoutPr><cx:subtotals><cx:idx val="3"/></cx:subtotals></cx:layoutPr>',
+        }),
+      )!,
+      600,
+      400,
+    )
+    const bars = rects(svg)
+    // the first bar runs from 0 to 100, which fixes the scale
+    const zero = bars[0]!.y + bars[0]!.height
+    const unit = bars[0]!.height / 100
+    const span = bars.map((b) => [(zero - b.y - b.height) / unit, (zero - b.y) / unit])
+    const want = [
+      [0, 100],
+      [100, 130],
+      [110, 130],
+      [0, 110],
+      [110, 125],
+    ]
+    span.forEach(([from, to], i) => {
+      expect(from, `bar ${i} from`).toBeCloseTo(want[i]![0]!, 0)
+      expect(to, `bar ${i} to`).toBeCloseTo(want[i]![1]!, 0)
+    })
+    expect(bars.map((b) => b.fill)).toEqual(['#4472C4', '#4472C4', '#ED7D31', '#A5A5A5', '#4472C4'])
+  })
+
+  it('a histogram counts each value in its right-closed bin', () => {
+    const svg = chartExSvg(
+      parseChartEx(
+        chartEx({
+          layout: 'clusteredColumn',
+          values: [[1, 2, 2, 3, 3, 3, 4, 4, 5, 9]],
+          layoutPr:
+            '<cx:layoutPr><cx:binning intervalClosed="r"><cx:binCount val="4"/></cx:binning></cx:layoutPr>',
+        }),
+      )!,
+      600,
+      400,
+    )
+    const heights = rects(svg).map((b) => b.height)
+    const unit = heights[0]! / 6
+    expect(heights.map((h) => Math.round(h / unit))).toEqual([6, 3, 0, 1])
+    for (const bin of ['[1, 3]', '(3, 5]', '(5, 7]', '(7, 9]']) expect(svg).toContain(`>${bin}<`)
+  })
+
+  it('a Pareto sorts its bars and its line climbs by the cumulative share', () => {
+    const svg = chartExSvg(
+      parseChartEx(
+        chartEx({
+          layout: 'clusteredColumn',
+          cats: [['A', 'B', 'C']],
+          values: [[5, 20, 10]],
+          extraSeries:
+            '<cx:series layoutId="paretoLine" ownerIdx="0"><cx:axisId val="2"/></cx:series>',
+        }),
+      )!,
+      600,
+      400,
+    )
+    const heights = rects(svg).map((b) => b.height)
+    expect(heights[1]! / heights[0]!).toBeCloseTo(10 / 20, 2)
+    expect(heights[2]! / heights[0]!).toBeCloseTo(5 / 20, 2)
+    // the percentage axis: 0 % at the bottom of the plot, 100 % at its top
+    const at = (p: string) => Number(new RegExp(`y="([\\d.]+)"[^>]*>${p}<`).exec(svg)![1])
+    const plotH = at('0%') - at('100%')
+    const bottom = rects(svg)[0]!.y + heights[0]!
+    const points = /<polyline points="([^"]+)"/
+      .exec(svg)![1]!
+      .split(' ')
+      .map((p) => (bottom - Number(p.split(',')[1])) / plotH)
+    expect(points[0]).toBeCloseTo(20 / 35, 2)
+    expect(points[1]).toBeCloseTo(30 / 35, 2)
+    expect(points[2]).toBeCloseTo(1, 2)
   })
 
   it('a box and whisker draws quartiles, whiskers and outliers per series', () => {

@@ -13,6 +13,7 @@ import {
   pluginProperties,
 } from '../../tools/corpus/citation-fields.mjs'
 import { closeActive, dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+import { clipboardCarriesHtml } from './helpers/clipboard'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
@@ -110,4 +111,67 @@ test('Zotero, EndNote, Mendeley and Citavi citations open, stay editable and sav
   for (const { before, result, typed } of CITATIONS)
     await expect(reopened).toContainText(`New ${before}${typed ?? result}`)
   await expect(reopened).not.toContainText('ADDIN')
+})
+
+test('a citation copied and pasted inside Docs keeps its code', async ({ page }, info) => {
+  test.skip(
+    !(await clipboardCarriesHtml(page)),
+    'this browser build drops text/html from its clipboard',
+  )
+  const source = Buffer.from(citationFixtureDocx())
+  const was = pluginData(source)
+  const zotero = was.fields.find((field) => citationKind(field.instr) === 'ZOTERO_ITEM')!
+  await dropFile(page, 'Citations.docx', source, DOCX)
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap').first()
+  await expect(content).toContainText('Closing paragraph.')
+  const editorState = () =>
+    content.evaluate((element) => {
+      const { state } = (
+        element as HTMLElement & {
+          editor: {
+            state: {
+              selection: {
+                empty: boolean
+                from: number
+                $from: { parent: { textContent: string }; parentOffset: number }
+              }
+            }
+          }
+        }
+      ).editor
+      const { $from } = state.selection
+      return {
+        empty: state.selection.empty,
+        text: $from.parent.textContent,
+        at: $from.parentOffset,
+      }
+    })
+  // the editor reads the selection on selectionchange, so copy only once it has it
+  await expect(async () => {
+    await content.locator('p').filter({ hasText: 'Zotero says' }).click()
+    await page.keyboard.press('Home')
+    await page.keyboard.press('Shift+End')
+    expect((await editorState()).empty).toBe(false)
+  }).toPass({ timeout: 20_000 })
+  await page.keyboard.press('ControlOrMeta+c')
+  await content.getByText('Closing paragraph.', { exact: true }).click()
+  await page.keyboard.press('End')
+  await expect
+    .poll(async () => {
+      const { text, at } = await editorState()
+      return text === 'Closing paragraph.' && at === text.length
+    })
+    .toBe(true)
+  await page.keyboard.press('ControlOrMeta+v')
+  await expect(content).toContainText('Closing paragraph.Zotero says (Doe, 2020) in the text.')
+
+  // a second citation of the same source: the code it had, the result it showed
+  const saved = pluginData((await saveDownload(page, info, 'citation-pasted.docx')).bytes)
+  expect(saved.fields.map((field) => field.code)).toEqual([
+    ...was.fields.map((field) => field.code),
+    zotero.code,
+  ])
+  expect(saved.fields.at(-1)?.result).toBe('(Doe, 2020)')
+  expect(saved.props).toEqual(was.props)
 })

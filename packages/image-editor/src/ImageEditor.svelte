@@ -312,7 +312,8 @@
   })
 
   /** the command search's adapter (docs/spec/command-search.md), loaded on use */
-  export const search = () => import('./editor/command-search').then((m) => m.source(ed))
+  export const search = async () =>
+    (await (await import('./editor/on-use')).commandSearch()).source(ed)
 
   /** runs a menu command by its id, as its menu row does (the tab's library button: libraryInsert) */
   export function command(id: string) {
@@ -527,7 +528,7 @@
        (docs/spec/image-editor.md, Budgets) -->
   {#if Popups}<Popups {ed} />{/if}
   {#if ed.shortcutsOpen}
-    {#await import('./ShortcutsDialog.svelte') then shortcuts}
+    {#await import('./editor/on-use').then((m) => m.shortcutsDialog()) then shortcuts}
       <shortcuts.default
         rows={ed.keyRows}
         t={ed.t}

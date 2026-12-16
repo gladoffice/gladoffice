@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { CodeElement } from '../types'
 import { createDocument } from '../utils/factory'
 import { codeSrc, codeText, runnable } from '../code/model'
-import { codeDigest, isTrusted } from '../code/trust.svelte'
+import { codeDigest, isTrusted, trustedCode, trustScript } from '../code/trust.svelte'
 import { editor } from '../store/editorStore.svelte'
 import { applyDesignOps, describeDesign } from './design-ops'
 import { MAX_SCRIPT } from './code-ops'
@@ -91,5 +91,31 @@ describe('code ops', () => {
     // the user reviews it and presses Run code first (code-layer.md, 4)
     expect(isTrusted(await codeDigest(codeSrc(SCRIPT)))).toBe(false)
     expect(editor.documentNow.pages[0]!.elements.some((el) => el.type === 'code')).toBe(true)
+  })
+
+  it('an agent replacing a trusted script leaves the new script untrusted', async () => {
+    const doc = createDocument({ width: 1000, height: 600 })
+    const added = run([{ op: 'addCode', page: 0, id: 'c', script: SCRIPT }], doc)
+    editor.loadDoc(added.doc)
+    // the user pressed Run code on the first script
+    await trustScript(added.code.src)
+    expect(await trustedCode(added.code)).toBe(true)
+    const agent = createArtboardAgentSurface()
+    await agent.beginRun({ runId: 'r', attachmentIds: [] })
+    const replaced = 'glad.render = () => glad.ctx.clearRect(0, 0, 9, 9)'
+    const reply = await agent.execute({
+      runId: 'r',
+      call: {
+        id: 'c',
+        name: 'design_apply',
+        input: { ops: [{ op: 'setCode', id: 'c', script: replaced }] },
+      },
+    })
+    await agent.endRun({ runId: 'r' })
+    expect(reply.ok && JSON.parse(reply.value.output)).toMatchObject({ applied: true })
+    const now = editor.documentNow.pages[0]!.elements[0] as CodeElement
+    expect(codeText(now.src)).toBe(replaced)
+    expect(await trustedCode(now)).toBe(false)
+    expect(isTrusted(await codeDigest(codeSrc(SCRIPT)))).toBe(true)
   })
 })

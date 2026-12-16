@@ -178,6 +178,50 @@ describe('semantic boxes and links', () => {
     expect(el('moon')!.querySelector('svg')).not.toBeNull()
   })
 
+  it('a hand-drawn, yarn or chalk line or outline exports as its drawn pieces, never a plain CSS rule or border', () => {
+    const els = [
+      createLine({
+        id: 'hand',
+        width: 400,
+        height: 2,
+        strokeWidth: 4,
+        stroke: '#aa0000',
+        strokeKind: 'hand-drawn',
+      }),
+      createLine({
+        id: 'yarn',
+        y: 100,
+        width: 400,
+        height: 2,
+        strokeWidth: 4,
+        stroke: '#00aa00',
+        strokeKind: 'yarn',
+      }),
+      createShape({
+        id: 'chalk',
+        y: 200,
+        shapeId: 'rect',
+        fill: '#f7f4ec',
+        stroke: '#0000aa',
+        strokeWidth: 4,
+        strokeKind: 'chalk',
+      }),
+    ]
+    const { el } = exported(site(els))
+    for (const [id, colour] of [
+      ['hand', '#aa0000'],
+      ['yarn', '#00aa00'],
+      ['chalk', '#0000aa'],
+    ] as const) {
+      const n = el(id)!
+      expect(n.querySelector('[data-line]'), id).toBeNull()
+      expect(n.style.border, id).toBe('')
+      // the drawn stroke is filled pieces in the stroke colour, as the canvas and the SVG
+      // export draw it
+      expect(n.querySelectorAll(`svg g[fill="${colour}"] > path`).length, id).toBeGreaterThan(0)
+    }
+  })
+
   it('a straight line exports as a div where the canvas draws it', () => {
     const rule = createLine({
       id: 'rule',

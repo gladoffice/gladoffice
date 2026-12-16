@@ -378,7 +378,11 @@ Preview starts only right after a press, and its end or a new page load refuses 
   Wayland included. `pathOf(file)` in the preload calls `webUtils.getPathForFile`; the main
   process grants that path, so a dropped file saves in place like an opened one. The page
   cannot forge it: a `File` it builds itself has no path, and the preload is the only way to
-  the IPC.
+  the IPC. The page asks for the path as it imports a dropped file (`platform.files.fromFile`
+  with the desktop's `handleOf`, `droppedFileHandle` in `packages/platform/src/desktop.ts`)
+  and opens the file from that path, as a picked one; a `File` without a path opens as a copy
+  that Save As places. Unit test: `packages/platform/tests/desktop.test.ts` ›
+  `a dropped file opens from its path, granted first, and saves back in place`.
 
 ### IPC calls
 
@@ -523,9 +527,12 @@ asked for while the window waits for a pending version asks nothing more`.
 ### The quick bar window
 
 The quick bar (desktop.md, Quick bar; `electron/quickbar.ts`) is a second `BrowserWindow` on
-`app://gladoffice/quickbar.html`, with the main window's web preferences (sandbox, context
+`app://gladoffice/?quickbar`, with the main window's web preferences (sandbox, context
 isolation, no Node) and the default session, so every rule above (origins, headers, the
-request guard, navigation, permissions, downloads) holds for it too. It is made on first use
+request guard, navigation, permissions, downloads) holds for it too. It is the shell's page:
+`main.ts` sees `?quickbar` before the shell starts and loads the bar instead. A page of its own
+would be a second build entry, which splits the shell's chunks and put the shell's initial
+JavaScript over its 150 KB (2026-12-15). It is made on first use
 and hidden by Esc; when the main window closes it is destroyed with it, so the app quits as
 before, and when the app runs for the bar alone, closing the bar quits it.
 
@@ -1141,7 +1148,8 @@ Beta looks at downloading the models on demand instead of shipping them.
   - `Open and Save As use the system dialogs and start in the remembered folder`
   - `a file dropped on Home opens and Save writes it in place` (a real file: Playwright sets
     it on a file input, so the `File` carries its path; the page receives it through a `drop`
-    event with that `File`, and the test checks the bytes on disk after Save)
+    event with that `File`, and the test checks the bytes on disk after Save, with no dialog;
+    `files.spec.ts`)
   - `a file named on the command line opens, and a second launch hands its file to the running window`
   - `a pending git version is made before the window closes`
   - `Version history turns on a git folder, Save with note makes a version, and its Preview shows the saved text`
