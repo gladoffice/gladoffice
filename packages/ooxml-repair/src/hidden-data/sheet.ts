@@ -87,9 +87,9 @@ const outsideStrings = (formula: string, change: (part: string) => string) =>
     .map((part, i) => (i % 2 ? part : change(part)))
     .join('')
 
-const REF =
-  '(?:\\$?[A-Za-z]{1,3}\\$?\\d+(?::\\$?[A-Za-z]{1,3}\\$?\\d+)?|\\$?[A-Za-z]{1,3}:\\$?[A-Za-z]{1,3}|\\$?\\d+:\\$?\\d+|#REF!|[A-Za-z_][\\w.]*)'
 const NAME = '[A-Za-z_À-￿][\\w.À-￿]*'
+/** a whole reference or name: `Hidden!FY2025_Total` is the name, never the cell FY2025 */
+const REF = `(?:\\$?[A-Za-z]{1,3}\\$?\\d+(?::\\$?[A-Za-z]{1,3}\\$?\\d+)?|\\$?[A-Za-z]{1,3}:\\$?[A-Za-z]{1,3}|\\$?\\d+:\\$?\\d+|#REF!|${NAME})(?![\\w.À-￿])`
 /** a sheet prefix, `Data!`, `'My data'!` or a 3-D one (`Jan:Mar!`, `'Jan 1:Mar 3'!`) */
 const SHEET_REF = new RegExp(`(^|[^\\w.'\\]])('(?:[^']|'')+'|${NAME}(?::${NAME})?)!${REF}`, 'g')
 

@@ -154,6 +154,31 @@ describe('Word', () => {
     expect(doc).toContain('Added row')
   })
 
+  it('a footnote whose reference was deleted or hidden goes with it', async () => {
+    const note = (id: string, body: string, type = '') =>
+      `<w:footnote${type} w:id="${id}"><w:p><w:r><w:t>${body}</w:t></w:r></w:p></w:footnote>`
+    const ref = (id: string) => `<w:r><w:footnoteReference w:id="${id}"/></w:r>`
+    const notes = (old: Uint8Array) =>
+      patch(old, {
+        'word/footnotes.xml': `${HEAD}<w:footnotes ${W}>${note('-1', '', ' w:type="separator"')}${note('1', 'SECRET-DELETED-NOTE')}${note('2', 'Kept note')}${note('3', 'SECRET-HIDDEN-NOTE')}</w:footnotes>`,
+        'word/_rels/document.xml.rels': addRels(rel('rId30', 'footnotes', 'footnotes.xml')),
+        '[Content_Types].xml': addTypes(
+          '<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>',
+        ),
+      })
+    const source = notes(
+      docxWith(
+        `<w:p><w:del ${DEL}>${ref('1').replace('<w:r>', '<w:r><w:delText>x</w:delText>')}</w:del>${ref('2')}</w:p>` +
+          `<w:p><w:r><w:rPr><w:vanish/></w:rPr><w:footnoteReference w:id="3"/></w:r><w:r><w:t>Seen</w:t></w:r></w:p>`,
+      ),
+    )
+    const out = await removeHiddenData(source, 'docx', ['revisions', 'hidden-text'])
+    expect(holding(out, 'SECRET-')).toEqual([])
+    const kept = text(out, 'word/footnotes.xml')!
+    expect(kept).toContain('Kept note')
+    expect(kept).toContain('w:type="separator"')
+  })
+
   it('breaking external links keeps a linked picture with its embedded copy', async () => {
     const source = hiddenDocx()
     const out = await removeHiddenData(source, 'docx', ['external-links'])
@@ -391,6 +416,15 @@ describe('Excel', () => {
     expect(sheet).toContain('<f>SUM(#REF!)</f>')
     expect(sheet).not.toMatch(/Jan|Mar/)
     expect(sheet).toContain('<f>SUM(Feb:Apr!A1)</f>')
+  })
+
+  it("a removed sheet's local name becomes #REF! whole", async () => {
+    const source = xlsx([
+      { name: 'Hidden', state: 'hidden', xml: rows('<c r="A1"><v>1</v></c>') },
+      { name: 'Report', xml: rows('<c r="A1"><f>Hidden!FY2025_Total*2+Hidden!Q1_Sales</f></c>') },
+    ])
+    const out = await removeHiddenData(source, 'xlsx', ['hidden-sheets'])
+    expect(text(out, 'xl/worksheets/sheet2.xml')).toContain('<f>#REF!*2+#REF!</f>')
   })
 
   it('cleared hidden cells lose their hyperlinks', async () => {
@@ -647,6 +681,41 @@ describe('every kind', () => {
     const tail = await cleanPicture('image1.bin', join(webp, [0]), 'bin', 'image/webp')
     expect(tail.items).toContain('word/media/image1.bin: Exif, XMP')
     expect(tail.after).toEqual(join(webpWith(), [0]))
+  })
+
+  it('Content Credentials (C2PA) are cut from JPEG and PNG, other JUMBF stays', async () => {
+    // APP11: CI "JP", box instance, sequence, then the box header; the label in the first only
+    const app11 = (instance: number, sequence: number, payload: string) => {
+      const body = [
+        0x4a,
+        0x50,
+        0,
+        instance,
+        0,
+        0,
+        0,
+        sequence,
+        0,
+        0,
+        0,
+        0,
+        ...strToU8('jumb'),
+        ...strToU8(payload),
+      ]
+      return Uint8Array.from([0xff, 0xeb, (body.length + 2) >> 8, (body.length + 2) & 255, ...body])
+    }
+    const photo = plainPhoto()
+    const credentials = [app11(1, 1, 'jumdc2pa Jane Doe camera'), app11(1, 2, 'Jane Doe part 2')]
+    const other = app11(2, 1, 'jumd hdr gain map')
+    const jpeg = join(photo.subarray(0, 2), ...credentials, other, photo.subarray(2))
+    const { items, after } = await cleanPicture('photo.jpg', jpeg, 'jpg', 'image/jpeg')
+    expect(items).toContain('word/media/photo.jpg: C2PA')
+    expect(latin(after)).not.toContain('Jane Doe')
+    expect(after).toEqual(join(photo.subarray(0, 2), other, photo.subarray(2)))
+    const png = pngWith(['caBX', 'c2pa Jane Doe'])
+    const cleaned = await cleanPicture('shot.png', png, 'png', 'image/png')
+    expect(cleaned.items).toContain('word/media/shot.png: C2PA')
+    expect(cleaned.after).toEqual(pngWith())
   })
 
   it('GIF comments and application data are cut, the animation loop stays', async () => {

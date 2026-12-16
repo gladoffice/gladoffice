@@ -45,8 +45,31 @@ function segments(b: Uint8Array): { list: Segment[]; scan: number } | null {
   return null
 }
 
-const kindOf = (b: Uint8Array, s: Segment): 'Exif' | 'XMP' | 'IPTC' | 'comment' | null => {
+const isJumbf = (b: Uint8Array, s: Segment) => s.marker === 0xeb && ascii(b, s.start + 4, 'JP')
+/** the JUMBF box instance an APP11 segment carries, the same in each segment of one box */
+const boxOf = (b: Uint8Array, s: Segment) => (b[s.start + 6]! << 8) | b[s.start + 7]!
+
+/**
+ * The box instances of a JPEG's Content Credentials (C2PA): APP11 JUMBF segments whose first
+ * segment labels its box `c2pa`; the box's other segments carry only the same instance.
+ */
+function c2paBoxes(b: Uint8Array, list: Segment[]): Set<number> {
+  const boxes = new Set<number>()
+  for (const s of list) {
+    if (!isJumbf(b, s)) continue
+    const head = b.subarray(s.start + 16, Math.min(s.end, s.start + 96))
+    if (String.fromCharCode(...head).includes('c2pa')) boxes.add(boxOf(b, s))
+  }
+  return boxes
+}
+
+const kindOf = (
+  b: Uint8Array,
+  s: Segment,
+  c2pa: Set<number> = new Set(),
+): 'Exif' | 'XMP' | 'IPTC' | 'comment' | 'C2PA' | null => {
   const body = s.start + 4
+  if (isJumbf(b, s) && c2pa.has(boxOf(b, s))) return 'C2PA'
   if (s.marker === 0xe1 && ascii(b, body, 'Exif\0')) return 'Exif'
   if (s.marker === 0xe1 && ascii(b, body, 'http://ns.adobe.com/x')) return 'XMP'
   if (s.marker === 0xed) return 'IPTC'
@@ -100,8 +123,9 @@ export function jpegMetadata(b: Uint8Array): JpegMetadata | null {
   if (!found) return null
   const kinds = new Set<string>()
   let orientation: number | undefined
+  const c2pa = c2paBoxes(b, found.list)
   for (const s of found.list) {
-    const kind = kindOf(b, s)
+    const kind = kindOf(b, s, c2pa)
     if (!kind) continue
     if (kind === 'Exif') {
       const exif = readExif(b, s)
@@ -112,7 +136,7 @@ export function jpegMetadata(b: Uint8Array): JpegMetadata | null {
     kinds.add(kind)
   }
   if (!kinds.size) return null
-  const order = ['Exif', 'GPS', 'XMP', 'IPTC', 'comment']
+  const order = ['Exif', 'GPS', 'XMP', 'IPTC', 'comment', 'C2PA']
   return { kinds: order.filter((k) => kinds.has(k)), orientation }
 }
 
@@ -180,8 +204,9 @@ export function stripJpegMetadata(b: Uint8Array): Uint8Array {
   if (!found || !meta) return b
   const pieces: Uint8Array[] = [b.subarray(0, 2)]
   let placed = false
+  const c2pa = c2paBoxes(b, found.list)
   for (const s of found.list) {
-    if (!kindOf(b, s)) {
+    if (!kindOf(b, s, c2pa)) {
       pieces.push(b.subarray(s.start, s.end))
       continue
     }

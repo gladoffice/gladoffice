@@ -108,6 +108,28 @@ function accept(root: El): void {
   for (const p of joins.reverse()) join(p)
 }
 
+/**
+ * A footnote or endnote whose every reference went with deleted or hidden text would keep its
+ * text in its part, unseen; it goes too. Word's separators (`w:type`) stay.
+ */
+function dropUnreferencedNotes(pkg: Pkg): void {
+  for (const kind of ['footnote', 'endnote']) {
+    const used = new Set(
+      roots(pkg, true)
+        .flatMap((r) => walk(r))
+        .filter((el) => el.name === `w:${kind}Reference`)
+        .map((el) => attr(el, 'w:id')),
+    )
+    for (const part of pkg.targets(pkg.main, `${kind}s`))
+      for (const note of named(pkg.xml(part), kind))
+        if (
+          !/^(separator|continuation)/.test(attr(note, 'w:type') ?? '') &&
+          !used.has(attr(note, 'w:id'))
+        )
+          removeEl(note)
+  }
+}
+
 export const wordRevisions: Handler = {
   inspect(pkg) {
     const list = revisions(pkg)
@@ -123,6 +145,7 @@ export const wordRevisions: Handler = {
   },
   remove(pkg) {
     for (const root of roots(pkg, true)) accept(root)
+    dropUnreferencedNotes(pkg)
   },
 }
 
@@ -181,6 +204,7 @@ export const hiddenText: Handler = {
       const content = children(p).filter((k) => k.name !== 'w:pPr')
       if (on(mark) && !content.length && nextElement(p)?.name === 'w:p') removeEl(p)
     }
+    dropUnreferencedNotes(pkg)
   },
 }
 
