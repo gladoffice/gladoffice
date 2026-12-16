@@ -547,51 +547,15 @@ describe("PDF's idle part", () => {
     }
   })
 
-  it('the shell modules the quick bar page shares stay in two chunks, by who loads them', () => {
-    // left to Rollup, the quick bar's entry split them into six chunks: the shell's initial
-    // JavaScript went over its 150 KB (155,573 B); in one chunk, Code's and Music's first opens
-    // loaded the shell's dictionary and went over their budgets
-    const chunks: Record<string, string[]> = {
-      'shell-core': [
-        'apps/web/src/language.ts',
-        'apps/web/src/protocol.ts',
-        'apps/web/src/shell-registry.ts',
-        'apps/web/src/save-format-label.ts',
-        'apps/web/src/settings/stored-keys.ts',
-        'apps/web/src/templates.ts',
-        'apps/web/src/page-editors.ts',
-        'apps/web/src/i18n/en.ts',
-        'apps/web/src/i18n/runtime.svelte.ts',
-      ],
-      'library-insert': [
-        'apps/web/src/agent-endpoint.ts',
-        'packages/platform/src/library-insert.ts',
-        'packages/ui/src/region-keys.ts',
-      ],
-    }
-    for (const [chunk, files] of Object.entries(chunks))
-      for (const file of files) {
-        expect(readFileSync(resolve(repo, file), 'utf8')).toBeTruthy()
-        expect(sharedLibraryChunk(`/repo/${file}`)).toBe(chunk)
-      }
-    // zod's switch must run before any editor module: never with shell-core, which imports the
-    // shell's dictionary; with the import-free site links, as before the quick bar
-    expect(sharedLibraryChunk('/repo/apps/web/src/zod-jitless.ts')).toBe('site-links')
-    for (const file of [
-      'apps/web/src/site-links.ts',
-      'apps/web/src/brand.ts',
-      'apps/web/src/offline-pref.ts',
-      'packages/platform/src/file-stem.ts',
-      'packages/platform/src/native-sheets-engines.ts',
-      'packages/platform/src/package-formats.ts',
-    ]) {
-      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('site-links')
-      // none imports anything, so the chunk takes nothing else in
-      expect(readFileSync(resolve(repo, file), 'utf8')).not.toMatch(/^import (?!type )/m)
-    }
+  it('the quick bar is the shell page with ?quickbar, never a build entry of its own', () => {
+    // as quickbar.html, a second entry split the shell's chunks: the shell's initial JavaScript
+    // went over its 150 KB (155,573 B)
+    const vite = readFileSync(resolve(repo, 'apps/web/vite.config.ts'), 'utf8')
+    expect(vite).not.toMatch(/quickbar/)
+    const main = readFileSync(resolve(repo, 'apps/web/src/main.ts'), 'utf8')
+    expect(main).toMatch(/has\('quickbar'\)\) \{\n\s+await import\('\.\/quickbar\/main'\)/)
     // the quick bar's recent files, the Region and the update checks: desktop only, so out of
     // the shell's entry, in a chunk only the shell's page imports
-    const main = readFileSync(resolve(repo, 'apps/web/src/main.ts'), 'utf8')
     expect(main).toMatch(/import\('\.\/lib\/desktop-startup'\)/)
     expect(main).not.toMatch(/onQuickBarOpenRecent|system_region|followUpdates/)
     expect(sharedLibraryChunk('/repo/apps/web/src/lib/desktop-startup.ts')).toBeUndefined()

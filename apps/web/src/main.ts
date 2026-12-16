@@ -78,6 +78,15 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { followMotionLevel } from '@gladoffice/platform/motion-level'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
 
+// The desktop quick bar's window loads this page as `?quickbar` (desktop.md, Quick bar and file
+// manager menus) and gets the bar, not the shell. One page, so the bar takes no chunks of its
+// own out of the shell's: as quickbar.html, a second entry, it put the shell's initial
+// JavaScript over its 150 KB. The await that never settles stops the shell's start below.
+if (new URLSearchParams(location.search).has('quickbar')) {
+  await import('./quickbar/main')
+  await new Promise<never>(() => {})
+}
+
 // the shared converter runner, owned by the shell before any editor iframe imports the converter
 pageRunner()
 // before anything awaits: Chromium offers its install prompt once, early

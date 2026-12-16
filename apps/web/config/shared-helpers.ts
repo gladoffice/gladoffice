@@ -608,21 +608,3 @@ export const oggOpus = /\/packages\/audio-core\/src\/encoders\/(?:encode|opus|re
  * and Audio's idle preload then fetched that chunk's video export imports (140 files, not 26).
  */
 export const audioFlac = /\/packages\/(?:audio|music)-core\/src\/flac\.ts$/
-
-/**
- * The shell's modules that the desktop quick bar's page (quickbar.html) imports too, in two
- * chunks by who else loads them. Left to Rollup, the quick bar's entry cut the shell's
- * `library-insert` chunk in three and took small chunks out of `state.svelte` and the entry:
- * six requests more and 2.6 KB Brotli more in the shell's initial JavaScript (155,573 B of
- * 153,600, 2026-12-15). None runs code at import; the quick bar loads the few it does not use.
- *
- * `library-insert`: the agent endpoint and the library insert, which Docs', Sheets', PDF's,
- * Code's and Music's first opens load too. `shell-core`: the shell's dictionary, the language,
- * the kind registry and the Save As type names, which Code and Music never load: with them
- * in one chunk, Code's and Music's first opens went over their budgets (1,680 ms of 1,650,
- * 2,456 of 2,390).
- */
-export const libraryInsert =
-  /\/(?:apps\/web\/src\/(?:agent-(?:endpoint|host-rpc|queue-rpc|view-rpc|writer-rpc)|capture-(?:editor|state)|focus-guard|rpc-shapes|stale-build)|packages\/(?:agent-core\/src\/images|platform\/src\/(?:agent-rpc|agent-surface|error-report|library-insert)|ui\/src\/region-keys))\.ts$/
-export const shellCore =
-  /\/(?:apps\/web\/src\/(?:file-kind|language|open-with-choices|protocol|shell-registry|template-counts|save-format-label|settings\/stored-keys|templates|page-editors|i18n\/(?:en|runtime\.svelte))|packages\/platform\/src\/(?:features|video-categories|zip-head))\.ts$/

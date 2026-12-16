@@ -101,7 +101,8 @@ export function startQuickBar(options: QuickBarOptions) {
       ready = true
       if (wanted) reveal(made)
     })
-    void made.loadURL(`${options.origin}/quickbar.html`).catch((error: unknown) => {
+    // the shell's page, which loads the bar for `?quickbar` (desktop-electron.md, The quick bar window)
+    void made.loadURL(`${options.origin}/?quickbar`).catch((error: unknown) => {
       console.error('GladOffice could not load the quick bar', error)
       made.destroy()
     })
