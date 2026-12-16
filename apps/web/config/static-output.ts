@@ -250,8 +250,9 @@ export function staticOutput(): Plugin {
         fontSites: fontsUrls ?? null,
         pictureSites: imagesUrls ?? null,
         sparse,
-        // tools/check-deploy.mjs refuses a build without it
-        denoise: denoiseShipped,
+        // tools/check-deploy.mjs refuses a build without it; a build with GLADOFFICE_MODELS_URL
+        // (the desktop and mobile apps') leaves the model's pieces out (asset-sites.ts)
+        denoise: denoiseShipped && !process.env.GLADOFFICE_MODELS_URL,
         feature3d,
         featureSvg,
         featureVideo,

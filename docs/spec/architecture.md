@@ -760,7 +760,8 @@ sitemaps of the style, Help and docs folders`).
   `node tools/check-deploy.mjs <site>` for its own folder. The guard refuses the app's
   `dist/` without `gladoffice-build.json`, one marked sparse (Sparse worktrees, below), one
   whose record does not say `"denoise": true` (built without the `denoise` pack, so without
-  the Alpha feature Smart Denoise: the build itself only warns, image-editor.md) and
+  the Alpha feature Smart Denoise: the build itself only warns, image-editor.md; or built
+  for the apps with `GLADOFFICE_MODELS_URL`, which leaves the model's pieces out) and
   one that fails `node tools/check-web-build.mjs`, which it runs on that `dist/`; a
   `dist-styles/`, `dist-help/` or `dist-docs/` that is missing, a `dist-styles/` or
   `dist-help/` built with `--local-assets`, a `dist-styles/` that still holds
