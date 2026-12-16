@@ -723,6 +723,8 @@ the tab closes); a file the browser cannot decode says so.
 - **Save As GIF options** (owner request, 2026-12-15): after the shell's type chooser, a
   small dialog asks the **Width** (240, 360, **480** or 720 px) and the **Frame rate** (10,
   12, **15** or 24 fps) with the shared Select, then Save or Cancel (Cancel writes nothing).
+  It is a modal `<dialog>` on the shared contract (`@gladoffice/ui/modal`): the width has
+  the first focus, Tab stays inside and Escape is Cancel wherever the focus is.
   A video narrower than the width keeps its own width: a GIF is never scaled up, and its
   height follows the aspect. The frames are taken every 1/fps s from the part's start to its
   end (`gifTimes`), identical neighbours merged into one longer frame. The dialog starts at
