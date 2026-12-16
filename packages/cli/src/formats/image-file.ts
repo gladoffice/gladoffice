@@ -21,6 +21,7 @@ import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
 import { avifWasmPath } from '../resources'
 import type { Decoded, LayerData } from '@gladoffice/image-editor/codec'
+import { animated } from '@gladoffice/image-editor/formats/animated'
 import { startOptions } from '@gladoffice/image-editor/formats/save-options'
 import type { PictureDoc } from '@gladoffice/image-editor/doc'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
@@ -83,6 +84,8 @@ interface LoadedPicture {
   bytes: Uint8Array
   /** opened scaled down to the editor's largest side */
   scaled?: true
+  /** an animation, of which only the first frame was opened: what it is ("an animated PNG") */
+  animation?: string
 }
 
 /** the picture at `path` as the editor's document: its layers (PSD) or one layer */
@@ -111,6 +114,8 @@ export async function loadPicture(
   let pixels: Pixels
   /** the paper a PSD was painted on (a PNG's is read with its Info below) */
   let paper: Decoded['paper']
+  const moving = animated(bytes)
+  let animation = moving && `an animated ${moving === 'image/png' ? 'PNG' : 'WebP'}`
   if (!PLAIN.has(format))
     pixels = await browser.decode(bytes, `${basename(path)} (${NAMES[format]})`)
   else
@@ -132,12 +137,7 @@ export async function loadPicture(
           true,
         )
         if (!gif) throw new Error('no frame')
-        if (gif.layers.length > 1)
-          ctx.warn({
-            code: 'animation_not_opened',
-            message: `${basename(path)} is an animated GIF of ${gif.layers.length} frames: only its first frame was opened (the command line opens no animation)`,
-            suggestion: 'open the animation in a GladOffice Image tab to edit its frames',
-          })
+        if (gif.layers.length > 1) animation = `an animated GIF of ${gif.layers.length} frames`
         pixels = gif.layers[0]!.pixels
       } else {
         const psd = (await import('@gladoffice/image-editor/formats/psd')).decodePsd(bytes)
@@ -158,6 +158,12 @@ export async function loadPicture(
         },
       )
     }
+  if (animation)
+    ctx.warn({
+      code: 'animation_not_opened',
+      message: `${basename(path)} is ${animation}: only its first frame was opened (the command line opens no animation)`,
+      suggestion: 'open the animation in a GladOffice Image tab to edit its frames',
+    })
   // larger than the editor's largest side: scaled down as the app opens it (src/doc.ts)
   const { width, height } = pixels
   if (fit && layers) {
@@ -190,7 +196,13 @@ export async function loadPicture(
   )
   // masks, blend modes, groups and adjustment layers composite (and merge) through the layer model, as in the app
   if (doc.advanced) (await import('@gladoffice/image-editor/layers/model')).install(doc)
-  return { doc, format, bytes, ...(pixels.width !== width ? { scaled: true as const } : {}) }
+  return {
+    doc,
+    format,
+    bytes,
+    ...(pixels.width !== width ? { scaled: true as const } : {}),
+    ...(animation ? { animation } : {}),
+  }
 }
 
 /** the app's save options as flags (src/formats/save-options.ts) */

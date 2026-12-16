@@ -203,7 +203,7 @@ async function apply(
     return { doc: new PictureDoc(1, 1, blank(1, 1)), format: wanted!, bytes: new Uint8Array() }
   }
   const source = creating ? new Uint8Array() : readInput(path)
-  const { doc, format, scaled } = await load()
+  const { doc, format, scaled, animation } = await load()
   const target = wanted ?? format
   const flags = saveFlags(args, target)
   // the Info is written into a PNG only (image-editor.md, Formats › Info): refused before
@@ -315,14 +315,19 @@ async function apply(
       detail,
       ...warned,
     })
-  // a batch of only reads (pickColor, autoEnhance's analyse): the file stays as it is (an
-  // animated GIF keeps its frames)
+  // a batch of only reads and selections (pickColor, autoEnhance's analyse, the select group),
+  // which no file keeps: the file stays as it is (an animation keeps its frames)
+  const selecting = new Set(imageOps().flatMap((d) => (d.group === 'select' ? [d.op] : [])))
   if (
     out === undefined &&
     ran.length &&
     ran.every((op) => {
       const o = op as { op?: unknown; analyse?: unknown }
-      return o.op === 'pickColor' || (o.op === 'autoEnhance' && o.analyse === true)
+      return (
+        o.op === 'pickColor' ||
+        (o.op === 'autoEnhance' && o.analyse === true) ||
+        selecting.has(String(o.op))
+      )
     })
   )
     return done({ summary: `read with ${applied} op(s), nothing written`, detail, ...warned })
@@ -347,6 +352,17 @@ async function apply(
       `${basename(path)} opened scaled down: give --out, so the file keeps its size`,
       undefined,
       { reason: 'invalid_argument', suggestion: 'add --out <file>' },
+    )
+  if (animation && !infoOnly && sameFile(output, path))
+    throw new CliError(
+      EXIT.usage,
+      `${basename(path)} is ${animation}: the command line opens only its first frame, so writing it back would drop the other frames`,
+      undefined,
+      {
+        reason: 'invalid_argument',
+        suggestion:
+          'add --out <other file> for the edited first frame, or edit the frames in a GladOffice Image tab',
+      },
     )
   await writeChecked(
     output,
