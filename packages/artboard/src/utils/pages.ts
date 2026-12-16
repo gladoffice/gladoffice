@@ -83,7 +83,7 @@ export function remapPageLinks(
         el.type === 'text'
           ? [el.paragraphs]
           : el.type === 'table'
-            ? el.cells.map((c) => c.paragraphs)
+            ? el.rows.flatMap((row) => row.cells.map((c) => c.paragraphs))
             : []
       for (const run of texts.flatMap((ps) => ps ?? []).flatMap((para) => para.runs)) {
         const to = run.href?.startsWith('page:') ? idMap.get(run.href.slice(5)) : undefined
