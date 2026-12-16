@@ -43,7 +43,6 @@ import {
   confirmReload,
   hasUnsavedWork,
   prepareReload,
-  openFile,
   openFromSystem,
   restoreSession,
   startWorkspace,
@@ -54,10 +53,8 @@ import { readOfflineMode } from './offline-pref'
 import { resumesFullDownload } from './install'
 import { askFirstRunIfUnanswered, followUpdates } from './lib/update-prompts.svelte'
 import {
-  appCommand,
   desktopBridgeChannel,
   onDesktopOpen,
-  onQuickBarOpenRecent,
   onWindowCloseRequested,
   platform,
   setDialogHost,
@@ -331,25 +328,9 @@ void restoreSession(
 
 if (platform.app === 'desktop') {
   void onDesktopOpen(openFromSystem)
-  // a recent file the quick bar picked opens here (desktop-electron.md, The quick bar window):
-  // the one it picked before this page listened, then each later one
-  const openRecent = (id: string | null) =>
-    id &&
-    void platform.files.get(id).then((file) => {
-      if (file) void openFile(file)
-    })
-  onQuickBarOpenRecent(openRecent)
-  void appCommand<string | null>('quickbar_recent').then(openRecent, () => undefined)
+  // the quick bar's recent files and the Region
+  void import('./lib/desktop-startup').then((m) => m.startDesktop())
 }
-// the default Region follows the system's regional format (shell.md, Settings › Region)
-if (platform.app === 'desktop')
-  void Promise.all([
-    appCommand<string | null>('system_region'),
-    import('@gladoffice/platform/region'),
-  ]).then(
-    ([locale, regions]) => regions.learnSystemRegion(locale),
-    () => undefined,
-  )
 // any close of the window asks about unsaved changes, then waits for a git version a save is
 // still making (desktop-electron.md, Unsaved changes on close; git-folder.md, Saving)
 if (platform.app === 'desktop')
