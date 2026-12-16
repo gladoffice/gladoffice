@@ -150,6 +150,9 @@ test('the shell opens every extension the packages associate', () => {
 
 test('the Linux packages install the MIME definitions, the apt key and the notices', () => {
   assert.ok(base.deb.depends.includes('debconf (>= 0.5) | debconf-2.0'))
+  // Electron loads these at start; electron-builder's default list has neither
+  assert.ok(base.deb.depends.includes('libgbm1'))
+  assert.ok(base.deb.depends.includes('libasound2t64 | libasound2'))
   assert.deepEqual(base.deb.recommends, [])
   for (const target of [
     '/usr/share/mime/packages/com.gladoffice.GladOffice.xml',

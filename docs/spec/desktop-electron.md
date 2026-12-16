@@ -977,7 +977,8 @@ com.gladoffice.GladOffice.desktop`, the Linux app id: desktop.md, The Linux app 
   stay; `deb-apt-source.mjs` puts the debconf question, the config script and the apt
   source step first in the same `postinst` and `postrm` (ours first, as sourcing
   `confmodule` may restart the script; `db_stop` before the package's own steps print). It
-  depends on electron-builder's libraries and `debconf (>= 0.5) | debconf-2.0`, and
+  depends on electron-builder's libraries, the two its list leaves out that Electron loads at
+  start (`libgbm1`, `libasound2t64 | libasound2`), and `debconf (>= 0.5) | debconf-2.0`, and
   recommends nothing (no GStreamer).
 - **Windows associations.** electron-builder's `APP_ASSOCIATE` keeps no earlier default, so
   `windows/file-associations.nsh` keeps it itself: `customInit` saves it as
