@@ -64,9 +64,21 @@ export function lfEntries(
 ): Map<string, Uint8Array> {
   let out: Map<string, Uint8Array> | undefined
   for (const [name, data] of files) {
-    if (!isText(name) || !data.includes(13)) continue
+    if (!data.includes(13)) continue
+    const lf = () => enc(dec(data).replace(/\r\n/g, '\n'))
+    if (isText(name)) {
+      out ??= new Map(files)
+      out.set(name, lf())
+      continue
+    }
+    // a medium is its bytes, named by their hash; one that a checkout gave CRLF reads as the
+    // LF bytes only when those are the bytes its name says
+    const m = MEDIA_ENTRY.exec(name)
+    if (!m || sha256(data).slice(0, 16) === m[1]) continue
+    const back = lf()
+    if (sha256(back).slice(0, 16) !== m[1]) continue
     out ??= new Map(files)
-    out.set(name, enc(dec(data).replace(/\r\n/g, '\n')))
+    out.set(name, back)
   }
   return out ?? files
 }

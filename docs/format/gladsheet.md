@@ -71,7 +71,8 @@ removes the entries the new workbook no longer has; it never touches dot-files s
 
 **Text.** Every text entry is UTF-8 with LF line ends and no byte order mark; a reader accepts
 CRLF. Entries under `media/` are bytes named by their hash whatever their extension (a `.txt`
-part keeps its CRLF). A line ends only at LF: U+2028 and U+2029 are characters of the line
+part keeps its CRLF; one a checkout gave CRLF reads as its LF bytes when those are the bytes
+its name says). A line ends only at LF: U+2028 and U+2029 are characters of the line
 (in a JSON string the writer writes them as JSON escapes, backslash `u2028` and backslash
 `u2029`; a reader accepts them raw). The same workbook always gives the same bytes: nothing
 of the save (no time, no counter) is stored. A folder that a checkout gave CRLF line ends (`core.autocrlf`, `text eol=crlf`) is
@@ -458,7 +459,8 @@ with the same `after`, or, when the same save moved the sheet, against the `move
 wrote. A save of values only writes no mark; a first import writes none. Every save drops
 from the marks it keeps the rows, names and lines the workbook no longer has (nothing is left
 to review there, and a deleted name's text must not outlive it), and a `refs` mark left with
-none.
+none; a mark it prunes is written as a new file, never edited in place, so that it cannot
+conflict with a branch that folds the old one away.
 
 **`checkGladsheet`** reads only the files, never git. Two `move` marks of a sheet mean both
 branches moved its rows: a review issue naming the inserted rows (`Orders!4:4`). A `refs` mark
@@ -562,7 +564,7 @@ Keep the text files LF on every machine with a `.gitattributes` in the repositor
 
 ```gitattributes
 **/*.gladsheet/** text=auto eol=lf
-**/*.gladsheet/media/** -text
+**/*.gladsheet/media/** binary
 ```
 
 The second line keeps git from changing the line ends of a medium that looks like text (a

@@ -78,12 +78,18 @@ describe('a saved workbook reopens', () => {
       'xl/workbook.xml': `<?xml version="1.0" encoding="UTF-8"?><x:workbook ${X} ${R}><x:sheets><x:sheet name="Data" sheetId="1" r:id="rId1"/></x:sheets></x:workbook>`,
       'xl/_rels/workbook.xml.rels': `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/sharedStrings" Target="sharedStrings.xml"/></Relationships>`,
       'xl/sharedStrings.xml': `<?xml version="1.0" encoding="UTF-8"?><x:sst ${X} count="2" uniqueCount="2"><x:si><x:t>Hello</x:t></x:si><x:si><x:t>World</x:t></x:si></x:sst>`,
-      'xl/worksheets/sheet1.xml': `<?xml version="1.0" encoding="UTF-8"?><x:worksheet ${X}><x:sheetData><x:row r="1"><x:c r="A1" t="s"><x:v>0</x:v></x:c><x:c r="B1" t="s"><x:v>1</x:v></x:c><x:c r="C1"><x:v>3</x:v></x:c></x:row></x:sheetData></x:worksheet>`,
+      // an extension with a default namespace of its own, and one that binds x to itself
+      'xl/worksheets/sheet1.xml': `<?xml version="1.0" encoding="UTF-8"?><x:worksheet ${X}><x:extLst><x:ext uri="{A}"><v:data xmlns:v="urn:vendor" xmlns="urn:vendor"><item/></v:data></x:ext><x:ext uri="{B}"><x:c xmlns:x="urn:vendor"/></x:ext></x:extLst><x:sheetData><x:row r="1"><x:c r="A1" t="s"><x:v>0</x:v></x:c><x:c r="B1" t="s"><x:v>1</x:v></x:c><x:c r="C1"><x:v>3</x:v></x:c></x:row></x:sheetData></x:worksheet>`,
     }
     const xlsx = zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)])))
     const f = xlsxToGladsheet(xlsx)
     expect(errors(f)).toEqual([])
-    expect(cellsOf(gladsheetToXlsx(f))).toEqual(['A1=Hello', 'B1=World', 'C1=3'])
+    const out = gladsheetToXlsx(f)
+    expect(cellsOf(out)).toEqual(['A1=Hello', 'B1=World', 'C1=3'])
+    // the extensions keep their own names
+    const sheet = strFromU8(unzipSync(out)['xl/worksheets/sheet1.xml']!)
+    expect(sheet).toContain('<x:c xmlns:x="urn:vendor"')
+    expect(sheet).toContain('<item')
   })
 
   it('a workbook with more entries than a reader opens is not packed', () => {
@@ -148,5 +154,30 @@ describe('marks', () => {
       previous: one,
     })
     expect(marksOf(two)).not.toContain('AcmeAcquisitionBudget')
+  })
+
+  it('a pruned mark is a new file, never one edited in place', () => {
+    const names = [
+      { name: 'Keep', ref: 'Data!$A$3' },
+      { name: 'Gone', ref: 'Data!$A$4' },
+    ]
+    const base = xlsxToGladsheet(column())
+    const one = xlsxToGladsheet(xlsxOf({ sheets: [{ name: 'Data', cells: { A1: 1 } }], names }), {
+      previous: base,
+    })
+    const two = xlsxToGladsheet(
+      xlsxOf({ sheets: [{ name: 'Data', cells: { A1: 1 } }], names: names.slice(0, 1) }),
+      { previous: one },
+    )
+    const keys = (f: GladsheetFiles) => [...f.keys()].filter((k) => k.startsWith('marks/'))
+    expect(keys(two)).toHaveLength(1)
+    expect(keys(one)).not.toContain(keys(two)[0])
+    expect(marksOf(two)).toContain('name * Keep')
+  })
+
+  it('a formula naming YTD1 (past XFD) writes no mark', () => {
+    const base = xlsxToGladsheet(column())
+    const a = xlsxToGladsheet(column({ extra: { C10: '=A10*YTD1' } }), { previous: base })
+    expect(marksOf(a)).toBe('')
   })
 })

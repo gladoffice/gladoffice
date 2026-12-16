@@ -230,9 +230,11 @@ modified time is stored.
 
 ```gitattributes
 **/*.gladdoc/** text=auto eol=lf
+**/*.gladdoc/media/** binary
 ```
 
-A checkout that converted them to CRLF anyway reads, checks and decodes as the LF folder does,
+A medium (`media/<hash>.<ext>`) is its bytes whatever its extension; one a checkout gave CRLF
+reads as its LF bytes only when those are the bytes its hash names (`lfEntries`). A checkout that converted them to CRLF anyway reads, checks and decodes as the LF folder does,
 and `writePackageFolder` does not rewrite a file for that alone (Package folders).
 
 ## Docs editor

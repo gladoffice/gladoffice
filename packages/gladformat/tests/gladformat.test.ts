@@ -64,6 +64,19 @@ describe('gladformat', () => {
     expect(() => packForm(many(10000), 'application/x-test', fail)).toThrowError(RangeError)
   })
 
+  it('a medium keeps its CRLF bytes, and one a checkout gave CRLF reads as the LF bytes its name says', () => {
+    const crlf = enc('a\r\nb\r\n')
+    const lf = enc('a\nb\n')
+    const files = new Map([
+      [mediaName(crlf, 'txt'), crlf],
+      [mediaName(lf, 'txt'), crlf],
+    ])
+    const read = lfEntries(files, () => false)
+    expect(read.get(mediaName(crlf, 'txt'))).toEqual(crlf)
+    expect(read.get(mediaName(lf, 'txt'))).toEqual(lf)
+    expect(badMedia(read)).toEqual([])
+  })
+
   it('keeps entry paths inside, finds conflict lines and checks media names', () => {
     expect(safePath('sheets/a.gst')).toBe(true)
     expect(safePath('../x')).toBe(false)

@@ -43,17 +43,20 @@ export interface DocState {
  * The Info a save writes: the session's, without authors and company when "Remove personal
  * information" is on, since the scrub runs before Info is written (document-info.md, Editors).
  */
-export function infoToSave(ctx: {
+export function infoToSave(ctx: PersonalInfoContext): DocInfo | null | undefined {
+  return ctx.docInfo && removesPersonalInfo(ctx) ? withoutPersonalInfo(ctx.docInfo) : ctx.docInfo
+}
+
+interface PersonalInfoContext {
   doc: DocState | null
   docInfo?: DocInfo | null
   removePersonalInfo: boolean
   removePersonalInfoDirty: boolean
-}): DocInfo | null | undefined {
-  const scrub = ctx.removePersonalInfoDirty
-    ? ctx.removePersonalInfo
-    : ctx.doc?.parsed.removePersonalInfo
-  return ctx.docInfo && scrub ? withoutPersonalInfo(ctx.docInfo) : ctx.docInfo
 }
+
+/** Whether a save scrubs personal information: the session's choice, else the file's setting. */
+export const removesPersonalInfo = (ctx: PersonalInfoContext): boolean =>
+  !!(ctx.removePersonalInfoDirty ? ctx.removePersonalInfo : ctx.doc?.parsed.removePersonalInfo)
 
 /** Pending numbering definitions to append (docs-core editor/pending-numbering.ts) */
 export {

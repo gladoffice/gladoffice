@@ -486,21 +486,26 @@ function scopeOf(e: XEl, outer: NsScope): NsScope {
  * A part whose root is SpreadsheetML under a prefix (`<x:workbook>`, as the Open XML SDK can
  * write it) with that prefix's elements unprefixed and SpreadsheetML the default namespace, so
  * the reader finds its sheets, rows and formats by name; the prefix stays declared for its
- * attributes. A part that declares a default namespace anywhere is left as it is.
+ * attributes. Only an element whose prefix is SpreadsheetML where it stands, inside no other
+ * default namespace, loses it: an extension that binds the prefix or the default namespace to
+ * its own keeps its names. A root that declares a default namespace is left as it is.
  */
 function unprefixedSml(root: XEl): XEl {
   const p = prefixOf(root.name)
-  const ns = scopeOf(root, new Map()).get(p.slice(0, -1))
-  if (!p || !ns || !SML_NS.has(ns)) return root
-  const hasDefault = (e: XEl): boolean =>
-    e.attrs.some(([k]) => k === 'xmlns') || e.kids.some((k) => k.t === 'el' && hasDefault(k))
-  if (hasDefault(root)) return root
-  const strip = (e: XEl): XEl => ({
-    ...e,
-    name: e.name.startsWith(p) ? e.name.slice(p.length) : e.name,
-    kids: e.kids.map((k) => (k.t === 'el' ? strip(k) : k)),
-  })
-  const out = strip(root)
+  const rootScope = scopeOf(root, new Map())
+  const ns = rootScope.get(p.slice(0, -1))
+  if (!p || !ns || !SML_NS.has(ns) || rootScope.has('')) return root
+  const strip = (e: XEl, outer: NsScope): XEl => {
+    const scope = scopeOf(e, outer)
+    const sml = prefixOf(e.name) === p && SML_NS.has(scope.get(p.slice(0, -1)) ?? '')
+    const plain = (scope.get('') ?? ns) === ns
+    return {
+      ...e,
+      name: sml && plain ? localOf(e.name) : e.name,
+      kids: e.kids.map((k) => (k.t === 'el' ? strip(k, scope) : k)),
+    }
+  }
+  const out = strip(root, new Map([['', ns]]))
   out.attrs = [['xmlns', ns], ...out.attrs]
   return out
 }

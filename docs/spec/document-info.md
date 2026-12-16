@@ -98,7 +98,8 @@ part of Info and are never changed by it.
   with the fields Word cannot hold (gladdoc.md, Docs editor, Info). When "Remove author and
   organization metadata from this file on save" is on, every save and Save As writes and
   passes that Info without its authors and company (`infoToSave`), so the scrub, which runs
-  first, stands.
+  first, stands; a Save As in another format then encodes the scrubbed document, never the
+  unchanged file's own bytes (`removesPersonalInfo`).
 - **Sheets** (xlsx and variants, `.gladsheet`): File › **Document properties…**
   (`data-command="file.document-properties"`, the last row, after Print…) opens a dialog
   (`dialog.document-properties`) with the Info section only. Info is read from the

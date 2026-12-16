@@ -320,6 +320,19 @@ function assemble(
     const e = k.slice(k.lastIndexOf('.') + 1).toLowerCase()
     if (MEDIA_TYPES[e] && !overrides.has('/word/' + k)) addDefault(e, MEDIA_TYPES[e])
   }
+  // a copy of an embedded workbook takes the content type its original has
+  for (const [copy, target] of copies) {
+    const original = kidsEl(ct).find(
+      (k) => k.name === 'Override' && attr(k, 'PartName') === '/word/' + target,
+    )
+    if (original)
+      ct.kids.push(
+        el('Override', [
+          ['PartName', '/' + copy],
+          ['ContentType', attr(original, 'ContentType') ?? ''],
+        ]),
+      )
+  }
   for (const n of parts.keys()) {
     const type = (
       n === main ? KNOWN_PART_TYPES[0] : KNOWN_PART_TYPES.find(([re]) => re.test(n))

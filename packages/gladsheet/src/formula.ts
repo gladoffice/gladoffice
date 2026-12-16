@@ -121,7 +121,8 @@ const STRINGS = new RegExp(STR, 'g')
 
 /** Does a formula (stored text) on sheet `own` refer to rows of sheet `target` by number? */
 export function refersToRows(text: string, own: string, target: string): boolean {
-  const t = text.replace(STRINGS, '""')
+  // `YTD1` past XFD is a name, never a row
+  const t = text.replace(STRINGS, '""').replace(NAME_PAST_XFD, '_')
   if (new RegExp(sheetPrefix(target) + ROWFUL, 'i').test(t)) return true
   if (own.toLowerCase() !== target.toLowerCase()) return false
   // on its own sheet: any unqualified row number that is not `@`-relative, and a near row
@@ -132,6 +133,9 @@ export function refersToRows(text: string, own: string, target: string): boolean
     `(?<![A-Za-z0-9_.@])\\$?[A-Za-z]{1,3}\\$?\\d+${AFTER}|${ROWRANGE}|@[+-]\\d`,
   ).test(local)
 }
+
+const NAME_PAST_XFD =
+  /(?<![A-Za-z0-9_.$])\$?(?:X[F-Z][E-Z]|X[G-Z][A-Z]|[YZ][A-Z]{2})\$?\d+(?![A-Za-z0-9_(.])/gi
 
 /** Does a defined name's or an XML line's text point into rows of sheet `target`? */
 export const pointsInto = (text: string, target: string): boolean =>

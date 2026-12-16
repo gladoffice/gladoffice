@@ -99,8 +99,13 @@ describe('what the codec keeps', () => {
       rels:
         `<Relationship Id="rId5" Type="${REL}/chart" Target="charts/chart1.xml"/>` +
         `<Relationship Id="rId6" Type="${REL}/chart" Target="charts/chart2.xml"/>`,
-      types:
-        '<Default Extension="xlsx" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>',
+      // an Override per workbook, as GladOffice's own chart writer gives them
+      types: ['Book1', 'Book2']
+        .map(
+          (b) =>
+            `<Override PartName="/word/embeddings/${b}.xlsx" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>`,
+        )
+        .join(''),
       files: {
         'word/charts/chart1.xml': chart,
         'word/charts/chart2.xml': chart,
@@ -119,6 +124,8 @@ describe('what the codec keeps', () => {
     const books = Object.keys(z).filter((k) => k.endsWith('.xlsx'))
     expect(books).toHaveLength(2)
     for (const b of books) expect(strFromU8(z[b]!)).toBe('same bytes')
+    const types = part(out, '[Content_Types].xml')
+    for (const b of books) expect(types).toContain(`PartName="/${b}"`)
   })
 
   it('a picture no relationship names (a removed watermark) is not kept', () => {

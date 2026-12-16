@@ -234,10 +234,13 @@ export function loadNormalized(
   const named = new Set<string>()
   for (const [owner, rels] of relsByOwner)
     for (const r of rels) if (!r.external) named.add(resolveTarget(owner, r.target))
+  // (a kept part's own relationships under word/media/_rels/ are no target, and stay)
+  const orphan = (n: string) =>
+    n.startsWith('word/media/') && !n.includes('/_rels/') && !named.has(n)
   const verbatim = new Map<string, Uint8Array>()
   for (const [n, d] of pkg) {
     if (n === '[Content_Types].xml' || isProcessed(n) || media.has(n)) continue
-    if (n.startsWith('word/media/') && !named.has(n)) continue
+    if (orphan(n)) continue
     if (n.endsWith('.rels') && (ownerOfRels(n) === '' || isProcessed(ownerOfRels(n)))) continue
     verbatim.set(n, d)
   }
@@ -248,7 +251,7 @@ export function loadNormalized(
     if (k.name !== 'Override') return true
     const at = k.attrs.find(([a]) => a === 'PartName')
     const name = at?.[1].replace(/^\//, '') ?? ''
-    if (name.startsWith('word/media/') && !named.has(name)) return false
+    if (orphan(name)) return false
     const target = at ? media.get(name) : undefined
     if (at && target) at[1] = '/word/' + target
     if (at && seen.has(at[1])) return false

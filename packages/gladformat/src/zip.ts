@@ -76,7 +76,8 @@ export function packForm(
   const count = files.size + (files.has('mimetype') ? 0 : 1)
   if (count > maxParts)
     throw fail(`${count} entries; a reader opens at most ${maxParts}, so it is not written`)
-  let total = 0
+  // the mimetype entry the ZIP gets, whatever `files` holds under that name
+  let total = enc(mimetype).length - (files.get('mimetype')?.length ?? 0)
   for (const [name, data] of files) {
     if (data.length > maxPartBytes)
       throw fail(`${name} is ${data.length} bytes; a reader opens at most ${maxPartBytes} an entry`)

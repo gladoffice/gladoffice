@@ -72,7 +72,8 @@ dot-files such as `.git`.
 
 **Text.** Every text entry is UTF-8 with LF line ends and no byte order mark (a reader
 accepts CRLF). Entries under `media/` are bytes named by their hash whatever their extension
-(a `.txt` attachment keeps its CRLF). A line ends only at LF: U+2028 and U+2029 in text are
+(a `.txt` attachment keeps its CRLF; one a checkout gave CRLF reads as its LF bytes when
+those are the bytes its name says). A line ends only at LF: U+2028 and U+2029 in text are
 characters of the line. The same document always gives the same bytes: nothing of the save (no time,
 no counter) is stored. A folder that a checkout gave CRLF line ends (`core.autocrlf`, `text
 eol=crlf`) is read as it is; a save that changes nothing does not write it again, and a text
@@ -349,8 +350,8 @@ These change the bytes, not the document:
    attribute order may change; `w:history` on a hyperlink is written `1`.
 4. The integers above are allocated anew. Media are renamed `word/media/<hash>.<ext>`; an
    embedded workbook that two charts embed with the same bytes is stored once and written
-   back as a copy for each chart (`<hash>-2.xlsx`), so editing one chart's data never changes
-   the other's. A picture under `word/media/` that no relationship names (a removed
+   back as a copy for each chart (`<hash>-2.xlsx`, with the original's content type), so
+   editing one chart's data never changes the other's. A picture under `word/media/` that no relationship names (a removed
    watermark the package kept) is not stored, as Word drops it on its next save.
 5. A paragraph without a `w14:paraId` gets its block id as one when the part declares
    `w14`. Inside comments and notes, paragraph ids are derived from the container.
@@ -563,7 +564,7 @@ Keep the text files LF on every machine with a `.gitattributes` in the repositor
 
 ```gitattributes
 **/*.gladdoc/** text=auto eol=lf
-**/*.gladdoc/media/** -text
+**/*.gladdoc/media/** binary
 ```
 
 The second line keeps git from changing the line ends of a medium that looks like text (a

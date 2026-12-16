@@ -89,6 +89,7 @@ alone:
 
 ```gitattributes
 **/*.gladsheet/** text=auto eol=lf
+**/*.gladsheet/media/** binary
 ```
 
 |              |                                                                                |

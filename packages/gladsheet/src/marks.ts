@@ -270,14 +270,22 @@ export function writeMarks(
     marks.set(sid, [...ms.filter((x) => !same.includes(x)), m])
   }
   const live = liveRefs(wb)
-  for (const ms of marks.values())
-    for (const m of ms) {
+  for (const [sid, ms] of marks)
+    for (let m of ms) {
       // what the workbook no longer has is nothing to review, and its text (a deleted name,
       // a removed line) must not outlive it in the file
-      m.cells = m.cells.filter(([s, r]) => live.rows.has(`${s} ${r}`))
-      m.names = m.names.filter(([s, n]) => live.names.has(`${s} ${n}`))
-      m.lines = m.lines.filter(([s, t]) => live.lines.has(`${s} ${t.slice(0, 60)}`))
-      if (m.kind === 'refs' && !m.cells.length && !m.names.length && !m.lines.length) continue
+      const cells = m.cells.filter(([s, r]) => live.rows.has(`${s} ${r}`))
+      const names = m.names.filter(([s, n]) => live.names.has(`${s} ${n}`))
+      const lines = m.lines.filter(([s, t]) => live.lines.has(`${s} ${t.slice(0, 60)}`))
+      const pruned =
+        cells.length + names.length + lines.length !==
+        m.cells.length + m.names.length + m.lines.length
+      if (m.kind === 'refs' && !cells.length && !names.length && !lines.length) continue
+      // a mark is never edited in place: a branch that folds it away would conflict with the
+      // edit; a pruned mark is a new file (nothing names a refs mark by its id)
+      if (pruned) m = fresh(sid, m.kind, m.after)
+      Object.assign(m, { cells, names, lines })
+      marks.set(sid, [...(marks.get(sid) ?? []), m])
       files.set(m.path, enc(markText(m)))
     }
 }
@@ -300,10 +308,13 @@ export function cellName(
   [sid, rid, col]: [string, string, string],
 ): string | undefined {
   const sh = sheets.get(sid)
-  const r =
-    sh &&
-    rowsOf(sh)
-      .filter(isRow)
-      .find((x) => x.id === rid)
-  return r ? `${quoteSheet(sh!.name)}!${col}${r.num}` : undefined
+  if (!sh) return undefined
+  let nums = rowNums.get(sh)
+  if (!nums)
+    rowNums.set(sh, (nums = new Map(rowsOf(sh).flatMap((r) => (isRow(r) ? [[r.id, r.num]] : [])))))
+  const num = nums.get(rid)
+  return num !== undefined ? `${quoteSheet(sh.name)}!${col}${num}` : undefined
 }
+
+/** each sheet's row numbers by row id, built once: a mark can name every row of a sheet */
+const rowNums = new WeakMap<Sheet, Map<string, number>>()
