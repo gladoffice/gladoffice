@@ -760,6 +760,57 @@ describe('music command', () => {
     expect(readFileSync(join(dir, 'again.abc'), 'utf8')).toBe(exportAbc(doc).text)
   })
 
+  it('convert reports what a music conversion dropped in detail.report and a music_deviations warning', async () => {
+    const dir = tempDir()
+    // the second tune is dropped: an ABC import takes one tune
+    writeFileSync(join(dir, 'two.abc'), `${TWINKLE_ABC}\nX:2\nT:Second\nK:G\nG A B c |\n`)
+    const lossy = await cli(['convert', join(dir, 'two.abc'), '--to', 'gladmusic'], dir)
+    expect(lossy.code, lossy.stdout).toBe(0)
+    const { detail, warnings } = lossy.json()
+    expect(detail.report).toContainEqual(
+      expect.objectContaining({ kind: 'dropped', what: expect.stringMatching(/1 more tune/) }),
+    )
+    expect(detail.deviations).toBe(detail.report.length)
+    expect(warnings).toContainEqual(
+      expect.objectContaining({
+        code: 'music_deviations',
+        message: expect.stringMatching(/^\d+ /),
+      }),
+    )
+    // an export drops too: lyric versions other than the default have no place in ABC
+    const path = await song(dir)
+    const versions = await cli(
+      [
+        'music',
+        'apply',
+        path,
+        '--ops',
+        writeOps(dir, [
+          { op: 'paste', section: 'a', bar: 1, clip: TWINKLE },
+          { op: 'addLyricVersion', lang: 'en' },
+          { op: 'addLyricVersion', lang: 'de' },
+        ]),
+      ],
+      dir,
+    )
+    expect(versions.code, versions.stdout).toBe(0)
+    const exported = await cli(['convert', path, '--to', 'abc'], dir)
+    expect(exported.code, exported.stdout).toBe(0)
+    expect(exported.json().detail.report).toContainEqual(
+      expect.objectContaining({ kind: 'dropped', what: 'lyric versions other than the default' }),
+    )
+    expect(exported.json().warnings).toContainEqual(
+      expect.objectContaining({ code: 'music_deviations' }),
+    )
+    // a clean conversion has an empty report and no warning
+    writeFileSync(join(dir, 'one.abc'), TWINKLE_ABC)
+    const clean = await cli(['convert', join(dir, 'one.abc'), '--to', 'gladmusic'], dir)
+    expect(clean.json().detail).toMatchObject({ report: [], deviations: 0 })
+    expect(clean.json().warnings ?? []).not.toContainEqual(
+      expect.objectContaining({ code: 'music_deviations' }),
+    )
+  })
+
   it('music create builds a song from ABC notation', async () => {
     const dir = tempDir()
     writeFileSync(join(dir, 'tune.abc'), TWINKLE_ABC)

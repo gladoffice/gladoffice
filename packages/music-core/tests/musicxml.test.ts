@@ -720,6 +720,27 @@ describe('MusicXML', () => {
     expect(imported.doc.tracks[0]?.kind).toBe('notes')
     const bars = imported.doc.sections[0]!.bars
     expect(bars[0]?.notes.track1?.[0]).toMatchObject({ tie: true, chord: expect.any(Array) })
+    // the written notes sound as the arranger's: every pitch, chord member and length
+    const sounding = (score: MusicDoc) =>
+      arrange(score)
+        .tracks.flatMap((t) =>
+          t.events.flatMap((e) =>
+            e.pitches.map((pitch) => ({ start: e.start, dur: e.dur, pitch })),
+          ),
+        )
+        .sort((a, b) => a.start - b.start || a.pitch - b.pitch)
+    const arranged = sounding(doc)
+    expect(new Set(arranged.map((note) => note.pitch)).size).toBeGreaterThan(2)
+    expect(sounding(imported.doc)).toEqual(arranged)
+    // a moving part too: the arpeggio and the bass over the four chords
+    for (const id of ['arp', 'bass']) {
+      const moving = newScore('Generated accompaniment')
+      moving.tracks = moving.tracks.filter((t) => t.id === id)
+      const notes = sounding(moving)
+      expect(notes.length, id).toBeGreaterThan(4)
+      const back = await importMusicXml(exportMusicXml(moving).text)
+      expect(sounding(back.doc), id).toEqual(notes)
+    }
     full(imported.doc)
     await roundTrip(imported.doc)
   })

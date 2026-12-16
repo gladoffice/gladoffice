@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A music workflow over the real MCP server, as an outside agent drives it
 // (docs/spec/music.md, Command line and MCP; Score PDF and image).
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
@@ -173,6 +173,18 @@ describe('mcp music workflow', () => {
       expect(again.detail.bars).toBeGreaterThanOrEqual(4)
       if (to !== 'mid') expect(again.detail.text).toContain('hap')
     }
+  })
+
+  it('mcp convert reports what a music conversion dropped in detail.report and a music_deviations warning', async () => {
+    const abc = join(dir, 'two-tunes.abc')
+    // the second tune is dropped: an ABC import takes one tune
+    writeFileSync(abc, 'X:1\nT:One\nK:C\nC D E F |\n\nX:2\nT:Two\nK:G\nG A B c |\n')
+    const lossy = await ok('convert', { file: abc, to: 'gladmusic' })
+    expect(lossy.detail.report).toContainEqual(
+      expect.objectContaining({ kind: 'dropped', what: expect.stringMatching(/1 more tune/) }),
+    )
+    expect(lossy.detail.deviations).toBe(lossy.detail.report.length)
+    expect(lossy.warnings).toContainEqual(expect.objectContaining({ code: 'music_deviations' }))
   })
 
   it('mcp music library: a classical piece names its composer and its corrected key', async () => {
