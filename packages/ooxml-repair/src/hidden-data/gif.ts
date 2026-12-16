@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Metadata blocks of a GIF (comments, application data such as XMP), found and cut without
-// touching the pictures; the animation loop (`NETSCAPE2.0`) stays (docs/spec/office-hidden-data.md,
+// touching the pictures; the animation loop (`NETSCAPE2.0`, `ANIMEXTS1.0`) stays (docs/spec/office-hidden-data.md,
 // picture-metadata).
 
 interface Block {
@@ -45,12 +45,14 @@ function blocks(b: Uint8Array): { head: number; list: Block[] } | null {
     if (marker === 0x21 && b[start + 1] === 0xfe) kind = 'comment'
     else if (marker === 0x21 && b[start + 1] === 0xff) {
       const id = String.fromCharCode(...b.subarray(start + 3, start + 14))
-      if (id !== 'NETSCAPE2.0') kind = id === 'XMP DataXMP' ? 'XMP' : 'application data'
+      // the animation loop, in either block decoders read
+      if (id !== 'NETSCAPE2.0' && id !== 'ANIMEXTS1.0')
+        kind = id === 'XMP DataXMP' ? 'XMP' : 'application data'
     }
     list.push({ start, end: at, kind })
   }
-  // a GIF that ends without its trailer
-  return { head, list }
+  // without its trailer the GIF is left as it is
+  return null
 }
 
 /** What metadata the GIF carries (comment, XMP, application data), or null when none. */

@@ -579,6 +579,10 @@ describe('every kind', () => {
     expect(latin(after)).not.toContain('Jane Doe')
     expect(latin(after)).not.toContain('GPS')
     expect(after).toEqual(webpWith())
+    // bytes after the RIFF size stay after it; a picture is found by its bytes, not its name
+    const tail = await cleanPicture('image1.bin', join(webp, [0]), 'bin', 'image/webp')
+    expect(tail.items).toContain('word/media/image1.bin: Exif, XMP')
+    expect(tail.after).toEqual(join(webpWith(), [0]))
   })
 
   it('GIF comments and application data are cut, the animation loop stays', async () => {
@@ -588,6 +592,11 @@ describe('every kind', () => {
     expect(latin(after)).not.toContain('Jane Doe')
     expect(after).toEqual(gifWith(false, false))
     expect(latin(after)).toContain('NETSCAPE2.0')
+    // the other loop block stays; a GIF without its trailer is left as it is
+    const animexts = gifWith(false, false, 'ANIMEXTS1.0')
+    expect((await cleanPicture('a.gif', animexts, 'gif', 'image/gif')).after).toEqual(animexts)
+    const cut = gifWith(true, false).subarray(0, -1)
+    expect((await cleanPicture('b.gif', cut, 'gif', 'image/gif')).after).toEqual(cut)
   })
 
   it('a UTF-16 part is read and written back as UTF-8', async () => {
@@ -670,7 +679,7 @@ function webpWith(...extra: [type: string, data: string][]): Uint8Array {
 }
 
 /** A 1 x 1 GIF that loops (NETSCAPE2.0), with a comment and an XMP block when asked. */
-function gifWith(comment: boolean, xmp: boolean): Uint8Array {
+function gifWith(comment: boolean, xmp: boolean, loop = 'NETSCAPE2.0'): Uint8Array {
   const blocks = (text: string) =>
     join(...[...text.matchAll(/[^]{1,255}/g)].map((m) => join([m[0].length], m[0])), [0])
   return join(
@@ -678,7 +687,7 @@ function gifWith(comment: boolean, xmp: boolean): Uint8Array {
     [1, 0, 1, 0, 0x80, 0, 0],
     [0, 0, 0, 255, 255, 255],
     [0x21, 0xff, 11],
-    'NETSCAPE2.0',
+    loop,
     [3, 1, 0, 0, 0],
     comment ? join([0x21, 0xfe], blocks('Jane Doe was here')) : [],
     xmp ? join([0x21, 0xff, 11], 'XMP DataXMP', blocks('<x:xmpmeta>Jane Doe</x:xmpmeta>')) : [],
