@@ -578,18 +578,22 @@ function importElement(
   }
 
   reportUnsupportedChildren(element, context)
+  // a percentage is of the viewport (a full-size background is `width="100%"`)
+  const length = (name: string, axis: 'x' | 'y' | 'diagonal') =>
+    lengthValue(
+      element.getAttribute(name),
+      0,
+      context.viewport,
+      axis,
+      context.warnings,
+      `<${tag}> ${name}`,
+    )
   let node: SceneNode
   if (tag === 'rect') {
-    const width = Math.max(
-      0,
-      numeric(element.getAttribute('width'), 0, context.warnings, '<rect> width'),
-    )
-    const height = Math.max(
-      0,
-      numeric(element.getAttribute('height'), 0, context.warnings, '<rect> height'),
-    )
-    const x = numeric(element.getAttribute('x'), 0, context.warnings, '<rect> x')
-    const y = numeric(element.getAttribute('y'), 0, context.warnings, '<rect> y')
+    const width = Math.max(0, length('width', 'x'))
+    const height = Math.max(0, length('height', 'y'))
+    const x = length('x', 'x')
+    const y = length('y', 'y')
     const bounds = { x: 0, y: 0, width, height }
     // either radius alone rounds both axes (SVG's auto); the model leaves out an equal ry
     const radius = (name: 'rx' | 'ry') =>
@@ -618,21 +622,10 @@ function importElement(
       ...paintAndStroke(style, bounds, context, '<rect>'),
     })
   } else if (tag === 'ellipse' || tag === 'circle') {
-    const rx = Math.max(
-      0,
-      numeric(
-        element.getAttribute(tag === 'circle' ? 'r' : 'rx'),
-        0,
-        context.warnings,
-        `<${tag}> radius`,
-      ),
-    )
-    const ry =
-      tag === 'circle'
-        ? rx
-        : Math.max(0, numeric(element.getAttribute('ry'), 0, context.warnings, '<ellipse> ry'))
-    const cx = numeric(element.getAttribute('cx'), 0, context.warnings, `<${tag}> cx`)
-    const cy = numeric(element.getAttribute('cy'), 0, context.warnings, `<${tag}> cy`)
+    const rx = Math.max(0, tag === 'circle' ? length('r', 'diagonal') : length('rx', 'x'))
+    const ry = tag === 'circle' ? rx : Math.max(0, length('ry', 'y'))
+    const cx = length('cx', 'x')
+    const cy = length('cy', 'y')
     const bounds = { x: -rx, y: -ry, width: rx * 2, height: ry * 2 }
     node = createEllipse({
       ...common,
@@ -642,10 +635,10 @@ function importElement(
       ...paintAndStroke(style, bounds, context, `<${tag}>`),
     })
   } else if (tag === 'line') {
-    const x1 = numeric(element.getAttribute('x1'), 0, context.warnings, '<line> x1')
-    const y1 = numeric(element.getAttribute('y1'), 0, context.warnings, '<line> y1')
-    const x2 = numeric(element.getAttribute('x2'), 0, context.warnings, '<line> x2') - x1
-    const y2 = numeric(element.getAttribute('y2'), 0, context.warnings, '<line> y2') - y1
+    const x1 = length('x1', 'x')
+    const y1 = length('y1', 'y')
+    const x2 = length('x2', 'x') - x1
+    const y2 = length('y2', 'y') - y1
     const bounds = boundsForPoints([
       { x: 0, y: 0 },
       { x: x2, y: y2 },
@@ -716,16 +709,10 @@ function importElement(
       ),
     })
   } else {
-    const width = Math.max(
-      0,
-      numeric(element.getAttribute('width'), 0, context.warnings, '<image> width'),
-    )
-    const height = Math.max(
-      0,
-      numeric(element.getAttribute('height'), 0, context.warnings, '<image> height'),
-    )
-    const x = numeric(element.getAttribute('x'), 0, context.warnings, '<image> x')
-    const y = numeric(element.getAttribute('y'), 0, context.warnings, '<image> y')
+    const width = Math.max(0, length('width', 'x'))
+    const height = Math.max(0, length('height', 'y'))
+    const x = length('x', 'x')
+    const y = length('y', 'y')
     // a picture from another site is not loaded (docs/spec/svg-editor.md, Import safety)
     const source = element.getAttribute('href') ?? element.getAttribute('xlink:href') ?? ''
     const href = isSafeImageHref(source) ? source : ''

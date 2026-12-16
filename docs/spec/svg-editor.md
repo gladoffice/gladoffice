@@ -296,6 +296,11 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
     `<meta>`, `<base>`, `<form>`, `<textarea>`, MathML, any unknown SVG element (an
     `<img>` given the SVG namespace would become a real HTML element when parsed into the
     page), and unprefixed elements of other namespaces;
+  - no comment or processing instruction, and a CDATA section becomes its text: kept markup
+    is parsed again as HTML, which reads `<!-->` as a whole comment where XML opened one,
+    so what followed would become elements the allowlist never saw (Opus security audit
+    2026-12-16, P1-1; `svg-import-safety.test.ts` › `a comment in an opened file smuggles no
+frame onto the page`). Dropping them is no stripping: no notice;
   - attributes: no event handler (`on*`, any namespace), no `xml:base`, `srcdoc`,
     `srcset`, nothing with `javascript:`; an address (`href`, `xlink:href`, `src`) only a
     fragment (`#id`), on `<image>`/`<feImage>`/`<img>` also an embedded picture
@@ -368,7 +373,10 @@ origin only`, `Preview original animation plays the Lottie on the content origin
 - **Clean markup:** a circle stays a `<circle>` (an ellipse with equal radii that came from
   a `<circle>`, or was drawn with the Ellipse tool as a circle, is written as `<circle>`
   with `r`; it becomes `<ellipse>` only when its radii differ); a pure move folds into
-  `cx`/`cy` or `x`/`y` where nothing else depends on the local coordinates; other
+  `cx`/`cy` or `x`/`y` where nothing else depends on the local coordinates (a kept
+  `<animateTransform>` does; a kept `<animate>` of `cx` or `y` needs the fold, its values
+  being the source's own coordinates: `svg-roundtrip.test.ts` › `an animated coordinate
+stays the shape's own, so the animation moves it where it did`); other
   transforms leave out identity parts; default attributes (`opacity="1"`, `rx="0"`, an
   initial `stroke="none"`) are not written, except below a group that sets a stroke, where a
   layer's own initial stroke parts (`stroke-dasharray="none"` too) are written so it does not
@@ -424,7 +432,9 @@ and its parts from the model`). Ids the canvas renders are scoped to the tab;
     entered (`codePane`, `src/lazy-parts.ts`), in no first open. The field comes from
     Code & Text's entry (`@gladoffice/code`), so the pane loads Code & Text's own chunk and
     CodeMirror is never split out of it: Code & Text's first open has no request more.
-    Strings are in the editor's dictionaries (`code.*`).
+    Offline before that chunk was cached, the pane says "The code editor could not be
+    loaded. Open Code mode again to try again." and entering Code mode again loads it anew
+    (`CodePane.offline.test.ts`). Strings are in the editor's dictionaries (`code.*`).
   - Acceptance: `store/mode.test.ts`: `Code mode is Design with the pane, and Design or
 Animate leaves it`; `io/svg-markup.test.ts`: `markup round trip keeps the drawing`, `edited
 artwork wins over the model`, `invalid markup throws the parser's message`;
@@ -1023,6 +1033,11 @@ opening`).
     (`4foo`) is ignored with a warning, the inherited width kept (`io/svg-stroke-import.test.ts`:
     `a width in mm or pt is converted to user units`, `a percentage width is resolved
 against the viewport`).
+  - **Shape lengths:** a `<rect>`'s and an `<image>`'s `x`, `y`, `width` and `height`, a
+    `<circle>`'s or `<ellipse>`'s `cx`, `cy`, `r`, `rx`, `ry` and a `<line>`'s ends are read
+    the same way: a percentage of the viewport's width (x lengths), height (y lengths) or
+    normalised diagonal (`r`), so a `width="100%"` background stays full size
+    (`io/svg-import.test.ts` › `a shape sized in percent keeps the viewport's size`).
   - **Cascade** (every property the importer reads): presentation attribute < stylesheet
     rule < inline `style` < stylesheet `!important` < inline `!important`; in one block
     comments are dropped and of duplicates the last wins unless an earlier one is

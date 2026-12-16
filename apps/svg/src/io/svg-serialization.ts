@@ -499,11 +499,16 @@ function element(tag: string, attributes: string, inner: string): string {
 /**
  * A pure translation moves into the element's own coordinates (`cx`, `x`, `x1`…)
  * unless something else lives in its local user space: a gradient or a kept
- * `url(…)` reference (clip, mask, filter) measured there, or kept children such
- * as `<animateTransform>` that would act on the transform attribute.
+ * `url(…)` reference (clip, mask, filter) measured there, or a kept `<animateTransform>`
+ * that acts on the transform attribute. A kept `<animate>` of `cx` or `y` needs the fold:
+ * its values are the source's own coordinates.
  */
 function foldsTranslation(node: SceneNode): boolean {
-  if (!isTranslationOnly(node.transform) || node.preservedChildren) return false
+  if (
+    !isTranslationOnly(node.transform) ||
+    /<animateTransform\b/.test(node.preservedChildren ?? '')
+  )
+    return false
   if (isGradient(node.fill) || (node.stroke && isGradient(node.stroke.paint))) return false
   return !Object.values(node.attrs ?? {}).some((value) => value.includes('url('))
 }

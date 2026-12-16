@@ -399,7 +399,9 @@ transform-origin: 0 0`). Bones in an IK chain (at any mix) have their solved rot
   60 fps would fall before 1000 ms), and the last frame is the duration exactly (at 29.97 fps
   over 1001 ms the product falls a hair short of it; review 2026-12-06). Frames are counted
   only where an export samples them one by one (IK baked, a group drawn per frame, a bone
-  segment whose properties ease differently), one at a time, never as a list of every
+  segment whose properties ease differently, and the same for a layer's move, turn and
+  scale, written as one CSS transform: a held move beside a linear turn no longer steps the
+  turn, audit 2026-12-16), one at a time, never as a list of every
   time; an export that would sample more than `MAX_SAMPLED_FRAMES` = 216,000 frames (an
   hour at 60 fps) is refused with `TooManyFramesError`, which names the count and asks for a
   shorter animation or a lower frame rate. Opening a file whose model would need more still

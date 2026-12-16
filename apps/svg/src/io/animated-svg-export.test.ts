@@ -230,4 +230,58 @@ describe('exportAnimatedSvg', () => {
     expect(parsed.querySelector('animate')?.getAttribute('calcMode')).toBe('discrete')
     expect(parsed.querySelector('animate')?.hasAttribute('keySplines')).toBe(false)
   })
+
+  it('a held move keeps a linear turn in the same span turning', () => {
+    const shape = createRect({ id: 'shape', name: 'Shape', width: 10, height: 10 })
+    const svg = exportAnimatedSvg(
+      projectWithTracks(
+        [shape],
+        [
+          track('x', shape.id, 'x', [
+            { id: 'x1', time: 0, value: 0, easing: { kind: 'hold' } },
+            { id: 'x2', time: 1000, value: 100, easing: { kind: 'linear' } },
+          ]),
+          track('r', shape.id, 'rotation', [
+            { id: 'r1', time: 0, value: 0, easing: { kind: 'linear' } },
+            { id: 'r2', time: 1000, value: 360, easing: { kind: 'linear' } },
+          ]),
+        ],
+      ),
+      { loop: true },
+    )
+    // halfway the shape has turned half way and not moved yet
+    expect(svg).toContain('50%{transform:translate(0px, 0px) rotate(180deg)')
+  })
+
+  it('a skewed shape keeps its skew when another property is animated', () => {
+    const shape = createRect({
+      id: 'shape',
+      name: 'Shape',
+      width: 10,
+      height: 10,
+      transform: {
+        x: 0,
+        y: 0,
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        anchorX: 0,
+        anchorY: 0,
+        skewX: 30,
+      },
+    })
+    const svg = exportAnimatedSvg(
+      projectWithTracks(
+        [shape],
+        [
+          track('o', shape.id, 'opacity', [
+            { id: 'o1', time: 0, value: 1, easing: { kind: 'linear' } },
+            { id: 'o2', time: 1000, value: 0, easing: { kind: 'linear' } },
+          ]),
+        ],
+      ),
+      { loop: true },
+    )
+    expect(svg).toContain('scale(1, 1) skewX(30deg)')
+  })
 })
