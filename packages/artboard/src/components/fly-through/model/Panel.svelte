@@ -18,7 +18,7 @@
   import { editStop, modelFromFile, replaceModel, flyThroughObject } from './object'
 
   /**
-   * The 3D object's side panel in Fly-through mode (docs/spec/fly-through.md, 4.4): the model from
+   * The 3D model's side panel in Fly-through mode (docs/spec/fly-through.md, 4.4): the model from
    * the library or a file, this stop's pose and Same as previous, and the move arriving here.
    * Each edit is one undo step.
    */
@@ -76,7 +76,7 @@
       {flyThrough.name}
     </p>{/if}
   {#if flyThrough?.kind === 'model' && !flyThrough.src}<p class="hint">
-      {t('Pick a model for the 3D object|3D object')}
+      {t('Pick a model for the 3D model|3D object')}
     </p>{/if}
   <div class="row">
     {#if pickLibraryModel}

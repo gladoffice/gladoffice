@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The 3D object's pose at any driver value (docs/spec/fly-through.md, 3.2): pure, no DOM.
+// The 3D model's pose at any driver value (docs/spec/fly-through.md, 3.2): pure, no DOM.
 // Positions and sizes interpolate by the eased progress the driver already holds; turns go
 // by slerp of the two stops' quaternions.
 import { mulberry32 } from '../../animation/random'

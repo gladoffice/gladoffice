@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The 3D object's gizmo (docs/spec/fly-through.md, 4.2 and 4.4): what a drag on each handle
+// The 3D model's gizmo (docs/spec/fly-through.md, 4.2 and 4.4): what a drag on each handle
 // does to the pose. Points are page px; pure.
 import type { ModelPose } from '../../../types-fly-through'
 

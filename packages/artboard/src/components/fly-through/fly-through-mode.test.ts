@@ -20,7 +20,7 @@ import { pick, rows } from '../../../tests/select'
 /** every library asset, as the platformer's panel reads it here */
 const SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><rect width="1" height="1"/></svg>'
-/** a model file as core reads it; the 3D object's picker only needs its src and bounds */
+/** a model file as core reads it; the 3D model's picker only needs its src and bounds */
 const MODEL = {
   src: 'data:model/gltf-binary;base64,Z2xURg==',
   bounds: { center: [0, 0, 0], radius: 1 },
@@ -206,7 +206,7 @@ describe('the kind chooser', () => {
     for (const id of themeAssetIds(stripTheme('meadow'))) expect(strip.assets?.[id], id).toBe(SVG)
     expect(editor.past.length).toBe(before + 1)
     editor.undo()
-    // the 3D object waits for its model: its panel shows, no fly-through yet
+    // the 3D model waits for its model: its panel shows, no fly-through yet
     await shown('[data-fly-through-kind="model"]')
     document.querySelector<HTMLElement>('[data-fly-through-kind="model"]')!.click()
     await shown('[data-fly-through-panel="model"]')
@@ -221,7 +221,7 @@ describe('the kind chooser', () => {
     expect(editor.doc.flyThrough).toBeUndefined()
   })
 
-  it("picking the 3D object's model on a deck without a fly-through sets it, one undo step", async () => {
+  it("picking the 3D model fly-through's model on a deck without a fly-through sets it, one undo step", async () => {
     await openDeck([page('a'), page('b')])
     await enterFlyThrough()
     await shown('[data-fly-through-kind="model"]')

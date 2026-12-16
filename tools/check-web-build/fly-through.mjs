@@ -62,7 +62,7 @@ export function flyThroughRuntimeChecks(report) {
       )
     let bytes = 0
     for (const [chunk, modules] of chunks) {
-      // three.js only in the 3D object's and the 3D space's runtimes
+      // three.js only in the 3D model's and the 3D space's runtimes
       if (
         !WITH_THREE.has(kind) &&
         modules.some((id) => /node_modules\/three\//.test(id.replaceAll('\\', '/')))

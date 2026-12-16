@@ -10,7 +10,7 @@ own elements stay ordinary elements, edited as today. Six kinds:
 | Kind     | Name in the UI | The scene                                                                                       | The move between stops                                                     |
 | -------- | -------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | `strip`  | Platformer     | a long side-scrolling world with parallax layers, tiles and props from the SVG asset library    | the camera scrolls sideways; a hero walks and jumps over what lies between |
-| `model`  | 3D object      | one decorative 3D model (glTF) on every stop, posed per stop                                    | the pose interpolates: straight, spin 360, bounce, burst and reassemble    |
+| `model`  | 3D model       | one decorative 3D model (glTF) on every stop, posed per stop                                    | the pose interpolates: straight, spin 360, bounce, burst and reassemble    |
 | `road`   | Depth road     | a road receding into the distance, drawn with the light field; slides stand on it as billboards | the camera flies forward along the road to the next billboard              |
 | `space`  | 3D space       | slides as boards anywhere in a 3D world, with 3D objects, an environment, a globe, Moon and Sun | the camera flies a smooth path to the next stop's view (section 9)         |
 | `canvas` | 2D canvas      | a big plane with every slide a board anywhere on it, and decorations between them (section 10)  | the camera pans, zooms and turns to frame the next board                   |
@@ -35,6 +35,10 @@ Alpha, so nothing reads the old names:
 - the code is under `fly-through/` and `components/fly-through/`, the types in
   `types-fly-through*.ts`, the website runtimes `js/fly-through-<kind>.js`, the attributes and
   classes `data-fly-through-*` and `fly-through-*`.
+
+The `model` kind is named **3D model** in the interface, the guides and these docs, not "3D
+object" (owner decision, 2026-12-16; the glossary in docs/spec/i18n.md); its id, the ops and
+the files are unchanged. "3D objects" in the 3D space kind (9) are that kind's generic objects.
 
 `node tools/migrate-flythrough.mjs json <paths>` migrates a template or `.glad` file written with
 the old field; `node tools/migrate-flythrough.mjs patches --base <commit> --out <dir> <series>`
@@ -635,7 +639,7 @@ pieces, layers and hero` (`components/fly-through/fly-through-mode.test.ts`).
   after it, `idle` at rest. Nothing is keyed by hand: moving an item moves its jump.
 - **Editor.** 4.3.
 
-### 3.2 3D object across slides (`model`)
+### 3.2 3D model across slides (`model`)
 
 - **The object.** One GLB (our model library or the user's file, as Insert › 3D model takes
   them), drawn over the fly-through's frame behind the slide's elements, from a fixed camera
@@ -668,7 +672,7 @@ stays hidden under an exported page's img{display:block}`).
   insert, poster, turn and PowerPoint parts are in Slides and Website & App whatever the
   switch says; the 3D editor, Edit in 3D editor, and the model library's own editor-side
   parts stay behind `FEATURE_3D`. The model library browser (`pickModel`) is offered in the
-  fly-through's picker. three.js loads only when a document has a 3D object or a 3D model element
+  fly-through's picker. three.js loads only when a document has a 3D model fly-through or a 3D model element
   is inserted (the budgets of scene3d-embed.md hold).
 - **Editor.** 4.4.
 
@@ -798,11 +802,11 @@ margin and sways only in flight`; the other themes draw as before.
   on decks, videos (2.7) and website pages, never on app screens; the artboard editors have no View menu, so
   command search finds it by that id and its aliases): switches between **Page mode** (the
   default; slides are edited as today, the fly-through shows behind them, locked) and **Fly-through
-  mode**. On a deck without a fly-through, Fly-through opens the kind chooser: Platformer, 3D object,
+  mode**. On a deck without a fly-through, Fly-through opens the kind chooser: Platformer, 3D model,
   Depth road (each with a still preview), and None. Platformer sets a strip with the theme
   `meadow` chosen as the theme picker chooses it (its pieces, layers and hero copied in, 3.1;
-  one undo step), Depth road a road with the theme `neon`; 3D object sets nothing and shows its
-  panel, whose model picker (library or file) sets the 3D object with that model, one undo step
+  one undo step), Depth road a road with the theme `neon`; 3D model sets nothing and shows its
+  panel, whose model picker (library or file) sets the 3D model with that model, one undo step
   (4.4); None goes back to Page mode.
 - **Fly-through mode:**
   - the canvas shows the current stop with the fly-through editable: the slide's elements dimmed
@@ -879,7 +883,7 @@ opens` (`utils/inlineImages.test.ts`), `the validator refuses a GLB embedded in 
   and None.
 - **Terrain theme** select, and the ground line height. The picker names all eight ST1 themes.
 
-### 4.4 3D object (Fly-through mode)
+### 4.4 3D model (Fly-through mode)
 
 - **Model:** From the model library, or a file; Replace.
 - **Pose** of the current stop with the gizmo (rotate rings, a move handle, a scale handle)
@@ -1001,7 +1005,7 @@ canvas from the current section to the next one. App screens have no fly-through
   (the export's `flyThroughStillUrl`), and the two pages without their fills laid out by the
   kind's planes (`planeMatrix`), each revealing page at zoom reveal's share for its stop (11.3).
   As in the export, the frame is black where no page or fill paints (a scene with a
-  transparent fill over a 3D object shows black, not white). A video's time is its
+  transparent fill over a 3D model shows black, not white). A video's time is its
   clock; a deck with a fly-through takes `--time` on its video export's clock (each slide's time
   and its move, `planVideo`). Acceptance (`packages/cli/tests/render-fly-through.test.ts`): `a
 rendered frame mid-move differs from both rest frames and matches the export's frame`,
@@ -1115,13 +1119,13 @@ ST1 ice road (`fly-through/road/landscape.test.ts`):
 - `the ice oval draws lane lines and no walls`
 - `the light mode draws one row of props a side in the ice themes`
 
-3D object (`fly-through/model/*.test.ts`):
+3D model (`fly-through/model/*.test.ts`):
 
 - `straight interpolates the position and size and slerps the rotation`
 - `spin adds one turn, bounce arcs and lands, burst flies apart and comes back`
 - `a stop without a pose takes the previous stop's`
 - `a stale stop poster is redrawn without an undo step`
-- `the 3D model element and the 3D object are offered in Slides with FEATURE_3D off`
+- `the 3D model element and the 3D model fly-through are offered in Slides with FEATURE_3D off`
 - `the 3D editor and Edit in 3D editor stay behind FEATURE_3D`
 
 Depth road (`fly-through/road/*.test.ts`):
@@ -1140,11 +1144,11 @@ Editor (`components/fly-through/*.test.ts`):
 
 - `Fly-through switches between Page mode and Fly-through mode`
 - `a deck without a fly-through offers every kind`
-- `picking the 3D object's model on a deck without a fly-through sets it, one undo step`
+- `picking the 3D model fly-through's model on a deck without a fly-through sets it, one undo step`
 - `the ribbon shows a marker per slide and dragging between two sets the gap`
 - `a fly-through edit is one undo step`
 - `in Page mode the fly-through is locked and a click goes through to the page`
-- `the 3D object is posed per slide with the gizmo in Page mode`
+- `the 3D model is posed per slide with the gizmo in Page mode`
 - `Preview transition plays the move to the next slide and gives the canvas back`
 
 Exports and ops:
@@ -1167,8 +1171,8 @@ E2E (`e2e/web/slides-fly-through.spec.ts`, Chromium; Firefox and WebKit at the e
 
 - `a platformer flyThrough plays in Present: the hero walks to the next stop`
 - `Fly-through mode places a coin and the preview jumps it`
-- `a 3D object fly-through poses per slide and exports to pptx`
-- `a deck without a fly-through gets a 3D object from its model file, and undo takes it away`
+- `a 3D model fly-through poses per slide and exports to pptx`
+- `a deck without a fly-through gets a 3D model fly-through from its model file, and undo takes it away`
 - `a depth road deck exports to HTML and the next slide flies in`
 - `an exported website's fly-through follows the scroll at desktop, tablet and phone widths` (`e2e/web/site-fly-through.spec.ts`)
 - `a landscape preset adds background layers that Present draws`, `a board's shape is chosen in the canvas panel and undone as one step` (`e2e/web/fly-through-layers.spec.ts`; 12, 10.1)
@@ -1542,12 +1546,12 @@ space at load (pure; the file stays a road or model).
   space's planes project each plane's corners where the road's did and the scenery's camera
   is the road's (commit f855cbd08e).
 - **The model** (done): `spaceOfModel` makes it a space of one object (its GLB and bounds)
-  seen at every stop from the 3D object's fixed camera (the eye at the origin looking down −z,
+  seen at every stop from the 3D model's fixed camera (the eye at the origin looking down −z,
   fov 30°), its key light the sun from (1, 2, 3), `show: 'fade'`. Its live view
   (`fly-through/model/live.ts`, the show and Page mode's posing) is the space's WebGL part drawing
   that object at the pose the model's own motion gives (`poseAt`, unchanged: positions on the
   frame, the screen-space bounce and squash), turned into a world pose by `worldPose` in
-  thousandths of a metre, so the object's matrix is exactly the 3D object's (`poseMatrix`;
+  thousandths of a metre, so the object's matrix is exactly the 3D model's (`poseMatrix`;
   `space/from-model.test.ts`); the model's own three.js scene code is deleted, its burst parts
   moved to `space/burst.ts`. Posters, the PowerPoint Morph mapping and the Page-mode gizmo
   stay the model's.
@@ -2073,8 +2077,8 @@ interface FlyThroughBackLayer {
 - **On every kind** (`FlyThroughBase.layers`, at most 12, back to front); their SVGs live in the
   fly-through's `assets`, which every kind now has (the strip's moved there; the same gate,
   `safeFlyThroughSvg`, 2 MB in all).
-- **Sky only on the road, standing only on the 3D object** (owner direction, 2026-11-29, after
-  two road templates showed a road and a platformer mixed; the 3D object's rule a coordinator
+- **Sky only on the road, standing only on the 3D model** (owner direction, 2026-11-29, after
+  two road templates showed a road and a platformer mixed; the 3D model's rule a coordinator
   decision of the same day, reversible): the kinds never mix, so layers must not bring a second
   world into a kind that draws its own. The road draws its sky, horizon and ground in perspective
   (3.3); a full-bleed landscape cut-out covers its ground, and a billboard (depth above 0) seen by
@@ -2092,11 +2096,11 @@ interface FlyThroughBackLayer {
   landscape billboards skewed strongly as the camera turned, the road band's cause): a space
   draws its own world (its field, sky, bodies and boards) and its camera turns freely, so a
   layer there is a standing backdrop or nothing. So every kind of the space engine (road,
-  3D object, 3D space) draws its layers standing, and no layer is a billboard any more.
+  3D model, 3D space) draws its layers standing, and no layer is a billboard any more.
   `layerFits(kind, layer)` says which rule a kind takes (every other kind: any layer). A layer that does not fit is not drawn on that kind (live,
   stills, video, export): the file keeps it (unknown values are preserved, below; choosing
   another kind shows it again). Enforcement, the KISS one: `setFlyThrough` refuses `layers` or a
-  `preset` with a layer that does not fit a road, a 3D object or a 3D space (12.7); the templates' validator
+  `preset` with a layer that does not fit a road, a 3D model or a 3D space (12.7); the templates' validator
   refuses such a template (`tools/fly-through-check.ts`, run by `validate.mjs`); the `.glad`
   reader keeps such a layer and the kind leaves it out, as it does every layer it cannot draw.
   The editor offers on those three kinds only what fits (12.5).
@@ -2137,7 +2141,7 @@ Each kind gives the layer's **matrix at t**, a 2D affine map from layer space to
   far layer barely changes, depth 1 moves exactly with the plane, a near one pans and zooms
   more. The plane's lean (10.3, depth) applies to the layers as to the plane: the layers' box
   is under the same `perspective() rotateX() rotateY()`.
-- **3D space, road, 3D object (the space engine):** their layers stand (12.1): each is laid
+- **3D space, road, 3D model (the space engine):** their layers stand (12.1): each is laid
   out over the frame (`standingLayers`) and drawn with the identity matrix at every t, the
   backdrop under the field, whatever the camera does. (Until 2026-11-29 a deeper layer was a
   billboard in front of the first stop's eye; a turning camera skewed it.)
@@ -2207,7 +2211,7 @@ front pieces (1.25), with the theme's own heights and lifts. The theme's lane pi
 templates are migrated to layers and keep their look (rendered before and after).
 All eight ST1 strip themes become `platformer-<id>` presets. Four additional flat-cut winter landscapes take their winter skies and layered SVGs from: `winter-forest` (`nature-winter-forest`), `alpine-ridge` (`nature-alpine-ridge`), `ski-jump` (`nature-ski-jump`) and `snowy-village` (`buildings-snowy-village`). The existing Snow mountains preset stays unchanged.
 ST2 adds automatic `platformer-pool`, `platformer-gym` and `platformer-beach` presets and uses the existing landscape recipe for three flat-cut sets: `swimming-pool` (`buildings-swimming-pool`), `gymnasium` (`buildings-gymnasium`), and `beach` (`nature-beach`). Each landscape draws only its own three bands at the existing depths and has its own sky. Existing presets are unchanged.
-Open-water surf pairs the rounded `platformer-surf-sea` with the flat-cut `open-water-surf` landscape: a sky gradient and only the three mirrored `nature-open-water` bands. The reworked `platformer-pool` inherits its front water band; the separate flat-cut `swimming-pool` landscape does not change. **Lunar surface** (`lunar`) is a landscape, not a strip theme: a static Moon backdrop. In order it draws black sky, tiled stars, one Earth at the top, a distant grey horizon, cratered regolith and near rocks, with no scattered pieces, all six at depth 0 (they stand, whatever the camera does). Every layer standing, it fits the kinds that take standing layers (12.1): a 3D object (`model`), a platformer (`strip`), a canvas, a 3D space and a fixed camera, and the editor offers it there. A road (`road`) takes only sky layers, so it is not offered there (the horizon, regolith and rocks are ground; the sky and the Earth alone would fit).
+Open-water surf pairs the rounded `platformer-surf-sea` with the flat-cut `open-water-surf` landscape: a sky gradient and only the three mirrored `nature-open-water` bands. The reworked `platformer-pool` inherits its front water band; the separate flat-cut `swimming-pool` landscape does not change. **Lunar surface** (`lunar`) is a landscape, not a strip theme: a static Moon backdrop. In order it draws black sky, tiled stars, one Earth at the top, a distant grey horizon, cratered regolith and near rocks, with no scattered pieces, all six at depth 0 (they stand, whatever the camera does). Every layer standing, it fits the kinds that take standing layers (12.1): a 3D model (`model`), a platformer (`strip`), a canvas, a 3D space and a fixed camera, and the editor offers it there. A road (`road`) takes only sky layers, so it is not offered there (the horizon, regolith and rocks are ground; the sky and the Earth alone would fit).
 Acceptance (`fly-through/layers/presets.test.ts`): `a platformer theme's preset draws its old
 layers at their old factors`, `every preset's assets exist in the library and share one style`, and
 `the swimming-pool, gymnasium and beach presets draw only their set's layers`.
@@ -2223,10 +2227,10 @@ every kind's side panel (owner-approved UI, 2026-11-28; nothing else visible):
   colours) or theme pieces (a platformer theme's piece set);
 - **Presets**: the list of 12.4, filling the layers.
 
-On a road, a 3D object or a 3D space (12.1) the panel offers only what fits: no depth slider (their layers
+On a road, a 3D model or a 3D space (12.1) the panel offers only what fits: no depth slider (their layers
 stand), no theme pieces, a picture added at depth 0 (on a road hung from the top over the upper
 half, `align: 'top'`, `height: 0.5`), and only the presets whose every layer fits the kind (on a
-3D object the Lunar surface, whose layers all stand; on a road none, as every other preset of
+3D model the Lunar surface, whose layers all stand; on a road none, as every other preset of
 12.4 moves; the select is hidden while none fits). A layer the kind does not draw keeps its row,
 so it can be removed.
 
@@ -2249,8 +2253,8 @@ without an undo step, and the release writes the depth (one undo step).
 
 `setFlyThrough` takes `layers?` (the array, replacing the layers; `null` removes them) and
 `preset?` (a preset id of 12.4, filling the layers and copying its assets on the CLI too). On
-a road, a 3D object or a 3D space either is refused when it would give a layer that does not
-fit the kind (12.1: a sky layer on a road, a standing layer on a 3D object or a 3D space), the error naming the layer.
+a road, a 3D model or a 3D space either is refused when it would give a layer that does not
+fit the kind (12.1: a sky layer on a road, a standing layer on a 3D model or a 3D space), the error naming the layer.
 `design read` lists the layers (content kind, depth, repeat, align). The fly-through recipes
 mention them.
 
@@ -2261,9 +2265,9 @@ mention them.
 - `a theme's foreground band is the last layer, drawn in front of the hero`
 - `the open-water-surf preset draws only its set's layers`
 - `the lunar preset is a landscape of a black sky, stars, the Earth and three grey bands, with no scattered pieces`
-- `the lunar preset's layers all stand, so a 3D object is offered it and a road is not`
-- `the panel offers a 3D object the lunar preset and a road no preset` (`components/fly-through/layers/Panel.test.ts`)
-- `setFlyThrough takes the lunar preset on a 3D object, whose layers all stand, and refuses it on a road` (`agent/fly-through-ops.test.ts`)
+- `the lunar preset's layers all stand, so a 3D model is offered it and a road is not`
+- `the panel offers a 3D model the lunar preset and a road no preset` (`components/fly-through/layers/Panel.test.ts`)
+- `setFlyThrough takes the lunar preset on a 3D model, whose layers all stand, and refuses it on a road` (`agent/fly-through-ops.test.ts`)
 - `cleanLayers clamps numbers, drops pictures and assets it cannot draw and keeps unknown values`
 - `a picture layer is laid out by its height, edge, lift and repeat over the coverage`
 - `a strip layer at depth d moves at d of the camera`
@@ -2281,14 +2285,14 @@ mention them.
 - `setFlyThrough sets layers and a preset in one undo step` (`agent/fly-through-ops.test.ts`)
 - `a sky layer stands, has no pieces and is a gradient or a picture in the upper half` (`fly-through/layers/fit.test.ts`)
 - `a standing layer is any gradient or picture at depth 0, ground included` (`fly-through/layers/fit.test.ts`)
-- `a road draws only its sky layers, a 3D object and a 3D space only their standing layers` (`fly-through/layers/fit.test.ts`)
+- `a road draws only its sky layers, a 3D model and a 3D space only their standing layers` (`fly-through/layers/fit.test.ts`)
 - `a road still draws a sky layer under its scenery and leaves out a ground layer`
   (`fly-through/space/backdrop-still.test.ts`)
-- `setFlyThrough refuses a layer that does not fit a road, a 3D object or a 3D space` (`agent/fly-through-ops.test.ts`)
-- `a road or 3D object template with a layer that does not fit the kind is refused`
+- `setFlyThrough refuses a layer that does not fit a road, a 3D model or a 3D space` (`agent/fly-through-ops.test.ts`)
+- `a road or 3D model template with a layer that does not fit the kind is refused`
   (`packages/templates/src/model-sources.test.ts`)
-- `a road is offered the all-sky presets and a 3D object the all-standing ones` (`fly-through/layers/presets.test.ts`, `presetsFor`)
-- `the panel offers a road only sky layers and a 3D object only standing ones`
+- `a road is offered the all-sky presets and a 3D model the all-standing ones` (`fly-through/layers/presets.test.ts`, `presetsFor`)
+- `the panel offers a road only sky layers and a 3D model only standing ones`
   (`components/fly-through/layers/Panel.test.ts`)
 - `the panel adds, reorders, removes and sets the depth of a layer, one undo step each`
   (`components/fly-through/layers/Panel.test.ts`)
@@ -2389,7 +2393,7 @@ leaves to the one it arrives at` (`fly-through/fixed/scene.test.ts`).
 - **Planes** (`fixedPlanes`, Slides): at rest the current slide alone; in a move the leaving
   slide with opacity `1 − u` and the arriving one with `u`, untransformed, the arriving in
   front (Morph's fade of the unshared elements).
-- **Background layers** (12) stand, as a 3D object's do, through the layers hook (`layersPart()`,
+- **Background layers** (12) stand, as a 3D model's do, through the layers hook (`layersPart()`,
   12.3; nothing of them in `js/fly-through-fixed.js`): `standingLayers` (a drifting layer
   is made over its period, 12.2), the back ones over the backdrop and under the objects, the
   front ones over them (`fillLayerBoxes`). A layer with `drift` slides by `driftMatrix` on the

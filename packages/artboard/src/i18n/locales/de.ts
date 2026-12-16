@@ -3085,10 +3085,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'Zum Verschieben ziehen, zum Löschen Entf drücken.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': '3D-Objekt',
+  '3D model|fly-through kind': '3D-Objekt',
   'Model|3D object': 'Modell',
   'From a file|3D object': 'Aus einer Datei',
-  'Pick a model for the 3D object|3D object': 'Modell für das 3D-Objekt auswählen',
+  'Pick a model for the 3D model|3D object': 'Modell für das 3D-Objekt auswählen',
   'Pose on this slide|3D object': 'Pose auf dieser Folie',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

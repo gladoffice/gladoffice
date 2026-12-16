@@ -110,14 +110,14 @@ describe('presets', () => {
     expect(layers.some((l) => l.pieces)).toBe(false)
   })
 
-  it("the lunar preset's layers all stand, so a 3D object is offered it and a road is not", () => {
+  it("the lunar preset's layers all stand, so a 3D model is offered it and a road is not", () => {
     const lunar = LAYER_PRESETS.find((p) => p.id === 'lunar')!
     expect(lunar.layers.every((layer) => (layer.depth ?? 0) === 0)).toBe(true)
     for (const kind of ['model', 'strip', 'canvas', 'space', 'fixed'])
       expect(presetsFor(kind), kind).toContain(lunar)
     // the road takes sky layers only, and the horizon, regolith and rocks are ground
     expect(presetsFor('road')).not.toContain(lunar)
-    // no other landscape stands, so a 3D object is offered the Moon alone
+    // no other landscape stands, so a 3D model is offered the Moon alone
     expect(presetsFor('model').map((p) => p.id)).toEqual(['lunar'])
   })
 
@@ -134,7 +134,7 @@ describe('presets', () => {
     expect(LAYER_PRESETS.filter((p) => p.group === 'platformer')).toHaveLength(STRIP_THEMES.length)
   })
 
-  it('a road is offered the all-sky presets and a 3D object the all-standing ones', () => {
+  it('a road is offered the all-sky presets and a 3D model the all-standing ones', () => {
     const craters = {
       id: 'craters',
       group: 'landscape' as const,

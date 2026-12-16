@@ -301,7 +301,7 @@ export function placeLayers(
 }
 
 /**
- * A fly-through's layers when its camera never moves (a 3D object, the Fixed camera): laid out over
+ * A fly-through's layers when its camera never moves (a 3D model, the Fixed camera): laid out over
  * the frame; the Fixed camera's drifting layers get their period and the room it needs (12.2)
  */
 export function standingLayers(

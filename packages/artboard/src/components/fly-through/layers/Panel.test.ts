@@ -178,7 +178,7 @@ it('a picture file is embedded as a background layer in one undo step', async ()
   expect(editor.past).toHaveLength(1)
 })
 
-it('the panel offers a road only sky layers and a 3D object only standing ones', async () => {
+it('the panel offers a road only sky layers and a 3D model only standing ones', async () => {
   const sky = { colors: ['#03050f', '#1a2150'], depth: 0 }
   editor.loadDoc(
     deck({ kind: 'road', theme: 'neon', layers: [sky, layer], assets: { hills: svg } }),
@@ -192,7 +192,7 @@ it('the panel offers a road only sky layers and a 3D object only standing ones',
   await fireEvent.click(getByRole('button', { name: '+ Add layer' }))
   expect(queryByRole('button', { name: 'Theme pieces' })).toBeNull()
   expect(getByRole('button', { name: 'Gradient' })).toBeTruthy()
-  // a 3D object: standing layers, no depth either; the Moon's layers all stand
+  // a 3D model: standing layers, no depth either; the Moon's layers all stand
   editor.loadDoc(
     deck({
       kind: 'model',

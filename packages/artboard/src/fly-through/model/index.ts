@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The 3D object fly-through kind (docs/spec/fly-through.md, 3.2): its layer, its stills (the
+// The 3D model fly-through kind (docs/spec/fly-through.md, 3.2): its layer, its stills (the
 // stops' posters) and its planes (the slides cross-fade while the object moves).
 import type { ModelFlyThrough } from '../../types-fly-through'
 import { span, type PlaneShot, type FlyThroughKindModule } from '../kind'

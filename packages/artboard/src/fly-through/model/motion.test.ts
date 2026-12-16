@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The 3D object's pose between stops (docs/spec/fly-through.md, 3.2).
+// The 3D model's pose between stops (docs/spec/fly-through.md, 3.2).
 import { describe, expect, it } from 'vitest'
 import type { ModelPose, ModelFlyThrough, FlyThroughStop } from '../../types-fly-through'
 import { jumpTrack, flyThroughTrack } from '../track'
@@ -36,7 +36,7 @@ const angleBetween = (a: ModelPose, b: ModelPose) => {
   return (2 * Math.acos(Math.min(1, dot)) * 180) / Math.PI
 }
 
-describe('the 3D object between stops', () => {
+describe('the 3D model between stops', () => {
   it('straight interpolates the position and size and slerps the rotation', () => {
     const tr = track({
       a: { pose: pose({ x: 400, size: 200, ry: 0 }) },

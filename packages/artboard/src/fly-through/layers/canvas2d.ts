@@ -27,7 +27,7 @@ function picture(url: string): Promise<HTMLImageElement | null> {
 }
 
 /**
- * A still with standing layers round a picture (a 3D object's poster): the back layers, the
+ * A still with standing layers round a picture (a 3D model's poster): the back layers, the
  * picture, the front ones, PNG, over the colour `under` when given; the picture alone without a
  * document
  */

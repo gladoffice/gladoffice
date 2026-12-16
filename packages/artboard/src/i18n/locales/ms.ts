@@ -3078,10 +3078,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'Seret item untuk mengalihkannya atau tekan Delete untuk memadamkannya.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D object|fly-through kind': 'Objek 3D',
+  '3D model|fly-through kind': 'Objek 3D',
   'Model|3D object': 'Model',
   'From a file|3D object': 'Daripada fail',
-  'Pick a model for the 3D object|3D object': 'Pilih model untuk objek 3D',
+  'Pick a model for the 3D model|3D object': 'Pilih model untuk objek 3D',
   'Pose on this slide|3D object': 'Kedudukan pada slaid ini',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',

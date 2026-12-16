@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The 3D object as the editor sees it (docs/spec/fly-through.md, 4.2 and 4.4): the model
+// The 3D model as the editor sees it (docs/spec/fly-through.md, 4.2 and 4.4): the model
 // fly-through of a deck or website page, a stop's pose, and the edits the panel and the gizmo make,
 // one undo step each (`editor.mapDocument` with the functions of `fly-through/edit.ts`).
 import { editor } from '../../../store/editorStore.svelte'
@@ -57,9 +57,9 @@ export const editStop = (
 ) => editor.mapDocument((doc) => setFlyThroughStop(doc, stop, patch, target))
 
 /**
- * the model for the fly-through: the 3D object's fly-through only exists once its model is
- * picked (4.1), so on a document without one it sets it; on a 3D object its posters go, the
- * poses stay. One undo step either way.
+ * the model for the fly-through: the 3D model fly-through only exists once its model is
+ * picked (4.1), so on a document without one it sets it; on a 3D model fly-through its posters
+ * go, the poses stay. One undo step either way.
  */
 export function replaceModel(
   target: FlyThroughTarget,

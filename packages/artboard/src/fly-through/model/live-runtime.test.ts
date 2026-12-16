@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The 3D object's live view is in the exported page's fly-through runtime (docs/spec/fly-through.md,
+// The 3D model's live view is in the exported page's fly-through runtime (docs/spec/fly-through.md,
 // 5 and 9.8): it is the space engine's WebGL part, which reads the GLB with three's plain
 // GLTFLoader, as the website 3D viewer does, so the runtime carries no DRACO, KTX2 or meshopt
 // decoder (their files are never written there); a compressed model shows its posters.

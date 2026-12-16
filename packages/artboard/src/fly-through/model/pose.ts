@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// A pose as the 3D object's place in the scene (docs/spec/fly-through.md, 3.2): one fixed
+// A pose as the 3D model's place in the scene (docs/spec/fly-through.md, 3.2): one fixed
 // camera (fov 30°, at the origin looking down −z) and the model's PowerPoint transform
 // (pptx-3d.md, `am3d:trans`): the bounding sphere scaled to 1 m, turned X then Y then Z
 // about its centre, and moved to the depth where its diameter on the frame is the pose's

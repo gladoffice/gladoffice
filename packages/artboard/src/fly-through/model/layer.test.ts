@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The 3D object's layer, stills and posters (docs/spec/fly-through.md, 2.2 and 3.2). WebGL is
+// The 3D model's layer, stills and posters (docs/spec/fly-through.md, 2.2 and 3.2). WebGL is
 // not in jsdom: the poster's drawing function is a fake.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toBase64 } from '@gladoffice/platform/base64'
@@ -53,7 +53,7 @@ beforeEach(() => {
 })
 afterEach(() => document.body.replaceChildren())
 
-describe('the 3D object layer', () => {
+describe('the 3D model layer', () => {
   it('a stale stop poster is redrawn without an undo step', async () => {
     editor.loadDoc(deck())
     const [a, b] = editor.doc.pages.map((p) => p.id)

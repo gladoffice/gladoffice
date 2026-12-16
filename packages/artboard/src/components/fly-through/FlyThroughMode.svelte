@@ -32,7 +32,7 @@
   const uid = $props.id()
 
   const KINDS: FlyThroughKind[] = ['strip', 'model', 'road', 'space', 'canvas', 'fixed']
-  /** the fly-through a choice sets; the 3D object sets none until its model is picked (4.4) */
+  /** the fly-through a choice sets; the 3D model sets none until its model is picked (4.4) */
   const DEFAULTS: Record<FlyThroughKind, FlyThrough | null> = {
     strip: { kind: 'strip', theme: 'meadow' },
     model: null,
