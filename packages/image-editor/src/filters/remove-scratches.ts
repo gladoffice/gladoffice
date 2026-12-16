@@ -13,9 +13,10 @@ const DEFECTS: readonly Defects[] = ['dust', 'scratches', 'dustAndScratches']
 // Set only where the filter runs (the filter worker, the command line, tests): the dialog's
 // page never runs it, so the detector stays out of the page's chunks (docs/spec/image-editor.md,
 // Budgets)
-let detector: typeof Scratches | undefined
+type Detector = Pick<typeof Scratches, 'findDefects' | 'fillDefects'>
+let detector: Detector | undefined
 /** gives the filter its detector and fill: `src/photo/scratches.ts` with its patch fill set */
-export const useDetector = (scratches: typeof Scratches): void => void (detector = scratches)
+export const useDetector = (scratches: Detector): void => void (detector = scratches)
 
 export default defineFilter({
   name: 'removeScratches',

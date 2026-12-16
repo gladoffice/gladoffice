@@ -11,7 +11,7 @@ import { TILE, type TileEdit } from '../history'
 import { fillSelected, selectByColor } from '../selection'
 import type { OpError } from '@gladoffice/platform/op-catalog'
 import type { Field, OpDef } from './catalog'
-import { COORD, int, LAYER, POINT, req } from './fields'
+import { int, LAYER, num, POINT, req } from './fields'
 
 /** `#rrggbb`, `#rrggbbaa` or "transparent" */
 const RGBA: Field = {
@@ -120,8 +120,8 @@ export const PIXEL_OPS: OpDef[] = [
     name: 'bucket',
     note: 'the Paint bucket at the pixel (x, y): the pixels within tolerance of its colour, connected (contiguous) or everywhere, inside the selection',
     fields: {
-      x: req(COORD('≥ 0, inside the picture')),
-      y: req(COORD('≥ 0, inside the picture')),
+      x: req(num(0, undefined, 'picture px, inside the picture')),
+      y: req(num(0, undefined, 'picture px, inside the picture')),
       color: { type: 'color', named: true, description: 'default foreground' },
       tolerance: int(0, 100, 'percent; default 0 in pixel art mode, else 15'),
       contiguous: { type: 'boolean', description: 'default true' },

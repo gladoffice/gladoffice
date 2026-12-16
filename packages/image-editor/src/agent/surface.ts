@@ -247,7 +247,11 @@ export function createPictureAgentSurface(
         ...(result.warnings ? { warnings: result.warnings } : {}),
       }),
       summary:
-        step && result.changed ? `${step.prefix}: ${name(step.label)}` : 'Changed the selection',
+        step && result.changed
+          ? `${step.prefix}: ${name(step.label)}`
+          : doc.selection !== selection
+            ? 'Changed the selection'
+            : 'Read the picture',
     }
   }
 

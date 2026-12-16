@@ -49,6 +49,13 @@ describe('op catalogs', () => {
     expect(group.stdout).toContain('### addModel3d (not-ai-callable)')
   })
 
+  it("the paint bucket's coordinates show their lower bound in the compact signature", async () => {
+    const group = (await run(['guide', 'image', 'pixel'])).stdout
+    const bucket = group.split('\n').find((line) => /^\s*bucket\b/.test(line))
+    expect(bucket).toContain('x: n(≥0 px)')
+    expect(bucket).toContain('y: n(≥0 px)')
+  })
+
   it('renders signatures from a schema', () => {
     const sig = signatureFromSchema({
       type: 'object',

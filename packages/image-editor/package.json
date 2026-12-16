@@ -33,6 +33,7 @@
     "./formats/avif-encode": "./src/formats/avif-encode.ts",
     "./formats/gif": "./src/formats/gif.ts",
     "./formats/gif-frames": "./src/formats/gif-frames.ts",
+    "./formats/animated": "./src/formats/animated.ts",
     "./formats/save-options": "./src/formats/save-options.ts",
     "./adjust/registry": "./src/adjust/registry.ts",
     "./packs/filters": "./src/packs/filters.ts",
