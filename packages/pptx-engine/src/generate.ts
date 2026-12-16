@@ -1377,7 +1377,8 @@ export function patchPictureSrcRect(
   if (!srcRect) return xmlInner
 
   // Build the new srcRect (write only non-zero attributes; omitting 0 values follows OOXML minimalism)
-  const to5 = (v: number) => Math.round(Math.max(0, Math.min(1, v)) * 100000)
+  // negative fractions are a letterbox (docs/spec/pptx-mapping.md, Crop), so only the top is clamped
+  const to5 = (v: number) => Math.round(Math.min(1, v) * 100000)
   const l = to5(srcRect.l)
   const t = to5(srcRect.t)
   const r = to5(srcRect.r)

@@ -436,4 +436,48 @@ describe('saving onto the original pptx', () => {
     const second = await savePptxOnto(doc, rebased)
     expect(await slideXml(second.bytes)).toEqual(await slideXml(first.bytes))
   })
+
+  // notes are written only when they differ from the snapshot: an edit and a clear must reach
+  // the file, or deleted confidential notes stay in a deck the user shares
+  it('edited or cleared notes on an imported slide are saved', async () => {
+    const made = createDocument({ width: 1920, height: 1080, name: 'Notes' })
+    made.pages.push(createPage(), createPage())
+    made.pages[0]!.notes = 'Old opening'
+    made.pages[1]!.notes = 'Confidential: price floor 40'
+    made.pages[2]!.notes = 'Keep me'
+    const { doc, base } = await open((await exportPptx(made)).bytes)
+    expect(doc.pages.map((p) => p.notes)).toEqual([
+      'Old opening',
+      'Confidential: price floor 40',
+      'Keep me',
+    ])
+    doc.pages[0]!.notes = 'New opening'
+    doc.pages[1]!.notes = ''
+    const { bytes } = await savePptxOnto(doc, base)
+    const back = (await importPptx(bytes)).doc
+    expect(back.pages[0]!.notes).toBe('New opening')
+    expect(back.pages[1]!.notes ?? '').toBe('')
+    expect(back.pages[2]!.notes).toBe('Keep me')
+    const notesXml = Object.entries(parts(bytes))
+      .filter(([name]) => name.startsWith('ppt/notesSlides/'))
+      .map(([, data]) => strFromU8(data))
+      .join('')
+    expect(notesXml).not.toContain('price floor')
+  })
+
+  it('an edit elsewhere on a slide leaves its notes part byte-identical', async () => {
+    const made = createDocument({ width: 1920, height: 1080, name: 'Notes' })
+    made.pages[0]!.notes = 'Say hello'
+    made.pages[0]!.elements.push(createShape({ x: 100, y: 100, fill: '#123456' }))
+    const original = (await exportPptx(made)).bytes
+    const { doc, base } = await open(original)
+    ;(doc.pages[0]!.elements[0] as ShapeElement).x += 50
+    const { bytes } = await savePptxOnto(doc, base)
+    expect((await slideXml(bytes))[0]).toContain(`<a:off x="${150 * 6350}"`)
+    const before = parts(original)
+    const after = parts(bytes)
+    const notes = Object.keys(before).filter((n) => /^ppt\/notesSlides\/[^/]+\.xml$/.test(n))
+    expect(notes).toHaveLength(1)
+    for (const name of notes) expect(same(before[name], after[name]), name).toBe(true)
+  })
 })
