@@ -700,6 +700,7 @@ browsers):
 - `setup json lists browsers, agents, skills and the command with their status`
 - `isGladOfficeLauncher recognizes the desktop sidecar and the standalone connector`
 - `the npx run writes a command shim that runs npx when no gladoffice is on the path`
+- `Windows setup writes %LOCALAPPDATA%\GladOffice\bin\gladoffice.cmd running npx -y gladoffice@<major> with every argument`
 - `no shim when another gladoffice is on the path`
 - `the desktop shim runs the sidecar`
 

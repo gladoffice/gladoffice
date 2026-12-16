@@ -75,9 +75,14 @@ describe('open files', () => {
       path: realpathSync(out),
     })
     app.openTabs = () => [tab('t1'), tab('t9')]
+    // the refused save must leave the target as it was, whatever the tab would deliver
+    writeFileSync(out, 'the other tab’s file')
+    const marked = app.calls.filter((c) => c.tool === 'document_mark_saved').length
     const other = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
     expect(other.code).toBe(1)
     expect(other.json()).toMatchObject({ code: 'file_open_in_app', detail: { tabId: 't9' } })
+    expect(readFileSync(out, 'utf8')).toBe('the other tab’s file')
+    expect(app.calls.filter((c) => c.tool === 'document_mark_saved')).toHaveLength(marked)
   })
 
   it('live open and live save give the tab its real path', async () => {

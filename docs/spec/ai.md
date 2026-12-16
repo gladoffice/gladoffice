@@ -1817,7 +1817,8 @@ rewritten`, `info names a .glad saved under an Office name as the design it is`.
     file. They are command-line verbs only (a git workflow), not MCP tools. Tests
     (`packages/cli/tests/design-folder.test.ts`): `pack then unpack is byte-identical with
 the pages/ files`, `check warns on reset values`, `check warns on a newer minor and an
-in-place write is refused while --out works`, `a renamed folder is written back
+in-place write is refused while --out works`, `apply-template and a packed newer-minor .glad
+are refused in place too, and nothing is written over them`, `a renamed folder is written back
 unchanged: the name is never the folder name`, `pack refuses a folder without the mimetype file`, `pack refuses an existing
 output without --force`, `unpack refuses a folder that
 holds other files`, `unpack updates a .glad folder in place and keeps its dot-files`,
