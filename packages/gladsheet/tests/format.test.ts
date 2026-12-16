@@ -192,4 +192,13 @@ describe('formulas', () => {
     // a shared formula expands as a copy: relative references move, $ ones stay
     expect(shiftFormula('B3*$C$1+Sheet2!A3+SUM(A:A)', 2, 1)).toBe('C5*$C$1+Sheet2!B5+SUM(B:B)')
   })
+
+  it('a shared formula keeps a 3-D range of sheets and a name that ends like a cell', () => {
+    expect(shiftFormula('SUM(Q1:Q4!B2)', 1, 0)).toBe('SUM(Q1:Q4!B3)')
+    expect(shiftFormula('B2*税率A1', 1, 0)).toBe('B3*税率A1')
+    expect(encodeFormula('SUM(Q1:Q4!B5)+B5*税率A1', 5)).toEqual({
+      text: 'SUM(Q1:Q4!B5)+B@*税率A1',
+      abs: false,
+    })
+  })
 })

@@ -211,7 +211,9 @@ no formula line:
    `=SUM(G4:G@-2)`, and `=E5*F5` in row 5 is `=E@*F@`.
 
 Letters past Excel's last column, XFD, are a name and not a reference: `YTD1` is never
-shifted when a shared formula is written out, nor written relative.
+shifted when a shared formula is written out, nor written relative. Nor is a name whose end
+looks like a cell after a letter of any script (`税率A1`), and a 3-D range of sheets
+(`SUM(Q1:Q4!B2)`) is a sheet prefix whose first end is never a cell.
 
 The writer checks that decoding gives back the formula's text; when it would not (rare: a
 name that looks like an encoded reference), the cell says `f.gs-abs=1` and keeps the A1 text.

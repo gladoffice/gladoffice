@@ -23,13 +23,17 @@ export function colNumber(s: string): number {
 }
 
 export const STR = `"(?:[^"]|"")*"`
-const SHEET_NAME = `(?:'(?:[^']|'')+'|[A-Za-z0-9_.\\u0080-\\uffff]+)`
+/** what a name may hold: `税率A1` is a defined name, never the cell A1 after two letters */
+const NAME_CHAR = `A-Za-z0-9_.\\u0080-\\uffff`
+const BARE_SHEET = `[${NAME_CHAR}]+`
+/** one sheet or a 3-D range of them (`Q1:Q4!`, whose first end is no cell) */
+const SHEET_NAME = `(?:'(?:[^']|'')+'|${BARE_SHEET}(?::${BARE_SHEET})?)`
 export const SHEET = `${SHEET_NAME}!`
 export const STRUCT = `\\[[^\\]]*\\](?:\\[[^\\]]*\\])*`
-export const AFTER = `(?![A-Za-z0-9_(.!])`
-export const COLRANGE = `(?<![A-Za-z0-9_.])\\$?[A-Za-z]{1,3}:\\$?[A-Za-z]{1,3}${AFTER}`
-export const ROWRANGE = `(?<![A-Za-z0-9_.$@])\\$?\\d+:\\$?\\d+${AFTER}`
-export const CELL = `(?<![A-Za-z0-9_.])(?<cd>\\$?)(?<cl>[A-Za-z]{1,3})(?<rd>\\$?)(?<rw>\\d+)${AFTER}`
+export const AFTER = `(?![${NAME_CHAR}(!])`
+export const COLRANGE = `(?<![${NAME_CHAR}])\\$?[A-Za-z]{1,3}:\\$?[A-Za-z]{1,3}${AFTER}`
+export const ROWRANGE = `(?<![${NAME_CHAR}$@])\\$?\\d+:\\$?\\d+${AFTER}`
+export const CELL = `(?<![${NAME_CHAR}])(?<cd>\\$?)(?<cl>[A-Za-z]{1,3})(?<rd>\\$?)(?<rw>\\d+)${AFTER}`
 
 const SHIFT = new RegExp(
   `(?<str>${STR})|(?<sheet>${SHEET})|(?<struct>${STRUCT})|(?<colrange>${COLRANGE})|(?<rowrange>${ROWRANGE})|(?<cell>${CELL})`,
