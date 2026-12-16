@@ -62,15 +62,19 @@ relationships and the content types.
 and its sizes in its local header, as in EPUB, OpenDocument, `.glad` and `.gladdoc`. The
 other entries follow sorted by name. Every entry is dated 1980-01-01. Media in a compressed
 format are stored; the rest is deflated. GladOffice reads at most 10 000 entries, 256 MiB an
-entry and 512 MiB in all.
+entry and 512 MiB in all, and its writer refuses to write a ZIP past these limits (the save
+fails and the file stays as it was) rather than one that would not reopen.
 
 **The folder form.** The folder holds exactly the entries of the ZIP, `mimetype` included, as
 files. Reading either gives the same entries. A writer writes only the files that changed and
 removes the entries the new workbook no longer has; it never touches dot-files such as `.git`.
 
 **Text.** Every text entry is UTF-8 with LF line ends and no byte order mark; a reader accepts
-CRLF. The same workbook always gives the same bytes: nothing of the save (no time, no counter)
-is stored. A folder that a checkout gave CRLF line ends (`core.autocrlf`, `text eol=crlf`) is
+CRLF. Entries under `media/` are bytes named by their hash whatever their extension (a `.txt`
+part keeps its CRLF). A line ends only at LF: U+2028 and U+2029 are characters of the line
+(in a JSON string the writer writes them as JSON escapes, backslash `u2028` and backslash
+`u2029`; a reader accepts them raw). The same workbook always gives the same bytes: nothing
+of the save (no time, no counter) is stored. A folder that a checkout gave CRLF line ends (`core.autocrlf`, `text eol=crlf`) is
 read as it is; a save that changes nothing does not write it again, and a text file that does
 change keeps its CRLF, so the save shows the lines it changed and not every line. To keep LF
 on every machine, see [Keeping a workbook in git](#keeping-a-workbook-in-git).
@@ -204,6 +208,9 @@ no formula line:
    far row, `E$4`, a reference qualified with a sheet name, a whole column, a structured
    reference) keeps its A1 text. So the total `=SUM(G4:G603)` in row 605 is
    `=SUM(G4:G@-2)`, and `=E5*F5` in row 5 is `=E@*F@`.
+
+Letters past Excel's last column, XFD, are a name and not a reference: `YTD1` is never
+shifted when a shared formula is written out, nor written relative.
 
 The writer checks that decoding gives back the formula's text; when it would not (rare: a
 name that looks like an encoded reference), the cell says `f.gs-abs=1` and keeps the A1 text.
@@ -422,8 +429,9 @@ it on the other all merge cleanly and correctly. Two things a text merge cannot 
    (a far total, a merged range, a formula on another sheet) may agree by accident or be a
    row off.
 2. **One branch moved rows of a sheet, and the other wrote something that points into that
-   sheet by row number**: a formula on another sheet, a formula with a far or `$` row, a merged
-   range, a conditional-format or validation range, a defined name. This includes the
+   sheet by row number**: a formula on another sheet, a formula with a far or `$` row or a
+   near row other than its own (`E@-5`: a row inserted between the two moves one of them), a
+   merged range, a conditional-format or validation range, a defined name. This includes the
    branch that moved the rows itself: the formulas its save rewrote for the move are right in
    its own layout, and a row off once the other branch's moves are merged in.
 
@@ -447,7 +455,10 @@ mark that names the move mark it replaces. A save that writes a positional refer
 sheet (a formula it adds or changes, a merged range or `#x` line, a defined name) writes one
 `refs` mark for that sheet: against the sheet's current move mark, folding in the `refs` marks
 with the same `after`, or, when the same save moved the sheet, against the `move` mark it just
-wrote. A save of values only writes no mark; a first import writes none.
+wrote. A save of values only writes no mark; a first import writes none. Every save drops
+from the marks it keeps the rows, names and lines the workbook no longer has (nothing is left
+to review there, and a deleted name's text must not outlive it), and a `refs` mark left with
+none.
 
 **`checkGladsheet`** reads only the files, never git. Two `move` marks of a sheet mean both
 branches moved its rows: a review issue naming the inserted rows (`Orders!4:4`). A `refs` mark
@@ -471,7 +482,10 @@ name, rule and part, except:
    become shared strings; shared formulas are written out. In XML kept verbatim (a sheet the
    codec cannot model, a section it does not know) a SpreadsheetML shared-string cell becomes
    an inline string, since the table it points into is not stored; an extension's element
-   of the same name stays as it is. A prefixed shared-string table is read as if unprefixed.
+   of the same name stays as it is. A prefixed shared-string table is read as if unprefixed,
+   and so are a workbook, a styles part and a worksheet written with a SpreadsheetML prefix
+   (`<x:workbook>`, as the Open XML SDK can write them): they export unprefixed. A workbook
+   whose sheets the reader does not find keeps its shared-string table.
 3. `calcChain.xml`, `dimension`, row `spans`, `selection`, the scroll position of a view
    (`topLeftCell`; a frozen pane's is its split), `tabSelected`, window geometry, an empty
    `definedNames`, `docProps/app.xml`, and `docProps/core.xml`'s modified time,
@@ -548,7 +562,11 @@ Keep the text files LF on every machine with a `.gitattributes` in the repositor
 
 ```gitattributes
 **/*.gladsheet/** text=auto eol=lf
+**/*.gladsheet/media/** -text
 ```
+
+The second line keeps git from changing the line ends of a medium that looks like text (a
+`.txt` part), whose name is the hash of its bytes.
 
 A reader accepts CRLF, and a save into a folder that has CRLF keeps it (see Text), but with
 the attribute a checkout on Windows never changes the line ends in the first place. After a

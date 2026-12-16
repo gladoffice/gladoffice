@@ -321,7 +321,14 @@ every field and the xlsx holds what Excel can`, `an xlsx's core.xml metadata is 
 and written back`, `a workbook without metadata has no info`, `a bad or unknown info field is
 refused with its path`,
 `the previous version's or the given info keeps what Excel cannot hold`, `a decoded file without
-core.xml gets one with its relationship and content type`.
+core.xml gets one with its relationship and content type`. The codec review of 2026-12-15
+(`tests/saves-reopen.test.ts`): `a cell with U+2028 or U+2029 is saved and reopens`, `a
+hand-written cell line with a raw U+2028 is read`, `a workbook written with a prefix (x:) keeps
+its shared strings`, `a workbook with more entries than a reader opens is not packed`, `a long
+unchanged middle between two edits is matched without a stack overflow`, `a defined name past
+the last column (YTD1) is not shifted or made relative`, `a near formula added against rows the
+other branch moved is a review issue`, `a formula on its own row only (A@) writes no mark`, `a
+deleted defined name leaves no trace in the marks`.
 In `packages/cli/tests/gladsheet-merge.test.ts` (real CLI edits through the engine, a
 temporary repository, skipped without `git`):
 `git merge of two branches merges cleanly where the proof of concept merged, every clean merge reopens valid, and every silent corruption is a review issue`

@@ -228,15 +228,30 @@ function assemble(
       )
     return t
   }
+  // an embedded workbook is media by its bytes: two charts that embed the same bytes get a copy
+  // each, so that editing one chart's data never changes the other's
+  const packageOwner = new Map<string, string>()
+  const copies = new Map<string, string>()
   const addRel = (owner: string, short: string, target: string, external: boolean) => {
     let r = outRels.get(owner)
     if (!r) outRels.set(owner, (r = { list: [], byKey: new Map() }))
     const key = `${short}|${external ? '!' : ':'}|${target}`
     let rel = r.byKey.get(key)
     if (!rel) {
-      const t = external
-        ? target
-        : relativeTarget(owner, mediaPaths.has(target) ? 'word/' + target : target)
+      let path = mediaPaths.has(target) ? 'word/' + target : target
+      if (!external && short === 'package' && mediaPaths.has(target)) {
+        const first = packageOwner.get(target)
+        if (first === undefined) packageOwner.set(target, owner)
+        else if (first !== owner) {
+          const dot = path.lastIndexOf('.')
+          let n = 2
+          while (copies.has(`${path.slice(0, dot)}-${n}${path.slice(dot)}`)) n++
+          const copy = `${path.slice(0, dot)}-${n}${path.slice(dot)}`
+          copies.set(copy, target)
+          path = copy
+        }
+      }
+      const t = external ? target : relativeTarget(owner, path)
       rel = { id: 'rId' + rn++, type: typeOf(short), target: t, external }
       r.list.push(rel)
       r.byKey.set(key, rel)
@@ -276,6 +291,7 @@ function assemble(
     }
     if (f.startsWith('media/')) outParts.set('word/' + f, v)
   }
+  for (const [copy, target] of copies) outParts.set(copy, files.get(target)!)
   for (const [owner, r] of outRels)
     if (r.list.length)
       outParts.set(owner === '' ? '_rels/.rels' : relsPathOf(owner), enc(buildRels(r.list)))

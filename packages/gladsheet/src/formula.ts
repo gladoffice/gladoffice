@@ -26,6 +26,10 @@ const SHIFT = new RegExp(
 
 const groups = (args: unknown[]) => args[args.length - 1] as Record<string, string | undefined>
 
+/** Excel's last column is XFD: `YTD1` past it is a defined name, never a cell */
+const MAX_COL = 16384
+const pastLastCol = (letters: string) => colNumber(letters.toUpperCase()) > MAX_COL
+
 const shiftCol = (tok: string, d: number): string => {
   if (tok.startsWith('$')) return tok
   const n = Math.max(1, colNumber(tok.toUpperCase()) + d)
@@ -48,6 +52,7 @@ export function shiftFormula(text: string, dRow: number, dCol: number): string {
       return shiftRow(a, dRow) + ':' + shiftRow(b, dRow)
     }
     const { cd = '', cl = '', rd = '', rw = '' } = g
+    if (pastLastCol(cl)) return m
     const col = cd ? cd + cl : shiftCol(cl, dCol)
     return col + (rd ? rd + rw : String(Number(rw) + dRow))
   })
@@ -83,7 +88,7 @@ function toRelative(text: string, row: number): string {
     }
     if (g.cell === undefined) return m
     const { cd = '', cl = '', rd = '', rw = '' } = g
-    return rd ? m : cd + cl + one(rw)
+    return rd || pastLastCol(cl) ? m : cd + cl + one(rw)
   })
 }
 
@@ -119,9 +124,13 @@ export function refersToRows(text: string, own: string, target: string): boolean
   const t = text.replace(STRINGS, '""')
   if (new RegExp(sheetPrefix(target) + ROWFUL, 'i').test(t)) return true
   if (own.toLowerCase() !== target.toLowerCase()) return false
-  // on its own sheet: any unqualified row number that is not `@`-relative
+  // on its own sheet: any unqualified row number that is not `@`-relative, and a near row
+  // other than its own (`E@-5`): a row the other branch inserts between them moves one of the
+  // two, and a clean merge leaves the formula a row off
   const local = t.replace(new RegExp(SHEETREF, 'g'), '').replace(new RegExp(STRUCT, 'g'), '')
-  return new RegExp(`(?<![A-Za-z0-9_.@])\\$?[A-Za-z]{1,3}\\$?\\d+${AFTER}|${ROWRANGE}`).test(local)
+  return new RegExp(
+    `(?<![A-Za-z0-9_.@])\\$?[A-Za-z]{1,3}\\$?\\d+${AFTER}|${ROWRANGE}|@[+-]\\d`,
+  ).test(local)
 }
 
 /** Does a defined name's or an XML line's text point into rows of sheet `target`? */

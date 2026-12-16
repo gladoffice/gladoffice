@@ -5,6 +5,7 @@
  * the extracted action modules (file-actions, review-actions, …).
  */
 import type { ParsedDocFull } from '@gladoffice/docx-engine'
+import { withoutPersonalInfo, type DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import {
   hfFromPart,
   type HfVariantsState,
@@ -36,6 +37,22 @@ export interface DocState {
   hash: string
   /** created from the built-in blank template (its numbering ids are known) */
   isBlank?: boolean
+}
+
+/**
+ * The Info a save writes: the session's, without authors and company when "Remove personal
+ * information" is on, since the scrub runs before Info is written (document-info.md, Editors).
+ */
+export function infoToSave(ctx: {
+  doc: DocState | null
+  docInfo?: DocInfo | null
+  removePersonalInfo: boolean
+  removePersonalInfoDirty: boolean
+}): DocInfo | null | undefined {
+  const scrub = ctx.removePersonalInfoDirty
+    ? ctx.removePersonalInfo
+    : ctx.doc?.parsed.removePersonalInfo
+  return ctx.docInfo && scrub ? withoutPersonalInfo(ctx.docInfo) : ctx.docInfo
 }
 
 /** Pending numbering definitions to append (docs-core editor/pending-numbering.ts) */

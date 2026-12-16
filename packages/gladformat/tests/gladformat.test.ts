@@ -46,11 +46,22 @@ describe('gladformat', () => {
       ['b.txt', enc('b')],
       ['a.txt', enc('a')],
     ])
-    const one = packForm(files, 'application/x-test')
-    expect(packForm(new Map([...files].reverse()), 'application/x-test')).toEqual(one)
+    const fail = (m: string) => new Error(m)
+    const one = packForm(files, 'application/x-test', fail)
+    expect(packForm(new Map([...files].reverse()), 'application/x-test', fail)).toEqual(one)
     expect(Object.keys(unzipSync(one))).toEqual(['mimetype', 'a.txt', 'b.txt'])
     expect([...readZip(one, (m) => new Error(m)).keys()]).toEqual(['mimetype', 'a.txt', 'b.txt'])
     expect(() => readZip(enc('no zip'), (m) => new RangeError(m))).toThrowError(RangeError)
+  })
+
+  it('refuses to pack more entries than the reader opens, and packs the most it opens', () => {
+    const fail = (m: string) => new RangeError(m)
+    const many = (n: number) =>
+      new Map(Array.from({ length: n }, (_, i) => [`e/${i}.txt`, enc('x')] as const))
+    // with the mimetype, 10,000 entries in all
+    const most = packForm(many(9999), 'application/x-test', fail)
+    expect(readZip(most, (m) => new Error(m)).size).toBe(10000)
+    expect(() => packForm(many(10000), 'application/x-test', fail)).toThrowError(RangeError)
   })
 
   it('keeps entry paths inside, finds conflict lines and checks media names', () => {

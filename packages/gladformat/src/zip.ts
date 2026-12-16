@@ -62,8 +62,28 @@ const STORED_EXTENSIONS: ReadonlySet<string> = new Set([
   'glb',
 ])
 
-/** The ZIP form of a format's entries: `mimetype` first and stored, the rest sorted by name. */
-export function packForm(files: Entries, mimetype: string): Uint8Array {
+/**
+ * The ZIP form of a format's entries: `mimetype` first and stored, the rest sorted by name.
+ * Entries that `readZip` would refuse (zip-gate's count and sizes) are refused here, through
+ * `fail`, so that a save never replaces a file with one that does not reopen.
+ */
+export function packForm(
+  files: Entries,
+  mimetype: string,
+  fail: (message: string) => Error,
+): Uint8Array {
+  const { maxParts, maxPartBytes, maxTotalBytes } = DEFAULT_ZIP_LIMITS
+  const count = files.size + (files.has('mimetype') ? 0 : 1)
+  if (count > maxParts)
+    throw fail(`${count} entries; a reader opens at most ${maxParts}, so it is not written`)
+  let total = 0
+  for (const [name, data] of files) {
+    if (data.length > maxPartBytes)
+      throw fail(`${name} is ${data.length} bytes; a reader opens at most ${maxPartBytes} an entry`)
+    total += data.length
+  }
+  if (total > maxTotalBytes)
+    throw fail(`${total} bytes in all; a reader opens at most ${maxTotalBytes}`)
   const stored = (name: string) =>
     name === 'mimetype' ||
     (name.startsWith('media/') && STORED_EXTENSIONS.has(name.slice(name.lastIndexOf('.') + 1)))

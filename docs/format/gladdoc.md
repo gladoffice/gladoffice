@@ -50,16 +50,20 @@ their relationships, and the macro-enabled content type stays in
 `parts/[Content_Types].xml`, so the file decodes to the `.docm` again. Macros are never run.
 
 There is no `kind` entry: a `.gladdoc` has one kind, and `mimetype` names it. A style's or a
-list's file name is its id with every character other than `a`-`z`, `0`-`9`, `-` and `.`
-written `_` and two hex digits, so `Heading1` is `styles/_481eading1.xml` and never meets
-`heading1` on a file system that ignores case.
+list's file name is its id with every UTF-8 byte of a character other than `a`-`z`, `0`-`9`,
+`-` and `.` written `_` and two hex digits, so `Heading1` is `styles/_481eading1.xml` and
+never meets `heading1` on a file system that ignores case, and `С1` (Cyrillic) is
+`styles/_d0_a11.xml`, never `B11`'s `styles/_4211.xml`. A reader reads a style from its
+content, never its file name, so a file named otherwise (an earlier writer gave a character
+past U+00FF its code point in hex) reads the same.
 
 **The ZIP form.** `mimetype` is the first entry, stored (not compressed), with no extra
 field and its sizes in its local header, as in EPUB, OpenDocument and `.glad`. The other
 entries follow sorted by name. Every entry is dated 1980-01-01. Media in a compressed
 format (PNG, JPEG, GIF, WebP, AVIF, an Office file, a ZIP, audio and video) are stored; the
 rest is deflated. GladOffice reads at most 10 000 entries, 256 MiB an entry and 512 MiB in
-all.
+all, and its writer refuses to write a ZIP past these limits (the save fails and the file
+stays as it was) rather than one that would not reopen.
 
 **The folder form.** The folder holds exactly the entries of the ZIP, `mimetype` included,
 as files. Reading either gives the same entries. A writer writes only the files that
@@ -67,7 +71,9 @@ changed and removes the entries the new document no longer has; it never touches
 dot-files such as `.git`.
 
 **Text.** Every text entry is UTF-8 with LF line ends and no byte order mark (a reader
-accepts CRLF). The same document always gives the same bytes: nothing of the save (no time,
+accepts CRLF). Entries under `media/` are bytes named by their hash whatever their extension
+(a `.txt` attachment keeps its CRLF). A line ends only at LF: U+2028 and U+2029 in text are
+characters of the line. The same document always gives the same bytes: nothing of the save (no time,
 no counter) is stored. A folder that a checkout gave CRLF line ends (`core.autocrlf`, `text
 eol=crlf`) is read as it is; a save that changes nothing does not write it again, and a text
 file that does change keeps its CRLF, so the save shows the lines it changed and not every
@@ -252,7 +258,8 @@ link text `Hyperlink`, without saying so; `rs=` (empty) says it has none.
 
 The integers a Word package counts with are not stored: list instance and definition
 numbers, comment, note and bookmark ids, relationship ids, drawing and revision ids. In
-their place:
+their place (a tracked move's range end, like a bookmark's end, names its start with
+`w:name`, so the reader gives the pair one id):
 
 - a **block id** (8 hex digits) for every block, taken from `w14:paraId` or derived from the
   content and position, so two people who import the same `.docx` get the same ids. A
@@ -340,15 +347,19 @@ These change the bytes, not the document:
    either end of a `w:t` without `xml:space="preserve"` are dropped, as Word drops them.
 3. The children of `w:pPr`, `w:rPr`, `w:tblPr` and `w:tcPr` are written in schema order;
    attribute order may change; `w:history` on a hyperlink is written `1`.
-4. The integers above are allocated anew. Media are renamed `word/media/<hash>.<ext>`.
+4. The integers above are allocated anew. Media are renamed `word/media/<hash>.<ext>`; an
+   embedded workbook that two charts embed with the same bytes is stored once and written
+   back as a copy for each chart (`<hash>-2.xlsx`), so editing one chart's data never changes
+   the other's. A picture under `word/media/` that no relationship names (a removed
+   watermark the package kept) is not stored, as Word drops it on its next save.
 5. A paragraph without a `w14:paraId` gets its block id as one when the part declares
    `w14`. Inside comments and notes, paragraph ids are derived from the container.
 6. `docProps/core.xml`'s modified time, last-modified-by and revision, and
    `docProps/app.xml`'s statistics (pages, words, characters, lines, paragraphs, editing
    time) are not stored. Fields that show them (`NUMWORDS`, `SAVEDATE`) keep their cached
    text until Word updates fields.
-7. `commentsExtended.xml` is rebuilt from the comments' `done` and `parent`; `w15:done="0"`
-   is left out.
+7. `commentsExtended.xml` is rebuilt from the comments' `done` and `parent` (`w15:done` of
+   `1`, `true` or `on` is done, written `1`); `w15:done="0"` is left out.
 8. `[Content_Types].xml` is sorted; Defaults for media and Overrides for known parts are
    added where missing.
 9. The XML declaration is rewritten, comments and processing instructions in XML parts are
@@ -552,7 +563,11 @@ Keep the text files LF on every machine with a `.gitattributes` in the repositor
 
 ```gitattributes
 **/*.gladdoc/** text=auto eol=lf
+**/*.gladdoc/media/** -text
 ```
+
+The second line keeps git from changing the line ends of a medium that looks like text (a
+`.txt` attachment), whose name is the hash of its bytes.
 
 A reader accepts CRLF, and a save into a folder that has CRLF keeps it (see Text), but with
 the attribute a checkout on Windows never changes the line ends in the first place.

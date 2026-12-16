@@ -5,6 +5,7 @@ import type { Headings } from './blocks'
 import { GladdocError } from './errors'
 import {
   dec,
+  enc,
   ownerOfRels,
   parseRels,
   readZip,
@@ -45,14 +46,15 @@ export const ENTITY_PARTS: Record<string, { dir: string; tags: string[] }> = {
   'word/numbering.xml': { dir: 'numbering', tags: ['w:abstractNum', 'w:num'] },
 }
 /**
- * An entity's file name: its id, with every character other than a-z, 0-9, `-` and `.`
+ * An entity's file name: its id, with every byte of its UTF-8 other than a-z, 0-9, `-` and `.`
  * written `_xx` (hex), so `Heading1` and `heading1` never share a name on a case-insensitive
- * file system.
+ * file system, and two ids never share one (a code point's variable-width hex made `С1` and
+ * `B11` both `_4211`).
  */
 export const entityName = (e: XEl): string =>
   (attr(e, 'w:styleId') ?? attr(e, 'w:abstractNumId') ?? attr(e, 'w:numId') ?? '').replace(
-    /[^a-z0-9.-]/g,
-    (c) => '_' + c.codePointAt(0)!.toString(16).padStart(2, '0'),
+    /[^a-z0-9.-]/gu,
+    (c) => [...enc(c)].map((b) => '_' + b.toString(16).padStart(2, '0')).join(''),
   ) || '_'
 
 const isXmlName = (n: string): boolean => /\.(xml|rels|vml)$/i.test(n)
@@ -227,9 +229,15 @@ export function loadNormalized(
     if (n.startsWith('docProps/')) scrubDocProps(n, root)
     sortPart(n, root)
   }
+  // a picture no relationship names is out of the document (a removed picture watermark the
+  // engine leaves behind): not kept, as Word drops it on its next save
+  const named = new Set<string>()
+  for (const [owner, rels] of relsByOwner)
+    for (const r of rels) if (!r.external) named.add(resolveTarget(owner, r.target))
   const verbatim = new Map<string, Uint8Array>()
   for (const [n, d] of pkg) {
     if (n === '[Content_Types].xml' || isProcessed(n) || media.has(n)) continue
+    if (n.startsWith('word/media/') && !named.has(n)) continue
     if (n.endsWith('.rels') && (ownerOfRels(n) === '' || isProcessed(ownerOfRels(n)))) continue
     verbatim.set(n, d)
   }
@@ -239,7 +247,9 @@ export function loadNormalized(
   ct.kids = kidsEl(ct).filter((k) => {
     if (k.name !== 'Override') return true
     const at = k.attrs.find(([a]) => a === 'PartName')
-    const target = at ? media.get(at[1].replace(/^\//, '')) : undefined
+    const name = at?.[1].replace(/^\//, '') ?? ''
+    if (name.startsWith('word/media/') && !named.has(name)) return false
+    const target = at ? media.get(name) : undefined
     if (at && target) at[1] = '/word/' + target
     if (at && seen.has(at[1])) return false
     if (at) seen.add(at[1])

@@ -9,8 +9,9 @@ import { isGladdocZip } from './sniff'
 import { readZip } from './opc'
 import type { GladdocFiles } from './index'
 
-/** The ZIP form of the entries. */
-export const packGladdoc = (files: GladdocFiles): Uint8Array => packForm(files, MIMETYPE)
+/** The ZIP form of the entries; throws GladdocError('zip') past what a reader opens. */
+export const packGladdoc = (files: GladdocFiles): Uint8Array =>
+  packForm(files, MIMETYPE, (m) => new GladdocError('zip', `not saved: ${m}`))
 
 /** The entries of a ZIP form; refuses a ZIP that is not a .gladdoc. Sizes are capped. */
 export function unpackGladdoc(zip: Uint8Array): GladdocFiles {

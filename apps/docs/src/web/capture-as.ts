@@ -14,6 +14,7 @@ import {
   type DocsFormat,
 } from './docs-formats'
 import { encodeDocsAs, savedName } from './save-as'
+import { infoToSave } from '../renderer/doc-state'
 import type { createSession } from './shared'
 
 /** What the mount lends the capture; getters read its current state. */
@@ -81,7 +82,7 @@ export async function captureAs(
       return document
     },
     styles: () => mount.controller()!.ribbonStyles,
-    info: () => mount.controller()!.fileCtxRef.current.docInfo ?? null,
+    info: () => infoToSave(mount.controller()!.fileCtxRef.current) ?? null,
     convert: (format, bytes) =>
       mount.convert(
         {

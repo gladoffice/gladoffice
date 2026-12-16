@@ -693,7 +693,13 @@ tests (`tests/info.test.ts`): `info round-trips every field and the docx holds w
 back exactly stays in core.xml`, `a docx without metadata has no info`, `a bad or unknown info field is
 refused with its path`, `the previous version's or the given info keeps what Word cannot hold`,
 `a decoded file without core.xml gets one with its relationship and content type`, and the
-corpus regressions (`tests/regressions.test.ts`). In `packages/cli/tests/gladdoc-merge.test.ts`, because
+corpus regressions (`tests/regressions.test.ts`). The codec review of 2026-12-15
+(`tests/saves-reopen.test.ts`): `a paragraph with U+2028 and U+2029 is saved and reopens`, `a
+document with more entries than a reader opens is not packed`, `a .txt medium with CRLF line
+ends keeps its bytes and its hash`, `two style ids whose escaped names once met (С1 and B11)
+both survive`, `two charts that embed the same workbook bytes each get their own copy back`, `a
+picture no relationship names (a removed watermark) is not kept`, `a tracked move keeps each
+range start paired with its end`, `a comment resolved with w15:done="true" stays resolved`. In `packages/cli/tests/gladdoc-merge.test.ts`, because
 the edits go through the CLI's real Docs engine save path:
 `git merge of two branches merges cleanly in at least the scenarios the proof of concept merged, and every clean merge reopens valid`
 (13 scenarios and 2 genuine conflicts in a temporary repository, the real codec, skipped
