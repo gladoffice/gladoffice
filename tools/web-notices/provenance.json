@@ -396,8 +396,8 @@
       },
       {
         "file": "licenses/chevrotain-allstar-LICENSE.txt",
-        "source": "LICENSE in npm chevrotain-allstar@0.3.1, which @mermaid-js/parser 1.2.1 carries",
-        "sha256": "1db2cfbc7ce5fa3b82699b4ac4badce8984084d25b5308ece00f5c9b1381a0a5"
+        "source": "LICENSE in npm chevrotain-allstar@0.3.1 (its CRLF line ends written as LF, as the repository stores text), which @mermaid-js/parser 1.2.1 carries",
+        "sha256": "61a510d06eccead56b802d9919e0575f0bbdd9dbdd35b886fb83e2ec391126e5"
       },
       {
         "file": "licenses/vscode-languageserver-node-License.txt",
