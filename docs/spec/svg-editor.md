@@ -1307,7 +1307,8 @@ never name the tracing library or any other tracer.
   colour, everywhere; Subject: what the subject model does not keep);
   Draw (Fill, Outline only, Centreline: line art only); Perfect shapes (on); Gradients
   (off); Quality (Low 1024, Medium 1600, High 2048 px on the long edge); Advanced: custom
-  palette (Snap within ΔE 12, or Strict: only its colours, so no gradient fills either), decimals (2), node warning (50,000), keep the
+  palette (Snap within ΔE 12, or Strict: only its colours, so no gradient fills either, and in Black & white its darkest
+  colour is the ink, `Black & white with a strict palette inks in its darkest colour`), decimals (2), node warning (50,000), keep the
   original visible (off: it is hidden). Presets set Detail, Smoothness, Corners, Mode,
   Perfect shapes and Ignore background (`packages/trace-wasm/src/settings.ts`, PRESETS);
   a setting changed after the preset wins, so Line art in Colour mode keeps its ink's

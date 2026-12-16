@@ -106,6 +106,10 @@ export async function tracePicture(
         snapEdges: kind === 'flat' || settings.gradients,
         flatColours: kind === 'flat',
       })
+  // a strict palette's darkest colour is the ink of a black-and-white trace
+  const strict = settings.palette?.strict ? settings.palette.colors : []
+  if (bw && strict.length)
+    map.palette = [strict.reduce((a, b) => (srgbToOklab(...b)[0] < srgbToOklab(...a)[0] ? b : a))]
   if (kind === 'photo') map = vote3(map)
   map = mergeSmallRegions(
     map,

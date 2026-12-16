@@ -308,6 +308,19 @@ describe('Trace image quality, on pictures drawn in code', () => {
     }
   })
 
+  it('Black & white with a strict palette inks in its darkest colour', async () => {
+    const colors: Rgb[] = [
+      [255, 255, 255],
+      [20, 30, 80],
+    ]
+    const { result } = await traced('synthetic-scan', scene('scan'), {
+      ...presetSettings('lineart'),
+      palette: { colors, strict: true },
+    })
+    expect(result.shapes.length).toBeGreaterThan(0)
+    for (const shape of result.shapes) expect(result.palette[shape.color]).toEqual(colors[1])
+  })
+
   it('Cut out shapes share their edges and leave no gap', async () => {
     const { result, rgba } = await traced('synthetic-icon', scene('icon'), { layers: 'cutout' })
     expect(gapShare(result, rgba)).toBeLessThan(0.001)
