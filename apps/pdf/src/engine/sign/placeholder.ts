@@ -52,10 +52,18 @@ interface Placeholder {
 
 const HEX_LEN_DEFAULT = 16384;
 
+/** Appearance text: WinAnsi Helvetica draws Latin-1 only. */
 function pdfString(s: string): string {
-  // PDFDocEncoding-ish literal; escape delimiters and drop non-Latin-1.
   const clean = s.replace(/[^\x20-\xff]/g, '?').replace(/[\\()]/g, (c) => '\\' + c);
   return `(${clean})`;
+}
+
+/** A PDF text string: plain ASCII as a literal, anything else as UTF-16BE with a BOM. */
+function textString(s: string): string {
+  if (/^[\x20-\x7e]*$/.test(s)) return `(${s.replace(/[\\()]/g, (c) => '\\' + c)})`;
+  let hex = 'FEFF';
+  for (let i = 0; i < s.length; i++) hex += s.charCodeAt(i).toString(16).padStart(4, '0');
+  return `<${hex.toUpperCase()}>`;
 }
 
 function pdfDate(d: Date): string {
@@ -90,6 +98,17 @@ function setKey(pdf: RawPdf, body: string, key: string, value: string): string {
   return span ? spliceValue(body, span, value) : body.replace(/>>\s*$/, ` /${key} ${value} >>`);
 }
 
+/** The catalog's /Perms /DocMDP certification has P 1 (P defaults to 2). */
+function certifiedWithoutChanges(pdf: RawPdf, root: string): boolean {
+  const span = pdf.valueSpan(root, 'Perms');
+  if (!span) return false;
+  const ref = /^(\d+)\s+\d+\s+R\b/.exec(span.text.trim());
+  const perms = ref ? (pdf.objectBody(Number(ref[1])) ?? '') : span.text;
+  const docMdp = /\/DocMDP\s+(\d+)\s+\d+\s+R\b/.exec(perms);
+  const signature = docMdp ? (pdf.objectBody(Number(docMdp[1])) ?? '') : '';
+  return /\/TransformParams\s*<<[^>]*\/P\s+1\b/.test(signature);
+}
+
 /**
  * Write the signature field and placeholder. When `sign` is false only an
  * empty signature field (no /V) is created — the Forms tab's "signature field".
@@ -109,6 +128,8 @@ export async function writeSignaturePlaceholder(
     throw new PdfError('INVALID_ARGUMENT', `Page ${opts.pageIndex + 1} not found`);
   const root = pdf.objectBody(pdf.rootNum);
   if (!root) throw new PdfError('INVALID_FILE', 'No catalog');
+  if (certifiedWithoutChanges(pdf, root))
+    throw new PdfError('UNSUPPORTED', 'The document is certified with no changes allowed');
 
   let next = pdf.highestObjectNumber + 1;
   const objects: RevisionObject[] = [];
@@ -171,10 +192,10 @@ export async function writeSignaturePlaceholder(
       `/Contents <${'0'.repeat(hexLen)}>`,
       `/M ${pdfDate(date)}`,
     ];
-    if (opts.signerName) entries.push(`/Name ${pdfString(opts.signerName)}`);
-    if (opts.reason) entries.push(`/Reason ${pdfString(opts.reason)}`);
-    if (opts.location) entries.push(`/Location ${pdfString(opts.location)}`);
-    if (opts.contactInfo) entries.push(`/ContactInfo ${pdfString(opts.contactInfo)}`);
+    if (opts.signerName) entries.push(`/Name ${textString(opts.signerName)}`);
+    if (opts.reason) entries.push(`/Reason ${textString(opts.reason)}`);
+    if (opts.location) entries.push(`/Location ${textString(opts.location)}`);
+    if (opts.contactInfo) entries.push(`/ContactInfo ${textString(opts.contactInfo)}`);
     if (opts.certify) {
       entries.push(
         `/Reference [ << /Type /SigRef /TransformMethod /DocMDP /TransformParams << /Type /TransformParams /P ${opts.certify} /V /1.2 >> >> ]`,
@@ -188,7 +209,7 @@ export async function writeSignaturePlaceholder(
     '/Type /Annot',
     '/Subtype /Widget',
     '/FT /Sig',
-    `/T ${pdfString(fieldName)}`,
+    `/T ${textString(fieldName)}`,
     `/F ${visible ? 132 : 132}`,
     `/Rect [${fmt(rect.left)} ${fmt(rect.bottom)} ${fmt(rect.right)} ${fmt(rect.top)}]`,
     `/P ${pageNum} 0 R`,

@@ -22,8 +22,18 @@ function attr(
   side: 'subject' | 'issuer',
   name: string,
 ): string | undefined {
-  const f = cert[side].getField(name) as { value?: string } | null;
-  return f?.value;
+  const f = cert[side].getField(name) as { value?: string; valueTagClass?: number } | null;
+  return f?.value === undefined ? undefined : text(f.value, f.valueTagClass);
+}
+
+/** forge keeps a parsed UTF8String as its UTF-8 bytes; one it was given stays as given. */
+function text(value: string, tag?: number): string {
+  if (tag !== forge.asn1.Type.UTF8 || [...value].some((c) => c.charCodeAt(0) > 0xff)) return value;
+  try {
+    return forge.util.decodeUtf8(value);
+  } catch {
+    return value;
+  }
 }
 
 export function displayName(
@@ -34,7 +44,9 @@ export function displayName(
     attr(cert, side, 'CN') ??
     attr(cert, side, 'O') ??
     attr(cert, side, 'E') ??
-    cert[side].attributes.map((a) => `${a.shortName ?? a.name}=${a.value}`).join(', ')
+    cert[side].attributes
+      .map((a) => `${a.shortName ?? a.name}=${text(String(a.value), a.valueTagClass)}`)
+      .join(', ')
   );
 }
 
@@ -72,15 +84,40 @@ export function loadPkcs12(bytes: Uint8Array, password: string): DigitalId {
     ...(p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag] ?? []),
   ];
   const certBags = p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag] ?? [];
-  const key = keyBags.find((b) => b.key)?.key as forge.pki.rsa.PrivateKey | undefined;
+  const keys = keyBags
+    .map((b) => b.key as forge.pki.rsa.PrivateKey | undefined)
+    .filter((k): k is forge.pki.rsa.PrivateKey => !!k);
   const certs = certBags.map((b) => b.cert).filter((c): c is forge.pki.Certificate => !!c);
-  if (!key) throw new PdfError('INVALID_FILE', 'The digital ID contains no private key');
-  if (!certs.length) throw new PdfError('INVALID_FILE', 'The digital ID contains no certificate');
-  const pub = key.n.toString(16);
-  const signer =
-    certs.find((c) => (c.publicKey as forge.pki.rsa.PublicKey).n.toString(16) === pub) ?? certs[0]!;
-  const chain = certs.filter((c) => c !== signer);
-  return describe(key, signer, chain);
+  if (!keys.length) throw new PdfError('INVALID_FILE', 'The digital ID contains no private key');
+  for (const key of keys) {
+    const signer = certs.find((c) => {
+      const pub = c.publicKey as forge.pki.rsa.PublicKey;
+      return !!pub.n && pub.n.equals(key.n) && pub.e.equals(key.e);
+    });
+    if (signer) return describe(key, signer, issuerChain(signer, certs));
+  }
+  throw new PdfError('INVALID_FILE', 'The digital ID has no certificate for its private key');
+}
+
+/** The signer's issuers found in `certs`, nearest first; other identities stay out of the PDF. */
+function issuerChain(
+  cert: forge.pki.Certificate,
+  certs: forge.pki.Certificate[],
+): forge.pki.Certificate[] {
+  const chain: forge.pki.Certificate[] = [];
+  for (let current = cert; !current.isIssuer(current);) {
+    const issuer = certs.find((c) => {
+      try {
+        return !chain.includes(c) && c !== cert && c.verify(current);
+      } catch {
+        return false;
+      }
+    });
+    if (!issuer) break;
+    chain.push(issuer);
+    current = issuer;
+  }
+  return chain;
 }
 
 function describe(
@@ -153,16 +190,22 @@ export async function createSelfSignedId(
   const now = new Date();
   cert.validity.notBefore = new Date(now.getTime() - 60_000);
   cert.validity.notAfter = new Date(now.getTime() + (opts.days ?? 365 * 5) * 86_400_000);
-  const attrs: forge.pki.CertificateField[] = [{ name: 'commonName', value: opts.name }];
+  // forge writes PrintableString by default, which cannot hold most names.
+  const utf8 = forge.asn1.Type.UTF8 as unknown as forge.asn1.Class;
+  const attrs: forge.pki.CertificateField[] = [
+    { name: 'commonName', value: opts.name, valueTagClass: utf8 },
+  ];
   if (opts.email) attrs.push({ name: 'emailAddress', value: opts.email });
-  if (opts.organization) attrs.push({ name: 'organizationName', value: opts.organization });
+  if (opts.organization)
+    attrs.push({ name: 'organizationName', value: opts.organization, valueTagClass: utf8 });
   if (opts.country) attrs.push({ name: 'countryName', value: opts.country });
   cert.setSubject(attrs);
   cert.setIssuer(attrs);
   cert.setExtensions([
     { name: 'basicConstraints', cA: false },
     { name: 'keyUsage', digitalSignature: true, nonRepudiation: true, keyEncipherment: true },
-    { name: 'extKeyUsage', emailProtection: true, clientAuth: true },
+    // email protection for older readers, then document signing (RFC 9336)
+    { name: 'extKeyUsage', emailProtection: true, '1.3.6.1.5.5.7.3.36': true },
     { name: 'subjectKeyIdentifier' },
   ]);
   cert.sign(keys.privateKey, forge.md.sha256.create());

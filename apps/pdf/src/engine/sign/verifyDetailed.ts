@@ -12,6 +12,33 @@ import {
   verifyTimestamp,
 } from './pki';
 import { readValidationData } from './ltv';
+import { sameBytes as equalBytes } from '@gladoffice/platform/same-bytes';
+
+// Any purpose, email protection, document signing, Microsoft document signing, Adobe
+// Authentic Documents Trust: the purposes PDF readers accept for a document signature.
+const DOCUMENT_PURPOSES = [
+  '2.5.29.37.0',
+  '1.3.6.1.5.5.7.3.4',
+  '1.3.6.1.5.5.7.3.36',
+  '1.3.6.1.4.1.311.10.3.12',
+  '1.2.840.113583.1.1.5',
+];
+const TIMESTAMPING = '1.3.6.1.5.5.7.3.8';
+
+/** Why the certificate's extended key usage rules out this signature, if it does. */
+function purposeError(cert: pki.Certificate, subFilter: string): string | undefined {
+  const purposes = (
+    cert.extensions?.find((e) => e.extnID === '2.5.29.37')?.parsedValue as
+      pki.ExtKeyUsage | undefined
+  )?.keyPurposes;
+  if (subFilter === 'ETSI.RFC3161')
+    return purposes?.includes(TIMESTAMPING)
+      ? undefined
+      : 'Certificate is not authorized for timestamping';
+  if (purposes && !purposes.some((p) => DOCUMENT_PURPOSES.includes(p)))
+    return 'Certificate purposes do not include document signing';
+  return undefined;
+}
 
 /** Offline verification against explicitly configured roots and embedded DSS data. */
 export async function verifySignaturesDetailed(
@@ -37,6 +64,11 @@ export async function verifySignaturesDetailed(
       materials.crls.length || materials.ocsps.length || materialsError ? 'incomplete' : 'absent';
     try {
       const cms = cmsData(der);
+      // `data` is what verifySignatures established the CMS must sign; PKI.js verifies
+      // encapsulated content instead of `data` whenever the CMS has some.
+      const content = cms.encapContentInfo.eContent?.getValue();
+      if (content && !equalBytes(new Uint8Array(content), data))
+        throw new Error('The signature carries its own content');
       const result = await cms.verify({
         signer: 0,
         data: asBuffer(data),
@@ -86,7 +118,10 @@ export async function verifySignaturesDetailed(
       const certificates = (cms.certificates ?? []).filter(
         (c): c is pki.Certificate => c instanceof pki.Certificate,
       );
-      const chain = await validateChain(cert, certificates, roots, date, materials);
+      const purpose = purposeError(cert, report.subFilter);
+      const chain = purpose
+        ? { result: false, resultMessage: purpose }
+        : await validateChain(cert, certificates, roots, date, materials);
       report.trusted = chain.result;
       report.chainError = chain.result ? undefined : chain.resultMessage;
       if (

@@ -12,10 +12,13 @@
   const trust = trustStore;
   const doc = $derived(document.current.doc);
   const revision = $derived(document.current.revision);
+  // a page edit (text, image) changes only its page's revision, and the bytes validated
+  const pageRevisions = $derived(document.current.pageRevisions);
   const trusted = $derived(trust.current.certificates);
   let cache = $state.raw<{
     doc: typeof doc;
     revision: number;
+    pageRevisions: number[];
     trusted: typeof trusted;
     reports: SignatureReport[];
     error?: string;
@@ -23,6 +26,7 @@
   $effect(() => {
     const source = doc,
       version = revision,
+      pages = pageRevisions,
       certificates = trusted;
     let cancelled = false;
     if (source)
@@ -30,13 +34,20 @@
         .verifyDetailed()
         .then((reports) => {
           if (!cancelled)
-            cache = { doc: source, revision: version, trusted: certificates, reports };
+            cache = {
+              doc: source,
+              revision: version,
+              pageRevisions: pages,
+              trusted: certificates,
+              reports,
+            };
         })
         .catch((e: unknown) => {
           if (!cancelled)
             cache = {
               doc: source,
               revision: version,
+              pageRevisions: pages,
               trusted: certificates,
               reports: [],
               error: e instanceof Error ? e.message : String(e),
@@ -47,7 +58,10 @@
     };
   });
   const ready = $derived(
-    cache?.doc === doc && cache.revision === revision && cache.trusted === trusted,
+    cache?.doc === doc &&
+      cache.revision === revision &&
+      cache.pageRevisions === pageRevisions &&
+      cache.trusted === trusted,
   );
   const reports = $derived(ready ? cache!.reports : []);
   const statusOf = (r: SignatureReport) =>

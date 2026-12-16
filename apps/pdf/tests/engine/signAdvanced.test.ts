@@ -4,7 +4,17 @@ import * as asn1 from 'asn1js';
 import * as pki from 'pkijs';
 import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { signDocument, type DigitalId } from '@/engine/sign';
+import {
+  addSignatureField,
+  createSelfSignedId,
+  loadPkcs12,
+  signDocument,
+  verifySignatures,
+  type DigitalId,
+} from '@/engine/sign';
+import { signDetached } from '@/engine/sign/cms';
+import { writeSignaturePlaceholder } from '@/engine/sign/placeholder';
+import { completedSignatureFields } from '@/app/forms/signature-completion';
 import { verifySignaturesDetailed } from '@/engine/sign/verifyDetailed';
 import { asBuffer, requestTimestamp, SIGNED_DATA, TST_INFO } from '@/engine/sign/pki';
 import { appendValidationData } from '@/engine/sign/ltv';
@@ -267,5 +277,319 @@ describe('signature trust, timestamps and embedded validation', () => {
       ltv: 'incomplete',
     });
     invalid.dispose();
+  });
+});
+
+const pkiCert = (c: forge.pki.Certificate) => pki.Certificate.fromBER(asBuffer(der(c)));
+const binary = (bytes: Uint8Array) => forge.util.binary.raw.encode(bytes);
+
+/** Writes the CMS `build` makes into a fresh signature placeholder, as signDocument does. */
+async function embed(build: (signed: Uint8Array) => Uint8Array, subFilter?: string) {
+  const placeholder = await writeSignaturePlaceholder(await makeFixture('text'), { pageIndex: 0 });
+  const out = placeholder.bytes;
+  if (subFilter) {
+    const detached = '/SubFilter /adbe.pkcs7.detached';
+    const at = new TextDecoder('latin1').decode(out).lastIndexOf(detached);
+    out.set(new TextEncoder().encode(`/SubFilter /${subFilter}`.padEnd(detached.length)), at);
+  }
+  const [, b, c, d] = placeholder.byteRange;
+  const signed = new Uint8Array(b + d);
+  signed.set(out.subarray(0, b), 0);
+  signed.set(out.subarray(c, c + d), b);
+  const hex = Array.from(build(signed), (v) => v.toString(16).padStart(2, '0')).join('');
+  out.set(
+    new TextEncoder().encode(hex.padEnd(placeholder.contentsEnd - placeholder.contentsStart, '0')),
+    placeholder.contentsStart,
+  );
+  return out;
+}
+
+/** A CMS that carries `content` inside it with a genuine signature by `key`. */
+function attached(content: string, digestAlgorithm = forge.pki.oids.sha256): Uint8Array {
+  const p7 = forge.pkcs7.createSignedData();
+  p7.content = forge.util.createBuffer(content);
+  p7.addCertificate(leaf);
+  p7.addSigner({
+    key: leafKey,
+    certificate: leaf,
+    digestAlgorithm,
+    authenticatedAttributes: [
+      { type: forge.pki.oids.contentType, value: forge.pki.oids.data },
+      { type: forge.pki.oids.messageDigest },
+    ],
+  });
+  p7.sign();
+  return Uint8Array.from(forge.asn1.toDer(p7.toAsn1()).getBytes(), (v) => v.charCodeAt(0));
+}
+
+async function report(bytes: Uint8Array, roots = [der(root)]) {
+  const doc = await PdfDocument.open(bytes);
+  try {
+    return {
+      quick: verifySignatures(doc, bytes)[0]!,
+      detailed: (await verifySignaturesDetailed(doc, bytes, roots))[0]!,
+    };
+  } finally {
+    doc.dispose();
+  }
+}
+
+type Target = { cert: forge.pki.Certificate; status?: 'good' | 'revoked' };
+async function ocspResponse(
+  targets: Target[],
+  signer = root,
+  signerKey = rootKey,
+  times: { thisUpdate?: Date; nextUpdate?: Date } = {},
+): Promise<Uint8Array> {
+  const issuer = pkiCert(root);
+  const basic = new pki.BasicOCSPResponse();
+  basic.tbsResponseData.responderID = pkiCert(signer).subject;
+  basic.tbsResponseData.producedAt = new Date();
+  for (const target of targets) {
+    const certID = new pki.CertID();
+    await certID.createForCertificate(pkiCert(target.cert), {
+      hashAlgorithm: 'SHA-256',
+      issuerCertificate: issuer,
+    });
+    const certStatus =
+      target.status === 'revoked'
+        ? new asn1.Constructed({
+            idBlock: { tagClass: 3, tagNumber: 1 },
+            value: [new asn1.GeneralizedTime({ valueDate: new Date(Date.now() - 3600_000) })],
+          })
+        : new asn1.Primitive({ idBlock: { tagClass: 3, tagNumber: 0 } });
+    basic.tbsResponseData.responses.push(
+      new pki.SingleResponse({
+        certID,
+        certStatus,
+        thisUpdate: times.thisUpdate ?? new Date(Date.now() - 60_000),
+        nextUpdate: times.nextUpdate ?? new Date(Date.now() + 86_400_000),
+      }),
+    );
+  }
+  basic.certs = [pkiCert(signer)];
+  await basic.sign(await cryptoKey(signerKey), 'SHA-256');
+  const response = new pki.OCSPResponse({
+    responseStatus: new asn1.Enumerated({ value: 0 }),
+    responseBytes: new pki.ResponseBytes({
+      responseType: '1.3.6.1.5.5.7.48.1.1',
+      response: new asn1.OctetString({ valueHex: basic.toSchema().toBER(false) }),
+    }),
+  });
+  return new Uint8Array(response.toSchema().toBER(false));
+}
+
+async function timestamped() {
+  vi.stubGlobal('fetch', tsaFetch());
+  return signDocument(await makeFixture('text'), {
+    id: id(),
+    pageIndex: 0,
+    timestampUrl: 'https://tsa.test/',
+    trustedCertificates: [der(root)],
+  });
+}
+
+const evidence = (crls: Uint8Array[], ocsps: Uint8Array[]) => ({
+  certificates: [der(root), der(leaf), der(tsa)],
+  crls,
+  ocsps,
+});
+
+describe('signature review (docs/spec/pdf-digital-signatures.md)', () => {
+  it('a genuine CMS with embedded content over another document is invalid', async () => {
+    const bytes = await embed(() => attached('another document the signer really signed'));
+    const { quick, detailed } = await report(bytes);
+    expect(quick.intact).toBe(false);
+    expect(detailed.intact).toBe(false);
+    expect(detailed.trusted).toBeFalsy();
+  });
+
+  it('a signature whose byte range was tampered with is invalid in both checks', async () => {
+    const signed = await signDocument(await makeFixture('text'), { id: id(), pageIndex: 0 });
+    const doc = await PdfDocument.open(signed);
+    const tampered = signed.slice();
+    tampered[signed.length - 20] ^= 1;
+    expect(verifySignatures(doc, tampered)[0]!.intact).toBe(false);
+    expect((await verifySignaturesDetailed(doc, tampered, [der(root)]))[0]).toMatchObject({
+      intact: false,
+      trusted: false,
+    });
+    doc.dispose();
+  });
+
+  it('an adbe.pkcs7.sha1 signature verifies only when its content is the byte-range digest', async () => {
+    const sha1 = (bytes: Uint8Array) => {
+      const md = forge.md.sha1.create();
+      md.update(binary(bytes));
+      return md.digest().getBytes();
+    };
+    const good = await embed(
+      (signed) => attached(sha1(signed), forge.pki.oids.sha1),
+      'adbe.pkcs7.sha1',
+    );
+    expect(await report(good)).toMatchObject({
+      quick: { intact: true },
+      detailed: { intact: true, trusted: true },
+    });
+    const forged = await embed(
+      () => attached(sha1(new Uint8Array([1, 2, 3])), forge.pki.oids.sha1),
+      'adbe.pkcs7.sha1',
+    );
+    const rejected = await report(forged);
+    expect([rejected.quick.intact, rejected.detailed.intact]).toEqual([false, false]);
+    expect(rejected.detailed.trusted).toBeFalsy();
+  });
+
+  it('a forged OCSP good response neither trusts a revoked signer nor verifies LTV', async () => {
+    const signed = await timestamped();
+    const impostor = certificate('Test root', '01');
+    const forged = await ocspResponse([{ cert: leaf }, { cert: tsa }], impostor.cert, impostor.key);
+    const bytes = await appendValidationData(signed, evidence([await crl(true)], [forged]));
+    const { detailed } = await report(bytes);
+    expect(detailed).toMatchObject({ intact: true, trusted: false });
+    expect(detailed.ltv).not.toBe('verified');
+    const onlyForged = await appendValidationData(signed, evidence([], [forged]));
+    expect((await report(onlyForged)).detailed.ltv).not.toBe('verified');
+  });
+
+  it('a revoked CRL entry wins over an authentic OCSP good response', async () => {
+    const signed = await timestamped();
+    const bytes = await appendValidationData(
+      signed,
+      evidence([await crl(true)], [await ocspResponse([{ cert: leaf }, { cert: tsa }])]),
+    );
+    const { detailed } = await report(bytes);
+    expect(detailed.trusted).toBe(false);
+    expect(detailed.ltv).not.toBe('verified');
+  });
+
+  it('an authentic current OCSP response verifies LTV', async () => {
+    const signed = await timestamped();
+    const withOcsp = async (ocsp: Uint8Array) =>
+      (await report(await appendValidationData(signed, evidence([], [ocsp])))).detailed;
+    expect(await withOcsp(await ocspResponse([{ cert: leaf }, { cert: tsa }]))).toMatchObject({
+      intact: true,
+      trusted: true,
+      ltv: 'verified',
+    });
+    const stale = await ocspResponse([{ cert: leaf }, { cert: tsa }], root, rootKey, {
+      thisUpdate: new Date(Date.now() - 3 * 86_400_000),
+      nextUpdate: new Date(Date.now() - 2 * 86_400_000),
+    });
+    expect((await withOcsp(stale)).ltv).not.toBe('verified');
+    const revoked = await ocspResponse([{ cert: leaf, status: 'revoked' }, { cert: tsa }]);
+    expect(await withOcsp(revoked)).toMatchObject({ trusted: false });
+  });
+
+  it('a certificate only for client authentication is not trusted for a signature', async () => {
+    const client = certificate('Client only', '05', root, rootKey);
+    client.cert.setExtensions([
+      { name: 'basicConstraints', cA: false },
+      { name: 'keyUsage', critical: true, digitalSignature: true },
+      { name: 'extKeyUsage', clientAuth: true },
+    ]);
+    client.cert.sign(rootKey, forge.md.sha256.create());
+    const bytes = await signDocument(await makeFixture('text'), {
+      id: { ...id(), certificate: client.cert, privateKey: client.key },
+      pageIndex: 0,
+    });
+    expect((await report(bytes)).detailed).toMatchObject({ intact: true, trusted: false });
+  });
+
+  it('signed attributes are written in DER order', () => {
+    const cms = signDetached(new Uint8Array([1, 2, 3]), id());
+    const info = forge.asn1.fromDer(binary(cms));
+    const signedData = ((info.value as forge.asn1.Asn1[])[1]!.value as forge.asn1.Asn1[])[0]!;
+    const parts = signedData.value as forge.asn1.Asn1[];
+    const signer = (parts[parts.length - 1]!.value as forge.asn1.Asn1[])[0]!;
+    const attrs = (signer.value as forge.asn1.Asn1[]).find(
+      (v) => v.tagClass === forge.asn1.Class.CONTEXT_SPECIFIC && v.type === 0,
+    )!;
+    const encoded = (attrs.value as forge.asn1.Asn1[]).map((a) => forge.asn1.toDer(a).getBytes());
+    expect(encoded).toHaveLength(3);
+    expect(encoded).toEqual([...encoded].sort());
+  });
+
+  it("a PKCS#12 file embeds only the signer's issuer chain and refuses a key without its certificate", () => {
+    const other = certificate('Someone else', '06', root, rootKey);
+    const p12 = (certs: forge.pki.Certificate[]) =>
+      Uint8Array.from(
+        forge.asn1
+          .toDer(forge.pkcs12.toPkcs12Asn1(leafKey, certs, 'pw', { algorithm: '3des' }))
+          .getBytes(),
+        (v) => v.charCodeAt(0),
+      );
+    const loaded = loadPkcs12(p12([other.cert, leaf, root]), 'pw');
+    expect(loaded.certificate.serialNumber).toBe(leaf.serialNumber);
+    expect(loaded.chain.map((c) => c.serialNumber)).toEqual([root.serialNumber]);
+    expect(() => loadPkcs12(p12([other.cert, root]), 'pw')).toThrow();
+  });
+
+  it('signing keeps non-Latin reason, location and signer name', async () => {
+    const bytes = await signDocument(await makeFixture('text'), {
+      id: { ...id(), subject: '张三' },
+      pageIndex: 0,
+      reason: '同意',
+      location: 'Tōkyō 東京',
+    });
+    const utf16 = (s: string) =>
+      'FEFF' +
+      Array.from(s, (c) => c.charCodeAt(0).toString(16).padStart(4, '0').toUpperCase()).join('');
+    const text = new TextDecoder('latin1').decode(bytes);
+    expect(text).toContain(`/Name <${utf16('张三')}>`);
+    expect(text).toContain(`/Location <${utf16('Tōkyō 東京')}>`);
+    const doc = await PdfDocument.open(bytes);
+    expect(verifySignatures(doc, bytes)[0]).toMatchObject({ intact: true, reason: '同意' });
+    doc.dispose();
+  });
+
+  it('signing refuses a document certified with no changes', async () => {
+    const certify = async (level: 1 | 2) =>
+      signDocument(await makeFixture('text'), { id: id(), pageIndex: 0, certify: level });
+    await expect(signDocument(await certify(1), { id: id(), pageIndex: 0 })).rejects.toThrow(
+      /no changes/i,
+    );
+    await expect(
+      signDocument(await certify(2), { id: id(), pageIndex: 0 }),
+    ).resolves.toBeInstanceOf(Uint8Array);
+  });
+
+  it('a created digital ID has document purposes and UTF-8 names', async () => {
+    const { id: created } = await createSelfSignedId({
+      name: '李四',
+      organization: 'Ünïcode Org',
+      password: 'pw',
+      days: 5,
+    });
+    const eku = created.certificate.getExtension('extKeyUsage') as Record<string, unknown>;
+    expect(eku.emailProtection).toBe(true);
+    expect(eku['1.3.6.1.5.5.7.3.36']).toBe(true);
+    expect(eku.clientAuth).toBeFalsy();
+    const cn = created.certificate.subject.getField('CN') as { valueTagClass: number };
+    expect(cn.valueTagClass).toBe(forge.asn1.Type.UTF8);
+    expect(created.subject).toBe('李四');
+  });
+
+  it('a required signature is incomplete after a later unsigned revision', async () => {
+    const rect = { left: 100, bottom: 100, right: 200, top: 130 };
+    const first = await signDocument(await makeFixture('blank'), {
+      id: id(),
+      pageIndex: 0,
+      rect,
+      fieldName: 'First',
+    });
+    const cosigned = await signDocument(first, {
+      id: id(),
+      pageIndex: 0,
+      rect: { ...rect, bottom: 200, top: 230 },
+      fieldName: 'Second',
+    });
+    const both = await PdfDocument.open(cosigned);
+    expect(completedSignatureFields(both, cosigned).size).toBe(2);
+    both.dispose();
+    const changed = await addSignatureField(first, 0, { ...rect, bottom: 300, top: 330 }, 'Later');
+    const doc = await PdfDocument.open(changed);
+    expect(completedSignatureFields(doc, changed).size).toBe(0);
+    doc.dispose();
   });
 });
