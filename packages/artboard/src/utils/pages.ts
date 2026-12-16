@@ -79,6 +79,16 @@ export function remapPageLinks(
 ): void {
   for (const p of pages)
     visit(p.elements, (el) => {
+      const texts =
+        el.type === 'text'
+          ? [el.paragraphs]
+          : el.type === 'table'
+            ? el.cells.map((c) => c.paragraphs)
+            : []
+      for (const run of texts.flatMap((ps) => ps ?? []).flatMap((para) => para.runs)) {
+        const to = run.href?.startsWith('page:') ? idMap.get(run.href.slice(5)) : undefined
+        if (to) run.href = `page:${to}`
+      }
       if (el.link && 'page' in el.link) {
         const { page, element } = el.link
         const to = idMap.get(page)

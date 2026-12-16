@@ -95,6 +95,22 @@ describe('pages', () => {
       'A',
     )
   })
+  it('remapPageLinks follows links on words to the new page ids', () => {
+    const text = createText({ text: 'see next' })
+    text.paragraphs = [{ runs: [{ text: 'see ' }, { text: 'next', href: 'page:b' }] }]
+    const pages = [
+      { ...createPage(), id: 'a', elements: [text] },
+      { ...createPage(), id: 'b', elements: [] },
+    ] as Page[]
+    remapPageLinks(
+      pages,
+      new Map([
+        ['a', 'A'],
+        ['b', 'B'],
+      ]),
+    )
+    expect(text.paragraphs[0]!.runs.map((r) => r.href)).toEqual([undefined, 'page:B'])
+  })
   it('docFromTemplate keeps page fields, sets kind and remaps links', () => {
     const doc = docFromTemplate({
       id: 't',
