@@ -81,9 +81,11 @@ import { migrateStoredAiConfiguration } from './settings/stored-keys'
 // The desktop quick bar's window loads this page as `?quickbar` (desktop.md, Quick bar and file
 // manager menus) and gets the bar, not the shell. One page, so the bar takes no chunks of its
 // own out of the shell's: as quickbar.html, a second entry, it put the shell's initial
-// JavaScript over its 150 KB. The await that never settles stops the shell's start below.
+// JavaScript over its 150 KB. The await that never settles stops the shell's start below. The
+// import itself is not awaited: Rollup keeps a top-level awaited import's modules out of the
+// shell's chunks, which splits them as the second entry did.
 if (new URLSearchParams(location.search).has('quickbar')) {
-  await import('./quickbar/main')
+  void import('./quickbar/main')
   await new Promise<never>(() => {})
 }
 

@@ -553,7 +553,8 @@ describe("PDF's idle part", () => {
     const vite = readFileSync(resolve(repo, 'apps/web/vite.config.ts'), 'utf8')
     expect(vite).not.toMatch(/quickbar/)
     const main = readFileSync(resolve(repo, 'apps/web/src/main.ts'), 'utf8')
-    expect(main).toMatch(/has\('quickbar'\)\) \{\n\s+await import\('\.\/quickbar\/main'\)/)
+    // not awaited: Rollup keeps a top-level awaited import's modules out of the shell's chunks
+    expect(main).toMatch(/has\('quickbar'\)\) \{\n\s+void import\('\.\/quickbar\/main'\)/)
     // the quick bar's recent files, the Region and the update checks: desktop only, so out of
     // the shell's entry, in a chunk only the shell's page imports
     expect(main).toMatch(/import\('\.\/lib\/desktop-startup'\)/)
