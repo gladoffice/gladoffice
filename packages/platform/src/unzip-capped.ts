@@ -197,7 +197,9 @@ export function unzipCapped(
     // one kept silently in the other's place
     if (seen.has(name)) refuse(`two entries decode to the same name: ${name}`)
     seen.add(name)
-    if (select && !entry.directory && !select(name, entry.usize)) continue
+    const keep = !select || select(name, entry.usize)
+    // a directory entry is read either way: one that holds data is refused
+    if (!keep && !entry.directory) continue
     if (entry.method === 0 && entry.csize !== entry.usize)
       refuse(`${name} holds ${entry.csize > entry.usize ? 'more' : 'fewer'} bytes than it declares`)
     const data = bytes.subarray(entry.dataStart, entry.dataStart + entry.csize)
@@ -207,7 +209,7 @@ export function unzipCapped(
     else return refuse(`${name} uses compression method ${entry.method}`)
     if (out.length !== entry.usize)
       refuse(`${name} holds ${out.length > entry.usize ? 'more' : 'fewer'} bytes than it declares`)
-    files[name] = out
+    if (keep) files[name] = out
   }
   return files
 }
