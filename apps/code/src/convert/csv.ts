@@ -21,9 +21,21 @@ export function csvToValue(
     throw new ConvertError('parse', {
       reason: `More than one column is named ${twice.map((key) => `"${key}"`).join(', ')}; rename them so each name is used once`,
     })
+  // an empty or missing header cell is no name: its column is left out, refused if that
+  // loses a value
+  const width = rows.reduce((most, row) => Math.max(most, row.length), header.length)
+  const unnamed = Array.from({ length: width }, (_, index) => index).flatMap((index) =>
+    !header[index] && rows.some((row) => row[index]) ? [index + 1] : [],
+  )
+  if (unnamed.length)
+    throw new ConvertError('parse', {
+      reason: `A column with values has no name in the header row (column ${unnamed.join(', ')}); name each one`,
+    })
   const cell = typed ? typedCell : (text: string) => text
   return rows.map((row) =>
-    Object.fromEntries(header.map((key, index) => [key, cell(row[index] ?? '')])),
+    Object.fromEntries(
+      header.flatMap((key, index) => (key ? [[key, cell(row[index] ?? '')]] : [])),
+    ),
   )
 }
 

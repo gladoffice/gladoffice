@@ -5,7 +5,7 @@
 // DevTools pipe (no port, no npm dependency). Without one the diagrams stay code and
 // the result says why. The page loads nothing: the network goes to a dead proxy.
 import { spawn, type ChildProcess } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { extname, isAbsolute, join, relative } from 'node:path'
 import type { Readable, Writable } from 'node:stream'
@@ -64,6 +64,9 @@ export function localFile(dir: string | null, rel: string): PageFile | undefined
   const inside = relative(dir, file)
   if (!inside || inside.startsWith('..') || isAbsolute(inside)) return undefined
   if (!statSync(file, { throwIfNoEntry: false })?.isFile()) return undefined
+  // a symlink inside the folder may point out of it; the folder itself may be a link
+  const real = relative(realpathSync(dir), realpathSync(file))
+  if (real.startsWith('..') || isAbsolute(real)) return undefined
   return { type: fileType(file), bytes: readFileSync(file) }
 }
 

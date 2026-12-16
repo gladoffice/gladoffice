@@ -240,6 +240,14 @@ test('a value a spreadsheet would run as a formula is written as text in the CSV
   expect(new TextDecoder().decode(writeCsv([['\t=1', '\r=1']]))).toBe(`"'\t=1","'\r=1"\r\n`)
 })
 
+test('a value starting with + or - stays as it is in the CSV only when the rest is digits, spaces, dashes, dots and parentheses', () => {
+  const csv = (value: string) => new TextDecoder().decode(writeCsv([[value]])).slice(0, -2)
+  for (const value of ['-2', '-0.5', '+1 555 0100', '+44 (20) 7946-0018', '-(555) 0100'])
+    expect(csv(value), value).toBe(value)
+  for (const value of ['-2+3', '+1*2', '-1/2', '-2^3', '+1 555 0100 x', '-1,5'])
+    expect(csv(value), value).toBe(`"'${value}"`)
+})
+
 /** a written XLSX read back: the rows of its first sheet */
 function readXlsx(bytes: Uint8Array): string[][] {
   const files = unzipSync(bytes)
