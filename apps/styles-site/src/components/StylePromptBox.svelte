@@ -144,7 +144,12 @@
     const url = `${base}${promptDataLang(l)}/${String(briefBucket(id)).padStart(2, '0')}.json`
     let got = files.get(url)
     if (!got) {
-      got = fetch(url).then((r) => (r.ok ? r.json() : {}))
+      // a server error is not the bucket: the language chosen again asks for it again
+      got = fetch(url).then((r) => {
+        if (r.ok) return r.json()
+        files.delete(url)
+        return {}
+      })
       got.catch(() => files.delete(url))
       files.set(url, got)
     }
