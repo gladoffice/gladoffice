@@ -752,10 +752,11 @@ attribute order and quotes`, `a grouped connector glued again to another top-lev
 takes the new shape`).
   8. A slide part that would be written as malformed XML stops the save with an error
      naming the part; no damaged package is written. Slides written into the package
-     before the save (parsed again, pasted or duplicated) are checked too. Acceptance:
+     before the save (parsed again, pasted or duplicated) are checked too, and so is an
+     ampersand that starts no reference (outside comments and CDATA). Acceptance:
      `a slide that would be written as malformed XML stops the save`, `a slide rewritten
 before the save as malformed XML stops the save`, `a slide pasted as malformed XML stops
-the save`.
+the save`, `a slide with a bare ampersand stops the save, a reference does not`.
 - **Rebase.** Each save returns the new bytes and source map; they become the base and
   the snapshot becomes the saved document, so a slide changed once is not rewritten
   again by later saves.

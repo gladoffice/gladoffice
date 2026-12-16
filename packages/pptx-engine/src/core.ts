@@ -840,6 +840,13 @@ export function buildZip(opened: OpenedPptx): JSZip {
     const result = XMLValidator.validate(xml.charCodeAt(0) === 0xfeff ? xml.slice(1) : xml)
     if (result !== true)
       throw new Error(`Refusing to save damaged XML in ${path} (line ${result.err.line})`)
+    // the validator lets an ampersand that starts no reference through (comments and CDATA
+    // may hold one)
+    const markup = xml.includes('<!')
+      ? xml.replace(/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>/g, '')
+      : xml
+    if (/&(?![A-Za-z_][\w.-]*;|#\d+;|#x[0-9A-Fa-f]+;)/.test(markup))
+      throw new Error(`Refusing to save damaged XML in ${path} (a bare ampersand)`)
   }
   for (const [path, xml] of patched) check(path, xml)
   // slides written into the archive since the last check (parsed again, pasted, duplicated),

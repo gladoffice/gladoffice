@@ -1749,7 +1749,10 @@ export async function saveDocx(
         !new RegExp(`^<w:${fb.revision.kind}(?:\\s|>)`).test(inner) &&
         !readParagraphRevision(inner)
       ) {
-        // a revision without an id (a new tracked block) takes a fresh one: ids are unique
+        // a revision without an id (a new tracked block) takes a fresh one: ids are unique,
+        // also beside the ids the block's own runs were generated with (from 9001)
+        for (const m of inner.matchAll(/\bw:id\s*=\s*["'](\d{1,9})["']/g))
+          revisionIdSeq = Math.max(revisionIdSeq, Number(m[1]))
         const revision = { ...fb.revision, id: fb.revision.id ?? nextRevisionId() }
         const attrs =
           ` w:id="${escapeXmlAttr(revision.id)}"` +

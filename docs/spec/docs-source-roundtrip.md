@@ -41,6 +41,7 @@ rules those cases hold:
   - `a revised paragraph stays inside its content control after editing and reopening`
   - `editing a text box keeps its tracked insertions and deletions`
   - `resizing a tracked picture inside a content control saves well-formed XML`
+  - `a bookmark beside the paragraph in a content control stays outside the revision`
 - A numeric XML reference and text spelling the reference are distinct on open and save.
   - `typing beside a literal numeric character reference keeps its spelling`
 - A whole-paragraph revision's author, date and id are read as text (entity and
@@ -49,7 +50,8 @@ rules those cases hold:
   have the same author; otherwise each keeps its own revision. When the paragraph is
   rewritten, its mark keeps the revision id and each run wrapper takes a fresh id
   above every w:id in the part (either quote style), so no two revisions share an id;
-  a new tracked block without an id takes a fresh one too; consecutive runs (and
+  a new tracked block without an id takes a fresh one too, above the ids its own runs
+  were written with; consecutive runs (and
   the comment markers between them) share one wrapper, as in the file.
   - `a whole-paragraph revision author with references is escaped once on save`
   - `a rewritten whole-paragraph revision gives its runs ids apart from the paragraph mark`
@@ -59,6 +61,7 @@ rules those cases hold:
   - `decodes a revision author once: &#38;lt; stays a literal &lt;`
   - `new run ids skip single-quoted ids already in the part`
   - `two newly tracked paragraphs get distinct paragraph-mark ids`
+  - `a newly tracked paragraph with an inserted run keeps its ids apart from the run`
 - An attribute value keeps its tab, line feed and carriage return: they are written as
   character references (a parser turns raw ones into spaces). U+FFFE and U+FFFF, which
   are not XML characters, are dropped.

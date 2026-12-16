@@ -284,6 +284,20 @@ describe('connectors', () => {
       await expect(savePptx(opened)).rejects.toThrow(/damaged XML in ppt\/slides\/slide2\.xml/)
     })
 
+    it('a slide with a bare ampersand stops the save, a reference does not', async () => {
+      const { base } = await glued()
+      const opened = await openPptx(base.bytes)
+      const bundle = copySlide(opened, 0)!
+      const named = (name: string) => ({
+        ...bundle,
+        slideXml: bundle.slideXml.replace(/(<p:cNvPr\b[^>]*\bname=")[^"]*"/, `$1${name}"`),
+      })
+      pasteSlide(opened, 0, named('Sales &amp; Marketing &#38; &#x26;'))
+      await expect(savePptx(opened)).resolves.toBeInstanceOf(Uint8Array)
+      pasteSlide(opened, 0, named('Sales & Marketing'))
+      await expect(savePptx(opened)).rejects.toThrow(/damaged XML in ppt\/slides\/slide3\.xml/)
+    })
+
     it('a connector glued to a group with a hidden shape is not glued to the other', async () => {
       const { doc, base, a, b, line } = await glued()
       const group: GroupElement = {

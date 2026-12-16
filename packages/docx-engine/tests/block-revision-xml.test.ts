@@ -146,6 +146,20 @@ describe('splitSdtShell', () => {
     const nested = `<w:p>${open}<w:r/>${close}</w:p>`
     expect(splitSdtShell(nested).inner).toBe(nested)
   })
+
+  it('a bookmark beside the paragraph in a content control stays outside the revision', () => {
+    const open = '<w:sdt><w:sdtPr><w:alias w:val="A"/></w:sdtPr><w:sdtContent>'
+    const mark = '<w:bookmarkStart w:id="1" w:name="here"/>'
+    const end = '<w:bookmarkEnd w:id="1"/>'
+    const p = '<w:p><w:r><w:t>x</w:t></w:r></w:p>'
+    expect(splitSdtShell(open + mark + p + end)).toEqual({
+      head: open + mark,
+      inner: p,
+      tail: end,
+    })
+    // without a control's tags the block is left whole
+    expect(splitSdtShell(mark + p).inner).toBe(mark + p)
+  })
 })
 
 describe('whole-paragraph revision metadata', () => {
@@ -188,6 +202,29 @@ describe('whole-paragraph revision metadata', () => {
     ])
     const ids = idsOf(xml)
     expect(ids).toContain('9')
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('a newly tracked paragraph with an inserted run keeps its ids apart from the run', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: '<w:p><w:ins w:id="9000" w:author="A"><w:r><w:t>old</w:t></w:r></w:ins></w:p>',
+      }),
+    )
+    const saved = await saveDocx(parsed, [
+      { kind: 'original', docxIndex: (parsed.blocks[0] as { docxIndex: number }).docxIndex },
+      {
+        kind: 'generated',
+        block: {
+          type: 'paragraph',
+          runs: [{ text: 'a', ins: { author: 'Bob' } }, { text: 'b' }],
+        },
+        revision: { kind: 'ins', author: 'New' },
+      },
+    ] as never)
+    const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    const ids = idsOf(xml)
+    expect(ids.length).toBeGreaterThan(2)
     expect(new Set(ids).size).toBe(ids.length)
   })
 

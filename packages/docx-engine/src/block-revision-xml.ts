@@ -195,6 +195,24 @@ export function splitSdtShell(xml: string): { head: string; inner: string; tail:
     tail = CLOSE + tail
     inner = inner.slice(0, -CLOSE.length)
   }
+  // range markers beside the block inside the control stay outside its revision
+  if (head || tail) {
+    const children = splitXmlChildren(inner)
+    let first = 0
+    let last = children.length
+    while (first < last && RANGE_MARKERS.has(children[first].name)) first++
+    while (last > first && RANGE_MARKERS.has(children[last - 1].name)) last--
+    if (first > 0 || last < children.length) {
+      const join = (from: number, to: number) =>
+        children
+          .slice(from, to)
+          .map((c) => c.xml)
+          .join('')
+      head += join(0, first)
+      tail = join(last, children.length) + tail
+      inner = join(first, last)
+    }
+  }
   return { head, inner, tail }
 }
 
