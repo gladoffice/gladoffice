@@ -36,6 +36,7 @@
   import type { DocKind } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
+  import { pptxLossNotice } from '../../export/pptx-notice'
   import { copyEditorError } from '@gladoffice/platform/error-report'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
@@ -338,15 +339,15 @@
         if (!config.toPptx) return
         // one slide size: a design's pages of other heights fit the first page's
         const { pptxDocument } = await import('../../export/pptx-pages')
-        const { bytes, skipped, flyThroughLosses } = await config.toPptx(pptxDocument(doc))
+        const { bytes, skipped, effects, flyThroughLosses } = await config.toPptx(pptxDocument(doc))
         saved = await save(
           new Blob([bytes.slice()], {
             type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
           }),
           `${name}.pptx`,
         )
-        if (saved && skipped)
-          toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
+        const lossNotice = saved ? pptxLossNotice(skipped, effects) : null
+        if (lossNotice) toast(lossNotice)
         // the fly-through's moves PowerPoint does not play (docs/spec/fly-through.md, 5)
         if (saved && flyThroughLosses?.length)
           toast(

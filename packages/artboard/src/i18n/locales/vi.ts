@@ -291,6 +291,8 @@ export default {
   'No notes for this slide': 'Trang chiếu này không có ghi chú',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Trang chiếu có thể chỉnh sửa (.pptx)',
+  'PowerPoint plays the animations of {count} elements as others or leaves them out':
+    'PowerPoint plays the animations of {count} elements as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     'Không thể xuất {count} phần tử sang PowerPoint',
   'Show or hide the page strip': 'Hiện hoặc ẩn dải trang',

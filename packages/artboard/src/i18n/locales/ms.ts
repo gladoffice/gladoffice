@@ -291,6 +291,8 @@ export default {
   'No notes for this slide': 'Tiada nota untuk slaid ini',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Slaid boleh diedit (.pptx)',
+  'PowerPoint plays the animations of {count} elements as others or leaves them out':
+    'PowerPoint plays the animations of {count} elements as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     '{count} elemen tidak dapat dieksport ke PowerPoint',
   'Show or hide the page strip': 'Tunjukkan atau sembunyikan jalur halaman',

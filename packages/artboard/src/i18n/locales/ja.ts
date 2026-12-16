@@ -290,6 +290,8 @@ export default {
   'No notes for this slide': 'このスライドにノートはありません',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': '編集できるスライド(.pptx)',
+  'PowerPoint plays the animations of {count} elements as others or leaves them out':
+    'PowerPoint plays the animations of {count} elements as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     '{count}個の要素をPowerPointにエクスポートできませんでした',
   'Show or hide the page strip': 'ページ一覧の表示/非表示',

@@ -290,6 +290,8 @@ export default {
   'No notes for this slide': 'Keine Notizen für diese Folie',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Bearbeitbare Folien (.pptx)',
+  'PowerPoint plays the animations of {count} elements as others or leaves them out':
+    'PowerPoint plays the animations of {count} elements as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     '{count} Elemente konnten nicht nach PowerPoint exportiert werden',
   'Show or hide the page strip': 'Seitenleiste ein- oder ausblenden',

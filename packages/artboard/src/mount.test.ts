@@ -975,6 +975,31 @@ describe('saving and the unsaved state', () => {
     handle.dispose()
   })
 
+  it('saving onto a PowerPoint file says when it plays animations as others', async () => {
+    const ctx = context({
+      file: {
+        id: 'd',
+        name: 'Deck.pptx',
+        bytes: new Uint8Array([80, 75]),
+        mimeType: '',
+        lastModified: 1,
+      },
+      fromPptx: async () => ({
+        doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
+        report: { compat: [], items: [] },
+        loaded() {},
+        save: async () => ({ bytes: pptxStub('saved'), skipped: 0, effects: ['Title', 'Logo'] }),
+      }),
+    })
+    const handle = await mountEditor(container(), ctx)
+    clearToast()
+    await handle.save()
+    expect(lastToast()?.text).toBe(
+      'PowerPoint plays the animations of 2 elements as others or leaves them out',
+    )
+    handle.dispose()
+  })
+
   it('a save the host never confirms leaves the design unsaved', async () => {
     const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
     const handle = await mountEditor(container(), ctx)

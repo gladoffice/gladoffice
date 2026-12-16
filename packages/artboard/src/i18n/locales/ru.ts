@@ -292,6 +292,8 @@ export default {
   'No notes for this slide': 'Нет заметок к этому слайду',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Редактируемые слайды (.pptx)',
+  'PowerPoint plays the animations of {count} elements as others or leaves them out':
+    'PowerPoint plays the animations of {count} elements as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     'Не удалось экспортировать в PowerPoint элементов: {count}',
   'Show or hide the page strip': 'Показать или скрыть ленту страниц',

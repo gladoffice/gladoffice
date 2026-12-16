@@ -974,7 +974,11 @@ a clip or a 3D model that could not be written, a picture that could not be read
 the animation effects it plays as another one or leaves out. Only the first count as left
 out (`exportLosses` in `packages/pptx-artboard/src/export-paint.ts`, shared by the app's
 toast, the save onto a .pptx and the CLI's warning): the second leave their element in the
-file. An element without a name of its own is written under PowerPoint's default name
+file. The editor's toast (Export › PowerPoint and a save onto a .pptx, the save worker's
+included) says both in one: `{count} elements could not be exported to PowerPoint` and
+`PowerPoint plays the animations of {count} elements as others or leaves them out`
+(`export/pptx-notice.ts`; `saving onto a PowerPoint file says when it plays animations as
+others`, `mount.test.ts`). An element without a name of its own is written under PowerPoint's default name
 (`Video 3`), never under its `.glad` id. Acceptance: `approximated animation effects are not
 counted as elements left out` (`tests/export.test.ts`), `an unnamed clip is written under
 PowerPoint's name, not its id` (`tests/media.test.ts`), `the PowerPoint warning names each

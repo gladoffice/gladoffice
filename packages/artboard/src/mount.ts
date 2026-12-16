@@ -22,6 +22,7 @@ import type { DesignService } from './restyle/service'
 import type { StylePickerService } from './stylepicker/types'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays, missingPictures, toast } from './components/overlays.svelte'
+import { pptxLossNotice } from './export/pptx-notice'
 import { ui } from './components/uiState.svelte'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
 import { annotate } from './annotate/state.svelte'
@@ -89,8 +90,9 @@ export interface PptxImport {
   /** the deck as the editor loaded it: what later saves compare with */
   loaded(doc: ArtboardDocument): void
   /** the deck as .pptx bytes, written onto the last saved package; `skipped` counts
-   * the objects or changes the file could not hold */
-  save(doc: ArtboardDocument): Promise<{ bytes: Uint8Array; skipped: number }>
+   * the objects or changes the file could not hold, `effects` names the elements whose
+   * animations PowerPoint plays as others or leaves out */
+  save(doc: ArtboardDocument): Promise<{ bytes: Uint8Array; skipped: number; effects?: string[] }>
 }
 
 /**
@@ -714,7 +716,7 @@ export async function mountEditor(
         background || options?.agent ? {} : { firstTitle: firstPageTitle(editor.documentNow) }
       if (source) {
         // with the slides, also while Slide Master view is open
-        const { bytes, skipped } = await savePptx!(plain(editor.documentNow))
+        const { bytes, skipped, effects } = await savePptx!(plain(editor.documentNow))
         // a .ppt or .odp (opened as one, or saved as one) keeps saving in that format;
         // a recovery capture holds the same bytes as a save (editors.md)
         const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
@@ -738,8 +740,8 @@ export async function mountEditor(
           }
         }
         settle(captured, background)
-        if (skipped && !background)
-          toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
+        const notice = background ? null : pptxLossNotice(skipped, effects)
+        if (notice) toast(notice)
         const name = options?.format ? `${stem}.${options.format}` : fileName!
         // a .pptx never holds a VBA project
         const kept = format === 'pptx' ? await macroFree(bytes) : bytes

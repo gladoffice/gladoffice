@@ -291,6 +291,8 @@ export default {
   'No notes for this slide': 'K tomuto snímku nejsou žádné poznámky',
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Upravitelné snímky (.pptx)',
+  'PowerPoint plays the animations of {count} elements as others or leaves them out':
+    'PowerPoint plays the animations of {count} elements as others or leaves them out',
   '{count} elements could not be exported to PowerPoint':
     'Prvky, které se nepodařilo exportovat do PowerPointu: {count}',
   'Show or hide the page strip': 'Zobrazit nebo skrýt pás stránek',
