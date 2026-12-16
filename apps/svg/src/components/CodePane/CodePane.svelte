@@ -3,7 +3,7 @@
      applied through the same reading as the replaceMarkup op. Mounted with the first use of
      Code mode and kept, hidden, so a draft and its undo history stay for the tab's life. -->
 <script lang="ts">
-  import CodeField from '@gladoffice/code/code-field'
+  import { CodeField } from '@gladoffice/code'
   import { drawingFromMarkup, serializeSvgFile } from '../../io/svg-file'
   import { getEditor } from '../../store/editor.svelte'
   import { ReplaceProjectCommand } from '../../utils/file-operations'

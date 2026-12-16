@@ -10,7 +10,6 @@
     "./inert-html": "./src/inert-html.ts",
     "./convert": "./src/convert/data.ts",
     "./save-formats": "./src/save-formats.ts",
-    "./code-field": "./src/CodeField.svelte",
     "./shortcut-list": "./src/shortcut-list.ts",
     "./agent/text-ops": "./src/agent/text-ops.ts",
     "./agent/text-diff": "./src/agent/text-diff.ts",

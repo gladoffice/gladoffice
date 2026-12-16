@@ -387,7 +387,7 @@ and its parts from the model`). Ids the canvas renders are scoped to the tab;
   drawing's markup in a code pane beside the canvas (canvas left, code right; on a phone,
   under the canvas). The canvas keeps Design's tools, selection and Properties.
   - **What it shows:** exactly what Save writes (`serializeSvgFile`), in Code & Text's code
-    field (`@gladoffice/code/code-field`: CodeMirror with Code & Text's colours and keys, the
+    field (`CodeField` of `@gladoffice/code`: CodeMirror with Code & Text's colours and keys, the
     XML syntax and line numbers; no search panel, whose labels CodeMirror does not
     translate). It follows every edit, undo and redo included, about 200 ms after the last
     one; the new text replaces only the part that changed, so the scroll position and the
@@ -414,8 +414,10 @@ and its parts from the model`). Ids the canvas renders are scoped to the tab;
     typing, not the drawing; Escape (with the search panel closed) moves the focus to the
     canvas. The pane is a labelled region ("Code"), after the canvas in the focus order.
   - **Lazy:** the pane, its code field and CodeMirror load the first time Code mode is
-    entered (`codePane`, `src/lazy-parts.ts`), in no first open. Strings are in the
-    editor's dictionaries (`code.*`).
+    entered (`codePane`, `src/lazy-parts.ts`), in no first open. The field comes from
+    Code & Text's entry (`@gladoffice/code`), so the pane loads Code & Text's own chunk and
+    CodeMirror is never split out of it: Code & Text's first open has no request more.
+    Strings are in the editor's dictionaries (`code.*`).
   - Acceptance: `store/mode.test.ts`: `Code mode is Design with the pane, and Design or
 Animate leaves it`; `io/svg-markup.test.ts`: `markup round trip keeps the drawing`, `edited
 artwork wins over the model`, `invalid markup throws the parser's message`;

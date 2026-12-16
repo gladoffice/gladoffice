@@ -11,9 +11,10 @@ first; drawing an SVG is the SVG Vector editor (`apps/svg`).
 
 One entry, `.`: `mountEditor`, a page editor the shell mounts (its entry named in `kindBuild` in
 `apps/web/src/shell-registry.ts`, read by `apps/web/config/build-env.ts`).
-The CLI's text tools import `src/agent/text-ops.ts` by path. `./code-field`
+The CLI's text tools import `src/agent/text-ops.ts` by path. `.` also exports `CodeField`
 (`src/CodeField.svelte`, colours in `src/code-tokens.css`): the code field another editor's
-pane shows, the SVG editor's Code mode (svg-editor.md, Code mode).
+pane shows, the SVG editor's Code mode (svg-editor.md, Code mode); from the entry, so
+CodeMirror stays in Code & Text's own chunk.
 
 ## Layout
 
