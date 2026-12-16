@@ -408,13 +408,14 @@ export class EditorState {
   backToMove = false
   /** the active layer's bounds the Move tool outlines, found again when the picture changes */
   boundsOf: { version: number; layer: Layer; visible: boolean; box: Box | null } | null = null
-  /** the last arrow-key nudge of the Move tool: when, its undo step and the run's offset so far */
+  /** the last arrow-key nudge of the Move tool: when, its undo step, the run's offset so far and its selection before the run */
   nudged: {
     time: number
     step: Step | null
     layer?: Layer
     offset: readonly [number, number]
-  } = { time: -Infinity, step: null, offset: [0, 0] }
+    mask: Uint8Array | null
+  } = { time: -Infinity, step: null, offset: [0, 0], mask: null }
   /** the last nudge of the free transform's frame (a run of them is one adjustment) */
   frameNudged = -Infinity
   /**

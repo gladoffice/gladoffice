@@ -223,9 +223,10 @@ export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
       // step is taken back and the whole offset applied from before the run, so the history
       // holds one copy of the layer, not one per nudge.
       const join = ed.nudged.layer === layer && now - ed.nudged.time < 1000 ? ed.nudged : null
-      const [ox, oy] =
-        join?.step && doc.history.cancelLast(join.step) ? join.offset : ([0, 0] as const)
-      const started = startTransform(ed, 'move', false, false, layer, doc.selection)
+      const run = join?.step && doc.history.cancelLast(join.step) ? join : null
+      const [ox, oy] = run ? run.offset : [0, 0]
+      const mask = run ? run.mask : doc.selection
+      const started = startTransform(ed, 'move', false, false, layer, mask)
       if (!started) return
       const quad = started.quad.map(([x, y]) => [x + ox + dx, y + oy + dy]) as Quad
       ed.moving = { ...started, quad }
@@ -234,7 +235,7 @@ export function nudge(ed: EditorState, e: KeyboardEvent, by: number): boolean {
       ed.moving = null
       mapShape(ed, layer, edit, started.box, quad, started.mask)
       const step = doc.commitInto(edit)
-      ed.nudged = { time: performance.now(), step, layer, offset: [ox + dx, oy + dy] }
+      ed.nudged = { time: performance.now(), step, layer, offset: [ox + dx, oy + dy], mask }
     })
     return true
   }
