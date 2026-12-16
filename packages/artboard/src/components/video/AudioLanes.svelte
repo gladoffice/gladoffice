@@ -210,9 +210,11 @@
           return start + Math.max(100, end - start)
         }
         const at = snapTime(start + msOf(dx), snapping(clip.id))
-        // never before the source's own start, never past the clip's end
-        const by = Math.min(duration - 100, Math.max(-offset, Math.max(-start, at - start)))
-        setAudioClip(clip.id, { start: start + by, offset: offset + by, duration: duration - by })
+        // never before the source's own start, never past the clip's end; the offset is in
+        // source time, which a changed speed plays `rate` times as fast
+        const rate = clip.rate ?? 1
+        const by = Math.min(duration - 100, Math.max(-offset / rate, Math.max(-start, at - start)))
+        setAudioClip(clip.id, { start: start + by, offset: offset + by * rate, duration: duration - by })
         return start + by
       },
     })
