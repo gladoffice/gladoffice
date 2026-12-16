@@ -113,3 +113,31 @@ it('PDF agent area redaction refuses pending marks and a signed source', async (
   }
   expect(documentStore.getState().file).toBe(signed);
 });
+
+it('PDF agent refuses metadata removal on a signed source', async () => {
+  const { id } = await createSelfSignedId({ name: 'Agent Test', password: 'test', days: 1 });
+  agent = await openAgent(await signDocument(await makeFixture('text'), { id, pageIndex: 0 }));
+  const signed = documentStore.getState().file;
+  const replies = await send(agent, 'metadata', [
+    call('pdf_metadata_remove'),
+    call('pdf_compress', { quality: 'high', removeMetadata: true }),
+  ]);
+  for (const reply of replies) {
+    expect(reply).toMatchObject({ ok: false, code: 'unsupported' });
+    expect(!reply.ok && reply.message).toMatch(/signed PDF/);
+  }
+  expect(documentStore.getState().file).toBe(signed);
+});
+
+it('PDF agent refuses an area outside the visible page', async () => {
+  agent = await openAgent(await textPdf());
+  const before = documentStore.getState().file!.bytes;
+  const [reply] = await send(agent, 'off-page', [
+    call('pdf_redact_area', {
+      areas: [{ page: 1, rect: { left: 5000, bottom: 5000, right: 5100, top: 5100 } }],
+    }),
+  ]);
+  expect(reply).toMatchObject({ ok: false, code: 'invalid' });
+  expect(!reply!.ok && reply!.message).toMatch(/outside the visible page/);
+  expect(documentStore.getState().file!.bytes).toBe(before);
+});

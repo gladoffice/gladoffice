@@ -820,6 +820,8 @@ export default {
   hiddenDataRemoved:
     'Skrytá data byla odebrána. Dokument se znovu otevřel. Příkazem „Zpět“ teď můžete vrátit jen nové úpravy.',
   hiddenDataFailed: 'Dokument se nepodařilo zkontrolovat: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'Vlastnosti dokumentu',
   hiddenDataPersonalInfo: 'Osobní údaje',
   hiddenDataComments: 'Komentáře a poznámky',

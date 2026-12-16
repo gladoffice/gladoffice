@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Categories every kind shares (docs/spec/office-hidden-data.md, Categories): document
 // properties, custom XML, picture metadata, external links, macros.
-import { children, walk } from '../xml'
+import { attr, children, walk } from '../xml'
 import { jpegMetadata, stripJpegMetadata } from './jpeg'
+import { gifMetadata, stripGifMetadata } from './gif'
+import { pngMetadata, stripPngMetadata } from './png'
+import { stripWebpMetadata, webpMetadata } from './webp'
 import { localName, removeEl, textOf, type Pkg } from './pkg'
 
 export interface Found {
@@ -91,17 +94,29 @@ export const customXml: Handler = {
   },
 }
 
+// each reader checks the picture's signature: a picture may be stored under any name (`image1.bin`)
+const FORMATS = [
+  { meta: jpegMetadata, strip: stripJpegMetadata },
+  { meta: pngMetadata, strip: stripPngMetadata },
+  { meta: webpMetadata, strip: stripWebpMetadata },
+  { meta: gifMetadata, strip: stripGifMetadata },
+]
+
 const pictures = (pkg: Pkg) =>
   pkg
     .parts()
-    .filter((n) => /\.(jpe?g|jfif)$/i.test(n))
-    .map((name) => ({ name, meta: jpegMetadata(pkg.bytesOf(name)!) }))
-    .filter((p) => p.meta)
+    .filter((name) => !/\.(xml|rels|vml)$/i.test(name))
+    .flatMap((name) =>
+      FORMATS.flatMap(({ meta, strip }) => {
+        const found = meta(pkg.bytesOf(name)!)
+        return found ? [{ name, meta: found, strip }] : []
+      }).slice(0, 1),
+    )
 
 export const pictureMetadata: Handler = {
-  inspect: (pkg) => found(pictures(pkg).map((p) => `${p.name}: ${p.meta!.kinds.join(', ')}`)),
+  inspect: (pkg) => found(pictures(pkg).map((p) => `${p.name}: ${p.meta.kinds.join(', ')}`)),
   remove(pkg) {
-    for (const { name } of pictures(pkg)) pkg.write(name, stripJpegMetadata(pkg.bytesOf(name)!))
+    for (const { name, strip } of pictures(pkg)) pkg.write(name, strip(pkg.bytesOf(name)!))
   },
 }
 
@@ -133,6 +148,32 @@ export const macros: Handler = {
 }
 
 /** `app.xml`'s lists of parts (sheet names, slide titles), dropped when parts went. */
+/**
+ * After comments went with their sheet or slide: the entries of the people or author `lists`
+ * that no comment left in `commentParts` names (by `refs`, matched to an entry's `id`) go, and
+ * a list left empty goes whole.
+ */
+export function dropUnnamedPeople(
+  pkg: Pkg,
+  lists: string[],
+  commentParts: string[],
+  refs: string[],
+): void {
+  const used = new Set(
+    commentParts.flatMap((p) => {
+      const root = pkg.xml(p)
+      return root ? walk(root).flatMap((el) => refs.map((r) => attr(el, r) ?? '')) : []
+    }),
+  )
+  for (const list of lists) {
+    const root = pkg.xml(list)
+    const entries = root ? children(root).filter((el) => attr(el, 'id') !== undefined) : []
+    const gone = entries.filter((el) => !used.has(attr(el, 'id') ?? ''))
+    if (gone.length === entries.length) pkg.remove(list)
+    else for (const el of gone) removeEl(el)
+  }
+}
+
 export function dropPartTitles(pkg: Pkg): void {
   const app = pkg.targets('', 'extended-properties')[0]
   const root = app ? pkg.xml(app) : null

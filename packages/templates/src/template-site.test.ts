@@ -114,6 +114,49 @@ describe('template site', () => {
     // a shard without the id: the template is not on the site
     await expect(loadTemplate('gone')).rejects.toThrow('Template gone: not on the template site')
   })
+
+  it('asks the network again for a shard a cache kept from before the template was published', async () => {
+    // the service worker answers a shard from its cache first (stale-while-revalidate); a
+    // URL with a query passes it
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+    const fetch = vi.fn(async (url: URL | string) =>
+      String(url).includes('?')
+        ? new Response(shard())
+        : new Response(JSON.stringify({ 'other-y': { id: 'other-y' } })),
+    )
+    vi.stubGlobal('fetch', fetch)
+    expect((await loadTemplate('poster-x')).id).toBe('poster-x')
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(String((fetch.mock.calls[1] as unknown[])[0])).toMatch(
+      new RegExp(`^${site}${templateShardFile('poster-x')}\\?fresh=\\d+$`),
+    )
+  })
+
+  it('reads the picture index from the folder its head names, and a stale head once more past the caches', async () => {
+    // a head and a shard cached in different releases never mix (architecture.md, Templates)
+    vi.resetModules()
+    vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
+    const head = (rev: string) =>
+      JSON.stringify({ subjects: [], styles: [], shard: [], shards: ['a'], rev })
+    const fetch = vi.fn(async (url: URL | string) => {
+      const at = String(url)
+      if (at.startsWith(`${site}library/index.json?fresh=`)) return new Response(head('new'))
+      if (at === `${site}library/index.json`) return new Response(head('old'))
+      // the site no longer has the folder the cached head names
+      if (at === `${site}library/new/a.json`) return new Response('[]')
+      return new Response('', { status: 404 })
+    })
+    vi.stubGlobal('fetch', fetch)
+    const { picturesFor } = await import('./picture-library')
+    await expect(picturesFor([])).rejects.toThrow('library/old/a.json: HTTP 404')
+    expect((await picturesFor([])).size).toBe(0)
+    expect(fetch.mock.calls.map((call) => String((call as unknown[])[0]))).toEqual([
+      `${site}library/index.json`,
+      `${site}library/old/a.json`,
+      expect.stringMatching(new RegExp(`^${site}library/index\\.json\\?fresh=\\d+$`)),
+      `${site}library/new/a.json`,
+    ])
+  })
 })
 
 it('loads category metadata and search data from the configured template files', async () => {

@@ -24,7 +24,7 @@
   "d388c4e89cb634ca": "modifiche ai blocchi esistenti identificati dalla destinazione",
   "08b3afdb1e5c887e": "nuovi contenuti, immagini, caselle di testo, grafici, intestazione e piè di pagina, impostazioni di pagina, interruzioni, progettazione, filigrana, stili, commenti, revisioni e note a piè di pagina, ricerca",
   "bf4646154ca5ed2a": "tutte le regolazioni del menu Immagine, sul livello attivo o come livello di regolazione",
-  "95135d3767ca4cce": "menu Filtro: sfocatura, nitidezza, disturbo ed effetto pixel",
+  "e312bf7ee8fec238": "menu Filtro: sfocatura, nitidezza, disturbo, Grana della pellicola, Vignettatura ed effetto pixel",
   "9de8b7013809027f": "ritaglio, dimensioni dell’immagine e dell’area di lavoro, adattamento dell’area di lavoro al contenuto, riflessione e rotazione",
   "bb6f3be2f227f110": "selezione: tutto, niente, inverti, sfuma i bordi, rettangolo, ellisse, per colore, soggetto o descrizione, lazo e poligono definiti da punti, selezione rapida da punti iniziali e selezione dai pixel di un livello",
   "b29404e5f4f9a297": "aggiungere, duplicare, eliminare, rinominare e riordinare i livelli; visibilità, opacità, metodo di fusione, gruppi, maschere, unione, livello attivo e stile di livello; spostare e trasformare i pixel",
@@ -93,5 +93,6 @@
   "2f0afe64cec87dbe": "oscurare definitivamente un testo esatto, delle aree o i contenuti segnati per l’oscuramento nel file (non consentito sui PDF firmati)",
   "0854fcbb6a486765": "rimuove o sfoca lo sfondo, ingrandisce o migliora l'immagine, applica la riduzione rumore intelligente, inserisce un'immagine come livello, riconosce il testo (OCR)",
   "f4121055bf0b74f3": "luoghi, percorsi, paesi, camera",
-  "e27116c79882d261": "script per canvas"
+  "e27116c79882d261": "script per canvas",
+  "77265e0947fdbf4f": "riempimento, sfumatura, forma, testo; tratti di pennello, gomma e sfumino lungo una serie di punti (ciascuno può indicare la pressione della penna), con un predefinito integrato (inchiostro: xieyi, bianco volante, inchiostro diluito; olio; acquerello; tecniche secche; penne) e qualsiasi campo del pennello che lo modifichi: punta (rotonda, piatta, a setole o bitmap), assottigliamento, curve di pressione, variazione casuale (dinamica), grana della carta dell’immagine (texture), carica ed esaurimento dell’inchiostro (inchiostro); i tratti agiscono sui pixel del livello, mai sulla maschera. editText modifica un livello di testo; shapeLayer aggiunge un livello di forma modificabile, editShape lo modifica; pickColor legge il colore di un pixel"
 }

@@ -1,6 +1,6 @@
 {
   "title": "MOV na GIF zdarma, bez nahrávání | GladOffice",
-  "description": "Převeďte záznam obrazovky Macu nebo MOV z iPhonu na GIF ve smyčce na svém zařízení. Označte úsek, uložte až 480 px široký. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte záznam obrazovky Macu nebo MOV z iPhonu na GIF ve smyčce na svém zařízení. Označte potřebné sekundy a zvolte šířku až 720 px. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod MOV na GIF",
   "lead": "Převeďte záznam obrazovky nebo klip z telefonu na GIF, který můžete vložit do hlášení chyby, chatu nebo návodu.",
   "app": "video",
@@ -19,12 +19,16 @@
     },
     {
       "title": "Uložte jako GIF",
-      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Animovaný GIF (.gif)** a zvolte místo uložení."
+      "text": "Zvolte Soubor › Uložit jako… a v poli Uložit jako typ vyberte **Animovaný GIF (.gif)**."
+    },
+    {
+      "title": "Zvolte šířku a snímkovou frekvenci",
+      "text": "V dialogu **Uložit jako GIF** nastavte hodnoty v polích **Šířka** (240, 360, 480 nebo 720 px) a **Snímková frekvence** (10, 12, 15 nebo 24 fps). Výchozí hodnoty jsou 480 px a 15 fps. Stiskněte **Uložit** a zvolte místo uložení. Tlačítkem **Zrušit** dialog zavřete bez uložení."
     }
   ],
   "kept": [
     {
-      "text": "Označená část, jeden snímek každou 1/15 sekundy, se skutečným časováním."
+      "text": "Označená část se skutečným časováním, jeden snímek každou 1/15 sekundy nebo tak často, jak určuje nastavení **Snímková frekvence**."
     },
     {
       "text": "Poměr stran záznamu včetně videa z iPhonu na výšku."
@@ -35,10 +39,10 @@
   ],
   "changes": [
     {
-      "text": "Záznamy obrazovky Retina jsou široké a GIF má nejvýše 480 px na šířku: záznam 2880 × 1800 se změní na 480 × 300, takže drobný text se obtížně čte. Pro čitelný text zaznamenejte menší oblast obrazovky."
+      "text": "Záznamy obrazovky Retina jsou široké a GIF nepřekročí hodnotu v poli **Šířka**, tedy nejvýše 720 px. Při výchozích 480 px se záznam 2880 × 1800 změní na 480 × 300, takže drobný text se obtížně čte. Pro čitelný text zaznamenejte menší oblast obrazovky."
     },
     {
-      "text": "Video z telefonu na výšku 1080 × 1920 se změní na 480 × 853."
+      "text": "Video z telefonu na výšku 1080 × 1920 se při výchozí hodnotě v poli **Šířka** změní na 480 × 853. Jde o šířku GIFu, ne o jeho delší stranu."
     },
     {
       "text": "Každý snímek se omezí na nejvýše 256 barev."
@@ -58,11 +62,15 @@
   "faq": [
     {
       "q": "Jak dlouhý může GIF být?",
-      "a": "Limit není, ale každá sekunda přidá až 15 snímků. Nech jen několik sekund, které ukážou podstatu."
+      "a": "Limit není, ale každá sekunda přidá tolik snímků, kolik určuje pole **Snímková frekvence**, ve výchozím nastavení 15 a nejvýše 24. Nechte jen několik sekund, které ukážou to podstatné."
     },
     {
       "q": "Zachová GIF kliknutí myší a zvýraznění z mého záznamu?",
-      "a": "Ano, vše vykreslené ve snímcích videa bude i v GIF při 15 snímcích za sekundu. Velmi krátká bliknutí mohou padnout mezi dva snímky."
+      "a": "Ano, vše vykreslené ve snímcích videa bude i v GIFu při 15 snímcích za sekundu, pokud v poli **Snímková frekvence** nezvolíte jinou hodnotu. Velmi krátká bliknutí mohou padnout mezi dva snímky. Při vyšší frekvenci se to stává méně často."
+    },
+    {
+      "q": "Mohu ze souboru MOV vytvořit GIF z příkazového řádku?",
+      "a": "Ano, pokud záznam přehraje Chrome, Chromium nebo Edge ve vašem počítači. Příkaz `gladoffice convert recording.mov --to gif` zapíše `recording.gif` do stejné složky a volby `--start` a `--end` (v sekundách) zachovají jen část mezi zadanými časy."
     }
   ],
   "related": [

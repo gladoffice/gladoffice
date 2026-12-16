@@ -20,5 +20,5 @@
   "1a99696217277c6c": "unlinked-page: 网站或应用中的某页没有来自其他页面的链接（警告；首页除外）。在添加该页的同一批操作中，从导航栏链接到它：用addElement复制一个导航链接，再调用setLink，参数为{\"id\": <the copy>, \"link\": {\"page\": <the page id>}}。如果有页脚导航，也要从那里添加链接。",
   "be71c19b9d4883b4": "stretched: 图片显示时偏离原始宽高比（偏差达到5%时警告，达到15%时报错）。upscaled：图片相对原图放大到1.5倍（3倍时报错；幻灯片按1920 px宽计算）。改用分辨率更高的图片，或缩小显示尺寸。",
   "7c44fc018a6f8984": "字体名称按设计目录校验。使用`guide design fonts`列出本地可渲染的字体系列。",
-  "56fbf4690eb53e1f": "form-unsent：网页上有表单控件，但网站未设置表单提交地址，导致导出的表单不会发送任何内容（警告）。请用setSiteSettings设置{\"form\": {\"action\": \"https://…\"或\"mailto:…\"}}。cta-no-target：按钮（role为cta）没有链接，导出后点击按钮无反应（警告）。请用setLink将其链接到URL、某个页面或当前页面的某个区块（{\"page\": <page id>, \"element\": <section id>}）。"
+  "838bf629c69c817e": "form-unsent：网页上有表单控件（计算器除外，即数字输入框旁显示计算结果的情况），但网站未设置表单提交地址，导致导出的表单不会发送任何内容（警告）。请用setSiteSettings设置{\"form\": {\"action\": \"https://…\"或\"mailto:…\"}}。cta-no-target：按钮（role为cta）没有链接，导出后点击按钮无反应（警告）。请用setLink将其链接到URL、某个页面或当前页面的某个区块（{\"page\": <page id>, \"element\": <section id>}）。"
 }

@@ -23,6 +23,7 @@ export function registerServiceWorker(
   onUpdate: (apply: () => void) => void,
   onCacheError: (reason?: string) => void,
   app?: 'desktop' | 'mobile',
+  reload = () => location.reload(),
 ): void {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD || app === 'desktop') return
   let cacheWarningShown = false
@@ -46,14 +47,18 @@ export function registerServiceWorker(
         const offerUpdate = () => {
           if (!updateWaiting(registration, navigator.serviceWorker.controller)) return
           onUpdate(() => {
+            const waiting = registration.waiting
+            // another window applied it: its worker controls this page already, and no
+            // controller change is coming
+            if (!waiting) return reload()
             let refreshed = false
             navigator.serviceWorker.addEventListener('controllerchange', () => {
               if (!refreshed) {
                 refreshed = true
-                location.reload()
+                reload()
               }
             })
-            registration.waiting?.postMessage({ type: 'APPLY_UPDATE' })
+            waiting.postMessage({ type: 'APPLY_UPDATE' })
           })
         }
         offerUpdate()

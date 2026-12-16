@@ -31,11 +31,11 @@ export default {
   opusSound:
     'השמע נשמר ב-Opus כי דפדפן זה אינו יכול לקודד AAC. ייתכן שחלק מהנגנים והיישומים לא ישמיעו אותו',
   // English until translated
-  gifTitle: 'Save as GIF',
-  gifWidth: 'Width',
-  gifFrameRate: 'Frame rate',
-  gifFps: '{n} fps',
-  save: 'Save',
-  cancel: 'Cancel',
-  close: 'Close',
+  gifTitle: 'שמירה כ־GIF',
+  gifWidth: 'רוחב',
+  gifFrameRate: 'קצב פריימים',
+  gifFps: '{n} פריימים לשנייה',
+  save: 'שמור',
+  cancel: 'ביטול',
+  close: 'סגור',
 } satisfies Record<keyof typeof en, string>

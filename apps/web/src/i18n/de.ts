@@ -840,6 +840,8 @@ export default {
   hiddenDataRemoved:
     'Ausgeblendete Daten entfernt. Beim erneuten Öffnen wurde der Verlauf für „Rückgängig“ zurückgesetzt.',
   hiddenDataFailed: 'Das Dokument konnte nicht geprüft werden: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'Dokumenteigenschaften',
   hiddenDataPersonalInfo: 'Persönliche Informationen',
   hiddenDataComments: 'Kommentare und Notizen',

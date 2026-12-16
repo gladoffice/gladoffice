@@ -378,6 +378,9 @@ export default {
     'Удаляет все текстовые и векторные объекты на этих страницах, чтобы ничего нельзя было восстановить, ценой потери возможности поиска по тексту.',
   'dialogs.applyRedactions.submit': 'Применить',
   'dialogs.applyRedactions.done': 'Применено пометок для скрытия: {count}.',
+  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.removeMetadata.signed':
+    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': 'Новый цифровой ID',
   'dialogs.createId.body': 'Создайте самоподписанный сертификат и сохраните его в файл .p12.',
   'dialogs.createId.name': 'Имя',

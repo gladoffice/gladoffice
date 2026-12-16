@@ -64,6 +64,7 @@ jobs:
           name: web-dist-full
           path: |
             dist
+            dist-usercontent
             apps/sheets/fixtures/generated
           include-hidden-files: true
           # mostly WebP, WOFF2 and minified code
@@ -100,7 +101,7 @@ jobs:
           PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-report
         run: |
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
-          for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           bunx playwright test -c e2e/web/playwright.config.ts --project=${{ matrix.browser }} \
             --shard=${{ matrix.shard }}/${{ env.LINUX_SHARDS }} --reporter=list,blob
       - name: Shard report
@@ -164,7 +165,7 @@ jobs:
           PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-report
         run: |
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
-          for _ in {1..90}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           bunx playwright test -c e2e/web/playwright.config.ts --project=${{ matrix.target.browser }} \
             --shard=${{ matrix.shard }}/${{ env.OS_SHARDS }} --reporter=list,blob
       - name: Shard report
@@ -258,9 +259,7 @@ jobs:
         shell: bash
         run: |
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
-          for _ in {1..90}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && exit 0; sleep 1; done
-          cat preview.log >&2
-          exit 1
+          tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
       - name: Sheets 40 MB CSV round trip (serial)
         shell: bash
         env:
@@ -337,9 +336,8 @@ jobs:
         run: |
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
           ( ${{ matrix.servers }} ) > servers.log 2>&1 &
-          for url in http://127.0.0.1:4174/ ${{ matrix.waits }}; do
-            for _ in {1..90}; do curl -fsS "$url" > /dev/null && break; sleep 1; done
-          done
+          tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
+          tools/ci/wait-for-url.sh servers.log ${{ matrix.waits }}
           env ${{ matrix.test-env }} bunx playwright test -c e2e/web/playwright.config.ts \
             ${{ matrix.specs }} --reporter=list,html
       - name: Report
@@ -390,9 +388,8 @@ jobs:
         run: |
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
           ( cd packages/artboard && bunx vite --config dev/vite.config.ts --port 4400 --strictPort --host 127.0.0.1 ) > servers.log 2>&1 &
-          for url in http://127.0.0.1:4174/ http://127.0.0.1:4400/render.html; do
-            for _ in {1..90}; do curl -fsS "$url" > /dev/null && break; sleep 1; done
-          done
+          tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
+          tools/ci/wait-for-url.sh servers.log http://127.0.0.1:4400/render.html
           bunx playwright test -c e2e/web/playwright.config.ts \
             e2e/web/flow-export.spec.ts e2e/web/video-glyphs.spec.ts e2e/web/video-look.spec.ts \
             e2e/web/video-strokes.spec.ts \
@@ -452,7 +449,7 @@ jobs:
           RECORD: ${{ inputs.record-visual-baselines }}
         run: |
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
-          for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           update=""
           if [ "$RECORD" = "true" ] || [ ! -d visual-baselines/chromium ]; then
             echo "Recording the visual-diff baselines"
@@ -495,7 +492,7 @@ jobs:
           GLADOFFICE_SWEEP_OUT: ui-sweep
         run: |
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
-          for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           bun run sweep:ui
       - name: Keep the sweep
         if: ${{ !cancelled() }}
@@ -531,7 +528,7 @@ jobs:
         shell: bash
         run: |
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
-          for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           status=0
           node tools/lighthouse-pages.mjs http://127.0.0.1:4174 --runs 3 --out lighthouse --perf-report-only > lighthouse.md || status=1
           cat lighthouse.md >> "$GITHUB_STEP_SUMMARY"
@@ -578,7 +575,7 @@ jobs:
           fi
           mkdir -p a11y
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
-          for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           bun run check:a11y
       - name: Keep the report
         if: ${{ !cancelled() }}
@@ -639,9 +636,7 @@ jobs:
         run: |
           node tools/serve-static.mjs dist-styles 4263 --pages > servers.log 2>&1 &
           node tools/serve-static.mjs dist-help 4900 --pages >> servers.log 2>&1 &
-          for url in http://127.0.0.1:4263/styles/ http://127.0.0.1:4900/help; do
-            for _ in {1..60}; do curl -fsS "$url" > /dev/null && break; sleep 1; done
-          done
+          tools/ci/wait-for-url.sh servers.log http://127.0.0.1:4263/styles/ http://127.0.0.1:4900/help
           status=0
           node tools/lighthouse-pages.mjs http://127.0.0.1:4263 --runs 3 --out lighthouse-sites/styles --perf-report-only \
             --pages styles=/styles/,style=/styles/bauhaus > lighthouse-sites.md || status=1

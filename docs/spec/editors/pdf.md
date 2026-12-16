@@ -216,6 +216,50 @@ copy and closing stops the worker` (`tests/app/page-mirror.test.ts`).
   - `the last requested language wins when an earlier locale loads more slowly`
   - `switching back to the current language cancels a pending locale load`
 
+### What redaction and Remove metadata take out (review, 2026-12-16)
+
+A privacy command's result must not hold what the user asked to remove, in any copy the
+file keeps. The same engine functions serve the editor, the in-app assistant and the
+command line (pdf-agent.md).
+
+- **Redaction** (`applyRedactions`) always saves as a full rewrite that keeps only reachable
+  objects (`PdfDocument.save`, `compact.ts`), and that save also removes, on every page a
+  redaction touched (including a page that held only a removed annotation, such as another
+  widget of a removed field): the page's embedded thumbnail (`/Thumb`), and the `/Alt`,
+  `/ActualText` and `/E` of every structure element tied to that page (its own `/Pg`, else
+  the one it inherits, or a marked-content or object reference on the page, at any depth).
+  Any applied redaction drops the form's XFA data (`/AcroForm /XFA`, with the catalog's
+  `/NeedsRendering`), so a hybrid form keeps only its AcroForm fields, which redaction
+  cleans. A command-line batch continues from that save after each redaction op, so a later
+  op that copies a page takes no thumbnail or alternate text along.
+- **Areas** must overlap the page's visible area (its crop box, inherited from the page
+  tree when the page has none, clipped to the media box: `visibleBox`, in native PDF
+  points): an area of `pdf_redact_area` outside it is refused, not counted as applied.
+  `pdf_pages_list` (and `pdf read`'s page sizes) give each page's crop box as `box`
+  (`left`, `bottom`, `right`, `top`), the space areas are given in.
+- **Convert affected pages to images** draws each redacted page's content as one picture
+  placed over the crop box (its origin need not be 0,0); the page's other annotations
+  (comments, links, form fields that the redaction did not touch) stay as they were and are
+  not burned into the picture.
+- **Remove metadata** (`clearMetadata`, also Compress's Remove document metadata) clears
+  the Info dictionary but Producer and removes the XMP metadata stream (the catalog's
+  `/Metadata`), and the save is a full rewrite, so no earlier revision keeps the old Info.
+  On a signed PDF that rewrite makes the signatures invalid: Protect › Remove metadata asks
+  first (a dialog saying so, Cancel or Remove metadata), and Compress shows the same warning
+  under Remove document metadata while it is ticked; the assistant's and the command
+  line's `pdf_metadata_remove`, and `pdf_compress` with `removeMetadata`, refuse a signed
+  source, as redaction does.
+- **Tests** (`apps/pdf/tests/engine/redaction-scrub.test.ts`): `redaction drops the
+thumbnail and alternate text of a redacted page and keeps the others`, `redaction scrubs
+every page a removed field's widgets were on`, `a batch that redacts and then copies a page
+keeps no thumbnail of it`, `redaction drops hybrid XFA data`, `rasterizing keeps unrelated annotations and honours the crop box
+origin`, `an area outside the crop box is refused`, `remove metadata drops the XMP and
+rewrites a signed PDF so no revision keeps the old Info`, `remove metadata drops the XMP
+stream`; command line (`apps/pdf/tests/app/pdf-headless-redact.test.ts`): `pdf apply refuses
+metadata removal on a signed source`, `pdf apply refuses an area outside the visible page`;
+  assistant (`apps/pdf/tests/app/pdf-agent-redaction-area.test.ts`): `PDF agent refuses
+metadata removal on a signed source`, `PDF agent refuses an area outside the visible page`.
+
 ### PDF ribbon and adding pages (owner decisions, 2026-11-02)
 
 **Tabs**, in this order: Home, Pages, Convert, Edit, Review, Forms, Protect. There is no

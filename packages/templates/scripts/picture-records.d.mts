@@ -114,6 +114,11 @@ export interface IndexHead {
   keywordShards: number
   /** the import days (`createdAt`), newest first */
   days?: string[]
+  /**
+   * on the template site only: the folder `library/<rev>/` that holds this head's other files,
+   * whose rows point into this head's tables by position
+   */
+  rev?: string
 }
 
 /**

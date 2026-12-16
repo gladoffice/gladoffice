@@ -33,11 +33,11 @@ export default {
   opusSound:
     'Le son est au format Opus, car ce navigateur ne peut pas encoder en AAC. Certains lecteurs et applications risquent de ne pas pouvoir le lire',
   // English until translated
-  gifTitle: 'Save as GIF',
-  gifWidth: 'Width',
-  gifFrameRate: 'Frame rate',
-  gifFps: '{n} fps',
-  save: 'Save',
-  cancel: 'Cancel',
-  close: 'Close',
+  gifTitle: 'Enregistrer au format GIF',
+  gifWidth: 'Largeur',
+  gifFrameRate: 'Fréquence d’images',
+  gifFps: '{n} i/s',
+  save: 'Enregistrer',
+  cancel: 'Annuler',
+  close: 'Fermer',
 } satisfies Record<keyof typeof en, string>

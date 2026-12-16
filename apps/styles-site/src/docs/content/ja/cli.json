@@ -10,7 +10,7 @@
   "251a3f1f3577bf3f": "文書のメタデータと構造の概要を出力します。",
   "f141cb7ab67eb131": "暗号化されたPDFのパスワード（password）",
   "01ef5c3840ae2cbf": "GladOfficeのエンジンで文書を別の形式に変換します。次の出力にはアプリ独自のエクスポート機能を使い、多くの場合はローカルのChromeで実行します。.gladまたは.pptxはPDF、画像、SVG、Word、動画、アニメーション画像、PowerPoint、ウェブサイト（--to html）に、.docxまたは.xlsxはPDFに、.svgはPDF、フレーム、動画に書き出せます。--to hyperframes（.gladではzipも同義）が作るのはウェブサイトではなくHyperFramesの動画コンポジションです。--to zipの中身は、.pptxではスライド画像、.pdfではページ画像、.svgではフレーム、アーカイブでは収録ファイルです。すべての変換経路とconvertでは作れない形式のコマンドは`gladoffice guide export`で、特定のファイルの経路は`gladoffice export <file>`で確認できます。",
-  "6c3dd45904999d6d": "形式、または<category>=<format>（docs=pdf）：pdf→docx/pptx/xlsx/png/jpg/zip/txt, csv/xls/xlsb/ods→xlsx, md/markdown→docx/html/epub/pdf, docx→md/html/txt/epub/gladdoc/pdf, xlsx→csv/tsv/json/html/gladsheet/pdf, xlsm→xlsx/csv/gladsheet/tsv/json/html/pdf, gladmusic→musicxml/mid/midi/abc/wav/mp3/m4a/flac/pdf/svg/png, abc/musicxml/mxl/xml/mid/midi→gladmusic, epub→azw3, eml/png/jpg/jpeg/webp/gif/psd/tif/tiff/tga/bmp/html/htm/txt→pdf, msg→eml/pdf, ics/vcf→csv/xlsx, ipynb→py/html/pdf, ttf→otf/woff2, otf→ttf/woff2, woff/ttc/otc→ttf/otf/woff2, woff2→ttf/otf, 7z/tar/tgz/gz→zip, srt→vtt, vtt→srt, glad→pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/pptx/handouts/astro/srt/vtt, pptx→pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts/glad, pptm/potx→pptx/glad/pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts, ppsx→glad, svg→pdf/png/webp/gif/mp4/webm/zip/json/lottie/svg, wav→flac/mp3/m4a, flac→wav/mp3/m4a, mp3→wav/flac/m4a, m4a→wav/flac/mp3, aac/ogg/opus/mp4/webm→wav/flac/mp3/m4a, gladdoc→docx/docm/md/html/txt/epub/pdf, gladsheet→xlsx/xlsm/csv/tsv/json/html/pdf, docm/dotm/dotx→docx/md/html/txt/epub/gladdoc/pdf, xltm/xltx→xlsx/csv/tsv/json/html/gladsheet/pdf, potm/ppsm→pptx/pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts/glad、png/jpg/webp/gif/psd/tif/tga/bmp/avif→相互変換、json/yaml/toml/xml/csv/tsv→相互変換（Code & Textの「名前を付けて保存」）",
+  "9339aea2e9c2b7fb": "形式、または<category>=<format>（docs=pdf）：pdf→docx/pptx/xlsx/png/jpg/zip/txt, csv/xls/xlsb/ods→xlsx, md/markdown→docx/html/epub/pdf, docx→md/html/txt/epub/gladdoc/pdf, xlsx→csv/tsv/json/html/gladsheet/pdf, xlsm→xlsx/csv/gladsheet/tsv/json/html/pdf, gladmusic→musicxml/mid/midi/abc/wav/mp3/m4a/flac/pdf/svg/png, abc/musicxml/mxl/xml/mid/midi→gladmusic, epub→azw3, eml/png/jpg/jpeg/webp/gif/psd/tif/tiff/tga/bmp/html/htm/txt→pdf, msg→eml/pdf, ics/vcf→csv/xlsx, ipynb→py/html/pdf, ttf→otf/woff2, otf→ttf/woff2, woff/ttc/otc→ttf/otf/woff2, woff2→ttf/otf, 7z/tar/tgz/gz→zip, srt→vtt, vtt→srt, glad→pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/pptx/handouts/astro/srt/vtt, pptx→pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts/glad, pptm/potx→pptx/glad/pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts, ppsx→glad, svg→pdf/png/webp/gif/mp4/webm/zip/json/lottie/svg, wav→flac/mp3/m4a, flac→wav/mp3/m4a, mp3→wav/flac/m4a, m4a→wav/flac/mp3, aac/ogg/opus→wav/flac/mp3/m4a, mp4/webm→wav/flac/mp3/m4a/gif, mov/m4v→gif, gladdoc→docx/docm/md/html/txt/epub/pdf, gladsheet→xlsx/xlsm/csv/tsv/json/html/pdf, docm/dotm/dotx→docx/md/html/txt/epub/gladdoc/pdf, xltm/xltx→xlsx/csv/tsv/json/html/gladsheet/pdf, potm/ppsm→pptx/pdf/png/jpg/svg/html/mp4/webm/gif/apng/webp/hyperframes/zip/docx/handouts/glad、png/jpg/webp/gif/psd/tif/tga/bmp/avif→相互変換、json/yaml/toml/xml/csv/tsv→相互変換（Code & Textの「名前を付けて保存」）",
   "902ec43de243f3c6": "出力ファイルまたはフォルダー（既定は入力と同じ場所）。`convert <file> <output>`で--toを省略すると出力先から形式を判断",
   "15b1a423c90f8641": "出力ファイルを上書き",
   "cc8db79c8aca8864": "docx、pptx、.gladdoc、.glad：フォントを埋め込む。allはGladOfficeのフォントファミリーと埋め込み済みのファミリー（families）が対象。カンマ区切りのファミリー一覧（families）も指定可能（既定はファイルの保存設定）",
@@ -32,8 +32,8 @@
   "23a86be3f9580617": "画像（pictures）：--colorsを指定したPNGおよびGIFにFloyd–Steinbergディザリングを適用",
   "4c12f4f29822c511": "音声：WAVまたはFLACのビット深度（既定は元の音声と同じ。音楽から書き出す場合はWAVが16ビット、FLACが24ビット）",
   "21694634a12e6d9b": "音声：MP3のビットレート（bitrate）。MPEG-1の32～320 kbpsを指定（既定は192）",
-  "7878d141e3aeb5a9": "音楽から音声へ：指定した秒数から開始（既定は0）",
-  "5b34c2afc5e738b2": "音楽から音声へ：指定した秒数で終了（既定は曲の終わり）",
+  "f2f85be5f24b1c8a": "音楽→音声、動画→gif：指定した秒数から開始（既定は0）",
+  "31b1d81cbc88feea": "音楽→音声、動画→gif：指定した秒数で終了（既定は末尾）",
   "aecf99c745b936f0": "音楽からpdf/svg/pngへ：音符トラックのみを対象とし、自動伴奏トラックは除外",
   "a17e327e8796607d": "ファイルから書き出せる形式と対応するコマンドを表示します。--toを指定すると実際に書き出します（convert、render、music render、audio renderまたはsvg export）。全経路の一覧：`gladoffice guide export`。",
   "182666c39a4aad17": "作成する形式（format）。省略すると使用可能な形式と対応するコマンドを一覧表示",
@@ -360,5 +360,7 @@
   "66795e2df9f1154f": "スキャンしたPDF→docx/pptx/txt、image read --ocr：OCRの言語コードを最大3つまで+で連結（例：eng+deu。既定はeng。chi_sim、jpnなどは`guide pdf ocr`参照）。noneはOCRなし。言語データはgladoffice.comから一度だけダウンロード。代わりにGLADOFFICE_TESSDATA_DIRを設定することも可能",
   "86dcc57c974a3c5b": "動画、gif：信頼できる.gladファイルのコード要素をオフラインのサンドボックスで実行し、各フレームをエクスポート。それ以外はポスターフレームをエクスポート",
   "525cc796f5dffdd8": "read：代わりにテキストと各単語の境界ボックス（ピクセル単位）を返す（ここでOCRを実行するためアプリは不要。JPEG、PNG、GIF、TIFF、PSD、TGAではブラウザーも不要）",
-  "d3cc5ecf2b2aea8d": ".gladで--time、--everyまたは--aroundを使う場合：信頼できるコード要素をオフラインのサンドボックスで実行し、指定時刻のフレームを描画。それ以外はポスターフレームを描画"
+  "d3cc5ecf2b2aea8d": ".gladで--time、--everyまたは--aroundを使う場合：信頼できるコード要素をオフラインのサンドボックスで実行し、指定時刻のフレームを描画。それ以外はポスターフレームを描画",
+  "2124e3b1a0bdf928": "mp4、webm：毎秒のフレーム数、1-60（既定は30、gif、apng、webpは15。svgは1-120、既定は元の図と同じ。動画→gifは1-24、既定は15）",
+  "72f7913512262d46": "svg：出力の幅（または--heightか--scaleを指定）。動画→gif：16-720、既定は480、拡大なし"
 }

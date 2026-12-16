@@ -2,13 +2,12 @@
 /** X.509 path validation and RFC 3161 tokens. No ambient/system trust is assumed. */
 import * as asn1 from 'asn1js';
 import * as pki from 'pkijs';
+import { sameBytes as equalBytes } from '@gladoffice/platform/same-bytes';
 
 export const SIGNED_DATA = '1.2.840.113549.1.7.2';
 export const TST_INFO = '1.2.840.113549.1.9.16.1.4';
 export const TIMESTAMP_ATTRIBUTE = '1.2.840.113549.1.9.16.2.14';
 export const asBuffer = (bytes: Uint8Array): ArrayBuffer => bytes.slice().buffer;
-const equalBytes = (a: Uint8Array, b: Uint8Array) =>
-  a.length === b.length && a.every((v, i) => v === b[i]);
 export const certBytes = (cert: pki.Certificate) =>
   new Uint8Array(cert.toSchema(true).toBER(false));
 export const certName = (cert: pki.Certificate) =>
@@ -47,13 +46,28 @@ export async function validateChain(
   revocation = false,
 ) {
   if (!roots.length) return { result: false, resultMessage: 'No trusted certificates configured' };
-  const usage = cert.extensions?.find((e) => e.extnID === '2.5.29.15')?.parsedValue as
-    asn1.BitString | undefined;
-  if (usage && !(usage.valueBlock.valueHexView[0]! & 0xc0))
+  if (!signs(cert, 0xc0))
     return { result: false, resultMessage: 'Certificate key usage does not permit signing' };
-  // Explicitly pinning a leaf trusts that exact certificate, not it as a CA.
-  // Revocation evidence still needs an issuer path and cannot be inferred here.
-  if (roots.some((root) => equalBytes(certBytes(root), certBytes(cert)))) {
+  const pinned = roots.some((root) => equalBytes(certBytes(root), certBytes(cert)));
+  // PKI.js drops certificates with the leaf's TBS and then takes the last one as the leaf,
+  // so a second copy of the leaf's TBS would hand it another certificate to validate.
+  const all = [...certificates, ...materials.certificates].filter(
+    (c) => !equalBytes(c.tbsView, cert.tbsView),
+  );
+  // The leaf goes last: this is PKI.js's explicit target convention. Revocation is checked
+  // below, not by PKI.js: it trusts an OCSP response without checking who signed it, and a
+  // "good" answer there skips the CRLs.
+  const engine = new pki.CertificateChainValidationEngine({
+    certs: [...all, cert],
+    trustedCerts: roots.filter((root) => !equalBytes(root.tbsView, cert.tbsView)),
+    checkDate: date,
+  });
+  const chain = await engine.verify().catch(() => ({ result: false, resultMessage: '' }));
+  const path = 'certificatePath' in chain ? chain.certificatePath : undefined;
+  if (!chain.result || !path || !equalBytes(certBytes(path[0]!), certBytes(cert))) {
+    if (!pinned) return { result: false, resultMessage: chain.resultMessage };
+    // Pinning a leaf trusts that exact certificate, not it as a CA; with no issuer path,
+    // there is nothing to check its revocation against.
     const valid = cert.notBefore.value <= date && date <= cert.notAfter.value;
     return {
       result: valid && !revocation,
@@ -64,18 +78,110 @@ export async function validateChain(
           : '',
     };
   }
-  const all = [...certificates, ...materials.certificates].filter(
-    (c) => !equalBytes(certBytes(c), certBytes(cert)),
-  );
-  // The leaf goes last: this is PKI.js's explicit target convention.
-  const engine = new pki.CertificateChainValidationEngine({
-    certs: [...all, cert],
-    trustedCerts: roots,
-    checkDate: date,
-    crls: materials.crls,
-    ocsps: materials.ocsps,
-  });
-  return engine.verify({ passedWhenNotRevValues: !revocation });
+  for (let i = 0; i < path.length - 1; i++) {
+    const status = await revocationStatus(path[i]!, path[i + 1]!, materials, date);
+    if (status === 'revoked')
+      return { result: false, resultMessage: 'One of the certificates has been revoked' };
+    if (status === 'unknown' && revocation)
+      return { result: false, resultMessage: 'No verified revocation data for a certificate' };
+  }
+  return chain;
+}
+
+const OCSP_SIGNING = '1.3.6.1.5.5.7.3.9';
+
+/** The certificate's key usage, when it has one, includes `bit` of its first byte. */
+function signs(cert: pki.Certificate, bit: number): boolean {
+  const usage = cert.extensions?.find((e) => e.extnID === '2.5.29.15')?.parsedValue as
+    asn1.BitString | undefined;
+  return !usage || !!(usage.valueBlock.valueHexView[0]! & bit);
+}
+const hashName = (oid: string) => pki.getCrypto(true).getAlgorithmByOID(oid, true).name;
+
+/** The issuer signed the response, or a responder it issued for OCSP signing did (RFC 6960 4.2.2.2). */
+async function ocspAuthentic(
+  ocsp: pki.BasicOCSPResponse,
+  issuer: pki.Certificate,
+): Promise<boolean> {
+  const signed = (by: pki.Certificate) =>
+    pki
+      .getCrypto(true)
+      .verifyWithPublicKey(
+        asBuffer(ocsp.tbsResponseData.tbsView),
+        ocsp.signature,
+        by.subjectPublicKeyInfo,
+        ocsp.signatureAlgorithm,
+      )
+      .catch(() => false);
+  if (await signed(issuer)) return true;
+  const producedAt = ocsp.tbsResponseData.producedAt;
+  for (const responder of ocsp.certs ?? []) {
+    const purposes = responder.extensions?.find((e) => e.extnID === '2.5.29.37')?.parsedValue as
+      pki.ExtKeyUsage | undefined;
+    if (
+      purposes?.keyPurposes.includes(OCSP_SIGNING) &&
+      signs(responder, 0x80) &&
+      responder.issuer.isEqual(issuer.subject) &&
+      responder.notBefore.value <= producedAt &&
+      producedAt <= responder.notAfter.value &&
+      (await responder.verify(issuer).catch(() => false)) &&
+      (await signed(responder))
+    )
+      return true;
+  }
+  return false;
+}
+
+/**
+ * Authentic, current evidence only (docs/spec/pdf-digital-signatures.md, Revocation and
+ * LTV): any counted "revoked" wins over any "good".
+ */
+async function revocationStatus(
+  cert: pki.Certificate,
+  issuer: pki.Certificate,
+  materials: ValidationMaterials,
+  date: Date,
+): Promise<'good' | 'revoked' | 'unknown'> {
+  let good = false;
+  for (const crl of materials.crls) {
+    if (!crl.issuer.isEqual(cert.issuer) || !signs(issuer, 0x02)) continue;
+    if (!(await crl.verify({ issuerCertificate: issuer }).catch(() => false))) continue;
+    if (crl.isCertificateRevoked(cert)) return 'revoked';
+    // A delta CRL or one for a single distribution point does not list every revocation;
+    // without nextUpdate nothing says until when it holds.
+    const partial = crl.crlExtensions?.extensions.some((e) =>
+      ['2.5.29.27', '2.5.29.28'].includes(e.extnID),
+    );
+    if (!partial && crl.nextUpdate && crl.nextUpdate.value >= date) good = true;
+  }
+  for (const ocsp of materials.ocsps) {
+    const matching = [];
+    for (const single of ocsp.tbsResponseData.responses) {
+      const id = new pki.CertID();
+      try {
+        await id.createForCertificate(cert, {
+          hashAlgorithm: hashName(single.certID.hashAlgorithm.algorithmId),
+          issuerCertificate: issuer,
+        });
+      } catch {
+        continue;
+      }
+      const current = single.nextUpdate ? single.nextUpdate >= date : single.thisUpdate >= date;
+      if (
+        id.isEqual(single.certID) &&
+        current &&
+        single.thisUpdate.getTime() <= Date.now() + 300_000
+      )
+        matching.push(single);
+    }
+    if (!matching.length || !(await ocspAuthentic(ocsp, issuer))) continue;
+    for (const single of matching) {
+      const tag = single.certStatus.idBlock.tagNumber;
+      if (tag === 1) return 'revoked';
+      if (tag === 0) good = true;
+    }
+  }
+  return good ? 'good' : 'unknown';
 }
 
 export async function verifyTimestamp(
@@ -83,6 +189,7 @@ export async function verifyTimestamp(
   signature: Uint8Array,
   roots: pki.Certificate[],
   nonce?: asn1.Integer,
+  materials?: ValidationMaterials,
 ) {
   const cms = cmsData(token);
   if (cms.encapContentInfo.eContentType !== TST_INFO || !cms.encapContentInfo.eContent)
@@ -91,6 +198,14 @@ export async function verifyTimestamp(
   if (nonce && (!info.nonce || !info.nonce.isEqual(nonce)))
     throw new Error('Timestamp nonce mismatch');
   if (info.genTime.getTime() > Date.now() + 300_000) throw new Error('Timestamp is in the future');
+  // PKI.js verifies the token over its own TSTInfo, so the imprint is what ties it to `signature`.
+  const imprint = await pki
+    .getCrypto(true)
+    .digest(hashName(info.messageImprint.hashAlgorithm.algorithmId), asBuffer(signature));
+  if (
+    !equalBytes(new Uint8Array(imprint), info.messageImprint.hashedMessage.valueBlock.valueHexView)
+  )
+    throw new Error('Timestamp message imprint mismatch');
   const verified = await cms.verify({
     signer: 0,
     data: asBuffer(signature),
@@ -111,7 +226,8 @@ export async function verifyTimestamp(
   const certificates = (cms.certificates ?? []).filter(
     (c): c is pki.Certificate => c instanceof pki.Certificate,
   );
-  const chain = await validateChain(leaf, certificates, roots, info.genTime);
+  // a revoked authority's time must not become the validation date
+  const chain = await validateChain(leaf, certificates, roots, info.genTime, materials);
   return {
     time: info.genTime,
     valid: true,
@@ -209,17 +325,6 @@ export async function requestTimestamp(
   if (![0, 1].includes(reply.status.status) || !reply.timeStampToken)
     throw new Error('Timestamp request was rejected');
   const token = new Uint8Array(reply.timeStampToken.toSchema().toBER(false));
-  const returned = cmsData(token);
-  const returnedInfo = pki.TSTInfo.fromBER(returned.encapContentInfo.eContent!.getValue());
-  if (
-    returnedInfo.messageImprint.hashAlgorithm.algorithmId !==
-      request.messageImprint.hashAlgorithm.algorithmId ||
-    !equalBytes(
-      returnedInfo.messageImprint.hashedMessage.valueBlock.valueHexView,
-      request.messageImprint.hashedMessage.valueBlock.valueHexView,
-    )
-  )
-    throw new Error('Timestamp message imprint mismatch');
   const verification = await verifyTimestamp(token, signature, roots, nonce);
   if (!verification.trusted)
     throw new Error(verification.error ?? 'Timestamp certificate is not trusted');

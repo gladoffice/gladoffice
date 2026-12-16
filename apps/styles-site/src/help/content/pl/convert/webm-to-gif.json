@@ -1,6 +1,6 @@
 {
   "title": "WebM na GIF za darmo, bez wysyłania | GladOffice",
-  "description": "Zamień nagranie ekranu lub przeglądarki WebM w zapętlony GIF lokalnie. 15 klatek na sekundę, do 480 px szerokości. Za darmo, bez wysyłania i konta.",
+  "description": "Zamień nagranie ekranu lub przeglądarki w formacie WebM w zapętlony GIF na swoim urządzeniu. Wybierz szerokość do 720 px i od 10 do 24 klatek na sekundę. Za darmo, bez wysyłania i konta.",
   "h1": "Konwersja WebM na GIF",
   "lead": "Zamień nagranie WebM w GIF wyświetlany bezpośrednio wszędzie tam, gdzie można pokazać obraz.",
   "app": "video",
@@ -23,18 +23,22 @@
     },
     {
       "title": "Zapisz jako GIF",
-      "text": "Wybierz Plik › Zapisz jako…, **Animowany GIF (.gif)** w polu Zapisz jako typ i miejsce zapisu."
+      "text": "Wybierz Plik › Zapisz jako…, a w polu Zapisz jako typ wybierz **Animowany GIF (.gif)**."
+    },
+    {
+      "title": "Wybierz szerokość i liczbę klatek na sekundę",
+      "text": "W oknie **Zapisz jako GIF** ustaw wartości w polach **Szerokość** (240, 360, 480 lub 720 px) i **Liczba klatek na sekundę** (10, 12, 15 lub 24 kl./s). Początkowe wartości to 480 px i 15 kl./s. Naciśnij **Zapisz**, a następnie wybierz miejsce zapisu. Przycisk **Anuluj** zamyka okno bez zapisywania."
     }
   ],
   "kept": [
     {
-      "text": "Zaznaczony fragment, jedna klatka co 1/15 sekundy."
+      "text": "Zaznaczony fragment, jedna klatka co 1/15 sekundy lub z częstotliwością wybraną w polu **Liczba klatek na sekundę**."
     },
     {
       "text": "Rzeczywiste czasy, nawet przy zmiennej liczbie klatek nagrania: klatki są wybierane według czasu, a nie zliczane."
     },
     {
-      "text": "Rozmiar obrazu, do 480 px szerokości."
+      "text": "Rozmiar obrazu do wartości wybranej w polu **Szerokość**. Węższe nagranie nigdy nie jest powiększane."
     }
   ],
   "changes": [
@@ -42,7 +46,7 @@
       "text": "Przezroczyste obszary WebM z kanałem alfa nie zachowują przezroczystości; GIF nie ma przezroczystego koloru."
     },
     {
-      "text": "Nagranie szersze niż 480 px jest zmniejszane: 1280 × 720 staje się 480 × 270."
+      "text": "Szersze nagranie jest zmniejszane do wartości z pola **Szerokość**: przy domyślnych 480 px nagranie 1280 × 720 zmniejsza się do 480 × 270."
     },
     {
       "text": "Każda klatka ma najwyżej 256 kolorów."
@@ -70,6 +74,10 @@
     {
       "q": "Czy to działa w każdej przeglądarce?",
       "a": "Tak, w każdej przeglądarce odtwarzającej WebM. Animowany GIF nie wymaga kodera wideo przeglądarki, więc zawsze jest dostępny w Zapisz jako."
+    },
+    {
+      "q": "Czy mogę utworzyć GIF z pliku WebM w wierszu poleceń?",
+      "a": "Tak, na komputerze z przeglądarką Chrome, Chromium lub Edge. Polecenie `gladoffice convert clip.webm --to gif` zapisuje `clip.gif` w folderze nagrania. Opcje `--width` (od 16 do 720 px) i `--fps` (od 1 do 24) odpowiadają polom **Szerokość** i **Liczba klatek na sekundę** w oknie dialogowym."
     }
   ]
 }

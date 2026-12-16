@@ -859,6 +859,52 @@ it('a Save As that leaves the focus on the page hands it back to the editor', as
   expect(sent).toContainEqual({ type: 'focus' })
 })
 
+it('a Save As hands the focus back before the file is written', async () => {
+  const tab = await mounted()
+  workspace.activate(tab.id)
+  const sent: unknown[] = []
+  const send = tab.send.bind(tab)
+  tab.send = (message) => {
+    sent.push(message)
+    send(message)
+  }
+  ;(document.activeElement as HTMLElement | null)?.blur()
+  let focusedBeforeWrite = false
+  f.files.save.mockImplementationOnce(async (file: unknown) => {
+    focusedBeforeWrite = sent.some((message) => (message as { type: string }).type === 'focus')
+    return file
+  })
+  f.askSaveFormat.mockResolvedValueOnce(formats[0])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(focusedBeforeWrite).toBe(true)
+})
+
+it('a Save As whose closed dialog still holds the focus hands it back to the editor', async () => {
+  const tab = await mounted()
+  workspace.activate(tab.id)
+  const sent: unknown[] = []
+  const send = tab.send.bind(tab)
+  tab.send = (message) => {
+    sent.push(message)
+    send(message)
+  }
+  const dialog = document.body.appendChild(document.createElement('dialog'))
+  const button = dialog.appendChild(document.createElement('button'))
+  f.askSaveFormat.mockImplementationOnce(async () => {
+    button.focus()
+    return formats[0]
+  })
+  let focusedBeforeWrite = false
+  f.files.save.mockImplementationOnce(async (file: unknown) => {
+    focusedBeforeWrite = sent.some((message) => (message as { type: string }).type === 'focus')
+    return file
+  })
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(document.activeElement).toBe(button)
+  expect(focusedBeforeWrite).toBe(true)
+  dialog.remove()
+})
+
 it("a Save As that leaves the focus on its frame's own page hands it back to the editor", async () => {
   // Firefox gives the focus back to the editor's frame, but to the page inside it
   const tab = await mounted()

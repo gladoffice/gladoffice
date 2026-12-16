@@ -407,7 +407,7 @@
   "be6b2f6cad9a190c": "Copia una pieza de la biblioteca de música a un archivo .gladmusic nuevo o, si out termina en .mxl, a MusicXML. Usa la partitura original verificada si está en la biblioteca; si no, la exporta a partir de la pieza.",
   "d325f0d576ce5612": "not-ai o modelos (Claude Fable 5.2, GPT 6.2 Astra…), cada uno en todos los niveles de esfuerzo",
   "794a416549d32561": "xlsx→csv/tsv: texto mostrado, no valores subyacentes",
-  "f9749413de918171": "docx→pdf: none para el texto final (por defecto, all)",
+  "da8c1f6bd63c5df9": "docx→pdf: all muestra comentarios y cambios (por defecto); none, el texto final",
   "f3150b24752ffa4a": "Busca en la biblioteca de modelos 3D CC0: identificadores, nombres, categorías, dimensiones en metros y número de triángulos. Usa el identificador como {\"op\":\"addModel3d\",\"src\":\"model:<id>\"} en design_apply o como \"library\":\"<id>\" en un nodo de una escena 3D. Si la biblioteca no está instalada, lo indica.",
   "9b7f3d9fda5255e7": "furniture, office, electronics, kitchen, food, buildings, street, nature, vehicles, space, people, animals, props o shapes",
   "a0b8eb99bc564582": "número máximo de resultados (por defecto, 20)",
@@ -420,5 +420,8 @@
   "2281917de8dc336c": "reconocer el texto en su lugar (OCR)",
   "caacdd9b2f2fd4d3": "idiomas de OCR: eng+deu (por defecto, eng)",
   "7a67013709e0d440": "identificadores de compositores (bach, chopin…), other-classical, modelos (Claude Fable 5.2, GPT 6.2 Astra…, cada uno en todos los niveles de esfuerzo) o los grupos human y ai",
-  "c3469e6c45142491": "fotogramas de .glad: ejecutar el código de confianza (en un entorno aislado); en caso contrario, usar las imágenes estáticas"
+  "c3469e6c45142491": "fotogramas de .glad: ejecutar el código de confianza (en un entorno aislado); en caso contrario, usar las imágenes estáticas",
+  "69226b7234a79b3c": "video→gif: s",
+  "00caa6b76b6a8cfe": "vídeo: 30, gif/apng/webp: 15; video→gif: 1-24",
+  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)"
 }

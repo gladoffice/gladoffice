@@ -46,8 +46,9 @@ same core crate (docs/spec/mobile.md).
 - `converter.json`: the pinned converter package; `release-assets.json`: the release asset
   names; `store.json`: the Store identity (Partner Center), languages and MSIX name;
   `apt/`: the apt repository's key and maintainer scripts.
-- `icons/`: the app icons; `resources/gladoffice.xml`: the shared-MIME definition the Linux
-  packages install.
+- `icons/`: the app icons; `resources/com.gladoffice.GladOffice.xml`: the shared-MIME
+  definition the Linux packages install, named by the Linux app id `com.gladoffice.GladOffice`
+  (`LINUX_APP_ID` in `scripts/package.mjs`; docs/spec/desktop.md, The Linux app id).
 - The mobile app's Tauri shell is `apps/mobile/src-tauri` (docs/spec/mobile.md); it builds
   on `native/core`.
 

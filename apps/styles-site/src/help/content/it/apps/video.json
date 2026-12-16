@@ -44,7 +44,7 @@
     {
       "glyph": "images",
       "title": "Crea una GIF animata",
-      "text": "Salva con nome **GIF animata** trasforma la parte in una GIF ciclica. Funziona in ogni browser che riproduce il video."
+      "text": "Salva con nome **GIF animata** trasforma la parte in una GIF ciclica dopo aver chiesto **Larghezza** e **Frequenza fotogrammi** in una finestra di dialogo. Funziona in ogni browser che riproduce il video."
     },
     {
       "glyph": "audio-lines",
@@ -72,7 +72,10 @@
           "text": "La trasparenza di un WebM non viene mantenuta."
         },
         {
-          "text": "Una GIF animata prende un fotogramma ogni 1/15 di secondo, quindi ha al massimo 15 fotogrammi al secondo. Un video più largo di 480 px viene ridotto a 480 px di larghezza; uno più piccolo mantiene le dimensioni. Ogni fotogramma ha una tavolozza fino a 256 colori, quelli invariati vengono uniti in uno più lungo e la GIF si ripete all'infinito. Una GIF non ha audio. Non c'è limite di durata, quindi segna una parte breve per contenere le dimensioni del file."
+          "text": "Con Salva con nome **GIF animata** scegli **Larghezza** (240, 360, 480 o 720 px) e **Frequenza fotogrammi** (10, 12, 15 o 24 fps). La finestra propone inizialmente 480 px e 15 fps, poi gli ultimi valori scelti in quella scheda. Con **Annulla** non viene scritto nulla. Nelle conversioni in serie e quando salva un’IA non viene chiesto nulla: si usano gli ultimi valori scelti o, in mancanza di questi, 480 px e 15 fps."
+        },
+        {
+          "text": "Per ogni secondo della parte selezionata, la GIF prende a intervalli regolari il numero di fotogrammi indicato da **Frequenza fotogrammi**. Un video più largo viene ridotto alla **Larghezza** scelta; uno più stretto mantiene la larghezza. La GIF non viene mai ingrandita e l’altezza rispetta le proporzioni del video. Ogni fotogramma ha una propria tavolozza fino a 256 colori, quelli invariati vengono uniti in uno più lungo e la GIF si ripete all’infinito. Una GIF non ha audio. Non c’è limite di durata, quindi segna una parte breve e riduci **Larghezza** e **Frequenza fotogrammi** per contenere le dimensioni del file."
         }
       ]
     },
@@ -89,6 +92,10 @@
     {
       "q": "Posso aggiungere testo, musica o transizioni a un video?",
       "a": "Non in questa app. Riproduce e converte un file senza modificarlo: il menu File ha Apri, Apri con e Salva con nome, ma non Salva. Per creare un video con testo, musica e transizioni usa [Video](apps/movie), che costruisce un nuovo video da scene e può contenere la tua clip."
+    },
+    {
+      "q": "Posso creare una GIF da un video dalla riga di comando?",
+      "a": "Sì, da un MP4, WebM, MOV o M4V su un computer con Chrome, Chromium o Edge. `gladoffice convert clip.mp4 --to gif` scrive `clip.gif` nella cartella del video con lo stesso codice di Salva con nome. `--width` accetta da 16 a 720 px (valore predefinito: 480, senza ingrandimento), `--fps` da 1 a 24 (valore predefinito: 15). `--start` e `--end` (in secondi) conservano solo la parte compresa tra i due punti; senza queste opzioni si usa l’intero video. Un agente collegato tramite MCP può fare lo stesso con lo strumento `convert`."
     }
   ],
   "related": ["apps/audio", "apps/image", "apps/movie"]

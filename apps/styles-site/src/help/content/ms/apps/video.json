@@ -44,7 +44,7 @@
     {
       "glyph": "images",
       "title": "Cipta GIF beranimasi",
-      "text": "Simpan Sebagai **GIF Animasi** menukar bahagian kepada GIF berulang. Ia berfungsi dalam setiap pelayar yang memainkan video."
+      "text": "Simpan sebagai **GIF Animasi** menukar bahagian yang dipilih menjadi GIF yang berulang, selepas dialog meminta **Lebar** dan **Kadar bingkai**. Ciri ini berfungsi dalam semua pelayar yang boleh memainkan video itu."
     },
     {
       "glyph": "audio-lines",
@@ -72,7 +72,10 @@
           "text": "Ketelusan dalam WebM tidak dikekalkan."
         },
         {
-          "text": "GIF beranimasi mengambil satu bingkai setiap 1/15 saat, jadi paling banyak 15 bingkai sesaat. Video lebih lebar daripada 480 px dikecilkan kepada lebar 480 px; video lebih kecil mengekalkan saiz. Setiap bingkai mendapat palet sendiri sehingga 256 warna, bingkai tanpa perubahan digabungkan menjadi satu bingkai lebih panjang, dan GIF berulang selama-lamanya. GIF tiada bunyi. Tiada had tempoh, jadi tandakan bahagian pendek untuk mengecilkan fail."
+          "text": "Simpan sebagai **GIF Animasi** meminta **Lebar** 240, 360, 480 atau 720 px serta **Kadar bingkai** 10, 12, 15 atau 24 fps. Tetapan awal dialog ialah 480 px dan 15 fps. Selepas itu ia menggunakan pilihan terakhir dalam tab tersebut. **Batal** tidak menulis apa-apa. Penukaran berkelompok atau simpanan oleh AI tidak memaparkan dialog dan menggunakan nilai pilihan terakhir, atau 480 px dan 15 fps jika tiada pilihan."
+        },
+        {
+          "text": "Setiap saat, GIF mengambil bingkai pada selang yang sekata daripada bahagian berkenaan mengikut **Kadar bingkai**. Video yang lebih lebar daripada **Lebar** pilihan anda dikecilkan mengikut ukuran itu; video yang lebih sempit kekal pada lebar asal. GIF tidak dibesarkan, dan tingginya mengikut nisbah video. Setiap bingkai mempunyai palet sendiri sehingga 256 warna. Bingkai berturutan yang sama digabungkan menjadi satu bingkai yang dipaparkan lebih lama, dan GIF berulang tanpa henti. GIF tidak berbunyi. Tiada had tempoh, jadi tandakan bahagian pendek dan pilih **Lebar** yang lebih kecil serta **Kadar bingkai** yang lebih rendah untuk mengecilkan fail."
         }
       ]
     },
@@ -89,6 +92,10 @@
     {
       "q": "Bolehkah saya menambah teks, muzik atau peralihan pada video?",
       "a": "Bukan dalam aplikasi ini. Ia memainkan dan menukar fail tanpa mengubahnya: menu Fail mempunyai Buka, Buka dengan dan Simpan Sebagai, tanpa Simpan. Untuk mencipta video dengan teks, muzik dan peralihan, gunakan [Video](apps/movie), yang membina video baharu daripada adegan dan boleh memuatkan klip anda."
+    },
+    {
+      "q": "Bolehkah saya menghasilkan GIF daripada video melalui baris perintah?",
+      "a": "Boleh, untuk MP4, WebM, MOV atau M4V pada komputer dengan Chrome, Chromium atau Edge. `gladoffice convert clip.mp4 --to gif` menulis `clip.gif` dalam folder video menggunakan kod yang sama seperti Simpan sebagai. `--width` menerima 16 hingga 720 px (lalai 480, tanpa membesarkan), `--fps` pula 1 hingga 24 (lalai 15). `--start` dan `--end` (dalam saat) hanya mengekalkan bahagian di antara kedua-duanya; tanpa pilihan ini, seluruh video digunakan. Ejen yang anda sambungkan melalui MCP boleh berbuat demikian dengan alat `convert`."
     }
   ],
   "related": ["apps/audio", "apps/image", "apps/movie"]

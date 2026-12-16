@@ -408,7 +408,7 @@
   "be6b2f6cad9a190c": "音楽ライブラリの曲を新しい.gladmusicファイルにコピーします。outに拡張子が.mxlのファイルを指定するとMusicXMLで出力します。ライブラリに検証済みの原譜があればそれを使用し、なければ曲から書き出します。",
   "d325f0d576ce5612": "not-aiまたはモデル（Claude Fable 5.2、GPT 6.2 Astraなど）。各モデルの推論強度はすべて対象",
   "794a416549d32561": "xlsx→csv/tsv：値ではなく表示テキスト",
-  "f9749413de918171": "docx→pdf：noneで最終テキストのみ（既定はall）",
+  "da8c1f6bd63c5df9": "docx→pdf：allでコメントと変更履歴を表示（既定）、noneで最終テキストのみ",
   "f3150b24752ffa4a": "CC0の3Dモデルライブラリを検索し、ID、名前、カテゴリー、メートル単位のサイズ、三角形数を取得します。IDはdesign_applyでは{\"op\":\"addModel3d\",\"src\":\"model:<id>\"}、3Dシーンのノードでは\"library\":\"<id>\"として使います。ライブラリが未導入の場合はその旨を表示します。",
   "9b7f3d9fda5255e7": "カテゴリー：furniture、office、electronics、kitchen、food、buildings、street、nature、vehicles、space、people、animals、props、shapes",
   "a0b8eb99bc564582": "検索結果の上限（既定は20）",
@@ -421,5 +421,8 @@
   "2281917de8dc336c": "代わりにテキストを認識する（OCR）",
   "caacdd9b2f2fd4d3": "OCRの言語：eng+deu（既定はeng）",
   "7a67013709e0d440": "作曲家ID（bach、chopinなど）、other-classical、モデル名（Claude Fable 5.2、GPT 6.2 Astraなど。各モデルの推論強度はすべて対象）、またはグループ名のhumanとai",
-  "c3469e6c45142491": ".gladのフレーム：信頼できるコードをサンドボックスで実行。それ以外はポスターフレームを使用"
+  "c3469e6c45142491": ".gladのフレーム：信頼できるコードをサンドボックスで実行。それ以外はポスターフレームを使用",
+  "69226b7234a79b3c": "video→gif: s",
+  "00caa6b76b6a8cfe": "動画は30、gif/apng/webpは15、動画→gifは1-24",
+  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)"
 }

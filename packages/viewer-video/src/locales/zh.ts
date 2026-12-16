@@ -30,11 +30,11 @@ export default {
   // English until translated
   opusSound: '此浏览器无法编码AAC，因此音频采用Opus。部分播放器和应用可能无法播放',
   // English until translated
-  gifTitle: 'Save as GIF',
-  gifWidth: 'Width',
-  gifFrameRate: 'Frame rate',
-  gifFps: '{n} fps',
-  save: 'Save',
-  cancel: 'Cancel',
-  close: 'Close',
+  gifTitle: '另存为GIF',
+  gifWidth: '宽度',
+  gifFrameRate: '帧率',
+  gifFps: '{n}帧/秒',
+  save: '保存',
+  cancel: '取消',
+  close: '关闭',
 } satisfies Record<keyof typeof en, string>

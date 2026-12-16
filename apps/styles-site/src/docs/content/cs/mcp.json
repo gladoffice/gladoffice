@@ -407,7 +407,7 @@
   "be6b2f6cad9a190c": "Zkopíruje skladbu z hudební knihovny do nového souboru .gladmusic nebo při zadání .mxl v out do souboru MusicXML. Má-li knihovna ověřenou zdrojovou partituru, použije ji; jinak partituru exportuje ze skladby.",
   "d325f0d576ce5612": "not-ai nebo modely (Claude Fable 5.2, GPT 6.2 Astra…), vždy se všemi úrovněmi úsilí při uvažování",
   "794a416549d32561": "xlsx→csv/tsv: zobrazený text místo hodnot",
-  "f9749413de918171": "docx→pdf: none znamená konečný text (výchozí all)",
+  "da8c1f6bd63c5df9": "docx→pdf: all zobrazí komentáře a změny (výchozí); none jen konečný text",
   "f3150b24752ffa4a": "Prohledá knihovnu 3D modelů CC0: identifikátory, názvy, kategorie, velikosti v metrech a počty trojúhelníků. Identifikátor lze zadat jako {\"op\":\"addModel3d\",\"src\":\"model:<id>\"} v design_apply nebo jako \"library\":\"<id>\" v uzlu 3D scény. Pokud knihovna není nainstalovaná, nástroj to oznámí.",
   "9b7f3d9fda5255e7": "kategorie: furniture, office, electronics, kitchen, food, buildings, street, nature, vehicles, space, people, animals, props nebo shapes",
   "a0b8eb99bc564582": "nejvyšší počet výsledků (výchozí 20)",
@@ -420,5 +420,8 @@
   "2281917de8dc336c": "místo toho rozpoznat text (OCR)",
   "caacdd9b2f2fd4d3": "jazyky OCR: eng+deu (eng)",
   "7a67013709e0d440": "identifikátory skladatelů (bach, chopin…), other-classical, modely (Claude Fable 5.2, GPT 6.2 Astra…, vždy se všemi úrovněmi úsilí při uvažování) nebo skupiny human a ai",
-  "c3469e6c45142491": "snímky .glad: izolovaně spustit kód, kterému důvěřujete; jinak použít náhledové obrázky"
+  "c3469e6c45142491": "snímky .glad: izolovaně spustit kód, kterému důvěřujete; jinak použít náhledové obrázky",
+  "69226b7234a79b3c": "video→gif: s",
+  "00caa6b76b6a8cfe": "30 pro video, 15 pro gif/apng/webp; 1-24 pro video→gif",
+  "35d1e8fd613ca22a": "svg: px; video→gif: 16-720 (480)"
 }

@@ -116,6 +116,18 @@ async function download(): Promise<void> {
       }
     }
     await Promise.all(Array.from({ length: AT_ONCE }, worker))
+    // The worker answers before its cache write lands, a full Cache Storage loses the write
+    // without failing the answer, and with no worker in control nothing is stored at all:
+    // done only once the caches hold every file of the plan, a later Download fetching what
+    // is missing. A write still landing gets a second look.
+    const missing = async () => {
+      for (const { path } of plan.files) if (!(await held(href(path)))) return true
+      return false
+    }
+    if (!failed && !paused && !stopped() && (await missing())) {
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+      failed = await missing()
+    }
     if (paused) offline.status = 'metered'
     else if (!stopped()) offline.status = failed ? 'failed' : 'done'
   } finally {

@@ -24,7 +24,7 @@
   "d388c4e89cb634ca": "Edición de bloques existentes identificados por su destino.",
   "08b3afdb1e5c887e": "contenido nuevo, imágenes, cuadros de texto, gráficos, encabezado y pie, configuración de página, saltos, diseño, marca de agua, estilos, comentarios, control de cambios, notas al pie y búsqueda",
   "bf4646154ca5ed2a": "Cualquier ajuste del menú Imagen, sobre la capa activa o como capa de ajuste.",
-  "95135d3767ca4cce": "Menú Filtro: desenfoque, enfoque, ruido y pixelado.",
+  "e312bf7ee8fec238": "Menú Filtro: desenfoque, enfoque, ruido, grano de película, viñeteado y pixelado",
   "9de8b7013809027f": "recortar, cambiar el tamaño de la imagen o del lienzo, ajustar el lienzo al contenido, voltear y girar",
   "bb6f3be2f227f110": "Selección: seleccionar la totalidad, deseleccionar, invertir, difuminar bordes, rectángulo, elipse, por color, por sujeto o por descripción, lazo y polígono a partir de puntos, selección rápida a partir de puntos iniciales, a partir de los píxeles de una capa",
   "b29404e5f4f9a297": "Capas: añadir, duplicar, eliminar, renombrar, reordenar, cambiar visibilidad, opacidad y modo de fusión, agrupar, enmascarar, combinar, elegir la capa activa y ajustar su estilo; mover y transformar sus píxeles.",
@@ -93,5 +93,6 @@
   "2f0afe64cec87dbe": "eliminar permanentemente texto exacto, áreas o contenido señalado por marcas de censura guardadas en el archivo (no se admite en PDF firmados)",
   "0854fcbb6a486765": "quitar o desenfocar el fondo, ampliar o mejorar, reducir el ruido de forma inteligente, insertar una imagen como capa, reconocer texto (OCR)",
   "f4121055bf0b74f3": "lugares, rutas, países y cámara",
-  "e27116c79882d261": "scripts de dibujo en el lienzo"
+  "e27116c79882d261": "scripts de dibujo en el lienzo",
+  "77265e0947fdbf4f": "relleno, degradado, forma, texto; trazos de pincel, borrador y dedo a lo largo de una serie de puntos (cada punto puede indicar la presión del lápiz), con un preajuste integrado (tinta: xieyi, blanco volante, aguada; óleo; acuarela; técnicas secas; plumas) y la posibilidad de modificar cualquier campo del pincel: punta (redonda, plana, de cerdas o de mapa de bits), estrechamiento, curvas de presión, variación aleatoria (dinámica), grano del papel de la imagen (textura), carga y agotamiento de la tinta (tinta). Los trazos se aplican a los píxeles de la capa, nunca a su máscara. editText modifica una capa de texto; shapeLayer añade una capa de formas editable y editShape la modifica; pickColor lee el color de un píxel"
 }

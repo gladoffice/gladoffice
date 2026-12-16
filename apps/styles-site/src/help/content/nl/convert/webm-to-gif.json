@@ -1,6 +1,6 @@
 {
   "title": "WebM gratis naar GIF omzetten, zonder upload | GladOffice",
-  "description": "Zet een WebM-scherm- of browseropname op je apparaat om naar een herhalende GIF. 15 frames per seconde, tot 480 px breed. Gratis, zonder upload of account.",
+  "description": "Zet een WebM-scherm- of browseropname op je apparaat om naar een herhalende GIF. Kies een breedte tot 720 px en 10 tot 24 frames per seconde. Gratis, zonder upload of account.",
   "h1": "WebM naar GIF omzetten",
   "lead": "Zet een WebM-opname om naar een GIF die overal direct wordt getoond waar een afbeelding past.",
   "app": "video",
@@ -23,18 +23,22 @@
     },
     {
       "title": "Opslaan als GIF",
-      "text": "Kies Bestand › Opslaan als…, selecteer **Geanimeerde GIF (.gif)** bij Opslaan als type en kies waar je wilt opslaan."
+      "text": "Kies Bestand › Opslaan als… en selecteer **Geanimeerde GIF (.gif)** bij Opslaan als type."
+    },
+    {
+      "title": "Kies de breedte en de framesnelheid",
+      "text": "In het dialoogvenster **Opslaan als GIF** kies je de **Breedte** (240, 360, 480 of 720 px) en de **Framesnelheid** (10, 12, 15 of 24 fps). De beginwaarden zijn 480 px en 15 fps. Druk op **Opslaan** en kies waar je het bestand wilt opslaan. Met **Annuleren** wordt er niets opgeslagen."
     }
   ],
   "kept": [
     {
-      "text": "Het gemarkeerde gedeelte, één frame elke 1/15 seconde."
+      "text": "Het gemarkeerde gedeelte, één frame per 1/15 seconde of zo vaak als de gekozen **Framesnelheid** aangeeft."
     },
     {
       "text": "De echte timing, ook als de beeldsnelheid van een opname varieert: frames worden op tijd geselecteerd, niet geteld."
     },
     {
-      "text": "De afbeeldingsgrootte, tot 480 px breed."
+      "text": "De afbeeldingsgrootte tot de gekozen **Breedte**. Een smallere opname wordt nooit vergroot."
     }
   ],
   "changes": [
@@ -42,7 +46,7 @@
       "text": "Transparante gebieden van een WebM met alfakanaal blijven niet transparant; de GIF heeft geen transparante kleur."
     },
     {
-      "text": "Een opname breder dan 480 px wordt verkleind: 1280 × 720 wordt 480 × 270."
+      "text": "Een bredere opname wordt verkleind tot de gekozen **Breedte**: bij de standaardwaarde van 480 px wordt 1280 × 720 verkleind tot 480 × 270."
     },
     {
       "text": "Elk frame heeft maximaal 256 kleuren."
@@ -70,6 +74,10 @@
     {
       "q": "Werkt het in elke browser?",
       "a": "Ja, in elke browser die de WebM afspeelt. Geanimeerde GIF heeft geen video-encoder van de browser nodig en staat daarom altijd in Opslaan als."
+    },
+    {
+      "q": "Kan ik via de opdrachtregel een GIF van een WebM maken?",
+      "a": "Ja, op een computer met Chrome, Chromium of Edge. `gladoffice convert clip.webm --to gif` schrijft `clip.gif` naar dezelfde map als de opname. Met `--width` (16 tot 720 px) en `--fps` (1 tot 24) stel je hetzelfde in als met **Breedte** en **Framesnelheid** in het dialoogvenster."
     }
   ]
 }

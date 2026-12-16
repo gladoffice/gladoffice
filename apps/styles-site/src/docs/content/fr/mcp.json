@@ -407,7 +407,7 @@
   "be6b2f6cad9a190c": "Copier un morceau de la bibliothèque musicale dans un nouveau fichier .gladmusic, ou au format MusicXML si out a l’extension .mxl : utiliser la partition source vérifiée si la bibliothèque en possède une, sinon exporter la partition du morceau.",
   "d325f0d576ce5612": "not-ai ou modèles (Claude Fable 5.2, GPT 6.2 Astra…), tous les niveaux d’effort de raisonnement de chaque modèle",
   "794a416549d32561": "xlsx→csv/tsv : texte affiché plutôt que valeurs",
-  "f9749413de918171": "docx→pdf : none pour le texte final (par défaut : all)",
+  "da8c1f6bd63c5df9": "docx→pdf : all affiche les commentaires et les modifications (par défaut) ; none pour le texte final",
   "f3150b24752ffa4a": "Rechercher des modèles 3D dans la bibliothèque CC0 : identifiants, noms, catégories, dimensions en mètres et nombre de triangles. Utiliser un identifiant sous la forme {\"op\":\"addModel3d\",\"src\":\"model:<id>\"} dans design_apply, ou \"library\":\"<id>\" dans un nœud de scène 3D. Si la bibliothèque n’est pas installée, l’outil le signale.",
   "9b7f3d9fda5255e7": "furniture, office, electronics, kitchen, food, buildings, street, nature, vehicles, space, people, animals, props ou shapes",
   "a0b8eb99bc564582": "nombre maximal de résultats (20 par défaut)",
@@ -420,5 +420,8 @@
   "2281917de8dc336c": "reconnaître le texte à la place (OCR)",
   "caacdd9b2f2fd4d3": "langues de l’OCR : eng+deu (eng par défaut)",
   "7a67013709e0d440": "identifiants de compositeurs (bach, chopin…), other-classical, modèles (Claude Fable 5.2, GPT 6.2 Astra…, chacun à tous les niveaux d’effort de raisonnement) ou groupes human et ai",
-  "c3469e6c45142491": "images d’un fichier .glad : exécuter le code de confiance (en environnement isolé) ; sinon, utiliser les images fixes"
+  "c3469e6c45142491": "images d’un fichier .glad : exécuter le code de confiance (en environnement isolé) ; sinon, utiliser les images fixes",
+  "69226b7234a79b3c": "video→gif : s",
+  "00caa6b76b6a8cfe": "vidéo 30, gif/apng/webp 15 ; video→gif 1-24",
+  "35d1e8fd613ca22a": "svg : px ; video→gif : 16-720 (480)"
 }

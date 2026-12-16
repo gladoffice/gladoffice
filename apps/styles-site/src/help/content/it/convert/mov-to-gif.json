@@ -1,6 +1,6 @@
 {
   "title": "Converti MOV in GIF gratis nel browser | GladOffice",
-  "description": "Trasforma registrazioni schermo Mac o MOV iPhone in GIF cicliche sul dispositivo. Scegli i secondi, salva fino a 480 px di larghezza. Gratis, senza caricamenti.",
+  "description": "Trasforma una registrazione dello schermo del Mac o un MOV dell’iPhone in una GIF ciclica sul tuo dispositivo. Segna i secondi necessari e scegli fino a 720 px di larghezza. Gratis, senza caricamenti o account.",
   "h1": "Converti MOV in GIF",
   "lead": "Trasforma una registrazione dello schermo o una clip del telefono in una GIF da incollare in una segnalazione, una chat o una guida.",
   "app": "video",
@@ -19,12 +19,16 @@
     },
     {
       "title": "Salva come GIF",
-      "text": "Scegli File › Salva con nome, seleziona **GIF animata (.gif)** in Tipo di file e scegli dove salvare."
+      "text": "Scegli File › Salva con nome e seleziona **GIF animata (.gif)** in Tipo di file."
+    },
+    {
+      "title": "Scegli la larghezza e la frequenza dei fotogrammi",
+      "text": "La finestra **Salva come GIF** chiede **Larghezza** (240, 360, 480 o 720 px) e **Frequenza fotogrammi** (10, 12, 15 o 24 fps) e propone inizialmente 480 px e 15 fps. Premi **Salva**, poi scegli dove salvare. Con **Annulla** non viene scritto nulla."
     }
   ],
   "kept": [
     {
-      "text": "La parte segnata, un fotogramma ogni 1/15 di secondo, con i tempi reali."
+      "text": "La parte segnata con i tempi reali, con un fotogramma ogni 1/15 di secondo o alla cadenza scelta in **Frequenza fotogrammi**."
     },
     {
       "text": "Le proporzioni della registrazione, incluso il video verticale di iPhone."
@@ -35,10 +39,10 @@
   ],
   "changes": [
     {
-      "text": "Le registrazioni di schermi Retina sono larghe e la GIF raggiunge al massimo 480 px: una registrazione 2880 × 1800 diventa 480 × 300, rendendo difficile leggere il testo piccolo. Registra un'area più piccola dello schermo per un testo leggibile."
+      "text": "Le registrazioni di schermi Retina sono larghe e la GIF non supera la **Larghezza** scelta, al massimo 720 px. Con il valore predefinito di 480 px, una registrazione 2880 × 1800 diventa 480 × 300, rendendo difficile leggere il testo piccolo. Registra un’area più piccola dello schermo per un testo leggibile."
     },
     {
-      "text": "Un video verticale del telefono 1080 × 1920 diventa 480 × 853."
+      "text": "Un video verticale del telefono da 1080 × 1920 diventa 480 × 853 con la **Larghezza** predefinita. Il valore indica la larghezza della GIF, non il lato più lungo."
     },
     {
       "text": "Ogni fotogramma viene ridotto a massimo 256 colori."
@@ -58,11 +62,15 @@
   "faq": [
     {
       "q": "Quanto può durare la GIF?",
-      "a": "Non c'è un limite, ma ogni secondo aggiunge fino a 15 fotogrammi. Limitati ai pochi secondi che mostrano il punto."
+      "a": "Non c’è un limite, ma ogni secondo aggiunge il numero di fotogrammi indicato da **Frequenza fotogrammi**, 15 per impostazione predefinita e al massimo 24. Limitati ai pochi secondi che mostrano l’essenziale."
     },
     {
       "q": "La GIF conserva clic del mouse ed evidenziazioni della registrazione?",
-      "a": "Sì, tutto ciò che viene disegnato nei fotogrammi del video compare nella GIF, a 15 fotogrammi al secondo. Lampi molto brevi possono cadere tra due fotogrammi."
+      "a": "Sì, tutto ciò che viene disegnato nei fotogrammi del video compare nella GIF, a 15 fotogrammi al secondo salvo diversa scelta in **Frequenza fotogrammi**. Lampi molto brevi possono cadere tra due fotogrammi. Una frequenza maggiore riduce queste lacune."
+    },
+    {
+      "q": "Posso creare la GIF da un MOV dalla riga di comando?",
+      "a": "Sì, se Chrome, Chromium o Edge sul tuo computer riproduce la registrazione. `gladoffice convert recording.mov --to gif` scrive `recording.gif` nella stessa cartella e `--start` e `--end` (in secondi) conservano solo la parte compresa tra i due punti."
     }
   ],
   "related": [

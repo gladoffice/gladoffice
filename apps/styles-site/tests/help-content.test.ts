@@ -41,14 +41,9 @@ function structureDiffs(id: string, en: unknown, translations: [string, unknown]
   })
 }
 
-// English changed on 2026-12-15 (543e8d95de: the GIF options and the command line) and the
-// translations are owed to Dot. The list only shrinks: an entry whose pages match fails the test.
-const ENGLISH_AHEAD = new Set([
-  'apps/video',
-  'convert/mov-to-gif',
-  'convert/mp4-to-gif',
-  'convert/webm-to-gif',
-])
+// Pages whose English changed and whose translations are owed to Dot. The list only shrinks:
+// an entry whose pages match fails the test.
+const ENGLISH_AHEAD = new Set<string>()
 
 describe('help content', () => {
   it("a translated page has the English page's number of sections, list items, steps and questions", () => {

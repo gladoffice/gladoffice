@@ -24,7 +24,7 @@
   "d388c4e89cb634ca": "editar blocos existentes identificados pelo alvo",
   "08b3afdb1e5c887e": "novo conteúdo, imagens, caixas de texto, gráficos, cabeçalho e rodapé, configuração de página, quebras, design, marca-d’água, estilos, comentários, controle de alterações, notas de rodapé e pesquisa",
   "bf4646154ca5ed2a": "todos os ajustes do menu Imagem, na camada ativa ou como camada de ajuste",
-  "95135d3767ca4cce": "menu Filtro: desfoque, nitidez, ruído e pixelização",
+  "e312bf7ee8fec238": "menu Filtro: desfoque, nitidez, ruído, Granulação de filme, Vinheta e pixelização",
   "9de8b7013809027f": "recortar, dimensionar imagem e tela de desenho, ajustar a tela ao conteúdo, espelhar e girar",
   "bb6f3be2f227f110": "seleção: selecionar tudo, desmarcar, inverter, suavizar bordas, retângulo, elipse, por cor, assunto ou descrição, laço e polígono definidos por pontos, seleção rápida a partir de pontos iniciais ou seleção pelos pixels de uma camada",
   "b29404e5f4f9a297": "adicionar, duplicar, excluir, renomear e reordenar camadas; ajustar visibilidade, opacidade e modo de mesclagem, agrupar, mascarar, mesclar, escolher a camada ativa e ajustar seu estilo; mover e transformar seus pixels",
@@ -93,5 +93,6 @@
   "2f0afe64cec87dbe": "suprimir definitivamente um texto exato, áreas ou o conteúdo sob as marcas de supressão salvas no arquivo (não permitido em PDFs assinados)",
   "0854fcbb6a486765": "remover ou desfocar o fundo, ampliar ou aprimorar, aplicar redução de ruído inteligente, inserir uma imagem como camada, reconhecer texto (OCR)",
   "f4121055bf0b74f3": "lugares, rotas, países e câmera",
-  "e27116c79882d261": "scripts para canvas"
+  "e27116c79882d261": "scripts para canvas",
+  "77265e0947fdbf4f": "preenchimento, gradiente, forma, texto; traços de pincel, borracha e dedo que seguem pontos (cada ponto pode indicar a pressão da caneta), com uma predefinição integrada (tinta: xieyi, branco voador, aguada; óleo; aquarela; materiais secos; canetas) e quaisquer campos de pincel que se sobreponham a ela: ponta (redonda, chata, de cerdas ou de bitmap), afinamento, curvas de pressão, variação aleatória (dinâmica), granulação do papel da imagem (textura), carga de tinta e seu esgotamento (tinta); os traços pintam os pixels da camada, nunca a máscara. editText altera uma camada de texto; shapeLayer adiciona uma camada de forma editável, editShape altera uma dessas camadas; pickColor lê a cor de um pixel"
 }

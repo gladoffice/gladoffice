@@ -1,6 +1,6 @@
 {
   "title": "Ubah MOV ke GIF gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Jadikan rekaman layar Mac atau MOV iPhone sebagai GIF berulang di perangkat Anda. Tandai detik yang perlu, simpan hingga lebar 480 px. Gratis, tanpa akun.",
+  "description": "Ubah rekaman layar Mac atau MOV dari iPhone menjadi GIF berulang di perangkat Anda. Tandai detik yang diperlukan dan pilih lebar hingga 720 px. Gratis, tanpa unggahan dan tanpa akun.",
   "h1": "Ubah MOV ke GIF",
   "lead": "Jadikan rekaman layar atau klip ponsel sebagai GIF yang bisa ditempel ke laporan masalah, percakapan, atau panduan.",
   "app": "video",
@@ -19,12 +19,16 @@
     },
     {
       "title": "Simpan sebagai GIF",
-      "text": "Pilih File › Simpan Sebagai…, pilih **GIF Animasi (.gif)** pada Simpan sebagai jenis, lalu pilih lokasi penyimpanan."
+      "text": "Pilih Berkas › Simpan sebagai, lalu pilih **GIF Animasi (.gif)** sebagai jenis berkas."
+    },
+    {
+      "title": "Pilih lebar dan laju bingkai",
+      "text": "Dialog **Simpan sebagai GIF** meminta **Lebar** (240, 360, 480, atau 720 px) dan **Laju bingkai** (10, 12, 15, atau 24 fps), dengan nilai awal 480 px dan 15 fps. Tekan **Simpan**, lalu pilih lokasi penyimpanan. **Batal** tidak menulis apa pun."
     }
   ],
   "kept": [
     {
-      "text": "Bagian yang ditandai, satu bingkai setiap 1/15 detik, dengan waktu aslinya."
+      "text": "Bagian yang ditandai mempertahankan waktu aslinya: satu bingkai setiap 1/15 detik atau sesuai **Laju bingkai** pilihan Anda."
     },
     {
       "text": "Proporsi rekaman, termasuk video iPhone potret."
@@ -35,10 +39,10 @@
   ],
   "changes": [
     {
-      "text": "Rekaman layar Retina lebar, dan GIF maksimal selebar 480 px: rekaman 2880 × 1800 menjadi 480 × 300, sehingga teks kecil sulit dibaca. Rekam area layar lebih kecil agar teks terbaca."
+      "text": "Rekaman layar Retina berukuran lebar, tetapi lebar GIF tidak melebihi **Lebar** pilihan, paling banyak 720 px. Pada ukuran bawaan 480 px, rekaman 2880 × 1800 menjadi 480 × 300, sehingga teks kecil sulit dibaca. Rekam area layar yang lebih kecil agar teks tetap terbaca."
     },
     {
-      "text": "Video ponsel potret 1080 × 1920 menjadi 480 × 853."
+      "text": "Video vertikal 1080 × 1920 dari ponsel menjadi 480 × 853 dengan **Lebar** bawaan. Nilai ini adalah lebar GIF, bukan sisi terpanjangnya."
     },
     {
       "text": "Setiap bingkai dikurangi menjadi maksimal 256 warna."
@@ -58,11 +62,15 @@
   "faq": [
     {
       "q": "Seberapa panjang GIF bisa dibuat?",
-      "a": "Tidak ada batas, tetapi setiap detik menambahkan hingga 15 bingkai. Batasi pada beberapa detik yang menunjukkan intinya."
+      "a": "Tidak ada batas, tetapi setiap detik menambah bingkai sesuai **Laju bingkai**, dengan nilai bawaan 15 dan maksimum 24. Sisakan hanya beberapa detik yang menunjukkan hal penting."
     },
     {
       "q": "Apakah GIF mempertahankan klik mouse dan sorotan rekaman?",
-      "a": "Ya, apa pun yang digambar dalam bingkai video ada dalam GIF, pada 15 bingkai per detik. Kilatan sangat singkat bisa jatuh di antara dua bingkai."
+      "a": "Ya, semua yang terlihat dalam bingkai video muncul di GIF pada 15 bingkai per detik, kecuali Anda memilih **Laju bingkai** lain. Kilatan yang sangat singkat bisa terlewat di antara dua bingkai. Laju yang lebih tinggi mengurangi celah itu."
+    },
+    {
+      "q": "Bisakah saya membuat GIF dari MOV lewat baris perintah?",
+      "a": "Bisa, jika rekamannya dapat diputar oleh Chrome, Chromium, atau Edge di komputer Anda. `gladoffice convert recording.mov --to gif` menulis `recording.gif` di folder yang sama. `--start` dan `--end` (dalam detik) hanya memakai bagian di antaranya."
     }
   ],
   "related": [

@@ -1,6 +1,6 @@
 {
   "title": "MOV kostenlos in GIF umwandeln, ohne Upload | GladOffice",
-  "description": "Aus Mac-Bildschirmaufnahmen oder iPhone-MOV ein GIF in Schleife erstellen. Ausschnitt markieren, bis 480 px breit speichern. Gratis, ohne Upload oder Konto.",
+  "description": "Erstellen Sie lokal aus einer Mac-Bildschirmaufnahme oder einer MOV-Datei vom iPhone ein GIF in Endlosschleife. Markieren Sie die nötigen Sekunden und wählen Sie bis zu 720 px Breite. Gratis, ohne Upload oder Konto.",
   "h1": "MOV in GIF umwandeln",
   "lead": "Wandeln Sie Bildschirmaufnahmen oder Handyclips in GIF für Tickets, Chats oder Anleitungen um.",
   "app": "video",
@@ -19,12 +19,16 @@
     },
     {
       "title": "Als GIF speichern",
-      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **Animiertes GIF (.gif)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter… und unter Dateityp **Animiertes GIF (.gif)**."
+    },
+    {
+      "title": "Breite und Bildrate wählen",
+      "text": "Im Dialog **Als GIF speichern** wählen Sie die **Breite** (240, 360, 480 oder 720 px) und die **Bildrate** (10, 12, 15 oder 24 fps). Voreingestellt sind 480 px und 15 fps. Klicken Sie auf **Speichern** und wählen Sie dann den Speicherort. Mit **Abbrechen** wird nichts gespeichert."
     }
   ],
   "kept": [
     {
-      "text": "Der markierte Teil, ein Bild je 1/15 Sekunde mit echtem Timing."
+      "text": "Der markierte Ausschnitt im ursprünglichen Tempo, mit einem Bild je 1/15 Sekunde oder in den Abständen, die sich aus der gewählten **Bildrate** ergeben."
     },
     {
       "text": "Die Proportionen der Aufnahme, auch iPhone-Hochformat."
@@ -35,10 +39,10 @@
   ],
   "changes": [
     {
-      "text": "Retina-Bildschirmaufnahmen sind breit; GIF ist höchstens 480 px breit. Aus 2880 × 1800 wird 480 × 300, sodass kleiner Text schwer lesbar wird. Nehmen Sie einen kleineren Bildschirmbereich auf, damit Text lesbar bleibt."
+      "text": "Retina-Bildschirmaufnahmen sind breit. Das GIF ist höchstens so breit wie die gewählte **Breite**, maximal 720 px. Beim Standardwert von 480 px wird eine Aufnahme mit 2880 × 1800 auf 480 × 300 verkleinert, sodass kleiner Text schwer lesbar wird. Nehmen Sie einen kleineren Bildschirmbereich auf, damit Text lesbar bleibt."
     },
     {
-      "text": "Ein Handyvideo im Hochformat 1080 × 1920 wird zu 480 × 853."
+      "text": "Ein Handyvideo im Hochformat mit 1080 × 1920 wird bei voreingestellter **Breite** zu 480 × 853. Gemeint ist die Breite des GIFs, nicht seine längere Seite."
     },
     {
       "text": "Jedes Bild wird auf höchstens 256 Farben reduziert."
@@ -58,11 +62,15 @@
   "faq": [
     {
       "q": "Wie lang darf GIF sein?",
-      "a": "Es gibt kein Limit, doch jede Sekunde bringt bis zu 15 Bilder. Beschränken Sie es auf die wenigen Sekunden, die den Punkt zeigen."
+      "a": "Es gibt kein Limit, doch jede Sekunde bringt so viele Bilder, wie die **Bildrate** vorgibt, standardmäßig 15 und höchstens 24. Beschränken Sie sich auf die wenigen Sekunden, die das Wesentliche zeigen."
     },
     {
       "q": "Bleiben Mausklicks und Hervorhebungen erhalten?",
-      "a": "Ja, alles in den Videobildern erscheint im GIF mit 15 Bildern pro Sekunde. Sehr kurzes Aufblitzen kann zwischen zwei Bilder fallen."
+      "a": "Ja, alles in den Videobildern erscheint im GIF mit 15 Bildern pro Sekunde, sofern Sie keine andere **Bildrate** wählen. Sehr kurzes Aufblitzen kann zwischen zwei Bilder fallen. Bei einer höheren Bildrate passiert das seltener."
+    },
+    {
+      "q": "Kann ich auf der Befehlszeile aus einer MOV-Datei ein GIF erstellen?",
+      "a": "Ja, wenn Chrome, Chromium oder Edge auf Ihrem Computer die Aufnahme abspielen kann. `gladoffice convert recording.mov --to gif` speichert `recording.gif` daneben. Mit `--start` und `--end` (in Sekunden) bleibt nur der Ausschnitt dazwischen erhalten."
     }
   ],
   "related": [

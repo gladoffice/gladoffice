@@ -44,7 +44,7 @@
     {
       "glyph": "images",
       "title": "Tworzenie animowanego GIF",
-      "text": "Zapisz jako **Animowany GIF** zamienia fragment w zapętlony GIF. Działa w każdej przeglądarce odtwarzającej wideo."
+      "text": "Polecenie Zapisz jako **Animowany GIF** zamienia fragment w zapętlony GIF. Najpierw w oknie dialogowym ustaw wartości w polach **Szerokość** i **Liczba klatek na sekundę**. Działa to w każdej przeglądarce odtwarzającej wideo."
     },
     {
       "glyph": "audio-lines",
@@ -72,7 +72,10 @@
           "text": "Przezroczystość WebM nie jest zachowywana."
         },
         {
-          "text": "Animowany GIF pobiera klatkę co 1/15 sekundy, więc ma najwyżej 15 klatek na sekundę. Wideo szersze niż 480 px jest zmniejszane do 480 px; mniejsze zachowuje rozmiar. Każda klatka ma własną paletę do 256 kolorów, niezmienne klatki są łączone w jedną dłuższą, a GIF zapętla się bez końca. GIF nie ma dźwięku. Nie ma limitu długości, więc zaznacz krótki fragment, aby plik był mały."
+          "text": "Po wybraniu Zapisz jako **Animowany GIF** ustaw wartości w polach **Szerokość** (240, 360, 480 lub 720 px) i **Liczba klatek na sekundę** (10, 12, 15 lub 24 kl./s). Początkowo w oknie widać 480 px i 15 kl./s, a potem ostatnie wartości wybrane na tej karcie. Przycisk **Anuluj** zamyka okno bez zapisywania. Przy konwersji wsadowej lub zapisywaniu przez AI nie ma pytań: używane są ostatnie wybrane wartości, a jeśli ich nie ma, 480 px i 15 kl./s."
+        },
+        {
+          "text": "Z każdej sekundy fragmentu GIF pobiera w równych odstępach tyle klatek, ile wskazuje pole **Liczba klatek na sekundę**. Szersze wideo jest zmniejszane do wartości z pola **Szerokość**, a węższe zachowuje swoją szerokość. GIF nigdy nie jest powiększany. Wysokość wynika z proporcji wideo. Każda klatka ma własną paletę do 256 kolorów, niezmienne klatki są łączone w jedną dłuższą, a GIF zapętla się bez końca. GIF nie ma dźwięku. Nie ma limitu długości, więc aby plik był mały, zaznacz krótki fragment i zmniejsz wartości w polach **Szerokość** i **Liczba klatek na sekundę**."
         }
       ]
     },
@@ -89,6 +92,10 @@
     {
       "q": "Czy mogę dodać tekst, muzykę lub przejścia do wideo?",
       "a": "Nie w tej aplikacji. Odtwarza i konwertuje plik, nigdy go nie zmieniając: menu Plik ma Otwórz, Otwórz w edytorze i Zapisz jako, ale nie Zapisz. Aby tworzyć wideo z tekstem, muzyką i przejściami, użyj [Wideo](apps/movie), które buduje nowy film ze scen i może zawierać Twój klip."
+    },
+    {
+      "q": "Czy mogę utworzyć GIF z wideo w wierszu poleceń?",
+      "a": "Tak, z pliku MP4, WebM, MOV lub M4V na komputerze z przeglądarką Chrome, Chromium lub Edge. Polecenie `gladoffice convert clip.mp4 --to gif` zapisuje `clip.gif` w folderze wideo, używając tego samego kodu co Zapisz jako. Opcja `--width` przyjmuje od 16 do 720 px (domyślnie 480, bez powiększania), a `--fps` od 1 do 24 (domyślnie 15). Opcje `--start` i `--end` (w sekundach) zachowują tylko fragment między tymi punktami. Bez nich używane jest całe wideo. Agent połączony przez MCP może zrobić to samo narzędziem `convert`."
     }
   ],
   "related": ["apps/audio", "apps/image", "apps/movie"]

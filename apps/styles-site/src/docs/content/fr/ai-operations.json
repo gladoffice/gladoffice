@@ -24,7 +24,7 @@
   "d388c4e89cb634ca": "Modification des blocs existants désignés par leur cible.",
   "08b3afdb1e5c887e": "nouveau contenu, images, zones de texte, graphiques, en-tête et pied de page, mise en page, sauts, conception, filigrane, styles, commentaires, suivi des modifications, notes de bas de page, recherche",
   "bf4646154ca5ed2a": "Tous les réglages du menu Image, sur le calque actif ou sous forme de calque de réglage.",
-  "95135d3767ca4cce": "Menu Filtre : flou, netteté, bruit et pixellisation.",
+  "e312bf7ee8fec238": "Menu Filtre : flou, netteté, bruit, grain de pellicule, vignettage et pixellisation",
   "9de8b7013809027f": "recadrage, taille de l’image, taille de la zone de travail, ajustement de celle-ci au contenu, retournement, rotation",
   "bb6f3be2f227f110": "Sélection : tout, rien, inversion, contour progressif, rectangle, ellipse, par couleur, par sujet ou par description, lasso et polygone définis par des points, sélection rapide à partir de points de départ, à partir des pixels d’un calque",
   "b29404e5f4f9a297": "Calques : ajouter, dupliquer, supprimer, renommer, réordonner, masquer ou afficher, régler l’opacité et le mode de fusion, grouper, appliquer un masque, fusionner, choisir le calque actif, régler le style ; déplacer et transformer les pixels.",
@@ -93,5 +93,6 @@
   "2f0afe64cec87dbe": "suppression définitive d’un texte exact, de zones ou du contenu visé par les marques de caviardage enregistrées dans le fichier (opération refusée sur les PDF signés)",
   "0854fcbb6a486765": "supprimer ou flouter l’arrière-plan, agrandir ou améliorer, appliquer le débruitage intelligent, insérer une image comme calque, reconnaître le texte (OCR)",
   "f4121055bf0b74f3": "lieux, itinéraires, pays, caméra",
-  "e27116c79882d261": "scripts de dessin sur canevas"
+  "e27116c79882d261": "scripts de dessin sur canevas",
+  "77265e0947fdbf4f": "Remplissage, dégradé, forme, texte ; tracés au pinceau, à la gomme et avec l’outil Doigt le long d’une série de points (chaque point peut indiquer la pression du stylet). On part d’un préréglage intégré (encre : xieyi, blanc volant, lavis ; huile ; aquarelle ; techniques sèches ; stylos) dont on peut modifier chaque réglage : pointe (ronde, plate, à poils ou bitmap), effilement, courbes de pression, variation aléatoire (dynamique), grain du papier de l’image (texture), charge et épuisement de l’encre (encre). Les traits modifient les pixels du calque, jamais son masque. editText modifie un calque de texte ; shapeLayer ajoute un calque de forme modifiable, editShape le modifie ; pickColor lit la couleur d’un pixel"
 }

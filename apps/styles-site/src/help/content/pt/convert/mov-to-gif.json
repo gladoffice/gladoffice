@@ -1,6 +1,6 @@
 {
   "title": "Converta MOV em GIF grátis no navegador, sem envio | GladOffice",
-  "description": "Transforme gravação de tela do Mac ou MOV do iPhone em GIF em loop no dispositivo. Marque o trecho, salve até 480 px de largura. Grátis, sem envio nem conta.",
+  "description": "Transforme uma gravação de tela do Mac ou um MOV do iPhone em um GIF em loop no seu dispositivo. Marque os segundos necessários e escolha até 720 px de largura. Grátis, sem envio nem conta.",
   "h1": "Converta MOV em GIF",
   "lead": "Transforme uma gravação de tela ou clipe de celular em GIF para colar em um relato de problema, conversa ou tutorial.",
   "app": "video",
@@ -19,12 +19,16 @@
     },
     {
       "title": "Salve como GIF",
-      "text": "Escolha Arquivo › Salvar Como…, selecione **GIF animado (.gif)** em Salvar como tipo e escolha onde salvar."
+      "text": "Escolha Arquivo › Salvar Como… e selecione **GIF animado (.gif)** em Salvar como tipo."
+    },
+    {
+      "title": "Escolha a largura e a taxa de quadros",
+      "text": "A caixa de diálogo **Salvar como GIF** pede a **Largura** (240, 360, 480 ou 720 px) e a **Taxa de quadros** (10, 12, 15 ou 24 fps) e começa com 480 px e 15 fps. Clique em **Salvar** e escolha onde salvar. **Cancelar** não grava nada."
     }
   ],
   "kept": [
     {
-      "text": "A parte marcada, um quadro a cada 1/15 de segundo, com sua temporização real."
+      "text": "O trecho marcado no ritmo original, com um quadro a cada 1/15 de segundo ou na frequência indicada pela **Taxa de quadros** escolhida."
     },
     {
       "text": "As proporções da gravação, incluindo vídeo do iPhone em retrato."
@@ -35,10 +39,10 @@
   ],
   "changes": [
     {
-      "text": "Gravações de tela em um monitor Retina são largas, e o GIF tem no máximo 480 px de largura: uma gravação de 2880 × 1800 vira 480 × 300, então texto pequeno fica difícil de ler. Grave uma área menor da tela para texto legível."
+      "text": "Gravações de tela em um monitor Retina são largas, e o GIF não ultrapassa a **Largura** escolhida, de no máximo 720 px. Com o padrão de 480 px, uma gravação de 2880 × 1800 vira 480 × 300, então o texto pequeno fica difícil de ler. Grave uma área menor da tela para manter o texto legível."
     },
     {
-      "text": "Um vídeo de celular em retrato de 1080 × 1920 vira 480 × 853."
+      "text": "Um vídeo vertical de 1080 × 1920 gravado no celular vira 480 × 853 com a **Largura** padrão. A medida se refere à largura do GIF, não ao lado mais longo."
     },
     {
       "text": "Cada quadro é reduzido a no máximo 256 cores."
@@ -58,11 +62,15 @@
   "faq": [
     {
       "q": "Qual pode ser a duração do GIF?",
-      "a": "Não há limite, mas cada segundo acrescenta até 15 quadros. Limite aos poucos segundos que mostram o ponto principal."
+      "a": "Não há limite, mas cada segundo acrescenta o número de quadros indicado pela **Taxa de quadros**, 15 por padrão e 24 no máximo. Selecione apenas os segundos que mostram o essencial."
     },
     {
       "q": "O GIF mantém os cliques do mouse e destaques da gravação?",
-      "a": "Sim, tudo que é desenhado nos quadros do vídeo entra no GIF, a 15 quadros por segundo. Flashes muito curtos podem cair entre dois quadros."
+      "a": "Sim, tudo que é desenhado nos quadros do vídeo entra no GIF, a 15 quadros por segundo, a menos que você escolha outra **Taxa de quadros**. Flashes muito breves podem ocorrer entre dois quadros e não aparecer no GIF. Isso é menos provável com uma taxa mais alta."
+    },
+    {
+      "q": "Posso criar o GIF a partir de um MOV pela linha de comando?",
+      "a": "Sim, se o Chrome, o Chromium ou o Edge no seu computador reproduzir a gravação. `gladoffice convert recording.mov --to gif` grava `recording.gif` na mesma pasta, e `--start` e `--end` (em segundos) mantêm só o trecho entre os dois pontos."
     }
   ],
   "related": [

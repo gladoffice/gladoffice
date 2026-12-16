@@ -32,11 +32,11 @@ export default {
   opusSound:
     'Âm thanh dùng Opus vì trình duyệt này không mã hóa được AAC. Một số trình phát và ứng dụng có thể không phát được âm thanh này',
   // English until translated
-  gifTitle: 'Save as GIF',
-  gifWidth: 'Width',
-  gifFrameRate: 'Frame rate',
+  gifTitle: 'Lưu dưới dạng GIF',
+  gifWidth: 'Chiều rộng',
+  gifFrameRate: 'Tốc độ khung hình',
   gifFps: '{n} fps',
-  save: 'Save',
-  cancel: 'Cancel',
-  close: 'Close',
+  save: 'Lưu',
+  cancel: 'Hủy',
+  close: 'Đóng',
 } satisfies Record<keyof typeof en, string>

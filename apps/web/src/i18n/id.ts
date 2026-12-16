@@ -817,6 +817,8 @@ export default {
   hiddenDataRemoved:
     'Data tersembunyi telah dihapus dan dokumen dibuka kembali. Urungkan hanya berlaku untuk perubahan baru.',
   hiddenDataFailed: 'Tidak dapat memeriksa dokumen: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'Properti dokumen',
   hiddenDataPersonalInfo: 'Informasi pribadi',
   hiddenDataComments: 'Komentar dan catatan',

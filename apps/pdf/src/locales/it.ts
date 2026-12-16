@@ -380,6 +380,9 @@ export default {
     'Rimuove tutti gli oggetti di testo e vettoriali da quelle pagine in modo che nulla possa essere recuperato, a scapito del testo ricercabile.',
   'dialogs.applyRedactions.submit': 'Applica',
   'dialogs.applyRedactions.done': '{count} oscuramento/i applicato/i.',
+  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.removeMetadata.signed':
+    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': 'Nuovo ID digitale',
   'dialogs.createId.body': 'Crea un certificato autofirmato e salvalo come file .p12.',
   'dialogs.createId.name': 'Nome',

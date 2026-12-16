@@ -984,9 +984,27 @@ copy is stored`; a response cut mid-body is not stored and is not reported as a 
   route, offline too (docs/spec/shell.md, New links; `redirects /new links to the shell,
 offline too`, `apps/web/tests/service-worker-cache.test.ts`). The only cross-origin responses it keeps are the template
   site's, the picture sites' and the font site's (Templates, Pictures site and Fonts
-  site, below). A new worker keeps the previous release's caches, and a
-  window still on that release gets its hashed `assets/` and `pdfjs/` files from them,
-  offline too; nothing is stored for another release. It never precaches, stores or
+  site, below). A new worker keeps the caches of the release that was active before it
+  (recorded at each activation in `gladoffice-release`, so a release whose install failed or
+  was superseded before it took over is never kept in its place; a failed install deletes
+  its own shell cache), and a window still on that release gets its hashed `assets/` and
+  `pdfjs/` files from them, offline too; nothing is stored for another release. A hashed file
+  both releases share comes from the kept cache when this release's caches lack it (the
+  page's full download counts it as held), and is copied into this release's cache. Such a
+  window's editor frames name its entry script (`editor.html?shell=<path>`, the web app's
+  worker only), and the worker answers with the `editor.html` of the release whose shell
+  cache holds that script, this release's first, so an older shell never talks to a newer
+  editor. Cloudflare's `html_handling` answers `/index.html`, `/editor.html` and a converter
+  frame's `runner.html` with a redirect to the address without `.html`, and a navigation
+  refuses a response that went through a redirect: the worker stores and answers such a
+  page as a fresh response with the same body and headers (`stores the shell pages without
+the host's redirect, so a page load can use them`, `answers and keeps the converter frame
+without the host's redirect`, `a failed install leaves no cache of its release behind`,
+  `activation keeps the release that was active, not one whose install failed or was
+superseded`, `serves a chunk this release shares with the previous one from the kept cache,
+offline too`, `a window of the previous release opens the editor of its own release`;
+  `apps/web/tests/service-worker.test.ts`: `an editor frame names the shell's entry script
+under the web app's worker only`). It never precaches, stores or
   answers anything of the sections deployed beside the app, `/styles`, `/help` and `/docs`,
   at the root or under a language code (`SITE_SECTION`; styles-site.md, help-site.md,
   docs-site.md): those pages always come from the network (`leaves the style site, the Help
@@ -999,7 +1017,9 @@ lazy chunks from the kept cache`, `never stores a chunk of another release, and 
 documents and queries alone`). "Update ready · Reload" is offered only when a newer worker
   waits behind the one already in control; a first install is never an update, even
   when the browser (WebKit) reports the new worker as both waiting and controlling
-  (`apps/web/tests/service-worker.test.ts`). The worker registers on `load`, or at once
+  (`apps/web/tests/service-worker.test.ts`). Its Reload on an update another window already
+  applied reloads at once: that window's worker controls this page already (`Reload on an
+update another window already applied reloads at once`). The worker registers on `load`, or at once
   when the page finished loading before the shell asked (`registers the worker at once
 when the page finished loading before the call`). The desktop app registers none; the mobile app
   registers it as `sw.js?sites`, which keeps only the template, picture and font sites'
@@ -1064,7 +1084,9 @@ when the page finished loading before the call`). The desktop app registers none
       folder itself but at URLs of their own content, `models/<sha>/`, which the folder's
       `downloads.json` lists with each piece's size and SHA-256; the models worker checks each
       piece and keeps it in its own cache, `gladoffice-models`, which the desktop and mobile
-      apps also use (desktop.md, What the app carries).
+      apps also use (desktop.md, What the app carries); a full or blocked cache only costs the
+      next use a download, the checked pieces still run (`packages/heavy-files/tests/download.test.ts`:
+      `a verified download still runs when Cache Storage is full`).
     - `tts/<hash>/` (gzipped): speech's model, voices and G2P data (docs/spec/tts.md, 6);
       absent when the build has none (`packages/tts/files/` empty), and speech then
       reports `missing`.
@@ -1117,7 +1139,14 @@ release`). Nor does a decorative part's failed load (the AI mark, ai.md): its lo
     Before reloading
     it asks the browser for the newest service worker and lets a new one take over
     (`APPLY_UPDATE`): the worker in control answers page loads with its own release's
-    shell, so a plain reload would bring back the old page. A reload is claimed in
+    shell, so a plain reload would bring back the old page. The page stays editable while
+    the worker takes over (up to 10 s), so the recovery copies are written after the
+    takeover, an edit made meanwhile turns the automatic reload into the notice below
+    (`an edit made while the newest worker takes over shows the notice instead of
+reloading`), and the leave-page warning stays on for any edit no recovery copy holds, also
+    once a reload was confirmed (`apps/web/tests/workspace-recovery.test.ts`: `the
+leave-page warning stays on for an edit no recovery copy holds, also once a reload was
+prepared`). A reload is claimed in
     `sessionStorage` per build (the version and the shell's entry script): the same
     build never reloads twice in a tab's session, so a chunk that is really missing
     never loops. Offline, nothing reloads (the editor shows its own error), and neither
@@ -1220,7 +1249,9 @@ nor offers a reload`.
         content-named (`show.<hash>.html`, the hash of its markup and its headers, so a
         changed policy gets a new name; cached for a year: offline it comes from the
         browser's cache, in the desktop app from the binary), and is written into
-        `dist-usercontent/` beside `dist/` by the build.
+        `dist-usercontent/` beside `dist/` by the build, with `page-headers.<hash>.json` (named
+        by its content), each page's own `_headers` rule, which a deploy carrying the previous
+        release's pages over adds back (docs/deploy-cloudflare.md, step 6).
       - Each page's policy: `default-src 'none'`, its scripts by hash (plus `'unsafe-inline'`
         for `svg-run` and `embed`, `https:` for `embed`, `'unsafe-eval'` for `lottie` only,
         `blob:` and `data:` for `present`, `data:` for `code`),
@@ -1839,7 +1870,25 @@ templates in the template cache and serves them offline`). The files under
     - The shards are fetched afresh on every open, never kept parsed in memory: an opened
       template is the reader's own copy. The browser and the service worker cache them as
       files, so a template opened once opens again offline, and so does every other
-      template of its shard.
+      template of its shard. The worker answers a shard from its cache first, so a shard
+      without the id is asked for once more past it and any cache (`?fresh=<time>`): a
+      template published since that copy opens at once (`asks the network again for a shard
+a cache kept from before the template was published`).
+    - The image library's picture index (`library/`) is written into a folder named by the
+      content of its files, `library/<hash>/` (`libraryFolder`, apps/web/config/template-site.ts),
+      and its head also at `library/index.json` with `rev: "<hash>"`: its shard, sentence, names
+      and keyword files point into the head's tables by position, so a page reads every file
+      from the folder its head names, never a head a cache kept from one release with a shard
+      of the next. A client of any release reads the site's head, so an older app or desktop
+      install keeps working after the index changes; a head whose folder the site no longer
+      has (a 404 there: the head came from a cache) is read once more past the caches
+      (`?fresh=<time>`) and the next read takes it. Activation drops another build's folder
+      from the template cache, never the head (`apps/web/tests/template-site.test.ts`:
+      `writes the picture index into a folder named by its content`;
+      `packages/templates/src/template-site.test.ts`: `reads the picture index from the folder
+its head names, and a stale head once more past the caches`;
+      `apps/web/tests/service-worker-cache.test.ts`: `drops another release's picture index
+from the template cache`).
     - Acceptance (`apps/web/tests/template-site.test.ts`): `a new template adds no file to
 the template files`, `writes every template into the shard its id resolves to`;
       (`packages/templates/src/template-site.test.ts`) `loads a template from its shard on
@@ -2085,8 +2134,10 @@ the picture site`, `a picture's name gives its picture site`).
     A group whose pack is not published yet is **optional** (`tools/packs/optional.mjs`):
     `assets:fetch` skips its pack with one line (exit code 0; `--from <dir>` takes a local
     copy, `--group <g>` fetches only the named groups), `assets:status` lists its missing
-    files apart, and the build warns instead of refusing. `models` is optional until the
-    owner uploads its pack.
+    files apart, and the build warns instead of refusing. Only a pack its source does not
+    have (404, no release asset, no local file) is skipped so; a failed or damaged download
+    stops the fetch, so a release build never ships without a pack it pins. `models` is
+    optional until the owner uploads its pack.
   - The SVG asset library (`apps/svg/library/`, written by `tools/svg-assets/import.mjs`;
     svg-asset-library.md, 14) is a fourth packed folder, group `svg-library`, served in the
     template files' `svg/library/`. It is optional until its first pack is published.

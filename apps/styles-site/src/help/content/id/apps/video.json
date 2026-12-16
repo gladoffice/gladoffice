@@ -44,7 +44,7 @@
     {
       "glyph": "images",
       "title": "Buat GIF animasi",
-      "text": "Simpan Sebagai **GIF Animasi** mengubah bagian menjadi GIF berulang. Fitur ini berfungsi di setiap browser yang dapat memutar video tersebut."
+      "text": "Simpan sebagai **GIF Animasi** mengubah bagian yang ditandai menjadi GIF berulang setelah dialog meminta **Lebar** dan **Laju bingkai**. Fitur ini berfungsi di semua peramban yang dapat memutar videonya."
     },
     {
       "glyph": "audio-lines",
@@ -72,7 +72,10 @@
           "text": "Transparansi dalam WebM tidak dipertahankan."
         },
         {
-          "text": "GIF animasi mengambil satu bingkai setiap 1/15 detik, sehingga maksimal 15 bingkai per detik. Video lebih lebar dari 480 px diperkecil menjadi lebar 480 px; video lebih kecil mempertahankan ukurannya. Setiap bingkai memiliki palet sendiri hingga 256 warna; bingkai tanpa perubahan digabung menjadi satu bingkai berdurasi lebih panjang, dan GIF berulang terus. GIF tidak memiliki suara. Tidak ada batas durasi, jadi tandai bagian pendek agar berkas tetap kecil."
+          "text": "Simpan sebagai **GIF Animasi** meminta **Lebar** 240, 360, 480, atau 720 px dan **Laju bingkai** 10, 12, 15, atau 24 fps. Dialog awalnya memakai 480 px dan 15 fps, lalu memakai pilihan terakhir di tab tersebut. **Batal** tidak menulis apa pun. Konversi massal dan penyimpanan oleh AI tidak menampilkan dialog; keduanya memakai pilihan terakhir atau 480 px dan 15 fps jika belum ada pilihan."
+        },
+        {
+          "text": "Setiap detik, GIF mengambil bingkai dari bagian video dengan jarak yang sama sesuai **Laju bingkai**. Video yang lebih lebar daripada **Lebar** pilihan diperkecil ke ukuran itu, sedangkan video yang lebih sempit tetap pada lebar aslinya. GIF tidak pernah diperbesar, dan tingginya mengikuti proporsi video. Setiap bingkai memiliki palet sendiri hingga 256 warna. Bingkai berurutan yang identik digabung menjadi satu bingkai yang tampil lebih lama, dan GIF berulang terus. GIF tidak bersuara. Tidak ada batas durasi, jadi tandai bagian pendek dan pilih **Lebar** yang lebih kecil serta **Laju bingkai** yang lebih rendah agar ukuran berkas tetap kecil."
         }
       ]
     },
@@ -89,6 +92,10 @@
     {
       "q": "Bisakah saya menambahkan teks, musik, atau transisi ke video?",
       "a": "Tidak di aplikasi ini. Aplikasi memutar dan mengonversi berkas tanpa mengubahnya: menu File memiliki Buka, Buka dengan, dan Simpan Sebagai, tanpa Simpan. Untuk membuat video dengan teks, musik, dan transisi, gunakan [Video](apps/movie), yang menyusun video baru dari adegan dan dapat memuat klip Anda."
+    },
+    {
+      "q": "Bisakah saya membuat GIF dari video lewat baris perintah?",
+      "a": "Bisa, untuk MP4, WebM, MOV, atau M4V di komputer dengan Chrome, Chromium, atau Edge. `gladoffice convert clip.mp4 --to gif` menulis `clip.gif` di folder yang sama dengan video, dengan kode yang sama seperti Simpan sebagai. `--width` menerima 16 hingga 720 px (bawaan 480, tanpa memperbesar), `--fps` menerima 1 hingga 24 (bawaan 15), dan `--start` serta `--end` (dalam detik) hanya menyimpan bagian di antaranya. Jika keduanya tidak diisi, seluruh video digunakan. Agen yang terhubung lewat MCP dapat melakukan hal yang sama dengan alat `convert`."
     }
   ],
   "related": ["apps/audio", "apps/image", "apps/movie"]

@@ -828,6 +828,8 @@ export default {
   hiddenDataRemoved:
     'Dados ocultos removidos. O documento foi reaberto e o histórico do comando Desfazer foi reiniciado.',
   hiddenDataFailed: 'Não foi possível inspecionar o documento: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'Propriedades do documento',
   hiddenDataPersonalInfo: 'Informações pessoais',
   hiddenDataComments: 'Comentários e anotações',

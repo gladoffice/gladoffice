@@ -24,7 +24,7 @@
   "d388c4e89cb634ca": "Bestehende Blöcke über ihre Zielangabe bearbeiten.",
   "08b3afdb1e5c887e": "neue Inhalte, Bilder, Textfelder, Diagramme, Kopf- und Fußzeilen, Seite einrichten, Umbrüche, Entwurf, Wasserzeichen, Formatvorlagen, Kommentare, Änderungsverfolgung, Fußnoten, Suche",
   "bf4646154ca5ed2a": "Alle Korrekturen aus dem Menü „Bild“ auf der aktiven Ebene oder als Einstellungsebene.",
-  "95135d3767ca4cce": "Menü „Filter“: Weichzeichnen, Schärfen, Rauschen und Verpixeln.",
+  "e312bf7ee8fec238": "Menü „Filter“: Weichzeichnen, Schärfen, Rauschen, Filmkorn, Vignettierung und Verpixeln",
   "9de8b7013809027f": "Zuschneiden, Bildgröße, Arbeitsfläche vergrößern oder verkleinern und an den Inhalt anpassen, Spiegeln, Drehen",
   "bb6f3be2f227f110": "Auswahl: alles, nichts, umkehren, weiche Kante, Rechteck, Ellipse, nach Farbe, Motiv oder Beschreibung, Lasso und Polygon anhand von Punkten, Schnellauswahl anhand von Startpunkten, aus den Pixeln einer Ebene",
   "b29404e5f4f9a297": "Ebenen hinzufügen, duplizieren, löschen, umbenennen, umordnen; Sichtbarkeit, Deckkraft, Mischmodus, Gruppierung, Masken, Zusammenfügen, aktive Ebene und Ebenenstil festlegen; Pixel verschieben und transformieren.",
@@ -93,5 +93,6 @@
   "2f0afe64cec87dbe": "genauen Text, Bereiche oder mit gespeicherten Schwärzungsmarkierungen versehenen Inhalt dauerhaft entfernen (bei signierten PDFs abgelehnt)",
   "0854fcbb6a486765": "Hintergrund entfernen oder weichzeichnen, vergrößern oder verbessern, intelligent entrauschen, Bild als Ebene einfügen, Text erkennen (OCR)",
   "f4121055bf0b74f3": "Orte, Routen, Länder, Kamera",
-  "e27116c79882d261": "Canvas-Skripte"
+  "e27116c79882d261": "Canvas-Skripte",
+  "77265e0947fdbf4f": "Füllung, Verlauf, Form, Text; Striche mit Pinsel, Radierer und Wischfinger entlang von Punkten (jeder Punkt kann einen Stiftdruck enthalten), auf Grundlage eines integrierten Presets (Tusche: Xieyi, fliegendes Weiß, Tuschelavierung; Öl; Aquarell; trockene Malmittel; Stifte) und beliebiger abweichender Pinseleinstellungen: Spitze (rund, flach, Borsten oder Bitmap-Spitze), Verjüngung, Druckkurven, Zufallsschwankungen (Dynamik), Körnung des Bildpapiers (Textur), Farbauftrag und Austrocknen (Tusche); sie bearbeiten die Pixel der Ebene, nie ihre Maske. editText ändert eine Textebene; shapeLayer fügt eine bearbeitbare Formebene hinzu, editShape ändert eine solche; pickColor liest den Farbwert eines Pixels"
 }

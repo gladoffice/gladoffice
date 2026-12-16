@@ -10,8 +10,14 @@
 import { PdfError } from '../engine/errors';
 import { PdfDocument } from '../engine/pdfium/document';
 import type { Rect } from '../engine/pdfium/links';
-import { clearMetadata } from '../engine/pdfium/metadata';
-import { applyRedactions, listRedactions, markAreaRedaction } from '../engine/pdfium/redact';
+import { clearMetadata, SIGNED_METADATA } from '../engine/pdfium/metadata';
+import {
+  applyRedactions,
+  listRedactions,
+  markAreaRedaction,
+  OFF_PAGE_AREA,
+  onVisiblePage,
+} from '../engine/pdfium/redact';
 import { canModifyDocument, userPermissions } from '../engine/pdfium/security';
 import { redactExactText } from '../engine/pdfdoc/page-tools-redaction';
 import { isSigned } from '../app/document/saveDocument';
@@ -36,6 +42,17 @@ function pageIndex(page: number, doc: PdfDocument): number {
   if (page > doc.pageCount)
     refuse(`page ${page} is past the end: this PDF has ${plural(doc.pageCount, 'page')}`);
   return page - 1;
+}
+
+/**
+ * The copies a redaction drops go only at save (scrub.ts): a later op of the batch that
+ * copies a page from the live document would take them along, so continue from the save.
+ */
+async function reopenScrubbed(state: BatchState, env: { password?: string }): Promise<void> {
+  const bytes = state.doc.save();
+  state.doc.dispose();
+  state.doc = await PdfDocument.open(bytes, env.password);
+  state.edited = true;
 }
 
 /** The checks every redaction makes first: owner access, an unsigned source. */
@@ -71,7 +88,7 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
     state.edited = true;
     return `redacted ${plural(targets.length, 'phrase')}`;
   },
-  async pdf_redact_area(input, state) {
+  async pdf_redact_area(input, state, env) {
     const { doc } = state;
     redactable(doc);
     if (listRedactions(doc).length) refuse(PENDING_MARKS);
@@ -79,24 +96,26 @@ export const REDACTION_EXECUTORS: Record<string, Run> = {
     for (const { page, rect } of areas) {
       if (rect.left >= rect.right || rect.bottom >= rect.top)
         refuse('The rectangle needs left < right and bottom < top.');
+      if (!onVisiblePage(doc, pageIndex(page, doc), rect)) refuse(OFF_PAGE_AREA);
       markAreaRedaction(doc, pageIndex(page, doc), rect);
     }
     if (!applyRedactions(doc, { rasterizePages: false }))
       refuse('The areas could not be redacted.');
-    state.edited = true;
+    await reopenScrubbed(state, env);
     return `redacted ${plural(areas.length, 'area')}`;
   },
-  async pdf_redactions_apply(input, state) {
+  async pdf_redactions_apply(input, state, env) {
     const { doc } = state;
     redactable(doc);
     const count = listRedactions(doc).length;
     if (!count) refuse('There are no pending redaction marks.');
     applyRedactions(doc, { rasterizePages: input.rasterizePages === true });
-    state.edited = true;
+    await reopenScrubbed(state, env);
     return `applied ${plural(count, 'redaction mark')}`;
   },
   async pdf_metadata_remove(_input, state) {
     if (!canModifyDocument(state.doc)) refuse('The owner password is required to modify this PDF');
+    if (isSigned(state.doc)) refuse(SIGNED_METADATA);
     clearMetadata(state.doc);
     state.edited = true;
     return 'removed the metadata';

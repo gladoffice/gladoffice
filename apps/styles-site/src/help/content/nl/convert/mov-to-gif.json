@@ -1,6 +1,6 @@
 {
   "title": "MOV gratis naar GIF omzetten, zonder upload | GladOffice",
-  "description": "Maak op je apparaat een herhalende GIF van een Mac-schermopname of iPhone-MOV. Markeer de gewenste seconden, tot 480 px breed. Gratis, zonder upload.",
+  "description": "Maak op je apparaat een herhalende GIF van een Mac-schermopname of een MOV van je iPhone. Markeer de gewenste seconden en kies een breedte tot 720 px. Gratis, zonder upload of account.",
   "h1": "MOV naar GIF omzetten",
   "lead": "Maak van een schermopname of telefoonclip een GIF voor een issue, chat of handleiding.",
   "app": "video",
@@ -19,12 +19,16 @@
     },
     {
       "title": "Opslaan als GIF",
-      "text": "Kies Bestand › Opslaan als…, selecteer **Geanimeerde GIF (.gif)** bij Opslaan als type en kies waar je het opslaat."
+      "text": "Kies Bestand › Opslaan als… en selecteer **Geanimeerde GIF (.gif)** bij Opslaan als type."
+    },
+    {
+      "title": "Kies de breedte en de framesnelheid",
+      "text": "In het dialoogvenster **Opslaan als GIF** kies je de **Breedte** (240, 360, 480 of 720 px) en de **Framesnelheid** (10, 12, 15 of 24 fps). De beginwaarden zijn 480 px en 15 fps. Druk op **Opslaan** en kies waar je het bestand wilt opslaan. Met **Annuleren** wordt er niets opgeslagen."
     }
   ],
   "kept": [
     {
-      "text": "Het gemarkeerde deel, één frame per 1/15 seconde, met de echte timing."
+      "text": "Het gemarkeerde deel met de oorspronkelijke timing, één frame per 1/15 seconde of zo vaak als de gekozen **Framesnelheid** aangeeft."
     },
     {
       "text": "De verhoudingen van de opname, ook staande iPhone-video."
@@ -35,10 +39,10 @@
   ],
   "changes": [
     {
-      "text": "Schermopnamen van een Retina-scherm zijn breed en GIF is maximaal 480 px breed: 2880 × 1800 wordt 480 × 300, waardoor kleine tekst moeilijk leesbaar wordt. Neem een kleiner schermgebied op voor leesbare tekst."
+      "text": "Schermopnamen van een Retina-scherm zijn breed en de GIF is niet breder dan de gekozen **Breedte**, maximaal 720 px. Bij de standaardwaarde van 480 px wordt 2880 × 1800 verkleind tot 480 × 300, waardoor kleine tekst moeilijk leesbaar wordt. Neem een kleiner schermgebied op voor leesbare tekst."
     },
     {
-      "text": "Een staande telefoonvideo van 1080 × 1920 wordt 480 × 853."
+      "text": "Een staande telefoonvideo van 1080 × 1920 wordt bij de standaardinstelling voor **Breedte** verkleind tot 480 × 853. Het gaat om de breedte van de GIF zelf, niet om de langste zijde."
     },
     {
       "text": "Elk frame wordt teruggebracht tot maximaal 256 kleuren."
@@ -58,11 +62,15 @@
   "faq": [
     {
       "q": "Hoe lang mag de GIF zijn?",
-      "a": "Er is geen limiet, maar elke seconde voegt tot 15 frames toe. Beperk het tot de paar seconden die je punt laten zien."
+      "a": "Er is geen limiet, maar elke seconde voegt zoveel frames toe als de **Framesnelheid** aangeeft, standaard 15 en maximaal 24. Beperk het tot de paar seconden die laten zien waar het om gaat."
     },
     {
       "q": "Behoudt de GIF muisklikken en markeringen uit mijn opname?",
-      "a": "Ja, alles wat in de videoframes wordt getekend staat in de GIF, op 15 frames per seconde. Zeer korte flitsen kunnen tussen twee frames vallen."
+      "a": "Ja, alles wat in de videoframes wordt getekend, staat in de GIF, met 15 frames per seconde tenzij je een andere **Framesnelheid** kiest. Zeer korte flitsen kunnen tussen twee frames vallen. Bij een hogere framesnelheid gebeurt dat minder vaak."
+    },
+    {
+      "q": "Kan ik via de opdrachtregel een GIF van een MOV maken?",
+      "a": "Ja, als Chrome, Chromium of Edge op je computer de opname kan afspelen. `gladoffice convert recording.mov --to gif` schrijft `recording.gif` naar dezelfde map. Met `--start` en `--end` (in seconden) blijft alleen het deel ertussen over."
     }
   ],
   "related": [

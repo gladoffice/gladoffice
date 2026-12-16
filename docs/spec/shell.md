@@ -3826,7 +3826,13 @@ null, "macos": null }`; null = not yet). The web app goes live before any deskto
   turns the choice back to light (files already kept stay, Storage's Clear offline
   downloads deletes them).
   It is resumable: a file the caches already hold is skipped and counted as done, so a
-  closed window, a lost connection or a new release continues where it stopped.
+  closed window, a lost connection or a new release continues where it stopped. It is done
+  only once the caches hold every file of the plan (a full Cache Storage loses a write
+  without failing the answer, and with no worker in control nothing is kept); otherwise it
+  ends as failed, and the next Download fetches what is missing
+  (`apps/web/tests/components/offline-full-download.test.ts`: `the full download is done only
+once the caches hold every file`, `without a worker in control the full download is never
+done`).
 - **The choice** is stored in `localStorage['gladoffice.shell.offlineMode']` (`full` or
   `light`; light without it or with blocked storage). It is taken when an install
   button is pressed: with the browser's install prompt, an accepted prompt stores it and,
@@ -4014,12 +4020,20 @@ over: the next keys reach the document. Docs and Sheets lost it there (coverage 
 2026-11-18: Ctrl+Z after Save As undid nothing); a focus still in the editor's frame (its File
 button) stays where it is. Firefox gives the focus back to the editor's frame with the page
 inside it focused on its body: that is nowhere too, and the editor gets it back (full E2E pass,
-2026-11-18). A cancelled Save As does the same. Acceptance: `a Save As that
-leaves the focus on the page hands it back to the editor`, `a Save As that leaves the focus on
+2026-11-18). A cancelled Save As does the same. The focus goes back as soon as the user has
+chosen (the dialog or the picker closes), not when the save ends: a save in the background
+(capture, write, recovery cleanup) took seconds while the keys went to the page's body, and a
+Ctrl+Z pressed right after Save As was lost (release E2E, 2026-12-15). A focus still on a
+control of the closed dialog is nowhere too. Acceptance: `a Save As that
+leaves the focus on the page hands it back to the editor`, `a Save As hands the focus back
+before the file is written`, `a Save As whose closed dialog still holds the focus hands it back
+to the editor`, `a Save As that leaves the focus on
 its frame's own page hands it back to the editor`, `a Save As leaves a focus on a control in
 the editor's frame where it is`, `a Save As leaves a focus that is
 somewhere else where it is` (`apps/web/tests/workspace-save-as.test.ts`); E2E `after Save As
-the focus is back in the document` (`e2e/web/docs-save-as-formats.spec.ts`).
+the focus is back in the document` (`e2e/web/docs-save-as-formats.spec.ts`), `Docs a floating
+picture drags to a new place that saves and reopens there, and undo puts it back`
+(`e2e/web/docs-picture-select.spec.ts`).
 
 ## UI consistency (owner decisions, 2026-11-17)
 

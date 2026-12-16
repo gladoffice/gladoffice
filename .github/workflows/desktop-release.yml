@@ -113,11 +113,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # the Store package is made on Windows only, and its version takes fewer forms
+          store=()
+          if [ "$RUNNER_OS" = "Windows" ]; then store=(--store); fi
           previous=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
           if [ -n "$previous" ] && [ "$previous" != "$GITHUB_REF_NAME" ]; then
-            node tools/ci/release-check.mjs "$GITHUB_REF_NAME" --previous "$previous"
+            node tools/ci/release-check.mjs "$GITHUB_REF_NAME" --previous "$previous" "${store[@]}"
           else
-            node tools/ci/release-check.mjs "$GITHUB_REF_NAME"
+            node tools/ci/release-check.mjs "$GITHUB_REF_NAME" "${store[@]}"
           fi
       # rav1e's x86-64 assembly (docs/spec/native-compute.md, Image encoding)
       - name: NASM
@@ -197,7 +200,7 @@ jobs:
         run: |
           set -euo pipefail
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
-          for _ in {1..60}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           node tools/smoke-deploy.mjs --main http://127.0.0.1:4174/ --only app-loads,files-open
       # The installed Linux package starts, with its own sandbox, and its page reaches the
       # addon (scripts/launch-check.mjs, no display; a packaged app takes no debugging

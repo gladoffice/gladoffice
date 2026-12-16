@@ -453,6 +453,8 @@ export async function saveTab(
   const choosing = (open: boolean) => {
     tab.saveOpen = open
     tab.saving = !open
+    // the keys reach the document while the save runs in the background (shell.md, Focus)
+    if (!open) returnFocus(tab)
   }
   choosing(true)
   let reopen: OfficeFile | undefined
@@ -664,9 +666,9 @@ export async function saveTab(
 
 /**
  * The shell's dialogs and the file picker can leave the focus on the page's body (Docs and
- * Sheets after Save As), or, in Firefox, on the editor's frame with the body of the page
- * inside it focused: it goes back to the saved tab's editor, as a tab switch hands it over
- * (docs/spec/shell.md, Focus). A focus anywhere else stays.
+ * Sheets after Save As), on a control of the closed dialog, or, in Firefox, on the editor's
+ * frame with the body of the page inside it focused: it goes back to the saved tab's editor,
+ * as a tab switch hands it over (docs/spec/shell.md, Focus). A focus anywhere else stays.
  */
 function returnFocus(tab: Tab): void {
   const focused = document.activeElement
@@ -674,6 +676,7 @@ function returnFocus(tab: Tab): void {
   if (
     focused &&
     focused !== document.body &&
+    !focused.closest('dialog:not([open])') &&
     !(focused === tab.frame && frameFocusOnBody(tab.frame))
   )
     return

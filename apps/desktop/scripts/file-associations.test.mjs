@@ -92,10 +92,10 @@ test('GladOffice owns .gladaudio, both forms', () => {
   assert.ok(declared.get('com.gladoffice.gladaudio').conforms.includes('com.apple.package'))
   assert.ok(declared.get('com.gladoffice.gladaudio.zip').conforms.includes('public.zip-archive'))
   // Linux tells the ZIP form by its stored mimetype at offset 30, and by its name
-  const xml = read('../resources/gladoffice.xml')
+  const xml = read('../resources/com.gladoffice.GladOffice.xml')
   const type =
     /<mime-type type="application\/vnd\.gladoffice\.audio\+zip">([\s\S]*?)<\/mime-type>/.exec(xml)
-  assert.ok(type, 'gladoffice.xml defines the audio project type')
+  assert.ok(type, 'the MIME definitions define the audio project type')
   assert.match(type[1], /offset="30" value="mimetypeapplication\/vnd\.gladoffice\.audio\+zip"/)
   assert.match(type[1], /<glob pattern="\*\.gladaudio"\/>/)
   // Windows keeps it GladOffice's on install and cleans it on uninstall
@@ -379,7 +379,7 @@ test('uninstalling leaves no key of GladOffice behind, for its own formats too',
 })
 
 test('the Linux MIME definitions cover every GladOffice format the desktop file names', () => {
-  const xml = read('../resources/gladoffice.xml')
+  const xml = read('../resources/com.gladoffice.GladOffice.xml')
   const types = [...xml.matchAll(/<mime-type type="([^"]+)">([\s\S]*?)<\/mime-type>/g)]
   const defined = Object.fromEntries(types.map(([, type, body]) => [type, body]))
   const mimes = Object.values(own).map(({ mime }) => mime)
@@ -397,7 +397,7 @@ test('the Linux MIME definitions cover every GladOffice format the desktop file 
   const built = builderConfig(config, { stage: '/s', output: '/o', dist: '/d', content: '/c' })
   assert.ok(
     built.deb.fpm.includes(
-      `${fileURLToPath(new URL('../resources/gladoffice.xml', import.meta.url))}=/usr/share/mime/packages/gladoffice.xml`,
+      `${fileURLToPath(new URL('../resources/com.gladoffice.GladOffice.xml', import.meta.url))}=/usr/share/mime/packages/com.gladoffice.GladOffice.xml`,
     ),
   )
   assert.deepEqual(built.linux.mimeTypes, [...new Set(associations.map((a) => a.mimeType))])
@@ -455,7 +455,7 @@ test('the Windows menu offers Open and Convert for every menu format and the uni
 
 test('the Linux menus cover the same formats and start the quick bar', () => {
   const menus = linuxMenus(associations, kinds)
-  const dolphin = menus['gladoffice-servicemenu.desktop']
+  const dolphin = menus['com.gladoffice.GladOffice.desktop']
   assert.match(dolphin, /^\[Desktop Entry\]\nType=Service\n/)
   assert.match(dolphin, /^X-KDE-Submenu=GladOffice$/m)
   assert.match(dolphin, /^Actions=convert;open;$/m)
@@ -466,7 +466,7 @@ test('the Linux menus cover the same formats and start the quick bar', () => {
     assert.ok(mimes.includes(type), type)
   assert.match(dolphin, /^Exec=gladoffice --quickbar %F$/m)
   assert.match(dolphin, /^Exec=gladoffice %F$/m)
-  const nemo = menus['gladoffice-convert.nemo_action']
+  const nemo = menus['com.gladoffice.GladOffice.nemo_action']
   assert.match(nemo, /^\[Nemo Action\]\n/)
   assert.match(nemo, /^Exec=gladoffice --quickbar %F$/m)
   assert.equal(/^Extensions=(.*);$/m.exec(nemo)[1], menuExtensions(associations, kinds).join(';'))
@@ -474,17 +474,17 @@ test('the Linux menus cover the same formats and start the quick bar', () => {
   const built = builderConfig(config, { stage: '/s', output: '/o', dist: '/d', content: '/c' })
   assert.ok(
     built.deb.fpm.includes(
-      '/s/menus/gladoffice-servicemenu.desktop=/usr/share/kio/servicemenus/gladoffice.desktop',
+      '/s/menus/com.gladoffice.GladOffice.desktop=/usr/share/kio/servicemenus/com.gladoffice.GladOffice.desktop',
     ),
   )
   assert.ok(
     built.deb.fpm.includes(
-      '/s/menus/gladoffice-convert.nemo_action=/usr/share/nemo/actions/gladoffice-convert.nemo_action',
+      '/s/menus/com.gladoffice.GladOffice.nemo_action=/usr/share/nemo/actions/com.gladoffice.GladOffice.nemo_action',
     ),
   )
   // every launcher's right-click menu: Quick bar (the desktop file's action)
-  assert.equal(config.linux.desktop.entry.Actions, 'quickbar;')
-  assert.deepEqual(config.linux.desktop.desktopActions.quickbar, {
+  assert.equal(config.deb.desktop.entry.Actions, 'quickbar;')
+  assert.deepEqual(config.deb.desktop.desktopActions.quickbar, {
     Name: 'Quick bar',
     Exec: 'gladoffice --quickbar',
   })

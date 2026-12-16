@@ -368,6 +368,9 @@ export default {
     '删除这些页面上的所有文本和矢量对象，使内容无法恢复，代价是失去可搜索的文本。',
   'dialogs.applyRedactions.submit': '应用',
   'dialogs.applyRedactions.done': '已应用{count}处涂黑。',
+  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.removeMetadata.signed':
+    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': '新建数字身份',
   'dialogs.createId.body': '创建自签名证书并保存为.p12文件。',
   'dialogs.createId.name': '姓名',

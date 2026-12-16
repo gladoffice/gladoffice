@@ -378,6 +378,8 @@ export const en = {
     'Removes every text and vector object on those pages so nothing can be recovered, at the cost of searchable text.',
   'dialogs.applyRedactions.submit': 'Apply',
   'dialogs.applyRedactions.done': '{count} redaction(s) applied.',
+  'dialogs.removeMetadata.signed':
+    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': 'New digital ID',
   'dialogs.createId.body': 'Create a self-signed certificate and save it as a .p12 file.',
   'dialogs.createId.name': 'Name',

@@ -26,8 +26,9 @@ Empty required logical fields are reported once, and the first missing writable
 widget receives focus. Whitespace-only text and empty choices are incomplete;
 unchecked checkboxes and radio groups with no selected widget are incomplete.
 Read-only and nonfillable fields are excluded. A required signature is complete
-only when its own digital signature verifies against current bytes and its
-certificate is valid. A visual signature, arbitrary nonempty `/V`, or a valid
+only when its own digital signature verifies against current bytes, its
+certificate is valid, and nothing changed after the last signature
+([pdf-digital-signatures.md](pdf-digital-signatures.md#forms)). A visual signature, arbitrary nonempty `/V`, or a valid
 signature on a different field never satisfies it. Trust-chain acceptance remains
 the existing signature panel's separate responsibility. "Verifies" means the RSA
 signature decrypts to exactly the canonical DigestInfo of the signer's digest

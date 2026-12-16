@@ -378,6 +378,9 @@ export default {
     '해당 페이지의 모든 텍스트와 벡터 개체를 제거하여 복구할 수 없게 합니다. 대신 텍스트 검색은 할 수 없게 됩니다.',
   'dialogs.applyRedactions.submit': '적용',
   'dialogs.applyRedactions.done': '{count}개의 가림 처리를 적용했습니다.',
+  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.removeMetadata.signed':
+    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': '새 디지털 ID',
   'dialogs.createId.body': '자체 서명 인증서를 만들어 .p12 파일로 저장합니다.',
   'dialogs.createId.name': '이름',

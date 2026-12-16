@@ -1,6 +1,6 @@
 {
   "title": "Convertir MP4 en GIF gratuitement, sans envoi | GladOffice",
-  "description": "Créez un GIF animé depuis un extrait MP4 sur votre appareil. Jusqu’à 480 px de large, 15 images par seconde, en boucle. Gratuit, sans envoi ni filigrane.",
+  "description": "Créez un GIF animé à partir d’un extrait de vidéo MP4 sur votre appareil. Choisissez de 240 à 720 px de large et de 10 à 24 images par seconde. Gratuit, sans envoi ni filigrane.",
   "h1": "Convertir MP4 en GIF",
   "lead": "Choisissez quelques secondes de vidéo et transformez-les en GIF en boucle pour une conversation, un document ou un signalement de bug.",
   "app": "video",
@@ -23,26 +23,30 @@
     },
     {
       "title": "Enregistrez au format GIF",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **GIF animé (.gif)** dans Type de fichier, puis l’emplacement."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis sélectionnez **GIF animé (.gif)** dans Type de fichier."
+    },
+    {
+      "title": "Choisissez la largeur et la fréquence d’images",
+      "text": "La boîte de dialogue **Enregistrer au format GIF** vous demande de choisir la **Largeur** (240, 360, 480 ou 720 px) et la **Fréquence d’images** (10, 12, 15 ou 24 i/s). Elle propose d’abord 480 px et 15 i/s. Appuyez sur **Enregistrer**, puis choisissez l’emplacement. **Annuler** n’enregistre rien."
     }
   ],
   "kept": [
     {
-      "text": "Tous les moments de l’extrait, à raison d’une image tous les 1/15 de seconde."
+      "text": "Tous les moments de l’extrait, à raison d’une image par intervalle de 1/15 de seconde ou selon la **Fréquence d’images** choisie."
     },
     {
       "text": "La durée : le GIF dure autant que l’extrait."
     },
     {
-      "text": "Les proportions de l’image. Une vidéo jusqu’à 480 px de large garde ses dimensions."
+      "text": "Les proportions de l’image. Une vidéo plus étroite que la **Largeur** choisie garde ses dimensions : le GIF n’est jamais agrandi."
     }
   ],
   "changes": [
     {
-      "text": "Une vidéo plus large est réduite à 480 px : un 1920 × 1080 devient un GIF de 480 × 270."
+      "text": "Une vidéo plus large que la **Largeur** choisie est réduite à cette valeur : avec le réglage par défaut de 480 px, une vidéo de 1920 × 1080 devient un GIF de 480 × 270."
     },
     {
-      "text": "Une vidéo à 30 ou 60 images par seconde passe à 15 images par seconde."
+      "text": "Une vidéo à 30 ou 60 images par seconde devient un GIF à 15 images par seconde, ou à 24 au maximum si vous choisissez cette **Fréquence d’images**."
     },
     {
       "text": "Chaque image contient au plus 256 couleurs : des bandes peuvent apparaître dans les dégradés."
@@ -58,7 +62,7 @@
     {
       "h2": "Garder un GIF léger",
       "paragraphs": [
-        "Le GIF compresse bien moins que le MP4, et Vidéo n’impose pas de limite de durée. Chaque seconde ajoute jusqu’à 15 images : ne marquez que les secondes nécessaires. Les images identiques sont stockées une seule fois, ce qui aide pour les captures et scènes fixes."
+        "Le GIF compresse bien moins que le MP4, et Vidéo n’impose pas de limite de durée. Chaque seconde ajoute le nombre d’images indiqué par la **Fréquence d’images**, soit 15 par défaut : ne marquez que les secondes nécessaires. Réduire la **Largeur** et la **Fréquence d’images** réduit aussi la taille du fichier. Les images consécutives identiques ne sont stockées qu’une fois, ce qui est utile pour les enregistrements d’écran et les scènes fixes."
       ]
     },
     {
@@ -72,6 +76,10 @@
     {
       "q": "Tous les navigateurs peuvent-ils créer des GIF ?",
       "a": "Oui, s’ils savent lire le MP4. Le GIF est écrit par un petit encodeur fourni avec GladOffice, pas par le navigateur : GIF animé est donc toujours proposé dans Enregistrer sous."
+    },
+    {
+      "q": "Puis-je créer le GIF en ligne de commande ?",
+      "a": "Oui, sur un ordinateur équipé de Chrome, Chromium ou Edge. La commande `gladoffice convert clip.mp4 --to gif` crée `clip.gif` à côté de la vidéo. Les options `--width`, `--fps`, `--start` et `--end` définissent la largeur, la fréquence d’images et l’extrait. La page de l’[application Vidéo](apps/video) indique leurs limites."
     }
   ],
   "related": [

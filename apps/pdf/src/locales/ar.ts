@@ -375,6 +375,9 @@ export default {
     'يزيل كل كائن نصي ومتجهي في تلك الصفحات حتى لا يمكن استرداد أي شيء، على حساب إمكانية البحث في النص.',
   'dialogs.applyRedactions.submit': 'تطبيق',
   'dialogs.applyRedactions.done': 'تم تطبيق {count} علامة حجب.',
+  // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
+  'dialogs.removeMetadata.signed':
+    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
   'dialogs.createId.title': 'هوية رقمية جديدة',
   'dialogs.createId.body': 'أنشئ شهادة موقّعة ذاتيًا واحفظها كملف .p12.',
   'dialogs.createId.name': 'الاسم',

@@ -120,11 +120,12 @@ describe('protect actions', () => {
     expect(await protectActions.sign({ pageIndex: 0, reason: 'ok' })).toBe(true);
     let st = documentStore.getState();
     expect(countSignatures(st.doc!)).toBe(1);
-    expect(protectActions.verify()[0]).toMatchObject({
+    expect((await protectActions.verifyDetailed())[0]).toMatchObject({
       intact: true,
       coversWholeDocument: true,
       signer: 'Store Signer',
     });
+    expect(signStore.getState().id).toBeNull();
     // Saving hands back the exact signed bytes.
     expect(await currentDocumentBytes()).toBe(st.file!.bytes);
 
@@ -153,6 +154,26 @@ describe('protect actions', () => {
       Buffer.from(result.file!.bytes.subarray(0, signed.length)).equals(Buffer.from(signed)),
     ).toBe(false);
     expect(toLatin1(result.file!.bytes).match(/%%EOF/g)).toHaveLength(1);
-    expect(protectActions.verify().every((signature) => !signature.intact)).toBe(true);
+    expect((await protectActions.verifyDetailed()).every((signature) => !signature.intact)).toBe(
+      true,
+    );
+  });
+
+  it('validate sees edits that are not saved yet', async () => {
+    await documentStore
+      .getState()
+      .openBytes({ name: 'signed-edit.pdf', bytes: await makeFixture('text') });
+    const { id } = await createSelfSignedId({ name: 'Edit Signer', password: 'x', days: 5 });
+    signStore.getState().setId(id);
+    expect(await protectActions.sign({ pageIndex: 0 })).toBe(true);
+    expect((await protectActions.verifyDetailed())[0]).toMatchObject({
+      coversWholeDocument: true,
+    });
+    const st = documentStore.getState();
+    st.doc!.m.FPDFPage_SetRotation(st.doc!.page(0), 1);
+    st.bump(0);
+    expect(documentStore.getState().synced).toBe(false);
+    const [report] = await protectActions.verifyDetailed();
+    expect(report!.intact && report!.coversWholeDocument).toBe(false);
   });
 });

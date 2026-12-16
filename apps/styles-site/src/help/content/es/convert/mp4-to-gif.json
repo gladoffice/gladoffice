@@ -1,6 +1,6 @@
 {
   "title": "Convertir MP4 a GIF gratis, sin subir archivos | GladOffice",
-  "description": "Crea un GIF animado desde parte de un MP4 en tu dispositivo. Hasta 480 px de ancho a 15 fotogramas por segundo, en bucle. Gratis, sin subidas ni marca de agua.",
+  "description": "Crea un GIF animado a partir de un fragmento de un MP4 en tu dispositivo. Elige de 240 a 720 px de ancho y de 10 a 24 fotogramas por segundo. Gratis, sin subidas ni marca de agua.",
   "h1": "Convertir MP4 a GIF",
   "lead": "Elige unos segundos de vídeo y conviértelos en un GIF en bucle para un chat, documento o informe de error.",
   "app": "video",
@@ -23,26 +23,30 @@
     },
     {
       "title": "Guarda como GIF",
-      "text": "Elige Archivo › Guardar como…, selecciona **GIF animado (.gif)** en Guardar como tipo y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como… y selecciona **GIF animado (.gif)** en Guardar como tipo."
+    },
+    {
+      "title": "Elige el ancho y la frecuencia de fotogramas",
+      "text": "El cuadro de diálogo **Guardar como GIF** te pide el **Ancho** (240, 360, 480 o 720 px) y la **Frecuencia de fotogramas** (10, 12, 15 o 24 fps). Los valores iniciales son 480 px y 15 fps. Pulsa **Guardar** y elige dónde guardar el archivo. **Cancelar** no guarda nada."
     }
   ],
   "kept": [
     {
-      "text": "Todos los momentos de la parte, un fotograma cada 1/15 de segundo."
+      "text": "Todos los momentos del fragmento: un fotograma cada 1/15 de segundo o al ritmo que marque la **Frecuencia de fotogramas** que elijas."
     },
     {
       "text": "Los tiempos: el GIF dura lo mismo que la parte."
     },
     {
-      "text": "Las proporciones de la imagen. Un vídeo de hasta 480 px de ancho conserva su tamaño."
+      "text": "Las proporciones de la imagen. Si el vídeo es más estrecho que el **Ancho** que elijas, conserva su tamaño: el GIF nunca se amplía."
     }
   ],
   "changes": [
     {
-      "text": "Un vídeo más ancho se reduce a 480 px: uno de 1920 × 1080 produce un GIF de 480 × 270."
+      "text": "Si el vídeo supera el **Ancho** que elijas, se reduce a ese ancho: con el valor por defecto de 480 px, uno de 1920 × 1080 produce un GIF de 480 × 270."
     },
     {
-      "text": "Un vídeo de 30 o 60 fotogramas por segundo pasa a 15."
+      "text": "Un vídeo de 30 o 60 fotogramas por segundo se convierte en un GIF de 15 fotogramas por segundo o de 24 como máximo si eliges esa **Frecuencia de fotogramas**."
     },
     {
       "text": "Cada fotograma tiene como máximo 256 colores, por lo que los degradados suaves pueden mostrar bandas."
@@ -58,7 +62,7 @@
     {
       "h2": "Mantén pequeño el GIF",
       "paragraphs": [
-        "Un GIF comprime mucho menos que un MP4 y Vídeo no fija límite de duración. Cada segundo añade hasta 15 fotogramas, así que marca solo los segundos necesarios. Los fotogramas que no cambian se guardan una vez, útil para grabaciones de pantalla y escenas fijas."
+        "Un GIF comprime mucho menos que un MP4 y Vídeo no fija límite de duración. Cada segundo añade tantos fotogramas como indique la **Frecuencia de fotogramas** (15 por defecto), así que marca solo los segundos necesarios. Reducir el **Ancho** y la **Frecuencia de fotogramas** también reduce el tamaño del archivo. Los fotogramas que no cambian se guardan una vez, lo que resulta útil para grabaciones de pantalla y escenas fijas."
       ]
     },
     {
@@ -72,6 +76,10 @@
     {
       "q": "¿Todos los navegadores crean GIF?",
       "a": "Sí, todos los que pueden reproducir el MP4. El GIF lo escribe un codificador pequeño incluido en GladOffice, no el navegador, así que GIF animado siempre aparece en Guardar como."
+    },
+    {
+      "q": "¿Puedo crear el GIF desde la línea de comandos?",
+      "a": "Sí, en un equipo con Chrome, Chromium o Edge. El comando `gladoffice convert clip.mp4 --to gif` crea `clip.gif` junto al vídeo. Las opciones `--width`, `--fps`, `--start` y `--end` determinan el ancho, la frecuencia de fotogramas y el fragmento. Sus límites figuran en la página de la [aplicación Vídeo](apps/video)."
     }
   ],
   "related": [

@@ -526,7 +526,8 @@ export function scheduleSession(): void {
   sessionTimer = window.setTimeout(() => void saveSession(), 250)
 }
 
-// Set once the reader has confirmed a reload, so the browser does not ask again.
+// Set once the reader has confirmed a reload and its recovery copies are written, so the
+// browser does not ask again for what those copies hold.
 let reloading = false
 
 /** Capture unsaved work before a reload the reader has confirmed. */
@@ -553,7 +554,9 @@ export function startWorkspace(): void {
     connect(tab)
   })
   window.addEventListener('beforeunload', (event) => {
-    if (!reloading && hasUnsavedWork()) {
+    // after a confirmed reload only an edit no recovery copy holds still asks: the page can
+    // stay editable while the reload waits (for the newest service worker)
+    if (reloading ? workspace.tabs.some(unsavedEdit) : hasUnsavedWork()) {
       event.preventDefault()
       event.returnValue = ''
     }

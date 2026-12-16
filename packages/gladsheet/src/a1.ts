@@ -1,23 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // A1 addresses: column letters and numbers, cell addresses, ranges of rows.
 
-/** 1 -> A, 27 -> AA */
-export function colLetters(n: number): string {
-  let s = ''
-  while (n > 0) {
-    const r = (n - 1) % 26
-    s = String.fromCharCode(65 + r) + s
-    n = Math.floor((n - 1) / 26)
-  }
-  return s
-}
+import { colNumber } from '@gladoffice/ooxml-repair/formula-shift'
 
-/** A -> 1, AA -> 27 (upper case letters) */
-export function colNumber(s: string): number {
-  let n = 0
-  for (const ch of s) n = n * 26 + ch.charCodeAt(0) - 64
-  return n
-}
+export { colLetters, colNumber } from '@gladoffice/ooxml-repair/formula-shift'
 
 const ADDR = /^([A-Z]{1,3})(\d+)$/
 

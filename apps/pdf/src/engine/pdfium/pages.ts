@@ -231,6 +231,27 @@ export function getPageBoxes(doc: PdfDocument, index: number): { media: Box; cro
   return { media, crop };
 }
 
+/**
+ * What the page shows, in user space: its crop box, inherited from the page tree when the
+ * page has none, clipped to the media box (FPDFPage_GetCropBox reads only the page's own).
+ */
+export function visibleBox(doc: PdfDocument, index: number): Box {
+  assertIndex(doc, index);
+  const m = doc.m;
+  const page = doc.page(index);
+  const box = withAlloc(m, 16, (ptr) =>
+    m.FPDF_GetPageBoundingBox(page, ptr)
+      ? {
+          left: readF32(m, ptr),
+          top: readF32(m, ptr + 4),
+          right: readF32(m, ptr + 8),
+          bottom: readF32(m, ptr + 12),
+        }
+      : null,
+  );
+  return box ?? getPageBoxes(doc, index).crop;
+}
+
 /** Set the crop box of pages (user-space coordinates, y up). */
 export function setCropBox(doc: PdfDocument, indices: number[], box: Box): void {
   if (box.right <= box.left || box.top <= box.bottom) {
