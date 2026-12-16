@@ -172,6 +172,7 @@ export async function pdfText(bytes: Uint8Array, opts: PdfTextOptions): Promise<
 }
 
 const FPDF_PAGEOBJ_IMAGE = 3
+const FPDF_PAGEOBJ_FORM = 5
 const FPDF_ANNOT_WIDGET = 20
 
 /** How many form field widgets and picture objects a page has. */
@@ -184,11 +185,23 @@ function pageContent(m: PdfiumModule, handle: number): { widgets: number; images
     if (m._FPDFAnnot_GetSubtype!(annot) === FPDF_ANNOT_WIDGET) widgets++
     m._FPDFPage_CloseAnnot!(annot)
   }
+  return { widgets, images: imagesIn(m, handle, false) }
+}
+
+/** The pictures of a page or a form XObject, also those inside its form XObjects (a scan an
+ * imposition tool placed in one is a scan too, as the editor's page-content.ts counts it). */
+function imagesIn(m: PdfiumModule, parent: number, form: boolean): number {
   let images = 0
-  const objects = m._FPDFPage_CountObjects(handle)
-  for (let i = 0; i < objects; i++)
-    if (m._FPDFPageObj_GetType(m._FPDFPage_GetObject(handle, i)) === FPDF_PAGEOBJ_IMAGE) images++
-  return { widgets, images }
+  const count = form
+    ? (m._FPDFFormObj_CountObjects?.(parent) ?? 0)
+    : m._FPDFPage_CountObjects(parent)
+  for (let i = 0; i < count; i++) {
+    const object = form ? m._FPDFFormObj_GetObject!(parent, i) : m._FPDFPage_GetObject(parent, i)
+    const type = m._FPDFPageObj_GetType(object)
+    if (type === FPDF_PAGEOBJ_IMAGE) images++
+    else if (type === FPDF_PAGEOBJ_FORM) images += imagesIn(m, object, true)
+  }
+  return images
 }
 
 function readPage(
@@ -308,9 +321,14 @@ export async function pdfLossWarnings(
       : []
   }
   const { pdfConversionLosses } = await import('@gladoffice/pdf/headless')
-  const { annotations, fields } = await pdfConversionLosses(bytes, password)
+  const { annotations, fields, choices } = await pdfConversionLosses(bytes, password)
   const types = Object.entries(annotations)
   const dropped = types.reduce((sum, [, count]) => sum + count, 0)
+  const said = [
+    fields &&
+      `${fields} form field(s) become plain text: their values stay, without their field names`,
+    choices && `${choices} dropdown or list field(s) are dropped with their chosen values`,
+  ].filter(Boolean)
   return [
     ...notes.map((message) => ({ code: 'conversion_note', message })),
     ...(dropped
@@ -321,14 +339,7 @@ export async function pdfLossWarnings(
           },
         ]
       : []),
-    ...(fields
-      ? [
-          {
-            code: 'form_fields_flattened',
-            message: `${fields} form field(s) become plain text: their values stay, without their field names`,
-          },
-        ]
-      : []),
+    ...(said.length ? [{ code: 'form_fields_flattened', message: said.join('; ') }] : []),
   ]
 }
 

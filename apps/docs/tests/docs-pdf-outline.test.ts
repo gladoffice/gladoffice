@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Docs PDF's bookmarks (docs/spec/docs-pdf-export.md, Bookmarks).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFRef } from 'pdf-lib'
-import { addOutline, outlineTree } from '../src/web/pdf-export/outline'
+import { addOutline, outlineTree, sheetHeadings } from '../src/web/pdf-export/outline'
 
 /** the outline's titles as nested [title, page index, children] from a saved PDF */
 async function readOutline(bytes: Uint8Array) {
@@ -57,5 +57,34 @@ describe('PDF bookmarks', () => {
     addOutline(pdf, [])
     expect(pdf.catalog.get(PDFName.of('Outlines'))).toBeUndefined()
     expect(outlineTree([])).toEqual([])
+  })
+
+  // docs/spec/docs-pdf-export.md, Markup: No Markup prints the final text, its bookmarks too
+  it('No Markup bookmarks leave out deleted heading text', () => {
+    const style = document.head.appendChild(document.createElement('style'))
+    style.textContent = '.rev-display-none .doc-del { display: none; }'
+    const sheet = document.body.appendChild(document.createElement('div'))
+    sheet.className = 'rev-display-none'
+    sheet.innerHTML =
+      '<div class="pv-content"><h1>Offer for <span class="doc-del">Acme Secret</span><span class="doc-ins">a client</span></h1><h2>Annual<br>Report</h2></div>'
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      bottom: 100,
+      left: 0,
+      right: 100,
+      height: 20,
+      width: 100,
+    } as DOMRect)
+    try {
+      expect(sheetHeadings(sheet).map((h) => h.title)).toEqual([
+        'Offer for a client',
+        // a line break (Shift+Enter) keeps the words apart
+        'Annual Report',
+      ])
+    } finally {
+      rect.mockRestore()
+      sheet.remove()
+      style.remove()
+    }
   })
 })

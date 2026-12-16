@@ -339,7 +339,7 @@ interface Found {
   size?: number
   /** a folder's entries by their case-folded name */
   children?: Map<string, Found>
-  /** a folder's dot-entries: counted and kept, never entered */
+  /** a folder's dot-entries and system files: counted and kept, never entered */
   dots?: number
   /** a file this save writes, or a folder it makes */
   planned?: boolean
@@ -424,7 +424,9 @@ async function survey(
 ): Promise<Found> {
   const node: Found = { name: folder.name, kind: 'directory', children: new Map(), dots: 0 }
   for (const entry of await folder.list(LISTED)) {
-    if (isDotName(entry.name)) {
+    // a system file anywhere (media/Thumbs.db) is skipped as the reader skips it: taken for an
+    // entry, the save removed it or refused it as bad media
+    if (isSkipped(entry.name)) {
       node.dots!++
       continue
     }

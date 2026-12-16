@@ -791,7 +791,9 @@ frozen at Alpha; a better name later is added as an alias
 `normalizeOps` in `packages/platform/src/op-alias.ts` (exported by `@gladoffice/platform/op-catalog`), that the CLI (every `*_apply`,
 `create_pptx` ops; `packages/cli/src/ops-input.ts`) and each editor's own apply (the in-app
 agent and `live_tab_execute`, which runs the tab's tool) call before validating, so an op is
-read the same way everywhere. `op-alias.ts` is bundled in the op catalogue's chunk
+read the same way everywhere; an editor that loads an op's code on use decides that by the
+canonical name too (`a first apply_ops with find_replace loads its code and runs`,
+`packages/docs-core/tests/more-ops-alias-load.test.ts`). `op-alias.ts` is bundled in the op catalogue's chunk
 (`opCatalog` in `apps/web/config/shared-helpers.ts`): every opening that loads one loads the
 other, and a chunk of its own was one request more for Code, Music and Audio (2026-11-20;
 acceptance: `the op aliases join the op catalogue's chunk`). It turns each op into its canonical form:

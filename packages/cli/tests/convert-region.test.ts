@@ -109,6 +109,26 @@ it('concurrent conversions keep their own regions', async () => {
   expect(fr).toMatch(/^09\/03\/2016;1\s234,50;mercredi 9 mars 2016$/)
 })
 
+it('a German CSV and a US HTML converted at once keep their own regions', async () => {
+  const dir = tempDir()
+  const source = join(dir, 'book.xlsx')
+  await workbook(source)
+  const convert = async (to: string, ...flags: string[]) => {
+    const out = join(dir, `out-${to}-${flags.length}.${to}`)
+    const r = await run(['convert', source, '--to', to, '--out', out, '--force', ...flags])
+    expect(r.code, r.stderr).toBe(0)
+    return readFileSync(out, 'utf8')
+  }
+  for (let round = 0; round < 3; round++) {
+    const [de, html] = await Promise.all([
+      convert('csv', '--formatted', '--region', 'DE'),
+      convert('html'),
+    ])
+    expect(de.slice(1).trim()).toBe('9.3.2016;1.234,50;"Mittwoch, 9. März 2016"')
+    expect(html).toContain('1,234.50')
+  }
+})
+
 it('convert --region reads a CSV as that region writes it', async () => {
   const dir = tempDir()
   const source = join(dir, 'de.csv')

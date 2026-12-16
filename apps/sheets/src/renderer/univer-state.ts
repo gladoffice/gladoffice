@@ -30,6 +30,16 @@ export type ActiveWorkbook = NonNullable<
 >
 export type UniverWorksheet = NonNullable<ReturnType<ActiveWorkbook['getActiveSheet']>>
 
+/** The sheet and range a command acts on, read when it is chosen (before its code loads). */
+export interface SheetTarget {
+  sheet: UniverWorksheet | undefined
+  range: ReturnType<ActiveWorkbook['getActiveRange']> | undefined
+}
+export function activeSheetTarget(runtime: UniverRuntime | null | undefined): SheetTarget {
+  const workbook = runtime?.univerAPI.getActiveWorkbook()
+  return { sheet: workbook?.getActiveSheet(), range: workbook?.getActiveRange() }
+}
+
 export interface ActiveCellEditor {
   isCellEditing(): boolean
   endEditingAsync(save?: boolean): Promise<boolean>

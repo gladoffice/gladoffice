@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { basename, dirname, join } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { PNG } from 'pngjs'
 import { flagBool, flagString } from '../args'
 import { pictureBrowser, type PictureBrowser } from '../formats/image-browser'
@@ -21,6 +21,7 @@ import {
   resolveInput,
   preflightWrite,
   resolveOutput,
+  sameFile,
   writeChecked,
   writeOutput,
 } from '../fs'
@@ -282,9 +283,17 @@ async function apply(
   // a name given twice in one batch (two N-ups) numbers its later files: -nup, -nup-2; names
   // compare in lower case for a case-insensitive volume
   const used = new Set<string>()
-  // the one PDF of a batch that changes nothing is the file --out names
+  // the one PDF of a batch that changes nothing is the file --out names, unless that is the
+  // input, which such a batch leaves alone (pdf-agent.md, Outputs): it goes beside it then
+  // the same file by another spelling too: a link, or another case on a case-insensitive volume
+  const input = absolutePath(path, ctx)
+  const isInput = (file: string) => resolve(file) === input || sameFile(file, input)
   const exact =
-    out !== undefined && !result.bytes && result.outputs.length === 1 && !result.outputs[0]!.ext
+    out !== undefined &&
+    !isInput(target) &&
+    !result.bytes &&
+    result.outputs.length === 1 &&
+    !result.outputs[0]!.ext
   const parts = result.outputs.map((o) => {
     const ext = o.ext ?? 'pdf'
     let suffix = o.suffix
@@ -292,6 +301,17 @@ async function apply(
     used.add(`${suffix}.${ext}`.toLowerCase())
     return { ...o, suffix, path: exact ? target : join(dirname(target), `${stem}${suffix}.${ext}`) }
   })
+  const over = parts.find((part) => isInput(part.path))
+  if (over)
+    throw new CliError(
+      EXIT.file,
+      `refusing to write over the file being read: ${over.path}`,
+      undefined,
+      {
+        reason: 'output_exists',
+        suggestion: 'choose another --out',
+      },
+    )
   const detail: Record<string, unknown> = {
     ops: ops.length,
     ...aliasedDetail(aliased),

@@ -288,6 +288,9 @@ export function createDocumentLifecycle(
     // awaited before the snapshot, which must be taken in the step that reads the document
     const { buildDocBytes } = await saving
     if (st.disposed || editor.isDestroyed || !context.doc) throw new Error(t('appDocsClosed'))
+    // typing in a text box during those waits is committed in the step that reads the
+    // document: otherwise the snapshot holds it and the bytes do not (shell.md, Save state)
+    window.dispatchEvent(new Event('ai-docs-commit-tables'))
     editor.view.dispatch(closeHistory(editor.state.tr))
     const snapshot = snapshotFor(context)
     options?.onSnapshot?.()

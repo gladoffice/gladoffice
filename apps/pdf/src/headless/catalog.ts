@@ -237,7 +237,7 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
     {
       tool: written(
         PDF_PAGES_EXTRACT_TOOL,
-        'Copy the listed pages, in the given order. For extract-only batches, `--out out/last.pdf` supplies the directory and stem. The actual file is `out/last-pages.pdf`; read its path from `detail.outputs[0].path`.',
+        'Copy the listed pages, in the given order. A batch whose only output is this one file writes it to `--out` exactly (never over the input: given the input, it goes beside it as `<name>-pages.pdf`); with other changes it goes beside the output as `<name>-pages.pdf`. Read its path from `output_path` or `detail.outputs[0].path`.',
       ),
       needs: ['copy'],
       group: 'page-files',

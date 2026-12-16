@@ -293,7 +293,12 @@ copies the browser's error`, `apps/web/tests/components/error-report-ui.test.ts`
   limit, so a slow but working connection shows the moving download bar, not a failure.
   A download that keeps dropping ends in the editor or in the failure panel. The
   converter gives up after 3 minutes without a progress report and shows Cancel
-  meanwhile (architecture.md, Heavy files on use).
+  meanwhile (architecture.md, Heavy files on use). A command whose code loads on use and
+  fails to load (offline before it was cached) replaces its "Exporting…" or "Printing…" with
+  the failure (`an HTML, EPUB or images export whose code fails to load says it failed`,
+  `apps/docs/tests/file-export-load-failure.test.ts`; Sheets' Page Layout, Print and Export
+  as PDF, `a Page Layout command, Print or Export as PDF whose code fails to load says why`,
+  `apps/sheets/tests/page-layout-load.test.ts`).
 - **Templates stop after 30 s without bytes.** The template JSON and its translation
   shard have a 30 s quiet limit, including a request that never sends headers. A failed
   translation keeps the original language, as usual. Each non-empty body chunk restarts
