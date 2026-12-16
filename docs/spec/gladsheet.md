@@ -316,6 +316,8 @@ current schema and one pinned to its version, each with its own address`,
 `near-relative formulas decode to the original text`,
 `both branches moving rows of one sheet is a review issue`,
 `a formula written against an older row layout is a review issue`,
+`a defined name written against an older row layout is a review issue naming it`,
+`a merged range written against an older row layout is a review issue naming it`,
 `a merge of value edits and a row insert raises no review issue`,
 `reviewed collapses the marks`, and the Info tests (`tests/info.test.ts`): `info round-trips
 every field and the xlsx holds what Excel can`, `an xlsx's core.xml metadata is lifted into info
@@ -357,7 +359,8 @@ opens with its notice, before the review notice` (`apps/sheets/tests/gladsheet-b
 shell side is in gladdoc.md, Acceptance).
 
 CLI: `the name is never taken from the file or folder name: renaming changes no byte`, `a
-gladsheet of a newer minor opens read-only: check warns and no write goes over it`,
+gladsheet of a newer minor opens read-only: check warns and no write goes over it`, `a packed
+gladsheet of a newer minor opens read-only: no write goes over the file`,
 `convert xlsx to gladsheet and back`, `convert to a gladsheet folder`, `sheet read and
 apply accept a gladsheet file and folder`, `gladsheet check names a conflict marker`,
 `gladsheet check reports a review issue and --reviewed clears it`,

@@ -472,7 +472,9 @@ themselves keep no stored result: the coordinator decision of 2026-12-05 stands 
 value in a cell's `<v>`), only the chart's own cache holds the numbers, which Excel refreshes
 on open. Tests (`packages/cli/tests/xlsx-chart-formulas.test.ts`): `addChart plots formulas
 saved without a result with the engine values`, `addChart over formulas set earlier in the
-same batch plots their results`.
+same batch plots their results`, `a batch that moves rows before the chart is refused, naming
+the cells`, `a workbook with array formulas is refused for a chart over formulas`, `a formula
+error in the range is refused, never plotted as 0`.
 
 ### A file's own tables, shapes and visuals
 
@@ -730,7 +732,9 @@ the boolean still means single`, `sheet apply lets a later boolean underline in 
 a double one single`, `sheet apply refuses cell protection over more than 10,000 cells`.
 - `packages/cli/tests/xlsx-cf-clear-range.test.ts › sheet apply clears only the conditional
 formats touching a range`, `sheet apply drops a rule of the same batch that a later ranged
-clear touches`, `sheet apply refuses a ranged clear before duplicateSheet of the same sheet`.
+clear touches`, `sheet apply refuses a ranged clear before duplicateSheet of the same sheet`,
+  `a ranged clear touching one range of a rule removes the rule with all its ranges`, `a ranged
+clear touching a rule with an x14 extension is refused and the file kept`.
 
 ## CSV output
 
