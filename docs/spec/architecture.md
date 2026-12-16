@@ -1249,7 +1249,9 @@ nor offers a reload`.
         content-named (`show.<hash>.html`, the hash of its markup and its headers, so a
         changed policy gets a new name; cached for a year: offline it comes from the
         browser's cache, in the desktop app from the binary), and is written into
-        `dist-usercontent/` beside `dist/` by the build.
+        `dist-usercontent/` beside `dist/` by the build, with `page-headers.json`, each page's
+        own `_headers` rule, which a deploy carrying the previous release's pages over adds back
+        (docs/deploy-cloudflare.md, step 6).
       - Each page's policy: `default-src 'none'`, its scripts by hash (plus `'unsafe-inline'`
         for `svg-run` and `embed`, `https:` for `embed`, `'unsafe-eval'` for `lottie` only,
         `blob:` and `data:` for `present`, `data:` for `code`),
@@ -2127,8 +2129,10 @@ the picture site`, `a picture's name gives its picture site`).
     A group whose pack is not published yet is **optional** (`tools/packs/optional.mjs`):
     `assets:fetch` skips its pack with one line (exit code 0; `--from <dir>` takes a local
     copy, `--group <g>` fetches only the named groups), `assets:status` lists its missing
-    files apart, and the build warns instead of refusing. `models` is optional until the
-    owner uploads its pack.
+    files apart, and the build warns instead of refusing. Only a pack its source does not
+    have (404, no release asset, no local file) is skipped so; a failed or damaged download
+    stops the fetch, so a release build never ships without a pack it pins. `models` is
+    optional until the owner uploads its pack.
   - The SVG asset library (`apps/svg/library/`, written by `tools/svg-assets/import.mjs`;
     svg-asset-library.md, 14) is a fourth packed folder, group `svg-library`, served in the
     template files' `svg/library/`. It is optional until its first pack is published.
