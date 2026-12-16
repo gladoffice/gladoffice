@@ -5,7 +5,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { zipSync } from 'fflate'
@@ -16,10 +24,12 @@ import {
   pptxSlideParts,
   problemKind,
   structure,
+  xlsxCalcChainPart,
   xlsxSheetPart,
 } from '../checks.mjs'
-import { sample } from '../run.mjs'
+import { engineBuild, resumeConflict, sample, selectionOf } from '../run.mjs'
 import { compareRuns, readRecords, summarize } from '../report.mjs'
+import { keepSaved } from '../workers/worker-loop.mjs'
 
 const enc = new TextEncoder()
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
@@ -182,6 +192,109 @@ test('a sample is seeded and sorted; problem kinds group their messages', () => 
   )
 })
 
+test('a file the branch no longer opens is a new problem, not a fix', () => {
+  const opened = { file: 'b', status: 'opened', unchanged: ['part lost: x'], edits: {} }
+  const refused = { file: 'b', status: 'refused', reason: 'not a zip' }
+  const worse = compareRuns([opened], [refused])
+  assert.deepEqual(
+    [worse.added.map((r) => r.class), worse.fixed],
+    [['status | refused: not a zip'], []],
+  )
+  const better = compareRuns([refused], [opened])
+  assert.deepEqual(
+    [better.added.map((r) => r.class), better.fixed.map((r) => r.class)],
+    [['unedited | part lost: x'], ['status | refused: not a zip']],
+  )
+  const crashed = compareRuns([opened], [{ file: 'b', status: 'timeout', error: 'timeout' }])
+  assert.deepEqual(
+    [crashed.added.map((r) => r.class), crashed.fixed],
+    [['run | timeout: timeout'], []],
+  )
+})
+
+test('a resumed run refuses another file selection', () => {
+  const meta = { sha: 'a', harness: 'h', format: 'docx', selection: selectionOf(['x', 'y']) }
+  assert.equal(resumeConflict(null, meta), undefined)
+  assert.equal(resumeConflict({ ...meta }, meta), undefined)
+  assert.equal(resumeConflict({ ...meta, selection: selectionOf(['x']) }, meta), 'selection')
+  assert.equal(resumeConflict({ ...meta, format: 'xlsx' }, meta), 'format')
+})
+
+test('the workbook engine build is stale when an engine source is newer', () => {
+  const repo = mkdtempSync(join(tmpdir(), 'roundtrip-engine-'))
+  try {
+    spawnSync('git', ['init', '-q', repo])
+    for (const dir of [
+      'apps/sheets/native',
+      'packages/xlsx-wasm/vendor/x',
+      'packages/xlsx-wasm/generated',
+    ])
+      mkdirSync(join(repo, dir), { recursive: true })
+    writeFileSync(join(repo, 'apps/sheets/native/lib.rs'), '')
+    writeFileSync(join(repo, 'packages/xlsx-wasm/vendor/x/lib.rs'), '')
+    spawnSync('git', ['-C', repo, 'add', '.'])
+    assert.equal(engineBuild(repo).built, 0)
+    const wasm = join(repo, 'packages/xlsx-wasm/generated/gladoffice_xlsx_wasm_bg.wasm')
+    writeFileSync(wasm, '')
+    const old = new Date(Date.now() - 60_000)
+    utimesSync(join(repo, 'apps/sheets/native/lib.rs'), old, old)
+    utimesSync(join(repo, 'packages/xlsx-wasm/vendor/x/lib.rs'), old, old)
+    let b = engineBuild(repo)
+    assert.ok(b.built >= b.changed, JSON.stringify(b))
+    // a checkout that changes a vendored engine file after the build
+    utimesSync(
+      join(repo, 'packages/xlsx-wasm/vendor/x/lib.rs'),
+      new Date(),
+      new Date(Date.now() + 60_000),
+    )
+    b = engineBuild(repo)
+    assert.ok(b.built < b.changed, JSON.stringify(b))
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test('the calculation chain is the part the workbook relationship names', () => {
+  const rels = (
+    target,
+    type = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/calcChain',
+  ) => ({
+    'xl/_rels/workbook.xml.rels': enc.encode(
+      `<Relationships><Relationship Id="rId9" Type='${type}' Target="${target}"/></Relationships>`,
+    ),
+  })
+  assert.equal(xlsxCalcChainPart(rels('calcChain.xml')), 'xl/calcChain.xml')
+  assert.equal(xlsxCalcChainPart(rels('/xl/Calc/CHAIN.xml')), 'xl/Calc/CHAIN.xml')
+  assert.equal(
+    xlsxCalcChainPart(
+      rels('c.xml', 'http://purl.oclc.org/ooxml/officeDocument/relationships/calcChain'),
+    ),
+    'xl/c.xml',
+  )
+  assert.equal(xlsxCalcChainPart(rels('calcChain.xml', 'urn:x/myCalcChain')), undefined)
+  assert.equal(xlsxCalcChainPart({}), undefined)
+})
+
+test('kept saves of two files with one name do not overwrite each other', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'roundtrip-keep-'))
+  const before = process.env.RT_KEEP
+  process.env.RT_KEEP = dir
+  try {
+    keepSaved('/a/book.docx', 'unedited', enc.encode('1'), ['p'])
+    keepSaved('/b/book.docx', 'unedited', enc.encode('2'), ['p'])
+    const names = readdirSync(dir)
+    assert.equal(names.length, 2)
+    assert.ok(
+      names.every((n) => n.endsWith('book.docx.unedited.docx')),
+      names.join(),
+    )
+  } finally {
+    if (before === undefined) delete process.env.RT_KEEP
+    else process.env.RT_KEEP = before
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test(
   'a Word file round-trips through the Docs code and a broken file is refused',
   { timeout: 300_000 },
@@ -192,8 +305,18 @@ test(
       const bad = join(dir, 'bad.docx')
       writeFileSync(good, docxBytes(BODY))
       writeFileSync(bad, 'not a zip')
-      const list = join(dir, 'files.txt')
-      writeFileSync(list, `${good}\n${bad}\n`)
+      // an encrypted package is an OLE compound file with an EncryptionInfo stream
+      const locked = join(dir, 'locked.docx')
+      writeFileSync(
+        locked,
+        Buffer.concat([
+          Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]),
+          Buffer.alloc(504),
+          Buffer.from('EncryptionInfo', 'utf16le'),
+        ]),
+      )
+      // relative to the caller's folder, not the worker's
+      writeFileSync(join(dir, 'files.txt'), 'good.docx\nbad.docx\nlocked.docx\n')
       const out = join(dir, 'out')
       const r = spawnSync(
         process.execPath,
@@ -202,19 +325,22 @@ test(
           '--format',
           'docx',
           '--files',
-          list,
+          'files.txt',
           '--out',
           out,
           '--min-free-gb',
           '0',
           '--max-load',
           '1000',
+          '--ignore-quiet',
+          '1',
         ],
-        { encoding: 'utf8' },
+        { cwd: dir, encoding: 'utf8', timeout: 280_000 },
       )
       assert.equal(r.status, 0, r.stderr + r.stdout)
       const records = Object.fromEntries(readRecords(out).map((rec) => [rec.file, rec]))
       assert.equal(records[bad].status, 'refused')
+      assert.equal(records[locked].reason, 'password-protected')
       const rec = records[good]
       assert.equal(rec.status, 'opened', JSON.stringify(rec))
       assert.deepEqual(rec.unchanged, [])

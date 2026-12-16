@@ -9,8 +9,9 @@ import { readFileSync } from 'node:fs'
 import { describe, it, vi } from 'vitest'
 import { unzipSync } from 'fflate'
 import { compare, mainPart, textOf } from '../../../../apps/docs/tests/helpers/corpus-compare'
+import { CorpusTimeout } from '../../../corpus/corpus.mjs'
 import { normalizeParts, packageCheck } from '../../checks.mjs'
-import { keepSaved, runList, timed } from '../worker-loop.mjs'
+import { keepSaved, passwordProtected, runList, timed } from '../worker-loop.mjs'
 
 const repo = process.env.RT_REPO ?? ''
 
@@ -104,12 +105,14 @@ function inside(xml: string, marker: string, name: string): boolean {
 async function roundTrip(mods: Mods, file: string) {
   const { engine, convert, extensions, large, Editor, fields } = mods
   const bytes = new Uint8Array(readFileSync(file))
+  if (passwordProtected(bytes)) return { status: 'refused', reason: 'password-protected' }
   let original: Record<string, Uint8Array>
   let parsed: Any
   try {
     original = normalizeParts(unzipSync(bytes))
     parsed = await timed(engine.parseDocx(bytes))
   } catch (error) {
+    if (error instanceof CorpusTimeout) throw error
     return { status: 'refused', reason: String((error as Error)?.message ?? error) }
   }
   const main = mainPart(original)

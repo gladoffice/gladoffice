@@ -8,6 +8,7 @@
  *   node tools/roundtrip/run.mjs --format docx|xlsx|pptx [--run <name>] [--repo <checkout>]
  *     [--sample <n> --seed <s>] [--jobs <n>] [--chunk <files>] [--file-ms <ms>]
  *     [--mem-mb <MB>] [--files <list>] [--dirs <dir,dir>] [--out <folder>] [--keep 1]
+ *     [--max-load <n>] [--min-free-gb <GB>] [--ignore-quiet 1]
  *
  * --keep 1 writes every save with problems to <run>/saved/ to look at.
  *
@@ -17,6 +18,7 @@
  * files it has.
  */
 import { spawn, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import {
   appendFileSync,
   existsSync,
@@ -37,8 +39,12 @@ import {
 import { writeSummary } from './report.mjs'
 
 const HERE = import.meta.dirname
-/** The sources of the xlsx WebAssembly engine (packages/xlsx-wasm/README.md). */
-const ENGINE_SOURCES = ['apps/sheets/native', 'packages/xlsx-wasm/rust']
+/** The sources of the xlsx WebAssembly engine (packages/xlsx-wasm/rust/Cargo.toml). */
+const ENGINE_SOURCES = [
+  'apps/sheets/native',
+  'packages/xlsx-wasm/rust',
+  'packages/xlsx-wasm/vendor',
+]
 const OWN_REPO = resolve(HERE, '../..')
 
 export const FORMATS = {
@@ -95,6 +101,32 @@ function git(repo, ...cmd) {
   return r.status === 0 ? r.stdout.trim() : ''
 }
 
+export const selectionOf = (files) =>
+  createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 16)
+
+/** The run.json key a resumed run differs in, if any: its results would mix. */
+export function resumeConflict(previous, meta) {
+  return ['sha', 'harness', 'format', 'selection'].find(
+    (key) => previous?.[key] && previous[key] !== meta[key],
+  )
+}
+
+/**
+ * The checkout's WebAssembly engine build (git-ignored) and the newest mtime of its tracked
+ * sources. The build carries no record of its sources, and a commit time says nothing about
+ * when a checkout wrote the files; git gives every file a checkout or merge changes the
+ * current time, so a source newer than the build means the build is older than it.
+ */
+export function engineBuild(repo) {
+  const wasm = join(repo, 'packages/xlsx-wasm/generated/gladoffice_xlsx_wasm_bg.wasm')
+  const built = existsSync(wasm) ? statSync(wasm).mtimeMs : 0
+  let changed = 0
+  for (const file of git(repo, 'ls-files', '-z', '--', ...ENGINE_SOURCES).split('\0'))
+    if (file && existsSync(join(repo, file)))
+      changed = Math.max(changed, statSync(join(repo, file)).mtimeMs)
+  return { wasm, built, changed }
+}
+
 /** Results recorded so far, by file. */
 function readResults(out) {
   const done = new Map()
@@ -148,7 +180,7 @@ async function waitForRoom(args) {
   const quiet = join(mainCheckoutParent(), 'tmp', 'quiet.flag')
   for (;;) {
     const busy =
-      existsSync(quiet) ||
+      (!args.ignoreQuiet && existsSync(quiet)) ||
       loadavg()[0] >= (args.maxLoad ?? 25) ||
       memAvailableGb() < (args.minFreeGb ?? 15)
     if (!busy) return
@@ -176,39 +208,37 @@ function runWorker(args, spec, out, job, files) {
   writeFileSync(progress, '')
   const tmp = join(out, 'tmp')
   mkdirSync(tmp, { recursive: true })
-  const child = spawn(
-    'nice',
-    [
-      '-n',
-      '10',
-      process.execPath,
-      join(OWN_REPO, 'node_modules/vitest/vitest.mjs'),
-      'run',
-      '--config',
-      join(HERE, 'workers/vitest.config.mjs'),
-      '--dir',
-      join(HERE, 'workers'),
-      spec.worker,
-      '--maxWorkers=1',
-      '--reporter=dot',
-    ],
-    {
-      cwd: join(args.repo, spec.app),
-      detached: true,
-      stdio: ['ignore', 'pipe', 'pipe'],
-      env: {
-        ...process.env,
-        RT_REPO: args.repo,
-        RT_APP: spec.app,
-        RT_LIST: list,
-        RT_OUT: join(out, `results.${job}.jsonl`),
-        RT_PROGRESS: progress,
-        TMPDIR: tmp,
-        NODE_OPTIONS: `--max-old-space-size=${args.memMb} --expose-gc`,
-        ...(args.keep ? { RT_KEEP: join(out, 'saved') } : {}),
-      },
+  const vitest = [
+    process.execPath,
+    join(OWN_REPO, 'node_modules/vitest/vitest.mjs'),
+    'run',
+    '--config',
+    join(HERE, 'workers/vitest.config.mjs'),
+    '--dir',
+    join(HERE, 'workers'),
+    spec.worker,
+    '--maxWorkers=1',
+    '--reporter=dot',
+  ]
+  const [command, ...commandArgs] =
+    process.platform === 'win32' ? vitest : ['nice', '-n', '10', ...vitest]
+  const child = spawn(command, commandArgs, {
+    cwd: join(args.repo, spec.app),
+    detached: true,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: {
+      ...process.env,
+      // the workers import by `${RT_REPO}/…`: a module id Vite reads on Windows too
+      RT_REPO: args.repo.replaceAll('\\', '/'),
+      RT_APP: spec.app,
+      RT_LIST: list,
+      RT_OUT: join(out, `results.${job}.jsonl`),
+      RT_PROGRESS: progress,
+      TMPDIR: tmp,
+      NODE_OPTIONS: `--max-old-space-size=${args.memMb} --expose-gc`,
+      ...(args.keep ? { RT_KEEP: join(out, 'saved') } : {}),
     },
-  )
+  })
   children.add(child.pid)
   let tail = ''
   const keep = (data) => {
@@ -275,9 +305,12 @@ async function main() {
   args.repo = resolve(args.repo ?? OWN_REPO)
   const corpus = join(mainCheckoutParent(), OFFICE_CORPUS)
   const dirs = args.dirs ? String(args.dirs).split(',') : spec.dirs.map((d) => join(corpus, d))
-  let files = args.files
-    ? readFileSync(args.files, 'utf8').split('\n').filter(Boolean)
-    : corpusFiles(spec.pattern, dirs)
+  // the workers run in the app's folder: every path against the caller's
+  let files = (
+    args.files
+      ? readFileSync(args.files, 'utf8').split('\n').filter(Boolean)
+      : corpusFiles(spec.pattern, dirs)
+  ).map((file) => resolve(file))
   if (args.sample) files = sample(files, args.sample, args.seed)
   const run =
     args.run ?? `${args.format}-${new Date().toISOString().slice(0, 16).replace(/:/g, '')}`
@@ -293,6 +326,7 @@ async function main() {
     // without xmllint the well-formedness checks pass silently (README: xmllint)
     xmllint: xmllintAvailable(),
     files: files.length,
+    selection: selectionOf(files),
     sample: args.sample ?? null,
     seed: args.sample ? args.seed : null,
     started: new Date().toISOString(),
@@ -300,31 +334,25 @@ async function main() {
   if (!meta.xmllint)
     console.warn('no xmllint on PATH: changed parts are not checked for well-formedness')
   if (args.format === 'xlsx') {
-    // the engine is the checkout's own WebAssembly build (git-ignored): it must be newer
-    // than the checkout's last engine commit, or the run checks an older engine
-    const wasm = join(args.repo, 'packages/xlsx-wasm/generated/gladoffice_xlsx_wasm_bg.wasm')
-    const built = existsSync(wasm) ? statSync(wasm).mtimeMs : 0
-    const changed =
-      Number(git(args.repo, 'log', '-1', '--format=%ct', '--', ...ENGINE_SOURCES)) * 1000
+    const { wasm, built, changed } = engineBuild(args.repo)
     meta.wasmBuilt = built ? new Date(built).toISOString() : null
     meta.engineChanged = new Date(changed).toISOString()
     if (built < changed) {
       console.error(
-        `${wasm} is older than the last engine commit (${meta.engineChanged}): run \`bun run --filter @gladoffice/xlsx-wasm build\` in ${args.repo}`,
+        `${wasm} is older than the engine sources (${meta.engineChanged}): run \`bun run --filter @gladoffice/xlsx-wasm build\` in ${args.repo}`,
       )
       process.exit(1)
     }
   }
   const metaFile = join(out, 'run.json')
   const previous = existsSync(metaFile) ? JSON.parse(readFileSync(metaFile, 'utf8')) : null
-  // a resumed run mixes results: only with the same checked code and the same harness
-  for (const key of ['sha', 'harness'])
-    if (previous?.[key] && previous[key] !== meta[key]) {
-      console.error(
-        `run ${run} was started with ${key} ${previous[key]}, now ${meta[key]}: start a new --run`,
-      )
-      process.exit(1)
-    }
+  const conflict = resumeConflict(previous, meta)
+  if (conflict) {
+    console.error(
+      `run ${run} was started with ${conflict} ${previous[conflict]}, now ${meta[conflict]}: start a new --run`,
+    )
+    process.exit(1)
+  }
   writeFileSync(
     metaFile,
     JSON.stringify({ ...previous, ...meta, started: previous?.started ?? meta.started }, null, 2),

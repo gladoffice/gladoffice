@@ -8,8 +8,9 @@
  *                the file a hang or a crash of the whole process stopped on
  *   RT_OP_MS     the time limit of one open or save (default 120 s)
  *   RT_KEEP      when set, a folder: a save with problems is written there to look at
- *                (`<file name>.<phase>.<ext>`; never inside the repository)
+ *                (`<path hash>-<file name>.<phase>.<ext>`; never inside the repository)
  */
+import { createHash } from 'node:crypto'
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { CorpusTimeout, stackTop, withTimeout } from '../../corpus/corpus.mjs'
@@ -22,7 +23,16 @@ export function keepSaved(file, phase, bytes, problems) {
   mkdirSync(process.env.RT_KEEP, { recursive: true })
   const name = basename(file)
   const ext = name.slice(name.lastIndexOf('.'))
-  writeFileSync(join(process.env.RT_KEEP, `${name}.${phase}${ext}`), bytes)
+  const hash = createHash('sha256').update(file).digest('hex').slice(0, 8)
+  writeFileSync(join(process.env.RT_KEEP, `${hash}-${name}.${phase}${ext}`), bytes)
+}
+
+const OLE = [0xd0, 0xcf, 0x11, 0xe0]
+const ENCRYPTION_INFO = Buffer.from('EncryptionInfo', 'utf16le')
+
+/** An encrypted Office package: an OLE compound file with an EncryptionInfo stream. */
+export function passwordProtected(bytes) {
+  return OLE.every((b, i) => bytes[i] === b) && Buffer.from(bytes).includes(ENCRYPTION_INFO)
 }
 
 /** One open or save, bounded by RT_OP_MS. */

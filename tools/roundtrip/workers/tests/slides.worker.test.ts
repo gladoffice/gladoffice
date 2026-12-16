@@ -8,7 +8,7 @@ import { describe, it } from 'vitest'
 import { unzipSync } from 'fflate'
 import { digest } from '../../../../packages/pptx-artboard/tests/helpers/corpus-digest'
 import { normalizeParts, packageCheck, pptxSlideParts } from '../../checks.mjs'
-import { keepSaved, runList, timed } from '../worker-loop.mjs'
+import { keepSaved, passwordProtected, runList, timed } from '../worker-loop.mjs'
 
 const repo = process.env.RT_REPO ?? ''
 const MARKER = 'QZXV'
@@ -47,6 +47,37 @@ function findText(doc: Any): { page: number; el: Any; grouped: boolean } | null 
   return null
 }
 
+/** The shape ids (`p:cNvPr id`) of the slide's SmartArt frames. */
+function diagramFrameIds(xml: string): Set<number> {
+  const ids = new Set<number>()
+  for (const [frame] of xml.matchAll(
+    /<(?:[\w.-]+:)?graphicFrame\b[\s\S]*?<\/(?:[\w.-]+:)?graphicFrame>/g,
+  ))
+    if (/dgm:relIds\b/.test(frame)) {
+      const id = /<(?:[\w.-]+:)?cNvPr\b[^>]*\bid=["'](\d+)["']/.exec(frame)?.[1]
+      if (id) ids.add(Number(id))
+    }
+  return ids
+}
+
+/** The shape ids of the groups the edited box is in, outermost first (PptxSource). */
+function editedShapeIds(doc: Any, source: Any, target: { page: number; el: Any }): number[] {
+  const page = doc.pages[target.page]
+  const from = source.pages[page.id]
+  const path = (els: Any[]): Any[] | null => {
+    for (const el of els) {
+      if (el === target.el) return []
+      const inner = el.type === 'group' ? path(el.children) : null
+      if (inner) return [el, ...inner]
+    }
+    return null
+  }
+  return (path(page.elements) ?? []).flatMap((el, i) => {
+    const ids = i === 0 ? from?.elements[el.id] : from?.children?.[el.id]
+    return Array.isArray(ids) ? ids : []
+  })
+}
+
 /** Types `text` at the start of the box, as replaceRange(el, 0, 0, text) does: into its first run. */
 function typeAtStart(el: Any, text: string) {
   el.text = text + el.text
@@ -56,6 +87,7 @@ function typeAtStart(el: Any, text: string) {
 
 async function roundTrip(pptx: Any, file: string) {
   const bytes = new Uint8Array(readFileSync(file))
+  if (passwordProtected(bytes)) return { status: 'refused', reason: 'password-protected' }
   let opened: Any
   try {
     opened = await timed(pptx.importPptx(bytes))
@@ -93,12 +125,12 @@ async function roundTrip(pptx: Any, file: string) {
     if (out) {
       const saved = normalizeParts(unzipSync(out))
       const part = pptxSlideParts(original)[target.page]
-      // A grouped box on a slide with SmartArt and no box of its own is the diagram's
-      // text: the edited diagram saves as its shapes, like PowerPoint's Convert to Shapes
-      // (pptx-mapping.md, SmartArt), so its diagram parts and frame go.
+      // An edited diagram saves as its shapes, like PowerPoint's Convert to Shapes
+      // (pptx-mapping.md, SmartArt), so its diagram parts and frame go; an unchanged
+      // diagram beside the edit stays.
+      const diagrams = diagramFrameIds(new TextDecoder().decode(original[part] ?? new Uint8Array()))
       const smartArt =
-        target.grouped &&
-        /dgm:relIds\b/.test(new TextDecoder().decode(original[part] ?? new Uint8Array()))
+        target.grouped && editedShapeIds(doc, source, target).some((id) => diagrams.has(id))
       const SMARTART_GONE =
         /^(part lost: ppt\/diagrams\/|count changed: slides p:(graphicFrame|sp) |untouched part rewritten: \[Content_Types\]\.xml$)/
       edited = packageCheck('pptx', original, saved, { edited: new Set(part ? [part] : []) })

@@ -22,19 +22,22 @@ node tools/roundtrip/report.mjs ../tmp/roundtrip/pptx-<branch> --against ../tmp/
 
 ## What runs
 
-| Format                 | Worker (`workers/tests/`)                                      | Open and save                                                                                        | Edits                                                                                                        |
-| ---------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| docx, docm, dotx, dotm | `docs.worker.test.ts` under `apps/docs`' Vitest config (jsdom) | `parseDocx`, `blocksToPmDoc` into a Tiptap editor, `pmDocToSavePlan`, `saveDocx`, the field checks   | a word typed into the first paragraph with text; into a table cell; into a content control (inline or block) |
-| xlsx, xlsm, xltx, xltm | `sheets.worker.test.ts` under `apps/sheets`' config            | the WebAssembly engine in a worker thread, the browser's save plan (`tests/helpers/browser-save.ts`) | one constant cell of the first worksheet                                                                     |
-| pptx, pptm, potx, potm | `slides.worker.test.ts` under `packages/pptx-artboard`' config | `importPptx`, `savePptxOnto`                                                                         | a word typed at the start of the first text box with text                                                    |
+| Format                 | Worker (`workers/tests/`)                                      | Open and save                                                                                                                                                                                                | Edits                                                                                                        |
+| ---------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| docx, docm, dotx, dotm | `docs.worker.test.ts` under `apps/docs`' Vitest config (jsdom) | `parseDocx`, `blocksToPmDoc` into a Tiptap editor, `pmDocToSavePlan`, `saveDocx`, the field checks                                                                                                           | a word typed into the first paragraph with text; into a table cell; into a content control (inline or block) |
+| xlsx, xlsm, xltx, xltm | `sheets.worker.test.ts` under `apps/sheets`' config            | the WebAssembly engine in a worker thread, the browser's save plan (`tests/helpers/browser-save.ts`) and its last pass that removes cached formula results after a value edit (`src/web/formula-results.ts`) | one constant cell of the first worksheet                                                                     |
+| pptx, pptm, potx, potm | `slides.worker.test.ts` under `packages/pptx-artboard`' config | `importPptx`, `savePptxOnto`                                                                                                                                                                                 | a word typed at the start of the first text box with text                                                    |
 
 The workbook engine is the checked checkout's own WebAssembly build, which git does not
 hold: `run.mjs --format xlsx` refuses to start when
-`packages/xlsx-wasm/generated/` is older than that checkout's last engine commit (build it
+`packages/xlsx-wasm/generated/` is older than any of the engine's tracked sources in that
+checkout (`apps/sheets/native`, `packages/xlsx-wasm/{rust,vendor}`; a checkout or merge gives
+the files it changes the current time; build it
 with `bun run --filter @gladoffice/xlsx-wasm build`, under `../tmp/heavy.sh`).
 
 Each edit starts from the file as opened. A file the reader refuses is recorded as
-`refused` with its reason and gets no save.
+`refused` with its reason and gets no save; an encrypted package (an OLE compound file
+with an `EncryptionInfo` stream) is refused as `password-protected`, counted apart.
 
 ## Checks
 
@@ -63,13 +66,15 @@ Every save (`checks.mjs`, plus `apps/docs/tests/helpers/corpus-compare.ts` and
 
 `run.mjs` lists the corpus (`../fixtures-local/office-corpus/{docx,xlsx,sources}` beside the
 main checkout, or `--dirs`, or `--files <list>`), takes a seeded sample when asked, and runs
-chunks of files (`--chunk`, default 100) in `--jobs` worker processes under `nice`. A file
+chunks of files (`--chunk`, default 100) in `--jobs` worker processes (under `nice`, except on Windows). Relative paths in
+`--dirs` and `--files` are taken from the folder `run.mjs` was started in. A file
 gets `--file-ms` (default 300 s) before its worker is killed and the file recorded as
 `timeout`; a worker over 1.5 × `--mem-mb` resident (V8 heap cap `--mem-mb`, default 6144)
 is killed and the file recorded as `oom`; a worker that dies records its file as `crash`.
 The rest of the chunk then runs in a fresh worker. One open or save inside a file has
 `RT_OP_MS` (default 120 s). New chunks wait while `../tmp/quiet.flag` exists, the load is
-25 or more, or less than 15 GB of memory is free (`--max-load`, `--min-free-gb`).
+25 or more, or less than 15 GB of memory is free (`--max-load`, `--min-free-gb`,
+`--ignore-quiet 1`).
 
 ## Output
 
@@ -78,10 +83,11 @@ sample and seed, wall time), `results.<job>.jsonl` (one line per file: status, t
 problems of the unedited save and of each edit, `null` for an edit with no place to go),
 `summary.json` and `summary.md` (outcomes, phases, failure kinds by file count, the top
 classes with an example each, the 20 worst examples, timings). A run started again with
-the same `--run` resumes after the files it has, and refuses to when the checked commit or
-the harness commit changed (start a new `--run` then). Problems name parts and elements, never
+the same `--run` resumes after the files it has, and refuses to when the checked commit, the
+harness commit, the format or the file selection (`--files`, `--dirs`, `--sample`, `--seed`)
+changed (start a new `--run` then). Problems name parts and elements, never
 document content; corpus files are never copied. With `--keep 1` every save with problems
-is written to `<run>/saved/<file name>.<phase>.<ext>` to open and compare (outside git).
+is written to `<run>/saved/<path hash>-<file name>.<phase>.<ext>` to open and compare (outside git).
 
 ## Tests
 

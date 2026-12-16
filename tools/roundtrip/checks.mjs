@@ -250,6 +250,19 @@ export function xlsxSheetPart(parts, name) {
   return undefined
 }
 
+const CALC_CHAIN =
+  /^http:\/\/(schemas\.openxmlformats\.org\/officeDocument\/2006|purl\.oclc\.org\/ooxml\/officeDocument)\/relationships\/calcChain$/
+
+/** The calculation chain: the part the workbook's calcChain relationship names (spreadsheet.md). */
+export function xlsxCalcChainPart(parts) {
+  const rels = text(parts['xl/_rels/workbook.xml.rels']).replace(/<!--[\s\S]*?-->/g, '')
+  for (const r of rels.matchAll(RELATIONSHIP)) {
+    const attr = (name) => new RegExp(`\\b${name}=(["'])(.*?)\\1`).exec(r[0])?.[2] ?? ''
+    if (CALC_CHAIN.test(attr('Type'))) return resolvePart('xl/', attr('Target'))
+  }
+  return undefined
+}
+
 /** A relationship target against its owner's folder (`xl/`, `ppt/`). */
 function resolvePart(folder, target) {
   if (target.startsWith('/')) return target.slice(1)
