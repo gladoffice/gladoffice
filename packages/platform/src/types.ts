@@ -616,6 +616,8 @@ export interface SaveResult {
   persistedLocally: boolean
   /** The save picker failed to open, so the file was downloaded (docs/spec/shell.md, Saving). */
   pickerFailed?: true
+  /** The user picked where it went (Save As, or a Save with no file to write yet). */
+  picked?: true
 }
 /** How an export went: `picker-failed` is a download after the save picker failed to open. */
 export type ExportMethod = SaveResult['method'] | 'picker-failed'

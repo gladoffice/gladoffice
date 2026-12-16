@@ -460,21 +460,31 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       )
     }
     let pickerFailed = false
+    // the user chose where this save goes (Save As, or a Save with no file to write yet)
+    let picked = false
     const pick = async () => {
-      const picked = await selectTarget()
-      pickerFailed = !picked
-      return picked
+      const target = await selectTarget()
+      pickerFailed = !target
+      picked = !!target
+      return target
     }
     // A new file or Save As must open the picker before any asynchronous storage access.
     if (saveOptions.saveAs && saveOptions.folder) {
       saveOptions.onPick?.()
       handle = await chooseFolder(input)
+      picked = true
     } else if (saveOptions.saveAs && picker) {
       handle = await pick()
     } else if (!saveOptions.saveAs) {
+      const stored = await storage.get<StoredHandle>('handles', input.id).then(
+        (entry) => entry?.handle ?? null,
+        () => undefined,
+      )
       handle = handles.get(input.id) ?? undefined
-      if (!handles.has(input.id))
-        handle = (await storage.get<StoredHandle>('handles', input.id))?.handle
+      if (!handles.has(input.id)) handle = stored ?? undefined
+      // another window's Save As took this file over and removed its handle here
+      // (docs/spec/shell.md, Saving); unreadable storage leaves this window's own
+      else if (stored === null) handle = undefined
       // a plain Save to the document the tab opened or last saved: its version was checked
       // when it was read or written
       own = !!handle
@@ -510,6 +520,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       method,
       persistedLocally: false,
       ...(pickerFailed ? { pickerFailed: true as const } : {}),
+      ...(picked && handle ? { picked: true as const } : {}),
     }
     saveResults.set(file.id, result)
     const mutations: StorageMutation[] = [
@@ -526,10 +537,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         key: file.id,
         value: { id: file.id, handle } satisfies StoredHandle,
       })
-      // Save As onto a file known under another id (open in another tab): this id writes it
-      // now, and that one asks where on its next save, so one file never has two live ids
-      // and histories (docs/spec/shell.md, Saving)
-      if (saveOptions.saveAs)
+      // a picked file known under another id (open in another tab): this id writes it now,
+      // and that one asks where on its next save, so one file never has two live ids and
+      // histories (docs/spec/shell.md, Saving)
+      if (picked)
         for (const other of await sameEntryIds(handle, file.id)) {
           handles.set(other, null)
           mutations.push({ store: 'handles', key: other, delete: true })

@@ -80,11 +80,22 @@
 
   /** another window shows a document with unsaved work (its recovery copy would go too) */
   let unsavedThere = $state(false)
+  /** why the other windows could not be asked: Clear all data stays refused */
+  let checkFailed = $state('')
   const unsaved = () => hasUnsavedWork() || unsavedThere
-  const checkOtherWindows = async () =>
-    (unsavedThere = await import('../lib/workspace/file-lock')
-      .then((locks) => locks.unsavedInOtherWindows())
-      .catch(() => false))
+  const blocked = () => unsaved() || !!checkFailed
+  async function checkOtherWindows(): Promise<boolean> {
+    try {
+      const locks = await import('../lib/workspace/file-lock')
+      unsavedThere = await locks.unsavedInOtherWindows()
+      checkFailed = ''
+    } catch (error) {
+      checkFailed = t('storageUnavailable', {
+        error: error instanceof Error ? error.message : String(error),
+      })
+    }
+    return unsavedThere || !!checkFailed
+  }
 
   async function toggleClearAll(): Promise<void> {
     confirmClearAll = !confirmClearAll
@@ -165,11 +176,13 @@
         <p class="install-danger-text" id="install-clear-all-unsaved">
           {t('installClearAllUnsaved')}
         </p>
+      {:else if checkFailed}
+        <p class="install-danger-text" id="install-clear-all-check-failed">{checkFailed}</p>
       {/if}
       <div class="install-panel-buttons">
         <button class="quiet-button" onclick={() => (confirmClearAll = false)}>{t('cancel')}</button
         >
-        {#if !unsaved()}
+        {#if !blocked()}
           <button
             class="quiet-button danger-button"
             id="install-clear-all-confirm-button"

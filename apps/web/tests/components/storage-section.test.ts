@@ -5,9 +5,12 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import type { StorageStore } from '../../src/components/StorageSection.svelte'
 
-const elsewhere = vi.hoisted(() => ({ unsaved: false }))
+const elsewhere = vi.hoisted(() => ({ unsaved: false, fails: false }))
 vi.mock('../../src/lib/workspace/file-lock', () => ({
-  unsavedInOtherWindows: async () => elsewhere.unsaved,
+  unsavedInOtherWindows: async () => {
+    if (elsewhere.fails) throw new Error('recovery copies unreadable')
+    return elsewhere.unsaved
+  },
 }))
 
 // the shell's theme code reads a media query when it loads
@@ -124,6 +127,26 @@ it('Clear all data refuses while another window has unsaved work', async () => {
     expect(cleared).toBe(false)
   } finally {
     elsewhere.unsaved = false
+  }
+})
+
+it('Clear all data stays refused when the other windows cannot be asked', async () => {
+  elsewhere.fails = true
+  component = mount(StorageSection, {
+    target: document.body,
+    props: { store: store({ used: 1 * MB, downloads: 0, parts: undefined }) },
+  })
+  try {
+    await settle()
+    document.getElementById('install-clear-all')!.click()
+    await vi.waitFor(() =>
+      expect(document.getElementById('install-clear-all-check-failed')?.textContent).toContain(
+        'recovery copies unreadable',
+      ),
+    )
+    expect(document.getElementById('install-clear-all-confirm-button')).toBeNull()
+  } finally {
+    elsewhere.fails = false
   }
 })
 

@@ -178,6 +178,19 @@ it('closing the desktop window waits for the version a save is still keeping', a
   recorded()
   await waiting
   expect(settled).toBe(true)
+
+  // a close asked for once the write is done, before the version is even started, waits too
+  const order: string[] = []
+  let waitingEarly: Promise<void> | undefined
+  f.files.lastSaveResult.mockImplementationOnce(() => {
+    waitingEarly = workspace.localVersionsSettled().then(() => void order.push('settled'))
+    return undefined
+  })
+  f.store.record.mockImplementationOnce(async () => void order.push('recorded'))
+  tab.dirty = true
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await waitingEarly
+  expect(order).toEqual(['recorded', 'settled'])
 })
 
 it('a failed version record is reported and the save still succeeds', async () => {

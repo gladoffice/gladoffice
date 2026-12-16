@@ -713,7 +713,10 @@ it('two different files with the same name, time and size open in two tabs', asy
   expect(workspace.workspace.tabs).toHaveLength(2)
 })
 
-it('after Save As, reopening the original opens it in a tab of its own', async () => {
+it.each([
+  ['Save As', true],
+  ['a Save that asks where (a file without a handle)', false],
+])('after %s, reopening the original opens it in a tab of its own', async (_name, saveAs) => {
   const { createPlatform } = await import('@gladoffice/platform')
   platform = createPlatform({ storage, pickers: () => pickers })
   f.platform = platform
@@ -734,7 +737,7 @@ it('after Save As, reopening the original opens it in a tab of its own', async (
   const tab = workspace.workspace.tabs[0]!
   const context = await mount(tab, () => officeFile('draft', 'Report.docx', 'v0'))
   context.onDirty(true)
-  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(await workspace.saveTab(tab, saveAs)).toBe(true)
   expect(tab.file?.name).toBe('Final.docx')
   // the unchanged original, picked again without a file handle (a new id)
   await workspace.openFile({ ...officeFile('draft-again', 'Report.docx', 'v0'), lastModified: 5 })

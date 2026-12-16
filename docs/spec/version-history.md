@@ -49,7 +49,8 @@ Code & Text, Image, SVG Vector, Audio, Music and 3D.
   save itself has still succeeded. A browser with no local storage at all is not told again:
   recovery says so already. Closing the desktop window waits for the versions saves are
   still keeping (`localVersionsSettled`), as it waits for a git folder's (within the close
-  guard's limit; desktop-electron.md, Unsaved changes on close).
+  guard's limit; desktop-electron.md, Unsaved changes on close). A save holds that wait from
+  its write until its version is queued, since the tab is clean before the version starts.
 
 ## Storage and retention
 
