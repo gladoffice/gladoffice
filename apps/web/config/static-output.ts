@@ -99,7 +99,11 @@ export function staticOutput(): Plugin {
         const unknown = findSourceChunk(chunks, '/apps/web/src/unknown-file.ts')
         const legacy = findSourceChunk(chunks, '/packages/platform/src/text-legacy.ts')
         if (!unknown || !legacy) this.error('The lazy unknown-file routing is missing.')
-        lateShellAssets = [playback, toast, lock, unknown, legacy]
+        // the worker's registration and takeover: a page whose release is gone from the server
+        // still takes the newest worker over (architecture.md, Service worker)
+        const updater = findSourceChunk(chunks, '/apps/web/src/service-worker.ts')
+        if (!updater) this.error('The lazy service worker registration is missing.')
+        lateShellAssets = [playback, toast, lock, unknown, legacy, updater]
           .flatMap((chunk) => [...chunksFor(bundle, chunk.fileName)])
           .filter((file) => /\.(?:js|css)$/.test(file))
         moduleGraph = {

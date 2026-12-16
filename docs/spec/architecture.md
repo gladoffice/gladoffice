@@ -975,7 +975,10 @@ chunk goes wherever its worker goes, its lazy parts too`.
 - **Service worker.** It precaches the shell and the lazy template-shelf script/CSS
   dependencies, so the first visit can reopen Home and its used categories offline
   even when the shelf loaded before the worker took control (`a loaded category can
-be searched again offline`). The shelf still executes only after first paint;
+be searched again offline`). It also precaches its own registration and takeover module
+  (`apps/web/src/service-worker.ts`, loaded after first paint): a page whose release was
+  replaced while the worker was never cached on use can still take the newest worker over,
+  not reload into the old release. The shelf still executes only after first paint;
   template documents and images remain cached on use. It caches editor chunks after first use (it
   answers with the network response as its bytes arrive and stores the copy meanwhile,
   so the shell's download progress moves: `answers a build file before its cached
