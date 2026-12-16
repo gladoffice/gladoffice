@@ -98,6 +98,29 @@ describe('recognizeText', () => {
     expect(doc.history.size).toBe(1)
   })
 
+  it('refuses text layers that would take more memory than the bound, adding none', async () => {
+    // every layer is the picture's size: 60 lines of a 300 dpi letter page would be about 2 GB
+    const doc = new PictureDoc(2550, 3300, solid(2550, 3300, [255, 255, 255, 255]))
+    const lines = Array.from({ length: 60 }, (_, i) => word(`Line ${i}`, 0, i, 0))
+    const text = vi.fn<NonNullable<ApplyEnv['text']>>()
+    const result = await applyImageOps(doc, [{ op: 'recognizeText', addLayers: true }], {
+      ocr: async () => pass(lines),
+      text,
+    })
+    expect(result).toMatchObject({
+      failure: { op: 'recognizeText', error: /60 text layers .* at most 512 MB/ },
+    })
+    expect(text).not.toHaveBeenCalled()
+    expect(doc.layers.length).toBe(1)
+    // a few lines fit: the same picture takes them
+    const few = await applyImageOps(doc, [{ op: 'recognizeText', addLayers: true }], {
+      ocr: async () => pass(lines.slice(0, 3)),
+      text: async (d, spec) => void d.addLayer(solid(1, 1, [0, 0, 0, 0]), spec.value, 'text'),
+    })
+    expect(few).toMatchObject({ changed: true })
+    expect(doc.layers.length).toBe(4)
+  })
+
   it('says when there is no text, and is refused where no recognizer runs', async () => {
     const doc = picture()
     const empty: ApplyEnv = { ocr: async () => pass([]) }
@@ -133,6 +156,8 @@ describe('recognizeText', () => {
       } as never)
     const chosen = await apply([{ op: 'recognizeText', language: 'jpn' }])
     expect(chosen.ok && chosen.value.output).toContain('Hallo')
+    // a reading changes neither the picture nor the selection, and says so
+    expect(chosen.ok && chosen.value.summary).toBe('Read the picture')
     expect(engine.langs).toEqual(['jpn', 'eng'])
     await apply([{ op: 'recognizeText' }])
     expect(engine.langs).toEqual(['fra', 'eng'])
