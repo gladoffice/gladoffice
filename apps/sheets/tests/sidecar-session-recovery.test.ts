@@ -163,7 +163,7 @@ describe('a sidecar crash no longer strands the grid on a dead session', () => {
     noteSidecarCrash()
     const lazy = state()
     lazy.file = { ...lazy.file, name: 'report.xlsx', sheets: [sheetMeta], styles: [] }
-    lazy.editJournal = {
+    ;(lazy as { editJournal: LazyWorkbookState['editJournal'] }).editJournal = {
       ...lazy.editJournal,
       cells: new Map([['s1', new Map([['1:0', { hasValue: true, value: 'typed' }]])]]),
       bulkConstantFills: new Map(),

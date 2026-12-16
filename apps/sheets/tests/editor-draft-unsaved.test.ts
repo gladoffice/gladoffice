@@ -41,7 +41,7 @@ function openWorkbook() {
   const editingCellRef = { current: false }
   const setNeedsSave = vi.fn()
   const notifyPendingEdits = vi.fn()
-  window.desktopApi = { notifyPendingEdits } as unknown as typeof window.desktopApi
+  ;(window as { desktopApi?: unknown }).desktopApi = { notifyPendingEdits }
   const listener = installJournalListener({
     runtime: f.runtime,
     editingCellRef,
