@@ -9,20 +9,22 @@
 //
 // Tracked files are searched in the worktree (`git grep`), so a local edit counts.
 import { spawnSync } from 'node:child_process'
-import { resolve } from 'node:path'
+import { readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export const repoRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
 
-/** Account names that are clearly made up: tests of path handling, examples in third-party texts. */
+/**
+ * Account names that are clearly made up, allowed in tests of path handling only: elsewhere a
+ * contributor whose account is one of them would pass.
+ */
 export const PLACEHOLDERS = new Set([
   'a',
   'ab',
   'ada',
   'jane',
   'me',
-  // the Spanish spelling dictionary's README (THIRD-PARTY-NOTICES.txt): another program's example
-  'OOo10x',
   'sam',
   'someone',
   'tom',
@@ -31,11 +33,30 @@ export const PLACEHOLDERS = new Set([
   'x',
 ])
 
+/** Example accounts in third-party texts quoted unchanged, each allowed in its own file. */
+const QUOTED = new Map([
+  // the Spanish spelling dictionary's README: another program's example
+  ['THIRD-PARTY-NOTICES.txt', new Set(['OOo10x'])],
+  // a source path in the PDMX dataset's own metadata, kept as the import record
+  ['packages/music-library/reports/classical-bulk.md', new Set(['sam'])],
+])
+
+const TEST_FILE = /(^|\/)(tests?|fixtures?)\/|(^|[./_-])tests?\.[a-z]+$/
+const NONE = new Set()
+
 const HOME = /\/(?:home|Users)\/([A-Za-z0-9_.-]+)/g
 
-/** The home-folder paths in one line whose account name is not a placeholder. */
-export function homePathsIn(line) {
-  return [...line.matchAll(HOME)].filter((m) => !PLACEHOLDERS.has(m[1])).map((m) => m[0])
+/** The home-folder paths in one line whose account name is not one of `allowed`. */
+export function homePathsIn(line, allowed = PLACEHOLDERS) {
+  return [...line.matchAll(HOME)].filter((m) => !allowed.has(m[1])).map((m) => m[0])
+}
+
+/** The line from which a Rust source holds its tests (`#[cfg(test)]`), else none. */
+function rustTestsFrom(root, file) {
+  const at = readFileSync(join(root, file), 'utf8')
+    .split('\n')
+    .findIndex((line) => /^\s*#\[cfg\(test\)\]/.test(line))
+  return at < 0 ? Infinity : at + 1
 }
 
 export function check(root = repoRoot) {
@@ -47,10 +68,15 @@ export function check(root = repoRoot) {
   })
   if (grep.status !== 0 && grep.status !== 1) throw new Error(grep.stderr)
   const problems = []
+  const rustTests = new Map()
   for (const hit of grep.stdout.split('\n')) {
     const at = /^([^:]+):(\d+):(.*)$/.exec(hit)
     if (!at) continue
-    for (const path of homePathsIn(at[3])) problems.push(`${at[1]}:${at[2]}: ${path}`)
+    const [, file, line] = at
+    if (file.endsWith('.rs') && !rustTests.has(file)) rustTests.set(file, rustTestsFrom(root, file))
+    const inTest = TEST_FILE.test(file) || Number(line) > (rustTests.get(file) ?? Infinity)
+    const allowed = inTest ? PLACEHOLDERS : (QUOTED.get(file) ?? NONE)
+    for (const path of homePathsIn(at[3], allowed)) problems.push(`${file}:${line}: ${path}`)
   }
   return problems
 }
