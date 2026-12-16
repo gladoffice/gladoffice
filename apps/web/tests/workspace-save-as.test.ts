@@ -631,6 +631,21 @@ it('an edit during a cross-format Save As leaves the tab on its own file, id and
   expect(tab.title).toBe('Report.docx')
 })
 
+it('a never-saved document edited during a cross-format save stays mounted and unsaved', async () => {
+  const tab = await mounted(null)
+  // fake timers that keep pace with the clock end the edit's input-rest timer with the test
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  save.mockImplementationOnce(async (options) => {
+    contexts[0].onDirty(true)
+    return { ...source, name: `Report.${options!.format}`, bytes: new Uint8Array([1]) }
+  })
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  await Promise.resolve()
+  expect(workspace.workspace.tabs).toContain(tab)
+  expect(tab.dirty).toBe(true)
+})
+
 it('a slow save that keeps reporting progress outlives the capture timeout', async () => {
   const tab = await mounted()
   vi.useFakeTimers()
