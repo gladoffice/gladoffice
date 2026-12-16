@@ -369,14 +369,6 @@ owner request 2026-12-16) and replace them in the shard through the same `--add`
 is the timing its template is cut to: every bar keeps its meter and tempo, so the bar starts and
 the length stay the same, and each scene cut and each restart of the template's music clip lands
 on an accent or a section start. Only the notes are new.
-Eight GPT 6.3 Astra max pieces of the main catalogue followed (owner request, 2026-12-16), chosen
-by the same scan within each style, weighed by how common the piece's style and uses are, with the
-gate render (a crowded voice band, a flat level curve, a loop seam) as the tie-break; none is
-played by a template, a test or a doc: `corporate-02` "Ribbon in a Drawer", `jazz-lounge-10` "Wool
-and Walnut", `solo-keys-15` "The Spare Chair", `documentary-15` "River Divides",
-`light-electronic-12` "Paper Halo", `cinematic-09` "Kites Above Slate", `ambient-15` "Silver
-Minnow" and `corporate-12` "Honeyed Window", composed again by Gemini 4 Neon xhigh (same jobs and
-author). Every metadata field is kept; only the notes are new.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
