@@ -897,7 +897,8 @@ describe('package folders', () => {
     dir.reset()
     // the next document has no body.gdt: the listed file goes, the note stays
     await writePackageFolder(dir, doc({ 'parts/x.gdt': 'x' }))
-    expect(dir.log().removes).toEqual(['body.gdt'])
+    // the manifest's copy, written beside it first, then the file it no longer lists
+    expect(dir.log().removes).toEqual(['.gladoffice-save-0', 'body.gdt'])
     expect(strFromU8(await dir.read('notes.txt'))).toBe('mine')
     // an entry over the note: refused before anything is written
     dir.reset()
@@ -1014,9 +1015,12 @@ describe('package folders', () => {
       dir,
       doc({ 'media/z/deep.png': 'p', 'a.gdt': 'a' }, [{ file: 'a.gdt' }]),
     )
+    // the manifest replaces one: a copy beside it first, gone just before it is written
     expect(dir.ops).toEqual([
       'write a.gdt',
       'write media/z/deep.png',
+      'write .gladoffice-save-0',
+      'remove .gladoffice-save-0',
       'write document.json',
       'remove old.gdt',
     ])
@@ -1032,6 +1036,24 @@ describe('package folders', () => {
     ).rejects.toThrow(/cannot write b.gdt/)
     expect(dir.log().removes).toEqual([])
     expect(strFromU8(await (await dir.directory('parts')).read('old.gdt'))).toBe('o')
+  })
+
+  it('a save the disk cannot hold leaves the folder as it was', async () => {
+    const dir = new MemoryDirectory()
+    const owned = [{ file: 'a.gdt' }, { file: 'z.gdt' }]
+    const before = doc({ 'a.gdt': 'a', 'z.gdt': 'z' }, owned)
+    await writePackageFolder(dir, before)
+    // room for two more files, then the disk is full
+    let room = 2
+    dir.failing = () => room-- <= 0
+    await expect(
+      writePackageFolder(
+        dir,
+        doc({ 'a.gdt': 'A', 'new.gdt': 'n', 'z.gdt': 'Z' }, [...owned, { file: 'new.gdt' }]),
+      ),
+    ).rejects.toThrow(/cannot write/)
+    expect([...dir.entries.keys()].sort()).toEqual(['a.gdt', 'document.json', 'mimetype', 'z.gdt'])
+    expect(await readPackageFolder(dir)).toEqual(before)
   })
 
   it('an entry that changed kind after the listing is left', async () => {

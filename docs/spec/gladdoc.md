@@ -132,7 +132,13 @@ drive or a UNC prefix is refused before anything is written`), as is a file and 
 the folder could not be read back from is refused before anything is written`, `a part past
 the byte limits, its kept line ends counted, is refused before anything is written`).
   - **Write.** `mimetype` first, the manifest last, then the removals once every write has
-    succeeded (`writes mimetype first and the manifest last, removals after`). A temporary
+    succeeded (`writes mimetype first and the manifest last, removals after`). A save that
+    cannot write every file (a full disk) leaves the folder as it was: the new files go first,
+    then each file the save replaces is written once beside itself (`.gladoffice-save-<n>`, a
+    dot-file no reader lists) and only once all of them are on disk is each replaced, its copy
+    removed just before, so the disk already holds the room; a failed write removes the new
+    files, the copies and the folders the save made (`a save the disk cannot hold leaves the
+folder as it was`, both writers). A temporary
     file's name is short, so a 255-byte name is written (`a name of 255 bytes is written: the
 temporary file name stays short`). Each removal is an owned entry, never recursive; a
     folder goes only when it is left empty (`a folder that gained an entry after the listing is
@@ -143,7 +149,8 @@ left, not removed`, `a folder holding a link is never removed, nor the link`).
 editor replaced after the plan is never written over`), not again before each write, removal
     or folder creation: a file another
     program saves meanwhile can be overwritten, a folder swapped for a link meanwhile written
-    through. The save is not transactional either: one that stops leaves the folder part
+    through. Past a failed write the save is not transactional either: one that stops while it
+    replaces files or removes them (the app quit, a removal refused) leaves the folder part
     written. Only save a package folder while nothing else is changing it.
 
   A folder is a package only when its `mimetype` is a

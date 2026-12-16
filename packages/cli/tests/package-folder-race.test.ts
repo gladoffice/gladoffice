@@ -153,9 +153,30 @@ describe.skipIf(process.platform === 'win32')('package folders that change under
     ])
     fullAt = 'picture'
     await expect(writePackageFolder(dir, next, undefined, everyFile)).rejects.toThrow(/ENOSPC/)
-    expect(fs.readdirSync(join(dir, 'media'))).toEqual([])
+    // the folder the save made goes with it
+    expect(fs.readdirSync(dir)).toEqual(['mimetype'])
     await writePackageFolder(dir, next, undefined, everyFile)
     expect(fs.readFileSync(join(dir, 'media', 'new.png'), 'utf-8')).toBe('picture')
+  })
+
+  it('a save the disk cannot hold leaves the folder as it was', async () => {
+    const dir = join(tempDir(), 'doc.gladdoc')
+    const before = new Map([
+      ['mimetype', bytes('m')],
+      ['a.txt', bytes('a')],
+      ['z.txt', bytes('z')],
+    ])
+    await writePackageFolder(dir, before)
+    fullAt = 'Z'
+    const next = new Map([
+      ...before,
+      ['a.txt', bytes('A')],
+      ['new.txt', bytes('n')],
+      ['z.txt', bytes('Z')],
+    ])
+    await expect(writePackageFolder(dir, next, undefined, everyFile)).rejects.toThrow(/ENOSPC/)
+    expect(fs.readdirSync(dir).sort()).toEqual(['a.txt', 'mimetype', 'z.txt'])
+    expect(readPackageFolder(dir)).toEqual(before)
   })
 
   it('a file that grows while it is read is refused, never cut', () => {
