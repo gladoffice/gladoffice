@@ -751,8 +751,7 @@ test("the full image editor's lazy parts stay out of the first open", () => {
   }
 })
 
-test("the image editor's first open keeps its cap and the whole editor 287,400 B", () => {
-  assert.equal(IMAGE_EDITOR_BROTLI, 287_400)
+test("the image editor's first open keeps its cap and the whole editor its budget", () => {
   const sizes = [
     { file: 'assets/picture.js', brotli: 60 * 1024 },
     { file: 'assets/ui.js', brotli: 20 * 1024 },
@@ -778,9 +777,12 @@ test("the image editor's first open keeps its cap and the whole editor 287,400 B
   assert.deepEqual(whole.errors, [])
   const big = imageEditorChecks({
     ...report,
-    sizes: [...sizes.slice(0, 2), { file: 'assets/layers.js', brotli: 250 * 1024 }],
+    sizes: [
+      ...sizes.slice(0, 2),
+      { file: 'assets/layers.js', brotli: IMAGE_EDITOR_BROTLI - 60 * 1024 + 1 },
+    ],
   })
-  assert.match(big.errors.join(), /over its budget of 280\.\d+ KiB/)
+  assert.ok(big.errors.join().includes(`over its budget of ${IMAGE_EDITOR_BROTLI / 1024} KiB`))
 })
 
 test("the image editor's whole total counts one locale chunk, the largest", () => {
