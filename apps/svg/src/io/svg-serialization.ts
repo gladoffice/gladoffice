@@ -501,7 +501,7 @@ function element(tag: string, attributes: string, inner: string): string {
  * unless something else lives in its local user space: a gradient or a kept
  * `url(…)` reference (clip, mask, filter) measured there, or a kept `<animateTransform>`
  * that acts on the transform attribute. A kept `<animate>` of `cx` or `y` needs the fold:
- * its values are the source's own coordinates.
+ * its values are the coordinates of a source element that had no transform of its own.
  */
 function foldsTranslation(node: SceneNode): boolean {
   if (

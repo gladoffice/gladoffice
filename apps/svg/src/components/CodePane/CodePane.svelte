@@ -21,13 +21,12 @@
   let loadFailed = false
   function loadField() {
     loadFailed = false
-    return import('@gladoffice/code').then(
-      (code) => code.CodeField,
-      (reason) => {
+    return import('@gladoffice/code')
+      .then((code) => code.CodeField)
+      .catch((reason: unknown) => {
         loadFailed = true
         throw reason
-      },
-    )
+      })
   }
   let codeField = $state(loadField())
   let pane = $state<HTMLElement>()
