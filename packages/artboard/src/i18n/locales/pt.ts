@@ -294,6 +294,9 @@ export default {
   'Editable slides (.pptx)': 'Slides editáveis (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
     'PowerPoint plays {count} animation effects as others or leaves them out',
+  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
+  'Picture|missing alt text': 'Picture',
+  '{count} more|missing alt text': '{count} more',
   '{count} elements could not be exported to PowerPoint':
     'Não foi possível exportar {count} elementos para o PowerPoint',
   'Show or hide the page strip': 'Mostrar ou ocultar a faixa de páginas',

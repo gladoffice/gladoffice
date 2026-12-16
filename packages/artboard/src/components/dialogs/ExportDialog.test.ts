@@ -6,7 +6,7 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument } from '../../types'
-import { createDocument, createPage, createText } from '../../utils/factory'
+import { createDocument, createImage, createPage, createText } from '../../utils/factory'
 import { ui } from '../uiState.svelte'
 import ExportDialog from './ExportDialog.svelte'
 import { lastToast } from '../../../dev/src/toasts'
@@ -202,4 +202,33 @@ it('the Export dialog names the file as Save As names the document', async () =>
   await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
   await vi.waitFor(() => expect(ui.dialog).toBeNull())
   expect(saveExport).toHaveBeenLastCalledWith(expect.anything(), 'Smoke text one-astro.zip')
+})
+
+it('the HTML export of a website lists pictures without alt text and still exports', async () => {
+  await openOn('site')
+  ui.dialog = null
+  flushSync()
+  editor.mapDocument((doc) => {
+    doc.pages[0]!.name = 'Home'
+    doc.pages[0]!.elements = [
+      createImage({ name: 'Harbour photo' }),
+      createImage({ alt: '' }),
+      createImage({ alt: 'Boats at dawn' }),
+    ]
+  })
+  ui.dialog = 'export'
+  flushSync()
+  await tick()
+  const notice = () => document.querySelector('[data-export-missing-alt]')?.textContent?.trim()
+  // a picture format describes no picture
+  await fireEvent.click(document.querySelector('[data-export-format="png"]')!)
+  expect(notice()).toBeUndefined()
+  await fireEvent.click(document.querySelector('[data-export-format="html"]')!)
+  expect(notice()).toBe('Pictures without alt text: Home: Harbour photo')
+  await fireEvent.click(document.querySelector('[data-export-format="astro"]')!)
+  expect(notice()).toBe('Pictures without alt text: Home: Harbour photo')
+  // a notice, never blocking: Export runs (the Astro packer is mocked above)
+  await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
+  await vi.waitFor(() => expect(ui.dialog).toBeNull())
+  expect(saveExport).toHaveBeenLastCalledWith(expect.anything(), 'Project-astro.zip')
 })
