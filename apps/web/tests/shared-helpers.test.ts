@@ -547,35 +547,44 @@ describe("PDF's idle part", () => {
     }
   })
 
-  it('the shell modules the quick bar page shares stay one shell-core chunk', () => {
+  it('the shell modules the quick bar page shares stay in two chunks, by who loads them', () => {
     // left to Rollup, the quick bar's entry split them into six chunks: the shell's initial
-    // JavaScript went over its 150 KB (155,573 B)
-    for (const file of [
-      'apps/web/src/language.ts',
-      'apps/web/src/protocol.ts',
-      'apps/web/src/shell-registry.ts',
-      'apps/web/src/agent-endpoint.ts',
-      'apps/web/src/save-format-label.ts',
-      'apps/web/src/settings/stored-keys.ts',
-      'apps/web/src/templates.ts',
-      'apps/web/src/page-editors.ts',
-      'packages/platform/src/library-insert.ts',
-      'packages/ui/src/region-keys.ts',
-    ]) {
-      expect(readFileSync(resolve(repo, file), 'utf8')).toBeTruthy()
-      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('shell-core')
+    // JavaScript went over its 150 KB (155,573 B); in one chunk, Code's and Music's first opens
+    // loaded the shell's dictionary and went over their budgets
+    const chunks: Record<string, string[]> = {
+      'shell-core': [
+        'apps/web/src/language.ts',
+        'apps/web/src/protocol.ts',
+        'apps/web/src/shell-registry.ts',
+        'apps/web/src/save-format-label.ts',
+        'apps/web/src/settings/stored-keys.ts',
+        'apps/web/src/templates.ts',
+        'apps/web/src/page-editors.ts',
+        'apps/web/src/i18n/en.ts',
+        'apps/web/src/i18n/runtime.svelte.ts',
+      ],
+      'library-insert': [
+        'apps/web/src/agent-endpoint.ts',
+        'packages/platform/src/library-insert.ts',
+        'packages/ui/src/region-keys.ts',
+      ],
     }
+    for (const [chunk, files] of Object.entries(chunks))
+      for (const file of files) {
+        expect(readFileSync(resolve(repo, file), 'utf8')).toBeTruthy()
+        expect(sharedLibraryChunk(`/repo/${file}`)).toBe(chunk)
+      }
     // zod's switch must run before any editor module: never with shell-core, which imports the
     // shell's dictionary; with the import-free site links, as before the quick bar
     expect(sharedLibraryChunk('/repo/apps/web/src/zod-jitless.ts')).toBe('site-links')
     expect(sharedLibraryChunk('/repo/apps/web/src/site-links.ts')).toBe('site-links')
-    // the quick bar's recent files: desktop only, so out of the shell's entry
+    // the quick bar's recent files, the Region and the update checks: desktop only, so out of
+    // the shell's entry, in a chunk only the shell's page imports
     const main = readFileSync(resolve(repo, 'apps/web/src/main.ts'), 'utf8')
     expect(main).toMatch(/import\('\.\/lib\/desktop-startup'\)/)
-    expect(main).not.toMatch(/onQuickBarOpenRecent|system_region/)
+    expect(main).not.toMatch(/onQuickBarOpenRecent|system_region|followUpdates/)
+    expect(sharedLibraryChunk('/repo/apps/web/src/lib/desktop-startup.ts')).toBeUndefined()
     // the close guards unsaved work: registered at once, never after a lazy load
     expect(main).toMatch(/void onWindowCloseRequested\(/)
-    for (const file of ['workspace/close-window', 'desktop-startup'])
-      expect(sharedLibraryChunk(`/repo/apps/web/src/lib/${file}.ts`)).toBe('git-folder')
   })
 })

@@ -51,7 +51,6 @@ import {
 import { startIdlePrefetch } from './prefetch'
 import { readOfflineMode } from './offline-pref'
 import { resumesFullDownload } from './install'
-import { askFirstRunIfUnanswered, followUpdates } from './lib/update-prompts.svelte'
 import {
   desktopBridgeChannel,
   onDesktopOpen,
@@ -328,7 +327,7 @@ void restoreSession(
 
 if (platform.app === 'desktop') {
   void onDesktopOpen(openFromSystem)
-  // the quick bar's recent files and the Region
+  // the quick bar's recent files, the Region and the update checks
   void import('./lib/desktop-startup').then((m) => m.startDesktop())
 }
 // any close of the window asks about unsaved changes, then waits for a git version a save is
@@ -339,24 +338,6 @@ if (platform.app === 'desktop')
       platform.gitFolder && import('./git-folder/shell').then((git) => git.versionsSettled()),
     () => import('./lib/workspace/close-window').then((close) => close.closeUnsavedTabs()),
   ).catch((error: unknown) => console.error('GladOffice could not hold the window close', error))
-// the app's own update checks (docs/spec/desktop.md, Updates), and the first-run question
-// until it is answered (docs/spec/desktop-electron.md, First run)
-if (platform.app === 'desktop') {
-  askFirstRunIfUnanswered().catch((error: unknown) =>
-    console.error('GladOffice could not read the update setting', error),
-  )
-  void followUpdates(({ key, version, button }) =>
-    notify(
-      () => t(key, { version: version ?? '' }),
-      false,
-      button && {
-        label: () => t(button.key),
-        run: () =>
-          void import('./lib/desktop-updates').then((m) => m.runUpdateCommand(button.command)),
-      },
-    ),
-  ).catch((error: unknown) => console.error('GladOffice could not follow updates', error))
-}
 ;(
   window as Window & {
     launchQueue?: { setConsumer(consumer: (params: { files: BrowserFileHandle[] }) => void): void }

@@ -18,6 +18,7 @@ import {
   hiddenData,
   latexParser,
   lexiconExpand,
+  libraryInsert,
   lightfieldEdit,
   middleClick,
   musicNoteValues,
@@ -167,6 +168,7 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (exportFonts.test(path) || artboardShared.test(path)) return 'export-fonts'
   // the shell's modules the quick bar's page shares (config/shared-helpers.ts)
   if (shellCore.test(path)) return 'shell-core'
+  if (libraryInsert.test(path)) return 'library-insert'
   // zod's switch and the site links, both without imports, stay one chunk as before the quick
   // bar's page split them (2026-12-15): the switch running early anywhere is what it is for
   if (siteLinks.test(path)) return 'site-links'

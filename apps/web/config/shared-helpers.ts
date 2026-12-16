@@ -310,12 +310,10 @@ export const versionHistory =
  * imports them would list all of this chunk's dependencies, 179 B Brotli in every first open.
  * The window's unsaved-changes question (`close-window`, desktop-electron.md, Unsaved changes
  * on close), the desktop's alone too and loaded with it on a close, joins it, so no first
- * open carries it, and so does the desktop window's startup (`desktop-startup`: the quick
- * bar's recent files and the Region), which the desktop app loads at
- * once: in the shell's entry it cost the web's initial JavaScript bytes it never runs.
+ * open carries it.
  */
 export const gitFolder =
-  /\/apps\/web\/src\/(?:git-folder\/(?:shell|commit|messages|ai-commits)|lib\/(?:workspace\/close-window|desktop-startup))\.ts(?:\?|$)/
+  /\/apps\/web\/src\/(?:git-folder\/(?:shell|commit|messages|ai-commits)|lib\/workspace\/close-window)\.ts(?:\?|$)/
 
 /**
  * Same file in several windows (docs/spec/shell.md): the lock code and its read-only strip as
@@ -612,14 +610,19 @@ export const oggOpus = /\/packages\/audio-core\/src\/encoders\/(?:encode|opus|re
 export const audioFlac = /\/packages\/(?:audio|music)-core\/src\/flac\.ts$/
 
 /**
- * The shell's own modules that the desktop quick bar's page (quickbar.html) imports too, with
- * the shell modules Rollup kept beside them, as one chunk, `shell-core`: the shell's initial
- * JavaScript loads them all. Left to Rollup, the quick bar's entry cut the shell's
+ * The shell's modules that the desktop quick bar's page (quickbar.html) imports too, in two
+ * chunks by who else loads them. Left to Rollup, the quick bar's entry cut the shell's
  * `library-insert` chunk in three and took small chunks out of `state.svelte` and the entry:
  * six requests more and 2.6 KB Brotli more in the shell's initial JavaScript (155,573 B of
  * 153,600, 2026-12-15). None runs code at import; the quick bar loads the few it does not use.
- * The Save As type names import the shell's dictionary, whose chunk imports `language`: the
- * two chunks import each other, which is safe as neither reads the other's exports at import.
+ *
+ * `library-insert`: the agent endpoint and the library insert, which Docs', Sheets', PDF's,
+ * Code's and Music's first opens load too. `shell-core`: the shell's dictionary, the language,
+ * the kind registry and the Save As type names, which Code and Music never load: with them
+ * in one chunk, Code's and Music's first opens went over their budgets (1,680 ms of 1,650,
+ * 2,456 of 2,390).
  */
+export const libraryInsert =
+  /\/(?:apps\/web\/src\/(?:agent-(?:endpoint|host-rpc|queue-rpc|view-rpc|writer-rpc)|capture-(?:editor|state)|focus-guard|rpc-shapes|stale-build)|packages\/(?:agent-core\/src\/images|platform\/src\/(?:agent-rpc|agent-surface|error-report|library-insert)|ui\/src\/region-keys))\.ts$/
 export const shellCore =
-  /\/(?:apps\/web\/src\/(?:agent-(?:endpoint|host-rpc|queue-rpc|view-rpc|writer-rpc)|capture-(?:editor|state)|file-kind|focus-guard|language|open-with-choices|protocol|rpc-shapes|shell-registry|stale-build|template-counts|save-format-label|settings\/stored-keys|templates|page-editors)|packages\/(?:agent-core\/src\/images|platform\/src\/(?:agent-rpc|agent-surface|error-report|features|library-insert|video-categories|zip-head)|ui\/src\/region-keys))\.ts$/
+  /\/(?:apps\/web\/src\/(?:file-kind|language|open-with-choices|protocol|shell-registry|template-counts|save-format-label|settings\/stored-keys|templates|page-editors|i18n\/(?:en|runtime\.svelte))|packages\/platform\/src\/(?:features|video-categories|zip-head))\.ts$/
