@@ -28,7 +28,7 @@ export function fileActionContext(editor: Editor) {
           target[name] = typeof v === 'function' ? v(target[name]) : v
         }
       }
-      if (key.startsWith('on') || key === 'forgetDeletedComments') return () => {}
+      if (key.startsWith('on') || key === 'forgetDeleted') return () => {}
       if (key.endsWith('Dirty')) return false
       return undefined
     },
