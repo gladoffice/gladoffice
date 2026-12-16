@@ -35,7 +35,9 @@ function fakeSheet(cells: Map<string, GridCell>) {
   const range = (startRow: number, startColumn: number, rows = 1, columns = 1) => {
     const grid = <T>(read: (cell: GridCell | undefined) => T): T[][] =>
       Array.from({ length: rows }, (_, r) =>
-        Array.from({ length: columns }, (_, c) => read(cells.get(`${startRow + r}:${startColumn + c}`))),
+        Array.from({ length: columns }, (_, c) =>
+          read(cells.get(`${startRow + r}:${startColumn + c}`)),
+        ),
       )
     return {
       getCellDatas: () => grid((cell) => cell ?? null),
@@ -55,7 +57,12 @@ function fakeSheet(cells: Map<string, GridCell>) {
       getSheetId: () => 's1',
       getSheetName: () => 'Sheet1',
       getMaxRows: () => 100,
-      getRange: (rowOrAddress: number | string, column?: number, rows?: number, columns?: number) => {
+      getRange: (
+        rowOrAddress: number | string,
+        column?: number,
+        rows?: number,
+        columns?: number,
+      ) => {
         if (typeof rowOrAddress === 'string') {
           const address = parseAddress(rowOrAddress)
           return range(address.row, address.column)
@@ -159,7 +166,12 @@ describe('fill_range in value mode', () => {
 
   it('fills rich text from its dataStream, which carries no plain value', async () => {
     const rich = { p: { body: { dataStream: 'Bold word\r\n' } } } as GridCell
-    const { sheet, written } = fakeSheet(new Map([['0:0', rich], ['0:1', { v: 'x' }]]))
+    const { sheet, written } = fakeSheet(
+      new Map([
+        ['0:0', rich],
+        ['0:1', { v: 'x' }],
+      ]),
+    )
     await executeFillRange(
       { op: 'fill_range', sheetId: 's1', source: 'A1:B1', target: 'A2:B3' },
       makeRun(valueModeState(), sheet),

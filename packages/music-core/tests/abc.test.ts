@@ -16,6 +16,7 @@ import {
   DRUM_PRESETS,
   newScore,
   sectionContexts,
+  type Bar,
   type MusicDoc,
   type NoteEvent,
 } from '../src/model'
@@ -684,7 +685,7 @@ describe('music ABC export', () => {
     const doc = newScore('Ramp then tempo')
     doc.tracks = doc.tracks.filter((t) => t.kind === 'notes')
     doc.global.bpm = 120
-    const whole = { notes: { melody: [{ pitch: 60, dur: { base: 1 } }] } }
+    const whole: Bar = { notes: { melody: [{ pitch: 60, dur: { base: 1 } }] } }
     doc.sections[0]!.bars = [
       { ...whole, ramp: { bpm: 80, bars: 1 } },
       { ...whole, tempo: 140 },

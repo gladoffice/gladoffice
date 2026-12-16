@@ -25,17 +25,47 @@ function picture() {
   const pixels = solid(40, 30, [255, 255, 255, 255])
   pixels.data.set(RED, 0)
   const doc = new PictureDoc(40, 30, pixels)
-  doc.edit('brush', (p) => p.data.set([9, 9, 9, 255], (15 * 40 + 20) * 4), doc.layer, [20, 15, 21, 16])
+  doc.edit(
+    'brush',
+    (p) => p.data.set([9, 9, 9, 255], (15 * 40 + 20) * 4),
+    doc.layer,
+    [20, 15, 21, 16],
+  )
   return doc
 }
 /** the 40 × 30 picture sits at (180, 135) at 100 %: a drag in picture pixels on the canvas */
-async function dragOn(canvas: HTMLElement, from: [number, number], to: [number, number], extra: Record<string, unknown> = {}) {
-  await fireEvent.pointerDown(canvas, { clientX: 180 + from[0], clientY: 135 + from[1], button: 0, buttons: 1, pointerId: 1, ...extra })
-  await fireEvent.pointerMove(canvas, { clientX: 180 + to[0], clientY: 135 + to[1], buttons: 1, pointerId: 1, ...extra })
-  await fireEvent.pointerUp(canvas, { clientX: 180 + to[0], clientY: 135 + to[1], button: 0, pointerId: 1, ...extra })
+async function dragOn(
+  canvas: HTMLElement,
+  from: [number, number],
+  to: [number, number],
+  extra: Record<string, unknown> = {},
+) {
+  await fireEvent.pointerDown(canvas, {
+    clientX: 180 + from[0],
+    clientY: 135 + from[1],
+    button: 0,
+    buttons: 1,
+    pointerId: 1,
+    ...extra,
+  })
+  await fireEvent.pointerMove(canvas, {
+    clientX: 180 + to[0],
+    clientY: 135 + to[1],
+    buttons: 1,
+    pointerId: 1,
+    ...extra,
+  })
+  await fireEvent.pointerUp(canvas, {
+    clientX: 180 + to[0],
+    clientY: 135 + to[1],
+    button: 0,
+    pointerId: 1,
+    ...extra,
+  })
 }
 const click = (canvas: HTMLElement, x: number, y: number) => dragOn(canvas, [x, y], [x, y])
-const labels = (doc: PictureDoc) => doc.history.steps.slice(0, doc.history.position).map((s) => s.label)
+const labels = (doc: PictureDoc) =>
+  doc.history.steps.slice(0, doc.history.position).map((s) => s.label)
 
 describe('free transform', () => {
   it('Ctrl+Z inside a free transform undoes its last adjustment, then cancels it', async () => {
@@ -66,7 +96,7 @@ describe('free transform', () => {
     expect(at(doc.layer.pixels, 20, 15)).toEqual([255, 255, 255, 255])
   })
 
-  it('Ctrl+Shift+Z and Ctrl+Y redo a transform\'s adjustments', async () => {
+  it("Ctrl+Shift+Z and Ctrl+Y redo a transform's adjustments", async () => {
     const doc = picture()
     const { $ } = mountEditor({ doc })
     await press('v')
@@ -146,7 +176,9 @@ describe('free transform', () => {
   it('a transform resamples once at commit', async () => {
     // a checkerboard of 1 px cells: any extra resampling greys it
     const pixels = solid(40, 30, [255, 255, 255, 255])
-    for (let y = 0; y < 30; y++) for (let x = 0; x < 40; x++) if ((x + y) % 2) pixels.data.set([0, 0, 0, 255], (y * 40 + x) * 4)
+    for (let y = 0; y < 30; y++)
+      for (let x = 0; x < 40; x++)
+        if ((x + y) % 2) pixels.data.set([0, 0, 0, 255], (y * 40 + x) * 4)
     const original = { width: 40, height: 30, data: new Uint8ClampedArray(pixels.data) }
     const doc = new PictureDoc(40, 30, pixels)
     const { $ } = mountEditor({ doc })
@@ -294,7 +326,11 @@ describe('crop', () => {
     await waitFor(() => expect($('[data-pe-crop-apply]')).not.toBeNull())
     await dragOn(canvas, [40, 30], [30, 20])
     await press('b')
-    await waitFor(() => expect(root.querySelector('[data-pe-group][aria-pressed="true"]')?.getAttribute('data-pe-tool')).toBe('brush'))
+    await waitFor(() =>
+      expect(
+        root.querySelector('[data-pe-group][aria-pressed="true"]')?.getAttribute('data-pe-tool'),
+      ).toBe('brush'),
+    )
     expect($('[data-pe-dialog]')).toBeNull()
     expect([doc.width, doc.height]).toEqual([30, 20])
     expect(labels(doc)).toEqual(['brush', 'crop'])
@@ -309,9 +345,10 @@ describe('crop', () => {
 })
 
 describe('Edit menu and History panel', () => {
-  it('the Edit menu\'s Undo and Redo follow a pending operation', async () => {
+  it("the Edit menu's Undo and Redo follow a pending operation", async () => {
     const { $, root } = mountEditor()
-    const row = (name: string) => root.querySelector<HTMLButtonElement>(`[data-pe-menu="edit"] [data-pe-${name}]`)!
+    const row = (name: string) =>
+      root.querySelector<HTMLButtonElement>(`[data-pe-menu="edit"] [data-pe-${name}]`)!
     const openEdit = async () => {
       await clickMenu($, 'edit')
       await waitFor(() => expect(root.querySelector('[data-pe-menu="edit"]')).not.toBeNull())
@@ -339,7 +376,9 @@ describe('Edit menu and History panel', () => {
   it('the History panel is disabled while an operation is pending', async () => {
     const doc = picture()
     const { $ } = mountEditor({ doc, packs: [adjust] })
-    const rows = () => [...$('[data-pe-panel="history"]')!.querySelectorAll<HTMLButtonElement>('button')]
+    const rows = () => [
+      ...$('[data-pe-panel="history"]')!.querySelectorAll<HTMLButtonElement>('button'),
+    ]
     await waitFor(() => expect(rows().length).toBe(2))
     expect(rows().every((r) => !r.disabled)).toBe(true)
     await press('v')

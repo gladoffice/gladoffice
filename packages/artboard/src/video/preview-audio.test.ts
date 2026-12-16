@@ -82,14 +82,22 @@ describe('preview audio', () => {
 
   it('a fade in as long as the clip still ramps up in the preview', async () => {
     const ramps: [number, number][] = []
-    const param = { setValueAtTime() {}, linearRampToValueAtTime: (g: number, at: number) => ramps.push([g, at]) }
+    const param = {
+      setValueAtTime() {},
+      linearRampToValueAtTime: (g: number, at: number) => ramps.push([g, at]),
+    }
     class FakeContext {
       currentTime = 10
       state = 'running'
       destination = {}
       createBuffer = () => ({ copyToChannel() {} })
       createGain = () => ({ gain: param, connect: (n: unknown) => n, disconnect() {} })
-      createBufferSource = () => ({ connect: (n: unknown) => n, disconnect() {}, stop() {}, start() {} })
+      createBufferSource = () => ({
+        connect: (n: unknown) => n,
+        disconnect() {},
+        stop() {},
+        start() {},
+      })
       close = async () => {}
     }
     vi.stubGlobal('AudioContext', FakeContext)

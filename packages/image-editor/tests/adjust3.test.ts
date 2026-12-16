@@ -275,17 +275,36 @@ describe('further adjustments', () => {
   it('PSD keeps a hidden temperature adjustment, alone or in a hidden group, as a hidden pixel layer', async () => {
     const red = [200, 40, 40, 255]
     const base = { name: 'Base', visible: true, opacity: 1, pixels: solid(2, 1, red) }
-    const warm = (name: string, extra: object) => ({
+    const warm = (name: string, extra: { visible: boolean; parent?: number }) => ({
       name,
       opacity: 1,
       kind: 'adjustment' as const,
       pixels: solid(0, 0, []),
-      adjustment: { id: 'temperatureTint', values: { ...adjustmentDef('temperatureTint')!.defaults(), temperature: 100 } },
+      adjustment: {
+        id: 'temperatureTint',
+        values: { ...adjustmentDef('temperatureTint')!.defaults(), temperature: 100 },
+      },
       ...extra,
     })
-    const group = { id: 5, name: 'Group', visible: false, opacity: 1, kind: 'group' as const, pixels: solid(0, 0, []) }
+    const group = {
+      id: 5,
+      name: 'Group',
+      visible: false,
+      opacity: 1,
+      kind: 'group' as const,
+      pixels: solid(0, 0, []),
+    }
     const { forPsd } = await import('../src/layers/psd')
-    const written = await forPsd([base, warm('Alone', { visible: false }), group, warm('Inside', { visible: true, parent: 5 })], 2, 1)
+    const written = await forPsd(
+      [
+        base,
+        warm('Alone', { visible: false }),
+        group,
+        warm('Inside', { visible: true, parent: 5 }),
+      ],
+      2,
+      1,
+    )
     const back = decodePsd(encodePsd(written, 2, 1, solid(2, 1, red)))
     expect(back.layers.map((l) => [l.name, l.kind, l.visible])).toEqual([
       ['Base', undefined, true],

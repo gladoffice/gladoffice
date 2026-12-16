@@ -214,7 +214,11 @@
         // source time, which a changed speed plays `rate` times as fast
         const rate = clip.rate ?? 1
         const by = Math.min(duration - 100, Math.max(-offset / rate, Math.max(-start, at - start)))
-        setAudioClip(clip.id, { start: start + by, offset: offset + by * rate, duration: duration - by })
+        setAudioClip(clip.id, {
+          start: start + by,
+          offset: offset + by * rate,
+          duration: duration - by,
+        })
         return start + by
       },
     })

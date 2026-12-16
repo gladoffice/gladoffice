@@ -75,7 +75,9 @@ function blendColor(mode: BlendMode, cb: Rgb, cs: Rgb): Rgb {
 /** a mask's value (0–1) at picture pixel `p`: its grey (luma) times its alpha */
 export function maskValue(mask: Uint8ClampedArray, p: number): number {
   const i = p * 4
-  return ((0.299 * mask[i]! + 0.587 * mask[i + 1]! + 0.114 * mask[i + 2]!) / 255) * (mask[i + 3]! / 255)
+  return (
+    ((0.299 * mask[i]! + 0.587 * mask[i + 1]! + 0.114 * mask[i + 2]!) / 255) * (mask[i + 3]! / 255)
+  )
 }
 
 /** the layer's mask, when it has one switched on */
@@ -132,7 +134,13 @@ function blendInto(
  * `acc` moved toward `to` by `k` (and the mask): a pass-through group's opacity. Colours mix
  * weighted by their alpha, or a layer over transparency would fade toward black.
  */
-function mix(acc: Pixels, to: Pixels, k: number, mask: Uint8ClampedArray | null, { width, box }: Frame): void {
+function mix(
+  acc: Pixels,
+  to: Pixels,
+  k: number,
+  mask: Uint8ClampedArray | null,
+  { width, box }: Frame,
+): void {
   const d = acc.data
   const t = to.data
   for (let y = 0; y < acc.height; y++)
@@ -148,7 +156,14 @@ function mix(acc: Pixels, to: Pixels, k: number, mask: Uint8ClampedArray | null,
 }
 
 /** an adjustment's result over `acc`: blended by the layer's mode, by its opacity and mask */
-function adjustInto(acc: Pixels, adjusted: Pixels, mode: BlendMode, k: number, mask: Uint8ClampedArray | null, frame: Frame): void {
+function adjustInto(
+  acc: Pixels,
+  adjusted: Pixels,
+  mode: BlendMode,
+  k: number,
+  mask: Uint8ClampedArray | null,
+  frame: Frame,
+): void {
   const d = acc.data
   const a = adjusted.data
   const cb: Rgb = [0, 0, 0]
@@ -195,7 +210,8 @@ export function composite(
   const stack = (list: readonly Layer[], acc: Pixels) => {
     // a run of plain layers is drawn on one canvas (Off the page): `acc` goes up once, comes back once
     let canvas: NativeCanvas | null | undefined
-    const onCanvas = () => (canvas === undefined ? (canvas = nativeCanvas(acc.width, acc.height, acc.data)) : canvas)
+    const onCanvas = () =>
+      canvas === undefined ? (canvas = nativeCanvas(acc.width, acc.height, acc.data)) : canvas
     const back = () => {
       canvas?.read(acc.data)
       canvas = undefined
@@ -207,7 +223,10 @@ export function composite(
         if (capture && (layer.kind === 'adjustment' || layer.kind === 'group')) {
           back()
           if (layer.kind === 'group') {
-            const own = layer.blend && layer.blend !== 'passThrough' ? blank(acc.width, acc.height) : clone(acc)
+            const own =
+              layer.blend && layer.blend !== 'passThrough'
+                ? blank(acc.width, acc.height)
+                : clone(acc)
             stack(children.get(layer.id) ?? [], own)
           } else if (layer.adjustment) capture(layer, clone(acc))
         }
@@ -251,7 +270,17 @@ export function composite(
         adjustInto(acc, adjusted, mode, layer.opacity, mask, frame)
       } else if (styled(layer)) {
         // a styled layer: its effects drawn for the box, its mask already in them
-        blendInto(acc, styledBox(layer, width, height, box), x1 - x0, 0, 0, mode, layer.opacity, null, frame)
+        blendInto(
+          acc,
+          styledBox(layer, width, height, box),
+          x1 - x0,
+          0,
+          0,
+          mode,
+          layer.opacity,
+          null,
+          frame,
+        )
       } else blendInto(acc, layer.pixels.data, width, x0, y0, mode, layer.opacity, mask, frame)
     }
     back()
@@ -268,7 +297,18 @@ export function mergeInto(below: Pixels, top: Layer): void {
   const mode = !top.blend || top.blend === 'passThrough' ? 'normal' : top.blend
   const { width, height } = below
   const frame: Frame = { width, box: [0, 0, width, height] }
-  if (styled(top)) return blendInto(below, styledBox(top, width, height, frame.box), width, 0, 0, mode, top.opacity, null, frame)
+  if (styled(top))
+    return blendInto(
+      below,
+      styledBox(top, width, height, frame.box),
+      width,
+      0,
+      0,
+      mode,
+      top.opacity,
+      null,
+      frame,
+    )
   const mask = maskOf(top)
   const canvas = mask ? null : nativeCanvas(width, height, below.data)
   if (!canvas) return blendInto(below, top.pixels.data, width, 0, 0, mode, top.opacity, mask, frame)

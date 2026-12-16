@@ -195,7 +195,7 @@ describe('lazyGateError', () => {
     expect(lazyGateError(loading, sort as WorkbookOperation)).toContain('sort_range')
     expect(lazyGateError(lazyState(), sort as WorkbookOperation)).toBeNull()
     const added = lazyState({ formulaMode: false })
-    added.editJournal.sheets.added.add('sh1')
+    added.editJournal.sheets.added.set('sh1', { name: 'Sheet1' })
     expect(lazyGateError(added, sort as WorkbookOperation)).toBeNull()
   })
 

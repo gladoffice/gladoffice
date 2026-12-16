@@ -44,11 +44,7 @@ import {
 } from './univer-sync'
 import type { UniverRuntime, LazyWorkbookState } from './univer-state'
 import { convertibleType } from './visual-state'
-import {
-  lazyGateError,
-  editPivotTarget,
-  findReplaceAfterWriteError,
-} from './plan-operations/gates'
+import { lazyGateError, editPivotTarget, findReplaceAfterWriteError } from './plan-operations/gates'
 import {
   type StreamedRefSheet,
   streamedRefSheetList,

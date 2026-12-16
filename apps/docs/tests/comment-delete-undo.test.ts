@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A deleted comment's or note's body follows its anchor through Undo and Redo (review-actions.ts).
 import { describe, expect, it } from 'vitest'
-import { Editor } from '@tiptap/core'
+import { Editor, type JSONContent } from '@tiptap/core'
 import type { CommentInfo, NoteInfo } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
@@ -47,7 +47,7 @@ describe('reconcileDeleted', () => {
   })
 })
 
-const editorWith = (content: unknown[]) =>
+const editorWith = (content: JSONContent[]) =>
   new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
@@ -87,7 +87,7 @@ describe('Undo after deleting a footnote from the notes pane', () => {
       { id: '1', text: 'first' },
       { id: '2', text: 'second' },
     ]
-    let dirty = false
+    let dirty: boolean | undefined
     const deletedNotes: DeletedNotes = { footnote: new Map(), endnote: new Map() }
     const ctx = {
       editor,
