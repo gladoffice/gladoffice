@@ -310,7 +310,11 @@ CSS px when there is no viewBox` (test depth, 2026-11-19).
   - CSS (`<style>`, `style=""`, the kept stylesheet): `@keyframes`, `animation` and
     every other rule stay; `@import`, `url(…)` to anything but a fragment or an embedded
     picture, `image-set()`, `expression()`, `behavior` and `-moz-binding` go, CSS escapes
-    read first; a `<style>` inside a `<foreignObject>` stays in the file but is never
+    read first. A rule the importer consumes (a simple selector, its declarations written
+    onto the elements) puts an `animation` into the element's `style`, never an attribute,
+    which browsers ignore, and only while it names a `@keyframes` the kept stylesheet
+    defines (`every element keeps its CSS animation binding after open and save`, `an
+animation that names no kept @keyframes is not kept`); a `<style>` inside a `<foreignObject>` stays in the file but is never
     drawn on the canvas or mounted for measuring, where it would style the editor's own
     controls (`a foreign label's stylesheet never reaches the editor's page`);
   - the off-screen copy measured on import (the whole document, or a kept fragment on its

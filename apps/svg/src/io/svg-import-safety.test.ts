@@ -257,10 +257,9 @@ function animationBindings(svg: string): Record<string, string> {
 }
 
 describe('an SVG animated by its own CSS saves with its animation', () => {
-  // the importer writes the rules' declarations onto the elements as attributes, and
-  // `animation` is no presentation attribute: browsers ignore it, so the saved drawing
-  // stands still (TODO.md, SVG editor: CSS animation bindings lost on save)
-  it.fails('every element keeps its CSS animation binding after open and save', () => {
+  // `animation` is no presentation attribute (browsers ignore it there), so the importer
+  // writes a consumed rule's animation into `style`
+  it('every element keeps its CSS animation binding after open and save', () => {
     const svg =
       `<svg ${SVG} width="200" height="100"><style>` +
       `@keyframes spin { from { transform: rotate(0deg) } to { transform: rotate(360deg) } }` +
@@ -279,6 +278,15 @@ describe('an SVG animated by its own CSS saves with its animation', () => {
     const saved = serializeSvgFile(readSvgFile(svg, 'spinner.svg').project)
     expect(animationOf(saved).keyframes).toBeGreaterThanOrEqual(2)
     expect(animationBindings(saved)).toEqual(animationBindings(svg))
+  })
+
+  it('an animation that names no kept @keyframes is not kept', () => {
+    const svg =
+      `<svg ${SVG} width="100" height="100"><style>#a { animation: missing 2s infinite }</style>` +
+      `<rect id="a" width="40" height="40"/>` +
+      `<circle id="c" cx="50" cy="50" r="5" style="animation: gone 1s"/></svg>`
+    const saved = serializeSvgFile(readSvgFile(svg, 'still.svg').project)
+    expect(animationBindings(saved)).toEqual({})
   })
 })
 
