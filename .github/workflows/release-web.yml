@@ -258,9 +258,13 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          # a failed lookup stops the job (set -e on each assignment): read as "no previous
+          # release", it would drop the live release's pages
           previous=""
-          for tag in $(gh release list --limit 30 --json tagName --jq '[.[].tagName | select(startswith("v") and . != env.GITHUB_REF_NAME)] | .[]'); do
-            if gh release view "$tag" --json assets --jq '.assets[].name' | grep -qx gladoffice-web-manifest.txt; then
+          tags=$(gh release list --limit 30 --json tagName --jq '[.[].tagName | select(startswith("v") and . != env.GITHUB_REF_NAME)] | .[]')
+          for tag in $tags; do
+            assets=$(gh release view "$tag" --json assets --jq '.assets[].name')
+            if grep -qx gladoffice-web-manifest.txt <<< "$assets"; then
               previous=$tag
               break
             fi

@@ -286,6 +286,47 @@ test("the Cloudflare secrets reach only the deploy step, and the targets follow 
     assert.ok(runbook.includes(`\`${project}\``), `${project} is named in the runbook`)
 })
 
+test("a failed lookup of the previous release stops the deploy instead of dropping the live release's pages", (t) => {
+  if (spawnSync('bash', ['-c', 'true']).status !== 0) return t.skip('no bash here')
+  const step = stepOf(deploy, "Keep the previous release's content pages")
+  const script = step
+    .slice(step.indexOf('run: |') + 'run: |'.length)
+    .split('\n')
+    .map((line) => line.slice(10))
+    .join('\n')
+  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-web-lookup-'))
+  try {
+    // a gh that answers `release list` with one tag and fails the command named in FAIL
+    writeFileSync(
+      join(dir, 'gh'),
+      '#!/usr/bin/env bash\ncase "$2" in\n  "$FAIL") echo "HTTP 502" >&2; exit 1 ;;\n  list) echo v1.0.0-alpha.1 ;;\n  view) echo other.txt ;;\nesac\n',
+      { mode: 0o755 },
+    )
+    const run = (fail) =>
+      spawnSync('bash', ['-c', script], {
+        cwd: dir,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          PATH: `${dir}:${process.env.PATH}`,
+          FAIL: fail,
+          GITHUB_REF_NAME: 'v1.0.0-alpha.2',
+        },
+      })
+    for (const fail of ['list', 'view']) {
+      const result = run(fail)
+      assert.notEqual(result.status, 0, `a failed gh release ${fail} fails the step`)
+      assert.doesNotMatch(result.stdout, /no previous release/)
+    }
+    // a lookup that worked and found no manifest: nothing to keep, and the step passes
+    const none = run('none')
+    assert.equal(none.status, 0, none.stderr)
+    assert.match(none.stdout, /no previous release with a web manifest/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test("the previous release's content pages are kept: from one release back, attested, before the upload", () => {
   const step = stepOf(deploy, "Keep the previous release's content pages")
   // the newest other v* release with a manifest: only a build that went live has one (publish)
