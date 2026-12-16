@@ -7,6 +7,8 @@ import { flushSync, mount, tick, unmount } from 'svelte'
 // the AI key's own removal (docs/spec/ai.md, Keys stay in the shell: one keychain queue)
 const ai = vi.hoisted(() => ({ forget: vi.fn(async () => ({})) }))
 vi.mock('@gladoffice/ai-web/settings', () => ({ forgetConfiguration: ai.forget }))
+// no other window: Clear all data is refused while one shows unsaved work or cannot be asked
+vi.mock('../../src/lib/workspace/file-lock', () => ({ unsavedInOtherWindows: async () => false }))
 
 // the shell's theme and narrow-window code read media queries when they load
 window.matchMedia ??= ((query: string) =>
@@ -148,7 +150,8 @@ it('Clear all data forgets the AI key through the settings first, and says when 
   document.querySelector<HTMLButtonElement>('#install-clear-all')!.click()
   await settle()
   document.querySelector<HTMLButtonElement>('#install-clear-all-confirm-button')!.click()
-  await settle()
+  // the other windows are asked, then the settings module loads: two dynamic imports
+  await vi.waitFor(() => expect(ai.forget).toHaveBeenCalled())
   await settle()
   const commands = app.calls.map(([command]) => command)
   expect(commands[commands.indexOf('forget')]).toBe('forget')
