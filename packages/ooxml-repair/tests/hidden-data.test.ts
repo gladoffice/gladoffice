@@ -167,8 +167,10 @@ describe('remove', () => {
     expect(names).not.toContain('xl/worksheets/sheet3.xml')
     expect(names).not.toContain('xl/calcChain.xml')
     const sheet = text(out, 'xl/worksheets/sheet1.xml')!
-    expect(sheet).toContain('<f>#REF!*2</f><v>84</v>')
-    expect(sheet).toContain('<f>#REF!&amp;"x"</f>')
+    // no formula keeps a last value that a removed sheet gave it
+    expect(sheet).toContain('<c r="B1"><f>#REF!*2</f></c>')
+    expect(sheet).toContain('<c r="A2"><f>#REF!&amp;"x"</f></c>')
+    expect(sheet).not.toContain('vhx')
     const strings = text(out, 'xl/sharedStrings.xml')!
     expect(strings).not.toContain('hidden sheet secret')
     expect(strings).toContain('<si><t>Hello</t></si><si><t>row secret</t></si>')

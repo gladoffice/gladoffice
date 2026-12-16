@@ -17,11 +17,20 @@ const f = vi.hoisted(() => {
   const captured = { id: 'report', name: 'Report.docx', bytes: new Uint8Array([1]) }
   return {
     captured,
-    tabs: [] as { id: string; kind: string; title: string; file?: { id: string; name: string } }[],
+    tabs: [] as {
+      id: string
+      kind: string
+      title: string
+      editRev: number
+      closed?: boolean
+      file?: { id: string; name: string }
+    }[],
     inspect: vi.fn(async (): Promise<HiddenFinding[]> => []),
     remove: vi.fn(async () => new Uint8Array([2])),
     capture: vi.fn(async () => captured),
-    reopen: vi.fn(async () => ({ id: 'next' })),
+    reopen: vi.fn(async (_tab: unknown, _file: unknown, options: { canClose?: () => boolean }) =>
+      options.canClose?.() === false ? undefined : { id: 'next' },
+    ),
     notify: vi.fn(),
   }
 })
@@ -38,7 +47,7 @@ vi.mock('../../src/lib/notices.svelte', () => ({ notify: f.notify }))
 vi.mock('../../src/lib/workspace/state.svelte', () => ({
   findTab: (id: string) => f.tabs.find((tab) => tab.id === id),
 }))
-vi.mock('../../src/lib/workspace/save', () => ({ captureTab: f.capture }))
+vi.mock('../../src/lib/workspace/save', () => ({ captureTab: f.capture, captureRev: () => 3 }))
 vi.mock('../../src/lib/workspace/tabs', () => ({
   hiddenDataKind: () => 'docx',
   reopenUnsaved: f.reopen,
@@ -59,7 +68,7 @@ afterEach(async () => {
 })
 
 async function open(findings: HiddenFinding[]) {
-  f.tabs = [{ id: 't1', kind: 'docs', title: 'Report.docx', file: f.captured }]
+  f.tabs = [{ id: 't1', kind: 'docs', title: 'Report.docx', editRev: 3, file: f.captured }]
   f.inspect.mockResolvedValue(findings)
   component = mount(HiddenDataDialog, { target: document.body })
   ui.inspectDocument = 't1'
@@ -123,9 +132,25 @@ it('Remove takes the chosen categories out of a fresh capture and reopens the ta
   expect(f.reopen).toHaveBeenCalledWith(
     f.tabs[0],
     expect.objectContaining({ id: 'report', bytes: new Uint8Array([2]) }),
-    { carried: true },
+    expect.objectContaining({ carried: true }),
   )
   await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
+  expect(f.notify.mock.calls[0]![0]()).toBe('hiddenDataRemoved')
+})
+
+it('an edit made while Remove runs keeps the tab and removes nothing', async () => {
+  const dialog = await open([{ category: 'properties', count: 1, items: [] }])
+  // the edit lands after the capture Remove cleans (revision 3)
+  f.remove.mockImplementationOnce(async () => {
+    f.tabs[0]!.editRev = 4
+    return new Uint8Array([2])
+  })
+  button(dialog, 'remove')!.click()
+  flushSync()
+  await vi.waitFor(() => expect(f.notify).toHaveBeenCalled())
+  expect(await f.reopen.mock.results[0]!.value).toBeUndefined()
+  expect(f.notify.mock.calls[0]![0]()).toBe('hiddenDataChanged')
+  expect(f.notify.mock.calls[0]![1]).toBe(true)
 })
 
 it('Remove is disabled with nothing ticked', async () => {

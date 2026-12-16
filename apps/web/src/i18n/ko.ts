@@ -806,6 +806,8 @@ export default {
   hiddenDataRemoved:
     '숨겨진 데이터를 제거했습니다. 문서를 다시 열었으므로 실행 취소 기록이 초기화되었습니다.',
   hiddenDataFailed: '문서를 검사할 수 없습니다: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: '문서 속성',
   hiddenDataPersonalInfo: '개인 정보',
   hiddenDataComments: '메모 및 노트',

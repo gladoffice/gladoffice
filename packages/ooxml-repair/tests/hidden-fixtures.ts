@@ -5,7 +5,7 @@
 import { strToU8, zipSync } from 'fflate'
 
 const MTIME = new Date(2026, 0, 1)
-const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+export const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
 const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const PKG = 'http://schemas.openxmlformats.org/package/2006/relationships'
 const O = 'application/vnd.openxmlformats-officedocument.'
@@ -69,9 +69,9 @@ export function photoWithMetadata(): Uint8Array {
 /** The same picture with no metadata. */
 export const plainPhoto = () => JPEG.slice()
 
-type Files = Record<string, string | Uint8Array>
+export type Files = Record<string, string | Uint8Array>
 
-function zip(files: Files): Uint8Array {
+export function zip(files: Files): Uint8Array {
   return zipSync(
     Object.fromEntries(
       Object.entries(files).map(([name, data]) => [
@@ -82,7 +82,7 @@ function zip(files: Files): Uint8Array {
   )
 }
 
-const rels = (list: [id: string, type: string, target: string, external?: boolean][]) =>
+export const rels = (list: [id: string, type: string, target: string, external?: boolean][]) =>
   `${HEAD}<Relationships xmlns="${PKG}">${list
     .map(
       ([id, type, target, external]) =>
@@ -90,7 +90,7 @@ const rels = (list: [id: string, type: string, target: string, external?: boolea
     )
     .join('')}</Relationships>`
 
-const types = (overrides: Record<string, string>, defaults: Record<string, string> = {}) =>
+export const types = (overrides: Record<string, string>, defaults: Record<string, string> = {}) =>
   `${HEAD}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/>${Object.entries(
     defaults,
   )
@@ -226,9 +226,9 @@ export function cleanDocx(): Uint8Array {
   })
 }
 
-const X =
+export const X =
   'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
-const XLSX_STYLES = `${HEAD}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`
+export const XLSX_STYLES = `${HEAD}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`
 
 /** An Excel workbook with every xlsx category; `macros` makes it an xlsm. */
 export function hiddenXlsx({ macros = false } = {}): Uint8Array {

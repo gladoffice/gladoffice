@@ -833,6 +833,8 @@ export default {
   hiddenDataRemoved:
     'Verborgen gegevens verwijderd. Het document is opnieuw geopend. Met ‘Ongedaan maken’ kun je nu alleen nieuwe wijzigingen terugdraaien.',
   hiddenDataFailed: 'Het document kon niet worden gecontroleerd: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'Documenteigenschappen',
   hiddenDataPersonalInfo: 'Persoonlijke gegevens',
   hiddenDataComments: 'Opmerkingen en notities',

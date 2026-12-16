@@ -8,6 +8,7 @@
   import { compressPdf } from '@/app/document/compress-action';
   import { COMPRESS_PRESETS as PRESETS } from '@/app/document/compress-presets';
   import { documentStore } from '@/app/stores/documentStore';
+  import { isSigned } from '@/app/document/saveDocument';
   let { onClose }: { onClose: () => void } = $props();
   function fmtSize(n: number): string {
     return n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)} MB` : `${Math.round(n / 1024)} KB`;
@@ -16,6 +17,8 @@
   const size = $derived(document.current.file?.bytes.length ?? 0);
   let preset: keyof typeof PRESETS = $state('medium');
   let removeMeta = $state(false);
+  // removing metadata rewrites the file, which breaks a signature (editors/pdf.md)
+  const signed = $derived(!!document.current.doc && isSigned(document.current.doc));
   let flatten = $state(false);
   const submit = async () => {
     const before = size;
@@ -60,6 +63,11 @@
         />
         {t('dialogs.compress.removeMetadata')}
       </label>
+      {#if removeMeta && signed}
+        <p class="warning" data-testid="compress-signed-warning">
+          {t('dialogs.removeMetadata.signed')}
+        </p>
+      {/if}
       <label class="option">
         <input
           type="checkbox"
@@ -95,6 +103,18 @@
   .choice {
     height: 0.875rem;
     width: 0.875rem;
+  }
+
+  .warning {
+    border-radius: 0.25rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-amber-300);
+    background-color: var(--color-amber-50);
+    padding-inline: 0.75rem;
+    padding-block: 0.5rem;
+    font-size: 12px;
+    color: var(--color-amber-900);
   }
 
   .extras {

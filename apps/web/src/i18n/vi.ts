@@ -812,6 +812,8 @@ export default {
   hiddenDataRemoved:
     'Đã xóa dữ liệu ẩn và mở lại tài liệu. Bạn chỉ có thể hoàn tác các thay đổi từ thời điểm này trở đi.',
   hiddenDataFailed: 'Không thể kiểm tra tài liệu: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'Thuộc tính tài liệu',
   hiddenDataPersonalInfo: 'Thông tin cá nhân',
   hiddenDataComments: 'Nhận xét và ghi chú',

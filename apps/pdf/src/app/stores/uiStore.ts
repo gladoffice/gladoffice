@@ -34,6 +34,7 @@ export type DialogKind =
   | 'quickSign'
   | 'protect'
   | 'removeSecurity'
+  | 'removeMetadata'
   | 'sign'
   | 'createId'
   | 'applyRedactions'

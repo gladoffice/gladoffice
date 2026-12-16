@@ -124,9 +124,11 @@ it('PDF agent pdf_pages_list returns the size and rotation of the asked pages in
   expect(reply).toMatchObject({ ok: true });
   const listed = JSON.parse(reply!.ok ? reply!.value.output : '[]') as Record<string, number>[];
   const pages = documentStore.getState().pages;
+  // each with its crop box, the space areas are given in (these pages are cropped at 30, 40)
+  const box = expect.objectContaining({ left: 30, bottom: 40, top: 420 });
   expect(listed).toEqual([
-    { ...pages[2], page: 3 },
-    { ...pages[0], page: 1 },
+    { ...pages[2], page: 3, box },
+    { ...pages[0], page: 1, box },
   ]);
   // numberedPages(…, mixed) rotates page n by n - 1 quarter turns
   expect(listed.map((page) => page.rotation)).toEqual([2, 0]);

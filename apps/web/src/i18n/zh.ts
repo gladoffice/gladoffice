@@ -769,6 +769,8 @@ export default {
   hiddenDataRemove: '删除',
   hiddenDataRemoved: '已删除隐藏数据。文档已重新打开，撤销记录已清空。',
   hiddenDataFailed: '无法检查文档：{error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: '文档属性',
   hiddenDataPersonalInfo: '个人信息',
   hiddenDataComments: '批注和注释',

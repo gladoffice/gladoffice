@@ -829,6 +829,8 @@ export default {
   hiddenDataRemoved:
     'Dati nascosti rimossi. La riapertura del documento ha azzerato la cronologia del comando Annulla.',
   hiddenDataFailed: 'Impossibile controllare il documento: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'Proprietà del documento',
   hiddenDataPersonalInfo: 'Informazioni personali',
   hiddenDataComments: 'Commenti e note',

@@ -821,6 +821,8 @@ export default {
   hiddenDataRemoved:
     'Data tersembunyi telah dialih keluar dan dokumen dibuka semula. Buat asal hanya boleh digunakan untuk perubahan baharu.',
   hiddenDataFailed: 'Tidak dapat memeriksa dokumen: {error}',
+  hiddenDataChanged:
+    'The document changed while hidden data was being removed, so nothing was removed. Try again.',
   hiddenDataProperties: 'Sifat dokumen',
   hiddenDataPersonalInfo: 'Maklumat peribadi',
   hiddenDataComments: 'Komen dan nota',

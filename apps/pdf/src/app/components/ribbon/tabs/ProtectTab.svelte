@@ -20,6 +20,7 @@
   import { viewStore, type Tool } from '@/app/stores/viewStore';
   import { protectActions } from '@/app/protect/protectActions';
   import { isEncrypted } from '@/engine/pdfium/security';
+  import { isSigned } from '@/app/document/saveDocument';
 
   const document = documentStore;
   const view = viewStore;
@@ -37,6 +38,8 @@
     }
   });
   const removeMetadata = async () => {
+    // the full rewrite breaks a signature, so a signed PDF asks first
+    if (doc && isSigned(doc)) return openDialog('removeMetadata');
     if (await protectActions.removeMetadata())
       showToast(t('protect.metadataRemoved'), 'success');
   };

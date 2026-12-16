@@ -126,16 +126,35 @@ export const wordRevisions: Handler = {
   },
 }
 
-/** Runs with direct hidden formatting; a run holding a field character stays (fields). */
-const hiddenRuns = (pkg: Pkg) =>
-  roots(pkg)
-    .flatMap((r) => walk(r))
-    .filter(
-      (el) =>
-        el.name === 'w:r' &&
-        on(child(child(el, 'w:rPr'), 'w:vanish')) &&
-        !walk(el).some((k) => k.name === 'w:fldChar' || k.name === 'w:instrText'),
-    )
+/**
+ * Runs with direct hidden formatting. A run holding a field's code or character goes only with
+ * its whole field, when every run of it is hidden (an index entry `XE "…"`): removing part of a
+ * field would break it.
+ */
+function hiddenRuns(pkg: Pkg): El[] {
+  const out = new Set<El>()
+  for (const root of roots(pkg, true)) {
+    const open: { runs: El[]; hidden: boolean }[] = []
+    for (const run of walk(root).filter((el) => el.name === 'w:r')) {
+      const hidden = on(child(child(run, 'w:rPr'), 'w:vanish'))
+      const kinds = walk(run)
+        .filter((k) => k.name === 'w:fldChar')
+        .map((k) => attr(k, 'w:fldCharType'))
+      if (kinds.includes('begin')) open.push({ runs: [], hidden: true })
+      for (const field of open) {
+        field.runs.push(run)
+        field.hidden &&= hidden
+      }
+      const code = kinds.length || walk(run).some((k) => k.name === 'w:instrText')
+      if (hidden && !code) out.add(run)
+      if (kinds.includes('end')) {
+        const field = open.pop()
+        if (field?.hidden) for (const r of field.runs) out.add(r)
+      }
+    }
+  }
+  return [...out]
+}
 
 export const hiddenText: Handler = {
   inspect(pkg) {
@@ -144,12 +163,18 @@ export const hiddenText: Handler = {
   },
   remove(pkg) {
     const paragraphs = new Set<El>()
+    const holders = new Set<El>()
     for (const run of hiddenRuns(pkg)) {
       let p = run.parent
-      while (p && p.name !== 'w:p') p = p.parent
+      while (p && p.name !== 'w:p') {
+        if (p.name === 'w:fldSimple' || p.name === 'w:hyperlink') holders.add(p)
+        p = p.parent
+      }
       if (p) paragraphs.add(p)
       removeEl(run)
     }
+    // a simple field or hyperlink whose runs were all hidden keeps its code or link otherwise
+    for (const holder of holders) if (!walk(holder).some((k) => k.name === 'w:r')) removeEl(holder)
     // a paragraph left empty whose mark is hidden goes, when a paragraph follows
     for (const p of paragraphs) {
       const mark = child(child(child(p, 'w:pPr'), 'w:rPr'), 'w:vanish')

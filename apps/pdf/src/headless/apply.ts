@@ -7,7 +7,8 @@
  */
 import { didYouMean, unknownFieldOf, type OpFailure } from '@gladoffice/platform/op-catalog';
 import type { OcrAssets } from '@gladoffice/ocr';
-import { saveDocument } from '../app/document/saveDocument';
+import { isSigned, saveDocument } from '../app/document/saveDocument';
+import { SIGNED_METADATA } from '../engine/pdfium/metadata';
 import { fieldFillProblem } from '../app/ai/form-fill';
 import { schemaProblem } from '../app/ai/op-schema';
 import {
@@ -248,6 +249,7 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
       removeMetadata: input.removeMetadata === true,
       flattenAnnotations: input.flattenAnnotations === true,
     };
+    if (options.removeMetadata && isSigned(state.doc)) throw new Rejected(SIGNED_METADATA);
     await compressDocument(
       state.doc,
       { ...COMPRESS_PRESETS[input.quality as keyof typeof COMPRESS_PRESETS], ...options },

@@ -154,4 +154,30 @@ describe('headless redaction', () => {
     const meta = await withDoc((result as { bytes: Uint8Array }).bytes, readMetadata);
     expect(meta).toMatchObject({ title: '', author: '', custom: {} });
   });
+
+  it('pdf apply refuses metadata removal on a signed source', async () => {
+    const source = await signed();
+    for (const op of [
+      { op: 'pdf_metadata_remove' },
+      { op: 'pdf_compress', quality: 'high', removeMetadata: true },
+    ])
+      expect(await applyPdfOps(source, [op], env)).toMatchObject({
+        ok: false,
+        failure: { error: /signed PDF/ },
+      });
+  });
+
+  it('pdf apply refuses an area outside the visible page', async () => {
+    const result = await applyPdfOps(
+      await textPdf(),
+      [
+        {
+          op: 'pdf_redact_area',
+          areas: [{ page: 1, rect: { left: 5000, bottom: 5000, right: 5100, top: 5100 } }],
+        },
+      ],
+      env,
+    );
+    expect(result).toMatchObject({ ok: false, failure: { error: /outside the visible page/ } });
+  });
 });

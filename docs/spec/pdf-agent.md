@@ -280,7 +280,9 @@ colour through the annotation command`);
   (`verifySignatures`: signer, time, intact, certificate valid, whole document) plus
   encryption and permissions, and needs no permission, as `pdf read` gives it
   without copy. `pdf_metadata_remove` is Remove metadata
-  (`protectActions.removeMetadata`). `pdf_compress` is the Compress command
+  (`protectActions.removeMetadata`); it and `pdf_compress` with `removeMetadata` refuse a
+  signed source, since removing metadata rewrites the file (editors/pdf.md, What redaction
+  and Remove metadata take out). `pdf_compress` is the Compress command
   (`compressPdf`, the dialog's three quality presets and options); it reports each
   page it has gone through. A result that is not smaller is dropped: the file and its
   history stay as they were and the tool says it kept the original (`PDF compress
@@ -568,7 +570,9 @@ box where the text was`, `exact text redaction names a phrase it cannot find, an
 field that holds it`. All three need the modify and
   copy permissions, as the in-app tools do, and refuse a signed source (a signature with
   contents: `countSignatures`; a blank signature field signs nothing): removing content
-  rewrites the file and breaks the signatures. The batch stays atomic: a refused redaction
+  rewrites the file and breaks the signatures. An area outside the page's crop box is
+  refused; what else a redaction removes (thumbnails, alternate text, XFA data) is in
+  editors/pdf.md, What redaction and Remove metadata take out. The batch stays atomic: a refused redaction
   writes nothing. The ops' guide text says that the edited file is written over the input
   unless `--out` names a copy (the app's text speaks of its confirmation instead).
 - **Hidden data** (P8; owner decision, 2026-12-06): **`inspect` and `clean` refuse a PDF**
@@ -577,7 +581,8 @@ field that holds it`. All three need the modify and
   pass for a complete check, and complete removal is not yet proven (review rounds 1-4). The
   gaps `inspect:pdf` and `clean:pdf` of headless-parity.json; the Alpha detection code is in
   the branch history (feat/cli-parity) for Beta. `pdf_metadata_remove` (the editor's Remove
-  metadata) drops the Info meanwhile.
+  metadata) drops the Info but Producer and the XMP stream meanwhile, as a full rewrite, and
+  refuses a signed source, as `pdf_compress` with `removeMetadata` does.
 
 - **Not headless yet.** The in-app ops the command line does not run yet are the `pdf:`
   entries of `packages/cli/tests/headless-parity.json`, each with its reason (Headless
