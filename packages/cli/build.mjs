@@ -324,10 +324,14 @@ export function esbuildOptions() {
       // the feature switches (docs/spec/architecture.md, Feature switches)
       ...FEATURE_DEFINES,
       'import.meta.env': '__cliImportMetaEnv',
-      // Colorize ships in Beta: off unless set to on, as in the web build (colorizeShipped in
-      // @gladoffice/cutout/folder; docs/spec/image-editor.md, Colorize)
+      // Colorize ships in Beta: off unless set to on and its pack is there, as the web build
+      // decides (apps/web/config/heavy-files.ts; docs/spec/image-editor.md, Colorize). The
+      // file is COLORIZE_MODEL_FILE of @gladoffice/cutout/folder, which plain Node cannot import
       'import.meta.env.GLADOFFICE_COLORIZE': JSON.stringify(
-        process.env.GLADOFFICE_COLORIZE === 'on' ? 'on' : 'off',
+        process.env.GLADOFFICE_COLORIZE === 'on' &&
+          existsSync(resolve(here, '../cutout/colorize/ddcolor-tiny_fp16.onnx'))
+          ? 'on'
+          : 'off',
       ),
       __GLADOFFICE_VERSION__: JSON.stringify(version),
     },

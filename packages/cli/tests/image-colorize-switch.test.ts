@@ -3,7 +3,8 @@
 // the app's switch (`colorizeShipped`, GLADOFFICE_COLORIZE). Off, nothing names the op and a
 // call is refused as an unknown op is; on, the guide lists it and image apply refuses it with
 // where it runs. Vitest sees no value, so each test sets the switch.
-import { writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
+import { COLORIZE_MODEL_FILE } from '@gladoffice/cutout/folder'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
@@ -62,12 +63,13 @@ afterEach(() => {
 })
 
 describe('colorize follows the app switch in the CLI', () => {
-  it('the CLI build has colorize off unless GLADOFFICE_COLORIZE is on, as in the Alpha build', () => {
+  it('the CLI build has colorize off unless GLADOFFICE_COLORIZE is on and its pack is there, as the web build', () => {
     const value = () => esbuildOptions().define?.['import.meta.env.GLADOFFICE_COLORIZE']
     vi.stubEnv('GLADOFFICE_COLORIZE', '')
     expect(value()).toBe('"off"')
     vi.stubEnv('GLADOFFICE_COLORIZE', 'on')
-    expect(value()).toBe('"on"')
+    const pack = existsSync(join(import.meta.dirname, '../../cutout/colorize', COLORIZE_MODEL_FILE))
+    expect(value()).toBe(pack ? '"on"' : '"off"')
   })
 
   it('off: the guide and help name no colorize, and image apply refuses it as an unknown op', async () => {
