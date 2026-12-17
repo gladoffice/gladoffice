@@ -9,6 +9,7 @@ import {
   setConfiguration,
 } from '../src/settings'
 import { pickProvider } from './provider-menu'
+import { en } from '../src/locales/en'
 
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
@@ -82,4 +83,40 @@ describe('visible key-storage failure warnings', () => {
     )
     expect(root.getElementById('settings-status')!.textContent).not.toContain('were cleared')
   })
+})
+
+it('the passphrase fields need to match', async () => {
+  store.get.mockResolvedValue(null)
+  const fetch = vi.fn(async () => new Response('{}', { status: 200 }))
+  vi.stubGlobal('fetch', fetch)
+  // the previous test's cleanup forgets through the store
+  store.set.mockClear()
+  const root = await mount()
+  const field = (id: string) => root.getElementById(id) as HTMLInputElement
+  pickProvider(root.getElementById('provider')!, config.provider)
+  field('key').value = config.apiKey
+  field('model').value = config.model
+  // offered only with Remember, and its fields only once ticked
+  expect(root.getElementById('encrypt-label')!.hidden).toBe(true)
+  field('remember').click()
+  expect(root.getElementById('encrypt-label')!.hidden).toBe(false)
+  expect(field('encrypt').checked).toBe(false)
+  expect(root.getElementById('passphrase-fields')!.hidden).toBe(true)
+  field('encrypt').click()
+  expect(root.getElementById('passphrase-fields')!.hidden).toBe(false)
+  const submit = async (typed: string, again: string) => {
+    field('passphrase').value = typed
+    field('passphrase-confirm').value = again
+    root.getElementById('settings-status')!.textContent = ''
+    root.getElementById('settings')!.dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(() => {
+      expect(root.getElementById('settings-status')!.textContent).toBe(en.error_passphrase)
+    })
+  }
+  await submit('one', 'two')
+  // nothing to keep yet: an empty passphrase is refused too
+  await submit('', '')
+  expect(fetch).not.toHaveBeenCalled()
+  expect(store.set).not.toHaveBeenCalled()
+  vi.unstubAllGlobals()
 })

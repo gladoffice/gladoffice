@@ -6,6 +6,15 @@ import { PROVIDERS } from './types'
 import { en } from './locales/en'
 import { acpAgent } from './acp-agents'
 import {
+  deriveUnlockKey,
+  fits,
+  isSealedKey,
+  openSealed,
+  sealKey,
+  type SealedKey,
+  type UnlockKey,
+} from './key-seal'
+import {
   session,
   type AccessListener,
   type AgentAccess,
@@ -69,11 +78,13 @@ async function shellAi(host: ShellHost): Promise<AiShell | null> {
   return null
 }
 
-/** A copy for an editor frame: everything but the key. */
-const keyFree = (configuration: AiConfiguration): AiConfiguration => ({
+/** A copy for an editor frame: everything but the key, sealed or not. */
+const keyFree = ({ sealed, ...configuration }: AiConfiguration): AiConfiguration => ({
   ...configuration,
-  apiKey: configuration.apiKey ? KEY_HELD_BY_SHELL : '',
+  apiKey: configuration.apiKey || sealed ? KEY_HELD_BY_SHELL : '',
 })
+/** Whether the key this window holds is remembered encrypted with a passphrase. */
+export const isKeySealed = (): boolean => !!session.configuration?.sealed
 
 function nextRevision(): number {
   return (session.revision += 1)
@@ -237,6 +248,8 @@ export async function keyedFetch(
     throw new TypeError('Refused a request to an invalid address.')
   }
   const configuration = await currentKey()
+  if (!configuration && session.configuration?.sealed && !session.configuration.apiKey)
+    throw new TypeError('Refused a request: the AI key is locked.')
   const origin = configuration && providerOrigin(configuration)
   if (!configuration || !origin || target.origin !== origin)
     throw new TypeError('Refused a request to another address than the AI provider.')
@@ -285,15 +298,60 @@ async function currentKey(): Promise<AiConfiguration | null> {
   if (session.configuration !== held) return null
   // the whole configuration, not only the key: another provider, address or model saved in
   // another window (with the same key) sends nothing until this window has taken it
-  if (stored?.remember && sameConfiguration(stored, held)) return held
+  if (stored?.remember && sameConfiguration(stored, held))
+    return held.sealed && !held.apiKey ? unlockHeld(held) : held
   takeStored(stored?.remember ? stored : null)
   return null
 }
-/** Two validated configurations hold the same settings, every field compared. */
+/**
+ * Two validated configurations hold the same settings, every field compared; for a sealed key
+ * its seal stands for the key (the key this window opened from it is not in storage).
+ */
 const sameConfiguration = (a: AiConfiguration, b: AiConfiguration): boolean => {
-  const fields = (c: AiConfiguration) =>
-    JSON.stringify(Object.entries(validateConfiguration(c)).sort(([x], [y]) => x.localeCompare(y)))
+  const fields = (c: AiConfiguration) => {
+    const valid = validateConfiguration(c)
+    if (valid.sealed) valid.apiKey = ''
+    return JSON.stringify(Object.entries(valid).sort(([x], [y]) => x.localeCompare(y)))
+  }
   return fields(a) === fields(b)
+}
+/** The passphrase dialog this page has open; every request that needs the key waits on it. */
+let asking: Promise<unknown> | null = null
+/**
+ * Asks for the passphrase of `sealed` in our own dialog, loaded on this first use, until it
+ * opens the seal or the user cancels; the derived key then stays for this page (docs/spec/ai.md,
+ * Encrypt the API key with a passphrase).
+ */
+async function askPassphrase(sealed: SealedKey): Promise<void> {
+  asking ??= (async () => {
+    const { askPassphrase } = await import('./key-unlock')
+    const found: { unlock?: UnlockKey } = {}
+    const unlocked = await askPassphrase(async (passphrase) => {
+      const unlock = await deriveUnlockKey(passphrase, sealed.salt, sealed.iterations)
+      if ((await openSealed(sealed, unlock)) === null) return false
+      found.unlock = unlock
+      return true
+    })
+    // kept only when the dialog closed unlocked (not cancelled while deriving) and the key is
+    // still the one asked for (no Forget or other window's save meanwhile)
+    if (unlocked && found.unlock && session.configuration?.sealed === sealed)
+      session.unlock = found.unlock
+  })().finally(() => (asking = null))
+  await asking.catch(() => undefined)
+}
+/** This page's derived key for `sealed`, after the passphrase dialog when it has none. */
+async function unlockFor(sealed: SealedKey): Promise<UnlockKey | null> {
+  if (!fits(session.unlock, sealed)) await askPassphrase(sealed)
+  return fits(session.unlock, sealed) ? session.unlock : null
+}
+/** The held sealed key opened, or null: cancelled, or the settings changed meanwhile. */
+async function unlockHeld(held: AiConfiguration): Promise<AiConfiguration | null> {
+  const unlock = await unlockFor(held.sealed!)
+  const apiKey = unlock && (await openSealed(held.sealed!, unlock))
+  if (!apiKey || session.configuration !== held) return null
+  // held in memory from now on, as a remembered key is
+  held.apiKey = apiKey
+  return held
 }
 /**
  * The key for a key-free configuration's echo check (a provider's answer must not repeat
@@ -434,6 +492,8 @@ export type AiConfigurationProblem =
   | 'https'
   | 'endpointParts'
   | 'agent'
+  | 'passphrase'
+  | 'locked'
 /** A rejected setting; the panel shows `problem` in the reader's language. */
 export class AiConfigurationError extends Error {
   constructor(readonly problem: AiConfigurationProblem) {
@@ -460,7 +520,9 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
   // copy prompt: nothing is sent, so nothing to configure (docs/spec/ai-copy-prompt.md)
   if (value.provider === 'prompt')
     return { provider: 'prompt', apiKey: '', model: '', remember: value.remember === true }
-  if (!value.apiKey.trim()) throw new AiConfigurationError('key')
+  // a sealed key is still a key: this window opens it at the first request
+  const sealed = isSealedKey(value.sealed) ? { sealed: value.sealed } : {}
+  if (!value.apiKey.trim() && !sealed.sealed) throw new AiConfigurationError('key')
   if (!value.model.trim()) throw new AiConfigurationError('model')
   if (/\s/.test(value.model.trim())) throw new AiConfigurationError('modelSpaces')
   if (value.provider === 'custom') {
@@ -491,6 +553,7 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
       ...(typeof value.pictures === 'boolean' ? { pictures: value.pictures } : {}),
       ...verifiedOf(value),
       remember: value.remember === true,
+      ...sealed,
     }
   }
   return {
@@ -499,6 +562,7 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
     model: value.model.trim(),
     ...verifiedOf(value),
     remember: value.remember === true,
+    ...sealed,
   }
 }
 /** `verified` is kept only as `true` (docs/spec/ai.md, Usable configuration). */
@@ -550,6 +614,8 @@ export async function rereadStored(): Promise<void> {
 function takeStored(stored: AiConfiguration | null): void {
   nextRevision()
   session.configuration = stored
+  // a derived key that no longer fits the stored seal goes with the old settings
+  if (!stored?.sealed || !fits(session.unlock, stored.sealed)) session.unlock = null
   notifyAccess()
   notifyRevoked()
   notifyChange()
@@ -607,8 +673,16 @@ async function vaultConfiguration(): Promise<AiConfiguration | null> {
     return null
   }
 }
+/** Remember the key encrypted (docs/spec/ai.md, Encrypt the API key with a passphrase). */
+export interface KeyEncryption {
+  /** a new passphrase; absent keeps the current one, which this page may have to ask for */
+  passphrase?: string
+}
 /** Persistence is never implicit; failed removal of an older key is disclosed. */
-export async function setConfiguration(input: AiConfiguration): Promise<ConfigurationUpdateResult> {
+export async function setConfiguration(
+  input: AiConfiguration,
+  encryption?: KeyEncryption,
+): Promise<ConfigurationUpdateResult> {
   // an editor frame never writes settings: they are saved in the shell's key tab
   if (shellHost()) throw new Error('AI settings are saved in the app, not in an editor.')
   forgottenHere = false
@@ -624,7 +698,25 @@ export async function setConfiguration(input: AiConfiguration): Promise<Configur
     if (session.revision !== started) throw new AiConfigurationError('key')
     apiKey = held.apiKey
   }
-  const config = validateConfiguration({ ...input, apiKey })
+  // a seal is made here only, from `encryption`, never taken from the caller
+  const config = validateConfiguration({ ...input, apiKey, sealed: undefined })
+  // web only: the desktop and mobile apps keep the key in their keychain
+  let unlock: UnlockKey | null = null
+  let sealed: SealedKey | undefined
+  if (encryption && config.remember && config.apiKey && !platform.keychain) {
+    const started = session.revision
+    const current = session.configuration?.sealed
+    unlock = encryption.passphrase
+      ? await deriveUnlockKey(encryption.passphrase)
+      : current
+        ? await unlockFor(current)
+        : null
+    if (!unlock) throw new AiConfigurationError('locked')
+    sealed = await sealKey(config.apiKey, unlock)
+    // a Forget (or any change) while the key was sealed: this save is dropped
+    if (session.revision !== started) throw new AiConfigurationError('key')
+  }
+  const held = sealed ? { ...config, sealed } : config
   const previous = copyVault()
   const revision = nextRevision()
   // A remembered replacement is unavailable until storage acknowledges it. The
@@ -632,8 +724,12 @@ export async function setConfiguration(input: AiConfiguration): Promise<Configur
   session.configuration = config.remember ? null : config
   notifyAccess()
   try {
-    // the write is wanted only while nothing changed since (a Forget queued after it wins)
-    await writeRemembered(config.remember ? config : null, () => session.revision === revision)
+    // the write is wanted only while nothing changed since (a Forget queued after it wins);
+    // a sealed key is stored without the key itself
+    await writeRemembered(
+      config.remember ? (sealed ? { ...held, apiKey: '' } : config) : null,
+      () => session.revision === revision,
+    )
   } catch (error) {
     if (config.remember) {
       if (session.revision === revision) {
@@ -658,7 +754,8 @@ export async function setConfiguration(input: AiConfiguration): Promise<Configur
   }
   if (session.revision === revision) {
     if (config.remember) nextRevision()
-    session.configuration = config
+    session.configuration = held
+    session.unlock = unlock
     if (config.remember) notifyAccess()
   }
   notifyChange()
@@ -670,6 +767,7 @@ export async function forgetConfiguration(): Promise<ForgetConfigurationResult> 
   // Revocation takes effect immediately, even while storage is blocked or a
   // prior settings read/write is pending. Null also suppresses future reloads.
   session.configuration = null
+  session.unlock = null
   notifyAccess()
   notifyRevoked()
   notifyChange()

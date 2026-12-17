@@ -17,7 +17,9 @@ import {
   INSTRUCTION_EDITORS,
   isDeepSeekEndpoint,
   isDesktopAi,
+  isKeySealed,
   KEY_HELD_BY_SHELL,
+  type KeyEncryption,
   isMobileAi,
   KNOWN_MODEL_PICTURES,
   MAX_INSTRUCTIONS,
@@ -201,6 +203,12 @@ export async function mountAiPanel(
     ${help('pictures', `<p class="muted">${h('picturesNote')}</p>`)}
     <label><input id="remember" type="checkbox"> ${h('remember')}</label>
     ${help('remember', `<p class="muted">${h('rememberNote')}</p>`)}
+    <label id="encrypt-label" hidden><input id="encrypt" type="checkbox"> ${h('encryptKey')}</label>
+    ${help('encryptKey', `<p class="muted">${h('encryptKeyNote')}</p>`)}
+    <div id="passphrase-fields" class="field" hidden>
+      <label>${h('passphrase')}<input id="passphrase" type="password" autocomplete="new-password" spellcheck="false" dir="auto"></label>
+      <label>${h('passphraseConfirm')}<input id="passphrase-confirm" type="password" autocomplete="new-password" spellcheck="false" dir="auto"></label>
+    </div>
     <div class="buttons"><button id="use" type="submit">${h('useSettings')}</button><button id="test" type="button">${h('testConnection')}</button><button id="forget" type="button">${h('forgetKey')}</button></div>
     <p id="settings-status" role="status"></p>
     <label id="hosts-label" hidden>${h('hostsLabel')}<textarea id="hosts" rows="3" dir="ltr" spellcheck="false" placeholder="api.example.com"></textarea><span class="muted" style="display:block">${h('hostsNote')}</span></label>
@@ -278,6 +286,25 @@ export async function mountAiPanel(
   const model = get<HTMLInputElement>('model')
   const key = get<HTMLInputElement>('key')
   const remember = get<HTMLInputElement>('remember')
+  const encrypt = get<HTMLInputElement>('encrypt')
+  const passphrase = get<HTMLInputElement>('passphrase')
+  const passphraseConfirm = get<HTMLInputElement>('passphrase-confirm')
+  /** The passphrase fields empty; with a sealed key, empty keeps its passphrase. */
+  const clearPassphrase = () => {
+    passphrase.value = passphraseConfirm.value = ''
+    passphrase.placeholder = isKeySealed() ? t('passphraseKeep') : ''
+  }
+  /**
+   * What Use these settings asks of the key's encryption (docs/spec/ai.md, Encrypt the API key
+   * with a passphrase): none, a new passphrase typed twice, or the current one kept.
+   */
+  const encryptionOf = (): KeyEncryption | undefined => {
+    if (get('encrypt-label').hidden || !encrypt.checked) return undefined
+    const typed = passphrase.value
+    if (typed !== passphraseConfirm.value || (!typed && !isKeySealed()))
+      throw new AiConfigurationError('passphrase')
+    return typed ? { passphrase: typed } : {}
+  }
   const thinking = menuAt('thinking', [
     { value: 'auto', label: t('thinkingAuto') },
     { value: 'on', label: t('thinkingOn') },
@@ -447,6 +474,9 @@ export async function mountAiPanel(
     get('pictures-label').hidden = providerOf(choice) !== 'custom'
     get('thinking-label').hidden =
       keyless || !isDeepSeekEndpoint(PRESETS[choice]?.baseUrl ?? endpoint.value)
+    // web only: the desktop and mobile apps keep the key in their keychain
+    get('encrypt-label').hidden = keyless || !remember.checked || isDesktopAi()
+    get('passphrase-fields').hidden = get('encrypt-label').hidden || !encrypt.checked
   }
   // The key in the field belongs to the origin it was typed, loaded or saved for: once the
   // form points at another provider or address the field empties, so no key goes to another
@@ -476,6 +506,10 @@ export async function mountAiPanel(
   const stopRevoked = onRevoked(() => {
     restart()
     key.value = keyBefore = ''
+    // what is stored now, which another window may have changed
+    encrypt.checked = isKeySealed()
+    clearPassphrase()
+    updateHelp()
     status.textContent = ''
   })
   try {
@@ -492,6 +526,8 @@ export async function mountAiPanel(
       thinking.value = saved.thinking === undefined ? 'auto' : saved.thinking ? 'on' : 'off'
       pictures.checked = modelReadsPictures(saved) !== false
       remember.checked = saved.remember
+      encrypt.checked = isKeySealed()
+      clearPassphrase()
       acpChosen = saved.agent ?? ''
     }
   } catch {
@@ -519,6 +555,8 @@ export async function mountAiPanel(
     clearMovedKey()
     updateHelp()
   })
+  remember.addEventListener('change', updateHelp)
+  encrypt.addEventListener('change', updateHelp)
   // a model id the app knows sets the pictures box; the user can still change it
   model.addEventListener('input', () => {
     const reads = KNOWN_MODEL_PICTURES[model.value.trim()]
@@ -620,6 +658,7 @@ export async function mountAiPanel(
     try {
       // the form's own problems first, before any request
       validateConfiguration(configuration)
+      const encryption = encryptionOf()
       const before = usableConfiguration(await getConfiguration().catch(() => null))
       if (signal.aborted) return
       status.textContent = t('testing')
@@ -630,14 +669,18 @@ export async function mountAiPanel(
         status.textContent = ''
         return
       }
-      const result = await setConfiguration({
-        ...configuration,
-        // the picture support the test found (a custom endpoint's model list)
-        ...(configuration.provider === 'custom' && test.pictures !== undefined
-          ? { pictures: test.pictures }
-          : {}),
-        verified: test.ok,
-      })
+      const result = await setConfiguration(
+        {
+          ...configuration,
+          // the picture support the test found (a custom endpoint's model list)
+          ...(configuration.provider === 'custom' && test.pictures !== undefined
+            ? { pictures: test.pictures }
+            : {}),
+          verified: test.ok,
+        },
+        encryption,
+      )
+      clearPassphrase()
       showInstructionsSection()
       // a committed save's key leaves the form, whatever started since (a test): the field
       // holds its placeholder, which a test or save resolves through the store (keyedFetch).
@@ -703,7 +746,7 @@ export async function mountAiPanel(
       work.abort()
       stopRevoked()
       stopListening()
-      key.value = ''
+      key.value = passphrase.value = passphraseConfirm.value = ''
       for (const menu of menus) void unmount(menu)
       host.remove()
     },
