@@ -421,6 +421,29 @@ Pages", `video-score-091` "Leaves at the Door", `video-score-096` "Relay Cadence
 which a film template is cut to, also keep their timing skeleton and an accent or a section start on
 every cut. Only the notes are new.
 
+**Video scores composed again (MUS4, owner request 2026-12-16).** The other GPT 6.2 Astra xhigh
+video scores are composed again by GPT 6.3 Astra max, delivered by Dot one zip per
+batch (`gladoffice-dot-MUS4-lane<N>-b<NNN>[-r<k>]-delivery-<date>.zip`, each piece
+`<id>/<id>.gladmusic`, `<id>/<id>.report.json` and `<id>/REPORT.md`, and `SHA256SUMS`).
+`scripts/video-rescore.ts <zip> [--write]` (`bun run --filter @gladoffice/music-library
+video-rescore -- …`) refuses the whole zip if its name, its files (no WAV, nothing else) or a
+checksum is wrong, and then each piece that is not a video score of GPT 6.2 Astra xhigh (or
+already of GPT 6.3 Astra max, a redelivery): the eight Neon xhigh pieces above, the 24 Fable
+pieces and the two other Claude pieces are never replaced. A piece passes the import gate with its catalogue entry as the
+meta; its `meta` holds only its title, the old name, and the one author "GPT 6.3 Astra max"; it
+has no lyrics; every track is playable and in range (Re-orchestration, never waived); every bar
+keeps its meter, length, section start and start time (within 1 ms), and the master block is
+the old one. `--add`'s own step then runs in memory: a near-duplicate, or a catalogue entry
+that would change anything but its author and byte size, refuses the piece, and no other entry
+may change. Without `--write` nothing is written. With it, the pieces that pass replace the old
+ones (track names renamed by instrument, Track names after re-orchestration) and leave
+`tests/unplayable-video-scores.json`: the old video scores that fail playability, 23 on
+2026-12-17 after Fable's pieces, which the playability test allows by track and failure until their piece is
+replaced; the list only shrinks. `--hold <id,…>` leaves pieces out on the owner's word. The
+accent on each film cut, and that each id belongs to the lane and batch its zip names, are
+checked before, by the package's `prepare-delivery` and `accept`
+(`../tmp/music-dot-mus4/IMPORT-NOTES.md`), which need the package's briefs.
+
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
 video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
@@ -1768,7 +1791,10 @@ Acceptance (`packages/music-library/tests/reorchestrate.test.ts`):
 - `every re-orchestrated library track satisfies polyphony and idiom rules`
 - `re-orchestration renders a library piece with real data and adjusts only mix gain`
 - `re-orchestration balances transient-heavy solo piano using only track gains`
+- `only old GPT 6.2 Astra xhigh video scores may fail playability, and the list only shrinks`
 - `the catalogue matches every score and re-orchestrated tracks fit their ranges`
+
+The two library-wide tests cover the main library and the video scores' shard.
 
 ### Track names after re-orchestration
 
@@ -1913,6 +1939,17 @@ Video scores shard (`packages/music-library/tests/shard.test.ts`):
 - `Video scores is a category of its own, its shard loaded when chosen`
 - `browsing leaves video scores to their category; a search finds them with the category in the style`
 - `a shard that cannot be read leaves the main library searchable`
+
+Video scores composed again (`packages/music-library/tests/video-rescore.test.ts`):
+
+- `a delivery replaces old video scores and keeps every catalogue field but the author`
+- `a held piece is left out, not refused`
+- `a piece whose catalogue entry would change, or a near-duplicate, is refused`
+- `the Neon xhigh and Claude video scores and pieces outside the shard are refused`
+- `an unplayable piece is refused, never waived, and the others of the batch go on`
+- `a new bar grid, title, author, outside meta or lyrics is refused`
+- `a zip with another name, a WAV, a missing file or a wrong checksum is refused whole`
+- `an imported piece leaves the playability allowlist`
 
 Translations (`packages/music-library/tests/translations.test.ts`):
 

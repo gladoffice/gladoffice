@@ -26,6 +26,7 @@ import {
 import type { ComposerRegistry } from '../src/composers'
 import { moodTags, pieceMoods } from '../src/moods'
 import { pieceTags } from '../src/tags'
+import { LIBRARY_BUDGETS } from './budgets.mjs'
 import { LICENSE, PACKAGE, namesFiles } from './names'
 import { writeTerms } from './terms'
 
@@ -67,6 +68,16 @@ interface FolderSizes {
 export interface IndexSizes extends FolderSizes {
   /** each shard's files (Served files, `video/`) */
   shards: (FolderSizes & LibraryShardRef)[]
+}
+
+/** Whether a catalogue, search data or names file, a shard's too, is over its budget. */
+export function overBudget(sizes: IndexSizes): boolean {
+  return [sizes, ...sizes.shards].some(
+    (folder) =>
+      folder.catalog.brotli > LIBRARY_BUDGETS.catalog ||
+      folder.search.brotli > LIBRARY_BUDGETS.search ||
+      folder.names.some((names) => names.brotli > LIBRARY_BUDGETS.names),
+  )
 }
 
 /**

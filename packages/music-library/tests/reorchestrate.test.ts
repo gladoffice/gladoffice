@@ -29,6 +29,14 @@ import { measure, preferPassing, renderAndBalance } from '../scripts/reorchestra
 
 const root = join(import.meta.dirname, '..', 'library')
 const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8')) as LibraryCatalog
+const videoScores = JSON.parse(
+  readFileSync(join(root, 'video', 'catalog.json'), 'utf8'),
+) as LibraryCatalog
+// Old video scores that fail playability, until their MUS4 replacement is imported
+// (scripts/video-rescore.ts removes an entry when it replaces its piece; the list only shrinks).
+const UNPLAYABLE = JSON.parse(
+  readFileSync(join(import.meta.dirname, 'unplayable-video-scores.json'), 'utf8'),
+) as Record<string, Record<string, string>>
 const score = (): MusicDoc => ({
   format: 'gladmusic',
   schema: 2,
@@ -424,16 +432,17 @@ describe('re-orchestration', () => {
   it('every re-orchestrated library track satisfies polyphony and idiom rules', () => {
     const mariachi = new Set<string>()
     const mariachiPalettes = new Set<string>()
-    for (const piece of catalog.pieces) {
+    for (const piece of [...catalog.pieces, ...videoScores.pieces]) {
       const doc = parseMusicFile(readFileSync(join(root, `pieces/${piece.id}.gladmusic`)))
       // Classical imports keep their printed instrumentation (double stops included); they are never re-orchestrated.
       if (doc.meta.source) continue
       const arranged = arrange(doc)
+      // an allowed failure must still be the same one, so a stale entry fails too
       for (const track of doc.tracks)
         expect(
           playabilityFailure(doc, track.id, track.instrument.preset, arranged),
           `${piece.id}/${track.id}/${track.instrument.preset}`,
-        ).toBeUndefined()
+        ).toBe(UNPLAYABLE[piece.id]?.[`${track.id}/${track.instrument.preset}`])
       if (['chinese-jiangnan', 'chinese-festive'].includes(piece.style))
         expect(
           doc.tracks.some((t) => ['taiko', 'triangle'].includes(t.instrument.preset)),
@@ -565,8 +574,20 @@ describe('re-orchestration', () => {
     ).toBe(undefined)
   })
 
+  it('only old GPT 6.2 Astra xhigh video scores may fail playability, and the list only shrinks', () => {
+    const byId = new Map(videoScores.pieces.map((piece) => [piece.id, piece]))
+    for (const [id, tracks] of Object.entries(UNPLAYABLE)) {
+      expect(videoScores.authors[byId.get(id)?.author ?? -1], id).toBe('GPT 6.2 Astra xhigh')
+      const doc = parseMusicFile(readFileSync(join(root, `pieces/${id}.gladmusic`)))
+      const names = doc.tracks.map((track) => `${track.id}/${track.instrument.preset}`)
+      for (const track of Object.keys(tracks)) expect(names, id).toContain(track)
+    }
+    // lowered with each import that replaces listed pieces
+    expect(Object.keys(UNPLAYABLE).length).toBeLessThanOrEqual(23)
+  })
+
   it('the catalogue matches every score and re-orchestrated tracks fit their ranges', () => {
-    for (const piece of catalog.pieces) {
+    for (const piece of [...catalog.pieces, ...videoScores.pieces]) {
       const bytes = readFileSync(join(root, `pieces/${piece.id}.gladmusic`))
       const doc = parseMusicFile(bytes)
       expect(bytes.length, piece.id).toBe(piece.bytes)
