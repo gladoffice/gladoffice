@@ -612,7 +612,7 @@ Acceptance (`cargo test` in `apps/desktop/native`; the gate in
 - `a_loading_page_queues_a_bounded_number_of_messages`
 - `the_endpoint_serves_ndjson_clients_and_removes_its_files_on_exit` (a real socket)
 - `a frame of another origin is refused`
-- `an editor frame may call, but not a top-frame-only command`
+- `every app-origin call is served alike: the origin is the boundary`
 
 Page and platform (`apps/web/tests/page-bridge.test.ts`,
 `packages/platform/tests/desktop-ai.test.ts`):
