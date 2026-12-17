@@ -87,7 +87,8 @@ const real = (path: string) => {
 
 /**
  * A folder grant takes everything below it and is kept (desktop-file-access.md, Granted
- * paths): never a root (a drive's, a share's), home or above it, or a hidden folder.
+ * paths): never a root (a drive's, a share's), home or above it, or a hidden folder. Only
+ * the cloud folders in Library (owner decision, 2026-12-17) may be picked, below their root.
  */
 export function refusedFolder(
   folder: string,
@@ -98,9 +99,14 @@ export function refusedFolder(
   const at = comparable(folder, platform)
   if (at === parse(at).root || at.split(sep).some((name) => name.startsWith('.'))) return true
   if (!home) return false
+  const below = (dir: string) => within(folder, dir, platform) && at !== comparable(dir, platform)
+  const cloud = ['CloudStorage', 'Mobile Documents'].some((name) =>
+    below(join(home, 'Library', name)),
+  )
   return (
     within(home, folder, platform) ||
-    [join(home, 'AppData'), join(home, 'Library')].some((dir) => within(folder, dir, platform))
+    within(folder, join(home, 'AppData'), platform) ||
+    (within(folder, join(home, 'Library'), platform) && !cloud)
   )
 }
 

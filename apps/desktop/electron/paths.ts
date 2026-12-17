@@ -9,7 +9,8 @@ export const pathsFor = (platform: string) => (platform === 'win32' ? path.win32
  * The system's own separators, no trailing one but a root's (`C:\`, `\\server\share\`, `/`),
  * Windows' long form (`\\?\`) as the plain one, and letter case folded where file names are
  * case-insensitive by default (Windows, macOS; macOS also takes é composed or not as one).
- * For refusals only: a case-sensitive volume there may hold two names this makes one.
+ * Loose on purpose: a case-sensitive volume there may hold two names this makes one; only
+ * folders the user made can gain from that (the cloud folders' exception in dialogs.ts).
  */
 export function comparable(given: string, platform: string): string {
   const { normalize, parse, sep } = pathsFor(platform)
