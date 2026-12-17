@@ -190,4 +190,18 @@ describe('w14:paraId', () => {
     expect(saved).toBe(parsed.internal.originalBytes)
     expect(await paraIds(saved)).toEqual([])
   })
+
+  it('a paragraph id is added beside a single-quoted mc:Ignorable', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: '<w:p><w:r><w:t>a</w:t></w:r></w:p>',
+        docRootExtraAttrs:
+          'xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" ' +
+          "xmlns:mc='http://schemas.openxmlformats.org/markup-compatibility/2006' " +
+          "mc:Ignorable='w14'",
+      }),
+    )
+    const saved = await saveDocx(parsed, [edited('b')])
+    expect((await documentXml(saved)).match(/mc:Ignorable=/g)).toHaveLength(1)
+  })
 })

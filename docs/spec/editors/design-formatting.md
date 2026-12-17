@@ -266,8 +266,9 @@ width?, roughness? }`, drawn instead of the fill; `fill` stays and is its colour
   ±0.25 × r × gap and across it by up to ±0.15 × r × gap, and it bows by up to
   r × min(0.4 × gap, 1 + 0.02 × length) at its middle (a half sine). Cross-hatch adds the
   rows at angle + 90°; zigzag chains a row's stretch to the next row's overlapping stretch,
-  unless the leg between them would cross the outline (a hole the rows missed): then each
-  row starts a chain of its own;
+  unless the leg between them would cross the outline or pass through one of its corners (a
+  hole the rows missed): then each row starts a chain of its own (`a zigzag leg through two
+corners of a hole is not drawn across it`);
   dots sit on the rows every `gap`, every other row shifted by half a gap, kept when their
   centre is inside, moved by up to ±0.15 × r × gap, their radius varying by up to 15 % × r.
   At most 1,000 rows, 20,000 dots and 4,000 strokes or legs (a cross-hatch's two sets

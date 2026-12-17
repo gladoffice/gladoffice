@@ -536,6 +536,8 @@ export const pt = {
   appDocsSaveAsUnsupported: 'O Docs não consegue salvar como {format}.',
   appDocsChangedWhileSaving: 'O documento foi alterado durante o salvamento. Salve novamente.',
   appDocsSaveNotReady: 'O documento ainda não está pronto para ser salvo.',
+  appDocsCellControlMoved:
+    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
   appDocsFieldLost:
     'O documento não foi salvo porque um campo seria perdido (uma data, um número de página, uma referência cruzada ou um campo de formulário). Desfaça a alteração ou salve uma cópia em outro formato.',
   appDocsFormatMismatch:

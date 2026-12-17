@@ -159,6 +159,33 @@ describe('splitSdtShell', () => {
     })
     // without a control's tags the block is left whole
     expect(splitSdtShell(mark + p).inner).toBe(mark + p)
+    // a marker spelled as an open and a close tag is one too
+    const paired = '<w:bookmarkEnd w:id="1"></w:bookmarkEnd>'
+    expect(splitSdtShell(open + p + paired)).toEqual({ head: open, inner: p, tail: paired })
+  })
+
+  it('takes whitespace and comments between the closing tags into the tail', () => {
+    const p = '<w:p><w:r><w:t>x</w:t></w:r></w:p>'
+    const close = '</w:sdtContent>\n  <!-- end --></w:sdt>\r\n'
+    expect(splitSdtShell(p + close)).toEqual({ head: '', inner: p, tail: close })
+    const two = '</w:sdtContent>\n</w:sdt></w:sdtContent> </w:sdt>'
+    expect(splitSdtShell(p + two)).toEqual({ head: '', inner: p, tail: two })
+    // a quoted '>' and a comment holding a close tag do not end the block early
+    const tricky = '<w:p w:x="a>b"><!-- </w:p></w:sdtContent> --><w:r/></w:p>'
+    expect(splitSdtShell(tricky + close)).toEqual({ head: '', inner: tricky, tail: close })
+  })
+
+  it('a block between two nested controls: closes of one and opens of the next stay outside', () => {
+    const p = '<w:p><w:r><w:t>x</w:t></w:r></w:p>'
+    const head =
+      '<w:sdt><w:sdtPr><w:alias w:val="Outer"/></w:sdtPr>\n<w:sdtContent>\n' +
+      '<w:sdt><w:sdtPr><w:alias w:val="One"/></w:sdtPr><w:sdtContent>\n  '
+    const tail =
+      '\n</w:sdtContent></w:sdt><!-- next -->' +
+      '<w:sdt><w:sdtPr><w:alias w:val="Two"/></w:sdtPr><w:sdtEndPr/><w:sdtContent>'
+    expect(splitSdtShell(head + p + tail)).toEqual({ head, inner: p, tail })
+    // two blocks in one slice are not split
+    expect(splitSdtShell(head + p + p).inner).toBe(head + p + p)
   })
 })
 
@@ -224,6 +251,31 @@ describe('whole-paragraph revision metadata', () => {
     ] as never)
     const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
     const ids = idsOf(xml)
+    expect(ids.length).toBeGreaterThan(2)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('new revision ids in a save are clear of the ids its planned blocks carry', async () => {
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: '<w:p><w:ins w:id="70000" w:author="A"><w:r><w:t>old</w:t></w:r></w:ins></w:p>',
+      }),
+    )
+    // a cell patch planned on the page took the id after the document's highest from its own
+    // copy of the sequence: the one this save would take next
+    const planned = '<w:p><w:ins w:id="70001" w:author="N"><w:r><w:t>x</w:t></w:r></w:ins></w:p>'
+    const saved = await saveDocx(parsed, [
+      { kind: 'original', docxIndex: (parsed.blocks[0] as { docxIndex: number }).docxIndex },
+      { kind: 'xml', xml: planned },
+      {
+        kind: 'generated',
+        block: { type: 'paragraph', runs: [{ text: 'a' }] },
+        revision: { kind: 'ins', author: 'New' },
+      },
+    ] as never)
+    const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    const ids = idsOf(xml)
+    expect(ids).toContain('70001')
     expect(ids.length).toBeGreaterThan(2)
     expect(new Set(ids).size).toBe(ids.length)
   })
@@ -307,5 +359,28 @@ describe('whole-paragraph revision metadata', () => {
     const rowIds = [...table.matchAll(/<w:ins\b[^>]*\bw:id="(\d+)"/g)].map((m) => m[1])
     expect(rowIds).toHaveLength(2)
     expect(new Set(rowIds).size).toBe(2)
+  })
+})
+
+describe('namespaces of written markup', () => {
+  it('the first hyperlink in a document without xmlns:r declares it', async () => {
+    const zip = await JSZip.loadAsync(await buildDocx({ bodyXml: '<w:p/>' }))
+    const doc = await zip.file('word/document.xml')!.async('string')
+    zip.file('word/document.xml', doc.replace(/\sxmlns:r="[^"]*"/, ''))
+    const parsed = await parseDocx(await zip.generateAsync({ type: 'uint8array' }))
+    const saved = await saveDocx(parsed, [
+      {
+        kind: 'generated',
+        block: {
+          type: 'paragraph',
+          runs: [{ text: 'site', link: { href: 'https://example.com/' } }],
+        },
+      },
+    ] as never)
+    const xml = await (await JSZip.loadAsync(saved)).file('word/document.xml')!.async('string')
+    expect(xml).toMatch(/<w:hyperlink\b[^>]*\br:id="/)
+    expect(xml).toMatch(
+      /<w:document\b[^>]*\sxmlns:r="http:\/\/schemas\.openxmlformats\.org\/officeDocument\/2006\/relationships"/,
+    )
   })
 })

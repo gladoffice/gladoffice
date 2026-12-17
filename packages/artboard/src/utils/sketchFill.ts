@@ -262,16 +262,22 @@ const strokesOf = (f: Frame, y: number, w: number, evenOdd: boolean): [number, n
     .filter(([a, b]) => b - a > w)
     .map(([a, b]): [number, number] => [a + w / 2, b - w / 2])
 
-/** whether the segment from (ax, ay) to (bx, by) crosses an edge of the outline */
+/** whether the segment from (ax, ay) to (bx, by) crosses an edge of the outline or a corner */
 function crossesOutline(f: Frame, ax: number, ay: number, bx: number, by: number): boolean {
   const side = (px: number, py: number, qx: number, qy: number, rx: number, ry: number) =>
     Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px))
-  for (const [cx, cy, dx, dy] of f.edges)
+  for (const [cx, cy, dx, dy] of f.edges) {
+    const c = side(ax, ay, bx, by, cx, cy)
     if (
-      side(ax, ay, bx, by, cx, cy) * side(ax, ay, bx, by, dx, dy) < 0 &&
-      side(cx, cy, dx, dy, ax, ay) * side(cx, cy, dx, dy, bx, by) < 0
+      c === 0
+        ? // a corner strictly between the ends: the leg may run on through a hole from there
+          (cx - ax) * (bx - ax) + (cy - ay) * (by - ay) > 0 &&
+          (cx - bx) * (ax - bx) + (cy - by) * (ay - by) > 0
+        : c * side(ax, ay, bx, by, dx, dy) < 0 &&
+          side(cx, cy, dx, dy, ax, ay) * side(cx, cy, dx, dy, bx, by) < 0
     )
       return true
+  }
   return false
 }
 

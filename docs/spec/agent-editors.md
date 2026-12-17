@@ -662,7 +662,7 @@ paragraph id (`w14:paraId`), and the docs ops take it as a target.
   save: 8 upper-case hex digits, above 0 and below 0x80000000, unique among the part's
   paragraph ids and the comments' ids. They are derived from the paragraph's place and
   XML (the same save gives the same bytes). The part's root declares `w14` (and `mc`,
-  with `w14` in `mc:Ignorable`) when it did not. An edited paragraph keeps its id
+  with `w14` in `mc:Ignorable`, read in either quote style) when it did not. An edited paragraph keeps its id
   ([gladdoc.md](gladdoc.md#engine)); a new block gets a new one on that save, so the next
   `docs read` lists it.
 - **Ids kept and never reused** (trial 2026-12-11). A regenerated table keeps the id of
@@ -692,7 +692,8 @@ Acceptance:
 - `a save gives every body paragraph without a paraId a unique one below 0x80000000` (same file)
 - `a new block gets a fresh id on save and keeps it on the next save` (same file)
 - `assigns paragraph ids on a changed save and declares w14 in mc:Ignorable`,
-  `an unchanged save keeps the original bytes and adds no ids`
+  `an unchanged save keeps the original bytes and adds no ids`,
+  `a paragraph id is added beside a single-quoted mc:Ignorable`
   (`packages/docx-engine/tests/para-id.test.ts`)
 - `matches a target by id through OpContext.paraIdOf`, `an id target without paraIdOf is refused`
   (`packages/docs-core/tests/ops-block-ids.test.ts`)

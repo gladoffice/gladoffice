@@ -533,6 +533,8 @@ export const cs = {
   appDocsSaveAsUnsupported: 'Editor dokumentů nedokáže uložit jako {format}.',
   appDocsChangedWhileSaving: 'Dokument se během ukládání změnil. Uložte jej znovu.',
   appDocsSaveNotReady: 'Dokument ještě není připraven k uložení.',
+  appDocsCellControlMoved:
+    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
   appDocsFieldLost:
     'Při uložení by se ztratilo jedno z polí dokumentu (datum, číslo stránky, křížový odkaz nebo formulářové pole), proto se dokument neuložil. Vraťte změnu zpět nebo uložte kopii v jiném formátu.',
   appDocsFormatMismatch: 'Název souboru uvádí {format}, ale obsah je v jiném formátu Wordu.',

@@ -202,6 +202,39 @@ describe('hand-drawn fills', () => {
     expect(pieces(g).length).toBe(2)
   })
 
+  it('a zigzag leg through two corners of a hole is not drawn across it', () => {
+    // the leg from the first row's left end to the second row's right end runs through the
+    // hole's corners (32, 40) and (72, 60), and between them through the hole
+    const holed = 'M0 0L104 0L104 100L0 100Z M32 40L60 38L72 60L44 62Z'
+    const g = geo(
+      { style: 'zigzag', angle: 0, gap: 50, width: 4, roughness: 0 },
+      { id: 'corners', d: holed, evenOdd: true },
+    )
+    const hole: [number, number][] = [
+      [32, 40],
+      [60, 38],
+      [72, 60],
+      [44, 62],
+    ]
+    const inHole = (x: number, y: number) => {
+      let inside = false
+      for (let i = 0, j = hole.length - 1; i < hole.length; j = i++) {
+        const [xi, yi] = hole[i]!
+        const [xj, yj] = hole[j]!
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside
+      }
+      return inside
+    }
+    const crossing = pieces(g).some((p) =>
+      p.some((r) => {
+        for (let i = 0; i < r.length; i += 2) if (inHole(r[i]!, r[i + 1]!)) return true
+        return false
+      }),
+    )
+    expect(crossing).toBe(false)
+    expect(pieces(g).length).toBe(2)
+  })
+
   it('a shape a little wider than the pen keeps its stroke', () => {
     const narrow = 'M0 0L3 0L3 40L0 40Z'
     const g = geo(
