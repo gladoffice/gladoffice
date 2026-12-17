@@ -61,7 +61,7 @@ test("the preview bar switches the preview's colour scheme", async ({ page }) =>
 test('the preview language selector swaps the preview and keeps its scheme', async ({ page }) => {
   await guard(page)
   await page.emulateMedia({ colorScheme: 'light' })
-  // a French template on a German page: English is shown first
+  // a French template on a German page: its own French is shown first, as Use opens it
   const { frame, content } = await livePreview(page, '/de/styles/art-nouveau')
   const button = frame.locator('[data-preview-lang]')
   const menu = frame.locator('.frame-lang-list')
@@ -72,8 +72,9 @@ test('the preview language selector swaps the preview and keeps its scheme', asy
   await expect(button).toHaveCSS('cursor', 'pointer')
   await expect(button).toHaveAccessibleName('Sprache der Vorschau')
   await expect(button).toHaveAttribute('aria-haspopup', 'menu')
-  await expect(item('en')).toHaveAttribute('aria-checked', 'true')
-  await expect(content.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(item('fr')).toHaveAttribute('aria-checked', 'true')
+  await expect(content.locator('html')).toHaveAttribute('lang', 'fr')
+  await expect(item('en')).toHaveAttribute('data-use', /lang=en$/)
   // the template's own language first, every language in its own name and script
   const options = await menu
     .locator('[role="menuitemradio"]')
@@ -149,7 +150,7 @@ test('the preview language selector swaps the preview and keeps its scheme', asy
   await expect(plain.locator('[data-preview-lang]')).toBeHidden()
   await expect(plain.locator('.top-preview.live iframe')).toHaveAttribute(
     'src',
-    /\/en\/website-[^/]+\.html$/,
+    /\/fr\/website-[^/]+\.html$/,
   )
   await context.close()
 })
