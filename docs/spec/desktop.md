@@ -67,7 +67,10 @@ it in Cache Storage for the next time` (`packages/heavy-files/tests/download.tes
 apps Colorize and Smart Denoise download their model from our site; the rest is in the app`
   (`packages/cutout/tests/client.test.ts`), `the desktop and mobile apps may fetch the models
 they do not carry` (`apps/web/tests/static-headers.test.ts`), `the release check finds every
-model piece the site does not answer at its size` (`tools/tests/check-app-models.test.mjs`).
+model piece the site does not answer at its size` (`tools/tests/check-app-models.test.mjs`),
+  and, in the app itself under its CSP and cross-origin isolation, with a local stand-in for the
+  site serving the pieces through the offline store, `smart denoise downloads its model from our
+site in the app, checked and kept` (`e2e/desktop/denoise.spec.ts`).
 - **The sites.** `app-web.mjs` sets `GLADOFFICE_TEMPLATES_URL`, `GLADOFFICE_IMAGES_URL`
   (`img0`, `img1`, then `img2`, as the deploy) and `GLADOFFICE_FONTS_URL` (`font0`, then
   `font1`) to our own sites unless

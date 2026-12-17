@@ -1168,6 +1168,11 @@ Beta looks at downloading the models on demand instead of shipping them.
     CSP, its isolation, the guard and Kept on use are checked with no network). Until the font sites are deployed, the app shows fallback fonts
     for GladOffice fonts, as the `--desktop` build loads them from there (desktop.md, What the
     app carries; seen 2026-12-11 with Bangers, whose site does not resolve yet)
+  - `smart denoise downloads its model from our site in the app, checked and kept`
+    (`denoise.spec.ts`: the same route for a model the app does not carry, desktop.md, What the
+    app carries; the stand-in serves the `denoise` pack cut as the build lists its pieces, and
+    the test checks each piece was asked for once, is in Cache Storage, and that the preview and
+    Apply run)
   - `an MP4 export is H.264` (and AAC where the system encodes it)
   - `Recognize text reads a generated image from the app origin` (`ocr.spec.ts`: the OCR
     guard takes only files from the page's origin, and `app://` is one only while the scheme
