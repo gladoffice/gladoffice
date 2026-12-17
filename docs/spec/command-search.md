@@ -443,7 +443,9 @@ above), in the interface language plus the English names and aliases.
 1. **Exact:** the command's name is the query; then one whose other text (its English name,
    an alias) is the query.
 2. **Prefix:** the name starts with the query.
-3. **Word starts:** every query word starts a word of the name, in any order.
+3. **Word starts:** every query word starts a word of the name, in any order. In another
+   interface language, the English name starting with the query or with every query word
+   comes next, still before 4, so "insert table" finds Insert Table in French among the first.
 4. **All words:** every query word appears in the name, the English name, the aliases or the
    menu path; hits all in the name come before hits that need the other texts. The menu path
    counts only here and in 5, never as an exact match (1), so "select" ranks Select tool

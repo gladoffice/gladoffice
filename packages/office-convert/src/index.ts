@@ -15,6 +15,7 @@
  * `ConverterUnavailableError`, which callers show as a message, not a failure.
  */
 
+import { untilAborted } from '@gladoffice/platform/worker-task'
 import { pageRunner } from './frame'
 // on use, as the desktop app alone has the bridge
 const nativeCompute = () => import('@gladoffice/platform/native-compute')
@@ -246,17 +247,21 @@ async function convertOnce(
   // `canConvert` held, so `to` is a format the converter writes
   const job = { from, to: to as WritableFormat, filter: FILTERS[to as WritableFormat] }
   const { withNativeFallback } = await nativeCompute()
-  const result = await withNativeFallback(
+  const { signal } = options
+  const work = withNativeFallback(
     async () => {
       options.onProgress?.('convert')
       return { bytes: await native.convert(bytes, job), format: to }
     },
-    () => convertWasm(bytes, from, to, options, env),
+    () =>
+      signal?.aborted ? Promise.reject(cancelled()) : convertWasm(bytes, from, to, options, env),
     'LibreOffice',
   )
-  // the native process cannot be stopped midway; its answer is dropped instead
-  if (options.signal?.aborted) throw cancelled()
-  return result
+  // the native process cannot be stopped midway: Cancel answers at once, and its answer is
+  // dropped when it comes
+  return untilAborted(work, signal).catch((error: unknown) => {
+    throw signal?.aborted ? cancelled() : error
+  })
 }
 
 async function convertWasm(

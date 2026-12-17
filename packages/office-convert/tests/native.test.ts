@@ -131,4 +131,46 @@ describe('the desktop app converts through its installed LibreOffice', () => {
     ).catch((e) => e)
     expect(error.name).toBe('AbortError')
   })
+
+  it('Cancel answers at once while LibreOffice is still converting', async () => {
+    const controller = new AbortController()
+    const run = wasmRunner()
+    // a native conversion that never finishes in this test
+    const native: NativeConverter = { convert: vi.fn(() => new Promise<Uint8Array>(() => {})) }
+    const pending = convert(
+      new Uint8Array([7]),
+      'doc',
+      'docx',
+      { signal: controller.signal },
+      { native, base: 'https://gladoffice.com/', isolated: true, runner: { run } },
+    )
+    await vi.waitFor(() => expect(native.convert).toHaveBeenCalled())
+    controller.abort()
+    const error = await pending.catch((e) => e)
+    expect(error.name).toBe('AbortError')
+    expect(run).not.toHaveBeenCalled()
+  })
+
+  it('a native failure after Cancel starts no WebAssembly conversion', async () => {
+    const controller = new AbortController()
+    const run = wasmRunner()
+    let fail!: (error: Error) => void
+    const native: NativeConverter = {
+      convert: vi.fn(() => new Promise<Uint8Array>((_, reject) => (fail = reject))),
+    }
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const pending = convert(
+      new Uint8Array([7]),
+      'doc',
+      'docx',
+      { signal: controller.signal },
+      { native, base: 'https://gladoffice.com/', isolated: true, runner: { run } },
+    ).catch((e) => e)
+    await vi.waitFor(() => expect(native.convert).toHaveBeenCalled())
+    controller.abort()
+    fail(new Error('LibreOffice could not convert this document.'))
+    expect((await pending).name).toBe('AbortError')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(run).not.toHaveBeenCalled()
+  })
 })

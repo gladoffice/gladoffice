@@ -251,7 +251,7 @@ function matrix(n: El): string {
 function alignedCells(rowEl: El): string[] {
   const cells: string[] = ['']
   for (const k of content(rowEl)) {
-    if (k.name === 'm:r' && runText(k).includes('&')) {
+    if (k.name === 'm:r' && !on(k, 'm:rPr', 'm:lit') && runText(k).includes('&')) {
       const parts = runText(k).split('&')
       parts.forEach((part, i) => {
         if (i > 0) cells.push('')

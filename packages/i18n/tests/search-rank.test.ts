@@ -16,11 +16,13 @@ import {
 interface Thing {
   name: string
   others?: string[]
+  en?: string
   available?: boolean
 }
 const fields = (thing: Thing) => ({
   name: normalize(thing.name),
   others: (thing.others ?? []).map(normalize),
+  ...(thing.en ? { en: normalize(thing.en) } : {}),
 })
 const names = (things: Thing[], query: string, lang = 'en') =>
   rank(things, query, fields, { lang, first: (thing) => thing.available !== false }).map(
@@ -66,6 +68,22 @@ describe('search-rank', () => {
     expect(score('levels', { name: 'Tonwerte', others: ['levels'] })).toBe(TIER.EXACT_ALIAS)
     expect(score('lev', { name: 'Tonwerte', others: ['levels'] })).toBe(TIER.ALL_WORDS)
     expect(TIER.ALL_IN_NAME).toBeGreaterThan(TIER.ALL_WORDS)
+  })
+
+  it('tier 3, a step lower: the English name starts with the query or with every query word', () => {
+    const french = { name: 'Insérer un tableau', en: 'Insert table' }
+    expect(score('insert tab', french, 'fr')).toBe(TIER.EN_WORD_STARTS)
+    expect(score('table ins', { name: 'Grille', en: 'Insert table' }, 'fr')).toBe(
+      TIER.EN_WORD_STARTS,
+    )
+    expect(TIER.EN_WORD_STARTS).toBeLessThan(TIER.WORD_STARTS)
+    expect(TIER.EN_WORD_STARTS).toBeGreaterThan(TIER.ALL_IN_NAME)
+    // the many commands whose menu path or aliases hold both words come after it
+    const things = [
+      { name: 'Propriétés', others: ['insert', 'table'] },
+      { name: 'Insérer un tableau', en: 'Insert table' },
+    ]
+    expect(names(things, 'insert table', 'fr')).toEqual(['Insérer un tableau', 'Propriétés'])
   })
 
   it('tier 5: only when nothing matched 1–4, the partial matches, more words first', () => {

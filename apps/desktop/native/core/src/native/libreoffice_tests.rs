@@ -279,6 +279,43 @@ fn a_document_libreoffice_cannot_read_never_answers_empty_bytes() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
+#[cfg(unix)]
+#[test]
+fn a_pool_folder_another_user_could_reach_is_refused() {
+    use std::os::unix::fs::PermissionsExt;
+    // no LibreOffice is needed: the folder is checked before anything starts
+    let convert = |pool: &Pool| {
+        pool.convert(
+            Path::new("/nonexistent/soffice"),
+            b"x",
+            &meta("doc", "docx", None),
+            Duration::from_secs(1),
+        )
+        .unwrap_err()
+    };
+    let (pool, base) = test_pool("open");
+    std::fs::create_dir_all(&base).unwrap();
+    std::fs::set_permissions(&base, std::fs::Permissions::from_mode(0o777)).unwrap();
+    assert!(convert(&pool).contains("not private"));
+    assert_eq!(std::fs::read_dir(&base).unwrap().count(), 0);
+
+    // a link to a private folder, as another user could plant in /tmp
+    let (_, target) = test_pool("target");
+    private_dir(&target).unwrap();
+    let (linked, link) = test_pool("link");
+    std::os::unix::fs::symlink(&target, &link).unwrap();
+    assert!(convert(&linked).contains("not private"));
+    assert_eq!(std::fs::read_dir(&target).unwrap().count(), 0);
+
+    // the user's own private folder is used: the call gets as far as starting LibreOffice
+    std::fs::set_permissions(&base, std::fs::Permissions::from_mode(0o700)).unwrap();
+    assert!(convert(&pool).contains("could not be started"));
+    for path in [&base, &target] {
+        let _ = std::fs::remove_dir_all(path);
+    }
+    let _ = std::fs::remove_file(&link);
+}
+
 #[test]
 fn an_existing_profile_gets_the_current_seed() {
     let (pool, base) = test_pool("seed");

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { LatexError } from '../src/index'
+import { LatexError, ommlToLatex, ommlToMathML } from '../src/index'
 import { latexToMathML, latexToOmml } from '../src/parse'
 
 const omml = (latex: string) => latexToOmml(latex)
@@ -54,6 +54,21 @@ describe('latexToOmml', () => {
     )
   })
 
+  it('a literal \\& is no alignment mark', () => {
+    const latex = String.raw`\begin{aligned} a \& b &= c \\ d &= e \end{aligned}`
+    const xml = omml(latex)
+    expect(xml).toContain('<m:r><m:rPr><m:lit/></m:rPr><m:t xml:space="preserve">&amp;</m:t></m:r>')
+    // it reads back as \& and draws as a character in the first column
+    expect(ommlToLatex(`<m:oMath>${xml}</m:oMath>`)).toBe(
+      String.raw`\begin{aligned}a\&b & = c \\ d & = e\end{aligned}`,
+    )
+    const mathml = ommlToMathML(`<m:oMath>${xml}</m:oMath>`)
+    expect(mathml).toContain('<mo>&amp;</mo>')
+    expect(mathml.match(/<mtd/g)).toHaveLength(4)
+    // outside an array the same \& reads back escaped too
+    expect(ommlToLatex(`<m:oMath>${omml(String.raw`a \& b`)}</m:oMath>`)).toBe(String.raw`a\&b`)
+  })
+
   it('aligned rows keep their & marks in an equation array', () => {
     const xml = omml(String.raw`\begin{aligned} a &= b \\ &= c \end{aligned}`)
     expect(xml).toBe(
@@ -73,6 +88,18 @@ describe('latexToOmml', () => {
   it('pasted math delimiters are taken off', () => {
     for (const wrapped of ['$x^2$', '$$x^2$$', '\\(x^2\\)', '\\[x^2\\]'])
       expect(omml(wrapped)).toBe(omml('x^2'))
+  })
+
+  it('two pasted formulas are an error, not one formula', () => {
+    expect(errorOf('$a$ and $b$')).toMatchObject({
+      code: 'unexpected-character',
+      pos: 2,
+      detail: '$',
+    })
+    expect(errorOf('a $ b')).toMatchObject({ code: 'unexpected-character', pos: 2 })
+    // an escaped dollar and dollars inside \text stay what they were
+    expect(omml(String.raw`\$5`)).toContain('$5')
+    expect(omml(String.raw`\text{costs $x$}`)).toContain('costs ')
   })
 
   it('an error says what is wrong and where', () => {

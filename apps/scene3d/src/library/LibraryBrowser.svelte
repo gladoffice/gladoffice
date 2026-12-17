@@ -127,12 +127,18 @@
   }
   const byCategory = $derived(
     catalogue
-      ? counts(search(catalogue, { query, source: source || null, positions }), (e) => e.category)
+      ? counts(
+          search(catalogue, { query, source: source || null, positions, lang }),
+          (e) => e.category,
+        )
       : new Map(),
   )
   const bySource = $derived(
     catalogue
-      ? counts(search(catalogue, { query, category: category || null, positions }), (e) => e.source)
+      ? counts(
+          search(catalogue, { query, category: category || null, positions, lang }),
+          (e) => e.source,
+        )
       : new Map(),
   )
   const categories = $derived(MODEL_CATEGORIES.filter((c) => catalogue?.categories.includes(c)))

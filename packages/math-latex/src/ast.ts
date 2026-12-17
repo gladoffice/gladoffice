@@ -8,8 +8,19 @@ import type { MathFont } from './symbols'
 export type Row = MNode[]
 
 export type MNode =
-  /** a run: math text in a font, or (nor) ordinary text such as \text{…} */
-  | { k: 'r'; text: string; font?: MathFont; nor?: boolean; bold?: boolean; italic?: boolean }
+  /**
+   * a run: math text in a font, or (nor) ordinary text such as \text{…}; lit marks a
+   * literal \&, which an equation array would otherwise take for an alignment mark
+   */
+  | {
+      k: 'r'
+      text: string
+      font?: MathFont
+      nor?: boolean
+      bold?: boolean
+      italic?: boolean
+      lit?: boolean
+    }
   /** a {…} group: one atom for scripts and operands, flattened on output */
   | { k: 'grp'; e: Row }
   | { k: 'f'; num: Row; den: Row; type?: 'noBar' | 'lin' | 'skw' }
@@ -54,13 +65,14 @@ const escAttr = (s: string): string => esc(s).replace(/"/g, '&quot;')
 const val = (tag: string, value: string): string => `<m:${tag} m:val="${escAttr(value)}"/>`
 
 function runKey(n: Extract<MNode, { k: 'r' }>): string {
-  return `${n.font?.scr ?? ''}|${n.font?.sty ?? ''}|${n.nor ? 1 : 0}|${n.bold ? 1 : 0}|${n.italic ? 1 : 0}`
+  return `${n.font?.scr ?? ''}|${n.font?.sty ?? ''}|${n.nor ? 1 : 0}|${n.bold ? 1 : 0}|${n.italic ? 1 : 0}|${n.lit ? 1 : 0}`
 }
 
 function runXml(n: Extract<MNode, { k: 'r' }>, text: string): string {
   if (text === '') return ''
-  let mPr = ''
-  if (n.nor) mPr = '<m:nor/>'
+  // m:lit comes first in m:rPr (ECMA-376 CT_RPR)
+  let mPr = n.lit ? '<m:lit/>' : ''
+  if (n.nor) mPr += '<m:nor/>'
   else {
     if (n.font?.scr) mPr += val('scr', n.font.scr)
     if (n.font?.sty) mPr += val('sty', n.font.sty)

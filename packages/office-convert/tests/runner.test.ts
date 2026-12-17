@@ -328,3 +328,25 @@ it('a document the frame cannot hand to LibreOffice fails its job at once', asyn
   expect(frame.errors()).toEqual([{ type: 'error', id: 'j2', message: 'Error: out of memory' }])
   expect(port.postMessage).toHaveBeenCalledOnce()
 })
+
+it("LibreOffice starts with the desktop app's profile seed: no macros, no outside links", async () => {
+  const files: Record<string, unknown> = {}
+  const fs = {
+    mkdirTree: vi.fn(),
+    writeFile: (path: string, data: unknown) => void (files[path] = data),
+  }
+  const frame = startedFrame(new Promise(() => {}), fs)
+  frame.send({ type: 'job', id: 'j1', to: 'xlsx', filter: 'x', bytes: new Uint8Array([1]) })
+  await vi.waitFor(() => expect(frame.sandbox.Module).toBeDefined())
+  for (const run of (frame.sandbox.Module as { preRun: Array<() => void> }).preRun) run()
+  // bootstraprc puts the profile at $ORIGIN/.. of /instdir/program
+  expect(fs.mkdirTree).toHaveBeenCalledWith('/instdir/user')
+  const native = readFileSync(
+    new URL('../../../apps/desktop/native/core/src/native/libreoffice.rs', import.meta.url),
+    'utf8',
+  )
+  const seed = /const PROFILE_SETTINGS: &str = r#"([\s\S]*?)"#;/.exec(native)![1]
+  expect(seed).toContain('BlockUntrustedRefererLinks')
+  expect(files['/instdir/user/registrymodifications.xcu']).toBe(seed)
+  expect(files['/tmp/in-j1']).toEqual(new Uint8Array([1]))
+})

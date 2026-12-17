@@ -55,11 +55,30 @@ async function modules() {
         // text is escaped inside the manager, before any node handler sees it
         const manager = this.editor.markdown as unknown as {
           escapeMarkdownSyntax(text: string): string
+          renderNodesWithMarkBoundaries(nodes: JSONContent[], ...rest: unknown[]): string
         }
         const escape = manager.escapeMarkdownSyntax.bind(manager)
+        const render = manager.renderNodesWithMarkBoundaries.bind(manager)
+        // a formula split by marks ($**a**$) shows only in the text of the nodes together;
+        // another inline node stands in as a letter ($![…](…)$ reads as a formula too), and
+        // a hard break as a newline, which no formula crosses
+        let escapeAll = false
+        const textOf = (node: JSONContent) =>
+          node.type === 'text' ? escape(node.text ?? '') : node.type === 'hardBreak' ? '\n' : 'x'
+        manager.renderNodesWithMarkBoundaries = (nodes, ...rest) => {
+          const outer = escapeAll
+          escapeAll = containsMathSyntax(nodes.map(textOf).join(''))
+          try {
+            return render(nodes, ...rest)
+          } finally {
+            escapeAll = outer
+          }
+        }
         manager.escapeMarkdownSyntax = (text) => {
           const escaped = escape(text)
-          return containsMathSyntax(escaped) ? escaped.replace(/\$/g, () => '\\$') : escaped
+          return escapeAll || containsMathSyntax(escaped)
+            ? escaped.replace(/\$/g, () => '\\$')
+            : escaped
         }
       },
     }),

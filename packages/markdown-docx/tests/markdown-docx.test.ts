@@ -136,6 +136,23 @@ describe('markdown pipeline', () => {
       content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Costs $5' }] }],
     }
     expect((await serializeMarkdown(lone)).trim()).toBe('Costs $5')
+    // a formula split by formatting is seen in the paragraph's whole text
+    const split = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'Price $' },
+            { type: 'text', text: 'a', marks: [{ type: 'bold' }] },
+            { type: 'text', text: '$ each, and $5 later' },
+          ],
+        },
+      ],
+    }
+    const splitSaved = await serializeMarkdown(split)
+    expect(splitSaved.trim()).toBe('Price \\$**a**\\$ each, and \\$5 later')
+    expect(JSON.stringify(await parseMarkdown(splitSaved))).not.toContain('inlineMath')
     // formulas still read as formulas
     const math = JSON.stringify(await parseMarkdown('Inline $x^2$ here\n\n$$\ny^2\n$$\n'))
     expect(math).toContain('"type":"inlineMath","attrs":{"latex":"x^2"}')

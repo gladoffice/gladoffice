@@ -5,7 +5,8 @@
 // Matching ignores case and diacritics. Tiers, best first:
 //   1. exact: the name, then one of the other texts (aliases, the English name), is the query
 //   2. prefix: the name starts with the query
-//   3. word starts: every query word starts a word of the name, in any order
+//   3. word starts: every query word starts a word of the name, in any order; then the same
+//      (or a prefix) on the English name, for an English query in another interface language
 //   4. all words: every query word appears in the name (before) or in the name and the other
 //      texts (aliases, keywords) and its context (a menu path)
 //   5. partial, only when nothing matched 1–4: some of the query words appear, more first
@@ -114,6 +115,8 @@ export interface RankFields {
   name: string
   /** its other names: the English name, aliases */
   others?: readonly string[]
+  /** its English name when the interface is in another language (also one of `others`) */
+  en?: string
   /** where it is, such as a menu path: holds query words, but is never an exact match */
   context?: string
 }
@@ -125,6 +128,8 @@ export const TIER = {
   EXACT_ALIAS: 5.5,
   PREFIX: 5,
   WORD_STARTS: 4,
+  /** the English name starts with the query or its words: still tier 3, after the name */
+  EN_WORD_STARTS: 3.5,
   ALL_IN_NAME: 3,
   ALL_WORDS: 2,
 } as const
@@ -141,9 +146,13 @@ export function rankScore(query: string, wanted: readonly string[], fields: Rank
   if (name === query) return TIER.EXACT
   if (others.includes(query)) return TIER.EXACT_ALIAS
   if (name.startsWith(query)) return TIER.PREFIX
-  const nameWords = words(name)
-  if (wanted.every((word) => nameWords.some((part) => part.startsWith(word))))
-    return TIER.WORD_STARTS
+  const startsWords = (text: string) => {
+    const parts = words(text)
+    return wanted.every((word) => parts.some((part) => part.startsWith(word)))
+  }
+  if (startsWords(name)) return TIER.WORD_STARTS
+  const en = fields.en
+  if (en && (en.startsWith(query) || startsWords(en))) return TIER.EN_WORD_STARTS
   if (wanted.every((word) => name.includes(word))) return TIER.ALL_IN_NAME
   const found = wanted.filter(
     (word) =>

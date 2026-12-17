@@ -20,7 +20,8 @@ references, embedded raster images and supported LaTeX formulas. Every path thro
 shared editor (Docs, Code & Text's Word export, the CLI, e-book to Word) finds `$…$` with
 the strict rule of `math-syntax.ts` that the Code & Text preview uses, so `$5 and $10` and
 `Save $5 (20% off), now $20` stay text; text that would read as a formula when written
-back saves with `\$`. A `$$…$$` block outside the LaTeX subset opens as its source and
+back saves with `\$`, judged on the whole run of text between other inline nodes, so a
+formula split by formatting (`$**a**$`) is escaped too. A `$$…$$` block outside the LaTeX subset opens as its source and
 saves as the same block. Fenced and
 inline code keep the shared converter's monospace run formatting in the canvas.
 External and
