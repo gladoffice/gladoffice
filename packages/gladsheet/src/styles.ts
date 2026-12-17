@@ -101,6 +101,8 @@ interface ReadStyles {
   byIndex: string[]
   /** the styles shell: styles.xml without the global tables, cellStyleXfs inlined */
   shell: XEl
+  /** the custom number formats: id -> code */
+  numFmts: Map<string, string>
 }
 
 /**
@@ -132,7 +134,29 @@ export function readStyles(
   const kids = kidsEl(root)
     .filter((ch) => !TABLES.has(ch.name))
     .map((ch) => (ch.name === 'cellStyleXfs' ? inlineStyleXfs(ch, t) : ch))
-  return { byIndex, shell: { ...root, kids } }
+  return { byIndex, shell: { ...root, kids }, numFmts: t.numFmts }
+}
+
+/**
+ * The shell with the custom number formats whose ids are in `held`: a part the codec carries
+ * names them by id (a pivot table's data field), so they keep their ids and export numbers
+ * the cells' formats around them (docs/format/gladsheet.md, Styles).
+ */
+export function shellHolding(rs: ReadStyles, held: Set<string>): XEl {
+  const kept = [...rs.numFmts].filter(([id]) => held.has(id))
+  if (!kept.length) return rs.shell
+  // no count: two branches that each keep one would conflict on it; export writes it
+  const numFmts = el(
+    'numFmts',
+    [],
+    kept.map(([id, code]) =>
+      el('numFmt', [
+        ['numFmtId', id],
+        ['formatCode', code],
+      ]),
+    ),
+  )
+  return { ...rs.shell, kids: [numFmts, ...rs.shell.kids] }
 }
 
 function inlineStyleXfs(ch: XEl, t: Tables): XEl {
@@ -169,7 +193,10 @@ const ORDER = [
 ]
 
 class OutTables {
+  /** code -> the id cell formats get */
   numFmts = new Map<string, number>()
+  /** id -> code: every custom number format written */
+  numFmtIds = new Map<number, string>()
   fonts: string[] = []
   fills: string[] = [
     '<fill><patternFill patternType="none"/></fill>',
@@ -181,9 +208,17 @@ class OutTables {
     if (i < 0) i = arr.push(xml) - 1
     return i
   }
+  hold(id: number, code: string): void {
+    this.numFmtIds.set(id, code)
+    if (!this.numFmts.has(code)) this.numFmts.set(code, id)
+  }
   numFmt(code: string): number {
     let id = this.numFmts.get(code)
-    if (id === undefined) this.numFmts.set(code, (id = 164 + this.numFmts.size))
+    if (id === undefined) {
+      id = 164
+      while (this.numFmtIds.has(id)) id++
+      this.hold(id, code)
+    }
     return id
   }
 }
@@ -229,6 +264,12 @@ export function buildStyles(shell: XEl, names: string[], styles: Map<string, str
   const t = new OutTables()
   const have = new Map<string, XEl>()
   const others: XEl[] = []
+  for (const ch of kidsEl(shell))
+    if (ch.name === 'numFmts')
+      for (const nf of kidsEl(ch)) {
+        const id = attr(nf, 'numFmtId') ?? ''
+        if (/^\d+$/.test(id)) t.hold(Number(id), attr(nf, 'formatCode') ?? '')
+      }
   for (const ch of kidsEl(shell)) {
     if (ch.name !== 'cellStyleXfs') {
       if (ORDER.includes(ch.name)) have.set(ch.name, ch)
@@ -271,18 +312,20 @@ export function buildStyles(shell: XEl, names: string[], styles: Map<string, str
       [['count', String(child.length)]],
       child.map((s) => parseXml(s, 'styles')),
     )
-  if (t.numFmts.size)
+  if (t.numFmtIds.size)
     have.set(
       'numFmts',
       el(
         'numFmts',
-        [['count', String(t.numFmts.size)]],
-        [...t.numFmts].map(([code, id]) =>
-          el('numFmt', [
-            ['numFmtId', String(id)],
-            ['formatCode', code],
-          ]),
-        ),
+        [['count', String(t.numFmtIds.size)]],
+        [...t.numFmtIds]
+          .sort((a, b) => a[0] - b[0])
+          .map(([id, code]) =>
+            el('numFmt', [
+              ['numFmtId', String(id)],
+              ['formatCode', code],
+            ]),
+          ),
       ),
     )
   have.set('fonts', list('fonts', t.fonts))

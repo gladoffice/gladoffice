@@ -29,6 +29,8 @@ export type GladdocErrorCode =
   | 'newer-minor'
   /** an entry that is not part of the document (a warning): a save leaves it out */
   | 'unknown-entry'
+  /** a reference to a comment, footnote or endnote the document does not have (a warning) */
+  | 'dangling-ref'
 
 export interface GladdocIssue {
   code: GladdocErrorCode

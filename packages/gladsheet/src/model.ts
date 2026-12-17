@@ -109,10 +109,28 @@ export const rowsOf = (sh: Sheet): RowItem[] => {
   return []
 }
 
-/** The style names the sheets use (cells, row and column formats). */
-export function stylesUsed(sheets: Pick<Sheet, 'sections'>[]): Set<string> {
+/**
+ * A raw sheet with each format a cell, row or column names (`s=`, a column's `style=`) replaced
+ * by `f`: the reader writes `~<style>` for the index, as a cell line does, since export
+ * renumbers the formats (docs/format/gladsheet.md, The sheet file).
+ */
+export const mapRawStyles = (raw: string, f: (v: string) => string): string =>
+  raw.replace(/<(?:[\w.-]+:)?(c|row|col)(?=[\s/>])[^>]*>/g, (tag, name: string) =>
+    tag.replace(
+      name === 'col' ? /(\sstyle=")([^"]*)"/ : /(\ss=")([^"]*)"/,
+      (_, pre: string, v: string) => pre + f(v) + '"',
+    ),
+  )
+
+/** The style names the sheets use (cells, row and column formats, a raw sheet's too). */
+export function stylesUsed(sheets: Pick<Sheet, 'sections' | 'raw'>[]): Set<string> {
   const used = new Set<string>()
-  for (const sh of sheets)
+  for (const sh of sheets) {
+    if (sh.raw)
+      mapRawStyles(sh.raw, (v) => {
+        if (v.startsWith('~')) used.add(v.slice(1))
+        return v
+      })
     for (const sec of sh.sections) {
       if (sec.t === 'rows')
         for (const it of sec.items) {
@@ -123,5 +141,6 @@ export function stylesUsed(sheets: Pick<Sheet, 'sections'>[]): Set<string> {
       else if (sec.t === 'cols')
         for (const c of sec.cols) if (c.style?.startsWith('~')) used.add(c.style.slice(1))
     }
+  }
   return used
 }

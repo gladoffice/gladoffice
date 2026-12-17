@@ -271,8 +271,10 @@ their place (a tracked move's range end, like a bookmark's end, names its start 
   list instance. A new list gets a random symbol, so two branches that each create a list
   never share one;
 - a **comment id**, derived from the comment's author and time; a **note id**, from its
-  text. The note separators keep their integer ids (`xid`), and so does a comment whose
-  `xid` no other comment has;
+  text. A writer that saves over an earlier version keeps the id of each note whose text
+  that version had, and gives a new note a random id, so two branches that each add the
+  same "Ibid." add two notes. The note separators keep their integer ids (`xid`), and so
+  does a comment whose `xid` no other comment has;
 - bookmarks by name, relationships by their short type and target (`@image:media/….png`,
   `@hyperlink!https://…`), media by hash.
 
@@ -360,7 +362,10 @@ These change the bytes, not the document:
    time) are not stored. Fields that show them (`NUMWORDS`, `SAVEDATE`) keep their cached
    text until Word updates fields.
 7. `commentsExtended.xml` is rebuilt from the comments' `done` and `parent` (`w15:done` of
-   `1`, `true` or `on` is done, written `1`); `w15:done="0"` is left out.
+   `1`, `true` or `on` is done, written `1`); `w15:done="0"` is left out. In
+   `parts/word/commentsIds.xml` each `w16cid:paraId` that named a comment's last paragraph
+   names the comment by its id instead, and the reader writes the paragraph's id back (a
+   value that names no comment stays as it is).
 8. `[Content_Types].xml` is sorted; Defaults for media and Overrides for known parts are
    added where missing.
 9. The XML declaration is rewritten, comments and processing instructions in XML parts are
@@ -582,6 +587,9 @@ the attribute a checkout on Windows never changes the line ends in the first pla
   names. When the structure is sound it decodes the file as well, so what only decoding
   finds (a namespace prefix nothing declares, a relationship type nobody defined) is an
   error here too: a file that checks decodes. `gladdocToDocx` refuses a file with an error.
+  A reference to a comment, footnote or endnote that has no file (a merge kept the reference
+  and removed the note) is a `dangling-ref` warning with the file and line that name it; the
+  reader still writes the reference, as Word files with an orphan comment range have it.
   An entry the decoder never reads (a note put in the folder: anything but `mimetype`,
   `document.json`, `rels.txt`, the `parts/`, `media/` and `raw/` entries and each part's
   entry or folder) is an `unknown-entry` warning: GladOffice never reads it; a folder save

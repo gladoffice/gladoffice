@@ -83,13 +83,6 @@ const localEls = (root: XEl, name: string) => {
 }
 
 /**
- * Symbols for one docx. A numbering definition the previous version had keeps its symbol; a
- * new one gets a fresh random symbol when there is a previous version (so two branches that
- * each create a list never share one), else one derived from its content (two people
- * importing the same docx get the same symbols). Comments are named by author and time,
- * notes by their text.
- */
-/**
  * Which blocks use which list instance: in the previous version by symbol, in this docx by
  * numId (keys: `id:` a block id, `t:` a paragraph's text). An editor may renumber instances on save; two
  * instances of one definition are told apart by the paragraphs that use them.
@@ -122,7 +115,27 @@ export function numUsageOf(root: XEl | undefined): Map<string, Set<string>> {
   return out
 }
 
-export function buildCtx(parts: Map<string, XEl>, pool?: NumPool, usage?: NumUsage): SymCtx {
+/** how a comment (by author and time) or a note (by its text) is recognised */
+export const noteKey = (tag: string, f: XEl): string =>
+  tag === 'w:comment'
+    ? `${tag}|${attr(f, 'w:author') ?? ''}|${attr(f, 'w:date') ?? ''}`
+    : `${tag}|${textOf(f).slice(0, 200)}`
+
+/**
+ * Symbols for one docx. A numbering definition the previous version had keeps its symbol; a
+ * new one gets a fresh random symbol when there is a previous version (so two branches that
+ * each create a list never share one), else one derived from its content (two people
+ * importing the same docx get the same symbols). Comments are named by author and time,
+ * notes by their text; with a previous version (`notePool`: its notes' ids by `noteKey`) a
+ * note keeps the id it had there, or the id its text derives when the previous version has
+ * it, and a new one gets a random one, as a list does.
+ */
+export function buildCtx(
+  parts: Map<string, XEl>,
+  pool?: NumPool,
+  usage?: NumUsage,
+  notePool?: Map<string, string[]>,
+): SymCtx {
   const ctx: SymCtx = {
     num: new Map(),
     abs: new Map(),
@@ -175,20 +188,30 @@ export function buildCtx(parts: Map<string, XEl>, pool?: NumPool, usage?: NumUsa
       )
     }
   }
+  const previousNoteIds = new Set([...(notePool?.values() ?? [])].flat())
   const notes = (part: string, tag: string, map: Map<string, string>) => {
     const r = parts.get(part)
     if (!r) return
     const dup = new Map<string, number>()
+    const taken = new Set<string>()
     for (const f of localEls(r, tag)) {
       // separators keep their integer ids
       if (attr(f, 'w:type')) continue
-      const key =
-        tag === 'w:comment'
-          ? `${tag}|${attr(f, 'w:author') ?? ''}|${attr(f, 'w:date') ?? ''}`
-          : `${tag}|${textOf(f).slice(0, 200)}`
+      const key = noteKey(tag, f)
       const n = dup.get(key) ?? 0
       dup.set(key, n + 1)
-      map.set(attr(f, 'w:id') ?? '', hexId(key + '#' + n))
+      let id: string | undefined = hexId(key + '#' + n)
+      if (notePool && tag !== 'w:comment') {
+        // a note of the previous version keeps its id (by its decoded text, or by the id its
+        // text derives, should the decoded text read otherwise); a new one gets a random id,
+        // so two branches that each add the same "Ibid." add two notes
+        const derived = id
+        id = notePool.get(key)?.find((x) => !taken.has(x))
+        if (id === undefined && previousNoteIds.has(derived) && !taken.has(derived)) id = derived
+        while (id === undefined || taken.has(id)) id = randomHexId()
+      }
+      taken.add(id)
+      map.set(attr(f, 'w:id') ?? '', id)
     }
   }
   notes('word/comments.xml', 'w:comment', ctx.cm)
@@ -309,7 +332,7 @@ const MOVE_END: Record<string, string> = {
 /** the containers of comments and notes are named only in their own parts (settings refer to separators) */
 const CONTAINER_ROOTS = new Set(['w:comments', 'w:footnotes', 'w:endnotes'])
 /** the glossary document has numbering and notes of its own: its numbers are left as they are */
-const inMainTree = (owner: string) => !owner.startsWith('word/glossary/')
+export const inMainTree = (owner: string): boolean => !owner.startsWith('word/glossary/')
 
 function mapIds(e: XEl, ctx: SymCtx, rootName: string) {
   mapNumbering(e, ctx)

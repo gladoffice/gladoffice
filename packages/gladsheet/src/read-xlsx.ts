@@ -28,6 +28,7 @@ import { GladsheetError } from './errors'
 import { encodeFormula, shiftFormula } from './formula'
 import { ERROR, NUMBER, SMALL_GAP } from './gst'
 import {
+  mapRawStyles,
   standardSheetPart,
   stylesUsed,
   type Cell,
@@ -38,7 +39,7 @@ import {
   type Sheet,
   type Workbook,
 } from './model'
-import { readStyles } from './styles'
+import { readStyles, shellHolding } from './styles'
 import { flat, parseXml, startTag } from './xml'
 
 const WORKSHEET = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet'
@@ -111,12 +112,12 @@ export function readXlsx(
   // styles
   const stylesRel = wbRels.find((r) => shortOf(r.type) === 'styles')
   let byIndex: string[] = []
-  if (stylesRel && pkg.has(target(stylesRel))) {
-    const sp = target(stylesRel)
-    const rs = readStyles(unprefixedSml(parseXml(text(sp), sp)), styles, taken)
+  const sp = stylesRel && pkg.has(target(stylesRel)) ? target(stylesRel) : undefined
+  const rs = sp ? readStyles(unprefixedSml(parseXml(text(sp), sp)), styles, taken) : undefined
+  if (rs) {
     byIndex = rs.byIndex
-    parts.set(sp, prettyXml(rs.shell))
-    handled.add(sp)
+    parts.set(sp!, prettyXml(rs.shell))
+    handled.add(sp!)
   }
   const defaultStyle = byIndex[0]
   // shared strings
@@ -202,6 +203,10 @@ export function readXlsx(
         sh.cache = new Map()
       }
     }
+    if (sh.raw)
+      sh.raw = mapRawStyles(sh.raw, (v) =>
+        /^\d+$/.test(v) && byIndex[Number(v)] ? '~' + byIndex[Number(v)] : v,
+      )
     sheets.push(sh)
   }
   // the table goes, rebuilt on export from the cells, unless kept XML still indexes into it:
@@ -303,6 +308,12 @@ export function readXlsx(
     const m = mediaName(data, /^[a-z0-9]{1,10}$/.test(e) ? e : 'bin')
     binary.set(p, m)
     media.set(m, data)
+  }
+  if (rs) {
+    const held = new Set<string>()
+    for (const [p, xml] of parts)
+      if (p !== sp) for (const m of xml.matchAll(/\bnumFmtId="(\d+)"/g)) held.add(m[1]!)
+    parts.set(sp!, prettyXml(shellHolding(rs, held)))
   }
   // content types: what export regenerates is left out; sorted
   const derived = new Set([...handled].filter((p) => p !== wbPart && !parts.has(p)))

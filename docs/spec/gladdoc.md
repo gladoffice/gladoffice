@@ -192,7 +192,10 @@ function. ZIP through `fflate` with the limits of `@gladoffice/zip-gate` for unt
   and line), duplicate ids, missing `raw/` and `media/` entries, media hashes, and a `newer-minor`
   warning; when the structure is sound it also decodes the file (`decodeChecked`), so what only
   decoding finds (a namespace prefix nothing declares, a relationship type nobody defined) is an
-  error here too and **a file that checks decodes**. `hasNewerMinor(files)` says whether the file
+  error here too and **a file that checks decodes**. A comment, footnote or endnote reference
+  whose file is gone (a merge kept the reference and took the note away) is a `dangling-ref`
+  warning with the file and line that name it, never an error: Word files carry orphan comment
+  ranges, which a refusal would refuse too. `hasNewerMinor(files)` says whether the file
   is of a newer minor (read-only).
 - `gladdocSchema(id)` (`schema.ts`, from the tables in `fields.ts`) — the JSON Schema of
   `document.json`, published at `gladoffice.com/schema/gladdoc.json` and `gladdoc-1.0.json`
@@ -709,7 +712,12 @@ document with more entries than a reader opens is not packed`, `a .txt medium wi
 ends keeps its bytes and its hash`, `two style ids whose escaped names once met (С1 and B11)
 both survive`, `two charts that embed the same workbook bytes each get their own copy back`, `a
 picture no relationship names (a removed watermark) is not kept`, `a tracked move keeps each
-range start paired with its end`, `a comment resolved with w15:done="true" stays resolved`. In `packages/cli/tests/gladdoc-merge.test.ts`, because
+range start paired with its end`, `a comment resolved with w15:done="true" stays resolved`. Its
+leftovers (`tests/merge-identity.test.ts`, 2026-12-17): `two branches that each add an identical
+note add two notes`, `a saved note keeps its id on the next save, and two importers still agree`,
+`a footnote reference whose note is gone is a warning with its line`, `a comment range whose
+comment is gone is a warning`, `names each comment by its last paragraph after a round trip and a
+save` (commentsIds.xml). In `packages/cli/tests/gladdoc-merge.test.ts`, because
 the edits go through the CLI's real Docs engine save path:
 `git merge of two branches merges cleanly in at least the scenarios the proof of concept merged, and every clean merge reopens valid`
 (13 scenarios and 2 genuine conflicts in a temporary repository, the real codec, skipped
