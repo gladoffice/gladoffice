@@ -443,6 +443,10 @@ replaced; the list only shrinks. `--hold <id,…>` leaves pieces out on the owne
 accent on each film cut, and that each id belongs to the lane and batch its zip names, are
 checked before, by the package's `prepare-delivery` and `accept`
 (`../tmp/music-dot-mus4/IMPORT-NOTES.md`), which need the package's briefs.
+Dot delivered 191 in 42 batches (2026-12-17), all of which passed. 154 were imported (jobs
+`dot-mus4-<id>`). 37 were held back: the 24 that Fable composed meanwhile, and 13 that Gemini 4
+Neon xhigh is composing again (owner decisions, 2026-12-17). Of the old unplayable pieces only
+`video-score-139`, one of the 13, is left on the allowlist.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the

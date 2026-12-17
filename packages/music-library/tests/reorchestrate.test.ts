@@ -583,7 +583,7 @@ describe('re-orchestration', () => {
       for (const track of Object.keys(tracks)) expect(names, id).toContain(track)
     }
     // lowered with each import that replaces listed pieces
-    expect(Object.keys(UNPLAYABLE).length).toBeLessThanOrEqual(23)
+    expect(Object.keys(UNPLAYABLE).length).toBeLessThanOrEqual(1)
   })
 
   it('the catalogue matches every score and re-orchestrated tracks fit their ranges', () => {

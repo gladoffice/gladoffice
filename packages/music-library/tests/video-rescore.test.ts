@@ -113,8 +113,11 @@ describe('MUS4 video score deliveries', () => {
     doc.meta.authors = [{ name: AUTHOR, role: 'composer' }]
     const track = doc.tracks[0]!
     track.instrument = { preset: 'flute', params: {} }
-    const note = doc.sections[0]!.bars.flatMap((bar) => bar.notes[track.id] ?? [])[0]!
-    note.chord = [note.pitch! + 4]
+    // every note in the flute's range, so only the chord makes the track unplayable
+    const notes = doc.sections[0]!.bars.flatMap((bar) => bar.notes[track.id] ?? [])
+    for (const note of notes)
+      if (note.pitch !== null) Object.assign(note, { pitch: 72, chord: undefined })
+    notes.find((note) => note.pitch !== null)!.chord = [76]
     files['video-score-001/video-score-001.gladmusic'] = serialize(doc)
     const checked = checkDelivery(NAME, sealed(files), library)
     expect(failures(checked)['video-score-001']).toMatch(/flute: polyphonic/)
