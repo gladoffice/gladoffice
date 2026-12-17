@@ -8,6 +8,7 @@
   import {
     COMMAND_SEARCH_KEYS,
     CommandSearchIcon,
+    holdTyping,
     isCommandSearchKey,
   } from './command-search/button'
   import type { CommandSearchHost, CommandSearchProvider } from './command-search/types'
@@ -86,16 +87,20 @@
   }
   function openSearch(toggle: boolean) {
     nameIt()
-    void load().then((m) => {
-      const button = group?.querySelector<HTMLButtonElement>('[data-command="quick.search"]')
-      if (button && (!toggle || !m.closeCommandSearch(button)))
-        void m.openCommandSearch({
-          button,
-          provider: search!,
-          lang: language,
-          onchange: (open) => (searchOpen = open),
-        })
-    })
+    const typed = holdTyping(window)
+    void load()
+      .then((m) => {
+        const button = group?.querySelector<HTMLButtonElement>('[data-command="quick.search"]')
+        if (button && (!toggle || !m.closeCommandSearch(button)))
+          return m.openCommandSearch({
+            button,
+            provider: search!,
+            lang: language,
+            onchange: (open) => (searchOpen = open),
+            typed,
+          })
+      })
+      .finally(typed)
   }
   // the key works anywhere in the editor's document, before the editor's own handlers, but
   // only while this group is shown (another tab's editor is hidden) and no modal dialog has

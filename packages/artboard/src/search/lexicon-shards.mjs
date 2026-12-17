@@ -38,7 +38,7 @@ export function lexiconQueryShards(query, count) {
     const word = words[i]
     if (!CJK_RE.test(word)) continue
     for (let start = 0; start < word.length; start++)
-      for (let n = 2; n <= Math.min(MAX_CJK_WORD, word.length - start); n++)
+      for (let n = 1; n <= Math.min(MAX_CJK_WORD, word.length - start); n++)
         shards.add(lexiconBucket(word.slice(start, start + n), count))
   }
   return [...shards].sort((a, b) => a - b)

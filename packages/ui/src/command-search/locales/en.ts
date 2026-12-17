@@ -8,6 +8,8 @@ export const en = {
   /** the results list's accessible name */
   results: 'Commands',
   noResults: 'No results',
+  /** said (not shown) as the results change */
+  resultCount: '{count, plural, one {# result} other {# results}}',
   /** a command that is only a keyboard shortcut: its row and the note when acted on */
   shortcut: 'Shortcut: {key}',
   /** a command that is only in a right-click menu */

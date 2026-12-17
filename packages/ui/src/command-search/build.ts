@@ -66,7 +66,8 @@ export function search(
         query,
         (entry) => ({
           name: entry.name,
-          others: [entry.nameEn, ...entry.aliases, entry.path].filter(Boolean),
+          others: [entry.nameEn, ...entry.aliases].filter(Boolean),
+          context: entry.path,
         }),
         { lang, first: (entry) => !entry.command.disabled },
       )

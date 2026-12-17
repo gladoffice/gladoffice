@@ -67,6 +67,30 @@ describe('the template lexicon', () => {
     }
   })
 
+  // review of 2026-12-17: each of these found nothing in the libraries, where every word alone did
+  it.each([
+    ['ja', '雨の音', ['rain', 'sound']],
+    ['ja', '黒い猫', ['black', 'cat']],
+    ['ja', '猫の絵', ['cat', 'drawing']],
+    ['zh', '雨声', ['rain', 'voice']],
+    ['zh', '下雨的声音', ['rain', 'sound']],
+    ['th', 'เสียงฝน', ['sound', 'rain']],
+    ['hi', 'बारिश की आवाज़', ['rain', 'sound']],
+    ['he', 'קול של גשם', ['voice', 'rain']],
+    ['ar', 'صوت المطر', ['sound', 'rain']],
+    ['ru', 'звук дождя', ['sound', 'rain']],
+    ['fr', 'bruit de la pluie', ['grainy', 'rain']],
+  ])('%s: every position of "%s" stands for a concept', async (lang, query, concepts) => {
+    // in its own interface and in English; French only in its own ("de" is no English stop word)
+    for (const interfaceLang of lang === 'fr' ? [lang] : [lang, 'en']) {
+      const positions = await expandQuery(query, interfaceLang)
+      expect(
+        positions.map((position) => position.concepts),
+        `${query} (${interfaceLang})`,
+      ).toEqual(concepts.map((concept) => expect.arrayContaining([concept])))
+    }
+  })
+
   it("the words the libraries' tests stand in for expand to the concepts those tests use", async () => {
     // the libraries below templates use these words with these concepts in their tests
     const words: [string, string][] = [

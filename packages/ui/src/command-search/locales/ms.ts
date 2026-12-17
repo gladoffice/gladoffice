@@ -6,6 +6,7 @@ export default {
   placeholder: 'Cari arahan',
   results: 'Arahan',
   noResults: 'Tiada hasil',
+  resultCount: '{count, plural, one {# result} other {# results}}',
   shortcut: 'Pintasan: {key}',
   contextMenu: 'Dalam menu klik kanan',
   unavailable: 'Tidak tersedia di sini buat masa ini',

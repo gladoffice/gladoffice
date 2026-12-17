@@ -52,7 +52,10 @@ Owner decision 2026-11-20 with the coordinator's constraint on macOS:
 
 - Opens below the button (the dropdown placement, `dropdownOf`), kept in the window, 360 px
   wide or the window less its margins. A search field (placeholder **Search commands**)
-  takes the focus at once, so nothing typed is lost; the results list is below it and fills
+  takes the focus at once, so nothing typed is lost: until it has the focus (on a first open
+  its code and strings load first), the letters typed after the key or the button press, and
+  Backspace, are held back from the document and become the field's first text (review of
+  2026-12-17); the results list is below it and fills
   when the editor's commands are read (an editor may draw a ribbon tab off screen to read it);
   until then the popover is `aria-busy`.
 - Esc closes it and gives the button the focus back; a press outside closes it (the shared
@@ -64,10 +67,15 @@ Owner decision 2026-11-20 with the coordinator's constraint on macOS:
   **shortcut** at the end if it has one. A disabled command is dimmed and shows its reason
   if one is known. A command with no visible place shows "Shortcut: X" (shortcut only) or
   "In the right-click menu" (context menu only) as its path.
+- A key that confirms or cancels an input method's conversion (Enter, Esc, the arrows while
+  composing: `isComposing` or key code 229) is the input method's: it acts on no row and
+  closes nothing.
 - With an empty field the list shows the recently used results first, then the rest in the
   editor's order. No match shows **No results**.
 - ARIA: the field is a `combobox` with `aria-controls` and `aria-activedescendant`; the list
-  a `listbox` of `option`s.
+  a `listbox` of `option`s. A visually hidden `role="status"` says the number of results
+  ("3 results") or **No results** as they change. A row's Run button is `aria-hidden` (Shift+Enter
+  reaches it from the field), so it is no part of the option's name.
 - Code (owner, 2026-11-20): a first open carries only the button and its key handler; the
   popover, the matcher, the index, the generic adapter, Run and the English strings are ONE
   lazy chunk shared by every editor (`command-search`, `commandSearch` in
@@ -437,12 +445,16 @@ above), in the interface language plus the English names and aliases.
 2. **Prefix:** the name starts with the query.
 3. **Word starts:** every query word starts a word of the name, in any order.
 4. **All words:** every query word appears in the name, the English name, the aliases or the
-   menu path; hits all in the name come before hits that need the other texts.
+   menu path; hits all in the name come before hits that need the other texts. The menu path
+   counts only here and in 5, never as an exact match (1), so "select" ranks Select tool
+   above the rows of a Select menu.
 5. **Partial**, only when nothing matched 1–4: the commands matching some of the query
    words, more words first. There is no fuzzy letter-skipping.
 
 Stop words (the, a, of, and… of the interface language and English) are not required words
-in 3–5; a query of stop words alone still searches for them. Chinese, Japanese and Thai have no
+in 3–5; a query of stop words alone still searches for them. A word typed with diacritics is a
+stop word only as written (Vietnamese bảng "table" is no bằng, ô "cell" no ở); typed without
+them, as folded. đ folds to d. Chinese, Japanese and Thai have no
 spaces: a query matches inside the name (4). Ties: a command available now before a disabled
 one, then the shorter name, then the editor's own menu and ribbon order. With an empty field
 the recently used commands come first (the last eight per editor, kept in `localStorage`
@@ -463,7 +475,8 @@ All new strings are in lazy dictionaries, `packages/ui/src/command-search/locale
 English as the source, loaded with the popover. The button's name in English ships with the
 quick-access group; in another language the button loads its dictionary the first time it is
 pointed at or focused, and its name and tooltip follow. Keys: `search`, `placeholder`,
-`noResults`, `shortcut`, `contextMenu`, `unavailable`, `quickAccess`, `results`, `runCommand`,
+`noResults`, `resultCount` ("{count} results", announced), `shortcut`, `contextMenu`,
+`unavailable`, `quickAccess`, `results`, `runCommand`,
 `saveAsType` ("Save as {format}"), `topBar` ("Top bar", the path of the shell's header
 controls the assistant finds).
 The aliases are translated with them (the TR12 package).
@@ -544,6 +557,11 @@ Unit and component tests:
 - `arrow keys move through results; Enter or a click anywhere on a row reveals it` (a
   submenu row, a toolbar button and a File menu row; nothing runs)
 - `Escape and a press outside close the popover`
+- `an Enter, arrow or Esc that confirms or cancels an input method conversion acts on nothing`
+- `letters typed before the field takes the focus become its first text, never the document’s`
+- `the number of results, or No results, is announced`
+- `a menu path is never an exact match: a name that starts with the query ranks above a whole menu`
+  (`packages/ui/tests/command-search-match.test.ts`)
 - `acting on a shortcut-only or context-menu command shows a note and runs nothing`
 - `menuBarCommands lists every row and submenu row with its path and names rows without a command`
 - `Search commands is the last quick-access button with its name and key`

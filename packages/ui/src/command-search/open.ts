@@ -26,6 +26,11 @@ export interface OpenOptions {
   lang: string
   /** told when the popover opens and closes (the button's `aria-expanded`) */
   onchange?: (open: boolean) => void
+  /**
+   * stops holding what is typed while the search loads (`holdTyping`) and gives it, asked once
+   * the field has the focus; the caller asks it too once this settles, in case it never does
+   */
+  typed?: () => string
 }
 
 /** The open search: one at a time in a document. */
@@ -46,6 +51,7 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
   if (current && !current.field.isConnected) current.close(false)
   if (current) {
     current.field.focus()
+    take(current.field, options.typed)
     return
   }
   const { button, provider, lang, onchange } = options
@@ -83,7 +89,8 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
     inside: () => [panel, button],
   })
   const escape = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape') return
+    // Esc while composing cancels the input method's conversion
+    if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229) return
     event.preventDefault()
     event.stopPropagation()
     close(true)
@@ -104,6 +111,7 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
   onchange?.(true)
   await frame()
   field.focus()
+  take(field, options.typed)
 
   /** A row was chosen (its rows exist once the index is ready): show it or run it. */
   async function act(command: SearchCommand, then: (command: SearchCommand) => Promise<void>) {
@@ -151,6 +159,14 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
     if ((await showCommand(command, () => locate(command), button, strings, lang)) !== 'shown')
       button.focus()
   }
+}
+
+/** The field, which has the focus now, gets what was typed while the search loaded. */
+function take(field: HTMLInputElement, typed: (() => string) | undefined) {
+  const text = typed?.()
+  if (!text) return
+  field.value += text
+  field.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
 /** An editor's index: its own commands and the shared File menu and quick-access rows. */

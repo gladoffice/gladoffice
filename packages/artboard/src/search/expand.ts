@@ -2,7 +2,14 @@
 // Multilingual query expansion over the search lexicon (concept → terms), shared by the
 // template search, the style picker and the style site (editors.md, Templates and Style
 // picker; styles-site.md, Search). Pure: no search engine, no data.
-import { CJK_RE, MAX_CJK_WORD, foldDiacritics, lexiconQueryShards } from './lexicon-shards.mjs'
+import { dictionaryApart, stopWord } from '@gladoffice/i18n/search-rank'
+import {
+  CJK_RE,
+  MAX_CJK_WORD,
+  foldDiacritics,
+  lexiconBucket,
+  lexiconQueryShards,
+} from './lexicon-shards.mjs'
 
 /** concept (English) → its terms in one or more languages */
 export type Lexicon = Record<string, string[]>
@@ -24,8 +31,11 @@ export interface Expansion {
   readonly empty: boolean
   /** whether a folded word is a term or a concept of the lexicon */
   has: (word: string) => boolean
-  /** the query's positions, each with its alternatives */
-  slots: (query: string) => Slot[]
+  /**
+   * the query's positions, each with its alternatives; the stop words of `langs` (search-rank's)
+   * are never one, even where the lexicon has them as a term (French "de" is no die)
+   */
+  slots: (query: string, langs?: readonly string[]) => Slot[]
   /** the terms of the tables added so far for these concepts, folded */
   synonyms: (concepts: string[]) => string[]
 }
@@ -82,31 +92,69 @@ function slot(text: string, concepts: string[]): Slot {
   }
 }
 
-/** unspaced CJK: greedy longest dictionary words, leftovers kept as plain text */
-function splitCjk(seg: string, rev: Map<string, string[]>): Slot[] {
+/** the parts of a word written without spaces: CJK letters, or Thai's dictionary words */
+function unspacedParts(word: string): string[] {
+  if (CJK_RE.test(word)) return [...word]
+  const parts = dictionaryApart(word).trim().split(/\s+/)
+  return parts.length > 1 ? parts : []
+}
+
+/**
+ * An unspaced word: greedy longest dictionary words, then stop words dropped, then words of
+ * one part (the Japanese for cat in "black cat"); leftovers kept as plain text.
+ */
+function splitUnspaced(
+  parts: readonly string[],
+  rev: Map<string, string[]>,
+  stop: (text: string) => boolean,
+): Slot[] {
   const out: Slot[] = []
   let pending = ''
-  for (let i = 0; i < seg.length;) {
-    let hit = 0
-    for (let n = Math.min(MAX_CJK_WORD, seg.length - i); n >= 2; n--) {
-      if (rev.has(seg.slice(i, i + n))) {
-        hit = n
-        break
-      }
-    }
-    if (!hit) {
-      pending += seg[i]
-      i++
-      continue
-    }
-    if (pending) out.push(slot(pending, []))
+  /** whether `pending` follows a word of the lexicon */
+  let afterWord = false
+  const flush = () => {
+    // one or two kana after a word are its ending (an adjective's or a verb's), no word of their own
+    if (pending && !(afterWord && /^[぀-ゟ]{1,2}$/.test(pending))) out.push(slot(pending, []))
     pending = ''
-    const word = seg.slice(i, i + hit)
-    out.push(slot(word, rev.get(word)!))
-    i += hit
   }
-  if (pending) out.push(slot(pending, []))
+  for (let i = 0; i < parts.length;) {
+    const at = (n: number) => parts.slice(i, i + n).join('')
+    let hit = 0
+    for (let n = Math.min(MAX_CJK_WORD, parts.length - i); n >= 2 && !hit; n--)
+      if (rev.has(at(n))) hit = n
+    // a stop word of two letters (Japanese "from") before one of one
+    const skip = hit ? 0 : ([2, 1].find((n) => i + n <= parts.length && stop(at(n))) ?? 0)
+    if (!skip && !hit && rev.has(at(1))) hit = 1
+    if (skip || hit) {
+      flush()
+      if (hit) out.push(slot(at(hit), rev.get(at(hit))!))
+      afterWord = !!hit
+      i += skip || hit
+    } else {
+      pending += parts[i]
+      i++
+    }
+  }
+  flush()
   return out
+}
+
+/** an Arabic word's definite article, alone or after "and", "so", "with", "like" or "for" */
+const ARABIC_ARTICLE = /^(?:[وفبك]?ال|لل)(?=..)/u
+/** a Russian or Ukrainian word's stem and its case ending (дождя: дожд + я) */
+const SLAVIC_ENDING =
+  /^(\p{Script=Cyrillic}{3,}?)(?:ами|ями|ого|его|ому|ему|ой|ей|ом|ем|ам|ям|ах|ях|ов|ев|а|я|ы|и|у|ю|е|о|ь)$/u
+
+/**
+ * The forms a folded word the lexicon lacks may have there, which lists plain forms: without
+ * the Arabic article (المطر: مطر) or with another case ending (дождя: дождь).
+ */
+function plainForms(word: string): string[] {
+  if (ARABIC_ARTICLE.test(word)) return [word.replace(ARABIC_ARTICLE, '')]
+  const stem = SLAVIC_ENDING.exec(word)?.[1]
+  return stem
+    ? ['', 'ь', 'а', 'я', 'о', 'е', 'и'].map((end) => stem + end).filter((form) => form !== word)
+    : []
 }
 
 /**
@@ -114,8 +162,16 @@ function splitCjk(seg: string, rev: Map<string, string[]>): Slot[] {
  * concepts, ORed. `maxWords` covers the longest lexicon term, so a long style name
  * ("Журнальное фото при свете дня") is matched as one phrase.
  */
-function expandQuery(q: string, rev: Map<string, string[]>, maxWords: number): Slot[] {
+function expandQuery(
+  q: string,
+  rev: Map<string, string[]>,
+  maxWords: number,
+  langs: readonly string[],
+): Slot[] {
   const segs = foldDiacritics(q.toLowerCase()).split(/\s+/).filter(Boolean)
+  // a stop word is told as typed: folded, Vietnamese bảng "table" would be bằng "by"
+  const typed = q.toLowerCase().split(/\s+/).filter(Boolean)
+  const stop = (text: string) => langs.length > 0 && stopWord(text, langs)
   const slots: Slot[] = []
   for (let i = 0; i < segs.length;) {
     let matched = 0
@@ -128,15 +184,22 @@ function expandQuery(q: string, rev: Map<string, string[]>, maxWords: number): S
         break
       }
     }
-    if (!matched && CJK_RE.test(segs[i]!)) {
-      slots.push(...splitCjk(segs[i]!, rev))
+    const seg = segs[i]!
+    const parts = matched ? [] : unspacedParts(seg)
+    const form = matched ? undefined : plainForms(seg).find((word) => rev.has(word))
+    if (matched < 2 && stop(typed.length === segs.length ? typed[i]! : seg)) i++
+    else if (parts.length) {
+      slots.push(...splitUnspaced(parts, rev, stop))
       i++
-      continue
+    } else if (form) {
+      slots.push(slot(seg, rev.get(form)!))
+      i++
+    } else {
+      const n = matched || 1
+      const text = segs.slice(i, i + n).join(' ')
+      if (matched || !QUERY_STOPWORDS.has(text)) slots.push(slot(text, concepts))
+      i += n
     }
-    const n = matched || 1
-    const text = segs.slice(i, i + n).join(' ')
-    if (matched || !QUERY_STOPWORDS.has(text)) slots.push(slot(text, concepts))
-    i += n
   }
   // a query of nothing but function words still searches for them
   return slots.length ? slots : segs.map((w) => slot(w, []))
@@ -177,7 +240,7 @@ export function queryExpansion(lexicon?: Lexicon): Expansion {
       return rev.size === 0
     },
     has: (word) => rev.has(word),
-    slots: (query) => expandQuery(query, rev, maxWords),
+    slots: (query, langs = []) => expandQuery(query, rev, maxWords, langs),
     synonyms: (concepts) => [...new Set(concepts.flatMap((c) => [...(terms.get(c) ?? [])]))],
   }
 }
@@ -239,11 +302,20 @@ export function lexiconBuckets(
   langs: readonly string[],
   counts: Readonly<Record<string, number>>,
 ): LexiconBucket[] {
+  const words = foldDiacritics(query.toLowerCase()).split(/\s+/)
+  // a Thai word's dictionary words, alone and together (CJK letters are in the query shards)
+  const spans = words.flatMap((word) => {
+    const parts = CJK_RE.test(word) ? [] : unspacedParts(word)
+    return parts.flatMap((_, i) =>
+      parts.slice(i, i + MAX_CJK_WORD).map((__, n) => parts.slice(i, i + n + 1).join('')),
+    )
+  })
   return [...new Set(langs)].flatMap((lang) => {
     const count = counts[lang]
-    return count
-      ? lexiconQueryShards(query, count).map((n) => ({ lang, n, key: `${lang}.${n}` }))
-      : []
+    if (!count) return []
+    const shards = new Set(lexiconQueryShards(query, count))
+    for (const span of spans) shards.add(lexiconBucket(span, count))
+    return [...shards].map((n) => ({ lang, n, key: `${lang}.${n}` }))
   })
 }
 
@@ -273,13 +345,14 @@ export function lexiconExpander(
       }),
     )
   return async (query, lang) => {
-    await add(query, queryLangs(query, lang))
-    const slots = expansion.slots(query)
-    const missed = slots.some(
-      (slot) => slot.concepts.length === 1 && isLatin(slot.text) && !expansion.has(slot.text),
-    )
-    if (!missed) return slots
-    await add(query, LATIN_LANGS)
-    return expansion.slots(query)
+    const langs = queryLangs(query, lang)
+    await add(query, langs)
+    const slots = expansion.slots(query, langs)
+    const missed = slots.filter((slot) => slot.concepts.length === 1)
+    const latin = missed.some((slot) => isLatin(slot.text) && !expansion.has(slot.text))
+    const forms = missed.flatMap((slot) => plainForms(slot.text))
+    if (!latin && !forms.length) return slots
+    await Promise.all([latin && add(query, LATIN_LANGS), ...forms.map((form) => add(form, langs))])
+    return expansion.slots(query, langs)
   }
 }

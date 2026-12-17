@@ -6,6 +6,7 @@ export default {
   placeholder: 'Buscar comandos',
   results: 'Comandos',
   noResults: 'Nenhum resultado',
+  resultCount: '{count, plural, one {# result} other {# results}}',
   shortcut: 'Atalho: {key}',
   contextMenu: 'No menu do botão direito',
   unavailable: 'Indisponível aqui no momento',
