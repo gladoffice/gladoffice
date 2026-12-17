@@ -317,6 +317,33 @@ describe('further adjustments', () => {
     expect([...back.layers[2]!.pixels.data.subarray(0, 4)]).toEqual(warmed)
   })
 
+  it('a PSD stand-in is exact over opaque pixels and more solid over partly transparent ones', async () => {
+    const pixels = blank(2, 1)
+    pixels.data.set([200, 40, 40, 255, 200, 40, 40, 128])
+    const base = { name: 'Base', visible: true, opacity: 1, pixels }
+    const warm = {
+      name: 'Warm',
+      visible: true,
+      opacity: 1,
+      kind: 'adjustment' as const,
+      pixels: solid(0, 0, []),
+      adjustment: {
+        id: 'temperatureTint',
+        values: { ...adjustmentDef('temperatureTint')!.defaults(), temperature: 100 },
+      },
+    }
+    const { forPsd } = await import('../src/layers/psd')
+    const { composite } = await import('../src/layers/composite')
+    const { asLayers } = await import('../src/codec')
+    const shown = composite(asLayers([base, warm]), 2, 1).data
+    const written = await forPsd([base, warm], 2, 1)
+    // what a PSD reader draws: the stand-in as a plain layer over the base
+    const read = composite(asLayers(written), 2, 1).data
+    expect([...read.subarray(0, 4)]).toEqual([...shown.subarray(0, 4)])
+    expect(shown[7]).toBe(128)
+    expect(read[7]).toBeGreaterThan(180)
+  })
+
   it('the new adjustments are Image menu rows and image_apply ops', async () => {
     const { $ } = mountEditor({ packs: [adjust] })
     await clickMenu($, 'image')
