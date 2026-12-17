@@ -1,16 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 // What a launch's command line may do (docs/spec/desktop-electron.md, IPC calls, Launches):
 // name files to open, nothing else.
+import { fileURLToPath } from 'node:url'
 
 /**
  * The arguments as a packaged app gets them: a development run (`electron main.cjs …`) has
  * the script after Electron's own path, which would open as a file. The addon skips the
- * program's own name and every switch.
+ * program's own name and every switch. The AppImage's desktop file hands over `file:` URIs
+ * (`Exec=AppRun %U`).
  */
 export function launchArgv(argv: readonly string[], developmentRun: boolean): string[] {
-  if (!developmentRun) return [...argv]
-  const script = argv.findIndex((arg, at) => at > 0 && !arg.startsWith('-'))
-  return script < 0 ? [...argv] : argv.filter((_, at) => at !== script)
+  const paths = argv.map(filePath)
+  if (!developmentRun) return paths
+  const script = paths.findIndex((arg, at) => at > 0 && !arg.startsWith('-'))
+  return script < 0 ? paths : paths.filter((_, at) => at !== script)
+}
+
+function filePath(arg: string): string {
+  if (!arg.startsWith('file:')) return arg
+  try {
+    return fileURLToPath(arg)
+  } catch {
+    return arg
+  }
 }
 
 const DEBUGGING = /^--(remote-debugging-|inspect|js-flags)/

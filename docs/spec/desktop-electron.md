@@ -453,7 +453,9 @@ agree:
 - **Launches.** The first instance's `process.argv`, a second launch's `argv` and `cwd`
   (`second-instance`) and macOS `open-file` go to the addon (`launchArgs`, `launchFiles`)
   and nowhere else: an argument only ever names a file to open. In a development run the
-  script after Electron's own path is dropped first. A packaged app started with a
+  script after Electron's own path is dropped first. A `file:` URI (the AppImage's desktop
+  file hands over `%U`) becomes its path; any other URI names no file and opens nothing
+  (Tests: `a launch's file URIs become paths`). A packaged app started with a
   Chromium or V8 debugging switch (`--remote-debugging-*`, `--inspect*`, `--js-flags`)
   exits before it opens a window.
 - **Window state.** `window-state.json` in the config folder: `{ x, y, width, height,
@@ -957,7 +959,9 @@ decision, 2026-12-11).
   association list into each system's form: Windows and the Store get it as it is; macOS
   gets the four package formats as document types naming their two exported types
   (`LSItemContentTypes`) and the rest by extension; Linux gets the MIME types for its desktop
-  file (`Exec=… %F`) and installs `com.gladoffice.GladOffice.xml`, never electron-builder's own MIME file,
+  file (the `.deb`'s `Exec=/opt/GladOffice/gladoffice %F`; the AppImage's `Exec=AppRun %U`,
+  as electron-builder's AppImage target always appends `%U` and a desktop file may hold one
+  field code only) and installs `com.gladoffice.GladOffice.xml`, never electron-builder's own MIME file,
   which would redefine every associated type (`application/pdf` and the rest).
 - **Layout.** `app.asar` holds `package.json` (`main: out/main.cjs`, `desktopName:
 com.gladoffice.GladOffice.desktop`, the Linux app id: desktop.md, The Linux app id; Electron
