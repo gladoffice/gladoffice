@@ -141,6 +141,54 @@ it('a transient HTTP failure does not prevent retrying office conversion', async
   )
 })
 
+it('a failed conversion reads the module list again, so a new release is found', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ modules: { writer: 'convert/old/' } })))
+    .mockResolvedValue(new Response(JSON.stringify({ modules: { writer: 'convert/new/' } })))
+  vi.stubGlobal('fetch', fetch)
+  const run = vi.fn<Runner['run']>(async (base, job) => {
+    if (base.endsWith('/old/')) throw new Error('The converter did not start.')
+    return { bytes: job.bytes, format: job.to }
+  })
+  const env = { base: 'https://gladoffice.com/', isolated: true, runner: { run } }
+  await expect(convert(new Uint8Array([1]), 'doc', 'docx', {}, env)).rejects.toThrow()
+  await convert(new Uint8Array([1]), 'doc', 'docx', {}, env)
+  expect(run.mock.calls.map(([base]) => base)).toEqual([
+    'https://gladoffice.com/convert/old/',
+    'https://gladoffice.com/convert/new/',
+  ])
+})
+
+it('a running conversion repeats its last progress, so a save waiting on it stays alive', async () => {
+  // the shell drops a capture after 120 s without progress (apps/web save.ts), and the
+  // converter itself allows 180 s without a word
+  vi.useFakeTimers()
+  try {
+    manifest({ writer: 'convert/writer/' })
+    let finish!: (result: { bytes: Uint8Array; format: 'docx' }) => void
+    const run = vi.fn<Runner['run']>(async (_base, _job, options) => {
+      options.onProgress?.('convert')
+      return new Promise((resolve) => (finish = resolve))
+    })
+    const onProgress = vi.fn()
+    const env = { base: 'https://gladoffice.com/', isolated: true, runner: { run } }
+    const done = convert(new Uint8Array([1]), 'doc', 'docx', { onProgress }, env)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(onProgress).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(170_000)
+    expect(onProgress.mock.calls.length).toBeGreaterThanOrEqual(15)
+    expect(onProgress).toHaveBeenLastCalledWith('convert')
+    finish({ bytes: new Uint8Array([2]), format: 'docx' })
+    await done
+    const calls = onProgress.mock.calls.length
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(onProgress).toHaveBeenCalledTimes(calls)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it('converted bytes belong to the calling realm', async () => {
   manifest({ writer: 'convert/writer/' })
   const foreignBytes = runInNewContext(

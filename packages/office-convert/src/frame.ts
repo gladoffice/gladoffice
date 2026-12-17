@@ -10,9 +10,13 @@
  */
 import type { ConvertOptions, ConvertResult, Runner } from './index'
 
-/** What the frame says: `ready` once it has loaded, the rest for one job. */
+/**
+ * What the frame says: `ready` once its script runs, the rest for one job; `loaded` is the
+ * frame element's own load event.
+ */
 export type FromFrame =
   | { type: 'ready' }
+  | { type: 'loaded' }
   | { type: 'progress'; id?: string; phase: 'download' | 'start' | 'convert'; fraction?: number }
   | { type: 'done'; id: string; bytes: Uint8Array }
   | { type: 'error'; id?: string; message: string }
@@ -32,6 +36,11 @@ export interface ConverterFrame {
 const QUIET_MS = 180_000
 /** A frame with no work for this long is dropped, and its memory with it. */
 export const IDLE_MS = 600_000
+/**
+ * A frame page that loaded and has not said `ready` this long after is no converter: a
+ * long-lived tab asking for a release's folder that is gone gets a 404 page.
+ */
+export const READY_MS = 5_000
 
 type Job = Parameters<Runner['run']>[1]
 
@@ -71,17 +80,32 @@ export function frameRunner(deps: { createFrame?: (src: string) => ConverterFram
 
   const start = (base: string): Instance => {
     const frame = createFrame(new URL('runner.html', base).href)
-    let loaded!: () => void
+    let ready!: () => void
+    let said = false
+    let late: ReturnType<typeof setTimeout> | undefined
     const instance: Instance = {
       frame,
-      ready: new Promise<void>((resolve) => (loaded = resolve)),
+      ready: new Promise<void>((resolve) => (ready = resolve)),
       current: null,
       stop: () => undefined,
     }
-    instance.stop = frame.listen((message) => {
-      if (message.type === 'ready') loaded()
-      else instance.current?.(message)
+    const listening = frame.listen((message) => {
+      if (message.type === 'ready') {
+        said = true
+        clearTimeout(late)
+        ready()
+      } else if (message.type === 'loaded') {
+        if (!said)
+          late = setTimeout(
+            () => instance.current?.({ type: 'error', message: 'The converter did not start.' }),
+            READY_MS,
+          )
+      } else instance.current?.(message)
     })
+    instance.stop = () => {
+      clearTimeout(late)
+      listening()
+    }
     instances.set(base, instance)
     return instance
   }
@@ -179,8 +203,13 @@ function iframe(src: string): ConverterFrame {
         if (event.source !== frame.contentWindow || event.origin !== location.origin) return
         handler(event.data)
       }
+      const onLoad = () => handler({ type: 'loaded' })
       addEventListener('message', onMessage)
-      return () => removeEventListener('message', onMessage)
+      frame.addEventListener('load', onLoad)
+      return () => {
+        removeEventListener('message', onMessage)
+        frame.removeEventListener('load', onLoad)
+      }
     },
     remove: () => frame.remove(),
   }

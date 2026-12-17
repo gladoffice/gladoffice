@@ -155,10 +155,13 @@
     script.onerror = () => finish(id, 'soffice.js did not load')
     // the first job goes as soon as the port opens; convert.js receives it once it listens
     script.onload = () =>
-      window.Module.uno_main.then((opened) => {
-        port = opened
-        if (current) send()
-      })
+      window.Module.uno_main.then(
+        (opened) => {
+          port = opened
+          if (current) send()
+        },
+        (error) => current && finish(current.id, error),
+      )
     document.head.append(script)
   }
 
@@ -172,8 +175,12 @@
       started = true
       return void startLibreOffice()
     }
-    FS.writeFile(`/tmp/in-${data.id}`, data.bytes)
     current.bytes = null
+    try {
+      FS.writeFile(`/tmp/in-${data.id}`, data.bytes)
+    } catch (error) {
+      return finish(data.id, error)
+    }
     if (port) send()
   })
 

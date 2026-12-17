@@ -1552,6 +1552,8 @@ export default {
   'Converting the presentation… {percent}': 'ממיר את המצגת… {percent}',
   'Opening slide {n} of {count}…': 'פותח את שקופית {n} מתוך {count}…',
   'The presentation conversion was cancelled.': 'המרת המצגת בוטלה.',
+  'The presentation converter did not return a usable {format} file.':
+    'The presentation converter did not return a usable {format} file.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'פתיחת קבצי .ppt ו-.odp דורשת את ממיר קבצי המשרד, שאינו זמין כאן.',
   'Apply to every slide': 'החלה על כל השקופיות',

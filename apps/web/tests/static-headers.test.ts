@@ -112,6 +112,20 @@ describe('shipped static headers', () => {
       expect(headers['Cross-Origin-Embedder-Policy']).toBe('require-corp')
     }
   })
+  it('the office converter frames connect only to their own origin', () => {
+    // an exploited LibreOffice importer reaches no other host (docs/spec/architecture.md,
+    // The converter): the site's policy and this one both apply
+    for (const path of [
+      '/convert/writer.0123456789ab/runner.html',
+      '/convert/calc.ab/soffice.js',
+    ]) {
+      const policies = headersForPath(rules, path)['Content-Security-Policy']!.split(', ')
+      expect(policies).toHaveLength(2)
+      expect(policies[0]).toContain("script-src 'self' 'wasm-unsafe-eval'")
+      expect(policies[1]).toBe("connect-src 'self'")
+    }
+    expect(headersForPath(rules, '/')['Content-Security-Policy']).not.toContain(', ')
+  })
   it('serves nested WASM with the right MIME and immutable asset caching', () => {
     const headers = headersForPath(rules, '/assets/engine-1234.wasm')
     expect(headers['Content-Type']).toBe('application/wasm')
@@ -203,6 +217,19 @@ describe('header rules', () => {
       'X-Content-Type-Options': 'nosniff',
     })
     expect(headersForPath(rules, '/about')['Cross-Origin-Embedder-Policy']).toBe('require-corp')
+  })
+  it('a header two matching rules set is joined with a comma, as Cloudflare does', () => {
+    const rules = parseStaticHeaders(
+      [
+        '/*',
+        "  Content-Security-Policy: default-src 'self'",
+        '/convert/*',
+        "  Content-Security-Policy: connect-src 'self'",
+      ].join('\n'),
+    )
+    expect(headersForPath(rules, '/convert/x')['Content-Security-Policy']).toBe(
+      "default-src 'self', connect-src 'self'",
+    )
   })
 })
 

@@ -1192,6 +1192,8 @@ describe('saving and the unsaved state', () => {
 })
 
 describe('PowerPoint 97 and OpenDocument presentations', () => {
+  const CFB = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
+  const ODP_MIME = 'application/vnd.oasis.opendocument.presentation'
   const legacy = (name: string): OfficeFile => ({
     id: 'old',
     name,
@@ -1209,11 +1211,20 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
   /**
    * A fake round trip: the "pptx" is a minimal PowerPoint package holding the JSON list of the
    * first slide's element ids, the converter writes that list behind a `PPT:` or `ODP:` marker
-   * and reads it back.
+   * (in a compound file's header, or a ZIP with the OpenDocument mimetype) and reads it back.
    */
   const roundTrip = () => {
-    const encode = (value: string) => new TextEncoder().encode(value)
-    const decode = (bytes: Uint8Array) => new TextDecoder().decode(bytes)
+    const encode = (value: string) => {
+      const text = new TextEncoder().encode(value)
+      if (value.startsWith('PPT:')) return new Uint8Array([...CFB, ...text])
+      if (value.startsWith('ODP:'))
+        return zipSync({ mimetype: [strToU8(ODP_MIME), { level: 0 }], marker: text })
+      return text
+    }
+    const decode = (bytes: Uint8Array) =>
+      bytes[0] === 0x50
+        ? strFromU8(unzipSync(bytes)['marker']!)
+        : new TextDecoder().decode(bytes[0] === CFB[0] ? bytes.subarray(CFB.length) : bytes)
     const fromPptx = vi.fn(async (bytes: Uint8Array, name: string) => {
       const doc = { ...createDocument({ width: 960, height: 540, name }), kind: 'deck' as const }
       doc.pages[0]!.elements = (JSON.parse(pptxPayload(bytes)) as string[]).map((id) =>
@@ -1300,6 +1311,51 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
     handle.saved?.(saved)
     expect((await handle.save()).name).toBe('Old.ppt')
     handle.dispose()
+  })
+
+  it('a legacy file with macros never saves over itself without the macros caution', async () => {
+    // docs/spec/conversions.md, 11, A legacy file with macros: a ppt's VBAInfoAtom says
+    // fHasMacros, and the converted pptx has no VBA project
+    const fake = roundTrip()
+    const u32 = (value: number) => [value, 0, 0, 0]
+    const vbaInfo = (hasMacros: number) => [
+      ...[0x0f, 0x00, 0xff, 0x03, ...u32(0x14)],
+      ...[0x02, 0x00, 0x00, 0x04, ...u32(0x0c)],
+      ...[...u32(3), ...u32(hasMacros), ...u32(2)],
+    ]
+    for (const hasMacros of [1, 0]) {
+      const opened = fake.file('Old.ppt')
+      const onSaveAsFirst = vi.fn()
+      const ctx = context({
+        ...fake.converter,
+        file: { ...opened, bytes: new Uint8Array([...opened.bytes, ...vbaInfo(hasMacros)]) },
+        onSaveAsFirst,
+        convertToPptx: async () => pptxStub('["title"]'),
+      })
+      const handle = await mountEditor(container(), ctx)
+      const formats = handle.saveFormats!()
+      expect(formats.map((format) => format.id)).toEqual(['pptx', 'ppt', 'odp'])
+      expect(onSaveAsFirst).toHaveBeenCalledTimes(hasMacros)
+      expect(formats.every((format) => format.macros === (hasMacros ? true : undefined))).toBe(true)
+      expect(ui.macros).toBe(!!hasMacros)
+      handle.dispose()
+    }
+  })
+
+  it('a converter answer that is not the chosen format is never saved', async () => {
+    const fake = roundTrip()
+    for (const name of ['Old.ppt', 'Talk.odp']) {
+      const ctx = context({
+        ...fake.converter,
+        file: fake.file(name),
+        convertFromPptx: async () => new TextEncoder().encode('not a presentation'),
+      })
+      const handle = await mountEditor(container(), ctx)
+      await expect(handle.save()).rejects.toThrow(
+        `The presentation converter did not return a usable ${name.split('.').pop()} file.`,
+      )
+      handle.dispose()
+    }
   })
 
   it('a .ppt the converter cannot write back opens as a new .pptx', async () => {
@@ -1477,6 +1533,8 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
 })
 
 describe('Save as type for PowerPoint decks', () => {
+  /** a compound file's header: Slides checks what the converter writes as .ppt */
+  const OLE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
   const deck = (): OfficeFile => ({
     id: 'deck',
     name: 'Talk.pptx',
@@ -1527,7 +1585,7 @@ describe('Save as type for PowerPoint decks', () => {
         convertFromPptx: async (bytes, to, options) => {
           options.onProgress?.('convert', 0.5)
           converted.push({ to, payload: pptxPayload(bytes) })
-          return new Uint8Array([0xd0, 0xcf])
+          return new Uint8Array(OLE)
         },
       }),
     )
@@ -1536,7 +1594,7 @@ describe('Save as type for PowerPoint decks', () => {
     expect(onProgress).toHaveBeenCalled()
     expect(asPpt.name).toBe('Talk.ppt')
     expect(asPpt.mimeType).toBe('application/vnd.ms-powerpoint')
-    expect([...asPpt.bytes]).toEqual([0xd0, 0xcf])
+    expect([...asPpt.bytes]).toEqual(OLE)
     handle.saved?.(asPpt)
     // the next save stays in the chosen format
     expect((await handle.save()).name).toBe('Talk.ppt')
@@ -1556,7 +1614,7 @@ describe('Save as type for PowerPoint decks', () => {
         canConvertFromPptx: async () => true,
         convertFromPptx: async (bytes) => {
           converted.push(bytes)
-          return new Uint8Array([0xd0, 0xcf, 1])
+          return new Uint8Array([...OLE, 1])
         },
       }),
     )
@@ -1569,14 +1627,14 @@ describe('Save as type for PowerPoint decks', () => {
       fromPptx: async () => imported(),
       convertToPptx,
       canConvertFromPptx: async () => true,
-      convertFromPptx: async () => new Uint8Array([0xd0, 0xcf, 2]),
+      convertFromPptx: async () => new Uint8Array([...OLE, 2]),
     })
     const reopened = await mountEditor(container(), ctx)
     expect(convertToPptx).toHaveBeenCalledWith(asPpt.bytes, 'ppt', expect.anything())
     expect(ctx.onTitle).toHaveBeenLastCalledWith(expect.stringMatching(/\.ppt$/))
     const saved = await reopened.save()
     expect(saved).toMatchObject({ id: 'deck', name: 'Talk.ppt' })
-    expect([...saved.bytes]).toEqual([0xd0, 0xcf, 2])
+    expect([...saved.bytes]).toEqual([...OLE, 2])
     reopened.dispose()
   })
 })

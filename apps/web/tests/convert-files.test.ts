@@ -12,6 +12,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { runInNewContext } from 'node:vm'
 import { gunzipSync } from 'node:zlib'
 import { describe, expect, it, afterAll } from 'vitest'
 import { converterFolders, writeConverterFiles, type ConverterParts } from '../config/convert-files'
@@ -41,6 +42,10 @@ function noise(length: number, seed: number): Buffer {
   return bytes
 }
 
+/** Emscripten's glue around the one global lookup embind's `val::global` makes. */
+const GLUE =
+  'var a=1;var emval_get_global=()=>globalThis;var __emval_get_global=name=>emval_get_global();'
+
 /** A package as tools/lo-wasm/package.mjs writes it: one module, its wasm in two parts. */
 function packageDir(root: string) {
   const source = join(root, 'convert')
@@ -58,8 +63,8 @@ function packageDir(root: string) {
     }),
   )
   writeFileSync(join(folder, 'soffice.data'), data)
+  writeFileSync(join(folder, 'soffice.js'), GLUE)
   for (const file of [
-    'soffice.js',
     'soffice.data.js.metadata',
     'convert.js',
     'runner.html',
@@ -136,7 +141,6 @@ describe('converter files in the build', () => {
     // the package's whole parts and data file are replaced by the pieces
     expect(files.filter((file) => /^soffice\.(?:\d+\.\w+\.wasm|data)$/.test(file))).toEqual([])
     for (const file of [
-      'soffice.js',
       'soffice.data.js.metadata',
       'convert.js',
       'LICENSE',
@@ -151,5 +155,26 @@ describe('converter files in the build', () => {
       )
     expect(converterFolders(source)).toEqual(['convert/writer.0123456789ab/'])
     expect(converterFolders(undefined)).toEqual([])
+  })
+
+  it("LibreOffice's glue looks up the page's address and no other global", () => {
+    // the wasm imports embind's global lookup only to read location.href for its startup
+    // script (desktop/source/app/initjsunoscripting.cxx); an exploited importer gets no
+    // window, parent, storage or fetch through it (docs/spec/architecture.md, The converter)
+    const root = tempDir('gladoffice-convert-')
+    const { source } = packageDir(root)
+    const out = join(root, 'dist', 'convert')
+    writeConverterFiles(source, out, runtime, 1000)
+    const glue = readFileSync(join(out, 'writer.0123456789ab', 'soffice.js'), 'utf8')
+    expect(glue).not.toContain('=>globalThis')
+    const location = { href: 'https://gladoffice.com/convert/w/runner.html' }
+    const global = runInNewContext(`${glue};emval_get_global()`, {
+      location,
+      localStorage: { key: 'secret' },
+    }) as Record<string, unknown>
+    expect(JSON.parse(JSON.stringify(global))).toEqual({ location })
+    // a rebuilt module whose glue changed is noticed, not shipped unchecked
+    writeFileSync(join(source, 'writer.0123456789ab', 'soffice.js'), 'var other=1;')
+    expect(() => writeConverterFiles(source, out, runtime, 1000)).toThrow(/emval_get_global/)
   })
 })

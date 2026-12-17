@@ -153,6 +153,16 @@ const PROFILE_SETTINGS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 </oor:items>
 "#;
 
+/// A profile slot's folder, named by the seed it was made with: the seed is written only into
+/// a new profile, so a slot seeded by an older build (whose Calc link update said "always")
+/// is never taken again.
+fn slot_name(slot: usize) -> String {
+    let seed = PROFILE_SETTINGS.bytes().fold(0x811c_9dc5_u32, |hash, byte| {
+        (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193)
+    });
+    format!("profile-{seed:08x}-{slot}")
+}
+
 /// Where the profiles and the jobs' files live: private to the user, and the profiles are
 /// kept between calls (a warm profile saves about 0.4 s a conversion).
 pub struct Pool {
@@ -210,10 +220,9 @@ impl Pool {
         if let Some(profile) = self.idle.lock().unwrap().pop() {
             return Ok(profile);
         }
-        let profile = self.base.join(format!(
-            "profile-{}",
-            self.next.fetch_add(1, Ordering::Relaxed)
-        ));
+        let profile = self
+            .base
+            .join(slot_name(self.next.fetch_add(1, Ordering::Relaxed)));
         // a lock left by a LibreOffice that was killed would stop the next start
         let _ = std::fs::remove_file(profile.join(".lock"));
         let settings = profile.join("user");

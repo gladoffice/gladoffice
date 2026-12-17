@@ -142,7 +142,11 @@ const book = (name = 'Book.xlsx'): OfficeFile => ({
 })
 const ids = (bytes: Uint8Array) => strFromU8(unzipSync(bytes)['ids.txt']!)
 
-async function mount(file: OfficeFile, onSaveAsFirst = vi.fn()) {
+async function mount(
+  file: OfficeFile,
+  onSaveAsFirst = vi.fn(),
+  converter = async () => Promise.reject(new Error('no converter')),
+) {
   const bridge = await createSheetsBridge(
     {
       file,
@@ -153,7 +157,7 @@ async function mount(file: OfficeFile, onSaveAsFirst = vi.fn()) {
       onSaveAsFirst,
       exportFile: vi.fn(),
     } as never,
-    { converter: async () => Promise.reject(new Error('no converter')) },
+    { converter },
   )
   const api = (window as any).desktopApi
   const metadata = await api.selectWorkbook()
@@ -408,6 +412,43 @@ describe('macros (docs/spec/gladsheet.md, Macros)', () => {
     // xlsx says it as its notice; xlsm and .gladsheet keep the macros
     expect(formats.find((format) => format.id === 'xlsx')).not.toHaveProperty('macros')
     expect(caution(false)).toEqual([])
+  })
+
+  it('a legacy file with macros never saves over itself without the macros caution', async () => {
+    // docs/spec/conversions.md, 11, A legacy file with macros: the converter's xlsx has no
+    // VBA project, so Save would write the xls back without it
+    const xls = (names: string[]): OfficeFile => ({
+      id: 'Book.xls',
+      name: 'Book.xls',
+      mimeType: 'application/vnd.ms-excel',
+      lastModified: 1,
+      bytes: new Uint8Array([
+        ...[0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1],
+        ...names.flatMap((name) => Array.from(name, (c) => [c.charCodeAt(0), 0]).flat()),
+      ]),
+    })
+    const converter = async () =>
+      ({
+        available: async () => true,
+        convert: async () => ({ bytes: new Uint8Array([1, 2, 3]), format: 'xlsx' }),
+        ConverterUnavailableError: class extends Error {},
+      }) as never
+    const onSaveAsFirst = vi.fn()
+    const { bridge } = await mount(
+      xls(['Workbook', '_VBA_PROJECT_CUR', 'VBA', '_VBA_PROJECT']),
+      onSaveAsFirst,
+      converter,
+    )
+    expect(onSaveAsFirst).toHaveBeenCalledOnce()
+    const formats = bridge.saveFormats()
+    expect(formats.map((format) => format.id)).toContain('xls')
+    expect(formats.every((format) => format.macros)).toBe(true)
+    bridge.dispose()
+    const plainFirst = vi.fn()
+    const plain = await mount(xls(['Workbook']), plainFirst, converter)
+    expect(plainFirst).not.toHaveBeenCalled()
+    expect(plain.bridge.saveFormats().some((format) => format.macros)).toBe(false)
+    plain.bridge.dispose()
   })
 })
 

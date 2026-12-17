@@ -97,7 +97,9 @@ export function headersForPath(rules: HeaderRule[], pathname: string): Record<st
   const headers: Record<string, string> = {}
   for (const rule of rules.filter((r) => r.path.test(pathname))) {
     for (const name of rule.detach) delete headers[name]
-    Object.assign(headers, rule.headers)
+    // a header two matching rules set is joined, as Cloudflare does: two CSPs both apply
+    for (const [name, value] of Object.entries(rule.headers))
+      headers[name] = headers[name] === undefined ? value : `${headers[name]}, ${value}`
   }
   return headers
 }

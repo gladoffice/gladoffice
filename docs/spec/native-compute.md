@@ -700,7 +700,9 @@ is a later decision); the web build and the mobile app keep the WebAssembly conv
   created `0700`). The job's input and output folder is removed when the call ends,
   however it ends.
 - **Profiles:** never the user's own. Each call takes an idle profile from a pool or makes
-  a new slot (`profile-<n>`), so concurrent calls never share one; a warm profile saves
+  a new slot (`profile-<seed>-<n>`, `<seed>` a hash of the seeded settings, so a slot an
+  older build seeded is never taken again: `an existing profile gets the current seed`,
+  office-convert review 2026-12-17), so concurrent calls never share one; a warm profile saves
   about 0.2 s a call (Measured). Every profile is seeded before its first start with
   `MacroSecurityLevel` 3, `DisableMacrosExecution` true and `BlockUntrustedRefererLinks`
   true: **document macros never run**; and with `Content/Update/Link` at never (Writer 0,
