@@ -409,26 +409,19 @@ agree:
   `quickbar-shown`).
 - **The gate's checks, in order.** The sender is the main window and the calling frame's
   origin is `app://gladoffice` (the top frame or an editor frame; a content frame, and a
-  sandboxed frame, whose origin is opaque, are refused); the command is in `COMMANDS`; a
-  top-frame-only command (`keychain_*`, `agent_*`, `bridge_*`, `clear_app_data`: the
-  shell's, ai.md, Keys stay in the shell) comes from the top frame. This is no boundary
-  between frames of the app's origin yet (security review P3-1, 2026-12-11): the preload
-  runs in the top frame only, so an editor frame calls through `window.top` and its calls
-  arrive as the top frame's; the boundary is the origin. A preload or a `MessagePort` of
-  its own per editor frame would not change that: a frame of the same origin can call the
-  top window's functions (`top.gladofficeDesktop.invoke`), so whatever the top frame may
-  call, an editor frame can call through it. Making `top` real needs the editors on an
-  origin other than the shell's (one shared editor origin, `app://editors.gladoffice`,
-  served by the same protocol handler from the same build, is enough for the shell's
-  commands; an origin per editor would also keep editors from each other): the gate then
-  tells callers apart by `senderFrame.origin`, an editor origin gets no top-frame-only
-  command, and shell and editor talk only by `postMessage`. That moves the editors' storage
-  (IndexedDB, local storage, OPFS: saved handles, recent files, settings) to their origin,
-  keeps the AI keys' vault in the shell (ai.md, Keys stay in the shell), and turns every
-  direct `window.top` call between shell and editors (`appIpc`, the AI shell, the
-  converters, the host capabilities) into messages, a redesign of its own (TODO.md). `args` has only the
-  command's keys, each of its type and within its bound (a path at most 32,768
-  characters; every text, list and number bounded per argument; `read_file` without `max`
+  sandboxed frame, whose origin is opaque, are refused); the command is in `COMMANDS`. The
+  boundary is the origin, and the gate does not tell frames of the app's origin apart
+  (security review P3-1, 2026-12-11; closed 2026-12-17): the preload runs in the top frame
+  only, so an editor frame calls through `window.top` and every call arrives as the top
+  frame's, and a same-origin frame reaches the shell's storage and functions anyway. A
+  check for the top frame would refuse nothing, and putting the editor frames on an origin
+  of their own would not make one real: the page editors and every viewer
+  (`apps/web/src/page-editors.ts`) run in the shell's frame. What keeps outside content from
+  this gate is the origin check, the app's CSP (no inline script) and Outside content
+  (architecture.md); what an app-origin script still cannot do alone is start an agent the
+  user has not allowed in this run or answer its permission question (native dialogs,
+  `agent-guard.ts`). `args` has only the command's keys, each of its type and within its
+  bound (a path at most 32,768 characters; every text, list and number bounded per argument; `read_file` without `max`
   reads at most 2 GiB); `body` is there exactly
   when the command takes bytes. Paths are not resolved here: the addon checks each against
   the grants, as the Tauri commands did. `updates_check`, `updates_install` and
@@ -583,7 +576,7 @@ before, and when the app runs for the bar alone, closing the bar quits it.
   the desktop portal.
 - **Shortcut.** `globalShortcut.register` with the setting (`quickbar.json`: `{ shortcut }`,
   an accelerator or `null` for off); `quickbar_settings` and `quickbar_set_shortcut { shortcut }`
-  (main window, top frame) read and change it; a shortcut the system refuses is kept as the
+  (main window, app origin) read and change it; a shortcut the system refuses is kept as the
   setting (the next start tries again) and answered `registered: false`. Accelerators are
   checked (`validShortcut`: one or more of `Control`, `Alt`, `Shift`, `Command` (macOS only)
   with one key, `A`–`Z`, `0`–`9`, `Space` or `F1`–`F12`, and at least one modifier other than
@@ -594,8 +587,8 @@ Quick bar and file manager menus; (`gate.test.ts`) `the commands are the addon's
 Electron's own` covers `quickbar_settings` and `quickbar_set_shortcut`.
 
 Acceptance (Vitest, `apps/desktop/electron/*.test.ts`): `an unknown command is refused`,
-`a frame of another origin is refused`, `an editor frame may call, but not a top-frame-only
-command`, `unknown keys, wrong types and oversized values are refused`, `a body is refused
+`a frame of another origin is refused`, `every app-origin call is served alike: the origin is
+the boundary`, `unknown keys, wrong types and oversized values are refused`, `a body is refused
 where no bytes are taken and required where they are`, `the commands are the addon's
 exports and Electron's own`, `every close request waits for the page's pending version`,
 `a remembered position is used only on a visible display`, `a launch's arguments only name

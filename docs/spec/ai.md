@@ -167,7 +167,10 @@ them`).
   - **Keys stay in the shell** (owner decision, 2026-11-23; security audit of opened
     files). The key lives only in the top page (the shell), in a module-scoped object
     (`packages/ai-web/src/settings-session.ts`), never on a window global; only the shell
-    reads or writes the remembered configuration. **No code holds a key across an await**
+    reads or writes the remembered configuration. This keeps the key out of editor code by
+    structure, not behind a security boundary: a script of the app's origin, in any frame,
+    reaches the same store, on the desktop the keychain too (desktop-electron.md, IPC calls,
+    The gate's checks). **No code holds a key across an await**
     (Codex r4, 2026-12-06): `getConfiguration` gives every caller, the shell's own included,
     the configuration without the key (`KEY_HELD_BY_SHELL` in its place), and one function,
     `keyedFetch`, sends every keyed request (a conversation's, a connection test's step and

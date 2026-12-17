@@ -95,13 +95,9 @@ export interface Command {
   readonly args?: Record<string, Check>
   /** takes bytes as the call's body, the addon's last argument */
   readonly body?: boolean
-  /** only the shell's own frame may call it (ai.md, Keys stay in the shell) */
-  readonly top?: boolean
   /** served by the main process, not by the addon function of that name */
   readonly electron?: boolean
 }
-
-const shell = { top: true } as const
 
 export const COMMANDS: Readonly<Record<string, Command>> = {
   // open and save, grants
@@ -145,9 +141,9 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   window_close: { electron: true },
   window_is_maximized: { electron: true },
   // keychain (the core keeps only its own entry names and bounds the secret again)
-  keychain_get: { ...shell, args: { name: text(128) } },
-  keychain_set: { ...shell, args: { name: text(128), secret: text(4096) } },
-  keychain_delete: { ...shell, args: { name: text(128) } },
+  keychain_get: { args: { name: text(128) } },
+  keychain_set: { args: { name: text(128), secret: text(4096) } },
+  keychain_delete: { args: { name: text(128) } },
   // fetch (the core checks the URL's scheme and every header again; the main process holds
   // it while offline and asks the user before this computer is reached, agent-guard.ts)
   fetch_send: {
@@ -167,20 +163,20 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   // updates and storage, region
   updates_get: {},
   updates_set_mode: { args: { mode: oneOf('auto', 'notify', 'off') } },
-  updates_skip: { ...shell, args: { version: text(128) } },
+  updates_skip: { args: { version: text(128) } },
   // electron-updater in the main process (electron/updates.ts)
-  updates_check: { ...shell, electron: true },
-  updates_install: { ...shell, electron: true },
-  updates_open_download: { ...shell, electron: true },
+  updates_check: { electron: true },
+  updates_install: { electron: true },
+  updates_open_download: { electron: true },
   app_storage: {},
   clear_web_cache: { electron: true },
-  clear_app_data: { ...shell, electron: true },
+  clear_app_data: { electron: true },
   // offline mode (electron/offline.ts; desktop.md, Offline mode)
   offline_status: { electron: true },
-  offline_download: { ...shell, electron: true, args: { tier: oneOf('essentials', 'everything') } },
-  offline_pause: { ...shell, electron: true },
-  offline_remove: { ...shell, electron: true },
-  offline_set_no_network: { ...shell, electron: true, args: { on: flag } },
+  offline_download: { electron: true, args: { tier: oneOf('essentials', 'everything') } },
+  offline_pause: { electron: true },
+  offline_remove: { electron: true },
+  offline_set_no_network: { electron: true, args: { on: flag } },
   system_region: {},
   // the request guard lets an embed's site in only while it is previewed (policy.ts)
   embed_previewed: { electron: true, args: { frame: optional(text(20_000)) } },
@@ -190,24 +186,23 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   spell_set_languages: { electron: true, args: { languages: list(text(35), 32) } },
   spell_add_word: { electron: true, args: { word: text(100) } },
   // bridge server
-  bridge_receive: { ...shell },
-  bridge_send: { ...shell, body: true },
+  bridge_receive: {},
+  bridge_send: { body: true },
   // local agents (the core admits only an agent the user's settings tick)
-  agent_probe: { ...shell },
+  agent_probe: {},
   // the main process asks the user before the addon starts or answers (agent-guard.ts)
-  agent_start: { ...shell, electron: true, args: { entry: text(256) } },
-  agent_send: { ...shell, electron: true, args: { agent: id, line: text(16 * 1024 * 1024) } },
-  agent_stop: { ...shell, args: { agent: id } },
-  agent_settings_get: { ...shell },
+  agent_start: { electron: true, args: { entry: text(256) } },
+  agent_send: { electron: true, args: { agent: id, line: text(16 * 1024 * 1024) } },
+  agent_stop: { args: { agent: id } },
+  agent_settings_get: {},
   agent_settings_set: {
-    ...shell,
     args: { settings: json(1024 * 1024), language: optional(text(35)) },
   },
   // the quick bar's shortcut and the recent file it asked the main window to open
   // (electron/quickbar.ts; desktop.md, Quick bar)
-  quickbar_settings: { ...shell, electron: true },
-  quickbar_set_shortcut: { ...shell, electron: true, args: { shortcut: optional(text(64)) } },
-  quickbar_recent: { ...shell, electron: true },
+  quickbar_settings: { electron: true },
+  quickbar_set_shortcut: { electron: true, args: { shortcut: optional(text(64)) } },
+  quickbar_recent: { electron: true },
 }
 
 /** The addon's arguments for a call, or a refusal. */

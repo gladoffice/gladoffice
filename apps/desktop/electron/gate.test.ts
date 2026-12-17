@@ -6,8 +6,7 @@ import { COMMANDS } from './commands'
 import { answer, makeGate, type Caller } from './gate'
 
 const ORIGIN = 'app://gladoffice'
-const top: Caller = { mainWindow: true, top: true, origin: ORIGIN }
-const editor: Caller = { mainWindow: true, top: false, origin: ORIGIN }
+const app: Caller = { mainWindow: true, origin: ORIGIN }
 
 function gate() {
   const addon = new Proxy({} as Record<string, unknown>, {
@@ -23,9 +22,9 @@ const call = (caller: Caller, command: unknown, args?: unknown, body?: unknown) 
 describe('the IPC gate', () => {
   it('an unknown command is refused', async () => {
     for (const command of ['no_such', 'native_onnx_run', '__proto__', 'constructor', 'toString'])
-      await expect(call(top, command, {})).rejects.toThrow(/Unknown command/)
-    await expect(call(top, 42, {})).rejects.toThrow(/Unknown command/)
-    await expect(call(top, 'x'.repeat(100_000), {})).rejects.toThrow(/^Unknown command: x{64}$/)
+      await expect(call(app, command, {})).rejects.toThrow(/Unknown command/)
+    await expect(call(app, 42, {})).rejects.toThrow(/Unknown command/)
+    await expect(call(app, 'x'.repeat(100_000), {})).rejects.toThrow(/^Unknown command: x{64}$/)
   })
 
   it('a frame of another origin is refused', async () => {
@@ -35,58 +34,51 @@ describe('the IPC gate', () => {
       'https://example.com',
       undefined,
     ])
-      await expect(call({ ...top, origin }, 'system_region')).rejects.toThrow(/not the app window/)
-    await expect(call({ ...top, mainWindow: false }, 'system_region')).rejects.toThrow(
+      await expect(call({ ...app, origin }, 'system_region')).rejects.toThrow(/not the app window/)
+    await expect(call({ ...app, mainWindow: false }, 'system_region')).rejects.toThrow(
       /not the app window/,
     )
   })
 
-  it('an editor frame may call, but not a top-frame-only command', async () => {
-    await expect(call(editor, 'read_file', { path: '/a' })).resolves.toEqual([
-      'read_file',
-      '/a',
-      2 ** 31,
-    ])
-    await expect(call(editor, 'keychain_get', { name: 'ai-configuration' })).rejects.toThrow(
-      /shell's alone/,
-    )
-    await expect(call(editor, 'clear_app_data')).rejects.toThrow(/shell's alone/)
-    for (const command of ['agent_probe', 'agent_settings_get', 'bridge_receive'])
-      await expect(call(editor, command), command).rejects.toThrow(/shell's alone/)
-    await expect(call(editor, 'agent_start', { entry: 'claude' })).rejects.toThrow(/shell's alone/)
-    await expect(call(editor, 'bridge_send', {}, new Uint8Array())).rejects.toThrow(/shell's alone/)
-    await expect(call(top, 'keychain_get', { name: 'ai-configuration' })).resolves.toEqual([
+  // an editor frame calls through the top window's preload, so the gate cannot tell it from
+  // the shell (desktop-electron.md, The gate's checks)
+  it('every app-origin call is served alike: the origin is the boundary', async () => {
+    await expect(call(app, 'keychain_get', { name: 'ai-configuration' })).resolves.toEqual([
       'keychain_get',
       'ai-configuration',
+    ])
+    await expect(call(app, 'bridge_send', {}, new Uint8Array())).resolves.toEqual([
+      'bridge_send',
+      new Uint8Array(),
     ])
   })
 
   it('hands the addon its arguments in order and serves Electron commands itself', async () => {
     await expect(
-      call(top, 'read_file_range', { length: 10, offset: 4, path: '/a' }),
+      call(app, 'read_file_range', { length: 10, offset: 4, path: '/a' }),
     ).resolves.toEqual(['read_file_range', '/a', 4, 10])
     // a whole-file read has a ceiling too
-    await expect(call(top, 'read_file', { path: '/a' })).resolves.toEqual([
+    await expect(call(app, 'read_file', { path: '/a' })).resolves.toEqual([
       'read_file',
       '/a',
       2 ** 31,
     ])
-    await expect(call(top, 'read_file', { path: '/a', max: 10 })).resolves.toEqual([
+    await expect(call(app, 'read_file', { path: '/a', max: 10 })).resolves.toEqual([
       'read_file',
       '/a',
       10,
     ])
-    await expect(call(top, 'pick_folder', { currentPath: '/d/x.docx' })).resolves.toEqual([
+    await expect(call(app, 'pick_folder', { currentPath: '/d/x.docx' })).resolves.toEqual([
       'electron',
       '/d/x.docx',
     ])
-    await expect(call(top, 'git_folders')).resolves.toEqual(['git_folders'])
-    await expect(call(top, 'updates_skip', { version: '1.2.0' })).resolves.toEqual([
+    await expect(call(app, 'git_folders')).resolves.toEqual(['git_folders'])
+    await expect(call(app, 'updates_skip', { version: '1.2.0' })).resolves.toEqual([
       'updates_skip',
       '1.2.0',
     ])
     const bytes = new Uint8Array([1, 2])
-    await expect(call(top, 'git_commit', { path: '/a', message: 'm' }, bytes)).resolves.toEqual([
+    await expect(call(app, 'git_commit', { path: '/a', message: 'm' }, bytes)).resolves.toEqual([
       'git_commit',
       '/a',
       'm',
@@ -148,25 +140,25 @@ describe('the IPC gate', () => {
     for (const [command, args] of refused) {
       const body = command === 'fetch_send' ? new Uint8Array() : undefined
       await expect(
-        call(top, command, args, body),
+        call(app, command, args, body),
         `${command} ${JSON.stringify(args)}`,
       ).rejects.toThrow(/Refused/)
     }
     class Shaped {
       path = '/a'
     }
-    await expect(call(top, 'read_file', new Shaped())).rejects.toThrow(/Refused/)
+    await expect(call(app, 'read_file', new Shaped())).rejects.toThrow(/Refused/)
   })
 
   it('a body is refused where no bytes are taken and required where they are', async () => {
-    await expect(call(top, 'read_file', { path: '/a' }, new Uint8Array())).rejects.toThrow(/body/)
-    await expect(call(top, 'write_file', { path: '/a' })).rejects.toThrow(/body/)
-    await expect(call(top, 'write_file', { path: '/a' }, 'text')).rejects.toThrow(/body/)
-    await expect(call(top, 'write_file', { path: '/a' }, [1, 2])).rejects.toThrow(/body/)
-    await expect(call(top, 'write_file', { path: '/a' }, new ArrayBuffer(2))).rejects.toThrow(
+    await expect(call(app, 'read_file', { path: '/a' }, new Uint8Array())).rejects.toThrow(/body/)
+    await expect(call(app, 'write_file', { path: '/a' })).rejects.toThrow(/body/)
+    await expect(call(app, 'write_file', { path: '/a' }, 'text')).rejects.toThrow(/body/)
+    await expect(call(app, 'write_file', { path: '/a' }, [1, 2])).rejects.toThrow(/body/)
+    await expect(call(app, 'write_file', { path: '/a' }, new ArrayBuffer(2))).rejects.toThrow(
       /body/,
     )
-    await expect(call(top, 'write_file', { path: '/a' }, new Uint8Array(2))).resolves.toEqual([
+    await expect(call(app, 'write_file', { path: '/a' }, new Uint8Array(2))).resolves.toEqual([
       'write_file',
       '/a',
       new Uint8Array(2),

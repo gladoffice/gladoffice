@@ -203,7 +203,6 @@ function caller(event: IpcMainEvent | IpcMainInvokeEvent): Caller {
   const frame = event.senderFrame
   return {
     mainWindow: !!window && event.sender === window.webContents,
-    top: !!frame && frame === event.sender.mainFrame,
     origin: frame?.origin,
   }
 }
@@ -551,7 +550,7 @@ function serveCommands(
   )
   ipcMain.on('gladoffice:dropped', (event, path: unknown) => {
     const from = caller(event)
-    if (!from.mainWindow || !from.top || from.origin !== APP_ORIGIN) return
+    if (!from.mainWindow || from.origin !== APP_ORIGIN) return
     if (typeof path !== 'string' || path.length > 32_768) return
     // a throw in an ipcMain.on listener ends the main process with every open document
     try {
@@ -560,10 +559,9 @@ function serveCommands(
       console.error('GladOffice could not grant a dropped file', error)
     }
   })
-  // editor frames ask through the top window's preload, so only the top frame asks here
   ipcMain.on('gladoffice:compute-port', (event, request: unknown) => {
     const from = caller(event)
-    if (!from.mainWindow || !from.top || from.origin !== APP_ORIGIN) return
+    if (!from.mainWindow || from.origin !== APP_ORIGIN) return
     if (typeof request !== 'string') return
     try {
       event.sender.postMessage('gladoffice:compute-port', { request }, [compute.port()])

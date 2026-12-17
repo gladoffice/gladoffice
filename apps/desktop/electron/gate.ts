@@ -8,8 +8,6 @@ import { COMMANDS, checkCall } from './commands'
 export interface Caller {
   /** the call comes from the main window's web contents */
   mainWindow: boolean
-  /** the call comes from that window's top frame */
-  top: boolean
   /** the calling frame's origin; 'null' for a sandboxed frame */
   origin: string | undefined
 }
@@ -32,7 +30,6 @@ export function makeGate({ origin, addon, electron }: GateOptions) {
     if (typeof command !== 'string') throw new Error('Unknown command')
     const values = checkCall(command, args, body)
     const known = COMMANDS[command]!
-    if (known.top && !caller.top) throw new Error(`Refused: ${command} is the shell's alone`)
     const serve = known.electron ? electron[command] : addon[command]
     if (typeof serve !== 'function') throw new Error(`Unknown command: ${command}`)
     return (serve as Serve)(...values)
