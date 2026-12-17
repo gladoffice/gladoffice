@@ -24,7 +24,8 @@ One entry, `.` (`src/index.ts`). The parts that matter:
 - `src/key-names.ts`: localized key names per language, with their Microsoft sources.
 - `src/font-names.ts`: CJK font-family spellings per script (read by `@gladoffice/ui` `font-list`).
 - `src/search-rank.ts` (`@gladoffice/i18n/search-rank`): the one ranking of every search over
-  named things, with per-language stop words (docs/spec/command-search.md, Ranking).
+  named things, with per-language stop words (docs/spec/command-search.md, Ranking), which the
+  libraries' query expander reuses (`stopWord`, `dictionaryApart`; libraries.md, 9).
 - `tests/i18n.test.ts`: the unit tests.
 
 ## Test

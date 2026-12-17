@@ -113,6 +113,15 @@
   padding: 6px 10px;
   color: var(--text-dim);
 }
+/* heard, not seen */
+.gladoffice-command-search-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 /* the note under the button: what a command with no visible place is */
 .gladoffice-command-search-note {

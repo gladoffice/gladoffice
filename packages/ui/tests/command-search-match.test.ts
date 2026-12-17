@@ -33,6 +33,19 @@ it('command search ranks exact, prefix, word starts, all words, then partial', (
   expect(ids(search(index, 'flip vertical'))).toEqual(['a'])
 })
 
+it('a menu path is never an exact match: a name that starts with the query ranks above a whole menu', () => {
+  // review of 2026-12-17: "select" in an editor with a Select menu put All and Inverse first
+  const index = buildIndex([
+    command('all', 'All', { path: ['Select'] }),
+    command('inverse', 'Inverse', { path: ['Select'] }),
+    command('tool', 'Select tool', { path: ['Tools'] }),
+    command('rect', 'Rectangle select', { path: ['Tools'] }),
+  ])
+  expect(ids(search(index, 'select'))).toEqual(['tool', 'rect', 'all', 'inverse'])
+  // the path still holds words of a query of several
+  expect(ids(search(index, 'select all'))).toEqual(['all'])
+})
+
 it('command search ignores case and accents and matches CJK inside the name', () => {
   const index = buildIndex([
     command('fr', 'Insérer une équation'),

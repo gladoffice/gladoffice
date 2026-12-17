@@ -106,6 +106,18 @@ describe('search-rank', () => {
     expect(queryWords(particle, lang)).toEqual([normalize(particle)])
   })
 
+  it('vietnamese content words that fold into stop words stay required; đ folds to d (review of 2026-12-17)', () => {
+    // bảng "table" folds to bằng "by", trống "blank" to trong "in", cửa "door" to của "of"
+    expect(queryWords('bảng chèn', 'vi')).toEqual(['bang', 'chen'])
+    expect(queryWords('chèn trống', 'vi')).toEqual(['chen', 'trong'])
+    expect(queryWords('cửa sổ', 'vi')).toEqual(['cua', 'so'])
+    // the stop words themselves, written or typed without diacritics, are still dropped
+    expect(queryWords('bảng của trang', 'vi')).toEqual(['bang', 'trang'])
+    expect(queryWords('bang cua trang', 'vi')).toEqual(['trang'])
+    expect(normalize('Đường kẻ')).toBe('duong ke')
+    expect(score('duong', { name: 'Đường viền' }, 'vi')).toBe(TIER.PREFIX)
+  })
+
   it('hindi "बीज की बही" names "बीज बही" (review of 2026-12-02)', () => {
     expect(score('बीज की बही', { name: 'बीज बही' }, 'hi')).toBe(TIER.WORD_STARTS)
   })

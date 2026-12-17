@@ -6,6 +6,7 @@ export default {
   placeholder: 'कमांड खोजें',
   results: 'कमांड',
   noResults: 'कोई नतीजा नहीं',
+  resultCount: '{count, plural, one {# result} other {# results}}',
   shortcut: 'शॉर्टकट: {key}',
   contextMenu: 'राइट-क्लिक मेनू में',
   unavailable: 'यहाँ अभी उपलब्ध नहीं है',

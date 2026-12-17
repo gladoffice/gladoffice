@@ -43,6 +43,14 @@
   const results = $derived(loaded ? search(loaded.entries, query, loaded.recent, lang) : [])
   const language = $derived(isLang(lang) ? lang : 'en')
   const runTip = $derived(`${strings.runCommand} (${platformShortcuts('⇧↩', language)})`)
+  /** said as the results change: the rows' changes alone are not */
+  const status = $derived(
+    !loaded
+      ? ''
+      : results.length
+        ? format(strings.resultCount, { count: results.length }, language)
+        : strings.noResults,
+  )
   /** Run is offered on a command that acts at once and can now */
   const runs = (command: SearchCommand) => !!command.direct && !command.disabled
 
@@ -65,6 +73,8 @@
   }
 
   function key(event: KeyboardEvent) {
+    // an input method's key: Enter confirms its conversion (Japanese, Korean on macOS)
+    if (event.isComposing || event.keyCode === 229) return
     const count = results.length
     const next = {
       ArrowDown: active + 1,
@@ -150,6 +160,7 @@
             type="button"
             class="gladoffice-command-search-run"
             tabindex="-1"
+            aria-hidden="true"
             aria-label={runTip}
             title={runTip}
             onclick={(event) => {
@@ -163,4 +174,5 @@
       {#if loaded}<div class="gladoffice-command-search-empty">{strings.noResults}</div>{/if}
     {/each}
   </div>
+  <div class="gladoffice-command-search-status" role="status">{status}</div>
 </div>

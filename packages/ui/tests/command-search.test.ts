@@ -242,6 +242,78 @@ it('Escape and a press outside close the popover', { timeout: 30_000 }, async ()
 })
 
 it(
+  'an Enter, arrow or Esc that confirms or cancels an input method conversion acts on nothing',
+  { timeout: 30_000 },
+  async () => {
+    // review of 2026-12-17: Japanese in Chrome and Safari on macOS confirms a conversion with Enter
+    const view = editor()
+    await view.open()
+    view.type('rot')
+    const field = view.field()!
+    expect(keyDown(field, { key: 'ArrowDown', isComposing: true }).defaultPrevented).toBe(false)
+    expect(view.rows()[0]!.getAttribute('aria-selected')).toBe('true')
+    keyDown(field, { key: 'Enter', isComposing: true })
+    keyDown(field, { key: 'Enter', keyCode: 229 })
+    keyDown(field, { key: 'Escape', isComposing: true })
+    await new Promise((done) => setTimeout(done, 50))
+    expect(view.popover()).not.toBeNull()
+    expect(document.activeElement).toBe(field)
+    expect(view.ran.rotate).not.toHaveBeenCalled()
+    expect(document.querySelector('[data-spotlight]')).toBeNull()
+  },
+)
+
+it(
+  'letters typed before the field takes the focus become its first text, never the document’s',
+  { timeout: 30_000 },
+  async () => {
+    // review of 2026-12-17: on a first open the search's code and strings load before the
+    // field can take the focus
+    const held: FrameRequestCallback[] = []
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      held.push(callback)
+      return held.length
+    })
+    const view = editor()
+    try {
+      const text = view.row.appendChild(document.createElement('textarea'))
+      text.focus()
+      keyDown(text, { altKey: true, code: 'KeyQ', key: 'q' })
+      const typed = [keyDown(text, { key: 'b' }), keyDown(text, { key: 'x' })]
+      keyDown(text, { key: 'Backspace' })
+      await until(() => expect(view.popover()).not.toBeNull())
+      typed.push(keyDown(text, { key: 'o' }))
+      expect(typed.every((event) => event.defaultPrevented)).toBe(true)
+      // a shortcut is no letter: it passes
+      expect(keyDown(text, { key: 'z', ctrlKey: true }).defaultPrevented).toBe(false)
+      await until(() => {
+        for (const callback of held.splice(0)) callback(0)
+        expect(document.activeElement).toBe(view.field())
+      })
+    } finally {
+      vi.restoreAllMocks()
+    }
+    expect(view.field()!.value).toBe('bo')
+    await until(() => expect(view.rows()[0]?.dataset.searchId).toBe('text.bold'))
+    // once the field has the focus, keys are the field's own again
+    expect(keyDown(view.field()!, { key: 'l' }).defaultPrevented).toBe(false)
+  },
+)
+
+it('the number of results, or No results, is announced', { timeout: 30_000 }, async () => {
+  const view = editor()
+  await view.open()
+  const status = () => view.popover()!.querySelector('[role="status"]')?.textContent
+  view.type('rot')
+  expect(view.rows().length).toBeGreaterThan(1)
+  expect(status()).toBe(`${view.rows().length} results`)
+  view.type('rotate 90')
+  expect(status()).toBe('1 result')
+  view.type('zzzz')
+  expect(status()).toBe('No results')
+})
+
+it(
   'acting on a shortcut-only or context-menu command shows a note and runs nothing',
   { timeout: 30_000 },
   async () => {
@@ -451,6 +523,8 @@ it(
     const run = view.rows()[0]!.querySelector<HTMLButtonElement>('.gladoffice-command-search-run')!
     expect(run.getAttribute('aria-label')).toBe('Run command (Shift+Enter)')
     expect(run.title).toBe('Run command (Shift+Enter)')
+    // not part of the option's name: Shift+Enter reaches it from the field
+    expect(run.getAttribute('aria-hidden')).toBe('true')
     run.click()
     expect(view.popover()).toBeNull()
     await until(() => expect(view.ran.bold).toHaveBeenCalledOnce(), WAIT)

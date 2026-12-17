@@ -7,7 +7,7 @@
 //   2. prefix: the name starts with the query
 //   3. word starts: every query word starts a word of the name, in any order
 //   4. all words: every query word appears in the name (before) or in the name and the other
-//      texts (aliases, keywords, a menu path)
+//      texts (aliases, keywords) and its context (a menu path)
 //   5. partial, only when nothing matched 1–4: some of the query words appear, more first
 // Stop words (the, a, of, and… in the interface language and English) are not required words
 // in 3–5. Ties: what `first` prefers, then the shorter name, then the given order.
@@ -18,15 +18,24 @@
  * Japanese voiced marks (U+3099, U+309A) stay, so が and か differ.
  */
 export function normalize(text: string): string {
-  return text
-    .normalize('NFKD')
-    .replace(/[̀-ͯ҃-҉ً-ٰٟ]/g, '')
-    .normalize('NFC')
+  // đ has no decomposition: "duong" finds "đường" only this way
+  return spaced(
+    text
+      .normalize('NFKD')
+      .replace(/[̀-ͯ҃-҉ً-ٰٟ]/g, '')
+      .normalize('NFC'),
+  ).replace(/đ/g, 'd')
+}
+
+const spaced = (text: string) =>
+  text
     .toLowerCase()
     .replace(/[\p{P}\p{S}]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-}
+
+/** `normalize` with the diacritics kept: the same words, one for one */
+const written = (text: string) => spaced(text.normalize('NFKC'))
 
 /** the words of a normalized text (a text without spaces, Chinese or Japanese, is one word) */
 export const words = (text: string): string[] => (text ? text.split(' ') : [])
@@ -56,9 +65,31 @@ const STOP: Record<string, string> = {
   vi: 'của và ở trong với cho bằng hoặc các những',
   he: 'של על עם אל מן את או בין וגם ו',
 }
+/** each language's stop words as written and with their diacritics dropped */
 const stopWords = new Map(
-  Object.entries(STOP).map(([lang, list]) => [lang, new Set(words(normalize(list)))]),
+  Object.entries(STOP).map(([lang, list]) => [
+    lang,
+    { written: new Set(words(written(list))), folded: new Set(words(normalize(list))) },
+  ]),
 )
+
+/**
+ * Whether a word is a stop word of one of `langs`: as written, or, typed without diacritics,
+ * as folded. A word typed with diacritics is matched as written, since folding turns content
+ * words into stop words (Vietnamese bảng "table" into bằng, ô "cell" into ở).
+ */
+function isStop(asWritten: string, folded: string, langs: readonly string[]) {
+  return langs.some((lang) => {
+    const stop = stopWords.get(lang)
+    return (
+      !!stop && (stop.written.has(asWritten) || (asWritten === folded && stop.folded.has(folded)))
+    )
+  })
+}
+
+/** Whether `word` (one word, as typed) is a stop word of one of `langs`. */
+export const stopWord = (word: string, langs: readonly string[]): boolean =>
+  isStop(written(word), normalize(word), langs)
 
 /**
  * The words a query requires: its words but the stop words of `lang` and English; all of
@@ -66,20 +97,25 @@ const stopWords = new Map(
  */
 export function queryWords(query: string, lang = 'en'): string[] {
   const all = words(normalize(query))
-  const kept = contentWords(all, lang)
+  const kept = contentWords(all, words(written(query)), lang)
   return kept.length ? kept : all
 }
 
-/** `all` but the stop words of `lang` and English */
-const contentWords = (all: readonly string[], lang: string) =>
-  all.filter((word) => !(stopWords.get(lang)?.has(word) || stopWords.get('en')!.has(word)))
+/** `all` but the stop words of `lang` and English, checked against the words `asWritten` */
+const contentWords = (all: readonly string[], asWritten: readonly string[], lang: string) => {
+  // a word of nothing but diacritics leaves the two lists out of step
+  const typed = asWritten.length === all.length ? asWritten : all
+  return all.filter((word, at) => !isStop(typed[at]!, word, [lang, 'en']))
+}
 
 /** What a thing is found by, each text normalized beforehand. */
 export interface RankFields {
   /** its name in the interface language */
   name: string
-  /** its other texts: the English name, aliases, keywords, a menu path */
+  /** its other names: the English name, aliases */
   others?: readonly string[]
+  /** where it is, such as a menu path: holds query words, but is never an exact match */
+  context?: string
 }
 
 /** The tiers (higher is better); a partial match scores below 1, by the share of words. */
@@ -101,6 +137,7 @@ export function rankScore(query: string, wanted: readonly string[], fields: Rank
   if (!query) return 0
   const { name } = fields
   const others = fields.others ?? []
+  const context = fields.context ?? ''
   if (name === query) return TIER.EXACT
   if (others.includes(query)) return TIER.EXACT_ALIAS
   if (name.startsWith(query)) return TIER.PREFIX
@@ -109,7 +146,8 @@ export function rankScore(query: string, wanted: readonly string[], fields: Rank
     return TIER.WORD_STARTS
   if (wanted.every((word) => name.includes(word))) return TIER.ALL_IN_NAME
   const found = wanted.filter(
-    (word) => name.includes(word) || others.some((text) => text.includes(word)),
+    (word) =>
+      name.includes(word) || others.some((text) => text.includes(word)) || context.includes(word),
   ).length
   if (found === wanted.length) return TIER.ALL_WORDS
   return found / (wanted.length + 1)
@@ -174,7 +212,7 @@ const dictionaryWords =
  * Myanmar or Khmer run: found before normalizing, which decomposes some of their vowels
  * (the dictionary would no longer know the words)
  */
-function dictionaryApart(text: string) {
+export function dictionaryApart(text: string): string {
   if (!dictionaryWords || !DICTIONARY_LETTER.test(text)) return text
   return text.replace(
     DICTIONARY_RUN,
@@ -224,9 +262,10 @@ function normalizeNames(names: readonly string[]): string[] {
 
 /** the normalized query and its wanted words, or undefined when it can name nothing */
 function namesQueryOf(query: string, lang: string) {
-  const q = apart(normalize(dictionaryApart(query)))
+  const split = dictionaryApart(query)
+  const q = apart(normalize(split))
   if ([...q].length < 2) return undefined
-  const wanted = contentWords(words(q), lang)
+  const wanted = contentWords(words(q), words(apart(written(split))), lang)
   return wanted.length ? { q, wanted } : undefined
 }
 

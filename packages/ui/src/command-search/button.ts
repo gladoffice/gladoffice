@@ -21,6 +21,30 @@ export const CommandSearchIcon: [string, Record<string, string>][] = [
 export const COMMAND_SEARCH_KEYS = IS_MAC ? '⌃⌘U' : '⌥Q'
 
 /**
+ * Holds back from the document what is typed (letters and Backspace) until the search's field
+ * has the focus, which waits for its code and strings on a first open: the returned function
+ * stops it and gives the text (docs/spec/command-search.md, The popover).
+ */
+export function holdTyping(target: Window): () => string {
+  let text = ''
+  const hold = (event: KeyboardEvent) => {
+    // a shortcut is no letter, but AltGr's (Ctrl+Alt on Windows) are
+    const shortcut = (event.ctrlKey && !event.getModifierState?.('AltGraph')) || event.metaKey
+    if (event.isComposing || shortcut) return
+    if (event.key === 'Backspace') text = [...text].slice(0, -1).join('')
+    else if ([...event.key].length === 1) text += event.key
+    else return
+    event.preventDefault()
+    event.stopPropagation()
+  }
+  target.addEventListener('keydown', hold, true)
+  return () => {
+    target.removeEventListener('keydown', hold, true)
+    return text
+  }
+}
+
+/**
  * Whether a key press is the search's key: a plain Alt+Q by its physical key (AltGr, which
  * types, reports Ctrl+Alt on Windows and AltGraph on Linux), or ⌃⌘U on macOS.
  */
