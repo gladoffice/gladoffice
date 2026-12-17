@@ -26,7 +26,12 @@ export interface Word {
   width: number
   /** font size in page px (the print scale applied) */
   size: number
+  /** the fill (`-webkit-text-fill-color`); alpha 0 for outline-only text */
   color: [number, number, number, number]
+  /** `-webkit-text-stroke`, its width in page px */
+  stroke?: { color: [number, number, number, number]; width: number }
+  /** CSS letter-spacing in page px, after every character */
+  letterSpacing?: number
   face: FaceSource
   /** synthetic bold for a face without a bold style */
   fakeBold: boolean
@@ -86,17 +91,30 @@ export async function readWords(
     // MathML lays a token out again once its text is wrapped: equations stay in the picture
     if (!element || element.closest('svg, math, [data-pdf-picture-text]')) continue
     const style = view.getComputedStyle(element)
-    if (style.visibility !== 'visible' || !upright(element, page, view)) continue
-    const color = rgba(style.color)
-    if (!color || color[3] === 0) continue
+    if (style.visibility !== 'visible') continue
+    const opacity = uprightOpacity(element, page, view)
+    if (!opacity) continue
+    const fill = rgba(style.getPropertyValue('-webkit-text-fill-color')) ?? rgba(style.color)
+    const strokeColor = rgba(style.getPropertyValue('-webkit-text-stroke-color'))
+    const strokeWidth = parseFloat(style.getPropertyValue('-webkit-text-stroke-width')) || 0
+    const stroked = strokeColor && strokeColor[3] > 0 && strokeWidth > 0
+    if (!fill || (fill[3] === 0 && !stroked)) continue
     const clip = clipOf(element, page, view, origin)
     const context = textContext(node, page, view, contexts)
     // distributed text (w:jc="distribute") spreads every letter: a word drawn whole
     // would stretch its glyphs over the spread width, so each character is a piece
     const spread = style.getPropertyValue('text-justify') === 'inter-character'
+    const caps =
+      style.textTransform === 'uppercase'
+        ? 'upper'
+        : style.fontVariantCaps === 'small-caps'
+          ? 'small'
+          : null
+    const lang = element.closest('[lang]')?.getAttribute('lang') || undefined
     const pieces = measureWords(node, origin, context, spread, autospaceGap(style))
       .filter((word) => showsOnPage(word, clip, origin))
       .flatMap((word) => clipPiece(word, clip))
+      .flatMap((word) => cased(word, caps, lang))
     if (!pieces.length) continue
     // a piece no face can draw leaves the whole node in the page picture
     const runs = await faceRuns(
@@ -108,7 +126,13 @@ export async function readWords(
     const scale = element.offsetWidth
       ? element.getBoundingClientRect().width / element.offsetWidth
       : 1
-    const size = parseFloat(style.fontSize) * (Number.isFinite(scale) && scale > 0 ? scale : 1)
+    const zoom = Number.isFinite(scale) && scale > 0 ? scale : 1
+    const size = parseFloat(style.fontSize) * zoom
+    const letterSpacing = (parseFloat(style.letterSpacing) || 0) * zoom
+    const color = faded(fill, opacity)
+    const stroke = stroked
+      ? { color: faded(strokeColor, opacity), width: strokeWidth * zoom }
+      : null
     const bold = Number(style.fontWeight) >= 600
     const italic = style.fontStyle === 'italic' || style.fontStyle.startsWith('oblique')
     for (const word of pieces) {
@@ -123,8 +147,10 @@ export async function readWords(
           top: word.top,
           height: word.height,
           width: right - left,
-          size,
+          size: word.small ? size * SMALL_CAPS : size,
           color,
+          ...(stroke ? { stroke } : {}),
+          ...(letterSpacing ? { letterSpacing } : {}),
           face: run.face,
           fakeBold: bold && !run.face.bold,
           fakeItalic: italic && !run.face.italic,
@@ -141,7 +167,51 @@ export async function readWords(
 
 /** The style that hides a text node read as PDF text in the page picture. */
 export const HIDDEN_TEXT =
-  'color:transparent!important;-webkit-text-fill-color:transparent!important'
+  'color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important'
+
+/** Chromium draws synthetic small caps at 70% of the font size. */
+const SMALL_CAPS = 0.7
+
+function faded(
+  [r, g, b, a]: [number, number, number, number],
+  opacity: number,
+): [number, number, number, number] {
+  return [r, g, b, a * opacity]
+}
+
+/** Uppercases a piece as `text-transform: uppercase` or `font-variant-caps: small-caps`
+ *  shows it; small caps split it where lowercase letters (drawn smaller) start or end. */
+function cased(piece: Piece, caps: 'upper' | 'small' | null, lang?: string): Piece[] {
+  if (!caps) return [piece]
+  const out: Piece[] = []
+  Array.from(piece.text).forEach((char, i) => {
+    const small = caps === 'small' && /\p{Ll}/u.test(char)
+    let last = out.at(-1)
+    if (!last || last.small !== small) {
+      last = { ...piece, text: '', edges: [], small }
+      out.push(last)
+    }
+    // one edge per code point: "ß" becomes "SS" in the box the browser gave it
+    for (const upper of upperCase(char, lang)) {
+      last.text += upper
+      last.edges.push(piece.edges[i]!)
+    }
+  })
+  for (const part of out) {
+    part.x = Math.min(...part.edges.map((e) => e[0]))
+    part.width = Math.max(...part.edges.map((e) => e[1])) - part.x
+  }
+  return out
+}
+
+function upperCase(char: string, lang?: string): string {
+  try {
+    return char.toLocaleUpperCase(lang)
+  } catch {
+    // a lang attribute that is not a valid language tag
+    return char.toUpperCase()
+  }
+}
 
 /** Each node wrapped in a span that hides it. */
 function hideText(nodes: readonly Text[]): void {
@@ -196,18 +266,24 @@ function showsOnPage(
   return word.x < right && word.x + word.width > left && middle > top && middle < bottom
 }
 
-/** No rotation or skew between the element and the page (a scale is fine). */
-function upright(element: Element, page: Element, view: Window): boolean {
+/**
+ * The opacity the element and its ancestors up to the page give its text, or 0 when
+ * there is a rotation or skew between them (a scale is fine).
+ */
+function uprightOpacity(element: Element, page: Element, view: Window): number {
+  let opacity = 1
   for (let e: Element | null = element; e && e !== page; e = e.parentElement) {
     const style = view.getComputedStyle(e)
-    if (style.writingMode && !style.writingMode.startsWith('horizontal')) return false
+    if (style.writingMode && !style.writingMode.startsWith('horizontal')) return 0
     const t = style.transform
     if (t && t !== 'none') {
       const m = /matrix\(([^)]+)\)/.exec(t)?.[1]?.split(',').map(Number)
-      if (!m || Math.abs(m[1]!) > 1e-6 || Math.abs(m[2]!) > 1e-6) return false
+      if (!m || Math.abs(m[1]!) > 1e-6 || Math.abs(m[2]!) > 1e-6) return 0
     }
+    const own = parseFloat(style.opacity)
+    if (Number.isFinite(own)) opacity *= own
   }
-  return true
+  return opacity
 }
 
 /** A run of a piece drawn in one face: `from` and `length` count code points. */
@@ -316,6 +392,8 @@ interface Piece {
   height: number
   width: number
   edges: [number, number][]
+  /** lowercase letters in small caps, drawn as smaller capitals */
+  small?: boolean
 }
 
 interface TextContext {
@@ -383,16 +461,22 @@ function measureWords(
   for (const { segment, index } of graphemes.segment(text)) {
     range.setStart(node, index)
     range.setEnd(node, index + segment.length)
-    const measured = range.getBoundingClientRect()
+    const boxes = Array.from(range.getClientRects())
+    // Chromium reports the hyphen it draws at an automatic or soft-hyphen break with the
+    // letters on both sides of the break: the first letter of the next line also gets the
+    // hyphen's box on the line above, which would pull it up onto that line
+    const own = boxes.filter((box) => Math.abs(box.top - boxes.at(-1)!.top) <= 1)
+    const measured = bounds(own)
     const last = lines.at(-1)
+    const hyphen = bounds(boxes.filter((box) => !own.includes(box)))
+    const lastChar = last?.chars.at(-1)
+    if (hyphen && last && lastChar && lastChar.char !== '-')
+      if (Math.abs(hyphen.top - last.chars[0]!.rect.top) <= 1)
+        last.chars.push({ at: lastChar.at, char: '-', rect: hyphen })
     const previous = last?.chars.at(-1)?.rect
     // A browser can put a cluster's whole advance on its final mark or joiner.
     // Measure the cluster together, then retain every code point for shaping.
-    const rect = measured?.width
-      ? measured
-      : /^[\p{M}\p{Cf}]+$/u.test(segment)
-        ? previous
-        : undefined
+    const rect = measured ?? (/^[\p{M}\p{Cf}]+$/u.test(segment) ? previous : undefined)
     if (!rect) continue
     let line = last
     if (!line || Math.abs(rect.top - line.chars[0]!.rect.top) > 1) {
@@ -402,7 +486,9 @@ function measureWords(
     line.end = index + segment.length
     let at = index
     for (const char of segment) {
-      line.chars.push({ at, char, rect })
+      // a soft hyphen has a box of its own only where the line breaks and it shows
+      const shownHyphen = char.codePointAt(0) === 0xad && measured
+      line.chars.push({ at, char: shownHyphen ? '-' : char, rect })
       at += char.length
     }
     // the browser puts that gap inside this character's box: the word keeps its glyphs
@@ -493,6 +579,17 @@ function autospaced(before: number, after: number): boolean {
   const a = autospaceClass(before)
   const b = autospaceClass(after)
   return a !== null && b !== null && a !== b
+}
+
+/** The box around the boxes that have a width, as a range's bounding rect. */
+function bounds(boxes: DOMRect[]): DOMRect | undefined {
+  const shown = boxes.filter((box) => box.width > 0)
+  if (!shown.length) return undefined
+  const left = Math.min(...shown.map((box) => box.left))
+  const top = Math.min(...shown.map((box) => box.top))
+  const right = Math.max(...shown.map((box) => box.right))
+  const bottom = Math.max(...shown.map((box) => box.bottom))
+  return DOMRect.fromRect({ x: left, y: top, width: right - left, height: bottom - top })
 }
 
 function rectFields(rect: DOMRect) {
