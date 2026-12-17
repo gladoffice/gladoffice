@@ -393,6 +393,33 @@ describe('an SVG animated by its own CSS saves with its animation', () => {
     expect(style('r')).not.toContain('animation')
   })
 
+  it('a kept rule that repeats a property keeps the order of its declarations', () => {
+    const { css } = savedCss(
+      `<svg ${SVG} width="100" height="100"><style>` +
+        `@keyframes a { to { opacity: 0 } } @keyframes b { to { opacity: 0.5 } }` +
+        `.x { animation-name: a; animation: a 2s infinite; animation-name: b }</style>` +
+        `<rect class="x" id="r" width="40" height="40"/></svg>`,
+    )
+    expect(css).toContain('.x { animation-name: a; animation: a 2s infinite; animation-name: b }')
+  })
+
+  it('a kept ellipse rule still matches an ellipse with equal radii', () => {
+    const svg = (sheet: string) =>
+      `<svg ${SVG} width="100" height="100"><style>` +
+      `@keyframes spin { to { transform: rotate(360deg) } }${sheet}</style>` +
+      `<ellipse id="e" cx="50" cy="50" rx="20" ry="20"/></svg>`
+    const tag = (sheet: string) => {
+      const saved = serializeSvgFile(readSvgFile(svg(sheet), 'drawing.svg').project)
+      return new DOMParser().parseFromString(saved, 'image/svg+xml').getElementById('e')?.localName
+    }
+    expect(tag('ellipse { -webkit-animation: spin 2s infinite }')).toBe('ellipse')
+    expect(tag('g > ellipse:hover { animation: spin 2s }')).toBe('ellipse')
+    expect(tag('<![CDATA[ellipse { animation: spin 2s }]]>')).toBe('ellipse')
+    expect(tag('.e { animation: spin 2s }')).toBe('circle')
+    expect(tag('circle, ellipse { animation: spin 2s }')).toBe('circle')
+    expect(tag('.e { offset-path: ellipse(10px 10px) }')).toBe('circle')
+  })
+
   it('an inline !important declaration still wins over a kept !important rule', () => {
     const { style } = savedCss(
       `<svg ${SVG} width="100" height="100"><style>` +

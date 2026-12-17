@@ -2,6 +2,7 @@
 // Trace image worker: decodes the picture once (long edge capped by Quality) and traces it
 // for each settings change, so the dialog stays responsive. Cancel terminates it.
 import { findBestSettings } from './autotune'
+import { decodePicture } from './decode'
 import { detectKind } from './detect'
 import { autoSettings, tracePicture } from './pipeline'
 import { QUALITY_EDGE } from './settings'
@@ -49,26 +50,11 @@ async function fetchWasm(): Promise<WebAssembly.Module> {
   return WebAssembly.compile(await response.arrayBuffer())
 }
 
-async function decode(blob: Blob, longEdge: number) {
-  const bitmap = await createImageBitmap(blob)
-  const source = { width: bitmap.width, height: bitmap.height }
-  const k = Math.min(1, longEdge / Math.max(source.width, source.height))
-  const width = Math.max(1, Math.round(source.width * k))
-  const height = Math.max(1, Math.round(source.height * k))
-  const canvas = new OffscreenCanvas(width, height)
-  const context = canvas.getContext('2d', { willReadFrequently: true })!
-  context.imageSmoothingQuality = 'high'
-  context.drawImage(bitmap, 0, 0, width, height)
-  bitmap.close()
-  const { data } = context.getImageData(0, 0, width, height)
-  return { rgba: { width, height, data }, source }
-}
-
 async function handle(request: Request): Promise<Response> {
   switch (request.type) {
     case 'open': {
       const [{ rgba, source }] = await Promise.all([
-        decode(request.blob, QUALITY_EDGE[request.quality]),
+        decodePicture(request.blob, QUALITY_EDGE[request.quality], request.size),
         getCore(),
       ])
       picture = rgba
@@ -92,8 +78,11 @@ async function handle(request: Request): Promise<Response> {
     }
     case 'tune': {
       const traced = await getCore()
-      const settings = await findBestSettings(picture!, request.settings, async (rgba, settings) =>
-        tracePicture(traced, rgba, settings),
+      const settings = await findBestSettings(
+        picture!,
+        request.settings,
+        async (rgba, settings) => tracePicture(traced, rgba, settings),
+        { subject: request.subject },
       )
       return { type: 'tuned', settings }
     }

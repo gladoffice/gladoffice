@@ -38,7 +38,7 @@ import type { Core } from './wasm'
 /** Ignore background › By colour clears the palette colours this close (ΔE) to the corners' */
 const BACKGROUND_TOLERANCE = 12
 
-interface TraceExtras {
+export interface TraceExtras {
   /** Ignore background › Subject: the subject mask (0–255 a pixel) at the picture's size */
   subject?: Uint8ClampedArray | undefined
 }
@@ -196,8 +196,13 @@ function withCounters(shapes: TracedShape[], regions: Regions, background: numbe
 }
 
 /** Ignore background › Subject: transparent where the subject model sees no subject */
-function withoutSubject(picture: Rgba, settings: TraceSettings, extras: TraceExtras): Rgba {
-  if (settings.ignoreBackground !== 'subject' || !extras.subject) return picture
+export function withoutSubject(picture: Rgba, settings: TraceSettings, extras: TraceExtras): Rgba {
+  // a mask found for the picture at another Quality does not fit: none rather than a wrong one
+  if (
+    settings.ignoreBackground !== 'subject' ||
+    extras.subject?.length !== picture.width * picture.height
+  )
+    return picture
   const rgba = { ...picture, data: new Uint8ClampedArray(picture.data) }
   for (let p = 0; p < extras.subject.length; p++)
     rgba.data[p * 4 + 3] = Math.min(rgba.data[p * 4 + 3]!, extras.subject[p]!)

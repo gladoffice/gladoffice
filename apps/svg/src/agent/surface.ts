@@ -49,6 +49,7 @@ import {
   workerTracer,
   type Tracer,
 } from './trace-assets'
+import { reusingTracer } from './trace-op'
 
 /** What a run captures: the selected layers, or one bone. */
 interface SvgSelection {
@@ -300,8 +301,8 @@ export function createSvgAgentSurface(
       return { output: ops, isError: true, summary: said('agent.rejected') }
     // a boolean op waits for its clipper: the user may edit meanwhile, so try on what is there
     let base = editor.document.project
-    // traceImage traces in svg_trace's worker
-    const tracer = hrefTracer(options.trace ?? workerTracer, run.signal)
+    // traceImage traces in svg_trace's worker, once even when the batch runs again below
+    const tracer = reusingTracer(hrefTracer(options.trace ?? workerTracer, run.signal))
     let result = await applySvgOps(base, ops, tracer)
     if (editor.document.project !== base) {
       base = editor.document.project

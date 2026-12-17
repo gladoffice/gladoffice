@@ -42,7 +42,8 @@ build it before the web build and before the tests.
 - `./headless`: `traceRgba(wasm, rgba, request)`, the worker's steps in one call without a
   worker, for the command line's `svg apply` `traceImage` (the app's `svg_trace` request:
   `TRACE_PRESETS`, `requestSettings`, in `.`).
-- `./client`: `TraceClient` (one worker; `request({ type: 'open' | 'pixels' | 'trace' | 'tune' })`;
+- `./client`: `TraceClient` (one worker; `open(blob, quality)`, which reads the picture's size
+  first so the worker decodes it at the traced size; `request({ type: 'pixels' | 'trace' | 'tune' })`;
   `dispose()` terminates the worker at once). In the desktop app it turns the worker's
   native tracer on (`native.ts`): the worker asks the page, the page runs
   `native_trace_run`, and any failure traces with the WebAssembly.

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Searches nearby trace settings by balancing raster error against node count.
 import { countNodes, downscale, mae } from './metrics'
+import { withoutSubject, type TraceExtras } from './pipeline'
 import { rasterize } from './raster'
 import type { TraceSettings } from './settings'
 import type { Rgba, TraceResult } from './types'
@@ -20,9 +21,15 @@ export async function findBestSettings(
   rgba: Rgba,
   base: TraceSettings,
   trace: (rgba: Rgba, settings: TraceSettings) => Promise<TraceResult>,
-  { lambda = 0.5, longEdge = 400 }: { lambda?: number; longEdge?: number } = {},
+  {
+    lambda = 0.5,
+    longEdge = 400,
+    ...extras
+  }: { lambda?: number; longEdge?: number } & TraceExtras = {},
 ): Promise<TraceSettings> {
-  const picture = downscale(rgba, longEdge)
+  // the mask is at the picture's size: applied before the copy is scaled down, so the scores
+  // weigh only what the trace keeps
+  const picture = downscale(withoutSubject(rgba, base, extras), longEdge)
   let best = base
   let bestScore = Infinity
   for (const settings of candidates(base)) {

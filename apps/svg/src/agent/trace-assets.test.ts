@@ -139,6 +139,7 @@ describe('svg_trace', () => {
           asked()
           return new Promise((_, reject) => (this.#reject = reject))
         }
+        open = () => this.request()
         dispose = () => {
           disposed()
           this.#reject?.(new DOMException('Cancelled', 'AbortError'))
@@ -154,6 +155,23 @@ describe('svg_trace', () => {
     await vi.waitFor(() => expect(disposed).toHaveBeenCalled())
     await expect(traced).rejects.toMatchObject({ name: 'AbortError' })
     vi.doUnmock('@gladoffice/trace-wasm/client')
+  })
+
+  it('a trace run again after an edit meanwhile traces its picture once', async () => {
+    let traces = 0
+    const s = setup({
+      trace: async () => {
+        traces += 1
+        // the user edits while the picture traces, so the batch runs again on the new drawing
+        if (traces === 1) s.editor.document.replaceProject({ ...s.editor.document.project }, false)
+        return RESULT
+      },
+    })
+    await s.begin('r')
+    expect(out(await s.call('r', 'svg_trace', { image: 'photo' }))).toMatchObject({
+      applied: true,
+    })
+    expect(traces).toBe(1)
   })
 
   it('svg_trace refuses a layer that is not an image and an attachment for now', async () => {

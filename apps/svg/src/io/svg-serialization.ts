@@ -95,6 +95,8 @@ export interface SvgSerializationContext {
    * `stroke="none"` and default stroke parts matter.
    */
   strokeInherited: Set<string>
+  /** An ellipse with equal radii stays an `<ellipse>`, which the kept stylesheet's rules name. */
+  ellipseRules: boolean
   /** Text layers written as one `<path>` of their glyphs, by node id (Convert to outlines). */
   outlines?: ReadonlyMap<string, string>
 }
@@ -220,6 +222,21 @@ function collectReachableNodes(project: Project, options: ReachableOptions = {})
   return result
 }
 
+/**
+ * Whether a selector of the kept stylesheet names `tag` (docs/spec/svg-editor.md, Import
+ * safety). A word in a value (a keyframes name) also counts, so such a name can keep or drop
+ * the `<ellipse>`; either way the drawing is the same.
+ */
+function keptSheetNames(project: Project, tag: string): boolean {
+  // `[` after a CDATA opening, `|` after a namespace prefix, `;` after an escaped `>`
+  const pattern = new RegExp(`[\\s,>+~({}[|;]${tag}(?![\\w(-])`)
+  return (project.preserved?.head ?? []).some((part) =>
+    [...part.matchAll(/<(?:\w+:)?style[^>]*>([\s\S]*?)<\/(?:\w+:)?style>/g)].some(([, css]) =>
+      pattern.test(` ${css}`),
+    ),
+  )
+}
+
 export function createSvgSerializationContext(
   project: Project,
   options: ContextOptions = {},
@@ -295,6 +312,7 @@ export function createSvgSerializationContext(
     reachable,
     elementIds,
     strokeInherited: strokeInheritedNodes(project),
+    ellipseRules: keptSheetNames(project, 'ellipse') && !keptSheetNames(project, 'circle'),
     ...(options.outlines ? { outlines: options.outlines } : {}),
   }
 }
@@ -559,7 +577,10 @@ export function serializeNodeElement(
 
   // Radii are judged as written: a circle drawn on fractional pointer positions can
   // carry radii one rounding step apart, and is still a circle.
-  const circle = node.type === 'ellipse' && formatSvgNumber(node.rx) === formatSvgNumber(node.ry)
+  const circle =
+    node.type === 'ellipse' &&
+    !context.ellipseRules &&
+    formatSvgNumber(node.rx) === formatSvgNumber(node.ry)
   // a partial ellipse is a plain path with its arc data (docs/spec/svg-editor.md, Shape handles)
   const arc = isPartialEllipse(node)
   const tag =
