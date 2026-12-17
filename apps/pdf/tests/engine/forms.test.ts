@@ -220,7 +220,7 @@ describe('forms engine', () => {
 
     deleteField(doc, 0, 2);
     expect(readFields(doc, 0)).toHaveLength(2);
-    flattenForms(doc);
+    await flattenForms(doc);
     doc = await reopen(doc);
     expect(readFields(doc, 0)).toHaveLength(0);
     expect(extractPageText(doc, 0)).toContain('Ada & Bob');

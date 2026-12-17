@@ -224,14 +224,16 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
   },
   async pdf_fields_flatten(_input, state, _env, out) {
     const fields = allFields(state.doc).length;
-    if (!fields)
+    if (!fields) {
       out.warnings.push({
         code: 'no_form_fields',
-        message: `op ${out.index}: the PDF has no form fields; other annotations were flattened`,
+        message: `op ${out.index}: the PDF has no form fields; nothing was flattened`,
       });
-    flattenForms(state.doc);
+      return 'flattened nothing';
+    }
+    await flattenForms(state.doc);
     state.edited = true;
-    return `flattened ${plural(fields, 'form field')} and the other annotations into the pages`;
+    return `flattened ${plural(fields, 'form field')} into the pages; comments stay editable`;
   },
   // the Info, as the in-app tool writes it; ModDate stays, so a batch gives the same bytes
   async [PDF_INFO_OP](input, state) {
