@@ -58,6 +58,7 @@
     textPrintDocument,
   } from './preview'
   import { codeHighlight, codeTheme } from './theme'
+  import { endingOf, lineEndingExtension, withEnding, type LineEnding } from './line-endings'
   import { searchPhrases, translate, type CodeKey, type CodeStrings } from './strings'
   import type { Params } from '@gladoffice/i18n'
 
@@ -139,7 +140,9 @@
   let outlineOpen = $state<string | null>(null)
   let syntaxOpen = $state<string | null>(null)
   let showPreview = $state(untrack(() => previewKindFor(name)) !== null)
-  let current = $state(initialText)
+  // the text as the editor holds it: every break in the file's ending (an unedited file
+  // still saves its own bytes)
+  let current = $state(untrack(() => withEnding(initialText, endingOf(initialText))))
   let syntax = $state<Syntax>(untrack(() => syntaxFor(name)))
   // a new file type brings its own syntax and turns its preview on; a new base name
   // (a new document named from its heading as it is typed) keeps the user's choices
@@ -156,8 +159,8 @@
   let canRedo = $state(false)
   let line = $state(1)
   let column = $state(1)
-  // CRLF when any line ends so; the picker converts every line ending
-  let lineEnding = $state<'LF' | 'CRLF'>(/\r\n/.test(initialText) ? 'CRLF' : 'LF')
+  // the ending most breaks have (docs/spec/conversions.md, Line-ending picker)
+  let lineEnding = $state<LineEnding>(untrack(() => endingOf(initialText)))
   // the status bar's names: GBK, not GBK (GB18030)
   const shortName = (name: TextEncodingName) => TEXT_ENCODING_LABELS[name].replace(/ \(.*\)$/, '')
   const encodingName = $derived(
@@ -183,15 +186,14 @@
   ]
   const spellcheck = new Compartment()
   const separator = new Compartment()
-  const separatorFor = (ending: 'LF' | 'CRLF') =>
-    ending === 'CRLF' ? EditorState.lineSeparator.of('\r\n') : []
 
   /** Markdown headings (not inside code fences), for the outline */
   const headings = $derived.by(() => {
     if (previewKind !== 'markdown') return []
     const found: { level: number; text: string; line: number }[] = []
     let fence = false
-    for (const [index, line] of current.split(/\r?\n/).entries()) {
+    // the editor's own lines: sliceDoc joined them with this separator
+    for (const [index, line] of current.split(lineEnding === 'CRLF' ? '\r\n' : '\n').entries()) {
       if (/^\s*(```|~~~)/.test(line)) fence = !fence
       const match = !fence && /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line)
       if (match) found.push({ level: match[1]!.length, text: match[2]!, line: index + 1 })
@@ -251,9 +253,20 @@
     void diagramsDrawn
     return { math, diagrams, diagramLabel: t('diagram') }
   })
+  // HTML and SVG are sanitised on the page, so they take the Markdown size limit too
+  // (docs/spec/quality.md, Markdown and HTML limits)
+  const pageTooLarge = (text: string) =>
+    (previewKind === 'html' || previewKind === 'svg') && text.length > MARKUP_LIMITS.maxChars
+  const previewRefused = $derived(
+    pageTooLarge(previewText)
+      ? 'too-large'
+      : previewKind === 'markdown' && lexed && 'refused' in lexed
+        ? lexed.refused
+        : null,
+  )
   // the frame's page, made inert; a note says when remote content was left out
   const framed = $derived(
-    !previewKind || previewKind === 'svg' || !showPreview
+    !previewKind || previewKind === 'svg' || !showPreview || previewRefused
       ? null
       : previewKind !== 'markdown'
         ? previewPage(previewKind, previewText, { ...extras, tsv: /\.tsv$/i.test(name) })
@@ -262,9 +275,6 @@
             ...extras,
             tokens: lexed && 'tokens' in lexed ? lexed.tokens : [],
           }),
-  )
-  const previewRefused = $derived(
-    previewKind === 'markdown' && lexed && 'refused' in lexed ? lexed.refused : null,
   )
   let previewTimer: number | undefined
   $effect(() => {
@@ -278,7 +288,7 @@
     view = new EditorView({
       parent: host,
       state: EditorState.create({
-        doc: initialText,
+        doc: current,
         extensions: [
           lineNumbers(),
           highlightActiveLineGutter(),
@@ -304,8 +314,7 @@
             ...historyKeymap,
             indentWithTab,
           ]),
-          // Keep Windows line endings when the file has them.
-          separator.of(separatorFor(untrack(() => lineEnding))),
+          separator.of(lineEndingExtension(untrack(() => lineEnding))),
           wrapping.of([]),
           language.of([]),
           labels.of(interfaceText()),
@@ -375,9 +384,9 @@
     frame.setAttribute('aria-hidden', 'true')
     frame.tabIndex = -1
     frame.addEventListener('load', () => frame.contentWindow?.print(), { once: true })
-    // Markdown over the limits prints as its text
+    // a page over the limits prints as its text
     frame.srcdoc = trustedHtml(
-      markdown && 'refused' in markdown
+      (markdown && 'refused' in markdown) || pageTooLarge(current)
         ? textPrintDocument(name, current)
         : printDocument(name, current, {
             ...extras,
@@ -392,11 +401,11 @@
    * Every line ending becomes the chosen one. CodeMirror keeps lines, not breaks: the
    * separator decides how the text is joined, so this is the edit Save writes.
    */
-  function setLineEnding(ending: 'LF' | 'CRLF'): void {
+  function setLineEnding(ending: LineEnding): void {
     statusMenu = null
     if (!view || ending === lineEnding) return
     lineEnding = ending
-    view.dispatch({ effects: separator.reconfigure(separatorFor(ending)) })
+    view.dispatch({ effects: separator.reconfigure(lineEndingExtension(ending)) })
     current = view.state.sliceDoc()
     onEdit(current)
   }
@@ -405,12 +414,12 @@
     statusMenu = null
     const reread = onReopenEncoding(next)
     if (reread === null || !view) return
-    lineEnding = /\r\n/.test(reread) ? 'CRLF' : 'LF'
+    lineEnding = endingOf(reread)
     reopening = true
     try {
-      view.dispatch({ effects: separator.reconfigure(separatorFor(lineEnding)) })
+      view.dispatch({ effects: separator.reconfigure(lineEndingExtension(lineEnding)) })
       view.dispatch({
-        changes: { from: 0, to: view.state.doc.length, insert: reread },
+        changes: { from: 0, to: view.state.doc.length, insert: withEnding(reread, lineEnding) },
         annotations: Transaction.addToHistory.of(false),
       })
     } finally {
@@ -638,14 +647,14 @@
     <div class="code-source" bind:this={host}></div>
     {#if previewKind && showPreview}
       <div class="code-preview" role="region" aria-label={t('previewOf', { name })}>
-        {#if previewKind === 'svg'}
-          <img src={svgImageUrl(previewText)} alt={t('previewOf', { name })} />
-        {:else if previewRefused}
+        {#if previewRefused}
           <p class="code-preview-notice" role="status">
             {previewRefused === 'too-large'
               ? t('previewTooLarge', { limit: MARKUP_LIMITS.maxChars / 1024 / 1024 })
               : t('previewTooComplex')}
           </p>
+        {:else if previewKind === 'svg'}
+          <img src={svgImageUrl(previewText)} alt={t('previewOf', { name })} />
         {:else if framed}
           {#if framed.removed}
             <p class="code-preview-notice">{t('remoteNotLoaded')}</p>

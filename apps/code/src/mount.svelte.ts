@@ -375,8 +375,10 @@ export async function mountEditor(
       // the text, its encoding and its revision before any await (shell.md, Save state)
       const [source, encoding, captured] = [text, write, rev]
       const type = (original?.mimeType || mimeTypeForName(name)).replace(SAVE_ENCODING, '')
-      const mimeType =
-        encoding.encoding === 'utf-8' ? type : `${type};x-save-encoding=${encoding.encoding}`
+      // an unedited file reopened in another encoding names it, so a reload reads it so too
+      const reopened = !!original && keepsOriginal() && read.encoding !== decoded.encoding
+      const named = reopened ? read.encoding : encoding.encoding
+      const mimeType = named === 'utf-8' && !reopened ? type : `${type};x-save-encoding=${named}`
       // Unedited files go back byte for byte, whatever their encoding.
       if (original && keepsOriginal()) {
         // these bytes are in the encoding they were read in, not a cancelled capture's

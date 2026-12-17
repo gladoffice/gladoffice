@@ -8,7 +8,8 @@ import {
   type DiagramBlock,
   type Diagrams,
 } from '../src/diagrams'
-import { previewDocument } from '../src/preview'
+import { previewDocument, previewPage } from '../src/preview'
+import { RemoteDiagramError } from '@gladoffice/markdown-docx/diagrams'
 
 const text =
   'Intro\n\n```mermaid\ngraph TD; A-->B\n```\n\n```js\nx()\n```\n\n```mermaid\nbad\n```\n\n' +
@@ -53,6 +54,20 @@ describe('Diagrams in the Markdown preview', () => {
     const svg = diagrams.get(diagramKey(mermaid('graph TD; A-->B'))) as { svg: string }
     expect(svg.svg).toContain('<text>A</text>')
     expect(svg.svg).not.toContain('script')
+  })
+
+  it('a diagram refused for a remote load shows its source and the remote-content notice', async () => {
+    const render = vi.fn(async () => {
+      throw new RemoteDiagramError()
+    })
+    const diagrams: Diagrams = new Map()
+    const source = 'flowchart LR\n  A@{ img: "https://example.com/a.png" }'
+    await renderDiagrams([mermaid(source)], diagrams, render)
+    const page = previewPage('markdown', '```mermaid\n' + source + '\n```\n', { diagrams })
+    expect(page.removed).toBe(true)
+    expect(page.html).not.toContain('<img')
+    expect(page.html).toContain('<code class="language-mermaid">')
+    expect(page.html).not.toContain('diagram-error')
   })
 
   it('an older draw finishing late keeps the diagrams the newer text needs', async () => {

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { mountEditor } from '../src/index'
 import { setEditorErrorHandler } from '@gladoffice/platform/error-report'
 import { en, loadStrings, searchPhrases } from '../src/strings'
+import { MARKUP_LIMITS } from '@gladoffice/markdown-docx/off-thread'
 
 const save = vi.fn(async (file: OfficeFile) => file)
 const alert = vi.fn(async (_message: string) => {})
@@ -165,6 +166,31 @@ describe('Code & Text chrome', () => {
     const txt = await open(file('a.txt', 'x'))
     expect(txt.button('Preview')).toBeUndefined()
     txt.handle.dispose()
+  })
+
+  it('an HTML file over the preview limit shows the too-large notice, not a frame', async () => {
+    // a lower limit stands in for a 16 MiB page, which jsdom would take minutes to sanitise
+    const limits = MARKUP_LIMITS as { maxChars: number }
+    const maxChars = limits.maxChars
+    limits.maxChars = 64
+    try {
+      for (const name of ['page.html', 'map.svg']) {
+        const big = name.endsWith('svg') ? `<svg>${'<g/>'.repeat(20)}</svg>` : '<p>x</p>'.repeat(10)
+        const { host, handle } = await open(file(name, big))
+        flushSync()
+        expect(host.querySelector('.code-preview-notice')?.textContent).toContain(
+          'This file is too large to preview',
+        )
+        expect(host.querySelector('.code-preview iframe, .code-preview img')).toBeNull()
+        handle.dispose()
+      }
+      const small = await open(file('page.html', '<p>x</p>'))
+      flushSync()
+      expect(small.host.querySelector('.code-preview iframe')).not.toBeNull()
+      small.handle.dispose()
+    } finally {
+      limits.maxChars = maxChars
+    }
   })
 
   it('the toolbar buttons are the shared icon buttons', async () => {
@@ -425,6 +451,23 @@ describe('Code & Text chrome', () => {
     const txt = await open(file('a.txt', 'x'))
     expect(txt.button('Outline')).toBeUndefined()
     txt.handle.dispose()
+  })
+
+  it("the outline goes to a heading's own line in a mixed file", async () => {
+    // mostly LF: the CRLF breaks are lines of the LF file too
+    const { host, button, status, handle } = await open(
+      file('doc.md', '# Title\r\n\r\ntext\n\n## Part two\n'),
+    )
+    button('Outline').click()
+    flushSync()
+    const entries = [
+      ...host.querySelectorAll<HTMLButtonElement>('.gladoffice-menu [role="menuitem"]'),
+    ]
+    expect(entries.map((e) => e.textContent?.trim())).toEqual(['Title', 'Part two'])
+    entries[1]!.click()
+    flushSync()
+    expect(status()).toContain('Ln 5, Col 1')
+    handle.dispose()
   })
 
   it('a new document is UTF-8 plain text', async () => {

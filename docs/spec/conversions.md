@@ -137,10 +137,22 @@ Code & Text (`apps/code`):
 - A capture written in an encoding other than UTF-8 (a recovery copy or a saved file) names
   it in its type (`text/plain;x-save-encoding=gb18030`); a tab restored from it after a
   reload reads it in that encoding and keeps it as the save encoding, so the next Save does
-  not fall back to UTF-8. A file's own `charset` parameter is not such a choice.
-- **Line-ending picker**: LF or CRLF. The label shows what the file has (CRLF when any
-  line ends so); choosing the other converts every line ending, counts as an edit and is
-  what Save writes. A new file is LF.
+  not fall back to UTF-8. A file's own `charset` parameter is not such a choice. An unedited
+  file reopened in an encoding other than the detected one names that encoding, so a
+  reload reads it as the user chose (`an unedited file reopened in another encoding keeps
+that reading after a reload`).
+- **Line-ending picker**: LF or CRLF. The label shows what most of the file's line breaks
+  are (CRLF when CRLF breaks are at least as many as bare LF ones; a file with neither is
+  LF); choosing the other converts every line ending, counts as an edit and is what Save
+  writes. A new file is LF. The editor splits lines on that one ending only (review
+  2026-12-17):
+  - a mixed file opens with every line break shown as one; an unedited file still saves
+    byte for byte, and the first edit writes the label's ending throughout;
+  - a lone CR (a progress-bar log, classic Mac text, a CR inside a quoted CSV field) is no
+    line break: it stays in its line, drawn as a special character, and is written back
+    unchanged after an edit elsewhere;
+  - text typed, pasted, dropped or inserted by the agent takes the file's ending;
+  - the Markdown outline counts the editor's own lines, so a heading goes to its line.
 
 Acceptance (`packages/platform/tests/text.test.ts`):
 
@@ -162,6 +174,10 @@ Acceptance (`apps/code/tests/encoding.test.ts`):
 - `Reopen with encoding keeps a chosen save encoding`
 - `an encoding chosen back to the original while a save writes is the next save's`
 - `the line-ending picker converts CRLF to LF and back`
+- `pasting LF text into a CRLF file inserts CRLF lines`
+- `a file with one CRLF line among LF lines opens as LF lines`
+- `a lone CR survives an edit elsewhere`
+- `the outline goes to a heading's own line in a mixed file` (`apps/code/tests/chrome.test.ts`)
 - `an unedited file is saved byte for byte`
 - `a recovery copy keeps the chosen save encoding after a reload`
 - `a file's own charset parameter is not a save encoding the user chose`

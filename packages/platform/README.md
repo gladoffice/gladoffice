@@ -30,6 +30,10 @@ Autosave never writes to the user's physical document and never overwrites the l
 
 Browser storage is origin-local, quota-limited and can be evicted or cleared. Private browsing may prevent persistence. On the web, the first write that stores the user's data (a setting, a recent file, a recovery copy) asks the browser once per tab to keep it (`navigator.storage.persist()`, through `keepWhenStored` and `persistentStorageRequest` in `./mobile`; docs/spec/mobile.md, Keep local copies); a browser may still refuse, and a granted request does not stop the user clearing the data. A user-visible storage error means the app must keep the editor open and offer Save As/download. These local copies are convenience recovery, not a backup guarantee. No API keys are stored by this package automatically; AI code must apply the user's explicit key-storage choice.
 
+`./css-loads` (`cssLoads`) says whether CSS text would fetch something (`url()`, `image-set()`,
+`@import`, however escaped). The Code & Text preview's inert HTML and the Mermaid check in
+`@gladoffice/markdown-docx/diagrams` use it (docs/spec/editors/code-text.md, Remote content).
+
 `./json-lines` (`formatJsonLines`) writes JSON laid out for git's line diffs: keys in a fixed
 order, a small object on one line, a larger one a field per line, chosen lists always an item
 per line. The SVG editor's saved file uses it (docs/spec/svg-editor.md, Git-friendly layout).

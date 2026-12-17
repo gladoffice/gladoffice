@@ -44,6 +44,7 @@
     "./canonical-json": "./src/canonical-json.ts",
     "./json-lines": "./src/json-lines.ts",
     "./escape": "./src/escape.ts",
+    "./css-loads": "./src/css-loads.ts",
     "./file-stem": "./src/file-stem.ts",
     "./author-model": "./src/author-model.ts",
     "./expression": "./src/expression.ts",
