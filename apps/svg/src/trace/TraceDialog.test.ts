@@ -58,6 +58,9 @@ vi.mock('@gladoffice/trace-wasm/client', () => ({
       }
       throw new Error(`unexpected ${request.type}`)
     }
+    open(blob: Blob, quality: string) {
+      return this.request({ type: 'open', blob, quality } as Call)
+    }
     dispose() {}
   },
 }))

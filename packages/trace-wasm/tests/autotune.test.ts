@@ -80,3 +80,24 @@ it('keeps the earliest candidate when scores tie', async () => {
   const settings = await findBestSettings(input, base, async (image) => makeTrace(image, base))
   expect(settings).toBe(base)
 })
+
+it('scores only the subject when Ignore background is Subject', async () => {
+  // the left half is the subject
+  const subject = new Uint8ClampedArray(40 * 40)
+  for (let p = 0; p < subject.length; p++) subject[p] = p % 40 < 20 ? 255 : 0
+  const alpha = async (settings: TraceSettings) => {
+    const seen: number[] = []
+    await findBestSettings(
+      input,
+      settings,
+      async (image, choice) => {
+        if (!seen.length) seen.push(image.data[3]!, image.data[(image.width - 1) * 4 + 3]!)
+        return makeTrace(image, choice)
+      },
+      { subject },
+    )
+    return seen
+  }
+  expect(await alpha({ ...base, ignoreBackground: 'subject' })).toEqual([255, 0])
+  expect(await alpha(base)).toEqual([255, 255])
+})

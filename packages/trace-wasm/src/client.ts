@@ -4,8 +4,32 @@
 import { nativeCaps } from '@gladoffice/platform/native-compute'
 import { traceNatively } from './native'
 import type { NativeCall, NativeReply, Request, Response } from './protocol'
+import type { TraceSettings } from './settings'
 
 type Reply<T extends Response['type']> = Extract<Response, { type: T }>
+
+/**
+ * The picture's size as an `<img>` reads it from the header (EXIF orientation applied, as
+ * `createImageBitmap` applies it); a loaded image the page never draws is not decoded
+ */
+async function naturalSize(blob: Blob) {
+  const url = URL.createObjectURL(blob)
+  try {
+    const img = new Image()
+    img.src = url
+    await new Promise((resolve, reject) => {
+      img.onload = resolve
+      img.onerror = reject
+    })
+    const { naturalWidth: width, naturalHeight: height } = img
+    return width && height ? { width, height } : undefined
+  } catch {
+    // the worker's own decode then says why the picture cannot be read
+    return undefined
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
 
 export class TraceClient {
   #worker = new Worker(new URL('./trace-worker.ts', import.meta.url), {
@@ -46,6 +70,11 @@ export class TraceClient {
       this.#pending.set(id, { resolve: resolve as (r: Response) => void, reject })
       this.#worker.postMessage({ ...request, id }, transfer)
     })
+  }
+
+  /** decodes the picture in the worker, at the traced size when the page can read its size */
+  async open(blob: Blob, quality: TraceSettings['quality']): Promise<Reply<'opened'>> {
+    return this.request<'opened'>({ type: 'open', blob, quality, size: await naturalSize(blob) })
   }
 
   dispose() {

@@ -320,10 +320,17 @@ frame onto the page`). Dropping them is no stripping: no notice;
     `transform-origin`, which pairs with `transform-box`), `mix-blend-mode` (the blend mode)
     and custom properties. Every other declaration (`animation`, `-webkit-animation`,
     `transition`, `transform-box`, `transform-origin`, `offset-*`…) stays a rule of the
-    kept stylesheet, in source order (a repeated property once, in its last place), so a
-    later `@media` or `:hover` rule and an inline `style` still override it as in the
-    original; such a declaration in an inline `style`
-    stays in `style`. Only the rules the importer cannot apply are named in its notice
+    kept stylesheet, in source order, so a later `@media` or `:hover` rule and an inline
+    `style` still override it as in the original; such a declaration in an inline `style`
+    stays in `style`. The kept rule keeps its declarations as written, in their order, so a
+    property it repeats (`animation-name: a; animation: …; animation-name: b`) still ends
+    with the same value (`a kept rule that repeats a property keeps the order of its
+declarations`). An ellipse with equal radii is saved as a `<circle>`, unless the kept
+    stylesheet names `ellipse` as a tag and not `circle`: then it stays an `<ellipse>`, so
+    those rules still match it (`a kept ellipse rule still matches an ellipse with equal
+radii`). Kept rules are not rewritten: an id the save renames (the second of two equal
+    ids gets `-2`) or a tag an edit changes (a closed polyline, a partial ellipse) no longer
+    matches them. Only the rules the importer cannot apply are named in its notice
     (`every element keeps its CSS animation binding after open and save`, `a rule's
 animation stays in the stylesheet, so later rules and inline style still win`, `a prefixed
 animation stays in the stylesheet before its reduced-motion override`, `a property repeated in a
@@ -1382,7 +1389,8 @@ never name the tracing library or any other tracer.
   (or right-clicked); command search finds it. No other entry.
 - **Dialog** (like Remove Background): the picture and its trace with a before/after
   slider; live figures (shapes, nodes, colours, size in KB) under them; the settings
-  beside them; **Find the best settings**; Cancel and Trace. A settings change re-traces
+  beside them; **Find the best settings** (with Ignore background › Subject it scores only
+  the subject, `scores only the subject when Ignore background is Subject`); Cancel and Trace. A settings change re-traces
   after a short pause. Cancel (button, ×, Escape, scrim) terminates the worker at once.
   When the picture is larger than the Quality limit, the dialog says it traces a scaled
   copy (`trace.scaled`). Above the node warning limit it says so before Trace
@@ -1417,7 +1425,12 @@ its colours with Gradients on`).
   colour's shapes (gradient fills keep their gradient). Inserted and the original hidden
   (or kept) as **one undo step**; the new group is selected.
 - **How it traces** (`packages/trace-wasm`): decode in the worker
-  (`createImageBitmap`, `OffscreenCanvas`, long edge capped by Quality); detect the picture
+  (`createImageBitmap`, `OffscreenCanvas`, long edge capped by Quality; the page reads the
+  picture's size through an `<img>` first, so the worker asks for a larger picture's bitmap
+  at the traced size, its long side only so the bitmap keeps its own aspect (no full-size
+  bitmap; Chromium also decodes a JPEG scaled down: `a picture larger than the quality limit
+is decoded at the traced size`, `a photo the <img> measured rotated keeps its aspect and
+the quality limit`); detect the picture
   kind; pre-pass (flat: 3×3 median that leaves lines one or two pixels wide and dots; illustration: light bilateral; photo: bilateral and a
   light mean shift, then a 3×3 vote; line art: background estimate and division, then an
   adaptive threshold); palette: OKLab k-means++ whose K grows while the error still drops
@@ -1800,7 +1813,9 @@ do`). Here the insert is the Assets
     `svg_trace`'s fields and result (the new group in `created`, named "Traced image").
     Because the trace is async, `applySvgOps` traces the picture of every traceImage op
     first, from the drawing as the batch finds it, so the image must be in the drawing
-    before the batch (`agent/trace-op.ts`). In the app the op runs in `svg_trace`'s worker.
+    before the batch (`agent/trace-op.ts`). In the app the op runs in `svg_trace`'s worker;
+    a batch the app runs again because the user edited meanwhile reuses its traces (`a trace
+run again after an edit meanwhile traces its picture once`).
     On the command line the same pipeline runs in Node (`@gladoffice/trace-wasm/headless`:
     the asked Quality's long edge, Automatic or the preset, the WASM tracer, which the
     CLI ships as `trace.wasm`) on the picture decoded as `image read` decodes it. The

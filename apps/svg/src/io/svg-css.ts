@@ -58,9 +58,14 @@ export interface Declarations {
  * dropped, and of duplicates the last wins, in the last one's place, unless an earlier one
  * is `!important`.
  */
-export function parseDeclarations(body: string, onMalformed?: () => void): Declarations {
+export function parseDeclarations(
+  body: string,
+  onMalformed?: () => void,
+): Declarations & { written: [property: string, value: string][] } {
   const declarations: Record<string, string> = {}
   const important = new Set<string>()
+  // every declaration in source order, the value as written (`!important` too)
+  const written: [string, string][] = []
   for (const declaration of body.replace(/\/\*[\s\S]*?\*\//g, '').split(';')) {
     const separator = declaration.indexOf(':')
     if (separator < 0) {
@@ -72,6 +77,7 @@ export function parseDeclarations(body: string, onMalformed?: () => void): Decla
     const property = name.startsWith('--') ? name : name.toLowerCase()
     let value = declaration.slice(separator + 1).trim()
     if (!property || !value) continue
+    written.push([property, value])
     const flagged = /!\s*important$/i.exec(value)
     if (flagged) value = value.slice(0, flagged.index).trim()
     if (!value || (!flagged && important.has(property))) continue
@@ -81,7 +87,7 @@ export function parseDeclarations(body: string, onMalformed?: () => void): Decla
     delete declarations[property]
     declarations[property] = value
   }
-  return { declarations, important }
+  return { declarations, important, written }
 }
 
 /** Index just past the `}` that closes the block opening at `start`. */
@@ -148,18 +154,19 @@ export function parseStyleSheet(css: string): {
       kept.push(raw)
       continue
     }
-    const { declarations, important } = parseDeclarations(text.slice(brace + 1, end - 1))
+    const { declarations, important, written } = parseDeclarations(text.slice(brace + 1, end - 1))
     // Only attribute properties (and custom properties, which the importer resolves) are
     // baked onto the elements; the rest (animation, transition, transform-box, prefixed
     // properties…) means nothing as an attribute and stays a rule, in source order, so the
     // browser's cascade still decides against later @media and :hover rules and inline style
-    const rest = Object.keys(declarations).filter(
-      (name) => !isAttributeProperty(name) && !name.startsWith('--'),
+    const rest = new Set(
+      Object.keys(declarations).filter(
+        (name) => !isAttributeProperty(name) && !name.startsWith('--'),
+      ),
     )
-    if (rest.length > 0) {
-      const body = rest.map(
-        (name) => `${name}: ${declarations[name]}${important.has(name) ? ' !important' : ''}`,
-      )
+    if (rest.size > 0) {
+      // as written: a repeated property (`animation-name` around an `animation`) keeps its order
+      const body = written.flatMap(([name, value]) => (rest.has(name) ? [`${name}: ${value}`] : []))
       kept.push(`${selectors.join(', ')} { ${body.join('; ')} }`)
       for (const name of rest) delete declarations[name]
     }

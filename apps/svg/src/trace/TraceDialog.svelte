@@ -112,7 +112,7 @@
   let openedQuality: TraceSettings['quality'] | undefined
   async function reopen(quality: TraceSettings['quality']) {
     if (openedQuality === quality) return
-    opened = await client.request<'opened'>({ type: 'open', blob: picture, quality })
+    opened = await client.open(picture, quality)
     openedQuality = quality
     subject = undefined
   }
@@ -205,9 +205,11 @@
   async function findBest() {
     tuning = true
     try {
+      if (settings.ignoreBackground === 'subject' && !subject) await findSubject()
       const reply = await client.request<'tuned'>({
         type: 'tune',
         settings: $state.snapshot(settings) as TraceSettings,
+        ...(settings.ignoreBackground === 'subject' && subject ? { subject } : {}),
       })
       settings = reply.settings
       choice = 'custom'

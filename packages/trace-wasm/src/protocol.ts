@@ -5,10 +5,16 @@ import type { TraceSettings } from './settings'
 import type { ImageKind, Rgba, TraceResult } from './types'
 
 export type Request =
-  | { type: 'open'; blob: Blob; quality: TraceSettings['quality'] }
+  | {
+      type: 'open'
+      blob: Blob
+      quality: TraceSettings['quality']
+      /** the picture's own size, when the page could read it (`TraceClient.open`) */
+      size?: { width: number; height: number } | undefined
+    }
   | { type: 'pixels' }
   | { type: 'trace'; settings: TraceSettings; subject?: Uint8ClampedArray }
-  | { type: 'tune'; settings: TraceSettings }
+  | { type: 'tune'; settings: TraceSettings; subject?: Uint8ClampedArray }
 
 export type Response =
   | {

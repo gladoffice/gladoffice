@@ -65,11 +65,7 @@ export const workerTracer: Tracer = async (picture, request, signal) => {
   signal?.addEventListener('abort', stop)
   if (signal?.aborted) stop()
   try {
-    const opened = await client.request<'opened'>({
-      type: 'open',
-      blob: picture,
-      quality: requestQuality(request),
-    })
+    const opened = await client.open(picture, requestQuality(request))
     const reply = await client.request<'traced'>({
       type: 'trace',
       settings: requestSettings(request, () => opened.auto),
