@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** rusty_mp3 1.0.5 (Apache-2.0) with our PCM sanitizing wrapper; see tools/mp3-wasm. */
 import type { StereoBuffer } from '@gladoffice/music-core'
+import { MP3_TOO_LONG } from '../model'
 
 type Mp3Codec = WebAssembly.Exports & {
   memory: WebAssembly.Memory
@@ -54,15 +55,23 @@ export async function encodeMp3(
   const { instance } = await WebAssembly.instantiate(wasm)
   const codec = instance.exports as Mp3Codec
   const count = buffer.left.length * 2
-  const pcm = codec.alloc_pcm(count)
+  let pcm = 0
   let output = 0
   try {
+    pcm = codec.alloc_pcm(count)
     interleave(buffer, new Float32Array(codec.memory.buffer, pcm, count))
-    output = codec.encode_mp3(pcm, count, buffer.sampleRate, kbps)
+    // encode_mp3 takes the samples over and frees them: no second copy of a long sound
+    const given = pcm
+    pcm = 0
+    output = codec.encode_mp3(given, count, buffer.sampleRate, kbps)
     if (!output) throw new Error('MP3 encoding failed. Try WAV export instead.')
     return new Uint8Array(codec.memory.buffer, codec.mp3_ptr(output), codec.mp3_len(output)).slice()
+  } catch (error) {
+    // an allocation past the WebAssembly memory aborts as "unreachable"
+    if (error instanceof WebAssembly.RuntimeError) throw new Error(MP3_TOO_LONG, { cause: error })
+    throw error
   } finally {
     if (output) codec.free_mp3(output)
-    codec.free_pcm(pcm, count)
+    if (pcm) codec.free_pcm(pcm, count)
   }
 }

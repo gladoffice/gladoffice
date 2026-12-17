@@ -173,4 +173,7 @@ export default {
   scRedo: 'Ripeti',
   searchCommands: 'Cerca comandi',
   regions: 'Sposta il focus tra la barra superiore e l’editor',
+  recordingBusy: 'Recording…',
+  mp3TooLong: 'This sound is too long to save as MP3. Save it as FLAC or WAV.',
+  tooLongToOpen: '{name} is too long to open in memory.',
 } satisfies Record<keyof typeof en, string>

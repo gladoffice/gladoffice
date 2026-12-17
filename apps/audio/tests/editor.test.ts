@@ -13,6 +13,7 @@ import type { Track } from '@gladoffice/audio-core'
 import { SFX } from '@gladoffice/music-core/sfx-ids'
 import { muxOpus } from '@gladoffice/audio-core/encoders/ogg-mux'
 import { editDuringSave } from '../../../tools/testing/edit-during-save.mjs'
+import { stubMicrophone } from './harness'
 
 // the WebCodecs Opus encoder is the browser's: a stand-in Ogg stream
 const encodeOpus = vi.hoisted(() => vi.fn(async () => Uint8Array.of(0x4f, 0x67, 0x67, 0x53)))
@@ -329,32 +330,6 @@ describe('audio editor', () => {
     button('Stop').click()
     expect(ctx.onPlaying).toHaveBeenLastCalledWith(false)
   })
-
-  /** a microphone and a recorder that records a second of sound; the tracks' stop */
-  function stubMicrophone() {
-    const stopTrack = vi.fn()
-    const recorded = writeWav([new Float32Array(RATE).fill(0.25)], RATE)
-    vi.stubGlobal('navigator', {
-      ...navigator,
-      mediaDevices: {
-        getUserMedia: vi.fn(async () => ({ getTracks: () => [{ stop: stopTrack }] })),
-      },
-    })
-    vi.stubGlobal(
-      'MediaRecorder',
-      class {
-        mimeType = 'audio/wav'
-        ondataavailable: ((e: { data: Blob }) => void) | null = null
-        onstop: (() => void) | null = null
-        start() {}
-        stop() {
-          this.ondataavailable?.({ data: new Blob([recorded.slice()]) })
-          this.onstop?.()
-        }
-      },
-    )
-    return stopTrack
-  }
 
   describe('recording', () => {
     it('record adds a track', async () => {

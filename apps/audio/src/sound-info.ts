@@ -6,7 +6,7 @@
  * them (`sound-tags`) out of the first open. mount.svelte.ts loads it beside an opened sound
  * file's decoding and before a save or export of a sound (loadTagParts).
  */
-import { mix, MixTooLongError, type AudioDoc } from '@gladoffice/audio-core'
+import { mix, MixTooLongError, MP3_TOO_LONG, type AudioDoc } from '@gladoffice/audio-core'
 import {
   infoFault,
   inPlaceWriterOf,
@@ -18,7 +18,8 @@ import {
   writeSoundInfo,
   type EncodingId,
 } from '@gladoffice/audio-core/sound-write'
-import { readSoundTags, soundInfo } from '@gladoffice/audio-core/tags-file'
+import { soundInfo, tagLoss } from '@gladoffice/audio-core/tags-file'
+import { withBeat } from './alive'
 import type { AudioController } from './controller.svelte'
 import { encode } from './encode/save'
 import type { FormatId } from './formats'
@@ -48,8 +49,9 @@ function sourceTarget(
 ): { id: FormatId; float?: 32 } | undefined {
   const writer = inPlaceWriterOf(encoding)
   if (!writer) return undefined
-  // tags this version cannot read would be lost by an encode over the file (review r16)
-  if (source && readSoundTags(source).unreadable !== undefined) return undefined
+  // tags this version cannot read or write again would be lost by an encode over the file
+  // (review r16; area review, 2026-12-17)
+  if (source && tagLoss(source)) return undefined
   const id: FormatId | undefined =
     writer.format === 'wav'
       ? writer.float || writer.bits === 24
@@ -82,6 +84,10 @@ interface SoundSave {
     meta: AudioDoc['meta'],
     how: { toSource: boolean; source?: Uint8Array },
   ) => { bytes: Uint8Array; dropped: string[] }
+  /** the shell's save is still moving: restarts its capture timeout (EditorSaveOptions) */
+  onProgress?: () => void
+  /** stops a quiet encode (a recovery copy a newer capture or a save replaces) */
+  signal?: AbortSignal
 }
 
 /**
@@ -94,56 +100,79 @@ interface SoundSave {
  * agent's export) shows no status; `inPlace`: the destination is the source file itself (a
  * plain Save), where Info the file cannot take refuses before anything is written; `chosen`:
  * the format was chosen (Save As, an export), so its own encoding is the destination's;
- * `explicit`: a chosen format with a bitrate. `dropped`: the fields left out. Nothing awaits
- * before the encode starts: "Saving…" shows in the same turn as the Save (Long actions).
+ * `explicit`: a chosen format with a bitrate; `recovery`: a recovery copy, always the mix
+ * encoded, never the file itself (a float WAV's as float). `dropped`: the fields left out.
+ * Nothing awaits before the encode starts: "Saving…" shows in the same turn as the Save (Long
+ * actions).
  */
 async function soundBytes(
   id: FormatId,
   kbps: number | undefined,
   quiet: boolean,
-  { inPlace, chosen, explicit }: { inPlace: boolean; chosen: boolean; explicit: boolean },
-  { doc, revision, controller, source, diskMeta, tagged }: SoundSave,
+  {
+    inPlace,
+    chosen,
+    explicit,
+    recovery = false,
+  }: { inPlace: boolean; chosen: boolean; explicit: boolean; recovery?: boolean },
+  { doc, revision, controller, source, diskMeta, tagged, onProgress, signal }: SoundSave,
 ): Promise<{ bytes: Uint8Array; state: AudioDoc['state']; rev: number; dropped: string[] }> {
   let state = doc.state
   let rev = revision()
   const infoChanged = !sameInfo(state.meta, diskMeta)
   // a plain Save of the file on disk is into its actual encoding (sniffed: a float WAV
   // named .flac stays a float WAV); a chosen format is that format's own encoding
-  const plan = planSave({
-    source,
-    soundEdited: doc.soundEdited,
-    infoChanged,
-    inPlace: !chosen && !!source,
-    explicit,
-    destination: ENCODING[id],
-  })
-  // a recovery copy is never the file itself, nor its encoding: it is written in the
-  // format the tab saves as, so the document is kept even when its own encoding has no writer
-  const recovery = !chosen && !inPlace
-  if (plan.route === 'refuse' && !recovery)
+  const plan = recovery
+    ? undefined
+    : planSave({
+        source,
+        soundEdited: doc.soundEdited,
+        infoChanged,
+        inPlace: !chosen && !!source,
+        explicit,
+        destination: ENCODING[id],
+      })
+  if (plan?.route === 'refuse')
     throw new Error(controller.t('infoNotWritten', { reason: plan.why }))
-  if (plan.route === 'keep' && source) return { bytes: source, state, rev, dropped: [] }
+  if (plan?.route === 'keep' && source) return { bytes: source, state, rev, dropped: [] }
   // an encode with the destination encoding's exact writer (a float WAV as float)
-  const float = plan.route === 'encode' ? plan.writer.float : undefined
+  const float =
+    plan?.route === 'encode'
+      ? plan.writer.float
+      : source && soundEncoding(source) === 'wav-float32'
+        ? 32
+        : undefined
   let sound: Uint8Array
   try {
-    if (quiet) sound = await encode(id, mix(doc), doc.sampleRate, { kbps, float })
-    else
-      // "Saving…" with the share encoded and a Cancel that rejects with an AbortError
-      // (docs/spec/audio.md, Long actions); it paints before the mix and the encoder hold the
-      // page, and an edit made meanwhile stays unsaved: the state is the one mixed
-      sound = await controller.runTask(
-        () => controller.t('saving'),
-        (signal, progress) => {
-          state = doc.state
-          rev = revision()
-          return encode(id, mix(doc), doc.sampleRate, { signal, progress, kbps, float })
-        },
-      )
+    sound = await withBeat(onProgress, () =>
+      quiet
+        ? encode(id, mix(doc), doc.sampleRate, { signal, progress: onProgress, kbps, float })
+        : // "Saving…" with the share encoded and a Cancel that rejects with an AbortError
+          // (docs/spec/audio.md, Long actions); it paints before the mix and the encoder hold
+          // the page, and an edit made meanwhile stays unsaved: the state is the one mixed
+          controller.runTask(
+            () => controller.t('saving'),
+            (cancel, progress) => {
+              state = doc.state
+              rev = revision()
+              return encode(id, mix(doc), doc.sampleRate, {
+                signal: cancel,
+                progress: (share) => {
+                  progress(share)
+                  onProgress?.()
+                },
+                kbps,
+                float,
+              })
+            },
+          ),
+    )
   } catch (error) {
     // the save's failure says why in the user's language; the project stays as it is
     if (error instanceof MixTooLongError)
       throw new Error(controller.t('mixTooLong'), { cause: error })
+    if (error instanceof Error && error.message === MP3_TOO_LONG)
+      throw new Error(controller.t('mp3TooLong'), { cause: error })
     throw error
   }
   // a WAV keeps the labels as cue points; another format cannot (docs/spec/audio.md, Labels)

@@ -175,4 +175,7 @@ export default {
   scRedo: 'Rétablir',
   searchCommands: 'Rechercher des commandes',
   regions: 'Basculer entre la barre supérieure et l’éditeur',
+  recordingBusy: 'Recording…',
+  mp3TooLong: 'This sound is too long to save as MP3. Save it as FLAC or WAV.',
+  tooLongToOpen: '{name} is too long to open in memory.',
 } satisfies Record<keyof typeof en, string>

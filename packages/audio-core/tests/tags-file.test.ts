@@ -897,4 +897,138 @@ describe("a sound file's own tags", () => {
       'encode',
     )
   })
+
+  /** an ID3v2.4 tag's frames before the audio: id and body */
+  const id3Frames = (b: Uint8Array): [string, Uint8Array][] => {
+    const size = (at: number) =>
+      (b[at]! << 21) | (b[at + 1]! << 14) | (b[at + 2]! << 7) | b[at + 3]!
+    const out: [string, Uint8Array][] = []
+    for (let at = 10; at + 10 <= 10 + size(6) && b[at]; at += 10 + size(at + 4))
+      out.push([latin(b.subarray(at, at + 4)), b.slice(at + 10, at + 10 + size(at + 4))])
+    return out
+  }
+  /** a Vorbis comment block's comments as text */
+  const commentsOf = (body: Uint8Array): string[] => {
+    const v = new DataView(body.buffer, body.byteOffset, body.byteLength)
+    let at = 4 + v.getUint32(0, true) + 4
+    return Array.from({ length: v.getUint32(at - 4, true) }, () => {
+      const text = new TextDecoder().decode(body.subarray(at + 4, at + 4 + v.getUint32(at, true)))
+      at += 4 + v.getUint32(at, true)
+      return text
+    })
+  }
+  const flacComments = (flac: Uint8Array) =>
+    commentsOf(flacBlocksOf(flac).find(([type]) => type === 4)![1])
+  const cover = cat(
+    Uint8Array.of(0),
+    enc('image/png'),
+    Uint8Array.of(0, 3),
+    enc('front'),
+    Uint8Array.of(0),
+    Uint8Array.from({ length: 64 }, (_, i) => (i * 5) & 0xff),
+  )
+  const gain = cat(Uint8Array.of(0), enc('REPLAYGAIN_TRACK_GAIN'), Uint8Array.of(0), enc('-6.5 dB'))
+
+  it('an encode carries the tags the reader does not map byte for byte: cover art, TRCK, GENRE and REPLAYGAIN', () => {
+    // an MP3 as a tagger leaves it: ID3v2.3, an encoder's name, which an encode drops
+    const mp3 = cat(
+      id3v23([
+        ['TIT2', latin1Text('Song')],
+        ['TRCK', latin1Text('3/12')],
+        ['TCON', latin1Text('Folk')],
+        ['APIC', cover],
+        ['TXXX', gain],
+        ['TSSE', latin1Text('LAME 3.100')],
+      ]),
+      frames,
+    )
+    expect(plan(mp3, { soundEdited: true, infoChanged: false })).toMatchObject({ route: 'encode' })
+    const out = writeSoundInfo(frames, { title: 'Song' }, { toSource: true, source: mp3 })
+    expect(out.dropped).toEqual([])
+    expect(id3Frames(out.bytes)).toEqual([
+      ['TIT2', cat(Uint8Array.of(3), enc('Song'))],
+      ['TRCK', latin1Text('3/12')],
+      ['TCON', latin1Text('Folk')],
+      ['APIC', cover],
+      ['TXXX', gain],
+    ])
+    // read back, the same carried again: a second save loses nothing either
+    const again = writeSoundInfo(frames, { title: 'Song' }, { toSource: true, source: out.bytes })
+    expect(again.bytes).toEqual(out.bytes)
+
+    // a FLAC: its comments as any tagger writes them, a picture block as before
+    const picture = Uint8Array.from({ length: 40 }, (_, i) => 255 - i)
+    const flac = flacWith(
+      [
+        4,
+        comments(
+          'v',
+          enc('TITLE=Song'),
+          enc('TRACKNUMBER=3'),
+          enc('genre=Folk'),
+          enc('REPLAYGAIN_TRACK_GAIN=-6.5 dB'),
+          enc('ENCODER=x'),
+        ),
+      ],
+      [6, picture],
+    )
+    expect(infoFault(flac, { title: 'New' })).toBeUndefined()
+    const flacOut = writeSoundInfo(plainFlac, { title: 'New' }, { toSource: true, source: flac })
+    expect(flacComments(flacOut.bytes)).toEqual([
+      'TITLE=New',
+      'TRACKNUMBER=3',
+      'genre=Folk',
+      'REPLAYGAIN_TRACK_GAIN=-6.5 dB',
+    ])
+    expect(flacBlocksOf(flacOut.bytes).find(([type]) => type === 6)?.[1]).toEqual(picture)
+    // into an Ogg Opus, the same kind of tags: carried too
+    expect(
+      readSoundTags(writeSoundInfo(opus(), {}, { toSource: false, source: flac }).bytes).kept?.ids,
+    ).toEqual(['TRACKNUMBER', 'GENRE', 'REPLAYGAIN_TRACK_GAIN'])
+
+    // a WAV's LIST INFO items
+    const wav = riff(
+      writeWav(tone, 8000).subarray(12),
+      info(['INAM', 'Song'], ['IGNR', 'Folk'], ['ITRK', '3']),
+    )
+    const wavOut = writeSoundInfo(
+      writeWav(tone, 8000),
+      { title: 'New' },
+      { toSource: true, source: wav },
+    )
+    expect(readSoundTags(wavOut.bytes)).toMatchObject({
+      meta: { title: 'New' },
+      kept: { ids: ['IGNR', 'ITRK'] },
+      lost: [],
+    })
+    expect(latin(wavOut.bytes)).toContain('IGNR\x05\0\0\0Folk\0\0ITRK\x02\0\0\x003\0')
+  })
+
+  it('tags that cannot be carried refuse an encode in place and are named in another file', () => {
+    // a second title, and a frame with flags this version does not rewrite
+    const twoTitles = flacWith([4, comments('v', enc('TITLE=One'), enc('TITLE=Two'))])
+    const mp3 = cat(id3v23([['TXXX', gain]]), frames)
+    // its first frame grouped (ID3v2.3 format flag 0x20)
+    mp3[19] = 0x20
+    expect(readSoundTags(twoTitles).lost).toEqual(['TITLE'])
+    expect(readSoundTags(mp3).lost).toEqual(['TXXX'])
+    for (const source of [twoTitles, mp3]) {
+      const refused = plan(source, { soundEdited: true, infoChanged: false })
+      expect(refused.route).toBe('refuse')
+      expect(refused.route === 'refuse' && refused.why).toMatch(/tags/)
+    }
+    expect(infoFault(twoTitles, { title: 'One' })).toMatch(/TITLE/)
+    expect(() =>
+      writeSoundInfo(plainFlac, { title: 'One' }, { toSource: true, source: twoTitles }),
+    ).toThrow(InfoNotWritten)
+    // into another file the copy is written, and what it lacks is named
+    expect(writeSoundInfo(plainFlac, {}, { toSource: false, source: twoTitles }).dropped).toEqual([
+      'TITLE',
+    ])
+    // into another kind of tags nothing carries: every tag left behind is named
+    const flac = flacWith([4, comments('v', enc('TITLE=Song'), enc('GENRE=Folk'))])
+    expect(
+      writeSoundInfo(frames, { title: 'Song' }, { toSource: false, source: flac }).dropped,
+    ).toEqual(['GENRE'])
+  })
 })

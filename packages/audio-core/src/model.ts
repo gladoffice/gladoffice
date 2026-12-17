@@ -111,6 +111,16 @@ interface Snapshot {
   readonly meta: ProjectMeta
 }
 
+/** a track's fields no sound file holds */
+const NOT_IN_SOUND: ReadonlySet<string> = new Set(['name', 'colour'])
+
+/** whether two tracks sound the same: every field but those, by identity */
+function sameSound(a: Track, b: Track): boolean {
+  if (a === b) return true
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof Track>
+  return [...keys].every((key) => NOT_IN_SOUND.has(key) || a[key] === b[key])
+}
+
 export type TrackPatch = Partial<
   Pick<Track, 'name' | 'volume' | 'mute' | 'solo' | 'ducking' | 'pan' | 'colour'>
 >
@@ -209,12 +219,23 @@ export class AudioDoc {
   infoCheck?: (meta: ProjectMeta) => string | undefined
   /**
    * a sound-changing edit was made since the sound was opened or last written (an op of a kind
-   * outside `NON_SOUND_OPS`, a new track list or labels; an undo or redo leaves it set unless
-   * it comes back to the saved tracks and labels): a save then
+   * outside `NON_SOUND_OPS`, a change of what the file holds; an undo or redo leaves it set
+   * unless it comes back to the saved sound, `soundDiffers`): a save then
    * encodes, never keeps the file's bytes (docs/format/gladaudio.md, One save rule). The
    * editor and the CLI clear it when they write the sound.
    */
   soundEdited = false
+  /** the sound file keeps labels (a WAV's cue points); in any other a label is no sound edit */
+  labelsHeld = true
+
+  /** whether two states differ in what the sound file holds: no track names or colours */
+  soundDiffers(a: Pick<Snapshot, 'tracks' | 'labels'>, b: Pick<Snapshot, 'tracks' | 'labels'>) {
+    if (this.labelsHeld && a.labels !== b.labels) return true
+    return (
+      a.tracks !== b.tracks &&
+      (a.tracks.length !== b.tracks.length || a.tracks.some((t, i) => !sameSound(t, b.tracks[i]!)))
+    )
+  }
   #tracks: readonly Track[]
   #labels: readonly Label[]
   #meta: ProjectMeta
@@ -311,8 +332,8 @@ export class AudioDoc {
     if (this.readOnly) throw new Error(READ_ONLY)
     this.#undo.push(this.state)
     this.#redo = []
-    // a new track list or labels is a sound edit, whatever made it (One save rule)
-    if (tracks !== this.#tracks || labels !== this.#labels) this.soundEdited = true
+    // a change of what the file holds is a sound edit, whatever made it (One save rule)
+    if (this.soundDiffers({ tracks, labels }, this)) this.soundEdited = true
     this.#tracks = tracks
     this.#labels = labels
     this.#meta = meta
@@ -365,7 +386,7 @@ export class AudioDoc {
 
   #restore(state: Snapshot): void {
     // an undo or redo back to the saved sound is no sound edit (the same rule as `dirty`)
-    this.soundEdited = state.tracks !== this.#saved.tracks || state.labels !== this.#saved.labels
+    this.soundEdited = this.soundDiffers(state, this.#saved)
     this.#tracks = state.tracks
     this.#labels = state.labels
     this.#meta = state.meta
@@ -491,6 +512,12 @@ const MIX_BYTES = 4 * 1024 ** 3
  * A mix or render longer than memory holds (docs/format/gladaudio.md, Limits): refused before
  * anything is allocated; the project still opens and edits.
  */
+/**
+ * what the MP3 encoder says of a sound past its WebAssembly memory (docs/spec/audio.md, Long
+ * actions): a message, not a class, as it comes back from the encode Worker
+ */
+export const MP3_TOO_LONG = 'This sound is too long to save as MP3. Save it as FLAC or WAV.'
+
 export class MixTooLongError extends Error {
   readonly code = 'mix_too_long'
   constructor() {

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-//! One-shot stereo CBR encoder. The host owns PCM and the returned MP3 handle. The desktop app
+//! One-shot stereo CBR encoder. `encode_mp3` takes over the PCM the host filled; the host owns
+//! the returned MP3 handle. The desktop app
 //! calls `encode` natively (docs/spec/native-compute.md, MP3 encoding).
 use rusty_mp3::{Error, Mp3Encoder, Mp3EncoderConfig};
 
@@ -63,18 +64,21 @@ pub unsafe extern "C" fn free_pcm(ptr: *mut f32, samples: usize) {
 }
 
 /// # Safety
-/// `ptr` must reference `samples` initialized, interleaved stereo f32 values. `kbps` is the
+/// `ptr` and `samples` must describe a live allocation returned by alloc_pcm, filled with
+/// interleaved stereo f32 values. It is taken over and freed here, so the host never calls
+/// free_pcm on it: a long sound is not copied a second time (`encode_owned`). `kbps` is the
 /// constant bitrate (snapped to the nearest MPEG rate); 0, as a host that passes only three
 /// arguments gives, is 192.
 #[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub unsafe extern "C" fn encode_mp3(
-    ptr: *const f32,
+    ptr: *mut f32,
     samples: usize,
     rate: u32,
     kbps: u32,
 ) -> *mut Vec<u8> {
-    match encode(std::slice::from_raw_parts(ptr, samples), rate, kbps) {
+    let pcm = Box::from_raw(std::ptr::slice_from_raw_parts_mut(ptr, samples)).into_vec();
+    match encode_owned(pcm, rate, kbps) {
         Ok(bytes) => Box::into_raw(Box::new(bytes)),
         Err(_) => std::ptr::null_mut(),
     }

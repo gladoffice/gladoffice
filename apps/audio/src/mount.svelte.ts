@@ -35,6 +35,7 @@ import type { ExportSettings } from '@gladoffice/platform/export-settings'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { playbackReporter } from '@gladoffice/platform/playback'
 import { sameBytes } from '@gladoffice/platform/same-bytes'
+import { withBeat } from './alive'
 
 function pickFile(): Promise<File | null> {
   return new Promise((resolve) => {
@@ -48,6 +49,9 @@ function pickFile(): Promise<File | null> {
 }
 
 const base = (name: string) => name.replace(/\.[^.]+$/, '')
+
+/** only a WAV keeps labels, as cue points (docs/spec/audio.md, Labels) */
+const holdsLabels = (encoding: EncodingId | undefined) => !!encoding?.startsWith('wav')
 
 type TagParts = (typeof import('./sound-info'))['soundInfoParts']
 let tagParts: TagParts | undefined
@@ -156,7 +160,7 @@ export async function mountEditor(
       // a project of a newer major: the shell's newer-file panel finds it as the cause; a
       // decoder that does not load fails the opening with its own error (Try again)
       const { decodeFailure } = await import('./decode')
-      throw new Error(text(strings, lang, decodeFailure(file.bytes), { name: file.name }), {
+      throw new Error(text(strings, lang, decodeFailure(file.bytes, error), { name: file.name }), {
         cause: error,
       })
     } finally {
@@ -209,6 +213,7 @@ export async function mountEditor(
     if (decoded.labels || Object.keys(tags.meta).length)
       doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels, tags.meta)
     if (tags.locked) doc.infoLocked = tags.locked
+    doc.labelsHeld = holdsLabels(sourceEncoding)
     onDisk = true
     diskMeta = doc.meta
   } else
@@ -240,6 +245,8 @@ export async function mountEditor(
   const handOut = (bytes: Uint8Array, state = doc.state) => {
     handedOut = [{ bytes, state }, ...handedOut.filter((h) => h.bytes !== bytes)].slice(0, 2)
   }
+  // the recovery copy being encoded, stopped by the next one or a save
+  let recoveryStop: AbortController | undefined
   // the shell adopted a file whose sound no snapshot names: it is not the saved state, so
   // Save never hands it back as the unchanged file and the tab stays unsaved
   let adoptedUnknown = false
@@ -364,6 +371,29 @@ export async function mountEditor(
           .join(' '),
       )
   }
+  // a take is not in the document until it is a track: closing asks first, and one that does
+  // not decode is offered as its own bytes (docs/spec/audio.md, Record)
+  controller.onTake = (recording, failed) => {
+    context.onBusy?.(recording ? controller.t('recordingBusy') : null)
+    if (failed) void keepTake(failed)
+  }
+  async function keepTake(take: Blob) {
+    const type = take.type.split(';')[0] || 'audio/webm'
+    const ext = /ogg/.test(type)
+      ? 'ogg'
+      : /mp4|aac/.test(type)
+        ? 'm4a'
+        : /wav/.test(type)
+          ? 'wav'
+          : 'webm'
+    await context.exportFile({
+      id: crypto.randomUUID(),
+      name: `${controller.t('recordingName', { n: 1 })}.${ext}`,
+      bytes: new Uint8Array(await take.arrayBuffer()),
+      mimeType: type,
+      lastModified: Date.now(),
+    })
+  }
   // the sound effects library opens in the shell (docs/spec/libraries.md, 2)
   if (context.openLibrary) controller.openLibrary = context.openLibrary.bind(context)
   props.controller = controller
@@ -399,13 +429,26 @@ export async function mountEditor(
    * file by the One save rule (sound-info.ts, soundBytes, which comes with the tag parts:
    * out of the first open). `quiet` (a recovery copy, the agent's export) shows no status;
    * `inPlace`: the destination is the source file itself (a plain Save); `chosen`: the format
-   * was chosen (Save As, an export). `dropped`: the fields left out.
+   * was chosen (Save As, an export); `recovery`: a recovery copy, which `signal` stops;
+   * `onProgress`: the shell's save is still moving. `dropped`: the fields left out.
    */
   async function bytesFor(
     id: FormatId,
     kbps: number | undefined,
     quiet: boolean,
-    { inPlace = false, chosen = false }: { inPlace?: boolean; chosen?: boolean } = {},
+    {
+      inPlace = false,
+      chosen = false,
+      recovery = false,
+      onProgress,
+      signal,
+    }: {
+      inPlace?: boolean
+      chosen?: boolean
+      recovery?: boolean
+      onProgress?: () => void
+      signal?: AbortSignal
+    } = {},
   ): Promise<{ bytes: Uint8Array; state: AudioDoc['state']; rev: number; dropped: string[] }> {
     if (isProjectFormat(id)) {
       // the project is written from the state at its start, frozen: an edit made while it is
@@ -420,7 +463,10 @@ export async function mountEditor(
           state.labels,
           state.meta,
         )
-        const bytes = await (await import('./project')).saveProject(frozen, info ?? { bits })
+        // its sounds' first FLAC encode counts nothing
+        const bytes = await withBeat(onProgress, async () =>
+          (await import('./project')).saveProject(frozen, info ?? { bits }),
+        )
         return { bytes, state, rev: at, dropped: [] }
       }
       return quiet ? write() : controller.runTask(() => controller.t('saving'), write)
@@ -431,8 +477,10 @@ export async function mountEditor(
       id,
       kbps,
       quiet,
-      { inPlace, chosen, explicit: chosen && BITRATES[id] !== undefined },
+      { inPlace, chosen, explicit: chosen && BITRATES[id] !== undefined, recovery },
       {
+        ...(onProgress ? { onProgress } : {}),
+        ...(signal ? { signal } : {}),
         doc,
         revision: () => rev,
         controller,
@@ -535,9 +583,15 @@ export async function mountEditor(
       // the editor takes the chosen format and name only in `saved`, which a copy in another
       // format never calls (shell.md, Save as type); a cancelled save changes nothing
       // a plain Save writes the file's own encoding, whatever its name says
-      savingFormat = chosen?.id ?? (onDisk && !converted ? sourceTarget()?.id : undefined) ?? format
-      const fileName =
-        chosen && !chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`))
+      const own = chosen?.id ?? (onDisk && !converted ? sourceTarget()?.id : undefined) ?? format
+      // a sound tab's recovery copy is a WAV at the file's depth, whatever the tab saves as:
+      // quick and lossless (owner decision, 2026-12-17; docs/spec/audio.md, Recovery)
+      const recovery = !!options?.background && !isProjectFormat(own)
+      const writing: FormatId = recovery ? (bits === 24 ? 'wav24' : 'wav') : own
+      if (!options?.background) savingFormat = own
+      const fileName = recovery
+        ? `${base(name)}.wav`
+        : chosen && !chosen.extensions.some((ext) => name.toLowerCase().endsWith(`.${ext}`))
           ? `${base(name)}.${chosen.extensions[0]}`
           : name
       if (original && !doc.dirty && !converted && !adoptedUnknown && !chosen) {
@@ -562,24 +616,35 @@ export async function mountEditor(
         if (kbps === null) throw new DOMException('Save canceled', 'AbortError')
         bitrates[chosen.id] = kbps
       }
-      const kbps = kbpsFor(savingFormat, options?.settings?.bitrate)
-      // a recovery copy is written quietly, with no status
+      const kbps = kbpsFor(writing, options?.settings?.bitrate)
+      // a recovery copy is written quietly, with no status, and stops for a newer one or a
+      // save (stopRecoveryCopy), so a long sound's encodes never pile up
+      const stop = new AbortController()
+      if (options?.background) {
+        recoveryStop?.abort()
+        recoveryStop = stop
+      }
       // only Save (no format chosen) may keep the file's own bytes
       const {
         bytes,
         state: mixed,
         rev: mixedRev,
         dropped,
-      } = await bytesFor(savingFormat, kbps, !!options?.background, {
+      } = await bytesFor(writing, kbps, !!options?.background, {
         // into the opened file itself; a new tab, a recovery copy or a renamed file is another
         inPlace: !chosen && !options?.background && onDisk && !converted && !!original,
         chosen: !!chosen,
+        recovery,
+        signal: stop.signal,
+        ...(options?.onProgress ? { onProgress: options.onProgress } : {}),
+      }).finally(() => {
+        if (recoveryStop === stop) recoveryStop = undefined
       })
       // a recovery copy is never adopted as the saved file
       if (!options?.background) handOut(bytes, mixed)
-      const wav = savingFormat === 'wav' || savingFormat === 'wav24'
-      const project = isProjectFormat(savingFormat)
-      const mimeType = FORMATS.find((f) => f.id === savingFormat)!.mimeType
+      const wav = writing === 'wav' || writing === 'wav24'
+      const project = isProjectFormat(writing)
+      const mimeType = FORMATS.find((f) => f.id === writing)!.mimeType
       const file = {
         id: original?.id ?? untitledId,
         name: fileName,
@@ -596,7 +661,7 @@ export async function mountEditor(
       if (note) notices.push(note)
       if (!wav && !project && doc.labels.length && !options?.background)
         notices.push(controller.t('labelsNotKept'))
-      if (chosen && savingFormat === foreign)
+      if (chosen && writing === foreign)
         notices.unshift(
           controller.t('cannotWrite', {
             codec: `${writes!.container}${codec!}`,
@@ -605,6 +670,7 @@ export async function mountEditor(
         )
       return notices.length ? { ...file, notices } : file
     },
+    stopRecoveryCopy: () => recoveryStop?.abort(),
     saveFormats: () => formats,
     exportFormats: () => (doc.labels.some((l) => l.end > l.at) ? [...formats, LABELS] : formats),
     exportAs,
@@ -650,7 +716,8 @@ export async function mountEditor(
         const held = tags().soundInfo(file.bytes)
         diskMeta = held.meta
         sourceEncoding = tags().soundEncoding(file.bytes)
-        doc.soundEdited = doc.tracks !== mixed.state.tracks || doc.labels !== mixed.state.labels
+        doc.labelsHeld = holdsLabels(sourceEncoding)
+        doc.soundEdited = doc.soundDiffers(doc, mixed.state)
         if (before?.bytes !== file.bytes) {
           doc.infoLocked = held.locked
           doc.infoCheck = held.locked ? undefined : checkInfo

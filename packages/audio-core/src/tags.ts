@@ -104,8 +104,12 @@ function infoItem(id: string, value: string): Uint8Array {
 }
 
 /** WAV (RIFF, RF64 or BW64): a `LIST` chunk of type `INFO` appended, the RIFF size grown */
-function wavTags(wav: Uint8Array, tags: SoundTags): Uint8Array {
-  const body = concat([utf8('INFO'), ...tagItems(tags, 'wav').map(([id, v]) => infoItem(id, v))])
+function wavTags(wav: Uint8Array, tags: SoundTags, items: readonly Uint8Array[]): Uint8Array {
+  const body = concat([
+    utf8('INFO'),
+    ...tagItems(tags, 'wav').map(([id, v]) => infoItem(id, v)),
+    ...items,
+  ])
   const base = wav.length % 2 ? concat([wav, new Uint8Array(1)]) : wav
   const out = concat([base, utf8('LIST'), le32(body.length), body])
   if (ascii(out, 0) === 'RIFF') new DataView(out.buffer).setUint32(4, out.length - 8, true)
@@ -119,14 +123,15 @@ const commentItem = (id: string, value: string): Uint8Array => {
 }
 
 /** the Vorbis comment structure (vendor, then `KEY=value` items), shared by FLAC and Opus */
-function vorbisComments(tags: SoundTags): Uint8Array {
+function vorbisComments(tags: SoundTags, carried: readonly Uint8Array[]): Uint8Array {
   const vendor = utf8('GladOffice')
   const items = tagItems(tags, 'vorbis')
   return concat([
     le32(vendor.length),
     vendor,
-    le32(items.length),
+    le32(items.length + carried.length),
     ...items.map(([id, value]) => commentItem(id, value)),
+    ...carried,
   ])
 }
 
@@ -143,10 +148,21 @@ export interface FlacBlock {
 }
 
 /**
+ * What a new encode carries from its source (docs/format/gladaudio.md, One save rule): a FLAC's
+ * blocks, and `items` in the file's own kind of tags, each whole as written: a Vorbis comment
+ * with its length, an ID3v2.4 frame, a LIST INFO item with its pad byte
+ */
+export interface Carried {
+  blocks?: readonly FlacBlock[]
+  items?: readonly Uint8Array[]
+}
+
+/**
  * FLAC: a VORBIS_COMMENT block right after STREAMINFO, in place of the encoder's, the
  * blocks `carried` from the source after it, and a PADDING block when the file has none
  */
-function flacTags(flac: Uint8Array, tags: SoundTags, carried: readonly FlacBlock[]): Uint8Array {
+function flacTags(flac: Uint8Array, tags: SoundTags, carried: Carried): Uint8Array {
+  const kept = carried.blocks ?? []
   const blocks: { type: number; body: Uint8Array }[] = []
   let at = 4
   for (;;) {
@@ -158,12 +174,12 @@ function flacTags(flac: Uint8Array, tags: SoundTags, carried: readonly FlacBlock
     at += 4 + size
     if (head & 0x80) break
   }
-  const comments = vorbisComments(tags)
+  const comments = vorbisComments(tags, carried.items ?? [])
   if (comments.length > FLAC_BLOCK_MAX)
     throw new Error('FLAC: the tags pass 16 MiB, the most a metadata block holds')
-  blocks.splice(1, 0, { type: 4, body: comments }, ...carried)
+  blocks.splice(1, 0, { type: 4, body: comments }, ...kept)
   if (!blocks.some((block) => block.type === 1))
-    blocks.splice(2 + carried.length, 0, { type: 1, body: new Uint8Array(FLAC_PADDING) })
+    blocks.splice(2 + kept.length, 0, { type: 1, body: new Uint8Array(FLAC_PADDING) })
   const parts = [flac.subarray(0, 4)]
   blocks.forEach((block, i) => {
     const size = block.body.length
@@ -180,7 +196,7 @@ function flacTags(flac: Uint8Array, tags: SoundTags, carried: readonly FlacBlock
  * the first, written again with the comments, on as many pages as it needs; the pages after
  * it numbered on and their checksums made again
  */
-function opusTags(ogg: Uint8Array, tags: SoundTags): Uint8Array {
+function opusTags(ogg: Uint8Array, tags: SoundTags, items: readonly Uint8Array[]): Uint8Array {
   const page = (b: Uint8Array, at: number) => {
     if (at + 27 > b.length || ascii(b, at) !== 'OggS') throw new Error('Ogg: a page is cut off')
     const count = b[at + 26]!
@@ -204,7 +220,13 @@ function opusTags(ogg: Uint8Array, tags: SoundTags): Uint8Array {
   }
   const first = sequence(ogg, second)
   const serial = new DataView(ogg.buffer, ogg.byteOffset).getUint32(second + 14, true)
-  const pages = oggPages(concat([utf8('OpusTags'), vorbisComments(tags)]), 0, first, 0, serial)
+  const pages = oggPages(
+    concat([utf8('OpusTags'), vorbisComments(tags, items)]),
+    0,
+    first,
+    0,
+    serial,
+  )
   const shift = pages.length - (sequence(ogg, lastAt) - first + 1)
   // one new file; the pages after the packet numbered on in it, their checksums made again
   // (the caller's bytes, a Node Buffer too, are never written)
@@ -220,11 +242,13 @@ function opusTags(ogg: Uint8Array, tags: SoundTags): Uint8Array {
   return out
 }
 
+/** an ID3v2.4 size: 28 bits, seven in each byte */
+export const syncsafe = (n: number): Uint8Array =>
+  Uint8Array.of((n >> 21) & 0x7f, (n >> 14) & 0x7f, (n >> 7) & 0x7f, n & 0x7f)
+
 /** an ID3v2.4 tag, UTF-8 text frames and a COMM, before the MP3 frames our encoder wrote */
-function id3Tags(mp3: Uint8Array, tags: SoundTags): Uint8Array {
+function id3Tags(mp3: Uint8Array, tags: SoundTags, items: readonly Uint8Array[]): Uint8Array {
   if (ascii(mp3, 0, 3) === 'ID3') throw new Error('MP3: the file has an ID3 tag already')
-  const syncsafe = (n: number) =>
-    Uint8Array.of((n >> 21) & 0x7f, (n >> 14) & 0x7f, (n >> 7) & 0x7f, n & 0x7f)
   const frames = tagItems(tags, 'id3').map(([id, value]) => {
     // encoding 3 (UTF-8); a comment has its language and an empty description first
     const body =
@@ -233,32 +257,35 @@ function id3Tags(mp3: Uint8Array, tags: SoundTags): Uint8Array {
         : concat([Uint8Array.of(3), utf8(value)])
     return concat([utf8(id), syncsafe(body.length), Uint8Array.of(0, 0), body])
   })
-  const body = concat(frames)
+  const body = concat([...frames, ...items])
   return concat([utf8('ID3'), Uint8Array.of(4, 0, 0), syncsafe(body.length), body, mp3])
 }
 
 /**
  * The sound file our encoders wrote, with the tags written in its own format's way; unchanged
  * with no tag, but a FLAC, which always gets a comment block and PADDING. A file it cannot
- * tag as asked throws, never comes back untagged. A FLAC also gets the source's blocks
- * `carried` (tags-file.ts, flacCarried).
+ * tag as asked throws, never comes back untagged. `carried`: the source's tags this version
+ * does not map, written after ours in the file's own kind of tags, and a FLAC's blocks
+ * (tags-file.ts, readSoundTags and flacCarried).
  */
 export function withTags(
   given: Uint8Array,
   tags: SoundTags | undefined,
-  carried: readonly FlacBlock[] = [],
+  carried: Carried = {},
 ): Uint8Array {
   if (given.length < 12) return given
   const bytes = plainBytes(given)
   const head = ascii(bytes, 0)
   // a FLAC always gets its comment block and PADDING, tags or not
   if (head === 'fLaC') return flacTags(bytes, tags ?? {}, carried)
-  if (!tags) return given
-  const has = (kind: Kind) => tagItems(tags, kind).length > 0
+  const items = carried.items ?? []
+  if (!tags && !items.length) return given
+  const meta = tags ?? {}
+  const has = (kind: Kind) => items.length > 0 || tagItems(meta, kind).length > 0
   if ((head === 'RIFF' || head === 'RF64' || head === 'BW64') && ascii(bytes, 8) === 'WAVE')
-    return has('wav') ? wavTags(bytes, tags) : bytes
-  if (head === 'OggS') return has('vorbis') ? opusTags(bytes, tags) : bytes
+    return has('wav') ? wavTags(bytes, meta, items) : bytes
+  if (head === 'OggS') return has('vorbis') ? opusTags(bytes, meta, items) : bytes
   if (ascii(bytes, 0, 3) === 'ID3' || (bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0))
-    return has('id3') ? id3Tags(bytes, tags) : bytes
+    return has('id3') ? id3Tags(bytes, meta, items) : bytes
   return bytes
 }

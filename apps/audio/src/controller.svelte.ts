@@ -35,7 +35,14 @@ import { en, text, uiLang, type Key, type Strings } from './i18n'
 import { Player } from './player'
 import type { Recording } from './recorder'
 
-import { cancelled, PREVIEW, type Selection, type SpeechMade, type Task } from './controller-parts'
+import {
+  cancelled,
+  PREVIEW,
+  type Heard,
+  type Selection,
+  type SpeechMade,
+  type Task,
+} from './controller-parts'
 
 // the effect runner and its Worker load with the first effect, not at Audio's opening
 const effectRun = () => import('./effect-run')
@@ -82,6 +89,8 @@ export class AudioController {
   editingLabel = $state<string | null>(null)
   /** writes each range label's file through the shell's export (the mount sets it) */
   exportLabels: (() => Promise<void>) | undefined
+  /** a take starts, or ends as a track or as its own bytes, `failed` to decode (the mount's) */
+  onTake: ((recording: boolean, failed?: Blob) => void) | undefined
   player = new Player()
   /** the shell's library opener (EditorContext.openLibrary), when the host has one */
   openLibrary: EditorContext['openLibrary']
@@ -97,17 +106,7 @@ export class AudioController {
   #mixed: { tracks: unknown; channels: Channels } | undefined
   /** counts Play and Stop: a Play still mixing gives way to a later one */
   #request = 0
-  /** the sound last played, for a seek or a resume that goes on with it */
-  #heard:
-    | {
-        channels: Channels
-        tracks: unknown
-        loop?: [number, number]
-        /** the range being played, taken when it started: a seek stays inside it */
-        start: number
-        until?: number
-      }
-    | undefined
+  #heard: Heard | undefined
 
   constructor(
     doc: AudioDoc,
@@ -394,8 +393,8 @@ export class AudioController {
     if (this.doc.redo()) this.#changed()
   }
 
-  /** a file decoded to the document's rate and channel count */
-  /** "Decoding…" with Cancel, or without it for a recording, which must not be lost */
+  /** a file decoded to the document's rate and channel count; "Decoding…" with Cancel, or
+   * without it for a recording, which must not be lost */
   async #load(file: Blob, cancellable = true): Promise<Channels | undefined> {
     this.message = ''
     let bytes = new Uint8Array()
@@ -438,7 +437,7 @@ export class AudioController {
       else if (!cancelled(error))
         // a decoder that did not load says why, and the next try loads it again
         this.message = decoder
-          ? this.t(decoder.decodeFailure(bytes), { name: (file as File).name ?? '' })
+          ? this.t(decoder.decodeFailure(bytes, error), { name: (file as File).name ?? '' })
           : error instanceof Error
             ? error.message
             : String(error)
@@ -934,7 +933,6 @@ export class AudioController {
       ),
     )
   }
-
   #recordStart = 0
   /** the recording's clock runs while recording in front; it reads the time, so it catches up */
   #tickClock(): void {
@@ -952,9 +950,10 @@ export class AudioController {
       this.#recording = undefined
       this.recording = false
       clearInterval(this.#clock)
-      const channels = await this.#load(await recording.stop(), false)
+      const take = await recording.stop()
+      const channels = await this.#load(take, false)
       if (channels) this.#recorded(channels)
-      return
+      return this.onTake?.(false, channels ? undefined : take)
     }
     // a second Record while the browser still asks for the microphone does nothing: one
     // request, one recorder, which Stop or the editor's close then ends
@@ -976,6 +975,7 @@ export class AudioController {
       this.#recording = await startRecording((level) => (this.level = level), this.#closed.signal)
       this.#starting = false
       this.recording = true
+      this.onTake?.(true)
       this.#recordStart = performance.now()
       this.elapsed = 0
       this.#recording.meter(this.#front)

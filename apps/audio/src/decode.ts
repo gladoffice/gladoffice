@@ -62,11 +62,23 @@ async function wavLabels(bytes: Uint8Array): Promise<Label[]> {
 }
 
 /**
- * Why a file did not decode, as the message's key: a whole file in a codec this browser
- * lacks (a WAV in ADPCM or µ-law, the codec an Ogg or MP4 names), else an empty or
- * damaged file.
+ * an allocation that failed (V8's "Array buffer allocation failed", an array past the most a
+ * typed array holds), never a damaged file's read past its end, which is a RangeError too
  */
-export function decodeFailure(bytes: Uint8Array): 'cannotDecode' | 'damaged' {
+const outOfMemory = (error: unknown) =>
+  error instanceof RangeError &&
+  /alloc|memory|array buffer length|typed array length/i.test(error.message)
+
+/**
+ * Why a file did not decode, as the message's key: memory that could not be allocated for
+ * its sound, a whole file in a codec this browser lacks (a WAV in ADPCM or
+ * µ-law, the codec an Ogg or MP4 names), else an empty or damaged file.
+ */
+export function decodeFailure(
+  bytes: Uint8Array,
+  error?: unknown,
+): 'tooLongToOpen' | 'cannotDecode' | 'damaged' {
+  if (outOfMemory(error) || outOfMemory((error as Error | undefined)?.cause)) return 'tooLongToOpen'
   if (isWav(bytes)) {
     const format = wavFormat(bytes)
     return format !== undefined && ![1, 3, 0xfffe].includes(format) ? 'cannotDecode' : 'damaged'
@@ -100,7 +112,9 @@ export async function decodeAudio(
         bits: wav.bits > 16 ? 24 : 16,
         ...(labels.length ? { labels } : {}),
       }
-    } catch {
+    } catch (error) {
+      // a sound too long for memory fails in the browser's decoder too
+      if (outOfMemory(error)) throw error
       // an encoding our reader does not know (ADPCM, µ-law): the browser may
     }
   }

@@ -745,8 +745,7 @@ export function applyAudioOpsSync(
     scratch.tracks !== doc.tracks || scratch.labels !== doc.labels || scratch.meta !== doc.meta
   if (changed) doc.commit(scratch.tracks, scratch.labels, scratch.meta)
   // any op of a sound-changing kind ran, a no-op too: a save encodes (faithfully)
-  if (rawOps.some((op) => !NON_SOUND_OPS.has(String((op as { op?: unknown } | null)?.op))))
-    doc.soundEdited = true
+  if (rawOps.some((op) => soundOp(op, doc.labelsHeld))) doc.soundEdited = true
   const after = doc.length
   const sized = rawOps.some((op) => (op as { op?: unknown } | null)?.op === 'setLength')
   const lengthened =
@@ -769,6 +768,20 @@ export function applyAudioOpsSync(
  * counts as a sound edit, even when it changes nothing, so a save after it encodes.
  */
 export const NON_SOUND_OPS: ReadonlySet<string> = new Set([META_OP, 'select', 'copy'])
+
+/** the fields of a `setTrack` that change nothing a sound file holds */
+const TRACK_LOOKS: ReadonlySet<string> = new Set(['op', 'track', 'name', 'colour'])
+
+/**
+ * whether an op is of a kind that changes what the sound file holds: none of NON_SOUND_OPS, no
+ * label op where the file keeps no labels, no `setTrack` of a name or colour alone
+ */
+function soundOp(op: unknown, labelsHeld: boolean): boolean {
+  const fields = (op ?? {}) as Record<string, unknown>
+  const name = String(fields.op)
+  if (NON_SOUND_OPS.has(name) || (!labelsHeld && isLabelOp(name))) return false
+  return name !== 'setTrack' || !Object.keys(fields).every((key) => TRACK_LOOKS.has(key))
+}
 
 /** a batch on a read-only document (a newer minor's project): refused at its first op */
 const readOnly = (ops: readonly unknown[]): AudioOpsResult => ({

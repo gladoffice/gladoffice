@@ -351,7 +351,10 @@ encoded (a lossy file would lose quality). A sound edit is decided by **op kind*
 `NON_SOUND_OPS` (`setDocumentInfo`, `select`, `copy`): any other op that runs, even one that
 changes nothing (`setTrack` with `pan: 0`), sets the document's `soundEdited`, as does a new
 track list or labels; an undo or redo sets it unless it comes back to the saved tracks and
-labels. An encoding option is the CLI's `--bits`, a bitrate chosen in Save As or an export, and
+labels. What a sound file does not hold is no sound edit (area review, 2026-12-17): a track's
+name or colour (`setTrack` with only those), and, in a document whose file holds no labels
+(`AudioDoc.labelsHeld` false: any file but a WAV), the label ops and a change of the labels.
+Adding a label to an MP3 and saving keeps the file's bytes and says `labelsNotKept`. An encoding option is the CLI's `--bits`, a bitrate chosen in Save As or an export, and
 in the editor any chosen format (Save As, an export: that format's own encoding; a 24-bit WAV
 is a 24-bit WAV). The destination of a **plain Save** (the editor) or an apply without `--out`
 (the CLI) is always the source's sniffed encoding, whatever its name says (a float WAV named
@@ -376,7 +379,22 @@ folder with our `mimetype`). Every caller runs these checks before anything is w
 (apply, render, music render; `render --labels` runs every check of every part, the open-tab
 and newer-version checks too, before the first part). An encode in place needs the file's tags
 read: tags this version cannot read (an ID3 tag with an extended header, one past its limit)
-refuse it, never dropped silently (the editor's Save becomes Save As). The kind written is the output's name as
+refuse it, never dropped silently (the editor's Save becomes Save As). **Tags outside the
+mapped fields are never dropped silently either** (area review, 2026-12-17): cover art, track
+and disc numbers, genre, ReplayGain, MusicBrainz ids and every other item the reader does not
+map are carried byte for byte into a file written with the same kind of tags: unknown ID3
+frames into the new ID3v2.4 tag (an ID3v2.3 frame with its size made synchsafe), unknown
+Vorbis comments into the new comment list (FLAC and Ogg Opus; a FLAC's picture, cue sheet and
+application blocks as before), unknown `LIST INFO` items into the new `LIST INFO`. The reader
+names what it read but cannot carry: an ID3 frame with flags set, an ID3v2.3-only frame, a
+second value of a mapped field. Such tags refuse an encode in place, as unreadable ones do (Save
+becomes Save As; an Info edit is refused); into another file, or a file with another kind of
+tags, every tag not carried is named in `infoDropped`. An encoder's name (`TSSE`, `ENCODER`,
+`ISFT`) and the ID3 length (`TLEN`), which an edit makes wrong, are left out without a word.
+Acceptance (`packages/audio-core/tests/tags-file.test.ts`): `an encode carries the tags the
+reader does not map byte for byte: cover art, TRCK, GENRE and REPLAYGAIN`, `tags that cannot be
+carried refuse an encode in place and are named in another file`.
+The kind written is the output's name as
 given (`--out`, `--folder`, `--format`); the document's kind is its input's, sniffed. **Into the source
 only its own kind** (the source by file identity, or any path inside a folder project): a
 project saved as a project at its own depth (no `--bits`), or the sound file's own bytes or

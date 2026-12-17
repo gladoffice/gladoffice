@@ -3,8 +3,10 @@
 // and the WebAssembly's file it must equal byte for byte (apps/desktop/native/core/src/
 // native/mp3.rs reads the same fixture). UPDATE_FIXTURES=1 rewrites it after a change of the encoder.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { NATIVE_MP3_FRAMES, encodeAudio, nativeMp3 } from '../src/encoders/encode'
+import { encodeMp3 } from '../src/encoders/mp3'
+import { MP3_TOO_LONG } from '../src/model'
 
 const wasm = readFileSync(new URL('../src/encoders/rusty_mp3.wasm', import.meta.url))
 
@@ -42,5 +44,35 @@ describe('native MP3', () => {
     const long = (frames: number) => [{ length: frames } as Float32Array]
     expect(await nativeMp3(long(NATIVE_MP3_FRAMES + 1), 48000)).toBeNull()
     expect(NATIVE_MP3_FRAMES * 8).toBe(1 << 30)
+  })
+
+  it('the WebAssembly encoder takes the samples over, and a sound past its memory says so', async () => {
+    // area review 2026-12-17: two copies of the samples, then "unreachable" past about 90 min
+    const freed: number[] = []
+    const codec = (encode: () => number) => ({
+      memory: new WebAssembly.Memory({ initial: 1 }),
+      alloc_pcm: () => 64,
+      free_pcm: (ptr: number) => freed.push(ptr),
+      encode_mp3: encode,
+      mp3_ptr: () => 0,
+      mp3_len: () => 4,
+      free_mp3: () => {},
+    })
+    const instantiate = vi.spyOn(WebAssembly, 'instantiate')
+    instantiate.mockResolvedValueOnce({ instance: { exports: codec(() => 8) } } as never)
+    await encodeMp3({ left: tone(4)[0], right: tone(4)[1], sampleRate: 44100 }, wasm)
+    expect(freed).toEqual([])
+    instantiate.mockResolvedValueOnce({
+      instance: {
+        exports: codec(() => {
+          throw new WebAssembly.RuntimeError('unreachable')
+        }),
+      },
+    } as never)
+    await expect(
+      encodeMp3({ left: tone(4)[0], right: tone(4)[1], sampleRate: 44100 }, wasm),
+    ).rejects.toThrow(MP3_TOO_LONG)
+    expect(freed).toEqual([])
+    instantiate.mockRestore()
   })
 })
