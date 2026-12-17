@@ -298,9 +298,11 @@ interface MapRoute {
   route's follower dot is then off (`follower: 'none'`); without a vehicle the rider is the
   Animate panel's (a rebuild keeps it), and the dot comes back when a vehicle is removed. The
   vehicle is hidden until its route starts: a `fade` entrance (250 ms) synced to the route.
-  On a route broken at the map's edge the vehicle still crosses the map between the two
-  pieces for a moment: a `path` step travels a jump between its pieces (left for later,
-  TODO.md).
+  On a route broken at the map's edge the vehicle jumps from the first piece's end to the
+  second's start with no frame between, turned as each piece runs (a motion path's cut
+  between its pieces, editors/design-slide-tools.md, Motion paths); without a vehicle the
+  follower dot jumps the same way. PowerPoint's motion path keeps the move (`M`) between the
+  pieces.
 - **Route styles and timing.** A route's own `color` (the route, its arrow and its
   vehicle), `width` (px, 0.5–40), `dash` (the shape's `strokeStyle`), `arrow` (a part
   `Arrow: <from> → <to>`, a filled triangle along the route's last segment that pops with
@@ -309,9 +311,10 @@ interface MapRoute {
   map's own. A rebuild applies a route's `duration` and `delay` to its kept step too;
   `setMapRoute` clearing one (null) gives the step the map's own again (the draw time at
   600 px/s, a 300 ms wait), and a field the route lacks is otherwise the Animate panel's.
-  Routes never share a part or a step. A dashed or dotted route draws solid while its
-  `route-draw` plays and shows its dashes once drawn (every output draws a line by a dash of
-  its own over the stroke, motion.md 9.36; a draw that keeps the dashes is left for later).
+  Routes never share a part or a step. A dashed or dotted route keeps its dashes while its
+  `route-draw` plays: the draw reveals the dashed stroke through a mask, each dash where it
+  lies at rest (motion/build-foundation.md, Dashed strokes), in the player, the HTML export
+  and the video; PowerPoint wipes the dashed route in from the left.
 - **A choropleth.** `values` fill their countries on a scale of five steps (fewer with fewer
   distinct values), equal intervals between the smallest and the largest value, from the
   highlight colour mixed 80 % towards the land colour (the lowest) to the highlight colour
@@ -355,7 +358,8 @@ keeps the map's box`, `a full map survives save and reopen`, `a world map's land
 and reopen`, `a part the user added inside the camera's View stays there on a rebuild`, `a
 starting view without moves holds for the whole run`, `a zoom past the keyframes scale keeps
 its place in the middle`, `a route's cleared timing goes back to the map's own; a rebuild
-keeps its rider`;
+keeps its rider`, `a vehicle on a route broken at the map's edge jumps the gap, never over
+the map`;
 (`packages/artboard/src/agent/map-ops.test.ts`): `camera, route style and value ops change
 the spec`, `a map op that leaves the box off the page warns`, `a map that covers the whole
 page does not warn`, `a map op writes only what the file and the document check keep`,

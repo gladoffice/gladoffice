@@ -372,6 +372,40 @@ describe('painting a ranged and a fading stroke', () => {
     expect(calls.indexOf(fill)).toBeGreaterThan(calls.indexOf(strokes.at(-1)!))
     expect(fill.state.globalCompositeOperation).toBe('destination-over')
   })
+
+  it("the compositor reveals a dashed stroke's pattern through its drawn pieces", () => {
+    // planned from the model: a dashed route of two pieces carries its pattern and outline
+    const { meta, layerOf } = planned([
+      stroke({
+        id: 'trip',
+        path: 'M0 50L50 50M60 50L100 50',
+        strokeStyle: 'dashed',
+      }),
+    ])
+    const trip = meta.layers[layerOf('trip')]!.vector!
+    expect(trip.strokes.map((s) => s.part)).toEqual(['piece-0', 'piece-1'])
+    expect(trip.dash).toEqual({ d: 'M0 20L200 20M240 20L400 20', pattern: [8, 6] })
+    const { ctx, calls } = recorder()
+    paintVector(ctx, { ...trip, fill: '#f00' }, { draw: [1, 0.5] })
+    const strokes = calls.filter((c) => c.name === 'stroke')
+    // each piece's draw, solid and 2 px wider, then the dashed outline kept only where they are
+    expect(strokes).toHaveLength(3)
+    expect(strokes.slice(0, 2).map((s) => s.state.lineWidth)).toEqual([6, 6])
+    // opaque, as the player's white mask: a see-through route is not faded twice
+    expect(strokes.slice(0, 2).map((s) => s.state.strokeStyle)).toEqual(['#000', '#000'])
+    expect(strokes[1]!.state.dash).toEqual([160, 320])
+    const dashed = strokes[2]!
+    expect(dashed.state.strokeStyle).toBe(trip.stroke)
+    expect((dashed.args[0] as { d: string }).d).toBe(trip.dash!.d)
+    expect(dashed.state.dash).toEqual([8, 6])
+    expect(dashed.state.lineDashOffset).toBe(0)
+    expect(dashed.state.lineWidth).toBe(4)
+    expect(dashed.state.globalCompositeOperation).toBe('source-in')
+    // the fill under it all
+    const fill = calls.find((c) => c.name === 'fill')!
+    expect(calls.indexOf(fill)).toBeGreaterThan(calls.indexOf(dashed))
+    expect(fill.state.globalCompositeOperation).toBe('destination-over')
+  })
 })
 
 describe("a native stroke's glow", () => {

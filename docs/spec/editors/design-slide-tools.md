@@ -48,10 +48,17 @@ it`, `leaving with Esc in the page asks about the timings once`.
 - **Playing:** the element travels along the path (the browser's own path sampling)
   and stays where the path ends, as in PowerPoint; going back to the slide shows it at
   the end.
+- **A path of several pieces** (a map route broken at the map's edge) jumps from one
+  piece's end to the next one's start: both are keyframes at the same offset, a cut that
+  Web Animations and the sampler (player, HTML export, video) play with no frame between,
+  and an `orient` heading is each piece's own on its side of the cut (`pathFrames`,
+  animation/effects/path.ts; Route draw's follower rides the same frames). PowerPoint keeps
+  the path's move (`M`) between the pieces.
 - **PowerPoint:** `motionPath` effects (`<p:animMotion path>`, fractions of the slide)
   import and export as paths, so they no longer send a deck to compatibility mode.
 - **Acceptance:** `a motion path plays along its path and stays at its end`,
-  `motion paths round-trip through PowerPoint`.
+  `motion paths round-trip through PowerPoint`, `a path of two pieces jumps between them
+with no frame between` (`animation/effects/keyframes-extras.test.ts`).
 
 ### By Paragraph builds (Slides P3)
 

@@ -16,6 +16,18 @@ export function strokeDash(
         : undefined
 }
 
+/**
+ * A dashed outline that draws on keeps its dashes: it draws by pieces, even as one piece,
+ * which a mask reveals the dashes through (motion/build-foundation.md, Dashed strokes). A
+ * drawn line kind and a compound line draw their own way.
+ */
+export const dashedDraw = (
+  el: Pick<
+    ShapeElement,
+    'strokeStyle' | 'strokeDash' | 'strokeWidth' | 'strokeKind' | 'strokeCompound'
+  >,
+): boolean => !!strokeDash(el) && !el.strokeKind && !compoundBands(el.strokeCompound).length
+
 export const strokeLinecap = (el: ShapeElement): 'butt' | 'round' | 'square' =>
   el.strokeCap === 'round' ? 'round' : el.strokeCap === 'square' ? 'square' : 'butt'
 

@@ -2,8 +2,9 @@
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 // One effect compiled for one target, with its members, chart parts and paragraphs (split from timeline.ts).
-import type { AnimationEffect, CanvasElement, ElementAnimation, Page } from '../types'
+import type { AnimationEffect, CanvasElement, ElementAnimation, Page, ShapeElement } from '../types'
 import { splitSubpaths } from '../utils/pathCommands'
+import { dashedDraw } from '../utils/outline'
 import { comboLayout } from '../chart/data'
 import { isPlainColor, textParagraphs } from '../text/runs'
 import {
@@ -343,11 +344,14 @@ export function compileEffect(
   const capless = el.type === 'line' && ends.startCap === 'none' && ends.endCap === 'none'
   const len =
     (el.type === 'shape' || capless) && ectx.route ? Math.round(pathLength(ectx.route)) : 0
-  // a shape's outline of several pieces: ShapeBody draws each as `piece-k` (StepPart.len)
+  // a shape's outline of several pieces, or a dashed one: ShapeBody draws each as `piece-k`
+  // (StepPart.len)
   const subpaths = len ? splitSubpaths(ectx.route!) : []
+  const byPieces =
+    subpaths.length > 1 || (el.type === 'shape' && len > 0 && dashedDraw(el as ShapeElement))
   const parts = Object.entries(effect.parts?.(ectx) ?? {}).flatMap(([part, kf]): StepPart[] => {
     if (!kf.length) return []
-    if (part === 'stroke' && subpaths.length > 1) {
+    if (part === 'stroke' && byPieces) {
       const track = withEnds(kf)
       const at = (q: number) =>
         frameAt(track, fps ? stepped(q, a.duration, fps) : q, segment, whole)

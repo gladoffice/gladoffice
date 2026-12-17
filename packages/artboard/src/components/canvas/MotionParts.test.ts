@@ -60,6 +60,49 @@ describe('a route of several pieces', () => {
     // the whole outline keeps its fill and no stroke of its own
     expect(target.querySelector('[data-shape-d]')!.getAttribute('stroke')).toBe('none')
   })
+
+  it('ShapeBody draws a dashed outline under a mask of its drawn pieces', async () => {
+    const { default: ShapeBody } = await import('./ShapeBody.svelte')
+    const { createShape } = await import('../../utils/factory')
+    const el = {
+      ...createShape({ x: 0, y: 0, width: 1000, height: 100 }),
+      stroke: '#000',
+      strokeWidth: 4,
+      strokeStyle: 'dashed' as const,
+      path: 'M0 50L50 50M60 50L100 50',
+      animation: fx('route-draw'),
+    }
+    const target = document.body.appendChild(document.createElement('div'))
+    apps.push(mount(ShapeBody, { target, props: { el } }))
+    flushSync()
+    const pieces = [...target.querySelectorAll('[data-motion-part^="piece-"]')]
+    expect(pieces.map((p) => p.getAttribute('d'))).toEqual(['M0 50L50 50', 'M60 50L100 50'])
+    // solid white in the mask, a little wider than the stroke they reveal
+    const mask = pieces[0]!.closest('mask')!
+    expect(mask).not.toBeNull()
+    for (const p of pieces) {
+      expect(p.parentElement).toBe(mask)
+      expect(p.getAttribute('stroke')).toBe('#fff')
+      expect(p.getAttribute('stroke-width')).toBe('6')
+      expect(p.hasAttribute('stroke-dasharray')).toBe(false)
+    }
+    // the whole outline is stroked once with its dashes, through the mask; the filled
+    // outline has no stroke of its own
+    const dashed = [...target.querySelectorAll('[stroke-dasharray]:not([data-shape-d])')]
+    expect(dashed).toHaveLength(1)
+    expect(dashed[0]!.getAttribute('stroke-dasharray')).toBe('8 6')
+    expect(dashed[0]!.getAttribute('d')).toBe('M0 50L50 50M60 50L100 50')
+    expect(dashed[0]!.parentElement!.getAttribute('mask')).toBe(`url(#${mask.id})`)
+    expect(target.querySelector('[data-shape-d]')!.getAttribute('stroke')).toBe('none')
+    // one dashed piece is masked the same way
+    const one = document.body.appendChild(document.createElement('div'))
+    apps.push(mount(ShapeBody, { target: one, props: { el: { ...el, path: 'M0 50L100 50' } } }))
+    flushSync()
+    const piece = one.querySelector('[data-motion-part="piece-0"]')!
+    expect(piece.closest('mask')).not.toBeNull()
+    expect(one.querySelector('[data-motion-part="piece-1"]')).toBeNull()
+    expect(one.querySelector('[data-shape-d]')!.getAttribute('stroke')).toBe('none')
+  })
 })
 
 describe('sheen on text (docs/spec/motion.md, 9.20)', () => {
@@ -136,7 +179,12 @@ describe('hover fill (docs/spec/motion.md, 9.32)', () => {
 
   it("a hover fill lies under the text and over the text's box colour", async () => {
     const { createText } = await import('../../utils/factory')
-    const text = createText({ id: 'cta', text: 'Book', color: '#111111', backgroundColor: '#ffeeaa' })
+    const text = createText({
+      id: 'cta',
+      text: 'Book',
+      color: '#111111',
+      backgroundColor: '#ffeeaa',
+    })
     text.animations = fill({ color: '#222222' })
     const box = (await drawn([text])).querySelector('[data-el-id="cta"]')!
     // its own stacking context; its box colour drawn by the box, under the fill (z-index -1)
@@ -146,13 +194,22 @@ describe('hover fill (docs/spec/motion.md, 9.32)', () => {
     expect(box.querySelector('[data-motion-part="hover-fill"]')).not.toBeNull()
     // the fill's own style (jsdom drops a style holding clip-path: inset(), so read the source)
     const { default: source } = await import('./MotionParts.svelte?raw')
-    expect(source).toMatch(/data-motion-part="hover-fill"[\s\S]*?style:z-index=\{el\.type === 'text' \? '-1'/)
+    expect(source).toMatch(
+      /data-motion-part="hover-fill"[\s\S]*?style:z-index=\{el\.type === 'text' \? '-1'/,
+    )
   })
 
   it("a group's hover fill lies under its texts", async () => {
     const { createShape, createText } = await import('../../utils/factory')
     const group = {
-      id: 'card', type: 'group', x: 0, y: 0, width: 200, height: 100, rotation: 0, opacity: 1,
+      id: 'card',
+      type: 'group',
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 100,
+      rotation: 0,
+      opacity: 1,
       children: [
         createShape({ id: 'bg', fill: '#ffffff', width: 200, height: 100 }),
         createText({ id: 'label', text: 'Read', color: '#111111' }),
@@ -177,31 +234,79 @@ describe('hover fill (docs/spec/motion.md, 9.32)', () => {
 
 describe('hover fills follow the rounded shape (docs/spec/motion.md, 9.33)', () => {
   const hover = (color: string) =>
-    [{ effect: 'hover-fill', trigger: 'hover', duration: 220, delay: 0, order: 0, params: { color } }] as ElementAnimation[]
+    [
+      {
+        effect: 'hover-fill',
+        trigger: 'hover',
+        duration: 220,
+        delay: 0,
+        order: 0,
+        params: { color },
+      },
+    ] as ElementAnimation[]
 
   it("a hover fill follows its element's rounded corners and pills", async () => {
     const { hoverFillOutline } = await import('../../animation/parts')
     const { createImage, createShape } = await import('../../utils/factory')
-    const pill = createShape({ id: 'pill', shapeId: 'pill', fill: '#f1ede4', x: 0, y: 0, width: 440, height: 56 })
+    const pill = createShape({
+      id: 'pill',
+      shapeId: 'pill',
+      fill: '#f1ede4',
+      x: 0,
+      y: 0,
+      width: 440,
+      height: 56,
+    })
     expect(hoverFillOutline(pill)).toEqual({ radius: '9999px' })
     // circular corners: 12 % of the shorter side, 56 px
     expect(hoverFillOutline({ ...pill, shapeId: 'rounded-rect' })).toEqual({ radius: '6.72px' })
     expect(hoverFillOutline({ ...pill, shapeId: 'circle' })).toEqual({ radius: '50%' })
     expect(hoverFillOutline({ ...pill, shapeId: 'rect' })).toBeNull()
-    expect(hoverFillOutline({ ...pill, shapeId: 'ticket' })!.mask).toMatch(/^url\("data:image\/svg\+xml,/)
+    expect(hoverFillOutline({ ...pill, shapeId: 'ticket' })!.mask).toMatch(
+      /^url\("data:image\/svg\+xml,/,
+    )
     // a group follows the ground that covers it
-    const group = { id: 'g', type: 'group', x: 100, y: 100, width: 440, height: 56, rotation: 0, opacity: 1, children: [pill] }
+    const group = {
+      id: 'g',
+      type: 'group',
+      x: 100,
+      y: 100,
+      width: 440,
+      height: 56,
+      rotation: 0,
+      opacity: 1,
+      children: [pill],
+    }
     expect(hoverFillOutline(group as never)).toEqual({ radius: '9999px' })
     // a picture follows its corner radius
-    expect(hoverFillOutline({ ...createImage({ id: 'p' }), radius: 24 })).toEqual({ radius: '24px' })
-    expect(hoverFillOutline({ ...createImage({ id: 'p' }), radius: 'circle' })).toEqual({ radius: '50%' })
+    expect(hoverFillOutline({ ...createImage({ id: 'p' }), radius: 24 })).toEqual({
+      radius: '24px',
+    })
+    expect(hoverFillOutline({ ...createImage({ id: 'p' }), radius: 'circle' })).toEqual({
+      radius: '50%',
+    })
   })
 
   it('a text on a button has its hover fill drawn by the button, in its shape', async () => {
     const { fillGround, groundFillOf } = await import('../../animation/parts')
     const { createShape, createText } = await import('../../utils/factory')
-    const pill = createShape({ id: 'pill', shapeId: 'pill', fill: '#f1ede4', x: 0, y: 0, width: 440, height: 56 })
-    const label = createText({ id: 'cta', text: 'Explore the evening', x: 0, y: 18, width: 440, height: 20 })
+    const pill = createShape({
+      id: 'pill',
+      shapeId: 'pill',
+      fill: '#f1ede4',
+      x: 0,
+      y: 0,
+      width: 440,
+      height: 56,
+    })
+    const label = createText({
+      id: 'cta',
+      text: 'Explore the evening',
+      x: 0,
+      y: 18,
+      width: 440,
+      height: 20,
+    })
     label.animations = hover('#c9d3d6')
     expect(fillGround(label, [pill, label])).toBe(pill)
     expect(groundFillOf(pill, [pill, label])).toBe(label)
@@ -216,7 +321,9 @@ describe('hover fills follow the rounded shape (docs/spec/motion.md, 9.33)', () 
     expect(part?.getAttribute('data-motion-part')).toBe('hover-fill')
     expect(page.querySelector('[data-el-id="cta"] [data-motion-part="hover-fill"]')).toBeNull()
     const { default: source } = await import('./MotionParts.svelte?raw')
-    expect(source).toMatch(/data-for=\{carried\.id\}[\s\S]*?style:border-radius=\{outline\?\.radius\}[\s\S]*?style:clip-path="inset\(0 100% 0 0\)"/)
+    expect(source).toMatch(
+      /data-for=\{carried\.id\}[\s\S]*?style:border-radius=\{outline\?\.radius\}[\s\S]*?style:clip-path="inset\(0 100% 0 0\)"/,
+    )
   })
 
   it("the text's hover plays the fill its button draws", async () => {

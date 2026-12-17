@@ -11,6 +11,8 @@ import { lossOf } from '../../export/hyperframes/motion'
 import { frameCss } from '../keyframes'
 import { samplePage } from '../sample'
 import { keyframesParam, type Keyframe } from './keyframes'
+import { path } from './path'
+import { routeDraw } from './route-draw'
 
 const CTX = { width: 1920, height: 1080, seed: 'kfx' }
 const BOX = { x: 100, y: 100, width: 400, height: 300 }
@@ -240,6 +242,37 @@ describe('path orient (12.4)', () => {
   })
 })
 
+describe('a motion path of several pieces (design-slide-tools.md, Motion paths)', () => {
+  it('a path of two pieces jumps between them with no frame between', () => {
+    const d = 'M0 0 L100 0 M500 0 L600 0'
+    // the keyframes Web Animations plays: the first piece's end and the second's start at one offset
+    const frames = path.keyframes!({ path: d, params: { orient: true } } as never)
+    const k = frames.findIndex((f, i) => f.x === 100 && frames[i + 1]?.x === 500)
+    expect(k).toBeGreaterThan(0)
+    expect(frames[k + 1]!.o).toBe(frames[k]!.o)
+    expect(frames[k]!.o).toBeCloseTo(0.5, 6)
+    // sampled finer than any output: never between the pieces, always heading along them
+    const at = sampler([
+      { ...anim({ effect: 'path', duration: 1000, params: { orient: true } }), path: d },
+    ])
+    let before = 0
+    let after = 0
+    for (let t = 0; t <= 1000; t += 0.25) {
+      const f = at(t)
+      if (f.x! <= 100) before++
+      else if (f.x! >= 500) after++
+      else expect.unreachable(`x ${f.x} at ${t} ms`)
+      expect(f.rotate).toBeCloseTo(0, 6)
+    }
+    expect(before).toBeGreaterThan(100)
+    expect(after).toBeGreaterThan(100)
+    // Route draw's follower dot rides the same frames
+    const dot = routeDraw.parts!({ type: 'shape', route: d, params: {} } as never).follower!
+    const j = dot.findIndex((f, i) => f.x === 100 && dot[i + 1]?.x === 500)
+    expect(dot[j + 1]!.o).toBe(dot[j]!.o)
+  })
+})
+
 describe('rx, ry, sx and sy keyframes (12.5)', () => {
   it('keyframes sample rx, ry, sx and sy', () => {
     const at = sampler([
@@ -287,9 +320,9 @@ describe('rx, ry, sx and sy keyframes (12.5)', () => {
     expect(f.ry).toBeCloseTo(-45, 3)
     expect(frameCss(f).transform).toBe('perspective(800px) rotateX(0deg) rotateY(-45deg)')
     // at rest where none names it: the depth every turn had (1600), clamped to 200–20000
-    expect(sampler([anim({ params: { kf: kf([{ offset: 0.5, perspective: 50, rx: 10 }]) } })])(0).pz).toBe(
-      1600,
-    )
+    expect(
+      sampler([anim({ params: { kf: kf([{ offset: 0.5, perspective: 50, rx: 10 }]) } })])(0).pz,
+    ).toBe(1600)
     expect(
       sampler([anim({ params: { kf: kf([{ offset: 0, perspective: 50, rx: 10 }]) } })])(0).pz,
     ).toBe(200)

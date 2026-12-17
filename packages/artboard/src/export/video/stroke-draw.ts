@@ -24,8 +24,9 @@ function path(d: string): Path2D {
  * it drawn: the fill at the fill part's opacity, then each path stroked with the player's
  * dash (player.ts: `len 2·len`, offset `1.01·len·(1 − draw)`, a range's `(draw − from)·len`
  * from `from·len`; null: whole), then the
- * element's opacity over all of it as CSS applies it to the element. A fading stroke
- * (utils/stroke-fade.ts) has its slices cut out after it is stroked and the fill drawn under;
+ * element's opacity over all of it as CSS applies it to the element. A dashed outline keeps
+ * its dashes only where those strokes are, and a fading stroke (utils/stroke-fade.ts) has its
+ * slices cut out after it is stroked; under both the fill is drawn last;
  * a glow goes under all of it, as ElementNode's two drop shadows.
  */
 export function paintVector(ctx: Ctx2D, v: VectorShape, state: VectorState): void {
@@ -40,11 +41,15 @@ export function paintVector(ctx: Ctx2D, v: VectorShape, state: VectorState): voi
     ctx.fillStyle = v.fill
     ctx.fill(path(v.d), v.fillRule ?? 'nonzero')
   }
-  if (!v.fade) paintFill()
+  // a dashed outline's strokes are a mask its dashes are kept in, as ShapeBody's: the fill
+  // goes under afterwards
+  const under = !!(v.fade || v.dash)
+  if (!under) paintFill()
   if (v.stroke && v.width > 0) {
     ctx.globalAlpha = 1
-    ctx.strokeStyle = v.stroke
-    ctx.lineWidth = v.width
+    // opaque, as ShapeBody's white mask is: a see-through colour would count twice
+    ctx.strokeStyle = v.dash ? '#000' : v.stroke
+    ctx.lineWidth = v.dash ? v.width + 2 : v.width
     ctx.lineCap = v.cap
     ctx.lineJoin = v.join
     // SVG's default, canvas's is 10
@@ -66,6 +71,16 @@ export function paintVector(ctx: Ctx2D, v: VectorShape, state: VectorState): voi
       }
       ctx.stroke(path(s.d))
     })
+    if (v.dash) {
+      // only what the strokes cover keeps the dashes (motion/build-foundation.md, Dashed strokes)
+      ctx.globalCompositeOperation = 'source-in'
+      ctx.strokeStyle = v.stroke
+      ctx.lineWidth = v.width
+      ctx.setLineDash(v.dash.pattern)
+      ctx.lineDashOffset = 0
+      ctx.stroke(path(v.dash.d))
+      ctx.globalCompositeOperation = 'source-over'
+    }
   }
   if (v.fade) {
     // the faded stretch cut out of the stroke, as ShapeBody's mask hides it
@@ -79,6 +94,8 @@ export function paintVector(ctx: Ctx2D, v: VectorShape, state: VectorState): voi
       ctx.lineDashOffset = -c.start
       ctx.stroke(path(v.fade.d))
     }
+  }
+  if (under) {
     ctx.globalCompositeOperation = 'destination-over'
     paintFill()
     ctx.globalCompositeOperation = 'source-over'
