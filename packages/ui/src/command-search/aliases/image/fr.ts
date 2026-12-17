@@ -57,7 +57,7 @@ export default {
   'image.filter.gaussianBlur': 'flou gaussien, adoucir, lisser l’image, rendre flou',
   'image.filter.unsharpMask':
     'accentuation, renforcer la netteté, masque de flou, détails plus nets',
-  'image.filter.addNoise': 'ajouter du bruit, grain, grain argentique',
+  'image.filter.addNoise': 'ajouter du bruit, bruit, grain, mouchetures',
   'image.filter.reduceNoise': 'réduire le bruit, débruiter l’image, atténuer le grain, lisser',
   'image.filter.pixelate': 'pixelliser, mosaïque, masquer par pixels, gros pixels',
   'image.filter.motionBlur': 'flou cinétique, flou de bougé, filé, traînée de mouvement',
@@ -171,4 +171,7 @@ export default {
     'réduction du bruit, débruiter, débruitage ia, supprimer le bruit, enlever le grain, iso élevé, faible luminosité, photo de nuit',
   'image.filter.colorize':
     'colorisation, coloriser par ia, mettre en couleur, photo noir et blanc en couleur, ajouter des couleurs, colorier une photo, vieille photo, photo ancienne en couleur, restaurer les couleurs',
+  'image.filter.filmGrain': 'grain de pellicule, grain argentique, grain, effet argentique, bruit',
+  'image.filter.vignette':
+    'vignettage, vignetage, coins sombres, assombrir les bords, bords sombres',
 }

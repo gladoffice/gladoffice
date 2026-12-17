@@ -53,7 +53,7 @@ export default {
   'image.filter.liquify': 'skraplanie, deformuj piksele, modeluj obraz, przesuń piksele, wyszczupl',
   'image.filter.gaussianBlur': 'rozmycie gaussowskie, zmiękcz obraz, wygładź, rozmyj',
   'image.filter.unsharpMask': 'maska wyostrzająca, wzmocnij ostrość, wyostrz szczegóły',
-  'image.filter.addNoise': 'dodaj szum, ziarno, ziarno filmowe',
+  'image.filter.addNoise': 'dodaj szum, ziarno, plamki',
   'image.filter.reduceNoise': 'usuń szum, odszumianie obrazu, zredukuj ziarno, wygładź',
   'image.filter.pixelate': 'pikselizacja, mozaika, zamaskuj pikselami, duże piksele',
   'image.filter.motionBlur': 'rozmycie ruchu, rozmycie kierunkowe, smuga ruchu',
@@ -162,4 +162,7 @@ export default {
     'odszumianie ai, odszumianie, redukcja szumu, usuwanie szumów, usuwanie ziarna, wysokie iso, słabe światło, zdjęcie nocne',
   'image.filter.colorize':
     'koloryzacja ai, kolorowanie zdjęć, dodawanie koloru, czarno-białe na kolorowe, stare zdjęcia, przywracanie kolorów, automatyczna koloryzacja, pokoloruj zdjęcie, kolorowe zdjęcie',
+  'image.filter.filmGrain': 'ziarno filmowe, ziarnistość, ziarno, efekt kliszy, analog, szum',
+  'image.filter.vignette':
+    'winieta, winietowanie, ciemne rogi, przyciemnij brzegi, przyciemnienie krawędzi',
 }

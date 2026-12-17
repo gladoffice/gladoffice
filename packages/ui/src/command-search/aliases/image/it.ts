@@ -58,7 +58,7 @@ export default {
   'image.filter.gaussianBlur': 'sfocatura gaussiana, sfuma con gaussiana, Gaussian blur',
   'image.filter.unsharpMask':
     'maschera di contrasto, aumenta nitidezza, rendi nitido, unsharp mask',
-  'image.filter.addNoise': 'aggiungi disturbo, aggiungi rumore, grana pellicola',
+  'image.filter.addNoise': 'aggiungi disturbo, rumore, grana, puntinatura',
   'image.filter.reduceNoise': 'riduci disturbo, elimina rumore, togli grana, denoise',
   'image.filter.pixelate': 'pixella, pixelizza, mosaico, effetto pixel',
   'image.filter.motionBlur': 'sfocatura movimento, effetto mosso, scia di movimento',
@@ -171,4 +171,8 @@ export default {
     'riduzione rumore con IA, denoise, ridurre il rumore, togliere la grana, alti ISO, poca luce, foto notturne, eliminare il rumore digitale',
   'image.filter.colorize':
     'colorazione con IA, colorazione automatica, foto a colori, aggiungere colore, colorare foto, dal bianco e nero al colore, vecchie foto, ripristinare il colore, dare colore alle foto',
+  'image.filter.filmGrain':
+    'grana della pellicola, grana pellicola, grana, effetto pellicola, foto analogica, rumore',
+  'image.filter.vignette':
+    'vignettatura, angoli scuri, scurisci i bordi, bordi scuri, caduta di luce',
 }

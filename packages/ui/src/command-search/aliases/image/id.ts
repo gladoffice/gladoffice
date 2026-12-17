@@ -58,7 +58,7 @@ export default {
   'image.filter.gaussianBlur': 'Gaussian blur, buram Gaussian, lembutkan gambar, kaburkan fokus',
   'image.filter.unsharpMask':
     'masker penajaman, pertajam gambar, buat detail lebih jelas, unsharp mask',
-  'image.filter.addNoise': 'tambah derau, tambah noise, butir film, tambah grain',
+  'image.filter.addNoise': 'tambah noise, derau, butiran, bintik',
   'image.filter.reduceNoise': 'kurangi derau, hapus noise, kurangi bintik, denoise',
   'image.filter.pixelate': 'pikselasi, mosaik, sensor dengan kotak, buat gambar berpiksel',
   'image.filter.motionBlur': 'buram gerakan, motion blur, efek laju, jejak gerak',
@@ -164,4 +164,6 @@ export default {
     'kurangi derau, denoise ai, hilangkan noise, pengurangan bising, hapus butiran, iso tinggi, kurang cahaya, foto malam',
   'image.filter.colorize':
     'warnai dengan ai, tambah warna, foto hitam putih jadi warna, pewarnaan otomatis, pulihkan warna, foto lama berwarna, ubah jadi berwarna, beri warna, restorasi warna',
+  'image.filter.filmGrain': 'butiran film, grain, film analog, efek film, film grain, tekstur film',
+  'image.filter.vignette': 'vinyet, vignette, sudut gelap, gelapkan tepi, tepi gelap',
 }

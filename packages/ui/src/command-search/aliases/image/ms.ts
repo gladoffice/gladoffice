@@ -54,7 +54,7 @@ export default {
   'image.filter.liquify': 'cecairkan, herotkan, tolak piksel, ubah bentuk gambar, pulas, kecutkan',
   'image.filter.gaussianBlur': 'kabur Gaussian, kaburkan imej, lembutkan imej, nyahfokus',
   'image.filter.unsharpMask': 'topeng nyahtajam, tajamkan imej, tambah butiran, ketajaman',
-  'image.filter.addNoise': 'tambah hingar, butiran filem, kesan berbutir, tambah derau',
+  'image.filter.addNoise': 'tambah hingar, bintik, kesan berbutir, noise',
   'image.filter.reduceNoise':
     'kurangkan hingar, buang hingar gambar, bersihkan derau, licinkan imej',
   'image.filter.pixelate': 'pikselkan, mozek, kabur berpetak, tutup dengan piksel',
@@ -161,4 +161,7 @@ export default {
     'kurangkan hingar, nyahhingar ai, buang hingar, hilangkan bintik, foto berbiji, iso tinggi, kurang cahaya, foto malam',
   'image.filter.colorize':
     'warnakan dengan ai, tambah warna, foto hitam putih jadi berwarna, pewarnaan automatik, pulihkan warna, gambar lama, warnakan foto, tukar kepada warna, baiki warna',
+  'image.filter.filmGrain':
+    'butiran filem, ira filem, kesan filem, filem analog, film grain, tekstur filem',
+  'image.filter.vignette': 'vignet, vignette, sudut gelap, gelapkan tepi, tepi gelap',
 }

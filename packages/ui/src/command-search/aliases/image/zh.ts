@@ -46,7 +46,7 @@ export default {
   'image.filter.liquify': '液化变形，推拉变形，修形',
   'image.filter.gaussianBlur': '高斯模糊，平滑柔化，虚化图片',
   'image.filter.unsharpMask': 'USM锐化，提高锐度，增强细节',
-  'image.filter.addNoise': '添加杂色，增加颗粒感，胶片颗粒',
+  'image.filter.addNoise': '添加杂色, 噪点, 噪声, 斑点',
   'image.filter.reduceNoise': '减少杂色，降噪，去图像噪点',
   'image.filter.pixelate': '打马赛克，像素化，方块化',
   'image.filter.motionBlur': '动态模糊，动感模糊，拖影',
@@ -141,4 +141,6 @@ export default {
   'image.filter.smartDenoise': '去噪, 去噪点, 降噪, 去颗粒, 高感光度, 高ISO, 夜景照片, 暗光照片',
   'image.filter.colorize':
     '黑白照片上色, 老照片上色, AI上色, 黑白转彩色, 照片着色, 恢复色彩, 给照片加颜色, 自动上色, 彩色化',
+  'image.filter.filmGrain': '胶片颗粒, 颗粒感, 胶片感, 模拟胶片, 胶片噪点',
+  'image.filter.vignette': '暗角, 镜头暗角, 四角变暗, 边缘压暗, 周边失光',
 }
