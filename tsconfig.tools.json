@@ -13,6 +13,7 @@
     "tools/check-core-env.mjs",
     "tools/check-file-size.mjs",
     "tools/check-imports.mjs",
+    "tools/check-worker-imports.mjs",
     "tools/pack-packages.mjs",
     "tools/test-affected.mjs"
   ]

@@ -173,6 +173,11 @@ jobs:
       - name: Check package cycles
         run: bun run check:cycles
 
+      # A web worker reaches no Svelte file: the worker build has no Svelte plugin
+      # (docs/spec/architecture.md, Dependency rules).
+      - name: Check web worker imports
+        run: bun run check:worker-imports
+
       # Every user-facing command has an entry naming the tests that check it
       # (docs/testing/coverage.md).
       - name: Check the feature coverage map

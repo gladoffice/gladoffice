@@ -278,7 +278,7 @@ function walk(root, dir, out) {
 const tracked = new Map()
 
 /** Source files under `dir` (relative, posix): tracked files in a git checkout, else a walk. */
-function sourceFiles(root, dir) {
+export function sourceFiles(root, dir) {
   if (!tracked.has(root)) {
     const git = existsSync(join(root, '.git'))
       ? spawnSync('git', ['ls-files'], {
@@ -368,12 +368,19 @@ export function specifiers(text) {
   }
   for (const m of code.matchAll(GLOB)) {
     for (const s of m[1].matchAll(/(['"`])([^'"`\n]+)\1/g)) {
-      found.push({ index: m.index, spec: s[2].replace(/^!/, ''), glob: true, type: false })
+      found.push({
+        index: m.index,
+        spec: s[2].replace(/^!/, ''),
+        glob: true,
+        type: false,
+        negated: s[2].startsWith('!'),
+      })
     }
   }
   found.sort((a, b) => a.index - b.index)
   const line = (i) => code.slice(0, i).split('\n').length
-  return found.map(({ index, spec, glob, type }) => ({ line: line(index), spec, glob, type }))
+  // `at` tells one import.meta.glob() call's patterns from another's
+  return found.map(({ index, ...rest }) => ({ line: line(index), at: index, ...rest }))
 }
 
 /** `import type …`, `export type …` or an import whose every name is marked `type`. */
@@ -450,7 +457,7 @@ const DEP_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'opti
 const EXTENSIONS = ['', '.ts', '.tsx', '.mts', '.js', '.mjs', '.svelte', '/index.ts', '/index.js']
 
 /** The file (repository-relative) a relative specifier names, or undefined. */
-function resolveFile(root, from, spec) {
+export function resolveFile(root, from, spec) {
   const base = toPosix(
     relative(root, resolve(dirname(join(root, from)), spec.replace(/[?#].*$/, ''))),
   )
@@ -458,7 +465,7 @@ function resolveFile(root, from, spec) {
 }
 
 /** The file a package specifier (`name` or `name/sub`) reaches through the package's exports. */
-function resolveExport(ws, spec) {
+export function resolveExport(ws, spec) {
   const sub = '.' + spec.slice(ws.name.length).replace(/[?#].*$/, '')
   const exp = typeof ws.json.exports === 'string' ? { '.': ws.json.exports } : ws.json.exports
   if (!exp) return `${ws.dir}/${sub.slice(2)}`

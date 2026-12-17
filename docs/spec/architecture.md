@@ -2784,6 +2784,29 @@ release versions and keep their own numbers.
   `a cycle through known edges only is known, one with a new edge is not`,
   `every elementary cycle of a component is listed once`.
 
+- A web worker reaches no Svelte file. Vite bundles each worker with `worker.plugins`
+  (`apps/web/vite.config.ts`), which hold no Svelte plugin, so a `.svelte` file anywhere in a
+  worker's graph fails the production build (build 18 failed when the image editor's PSD
+  writer imported `layers/composite.ts`, whose adjustment registry globs the adjustments and
+  their dialogs; `maskValue` moved to `layers/mask-value.ts`). Code a worker and the UI share
+  lives in a module without UI imports. `bun run check:worker-imports`
+  (`tools/check-worker-imports.mjs`, in CI) starts from every worker entry in shipped source
+  (`new Worker(new URL(…, import.meta.url))`, `new SharedWorker(…)`, `?worker` and
+  `?sharedworker` imports), follows the value imports (static, `import()` and
+  `import.meta.glob`, with its negated patterns; relative or through a workspace package's
+  exports; none with a query such as `?raw` or `?url`) and fails with the chain to the first
+  Svelte file a worker reaches. A runes module (`.svelte.ts`, `.svelte.js`) counts as one: the
+  worker build leaves its runes uncompiled, so the worker would build and then throw. The
+  check reads tracked files, so a new worker or globbed file counts once it is added to git.
+  Acceptance (`tools/tests/check-worker-imports.test.mjs`):
+  `a worker that reaches a Svelte component is refused with the chain`,
+  `a worker reaches a Svelte component through a package export`,
+  `an import.meta.glob reaches its files unless a negated pattern drops them`,
+  `a runes module and a file under a trailing ** glob count as Svelte`,
+  `a ?worker import and a multi-line new Worker are worker entries; comments are not`,
+  `type imports, query imports and workers of scripts and tests are not followed`,
+  `no web worker in this repository reaches a Svelte file`.
+
 ### Artboard capabilities
 
 `@gladoffice/templates`, `@gladoffice/pptx-artboard`, `@gladoffice/svg` and
