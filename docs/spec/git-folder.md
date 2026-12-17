@@ -198,9 +198,10 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
 - **The version a save is making** is made before the window closes, however the close is
   asked for (the shell's Close button, Alt+F4, the macOS window button, the taskbar): the
   tab is clean once the save has written, before its version is committed. The page arms
-  the app's close guard (`close_guard_arm`, after it listens for `close-requested`); the
-  app holds every close request (Alt+F4 twice too) and tells the page once, which waits for
-  its versions (`versionsSettled`, 10 s at most) and closes the window (`close_window_now`).
+  the main process's close guard (`apps/desktop/electron/close-guard.ts`, through the
+  `close_guard_arm` command, after it listens for `close-requested`); the main process holds
+  every close request (Alt+F4 twice too) and tells the page once, which waits for its
+  versions (`versionsSettled`, 10 s at most) and closes the window (`close_window_now`).
   The wait covers a save from its write until its version is queued (`holdVersions`), so a
   close right after Saved, while the destination's folder is still looked up, waits too; so
   does a close right after an outside agent's `live save`, which holds the close the same way
@@ -212,9 +213,9 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   cancels the pending version only when that number covers it; without one it cancels
   nothing (`an outside save leaves a later edit's pending
 version`; `an edit between the capture and the mark keeps its own version`). A
-  page that never answers is closed by the app after 12 s (a page that answers asks about
-  unsaved changes for as long as the user takes: desktop-electron.md, Unsaved changes on
-  close); a reloaded page arms the guard again.
+  page that never answers is closed by the main process after 12 s (a page that answers,
+  `close_guard_answered`, asks about unsaved changes for as long as the user takes:
+  desktop-electron.md, Unsaved changes on close); a reloaded page arms the guard again.
 - **The author** is git's `user.name` and `user.email` when the repository's or the user's
   git configuration has them; otherwise `GladOffice` with an empty e-mail address, for the
   commit and for its reflog alike (a machine with no git identity at all can turn history on).
@@ -505,7 +506,6 @@ Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`
 - `a_save_of_more_files_than_a_package_holds_is_refused_while_it_is_read`
 - `only_a_document_file_or_folder_keeps_history_and_never_one_holding_the_apps_own`
 - `a_document_reached_through_a_folder_link_belongs_to_the_folder_it_is_in`
-- `every_close_request_waits_for_the_pages_pending_version` (`close_guard.rs`)
 - `a_worktree_with_a_relative_backlink_is_its_own`
 - `a_copied_folder_whose_git_data_is_kept_elsewhere_makes_no_version`
 - `a_shallow_boundary_is_where_history_starts_even_when_its_parent_was_fetched`
@@ -598,6 +598,10 @@ Platform (`packages/platform/tests/platform-folders.test.ts`, `desktop-git.test.
 fails` (`desktop-close.test.ts`; the close guard is the main process's,
   `apps/desktop/electron/close-guard.ts`)
 
+Desktop main process (`apps/desktop/electron/window.test.ts`):
+
+- `every close request waits for the page's pending version`
+
 Desktop app, end to end on a real repository (`e2e/desktop/git-folder.spec.ts`,
 `close.spec.ts`; desktop-electron.md, Tests):
 
@@ -606,4 +610,4 @@ Desktop app, end to end on a real repository (`e2e/desktop/git-folder.spec.ts`,
 
 Desktop config (`node --test apps/desktop/scripts/document-folders.test.mjs`):
 
-- `macOS declares the three document folders as packages`
+- `macOS declares the four document folders as packages`
