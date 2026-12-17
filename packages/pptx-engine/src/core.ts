@@ -2500,18 +2500,35 @@ export function updateConnectorsForMoved(slide: Slide, movedIds: string[]): numb
 export function setElementConnection(
   slide: Slide,
   elementId: string,
-  patch: {
-    start?: { id: number; idx: number } | null
-    end?: { id: number; idx: number } | null
-  },
+  patch: ConnectionPatch,
 ): boolean {
   const el = slide.elements.find((e) => e.id === elementId)
   if (!el) return false
-  let xml = patchedElementXml(el)
+  const xml = connectionXml(patchedElementXml(el), patch)
+  if (xml == null) return false
+  el.dirty = el.dirtyTransform = el.dirtyFill = el.dirtyStroke = false
+  el.dirtyPPr = undefined
+  el.anchor.originalXml = xml
+  const start = patch.start === undefined ? el.connection?.start : (patch.start ?? undefined)
+  const end = patch.end === undefined ? el.connection?.end : (patch.end ?? undefined)
+  el.connection =
+    start || end ? { ...(start ? { start } : {}), ...(end ? { end } : {}) } : undefined
+  slide.structureDirty = true
+  return true
+}
+
+export type ConnectionPatch = {
+  start?: { id: number; idx: number } | null
+  end?: { id: number; idx: number } | null
+}
+
+/** A connector's XML with `patch` written as setElementConnection writes it; null for a
+ * shape that is no connector. */
+export function connectionXml(xml: string, patch: ConnectionPatch): string | null {
   // Normalize self-closing <p:cNvCxnSpPr/> so children can be inserted
   xml = xml.replace(/<p:cNvCxnSpPr([^>]*)\/>/, '<p:cNvCxnSpPr$1></p:cNvCxnSpPr>')
   const m = /<p:cNvCxnSpPr([^>]*)>([\s\S]*?)<\/p:cNvCxnSpPr>/.exec(xml)
-  if (!m) return false
+  if (!m) return null
   const curSt = /<a:stCxn\b[^>]*\/>/.exec(m[2]!)?.[0] ?? ''
   const curEnd = /<a:endCxn\b[^>]*\/>/.exec(m[2]!)?.[0] ?? ''
   let rest = m[2]!.replace(/<a:stCxn\b[^>]*\/>|<a:endCxn\b[^>]*\/>/g, '')
@@ -2526,19 +2543,11 @@ export function setElementConnection(
     `<a:${which}Cxn id="${v.id}" idx="${v.idx}"/>`
   const stTag = patch.start === undefined ? curSt : patch.start ? tag('st', patch.start) : ''
   const endTag = patch.end === undefined ? curEnd : patch.end ? tag('end', patch.end) : ''
-  xml =
+  return (
     xml.slice(0, m.index) +
     `<p:cNvCxnSpPr${m[1]}>${locks}${stTag}${endTag}${rest}</p:cNvCxnSpPr>` +
     xml.slice(m.index + m[0].length)
-  el.dirty = el.dirtyTransform = el.dirtyFill = el.dirtyStroke = false
-  el.dirtyPPr = undefined
-  el.anchor.originalXml = xml
-  const start = patch.start === undefined ? el.connection?.start : (patch.start ?? undefined)
-  const end = patch.end === undefined ? el.connection?.end : (patch.end ?? undefined)
-  el.connection =
-    start || end ? { ...(start ? { start } : {}), ...(end ? { end } : {}) } : undefined
-  slide.structureDirty = true
-  return true
+  )
 }
 
 // title/ctrTitle share one slot; content placeholders (body/obj/subTitle/untyped) match by idx

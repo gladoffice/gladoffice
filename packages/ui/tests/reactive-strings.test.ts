@@ -43,3 +43,16 @@ it('a language is fetched once while its fetch is in flight', async () => {
   expect(strings.text('fr', 'tip')).toBe(fr.tip)
   expect(fetches).toBe(1)
 })
+
+it('stringsFor and text share one fetch of a language', async () => {
+  let fetches = 0
+  const strings = reactiveStrings(en, {
+    './locales/fr.ts': async () => (fetches++, { default: fr }),
+  })
+  const awaited = strings.stringsFor('fr')
+  strings.text('fr', 'tip')
+  expect(await awaited).toBe(fr)
+  flushSync()
+  expect(strings.text('fr', 'tip')).toBe(fr.tip)
+  expect(fetches).toBe(1)
+})

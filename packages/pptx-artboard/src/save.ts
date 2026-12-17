@@ -123,7 +123,13 @@ export async function savePptxOnto(
 
     if (!from || !old) {
       const { written, fits } = await writeNewPage(opened, index, doc, page, base, load, notice)
-      for (const w of written) ((map[w.top] ??= []) as number[]).push(w.spid)
+      const { members } = grouping(page.elements)
+      const children: Record<string, number[]> = {}
+      for (const w of written) {
+        ;((map[w.top] ??= []) as number[]).push(w.spid)
+        if (members.has(w.el.id)) children[w.el.id] = [w.spid]
+      }
+      if (Object.keys(children).length) entry.children = children
       if (fits) for (const el of page.elements) if (el.master) map[el.id] = 'decoration'
       comments()
       continue
@@ -169,22 +175,7 @@ export async function savePptxOnto(
       const live = findBySpid(opened, index, spid)
       const done =
         live?.type === 'group' &&
-        (await patchGroup(
-          opened,
-          index,
-          doc,
-          el,
-          was,
-          live,
-          from.children ?? {},
-          load,
-          notice,
-          // a slide shape outside the group that a connector inside it names (one shape)
-          (id) => {
-            const shapes = from.elements[id]
-            return Array.isArray(shapes) && shapes.length === 1 ? shapes[0] : undefined
-          },
-        ))
+        (await patchGroup(opened, index, doc, el, was, live, from.children ?? {}, load, notice))
       if (!done) return false
       Object.assign(children, done.ids)
       // a child written again has a new shape id: the timing follows it
@@ -256,7 +247,6 @@ export async function savePptxOnto(
     }
     for (const el of page.elements)
       if (el.type === 'group' && kept.has(el.id) && !patched.has(el.id)) keepIds(el.children)
-    if (Object.keys(children).length) entry.children = children
     // master graphics that are not the new layout's are the slide's own from now on
     const decorationsChanged =
       (relaid && !mastersFit(opened, index, doc, page, base)) ||
@@ -336,18 +326,14 @@ export async function savePptxOnto(
       rewritten.push(...written)
       replaced = true
     }
+    const { groups, members } = grouping(page.elements)
+    // a group written again is its children's shapes on the slide: a later save finds each
+    // by its own id, as it finds a kept group's
+    for (const w of rewritten) if (members.has(w.el.id)) children[w.el.id] = [w.spid]
+    if (Object.keys(children).length) entry.children = children
     // connectors written again glue to shapes written in another element (a group's
     // connector to a shape outside it) or kept as they were; a group, however many of its
     // shapes are written, or an element written as several shapes has no one shape to glue to
-    const groups = new Set<string>()
-    const findGroups = (els: CanvasElement[]) => {
-      for (const e of els)
-        if (e.type === 'group') {
-          groups.add(e.id)
-          findGroups(e.children)
-        }
-    }
-    findGroups(page.elements)
     glue(opened.deck.slides[index]!, rewritten, (id) => {
       const shapes = groups.has(id) ? undefined : (children[id] ?? map[id])
       return Array.isArray(shapes) && shapes.length === 1 ? shapes[0] : undefined
@@ -454,4 +440,20 @@ export async function savePptxOnto(
   // Loop until Esc, only when it changed
   if (!!doc.show?.loop !== !!base.snapshot.show?.loop) writeShowLoop(opened, !!doc.show?.loop)
   return { bytes: await savePptx(opened), notice, source }
+}
+
+/** the page's groups, nested ones too, and the elements in them */
+function grouping(els: CanvasElement[]) {
+  const groups = new Set<string>()
+  const members = new Set<string>()
+  const walk = (list: CanvasElement[], inGroup: boolean) => {
+    for (const e of list) {
+      if (inGroup) members.add(e.id)
+      if (e.type !== 'group') continue
+      groups.add(e.id)
+      walk(e.children, true)
+    }
+  }
+  walk(els, false)
+  return { groups, members }
 }

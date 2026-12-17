@@ -7,6 +7,7 @@ import {
   type Page,
 } from '@gladoffice/artboard/model'
 import {
+  connectionXml,
   deleteElement,
   deleteSlide,
   elementSpid,
@@ -38,7 +39,7 @@ import {
 } from './export'
 import type { PptxSource } from './import'
 import { placeholderRoles } from './placeholder-roles'
-import { canonical, moveFrame, placementOf, same } from './save-elements'
+import { canonical, cxnRef, moveFrame, placementOf, same } from './save-elements'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
 export interface PptxBase {
@@ -233,17 +234,48 @@ export function rebindConnectors(
     const after = now.get(id)
     spids.forEach((spid, i) => moved.set(spid, after?.length === spids.length ? after[i]! : null))
   }
-  for (const line of page.elements) {
-    const spids = map[line.id]
+  // a connector in a group keeps its glue in the group's XML: its ends follow their shapes
+  // here, and an end the document glues goes to its element below
+  for (const live of slide.elements) {
+    if (live.type !== 'group') continue
+    const xml = live.anchor.originalXml.replace(
+      /(<a:(?:st|end)Cxn\b[^>]*?\bid=["'])(\d+)(["'][^>]*\/>)/g,
+      (tag, head: string, id: string, tail: string) => {
+        const to = moved.get(Number(id))
+        return to === undefined ? tag : to === null ? '' : head + to + tail
+      },
+    )
+    if (xml === live.anchor.originalXml) continue
+    live.anchor.originalXml = xml
+    slide.structureDirty = true
+  }
+  // every element on the page, groups' children too: a group written again is its
+  // children's shapes on the slide, and a kept one holds them in its XML
+  const all = new Map<string, CanvasElement>()
+  const walk = (els: CanvasElement[]) => {
+    for (const e of els) {
+      all.set(e.id, e)
+      if (e.type === 'group') walk(e.children)
+    }
+  }
+  walk(page.elements)
+  const shapesOf = (id: string) => children[id] ?? map[id]
+  for (const line of all.values()) {
+    const spids = shapesOf(line.id)
     if (line.type !== 'line' || !Array.isArray(spids) || spids.length !== 1) continue
     const live = slide.elements.find((e) => elementSpid(e) === spids[0])
-    if (!live) continue
+    const cxnSp = new RegExp(
+      `<p:cxnSp\\b(?:(?!</p:cxnSp>)[\\s\\S])*?<p:cNvPr\\b[^>]*\\sid=["']${spids[0]}["'][\\s\\S]*?</p:cxnSp>`,
+    )
+    const group = live
+      ? undefined
+      : slide.elements.find((e) => e.type === 'group' && cxnSp.test(e.anchor.originalXml))
+    if (!live && !group) continue
     const patch: Parameters<typeof setElementConnection>[2] = {}
     for (const which of ['start', 'end'] as const) {
       const glued = line.connector?.[which]
-      const was = live.connection?.[which]
-      const target = glued && page.elements.find((e) => e.id === glued.id)
-      const ids = glued && map[glued.id]
+      const target = glued && all.get(glued.id)
+      const ids = glued && shapesOf(glued.id)
       // a group written again is its children's shapes, which glue cannot name
       const one =
         target &&
@@ -252,6 +284,14 @@ export function rebindConnectors(
         (target.type !== 'group' || same(ids, from.elements[glued.id]))
           ? ids[0]!
           : undefined
+      if (group) {
+        // its XML names the shapes as saved already (above); a shape written after the
+        // group's connector was had no id for it then
+        const was = cxnRef(cxnSp.exec(group.anchor.originalXml)![0], which === 'end' ? 'end' : 'st')
+        if (one != null && was?.id !== one) patch[which] = { id: one, idx: glued!.site }
+        continue
+      }
+      const was = live!.connection?.[which]
       let next: { id: number; idx: number } | null | undefined
       if (one != null)
         // the file's own site stays while the glue still names that shape
@@ -267,21 +307,16 @@ export function rebindConnectors(
         continue
       patch[which] = next
     }
-    if (Object.keys(patch).length) setElementConnection(slide, live.id, patch)
-  }
-  // a connector in a group keeps its glue in the group's XML
-  for (const live of slide.elements) {
-    if (live.type !== 'group') continue
-    const xml = live.anchor.originalXml.replace(
-      /(<a:(?:st|end)Cxn\b[^>]*?\bid=["'])(\d+)(["'][^>]*\/>)/g,
-      (tag, head: string, id: string, tail: string) => {
-        const to = moved.get(Number(id))
-        return to === undefined ? tag : to === null ? '' : head + to + tail
-      },
-    )
-    if (xml === live.anchor.originalXml) continue
-    live.anchor.originalXml = xml
-    slide.structureDirty = true
+    if (!Object.keys(patch).length) continue
+    if (live) setElementConnection(slide, live.id, patch)
+    else {
+      // both branches of a markup-compatibility block carry the connector
+      const every = new RegExp(cxnSp.source, 'g')
+      const xml = group!.anchor.originalXml.replace(every, (x) => connectionXml(x, patch) ?? x)
+      if (xml === group!.anchor.originalXml) continue
+      group!.anchor.originalXml = xml
+      slide.structureDirty = true
+    }
   }
 }
 
