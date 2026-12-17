@@ -53,15 +53,18 @@ it('a quick bar launch names only existing files', () => {
   const own = join(folder, 'app data')
   mkdirSync(own)
   writeFileSync(join(own, 'keys.json'), '{}')
-  expect(admitted([file, join(own, 'keys.json'), join(folder, 'a folder')], [own])).toEqual([
-    realpathSync(file),
-  ])
+  // the system's resolution: Windows' temporary folder is an 8.3 short name on CI (RUNNER~1)
+  const real = realpathSync.native(file)
+  expect(admitted([file, join(own, 'keys.json'), join(folder, 'a folder')], [own])).toEqual([real])
+  // Windows and macOS name files in any letter case; their own resolution gives the case on disk
+  if (process.platform !== 'linux')
+    expect(admitted([join(own, 'keys.json').toUpperCase()], [own])).toEqual([])
   // Windows makes symbolic links only with a privilege CI runners lack
   if (process.platform === 'win32') return
   symlinkSync(join(own, 'keys.json'), join(folder, 'innocent.docx'))
   symlinkSync(file, join(folder, 'link.docx'))
   expect(admitted([join(folder, 'innocent.docx'), join(folder, 'link.docx'), file], [own])).toEqual(
-    [realpathSync(file)],
+    [real],
   )
 })
 

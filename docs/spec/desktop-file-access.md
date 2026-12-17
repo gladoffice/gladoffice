@@ -58,7 +58,9 @@ folder and every folder above it, and a hidden folder (a name starting with `.`,
 are resolved (security review, 2026-12-11). It says so in a native message, "Pick a
 project folder instead" (the dialog words' `projectFolder`), and answers as a cancelled
 pick. The folder granted, and answered to the page, is the resolved one that was checked,
-so a link pointed at home later moves nothing.
+so a link pointed at home later moves nothing. The comparison is the system's
+(`apps/desktop/electron/paths.ts`): on Windows either slash, a drive's or a share's root
+(`C:\`, `\\server\share`) as the root, and letter case folded on Windows and macOS.
 
 Inside a granted folder, a path with a hidden name below the folder (`.git`, `.envrc`,
 `.vscode/…`) is not granted: no folder command and no file command reads, writes, lists or
@@ -184,6 +186,9 @@ connector sidecar before launch-file handling and opens no window
 - `a page load queues again without replaying earlier files`
 - `a picked folder is refused when it is the root, home or above it, or hidden` (`apps/desktop/electron/dialogs.test.ts`)
 - `a picked folder is granted as the folder it leads to, as checked` (`apps/desktop/electron/dialogs.test.ts`)
+- `a picked folder is refused on Windows and macOS in any letter case, a drive or share root included` (`apps/desktop/electron/dialogs.test.ts`)
+- `Windows paths compare without letter case, by drive or share, with either slash` (`apps/desktop/electron/paths.test.ts`)
+- `macOS paths compare without letter case, Linux paths with it` (`apps/desktop/electron/paths.test.ts`)
 - `a granted folder does not admit hidden names below it`
 - `a listing names no hidden entry but counts each`
 - `a folder swapped for a link after the check is not followed`

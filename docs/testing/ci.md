@@ -269,10 +269,14 @@ below). A failed run opens or comments on the issue "Desktop suite failing" (lab
   path, the window buttons, fonts and GPU; the OS-integration specs join it as they are
   written); on Windows the NSIS installer is installed silently and uninstalled. A packaged
   app quits on Playwright's debugging switches, so the specs drive the development build.
+  A step of several commands names its shell (`bash`, or `pwsh` that starts with
+  `$ErrorActionPreference = 'Stop'` and checks the exit codes that matter):
+  Windows runs a step without one in PowerShell, which goes on past a failed command.
   Acceptance in `apps/desktop/scripts/ci.test.mjs`: `desktop CI builds each system with
 electron-builder, macOS on Apple silicon`, `desktop CI runs the electron E2E project
 on Linux under Xvfb and the smoke elsewhere`, `desktop CI rejects native Clippy warnings on
-all targets before packaging`.
+all targets before packaging`, `a desktop step with several commands names its shell, so a
+failed one fails the step on Windows too`.
 
 ### Release suite (lite)
 

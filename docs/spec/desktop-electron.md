@@ -562,8 +562,10 @@ before, and when the app runs for the bar alone, closing the bar quits it.
   existing regular files, resolved against the launch's folder), a picker's, or a dropped or
   pasted `File`'s path (`webUtils.getPathForFile` in the preload; a `File` the page made has
   none, and the preload takes only a real array of real `File`s, so `add` cannot be fed a
-  path). Each is kept by its real path (a link followed once, when given) and refused inside the
-  app's own folders (its data folder, its resources). The page names files and results by
+  path). Each is kept by its real path (a link followed once, when given; the system's own
+  resolution first, which on Windows gives a name its case on disk and the long form of an 8.3
+  short name) and refused inside the app's own folders (its data folder, its resources), letter
+  case folded on Windows and macOS (`paths.ts`). The page names files and results by
   number and never sends a path; a result's folder is its source's. Clear app data makes the bar
   forget every file and result (and closes it).
 - **Early launches.** A second launch that arrives while the first is still starting (Explorer
