@@ -26,6 +26,7 @@ import { writeAssetSites, writeLastFiles } from './asset-sites'
 import { writeLicenses } from './licenses-output'
 import { tessdataFolder } from '../../pdf/vite.gladoffice'
 import { cutoutFiles, denoiseShipped, ortFiles, speechFiles } from './heavy-files'
+import { buildSource, type BuildSource } from '../../../tools/build-source.mjs'
 import {
   feature3d,
   featureSvg,
@@ -59,8 +60,14 @@ export function staticOutput(): Plugin {
   let modelFiles: string[] = []
   let aacFiles: string[] = []
   let bundleWritten = false
+  let source: BuildSource = { commit: null, clean: false }
   return {
     name: 'gladoffice-static-output',
+    apply: 'build',
+    // the tree before the build writes anything (tools/check-deploy.mjs reads it)
+    buildStart() {
+      source = buildSource(repoRoot)
+    },
     // Run after Vite's own generateBundle cleanup: vite:css-post deletes the
     // JS shells of CSS-only chunks there, and naming one of those here would
     // put a missing file in the preload manifest and the shell precache.
@@ -253,6 +260,7 @@ export function staticOutput(): Plugin {
         fontSite: fontsUrls?.[0] ?? null,
         fontSites: fontsUrls ?? null,
         pictureSites: imagesUrls ?? null,
+        ...source,
         sparse,
         // tools/check-deploy.mjs refuses a build without it; a build with GLADOFFICE_MODELS_URL
         // (the desktop and mobile apps') leaves the model's pieces out (asset-sites.ts)

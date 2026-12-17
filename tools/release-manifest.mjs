@@ -304,7 +304,14 @@ export async function checkManifest(entries, target, options = {}) {
   folders.sort(byBytes)
 
   const inSites = entries.filter((entry) => folders.includes(folderOf(entry.path)))
-  const served = (entry) => !isAddress(target) || !NOT_SERVED.has(restOf(entry.path))
+  // a section's root build record is for the deploy guard only: no route of its Worker reaches
+  // it (tools/build-source.mjs)
+  const served = (entry) =>
+    !isAddress(target) ||
+    !(
+      NOT_SERVED.has(restOf(entry.path)) ||
+      (SECTIONS[folderOf(entry.path)] && restOf(entry.path) === 'gladoffice-build.json')
+    )
   const wanted = inSites.filter(served)
   const step = sample ? Math.ceil(wanted.length / sample) : 1
   const chosen = wanted.filter((_, i) => i % step === 0)

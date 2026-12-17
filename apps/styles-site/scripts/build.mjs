@@ -10,7 +10,8 @@
  *      listener; into dist-styles-preview/ when GLADOFFICE_STYLES_PREVIEWS_URL is set), the
  *      fallback heroes and the template thumbnails (into dist-styles-thumb/ when
  *      GLADOFFICE_STYLES_THUMBS_URL is set), the share pictures beside the previews, and the
- *      _headers files.
+ *      _headers files, and the build record (the commit and whether the tree was clean when
+ *      the build started; tools/build-source.mjs).
  * dist-styles/ is laid out like the main site's dist/ and deploys as a static-assets Worker of
  * its own on gladoffice.com/styles and /<lang>/styles (wrangler.styles.toml). `--local-assets` (local review and tests only, never a deploy): the
  * pictures and fonts come from the repository through links in dist-styles/styles/_img and
@@ -33,6 +34,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
+import { buildSource, writeSourceRecord } from '../../../tools/build-source.mjs'
 import { CACHE, REPO, SITE_ROOT, readCatalog } from '../src/lib/paths.mjs'
 import { shareCacheFile, shareOutFile } from '../src/lib/share.mjs'
 import { renderShares, shareCards } from './share.mjs'
@@ -48,6 +50,7 @@ import {
   withPreviewBar,
 } from '../src/lib/preview.mjs'
 
+const source = buildSource(REPO)
 const args = process.argv.slice(2)
 if (args.includes('--local-assets')) {
   process.env.GLADOFFICE_IMAGES_URL = '/styles/_img/'
@@ -307,6 +310,7 @@ writeFileSync(
     '',
   ].join('\n'),
 )
+writeSourceRecord(ROOT, source)
 
 // the thumbnail and preview sites within Cloudflare Pages' 20,000 files of a project; the
 // pages are the style site's own Worker, which check-web-build counts (99,000 files)

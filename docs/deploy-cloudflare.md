@@ -236,8 +236,12 @@ do not add them by hand.
    refuses a `dist/` without its build record, a sparse build or one that fails
    `check-web-build`; a `dist-styles/`, `dist-help/` or `dist-docs/` that is missing, a
    `dist-styles/` or `dist-help/` built for local review (`--local-assets`), and a
-   `dist-styles/` that still holds its thumbnails or previews; and any folder over 99,000
-   files or with a file at another Worker's address. Then it deploys `wrangler.styles.toml`,
+   `dist-styles/` that still holds its thumbnails or previews; any folder not built from
+   the commit checked out on a clean tree (its `gladoffice-build.json` records both: commit
+   or remove every change, then build again), so a local build deploys only folders of the
+   commit the release gate approved; and any folder over 99,000 files or with a file at
+   another Worker's address. Ignored build inputs (installed dependencies, packs, generated
+   WASM) are outside that record: fetch and build them for this commit first. Then it deploys `wrangler.styles.toml`,
    `wrangler.help.toml`, `wrangler.docs.toml` and `wrangler.toml`, in that order. To deploy
    one Worker after a change to only its site, run `bun run deploy:styles`,
    `bun run deploy:help`, `bun run deploy:docs` or `bun run deploy:app`; each checks its own

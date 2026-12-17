@@ -88,8 +88,9 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
    when either fails; run first, they can no longer stop the Workers' upload after the asset
    sites already took the new release. Stop at the first command that fails. The folders are
    bound to the tag by the two attestations, each tied to the tag and its commit, and the
-   manifest check; a local build is never deployed this way (a deploy of folders built by hand is
-   not bound to the gated commit; TODO.md).
+   manifest check; a local build is never deployed this way. `check-deploy` also matches the
+   commit each folder's `gladoffice-build.json` records (the tag's, built on a clean tree) to
+   HEAD, the tag's commit in this checkout (docs/spec/architecture.md, Build and hosting).
 
 7. **Desktop release**, by hand, when the web release is live, on its tag (or a later one):
 
