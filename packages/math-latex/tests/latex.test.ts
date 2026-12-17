@@ -103,6 +103,39 @@ describe('latexToOmml', () => {
     expect(errorOf(String.raw`$\foo$`)).toMatchObject({ code: 'unknown-command', pos: 1 })
   })
 
+  it('characters XML does not allow are refused, and stripped from \\text', () => {
+    // "\frac" and "\beta" in a JSON string with one backslash decode to U+000C and U+0008
+    expect(errorOf('a\fb')).toMatchObject({ code: 'unexpected-character', pos: 1 })
+    expect(errorOf('\beta')).toMatchObject({ code: 'unexpected-character', pos: 0 })
+    expect(errorOf('x\uFFFE')).toMatchObject({ code: 'unexpected-character', pos: 1 })
+    const xml = omml('\\text{a\u0001b}')
+    expect(xml).toContain('ab')
+    expect(xml).not.toContain('\u0001')
+    // tabs and line breaks are still white space
+    expect(omml('a\t+\nb')).toBe(omml('a + b'))
+  })
+
+  it("KaTeX's blackboard shortcuts \\R, \\N and \\Z are double-struck letters", () => {
+    expect(omml(String.raw`x \in \R`)).toBe(omml(String.raw`x \in \mathbb{R}`))
+    expect(omml(String.raw`\N \subset \Z`)).toBe(omml(String.raw`\mathbb{N} \subset \mathbb{Z}`))
+  })
+
+  it('cancel directions and one-way phantoms reach the OMML', () => {
+    expect(omml(String.raw`\cancel{x}`)).toContain('<m:strikeBLTR m:val="1"/>')
+    expect(omml(String.raw`\bcancel{x}`)).toContain('<m:strikeTLBR m:val="1"/>')
+    expect(omml(String.raw`\bcancel{x}`)).not.toContain('strikeBLTR')
+    const both = omml(String.raw`\xcancel{x}`)
+    expect(both).toContain('<m:strikeBLTR m:val="1"/>')
+    expect(both).toContain('<m:strikeTLBR m:val="1"/>')
+    expect(omml(String.raw`\phantom{x}`)).toContain('<m:phantPr><m:show m:val="0"/></m:phantPr>')
+    expect(omml(String.raw`\hphantom{x}`)).toContain(
+      '<m:phantPr><m:show m:val="0"/><m:zeroAsc m:val="1"/><m:zeroDesc m:val="1"/></m:phantPr>',
+    )
+    expect(omml(String.raw`\vphantom{x}`)).toContain(
+      '<m:phantPr><m:show m:val="0"/><m:zeroWid m:val="1"/></m:phantPr>',
+    )
+  })
+
   it('latexToMathML gives the MathML or the error', () => {
     expect(latexToMathML('  ')).toBeNull()
     expect(latexToMathML('x^2')).toEqual({ mathml: expect.stringContaining('<msup>') })

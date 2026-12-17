@@ -188,17 +188,24 @@ function node(n: El, inArray: boolean): string {
       return `\\begin{matrix}${matrixRows(n)}\\end{matrix}`
     case 'm:eqArr':
       return equationArray(n)
-    case 'm:borderBox':
-      return on(n, 'm:borderBoxPr', 'm:strikeBLTR') ||
-        on(n, 'm:borderBoxPr', 'm:strikeTLBR') ||
-        on(n, 'm:borderBoxPr', 'm:strikeH') ||
-        on(n, 'm:borderBoxPr', 'm:strikeV')
-        ? `\\cancel{${slot(n, 'm:e')}}`
-        : `\\boxed{${slot(n, 'm:e')}}`
+    case 'm:borderBox': {
+      const up = on(n, 'm:borderBoxPr', 'm:strikeBLTR')
+      const down = on(n, 'm:borderBoxPr', 'm:strikeTLBR')
+      const e = slot(n, 'm:e')
+      if (up && down) return `\\xcancel{${e}}`
+      if (down) return `\\bcancel{${e}}`
+      return up || on(n, 'm:borderBoxPr', 'm:strikeH') || on(n, 'm:borderBoxPr', 'm:strikeV')
+        ? `\\cancel{${e}}`
+        : `\\boxed{${e}}`
+    }
     case 'm:phant': {
       const show = prop(n, 'm:phantPr', 'm:show')
       const e = slot(n, 'm:e')
-      return show !== undefined && ['0', 'false', 'off'].includes(show) ? `\\phantom{${e}}` : e
+      if (show === undefined || !['0', 'false', 'off'].includes(show)) return e
+      if (on(n, 'm:phantPr', 'm:zeroWid')) return `\\vphantom{${e}}`
+      if (on(n, 'm:phantPr', 'm:zeroAsc') && on(n, 'm:phantPr', 'm:zeroDesc'))
+        return `\\hphantom{${e}}`
+      return `\\phantom{${e}}`
     }
     case 'm:box':
       return slot(n, 'm:e')

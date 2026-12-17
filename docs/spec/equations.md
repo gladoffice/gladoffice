@@ -27,7 +27,9 @@ The parser reads the LaTeX people type in textbooks, papers and Q&A sites:
   `\tilde` `\widetilde` `\check` `\breve` `\acute` `\grave` `\mathring`
   `\overrightarrow` `\overleftarrow`), `\overline` `\underline`, `\overbrace{…}^{…}`
   `\underbrace{…}_{…}`, `\overset` `\underset` `\stackrel`, `\xrightarrow[…]{…}` and the
-  other extensible arrows, `\boxed` `\fbox`, `\cancel`, `\phantom`, `\not`.
+  other extensible arrows, `\boxed` `\fbox`, `\cancel` (`\bcancel` strikes the other
+  diagonal, `\xcancel` both), `\phantom` (`\hphantom` keeps only the width, `\vphantom`
+  only the height), `\not`.
 - **Delimiters:** `\left … \middle … \right` with every TeX delimiter (`.` for none),
   `\bigl … \bigr` and the other sizes (a lone `\big(` is its character).
 - **Environments:** `matrix` `pmatrix` `bmatrix` `Bmatrix` `vmatrix` `Vmatrix`
@@ -39,7 +41,11 @@ The parser reads the LaTeX people type in textbooks, papers and Q&A sites:
   `\mathit` `\mathrm` `\mathsf` `\mathtt` and the old switches `\bf` `\rm` `\it` `\cal`;
   `\text` `\mbox` `\textbf` `\textit` (with `$…$` inside read as math).
 - **Symbols:** Greek (with the `\var` forms), relations, binary operators, arrows, dots,
-  letter-like symbols, `\#` `\%` `\&` `\$` `\_` `\{` `\}`.
+  letter-like symbols (with KaTeX's `\R` `\N` `\Z` for ℝ ℕ ℤ), `\#` `\%` `\&` `\$` `\_`
+  `\{` `\}`. A control character XML does not allow (U+0000–U+001F other than tab and line
+  breaks, U+FFFE, U+FFFF) is an `unexpected-character` error, so a formula whose backslash
+  was lost to a JSON escape (`"\frac"` is U+000C + `rac`) is refused, never written into
+  a file Word cannot open; inside `\text{…}` such a character is dropped.
 - **Spacing:** `\,` `\:` `\;` `\ ` `~` `\quad` `\qquad` `\hspace{…}` `\kern`, `\!`
   (nothing). Layout hints are read and dropped: `\displaystyle` and the other styles,
   `\label`, `\tag`, `\nonumber`, `\color` (the content stays).
@@ -109,7 +115,9 @@ typing the closing `$` of `$…$` turns the text between into an inline equation
 - It fires only when the opening `$` is not escaped (`\$`) and not preceded by a letter,
   digit or `$`; the character after it and the one before the closing `$` are not spaces;
   the text has no `$`; a text that starts with a digit holds a LaTeX command or one of
-  `^ _ = + - * / ( ) { }` (so `$5 and $10` and `$5,$` stay text); and it parses.
+  `^ _ = + - * / ( ) { }` and does not end in one of `- + * / = ^ _` (so `$5 and $10`,
+  `$5,$`, `$5-$10` and `$10/$20` stay text: a price range is never an unfinished formula);
+  and it parses.
 - Never inside code (a code mark or code block), a link, or a word that holds `://` or
   `www.`; never on paste, drop, AI edits or IME composition (AutoCorrect only sees typed
   text).
@@ -133,11 +141,14 @@ reads back the same`, `the corpus holds at least 200 formulas`.
 next relation`, `a function takes its argument and its brackets`, `fonts are OMML
 script and style on plain letters`, `aligned rows keep their & marks in an equation
 array`, `matrix rows all have the same number of cells`, `pasted math delimiters are
-taken off`, `an error says what is wrong and where`, `latexToMathML gives the MathML or the
-error`.
+taken off`, `an error says what is wrong and where`, `characters XML does not allow are
+refused, and stripped from \text`, `KaTeX's blackboard shortcuts \R, \N and \Z are
+double-struck letters`, `cancel directions and one-way phantoms reach the OMML`,
+  `latexToMathML gives the MathML or the error`.
 - `packages/math-latex/tests/omml.test.ts`: `Word's equations read back as LaTeX that
 parses into the same formula`, `Unicode math letters read back as font commands`, `gives
-null for what is not one formula`,
+null for what is not one formula`, `cancel directions and one-way phantoms read back as
+they were written`,
   `capital Greek is upright and a function name is followed by a thin space`, `an equation
 array aligns its rows at the & marks`, `the equation takes the size of its runs`,
   `n-ary limits below move to the side inline`, `draws a linear fraction as a slash and a
@@ -155,7 +166,8 @@ place`, `counts characters as the user sees them, and falls back without a place
 - `packages/artboard/src/components/dialogs/EquationDialog.test.ts`: `a formula the parser
 rejects says so in the UI language, not the parser’s`.
 - `apps/docs/tests/autocorrect.test.ts`: `typing the closing $ turns $…$ into an inline
-equation`, `prices and escaped dollars stay text`, `LaTeX the parser cannot read stays
+equation`, `prices and escaped dollars stay text`, `a price range stays text: $5-$10 and
+$10/$20`, `LaTeX the parser cannot read stays
 text`, `no equation in code, links or URLs`, `Backspace right after gives back the typed
 text`, `the rule follows its AutoCorrect switch`.
 - `apps/docs/tests/document-commands.test.ts`: `Alt+= opens Insert Equation`.

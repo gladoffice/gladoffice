@@ -43,6 +43,15 @@ export function matchInlineMath(src: string): { raw: string; latex: string } | u
   return inlineMathAt(src, 0)
 }
 
+export function blockMathStart(src: string): number {
+  return src.search(/^\$\$/m)
+}
+
+export function matchBlockMath(src: string): { raw: string; latex: string } | undefined {
+  const match = /^\$\$([\s\S]+?)\$\$[ \t]*(?:\n|$)/.exec(src)
+  return match ? { raw: match[0], latex: match[1]!.trim() } : undefined
+}
+
 /** true when the text, written back as-is, would tokenize a `$...$` or `$$...$$` span */
 export function containsMathSyntax(text: string): boolean {
   for (let i = unescapedDollarFrom(text, 0); i >= 0; i = unescapedDollarFrom(text, i + 1)) {

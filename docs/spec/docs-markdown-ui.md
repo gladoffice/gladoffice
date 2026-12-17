@@ -16,7 +16,12 @@ equations. No second Markdown parser or second DOCX converter is introduced.
 Supported edited round trips retain heading levels, bold/italic/strike/inline code,
 links, bullet and ordered lists, nested list items and continuation paragraphs, ordered starts,
 blockquote content, fenced code and its language, dividers, GFM tables, image
-references, embedded raster images and supported LaTeX formulas. Fenced and
+references, embedded raster images and supported LaTeX formulas. Every path through the
+shared editor (Docs, Code & Text's Word export, the CLI, e-book to Word) finds `$…$` with
+the strict rule of `math-syntax.ts` that the Code & Text preview uses, so `$5 and $10` and
+`Save $5 (20% off), now $20` stay text; text that would read as a formula when written
+back saves with `\$`. A `$$…$$` block outside the LaTeX subset opens as its source and
+saves as the same block. Fenced and
 inline code keep the shared converter's monospace run formatting in the canvas.
 External and
 relative image references remain inert and are never fetched. The editor shows
@@ -43,6 +48,11 @@ Acceptance criteria (test names):
 - `Markdown files import editable headings and inline formatting and save edits`
 - `Markdown files preserve nested loose lists, ordered starts and task state`
 - `Markdown files preserve quotes, code languages, dividers and formulas`
+- `prices stay text with their dollars, and text that would read as math saves with \$`
+- `Markdown prices open as text and save back unchanged`
+- `Markdown text that would read as a formula saves with escaped dollars`
+- `Markdown with KaTeX blackboard letters opens with its formula`
+- `Markdown block formulas outside the subset open as source and save`
 - `Markdown files preserve table cells and inline formatting after edits`
 - `Markdown files preserve inert image references without network requests`
 - `Markdown files embed data images and export replacement image bytes`
