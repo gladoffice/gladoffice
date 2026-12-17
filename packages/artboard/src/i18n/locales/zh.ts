@@ -291,10 +291,10 @@ export default {
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': '可编辑的演示文稿(.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
-    'PowerPoint plays {count} animation effects as others or leaves them out',
-  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
-  'Picture|missing alt text': 'Picture',
-  '{count} more|missing alt text': '{count} more',
+    'PowerPoint会将{count}个动画效果替换为其他效果或将其跳过',
+  'Pictures without alt text: {list}': '缺少替代文字的图片：{list}',
+  'Picture|missing alt text': '图片',
+  '{count} more|missing alt text': '另有{count}张',
   '{count} elements could not be exported to PowerPoint': '有{count}个元素无法导出到PowerPoint',
   'Show or hide the page strip': '显示或隐藏页面栏',
   'Undo / redo': '撤销 / 重做',
@@ -2934,10 +2934,10 @@ export default {
   'Drag a piece onto the slide to place it.|platformer palette': '将部件拖到幻灯片上即可放置。',
   'Drag to move it; Delete removes it.|platformer item': '拖动可移动，按Delete键可删除。',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D model|fly-through kind': '3D对象',
+  '3D model|fly-through kind': '3D模型',
   'Model|3D object': '模型',
   'From a file|3D object': '从文件导入',
-  'Pick a file for the 3D model|3D object': '为3D对象选择模型',
+  'Pick a file for the 3D model|3D object': '选择3D模型文件',
   'Pose on this slide|3D object': '此幻灯片上的姿态',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',
@@ -3286,7 +3286,6 @@ export default {
   'Ship|map vehicle': '轮船',
   'Zoom to a country or place': '缩放至国家或地点',
   'The map reaches off the page; move or resize it': '地图超出页面范围，请移动地图或调整其尺寸',
-  'The map already has {name}': 'The map already has {name}',
-  'No city or country called {name} in the map data':
-    'No city or country called {name} in the map data',
+  'The map already has {name}': '地图上已有{name}',
+  'No city or country called {name} in the map data': '地图数据中没有名为“{name}”的城市或国家',
 } satisfies Record<keyof typeof en, string>

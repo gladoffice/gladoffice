@@ -383,7 +383,7 @@ export default {
   'dialogs.applyRedactions.done': '{count} markering(en) weggelakt.',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
-    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
+    'Deze PDF is digitaal ondertekend. Bij het verwijderen van de metagegevens wordt het hele bestand herschreven, waardoor de handtekeningen ongeldig worden.',
   'dialogs.createId.title': 'Nieuw digitaal ID',
   'dialogs.createId.body': 'Een zelfondertekend certificaat maken en opslaan als .p12-bestand.',
   'dialogs.createId.name': 'Naam',

@@ -40,18 +40,18 @@ export default {
   retry: 'ניסיון חוזר',
   upscaleCloseStops:
     'ההגדלה והשיפור החכמים עדיין מתבצעים. סגירת הכרטיסייה תפסיק את הפעולה, והתמונה לא תשתנה.',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: 'הפחתת רעש חכמה',
+  denoiseKeepGrain: 'שמירה על הגרעיניות',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    'הפעולה מסירה רעש מתמונות שצולמו בתאורה חלשה או בערכי ISO גבוהים. פרטים עדינים עלולים להיטשטש, והאפשרות ״שמירה על הגרעיניות״ מחזירה חלק מהם.',
+  denoiseWorking: 'מפחית רעש… {done} מתוך {total}',
+  denoiseProgress: 'מפחית רעש… {done} מתוך {total}, נותרו כ־{time}',
+  denoiseFailed: 'הפחתת רעש חכמה אינה פועלת במכשיר זה.',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
+    'הפחתת רעש חכמה עדיין מתבצעת. סגירת הכרטיסייה תפסיק את הפעולה, והתמונה לא תשתנה.',
+  colorizeTitle: 'צביעה',
+  colorizeStrength: 'עוצמת הצבע',
   colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    'הפעולה מוסיפה צבע לתמונה בשחור־לבן. הצבעים משוערים, וככל שהעוצמה נמוכה יותר, הצבעים רכים יותר.',
+  colorizeFailed: 'הצביעה אינה פועלת במכשיר זה.',
 } satisfies Record<keyof typeof en, string>

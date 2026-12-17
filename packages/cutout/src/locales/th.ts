@@ -40,18 +40,17 @@ export default {
   retry: 'ลองอีกครั้ง',
   upscaleCloseStops:
     'ขยายและปรับปรุงภาพอัจฉริยะยังทำงานอยู่. หากปิดแท็บ ระบบจะหยุดประมวลผลและภาพจะไม่เปลี่ยนแปลง.',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: 'ลดสัญญาณรบกวนอัจฉริยะ',
+  denoiseKeepGrain: 'คงเกรนฟิล์มไว้',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    'ลดสัญญาณรบกวนในภาพที่ถ่ายในสภาพแสงน้อยหรือใช้ค่า ISO สูง รายละเอียดเล็ก ๆ อาจไม่คมชัด เลือก “คงเกรนฟิล์มไว้” เพื่อให้เห็นรายละเอียดบางส่วนอีกครั้ง',
+  denoiseWorking: 'กำลังลดสัญญาณรบกวน… {done} จาก {total}',
+  denoiseProgress: 'กำลังลดสัญญาณรบกวน… {done} จาก {total} เหลืออีกประมาณ {time}',
+  denoiseFailed: 'ฟีเจอร์ลดสัญญาณรบกวนอัจฉริยะใช้ไม่ได้บนอุปกรณ์นี้',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
-  colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    'ฟีเจอร์ลดสัญญาณรบกวนอัจฉริยะยังทำงานอยู่ หากปิดแท็บ ระบบจะหยุดประมวลผลและรูปภาพจะไม่เปลี่ยนแปลง',
+  colorizeTitle: 'เติมสี',
+  colorizeStrength: 'ความเข้มของสี',
+  colorizeHelp: 'เติมสีให้ภาพถ่ายขาวดำ ระบบคาดเดาสีที่ใช้ หากลดความเข้มลง สีจะดูอ่อนลง',
+  colorizeFailed: 'ฟีเจอร์เติมสีใช้ไม่ได้บนอุปกรณ์นี้',
 } satisfies Record<keyof typeof en, string>

@@ -40,18 +40,18 @@ export default {
   retry: 'إعادة المحاولة',
   upscaleCloseStops:
     'لا تزال ميزة «التكبير والتحسين الذكيان» قيد التشغيل. يؤدي إغلاق علامة التبويب إلى إيقاف العملية، وتبقى الصورة دون تغيير.',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: 'إزالة الضوضاء الذكية',
+  denoiseKeepGrain: 'الحفاظ على الحبيبات',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    'تزيل الضوضاء من الصور الملتقطة في إضاءة خافتة أو بحساسية ISO عالية. قد تفقد التفاصيل الدقيقة بعض وضوحها، ويعيد خيار «الحفاظ على الحبيبات» بعضًا منها.',
+  denoiseWorking: 'تجري إزالة الضوضاء… {done} من {total}',
+  denoiseProgress: 'تجري إزالة الضوضاء… {done} من {total}، تبقّى نحو {time}',
+  denoiseFailed: 'لا تعمل ميزة «إزالة الضوضاء الذكية» على هذا الجهاز.',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
+    'لا تزال ميزة «إزالة الضوضاء الذكية» قيد التشغيل. يؤدي إغلاق علامة التبويب إلى إيقاف العملية، وتبقى الصورة دون تغيير.',
+  colorizeTitle: 'تلوين',
+  colorizeStrength: 'شدة الألوان',
   colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    'تلوّن الصورة الملتقطة بالأبيض والأسود. الألوان تقديرية، وخفض شدتها يعطي ألوانًا أهدأ.',
+  colorizeFailed: 'لا تعمل ميزة «تلوين» على هذا الجهاز.',
 } satisfies Record<keyof typeof en, string>

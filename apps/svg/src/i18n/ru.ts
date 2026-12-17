@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': 'Вставить из библиотеки ресурсов SVG',
 
   'mode.switch': 'Режим редактора',
-  'mode.design': 'Дизайн',
-  'mode.animate': 'Анимация',
+  'mode.design': 'Режим дизайна',
+  'mode.animate': 'Режим анимации',
 
   'toolbar.label': 'Инструменты рисования',
   'tool.select': 'Выделение',
@@ -789,12 +789,13 @@ export default {
     'Маркеры на концах линий пропущены: эта функция экспорта в Lottie их не поддерживает.',
   'shortcuts.regions': 'Переключиться между верхней панелью и редактором',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
-  'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'mode.code': 'Режим кода',
+  'menu.view.codeMode': 'Режим кода',
+  'code.region': 'Код',
+  'code.apply': 'Применить',
+  'code.discard': 'Отменить изменения',
+  'code.notApplied': 'Не применено',
+  'code.error': 'Ничего не изменилось: {error}',
+  'code.loadFailed':
+    'Не удалось загрузить редактор кода. Чтобы повторить попытку, снова откройте режим кода.',
 } satisfies Record<EnglishKey, string>

@@ -476,9 +476,10 @@ export default {
   opacityTip: 'Opacidade máxima do traço, por mais vezes que ele se cruze.',
   brushPreset: 'Predefinição do pincel',
   brushPresetStep: 'Predefinição do pincel anterior, próxima',
-  brushDrag: 'Brush size across, hardness up and down',
-  brushDragKeys: 'Alt+right-drag',
-  brushDragKeysMac: 'Ctrl+Option+drag',
+  brushDrag:
+    'Arrastar na horizontal para ajustar o tamanho do pincel e na vertical para mudar a dureza',
+  brushDragKeys: '⌥-arrastar com o botão direito',
+  brushDragKeysMac: '⌃⌥-arrastar',
   filmGrain: 'Granulação de filme',
   vignette: 'Vinheta',
   roughness: 'Rugosidade',

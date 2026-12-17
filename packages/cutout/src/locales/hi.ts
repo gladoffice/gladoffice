@@ -41,18 +41,18 @@ export default {
   retry: 'फिर कोशिश करें',
   upscaleCloseStops:
     'स्मार्ट अपस्केल और सुधार अभी चल रहा है। टैब बंद करने पर यह रुक जाएगा और इमेज नहीं बदलेगी।',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: 'स्मार्ट नॉइज़ रिडक्शन',
+  denoiseKeepGrain: 'ग्रेन बनाए रखें',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    'कम रोशनी या ज़्यादा ISO पर खींची गई फ़ोटो से नॉइज़ हटाता है। बारीकियाँ कुछ धुंधली हो सकती हैं, पर “ग्रेन बनाए रखें” से कुछ बारीकियाँ वापस आ जाती हैं।',
+  denoiseWorking: 'नॉइज़ हटाया जा रहा है… {total} में से {done}',
+  denoiseProgress: 'नॉइज़ हटाया जा रहा है… {total} में से {done}, लगभग {time} बाकी',
+  denoiseFailed: 'इस डिवाइस पर स्मार्ट नॉइज़ रिडक्शन काम नहीं करता।',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
+    'स्मार्ट नॉइज़ रिडक्शन अभी चल रहा है। टैब बंद करने पर यह रुक जाएगा और इमेज नहीं बदलेगी।',
+  colorizeTitle: 'रंग भरें',
+  colorizeStrength: 'रंग की तीव्रता',
   colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    'श्वेत-श्याम फ़ोटो में रंग भरता है। रंग अनुमान से भरे जाते हैं और तीव्रता घटाने पर हल्के दिखते हैं।',
+  colorizeFailed: 'इस डिवाइस पर “रंग भरें” सुविधा काम नहीं करती।',
 } satisfies Record<keyof typeof en, string>

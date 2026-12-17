@@ -291,10 +291,10 @@ export default {
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': '편집 가능한 슬라이드 (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
-    'PowerPoint plays {count} animation effects as others or leaves them out',
-  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
-  'Picture|missing alt text': 'Picture',
-  '{count} more|missing alt text': '{count} more',
+    'PowerPoint에서는 애니메이션 효과 {count}개가 다른 효과로 대체되거나 생략됩니다',
+  'Pictures without alt text: {list}': '대체 텍스트가 없는 이미지: {list}',
+  'Picture|missing alt text': '이미지',
+  '{count} more|missing alt text': '외 {count}개',
   '{count} elements could not be exported to PowerPoint':
     '요소 {count}개를 PowerPoint로 내보내지 못했습니다',
   'Show or hide the page strip': '페이지 목록 표시 또는 숨기기',
@@ -3034,10 +3034,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     '드래그하여 이동하거나 Delete 키를 눌러 삭제하세요.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D model|fly-through kind': '3D 개체',
+  '3D model|fly-through kind': '3D 모델',
   'Model|3D object': '모델',
   'From a file|3D object': '파일에서 가져오기',
-  'Pick a file for the 3D model|3D object': '3D 개체의 모델 선택',
+  'Pick a file for the 3D model|3D object': '3D 모델 파일 선택',
   'Pose on this slide|3D object': '이 슬라이드의 포즈',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',
@@ -3390,7 +3390,7 @@ export default {
   'Zoom to a country or place': '국가 또는 장소 확대',
   'The map reaches off the page; move or resize it':
     '지도의 일부가 페이지 밖에 있습니다. 지도를 이동하거나 크기를 조정하세요',
-  'The map already has {name}': 'The map already has {name}',
+  'The map already has {name}': '지도에 이미 “{name}” 항목이 있습니다',
   'No city or country called {name} in the map data':
-    'No city or country called {name} in the map data',
+    '지도 데이터에 이름이 “{name}”인 도시나 국가가 없습니다',
 } satisfies Record<keyof typeof en, string>

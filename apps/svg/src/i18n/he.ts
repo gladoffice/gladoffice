@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': 'הוספה מספריית משאבי SVG',
 
   'mode.switch': 'מצב עורך',
-  'mode.design': 'עיצוב',
-  'mode.animate': 'אנימציה',
+  'mode.design': 'מצב עיצוב',
+  'mode.animate': 'מצב אנימציה',
 
   'toolbar.label': 'כלי ציור',
   'tool.select': 'בחירה',
@@ -753,12 +753,12 @@ export default {
   'io.lottie.markersIgnored': 'הייצוא ל־Lottie אינו תומך בסמנים בקצות הקווים, ולכן הם הושמטו.',
   'shortcuts.regions': 'מעבר בין הסרגל העליון לעורך',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
-  'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'mode.code': 'מצב קוד',
+  'menu.view.codeMode': 'מצב קוד',
+  'code.region': 'קוד',
+  'code.apply': 'החל',
+  'code.discard': 'בטל שינויים',
+  'code.notApplied': 'השינויים לא הוחלו',
+  'code.error': 'דבר לא השתנה: {error}',
+  'code.loadFailed': 'לא ניתן לטעון את עורך הקוד. כדי לנסות שוב, יש לפתוח מחדש את מצב הקוד.',
 } satisfies Record<EnglishKey, string>

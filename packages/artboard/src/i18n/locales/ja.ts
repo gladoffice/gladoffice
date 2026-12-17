@@ -291,10 +291,10 @@ export default {
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': '編集できるスライド(.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
-    'PowerPoint plays {count} animation effects as others or leaves them out',
-  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
-  'Picture|missing alt text': 'Picture',
-  '{count} more|missing alt text': '{count} more',
+    'PowerPointでは{count}個のアニメーション効果が別の効果に置き換えられるか、省略されます',
+  'Pictures without alt text: {list}': '代替テキストのない画像：{list}',
+  'Picture|missing alt text': '画像',
+  '{count} more|missing alt text': 'ほか{count}件',
   '{count} elements could not be exported to PowerPoint':
     '{count}個の要素をPowerPointにエクスポートできませんでした',
   'Show or hide the page strip': 'ページ一覧の表示/非表示',
@@ -3036,10 +3036,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'ドラッグで移動、Deleteキーで削除できます。',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D model|fly-through kind': '3Dオブジェクト',
+  '3D model|fly-through kind': '3Dモデル',
   'Model|3D object': 'モデル',
   'From a file|3D object': 'ファイルから読み込む',
-  'Pick a file for the 3D model|3D object': '3Dオブジェクトのモデルを選択',
+  'Pick a file for the 3D model|3D object': '3Dモデルのファイルを選択',
   'Pose on this slide|3D object': 'このスライドでのポーズ',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',
@@ -3394,7 +3394,7 @@ export default {
   'Zoom to a country or place': '国または地点にズーム',
   'The map reaches off the page; move or resize it':
     'マップがページからはみ出しています。マップを移動するか、サイズを変更してください',
-  'The map already has {name}': 'The map already has {name}',
+  'The map already has {name}': 'マップにはすでに{name}があります',
   'No city or country called {name} in the map data':
-    'No city or country called {name} in the map data',
+    'マップデータに「{name}」という都市や国はありません',
 } satisfies Record<keyof typeof en, string>

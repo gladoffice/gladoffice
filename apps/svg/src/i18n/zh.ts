@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': '从SVG素材库插入',
 
   'mode.switch': '编辑器模式',
-  'mode.design': '设计',
-  'mode.animate': '动画',
+  'mode.design': '设计模式',
+  'mode.animate': '动画模式',
 
   'toolbar.label': '绘图工具',
   'tool.select': '选择',
@@ -733,12 +733,12 @@ export default {
   'io.lottie.markersIgnored': '当前支持的Lottie功能不包括线端标记，导出时已略过。',
   'shortcuts.regions': '在顶栏与编辑器之间切换焦点',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
-  'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'mode.code': '代码模式',
+  'menu.view.codeMode': '代码模式',
+  'code.region': '代码',
+  'code.apply': '应用',
+  'code.discard': '放弃更改',
+  'code.notApplied': '未应用',
+  'code.error': '未做任何更改：{error}',
+  'code.loadFailed': '无法加载代码编辑器。请重新打开代码模式再试。',
 } satisfies Record<EnglishKey, string>

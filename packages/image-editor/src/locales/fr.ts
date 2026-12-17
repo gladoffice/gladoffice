@@ -474,9 +474,10 @@ export default {
   opacityTip: 'Opacité maximale du trait, même s’il se recoupe plusieurs fois.',
   brushPreset: 'Préréglage du pinceau',
   brushPresetStep: 'Préréglage du pinceau précédent, suivant',
-  brushDrag: 'Brush size across, hardness up and down',
-  brushDragKeys: 'Alt+right-drag',
-  brushDragKeysMac: 'Ctrl+Option+drag',
+  brushDrag:
+    'Glisser à l’horizontale pour régler la taille du pinceau, à la verticale pour la dureté',
+  brushDragKeys: '⌥-glisser avec le bouton droit',
+  brushDragKeysMac: '⌃⌥-glisser',
   filmGrain: 'Grain de pellicule',
   vignette: 'Vignettage',
   roughness: 'Irrégularité',

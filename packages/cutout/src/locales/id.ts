@@ -41,18 +41,18 @@ export default {
   retry: 'Coba lagi',
   upscaleCloseStops:
     'Fitur Perbesar dan sempurnakan secara cerdas masih berjalan. Menutup tab akan menghentikan proses ini dan gambar tidak akan berubah.',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: 'Pengurangan derau cerdas',
+  denoiseKeepGrain: 'Pertahankan butiran film',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    'Mengurangi derau pada foto yang diambil dalam cahaya redup atau dengan ISO tinggi. Detail halus mungkin menjadi kabur; pilih “Pertahankan butiran film” untuk memulihkan sebagian detail.',
+  denoiseWorking: 'Mengurangi derau… {done} dari {total}',
+  denoiseProgress: 'Mengurangi derau… {done} dari {total}, tersisa sekitar {time}',
+  denoiseFailed: 'Fitur Pengurangan derau cerdas tidak berfungsi di perangkat ini.',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
+    'Fitur Pengurangan derau cerdas masih berjalan. Menutup tab akan menghentikan proses ini dan gambar tidak akan berubah.',
+  colorizeTitle: 'Warnai',
+  colorizeStrength: 'Intensitas warna',
   colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    'Mewarnai foto hitam putih. Warna yang dipilih hanyalah perkiraan; kurangi intensitas agar warnanya lebih lembut.',
+  colorizeFailed: 'Fitur Warnai tidak berfungsi di perangkat ini.',
 } satisfies Record<keyof typeof en, string>

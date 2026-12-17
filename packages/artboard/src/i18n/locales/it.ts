@@ -293,10 +293,10 @@ export default {
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Diapositive modificabili (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
-    'PowerPoint plays {count} animation effects as others or leaves them out',
-  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
-  'Picture|missing alt text': 'Picture',
-  '{count} more|missing alt text': '{count} more',
+    'Effetti di animazione che PowerPoint sostituisce con altri o omette: {count}',
+  'Pictures without alt text: {list}': 'Immagini senza testo alternativo: {list}',
+  'Picture|missing alt text': 'Immagine',
+  '{count} more|missing alt text': '{count} in più',
   '{count} elements could not be exported to PowerPoint':
     'Non è stato possibile esportare {count} elementi in PowerPoint',
   'Show or hide the page strip': 'Mostra o nascondi la striscia delle pagine',
@@ -3094,10 +3094,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'Trascina l’elemento per spostarlo o premi Canc per eliminarlo.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D model|fly-through kind': 'Oggetto 3D',
+  '3D model|fly-through kind': 'Modello 3D',
   'Model|3D object': 'Modello',
   'From a file|3D object': 'Da un file',
-  'Pick a file for the 3D model|3D object': 'Scegli il modello dell’oggetto 3D',
+  'Pick a file for the 3D model|3D object': 'Scegli un file per il modello 3D',
   'Pose on this slide|3D object': 'Posa in questa diapositiva',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',
@@ -3456,7 +3456,7 @@ export default {
   'Zoom to a country or place': 'Zoom su un paese o un luogo',
   'The map reaches off the page; move or resize it':
     'La mappa si estende oltre il bordo della pagina; spostala o ridimensionala',
-  'The map already has {name}': 'The map already has {name}',
+  'The map already has {name}': '{name} è già sulla mappa',
   'No city or country called {name} in the map data':
-    'No city or country called {name} in the map data',
+    'Nei dati della mappa non ci sono città o paesi con il nome {name}',
 } satisfies Record<keyof typeof en, string>

@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': 'Inserisci dalla libreria di risorse SVG',
 
   'mode.switch': 'Modalità editor',
-  'mode.design': 'Design',
-  'mode.animate': 'Animazione',
+  'mode.design': 'Modalità Design',
+  'mode.animate': 'Modalità Animazione',
 
   'toolbar.label': 'Strumenti di disegno',
   'tool.select': 'Selezione',
@@ -802,12 +802,13 @@ export default {
     'I marcatori di estremità delle linee sono stati omessi perché non rientrano nelle funzioni Lottie supportate.',
   'shortcuts.regions': 'Sposta il focus tra la barra superiore e l’editor',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
-  'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'mode.code': 'Modalità Codice',
+  'menu.view.codeMode': 'Modalità Codice',
+  'code.region': 'Codice',
+  'code.apply': 'Applica',
+  'code.discard': 'Ignora modifiche',
+  'code.notApplied': 'Modifiche non applicate',
+  'code.error': 'Nessuna modifica: {error}',
+  'code.loadFailed':
+    'Impossibile caricare l’editor di codice. Riapri la modalità Codice per riprovare.',
 } satisfies Record<EnglishKey, string>

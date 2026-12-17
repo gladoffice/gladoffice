@@ -42,18 +42,18 @@ export default {
   retry: 'Opnieuw proberen',
   upscaleCloseStops:
     'De bewerking Slim vergroten en verbeteren loopt nog. Als je het tabblad sluit, stopt de bewerking en blijft de afbeelding ongewijzigd.',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: 'Slimme ruisonderdrukking',
+  denoiseKeepGrain: 'Korrel behouden',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    'Verwijdert ruis uit foto’s die bij weinig licht of met een hoge ISO-waarde zijn gemaakt. Fijne details kunnen vervagen; met ‘Korrel behouden’ krijg je ze deels terug.',
+  denoiseWorking: 'Ruis onderdrukken… {done} van {total}',
+  denoiseProgress: 'Ruis onderdrukken… {done} van {total}, nog ongeveer {time}',
+  denoiseFailed: 'Slimme ruisonderdrukking werkt niet op dit apparaat.',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
+    'De slimme ruisonderdrukking is nog bezig. Als je het tabblad sluit, stopt de bewerking en blijft de afbeelding ongewijzigd.',
+  colorizeTitle: 'Inkleuren',
+  colorizeStrength: 'Kleurintensiteit',
   colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    'Kleurt een zwart-witfoto in. De kleuren zijn een schatting en worden zachter als je de intensiteit verlaagt.',
+  colorizeFailed: 'Inkleuren werkt niet op dit apparaat.',
 } satisfies Record<keyof typeof en, string>

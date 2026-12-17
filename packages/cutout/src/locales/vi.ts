@@ -41,18 +41,18 @@ export default {
   retry: 'Thử lại',
   upscaleCloseStops:
     'Phóng to và cải thiện ảnh thông minh vẫn đang chạy. Nếu đóng thẻ, quá trình sẽ dừng và ảnh không thay đổi.',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: 'Khử nhiễu thông minh',
+  denoiseKeepGrain: 'Giữ hạt phim',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    'Khử nhiễu cho ảnh chụp thiếu sáng hoặc ở mức ISO cao. Các chi tiết nhỏ có thể bị mờ đi; chọn “Giữ hạt phim” để khôi phục một phần chi tiết.',
+  denoiseWorking: 'Đang khử nhiễu… {done}/{total}',
+  denoiseProgress: 'Đang khử nhiễu… {done}/{total}, còn khoảng {time}',
+  denoiseFailed: 'Tính năng Khử nhiễu thông minh không hoạt động trên thiết bị này.',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
+    'Khử nhiễu thông minh vẫn đang chạy. Nếu đóng thẻ, quá trình sẽ dừng và ảnh không thay đổi.',
+  colorizeTitle: 'Tô màu',
+  colorizeStrength: 'Cường độ màu',
   colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    'Tô màu cho ảnh đen trắng. Màu sắc do hệ thống phỏng đoán; giảm cường độ để màu dịu hơn.',
+  colorizeFailed: 'Tính năng Tô màu không hoạt động trên thiết bị này.',
 } satisfies Record<keyof typeof en, string>

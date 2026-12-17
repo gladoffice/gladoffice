@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': 'Sisipkan dari pustaka aset SVG',
 
   'mode.switch': 'Mode editor',
-  'mode.design': 'Desain',
-  'mode.animate': 'Animasi',
+  'mode.design': 'Mode Desain',
+  'mode.animate': 'Mode Animasi',
 
   'toolbar.label': 'Alat gambar',
   'tool.select': 'Pilih',
@@ -788,12 +788,12 @@ export default {
     'Penanda ujung garis diabaikan karena tidak termasuk dalam fitur Lottie yang didukung.',
   'shortcuts.regions': 'Beralih antara bilah atas dan editor',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
-  'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'mode.code': 'Mode Kode',
+  'menu.view.codeMode': 'Mode Kode',
+  'code.region': 'Kode',
+  'code.apply': 'Terapkan',
+  'code.discard': 'Buang perubahan',
+  'code.notApplied': 'Belum diterapkan',
+  'code.error': 'Gambar tidak berubah: {error}',
+  'code.loadFailed': 'Editor kode tidak dapat dimuat. Buka kembali Mode Kode untuk mencoba lagi.',
 } satisfies Record<EnglishKey, string>

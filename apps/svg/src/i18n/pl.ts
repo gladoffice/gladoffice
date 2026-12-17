@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': 'Wstaw z biblioteki zasobów SVG',
 
   'mode.switch': 'Tryb edytora',
-  'mode.design': 'Projektowanie',
-  'mode.animate': 'Animacja',
+  'mode.design': 'Tryb projektowania',
+  'mode.animate': 'Tryb animacji',
 
   'toolbar.label': 'Narzędzia rysowania',
   'tool.select': 'Zaznaczanie',
@@ -802,12 +802,13 @@ export default {
     'Znaczniki na końcach linii pominięto, ponieważ nie są obsługiwane w używanym podzbiorze funkcji Lottie.',
   'shortcuts.regions': 'Przełącz się między górnym paskiem a edytorem',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
-  'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'mode.code': 'Tryb kodu',
+  'menu.view.codeMode': 'Tryb kodu',
+  'code.region': 'Kod',
+  'code.apply': 'Zastosuj',
+  'code.discard': 'Odrzuć',
+  'code.notApplied': 'Nie zastosowano',
+  'code.error': 'Nic się nie zmieniło: {error}',
+  'code.loadFailed':
+    'Nie udało się wczytać edytora kodu. Aby spróbować ponownie, jeszcze raz otwórz tryb kodu.',
 } satisfies Record<EnglishKey, string>

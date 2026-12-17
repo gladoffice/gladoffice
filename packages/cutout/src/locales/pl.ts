@@ -41,18 +41,18 @@ export default {
   retry: 'Spróbuj ponownie',
   upscaleCloseStops:
     'Inteligentne powiększanie i ulepszanie nadal trwa. Jeśli zamkniesz kartę, proces zostanie przerwany, a obraz się nie zmieni.',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: 'Inteligentne odszumianie',
+  denoiseKeepGrain: 'Zachowaj ziarno',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    'Usuwa szum ze zdjęć zrobionych przy słabym oświetleniu lub wysokim ISO. Drobne szczegóły mogą stracić ostrość, a opcja „Zachowaj ziarno” częściowo ją przywraca.',
+  denoiseWorking: 'Odszumianie… {done} z {total}',
+  denoiseProgress: 'Odszumianie… {done} z {total}, pozostało ok. {time}',
+  denoiseFailed: 'Inteligentne odszumianie nie działa na tym urządzeniu.',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
+    'Inteligentne odszumianie nadal trwa. Jeśli zamkniesz kartę, proces zostanie przerwany, a obraz się nie zmieni.',
+  colorizeTitle: 'Kolorowanie',
+  colorizeStrength: 'Intensywność kolorów',
   colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    'Nadaje kolory czarno-białemu zdjęciu. Kolory są dobierane w przybliżeniu, a mniejsza intensywność daje łagodniejsze barwy.',
+  colorizeFailed: 'Kolorowanie nie działa na tym urządzeniu.',
 } satisfies Record<keyof typeof en, string>

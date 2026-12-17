@@ -380,7 +380,7 @@ export default {
   'dialogs.applyRedactions.done': 'Začerněno oblastí: {count}.',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
-    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
+    'Tento soubor PDF je digitálně podepsaný. Odebráním metadat se přepíše celý soubor a jeho podpisy přestanou platit.',
   'dialogs.createId.title': 'Nové digitální ID',
   'dialogs.createId.body': 'Vytvořit certifikát s vlastním podpisem a uložit jej jako soubor .p12.',
   'dialogs.createId.name': 'Jméno',

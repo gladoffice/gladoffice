@@ -377,7 +377,7 @@ export default {
   'dialogs.applyRedactions.done': 'تم تطبيق {count} علامة حجب.',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
-    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
+    'ملف PDF هذا موقّع رقميًا. تؤدي إزالة بياناته الوصفية إلى إعادة كتابة الملف بالكامل، فتصبح توقيعاته غير صالحة.',
   'dialogs.createId.title': 'هوية رقمية جديدة',
   'dialogs.createId.body': 'أنشئ شهادة موقّعة ذاتيًا واحفظها كملف .p12.',
   'dialogs.createId.name': 'الاسم',

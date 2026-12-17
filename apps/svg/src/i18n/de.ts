@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': 'Aus SVG-Asset-Bibliothek einfügen',
 
   'mode.switch': 'Editor-Modus',
-  'mode.design': 'Gestaltung',
-  'mode.animate': 'Animation',
+  'mode.design': 'Gestaltungsmodus',
+  'mode.animate': 'Animationsmodus',
 
   'toolbar.label': 'Zeichenwerkzeuge',
   'tool.select': 'Auswahl',
@@ -810,12 +810,13 @@ export default {
     'Markierungen an Linienenden gehören nicht zum unterstützten Lottie-Funktionsumfang und wurden ausgelassen.',
   'shortcuts.regions': 'Zwischen der oberen Leiste und dem Editor wechseln',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
+  'mode.code': 'Codemodus',
+  'menu.view.codeMode': 'Codemodus',
   'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'code.apply': 'Anwenden',
+  'code.discard': 'Verwerfen',
+  'code.notApplied': 'Nicht angewendet',
+  'code.error': 'Nichts geändert: {error}',
+  'code.loadFailed':
+    'Der Code-Editor konnte nicht geladen werden. Öffne den Codemodus erneut, um es noch einmal zu versuchen.',
 } satisfies Record<EnglishKey, string>

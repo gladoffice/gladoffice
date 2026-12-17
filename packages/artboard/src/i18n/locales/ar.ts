@@ -292,10 +292,10 @@ export default {
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'شرائح قابلة للتحرير (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
-    'PowerPoint plays {count} animation effects as others or leaves them out',
-  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
-  'Picture|missing alt text': 'Picture',
-  '{count} more|missing alt text': '{count} more',
+    'عدد تأثيرات الحركة التي يستبدلها PowerPoint بتأثيرات أخرى أو يتخطاها: {count}',
+  'Pictures without alt text: {list}': 'صور بلا نص بديل: {list}',
+  'Picture|missing alt text': 'صورة',
+  '{count} more|missing alt text': 'والمزيد: {count}',
   '{count} elements could not be exported to PowerPoint':
     'تعذّر تصدير {count} من العناصر إلى PowerPoint',
   'Show or hide the page strip': 'إظهار شريط الصفحات أو إخفاؤه',
@@ -2993,10 +2993,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'اسحب العنصر لنقله، أو اضغط على Delete لحذفه.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D model|fly-through kind': 'كائن ثلاثي الأبعاد',
+  '3D model|fly-through kind': 'نموذج 3D',
   'Model|3D object': 'النموذج',
   'From a file|3D object': 'من ملف',
-  'Pick a file for the 3D model|3D object': 'اختر نموذجًا للكائن الثلاثي الأبعاد',
+  'Pick a file for the 3D model|3D object': 'اختر ملفًا لنموذج 3D',
   'Pose on this slide|3D object': 'وضعية الكائن في هذه الشريحة',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',
@@ -3348,7 +3348,7 @@ export default {
   'Zoom to a country or place': 'التكبير إلى بلد أو مكان',
   'The map reaches off the page; move or resize it':
     'يمتد جزء من الخريطة خارج الصفحة؛ حرّك الخريطة أو غيّر حجمها',
-  'The map already has {name}': 'The map already has {name}',
+  'The map already has {name}': 'الخريطة تتضمن {name} بالفعل',
   'No city or country called {name} in the map data':
-    'No city or country called {name} in the map data',
+    'لا توجد في بيانات الخريطة مدينة أو دولة باسم {name}',
 } satisfies Record<keyof typeof en, string>

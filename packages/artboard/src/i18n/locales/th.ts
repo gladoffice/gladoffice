@@ -291,10 +291,10 @@ export default {
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'สไลด์ที่แก้ไขได้ (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
-    'PowerPoint plays {count} animation effects as others or leaves them out',
-  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
-  'Picture|missing alt text': 'Picture',
-  '{count} more|missing alt text': '{count} more',
+    'PowerPoint จะแทนที่เอฟเฟกต์แอนิเมชัน {count} รายการด้วยเอฟเฟกต์อื่นหรือข้ามไป',
+  'Pictures without alt text: {list}': 'รูปภาพที่ไม่มีข้อความแสดงแทน: {list}',
+  'Picture|missing alt text': 'รูปภาพ',
+  '{count} more|missing alt text': 'อีก {count} รูป',
   '{count} elements could not be exported to PowerPoint':
     'ส่งออกองค์ประกอบ {count} รายการไปยัง PowerPoint ไม่ได้',
   'Show or hide the page strip': 'แสดงหรือซ่อนแถบหน้า',
@@ -2998,10 +2998,10 @@ export default {
   'Drag a piece onto the slide to place it.|platformer palette': 'ลากชิ้นส่วนไปวางบนสไลด์',
   'Drag to move it; Delete removes it.|platformer item': 'ลากเพื่อย้าย หรือกด Delete เพื่อลบ',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D model|fly-through kind': 'วัตถุ 3D',
+  '3D model|fly-through kind': 'โมเดล 3D',
   'Model|3D object': 'โมเดล',
   'From a file|3D object': 'จากไฟล์',
-  'Pick a file for the 3D model|3D object': 'เลือกโมเดลสำหรับวัตถุ 3D',
+  'Pick a file for the 3D model|3D object': 'เลือกไฟล์สำหรับโมเดล 3D',
   'Pose on this slide|3D object': 'ท่าจัดวางบนสไลด์นี้',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',
@@ -3355,7 +3355,7 @@ export default {
   'Zoom to a country or place': 'ซูมไปยังประเทศหรือสถานที่',
   'The map reaches off the page; move or resize it':
     'แผนที่บางส่วนเลยขอบหน้าออกไป ให้ย้ายหรือปรับขนาดแผนที่',
-  'The map already has {name}': 'The map already has {name}',
+  'The map already has {name}': 'แผนที่มี {name} อยู่แล้ว',
   'No city or country called {name} in the map data':
-    'No city or country called {name} in the map data',
+    'ไม่พบเมืองหรือประเทศชื่อ {name} ในข้อมูลแผนที่',
 } satisfies Record<keyof typeof en, string>

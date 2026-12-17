@@ -381,7 +381,7 @@ export default {
   'dialogs.applyRedactions.done': '{count} रिडैक्शन लागू किए गए.',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
-    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
+    'इस PDF पर डिजिटल हस्ताक्षर हैं। मेटाडेटा हटाने पर पूरी फ़ाइल दोबारा लिखी जाएगी, इसलिए इसके हस्ताक्षर मान्य नहीं रहेंगे।',
   'dialogs.createId.title': 'नई डिजिटल ID',
   'dialogs.createId.body': 'स्व-हस्ताक्षरित प्रमाणपत्र बनाएँ और उसे .p12 फ़ाइल के रूप में सहेजें.',
   'dialogs.createId.name': 'नाम',

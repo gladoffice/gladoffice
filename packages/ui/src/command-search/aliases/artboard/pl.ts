@@ -121,7 +121,7 @@ export default {
   'file.siteSettings':
     'ustawienia witryny, tytuł strony, opis, obraz podglądu, favicon, język, seo',
   'panel.status.fly-through':
-    'tryb sceny, ciągła scena, ruch kamery, scena za slajdami, obiekty 3D, droga w perspektywie, platformówka',
+    'ruch kamery, przelot kamery, model 3D, platformówka, droga w perspektywie, scena za slajdami, ciągła scena',
   'export.astro':
     'Astro, eksport do Astro, witryna statyczna, projekt strony internetowej, dla programistów',
 }

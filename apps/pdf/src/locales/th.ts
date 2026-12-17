@@ -379,7 +379,7 @@ export default {
   'dialogs.applyRedactions.done': 'ใช้การปกปิดข้อมูลแล้ว {count} รายการ',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
-    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
+    'PDF นี้มีลายเซ็นดิจิทัล การลบเมตาดาตาจะเขียนไฟล์ใหม่ทั้งไฟล์ ทำให้ลายเซ็นทั้งหมดใช้ไม่ได้อีกต่อไป',
   'dialogs.createId.title': 'ID ดิจิทัลใหม่',
   'dialogs.createId.body': 'สร้างใบรับรองที่ลงนามด้วยตนเองและบันทึกเป็นไฟล์ .p12',
   'dialogs.createId.name': 'ชื่อ',

@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': 'Vložit z knihovny grafiky SVG',
 
   'mode.switch': 'Režim editoru',
-  'mode.design': 'Návrh',
-  'mode.animate': 'Animace',
+  'mode.design': 'Režim návrhu',
+  'mode.animate': 'Režim animace',
 
   'toolbar.label': 'Kreslicí nástroje',
   'tool.select': 'Výběr',
@@ -790,12 +790,12 @@ export default {
     'Podporovaná část formátu Lottie neumí značky na koncích čar, proto byly vynechány.',
   'shortcuts.regions': 'Přepnout mezi horní lištou a editorem',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
-  'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'mode.code': 'Režim kódu',
+  'menu.view.codeMode': 'Režim kódu',
+  'code.region': 'Kód',
+  'code.apply': 'Použít',
+  'code.discard': 'Zahodit',
+  'code.notApplied': 'Nepoužito',
+  'code.error': 'Nic se nezměnilo: {error}',
+  'code.loadFailed': 'Editor kódu se nepodařilo načíst. Zkuste znovu otevřít režim kódu.',
 } satisfies Record<EnglishKey, string>

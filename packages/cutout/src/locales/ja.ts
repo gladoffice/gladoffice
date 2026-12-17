@@ -41,18 +41,18 @@ export default {
   retry: '再試行',
   upscaleCloseStops:
     'スマート拡大・補正を実行中です。タブを閉じると処理が止まり、画像は変更されません。',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: 'スマートノイズ除去',
+  denoiseKeepGrain: '粒状感を残す',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    '暗い場所や高いISO感度で撮影した写真のノイズを取り除きます。細部がぼやけることがありますが、「粒状感を残す」である程度復元できます。',
+  denoiseWorking: 'ノイズ除去中…{done}/{total}',
+  denoiseProgress: 'ノイズ除去中…{done}/{total}、残り約{time}',
+  denoiseFailed: 'この端末ではスマートノイズ除去を利用できません。',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
+    'スマートノイズ除去を実行中です。タブを閉じると処理が止まり、画像は変更されません。',
+  colorizeTitle: 'カラー化',
+  colorizeStrength: '色の強さ',
   colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    '白黒写真に色を付けます。色は推定によるもので、色の強さを下げると柔らかな色合いになります。',
+  colorizeFailed: 'この端末ではカラー化を利用できません。',
 } satisfies Record<keyof typeof en, string>

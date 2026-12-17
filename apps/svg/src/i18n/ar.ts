@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': 'إدراج من مكتبة موارد SVG',
 
   'mode.switch': 'وضع المحرر',
-  'mode.design': 'تصميم',
-  'mode.animate': 'تحريك',
+  'mode.design': 'وضع التصميم',
+  'mode.animate': 'وضع التحريك',
 
   'toolbar.label': 'أدوات الرسم',
   'tool.select': 'تحديد',
@@ -765,12 +765,12 @@ export default {
     'لا تدعم مجموعة ميزات Lottie المستخدمة هنا علامات أطراف الخطوط، لذا استُبعدت من التصدير.',
   'shortcuts.regions': 'التنقّل بين الشريط العلوي والمحرر',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
-  'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'mode.code': 'وضع الكود',
+  'menu.view.codeMode': 'وضع الكود',
+  'code.region': 'الكود',
+  'code.apply': 'تطبيق',
+  'code.discard': 'تجاهل التغييرات',
+  'code.notApplied': 'لم تُطبَّق التغييرات',
+  'code.error': 'لم يتغير شيء: {error}',
+  'code.loadFailed': 'تعذّر تحميل محرر الكود. افتح وضع الكود مجددًا لإعادة المحاولة.',
 } satisfies Record<EnglishKey, string>

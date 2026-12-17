@@ -41,18 +41,18 @@ export default {
   retry: 'Réessayer',
   upscaleCloseStops:
     'L’opération « Agrandissement et amélioration intelligents » est toujours en cours. Fermer l’onglet l’arrête et laisse l’image inchangée.',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: 'Débruitage intelligent',
+  denoiseKeepGrain: 'Conserver le grain',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    'Réduit le bruit des photos prises en faible lumière ou à haute sensibilité ISO. Les détails fins peuvent s’estomper ; l’option « Conserver le grain » en rétablit une partie.',
+  denoiseWorking: 'Débruitage… {done} sur {total}',
+  denoiseProgress: 'Débruitage… {done} sur {total}, encore environ {time}',
+  denoiseFailed: 'Le débruitage intelligent ne fonctionne pas sur cet appareil.',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
+    'Le débruitage intelligent est toujours en cours. Si vous fermez l’onglet, l’opération s’arrêtera et l’image restera inchangée.',
+  colorizeTitle: 'Coloriser',
+  colorizeStrength: 'Intensité des couleurs',
   colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    'Colorise une photo en noir et blanc. Les couleurs sont estimées ; réduisez l’intensité pour obtenir des tons plus doux.',
+  colorizeFailed: 'L’option « Coloriser » ne fonctionne pas sur cet appareil.',
 } satisfies Record<keyof typeof en, string>

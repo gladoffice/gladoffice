@@ -40,18 +40,18 @@ export default {
   retry: 'Zkusit znovu',
   upscaleCloseStops:
     'Chytré zvětšení a vylepšení ještě probíhá. Zavřením karty se zastaví a obrázek zůstane beze změny.',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: 'Chytré odšumění',
+  denoiseKeepGrain: 'Zachovat zrno',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    'Odstraňuje šum z fotek pořízených za slabého světla nebo při vysoké citlivosti ISO. Jemné detaily se mohou rozostřit, volba „Zachovat zrno“ jim část ostrosti vrátí.',
+  denoiseWorking: 'Odšumování… {done} z {total}',
+  denoiseProgress: 'Odšumování… {done} z {total}, zbývá asi {time}',
+  denoiseFailed: 'Chytré odšumění na tomto zařízení nefunguje.',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
+    'Chytré odšumění ještě probíhá. Zavřením karty se zastaví a obrázek zůstane beze změny.',
+  colorizeTitle: 'Kolorování',
+  colorizeStrength: 'Intenzita barev',
   colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    'Obarví černobílou fotografii. Barvy se odhadují a při nižší intenzitě budou jemnější.',
+  colorizeFailed: 'Kolorování na tomto zařízení nefunguje.',
 } satisfies Record<keyof typeof en, string>

@@ -389,7 +389,7 @@ export default {
   'dialogs.applyRedactions.done': '{count} Schwärzung(en) angewendet.',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
-    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
+    'Diese PDF-Datei ist digital signiert. Beim Entfernen der Metadaten wird die gesamte Datei neu geschrieben, wodurch die Signaturen ungültig werden.',
   'dialogs.createId.title': 'Neue digitale ID',
   'dialogs.createId.body':
     'Ein selbstsigniertes Zertifikat erstellen und als .p12-Datei speichern.',

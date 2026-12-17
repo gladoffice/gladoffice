@@ -383,7 +383,7 @@ export default {
   'dialogs.applyRedactions.done': 'Se aplicaron {count} censura(s).',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
-    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
+    'Este PDF tiene firma digital. Al quitar los metadatos, se reescribe todo el archivo y se invalidan sus firmas.',
   'dialogs.createId.title': 'Nuevo ID digital',
   'dialogs.createId.body': 'Crea un certificado autofirmado y guárdalo como archivo .p12.',
   'dialogs.createId.name': 'Nombre',

@@ -128,6 +128,6 @@ export default {
   'file.siteSettings':
     'pengaturan situs, judul situs, deskripsi halaman, gambar pratinjau, favicon, bahasa situs, SEO',
   'panel.status.fly-through':
-    'mode panggung, panggung berkelanjutan, latar slide, objek 3D, gerak kamera, jalur kedalaman, game platformer',
+    'gerak kamera, kamera terbang, model 3D, latar slide, jalan perspektif, game platformer',
   'export.astro': 'Astro, situs web statis, proyek web, kode sumber situs',
 }

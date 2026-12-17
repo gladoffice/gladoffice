@@ -41,18 +41,18 @@ export default {
   retry: 'Cuba lagi',
   upscaleCloseStops:
     'Pembesaran dan penambahbaikan pintar masih berjalan. Menutup tab akan menghentikan proses ini tanpa mengubah imej.',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: 'Pengurangan hingar pintar',
+  denoiseKeepGrain: 'Kekalkan butiran filem',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    'Mengurangkan hingar pada foto yang diambil dalam cahaya malap atau pada ISO tinggi. Perincian halus mungkin menjadi kabur; pilih “Kekalkan butiran filem” untuk memulihkan sebahagiannya.',
+  denoiseWorking: 'Mengurangkan hingar… {done} daripada {total}',
+  denoiseProgress: 'Mengurangkan hingar… {done} daripada {total}, baki kira-kira {time}',
+  denoiseFailed: 'Pengurangan hingar pintar tidak berfungsi pada peranti ini.',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
+    'Pengurangan hingar pintar masih berjalan. Menutup tab akan menghentikan proses ini tanpa mengubah imej.',
+  colorizeTitle: 'Warnakan',
+  colorizeStrength: 'Keamatan warna',
   colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    'Mewarnakan foto hitam putih. Warna yang digunakan hanyalah anggaran; kurangkan keamatan untuk mendapatkan warna yang lebih lembut.',
+  colorizeFailed: 'Ciri Warnakan tidak berfungsi pada peranti ini.',
 } satisfies Record<keyof typeof en, string>

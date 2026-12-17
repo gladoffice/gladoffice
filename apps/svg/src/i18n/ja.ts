@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': 'SVG素材ライブラリから挿入',
 
   'mode.switch': 'エディターモード',
-  'mode.design': 'デザイン',
-  'mode.animate': 'アニメーション',
+  'mode.design': 'デザインモード',
+  'mode.animate': 'アニメーションモード',
 
   'toolbar.label': '描画ツール',
   'tool.select': '選択',
@@ -783,12 +783,13 @@ export default {
     'このLottie書き出し機能は線端のマーカーに対応していないため、省略しました。',
   'shortcuts.regions': '上部バーとエディターの間でフォーカスを移動',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
-  'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'mode.code': 'コードモード',
+  'menu.view.codeMode': 'コードモード',
+  'code.region': 'コード',
+  'code.apply': '適用',
+  'code.discard': '破棄',
+  'code.notApplied': '未適用',
+  'code.error': '変更されていません：{error}',
+  'code.loadFailed':
+    'コードエディターを読み込めませんでした。コードモードを開き直して、もう一度お試しください。',
 } satisfies Record<EnglishKey, string>

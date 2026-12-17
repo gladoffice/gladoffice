@@ -376,7 +376,7 @@ export default {
   'dialogs.applyRedactions.done': '{count} השחרות הוחלו.',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
-    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
+    'קובץ PDF זה חתום בחתימה דיגיטלית. הסרת המטא-נתונים תגרום לכתיבה מחדש של הקובץ כולו, ולכן החתימות לא יהיו תקפות עוד.',
   'dialogs.createId.title': 'זהות דיגיטלית חדשה',
   'dialogs.createId.body': 'צור אישור בחתימה עצמית ושמור אותו כקובץ .p12.',
   'dialogs.createId.name': 'שם',

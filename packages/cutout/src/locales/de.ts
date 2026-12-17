@@ -42,18 +42,18 @@ export default {
   retry: 'Erneut versuchen',
   upscaleCloseStops:
     '„Intelligent vergrößern und verbessern“ läuft noch. Wenn du den Tab schließt, wird der Vorgang abgebrochen und das Bild bleibt unverändert.',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: 'Intelligent entrauschen',
+  denoiseKeepGrain: 'Körnung beibehalten',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    'Entfernt Bildrauschen bei Aufnahmen mit wenig Licht oder hohem ISO-Wert. Feine Details können weicher wirken; mit „Körnung beibehalten“ bleiben sie teilweise erhalten.',
+  denoiseWorking: 'Wird entrauscht… {done} von {total}',
+  denoiseProgress: 'Wird entrauscht… {done} von {total}, noch etwa {time}',
+  denoiseFailed: '„Intelligent entrauschen“ funktioniert auf diesem Gerät nicht.',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
+    '„Intelligent entrauschen“ läuft noch. Wenn du den Tab schließt, wird der Vorgang abgebrochen und das Bild bleibt unverändert.',
+  colorizeTitle: 'Kolorieren',
+  colorizeStrength: 'Farbintensität',
   colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    'Färbt ein Schwarz-Weiß-Foto ein. Die Farben werden geschätzt und wirken bei geringerer Intensität sanfter.',
+  colorizeFailed: '„Kolorieren“ funktioniert auf diesem Gerät nicht.',
 } satisfies Record<keyof typeof en, string>
