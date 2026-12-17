@@ -721,8 +721,6 @@ export function patchWorksheetRangeInner(
   worksheet.getRange(range.startRow, range.startColumn, rows, columns).setValues(matrix)
 }
 
-/// Journals every cell of a just-reordered (sorted) range straight from the
-/// model, so the save writes the on-screen result.
 /// Bounds of a Univer cell matrix (`{row: {col: cell}}`), for move-range
 /// mutations that omit explicit from/to ranges.
 export function matrixBounds(value: unknown): IRange | null {
@@ -747,6 +745,13 @@ export function matrixBounds(value: unknown): IRange | null {
   return { startRow, endRow, startColumn, endColumn }
 }
 
+// Bounds the transient set-range payloads; the cell matrix and the journal
+// still hold the whole range.
+const SNAPSHOT_BATCH_CELLS = 200_000
+
+/// Journals every cell of a just-reordered (sorted) range straight from the
+/// model, so the save writes the on-screen result. Every size is journaled,
+/// or the save would write the range unsorted while the screen shows it sorted.
 export function journalRangeSnapshot(
   runtime: UniverRuntime,
   state: LazyWorkbookState,
@@ -759,7 +764,7 @@ export function journalRangeSnapshot(
   if (!workbook || !worksheet) return
   const rows = range.endRow - range.startRow + 1
   const columns = range.endColumn - range.startColumn + 1
-  if (rows <= 0 || columns <= 0 || rows * columns > 200_000) return
+  if (rows <= 0 || columns <= 0) return
   const cellDatas = worksheet
     .getRange(range.startRow, range.startColumn, rows, columns)
     .getCellDatas()
@@ -770,61 +775,61 @@ export function journalRangeSnapshot(
   for (const [target, source] of Object.entries(order ?? {})) {
     priorRowOf.set(Number(source), Number(target))
   }
-  const resets: Record<number, Record<number, { s: null }>> = {}
-  const cellValue: Record<number, Record<number, unknown>> = {}
-  for (let rowOffset = 0; rowOffset < rows; rowOffset += 1) {
-    const row = range.startRow + rowOffset
-    const rowValues: Record<number, unknown> = {}
-    for (let columnOffset = 0; columnOffset < columns; columnOffset += 1) {
-      const column = range.startColumn + columnOffset
-      const cell = cellDatas[rowOffset]?.[columnOffset]
-      // Interned style ids mean nothing to the file; the pool resolves them
-      // (and object styles) to the full style the sorted cell carries.
-      const style = cell?.s ? (styles.getStyleByCell(cell) ?? undefined) : undefined
-      const priorRow = order ? (priorRowOf.get(row) ?? row) : row
-      const priorCell = cellDatas[priorRow - range.startRow]?.[columnOffset]
-      // Without an order every cell counts as moved (move-range targets).
-      const styleMoved = order === undefined || !sameStyleRef(cell?.s, priorCell?.s)
-      const hasContent =
-        cell !== null &&
-        cell !== undefined &&
-        ('v' in cell ||
-          (typeof cell.f === 'string' && cell.f.length > 0) ||
-          (typeof cell.si === 'string' && cell.si.length > 0) ||
-          cell.p !== undefined ||
-          style !== undefined)
-      if (!hasContent) {
-        rowValues[column] = null
-        continue
+  const resolveSharedFormula = sharedFormulaResolverFor(runtime, sheetId)
+  const batchRows = Math.max(1, Math.floor(SNAPSHOT_BATCH_CELLS / columns))
+  for (let batchStart = 0; batchStart < rows; batchStart += batchRows) {
+    const batchEnd = Math.min(rows, batchStart + batchRows)
+    const resets: Record<number, Record<number, { s: null }>> = {}
+    const cellValue: Record<number, Record<number, unknown>> = {}
+    for (let rowOffset = batchStart; rowOffset < batchEnd; rowOffset += 1) {
+      const row = range.startRow + rowOffset
+      const rowValues: Record<number, unknown> = {}
+      for (let columnOffset = 0; columnOffset < columns; columnOffset += 1) {
+        const column = range.startColumn + columnOffset
+        const cell = cellDatas[rowOffset]?.[columnOffset]
+        // Interned style ids mean nothing to the file; the pool resolves them
+        // (and object styles) to the full style the sorted cell carries.
+        const style = cell?.s ? (styles.getStyleByCell(cell) ?? undefined) : undefined
+        const priorRow = order ? (priorRowOf.get(row) ?? row) : row
+        const priorCell = cellDatas[priorRow - range.startRow]?.[columnOffset]
+        // Without an order every cell counts as moved (move-range targets).
+        const styleMoved = order === undefined || !sameStyleRef(cell?.s, priorCell?.s)
+        const hasContent =
+          cell !== null &&
+          cell !== undefined &&
+          ('v' in cell ||
+            (typeof cell.f === 'string' && cell.f.length > 0) ||
+            (typeof cell.si === 'string' && cell.si.length > 0) ||
+            cell.p !== undefined ||
+            style !== undefined)
+        if (!hasContent) {
+          rowValues[column] = null
+          continue
+        }
+        // A moved cell replaces the target's formatting wholesale: reset
+        // first so the fill that used to live there does not linger.
+        if (styleMoved) (resets[row] ??= {})[column] = { s: null }
+        const styleOut = styleMoved
+          ? style
+          : typeof cell.s === 'object' && cell.s !== null
+            ? cell.s
+            : undefined
+        rowValues[column] = {
+          ...('v' in cell ? { v: cell.v } : {}),
+          ...(cell.t != null ? { t: cell.t } : {}),
+          ...(typeof cell.f === 'string' && cell.f.length > 0 ? { f: cell.f } : {}),
+          // shared-formula followers carry si without f; the journal's
+          // resolver materializes the real formula from the group master
+          ...(typeof cell.si === 'string' && cell.si.length > 0 ? { si: cell.si } : {}),
+          ...(cell.p !== undefined ? { p: cell.p } : {}),
+          ...(styleOut !== undefined ? { s: styleOut } : {}),
+        }
       }
-      // A moved cell replaces the target's formatting wholesale: reset
-      // first so the fill that used to live there does not linger.
-      if (styleMoved) (resets[row] ??= {})[column] = { s: null }
-      const styleOut = styleMoved
-        ? style
-        : typeof cell.s === 'object' && cell.s !== null
-          ? cell.s
-          : undefined
-      rowValues[column] = {
-        ...('v' in cell ? { v: cell.v } : {}),
-        ...(cell.t != null ? { t: cell.t } : {}),
-        ...(typeof cell.f === 'string' && cell.f.length > 0 ? { f: cell.f } : {}),
-        // shared-formula followers carry si without f; the journal's
-        // resolver materializes the real formula from the group master
-        ...(typeof cell.si === 'string' && cell.si.length > 0 ? { si: cell.si } : {}),
-        ...(cell.p !== undefined ? { p: cell.p } : {}),
-        ...(styleOut !== undefined ? { s: styleOut } : {}),
-      }
+      cellValue[row] = rowValues
     }
-    cellValue[row] = rowValues
+    recordSetRangeValues(state.editJournal, sheetId, resets)
+    recordSetRangeValues(state.editJournal, sheetId, cellValue, resolveSharedFormula)
   }
-  recordSetRangeValues(state.editJournal, sheetId, resets)
-  recordSetRangeValues(
-    state.editJournal,
-    sheetId,
-    cellValue,
-    sharedFormulaResolverFor(runtime, sheetId),
-  )
 }
 
 function sameStyleRef(left: unknown, right: unknown): boolean {

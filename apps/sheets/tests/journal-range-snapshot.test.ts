@@ -99,4 +99,35 @@ describe('journalRangeSnapshot', () => {
     })
     expect(entries[1]).toMatchObject({ value: 'b', styleReset: true })
   })
+
+  it('journals a sorted range of any size so the save keeps the order', () => {
+    // 21,000 rows x 10 columns: over the 200,000 cells one batch holds
+    const rows = 21_000
+    const columns = 10
+    const cells = Array.from({ length: rows }, (_, row) =>
+      Array.from({ length: columns }, (_, column): { v: unknown; s?: unknown } => ({
+        v: rows - row + column,
+      })),
+    )
+    // its prior row (499) lies in the first batch, this row in the second
+    cells[20_500]![0] = { v: 1, s: 'red' }
+    const order: Record<number, number> = {}
+    for (let row = 0; row < rows; row += 1) order[row] = rows - 1 - row
+    const journal = createEditJournal()
+    journalRangeSnapshot(
+      fakeRuntime(cells),
+      { editJournal: journal } as LazyWorkbookState,
+      'sheet-1',
+      { startRow: 0, endRow: rows - 1, startColumn: 0, endColumn: columns - 1 },
+      order,
+    )
+    const entries = journal.cells.get('sheet-1')!
+    expect(entries.size).toBe(rows * columns)
+    expect(entries.get('0:0')).toMatchObject({ value: rows })
+    expect(entries.get(`${rows - 1}:${columns - 1}`)).toMatchObject({ value: columns })
+    expect(entries.get('20500:0')).toMatchObject({
+      styleReset: true,
+      style: { fillColor: '#FF0000' },
+    })
+  })
 })
