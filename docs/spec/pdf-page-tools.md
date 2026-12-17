@@ -78,6 +78,24 @@ AcroForm field tree. It does not promise editable result fields. The dialog
 explains this boundary; the source retains its editable fields and exact bytes.
 Hidden and non-viewable fields do not become visible page content.
 
+## Form fields on duplicated pages
+
+Duplicate (`duplicatePages`, also `pdf_pages_duplicate`) gives the copies their own
+fields: each field on a copied page gets an independent copy named after the original
+with the first free `_2`, `_3`… suffix (`Customer` → `Customer_2`, `address.city` →
+`address.city_2`), with the original's value, so filling the copy never changes the
+original (owner decision pending, 2026-12-17; before, PDFium's copy still pointed at the
+original field without being one of its widgets, so the two showed one value but drew
+different text, and Flatten baked in whichever each widget drew). The widgets of one
+field on the copied pages, such as a radio group's buttons, stay one field. The new
+fields join the original's parent field, or the form's top level. The fields are
+separated at the next full save (`PdfDocument.save`), so the command line reopens the
+document after a duplicate before the batch goes on. On a signed document (saved as an
+incremental update so the signatures stay valid) and on an encrypted one (a copied field's
+strings are encrypted for its own object) the copies keep sharing the original's name.
+
+- `PDF Duplicate gives the copied form fields their own names and values`
+
 ## Form fields in extracted pages
 
 Extract and Split (`extractPageRanges`, also `pdf_pages_extract` and `pdf_pages_split`)

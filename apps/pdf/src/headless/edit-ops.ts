@@ -28,6 +28,7 @@ import { createGridSplit } from '../engine/pdfdoc/page-tools-grid';
 import { createNup } from '../engine/pdfdoc/page-tools-nup';
 import { scalePagesToPaper } from '../engine/pdfdoc/page-tools-size';
 import { duplicatePages, insertBlankPages } from '../engine/pdfium/pages';
+import { PdfDocument } from '../engine/pdfium/document';
 import type { PdfApplyEnv, PdfOutputFile, PdfApplyState } from './apply';
 import type { PdfHeadlessOp, PdfOpGroup } from './catalog';
 import { Rejected, plural } from './rejected';
@@ -282,6 +283,9 @@ export async function runPageTool(
       return `inserted ${plural(operation.count, 'blank page')} before page ${operation.index + 1}`;
     case 'duplicate':
       await duplicatePages(doc, operation.indices);
+      // the copied fields become fields of their own only in the saved bytes
+      state.doc = await PdfDocument.open(saveDocument(doc), env.password);
+      doc.dispose();
       state.edited = true;
       return `duplicated ${plural(operation.indices.length, 'page')}`;
     case 'resize':

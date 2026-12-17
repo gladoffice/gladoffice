@@ -1,9 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { applyPdfOps } from '@/headless/apply';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { createField, FIELD, readFields, setFieldValue } from '@/engine/pdfium/forms';
+import { createField, FIELD, flattenForms, readFields, setFieldValue } from '@/engine/pdfium/forms';
 import { ANNOT, createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
-import { extractPageRanges, extractPages, insertBlankPage } from '@/engine/pdfium/pages';
+import {
+  duplicatePages,
+  extractPageRanges,
+  extractPages,
+  insertBlankPage,
+} from '@/engine/pdfium/pages';
+import { extractPageText } from '@/engine/pdfium/text';
 import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { makeFixture } from './helpers/fixtures';
 
@@ -41,6 +49,60 @@ async function twoPageForm(): Promise<PdfDocument> {
 
 const summary = (doc: PdfDocument, page: number) =>
   readFields(doc, page).map((f) => [f.name, f.type, f.checked ?? f.value]);
+
+it('PDF Duplicate gives the copied form fields their own names and values', async () => {
+  let doc = await twoPageForm();
+  try {
+    await duplicatePages(doc, [0]);
+    doc = await reopen(doc);
+    expect(summary(doc, 1)).toEqual([
+      ['Customer_2', FIELD.TEXTFIELD, 'Alice'],
+      ['Agree_2', FIELD.CHECKBOX, true],
+    ]);
+    setFieldValue(doc, 1, 0, 'Bob');
+    setFieldValue(doc, 1, 1, false);
+    doc = await reopen(doc);
+    expect(summary(doc, 0)).toEqual([
+      ['Customer', FIELD.TEXTFIELD, 'Alice'],
+      ['Agree', FIELD.CHECKBOX, true],
+    ]);
+    expect(summary(doc, 1)).toEqual([
+      ['Customer_2', FIELD.TEXTFIELD, 'Bob'],
+      ['Agree_2', FIELD.CHECKBOX, false],
+    ]);
+    await duplicatePages(doc, [0]);
+    doc = await reopen(doc);
+    expect(readFields(doc, 1).map((f) => f.name)).toEqual(['Customer_3', 'Agree_3']);
+    await flattenForms(doc);
+    doc = await reopen(doc);
+    expect(extractPageText(doc, 0)).toContain('Alice');
+    expect(extractPageText(doc, 2)).toContain('Bob');
+  } finally {
+    doc.dispose();
+  }
+});
+
+it('pdf apply fills a duplicated form page apart from the original in one batch', async () => {
+  const source = await twoPageForm();
+  const bytes = source.save();
+  source.dispose();
+  const result = await applyPdfOps(
+    bytes,
+    [
+      { op: 'pdf_pages_duplicate', pages: [1] },
+      { op: 'pdf_fields_set', page: 2, fieldIndex: 0, name: 'Customer_2', value: 'Bob' },
+    ],
+    { readFile: readFileSync, fileName: 'form.pdf' },
+  );
+  if (!result.ok) throw new Error(JSON.stringify(result.failure));
+  const doc = await PdfDocument.open(result.bytes!);
+  try {
+    expect(readFields(doc, 0)[0]!.value).toBe('Alice');
+    expect(readFields(doc, 1)[0]!.value).toBe('Bob');
+  } finally {
+    doc.dispose();
+  }
+});
 
 it('PDF Extract keeps the form fields of the extracted pages fillable', async () => {
   const source = await twoPageForm();

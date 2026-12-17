@@ -4,8 +4,8 @@ import { closeXrefGaps } from './xref';
 import { PdfError } from '../errors';
 import { PdfDocument } from './document';
 import { readF32, withAlloc, writeI32 } from './memory';
-import { assertCopyAllowed } from './security';
-import { readFields } from './forms';
+import { assertCopyAllowed, isEncrypted } from './security';
+import { allFields, readFields } from './forms';
 import { readCanonicalPdf, type CanonicalPdf } from '../pdfdoc/compact';
 import { withCopiedFields } from '../pdfdoc/form-copy';
 
@@ -134,10 +134,40 @@ export function insertBlankPages(
   for (let k = 0; k < count; k++) insertBlankPage(doc, index + k, size);
 }
 
-/** Copy pages right after the last of them, keeping their order. */
-export function duplicatePages(doc: PdfDocument, indices: number[]): Promise<number> {
+/**
+ * Copy pages right after the last of them, keeping their order. Each copied field becomes
+ * a field of its own, `name_2` (pdf-page-tools.md, Form fields on duplicated pages).
+ */
+export async function duplicatePages(doc: PdfDocument, indices: number[]): Promise<number> {
   const sorted = [...indices].sort((a, b) => a - b);
-  return importPages(doc, doc, sorted[sorted.length - 1]! + 1, sorted);
+  const at = sorted[sorted.length - 1]! + 1;
+  if (!hasForm(doc) || isEncrypted(doc)) return importPages(doc, doc, at, sorted);
+  const taken = new Set(allFields(doc).map(({ field }) => field.name));
+  const count = await importPages(doc, doc, at, sorted);
+  const renamed = new Map<string, string>();
+  const names = new Map<number, string>();
+  sorted.forEach((index, k) => {
+    const page = doc.page(at + k);
+    for (const field of readFields(doc, index)) {
+      if (!field.name) continue;
+      let name = renamed.get(field.name);
+      if (name === undefined) {
+        let n = 2;
+        while (taken.has(`${field.name}_${n}`)) n++;
+        taken.add(`${field.name}_${n}`);
+        name = `${field.name.slice(field.name.lastIndexOf('.') + 1)}_${n}`;
+        renamed.set(field.name, name);
+      }
+      const annot = doc.m.FPDFPage_GetAnnot(page, field.index);
+      try {
+        names.set(doc.m.EPDFAnnot_GetObjectNumber(annot), name);
+      } finally {
+        doc.m.FPDFPage_CloseAnnot(annot);
+      }
+    }
+  });
+  doc.separateCopiedFields(names);
+  return count;
 }
 
 /** Replace `indices` (in the current document) with pages from `source`. */
