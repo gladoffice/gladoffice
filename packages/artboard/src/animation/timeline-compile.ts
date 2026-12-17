@@ -333,9 +333,11 @@ export function compileEffect(
       return effect.curve
         ? { kf: filled(kf, segment), curve: css, ease: 'linear' }
         : { kf: filled(kf, segment), ease: css }
+    const samples = sampled((q) => frameAt(kf, q, segment, whole))
+    if (fps) return { kf: samples, ease: 'steps(1,end)' }
     return {
-      kf: sampled((q) => frameAt(kf, q, segment, whole)),
-      ease: fps ? 'steps(1,end)' : 'linear',
+      kf: keepCuts(kf, samples, whole ?? ((q) => q), (p) => frameAt(kf, p, segment)),
+      ease: 'linear',
     }
   }
   // a shape's stroke draws by its length on the page (StepPart.len); a line without end caps
@@ -388,6 +390,44 @@ export function compileEffect(
   // a material mask shows one whole sprite frame at a time
   if (out.mask && out.kf) out.ease = 'steps(1,end)'
   return out
+}
+
+/**
+ * `samples` with each cut of `kf` (two keyframes at one offset: a path's jump between its
+ * pieces) that the run's progress `at` passes between two samples put back as a pair of
+ * keyframes where it passes, so the linear blend between samples never slides across the
+ * gap (editors/design-slide-tools.md, Motion paths)
+ */
+function keepCuts(
+  kf: MotionKeyframe[],
+  samples: MotionKeyframe[],
+  at: (o: number) => number,
+  value: (p: number) => MotionFrame,
+): MotionKeyframe[] {
+  const cuts = kf.flatMap((f, j) => (j && kf[j - 1]!.o === f.o ? [j] : []))
+  if (!cuts.length) return samples
+  const side = ({ o: _, ...rest }: MotionKeyframe) => rest
+  return samples.flatMap((s, i) => {
+    const next = samples[i + 1]
+    if (!next) return [s]
+    const added = cuts.flatMap((j) => {
+      const c = kf[j]!.o
+      // at the cut's offset a keyframe list shows the next piece
+      const past = (o: number) => at(o) >= c
+      if (past(s.o) === past(next.o)) return []
+      let lo = s.o
+      let hi = next.o
+      for (let k = 0; k < 30; k++) {
+        const mid = (lo + hi) / 2
+        if (past(mid) === past(s.o)) lo = mid
+        else hi = mid
+      }
+      const end = { o: hi, ...value(c), ...side(kf[j - 1]!) }
+      const start = { o: hi, ...value(c), ...side(kf[j]!) }
+      return past(s.o) ? [start, end] : [end, start]
+    })
+    return [s, ...added.sort((a, b) => a.o - b.o)]
+  })
 }
 
 /**

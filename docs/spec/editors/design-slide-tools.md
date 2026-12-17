@@ -53,12 +53,15 @@ it`, `leaving with Esc in the page asks about the timings once`.
   Web Animations and the sampler (player, HTML export, video) play with no frame between,
   and an `orient` heading is each piece's own on its side of the cut (`pathFrames`,
   animation/effects/path.ts; Route draw's follower rides the same frames). PowerPoint keeps
-  the path's move (`M`) between the pieces.
+  the path's move (`M`) between the pieces. An easing CSS cannot write (a spring, elastic)
+  plays as keyframes sampled 60 times a second; each cut the eased run passes between two
+  samples is kept there as its own pair of keyframes, so it stays a cut, never a slide.
 - **PowerPoint:** `motionPath` effects (`<p:animMotion path>`, fractions of the slide)
   import and export as paths, so they no longer send a deck to compatibility mode.
 - **Acceptance:** `a motion path plays along its path and stays at its end`,
   `motion paths round-trip through PowerPoint`, `a path of two pieces jumps between them
-with no frame between` (`animation/effects/keyframes-extras.test.ts`).
+with no frame between`, `a path of two pieces eased as CSS cannot still jumps between them`
+  (`animation/effects/keyframes-extras.test.ts`).
 
 ### By Paragraph builds (Slides P3)
 

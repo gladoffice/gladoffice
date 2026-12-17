@@ -793,6 +793,27 @@ describe('every kind', () => {
     expect((await cleanPicture('b.gif', cut, 'gif', 'image/gif')).after).toEqual(cut)
   })
 
+  it('TIFF metadata is blanked in place, the picture and its other tags stay', async () => {
+    const tiff = tiffWith(true)
+    const { items, after } = await cleanPicture('scan.tif', tiff, 'tif', 'image/tiff')
+    expect(items).toContain('word/media/scan.tif: XMP, Exif')
+    expect(latin(after)).not.toContain('Jane Doe')
+    // no offset moves: the directory keeps the plain picture's entries and next offset, and
+    // the dropped entries and everything they pointed at are zeros
+    expect(after.length).toBe(tiff.length)
+    const plain = tiffWith(false)
+    expect(after.subarray(0, 8)).toEqual(tiff.subarray(0, 8))
+    expect(after.subarray(8, plain.length)).toEqual(plain.subarray(8))
+    expect(after.subarray(plain.length).every((v) => v === 0)).toBe(true)
+    const named = (items: string[]) => items.filter((i) => i.includes('.tif'))
+    expect(named((await cleanPicture('scan.tif', after, 'tif', 'image/tiff')).items)).toEqual([])
+    // a TIFF whose tag points past its end is left as it is
+    const cut = tiff.subarray(0, -1)
+    const left = await cleanPicture('cut.tif', cut, 'tif', 'image/tiff')
+    expect(named(left.items)).toEqual([])
+    expect(left.after).toEqual(cut)
+  })
+
   it('a UTF-16 part is read and written back as UTF-8', async () => {
     const core = `<?xml version="1.0" encoding="UTF-16" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Plan</dc:title><dc:creator>Utf Sixteen</dc:creator><cp:revision>2</cp:revision></cp:coreProperties>`
     const utf16 = new Uint8Array(2 + core.length * 2)
@@ -870,6 +891,34 @@ function webpWith(...extra: [type: string, data: string][]): Uint8Array {
     ...extra.map(([type, data]) => chunk(type, strToU8(data))),
   )
   return join('RIFF', u32le(body.length), body)
+}
+
+/**
+ * A 1 x 1 grey TIFF, little-endian, its pixel before its directory; with an XMP packet and an
+ * Exif directory naming the camera's owner after it when asked.
+ */
+function tiffWith(meta: boolean): Uint8Array {
+  const u16le = (n: number) => [n & 255, n >> 8]
+  const entry = (tag: number, type: number, count: number, value: number) =>
+    join(u16le(tag), u16le(type), u32le(count), u32le(value))
+  const xmp = '<x:xmpmeta>Jane Doe</x:xmpmeta>'
+  const owner = 'Jane Doe\0'
+  const count = meta ? 11 : 9
+  const xmpAt = 10 + 2 + 12 * count + 4
+  const exifAt = xmpAt + xmp.length
+  return join(
+    'II',
+    u16le(42),
+    u32le(10),
+    [0x80, 0],
+    u16le(count),
+    ...[256, 257, 258, 259, 262, 273, 277, 278, 279].map((tag) =>
+      tag === 273 ? entry(tag, 4, 1, 8) : entry(tag, 3, 1, tag === 258 ? 8 : 1),
+    ),
+    meta ? join(entry(700, 1, xmp.length, xmpAt), entry(34665, 4, 1, exifAt)) : [],
+    u32le(0),
+    meta ? join(xmp, u16le(1), entry(42032, 2, owner.length, exifAt + 18), u32le(0), owner) : [],
+  )
 }
 
 /** A 1 x 1 GIF that loops (NETSCAPE2.0), with a comment and an XMP block when asked. */

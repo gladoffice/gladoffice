@@ -2,6 +2,7 @@
 // `inspect` and `clean` (docs/spec/office-hidden-data.md, Acceptance).
 import { copyFileSync, readFileSync, renameSync, writeFileSync, openSync, readSync } from 'node:fs'
 import { join } from 'node:path'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
 import { PACKAGE_LIMITS } from '../src/limits'
 import { readCentralDirectory } from '@gladoffice/zip-gate'
@@ -104,6 +105,32 @@ describe('gladoffice inspect and clean', () => {
       expect(r.json(), remove).toMatchObject({ code: 'invalid_argument' })
     }
     expect(readFileSync(path).equals(before)).toBe(true)
+  })
+
+  it("inspect names a TIFF picture's XMP and clean blanks it", async () => {
+    // a little-endian TIFF whose one directory entry is an XMP packet (tag 700) after it
+    const xmp = strToU8('<x:xmpmeta>Jane Doe</x:xmpmeta>')
+    const tiff = new Uint8Array(26 + xmp.length)
+    const view = new DataView(tiff.buffer)
+    tiff.set(strToU8('II'))
+    view.setUint16(2, 42, true)
+    view.setUint32(4, 8, true)
+    view.setUint16(8, 1, true)
+    view.setUint16(10, 700, true)
+    view.setUint16(12, 1, true)
+    view.setUint32(14, xmp.length, true)
+    view.setUint32(18, 26, true)
+    tiff.set(xmp, 26)
+    const path = copy('hidden-data.docx')
+    writeFileSync(path, zipSync({ ...unzipSync(readFileSync(path)), 'word/media/scan.tif': tiff }))
+    const found = (await run(['inspect', path, '--json'])).json().detail.categories
+    expect(found.find((c: { id: string }) => c.id === 'picture-metadata').items).toContain(
+      'word/media/scan.tif: XMP',
+    )
+    expect((await run(['clean', path, '--remove', 'picture-metadata'])).code).toBe(0)
+    const after = unzipSync(readFileSync(path))['word/media/scan.tif']!
+    expect(after.length).toBe(tiff.length)
+    expect(strFromU8(after, true)).not.toContain('Jane Doe')
   })
 })
 

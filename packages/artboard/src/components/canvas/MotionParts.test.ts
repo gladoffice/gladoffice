@@ -2,10 +2,22 @@
 // @vitest-environment jsdom
 // What an element's effects add to it (docs/spec/motion.md, 9.7, Parts).
 import { flushSync, mount, unmount } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ElementAnimation, ImageElement } from '../../types'
 import { createImage } from '../../utils/factory'
 import MotionParts from './MotionParts.svelte'
+
+// jsdom has no WebGL to draw a shader's still frame: a stand-in picture
+vi.mock('../../animation/shader-still', async (load) => {
+  const real = await load<typeof import('../../animation/shader-still')>()
+  return {
+    ...real,
+    shaderLook: (el: Parameters<typeof real.shaderLook>[0]) => {
+      const look = real.shaderLook(el)
+      return look && { ...look, still: 'data:image/jpeg;base64,' }
+    },
+  }
+})
 
 const apps: ReturnType<typeof mount>[] = []
 afterEach(() => {
@@ -102,6 +114,35 @@ describe('a route of several pieces', () => {
     expect(piece.closest('mask')).not.toBeNull()
     expect(one.querySelector('[data-motion-part="piece-1"]')).toBeNull()
     expect(one.querySelector('[data-shape-d]')!.getAttribute('stroke')).toBe('none')
+  })
+
+  it("an outline drawn by pieces lies over a shader's still frame", async () => {
+    const { default: ShapeBody } = await import('./ShapeBody.svelte')
+    const { createShape } = await import('../../utils/factory')
+    const base = {
+      ...createShape({ x: 0, y: 0, width: 1000, height: 100 }),
+      stroke: '#000',
+      strokeWidth: 4,
+      path: 'M0 50L50 50M60 50L100 50',
+      animation: fx('route-draw'),
+      animations: [{ ...fx('shader-bg', 'loop'), order: 1 }],
+    }
+    for (const el of [base, { ...base, strokeStyle: 'dashed' as const, path: 'M0 50L100 50' }]) {
+      const target = document.body.appendChild(document.createElement('div'))
+      apps.push(mount(ShapeBody, { target, props: { el } }))
+      flushSync()
+      const still = target.querySelector('[data-shader-still]')!
+      expect(still).not.toBeNull()
+      // the visible stroke: the pieces themselves, or the dashed outline under their mask
+      const strokes = [...target.querySelectorAll('path[stroke]:not([data-shape-d])')].filter(
+        (p) => p.getAttribute('stroke') !== 'none' && !p.closest('mask'),
+      )
+      expect(strokes.length, el.path).toBeGreaterThan(0)
+      for (const s of strokes)
+        expect(still.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING, el.path).toBe(
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        )
+    }
   })
 })
 
