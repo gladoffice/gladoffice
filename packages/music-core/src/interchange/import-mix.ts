@@ -45,15 +45,17 @@ const NAMED: [Family, RegExp][] = [
   ['viola', /\b(viola|vla|vle|bratsche)\b/],
   ['violin', /\b(violin[eoi]?|violon|vln|vn|vl|geige)\b/],
 ]
-const VOICE =
+export const VOICE =
   /\b(voice|vocals?|soprano|sopran|mezzo|alto|contralto|tenor|tenore|baritone?|bariton|bass voice|singer|choir|chorus|coro|chor|canto|stimme|voix)\b/
+
+export const plainName = (name: string) => name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 /** A unit's family: its name first (bowed strings, voices), then its preset. */
 function familyOf(unit: MixUnit): Family {
   const preset = unit.tracks[0]!.instrument.preset
   const group = presetGroup(preset)
   if (group === 'percussion') return 'percussion'
-  const name = unit.name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+  const name = plainName(unit.name)
   for (const [family, pattern] of NAMED) if (pattern.test(name)) return family
   if (preset === 'violin' || preset === 'fiddle' || preset === 'stringSection') return 'violin'
   if (preset === 'viola') return 'viola'

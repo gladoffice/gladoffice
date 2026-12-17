@@ -169,7 +169,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     return {
       id,
       name: value(definition, 'part-name').replace(/\s+/g, ' ').trim() || id,
-      preset: presetForPart(definition),
+      preset: presetForPart(definition, measures),
       measures,
       staves: staffList,
       lanes,

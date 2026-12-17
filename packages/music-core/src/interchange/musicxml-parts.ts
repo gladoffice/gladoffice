@@ -2,32 +2,61 @@
 /** MusicXML parts: each part's preset, first clefs and unpitched instruments. */
 import { PRESETS, type InstrumentPreset, type Track, type TrackClef } from '../model'
 import { presetForProgram } from './gm'
+import { VOICE, plainName } from './import-mix'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
 
 /** our presets longest first, so a name finds the most specific one */
 const PRESET_NAMES = Object.keys(PRESETS).sort((a, b) => b.length - a.length)
+/**
+ * voice names the mix's pattern leaves out: without words they name instruments too (Bass,
+ * Bassi), or they are Renaissance part names, plurals and spellings a choir score uses
+ */
+const SUNG =
+  /\b(bass[eio]?|basses|alt|altus|bassus|cantus|superius|discantus|quintus|sextus|mezzosoprano|sopranos|altos|tenors|voices|voce|voz|ch(oe|œ)ur|singstimme|gesang)\b/
+/**
+ * instrument names our preset names miss; continuo parts carry text cues, and "Organo,
+ * Violoncello e Basso" is not sung
+ */
+const NOT_SUNG =
+  /\b(continuo|organo|cembalo|violoncell[eoi]?|contrabass[oi]?|double ?bass|kontrabass|bass guitar|electric bass)\b/
+
+const namedPreset = (words: string, skip: string[] = []) =>
+  PRESET_NAMES.find(
+    (preset) => !skip.includes(preset) && new RegExp(`\\b${preset.toLowerCase()}\\b`).test(words),
+  ) as InstrumentPreset | undefined
+
+/** Words under a voice's name in a part whose name names no instrument are sung. */
+function sungPart(definition: Xml | undefined, instrument: string, measures: Xml[]): boolean {
+  const part = plainName(value(definition, 'part-name'))
+  if (![part, plainName(instrument)].some((n) => VOICE.test(n) || SUNG.test(n))) return false
+  // "bass" and "choir" are our presets too, and name voices here
+  if (namedPreset(part, ['bass', 'choir']) || NOT_SUNG.test(part)) return false
+  // figured bass is often typed as lyrics ("6", "#", "b7"): a word has two letters together
+  return measures.some((m) =>
+    descendants(m, 'lyric').some((lyric) => /\p{L}{2}/u.test(value(lyric, 'text'))),
+  )
+}
 
 /**
- * A part's preset: our own preset name (as our export writes it), else its General MIDI
- * program (MusicXML counts programs and channels from 1), else a preset its instrument or
- * part name names as a word ("Piano", "Violin I"), else General MIDI's default program,
- * the acoustic piano.
+ * A part's preset (docs/spec/music/interchange.md, MusicXML import): our own preset name
+ * (as our export writes it), else the choir for a voice's sound or for words under a voice's
+ * name, else its General MIDI program (MusicXML counts programs and channels from 1), else a
+ * preset its instrument or part name names as a word ("Piano", "Violin I"), else General
+ * MIDI's default program, the acoustic piano.
  */
-export function presetForPart(definition: Xml | undefined): InstrumentPreset {
+export function presetForPart(definition: Xml | undefined, measures: Xml[]): InstrumentPreset {
   const name = value(child(definition, 'score-instrument'), 'instrument-name')
   if (Object.hasOwn(PRESETS, name)) return name as InstrumentPreset
   // MuseScore 4 writes a sung part's program as an oboe's; its sound id still says voice
   const sound = value(child(definition, 'score-instrument'), 'instrument-sound')
-  if (sound.startsWith('voice.')) return 'choir'
+  if (sound.startsWith('voice.') || sungPart(definition, name, measures)) return 'choir'
   const midi = child(definition, 'midi-instrument')
   const program = number(midi, 'midi-program', 0)
   if (program >= 1 && program <= 128)
     return presetForProgram(program - 1, number(midi, 'midi-channel', 1) - 1)
-  const words = `${name} ${value(definition, 'part-name')}`.toLowerCase()
-  const named = PRESET_NAMES.find((preset) =>
-    new RegExp(`\\b${preset.toLowerCase()}\\b`).test(words),
+  return (
+    namedPreset(`${name} ${value(definition, 'part-name')}`.toLowerCase()) ?? presetForProgram(0, 0)
   )
-  return (named as InstrumentPreset | undefined) ?? presetForProgram(0, 0)
 }
 /** The key an unpitched instrument without a General MIDI key plays (a woodblock). */
 export const WOODBLOCK_KEY = 76

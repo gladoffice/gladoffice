@@ -687,6 +687,31 @@ describe('MusicXML', () => {
     const { doc } = await importMusicXml(xml)
     expect(doc.tracks[0]!.instrument.preset).toBe('choir')
   })
+  it('musicxml plays a named voice part with words on the choir whatever its MIDI program', async () => {
+    const part = (partName: string, instrument: string, program: number, words: boolean | string) =>
+      score(
+        `<measure number="1">${attrs}${note(words ? `<lyric><syllabic>single</syllabic><text>${words === true ? 'Ach' : words}</text></lyric>` : '')}</measure>`,
+      ).replace(
+        '<part-name>Piano</part-name>',
+        `<part-name>${partName}</part-name><score-instrument id="P1-I1"><instrument-name>${instrument}</instrument-name></score-instrument><midi-instrument id="P1-I1"><midi-program>${program}</midi-program></midi-instrument>`,
+      )
+    const presetOf = async (...args: Parameters<typeof part>) =>
+      (await importMusicXml(part(...args))).doc.tracks[0]!.instrument.preset
+    expect(await presetOf('Singstimme', 'Clarinet in B♭', 72, true)).toBe('choir')
+    expect(await presetOf('Voice', 'Voice', 1, true)).toBe('choir')
+    expect(await presetOf('Bass', 'Violoncello', 43, true)).toBe('choir')
+    expect(await presetOf('Soprano', 'Piano', 1, true)).toBe('choir')
+    expect(await presetOf('Ténor', 'Flûte', 74, true)).toBe('choir')
+    // without words a voice's name is not enough: a "Bass" line is the double bass's
+    expect(await presetOf('Bass', 'Contrabass', 44, false)).toBe('doubleBass')
+    expect(await presetOf('Piano', 'Piano', 1, true)).toBe('piano')
+    expect(await presetOf('Cantus', 'Recorder', 75, true)).toBe('choir')
+    // a part name that names an instrument wins: continuo parts carry text cues
+    expect(await presetOf('Organo\nVioloncello\ne Basso', 'Violoncello', 43, true)).toBe('cello')
+    expect(await presetOf('Alto Saxophone', 'Alto Saxophone', 66, true)).toBe('saxophone')
+    // figured bass typed as lyrics is not words
+    expect(await presetOf('Basso', 'Violoncello', 43, 'b7')).toBe('cello')
+  })
   it('musicxml refuses malformed XML and forged zip bombs', async () => {
     for (const xml of [
       '<score-partwise><part></score-partwise>',
