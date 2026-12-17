@@ -811,7 +811,7 @@ keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`).
       notice says so: "This browser cannot rename the file on disk…" on the web, "The file
       on disk keeps its old name…" in the desktop app, which has no browser to blame and
       does not rename on disk yet (`renameSavesAnewDesktop`; renaming there is a Beta line
-      in TODO.md; owner decision pending, 2026-12-17);
+      in TODO.md; owner decision, 2026-12-17);
     - a document never saved, or saved by download, has no file to rename: its next save
       or download takes the new name.
 

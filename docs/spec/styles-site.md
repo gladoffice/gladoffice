@@ -1112,7 +1112,7 @@ template has it, else the template's own text (`defaultPreviewLang`,
 `apps/styles-site/src/lib/preview.mjs`): what Use opens, since the app loads a template in its
 interface language when the template has it, else in its own (shell.md, Deep links), and the
 rule of the app's own template preview (shell.md, Home › Templates › Preview language)
-(2026-12-17, owner decision pending; it was English first, while Use opened the template's own
+(owner decision, 2026-12-17; it was English first, while Use opened the template's own
 text). The iframe's `src` is that default, so a page read without JavaScript shows it.
 
 **The preview bar.** Above the frame a bar names the template, "Website template: {name}"
