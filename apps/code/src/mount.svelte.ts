@@ -111,6 +111,16 @@ export async function mountEditor(
   if (!decoded) throw new Error(translate(strings, 'notText', { name }))
 
   let text = decoded.text
+  // A keystroke only marks the text stale: copying a 100 MB log on each one makes typing lag.
+  // It is read from the editor when a save, export or compare needs it.
+  let stale = false
+  const textNow = () => {
+    if (stale && view) {
+      text = view.state.sliceDoc()
+      stale = false
+    }
+    return text
+  }
   let edited = false
   // the text's revision for the shell: one more on every change, an undo or an encoding chosen
   // included (docs/spec/shell.md, Save state)
@@ -159,16 +169,17 @@ export async function mountEditor(
     unsaved: false,
     /** a failed export (docs/spec/quality.md, Bug reports): until the next edit or export */
     failure: null as { message: string; error: unknown } | null,
-    onEdit(next: string) {
-      text = next
+    onEdit() {
+      stale = true
       props.failure = null
       if (!edited) edited = true
       props.canReopen = false
       props.unsaved = true
       changed()
       // a new document is named from its first heading until it is saved
-      if (!original && !nameGiven) {
-        const derived = autoName(text) ?? newFileName
+      if (!original && !nameGiven && view) {
+        // the heading is near the top, after any front matter
+        const derived = autoName(view.state.doc.sliceString(0, 65_536)) ?? newFileName
         if (derived !== name) props.name = name = derived
       }
     },
@@ -217,26 +228,29 @@ export async function mountEditor(
     canCompareDisk: !!diskReader(),
     async onCompareDisk() {
       const read = diskReader()
-      if (!read) return
-      props.failure = null
-      try {
-        props.diff = {
-          before: await textOf(await read()),
-          after: text,
-          beforeLabel: translate(props.strings, 'diffDisk'),
-        }
-      } catch (error) {
-        const message = translate(props.strings, 'diskReadFailed', {
-          error: error instanceof Error ? error.message : String(error),
-        })
-        props.failure = { message, error }
-      }
+      if (read) await compare(read, translate(props.strings, 'diffDisk'), 'diskReadFailed')
     },
     onCloseDiff() {
       props.diff = null
       view?.focus()
     },
   })
+  /** Opens the diff of an older text with the open one; a read that fails says so. */
+  async function compare(
+    bytes: () => Promise<Uint8Array>,
+    beforeLabel: string,
+    failed: 'diskReadFailed' | 'versionReadFailed',
+  ) {
+    props.failure = null
+    try {
+      props.diff = { before: await textOf(await bytes()), after: textNow(), beforeLabel }
+    } catch (error) {
+      const message = translate(props.strings, failed, {
+        error: error instanceof Error ? error.message : String(error),
+      })
+      props.failure = { message, error }
+    }
+  }
   /** Markdown or HTML as Word: the page's layout through html2docx, Markdown with its diagrams. */
   async function wordFile(text: string): Promise<OfficeFile> {
     return {
@@ -334,7 +348,7 @@ export async function mountEditor(
   async function convertTo(format: string): Promise<EditorCapture> {
     const target = saveFormats!.find((entry) => entry.id === format)!
     props.failure = null
-    const [source, captured] = [text, rev]
+    const [source, captured] = [textNow(), rev]
     let data: typeof import('./convert/data') | undefined
     try {
       data = await import('./convert/data')
@@ -365,15 +379,18 @@ export async function mountEditor(
     async exportAs(format: string, options?: { settings?: ExportSettings }): Promise<OfficeFile> {
       if (!codeExportFormats(name).some((entry) => entry.id === format))
         throw new AgentSurfaceError('unsupported', `${name} does not export as ${format}.`)
-      if (format === 'docx') return wordFile(text)
-      return epubFile(text, { ...exportSettingsFor('epub', options?.settings), headingTitle: true })
+      if (format === 'docx') return wordFile(textNow())
+      return epubFile(textNow(), {
+        ...exportSettingsFor('epub', options?.settings),
+        headingTitle: true,
+      })
     },
     async save(options?: EditorSaveOptions): Promise<EditorCapture> {
       if (options?.format && saveFormats && options.format !== saveFormats[0]!.id)
         return convertTo(options.format)
       if (!options?.background) props.notice = null
       // the text, its encoding and its revision before any await (shell.md, Save state)
-      const [source, encoding, captured] = [text, write, rev]
+      const [source, encoding, captured] = [textNow(), write, rev]
       const type = (original?.mimeType || mimeTypeForName(name)).replace(SAVE_ENCODING, '')
       // an unedited file reopened in another encoding names it, so a reload reads it so too
       const reopened = !!original && keepsOriginal() && read.encoding !== decoded.encoding
@@ -414,7 +431,7 @@ export async function mountEditor(
       // chosen included): stay edited, so the next save writes it.
       edited =
         savedRev === undefined
-          ? text !== decodeTextAs(file.bytes, written.encoding).text
+          ? textNow() !== decodeTextAs(file.bytes, written.encoding).text
           : savedRev !== rev
       // the file on disk is now in the encoding that was written, and the next Save writes it
       // again unless another one was chosen while it was written
@@ -436,13 +453,11 @@ export async function mountEditor(
         dateStyle: 'medium',
         timeStyle: 'short',
       }).format(file.lastModified)
-      void textOf(file.bytes).then((before) => {
-        props.diff = {
-          before,
-          after: text,
-          beforeLabel: translate(props.strings, 'diffVersion', { time }),
-        }
-      })
+      void compare(
+        async () => file.bytes,
+        translate(props.strings, 'diffVersion', { time }),
+        'versionReadFailed',
+      )
     },
     // A new document's tab named with an extension (a rename, or document_new's name):
     // the syntax and the first Save follow it (docs/spec/editors/code-text.md, Naming a new document).

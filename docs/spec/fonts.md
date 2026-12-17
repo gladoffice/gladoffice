@@ -676,7 +676,14 @@ page's CJK and Arabic fallbacks`).
     spans files is drawn as consecutive text objects, one per file. Each file's subset
     grows with the characters asked of it; a grown subset is a new PDF font, so text
     already on the page keeps the one it was drawn with and only the grown file is
-    embedded again.
+    embedded again. The subsets belong to one document: opening or closing a document in
+    the editor starts them afresh, and so does each `applyPdfOps` run (CLI and MCP) when no
+    other run is under way, so a document never carries glyphs of another one's text
+    (runs that overlap, as MCP calls may, share the subsets until all of them end).
+  - A fallback that cannot be loaded (offline) fails the edit with the download message,
+    the Latin Noto Sans as much as the CJK ones; the coverage message is only for
+    characters no loaded fallback has. The editor maps both errors in one place
+    (`apps/pdf/src/app/error-message.ts`).
   - The subsets are prepared before an edit applies: picking a family waits for them,
     and so does typing in a run already drawn in its family's own face. An existing
     text object keeps its own embedded font for the glyphs that font has; the rest come
@@ -703,6 +710,8 @@ Acceptance:
 - `an installed family draws in its device face and is not reported missing`
 - `the PDF editor embeds a subset of a GladOffice or device font, never the whole file`
 - `the PDF editor's CJK fallback comes from the GladOffice Noto families`
+- `fallback subsets start afresh for each opened document`, `an offline Latin fallback
+fails with the download message` (unit, `apps/pdf/tests/engine/cjk.test.ts`)
 
 ## Font substitution notice (owner decision, 2026-11-24)
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { t } from '@/app/i18n.svelte';
 import { CopyNotAllowedError } from '@/engine/pdfium/security';
+import { FallbackFontError } from '@/engine/fonts/fallback';
 
 /** An error whose message is already written for the user, in the UI language. */
 export class UserFacingError extends Error {}
@@ -9,6 +10,10 @@ export class UserFacingError extends Error {}
 export function errorMessage(error: unknown): string {
   if (error instanceof UserFacingError) return error.message;
   if (error instanceof CopyNotAllowedError) return t('dialogs.error.copyNotAllowed');
+  if (error instanceof FallbackFontError)
+    return t(
+      error.reason === 'download' ? 'dialogs.error.fontDownload' : 'dialogs.error.fontCoverage',
+    );
   console.error(error);
   return t('dialogs.error.unexpected');
 }

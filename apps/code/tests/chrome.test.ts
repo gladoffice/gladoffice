@@ -5,6 +5,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { EditorView } from '@codemirror/view'
+import { EditorState } from '@codemirror/state'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -451,6 +452,29 @@ describe('Code & Text chrome', () => {
     const txt = await open(file('a.txt', 'x'))
     expect(txt.button('Outline')).toBeUndefined()
     txt.handle.dispose()
+  })
+
+  it('a keystroke does not copy the document; the outline follows after the pause', async () => {
+    const { host, view, button, handle } = await open(file('doc.md', '# One\n'))
+    const slice = vi.spyOn(EditorState.prototype, 'sliceDoc')
+    // CodeMirror's own extensions slice short ranges; a copy of the whole text has no range
+    const wholeCopies = () => slice.mock.calls.filter((range) => range.length === 0).length
+    try {
+      view.dispatch({ changes: { from: 2, to: 5, insert: 'Two' } })
+      view.dispatch({ changes: { from: 5, insert: 'x' } })
+      flushSync()
+      expect(wholeCopies()).toBe(0)
+      await vi.waitFor(() => expect(wholeCopies()).toBe(1))
+      flushSync()
+      button('Outline').click()
+      flushSync()
+      const entries = [...host.querySelectorAll('.gladoffice-menu [role="menuitem"]')]
+      expect(entries.map((e) => e.textContent?.trim())).toEqual(['Twox'])
+      expect(new TextDecoder().decode((await handle.save()).bytes)).toBe('# Twox\n')
+    } finally {
+      slice.mockRestore()
+      handle.dispose()
+    }
   })
 
   it("the outline goes to a heading's own line in a mixed file", async () => {

@@ -23,9 +23,9 @@ import {
   familyFontFor,
   familyFontReady,
   familyNeeds,
-  FallbackFontError,
   warmFamilyFont,
 } from '@/engine/fonts/fallback';
+import { errorMessage } from '@/app/error-message';
 import { uiStore } from '@/app/stores/uiStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { t } from '@/app/i18n.svelte';
@@ -84,19 +84,7 @@ export function withTextFonts(
     edit();
     return true;
   })().catch((error: unknown) => {
-    if (editorStore.document === doc)
-      ui.showError(
-        t('dialogs.error.title'),
-        error instanceof FallbackFontError
-          ? t(
-              error.reason === 'download'
-                ? 'dialogs.error.fontDownload'
-                : 'dialogs.error.fontCoverage',
-            )
-          : error instanceof Error
-            ? error.message
-            : String(error),
-      );
+    if (editorStore.document === doc) ui.showError(t('dialogs.error.title'), errorMessage(error));
     return false;
   });
   const tracked = work.finally(() => {

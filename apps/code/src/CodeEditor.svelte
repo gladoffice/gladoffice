@@ -106,7 +106,8 @@
     onSaveEncoding: (encoding: TextEncodingName) => void
     lang: string
     strings: CodeStrings
-    onEdit: (text: string) => void
+    /** a change; the text itself is read from the view when it is needed */
+    onEdit: () => void
     onOpen: () => void
     onSave: () => void
     onSaveAs: () => void
@@ -141,7 +142,7 @@
   let syntaxOpen = $state<string | null>(null)
   let showPreview = $state(untrack(() => previewKindFor(name)) !== null)
   // the text as the editor holds it: every break in the file's ending (an unedited file
-  // still saves its own bytes)
+  // still saves its own bytes). Typing updates it after a pause (readAfterPause).
   let current = $state(untrack(() => withEnding(initialText, endingOf(initialText))))
   let syntax = $state<Syntax>(untrack(() => syntaxFor(name)))
   // a new file type brings its own syntax and turns its preview on; a new base name
@@ -210,14 +211,12 @@
     view.focus()
   }
 
-  // The preview follows typing with a short pause.
-  let previewText = $state(initialText)
   // KaTeX loads the first time a Markdown file shows a formula.
   let math = $state.raw<MathSupport | undefined>()
   const mathFor = (text: string) =>
     previewKind === 'markdown' && containsMath(text) ? loadMath() : Promise.resolve(math)
   $effect(() => {
-    if (!math) void mathFor(previewText).then((loaded) => (math = loaded))
+    if (!math) void mathFor(current).then((loaded) => (math = loaded))
   })
   // Markdown is lexed in a worker with the Markdown limits (docs/spec/quality.md, Malformed
   // files): `marked` is quadratic on some input. The page renders the tokens.
@@ -232,10 +231,10 @@
   let lexed = $state.raw<Lexed | undefined>()
   $effect(() => {
     if (previewKind !== 'markdown' || !showPreview) return
-    let current = true
-    void lexPreview(previewText, !!math).then((result) => current && (lexed = result))
+    let live = true
+    void lexPreview(current, !!math).then((result) => live && (lexed = result))
     return () => {
-      current = false
+      live = false
     }
   })
   // Mermaid and WaveDrom load the first time a Markdown file shows their diagram; renders are
@@ -259,7 +258,7 @@
   const pageTooLarge = (text: string) =>
     (previewKind === 'html' || previewKind === 'svg') && text.length > MARKUP_LIMITS.maxChars
   const previewRefused = $derived(
-    pageTooLarge(previewText)
+    pageTooLarge(current)
       ? 'too-large'
       : previewKind === 'markdown' && lexed && 'refused' in lexed
         ? lexed.refused
@@ -270,20 +269,24 @@
     !previewKind || previewKind === 'svg' || !showPreview || previewRefused
       ? null
       : previewKind !== 'markdown'
-        ? previewPage(previewKind, previewText, { ...extras, tsv: /\.tsv$/i.test(name) })
+        ? previewPage(previewKind, current, { ...extras, tsv: /\.tsv$/i.test(name) })
         : // until the first tokens arrive, the frame is there with an empty page
           previewPage('markdown', lexed && 'tokens' in lexed ? lexed.text : '', {
             ...extras,
             tokens: lexed && 'tokens' in lexed ? lexed.tokens : [],
           }),
   )
-  let previewTimer: number | undefined
-  $effect(() => {
-    const value = current
-    clearTimeout(previewTimer)
-    previewTimer = window.setTimeout(() => (previewText = value), 250)
-    return () => clearTimeout(previewTimer)
-  })
+  // A keystroke never copies the whole text (a 100 MB log would type with lag): the outline
+  // and the preview read it once typing pauses.
+  let pauseTimer: number | undefined
+  function readAfterPause(): void {
+    clearTimeout(pauseTimer)
+    pauseTimer = window.setTimeout(() => {
+      if (view) current = view.state.sliceDoc()
+    }, 250)
+  }
+  /** the text now, for an export or a print started before the pause ends */
+  const textNow = () => view?.state.sliceDoc() ?? current
 
   onMount(() => {
     view = new EditorView({
@@ -330,15 +333,15 @@
               column = head - at.from + 1
             }
             if (!update.docChanged) return
-            // sliceDoc joins lines with the document's own line separator.
-            current = update.state.sliceDoc()
-            if (!reopening) onEdit(current)
+            readAfterPause()
+            if (!reopening) onEdit()
           }),
         ],
       }),
     })
     onView(view)
     return () => {
+      clearTimeout(pauseTimer)
       view?.destroy()
       printFrame?.remove()
     }
@@ -374,9 +377,9 @@
   // this editor's own print frame; another editor in the page keeps its own
   let printFrame: HTMLIFrameElement | undefined
   async function print(): Promise<void> {
-    const loaded = await mathFor(current)
-    const markdown =
-      previewKindFor(name) === 'markdown' ? await lexPreview(current, !!loaded) : null
+    const text = textNow()
+    const loaded = await mathFor(text)
+    const markdown = previewKindFor(name) === 'markdown' ? await lexPreview(text, !!loaded) : null
     if (markdown && 'tokens' in markdown) await drawDiagrams(markdown.tokens)
     printFrame?.remove()
     const frame = (printFrame = document.createElement('iframe'))
@@ -387,9 +390,9 @@
     frame.addEventListener('load', () => frame.contentWindow?.print(), { once: true })
     // a page over the limits prints as its text
     frame.srcdoc = trustedHtml(
-      (markdown && 'refused' in markdown) || pageTooLarge(current)
-        ? textPrintDocument(name, current)
-        : printDocument(name, current, {
+      (markdown && 'refused' in markdown) || pageTooLarge(text)
+        ? textPrintDocument(name, text)
+        : printDocument(name, text, {
             ...extras,
             math: loaded,
             ...(markdown && 'tokens' in markdown ? { tokens: markdown.tokens } : {}),
@@ -408,7 +411,7 @@
     lineEnding = ending
     view.dispatch({ effects: separator.reconfigure(lineEndingExtension(ending)) })
     current = view.state.sliceDoc()
-    onEdit(current)
+    onEdit()
   }
 
   function reopenWith(next: TextEncodingName): void {
@@ -511,7 +514,7 @@
                 label: t('exportWord'),
                 command: 'file.exportWord',
                 separatorBefore: true,
-                onSelect: () => void onExportWord(current),
+                onSelect: () => void onExportWord(textNow()),
               },
             ]
           : []),
@@ -520,7 +523,7 @@
               {
                 label: t('exportEpub'),
                 command: 'file.exportEpub',
-                onSelect: () => void onExportEpub(current),
+                onSelect: () => void onExportEpub(textNow()),
               },
             ]
           : []),
@@ -655,7 +658,7 @@
               : t('previewTooComplex')}
           </p>
         {:else if previewKind === 'svg'}
-          <img src={svgImageUrl(previewText)} alt={t('previewOf', { name })} />
+          <img src={svgImageUrl(current)} alt={t('previewOf', { name })} />
         {:else if framed}
           {#if framed.removed}
             <p class="code-preview-notice">{t('remoteNotLoaded')}</p>

@@ -76,6 +76,7 @@ export const english = {
   diffUnchanged: '{count} unchanged lines',
   diffClose: 'Close',
   diskReadFailed: 'Could not read the file on disk: {error}',
+  versionReadFailed: 'Could not read this version: {error}',
   aiComparedDisk: 'Compared with the file on disk',
   aiNoDiskFile: 'No file on disk to compare with',
 }

@@ -27,8 +27,7 @@ import {
 import type { SignOptions } from '@/engine/sign';
 import { getPlatform, hostFetch, type OpenedFile } from '@/platform';
 import { runBytesOp, runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
-import { errorMessage, UserFacingError } from '@/app/error-message';
-import { FallbackFontError } from '@/engine/fonts/fallback';
+import { errorMessage } from '@/app/error-message';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
@@ -193,11 +192,6 @@ export const protectActions = {
         id,
         trustedCertificates: trustedCertificateBytes(),
         ...(hostFetch() ? { fetch: hostFetch() } : {}),
-      }).catch((error: unknown) => {
-        // the visible box needs the font of a non-Latin name (pdf-digital-signatures.md)
-        throw error instanceof FallbackFontError
-          ? new UserFacingError(t('dialogs.error.fontDownload'))
-          : error;
       }),
     );
     if (ok) {
