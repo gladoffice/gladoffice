@@ -7,6 +7,7 @@
   import {
     countNodes,
     DEFAULTS,
+    MAX_PALETTE_COLORS,
     presetSettings,
     toSvg,
     type ImageKind,
@@ -147,7 +148,7 @@
       if ((error as Error).name !== 'AbortError') failed = true
     } finally {
       running = false
-      busy = false
+      busy = timer !== undefined
     }
   }
 
@@ -169,7 +170,15 @@
     // the preset that follows the first open starts the first trace
     if (!untrack(() => opened)) return
     clearTimeout(timer)
-    timer = setTimeout(() => void retrace(next), untrack(() => result) ? 250 : 0)
+    // the result on screen is the old settings' until the re-trace: Trace waits for it
+    busy = true
+    timer = setTimeout(
+      () => {
+        timer = undefined
+        void retrace(next)
+      },
+      untrack(() => result) ? 250 : 0,
+    )
   })
 
   function pickPreset(next: Choice) {
@@ -187,9 +196,9 @@
   }
   function setPalette(text: string) {
     paletteText = text
-    const colors = [...text.matchAll(/#?([0-9a-f]{6})\b/gi)].map(
-      (m) => [0, 2, 4].map((i) => parseInt(m[1]!.slice(i, i + 2), 16)) as Rgb,
-    )
+    const colors = [...text.matchAll(/#?([0-9a-f]{6})\b/gi)]
+      .slice(0, MAX_PALETTE_COLORS)
+      .map((m) => [0, 2, 4].map((i) => parseInt(m[1]!.slice(i, i + 2), 16)) as Rgb)
     set('palette', colors.length ? { colors, strict: settings.palette?.strict ?? false } : null)
   }
 
@@ -217,7 +226,7 @@
     onClose(null)
   }
   function apply() {
-    if (!result || closed) return
+    if (!result || failed || busy || closed) return
     closed = true
     client.dispose()
     onClose(result, { keepOriginal, decimals: settings.decimals, name: t('trace.groupName') })
@@ -468,6 +477,7 @@
               value={paletteText}
               placeholder={t('trace.paletteHint')}
               onchange={(e) => setPalette(e.currentTarget.value)}
+              data-trace-palette
             />
           </label>
           <label class="trace-check">
@@ -526,7 +536,7 @@
       <button
         type="button"
         class="gladoffice-dialog-primary"
-        disabled={!result || busy || tuning}
+        disabled={!result || failed || busy || tuning}
         onclick={apply}
         data-trace-apply>{t('trace.apply')}</button
       >

@@ -14,6 +14,8 @@ export type Rgb = [number, number, number]
 
 /** Label of a pixel that belongs to no colour (transparent or ignored background) */
 export const NONE = 255
+/** the most colours a palette may hold: labels are bytes and `NONE` takes 255 */
+export const MAX_PALETTE_COLORS = 254
 
 /**
  * A flat partition of a picture: one palette index a pixel (`NONE` for none), at most

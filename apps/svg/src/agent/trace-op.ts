@@ -12,8 +12,12 @@ import { parseHexColor } from '@gladoffice/ui/color'
 import type { Project } from '../model/types'
 import type { insertTrace } from '../trace/insert'
 
-/** reads an image layer's picture (its href) and traces it */
-export type HrefTracer = (href: string, request: TraceRequest) => Promise<TraceResult>
+/** reads an image layer's picture (its href; an SVG drawn at its box's size) and traces it */
+export type HrefTracer = (
+  href: string,
+  request: TraceRequest,
+  box: { width: number; height: number },
+) => Promise<TraceResult>
 
 /** a traceImage op's trace, or why there is none */
 export type Traced = { result: TraceResult; insert: typeof insertTrace } | { error: string }
@@ -88,7 +92,8 @@ export async function traceBatch(
     const request = traceRequest(op)
     if (!request) continue
     try {
-      traced.set(index, { result: await tracer(node.href, request), insert })
+      const box = { width: node.width, height: node.height }
+      traced.set(index, { result: await tracer(node.href, request, box), insert })
     } catch (error) {
       traced.set(index, {
         error: `the picture of ${image} cannot be traced: ${(error as Error).message}`,

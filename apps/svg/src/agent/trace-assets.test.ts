@@ -116,6 +116,46 @@ describe('svg_trace', () => {
     expect(editor.document.project).toEqual(before)
   })
 
+  it('a stopped run stops its trace: the tracer gets the run signal and ends its worker', async () => {
+    const signals: (AbortSignal | undefined)[] = []
+    const s = setup({
+      trace: async (_picture, _request, signal) => {
+        signals.push(signal)
+        s.surface.abortRun()
+        return RESULT
+      },
+    })
+    await s.begin('r')
+    await s.call('r', 'svg_trace', { image: 'photo' }).catch(() => undefined)
+    expect(signals).toHaveLength(1)
+    expect(signals[0]?.aborted).toBe(true)
+    // the worker's tracer: a stop disposes its client, which ends the worker at once
+    const disposed = vi.fn()
+    const asked = vi.fn()
+    vi.doMock('@gladoffice/trace-wasm/client', () => ({
+      TraceClient: class {
+        #reject?: (error: Error) => void
+        request = () => {
+          asked()
+          return new Promise((_, reject) => (this.#reject = reject))
+        }
+        dispose = () => {
+          disposed()
+          this.#reject?.(new DOMException('Cancelled', 'AbortError'))
+        }
+      },
+    }))
+    const { workerTracer } = await import('./trace-assets')
+    const stop = new AbortController()
+    const traced = workerTracer(new Blob(), { preset: 'auto' }, stop.signal)
+    await vi.waitFor(() => expect(asked).toHaveBeenCalled())
+    expect(disposed).not.toHaveBeenCalled()
+    stop.abort()
+    await vi.waitFor(() => expect(disposed).toHaveBeenCalled())
+    await expect(traced).rejects.toMatchObject({ name: 'AbortError' })
+    vi.doUnmock('@gladoffice/trace-wasm/client')
+  })
+
   it('svg_trace refuses a layer that is not an image and an attachment for now', async () => {
     const { editor, begin, call, traced } = setup()
     const before = editor.document.project

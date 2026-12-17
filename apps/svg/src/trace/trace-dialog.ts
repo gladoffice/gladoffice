@@ -2,7 +2,7 @@
 // Opens the Trace image dialog over the editor and, on Trace, inserts the result as one
 // undo step (docs/spec/svg-editor.md, Trace image).
 import { blobOf } from '@gladoffice/platform/base64'
-import type { TraceResult } from '@gladoffice/trace-wasm'
+import { QUALITY_EDGE, type TraceResult } from '@gladoffice/trace-wasm'
 import { mount, unmount } from 'svelte'
 import type { NodeId } from '../model/types'
 import { msg } from '../i18n'
@@ -13,15 +13,30 @@ import TraceDialog from './TraceDialog.svelte'
 
 /**
  * the picture's bytes: its data or blob URL (decoded, not fetched: the app's
- * Content-Security-Policy refuses a data: fetch), else drawn from the image the canvas shows
+ * Content-Security-Policy refuses a data: fetch), else drawn from the image the canvas shows.
+ * An SVG is drawn too, at the box's size on screen: the worker's createImageBitmap refuses a
+ * vector blob, and an <img> runs none of its scripts.
  */
-export async function pictureOf(href: string): Promise<Blob> {
-  if (/^(data|blob):/i.test(href)) return blobOf(href)
+export async function pictureOf(
+  href: string,
+  box: { width: number; height: number },
+): Promise<Blob> {
+  const local = /^(data|blob):/i.test(href) ? await blobOf(href) : null
+  if (local && !local.type.startsWith('image/svg+xml')) return local
   const img = new Image()
   img.src = href
   await img.decode()
-  const canvas = new OffscreenCanvas(img.naturalWidth, img.naturalHeight)
-  canvas.getContext('2d')!.drawImage(img, 0, 0)
+  let width = img.naturalWidth
+  let height = img.naturalHeight
+  if (local || !width || !height) {
+    const [w, h] = width && height ? [width, height] : [box.width, box.height]
+    const edge = Math.min(QUALITY_EDGE.high, Math.max(box.width, box.height) * devicePixelRatio)
+    const k = edge / Math.max(w, h)
+    width = Math.max(1, Math.round(w * k))
+    height = Math.max(1, Math.round(h * k))
+  }
+  const canvas = new OffscreenCanvas(width, height)
+  canvas.getContext('2d')!.drawImage(img, 0, 0, width, height)
   return canvas.convertToBlob()
 }
 
@@ -51,7 +66,7 @@ export async function openTraceDialog(editor: Editor, imageId: NodeId): Promise<
   openDialog = token
   let picture: Blob
   try {
-    picture = await pictureOf(image.href)
+    picture = await pictureOf(image.href, image)
   } catch {
     // a picture from another site the browser will not let a page read (or a broken one)
     openDialog = null

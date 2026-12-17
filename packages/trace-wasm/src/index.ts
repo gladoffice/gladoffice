@@ -4,6 +4,7 @@
 export {
   DEFAULTS,
   presetSettings,
+  QUALITY_EDGE,
   requestQuality,
   requestSettings,
   TRACE_PRESETS,

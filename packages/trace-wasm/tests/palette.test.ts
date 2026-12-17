@@ -121,6 +121,20 @@ it('assigns every opaque pixel to the nearest strict custom colour and drops unu
   expectUsedPalette(map)
 })
 
+it('a strict palette keeps its first 254 colours, so no colour becomes a hole', () => {
+  // a label is a byte and 255 is no colour: the 256th colour would be a hole, the 257th wrap
+  const colors = Array.from({ length: 300 }, (_, i) => [i % 256, i >> 8, 128] as Rgb)
+  const map = quantize(stripes([colors[255]!, colors[256]!, colors[10]!]), {
+    ...automatic,
+    palette: { colors, strict: true },
+  })
+  expect([map.labels[0], map.labels[48], map.labels[96]]).not.toContain(NONE)
+  expect(map.palette).toContainEqual(colors[10])
+  expect(map.palette).not.toContainEqual(colors[255])
+  expect(map.palette).not.toContainEqual(colors[256])
+  expectUsedPalette(map)
+})
+
 it('snaps nearby centres to a custom colour and keeps a far colour', () => {
   const source = stripes([
     [220, 15, 15],

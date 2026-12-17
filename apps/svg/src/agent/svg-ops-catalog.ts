@@ -8,7 +8,7 @@ import {
   type OpCatalogBody,
 } from '@gladoffice/platform/op-catalog'
 import type { AnimatableProperty, EasingPresetName } from '../model/types'
-import { TRACE_PRESETS } from '@gladoffice/trace-wasm'
+import { MAX_PALETTE_COLORS, TRACE_PRESETS } from '@gladoffice/trace-wasm'
 import { ARC_TYPES } from '../model/arc'
 import { BLEND_MODES } from '../model/effects'
 import { MARKER_KINDS } from '../model/markers'
@@ -643,7 +643,7 @@ export const OPS = {
       palette: {
         type: 'object',
         properties: {
-          colors: { type: 'array', items: rgb, minItems: 1 },
+          colors: { type: 'array', items: rgb, minItems: 1, maxItems: MAX_PALETTE_COLORS },
           strict: bool('only these colours'),
         },
         required: ['colors'],

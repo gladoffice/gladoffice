@@ -45,23 +45,44 @@ interface Exports {
 
 export async function loadTraceText(source: WebAssembly.Module | BufferSource): Promise<TraceText> {
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source)
-  const wasm = (await WebAssembly.instantiate(module, {})).exports as unknown as Exports
-  return (map, p) => {
-    const size = map.labels.length * 4
-    const labels = wasm.alloc(size)
-    new Uint32Array(wasm.memory.buffer, labels, map.labels.length).set(map.labels)
-    const params = wasm.alloc(7 * 8)
-    new Float64Array(wasm.memory.buffer, params, 7).set(p)
-    const outLen = wasm.alloc(4)
-    const out = wasm.trace(labels, map.width, map.height, map.color.length, params, outLen)
-    const length = new Uint32Array(wasm.memory.buffer, outLen, 1)[0]!
-    const text = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, out, length))
-    wasm.dealloc(out, length)
-    wasm.dealloc(outLen, 4)
-    wasm.dealloc(params, 7 * 8)
-    wasm.dealloc(labels, size)
-    return text
+  const instance = async () =>
+    (await WebAssembly.instantiate(module, {})).exports as unknown as Exports
+  let wasm: Exports | undefined = await instance()
+  return async (map, p) => {
+    wasm ??= await instance()
+    try {
+      return traceText(wasm, map, p)
+    } catch (error) {
+      // a trap or a full heap leaves its buffers allocated and the heap in an unknown state,
+      // and a memory never shrinks: the next trace starts on a fresh instance
+      wasm = undefined
+      throw error
+    }
   }
+}
+
+function traceText(wasm: Exports, map: Regions, p: number[]): string {
+  const alloc = (n: number) => {
+    const at = wasm.alloc(n)
+    // 0 is Rust's null: the heap could not grow, and writing there overwrites its own data
+    if (at === 0) throw new Error('The image tracer ran out of memory')
+    return at
+  }
+  const size = map.labels.length * 4
+  const labels = alloc(size)
+  new Uint32Array(wasm.memory.buffer, labels, map.labels.length).set(map.labels)
+  const params = alloc(7 * 8)
+  new Float64Array(wasm.memory.buffer, params, 7).set(p)
+  const outLen = alloc(4)
+  const out = wasm.trace(labels, map.width, map.height, map.color.length, params, outLen)
+  if (out === 0) throw new Error('The image tracer ran out of memory')
+  const length = new Uint32Array(wasm.memory.buffer, outLen, 1)[0]!
+  const text = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, out, length))
+  wasm.dealloc(out, length)
+  wasm.dealloc(outLen, 4)
+  wasm.dealloc(params, 7 * 8)
+  wasm.dealloc(labels, size)
+  return text
 }
 
 /** the tracer's `params` array */
