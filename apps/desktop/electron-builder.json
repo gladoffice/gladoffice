@@ -297,11 +297,11 @@
     "description": "GladOffice is a free, open-source office suite that works on your own files with no account and no tracking. AI is optional: your own provider key, or your own AI subscription through MCP or the command line.",
     "maintainer": "Tom Chen & GladOffice contributors <packages@gladoffice.com>",
     "vendor": "GladOffice",
-    "executableArgs": ["%F"],
     "syncDesktopName": true
   },
   "deb": {
     "packageName": "gladoffice",
+    "executableArgs": ["%F"],
     "artifactName": "GladOffice-linux-amd64.deb",
     "depends": [
       "libgtk-3-0",
@@ -326,6 +326,7 @@
   },
   "appImage": {
     "artifactName": "GladOffice-linux-x86_64.AppImage",
+    "executableArgs": [],
     "desktop": {
       "entry": { "Actions": "quickbar;" },
       "desktopActions": { "quickbar": { "Name": "Quick bar", "Exec": "AppRun --quickbar" } }

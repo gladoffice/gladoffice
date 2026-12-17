@@ -420,7 +420,7 @@ test('the Linux MIME definitions cover every GladOffice format and MusicXML, not
   // electron-builder would write a MIME definition of its own for every associated type
   assert.equal(built.fileAssociations, undefined)
   assert.equal(built.linux.fileAssociations, undefined)
-  assert.deepEqual(config.linux.executableArgs, ['%F'])
+  assert.deepEqual(config.deb.executableArgs, ['%F'])
 })
 
 // The file managers' menus (docs/spec/desktop.md, Quick bar and file manager menus)

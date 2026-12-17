@@ -8,7 +8,10 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import appImageTarget from 'app-builder-lib/out/targets/appimage/AppImageTarget.js'
+import { LinuxTargetHelper } from 'app-builder-lib/out/targets/LinuxTargetHelper.js'
 import { validateConfiguration } from 'app-builder-lib/out/util/config/config.js'
 import { LINUX_APP_ID, appManifest, builderConfig, refreshFeed } from './package.mjs'
 import { RELEASE_ASSETS } from './release-assets.mjs'
@@ -49,6 +52,55 @@ test('the AppImage launcher action runs the AppImage, which puts nothing on the 
   // AppRun is what the AppImage's main Exec runs, which the integration tools rewrite
   assert.equal(options.appImage.desktop.entry.Actions, 'quickbar;')
   assert.equal(options.appImage.desktop.desktopActions.quickbar.Exec, 'AppRun --quickbar')
+})
+
+async function desktopEntries() {
+  // the parts of electron-builder's packager its desktop entries read
+  const packager = {
+    config,
+    platformSpecificBuildOptions: config.linux,
+    appInfo: {
+      productName: config.productName,
+      sanitizedProductName: config.productName,
+      buildVersion: paths.version,
+    },
+    executableName: config.executableName,
+    info: { metadata: appManifest(paths.version, 'd') },
+    fileAssociations: [],
+  }
+  const helper = new LinuxTargetHelper(packager)
+  return {
+    deb: await helper.computeDesktopEntry({ ...config.linux, ...config.deb }),
+    appImage: await new appImageTarget.default(null, packager, helper, '/o').desktopEntry.value,
+  }
+}
+
+test('each Linux desktop file has one field code: the .deb takes paths, the AppImage URIs', async () => {
+  // the .deb's entry below spreads linux under deb, which only matches the build's merge while
+  // linux holds no executableArgs of its own
+  assert.equal(config.linux.executableArgs, undefined)
+  const { deb, appImage } = await desktopEntries()
+  const exec = (text) => text.match(/^Exec=(.*)$/m)[1]
+  assert.equal(exec(deb), '/opt/GladOffice/gladoffice %F')
+  // electron-builder's AppImage target always appends %U, so its executableArgs are empty
+  // (unset would add --no-sandbox) and per target: deepAssign unites a target's array with
+  // linux's; launchArgv reads the file: URIs
+  assert.equal(exec(appImage), 'AppRun %U')
+  for (const text of [deb, appImage]) assert.match(text, /^MimeType=.*text\/markdown;/m)
+  const validate = spawnSync('desktop-file-validate', ['--version'])
+  if (validate.error) return
+  const folder = mkdtempSync(join(tmpdir(), 'gladoffice-desktop-entry-'))
+  try {
+    for (const [name, text] of Object.entries({ deb, appImage })) {
+      const file = join(folder, `${LINUX_APP_ID}.desktop`)
+      writeFileSync(file, text)
+      const result = spawnSync('desktop-file-validate', [file], { encoding: 'utf8' })
+      assert.equal(`${result.stdout}${result.stderr}`, '', name)
+      assert.equal(result.status, 0, name)
+    }
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
 })
 
 test('the fuses turn off running as Node and load the app only from its checked asar', () => {
@@ -129,7 +181,7 @@ test('each system gets its form of the one association list', () => {
   assert.equal(config.mac.fileAssociations.length + packages.length, associations.length)
   // Linux: the desktop file's MIME types, and com.gladoffice.GladOffice.xml for GladOffice's own
   assert.deepEqual(config.linux.mimeTypes, [...new Set(associations.map((a) => a.mimeType))])
-  assert.equal(config.linux.executableArgs.join(' '), '%F')
+  assert.equal(config.deb.executableArgs.join(' '), '%F')
 })
 
 test('the shell opens every extension the packages associate', () => {

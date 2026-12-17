@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { afterAll, describe, expect, it } from 'vitest'
 import { CloseGuard } from './close-guard'
 import { DEFAULT_STATE, placeOn, readWindowState, writeWindowState } from './window-state'
@@ -78,6 +79,30 @@ describe('launches', () => {
       launchArgv(['/e/electron', '--ozone-platform=headless', '/r/out/main.cjs', 'x.docx'], true),
     ).toEqual(['/e/electron', '--ozone-platform=headless', 'x.docx'])
     expect(launchArgv(['/e/electron'], true)).toEqual(['/e/electron'])
+  })
+
+  it("a launch's file URIs become paths", () => {
+    // the AppImage's desktop file: Exec=AppRun %U
+    const notes = resolve('/home/a/My notes.docx')
+    const uri = pathToFileURL(notes).href
+    expect(uri).toContain('My%20notes.docx')
+    expect(launchArgv(['/tmp/.mount_x/gladoffice', uri, '/home/a/y.md'], false)).toEqual([
+      '/tmp/.mount_x/gladoffice',
+      notes,
+      '/home/a/y.md',
+    ])
+    expect(launchArgv(['/e/electron', '/r/out/main.cjs', uri], true)).toEqual([
+      '/e/electron',
+      notes,
+    ])
+    // a URI that names no local file is left to open nothing
+    const remote = ['smb://h/x.docx', ...(process.platform === 'win32' ? [] : ['file://h/x.docx'])]
+    expect(launchArgv(['/a/gladoffice', ...remote], false)).toEqual(['/a/gladoffice', ...remote])
+    // a relative file name typed after the command
+    expect(launchArgv(['/a/gladoffice', 'file:notes.docx'], false)).toEqual([
+      '/a/gladoffice',
+      'file:notes.docx',
+    ])
   })
 
   it('a packaged app refuses debugging switches', () => {
