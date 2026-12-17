@@ -46,6 +46,30 @@ describe('chart axes writers', () => {
     ).toThrow(/primary axis/)
   })
 
+  it('a scatter chart takes the major unit on its vertical axis and a secondary pair of value axes', () => {
+    const valAx = (id: number, cross: number, pos: string) =>
+      `<c:valAx><c:axId val="${id}"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/>` +
+      `<c:axPos val="${pos}"/><c:crossAx val="${cross}"/><c:crosses val="autoZero"/><c:crossBetween val="midCat"/></c:valAx>`
+    const scatter =
+      '<c:chartSpace><c:chart><c:plotArea><c:layout/>' +
+      `<c:scatterChart><c:scatterStyle val="lineMarker"/><c:varyColors val="0"/>${ser(0)}${ser(1)}` +
+      '<c:axId val="10"/><c:axId val="20"/></c:scatterChart>' +
+      valAx(10, 20, 'b') +
+      valAx(20, 10, 'l') +
+      '</c:plotArea></c:chart></c:chartSpace>'
+    const unit = chartAxesPatch(scatter, { valueAxis: { majorUnit: 5 } })
+    expect(unit).toContain(valAx(10, 20, 'b'))
+    expect(unit).toContain(
+      '<c:axPos val="l"/><c:crossAx val="10"/><c:crosses val="autoZero"/><c:crossBetween val="midCat"/><c:majorUnit val="5"/></c:valAx>',
+    )
+    const secondary = chartAxesPatch(scatter, { seriesAxis: { '1': 'secondary' } })
+    expect(secondary).not.toContain('<c:catAx>')
+    expect(secondary).toMatch(
+      /<c:valAx><c:axId val="900000101"\/><c:scaling><c:orientation val="minMax"\/><\/c:scaling><c:delete val="1"\/><c:axPos val="b"\/>[\s\S]*?<c:crossAx val="900000102"\/>[\s\S]*?<\/c:valAx>/,
+    )
+    expect(chartAxesPatch(secondary, { seriesAxis: { '1': 'primary' } })).toBe(scatter)
+  })
+
   it('a linear trendline goes before the series data and none removes it', () => {
     const withLine = chartAxesPatch(CHART, { trendlines: { '0': 'linear' } })
     expect(withLine).toContain(

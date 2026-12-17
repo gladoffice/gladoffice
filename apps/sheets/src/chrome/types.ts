@@ -177,8 +177,12 @@ export interface ChromeActions {
   pdfExportRequest(sheet?: string): Promise<PdfExportRequest | string | { loading: string }>
   csvExportRequest(format?: 'csv' | 'tsv'): WorkbookExportCsvRequest | string | null
   /// Save As CSV, TSV or JSON: the request (JSON's writer loads on use), or why not, under
-  /// a status that paints first.
-  textSaveRequest(format: 'csv' | 'tsv' | 'json'): Promise<WorkbookExportCsvRequest | string | null>
+  /// a status that paints first. `jsonSource`: the JSON text the tab opened from, whose
+  /// values the cells nobody edited keep.
+  textSaveRequest(
+    format: 'csv' | 'tsv' | 'json',
+    jsonSource?: string,
+  ): Promise<WorkbookExportCsvRequest | string | null>
   /// File › Export HTML: the visible sheets as one standalone page, or why not.
   htmlExportRequest(): Promise<WorkbookExportCsvRequest | string | null>
   prepareDelimitedSave(): Promise<boolean>

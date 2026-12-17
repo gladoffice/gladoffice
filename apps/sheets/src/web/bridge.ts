@@ -105,9 +105,13 @@ export interface SheetsBridgeOptions {
     /** Commit the current cell editor and inspect the live model for lost features. */
     prepare(): Promise<boolean>
     choose(format: TextFormat): Promise<'keep' | 'xlsx' | 'cancel'>
-    /** the active sheet as text in `format` (JSON's writer loads on use) */
+    /**
+     * the active sheet as text in `format` (JSON's writer loads on use); `jsonSource`, the
+     * JSON a JSON tab opened from, given only to a JSON save
+     */
     request(
       format: TextFormat,
+      jsonSource?: string,
     ): WorkbookExportCsvRequest | string | null | Promise<WorkbookExportCsvRequest | string | null>
     /** a partly loaded workbook loads in full; an AI's or a batch's Save As waits for it */
     fullLoad?(): Promise<void>
@@ -781,7 +785,10 @@ export async function createSheetsBridge(
           } else {
             if (options?.agent) await delimited.fullLoad?.()
             const held = rev
-            const request = await delimited.request(target)
+            const request =
+              target === 'json' && current.csv?.options.kind === 'json'
+                ? await delimited.request(target, new TextDecoder().decode(current.csv.raw))
+                : await delimited.request(target)
             if (typeof request === 'string') throw new Error(request)
             // no sheet yet (the controller or Univer still starting): not ready, so a
             // batch's hidden host asks again (spreadsheet.md, Formats and output)

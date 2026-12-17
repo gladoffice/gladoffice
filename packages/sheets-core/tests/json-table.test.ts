@@ -3,7 +3,7 @@
 // becomes the CSV the engine's text import opens, and the active sheet becomes records.
 import { describe, expect, it } from 'vitest'
 import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import { cellModelValues, jsonTableCsv, sheetRecordsJson } from '../src/json-table'
+import { cellModelValues, jsonTableCsv, jsonTableRows, sheetRecordsJson } from '../src/json-table'
 
 /** The rows the CSV open path reads from the JSON text. */
 const rowsOf = (json: string) => {
@@ -137,6 +137,62 @@ describe('JSON as a table', () => {
       { Category: 'Rent', Q1: 25500, Ok: true, Code: '007' },
       { Category: 'Salaries', Q1: 192000, Ok: false },
     ])
+  })
+
+  it('a date or time cell saves as ISO text', () => {
+    const display = [
+      ['Due', 'At', 'Took', 'Amount'],
+      ['1/5/2024', '9:30', '36:00', '1,200'],
+    ]
+    const values = [
+      ['Due', 'At', 'Took', 'Amount'],
+      [45296, 0.3958333333333333, 1.5, 1200],
+    ]
+    const formats = [[], ['m/d/yyyy', 'h:mm', '[h]:mm', '#,##0']]
+    expect(JSON.parse(sheetRecordsJson(display, values, { formats }))).toEqual([
+      { Due: '2024-01-05', At: '09:30:00', Took: '36:00:00', Amount: 1200 },
+    ])
+    expect(JSON.parse(sheetRecordsJson(display, values, { formats, date1904: true }))).toEqual([
+      { Due: '2028-01-06', At: '09:30:00', Took: '36:00:00', Amount: 1200 },
+    ])
+  })
+
+  it('a JSON cell nobody edited saves its original value', () => {
+    const source = JSON.stringify([
+      { id: '42', price: '1.50', ok: 'TRUE', tags: ['navy', 'cobol'], note: null, blank: '' },
+      { id: '43', price: 2, ok: false, tags: [], when: '2024-01-05' },
+    ])
+    const rows = jsonTableRows(source)!
+    // the sheet the CSV path opened, with the second record's price edited to 3
+    const display = [
+      ['id', 'price', 'ok', 'tags', 'note', 'blank', 'when'],
+      ['42', '1.5', 'TRUE', '["navy","cobol"]', '', '', ''],
+      ['43', '3', 'FALSE', '[]', '', '', '1/5/2024'],
+    ]
+    const values = [
+      display[0]!,
+      [42, 1.5, true, null, null, null, null],
+      [43, 3, false, null, null, null, 45296],
+    ]
+    const formats = [[], [], ['', '', '', '', '', '', 'm/d/yyyy']]
+    const saved = JSON.parse(sheetRecordsJson(display, values, { formats, source: rows }))
+    expect(saved).toEqual([
+      { id: '42', price: '1.50', ok: 'TRUE', tags: ['navy', 'cobol'], note: null, blank: '' },
+      { id: '43', price: 3, ok: false, tags: [], when: '2024-01-05' },
+    ])
+    // the keys keep the sheet's column order
+    expect(Object.keys(saved[0])).toEqual(['id', 'price', 'ok', 'tags', 'note', 'blank'])
+    // an emptied cell leaves its key out; a cell typed over takes the new value
+    display[1]![3] = ''
+    display[1]![0] = '44'
+    values[1]![0] = 44
+    expect(JSON.parse(sheetRecordsJson(display, values, { source: rows }))[0]).toEqual({
+      id: 44,
+      price: '1.50',
+      ok: 'TRUE',
+      note: null,
+      blank: '',
+    })
   })
 
   it('a rich-text cell saves its text without the document end', () => {

@@ -34,12 +34,14 @@ const AXIS_GROUPS = ['barChart', 'lineChart', 'areaChart', 'scatterChart', 'rada
 const TRENDLINE_GROUPS = new Set(['barChart', 'lineChart', 'scatterChart', 'bubbleChart'])
 
 /// CT_ValAx order: … crossBetween, majorUnit, minorUnit, dispUnits, extLst. Null removes it
-/// (automatic). Applies to the first value axis.
+/// (automatic). Applies to the first vertical value axis: a scatter chart's first valAx is
+/// its horizontal X axis. A horizontal bar chart has only one, at the bottom.
 export function setMajorUnit(chartXml: string, unit: number | null): string {
   if (unit !== null && !(Number.isFinite(unit) && unit > 0)) {
     throw new ChartAxesError('The major unit must be a positive number.')
   }
-  const match = VAL_AX.exec(chartXml)
+  const axes = [...chartXml.matchAll(new RegExp(VAL_AX.source, 'g'))]
+  const match = axes.find((axis) => /<c:axPos val="[lr]"\/>/.test(axis[1]!)) ?? axes[0]
   if (!match) throw new ChartAxesError('Chart has no value axis.')
   let inner = match[1]!.replace(/<c:majorUnit val="[^"]*"\/>/, '')
   if (unit !== null) {
@@ -143,11 +145,17 @@ export function setSeriesAxis(
       `<c:axId val="${catId}"/><c:axId val="${valId}"/>` +
       shell.slice(insertAt)
     let xml = replaceAt(chartXml, group.start, group.end, without + secondary)
+    const hidden =
+      `<c:axId val="${catId}"/><c:scaling><c:orientation val="minMax"/></c:scaling>` +
+      `<c:delete val="1"/><c:axPos val="b"/>`
+    const ticks = `<c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>`
+    // a scatter group plots on two value axes; Excel repairs one with a category axis
     const axes =
-      `<c:catAx><c:axId val="${catId}"/><c:scaling><c:orientation val="minMax"/></c:scaling>` +
-      `<c:delete val="1"/><c:axPos val="b"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/>` +
-      `<c:tickLblPos val="nextTo"/><c:crossAx val="${valId}"/><c:crosses val="autoZero"/>` +
-      `<c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>` +
+      (group.name === 'scatterChart'
+        ? `<c:valAx>${hidden}<c:numFmt formatCode="General" sourceLinked="1"/>${ticks}` +
+          `<c:crossAx val="${valId}"/><c:crosses val="autoZero"/><c:crossBetween val="midCat"/></c:valAx>`
+        : `<c:catAx>${hidden}${ticks}<c:crossAx val="${valId}"/><c:crosses val="autoZero"/>` +
+          `<c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>`) +
       `<c:valAx><c:axId val="${valId}"/><c:scaling><c:orientation val="minMax"/></c:scaling>` +
       `<c:delete val="0"/><c:axPos val="r"/><c:numFmt formatCode="General" sourceLinked="1"/>` +
       `<c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/>` +

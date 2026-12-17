@@ -36,13 +36,31 @@ export function valueText(
   decimal: '.' | ',' = '.',
 ): string {
   if (typeof value !== 'number') return displayText(value, undefined, date1904)
+  const dated = dateValueText(value, format, date1904)
+  if (dated !== undefined) return dated
+  // the grid's 15 significant digits: a sum's 0.30000000000000004 is 0.3
+  const plain = String(Number(value.toPrecision(15)))
+  return decimal === ',' ? plain.replace('.', ',') : plain
+}
+
+/**
+ * A number under a date, date-time or time format as ISO 8601 text, under an elapsed-time
+ * format (`[h]:mm`, `[mm]:ss`, `[ss]`) as a duration that keeps its days (`36:00:00`);
+ * undefined under any other format.
+ */
+export function dateValueText(
+  value: number,
+  format: string | undefined,
+  date1904: boolean,
+): string | undefined {
+  // numfmt types `[h]:mm` as a time of day and `[ss]` as a date; a bracket in quotes is text
+  if (/\[(h+|m+|s+)\]/i.test((format ?? '').replace(/"[^"]*"/g, '')))
+    return formatCellValue('[hh]:mm:ss', value, { date1904 })
   const kind = formatKind(format ?? '')
-  if (kind === 'date' || kind === 'datetime' || kind === 'time') {
-    const pattern =
-      kind === 'date' ? 'yyyy-mm-dd' : kind === 'time' ? 'hh:mm:ss' : 'yyyy-mm-dd"T"hh:mm:ss'
-    return formatCellValue(pattern, value, { date1904 })
-  }
-  return decimal === ',' ? String(value).replace('.', ',') : String(value)
+  if (kind !== 'date' && kind !== 'datetime' && kind !== 'time') return undefined
+  const pattern =
+    kind === 'date' ? 'yyyy-mm-dd' : kind === 'time' ? 'hh:mm:ss' : 'yyyy-mm-dd"T"hh:mm:ss'
+  return formatCellValue(pattern, value, { date1904 })
 }
 
 /** TEXT(value, code) as the editor computes it; the CLI's engine formats TEXT with it too. */

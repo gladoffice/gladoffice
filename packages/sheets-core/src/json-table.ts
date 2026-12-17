@@ -3,6 +3,7 @@
 // as one sheet through the CSV open path, and the active sheet saves as a list of
 // records. Loaded only when a .json file opens in Sheets or a sheet saves as JSON.
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
+import { dateValueText } from '@gladoffice/sheets-core/display-text'
 
 /** A field quoted as Excel quotes it when it carries a comma, a quote or a newline. */
 const field = (text: string) => (/[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text)
@@ -29,11 +30,12 @@ function tableList(value: unknown): unknown[] | null {
 }
 
 /**
- * `text` (JSON) as CSV text for the CSV open path, or null when it is not a table: an
- * array of objects (a header row of the union of their keys in first-seen order), an
- * array of arrays, or an object with a `rows` list or with one list only.
+ * `text` (JSON) as the table's rows of JSON values, or null when it is not a table: an
+ * array of objects (a header row of the union of their keys in first-seen order, a key a
+ * record lacks undefined), an array of arrays, or an object with a `rows` list or with
+ * one list only.
  */
-export function jsonTableCsv(text: string): string | null {
+export function jsonTableRows(text: string): unknown[][] | null {
   let value: unknown
   try {
     value = JSON.parse(text.replace(/^\uFEFF/, ''))
@@ -42,13 +44,39 @@ export function jsonTableCsv(text: string): string | null {
   }
   const list = tableList(value)
   if (!list?.length) return null
-  let rows: unknown[][]
-  if (list.every(Array.isArray)) rows = list as unknown[][]
-  else if (list.every(isRecord)) {
-    const keys = [...new Set(list.flatMap((record) => Object.keys(record)))]
-    rows = [keys, ...list.map((record) => keys.map((key) => record[key]))]
-  } else return null
-  return rows.map((row) => row.map((cell) => field(cellText(cell))).join(',') + '\r\n').join('')
+  if (list.every(Array.isArray)) return list as unknown[][]
+  if (!list.every(isRecord)) return null
+  const keys = [...new Set(list.flatMap((record) => Object.keys(record)))]
+  return [keys, ...list.map((record) => keys.map((key) => record[key]))]
+}
+
+/** `text` (JSON) as CSV text for the CSV open path, or null when it is not a table. */
+export function jsonTableCsv(text: string): string | null {
+  const rows = jsonTableRows(text)
+  return rows
+    ? rows.map((row) => row.map((cell) => field(cellText(cell))).join(',') + '\r\n').join('')
+    : null
+}
+
+/**
+ * The open made `source` into a cell that still holds `value` (as `sheetRecordsJson` would
+ * write it) and shows `shown`: the same text, or the number or boolean the CSV path read.
+ */
+function opensAs(source: unknown, value: unknown, shown: string): boolean {
+  const opened = cellText(source)
+  if (value === undefined) return opened === ''
+  if (opened === shown || opened === value) return true
+  if (typeof value === 'number') return opened.trim() !== '' && Number(opened) === value
+  if (typeof value === 'boolean') return opened.toUpperCase() === (value ? 'TRUE' : 'FALSE')
+  return false
+}
+
+export interface RecordsOptions {
+  /** each cell's number format: a date or time is written as ISO text (`dateValueText`) */
+  formats?: readonly (readonly (string | undefined)[])[] | undefined
+  date1904?: boolean | undefined
+  /** the JSON the sheet opened from (`jsonTableRows`): a cell nobody edited keeps its value */
+  source?: readonly (readonly unknown[])[] | undefined
 }
 
 /** A rich-text cell shows its document's text: paragraphs split by CR, closed by CR LF. */
@@ -58,12 +86,14 @@ const shownText = (shown: string) => shown.replace(/\r\n$/, '').replace(/\r\n|\r
  * A sheet's used range as JSON: an array of objects keyed by the first row's text, a
  * blank heading named by its column (`A`, `B`…) and a repeated one numbered (`Name 2`).
  * Numbers and booleans keep their type (the text TRUE or FALSE counts as a boolean, as a
- * CSV file writes one); other cells are their displayed text; empty
- * cells are left out. Two-space indent.
+ * CSV file writes one), a date or time as ISO text; other cells are their displayed text;
+ * empty cells are left out; a cell still holding what the open made of `source` keeps its
+ * source value. Two-space indent.
  */
 export function sheetRecordsJson(
   display: readonly (readonly string[])[],
   values: readonly (readonly unknown[])[],
+  { formats, date1904 = false, source }: RecordsOptions = {},
 ): string {
   const used = new Set<string>()
   const keys = (display[0] ?? []).map((shown, column) => {
@@ -80,10 +110,17 @@ export function sheetRecordsJson(
     keys.forEach((key, column) => {
       const raw = values[offset + 1]?.[column]
       const text = shownText(row[column] ?? '')
-      if (typeof raw === 'number' || typeof raw === 'boolean') record[key] = raw
+      let value: unknown
+      if (typeof raw === 'number')
+        value = dateValueText(raw, formats?.[offset + 1]?.[column], date1904) ?? raw
+      else if (typeof raw === 'boolean') value = raw
       // a boolean that came in through the CSV path is the text TRUE or FALSE
-      else if (text === 'TRUE' || text === 'FALSE') record[key] = text === 'TRUE'
-      else if (text !== '') record[key] = text
+      else if (text === 'TRUE' || text === 'FALSE') value = text === 'TRUE'
+      else if (text !== '') value = text
+      const original = source?.[offset + 1]
+      if (original && column < original.length && opensAs(original[column], value, text))
+        value = original[column]
+      if (value !== undefined) record[key] = value
     })
     return record
   })

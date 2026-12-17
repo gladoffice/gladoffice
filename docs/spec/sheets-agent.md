@@ -393,10 +393,12 @@ Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an exi
   so it renders, saves and reopens as the pane's own; the gateway needed no change.
 - The CLI now runs editChart's expansion checks headless (at least one property, the bounds).
 - **valueAxis.majorUnit** (a positive number, null = automatic) writes `<c:majorUnit>` on the
-  first value axis after `crossBetween`.
+  first vertical value axis after `crossBetween` (a scatter chart's Y axis, not its X axis;
+  a horizontal bar chart's only one).
 - **seriesAxis** `{"<index>": "secondary" | "primary"}` moves a series onto a secondary value
   axis: it leaves its plot group for a new group of the same type with its own axis pair (a
-  hidden category axis and a value axis on the right, `crosses="max"`), as Excel stores a
+  hidden category axis, for a scatter group a hidden value axis, and a value axis on the
+  right, `crosses="max"`), as Excel stores a
   combo chart; "primary" moves it back into the first group of its type and drops the
   secondary group and axes once empty. Bar, column, line, area, scatter and radar series; the
   primary axis keeps at least one series.
@@ -422,7 +424,8 @@ Acceptance (test names):
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › editChart sets and resets the value-axis
 bounds`, `editChart sets the major unit, a secondary-axis series and a linear trendline`.
 - `packages/sheets-core/tests/chart-axes.test.ts › the major unit sits after crossBetween and
-null removes it`, `a series moves to a secondary axis of its own and back`, `a linear
+null removes it`, `a series moves to a secondary axis of its own and back`, `a scatter chart
+takes the major unit on its vertical axis and a secondary pair of value axes`, `a linear
 trendline goes before the series data and none removes it`.
 
 ### Chart series
@@ -598,7 +601,9 @@ older kinds stay valid.
   into the Univer rule the editor installs and the CLI hands the gateway, whose save writes
   it (`xlsx-dv.ts`), so the two write the same file: a list as a comma list and a
   reference as written, as a file's rules are installed; a list value with a comma is
-  refused (`listRef` holds such choices). The rule always carries its error style, Stop
+  refused, and so is a list whose values joined by commas pass 255 characters, Excel's
+  limit for a list literal (it repairs a longer one away on open); `listRef` holds such
+  choices. The rule always carries its error style, Stop
   too: Univer refuses a wrong entry only when it is set; its grid shows no Warning or
   Information alert, which the file keeps for Excel. Its Stop dialog takes the rule's
   `errorTitle` when the rule shows its error message (`installStopAlertTitle`), as Excel's

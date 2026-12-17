@@ -1222,7 +1222,11 @@ describe('delimited saves', () => {
       'tsv',
     ])
     const saved = await bridge.save()
-    expect(hooks.request).toHaveBeenCalledWith('json')
+    // the opened JSON, whose values the cells nobody edited keep (sheetRecordsJson)
+    expect(hooks.request).toHaveBeenCalledWith(
+      'json',
+      '[{"name":"Ada","born":1815},{"name":"Grace"}]',
+    )
     expect(saved).toMatchObject({
       id: source.id,
       name: 'People.json',
