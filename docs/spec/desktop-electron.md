@@ -45,8 +45,9 @@ keeps its behaviour and its spec.
   in one session the probe answers `null` for the rest of it.
 - **No blocking.** Every addon function that touches the disk, the network, git or a native
   library is an `AsyncTask` (napi-rs) or runs on the addon's own Tokio runtime; the main
-  process's event loop never waits on it. The bridge endpoint and the agent host keep their
-  Tokio code unchanged.
+  process's event loop never waits on it. The offline list is parsed in a worker thread of the
+  main process (`offline-worker.cjs`; desktop.md, Offline mode, The list off the main process).
+  The bridge endpoint and the agent host keep their Tokio code unchanged.
 - **One window.** The app keeps one main window (`main`); editors stay frames inside it. The
   quick bar (desktop.md, Quick bar) is the only other window, with a preload and a channel of
   its own (The quick bar window, below). No

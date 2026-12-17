@@ -3,7 +3,6 @@
 // schemes (the third for offline mode, desktop.md), the IPC gate in front of the addon, the system dialogs, the close guard, the
 // window's state, launches and the rules that keep the page to its own origin.
 import { writeFileSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
 import { delimiter, join } from 'node:path'
 import {
   BrowserWindow,
@@ -43,7 +42,8 @@ import {
   updaterMayReach,
   updateTrust,
 } from './policy'
-import { OFFLINE_SCHEME, OfflineStore, offlineUrl, type OfflineList, type Tier } from './offline'
+import { OFFLINE_SCHEME, OfflineStore, offlineUrl, type Tier } from './offline'
+import { NO_PINS, readPins, type Pins } from './offline-pins'
 import { spellCommands, withoutSpelling } from './spell'
 import { Updates, packageKind, releaseWithFeed, type Fetch, type Updater } from './updates'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
@@ -155,25 +155,22 @@ const earlyFiles: string[] = []
 const send = (event: string, payload: unknown) =>
   window?.webContents.send('gladoffice:event', event, payload)
 
-const EMPTY_LIST: OfflineList = { version: 1, pictures: [], files: {} }
-
 /**
  * Offline mode (desktop.md): the build's pinned list, or none in a build without the sites. A
  * development run may name a list and a server that stands in for the sites (a test).
  */
-function startOffline(): { list: Promise<OfflineList>; store: OfflineStore } {
+function startOffline(): { list: Promise<Pins>; store: OfflineStore } {
   const dev = (name: string) => (app.isPackaged ? undefined : process.env[name])
   const file = dev('GLADOFFICE_OFFLINE_LIST') ?? join(folders.app, 'desktop-offline.json')
-  // about 10 MB: read while the window opens (desktop.md, Offline mode, The start)
-  const list = readFile(file, 'utf8')
-    .then((text) => JSON.parse(text) as OfflineList)
-    .catch(() => {
-      console.warn('No offline list in this build: offline mode keeps nothing')
-      return EMPTY_LIST
-    })
+  const dir = join(app.getPath('userData'), 'offline')
+  // read in a worker thread while the window opens (desktop.md, Offline mode, The start)
+  const list = readPins(file, dir, join(__dirname, 'offline-worker.cjs')).catch((error) => {
+    console.warn('No offline list in this build: offline mode keeps nothing', error)
+    return NO_PINS
+  })
   const source = dev('GLADOFFICE_OFFLINE_SOURCE')
   const sites = list.then((read) => {
-    const origins = new Set(Object.keys(read.files).map((key) => new URL(key).origin))
+    const origins = new Set(read.origins)
     if (source) origins.add(new URL(source).origin)
     return origins
   })
@@ -183,7 +180,7 @@ function startOffline(): { list: Promise<OfflineList>; store: OfflineStore } {
     void sites.then((origins) => callback({ cancel: !origins.has(new URL(details.url).origin) }))
   })
   const store = new OfflineStore({
-    dir: join(app.getPath('userData'), 'offline'),
+    dir,
     list,
     fetcher: ((url: string, init?: RequestInit) => network.fetch(url, init)) as typeof fetch,
     source: source ? (key) => source + key.slice('https://'.length) : undefined,
@@ -284,7 +281,7 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
   // and an embed's own site after Preview, are reached (AGENTS.md, No third-party requests)
   const own = ownOrigins(CSP)
   const refused = new Set<string>()
-  let read: OfflineList | undefined
+  let read: Pins | undefined
   void list.then((loaded) => (read = loaded))
   ses.webRequest.onBeforeRequest((details, callback) => {
     const request = { ...details, frameOrigin: details.frame?.origin }

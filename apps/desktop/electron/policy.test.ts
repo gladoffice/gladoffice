@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { OfflineStore } from './offline'
+import { NO_PINS } from './offline-pins'
 import {
   EmbedPreview,
   ExternalLinks,
@@ -195,7 +196,7 @@ describe("the updater's requests", () => {
     try {
       const offline = new OfflineStore({
         dir,
-        list: { version: 1, pictures: [], files: {} },
+        list: NO_PINS,
         fetcher: (() => Promise.reject(new Error('no request'))) as typeof fetch,
       })
       expect(updaterMayReach(release, running, offline)).toBe(true)
