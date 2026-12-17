@@ -42,6 +42,32 @@ rules those cases hold:
   - `editing a text box keeps its tracked insertions and deletions`
   - `resizing a tracked picture inside a content control saves well-formed XML`
   - `a bookmark beside the paragraph in a content control stays outside the revision`
+- A block's own XML and the control markup around it (the open, close and next-control
+  tags of nested controls, their properties, whitespace and comments between the tags, range
+  markers) are told apart by reading the tags, never by the shape of the string. Accepting
+  or rejecting a block revision unwraps the block inside that markup and then applies the
+  block's pending edits; a table's revision wrapper is read the same way, a `>` inside a
+  quoted attribute being attribute text. A tracked table inside a control reopens as a
+  member of its own, with its revision. An empty paragraph spelled as one tag with
+  attributes (`<w:p w:rsidR="…"/>`) ends there, so a marker after it stays the control's.
+  - `takes whitespace and comments between the closing tags into the tail`
+  - `a block between two nested controls: closes of one and opens of the next stay outside`
+  - `a tracked deletion of the last member before a newline and </w:sdt> saves well-formed XML`
+  - `a tracked deletion in the first of two controls nested in another saves well-formed XML`
+  - `accepting a tracked picture insertion keeps a pending resize`
+  - `accepting an indented control’s tracked picture insertion keeps a pending resize`
+  - `accepting a tracked table insertion keeps a cell edit`
+  - `a tracked table in a control reopens with its revision and the paragraph after it`
+  - `an empty paragraph with attributes in a control keeps the bookmark after it`
+- A content control (or custom XML) inside a table cell is never dropped silently. Text
+  edits and paragraph splits in such a cell are patched in place; a change the save can
+  only write by building the row again (a paragraph's alignment or spacing in that row)
+  would lose the control, so the save is refused with a reason
+  (`appDocsCellControlMoved`) and writes nothing. Deleting a whole row is allowed.
+  - `a row written again without its controls refuses the save`
+- A save declares on the document root the namespaces of what it writes (formulas `m:`,
+  links and pictures `r:`, pictures `wp:`) when the original root did not.
+  - `the first hyperlink in a document without xmlns:r declares it`
 - A numeric XML reference and text spelling the reference are distinct on open and save.
   - `typing beside a literal numeric character reference keeps its spelling`
 - A whole-paragraph revision's author, date and id are read as text (entity and
@@ -52,7 +78,9 @@ rules those cases hold:
   above every w:id in the part (either quote style), so no two revisions share an id;
   a new tracked block without an id takes a fresh one too, above the ids its own runs
   were written with; a new tracked run takes the next id of one sequence for the whole
-  save, so two paragraphs never share one; consecutive runs (and
+  save, so two paragraphs never share one; a tracked run a cell or text box patch writes
+  while the save is planned (on the page, before the save worker runs) takes an id above
+  every w:id of the opened document, and the save's own new ids go above those; consecutive runs (and
   the comment markers between them) share one wrapper, as in the file.
   - `a whole-paragraph revision author with references is escaped once on save`
   - `a rewritten whole-paragraph revision gives its runs ids apart from the paragraph mark`
@@ -64,6 +92,8 @@ rules those cases hold:
   - `new run ids skip single-quoted ids already in the part`
   - `two newly tracked paragraphs get distinct paragraph-mark ids`
   - `a newly tracked paragraph with an inserted run keeps its ids apart from the run`
+  - `a tracked cell edit in a document saved before never repeats a revision id`
+  - `new revision ids in a save are clear of the ids its planned blocks carry`
 - An attribute value keeps its tab, line feed and carriage return: they are written as
   character references (a parser turns raw ones into spaces). U+FFFE and U+FFFF, which
   are not XML characters, are dropped.

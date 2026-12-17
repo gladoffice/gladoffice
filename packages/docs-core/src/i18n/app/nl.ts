@@ -545,6 +545,8 @@ export const nl = {
   appDocsSaveAsUnsupported: 'Docs kan niet opslaan als {format}.',
   appDocsChangedWhileSaving: 'Het document is gewijzigd tijdens het opslaan. Sla opnieuw op.',
   appDocsSaveNotReady: 'Het document is nog niet klaar om te worden opgeslagen.',
+  appDocsCellControlMoved:
+    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
   appDocsFieldLost:
     'Het document is niet opgeslagen, omdat daarbij een veld verloren zou gaan (een datum, paginanummer, kruisverwijzing of formulierveld). Maak de wijziging ongedaan of sla een kopie in een andere indeling op.',
   appDocsFormatMismatch:

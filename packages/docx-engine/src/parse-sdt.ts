@@ -40,6 +40,16 @@ export function parseSdtBlock(sdtXml: string): { shell: SdtShell; pXml: string }
       }
       depth--
     } else {
+      // an empty paragraph (Word's <w:p w:rsidR="…"/>) ends where its own tag does
+      const openTag = /<w:p\b(?:"[^"]*"|'[^']*'|[^"'>])*>/y
+      openTag.lastIndex = m.index
+      if (openTag.exec(innerContent)?.[0].endsWith('/>')) {
+        if (depth === 0) {
+          pEnd = openTag.lastIndex
+          break
+        }
+        continue
+      }
       depth++
     }
   }
@@ -127,8 +137,16 @@ export function splitSdtParts(sdtXml: string): SdtPart[] | null {
     }
   }
 
-  const parts = children.filter((c) => c.name === 'w:p' || c.name === 'w:tbl')
-  if (parts.length < 2) return null
+  // a whole tracked table (this editor's w:ins / w:del around a w:tbl) is a member too, with
+  // its revision
+  const wrapsBlock = (c: { name: string; start: number; end: number }) =>
+    (c.name === 'w:ins' || c.name === 'w:del') &&
+    /^<w:(?:ins|del)\b(?:"[^"]*"|'[^']*'|[^"'>])*>\s*<w:(?:tbl|p)[\s>/]/.test(
+      sdtXml.slice(c.start, c.end),
+    )
+  const parts = children.filter((c) => c.name === 'w:p' || c.name === 'w:tbl' || wrapsBlock(c))
+  // one member is the single-block path, unless it carries a revision that path would drop
+  if (parts.length < 2 && !parts.some(wrapsBlock)) return null
   return parts.map((c, k) => ({
     name: c.name,
     start: k === 0 ? 0 : c.start,

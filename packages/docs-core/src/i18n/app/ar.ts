@@ -523,6 +523,8 @@ export const ar = {
   appDocsSaveAsUnsupported: 'لا يستطيع محرر المستندات الحفظ بصيغة {format}.',
   appDocsChangedWhileSaving: 'تغيّر المستند أثناء الحفظ. احفظه مرة أخرى.',
   appDocsSaveNotReady: 'المستند ليس جاهزًا للحفظ بعد.',
+  appDocsCellControlMoved:
+    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
   appDocsFieldLost:
     'لم يُحفظ المستند لأن حفظه سيؤدي إلى فقدان أحد حقوله، مثل تاريخ أو رقم صفحة أو إسناد ترافقي أو حقل نموذج. تراجع عن التغيير أو احفظ نسخة بتنسيق آخر.',
   appDocsFormatMismatch: 'يشير اسم الملف إلى {format}، لكن محتواه بتنسيق Word مختلف.',

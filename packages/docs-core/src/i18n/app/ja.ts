@@ -559,6 +559,8 @@ export const ja = {
   appDocsSaveAsUnsupported: 'Docsでは{format}として保存できません。',
   appDocsChangedWhileSaving: '保存中にドキュメントが変更されました。もう一度保存してください。',
   appDocsSaveNotReady: 'ドキュメントはまだ保存できる状態ではありません。',
+  appDocsCellControlMoved:
+    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
   appDocsFieldLost:
     'このまま保存すると文書内のフィールド（日付、ページ番号、相互参照、フォームフィールドなど）が失われるため、保存しませんでした。変更を元に戻すか、別の形式でコピーを保存してください。',
   appDocsFormatMismatch: 'ファイル名は{format}ですが、内容は別のWord形式です。',

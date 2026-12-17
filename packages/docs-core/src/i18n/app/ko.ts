@@ -556,6 +556,8 @@ export const ko = {
   appDocsSaveAsUnsupported: 'Docs에서 {format}(으)로 저장할 수 없습니다.',
   appDocsChangedWhileSaving: '저장하는 동안 문서가 변경되었습니다. 다시 저장하세요.',
   appDocsSaveNotReady: '문서를 아직 저장할 수 없습니다.',
+  appDocsCellControlMoved:
+    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
   appDocsFieldLost:
     '저장하면 문서의 필드(날짜, 페이지 번호, 상호 참조 또는 양식 필드)가 사라지므로 저장하지 않았습니다. 변경을 실행 취소하거나 다른 형식으로 사본을 저장하세요.',
   appDocsFormatMismatch: '파일 이름은 {format}인데 내용은 다른 Word 형식입니다.',

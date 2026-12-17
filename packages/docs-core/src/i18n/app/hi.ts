@@ -532,6 +532,8 @@ export const hi = {
   appDocsSaveAsUnsupported: 'Docs {format} के रूप में सहेज नहीं सकता।',
   appDocsChangedWhileSaving: 'सहेजते समय दस्तावेज़ बदल गया। फिर से सहेजें।',
   appDocsSaveNotReady: 'दस्तावेज़ अभी सहेजने के लिए तैयार नहीं है।',
+  appDocsCellControlMoved:
+    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
   appDocsFieldLost:
     'सहेजने पर दस्तावेज़ का कोई फ़ील्ड (तारीख, पृष्ठ संख्या, क्रॉस-रेफ़रेंस या फ़ॉर्म फ़ील्ड) खो जाता, इसलिए दस्तावेज़ नहीं सहेजा गया। बदलाव वापस लें या किसी दूसरे प्रारूप में प्रतिलिपि सहेजें।',
   appDocsFormatMismatch:

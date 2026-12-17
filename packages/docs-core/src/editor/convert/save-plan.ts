@@ -14,6 +14,8 @@ import {
   patchShapeStyles,
   patchTextboxParas,
   generateTableModelXml,
+  raiseRevisionIds,
+  unwrapBlockRevision,
   type Block,
   type ChartDisplay,
   type ChartPatch,
@@ -35,7 +37,6 @@ import {
   tableStructureSignature,
   tableFormattingSignature,
   paragraphFormatsOf,
-  unwrapBlockRevisionXml,
   pmTableToModel,
   unchangedTableRows,
 } from './pm-table-model'
@@ -102,6 +103,37 @@ export function altChunkGroups(originalBlocks: Block[], elements: ElementRanges)
     else if (current) current.push(block.docxIndex!)
   }
   return groups
+}
+
+const highestIds = new WeakMap<Block[], number>()
+
+/**
+ * The highest w:id among the document's blocks, once per opened document: the revisions a
+ * cell or text box patch writes while planning take ids above it (the save raises its own
+ * sequence too, but in the save worker, after the plan)
+ */
+function highestId(blocks: Block[]): number {
+  let highest = highestIds.get(blocks)
+  if (highest === undefined) {
+    highest = 0
+    for (const block of blocks)
+      for (const m of block.originalXml?.matchAll(/\bw:id\s*=\s*["'](\d{1,9})["']/g) ?? [])
+        highest = Math.max(highest, Number(m[1]))
+    highestIds.set(blocks, highest)
+  }
+  return highest
+}
+
+/** content controls and custom XML inside a table's cells, not around the table or its rows */
+function cellControls(tableXml: string): number {
+  let depth = 0
+  let count = 0
+  for (const [tag] of tableXml.matchAll(/<\/?w:tc[\s>]|<w:(?:sdt|customXml)[\s>]/g)) {
+    if (tag.startsWith('</')) depth--
+    else if (tag.startsWith('<w:tc')) depth++
+    else if (depth > 0) count++
+  }
+  return count
 }
 
 /**
@@ -175,6 +207,7 @@ function* savePlanSteps(
 }
 
 function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, SavePlan, void> {
+  raiseRevisionIds(highestId(originalBlocks))
   const zoteroDoc = normalizeZoteroFieldParts(inputDoc)
   const originalByIndex = new Map<number, Block>()
   for (const block of originalBlocks) {
@@ -360,7 +393,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         const revisionCleared = !!original.blockRevision && !revision
         const baseXml =
           revisionCleared && original.originalXml
-            ? unwrapBlockRevisionXml(original.originalXml)
+            ? unwrapBlockRevision(original.originalXml)
             : original.originalXml
         // only the cells' character formatting changed: the cell patch writes it
         const runsOnly =
@@ -392,12 +425,21 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           changedCount++
           // rows the edit left keep their bytes (docs-source-roundtrip.md, Writer hygiene)
           const keepRows = baseXml ? unchangedTableRows(node) : null
+          const xml = generateTableModelXml(
+            keepRows ? { ...model, keepRows } : model,
+            baseXml ?? undefined,
+          )
+          // a rebuilt row has no content controls: the save refuses rather than drop one
+          // silently (docs-source-roundtrip.md); a deleted row takes its controls with it
+          if (
+            baseXml &&
+            model.rows.length >= (original.table?.rows.length ?? 0) &&
+            cellControls(xml) < cellControls(baseXml)
+          )
+            throw new Error(t('appDocsCellControlMoved'))
           pushBlock({
             kind: 'xml',
-            xml: generateTableModelXml(
-              keepRows ? { ...model, keepRows } : model,
-              baseXml ?? undefined,
-            ),
+            xml,
             // the table keeps its first paragraph's id (agent-editors.md, Docs block ids)
             docxIndex: idx!,
             ...retargetOf(model),
@@ -418,7 +460,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         // an accepted or rejected revision drops its wrapper; edits patch the bare block
         const original =
           opened.blockRevision && !revision && opened.originalXml
-            ? { ...opened, originalXml: unwrapBlockRevisionXml(opened.originalXml) }
+            ? { ...opened, originalXml: unwrapBlockRevision(opened.originalXml) }
             : opened
         const imagePatch = imagePatchOf(node, original)
         const tableTexts = tableTextsPatch(node, original)

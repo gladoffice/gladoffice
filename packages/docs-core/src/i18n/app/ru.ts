@@ -538,6 +538,8 @@ export const ru = {
   appDocsSaveAsUnsupported: 'Редактор документов не может сохранить файл в формате {format}.',
   appDocsChangedWhileSaving: 'Документ изменился во время сохранения. Сохраните его ещё раз.',
   appDocsSaveNotReady: 'Документ ещё не готов к сохранению.',
+  appDocsCellControlMoved:
+    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
   appDocsFieldLost:
     'Документ не сохранён: при сохранении было бы потеряно одно из его полей (дата, номер страницы, перекрёстная ссылка или поле формы). Отмените изменение или сохраните копию в другом формате.',
   appDocsFormatMismatch:

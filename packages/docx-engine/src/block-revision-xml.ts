@@ -36,10 +36,77 @@ function markerXml(mark: BlockRevisionMark): string {
   )
 }
 
+/** End of the markup at `start`: a comment, CDATA, PI or a tag (a quoted '>' is text). */
+function markupEnd(xml: string, start: number): number {
+  for (const [open, close] of [
+    ['<!--', '-->'],
+    ['<![CDATA[', ']]>'],
+    ['<?', '?>'],
+  ]) {
+    if (!xml.startsWith(open, start)) continue
+    const end = xml.indexOf(close, start + open.length)
+    return end < 0 ? xml.length : end + close.length
+  }
+  let quote = ''
+  for (let i = start + 1; i < xml.length; i++) {
+    const c = xml[i]
+    if (quote) {
+      if (c === quote) quote = ''
+    } else if (c === '"' || c === "'") quote = c
+    else if (c === '>') return i + 1
+  }
+  return xml.length
+}
+
+interface Token {
+  kind: 'open' | 'close' | 'empty' | 'misc' | 'text'
+  name: string
+  start: number
+  end: number
+}
+
+/** The markup of a fragment in order: tags, comments/CDATA/PIs (`misc`) and the text between. */
+function tokens(xml: string): Token[] {
+  const out: Token[] = []
+  let at = 0
+  while (at < xml.length) {
+    const lt = xml.indexOf('<', at)
+    if (lt !== at) {
+      const end = lt < 0 ? xml.length : lt
+      out.push({ kind: 'text', name: '#text', start: at, end })
+      at = end
+      continue
+    }
+    const end = markupEnd(xml, at)
+    const tag = xml.slice(at, end)
+    if (/^<[!?]/.test(tag)) out.push({ kind: 'misc', name: '#misc', start: at, end })
+    else
+      out.push({
+        kind: tag.startsWith('</') ? 'close' : tag.endsWith('/>') ? 'empty' : 'open',
+        name: /^<\/?([^\s/>]+)/.exec(tag)?.[1] ?? '',
+        start: at,
+        end,
+      })
+    at = end
+  }
+  return out
+}
+
+/** The token that closes the element opened at `i` (`i` for an empty one); -1 when unclosed. */
+function closeOf(toks: Token[], i: number): number {
+  if (toks[i]!.kind !== 'open') return i
+  let depth = 0
+  for (let j = i; j < toks.length; j++) {
+    if (toks[j]!.kind === 'open') depth++
+    else if (toks[j]!.kind === 'close' && --depth === 0) return j
+  }
+  return -1
+}
+
 /** Open tag, inner xml and close tag of one element (null for a self-closing one). */
 function splitElement(xml: string): { open: string; inner: string; close: string } | null {
-  if (/\/>$/.test(xml) && xml.indexOf('>') === xml.length - 1) return null
-  const openEnd = xml.indexOf('>') + 1
+  if (/\/>$/.test(xml) && markupEnd(xml, 0) === xml.length) return null
+  const openEnd = markupEnd(xml, 0)
   const closeStart = xml.lastIndexOf('</')
   if (openEnd <= 0 || closeStart < openEnd) return null
   return {
@@ -82,6 +149,9 @@ const RANGE_MARKERS = new Set([
   'w:permStart',
   'w:permEnd',
 ])
+
+/** the elements a block-level content control's member can be */
+const BLOCKS = new Set(['w:p', 'w:tbl', 'w:ins', 'w:del'])
 
 function wrapRuns(innerXml: string, mark: BlockRevisionMark, nextId?: () => string): string {
   // consecutive runs, and the range markers between them, share one wrapper as Word writes
@@ -182,44 +252,57 @@ export function paragraphRevisionXml(
  * the control's open (or close) tags, and a revision belongs on the block inside them.
  */
 export function splitSdtShell(xml: string): { head: string; inner: string; tail: string } {
-  let head = ''
-  let inner = xml
-  for (let m; (m = /^<w:sdt[\s>][\s\S]*?<w:sdtContent(?:\s[^>]*)?>/.exec(inner));) {
-    head += m[0]
-    inner = inner.slice(m[0].length)
-  }
-  let tail = ''
-  const CLOSE = '</w:sdtContent></w:sdt>'
-  const count = (s: string, re: RegExp) => s.match(re)?.length ?? 0
-  while (inner.endsWith(CLOSE) && count(inner, /<\/w:sdt>/g) > count(inner, /<w:sdt[\s>]/g)) {
-    tail = CLOSE + tail
-    inner = inner.slice(0, -CLOSE.length)
-  }
-  // range markers beside the block inside the control stay outside its revision
-  if (head || tail) {
-    const children = splitXmlChildren(inner)
-    let first = 0
-    let last = children.length
-    while (first < last && RANGE_MARKERS.has(children[first].name)) first++
-    while (last > first && RANGE_MARKERS.has(children[last - 1].name)) last--
-    if (first > 0 || last < children.length) {
-      const join = (from: number, to: number) =>
-        children
-          .slice(from, to)
-          .map((c) => c.xml)
-          .join('')
-      head += join(0, first)
-      tail = join(last, children.length) + tail
-      inner = join(first, last)
+  // Outside the block only control markup may stand, at any depth and in any order (the
+  // w:sdt and w:sdtContent tags of the controls it opens, closes or sits between, with
+  // whitespace and comments between them, as an indenting writer leaves them), each
+  // control's w:sdtPr / w:sdtEndPr and range markers, which stay outside its revision.
+  // Exactly one paragraph or table (or a table's revision wrapper) is the block.
+  const none = { head: '', inner: xml, tail: '' }
+  const toks = tokens(xml)
+  let core: [number, number] | null = null
+  let shell = false
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i]!
+    if (t.kind === 'misc') continue
+    if (t.kind === 'text') {
+      if (xml.slice(t.start, t.end).trim()) return none
+      continue
     }
+    if ((t.name === 'w:sdt' || t.name === 'w:sdtContent') && t.kind !== 'empty') {
+      shell = true
+      continue
+    }
+    if (t.kind === 'close') return none
+    const j = closeOf(toks, i)
+    if (j < 0) return none
+    const outside = t.name === 'w:sdtPr' || t.name === 'w:sdtEndPr' || RANGE_MARKERS.has(t.name)
+    if (!outside) {
+      if (core || !BLOCKS.has(t.name)) return none
+      core = [t.start, toks[j]!.end]
+    }
+    i = j
   }
-  return { head, inner, tail }
+  // without a control's tags the block is left whole
+  if (!core || !shell) return none
+  return { head: xml.slice(0, core[0]), inner: xml.slice(...core), tail: xml.slice(core[1]) }
+}
+
+/**
+ * A block's XML without its whole-block revision: a table's w:ins / w:del wrapper or
+ * Word's paragraph form, found inside any content-control tags the block carries.
+ */
+export function unwrapBlockRevision(xml: string): string {
+  const { head, inner, tail } = splitSdtShell(xml)
+  const kind = /^<w:(ins|del)[\s>]/.exec(inner)?.[1]
+  const parts = kind && inner.endsWith(`</w:${kind}>`) ? splitElement(inner) : null
+  if (parts) return head + parts.inner + tail
+  return head + (readParagraphRevision(inner)?.plainXml ?? inner) + tail
 }
 
 /** Attribute values of a raw tag, references decoded (escaped again on write). */
 function attrsOfTag(tag: string): Record<string, string> {
   const out: Record<string, string> = {}
-  const open = tag.slice(0, tag.indexOf('>') + 1)
+  const open = tag.slice(0, markupEnd(tag, 0))
   for (const m of open.matchAll(/([A-Za-z0-9:_-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g))
     out[m[1]] = decodeEntities(m[2] ?? m[3])
   return out

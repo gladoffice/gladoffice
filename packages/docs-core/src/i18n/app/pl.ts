@@ -540,6 +540,8 @@ export const pl = {
   appDocsSaveAsUnsupported: 'Docs nie może zapisać jako {format}.',
   appDocsChangedWhileSaving: 'Dokument zmienił się podczas zapisywania. Zapisz ponownie.',
   appDocsSaveNotReady: 'Dokument nie jest jeszcze gotowy do zapisania.',
+  appDocsCellControlMoved:
+    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
   appDocsFieldLost:
     'Nie zapisano dokumentu, ponieważ utraciłby on jedno z pól (datę, numer strony, odsyłacz lub pole formularza). Cofnij zmianę lub zapisz kopię w innym formacie.',
   appDocsFormatMismatch:

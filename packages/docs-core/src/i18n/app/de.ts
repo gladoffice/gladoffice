@@ -550,6 +550,8 @@ export const de = {
   appDocsChangedWhileSaving:
     'Das Dokument wurde während des Speicherns geändert. Speichern Sie erneut.',
   appDocsSaveNotReady: 'Das Dokument ist noch nicht bereit zum Speichern.',
+  appDocsCellControlMoved:
+    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
   appDocsFieldLost:
     'Das Dokument wurde nicht gespeichert, weil dabei ein Feld verloren ginge (ein Datum, eine Seitenzahl, ein Querverweis oder ein Formularfeld). Mach die Änderung rückgängig oder speichere eine Kopie in einem anderen Format.',
   appDocsFormatMismatch:

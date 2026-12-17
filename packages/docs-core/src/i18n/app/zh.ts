@@ -538,6 +538,8 @@ export const zh = {
   appDocsSaveAsUnsupported: '“文档”编辑器无法另存为{format}。',
   appDocsChangedWhileSaving: '保存时文档已更改。请重新保存。',
   appDocsSaveNotReady: '文档尚未准备好保存。',
+  appDocsCellControlMoved:
+    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
   appDocsFieldLost:
     '保存会导致文档中的某个域（日期、页码、交叉引用或表单域）丢失，因此未保存。请撤销更改，或将副本另存为其他格式。',
   appDocsFormatMismatch: '文件名显示为{format}，但其内容是另一种Word格式。',

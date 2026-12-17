@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseDocx, saveDocx } from '../src/index'
+import { parseSdtBlock } from '../src/parse-sdt'
 import { buildDocx } from './helpers/build-docx'
 
 // ---- SDT fixture XML fragments ----
@@ -323,5 +324,16 @@ describe('nested SDT (Word cover-page building blocks)', () => {
     const visible = doc.blocks.filter((b) => !b.hidden)
     expect(visible[0].type).toBe('passthrough')
     expect(visible[0].previewText).toContain('bare run text')
+  })
+})
+
+describe('a one-paragraph content control', () => {
+  it('an empty paragraph with attributes in a control keeps the bookmark after it', () => {
+    const sdt =
+      '<w:sdt><w:sdtPr/><w:sdtContent><w:bookmarkStart w:id="1" w:name="who"/>' +
+      '<w:p w:rsidR="00000001"/><w:bookmarkEnd w:id="1"/></w:sdtContent></w:sdt>'
+    const block = parseSdtBlock(sdt)!
+    expect(block.pXml).toBe('<w:p w:rsidR="00000001"/>')
+    expect(block.shell.closeXml).toBe('<w:bookmarkEnd w:id="1"/></w:sdtContent></w:sdt>')
   })
 })

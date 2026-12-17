@@ -528,6 +528,8 @@ export const en = {
   appDocsSaveAsUnsupported: 'Docs cannot save as {format}.',
   appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
   appDocsSaveNotReady: 'The document is not ready to save yet.',
+  appDocsCellControlMoved:
+    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
   appDocsFieldLost:
     'Saving would lose a field (a date, page number, cross-reference or form field) the document holds, so it was not saved. Undo the change, or save a copy in another format.',
   appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',

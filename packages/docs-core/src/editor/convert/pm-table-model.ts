@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import {
-  readParagraphRevision,
-  type TableCell,
-  type TableModel,
-  type TextboxDisplay,
-} from '@gladoffice/docx-engine'
+import { type TableCell, type TableModel, type TextboxDisplay } from '@gladoffice/docx-engine'
 import type { PmNode } from '../convert'
 import { nodeFormat, inlineToRuns } from './generated-blocks'
 import { normalizedFormat } from './signatures'
@@ -224,11 +219,6 @@ function paragraphText(node: PmNode): string {
   return inlineToRuns(node.content ?? [])
     .map((run) => run.text)
     .join('')
-}
-
-export function unwrapBlockRevisionXml(xml: string): string {
-  const match = /^<w:(ins|del)\b[^>]*>([\s\S]*)<\/w:\1>$/.exec(xml)
-  return match ? match[2] : (readParagraphRevision(xml)?.plainXml ?? xml)
 }
 
 /** Convert native table cells back to the physical OOXML-style TableModel grid. */

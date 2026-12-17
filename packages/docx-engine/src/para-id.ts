@@ -53,10 +53,12 @@ function declareW14(xml: string): string {
     let attrs = root.slice('<w:document'.length, root.length - 1 - close.length)
     if (!/\sxmlns:w14=/.test(attrs)) attrs += ` xmlns:w14="${W14_URI}"`
     if (!/\sxmlns:mc=/.test(attrs)) attrs += ` xmlns:mc="${MC_URI}"`
-    const ignorable = /\smc:Ignorable="([^"]*)"/.exec(attrs)
+    // either quote style: a second mc:Ignorable would make the root malformed
+    const ignorable = /\smc:Ignorable\s*=\s*(?:"([^"]*)"|'([^']*)')/.exec(attrs)
+    const listed = ignorable ? (ignorable[1] ?? ignorable[2] ?? '') : ''
     if (!ignorable) attrs += ' mc:Ignorable="w14"'
-    else if (!ignorable[1]!.split(/\s+/).includes('w14'))
-      attrs = attrs.replace(ignorable[0], ` mc:Ignorable="${`${ignorable[1]} w14`.trim()}"`)
+    else if (!listed.split(/\s+/).includes('w14'))
+      attrs = attrs.replace(ignorable[0], ` mc:Ignorable="${`${listed} w14`.trim()}"`)
     return `<w:document${attrs}${close}>`
   })
 }

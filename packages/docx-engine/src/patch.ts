@@ -835,6 +835,12 @@ export async function saveDocx(
   startRevisionIds()
   for (const m of documentXml.matchAll(/\bw:id\s*=\s*["'](\d{1,9})["']/g))
     raiseRevisionIds(Number(m[1]))
+  // and of the blocks the plan wrote: a cell or text box patch takes its ids while the plan is
+  // built, from the sequence of another thread
+  for (const fb of finalBlocks)
+    if (fb.kind === 'xml')
+      for (const m of fb.xml.matchAll(/\bw:id\s*=\s*["'](\d{1,9})["']/g))
+        raiseRevisionIds(Number(m[1]))
 
   const newMedia: Array<{ path: string; base64: string }> = []
   const usedExtensions = new Set<string>()
@@ -1852,13 +1858,22 @@ export async function saveDocx(
     )
   }
 
-  // editor-generated formulas need the math namespace on the document root;
-  // docx produced by non-Word generators may not declare it
-  if (newDocumentXml.includes('<m:') && !/<w:document[^>]*xmlns:m=/.test(newDocumentXml)) {
-    newDocumentXml = newDocumentXml.replace(
-      /<w:document /,
-      '<w:document xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" ',
+  // editor-generated formulas, links and pictures need their namespaces on the document
+  // root; docx produced by non-Word generators may not declare them, and Word refuses a
+  // part with an unbound prefix
+  for (const [prefix, uri, used] of [
+    ['m', 'http://schemas.openxmlformats.org/officeDocument/2006/math', '<m:'],
+    ['r', 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', ' r:'],
+    ['wp', 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing', '<wp:'],
+  ] as const) {
+    if (
+      newDocumentXml.includes(used) &&
+      !new RegExp(`<w:document[^>]*xmlns:${prefix}=`).test(newDocumentXml)
     )
+      newDocumentXml = newDocumentXml.replace(
+        /<w:document /,
+        `<w:document xmlns:${prefix}="${uri}" `,
+      )
   }
 
   if (options.pageColor !== undefined) {

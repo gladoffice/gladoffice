@@ -62,6 +62,7 @@ export {
   patchImageParagraphXml,
   patchMathTokens,
   patchTableCellTexts,
+  raiseRevisionIds,
   patchTextboxHeights,
   patchTextboxParas,
   patchTextboxSizes,
@@ -94,7 +95,11 @@ export {
   type ChartSeriesPatch,
 } from './chart'
 export { mathParagraphXml, mathTokensOf, ommlFragmentsOf, ommlToMathML } from './math'
-export { paragraphRevisionXml, readParagraphRevision } from './block-revision-xml'
+export {
+  paragraphRevisionXml,
+  readParagraphRevision,
+  unwrapBlockRevision,
+} from './block-revision-xml'
 export { scanBody, type BodyElement, type BodyScan } from './scan'
 export {
   BLANK_BULLET_NUM_ID,
