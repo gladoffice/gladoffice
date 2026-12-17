@@ -168,6 +168,35 @@ describe('Trace image', () => {
     expect(path.d.match(/M/g)).toHaveLength(2)
   })
 
+  it('a trace lies over its picture as the image box draws it: one scale, centred', () => {
+    const traced = (attrs?: Record<string, string>) => {
+      const image = createImage({ id: 'img', width: 200, height: 200, href: 'data:,', attrs })
+      const editor = editorWith([image], ['img'])
+      const id = commitTrace(editor, 'img', RESULT, {
+        keepOriginal: true,
+        decimals: 2,
+        name: 'Traced image',
+      })!
+      const { nodes } = editor.document.project
+      const groups = (nodes[id] as GroupNode).children.map((c) => nodes[c] as GroupNode)
+      return {
+        red: (nodes[groups[1]!.children[0]!] as PathNode).d,
+        rect: nodes[groups[2]!.children[0]!]!,
+      }
+    }
+    // a 100 × 50 trace in a 200 × 200 box: twice its size, 50 down (xMidYMid meet)
+    const meet = traced()
+    expect(meet.red).toBe('M20 70 L40 70 L40 90 L20 90 Z')
+    expect(meet.rect).toMatchObject({ width: 20, height: 20, rx: 4 })
+    expect(meet.rect.transform).toMatchObject({ x: 120, y: 90 })
+    // slice fills the box: four times, the overflow cut at the right (xMinYMin)
+    expect(traced({ preserveAspectRatio: 'xMinYMin slice' }).red).toBe(
+      'M40 40 L80 40 L80 80 L40 80 Z',
+    )
+    // none stretches it to the box, as the picture is drawn
+    expect(traced({ preserveAspectRatio: 'none' }).red).toBe('M20 40 L40 40 L40 80 L20 80 Z')
+  })
+
   it('keeps the original visible when asked to', () => {
     const editor = editorWith(
       [createImage({ id: 'img', width: 100, height: 50, href: 'data:,' })],

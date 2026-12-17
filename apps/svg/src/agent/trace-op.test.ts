@@ -46,14 +46,15 @@ function withImage(): Project {
 describe('traceImage', () => {
   it('svg_apply traceImage inserts one group per colour above the image and hides it', async () => {
     const asked: unknown[] = []
-    const tracer: HrefTracer = async (href, request) => {
-      asked.push([href, request])
+    const tracer: HrefTracer = async (href, request, box) => {
+      asked.push([href, request, box])
       return RESULT
     }
     const project = withImage()
     const r = await applySvgOps(project, [{ op: 'traceImage', image: 'logo', colors: 2 }], tracer)
     if ('failure' in r) throw new Error(r.failure.error)
-    expect(asked).toEqual([[PNG, { preset: 'auto', colors: 2 }]])
+    // the box sizes a picture with no pixels of its own (an SVG)
+    expect(asked).toEqual([[PNG, { preset: 'auto', colors: 2 }, { width: 100, height: 100 }]])
     const [id] = r.records[0]!.created!
     const group = r.project.nodes[id!] as GroupNode
     expect(group.name).toBe('Traced image')
@@ -125,8 +126,15 @@ describe('traceImage', () => {
     // decimals round the inserted paths, as the dialog's Advanced › decimals does
     const paths = Object.values(r.project.nodes).filter((node) => node.type === 'path')
     expect(paths.map((node) => (node as { d: string }).d).join(' ')).not.toContain('.')
-    // out of the dialog's ranges, or Subject (the app's model only): refused
-    for (const wrong of [{ detail: 101 }, { ignoreBackground: 'subject' }, { decimals: 5 }])
+    // out of the dialog's ranges, Subject (the app's model only), or a palette of more colours
+    // than a label byte holds besides "none": refused
+    const many = Array.from({ length: 255 }, (_, i) => `#0000${i.toString(16).padStart(2, '0')}`)
+    for (const wrong of [
+      { detail: 101 },
+      { ignoreBackground: 'subject' },
+      { decimals: 5 },
+      { palette: { colors: many, strict: true } },
+    ])
       expect(
         await applySvgOps(withImage(), [{ op: 'traceImage', image: 'logo', ...wrong }], tracer),
       ).toMatchObject({ failure: { index: 0 } })

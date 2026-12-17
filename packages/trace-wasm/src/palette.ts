@@ -4,7 +4,7 @@ import { oklabPixels, oklabToSrgb, srgbToOklab } from './oklab'
 import { adaptiveThreshold } from './prepass'
 import { dropUnused } from './regions'
 import type { TraceSettings } from './settings'
-import { NONE, type LabelMap, type Rgb, type Rgba } from './types'
+import { MAX_PALETTE_COLORS, NONE, type LabelMap, type Rgb, type Rgba } from './types'
 
 type Oklab = ReturnType<typeof srgbToOklab>
 
@@ -486,7 +486,7 @@ export function quantize(
     flatColours?: boolean
   },
 ): LabelMap {
-  if (opts.palette?.strict) return assign(rgba, opts.palette.colors)
+  if (opts.palette?.strict) return assign(rgba, opts.palette.colors.slice(0, MAX_PALETTE_COLORS))
 
   const { data } = rgba
   const knownColors: Rgb[] = []

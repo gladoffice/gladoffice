@@ -9,6 +9,7 @@ type Call = { type: string; settings?: TraceSettings }
 const fake = vi.hoisted(() => ({
   calls: [] as Call[],
   tuned: null as Partial<TraceSettings> | null,
+  failTrace: false,
 }))
 
 const RESULT: TraceResult = {
@@ -49,6 +50,7 @@ vi.mock('@gladoffice/trace-wasm/client', () => ({
             auto: { ...DEFAULTS, colors: 4 },
           }
         case 'trace':
+          if (fake.failTrace) throw new Error('trace failed')
           return { type: 'traced', result: RESULT }
         case 'tune':
           if (!fake.tuned) throw new Error('tuning failed')
@@ -65,6 +67,7 @@ const { default: TraceDialog } = await import('./TraceDialog.svelte')
 beforeEach(() => {
   fake.calls = []
   fake.tuned = { colors: 7, detail: 80 }
+  fake.failTrace = false
   URL.createObjectURL = vi.fn(() => 'blob:trace')
   URL.revokeObjectURL = vi.fn()
 })
@@ -121,6 +124,29 @@ it('Trace hands the traced result and the insert options to the editor', async (
     decimals: DEFAULTS.decimals,
     name: 'Traced image',
   })
+})
+
+it('Trace never inserts a result of older settings: it waits for the re-trace, and a failed one blocks it', async () => {
+  const { $ } = await open()
+  const apply = $<HTMLButtonElement>('[data-trace-apply]')
+  const before = traces().length
+  // during the pause before the re-trace the result on screen is the old settings'
+  await fireEvent.change($('[data-trace-setting="detail"]'), { target: { value: '90' } })
+  expect(apply.disabled).toBe(true)
+  await waitFor(() => expect(traces()).toHaveLength(before + 1))
+  await waitFor(() => expect(apply.disabled).toBe(false))
+  fake.failTrace = true
+  await fireEvent.change($('[data-trace-setting="detail"]'), { target: { value: '20' } })
+  await waitFor(() => expect(traces()).toHaveLength(before + 2))
+  await waitFor(() => expect($('[data-trace-busy]')).toBeNull())
+  expect(apply.disabled).toBe(true)
+})
+
+it('a strict palette keeps its first 254 colours', async () => {
+  const { $ } = await open()
+  const text = Array.from({ length: 300 }, (_, i) => `#00${i.toString(16).padStart(4, '0')}`)
+  await fireEvent.change($('[data-trace-palette]'), { target: { value: text.join(' ') } })
+  await waitFor(() => expect(traces().at(-1)!.settings!.palette?.colors).toHaveLength(254))
 })
 
 it('Cancel closes with nothing to insert', async () => {

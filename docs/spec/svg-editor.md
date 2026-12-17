@@ -1388,14 +1388,22 @@ never name the tracing library or any other tracer.
   colour, everywhere; Subject: what the subject model does not keep);
   Draw (Fill, Outline only, Centreline: line art only); Perfect shapes (on); Gradients
   (off); Quality (Low 1024, Medium 1600, High 2048 px on the long edge); Advanced: custom
-  palette (Snap within ΔE 12, or Strict: only its colours, so no gradient fills either, and in Black & white its darkest
+  palette (at most 254 colours, the first kept: a label is a byte and 255 is no colour; Snap within ΔE 12, or Strict: only its colours, so no gradient fills either, and in Black & white its darkest
   colour is the ink, `Black & white with a strict palette inks in its darkest colour`), decimals (2), node warning (50,000), keep the
   original visible (off: it is hidden). Presets set Detail, Smoothness, Corners, Mode,
   Perfect shapes and Ignore background (`packages/trace-wasm/src/settings.ts`, PRESETS);
   a setting changed after the preset wins, so Line art in Colour mode keeps its ink's
   colours (`Line art in Colour mode keeps the colour of its ink`, `a strict palette keeps
 its colours with Gradients on`).
-- **Result:** one group "Traced image" at the picture's place and size, holding one group
+- **Picture:** a placed SVG picture is drawn to pixels first (through an `<img>`, which runs
+  none of its scripts), at its box's size on screen, the long edge at most High quality's;
+  a raster picture goes to the worker as it is.
+- **Trace** stays off while a re-trace is pending or after one failed, so it never inserts a
+  result of older settings.
+- **Result:** one group "Traced image" over the picture as its box draws it (SVG's
+  `preserveAspectRatio`: the default `xMidYMid meet` and the other alignments scale the trace
+  once and align it as the picture, `slice` past the box as the picture is; `none` stretches
+  it to the box), holding one group
   per colour (named by its colour, the background colour at the bottom), each holding that
   colour's shapes (gradient fills keep their gradient). Inserted and the original hidden
   (or kept) as **one undo step**; the new group is selected.
@@ -1506,6 +1514,12 @@ figures as they were.
 - `Automatic turns Gradients on for an icon made of colour ramps`
 - `a scan with uneven light traces to black shapes on a transparent background`
 - `Trace image inserts one group per colour as one undo step`
+- `a trace lies over its picture as the image box draws it: one scale, centred`
+- `a placed SVG picture is drawn to pixels at its box size before it is traced`
+- `Trace never inserts a result of older settings: it waits for the re-trace, and a failed one blocks it`
+- `a strict palette keeps its first 254 colours` (the dialog; the engine: `a strict palette keeps its first 254 colours, so no colour becomes a hole`; the op schema refuses more)
+- `a full heap or a trap fails the trace, and the next trace starts a fresh tracer`
+- `a stopped run stops its trace: the tracer gets the run signal and ends its worker`
 - `Cut out shapes share their edges and leave no gap`
 - `Ignore background by colour clears the corner colour from the trace`
 - `Cancel stops the worker within a second` (E2E)

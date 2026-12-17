@@ -26,8 +26,15 @@ import { opSchema } from './svg-ops-catalog'
 
 const { op: _op, ...TRACE_FIELDS } = opSchema('traceImage').properties!
 
-/** The picture traced with Automatic's settings or a preset's, the colour count fixed if asked */
-export type Tracer = (picture: Blob, request: TraceRequest) => Promise<TraceResult>
+/**
+ * The picture traced with Automatic's settings or a preset's, the colour count fixed if asked;
+ * a stopped run's signal ends the trace
+ */
+export type Tracer = (
+  picture: Blob,
+  request: TraceRequest,
+  signal?: AbortSignal,
+) => Promise<TraceResult>
 /** Runs one change of the editor's history as a step of the current run */
 export type Step = (change: () => void) => void
 
@@ -50,9 +57,13 @@ export const SVG_ASSET_TOOLS: AgentToolCapability[] = [
 ]
 
 /** The trace engine in its worker, as the Trace image dialog runs it. */
-export const workerTracer: Tracer = async (picture, request) => {
+export const workerTracer: Tracer = async (picture, request, signal) => {
   const { TraceClient } = await import('@gladoffice/trace-wasm/client')
   const client = new TraceClient()
+  // the step guard commits nothing after a stop; this frees the core the trace still holds
+  const stop = () => client.dispose()
+  signal?.addEventListener('abort', stop)
+  if (signal?.aborted) stop()
   try {
     const opened = await client.request<'opened'>({
       type: 'open',
@@ -65,16 +76,17 @@ export const workerTracer: Tracer = async (picture, request) => {
     })
     return reply.result
   } finally {
+    signal?.removeEventListener('abort', stop)
     client.dispose()
   }
 }
 
 /** svg_apply's traceImage in the app: the picture read as Trace image reads it, traced by `tracer` */
 export const hrefTracer =
-  (tracer: Tracer): HrefTracer =>
-  async (href, request) => {
+  (tracer: Tracer, signal?: AbortSignal): HrefTracer =>
+  async (href, request, box) => {
     const { pictureOf } = await import('../trace/trace-dialog')
-    return tracer(await pictureOf(href), request)
+    return tracer(await pictureOf(href, box), request, signal)
   }
 
 function rejected(editor: Editor, error: string): ToolExecution {

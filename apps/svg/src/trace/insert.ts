@@ -11,7 +11,7 @@ import {
 import { serializeEditablePath, type EditableSubpath, type PathAnchor } from '../engine/path-edit'
 import { createEllipse, createGroup, createPath, createRect } from '../model/factories'
 import { findParentId } from '../model/geometry'
-import type { NodeId, Paint, Project, SceneNode } from '../model/types'
+import type { ImageNode, NodeId, Paint, Project, SceneNode } from '../model/types'
 
 export interface InsertOptions {
   keepOriginal: boolean
@@ -29,14 +29,13 @@ export function insertTrace(
 ): { project: Project; groupId: NodeId } | null {
   const image = before.nodes[imageId]
   if (image?.type !== 'image') return null
-  const kx = image.width / result.width
-  const ky = image.height / result.height
+  const fit = fitIn(image, result)
   const round = (v: number) => Number(v.toFixed(options.decimals))
   const nodes: Record<NodeId, SceneNode> = {}
   const colourGroups: NodeId[] = []
   const byColour = new Map<number, NodeId[]>()
   for (const shape of result.shapes) {
-    const node = shapeNode(shape, result, kx, ky, round)
+    const node = shapeNode(shape, result, fit, round)
     if (!node) continue
     nodes[node.id] = node
     if (!byColour.has(shape.color)) byColour.set(shape.color, [])
@@ -72,13 +71,41 @@ export function insertTrace(
   return { project: { ...before, nodes: all }, groupId: outer.id }
 }
 
+/** picture pixels to the image box: x · kx + dx, y · ky + dy */
+interface Fit {
+  kx: number
+  ky: number
+  dx: number
+  dy: number
+}
+
+/**
+ * where the box draws the picture: SVG's default `xMidYMid meet` and the other alignments
+ * scale it once and align it, so the trace lies over it; only `none` stretches
+ */
+function fitIn(image: ImageNode, result: TraceResult): Fit {
+  const kx = image.width / result.width
+  const ky = image.height / result.height
+  const ratio = (image.attrs?.preserveAspectRatio ?? '').trim().replace(/^defer\s+/, '')
+  if (ratio.startsWith('none')) return { kx, ky, dx: 0, dy: 0 }
+  const [, ax = 'Mid', ay = 'Mid'] = /^x(Min|Mid|Max)Y(Min|Mid|Max)/.exec(ratio) ?? []
+  const k = /\bslice$/.test(ratio) ? Math.max(kx, ky) : Math.min(kx, ky)
+  const share = { Min: 0, Mid: 0.5, Max: 1 } as Record<string, number>
+  return {
+    kx: k,
+    ky: k,
+    dx: (image.width - result.width * k) * share[ax]!,
+    dy: (image.height - result.height * k) * share[ay]!,
+  }
+}
+
 function shapeNode(
   shape: TracedShape,
   result: TraceResult,
-  kx: number,
-  ky: number,
+  fit: Fit,
   round: (v: number) => number,
 ): SceneNode | null {
+  const { kx, ky, dx, dy } = fit
   const color = hex(result.palette[shape.color]!)
   // a gradient is in the node's own coordinates: a rectangle's start from its corner, an
   // ellipse's from its centre (a perfect shape with a gradient is never turned)
@@ -90,7 +117,7 @@ function shapeNode(
         ? { x: s.cx, y: s.cy }
         : { x: 0, y: 0 }
   const paint: Paint = shape.gradient
-    ? gradientPaint(shape.gradient, kx, ky, origin)
+    ? gradientPaint(shape.gradient, fit, origin)
     : { kind: 'solid', color }
   const stroked = shape.strokeWidth !== undefined
   const style = {
@@ -113,7 +140,7 @@ function shapeNode(
       name: 'Ellipse',
       rx: round(s.rx * kx),
       ry: round(s.ry * ky),
-      transform: { x: round(s.cx * kx), y: round(s.cy * ky), rotation: s.rotation },
+      transform: { x: round(s.cx * kx + dx), y: round(s.cy * ky + dy), rotation: s.rotation },
     })
   if (s?.type === 'rect') {
     const width = round(s.width * kx)
@@ -125,8 +152,8 @@ function shapeNode(
       height,
       rx: round(s.r * kx),
       transform: {
-        x: round(s.x * kx),
-        y: round(s.y * ky),
+        x: round(s.x * kx + dx),
+        y: round(s.y * ky + dy),
         rotation: s.rotation,
         anchorX: width / 2,
         anchorY: height / 2,
@@ -134,7 +161,7 @@ function shapeNode(
     })
   }
   const subpaths = shape.subpaths
-    .map((sub) => editable(sub, kx, ky, round))
+    .map((sub) => editable(sub, fit, round))
     .filter((sub) => sub.anchors.length > 0)
   if (subpaths.length === 0) return null
   return createPath({
@@ -148,11 +175,10 @@ function shapeNode(
 /** M/L/C/Z commands as editable anchors (each cubic's handles on its two ends) */
 function editable(
   sub: PathCommand[],
-  kx: number,
-  ky: number,
+  { kx, ky, dx, dy }: Fit,
   round: (v: number) => number,
 ): EditableSubpath {
-  const at = (x: number, y: number) => ({ x: round(x * kx), y: round(y * ky) })
+  const at = (x: number, y: number) => ({ x: round(x * kx + dx), y: round(y * ky + dy) })
   const anchors: PathAnchor[] = []
   let closed = false
   for (const c of sub) {
@@ -184,12 +210,7 @@ function editable(
   return { anchors, closed }
 }
 
-function gradientPaint(
-  g: Gradient,
-  kx: number,
-  ky: number,
-  origin: { x: number; y: number },
-): Paint {
+function gradientPaint(g: Gradient, { kx, ky }: Fit, origin: { x: number; y: number }): Paint {
   const stops = g.stops.map((s) => ({
     offset: s.offset,
     color: hex(s.color),

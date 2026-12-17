@@ -301,7 +301,7 @@ export function createSvgAgentSurface(
     // a boolean op waits for its clipper: the user may edit meanwhile, so try on what is there
     let base = editor.document.project
     // traceImage traces in svg_trace's worker
-    const tracer = hrefTracer(options.trace ?? workerTracer)
+    const tracer = hrefTracer(options.trace ?? workerTracer, run.signal)
     let result = await applySvgOps(base, ops, tracer)
     if (editor.document.project !== base) {
       base = editor.document.project
