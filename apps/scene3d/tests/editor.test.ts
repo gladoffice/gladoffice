@@ -157,6 +157,19 @@ describe('3D editor', () => {
     expect((await handle!.save()).bytes).toBe(file.bytes)
   })
 
+  it('a .gltf opens as a new scene that saves as GLB beside it', async () => {
+    const ctx = await open([], {
+      id: 'f',
+      name: 'chair.gltf',
+      bytes: new TextEncoder().encode('{}'),
+      mimeType: 'model/gltf+json',
+      lastModified: 1,
+    })
+    expect(ctx.onTitle).toHaveBeenCalledWith('chair.glb')
+    expect(ctx.onDirty).toHaveBeenCalledWith(true)
+    expect((await handle!.save()).name).toBe('chair.glb')
+  })
+
   it('adding a cube from the toolbar selects it and is one undo step', async () => {
     const ctx = await open()
     button('Add')!.click()

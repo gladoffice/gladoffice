@@ -15,13 +15,11 @@ import {
   NeutralToneMapping,
   SRGBColorSpace,
   Scene,
-  WebGLRenderer,
 } from 'three'
 import { disposeObject, loadModel } from '../io'
 import type { Model3dCamera } from './camera'
-import { threeCamera } from './draw'
+import { sharedRenderer, threeCamera } from './draw'
 
-let shared: WebGLRenderer | null = null
 /**
  * the live view the shared canvas belongs to: the latest made. An earlier view, made
  * before it and disposed after it (a turn started twice in a row), must neither take the
@@ -42,8 +40,7 @@ export async function liveView(
   model: { glb: Uint8Array; camera: Model3dCamera; matrix?: number[] },
   pixelRatio: number,
 ): Promise<LiveView> {
-  shared ??= new WebGLRenderer({ alpha: true, antialias: true })
-  const renderer = shared
+  const renderer = sharedRenderer()
   renderer.setClearColor(0x000000, 0)
   renderer.toneMapping = NeutralToneMapping
   renderer.outputColorSpace = SRGBColorSpace

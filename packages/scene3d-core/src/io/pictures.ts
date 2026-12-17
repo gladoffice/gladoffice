@@ -115,11 +115,11 @@ export function readPictures(parser: GLTFParser) {
     const data = uri ? dataBytes(uri) : undefined
     return data ? Promise.resolve(data.bytes.buffer as ArrayBuffer) : loadBuffer(index)
   }
-  // a browser decodes the picture and keeps its bytes beside it
+  // a browser decodes the picture (KTX2 transcoded) and keeps its bytes beside it
   if (typeof createImageBitmap === 'function') {
     p.loadImageSource = async (index, loader) => {
       const texture = await loadImageSource(index, loader)
-      const picture = loader.isKTX2Loader ? undefined : await filePicture(parser, index)
+      const picture = await filePicture(parser, index)
       if (picture && texture.image) pictures.set(texture.image as object, picture)
       return texture
     }
@@ -161,6 +161,7 @@ interface WriterParts {
   processInputAsync(input: unknown): Promise<void>
   processImage(image: unknown, format: number, flipY: boolean, mimeType?: string): number
   processBufferViewImage(blob: Blob): Promise<number>
+  decompressTextureAsync(map: Texture, maxTextureSize?: number): Promise<Texture>
   writeAsync(input: unknown, onDone: (out: unknown) => void, options?: object): Promise<void>
 }
 
@@ -214,6 +215,11 @@ export function writePictures(writer: unknown) {
   const w = writer as WriterParts
   const processImage = w.processImage.bind(w)
   const writeAsync = w.writeAsync.bind(w)
+  const decompress = w.decompressTextureAsync.bind(w)
+  // a transcoded KTX2 texture cannot be read back (three asks for setTextureUtils); the
+  // file's own bytes are written instead
+  w.decompressTextureAsync = async (map, maxTextureSize) =>
+    pictures.has(map.image as object) ? map : decompress(map, maxTextureSize)
   w.processImage = (image, format, flipY, mimeType) => {
     const picture = image && !flipY && w.options.binary ? pictures.get(image) : undefined
     if (!picture) return processImage(image, format, flipY, mimeType)

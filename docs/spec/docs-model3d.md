@@ -149,8 +149,8 @@ stays a plain picture after open and save`).
 ## Editor
 
 - **Insert › 3D model** (Insert tab, Illustrations, after Picture): a `.glb`, `.gltf`
-  (self-contained), `.obj` or `.stl` file, read by core's `readModelFile` (a GLB as it is,
-  others written as GLB). The picture is 480 × 360 px (4:3) at most the content width,
+  (self-contained), `.obj` or `.stl` file, read by core's `readModelFile` (a GLB as it is
+  unless it names a picture outside itself, others written as GLB). The picture is 480 × 360 px (4:3) at most the content width,
   framed from `threeQuarter`, its poster drawn before it is inserted (one undo step), as
   Insert Picture places a picture. A file core cannot read shows "Could not import {name}".
 - **Picture Format › 3D model group**, shown for a 3D picture: **Turn**, **View** (Reset

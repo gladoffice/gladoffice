@@ -91,7 +91,8 @@ what it needs:
 - **Native format: GLB.** A new scene is `Untitled.glb`. The editor opens `glb`, `gltf`
   (self-contained), `obj` and `stl`; a file that is not GLB opens as a new scene holding
   that model and saves as GLB beside the original (as Audio does for formats it does not
-  write).
+  write); the extension decides, so a `.gltf` is never overwritten with GLB bytes. Acceptance:
+  `a .gltf opens as a new scene that saves as GLB beside it` (`apps/scene3d/tests/editor.test.ts`).
 - **Open with:** `glb`, `gltf`, `obj` and `stl` keep the 3D model viewer as their first
   editor and list the 3D editor second (`editors: ['model', 'scene3d']`,
   `apps/web/src/file-kind.ts`). The viewer's File row gets **Edit in 3D editor**, which
@@ -338,13 +339,16 @@ background, ambient, ambientColor, activeCamera }`. The optional `minor` is writ
   the unit tests) a picture is not decoded at all: its texture's `image` is only its size,
   read from the PNG, JPEG, WebP or KTX2 header, and the texture keeps the file's sampler
   and transform settings. In a browser the picture is decoded as before and its bytes
-  are kept beside it; a picture changed or made in the app (`addAsset`, flipped) has no
+  are kept beside it, a KTX2 picture's too: three's writer cannot read a transcoded
+  (compressed) texture back, so its `decompressTextureAsync` hands such a texture on
+  unchanged and its original bytes are written; a picture changed or made in the app (`addAsset`, flipped) has no
   known bytes and is drawn and encoded by three as before. `data:` buffers are decoded by
   the reader itself. The writer puts the GLB together itself, so saving needs no canvas
   and no `FileReader` (jsdom's, installed by other CLI tools, does not matter). Acceptance:
   `a textured GLB opens and saves in Node with the same picture bytes`, `a glTF with data:
 buffers opens in Node`, `a KTX2 picture without a renderer is written back unchanged`
-  (`packages/scene3d-core/tests/io-node.test.ts`), `a textured GLB opened as a document
+  (`packages/scene3d-core/tests/io-node.test.ts`), `a KTX2 texture read with a transcoder is
+written back unchanged` (`tests/io-ktx2-save.test.ts`), `a textured GLB opened as a document
 saves with the same picture bytes` (`tests/doc-textures.test.ts`), `a model3d apply on a
 textured library-style model keeps its textures` (`packages/cli/tests/model3d-textures.test.ts`).
 - **Decoders.** `./io` reads the glTF's JSON first and loads exactly the decoders its
