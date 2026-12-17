@@ -53,6 +53,38 @@ describe('DjVu seam', () => {
     expect(await doc.text(0)).toBe('hidden text')
   })
 
+  it('a page without a readable INFO opens with the others', async () => {
+    const damaged =
+      (bad: number): OpenDjvu =>
+      () => ({
+        pageCount: 3,
+        text: () => '',
+        page: (i) => {
+          if (i === bad) throw Object.assign(new Error('no INFO'), { code: 'page' })
+          return { width: 600, height: 900, dpi: 300 }
+        },
+        render(i) {
+          if (i === bad) throw Object.assign(new Error('no INFO'), { code: 'page' })
+          return { width: 1, height: 1, rgba: new Uint8ClampedArray(4) }
+        },
+      })
+    const doc = await openDjvuDocument(
+      new Uint8Array(4),
+      directChannel(async () => damaged(1)),
+    )
+    expect(doc.pageCount).toBe(3)
+    // the previous page's size
+    expect(doc.pageSize(1)).toEqual(doc.pageSize(0))
+    const box = document.createElement('div')
+    await expect(doc.draw(1, box, 1)).rejects.toThrow()
+    // the first page: US Letter at 300 dpi
+    const first = await openDjvuDocument(
+      new Uint8Array(4),
+      directChannel(async () => damaged(0)),
+    )
+    expect(first.pageSize(0)).toEqual({ width: 816, height: 1056 })
+  })
+
   it('an indirect document says its pages are in other files', async () => {
     const indirect: OpenDjvu = () => {
       throw Object.assign(new Error('pages are in other files'), { code: 'indirect' })

@@ -76,8 +76,12 @@ export async function loadDecoder(): Promise<OpenDjvu> {
     return {
       pageCount: doc.pageCount,
       page: (index) => {
-        const { width, height, dpi } = doc.page(index)
-        return { width, height, dpi }
+        try {
+          const { width, height, dpi } = doc.page(index)
+          return { width, height, dpi }
+        } catch (error) {
+          throw coded(error)
+        }
       },
       async render(index, scale = 1) {
         try {

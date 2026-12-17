@@ -193,7 +193,7 @@ const OPENERS = {
   async ics(bytes) {
     const { fileText } = await import('@gladoffice/viewer-calendar/lines')
     const { parseIcs, expand } = await import('@gladoffice/viewer-calendar/ics')
-    const { events } = parseIcs(fileText(bytes))
+    const { events } = parseIcs(await fileText(bytes))
     // the month the viewer shows first, around the first event, and a year of months
     const start = events[0]?.start ?? new Date(Date.UTC(2026, 0, 1))
     let shown = 0
@@ -206,7 +206,7 @@ const OPENERS = {
   async vcf(bytes) {
     const { fileText } = await import('@gladoffice/viewer-calendar/lines')
     const { parseVcf } = await import('@gladoffice/viewer-calendar/vcard')
-    return `${parseVcf(fileText(bytes)).length} contacts`
+    return `${parseVcf(await fileText(bytes)).length} contacts`
   },
   async ipynb(bytes) {
     const { parseNotebook } = await import('@gladoffice/viewer-notebook/nbformat')

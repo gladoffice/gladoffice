@@ -314,6 +314,29 @@ describe('parse', () => {
     expect(drawing.labels[0]!.lines).toEqual(['up', 'down 2^3'])
   })
 
+  it('a \\U+ escape takes four hex digits', () => {
+    expect(mtextLines('25\\U+00B0C \\U+2205100 \\U+00B10.05')).toEqual(['25°C ∅100 ±0.05'])
+  })
+
+  it('a shape with a non-finite coordinate is left out alone', async () => {
+    const drawing = await parseDxf(
+      entities(
+        line(0, 0, 1, 1),
+        [
+          [0, 'LWPOLYLINE'],
+          [8, '0'],
+          [10, 0],
+          [20, 0],
+          [10, '1e400'],
+          [20, 2],
+        ],
+        line(2, 2, 3, 3),
+      ),
+    )
+    expect(drawing.shapes).toHaveLength(2)
+    for (const shape of drawing.shapes) expect(shape.path.every(Number.isFinite)).toBe(true)
+  })
+
   it('text in a legacy code page is read', async () => {
     const head = new TextEncoder().encode(
       '0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1015\n9\n$DWGCODEPAGE\n3\nANSI_936\n0\nENDSEC\n' +

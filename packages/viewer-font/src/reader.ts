@@ -5,15 +5,9 @@
  */
 import type { ViewerReader } from '@gladoffice/viewer-kit'
 import { groupByBlock, scriptsOf } from './blocks'
-import type { FontInfo } from './sfnt'
+import type { FaceName, FontInfo } from './sfnt'
 
 const PARTS = ['info', 'coverage']
-
-/** a collection's face, by its names */
-interface FaceName {
-  family: string
-  style: string
-}
 
 export function fontReader(font: FontInfo, format: string, faces?: FaceName[]): ViewerReader {
   const summary = {

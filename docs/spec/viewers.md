@@ -568,9 +568,12 @@ it reads no `hmtx` transform and no collections. WOFF2 is written by our own wri
 (`woff2-write.ts`: the null transform for every table) and Brotli compressor
 (`brotli.ts`), loaded only on Save As WOFF2; the repository has no WOFF2 encoder that runs
 in the page (`woff2-encoder` is a test reference only). A collection opens as its first face
-(each face is written out as a font of its own, its shared tables copied): Info, Sample and
+(that face written out as a font of its own, its shared tables copied): Info, Sample and
 Glyphs show that face and Save As writes it; the reader (the agent's `info` and the CLI's
-`font info`) lists every face by family and style. There is no face picker (2026-11-19;
+`font info`) lists every face by family and style, read from each face's `name` table in
+place (2026-12-17 review: writing every face out to read its names held about ten copies of
+a CJK collection's shared CFF table; `a collection's faces are named without writing them
+out`). There is no face picker (2026-11-19;
 before, collections were refused). Acceptance: `a font collection opens as its first face
 and lists every face`, `a font collection opens as its first face and saves that face`,
 `the reader lists a collection's faces`, `font_info reads a collection as its first face
@@ -641,6 +644,22 @@ expanded for the visible range for daily, weekly, monthly and yearly rules) and 
 parsers.
 
 - ics: a list by date and a month view; clicking an event shows its details.
+- **Time zones** (2026-12-17 review): a `TZID` is an IANA zone the browser's `Intl` knows,
+  or a Windows zone name (Outlook, Exchange and Outlook.com write `W. Europe Standard Time`,
+  `Pacific Standard Time`…), which becomes its main IANA zone through a table taken once from
+  Unicode CLDR's `windowsZones.xml` (the "001" rows; `windows-zones.json`, made by
+  `tools/windows-zones.mjs`; Unicode License V3, NOTICE). Only a name neither knows falls back
+  to the file's `VTIMEZONE` `STANDARD` offset, all year (`a Windows time zone name keeps
+daylight saving time`).
+- **Rules**: `FREQ` daily to yearly with `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY`,
+  `BYMONTHDAY` and `BYMONTH`, in date order whatever order the file lists them in (`an
+unordered BYMONTH keeps every occurrence`). A rule with another `BY` part (`BYSETPOS`,
+  `BYWEEKNO`, `BYYEARDAY`, `BYHOUR`…) shows its first occurrence only, its text still
+  saying it repeats, never a wrong series (`a rule with BYSETPOS shows its first occurrence
+only`).
+- **Text**: UTF-8 (a byte-order mark dropped); a file that is not UTF-8 (vCard 2.1 from older
+  Outlook and phones writes the system code page) is read through the platform's legacy text
+  reader, loaded only then (`a vCard in Windows-1252 keeps its accents`).
 - vcf: a list of contacts with a details pane.
 - **Save As** CSV and XLSX (one row per event or contact, a heading row in the UI
   language; a repeating event is one row with its rule as text; times in the reader's
@@ -677,7 +696,9 @@ Opens ipynb (nbformat 4; 3 is upgraded on reading). Read only.
 - Highlighting covers Python and JavaScript or TypeScript kernels (the Lezer parsers Code &
   Text uses); other languages show as plain text. A Markdown cell shows in the page after
   DOMPurify, without style elements or attributes, classes or ids (it cannot take the app's
-  own look or names); links open in a new tab on a click.
+  own look or names); links open in a new tab on a click. A cell's pictures
+  (`attachment:<name>`) become data URLs; a name that is not valid percent-encoding is
+  looked up as written (`an attachment name with a stray % still opens`).
 - Package entry `packages/viewer-notebook/src/index.ts`; Save As format ids `html`, `pdf`,
   `py`.
 
@@ -911,7 +932,9 @@ DjVu.js) and the rule is no new WASM.
   synchronous decoder for them (without one the layer is left out). Errors: `DjvuFormatError`
   (not DjVu), `DjvuIndirectError` (pages in other files), `DjvuPageError` (one page).
   MMR masks (`Smmr`) are not decoded. Opening reads the directory and, per page, only its
-  `INFO` chunk; a page's chunks are decoded when it is drawn, and a shared dictionary once per
+  `INFO` chunk; a page whose `INFO` cannot be read takes the previous page's size (the
+  first page US Letter at 300 dpi) and shows "This page could not be drawn", and the
+  rest of the document opens (`a page without a readable INFO opens with the others`); a page's chunks are decoded when it is drawn, and a shared dictionary once per
   document (2026-11-13, measured on a 62-page colour book of 2.9 MB in Bun on a loaded machine:
   opening 2–3 ms, its first page 480 ms before and 300 ms after the columns' inverse transform
   ran row by row and the background's scaling blended each pair of rows once; the 17 s the
@@ -925,7 +948,9 @@ DjVu.js) and the rule is no new WASM.
   `.odttf` fonts restored from their GUID name, loaded as `FontFace` objects and released
   with the tab), brushes (`SolidColorBrush` with sRGB `#AARRGGBB` and scRGB colours,
   `ImageBrush` with viewbox and viewport, `LinearGradientBrush`, `RadialGradientBrush`;
-  a `VisualBrush` is drawn once, untiled), resource dictionaries in the page and in remote
+  a `VisualBrush` is drawn once, untiled; past 256 visual brushes in one page the rest
+  are grey boxes, so a page whose brushes fan out into each other cannot freeze the tab:
+  `nested visual brushes stop at the page's budget`), resource dictionaries in the page and in remote
   parts. Pictures come only from the package (JPEG, PNG, TIFF through the image editor's
   decoder loaded on use, JPEG XR left out with a grey box); nothing a file names outside
   the package is fetched. Page markup is never inserted as HTML. Hyperlinks
@@ -1093,7 +1118,11 @@ first. Centre, Right and Middle (72 = 1, 2, 4) and any vertical justification si
 second point (2026-11-13). Caret codes in `TEXT`, `ATTRIB` and `MTEXT` are decoded, only the
 documented ones: `^J` (and `^M`, `^M^J`) a line break, `^I` a tab (a space in the PDF), `^ ` a
 caret; other carets stay as written; a `TEXT` with a line break is drawn as lines a height and
-two thirds apart (2026-11-13). Parsing in a worker that does not finish within 60 s
+two thirds apart (2026-11-13). A `\U+` escape takes exactly four hex digits, so
+`25\U+00B0C` reads "25°C" (`a \U+ escape takes four hex digits`). A shape with a coordinate
+that is not a finite number (a missing group, `1e400`) is left out, so the rest of its
+layer's colour still draws (`a shape with a non-finite coordinate is left out alone`; 2026-12-17
+review). Parsing in a worker that does not finish within 60 s
 counts as too large.
 
 As built (2026-11-12, CLI and MCP): `gladoffice paged read` / `paged_read` reads DjVu with

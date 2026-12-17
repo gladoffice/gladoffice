@@ -17,7 +17,7 @@ function percentCodes(text: string): string {
 
 /** `\U+XXXX` */
 function unicodeCodes(text: string): string {
-  return text.replace(/\\U\+([0-9a-fA-F]{4,5})/g, (_, hex: string) =>
+  return text.replace(/\\U\+([0-9a-fA-F]{4})/g, (_, hex: string) =>
     String.fromCodePoint(Number.parseInt(hex, 16)),
   )
 }

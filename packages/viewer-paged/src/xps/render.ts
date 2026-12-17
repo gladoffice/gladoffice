@@ -41,7 +41,12 @@ interface Context {
   resources: PageResources
   scopes: Scope[]
   nextId: () => string
+  /** visual brushes drawn in this page so far */
+  visuals: number
 }
+
+// brushes whose visuals fill with each other grow exponentially, on the main thread
+const MAX_VISUALS = 256
 
 function svg<K extends keyof SVGElementTagNameMap>(
   ctx: Context,
@@ -194,6 +199,9 @@ function placed(ctx: Context, viewbox: number[], viewport: number[], inner: SVGE
   return box
 }
 
+const greyBox = (ctx: Context, viewport: number[]) =>
+  placed(ctx, [], viewport, svg(ctx, 'rect', { width: '100%', height: '100%', fill: GREY }))
+
 function contentBrush(ctx: Context, brush: Element): Fill {
   const viewport = numbers(brush.getAttribute('Viewport'))
   const viewbox = numbers(brush.getAttribute('Viewbox'))
@@ -205,13 +213,7 @@ function contentBrush(ctx: Context, brush: Element): Fill {
     const part = /^\{/.test(source) ? null : ctx.resources.resolve(ctx.part, source)
     const picture = part ? ctx.resources.picture(part) : null
     content = () => {
-      if (!picture)
-        return placed(
-          ctx,
-          [],
-          viewport,
-          svg(ctx, 'rect', { width: '100%', height: '100%', fill: GREY }),
-        )
+      if (!picture) return greyBox(ctx, viewport)
       const image = svg(ctx, 'image', {
         width: picture.width,
         height: picture.height,
@@ -223,6 +225,7 @@ function contentBrush(ctx: Context, brush: Element): Fill {
   } else {
     const visual = resolve(ctx, prop(brush, 'Visual'))
     content = () => {
+      if (++ctx.visuals > MAX_VISUALS) return greyBox(ctx, viewport)
       const g = svg(ctx, 'g')
       if (visual instanceof Element) renderElement(ctx, visual, g)
       return placed(ctx, viewbox, viewport, g)
@@ -472,6 +475,7 @@ export function renderPage(
     resources,
     scopes: [],
     nextId: () => `${idPrefix}-${n++}`,
+    visuals: 0,
   }
   if (page?.localName === 'FixedPage') {
     const scope = scopeOf(ctx, page)

@@ -128,6 +128,15 @@ test("a Markdown cell keeps no class, id or style of its own on the app's page",
   expect(html).toBe('<p>Click</p>')
 })
 
+test('an attachment name with a stray % still opens', async () => {
+  const tools = await loadTools('python')
+  const html = await tools.markdown('![chart](attachment:50%.png) ![a b](attachment:a%20b.png)', {
+    '50%.png': { 'image/png': PNG },
+    'a b.png': { 'image/png': PNG },
+  })
+  expect(html.match(/src="data:image\/png;base64,/g)).toHaveLength(2)
+})
+
 test('nbformat 3 is upgraded on reading', () => {
   const parsed = parseNotebook(
     JSON.stringify({

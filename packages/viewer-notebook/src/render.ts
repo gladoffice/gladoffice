@@ -23,6 +23,15 @@ export interface Tools {
   htmlText(html: string): string
 }
 
+/** an attachment's name as Jupyter stores it; one with a stray % stays as written */
+function decodedName(name: string): string {
+  try {
+    return decodeURIComponent(name)
+  } catch {
+    return name
+  }
+}
+
 /** marked, DOMPurify and the highlighter for the notebook's language */
 export async function loadTools(language: string): Promise<Tools> {
   // the email viewer's sanitizer comes with marked (docs/spec/viewers.md, Budgets)
@@ -44,7 +53,7 @@ export async function loadTools(language: string): Promise<Tools> {
     markdown(text, attachments = {}) {
       // pictures the cell carries (`attachment:name`) become data URLs
       const source = text.replace(/\(attachment:([^)\s]+)/g, (match, name: string) => {
-        const bundle = attachments[decodeURIComponent(name)] ?? {}
+        const bundle = attachments[decodedName(name)] ?? {}
         const mime = Object.keys(bundle).find((m) => /^image\/(png|jpeg|gif)$/.test(m))
         return mime ? `(data:${mime};base64,${bundle[mime]!.replace(/\s/g, '')}` : match
       })
