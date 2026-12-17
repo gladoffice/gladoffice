@@ -4866,6 +4866,12 @@ programmatically refocuses its own input. In Sheets, a selection the grid sets o
 the File menu or its trigger while the user's last press was there; a press anywhere else, a
 cell included, and a Ctrl/⌘ chord on File (handed to the grid, editors.md, Sheets chrome) give
 the grid its focus back (`apps/sheets/src/web/editor-focus-guard.ts`; editor-focus-guard.test.ts).
+The grid never takes the focus from another window or the shell, but it takes it for the rest
+of the task in which the focus arrives in Univer's own parts of the editor's page: Firefox
+fires `focusin` on the grid's canvas, for the click that brings its window back, before
+`document.hasFocus()` turns true, and the cell editor's input never got the focus Univer
+hands it then, so typing and Ctrl+V missed the cell being edited (2026-12-17;
+`Sheets cell focus follows focus that arrives in the editor's page`).
 
 A viewer's File menu ([viewers.md](viewers.md), The viewer frame) has Open, Open with and
 Save As only: `FileMenu`'s `viewer` property leaves New, Save and Rename out, since a
