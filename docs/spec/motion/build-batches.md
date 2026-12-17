@@ -537,7 +537,9 @@ rendered once in the browser into a JPEG (`canvas.toDataURL`, one shared offscre
 canvas, at the box's size up to 2048 px on the long side in steps of 128 px, cached per
 preset, parameters, seed and size). It is synchronous, so every renderer of the page has
 it at once: the canvas, thumbnails, PNG, JPEG and PDF (which render the page's DOM). Where
-WebGL is missing the gradient alone shows: never a blank shape.
+WebGL is missing the gradient alone shows: never a blank shape. The outline is stroked over
+the still frame, also when it draws by pieces (several, or one dashed: build-foundation.md,
+Dashed strokes), so the frame never covers the inner half of the stroke.
 
 - **PPTX:** `withShaderStills(doc)` gives the export a copy whose shader shapes carry the
   still frame as their picture fill (`fillImage`, stretched) over the designed gradient

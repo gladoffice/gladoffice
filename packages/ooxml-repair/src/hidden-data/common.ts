@@ -6,6 +6,7 @@ import { jpegMetadata, stripJpegMetadata } from './jpeg'
 import { gifMetadata, stripGifMetadata } from './gif'
 import { pngMetadata, stripPngMetadata } from './png'
 import { stripWebpMetadata, webpMetadata } from './webp'
+import { stripTiffMetadata, tiffMetadata } from './tiff'
 import { localName, removeEl, textOf, type Pkg } from './pkg'
 import type { HiddenItem, HiddenItemField } from './types'
 
@@ -103,6 +104,7 @@ const FORMATS = [
   { meta: pngMetadata, strip: stripPngMetadata },
   { meta: webpMetadata, strip: stripWebpMetadata },
   { meta: gifMetadata, strip: stripGifMetadata },
+  { meta: tiffMetadata, strip: stripTiffMetadata },
 ]
 
 const pictures = (pkg: Pkg) =>

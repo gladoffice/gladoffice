@@ -327,6 +327,35 @@
     stroke-linecap={strokeLinecap(el)}
     stroke-linejoin={strokeLinejoin(el)}
   />
+  {#if shader?.still}
+    <!-- the shader's still frame (an HTML export drops it and keeps the gradient); under every
+         stroke, which it would otherwise cover inside the outline -->
+    <defs>
+      <clipPath id="{gradientId}-shader">
+        <path d={geometry.d} fill-rule={geometry.fillRule} />
+      </clipPath>
+    </defs>
+    <image
+      data-shader-still
+      href={shader.still}
+      width="100"
+      height="100"
+      preserveAspectRatio="none"
+      clip-path="url(#{gradientId}-shader)"
+    />
+    {#if strokePaint !== 'none' && geometry.line === undefined && !bands.length && !byPieces && !fade}
+      <path
+        d={geometry.d}
+        fill="none"
+        stroke={strokePaint}
+        stroke-width={el.strokeWidth}
+        stroke-dasharray={dash}
+        vector-effect="non-scaling-stroke"
+        stroke-linecap={strokeLinecap(el)}
+        stroke-linejoin={strokeLinejoin(el)}
+      />
+    {/if}
+  {/if}
   {#if masked}
     <defs>
       <!-- the pieces drawn solid and a little wider: the draw reveals the dashes as they lie -->
@@ -378,34 +407,6 @@
         stroke-linejoin={strokeLinejoin(el)}
       />
     {/each}
-  {/if}
-  {#if shader?.still}
-    <!-- the shader's still frame (an HTML export drops it and keeps the gradient) -->
-    <defs>
-      <clipPath id="{gradientId}-shader">
-        <path d={geometry.d} fill-rule={geometry.fillRule} />
-      </clipPath>
-    </defs>
-    <image
-      data-shader-still
-      href={shader.still}
-      width="100"
-      height="100"
-      preserveAspectRatio="none"
-      clip-path="url(#{gradientId}-shader)"
-    />
-    {#if strokePaint !== 'none' && geometry.line === undefined && !bands.length && !byPieces && !fade}
-      <path
-        d={geometry.d}
-        fill="none"
-        stroke={strokePaint}
-        stroke-width={el.strokeWidth}
-        stroke-dasharray={dash}
-        vector-effect="non-scaling-stroke"
-        stroke-linecap={strokeLinecap(el)}
-        stroke-linejoin={strokeLinejoin(el)}
-      />
-    {/if}
   {/if}
   {#if filled}
     <!-- a preset's shaded parts: its fill, darker or lighter -->

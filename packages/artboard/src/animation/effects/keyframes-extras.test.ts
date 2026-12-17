@@ -271,6 +271,17 @@ describe('a motion path of several pieces (design-slide-tools.md, Motion paths)'
     const j = dot.findIndex((f, i) => f.x === 100 && dot[i + 1]?.x === 500)
     expect(dot[j + 1]!.o).toBe(dot[j]!.o)
   })
+
+  it('a path of two pieces eased as CSS cannot still jumps between them', () => {
+    const d = 'M0 0 L100 0 M500 0 L600 0'
+    for (const easing of ['spring-bouncy', 'elastic(3)']) {
+      const at = sampler([{ ...anim({ effect: 'path', duration: 1000, easing }), path: d }])
+      for (let t = 0; t <= 1000; t++) {
+        const x = at(t).x!
+        if (x > 100.5 && x < 499.5) expect.unreachable(`${easing}: x ${x} at ${t} ms`)
+      }
+    }
+  })
 })
 
 describe('rx, ry, sx and sy keyframes (12.5)', () => {
