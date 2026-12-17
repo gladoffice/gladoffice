@@ -9,6 +9,8 @@
  *   - a style site's `dist-styles/`, a Help site's `dist-help/` or the developer docs'
  *     `dist-docs/` that is missing, (the style and Help sites) built for local review only
  *     (`--local-assets`), or (the style site) still holding its thumbnails or previews;
+ *   - any folder not built from the commit checked out (HEAD, which the release gate approved)
+ *     on a tree without changes (tools/build-source.mjs);
  *   - any folder over its Worker's 99,000 files or the `_headers` limits, or holding a file at
  *     an address another Worker's route answers (apps/web/config/site-workers.ts).
  *   node tools/check-deploy.mjs [app] [styles] [help] [docs]   (all four when none is named)
@@ -18,6 +20,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { misroutedFiles, readSiteWorkers } from '../apps/web/config/site-workers.ts'
+import { headCommit } from './build-source.mjs'
 import { siteFiles, workerSiteErrors } from './check-web-build.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -29,6 +32,19 @@ function checkWebBuild(dist) {
     stdio: 'inherit',
   })
   return result.status === 0
+}
+
+/** Why `dir`'s build record does not say it was built from `head` on a clean tree, or null. */
+export function sourceRefusal(dir, head) {
+  const record = join(dir, 'gladoffice-build.json')
+  if (!existsSync(record)) return `${record} is missing: build with bun run build:site first`
+  const { commit, clean } = JSON.parse(readFileSync(record, 'utf8'))
+  if (!head) return 'this is no git checkout, so its folders cannot be matched to the gated commit'
+  if (commit !== head)
+    return `${dir} was built from ${commit ? `commit ${commit}` : 'an unknown commit'}, not from HEAD (${head}): build again with bun run build:site`
+  if (clean !== true)
+    return `${dir} was built from a tree with uncommitted or untracked files: commit or remove them, then build again with bun run build:site`
+  return null
 }
 
 /** Why the app's `dist` must not be deployed, or null; `check(dist)` is the build check. */
@@ -80,11 +96,20 @@ export function docsSiteRefusal(dir) {
 
 const SECTION_REFUSALS = { styles: styleSiteRefusal, help: helpSiteRefusal, docs: docsSiteRefusal }
 
-/** Why the folder of `worker` (one of `workers`, in `root`) must not be deployed, or null. */
-export function workerRefusal(worker, workers, root = ROOT, check = checkWebBuild) {
+/**
+ * Why the folder of `worker` (one of `workers`, in `root`) must not be deployed, or null;
+ * `head` is the commit checked out.
+ */
+export function workerRefusal(
+  worker,
+  workers,
+  root = ROOT,
+  check = checkWebBuild,
+  head = headCommit(root),
+) {
   const dir = resolve(root, worker.directory)
-  if (worker.site === 'app') return deployRefusal(dir, check)
-  const refusal = SECTION_REFUSALS[worker.site](dir)
+  if (worker.site === 'app') return sourceRefusal(dir, head) ?? deployRefusal(dir, check)
+  const refusal = SECTION_REFUSALS[worker.site](dir) ?? sourceRefusal(dir, head)
   if (refusal) return refusal
   const errors = workerSiteErrors(
     worker.directory,
@@ -102,8 +127,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   for (const name of named)
     if (!workers.some((worker) => worker.site === name))
       throw new Error(`unknown site ${name}: app, styles, help or docs`)
+  const head = headCommit(ROOT)
   for (const worker of workers.filter((w) => !named.length || named.includes(w.site))) {
-    const refusal = workerRefusal(worker, workers)
+    const refusal = workerRefusal(worker, workers, ROOT, checkWebBuild, head)
     if (refusal) {
       console.error(`Not deploying ${worker.site} (${worker.config}): ${refusal}.`)
       process.exitCode = 1

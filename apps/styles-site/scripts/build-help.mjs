@@ -12,7 +12,9 @@
  *   4. the one icon file (scripts/help-icons.ts, under Bun: every icon the pages refer to,
  *      the pages pointed at it),
  *   5. `_redirects` (the format spellings) and `_headers` (the security headers and the content
- *      security policy with the inline scripts by hash), and prints the file count.
+ *      security policy with the inline scripts by hash), the build record (the commit and
+ *      whether the tree was clean when the build started; tools/build-source.mjs), and prints
+ *      the file count.
  * dist-help/ deploys as a static-assets Worker of its own on gladoffice.com/help and
  * /<lang>/help (wrangler.help.toml).
  * It renders nothing with a browser and never needs the style site's renders.
@@ -36,6 +38,7 @@ import {
 } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, relative } from 'node:path'
+import { buildSource, writeSourceRecord } from '../../../tools/build-source.mjs'
 import {
   ASSETS_PATH,
   MAP_CORE,
@@ -48,6 +51,7 @@ import { REPO, SITE_ROOT } from '../src/lib/paths.mjs'
 import { pageWeights } from './help-weight.mjs'
 import { siteHeaderRule } from './site-headers.mjs'
 
+const source = buildSource(REPO)
 const args = process.argv.slice(2)
 if (args.includes('--local-assets')) process.env.GLADOFFICE_FONTS_URL = `${ASSETS_PATH}_font/`
 const OUT = join(REPO, 'dist-help')
@@ -166,8 +170,10 @@ writeFileSync(
     '',
   ].join('\n'),
 )
+writeSourceRecord(OUT, source)
 
-const count = files.length + 1
+// with _headers and the build record
+const count = files.length + 2
 const html = files.filter((f) => f.endsWith('.html')).length
 console.log(`${relative(REPO, OUT)}: ${count} files (${html} pages)`)
 if (count > FILE_BUDGET) {

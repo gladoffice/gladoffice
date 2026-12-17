@@ -164,6 +164,12 @@ test('a 404 page is no misrouted file', () => {
     ['de/about.html'],
   )
   assert.deepEqual(misroutedFiles(site('styles'), ['404.html', 'x.html'], workers), ['x.html'])
+  // nor is a section's build record, which only the deploy guard reads (tools/build-source.mjs)
+  for (const name of ['styles', 'help', 'docs'])
+    assert.deepEqual(
+      misroutedFiles(site(name), ['gladoffice-build.json', 'de/gladoffice-build.json'], workers),
+      ['de/gladoffice-build.json'],
+    )
 })
 
 test('a file another Worker would answer fails the deploy check', () => {

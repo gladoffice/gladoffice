@@ -9,7 +9,9 @@
  *      they are served at: `docs.html`, `docs/cli.html`, a delivered language's
  *      `<lang>/docs/…`; the sitemaps at the root),
  *   3. the page script and the samples under docs/, and `_headers` (the security headers and
- *      the content security policy with the inline scripts by hash); prints the file count.
+ *      the content security policy with the inline scripts by hash), the build record (the
+ *      commit and whether the tree was clean when the build started; tools/build-source.mjs);
+ *      prints the file count.
  * dist-docs/ deploys as a static-assets Worker of its own on gladoffice.com/docs and
  * /<lang>/docs (wrangler.docs.toml).
  */
@@ -25,10 +27,12 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join, relative } from 'node:path'
+import { buildSource, writeSourceRecord } from '../../../tools/build-source.mjs'
 import { DOCS_ASSETS, docsScriptPath } from '../src/docs/lib/assets.mjs'
 import { REPO, SITE_ROOT } from '../src/lib/paths.mjs'
 import { siteHeaderRule } from './site-headers.mjs'
 
+const source = buildSource(REPO)
 const OUT = join(REPO, 'dist-docs')
 /** the build's file budget: a few hundred pages a language at most (docs-site.md, File count) */
 export const FILE_BUDGET = 9000
@@ -96,8 +100,10 @@ writeFileSync(
     '',
   ].join('\n'),
 )
+writeSourceRecord(OUT, source)
 
-const count = files.length + 1
+// with _headers and the build record
+const count = files.length + 2
 console.log(
   `${relative(REPO, OUT)}: ${count} files (${files.filter((f) => f.endsWith('.html')).length} pages)`,
 )

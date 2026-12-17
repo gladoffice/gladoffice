@@ -765,8 +765,24 @@ sitemaps of the style, Help and docs folders`).
   one that fails `node tools/check-web-build.mjs`, which it runs on that `dist/`; a
   `dist-styles/`, `dist-help/` or `dist-docs/` that is missing, a `dist-styles/` or
   `dist-help/` built with `--local-assets`, a `dist-styles/` that still holds
-  `styles/thumb/` or `styles/preview/`; and any of the four over its Worker's limits or
-  holding a file at another Worker's address. wrangler is not a
+  `styles/thumb/` or `styles/preview/`; any of the four not built from the commit checked
+  out (HEAD, the one the release gate approved) on a clean tree; and any of the four over its
+  Worker's limits or holding a file at another Worker's address. Each build (the app's
+  `apps/web/config/static-output.ts` and the style, Help and docs builds in
+  `apps/styles-site/scripts/`) takes `{ commit, clean }` from `tools/build-source.mjs` before
+  it writes anything (`clean`: `git status --porcelain` prints nothing, so no changed and no
+  untracked file outside `.gitignore`; outside a git checkout `commit` is null and `clean`
+  false) and records it in its folder's `gladoffice-build.json` (the app's build record; a
+  section's holds only these two keys, at its folder's root, which no route of its Worker
+  reaches: the address check and the live check of the release manifest,
+  `tools/release-manifest.mjs`, pass over it). The guard refuses a folder whose record is
+  missing, whose `commit` is not HEAD, or whose `clean` is not `true`, and refuses every
+  folder outside a git checkout; it does so before the app's build check. So a local
+  `bun run deploy` cannot upload folders of an older commit, or of uncommitted tracked or
+  untracked changes, under the gate's approval of HEAD; ignored build inputs (installed
+  dependencies, packs, generated WASM) are outside the record. The release workflow builds
+  the tag's commit in a clean checkout, and docs/RELEASE.md step 6 checks that build's
+  folders in a checkout of the tag. wrangler is not a
   dependency of the repository; `wrangler deploy --dry-run` of each file reads its folder and
   routes without a login (checked 2026-11-13 with wrangler 4.147.0 and no network). Acceptance
   (`tools/tests/check-deploy.test.mjs`): `a sparse dist is never deployed`, `a dist without
@@ -774,7 +790,12 @@ its build record is never deployed`, `a dist that fails the build check is never
 deployed`, `a style site without its thumbnail or preview site is refused`, `a style or
 Help site built for local review is never deployed`, `a file at another Worker's
 address is never deployed`, `the deploy script runs the check before wrangler`, `a dist built
-without Smart Denoise is never deployed`.
+without Smart Denoise is never deployed`, `a folder built from another commit is never
+deployed`, `a folder built from a tree with changes is never deployed`, `a build records its
+commit and whether the tree was clean`; `tools/tests/release-manifest.test.mjs`: `a section
+Worker's pages are read on its own routes and its not-found page through a missing path` (a
+  section's build record is not looked for); `tools/tests/wrangler-config.test.mjs`: `a 404 page is
+no misrouted file` (a section's root build record neither).
 - **Local review.** The app's own local servers, the dev server and `vite preview` (the
   production preview on 4179 among them), answer every path a deploy routes to the style,
   Help or docs Worker from `dist-styles/`, `dist-help/` or `dist-docs/` when that build is

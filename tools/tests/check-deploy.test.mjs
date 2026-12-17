@@ -4,15 +4,18 @@
 // tools/check-deploy.mjs accepts them.
 // Nothing here runs wrangler or the real build check.
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { readSiteWorkers } from '../../apps/web/config/site-workers.ts'
+import { buildSource, writeSourceRecord } from '../build-source.mjs'
 import {
   deployRefusal,
   docsSiteRefusal,
   helpSiteRefusal,
+  sourceRefusal,
   styleSiteRefusal,
   workerRefusal,
 } from '../check-deploy.mjs'
@@ -30,8 +33,11 @@ function withDist(record, run) {
 }
 const passes = () => true
 const fails = () => false
+const HEAD = 'a'.repeat(40)
+/** what every build records of its source: HEAD, on a clean tree */
+const SOURCE = { commit: HEAD, clean: true }
 /** the record of a full build with every Alpha model */
-const FULL = { sparse: false, denoise: true }
+const FULL = { sparse: false, denoise: true, ...SOURCE }
 
 test('a sparse dist is never deployed', () => {
   let checked = false
@@ -100,14 +106,22 @@ function withSite(dir, files, run) {
   }
 }
 const HEADERS = '/*\n  X-Content-Type-Options: nosniff\n'
+const RECORD = JSON.stringify(SOURCE)
 const STYLES = {
+  'gladoffice-build.json': RECORD,
   _headers: HEADERS,
   'styles/index.html': 'x',
   'de/styles/index.html': 'x',
   'sitemap-styles-en.xml': 'x',
 }
-const HELP = { _headers: HEADERS, 'help.html': 'x', 'de/help/apps/pdf.html': 'x' }
+const HELP = {
+  'gladoffice-build.json': RECORD,
+  _headers: HEADERS,
+  'help.html': 'x',
+  'de/help/apps/pdf.html': 'x',
+}
 const DOCS = {
+  'gladoffice-build.json': RECORD,
   _headers: HEADERS,
   'docs.html': 'x',
   'docs/cli.html': 'x',
@@ -149,29 +163,131 @@ test('a style or Help site built for local review is never deployed', () => {
 
 test("a file at another Worker's address is never deployed", () => {
   withSite('dist-help', HELP, (root) =>
-    assert.equal(workerRefusal(worker('help'), workers, root), null),
+    assert.equal(workerRefusal(worker('help'), workers, root, passes, HEAD), null),
   )
   // a page left at the Help site's old root addresses (owner, 2026-12-01) is the app's path
   for (const stray of ['about.html', 'apps/pdf.html', 'de/apps/pdf.html', 'knowledge.html'])
     withSite('dist-help', { ...HELP, [stray]: 'x' }, (root) =>
-      assert.match(workerRefusal(worker('help'), workers, root), /another Worker's routes/, stray),
+      assert.match(
+        workerRefusal(worker('help'), workers, root, passes, HEAD),
+        /another Worker's routes/,
+        stray,
+      ),
     )
   withSite('dist-docs', DOCS, (root) =>
-    assert.equal(workerRefusal(worker('docs'), workers, root), null),
+    assert.equal(workerRefusal(worker('docs'), workers, root, passes, HEAD), null),
   )
   withSite('dist-docs', { ...DOCS, 'cli.html': 'x' }, (root) =>
-    assert.match(workerRefusal(worker('docs'), workers, root), /another Worker's routes/),
+    assert.match(
+      workerRefusal(worker('docs'), workers, root, passes, HEAD),
+      /another Worker's routes/,
+    ),
   )
   withSite('dist-styles', STYLES, (root) =>
-    assert.equal(workerRefusal(worker('styles'), workers, root), null),
+    assert.equal(workerRefusal(worker('styles'), workers, root, passes, HEAD), null),
   )
   withSite('dist-styles', { ...STYLES, 'styles-old/x.html': 'x' }, (root) =>
-    assert.match(workerRefusal(worker('styles'), workers, root), /another Worker's routes/),
+    assert.match(
+      workerRefusal(worker('styles'), workers, root, passes, HEAD),
+      /another Worker's routes/,
+    ),
   )
   // the app's folder goes through deployRefusal and its build check
-  withSite('dist', { 'gladoffice-build.json': '{"sparse":true}' }, (root) =>
-    assert.match(workerRefusal(worker('app'), workers, root, passes), /sparse/),
+  withSite(
+    'dist',
+    { 'gladoffice-build.json': JSON.stringify({ ...SOURCE, sparse: true }) },
+    (root) => assert.match(workerRefusal(worker('app'), workers, root, passes, HEAD), /sparse/),
   )
+})
+
+const FOLDERS = {
+  app: { 'gladoffice-build.json': JSON.stringify(FULL) },
+  styles: STYLES,
+  help: HELP,
+  docs: DOCS,
+}
+/** workerRefusal for each Worker's folder, its build record changed by `source`, at `head` */
+function refusals(source, head = HEAD) {
+  return workers.map(({ site, directory }) => {
+    let checked = false
+    const record = { ...JSON.parse(FOLDERS[site]['gladoffice-build.json']), ...source }
+    const files = { ...FOLDERS[site], 'gladoffice-build.json': JSON.stringify(record) }
+    const refusal = withSite(directory, files, (root) =>
+      workerRefusal(worker(site), workers, root, () => (checked = true), head),
+    )
+    // a folder of another source never reaches the app's build check
+    if (refusal) assert.equal(checked, false, site)
+    return refusal
+  })
+}
+
+test('a folder built from another commit is never deployed', () => {
+  assert.deepEqual(refusals({}), [null, null, null, null])
+  for (const refusal of refusals({ commit: 'b'.repeat(40) })) assert.match(refusal, /not from HEAD/)
+  for (const refusal of refusals({ commit: null })) assert.match(refusal, /an unknown commit/)
+  for (const refusal of refusals({ commit: undefined })) assert.match(refusal, /an unknown commit/)
+  // outside a git checkout there is no HEAD to match, even for a record without a commit
+  for (const refusal of refusals({ commit: null }, null)) assert.match(refusal, /git checkout/)
+})
+
+test('a folder built from a tree with changes is never deployed', () => {
+  for (const clean of [false, undefined])
+    for (const refusal of refusals({ clean })) assert.match(refusal, /uncommitted or untracked/)
+})
+
+test('a build records its commit and whether the tree was clean', () => {
+  const repo = mkdtempSync(join(tmpdir(), 'gladoffice-source-'))
+  const git = (...args) =>
+    spawnSync(
+      'git',
+      [
+        '-C',
+        repo,
+        '-c',
+        'user.name=t',
+        '-c',
+        'user.email=t@t',
+        '-c',
+        'commit.gpgsign=false',
+        ...args,
+      ],
+      { encoding: 'utf8' },
+    ).stdout.trim()
+  try {
+    // no checkout above the temporary folder either, wherever TMPDIR points
+    const ceiling = process.env.GIT_CEILING_DIRECTORIES
+    process.env.GIT_CEILING_DIRECTORIES = dirname(repo)
+    try {
+      assert.deepEqual(buildSource(repo), { commit: null, clean: false })
+    } finally {
+      if (ceiling === undefined) delete process.env.GIT_CEILING_DIRECTORIES
+      else process.env.GIT_CEILING_DIRECTORIES = ceiling
+    }
+    git('init', '-q')
+    writeFileSync(join(repo, '.gitignore'), 'dist/\n')
+    writeFileSync(join(repo, 'a.txt'), 'a')
+    git('add', '.')
+    git('commit', '-q', '-m', 'a')
+    const commit = git('rev-parse', 'HEAD')
+    assert.match(commit, /^[0-9a-f]{40,64}$/)
+    assert.deepEqual(buildSource(repo), { commit, clean: true })
+    // an ignored file is no change: the build's own output, its record among it, is ignored
+    mkdirSync(join(repo, 'dist'))
+    writeSourceRecord(join(repo, 'dist'), buildSource(repo))
+    assert.deepEqual(
+      JSON.parse(readFileSync(join(repo, 'dist', 'gladoffice-build.json'), 'utf8')),
+      { commit, clean: true },
+    )
+    assert.equal(sourceRefusal(join(repo, 'dist'), commit), null)
+    assert.deepEqual(buildSource(repo), { commit, clean: true })
+    writeFileSync(join(repo, 'b.txt'), 'b')
+    assert.deepEqual(buildSource(repo), { commit, clean: false })
+    rmSync(join(repo, 'b.txt'))
+    writeFileSync(join(repo, 'a.txt'), 'changed')
+    assert.deepEqual(buildSource(repo), { commit, clean: false })
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
 })
 
 test('the deploy script runs the release gate and the check before wrangler', () => {

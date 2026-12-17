@@ -342,6 +342,12 @@ test("a section Worker's pages are read on its own routes and its not-found page
     'dist-styles/styles/404.html': 'styles not found',
     'dist-styles/styles/_astro/a.css': 'css',
   }
+  // each folder's build record, which only the deploy guard reads: a section's is reached by
+  // no route of its Worker and is not looked for there
+  const records = ['dist', 'dist-help', 'dist-docs', 'dist-styles'].map(
+    (folder) => `${folder}/gladoffice-build.json`,
+  )
+  for (const record of records) files[record] = '{"clean":true}'
   const entries = Object.entries(files)
     .map(([path, body]) => entryOf(path, body))
     .sort((a, b) => Buffer.compare(Buffer.from(a.path), Buffer.from(b.path)))
@@ -351,7 +357,11 @@ test("a section Worker's pages are read on its own routes and its not-found page
     retryDelayMs: 0,
   })
   assert.deepEqual(report.problems, [])
-  assert.equal(report.checked, entries.length)
+  assert.equal(report.checked, entries.length - 3)
+  assert.deepEqual(
+    requests.map((r) => new URL(r.url).pathname).filter((path) => path.endsWith('build.json')),
+    ['/gladoffice-build.json'],
+  )
   const asked = requests.map((r) => new URL(r.url).pathname)
   assert.ok(asked.includes('/help') && asked.includes('/de/help') && asked.includes('/docs'))
   assert.ok(!asked.some((path) => /^\/(?:[a-z]{2}\/)?(?:help|docs)\.html$/.test(path)), asked)

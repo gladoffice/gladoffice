@@ -120,7 +120,9 @@ export function servedPath(path: string): string | undefined {
 /**
  * Files of `worker`'s folder (`paths`, relative to it) whose address another Worker's route
  * would answer, or none: a file no visitor could reach, or a path taken from another site.
- * A `404.html` is the folder's not-found page (`not_found_handling`), never an address.
+ * A `404.html` is the folder's not-found page (`not_found_handling`), never an address, and
+ * the root `gladoffice-build.json` is the build record the deploy guard reads
+ * (tools/build-source.mjs): unreachable on a section's Worker, and meant to be.
  */
 export function misroutedFiles<T extends Pick<SiteWorker, 'routes'>>(
   worker: T,
@@ -129,6 +131,7 @@ export function misroutedFiles<T extends Pick<SiteWorker, 'routes'>>(
 ): string[] {
   return paths.filter((path) => {
     if (path === '404.html' || path.endsWith('/404.html')) return false
+    if (path === 'gladoffice-build.json') return false
     const served = servedPath(path)
     return served !== undefined && workerFor(served, workers) !== worker
   })
