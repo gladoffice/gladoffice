@@ -6,8 +6,9 @@
 // cut and refuse their responses, the service worker's included.
 //
 // Needs a production build (`bun run build:web`; with the converter for the converter
-// test). Serves the main site on GLADOFFICE_TEST_NET_PORT (default 4194); run with
-// GLADOFFICE_TEST_URL pointing there so Playwright starts no preview of its own, and with
+// test). Serves the main site on GLADOFFICE_TEST_NET_PORT (default: the lane's preview port
+// + 40, docs/testing/e2e.md, Ports); run with GLADOFFICE_TEST_URL set so Playwright starts
+// no preview of its own, and with
 // GLADOFFICE_TEST_TEMPLATES_URL, GLADOFFICE_TEST_IMAGES_URL and GLADOFFICE_TEST_FONTS_URL
 // when the build has those sites (the test then serves them on those origins).
 // The slow and flapping tests use Chromium's DevTools protocol; the rest run anywhere the
@@ -23,13 +24,14 @@ import {
   dropFile,
   editor,
   fallbackFileApis,
+  lanePort,
   repoRoot,
   useTemplate,
 } from './helpers'
 import { TestNetwork, type SiteRoot } from './net-host'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
-const port = Number(process.env.GLADOFFICE_TEST_NET_PORT ?? 4194)
+const port = Number(process.env.GLADOFFICE_TEST_NET_PORT ?? lanePort(40))
 const main = `http://127.0.0.1:${port}`
 const dist = resolve(process.env.GLADOFFICE_TEST_DIST ?? join(repoRoot, 'dist'))
 const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL

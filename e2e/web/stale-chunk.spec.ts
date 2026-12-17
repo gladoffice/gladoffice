@@ -7,16 +7,16 @@
 // version, without touching dist/ on disk.
 //
 // Needs a production build (`bun run build:web`). Serves on GLADOFFICE_TEST_STALE_PORT
-// (default 4182); run with GLADOFFICE_TEST_URL pointing there so Playwright starts no
-// preview of its own.
+// (default: the lane's preview port + 20, docs/testing/e2e.md, Ports); run with
+// GLADOFFICE_TEST_URL set so Playwright starts no preview of its own.
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { extname, join, resolve, sep } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { headersForPath, parseStaticHeaders } from '../../apps/web/config/static-headers'
-import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+import { dropFile, editor, fallbackFileApis, lanePort, repoRoot } from './helpers'
 
-const port = Number(process.env.GLADOFFICE_TEST_STALE_PORT ?? 4182)
+const port = Number(process.env.GLADOFFICE_TEST_STALE_PORT ?? lanePort(20))
 const origin = `http://127.0.0.1:${port}`
 const root = resolve(process.env.GLADOFFICE_TEST_DIST ?? join(repoRoot, 'dist'))
 

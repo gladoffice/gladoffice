@@ -27,6 +27,15 @@ const pageKinds: Kind[] = (Object.keys(kindRegistry) as Kind[]).filter(
 export const repoRoot = resolve(__dirname, '../..')
 
 /**
+ * Two lanes never share a spec's own server port (docs/testing/e2e.md, Ports). A page loads
+ * outside content from its own port + 10, so offsets step by 20.
+ */
+export function lanePort(offset: number): number {
+  const preview = new URL(process.env.GLADOFFICE_TEST_URL ?? 'http://127.0.0.1:4174')
+  return Number(preview.port || 4174) + offset
+}
+
+/**
  * The browser's note that the report-only Trusted Types policy has nowhere to report
  * (docs/spec/architecture.md, Trusted Types): WebKit logs it as a console error, and it is no
  * error of the page.

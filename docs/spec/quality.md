@@ -330,8 +330,9 @@ the workspace control never asks about missing fonts`
   use Chromium's network emulation (DevTools protocol), with the service worker blocked
   because its own requests are not throttled with the page's; they run in Chromium only.
   Run it against a build with the site variables and the converter, the main site on a
-  port of its own (`GLADOFFICE_TEST_NET_PORT`, default 4194), with `GLADOFFICE_TEST_URL`
-  pointing there and the `GLADOFFICE_TEST_*_URL` variables naming the sites' origins.
+  port of its own (`GLADOFFICE_TEST_NET_PORT`, default the lane's preview port + 40;
+  docs/testing/e2e.md, Ports), with `GLADOFFICE_TEST_URL` set and the
+  `GLADOFFICE_TEST_*_URL` variables naming the sites' origins.
 - Acceptance (`e2e/web/bad-networks.spec.ts`):
   `an editor download cut mid-way keeps no partial file, says it could not open, and Try
 again opens it`, `an editor download cut by going offline says to check the

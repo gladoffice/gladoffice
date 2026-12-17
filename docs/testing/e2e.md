@@ -105,6 +105,23 @@ to run a tier locally, is in [`ci.md`](ci.md).
   by hand, not in CI: `node tools/sheets-fidelity/run.mjs --sample 500 --seed 1 --out s500`
   ([`README`](../../tools/sheets-fidelity/README.md)).
 
+## Ports
+
+Several E2E lanes run at once, each with its own preview port `P` (`GLADOFFICE_TEST_URL`,
+4174 without it) and its content server on `P + 10` (a page loads outside content from its
+own port + 10). A spec that runs a server of its own takes a port from its lane, never a fixed
+one, so two lanes never meet on it (`EADDRINUSE`): `lanePort(offset)` in `e2e/web/helpers.ts`
+gives `P + offset`. Offsets step by 20, as each such server's page also counts on `+ 10`:
+
+| Spec                           | Default port | Override                     |
+| ------------------------------ | ------------ | ---------------------------- |
+| `e2e/web/stale-chunk.spec.ts`  | `P + 20`     | `GLADOFFICE_TEST_STALE_PORT` |
+| `e2e/web/bad-networks.spec.ts` | `P + 40`     | `GLADOFFICE_TEST_NET_PORT`   |
+
+With a lane on 4704 they serve on 4724 and 4744. Lanes stay at least 100 apart (4174, …,
+4704). A new spec with a server of its own takes the next free offset (60) and joins the table.
+The template, picture and font sites keep the ports their build was made for.
+
 ## Timing in tests
 
 A test that compares elapsed time with a fixed limit tests the machine as much as the code:
