@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': 'SVG 에셋 라이브러리에서 삽입',
 
   'mode.switch': '편집기 모드',
-  'mode.design': '디자인',
-  'mode.animate': '애니메이션',
+  'mode.design': '디자인 모드',
+  'mode.animate': '애니메이션 모드',
 
   'toolbar.label': '그리기 도구',
   'tool.select': '선택',
@@ -778,12 +778,12 @@ export default {
   'io.lottie.markersIgnored': '이 Lottie 내보내기는 선 끝 마커를 지원하지 않아 제외했습니다.',
   'shortcuts.regions': '상단 표시줄과 편집기 사이에서 포커스 이동',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
-  'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'mode.code': '코드 모드',
+  'menu.view.codeMode': '코드 모드',
+  'code.region': '코드',
+  'code.apply': '적용',
+  'code.discard': '버리기',
+  'code.notApplied': '적용되지 않음',
+  'code.error': '그림이 변경되지 않았습니다: {error}',
+  'code.loadFailed': '코드 편집기를 불러올 수 없습니다. 코드 모드를 다시 열어 보세요.',
 } satisfies Record<EnglishKey, string>

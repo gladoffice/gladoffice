@@ -46,7 +46,7 @@ export default {
   'image.filter.liquify': '픽셀 유동화, 리퀴파이, 이미지 밀기, 형태 왜곡',
   'image.filter.gaussianBlur': '가우시안 흐림, 가우시안 블러, 부드럽게 흐리기',
   'image.filter.unsharpMask': '언샤프 마스크, 선명 효과, 디테일 강조, 샤프닝',
-  'image.filter.addNoise': '노이즈 추가, 잡음 추가, 필름 입자, 그레인',
+  'image.filter.addNoise': '노이즈 추가, 잡음, 점 노이즈, 거친 입자',
   'image.filter.reduceNoise': '노이즈 감소, 잡음 제거, 노이즈 제거, 디노이즈',
   'image.filter.pixelate': '픽셀화, 모자이크, 픽셀 효과, 블록 처리',
   'image.filter.motionBlur': '모션 블러, 동작 흐림, 움직임 잔상',
@@ -143,4 +143,6 @@ export default {
     'ai 노이즈 제거, 노이즈 감소, 잡음 제거, 입자 제거, 고감도, 감도 노이즈, 저조도, 야간 사진',
   'image.filter.colorize':
     'ai 채색, 자동 채색, 흑백 사진 채색, 흑백을 컬러로, 색상 복원, 옛날 사진, 색 입히기, 컬러 복원, 사진 컬러화',
+  'image.filter.filmGrain': '필름 그레인, 필름 입자, 그레인, 필름 느낌, 아날로그 감성, 필름 노이즈',
+  'image.filter.vignette': '비네팅, 비네트, 모서리 어둡게, 가장자리 어둡게, 주변부 광량 저하',
 }

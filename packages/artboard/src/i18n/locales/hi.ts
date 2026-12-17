@@ -291,10 +291,10 @@ export default {
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'संपादन योग्य स्लाइड (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
-    'PowerPoint plays {count} animation effects as others or leaves them out',
-  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
-  'Picture|missing alt text': 'Picture',
-  '{count} more|missing alt text': '{count} more',
+    'PowerPoint जिन एनिमेशन प्रभावों की जगह दूसरे प्रभाव दिखाता है या जिन्हें छोड़ देता है, उनकी संख्या: {count}',
+  'Pictures without alt text: {list}': 'बिना वैकल्पिक पाठ वाली तस्वीरें: {list}',
+  'Picture|missing alt text': 'तस्वीर',
+  '{count} more|missing alt text': 'और {count}',
   '{count} elements could not be exported to PowerPoint':
     '{count} तत्व PowerPoint में निर्यात नहीं हो सके',
   'Show or hide the page strip': 'पेज स्ट्रिप दिखाएँ या छिपाएँ',
@@ -3045,10 +3045,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'जगह बदलने के लिए खींचें या हटाने के लिए Delete दबाएँ।',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D model|fly-through kind': '3D ऑब्जेक्ट',
+  '3D model|fly-through kind': '3D मॉडल',
   'Model|3D object': 'मॉडल',
   'From a file|3D object': 'फ़ाइल से',
-  'Pick a file for the 3D model|3D object': '3D ऑब्जेक्ट के लिए मॉडल चुनें',
+  'Pick a file for the 3D model|3D object': '3D मॉडल के लिए फ़ाइल चुनें',
   'Pose on this slide|3D object': 'इस स्लाइड में मॉडल की स्थिति',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',
@@ -3403,7 +3403,7 @@ export default {
   'Zoom to a country or place': 'किसी देश या स्थान पर ज़ूम करें',
   'The map reaches off the page; move or resize it':
     'मैप का कुछ हिस्सा पेज से बाहर है; मैप को खिसकाएँ या उसका आकार बदलें',
-  'The map already has {name}': 'The map already has {name}',
+  'The map already has {name}': 'मैप पर {name} पहले से है',
   'No city or country called {name} in the map data':
-    'No city or country called {name} in the map data',
+    'मैप के डेटा में {name} नाम का कोई शहर या देश नहीं है',
 } satisfies Record<keyof typeof en, string>

@@ -369,8 +369,7 @@ export default {
   'dialogs.applyRedactions.submit': '应用',
   'dialogs.applyRedactions.done': '已应用{count}处涂黑。',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
-  'dialogs.removeMetadata.signed':
-    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
+  'dialogs.removeMetadata.signed': '此PDF已添加数字签名。删除元数据会重写整个文件，导致签名失效。',
   'dialogs.createId.title': '新建数字身份',
   'dialogs.createId.body': '创建自签名证书并保存为.p12文件。',
   'dialogs.createId.name': '姓名',

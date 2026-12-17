@@ -291,10 +291,10 @@ export default {
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'שקופיות הניתנות לעריכה (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
-    'PowerPoint plays {count} animation effects as others or leaves them out',
-  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
-  'Picture|missing alt text': 'Picture',
-  '{count} more|missing alt text': '{count} more',
+    'מספר אפקטי ההנפשה ש-PowerPoint מחליף באפקטים אחרים או משמיט: {count}',
+  'Pictures without alt text: {list}': 'תמונות ללא טקסט חלופי: {list}',
+  'Picture|missing alt text': 'תמונה',
+  '{count} more|missing alt text': 'ועוד {count}',
   '{count} elements could not be exported to PowerPoint':
     'לא ניתן היה לייצא {count} רכיבים אל PowerPoint',
   'Show or hide the page strip': 'הצגה או הסתרה של סרגל העמודים',
@@ -2976,10 +2976,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'גררו את הפריט כדי להזיז אותו או לחצו על Delete כדי למחוק אותו.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D model|fly-through kind': 'אובייקט תלת־ממדי',
+  '3D model|fly-through kind': 'מודל 3D',
   'Model|3D object': 'מודל',
   'From a file|3D object': 'מקובץ',
-  'Pick a file for the 3D model|3D object': 'בחירת מודל לאובייקט התלת־ממדי',
+  'Pick a file for the 3D model|3D object': 'בחרו קובץ למודל 3D',
   'Pose on this slide|3D object': 'תנוחת האובייקט בשקופית זו',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',
@@ -3332,7 +3332,6 @@ export default {
   'Zoom to a country or place': 'התמקדות במדינה או במקום',
   'The map reaches off the page; move or resize it':
     'חלק מהמפה חורג מגבולות העמוד; יש להזיז את המפה או לשנות את גודלה',
-  'The map already has {name}': 'The map already has {name}',
-  'No city or country called {name} in the map data':
-    'No city or country called {name} in the map data',
+  'The map already has {name}': 'המקום {name} כבר מופיע במפה',
+  'No city or country called {name} in the map data': 'בנתוני המפה אין עיר או מדינה בשם {name}',
 } satisfies Record<keyof typeof en, string>

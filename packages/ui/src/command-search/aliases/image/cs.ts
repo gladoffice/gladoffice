@@ -53,7 +53,7 @@ export default {
   'image.filter.liquify': 'zkapalnit, deformovat, posunout pixely, změnit tvar, zeštíhlit',
   'image.filter.gaussianBlur': 'gaussovské rozostření, rozmazat, zjemnit, změkčit',
   'image.filter.unsharpMask': 'doostřit, ostrost, zvýraznit detaily, maska doostření',
-  'image.filter.addNoise': 'přidat zrno, filmové zrno, přidat šum',
+  'image.filter.addNoise': 'přidat šum, zrno, tečky',
   'image.filter.reduceNoise': 'odšumět, snížit šum, odstranit zrno, vyhladit',
   'image.filter.pixelate': 'pixelizace, mozaika, rozkostičkovat, cenzurovat pixely',
   'image.filter.motionBlur': 'pohybové rozostření, šmouha, efekt pohybu',
@@ -153,4 +153,7 @@ export default {
     'odšumění ai, odšumění, redukce šumu, odstranění šumu, odstranění zrna, vysoké iso, slabé světlo, noční fotografie',
   'image.filter.colorize':
     'kolorování ai, obarvení fotky, přidání barev, černobílá na barevnou, stará fotografie, obnova barev, automatické kolorování, barevné fotografie, vybarvit fotku',
+  'image.filter.filmGrain': 'filmové zrno, zrnitost, přidat zrno, analog, filmový vzhled, šum',
+  'image.filter.vignette':
+    'vinětace, ztmavit rohy, tmavé okraje, ztmavení okrajů, vinětace objektivu',
 }

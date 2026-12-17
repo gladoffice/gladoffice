@@ -50,7 +50,7 @@ export default {
   'image.filter.liquify': 'ゆがみ, 画像をゆがめる, リキファイ, 形を変える',
   'image.filter.gaussianBlur': 'ガウスぼかし, ぼかし, ピンぼけ, 画像をなめらかに',
   'image.filter.unsharpMask': 'アンシャープマスク, シャープにする, 輪郭を強調, くっきり',
-  'image.filter.addNoise': 'ノイズを加える, 粒子, フィルムグレイン, ざらつき',
+  'image.filter.addNoise': 'ノイズを加える, ノイズ追加, ざらつき, 斑点',
   'image.filter.reduceNoise': 'ノイズを軽減, ノイズ除去, ざらつきを減らす, デノイズ',
   'image.filter.pixelate': 'モザイク, ピクセル化, ぼかして隠す, ピクセレート',
   'image.filter.motionBlur': 'モーションブラー, 動きのぼかし, 流し撮り, 速度感',
@@ -149,4 +149,7 @@ export default {
     'AIノイズ除去, ノイズ低減, ざらつき除去, 粒状感を抑える, 高ISO, 暗所撮影, 夜景写真, 写真を滑らかに',
   'image.filter.colorize':
     'AIカラー化, 自動着色, 白黒写真に色を付ける, モノクロをカラーに, 色付け, 古写真の彩色, 写真の色を復元, 白黒写真のカラー化, 昔の写真をカラーに',
+  'image.filter.filmGrain':
+    'フィルムグレイン, 粒状感, フィルム粒子, フィルム風, アナログ感, ノイズ',
+  'image.filter.vignette': '周辺減光, ビネット, ヴィネット, 四隅を暗くする, 周辺光量落ち',
 }

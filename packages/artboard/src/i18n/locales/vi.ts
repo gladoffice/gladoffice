@@ -292,10 +292,10 @@ export default {
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Trang chiếu có thể chỉnh sửa (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
-    'PowerPoint plays {count} animation effects as others or leaves them out',
-  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
-  'Picture|missing alt text': 'Picture',
-  '{count} more|missing alt text': '{count} more',
+    'PowerPoint thay {count} hiệu ứng chuyển động bằng hiệu ứng khác hoặc bỏ qua các hiệu ứng đó',
+  'Pictures without alt text: {list}': 'Hình ảnh không có văn bản thay thế: {list}',
+  'Picture|missing alt text': 'Hình ảnh',
+  '{count} more|missing alt text': 'và {count} hình ảnh khác',
   '{count} elements could not be exported to PowerPoint':
     'Không thể xuất {count} phần tử sang PowerPoint',
   'Show or hide the page strip': 'Hiện hoặc ẩn dải trang',
@@ -3038,10 +3038,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'Kéo để di chuyển hoặc nhấn Delete để xóa.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D model|fly-through kind': 'Đối tượng 3D',
+  '3D model|fly-through kind': 'Mô hình 3D',
   'Model|3D object': 'Mô hình',
   'From a file|3D object': 'Từ tệp',
-  'Pick a file for the 3D model|3D object': 'Chọn mô hình cho đối tượng 3D',
+  'Pick a file for the 3D model|3D object': 'Chọn tệp cho mô hình 3D',
   'Pose on this slide|3D object': 'Tư thế trên trang chiếu này',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',
@@ -3397,7 +3397,7 @@ export default {
   'Zoom to a country or place': 'Phóng to một quốc gia hoặc địa điểm',
   'The map reaches off the page; move or resize it':
     'Một phần bản đồ nằm ngoài trang; hãy dịch chuyển hoặc đổi kích thước bản đồ',
-  'The map already has {name}': 'The map already has {name}',
+  'The map already has {name}': 'Bản đồ đã có {name}',
   'No city or country called {name} in the map data':
-    'No city or country called {name} in the map data',
+    'Không có thành phố hay quốc gia nào tên là {name} trong dữ liệu bản đồ',
 } satisfies Record<keyof typeof en, string>

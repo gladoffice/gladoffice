@@ -294,10 +294,10 @@ export default {
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Bewerkbare dia’s (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
-    'PowerPoint plays {count} animation effects as others or leaves them out',
-  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
-  'Picture|missing alt text': 'Picture',
-  '{count} more|missing alt text': '{count} more',
+    'Animatie-effecten die PowerPoint door andere vervangt of weglaat: {count}',
+  'Pictures without alt text: {list}': 'Afbeeldingen zonder alternatieve tekst: {list}',
+  'Picture|missing alt text': 'Afbeelding',
+  '{count} more|missing alt text': 'nog {count}',
   '{count} elements could not be exported to PowerPoint':
     '{count} elementen konden niet naar PowerPoint worden geëxporteerd',
   'Show or hide the page strip': 'Paginastrook tonen of verbergen',
@@ -3076,10 +3076,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'Sleep het onderdeel om het te verplaatsen of druk op Delete om het te verwijderen.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D model|fly-through kind': '3D-object',
+  '3D model|fly-through kind': '3D-model',
   'Model|3D object': 'Model',
   'From a file|3D object': 'Uit een bestand',
-  'Pick a file for the 3D model|3D object': 'Kies een model voor het 3D-object',
+  'Pick a file for the 3D model|3D object': 'Kies een bestand voor het 3D-model',
   'Pose on this slide|3D object': 'Stand op deze dia',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',
@@ -3436,7 +3436,7 @@ export default {
   'Zoom to a country or place': 'Inzoomen op een land of plaats',
   'The map reaches off the page; move or resize it':
     'De kaart valt deels buiten de pagina; verplaats de kaart of pas het formaat aan',
-  'The map already has {name}': 'The map already has {name}',
+  'The map already has {name}': '{name} staat al op de kaart',
   'No city or country called {name} in the map data':
-    'No city or country called {name} in the map data',
+    'De kaartgegevens bevatten geen stad of land met de naam {name}',
 } satisfies Record<keyof typeof en, string>

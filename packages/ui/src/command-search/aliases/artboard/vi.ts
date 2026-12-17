@@ -116,6 +116,6 @@ export default {
   'file.saveAsTemplate': 'lưu làm mẫu, mẫu của tôi, dùng lại thiết kế, tạo mẫu riêng',
   'file.siteSettings': 'tiêu đề trang web, mô tả, ảnh chia sẻ, biểu tượng trang web, ngôn ngữ, SEO',
   'panel.status.fly-through':
-    'chế độ sân khấu, sân khấu liên tục, cảnh sau trang chiếu, di chuyển máy quay, vật thể 3D, đường có chiều sâu, game đi cảnh',
+    'di chuyển máy quay, bay xuyên cảnh, mô hình 3D, nền trang chiếu, đường có chiều sâu, game đi cảnh',
   'export.astro': 'Astro, trang web tĩnh, dự án trang web, mã nguồn trang web',
 }

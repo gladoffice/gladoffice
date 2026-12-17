@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': 'Invoegen vanuit de SVG-materiaalbibliotheek',
 
   'mode.switch': 'Editormodus',
-  'mode.design': 'Ontwerp',
-  'mode.animate': 'Animatie',
+  'mode.design': 'Ontwerpmodus',
+  'mode.animate': 'Animatiemodus',
 
   'toolbar.label': 'Tekengereedschappen',
   'tool.select': 'Selecteren',
@@ -797,12 +797,13 @@ export default {
     'Markeringen aan lijnuiteinden zijn weggelaten omdat deze Lottie-export ze niet ondersteunt.',
   'shortcuts.regions': 'Wisselen tussen de bovenbalk en de editor',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
+  'mode.code': 'Codemodus',
+  'menu.view.codeMode': 'Codemodus',
   'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'code.apply': 'Toepassen',
+  'code.discard': 'Verwerpen',
+  'code.notApplied': 'Niet toegepast',
+  'code.error': 'Niets gewijzigd: {error}',
+  'code.loadFailed':
+    'De code-editor kon niet worden geladen. Open de codemodus opnieuw om het nog eens te proberen.',
 } satisfies Record<EnglishKey, string>

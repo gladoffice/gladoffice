@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': 'แทรกจากคลังแอสเซ็ต SVG',
 
   'mode.switch': 'โหมดตัวแก้ไข',
-  'mode.design': 'ออกแบบ',
-  'mode.animate': 'แอนิเมชัน',
+  'mode.design': 'โหมดออกแบบ',
+  'mode.animate': 'โหมดแอนิเมชัน',
 
   'toolbar.label': 'เครื่องมือวาด',
   'tool.select': 'เลือก',
@@ -759,12 +759,12 @@ export default {
     'ชุดฟังก์ชัน Lottie ที่ใช้อยู่ไม่รองรับสัญลักษณ์ที่ปลายเส้น จึงไม่รวมสัญลักษณ์เหล่านี้ในไฟล์ที่ส่งออก',
   'shortcuts.regions': 'สลับระหว่างแถบด้านบนกับตัวแก้ไข',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
-  'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'mode.code': 'โหมดโค้ด',
+  'menu.view.codeMode': 'โหมดโค้ด',
+  'code.region': 'โค้ด',
+  'code.apply': 'ใช้',
+  'code.discard': 'ละทิ้งการเปลี่ยนแปลง',
+  'code.notApplied': 'ยังไม่ได้ใช้',
+  'code.error': 'รูปวาดไม่เปลี่ยนแปลง: {error}',
+  'code.loadFailed': 'โหลดตัวแก้ไขโค้ดไม่ได้ เปิดโหมดโค้ดอีกครั้งเพื่อลองใหม่',
 } satisfies Record<EnglishKey, string>

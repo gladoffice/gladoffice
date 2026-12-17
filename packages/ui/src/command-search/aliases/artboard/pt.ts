@@ -130,6 +130,6 @@ export default {
   'file.siteSettings':
     'configurações do site, título, descrição, imagem de compartilhamento, favicon, idioma, seo',
   'panel.status.fly-through':
-    'modo palco, palco contínuo, movimento de câmera, cenário atrás dos slides, objetos 3D, caminho em perspectiva, jogo de plataforma',
+    'movimento de câmera, sobrevoo, modelo 3D, cena contínua, jogo de plataforma, estrada em perspectiva, cenário atrás dos slides',
   'export.astro': 'Astro, site estático, projeto de site, desenvolvimento web',
 }

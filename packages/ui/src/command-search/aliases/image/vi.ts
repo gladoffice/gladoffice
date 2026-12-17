@@ -48,7 +48,7 @@ export default {
   'image.filter.liquify': 'hóa lỏng, nắn ảnh, biến dạng ảnh, bóp nhỏ, đẩy điểm ảnh',
   'image.filter.gaussianBlur': 'làm mờ Gaussian, làm mềm ảnh, làm mịn, mất nét',
   'image.filter.unsharpMask': 'mặt nạ làm nét, tăng độ nét, làm rõ chi tiết',
-  'image.filter.addNoise': 'thêm nhiễu, hạt ảnh, hạt phim',
+  'image.filter.addNoise': 'thêm nhiễu, hạt ảnh, đốm nhiễu, noise',
   'image.filter.reduceNoise': 'bớt nhiễu, khử nhiễu ảnh, giảm hạt, làm mịn',
   'image.filter.pixelate': 'pixel hóa, khảm ô vuông, che bằng ô vuông, làm ảnh thành ô vuông',
   'image.filter.motionBlur': 'nhòe chuyển động, nhòe hướng, vệt chuyển động',
@@ -147,4 +147,6 @@ export default {
     'khử nhiễu ai, giảm nhiễu, xóa nhiễu, khử hạt, ảnh hạt, iso cao, thiếu sáng, ảnh chụp đêm',
   'image.filter.colorize':
     'tô màu bằng ai, thêm màu, ảnh đen trắng sang màu, lên màu ảnh, tô ảnh cũ, phục hồi màu, nhuộm màu ảnh, ảnh đơn sắc, chuyển ảnh sang màu',
+  'image.filter.filmGrain': 'hạt phim, thêm hạt, hiệu ứng phim, màu phim, film grain, nhiễu hạt',
+  'image.filter.vignette': 'tối góc, tối viền, làm tối mép ảnh, đen góc, vignette',
 }

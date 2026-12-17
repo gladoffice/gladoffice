@@ -41,18 +41,18 @@ export default {
   retry: 'Повторить',
   upscaleCloseStops:
     'Умное увеличение и улучшение ещё не завершено. Если закрыть вкладку, процесс остановится, а изображение не изменится.',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: 'Умное шумоподавление',
+  denoiseKeepGrain: 'Сохранить зерно',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    'Удаляет шум на фотографиях, снятых при слабом освещении или высоком значении ISO. Мелкие детали могут потерять чёткость, но параметр «Сохранить зерно» частично её вернёт.',
+  denoiseWorking: 'Шумоподавление… {done} из {total}',
+  denoiseProgress: 'Шумоподавление… {done} из {total}, осталось около {time}',
+  denoiseFailed: 'Умное шумоподавление не работает на этом устройстве.',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
+    'Умное шумоподавление ещё не завершено. Если закрыть вкладку, процесс остановится, а изображение не изменится.',
+  colorizeTitle: 'Раскрасить',
+  colorizeStrength: 'Интенсивность цвета',
   colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    'Раскрашивает чёрно-белую фотографию. Цвета подбираются приблизительно, а при меньшей интенсивности они получаются мягче.',
+  colorizeFailed: 'Функция «Раскрасить» не работает на этом устройстве.',
 } satisfies Record<keyof typeof en, string>

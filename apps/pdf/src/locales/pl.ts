@@ -382,7 +382,7 @@ export default {
   'dialogs.applyRedactions.done': 'Zastosowano oznaczenia usunięcia treści: {count}.',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
-    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
+    'Ten plik PDF jest podpisany cyfrowo. Usunięcie metadanych spowoduje zapisanie całego pliku od nowa, więc jego podpisy stracą ważność.',
   'dialogs.createId.title': 'Nowy identyfikator cyfrowy',
   'dialogs.createId.body': 'Utwórz certyfikat z podpisem własnym i zapisz go jako plik .p12.',
   'dialogs.createId.name': 'Nazwa',

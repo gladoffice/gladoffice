@@ -293,10 +293,10 @@ export default {
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Slide yang dapat diedit (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
-    'PowerPoint plays {count} animation effects as others or leaves them out',
-  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
-  'Picture|missing alt text': 'Picture',
-  '{count} more|missing alt text': '{count} more',
+    'PowerPoint mengganti {count} efek animasi dengan efek lain atau melewatinya',
+  'Pictures without alt text: {list}': 'Gambar tanpa teks alternatif: {list}',
+  'Picture|missing alt text': 'Gambar',
+  '{count} more|missing alt text': '{count} lainnya',
   '{count} elements could not be exported to PowerPoint':
     '{count} elemen tidak dapat diekspor ke PowerPoint',
   'Show or hide the page strip': 'Tampilkan atau sembunyikan strip halaman',
@@ -3074,10 +3074,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'Seret untuk memindahkan objek atau tekan Delete untuk menghapusnya.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D model|fly-through kind': 'Objek 3D',
+  '3D model|fly-through kind': 'Model 3D',
   'Model|3D object': 'Model',
   'From a file|3D object': 'Dari file',
-  'Pick a file for the 3D model|3D object': 'Pilih model untuk objek 3D',
+  'Pick a file for the 3D model|3D object': 'Pilih file untuk model 3D',
   'Pose on this slide|3D object': 'Pose pada slide ini',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',
@@ -3434,7 +3434,7 @@ export default {
   'Zoom to a country or place': 'Perbesar tampilan negara atau tempat',
   'The map reaches off the page; move or resize it':
     'Sebagian peta berada di luar halaman; pindahkan atau ubah ukuran peta',
-  'The map already has {name}': 'The map already has {name}',
+  'The map already has {name}': '{name} sudah ada di peta',
   'No city or country called {name} in the map data':
-    'No city or country called {name} in the map data',
+    'Tidak ada kota atau negara bernama {name} dalam data peta',
 } satisfies Record<keyof typeof en, string>

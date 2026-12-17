@@ -292,10 +292,10 @@ export default {
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Upravitelné snímky (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
-    'PowerPoint plays {count} animation effects as others or leaves them out',
-  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
-  'Picture|missing alt text': 'Picture',
-  '{count} more|missing alt text': '{count} more',
+    'Počet animačních efektů, které PowerPoint nahradí jinými nebo vynechá: {count}',
+  'Pictures without alt text: {list}': 'Obrázky bez alternativního textu: {list}',
+  'Picture|missing alt text': 'Obrázek',
+  '{count} more|missing alt text': 'a ještě {count}',
   '{count} elements could not be exported to PowerPoint':
     'Prvky, které se nepodařilo exportovat do PowerPointu: {count}',
   'Show or hide the page strip': 'Zobrazit nebo skrýt pás stránek',
@@ -3049,10 +3049,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'Přetažením prvek přesunete, klávesou Delete ho odstraníte.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D model|fly-through kind': '3D objekt',
+  '3D model|fly-through kind': '3D model',
   'Model|3D object': 'Model',
   'From a file|3D object': 'Ze souboru',
-  'Pick a file for the 3D model|3D object': 'Vybrat model pro 3D objekt',
+  'Pick a file for the 3D model|3D object': 'Vyberte soubor s 3D modelem',
   'Pose on this slide|3D object': 'Póza na tomto snímku',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',
@@ -3406,7 +3406,7 @@ export default {
   'Zoom to a country or place': 'Přiblížit zemi nebo místo',
   'The map reaches off the page; move or resize it':
     'Mapa přesahuje okraj stránky; posuňte ji nebo změňte její velikost',
-  'The map already has {name}': 'The map already has {name}',
+  'The map already has {name}': 'Místo s názvem „{name}“ už na mapě je',
   'No city or country called {name} in the map data':
-    'No city or country called {name} in the map data',
+    'V mapových datech není město ani země s názvem „{name}“',
 } satisfies Record<keyof typeof en, string>

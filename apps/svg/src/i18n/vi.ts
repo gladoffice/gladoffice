@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': 'Chèn từ thư viện tài nguyên SVG',
 
   'mode.switch': 'Chế độ trình chỉnh sửa',
-  'mode.design': 'Thiết kế',
-  'mode.animate': 'Hoạt ảnh',
+  'mode.design': 'Chế độ thiết kế',
+  'mode.animate': 'Chế độ hoạt ảnh',
 
   'toolbar.label': 'Công cụ vẽ',
   'tool.select': 'Chọn',
@@ -790,12 +790,12 @@ export default {
     'Dấu ở hai đầu đường không thuộc phần tính năng Lottie được hỗ trợ nên đã bị bỏ qua.',
   'shortcuts.regions': 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
-  'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'mode.code': 'Chế độ mã',
+  'menu.view.codeMode': 'Chế độ mã',
+  'code.region': 'Mã',
+  'code.apply': 'Áp dụng',
+  'code.discard': 'Bỏ thay đổi',
+  'code.notApplied': 'Chưa áp dụng',
+  'code.error': 'Bản vẽ không thay đổi: {error}',
+  'code.loadFailed': 'Không tải được trình soạn thảo mã. Hãy mở lại Chế độ mã để thử lại.',
 } satisfies Record<EnglishKey, string>

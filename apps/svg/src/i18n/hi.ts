@@ -34,8 +34,8 @@ export default {
   'menu.assetsTip': 'SVG एसेट लाइब्रेरी से डालें',
 
   'mode.switch': 'एडिटर मोड',
-  'mode.design': 'डिज़ाइन',
-  'mode.animate': 'ऐनिमेट',
+  'mode.design': 'डिज़ाइन मोड',
+  'mode.animate': 'ऐनिमेट मोड',
 
   'toolbar.label': 'ड्रॉइंग टूल',
   'tool.select': 'चयन',
@@ -788,12 +788,12 @@ export default {
     'Lottie में निर्यात करने की यह सुविधा रेखाओं के सिरों पर चिह्नों का समर्थन नहीं करती, इसलिए वे शामिल नहीं किए गए।',
   'shortcuts.regions': 'ऊपरी बार और एडिटर के बीच जाएँ',
   // English until Dot translates them (TODO.md, Strings for Dot)
-  'mode.code': 'Code mode',
-  'menu.view.codeMode': 'Code Mode',
-  'code.region': 'Code',
-  'code.apply': 'Apply',
-  'code.discard': 'Discard',
-  'code.notApplied': 'Not applied',
-  'code.error': 'Nothing changed: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Open Code mode again to try again.',
+  'mode.code': 'कोड मोड',
+  'menu.view.codeMode': 'कोड मोड',
+  'code.region': 'कोड',
+  'code.apply': 'लागू करें',
+  'code.discard': 'बदलाव छोड़ें',
+  'code.notApplied': 'बदलाव लागू नहीं हुए',
+  'code.error': 'कुछ नहीं बदला: {error}',
+  'code.loadFailed': 'कोड एडिटर लोड नहीं हो सका। फिर से कोशिश करने के लिए कोड मोड दोबारा खोलें।',
 } satisfies Record<EnglishKey, string>

@@ -380,7 +380,7 @@ export default {
   'dialogs.applyRedactions.done': '{count}개의 가림 처리를 적용했습니다.',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
-    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
+    '이 PDF에는 디지털 서명이 있습니다. 메타데이터를 제거하면 파일 전체를 다시 쓰므로 서명이 무효화됩니다.',
   'dialogs.createId.title': '새 디지털 ID',
   'dialogs.createId.body': '자체 서명 인증서를 만들어 .p12 파일로 저장합니다.',
   'dialogs.createId.name': '이름',

@@ -40,18 +40,18 @@ export default {
   retry: '다시 시도',
   upscaleCloseStops:
     '스마트 확대 및 보정이 아직 실행 중입니다. 탭을 닫으면 작업이 중단되고 이미지는 변경되지 않습니다.',
-  denoiseTitle: 'Smart Denoise',
-  denoiseKeepGrain: 'Keep grain',
+  denoiseTitle: '스마트 노이즈 제거',
+  denoiseKeepGrain: '입자감 유지',
   denoiseHelp:
-    'Removes noise from photos taken in low light or at high ISO. Fine detail may soften; Keep grain brings some back.',
-  denoiseWorking: 'Denoising… {done} of {total}',
-  denoiseProgress: 'Denoising… {done} of {total}, about {time} left',
-  denoiseFailed: 'Smart Denoise does not work on this device.',
+    '어두운 곳에서 촬영했거나 ISO 감도를 높여 촬영한 사진의 노이즈를 제거합니다. 세부 묘사가 흐려질 수 있지만 “입자감 유지”를 켜면 일부를 되살릴 수 있습니다.',
+  denoiseWorking: '노이즈 제거 중… {done}/{total}',
+  denoiseProgress: '노이즈 제거 중… {done}/{total}, 약 {time} 남음',
+  denoiseFailed: '이 기기에서는 스마트 노이즈 제거 기능이 작동하지 않습니다.',
   denoiseCloseStops:
-    'Smart Denoise is still running. Closing the tab stops it, and the picture is not changed.',
-  colorizeTitle: 'Colorize',
-  colorizeStrength: 'Colour strength',
+    '스마트 노이즈 제거가 아직 실행 중입니다. 탭을 닫으면 작업이 중단되고 이미지는 변경되지 않습니다.',
+  colorizeTitle: '색 입히기',
+  colorizeStrength: '색상 강도',
   colorizeHelp:
-    'Colours a black and white photo. The colours are a guess; a lower strength gives softer colours.',
-  colorizeFailed: 'Colorize does not work on this device.',
+    '흑백 사진에 색을 입힙니다. 추정한 색을 사용하며, 색상 강도를 낮추면 더 부드러운 색감이 됩니다.',
+  colorizeFailed: '이 기기에서는 색 입히기 기능이 작동하지 않습니다.',
 } satisfies Record<keyof typeof en, string>

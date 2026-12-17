@@ -55,7 +55,7 @@ export default {
   'image.filter.liquify': 'liquidificar, deformar imagem, empurrar pixels, afinar forma',
   'image.filter.gaussianBlur': 'desfoque gaussiano, suavizar imagem, desfocar imagem',
   'image.filter.unsharpMask': 'máscara de nitidez, nitidez, realçar detalhes',
-  'image.filter.addNoise': 'adicionar ruído, granulação, granulado de filme',
+  'image.filter.addNoise': 'adicionar ruído, ruído, granulação, pontinhos',
   'image.filter.reduceNoise': 'reduzir ruído, remover ruído da imagem, limpar granulação',
   'image.filter.pixelate': 'pixelizar, mosaico, censurar com pixels',
   'image.filter.motionBlur': 'desfoque de movimento, rastro de movimento, borrar movimento',
@@ -158,4 +158,7 @@ export default {
     'redução de ruído, tirar ruído, remover granulação, foto granulada, iso alto, pouca luz, foto noturna, ruído digital',
   'image.filter.colorize':
     'colorir foto, colorização por ia, preto e branco para colorido, dar cor, recuperar cores, fotografia antiga, cores de época, colorir automaticamente, restaurar cor',
+  'image.filter.filmGrain':
+    'granulação de filme, grão de filme, granulação, efeito analógico, ruído',
+  'image.filter.vignette': 'vinheta, vinhetagem, cantos escuros, escurecer bordas, bordas escuras',
 }

@@ -382,7 +382,7 @@ export default {
   'dialogs.applyRedactions.done': '{count} bahagian kandungan dipadam.',
   // English until translated (docs/spec/editors/pdf.md, What redaction and Remove metadata take out)
   'dialogs.removeMetadata.signed':
-    'This PDF is digitally signed. Removing its metadata rewrites the whole file, so its signatures will no longer be valid.',
+    'PDF ini telah ditandatangani secara digital. Jika metadata dialih keluar, seluruh fail akan ditulis semula dan semua tandatangan akan menjadi tidak sah.',
   'dialogs.createId.title': 'ID digital baharu',
   'dialogs.createId.body': 'Cipta sijil tandatangan sendiri dan simpan sebagai fail .p12.',
   'dialogs.createId.name': 'Nama',

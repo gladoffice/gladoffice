@@ -293,10 +293,10 @@ export default {
   PowerPoint: 'PowerPoint',
   'Editable slides (.pptx)': 'Редактируемые слайды (.pptx)',
   'PowerPoint plays {count} animation effects as others or leaves them out':
-    'PowerPoint plays {count} animation effects as others or leaves them out',
-  'Pictures without alt text: {list}': 'Pictures without alt text: {list}',
-  'Picture|missing alt text': 'Picture',
-  '{count} more|missing alt text': '{count} more',
+    'Эффекты анимации, которые PowerPoint заменит другими или пропустит: {count}',
+  'Pictures without alt text: {list}': 'Изображения без замещающего текста: {list}',
+  'Picture|missing alt text': 'Изображение',
+  '{count} more|missing alt text': 'и ещё {count}',
   '{count} elements could not be exported to PowerPoint':
     'Не удалось экспортировать в PowerPoint элементов: {count}',
   'Show or hide the page strip': 'Показать или скрыть ленту страниц',
@@ -3064,10 +3064,10 @@ export default {
   'Drag to move it; Delete removes it.|platformer item':
     'Перетащите элемент для перемещения или нажмите Delete для удаления.',
   // ── fly-through: 3D object (docs/spec/fly-through.md, 4.4)
-  '3D model|fly-through kind': '3D-объект',
+  '3D model|fly-through kind': '3D-модель',
   'Model|3D object': 'Модель',
   'From a file|3D object': 'Из файла',
-  'Pick a file for the 3D model|3D object': 'Выбрать модель для 3D-объекта',
+  'Pick a file for the 3D model|3D object': 'Выберите файл 3D-модели',
   'Pose on this slide|3D object': 'Положение на этом слайде',
   'X|3D object pose': 'X',
   'Y|3D object pose': 'Y',
@@ -3422,7 +3422,7 @@ export default {
   'Zoom to a country or place': 'Приблизить страну или место',
   'The map reaches off the page; move or resize it':
     'Карта выходит за границы страницы; переместите карту или измените её размер',
-  'The map already has {name}': 'The map already has {name}',
+  'The map already has {name}': 'На карте уже есть место с названием «{name}»',
   'No city or country called {name} in the map data':
-    'No city or country called {name} in the map data',
+    'В данных карты нет города или страны с названием «{name}»',
 } satisfies Record<keyof typeof en, string>

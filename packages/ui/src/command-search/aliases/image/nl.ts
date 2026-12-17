@@ -57,7 +57,7 @@ export default {
   'image.filter.liquify': 'pixels duwen, vorm verbuigen, contour aanpassen, slanker maken',
   'image.filter.gaussianBlur': 'Gaussiaanse vervaging, onscherp maken, details verzachten',
   'image.filter.unsharpMask': 'verscherpen, detail versterken, scherpte verhogen, Unsharp Mask',
-  'image.filter.addNoise': 'korrel toevoegen, filmkorrel, beeldruis toevoegen',
+  'image.filter.addNoise': 'ruis toevoegen, korrel, beeldruis, spikkels',
   'image.filter.reduceNoise': 'ruisonderdrukking, beeldruis verwijderen, korrel verminderen',
   'image.filter.pixelate': 'mozaïek, pixelblokjes, blokken maken, pixeliseren',
   'image.filter.motionBlur': 'bewegingsonscherpte, bewegingsvervaging, strepen door beweging',
@@ -157,4 +157,7 @@ export default {
     'ruis verminderen met AI, ontruisen, ruisreductie, beeldruis verwijderen, korrel verwijderen, hoge ISO, weinig licht, nachtfoto',
   'image.filter.colorize':
     'inkleuren met AI, automatisch inkleuren, kleur toevoegen, zwart-witfoto in kleur, oude foto inkleuren, kleur herstellen, foto kleuren, zwart-wit naar kleur, zwart-witfoto inkleuren',
+  'image.filter.filmGrain': 'filmkorrel, korrel, analoog, filmlook, analoge foto, ruis',
+  'image.filter.vignette':
+    'vignettering, vignet, donkere hoeken, randen donkerder maken, lichtafval',
 }

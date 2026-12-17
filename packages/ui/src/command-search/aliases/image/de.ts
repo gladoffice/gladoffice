@@ -51,7 +51,7 @@ export default {
   'image.filter.liquify': 'verflüssigen, bild verformen, pixel schieben, form aufblähen',
   'image.filter.gaussianBlur': 'gaußscher weichzeichner, bild weichzeichnen, unschärfe',
   'image.filter.unsharpMask': 'unscharf maskieren, bild schärfen, details schärfen',
-  'image.filter.addNoise': 'rauschen hinzufügen, körnung, filmkorn',
+  'image.filter.addNoise': 'rauschen hinzufügen, bildrauschen, körnung, sprenkel',
   'image.filter.reduceNoise': 'rauschen entfernen, entrauschen, bildrauschen verringern',
   'image.filter.pixelate': 'verpixeln, mosaik, pixelblöcke, unkenntlich machen',
   'image.filter.motionBlur': 'bewegungsunschärfe, verwischen, wischeffekt',
@@ -153,4 +153,7 @@ export default {
     'ki-entrauschung, entrauschen, rauschen reduzieren, bildrauschen, körnung entfernen, hohe iso, wenig licht, nachtfoto',
   'image.filter.colorize':
     'schwarzweißfoto einfärben, foto kolorieren, ki-kolorierung, farbe hinzufügen, altes foto, farben wiederherstellen, schwarzweiß zu farbe, nachkolorieren, farbfassung',
+  'image.filter.filmGrain': 'filmkorn, körnung, analogfilm, filmlook, analoge fotografie, rauschen',
+  'image.filter.vignette':
+    'vignettierung, vignette, dunkle ecken, ränder abdunkeln, randabschattung',
 }
