@@ -39,6 +39,8 @@ export function roughness(canvas: Locator): Promise<number> {
 export async function openSmartDenoise(root: Locator): Promise<Locator | null> {
   await expect(root.locator('.pe-status')).toContainText('256 × 192')
   await root.locator('[data-pe-filter-menu]').click()
+  // the menu draws after the click: count its rows only once its first row is there
+  await expect(root.locator('[data-pe-command-looks]')).toBeVisible()
   const row = root.locator('[data-pe-command-smartDenoise]')
   if ((await row.count()) === 0) return null
   await row.click()
