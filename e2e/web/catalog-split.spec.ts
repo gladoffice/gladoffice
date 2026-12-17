@@ -9,6 +9,7 @@ import {
   repoRoot,
   useTemplate,
   homeCardName,
+  webkitCannotEmulateOffline,
 } from './helpers'
 import { createServer, request as httpRequest } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -191,8 +192,13 @@ test('editor template libraries load only their category scope', async ({ page }
   await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/dirty/)
 })
 
-test('a loaded category can be searched again offline', async ({ page, baseURL, request }) => {
-  // A real unavailable origin preserves WebKit's service-worker navigation path.
+test('a loaded category can be searched again offline', async ({
+  page,
+  baseURL,
+  request,
+  browserName,
+}) => {
+  // the app through a server of its own, stopped below to take its origin offline
   const server = createServer((incoming, outgoing) => {
     const upstream = httpRequest(
       new URL(incoming.url!, baseURL),
@@ -268,6 +274,7 @@ test('a loaded category can be searched again offline', async ({ page, baseURL, 
         ),
       )
       .toBe(true)
+    if (webkitCannotEmulateOffline(browserName)) return
     await stop()
     await expect(request.get(origin, { timeout: 5000 })).rejects.toThrow()
     // the gallery has its own address: the reload reopens it on Poster, with the query

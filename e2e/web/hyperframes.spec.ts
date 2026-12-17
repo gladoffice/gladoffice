@@ -14,6 +14,7 @@ import {
 } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
 import {
+  contentPages,
   dropFile,
   editor,
   fallbackFileApis,
@@ -290,6 +291,11 @@ test('the measuring page runs nothing of an uncleaned composition and loads noth
     if (!url.startsWith(app.origin) && !url.startsWith(content) && !/^(data|blob):/.test(url))
       outside.push(url)
   })
+  // Chromium reports a request the page's policy blocked, which never left, and then fails it
+  page.on('requestfailed', (request) => {
+    const at = outside.indexOf(request.url())
+    if (at >= 0 && /csp/i.test(request.failure()?.errorText ?? '')) outside.splice(at, 1)
+  })
   await page.route('http://evil.test/**', (route) => route.fulfill({ status: 204 }))
   // what the cleaning removes or misses, sent to the page as it is: a script, inline
   // handlers, image-set(), a CSS escape inside url() and an outside font
@@ -342,7 +348,7 @@ test('the measuring page runs nothing of an uncleaned composition and loads noth
       frame.remove()
       return { heard, measured }
     },
-    { url: `${content}/measure-hyperframes`, html },
+    { url: `${content}/${contentPages()['measure-hyperframes']}`, html },
   )
   expect(result.heard).toEqual(['gladoffice-content-ready', 'gladoffice-measured'])
   const answer = result.measured as {

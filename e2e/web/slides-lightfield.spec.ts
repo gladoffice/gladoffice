@@ -107,10 +107,13 @@ test('a light field animates in Present and in the exported website', async ({
   const html = readFileSync(file, 'utf8')
   expect(html).toContain('data-field=')
   expect(html).toContain('artboardLightFields(')
-  // no request leaves the page: the runtime is inline
+  // no request leaves the page: the runtime is inline. A page of its own, so the app's late
+  // lazy chunks (Firefox still loads ToastHost after the download) are not counted
+  const site = await page.context().newPage()
   const requests: string[] = []
-  page.on('request', (r) => void (r.url().startsWith('file:') || requests.push(r.url())))
-  await page.goto(pathToFileURL(file).href)
-  await plays(page.locator('[data-lightfield][data-field] > canvas').first())
+  site.on('request', (r) => void (r.url().startsWith('file:') || requests.push(r.url())))
+  await site.goto(pathToFileURL(file).href)
+  await plays(site.locator('[data-lightfield][data-field] > canvas').first())
   expect(requests).toEqual([])
+  await site.close()
 })

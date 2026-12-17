@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   expect,
+  test,
   type APIRequestContext,
   type BrowserContext,
   type Download,
@@ -9,6 +10,7 @@ import {
   type Page,
   type TestInfo,
 } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { kindBuild, kindRegistry, type PageKindOf } from '../../apps/web/src/shell-registry'
@@ -41,6 +43,29 @@ export function lanePort(offset: number): number {
  * error of the page.
  */
 export const isReportOnlyNotice = (text: string) => /report-only/i.test(text)
+
+/**
+ * The content origin's page files of the build under test, by page name
+ * (apps/web/config/usercontent.ts): the site serves only these content-named files.
+ */
+export const contentPages = (): Record<string, string> =>
+  Object.fromEntries(
+    Object.keys(
+      JSON.parse(readFileSync(resolve(repoRoot, 'dist-usercontent/desktop-headers.json'), 'utf8')),
+    ).map((file) => [file.split('.')[0]!, file]),
+  )
+
+// Playwright's WebKit fails every navigation while the network is down (setOffline, or the
+// app's origin stopped), even one a service worker answers without touching the network (a
+// bare page reproduces it). Run the online half there, then stop explicitly.
+export function webkitCannotEmulateOffline(browserName: string): boolean {
+  if (browserName !== 'webkit') return false
+  test.info().annotations.push({
+    type: 'limitation',
+    description: 'Offline navigation is not emulable in Playwright WebKit; offline half not run.',
+  })
+  return true
+}
 
 /**
  * Whether the build under test has the 3D editor (docs/spec/architecture.md, Feature

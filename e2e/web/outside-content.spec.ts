@@ -4,11 +4,16 @@
 // origin (the preview's port + 10), whose pages have an opaque origin however they are opened
 // and take content only from the app; an opened SVG frames, runs and loads nothing; its own
 // script and an imported Lottie play only there.
-import { readFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { editor, fallbackFileApis, featureSvg, featureSvgOff, openFile, repoRoot } from './helpers'
+import {
+  contentPages,
+  editor,
+  fallbackFileApis,
+  featureSvg,
+  featureSvgOff,
+  openFile,
+} from './helpers'
 
 const probe = (report: string) =>
   `<script>(function () {
@@ -19,13 +24,6 @@ const probe = (report: string) =>
     ${report}
   })()</script>`
 
-/** the content origin's page files of this build (apps/web/config/usercontent.ts) */
-const contentPages = (): Record<string, string> =>
-  Object.fromEntries(
-    Object.keys(
-      JSON.parse(readFileSync(resolve(repoRoot, 'dist-usercontent/desktop-headers.json'), 'utf8')),
-    ).map((file) => [file.split('.')[0]!, file]),
-  )
 /** the content origin of the app at `baseURL`: its port + 10 */
 const contentOrigin = (baseURL: string) => {
   const url = new URL(baseURL)

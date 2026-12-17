@@ -6,7 +6,7 @@ import { PDFDocument } from 'pdf-lib'
 import arStrings from '../../apps/web/src/i18n/ar'
 import deStrings from '../../apps/web/src/i18n/de'
 import zhStrings from '../../apps/web/src/i18n/zh'
-import { dropFile, editor, fallbackFileApis, homeCardName } from './helpers'
+import { appMounted, dropFile, editor, fallbackFileApis, homeCardName } from './helpers'
 import { openPdf } from './pdf-helpers'
 
 async function newDocFile(page: Page, action: string) {
@@ -161,6 +161,7 @@ test('French Letter paper is labelled Lettre US and changes the page size', asyn
 test('Ctrl+K opens the command palette and runs a command', async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
+  await appMounted(page)
   await page.keyboard.press('Control+k')
   const palette = page.getByRole('dialog', { name: 'Commands' })
   await expect(palette).toBeVisible()

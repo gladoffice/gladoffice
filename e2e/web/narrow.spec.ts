@@ -13,7 +13,7 @@ import {
   type Page,
 } from '@playwright/test'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
-import { dropFile, editor, fallbackFileApis } from './helpers'
+import { appMounted, dropFile, editor, fallbackFileApis } from './helpers'
 import { openLanguageList } from './bar-menu-helpers'
 import {
   clickReachable,
@@ -123,6 +123,7 @@ interface Ribbon {
 }
 
 async function openDocs(page: Page) {
+  await appMounted(page)
   await page.locator('a.create-card[data-kind="docs"]').click()
   const frame = await editor(page, 'docs')
   await expect(frame.locator('.editor-scroll .tiptap').first()).toBeVisible()
