@@ -6,6 +6,7 @@
 // no Smart Denoise row and skips.
 import { writeFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { noisyTga, openSmartDenoise, roughness } from './denoise-helpers'
 import { editor, fallbackFileApis, openFile } from './helpers'
 
 test.setTimeout(300_000)
@@ -16,52 +17,15 @@ test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
 
-/** a 24-bit TGA (top row first) of a grey ramp with strong, fixed-seed noise */
-function noisyTga(width = 256, height = 192): Buffer {
-  const file = Buffer.alloc(18 + width * height * 3)
-  file[2] = 2
-  file.writeUInt16LE(width, 12)
-  file.writeUInt16LE(height, 14)
-  file[16] = 24
-  file[17] = 0x20
-  let seed = 7
-  const noise = () => ((seed = (seed * 1103515245 + 12345) >>> 0) % 81) - 40
-  for (let p = 0; p < width * height; p++) {
-    const base = 60 + Math.round((140 * (p % width)) / width)
-    for (let c = 0; c < 3; c++) file[18 + p * 3 + c] = Math.max(0, Math.min(255, base + noise()))
-  }
-  return file
-}
-
-/** the mean difference of neighbouring pixels in the middle of the canvas: the noise */
-function roughness(canvas: Locator): Promise<number> {
-  return canvas.evaluate((node) => {
-    const c = node as HTMLCanvasElement
-    const size = 40
-    const x0 = Math.floor(c.width / 2 - size / 2)
-    const y0 = Math.floor(c.height / 2 - size / 2)
-    const d = c.getContext('2d')!.getImageData(x0, y0, size, size).data
-    let sum = 0
-    for (let y = 0; y < size; y++)
-      for (let x = 1; x < size; x++)
-        sum += Math.abs(d[(y * size + x) * 4]! - d[(y * size + x - 1) * 4]!)
-    return sum / (size * (size - 1))
-  })
-}
-
 async function openNoisy(page: Page, path: string): Promise<Locator> {
   await page.goto('/#/new/image')
   await editor(page, 'image')
   await writeFile(path, noisyTga())
   await openFile(page, path)
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('noisy.tga')
-  const root = await editor(page, 'image')
-  await expect(root.locator('.pe-status')).toContainText('256 × 192')
-  await root.locator('[data-pe-filter-menu]').click()
-  const row = root.locator('[data-pe-command-smartDenoise]')
-  test.skip((await row.count()) === 0, 'this build has no denoise pack')
-  await row.click()
-  return root.getByRole('dialog', { name: 'Smart Denoise', exact: true })
+  const dialog = await openSmartDenoise(await editor(page, 'image'))
+  test.skip(!dialog, 'this build has no denoise pack')
+  return dialog!
 }
 
 test('smart denoise previews, applies in the background and undoes', async ({ page }, testInfo) => {
