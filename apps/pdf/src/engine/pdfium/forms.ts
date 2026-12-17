@@ -436,6 +436,10 @@ export function setFieldValue(
       // The value setter takes one string, which a multi-select list refuses; the form
       // environment writes /V as an array with matching /I, as a click in Acrobat does.
       const page = doc.page(pageIndex);
+      // The form environment lists a page's widgets once, when the page loads, so a list
+      // created since then cannot take focus until the page view is rebuilt.
+      m.FORM_OnBeforeClosePage(page, doc.form);
+      m.FORM_OnAfterLoadPage(page, doc.form);
       if (!m.FORM_SetFocusedAnnot(doc.form, annot))
         throw new PdfError('INTERNAL', 'FORM_SetFocusedAnnot failed');
       try {
