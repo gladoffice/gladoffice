@@ -13,12 +13,19 @@
 // It runs `cargo fetch` in <dir> and reads a few texts from GitHub, then prints the new file's
 // sha256 for provenance.json.
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { createHash } from 'node:crypto'
+import { copyFileSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { requireLicense, rustComponents } from '../gen-web-notices.mjs'
+import { rustComponents } from '../gen-web-notices.mjs'
+import {
+  crateId,
+  fetchText,
+  mit,
+  sourceNotices,
+  unlistedCrates,
+  writeInventory,
+} from './wasm-crates.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const checkout = resolve(process.argv[2] ?? '')
@@ -36,7 +43,6 @@ execFileSync('cargo', ['fetch', '--locked'], { cwd: checkout, env, stdio: 'inher
 const crates = rustComponents(checkout, ['Cargo.toml']).components.filter(
   (c) => c.name.startsWith('Rust/WASM: ') && !c.name.startsWith('Rust/WASM: resvg-js@'),
 )
-const crateId = (c) => c.name.replace(/^Rust\/WASM: /, '')
 
 const wasm = readFileSync(
   createRequire(join(here, '../../packages/cli/package.json')).resolve(
@@ -45,11 +51,8 @@ const wasm = readFileSync(
   'latin1',
 )
 const lock = readFileSync(join(checkout, 'Cargo.lock'), 'utf8')
-const names = new Set(crates.map(crateId))
 const missing = [
-  ...[...wasm.matchAll(/registry\/src\/[^/]+\/([\w-]+)-(\d+\.\d+\.\d+)\//g)]
-    .map(([, name, version]) => `${name}@${version}`)
-    .filter((crate) => !names.has(crate)),
+  ...unlistedCrates(wasm, crates),
   ...[...wasm.matchAll(/git\/checkouts\/[^/]+\/([0-9a-f]{7})\//g)]
     .map(([, rev]) => `git revision ${rev}`)
     .filter((rev) => !lock.includes(`#${rev.slice(-7)}`)),
@@ -65,28 +68,6 @@ for (const [, name, version, url, rev] of lock.matchAll(
   const c = crates.find((c) => crateId(c) === `${name}@${version}`)
   if (c) c.source = `${url} at ${rev}`
 }
-
-const mit = (holder) => `MIT License
-
-${holder}
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.`
 
 // Licence texts a published crate leaves out, from its repository: at the revision the crate's
 // .cargo_vcs_info.json names (pathfinder's own revisions for color, content and geometry are
@@ -108,46 +89,6 @@ const upstream = {
   'siphasher@0.3.11': ['LICENSE-APACHE', 'LICENSE-APACHE'].map(
     (file) => `${raw}/jedisct1/rust-siphash/07a910ae2ad302c795c7fca173e997c0eb923c40/${file}`,
   ),
-}
-const fetchText = async (url) => {
-  const response = await fetch(url)
-  if (!response.ok) throw new Error(`${url}: ${response.status}`)
-  return response.text()
-}
-
-// A source file that carries someone else's copyright (Google's in brotli, Dmitry Vyukov's in
-// futures-channel, Anthony Dekker's in color_quant…) keeps its own notice: every comment that
-// holds a copyright line the crate's licence texts do not, verbatim. One that only points to
-// the MIT licence gets the full MIT text under that line.
-const sourceFiles = (dir) =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory()
-      ? sourceFiles(join(dir, entry.name))
-      : entry.name.endsWith('.rs')
-        ? [join(dir, entry.name)]
-        : [],
-  )
-const copyrightLine = /copyright\s*(?:\(c\)|©)?\s*\d{4}/i
-function sourceNotices(c) {
-  const known = c.texts.map(({ text }) => text).join('\n')
-  const notices = []
-  for (const path of sourceFiles(join(c.directory, 'src'))) {
-    const source = readFileSync(path, 'utf8').replace(/\r\n?/g, '\n')
-    const comments = source.match(/\/\*[\s\S]*?\*\/|(?:^[ \t]*\/\/.*\n?)+/gm) ?? []
-    for (const comment of comments) {
-      const lines = comment.split('\n').filter((line) => copyrightLine.test(line))
-      const holder = lines
-        .map((line) => line.replace(/^[\s/*!]+/, '').trim())
-        .find((line) => !known.includes(line))
-      if (!holder || notices.some(({ text }) => text.includes(comment.trim()))) continue
-      const pointsToMit = /MIT license/i.test(comment) && !/Permission is hereby/i.test(comment)
-      notices.push({
-        file: `${relative(c.directory, path)} (notice in the source)`,
-        text: comment.trim() + (pointsToMit ? `\n\n${mit(holder)}` : ''),
-      })
-    }
-  }
-  return notices
 }
 
 for (const c of crates) {
@@ -188,25 +129,13 @@ const standardLibrary = {
   ),
 }
 
-const out = join(here, 'licenses/resvg-js-crates-LICENSES.txt')
-const text =
+writeInventory(
+  join(here, 'licenses/resvg-js-crates-LICENSES.txt'),
   `The Rust crates compiled into @resvg/resvg-wasm 2.6.2 (index_bg.wasm), built from\n` +
-  `https://github.com/thx/resvg-js at ${commit} (tag v2.6.2),\n` +
-  `with the dependency graph reconstructed in GladOffice's\n` +
-  `tools/web-notices/resvg-js-2.6.2-Cargo.lock (resvg-js keeps no Cargo.lock). Build and\n` +
-  `code-generation crates are listed too. Original licence texts retain upstream ownership.\n\n` +
-  [...crates, standardLibrary]
-    .map((c) => {
-      requireLicense(c.name, c.texts)
-      return (
-        `${crateId(c)} (${c.license})${c.source ? `\nSource: ${c.source}` : ''}\n\n` +
-        // LF only: git normalises the checked-in file, and provenance.json hashes its bytes
-        c.texts
-          .map(({ file, text }) => `--- ${file} ---\n${text.trim().replace(/\r\n?/g, '\n')}`)
-          .join('\n\n')
-      )
-    })
-    .join(`\n\n${'-'.repeat(72)}\n\n`) +
-  '\n'
-writeFileSync(out, text)
-console.log(`${crates.length} crates; sha256 ${createHash('sha256').update(text).digest('hex')}`)
+    `https://github.com/thx/resvg-js at ${commit} (tag v2.6.2),\n` +
+    `with the dependency graph reconstructed in GladOffice's\n` +
+    `tools/web-notices/resvg-js-2.6.2-Cargo.lock (resvg-js keeps no Cargo.lock). Build and\n` +
+    `code-generation crates are listed too. Original licence texts retain upstream ownership.\n\n`,
+  crates,
+  standardLibrary,
+)

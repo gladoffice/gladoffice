@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -361,6 +362,30 @@ test('the PDFium wasm package brings in the licenses of the libraries it links',
   assert.match(text, /https:\/\/www\.apache\.org\/licenses\//)
   assert.doesNotMatch(text, /pdfium-(?:bigint|dragonbox)-/)
   pkg(root, '@embedpdf/pdfium', '2.16.0')
+  assert.throws(() => generateWebNotices({ root, graph }), /Unreviewed supplemental licenses/)
+})
+
+test("PDF.js's qcms WebAssembly brings in the Rust crates compiled into it", (t) => {
+  const root = fixture(t)
+  const module = pkg(root, 'pdfjs-dist', '6.2.108')
+  const graph = { modules: { main: [module] } }
+  const text = readFileSync(generateWebNotices({ root, graph }).output, 'utf8')
+  assert.match(text, /pdf\.js\.qcms at 2ae4ee72334782928210ba4050e3e77d9b2d35be/)
+  for (const crate of ['qcms@0.3.0 (MIT)', 'wasm-bindgen@0.2.126 (MIT OR Apache-2.0)'])
+    assert.ok(text.includes(`\n${crate}\n`), crate)
+  assert.match(text, /Copyright \(C\) 1998-2007 Marti Maria/)
+  assert.match(text, /Rust standard library: rustc 1\.97\.1 \(8bab26f4f /)
+  // qcms-crates.mjs must run again for any other binary (tools/web-notices/README.md)
+  const wasm = readFileSync(join(repo, 'node_modules/pdfjs-dist/wasm/qcms_bg.wasm'))
+  const sha = createHash('sha256').update(wasm).digest('hex')
+  const { packages } = JSON.parse(
+    readFileSync(join(repo, 'tools/web-notices/provenance.json'), 'utf8'),
+  )
+  assert.ok(
+    packages['pdfjs-dist@6.2.108'].some(({ source }) => source.includes(sha)),
+    `qcms_bg.wasm ${sha} is not the reviewed one; run tools/web-notices/qcms-crates.mjs`,
+  )
+  pkg(root, 'pdfjs-dist', '6.2.109')
   assert.throws(() => generateWebNotices({ root, graph }), /Unreviewed supplemental licenses/)
 })
 

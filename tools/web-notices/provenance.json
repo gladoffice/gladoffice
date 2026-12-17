@@ -415,6 +415,11 @@
         "file": "licenses/core-js-LICENSE.txt",
         "source": "LICENSE in npm core-js@3.49.0, whose polyfills pdfjs-dist 6.2.108 legacy/build/pdf.mjs carries (its source map names node_modules/core-js; the bundle says version 3.49.0)",
         "sha256": "b87653fff2d44426ab5cd4723cee3b1364dc8d35a0acdf098c54689543123bf8"
+      },
+      {
+        "file": "licenses/pdfjs-qcms-crates-LICENSES.txt",
+        "source": "the Rust crates compiled into the package's wasm/qcms_bg.wasm (sha256 663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e; pdf.js commit e7acffcef36eec7e77ade4f77e5e8ca0639c44d2), built from https://github.com/mozilla/pdf.js.qcms at 2ae4ee72334782928210ba4050e3e77d9b2d35be with the graph its build resolved recorded in pdfjs-qcms-2ae4ee7-Cargo.lock (crates.io as of 2026-07-27), qcms's COPYING from FirefoxGraphics/qcms at 5ba6ed804b59273afc37794d5b04d27fb8835e48, and the standard library of Rust 1.97.1 (rustc 8bab26f4f68e0e26f0bb7960be334d5b520ea452, the one the module names); written by qcms-crates.mjs",
+        "sha256": "4ed90a5f1f7f3a1f37d38e087dfc37f7d427136d1901a96e0f0763f36623310d"
       }
     ],
     "boolbase@1.0.0": [
