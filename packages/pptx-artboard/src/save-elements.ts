@@ -252,39 +252,43 @@ const ownChanges = (g: GroupElement) =>
 
 type Glue = { id: number; idx: number } | undefined
 
+/** A connector's stCxn or endCxn in its XML, the attributes in any order and either quote
+ * style (PowerPoint's own and other writers' spellings) */
+export function cxnRef(xml: string, which: 'st' | 'end'): Glue {
+  const tag = new RegExp(`<a:${which}Cxn\\b[^>]*>`).exec(xml)?.[0]
+  const value = (name: string) =>
+    tag && new RegExp(`\\s${name}\\s*=\\s*["'](\\d+)["']`).exec(tag)?.[1]
+  const [id, idx] = [value('id'), value('idx')]
+  return id && idx ? { id: Number(id), idx: Number(idx) } : undefined
+}
+
 /**
  * The stCxn / endCxn of connector child `line` written again in its group: an end the
  * document glues goes to that element's one shape now (`ids`, as written so far, else
- * `spids`, as it was, else `outside` the group); an end it does not glue keeps the one its
- * XML (`grpXml`) had, moved to the shape id that sibling has now. Null when it has no end.
+ * `spids`, as it was); an end it does not glue keeps the one its XML (`grpXml`) had,
+ * moved to the shape id that sibling has now. Null when it has no end.
  */
 function childGlue(
   line: Extract<CanvasElement, { type: 'line' }>,
   ids: Record<string, number[]>,
   spids: Record<string, number[]>,
   grpXml: string,
-  outside: (id: string) => number | undefined = () => undefined,
 ): { start: Glue; end: Glue } | null {
   const now = (childId: string) => {
     const shapes = ids[childId] ?? spids[childId]
-    return shapes?.length === 1 ? shapes[0] : outside(childId)
+    return shapes?.length === 1 ? shapes[0] : undefined
   }
   const own = spids[line.id] ?? []
   const was = groupChildSlices(grpXml).find((s) => own.includes(Number(s.nvId)))?.xml ?? ''
   const fromXml = (which: 'st' | 'end'): Glue => {
-    // the attributes in any order and either quote style
-    const tag = new RegExp(`<a:${which}Cxn\\b[^>]*>`).exec(was)?.[0]
-    const value = (name: string) =>
-      tag && new RegExp(`\\s${name}\\s*=\\s*["'](\\d+)["']`).exec(tag)?.[1]
-    const [rawId, rawIdx] = [value('id'), value('idx')]
-    if (!rawId || !rawIdx) return undefined
-    const oldId = Number(rawId)
-    const sibling = Object.keys(spids).find((id) => spids[id]!.includes(oldId))
-    const id = sibling === undefined ? oldId : now(sibling)
-    return id === undefined ? undefined : { id, idx: Number(rawIdx) }
+    const ref = cxnRef(was, which)
+    if (!ref) return undefined
+    const sibling = Object.keys(spids).find((id) => spids[id]!.includes(ref.id))
+    const id = sibling === undefined ? ref.id : now(sibling)
+    return id === undefined ? undefined : { id, idx: ref.idx }
   }
-  // an end the document names without a single shape (a group, a shape not written yet) is
-  // left unglued rather than kept on the shape the XML had
+  // an end the document names outside the group's children is left unglued rather than
+  // kept on the shape the XML had: it is glued once the page is written (rebindConnectors)
   const fromDoc = (end: { id: string; site: number }): Glue => {
     const id = now(end.id)
     return id === undefined ? undefined : { id, idx: end.site }
@@ -317,8 +321,6 @@ export async function patchGroup(
   spids: Record<string, number[]>,
   load: LoadImage,
   notice: ExportNotice[],
-  /** the one shape id of an element outside the group (a connector inside may name it) */
-  outside?: (id: string) => number | undefined,
   /** a group nested in a kept group: its XML in its parent group, and how much slide one
    * unit of the parent's child space is */
   nested?: { group: () => PptxGroup; sx: number; sy: number },
@@ -425,10 +427,10 @@ export async function patchGroup(
       return null
     }
     writeLinks(opened, index, doc, written)
-    // a connector written again keeps its glue to the group's other children and to shapes
-    // outside it (the import glues top-level shapes only)
-    const glue =
-      c.type === 'line' ? childGlue(c, ids, spids, group().anchor.originalXml, outside) : null
+    // a connector written again keeps its glue to the group's other children (the import
+    // glues top-level shapes only); its glue to shapes outside the group is written once
+    // the page is (rebindConnectors)
+    const glue = c.type === 'line' ? childGlue(c, ids, spids, group().anchor.originalXml) : null
     let xml = ''
     for (const x of written) {
       if (glue) {
@@ -534,7 +536,6 @@ export async function patchGroup(
         spids,
         load,
         notice,
-        outside,
         {
           group: inner(nvId),
           sx,

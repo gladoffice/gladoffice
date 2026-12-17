@@ -749,7 +749,13 @@ connector glued to a group with a hidden shape is not glued to the other`). A co
 connector inside a group keeps its glue`, `recolouring a grouped connector keeps its end
 on a shape outside the group`, `recolouring a grouped connector reads its glue in any
 attribute order and quotes`, `a grouped connector glued again to another top-level shape
-takes the new shape`).
+takes the new shape`). Glue in a group is set once the page's elements are written too, so
+     an end the document glues to a shape written after the group goes to that shape (`a grouped
+connector glued again to a shape added in the same save takes the new shape`). A group
+     written again is its children's shapes on the slide, and the save records each child's
+     shape id as it does a kept group's, so a later save in the same session rebinds a
+     connector in it (`a connector grouped in one save follows a shape outside the group
+written again in the next`).
   8. A slide part that would be written as malformed XML stops the save with an error
      naming the part; no damaged package is written. Slides written into the package
      before the save (parsed again, pasted or duplicated) are checked too, and so is an
