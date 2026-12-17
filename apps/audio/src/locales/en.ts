@@ -188,4 +188,7 @@ export const en = {
   scRedo: 'Redo',
   searchCommands: 'Search commands',
   regions: 'Move between the top bar and the editor',
+  recordingBusy: 'Recording…',
+  mp3TooLong: 'This sound is too long to save as MP3. Save it as FLAC or WAV.',
+  tooLongToOpen: '{name} is too long to open in memory.',
 } as const

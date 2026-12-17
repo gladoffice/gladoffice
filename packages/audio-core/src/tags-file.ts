@@ -21,11 +21,48 @@ import {
 import { oggCrc } from './encoders/ogg-mux'
 import { LIMITS } from './project-fields'
 import { cleanProjectMeta, type ProjectMeta } from './project-meta'
-import { ascii, concat, plainBytes, TAG_IDS, tagItems, type FlacBlock, type Kind } from './tags'
+import {
+  ascii,
+  concat,
+  plainBytes,
+  syncsafe,
+  TAG_IDS,
+  tagItems,
+  type FlacBlock,
+  type Kind,
+} from './tags'
 
-/** a file's tags as read: its meta, or why they could not be read with certainty */
+/**
+ * the tags read but not mapped, which an encode carries byte for byte into a file with the
+ * same kind of tags (docs/format/gladaudio.md, One save rule): each one's id and its bytes as
+ * that kind writes them (tags.ts, Carried)
+ */
+export interface KeptTags {
+  kind: Kind
+  ids: string[]
+  items: Uint8Array[]
+}
+
+/**
+ * a file's tags as read: its meta, the tags kept to carry and the ids of those `lost`, read
+ * but neither mapped nor carried (an encode over the file would drop them); or why they could
+ * not be read with certainty
+ */
 export type SoundTagsRead =
-  { meta: ProjectMeta; unreadable?: undefined } | { meta?: undefined; unreadable: string }
+  | { meta: ProjectMeta; kept: KeptTags; lost: string[]; unreadable?: undefined }
+  | { meta?: undefined; kept?: undefined; lost?: undefined; unreadable: string }
+
+/** what a reader found: the mapped tags, the ones kept to carry, the ones lost */
+interface Read {
+  found: Found
+  ids: string[]
+  items: Uint8Array[]
+  lost: string[]
+}
+const emptyRead = (): Read => ({ found: [], ids: [], items: [], lost: [] })
+
+/** tags an edit makes wrong or that only name a program: left out without a word */
+const LEFT_OUT = new Set(['TSSE', 'TLEN', 'ENCODER', 'ISFT'])
 
 /** why a tag is not read; thrown and caught inside this module */
 class TagError extends Error {}
@@ -51,7 +88,7 @@ type Role = keyof typeof RANK
 
 /** tags as found, in file order: the format's id and the text */
 type Found = [id: string, value: string][]
-/** a part of the file: a chunk, a LIST INFO item, a comment; `end` past its pad byte */
+/** a LIST INFO item; `end` before its pad byte */
 interface Span {
   id: string
   at: number
@@ -85,8 +122,15 @@ const untilNul = (b: Uint8Array) => {
   return zero < 0 ? b : b.subarray(0, zero)
 }
 
-/** The project meta the tags say, by the README's import mapping. */
-function toMeta(found: Found, kind: Kind): ProjectMeta {
+/**
+ * The project meta the tags say, by the README's import mapping; a second, different value of
+ * a field that holds one goes into `lost`
+ */
+function toMeta(found: Found, kind: Kind, lost: string[] = []): ProjectMeta {
+  const again = (id: string, had: unknown, now: unknown) => {
+    if (had !== undefined && JSON.stringify(had) !== JSON.stringify(now)) lost.push(id)
+    return had === undefined
+  }
   const ids = TAG_IDS[kind]
   const names = new Map<string, Role>()
   const raw: Record<string, unknown> = {}
@@ -106,12 +150,16 @@ function toMeta(found: Found, kind: Kind): ProjectMeta {
         const had = names.get(name)
         if (had === undefined || RANK[field] < RANK[had]) names.set(name, field)
       }
-    } else if (field === 'album' || field === 'date') own[field] ??= cut(value, LIMITS.text)
-    else if (field === 'rights') {
-      if (raw.license === undefined && raw.licenseText === undefined)
+    } else if (field === 'album' || field === 'date') {
+      const text = cut(value, LIMITS.text)
+      if (again(id, own[field], text)) own[field] = text
+    } else if (field === 'rights') {
+      if (again(id, raw.license ?? raw.licenseText, value))
         raw[isSpdxExpression(value) ? 'license' : 'licenseText'] = value
-    } else if (raw[field] === undefined)
-      raw[field] = field === 'keywords' ? splitKeywords(value) : value
+    } else {
+      const read = field === 'keywords' ? splitKeywords(value) : value
+      if (again(id, raw[field], read)) raw[field] = read
+    }
   }
   if (names.size) raw.authors = [...names].map(([name, role]) => ({ name, role }))
   if (language.length) raw.language = language
@@ -220,10 +268,18 @@ function infoItems(b: Uint8Array, from: number, end: number): Span[] {
   return items
 }
 
-const wavFound = (b: Uint8Array, items: Span[]): Found =>
-  items
-    .filter((item) => WAV_IDS.includes(item.id))
-    .map((item) => [item.id, decodeText(untilNul(b.subarray(item.at + 8, item.end)))])
+function wavRead(b: Uint8Array, items: Span[]): Read {
+  const read = emptyRead()
+  for (const item of items)
+    if (WAV_IDS.includes(item.id))
+      read.found.push([item.id, decodeText(untilNul(b.subarray(item.at + 8, item.end)))])
+    else if (!LEFT_OUT.has(item.id)) {
+      const bytes = b.subarray(item.at, item.end)
+      read.ids.push(item.id)
+      read.items.push(bytes.length % 2 ? concat([bytes, new Uint8Array(1)]) : bytes)
+    }
+  return read
+}
 
 // ── Vorbis comments (FLAC and Ogg) ─────────────────────────────────────
 
@@ -232,20 +288,21 @@ const VORBIS_IDS = [...TAG_IDS.vorbis.filter(Boolean), 'LANGUAGE']
 /**
  * A Vorbis comment structure between `from` and `end`: every comment whole, with a valid
  * name and an "="; `trailing` lets bytes follow the last comment (Ogg's framing bit, Opus's
- * extra data), a FLAC block may not have them. Our comments, and where the last one stops.
+ * extra data), a FLAC block may not have them. Our comments, the others kept whole with their
+ * length, and where the last one stops.
  */
 function commentList(
   b: Uint8Array,
   from: number,
   end: number,
   trailing: boolean,
-): { items: Span[]; stop: number } {
+): { read: Read; stop: number } {
   if (from + 8 > end) fail('its comment header is cut off')
   const vendorEnd = from + 4 + le(b, from)
   if (vendorEnd + 4 > end) fail('its vendor string runs past the comments')
   decodeUtf8(b.subarray(from + 4, vendorEnd))
   const count = le(b, vendorEnd)
-  const items: Span[] = []
+  const read = emptyRead()
   let at = vendorEnd + 4
   for (let i = 0; i < count; i++) {
     if (at + 4 > end) fail('a comment is cut off')
@@ -256,19 +313,18 @@ function commentList(
       if (b[eq]! < 0x20 || b[eq]! > 0x7d) fail('a comment name holds a character names cannot')
     if (eq === stop) fail('a comment has no "="')
     // every comment, ours or not, is UTF-8 (RFC 9639, 8.6)
-    decodeUtf8(b.subarray(eq + 1, stop))
-    if (eq - at - 4 <= 11) {
-      const id = ascii(b, at + 4, eq - at - 4).toUpperCase()
-      if (VORBIS_IDS.includes(id)) items.push({ id, at, end: stop })
+    const value = decodeUtf8(b.subarray(eq + 1, stop))
+    const id = new TextDecoder('latin1').decode(b.subarray(at + 4, eq)).toUpperCase()
+    if (VORBIS_IDS.includes(id)) read.found.push([id, value])
+    else if (!LEFT_OUT.has(id)) {
+      read.ids.push(id)
+      read.items.push(b.subarray(at, stop))
     }
     at = stop
   }
   if (!trailing && at !== end) fail('its comment block holds bytes after the last comment')
-  return { items, stop: at }
+  return { read, stop: at }
 }
-
-const commentFound = (b: Uint8Array, items: Span[]): Found =>
-  items.map((s) => [s.id, decodeUtf8(b.subarray(b.indexOf(0x3d, s.at + 4) + 1, s.end))])
 
 // ── FLAC ───────────────────────────────────────────────────────────────
 
@@ -276,12 +332,12 @@ const commentFound = (b: Uint8Array, items: Span[]): Found =>
  * A FLAC's comments, its metadata blocks read strictly (RFC 9639, 8): STREAMINFO first and
  * once, no block past the file or of type 127, at most one VORBIS_COMMENT
  */
-function flacFound(b: Uint8Array): Found {
+function flacRead(b: Uint8Array): Read {
   const comment = flacBlocks(b).find((block) => block.type === 4)
-  return comment ? commentFound(b, commentList(b, comment.at, comment.end, false).items) : []
+  return comment ? commentList(b, comment.at, comment.end, false).read : emptyRead()
 }
 
-/** the metadata blocks of a FLAC whose tags read (flacFound), each body's span */
+/** the metadata blocks of a FLAC whose tags read (flacRead), each body's span */
 function flacBlocks(b: Uint8Array): { type: number; at: number; end: number }[] {
   const blocks: { type: number; at: number; end: number }[] = []
   let at = 4
@@ -363,7 +419,7 @@ function oggPage(b: Uint8Array, at: number, checked: boolean): Page {
  * The comments of an Ogg Opus or Vorbis: its second packet, assembled across its pages; one
  * stream only (no second stream chained or multiplexed), a Vorbis header with its framing bit
  */
-function oggFound(b: Uint8Array): Found {
+function oggRead(b: Uint8Array): Read {
   const first = oggPage(b, 0, true)
   if (!(first.flags & 2)) fail('its first Ogg page begins no stream')
   const opus = ascii(b, first.data, 8) === 'OpusHead'
@@ -399,7 +455,7 @@ function oggFound(b: Uint8Array): Found {
   if (ascii(packet, 0, head.length) !== head) fail('its comment packet is missing')
   const list = commentList(packet, head.length, packet.length, true)
   if (!opus && !((packet[list.stop] ?? 0) & 1)) fail('its Vorbis comment header has no framing bit')
-  return commentFound(packet, list.items)
+  return list.read
 }
 
 // ── ID3 ────────────────────────────────────────────────────────────────
@@ -407,6 +463,8 @@ function oggFound(b: Uint8Array): Found {
 /** an ID3v2.3 tag's date frames, read as one date */
 const V23_DATE = ['TYER', 'TDAT', 'TIME']
 const ID3_IDS = [...TAG_IDS.id3.filter(Boolean), ...V23_DATE]
+/** ID3v2.3 frames ID3v2.4 dropped (ID3v2.4 changes, 3), never carried into one */
+const V23_ONLY = ['EQUA', 'IPLS', 'RVAD', 'TORY', 'TRDA', 'TSIZ']
 
 /** a synchsafe size: each of its four bytes under 0x80 */
 function synchsafe(b: Uint8Array, at: number, what: string): number {
@@ -469,12 +527,12 @@ export const isMpegFrame = (b: Uint8Array, at = 0): boolean =>
  * the header says, MPEG audio after it, and none of our frames compressed, encrypted or
  * otherwise encoded. Without one, an ID3v1 or APE tag at the end is not read.
  */
-function id3Found(b: Uint8Array): Found {
+function id3Read(b: Uint8Array): Read {
   if (ascii(b, 0, 3) !== 'ID3') {
     if (b.length >= 128 && ascii(b, b.length - 128, 3) === 'TAG') fail('its ID3v1 tag is not read')
     if (new TextDecoder('latin1').decode(b.subarray(-200)).includes('APETAGEX'))
       fail('its APE tag is not read')
-    return []
+    return emptyRead()
   }
   const version = b[3]!
   if (version !== 3 && version !== 4) fail(`its ID3v2.${version} tag is not read`)
@@ -485,7 +543,7 @@ function id3Found(b: Uint8Array): Found {
     fail('its ID3 tag has flags this version does not know')
   const end = 10 + synchsafe(b, 6, 'its ID3 tag')
   if (end > b.length) fail('its ID3 tag runs past the file')
-  const found: Found = []
+  const read = emptyRead()
   const dates: Record<string, string> = {}
   let at = 10
   while (at + 10 <= end && b[at] !== 0) {
@@ -493,12 +551,24 @@ function id3Found(b: Uint8Array): Found {
     if (!/^[A-Z0-9]{4}$/.test(id)) fail('an ID3 frame has a malformed id')
     const size = version === 4 ? synchsafe(b, at + 4, `its ${id} frame`) : be(b, at + 4)
     if (at + 10 + size > end) fail(`its ${id} frame runs past the tag`)
+    const body = b.subarray(at + 10, at + 10 + size)
+    let text: string | undefined
     if (ID3_IDS.includes(id)) {
       if (b[at + 9]! & (version === 4 ? 0x4f : 0xe0))
         fail(`its ${id} frame is compressed, encrypted or otherwise encoded`)
-      const text = id3Value(id, b.subarray(at + 10, at + 10 + size))
+      text = id3Value(id, body)
       if (version === 3 && V23_DATE.includes(id)) dates[id] ??= text ?? ''
-      else if (text !== undefined) found.push([id, text])
+      else if (text !== undefined) read.found.push([id, text])
+    }
+    // a frame we do not map (a COMM with a description too) goes into the new ID3v2.4 tag as
+    // it is, but one with flags, whose meaning differs between the versions, or a frame
+    // ID3v2.4 no longer has
+    if (text === undefined && !LEFT_OUT.has(id)) {
+      if (b[at + 8] || b[at + 9] || (version === 3 && V23_ONLY.includes(id))) read.lost.push(id)
+      else {
+        read.ids.push(id)
+        read.items.push(concat([b.subarray(at, at + 4), syncsafe(size), Uint8Array.of(0, 0), body]))
+      }
     }
     at += 10 + size
   }
@@ -512,14 +582,14 @@ function id3Found(b: Uint8Array): Found {
   if (audio < b.length && !isMpegFrame(b, audio))
     fail('its ID3 tag is followed by something other than MPEG audio')
   const date = v23Date(dates)
-  if (date) found.push(['TDRC', date])
-  return found
+  if (date) read.found.push(['TDRC', date])
+  return read
 }
 
 // ── M4A ────────────────────────────────────────────────────────────────
 
 /** an M4A's tags are not read: one that may hold some (a udta or meta box) is unreadable */
-function m4aFound(b: Uint8Array): Found {
+function m4aRead(b: Uint8Array): Read {
   for (let at = 0; at + 8 <= b.length;) {
     let size = be(b, at)
     const type = ascii(b, at + 4)
@@ -531,30 +601,45 @@ function m4aFound(b: Uint8Array): Found {
       fail('its M4A tags are not read')
     at += size
   }
-  return []
+  return emptyRead()
 }
 
 // ── the file ───────────────────────────────────────────────────────────
 
 /**
- * The project meta a sound file's own tags say (`{}` for none), or why they cannot be read
- * with certainty: a damaged or ambiguous tag, or a kind of tags this version does not read.
+ * The project meta a sound file's own tags say (`{}` for none), the tags it does not map,
+ * kept to carry or lost; or why they cannot be read with certainty: a damaged or ambiguous
+ * tag, or a kind of tags this version does not read.
  */
 export function readSoundTags(given: Uint8Array): SoundTagsRead {
   const bytes = plainBytes(given)
+  const done = (read: Read, kind: Kind): SoundTagsRead => ({
+    meta: toMeta(read.found, kind, read.lost),
+    kept: { kind, ids: read.ids, items: read.items },
+    lost: read.lost,
+  })
   try {
     const head = ascii(bytes, 0)
     if (head === 'RIFF' || head === 'RF64' || head === 'BW64')
-      return { meta: toMeta(wavFound(bytes, parseWav(bytes)), 'wav') }
-    if (head === 'fLaC') return { meta: toMeta(flacFound(bytes), 'vorbis') }
-    if (head === 'OggS') return { meta: toMeta(oggFound(bytes), 'vorbis') }
-    if (ascii(bytes, 0, 3) === 'ID3' || isMpegFrame(bytes))
-      return { meta: toMeta(id3Found(bytes), 'id3') }
-    if (ascii(bytes, 4) === 'ftyp') return { meta: toMeta(m4aFound(bytes), 'id3') }
+      return done(wavRead(bytes, parseWav(bytes)), 'wav')
+    if (head === 'fLaC') return done(flacRead(bytes), 'vorbis')
+    if (head === 'OggS') return done(oggRead(bytes), 'vorbis')
+    if (ascii(bytes, 0, 3) === 'ID3' || isMpegFrame(bytes)) return done(id3Read(bytes), 'id3')
+    if (ascii(bytes, 4) === 'ftyp') return done(m4aRead(bytes), 'id3')
     return fail('the tags of this file type are not read')
   } catch (err) {
     return { unreadable: err instanceof TagError ? err.message : 'its tags are damaged' }
   }
+}
+
+/**
+ * Why an encode over this file would lose some of its tags, or undefined: tags not read with
+ * certainty, or read but neither mapped nor carried (docs/format/gladaudio.md, One save rule)
+ */
+export function tagLoss(bytes: Uint8Array): string | undefined {
+  const read = readSoundTags(bytes)
+  if (read.unreadable !== undefined) return `its tags could not be read (${read.unreadable})`
+  return read.lost.length ? `its tags ${read.lost.join(', ')} cannot be written again` : undefined
 }
 
 /** what an Info edit of any file but a WAV or a FLAC is told */

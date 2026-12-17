@@ -31,7 +31,7 @@ type PageAnswer =
       bits: 16 | 24
       codec?: string
     }
-  | { failure: 'cannotDecode' | 'damaged'; message: string; bytes?: undefined }
+  | { failure: 'cannotDecode' | 'damaged' | 'tooLongToOpen'; message: string; bytes?: undefined }
 
 /**
  * The samples of `bytes` decoded in the local browser. Without one: `unsupported`, naming
@@ -69,7 +69,9 @@ export async function decodeInBrowser(
         EXIT.conversion,
         made.failure === 'cannotDecode'
           ? `${name}: this browser cannot decode ${codec ? `the ${codec} codec` : 'this encoding'} (${made.message})`
-          : `${name}: empty or damaged, or not a sound file the browser decodes (${made.message})`,
+          : made.failure === 'tooLongToOpen'
+            ? `${name}: too long to decode in memory (${made.message})`
+            : `${name}: empty or damaged, or not a sound file the browser decodes (${made.message})`,
         undefined,
         {
           reason: 'conversion_failed',

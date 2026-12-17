@@ -53,6 +53,12 @@ class FakeAudioContext {
   createGain() {
     return { gain: { value: 1 }, connect: () => {}, disconnect: () => {} }
   }
+  createAnalyser() {
+    return { fftSize: 1024, getFloatTimeDomainData: (a: Float32Array) => a.fill(0.25) }
+  }
+  createMediaStreamSource() {
+    return { connect: () => {} }
+  }
 }
 
 /** the browser's decoder: these channels for any file */
@@ -200,6 +206,36 @@ export async function applyEffect(command: string, values: number[] = []) {
 export async function saved(): Promise<Float32Array[]> {
   const file = await ui.handle!.save({ format: 'wav24' })
   return readWav(file.bytes).channels
+}
+
+/**
+ * a microphone and a recorder that records a second of sound, or these bytes; the tracks'
+ * stop
+ */
+export function stubMicrophone(
+  take: Uint8Array = writeWav([new Float32Array(RATE).fill(0.25)], RATE),
+) {
+  const stopTrack = vi.fn()
+  vi.stubGlobal('navigator', {
+    ...navigator,
+    mediaDevices: {
+      getUserMedia: vi.fn(async () => ({ getTracks: () => [{ stop: stopTrack }] })),
+    },
+  })
+  vi.stubGlobal(
+    'MediaRecorder',
+    class {
+      mimeType = 'audio/wav'
+      ondataavailable: ((e: { data: Blob }) => void) | null = null
+      onstop: (() => void) | null = null
+      start() {}
+      stop() {
+        this.ondataavailable?.({ data: new Blob([take.slice()]) })
+        this.onstop?.()
+      }
+    },
+  )
+  return stopTrack
 }
 
 /** the length the transport shows */

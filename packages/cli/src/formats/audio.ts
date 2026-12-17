@@ -131,6 +131,7 @@ export async function openAudio(
   const info = soundInfo(bytes)
   const doc = new AudioDoc(sampleRate, channels.length, one.tracks, labels, info.meta)
   if (info.locked) doc.infoLocked = info.locked
+  doc.labelsHeld = isWav(bytes)
   return { doc, format, bits, bytes }
 }
 

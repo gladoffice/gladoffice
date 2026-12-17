@@ -17,7 +17,7 @@ async function decodeIn(): Promise<
       bits: 16 | 24
       codec?: string
     }
-  | { failure: 'cannotDecode' | 'damaged'; message: string }
+  | { failure: ReturnType<typeof decodeFailure>; message: string }
 > {
   const file = takeFileIn()
   startExport()
@@ -36,7 +36,7 @@ async function decodeIn(): Promise<
     }
   } catch (err) {
     return {
-      failure: decodeFailure(file),
+      failure: decodeFailure(file, err),
       message: err instanceof Error ? err.message : String(err),
     }
   }

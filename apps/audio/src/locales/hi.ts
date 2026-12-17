@@ -173,4 +173,7 @@ export default {
   scRedo: 'फिर से करें',
   searchCommands: 'कमांड खोजें',
   regions: 'ऊपरी बार और एडिटर के बीच जाएँ',
+  recordingBusy: 'Recording…',
+  mp3TooLong: 'This sound is too long to save as MP3. Save it as FLAC or WAV.',
+  tooLongToOpen: '{name} is too long to open in memory.',
 } satisfies Record<keyof typeof en, string>

@@ -17,6 +17,7 @@ import {
   isMpegFrame,
   readBackOf,
   readSoundTags,
+  tagLoss,
   type Field,
 } from './tags-file'
 
@@ -190,19 +191,28 @@ const cannotHold = (fields: string[]) =>
  * `infoDropped`); into the source itself (`toSource`) every field must fit, else
  * InfoNotWritten names them before anything is written. `source`: the opened file the sound
  * came from; a FLAC written from a FLAC carries its pictures (cover art), cue sheet and
- * application blocks. `held`: the Info the file written holds, what a document records as saved.
+ * application blocks, and a file with the source's kind of tags its tags we do not map, byte
+ * for byte; the tags not carried are named in `dropped`. `held`: the Info the file written holds, what a document records as saved.
  */
 export function writeSoundInfo(
   bytes: Uint8Array,
   meta: ProjectMeta,
   { toSource, source }: { toSource: boolean; source?: Uint8Array },
 ): { bytes: Uint8Array; dropped: string[]; held: ProjectMeta } {
-  const { kept, dropped } = fitFields(meta, soundKind(bytes))
+  const kind = soundKind(bytes)
+  const { kept, dropped } = fitFields(meta, kind)
+  // the source's tags we do not map go into a file with the same kind of tags as they are;
+  // any other file names them (One save rule)
+  const read = source ? readSoundTags(source) : undefined
+  const same = kind && kind !== 'm4a' && read?.kept?.kind === TAG_KIND[kind]
+  const items = same ? read.kept!.items : []
+  if (read?.kept) dropped.push(...read.lost, ...(same ? [] : read.kept.ids))
   if (toSource && dropped.length) throw new InfoNotWritten(cannotHold(dropped))
-  const carried = source && soundKind(bytes) === 'flac' ? flacCarried(source) : []
+  const blocks = source && kind === 'flac' ? flacCarried(source) : []
   // a new encode given no Info holds none (its encoder writes no tags)
-  if (!Object.keys(kept).length && !carried.length) return { bytes, dropped, held: {} }
-  return { bytes: withTags(bytes, kept, carried), dropped, held: kept }
+  if (!Object.keys(kept).length && !blocks.length && !items.length)
+    return { bytes, dropped, held: {} }
+  return { bytes: withTags(bytes, kept, { blocks, items }), dropped, held: kept }
 }
 
 /**
@@ -215,6 +225,8 @@ export function infoFault(bytes: Uint8Array, meta: ProjectMeta): string | undefi
   const encoding = soundEncoding(bytes)
   if (!inPlaceWriterOf(encoding))
     return `${encoding ? ENCODINGS[encoding].name : 'this file'} is not written here, so its Info cannot be saved in it`
+  const loss = tagLoss(bytes)
+  if (loss) return `${loss}, so its Info cannot be saved in it`
   const dropped = unfit(meta, soundKind(bytes))
   return dropped.length ? cannotHold(dropped) : undefined
 }
@@ -382,12 +394,10 @@ export function planSave(o: {
       route: 'refuse',
       why: `${encoding ? ENCODINGS[encoding].name : 'this file'} is not written here, so its sound cannot be saved in it`,
     }
-  // tags this version cannot read would be lost by an encode over the file (review r16)
-  const unread = o.inPlace && o.source ? readSoundTags(o.source).unreadable : undefined
-  if (unread !== undefined)
-    return {
-      route: 'refuse',
-      why: `its tags could not be read (${unread}), so encoding its sound again in place would lose them`,
-    }
+  // tags this version cannot read or write again would be lost by an encode over the file
+  // (review r16; area review, 2026-12-17)
+  const loss = o.inPlace && o.source ? tagLoss(o.source) : undefined
+  if (loss)
+    return { route: 'refuse', why: `${loss}, so encoding its sound again in place would lose them` }
   return { route: 'encode', encoding, writer }
 }

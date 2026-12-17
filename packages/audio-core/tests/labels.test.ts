@@ -41,6 +41,36 @@ describe('labels', () => {
     expect(e.soundEdited).toBe(true)
   })
 
+  it('a label or a track name alone is no sound edit for a file that holds no labels', async () => {
+    // area review 2026-12-17: an MP3 marked with chapters was encoded again, and lost them anyway
+    const d = doc()
+    d.labelsHeld = false
+    const track = d.tracks[0]!.id
+    await applyAudioOps(d, [
+      { op: 'addLabel', text: 'Chapter 1', at: 1 },
+      { op: 'setLabel', label: 'l1', text: 'Intro' },
+      { op: 'setTrack', track, name: 'Talk', colour: 'blue' },
+    ])
+    expect(d.labels).toHaveLength(1)
+    expect(d.tracks[0]!.name).toBe('Talk')
+    expect(d.soundEdited).toBe(false)
+    d.undo()
+    d.redo()
+    expect(d.soundEdited).toBe(false)
+    await applyAudioOps(d, [{ op: 'removeLabel', label: 'l1' }])
+    expect(d.soundEdited).toBe(false)
+    // anything the sound file holds is still one, a neutral value too
+    await applyAudioOps(d, [{ op: 'setTrack', track, name: 'Talk', volume: 1 }])
+    expect(d.soundEdited).toBe(true)
+    // a WAV holds its labels as cue points: there a label is a sound edit
+    const wav = doc()
+    await applyAudioOps(wav, [{ op: 'addLabel', text: 'x', at: 1 }])
+    expect(wav.soundEdited).toBe(true)
+    const named = doc()
+    await applyAudioOps(named, [{ op: 'setTrack', track: named.tracks[0]!.id, name: 'Talk' }])
+    expect(named.soundEdited).toBe(false)
+  })
+
   it('label ops add, move, rename and remove labels as one undo step each batch', async () => {
     const d = doc()
     const added = await applyAudioOps(d, [

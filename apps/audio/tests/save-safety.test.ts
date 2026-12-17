@@ -1,0 +1,169 @@
+// SPDX-License-Identifier: Apache-2.0
+// Saves that must not be lost (area review, 2026-12-17; docs/spec/audio.md, Long actions,
+// Recovery and Record): a long save keeps the shell's capture alive, recovery copies are quick
+// WAVs that never pile up, a take is never lost, and a change the file does not hold keeps
+// the file's own bytes.
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushSync } from 'svelte'
+import type { OfficeFile } from '@gladoffice/platform'
+import { readWav } from '@gladoffice/audio-core'
+import {
+  RATE,
+  click,
+  open,
+  ramp,
+  setup,
+  soundFile,
+  stubDecoder,
+  stubMicrophone,
+  ui,
+} from './harness'
+
+// a stand-in for the encoders where a test holds the encode open; the real one otherwise
+const held = vi.hoisted(() => ({
+  encode: undefined as
+    | undefined
+    | ((options: {
+        signal?: AbortSignal
+        progress?: (share: number) => void
+      }) => Promise<Uint8Array>),
+}))
+vi.mock('../src/encode/save', async (original) => {
+  const real = await original<typeof import('../src/encode/save')>()
+  return {
+    ...real,
+    encode: (...args: Parameters<typeof real.encode>) =>
+      held.encode ? held.encode(args[3] ?? {}) : real.encode(...args),
+  }
+})
+const encodeMp3 = vi.hoisted(() => vi.fn(async () => Uint8Array.of(0xff, 0xfb, 0x90, 0x64)))
+vi.mock('@gladoffice/audio-core/encoders/mp3', () => ({ encodeMp3 }))
+
+setup()
+afterEach(() => {
+  held.encode = undefined
+  vi.useRealTimers()
+})
+
+/** an MP3 as the decoder stand-in gives it: an MPEG-1 Layer III frame, then nothing */
+function mp3File(): OfficeFile {
+  const bytes = new Uint8Array(417)
+  bytes.set([0xff, 0xfb, 0x90, 0x64])
+  stubDecoder([ramp(1), ramp(1)])
+  return { id: 'talk', name: 'talk.mp3', bytes, mimeType: 'audio/mpeg', lastModified: 1 }
+}
+
+/** an encode that reports half done, then waits for `finish` or its signal */
+function holdEncode() {
+  let finish!: () => void
+  const signals: AbortSignal[] = []
+  held.encode = ({ signal, progress }) => {
+    if (signal) signals.push(signal)
+    progress?.(0.5)
+    return new Promise((resolve, reject) => {
+      finish = () => resolve(Uint8Array.of(0xff, 0xfb, 0x90, 0x64))
+      signal?.addEventListener('abort', () =>
+        reject(new DOMException('The encode was stopped', 'AbortError')),
+      )
+    })
+  }
+  return { finish: () => finish(), signals }
+}
+
+describe('saves that must not be lost', () => {
+  it('a long save reports progress to the shell, and a beat every 20 seconds', async () => {
+    await open(soundFile([ramp(1), ramp(1)]))
+    click('toolbar.addTrack')
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const encode = holdEncode()
+    const onProgress = vi.fn()
+    const saving = ui.handle!.save({ format: 'mp3', agent: true, onProgress })
+    await vi.waitFor(() => expect(onProgress).toHaveBeenCalledTimes(1))
+    // the MP3 encoder is one call that counts nothing: the beat keeps the shell waiting
+    vi.advanceTimersByTime(20_000)
+    expect(onProgress).toHaveBeenCalledTimes(2)
+    vi.advanceTimersByTime(20_000)
+    expect(onProgress).toHaveBeenCalledTimes(3)
+    encode.finish()
+    await expect(saving).resolves.toMatchObject({ name: 'voice.mp3' })
+    vi.advanceTimersByTime(60_000)
+    expect(onProgress).toHaveBeenCalledTimes(3)
+  })
+
+  it('a recovery copy of an MP3 tab is a WAV of the sound, named .wav', async () => {
+    await open(mp3File())
+    click('toolbar.addTrack')
+    const copy = await ui.handle!.save({ background: true })
+    expect(copy).toMatchObject({ id: 'talk', name: 'talk.wav', mimeType: 'audio/wav' })
+    expect(readWav(copy.bytes).channels[0]).toHaveLength(RATE)
+    expect(encodeMp3).not.toHaveBeenCalled()
+  })
+
+  it('a new recovery capture cancels the encode of the last one', async () => {
+    await open(mp3File())
+    click('toolbar.addTrack')
+    const encode = holdEncode()
+    const first = ui.handle!.save({ background: true })
+    await vi.waitFor(() => expect(encode.signals).toHaveLength(1))
+    const second = ui.handle!.save({ background: true })
+    await expect(first).rejects.toMatchObject({ name: 'AbortError' })
+    await vi.waitFor(() => expect(encode.signals).toHaveLength(2))
+    // a save waiting for the recovery copy stops it too
+    ui.handle!.stopRecoveryCopy!()
+    await expect(second).rejects.toMatchObject({ name: 'AbortError' })
+  })
+
+  it('a label or a track name alone keeps an MP3 as it is', async () => {
+    const file = mp3File()
+    await open(file)
+    click('toolbar.addLabel')
+    const saved = await ui.handle!.save()
+    expect(saved.bytes).toBe(file.bytes)
+    expect(saved.notices).toContain(
+      'Labels are kept only in WAV files; this file was saved without them.',
+    )
+    expect(encodeMp3).not.toHaveBeenCalled()
+  })
+
+  it('the tab is busy while recording', async () => {
+    stubMicrophone()
+    const onBusy = vi.fn()
+    await open(soundFile([ramp(1), ramp(1)]), { onBusy })
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenCalledWith('Recording…'))
+    click('toolbar.record')
+    await vi.waitFor(() => expect(ui.host.querySelectorAll('.au-track')).toHaveLength(2))
+    expect(onBusy).toHaveBeenLastCalledWith(null)
+    expect(ui.ctx.exportFile).not.toHaveBeenCalled()
+  })
+
+  it('a take that does not decode is offered as a download', async () => {
+    const take = Uint8Array.of(1, 2, 3, 4, 5)
+    stubMicrophone(take)
+    const onBusy = vi.fn()
+    await open(soundFile([ramp(1), ramp(1)]), { onBusy })
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenCalledWith('Recording…'))
+    click('toolbar.record')
+    await vi.waitFor(() => expect(ui.ctx.exportFile).toHaveBeenCalled())
+    flushSync()
+    const [kept] = vi.mocked(ui.ctx.exportFile).mock.calls[0]!
+    expect(kept).toMatchObject({ name: 'Recording 1.wav', mimeType: 'audio/wav', bytes: take })
+    expect(onBusy).toHaveBeenLastCalledWith(null)
+    expect(ui.host.querySelectorAll('.au-track')).toHaveLength(1)
+    expect(ui.host.querySelector('[role="alert"]')?.textContent).toContain('damaged')
+  })
+
+  it('a file too long to decode in memory says so, never that it is damaged', async () => {
+    const file = mp3File()
+    vi.stubGlobal(
+      'OfflineAudioContext',
+      class {
+        decodeAudioData = async () => {
+          throw new RangeError('Array buffer allocation failed')
+        }
+      },
+    )
+    await expect(open(file)).rejects.toThrow('talk.mp3 is too long to open in memory.')
+  })
+})

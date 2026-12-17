@@ -6,6 +6,9 @@ The Apache-2.0 wrapper pins the unmodified Apache-2.0 `rusty_mp3` 1.0.5 crate.
 Only stereo CBR is exposed. `encode_mp3` takes the bitrate in kbit/s as its fourth
 argument (the Audio editor's Save As choice, owner decision #34, 2026-11-14); 0, which a
 caller passing only three arguments gives, is 192 kbit/s, the Music export's rate.
+`encode_mp3` takes over the `alloc_pcm` buffer it is given and frees it (`encode_owned`, no
+second copy of the samples, so a long sound fits the 4 GiB memory twice as long); the host
+calls `free_pcm` only on a buffer it never handed over (2026-12-17).
 The Rust crate has no runtime or build dependencies of its own. The desktop app links it
 natively and calls `encode` (`apps/desktop/native/core/src/native/mp3.rs`;
 docs/spec/native-compute.md, MP3 encoding); the C-ABI functions exist only in the

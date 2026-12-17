@@ -180,7 +180,11 @@ label and sound of the document, the sounds kept as the bytes they were imported
   edit works; the Audio editor has no Info dialog of its own). The save rule (gladaudio.md,
   One save rule) goes by **op kind**: a plain Save (no format chosen; an AI's save and a
   recovery copy too) with no sound-changing op since the file was opened or saved
-  (`doc.soundEdited`; only `setDocumentInfo`, `select` and `copy` leave it), no Info change
+  (`doc.soundEdited`; only `setDocumentInfo`, `select` and `copy` leave it, and a change the
+  file does not hold: a track's name or colour, and labels in any file but a WAV; Acceptance
+  `packages/audio-core/tests/labels.test.ts`: `a label or a track name alone is no sound
+edit for a file that holds no labels`; `apps/audio/tests/save-safety.test.ts`: `a label or a
+track name alone keeps an MP3 as it is`), no Info change
   and the file's actual encoding (sniffed from its bytes) writes the file's own bytes. **Info
   is written only with the whole file** (owner decision, 2026-12-07): tags are never
   rewritten in an existing file; an Info change of a WAV or a FLAC encodes it again with its
@@ -304,7 +308,16 @@ however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): ever
   refused (gladaudio.md, One save rule).
 - **Import audio and Join** take a `.gladaudio` as its mix (one render source): the mix of
   its tracks at the document's rate and channels.
-- **Recovery** copies of a project tab are projects.
+- **Recovery** copies of a project tab are projects. A sound file's tab writes its recovery
+  copies as WAV, whatever format the tab saves as (owner decision, 2026-12-17): the file's own
+  depth (16-bit, 24-bit, or 32-bit float for a float WAV), named `<name>.wav`, with its labels
+  as cue points. A WAV is quick and lossless: an MP3, FLAC or Opus encode of a long sound
+  outlasted the shell's capture timeout, and a restore would lose a generation. A restored
+  tab's Save writes its own file's format (shell.md, Restore). A recovery copy's encode is
+  cancelled when the next capture starts or a save stops it (`stopRecoveryCopy`), so encodes
+  never pile up. Acceptance (`apps/audio/tests/save-safety.test.ts`): `a recovery copy of an
+MP3 tab is a WAV of the sound, named .wav`, `a new recovery capture cancels the encode of the
+last one`.
 - **CLI and MCP**: `audio read`, `apply`, `check`, `render`, `pack` and `unpack` (CLI and
   MCP, below; gladaudio.md, Interop). Acceptance: `packages/cli/tests/audio.test.ts`:
   `audio_unpack and audio_pack give the same project bytes back`.
@@ -445,7 +458,14 @@ the sound on both sides of the point and shortens the track`.
   editor closed is released at once and never records (`a microphone granted after the tab
 closed is released at once and never records`). A second Record while the browser still
   asks does nothing: one request, one recorder (`a second Record while the microphone is
-asked for asks nothing more, and the close stops the one recorder`).
+asked for asks nothing more, and the close stops the one recorder`). From Record until the
+  take is a track the tab is busy (`EditorContext.onBusy`, "Recording…"), so closing the tab
+  asks first (shell.md, Long actions). A take that does not decode is offered as a download
+  of its own bytes (`EditorContext.exportFile`, "Recording 1.webm", the extension by the
+  recorder's type), with
+  the decoder's message: a take is never lost to its decoding (area review, 2026-12-17).
+  Acceptance (`apps/audio/tests/save-safety.test.ts`): `the tab is busy while recording`, `a
+take that does not decode is offered as a download`.
 - **Tracks**: Add track, Import audio into a track, remove, volume, mute, solo, and
   **Ducking** (a track lowers the others while it sounds: amount, attack and release).
 - **Sound effects** (owner decisions, 2026-11-17): the **Sound effects** library button
@@ -545,7 +565,16 @@ back as the unchanged file`). The
     one call, so they show the step alone. Cancel terminates the encoder Worker (the
     page's encoders stop at their next chunk) and the editor's `save()` rejects with an
     `AbortError`, so the shell shows no error and writes nothing; the tab stays unsaved
-    and its name and save format stay as they were.
+    and its name and save format stay as they were. Every share encoded, and a beat every
+    20 s while an encoder that counts nothing runs (MP3, a project's sounds), is reported to
+    the shell (`EditorSaveOptions.onProgress`), so a long save never hits the shell's
+    capture timeout (area review, 2026-12-17). Acceptance
+    (`apps/audio/tests/save-safety.test.ts`): `a long save reports progress to the shell,
+and a beat every 20 seconds`. An MP3 too long for the encoder's 4 GiB WebAssembly memory says `mp3TooLong` ("This sound is too long to save as MP3. Save it as
+    FLAC or WAV."), never the WebAssembly's "unreachable"; the encoder takes the samples it
+    is given without a second copy (`encode_owned`). Acceptance
+    (`packages/audio-core/tests/mp3-native.test.ts`): `the WebAssembly encoder takes the
+samples over, and a sound past its memory says so`.
   - **Opening** (`decoding`): a WAV our own reader takes opens at once. A file the browser
     decodes (MP3, FLAC, M4A, Ogg, a WAV in another encoding) shows "Decoding…" with Cancel
     in the tab while it decodes, in front of the shell's loading screen
@@ -554,6 +583,9 @@ back as the unchanged file`). The
     `openCancelled` ("Opening {name} was cancelled."), so the tab shows its failure panel
     with that sentence and Try again, which decodes the file again, as a cancelled Docs
     conversion does (docs-format-entry.md). Nothing is saved or recovered for that tab.
+    A file too long to decode in memory (an allocation fails) says `tooLongToOpen` ("{name}
+    is too long to open in memory."), never that it is damaged (`a file too long to decode in
+memory says so, never that it is damaged`).
 
 ## More effects
 
