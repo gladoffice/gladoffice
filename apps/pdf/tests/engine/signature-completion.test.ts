@@ -20,12 +20,12 @@ it('visual marks and unsigned digital placeholders never complete a signature fi
     { width: 1, height: 1, rgba: new Uint8Array([0, 0, 0, 255]) },
     'visual',
   );
-  expect(completedSignatureFields(visual, visual.save()).size).toBe(0);
+  expect((await completedSignatureFields(visual, visual.save())).size).toBe(0);
   const placeholder = (
     await writeSignaturePlaceholder(source, { pageIndex: 0, rect, fieldName: 'Placeholder' })
   ).bytes;
   const doc = await PdfDocument.open(placeholder);
-  expect(completedSignatureFields(doc, placeholder).size).toBe(0);
+  expect((await completedSignatureFields(doc, placeholder)).size).toBe(0);
   visual.dispose();
   doc.dispose();
 });
@@ -41,12 +41,12 @@ it('only the cryptographically verified field completes, including certificate v
   });
   const doc = await PdfDocument.open(bytes);
   const fields = allFields(doc);
-  expect(completedSignatureFields(doc, bytes)).toEqual(
+  expect(await completedSignatureFields(doc, bytes)).toEqual(
     new Set([logicalFieldKey(fields.find(({ field }) => field.name === 'Signed')!)]),
   );
   const corrupted = bytes.slice();
   corrupted[10] ^= 1;
-  expect(completedSignatureFields(doc, corrupted).size).toBe(0);
+  expect((await completedSignatureFields(doc, corrupted)).size).toBe(0);
   doc.dispose();
 });
 
@@ -78,7 +78,7 @@ it('a dictionary borrowing another signature ByteRange without its Contents is n
     },
   ])!;
   const reopened = await PdfDocument.open(forged);
-  const completed = completedSignatureFields(reopened, forged);
+  const completed = await completedSignatureFields(reopened, forged);
   expect(
     completed.has(
       logicalFieldKey(allFields(reopened).find(({ field }) => field.name === 'Forged')!),

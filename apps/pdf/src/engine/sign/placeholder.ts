@@ -8,6 +8,7 @@ import { PdfError } from '../errors';
 import { RawPdf, spliceValue } from '../text/pdfdoc/raw';
 import { appendRevision, streamObject, type RevisionObject } from '../text/pdfdoc/revision';
 import { fromLatin1, toLatin1 } from '../text/pdfdoc/bytes';
+import { appearanceText } from './appearance';
 
 export interface SigRect {
   left: number;
@@ -51,12 +52,6 @@ interface Placeholder {
 }
 
 const HEX_LEN_DEFAULT = 16384;
-
-/** Appearance text: WinAnsi Helvetica draws Latin-1 only. */
-function pdfString(s: string): string {
-  const clean = s.replace(/[^\x20-\xff]/g, '?').replace(/[\\()]/g, (c) => '\\' + c);
-  return `(${clean})`;
-}
 
 /** A PDF text string: plain ASCII as a literal, anything else as UTF-16BE with a BOM. */
 function textString(s: string): string {
@@ -163,21 +158,17 @@ export async function writeSignaturePlaceholder(
     const parts: string[] = [];
     if (opts.appearance?.border !== false)
       parts.push(`0.85 0.85 0.85 RG 0.5 w 0.25 0.25 ${fmt(w - 0.5)} ${fmt(h - 0.5)} re S`);
-    parts.push(
-      'BT',
-      `/Helv ${fmt(size)} Tf`,
-      '0 0 0 rg',
-      `${fmt(size * 1.2)} TL`,
-      `4 ${fmt(h - size - 4)} Td`,
-    );
-    for (const line of lines) parts.push(`${pdfString(line)} Tj T*`);
+    const text = await appearanceText(lines, fmt(size), fontNum, () => next++);
+    objects.push(...text.objects);
+    parts.push('BT', '0 0 0 rg', `${fmt(size * 1.2)} TL`, `4 ${fmt(h - size - 4)} Td`);
+    for (const line of text.lines) parts.push(`${line} T*`);
     parts.push('ET');
     const content = fromLatin1(parts.join('\n'));
     apNum = next++;
     objects.push({
       num: apNum,
       body: streamObject(
-        `<< /Type /XObject /Subtype /Form /FormType 1 /BBox [0 0 ${fmt(w)} ${fmt(h)}] /Resources << /Font << /Helv ${fontNum} 0 R >> >> >>`,
+        `<< /Type /XObject /Subtype /Form /FormType 1 /BBox [0 0 ${fmt(w)} ${fmt(h)}] /Resources << /Font << ${text.fonts} >> >> >>`,
         content,
       ),
     });
