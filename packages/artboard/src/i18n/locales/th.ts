@@ -1554,6 +1554,8 @@ export default {
   'Converting the presentation… {percent}': 'กำลังแปลงงานนำเสนอ… {percent}',
   'Opening slide {n} of {count}…': 'กำลังเปิดสไลด์ {n} จาก {count}…',
   'The presentation conversion was cancelled.': 'ยกเลิกการแปลงงานนำเสนอแล้ว',
+  'The presentation converter did not return a usable {format} file.':
+    'The presentation converter did not return a usable {format} file.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'การเปิดไฟล์ .ppt และ .odp ต้องใช้ตัวแปลงไฟล์สำนักงาน ซึ่งไม่มีให้ใช้งานที่นี่',
   'Apply to every slide': 'ใช้กับทุกสไลด์',

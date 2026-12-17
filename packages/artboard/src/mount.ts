@@ -29,6 +29,12 @@ import { closeOverlays, missingPictures, toast } from './components/overlays.sve
 import { pptxLossNotice } from './export/pptx-notice'
 import { ui } from './components/uiState.svelte'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
+import {
+  hasLegacyMacros,
+  isCompoundFile,
+  withMacrosCaution,
+} from '@gladoffice/platform/compound-file'
+import { storedMimetype } from '@gladoffice/platform/zip-head'
 import { annotate } from './annotate/state.svelte'
 import { toggleAnnotate, watchAnnotate } from './annotate/report.svelte'
 import { withFontsAndInfo } from './export/pptx-write'
@@ -107,6 +113,7 @@ export class ConverterUnavailable extends Error {
 const CONVERTER_UNAVAILABLE =
   'Opening .ppt and .odp files needs the office converter, which is not available here.'
 const CONVERSION_CANCELLED = 'The presentation conversion was cancelled.'
+const CONVERTER_BAD_OUTPUT = 'The presentation converter did not return a usable {format} file.'
 /** A part over the XML part limit (docs/spec/quality.md, Malformed files) */
 const PART_TOO_LARGE = 'This file cannot be opened: one of its parts is larger than {limit} MB.'
 /** How long a PowerPoint import runs before it shows the slide it is on. */
@@ -282,7 +289,11 @@ async function convertDeck(
 ): Promise<Uint8Array> {
   if (!context.convertFromPptx) throw new Error(t(CONVERTER_UNAVAILABLE))
   try {
-    return await context.convertFromPptx(bytes, to, { onProgress: () => keepAlive?.() })
+    const written = await context.convertFromPptx(bytes, to, { onProgress: () => keepAlive?.() })
+    // what Save writes over the file must be the format it says (Docs and Sheets check theirs)
+    if (to === 'ppt' ? !isCompoundFile(written) : storedMimetype(written) !== CONVERTED_TYPES.odp)
+      throw new Error(t(CONVERTER_BAD_OUTPUT, { format: to }))
+    return written
   } catch (error) {
     if (error instanceof ConverterUnavailable)
       throw new Error(t(CONVERTER_UNAVAILABLE), { cause: error })
@@ -393,7 +404,10 @@ export async function mountEditor(
   // a .pptm's VBA project: Save as .pptm keeps it, every other type drops it with the macros
   // notice (docs/spec/conversions.md, 11)
   const macros = !!source && !!opened && hasMacros(opened.bytes)
-  ui.macros = macros
+  // a .ppt's VBA project never reaches the converted deck: Save never writes over it unasked
+  const legacyMacros = !!source && !!context.file && hasLegacyMacros(context.file.bytes)
+  if (legacyMacros) context.onSaveAsFirst?.()
+  ui.macros = macros || legacyMacros
   const macroFree = async (bytes: Uint8Array) =>
     macros ? (await import('@gladoffice/ooxml-repair')).dropMacros(bytes) : bytes
   // Export › PowerPoint of a deck opened from PowerPoint writes onto that file, as Save
@@ -680,7 +694,9 @@ export async function mountEditor(
       }
     },
     saveFormats() {
-      return source ? pptxSaveFormats(fileName!, convertible, macros) : GLAD_SAVE_FORMATS
+      if (!source) return GLAD_SAVE_FORMATS
+      const formats = pptxSaveFormats(fileName!, convertible, macros)
+      return legacyMacros ? withMacrosCaution(formats) : formats
     },
     fontEmbedding: () =>
       import('./fonts/embedding').then(({ fontEmbedState }) => fontEmbedState(editor)),
@@ -753,7 +769,7 @@ export async function mountEditor(
       let motionNotice = ''
       // the Project file and PowerPoint of a .pptm leave its macros out (conversions.md, 11)
       const macroNotice =
-        macros && (format === 'glad' || format === 'pptx')
+        ui.macros && (format === 'glad' || format === 'pptx')
           ? t('Macros are not saved in this format.')
           : ''
       // a long deck reports each page, which keeps the workspace control's request alive

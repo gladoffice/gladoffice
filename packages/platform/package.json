@@ -52,6 +52,7 @@
     "./xml-tag": "./src/xml-tag.ts",
     "./text-legacy": "./src/text-legacy.ts",
     "./magic": "./src/magic.ts",
+    "./compound-file": "./src/compound-file.ts",
     "./zip-names": "./src/zip-names.ts",
     "./zip-head": "./src/zip-head.ts",
     "./package-folder": "./src/package-folder.ts",

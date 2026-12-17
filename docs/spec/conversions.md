@@ -1240,6 +1240,24 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
   a template is the document too, its macros kept (`templateAsDocument`: a `.dotm` holds a
   `.docm`), so the package never decodes back to a template. Both read `[Content_Types].xml`
   by local name, so a prefixed `ct:Override` counts.
+- **A legacy file with macros** (office-convert review, 2026-12-17). An `.xls`, `.doc` or
+  `.ppt` keeps its VBA project in the compound file (a `_VBA_PROJECT` stream in an `.xls` or
+  `.doc`; in a `.ppt`, a VBAInfoAtom whose `fHasMacros` is 1). The converter's OOXML filters
+  write no VBA project, so the editors never hold it, and saving the file over itself would
+  drop it without a word. `hasLegacyMacros` (`@gladoffice/platform/compound-file`, kept out of the magic-byte table so it adds nothing to an editor's first open) reads the
+  original bytes as Sheets, Docs or Slides opens the file. When it finds a VBA project, the
+  editor calls `onSaveAsFirst()`, so the first Save is a Save As and the original stays as it
+  was, and every Save as type shows the macros caution (`withMacrosCaution`), the file's own
+  type too.
+
+Acceptance: `hasLegacyMacros finds the VBA project of an xls, a doc and a ppt`, `a legacy
+file without macros has none` (`packages/platform/tests/legacy-macros.test.ts`); `a legacy
+file with macros never saves over itself without the macros caution`
+(`apps/sheets/tests/gladsheet-bridge.test.ts`, `apps/docs/tests/docs-save-as.test.ts`,
+`packages/artboard/src/mount.test.ts`); `an xls with macros says on its own type that the
+macros are not saved` (`e2e/web/sheets-converter.spec.ts`). Slides checks what
+the converter writes, as Docs and Sheets do: `a converter answer that is not the chosen
+format is never saved` (`packages/artboard/src/mount.test.ts`).
 
 Acceptance: `dropMacros removes the VBA project from an xlsm and a docm`, `dropMacros leaves a
 package without macros as it is`, `dropMacros gives a macro-enabled package without a VBA

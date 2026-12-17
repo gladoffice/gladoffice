@@ -157,7 +157,7 @@ fn converts_legacy_and_open_formats_to_ooxml() {
         .unwrap()
         .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
         .collect();
-    assert_eq!(left, ["profile-0"]);
+    assert_eq!(left, [slot_name(0)]);
     let _ = std::fs::remove_dir_all(&base);
 }
 
@@ -199,7 +199,8 @@ fn profiles_never_run_document_macros() {
     .unwrap();
     // LibreOffice rewrites the settings file on exit; ours must survive it
     let settings =
-        std::fs::read_to_string(base.join("profile-0/user/registrymodifications.xcu")).unwrap();
+        std::fs::read_to_string(base.join(slot_name(0)).join("user/registrymodifications.xcu"))
+            .unwrap();
     for (path, name, value) in [
         ("Security/Scripting", "DisableMacrosExecution", "true"),
         ("Security/Scripting", "MacroSecurityLevel", "3"),
@@ -275,6 +276,24 @@ fn a_document_libreoffice_cannot_read_never_answers_empty_bytes() {
         Ok(bytes) => assert!(bytes.starts_with(b"PK")),
         Err(error) => assert!(error.contains("could not convert"), "{error}"),
     }
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+fn an_existing_profile_gets_the_current_seed() {
+    let (pool, base) = test_pool("seed");
+    // a slot an older build seeded and named as this one would: Calc's link update 0 is
+    // "always", so linked sheets were read during conversion
+    let older = base.join("profile-0/user");
+    std::fs::create_dir_all(&older).unwrap();
+    let calc_never = "Calc/Content/Update\"><prop oor:name=\"Link\" oor:op=\"fuse\"><value>1";
+    assert!(PROFILE_SETTINGS.contains(calc_never));
+    let stale = PROFILE_SETTINGS.replace(calc_never, &calc_never.replace("1", "0"));
+    std::fs::write(older.join("registrymodifications.xcu"), stale).unwrap();
+    let profile = pool.take_profile().unwrap();
+    let settings =
+        std::fs::read_to_string(profile.join("user/registrymodifications.xcu")).unwrap();
+    assert_eq!(settings, PROFILE_SETTINGS);
     let _ = std::fs::remove_dir_all(&base);
 }
 

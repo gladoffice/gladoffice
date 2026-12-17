@@ -4,7 +4,8 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import JSZip from 'jszip'
 import type { JSONContent } from '@tiptap/core'
-import type { SaveFormat } from '@gladoffice/platform'
+import type { EditorContext, SaveFormat } from '@gladoffice/platform'
+import { hasLegacyMacros, withMacrosCaution } from '@gladoffice/platform/compound-file'
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
 import type { StyleMap } from '../renderer/style-gallery'
 import type { DocsExportFormat } from '../renderer/file-export'
@@ -56,6 +57,16 @@ const macroFormats = new Set<DocsFormat>(['docm', 'dotm'])
 const fontFormats = new Set<DocsFormat>(['docx', 'docm', 'dotx', 'dotm', 'gladdoc'])
 
 /**
+ * A doc's VBA project never reaches the converter's docx, so its first Save is a Save As and
+ * every type says the macros go (docs/spec/conversions.md, 11, A legacy file with macros).
+ */
+export function legacyMacrosFirst(context: EditorContext, source: DocsFormat): boolean {
+  const found = !!context.file && isDocsLegacy(source) && hasLegacyMacros(context.file.bytes)
+  if (found) context.onSaveAsFirst?.()
+  return found
+}
+
+/**
  * The Save As list of a document in `source`: the four Word families and `.gladdoc` (a
  * file, and a folder where the shell can write one: docs/spec/gladdoc.md) always, the
  * converter formats while the converter can write them, and the text formats, which
@@ -63,8 +74,10 @@ const fontFormats = new Set<DocsFormat>(['docx', 'docm', 'dotx', 'dotm', 'gladdo
  */
 export function docsSaveFormats(
   source: DocsFormat,
-  options: { macros: boolean; canExport?: (format: DocsLegacyFormat) => boolean },
+  options: { macros: boolean | 'legacy'; canExport?: (format: DocsLegacyFormat) => boolean },
 ): SaveFormat[] {
+  if (options.macros === 'legacy')
+    return withMacrosCaution(docsSaveFormats(source, { ...options, macros: false }))
   return order
     .filter((format) => !isDocsLegacy(format) || format === source || options.canExport?.(format))
     .flatMap((format): SaveFormat[] => {

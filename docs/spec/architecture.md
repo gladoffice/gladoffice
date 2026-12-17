@@ -356,6 +356,33 @@ never stall in Converting`.
   responses are retried on the next conversion attempt. Acceptance
   (`packages/office-convert/tests/convert.test.ts`):
   `a transient HTTP failure does not prevent retrying office conversion`.
+  **No 3-minute hangs** (office-convert review, 2026-12-17). A frame page that loads and
+  does not say `ready` within 5 s (a long-lived tab asking for a release's module folder
+  that is gone gets a 404 page) fails its job at once, and every failed conversion forgets
+  the module list, so the next attempt reads it again. The frame fails a job at once when
+  LibreOffice's scripts never open their port or a document cannot be written into its
+  file system. Acceptance: `a converter page that loads without saying ready fails the job
+within seconds` (`frame.test.ts`), `a failed conversion reads the module list again, so
+a new release is found` (`convert.test.ts`), `a LibreOffice whose scripts never open
+their port fails the job at once`, `a document the frame cannot hand to LibreOffice
+fails its job at once` (`runner.test.ts`).
+  **A save outlives a slow conversion.** LibreOffice says nothing while it converts, and
+  the shell gives up on a save after 120 s without progress, where the converter allows
+  180 s (and the desktop app's LibreOffice 180 s before the WebAssembly fallback). While a
+  conversion runs, `convert` repeats its last progress every 10 s; the converter's own
+  quiet limit and timeout still end a stuck one. Acceptance: `a running conversion repeats
+its last progress, so a save waiting on it stays alive` (`convert.test.ts`).
+  **What the converter can reach.** The converter's frames get a second
+  `Content-Security-Policy: connect-src 'self'` beside the site's (`/convert/*` in
+  `_headers`; both apply), so an exploited importer reaches no other host, the loopback
+  addresses the site allows for AI included. The wasm imports embind's global lookup
+  (`_emval_get_global`) only to read `location.href` for its startup script; dropping that
+  import needs a LibreOffice rebuild, so until then the web build narrows the glue: the
+  lookup answers an object holding the address alone, not the page, its `parent`, storage
+  or `fetch` (`apps/web/config/convert-files.ts`). Acceptance: `the office converter frames
+connect only to their own origin`, `a header two matching rules set is joined with a
+comma, as Cloudflare does` (`apps/web/tests/static-headers.test.ts`), `LibreOffice's glue
+looks up the page's address and no other global` (`apps/web/tests/convert-files.test.ts`).
   **Deploying the converter** (decided 2026-10-23; the Alpha release ships it, loaded only when
   a doc, odt, rtf, ppt, odp, xls or ods file is opened or saved). It lives on the main
   site, under `convert/`: the frame must be same-origin with the page (it shares the
@@ -363,8 +390,13 @@ never stall in Converting`.
   talks to it with `postMessage` to its own origin), and a module is about 22 files, so
   the three take about 70 of the app Worker's 99,000 files. `/convert` is the app's alone
   (the Help site's conversion pages are under `/help/conversions`, owner decisions 2026-11-16 and 2026-12-01;
-  Build and hosting, Hosting). A separate `convert0` site, as the
-  fonts have, would need a cross-origin frame with its own isolation and buys nothing.
+  Build and hosting, Hosting). A separate origin would keep an exploited LibreOffice
+  importer away from the app's storage, but needs a cross-origin frame with its own
+  isolation, offline cache and desktop scheme. Alpha keeps the frame here with the policy
+  and narrowed lookup above; Beta drops the emval imports at the next LibreOffice rebuild
+  (startup script through `importScripts`), rebuilds on every LibreOffice security release,
+  and moves `convert/` to its own origin once Chromium, Firefox and WebKit all give a
+  cross-origin frame `crossOriginIsolated` (owner decision, 2026-12-17; TODO.md, Beta).
   - **Pieces of at most 20 MiB, gzip-packed, at build time.** `bun run build:web` with
     `GLADOFFICE_CONVERT_DIR` (`apps/web/config/convert-files.ts`) reads the package
     (`tools/lo-wasm/package.mjs`), joins each module's wasm parts, cuts the wasm and

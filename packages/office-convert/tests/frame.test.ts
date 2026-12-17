@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // One LibreOffice per module and page (docs/spec/architecture.md, The converter).
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { frameRunner, IDLE_MS, type ConverterFrame, type FromFrame } from '../src/frame'
+import { frameRunner, IDLE_MS, READY_MS, type ConverterFrame, type FromFrame } from '../src/frame'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -190,5 +190,27 @@ describe('the converter frame', () => {
     expect(frames[0]!.removed).toBe(false)
     await vi.advanceTimersByTimeAsync(1000)
     expect(frames[0]!.removed).toBe(true)
+  })
+
+  it('a converter page that loads without saying ready fails the job within seconds', async () => {
+    // a long-lived tab asking for a release's converter folder that is gone gets a 404 page
+    vi.useFakeTimers()
+    const { frames, create } = fakeFrames()
+    const runner = frameRunner({ createFrame: create })
+    const stale = runner.run(BASE, job(), {})
+    const failed = expect(stale).rejects.toThrow('The converter did not start.')
+    await vi.advanceTimersByTimeAsync(0)
+    frames[0]!.send({ type: 'loaded' })
+    await vi.advanceTimersByTimeAsync(READY_MS)
+    await failed
+    expect(frames[0]!.removed).toBe(true)
+    // a page that says ready, before or just after its load, keeps working
+    const next = runner.run(BASE, job(), {})
+    await vi.advanceTimersByTimeAsync(0)
+    frames[1]!.send({ type: 'loaded' })
+    frames[1]!.send({ type: 'ready' })
+    await vi.advanceTimersByTimeAsync(READY_MS)
+    frames[1]!.send({ type: 'done', id: lastId(frames[1]!.posted), bytes: new Uint8Array([5]) })
+    expect((await next).bytes).toEqual(new Uint8Array([5]))
   })
 })

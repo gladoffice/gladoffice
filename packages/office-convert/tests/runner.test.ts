@@ -271,3 +271,60 @@ it('a native conversion error reaches the frame and the next job still runs', as
     'LOWA-DONE good',
   ])
 })
+
+/** A converter frame whose soffice.js loads at once: `opened` is LibreOffice's port promise. */
+function startedFrame(opened: Promise<{ postMessage(message: unknown): void }>, fs: object) {
+  const origin = 'https://gladoffice.com'
+  const parent = { postMessage: vi.fn() }
+  const listeners: Array<(event: unknown) => void> = []
+  const sandbox: Record<string, unknown> = {
+    location: { origin, pathname: '/convert/calc/runner.html' },
+    addEventListener: (_type: string, listener: (event: unknown) => void) =>
+      listeners.push(listener),
+    ...streams,
+    fetch: async () => new Response(JSON.stringify({ wasm: [], data: [], bytes: 0 })),
+    WebAssembly: { instantiate: async () => ({ instance: {}, module: {} }) },
+    FS: fs,
+    document: {
+      createElement: () => ({}),
+      head: {
+        append(script: { onload?: () => void }) {
+          ;(sandbox.Module as { uno_main?: unknown }).uno_main = opened
+          script.onload?.()
+        },
+      },
+    },
+  }
+  sandbox.window = Object.assign(sandbox, { parent })
+  runInNewContext(script, sandbox)
+  const send = (data: object) =>
+    listeners.forEach((listener) => listener({ origin, source: parent, data }))
+  const errors = () =>
+    parent.postMessage.mock.calls.map(([message]) => message).filter((m) => m.type === 'error')
+  return { send, errors, sandbox }
+}
+
+it('a LibreOffice whose scripts never open their port fails the job at once', async () => {
+  const frame = startedFrame(Promise.reject(new Error('uno_main failed')), {})
+  frame.send({ type: 'job', id: 'j1', to: 'xlsx', filter: 'x', bytes: new Uint8Array([1]) })
+  await vi.waitFor(() =>
+    expect(frame.errors()).toEqual([
+      { type: 'error', id: 'j1', message: 'Error: uno_main failed' },
+    ]),
+  )
+})
+
+it('a document the frame cannot hand to LibreOffice fails its job at once', async () => {
+  const port = { postMessage: vi.fn() }
+  const writeFile = vi.fn((path: string) => {
+    if (path === '/tmp/in-j2') throw new Error('out of memory')
+  })
+  const fs = { writeFile, readFile: () => new Uint8Array([7]), unlink: () => {} }
+  const frame = startedFrame(Promise.resolve(port), fs)
+  frame.send({ type: 'job', id: 'j1', to: 'xlsx', filter: 'x', bytes: new Uint8Array([1]) })
+  await vi.waitFor(() => expect(port.postMessage).toHaveBeenCalledOnce())
+  ;(frame.sandbox.Module as { print(line: string): void }).print('LOWA-DONE j1')
+  frame.send({ type: 'job', id: 'j2', to: 'xlsx', filter: 'x', bytes: new Uint8Array([2]) })
+  expect(frame.errors()).toEqual([{ type: 'error', id: 'j2', message: 'Error: out of memory' }])
+  expect(port.postMessage).toHaveBeenCalledOnce()
+})

@@ -1566,6 +1566,8 @@ export default {
   'Converting the presentation… {percent}': 'Konwertowanie prezentacji… {percent}',
   'Opening slide {n} of {count}…': 'Otwieranie slajdu {n} z {count}…',
   'The presentation conversion was cancelled.': 'Konwersja prezentacji została anulowana.',
+  'The presentation converter did not return a usable {format} file.':
+    'The presentation converter did not return a usable {format} file.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Otwieranie plików .ppt i .odp wymaga konwertera plików biurowych, który nie jest tutaj dostępny.',
   'Apply to every slide': 'Zastosuj do wszystkich slajdów',

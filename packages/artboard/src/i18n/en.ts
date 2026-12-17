@@ -1696,6 +1696,8 @@ export const en = {
   'Converting the presentation… {percent}': 'Converting the presentation… {percent}',
   'Opening slide {n} of {count}…': 'Opening slide {n} of {count}…',
   'The presentation conversion was cancelled.': 'The presentation conversion was cancelled.',
+  'The presentation converter did not return a usable {format} file.':
+    'The presentation converter did not return a usable {format} file.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Opening .ppt and .odp files needs the office converter, which is not available here.',
   // ── theme colours in the colour picker

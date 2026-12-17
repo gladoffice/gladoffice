@@ -71,7 +71,7 @@ import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { setDocsAltChunkHtmlConverter } from '../renderer/parse-off-thread'
 import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
-import { DOCS_EXPORT_FORMATS, GLADDOC_FOLDER, docsSaveFormats } from './save-as'
+import { DOCS_EXPORT_FORMATS, GLADDOC_FOLDER, docsSaveFormats, legacyMacrosFirst } from './save-as'
 import type { CaptureAsMount } from './capture-as'
 import type { DecryptedDocx } from '@gladoffice/docs-core/docx-crypto'
 
@@ -316,6 +316,7 @@ export async function mountEditor(
       await validateDocsFamily(editingBytes, sourceFormat).catch((error: unknown) => {
         throw localized(error)
       })
+    const legacyMacros = legacyMacrosFirst(context, sourceFormat)
     if (context.file && isDocsLegacy(sourceFormat)) {
       const result = await convert(
         {
@@ -921,7 +922,7 @@ export async function mountEditor(
       },
       saveFormats() {
         return docsSaveFormats(sourceFormat, {
-          macros,
+          macros: legacyMacros ? 'legacy' : macros,
           canExport: (format) => converter.canExport?.(format) ?? true,
         })
       },

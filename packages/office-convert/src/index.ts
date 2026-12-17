@@ -212,6 +212,34 @@ export async function convert(
   options: ConvertOptions = {},
   env: Env = {},
 ): Promise<ConvertResult> {
+  const { onProgress } = options
+  if (!onProgress) return convertOnce(bytes, from, to, options, env)
+  // LibreOffice says nothing while it converts, and a save gives up on an editor after 120 s
+  // without progress (apps/web save.ts) where the converter allows 180 s
+  let last: Parameters<typeof onProgress> | undefined
+  const heartbeat = setInterval(() => last && onProgress(...last), HEARTBEAT_MS)
+  try {
+    return await convertOnce(
+      bytes,
+      from,
+      to,
+      { ...options, onProgress: (...report) => onProgress(...(last = report)) },
+      env,
+    )
+  } finally {
+    clearInterval(heartbeat)
+  }
+}
+
+const HEARTBEAT_MS = 10_000
+
+async function convertOnce(
+  bytes: Uint8Array,
+  from: ConvertFormat,
+  to: ConvertFormat,
+  options: ConvertOptions,
+  env: Env,
+): Promise<ConvertResult> {
   const native = canConvert(from, to) ? await nativeConverter(env) : null
   if (!native) return convertWasm(bytes, from, to, options, env)
   if (options.signal?.aborted) throw cancelled()
@@ -240,12 +268,18 @@ async function convertWasm(
 ): Promise<ConvertResult> {
   const ready = await prepare(from, to, env)
   if (ready instanceof Error) throw ready
-  const result = await ready.runner.run(
-    ready.url,
-    // `prepare` found a module for the pair, so `to` is a format the converter writes
-    { bytes, from, to: to as WritableFormat, filter: FILTERS[to as WritableFormat] },
-    options,
-  )
+  const result = await ready.runner
+    .run(
+      ready.url,
+      // `prepare` found a module for the pair, so `to` is a format the converter writes
+      { bytes, from, to: to as WritableFormat, filter: FILTERS[to as WritableFormat] },
+      options,
+    )
+    .catch((error: unknown) => {
+      // a release may have replaced the module folder this page was told about
+      resetConverter()
+      throw error
+    })
   // The shared runner returns a parent-realm array; parsers run in this editor's realm.
   return {
     bytes: new Uint8Array(result.bytes.buffer, result.bytes.byteOffset, result.bytes.byteLength),

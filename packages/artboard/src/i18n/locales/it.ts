@@ -1567,6 +1567,8 @@ export default {
   'Opening slide {n} of {count}…': 'Apertura della diapositiva {n} di {count}…',
   'The presentation conversion was cancelled.':
     'La conversione della presentazione è stata annullata.',
+  'The presentation converter did not return a usable {format} file.':
+    'The presentation converter did not return a usable {format} file.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Per aprire i file .ppt e .odp serve il convertitore per file d’ufficio, che qui non è disponibile.',
   'Apply to every slide': 'Applica a tutte le diapositive',

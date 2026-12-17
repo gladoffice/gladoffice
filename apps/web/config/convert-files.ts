@@ -77,6 +77,7 @@ export function writeConverterFiles(
         parts.bytes += packed.length
       }
     }
+    narrowGlobal(join(to, 'soffice.js'))
     write('wasm', moduleWasm(from))
     write('data', readFileSync(join(from, 'soffice.data')))
     writeFileSync(join(to, 'parts.json'), `${JSON.stringify(parts)}\n`)
@@ -85,6 +86,29 @@ export function writeConverterFiles(
   }
   writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
   return folders
+}
+
+/** Emscripten's global for embind's `val::global`: the page itself, with its parent. */
+const PAGE_GLOBAL = 'var emval_get_global=()=>globalThis;'
+
+/**
+ * The wasm imports embind's global lookup only to read `location.href` for its startup
+ * script (desktop/source/app/initjsunoscripting.cxx). Dropping the import needs a rebuild of
+ * LibreOffice, so until then the glue answers that lookup with the address alone: an
+ * importer bug that takes over the wasm reaches no window, parent, storage or fetch through
+ * it (docs/spec/architecture.md, The converter).
+ */
+function narrowGlobal(glue: string): void {
+  const source = readFileSync(glue, 'utf8')
+  if (source.split(PAGE_GLOBAL).length !== 2)
+    throw new Error(`${glue}: emval_get_global is not the glue this build narrows`)
+  writeFileSync(
+    glue,
+    source.replace(
+      PAGE_GLOBAL,
+      'var emval_get_global=()=>({location:{href:String(location.href)}});',
+    ),
+  )
 }
 
 /** A module's whole wasm: its parts joined (package.mjs splits it), or `soffice.wasm`. */

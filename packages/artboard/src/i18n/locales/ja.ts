@@ -1557,6 +1557,8 @@ export default {
   'Converting the presentation… {percent}': 'プレゼンテーションを変換しています… {percent}',
   'Opening slide {n} of {count}…': '全{count}枚中{n}枚目のスライドを開いています…',
   'The presentation conversion was cancelled.': 'プレゼンテーションの変換がキャンセルされました。',
+  'The presentation converter did not return a usable {format} file.':
+    'The presentation converter did not return a usable {format} file.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '.pptと.odpファイルを開くにはドキュメントコンバーターが必要ですが、ここでは利用できません。',
   'Apply to every slide': 'すべてのスライドに適用',

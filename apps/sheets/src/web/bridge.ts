@@ -26,6 +26,7 @@ import { showConversionProgress } from './convert-progress'
 import { t } from '../renderer/i18n/locale'
 import { GLADSHEET_MIMETYPE, isGladsheetPackage } from '@gladoffice/platform/zip-head'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
+import { hasLegacyMacros, withMacrosCaution } from '@gladoffice/platform/compound-file'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
 import type { DelimitedFormat } from '../renderer/csv-export'
 import {
@@ -685,6 +686,9 @@ export async function createSheetsBridge(
     context.onOpenedAsCopy?.()
   // a newer GladOffice's file is never saved over: the first Save is a Save As
   if (current.metadata.newerMinor) context.onSaveAsFirst?.()
+  // nor an xls whose VBA project the converter cannot carry (conversions.md, 11)
+  const legacyMacros = !!context.file && hasLegacyMacros(context.file.bytes)
+  if (legacyMacros) context.onSaveAsFirst?.()
   // fonts the cells name that draw in another face, for the shell's notice (fonts.md);
   // a new workbook and a CSV carry the app's own fonts
   if (context.onFontReport && context.file?.bytes.byteLength && !current.csv) {
@@ -918,8 +922,10 @@ export async function createSheetsBridge(
         changed()
       },
     },
-    saveFormats: () =>
-      sheetsSaveFormats(current.file.name, writable, hasMacros(current.file.bytes)),
+    saveFormats: () => {
+      const formats = sheetsSaveFormats(current.file.name, writable, hasMacros(current.file.bytes))
+      return legacyMacros ? withMacrosCaution(formats) : formats
+    },
     // what Export PDF and Export CSV write, for the workspace control's export
     renderPdf,
     csvBytes,

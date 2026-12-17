@@ -6,6 +6,7 @@
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import * as CFB from 'cfb'
 import JSZip from 'jszip'
 import {
   closeActive,
@@ -111,6 +112,33 @@ for (const format of ['xls', 'ods'] as const)
     expect(styles).toMatch(/patternType="solid"[^]*?FFFF00/i)
     expect(errors).toEqual([])
   })
+
+test('an xls with macros says on its own type that the macros are not saved', async ({ page }) => {
+  // docs/spec/conversions.md, 11, A legacy file with macros: the styled workbook with a VBA
+  // project's storage, as Excel keeps it
+  const workbook = CFB.read(
+    await readFile(resolve(repoRoot, 'fixtures/generated/styled-workbook.xls')),
+    { type: 'buffer' },
+  )
+  CFB.utils.cfb_add(workbook, '_VBA_PROJECT_CUR/VBA/_VBA_PROJECT', new Uint8Array([0xcc, 0x61]))
+  const bytes = Buffer.from(CFB.write(workbook, { type: 'buffer' }) as Uint8Array)
+  await dropFile(page, 'Macros.xls', bytes, MIME.xls)
+  const frame = await sheets(page)
+  await expectStyled(frame)
+  await typeInto(page, frame, 'D1', 'Edited')
+  // Save as type starts on the file's own type and says what it cannot keep (the first
+  // Save being a Save As is the bridge's unit test: a dropped file always downloads here)
+  const next = page.waitForEvent('download')
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Save As/ }).click()
+  const chooser = page.locator('#save-format-dialog')
+  await expect(chooser).toBeVisible()
+  await expect(chooser).toContainText('Macros are not saved in this format.')
+  await chooser.getByRole('button', { name: 'Save', exact: true }).click()
+  const download = await next
+  expect(download.suggestedFilename()).toBe('Macros.xls')
+  await expectFormat('xls', await readFile(await download.path()))
+})
 
 test('Save As xls writes an Excel 97 copy that opens on its own', async ({ page }, info) => {
   const errors: string[] = []

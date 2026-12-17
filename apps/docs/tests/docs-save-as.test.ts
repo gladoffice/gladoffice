@@ -9,7 +9,7 @@ import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/conver
 import type { JSONContent } from '@tiptap/core'
 import { buildKitchenSinkDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { validateDocsFamily } from '../src/web/docs-formats'
-import { docsSaveFormats, encodeDocsAs, savedName } from '../src/web/save-as'
+import { docsSaveFormats, encodeDocsAs, legacyMacrosFirst, savedName } from '../src/web/save-as'
 
 const mainType = {
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
@@ -129,6 +129,35 @@ it('Docs save formats add the macros caution to the converter and text types of 
   expect(caution(gladdoc)).toEqual(['doc', 'odt', 'rtf', 'txt', 'md', 'html'])
   // a document without macros has no caution
   expect(caution(listed('docx', false))).toEqual([])
+})
+
+it('a legacy file with macros never saves over itself without the macros caution', () => {
+  // docs/spec/conversions.md, 11, A legacy file with macros: the converted docx has no VBA
+  // project, so Save would write the doc back without it
+  const doc = (names: string[]) => ({
+    file: {
+      id: 'legacy-doc',
+      name: 'source.doc',
+      mimeType: 'application/msword',
+      lastModified: 1,
+      bytes: new Uint8Array([
+        ...[0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1],
+        ...names.flatMap((name) => Array.from(name, (c) => [c.charCodeAt(0), 0]).flat()),
+      ]),
+    },
+    onSaveAsFirst: vi.fn(),
+  })
+  const withMacros = doc(['WordDocument', 'Macros', 'VBA', '_VBA_PROJECT'])
+  expect(legacyMacrosFirst(withMacros as never, 'doc')).toBe(true)
+  expect(withMacros.onSaveAsFirst).toHaveBeenCalledOnce()
+  const formats = docsSaveFormats('doc', { macros: 'legacy', canExport: () => true })
+  expect(formats.map((format) => format.id)).toContain('doc')
+  expect(formats.every((format) => format.macros)).toBe(true)
+  const plain = doc(['WordDocument'])
+  expect(legacyMacrosFirst(plain as never, 'doc')).toBe(false)
+  expect(plain.onSaveAsFirst).not.toHaveBeenCalled()
+  // only a legacy format: a Word package says its own macros (vbaProject.bin)
+  expect(legacyMacrosFirst(doc(['_VBA_PROJECT']) as never, 'docx')).toBe(false)
 })
 
 it('the text types are copies unless they are the document’s own format', () => {
