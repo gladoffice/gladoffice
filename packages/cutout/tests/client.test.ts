@@ -123,6 +123,15 @@ it("Smart Denoise's first-use note counts its own model, and its job words are i
   expect(texts.failed(new Error('no WebGL'))).toBe('Smart Denoise does not work on this device.')
 })
 
+it("a failed download of the cut-out model has Smart Upscale's words; a device that cannot run it has none", async () => {
+  const { downloadFailedText } = await import('../src/client')
+  expect(await downloadFailedText(new Error('Cannot load /cutout/abc/u2netp.onnx'), 'en')).toBe(
+    'The model could not be downloaded. Check the connection and try again.',
+  )
+  expect(await downloadFailedText(new TypeError('Failed to fetch'), 'en')).toMatch(/^The model/)
+  expect(await downloadFailedText(new Error('no WebAssembly'), 'en')).toBeNull()
+})
+
 it("the first-use note counts the runtime of the backend that will run (WebGPU's is larger)", async () => {
   const { RUNTIMES } = await import('@gladoffice/heavy-files/ort')
   let cached: (url: string) => boolean = (url) => url.endsWith(RUNTIMES.wasm.binary)

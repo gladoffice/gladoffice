@@ -13,8 +13,8 @@ const client = vi.hoisted(() => ({
     width: width * scale,
     height: height * scale,
   }),
-  fitsMaxSide: (width: number, height: number, scale: number, maxSide: number) =>
-    width * scale <= maxSide && height * scale <= maxSide,
+  fitsLimits: (width: number, height: number, scale: number, maxSide: number, maxArea = Infinity) =>
+    width * scale <= maxSide && height * scale <= maxSide && width * height * scale ** 2 <= maxArea,
   // the input pixels of a job: the picture's own (tiles and margins are upscale-tiles' tests)
   workPixels: (width: number, height: number) => width * height,
   formatDuration: (ms: number) => `${Math.round(ms / 1000)} s`,
@@ -71,6 +71,7 @@ function open(
   height: number,
   maxSide = 4096,
   alpha: number | ((x: number, y: number) => number) = 255,
+  maxArea = Infinity,
 ) {
   const drawn: { data: Uint8ClampedArray; width: number }[] = []
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
@@ -86,7 +87,7 @@ function open(
         ? alpha
         : alpha(((i - 3) / 4) % width, Math.floor((i - 3) / 4 / width))
   const pixels = { width, height, data }
-  const view = render(UpscaleDialog, { pixels, lang: () => 'en', maxSide, onDone })
+  const view = render(UpscaleDialog, { pixels, lang: () => 'en', maxSide, maxArea, onDone })
   flushSync()
   return { onDone, view, drawn, $: (s: string) => document.body.querySelector<HTMLElement>(s) }
 }
@@ -113,6 +114,17 @@ it('a choice above the largest side is disabled with the reason', async () => {
   await settle()
   expect(big.$('[data-upscale-scale="1"]')!.getAttribute('aria-checked')).toBe('true')
   expect((big.$('[data-upscale-scale="2"]') as HTMLButtonElement).disabled).toBe(true)
+})
+
+it("a choice above the editor's largest area is disabled, though each side fits", async () => {
+  // Chromium's 8192 px a side and 50 MP: 2048² at 4× is 8192², 67 MP; at 2× it is 17 MP
+  const { $ } = open(2048, 2048, 8192, 255, 50_000_000)
+  await settle()
+  expect(($('[data-upscale-scale="4"]') as HTMLButtonElement).disabled).toBe(true)
+  expect(($('[data-upscale-scale="2"]') as HTMLButtonElement).disabled).toBe(false)
+  expect($('[data-upscale-too-large]')!.textContent).toContain(
+    'Too large: at most 8,192 px a side and 50 megapixels',
+  )
 })
 
 it('Cancel and Escape close it and change nothing', async () => {

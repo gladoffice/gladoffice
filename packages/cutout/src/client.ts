@@ -8,9 +8,17 @@
  * (docs/spec/architecture.md, Heavy files on use).
  */
 import { filesInApp } from '@gladoffice/heavy-files/in-app'
-import { ask } from './channel'
+import { ask, isDownloadError } from './channel'
 import type { Pixels } from './colour'
 import { modelFolder as folder, MODEL_FILE } from './folder'
+import { stringsFor, text, uiLang } from './i18n'
+
+/** in UI language `code`, Smart Upscale's words for a failed download, or null for any other error */
+export async function downloadFailedText(error: unknown, code: string): Promise<string | null> {
+  if (!isDownloadError(error)) return null
+  const lang = uiLang(code)
+  return text(await stringsFor(lang), lang, 'upscaleDownloadFailed')
+}
 
 /**
  * the subject's alpha mask (0–255 a pixel) for the picture. Aborting `signal` rejects with

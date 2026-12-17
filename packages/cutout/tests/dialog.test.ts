@@ -185,6 +185,30 @@ it('says so when one-click remove cannot run', async () => {
   )
 })
 
+it('a failed download says so, and Try again runs one-click remove again', async () => {
+  subject.findSubject
+    .mockRejectedValueOnce(new Error('Cannot load /cutout/abc/u2netp.onnx'))
+    .mockResolvedValueOnce(new Uint8ClampedArray([0, 0, 255, 255, 0, 0, 255, 255]))
+  open()
+  loading[0]!.onload?.()
+  flushSync()
+  await tick()
+  await tick()
+  const status = document.querySelector('[data-cutout-status]')!
+  expect(status.getAttribute('data-cutout-status')).toBe('offline')
+  expect(status.textContent).toContain(
+    'The model could not be downloaded. Check the connection and try again.',
+  )
+  expect(status.textContent).not.toContain('does not work on this device')
+  const retry = document.querySelector<HTMLButtonElement>('[data-cutout-retry]')!
+  expect(retry.textContent).toBe('Try again')
+  await fireEvent.click(retry)
+  await tick()
+  await tick()
+  expect(subject.findSubject).toHaveBeenCalledTimes(2)
+  expect(document.querySelector<HTMLButtonElement>('[data-cutout-apply]')!.disabled).toBe(false)
+})
+
 it('stays usable over a busy editor: the panel is marked data-busy-exempt', () => {
   open()
   expect(

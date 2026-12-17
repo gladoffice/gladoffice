@@ -28,6 +28,7 @@ export default {
   upscaleSizes: '{before} → {after}',
   upscalePixels: '{width} × {height} px',
   upscaleTooLarge: '너무 큽니다: 한 변 최대 {max} px',
+  upscaleTooLargeArea: 'Too large: at most {max} px a side and {megapixels} megapixels',
   upscaleHelp: '가장자리와 질감을 선명하게 해 주지만, 이미지에 없는 디테일은 복원하지 못합니다.',
   upscaleBefore: '이전',
   upscaleAfter: '이후',

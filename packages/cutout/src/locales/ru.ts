@@ -28,6 +28,7 @@ export default {
   upscaleSizes: '{before} → {after}',
   upscalePixels: '{width} × {height} px',
   upscaleTooLarge: 'Слишком большое: не более {max} px с каждой стороны',
+  upscaleTooLargeArea: 'Too large: at most {max} px a side and {megapixels} megapixels',
   upscaleHelp:
     'Края и текстуры становятся чётче, но детали, которых нет на изображении, не восстанавливаются.',
   upscaleBefore: 'До',

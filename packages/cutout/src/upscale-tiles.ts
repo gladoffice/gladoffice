@@ -60,9 +60,15 @@ export function upscaleSize(width: number, height: number, scale: Scale) {
   return { width: width * scale, height: height * scale }
 }
 
-/** whether the result stays within `maxSide` px a side */
-export function fitsMaxSide(width: number, height: number, scale: Scale, maxSide: number) {
-  return Math.max(width, height) * scale <= maxSide
+/** whether the result stays within `maxSide` px a side and `maxArea` px in all */
+export function fitsLimits(
+  width: number,
+  height: number,
+  scale: Scale,
+  maxSide: number,
+  maxArea = Infinity,
+) {
+  return Math.max(width, height) * scale <= maxSide && width * height * scale * scale <= maxArea
 }
 
 /** the tiles, row by row; their own parts cover the picture exactly once */

@@ -28,6 +28,7 @@ export default {
   upscaleSizes: '{before} → {after}',
   upscalePixels: '{width} × {height} px',
   upscaleTooLarge: 'Terlalu besar: maksimal {max} px per sisi',
+  upscaleTooLargeArea: 'Too large: at most {max} px a side and {megapixels} megapixels',
   upscaleHelp:
     'Membuat tepi dan tekstur tampak tajam, tetapi tidak memulihkan detail yang tidak ada di gambar.',
   upscaleBefore: 'Sebelum',

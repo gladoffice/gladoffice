@@ -23,6 +23,8 @@ vi.mock('@gladoffice/cutout/subject', () => ({
     model.sent.push(p)
     return model.answer(p, progress, signal)
   },
+  downloadFailedText: async (error: unknown, code: string) =>
+    String(error).includes('Cannot load') ? `downloadFailed ${code}` : null,
 }))
 
 function context(
@@ -232,6 +234,16 @@ describe('select subject', () => {
     expect(ctx.busy).toBe(false)
     expect(doc.selection).toBeNull()
     expect(notices.at(-1)).toBe('selectSubjectFailed')
+  })
+
+  it('Select subject says a failed download failed, so choosing it again retries', async () => {
+    const doc = new PictureDoc(40, 30, twoHalves())
+    model.answer = () => Promise.reject(new Error('Cannot load /cutout/abc/u2netp.onnx'))
+    const notices: string[] = []
+    const ctx = { ...context(doc, notices), lang: 'de' }
+    await select2.commands.find((c) => c.id === 'selectSubject')!.run(ctx)
+    expect(doc.selection).toBeNull()
+    expect(notices.at(-1)).toBe('downloadFailed de')
   })
 
   it("Select subject shows the model's download share, then finds the subject", async () => {

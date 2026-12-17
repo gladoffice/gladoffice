@@ -2,6 +2,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { filesInApp } from '@gladoffice/heavy-files/in-app'
+  import { isDownloadError } from './channel'
   import { findSubject, isStored } from './client'
   import { cornerColor, removeBackground, type Pixels } from './colour'
   import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
@@ -46,7 +47,9 @@
   let tolerance = $state(15)
   let fromEdges = $state(true)
   let mask = $state.raw<Uint8ClampedArray | null>(null)
-  let subject = $state<'idle' | 'working' | 'failed'>('idle')
+  let subject = $state<'idle' | 'working' | 'failed' | 'offline'>('idle')
+  /** bumped by Try again, which runs One-click remove once more */
+  let attempt = $state(0)
   let progress = $state<{ loaded: number; total: number } | null>(null)
   let stored = $state(true)
   let before = $state<HTMLCanvasElement>()
@@ -105,6 +108,7 @@
   // One-click remove starts by itself, once a picture is there
   $effect(() => {
     const from = original
+    void attempt
     if (!from || method !== 'subject' || untrack(() => mask || subject !== 'idle')) return
     subject = 'working'
     void isStored().then((yes) => {
@@ -123,9 +127,9 @@
         subject = 'idle'
         progress = null
       },
-      () => {
+      (error: unknown) => {
         if (!open) return
-        subject = 'failed'
+        subject = isDownloadError(error) ? 'offline' : 'failed'
         progress = null
       },
     )
@@ -321,6 +325,17 @@
         <div class="cutout-status" aria-live="polite" data-cutout-status={subject}>
           {#if subject === 'failed'}
             <p class="cutout-note">{t('failed')}</p>
+          {:else if subject === 'offline'}
+            <p class="cutout-note">{t('upscaleDownloadFailed')}</p>
+            <button
+              type="button"
+              class="cutout-secondary cutout-retry"
+              data-cutout-retry
+              onclick={() => {
+                subject = 'idle'
+                attempt++
+              }}>{t('retry')}</button
+            >
           {:else if subject === 'working'}
             {#if !stored}
               <p class="cutout-note" data-cutout-first-use>
@@ -471,6 +486,10 @@
     flex-direction: column;
     gap: 6px;
     min-height: 2.5em;
+  }
+  .cutout-retry {
+    align-self: flex-start;
+    cursor: pointer;
   }
   progress {
     width: 100%;

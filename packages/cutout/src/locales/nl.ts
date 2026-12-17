@@ -28,6 +28,7 @@ export default {
   upscaleSizes: '{before} → {after}',
   upscalePixels: '{width} × {height} px',
   upscaleTooLarge: 'Te groot: maximaal {max} px per zijde',
+  upscaleTooLargeArea: 'Too large: at most {max} px a side and {megapixels} megapixels',
   upscaleHelp:
     'Randen en texturen worden scherper, maar details die niet in de afbeelding zitten, worden niet hersteld.',
   upscaleBefore: 'Voor',

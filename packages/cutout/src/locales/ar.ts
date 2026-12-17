@@ -28,6 +28,7 @@ export default {
   upscaleSizes: '{before} ← {after}',
   upscalePixels: '{width} × {height} بكسل',
   upscaleTooLarge: 'كبير جدًا: الحد الأقصى {max} بكسل لكل جانب',
+  upscaleTooLargeArea: 'Too large: at most {max} px a side and {megapixels} megapixels',
   upscaleHelp: 'يجعل الحواف والأنسجة أكثر حدّة، لكنه لا يستعيد تفاصيل غير موجودة في الصورة.',
   upscaleBefore: 'قبل',
   upscaleAfter: 'بعد',

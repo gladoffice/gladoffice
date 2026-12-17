@@ -15,13 +15,14 @@ import {
 } from '@gladoffice/heavy-files'
 import { filesInApp } from '@gladoffice/heavy-files/in-app'
 import { hasGpu, RUNTIMES } from '@gladoffice/heavy-files/ort'
-import { ask, modelInApp } from './channel'
+import { ask, isDownloadError, modelInApp } from './channel'
 import type { Pixels } from './colour'
 import { APP_DOWNLOADS, COLORIZE_MODEL_FILE, modelFolder, modelsSite, ortFolder } from './folder'
 import { stringsFor, text, uiLang, type Key } from './i18n'
 import { formatDuration, TILE_MODELS, type Scale, type TileModelName } from './upscale-tiles'
 
-export { fitsMaxSide, formatDuration, upscaleSize, workPixels } from './upscale-tiles'
+export { isDownloadError } from './channel'
+export { fitsLimits, formatDuration, upscaleSize, workPixels } from './upscale-tiles'
 
 export interface UpscaleOptions {
   /** bytes of the model and runtime downloaded on first use */
@@ -143,12 +144,6 @@ export async function firstUseMegabytes(
     filesInApp() || (await storedFile(ortFolder(), RUNTIMES[gpu ? 'webgpu' : 'wasm'].binary))
   return Math.round(((stored ? 0 : MODEL_MB[model]) + (runtime ? 0 : gpu ? 5.2 : 2.6)) * 10) / 10
 }
-
-/** a download that failed (offline, the host): worth a retry, unlike a device that cannot run it */
-export const isDownloadError = (error: unknown): boolean =>
-  /Cannot load|Failed to fetch|NetworkError|Load failed/i.test(
-    error instanceof Error ? error.message : String(error),
-  )
 
 /** each model's words for its background job */
 const JOB_KEYS = {

@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@gladoffice/heavy-files/native-page', () => ({ serveNativeOnnx: () => {} }))
 import { cutoutHandler, withFallback, type CutReply, type Runtime } from '../src/protocol'
 import {
-  fitsMaxSide,
+  fitsLimits,
   formatDuration,
   MARGIN,
   NATIVE,
@@ -97,10 +97,17 @@ describe('Smart Upscale & Enhance tiles', () => {
   it('a choice above the largest side is refused', () => {
     expect(upscaleSize(640, 480, 2)).toEqual({ width: 1280, height: 960 })
     expect(upscaleSize(640, 480, 1)).toEqual({ width: 640, height: 480 })
-    expect(fitsMaxSide(1024, 700, 4, 4096)).toBe(true)
-    expect(fitsMaxSide(1025, 700, 4, 4096)).toBe(false)
-    expect(fitsMaxSide(700, 2049, 2, 4096)).toBe(false)
-    expect(fitsMaxSide(4096, 10, 1, 4096)).toBe(true)
+    expect(fitsLimits(1024, 700, 4, 4096)).toBe(true)
+    expect(fitsLimits(1025, 700, 4, 4096)).toBe(false)
+    expect(fitsLimits(700, 2049, 2, 4096)).toBe(false)
+    expect(fitsLimits(4096, 10, 1, 4096)).toBe(true)
+  })
+
+  it('a choice above the largest area is refused, though each side fits', () => {
+    // Chromium's 8192 px a side and 50 MP: 4096² at 2× is 8192², 67 MP
+    expect(fitsLimits(4096, 4096, 2, 8192, 50_000_000)).toBe(false)
+    expect(fitsLimits(2048, 2048, 4, 8192, 50_000_000)).toBe(false)
+    expect(fitsLimits(4096, 3000, 2, 8192, 50_000_000)).toBe(true)
   })
 
   it('the worker answers with tiles done and the upscaled picture', async () => {

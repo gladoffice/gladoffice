@@ -8,7 +8,7 @@
   import {
     denoise,
     firstUseMegabytes,
-    fitsMaxSide,
+    fitsLimits,
     formatDuration,
     isDownloadError,
     upscale,
@@ -36,12 +36,14 @@
     pixels,
     lang,
     maxSide = Infinity,
+    maxArea = Infinity,
     kind = 'upscale',
     onDone,
   }: {
     pixels: Pixels
     lang: () => string
     maxSide?: number
+    maxArea?: number
     kind?: 'upscale' | 'denoise' | 'colorize'
     onDone: (result: UpscaleResult | DenoiseResult | ColorizeResult | null) => void
   } = $props()
@@ -78,7 +80,7 @@
   const FACTOR = denoising ? 1 : 4
 
   const fits = (scale: UpscaleScale) =>
-    scale === 1 || fitsMaxSide(pixels.width, pixels.height, scale, maxSide)
+    scale === 1 || fitsLimits(pixels.width, pixels.height, scale, maxSide, maxArea)
   let scale = $state<UpscaleScale>(untrack(() => (!denoising && fits(2) ? 2 : 1)))
   /** Denoise's share of the layer mixed back over the model's output, in % */
   let keepGrain = $state(0)
@@ -415,7 +417,12 @@
       </div>
       {#if anyTooLarge}
         <p class="upscale-note" id={tooLargeId} data-upscale-too-large>
-          {t('upscaleTooLarge', { max: number.format(maxSide) })}
+          {maxArea < maxSide * maxSide
+            ? t('upscaleTooLargeArea', {
+                max: number.format(maxSide),
+                megapixels: number.format(maxArea / 1e6),
+              })
+            : t('upscaleTooLarge', { max: number.format(maxSide) })}
         </p>
       {/if}
       <p class="upscale-sizes" data-upscale-sizes>

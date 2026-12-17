@@ -29,6 +29,8 @@ export const en = {
   upscaleSizes: '{before} → {after}',
   upscalePixels: '{width} × {height} px',
   upscaleTooLarge: 'Too large: at most {max} px a side',
+  // where the editor's area limit is tighter than its side limit squared (Chromium: 50 MP)
+  upscaleTooLargeArea: 'Too large: at most {max} px a side and {megapixels} megapixels',
   upscaleHelp:
     'It makes edges and textures look sharp; it does not recover detail that is not in the picture.',
   upscaleBefore: 'Before',
