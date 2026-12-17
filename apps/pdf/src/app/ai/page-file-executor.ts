@@ -8,7 +8,7 @@ import { pageActions } from '@/app/document/pageActions';
 import { readDocument } from '@/app/document/runDocumentOp';
 import { documentStore } from '@/app/stores/documentStore';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { extractPages } from '@/engine/pdfium/pages';
+import { extractPageRanges } from '@/engine/pdfium/pages';
 import { assertCopyAllowed } from '@/engine/pdfium/security';
 import { edited, pageIndices, type PdfOpContext, type PdfOpDefinition } from './ops';
 import {
@@ -27,11 +27,7 @@ const baseName = () =>
 
 /** One PDF per list of zero-based pages, read from the current document. */
 async function readRanges(ranges: number[][]): Promise<Uint8Array[]> {
-  const files = await readDocument('extract', async (doc) => {
-    const out: Uint8Array[] = [];
-    for (const pages of ranges) out.push(await extractPages(doc, pages));
-    return out;
-  });
+  const files = await readDocument('extract', (doc) => extractPageRanges(doc, ranges));
   if (!files) throw new PdfAgentFailure('busy', 'The PDF is busy or changed. Try again.');
   return files;
 }

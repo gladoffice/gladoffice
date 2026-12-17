@@ -35,6 +35,7 @@ import {
 import {
   chunkRanges,
   deletePages,
+  extractPageRanges,
   extractPages,
   importPages,
   replacePages,
@@ -390,16 +391,15 @@ const EXECUTORS: Partial<Record<string, Executor>> = {
       throw new Rejected(
         `that makes ${ranges.length} parts; a split makes at most ${MAX_OUTPUTS}: give a larger every, or split in several batches`,
       );
-    for (const range of ranges) {
-      const first = range[0]! + 1;
-      const last = range.at(-1)! + 1;
+    const parts = await extractPageRanges(doc, ranges);
+    ranges.forEach((range, k) =>
       out.outputs.push({
         op: out.index,
-        suffix: `-${first}-${last}`,
+        suffix: `-${range[0]! + 1}-${range.at(-1)! + 1}`,
         pages: range.map((i) => i + 1),
-        bytes: await extractPages(doc, range),
-      });
-    }
+        bytes: parts[k]!,
+      }),
+    );
     return `split into ${plural(ranges.length, 'part')}`;
   },
 };

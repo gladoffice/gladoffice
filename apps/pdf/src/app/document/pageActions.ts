@@ -10,6 +10,7 @@ import {
   deletePages,
   cropPages,
   duplicatePages,
+  extractPageRanges,
   extractPages,
   importFilePages,
   insertBlankPages,
@@ -235,9 +236,11 @@ export const pageActions = {
       return (await getPlatform().saveAs(`${name}-pages.pdf`, bytes, [PDF_FILTER])).ok;
     }
     const files = await readDocument('extract', async (doc) => {
-      const out: Record<string, Uint8Array> = {};
-      for (const i of indices) out[`${name}-page-${i + 1}.pdf`] = await extractPages(doc, [i]);
-      return out;
+      const parts = await extractPageRanges(
+        doc,
+        indices.map((i) => [i]),
+      );
+      return Object.fromEntries(indices.map((i, k) => [`${name}-page-${i + 1}.pdf`, parts[k]!]));
     });
     if (!files || !source.isCurrent()) return false;
     const zip = zipSync(files, { level: 0 });
@@ -252,16 +255,12 @@ export const pageActions = {
     const { name } = source;
     const files = await readDocument('split', async (doc) => {
       const ranges = 'every' in mode ? chunkRanges(doc.pageCount, mode.every) : mode.ranges;
-      const out: Record<string, Uint8Array> = {};
       // Use the captured, authorized live document rather than reopening encrypted
       // snapshot bytes without their password. Source security remains untouched.
-      for (const range of ranges) {
-        out[`${name}-${range[0]! + 1}-${range[range.length - 1]! + 1}.pdf`] = await extractPages(
-          doc,
-          range,
-        );
-      }
-      return out;
+      const parts = await extractPageRanges(doc, ranges);
+      return Object.fromEntries(
+        ranges.map((range, k) => [`${name}-${range[0]! + 1}-${range.at(-1)! + 1}.pdf`, parts[k]!]),
+      );
     });
     if (!files || !source.isCurrent()) return false;
     const zip = zipSync(files, { level: 0 });

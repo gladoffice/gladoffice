@@ -5,6 +5,9 @@ import { PdfError } from '../errors';
 import { PdfDocument } from './document';
 import { readF32, withAlloc, writeI32 } from './memory';
 import { assertCopyAllowed } from './security';
+import { readFields } from './forms';
+import { readCanonicalPdf, type CanonicalPdf } from '../pdfdoc/compact';
+import { withCopiedFields } from '../pdfdoc/form-copy';
 
 interface Box {
   left: number;
@@ -159,6 +162,35 @@ export async function replacePages(
 
 /** A new document made of the given pages (in the given order). */
 export async function extractPages(doc: PdfDocument, indices: number[]): Promise<Uint8Array> {
+  return (await extractPageRanges(doc, [indices]))[0]!;
+}
+
+/** One new document per list of pages; their form fields come along (pdf-page-tools.md). */
+export async function extractPageRanges(
+  doc: PdfDocument,
+  ranges: number[][],
+): Promise<Uint8Array[]> {
+  let source: CanonicalPdf | null | undefined;
+  const out: Uint8Array[] = [];
+  for (const indices of ranges) {
+    const { bytes, pages } = copyPages(doc, indices);
+    if (hasForm(doc) && indices.some((i) => readFields(doc, i).length)) {
+      if (source === undefined) {
+        try {
+          source = readCanonicalPdf(doc.saveWithoutSecurity());
+        } catch {
+          source = null;
+        }
+      }
+      out.push(source ? withCopiedFields(bytes, source, pages) : bytes);
+    } else out.push(bytes);
+  }
+  return out;
+}
+
+const hasForm = (doc: PdfDocument) => doc.m.FPDF_GetFormType(doc.handle) !== 0;
+
+function copyPages(doc: PdfDocument, indices: number[]) {
   for (const i of indices) assertIndex(doc, i);
   if (indices.length === 0) throw new PdfError('INVALID_ARGUMENT', 'No pages selected');
   const m = doc.m;
@@ -171,7 +203,11 @@ export async function extractPages(doc: PdfDocument, indices: number[]): Promise
     });
     if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
     m.FPDF_CopyViewerPreferences(out, doc.handle);
-    return saveHandle(doc, out);
+    const pages = indices.map((i, k): [number, number] => [
+      m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, i),
+      m.EPDFDoc_GetPageObjectNumberByIndex(out, k),
+    ]);
+    return { bytes: saveHandle(doc, out), pages };
   } finally {
     m.FPDF_CloseDocument(out);
   }
@@ -333,9 +369,7 @@ export async function splitByRanges(
 ): Promise<Uint8Array[]> {
   const doc = await PdfDocument.open(bytes, password);
   try {
-    const out: Uint8Array[] = [];
-    for (const range of ranges) out.push(await extractPages(doc, range));
-    return out;
+    return await extractPageRanges(doc, ranges);
   } finally {
     doc.dispose();
   }

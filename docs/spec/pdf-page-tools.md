@@ -78,6 +78,27 @@ AcroForm field tree. It does not promise editable result fields. The dialog
 explains this boundary; the source retains its editable fields and exact bytes.
 Hidden and non-viewable fields do not become visible page content.
 
+## Form fields in extracted pages
+
+Extract and Split (`extractPageRanges`, also `pdf_pages_extract` and `pdf_pages_split`)
+copy pages into a new document with PDFium, which copies the widgets but not the
+fields they belong to (it skips every `/Parent`), so the new file had widgets with no
+`/AcroForm` and parents pointing at unrelated objects. The new file now gets the
+fields of its widgets: each widget's field and its parent fields are copied from the
+source with their names, values and actions, their `/Kids` listing only what the new
+file holds, and an `/AcroForm` with those fields and the source's `/DA`, `/DR`, `/Q` and
+`/NeedAppearances` (owner decision pending, 2026-12-17). A field whose widgets are on
+pages left out is not copied, so no other page's value travels with the extract. The
+field data is read from one decrypted copy of the source per call, so a split reads
+the source once. Page and catalog objects and other fields that a field's action refers to
+are not copied (an action that goes to a page, or a Reset button's list of fields, gets
+null there), and a signature field comes without its signature, which covered the
+source's bytes and would only show as invalid. A source whose structure cannot
+be rewritten gives the pages as before, without the form.
+
+- `PDF Extract keeps the form fields of the extracted pages fillable`
+- `PDF Split gives each part only the fields of its own pages`
+
 ## Dialog and operation lifetime
 
 - `PDF paper dialog submits every preset in portrait or landscape`
