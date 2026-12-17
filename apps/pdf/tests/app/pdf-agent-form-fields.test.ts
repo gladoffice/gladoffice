@@ -68,6 +68,25 @@ it('PDF agent creates form fields through the form commands and undoes the run',
   expect(fields(1)).toHaveLength(0);
 });
 
+it('PDF agent fills a multi-select list it created earlier in the same batch', async () => {
+  agent = await openAgent(await textPdf());
+  const [created, filled] = await send(agent, 'run', [
+    call('pdf_field_create', {
+      page: 1,
+      name: 'Colours',
+      type: 'list',
+      rect: rect(500),
+      options: ['Red', 'Green', 'Blue'],
+      multiSelect: true,
+    }),
+    call('pdf_fields_set', { page: 1, fieldIndex: 0, name: 'Colours', value: ['Red', 'Blue'] }),
+  ]);
+  expect(created).toMatchObject({ ok: true });
+  expect(filled).toMatchObject({ ok: true });
+  const [list] = await saved((doc) => readFields(doc, 0));
+  expect(list!.options?.filter((o) => o.selected).map((o) => o.label)).toEqual(['Red', 'Blue']);
+});
+
 it('PDF agent refuses field arguments that do not suit the field type', async () => {
   agent = await openAgent(await textPdf());
   const replies = await send(agent, 'run', [
