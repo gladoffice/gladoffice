@@ -4,7 +4,7 @@
 // along it follow with `sync` (timeline.ts). Elements without a stroke wipe from the start.
 import type { MotionKeyframe } from '../frame'
 import type { MotionEffect } from '../registry'
-import { pathPoints } from './path'
+import { pathFrames } from './path'
 import { r3, stroked } from './units'
 
 export const routeDraw: MotionEffect = {
@@ -23,11 +23,11 @@ export const routeDraw: MotionEffect = {
         ],
   parts: (ctx) => {
     if (!stroked(ctx) || !ctx.route) return {}
-    const points = pathPoints(ctx.route, 48)
-    const start = points[0]!
-    const n = points.length - 1
-    const follower: MotionKeyframe[] = points.map((pt, i) => ({
-      o: i / n,
+    const places = pathFrames(ctx.route, 48)
+    const start = places[0]!.p
+    const n = places.length - 1
+    const follower: MotionKeyframe[] = places.map(({ o, p: pt }) => ({
+      o,
       x: r3(pt.x - start.x),
       y: r3(pt.y - start.y),
     }))

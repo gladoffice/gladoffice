@@ -104,6 +104,39 @@ describe('draw-on before it starts', () => {
     expect(paints(String(first.strokeDasharray), String(first.strokeDashoffset), ROUND)).toBe(false)
   })
 
+  it('a dashed shape draws by pieces even as one piece', () => {
+    const route = Object.assign(createShape({ x: 0, y: 0, width: 400, height: 40 }), {
+      path: 'M0 50 L100 50',
+      fill: 'transparent',
+      stroke: '#0a5',
+      strokeWidth: 4,
+      strokeStyle: 'dashed' as const,
+    })
+    route.animation = { effect: 'draw-on', duration: 1000, delay: 0, trigger: 'auto', order: 0 }
+    const timeline = buildTimeline({ ...createPage(), elements: [route] }, CTX)
+    const parts = timeline.auto.find((s) => s.id === route.id)!.parts!
+    expect(parts.map((p) => p.part)).toContain('piece-0')
+    expect(parts.map((p) => p.part)).not.toContain('stroke')
+    expect(parts.find((p) => p.part === 'piece-0')!.len).toBe(400)
+    // the player draws the piece in the mask, never the dashed stroke itself (ShapeBody's
+    // markup: MotionParts.test.ts)
+    const root = document.createElement('div')
+    root.innerHTML =
+      `<div data-el-id="${route.id}"><svg><path data-shape-d d="M0 50L100 50" stroke="none"/>` +
+      '<defs><mask id="m"><path data-motion-part="piece-0" d="M0 50L100 50" stroke="#fff"/></mask></defs>' +
+      '<g mask="url(#m)"><path d="M0 50L100 50" stroke="#0a5" stroke-dasharray="8 6"/></g></svg></div>'
+    const player = artboardPlayer(root, timeline)
+    player.reset()
+    void player.playAuto()
+    const drawn = made
+      .filter((m) => m.keyframes.some((k) => k.strokeDasharray))
+      .map((m) => m.target.getAttribute('data-motion-part'))
+    player.cancel()
+    // (reset and play each start it)
+    expect(drawn.length).toBeGreaterThan(0)
+    expect(new Set(drawn)).toEqual(new Set(['piece-0']))
+  })
+
   it('a length measured short still shows no second dash before the start', () => {
     const line = Object.assign(createShape({ x: 0, y: 0, width: 200, height: 20 }), {
       stroke: '#0a5',

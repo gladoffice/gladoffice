@@ -344,7 +344,16 @@ outline of several pieces (subpaths) draws them one after another along their to
 length: the dash pattern starts again on each piece, so `ShapeBody` draws each piece of a
 drawn-on outline as its own path (`data-motion-part="piece-k"`, the outline itself keeping
 the fill) and compiling gives each its part, drawn while the whole stroke's draw passes
-over it (`pieceParts`). Lengths along a path leave out the jumps between pieces
+over it (`pieceParts`). **Dashed strokes** (2026-12-17): a shape whose outline has a dash
+pattern (`strokeStyle` dashed, dotted or dash-dot, or `strokeDash`) keeps it while it draws.
+It draws by pieces even when it is one piece (`dashedDraw`, utils/outline.ts): `ShapeBody`
+strokes the whole outline with its pattern under a mask of its pieces (white, solid, 2 px
+wider, the shape's caps and joins), and the pieces' draw dash is played in the mask, so the
+head reveals each dash where it lies at rest, in the player and the HTML export alike. The
+video compositor strokes the pieces' draw dash, then the patterned outline over them
+`source-in`, then the fill under (`stroke-draw.ts`). PowerPoint's Route draw and Draw on are
+wipes of the shape, which keep its dashes. Before, the draw's own dash replaced the pattern,
+so a dashed route drew solid and showed its dashes only once drawn. Lengths along a path leave out the jumps between pieces
 (`pathPoints`, as the browser's `getPointAtLength`; arcs, `A`, are followed along the
 ellipse, 9.36; smooth curves, `S` and `T`, mirror the last control point as SVG does, so a
 route written with them has its length on the page: video gaps, 2026-11-19), so a route's follower and synced nodes keep the same pace. A piece that
@@ -378,7 +387,11 @@ and writes them as params`.
 Acceptance: `draw-on at half its run draws half the line's length`, `draw-on from 0.2 to
 0.8 draws only that stretch`, `draw-on reverse and center draw from the end and from the
 middle`, `a ranged draw-on shows nothing before it starts`, `a ranged draw-on holds its
-stretch once drawn`, `the compositor strokes a ranged draw as the player does`.
+stretch once drawn`, `the compositor strokes a ranged draw as the player does`; Dashed
+strokes: `ShapeBody draws a dashed outline under a mask of its drawn pieces`
+(`components/canvas/MotionParts.test.ts`), `a dashed shape draws by pieces even as one
+piece` (`animation/draw-on.test.ts`), `the compositor reveals a dashed stroke's pattern
+through its drawn pieces` (`export/video/stroke-draw.test.ts`).
 
 **Sync.** A step with `sync` starts with the first step of the named element in the same
 group, plus its own delay; on a `route-draw` it starts when the head reaches the point of

@@ -169,14 +169,16 @@ function polylines(d: string): Point[][] {
   return lines
 }
 
-/** the path's length: its pieces' lengths, without the jumps between them */
-export function pathLength(d: string): number {
+function lineLength(line: readonly Point[]): number {
   let total = 0
-  for (const line of polylines(d))
-    for (let k = 1; k < line.length; k++)
-      total += Math.hypot(line[k]!.x - line[k - 1]!.x, line[k]!.y - line[k - 1]!.y)
+  for (let k = 1; k < line.length; k++)
+    total += Math.hypot(line[k]!.x - line[k - 1]!.x, line[k]!.y - line[k - 1]!.y)
   return total
 }
+
+/** the path's length: its pieces' lengths, without the jumps between them */
+export const pathLength = (d: string): number =>
+  polylines(d).reduce((sum, line) => sum + lineLength(line), 0)
 
 /**
  * `n + 1` points evenly spaced along the path's length (as the browser's
@@ -220,19 +222,46 @@ export function pathPoints(d: string, n = 32): Point[] {
   return out
 }
 
+/** a place along a path as a keyframe: its share of the run, and whether a piece starts there */
+type Placed = { o: number; p: Point; start?: true }
+
+/**
+ * `pathPoints` with each one's share of the length; where the path moves on to its next
+ * piece (a map route broken at the map's edge) the piece's end and the next one's start at
+ * the same share: a cut, which Web Animations and frameAt play with no frame between
+ * (editors/design-slide-tools.md, Motion paths)
+ */
+export function pathFrames(d: string, n: number): Placed[] {
+  const points = pathPoints(d, n)
+  const frames: Placed[] = points.map((p, i) => ({ o: i / (points.length - 1), p }))
+  const lines = polylines(d).filter((line) => line.length > 1)
+  const total = pathLength(d)
+  if (lines.length < 2 || !total) return frames
+  const cuts: Placed[] = []
+  let at = 0
+  for (let k = 1; k < lines.length; k++) {
+    at += lineLength(lines[k - 1]!)
+    const o = at / total
+    cuts.push({ o, p: lines[k - 1]!.at(-1)! }, { o, p: lines[k]![0]!, start: true })
+  }
+  // an even point on a cut may have rounded to either side of it
+  const kept = frames.filter((f) => cuts.every((c) => Math.abs(c.o - f.o) > 1e-9))
+  return [...kept, ...cuts].sort((a, b) => a.o - b.o)
+}
+
 const round = (n: number) => Math.round(n * 1000) / 1000
 
 /**
- * the heading at each point in degrees (from the point before to the point after; at the
- * ends the one neighbour), unwrapped so a loop turns on; a point that does not move keeps
- * the heading before it (docs/spec/motion/custom-motion-extras.md, 12.4)
+ * the heading at each place in degrees (from the place before to the one after, within its
+ * piece; at the ends the one neighbour), unwrapped so a loop turns on; a place that does not
+ * move keeps the heading before it (docs/spec/motion/custom-motion-extras.md, 12.4)
  */
-export function headings(points: readonly Point[]): number[] {
+function headings(places: readonly Placed[]): number[] {
   const out: number[] = []
   let last: number | undefined
-  points.forEach((_, i) => {
-    const a = points[Math.max(0, i - 1)]!
-    const b = points[Math.min(points.length - 1, i + 1)]!
+  places.forEach(({ p, start }, i) => {
+    const a = i > 0 && !start ? places[i - 1]!.p : p
+    const b = i < places.length - 1 && !places[i + 1]!.start ? places[i + 1]!.p : p
     const dx = b.x - a.x
     const dy = b.y - a.y
     if (Math.hypot(dx, dy) > 1e-9) {
@@ -252,12 +281,12 @@ export const path: MotionEffect = {
   curve: true,
   holds: true,
   keyframes: ({ path: d, at = { x: 0, y: 0 }, params }) => {
-    const points = pathPoints(d || 'M0 0')
+    const places = pathFrames(d || 'M0 0', 32)
     // `orient`: it turns along the path, less the way the drawing faces at rest (custom-motion-extras.md 12.4)
     const facing = typeof params.facing === 'number' ? params.facing : 0
-    const turn = params.orient === true ? headings(points) : null
-    return points.map((p, i) => ({
-      o: i / (points.length - 1),
+    const turn = params.orient === true ? headings(places) : null
+    return places.map(({ o, p }, i) => ({
+      o,
       x: round(at.x + p.x),
       y: round(at.y + p.y),
       ...(turn ? { rotate: round(turn[i]! - facing) } : {}),

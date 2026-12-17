@@ -166,6 +166,8 @@ export interface VectorShape {
   join: 'round' | 'bevel' | 'miter'
   /** the element's own opacity */
   alpha: number
+  /** a dashed outline: its route and its dash pattern, px, which the drawn strokes reveal */
+  dash?: { d: string; pattern: number[] }
   /** a stroke fading out at its end (utils/stroke-fade.ts): its route, length and share */
   fade?: { d: string; len: number; share: number }
   /** its glow (ElementNode: two drop shadows of half its size round the whole body) */

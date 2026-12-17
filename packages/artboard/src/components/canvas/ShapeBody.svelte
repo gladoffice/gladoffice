@@ -7,7 +7,13 @@
   import { PATTERN_CELL, patternPath } from '../../utils/patterns'
   import { shadowFilter } from './bridge'
   import { isPlainShadow, shadowMatrix } from '../../utils/shadow'
-  import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../../utils/outline'
+  import {
+    compoundBands,
+    dashedDraw,
+    strokeDash,
+    strokeLinecap,
+    strokeLinejoin,
+  } from '../../utils/outline'
   import { drawnGeometry, drawnSvg } from '../../utils/drawn'
   import { sketchFillSvg } from '../../utils/sketchFill'
   import { scalePath, splitSubpaths } from '../../utils/pathCommands'
@@ -107,6 +113,10 @@
       ? splitSubpaths(outline)
       : [],
   )
+  /** a dashed outline draws by its pieces too, in a mask over its dashes, so the draw keeps
+   * them (motion/build-foundation.md, Dashed strokes) */
+  const masked = $derived(pieces.length > 0 && dashedDraw(el))
+  const byPieces = $derived(pieces.length > 1 || masked)
   /** a stroke fading out at its end (utils/stroke-fade.ts): its share, and the stroked
    * outline in px with its length, masked in px as the drawn outline is */
   const fade = $derived(strokePaint !== 'none' && !drawn ? strokeFadeOf(el) : 0)
@@ -310,16 +320,52 @@
     d={geometry.d}
     fill={fillPaint}
     fill-rule={geometry.fillRule}
-    stroke={bands.length || geometry.line !== undefined || pieces.length > 1 || fade
-      ? 'none'
-      : strokePaint}
+    stroke={bands.length || geometry.line !== undefined || byPieces || fade ? 'none' : strokePaint}
     stroke-width={el.strokeWidth}
     stroke-dasharray={dash}
     vector-effect="non-scaling-stroke"
     stroke-linecap={strokeLinecap(el)}
     stroke-linejoin={strokeLinejoin(el)}
   />
-  {#if pieces.length > 1}
+  {#if masked}
+    <defs>
+      <!-- the pieces drawn solid and a little wider: the draw reveals the dashes as they lie -->
+      <mask
+        id="{gradientId}-draw"
+        maskUnits="userSpaceOnUse"
+        x="-10000"
+        y="-10000"
+        width="20100"
+        height="20100"
+      >
+        {#each pieces as d, k (k)}
+          <path
+            data-motion-part="piece-{k}"
+            {d}
+            fill="none"
+            stroke="#fff"
+            stroke-width={el.strokeWidth + 2}
+            vector-effect="non-scaling-stroke"
+            stroke-linecap={strokeLinecap(el)}
+            stroke-linejoin={strokeLinejoin(el)}
+          />
+        {/each}
+      </mask>
+    </defs>
+    <g mask="url(#{gradientId}-draw)">
+      <path
+        d={outline}
+        mask={fade ? `url(#${gradientId}-fade)` : undefined}
+        fill="none"
+        stroke={strokePaint}
+        stroke-width={el.strokeWidth}
+        stroke-dasharray={dash}
+        vector-effect="non-scaling-stroke"
+        stroke-linecap={strokeLinecap(el)}
+        stroke-linejoin={strokeLinejoin(el)}
+      />
+    </g>
+  {:else if pieces.length > 1}
     {#each pieces as d, k (k)}
       <path
         data-motion-part="piece-{k}"
@@ -327,7 +373,6 @@
         fill="none"
         stroke={strokePaint}
         stroke-width={el.strokeWidth}
-        stroke-dasharray={dash}
         vector-effect="non-scaling-stroke"
         stroke-linecap={strokeLinecap(el)}
         stroke-linejoin={strokeLinejoin(el)}
@@ -349,7 +394,7 @@
       preserveAspectRatio="none"
       clip-path="url(#{gradientId}-shader)"
     />
-    {#if strokePaint !== 'none' && geometry.line === undefined && !bands.length && pieces.length <= 1 && !fade}
+    {#if strokePaint !== 'none' && geometry.line === undefined && !bands.length && !byPieces && !fade}
       <path
         d={geometry.d}
         fill="none"
@@ -397,7 +442,7 @@
       </mask>
     </defs>
   {/if}
-  {#if (geometry.line !== undefined || fade) && !bands.length && !drawn && pieces.length <= 1}
+  {#if (geometry.line !== undefined || fade) && !bands.length && !drawn && !byPieces}
     <!-- a preset's own line, or a fading outline stroked apart from its fill -->
     <path
       d={outline}

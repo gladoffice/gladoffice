@@ -175,6 +175,42 @@ describe('the full map', () => {
     expect(part(map, 'Vehicle: Paris → Rome').animation!.params).toBeUndefined()
   })
 
+  it("a vehicle on a route broken at the map's edge jumps the gap, never over the map", () => {
+    const map = trip({
+      places: [
+        { name: 'Tokyo', lat: 35.7, lon: 139.7 },
+        { name: 'San Francisco', lat: 37.8, lon: -122.4 },
+      ],
+      routes: [{ from: 'Tokyo', to: 'San Francisco', vehicle: 'plane' }],
+    })
+    const route = part(map, 'Route: Tokyo → San Francisco') as ShapeElement
+    expect(route.path!.match(/M/g)).toHaveLength(2)
+    const plane = part(map, 'Vehicle: Tokyo → San Francisco')
+    const tokyo = part(map, 'Marker: Tokyo')
+    const sf = part(map, 'Marker: San Francisco')
+    const centre = (el: CanvasElement) => el.x + el.width / 2
+    const doc = createDocument({ width: 1000, height: 500 })
+    doc.pages[0]!.elements = [map]
+    const timeline = buildTimeline(doc.pages[0]!)
+    let east = 0
+    let west = 0
+    // every 4 ms of the run, finer than any output samples it
+    for (let t = 0; t <= 20000; t += 4) {
+      const st = sampleTimeline(timeline, t).get(plane.id)!
+      if (!st.visible || st.opacity === 0) continue
+      const x = centre(plane) + (st.x ?? 0)
+      // on Tokyo's piece (to the map's right edge) or San Francisco's (from the left edge)
+      if (x >= centre(tokyo) - 2) east++
+      else if (x <= centre(sf) + 2) west++
+      else expect.unreachable(`the plane is over the map at x ${x}, ${t} ms`)
+      // turned as its own piece runs, eastwards on both (it faces -45°)
+      const heading = (((st.rotate ?? 0) - 45 + 540) % 360) - 180
+      expect(Math.abs(heading), `heading at ${t} ms`).toBeLessThan(80)
+    }
+    expect(east).toBeGreaterThan(10)
+    expect(west).toBeGreaterThan(10)
+  })
+
   it('markers, labels, arrows and vehicles keep their size on screen while the camera zooms', () => {
     const map = trip({
       routes: [{ from: 'Paris', to: 'Rome', vehicle: 'plane', arrow: true }],

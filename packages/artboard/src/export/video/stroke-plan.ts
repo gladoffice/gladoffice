@@ -9,7 +9,13 @@ import { shapeGeometry } from '../../data/shapes'
 import { effectsOf } from '../../animation/effects'
 import { groundFillOf, hasParts, strokeRoute } from '../../animation/parts'
 import { pathLength } from '../../animation/effects/path'
-import { compoundBands, strokeLinecap, strokeLinejoin } from '../../utils/outline'
+import {
+  compoundBands,
+  dashedDraw,
+  strokeDash,
+  strokeLinecap,
+  strokeLinejoin,
+} from '../../utils/outline'
 import { scalePath, splitSubpaths } from '../../utils/pathCommands'
 import { strokeFadeOf } from '../../utils/stroke-fade'
 import type { VectorShape } from './scene'
@@ -128,6 +134,7 @@ export function vectorOf(el: VectorElement, s: Step): VectorShape {
     if (geometry!.fillRule) out.fillRule = geometry!.fillRule
     const fade = strokeFadeOf(el)
     if (fade) out.fade = { d: route, len: pathLength(route), share: fade }
+    if (dashedDraw(el)) out.dash = { d: route, pattern: strokeDash(el)!.split(' ').map(Number) }
   }
   const stroke = el.stroke ?? '#000'
   if (el.strokeWidth > 0 && !NONE.test(stroke)) out.stroke = stroke
