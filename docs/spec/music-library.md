@@ -369,6 +369,18 @@ owner request 2026-12-16) and replace them in the shard through the same `--add`
 is the timing its template is cut to: every bar keeps its meter and tempo, so the bar starts and
 the length stay the same, and each scene cut and each restart of the template's music clip lands
 on an accent or a section start. Only the notes are new.
+Ten more Astra pieces, chosen as likely weak and likely heard from the same structure scan (each
+ranked within its style, weighed by how common its style and uses are and whether a template
+uses it, at most two per style), were composed again by Fable 5.2 (author "Claude Fable 5.2
+medium", one job each, `fable-<id>`, owner request 2026-12-17) and replace them through the same
+`--add`: eight GPT 6.3 Astra max pieces of the main catalogue, `lofi-01` "Rain in Graphite",
+`documentary-11` "Margin of Proof", `upbeat-pop-01` "Peel the Corner",
+`presentation-underscore-11` "Cursor at Rest", `warm-acoustic-14` "The Cedar Keepsake",
+`solo-keys-01` "Paper Lantern Lake Encore", `ambient-04` "Reed and Ruler" and `cinematic-06`
+"Amber Correspondence", and two GPT 6.2 Astra xhigh video scores, `video-score-120` "Outside and
+Inside" and `video-score-069` "One Street, Many Pages". Every metadata field is kept; the two
+video scores and `documentary-11`, which a film template is cut to, also keep their timing
+skeleton and an accent or a section start on every cut. Only the notes are new.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
