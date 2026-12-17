@@ -130,7 +130,8 @@ deleted <n>                          how many rows it deleted
 refs after <id>|start                a save that wrote positional references into the sheet,
 cell <sid> <rowid> <col>             against the sheet's layout <id> (the move mark that was
 name <scope> <name>                  current; `start` before any)
-line <sid> <first 60 characters>     a merged range or `#x` line of the sheet
+line <sid> <first 60 characters>     a merged range or `#x` line of the sheet, or a chart's
+                                     series formula (`<part> <formula>`, sid: the target)
 ```
 
 The writer (with `previous`):
@@ -141,7 +142,8 @@ The writer (with `previous`):
   when none).
 - A save that adds or changes a formula with a positional reference into S (a reference to S
   from another sheet, or on S a row reference that is not `@`-relative), a merged range or
-  `#x` line of S, or a defined name pointing into S, writes one `refs` mark against S's
+  `#x` line of S, a defined name pointing into S, or a chart series formula (`<c:f>` in a
+  carried `charts/` part) pointing into S, writes one `refs` mark against S's
   current move mark, folding in (and removing) the `refs` marks of S with the same `after`. **When
   the same save moves S**, the `refs` mark is written against the `move` mark the save just wrote
   (2026-11-25, from the format review): the formulas it rewrote for the move are right in its own
@@ -159,6 +161,16 @@ The writer (with `previous`):
 - a `refs` mark whose `after` is not S's single current move mark → `review` issue "written
   against an older row layout of _S_", naming each cell (`Summary!B2`), name or line (after a
   merge of two moves of S, every cell either save wrote into it);
+- a formula, defined name or chart series formula that names a sheet the workbook does not
+  have (`=Orders!D9` added on one branch while the other renamed or removed Orders; an
+  external `[1]Orders!` reference is not one) → `missing-sheet` review issue naming each
+  cell, name or chart part. It needs no mark: it stays until the reference is fixed, and
+  `reviewed` does not clear it (2026-12-17);
+- an internal relationship, of a sheet (`#rel`) or of a carried part (`parts/…/_rels/`),
+  whose target is neither a part, a medium nor a sheet of the workbook (one branch removed a
+  picture's last use and its medium, the other drew it again) → `dangling-ref` review issue
+  naming the source part, the target and the sheet that holds it; the xlsx would carry a
+  broken relationship. Same lifetime as `missing-sheet` (2026-12-17);
 - plus every structural reason a file is refused or repaired (as `checkGladdoc`): the
   mimetype, `workbook.json`'s fields and schema, conflict markers (file and line), the `.gst`
   grammar, duplicate row ids (repaired on read: a warning), a style name without a file, a
@@ -228,7 +240,11 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
   and the status line until the next message, as the cut CSV's notice); no extra
   controls. Saving the workbook marks them as reviewed (the editor's save passes
   `reviewed: true`; a recovery copy passes `false`, so a restored copy still shows the
-  notice). UI strings English first, translated later.
+  notice). UI strings English first, translated later. `missing-sheet` and `dangling-ref`
+  have no marks to collapse: they name their cells, names, chart parts or sheet (a
+  relationship of a workbook-level part names its target part) in the same notice, and come
+  back on the next open until the reference itself is fixed (2026-12-17; the notice's wording
+  is unchanged).
 - **A file of a newer minor** (2026-11-25; the shared rule above) opens: the editor shows the
   notice "This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a
   copy." (`appGladsheetNewer`, before the review notice when both apply) and tells the shell
@@ -334,7 +350,12 @@ other branch moved is a review issue`, `a formula on its own row only (A@) write
 deleted defined name leaves no trace in the marks`. Its leftovers
 (`tests/carried-styles.test.ts`, 2026-12-17): `a raw sheet keeps the formats its cells, rows and
 columns name`, `a pivot table's custom number format keeps its id and its code`, `a new cell
-format does not take an id a pivot table holds`.
+format does not take an id a pivot table holds`. The merge-check leftovers
+(`tests/merge-check.test.ts`, 2026-12-17): `a formula added against a sheet the other branch
+renamed is a review issue naming it`, `an external reference, a #REF! name and a sheet that is
+there raise no missing-sheet issue`, `a chart series added against rows the other branch moved
+is a review issue naming the chart`, `a relationship whose target a merge dropped is a review
+issue`, `no repo sample has a missing-sheet or dangling-ref issue`.
 In `packages/cli/tests/gladsheet-merge.test.ts` (real CLI edits through the engine, a
 temporary repository, skipped without `git`):
 `git merge of two branches merges cleanly where the proof of concept merged, every clean merge reopens valid, and every silent corruption is a review issue`

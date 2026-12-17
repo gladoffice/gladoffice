@@ -273,7 +273,9 @@ their place (a tracked move's range end, like a bookmark's end, names its start 
 - a **comment id**, derived from the comment's author and time; a **note id**, from its
   text. A writer that saves over an earlier version keeps the id of each note whose text
   that version had, and gives a new note a random id, so two branches that each add the
-  same "Ibid." add two notes. The note separators keep their integer ids (`xid`), and so
+  same "Ibid." add two notes. A note whose text changed keeps its id when it is the only
+  changed note between the same two unchanged ones, in the order the text refers to them
+  (as an edit of one note is). The note separators keep their integer ids (`xid`), and so
   does a comment whose `xid` no other comment has;
 - bookmarks by name, relationships by their short type and target (`@image:media/….png`,
   `@hyperlink!https://…`), media by hash.

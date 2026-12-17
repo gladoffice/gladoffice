@@ -10,8 +10,9 @@
  * to), `media` (bytes that do not match the name), `xml`; warnings `duplicate-id` and
  * `sheet-order` (repaired on read), `newer-minor` (a minor newer than this reader's: unknown
  * fields are ignored and the file is read-only) and `unknown-entry` (an entry that is not part of
- * the workbook: a save leaves it out); review `rows-moved` and `stale-refs`
- * (layout marks).
+ * the workbook: a save leaves it out); review `rows-moved` and `stale-refs` (layout marks),
+ * `missing-sheet` (a reference to a sheet the workbook does not have) and `dangling-ref` (a
+ * relationship whose target is gone).
  */
 export const GLADSHEET_ISSUE_CODES = [
   'not-gladsheet',
@@ -30,6 +31,8 @@ export const GLADSHEET_ISSUE_CODES = [
   'unknown-entry',
   'rows-moved',
   'stale-refs',
+  'missing-sheet',
+  'dangling-ref',
 ] as const
 export type GladsheetErrorCode = (typeof GLADSHEET_ISSUE_CODES)[number]
 

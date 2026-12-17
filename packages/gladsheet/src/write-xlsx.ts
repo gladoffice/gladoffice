@@ -63,6 +63,32 @@ const escAttr = (s: string) =>
   escText(s).replace(/"/g, '&quot;').replace(/\n/g, '&#10;').replace(/\t/g, '&#9;')
 const compact = (text: string, where: string) => XML_DECL + serializeXml(parseXml(text, where))
 
+/**
+ * The sheets' part names in the xlsx: allocated in sheet order (`worksheets/sheet1.xml` …), but
+ * a part name of another pattern that a sheet file keeps.
+ */
+export function sheetPartNames(wb: Workbook): string[] {
+  const wbDir = wb.workbookPart.includes('/')
+    ? wb.workbookPart.slice(0, wb.workbookPart.lastIndexOf('/'))
+    : ''
+  const inWb = (p: string) => (wbDir ? wbDir + '/' + p : p)
+  const taken = new Set<string>([...wb.parts.keys(), ...wb.binary.keys()])
+  const own = wb.sheets.map((sh) =>
+    sh.part && /\.xml$/.test(sh.part) && !taken.has(sh.part) ? sh.part : undefined,
+  )
+  for (const p of own) if (p) taken.add(p)
+  const free = new Map<string, number>()
+  return wb.sheets.map((sh, i) => {
+    if (own[i] && own.indexOf(own[i]) === i) return own[i]!
+    const dir = `${SHEET_DIRS[shortOf(sh.relType ?? 'worksheet')] ?? 'worksheets'}/sheet`
+    let n = free.get(dir) ?? 1
+    while (taken.has(inWb(`${dir}${n}.xml`))) n++
+    free.set(dir, n + 1)
+    taken.add(inWb(`${dir}${n}.xml`))
+    return inWb(`${dir}${n}.xml`)
+  })
+}
+
 export function buildXlsx(wb: Workbook): Uint8Array {
   const wbPart = wb.workbookPart
   const wbDir = wbPart.includes('/') ? wbPart.slice(0, wbPart.lastIndexOf('/')) : ''
@@ -121,23 +147,7 @@ export function buildXlsx(wb: Workbook): Uint8Array {
     if (i === undefined) sstIdx.set(xml, (i = sst.push(xml) - 1))
     return i
   }
-  // sheet part names: allocated here in sheet order (`worksheets/sheet1.xml` …), but a part
-  // name of another pattern that a sheet file keeps
-  const taken = new Set<string>([...wb.parts.keys(), ...wb.binary.keys()])
-  const own = wb.sheets.map((sh) =>
-    sh.part && /\.xml$/.test(sh.part) && !taken.has(sh.part) ? sh.part : undefined,
-  )
-  for (const p of own) if (p) taken.add(p)
-  const free = new Map<string, number>()
-  const sheetParts = wb.sheets.map((sh, i) => {
-    if (own[i] && own.indexOf(own[i]) === i) return own[i]!
-    const dir = `${SHEET_DIRS[shortOf(sh.relType ?? 'worksheet')] ?? 'worksheets'}/sheet`
-    let n = free.get(dir) ?? 1
-    while (taken.has(inWb(`${dir}${n}.xml`))) n++
-    free.set(dir, n + 1)
-    taken.add(inWb(`${dir}${n}.xml`))
-    return inWb(`${dir}${n}.xml`)
-  })
+  const sheetParts = sheetPartNames(wb)
   wb.sheets.forEach((sh, i) => {
     const pn = sheetParts[i]!
     if (sh.raw !== undefined)

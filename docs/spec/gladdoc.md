@@ -194,7 +194,8 @@ function. ZIP through `fflate` with the limits of `@gladoffice/zip-gate` for unt
   decoding finds (a namespace prefix nothing declares, a relationship type nobody defined) is an
   error here too and **a file that checks decodes**. A comment, footnote or endnote reference
   whose file is gone (a merge kept the reference and took the note away) is a `dangling-ref`
-  warning with the file and line that name it, never an error: Word files carry orphan comment
+  warning with the file and line of its reference atom (`⟦fn:id⟧`, never a line that only
+  mentions the id), never an error: Word files carry orphan comment
   ranges, which a refusal would refuse too. `hasNewerMinor(files)` says whether the file
   is of a newer minor (read-only).
 - `gladdocSchema(id)` (`schema.ts`, from the tables in `fields.ts`) — the JSON Schema of
@@ -715,7 +716,9 @@ picture no relationship names (a removed watermark) is not kept`, `a tracked mov
 range start paired with its end`, `a comment resolved with w15:done="true" stays resolved`. Its
 leftovers (`tests/merge-identity.test.ts`, 2026-12-17): `two branches that each add an identical
 note add two notes`, `a saved note keeps its id on the next save, and two importers still agree`,
-`a footnote reference whose note is gone is a warning with its line`, `a comment range whose
+`a footnote reference whose note is gone is a warning with its line`, `the warning's line is the
+reference's, not an earlier line that mentions the id`, `a note whose text is edited keeps its
+id`, `a note deleted and another added elsewhere do not share an id`, `a comment range whose
 comment is gone is a warning`, `names each comment by its last paragraph after a round trip and a
 save` (commentsIds.xml). In `packages/cli/tests/gladdoc-merge.test.ts`, because
 the edits go through the CLI's real Docs engine save path:

@@ -3,12 +3,13 @@
 // marks/<sid>/<id>.txt that record when a save moved the rows of a sheet (`move`) or wrote
 // references into it by row number (`refs`, against the sheet's move mark of the time). Two
 // branches add different files, so git never conflicts on them; the check reads them.
-import { CONFLICT_LINE, dec, enc } from '@gladoffice/gladformat'
+import { CONFLICT_LINE, dec, enc, textOf, walk, type XEl } from '@gladoffice/gladformat'
 import { colLetters, quoteSheet } from './a1'
 import { GladsheetError } from './errors'
 import { pointsInto, refersToRows } from './formula'
 import { ID, freshId } from './ids'
 import { isRow, rowsOf, type Sheet, type Workbook } from './model'
+import { parseXml } from './xml'
 import type { GladsheetFiles } from './index'
 
 interface Mark {
@@ -255,6 +256,14 @@ export function writeMarks(
     for (const s of targets)
       if (pointsInto(n.ref, s.name)) refOf(s.id).names.push([n.scope ?? '*', n.name])
   }
+  // a chart's series live in a carried part, outside every sheet: its line is under the target
+  const wasCharts = new Set(chartFormulas(prev).map((c) => c.join(' ')))
+  const charts = chartFormulas(wb)
+  for (const [part, f] of charts) {
+    const line = `${part} ${f}`
+    if (wasCharts.has(line)) continue
+    for (const s of targets) if (pointsInto(f, s.name)) refOf(s.id).lines.push([s.id, line])
+  }
   for (const [sid, m] of refs) {
     const ms = marks.get(sid) ?? []
     if (flagged(ms)) {
@@ -269,7 +278,7 @@ export function writeMarks(
     }
     marks.set(sid, [...ms.filter((x) => !same.includes(x)), m])
   }
-  const live = liveRefs(wb)
+  const live = liveRefs(wb, charts)
   for (const [sid, ms] of marks)
     for (let m of ms) {
       // what the workbook no longer has is nothing to review, and its text (a deleted name,
@@ -290,14 +299,36 @@ export function writeMarks(
     }
 }
 
+const CHART_PART = /(^|\/)charts\/[^/]+\.xml$/
+
+/** The series formulas (`<c:f>`) of the carried chart parts, with their part. */
+export function chartFormulas(wb: Workbook): [part: string, formula: string][] {
+  const out: [string, string][] = []
+  for (const [p, xml] of wb.parts) {
+    if (!CHART_PART.test(p)) continue
+    let root: XEl
+    try {
+      root = parseXml(xml, p)
+    } catch {
+      continue
+    }
+    walk(root, (e) => {
+      if (/(^|:)f$/.test(e.name)) out.push([p, textOf(e)])
+    })
+  }
+  return out
+}
+
 /** The rows, names and positional lines of a workbook, as marks name them. */
-function liveRefs(wb: Workbook) {
+function liveRefs(wb: Workbook, chartLines: [string, string][]) {
   const rows = new Set<string>()
   const lines = new Set<string>()
   for (const sh of wb.sheets) {
     for (const r of rowsOf(sh)) if (isRow(r)) rows.add(`${sh.id} ${r.id}`)
     for (const l of [...positionalLines(sh), ...xLines(sh)]) lines.add(`${sh.id} ${l.slice(0, 60)}`)
   }
+  const charts = chartLines.map((c) => c.join(' ').slice(0, 60))
+  for (const sh of wb.sheets) for (const l of charts) lines.add(`${sh.id} ${l}`)
   const names = new Set(wb.names.map((n) => `${n.scope ?? '*'} ${n.name}`))
   return { rows, names, lines }
 }

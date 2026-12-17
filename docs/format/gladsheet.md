@@ -453,12 +453,13 @@ different files and git never conflicts on them.
 | `refs after <id>` | a save that wrote references into the sheet by row number, against the sheet's move mark of the time (`start`: none) |
 | `cell <sid> <rowid> <column>` | a formula it wrote, by sheet, row and column |
 | `name <scope> <name>` | a defined name it wrote |
-| `line <sid> <text>` | a merged range or `#x` line it wrote (the first 60 characters) |
+| `line <sid> <text>` | a merged range or `#x` line it wrote (the first 60 characters); or a chart series formula it wrote, as `<part> <formula>` under the sheet it points into |
 
 A save (with the files it replaces) that changes the row number of any row that survives
 (appending below the last row is not a move) removes the sheet's marks and writes one `move`
 mark that names the move mark it replaces. A save that writes a positional reference into a
-sheet (a formula it adds or changes, a merged range or `#x` line, a defined name) writes one
+sheet (a formula it adds or changes, a merged range or `#x` line, a defined name, a chart
+series formula `<c:f>` in a `charts/` part) writes one
 `refs` mark for that sheet: against the sheet's current move mark, folding in the `refs` marks
 with the same `after`, or, when the same save moved the sheet, against the `move` mark it just
 wrote. A save of values only writes no mark; a first import writes none. Every save drops
@@ -475,6 +476,13 @@ branches that both moved the sheet, that is every cell either save wrote into it
 names the exact formulas that may be a row off and not only the sheet. Marks the check reports
 are kept by later saves until a save is told the person reviewed them; then they collapse into
 one fresh `move after start`.
+
+Two more findings need no marks. A formula, defined name or chart series formula that names a
+sheet the workbook does not have (one branch added `=Orders!D9` while the other renamed or
+removed Orders) is a `missing-sheet` review issue naming each cell, name or chart part. An
+internal relationship, of a sheet or of a carried part, whose target is no part, medium or
+sheet of the workbook (a merge kept a drawing and dropped its picture) is a `dangling-ref`
+review issue naming the part and the target. Both stay until the reference is fixed.
 
 A hand edit writes no marks, so the check cannot see the merge of a hand edit that moves rows.
 
@@ -615,6 +623,8 @@ calculate needs the values.
   | `unknown-entry` | warning | an entry that is not part of the workbook (a note put in the folder, a file the table above does not name): never read; a folder save keeps it in place, a ZIP save leaves it out |
   | `rows-moved` | review | both branches moved rows of a sheet |
   | `stale-refs` | review | references written against an older row layout |
+  | `missing-sheet` | review | a formula, defined name or chart series that names a sheet the workbook does not have |
+  | `dangling-ref` | review | a relationship whose target is no part, medium or sheet of the workbook |
 
   `gladsheetToXlsx` refuses a file with an error. A file of a newer `schema` is not checked:
   `checkGladsheet` and `gladsheetToXlsx` throw the `newer_format` error every GladOffice format

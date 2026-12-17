@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // docx -> .gladdoc entries (docs/format/gladdoc.md).
-import { decodeBlock, newStats, encodeBlock, type Cx, type Headings, type Stats } from './blocks'
+import {
+  decodeBlock,
+  newCx,
+  newStats,
+  encodeBlock,
+  type Cx,
+  type Headings,
+  type Stats,
+} from './blocks'
 import { lfEntries, stableJson } from '@gladoffice/gladformat'
 import type { Metadata } from '@gladoffice/gladformat/metadata'
 import { liftCoreInfo } from '@gladoffice/ooxml-repair/doc-info-lift'
@@ -29,7 +37,7 @@ import {
 import { dec, enc, packagePart, sha256, shortOf } from './opc'
 import { rawNamed } from './refs'
 import { reconcile } from './reconcile'
-import { noteKey, plainKey } from './symbolic'
+import { noteKey, plainKey, type NotePool } from './symbolic'
 import { attr, el, kidsEl, parseXml, prettyXml, type XEl } from './xml'
 import type { GladdocFiles } from './index'
 
@@ -109,38 +117,33 @@ function previousOf(files: GladdocFiles | undefined) {
     }
   }
   walk(blocks('text/document.gdt') ?? [])
-  return { doc, numbering, blocks, numUse, notes: files && notePoolOf(files, text) }
+  return { doc, numbering, blocks, numUse, notes: files && notePoolOf(files, text, doc) }
 }
 
 /**
- * The previous version's notes by `noteKey` (their text as decoded), each key's ids in the
- * order the body first names them, so identical notes keep their places across saves.
+ * The previous version's notes, each with its `noteKey` (its text as decoded), in the order the
+ * body refers to them, so identical notes keep their places across saves and an edited one its
+ * place between the others.
  */
 function notePoolOf(
   files: GladdocFiles,
   text: (n: string) => string | undefined,
-): Map<string, string[]> {
+  doc: GladdocDocument | undefined,
+): NotePool {
   const raw = RawStore.of(files)
   const body = text('text/document.gdt') ?? ''
-  const at = (id: string) => {
-    const i = body.indexOf(id)
-    return i < 0 ? Infinity : i
-  }
-  const pool = new Map<string, string[]>()
-  for (const [dir, tag] of [
-    ['footnotes', 'w:footnote'],
-    ['endnotes', 'w:endnote'],
+  const pool: NotePool = []
+  for (const [dir, tag, atom] of [
+    ['footnotes', 'w:footnote', 'fn'],
+    ['endnotes', 'w:endnote', 'en'],
   ] as const) {
-    const cx: Cx = {
-      raw,
-      wrap: true,
-      part: dir,
-      used: new Set(),
-      stats: newStats(),
-      headings: { idToLevel: new Map(), levelToId: new Map() },
-      paraIds: false,
-      log: [],
+    const at = (id: string) => {
+      const i = body.indexOf(`⟦${atom}:${id}⟧`)
+      return i < 0 ? Infinity : i
     }
+    const { part } = SET_PARTS[dir]!
+    const root = doc?.parts.find((m) => m.part === part)?.root ?? { attrs: [] }
+    const cx = newCx(raw, part, root, headingsOf(undefined), doc?.wrap ?? true)
     const found: [at: number, id: string, key: string][] = []
     for (const [f, v] of files) {
       if (!f.startsWith(dir + '/') || !f.endsWith('.gdt')) continue
@@ -165,7 +168,7 @@ function notePoolOf(
       }
     }
     found.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1))
-    for (const [, id, key] of found) pool.set(key, [...(pool.get(key) ?? []), id])
+    for (const [, id, key] of found) pool.push([id, key])
   }
   return pool
 }
@@ -222,15 +225,8 @@ function encodeWithStats(
   for (const n of names) {
     const root = parts.get(n)!
     const mk = (part: string): Cx => ({
-      raw,
-      wrap,
-      part,
-      used: new Set(),
-      stats,
-      headings,
-      paraIds: root.attrs.some(([k]) => k === 'xmlns:w14'),
+      ...newCx(raw, part, root, headings, wrap, stats),
       derivedIds: root.name in SET_ROOTS,
-      log: [],
     })
     if (n === 'word/commentsExtended.xml' && cex) {
       metas.push({

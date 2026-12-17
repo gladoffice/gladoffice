@@ -49,6 +49,25 @@ export interface Cx {
   log: string[]
 }
 
+/** The context of one part, as the encoder and the decoder both make it. */
+export const newCx = (
+  raw: RawStore,
+  part: string,
+  root: { attrs: [string, string][] },
+  headings: Headings,
+  wrap: boolean,
+  stats = newStats(),
+): Cx => ({
+  raw,
+  wrap,
+  part,
+  used: new Set(),
+  stats,
+  headings,
+  paraIds: root.attrs.some(([k]) => k === 'xmlns:w14'),
+  log: [],
+})
+
 function take(cx: Cx, id: string) {
   cx.used.add(id)
   cx.log.push(id)
