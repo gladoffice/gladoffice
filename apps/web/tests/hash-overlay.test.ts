@@ -16,6 +16,7 @@ it('closing onto the tab it was opened over goes Back and resolves once Back lan
   const back = vi.spyOn(history, 'back').mockImplementation(() => {
     history.replaceState(null, '', '#/blank')
     dispatchEvent(new PopStateEvent('popstate'))
+    dispatchEvent(new HashChangeEvent('hashchange'))
   })
   let done = false
   const closing = overlay.closedOn('#/blank').then(() => (done = true))

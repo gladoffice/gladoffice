@@ -100,6 +100,27 @@ else {
   if (plainAddress !== undefined) history.replaceState(history.state, '', plainAddress)
   // saved as a choice in the language menu is (blocked storage still uses it for this visit)
   if (deepLink.lang) storeLanguage(deepLink.lang)
+  // An outside AI's messages and the local agents (docs/spec/browser-bridge.md, Hop D): in a
+  // browser the page listens before anything awaits, since the extension's content script says
+  // `ext_ready` once, at document_idle; the bridge loads on the first message, once the shell
+  // is up. The desktop app listens below; the mobile app has no bridge (docs/spec/mobile.md).
+  let shellUp = () => {}
+  const shellStarted = new Promise<void>((resolve) => (shellUp = resolve))
+  if (!platform.app)
+    listenForBridge(window, () =>
+      shellStarted
+        .then(() => import('./lib/page-bridge.svelte'))
+        .then((bridge) => bridge.loadWindowBridge()),
+    )
+  // Strings load before anything renders; English needs no extra request.
+  const [language] = await Promise.all([
+    setLanguage(deepLink.lang ?? resolveLanguage()),
+    platform.keychain ? undefined : migrateStoredAiConfiguration(platform.settings),
+  ])
+  // The address is read only now, in the task that mounts the shell (whose hashchange listener
+  // follows every later change): one changed while the strings loaded had no listener and was
+  // lost, the shell opening the address it had left (shell.md, Session recovery).
+
   // an old library new-link is its library's address (docs/spec/libraries.md, 1)
   const startupLibraryLink = libraryLinkAddress(location.hash)
   if (startupLibraryLink) history.replaceState(history.state, '', startupLibraryLink)
@@ -123,23 +144,6 @@ else {
   // a new link makes a document once the session is back (shell.md, New links)
   // a deep link's template wins over a new link's kind: one document, never two
   const startupNew = deepLink.template || deepLink.format ? undefined : newRoute(startupRoute)
-  // An outside AI's messages and the local agents (docs/spec/browser-bridge.md, Hop D): in a
-  // browser the page listens before anything awaits, since the extension's content script says
-  // `ext_ready` once, at document_idle; the bridge loads on the first message, once the shell
-  // is up. The desktop app listens below; the mobile app has no bridge (docs/spec/mobile.md).
-  let shellUp = () => {}
-  const shellStarted = new Promise<void>((resolve) => (shellUp = resolve))
-  if (!platform.app)
-    listenForBridge(window, () =>
-      shellStarted
-        .then(() => import('./lib/page-bridge.svelte'))
-        .then((bridge) => bridge.loadWindowBridge()),
-    )
-  // Strings load before anything renders; English needs no extra request.
-  const [language] = await Promise.all([
-    setLanguage(deepLink.lang ?? resolveLanguage()),
-    platform.keychain ? undefined : migrateStoredAiConfiguration(platform.settings),
-  ])
   applyDocumentLanguage(language)
   // the icons' hover motion plays only at full motion (shell.md, Icon hover motion)
   followMotionLevel()

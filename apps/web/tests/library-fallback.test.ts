@@ -71,6 +71,7 @@ it('a refusal that comes while the library’s Back is under way is decided wher
     land = () => {
       history.replaceState(null, '', '#/doc')
       dispatchEvent(new PopStateEvent('popstate'))
+      dispatchEvent(new HashChangeEvent('hashchange'))
     }
   })
   const { historyBack } = await import('../src/lib/history-queue')

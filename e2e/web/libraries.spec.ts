@@ -176,8 +176,9 @@ test('a template used from a blank tab takes its place and its history entry', a
   await expect(gallery(page)).toBeHidden()
   // one tab, the template's, in the blank tab's place
   await expect(page.locator('.tab')).toHaveCount(1)
-  const used = page.url()
-  expect(used).not.toBe(blank)
+  // the gallery hides as its Back lands on the blank tab's entry; the template's tab takes it next
+  await expect(page).not.toHaveURL(blank)
+  await expect(page).toHaveURL(/#\/(?!home$|templates)[\w-]+$/)
   // Back never reopens the gallery or shows the closed tab's address
   await page.goBack()
   await expect(gallery(page)).toBeHidden()

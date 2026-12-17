@@ -3189,6 +3189,11 @@ and comes back clean`.
     `a Home button navigation during session recovery stays on Home`,
     `session recovery follows the startup route or saved active tab without navigation`
     (`apps/web/tests/workspace-recovery.test.ts`).
+  - The startup route is the address as the shell mounts, read in the same task, not as the
+    page's script starts: an address changed while the interface strings load (a link
+    followed, `#/templates` typed) is the one that opens, never lost before the shell listens
+    for hash changes (`the style card chooses from the keyboard`,
+    `e2e/web/style-picker.spec.ts`, which goes to `/#/templates` right after `/`).
   - A background capture the editor declines or cancels (it is busy, or edits keep
     landing) is retried later and never shown as an error. Test: `a background
 capture the editor cancels is not reported as a recovery failure`.
