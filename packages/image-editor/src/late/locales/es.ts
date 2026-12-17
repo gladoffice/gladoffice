@@ -22,6 +22,8 @@ export default {
   ocrFailed: 'No se pudo reconocer el texto. Comprueba la conexión y vuelve a intentarlo.',
   ocrCopied: 'Copiado',
   ocrAddLayers: 'Añadir como capas de texto',
+  ocrTooManyLayers:
+    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
   smartFill: 'Inteligente',
   aiFillHint:
     'Borra un objeto o una mancha con un modelo de IA. Se descarga al usarlo por primera vez (unos 14 MB).',

@@ -21,6 +21,8 @@ export default {
   ocrFailed: '无法识别文字。请检查网络连接后重试。',
   ocrCopied: '已复制',
   ocrAddLayers: '添加为文字图层',
+  ocrTooManyLayers:
+    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
   smartFill: '智能',
   aiFillHint: '用AI模型去除物体或瑕疵。首次使用时会下载模型（约14 MB）。',
   aiFillHintInApp: '用AI模型去除物体或瑕疵。',

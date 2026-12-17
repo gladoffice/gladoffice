@@ -22,6 +22,8 @@ export default {
   ocrFailed: 'Không thể nhận dạng văn bản. Kiểm tra kết nối rồi thử lại.',
   ocrCopied: 'Đã sao chép',
   ocrAddLayers: 'Thêm dưới dạng lớp văn bản',
+  ocrTooManyLayers:
+    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
   smartFill: 'Thông minh',
   aiFillHint:
     'Xóa vật thể hoặc khuyết điểm bằng mô hình AI. Mô hình được tải xuống ở lần dùng đầu tiên (khoảng 14 MB).',

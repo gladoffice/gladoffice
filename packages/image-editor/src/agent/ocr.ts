@@ -6,13 +6,12 @@ import { OCR_LANGUAGE_CODES } from '@gladoffice/i18n/ocr-languages'
 import type { OcrPass } from '@gladoffice/ocr'
 import type { PictureDoc } from '../doc'
 import { ocrArea } from '../ocr/area'
-import { lineSpec, linesOf, textOf } from '../ocr/lines'
+import { lineSpec, linesOf, TEXT_LAYERS_MB, textLayersSize, textOf } from '../ocr/lines'
 import type { Pixels } from '../pixels'
 import type { ApplyEnv } from './apply'
 import type { OpDef } from './catalog'
 
 export const RECOGNIZE_TEXT_OP = 'recognizeText'
-const TEXT_LAYERS_MB = 512
 
 export const RECOGNIZE_TEXT_OP_DEF: OpDef = {
   op: 'recognizeText',
@@ -56,10 +55,8 @@ export async function recognizeText(
   const read = `${lines.length} line(s) read in ${where}: ${JSON.stringify(textOf(lines))}`
   if (!raw.addLayers) return read
   if (!env.text) throw fail("addLayers needs the browser's text drawing (the GladOffice app)")
-  // every layer holds the whole picture's pixels: a page of lines at print resolution would
-  // take gigabytes and crash the tab with its unsaved edits
-  const mb = Math.ceil((lines.length * doc.width * doc.height * 4) / 2 ** 20)
-  if (mb > TEXT_LAYERS_MB)
+  const { mb, tooMany } = textLayersSize(lines.length, doc.width, doc.height)
+  if (tooMany)
     throw fail(
       `${lines.length} text layers of ${doc.width} × ${doc.height} px would take ${mb} MB, at most ${TEXT_LAYERS_MB} MB: select fewer lines, or read without addLayers`,
     )

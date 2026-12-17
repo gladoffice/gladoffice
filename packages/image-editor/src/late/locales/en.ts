@@ -21,6 +21,8 @@ export const en = {
   ocrFailed: 'The text could not be recognized. Check the connection and try again.',
   ocrCopied: 'Copied',
   ocrAddLayers: 'Add as text layers',
+  ocrTooManyLayers:
+    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
   smartFill: 'Smart',
   aiFillHint:
     'Remove an object or blemish with an AI model. The first use downloads it (about 14 MB).',

@@ -22,6 +22,8 @@ export default {
   ocrFailed: 'Teks tidak dapat dicam. Semak sambungan dan cuba lagi.',
   ocrCopied: 'Disalin',
   ocrAddLayers: 'Tambah sebagai lapisan teks',
+  ocrTooManyLayers:
+    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
   smartFill: 'Pintar',
   aiFillHint:
     'Buang objek atau cela pada imej menggunakan model AI. Model akan dimuat turun ketika digunakan buat kali pertama (kira-kira 14 MB).',

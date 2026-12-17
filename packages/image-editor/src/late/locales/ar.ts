@@ -21,6 +21,8 @@ export default {
   ocrFailed: 'تعذّر التعرّف على النص. تحقّق من الاتصال وحاول مرة أخرى.',
   ocrCopied: 'تم النسخ',
   ocrAddLayers: 'إضافة كطبقات نصية',
+  ocrTooManyLayers:
+    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
   smartFill: 'ذكي',
   aiFillHint:
     'أزل عنصرًا أو عيبًا في الصورة باستخدام نموذج ذكاء اصطناعي. يُنزّل النموذج عند أول استخدام (حوالي 14 MB).',

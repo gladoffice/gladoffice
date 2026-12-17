@@ -21,6 +21,8 @@ export default {
   ocrFailed: 'テキストを認識できませんでした。接続を確認して再試行してください。',
   ocrCopied: 'コピーしました',
   ocrAddLayers: 'テキストレイヤーとして追加',
+  ocrTooManyLayers:
+    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
   smartFill: 'スマート',
   aiFillHint:
     'AIモデルで不要な物や汚れを取り除きます。初回利用時にモデルをダウンロードします（約14 MB）。',

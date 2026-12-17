@@ -17,7 +17,15 @@
   import type { DialogProps } from '../tools/context'
   import { ocrArea } from './area'
   import { recognize as read } from './engine'
-  import { lineSpec, linesOf, textOf, type LineStyle, type OcrLine } from './lines'
+  import {
+    lineSpec,
+    linesOf,
+    TEXT_LAYERS_MB,
+    textLayersSize,
+    textOf,
+    type LineStyle,
+    type OcrLine,
+  } from './lines'
   import { lateText, type LateKey } from '../late/strings.svelte'
 
   let { ctx, close, style }: DialogProps & { style: LineStyle } = $props()
@@ -34,6 +42,7 @@
   let lines = $state.raw<OcrLine[]>([])
   let result = $state('')
   let copied = $state(false)
+  let tooMany = $state('')
   let box = $state<HTMLTextAreaElement>()
   const selection = $derived.by(() => {
     void ctx.version
@@ -45,6 +54,7 @@
   async function recognize() {
     phase = 'running'
     copied = false
+    tooMany = ''
     ctx.hold('ocr')
     ctx.notice(ot('ocrRecognising', { percent: ctx.percent(0) }))
     const own = (stop = new AbortController())
@@ -85,6 +95,11 @@
   /** one text layer a line, as one undo step named as the Text tool's */
   async function addLayers() {
     if (!lines.length) return
+    const size = textLayersSize(lines.length, ctx.doc.width, ctx.doc.height)
+    if (size.tooMany) {
+      tooMany = ot('ocrTooManyLayers', { count: lines.length, mb: size.mb, limit: TEXT_LAYERS_MB })
+      return
+    }
     const specs = lines.map((line) => lineSpec(line, style))
     await ctx.enqueue(async () => {
       const { commitText } = await import('../text/commit')
@@ -144,6 +159,9 @@
         <textarea readonly rows="6" bind:this={box} value={result} data-pe-ocr-text
         ></textarea></label
       >
+      {#if tooMany}
+        <p role="alert" data-pe-ocr-too-many>{tooMany}</p>
+      {/if}
     {/if}
   </div>
   <div class="gladoffice-dialog-actions">
