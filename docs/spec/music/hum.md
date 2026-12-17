@@ -235,7 +235,7 @@ change. Acceptance:
 `Record melody never opens the microphone for a score it cannot edit`,
 `Record melody ends a take at its limit in the capture, with no frames drawn`,
 `Record melody releases the microphone when the take cannot be set up`,
-`editor-preload.json keeps Record melody for a first offline use of Music`,
+`editor-preload.json keeps Record melody and Transpose for a first offline use of Music`,
 `Music's toolbar reaches no hum module statically`.
 
 ## From an audio file

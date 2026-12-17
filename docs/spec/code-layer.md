@@ -409,7 +409,7 @@ element runs in Slides, Website & App and Video`.
 | PNG, JPEG, PDF, SVG, print, thumbnails                | the poster (stand-in box without one)                                                                                                                                                                                                                                                                                          |
 | PPTX                                                  | the poster as a picture (B)                                                                                                                                                                                                                                                                                                    |
 | MP4, WebM, GIF (A)                                    | every frame rendered through the seek contract at the frame's time on the scene clock, captured and drawn in the element's place in the stack, under its opacity, transform, clip and effects as the export draws a picture there; untrusted code draws its poster (the export's notice says some code did not run; section 8) |
-| HTML page, website and app; Website & App Present (D) | the same sandbox in the exported page, off until the viewer agrees (below)                                                                                                                                                                                                                                                     |
+| HTML page, website and app; Website & App Present (D) | the same sandbox in the exported page, running on open (below)                                                                                                                                                                                                                                                                 |
 | Remotion and HyperFrames project export               | the poster (their own code models are out of scope)                                                                                                                                                                                                                                                                            |
 
 **Websites (D).** A code element runs in an exported page (HTML page, website, app, the
@@ -555,10 +555,10 @@ trusted`, `an agent replacing a trusted script leaves the new script untrusted`;
 
 ## 10. Follow-up units
 
-| Unit | What                                                                                                                   | Sections |
-| ---- | ---------------------------------------------------------------------------------------------------------------------- | -------- |
-| A    | MP4/WebM/GIF export and CLI/MCP headless frame rendering through the seek contract, `--run-code`                       | 3, 7, 8  |
-| B    | poster drawing (`capture` at `posterTime`, `posterOf`), PNG/PDF/PPTX/thumbnail stand-ins checked end to end            | 5, 7     |
-| C    | the trust prompt on open for files with untrusted code (`untrustedCode`)                                               | 4        |
-| D    | website export and Website & App Present: the sandboxed frame in the page, consent, the scroll and fly-through channel | 7        |
-| E    | `addCode` and `setCode` in the app, the CLI and MCP, `design read` with scripts, the guide's `code` group              | 8        |
+| Unit | What                                                                                                                        | Sections |
+| ---- | --------------------------------------------------------------------------------------------------------------------------- | -------- |
+| A    | MP4/WebM/GIF export and CLI/MCP headless frame rendering through the seek contract, `--run-code`                            | 3, 7, 8  |
+| B    | poster drawing (`capture` at `posterTime`, `posterOf`), PNG/PDF/PPTX/thumbnail stand-ins checked end to end                 | 5, 7     |
+| C    | the trust prompt on open for files with untrusted code (`untrustedCode`)                                                    | 4        |
+| D    | website export and Website & App Present: the sandboxed frame in the page, runs on open, the scroll and fly-through channel | 7        |
+| E    | `addCode` and `setCode` in the app, the CLI and MCP, `design read` with scripts, the guide's `code` group                   | 8        |
