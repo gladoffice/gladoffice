@@ -16,6 +16,7 @@ it('steps asked for while a Back is under way run once it has landed, in order',
     land = () => {
       history.replaceState(null, '', '#/doc')
       dispatchEvent(new PopStateEvent('popstate'))
+      dispatchEvent(new HashChangeEvent('hashchange'))
     }
   })
   const landed = historyBack()
@@ -29,6 +30,67 @@ it('steps asked for while a Back is under way run once it has landed, in order',
   await landed
   expect(seen).toEqual(['#/doc'])
   expect(location.hash).toBe('#/new')
+})
+
+it('a Back that changes the hash lands after the shell has followed its hashchange', async () => {
+  // the browser fires hashchange a task after popstate; the shell follows the address there,
+  // so a step run at popstate saw the shell move to the landed tab after it (libraries.md, 3)
+  history.replaceState(null, '', '#/blank')
+  history.pushState(null, '', '#/templates')
+  let followed = ''
+  const shell = () => (followed = location.hash)
+  addEventListener('hashchange', shell)
+  let popstate!: () => void
+  let hashchange!: () => void
+  vi.spyOn(history, 'back').mockImplementation(() => {
+    popstate = () => {
+      history.replaceState(null, '', '#/blank')
+      dispatchEvent(new PopStateEvent('popstate'))
+    }
+    hashchange = () => dispatchEvent(new HashChangeEvent('hashchange'))
+  })
+  try {
+    let done = false
+    const landed = historyBack().then(() => (done = true))
+    const seen: string[] = []
+    void historyStep(() => seen.push(followed))
+    popstate()
+    await Promise.resolve()
+    expect(done).toBe(false)
+    expect(seen).toEqual([])
+    hashchange()
+    await landed
+    expect(seen).toEqual(['#/blank'])
+  } finally {
+    removeEventListener('hashchange', shell)
+  }
+})
+
+it('a Back whose hashchange never comes still lands, so the queue never stalls', async () => {
+  // a history call outside the queue made the address the landed one before the Back landed
+  history.replaceState(null, '', '#/blank')
+  history.pushState(null, '', '#/templates')
+  vi.spyOn(history, 'back').mockImplementation(() => {
+    history.replaceState(null, '', '#/blank')
+    dispatchEvent(new PopStateEvent('popstate'))
+  })
+  await historyBack()
+  let ran = false
+  await historyStep(() => (ran = true))
+  expect(ran).toBe(true)
+})
+
+it('a Back onto the same hash lands at its popstate', async () => {
+  history.replaceState(null, '', '#/home')
+  history.pushState({ templateDepth: 1 }, '', '#/home')
+  vi.spyOn(history, 'back').mockImplementation(() => {
+    history.replaceState(null, '', '#/home')
+    dispatchEvent(new PopStateEvent('popstate'))
+  })
+  await historyBack()
+  let ran = false
+  await historyStep(() => (ran = true))
+  expect(ran).toBe(true)
 })
 
 it('with no Back under way a step runs at once, as a plain history call', () => {
@@ -55,6 +117,7 @@ it("a push's computed state reads the entry it lands on, after a pending Back", 
     land = () => {
       history.replaceState({ templateDepth: 1 }, '', '#/templates')
       dispatchEvent(new PopStateEvent('popstate'))
+      dispatchEvent(new HashChangeEvent('hashchange'))
     }
   })
   const landed = historyBack()

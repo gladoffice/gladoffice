@@ -184,14 +184,21 @@ document follows the refused items' rule: behind Settings, shown over a tab`).
 - **One history queue** (`apps/web/src/lib/history-queue.ts`). Every shell history step —
   Back, `replaceState`, the `pushState` of a tab, an overlay (Settings, Install, a library),
   the template gallery and preview — goes through one serial queue that waits for each Back
-  to land before the next step runs. "The empty tab is still shown" means it is the active
-  tab and its own address is current (no overlay such as Settings or a gallery on top),
-  checked in a queue step. The gallery and the preview record their depth in their own
-  history entry's state (`templateDepth`), so the template collapse goes back exactly over
-  them, whatever Back and Forward happened between them. Closing the gallery reads the same
-  depth: an entry it pushed (a depth above 0, after a Back and Forward too) is left by Back,
-  to where it was opened; an address opened by itself is replaced by Home's (`the gallery
-closes back to where it was opened after Back and Forward`,
+  to land before the next step runs. A Back has landed once the shell has followed it: at its
+  `popstate`, or, when it changes the address's hash, at the `hashchange` the browser fires a
+  task later, after the shell's own listener (`a Back that changes the hash lands after the
+shell has followed its hashchange`, `apps/web/tests/history-queue.test.ts`; without it the
+  shell followed the empty tab's address after the template had replaced it, and Back showed
+  the closed tab's address). A hashchange that never comes (a history call outside the queue
+  already made the landed address current) lands it after 100 ms, so the queue never stalls
+  (`a Back whose hashchange never comes still lands, so the queue never stalls`). "The empty
+  tab is still shown" means it is the active tab and its own address is current (no overlay
+  such as Settings or a gallery on top), checked in a queue step. The gallery and the preview
+  record their depth in their own history entry's state (`templateDepth`), so the template
+  collapse goes back exactly over them, whatever Back and Forward happened between them.
+  Closing the gallery reads the same depth: an entry it pushed (a depth above 0, after a Back
+  and Forward too) is left by Back, to where it was opened; an address opened by itself is
+  replaced by Home's (`the gallery closes back to where it was opened after Back and Forward`,
   `apps/web/tests/components/template-shelf.test.ts`).
 
 ### The library switch
