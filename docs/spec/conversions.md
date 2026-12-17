@@ -429,7 +429,14 @@ its JSON`.
   the header row is the union of keys in first-seen order, nested values are JSON text,
   `true` and `false` become TRUE and FALSE. It goes through the existing CSV open path
   (`openCsv`), so types are read as for CSV, and the file keeps its identity: Save
-  writes it back as JSON. Other JSON (an empty list, a list of plain values, an object
+  writes it back as JSON. A cell nobody edited keeps its original JSON value and type on
+  that save (the string `"42"`, `"TRUE"`, a nested list, a `null` or `""` key): the tab hands
+  the JSON it opened from to the writer, which writes a source value wherever the cell
+  still holds what the open made of it (the same text shown, or the same number or
+  boolean, compared cell by cell at the same row and column); an edited or emptied cell is
+  written from the sheet. A number typed
+  over a string `"42"` as 42 again keeps the string. Integers above 2^53 are rounded by
+  the open already. Other JSON (an empty list, a list of plain values, an object
   with no or several lists) fails to open with "This JSON is not a table" (the tab's
   failure panel); Code & Text still opens it. `@gladoffice/sheets-core/json-table`
   (own code) holds both directions and loads only when a `.json` file opens in Sheets
@@ -439,7 +446,9 @@ its JSON`.
   package format): the active sheet's used range as an array of objects keyed by the
   first row (a blank heading is named by its column letter, a repeated one numbered:
   `Name 2`; numbers and booleans typed (the text TRUE or FALSE, which is how a boolean arrives through
-  the CSV path, counts as a boolean), other cells as displayed, empty cells left out),
+  the CSV path, counts as a boolean), a number under a date, time or elapsed-time format as
+  the ISO text the CLI's CSV writes (Workbook to CSV values), other cells as displayed,
+  empty cells left out),
   indented by two spaces, UTF-8 without a byte-order mark. Like CSV it keeps only the
   active sheet's values, so the CSV/TSV loss warning (Save as JSON? / Save as .xlsx)
   asks first. A workbook saved as JSON reopens on the saved file in Sheets (shell.md,
@@ -463,6 +472,8 @@ Acceptance (`packages/sheets-core/tests/json-table.test.ts`, `apps/sheets/tests/
 - `a rows object and an array of arrays open as a sheet`
 - `JSON that is not a table is refused`
 - `the active sheet saves as an array of typed objects`
+- `a date or time cell saves as ISO text`
+- `a JSON cell nobody edited saves its original value`
 - `the workbook exports one standalone HTML table per sheet`
 - `the HTML export carries no script and no external address`
 - `packages/cli/tests/conversion-matrix.test.ts › xlsx→html` (the visible sheets as
@@ -1314,7 +1325,9 @@ next program, so the CLI writes each cell's value, not its picture: a number pla
 `-0.25`, no group separator, currency or percent sign; the region's decimal comma only with a
 `--region` whose CSV is split by semicolons), a date or date-time as ISO 8601 (`2027-01-31`,
 `2027-01-31T09:30:00`, by the cell's format: a date format with no time part gives the date
-alone), TRUE and FALSE, an error as its text, and text as it is. `--formatted` writes the text
+alone), a time as `hh:mm:ss`, an elapsed time (`[h]:mm`, `[mm]:ss`, `[ss]`) as a duration
+`36:00:00` that keeps its whole days, a computed number with the grid's 15 significant digits
+(`0.3`, not `0.30000000000000004`), TRUE and FALSE, an error as its text, and text as it is. `--formatted` writes the text
 the grid shows instead, the app's Save As CSV byte for byte (spreadsheet.md, Formats and
 output). Only one sheet goes into a file, as in Excel and the app: the active sheet, or
 `--sheet`; a workbook with more sheets gives the warning `other_sheets_not_exported`, naming

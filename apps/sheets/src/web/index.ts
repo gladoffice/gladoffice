@@ -56,7 +56,7 @@ export async function mountEditor(
     delimited: {
       prepare: () => frame.chrome.actions.prepareDelimitedSave(),
       choose: (format) => chooseDelimitedSave(frame.chrome, format),
-      request: (format) => frame.chrome.actions.textSaveRequest(format),
+      request: (format, jsonSource) => frame.chrome.actions.textSaveRequest(format, jsonSource),
       fullLoad: () => frame.chrome.actions.fullLoad(),
     },
   })

@@ -78,6 +78,13 @@ describe('workbook to CSV values', () => {
     expect(readFileSync(shown, 'utf8').slice(1)).toBe(
       'item,amount,when,half\r\nCafe,"82,000 EUR",31 Jan 2027,"41,000.00"\r\n',
     )
+    // JSON writes the date as the CSV does (conversions.md, 6)
+    const json = join(dir, 'raw.json')
+    const j = await run(['convert', book, '--to', 'json', '--sheet', 'Money', '--out', json])
+    expect(j.code, j.stdout).toBe(0)
+    expect(JSON.parse(readFileSync(json, 'utf8'))).toEqual([
+      { item: 'Cafe', amount: 82000, when: '2027-01-31', half: 41000 },
+    ])
   })
 
   it('convert xlsx→csv names the sheets it left out', async () => {

@@ -955,6 +955,11 @@ export const dvRuleSchema = z
     // a file's literal list separates its choices by commas, Excel's and the grid's alike
     if (rule.kind === 'list' && rule.values.some((value) => /,|^=/.test(value)))
       issue('a list value cannot hold a comma or start with =; use listRef for such choices')
+    // Excel's limit for a list literal: it repairs a longer one away when the file opens
+    if (rule.kind === 'list' && rule.values.join(',').length > 255)
+      issue(
+        'a list joined by commas holds more than 255 characters; put the values in cells and use listRef',
+      )
     // the shorthands are between rules
     const [low, high, range] =
       rule.kind === 'numberBetween'

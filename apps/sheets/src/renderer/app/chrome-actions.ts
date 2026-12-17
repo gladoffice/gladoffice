@@ -166,10 +166,10 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     pdfExportRequest: async (sheet) =>
       (await import('../page-layout-actions')).activeSheetPdfRequest(pageLayoutContext(), sheet),
     csvExportRequest: (format) => activeSheetCsvRequest(csvExportContext(), format),
-    textSaveRequest: (format) =>
+    textSaveRequest: (format, jsonSource) =>
       withSaveStatus(csvExportContext(), format, async () =>
         format === 'json'
-          ? (await import('../table-export')).activeSheetJsonRequest(csvExportContext())
+          ? (await import('../table-export')).activeSheetJsonRequest(csvExportContext(), jsonSource)
           : activeSheetCsvRequest(csvExportContext(), format),
       ),
     htmlExportRequest: async () =>

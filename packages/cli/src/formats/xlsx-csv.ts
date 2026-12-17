@@ -99,6 +99,8 @@ export async function sheetToCsv(
   const delimiter = format === 'tsv' ? '\t' : regionCsvDelimiter()
   const shown: string[][] = []
   const values: unknown[][] = []
+  // JSON writes a date or time as ISO text, by its number format (conversions.md, 6)
+  const numberFormats: (string | undefined)[][] = []
   return withOpenWorkbook(path, async (client, wb) => {
     const meta = pickSheet(wb, opts.sheet) as SheetMeta
     const styles = wb.styles ?? []
@@ -144,6 +146,7 @@ export async function sheetToCsv(
         )
         // JSON keeps numbers and booleans typed (sheetRecordsJson)
         const typed: unknown[][] = Array.from({ length: height }, () => [])
+        const typedFormats: (string | undefined)[][] = Array.from({ length: height }, () => [])
         // OOXML precedence: the cell's own xf, then the row default, then the column default
         const rowStyles = new Map((r.rows ?? []).map((row) => [row.row, row.styleIndex]))
         const pending: { row: number; column: number; format?: string }[] = []
@@ -157,6 +160,7 @@ export async function sheetToCsv(
           }
           grid[c.row - band.startRow]![c.column] = cellText(c.value, format)
           typed[c.row - band.startRow]![c.column] = c.value
+          typedFormats[c.row - band.startRow]![c.column] = format
         }
         if (pending.length && !arrays.length) {
           const evaluated = await recalcRangeForRead(
@@ -181,6 +185,9 @@ export async function sheetToCsv(
                 ? cell.formatted
                 : cellText(cell.number, formats.get(`${cell.row}:${cell.column}`))
             typed[cell.row - band.startRow]![cell.column] = cell.number ?? cell.boolean
+            typedFormats[cell.row - band.startRow]![cell.column] = formats.get(
+              `${cell.row}:${cell.column}`,
+            )
           }
         }
         for (const [i, row] of grid.entries()) {
@@ -190,11 +197,15 @@ export async function sheetToCsv(
           if (format === 'json') {
             shown.push(row)
             values.push(typed[i]!)
+            numberFormats.push(typedFormats[i]!)
           } else lines.push(line)
         }
       }
     }
-    const text = format === 'json' ? sheetRecordsJson(shown, values) : lines.join('')
+    const text =
+      format === 'json'
+        ? sheetRecordsJson(shown, values, { formats: numberFormats, date1904 })
+        : lines.join('')
     // JSON repeats the headings in every record: the same ceiling on what is written
     if (text.length > MAX_CSV_CHARS) throw tooLarge(format)
     return {

@@ -512,6 +512,10 @@ describe('extended operations', () => {
     )
     expect(() => dv({ kind: 'list', values: ['Smith, Jane', 'Lee'] })).toThrow(/comma/)
     expect(() => dv({ kind: 'list', values: ['=B1'] })).toThrow(/start with =/)
+    // Excel repairs a list literal over 255 characters away; listRef holds a longer list
+    const products = Array.from({ length: 30 }, (_, n) => `Product number ${n + 1}`)
+    expect(() => dv({ kind: 'list', values: products })).toThrow(/255 characters.*listRef/)
+    expect(() => dv({ kind: 'list', values: ['x'.repeat(127), 'y'.repeat(127)] })).not.toThrow()
     expect(() => dv({ kind: 'date', operator: 'equal', value: '1899-12-31' })).toThrow()
     expect(() => dv({ kind: 'number', operator: 'between', value: 1 })).toThrow(/value2/)
     expect(() => dv({ kind: 'textLength', operator: 'notBetween', value: 9, value2: 2 })).toThrow(

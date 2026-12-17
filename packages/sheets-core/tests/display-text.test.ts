@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { displayText, formatKind, textFunction } from '../src/display-text'
+import { displayText, formatKind, textFunction, valueText } from '../src/display-text'
 
 describe('displayText', () => {
   it('formats like the grid and shifts only calendar dates in 1904 workbooks', () => {
@@ -28,6 +28,24 @@ describe('displayText', () => {
     const custom = '_(* #,##0.0000_);_(* \\(#,##0.0000\\);_(* "-"??_);"This is the value: "@'
     expect(displayText('abc', custom, false)).toBe('This is the value: abc')
     expect(displayText('abc', '0.00', false)).toBe('abc')
+  })
+})
+
+describe('valueText', () => {
+  it('writes an elapsed time as a duration, never as a time of day or a date', () => {
+    expect(valueText(1.5, '[h]:mm', false)).toBe('36:00:00')
+    expect(valueText(1.5, '[h]:mm:ss', true)).toBe('36:00:00')
+    expect(valueText(0.5, '[ss]', false)).toBe('12:00:00')
+    expect(valueText(0.25, '[mm]:ss', false)).toBe('06:00:00')
+    // a bracket inside quotes is text, not an elapsed part
+    expect(valueText(0.5, 'h:mm "[h]"', false)).toBe('12:00:00')
+    expect(valueText(45296, 'yyyy-mm-dd', false)).toBe('2024-01-05')
+  })
+
+  it('writes a computed number with 15 significant digits, as the grid shows it', () => {
+    expect(valueText(0.1 + 0.2, undefined, false)).toBe('0.3')
+    expect(valueText(1 / 3, 'General', false, ',')).toBe('0,333333333333333')
+    expect(valueText(82000, '#,##0', false)).toBe('82000')
   })
 })
 

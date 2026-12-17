@@ -11,7 +11,11 @@ import { formulaViewSheets } from './formula-view'
 import { getLang, t } from './i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { cellModelValues, sheetRecordsJson } from '@gladoffice/sheets-core/json-table'
+import {
+  cellModelValues,
+  jsonTableRows,
+  sheetRecordsJson,
+} from '@gladoffice/sheets-core/json-table'
 import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
 import { workbookHtmlPage } from '@gladoffice/sheets-core/workbook-html'
@@ -64,9 +68,13 @@ export function workbookHtml(
 const baseName = (ctx: ExportContext) =>
   (ctx.lazyWorkbookRef.current?.file.name ?? 'Book1').replace(/\.[^.]+$/, '')
 
-/** Save As JSON's request for the active sheet, the reason it cannot be made, or null. */
+/**
+ * Save As JSON's request for the active sheet, the reason it cannot be made, or null.
+ * `source`: the JSON the tab opened from, whose values the cells nobody edited keep.
+ */
 export function activeSheetJsonRequest(
   ctx: ExportContext,
+  source?: string,
 ): WorkbookExportCsvRequest | string | null {
   const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
   const sheet = workbook?.getActiveSheet()
@@ -82,7 +90,11 @@ export function activeSheetJsonRequest(
     range.getDisplayValues(),
     cellModelValues(range.getCellDatas()),
   ])
-  const content = sheetRecordsJson(display, values)
+  const content = sheetRecordsJson(display, values, {
+    formats: range.getNumberFormats(),
+    date1904: state?.file.date1904 === true,
+    ...(source === undefined ? {} : { source: jsonTableRows(source) ?? undefined }),
+  })
   if (content.length > MAX_CSV_EXPORT_CHARS) return t('appJsonExportTooLarge')
   return {
     fileName: `${baseName(ctx)}.json`,
