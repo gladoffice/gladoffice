@@ -320,12 +320,14 @@ frame onto the page`). Dropping them is no stripping: no notice;
     `transform-origin`, which pairs with `transform-box`), `mix-blend-mode` (the blend mode)
     and custom properties. Every other declaration (`animation`, `-webkit-animation`,
     `transition`, `transform-box`, `transform-origin`, `offset-*`…) stays a rule of the
-    kept stylesheet, in source order, so a later `@media` or `:hover` rule and an inline
-    `style` still override it as in the original; such a declaration in an inline `style`
+    kept stylesheet, in source order (a repeated property once, in its last place), so a
+    later `@media` or `:hover` rule and an inline `style` still override it as in the
+    original; such a declaration in an inline `style`
     stays in `style`. Only the rules the importer cannot apply are named in its notice
     (`every element keeps its CSS animation binding after open and save`, `a rule's
 animation stays in the stylesheet, so later rules and inline style still win`, `a prefixed
-animation stays in the stylesheet before its reduced-motion override`, `a spinner keeps
+animation stays in the stylesheet before its reduced-motion override`, `a property repeated in a
+rule keeps its last place after a shorthand`, `a spinner keeps
 transform-box and transform-origin with its animation`, `a rule's declarations kept as CSS
 are sanitised like the rest of the stylesheet`, `open, save, open and save again writes the
 same file`); a `<style>` inside a `<foreignObject>` stays in the file but is never
@@ -405,8 +407,9 @@ and its parts from the model`). Ids the canvas renders are scoped to the tab;
     field (`CodeField` of `@gladoffice/code`: CodeMirror with Code & Text's colours and keys, the
     XML syntax and line numbers; no search panel, whose labels CodeMirror does not
     translate). It follows every edit, undo and redo included, about 200 ms after the last
-    one; the new text replaces only the part that changed, so the scroll position and the
-    cursor stay where they were.
+    one; the new text replaces each changed run of lines on its own (a line diff), so the
+    scroll position stays, and so does a cursor on a line that did not change, even between
+    two changes (a property edit changes both the model and the artwork).
   - **Editing:** the user types in the pane; nothing reaches the drawing until **Apply**
     (the pane's button, or Ctrl/Cmd+Enter in the pane). Apply reads the text as an opened
     `.svg` is read, through the core `drawingFromMarkup` (`io/svg-file.ts`): the markup is
@@ -432,9 +435,15 @@ and its parts from the model`). Ids the canvas renders are scoped to the tab;
     entered (`codePane`, `src/lazy-parts.ts`), in no first open. The field comes from
     Code & Text's entry (`@gladoffice/code`), so the pane loads Code & Text's own chunk and
     CodeMirror is never split out of it: Code & Text's first open has no request more.
-    Offline before that chunk was cached, the pane says "The code editor could not be
-    loaded. Open Code mode again to try again." and entering Code mode again loads it anew
-    (`CodePane.offline.test.ts`). Strings are in the editor's dictionaries (`code.*`).
+    Offline, before the pane's own chunk or Code & Text's was cached, the editor says "The
+    code editor could not be loaded. Reload the page to try again." (a toast on each entry into Code
+    mode while the pane's own chunk is missing, else in the pane). Trying the import again
+    cannot help: Chromium, Firefox and WebKit all keep a failed module fetch for the page's
+    life, back online too (checked headless 2026-12-17), and Vite never asks again for a
+    style sheet that failed; a reload loads both (`CodePane.offline.test.ts`: `offline, the
+pane says to reload the page`; `CodePane.chunk-offline.test.ts`: `offline, the pane's chunk
+failing says to reload the page, on each entry`). Strings are in the editor's dictionaries
+    (`code.*`).
   - Acceptance: `store/mode.test.ts`: `Code mode is Design with the pane, and Design or
 Animate leaves it`; `io/svg-markup.test.ts`: `markup round trip keeps the drawing`, `edited
 artwork wins over the model`, `invalid markup throws the parser's message`;
@@ -442,7 +451,7 @@ artwork wins over the model`, `invalid markup throws the parser's message`;
 undo`, `Apply replaces the drawing in one undo step`, `invalid markup shows the error and
 changes nothing`, `unapplied edits are marked and kept across a canvas edit`, `typing taken
 back after a canvas edit catches up with the drawing`, `undo in the pane after Discard never
-mixes two texts`;
+mixes two texts`, `a canvas edit keeps the cursor on its line`;
     `e2e/web/svg-code-mode.spec.ts`: `Code mode shows the markup, Apply changes the drawing and
 Undo brings it back`.
 - **Loop** (play once): a **Loop** checkbox beside Duration and Frame rate in the

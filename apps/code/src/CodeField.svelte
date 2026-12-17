@@ -14,6 +14,7 @@
   } from '@codemirror/view'
   import { defaultKeymap, history, historyKeymap, redo } from '@codemirror/commands'
   import { bracketMatching, syntaxHighlighting } from '@codemirror/language'
+  import { lineEdits } from './agent/text-diff'
   import { loadSyntax } from './languages'
   import { codeHighlight, codeTheme } from './theme'
   import './code-tokens.css'
@@ -40,24 +41,28 @@
   const syntax = new Compartment()
 
   /**
-   * Shows `next` in place of the text, replacing only the part that differs, so the scroll
-   * position stays. The field's undo history starts again: typing undone across a
-   * replacement would put pieces of both texts together.
+   * Shows `next` in place of the text, replacing each changed run of lines on its own, so the
+   * scroll position and a cursor on a line that stays keep their place. The field's undo
+   * history starts again: typing undone across a replacement would put pieces of both texts
+   * together.
    */
   export function show(next: string): void {
     if (!view) return
     const now = view.state.doc.toString()
     if (now === next) return
-    view.dispatch({ effects: undoHistory.reconfigure([]) })
-    let from = 0
-    while (from < now.length && from < next.length && now[from] === next[from]) from++
-    let to = now.length
-    let end = next.length
-    while (to > from && end > from && now[to - 1] === next[end - 1]) {
-      to--
-      end--
+    // each line keeps its own newline, so the pieces join back to the exact text
+    const lines = (text: string) => text.split(/(?<=\n)/)
+    const changes: { from: number; to: number; insert: string }[] = []
+    let at = 0
+    for (const [kind, line] of lineEdits(lines(now), lines(next))) {
+      let last = changes.at(-1)
+      if (kind !== ' ' && last?.to !== at) changes.push((last = { from: at, to: at, insert: '' }))
+      if (kind === '+') last!.insert += line
+      else at += line.length
+      if (kind === '-') last!.to = at
     }
-    view.dispatch({ changes: { from, to, insert: next.slice(from, end) } })
+    view.dispatch({ effects: undoHistory.reconfigure([]) })
+    view.dispatch({ changes })
     view.dispatch({ effects: undoHistory.reconfigure(history()) })
   }
 

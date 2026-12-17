@@ -103,6 +103,27 @@ describe('the code pane', () => {
     await vi.waitFor(() => expect(text()).toContain('width="77"'))
   })
 
+  it('a canvas edit keeps the cursor on its line', async () => {
+    const { editor, text, field } = await setup()
+    const before = text().split('\n')
+    const project = { ...editor.document.project, width: 321 }
+    const after = serializeSvgFile(project).split('\n')
+    const changed = before.flatMap((line, i) => (line === after[i] ? [] : [i]))
+    expect(before.length).toBe(after.length)
+    // a line that stays, between the first and the last changed one
+    const kept = before.findIndex(
+      (line, i) => i > changed[0]! && i < changed.at(-1)! && line === after[i] && line.length > 2,
+    )
+    expect(kept).toBeGreaterThan(0)
+    const line = field.state.doc.line(kept + 1)
+    field.dispatch({ selection: { anchor: line.from + 2 } })
+    editor.document.execute(ReplaceProjectCommand(project, 'test'))
+    await vi.waitFor(() => expect(text()).toContain('width="321"'))
+    const head = field.state.selection.main.head
+    expect(field.state.doc.lineAt(head).number).toBe(kept + 1)
+    expect(head - field.state.doc.lineAt(head).from).toBe(2)
+  })
+
   it('undo in the pane after Discard never mixes two texts', async () => {
     const { type, button, text, field } = await setup()
     const shown = text()

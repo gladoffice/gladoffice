@@ -17,26 +17,12 @@
   let error = $state<string | null>(null)
   let field = $state<CodeField>()
   // Code & Text's entry, loaded whole: a static import would split CodeMirror out of its
-  // chunk, one request more in Code & Text's first open (svg-editor.md, Code mode)
-  let loadFailed = false
-  function loadField() {
-    loadFailed = false
-    return import('@gladoffice/code')
-      .then((code) => code.CodeField)
-      .catch((reason: unknown) => {
-        loadFailed = true
-        throw reason
-      })
-  }
-  let codeField = $state(loadField())
+  // chunk, one request more in Code & Text's first open (svg-editor.md, Code mode). A failed
+  // load is not tried again: every engine keeps a failed module fetch for the page's life.
+  const codeField = import('@gladoffice/code').then((code) => code.CodeField)
   let pane = $state<HTMLElement>()
   const open = $derived(editor.mode.code)
   const dirty = $derived(draft !== shown)
-
-  // offline before the chunk was cached: opening Code mode again tries again
-  $effect(() => {
-    if (open && loadFailed) codeField = loadField()
-  })
 
   function showDrawing(): void {
     const text = serializeSvgFile(editor.document.project)
