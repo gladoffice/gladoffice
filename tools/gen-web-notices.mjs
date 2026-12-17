@@ -476,14 +476,14 @@ const WASM_WRAPPERS = [
  * (relative to `root`) as notice components, the wrapper crates left out; `crates` counts the
  * crates. The web build's notices and the CLI package's THIRD-PARTY-LICENSES.txt both use it.
  */
-export function rustComponents(root, manifests) {
+export function rustComponents(root, manifests, wrappers = WASM_WRAPPERS) {
   const crates = [
     ...new Map(
       manifests
         .flatMap((manifest) => rustPackages(cargoMetadata(root, manifest)))
         .map((pkg) => [pkg.id, pkg]),
     ).values(),
-  ].filter((pkg) => !WASM_WRAPPERS.includes(pkg.name))
+  ].filter((pkg) => !wrappers.includes(pkg.name))
   for (const pkg of crates)
     if (!allowedLicence(pkg.license))
       throw new Error(

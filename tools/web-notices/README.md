@@ -201,6 +201,21 @@ SHA-256 of the saved legal file. Changing a dependency version requires review.
   (Google's in brotli and tiny-skia, Dmitry Vyukov's in futures-channel…), and the Rust
   standard library of the rustc revision the binary names (a 2023 nightly, not the active
   toolchain the CLI's own inventory comes from).
+- `pdfjs-dist` 6.2.108's `wasm/qcms_bg.wasm` (copied to `pdfjs/<version>/wasm/`) carries
+  only the qcms and pdf.js.qcms licences. The binary is pdf.js commit `e7acffce` ("Update
+  qcms wrapper", the same Git blob as the package's), built from
+  [mozilla/pdf.js.qcms](https://github.com/mozilla/pdf.js.qcms) at `2ae4ee72`, whose Docker
+  build copies no Cargo.lock and runs `cargo update`. `pdfjs-qcms-2ae4ee7-Cargo.lock` records
+  the graph that run resolved: wasm-bindgen 0.2.126 and qcms 0.3.0 (the two crate paths the
+  binary names) and, for every other crate, the newest crates.io release of the checked-in
+  lock's major (0.x: minor) version published before pdf.js's commit (2026-07-27 18:33 UTC).
+  The binary names rustc `8bab26f4f68e0e26f0bb7960be334d5b520ea452` (Rust 1.97.1).
+  `qcms-crates.mjs` writes `licenses/pdfjs-qcms-crates-LICENSES.txt` from that graph with the
+  1.97.1 toolchain's standard-library inventory (installed with
+  `rustup toolchain install 1.97.1 --profile minimal`; it fails unless that rustc is the one
+  the binary names), and `provenance.json` holds the binary's SHA-256, so a new pdf.js
+  version or another `qcms_bg.wasm` fails until the script runs again. Acceptance:
+  `PDF.js's qcms WebAssembly brings in the Rust crates compiled into it`.
 
 ### PDFium's enabled native code (reviewed 2026-10-25)
 
