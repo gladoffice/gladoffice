@@ -35,11 +35,21 @@ export type MNode =
   | { k: 'groupChr'; chr: string; pos: 'top' | 'bot'; vertJc?: 'top' | 'bot'; e: Row }
   | { k: 'm'; rows: Row[][]; jc?: 'left' | 'right' }
   | { k: 'eqArr'; rows: Row[] }
-  | { k: 'borderBox'; e: Row; strike?: boolean }
-  | { k: 'phant'; e: Row }
+  | { k: 'borderBox'; e: Row; strike?: 'cancel' | 'bcancel' | 'xcancel' }
+  | { k: 'phant'; e: Row; keep: 'phantom' | 'hphantom' | 'vphantom' }
+
+/** characters XML 1.0 does not allow: Word refuses a file that holds one */
+// eslint-disable-next-line no-control-regex -- the forbidden chars are the subject
+export const XML_ILLEGAL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u{FFFE}\u{FFFF}]/gu
 
 const esc = (s: string): string =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  s.replace(XML_ILLEGAL, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const STRIKES = {
+  cancel: ['strikeBLTR'],
+  bcancel: ['strikeTLBR'],
+  xcancel: ['strikeBLTR', 'strikeTLBR'],
+}
+const ZEROS = { phantom: [], hphantom: ['zeroAsc', 'zeroDesc'], vphantom: ['zeroWid'] }
 const escAttr = (s: string): string => esc(s).replace(/"/g, '&quot;')
 const val = (tag: string, value: string): string => `<m:${tag} m:val="${escAttr(value)}"/>`
 
@@ -174,14 +184,18 @@ function nodeXml(n: Exclude<MNode, { k: 'r' | 'grp' }>): string {
     case 'eqArr':
       return `<m:eqArr>${n.rows.map((r) => slot('e', r)).join('')}</m:eqArr>`
     case 'borderBox': {
+      // \cancel strikes up from bottom left, \bcancel down from top left, \xcancel both
       const pr = n.strike
-        ? ['hideTop', 'hideBot', 'hideLeft', 'hideRight', 'strikeBLTR']
+        ? ['hideTop', 'hideBot', 'hideLeft', 'hideRight', ...STRIKES[n.strike]]
             .map((t) => val(t, '1'))
             .join('')
         : ''
       return `<m:borderBox>${pr ? `<m:borderBoxPr>${pr}</m:borderBoxPr>` : ''}${slot('e', n.e)}</m:borderBox>`
     }
-    case 'phant':
-      return `<m:phant><m:phantPr>${val('show', '0')}</m:phantPr>${slot('e', n.e)}</m:phant>`
+    case 'phant': {
+      // \hphantom keeps only the width, \vphantom only the height
+      const pr = [val('show', '0'), ...ZEROS[n.keep].map((t) => val(t, '1'))].join('')
+      return `<m:phant><m:phantPr>${pr}</m:phantPr>${slot('e', n.e)}</m:phant>`
+    }
   }
 }

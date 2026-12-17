@@ -595,10 +595,16 @@ function exportBlock(
     builtInStyleId(node.attrs?.styleId, styles) === 'HTMLPreformatted'
   )
     return { type: 'codeBlock', content: plain(node) ? [{ type: 'text', text: plain(node) }] : [] }
-  if (metadata?.kind === 'blockMath') {
-    diagnostics.push(diagnostic('unsupported-formula', path))
-    return { type: 'paragraph' }
-  }
+  // a block outside the LaTeX subset opened as its `$$…$$` source (markdown-docx docx.ts)
+  if (metadata?.kind === 'blockMath')
+    return {
+      type: 'blockMath',
+      attrs: {
+        latex: plain(node)
+          .replace(/^\$\$|\$\$$/g, '')
+          .trim(),
+      },
+    }
   const content = exportInline(node.content, diagnostics, path, styles)
   if (metadata?.taskPrefix) {
     const first = content[0]

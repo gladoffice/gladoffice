@@ -60,6 +60,18 @@ describe('ommlToLatex', () => {
     ).toBe(String.raw`\mathbb{E}`)
   })
 
+  it('cancel directions and one-way phantoms read back as they were written', () => {
+    for (const latex of [
+      String.raw`\cancel{x}`,
+      String.raw`\bcancel{x}`,
+      String.raw`\xcancel{x}`,
+      String.raw`\phantom{x}`,
+      String.raw`\hphantom{x}`,
+      String.raw`\vphantom{x}`,
+    ])
+      expect(ommlToLatex(`<m:oMath>${latexToOmml(latex)}</m:oMath>`)).toBe(latex)
+  })
+
   it('gives null for what is not one formula', () => {
     expect(ommlToLatex('<w:p/>')).toBeNull()
     expect(ommlToLatex(`${WORD.linear}${WORD.linear}`)).toBeNull()

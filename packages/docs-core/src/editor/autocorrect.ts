@@ -282,6 +282,8 @@ export function dollarMath(before: string): { open: number; latex: string } | nu
   if (/[\p{L}\p{N}\\$]/u.test(before[open - 1] ?? '')) return null
   // "$5,$" and "$5 and $": a number needs something mathematical
   if (/^\d/.test(latex) && !/[\\^_=+\-*/(){}]/.test(latex)) return null
+  // "$5-$10", "$10/$20": a price range, never an unfinished formula
+  if (/^\d/.test(latex) && /[-+*/=^_]$/.test(latex)) return null
   const word = before.slice(0, open).split(/\s/).pop()! + latex
   if (/:\/\/|www\./i.test(word)) return null
   return { open, latex }

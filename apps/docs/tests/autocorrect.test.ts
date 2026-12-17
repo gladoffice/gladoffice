@@ -231,6 +231,13 @@ describe('autocorrect: LaTeX equations (docs/spec/equations.md, Typing LaTeX in 
     expect(text(editor)).toBe('It costs $5 and $10, or $5,$ or US$3$ or \\$x$ or $ x$ or $x $.')
   })
 
+  it('a price range stays text: $5-$10 and $10/$20', async () => {
+    const editor = await createEditor()
+    type(editor, 'between $5-$10 or $10/$20 and $2+3$')
+    expect(mathNodes(editor)).toEqual(['2+3'])
+    expect(text(editor)).toBe('between $5-$10 or $10/$20 and ')
+  })
+
   it('LaTeX the parser cannot read stays text', async () => {
     const editor = await createEditor()
     type(editor, 'see $\\foo{x}$')

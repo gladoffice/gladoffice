@@ -3,7 +3,7 @@
  * LaTeX math → formula tree (docs/spec/equations.md, The LaTeX subset). A recursive-descent
  * parser over the source string: every error carries the offset it was found at.
  */
-import type { MNode, Row } from './ast'
+import { XML_ILLEGAL, type MNode, type Row } from './ast'
 import { LatexError } from './errors'
 import {
   ACCENTS,
@@ -239,7 +239,8 @@ function parseChar(p: Ctx): MNode {
   p.pos += ch.length
   if (ch === '~') return { k: 'r', text: '\u00A0' }
   if (ch === '$') return { k: 'grp', e: [] }
-  if (ch === '#') throw new LatexError('unexpected-character', p.pos - 1, ch)
+  if (ch === '#' || ch.search(XML_ILLEGAL) >= 0)
+    throw new LatexError('unexpected-character', p.pos - 1, ch)
   return run(p, ch)
 }
 
@@ -413,6 +414,18 @@ function parseCommand(p: Ctx, name: string, at: number): Row {
     return []
   }
   switch (name) {
+    // KaTeX's shortcuts for \mathbb{N}, \mathbb{R} and \mathbb{Z}
+    case 'N':
+    case 'R':
+    case 'Z': {
+      const outer = p.font
+      p.font = FONTS.mathbb
+      try {
+        return [{ k: 'grp', e: [run(p, name)] }]
+      } finally {
+        p.font = outer
+      }
+    }
     case 'frac':
     case 'dfrac':
     case 'tfrac':
@@ -570,11 +583,11 @@ function parseCommand(p: Ctx, name: string, at: number): Row {
     case 'cancel':
     case 'bcancel':
     case 'xcancel':
-      return [{ k: 'borderBox', strike: true, e: parseArgument(p, `\\${name}`, at) }]
+      return [{ k: 'borderBox', strike: name, e: parseArgument(p, `\\${name}`, at) }]
     case 'phantom':
     case 'hphantom':
     case 'vphantom':
-      return [{ k: 'phant', e: parseArgument(p, `\\${name}`, at) }]
+      return [{ k: 'phant', keep: name, e: parseArgument(p, `\\${name}`, at) }]
     case 'textcolor':
     case 'colorbox': {
       readBraced(p, name)

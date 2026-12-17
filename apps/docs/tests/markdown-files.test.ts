@@ -111,6 +111,48 @@ it('Markdown files preserve quotes, code languages, dividers and formulas', asyn
   expect(textNodes(saved.tree)).toContain('blockMath')
 })
 
+it('Markdown prices open as text and save back unchanged', async () => {
+  const view = await open('It costs $5 and $10 later.\n\nSave $5 (20% off), now $20.\n')
+  expect(view.editor.state.doc.textContent).toBe(
+    'It costs $5 and $10 later.Save $5 (20% off), now $20.',
+  )
+  view.editor.commands.insertContentAt(1, 'Now ')
+  const saved = await view.save()
+  expect(saved.markdown).toBe('Now It costs $5 and $10 later.\n\nSave $5 (20% off), now $20.\n')
+  expect(textNodes(saved.tree)).not.toContain('inlineMath')
+})
+
+it('Markdown text that would read as a formula saves with escaped dollars', async () => {
+  const view = await open('# Prices\n')
+  view.editor.commands.insertContentAt(view.editor.state.doc.content.size, {
+    type: 'docParagraph',
+    content: [{ type: 'text', text: 'Pay $x$ or $5' }],
+  })
+  const saved = await view.save()
+  expect(saved.markdown).toContain('Pay \\$x\\$ or \\$5')
+  expect(textNodes(saved.tree)).not.toContain('inlineMath')
+})
+
+it('Markdown with KaTeX blackboard letters opens with its formula', async () => {
+  const view = await open('Let $x \\in \\R$ hold.\n')
+  let math = 0
+  view.editor.state.doc.descendants((node) => {
+    if (node.type.name === 'docInlineMath') math++
+  })
+  expect(math).toBe(1)
+})
+
+it('Markdown block formulas outside the subset open as source and save', async () => {
+  const view = await open('Water:\n\n$$\\ce{H2O}$$\n')
+  view.editor.commands.insertContentAt(1, 'Pure ')
+  const saved = await view.save()
+  expect(saved.markdown).toContain('$$\n\\ce{H2O}\n$$')
+  expect(saved.tree.content?.[1]).toMatchObject({
+    type: 'blockMath',
+    attrs: { latex: '\\ce{H2O}' },
+  })
+})
+
 it('Markdown files preserve table cells and inline formatting after edits', async () => {
   const view = await open('| A | B |\n|---|---|\n| **bold** | [link](https://example.com) |\n')
   expect(view.editor.state.doc.firstChild?.type.name).toBe('docTable')

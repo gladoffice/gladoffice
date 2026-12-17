@@ -114,6 +114,34 @@ describe('markdown pipeline', () => {
     expect(plain).toContain('graph TD; A--&gt;B')
   })
 
+  it('prices stay text with their dollars, and text that would read as math saves with \\$', async () => {
+    for (const source of ['It costs $5 and $10 later.', 'Save $5 (20% off), now $20.']) {
+      const parsed = await parseMarkdown(source)
+      expect(JSON.stringify(parsed)).not.toContain('inlineMath')
+      const xml = documentXml(await markdownToDocx(source))
+      expect(xml).not.toContain('<m:oMath')
+      expect(xml).toContain(source)
+      expect((await serializeMarkdown(parsed)).trim()).toBe(source)
+    }
+    const typed = {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Costs $5 and $x$ now' }] }],
+    }
+    const saved = await serializeMarkdown(typed)
+    expect(saved.trim()).toBe('Costs \\$5 and \\$x\\$ now')
+    expect(JSON.stringify(await parseMarkdown(saved))).not.toContain('inlineMath')
+    // a lone price is written as typed
+    const lone = {
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Costs $5' }] }],
+    }
+    expect((await serializeMarkdown(lone)).trim()).toBe('Costs $5')
+    // formulas still read as formulas
+    const math = JSON.stringify(await parseMarkdown('Inline $x^2$ here\n\n$$\ny^2\n$$\n'))
+    expect(math).toContain('"type":"inlineMath","attrs":{"latex":"x^2"}')
+    expect(math).toContain('"type":"blockMath","attrs":{"latex":"y^2"}')
+  })
+
   it('converts between Markdown and HTML', async () => {
     expect(await markdownToHtml('# Hi', 'Notes')).toContain('<h1>Hi</h1>')
     expect((await htmlToMarkdown('<h2>Sub</h2><p><strong>bold</strong></p>')).trim()).toBe(
