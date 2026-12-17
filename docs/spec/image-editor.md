@@ -3849,9 +3849,12 @@ one chunk on use; the worker side stays out`.
       was. The queue's code (`command-queue.svelte.ts`, `prepareCommand`) is in the first
       open; the long actions it runs (`src/editor/long-actions.ts`) stay out of it, fetched
       while idle after it. `inertExcept` comes with them (first-open budget), so a hold taken
-      before that chunk has arrived leaves the controls taking pointer input until it does
-      (the keys are checked at once); a click then queues behind the job (review 2026-12-16;
-      the fix, a whole-root `inert` in the same frame, waits for first-open room: TODO.md).
+      before that chunk has arrived makes the whole editor inert in the same frame, the job's
+      notice included, and hands over to `inertExcept` when the chunk arrives; if it never
+      does, the editor stays wholly inert until the hold ends (Escape still cancels). Once the
+      chunk has loaded, a hold never makes the root inert, which would take the focus from the
+      dialog whose Apply took it (review 2026-12-16; `tests/busy-inert.test.ts`:
+      `a hold makes the editor inert in the same frame, before the walk that frees the notice has loaded`).
       _While held:_
       the whole editor is inert but what is marked `data-busy-exempt` (the job's notice with its
       Cancel, Smart Upscale & Enhance's and Remove Background's dialogs; `inertExcept`), which

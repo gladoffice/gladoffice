@@ -1,4 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts" module>
+  type InertWalk = typeof import('./editor/inert-except')
+  let inertWalk: InertWalk | undefined
+</script>
+
 <script lang="ts">
   import { untilAborted } from '@gladoffice/platform/worker-task'
   import type { FrontSignal } from '@gladoffice/platform/front'
@@ -262,12 +267,23 @@
     if (!root) return
     let undo: (() => void) | undefined
     let over = false
-    import('./editor/inert-except').then(
-      (m) => over || (undo = m.inertExcept(root, '[data-busy-exempt]')),
-      () => {},
-    )
+    const start = (m: InertWalk) => {
+      root.inert = false
+      undo = m.inertExcept(root, '[data-busy-exempt]')
+    }
+    if (inertWalk) start(inertWalk)
+    else {
+      // wholly inert in the same frame until the walk's chunk frees the notice's Cancel; only
+      // then, since an inert root drops the focus of the dialog whose Apply took the hold
+      root.inert = true
+      import('./editor/inert-except').then(
+        (m) => ((inertWalk = m), over || start(m)),
+        () => {},
+      )
+    }
     return () => {
       over = true
+      root.inert = false
       undo?.()
     }
   })
