@@ -372,7 +372,14 @@ fails its job at once` (`runner.test.ts`).
   conversion runs, `convert` repeats its last progress every 10 s; the converter's own
   quiet limit and timeout still end a stuck one. Acceptance: `a running conversion repeats
 its last progress, so a save waiting on it stays alive` (`convert.test.ts`).
-  **What the converter can reach.** The converter's frames get a second
+  **What the converter can reach.** Before LibreOffice starts, the frame writes the desktop
+  app's profile seed (docs/spec/native-compute.md, LibreOffice, Profiles) into its profile
+  (`/instdir/user/registrymodifications.xcu`): macros never run, links from a document to
+  other places are not followed (`BlockUntrustedRefererLinks`) and linked content is never
+  updated. Acceptance: `LibreOffice starts with the desktop app's profile seed: no macros,
+no outside links` (`runner.test.ts`). The modules are still built with curl and WebDAV
+  (dropping them needs a LibreOffice rebuild, Beta line "Converter isolation").
+  The converter's frames get a second
   `Content-Security-Policy: connect-src 'self'` beside the site's (`/convert/*` in
   `_headers`; both apply), so an exploited importer reaches no other host, the loopback
   addresses the site allows for AI included. The wasm imports embind's global lookup

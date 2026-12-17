@@ -697,7 +697,10 @@ is a later decision); the web build and the mobile app keep the WebAssembly conv
 - **How it runs:** one headless `soffice --convert-to <to>:<filter> --outdir` per call, in
   `spawn_blocking`, in a folder of our own (`$XDG_RUNTIME_DIR/gladoffice-libreoffice` on
   Linux, where `/tmp` is shared by every user; the user's temporary folder elsewhere;
-  created `0700`). The job's input and output folder is removed when the call ends,
+  created `0700`). Before each call the folder must be the user's own, not a link, and open
+  to no one else (`0700`); otherwise the call fails, so a folder another user made first in
+  a shared `/tmp` (Linux without `XDG_RUNTIME_DIR`) never gives LibreOffice their profile
+  (`a_pool_folder_another_user_could_reach_is_refused`). The job's input and output folder is removed when the call ends,
   however it ends.
 - **Profiles:** never the user's own. Each call takes an idle profile from a pool or makes
   a new slot (`profile-<seed>-<n>`, `<seed>` a hash of the seeded settings, so a slot an
@@ -717,8 +720,9 @@ is a later decision); the web build and the mobile app keep the WebAssembly conv
   `nativeCaps().libreoffice` is set, `convert` calls the command through
   `withNativeFallback(native, wasm, 'LibreOffice')`, so any native failure runs the
   WebAssembly converter instead; `available` answers true for every pair the converter
-  knows. A conversion cancelled while LibreOffice runs is not answered (the process runs
-  to its end; its result is dropped).
+  knows. A conversion cancelled while LibreOffice runs rejects at once with the cancel (the
+  process runs to its end; its result is dropped, and a failure after the cancel starts no
+  WebAssembly fallback).
 - **Notices:** an installed LibreOffice is not distributed with the app, so it needs no
   entry in `NOTICE` or [desktop-native-notices.md](desktop-native-notices.md) until it is
   bundled.
@@ -730,6 +734,7 @@ Acceptance criteria: native (`cargo test --lib native::libreoffice`):
 `converts_legacy_and_open_formats_to_ooxml`, `writes_legacy_formats_too`,
 `profiles_never_run_document_macros`, `a_documents_open_macro_never_runs_in_a_conversion`,
 `a_document_libreoffice_cannot_read_never_answers_empty_bytes`,
+`a_pool_folder_another_user_could_reach_is_refused`,
 `concurrent_conversions_each_get_their_own_profile`,
 `a_conversion_past_its_time_is_killed_and_cleaned_up` (the conversions skip without an
 installed LibreOffice); Vitest (`packages/office-convert/tests/native.test.ts`): `uses the
@@ -737,7 +742,8 @@ installed LibreOffice when the app has one, with the target filter`, `falls back
 WebAssembly converter when the native conversion fails`, `keeps the WebAssembly converter
 where the app has no LibreOffice, and on the web`, `offers conversions the installed
 LibreOffice can do even without the WebAssembly modules`, `a cancelled conversion is not
-answered, even when LibreOffice finished`.
+answered, even when LibreOffice finished`, `Cancel answers at once while LibreOffice is still
+converting`.
 
 #### Measured (LibreOffice)
 

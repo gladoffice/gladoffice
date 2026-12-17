@@ -11,6 +11,18 @@
 // build writes them, apps/web/config/convert-files.ts), unpacked and joined here.
 'use strict'
 ;(() => {
+  // The desktop app's profile seed (PROFILE_SETTINGS in apps/desktop/native/core/src/native/
+  // libreoffice.rs; runner.test.ts keeps the two equal): document macros never run, links
+  // from a document to other places are not followed, and linked content is never updated.
+  const PROFILE_SETTINGS = `<?xml version="1.0" encoding="UTF-8"?>
+<oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="MacroSecurityLevel" oor:op="fuse"><value>3</value></prop></item>
+<item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="DisableMacrosExecution" oor:op="fuse"><value>true</value></prop></item>
+<item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="BlockUntrustedRefererLinks" oor:op="fuse"><value>true</value></prop></item>
+<item oor:path="/org.openoffice.Office.Writer/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>0</value></prop></item>
+<item oor:path="/org.openoffice.Office.Calc/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>1</value></prop></item>
+</oor:items>
+`
   const parent = window.parent
   const post = (message, transfer) => parent.postMessage(message, location.origin, transfer || [])
   /** the job being converted: { id, to, filter } */
@@ -127,7 +139,14 @@
     }
     window.Module = {
       uno_scripts: ['./convert.js'],
-      preRun: [() => FS.writeFile(`/tmp/in-${id}`, input)],
+      preRun: [
+        () => {
+          // bootstraprc puts the profile at $ORIGIN/.., so /instdir/user, made at first start
+          FS.mkdirTree('/instdir/user')
+          FS.writeFile('/instdir/user/registrymodifications.xcu', PROFILE_SETTINGS)
+          FS.writeFile(`/tmp/in-${id}`, input)
+        },
+      ],
       print: watch,
       printErr: watch,
       getPreloadedPackage() {

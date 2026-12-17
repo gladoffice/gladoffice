@@ -50,12 +50,14 @@ The parser reads the LaTeX people type in textbooks, papers and Q&A sites:
   (nothing). Layout hints are read and dropped: `\displaystyle` and the other styles,
   `\label`, `\tag`, `\nonumber`, `\color` (the content stays).
 - **Pasted delimiters:** `$…$`, `$$…$$`, `\(…\)` and `\[…\]` around the whole formula are
-  taken off.
+  taken off. Any other unescaped `$` is an `unexpected-character` error (in TeX it ends the
+  formula), so two pasted formulas (`$a$ and $b$`) are refused, never run into one.
 
 OMML is written the way Word writes it: function names as `m:func` (with `m:limLow` for
 limits), a big operator's operand inside its `m:e` (the atoms after it up to the next
 relation, `+` or `−` outside brackets), fonts as `m:scr`/`m:sty` on plain letters,
-`\text` as `m:nor`, alignment `&` kept as text in an `m:eqArr` row, every matrix row with
+`\text` as `m:nor`, alignment `&` kept as text in an `m:eqArr` row (a literal `\&` is a run
+marked `m:lit`, which reading and drawing never take for an alignment mark), every matrix row with
 the same number of cells and the column alignment in `m:mPr`.
 
 ## 2. Reading Word equations (OMML → LaTeX)
@@ -140,8 +142,8 @@ reads back the same`, `the corpus holds at least 200 formulas`.
 - `packages/math-latex/tests/latex.test.ts`: `a big operator takes its operand up to the
 next relation`, `a function takes its argument and its brackets`, `fonts are OMML
 script and style on plain letters`, `aligned rows keep their & marks in an equation
-array`, `matrix rows all have the same number of cells`, `pasted math delimiters are
-taken off`, `an error says what is wrong and where`, `characters XML does not allow are
+array`, `a literal \& is no alignment mark`, `matrix rows all have the same number of cells`, `pasted math delimiters are
+taken off`, `two pasted formulas are an error, not one formula`, `an error says what is wrong and where`, `characters XML does not allow are
 refused, and stripped from \text`, `KaTeX's blackboard shortcuts \R, \N and \Z are
 double-struck letters`, `cancel directions and one-way phantoms reach the OMML`,
   `latexToMathML gives the MathML or the error`.

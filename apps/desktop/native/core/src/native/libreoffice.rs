@@ -142,7 +142,8 @@ pub fn target(meta: &Meta) -> Result<String, String> {
 // document to other places are not followed, nor are its linked sections, DDE fields and
 // linked sheets updated, so a conversion never reads another file or address into its output.
 // The two number "never" differently: Writer 0 (sw/inc/linkenum.hxx), Calc 1 (ScLkUpdMode in
-// sc/inc/global.hxx, where 0 is always).
+// sc/inc/global.hxx, where 0 is always). The WebAssembly converter seeds the same text
+// (tools/lo-wasm/runtime/runner.js).
 const PROFILE_SETTINGS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 <item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="MacroSecurityLevel" oor:op="fuse"><value>3</value></prop></item>
@@ -177,6 +178,28 @@ fn private_dir(path: &Path) -> std::io::Result<()> {
     #[cfg(unix)]
     std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
     builder.create(path)
+}
+
+/// The pool's folder, made if missing and refused unless it is the user's own, no link and
+/// closed to others: `mode` leaves a folder that already exists as it is, and in a shared
+/// `/tmp` another user could have made it first, with a profile that runs macros.
+fn private_base(path: &Path) -> Result<(), String> {
+    private_dir(path).map_err(|e| format!("The conversion folder could not be made: {e}"))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::{MetadataExt, PermissionsExt};
+        let meta = std::fs::symlink_metadata(path)
+            .map_err(|e| format!("The conversion folder could not be read: {e}"))?;
+        // SAFETY: geteuid has no preconditions and cannot fail
+        let uid = unsafe { libc::geteuid() };
+        if !meta.is_dir() || meta.uid() != uid || meta.permissions().mode() & 0o077 != 0 {
+            return Err(format!(
+                "The conversion folder {} is not private to this user.",
+                path.display()
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// Removes a folder when the job ends, however it ends.
@@ -242,6 +265,7 @@ impl Pool {
         timeout: Duration,
     ) -> Result<Vec<u8>, String> {
         let to = target(meta)?;
+        private_base(&self.base)?;
         static JOBS: AtomicUsize = AtomicUsize::new(0);
         let job = self.base.join(format!(
             "job-{}-{}",

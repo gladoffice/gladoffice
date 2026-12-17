@@ -400,16 +400,18 @@ export function searchSvgAssets(
   if (!words.length) return [...assets]
   const found = assets.filter((asset) => words.every((word) => asset.words.includes(word)))
   const own = new Set(found)
-  const starts = (asset: SvgAsset, alt: string) => {
-    const text = ` ${asset.words.replace(/[\s-]+/g, ' ')}`
-    const term = alt.toLowerCase().replace(/[\s-]+/g, ' ')
-    return text.includes(NO_SPACES.test(term) ? term : ` ${term}`)
-  }
-  const more = positions.length
-    ? assets.filter(
-        (asset) =>
-          !own.has(asset) && positions.every((alts) => alts.some((alt) => starts(asset, alt))),
-      )
+  const terms = positions.map((alts) =>
+    alts.map((alt) => {
+      const term = alt.toLowerCase().replace(/[\s-]+/g, ' ')
+      return NO_SPACES.test(term) ? term : ` ${term}`
+    }),
+  )
+  const more = terms.length
+    ? assets.filter((asset) => {
+        if (own.has(asset)) return false
+        const text = ` ${asset.words.replace(/[\s-]+/g, ' ')}`
+        return terms.every((alts) => alts.some((term) => text.includes(term)))
+      })
     : []
   const first = (asset: SvgAsset) => (SET_STYLES as readonly string[]).includes(asset.style ?? '')
   const ordered = (list: SvgAsset[]) => [...list.filter(first), ...list.filter((a) => !first(a))]

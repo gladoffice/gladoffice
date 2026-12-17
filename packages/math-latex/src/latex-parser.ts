@@ -238,8 +238,8 @@ function parseChar(p: Ctx): MNode {
   const ch = p.src.slice(p.pos).match(/^[\s\S]/u)?.[0] ?? ''
   p.pos += ch.length
   if (ch === '~') return { k: 'r', text: '\u00A0' }
-  if (ch === '$') return { k: 'grp', e: [] }
-  if (ch === '#' || ch.search(XML_ILLEGAL) >= 0)
+  // a $ ends the formula in TeX: inside one it is a second pasted formula ($a$ and $b$)
+  if (ch === '$' || ch === '#' || ch.search(XML_ILLEGAL) >= 0)
     throw new LatexError('unexpected-character', p.pos - 1, ch)
   return run(p, ch)
 }
@@ -635,10 +635,11 @@ function parseCommand(p: Ctx, name: string, at: number): Row {
     case 'bmod':
     case 'mod':
       return [{ k: 'r', text: 'mod', font: { sty: 'p' } }]
+    case '&':
+      return [{ k: 'r', text: '&', lit: true }]
     case '{':
     case '}':
     case '%':
-    case '&':
     case '$':
     case '#':
     case '_':

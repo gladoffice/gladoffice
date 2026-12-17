@@ -9,7 +9,6 @@ import {
   child,
   children,
   content,
-  deepText,
   on,
   prop,
   readOmml,
@@ -217,9 +216,11 @@ function node(n: El, inArray: boolean): string {
   }
 }
 
-function runLatex(r: El, inArray: boolean): string {
+function runLatex(r: El, inEqArr: boolean): string {
   const text = runText(r)
   const font = runFont(r)
+  // a literal run's & is a character, never an alignment mark
+  const inArray = inEqArr && !on(r, 'm:rPr', 'm:lit')
   if (font.nor) {
     if (text === '') return ''
     const raw = text.replace(/[\\{}%&$#_]/g, (c) => (c === '\\' ? '\\textbackslash ' : `\\${c}`))
@@ -551,6 +552,11 @@ function arrayRows(eqArr: El): string {
 function equationArray(n: El): string {
   const rows = arrayRows(n)
   // rows with & alignment marks are aligned; others are centred, as Word draws them
-  const env = children(n, 'm:e').some((row) => deepText(row).includes('&')) ? 'aligned' : 'gathered'
+  const env = children(n, 'm:e').some(hasMarks) ? 'aligned' : 'gathered'
   return `\\begin{${env}}${rows}\\end{${env}}`
 }
+
+const hasMarks = (el: El): boolean =>
+  el.name === 'm:r'
+    ? !on(el, 'm:rPr', 'm:lit') && runText(el).includes('&')
+    : content(el).some(hasMarks)
