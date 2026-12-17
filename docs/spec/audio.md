@@ -248,6 +248,8 @@ encoded in place only when the file's tags were read: unreadable ones are never 
 one too, before writing the first`;
   `apps/audio/tests/editor.test.ts`: `review r13: an M4A after a sound edit is Save As in any
 browser, never encoded in place`;
+  `apps/audio/tests/agent.test.ts`: `review r17: an MP3 whose tags cannot be read is Save As
+after a gain edit, the file left as it was`;
   `apps/audio/tests/project.test.ts`: `Export label ranges reads every part back and names the
 Info a WAV cannot hold`, `a project with a source saves as a WAV without it, and the save names
 it`;

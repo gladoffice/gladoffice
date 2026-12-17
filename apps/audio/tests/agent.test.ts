@@ -491,6 +491,43 @@ describe('audio agent', () => {
     expect(ctx.request).toHaveBeenCalledWith('save-as')
   })
 
+  it('review r17: an MP3 whose tags cannot be read is Save As after a gain edit, the file left as it was', async () => {
+    // an ID3v2.3 tag with an extended header (flag 0x40), which the tag reader refuses to guess
+    const body = new Uint8Array(40)
+    body.set([0, 0, 0, 6], 0)
+    body.set([...'TIT2'].map((c) => c.charCodeAt(0)).concat([0, 0, 0, 2, 0, 0, 0, 0x78]), 10)
+    const tag = new Uint8Array([0x49, 0x44, 0x33, 3, 0, 0x40, 0, 0, 0, body.length, ...body])
+    const frame = Uint8Array.of(0xff, 0xfb, 0x90, 0x64, ...Array.from({ length: 413 }, () => 0))
+    const bytes = new Uint8Array([...tag, ...frame, ...frame])
+    expect(readSoundTags(bytes).unreadable).toMatch(/extended header/)
+    const left = Float32Array.from({ length: RATE }, (_, i) => 0.25 * Math.sin(i / 3))
+    vi.stubGlobal(
+      'OfflineAudioContext',
+      class {
+        decodeAudioData = async () => ({
+          numberOfChannels: 1,
+          sampleRate: RATE,
+          getChannelData: () => left,
+        })
+      },
+    )
+    const host = document.body.appendChild(document.createElement('div'))
+    const file = { id: 'm1', name: 'talk.mp3', bytes, mimeType: 'audio/mpeg', lastModified: 1 }
+    const ctx = context(file)
+    const h = (handle = await mountEditor(host, ctx))
+    flushSync()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const gain = await call(agent, 'audio_apply', { ops: [{ op: 'gain', db: -3 }] })
+    expect(gain.isError, gain.output).toBeFalsy()
+    await agent.endRun({ runId: 'r1' })
+    // an encode over the file would lose the tags it cannot read: Save hands back no bytes
+    // to write over it and asks for Save As
+    await expect(h.save()).rejects.toMatchObject({ name: 'AbortError' })
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(ctx.request).toHaveBeenCalledWith('save-as')
+  })
+
   it('review r11: an Info edit of an 8-bit WAV is refused at once: no writer here saves it', async () => {
     const head = new Uint8Array(44)
     const v = new DataView(head.buffer)
