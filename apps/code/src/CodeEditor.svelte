@@ -181,7 +181,8 @@
   // the editor's label and CodeMirror's panel words, in the interface language
   const labels = new Compartment()
   const interfaceText = () => [
-    EditorView.contentAttributes.of({ 'aria-label': t('editorLabel', { name }) }),
+    // tabindex: see CodeField
+    EditorView.contentAttributes.of({ 'aria-label': t('editorLabel', { name }), tabindex: '0' }),
     EditorState.phrases.of(searchPhrases(strings)),
   ]
   const spellcheck = new Compartment()
