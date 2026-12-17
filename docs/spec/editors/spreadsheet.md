@@ -2175,11 +2175,20 @@ reopens` (run when `fixtures-local` holds `Issue301_IgnoreCase.xlsx`); the gatew
   (`_pasteExternal`, where keyboard, ribbon and Paste Special pastes end;
   `apps/sheets/src/renderer/paste-privacy.ts`), the HTML goes through
   `@gladoffice/ui/pasted-html`: style imports go and remote pictures become links as in Docs
-  (docs-native-clipboard.md, Remote pictures). A text box's in-place editor takes the
-  clipboard's plain text only; the browser's own paste there loaded every picture,
-  poster and background in the HTML. Acceptance: E2E `pasting HTML into a sheet requests
-nothing from another origin` (the grid, and a cell being edited), `pasting HTML into a
-sheet's text box requests nothing from another origin`.
+  (docs-native-clipboard.md, Remote pictures). A paste into a cell being edited goes
+  through the same pass before Univer's cell editor converts the HTML
+  (`_genDocDataFromHtmlAndText`, where its keyboard and ribbon pastes end): without it, a
+  remote picture stayed in the cell's rich text as a drawing with its address (Chromium,
+  2026-12-17), which an export or the next open would load. The paste lands in the cell
+  being edited in every browser, after the text typed there; it never goes to the grid
+  instead (Firefox pasted into the grid, 2026-12-17: after a copy in another window the cell
+  editor's input never got the focus back; shell.md, Shared editor File menu). A text box's
+  in-place editor takes the clipboard's plain text only; the browser's own paste there
+  loaded every picture, poster and background in the HTML. Acceptance: E2E
+  `pasting HTML into a sheet requests nothing from another origin` (the grid, and a cell
+  being edited, in Chromium and Firefox),
+  `a cell editor's paste turns remote pictures into links, as the grid paste does`,
+  `pasting HTML into a sheet's text box requests nothing from another origin`.
 - **Pictures from other sites (2026-10-15):** a workbook never makes Sheets request
   anything from another origin, whatever headers the host serves. `IMAGE()` shows a
   picture from the file's own data (`data:`), a `blob:` URL or this site as before; for

@@ -30,6 +30,25 @@ it('Sheets cell focus stays inside the active editor window', () => {
   expect(document.activeElement).toBe(input)
 })
 
+it("Sheets cell focus follows focus that arrives in the editor's page", async () => {
+  // Firefox: the click that brings the window back fires focusin on the grid's canvas while
+  // document.hasFocus() is still false, and Univer hands the focus to its input right then
+  const { service, input } = selectionService()
+  vi.spyOn(document, 'hasFocus').mockReturnValue(false)
+  cleanup.push(installEditorFocusGuard())
+  const canvas = document.body.appendChild(document.createElement('canvas'))
+  canvas.tabIndex = 1
+  canvas.dataset.uComp = 'render-canvas'
+  canvas.focus()
+  service.focus()
+  expect(document.activeElement).toBe(input)
+  // later, with the focus in another window, the grid stays out of it
+  input.blur()
+  await new Promise((resolve) => setTimeout(resolve))
+  service.focus()
+  expect(document.activeElement).not.toBe(input)
+})
+
 /** a File menu as FileMenu.svelte draws it: its trigger and its panel with one item */
 function fileMenu() {
   const trigger = document.body.appendChild(document.createElement('button'))
