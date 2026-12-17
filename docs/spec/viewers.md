@@ -398,7 +398,9 @@ CSP's `style-src` allows `blob:` (only the app's own scripts make one).
   inflate: 10,000 parts, 256 MiB a part, 512 MiB in all, a lying size caught) before
   foliate-js reads it, since its zip reader inflates an entry whole; a book that fails it
   "could not be read" (security review 2026-11-13; acceptance `a CBZ or EPUB whose entries
-inflate past what they declare is refused before it is read`). A MOBI's font records
+inflate past what they declare is refused before it is read`), except one whose honest
+  sizes or part count are past the limits: that book "is too large to open" (area review
+  2026-12-17; acceptance `a comic past the size limits is too large, not unreadable`). A MOBI's font records
   inflate with our own capped zlib (`src/unzlib.ts`, at most 32 MB a font; foliate-js
   used fflate's `unzlibSync`, which grows without end; acceptance `a MOBI font record
 inflates to at most 32 MB, a real font in full`).
@@ -426,7 +428,12 @@ closes the side panel and the appearance, so a phone gets its page back`).
   renamed (`gladoffice-blocked-…`, so the page stays well formed) and an (X)HTML page gets
   `<meta http-equiv="Content-Security-Policy" content="frame-src 'none'; child-src 'none'; object-src 'none'">`
   (`withoutFrames`, `packages/ebook/src/foliate.ts`, on foliate-js's `data` event; tests
-  `packages/ebook/tests/frames.test.ts`).
+  `packages/ebook/tests/frames.test.ts`). Namespace-prefixed XHTML (`<h:iframe>`) is renamed
+  too and gets the policy in its own prefix; an old MOBI (version 6), whose pages foliate-js
+  writes without a `data` event, sends each page through the same event (a vendored change;
+  area review 2026-12-17; acceptance `a namespace-prefixed XHTML page gets the renaming and
+the policy too`, `an old MOBI book page goes through it too`). The app's `frame-src` keeps
+  `https:`: the embeds the user previews in the editors are framed from their own sites.
 - In-book links and the page keys work in WebKit too, with the sandbox, CSP and Trusted
   Types unchanged. When no listener runs inside a page (the viewer dispatches a test event
   into it), every link in it points at a fragment of the page itself
@@ -469,7 +476,10 @@ link and the arrow keys work from inside the page`).
     viewers' text PDFs do; fetched only on Save As PDF). A character no embedded face
     draws (an emoji: GladOffice hosts no emoji font) stays in the page picture on its own;
     the rest of its paragraph is still real text (E2E `Save As PDF keeps CJK text and the
-words around an emoji as real text`).
+words around an emoji as real text`). The chapters keep no legacy `background`
+    attribute, so the page picture never fetches the picture it names (area review
+    2026-12-17; acceptance `a picture named by a legacy background attribute is never
+fetched for Save As PDF`).
   - **DOCX**: each chapter a Heading 1 with its headings, paragraphs and pictures, through
     the repository's Word writer `@gladoffice/markdown-docx` (the book's HTML as Markdown,
     then Word; `@gladoffice/html2docx` needs a page laid out by the shell's html2docx frame,
@@ -539,7 +549,21 @@ with a plain reason.
   a 3 MB file; security review 2026-11-13; acceptance `a .tar.gz that unpacks past 500 MB
 is refused as too large, from a small file`). A 7z's solid folder is decoded whole to
   read any file in it, so a folder past 500 MB declared is listed but not opened
-  (acceptance `a 7z folder is unpacked whole only up to one entry limit (500 MB)`).
+  (acceptance `a 7z folder is unpacked whole only up to one entry limit (500 MB)`). Only
+  the last unpacked folder is kept (entries are read in archive order, so one folder at a
+  time serves Extract all; Extract takes the chosen entries in archive order too, whatever
+  the tree's sorting: `Extract unpacks the chosen entries in archive order, whatever the tree
+shows`).
+- Crafted archives fail safely, as damaged (area review 2026-12-17; acceptance in
+  `crafted.test.ts`): 7z file sizes past their folder, a count (files, folders, coders,
+  streams) larger than the header could hold, a packed header packed more than twice
+  (one that unpacks to itself), a tar size below zero, a zip64 field shorter than the sizes it
+  stands for. A 7z of any number of files lists them all (`a 7z of 200,000 files lists every
+one`). A file that cannot be written (a folder of the same name, a name the system refuses,
+  a full disk) is skipped like one that cannot be unpacked (`a file that cannot be written
+is skipped, never the whole run`); the CLI writes the other files too, then fails with the
+  first write error, so a refusal of its write guard (a path outside `--out`, the source
+  itself) still ends the command with that error.
 
 Acceptance (`packages/viewer-archive/tests/`): `a zip lists its entries as a tree with
 sizes`, `a tar and a tar.gz list their entries`, `a 7z lists and unpacks its entries`,

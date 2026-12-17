@@ -5,6 +5,7 @@ export default {
   protectedBook: 'Sách này được bảo vệ (DRM) và không thể mở',
   kfxBook: 'Không hỗ trợ sách KFX',
   unreadableBook: 'Không thể đọc sách này',
+  tooLargeBook: 'This book is too large to open',
   previousPage: 'Trang trước',
   nextPage: 'Trang sau',
   progress: 'Tiến độ đọc',

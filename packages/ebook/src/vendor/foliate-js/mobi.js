@@ -676,6 +676,8 @@ class MOBI6 {
     #sections
     #fileposList = []
     #type = MIME.HTML
+    // GladOffice: a page goes through the `data` event as KF8's do (../../foliate.ts)
+    transformTarget = new EventTarget()
     constructor(mobi) {
         this.mobi = mobi
     }
@@ -864,7 +866,9 @@ class MOBI6 {
         }`))
 
         await this.replaceResources(doc)
-        const result = this.serializer.serializeToString(doc)
+        const detail = { data: this.serializer.serializeToString(doc), type: this.#type }
+        this.transformTarget.dispatchEvent(new CustomEvent('data', { detail }))
+        const result = await detail.data
         const url = URL.createObjectURL(new Blob([result], { type: this.#type }))
         this.#cache.set(section, url)
         return url

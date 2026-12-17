@@ -28,3 +28,6 @@ Modifications (GladOffice, 2026-11-11):
   end (security review).
 - `comic-book.js` (2026-11-12): a comic's pages are told by their extension in any case
   (`PAGE01.JPG`, `.Png`); upstream compares lower-case extensions only.
+- `mobi.js` (2026-12-17): an old MOBI's (`MOBI6`) pages go through a `transformTarget`
+  `data` event before they become blob pages, as KF8's and EPUB's do, so the viewer's frame
+  stripping (`src/foliate.ts`) covers them too (area review).

@@ -70,4 +70,18 @@ describe('convert', () => {
       vi.unstubAllGlobals()
     }
   })
+
+  it('a picture named by a legacy background attribute is never fetched for Save As PDF', async () => {
+    const book = sampleBook()
+    book.chapters[1]!.xhtml = book.chapters[1]!.xhtml.replace(
+      '<h1>Chapter Two</h1>',
+      '<h1>Chapter Two</h1><table background="https://tracker.example/t.png"><tr>' +
+        '<td background="https://tracker.example/d.png">Cell</td></tr></table>',
+    )
+    const bytes = writeEpub(book)
+    const opened = await makeBook(new File([bytes.slice()], 'book.epub'))
+    const xhtml = (await toModel(opened, 'book.epub', bytes)).chapters[1]!.xhtml
+    expect(xhtml).toContain('Cell')
+    expect(xhtml).not.toContain('tracker.example')
+  })
 })

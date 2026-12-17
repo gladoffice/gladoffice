@@ -5,6 +5,7 @@ export default {
   protectedBook: '这本书受版权保护(DRM)，无法打开',
   kfxBook: '不支持KFX格式的书',
   unreadableBook: '无法读取这本书',
+  tooLargeBook: 'This book is too large to open',
   previousPage: '上一页',
   nextPage: '下一页',
   progress: '阅读进度',

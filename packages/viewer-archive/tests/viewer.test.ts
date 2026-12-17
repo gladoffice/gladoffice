@@ -98,6 +98,24 @@ test('an entry the shell does not open offers only Extract', async () => {
   handle.dispose()
 })
 
+test('Extract unpacks the chosen entries in archive order, whatever the tree shows', async () => {
+  // a 7z keeps only its last unpacked folder, so another order would unpack folders again
+  const bytes = zipSync({ 'z.txt': strToU8('Z'), 'a.txt': strToU8('A') })
+  const ctx = context(file('pack.zip', bytes))
+  const root = host()
+  await mountEditor(root, ctx)
+  await settle()
+  for (const path of ['a.txt', 'z.txt'])
+    root
+      .querySelector<HTMLElement>(`[data-path="${path}"]`)!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }))
+  await settle()
+  ;[...root.querySelectorAll('button')].find((b) => b.textContent === 'Extract')!.click()
+  await settle()
+  const saved = vi.mocked(ctx.exportFile).mock.calls[0]![0]
+  expect(Object.keys(unzipSync(saved.bytes))).toEqual(['z.txt', 'a.txt'])
+})
+
 test('without a folder picker, Extract all downloads one zip', async () => {
   const ctx = context(file('pack.zip', zip))
   const root = host()

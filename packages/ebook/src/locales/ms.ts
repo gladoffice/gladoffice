@@ -5,6 +5,7 @@ export default {
   protectedBook: 'Buku ini dilindungi (DRM) dan tidak dapat dibuka',
   kfxBook: 'Buku KFX tidak disokong',
   unreadableBook: 'Buku ini tidak dapat dibaca',
+  tooLargeBook: 'This book is too large to open',
   previousPage: 'Halaman sebelumnya',
   nextPage: 'Halaman seterusnya',
   progress: 'Kemajuan bacaan',

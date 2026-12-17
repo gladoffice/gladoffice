@@ -5,6 +5,7 @@ export default {
   protectedBook: 'यह पुस्तक सुरक्षित (DRM) है और खोली नहीं जा सकती',
   kfxBook: 'KFX पुस्तकें समर्थित नहीं हैं',
   unreadableBook: 'यह पुस्तक पढ़ी नहीं जा सकी',
+  tooLargeBook: 'This book is too large to open',
   previousPage: 'पिछला पृष्ठ',
   nextPage: 'अगला पृष्ठ',
   progress: 'पढ़ने की प्रगति',

@@ -172,7 +172,8 @@ export async function toModel(
     for (const el of [body, ...body.querySelectorAll('*')]) {
       for (const attr of [...el.attributes]) {
         const name = attr.name.toLowerCase()
-        if (name.startsWith('on')) el.removeAttribute(attr.name)
+        // a legacy `background="https://…"` would be fetched when Save As PDF draws the page
+        if (name.startsWith('on') || name === 'background') el.removeAttribute(attr.name)
         else if (name === 'style') el.setAttribute(attr.name, await cleanCss(attr.value, fileFor))
       }
     }
