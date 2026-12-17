@@ -369,47 +369,56 @@ owner request 2026-12-16) and replace them in the shard through the same `--add`
 is the timing its template is cut to: every bar keeps its meter and tempo, so the bar starts and
 the length stay the same, and each scene cut and each restart of the template's music clip lands
 on an accent or a section start. Only the notes are new.
-Fable 5.2 composed again 81 more Astra pieces, chosen as likely weak and likely heard from the same
+Fable 5.2 composed again 102 more Astra pieces, chosen as likely weak and likely heard from the same
 structure scan (each ranked within its style, weighed by how common its style and uses are and
 whether a template uses it; author "Claude Fable 5.2 medium", one job each, `fable-<id>`, owner
 request 2026-12-17; the picks that had not started when the owner stopped the batch keep their Astra
-version). They replace the old versions through the same `--add`: 59 GPT 6.3 Astra max pieces of the
-main catalogue, `ambient-04` "Reed and Ruler", `ambient-08` "Kite Seeds", `arabic-01` "Glass at
-Dusk", `c-pop-01` "Sunlit Paper", `chillout-03` "Graphite Current", `chillout-09` "Lantern Under
-Leaves", `chillout-16` "Two Cups Cooling Revisited", `chiptune-04` "Cartridge Afterglow",
-`cinematic-05` "Amber in a Drawer", `cinematic-06` "Amber Correspondence", `cinematic-11` "A Well of
-Sky", `cinematic-20` "Clockwork Fireflies", `corporate-09` "Cloud Correspondence",
-`country-bluegrass-02` "Creekglass", `dancehall-02` "Windows After Rain", `documentary-09` "Air
-Between Winters", `documentary-11` "Margin of Proof", `flamenco-01` "Apricot Courtyard Revisited",
+version). They replace the old versions through the same `--add`: 78 GPT 6.3 Astra max pieces of the
+main catalogue, `afrobeat-09` "Ink in Motion", `ambient-04` "Reed and Ruler", `ambient-08` "Kite
+Seeds", `arabic-01` "Glass at Dusk", `bollywood-07` "Rain on Paper", `bossa-nova-05` "Postcard Under
+Glass", `c-pop-01` "Sunlit Paper", `caribbean-01` "Letters in the Awning", `chillout-03` "Graphite
+Current", `chillout-09` "Lantern Under Leaves", `chillout-16` "Two Cups Cooling Revisited",
+`chiptune-04` "Cartridge Afterglow", `cinematic-05` "Amber in a Drawer", `cinematic-06` "Amber
+Correspondence", `cinematic-11` "A Well of Sky", `cinematic-20` "Clockwork Fireflies",
+`corporate-09` "Cloud Correspondence", `country-bluegrass-02` "Creekglass", `dancehall-02` "Windows
+After Rain", `documentary-09` "Air Between Winters", `documentary-11` "Margin of Proof",
+`flamenco-01` "Apricot Courtyard Revisited", `funk-13` "Pocket Pinwheel Variation",
 `game-adventure-01` "Obsidian Footbridge", `game-jingles-03` "Button Orchard", `game-jingles-05`
 "Marble Swagger", `game-menu-02` "Chrome Courtyard", `game-puzzle-04` "Magnetic Shelves",
-`game-romance-04` "Paper Moons Touch", `hawaiian-01` "Light Through Sailcloth", `house-04` "Lantern
-Parade", `house-10` "Midnight Viaduct", `house-13` "Kites at Noon", `irish-folk-01` "Reeds at Dusk",
-`j-pop-anime-04` "Amber Teacups", `japanese-city-pop-01` "Glass Balcony", `jazz-lounge-01` "Rain on
-Porcelain", `k-pop-01` "Amber Windows Echoes", `light-electronic-21` "Tines Over Still Water",
+`game-romance-04` "Paper Moons Touch", `gamelan-02` "Folded Letter", `gamelan-03` "Kites Above Rain
+Echoes", `german-oompah-01` "Chestnut Shade", `greek-01` "Apricot Courtyard Interlude",
+`hawaiian-01` "Light Through Sailcloth", `house-04` "Lantern Parade", `house-10` "Midnight Viaduct",
+`house-13` "Kites at Noon", `irish-folk-01` "Reeds at Dusk", `j-pop-anime-04` "Amber Teacups",
+`japanese-city-pop-01` "Glass Balcony", `jazz-lounge-01` "Rain on Porcelain", `jazz-lounge-02`
+"Apricot Staircase", `jazz-lounge-06` "Rain on Brass", `k-pop-01` "Amber Windows Echoes",
+`korean-traditional-04` "Two Quiet Threads", `light-electronic-21` "Tines Over Still Water",
 `lofi-01` "Rain in Graphite", `lofi-08` "Reeds Under Glass", `lofi-09` "Apricot Skylight", `lofi-19`
-"Button Sparrows", `meditation-07` "Windowsill Letter", `meditation-11` "Tideglass", `neo-soul-04`
-"Paper Lanterns", `neo-soul-12` "Walnut Halo", `persian-04` "Folded Sunlight Interlude",
-`presentation-underscore-10` "Between Syllables", `presentation-underscore-11` "Cursor at Rest",
-`reggae-15` "Sunward Steps", `samba-01` "Folded Sunlight Refrain", `solo-keys-01` "Paper Lantern
-Lake Encore", `solo-keys-08` "Two Warm Cups", `solo-keys-11` "Porcelain Compass", `south-african-01`
-"Apricot Courtyard Afterglow 2", `suspense-03` "Dust on Glass", `swing-big-band-04` "Two Yellow
-Chairs", `tropical-house-10` "Open Shutters", `upbeat-pop-01` "Peel the Corner", `upbeat-pop-06`
-"Wrong Sock First", `upbeat-pop-08` "Flip the Sign", `warm-acoustic-05` "The Joiner's Pencil" and
-`warm-acoustic-14` "The Cedar Keepsake", and 22 GPT 6.2 Astra xhigh video scores, `video-score-003`
-"The Quiet Between Corners", `video-score-009` "Opening at the Quay", `video-score-021` "Ink, Broth,
-Neon", `video-score-022` "Palette Weather", `video-score-040` "Three in the Basket",
-`video-score-046` "Quay Four After Dark", `video-score-048` "Lakeside Paper Pass", `video-score-069`
-"One Street, Many Pages", `video-score-091` "Leaves at the Door", `video-score-096` "Relay Cadence",
-`video-score-098` "The Grain Holds", `video-score-110` "Two Ways to Light", `video-score-120`
-"Outside and Inside", `video-score-131` "Window, Close and Wide", `video-score-144` "Ink, Aisle,
-Atlas", `video-score-149` "Compass of One Room", `video-score-169` "Three Snow Lines",
-`video-score-177` "Canvas and Brass", `video-score-179` "The Bevel of Light", `video-score-185` "Two
-Folds, One Thread", `video-score-190` "Year in Small Moves" and `video-score-194` "Light Arrives in
-Pieces". Every metadata field is kept; the video scores and `chillout-03`, `country-bluegrass-02`,
-`documentary-11`, `game-romance-04`, `light-electronic-21`, `lofi-08`, `swing-big-band-04` and
-`warm-acoustic-05`, which a film template is cut to, also keep their timing skeleton and an accent
-or a section start on every cut. Only the notes are new.
+"Button Sparrows", `mariachi-03` "Petals on Glass", `meditation-07` "Windowsill Letter",
+`meditation-11` "Tideglass", `neo-soul-04` "Paper Lanterns", `neo-soul-12` "Walnut Halo",
+`pastoral-08` "Reedglass Pond", `persian-04` "Folded Sunlight Interlude", `polka-waltz-04` "Amber
+Window Seat", `presentation-underscore-10` "Between Syllables", `presentation-underscore-11` "Cursor
+at Rest", `reggae-02` "Postcard Radio", `reggae-15` "Sunward Steps", `samba-01` "Folded Sunlight
+Refrain", `solo-keys-01` "Paper Lantern Lake Encore", `solo-keys-08` "Two Warm Cups", `solo-keys-11`
+"Porcelain Compass", `south-african-01` "Apricot Courtyard Afterglow 2", `suspense-01` "Lanterns
+Above", `suspense-03` "Dust on Glass", `swing-big-band-04` "Two Yellow Chairs", `synthwave-01`
+"Chrome Afterglow", `tropical-house-07` "Glasswater", `tropical-house-10` "Open Shutters",
+`upbeat-pop-01` "Peel the Corner", `upbeat-pop-06` "Wrong Sock First", `upbeat-pop-08` "Flip the
+Sign", `warm-acoustic-05` "The Joiner's Pencil" and `warm-acoustic-14` "The Cedar Keepsake", and 24
+GPT 6.2 Astra xhigh video scores, `video-score-003` "The Quiet Between Corners", `video-score-009`
+"Opening at the Quay", `video-score-021` "Ink, Broth, Neon", `video-score-022` "Palette Weather",
+`video-score-040` "Three in the Basket", `video-score-046` "Quay Four After Dark", `video-score-048`
+"Lakeside Paper Pass", `video-score-066` "Paper for Two", `video-score-069` "One Street, Many
+Pages", `video-score-091` "Leaves at the Door", `video-score-096` "Relay Cadence", `video-score-097`
+"Three Postmarks", `video-score-098` "The Grain Holds", `video-score-110` "Two Ways to Light",
+`video-score-120` "Outside and Inside", `video-score-131` "Window, Close and Wide",
+`video-score-144` "Ink, Aisle, Atlas", `video-score-149` "Compass of One Room", `video-score-169`
+"Three Snow Lines", `video-score-177` "Canvas and Brass", `video-score-179` "The Bevel of Light",
+`video-score-185` "Two Folds, One Thread", `video-score-190` "Year in Small Moves" and
+`video-score-194` "Light Arrives in Pieces". Every metadata field is kept; the video scores and
+`chillout-03`, `country-bluegrass-02`, `documentary-11`, `funk-13`, `game-romance-04`,
+`light-electronic-21`, `lofi-08`, `polka-waltz-04`, `swing-big-band-04` and `warm-acoustic-05`,
+which a film template is cut to, also keep their timing skeleton and an accent or a section start on
+every cut. Only the notes are new.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
