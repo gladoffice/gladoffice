@@ -1675,13 +1675,14 @@ it('cancelling a new adjustment layer never leaves the picture without layers', 
   await found($, '[data-pe-adjust="levels"]')
   await settled()
   const background = doc.layers.find((l) => !l.adjustment)!
-  // the Layers panel's Delete for the background, while the dialog is still open
+  // the Layers panel's Delete for the background, while the dialog is still open: the last
+  // pixel layer stays (tests/layers.test.ts), so the creation is still the last step to undo
   await enqueueLayer(component.context(), (i) => doc.removeLayer(i), background)
-  expect(doc.layers).toHaveLength(1)
+  expect(doc.layers).toHaveLength(2)
   await press('Escape')
   await settled()
-  expect(doc.layers.length).toBeGreaterThan(0)
-  expect(doc.layers[doc.active]).toBeDefined()
+  expect(doc.layers).toEqual([background])
+  expect(doc.layers[doc.active]).toBe(background)
 })
 
 it('Repeat Filter closes an open polygon and filters only its inside', async () => {
