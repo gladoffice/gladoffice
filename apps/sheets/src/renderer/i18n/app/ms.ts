@@ -503,6 +503,8 @@ export const ms = {
   appGladsheetReview:
     'Buku kerja ini telah digabungkan dalam git. Semak baris dan formula berikut: {cells}. Apabila anda menyimpan buku kerja, item tersebut akan ditandakan sebagai telah disemak.',
   appGladsheetReviewMore: '{cells} dan {n} lagi',
+  appGladsheetLasting:
+    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
   appPageSetupNeedsFile: 'Buka fail XLSX dahulu — persediaan halaman disimpan ke dalam fail.',
   appPageSetupRecorded: '{note} — simpan dengan ⌘S.',
   appOrientationPortrait: 'Orientasi: potret',

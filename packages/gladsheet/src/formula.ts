@@ -102,6 +102,26 @@ export function refersToRows(text: string, own: string, target: string): boolean
 const NAME_PAST_XFD =
   /(?<![A-Za-z0-9_.$])\$?(?:X[F-Z][E-Z]|X[G-Z][A-Z]|[YZ][A-Z]{2})\$?\d+(?![A-Za-z0-9_(.])/gi
 
+// a structured reference right before a sheet prefix is another workbook's (`[1]Orders!`);
+// error values (`#REF!`, `#DIV/0!`) are never sheets
+const SHEETS_NAMED = new RegExp(
+  `${STR}|${STRUCT}(?:${SHEET})?|#[A-Za-z/0_]+[!?]?|(?<![A-Za-z0-9_.\\u0080-\\uffff])(?<sheet>${SHEET})`,
+  'g',
+)
+
+/** The sheets a formula's text names, both ends of `Q1:Q4!`; never another workbook's. */
+export function sheetsNamed(text: string): string[] {
+  const out: string[] = []
+  for (const m of text.matchAll(SHEETS_NAMED)) {
+    const s = m.groups?.sheet
+    if (!s) continue
+    const name = s.startsWith("'") ? s.slice(1, -2).replace(/''/g, "'") : s.slice(0, -1)
+    // a sheet name holds no brackets: `'[2]Old Book'!` and `'C:\…\[b.xlsx]S'!` are external
+    if (!/[[\]]/.test(name)) out.push(...name.split(':'))
+  }
+  return out
+}
+
 /** Does a defined name's or an XML line's text point into rows of sheet `target`? */
 export const pointsInto = (text: string, target: string): boolean =>
   new RegExp(sheetPrefix(target) + ROWFUL, 'i').test(text.replace(STRINGS, '""'))

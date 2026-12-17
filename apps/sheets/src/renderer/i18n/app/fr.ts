@@ -555,6 +555,8 @@ export const fr = {
   appGladsheetReview:
     'Ce classeur a été fusionné avec git. Vérifiez les lignes et les formules suivantes : {cells}. Enregistrez le classeur pour les marquer comme vérifiées.',
   appGladsheetReviewMore: '{cells} et {n} de plus',
+  appGladsheetLasting:
+    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
   appPageSetupNeedsFile:
     "Ouvrez d'abord un fichier XLSX — la mise en page est enregistrée dans le fichier.",
   appPageSetupRecorded: '{note} — enregistrez avec ⌘S.',

@@ -121,20 +121,24 @@ export const noteKey = (tag: string, f: XEl): string =>
     ? `${tag}|${attr(f, 'w:author') ?? ''}|${attr(f, 'w:date') ?? ''}`
     : `${tag}|${textOf(f).slice(0, 200)}`
 
+/** A previous version's notes, `[id, noteKey]`, in the order its body refers to them. */
+export type NotePool = [id: string, key: string][]
+
 /**
  * Symbols for one docx. A numbering definition the previous version had keeps its symbol; a
  * new one gets a fresh random symbol when there is a previous version (so two branches that
  * each create a list never share one), else one derived from its content (two people
  * importing the same docx get the same symbols). Comments are named by author and time,
- * notes by their text; with a previous version (`notePool`: its notes' ids by `noteKey`) a
- * note keeps the id it had there, or the id its text derives when the previous version has
- * it, and a new one gets a random one, as a list does.
+ * notes by their text; with a previous version (`notes`: its notes, and the body that refers
+ * to the current ones) a note keeps the id it had there, or the id its text derives when the
+ * previous version has it, or, its text edited, the id of the note it replaces in place
+ * (`byPlace`); a new one gets a random one, as a list does.
  */
 export function buildCtx(
   parts: Map<string, XEl>,
   pool?: NumPool,
   usage?: NumUsage,
-  notePool?: Map<string, string[]>,
+  notes?: { previous: NotePool; body: XEl | undefined },
 ): SymCtx {
   const ctx: SymCtx = {
     num: new Map(),
@@ -188,12 +192,15 @@ export function buildCtx(
       )
     }
   }
-  const previousNoteIds = new Set([...(notePool?.values() ?? [])].flat())
-  const notes = (part: string, tag: string, map: Map<string, string>) => {
+  const previousNoteIds = new Set(notes?.previous.map(([id]) => id))
+  const byKey = new Map<string, string[]>()
+  for (const [id, key] of notes?.previous ?? []) byKey.set(key, [...(byKey.get(key) ?? []), id])
+  const ids = (part: string, tag: string, map: Map<string, string>) => {
     const r = parts.get(part)
     if (!r) return
     const dup = new Map<string, number>()
     const taken = new Set<string>()
+    const pending: string[] = []
     for (const f of localEls(r, tag)) {
       // separators keep their integer ids
       if (attr(f, 'w:type')) continue
@@ -201,23 +208,77 @@ export function buildCtx(
       const n = dup.get(key) ?? 0
       dup.set(key, n + 1)
       let id: string | undefined = hexId(key + '#' + n)
-      if (notePool && tag !== 'w:comment') {
+      if (notes && tag !== 'w:comment') {
         // a note of the previous version keeps its id (by its decoded text, or by the id its
         // text derives, should the decoded text read otherwise); a new one gets a random id,
         // so two branches that each add the same "Ibid." add two notes
         const derived = id
-        id = notePool.get(key)?.find((x) => !taken.has(x))
+        id = byKey.get(key)?.find((x) => !taken.has(x))
         if (id === undefined && previousNoteIds.has(derived) && !taken.has(derived)) id = derived
-        while (id === undefined || taken.has(id)) id = randomHexId()
+        if (id === undefined) {
+          pending.push(attr(f, 'w:id') ?? '')
+          continue
+        }
       }
       taken.add(id)
       map.set(attr(f, 'w:id') ?? '', id)
     }
+    if (!pending.length) return
+    const previous = notes!.previous.filter(([, k]) => k.startsWith(tag + '|')).map(([id]) => id)
+    const placed = byPlace(referenceOrder(notes!.body, tag + 'Reference'), map, previous, taken)
+    for (const w of pending) {
+      let id = placed.get(w)
+      while (id === undefined || taken.has(id)) id = randomHexId()
+      taken.add(id)
+      map.set(w, id)
+    }
   }
-  notes('word/comments.xml', 'w:comment', ctx.cm)
-  notes('word/footnotes.xml', 'w:footnote', ctx.fn)
-  notes('word/endnotes.xml', 'w:endnote', ctx.en)
+  ids('word/comments.xml', 'w:comment', ctx.cm)
+  ids('word/footnotes.xml', 'w:footnote', ctx.fn)
+  ids('word/endnotes.xml', 'w:endnote', ctx.en)
   return ctx
+}
+
+/** the integer ids the body's references (`w:footnoteReference`) name, in order, each once */
+function referenceOrder(body: XEl | undefined, refTag: string): string[] {
+  const out = new Set<string>()
+  if (body)
+    walk(body, (e) => {
+      if (e.name === refTag && attr(e, 'w:id') !== undefined) out.add(attr(e, 'w:id')!)
+    })
+  return [...out]
+}
+
+/**
+ * Notes with no previous id by their text, placed: the only such note between two notes that
+ * kept their ids (`assigned`, in the body's reference `order`) takes the id of the only previous
+ * note between those two that no note took, as an edit of one note's text leaves them.
+ */
+function byPlace(
+  order: string[],
+  assigned: Map<string, string>,
+  previous: string[],
+  taken: Set<string>,
+): Map<string, string> {
+  const at = new Map(previous.map((id, i) => [id, i]))
+  const out = new Map<string, string>()
+  let gap: string[] = []
+  let lo = -1
+  const close = (hi: number) => {
+    const free = lo < hi ? previous.slice(lo + 1, hi).filter((x) => !taken.has(x)) : []
+    if (gap.length === 1 && free.length === 1) out.set(gap[0]!, free[0]!)
+    gap = []
+  }
+  for (const w of order) {
+    const id = assigned.get(w)
+    if (id === undefined) gap.push(w)
+    else if (at.has(id)) {
+      close(at.get(id)!)
+      lo = at.get(id)!
+    }
+  }
+  close(previous.length)
+  return out
 }
 
 export interface RelSink {

@@ -19,11 +19,16 @@ function worded(error: unknown): unknown {
   return new Error(t('appGladsheetInvalid', { details: error.message }), { cause: error })
 }
 
+/** review issues that need no marks: they stay until the reference is fixed (gladsheet.md) */
+const LASTING = new Set<string>(['missing-sheet', 'dangling-ref'])
+
 /** What a `.gladsheet` opens as: its Excel package and the cells a person should review. */
 interface OpenedGladsheet {
   xlsx: Uint8Array
   /** the cells, rows and names of the check's review issues (`Summary!B2`), each once */
   review: string[]
+  /** those of `missing-sheet` and `dangling-ref`: no save clears them, only fixing them */
+  lasting: string[]
   /** a newer GladOffice made it (same schema, higher minor): read-only until Save As */
   newer: boolean
 }
@@ -38,12 +43,17 @@ export function openGladsheet(bytes: Uint8Array): OpenedGladsheet {
     const issues = checkGladsheet(files)
     const error = issues.find((issue) => issue.severity === 'error')
     if (error) throw new GladsheetError(error.code, error.message, error.path, error.line)
-    const review = issues
-      .filter((issue) => issue.severity === 'review')
-      .flatMap((issue) => (issue.cells?.length ? issue.cells : issue.sheet ? [issue.sheet] : []))
+    const named = (lasting: boolean) => [
+      ...new Set(
+        issues
+          .filter((i) => i.severity === 'review' && LASTING.has(i.code) === lasting)
+          .flatMap((i) => (i.cells?.length ? i.cells : i.sheet ? [i.sheet] : [])),
+      ),
+    ]
     return {
       xlsx: gladsheetToXlsx(files),
-      review: [...new Set(review)],
+      review: named(false),
+      lasting: named(true),
       newer: issues.some((issue) => issue.code === 'newer-minor'),
     }
   } catch (error) {

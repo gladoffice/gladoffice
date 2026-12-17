@@ -509,6 +509,8 @@ export const cs = {
   appGladsheetReview:
     'Tento sešit byl sloučen v systému git. Zkontrolujte tyto řádky a vzorce: {cells}. Uložením sešitu je označíte jako zkontrolované.',
   appGladsheetReviewMore: '{cells} a ještě {n}',
+  appGladsheetLasting:
+    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
   appPageSetupNeedsFile: 'Nejprve otevřete soubor XLSX — vzhled stránky se ukládá do souboru.',
   appPageSetupRecorded: '{note} — uložte pomocí ⌘S.',
   appOrientationPortrait: 'Orientace: na výšku',

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // checkGladsheet: every reason a .gladsheet is refused (or repaired on read), with the entry and
 // line, and the review issues of its layout marks: rows of one sheet moved on two branches, and
-// references written against an older row layout. It reads only the files, never git.
+// references written against an older row layout; and what a merge left pointing at nothing
+// (lost-refs.ts). It reads only the files, never git.
 import { badMedia, conflictLines, dec, lfEntries, safePath } from '@gladoffice/gladformat'
 import { checkedFormat, PACKAGE_ENTRY } from '@gladoffice/platform/package-entries'
 import { rowRanges } from './a1'
@@ -9,6 +10,7 @@ import { GladsheetError, type GladsheetIssue } from './errors'
 import { filesToWorkbook, isTextEntry } from './files'
 import { isNewerMinor, readWorkbookJson } from './workbook'
 import { cellName, currentMove, readMarks } from './marks'
+import { danglingRels, missingSheets } from './lost-refs'
 import { isRow, rowsOf, type Sheet } from './model'
 import { GLADSHEET_MIMETYPE } from './sniff'
 import { quoteSheet } from './a1'
@@ -45,7 +47,12 @@ export function checkGladsheet(entries: GladsheetFiles): GladsheetIssue[] {
   let sheets: Sheet[]
   try {
     const r = filesToWorkbook(files)
-    issues.push(...r.warnings, ...unknownEntries(files))
+    issues.push(
+      ...r.warnings,
+      ...unknownEntries(files),
+      ...missingSheets(r.wb),
+      ...danglingRels(r.wb),
+    )
     sheets = r.wb.sheets
   } catch (e) {
     const g = e as GladsheetError

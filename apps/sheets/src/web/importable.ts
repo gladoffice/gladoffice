@@ -32,6 +32,8 @@ export interface Source {
   csv?: CsvSource | undefined
   /** a merged .gladsheet's cells to review (docs/spec/gladsheet.md, The check on open) */
   review?: string[]
+  /** those that stay until the reference is fixed (missing-sheet, dangling-ref) */
+  lasting?: string[]
   /** a newer GladOffice's .gladsheet: read-only until Save As (docs/spec/shell.md) */
   newer?: boolean
   /** converted from another format (or a .gladsheet with its cache sidecar): its stored
@@ -67,11 +69,12 @@ export async function importable(
   // writes a .gladsheet again); the codec loads only now (docs/spec/gladsheet.md)
   if (isGladsheet(file)) {
     const { openGladsheet } = await import('./gladsheet-format')
-    const { xlsx, review, newer } = openGladsheet(file.bytes)
+    const { xlsx, review, lasting, newer } = openGladsheet(file.bytes)
     return {
       file: { ...file, bytes: xlsx },
       generated: true,
       review,
+      lasting,
       converted: true,
       ...(newer ? { newer } : {}),
     }

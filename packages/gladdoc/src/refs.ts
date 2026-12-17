@@ -178,17 +178,23 @@ export function referencesOf(
   return out
 }
 
-const REF_TAGS: [refs: string[], dir: keyof typeof SET_PARTS, kind: string][] = [
-  [['w:commentRangeStart', 'w:commentRangeEnd', 'w:commentReference'], 'comments', 'comment'],
-  [['w:footnoteReference'], 'footnotes', 'footnote'],
-  [['w:endnoteReference'], 'endnotes', 'endnote'],
+const REF_TAGS: [refs: string[], dir: keyof typeof SET_PARTS, kind: string, atoms: string[]][] = [
+  [
+    ['w:commentRangeStart', 'w:commentRangeEnd', 'w:commentReference'],
+    'comments',
+    'comment',
+    ['cm', '/cm', 'cr'],
+  ],
+  [['w:footnoteReference'], 'footnotes', 'footnote', ['fn']],
+  [['w:endnoteReference'], 'endnotes', 'endnote', ['en']],
 ]
 
 /**
  * Each comment, footnote or endnote the decoded parts (`parts`, symbols not yet numbered) refer
  * to and do not hold: a merge that kept a reference and took its file away. A warning, not an
  * error: Word files carry orphan comment ranges, and the reader still writes the reference.
- * Its file and line are where the text first names the id.
+ * Its file and line are those of the first reference atom (`⟦fn:id⟧`); one inside a raw
+ * fragment has the part's file and no line.
  */
 export function danglingRefs(
   parts: ReadonlyMap<string, XEl>,
@@ -196,19 +202,19 @@ export function danglingRefs(
   files: ReadonlyMap<string, Uint8Array>,
 ): GladdocIssue[] {
   const issues: GladdocIssue[] = []
-  const where = (part: string, id: string): { path: string; line?: number } => {
+  const where = (part: string, id: string, atoms: string[]): { path: string; line?: number } => {
     const m = doc.parts.find((p) => p.part === part)
     const candidates = m ? gdtOf(files, m) : []
-    if (/^[0-9a-f]{8}$/.test(id))
-      for (const path of candidates) {
-        const line = dec(files.get(path)!)
-          .split('\n')
-          .findIndex((l) => l.includes(id))
-        if (line >= 0) return { path, line: line + 1 }
-      }
+    const marks = atoms.map((a) => `⟦${a}:${id}⟧`)
+    for (const path of candidates) {
+      const line = dec(files.get(path)!)
+        .split('\n')
+        .findIndex((l) => marks.some((k) => l.includes(k)))
+      if (line >= 0) return { path, line: line + 1 }
+    }
     return { path: candidates[0] ?? m?.file ?? part }
   }
-  for (const [tags, dir, kind] of REF_TAGS) {
+  for (const [tags, dir, kind, atoms] of REF_TAGS) {
     const held = new Set(
       kidsEl(parts.get(SET_PARTS[dir].part) ?? el('x')).map((e) => attr(e, 'w:id')),
     )
@@ -222,7 +228,7 @@ export function danglingRefs(
           issues.push({
             code: 'dangling-ref',
             severity: 'warning',
-            ...where(part, id),
+            ...where(part, id, atoms),
             message: `the text refers to ${kind} ${id}, which has no file ${dir}/${id}.gdt (a merge may have removed it): remove the reference or restore the ${kind}`,
           })
         })

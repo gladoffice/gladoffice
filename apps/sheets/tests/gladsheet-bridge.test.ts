@@ -296,6 +296,27 @@ describe('.gladsheet in Sheets (docs/spec/gladsheet.md)', () => {
     const { bridge, metadata } = await mount(gladsheet('Budget.gladsheet', { issues }))
     // each cell once; an issue without cells names its sheet; warnings are not listed
     expect(metadata.reviewCells).toEqual(['Summary!B2', 'Summary!B3', 'Orders!7:8', 'Totals'])
+    expect(metadata.lastingCells).toBeUndefined()
+    bridge.dispose()
+  })
+
+  it('references to a missing sheet or part are listed apart: no save clears them', async () => {
+    const issue = (code: GladsheetIssue['code'], cells: string[]): GladsheetIssue => ({
+      code,
+      severity: 'review',
+      path: 'sheets/k3f9qa.gst',
+      message: 'refers to nothing',
+      sheet: 'Summary',
+      cells,
+    })
+    const issues = [
+      issue('stale-refs', ['Summary!B2']),
+      issue('missing-sheet', ['Summary!C4']),
+      issue('dangling-ref', ['xl/media/image1.png']),
+    ]
+    const { bridge, metadata } = await mount(gladsheet('Budget.gladsheet', { issues }))
+    expect(metadata.reviewCells).toEqual(['Summary!B2'])
+    expect(metadata.lastingCells).toEqual(['Summary!C4', 'xl/media/image1.png'])
     bridge.dispose()
   })
 
@@ -462,6 +483,14 @@ describe('the review notice', () => {
     expect(gladsheetReviewNotice(cells)).toBe(
       'This workbook was merged in git. Check these rows and formulas: Sheet1!A1, Sheet1!A2, Sheet1!A3, Sheet1!A4, Sheet1!A5, Sheet1!A6, Sheet1!A7, Sheet1!A8 and 3 more. Saving the workbook marks them as reviewed.',
     )
+  })
+
+  it('says that references to a missing sheet or file stay until fixed, not cleared by saving', async () => {
+    const { gladsheetReviewNotice } = await import('../src/renderer/app/inspect-workbook')
+    expect(gladsheetReviewNotice(['Summary!C4'], true)).toBe(
+      'These refer to a sheet or file the workbook does not have: Summary!C4. They stay listed until the reference is fixed; saving does not clear them.',
+    )
+    expect(gladsheetReviewNotice(['Summary!B2'])).toContain('Saving the workbook marks them')
   })
 
   it('shows when the opened workbook has cells to review', async () => {

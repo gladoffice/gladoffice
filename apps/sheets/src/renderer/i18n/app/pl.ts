@@ -525,6 +525,8 @@ export const pl = {
   appGladsheetReview:
     'Ten skoroszyt został scalony w systemie git. Sprawdź te wiersze i formuły: {cells}. Zapisanie skoroszytu oznaczy je jako sprawdzone.',
   appGladsheetReviewMore: '{cells} i jeszcze {n}',
+  appGladsheetLasting:
+    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
   appPageSetupNeedsFile: 'Najpierw otwórz plik XLSX — ustawienia strony są zapisywane w pliku.',
   appPageSetupRecorded: '{note} — zapisz za pomocą ⌘S.',
   appOrientationPortrait: 'Orientacja: pionowa',

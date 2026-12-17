@@ -514,6 +514,8 @@ export const en = {
   appGladsheetReview:
     'This workbook was merged in git. Check these rows and formulas: {cells}. Saving the workbook marks them as reviewed.',
   appGladsheetReviewMore: '{cells} and {n} more',
+  appGladsheetLasting:
+    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
   appPageSetupNeedsFile: 'Open an XLSX file first — page setup saves into the file.',
   appPageSetupRecorded: '{note} — save with ⌘S.',
   appOrientationPortrait: 'Orientation: portrait',

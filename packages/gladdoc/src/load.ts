@@ -15,7 +15,15 @@ import {
   type Entries,
   type Rel,
 } from './opc'
-import { buildCtx, normalize, numPoolOf, numUsageOf, stripNoise, type RelSink } from './symbolic'
+import {
+  buildCtx,
+  normalize,
+  numPoolOf,
+  numUsageOf,
+  stripNoise,
+  type NotePool,
+  type RelSink,
+} from './symbolic'
 import { attr, kidsEl, parseXml, walk, type XEl } from './xml'
 
 /** roots whose content is blocks, and the element that wraps the blocks */
@@ -153,7 +161,7 @@ export function loadNormalized(
   docx: Uint8Array,
   previousNumbering: XEl[] = [],
   previousNumUse?: Map<string, Set<string>>,
-  previousNotes?: Map<string, string[]>,
+  previousNotes?: NotePool,
 ): Loaded {
   const pkg: Entries = readZip(docx, 'docx')
   const ctBytes = pkg.get('[Content_Types].xml')
@@ -201,7 +209,7 @@ export function loadNormalized(
     parts,
     previousNumbering.length ? numPoolOf(previousNumbering) : undefined,
     usage,
-    previousNotes,
+    previousNotes && { previous: previousNotes, body: parts.get(main) },
   )
   const relTypes: Record<string, string> = {}
   const shortFor = (type: string) => {

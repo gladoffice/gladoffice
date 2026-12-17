@@ -528,6 +528,8 @@ export const ja = {
   appGladsheetReview:
     'このブックはgitでマージされました。次の行と数式を確認してください：{cells}。ブックを保存すると、これらの項目が確認済みになります。',
   appGladsheetReviewMore: '{cells}ほか{n}件',
+  appGladsheetLasting:
+    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
   appPageSetupNeedsFile: '先にXLSXファイルを開いてください。ページ設定はファイルに保存されます。',
   appPageSetupRecorded: '{note} — ⌘Sで保存します。',
   appOrientationPortrait: '印刷の向き：縦',

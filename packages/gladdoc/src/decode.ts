@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // .gladdoc entries -> docx: the blocks back to OOXML, symbols back to integers, relationships
 // and content types rebuilt. Refuses what checkGladdoc calls an error.
-import { decodeBlock, newStats, type Cx } from './blocks'
+import { decodeBlock, newCx, type Cx } from './blocks'
 import { lfEntries } from '@gladoffice/gladformat'
 import { checkStructure, isTextEntry, readChecked } from './check'
 import { type PartMeta } from './document'
@@ -84,16 +84,7 @@ export function decodeChecked(
     parts.set(m.part, root)
   }
   const headings = headingsOf(parts.get('word/styles.xml'))
-  const mkCx = (m: PartMeta): Cx => ({
-    raw,
-    wrap: doc.wrap ?? true,
-    part: m.part,
-    used: new Set(),
-    stats: newStats(),
-    headings,
-    paraIds: m.root!.attrs.some(([k]) => k === 'xmlns:w14'),
-    log: [],
-  })
+  const mkCx = (m: PartMeta): Cx => newCx(raw, m.part, m.root!, headings, doc.wrap ?? true)
   const decodeAny = (b: Blk, cx: Cx, path: string): XEl => {
     if (!CONTAINERS.has(b.kind)) return decodeBlock(b, cx, path)
     return el(

@@ -481,6 +481,8 @@ export const ar = {
   appGladsheetReview:
     'دُمج هذا المصنف في git. راجع هذه الصفوف والصيغ: {cells}. عند حفظ المصنف، ستُوضع علامة تفيد بمراجعتها.',
   appGladsheetReviewMore: '{cells} و{n} من العناصر الأخرى',
+  appGladsheetLasting:
+    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
   appPageSetupNeedsFile: 'افتح ملف XLSX أولاً — تُحفظ إعدادات الصفحة في الملف.',
   appPageSetupRecorded: '{note} — احفظ بـ ⌘S.',
   appOrientationPortrait: 'الاتجاه: عمودي',
