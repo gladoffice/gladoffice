@@ -4,8 +4,14 @@
 // that puts them there. A packaged app whose addon path disagreed with its package opened
 // no window (2026-12-11).
 
-/** electron/build.mjs's bundles in out/: the main process, the two preloads and the compute process */
-export const BUNDLES = ['main.cjs', 'preload.cjs', 'quickbar-preload.cjs', 'compute.cjs']
+/** electron/build.mjs's bundles in out/: the main process, the two preloads, the compute process and the offline list's worker */
+export const BUNDLES = [
+  'main.cjs',
+  'preload.cjs',
+  'quickbar-preload.cjs',
+  'compute.cjs',
+  'offline-worker.cjs',
+]
 
 export const ADDON = 'gladoffice-desktop-node.node'
 

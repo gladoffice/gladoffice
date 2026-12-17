@@ -4,14 +4,8 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it, vi } from 'vitest'
-import {
-  OfflineStore,
-  essential,
-  offlineUrl,
-  siteUrl,
-  staleFiles,
-  type OfflineList,
-} from './offline'
+import { OfflineStore, offlineUrl, siteUrl } from './offline'
+import { Pins, pinBytes, staleFiles, type OfflineList } from './offline-pins'
 
 const sha = (text: string) => createHash('sha256').update(text).digest('hex')
 const BODIES: Record<string, string> = {
@@ -27,6 +21,8 @@ const list: OfflineList = {
     Object.entries(BODIES).map(([url, body]) => [url, [body.length, sha(body)]]),
   ),
 }
+const pins = new Pins(pinBytes(list))
+const essential = (key: string) => pins.essential(pins.find(key))
 const base = mkdtempSync(join(tmpdir(), 'gladoffice-offline-'))
 afterAll(() => rmSync(base, { recursive: true, force: true }))
 
@@ -37,27 +33,30 @@ function store(name: string, bodies = BODIES) {
     const body = bodies[url]
     return body === undefined ? new Response(null, { status: 404 }) : new Response(body)
   }) as typeof fetch
-  return { asked, offline: new OfflineStore({ dir: join(base, name), list, fetcher }) }
+  // the folder as the worker thread finds it at start
+  const dir = join(base, name)
+  const found = new Pins(pinBytes(list, existsSync(dir) ? readdirSync(dir) : []))
+  return { asked, offline: new OfflineStore({ dir, list: found, fetcher }) }
 }
 
 describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
   it('a pinned URL maps to its file by content and an unpinned one goes to the network', () => {
-    expect(offlineUrl(list, 'https://img0.gladoffice.com/cat.webp?v=1')).toBe(
+    expect(offlineUrl(pins, 'https://img0.gladoffice.com/cat.webp?v=1')).toBe(
       'gladoffice-offline://img0.gladoffice.com/cat.webp',
     )
     expect(siteUrl('gladoffice-offline://img0.gladoffice.com/cat.webp')).toBe(
       'https://img0.gladoffice.com/cat.webp',
     )
-    expect(offlineUrl(list, 'https://img0.gladoffice.com/dog.webp')).toBeNull()
-    expect(offlineUrl(list, 'https://example.com/cat.webp')).toBeNull()
-    expect(offlineUrl(list, 'app://gladoffice/cat.webp')).toBeNull()
+    expect(offlineUrl(pins, 'https://img0.gladoffice.com/dog.webp')).toBeNull()
+    expect(offlineUrl(pins, 'https://example.com/cat.webp')).toBeNull()
+    expect(offlineUrl(pins, 'app://gladoffice/cat.webp')).toBeNull()
   })
 
   it('Essentials leaves out only full-size pictures', () => {
-    expect(essential(list, 'https://img0.gladoffice.com/cat.webp')).toBe(false)
-    expect(essential(list, 'https://img2.gladoffice.com/thumb/cat.webp')).toBe(true)
-    expect(essential(list, 'https://font0.gladoffice.com/bangers/font.css')).toBe(true)
-    expect(essential(list, 'https://tmpl0.gladoffice.com/svg/library/star.svg')).toBe(true)
+    expect(essential('https://img0.gladoffice.com/cat.webp')).toBe(false)
+    expect(essential('https://img2.gladoffice.com/thumb/cat.webp')).toBe(true)
+    expect(essential('https://font0.gladoffice.com/bangers/font.css')).toBe(true)
+    expect(essential('https://tmpl0.gladoffice.com/svg/library/star.svg')).toBe(true)
   })
 
   it('a file used once is kept and answered from disk with the sites headers', async () => {
@@ -95,7 +94,7 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
       pull: (controller) => controller.enqueue(new Uint8Array(1 << 20)),
     })
     const fetcher = (async () => new Response(endless)) as typeof fetch
-    const offline = new OfflineStore({ dir: join(base, 'endless'), list, fetcher })
+    const offline = new OfflineStore({ dir: join(base, 'endless'), list: pins, fetcher })
     const answer = await offline.serve(
       new Request('gladoffice-offline://img0.gladoffice.com/cat.webp'),
     )
@@ -175,7 +174,7 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
         )
       return new Response(BODIES[url])
     }) as typeof fetch
-    const offline = new OfflineStore({ dir: join(base, 'paused'), list, fetcher })
+    const offline = new OfflineStore({ dir: join(base, 'paused'), list: pins, fetcher })
     const run = offline.download('everything')
     await vi.waitFor(() => expect(asked).toContain(slow))
     const answer = offline.serve(new Request('gladoffice-offline://img0.gladoffice.com/cat.webp'))
@@ -188,14 +187,14 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
     const dir = join(base, 'late-list')
     mkdirSync(dir)
     writeFileSync(join(dir, 'settings.json'), '{"noNetwork":true}')
-    let give!: (value: OfflineList) => void
-    const late = new Promise<OfflineList>((resolve) => (give = resolve))
+    let give!: (value: Pins) => void
+    const late = new Promise<Pins>((resolve) => (give = resolve))
     const fetcher = (async () => new Response(null, { status: 404 })) as typeof fetch
     const offline = new OfflineStore({ dir, list: late, fetcher })
     await offline.switchRead
     expect(offline.noNetwork).toBe(true)
     expect(offline.status().essentials).toEqual({ bytes: 0, kept: 0 })
-    give(list)
+    give(pins)
     await offline.ready
     expect(offline.status().essentials).toEqual({ bytes: 23, kept: 0 })
   })

@@ -154,11 +154,23 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   AI provider on this computer keeps working, as its requests go through `fetch_send`, not
   Chromium.
 - **The start.** Only the switch (`settings.json`) is read before the window opens. The pinned
-  list (about 10 MB) is read without blocking, and a request for one of our sites that comes
-  before it is read waits for it; the stale-file prune runs after the window opened, and
+  list (about 80,000 URLs, 11 MB) is read without blocking, and a request for one of our sites
+  that comes before it is read waits for it; the stale-file prune runs after the window opened, and
   every kept-file answer and download waits for it. Only files named by a SHA-256 count as
   kept, and a kept file whose size no longer matches its pin is dropped and fetched again
   when asked for.
+- **The list off the main process.** A worker thread (`offline-worker.ts`, bundled as
+  `out/offline-worker.cjs`) reads and parses the list, lists the offline folder, and hands the
+  main process typed arrays alone (`offline-pins.ts`, transferred, not copied): the URLs sorted
+  and back to back, each one's size, SHA-256 and tier, which files the folder keeps (one flag
+  per content, so a file kept once serves every URL that has it) and the stale files' names.
+  The main process finds a URL by binary search and makes no object or string per URL.
+  Measured on the real list (81,522 URLs, 11 MB, headless Electron 45, 12th-gen i7 at load 15,
+  2026-12-17): before, parsing and indexing held the main process for 0.9–1.1 s of CPU in one
+  piece, and 1.6–1.8 s with every file kept; after, its longest busy stretch is 9–27 ms, and
+  23–47 ms with every file kept. A list the worker
+  cannot read counts as none: nothing is kept or pruned, and Remove offline copy has nothing to
+  delete (only a development build runs without a list).
 - **Downloads are streamed** to `<sha256>.part` and hashed on the way, never held in memory
   whole; the file is kept (renamed) only when its size and SHA-256 match.
 - **A new version** pins a new list: files whose SHA-256 no longer appears are deleted at start
@@ -175,6 +187,9 @@ paused`, `files no longer pinned are stale`, `without network a missing picture 
 with its kept thumbnail`, `Remove offline copy deletes only files named by a SHA-256`, `a kept
 file cut short is fetched again`, `a request for a file a paused download was fetching still
 gets it`, `the list is taken without blocking and the start waits only for the switch`;
+(`apps/desktop/electron/offline-pins.test.ts`) `a worker thread reads the list and the main
+process gets only byte arrays`, `a list the worker cannot read is refused`, `every pinned URL
+is found by binary search and no other`;
 (`apps/desktop/electron/policy.test.ts`) `Work fully offline: no request leaves the app, update
 checks included`; (`apps/web/tests/components/offline-settings.test.ts`) `a stopped download says why in the
 page's words`, `each choice shows what is kept of its size and downloads its own tier`, `a

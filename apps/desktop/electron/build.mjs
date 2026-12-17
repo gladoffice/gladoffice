@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Bundles the main process, the preload and the compute process into electron/out/ (docs/spec/desktop-electron.md,
+// Bundles the main process, the preloads, the compute process and the offline list's worker into electron/out/ (docs/spec/desktop-electron.md,
 // Process model). A sandboxed preload cannot load modules, so each is one CommonJS file.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -43,4 +43,8 @@ await bundle({
   outfile: `${here}out/quickbar-preload.cjs`,
 })
 await bundle({ entryPoints: [`${here}compute.ts`], outfile: `${here}out/compute.cjs` })
+await bundle({
+  entryPoints: [`${here}offline-worker.ts`],
+  outfile: `${here}out/offline-worker.cjs`,
+})
 writeFileSync(`${here}out/bundle-inputs.json`, `${JSON.stringify([...inputs].sort(), null, 2)}\n`)
