@@ -369,11 +369,12 @@ owner request 2026-12-16) and replace them in the shard through the same `--add`
 is the timing its template is cut to: every bar keeps its meter and tempo, so the bar starts and
 the length stay the same, and each scene cut and each restart of the template's music clip lands
 on an accent or a section start. Only the notes are new.
-Fable 5.2 composed again 102 more Astra pieces, chosen as likely weak and likely heard from the same
+Fable 5.2 composed again 101 more Astra pieces, chosen as likely weak and likely heard from the same
 structure scan (each ranked within its style, weighed by how common its style and uses are and
 whether a template uses it; author "Claude Fable 5.2 medium", one job each, `fable-<id>`, owner
 request 2026-12-17; the picks that had not started when the owner stopped the batch keep their Astra
-version). They replace the old versions through the same `--add`: 78 GPT 6.3 Astra max pieces of the
+version, and so does `documentary-11`, whose new score broke the playability rule). They replace the
+old versions through the same `--add`: 77 GPT 6.3 Astra max pieces of the
 main catalogue, `afrobeat-09` "Ink in Motion", `ambient-04` "Reed and Ruler", `ambient-08` "Kite
 Seeds", `arabic-01` "Glass at Dusk", `bollywood-07` "Rain on Paper", `bossa-nova-05` "Postcard Under
 Glass", `c-pop-01` "Sunlit Paper", `caribbean-01` "Letters in the Awning", `chillout-03` "Graphite
@@ -381,7 +382,7 @@ Current", `chillout-09` "Lantern Under Leaves", `chillout-16` "Two Cups Cooling 
 `chiptune-04` "Cartridge Afterglow", `cinematic-05` "Amber in a Drawer", `cinematic-06` "Amber
 Correspondence", `cinematic-11` "A Well of Sky", `cinematic-20` "Clockwork Fireflies",
 `corporate-09` "Cloud Correspondence", `country-bluegrass-02` "Creekglass", `dancehall-02` "Windows
-After Rain", `documentary-09` "Air Between Winters", `documentary-11` "Margin of Proof",
+After Rain", `documentary-09` "Air Between Winters",
 `flamenco-01` "Apricot Courtyard Revisited", `funk-13` "Pocket Pinwheel Variation",
 `game-adventure-01` "Obsidian Footbridge", `game-jingles-03` "Button Orchard", `game-jingles-05`
 "Marble Swagger", `game-menu-02` "Chrome Courtyard", `game-puzzle-04` "Magnetic Shelves",
@@ -415,7 +416,7 @@ Pages", `video-score-091` "Leaves at the Door", `video-score-096` "Relay Cadence
 "Three Snow Lines", `video-score-177` "Canvas and Brass", `video-score-179` "The Bevel of Light",
 `video-score-185` "Two Folds, One Thread", `video-score-190` "Year in Small Moves" and
 `video-score-194` "Light Arrives in Pieces". Every metadata field is kept; the video scores and
-`chillout-03`, `country-bluegrass-02`, `documentary-11`, `funk-13`, `game-romance-04`,
+`chillout-03`, `country-bluegrass-02`, `funk-13`, `game-romance-04`,
 `light-electronic-21`, `lofi-08`, `polka-waltz-04`, `swing-big-band-04` and `warm-acoustic-05`,
 which a film template is cut to, also keep their timing skeleton and an accent or a section start on
 every cut. Only the notes are new.
