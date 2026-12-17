@@ -526,6 +526,8 @@ export const en = {
   renamedOnDisk: 'Renamed the file on disk to {name}.',
   renameSavesAnew:
     'Renamed to {name}. This browser cannot rename the file on disk: the next Save writes a new file with this name and leaves the old one as it is.',
+  renameSavesAnewDesktop:
+    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
   duplicateFailed: 'Could not duplicate {name}: {error}',
   searchTemplates: 'Search templates',
   templateNotFound: 'This template link leads nowhere. The template may have been removed.',

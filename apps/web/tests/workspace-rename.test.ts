@@ -26,13 +26,21 @@ const f = vi.hoisted(() => ({
     rename: vi.fn(async (): Promise<'moved' | 'save-as' | 'none'> => 'none'),
   },
   askClose: vi.fn(async (): Promise<string> => 'discard'),
+  app: undefined as 'desktop' | undefined,
   notify: vi.fn(),
   /** the interface language's strings; none: the key itself */
   strings: {} as Record<string, string>,
 }))
 vi.mock('@gladoffice/platform', async (original) => ({
   ...(await original<object>()),
-  platform: { settings: f.settings, autosave: f.autosave, files: f.files },
+  platform: {
+    settings: f.settings,
+    autosave: f.autosave,
+    files: f.files,
+    get app() {
+      return f.app
+    },
+  },
 }))
 vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
 vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
@@ -86,6 +94,7 @@ beforeEach(async () => {
   contexts = []
   renamed = []
   f.strings = {}
+  f.app = undefined
   vi.stubGlobal(
     '$state',
     Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
@@ -123,6 +132,18 @@ it('a rename the browser cannot do on disk makes the next save ask where', async
   f.files.rename.mockResolvedValueOnce('moved')
   await workspace.renameTab(tab, 'Q4 plan')
   expect(f.notify.mock.lastCall![0]()).toBe('renamedOnDisk')
+})
+
+it("the desktop app's notice for a rename it cannot do on disk names no browser", async () => {
+  const tab = await mounted()
+  f.files.rename.mockResolvedValueOnce('save-as')
+  await workspace.renameTab(tab, 'Q3 plan')
+  expect(f.notify.mock.lastCall![0]()).toBe('renameSavesAnew')
+  f.app = 'desktop'
+  f.files.rename.mockResolvedValueOnce('save-as')
+  await workspace.renameTab(tab, 'Q4 plan')
+  expect(tab.saveAsFirst).toBe(true)
+  expect(f.notify.mock.lastCall![0]()).toBe('renameSavesAnewDesktop')
 })
 
 it('an unsaved document is named on its first save', async () => {

@@ -484,6 +484,8 @@ export default {
   renamedOnDisk: 'डिस्क पर फ़ाइल का नाम बदलकर {name} कर दिया गया।',
   renameSavesAnew:
     'नाम बदलकर {name} कर दिया गया। यह ब्राउज़र डिस्क पर फ़ाइल का नाम नहीं बदल सकता: अगली बार सहेजने पर इस नाम की नई फ़ाइल लिखी जाएगी और पुरानी फ़ाइल जैसी है वैसी ही रहेगी।',
+  renameSavesAnewDesktop:
+    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
   duplicateFailed: '{name} को डुप्लिकेट नहीं किया जा सका: {error}',
   searchTemplates: 'टेम्पलेट खोजें',
   templateNotFound: 'इस लिंक पर कोई टेम्पलेट नहीं है। हो सकता है कि टेम्पलेट हटा दिया गया हो।',

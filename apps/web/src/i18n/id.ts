@@ -488,6 +488,8 @@ export default {
   renamedOnDisk: 'Nama file di disk diubah menjadi {name}.',
   renameSavesAnew:
     'Nama diubah menjadi {name}. Browser ini tidak dapat mengubah nama file di disk: Simpan berikutnya akan menulis file baru dengan nama ini dan membiarkan file lama apa adanya.',
+  renameSavesAnewDesktop:
+    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
   duplicateFailed: 'Tidak dapat menduplikasi {name}: {error}',
   searchTemplates: 'Cari template',
   templateNotFound:

@@ -437,7 +437,8 @@ export async function renameTab(tab: Tab, input: string): Promise<void> {
     if (outcome === 'moved') notify(() => t('renamedOnDisk', { name }))
     else if (outcome === 'save-as') {
       tab.saveAsFirst = true
-      notify(() => t('renameSavesAnew', { name }))
+      const notice = platform.app === 'desktop' ? 'renameSavesAnewDesktop' : 'renameSavesAnew'
+      notify(() => t(notice, { name }))
     }
   } catch (error) {
     notify(() => t('storageUnavailable', { error: messageForError(error) }), true)

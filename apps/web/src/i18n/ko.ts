@@ -483,6 +483,8 @@ export default {
   renamedOnDisk: '디스크의 파일 이름을 {name}(으)로 변경했습니다.',
   renameSavesAnew:
     '이름을 {name}(으)로 변경했습니다. 이 브라우저는 디스크의 파일 이름을 변경할 수 없습니다. 다음에 저장하면 이 이름으로 새 파일이 만들어지고 이전 파일은 그대로 유지됩니다.',
+  renameSavesAnewDesktop:
+    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
   duplicateFailed: '{name}을(를) 복제할 수 없습니다: {error}',
   searchTemplates: '템플릿 검색',
   templateNotFound: '이 링크에 해당하는 템플릿이 없습니다. 템플릿이 삭제되었을 수 있습니다.',

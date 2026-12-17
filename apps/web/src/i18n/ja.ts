@@ -489,6 +489,8 @@ export default {
   renamedOnDisk: 'ディスク上のファイル名を{name}に変更しました。',
   renameSavesAnew:
     '名前を{name}に変更しました。このブラウザーではディスク上のファイル名を変更できません。次に保存すると、この名前の新しいファイルが書き込まれ、元のファイルはそのまま残ります。',
+  renameSavesAnewDesktop:
+    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
   duplicateFailed: '{name}を複製できませんでした: {error}',
   searchTemplates: 'テンプレートを検索',
   templateNotFound:

@@ -493,6 +493,8 @@ export default {
   renamedOnDisk: 'Se ha cambiado el nombre del archivo en el disco a {name}.',
   renameSavesAnew:
     'Nombre cambiado a {name}. Este navegador no puede cambiar el nombre del archivo en el disco: al guardar la próxima vez se escribirá un archivo nuevo con este nombre y el antiguo se dejará tal como está.',
+  renameSavesAnewDesktop:
+    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
   duplicateFailed: 'No se pudo duplicar {name}: {error}',
   searchTemplates: 'Buscar plantillas',
   templateNotFound:
