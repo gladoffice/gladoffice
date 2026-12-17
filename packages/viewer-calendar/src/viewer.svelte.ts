@@ -13,7 +13,7 @@ import CalendarView from './CalendarView.svelte'
 import ContactsView from './ContactsView.svelte'
 
 export async function openCalendar(file: OfficeFile, context: EditorContext): Promise<Viewer> {
-  const source = fileText(file.bytes)
+  const source = await fileText(file.bytes)
   const isCalendar = /^BEGIN:VCALENDAR/im.test(source)
   const events = isCalendar ? parseIcs(source).events : []
   // a calendar that holds no event and never ends is not one (viewers.md, The viewer frame)

@@ -2,12 +2,17 @@
 /**
  * Our own iCalendar reader (RFC 5545; docs/spec/viewers.md, Calendar and contacts): events
  * with their times in their own time zones (`TZID` through the browser's `Intl` zones, a
- * `VTIMEZONE`'s standard offset for a name `Intl` does not know), all-day events, and
- * `RRULE` daily, weekly, monthly and yearly rules with `INTERVAL`, `COUNT`, `UNTIL`,
- * `BYDAY`, `BYMONTHDAY` and `BYMONTH`, expanded for a range, less `EXDATE`s and moved
- * occurrences (`RECURRENCE-ID`). All-day dates are kept as UTC midnights. DOM-free.
+ * Windows zone name through CLDR's table, a `VTIMEZONE`'s standard offset for any other
+ * name), all-day events, and `RRULE` daily, weekly, monthly and yearly rules with
+ * `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY`, `BYMONTHDAY` and `BYMONTH`, expanded for a range,
+ * less `EXDATE`s and moved occurrences (`RECURRENCE-ID`). All-day dates are kept as UTC
+ * midnights. DOM-free.
  */
 import { contentLines, param, unescapeText, type ContentLine } from './lines'
+import windowsZones from './windows-zones.json' with { type: 'json' }
+
+// a Map: a TZID such as `constructor` must not find an object's own properties
+const WINDOWS_ZONES = new Map<string, string>(Object.entries(windowsZones))
 
 export interface Parts {
   y: number
@@ -39,6 +44,8 @@ export interface Rule {
   byMonthDay: number[]
   byMonth: number[]
   wkst: number
+  /** the rule has a BY part this reader does not expand: only its first occurrence shows */
+  firstOnly?: true
 }
 
 export interface CalEvent {
@@ -154,6 +161,8 @@ function parseDuration(text: string): number | null {
   return m[1] === '-' ? -ms : ms
 }
 
+const EXPANDED = new Set(['BYDAY', 'BYMONTHDAY', 'BYMONTH'])
+
 function parseRule(text: string, eventZone: Zone): Rule | undefined {
   const fields = new Map(
     text.split(';').map((pair) => {
@@ -181,6 +190,8 @@ function parseRule(text: string, eventZone: Zone): Rule | undefined {
     byMonth: numbers('BYMONTH').filter((n) => n >= 1 && n <= 12),
     wkst: Math.max(0, WEEKDAYS.indexOf(fields.get('WKST')?.toUpperCase() ?? 'MO')),
   }
+  if ([...fields.keys()].some((key) => key.startsWith('BY') && !EXPANDED.has(key)))
+    rule.firstOnly = true
   const count = Number(fields.get('COUNT'))
   if (Number.isInteger(count) && count > 0) rule.count = count
   const until = parseParts(fields.get('UNTIL') ?? '')
@@ -218,6 +229,8 @@ export function parseIcs(text: string): { events: CalEvent[] } {
     const name = param(line, 'TZID')?.replace(/^\//, '')
     if (!name) return { kind: 'floating' }
     if (zoneFormat(name)) return { kind: 'tz', name }
+    const iana = WINDOWS_ZONES.get(name)
+    if (iana && zoneFormat(iana)) return { kind: 'tz', name: iana }
     const minutes = offsets.get(name)
     return minutes === undefined ? { kind: 'floating' } : { kind: 'offset', minutes }
   }
@@ -392,7 +405,7 @@ function periodDays(event: CalEvent, rule: Rule, k: number): { first: number; da
       const months = rule.byMonth.length ? rule.byMonth : [m]
       return {
         first: dayNumber(year, 1, 1),
-        days: months.flatMap((month) => monthDays(year, month, rule, d)),
+        days: [...months].sort((a, b) => a - b).flatMap((month) => monthDays(year, month, rule, d)),
       }
     }
   }
@@ -408,7 +421,7 @@ export function expand(events: CalEvent[], from: Date, to: Date): Occurrence[] {
   for (const event of events) {
     const duration = event.end.getTime() - event.start.getTime()
     const rule = event.rule
-    if (!rule) {
+    if (!rule || rule.firstOnly) {
       if (
         event.start.getTime() < hi &&
         Math.max(event.end.getTime(), event.start.getTime() + 1) > lo

@@ -94,6 +94,26 @@ describe('XPS', () => {
     expect(Number(stops[1]!.getAttribute('stop-opacity'))).toBeCloseTo(128 / 255)
   })
 
+  it("nested visual brushes stop at the page's budget", async () => {
+    // each brush's visual holds three paths filled with the brush below: 3^7 brushes uncapped
+    const square = (fill: string) => `<Path Data="M 0,0 L 10,0 L 10,10 Z" Fill="${fill}"/>`
+    const brushes = Array.from(
+      { length: 7 },
+      (_, i) =>
+        `<VisualBrush x:Key="b${i + 1}" Viewbox="0,0,10,10" ViewboxUnits="Absolute" Viewport="0,0,10,10" ViewportUnits="Absolute">
+          <VisualBrush.Visual><Canvas>${square(`{StaticResource b${i}}`).repeat(3)}</Canvas></VisualBrush.Visual>
+        </VisualBrush>`,
+    ).join('')
+    const page = fixedPage(`
+      <FixedPage.Resources><ResourceDictionary>
+        <SolidColorBrush x:Key="b0" Color="#FF336699"/>${brushes}
+      </ResourceDictionary></FixedPage.Resources>
+      ${square('{StaticResource b7}')}`)
+    const { svg } = await drawn(xps([page]))
+    expect(svg.querySelectorAll('pattern').length).toBeLessThanOrEqual(256)
+    expect(svg.querySelector('rect[fill="#a0a0a0"]')).not.toBeNull()
+  })
+
   it('glyphs are placed by origin, size and advances', async () => {
     const page = fixedPage(
       `<Glyphs Fill="#FF000000" FontUri="/Resources/font.ttf" FontRenderingEmSize="20" OriginX="100" OriginY="200" Indices=",50;,60;,40" UnicodeString="{}Abc" StyleSimulations="BoldSimulation"/>`,

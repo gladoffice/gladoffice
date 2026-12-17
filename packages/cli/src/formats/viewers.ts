@@ -319,7 +319,7 @@ async function notebookReader(bytes: Uint8Array): Promise<ViewerReader> {
 
 async function calendarReader(ext: string, bytes: Uint8Array): Promise<ViewerReader> {
   const { fileText } = await import('@gladoffice/viewer-calendar/lines')
-  const source = fileText(bytes)
+  const source = await fileText(bytes)
   const isCalendar = ext !== 'vcf'
   let entries: Record<string, unknown>[]
   try {
@@ -468,19 +468,16 @@ async function archiveReader(name: string, bytes: Uint8Array): Promise<ViewerRea
 // ── fonts ──
 
 async function fontReader(bytes: Uint8Array): Promise<ViewerReader> {
-  const [{ fontFile }, { faceNames, readFont }, { groupByBlock, scriptsOf }] = await Promise.all([
+  const [{ fontFile }, { readFont }, { groupByBlock, scriptsOf }] = await Promise.all([
     import('@gladoffice/viewer-font/load'),
     import('@gladoffice/viewer-font/sfnt'),
     import('@gladoffice/viewer-font/blocks'),
   ])
   let file: Awaited<ReturnType<typeof fontFile>>
   let font: ReturnType<typeof readFont>
-  // a collection reads as its first face; every face is listed by its names
-  let faces: { family: string; style: string }[] | undefined
   try {
     file = await fontFile(bytes)
     font = readFont(file.sfnt)
-    faces = file.faces && faceNames(file.faces)
   } catch (err) {
     throw unreadable('font', err)
   }
@@ -503,7 +500,8 @@ async function fontReader(bytes: Uint8Array): Promise<ViewerReader> {
     characters: font.chars.length,
     scripts: scriptsOf(font.chars),
     axes: font.axes,
-    ...(faces ? { faces } : {}),
+    // a collection reads as its first face; every face is listed by its names
+    ...(file.faces ? { faces: file.faces } : {}),
     parts: 'info, coverage (the Unicode blocks with their character counts)',
   })
   return {

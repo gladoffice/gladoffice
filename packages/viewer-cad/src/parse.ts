@@ -398,7 +398,9 @@ class Reader {
   }
 
   private addShape(entity: Entity, context: Context, path: PathBuilder, fill = false) {
-    if (!path.data.length) return
+    // browsers stop reading a path's `d` at NaN or Infinity, and shapes of one colour share
+    // a path, so one bad coordinate would blank the rest of them
+    if (!path.data.length || !path.data.every(Number.isFinite)) return
     this.count()
     const layer = this.layerFor(entity, context)
     this.layers[layer]!.entities++

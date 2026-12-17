@@ -12,9 +12,19 @@ export interface ContentLine {
   value: string
 }
 
-/** the text of a file: UTF-8 without its byte-order mark */
-export function fileText(bytes: Uint8Array): string {
-  return new TextDecoder('utf-8').decode(bytes).replace(/^\uFEFF/, '')
+/**
+ * The text of a file without its byte-order mark: UTF-8, else the encoding the platform's
+ * legacy reader finds (vCard 2.1 from older Outlook and phones is in the system code page)
+ */
+export async function fileText(bytes: Uint8Array): Promise<string> {
+  let text: string
+  try {
+    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    const { decodeText } = await import('@gladoffice/platform/text-legacy')
+    text = decodeText(bytes)?.text ?? new TextDecoder('utf-8').decode(bytes)
+  }
+  return text.replace(/^\uFEFF/, '')
 }
 
 /** the file's content lines, unfolded; quoted-printable 2.1 values joined at their soft breaks */

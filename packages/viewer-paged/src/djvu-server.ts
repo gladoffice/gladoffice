@@ -15,6 +15,8 @@ export interface Opened {
   pages: { width: number; height: number; dpi: number }[]
 }
 
+const LETTER = { width: 2550, height: 3300, dpi: 300 }
+
 export type Message = Request & { id: number }
 export type Answer =
   | { id: number; result: Opened | DjvuBitmap | string }
@@ -31,10 +33,17 @@ export function djvuServer(load: () => Promise<OpenDjvu>) {
     if (request.op === 'open') {
       decoded = await (await load())(request.bytes)
       const doc = decoded
-      return {
-        pageCount: doc.pageCount,
-        pages: Array.from({ length: doc.pageCount }, (_, i) => doc.page(i)),
+      const pages: Opened['pages'] = []
+      for (let i = 0; i < doc.pageCount; i++) {
+        try {
+          pages.push(doc.page(i))
+        } catch (error) {
+          // one damaged page: it fails when drawn, the others open
+          if ((error as { code?: DjvuErrorCode }).code !== 'page') throw error
+          pages.push(pages.at(-1) ?? LETTER)
+        }
       }
+      return { pageCount: doc.pageCount, pages }
     }
     if (!decoded) throw new Error('The document is not open.')
     if (request.op === 'render') return await decoded.render(request.index, request.scale)

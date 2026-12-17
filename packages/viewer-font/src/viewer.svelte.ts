@@ -7,7 +7,7 @@ import { FONT_FORMATS } from './formats'
 import FontView from './FontView.svelte'
 import { stringsFor, text, uiLang } from './i18n'
 import { fontFile } from './load'
-import { faceNames, FontError, readFont } from './sfnt'
+import { FontError, readFont } from './sfnt'
 
 let loaded = 0
 
@@ -22,15 +22,13 @@ export async function openFont(file: OfficeFile, context: EditorContext): Promis
     throw new Error(text(strings, lang, reason), { cause: error })
   }
   let info
-  // a collection opens as its first face; every face is listed for the agent
-  let faces: { family: string; style: string }[] | undefined
   try {
     info = readFont(font.sfnt)
-    faces = font.faces && faceNames(font.faces)
   } catch (error) {
     throw new Error(text(strings, lang, 'corrupt'), { cause: error })
   }
-  const { sfnt, format } = font
+  // a collection opens as its first face; every face is listed for the agent
+  const { sfnt, format, faces } = font
 
   // the browser draws the glyphs with the file itself
   const family = `gladoffice-viewer-font-${++loaded}`

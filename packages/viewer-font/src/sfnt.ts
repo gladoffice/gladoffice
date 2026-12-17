@@ -76,9 +76,15 @@ export function collectionFace(ttc: Uint8Array, index: number): Uint8Array {
   return writeSfnt(view.getUint32(start), directoryAt(ttc, start))
 }
 
-/** a collection's faces, each a font of its own */
-export function collectionFaces(ttc: Uint8Array): Uint8Array[] {
-  return Array.from({ length: collectionCount(ttc) }, (_, i) => collectionFace(ttc, i))
+/**
+ * A collection's faces by their names, in file order, each read in place: writing every
+ * face out would copy the tables they share (a CJK collection's CFF) once per face
+ */
+export function collectionNames(ttc: Uint8Array): FaceName[] {
+  const view = new DataView(ttc.buffer, ttc.byteOffset, ttc.byteLength)
+  return Array.from({ length: collectionCount(ttc) }, (_, i) =>
+    faceName(names(directoryAt(ttc, view.getUint32(12 + 4 * i)).get('name'))),
+  )
 }
 
 function checksum(bytes: Uint8Array): number {
@@ -135,6 +141,19 @@ export interface Axis {
   min: number
   default: number
   max: number
+}
+
+/** a face by its names: the typographic family and style, else the legacy ones */
+export interface FaceName {
+  family: string
+  style: string
+}
+
+function faceName(strings: Map<number, string>): FaceName {
+  return {
+    family: strings.get(16) ?? strings.get(1) ?? '',
+    style: strings.get(17) ?? strings.get(2) ?? '',
+  }
 }
 
 export interface FontInfo {
@@ -285,8 +304,7 @@ export function readFont(sfnt: Uint8Array): FontInfo {
   const head = t.get('head')
   const maxp = t.get('maxp')
   return {
-    family: strings.get(16) ?? strings.get(1) ?? '',
-    style: strings.get(17) ?? strings.get(2) ?? '',
+    ...faceName(strings),
     version: (strings.get(5) ?? '').replace(/^Version\s+/i, ''),
     designer: strings.get(9) ?? '',
     license: strings.get(13) ?? '',
@@ -296,12 +314,4 @@ export function readFont(sfnt: Uint8Array): FontInfo {
     axes: axesOf(t.get('fvar'), strings),
     chars: mappedChars(t.get('cmap')),
   }
-}
-
-/** a collection's faces by their names (family and style), in file order */
-export function faceNames(faces: Uint8Array[]): { family: string; style: string }[] {
-  return faces.map((face) => {
-    const { family, style } = readFont(face)
-    return { family, style }
-  })
 }

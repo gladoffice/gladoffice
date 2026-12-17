@@ -141,6 +141,14 @@ BSD-3-Clause, Copyright (c) Squirrel Chat et al.), both used unmodified and load
 when such a conversion runs. Both are listed with their full licences in
 licenses/THIRD-PARTY-NOTICES.txt.
 
+Windows time zone names
+
+The Calendar viewer (packages/viewer-calendar/src/windows-zones.json) maps Windows time
+zone names to IANA time zones with data taken from Unicode CLDR 48
+(https://github.com/unicode-org/cldr, common/supplemental/windowsZones.xml, the "001"
+rows), Copyright © 1991-2013 Unicode, Inc., under the Unicode License V3
+(LICENSE-UNICODE.txt). tools/windows-zones.mjs extracts the rows; the names are unchanged.
+
 Picture formats
 
 The Image editor (packages/image-editor) loads its extra formats only when a file

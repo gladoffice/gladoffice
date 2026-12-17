@@ -5,6 +5,7 @@ import type { Platform } from '@gladoffice/platform'
 import { expect, test, vi } from 'vitest'
 import { mountEditor } from '../src/index'
 import { expand, parseIcs } from '../src/ics'
+import { fileText } from '../src/lines'
 import { parseVcf } from '../src/vcard'
 import { contactRows, eventRows, writeCsv } from '../src/table'
 import { writeXlsx } from '../src/xlsx'
@@ -53,6 +54,89 @@ test('a time zone gives the right instant', () => {
   expect(events[0]!.start.toISOString()).toBe('2026-07-05T13:00:00.000Z')
   expect(events[0]!.end.toISOString()).toBe('2026-07-05T14:30:00.000Z')
   expect(events[1]!.start.toISOString()).toBe('2026-12-05T14:00:00.000Z')
+})
+
+test('a Windows time zone name keeps daylight saving time', () => {
+  // as Outlook writes it: a Windows zone name, its VTIMEZONE alongside
+  const { events } = parseIcs(
+    ics([
+      'BEGIN:VTIMEZONE',
+      'TZID:W. Europe Standard Time',
+      'BEGIN:STANDARD',
+      'DTSTART:16010101T030000',
+      'TZOFFSETFROM:+0200',
+      'TZOFFSETTO:+0100',
+      'END:STANDARD',
+      'BEGIN:DAYLIGHT',
+      'DTSTART:16010101T020000',
+      'TZOFFSETFROM:+0100',
+      'TZOFFSETTO:+0200',
+      'END:DAYLIGHT',
+      'END:VTIMEZONE',
+      'BEGIN:VEVENT',
+      'DTSTART;TZID=W. Europe Standard Time:20260705T090000',
+      'DTEND;TZID=W. Europe Standard Time:20260705T100000',
+      'SUMMARY:Summer',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'DTSTART;TZID=W. Europe Standard Time:20261205T090000',
+      'SUMMARY:Winter',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'DTSTART;TZID=Pacific Standard Time:20260705T090000',
+      'SUMMARY:Pacific',
+      'END:VEVENT',
+    ]),
+  )
+  expect(events.map((e) => e.start.toISOString())).toEqual([
+    '2026-07-05T07:00:00.000Z',
+    '2026-12-05T08:00:00.000Z',
+    '2026-07-05T16:00:00.000Z',
+  ])
+  expect(events[0]!.end.toISOString()).toBe('2026-07-05T08:00:00.000Z')
+})
+
+test('an unordered BYMONTH keeps every occurrence', () => {
+  const { events } = parseIcs(
+    ics([
+      'BEGIN:VEVENT',
+      'DTSTART;VALUE=DATE:20260105',
+      'RRULE:FREQ=YEARLY;BYMONTH=12,1',
+      'SUMMARY:Twice a year',
+      'END:VEVENT',
+    ]),
+  )
+  const shown = expand(events, new Date(Date.UTC(2026, 0, 1)), new Date(Date.UTC(2027, 5, 1)))
+  expect(shown.map((o) => o.start.toISOString().slice(0, 10))).toEqual([
+    '2026-01-05',
+    '2026-12-05',
+    '2027-01-05',
+  ])
+})
+
+test('a rule with BYSETPOS shows its first occurrence only', () => {
+  // Outlook's "the last weekday of every month"
+  const { events } = parseIcs(
+    ics([
+      'BEGIN:VEVENT',
+      'DTSTART:20261130T090000Z',
+      'RRULE:FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1',
+      'SUMMARY:Month end',
+      'END:VEVENT',
+    ]),
+  )
+  expect(events[0]!.rule).toBeDefined()
+  const shown = expand(events, new Date(Date.UTC(2026, 10, 1)), new Date(Date.UTC(2027, 1, 1)))
+  expect(shown.map((o) => o.start.toISOString())).toEqual(['2026-11-30T09:00:00.000Z'])
+})
+
+test('a vCard in Windows-1252 keeps its accents', async () => {
+  const text = 'BEGIN:VCARD\r\nVERSION:2.1\r\nN:Müller;Jürgen\r\nFN:Jürgen Müller\r\nEND:VCARD\r\n'
+  const bytes = Uint8Array.from([...text].map((c) => c.charCodeAt(0)))
+  expect(parseVcf(await fileText(bytes))[0]!.name).toBe('Jürgen Müller')
+  // UTF-8 stays UTF-8, its byte-order mark dropped
+  const utf8 = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode(text)])
+  expect(await fileText(utf8)).toBe(text)
 })
 
 test('a weekly rule expands inside the visible month', () => {

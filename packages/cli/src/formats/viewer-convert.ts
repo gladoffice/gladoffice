@@ -110,7 +110,7 @@ async function produce(
       import('@gladoffice/viewer-calendar/table'),
       import('@gladoffice/viewer-calendar/locales/en'),
     ])
-    const text = fileText(bytes)
+    const text = await fileText(bytes)
     const rows =
       from === 'ics'
         ? table.eventRows(

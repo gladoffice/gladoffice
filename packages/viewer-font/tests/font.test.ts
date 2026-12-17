@@ -8,7 +8,7 @@ import { decompress } from 'woff2-encoder'
 import { beforeAll, expect, test } from 'vitest'
 import { groupByBlock, scriptsOf } from '../src/blocks'
 import { fontFile } from '../src/load'
-import { collectionCount, collectionFace, readFont, tables } from '../src/sfnt'
+import { collectionCount, collectionFace, collectionNames, readFont, tables } from '../src/sfnt'
 import { woffToSfnt } from '../src/woff'
 import { collectionOf } from './collection'
 import { sfntToWoff2 } from '../src/woff2-write'
@@ -181,16 +181,26 @@ test('a font collection opens as its first face and lists every face', async () 
   const ttc = collectionOf([mono, variable])
   const file = await fontFile(ttc)
   expect(file.format).toBe('collection')
-  expect(file.faces?.length).toBe(2)
   // the first face stands alone: the same tables as the font it came from
   expectSameTables(file.sfnt, mono)
-  expectSameTables(file.faces![1]!, variable)
   const first = readFont(file.sfnt)
   expect(first.family).toBe(readFont(mono).family)
-  expect(file.faces!.map((face) => readFont(face).family)).toEqual([
-    readFont(mono).family,
-    readFont(variable).family,
-  ])
+  expect(file.faces).toEqual(
+    [mono, variable].map((font) => ({
+      family: readFont(font).family,
+      style: readFont(font).style,
+    })),
+  )
+})
+
+test("a collection's faces are named without writing them out", () => {
+  const ttc = collectionOf([mono, variable])
+  expect(collectionNames(ttc)).toEqual(
+    [mono, variable].map((font) => ({
+      family: readFont(font).family,
+      style: readFont(font).style,
+    })),
+  )
 })
 
 test('one face of a collection is written out without the others', () => {
