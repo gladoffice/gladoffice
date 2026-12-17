@@ -21,6 +21,8 @@ export default {
   ocrFailed: 'Не удалось распознать текст. Проверьте подключение и попробуйте ещё раз.',
   ocrCopied: 'Скопировано',
   ocrAddLayers: 'Добавить как текстовые слои',
+  ocrTooManyLayers:
+    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
   smartFill: 'Умная',
   aiFillHint:
     'Удалите объект или дефект с помощью модели ИИ. При первом использовании модель скачается (около 14 MB).',

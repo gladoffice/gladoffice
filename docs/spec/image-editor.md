@@ -1885,7 +1885,10 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   (Tesseract's line box spans ascender to descender, the text tool's line is 1.25 em),
   at least 6 px. All the lines are **one undo step** (named Text, as the Text tool's), the
   layers above the active one in reading order. Lines of a turned reading are placed
-  level at their mapped box. The dialog closes after adding.
+  level at their mapped box. The dialog closes after adding. Past the same memory bound as
+  the AI op's `addLayers` (512 MB of layers, `textLayersSize` in `src/ocr/lines.ts`) it adds
+  none and stays open, saying why: "{count} text layers would take {mb} MB, more than
+  {limit} MB. Select fewer lines and recognize again, or copy the text." (review 2026-12-16).
 - **Close** (or Escape) closes the dialog; it changes nothing by itself.
 - **AI** (owner correction, 2026-12-07: OCR is offered to AI). The op `recognizeText
 {language?, addLayers?}` (picture group, `src/agent/ocr.ts`) is the dialog's own reading:
@@ -1923,7 +1926,8 @@ Acceptance (`tests/ocr.test.ts`, with a stub engine, never real tessdata):
 `Cancel stops recognition and changes nothing`,
 `text lines map back from a turned reading`,
 `text layers sit at the lines' boxes with a size from their height`,
-`Add as text layers adds one text layer per line in one undo step`.
+`Add as text layers adds one text layer per line in one undo step`,
+`Add as text layers refuses layers that would take more memory than the bound, saying why`.
 `@gladoffice/i18n` (`tests/ocr-languages.test.ts`): `the OCR language is remembered across
 dialogs, the UI language on first use`, `the OCR language falls back when storage throws`.
 `@gladoffice/ocr`: `the best orientation keeps the most confident pass`,

@@ -22,6 +22,8 @@ export default {
   ocrFailed: 'Impossible de reconnaître le texte. Vérifiez votre connexion et réessayez.',
   ocrCopied: 'Copié',
   ocrAddLayers: 'Ajouter comme calques de texte',
+  ocrTooManyLayers:
+    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
   smartFill: 'Intelligent',
   aiFillHint:
     'Supprimez un objet ou un défaut à l’aide d’un modèle d’IA. Il se télécharge à la première utilisation (environ 14 MB).',

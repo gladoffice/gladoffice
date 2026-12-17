@@ -21,6 +21,8 @@ export default {
   ocrFailed: 'Teks tidak dapat dikenali. Periksa koneksi, lalu coba lagi.',
   ocrCopied: 'Disalin',
   ocrAddLayers: 'Tambahkan sebagai lapisan teks',
+  ocrTooManyLayers:
+    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
   smartFill: 'Cerdas',
   aiFillHint:
     'Hapus objek atau noda pada gambar dengan model AI. Model diunduh saat pertama kali digunakan (sekitar 14 MB).',

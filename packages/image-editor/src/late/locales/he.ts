@@ -21,6 +21,8 @@ export default {
   ocrFailed: 'זיהוי הטקסט נכשל. יש לבדוק את החיבור ולנסות שוב.',
   ocrCopied: 'הועתק',
   ocrAddLayers: 'הוספה כשכבות טקסט',
+  ocrTooManyLayers:
+    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
   smartFill: 'חכם',
   aiFillHint: 'הסרת אובייקט או פגם בתמונה באמצעות מודל AI. המודל יורד בשימוש הראשון (כ־14 MB).',
   aiFillHintInApp: 'הסרת אובייקט או פגם בתמונה באמצעות מודל AI.',

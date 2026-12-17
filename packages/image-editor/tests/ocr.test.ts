@@ -367,4 +367,20 @@ describe('Recognize text', () => {
     await edit(() => doc.undo())
     expect(doc.layers).toHaveLength(1)
   })
+
+  it('Add as text layers refuses layers that would take more memory than the bound, saying why', async () => {
+    // a 1000 × 1000 layer is about 3.8 MB: 140 lines would take 535 MB, more than 512 MB
+    const doc = new PictureDoc(1000, 1000, solid(1000, 1000, [255, 255, 255, 255]))
+    engine.answer = pass(
+      Array.from({ length: 140 }, (_, i) => word(`Line ${i}`, i, [2, i * 7, 30, i * 7 + 5])),
+    )
+    const { $, close } = dialog('en', doc)
+    await fireEvent.click($('[data-pe-ocr-recognise]')!)
+    await fireEvent.click(await found($, '[data-pe-ocr-add]'))
+    expect((await found($, '[data-pe-ocr-too-many]')).textContent).toBe(
+      '140 text layers would take 535 MB, more than 512 MB. Select fewer lines and recognize again, or copy the text.',
+    )
+    expect(doc.layers).toHaveLength(1)
+    expect(close).not.toHaveBeenCalled()
+  })
 })

@@ -18,7 +18,13 @@ export interface OcrLine {
  * A point of an image read turned `rotation` quarter turns clockwise, back in the unturned
  * image of `width` × `height`.
  */
-export function unturn(x: number, y: number, rotation: OcrRotation, width: number, height: number): [number, number] {
+export function unturn(
+  x: number,
+  y: number,
+  rotation: OcrRotation,
+  width: number,
+  height: number,
+): [number, number] {
   if (rotation === 1) return [y, height - x]
   if (rotation === 2) return [width - x, height - y]
   if (rotation === 3) return [width - y, x]
@@ -26,7 +32,12 @@ export function unturn(x: number, y: number, rotation: OcrRotation, width: numbe
 }
 
 /** a box of a turned reading back in the unturned image */
-function unturnBox([x0, y0, x1, y1]: Box, rotation: OcrRotation, width: number, height: number): Box {
+function unturnBox(
+  [x0, y0, x1, y1]: Box,
+  rotation: OcrRotation,
+  width: number,
+  height: number,
+): Box {
   const [ax, ay] = unturn(x0, y0, rotation, width, height)
   const [bx, by] = unturn(x1, y1, rotation, width, height)
   return [Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)]
@@ -37,7 +48,15 @@ const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script
 
 /** a line's words as text: a space between them, none between two words of an unspaced script */
 function joinWords(words: readonly string[]): string {
-  return words.reduce((text, word) => (!text ? word : UNSPACED.test(text.at(-1)!) && UNSPACED.test(word[0]!) ? text + word : `${text} ${word}`), '')
+  return words.reduce(
+    (text, word) =>
+      !text
+        ? word
+        : UNSPACED.test(text.at(-1)!) && UNSPACED.test(word[0]!)
+          ? text + word
+          : `${text} ${word}`,
+    '',
+  )
 }
 
 /**
@@ -75,7 +94,25 @@ export function linesOf(
 
 /** the lines as one text: a line each, a blank line between blocks */
 export function textOf(lines: readonly OcrLine[]): string {
-  return lines.map((l, i) => (i && l.block !== lines[i - 1]!.block ? `\n${l.text}` : l.text)).join('\n')
+  return lines
+    .map((l, i) => (i && l.block !== lines[i - 1]!.block ? `\n${l.text}` : l.text))
+    .join('\n')
+}
+
+export const TEXT_LAYERS_MB = 512
+
+/**
+ * The MB that `count` text layers of a `width` × `height` picture take, and whether that is past
+ * the bound: every layer holds the whole picture's pixels, so a page of lines at print
+ * resolution would take gigabytes and crash the tab with its unsaved edits.
+ */
+export function textLayersSize(
+  count: number,
+  width: number,
+  height: number,
+): { mb: number; tooMany: boolean } {
+  const mb = Math.ceil((count * width * height * 4) / 2 ** 20)
+  return { mb, tooMany: mb > TEXT_LAYERS_MB }
 }
 
 /** the Text tool's settings a text layer takes */

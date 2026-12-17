@@ -22,6 +22,8 @@ export default {
   ocrFailed: 'टेक्स्ट पहचाना नहीं जा सका। कनेक्शन जाँचें और फिर कोशिश करें।',
   ocrCopied: 'कॉपी किया गया',
   ocrAddLayers: 'टेक्स्ट की परतों के रूप में जोड़ें',
+  ocrTooManyLayers:
+    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
   smartFill: 'स्मार्ट',
   aiFillHint:
     'AI मॉडल से किसी वस्तु या दाग़ को हटाएँ। पहली बार इस्तेमाल करने पर मॉडल डाउनलोड होगा (लगभग 14 MB)।',

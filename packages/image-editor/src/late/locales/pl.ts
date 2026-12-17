@@ -21,6 +21,8 @@ export default {
   ocrFailed: 'Nie udało się rozpoznać tekstu. Sprawdź połączenie i spróbuj ponownie.',
   ocrCopied: 'Skopiowano',
   ocrAddLayers: 'Dodaj jako warstwy tekstowe',
+  ocrTooManyLayers:
+    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
   smartFill: 'Inteligentne',
   aiFillHint:
     'Usuń obiekt lub drobną niedoskonałość obrazu za pomocą modelu AI. Przy pierwszym użyciu model zostanie pobrany (około 14 MB).',
