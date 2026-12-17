@@ -25,6 +25,9 @@ import {
   feature3d,
   featureSvg,
   featureVideo,
+  fileMenuItem,
+  openFile,
+  pickMenu,
   repoRoot,
   type Kind,
 } from '../web/helpers'
@@ -75,10 +78,10 @@ function report(suffix: string, value: unknown) {
     appendFileSync(out.replace(/(\.jsonl?)?$/, `${suffix}.jsonl`), JSON.stringify(value) + '\n')
 }
 
-/** axe in one frame; violations as findings */
-async function scanFrame(frame: Frame, where: string, only?: string): Promise<Finding[]> {
+/** axe in one frame; violations as findings, null when `only` matches nothing there */
+async function scanFrame(frame: Frame, where: string, only?: string): Promise<Finding[] | null> {
   if (!(await frame.evaluate(() => 'axe' in window))) await frame.evaluate(axeSource)
-  if (only && !(await frame.locator(only).count())) return []
+  if (only && !(await frame.locator(only).count())) return null
   const result = await frame.evaluate(
     ({ options, exclude, only, pictographs }) => {
       const run = (window as unknown as { axe: { run: (...a: unknown[]) => Promise<unknown> } }).axe
@@ -125,7 +128,9 @@ async function scanFrame(frame: Frame, where: string, only?: string): Promise<Fi
 /** the shell page and every same-origin frame of the active editor; `only` limits it */
 async function scan(page: Page, where: string, only?: string): Promise<Finding[]> {
   await page.evaluate(() => document.fonts.ready)
-  const found = await scanFrame(page.mainFrame(), `${where} (shell)`, only)
+  const shell = await scanFrame(page.mainFrame(), `${where} (shell)`, only)
+  let scanned = shell !== null
+  const found = shell ?? []
   for (const frame of page.mainFrame().childFrames()) {
     const element = await frame.frameElement()
     const editorFrame = await element.evaluate(
@@ -134,8 +139,13 @@ async function scan(page: Page, where: string, only?: string): Promise<Finding[]
         el.hasAttribute('data-editor-kind') &&
         !el.hasAttribute('sandbox'),
     )
-    if (editorFrame) found.push(...(await scanFrame(frame, `${where} (editor frame)`, only)))
+    if (!editorFrame) continue
+    const inFrame = await scanFrame(frame, `${where} (editor frame)`, only)
+    if (inFrame) scanned = true
+    found.push(...(inFrame ?? []))
   }
+  // a selector that matches nothing would pass without scanning anything
+  if (!scanned) throw new Error(`${where}: ${only} matched nothing`)
   for (const finding of found) report('', finding)
   return found
 }
@@ -297,6 +307,94 @@ for (const card of cards) {
     expect(summary(await scan(page, `${card.id} with a sample`))).toEqual([])
   })
 }
+
+/**
+ * Panels and dialogs that only show after a click, each scanned on its own (`only`)
+ * (docs/spec/accessibility.md, Automated scan).
+ */
+test("the image editor's Looks and Auto Enhance dialogs have no axe violations", async ({
+  page,
+}) => {
+  await page.goto('./')
+  await openFile(page, `${samples}/viewers/photo.png`)
+  const root = await editor(page, 'image')
+  await root.locator('[data-pe-filter-menu]').click()
+  await root.locator('[data-pe-command-looks]').click()
+  const looks = root.locator('[data-pe-dialog] [data-pe-looks]')
+  await expect(looks.locator('[role="option"]').first()).toBeVisible()
+  await expect(looks.locator('[role="option"][aria-busy="true"]')).toHaveCount(0)
+  const found = await scan(page, 'image Looks', '[data-pe-dialog]')
+  await page.keyboard.press('Escape')
+  await expect(root.locator('[data-pe-dialog]')).toHaveCount(0)
+  await root.locator('[data-pe-image-menu]').click()
+  await root.locator('[data-pe-command-autoEnhance]').click()
+  await expect(root.locator('[data-pe-dialog] [data-pe-auto-step]').first()).toBeVisible()
+  found.push(...(await scan(page, 'image Auto Enhance', '[data-pe-dialog]')))
+  expect(summary(found)).toEqual([])
+})
+
+test("the image editor's brush settings and preset picker have no axe violations", async ({
+  page,
+}) => {
+  await page.goto('./#/new/image')
+  const root = await editor(page, 'image')
+  await expect(root.locator('[data-pe-canvas]')).toBeVisible()
+  await root.locator('[data-pe-brush-settings]').click()
+  await expect(root.locator('[data-pe-brush-panel]')).toBeVisible()
+  const found = await scan(page, 'image brush settings', '[data-pe-brush-panel]')
+  await root.locator('[data-pe-brush-close]').click()
+  await expect(root.locator('[data-pe-brush-panel]')).toHaveCount(0)
+  await root.locator('[data-pe-brush-preset]').click()
+  await expect(root.locator('[data-pe-preset-picker]')).toBeVisible()
+  found.push(...(await scan(page, 'image preset picker', '[data-pe-preset-picker]')))
+  expect(summary(found)).toEqual([])
+})
+
+test("a design's code element and map controls have no axe violations", async ({ page }) => {
+  await page.goto('./')
+  await page.locator('.create-card.design').click()
+  const frame = await editor(page, 'design')
+  const elements = frame.getByRole('button', { name: 'Elements', exact: true }).first()
+  await elements.click()
+  await frame.locator('[data-insert-code]').click()
+  await frame.locator('[data-code-controls]').click()
+  await expect(frame.locator('[data-code-script]')).toBeVisible()
+  const found = await scan(page, 'design code element')
+  await page.keyboard.press('Escape')
+  // the Elements button toggles its panel, which may still be open
+  const insertMap = frame.locator('[data-insert-map]')
+  if (!(await insertMap.isVisible())) await elements.click()
+  await insertMap.click()
+  await frame.locator('[data-map-controls]').click({ timeout: 30_000 })
+  await expect(frame.locator('[data-map-panel]')).toBeVisible()
+  found.push(...(await scan(page, 'design map', '[data-map-panel]')))
+  expect(summary(found)).toEqual([])
+})
+
+test("SVG Vector's Code mode has no axe violations", async ({ page }) => {
+  await page.goto('./')
+  await page.locator('.create-card.svg').click()
+  const root = await editor(page, 'svg')
+  await root.locator('[data-command="svg.mode.code"]').click()
+  await expect(root.getByRole('region', { name: 'Code' })).toBeVisible()
+  // the code field loads after its pane
+  await expect(root.locator('.cm-content')).toBeVisible()
+  expect(summary(await scan(page, 'svg Code mode'))).toEqual([])
+})
+
+test("the Video viewer's Save As GIF dialog has no axe violations", async ({ page }) => {
+  await page.goto('./')
+  await openFile(page, `${samples}/viewers/clip.mp4`)
+  await editor(page, 'video')
+  await fileMenuItem(page, /^Save As…/)
+  const chooser = page.locator('#save-format-dialog')
+  await pickMenu(chooser, 'gif')
+  await chooser.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(page.locator('[data-vv-gif]')).toBeVisible()
+  const found = await scan(page, 'video Save As GIF', '[data-vv-gif]')
+  await page.keyboard.press('Escape')
+  expect(summary(found)).toEqual([])
+})
 
 interface Stop {
   at: string

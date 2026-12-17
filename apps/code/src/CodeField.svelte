@@ -81,7 +81,13 @@
           syntax.of([]),
           syntaxHighlighting(codeHighlight),
           codeTheme,
-          EditorView.contentAttributes.of({ 'aria-label': label, spellcheck: 'false' }),
+          // axe counts a contenteditable without tabindex as no keyboard way into a scrolling
+          // .cm-scroller (scrollable-region-focusable); tabindex 0 keeps the same Tab order
+          EditorView.contentAttributes.of({
+            'aria-label': label,
+            spellcheck: 'false',
+            tabindex: '0',
+          }),
           Prec.high(
             keymap.of([
               { key: 'Mod-Enter', preventDefault: true, run: () => (onSubmit(), true) },

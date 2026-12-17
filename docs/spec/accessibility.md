@@ -133,7 +133,10 @@ menu` (`apps/sheets/tests/univer-names.test.ts`).
 axe-core (MPL-2.0, a devDependency for this check only, never in the build; owner decision
 2026-11-22) scans the interface: Home, Settings, Download & storage, the template library, the
 Other viewers and Batch convert pages, every editor in `homeCardRegistry` (its shell and its
-frame) with its File menu open, and every viewer with a sample file. WCAG 2.1 A and AA rules;
+frame) with its File menu open, every viewer with a sample file, and the panels and dialogs that
+only show after a click: the image editor's Looks, Auto Enhance, Brush settings and brush preset
+picker, a design's code element and map controls, SVG Vector's Code mode and the Video viewer's
+Save As GIF dialog. WCAG 2.1 A and AA rules;
 contrast is left to ui-consistency.spec.ts; document content (`[contenteditable="true"]`,
 `canvas`, sandboxed frames) is excluded.
 
@@ -150,7 +153,12 @@ scan's test names): `Home has no axe violations`, `Settings has no axe violation
 `Download & storage has no axe violations`, `the template library has no axe violations`,
 `<page> page has no axe violations`, `<card> has no axe violations`,
 `<card>: the File menu has no axe violations`, `<card> with a sample has no axe violations` (a
-file or a catalogue template each), `<kind> viewer has no axe violations`.
+file or a catalogue template each), `<kind> viewer has no axe violations`,
+`the image editor's Looks and Auto Enhance dialogs have no axe violations`,
+`the image editor's brush settings and preset picker have no axe violations`,
+`a design's code element and map controls have no axe violations`,
+`SVG Vector's Code mode has no axe violations`,
+`the Video viewer's Save As GIF dialog has no axe violations`.
 
 ## Keyboard regressions (E2E, push tier)
 
