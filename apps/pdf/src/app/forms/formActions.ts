@@ -394,19 +394,21 @@ export const formActions = {
         ({ field }) => field.required && field.type === FIELD.SIGNATURE && !field.readOnly,
       )
     ) {
+      const stale = () => {
+        const after = documentStore.getState();
+        return (
+          request !== fillingRequest ||
+          after.doc !== doc ||
+          after.sourceGeneration !== current.sourceGeneration ||
+          after.revision !== current.revision ||
+          after.pageRevisions !== current.pageRevisions
+        );
+      };
       const bytes = await currentDocumentBytes();
-      const after = documentStore.getState();
-      if (
-        request !== fillingRequest ||
-        !bytes ||
-        after.doc !== doc ||
-        after.sourceGeneration !== current.sourceGeneration ||
-        after.revision !== current.revision ||
-        after.pageRevisions !== current.pageRevisions
-      )
-        return { status: 'stale', missing: [] };
+      if (!bytes || stale()) return { status: 'stale', missing: [] };
       if (!canFillForms()) return { status: 'unavailable', missing: [] };
-      signatures = completedSignatureFields(doc, bytes);
+      signatures = await completedSignatureFields(doc, bytes);
+      if (stale()) return { status: 'stale', missing: [] };
     }
     const missing = missingRequiredFields(fields, (field) =>
       signatures.has(logicalFieldKey(field)),

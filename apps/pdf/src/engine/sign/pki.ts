@@ -89,6 +89,7 @@ export async function validateChain(
 }
 
 const OCSP_SIGNING = '1.3.6.1.5.5.7.3.9';
+const OCSP_NOCHECK = '1.3.6.1.5.5.7.48.1.5';
 
 /** The certificate's key usage, when it has one, includes `bit` of its first byte. */
 function signs(cert: pki.Certificate, bit: number): boolean {
@@ -98,11 +99,20 @@ function signs(cert: pki.Certificate, bit: number): boolean {
 }
 const hashName = (oid: string) => pki.getCrypto(true).getAlgorithmByOID(oid, true).name;
 
-/** The issuer signed the response, or a responder it issued for OCSP signing did (RFC 6960 4.2.2.2). */
-async function ocspAuthentic(
+/**
+ * What a response may say (RFC 6960 4.2.2.2): anything when the issuer signed it, or a
+ * responder it delegated to that cannot be revoked itself (id-pkix-ocsp-nocheck) or that the
+ * issuer's own evidence says is good; only "revoked" from another delegated responder, since
+ * a revoked responder can only lie in the other direction. The responder's own status is
+ * checked with `checkResponder` false, so no responder vouches for itself or another.
+ */
+async function ocspAuthority(
   ocsp: pki.BasicOCSPResponse,
   issuer: pki.Certificate,
-): Promise<boolean> {
+  materials: ValidationMaterials,
+  date: Date,
+  checkResponder: boolean,
+): Promise<'any' | 'revoked' | null> {
   const signed = (by: pki.Certificate) =>
     pki
       .getCrypto(true)
@@ -113,8 +123,9 @@ async function ocspAuthentic(
         ocsp.signatureAlgorithm,
       )
       .catch(() => false);
-  if (await signed(issuer)) return true;
+  if (await signed(issuer)) return 'any';
   const producedAt = ocsp.tbsResponseData.producedAt;
+  let authority: 'revoked' | null = null;
   for (const responder of ocsp.certs ?? []) {
     const purposes = responder.extensions?.find((e) => e.extnID === '2.5.29.37')?.parsedValue as
       pki.ExtKeyUsage | undefined;
@@ -126,10 +137,17 @@ async function ocspAuthentic(
       producedAt <= responder.notAfter.value &&
       (await responder.verify(issuer).catch(() => false)) &&
       (await signed(responder))
-    )
-      return true;
+    ) {
+      if (
+        responder.extensions?.some((e) => e.extnID === OCSP_NOCHECK) ||
+        (checkResponder &&
+          (await revocationStatus(responder, issuer, materials, date, false)) === 'good')
+      )
+        return 'any';
+      authority = 'revoked';
+    }
   }
-  return false;
+  return authority;
 }
 
 /**
@@ -141,6 +159,7 @@ async function revocationStatus(
   issuer: pki.Certificate,
   materials: ValidationMaterials,
   date: Date,
+  checkResponder = true,
 ): Promise<'good' | 'revoked' | 'unknown'> {
   let good = false;
   for (const crl of materials.crls) {
@@ -174,11 +193,13 @@ async function revocationStatus(
       )
         matching.push(single);
     }
-    if (!matching.length || !(await ocspAuthentic(ocsp, issuer))) continue;
+    const authority =
+      matching.length && (await ocspAuthority(ocsp, issuer, materials, date, checkResponder));
+    if (!authority) continue;
     for (const single of matching) {
       const tag = single.certStatus.idBlock.tagNumber;
       if (tag === 1) return 'revoked';
-      if (tag === 0) good = true;
+      if (tag === 0 && authority === 'any') good = true;
     }
   }
   return good ? 'good' : 'unknown';

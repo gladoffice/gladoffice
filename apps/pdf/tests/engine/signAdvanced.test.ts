@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs';
 import forge from 'node-forge';
 import * as asn1 from 'asn1js';
 import * as pki from 'pkijs';
 import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest';
+import './helpers/pdfium';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { flattenPage } from '@/engine/pdfium/annots';
+import { extractPageText } from '@/engine/pdfium/text';
+import { setCjkFontSource, setCjkRegion, setFallbackFontSource } from '@/engine/text/config';
 import {
   addSignatureField,
   createSelfSignedId,
@@ -13,7 +18,7 @@ import {
   type DigitalId,
 } from '@/engine/sign';
 import { signDetached } from '@/engine/sign/cms';
-import { writeSignaturePlaceholder } from '@/engine/sign/placeholder';
+import { writeSignaturePlaceholder, type PlaceholderOptions } from '@/engine/sign/placeholder';
 import { completedSignatureFields } from '@/app/forms/signature-completion';
 import { verifySignaturesDetailed } from '@/engine/sign/verifyDetailed';
 import { asBuffer, requestTimestamp, SIGNED_DATA, TST_INFO } from '@/engine/sign/pki';
@@ -295,8 +300,13 @@ const binary = (bytes: Uint8Array) => forge.util.binary.raw.encode(bytes);
 async function embed(
   build: (signed: Uint8Array) => Uint8Array | Promise<Uint8Array>,
   subFilter?: string,
+  source?: Uint8Array,
+  options: Partial<PlaceholderOptions> = {},
 ) {
-  const placeholder = await writeSignaturePlaceholder(await makeFixture('text'), { pageIndex: 0 });
+  const placeholder = await writeSignaturePlaceholder(source ?? (await makeFixture('text')), {
+    pageIndex: 0,
+    ...options,
+  });
   const out = placeholder.bytes;
   if (subFilter) {
     const detached = '/SubFilter /adbe.pkcs7.detached';
@@ -596,11 +606,11 @@ describe('signature review (docs/spec/pdf-digital-signatures.md)', () => {
       fieldName: 'Second',
     });
     const both = await PdfDocument.open(cosigned);
-    expect(completedSignatureFields(both, cosigned).size).toBe(2);
+    expect((await completedSignatureFields(both, cosigned)).size).toBe(2);
     both.dispose();
     const changed = await addSignatureField(first, 0, { ...rect, bottom: 300, top: 330 }, 'Later');
     const doc = await PdfDocument.open(changed);
-    expect(completedSignatureFields(doc, changed).size).toBe(0);
+    expect((await completedSignatureFields(doc, changed)).size).toBe(0);
     doc.dispose();
   });
 
@@ -674,5 +684,153 @@ describe('signature review (docs/spec/pdf-digital-signatures.md)', () => {
     expect(quick).toMatchObject({ intact: true, signer: '王五' });
     expect(detailed).toMatchObject({ intact: true, trusted: true });
     expect(detailed.signer).toContain('王五');
+  });
+
+  it('the visible box draws a Chinese name in an embedded subset font', async () => {
+    setCjkRegion('SC');
+    setFallbackFontSource({
+      bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
+    });
+    setCjkFontSource({
+      bytes: new Uint8Array(readFileSync('tests/fixtures/fonts/NotoSansSC-Test.ttf')),
+    });
+    // the test font has only some characters: these two lines use them
+    const bytes = await signDocument(await makeFixture('blank'), {
+      id: { ...id(), subject: '中文' },
+      pageIndex: 0,
+      rect: { left: 72, bottom: 600, right: 372, top: 680 },
+      reason: '测试',
+      date: new Date(Date.UTC(2026, 11, 17)),
+    });
+    const text = new TextDecoder('latin1').decode(bytes);
+    expect(text).toMatch(/\/Subtype \/Type0 .*\/Encoding \/Identity-H/);
+    expect(text).toContain('/FontFile2');
+    const doc = await PdfDocument.open(bytes);
+    expect(verifySignatures(doc, bytes)[0]).toMatchObject({ intact: true });
+    flattenPage(doc, 0);
+    const drawn = extractPageText(doc, 0).replace(/\s+/g, ' ');
+    expect(drawn).toContain('Digitally signed by 中文');
+    expect(drawn).toContain('Reason: 测试');
+    expect(drawn).not.toContain('?');
+    doc.dispose();
+  });
+
+  it("a delegated OCSP responder counts only with ocsp-nocheck or the issuer's own evidence", async () => {
+    const responder = (serial: string, nocheck: boolean) => {
+      const made = certificate('Test responder', serial, root, rootKey);
+      made.cert.setExtensions([
+        { name: 'basicConstraints', cA: false },
+        { name: 'keyUsage', critical: true, digitalSignature: true },
+        { name: 'extKeyUsage', '1.3.6.1.5.5.7.3.9': true },
+        ...(nocheck
+          ? [{ id: '1.3.6.1.5.5.7.48.1.5', value: String.fromCharCode(0x05, 0x00) }]
+          : []),
+      ]);
+      made.cert.sign(rootKey, forge.md.sha256.create());
+      return made;
+    };
+    const signed = await timestamped();
+    const ltv = async (ocsps: Uint8Array[]) =>
+      (await report(await appendValidationData(signed, evidence([], ocsps)))).detailed.ltv;
+    const targets = [{ cert: leaf }, { cert: tsa }];
+    const plain = responder('21', false);
+    const delegated = await ocspResponse(targets, plain.cert, plain.key);
+    expect(await ltv([delegated])).not.toBe('verified');
+    const vouchesForItself = await ocspResponse(
+      [...targets, { cert: plain.cert }],
+      plain.cert,
+      plain.key,
+    );
+    expect(await ltv([vouchesForItself])).not.toBe('verified');
+    expect(await ltv([delegated, await ocspResponse([{ cert: plain.cert }])])).toBe('verified');
+    const revoked = await ocspResponse([{ cert: plain.cert, status: 'revoked' }]);
+    expect(await ltv([delegated, revoked])).not.toBe('verified');
+    const exempt = responder('22', true);
+    expect(await ltv([await ocspResponse(targets, exempt.cert, exempt.key)])).toBe('verified');
+    const leafRevoked = await ocspResponse(
+      [{ cert: leaf, status: 'revoked' }, { cert: tsa }],
+      plain.cert,
+      plain.key,
+    );
+    const { detailed } = await report(
+      await appendValidationData(signed, evidence([], [leafRevoked])),
+    );
+    expect(detailed).toMatchObject({ intact: true, trusted: false });
+  });
+
+  it('an ECDSA signature completes its required field', async () => {
+    const keys = (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
+      'sign',
+      'verify',
+    ])) as CryptoKeyPair;
+    const cert = new pki.Certificate();
+    cert.version = 2;
+    cert.serialNumber = new asn1.Integer({ value: 31 });
+    cert.issuer = pkiCert(root).subject;
+    cert.subject.typesAndValues.push(
+      new pki.AttributeTypeAndValue({
+        type: '2.5.4.3',
+        value: new asn1.Utf8String({ value: 'ECDSA signer' }),
+      }),
+    );
+    cert.notBefore.value = new Date(Date.now() - 86_400_000);
+    cert.notAfter.value = new Date(Date.now() + 30 * 86_400_000);
+    await cert.subjectPublicKeyInfo.importKey(keys.publicKey);
+    await cert.sign(await cryptoKey(rootKey), 'SHA-256');
+    const ecdsa = async (signed: Uint8Array) => {
+      const cms = new pki.SignedData({
+        version: 1,
+        encapContentInfo: new pki.EncapsulatedContentInfo({ eContentType: '1.2.840.113549.1.7.1' }),
+        certificates: [cert],
+        signerInfos: [
+          new pki.SignerInfo({
+            version: 1,
+            sid: new pki.IssuerAndSerialNumber({
+              issuer: cert.issuer,
+              serialNumber: cert.serialNumber,
+            }),
+            signedAttrs: new pki.SignedAndUnsignedAttributes({
+              type: 0,
+              attributes: [
+                new pki.Attribute({
+                  type: '1.2.840.113549.1.9.3',
+                  values: [new asn1.ObjectIdentifier({ value: '1.2.840.113549.1.7.1' })],
+                }),
+                new pki.Attribute({
+                  type: '1.2.840.113549.1.9.4',
+                  values: [
+                    new asn1.OctetString({
+                      valueHex: await crypto.subtle.digest('SHA-256', asBuffer(signed)),
+                    }),
+                  ],
+                }),
+              ],
+            }),
+          }),
+        ],
+      });
+      await cms.sign(keys.privateKey, 0, 'SHA-256');
+      return new Uint8Array(
+        new pki.ContentInfo({ contentType: SIGNED_DATA, content: cms.toSchema(true) })
+          .toSchema()
+          .toBER(false),
+      );
+    };
+    const rect = { left: 100, bottom: 100, right: 200, top: 130 };
+    const first = await signDocument(await makeFixture('blank'), {
+      id: id(),
+      pageIndex: 0,
+      rect,
+      fieldName: 'First',
+    });
+    const bytes = await embed(ecdsa, undefined, first, {
+      rect: { ...rect, bottom: 200, top: 230 },
+      fieldName: 'Second',
+    });
+    const doc = await PdfDocument.open(bytes);
+    expect(verifySignatures(doc, bytes)[1]!.intact).toBe(false);
+    expect((await verifySignaturesDetailed(doc, bytes))[1]).toMatchObject({ intact: true });
+    expect((await completedSignatureFields(doc, bytes)).size).toBe(2);
+    doc.dispose();
   });
 });

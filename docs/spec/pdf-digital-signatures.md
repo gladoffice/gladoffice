@@ -54,7 +54,11 @@ Embedded revocation evidence (the DSS) counts only when it is authentic:
   signature key usage, issued by it, valid when the response was produced). It must be
   current at the validation time: its `nextUpdate` is not before that time, or, without
   `nextUpdate`, its `thisUpdate` is not before it. Anything else is ignored, as if it were
-  not there. A delegated responder's own revocation is not checked (TODO.md).
+  not there. A delegated responder's "good" counts only when the responder cannot be revoked
+  itself: its certificate carries `id-pkix-ocsp-nocheck` (1.3.6.1.5.5.7.48.1.5), or a CRL
+  or an OCSP response the issuer signed itself says it is good at the validation time (a
+  delegated responder never vouches for itself or for another responder; RFC 6960,
+  4.2.2.2.1). Its "revoked" always counts.
 - A CRL counts only when the issuer signed it and its key usage, if any, includes CRL
   signing. A revoked entry always counts; a CRL says "good" only when it is complete (not a
   delta CRL, no issuing distribution point) and its `nextUpdate` is not before the
@@ -71,8 +75,8 @@ Finish counts a required signature field as signed when its own signature is int
 certificate is valid, and the document has not changed since: it covers the whole file, or
 a later signature that covers the whole file is intact too (co-signing). An edit after the
 last signature leaves the field unsigned ([pdf-form-filling.md](pdf-form-filling.md)).
-Finish uses the quick check, so an ECDSA signature never completes a field, and an ECDSA
-last signature leaves earlier fields incomplete (TODO.md).
+Finish uses the detailed check's integrity and validity results (PKI.js, so RSA and ECDSA
+signatures both count), without the trust check.
 
 ## Signing
 
@@ -83,8 +87,14 @@ last signature leaves earlier fields incomplete (TODO.md).
   catalog's `/Perms /DocMDP` signature to its `/Reference` and `/TransformParams`, each
   inline or indirect; `/P` defaults to 2).
 - `/Name`, `/Reason`, `/Location`, `/ContactInfo` and the field name keep every character
-  (a UTF-16 text string when they are not plain ASCII). The visible appearance still uses
-  Helvetica; characters it cannot draw show as `?` (TODO: embed a subset of the text's font).
+  (a UTF-16 text string when they are not plain ASCII). The visible box draws a line
+  Helvetica can draw (WinAnsi) in Helvetica; any other line is drawn piece by piece in the
+  editor's fallback fonts (Noto Sans, the regional Noto Sans CJK, the Rare Han), each embedded
+  as the subset the editor has made of it in this session (as text edits embed it): a
+  composite font (Identity-H) with its widths and a ToUnicode map, so the text can be copied.
+  A character no font has shows as `?`, and so does one of the Latin Noto Sans when that font
+  cannot be loaded; when the Chinese/Japanese font cannot be downloaded, signing stops and
+  says so.
 - A created digital ID has the purposes digital signature and non-repudiation, extended key
   usages email protection and document signing, and UTF-8 names.
 - A PKCS#12 file: the signer is the first private key with a matching certificate; a file
@@ -121,6 +131,9 @@ otherwise be lost with the session).
 - `a CRL without nextUpdate does not verify LTV, and a pinned signer stays revocable`
 - `a document timestamp verifies against its byte range`
 - `a digital ID with a non-Latin name signs and verifies after it is saved and loaded`
+- `the visible box draws a Chinese name in an embedded subset font`
+- `a delegated OCSP responder counts only with ocsp-nocheck or the issuer's own evidence`
+- `an ECDSA signature completes its required field`
 
 `apps/pdf/tests/app/protectActions.test.ts`: `validate sees edits that are not saved yet`;
 `redacts, signs, and later changes are incremental so the signature survives` (the ID is
