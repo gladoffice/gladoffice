@@ -40,18 +40,17 @@ async function fetchedAll(page: Page, completed: Set<string>, required: string[]
     .poll(
       async () => {
         const missing = required.filter((url) => !completed.has(url))
-        if (!missing.length) return true
-        return page.evaluate(
-          async (urls) =>
-            (await Promise.all(urls.map((url) => caches.match(url, { ignoreVary: true })))).every(
-              Boolean,
-            ),
+        if (!missing.length) return []
+        const held = await page.evaluate(
+          (urls) =>
+            Promise.all(urls.map(async (url) => !!(await caches.match(url, { ignoreVary: true })))),
           missing,
         )
+        return missing.filter((_, i) => !held[i])
       },
       { timeout: 60_000 },
     )
-    .toBe(true)
+    .toEqual([])
 }
 
 /**

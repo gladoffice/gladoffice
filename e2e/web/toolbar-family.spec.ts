@@ -87,28 +87,13 @@ const styleOf = (el: Element, props: string[]) => {
   return Object.fromEntries(props.map((prop) => [prop, style.getPropertyValue(prop)]))
 }
 
-/**
- * The pointer off the row and no button of it hovered: WebKit can keep a button's :hover
- * until the pointer really moves again, so move it until none is.
- */
-async function pointerAway(page: Page, root: EditorRoot) {
-  const hovered = root.locator('.gladoffice-menubar-button:hover, .gladoffice-tool-button:hover')
-  let step = 0
-  await expect
-    .poll(async () => {
-      await page.mouse.move(1, 1 + (step++ % 2))
-      return hovered.count()
-    })
-    .toBe(0)
-}
-
 /** the computed look of the row's pieces in the editor that is open */
 async function readLook(page: Page, kind: Kind): Promise<Look> {
   const root: EditorRoot = await editor(page, kind)
+  await page.mouse.move(1, 1)
   const look: Look = {}
   // the File row is up before its pieces are read
   await expect(root.locator('.gladoffice-file-row').first()).toBeVisible()
-  await pointerAway(page, root)
   // menu buttons beside File where the editor has menus (Music and the CAD viewer have
   // none; the CAD viewer's Layers menu opens from a toolbar button)
   const buttons = root.locator(
@@ -131,7 +116,6 @@ async function readLook(page: Page, kind: Kind): Promise<Look> {
     }
     await page.keyboard.press('Escape')
   }
-  await pointerAway(page, root)
   const tool = root
     .locator('.gladoffice-tool-button:not(.is-active, [aria-pressed="true"], :disabled)')
     .first()

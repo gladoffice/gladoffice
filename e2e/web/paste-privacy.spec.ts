@@ -299,7 +299,10 @@ test('pasting HTML into a sheet requests nothing from another origin', async ({ 
   // into a cell being edited, HTML only (with text there, the cell editor pastes the text),
   // and no table: Univer's cell editor drops clipboard HTML that holds one
   await copy(page, { html: remoteHtml(remote).replace(/<table[\s\S]*?<\/table>/, ''), text: '' })
-  await grid.dblclick({ position: { x: 200, y: 160 } })
+  // an empty cell, alone: Firefox opens no cell editor on a double click inside the pasted
+  // range still selected, and the paste goes to the grid instead
+  await grid.click({ position: { x: 200, y: 280 } })
+  await grid.dblclick({ position: { x: 200, y: 280 } })
   await page.keyboard.type('Cell ')
   await paste(page)
   await page.keyboard.press('Enter')
