@@ -127,6 +127,21 @@ cards`). The text is drawn over it as real PDF text with
   stretched (the row numbers in the table cells of pagination corpus 05 came out a
   quarter wider). Visible spaces are written explicitly, so copying text does not
   depend on a PDF reader inferring gaps between words.
+  The PDF text shows what the page shows (`packages/pdf-text/tests/text-style.test.ts`):
+  All caps (`text-transform: uppercase`) is drawn in capitals, in the language of the
+  text, and small caps draws lowercase letters as capitals at 70% of the size, Chromium's
+  synthetic small caps (`All caps and small caps text is drawn in the case the page shows`);
+  letter spacing is PDF character spacing, so expanded or condensed text keeps its glyph
+  shapes instead of being stretched to its width (`letter spacing is drawn as character
+spacing, not as wider glyphs`); the text fill colour (`-webkit-text-fill-color`, WordArt
+  fills) and outline (`-webkit-text-stroke`: WordArt outlines and the Outline text effect,
+  whose fill is transparent) are drawn as PDF fill and stroke, and the picture hides the
+  stroke too (`text fill and outline colours are drawn, hollow outline text stays hollow`);
+  the hyphen the browser draws at an automatic (`hyphens: auto`) or soft-hyphen line break
+  ends that line's word (Chromium reports its box with the letters on both sides of the
+  break; `a hyphen drawn at an automatic or soft-hyphen line break stays in the PDF text`);
+  the ancestors' `opacity` multiplies the text's alpha, and text under `opacity: 0` is not
+  read (`a parent's opacity fades its text, and fully transparent text is not drawn`).
   Only words that show on the page are
   read: text outside the sheet or cut away by an overflow clip is neither drawn as text
   nor found by search; a line box whose vertical middle lies outside the page window

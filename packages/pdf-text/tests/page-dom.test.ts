@@ -4,40 +4,12 @@
 // no canvas, so element boxes come from `data-rect` and the canvas is a recording fake.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { pagePicture, readWords, type FaceSource, type LoadedFace } from '../src'
+import { layOut } from './helpers'
 
 afterEach(() => {
   vi.restoreAllMocks()
   document.body.replaceChildren()
 })
-
-/** `data-rect="x,y,w,h"` as the element's layout box. */
-function rectOf(element: Element | null): DOMRect {
-  const [x, y, width, height] = (element?.getAttribute('data-rect') ?? '0,0,0,0')
-    .split(',')
-    .map(Number) as [number, number, number, number]
-  return { x, y, width, height, left: x, top: y, right: x + width, bottom: y + height } as DOMRect
-}
-
-/** Every character 10 px wide, from its element's left edge. */
-function layOut(): void {
-  Range.prototype.getBoundingClientRect = function (this: Range) {
-    const boxes = Array.from(this.getClientRects())
-    const left = Math.min(...boxes.map((box) => box.left))
-    const top = Math.min(...boxes.map((box) => box.top))
-    const right = Math.max(...boxes.map((box) => box.right))
-    const bottom = Math.max(...boxes.map((box) => box.bottom))
-    return new DOMRect(left, top, right - left, bottom - top)
-  }
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    return rectOf(this)
-  })
-  Range.prototype.getClientRects = function (this: Range) {
-    const box = rectOf(this.startContainer.parentElement)
-    const left = box.left + this.startOffset * 10
-    const rect = { ...box, x: left, left, width: 10, right: left + 10 }
-    return [rect] as unknown as DOMRectList
-  }
-}
 
 const face: FaceSource = { url: '/fonts/Test.ttf', bold: false, italic: false }
 const loaded: LoadedFace = { bytes: new Uint8Array(), has: () => true, baseline: 0.8 }

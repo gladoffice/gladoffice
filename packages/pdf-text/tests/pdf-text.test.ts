@@ -1,35 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Real text over a page picture (src/words.ts, src/pdf.ts, src/subset.ts).
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { PDFDocument, PDFRawStream, decodePDFRawStream } from 'pdf-lib'
+import { PDFDocument } from 'pdf-lib'
 import { describe, expect, it, vi } from 'vitest'
-import { drawWords, embedFaces, faceLoader, loadFontkit, subsetter, type Word } from '../src'
-import { subsetWasmUrl } from '../src/subset'
+import { drawWords, embedFaces, loadFontkit, type Word } from '../src'
 import { rgba } from '../src/words'
-
-const repo = resolve(import.meta.dirname, '../../..')
-/** faces from the repository's files, by the file name in the URL */
-const files: Record<string, string> = {
-  'Carlito-Regular': 'packages/ui/src/fonts/Carlito-Regular.ttf',
-  'LiberationSans-Regular': 'packages/ui/src/fonts/LiberationSans-Regular.ttf',
-  'NotoSansSC-Test': 'apps/pdf/tests/fixtures/fonts/NotoSansSC-Test.ttf',
-}
-const localLoader = faceLoader(async (url) => {
-  const key = Object.keys(files).find((k) => url.includes(k))
-  return key ? new Uint8Array(readFileSync(resolve(repo, files[key]!))) : null
-})
-const subset = subsetter(async () => readFileSync(fileURLToPath(subsetWasmUrl)))
-
-async function pdfText(bytes: Uint8Array): Promise<string> {
-  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
-  // a copy: pdf.js takes the buffer it is given
-  const doc = await getDocument({ data: bytes.slice(), verbosity: 0 }).promise
-  const page = await doc.getPage(1)
-  const content = await page.getTextContent()
-  return content.items.map((item) => ('str' in item ? item.str : '')).join(' ')
-}
+import { localLoader, pageOperators, pdfText, subset } from './helpers'
 
 describe('Export PDF text', () => {
   it('reads CSS colours', () => {
@@ -100,14 +75,7 @@ describe('Export PDF text', () => {
     const words = [word('Slanted', 40, true), word('Upright', 200, false)]
     const faces = await embedFaces(pdf, words, localLoader, subset)
     await drawWords(page, words, 0.75, faces)
-    const doc = await PDFDocument.load(await pdf.save())
-    const contents = doc.getPage(0).node.Contents()
-    const streams = contents && 'asArray' in contents ? contents.asArray() : [contents]
-    const ops = streams
-      .map((ref) => doc.context.lookup(ref))
-      .filter((s) => s instanceof PDFRawStream)
-      .map((s) => new TextDecoder().decode(decodePDFRawStream(s as PDFRawStream).decode()))
-      .join('\n')
+    const ops = await pageOperators(await pdf.save())
     const matrices = [...ops.matchAll(/^(\S+ \S+ \S+ \S+) \S+ \S+ Tm$/gm)].map((m) => m[1])
     expect(matrices).toEqual(['1 0 0.25 1', '1 0 0 1'])
   })

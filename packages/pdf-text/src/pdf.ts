@@ -83,9 +83,9 @@ export async function drawWords(
 ): Promise<void> {
   const ops = await import('pdf-lib')
   const height = page.getHeight()
-  // one resource name per font and per opacity on the page
+  // one resource name per font and per fill and stroke opacity on the page
   const fontKeys = new Map<PDFFont, PDFName>()
-  const alphaKeys = new Map<number, PDFName>()
+  const alphaKeys = new Map<string, PDFName>()
   for (const word of words) {
     const face = faces.get(word.face.url)
     if (!face) continue
@@ -98,10 +98,21 @@ export async function drawWords(
     const sizePt = word.size * pxToPt
     const shape = face.shapes?.get(word)
     const laid = shape ? null : laidOut(font, word.text)
-    const natural = shape ? (shape.advance * sizePt) / shape.unitsPerEm : laid!.width * sizePt
+    // letter spacing is character spacing (Tc), added after every glyph as CSS adds it
+    const spacing = shape ? 0 : (word.letterSpacing ?? 0) * pxToPt
+    const natural = shape
+      ? (shape.advance * sizePt) / shape.unitsPerEm
+      : laid!.width * sizePt + spacing * Array.from(word.text).length
     const squeeze = natural > 0 && !word.spread ? (word.width * pxToPt * 100) / natural : 100
     const baseline = (word.top + word.height * face.baseline) * pxToPt
     const [r, g, b, a] = word.color
+    const fills = a > 0
+    const stroke = word.stroke
+    // the outline: the CSS text stroke, or the synthetic bold's in the fill colour
+    const [sr, sg, sb, sa] = stroke?.color ?? [r, g, b, a]
+    const lineWidth = (stroke ? stroke.width * pxToPt : 0) + (word.fakeBold ? sizePt / 30 : 0)
+    if (!fills && !lineWidth) continue
+    const fillAlpha = fills ? a : 1
     const draw = [ops.pushGraphicsState()]
     if (word.clip) {
       const c = word.clip
@@ -116,12 +127,13 @@ export async function drawWords(
         ops.endPath(),
       )
     }
-    if (a < 1) {
-      let alphaKey = alphaKeys.get(a)
+    if (fillAlpha < 1 || sa < 1) {
+      const alpha = `${fillAlpha} ${sa}`
+      let alphaKey = alphaKeys.get(alpha)
       if (!alphaKey) {
-        const state = page.doc.context.obj({ Type: 'ExtGState', ca: a, CA: a })
+        const state = page.doc.context.obj({ Type: 'ExtGState', ca: fillAlpha, CA: sa })
         alphaKey = page.node.newExtGState('GS', state)
-        alphaKeys.set(a, alphaKey)
+        alphaKeys.set(alpha, alphaKey)
       }
       draw.push(ops.setGraphicsState(alphaKey))
     }
@@ -131,11 +143,14 @@ export async function drawWords(
       ops.setFontAndSize(fontKey, sizePt),
       ops.setCharacterSqueeze(shape ? squeeze : Math.min(200, Math.max(50, squeeze))),
     )
-    if (word.fakeBold)
+    if (spacing) draw.push(ops.setCharacterSpacing(spacing))
+    if (lineWidth)
       draw.push(
-        ops.setTextRenderingMode(ops.TextRenderingMode.FillAndOutline),
-        ops.setLineWidth(sizePt / 30),
-        ops.setStrokingRgbColor(r, g, b),
+        ops.setTextRenderingMode(
+          fills ? ops.TextRenderingMode.FillAndOutline : ops.TextRenderingMode.Outline,
+        ),
+        ops.setLineWidth(lineWidth),
+        ops.setStrokingRgbColor(sr, sg, sb),
       )
     if (shape) {
       draw.push(
@@ -170,9 +185,9 @@ export async function drawWords(
             x: 0,
             y: 0,
             scale: 1,
-            color: ops.rgb(r, g, b),
-            borderColor: word.fakeBold ? ops.rgb(r, g, b) : undefined,
-            borderWidth: word.fakeBold ? shape.unitsPerEm / 30 : 0,
+            color: fills ? ops.rgb(r, g, b) : undefined,
+            borderColor: lineWidth ? ops.rgb(sr, sg, sb) : undefined,
+            borderWidth: lineWidth / vertical,
           }),
           ops.popGraphicsState(),
         )

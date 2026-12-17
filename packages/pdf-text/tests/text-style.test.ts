@@ -1,0 +1,158 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// CSS that changes how text shows, read from the page and drawn as PDF text (src/words.ts,
+// src/pdf.ts; docs/spec/docs-pdf-export.md, Pages).
+import { PDFDocument } from 'pdf-lib'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { drawWords, embedFaces, loadFontkit, readWords, type FaceSource, type Word } from '../src'
+import { layOut, localLoader, pageOperators, pdfText, subset } from './helpers'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  document.body.replaceChildren()
+})
+
+const face: FaceSource = { url: '/LiberationSans-Regular.ttf', bold: false, italic: false }
+const text = 'color: rgb(0, 0, 0); font-size: 10px; overflow-x: visible; overflow-y: visible'
+
+/** Reads the words of `html` (the page is 400 × 100 px) and draws them at 0.75 pt a px. */
+async function exportPage(html: string) {
+  document.body.innerHTML = `<div id="page" data-rect="0,0,400,100" style="${text}">${html}</div>`
+  const words = await readWords(document.getElementById('page')!, () => [face], localLoader)
+  const pdf = await PDFDocument.create()
+  pdf.registerFontkit(await loadFontkit())
+  const page = pdf.addPage([300, 75])
+  const faces = await embedFaces(pdf, words, localLoader, subset)
+  await drawWords(page, words, 0.75, faces)
+  const bytes = await pdf.save()
+  return { words, faces, text: await pdfText(bytes), ops: await pageOperators(bytes) }
+}
+
+/** Client rects per character offset of `id`'s text, as Chromium reports them. */
+function rectsOf(boxes: Record<string, [number, number, number][][]>): void {
+  Range.prototype.getClientRects = function (this: Range) {
+    const id = (this.startContainer.parentElement as HTMLElement).id
+    return boxes[id]![this.startOffset]!.map(([left, top, width]) => ({
+      x: left,
+      y: top,
+      left,
+      top,
+      width,
+      height: 12,
+      right: left + width,
+      bottom: top + 12,
+    })) as unknown as DOMRectList
+  }
+}
+
+const sizes = (words: Word[]) => words.map((word) => [word.text, word.size])
+
+describe('Export PDF text styles', () => {
+  it('All caps and small caps text is drawn in the case the page shows', async () => {
+    layOut()
+    const { words, text: drawn } = await exportPage(
+      `<span data-rect="0,0,70,12" style="${text}; text-transform: uppercase">Heading</span>` +
+        `<span lang="tr" data-rect="100,0,80,12" style="${text}; text-transform: uppercase">istanbul</span>` +
+        `<span data-rect="200,0,50,12" style="${text}; font-variant-caps: small-caps">Small</span>`,
+    )
+    expect(drawn).toContain('HEADING')
+    expect(drawn).toContain('İSTANBUL')
+    // small caps: lowercase letters are capitals at the browser's 70% size
+    expect(sizes(words).slice(2)).toEqual([
+      ['S', 10],
+      ['MALL', 7],
+    ])
+    expect(words.at(-1)!.x).toBe(210)
+  })
+
+  it('letter spacing is drawn as character spacing, not as wider glyphs', async () => {
+    layOut()
+    const { faces, ops } = await exportPage(
+      `<span data-rect="0,0,60,12" style="${text}; letter-spacing: 2px">Spaced</span>`,
+    )
+    // 2 px is 1.5 pt after every character; the glyphs keep their own width
+    expect(ops).toMatch(/^1\.5 Tc$/m)
+    const natural = faces.get(face.url)!.font.widthOfTextAtSize('Spaced', 7.5)
+    const squeeze = Number(/^(\S+) Tz$/m.exec(ops)![1])
+    expect(squeeze).toBeCloseTo((60 * 0.75 * 100) / (natural + 6 * 1.5), 3)
+  })
+
+  it('text fill and outline colours are drawn, hollow outline text stays hollow', async () => {
+    layOut()
+    const stroke = '-webkit-text-stroke-width: 0.5px; -webkit-text-stroke-color: rgb(0, 0, 255)'
+    const {
+      words,
+      ops,
+      text: drawn,
+    } = await exportPage(
+      `<span id="fill" data-rect="0,0,40,12" style="${text}; -webkit-text-fill-color: rgb(255, 0, 0)">Fill</span>` +
+        `<span data-rect="100,0,60,12" style="${text}; -webkit-text-fill-color: rgba(0, 0, 0, 0); ${stroke}">Hollow</span>` +
+        `<span data-rect="200,0,70,12" style="${text}; -webkit-text-fill-color: rgb(0, 128, 0); ${stroke}">WordArt</span>`,
+    )
+    expect(drawn).toContain('Hollow')
+    expect(words.map((word) => word.color)).toEqual([
+      [1, 0, 0, 1],
+      [0, 0, 0, 0],
+      [0, 128 / 255, 0, 1],
+    ])
+    const blocks = ops.split(/^Q$/m)
+    expect(blocks[0]).toMatch(/^1 0 0 rg$/m)
+    expect(blocks[0]).not.toMatch(/ Tr$/m)
+    // stroke only (Tr 1) and fill then stroke (Tr 2), 0.5 px wide in the stroke colour
+    for (const [block, mode] of [
+      [blocks[1]!, 1],
+      [blocks[2]!, 2],
+    ] as const) {
+      expect(block).toMatch(new RegExp(`^${mode} Tr$`, 'm'))
+      expect(block).toMatch(/^0 0 1 RG$/m)
+      expect(block).toMatch(/^0\.375 w$/m)
+    }
+    // the picture loses the stroke as well as the fill of the text drawn in the PDF
+    expect(document.getElementById('fill')!.firstElementChild!.getAttribute('style')).toContain(
+      '-webkit-text-stroke-color:transparent',
+    )
+  })
+
+  it('a hyphen drawn at an automatic or soft-hyphen line break stays in the PDF text', async () => {
+    // Chromium (hyphens: auto, "Dampf-|schiff"): the last letter before the break and the
+    // first letter after it both report the hyphen's box at the end of the line above
+    const hyphen: [number, number, number] = [50, 0, 6]
+    const line = (from: number, count: number, top: number) =>
+      Array.from({ length: count }, (_, i): [number, number, number][] => [
+        [from + i * 10, top, 10],
+      ])
+    // soft hyphen ("exam&shy;|ple"): the soft hyphen itself has the hyphen's box at a break
+    const shy: [number, number, number] = [40, 0, 6]
+    rectsOf({
+      auto: [...line(0, 4, 0), [[40, 0, 10], hyphen], [hyphen, [0, 12, 10]], ...line(10, 5, 12)],
+      soft: [...line(0, 4, 0), [[40, 0, 0], shy], [shy, [0, 12, 10]], ...line(10, 2, 12)],
+    })
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+      () => ({ left: 0, top: 0, right: 400, bottom: 100, width: 400, height: 100 }) as DOMRect,
+    )
+    const { words, text: drawn } = await exportPage(
+      `<p id="auto" lang="de" style="${text}; hyphens: auto">Dampfschiff</p>` +
+        `<p id="soft" style="${text}">exam&shy;ple</p>`,
+    )
+    expect(words.map((word) => [word.text, word.x, word.top, word.width])).toEqual([
+      ['Dampf-', 0, 0, 56],
+      ['schiff', 0, 12, 60],
+      ['exam-', 0, 0, 46],
+      ['ple', 0, 12, 30],
+    ])
+    expect(drawn).toContain('Dampf-')
+    expect(drawn).toContain('exam-')
+  })
+
+  it("a parent's opacity fades its text, and fully transparent text is not drawn", async () => {
+    layOut()
+    const { words, ops } = await exportPage(
+      `<div data-rect="0,0,100,12" style="${text}; opacity: 0.5">` +
+        `<span data-rect="0,0,50,12" style="${text}; color: rgba(0, 0, 0, 0.5)">Faded</span></div>` +
+        `<div data-rect="100,0,100,12" style="${text}; opacity: 0">` +
+        `<span data-rect="100,0,40,12" style="${text}">Gone</span></div>`,
+    )
+    expect(words.map((word) => [word.text, word.color[3]])).toEqual([['Faded', 0.25]])
+    expect(ops).toMatch(/ gs$/m)
+  })
+})
