@@ -78,6 +78,45 @@ AcroForm field tree. It does not promise editable result fields. The dialog
 explains this boundary; the source retains its editable fields and exact bytes.
 Hidden and non-viewable fields do not become visible page content.
 
+## Form fields on duplicated pages
+
+Duplicate (`duplicatePages`, also `pdf_pages_duplicate`) gives the copies their own
+fields: each field on a copied page gets an independent copy named after the original
+with the first free `_2`, `_3`… suffix (`Customer` → `Customer_2`, `address.city` →
+`address.city_2`), with the original's value, so filling the copy never changes the
+original (owner decision pending, 2026-12-17; before, PDFium's copy still pointed at the
+original field without being one of its widgets, so the two showed one value but drew
+different text, and Flatten baked in whichever each widget drew). The widgets of one
+field on the copied pages, such as a radio group's buttons, stay one field. The new
+fields join the original's parent field, or the form's top level. The fields are
+separated at the next full save (`PdfDocument.save`), so the command line reopens the
+document after a duplicate before the batch goes on. On a signed document (saved as an
+incremental update so the signatures stay valid) and on an encrypted one (a copied field's
+strings are encrypted for its own object) the copies keep sharing the original's name.
+
+- `PDF Duplicate gives the copied form fields their own names and values`
+
+## Form fields in extracted pages
+
+Extract and Split (`extractPageRanges`, also `pdf_pages_extract` and `pdf_pages_split`)
+copy pages into a new document with PDFium, which copies the widgets but not the
+fields they belong to (it skips every `/Parent`), so the new file had widgets with no
+`/AcroForm` and parents pointing at unrelated objects. The new file now gets the
+fields of its widgets: each widget's field and its parent fields are copied from the
+source with their names, values and actions, their `/Kids` listing only what the new
+file holds, and an `/AcroForm` with those fields and the source's `/DA`, `/DR`, `/Q` and
+`/NeedAppearances` (owner decision pending, 2026-12-17). A field whose widgets are on
+pages left out is not copied, so no other page's value travels with the extract. The
+field data is read from one decrypted copy of the source per call, so a split reads
+the source once. Page and catalog objects and other fields that a field's action refers to
+are not copied (an action that goes to a page, or a Reset button's list of fields, gets
+null there), and a signature field comes without its signature, which covered the
+source's bytes and would only show as invalid. A source whose structure cannot
+be rewritten gives the pages as before, without the form.
+
+- `PDF Extract keeps the form fields of the extracted pages fillable`
+- `PDF Split gives each part only the fields of its own pages`
+
 ## Dialog and operation lifetime
 
 - `PDF paper dialog submits every preset in portrait or landscape`

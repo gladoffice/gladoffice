@@ -11,6 +11,7 @@ import { rewriteCanonicalPdf, get, set } from '../pdfdoc/compact';
 import { closeXrefGaps } from './xref';
 import { stringEncryptor } from '../pdfdoc/stringSecurity';
 import { scrubCopies, type Scrub } from '../pdfdoc/scrub';
+import { separateCopiedFields } from '../pdfdoc/form-duplicate';
 
 export type Rotation = 0 | 1 | 2 | 3;
 
@@ -45,6 +46,7 @@ export class PdfDocument {
   private redactedObjects: Set<number> | null = null;
   private scrub: Scrub = { pages: new Set(), xfa: false, xmp: false };
   private fieldTooltips = new Map<number, string>();
+  private copiedFields = new Map<number, string>();
   private passwords = new Set<string>();
   private disposed = false;
   private formInfo: number;
@@ -192,7 +194,7 @@ export class PdfDocument {
           size,
         );
         const bytes = heap.slice();
-        const done = this.finishSave(bytes);
+        const done = this.finishSave(bytes, incremental);
         return incremental ? done : closeXrefGaps(done);
       });
     } finally {
@@ -217,7 +219,7 @@ export class PdfDocument {
           out,
           size,
         ).slice();
-        return closeXrefGaps(this.finishSave(bytes));
+        return closeXrefGaps(this.finishSave(bytes, false));
       });
     } finally {
       m.PDFiumExt_CloseFileWriter(writer);
@@ -242,7 +244,15 @@ export class PdfDocument {
     return this.fieldTooltips.get(fieldObject);
   }
 
-  private finishSave(bytes: Uint8Array): Uint8Array {
+  /** Give copied widgets fields of their own, named `names`, at each full save. */
+  separateCopiedFields(names: ReadonlyMap<number, string>): void {
+    for (const [num, name] of names) this.copiedFields.set(num, name);
+  }
+
+  private finishSave(bytes: Uint8Array, incremental: boolean): Uint8Array {
+    // never in an incremental save: the rewrite would break the signatures it keeps
+    if (this.copiedFields.size && !incremental)
+      bytes = separateCopiedFields(bytes, this.copiedFields);
     if (!this.redactedObjects && !this.fieldTooltips.size) return bytes;
     return rewriteCanonicalPdf(bytes, {
       removed: this.redactedObjects ?? undefined,

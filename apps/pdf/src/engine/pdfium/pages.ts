@@ -4,7 +4,10 @@ import { closeXrefGaps } from './xref';
 import { PdfError } from '../errors';
 import { PdfDocument } from './document';
 import { readF32, withAlloc, writeI32 } from './memory';
-import { assertCopyAllowed } from './security';
+import { assertCopyAllowed, isEncrypted } from './security';
+import { allFields, readFields } from './forms';
+import { readCanonicalPdf, type CanonicalPdf } from '../pdfdoc/compact';
+import { withCopiedFields } from '../pdfdoc/form-copy';
 
 interface Box {
   left: number;
@@ -131,10 +134,40 @@ export function insertBlankPages(
   for (let k = 0; k < count; k++) insertBlankPage(doc, index + k, size);
 }
 
-/** Copy pages right after the last of them, keeping their order. */
-export function duplicatePages(doc: PdfDocument, indices: number[]): Promise<number> {
+/**
+ * Copy pages right after the last of them, keeping their order. Each copied field becomes
+ * a field of its own, `name_2` (pdf-page-tools.md, Form fields on duplicated pages).
+ */
+export async function duplicatePages(doc: PdfDocument, indices: number[]): Promise<number> {
   const sorted = [...indices].sort((a, b) => a - b);
-  return importPages(doc, doc, sorted[sorted.length - 1]! + 1, sorted);
+  const at = sorted[sorted.length - 1]! + 1;
+  if (!hasForm(doc) || isEncrypted(doc)) return importPages(doc, doc, at, sorted);
+  const taken = new Set(allFields(doc).map(({ field }) => field.name));
+  const count = await importPages(doc, doc, at, sorted);
+  const renamed = new Map<string, string>();
+  const names = new Map<number, string>();
+  sorted.forEach((index, k) => {
+    const page = doc.page(at + k);
+    for (const field of readFields(doc, index)) {
+      if (!field.name) continue;
+      let name = renamed.get(field.name);
+      if (name === undefined) {
+        let n = 2;
+        while (taken.has(`${field.name}_${n}`)) n++;
+        taken.add(`${field.name}_${n}`);
+        name = `${field.name.slice(field.name.lastIndexOf('.') + 1)}_${n}`;
+        renamed.set(field.name, name);
+      }
+      const annot = doc.m.FPDFPage_GetAnnot(page, field.index);
+      try {
+        names.set(doc.m.EPDFAnnot_GetObjectNumber(annot), name);
+      } finally {
+        doc.m.FPDFPage_CloseAnnot(annot);
+      }
+    }
+  });
+  doc.separateCopiedFields(names);
+  return count;
 }
 
 /** Replace `indices` (in the current document) with pages from `source`. */
@@ -159,6 +192,35 @@ export async function replacePages(
 
 /** A new document made of the given pages (in the given order). */
 export async function extractPages(doc: PdfDocument, indices: number[]): Promise<Uint8Array> {
+  return (await extractPageRanges(doc, [indices]))[0]!;
+}
+
+/** One new document per list of pages; their form fields come along (pdf-page-tools.md). */
+export async function extractPageRanges(
+  doc: PdfDocument,
+  ranges: number[][],
+): Promise<Uint8Array[]> {
+  let source: CanonicalPdf | null | undefined;
+  const out: Uint8Array[] = [];
+  for (const indices of ranges) {
+    const { bytes, pages } = copyPages(doc, indices);
+    if (hasForm(doc) && indices.some((i) => readFields(doc, i).length)) {
+      if (source === undefined) {
+        try {
+          source = readCanonicalPdf(doc.saveWithoutSecurity());
+        } catch {
+          source = null;
+        }
+      }
+      out.push(source ? withCopiedFields(bytes, source, pages) : bytes);
+    } else out.push(bytes);
+  }
+  return out;
+}
+
+const hasForm = (doc: PdfDocument) => doc.m.FPDF_GetFormType(doc.handle) !== 0;
+
+function copyPages(doc: PdfDocument, indices: number[]) {
   for (const i of indices) assertIndex(doc, i);
   if (indices.length === 0) throw new PdfError('INVALID_ARGUMENT', 'No pages selected');
   const m = doc.m;
@@ -171,7 +233,11 @@ export async function extractPages(doc: PdfDocument, indices: number[]): Promise
     });
     if (!ok) throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
     m.FPDF_CopyViewerPreferences(out, doc.handle);
-    return saveHandle(doc, out);
+    const pages = indices.map((i, k): [number, number] => [
+      m.EPDFDoc_GetPageObjectNumberByIndex(doc.handle, i),
+      m.EPDFDoc_GetPageObjectNumberByIndex(out, k),
+    ]);
+    return { bytes: saveHandle(doc, out), pages };
   } finally {
     m.FPDF_CloseDocument(out);
   }
@@ -333,9 +399,7 @@ export async function splitByRanges(
 ): Promise<Uint8Array[]> {
   const doc = await PdfDocument.open(bytes, password);
   try {
-    const out: Uint8Array[] = [];
-    for (const range of ranges) out.push(await extractPages(doc, range));
-    return out;
+    return await extractPageRanges(doc, ranges);
   } finally {
     doc.dispose();
   }

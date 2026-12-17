@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** AcroForm fields: read, create, edit, fill, reset, flatten. */
 import { PdfError } from '../errors';
-import type { PdfDocument } from './document';
+import { PdfDocument } from './document';
+import { flattenPageWidgets } from '../pdfdoc/page-tools-widgets';
 import { free, readF32, readI32, readUtf16, withAlloc, withUtf16 } from './memory';
 import { readAnnotRect, writeAnnotRect, type Rect } from './links';
 import { ANNOT, newAnnotName } from './annots';
@@ -522,13 +523,24 @@ export function resetFields(doc: PdfDocument): void {
   }
 }
 
-/** Bake all widgets (and other annotations) into the page content. */
-export function flattenForms(doc: PdfDocument): void {
-  for (let p = 0; p < doc.pageCount; p++) {
-    const page = doc.page(p);
-    doc.m.FPDFPage_Flatten(page, 0);
-    doc.releasePage(p);
+/** Bake the form fields into the page content; comments stay (pdf-form-filling.md, Flatten). */
+export async function flattenForms(doc: PdfDocument): Promise<void> {
+  const m = doc.m;
+  const flattened = allFields(doc).flatMap(({ pageIndex, field }) =>
+    withWidget(doc, pageIndex, field.index, (annot) => [
+      m.EPDFAnnot_GetObjectNumber(annot),
+      m.EPDFAnnot_GetFormFieldObjectNumber(doc.form, annot),
+    ]),
+  );
+  const appearances = await PdfDocument.open(doc.saveWithoutSecurity());
+  try {
+    for (let p = 0; p < doc.pageCount; p++) flattenPageWidgets(doc, appearances, p);
+  } finally {
+    appearances.dispose();
   }
+  // PDFium leaves the fields and their values in /AcroForm; dropping them needs a full
+  // rewrite, which would break a signed file's signatures
+  if (!m.FPDF_GetSignatureCount(doc.handle)) doc.excludeRedactedObjects(flattened);
 }
 
 /** Build a rectangle placement helper used by the UI when placing new fields. */

@@ -83,6 +83,21 @@ Acceptance criteria:
 - `PDF an older field commit preserves a newer focused draft until it is saved`
 - `PDF clean form controls follow undo and reset drafts when a new source opens`
 
+## Flatten
+
+Forms › Flatten (`flattenForms`, also `pdf_fields_flatten` in the agent, the CLI and MCP)
+bakes every visible form field into its page as fixed content and removes the widgets.
+Comments and the other annotations stay as they are, still editable (owner decision
+pending, 2026-12-17; before, the page-wide flattener baked them in too and a sticky note's
+text was lost). Hidden, invisible and non-viewable widgets are removed without ink, as in
+N-up ([pdf-page-tools.md](pdf-page-tools.md#n-up)). Flattening everything, comments
+included, stays in Compress › Flatten annotations and form fields. The flattened fields and
+their values leave the file too (PDFium keeps them in `/AcroForm /Fields`, where any tool
+could still read a value, a hidden field's included), by the full rewrite `deleteField`
+uses; on a signed document they stay, since that rewrite would break the signatures.
+
+- `PDF Flatten bakes the fields into the page and keeps the comments`
+
 ## Source-session identity
 
 `DocumentState.sourceGeneration` increments synchronously when `openBytes` starts
