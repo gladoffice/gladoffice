@@ -441,9 +441,19 @@ references (`&#39;`, `&#x41;`) are read as their characters (2026-12-11: an expo
   A part's preset is its `instrument-name` when that is one of ours (our export writes
   it), else the choir when its `instrument-sound` is a voice (`voice.*`; MuseScore 4 writes
   an oboe's program for a sung part, 2026-12-11, `musicxml plays a sung part on the choir
-whatever its MIDI program`), else its `midi-program` through `gm.ts`, else a preset its
-  instrument or part name
-  names as a word ("Piano", "Violin I"), else General MIDI's default program, the acoustic
+whatever its MIDI program`), else the choir when its part or instrument name names a voice
+  in English, German, Italian, French or Spanish, Renaissance part names included (the
+  default mix's voice names, `VOICE` in `import-mix.ts`, and `SUNG` in `musicxml-parts.ts`:
+  Voice, Soprano, Alto, Alt, Tenor, Bass, Basso, Singstimme, Gesang, Coro, Chœur, Voce,
+  Cantus, Altus, Bassus, Superius…), its part name names no instrument (one of our presets
+  other than bass and choir, or `NOT_SUNG`: continuo, organo, cembalo, violoncello, double
+  bass…), and the part's lyrics hold a word (two letters together; figured bass typed as
+  lyrics, "6", "#", "b7", is not a word): sources often keep a sung part on a clarinet's,
+  flute's, cello's or piano's program (2026-12-17, `musicxml plays a named voice part with
+words on the choir whatever its MIDI program`; a "Bass" line without words, a "Basso" with
+  figures and a continuo part with text cues, such as "Organo, Violoncello e Basso", keep
+  their program), else its `midi-program` through `gm.ts`, else a preset its instrument or
+  part name names as a word ("Piano", "Violin I"), else General MIDI's default program, the acoustic
   piano (2026-11-19: a two-staff "Piano" part without a MIDI program came in as an electric
   piano). A grand staff stays the model's form: one track per staff, both with the part's
   preset. Acceptance: `musicxml plays a piano grand staff without a MIDI program as one
