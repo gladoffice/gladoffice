@@ -14,6 +14,7 @@ import {
 } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
 import {
+  contentPages,
   dropFile,
   editor,
   fallbackFileApis,
@@ -342,7 +343,7 @@ test('the measuring page runs nothing of an uncleaned composition and loads noth
       frame.remove()
       return { heard, measured }
     },
-    { url: `${content}/measure-hyperframes`, html },
+    { url: `${content}/${contentPages()['measure-hyperframes']}`, html },
   )
   expect(result.heard).toEqual(['gladoffice-content-ready', 'gladoffice-measured'])
   const answer = result.measured as {

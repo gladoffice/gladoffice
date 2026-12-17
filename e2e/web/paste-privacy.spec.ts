@@ -249,17 +249,40 @@ async function newSheet(page: Page) {
   return { frame, grid }
 }
 
-const sheetValues = (frame: Awaited<ReturnType<typeof newSheet>>['frame']) =>
+/**
+ * The cells' text, rich-text cells included (their value reads as ""), and the addresses of
+ * the pictures in their rich text.
+ */
+const sheetCells = (frame: Awaited<ReturnType<typeof newSheet>>['frame']) =>
   frame.locator('body').evaluate(() => {
+    type Cell =
+      | {
+          v?: unknown
+          p?: { body?: { dataStream?: string }; drawings?: Record<string, { source?: string }> }
+        }
+      | null
+      | undefined
     type Api = {
       getActiveWorkbook(): {
-        getActiveSheet(): { getRange(a: string): { getValues(): unknown } }
+        getActiveSheet(): { getRange(a: string): { getCellDatas(): Cell[][] } }
       }
     }
     const api = (window as Window & { __gladofficeDebug?: { univerAPI?: Api } }).__gladofficeDebug
       ?.univerAPI
-    return JSON.stringify(api?.getActiveWorkbook().getActiveSheet().getRange('A1:J40').getValues())
+    const cells = (
+      api?.getActiveWorkbook().getActiveSheet().getRange('A1:J40').getCellDatas() ?? []
+    ).flat()
+    return {
+      texts: cells
+        .map((cell) => cell?.p?.body?.dataStream ?? (cell?.v == null ? '' : String(cell.v)))
+        .filter(Boolean),
+      pictures: cells.flatMap((cell) =>
+        Object.values(cell?.p?.drawings ?? {}).map((drawing) => String(drawing.source)),
+      ),
+    }
   })
+const sheetTexts = async (frame: Awaited<ReturnType<typeof newSheet>>['frame']) =>
+  (await sheetCells(frame)).texts
 
 test('pasting HTML into a sheet requests nothing from another origin', async ({ page }) => {
   const { frame, grid } = await newSheet(page)
@@ -267,19 +290,26 @@ test('pasting HTML into a sheet requests nothing from another origin', async ({ 
   await grid.click({ position: { x: 200, y: 120 } })
   await paste(page, frame)
   // the paste landed, a remote picture as its name
-  await expect.poll(() => sheetValues(frame)).toContain('remote picture')
+  await expect
+    .poll(() => sheetTexts(frame))
+    .toContainEqual(expect.stringContaining('remote picture'))
   await settle(page)
   nothingLeft()
   if (synthetic) return
-  // into a cell being edited, HTML only (with text there, the cell editor pastes the text)
-  await copy(page, { html: remoteHtml(remote), text: '' })
+  // into a cell being edited, HTML only (with text there, the cell editor pastes the text),
+  // and no table: Univer's cell editor drops clipboard HTML that holds one
+  await copy(page, { html: remoteHtml(remote).replace(/<table[\s\S]*?<\/table>/, ''), text: '' })
   await grid.dblclick({ position: { x: 200, y: 160 } })
   await page.keyboard.type('Cell ')
   await paste(page)
   await page.keyboard.press('Enter')
   // the paste reached the cell editor: the cell holds more than the typed text, so a lost
   // focus or a swallowed paste cannot pass for a clean one
-  await expect.poll(() => sheetValues(frame)).toMatch(/"Cell [^"]+"/)
+  await expect.poll(() => sheetTexts(frame)).toContainEqual(expect.stringMatching(/^Cell \S/))
+  // and keeps no picture of another origin to load later, on an export or the next open
+  expect(
+    (await sheetCells(frame)).pictures.filter((source) => !source.startsWith('data:')),
+  ).toEqual([])
   await settle(page)
   nothingLeft()
 })

@@ -12,19 +12,8 @@ import {
   homeCardName,
   repoRoot,
   saveDownload,
+  webkitCannotEmulateOffline,
 } from './helpers'
-
-// Playwright's WebKit fails every navigation while context.setOffline(true) is
-// active, even one a service worker answers without touching the network (a
-// bare page reproduces it). Run the online half there, then stop explicitly.
-function webkitCannotEmulateOffline(browserName: string): boolean {
-  if (browserName !== 'webkit') return false
-  test.info().annotations.push({
-    type: 'limitation',
-    description: 'Offline navigation is not emulable in Playwright WebKit; offline half not run.',
-  })
-  return true
-}
 
 /**
  * Run the shell as the installed app (iOS's Home Screen flag), which prefetches every
@@ -38,6 +27,31 @@ async function asInstalledApp(page: Page) {
       get: () => true,
     }),
   )
+}
+
+/**
+ * Waits until every URL of `required` has been fetched: a request of the page's (Firefox's
+ * rel=prefetch fills the HTTP cache rather than Cache Storage; both serve immutable assets
+ * offline), or a file the service worker holds, since Firefox and WebKit do not report the
+ * worker's own fetches on the browser context.
+ */
+async function fetchedAll(page: Page, completed: Set<string>, required: string[]) {
+  await expect
+    .poll(
+      async () => {
+        const missing = required.filter((url) => !completed.has(url))
+        if (!missing.length) return true
+        return page.evaluate(
+          async (urls) =>
+            (await Promise.all(urls.map((url) => caches.match(url, { ignoreVary: true })))).every(
+              Boolean,
+            ),
+          missing,
+        )
+      },
+      { timeout: 60_000 },
+    )
+    .toBe(true)
 }
 
 /**
@@ -64,17 +78,13 @@ async function prefetchedThenOffline(
         }),
       )
   })
-  // Firefox's rel=prefetch fills the HTTP cache rather than Cache Storage;
-  // both serve immutable assets offline, so wait for the fetches themselves.
   const required = await page.evaluate(async (kind) => {
     const manifest = (await (await fetch('editor-preload.json')).json()) as {
       editors: Record<string, string[]>
     }
     return manifest.editors[kind]!.map((path) => new URL(path, document.baseURI).href)
   }, kind)
-  await expect
-    .poll(() => required.every((url) => completed.has(url)), { timeout: 60_000 })
-    .toBe(true)
+  await fetchedAll(page, completed, required)
   await expect(page.locator('iframe')).toHaveCount(0)
   if (webkitCannotEmulateOffline(browserName)) return undefined
   await context.setOffline(true)
@@ -204,9 +214,7 @@ test('an editor prefetched by the installed app can be opened for the first time
     }
     return manifest.editors.docs.map((path) => new URL(path, document.baseURI).href)
   })
-  await expect
-    .poll(() => required.every((url) => completed.has(url)), { timeout: 60_000 })
-    .toBe(true)
+  await fetchedAll(page, completed, required)
   // Reading cached editor.html does not execute its script. The bootstrap must
   // already be in the shell cache, before any editor frame has ever existed.
   const bootstrapCached = await page.evaluate(async () => {

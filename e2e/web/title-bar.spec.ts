@@ -115,10 +115,10 @@ test("with the window controls overlay on the tab row stays clear of the browser
   expect(await themeColor(page)).toBe(BRAND)
 })
 
-/** The desktop app on Windows or Linux: Tauri's entry point answering the shell's calls. */
+/** The desktop app on Windows or Linux: its preload answering the shell's calls. */
 async function fakeDesktop(page: Page): Promise<void> {
   await page.addInitScript(() => {
-    // Playwright's WebKit says Macintosh on every system; this window is Linux's
+    // a browser on macOS (the CI runner) says Macintosh; this window is Linux's
     Object.defineProperty(navigator, 'userAgent', {
       get: () => 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/605.1.15 (KHTML, like Gecko)',
     })
@@ -145,7 +145,10 @@ async function fakeDesktop(page: Page): Promise<void> {
 
 test('the desktop window buttons end the bar in both themes and text directions', async ({
   page,
+  browserName,
 }) => {
+  // the desktop app is Chromium (Electron), and only Chromium knows app-region
+  test.skip(browserName !== 'chromium', 'the desktop app and app-region are Chromium-only')
   await fakeDesktop(page)
   for (const [theme, lang] of [
     ['light', 'en'],

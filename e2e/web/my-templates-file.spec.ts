@@ -35,7 +35,9 @@ async function clearBrowserData(page: Page): Promise<Page> {
   const origin = new URL(page.url()).origin
   await page.close()
   const blank = await context.newPage()
-  await blank.goto(`${origin}/manifest.webmanifest`)
+  // a page of the app's origin that is not the app; a plain-text one, which every browser
+  // shows (Firefox downloads the web manifest instead)
+  await blank.goto(`${origin}/robots.txt`)
   const outcome = await blank.evaluate(
     () =>
       new Promise<string>((resolve) => {

@@ -616,7 +616,10 @@ test('.glad design in Recent files: its thumbnail is drawn without asking any ot
 
 test(".glad website: an embed's Preview loads that embed and nothing else", async ({
   page,
+  browserName,
 }, testInfo) => {
+  // a site that does not opt in loads only as a credentialless frame (embed/preview.svelte.ts)
+  test.skip(browserName !== 'chromium', 'the embed Preview is Chromium-only')
   const steps: Record<string, string> = {}
   await page.goto('/')
   const file = hostileGlad('site')
