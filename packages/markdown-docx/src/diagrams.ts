@@ -10,6 +10,7 @@ import DOMPurify, { type Config } from 'dompurify'
 import type { NewImage } from '@gladoffice/docx-engine'
 import type { DiagramBlock, DiagramRenderer } from './diagrams-core'
 import { toBase64 } from '@gladoffice/platform/base64'
+import { cssLoads } from '@gladoffice/platform/css-loads'
 
 export * from './diagrams-core'
 
@@ -57,9 +58,35 @@ function loadMermaid(): Promise<DrawSource> {
   return mermaid
 }
 
+/** A Mermaid source that would load something while it draws: refused, never drawn. */
+export class RemoteDiagramError extends Error {
+  constructor() {
+    super('The diagram loads content from another site.')
+    this.name = 'RemoteDiagramError'
+  }
+}
+
+// where a Mermaid source holds CSS: style lines, and the config of an init directive or
+// front matter (themeCSS, fontFamily…)
+const CSS_PARTS =
+  /(?:^|;)[ \t]*(?:style|classDef|linkStyle)\b.*$|%%\{[\s\S]*?\}%%|^---\r?\n[\s\S]*?\n---/gim
+
+/**
+ * Mermaid draws on the app's own page, before any sanitising, and fetches an image node's
+ * `img` there; its styles, `classDef`s and `themeCSS` become CSS on that page. Quotes in
+ * those parts are read as plain text, so a `url(` inside a JSON or YAML string counts too,
+ * and a node's metadata with an escape is refused (YAML could spell `img` with one). Node
+ * names such as `src(…)` are not CSS and stay drawable.
+ */
+const loadsWhileDrawn = (source: string) =>
+  /@\{[^}]*(?:img|\\)/i.test(source) ||
+  (source.match(CSS_PARTS) ?? []).some((part) => cssLoads(part.replace(/["'`]/g, ' ')))
+
 /** The diagram's SVG, unsanitised (callers sanitise every drawing with `sanitizeSvg`). */
 export async function drawDiagram({ lang, source }: DiagramBlock): Promise<string> {
-  return (await (lang === 'wavedrom' ? loadWaveDrom() : loadMermaid()))(source)
+  if (lang === 'wavedrom') return (await loadWaveDrom())(source)
+  if (loadsWhileDrawn(source)) throw new RemoteDiagramError()
+  return (await loadMermaid())(source)
 }
 
 let purifier: ReturnType<typeof DOMPurify> | undefined

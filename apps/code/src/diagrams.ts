@@ -6,6 +6,7 @@ import { Lexer, type Token, type Tokens } from 'marked'
 import {
   drawDiagram,
   isDiagramLang,
+  RemoteDiagramError,
   sanitizeSvg,
   type DiagramBlock,
   type DiagramLang,
@@ -13,7 +14,8 @@ import {
 
 export { DIAGRAM_LANGS } from '@gladoffice/markdown-docx/diagrams'
 export type { DiagramBlock, DiagramLang } from '@gladoffice/markdown-docx/diagrams'
-export type Diagram = { svg: string } | { error: string }
+/** `remote`: refused because drawing it would load from another site */
+export type Diagram = { svg: string } | { error: string } | { remote: true }
 /** rendered diagrams by `diagramKey` */
 export type Diagrams = Map<string, Diagram>
 type RenderDiagram = (block: DiagramBlock) => Promise<string>
@@ -62,7 +64,8 @@ export async function renderDiagrams(
       const svg = sanitizeSvg(await draw(block))
       diagrams.set(key, { svg })
     } catch (error) {
-      diagrams.set(key, { error: error instanceof Error ? error.message : String(error) })
+      if (error instanceof RemoteDiagramError) diagrams.set(key, { remote: true })
+      else diagrams.set(key, { error: error instanceof Error ? error.message : String(error) })
     }
   }
   return true

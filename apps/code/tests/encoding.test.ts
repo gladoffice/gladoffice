@@ -142,6 +142,60 @@ describe('encodings and line endings in Code & Text', () => {
     handle.dispose()
   })
 
+  it('pasting LF text into a CRLF file inserts CRLF lines', async () => {
+    const crlf = await open(file('build.bat', new TextEncoder().encode('one\r\ntwo\r\n')), 'en')
+    crlf.editor.dispatch(crlf.editor.state.replaceSelection('x\ny\n'), { userEvent: 'input.paste' })
+    flushSync()
+    expect(crlf.editor.state.doc.lines).toBe(5)
+    expect(new TextDecoder().decode((await crlf.handle.save()).bytes)).toBe(
+      'x\r\ny\r\none\r\ntwo\r\n',
+    )
+    crlf.handle.dispose()
+    // and CRLF text pasted into an LF file takes LF
+    const lf = await open(file('notes.txt', new TextEncoder().encode('one\ntwo\n')), 'en')
+    lf.editor.dispatch(lf.editor.state.replaceSelection('x\r\ny\r\n'), {
+      userEvent: 'input.paste',
+    })
+    flushSync()
+    expect(lf.editor.state.doc.lines).toBe(5)
+    expect(new TextDecoder().decode((await lf.handle.save()).bytes)).toBe('x\ny\none\ntwo\n')
+    lf.handle.dispose()
+  })
+
+  it('a file with one CRLF line among LF lines opens as LF lines', async () => {
+    const bytes = new TextEncoder().encode('one\ntwo\r\nthree\nfour\n')
+    const { handle, editor, picker } = await open(file('app.log', bytes), 'en')
+    expect(picker('eol').textContent?.trim()).toBe('LF')
+    expect(editor.state.doc.lines).toBe(5)
+    expect(editor.state.doc.line(3).text).toBe('three')
+    // unedited, the bytes go back as they were; the first edit writes LF throughout
+    expect((await handle.save()).bytes).toEqual(bytes)
+    editor.dispatch({ changes: { from: 0, insert: 'zero\n' } })
+    flushSync()
+    expect(new TextDecoder().decode((await handle.save()).bytes)).toBe(
+      'zero\none\ntwo\nthree\nfour\n',
+    )
+    handle.dispose()
+    // the other way round: mostly CRLF stays CRLF, its LF lines are lines too
+    const windows = await open(file('a.txt', new TextEncoder().encode('a\r\nb\nc\r\n')), 'en')
+    expect(windows.picker('eol').textContent?.trim()).toBe('CRLF')
+    expect(windows.editor.state.doc.lines).toBe(4)
+    windows.handle.dispose()
+  })
+
+  it('a lone CR survives an edit elsewhere', async () => {
+    const { handle, editor, picker } = await open(
+      file('ci.log', new TextEncoder().encode('10%\r50%\r100%\ndone\n')),
+      'en',
+    )
+    expect(picker('eol').textContent?.trim()).toBe('LF')
+    expect(editor.state.doc.lines).toBe(3)
+    editor.dispatch({ changes: { from: editor.state.doc.line(2).to, insert: '!' } })
+    flushSync()
+    expect(new TextDecoder().decode((await handle.save()).bytes)).toBe('10%\r50%\r100%\ndone!\n')
+    handle.dispose()
+  })
+
   it('an unedited file is saved byte for byte', async () => {
     const original = file('cities.txt', gbk())
     const { handle } = await open(original)
@@ -177,6 +231,18 @@ describe('encodings and line endings in Code & Text', () => {
       ...encodeText(`再旧新${chinese}`, 'gb18030', false)!,
     ])
     again.handle.dispose()
+  })
+
+  it('an unedited file reopened in another encoding keeps that reading after a reload', async () => {
+    const original = file('cities.txt', gbk())
+    const first = await open(original, 'en')
+    first.choose('encoding', 'reopen', 'big5')
+    const recovery = await first.handle.save({ background: true })
+    expect(recovery.bytes).toBe(original.bytes)
+    first.handle.dispose()
+    const { handle, picker } = await open(recovery, 'en')
+    expect(picker('encoding').textContent?.trim()).toContain('Big5')
+    handle.dispose()
   })
 
   it('an unedited file saved with a chosen encoding keeps it after a reload', async () => {

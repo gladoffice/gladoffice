@@ -55,7 +55,13 @@ icon buttons`, `the syntax menu picks the syntax` (`apps/code/tests/chrome.test.
   not rendered. `$…$` and `$$…$$` formulas render with KaTeX (loaded on first use,
   fonts self-hosted and handed to the preview as data URLs); prices such as `$5 and 10$` stay text. ` ```mermaid ` blocks render
   as diagrams (Mermaid loaded on the first one, strict security, shown as an image; a
-  block that does not parse shows its error above its source). ` ```wavedrom ` blocks
+  block that does not parse shows its error above its source). Mermaid draws in the app's
+  page, so a block that names a picture (`img:`) or whose text the CSS check below finds a
+  load in (`url()` in a `style` or `classDef`, an `@import` in `themeCSS`) is not drawn: it
+  shows its source, the line above the preview says "Content from other sites is not
+  loaded in this preview.", and Word export keeps it as code. HTML and SVG previews refuse text over the Markdown size
+  limit (docs/spec/quality.md, 16 MiB) with the same "too large to preview" notice, and
+  such a file prints as its text. ` ```wavedrom ` blocks
   render as timing diagrams the same way (WaveDrom loaded on the first one; its JSON5
   source is parsed as data, never run). Diagrams and formulas
   are document content and keep their own colours in both themes.
@@ -101,6 +107,11 @@ as removed too; one in a comment or string is not`. Finding (2026-10-14): the re
   - `a preview without remote content shows no notice`
   - `Export as Word of an HTML page requests nothing from another origin`
   - `Markdown edited as a document requests nothing from another origin`
+  - `a mermaid diagram naming a remote picture or url() is not drawn and requests nothing`
+  - Unit: `an HTML file over the preview limit shows the too-large notice, not a frame`
+    (`apps/code/tests/chrome.test.ts`), `a mermaid source that names a picture or loads
+CSS is refused before Mermaid loads` (markdown-docx), `a diagram refused for a remote
+load shows its source and the remote-content notice` (`apps/code/tests/diagrams.test.ts`)
   - Unit (`apps/code/tests/inert-html.test.ts`): `keeps inline data and drops every
 remote reference`, `reads CSS with the browser's parser`, `reads what the parser keeps as written with
 the CSS tokenizer`, `outside links open

@@ -140,6 +140,33 @@ test('the Markdown preview requests nothing from another origin', async ({ page 
   nothingLeft()
 })
 
+test('a mermaid diagram naming a remote picture or url() is not drawn and requests nothing', async ({
+  page,
+}) => {
+  await page.goto('/')
+  // Mermaid draws on the app's page, outside the preview frame and its CSP
+  const markdown =
+    `# Diagrams\n\n` +
+    '```mermaid\nflowchart LR\n  A@{ img: "' +
+    remote +
+    '/mermaid-img.png", label: "pic", pos: "t", h: 60 }\n  A-->B\n```\n\n' +
+    '```mermaid\nflowchart LR\n  C-->D\n  style C fill:url(' +
+    remote +
+    '/mermaid-style.svg#p)\n```\n\n' +
+    '```mermaid\nflowchart LR\n  E-->F\n```\n'
+  await dropFile(page, 'diagrams.md', Buffer.from(markdown), 'text/markdown')
+  const code = await editor(page, 'code')
+  const preview = page.frameLocator('.editor-panel:not([hidden]) .code-preview iframe')
+  // the plain diagram is drawn; the two that load stay source, with the notice
+  await expect(preview.locator('img.diagram')).toHaveCount(1, { timeout: 30_000 })
+  await expect(preview.locator('code.language-mermaid')).toHaveCount(2)
+  await expect(code.locator('.code-preview-notice')).toHaveText(
+    'Content from other sites is not loaded in this preview.',
+  )
+  await settle(page)
+  nothingLeft()
+})
+
 test('a preview without remote content shows no notice', async ({ page }) => {
   await page.goto('/')
   await dropFile(

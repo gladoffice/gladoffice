@@ -37,8 +37,11 @@ export function previewKindFor(name: string): PreviewKind | null {
   return null
 }
 
-/** A rendered diagram block becomes an image; one still rendering stays source. */
-function diagramRenderer(diagrams: Diagrams, label: string) {
+/**
+ * A rendered diagram block becomes an image; one still rendering stays source, and so does
+ * one refused for a remote load, noted in `found.remote`.
+ */
+function diagramRenderer(diagrams: Diagrams, label: string, found: { remote: boolean }) {
   return {
     renderer: {
       code({ text, lang }: { text: string; lang?: string }): string | false {
@@ -47,7 +50,11 @@ function diagramRenderer(diagrams: Diagrams, label: string) {
         const diagram = diagrams.get(diagramKey({ lang: kind, source: text }))
         if (diagram && 'svg' in diagram)
           return `<p><img class="diagram" alt="${escapeMarkup(label)}" src="${svgDataUrl(diagram.svg)}"></p>\n`
-        const note = diagram ? `<p class="diagram-error">${escapeMarkup(diagram.error)}</p>` : ''
+        if (diagram && 'remote' in diagram) found.remote = true
+        const note =
+          diagram && 'error' in diagram
+            ? `<p class="diagram-error">${escapeMarkup(diagram.error)}</p>`
+            : ''
         return `${note}<pre><code class="language-${kind}">${escapeMarkup(text)}</code></pre>\n`
       },
     },
@@ -166,7 +173,8 @@ export function previewPage(
   if (kind === 'table') return { html: tableDocument(text, tsv), removed: false }
   const parser = math || diagrams ? new Marked() : marked
   if (math) parser.use(math.extension)
-  if (diagrams) parser.use(diagramRenderer(diagrams, diagramLabel))
+  const found = { remote: false }
+  if (diagrams) parser.use(diagramRenderer(diagrams, diagramLabel, found))
   // KaTeX's MathML keeps the source formula in <annotation>, plain text; never
   // annotation-xml, which can carry HTML.
   const html = tokens ? parser.parser(tokens) : parser.parse(markdownSource(text), { async: false })
@@ -178,7 +186,7 @@ export function previewPage(
   const mathStyle = math ? `<style>${math.css}</style>` : ''
   return {
     html: `<!doctype html><html><head>${head}${markdownStyle}${mathStyle}</head><body>${body.html}</body></html>`,
-    removed: body.removed,
+    removed: body.removed || found.remote,
   }
 }
 
