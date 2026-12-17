@@ -24,6 +24,7 @@ import { REL_BASE } from './gst'
 import {
   SHEET_DIRS,
   isRow,
+  mapRawStyles,
   stylesUsed,
   type Cell,
   type Row,
@@ -139,7 +140,8 @@ export function buildXlsx(wb: Workbook): Uint8Array {
   })
   wb.sheets.forEach((sh, i) => {
     const pn = sheetParts[i]!
-    if (sh.raw !== undefined) out.set(pn, enc(sh.raw))
+    if (sh.raw !== undefined)
+      out.set(pn, enc(mapRawStyles(sh.raw, (v) => (v.startsWith('~') ? sIndex(v.slice(1)) : v))))
     else out.set(pn, enc(sheetXml(sh, sIndex, sstFor)))
     if (sh.contentType || !sh.relType || shortOf(sh.relType) === 'worksheet')
       cts.set(pn, sh.contentType ?? SML + 'worksheet+xml')

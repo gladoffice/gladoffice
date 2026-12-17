@@ -152,7 +152,7 @@ A `.gst` file starts with `#gst 1`. Then come directives (lines starting with `#
 | `#root <worksheet …>` | the start tag of the worksheet, with its namespace declarations |
 | `#rel id=… type=… target=…[ mode=External]` | one relationship of the sheet (its drawing, comments, tables, hyperlinks); `type` is short for the usual OOXML types |
 | `#x <element/>` | one other element of the worksheet (views, format properties, conditional formats, validations, hyperlinks, page setup, …) as one line of XML, in its place |
-| `#raw "<json>"` | a sheet the codec does not model (a chart sheet, a worksheet it cannot read): the whole part as a JSON string |
+| `#raw "<json>"` | a sheet the codec does not model (a chart sheet, a worksheet it cannot read): the whole part as a JSON string; the format index of a cell or row (`s="3"`) or a column (`style="3"`) in it is written `~<style>` as on a cell line (`s="~1a2b3c"`), since export numbers the formats anew; an index that names no format stays a number |
 | `[cols]`, then `A width=12 customWidth=1`, `B:D style=~1a2b3c …` | the columns, one range per line, with the attributes of `<col>` |
 | `[rows id-cell]` | the rows: `row`, cell and `gap` lines (below) |
 | `[merges]`, then `A1:D1` | the merged ranges, one per line |
@@ -234,7 +234,10 @@ The name is the first 6 hex digits of the SHA-256 of the content (longer when tw
 share them). Two branches that make the same format make the same file; a writer never
 removes a style file, so a merge can only add them. The named cell styles ("Normal", "Good"),
 the differential formats of conditional formats and table styles stay in
-`parts/xl/styles.xml`, with each named style's font, fill and border written inside it.
+`parts/xl/styles.xml`, with each named style's font, fill and border written inside it. So does
+a custom number format that another kept part names by its id (a pivot table's data field,
+`numFmtId="165"`): `parts/xl/styles.xml` keeps it in `numFmts` with that id, and the formats of
+the style files are numbered around it.
 
 ## Names
 

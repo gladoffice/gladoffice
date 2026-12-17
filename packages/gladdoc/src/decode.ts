@@ -5,7 +5,8 @@ import { decodeBlock, newStats, type Cx } from './blocks'
 import { lfEntries } from '@gladoffice/gladformat'
 import { checkStructure, isTextEntry, readChecked } from './check'
 import { type PartMeta } from './document'
-import { errorOf, GladdocError } from './errors'
+import { errorOf, GladdocError, type GladdocIssue } from './errors'
+import { danglingRefs } from './refs'
 import { CONTAINERS, containerAttrs, parseBlocks, type Blk } from './gdt'
 import { RawStore } from './inline'
 import { KNOWN_PART_TYPES, KNOWN_REL_TYPES, MEDIA_TYPES } from './known'
@@ -53,9 +54,13 @@ export function gladdocToDocx(files: GladdocFiles): Uint8Array {
 /**
  * The docx of entries whose structure checkStructure found sound. It still refuses what only
  * decoding sees (a prefix no namespace is declared for, a relationship type nobody defined),
- * so checkGladdoc runs it too: a file that checks decodes.
+ * so checkGladdoc runs it too: a file that checks decodes; `warn` gets what only decoding
+ * sees and does not refuse (`danglingRefs`).
  */
-export function decodeChecked(entries: GladdocFiles): Uint8Array {
+export function decodeChecked(
+  entries: GladdocFiles,
+  warn?: (issues: GladdocIssue[]) => void,
+): Uint8Array {
   // a checkout may have given the text files CRLF line ends: they read as LF
   const files = lfEntries(entries, isTextEntry)
   const doc = readChecked(files)
@@ -64,10 +69,7 @@ export function decodeChecked(entries: GladdocFiles): Uint8Array {
     if (v === undefined) throw new GladdocError('missing', `no entry ${n}`, n)
     return dec(v)
   }
-  const raw = new RawStore()
-  for (const [f, v] of files)
-    if (/^raw\/[0-9a-f]{16}\.xml$/.test(f))
-      raw.map.set(f.slice(4, -4), dec(v).replace(/\r?\n$/, ''))
+  const raw = RawStore.of(files)
   const parts = new Map<string, XEl>()
   for (const m of doc.parts) {
     if (m.kind !== 'xml') continue
@@ -167,12 +169,18 @@ export function decodeChecked(entries: GladdocFiles): Uint8Array {
     })
   const cexMeta = doc.parts.find((m) => m.kind === 'derived' && m.rule === 'commentsExtended')
   const cexRoot = cexMeta ? parts.get(cexMeta.part) : undefined
+  const info = kidsEl(parts.get('word/comments.xml') ?? el('x'))
+    .filter((c) => commentMeta.has(c))
+    .map((c) => ({ ...commentMeta.get(c)!, lastPara: lastParaId(c) }))
+  const byId = new Map(info.map((c) => [c.id, c]))
+  for (const root of parts.values())
+    if (root.name.endsWith(':commentsIds'))
+      for (const e of kidsEl(root)) {
+        const at = e.attrs.find(([k]) => k.endsWith(':paraId'))
+        const para = at && byId.get(at[1].toLowerCase())?.lastPara
+        if (para) at[1] = para.toUpperCase()
+      }
   if (cexRoot) {
-    const comments = kidsEl(parts.get('word/comments.xml') ?? el('x'))
-    const info = comments
-      .filter((c) => commentMeta.has(c))
-      .map((c) => ({ ...commentMeta.get(c)!, lastPara: lastParaId(c) }))
-    const byId = new Map(info.map((c) => [c.id, c]))
     for (const c of info) {
       if (!c.lastPara) continue
       const a: [string, string][] = [['w15:paraId', c.lastPara.toUpperCase()]]
@@ -200,6 +208,7 @@ export function decodeChecked(entries: GladdocFiles): Uint8Array {
   }
   // a prefix the markup uses without a declaration (r: for a hyperlink in a hand-written file)
   for (const [n, root] of parts) declareNamespaces(root, n)
+  warn?.(danglingRefs(parts, doc, files))
   return assemble(files, rootLines, doc.relTypes ?? {}, parts)
 }
 

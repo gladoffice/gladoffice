@@ -5,12 +5,14 @@
 // Never a scan of text: a sentence that looks like a path or a raw reference names nothing.
 // Ownership, the structure check and the encoder use this one reader.
 import type { GladdocDocument, PartMeta } from './document'
+import type { GladdocIssue } from './errors'
 import { CONTAINERS, containerAttrs, parseBlocks, type Blk } from './gdt'
 import { linesToItems } from './inline'
 import { KNOWN_NAMESPACES } from './known'
+import { SET_PARTS } from './load'
 import { dec } from './opc'
-import { nsScope, walkRels, type NsScope } from './symbolic'
-import { parseFragment, parseXml, type XEl } from './xml'
+import { inMainTree, nsScope, walkRels, type NsScope } from './symbolic'
+import { attr, el, kidsEl, parseFragment, parseXml, walk, type XEl } from './xml'
 
 /** One reference: the entry it names, the file that names it, and the line there (0: none). */
 interface Reference {
@@ -174,4 +176,56 @@ export function referencesOf(
         out.push({ kind: 'media', path: target, from: 'rels.txt', line: 0 })
     }
   return out
+}
+
+const REF_TAGS: [refs: string[], dir: keyof typeof SET_PARTS, kind: string][] = [
+  [['w:commentRangeStart', 'w:commentRangeEnd', 'w:commentReference'], 'comments', 'comment'],
+  [['w:footnoteReference'], 'footnotes', 'footnote'],
+  [['w:endnoteReference'], 'endnotes', 'endnote'],
+]
+
+/**
+ * Each comment, footnote or endnote the decoded parts (`parts`, symbols not yet numbered) refer
+ * to and do not hold: a merge that kept a reference and took its file away. A warning, not an
+ * error: Word files carry orphan comment ranges, and the reader still writes the reference.
+ * Its file and line are where the text first names the id.
+ */
+export function danglingRefs(
+  parts: ReadonlyMap<string, XEl>,
+  doc: GladdocDocument,
+  files: ReadonlyMap<string, Uint8Array>,
+): GladdocIssue[] {
+  const issues: GladdocIssue[] = []
+  const where = (part: string, id: string): { path: string; line?: number } => {
+    const m = doc.parts.find((p) => p.part === part)
+    const candidates = m ? gdtOf(files, m) : []
+    if (/^[0-9a-f]{8}$/.test(id))
+      for (const path of candidates) {
+        const line = dec(files.get(path)!)
+          .split('\n')
+          .findIndex((l) => l.includes(id))
+        if (line >= 0) return { path, line: line + 1 }
+      }
+    return { path: candidates[0] ?? m?.file ?? part }
+  }
+  for (const [tags, dir, kind] of REF_TAGS) {
+    const held = new Set(
+      kidsEl(parts.get(SET_PARTS[dir].part) ?? el('x')).map((e) => attr(e, 'w:id')),
+    )
+    const seen = new Set<string>()
+    for (const [part, root] of parts)
+      if (inMainTree(part))
+        walk(root, (e) => {
+          const id = tags.includes(e.name) ? attr(e, 'w:id') : undefined
+          if (id === undefined || held.has(id) || seen.has(id)) return
+          seen.add(id)
+          issues.push({
+            code: 'dangling-ref',
+            severity: 'warning',
+            ...where(part, id),
+            message: `the text refers to ${kind} ${id}, which has no file ${dir}/${id}.gdt (a merge may have removed it): remove the reference or restore the ${kind}`,
+          })
+        })
+  }
+  return issues
 }

@@ -3,7 +3,7 @@
 // sentence). Grammar: docs/format/gladdoc.md (Inline content).
 import { sortChildren } from './canon'
 import { GladdocError } from './errors'
-import { sha256 } from './opc'
+import { dec, sha256 } from './opc'
 import { attr, el, kidsEl, onlyAttrs, parseFragment, serializeXml, type XEl } from './xml'
 
 /** Verbatim XML fragments by the first 16 hex digits of the SHA-256 of their text. */
@@ -21,6 +21,14 @@ export class RawStore {
   }
   kids(h: string): XEl[] {
     return parseFragment(this.get(h), `raw/${h}.xml`)
+  }
+  /** the store of a package's `raw/` entries */
+  static of(files: ReadonlyMap<string, Uint8Array>): RawStore {
+    const raw = new RawStore()
+    for (const [f, v] of files)
+      if (/^raw\/[0-9a-f]{16}\.xml$/.test(f))
+        raw.map.set(f.slice(4, -4), dec(v).replace(/\r?\n$/, ''))
+    return raw
   }
 }
 

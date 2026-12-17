@@ -209,7 +209,7 @@ export function checkGladdoc(files: GladdocFiles): GladdocIssue[] {
   if (issues.some((i) => i.severity === 'error')) return issues
   issues.push(...unknownEntries(files, readChecked(files)))
   try {
-    decodeChecked(files)
+    decodeChecked(files, (found) => issues.push(...found))
   } catch (e) {
     if (!(e instanceof GladdocError)) throw e
     issues.push({

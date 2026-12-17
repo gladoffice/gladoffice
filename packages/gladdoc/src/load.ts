@@ -153,6 +153,7 @@ export function loadNormalized(
   docx: Uint8Array,
   previousNumbering: XEl[] = [],
   previousNumUse?: Map<string, Set<string>>,
+  previousNotes?: Map<string, string[]>,
 ): Loaded {
   const pkg: Entries = readZip(docx, 'docx')
   const ctBytes = pkg.get('[Content_Types].xml')
@@ -200,6 +201,7 @@ export function loadNormalized(
     parts,
     previousNumbering.length ? numPoolOf(previousNumbering) : undefined,
     usage,
+    previousNotes,
   )
   const relTypes: Record<string, string> = {}
   const shortFor = (type: string) => {

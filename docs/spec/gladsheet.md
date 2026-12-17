@@ -331,7 +331,10 @@ its shared strings`, `a workbook with more entries than a reader opens is not pa
 unchanged middle between two edits is matched without a stack overflow`, `a defined name past
 the last column (YTD1) is not shifted or made relative`, `a near formula added against rows the
 other branch moved is a review issue`, `a formula on its own row only (A@) writes no mark`, `a
-deleted defined name leaves no trace in the marks`.
+deleted defined name leaves no trace in the marks`. Its leftovers
+(`tests/carried-styles.test.ts`, 2026-12-17): `a raw sheet keeps the formats its cells, rows and
+columns name`, `a pivot table's custom number format keeps its id and its code`, `a new cell
+format does not take an id a pivot table holds`.
 In `packages/cli/tests/gladsheet-merge.test.ts` (real CLI edits through the engine, a
 temporary repository, skipped without `git`):
 `git merge of two branches merges cleanly where the proof of concept merged, every clean merge reopens valid, and every silent corruption is a review issue`

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // docx -> .gladdoc entries (docs/format/gladdoc.md).
-import { newStats, encodeBlock, type Cx, type Headings, type Stats } from './blocks'
+import { decodeBlock, newStats, encodeBlock, type Cx, type Headings, type Stats } from './blocks'
 import { lfEntries, stableJson } from '@gladoffice/gladformat'
 import type { Metadata } from '@gladoffice/gladformat/metadata'
 import { liftCoreInfo } from '@gladoffice/ooxml-repair/doc-info-lift'
@@ -29,8 +29,8 @@ import {
 import { dec, enc, packagePart, sha256, shortOf } from './opc'
 import { rawNamed } from './refs'
 import { reconcile } from './reconcile'
-import { plainKey } from './symbolic'
-import { attr, kidsEl, parseXml, prettyXml, type XEl } from './xml'
+import { noteKey, plainKey } from './symbolic'
+import { attr, el, kidsEl, parseXml, prettyXml, type XEl } from './xml'
 import type { GladdocFiles } from './index'
 
 export interface EncodeOptions {
@@ -109,7 +109,65 @@ function previousOf(files: GladdocFiles | undefined) {
     }
   }
   walk(blocks('text/document.gdt') ?? [])
-  return { doc, numbering, blocks, numUse }
+  return { doc, numbering, blocks, numUse, notes: files && notePoolOf(files, text) }
+}
+
+/**
+ * The previous version's notes by `noteKey` (their text as decoded), each key's ids in the
+ * order the body first names them, so identical notes keep their places across saves.
+ */
+function notePoolOf(
+  files: GladdocFiles,
+  text: (n: string) => string | undefined,
+): Map<string, string[]> {
+  const raw = RawStore.of(files)
+  const body = text('text/document.gdt') ?? ''
+  const at = (id: string) => {
+    const i = body.indexOf(id)
+    return i < 0 ? Infinity : i
+  }
+  const pool = new Map<string, string[]>()
+  for (const [dir, tag] of [
+    ['footnotes', 'w:footnote'],
+    ['endnotes', 'w:endnote'],
+  ] as const) {
+    const cx: Cx = {
+      raw,
+      wrap: true,
+      part: dir,
+      used: new Set(),
+      stats: newStats(),
+      headings: { idToLevel: new Map(), levelToId: new Map() },
+      paraIds: false,
+      log: [],
+    }
+    const found: [at: number, id: string, key: string][] = []
+    for (const [f, v] of files) {
+      if (!f.startsWith(dir + '/') || !f.endsWith('.gdt')) continue
+      try {
+        for (const b of parseBlocks(dec(v).split(/\r?\n/), f))
+          if (!b.attrs.some(([k]) => k === 'type'))
+            found.push([
+              at(b.id),
+              b.id,
+              noteKey(
+                tag,
+                el(
+                  tag,
+                  [],
+                  b.kids.map((k) => decodeBlock(k, cx, f)),
+                ),
+              ),
+            ])
+      } catch {
+        // no text to match: the note keeps its id only when its text derives it
+        found.push([Infinity, f.slice(dir.length + 1, -4), ''])
+      }
+    }
+    found.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1))
+    for (const [, id, key] of found) pool.set(key, [...(pool.get(key) ?? []), id])
+  }
+  return pool
 }
 
 /** Encode a docx as .gladdoc entries. Throws GladdocError('docx') when it is not a docx. */
@@ -122,7 +180,7 @@ function encodeWithStats(
   options: EncodeOptions = {},
 ): { files: GladdocFiles; stats: Stats } {
   const prev = previousOf(options.previous && lfEntries(options.previous, isTextEntry))
-  const loaded = loadNormalized(docx, prev.numbering, prev.numUse)
+  const loaded = loadNormalized(docx, prev.numbering, prev.numUse, prev.notes)
   const { parts, persisted, relTypes, names } = loaded
   // the core.xml metadata moves into `info`, with what Word cannot hold (gladdoc.md, Info)
   const core = packagePart(persisted, 'core-properties')
@@ -183,6 +241,14 @@ function encodeWithStats(
       })
       continue
     }
+    // comment paragraphs get derived ids, so commentsIds.xml names each comment by its id
+    // instead; the reader puts the paragraph id back (gladdoc.md, normalisation 7)
+    if (root.name.endsWith(':commentsIds'))
+      for (const e of kidsEl(root)) {
+        const at = e.attrs.find(([k]) => k.endsWith(':paraId'))
+        const id = at && commentOfPara.get(at[1].toLowerCase())
+        if (id) at[1] = id
+      }
     const ent = ENTITY_PARTS[n]
     if (ent) {
       const els = kidsEl(root).filter((e) => ent.tags.includes(e.name))
