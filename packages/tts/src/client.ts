@@ -137,20 +137,17 @@ export const speech: SpeechEngine = {
   async availability(): Promise<SpeechAvailability> {
     const at = folder()
     if (!at) return { state: 'missing' }
-    try {
-      const [sizes, runtime] = await Promise.all([readList(at), readOrt(ortFolder())])
-      // the first use: the model, the G2P data, the runtime and one voice; any other voice
-      // (about 0.5 MB) downloads when it is first used
-      const bytes =
-        downloadBytes(sizes, [MODEL_FILE, ...G2P_FILES, voiceFile(VOICES[0]!.id)]) +
-        runtimeBytes(runtime, 'wasm')
-      if (filesInApp()) return { state: 'ready', bytes }
-      const served = sizes[`${MODEL_FILE}.gz`] ? `${MODEL_FILE}.gz` : MODEL_FILE
-      const stored = await globalThis.caches?.match(pieceUrls(at, served, sizes)[0]!)
-      return { state: stored ? 'ready' : 'download', bytes }
-    } catch {
-      return { state: 'missing' }
-    }
+    // a list that cannot be fetched rejects: a failed download, which the dialog can retry
+    const [sizes, runtime] = await Promise.all([readList(at), readOrt(ortFolder())])
+    // the first use: the model, the G2P data, the runtime and one voice; any other voice
+    // (about 0.5 MB) downloads when it is first used
+    const bytes =
+      downloadBytes(sizes, [MODEL_FILE, ...G2P_FILES, voiceFile(VOICES[0]!.id)]) +
+      runtimeBytes(runtime, 'wasm')
+    if (filesInApp()) return { state: 'ready', bytes }
+    const served = sizes[`${MODEL_FILE}.gz`] ? `${MODEL_FILE}.gz` : MODEL_FILE
+    const stored = await globalThis.caches?.match(pieceUrls(at, served, sizes)[0]!)
+    return { state: stored ? 'ready' : 'download', bytes }
   },
   speak,
   speakAll,

@@ -153,6 +153,16 @@ describe('speech client', () => {
     expect((await speech.availability()).state).toBe('ready')
   })
 
+  it('a file list that cannot be fetched is a failed download, not a build without speech', async () => {
+    vi.stubEnv('GLADOFFICE_TTS', 'tts/abc/')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))),
+    )
+    const { speech } = await import('../src/client')
+    await expect(speech.availability()).rejects.toThrow('Failed to fetch')
+  })
+
   it('in the desktop app the speech files are built in: ready, and loading them shows no download', async () => {
     vi.stubEnv('GLADOFFICE_TTS', 'tts/abc/')
     vi.doMock('@gladoffice/heavy-files/in-app', () => ({ filesInApp: () => true }))

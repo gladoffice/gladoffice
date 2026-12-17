@@ -62,15 +62,21 @@
   let abort: AbortController | null = null
   let open = true
 
-  $effect(() => {
+  /** the files' state; a list that cannot be fetched (offline) is a failed download, retried here */
+  function check(): void {
+    failure = null
     void speech.availability().then(
       (found) => {
         if (open) availability = found
       },
       () => {
-        if (open) availability = { state: 'missing' }
+        if (open) failure = 'download'
       },
     )
+  }
+
+  $effect(() => {
+    check()
     return () => {
       open = false
       abort?.abort()
@@ -315,7 +321,7 @@
         type="button"
         class="gladoffice-dialog-primary"
         data-speech-retry
-        onclick={() => void run(last)}>{t('retry')}</button
+        onclick={() => (availability ? void run(last) : check())}>{t('retry')}</button
       >
     {:else if usable}
       <button

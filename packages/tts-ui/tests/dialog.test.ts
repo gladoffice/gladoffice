@@ -167,6 +167,24 @@ it('a failed download says so and Retry tries again', async () => {
   expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ speech: RESULT }))
 })
 
+it('a file list that cannot be fetched says the download failed and Retry asks again', async () => {
+  engine.availability
+    .mockReset()
+    .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    .mockResolvedValueOnce({ state: 'download', bytes: 100_000_000 })
+  await open()
+  expect(q('[data-speech-missing]')).toBeNull()
+  expect(q('[data-speech-failure]').textContent).toContain('The download failed')
+  expect(q('[data-speech-generate]')).toBeNull()
+  await fireEvent.click(q('[data-speech-retry]'))
+  await settle()
+  expect(engine.availability).toHaveBeenCalledTimes(2)
+  expect(engine.speakAll).not.toHaveBeenCalled()
+  expect(q('[data-speech-failure]')).toBeNull()
+  expect(q('[data-speech-download]').textContent).toMatch(/100\s?MB/)
+  expect(q('[data-speech-generate]')).toBeTruthy()
+})
+
 it("the default voice follows the text's language until one is picked", async () => {
   await open({ text: '' })
   // the shared Select: its trigger's value is the voice, its rows grouped by language

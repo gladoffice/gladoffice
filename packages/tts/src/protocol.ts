@@ -6,6 +6,7 @@
  * queued or running. The model is opened once per worker and kept; a failed open is forgotten
  * so the next request tries again, and a cancelled first download keeps nothing partial.
  */
+import { PieceSizeError } from '@gladoffice/heavy-files'
 import type { SpeakRequest, SpeechChunk, SpeechResult } from './api'
 import { speakOpened, type OpenedSpeech } from './engine'
 import { speakWhole } from './whole'
@@ -42,7 +43,10 @@ export type OpenSpeech = (
   signal: AbortSignal,
 ) => Promise<OpenedSpeech>
 
-/** handles the page's messages; `forget` drops what a cancelled first download stored */
+/**
+ * handles the page's messages; `forget` drops what a cancelled first download stored, and all
+ * of the folder when a piece of it has the wrong size
+ */
 export function speechHandler(
   open: OpenSpeech,
   post: (reply: TtsReply, transfer?: Transferable[]) => void,
@@ -89,6 +93,8 @@ export function speechHandler(
         // a model that failed to run is opened again for the next request (the desktop app's
         // native runtime then gives way to WebAssembly, native-compute.md)
         if (!signal.aborted) opened = null
+        // a damaged stored piece would fail every Retry the same way: download it again
+        if (error instanceof PieceSizeError) await forget(message.folder)
         post({
           type: 'error',
           id,

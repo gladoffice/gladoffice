@@ -47,37 +47,51 @@ function join(chunks: Uint8Array[]): Uint8Array {
   return out
 }
 
+/** a piece whose bytes differ in size from its folder's list: stored or served damaged */
+export class PieceSizeError extends Error {
+  constructor(url: string) {
+    super(`${url} does not match its build`)
+    this.name = 'PieceSizeError'
+  }
+}
+
 /**
  * a file's pieces (one or more URLs) joined, reporting bytes as they arrive; with `gzipped`,
  * each piece is a gzip stream of its own, unpacked here unless the host already did
- * (`Content-Encoding: gzip`)
+ * (`Content-Encoding: gzip`); with `sizes`, each piece must have its listed size
  */
 export async function download(
   urls: string[],
   onBytes: (count: number) => void,
   { fetcher = fetch, signal }: Fetching = {},
   gzipped = false,
+  sizes?: readonly number[],
 ): Promise<Uint8Array> {
   const parts = await Promise.all(
-    urls.map(async (url) => {
+    urls.map(async (url, i) => {
       const response = await fetcher(url, signal ? { signal } : undefined)
       const type = response.headers.get('content-type') ?? ''
       if (!response.ok || type.startsWith('text/html')) throw new Error(`Cannot load ${url}`)
-      const unpack = gzipped && !/gzip/i.test(response.headers.get('content-encoding') ?? '')
-      if (!response.body) {
-        const bytes = new Uint8Array(await response.arrayBuffer())
-        onBytes(bytes.length)
-        return unpack ? gunzip(bytes) : bytes
-      }
+      const encoded = response.headers.get('content-encoding') ?? ''
+      const unpack = gzipped && !/gzip/i.test(encoded)
       const chunks: Uint8Array[] = []
-      const reader = response.body.getReader()
-      for (;;) {
-        const { done, value } = await reader.read()
-        if (done) break
-        chunks.push(value)
-        onBytes(value.length)
+      if (!response.body) {
+        chunks.push(new Uint8Array(await response.arrayBuffer()))
+        onBytes(chunks[0]!.length)
+      } else {
+        const reader = response.body.getReader()
+        for (;;) {
+          const { done, value } = await reader.read()
+          if (done) break
+          chunks.push(value)
+          onBytes(value.length)
+        }
       }
-      return unpack ? gunzip(join(chunks)) : join(chunks)
+      const bytes = join(chunks)
+      // a body the host encoded reaches us decoded, so its size is not the listed one
+      if (!encoded && sizes?.[i] !== undefined && bytes.length !== sizes[i])
+        throw new PieceSizeError(url)
+      return unpack ? gunzip(bytes) : bytes
     }),
   )
   return join(parts)
@@ -145,7 +159,7 @@ export async function loadFile(
   fetching?: Fetching,
 ): Promise<Uint8Array> {
   const file = served(name, sizes)
-  return download(pieceUrls(folder, file, sizes), onBytes, fetching, file !== name)
+  return download(pieceUrls(folder, file, sizes), onBytes, fetching, file !== name, sizes[file])
 }
 
 /**
