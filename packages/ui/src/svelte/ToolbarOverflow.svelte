@@ -120,7 +120,15 @@
   {@attach menuBarStyles}
 >
   {#each groups as group, index (group.id)}
-    <div class="gladoffice-toolbar-group" data-toolbar-group={group.id} hidden={index >= shown}>
+    <!-- the width is on the element: WebKit can apply the row's stylesheet after fit() runs,
+         a group in a row that is still a block is as wide as the row, and a folded group is
+         never measured again -->
+    <div
+      class="gladoffice-toolbar-group"
+      data-toolbar-group={group.id}
+      hidden={index >= shown}
+      style="width: max-content"
+    >
       {#if index > 0}<span class="gladoffice-tool-separator" aria-hidden="true"></span>{/if}
       {@render group.content()}
     </div>

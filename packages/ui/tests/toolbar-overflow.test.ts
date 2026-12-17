@@ -129,6 +129,12 @@ it('trailing toolbar groups fold into the More menu when the row is too narrow',
   expect(more().hidden).toBe(true)
 })
 
+it('each group carries its content width on the element', () => {
+  const { target } = render([group('edit', 'Cut'), group('zoom', 'Zoom in')], 100, 400)
+  for (const element of target.querySelectorAll<HTMLElement>('[data-toolbar-group]'))
+    expect(element.style.width).toBe('max-content')
+})
+
 it('a folded command that is disabled is a disabled row', () => {
   const { target, resize } = render(
     [

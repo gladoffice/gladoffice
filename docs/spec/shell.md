@@ -5197,7 +5197,14 @@ once, first, when a piece is drawn` (`packages/ui/tests/menu-bar.test.ts`).
   groups fold into a "More" (…) menu at the row's end
   (`packages/ui/src/svelte/ToolbarOverflow.svelte`), which lists the folded commands as
   menu rows; the tab title and the shell's end of the header keep their room at 1280 and
-  390 px.
+  390 px. Each group carries its content width on the element itself (an inline
+  `width: max-content`): WebKit does not apply a stylesheet put into the document while
+  another one is still loading, so the row can be fitted while it is still a block, where a
+  group is as wide as the row; a group folded on that measure is not measured again (the
+  Slides status bar folded every view into More at 1280 px, and at 390 px left them out past
+  the window's edge). Acceptance: `each group carries its content width on the element`
+  (`packages/ui/tests/toolbar-overflow.test.ts`); in WebKit, `e2e/web/slides-rail.spec.ts`,
+  `slides-master.spec.ts` and `narrow.spec.ts` (Slides).
 
 Acceptance: `the menu bar opens, switches and closes its menus like SVG's` and `menu rows
 show shortcuts, checks and separators` (`packages/ui/tests/menu-bar.test.ts`); `the SVG
