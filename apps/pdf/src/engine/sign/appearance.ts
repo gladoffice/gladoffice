@@ -124,7 +124,7 @@ function compositeFont(
   return type0;
 }
 
-export interface AppearanceText {
+interface AppearanceText {
   /** Each starts with its own Tf: a line may switch fonts. */
   lines: string[];
   fonts: string;

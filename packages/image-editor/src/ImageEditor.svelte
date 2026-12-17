@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts" module>
-  type InertWalk = typeof import('./editor/inert-except')
+  type InertWalk = typeof import('./editor/inert-except').inertExcept
   let inertWalk: InertWalk | undefined
 </script>
 
@@ -267,9 +267,9 @@
     if (!root) return
     let undo: (() => void) | undefined
     let over = false
-    const start = (m: InertWalk) => {
+    const start = (walk: InertWalk) => {
       root.inert = false
-      undo = m.inertExcept(root, '[data-busy-exempt]')
+      undo = walk(root, '[data-busy-exempt]')
     }
     if (inertWalk) start(inertWalk)
     else {
@@ -277,7 +277,7 @@
       // then, since an inert root drops the focus of the dialog whose Apply took the hold
       root.inert = true
       import('./editor/inert-except').then(
-        (m) => ((inertWalk = m), over || start(m)),
+        ({ inertExcept }) => ((inertWalk = inertExcept), over || start(inertExcept)),
         () => {},
       )
     }
