@@ -2,12 +2,8 @@
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { allFields, FIELD } from '@/engine/pdfium/forms';
 import { readI32, withAlloc } from '@/engine/pdfium/memory';
-import { get, type Value } from '@/engine/pdfdoc/compact';
-import {
-  fieldSnapshot,
-  inheritedFieldValue,
-  resolveValue,
-} from '@/engine/pdfium/visual-signatures';
+import { get, resolveValue, type Value } from '@/engine/pdfdoc/compact';
+import { fieldSnapshot, inheritedFieldValue } from '@/engine/pdfium/visual-signatures';
 import { verifySignatures } from '@/engine/sign/verify';
 import { logicalFieldKey } from './field-navigation';
 

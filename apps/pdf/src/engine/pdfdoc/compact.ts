@@ -133,6 +133,25 @@ export interface CanonicalPdf {
   object(num: number): { value: Value; stream?: Uint8Array; gen: number };
 }
 
+export function resolveValue(pdf: CanonicalPdf, value: Value | undefined): Value | undefined {
+  const seen = new Set<number>();
+  while (value?.kind === 'ref') {
+    if (seen.has(value.num)) return undefined;
+    seen.add(value.num);
+    const object = pdf.object(value.num);
+    if (object.gen !== value.gen) return undefined;
+    value = object.value;
+  }
+  return value;
+}
+
+export type Ref = Extract<Value, { kind: 'ref' }>;
+
+/** A rewrite can also add objects; they are written only when something refers to them. */
+export interface EditablePdf extends CanonicalPdf {
+  add(value: Value, stream?: Uint8Array): Ref;
+}
+
 export function set(value: Value, key: string, next: Value | undefined): void {
   if (value.kind !== 'dict') fail();
   value.pairs = value.pairs.filter((pair) => name(pair.key) !== key);
@@ -220,18 +239,25 @@ export function rewriteCanonicalPdf(
   bytes: Uint8Array,
   options: {
     removed?: ReadonlySet<number>;
-    mutate?: (pdf: CanonicalPdf) => void;
+    mutate?: (pdf: EditablePdf) => void;
   },
 ): Uint8Array {
   const removed = options.removed ?? new Set<number>();
-  const { src, offsets, trailer, object } = parseCanonical(bytes);
-  options.mutate?.({ trailer, numbers: [...offsets.keys()], object });
+  const { src, offsets, trailer, object: parsed } = parseCanonical(bytes);
+  const added = new Map<number, { value: Value; stream?: Uint8Array; gen: number }>();
+  let next = [...offsets.keys()].reduce((max, n) => Math.max(max, n), 0) + 1;
+  const object = (num: number) => added.get(num) ?? parsed(num);
+  const add = (value: Value, stream?: Uint8Array): Ref => {
+    added.set(next, { value, stream, gen: 0 });
+    return { kind: 'ref', num: next++, gen: 0 };
+  };
+  options.mutate?.({ trailer, numbers: [...offsets.keys()], object, add });
   const needed = new Set<number>();
   const emit = (value: Value): string | null => {
     if (value.kind === 'atom') return value.raw;
     if (value.kind === 'ref') {
       if (removed.has(value.num)) return null;
-      if (offsets.get(value.num)?.gen !== value.gen) fail();
+      if ((added.get(value.num) ?? offsets.get(value.num))?.gen !== value.gen) fail();
       needed.add(value.num);
       return `${value.num} ${value.gen} R`;
     }

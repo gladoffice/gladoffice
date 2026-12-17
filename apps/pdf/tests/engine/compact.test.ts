@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest';
-import { compactRedactedPdf } from '@/engine/pdfdoc/compact';
+import { compactRedactedPdf, rewriteCanonicalPdf, set } from '@/engine/pdfdoc/compact';
 import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 import { buildClassicPdf, streamBody } from './text/pdfFixtures';
 import { RawPdf } from '@/engine/text/pdfdoc/raw';
@@ -51,5 +51,28 @@ describe('redaction compaction', () => {
         new Set(),
       ),
     ).toThrow('Cannot safely rewrite');
+  });
+
+  it('a rewrite writes an added object only when something refers to it', async () => {
+    const bytes = buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+        { num: 3, body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] >>' },
+      ],
+      1,
+    );
+    const saved = rewriteCanonicalPdf(bytes, {
+      mutate: (pdf) => {
+        const used = pdf.add({ kind: 'atom', raw: '(USED)' });
+        pdf.add({ kind: 'atom', raw: '(UNUSED)' });
+        set(pdf.object(1).value, 'Extra', used);
+      },
+    });
+    const text = toLatin1(saved);
+    expect(text).toContain('/Extra 4 0 R');
+    expect(text).toContain('4 0 obj\n(USED)');
+    expect(text).not.toContain('UNUSED');
+    expect((await RawPdf.parse(saved))!.pageNumbers()).toEqual([3]);
   });
 });

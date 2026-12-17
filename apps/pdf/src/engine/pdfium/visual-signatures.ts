@@ -6,7 +6,13 @@ import type { Rect } from './links';
 import type { ImageSource } from './objects';
 import { readPermissions, isOwnerUnlocked } from './security';
 import { readUtf16, withUtf16 } from './memory';
-import { get, readCanonicalPdf, type CanonicalPdf, type Value } from '../pdfdoc/compact';
+import {
+  get,
+  readCanonicalPdf,
+  resolveValue,
+  type CanonicalPdf,
+  type Value,
+} from '../pdfdoc/compact';
 
 const ASSOCIATION = 'GladOfficeVisualSignature';
 export interface SignatureFieldTarget {
@@ -42,18 +48,6 @@ export function fieldSnapshot(doc: PdfDocument): CanonicalPdf {
 }
 
 const isNull = (value: Value) => value.kind === 'atom' && value.raw === 'null';
-
-export function resolveValue(pdf: CanonicalPdf, value: Value | undefined): Value | undefined {
-  const seen = new Set<number>();
-  while (value?.kind === 'ref') {
-    if (seen.has(value.num)) return undefined;
-    seen.add(value.num);
-    const object = pdf.object(value.num);
-    if (object.gen !== value.gen) return undefined;
-    value = object.value;
-  }
-  return value;
-}
 
 /**
  * The /V a field object has or inherits from its nearest ancestor: null when there
