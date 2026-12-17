@@ -489,6 +489,8 @@ export default {
   renamedOnDisk: 'Файл на диске переименован в {name}.',
   renameSavesAnew:
     'Переименовано в {name}. Этот браузер не может переименовать файл на диске: при следующем сохранении будет записан новый файл с этим именем, а старый останется без изменений.',
+  renameSavesAnewDesktop:
+    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
   duplicateFailed: 'Не удалось дублировать {name}: {error}',
   searchTemplates: 'Поиск шаблонов',
   templateNotFound: 'Эта ссылка не ведёт к шаблону. Возможно, шаблон был удалён.',

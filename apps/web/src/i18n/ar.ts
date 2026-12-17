@@ -478,6 +478,8 @@ export default {
   renamedOnDisk: 'تمت إعادة تسمية الملف على القرص إلى {name}.',
   renameSavesAnew:
     'تمت إعادة التسمية إلى {name}. لا يمكن لهذا المتصفح إعادة تسمية الملف على القرص: سيؤدي الحفظ التالي إلى كتابة ملف جديد بهذا الاسم مع ترك الملف القديم كما هو.',
+  renameSavesAnewDesktop:
+    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
   duplicateFailed: 'تعذّر تكرار {name}: {error}',
   searchTemplates: 'البحث عن قوالب',
   templateNotFound: 'هذا الرابط لا يؤدي إلى أي قالب. ربما أُزيل القالب.',

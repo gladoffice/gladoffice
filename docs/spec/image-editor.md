@@ -2265,7 +2265,13 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
 - **PSD:** blend modes, masks, groups and the adjustment layers that PSD has (the ones
   ag-psd reads and writes) are kept both ways; the others are written as their result on
   a pixel layer. The flattened picture is always written. Other formats save the visible
-  result, as before.
+  result, as before. Known limit (owner decision, 2026-12-17): that pixel layer is
+  drawn over what it was made from, so where the picture under such an adjustment is partly
+  transparent (a soft cut-out edge, a half-transparent layer) a PSD reader shows it more
+  solid than the editor does (50 % becomes 75 %); opaque pixels come out exact. No normal
+  pixel layer can keep the alpha under it; Beta writes these adjustments as Photoshop's own
+  adjustment layers instead (TODO.md). Test (`tests/adjust3.test.ts`): `a PSD stand-in is
+exact over opaque pixels and more solid over partly transparent ones`.
 - The compositing of these loads on use (Budgets, below).
 
 - **Lock** (owner decision, 2026-11-23, Photoshop's Lock all): every layer row has a lock

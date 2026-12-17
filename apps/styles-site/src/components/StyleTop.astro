@@ -40,9 +40,9 @@ const heroName = hero ? templateName(hero, lang) : ''
 /** the languages of the live preview and the one shown first (Languages of the preview) */
 const previewLangs = hero && style.hero?.kind === 'site' ? previewLangsReady(style.hero) : []
 const shownLang = defaultPreviewLang(previewLangs, lang)
-/** Use follows a chosen translation; the original and the default keep the page's language */
+/** Use follows a chosen translation; the original keeps the page's language */
 const useFor = (l: string) =>
-  hero ? useLink(hero.id, l === previewLangs[0] || l === shownLang ? lang : (l as typeof lang)) : ''
+  hero ? useLink(hero.id, l === previewLangs[0] ? lang : (l as typeof lang)) : ''
 const caption: Record<string, string> = {
   still: s.pictureStill,
   scene: s.pictureScene,

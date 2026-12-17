@@ -1108,10 +1108,12 @@ template-semantics.md, Languages of a template; zh-TW generated from zh). A tran
 applied exactly as the app applies it when it opens the template in that interface
 language (`readerTranslation` and `applyTranslation`, packages/templates/scripts: texts,
 fonts and sizes, zh-TW's own sizes included). The page shows its own language when the
-template has it, else English, else the template's own text (`defaultPreviewLang`,
-`apps/styles-site/src/lib/preview.mjs`); a German, Portuguese or Italian page thus shows the
-English translation unless the template is written in that language. The iframe's `src` is
-that default, so a page read without JavaScript shows it.
+template has it, else the template's own text (`defaultPreviewLang`,
+`apps/styles-site/src/lib/preview.mjs`): what Use opens, since the app loads a template in its
+interface language when the template has it, else in its own (shell.md, Deep links), and the
+rule of the app's own template preview (shell.md, Home › Templates › Preview language)
+(owner decision, 2026-12-17; it was English first, while Use opened the template's own
+text). The iframe's `src` is that default, so a page read without JavaScript shows it.
 
 **The preview bar.** Above the frame a bar names the template, "Website template: {name}"
 (`websiteTemplateName`, one localized string with a placeholder; the colon as each language
@@ -1368,7 +1370,7 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `the occasion strings put the colon and the quotes as each language writes them`
 - `the copied preview hides its own scheme toggle and takes the scheme from its parent`
 - `the preview's languages are its own and its listed translations, original first`
-- `the page shows its own language, else English, else the original`
+- `the page shows its own language, else the original`
 - `a preview in a language is the template as the app opens it in that language`
 - `a changed translation redoes only the previews that use it`
 - `an old preview cache moves to the original's language folder`

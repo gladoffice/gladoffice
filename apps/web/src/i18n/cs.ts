@@ -488,6 +488,8 @@ export default {
   renamedOnDisk: 'Soubor na disku byl přejmenován na {name}.',
   renameSavesAnew:
     'Přejmenováno na {name}. Tento prohlížeč nemůže přejmenovat soubor na disku: při dalším uložení se zapíše nový soubor s tímto názvem a starý zůstane beze změny.',
+  renameSavesAnewDesktop:
+    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
   duplicateFailed: 'Nepodařilo se duplikovat {name}: {error}',
   searchTemplates: 'Hledat šablony',
   templateNotFound: 'Tento odkaz nevede k žádné šabloně. Šablona mohla být odstraněna.',

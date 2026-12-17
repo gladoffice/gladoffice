@@ -40,11 +40,13 @@ it("the preview's languages are its own and its listed translations, original fi
   expect(previewLangs({ lang: 'und', tr: ['en'] })).toEqual(['und', 'en'])
 })
 
-it('the page shows its own language, else English, else the original', () => {
+it('the page shows its own language, else the original', () => {
   const langs = ['fr', 'en', 'zh', 'zh-TW', 'ja']
   expect(defaultPreviewLang(langs, 'zh-TW')).toBe('zh-TW')
   expect(defaultPreviewLang(langs, 'fr')).toBe('fr')
-  expect(defaultPreviewLang(langs, 'de')).toBe('en')
+  // what Use opens: the app has no German translation either, so it loads the original
+  expect(defaultPreviewLang(langs, 'de')).toBe('fr')
+  expect(defaultPreviewLang(['und', 'en'], 'de')).toBe('und')
   expect(defaultPreviewLang(['de', 'en', 'fr'], 'de')).toBe('de')
   expect(defaultPreviewLang(['ja', 'ko'], 'pt')).toBe('ja')
 })

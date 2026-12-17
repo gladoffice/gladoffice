@@ -485,6 +485,8 @@ export default {
   renamedOnDisk: 'Đã đổi tên tệp trên ổ đĩa thành {name}.',
   renameSavesAnew:
     'Đã đổi tên thành {name}. Trình duyệt này không thể đổi tên tệp trên ổ đĩa: lần Lưu tiếp theo sẽ ghi một tệp mới với tên này và giữ nguyên tệp cũ.',
+  renameSavesAnewDesktop:
+    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
   duplicateFailed: 'Không thể nhân bản {name}: {error}',
   searchTemplates: 'Tìm mẫu',
   templateNotFound: 'Liên kết này không dẫn đến mẫu nào. Mẫu có thể đã bị xóa.',

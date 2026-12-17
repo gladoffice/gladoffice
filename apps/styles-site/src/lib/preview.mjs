@@ -38,14 +38,13 @@ export function previewLangs(meta) {
 }
 
 /**
- * The language a page shows first: its own when the preview has it, else English, else the
- * template's own text (the first of `langs`).
+ * The language a page shows first: its own when the preview has it, else the template's own
+ * text (the first of `langs`), which is what Use opens in the app in the page's language.
  * @param {string[]} langs
  * @param {string} pageLang
  */
 export function defaultPreviewLang(langs, pageLang) {
-  if (langs.includes(pageLang)) return pageLang
-  return langs.includes('en') ? 'en' : langs[0]
+  return langs.includes(pageLang) ? pageLang : langs[0]
 }
 
 /** The render of `id` in `lang` in the render cache. */

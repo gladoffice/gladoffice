@@ -808,7 +808,10 @@ keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`).
     - elsewhere, or when the move fails, the handle is forgotten and the next Save, also
       after the file is reopened from Recent, writes a new file under the new name, with
       the save picker suggesting it (as Save As); the old file stays as it was, and the
-      notice says so;
+      notice says so: "This browser cannot rename the file on disk…" on the web, "The file
+      on disk keeps its old name…" in the desktop app, which has no browser to blame and
+      does not rename on disk yet (`renameSavesAnewDesktop`; renaming there is a Beta line
+      in TODO.md; owner decision, 2026-12-17);
     - a document never saved, or saved by download, has no file to rename: its next save
       or download takes the new name.
 
@@ -816,7 +819,8 @@ keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`).
 saved file takes the tab's name and the capture's extension`, `a copy's name keeps the
 extension at the end` (`apps/web/tests/doc-name.test.ts`); `renaming a tab updates its
 name, the editor and the next save`, `a rename the browser cannot do on disk makes the
-next save ask where`, `an unsaved document is named on its first save`, `an editor's
+next save ask where`, `the desktop app's notice for a rename it cannot do on disk names no
+browser`, `an unsaved document is named on its first save`, `an editor's
 title report does not undo a rename`, `Duplicate opens an unsaved copy named as a copy
 beside the tab`, `Close tabs to the right closes only those and stops at a Cancel`,
     `Close all tabs closes every tab, stops at a Cancel and then shows Home`
