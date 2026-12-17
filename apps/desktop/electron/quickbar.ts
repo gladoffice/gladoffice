@@ -4,7 +4,7 @@
 // holds, its shortcut setting, where a result is written and what its page may call.
 import { readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { open, readFile, rm } from 'node:fs/promises'
-import { join, resolve, sep } from 'node:path'
+import { join, resolve } from 'node:path'
 import {
   type Check,
   type Command,
@@ -15,6 +15,7 @@ import {
   text,
   whole,
 } from './commands'
+import { within } from './paths'
 
 const QUICKBAR_SWITCH = '--quickbar'
 
@@ -40,12 +41,17 @@ export function quickBarLaunch(argv: readonly string[], cwd: string): string[] |
   return [...new Set(paths)].filter(isFile)
 }
 
+// the system's own resolution first: on Windows it gives each name its case on disk and its
+// long form for an 8.3 short one (RUNNER~1); Node's own, for a drive the system cannot resolve
 const realPath = (path: string) => {
-  try {
-    return realpathSync(path)
-  } catch {
-    return undefined
+  for (const real of [realpathSync.native, realpathSync]) {
+    try {
+      return real(path)
+    } catch {
+      // the next resolution, then none
+    }
   }
+  return undefined
 }
 
 /**
@@ -54,10 +60,7 @@ const realPath = (path: string) => {
  */
 export function admitted(paths: readonly string[], ownFolders: readonly string[]): string[] {
   const own = ownFolders.flatMap((folder) => realPath(folder) ?? [])
-  const inside = (path: string) =>
-    own.some(
-      (folder) => path === folder || path.startsWith(folder.endsWith(sep) ? folder : folder + sep),
-    )
+  const inside = (path: string) => own.some((folder) => within(path, folder, process.platform))
   return [
     ...new Set(
       paths.flatMap((path) => {

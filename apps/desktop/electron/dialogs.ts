@@ -3,9 +3,10 @@
 // (docs/spec/desktop-file-access.md) and chooses where they start (docs/spec/desktop.md,
 // Dialog start folder).
 import { realpathSync } from 'node:fs'
-import { dirname, join, sep } from 'node:path'
+import { join } from 'node:path'
 import type { BrowserWindow, Dialog, MessageBoxOptions } from 'electron'
 import type { Addon, Confirmation } from './addon'
+import { comparable, pathsFor, within } from './paths'
 
 type Filter = { name: string; extensions: string[] }
 type Dialogs = Pick<Dialog, 'showOpenDialog' | 'showSaveDialog' | 'showMessageBox'>
@@ -86,22 +87,20 @@ const real = (path: string) => {
 
 /**
  * A folder grant takes everything below it and is kept (desktop-file-access.md, Granted
- * paths): never the root, home or above it, or a hidden folder.
+ * paths): never a root (a drive's, a share's), home or above it, or a hidden folder.
  */
-function refusedFolder(folder: string, home: string | null): boolean {
-  const fold = (path: string) => {
-    const bare = path.length > 1 ? path.replace(/[\\/]+$/, '') : path
-    return process.platform === 'linux' ? bare : bare.toLowerCase()
-  }
-  const at = fold(folder)
-  if (dirname(at) === at || at.split(/[\\/]/).some((name) => name.startsWith('.'))) return true
+export function refusedFolder(
+  folder: string,
+  home: string | null,
+  platform: string = process.platform,
+): boolean {
+  const { join, parse, sep } = pathsFor(platform)
+  const at = comparable(folder, platform)
+  if (at === parse(at).root || at.split(sep).some((name) => name.startsWith('.'))) return true
   if (!home) return false
-  const within = (parent: string) => at === parent || at.startsWith(parent + sep)
-  const own = fold(home)
   return (
-    at === own ||
-    own.startsWith(at + sep) ||
-    [fold(join(home, 'AppData')), fold(join(home, 'Library'))].some(within)
+    within(home, folder, platform) ||
+    [join(home, 'AppData'), join(home, 'Library')].some((dir) => within(folder, dir, platform))
   )
 }
 

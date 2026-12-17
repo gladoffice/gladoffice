@@ -105,6 +105,7 @@ jobs:
           cargo build --locked --manifest-path apps/desktop/native/Cargo.toml -p gladoffice-desktop-node
           node --test apps/desktop/native/node/addon.test.mjs
       - name: Lint native desktop code
+        shell: bash
         run: |
           rustup component add clippy
           cargo clippy --locked --manifest-path apps/desktop/native/Cargo.toml --workspace --all-targets -- -D warnings
@@ -142,6 +143,7 @@ jobs:
       # the development build the desktop specs drive (e2e/desktop/electron.ts): a packaged
       # app quits on Playwright's debugging switches
       - name: Development build for the desktop specs
+        shell: bash
         run: |
           bun run --filter @gladoffice/desktop electron:build
           bun run --filter @gladoffice/desktop electron:addon

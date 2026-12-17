@@ -25,11 +25,18 @@ writeFileSync(join(dist, 'assets', 'engine.wasm'), new Uint8Array([0, 97, 115, 1
 writeFileSync(join(dist, 'clip.mp4'), new Uint8Array([0]))
 writeFileSync(join(dist, 'range.bin'), new Uint8Array(Array.from({ length: 100 }, (_, i) => i)))
 writeFileSync(join(base, 'secret.txt'), 'secret')
-symlinkSync(join(base, 'secret.txt'), join(dist, 'out.txt'))
-// a folder inside whose index is a link to a page outside
 mkdirSync(join(dist, 'sub'))
 writeFileSync(join(base, 'outside.html'), '<p>outside</p>')
-symlinkSync(join(base, 'outside.html'), join(dist, 'sub', 'index.html'))
+// Windows makes a link to a file only with a privilege a runner may lack
+let linked = true
+try {
+  symlinkSync(join(base, 'secret.txt'), join(dist, 'out.txt'))
+  // a folder inside whose index is a link to a page outside
+  symlinkSync(join(base, 'outside.html'), join(dist, 'sub', 'index.html'))
+} catch (error) {
+  if (process.platform !== 'win32') throw error
+  linked = false
+}
 writeFileSync(join(content, 'show.abc.html'), '<p>show</p>')
 writeFileSync(
   join(content, 'desktop-headers.json'),
@@ -97,11 +104,21 @@ describe('the app scheme', () => {
   it('no path outside dist: encoded dot segments, a symlink out, a linked index, another host', async () => {
     // encoded slashes survive the URL parser, so these reach the path check itself: without
     // it each would read base/secret.txt
-    for (const path of ['/..%2fsecret.txt', '/%2e%2e%2fsecret.txt', '/assets/..%2f..%2fsecret.txt'])
+    // and a backslash, a separator on Windows, which the app: scheme's URL keeps as it is
+    for (const path of [
+      '/..%2fsecret.txt',
+      '/%2e%2e%2fsecret.txt',
+      '/assets/..%2f..%2fsecret.txt',
+      '/..%5csecret.txt',
+      '/assets/..%5c..%5csecret.txt',
+      '/..\\secret.txt',
+    ])
       expect((await app(path)).status, path).toBe(404)
-    expect((await app('/out.txt')).status).toBe(404)
-    for (const path of ['/sub/', '/sub', '/sub/index.html'])
-      expect((await app(path)).status, path).toBe(404)
+    if (linked) {
+      expect((await app('/out.txt')).status).toBe(404)
+      for (const path of ['/sub/', '/sub', '/sub/index.html'])
+        expect((await app(path)).status, path).toBe(404)
+    }
     const other = await serveApp(dist, CSP, new Request('app://other/index.html'))
     expect(other.status).toBe(404)
   })

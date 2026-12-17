@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { BrowserWindow } from 'electron'
 import { describe, expect, it, vi } from 'vitest'
-import { confirmAgents, dialogCommands } from './dialogs'
+import { confirmAgents, dialogCommands, refusedFolder } from './dialogs'
 
 const window = {} as BrowserWindow
 
@@ -27,7 +27,8 @@ function setup(picked: { canceled: boolean; filePaths?: string[]; filePath?: str
     filesPicked: vi.fn(),
     folderPicked: vi.fn(),
   }
-  const folders = { home: '/home/a', refusal: 'Pick a project folder instead' }
+  // no folder on any runner: macOS has a /home, a link the dialog would resolve
+  const folders = { home: '/u/a', refusal: 'Pick a project folder instead' }
   return {
     dialog,
     addon,
@@ -94,13 +95,13 @@ describe('the system dialogs', () => {
   it('a picked folder is refused when it is the root, home or above it, or hidden', async () => {
     for (const folder of [
       '/',
-      '/home',
-      '/home/a',
-      '/home/a/',
-      '/home/a/.ssh',
-      '/home/a/.config/x',
-      '/home/a/Library',
-      '/home/a/AppData/Roaming',
+      '/u',
+      '/u/a',
+      '/u/a/',
+      '/u/a/.ssh',
+      '/u/a/.config/x',
+      '/u/a/Library',
+      '/u/a/AppData/Roaming',
     ]) {
       const { dialog, addon, commands } = setup({ canceled: false, filePaths: [folder] })
       expect(await commands.pick_folder(null), folder).toBeNull()
@@ -110,15 +111,46 @@ describe('the system dialogs', () => {
         expect.objectContaining({ message: 'Pick a project folder instead' }),
       )
     }
-    for (const folder of ['/home/a/Projects', '/home/a/Projects/site', '/d/history', '/home/ab']) {
+    for (const folder of ['/u/a/Projects', '/u/a/Projects/site', '/d/history', '/u/ab']) {
       const { addon, commands } = setup({ canceled: false, filePaths: [folder] })
       expect(await commands.pick_folder(null), folder).toBe(folder)
       expect(addon.folderPicked).toHaveBeenCalledWith(folder)
     }
   })
 
+  it('a picked folder is refused on Windows and macOS in any letter case, a drive or share root included', () => {
+    const windows = (folder: string) => refusedFolder(folder, 'C:\\Users\\Tom', 'win32')
+    for (const folder of [
+      'C:\\',
+      'd:/',
+      '\\\\server\\share',
+      '\\\\server\\share\\',
+      'C:\\Users',
+      'c:\\users\\tom\\',
+      'C:/Users/Tom',
+      'C:\\USERS\\TOM\\APPDATA\\Roaming\\GladOffice',
+      'C:\\Users\\Tom\\.ssh',
+    ])
+      expect(windows(folder), folder).toBe(true)
+    for (const folder of [
+      'C:\\Users\\Tom\\Projects',
+      'C:\\Users\\Tomas',
+      'D:\\Work',
+      '\\\\server\\share\\team',
+    ])
+      expect(windows(folder), folder).toBe(false)
+    const mac = (folder: string) => refusedFolder(folder, '/Users/tom', 'darwin')
+    for (const folder of ['/', '/users', '/USERS/TOM', '/Users/Tom/library/Caches'])
+      expect(mac(folder), folder).toBe(true)
+    expect(mac('/Users/tom/Projects')).toBe(false)
+    // Linux names are case-sensitive: another letter case is another folder
+    expect(refusedFolder('/home/A', '/home/a', 'linux')).toBe(false)
+    expect(refusedFolder('/HOME', '/home/a', 'linux')).toBe(false)
+  })
+
   it('a picked folder is granted as the folder it leads to, as checked', async () => {
-    const base = realpathSync(mkdtempSync(join(tmpdir(), 'gladoffice-pick-')))
+    // as the dialog resolves it: Windows' temporary folder is an 8.3 short name on CI
+    const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'gladoffice-pick-')))
     try {
       const target = join(base, 'project')
       const link = join(base, 'link')

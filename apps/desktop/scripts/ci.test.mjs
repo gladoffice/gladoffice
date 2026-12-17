@@ -161,3 +161,32 @@ test('desktop CI preserves browser engines and does not add release or signing a
     )
   }
 })
+
+// Windows runs a step without `shell:` in PowerShell, which goes on past a failed command and
+// takes only the last one's exit code; bash on the runners stops at the first (`-e`).
+test('a desktop step with several commands names its shell, so a failed one fails the step on Windows too', () => {
+  const release = read('desktop-release.yml')
+  const jobs = [
+    ['desktop-suite desktop', steps],
+    [
+      'desktop-release package',
+      release
+        .slice(release.indexOf('\n  package:'), release.indexOf('\n  updates:'))
+        .split(/^ {6}- /m)
+        .slice(1),
+    ],
+  ]
+  for (const [job, list] of jobs)
+    for (const entry of list) {
+      const block = /^ {8}run: \|\n((?: {10}.*\n|\s*\n)*)/m.exec(entry)?.[1] ?? ''
+      const commands = block
+        .split('\n')
+        .filter((line) => line.trim() && !line.trim().startsWith('#'))
+      if (commands.length < 2) continue
+      const name = `${job}: ${entry.split('\n')[0]}`
+      assert.match(entry, /^ {8}shell: (bash|pwsh)$/m, name)
+      // a cmdlet's error stops pwsh only so; a program's exit code is checked by the step
+      if (/^ {8}shell: pwsh$/m.test(entry))
+        assert.equal(commands[0].trim(), "$ErrorActionPreference = 'Stop'", name)
+    }
+})
