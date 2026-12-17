@@ -17,13 +17,14 @@ const REVIEW_NOTICE_MS = 20_000
  * The notice a merged `.gladsheet` opens with (docs/spec/gladsheet.md, The check on open):
  * the cells and rows its check names, at most eight, then "and N more".
  */
-export function gladsheetReviewNotice(cells: readonly string[]): string {
+export function gladsheetReviewNotice(cells: readonly string[], lasting = false): string {
   const shown = cells.slice(0, REVIEW_SHOWN).join(', ')
   const listed =
     cells.length > REVIEW_SHOWN
       ? t('appGladsheetReviewMore', { cells: shown, n: cells.length - REVIEW_SHOWN })
       : shown
-  return t('appGladsheetReview', { cells: listed })
+  // references to a sheet or part the workbook lacks have no marks a save collapses
+  return t(lasting ? 'appGladsheetLasting' : 'appGladsheetReview', { cells: listed })
 }
 
 export interface InspectWorkbookDeps {
@@ -137,6 +138,9 @@ export function inspectWorkbook(deps: InspectWorkbookDeps) {
       const notices = [
         ...(selected.newerMinor ? [t('appGladsheetNewer')] : []),
         ...(selected.reviewCells?.length ? [gladsheetReviewNotice(selected.reviewCells)] : []),
+        ...(selected.lastingCells?.length
+          ? [gladsheetReviewNotice(selected.lastingCells, true)]
+          : []),
       ]
       if (notices.length) setMessage(notices.join(' '))
       for (const notice of notices)

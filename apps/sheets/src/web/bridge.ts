@@ -254,7 +254,7 @@ export async function createSheetsBridge(
     }
   >()
   const open = async (
-    { file, csv, review, newer, generated, saved = false, converted }: Source,
+    { file, csv, review, lasting, newer, generated, saved = false, converted }: Source,
     isNew = false,
   ): Promise<Session> => {
     const officeInput = csv || generated || isNew || saved ? null : file.bytes
@@ -310,6 +310,7 @@ export async function createSheetsBridge(
       ;[raw, sha256] = await Promise.all([opening, digest])
     }
     if (review?.length) raw = { ...raw, reviewCells: review }
+    if (lasting?.length) raw = { ...raw, lastingCells: lasting }
     if (newer) raw = { ...raw, newerMinor: true }
     const metadata = await workbookMetadata(raw, file, isNew, sha256)
     const session = {

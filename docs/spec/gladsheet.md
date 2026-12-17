@@ -241,10 +241,11 @@ stable JSON, conflict-marker line, safe entry paths, random ids) lives in one pl
   controls. Saving the workbook marks them as reviewed (the editor's save passes
   `reviewed: true`; a recovery copy passes `false`, so a restored copy still shows the
   notice). UI strings English first, translated later. `missing-sheet` and `dangling-ref`
-  have no marks to collapse: they name their cells, names, chart parts or sheet (a
-  relationship of a workbook-level part names its target part) in the same notice, and come
-  back on the next open until the reference itself is fixed (2026-12-17; the notice's wording
-  is unchanged).
+  have no marks to collapse, so no save clears them: their cells, names, chart parts or sheet
+  (a relationship of a workbook-level part names its target part) are listed apart, in a
+  second notice, "These refer to a sheet or file the workbook does not have: … They stay
+  listed until the reference is fixed; saving does not clear them." (`appGladsheetLasting`,
+  the same eight-then-"and N more" list; 2026-12-17).
 - **A file of a newer minor** (2026-11-25; the shared rule above) opens: the editor shows the
   notice "This workbook was made by a newer GladOffice. It opens read-only: use Save As to keep a
   copy." (`appGladsheetNewer`, before the review notice when both apply) and tells the shell
@@ -373,8 +374,10 @@ match the code.
 Sheets and shell: `a .gladsheet opens in Sheets`, `Save As .gladsheet writes a file that opens
 and saves with its ids`, `Save As .gladsheet writes a copy that opens on its own`, `saving a .gladsheet carries the row ids of the opened file`, `opening a merged
 .gladsheet shows the review notice` (`apps/sheets/tests/gladsheet-bridge.test.ts`, with
-`a .gladsheet the check refuses does not open, named with its file and line` and `names at
-most eight cells, then how many more`; E2E `e2e/web/sheets-gladsheet.spec.ts`),
+`a .gladsheet the check refuses does not open, named with its file and line`, `names at
+most eight cells, then how many more`, `references to a missing sheet or part are listed apart:
+no save clears them` and `says that references to a missing sheet or file stay until fixed, not
+cleared by saving`; E2E `e2e/web/sheets-gladsheet.spec.ts`),
 `the .gladsheet codec is not in any first-open chunk` (`tools/tests/check-web-build.test.mjs`),
 `a .gladsheet opens in Sheets (docs/spec/gladsheet.md)` (`apps/web/tests/file-kind.test.ts`),
 `a dropped .gladsheet folder opens as its ZIP form` (`packages/platform/tests/platform-folders.test.ts`),

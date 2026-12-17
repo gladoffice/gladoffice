@@ -496,6 +496,8 @@ export const vi = {
   appGladsheetReview:
     'Sổ làm việc này đã được hợp nhất trong git. Hãy kiểm tra các hàng và công thức sau: {cells}. Khi lưu sổ làm việc, các mục này sẽ được đánh dấu là đã kiểm tra.',
   appGladsheetReviewMore: '{cells} và {n} mục khác',
+  appGladsheetLasting:
+    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
   appPageSetupNeedsFile: 'Trước tiên hãy mở tệp XLSX — thiết lập trang sẽ lưu vào tệp.',
   appPageSetupRecorded: '{note} — lưu bằng ⌘S.',
   appOrientationPortrait: 'Hướng giấy: dọc',

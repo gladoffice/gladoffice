@@ -538,6 +538,8 @@ export const pt = {
   appGladsheetReview:
     'Esta pasta de trabalho foi mesclada no git. Revise estas linhas e fórmulas: {cells}. Ao salvar a pasta de trabalho, elas serão marcadas como revisadas.',
   appGladsheetReviewMore: '{cells} e mais {n}',
+  appGladsheetLasting:
+    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
   appPageSetupNeedsFile:
     'Abra primeiro um arquivo XLSX — a configuração de página é salva no arquivo.',
   appPageSetupRecorded: '{note} — salve com ⌘S.',

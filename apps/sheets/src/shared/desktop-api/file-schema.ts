@@ -745,6 +745,9 @@ export const workbookFileSchema = z
     /// A merged .gladsheet: the cells, rows and names its check asks a person to review
     /// (docs/spec/gladsheet.md, The check on open).
     reviewCells: z.array(z.string()).optional(),
+    /// Those of its references that point at nothing (missing-sheet, dangling-ref): they stay
+    /// until the reference is fixed, saving does not clear them.
+    lastingCells: z.array(z.string()).optional(),
     /// A .gladsheet made by a newer GladOffice (same schema, higher minor): it opens
     /// read-only until Save As (docs/spec/shell.md, A file that must not be saved over).
     newerMinor: z.literal(true).optional(),
