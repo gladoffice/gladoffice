@@ -28,6 +28,7 @@ export default {
   upscaleSizes: '{before} → {after}',
   upscalePixels: '{width} × {height}像素',
   upscaleTooLarge: '尺寸过大：每边最多{max}像素',
+  upscaleTooLargeArea: 'Too large: at most {max} px a side and {megapixels} megapixels',
   upscaleHelp: '能让边缘和纹理更清晰，但无法找回图片中本来没有的细节。',
   upscaleBefore: '处理前',
   upscaleAfter: '处理后',

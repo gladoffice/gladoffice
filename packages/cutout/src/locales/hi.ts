@@ -28,6 +28,7 @@ export default {
   upscaleSizes: '{before} → {after}',
   upscalePixels: '{width} × {height} पिक्सेल',
   upscaleTooLarge: 'बहुत बड़ा: हर तरफ़ अधिकतम {max} पिक्सेल',
+  upscaleTooLargeArea: 'Too large: at most {max} px a side and {megapixels} megapixels',
   upscaleHelp:
     'यह किनारों और टेक्सचर को शार्प दिखाता है, लेकिन इमेज में जो डिटेल मौजूद ही नहीं है, उसे वापस नहीं लाता।',
   upscaleBefore: 'पहले',

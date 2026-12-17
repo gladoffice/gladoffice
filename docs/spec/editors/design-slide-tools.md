@@ -128,7 +128,11 @@ cached` (`packages/cutout/tests/client.test.ts`). Processing: the picture is res
   preprocessing); the first output is stretched to 0–1, scaled back to the picture with
   bilinear sampling, feathered by a pixel per 640 px of the longer side, snapped below 2 %
   and above 98 %, and multiplies the picture's alpha. A device where it cannot run says
-  so and points to By color. `findSubject(pixels, progress, signal)` (`@gladoffice/cutout/subject`)
+  so and points to By color. A failed download (offline, a host error, a dropped
+  connection; `isDownloadError`) says so instead, with Smart Upscale's words ("The model
+  could not be downloaded. Check the connection and try again.") and **Try again**, which
+  runs One-click remove again (`a failed download says so, and Try again runs one-click
+remove again`). `findSubject(pixels, progress, signal)` (`@gladoffice/cutout/subject`)
   takes an optional signal: aborting it rejects as a cancellation and terminates the
   worker when no other request waits (the next request starts a new one).
 - **By color:** the colour to remove (the corners' to start with; a click on either

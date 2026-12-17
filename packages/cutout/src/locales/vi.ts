@@ -28,6 +28,7 @@ export default {
   upscaleSizes: '{before} → {after}',
   upscalePixels: '{width} × {height} px',
   upscaleTooLarge: 'Quá lớn: tối đa {max} px mỗi cạnh',
+  upscaleTooLargeArea: 'Too large: at most {max} px a side and {megapixels} megapixels',
   upscaleHelp:
     'Giúp cạnh và kết cấu trông sắc nét, nhưng không khôi phục được chi tiết không có trong ảnh.',
   upscaleBefore: 'Trước',

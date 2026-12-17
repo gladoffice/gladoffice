@@ -44,6 +44,7 @@ export function editorLimits(nav?: {
 
 const LIMITS = editorLimits(globalThis.navigator as Parameters<typeof editorLimits>[0])
 export const MAX_SIDE = LIMITS.side
+export const MAX_AREA = LIMITS.area
 
 /** the scale, at most 1, that brings a `width` × `height` picture within `limits` */
 export const fitScale = (width: number, height: number, limits = LIMITS): number =>

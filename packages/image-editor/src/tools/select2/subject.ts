@@ -48,6 +48,18 @@ export async function subjectMask(
   return scaleMask(found, small.width, small.height, width, height)
 }
 
+/**
+ * The notice after a failed search: none once cancelled; for a failed download Smart Upscale's
+ * words, which say to try again (choosing the command again retries); else "not found"
+ */
+export async function subjectFailedNotice(ctx: ToolContext, error: unknown): Promise<string> {
+  if (isPlatformCancellation(error)) return ''
+  const download = await import('@gladoffice/cutout/subject')
+    .then((cutout) => cutout.downloadFailedText(error, ctx.lang ?? 'en'))
+    .catch(() => null)
+  return download ?? ctx.t('selectSubjectFailed')
+}
+
 export async function selectSubject(ctx: ToolContext): Promise<void> {
   if (ctx.busy) return
   const { doc } = ctx
@@ -65,7 +77,7 @@ export async function selectSubject(ctx: ToolContext): Promise<void> {
     ctx.select(mask, 'replace', 'selectSubject')
     ctx.notice('')
   } catch (error) {
-    ctx.notice(isPlatformCancellation(error) ? '' : ctx.t('selectSubjectFailed'))
+    ctx.notice(await subjectFailedNotice(ctx, error))
   } finally {
     ctx.release('select-subject')
   }

@@ -28,6 +28,7 @@ export default {
   upscaleSizes: '{before} → {after}',
   upscalePixels: '{width} × {height} px',
   upscaleTooLarge: 'Příliš velké: nejvýše {max} px na stranu',
+  upscaleTooLargeArea: 'Too large: at most {max} px a side and {megapixels} megapixels',
   upscaleHelp: 'Zostří hrany a textury, ale neobnoví detaily, které na obrázku nejsou.',
   upscaleBefore: 'Před',
   upscaleAfter: 'Po',

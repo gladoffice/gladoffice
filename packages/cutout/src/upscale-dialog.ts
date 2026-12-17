@@ -26,6 +26,8 @@ interface DialogOptions {
 export interface UpscaleOptions extends DialogOptions {
   /** the editor's largest side: a choice whose result is above it is disabled */
   maxSide: number
+  /** the editor's largest picture in pixels, likewise */
+  maxArea?: number
 }
 
 export interface UpscaleResult {
@@ -50,7 +52,7 @@ export interface ColorizeResult {
 
 async function openDialog<T>(
   options: DialogOptions,
-  props: { kind: 'upscale' | 'denoise' | 'colorize'; maxSide?: number },
+  props: { kind: 'upscale' | 'denoise' | 'colorize'; maxSide?: number; maxArea?: number },
 ): Promise<T | null> {
   if (options.signal?.aborted) return null
   const [{ mount, unmount }, { default: Dialog }] = await Promise.all([
@@ -82,7 +84,8 @@ async function openDialog<T>(
 
 /** Open Smart Upscale & Enhance; resolves with the result on Apply, null on Close, Cancel or abort. */
 export function openUpscale(options: UpscaleOptions): Promise<UpscaleResult | null> {
-  return openDialog(options, { kind: 'upscale', maxSide: options.maxSide })
+  const { maxSide, maxArea } = options
+  return openDialog(options, { kind: 'upscale', maxSide, maxArea })
 }
 
 /** Open Smart Denoise; resolves with the result on Apply, null on Close, Cancel or abort. */

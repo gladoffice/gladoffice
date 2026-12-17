@@ -2500,7 +2500,13 @@ style dialog show on the canvas and undo in one step`
   the subject…" (painted first), and "Loading the model… 40%" while the model and its
   runtime download; beside it **Cancel**, and Escape, stop it (long actions, owner
   2026-11-13): the cut-out's worker is terminated (`findSubject`'s signal), the notice
-  clears, and the selection and the history stay as they were.
+  clears, and the selection and the history stay as they were. A failed download (offline,
+  a host error) says so in the notice with Smart Upscale's words ("The model could not be
+  downloaded. Check the connection and try again."; `downloadFailedText`,
+  `@gladoffice/cutout/subject`), and choosing Select subject again tries again; any other
+  failure says "The subject could not be found." (acceptance: `Select subject says a failed
+download failed, so choosing it again retries`). Blur Background's subject search says the
+  same.
 - **Pen** (a new group, P, after Text): clicks add corner points, click-drag adds smooth
   points with handles; Alt-drag breaks a handle; a click on the first point closes the
   path; Ctrl/⌘-drag moves a point or handle; Backspace or Ctrl/⌘+Z removes the last point (Ctrl/⌘+Shift+Z puts it back); Escape
@@ -3691,8 +3697,11 @@ one chunk on use; the worker side stays out`.
     preview runs as soon as the dialog opens (downloading on first use, as Remove background
     does) and is what Apply commits: the crop runs with the 34 px margin of real neighbours a
     tile of the job has (its own part kept), and with the layer's own alpha. A choice whose
-    result would be above the editor's largest side (`MAX_SIDE`: 4096 px, 8192 in a Chromium
-    engine) is disabled with the reason ("Too large: at most 4096 px a side", with that number). **Cancel**, **Close**, Escape and a click
+    result would be above the editor's largest picture (Document: `MAX_SIDE` 4096 px a side,
+    or 8192 px and `MAX_AREA` 50 MP in a Chromium engine on a computer) is disabled with the
+    reason ("Too large: at most 4096 px a side", with that number; where the area is the
+    tighter limit, "Too large: at most 8192 px a side and 50 megapixels"; `fitsLimits`;
+    acceptance: `a choice above the editor's largest area is disabled, though each side fits`). **Cancel**, **Close**, Escape and a click
     outside close it and change nothing (in another editor's Edit image modal too: Escape closes
     this dialog only, and the modal is left as it was); nothing runs yet but the preview. A failed download
     says so ("The model could not be downloaded. Check the connection and try again.") with

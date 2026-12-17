@@ -15,6 +15,12 @@ import type { CancelRequest, CutReply, WorkerRequest } from './protocol'
 /** whether model `file` is already on this device as part of the app (no first-use download) */
 export const modelInApp = (file: string): boolean => filesInApp() && !APP_DOWNLOADS.includes(file)
 
+/** a download that failed (offline, the host): worth a retry, unlike a device that cannot run it */
+export const isDownloadError = (error: unknown): boolean =>
+  /Cannot load|Failed to fetch|NetworkError|Load failed/i.test(
+    error instanceof Error ? error.message : String(error),
+  )
+
 /** a reply that ends a request */
 type Final = Extract<CutReply, { type: 'mask' | 'upscaled' | 'colorized' | 'merged' }>
 /** a reply on the way: download progress or tiles done */

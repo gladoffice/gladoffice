@@ -17,12 +17,18 @@ import { at, clickMenu, found, mountEditor, stubBrowser } from './harness'
 /** what the mocked dialog was given and answers (null: Cancel); `open` keeps it open */
 const dialog = vi.hoisted(() => ({
   scale: 2 as 1 | 2 | 4,
-  given: null as { width: number; height: number; maxSide: number } | null,
+  given: null as { width: number; height: number; maxSide: number; maxArea?: number } | null,
   open: null as null | ((target: HTMLElement) => Promise<void>),
 }))
 vi.mock('@gladoffice/cutout/upscale-dialog', () => ({
-  openUpscale: async (o: { pixels: Pixels; maxSide: number; target: HTMLElement }) => {
-    dialog.given = { width: o.pixels.width, height: o.pixels.height, maxSide: o.maxSide }
+  openUpscale: async (o: {
+    pixels: Pixels
+    maxSide: number
+    maxArea?: number
+    target: HTMLElement
+  }) => {
+    const { pixels, maxSide, maxArea } = o
+    dialog.given = { width: pixels.width, height: pixels.height, maxSide, maxArea }
     if (dialog.open) await dialog.open(o.target)
     return { scale: dialog.scale, estimateMs: 120_000 }
   },
@@ -154,7 +160,8 @@ describe('Smart Upscale & Enhance', () => {
     const { edit, $ } = mountEditor({ doc })
     await upscaleFromMenu($)
     await waitFor(() => expect(doc.width).toBe(8), slow)
-    expect(dialog.given).toEqual({ width: 4, height: 3, maxSide: 4096 })
+    // the editor's limits (src/doc.ts, editorLimits): jsdom is no Chromium engine
+    expect(dialog.given).toEqual({ width: 4, height: 3, maxSide: 4096, maxArea: 4096 * 4096 })
     expect([doc.width, doc.height]).toEqual([8, 6])
     // the step is named by the late string, in the user's language (English here)
     expect(doc.history.steps.map((s) => s.label)).toEqual(['Smart Upscale'])

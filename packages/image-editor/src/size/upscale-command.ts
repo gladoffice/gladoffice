@@ -12,7 +12,7 @@ import { denoise, jobTexts, upscale } from '@gladoffice/cutout/upscale'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
-import { MAX_SIDE } from '../doc'
+import { MAX_AREA, MAX_SIDE } from '../doc'
 import { editing } from '../editor/commands'
 import { held } from '../editor/pointer'
 import type { EditorState, SmartKind } from '../editor/state.svelte'
@@ -76,7 +76,7 @@ async function ask(
         (r) => r && { scale: 1, keepGrain: r.keepGrain, estimateMs: r.estimateMs },
       )
     : modalAnswer(ed, (signal) =>
-        dialogs.openUpscale({ ...common, maxSide: MAX_SIDE, signal }),
+        dialogs.openUpscale({ ...common, maxSide: MAX_SIDE, maxArea: MAX_AREA, signal }),
       ).then((r) => r && { ...r, keepGrain: 0 })
 }
 
