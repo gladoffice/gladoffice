@@ -5217,7 +5217,10 @@ once, first, when a piece is drawn` (`packages/ui/tests/menu-bar.test.ts`).
   another one is still loading, so the row can be fitted while it is still a block, where a
   group is as wide as the row; a group folded on that measure is not measured again (the
   Slides status bar folded every view into More at 1280 px, and at 390 px left them out past
-  the window's edge). Acceptance: `each group carries its content width on the element`
+  the window's edge). For the same reason the row's gap is added to the groups' widths at
+  each fit, not stored with a folded group's last width. Acceptance:
+  `each group carries its content width on the element`,
+  `a folded group is fitted with the row gap of the fit, not of its last measure`
   (`packages/ui/tests/toolbar-overflow.test.ts`); in WebKit, `e2e/web/slides-rail.spec.ts`,
   `slides-master.spec.ts` and `narrow.spec.ts` (Slides).
 

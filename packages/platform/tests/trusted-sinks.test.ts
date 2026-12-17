@@ -46,12 +46,20 @@ const SINK_WORDS =
   /@html|HTML|srcdoc|\.write|parseFromString|createContextualFragment|serviceWorker/
 
 /**
- * Our source files that contain `words`: git's grep picks them, as reading every file of the
- * repository (about 15,000) timed out under load
+ * Our source files that contain `words` (or match git grep's own pattern arguments): git's
+ * grep picks them, as reading every file of the repository (about 15,000) timed out under load
  */
-function ownFiles(words: RegExp): string[] {
-  const args = ['grep', '-l', '-E', words.source, '--', 'apps/*/src/*', 'packages/*/src/*']
-  return execFileSync('git', args, { cwd: root, encoding: 'utf8' })
+function ownFiles(words: RegExp | string[]): string[] {
+  const pattern = words instanceof RegExp ? ['-E', words.source] : words
+  const args = ['grep', '-l', ...pattern, '--', 'apps/*/src/*', 'packages/*/src/*']
+  let found = ''
+  try {
+    found = execFileSync('git', args, { cwd: root, encoding: 'utf8' })
+  } catch (error) {
+    // git grep exits with 1 when no file matches
+    if ((error as { status?: number }).status !== 1) throw error
+  }
+  return found
     .split('\n')
     .filter((file) => /\.(?:[cm]?[jt]s|svelte|tsx)$/.test(file) && !SKIP.test(file))
     .filter((file) => !(file in NOT_SINKS))
@@ -78,6 +86,32 @@ it('every HTML sink in our code goes through the svelte-html policy', () => {
         bare.push(`${file}: serviceWorker.register without trustedScriptUrl`)
   }
   expect(bare).toEqual([])
+})
+
+/** A script element's text setter, by the variable's name (`script`, `runtimeScript`, …). */
+const SCRIPT_TEXT_SINK = /\b(?:script|\w*Script)\w*\.(?:text|textContent|innerText)\s*\+?=(?!=)/g
+
+it('no script text is set through a TrustedScript sink', () => {
+  const bare: string[] = []
+  // fixed strings on one line: a pattern that starts with a class is slow in git grep
+  const words = ['-i', '-F', '-e', 'script', '--and', '(', '-e', '.text', '-e', '.innerText', ')']
+  for (const file of ownFiles(words)) {
+    const source = code(readFileSync(resolve(root, file), 'utf8'))
+    for (const match of source.matchAll(SCRIPT_TEXT_SINK))
+      bare.push(`${file}:${source.slice(0, match.index).split('\n').length}: ${match[0]}`)
+  }
+  expect(bare).toEqual([])
+  const sample = [
+    'script.textContent = a',
+    'script.textContent == b',
+    'runtimeScript.text += c',
+    'el.text = d',
+    'transcript.text = e',
+  ].join('\n')
+  expect([...sample.matchAll(SCRIPT_TEXT_SINK)].map((m) => m[0])).toEqual([
+    'script.textContent =',
+    'runtimeScript.text +=',
+  ])
 })
 
 it('the guard sees the sinks it is meant to catch', () => {

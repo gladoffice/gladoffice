@@ -165,28 +165,26 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
       for (const script of Array.from(doc.querySelectorAll('script'))) {
         // a runtime the folder keeps in js/ (a fly-through's) comes inline
         const path = fileOf(script.getAttribute('src'), '')
+        let text = script.textContent ?? ''
         if (path) {
           script.removeAttribute('src')
           const body = files.get(path)!
-          script.textContent = typeof body === 'string' ? body : new TextDecoder().decode(body)
+          text = typeof body === 'string' ? body : new TextDecoder().decode(body)
         }
         // a data script names export files by their paths (a fly-through's stills): their data
         if (script.type === 'application/json')
-          script.textContent = (script.textContent ?? '').replace(
-            /"([\w./-]+)"/g,
-            (whole, ref: string) => {
-              const file = fileOf(ref, '')
-              return file && !file.endsWith('.html') ? JSON.stringify(dataUrl(file)) : whole
-            },
-          )
+          text = text.replace(/"([\w./-]+)"/g, (whole, ref: string) => {
+            const file = fileOf(ref, '')
+            return file && !file.endsWith('.html') ? JSON.stringify(dataUrl(file)) : whole
+          })
         // Slide sounds live in the runtime's JSON map rather than in media elements.
         if (download)
           for (const path of files.keys())
             if (path.startsWith('sounds/'))
-              script.textContent = (script.textContent ?? '').replaceAll(
-                JSON.stringify(path),
-                JSON.stringify(dataUrl(path)),
-              )
+              text = text.replaceAll(JSON.stringify(path), JSON.stringify(dataUrl(path)))
+        // a text node, not the textContent setter: a TrustedScript sink that WebKit reports
+        // even in this inert document (architecture.md, Trusted Types)
+        if (text !== script.textContent) script.replaceChildren(doc.createTextNode(text))
       }
       // Present's own light/dark button stands in for the page's toggle (editors.md, Controls)
       if (!download)
