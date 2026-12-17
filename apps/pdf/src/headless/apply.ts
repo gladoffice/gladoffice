@@ -21,6 +21,7 @@ import { isPdfError } from '../engine/errors';
 import { COMPRESS_PRESETS } from '../app/document/compress-presets';
 import { compressDocument, type JpegEncoder } from '../engine/pdfium/compress';
 import { createBlankDocument } from '../engine/pdfium/create';
+import { resetFallbackFonts } from '../engine/fonts/fallback';
 import { PdfDocument } from '../engine/pdfium/document';
 import { pageHasText } from '../engine/pdfium/page-content';
 import type { ImageSource } from '../engine/pdfium/objects';
@@ -479,11 +480,28 @@ const NEED_WORDS = {
 const NO_PAGES =
   'this new PDF has no pages yet: give it pages first with pdf_pages_insert_blank or pdf_pages_insert_file';
 
+let runs = 0;
+
 /**
  * Run `ops` on the PDF `bytes`, in order, as one batch; null `bytes` starts a new PDF with
  * no pages, which the batch must give pages (docs/spec/pdf-agent.md, A new PDF).
  */
 export async function applyPdfOps(
+  bytes: Uint8Array | null,
+  ops: readonly unknown[],
+  env: PdfApplyEnv,
+): Promise<PdfApplyResult> {
+  // A run embeds only its own document's glyphs (fonts.md, PDF editor); a reset during
+  // another run (the MCP server's calls may overlap) would drop the subsets it is drawing with.
+  if (runs++ === 0) resetFallbackFonts();
+  try {
+    return await applyOps(bytes, ops, env);
+  } finally {
+    runs--;
+  }
+}
+
+async function applyOps(
   bytes: Uint8Array | null,
   ops: readonly unknown[],
   env: PdfApplyEnv,

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createStore } from '@/app/stores/store.svelte';
 import { PdfDocument, type PageInfo } from '@/engine/pdfium/document';
+import { resetFallbackFonts } from '@/engine/fonts/fallback';
 import type { OpenedFile } from '@/platform/types';
 import { historyStore } from './historyStore';
 
@@ -83,6 +84,7 @@ export const documentStore = createStore<DocumentState>((set, get) => ({
       }
       get().doc?.dispose();
       historyStore.getState().clear();
+      resetFallbackFonts();
       const prevRevs = get().pageRevisions;
       set({
         doc,
@@ -147,6 +149,7 @@ export const documentStore = createStore<DocumentState>((set, get) => ({
   close() {
     get().doc?.dispose();
     historyStore.getState().clear();
+    resetFallbackFonts();
     set({
       sourceGeneration: get().sourceGeneration + 1,
       loading: false,

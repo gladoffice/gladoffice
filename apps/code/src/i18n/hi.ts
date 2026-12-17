@@ -88,6 +88,7 @@ export default {
   diffUnchanged: 'बिना बदलाव वाली पंक्तियाँ: {count}',
   diffClose: 'बंद करें',
   diskReadFailed: 'डिस्क पर मौजूद फ़ाइल नहीं पढ़ी जा सकी: {error}',
+  versionReadFailed: 'Could not read this version: {error}',
   aiComparedDisk: 'डिस्क पर मौजूद फ़ाइल से तुलना की गई',
   aiNoDiskFile: 'तुलना करने के लिए डिस्क पर कोई फ़ाइल नहीं है',
 } satisfies CodeStrings

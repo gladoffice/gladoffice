@@ -89,6 +89,7 @@ export default {
   diffUnchanged: 'Ongewijzigde regels: {count}',
   diffClose: 'Sluiten',
   diskReadFailed: 'Het bestand op schijf kon niet worden gelezen: {error}',
+  versionReadFailed: 'Could not read this version: {error}',
   aiComparedDisk: 'Vergeleken met het bestand op schijf',
   aiNoDiskFile: 'Geen bestand op schijf om mee te vergelijken',
 } satisfies CodeStrings

@@ -46,6 +46,11 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
 icon buttons`, `the syntax menu picks the syntax` (`apps/code/tests/chrome.test.ts`). Saving under a new name (Untitled.txt →
   notes.md) switches the syntax and preview to the new type. The status bar shows line and column, syntax,
   encoding with its byte-order mark, and LF or CRLF.
+- **Typing cost:** a keystroke never copies the whole text, so a 50–100 MB log types
+  without lag. The Outline and the preview follow typing after a 250 ms pause; the text is
+  read from the editor when that pause ends, or when a save, export, print or compare needs
+  it. Test: `a keystroke does not copy the document; the outline follows after the pause`
+  (`apps/code/tests/chrome.test.ts`).
 - **Preview:** Markdown, HTML, SVG, CSV and TSV get a split preview, which can be turned off.
   CSV and TSV show a table (the first 2,000 rows and at most 100,000 cells, so a wide file
   shows fewer rows; the first row as the header; quoted fields, semicolon CSV).
@@ -203,7 +208,8 @@ document renamed with an extension keeps that name`.
   diff of two texts over the editor, the older on the left, the open text on the right:
   - Version history › **Compare with current** (version-history.md, The dialog): the version
     against the open text. Code & Text compares a version of any name
-    (`compareExtensions()` is `['*']`).
+    (`compareExtensions()` is `['*']`). A version that cannot be read (its legacy-encoding
+    decoder fails to load) says so in the status line ("Could not read this version: …").
   - File › **Compare with file on disk…** (`data-command="file.compareDisk"`): the file as it
     is on disk now, read again through its handle (`Platform.files.diskReader`), against the
     open text. Offered only while the file has one: in the desktop app and in a browser with
@@ -227,7 +233,8 @@ document renamed with an extension keeps that name`.
     the MCP tool `text_diff {file, from}` diff two files. Equal texts give an empty diff.
   - Acceptance: unit (`apps/code/tests/diff.test.ts`) `textDiff makes a unified diff that
 applyDiff takes back`, `textDiff of equal texts is empty`, `the diff view shows both
-sides and closes`, `a version compares with the open text`, `Compare with file on disk is
+sides and closes`, `a version compares with the open text`, `a version that cannot be read
+says so in the status line`, `Compare with file on disk is
 offered only for a file with a handle and reads it again`, `text_diff diffs the file on
 disk against the open text`; platform (`packages/platform/tests/disk-reader.test.ts`)
     `diskReader reads a file's handle again and has none without one`; CLI

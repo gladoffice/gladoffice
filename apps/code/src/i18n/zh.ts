@@ -86,6 +86,7 @@ export default {
   diffUnchanged: '{count}行未更改',
   diffClose: '关闭',
   diskReadFailed: '无法读取磁盘上的文件：{error}',
+  versionReadFailed: 'Could not read this version: {error}',
   aiComparedDisk: '已与磁盘上的文件比较',
   aiNoDiskFile: '磁盘上没有可供比较的文件',
 } satisfies CodeStrings

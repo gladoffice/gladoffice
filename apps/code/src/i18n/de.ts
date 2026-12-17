@@ -89,6 +89,7 @@ export default {
   diffUnchanged: 'Unveränderte Zeilen: {count}',
   diffClose: 'Schließen',
   diskReadFailed: 'Datei auf dem Datenträger konnte nicht gelesen werden: {error}',
+  versionReadFailed: 'Could not read this version: {error}',
   aiComparedDisk: 'Mit der Datei auf dem Datenträger verglichen',
   aiNoDiskFile: 'Keine Datei auf dem Datenträger zum Vergleichen',
 } satisfies CodeStrings

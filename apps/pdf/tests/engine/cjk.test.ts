@@ -20,6 +20,7 @@ import { addInvisibleText } from '@/engine/ocr/textLayer';
 import { renderPage } from '@/engine/pdfium/render';
 import { addHeaderFooter } from '@/engine/pdfium/decorations';
 import { makeFixture } from './helpers/fixtures';
+import { documentStore } from '@/app/stores/documentStore';
 
 const cjk = new Uint8Array(readFileSync('tests/fixtures/fonts/NotoSansSC-Test.ttf'));
 const latin = new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf'));
@@ -134,6 +135,32 @@ describe('Chinese/Japanese fonts', () => {
     await Promise.all([ensureFontsForText('中文'), ensureFontsForText('日本語')]);
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(fallbackFontFor('中文')?.family).toBe('Noto Sans SC');
+  });
+
+  it('an offline Latin fallback fails with the download message', async () => {
+    setFallbackFontSource({ url: 'https://fonts.test/latin.ttf' });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))),
+    );
+    await expect(ensureFontsForText('Привет')).rejects.toMatchObject({
+      reason: 'download',
+      characters: 'Привет',
+    });
+  });
+
+  it('fallback subsets start afresh for each opened document', async () => {
+    await ensureFontsForText('Жук');
+    expect(fallbackFontFor('Ж')).not.toBeNull();
+    const store = documentStore.getState();
+    try {
+      await store.openBytes({ name: 'next.pdf', bytes: await makeFixture('text') });
+      expect(fallbackFontFor('Ж')).toBeNull();
+      await ensureFontsForText('Дом');
+      expect(fallbackFontFor('Д')?.coverage.has('Ж'.codePointAt(0)!)).toBe(false);
+    } finally {
+      store.close();
+    }
   });
 
   it('edits a Latin subset font to mixed Chinese text, saves, undoes and redoes', async () => {

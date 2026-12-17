@@ -23,7 +23,23 @@ const asFile = (text: string): TextFile => ({
   finalNewline: true,
 })
 
-afterEach(() => document.body.replaceChildren())
+// a legacy-encoding decoder whose chunk fails to load, for one test
+const legacy = vi.hoisted(() => ({ fails: false }))
+vi.mock('@gladoffice/platform/text-legacy', async (original) => {
+  const real = await original<typeof import('@gladoffice/platform/text-legacy')>()
+  return {
+    ...real,
+    decodeText: (...args: Parameters<typeof real.decodeText>) => {
+      if (legacy.fails) throw new Error('Failed to fetch dynamically imported module')
+      return real.decodeText(...args)
+    },
+  }
+})
+
+afterEach(() => {
+  legacy.fails = false
+  document.body.replaceChildren()
+})
 // jsdom has no layout; CodeMirror measures ranges, and the diff picks its form by width
 Range.prototype.getClientRects ??= () => [] as unknown as DOMRectList
 Range.prototype.getBoundingClientRect ??= () => new DOMRect()
@@ -131,6 +147,19 @@ describe('Code & Text compare', () => {
     handle.compareWith!({ ...file(''), bytes: new Uint8Array([0x63, 0x61, 0x66, 0xe9, 0x0a]) })
     const legacy = await pane(host)
     await vi.waitFor(() => expect(legacy.querySelector('.cm-content')!.textContent).toBe('café'))
+    handle.dispose()
+  })
+
+  it('a version that cannot be read says so in the status line', async () => {
+    const { host, handle } = await open('one\n')
+    legacy.fails = true
+    handle.compareWith!({ ...file(''), bytes: new Uint8Array([0x63, 0x61, 0x66, 0xe9, 0x0a]) })
+    await vi.waitFor(() =>
+      expect(host.querySelector('.code-failure')?.textContent).toContain(
+        'Could not read this version: Failed to fetch dynamically imported module',
+      ),
+    )
+    expect(host.querySelector('.code-diff')).toBeNull()
     handle.dispose()
   })
 

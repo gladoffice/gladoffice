@@ -66,7 +66,7 @@ export class FallbackFontError extends Error {
   ) {
     super(
       reason === 'download'
-        ? 'The Chinese/Japanese font could not be loaded. Connect to the internet and try again.'
+        ? 'A font this text needs could not be loaded. Connect to the internet and try again.'
         : 'The fallback font does not cover all of these characters.',
     );
   }
@@ -99,7 +99,7 @@ interface Shelf {
 
 let generation = 0;
 const familyShelves = new Map<string, Shelf>();
-const programShelves = new WeakMap<FallbackFontSource, Shelf>();
+let programShelves = new WeakMap<FallbackFontSource, Shelf>();
 
 /** The GladOffice families (the catalogue's manifest; the loader and sfntBytes load on use). */
 const HOSTED = (manifest as unknown as { families: Record<string, HostedFamily> }).families;
@@ -375,7 +375,9 @@ export async function ensureFontsForText(text: string): Promise<void> {
   const uncovered = () =>
     [...new Set(text)].filter((ch) => !/\s/u.test(ch) && !fallbackFontFor(ch)).join('');
   const latin = getFallbackFontSource();
-  if (configured(latin)) await prepare(programShelf(latin, 'Noto Sans'), text);
+  // a Latin face that could not load (offline) leaves Cyrillic or Greek to no font at all
+  const latinFailed =
+    configured(latin) && !!(await prepare(programShelf(latin, 'Noto Sans'), text));
   if (hasCjk(text) && uncovered()) {
     const region = getCjkRegion();
     const source = getRegionalFontSource(region);
@@ -389,7 +391,7 @@ export async function ensureFontsForText(text: string): Promise<void> {
       throw new FallbackFontError('download', uncovered());
   }
   const missing = uncovered();
-  if (missing) throw new FallbackFontError('coverage', missing);
+  if (missing) throw new FallbackFontError(latinFailed ? 'download' : 'coverage', missing);
 }
 
 /**
@@ -438,7 +440,11 @@ export function warmFamilyFont(family: string, text: string): void {
   if (familyNeeds(family, text + TYPED)) void ensureFamilyFont(family, text + TYPED);
 }
 
-/** Forget every prepared subset (tests). */
+/**
+ * Forget every prepared subset, so a newly opened document embeds only glyphs of its own
+ * text (docs/spec/fonts.md, PDF editor). Text already drawn keeps the program it embedded.
+ */
 export function resetFallbackFonts(): void {
   familyShelves.clear();
+  programShelves = new WeakMap();
 }

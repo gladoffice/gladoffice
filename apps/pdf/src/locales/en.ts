@@ -213,7 +213,7 @@ export const en = {
   'dialogs.password.label': 'Password',
   'dialogs.password.open': 'Open',
   'dialogs.error.fontDownload':
-    'The Chinese/Japanese font could not be loaded. The edit was not applied. Connect to the internet and try again.',
+    'A font this text needs could not be loaded. The edit was not applied. Connect to the internet and try again.',
   'dialogs.error.fontCoverage':
     'The font does not cover all of these characters. The edit was not applied.',
   'dialogs.error.title': 'Something went wrong',
