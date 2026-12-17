@@ -804,5 +804,5 @@ export default {
   'code.discard': 'Buang perubahan',
   'code.notApplied': 'Belum digunakan',
   'code.error': 'Lukisan tidak berubah: {error}',
-  'code.loadFailed': 'Editor kod tidak dapat dimuatkan. Buka Mod Kod semula untuk mencuba lagi.',
+  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
 } satisfies Record<EnglishKey, string>

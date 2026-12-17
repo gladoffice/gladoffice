@@ -55,7 +55,8 @@ export interface Declarations {
 
 /**
  * A declaration block (a rule's or a `style` attribute's) as CSS reads it: comments are
- * dropped, and of duplicates the last wins unless an earlier one is `!important`.
+ * dropped, and of duplicates the last wins, in the last one's place, unless an earlier one
+ * is `!important`.
  */
 export function parseDeclarations(body: string, onMalformed?: () => void): Declarations {
   const declarations: Record<string, string> = {}
@@ -75,6 +76,9 @@ export function parseDeclarations(body: string, onMalformed?: () => void): Decla
     if (flagged) value = value.slice(0, flagged.index).trim()
     if (!value || (!flagged && important.has(property))) continue
     if (flagged) important.add(property)
+    // the winner takes the last place, so a shorthand between two of its longhands keeps
+    // its order against the later one when the block is written back
+    delete declarations[property]
     declarations[property] = value
   }
   return { declarations, important }

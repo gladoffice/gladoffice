@@ -795,5 +795,5 @@ export default {
   'code.discard': 'बदलाव छोड़ें',
   'code.notApplied': 'बदलाव लागू नहीं हुए',
   'code.error': 'कुछ नहीं बदला: {error}',
-  'code.loadFailed': 'कोड एडिटर लोड नहीं हो सका। फिर से कोशिश करने के लिए कोड मोड दोबारा खोलें।',
+  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
 } satisfies Record<EnglishKey, string>

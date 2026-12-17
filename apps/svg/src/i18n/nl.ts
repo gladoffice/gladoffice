@@ -804,6 +804,5 @@ export default {
   'code.discard': 'Verwerpen',
   'code.notApplied': 'Niet toegepast',
   'code.error': 'Niets gewijzigd: {error}',
-  'code.loadFailed':
-    'De code-editor kon niet worden geladen. Open de codemodus opnieuw om het nog eens te proberen.',
+  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
 } satisfies Record<EnglishKey, string>

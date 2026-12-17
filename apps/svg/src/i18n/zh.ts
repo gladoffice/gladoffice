@@ -740,5 +740,5 @@ export default {
   'code.discard': '放弃更改',
   'code.notApplied': '未应用',
   'code.error': '未做任何更改：{error}',
-  'code.loadFailed': '无法加载代码编辑器。请重新打开代码模式再试。',
+  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
 } satisfies Record<EnglishKey, string>

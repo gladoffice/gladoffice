@@ -403,6 +403,16 @@ describe('an SVG animated by its own CSS saves with its animation', () => {
     expect(style('r')).toMatch(/-webkit-animation:\s*none\s*!important/)
   })
 
+  it('a property repeated in a rule keeps its last place after a shorthand', () => {
+    const { css } = savedCss(
+      `<svg ${SVG} width="100" height="100"><style>` +
+        `@keyframes a { to { opacity: 0 } } @keyframes b { to { opacity: 1 } }` +
+        `.x { animation-name: a; animation: b 2s infinite; animation-name: a }</style>` +
+        `<rect class="x" id="r" width="40" height="40"/></svg>`,
+    )
+    expect(css).toContain('.x { animation: b 2s infinite; animation-name: a }')
+  })
+
   it('a spinner keeps transform-box and transform-origin with its animation', () => {
     const { css, style } = savedCss(
       `<svg ${SVG} width="100" height="100"><style>` +

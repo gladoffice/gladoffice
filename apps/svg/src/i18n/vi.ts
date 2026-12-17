@@ -797,5 +797,5 @@ export default {
   'code.discard': 'Bỏ thay đổi',
   'code.notApplied': 'Chưa áp dụng',
   'code.error': 'Bản vẽ không thay đổi: {error}',
-  'code.loadFailed': 'Không tải được trình soạn thảo mã. Hãy mở lại Chế độ mã để thử lại.',
+  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
 } satisfies Record<EnglishKey, string>

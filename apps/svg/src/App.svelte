@@ -33,12 +33,13 @@
   usePlayback(editor, front)
 
   const mode = $derived(editor.mode.mode)
-  // the pane stays once Code mode was used (svg-editor.md, Code mode)
-  let codeUsed = $state(false)
-  $effect(() => {
-    if (editor.mode.code) codeUsed = true
-  })
-  const CodePane = $derived(codeUsed ? codePane.need() : undefined)
+  // the pane stays once it has loaded; a failed load says so on each entry into Code mode
+  // (svg-editor.md, Code mode)
+  const CodePane = $derived(
+    editor.mode.code
+      ? codePane.need(() => editor.showToast(editor.t('code.loadFailed'), 'error'))
+      : codePane.component,
+  )
 </script>
 
 <!-- Focusable, so a click anywhere in the editor keeps its shortcuts with this tab. -->

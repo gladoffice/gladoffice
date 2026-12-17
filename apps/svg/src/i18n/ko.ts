@@ -785,5 +785,5 @@ export default {
   'code.discard': '버리기',
   'code.notApplied': '적용되지 않음',
   'code.error': '그림이 변경되지 않았습니다: {error}',
-  'code.loadFailed': '코드 편집기를 불러올 수 없습니다. 코드 모드를 다시 열어 보세요.',
+  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
 } satisfies Record<EnglishKey, string>

@@ -817,6 +817,5 @@ export default {
   'code.discard': 'Verwerfen',
   'code.notApplied': 'Nicht angewendet',
   'code.error': 'Nichts geändert: {error}',
-  'code.loadFailed':
-    'Der Code-Editor konnte nicht geladen werden. Öffne den Codemodus erneut, um es noch einmal zu versuchen.',
+  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
 } satisfies Record<EnglishKey, string>

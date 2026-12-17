@@ -56,24 +56,27 @@ function backtrack(a: string[], b: string[], trace: Int32Array[]): Row[] {
   return rows.reverse()
 }
 
-export function textDiff(
-  before: string,
-  after: string,
-  names: { before: string; after: string } = { before: 'a', after: 'b' },
-): string {
-  const a = linesOf(before)
-  const b = linesOf(after)
+/** The rows of a line diff of a against b, in order. */
+export function lineEdits(a: string[], b: string[]): Row[] {
   // the shared ends stay out of Myers, so a long append or a change in a large file stays small
   let head = 0
   while (head < a.length && head < b.length && a[head] === b[head]) head++
   let tail = 0
   while (tail < a.length - head && tail < b.length - head && a.at(-1 - tail) === b.at(-1 - tail))
     tail++
-  const rows: Row[] = [
+  return [
     ...a.slice(0, head).map((t): Row => [' ', t]),
     ...editScript(a.slice(head, a.length - tail), b.slice(head, b.length - tail)),
     ...a.slice(a.length - tail).map((t): Row => [' ', t]),
   ]
+}
+
+export function textDiff(
+  before: string,
+  after: string,
+  names: { before: string; after: string } = { before: 'a', after: 'b' },
+): string {
+  const rows = lineEdits(linesOf(before), linesOf(after))
   const changed = rows.flatMap(([kind], i) => (kind === ' ' ? [] : [i]))
   if (!changed.length) return ''
   const out = [`--- ${names.before}`, `+++ ${names.after}`]
