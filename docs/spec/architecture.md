@@ -1549,13 +1549,19 @@ from the page origin or blob:` (`packages/platform/tests/trusted-types.test.ts`)
       `trustedScriptUrl` (`every HTML sink in our code goes through the svelte-html
 policy`, `packages/platform/tests/trusted-sinks.test.ts`; the one file it skips, the
       exported site's script text in `export/html/shells.ts`, is named there with its reason).
-      Script text our code writes into a document (Present's inlined export pages: a
-      fly-through's runtime and its data) goes in as a text node
-      (`replaceChildren(createTextNode(…))`), never through a script's `text`, `textContent`
-      or `innerText` setter: these are TrustedScript sinks, and WebKit reports them even in
-      an inert `DOMParser` document whose scripts never run there. No policy makes script
-      text trusted. Acceptance: `no script text is set through a TrustedScript sink`
-      (`packages/platform/tests/trusted-sinks.test.ts`).
+      Our code never sets a script's `text`, `textContent` or `innerText`: these are
+      TrustedScript sinks, which WebKit and Chromium report even in an inert `DOMParser`
+      document. A script there that the parser did not start (a JSON data script) is checked
+      again when its children change, so a new text node is reported too. So Present's
+      inlined export pages (a fly-through's runtime from `js/` and its data with the stills
+      inline) replace each changed script with a comment and write the script into the
+      serialised page in its place (`packages/artboard/src/export/html/present.ts`). No
+      policy makes script text trusted. Acceptance:
+      `no script text is set through a TrustedScript sink`
+      (`packages/platform/tests/trusted-sinks.test.ts`),
+      `a presented page changes no script element in place, a Trusted Types sink`
+      (`packages/artboard/src/export/html/present.test.ts`); `e2e/web/web-present.spec.ts`
+      (fly-through) in WebKit.
     - _Document data that reaches HTML._ The chart SVG (`chartSvgNow`, pptx-artboard
       `chart-svg.ts`) escapes all text and font names, takes colours only as colour
       syntax and numbers only through arithmetic (`text and colours from the document

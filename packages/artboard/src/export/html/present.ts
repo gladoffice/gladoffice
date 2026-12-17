@@ -2,6 +2,7 @@
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import type { ArtboardDocument, ColorScheme } from '../../types'
 import { toBase64 } from '@gladoffice/platform/base64'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { exportedSite, htmlPageFiles, playedHtmlFiles } from './bundle'
 import { presentEmbed } from '../../embed/embed'
 
@@ -28,6 +29,9 @@ export interface PresentedExport {
    */
   files?: Map<string, Blob>
 }
+
+const SCRIPT_MARK = 'gladoffice-present-script:'
+const SCRIPT_MARKS = new RegExp(`<!--${SCRIPT_MARK}(\\d+)-->`, 'g')
 
 /** a file at least this big goes to the frame as a blob, not a data URL in the page */
 const BLOB_BYTES = 64 * 1024
@@ -162,12 +166,15 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
           const path = fileOf(el.getAttribute(attr), '')
           if (path) el.setAttribute(attr, dataUrl(path))
         }
+      // A changed script goes into the serialised page in place of a comment: a script's text
+      // setters are TrustedScript sinks, and a data script, which has not run, is checked
+      // again on any change to its children (WebKit and Chromium; architecture.md, Trusted Types)
+      const scripts: string[] = []
       for (const script of Array.from(doc.querySelectorAll('script'))) {
         // a runtime the folder keeps in js/ (a fly-through's) comes inline
         const path = fileOf(script.getAttribute('src'), '')
         let text = script.textContent ?? ''
         if (path) {
-          script.removeAttribute('src')
           const body = files.get(path)!
           text = typeof body === 'string' ? body : new TextDecoder().decode(body)
         }
@@ -182,9 +189,13 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
           for (const path of files.keys())
             if (path.startsWith('sounds/'))
               text = text.replaceAll(JSON.stringify(path), JSON.stringify(dataUrl(path)))
-        // a text node, not the textContent setter: a TrustedScript sink that WebKit reports
-        // even in this inert document (architecture.md, Trusted Types)
-        if (text !== script.textContent) script.replaceChildren(doc.createTextNode(text))
+        if (!path && text === script.textContent) continue
+        const attributes = Array.from(script.attributes)
+          .filter((attr) => attr.name !== 'src')
+          .map((attr) => ` ${attr.name}="${escapeMarkup(attr.value)}"`)
+          .join('')
+        scripts.push(`<script${attributes}>${text}</script>`)
+        script.replaceWith(doc.createComment(`${SCRIPT_MARK}${scripts.length - 1}`))
       }
       // Present's own light/dark button stands in for the page's toggle (editors.md, Controls)
       if (!download)
@@ -200,7 +211,10 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
           presentEmbed(frame, px(box?.style.width), px(box?.style.height)),
         )
       }
-      return `<!doctype html>\n${doc.documentElement.outerHTML}`
+      return `<!doctype html>\n${doc.documentElement.outerHTML}`.replace(
+        SCRIPT_MARKS,
+        (_, index: string) => scripts[Number(index)]!,
+      )
     },
   }
 }
