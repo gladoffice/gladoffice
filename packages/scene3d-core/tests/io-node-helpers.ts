@@ -103,16 +103,24 @@ function texturedJson(image: object, buffer: object) {
 
 /**
  * a GLB of the textured triangle with `picture` (default the 2 × 2 PNG) in its binary chunk;
- * a KTX2 picture is used through KHR_texture_basisu, as glTF asks
+ * a KTX2 picture is used through KHR_texture_basisu, as glTF asks; a string `picture` is an
+ * address outside the file
  */
-export function texturedGlb(picture = png2x2(), mimeType = 'image/png'): Uint8Array {
-  const json: Record<string, any> = texturedJson({ bufferView: 2, mimeType }, {})
+export function texturedGlb(
+  picture: Uint8Array | string = png2x2(),
+  mimeType = 'image/png',
+): Uint8Array {
+  const outside = typeof picture === 'string'
+  const json: Record<string, any> = texturedJson(
+    outside ? { uri: picture } : { bufferView: 2, mimeType },
+    {},
+  )
   if (mimeType === 'image/ktx2') {
     json.textures = [{ sampler: 0, extensions: { KHR_texture_basisu: { source: 0 } } }]
     json.extensionsUsed = json.extensionsRequired = ['KHR_texture_basisu']
   }
-  json.bufferViews[2]!.byteLength = picture.length
-  const bin = pad4(new Uint8Array([...triangle(), ...picture]))
+  if (!outside) json.bufferViews[2]!.byteLength = picture.length
+  const bin = pad4(new Uint8Array([...triangle(), ...(outside ? [] : picture)]))
   json.buffers[0] = { byteLength: bin.length }
   const text = pad4(new TextEncoder().encode(JSON.stringify(json)), 0x20)
   const out = new Uint8Array(28 + text.length + bin.length)

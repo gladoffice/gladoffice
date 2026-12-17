@@ -75,10 +75,8 @@ export async function mountEditor(
   }
 
   let name = original?.name ?? sample ?? 'Untitled.glb'
-  const format =
-    FORMATS.find((f) => f.extensions.some((e) => name.toLowerCase().endsWith(`.${e}`))) ?? GLB
-  // a file that is not GLB becomes a GLB scene beside it
-  let converted = Boolean(original && format !== GLB)
+  // a file that is not GLB (a .gltf too) becomes a GLB scene beside it
+  let converted = Boolean(original && !/\.glb$/i.test(name))
   if (converted) name = `${base(name)}.glb`
   const untitledId = crypto.randomUUID()
 

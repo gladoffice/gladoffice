@@ -15,7 +15,7 @@ import { disposeObject } from '../io'
 import { DEFAULT_SAMPLES, MAX_SIZE, MIN_SIZE } from '../render/options'
 import { openStage, type Stage, type StageOptions } from '../render/stage'
 import { turnedCamera, type Model3dCamera } from './camera'
-import { threeCamera } from './draw'
+import { ktx2Renderer, threeCamera } from './draw'
 
 /** what a 3D clip is drawn from: the element's model, camera and turn, and the frame's pixels */
 export interface ClipRequest {
@@ -80,7 +80,9 @@ export async function openModelClip(
 ): Promise<ModelClip> {
   const width = side(request.width)
   const height = side(request.height)
-  const doc = await SceneDoc.open(request.glb, 'model.glb')
+  const doc = await SceneDoc.open(request.glb, 'model.glb', {
+    renderer: ktx2Renderer(request.glb),
+  })
   // the poster has no ambient light; the frames look the same
   doc.ambientLight.visible = false
   if (request.matrix?.length === 16) {

@@ -74,7 +74,9 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
   aspect, a replaced model). A stale or missing poster is drawn again with core's
   `renderPicture` (`./render`) when the element is on the page shown in the editor: PNG,
   transparent, the frame's size times two (16 to 2048 pixels on each side), the neutral rig
-  (the model brings no lights), no ground shadow. The new poster is a change that makes no
+  (the model brings no lights), no ground shadow. A model with KTX2 pictures is read with
+  the page's one renderer (the live turn's, `sharedRenderer` of `draw.ts`), as a 3D clip's
+  frames are, so its pictures are transcoded rather than drawn black. The new poster is a change that makes no
   undo step (`noHistory`): undo brings back the camera with the poster drawn for it. Posters
   are cached by GLB and key for the session, so undo, redo and duplicates draw nothing.
   `renderPoster(el, { draw })` takes the drawing function as an option; the default loads
@@ -107,8 +109,11 @@ fov) / 2) · 1.1`, the field of view 45°. **Reset view** is `threeQuarter`.
 ## Insert and properties
 
 - **Insert › 3D model** (Elements panel, its own section): a `.glb`, `.gltf` (self-contained),
-  `.obj` or `.stl` file, read by core's `loadModel`. A GLB is kept as it is; the others are
-  written as GLB (`saveModel(object, 'glb')`). The element is centred, 40 % of the page wide
+  `.obj` or `.stl` file, read by core's `loadModel`. A GLB is kept as it is unless it names a
+  picture outside itself (its pictures left blank on reading); that GLB and the others are
+  written as GLB (`saveModel(object, 'glb')`), so the element never names an outside file
+  (the `.glad` reader refuses one, and an exported site would fetch it). Replace model reads
+  its file the same way. The element is centred, 40 % of the page wide
   at most (4:3), framed from `threeQuarter`, its poster drawn before it appears. A file core
   cannot read shows "Could not import {name}".
 - **From the model library** (a second button in that section): the host's
@@ -293,6 +298,10 @@ Unit (`packages/artboard/src/model3d/*.test.ts`):
 - `the .glad reader refuses a 3D model whose src is not a GLB and cleans its other fields`
 - `a 3D model from someone else’s document whose GLB names a picture, buffer or relative file outside the file is refused`; `… on an exported website adds no script, handler or markup from its name` (`packages/artboard/src/model3d/site/untrusted.test.ts`)
 - `Model3dBody shows the poster, and a stand-in without one`
+- `an inserted GLB naming an outside picture is written without it`
+  (`packages/scene3d-core/tests/embed-file.test.ts`)
+- `a poster and a clip read a KTX2 model with a renderer, and other models without one`
+  (`packages/scene3d-core/tests/embed-ktx2-renderer.test.ts`)
 - `the model3d modules are imported only on use` (no static import of three.js, core,
   `draw.ts`, `live.ts`, `insert.ts` or `linked.ts` from the editor's eager modules)
 
