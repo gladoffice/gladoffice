@@ -36,7 +36,7 @@ import {
   type StyleDefinition,
 } from './import-core'
 import { addClassical } from './classical'
-import { readIndex, writeIndex, type IndexSizes } from './library-files'
+import { overBudget, readIndex, writeIndex, type IndexSizes } from './library-files'
 import { PACKAGE, SOURCES } from './names'
 
 const DEFAULT_SOURCE = SOURCES
@@ -136,16 +136,6 @@ function reportShards(sizes: IndexSizes): void {
     console.log(
       `Shard ${shard.path}: ${shard.pieces} pieces; catalog.json ${kib(shard.catalog.brotli)} Brotli, search.json ${kib(shard.search.brotli)} Brotli.`,
     )
-}
-
-/** Whether a catalogue, search data or names file, a shard's too, is over its budget. */
-function overBudget(sizes: IndexSizes): boolean {
-  return [sizes, ...sizes.shards].some(
-    (folder) =>
-      folder.catalog.brotli > LIBRARY_BUDGETS.catalog ||
-      folder.search.brotli > LIBRARY_BUDGETS.search ||
-      folder.names.some((names) => names.brotli > LIBRARY_BUDGETS.names),
-  )
 }
 
 function main(): void {

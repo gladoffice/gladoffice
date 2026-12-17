@@ -22,6 +22,7 @@
     "classical-bulk": "bun scripts/classical-bulk.ts",
     "classical-scores": "bun scripts/classical-scores.ts",
     "reorchestrate": "bun scripts/reorchestrate.ts",
+    "video-rescore": "bun scripts/video-rescore.ts",
     "translations": "bun scripts/translations.ts",
     "composers": "bun scripts/composers.ts"
   },

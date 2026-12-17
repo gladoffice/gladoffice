@@ -23,7 +23,8 @@ and synthesizer: `@gladoffice/music-core`; editor: `apps/music`. Scores are CC0 
   whose meta says `"collection": "video-score"` is written there).
 - `classical/`: per classical piece its meta and repair record. `composers/`: composer registry and names.
 - `translations/<lang>.json`: translated piece names and descriptions (zh, fr, es, ja, ko).
-- `scripts/`: import, classical, re-orchestration, re-balance, track names, translations, composers.
+- `scripts/`: import, classical, re-orchestration, re-balance, track names, translations, composers,
+  and `video-rescore` (a Dot batch of video scores composed again, checked and imported).
   A schema 1 `.gladmusic` (an outside delivery) is converted by `tools/gladmusic-schema1.ts`.
 - `REORCHESTRATION.md`, `REBALANCE.md`, `TRACK-NAMES.md`, `reports/`: records of those runs.
 - `src/`: data, search, preview, the view; `tests/`: unit tests.
@@ -31,7 +32,7 @@ and synthesizer: `@gladoffice/music-core`; editor: `apps/music`. Scores are CC0 
 ## Test
 
 - `bun run --filter @gladoffice/music-library test` and `bun run --filter @gladoffice/music-library typecheck`
-- Also `import`, `classical`, `reorchestrate`, `translations`, `composers`; E2E: `e2e/web/music-library.spec.ts`
+- Also `import`, `classical`, `reorchestrate`, `video-rescore`, `translations`, `composers`; E2E: `e2e/web/music-library.spec.ts`
 
 ## Rules
 

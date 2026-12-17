@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tags and search words (docs/spec/music-library.md, Tags; Library view › Search).
 import { readFileSync, readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { LibraryCatalog, LibraryPiece, LibrarySearchData, LibraryTerms } from '../src/catalog'
 import { withSearchTags } from '../src/catalog'
@@ -11,6 +12,7 @@ import { buildSearchIndex, queryTerms, searchPieces, splitWord } from '../src/se
 import { en } from '../src/strings'
 import { STYLE_TAGS, TAGS, isGameTag, pieceTags } from '../src/tags'
 import { decodeLibraryView, encodeLibraryView, DEFAULT_VIEW } from '../src/url'
+import { readIndex } from '../scripts/library-files'
 import { labelProblems, labelled } from '../scripts/tags'
 import { termsProblems } from '../scripts/terms'
 
@@ -20,6 +22,8 @@ const search = read<LibrarySearchData>('search.json')
 const { descriptions } = search
 // the pieces with their tags, as the view and the agent search see them (Served files)
 const catalog = withSearchTags(read<LibraryCatalog>('catalog.json'), search)
+// the main library and the video scores' shard, which `catalog.json` alone leaves out
+const library = readIndex(fileURLToPath(at(''))).catalog
 const termsOf = (lang: string) => read<LibraryTerms>(`terms/${lang}.json`)
 const english = (key: string) => (key in en ? [en[key as keyof typeof en]] : [])
 const index = buildSearchIndex(catalog, { labels: english, descriptions, terms: [termsOf('en')] })
@@ -75,12 +79,12 @@ describe('tags', () => {
     ])
     for (const [style, tags] of Object.entries(STYLE_TAGS))
       for (const tag of tags) expect(TAGS.has(tag), `${style}: ${tag}`).toBe(true)
-    for (const entry of catalog.pieces)
+    for (const entry of library.pieces)
       for (const tag of STYLE_TAGS[entry.style] ?? []) expect(entry.tags, entry.id).toContain(tag)
   })
 
   it('every catalogue tag is in the vocabulary', () => {
-    for (const entry of catalog.pieces)
+    for (const entry of library.pieces)
       for (const tag of entry.tags ?? []) expect(TAGS.has(tag), `${entry.id}: ${tag}`).toBe(true)
   })
 
