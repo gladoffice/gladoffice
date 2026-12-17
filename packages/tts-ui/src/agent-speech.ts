@@ -11,7 +11,9 @@ export async function agentSpeech(
   signal?: AbortSignal,
 ): Promise<SpeechResult> {
   const { speech } = await import('@gladoffice/tts/client')
-  const found = await speech.availability()
+  const found = await speech.availability().catch(() => {
+    throw new Error('the speech files could not be downloaded: check the connection and try again')
+  })
   if (found.state === 'missing') throw new Error('speech is not available in this build')
   if (found.state === 'download')
     throw new Error(

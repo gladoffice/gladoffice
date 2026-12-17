@@ -91,14 +91,19 @@ export function decodePlaces(file: PlacesFile): PlaceTable {
   return {
     q,
     rows: places,
+    // the part before a comma too: Natural Earth's only Washington is "Washington, D.C."
     keys: places.map(([name, ascii]) => [
-      normalizeName(name),
-      ...(ascii ? [normalizeName(ascii)] : []),
+      ...new Set(
+        [name, ...(ascii ? [ascii] : [])].flatMap((n) => [
+          normalizeName(n),
+          normalizeName(n.split(',')[0]!),
+        ]),
+      ),
     ]),
   }
 }
 
-/** case, accents, punctuation and extra spaces left out */
+/** case, accents, punctuation and extra spaces left out; "St" read as "Saint" */
 export function normalizeName(text: string): string {
   return text
     .normalize('NFKD')
@@ -107,7 +112,11 @@ export function normalizeName(text: string): string {
     .replace(/[^\p{L}\p{N}\s]/gu, '')
     .replace(/\s+/g, ' ')
     .trim()
+    .replace(/(?<=^| )st(?= |$)/g, 'saint')
 }
+
+/** places Natural Earth keeps as countries of their own that "…, China" also takes */
+const WITHIN: Record<string, string> = { HKG: 'CHN', MAC: 'CHN' }
 
 export function findCountry(countries: GeoCountry[], query: string): GeoCountry | undefined {
   const key = normalizeName(query)
@@ -134,7 +143,9 @@ export function findPlace(
   const key = normalizeName(within ? query.slice(0, comma) : query)
   if (!key) return undefined
   const at = places.rows.findIndex(
-    (row, i) => places.keys[i]!.includes(key) && (!within || row[2] === within.id),
+    (row, i) =>
+      places.keys[i]!.includes(key) &&
+      (!within || row[2] === within.id || WITHIN[row[2]] === within.id),
   )
   if (at >= 0) {
     const [name, , country, lat, lon] = places.rows[at]!

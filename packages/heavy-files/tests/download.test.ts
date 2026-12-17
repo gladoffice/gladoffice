@@ -2,7 +2,14 @@
 // docs/spec/architecture.md, Heavy files on use: the worker's download of a folder's files.
 import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
-import { download, downloadBytes, loadFile, loadVerified, pieceUrls } from '../src/download'
+import {
+  download,
+  downloadBytes,
+  loadFile,
+  loadVerified,
+  PieceSizeError,
+  pieceUrls,
+} from '../src/download'
 
 const serve = (files: Record<string, Uint8Array>) =>
   (async (url: string, init?: RequestInit) => {
@@ -71,6 +78,19 @@ describe('heavy file download', () => {
       })) as typeof fetch
     const bytes = await loadFile('https://x/', 'zh/dict.txt', sizes, () => {}, { fetcher })
     expect(bytes).toEqual(raw)
+  })
+
+  it('a piece whose size differs from files.json fails', async () => {
+    const piece = gzipSync(new Uint8Array(3000).map((_, i) => i % 7))
+    const sizes = { 'voices/a.bin.gz': [piece.length + 1] }
+    const fetcher = serve({ 'https://x/voices/a.bin.gz': piece })
+    const loading = loadFile('https://x/', 'voices/a.bin', sizes, () => {}, { fetcher })
+    await expect(loading).rejects.toBeInstanceOf(PieceSizeError)
+    // a file the list does not size is taken as it comes
+    const free = serve({ 'https://x/a.wasm': new Uint8Array([1, 2]) })
+    expect(await loadFile('https://x/', 'a.wasm', {}, () => {}, { fetcher: free })).toEqual(
+      new Uint8Array([1, 2]),
+    )
   })
 
   it('a verified download checks each piece and keeps it in Cache Storage for the next time', async () => {

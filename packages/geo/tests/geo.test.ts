@@ -53,6 +53,14 @@ const COUNTRIES = decodeCountries({
       label: [-5.5, 7.5],
       rings: [ring([-8, 4], [-3, 4], [-3, 10], [-8, 10], [-8, 4])],
     },
+    {
+      id: 'CHN',
+      a2: 'CN',
+      name: 'China',
+      names: ["People's Republic of China"],
+      label: [106, 32],
+      rings: [ring([75, 20], [130, 20], [130, 50], [75, 50], [75, 20])],
+    },
   ],
 })
 
@@ -63,8 +71,12 @@ const PLACES = decodePlaces({
   places: [
     ['Paris', 0, 'FRA', 4886, 235, 11000000],
     ['São Paulo', 'Sao Paulo', 'BRA', -2355, -4663, 18800000],
-    ['Paris', 0, 'USA', 3366, -9555, 25000],
+    ['Hong Kong', 0, 'HKG', 2231, 11418, 7206000],
+    ['St.  Petersburg', 'St. Petersburg', 'RUS', 5994, 3031, 4553000],
+    ['Washington,  D.C.', 'Washington, D.C.', 'USA', 3890, -7701, 4338000],
     ['Zürich', 'Zurich', 'CHE', 4737, 854, 1100000],
+    ['St. Petersburg', 0, 'USA', 2777, -8268, 800313],
+    ['Paris', 0, 'USA', 3366, -9555, 25000],
   ],
 })
 
@@ -117,6 +129,25 @@ describe('lookup', () => {
       lon: -5.5,
     })
     expect(findPlace(PLACES, COUNTRIES, 'Atlantis')).toBeUndefined()
+  })
+
+  it('finds a place by its usual name: Washington, Saint Petersburg, Hong Kong, China', () => {
+    // the rows as Natural Earth spells them, double spaces included
+    const dc = 'Washington,  D.C.'
+    expect(findPlace(PLACES, COUNTRIES, 'Washington')?.name).toBe(dc)
+    expect(findPlace(PLACES, COUNTRIES, 'Washington, US')?.name).toBe(dc)
+    expect(findPlace(PLACES, COUNTRIES, 'Washington, D.C.')?.name).toBe(dc)
+    expect(findPlace(PLACES, COUNTRIES, 'Saint Petersburg')).toMatchObject({
+      name: 'St.  Petersburg',
+      country: 'RUS',
+    })
+    expect(findPlace(PLACES, COUNTRIES, 'St Petersburg, US')?.country).toBe('USA')
+    expect(findPlace(PLACES, COUNTRIES, 'Hong Kong, China')).toMatchObject({
+      name: 'Hong Kong',
+      country: 'HKG',
+    })
+    // China takes in Hong Kong and Macau, never another country's places
+    expect(findPlace(PLACES, COUNTRIES, 'Paris, China')).toBeUndefined()
   })
 
   it('finds a country by id, code and its other names', () => {

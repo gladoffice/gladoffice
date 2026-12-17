@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The speech worker (docs/spec/tts.md, 2 and 6): Kokoro v1.1-zh (q8) in onnxruntime-web's
+ * The speech worker (docs/spec/tts.md, 2 and 6): Kokoro v1.1-zh (q4) in onnxruntime-web's
  * WebAssembly build (the proof of concept found WebGPU no faster for this model; the desktop
  * app's native ONNX Runtime first, docs/spec/native-compute.md), with the model, voices and
  * G2P data from the build's speech folder (`tts/<hash>/`, gzipped pieces) and the runtime from

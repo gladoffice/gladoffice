@@ -76,6 +76,7 @@ export type SpeechAvailability =
 /** what the browser client (`@gladoffice/tts/client`) and the Node entry (`@gladoffice/tts/node`) offer */
 export interface SpeechEngine {
   voices: readonly TtsVoice[]
+  /** `missing` only for a build without speech files; a list that cannot be fetched rejects */
   availability(): Promise<SpeechAvailability>
   /** streams chunk after chunk; aborting the signal stops at once and rejects with an AbortError */
   speak(request: SpeakRequest, options?: SpeakOptions): AsyncIterable<SpeechChunk>

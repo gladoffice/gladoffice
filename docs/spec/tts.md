@@ -201,13 +201,19 @@ tools/check-web-build.mjs` passes with unchanged budgets.
   `packages/tts/files/`, group `tts` (`tools/packs`, optional until its pack is published:
   recorded for push day), fetched by `bun run assets:fetch`.
 - The build copies them into `tts/<hash>/` (named by their content), cut into pieces of
-  16 MiB, each packed as a gzip stream of its own (the host serves at most 25 MiB a file and
+  16 MiB before packing, each packed as a gzip stream of its own (the host serves at most 25 MiB a file and
   does not compress unknown types), listed in `files.json`. The worker unpacks each piece
   (`DecompressionStream`) unless the host already did (`Content-Encoding: gzip`, as vite
   preview sends for `.gz`; the converter's pieces work the same way), joins them, and counts
-  the bytes for its progress bar. Acceptance (`packages/heavy-files/tests/download.test.ts`):
-  `joins gzipped pieces and decompresses them, counting the bytes downloaded`, `takes a piece
-the host already unpacked (Content-Encoding: gzip) as it is`.
+  the bytes for its progress bar. A piece whose bytes as served differ from the size
+  `files.json` gives for it (damaged storage, a proxy that rewrote it) fails the load, and the
+  speech worker then forgets everything stored of the folder, so Retry downloads it again
+  instead of reading the same damaged piece. Acceptance
+  (`packages/heavy-files/tests/download.test.ts`): `joins gzipped pieces and decompresses
+them, counting the bytes downloaded`, `takes a piece the host already unpacked
+(Content-Encoding: gzip) as it is`, `a piece whose size differs from files.json fails`;
+  (`packages/tts/tests/protocol.test.ts`) `a piece of the wrong size forgets what was stored
+of the folder`.
 - **One mechanism:** the cut-out's download, piece list and onnxruntime loader are
   generalised into one shared export used by both the cut-out and speech, and the
   onnxruntime-web runtime files are served once for both. `bun run check:duplicates`
@@ -229,7 +235,8 @@ finishes` (offline; Firefox runs it without the service worker, which Playwright
   dialog never shows the download notice or "Downloading…", and the agent's `tts` op (9) is
   never refused for a download. Acceptance (`packages/tts/tests/client.test.ts`): `on the web
 the first use reports its download size until the model is stored`, `in the desktop app the
-speech files are built in: ready, and loading them shows no download`.
+speech files are built in: ready, and loading them shows no download`, `a file list that
+cannot be fetched is a failed download, not a build without speech`.
 - **The speech dialog** (`@gladoffice/tts-ui`, `openSpeechDialog`, 11; Svelte 5, loaded
   only when opened, bringing the shared dialog frame and form styles into its document when that
   document lacks them (`@gladoffice/ui/dialog-frame-styles`: the artboard island loads neither),
@@ -248,8 +255,11 @@ speech files are built in: ready, and loading them shows no download`.
   - **Preview** (speaks the text's first sentence, about 200 characters at most, and plays
     it; pressed again while it plays, it stops), **Cancel**, and the primary **Generate**
     (narration) or **Insert** (insert), disabled while the text is empty.
-    `speech.availability()` decides the rest: `missing` shows "Speech is not available in this
-    build." and only Cancel works; `download` shows "Speech needs a one-time download of
+    `speech.availability()` decides the rest: `missing` (only a build without a speech
+    folder) shows "Speech is not available in this build." and only Cancel works; when the
+    build has one but its file list cannot be fetched (offline, a flaky network),
+    `availability()` rejects and the dialog shows "The download failed. Check the connection
+    and try again." with **Retry**, which asks again; `download` shows "Speech needs a one-time download of
     {size}." (the size from `bytes`, in MB). In that state Preview and Generate/Insert download
     first: the first one pressed shows the progress bar ("Downloading… 42%") under the
     controls, then generates; there is no separate Download button, so the person decides
@@ -266,7 +276,8 @@ speech files are built in: ready, and loading them shows no download`.
 so and offers only Cancel`, `the first use shows the download size`, `generating
 downloads first with a progress bar, then resolves the speech`, `Cancel during the
 download stops it and keeps the dialog as it was`, `a failed download says so and Retry
-tries again`, `the default voice follows the text's language until one is picked`,
+tries again`, `a file list that cannot be fetched says the download failed and Retry asks
+again`, `the default voice follows the text's language until one is picked`,
     `Preview speaks and plays the first sentence only`, `generating shows its step at once and
 Cancel stops it`, `Cancel and Escape resolve null`; (`packages/tts-ui/tests/open.test.ts`)
     `openSpeechDialog mounts on use and resolves when the dialog closes`, `an aborted signal
@@ -276,7 +287,7 @@ closes the dialog with null`.
 - **As built (2026-11-18):** the shared mechanism is `@gladoffice/heavy-files`
   (architecture.md, Heavy files on use); the folders are declared in
   `apps/web/config/heavy-files.ts`. `tts/<hash>/` holds, each gzipped and cut into pieces of
-  at most 20 MiB: `model.onnx.gz` (`model.onnx.0.gz`, … for the q8 model), `voices/<id>.bin.gz`,
+  16 MiB before packing: `model.onnx.gz` (`model.onnx.0.gz`, `model.onnx.1.gz`, …), `voices/<id>.bin.gz`,
   `zh/dict.txt.gz`, `zh/phrases.txt.gz`, `zh/chars.txt.gz`, `en/lexicon.txt.gz` and
   `files.json`. Notes and licences in `packages/tts/files/` are not served; they go to the
   third-party notices (`tools/gen-web-notices.mjs`, which needs a full licence text there
@@ -369,7 +380,9 @@ lang?, track?, at?, name? }` speaks `text` and inserts it as `insertSound` inser
   step or nothing. Its summary line gives the clip's span and the word times on the
   document's clock. In the app the agent never starts the first-use download: when the
   files are not stored, the op is refused with "the speech files are not downloaded: Insert
-  speech… downloads them once" (`missing`: "speech is not available in this build"), so the
+  speech… downloads them once" (`missing`: "speech is not available in this build"; a file
+  list that cannot be fetched: "the speech files could not be downloaded: check the
+  connection and try again"), so the
   person decides about the download in the dialog (decision of the E2 worker). In the
   desktop app the files are always there (6), so this refusal never happens.
 - **Video** (the video op group, `packages/artboard/src/agent/video-speech.ts`, in the app

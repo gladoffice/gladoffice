@@ -2,7 +2,7 @@
 
 # @gladoffice/tts
 
-Offline text to speech for Chinese and English: Kokoro v1.1-zh (q8) in onnxruntime-web (in a
+Offline text to speech for Chinese and English: Kokoro v1.1-zh (q4) in onnxruntime-web (in a
 Worker in the browser, its WebAssembly build in Node), our own G2P (`src/g2p/zh/`,
 `src/g2p/en/`), the tokenizer, sentence chunking, streaming synthesis with Cancel and word
 times. Streamed chunks use the loudness of their sound. The joined line is normalised to

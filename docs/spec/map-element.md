@@ -56,9 +56,12 @@ An environment-free core package (architecture.md, Environment-free core package
   or a box). Both take a central meridian: 0 for the world, the region's middle otherwise.
   Projected `y` grows to the north; the map flips it.
 - **Lookup** (`findPlace`, `findCountry`): case, accents, punctuation and extra spaces are
-  ignored. A country matches its id, ISO A2 or any of its names ("usa", "U.S.A.",
-  "United States", "FRA"). A place matches its name or ASCII name, the most populous
-  first; "Paris, France" or "Paris, US" narrows to that country. A name that is no place
+  ignored, and the word "St" reads as "Saint" ("Saint Petersburg" finds "St. Petersburg").
+  A country matches its id, ISO A2 or any of its names ("usa", "U.S.A.",
+  "United States", "FRA"). A place matches its name or ASCII name, or their part before the
+  first comma ("Washington" finds "Washington, D.C."), the most populous first; "Paris,
+  France" or "Paris, US" narrows to that country, and China also takes Hong Kong and Macau
+  ("Hong Kong, China"), which Natural Earth keeps as countries of their own. A name that is no place
   but a country gives the country's label point. Nothing found: `undefined`, and the op
   says "No place called "X" in the map data; give lat and lon".
 - **Routes**: `great-circle` (the default; 64 points along the great circle) or `straight`
@@ -155,7 +158,7 @@ interface MapSpec {
 
 Acceptance (`packages/geo/tests/`): `equal earth matches the published projection`,
 `mercator is conformal and clamps the poles`, `finds a place by name, accents and country`,
-`finds a country by id, code and its other names`, `a great circle route bends towards the
+`finds a place by its usual name: Washington, Saint Petersburg, Hong Kong, China`, `finds a country by id, code and its other names`, `a great circle route bends towards the
 pole`, `a route across the antimeridian is broken in two`; (`packages/artboard/src/map/`):
 `a world map is a group of water, land and its places`, `a country map is clipped to its
 box`, `a highlight fades in, a route draws and its end pops when the head arrives`, `a
