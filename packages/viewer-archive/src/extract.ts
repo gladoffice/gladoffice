@@ -39,17 +39,27 @@ async function bytesOf(entry: Entry): Promise<Uint8Array | null> {
   }
 }
 
+async function write(folder: Folder, parts: string[], name: string, bytes: Uint8Array) {
+  let dir = folder
+  for (const part of parts) dir = await dir.getDirectoryHandle(part, { create: true })
+  const writable = await (await dir.getFileHandle(name, { create: true })).createWritable()
+  await writable.write(bytes)
+  await writable.close()
+}
+
 /**
  * writes each file under `folder` at its sanitized path; an entry that cannot be unpacked
- * is skipped and named in `skipped`, the rest are still written
+ * or written (a folder of that name, a name refused, a full disk) is skipped and named in
+ * `skipped`, the rest are still written; `writeError` is the first write's failure
  */
 export async function extractTo(
   folder: Folder,
   entries: Entry[],
   onProgress?: (done: number, total: number) => void,
-): Promise<{ written: number; skipped: string[] }> {
+): Promise<{ written: number; skipped: string[]; writeError?: unknown }> {
   const files = entries.filter((e) => !e.dir)
   const skipped: string[] = []
+  let writeError: unknown
   let written = 0
   let done = 0
   for (const entry of files) {
@@ -57,16 +67,17 @@ export async function extractTo(
     const name = parts.pop()
     const bytes = name ? await bytesOf(entry) : null
     if (name && bytes) {
-      let dir = folder
-      for (const part of parts) dir = await dir.getDirectoryHandle(part, { create: true })
-      const writable = await (await dir.getFileHandle(name, { create: true })).createWritable()
-      await writable.write(bytes)
-      await writable.close()
-      written++
+      try {
+        await write(folder, parts, name, bytes)
+        written++
+      } catch (error) {
+        writeError ??= error
+        skipped.push(entry.path)
+      }
     } else if (name) skipped.push(entry.path)
     onProgress?.(++done, files.length)
   }
-  return { written, skipped }
+  return { written, skipped, ...(writeError === undefined ? {} : { writeError }) }
 }
 
 /**

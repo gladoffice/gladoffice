@@ -52,6 +52,18 @@ class Reader {
     }
     return value
   }
+  /**
+   * how many items a list of the header holds: each takes at least a bit of what is left,
+   * so a crafted count never makes an array of billions (area review 2026-12-17)
+   */
+  count(): number {
+    const count = this.number()
+    if (count > this.room()) throw new ArchiveError('corrupt')
+    return count
+  }
+  room(): number {
+    return (this.bytes.length - this.at) * 8
+  }
   take(length: number): Uint8Array {
     if (this.at + length > this.bytes.length) throw new ArchiveError('corrupt')
     const out = this.bytes.subarray(this.at, this.at + length)
@@ -104,7 +116,7 @@ const hex = (bytes: Uint8Array) => [...bytes].map((b) => b.toString(16).padStart
 
 function readFolder(r: Reader): Folder {
   const coders: Coder[] = []
-  const count = r.number()
+  const count = r.count()
   for (let i = 0; i < count; i++) {
     const flags = r.byte()
     const id = hex(r.take(flags & 0x0f))
@@ -147,7 +159,7 @@ function readStreams(r: Reader): Streams {
     if (id === ID.end) break
     if (id === ID.packInfo) {
       streams.packPos = r.number()
-      const count = r.number()
+      const count = r.count()
       for (;;) {
         const sub = r.number()
         if (sub === ID.end) break
@@ -159,7 +171,7 @@ function readStreams(r: Reader): Streams {
       }
     } else if (id === ID.unpackInfo) {
       r.expect(ID.folder)
-      const count = r.number()
+      const count = r.count()
       if (r.byte() !== 0) throw new ArchiveError('corrupt')
       for (let i = 0; i < count; i++) streams.folders.push(readFolder(r))
       r.expect(ID.unpackSize)
@@ -180,7 +192,9 @@ function readStreams(r: Reader): Streams {
       const counts = streams.folders.map(() => 1)
       let sub = r.number()
       if (sub === ID.numUnpackStream) {
-        for (let i = 0; i < counts.length; i++) counts[i] = r.number()
+        let total = 0
+        for (let i = 0; i < counts.length; i++) total += counts[i] = r.count()
+        if (total > r.room()) throw new ArchiveError('corrupt')
         sub = r.number()
       }
       streams.subSizes = streams.folders.map((folder, i) => {
@@ -193,6 +207,7 @@ function readStreams(r: Reader): Streams {
           if (n < 2) return
           let sum = 0
           for (let k = 0; k < n - 1; k++) sum += streams.subSizes[i]![k] = r.number()
+          if (sum > folderSize(folder)) throw new ArchiveError('corrupt')
           streams.subSizes[i]![n - 1] = folderSize(folder) - sum
         })
         sub = r.number()
@@ -300,7 +315,9 @@ export function read7z(bytes: Uint8Array): Entry[] {
   if (start + nextSize > bytes.length) throw new ArchiveError('corrupt')
   let r = new Reader(bytes.subarray(start, start + nextSize))
   let id = r.number()
-  while (id === ID.encodedHeader) {
+  // 7-Zip packs a header once; a header that unpacks to itself would loop forever
+  for (let level = 0; id === ID.encodedHeader; level++) {
+    if (level === 2) throw new ArchiveError('corrupt')
     const packed = readStreams(r)
     checkMethods(packed)
     r = new Reader(decodeFolder(bytes, packed, 0))
@@ -324,7 +341,7 @@ export function read7z(bytes: Uint8Array): Entry[] {
     } else if (id === ID.additionalStreams) readStreams(r)
     else if (id === ID.mainStreams) streams = readStreams(r)
     else if (id === ID.files) {
-      fileCount = r.number()
+      fileCount = r.count()
       for (;;) {
         const type = r.number()
         if (type === ID.end) break
@@ -335,7 +352,8 @@ export function read7z(bytes: Uint8Array): Entry[] {
         else if (type === ID.name) {
           if (r.byte() !== 0) throw new ArchiveError('corrupt')
           const text = new TextDecoder('utf-16le').decode(r.take(end - r.at))
-          names.push(...text.split('\0').slice(0, fileCount))
+          // one by one: spread as arguments, about 125,000 names overflow the stack
+          for (const name of text.split('\0').slice(0, fileCount)) names.push(name)
         } else if (type === ID.mtime) {
           const defined = r.defined(fileCount)
           if (r.byte() !== 0) throw new ArchiveError('corrupt')
@@ -347,7 +365,9 @@ export function read7z(bytes: Uint8Array): Entry[] {
   }
   checkMethods(streams)
 
-  const folders = new Map<number, Uint8Array>()
+  // only the last unpacked folder (up to 500 MB) is kept: entries are read in archive
+  // order, so one folder at a time serves Extract all
+  let last: { folder: number; data: Uint8Array } | undefined
   const entries: Entry[] = []
   let folder = 0
   let inFolder = 0
@@ -386,9 +406,12 @@ export function read7z(bytes: Uint8Array): Entry[] {
       blocked: folderTooLarge(folderSize(streams.folders[folder]!)),
       read: async () => {
         if (entry.blocked) throw new ArchiveError('tooLarge')
-        let data = folders.get(at.folder)
-        if (!data) folders.set(at.folder, (data = decodeFolder(bytes, streams, at.folder)))
-        return data.slice(at.offset, at.offset + size)
+        if (last?.folder !== at.folder) {
+          // let go of the old folder first, so two are never held while the next decodes
+          last = undefined
+          last = { folder: at.folder, data: decodeFolder(bytes, streams, at.folder) }
+        }
+        return last.data.slice(at.offset, at.offset + size)
       },
     }
     entries.push(entry)

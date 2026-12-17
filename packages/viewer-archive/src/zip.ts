@@ -82,15 +82,15 @@ export function readZip(bytes: Uint8Array): Entry[] {
       const length = view.getUint16(extra + 2, true)
       if (id === 1) {
         let field = extra + 4
-        if (size === 0xffffffff) {
-          size = u64(view, field)
+        const next = () => {
+          if (field + 8 > Math.min(extra + 4 + length, extraEnd, bytes.length))
+            throw new ArchiveError('corrupt')
           field += 8
+          return u64(view, field - 8)
         }
-        if (packed === 0xffffffff) {
-          packed = u64(view, field)
-          field += 8
-        }
-        if (local === 0xffffffff) local = u64(view, field)
+        if (size === 0xffffffff) size = next()
+        if (packed === 0xffffffff) packed = next()
+        if (local === 0xffffffff) local = next()
       }
       extra += 4 + length
     }

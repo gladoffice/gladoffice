@@ -60,7 +60,8 @@ export function readTar(bytes: Uint8Array): Entry[] {
     const paxSize = paxRecords?.get('size')
     const size = paxSize !== undefined ? Number(paxSize) : number(header, 124, 12)
     const start = at + 512
-    if (start + size > bytes.length) throw new ArchiveError('corrupt')
+    // a negative size would step back onto this header again and again
+    if (!(size >= 0) || start + size > bytes.length) throw new ArchiveError('corrupt')
     at = start + Math.ceil(size / 512) * 512
     const data = () => bytes.subarray(start, start + size)
     if (type === 'L') {

@@ -5,6 +5,7 @@ export const en = {
   protectedBook: 'This book is protected (DRM) and cannot be opened',
   kfxBook: 'KFX books are not supported',
   unreadableBook: 'This book could not be read',
+  tooLargeBook: 'This book is too large to open',
   previousPage: 'Previous page',
   nextPage: 'Next page',
   progress: 'Reading progress',

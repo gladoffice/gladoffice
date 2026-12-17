@@ -11,6 +11,41 @@ const CHAPTER =
   '<body><p>Text</p><iframe credentialless="" src="https://tracker.example/"></iframe>' +
   '<object data="https://tracker.example/o"/><embed src="https://tracker.example/e"/></body></html>'
 
+const CHAPTER_HTML =
+  '<html><head><title>1</title></head><body><p>Text</p><iframe src="https://tracker.example/"></iframe></body></html>'
+
+/** an old-format MOBI (version 6, uncompressed, UTF-8) of one text record */
+function mobi6(html: string): Uint8Array<ArrayBuffer> {
+  const text = new TextEncoder().encode(html)
+  const title = new TextEncoder().encode('Book')
+  const record0 = new Uint8Array(248 + title.length)
+  const r0 = new DataView(record0.buffer)
+  r0.setUint16(0, 1) // no compression
+  r0.setUint16(8, 1) // one text record
+  r0.setUint16(10, 4096)
+  record0.set(new TextEncoder().encode('MOBI'), 16)
+  r0.setUint32(20, 232)
+  r0.setUint32(24, 2)
+  r0.setUint32(28, 65001)
+  r0.setUint32(36, 6)
+  r0.setUint32(84, 248)
+  r0.setUint32(88, title.length)
+  r0.setUint32(108, 2)
+  r0.setUint32(244, 0xffffffff)
+  record0.set(title, 248)
+  const start = 78 + 2 * 8 + 2
+  const out = new Uint8Array(start + record0.length + text.length)
+  const view = new DataView(out.buffer)
+  out.set(new TextEncoder().encode('old'), 0)
+  out.set(new TextEncoder().encode('BOOKMOBI'), 60)
+  view.setUint16(76, 2)
+  view.setUint32(78, start)
+  view.setUint32(86, start + record0.length)
+  out.set(record0, start)
+  out.set(text, start + record0.length)
+  return out
+}
+
 describe('a book page loads no frame', () => {
   it('renames frames, objects and embeds and adds a policy refusing them', () => {
     const page = withoutFrames(CHAPTER, 'application/xhtml+xml')
@@ -33,6 +68,37 @@ describe('a book page loads no frame', () => {
     expect(withoutFrames('<svg><iframe/></svg>', 'image/svg+xml')).toBe(
       '<svg><gladoffice-blocked-iframe/></svg>',
     )
+  })
+
+  it('a namespace-prefixed XHTML page gets the renaming and the policy too', () => {
+    const XHTML = 'http://www.w3.org/1999/xhtml'
+    const body =
+      '<h:body><h:p>Text</h:p><h:iframe src="https://tracker.example/"/><h:object data="https://tracker.example/o"></h:object></h:body>'
+    for (const source of [
+      `<h:html xmlns:h="${XHTML}"><h:head><h:title>1</h:title></h:head>${body}</h:html>`,
+      `<h:html xmlns:h="${XHTML}">${body}</h:html>`,
+    ]) {
+      const page = withoutFrames(source, 'application/xhtml+xml')
+      expect(page).not.toMatch(/<\/?h:(iframe|object)\b/)
+      const doc = new DOMParser().parseFromString(page, 'application/xhtml+xml')
+      expect(doc.querySelector('parsererror')).toBeNull()
+      expect(doc.getElementsByTagNameNS(XHTML, 'iframe')).toHaveLength(0)
+      // the policy is an XHTML meta in the page's head, where the browser reads it
+      const meta = doc.getElementsByTagNameNS(XHTML, 'head')[0]?.firstElementChild
+      expect(meta?.namespaceURI).toBe(XHTML)
+      expect(meta?.localName).toBe('meta')
+      expect(meta?.getAttribute('content')).toContain("frame-src 'none'")
+    }
+  })
+
+  it('an old MOBI book page goes through it too', async () => {
+    const book = await makeBook(new File([mobi6(CHAPTER_HTML)], 'old.mobi'))
+    expect(book.sections).toHaveLength(1)
+    const url = await book.sections![0]!.load!()
+    const page = await (await fetch(url)).text()
+    expect(page).toContain('Text')
+    expect(page).not.toMatch(/<iframe\b/i)
+    expect(page).toContain("frame-src 'none'")
   })
 
   it('every page of an opened book goes through it', async () => {

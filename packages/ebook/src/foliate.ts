@@ -41,11 +41,14 @@ const TYPES: Record<string, string> = {
   fb2: 'application/x-fictionbook+xml',
 }
 
-/** a page's frames, objects and embeds: renamed, so they load nothing and stay well formed */
-const FRAME_TAG = /<(\/?)(iframe|frame|frameset|object|embed|portal)\b/gi
+/**
+ * a page's frames, objects and embeds, namespace-prefixed (`<h:iframe>`) or not: renamed, so
+ * they load nothing and stay well formed
+ */
+const FRAME_TAG = /<(\/?)([\w.-]+:)?(iframe|frame|frameset|object|embed|portal)\b/gi
 /** and a policy of its own that refuses them, on top of the one the page inherits */
-const FRAME_POLICY =
-  "<meta http-equiv=\"Content-Security-Policy\" content=\"frame-src 'none'; child-src 'none'; object-src 'none'\"/>"
+const framePolicy = (prefix: string) =>
+  `<${prefix}meta http-equiv="Content-Security-Policy" content="frame-src 'none'; child-src 'none'; object-src 'none'"/>`
 const PAGE_TYPES = new Set(['application/xhtml+xml', 'text/html', 'image/svg+xml'])
 
 /**
@@ -53,13 +56,15 @@ const PAGE_TYPES = new Set(['application/xhtml+xml', 'text/html', 'image/svg+xml
  * content): a chapter's `<iframe src="https://…">` would otherwise load when it opens.
  */
 export function withoutFrames(page: string, type: string): string {
-  const renamed = page.replace(FRAME_TAG, '<$1gladoffice-blocked-$2')
+  const renamed = page.replace(FRAME_TAG, '<$1$2gladoffice-blocked-$3')
   if (type === 'image/svg+xml') return renamed
-  const head = /<head\b[^>]*>/i.exec(renamed)
-  if (head) return renamed.replace(head[0], `${head[0]}${FRAME_POLICY}`)
-  const html = /<html\b[^>]*>/i.exec(renamed)
-  if (html) return renamed.replace(html[0], `${html[0]}<head>${FRAME_POLICY}</head>`)
-  return renamed
+  // the policy takes the head's prefix: unprefixed in a prefixed page it would be no XHTML meta
+  const head = /<([\w.-]+:)?head\b[^>]*>/i.exec(renamed)
+  if (head) return renamed.replace(head[0], `${head[0]}${framePolicy(head[1] ?? '')}`)
+  const html = /<([\w.-]+:)?html\b[^>]*>/i.exec(renamed)
+  if (!html) return renamed
+  const p = html[1] ?? ''
+  return renamed.replace(html[0], `${html[0]}<${p}head>${framePolicy(p)}</${p}head>`)
 }
 
 /** foliate-js's `makeBook`, loaded on use; `BOOK.CBZ` is a comic as `book.cbz` is */

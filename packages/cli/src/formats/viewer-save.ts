@@ -122,7 +122,10 @@ export async function extractEntries(
   const root = await outFolder(out, ctx, force)
   const run: Run = { root, source, ctx, force, taken: new Set(), files: [] }
   const { extractTo } = await import('@gladoffice/viewer-archive/extract')
-  const { skipped } = await extractTo(diskFolder(run, root), entries)
+  const { skipped, writeError } = await extractTo(diskFolder(run, root), entries)
+  // the other files are written; a write that failed (the write guard's refusals among
+  // them) still ends the command with its error
+  if (writeError !== undefined) throw writeError
   if (skipped.length)
     ctx.warn({
       code: 'entries_skipped',

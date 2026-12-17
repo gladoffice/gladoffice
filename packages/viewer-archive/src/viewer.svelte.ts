@@ -58,8 +58,13 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
       : ''
 
   async function extract(entries: Entry[]) {
-    // blocked or damaged entries are skipped and named; they never stop the rest
-    const files = entries.filter((entry) => !entry.dir)
+    // blocked or damaged entries are skipped and named; they never stop the rest. In archive
+    // order: a 7z keeps only its last unpacked folder, so tree order would unpack them again
+    // (the view's entries are the state's proxies, so the order comes from the state too)
+    const order = new Map(props.archive.entries.map((entry, i) => [entry, i]))
+    const files = entries
+      .filter((entry) => !entry.dir)
+      .sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
     if (!files.length) return
     try {
       const picker = folderPicker()

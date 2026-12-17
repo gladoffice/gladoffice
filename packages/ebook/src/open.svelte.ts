@@ -31,11 +31,16 @@ export async function openEbook(opened: OfficeFile, context: EditorContext): Pro
   // a zip (EPUB, CBZ) passes the zip-bomb gate before anything reads its entries: foliate's
   // zip reader inflates an entry whole (security review 2026-11-13)
   if (file.bytes[0] === 0x50 && file.bytes[1] === 0x4b) {
-    const { assertZipInflatesWithinLimits } = await import('@gladoffice/zip-gate')
+    const { assertZipInflatesWithinLimits, ZipLimitError } = await import('@gladoffice/zip-gate')
     try {
       await assertZipInflatesWithinLimits(file.bytes)
     } catch (error) {
-      throw Object.assign(fail('unreadableBook'), { cause: error })
+      // an honest size or part count past the limits; a size that lies has no `bytes`
+      const tooLarge =
+        error instanceof ZipLimitError &&
+        error.detail.limit > 0 &&
+        (error.detail.bytes !== undefined || error.detail.entries !== undefined)
+      throw Object.assign(fail(tooLarge ? 'tooLargeBook' : 'unreadableBook'), { cause: error })
     }
   }
   const why = refusal(file.bytes)

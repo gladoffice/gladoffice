@@ -5,6 +5,7 @@ export default {
   protectedBook: 'この電子書籍はDRMで保護されているため開けません',
   kfxBook: 'KFX形式の電子書籍には対応していません',
   unreadableBook: 'この電子書籍を読み込めませんでした',
+  tooLargeBook: 'This book is too large to open',
   previousPage: '前のページ',
   nextPage: '次のページ',
   progress: '読書の進捗',

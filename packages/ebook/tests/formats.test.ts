@@ -106,4 +106,15 @@ describe('zip bombs', () => {
         /could not be read|cannot be read|unreadable/i,
       )
   })
+
+  it('a comic past the size limits is too large, not unreadable', async () => {
+    // declares a 300 MiB page (one part may hold 256 MiB); nothing is inflated
+    const bytes = zipSync({ 'page1.png': PNG, 'page2.png': PNG2 })
+    const view = new DataView(bytes.buffer)
+    for (let at = 0; at + 4 <= bytes.length; at++)
+      if (view.getUint32(at, true) === 0x02014b50) view.setUint32(at + 24, 300 * 1024 ** 2, true)
+    await expect(
+      openEbook(officeFile('big.cbz', bytes), context('big.cbz', bytes)),
+    ).rejects.toThrow(/too large/i)
+  })
 })
