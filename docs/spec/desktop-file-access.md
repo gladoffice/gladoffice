@@ -55,7 +55,12 @@ folder) is granted with everything below it and kept across restarts, as git fol
 need. So the main process refuses, before the grant, the file system's root, the home
 folder and every folder above it, and a hidden folder (a name starting with `.`, or
 `AppData` and `Library` in the home folder) or any folder inside one, compared after links
-are resolved (security review, 2026-12-11). It says so in a native message, "Pick a
+are resolved (security review, 2026-12-11). Cloud folders are the one exception in
+`Library` (owner decision, 2026-12-17): a folder below `Library/CloudStorage` (Dropbox,
+OneDrive, Google Drive; `~/Dropbox` links there) or below `Library/Mobile Documents` (iCloud
+Drive, `com~apple~CloudDocs`) is allowed, never those two folders themselves, and the rest of
+`Library` stays refused. The check runs on the resolved folder, so a link inside a cloud folder
+that leads elsewhere in `Library` is refused. It says so in a native message, "Pick a
 project folder instead" (the dialog words' `projectFolder`), and answers as a cancelled
 pick. The folder granted, and answered to the page, is the resolved one that was checked,
 so a link pointed at home later moves nothing. The comparison is the system's

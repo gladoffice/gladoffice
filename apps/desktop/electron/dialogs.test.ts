@@ -148,6 +148,68 @@ describe('the system dialogs', () => {
     expect(refusedFolder('/HOME', '/home/a', 'linux')).toBe(false)
   })
 
+  it('a cloud folder below Library/CloudStorage or Library/Mobile Documents is allowed on macOS, never those two', () => {
+    const mac = (folder: string) => refusedFolder(folder, '/Users/tom', 'darwin')
+    for (const folder of [
+      '/Users/tom/Library/CloudStorage/Dropbox',
+      '/Users/tom/Library/CloudStorage/Dropbox/Projects/site',
+      '/Users/tom/Library/CloudStorage/OneDrive-Personal/Work',
+      '/users/TOM/library/cloudstorage/GoogleDrive-tom@example.com/My Drive',
+      '/Users/tom/Library/Mobile Documents/com~apple~CloudDocs',
+      '/Users/tom/Library/Mobile Documents/com~apple~CloudDocs/Résumé',
+      '/Users/tom/Library/Mobile Documents/com~apple~CloudDocs/Résumé',
+    ])
+      expect(mac(folder), folder).toBe(false)
+    for (const folder of [
+      '/Users/tom/Library',
+      '/Users/tom/Library/CloudStorage',
+      '/Users/tom/Library/CloudStorage/',
+      '/USERS/tom/LIBRARY/CLOUDSTORAGE',
+      '/Users/tom/Library/Mobile Documents',
+      '/Users/tom/library/mobile documents/',
+      '/Users/tom/Library/Preferences',
+      '/Users/tom/Library/CloudStorageX/Dropbox',
+      '/Users/tom/Library/Mobile DocumentsX/com~apple~CloudDocs',
+      '/Users/tom/Library/CloudStorage/../Preferences',
+      '/Users/tom/Library/Mobile Documents/../Preferences/x',
+      '/Users/tom/Library/CloudStorage/Dropbox/.git',
+    ])
+      expect(mac(folder), folder).toBe(true)
+    // the home folder's é composed, the picked one's decomposed: one name on macOS
+    const rene = (folder: string) => refusedFolder(folder, '/Users/rené', 'darwin')
+    expect(rene('/Users/rené/Library/CloudStorage/Dropbox')).toBe(false)
+    expect(rene('/Users/rené/Library/CloudStorage')).toBe(true)
+    expect(rene('/Users/rené/Library/Preferences')).toBe(true)
+  })
+
+  it('a link inside a cloud folder that leads into Library/Preferences is refused', async () => {
+    const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'gladoffice-pick-')))
+    try {
+      const home = join(base, 'home')
+      const preferences = join(home, 'Library', 'Preferences')
+      const cloud = join(home, 'Library', 'CloudStorage', 'Dropbox')
+      mkdirSync(preferences, { recursive: true })
+      mkdirSync(join(cloud, 'Projects'), { recursive: true })
+      const link = join(cloud, 'Projects', 'settings')
+      symlinkSync(preferences, link, 'junction')
+      const pick = (folder: string) => {
+        const { dialog, addon } = setup({ canceled: false, filePaths: [folder] })
+        const commands = dialogCommands(dialog as never, addon, () => window, {
+          home,
+          refusal: 'Pick a project folder instead',
+        })
+        return { addon, picked: commands.pick_folder(null) }
+      }
+      const refused = pick(link)
+      expect(await refused.picked).toBeNull()
+      expect(refused.addon.folderPicked).not.toHaveBeenCalled()
+      const allowed = pick(join(cloud, 'Projects'))
+      expect(await allowed.picked).toBe(join(cloud, 'Projects'))
+    } finally {
+      rmSync(base, { recursive: true, force: true })
+    }
+  })
+
   it('a picked folder is granted as the folder it leads to, as checked', async () => {
     // as the dialog resolves it: Windows' temporary folder is an 8.3 short name on CI
     const base = realpathSync.native(mkdtempSync(join(tmpdir(), 'gladoffice-pick-')))
