@@ -453,7 +453,7 @@ agree:
 - **Launches.** The first instance's `process.argv`, a second launch's `argv` and `cwd`
   (`second-instance`) and macOS `open-file` go to the addon (`launchArgs`, `launchFiles`)
   and nowhere else: an argument only ever names a file to open. In a development run the
-  script after Electron's own path is dropped first. A `file:` URI (the AppImage's desktop
+  script after Electron's own path is dropped first. A `file://` URI (the AppImage's desktop
   file hands over `%U`) becomes its path; any other URI names no file and opens nothing
   (Tests: `a launch's file URIs become paths`). A packaged app started with a
   Chromium or V8 debugging switch (`--remote-debugging-*`, `--inspect*`, `--js-flags`)

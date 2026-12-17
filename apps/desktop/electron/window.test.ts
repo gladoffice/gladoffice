@@ -98,6 +98,11 @@ describe('launches', () => {
     // a URI that names no local file is left to open nothing
     const remote = ['smb://h/x.docx', ...(process.platform === 'win32' ? [] : ['file://h/x.docx'])]
     expect(launchArgv(['/a/gladoffice', ...remote], false)).toEqual(['/a/gladoffice', ...remote])
+    // a relative file name typed after the command
+    expect(launchArgv(['/a/gladoffice', 'file:notes.docx'], false)).toEqual([
+      '/a/gladoffice',
+      'file:notes.docx',
+    ])
   })
 
   it('a packaged app refuses debugging switches', () => {

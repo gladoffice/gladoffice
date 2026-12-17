@@ -76,6 +76,9 @@ async function desktopEntries() {
 }
 
 test('each Linux desktop file has one field code: the .deb takes paths, the AppImage URIs', async () => {
+  // the .deb's entry below spreads linux under deb, which only matches the build's merge while
+  // linux holds no executableArgs of its own
+  assert.equal(config.linux.executableArgs, undefined)
   const { deb, appImage } = await desktopEntries()
   const exec = (text) => text.match(/^Exec=(.*)$/m)[1]
   assert.equal(exec(deb), '/opt/GladOffice/gladoffice %F')

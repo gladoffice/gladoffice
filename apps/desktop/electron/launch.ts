@@ -17,7 +17,8 @@ export function launchArgv(argv: readonly string[], developmentRun: boolean): st
 }
 
 function filePath(arg: string): string {
-  if (!arg.startsWith('file:')) return arg
+  // file:// only: a relative file name may begin with "file:"
+  if (!arg.startsWith('file://')) return arg
   try {
     return fileURLToPath(arg)
   } catch {
