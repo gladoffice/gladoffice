@@ -79,8 +79,9 @@ jobs:
           tag=$(node -p "require('./apps/desktop/converter.json').tag")
           asset=$(node -p "require('./apps/desktop/converter.json').asset")
           sha=$(node -p "require('./apps/desktop/converter.json').sha256")
+          repo=$(node -p "require('./packs.json').repo")
           mkdir -p .cache/converter
-          gh release download "$tag" --pattern "$asset" --dir .cache/converter --clobber
+          gh release download "$tag" --repo "$repo" --pattern "$asset" --dir .cache/converter --clobber
           echo "$sha  .cache/converter/$asset" | sha256sum -c -
           tar -xzf ".cache/converter/$asset" -C .cache/converter
           echo "GLADOFFICE_CONVERT_DIR=$PWD/.cache/converter/convert" >> "$GITHUB_ENV"

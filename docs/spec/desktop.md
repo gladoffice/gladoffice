@@ -988,10 +988,12 @@ publishing; run it again with the systems that passed. The `.deb` gets its debco
 through `package.mjs`) before `verify-deb.mjs`. The Windows job also
 stages the Store layout from the unpacked app (`scripts/msix.mjs`), packs it with
 `makeappx` and keeps it as the workflow artifact `gladoffice-store-msix` (not on the
-release). The converter package is uploaded once by hand
-to that release (`gh release create <tag> --latest=false`, then `gh release upload <tag>
-<asset>`: a release made by hand is otherwise marked latest); it changes only when the converter
-does. On 2026-11-20 the pin moved from `convert-20261015.tar.gz` (tag `assets-20261015`) to
+release). The converter package is a build file, so it is a release of the build-file
+repository `gladoffice/assets`, like the packs (the `"repo"` of `packs.json`, which both
+release workflows read; owner decision, 2026-12-18). It is uploaded once by hand
+(`gh release create <tag> --repo gladoffice/assets --latest=false`, then `gh release upload
+<tag> <asset> --repo gladoffice/assets`: a release made by hand is otherwise marked latest); it
+changes only when the converter does. On 2026-11-20 the pin moved from `convert-20261015.tar.gz` (tag `assets-20261015`) to
 `convert-20261113.tar.gz` (tag `assets-20261113`, 108,602,949 B): the 2026-11-13 package the
 web build carries, which also reads Pages, Numbers, Keynote, Visio and Publisher
 ([viewers.md](viewers.md), More formats). The tarball is that `convert/` folder packed as

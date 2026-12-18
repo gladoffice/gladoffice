@@ -200,7 +200,8 @@ stable with the `wasm32-unknown-unknown` target and `wasm-bindgen-cli` 0.2.114.
     bun run dev              # Vite dev server
 
 Run `bun install` and `bun run assets:fetch` again after each pull. `packs.json` pins the
-pictures, fonts and model files to packs on the repository's `assets-*` releases; the
+pictures, fonts and model files to packs on the `assets-*` releases of
+[gladoffice/assets](https://github.com/gladoffice/assets); the
 first fetch downloads about 8.5 GB, and other clones on the same machine reuse it.
 
     bun run build            # spreadsheet WASM, then the static site in dist/

@@ -1,5 +1,5 @@
 {
-  "$comment": "SPDX-License-Identifier: Apache-2.0. The office converter package the desktop release build carries (docs/spec/desktop.md, Release workflow): a GitHub Release asset of this repository, uploaded by hand (gh release upload <tag> <asset>), the tar.gz of the package's convert/ folder.",
+  "$comment": "SPDX-License-Identifier: Apache-2.0. The office converter package the desktop release build carries (docs/spec/desktop.md, Release workflow): a GitHub Release asset of the build-file repository named by packs.json \"repo\" (gladoffice/assets, like the packs), uploaded by hand (gh release upload <tag> <asset> --repo gladoffice/assets), the tar.gz of the package's convert/ folder.",
   "tag": "assets-20261113",
   "asset": "convert-20261113.tar.gz",
   "sha256": "7370da99dcf86ec6548a52838658c6995726a8e2d6b7d49f7c839a7710da0e57"

@@ -84,6 +84,12 @@ const FILES = {
 }
 
 describe('packing', () => {
+  test('packs live in the releases of gladoffice/assets, so the app repository lists only app releases', () => {
+    const checkout = resolve(import.meta.dirname, '../..')
+    assert.equal(readLock(checkout).repo, 'gladoffice/assets')
+    assert.equal(readLock(temp()).repo, 'gladoffice/assets')
+  })
+
   test('pins every file of the picture and hosted-font folders, nothing else', () => {
     const root = tree(FILES)
     assert.deepEqual(managedOnDisk(root), [

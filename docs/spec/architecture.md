@@ -2275,9 +2275,14 @@ the picture site`, `a picture's name gives its picture site`).
   fonts (`packages/fonts/hosted/`, about 0.4 GB, with their `manifest.json`, `faces.json`
   and licences) would put the repository far past GitHub's 1 GB guideline, so the public
   repository does not hold these two folders: git ignores them, and they live in
-  uncompressed tar packs attached to GitHub releases of the public repository
-  (`assets-YYYYMMDD` tags, never marked latest; Releases and version numbers, below; each
-  pack under 1.5 GB against the 2 GiB asset cap). `packs.json` at the repository root
+  uncompressed tar packs attached to GitHub releases of a separate public repository,
+  `gladoffice/assets` (`assets-YYYYMMDD` tags on its `main`, never marked latest; each pack
+  under 1.5 GB against the 2 GiB asset cap). The app repository's Releases hold only app
+  releases (Releases and version numbers, below), so people who watch them are not flooded
+  by build files (owner decision, 2026-12-18). `packs.json` `"repo"` names that repository
+  once: `assets:fetch` downloads from it, `assets:upload` creates its releases, and the
+  release workflows download the desktop office converter (`apps/desktop/converter.json`,
+  also a build file) from it. `packs.json` at the repository root
   pins every file of the two folders to its SHA-256, size and pack, so a commit names the
   exact bytes it builds with. The packs are append-only and deterministic
   (`tools/packs/`: our own ustar writer, sorted entries, zero mtime and owner), so a pack
@@ -2340,7 +2345,8 @@ the picture site`, `a picture's name gives its picture site`).
     by the hash of `packs.json`.
   - `bun run assets:pack` packs new and changed files into new packs and pins them;
     `bun run assets:upload` prints (with `--run`, runs) the `gh` commands that upload
-    them. `bun run assets:status` lists unpacked, changed and unfetched files.
+    them to `gladoffice/assets` (a tag not there yet is created on its default branch,
+    `main`). `bun run assets:status` lists unpacked, changed and unfetched files.
   - The web build refuses to start when a pinned file is missing or has another size
     than its pin, and the template validator refuses a picture on disk that no pack
     holds. Tests: `refuses to build without the packed files fetched`

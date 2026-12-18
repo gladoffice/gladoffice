@@ -771,8 +771,8 @@ domain" for this request, and AGENTS.md says so.
   and downloads the package beside it (`useMultipleRangeRequest: false`, as GitHub serves
   assets); a feed whose version is not its release's fails the check, and the addon decides,
   as before, whether its version is newer. A `.deb`'s **Download** opens that release's
-  `.deb` (`releases/download/v<version>/GladOffice-linux-amd64.deb`), not GitHub's latest. A web-only release, the converter's `assets-*` release and a release of another
-  system are passed over; when none of the ten has the feed, the check finds nothing
+  `.deb` (`releases/download/v<version>/GladOffice-linux-amd64.deb`), not GitHub's latest. A web-only release and a release of another system are passed over (build files
+  are releases of `gladoffice/assets`, not of this repository); when none of the ten has the feed, the check finds nothing
   (Current); a failed request other than a 404 fails the check (`releaseWithFeed`).
 - **Our own signature check.** Every update package carries a minisign signature made with
   the updater key (a `.minisig` asset beside it, written by `scripts/release-assets.mjs`

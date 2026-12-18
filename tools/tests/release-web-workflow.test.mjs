@@ -93,7 +93,8 @@ test("the web release builds with the runbook's addresses behind the gate and ke
 test("the web release carries the desktop release's pinned office converter, checked against its hash", () => {
   const step = stepOf(build, 'Office converter package')
   assert.match(step, /apps\/desktop\/converter\.json/)
-  assert.match(step, /gh release download "\$tag" --pattern "\$asset"/)
+  assert.match(step, /repo=\$\(node -p "require\('\.\/packs\.json'\)\.repo"\)/)
+  assert.match(step, /gh release download "\$tag" --repo "\$repo" --pattern "\$asset"/)
   assert.match(step, /sha256sum -c -/)
   assert.match(step, /GLADOFFICE_CONVERT_DIR=.*>> "\$GITHUB_ENV"/)
   assert.match(step, /GH_TOKEN: \$\{\{ github\.token \}\}/)

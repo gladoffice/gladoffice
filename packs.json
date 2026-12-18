@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "repo": "gladoffice/gladoffice",
+  "repo": "gladoffice/assets",
   "packs": {
     "denoise-20261214denoise-01.tar": {"tag":"assets-20261214denoise","bytes":58805760,"sha256":"bdbff20cd47b776371903589c8976a9da38dd661420fc4002815b4574d857f0a"},
     "dict-20261215dict-01.tar": {"tag":"assets-20261215dict","bytes":269561344,"sha256":"a9fd9a84719c985f16e59b1c05904f26c151d42e6ef6bcc6d120660eeaf26065"},

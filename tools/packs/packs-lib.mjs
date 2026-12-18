@@ -105,7 +105,7 @@ const CHUNK = 8 * 1024 * 1024
 const STORE_DIR = 'extracted'
 
 /** The lock file, or an empty one */
-export function readLock(root, repo = 'gladoffice/gladoffice') {
+export function readLock(root, repo = 'gladoffice/assets') {
   const path = join(root, LOCK_NAME)
   if (!existsSync(path)) return { version: 1, repo, packs: {}, files: {} }
   return JSON.parse(readFileSync(path, 'utf8'))

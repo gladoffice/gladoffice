@@ -107,6 +107,9 @@ test('the release workflow builds Linux and Windows with electron-builder', () =
   before(pkg, 'node node_modules/electron/install.js', 'scripts/package.mjs')
   // the converter is downloaded, checked against its pin and handed to the web build
   assert.match(pkg, /converter\.json/)
+  // from the build-file repository, like the packs (packs.json "repo")
+  assert.match(pkg, /repo=\$\(node -p "require\('\.\/packs\.json'\)\.repo"\)/)
+  assert.match(pkg, /gh release download "\$tag" --repo "\$repo" --pattern "\$asset"/)
   assert.match(pkg, /sha256sum -c/)
   before(pkg, 'GLADOFFICE_CONVERT_DIR=', 'scripts/app-web.mjs --desktop')
   before(pkg, 'scripts/app-web.mjs --desktop', 'scripts/package.mjs')
