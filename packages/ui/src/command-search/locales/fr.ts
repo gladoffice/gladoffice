@@ -6,7 +6,7 @@ export default {
   placeholder: 'Rechercher des commandes',
   results: 'Commandes',
   noResults: 'Aucun résultat',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount: '{count, plural, one {# résultat} many {# résultats} other {# résultats}}',
   shortcut: 'Raccourci : {key}',
   contextMenu: 'Dans le menu contextuel (clic droit)',
   unavailable: 'Indisponible ici pour le moment',

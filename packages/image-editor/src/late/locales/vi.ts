@@ -23,7 +23,7 @@ export default {
   ocrCopied: 'Đã sao chép',
   ocrAddLayers: 'Thêm dưới dạng lớp văn bản',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    '{count} lớp văn bản sẽ cần {mb} MB, vượt giới hạn {limit} MB. Hãy chọn ít dòng hơn rồi nhận dạng lại hoặc sao chép văn bản.',
   smartFill: 'Thông minh',
   aiFillHint:
     'Xóa vật thể hoặc khuyết điểm bằng mô hình AI. Mô hình được tải xuống ở lần dùng đầu tiên (khoảng 14 MB).',

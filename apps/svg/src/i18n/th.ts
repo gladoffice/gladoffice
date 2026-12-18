@@ -766,5 +766,5 @@ export default {
   'code.discard': 'ละทิ้งการเปลี่ยนแปลง',
   'code.notApplied': 'ยังไม่ได้ใช้',
   'code.error': 'รูปวาดไม่เปลี่ยนแปลง: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
+  'code.loadFailed': 'โหลดตัวแก้ไขโค้ดไม่ได้ โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง',
 } satisfies Record<EnglishKey, string>

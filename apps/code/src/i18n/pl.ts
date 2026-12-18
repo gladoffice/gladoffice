@@ -88,7 +88,7 @@ export default {
   diffUnchanged: 'Wiersze bez zmian: {count}',
   diffClose: 'Zamknij',
   diskReadFailed: 'Nie udało się odczytać pliku na dysku: {error}',
-  versionReadFailed: 'Could not read this version: {error}',
+  versionReadFailed: 'Nie udało się odczytać tej wersji: {error}',
   aiComparedDisk: 'Porównano z plikiem na dysku',
   aiNoDiskFile: 'Brak pliku na dysku do porównania',
 } satisfies CodeStrings

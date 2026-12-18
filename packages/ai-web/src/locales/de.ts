@@ -215,17 +215,19 @@ export default {
     'In den Einstellungen ist „Vollständig offline arbeiten“ aktiviert. Es wurde nichts gesendet. Deaktivieren Sie die Option, um diesen Anbieter zu nutzen.',
   acpProblem_offline:
     'In den Einstellungen ist „Vollständig offline arbeiten“ aktiviert. Lokale Agenten starten deshalb nicht. Deaktivieren Sie die Option, um einen lokalen Agenten zu verwenden.',
-  encryptKey: 'Encrypt the API key with a passphrase',
+  encryptKey: 'API-Schlüssel mit einer Passphrase verschlüsseln',
   encryptKeyNote:
-    'The key is stored encrypted, and the app asks for the passphrase once per page, before the first request. A forgotten passphrase cannot be recovered: forget the key and enter it again.',
+    'Der Schlüssel wird verschlüsselt gespeichert, und die App fragt einmal pro Seite vor der ersten Anfrage nach der Passphrase. Eine vergessene Passphrase lässt sich nicht wiederherstellen: Wählen Sie „Schlüssel löschen“ und geben Sie den Schlüssel erneut ein.',
   passphrase: 'Passphrase',
-  passphraseConfirm: 'Confirm passphrase',
-  passphraseKeep: 'Leave empty to keep the current passphrase',
-  error_passphrase: 'Enter the same passphrase in both fields.',
-  error_locked: 'The key is still locked. Enter its passphrase to change these settings.',
-  unlockTitle: 'Unlock the API key',
-  unlockText: 'Enter the passphrase that encrypts your API key in this browser.',
-  unlockWrong: 'The passphrase is wrong.',
-  unlockButton: 'Unlock',
-  unlockCancel: 'Cancel',
+  passphraseConfirm: 'Passphrase bestätigen',
+  passphraseKeep: 'Leer lassen, um die aktuelle Passphrase beizubehalten',
+  error_passphrase: 'Geben Sie in beide Felder dieselbe Passphrase ein.',
+  error_locked:
+    'Der Schlüssel ist noch gesperrt. Geben Sie seine Passphrase ein, um diese Einstellungen zu ändern.',
+  unlockTitle: 'API-Schlüssel entsperren',
+  unlockText:
+    'Geben Sie die Passphrase ein, mit der Ihr API-Schlüssel in diesem Browser verschlüsselt ist.',
+  unlockWrong: 'Die Passphrase ist falsch.',
+  unlockButton: 'Entsperren',
+  unlockCancel: 'Abbrechen',
 } satisfies AiPanelStrings

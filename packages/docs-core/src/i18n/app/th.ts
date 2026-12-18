@@ -528,7 +528,7 @@ export const th = {
   appDocsChangedWhileSaving: 'เอกสารมีการเปลี่ยนแปลงระหว่างบันทึก โปรดบันทึกอีกครั้ง',
   appDocsSaveNotReady: 'เอกสารยังไม่พร้อมสำหรับการบันทึก',
   appDocsCellControlMoved:
-    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
+    'การแก้ไขเซลล์ตารางนี้จะทำให้ตัวควบคุมเนื้อหาในเซลล์หายไป จึงไม่ได้บันทึกเอกสาร ให้เลิกทำการแก้ไขแล้วบันทึกอีกครั้ง',
   appDocsFieldLost:
     'ไม่ได้บันทึกเอกสาร เพราะการบันทึกจะทำให้เขตข้อมูลในเอกสารหายไป เช่น วันที่ หมายเลขหน้า การอ้างอิงโยง หรือเขตข้อมูลฟอร์ม ให้เลิกทำการเปลี่ยนแปลงหรือบันทึกสำเนาในรูปแบบอื่น',
   appDocsFormatMismatch: 'ชื่อไฟล์ระบุเป็น {format} แต่เนื้อหาเป็นรูปแบบ Word อื่น',

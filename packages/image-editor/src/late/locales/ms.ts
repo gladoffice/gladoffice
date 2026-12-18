@@ -23,7 +23,7 @@ export default {
   ocrCopied: 'Disalin',
   ocrAddLayers: 'Tambah sebagai lapisan teks',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    '{count} lapisan teks memerlukan {mb} MB, melebihi had {limit} MB. Pilih lebih sedikit baris dan jalankan pengecaman semula, atau salin teks.',
   smartFill: 'Pintar',
   aiFillHint:
     'Buang objek atau cela pada imej menggunakan model AI. Model akan dimuat turun ketika digunakan buat kali pertama (kira-kira 14 MB).',

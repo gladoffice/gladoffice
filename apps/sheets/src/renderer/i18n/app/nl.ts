@@ -531,7 +531,7 @@ export const nl = {
     'Deze werkmap is in git samengevoegd. Controleer deze rijen en formules: {cells}. Bij het opslaan van de werkmap worden ze als gecontroleerd gemarkeerd.',
   appGladsheetReviewMore: '{cells} en nog {n}',
   appGladsheetLasting:
-    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
+    'Deze cellen verwijzen naar een blad of bestand dat ontbreekt in de werkmap: {cells}. Ze blijven in de lijst staan totdat de verwijzing is hersteld. Opslaan verwijdert ze niet uit de lijst.',
   appPageSetupNeedsFile:
     'Open eerst een XLSX-bestand — de pagina-instelling wordt in het bestand opgeslagen.',
   appPageSetupRecorded: '{note} — sla op met ⌘S.',

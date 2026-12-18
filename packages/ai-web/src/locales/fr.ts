@@ -217,17 +217,19 @@ export default {
     'L’option « Travailler entièrement hors ligne » est activée dans les paramètres. Rien n’a été envoyé. Désactivez-la pour utiliser ce fournisseur.',
   acpProblem_offline:
     'L’option « Travailler entièrement hors ligne » est activée dans les paramètres. Les agents locaux ne démarrent pas. Désactivez-la pour en utiliser un.',
-  encryptKey: 'Encrypt the API key with a passphrase',
+  encryptKey: 'Chiffrer la clé d’API avec une phrase secrète',
   encryptKeyNote:
-    'The key is stored encrypted, and the app asks for the passphrase once per page, before the first request. A forgotten passphrase cannot be recovered: forget the key and enter it again.',
-  passphrase: 'Passphrase',
-  passphraseConfirm: 'Confirm passphrase',
-  passphraseKeep: 'Leave empty to keep the current passphrase',
-  error_passphrase: 'Enter the same passphrase in both fields.',
-  error_locked: 'The key is still locked. Enter its passphrase to change these settings.',
-  unlockTitle: 'Unlock the API key',
-  unlockText: 'Enter the passphrase that encrypts your API key in this browser.',
-  unlockWrong: 'The passphrase is wrong.',
-  unlockButton: 'Unlock',
-  unlockCancel: 'Cancel',
+    'La clé est stockée sous forme chiffrée et l’application demande la phrase secrète une fois par page, avant la première requête. En cas d’oubli, la phrase secrète ne peut pas être récupérée : utilisez « Oublier la clé », puis saisissez de nouveau la clé.',
+  passphrase: 'Phrase secrète',
+  passphraseConfirm: 'Confirmer la phrase secrète',
+  passphraseKeep: 'Laissez ce champ vide pour conserver la phrase secrète actuelle',
+  error_passphrase: 'Saisissez la même phrase secrète dans les deux champs.',
+  error_locked:
+    'La clé est toujours verrouillée. Saisissez sa phrase secrète pour modifier ces paramètres.',
+  unlockTitle: 'Déverrouiller la clé d’API',
+  unlockText:
+    'Saisissez la phrase secrète utilisée pour chiffrer votre clé d’API dans ce navigateur.',
+  unlockWrong: 'La phrase secrète est incorrecte.',
+  unlockButton: 'Déverrouiller',
+  unlockCancel: 'Annuler',
 } satisfies AiPanelStrings

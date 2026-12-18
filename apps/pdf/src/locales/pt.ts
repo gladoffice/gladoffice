@@ -213,7 +213,7 @@ export default {
   'dialogs.password.label': 'Senha',
   'dialogs.password.open': 'Abrir',
   'dialogs.error.fontDownload':
-    'Não foi possível carregar a fonte chinesa/japonesa. A edição não foi aplicada. Conecte-se à Internet e tente novamente.',
+    'Não foi possível carregar uma fonte necessária para este texto. A edição não foi aplicada. Conecte-se à Internet e tente novamente.',
   'dialogs.error.fontCoverage':
     'A fonte não abrange todos esses caracteres. A edição não foi aplicada.',
   'dialogs.error.title': 'Algo deu errado',

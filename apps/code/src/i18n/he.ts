@@ -87,7 +87,7 @@ export default {
   diffUnchanged: 'מספר השורות שלא השתנו: {count}',
   diffClose: 'סגירה',
   diskReadFailed: 'לא ניתן היה לקרוא את הקובץ בדיסק: {error}',
-  versionReadFailed: 'Could not read this version: {error}',
+  versionReadFailed: 'לא ניתן היה לקרוא את הגרסה הזאת: {error}',
   aiComparedDisk: 'בוצעה השוואה לקובץ בדיסק',
   aiNoDiskFile: 'אין קובץ בדיסק שאפשר להשוות אליו',
 } satisfies CodeStrings

@@ -6,7 +6,7 @@ export default {
   placeholder: 'コマンドを検索',
   results: 'コマンド',
   noResults: '該当する結果がありません',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount: '{count, plural, other {検索結果#件}}',
   shortcut: 'ショートカット：{key}',
   contextMenu: '右クリックメニュー内',
   unavailable: 'ここでは現在利用できません',

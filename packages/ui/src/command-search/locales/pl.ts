@@ -6,7 +6,7 @@ export default {
   placeholder: 'Szukaj poleceń',
   results: 'Polecenia',
   noResults: 'Brak wyników',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount: '{count, plural, one {# wynik} few {# wyniki} many {# wyników} other {# wyniku}}',
   shortcut: 'Skrót: {key}',
   contextMenu: 'W menu kontekstowym (prawy przycisk myszy)',
   unavailable: 'Teraz niedostępne w tym miejscu',

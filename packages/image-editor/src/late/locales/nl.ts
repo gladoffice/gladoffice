@@ -22,7 +22,7 @@ export default {
   ocrCopied: 'Gekopieerd',
   ocrAddLayers: 'Toevoegen als tekstlagen',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    'Aantal aan te maken tekstlagen: {count}. Daarvoor is {mb} MB nodig, meer dan de limiet van {limit} MB. Selecteer minder regels en probeer de tekst opnieuw te herkennen, of kopieer de tekst.',
   smartFill: 'Slim',
   aiFillHint:
     'Verwijder met een AI-model een object of oneffenheid. Het model wordt bij het eerste gebruik gedownload (ongeveer 14 MB).',

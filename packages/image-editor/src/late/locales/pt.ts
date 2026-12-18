@@ -23,7 +23,7 @@ export default {
   ocrCopied: 'Copiado',
   ocrAddLayers: 'Adicionar como camadas de texto',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    'Camadas de texto: {count}. Seriam necessários {mb} MB, acima do limite de {limit} MB. Selecione menos linhas e repita o reconhecimento ou copie o texto.',
   smartFill: 'Inteligente',
   aiFillHint:
     'Remove objetos ou imperfeições com um modelo de IA. O modelo é baixado no primeiro uso (cerca de 14 MB).',

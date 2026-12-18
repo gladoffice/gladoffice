@@ -1559,7 +1559,7 @@ export default {
   'Opening slide {n} of {count}…': '슬라이드 {count}개 중 {n}번째를 여는 중…',
   'The presentation conversion was cancelled.': '프레젠테이션 변환이 취소되었습니다.',
   'The presentation converter did not return a usable {format} file.':
-    'The presentation converter did not return a usable {format} file.',
+    '프레젠테이션 변환기가 사용할 수 있는 {format} 파일을 반환하지 않았습니다.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '.ppt 및 .odp 파일을 열려면 문서 변환기가 필요하지만 여기서는 사용할 수 없습니다.',
   'Apply to every slide': '모든 슬라이드에 적용',

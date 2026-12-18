@@ -507,7 +507,7 @@ export const ko = {
     '이 통합 문서는 git에서 병합되었습니다. 다음 행과 수식을 확인하세요: {cells}. 통합 문서를 저장하면 해당 항목이 검토 완료로 표시됩니다.',
   appGladsheetReviewMore: '{cells} 외 {n}건',
   appGladsheetLasting:
-    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
+    '다음 셀은 통합 문서에 없는 시트나 파일을 참조합니다: {cells}. 참조를 수정할 때까지 목록에 남으며, 저장해도 지워지지 않습니다.',
   appPageSetupNeedsFile: '먼저 XLSX 파일을 여십시오. 페이지 설정은 파일에 저장됩니다.',
   appPageSetupRecorded: '{note} — ⌘S로 저장합니다.',
   appOrientationPortrait: '인쇄 방향: 세로',

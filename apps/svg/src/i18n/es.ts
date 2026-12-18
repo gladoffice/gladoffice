@@ -804,5 +804,6 @@ export default {
   'code.discard': 'Descartar',
   'code.notApplied': 'Cambios sin aplicar',
   'code.error': 'No se modificó el dibujo: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
+  'code.loadFailed':
+    'No se pudo cargar el editor de código. Recarga la página para volver a intentarlo.',
 } satisfies Record<EnglishKey, string>

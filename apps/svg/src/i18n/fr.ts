@@ -812,5 +812,5 @@ export default {
   'code.discard': 'Ignorer',
   'code.notApplied': 'Modifications non appliquées',
   'code.error': 'Dessin inchangé : {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
+  'code.loadFailed': 'Impossible de charger l’éditeur de code. Rechargez la page pour réessayer.',
 } satisfies Record<EnglishKey, string>

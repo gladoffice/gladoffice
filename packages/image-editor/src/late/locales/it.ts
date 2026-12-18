@@ -22,7 +22,7 @@ export default {
   ocrCopied: 'Copiato',
   ocrAddLayers: 'Aggiungi come livelli di testo',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    'Livelli di testo da creare: {count}. Servirebbero {mb} MB, oltre il limite di {limit} MB. Seleziona meno righe e ripeti il riconoscimento oppure copia il testo.',
   smartFill: 'Intelligente',
   aiFillHint:
     'Rimuove oggetti o imperfezioni con un modello di IA. Il modello viene scaricato al primo utilizzo (circa 14 MB).',

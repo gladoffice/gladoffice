@@ -6,7 +6,8 @@ export default {
   placeholder: 'البحث عن الأوامر',
   results: 'الأوامر',
   noResults: 'لا توجد نتائج',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount:
+    '{count, plural, zero {# نتائج} one {# نتيجة} two {# نتيجتان} few {# نتائج} many {# نتيجةً} other {# نتيجة}}',
   shortcut: 'الاختصار: {key}',
   contextMenu: 'في قائمة النقر بزر الماوس الأيمن',
   unavailable: 'غير متاح هنا الآن',

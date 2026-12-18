@@ -760,5 +760,5 @@ export default {
   'code.discard': 'בטל שינויים',
   'code.notApplied': 'השינויים לא הוחלו',
   'code.error': 'דבר לא השתנה: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
+  'code.loadFailed': 'לא ניתן היה לטעון את עורך הקוד. יש לטעון את הדף מחדש כדי לנסות שוב.',
 } satisfies Record<EnglishKey, string>

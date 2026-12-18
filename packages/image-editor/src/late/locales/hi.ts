@@ -23,7 +23,7 @@ export default {
   ocrCopied: 'कॉपी किया गया',
   ocrAddLayers: 'टेक्स्ट की परतों के रूप में जोड़ें',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    'बनने वाली टेक्स्ट लेयर की संख्या: {count}। इनके लिए {mb} MB चाहिए, जो {limit} MB की सीमा से ज़्यादा है। कम पंक्तियाँ चुनकर टेक्स्ट की पहचान फिर से करें या टेक्स्ट कॉपी करें।',
   smartFill: 'स्मार्ट',
   aiFillHint:
     'AI मॉडल से किसी वस्तु या दाग़ को हटाएँ। पहली बार इस्तेमाल करने पर मॉडल डाउनलोड होगा (लगभग 14 MB)।',

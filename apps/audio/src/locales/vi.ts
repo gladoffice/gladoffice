@@ -171,7 +171,7 @@ export default {
   scRedo: 'Làm lại',
   searchCommands: 'Tìm lệnh',
   regions: 'Chuyển giữa thanh trên cùng và trình chỉnh sửa',
-  recordingBusy: 'Recording…',
-  mp3TooLong: 'This sound is too long to save as MP3. Save it as FLAC or WAV.',
-  tooLongToOpen: '{name} is too long to open in memory.',
+  recordingBusy: 'Đang ghi âm…',
+  mp3TooLong: 'Âm thanh này quá dài để lưu dưới dạng MP3. Hãy lưu dưới dạng FLAC hoặc WAV.',
+  tooLongToOpen: '{name} quá dài để mở trong bộ nhớ.',
 } satisfies Record<keyof typeof en, string>

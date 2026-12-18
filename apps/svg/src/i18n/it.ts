@@ -809,5 +809,5 @@ export default {
   'code.discard': 'Ignora modifiche',
   'code.notApplied': 'Modifiche non applicate',
   'code.error': 'Nessuna modifica: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
+  'code.loadFailed': 'Impossibile caricare l’editor di codice. Ricarica la pagina per riprovare.',
 } satisfies Record<EnglishKey, string>

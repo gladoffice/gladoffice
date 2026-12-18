@@ -88,7 +88,7 @@ export default {
   diffUnchanged: '{count} baris tidak berubah',
   diffClose: 'Tutup',
   diskReadFailed: 'Tidak dapat membaca file di disk: {error}',
-  versionReadFailed: 'Could not read this version: {error}',
+  versionReadFailed: 'Tidak dapat membaca versi ini: {error}',
   aiComparedDisk: 'Dibandingkan dengan file di disk',
   aiNoDiskFile: 'Tidak ada file di disk untuk dibandingkan',
 } satisfies CodeStrings

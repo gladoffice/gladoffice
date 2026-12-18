@@ -28,7 +28,8 @@ export default {
   upscaleSizes: '{before} ← {after}',
   upscalePixels: '{width} × {height} פיקסלים',
   upscaleTooLarge: 'גדול מדי: עד {max} פיקסלים בכל צד',
-  upscaleTooLargeArea: 'Too large: at most {max} px a side and {megapixels} megapixels',
+  upscaleTooLargeArea:
+    'התמונה גדולה מדי: עד {max} px בכל צלע ועד {megapixels} מגה־פיקסלים בסך הכול',
   upscaleHelp: 'הפעולה מחדדת קצוות ומרקמים, אך אינה משחזרת פרטים שאינם קיימים בתמונה.',
   upscaleBefore: 'לפני',
   upscaleAfter: 'אחרי',

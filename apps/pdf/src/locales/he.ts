@@ -213,7 +213,7 @@ export default {
   'dialogs.password.label': 'סיסמה',
   'dialogs.password.open': 'פתח',
   'dialogs.error.fontDownload':
-    'לא ניתן היה לטעון את הגופן הסיני/יפני. העריכה לא הוחלה. התחבר לאינטרנט ונסה שוב.',
+    'לא ניתן היה לטעון גופן שנדרש לטקסט הזה. העריכה לא הוחלה. יש להתחבר לאינטרנט ולנסות שוב.',
   'dialogs.error.fontCoverage': 'הגופן אינו מכסה את כל התווים הללו. העריכה לא הוחלה.',
   'dialogs.error.title': 'משהו השתבש',
   'dialogs.error.invalidFile': '“{name}” אינו קובץ PDF תקין.',

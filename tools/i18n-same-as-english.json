@@ -1811,6 +1811,7 @@
     "ms"
   ],
   "packages/ai-web/src/locales|instructionsTitle": ["fr"],
+  "packages/ai-web/src/locales|passphrase": ["de"],
   "packages/ai-web/src/locales|provider": ["nl"],
   "packages/artboard/src/i18n/locales|{count} pages": ["fr"],
   "packages/artboard/src/i18n/locales|{count} styles": ["fr"],

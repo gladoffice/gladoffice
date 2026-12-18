@@ -214,7 +214,7 @@ export default {
   'dialogs.password.label': 'Kata sandi',
   'dialogs.password.open': 'Buka',
   'dialogs.error.fontDownload':
-    'Font Mandarin/Jepang tidak dapat dimuat. Perubahan tidak diterapkan. Sambungkan ke internet lalu coba lagi.',
+    'Font yang dibutuhkan teks ini tidak dapat dimuat. Perubahan tidak diterapkan. Sambungkan perangkat ke internet, lalu coba lagi.',
   'dialogs.error.fontCoverage':
     'Font tidak mendukung semua karakter ini. Perubahan tidak diterapkan.',
   'dialogs.error.title': 'Terjadi kesalahan',

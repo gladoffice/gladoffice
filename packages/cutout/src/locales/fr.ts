@@ -28,7 +28,7 @@ export default {
   upscaleSizes: '{before} → {after}',
   upscalePixels: '{width} × {height} px',
   upscaleTooLarge: 'Trop grande : {max} px maximum par côté',
-  upscaleTooLargeArea: 'Too large: at most {max} px a side and {megapixels} megapixels',
+  upscaleTooLargeArea: 'Trop grande : au maximum {max} px par côté et {megapixels} mégapixels',
   upscaleHelp:
     'Les bords et les textures paraissent plus nets, mais les détails absents de l’image ne sont pas restitués.',
   upscaleBefore: 'Avant',

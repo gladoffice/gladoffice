@@ -167,7 +167,7 @@ export default {
   scRedo: '重做',
   searchCommands: '搜索命令',
   regions: '在顶栏与编辑器之间切换焦点',
-  recordingBusy: 'Recording…',
-  mp3TooLong: 'This sound is too long to save as MP3. Save it as FLAC or WAV.',
-  tooLongToOpen: '{name} is too long to open in memory.',
+  recordingBusy: '正在录音…',
+  mp3TooLong: '这段音频太长，无法保存为MP3。请另存为FLAC或WAV。',
+  tooLongToOpen: '{name}的音频时长过长，无法载入内存。',
 } satisfies Record<keyof typeof en, string>

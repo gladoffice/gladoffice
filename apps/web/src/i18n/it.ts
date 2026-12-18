@@ -491,7 +491,7 @@ export default {
   renameSavesAnew:
     'Rinominato in {name}. Questo browser non può rinominare il file su disco: il prossimo Salva scriverà un nuovo file con questo nome e lascerà invariato quello vecchio.',
   renameSavesAnewDesktop:
-    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
+    'Rinominato in {name}. Il file su disco mantiene il vecchio nome: al prossimo salvataggio verrà creato un file con il nuovo nome e il vecchio file resterà invariato.',
   duplicateFailed: 'Impossibile duplicare {name}: {error}',
   searchTemplates: 'Cerca modelli',
   templateNotFound:

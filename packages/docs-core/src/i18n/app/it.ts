@@ -542,7 +542,7 @@ export const it = {
   appDocsChangedWhileSaving: 'Il documento è cambiato durante il salvataggio. Salva di nuovo.',
   appDocsSaveNotReady: 'Il documento non è ancora pronto per il salvataggio.',
   appDocsCellControlMoved:
-    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
+    'Questa modifica alla cella della tabella eliminerebbe il suo controllo contenuto, perciò il documento non è stato salvato. Annulla la modifica e salva di nuovo.',
   appDocsFieldLost:
     'Il documento non è stato salvato perché perderebbe un campo, ad esempio una data, un numero di pagina, un riferimento incrociato o un campo modulo. Annulla la modifica o salva una copia in un altro formato.',
   appDocsFormatMismatch:

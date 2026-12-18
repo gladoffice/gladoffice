@@ -6,7 +6,7 @@ export default {
   placeholder: 'Tìm lệnh',
   results: 'Lệnh',
   noResults: 'Không có kết quả',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount: '{count, plural, other {# kết quả}}',
   shortcut: 'Phím tắt: {key}',
   contextMenu: 'Trong menu khi nhấp chuột phải',
   unavailable: 'Hiện không dùng được ở đây',

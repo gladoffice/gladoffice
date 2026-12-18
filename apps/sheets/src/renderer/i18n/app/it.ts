@@ -534,7 +534,7 @@ export const it = {
     'Questa cartella di lavoro è stata unita in git. Verifica queste righe e formule: {cells}. Salva la cartella di lavoro per contrassegnarle come verificate.',
   appGladsheetReviewMore: '{cells} e {n} in più',
   appGladsheetLasting:
-    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
+    'Queste celle fanno riferimento a un foglio o a un file assente dalla cartella di lavoro: {cells}. Restano in elenco finché il riferimento non viene corretto. Il salvataggio non le rimuove.',
   appPageSetupNeedsFile:
     "Apri prima un file XLSX — l'impostazione della pagina viene salvata nel file.",
   appPageSetupRecorded: '{note} — salva con ⌘S.',

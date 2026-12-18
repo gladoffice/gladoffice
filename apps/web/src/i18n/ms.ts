@@ -489,7 +489,7 @@ export default {
   renameSavesAnew:
     'Dinamakan semula kepada {name}. Pelayar ini tidak boleh menamakan semula fail pada cakera: Simpan seterusnya akan menulis fail baharu dengan nama ini dan membiarkan fail lama seperti sedia ada.',
   renameSavesAnewDesktop:
-    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
+    'Dinamakan semula kepada {name}. Fail pada cakera mengekalkan nama lama. Apabila anda menyimpan lagi, fail baharu akan ditulis dengan nama ini tanpa mengubah fail lama.',
   duplicateFailed: 'Tidak dapat menduplikasi {name}: {error}',
   searchTemplates: 'Cari templat',
   templateNotFound:

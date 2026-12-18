@@ -172,7 +172,7 @@ export default {
   scRedo: 'ביצוע חוזר',
   searchCommands: 'חיפוש פקודות',
   regions: 'מעבר בין הסרגל העליון לעורך',
-  recordingBusy: 'Recording…',
-  mp3TooLong: 'This sound is too long to save as MP3. Save it as FLAC or WAV.',
-  tooLongToOpen: '{name} is too long to open in memory.',
+  recordingBusy: 'ההקלטה מתבצעת…',
+  mp3TooLong: 'קטע השמע ארוך מכדי לשמור אותו כקובץ MP3. יש לשמור אותו כקובץ FLAC או WAV.',
+  tooLongToOpen: 'קטע השמע {name} ארוך מכדי לפתוח אותו בזיכרון.',
 } satisfies Record<keyof typeof en, string>

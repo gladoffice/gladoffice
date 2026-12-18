@@ -462,7 +462,7 @@ export const he = {
     'חוברת עבודה זו מוזגה ב־git. יש לבדוק את השורות והנוסחאות הבאות: {cells}. שמירת חוברת העבודה תסמן שהן נבדקו.',
   appGladsheetReviewMore: '{cells} ועוד {n} פריטים',
   appGladsheetLasting:
-    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
+    'התאים הבאים מפנים לגיליון או לקובץ שאינם בחוברת העבודה: {cells}. הם יישארו ברשימה עד לתיקון ההפניה, ושמירה לא תסיר אותם.',
   appPageSetupNeedsFile: 'פתח תחילה קובץ XLSX — הגדרת העמוד נשמרת לקובץ.',
   appPageSetupRecorded: '{note} — שמור עם ⌘S.',
   appOrientationPortrait: 'כיוון הדפסה: לאורך',

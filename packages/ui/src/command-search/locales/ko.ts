@@ -6,7 +6,7 @@ export default {
   placeholder: '명령 검색',
   results: '명령',
   noResults: '검색 결과 없음',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount: '{count, plural, other {검색 결과 #개}}',
   shortcut: '단축키: {key}',
   contextMenu: '오른쪽 클릭 메뉴에 있음',
   unavailable: '지금은 여기에서 사용할 수 없음',

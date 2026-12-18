@@ -538,7 +538,7 @@ export const ms = {
   appDocsChangedWhileSaving: 'Dokumen berubah semasa disimpan. Simpan semula.',
   appDocsSaveNotReady: 'Dokumen belum sedia untuk disimpan.',
   appDocsCellControlMoved:
-    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
+    'Perubahan pada sel jadual ini akan menghilangkan kawalan kandungan di dalamnya, maka dokumen tidak disimpan. Buat asal perubahan dan simpan semula.',
   appDocsFieldLost:
     'Dokumen tidak disimpan kerana tindakan itu akan menyebabkan salah satu medannya hilang (tarikh, nombor halaman, rujukan silang atau medan borang). Buat asal perubahan atau simpan salinan dalam format lain.',
   appDocsFormatMismatch:

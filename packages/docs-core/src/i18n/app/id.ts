@@ -535,7 +535,7 @@ export const id = {
   appDocsChangedWhileSaving: 'Dokumen berubah saat disimpan. Simpan lagi.',
   appDocsSaveNotReady: 'Dokumen belum siap disimpan.',
   appDocsCellControlMoved:
-    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
+    'Perubahan pada sel tabel ini akan menghilangkan kontrol konten di dalamnya, sehingga dokumen tidak disimpan. Urungkan perubahan lalu simpan lagi.',
   appDocsFieldLost:
     'Dokumen tidak disimpan karena penyimpanan akan menghilangkan salah satu bidang, misalnya tanggal, nomor halaman, referensi silang, atau bidang formulir. Urungkan perubahan atau simpan salinan dalam format lain.',
   appDocsFormatMismatch:

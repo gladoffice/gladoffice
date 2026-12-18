@@ -6,7 +6,7 @@ export default {
   placeholder: 'Cari perintah',
   results: 'Perintah',
   noResults: 'Tidak ada hasil',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount: '{count, plural, other {# hasil}}',
   shortcut: 'Pintasan: {key}',
   contextMenu: 'Di menu klik kanan',
   unavailable: 'Saat ini tidak tersedia di sini',

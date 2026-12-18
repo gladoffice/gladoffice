@@ -213,7 +213,7 @@ export default {
   'dialogs.password.label': 'كلمة المرور',
   'dialogs.password.open': 'فتح',
   'dialogs.error.fontDownload':
-    'تعذّر تحميل الخط الصيني/الياباني. لم يتم تطبيق التعديل. اتصل بالإنترنت وحاول مرة أخرى.',
+    'تعذّر تحميل خط يحتاج إليه هذا النص. لم يُطبَّق التعديل. اتصل بالإنترنت وحاول مرة أخرى.',
   'dialogs.error.fontCoverage': 'لا يغطي الخط كل هذه الأحرف. لم يتم تطبيق التعديل.',
   'dialogs.error.title': 'حدث خطأ ما',
   'dialogs.error.invalidFile': '“{name}” ليس ملف PDF صالحًا.',

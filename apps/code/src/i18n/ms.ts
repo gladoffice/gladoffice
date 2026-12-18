@@ -88,7 +88,7 @@ export default {
   diffUnchanged: '{count} baris tidak berubah',
   diffClose: 'Tutup',
   diskReadFailed: 'Fail pada cakera tidak dapat dibaca: {error}',
-  versionReadFailed: 'Could not read this version: {error}',
+  versionReadFailed: 'Versi ini tidak dapat dibaca: {error}',
   aiComparedDisk: 'Dibandingkan dengan fail pada cakera',
   aiNoDiskFile: 'Tiada fail pada cakera untuk dibandingkan',
 } satisfies CodeStrings

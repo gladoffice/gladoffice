@@ -797,5 +797,5 @@ export default {
   'code.discard': 'Zahodit',
   'code.notApplied': 'Nepoužito',
   'code.error': 'Nic se nezměnilo: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
+  'code.loadFailed': 'Editor kódu se nepodařilo načíst. Obnovte stránku a zkuste to znovu.',
 } satisfies Record<EnglishKey, string>

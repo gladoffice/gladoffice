@@ -1548,7 +1548,7 @@ export default {
   'Opening slide {n} of {count}…': '正在打开第{n}张幻灯片（共{count}张）…',
   'The presentation conversion was cancelled.': '演示文稿转换已取消。',
   'The presentation converter did not return a usable {format} file.':
-    'The presentation converter did not return a usable {format} file.',
+    '演示文稿转换器未返回可用的{format}文件。',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     '打开.ppt和.odp文件需要办公文档转换器，但此处不可用。',
   'Apply to every slide': '应用到所有幻灯片',

@@ -22,7 +22,7 @@ export default {
   ocrCopied: 'คัดลอกแล้ว',
   ocrAddLayers: 'เพิ่มเป็นเลเยอร์ข้อความ',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    'เลเยอร์ข้อความ {count} เลเยอร์จะใช้หน่วยความจำ {mb} MB ซึ่งเกินขีดจำกัด {limit} MB ให้เลือกบรรทัดน้อยลงแล้วดึงข้อความอีกครั้ง หรือคัดลอกข้อความ',
   smartFill: 'อัจฉริยะ',
   aiFillHint: 'ลบวัตถุหรือตำหนิด้วยโมเดล AI ระบบจะดาวน์โหลดโมเดลเมื่อใช้งานครั้งแรก (ประมาณ 14 MB)',
   aiFillHintInApp: 'ลบวัตถุหรือตำหนิด้วยโมเดล AI',

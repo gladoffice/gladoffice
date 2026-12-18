@@ -23,7 +23,7 @@ export default {
   ocrCopied: 'Zkopírováno',
   ocrAddLayers: 'Přidat jako textové vrstvy',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    'Počet textových vrstev: {count}. Potřebovaly by {mb} MB paměti, což překračuje limit {limit} MB. Vyberte méně řádků a zopakujte rozpoznání, nebo text zkopírujte.',
   smartFill: 'Chytrá',
   aiFillHint:
     'Pomocí modelu AI odstraňte z obrázku nežádoucí objekt nebo vadu. Při prvním použití se model stáhne (asi 14 MB).',

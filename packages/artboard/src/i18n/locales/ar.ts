@@ -1556,7 +1556,7 @@ export default {
   'Opening slide {n} of {count}…': 'جارٍ فتح الشريحة {n} من {count}…',
   'The presentation conversion was cancelled.': 'تم إلغاء تحويل العرض التقديمي.',
   'The presentation converter did not return a usable {format} file.':
-    'The presentation converter did not return a usable {format} file.',
+    'لم يُرجع محوّل العروض التقديمية ملفًا صالحًا للاستخدام بصيغة {format}.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'يتطلب فتح ملفات .ppt و.odp محوّل ملفات المكتب، وهو غير متوفر هنا.',
   'Apply to every slide': 'تطبيق على كل الشرائح',

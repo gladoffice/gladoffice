@@ -481,7 +481,7 @@ export default {
   renameSavesAnew:
     'เปลี่ยนชื่อเป็น {name} แล้ว เบราว์เซอร์นี้ไม่สามารถเปลี่ยนชื่อไฟล์บนดิสก์ได้ การบันทึกครั้งถัดไปจะเขียนไฟล์ใหม่ด้วยชื่อนี้ และจะไม่แตะต้องไฟล์เดิม',
   renameSavesAnewDesktop:
-    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
+    'เปลี่ยนชื่อเป็น {name} แล้ว ไฟล์บนดิสก์ยังใช้ชื่อเดิม เมื่อบันทึกครั้งถัดไป ระบบจะเขียนไฟล์ใหม่ด้วยชื่อนี้โดยไม่เปลี่ยนไฟล์เดิม',
   duplicateFailed: 'ไม่สามารถทำสำเนา {name} ได้: {error}',
   searchTemplates: 'ค้นหาเทมเพลต',
   templateNotFound: 'ลิงก์นี้ไม่ได้นำไปยังเทมเพลตใด เทมเพลตอาจถูกลบไปแล้ว',

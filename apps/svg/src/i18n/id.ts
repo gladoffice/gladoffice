@@ -795,5 +795,5 @@ export default {
   'code.discard': 'Buang perubahan',
   'code.notApplied': 'Belum diterapkan',
   'code.error': 'Gambar tidak berubah: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
+  'code.loadFailed': 'Editor kode tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.',
 } satisfies Record<EnglishKey, string>

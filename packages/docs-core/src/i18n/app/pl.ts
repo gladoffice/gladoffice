@@ -541,7 +541,7 @@ export const pl = {
   appDocsChangedWhileSaving: 'Dokument zmienił się podczas zapisywania. Zapisz ponownie.',
   appDocsSaveNotReady: 'Dokument nie jest jeszcze gotowy do zapisania.',
   appDocsCellControlMoved:
-    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
+    'Ta zmiana w komórce tabeli usunęłaby znajdującą się w niej kontrolkę zawartości, dlatego dokument nie został zapisany. Cofnij zmianę i zapisz ponownie.',
   appDocsFieldLost:
     'Nie zapisano dokumentu, ponieważ utraciłby on jedno z pól (datę, numer strony, odsyłacz lub pole formularza). Cofnij zmianę lub zapisz kopię w innym formacie.',
   appDocsFormatMismatch:

@@ -1567,7 +1567,7 @@ export default {
   'Opening slide {n} of {count}…': 'Membuka slaid {n} daripada {count}…',
   'The presentation conversion was cancelled.': 'Penukaran persembahan telah dibatalkan.',
   'The presentation converter did not return a usable {format} file.':
-    'The presentation converter did not return a usable {format} file.',
+    'Penukar persembahan tidak menghasilkan fail {format} yang boleh digunakan.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Membuka fail .ppt dan .odp memerlukan penukar dokumen, yang tidak tersedia di sini.',
   'Apply to every slide': 'Gunakan pada semua slaid',

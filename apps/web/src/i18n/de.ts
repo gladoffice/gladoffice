@@ -496,7 +496,7 @@ export default {
   renameSavesAnew:
     'In {name} umbenannt. Dieser Browser kann die Datei auf dem Datenträger nicht umbenennen: Beim nächsten Speichern wird eine neue Datei mit diesem Namen geschrieben, die alte bleibt unverändert.',
   renameSavesAnewDesktop:
-    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
+    'In {name} umbenannt. Die Datei auf dem Datenträger behält ihren alten Namen. Beim nächsten Speichern wird eine neue Datei mit dem neuen Namen angelegt. Die alte bleibt unverändert.',
   duplicateFailed: '{name} konnte nicht dupliziert werden: {error}',
   searchTemplates: 'Vorlagen suchen',
   templateNotFound:

@@ -219,7 +219,7 @@ export default {
   'dialogs.password.label': 'Kennwort',
   'dialogs.password.open': 'Öffnen',
   'dialogs.error.fontDownload':
-    'Die chinesische/japanische Schriftart konnte nicht geladen werden. Die Änderung wurde nicht angewendet. Stellen Sie eine Internetverbindung her und versuchen Sie es erneut.',
+    'Eine für diesen Text benötigte Schriftart konnte nicht geladen werden. Die Änderung wurde nicht angewendet. Stellen Sie eine Internetverbindung her und versuchen Sie es erneut.',
   'dialogs.error.fontCoverage':
     'Die Schriftart enthält nicht alle diese Zeichen. Die Änderung wurde nicht angewendet.',
   'dialogs.error.title': 'Ein Fehler ist aufgetreten',

@@ -790,5 +790,6 @@ export default {
   'code.discard': '破棄',
   'code.notApplied': '未適用',
   'code.error': '変更されていません：{error}',
-  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
+  'code.loadFailed':
+    'コードエディターを読み込めませんでした。ページを再読み込みして、もう一度お試しください。',
 } satisfies Record<EnglishKey, string>

@@ -504,7 +504,7 @@ export const id = {
     'Buku kerja ini telah digabungkan di git. Periksa baris dan rumus berikut: {cells}. Saat Anda menyimpan buku kerja, item tersebut akan ditandai sebagai sudah diperiksa.',
   appGladsheetReviewMore: '{cells} dan {n} lainnya',
   appGladsheetLasting:
-    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
+    'Sel berikut merujuk ke lembar atau file yang tidak ada di buku kerja: {cells}. Sel akan tetap tercantum sampai referensinya diperbaiki. Menyimpan buku kerja tidak menghapusnya dari daftar.',
   appPageSetupNeedsFile: 'Buka file XLSX dahulu — pengaturan halaman disimpan ke file.',
   appPageSetupRecorded: '{note} — simpan dengan ⌘S.',
   appOrientationPortrait: 'Orientasi: potret',

@@ -455,7 +455,7 @@ export const zh = {
     '此工作簿已通过git合并。请检查以下行和公式：{cells}。保存工作簿后，这些项目将标记为已检查。',
   appGladsheetReviewMore: '{cells}及其他{n}处',
   appGladsheetLasting:
-    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
+    '这些单元格引用了工作簿中不存在的工作表或文件：{cells}。修复引用前，它们会一直列在这里，保存也不会清除。',
   appPageSetupNeedsFile: '请先打开XLSX文件——页面设置会保存进文件。',
   appPageSetupRecorded: '{note}——⌘S保存。',
   appOrientationPortrait: '打印方向：纵向',

@@ -505,7 +505,7 @@ export const hi = {
     'इस कार्यपुस्तिका को git में मर्ज किया गया है। इन पंक्तियों और सूत्रों की जाँच करें: {cells}। कार्यपुस्तिका सहेजने पर इनकी जाँच पूरी मानी जाएगी।',
   appGladsheetReviewMore: '{cells} और {n} अन्य',
   appGladsheetLasting:
-    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
+    'ये सेल ऐसी शीट या फ़ाइल का संदर्भ देते हैं जो कार्यपुस्तिका में नहीं है: {cells}। संदर्भ ठीक होने तक ये सूची में रहेंगे। सहेजने से ये नहीं हटते।',
   appPageSetupNeedsFile: 'पहले एक XLSX फ़ाइल खोलें — पृष्ठ सेटअप फ़ाइल में सहेजा जाता है।',
   appPageSetupRecorded: '{note} — ⌘S से सहेजें।',
   appOrientationPortrait: 'अभिविन्यास: पोर्ट्रेट',

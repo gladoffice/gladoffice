@@ -216,7 +216,7 @@ export default {
   'dialogs.password.label': 'Mot de passe',
   'dialogs.password.open': 'Ouvrir',
   'dialogs.error.fontDownload':
-    'Impossible de charger la police chinoise/japonaise. La modification n’a pas été appliquée. Connectez-vous à Internet et réessayez.',
+    'Impossible de charger une police nécessaire à ce texte. La modification n’a pas été appliquée. Connectez-vous à Internet et réessayez.',
   'dialogs.error.fontCoverage':
     'La police ne contient pas tous ces caractères. La modification n’a pas été appliquée.',
   'dialogs.error.title': "Une erreur s'est produite",

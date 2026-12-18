@@ -88,7 +88,7 @@ export default {
   diffUnchanged: 'Nezměněné řádky: {count}',
   diffClose: 'Zavřít',
   diskReadFailed: 'Soubor na disku se nepodařilo přečíst: {error}',
-  versionReadFailed: 'Could not read this version: {error}',
+  versionReadFailed: 'Tuto verzi se nepodařilo přečíst: {error}',
   aiComparedDisk: 'Porovnáno se souborem na disku',
   aiNoDiskFile: 'Na disku není soubor k porovnání',
 } satisfies CodeStrings

@@ -5,7 +5,7 @@ export default {
   protectedBook: 'هذا الكتاب محمي (DRM) ولا يمكن فتحه',
   kfxBook: 'كتب KFX غير مدعومة',
   unreadableBook: 'تعذّرت قراءة هذا الكتاب',
-  tooLargeBook: 'This book is too large to open',
+  tooLargeBook: 'هذا الكتاب أكبر من أن يُفتح',
   previousPage: 'الصفحة السابقة',
   nextPage: 'الصفحة التالية',
   progress: 'تقدّم القراءة',

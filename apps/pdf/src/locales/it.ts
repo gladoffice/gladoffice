@@ -214,7 +214,7 @@ export default {
   'dialogs.password.label': 'Password',
   'dialogs.password.open': 'Apri',
   'dialogs.error.fontDownload':
-    'Impossibile caricare il font cinese/giapponese. La modifica non è stata applicata. Connettiti a Internet e riprova.',
+    'Impossibile caricare un font necessario per questo testo. La modifica non è stata applicata. Connettiti a Internet e riprova.',
   'dialogs.error.fontCoverage':
     'Il font non contiene tutti questi caratteri. La modifica non è stata applicata.',
   'dialogs.error.title': 'Si è verificato un problema',

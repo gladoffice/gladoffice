@@ -214,7 +214,7 @@ export default {
   'dialogs.password.label': 'Contraseña',
   'dialogs.password.open': 'Abrir',
   'dialogs.error.fontDownload':
-    'No se pudo cargar la fuente china/japonesa. No se aplicó la edición. Conéctate a Internet e inténtalo de nuevo.',
+    'No se pudo cargar una fuente necesaria para este texto. No se aplicó la edición. Conéctate a Internet e inténtalo de nuevo.',
   'dialogs.error.fontCoverage':
     'La fuente no incluye todos estos caracteres. No se aplicó la edición.',
   'dialogs.error.title': 'Algo salió mal',
