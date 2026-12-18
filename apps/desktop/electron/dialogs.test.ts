@@ -127,7 +127,7 @@ describe('the system dialogs', () => {
       '\\\\server\\share\\',
       'C:\\Users',
       'c:\\users\\tom\\',
-      'C:/Users/Tom',
+      'C:/users/Tom',
       'C:\\USERS\\TOM\\APPDATA\\Roaming\\GladOffice',
       'C:\\Users\\Tom\\.ssh',
     ])
@@ -140,11 +140,11 @@ describe('the system dialogs', () => {
     ])
       expect(windows(folder), folder).toBe(false)
     const mac = (folder: string) => refusedFolder(folder, '/Users/tom', 'darwin')
-    for (const folder of ['/', '/users', '/USERS/TOM', '/Users/Tom/library/Caches'])
+    for (const folder of ['/', '/users', '/USERS/TOM', '/users/Tom/library/Caches'])
       expect(mac(folder), folder).toBe(true)
     expect(mac('/Users/tom/Projects')).toBe(false)
     // Linux names are case-sensitive: another letter case is another folder
-    expect(refusedFolder('/home/A', '/home/a', 'linux')).toBe(false)
+    expect(refusedFolder('/Home/a', '/home/a', 'linux')).toBe(false)
     expect(refusedFolder('/HOME', '/home/a', 'linux')).toBe(false)
   })
 
@@ -175,11 +175,11 @@ describe('the system dialogs', () => {
       '/Users/tom/Library/CloudStorage/Dropbox/.git',
     ])
       expect(mac(folder), folder).toBe(true)
-    // the home folder's é composed, the picked one's decomposed: one name on macOS
-    const rene = (folder: string) => refusedFolder(folder, '/Users/rené', 'darwin')
-    expect(rene('/Users/rené/Library/CloudStorage/Dropbox')).toBe(false)
-    expect(rene('/Users/rené/Library/CloudStorage')).toBe(true)
-    expect(rene('/Users/rené/Library/Preferences')).toBe(true)
+    // the home folder's á composed, the picked one's decomposed: one name on macOS
+    const agnes = (folder: string) => refusedFolder(folder, '/Users/ágnes', 'darwin')
+    expect(agnes('/Users/ágnes/Library/CloudStorage/Dropbox')).toBe(false)
+    expect(agnes('/Users/ágnes/Library/CloudStorage')).toBe(true)
+    expect(agnes('/Users/ágnes/Library/Preferences')).toBe(true)
   })
 
   it('a link inside a cloud folder that leads into Library/Preferences is refused', async () => {
