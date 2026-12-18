@@ -1379,7 +1379,15 @@ content origin`, `packages/ui/tests/content-frame-ready.test.ts`). All but `embe
         parent; the app answers that frame only (its `source`, origin `null`) with
         `{ type: 'gladoffice-content', … }`; the page takes it only from its parent, only from
         the app's origins (production, the desktop app's, or a local app on its own scheme and
-        host ten ports down), and only once. Present keeps its own messages with the same checks.
+        host ten ports down), and only once. Just before it shows the content it tells its
+        parent so with `gladoffice-content-shown`: new content for a page (an edited
+        Markdown preview, a diagram drawn after the first page) loads the page again, and
+        the app starts that load only once the page has said it took the last content, since
+        `document.open` on a page stops a load of its frame that has started (a WaveDrom
+        preview kept the text without the diagram, 2026-12-18; `new content waits until the
+page took the last, then loads the page again`,
+        `packages/ui/tests/content-frame-ready.test.ts`). Present keeps its own messages with
+        the same checks.
         `measure-hyperframes` answers its parent alone with `gladoffice-measured` (plain
         data), which the app takes only from that frame and checks field by field;
         `html2docx` likewise answers with `gladoffice-html2docx` (the .docx bytes or an

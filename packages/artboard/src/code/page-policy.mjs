@@ -42,6 +42,8 @@ export const contentReceiver = (appOrigins, show) =>
     if (event.source !== parent || !fromApp(event.origin)) return
     if (!data || data.type !== 'gladoffice-content') return
     removeEventListener('message', receive)
+    // before show: its document.open stops a reload the parent began, which waits for this
+    parent.postMessage({ type: 'gladoffice-content-shown' }, '*')
     show(data, event.ports)
   })
   parent.postMessage({ type: 'gladoffice-content-ready' }, '*')

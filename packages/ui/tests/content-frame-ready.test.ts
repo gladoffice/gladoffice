@@ -4,7 +4,13 @@
 // sandboxed page has, or for the one named exception at the content origin
 // (docs/spec/architecture.md, Outside content, Messages, checked both ways).
 import { afterEach, expect, it, vi } from 'vitest'
-import { CONTENT_SANDBOX, contentOrigin, sendWhenReady } from '../src/content-frame'
+import {
+  CONTENT_SANDBOX,
+  contentFrame,
+  contentOrigin,
+  contentUrl,
+  sendWhenReady,
+} from '../src/content-frame'
 
 afterEach(() => document.body.replaceChildren())
 
@@ -39,6 +45,50 @@ it('the app answers only its own frame’s ready, from the opaque origin, with t
   // once it stops listening, a reload's ready is not answered
   ready(frame.contentWindow, 'null')
   expect(posted).toHaveBeenCalledOnce()
+})
+
+it('new content waits until the page took the last, then loads the page again', () => {
+  // the frame's window as a stand-in: jsdom's own Location cannot be watched
+  const page = { postMessage: vi.fn(), location: { replace: vi.fn() } }
+  const frame = document.body.appendChild(document.createElement('iframe'))
+  vi.spyOn(frame, 'contentWindow', 'get').mockReturnValue(page as unknown as Window)
+  const say = (type: string) => {
+    const event = new Event('message')
+    Object.defineProperties(event, {
+      source: { value: page },
+      origin: { value: 'null' },
+      data: { value: { type } },
+    })
+    dispatchEvent(event)
+  }
+  const sent = (html: string) =>
+    expect(page.postMessage).toHaveBeenLastCalledWith({ html, type: 'gladoffice-content' }, '*')
+
+  const stopFirst = contentFrame('show', { html: 'first' })(frame)
+  expect(frame.src).toBe(contentUrl('show'))
+  say('gladoffice-content-ready')
+  sent('first')
+  // the page has the first content on its way and has not shown it: loading it again now
+  // would be stopped when it does (document.open), so the load waits for its word
+  stopFirst()
+  const stopSecond = contentFrame('show', { html: 'second' })(frame)
+  expect(page.location.replace).not.toHaveBeenCalled()
+  say('gladoffice-content-shown')
+  expect(page.location.replace).toHaveBeenCalledOnce()
+  say('gladoffice-content-ready')
+  sent('second')
+  say('gladoffice-content-shown')
+  stopSecond()
+  // content for a page that shows the last loads it again at once
+  const stopThird = contentFrame('show', { html: 'third' })(frame)
+  expect(page.location.replace).toHaveBeenCalledTimes(2)
+  // and content for a page still loading goes to it when it is ready, with no other load
+  stopThird()
+  const stopFourth = contentFrame('show', { html: 'fourth' })(frame)
+  say('gladoffice-content-ready')
+  sent('fourth')
+  expect(page.location.replace).toHaveBeenCalledTimes(2)
+  stopFourth()
 })
 
 it('a same-origin content page is answered only from the content origin', () => {

@@ -161,7 +161,8 @@ describe('the content site', () => {
     const receiver = scriptsOf('show')[0]!
     const shown: unknown[] = []
     const listeners = new Set<(event: unknown) => void>()
-    const parent = { postMessage: () => undefined }
+    const told: unknown[] = []
+    const parent = { postMessage: (data: { type: string }) => told.push(data.type) }
     runInNewContext(receiver, {
       location: { protocol: 'https:', hostname: 'usercontent.gladoffice.com', port: '' },
       parent,
@@ -170,11 +171,12 @@ describe('the content site', () => {
       removeEventListener: (_: string, listener: (event: unknown) => void) =>
         listeners.delete(listener),
       document: {
-        open: () => undefined,
+        open: () => told.push('document.open'),
         write: (html: string) => shown.push(html),
         close: () => undefined,
       },
     })
+    expect(told).toEqual(['gladoffice-content-ready'])
     const send = (source: unknown, html: string) => {
       for (const listener of [...listeners])
         listener({ source, origin: APP, data: { type: 'gladoffice-content', html } })
@@ -184,6 +186,9 @@ describe('the content site', () => {
     expect(shown).toEqual([])
     send(parent, '<p>first</p>')
     expect(shown).toEqual(['<p>first</p>'])
+    // the parent hears it took the content before document.open, which would stop a reload
+    // the parent began (docs/spec/architecture.md, Outside content, Messages)
+    expect(told).toEqual(['gladoffice-content-ready', 'gladoffice-content-shown', 'document.open'])
     // a second message, even from the parent, never replaces what the page shows
     send(parent, '<p>replacement</p>')
     expect(shown).toEqual(['<p>first</p>'])
