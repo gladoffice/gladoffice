@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url'
 import appImageTarget from 'app-builder-lib/out/targets/appimage/AppImageTarget.js'
 import { LinuxTargetHelper } from 'app-builder-lib/out/targets/LinuxTargetHelper.js'
 import { validateConfiguration } from 'app-builder-lib/out/util/config/config.js'
+import { en as siteEn } from '@gladoffice/web/site/en.ts'
 import { LINUX_APP_ID, appManifest, builderConfig, loadMenuWords, refreshFeed } from './package.mjs'
 import { RELEASE_ASSETS } from './release-assets.mjs'
 
@@ -125,6 +126,16 @@ test('each Linux desktop file has one field code: the .deb takes paths, the AppI
   } finally {
     rmSync(folder, { recursive: true, force: true })
   }
+})
+
+// architecture.md, Site metadata › Head tags: the JSON cannot import the site's text
+test("the Linux packages' description is the app's English description", async () => {
+  assert.equal(base.linux.description, siteEn.aboutDescription)
+  const { deb, appImage } = await desktopEntries()
+  for (const [name, text] of Object.entries({ deb, appImage }))
+    assert.ok(text.split('\n').includes(`Comment=${siteEn.aboutDescription}`), name)
+  // a .deb's summary line stays under 80 characters, so the synopsis keeps its shorter text
+  assert.ok(base.linux.synopsis.length < 80)
 })
 
 test('the fuses turn off running as Node and load the app only from its checked asar', () => {

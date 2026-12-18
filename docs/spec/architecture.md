@@ -2490,7 +2490,13 @@ rel="canonical">` (the production URL from `GLADOFFICE_SITE_URL`); `og:type`
     once its script runs. The install manifest's `description`
     (`apps/web/public/manifest.webmanifest`, copied into the build as it is; a manifest
     takes one language) and the home page's JSON-LD `description` are the same English
-    text (owner decision, 2026-12-18). Pages not meant for search say `<meta name="robots"
+    text (owner decision, 2026-12-18), and so is the desktop packages' `linux.description`
+    (`apps/desktop/electron-builder.json`: the `.deb`'s long description and the Linux
+    desktop file's `Comment`; test `the Linux packages' description is the app's English
+description` in `apps/desktop/scripts/electron-builder.test.mjs`). Their one-line
+    `synopsis` (the `.deb`'s summary line, which Debian keeps under 80 characters, and the
+    Store package's description) keeps its own shorter text, as the 152-character
+    description does not fit. Pages not meant for search say `<meta name="robots"
 content="noindex">` and have no canonical or social tags and are in no sitemap: the 404
     pages and every helper page the build emits, that is every HTML entry of the build
     (`vite.config.ts` `rollupOptions.input`) but the app page, every page in `public/`, and

@@ -294,7 +294,7 @@
     "category": "Office",
     "icon": "icons/icon.png",
     "synopsis": "Free office suite: documents, spreadsheets, presentations, PDF and design",
-    "description": "GladOffice is a free, open-source office suite that works on your own files with no account and no tracking. AI is optional: your own provider key, or your own AI subscription through MCP or the command line.",
+    "description": "Privacy-first, open-source office app for web browser and desktop: docs, sheets, slides, PDF, design, video, images, music, etc. No sign-up, no tracking",
     "maintainer": "Tom Chen & GladOffice contributors <packages@gladoffice.com>",
     "vendor": "GladOffice",
     "syncDesktopName": true
