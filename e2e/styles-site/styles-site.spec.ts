@@ -1105,29 +1105,39 @@ test('the search box keeps its width beside the longest occasion status', async 
     de: 'engagement-in-science-for-sustainable-development-day',
     es: 'international-day-against-drug-abuse-and-illicit-trafficking',
   }
-  for (const [lang, id] of Object.entries(longest))
+  const status = page.locator('.browse-search .occasion-link')
+  // One load per language and one read per width: the widths are container queries on the
+  // search row, which a resize lays out as a fresh load would, and a load per width is too
+  // slow for WebKit.
+  for (const [lang, id] of Object.entries(longest)) {
+    await page.goto(`${lang === 'en' ? '' : `/${lang}`}/styles/?occasion=${id}`)
     for (const width of [1440, 1280, 1024, 900, 768]) {
       await page.setViewportSize({ width, height: 800 })
-      await page.goto(`${lang === 'en' ? '' : `/${lang}`}/styles/?occasion=${id}`)
-      const status = page.locator('.browse-search .occasion-link')
+      await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width)
       await expect(status).toBeVisible()
-      const box = (await page.locator('#browse-q').boundingBox())!
-      expect(box.width, `${lang} ${width}`).toBeGreaterThanOrEqual(239)
+      const { box, pad, link, row, icon } = await page.evaluate(() => {
+        const rect = (selector: string) => {
+          const r = document.querySelector(selector)!.getBoundingClientRect()
+          return { x: r.x, width: r.width, height: r.height }
+        }
+        return {
+          box: rect('#browse-q'),
+          pad: parseFloat(getComputedStyle(document.querySelector('#browse-q')!).paddingLeft),
+          link: rect('.browse-search .occasion-link'),
+          row: rect('.browse-search'),
+          icon: rect('.browse-q-icon'),
+        }
+      })
+      const at = `${lang} ${width}`
+      expect(box.width, at).toBeGreaterThanOrEqual(239)
       // the status in one line, inside the row
-      const link = (await status.boundingBox())!
-      expect(link.height, `${lang} ${width}`).toBeLessThanOrEqual(48)
-      const row = (await page.locator('.browse-search').boundingBox())!
-      expect(link.x + link.width, `${lang} ${width}`).toBeLessThanOrEqual(row.x + row.width + 1)
+      expect(link.height, at).toBeLessThanOrEqual(48)
+      expect(link.x + link.width, at).toBeLessThanOrEqual(row.x + row.width + 1)
       // the magnifier sits inside the box, before the text
-      const icon = (await page.locator('.browse-q-icon').boundingBox())!
-      expect(icon.x).toBeGreaterThan(box.x)
-      expect(icon.x + icon.width).toBeLessThan(
-        box.x +
-          parseFloat(
-            await page.locator('#browse-q').evaluate((el) => getComputedStyle(el).paddingLeft),
-          ),
-      )
+      expect(icon.x, at).toBeGreaterThan(box.x)
+      expect(icon.x + icon.width, at).toBeLessThan(box.x + pad)
     }
+  }
 })
 
 test('the sticky sidebar and day card show their last item when scrolled to their end', async ({
