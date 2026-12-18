@@ -59,26 +59,7 @@
     "ownerDecision": "2026-10-26",
     "batch": "top200",
     "status": "pending",
-    "scoreIssues": [
-      {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the crescendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track2",
-        "note": 2,
-        "section": "score",
-        "bar": 294
-      },
-      {
-        "severity": "warning",
-        "code": "hairpin-open",
-        "message": "the crescendo has no end (a \"end\" hairpin or a dynamic)",
-        "track": "track4",
-        "note": 1,
-        "section": "score",
-        "bar": 295
-      }
-    ],
+    "scoreIssues": [],
     "deviations": [
       {
         "kind": "approximated",

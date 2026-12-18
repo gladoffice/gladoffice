@@ -99,7 +99,20 @@ export interface SourcePart {
   lastLane: Map<string, string>
   /** each staff's first clef, when it is one a track can have (Tracks › Clef) */
   clefs: Map<string, TrackClef>
+  /** our export wrote it (`OUR_PART`) */
+  ours: boolean
 }
+
+/**
+ * The mark our export starts each part with: its voice numbers are the track's own, and a
+ * rit. or accel. written with the tempo playing is only shown (interchange.md, MusicXML).
+ */
+export const OUR_PART = 'gladoffice:export'
+/** Whether a part's first measure carries `OUR_PART`. */
+export const isOurPart = (measures: Xml[]) =>
+  children(measures[0], 'direction').some((d) =>
+    descendants(d, 'other-direction').some((o) => value(o) === OUR_PART),
+  )
 
 /** A MusicXML clef's sign and line as a track's clef: G2, F4, C3, C4; others none. */
 const CLEFS: Record<string, TrackClef> = { G2: 'treble', F4: 'bass', C3: 'alto', C4: 'tenor' }
@@ -151,8 +164,9 @@ export function laneInstrument(part: SourcePart, lane: string): Percussion {
 }
 /**
  * Each note's lane, and our voice for each source voice of each lane in this measure (set
- * in `voices`; docs/spec/music.md, MusicXML): a source voice keeps its number from earlier
- * measures when it is free, else takes the lowest free one, so voices are counted per measure.
+ * in `voices`; docs/spec/music/interchange.md, MusicXML): a source voice keeps its number from
+ * earlier measures when it is free, else (in a part our export wrote) its own number, else the
+ * lowest free one, so voices are counted per measure.
  */
 export function assignVoices(
   part: SourcePart,
@@ -194,6 +208,15 @@ export function assignVoices(
         taken.add(n)
       }
     }
+    // our export's numbers are the track's own; another program's are labels
+    if (part.ours)
+      for (const v of sources) {
+        const own = Number(v)
+        if (!map.has(v) && Number.isInteger(own) && own >= 1 && own <= 8 && !taken.has(own)) {
+          map.set(v, own)
+          taken.add(own)
+        }
+      }
     for (const v of sources)
       if (!map.has(v)) {
         let n = 1
@@ -207,6 +230,29 @@ export function assignVoices(
     part.voices.set(lane, next)
   }
   return laneOfNote
+}
+/**
+ * Each part of a `part-group` with a brace of two or more parts, and the group's first part:
+ * one grand staff, as our export writes one (docs/spec/music/interchange.md, MusicXML).
+ */
+export function bracedParts(partList: Xml | undefined): Map<string, string> {
+  const braced = new Map<string, string>()
+  const open = new Map<string, string[]>()
+  let inner: string[] | undefined
+  for (const node of partList?.children ?? []) {
+    if (node.name === 'score-part') inner?.push(node.attrs.id ?? '')
+    if (node.name !== 'part-group') continue
+    const number = node.attrs.number ?? '1'
+    if (node.attrs.type === 'start' && value(node, 'group-symbol') === 'brace')
+      open.set(number, (inner = []))
+    else if (node.attrs.type === 'stop' && open.has(number)) {
+      const members = open.get(number)!
+      if (members.length > 1) for (const id of members) braced.set(id, members[0]!)
+      open.delete(number)
+      inner = [...open.values()].at(-1)
+    }
+  }
+  return braced
 }
 /** The lane of a note: its staff, or `staff|instrument` for an unpitched note. */
 export function laneOf(node: Xml, staff: string): string {

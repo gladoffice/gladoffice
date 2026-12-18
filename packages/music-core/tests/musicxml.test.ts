@@ -57,15 +57,18 @@ async function roundTrip(doc: MusicDoc, first: { kind: string; what: string }[] 
   const again = await importMusicXml(exported.text)
   const before = new Set(first.map((r) => `${r.kind} ${r.what}`))
   expect(again.report.filter((r) => !before.has(`${r.kind} ${r.what}`))).toEqual([])
-  // MusicXML keeps no part, and cannot tell a chosen clef from a set one: a chosen bass clef
-  // comes back set
+  // MusicXML keeps a grand staff but not its part's name, and cannot tell a chosen clef from
+  // a set one: a chosen bass clef comes back set
+  const parted = (d: MusicDoc) => d.tracks.map((t) => t.part !== undefined)
+  expect(parted(again.doc)).toEqual(parted(doc))
   const set = structuredClone(withoutParts(doc))
   for (const t of set.tracks) {
     const chosen = t.kind === 'notes' && trackClef(doc, t.id)
     if (!t.clef && chosen && chosen !== 'treble' && chosen !== 'percussion') t.clef = chosen
   }
-  expect(again.doc).toEqual(set)
-  expect((await importMusicXml(exportMusicXml(again.doc).text)).doc).toEqual(set)
+  expect(withoutParts(again.doc)).toEqual(set)
+  const twice = await importMusicXml(exportMusicXml(again.doc).text)
+  expect(withoutParts(twice.doc)).toEqual(set)
 }
 const full = (doc: MusicDoc) =>
   expect(checkScore(doc).filter((i) => i.code.startsWith('bar-'))).toEqual([])

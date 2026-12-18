@@ -57,17 +57,6 @@
       {
         "severity": "warning",
         "code": "slur-open",
-        "message": "slur 2 has no end",
-        "track": "track2",
-        "note": 4,
-        "value": 2,
-        "section": "score",
-        "bar": 33,
-        "voice": 3
-      },
-      {
-        "severity": "warning",
-        "code": "slur-open",
         "message": "slur 1 has no end",
         "track": "track2",
         "note": 7,

@@ -11,7 +11,8 @@ import {
 } from '../model'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
 import { type Lost, type Report } from './musicxml-notes'
-import { RESTORE_WORDS } from './musicxml-tempo'
+import { OUR_PART } from './musicxml-parts'
+import { ACCEL_WORDS, RESTORE_WORDS, RIT_WORDS } from './musicxml-tempo'
 
 export const MAJOR_KEYS = [
   'Cb',
@@ -219,6 +220,8 @@ export interface DirectionResult {
   /** dashes start with the rit. or accel. */
   rampDashes?: true
   restore?: 'a tempo' | 'tempo I'
+  /** a rit. or accel. with a `<sound tempo>`: only shown, the tempo set where it does not play */
+  shown?: true
   /** the level of its `<sound dynamics>` */
   heard?: number
   fields: Partial<Bar>
@@ -256,7 +259,13 @@ export function keptWords(words: string[], report: Report): string[] {
 }
 const MAX_WORDS = 8
 
-export function readDirection(node: Xml, at: number, report: Report): DirectionResult {
+/** `ours`: the direction's part is one our export wrote (`OUR_PART`). */
+export function readDirection(
+  node: Xml,
+  at: number,
+  report: Report,
+  ours = false,
+): DirectionResult {
   const result: DirectionResult = {
     marks: [],
     lost: [],
@@ -278,6 +287,8 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
   }
   const types = children(node, 'direction-type').flatMap((t) => t.children.map((m) => [t, m]))
   const dashesStart = types.some(([, m]) => m!.name === 'dashes' && m!.attrs.type === 'start')
+  // our export writes a rit. or accel. that is only shown with the tempo playing there
+  const shown = ours && children(node, 'sound').some((s) => s.attrs.tempo !== undefined)
   let rampWords: string | undefined
   for (const [type, mark] of types as [Xml, Xml][]) {
     path = [type, mark]
@@ -307,10 +318,13 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
     else if (mark.name === 'words') {
       const words = value(mark).replace(/\s+/g, ' ').trim()
       if (!words) continue
-      if (/^(rit(?:ard(?:ando)?)?|rall(?:entando)?)\.?$/i.test(words)) {
+      if ((RIT_WORDS.test(words) || ACCEL_WORDS.test(words)) && shown) {
+        result.shown = true
+        set('words', [words])
+      } else if (RIT_WORDS.test(words)) {
         result.ramp = 'rit'
         rampWords = words
-      } else if (/^accel(?:erando)?\.?$/i.test(words)) {
+      } else if (ACCEL_WORDS.test(words)) {
         result.ramp = 'accel'
         rampWords = words
       } else if (RESTORE_WORDS.test(words)) {
@@ -349,6 +363,8 @@ export function readDirection(node: Xml, at: number, report: Report): DirectionR
     } else if (mark.name === 'dashes') {
       // dashes extend a text crescendo (or a rit.); they are drawn with it
       if (mark.attrs.type === 'stop') result.dashesStop = true
+    } else if (mark.name === 'other-direction' && value(mark) === OUR_PART) {
+      // read with the part (`isOurPart`)
     } else if (mark.name === 'other-direction' && /^gladoffice:ramp:/.test(value(mark))) {
       const [, , bpm, bars, at] = value(mark).split(':')
       result.fields.ramp = { bpm: Number(bpm), bars: Number(bars) }

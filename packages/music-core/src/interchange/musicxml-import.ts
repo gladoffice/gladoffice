@@ -58,7 +58,9 @@ import { placeRamps, type RampWord, type RestoreWord } from './musicxml-tempo'
 import {
   WOODBLOCK_KEY,
   assignVoices,
+  bracedParts,
   firstClefs,
+  isOurPart,
   laneInstrument,
   laneOf,
   percussionOf,
@@ -181,6 +183,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       voices: new Map(),
       lastLane: new Map(),
       clefs: firstClefs(measures),
+      ours: isOurPart(measures),
     }
   })
   const title = importedTitle(
@@ -207,9 +210,11 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   }
   /** unpitched lanes played by the woodblock fallback, reported at their first note */
   const woodblockLanes = new Map<string, string>()
+  const braced = bracedParts(child(root, 'part-list'))
   for (const part of parts)
     for (const staff of part.staves) {
       const lanes = part.lanes.get(staff)!
+      const brace = part.ours ? braced.get(part.id) : undefined
       const staffName = part.staves.length > 1 ? `${part.name} ${staff}` : part.name
       for (const lane of lanes) {
         let preset = part.preset
@@ -227,8 +232,11 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           kind: 'notes',
           instrument: { preset, params: defaultParams(preset) },
           mix: defaultMix(),
-          // the staves of one part are one grand staff (editor.md, cross-staff slurs)
-          ...(part.staves.length > 1 && lane === staff ? { part: part.id.slice(0, 64) } : {}),
+          // the staves of one part, or our braced parts, are one grand staff (editor.md,
+          // cross-staff slurs); another program's brace also joins a family (horns, strings)
+          ...((part.staves.length > 1 || brace) && lane === staff
+            ? { part: (brace ?? part.id).slice(0, 64) }
+            : {}),
         }
         part.tracks.set(lane, track)
         doc.tracks.push(track)
@@ -357,13 +365,15 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           rampDashes.get(staff)!.stop = { index: mi, at }
           rampDashes.delete(staff)
         }
-        // a tempo its words restore with `<sound tempo>` is that restore, set only if needed
-        const restoring = result.restore && result.tempo !== undefined && (mi > 0 || at > 1e-6)
-        if (result.restore)
+        // the tempo of `<sound tempo>` with words that restore one, or with a shown rit. or
+        // accel., is set only where it does not play already
+        const restoring =
+          (result.restore || result.shown) && result.tempo !== undefined && (mi > 0 || at > 1e-6)
+        if (result.restore || restoring)
           restores.push({
             index: mi,
             at,
-            kind: result.restore,
+            ...(result.restore ? { kind: result.restore } : {}),
             ...(restoring ? { bpm: result.tempo } : {}),
           })
         if (restoring) delete result.tempo
@@ -531,7 +541,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           }
         } else if (node.name === 'direction') {
           const at = cursor + (number(node, 'offset') * 48) / divisions
-          const result = readDirection(node, at, r)
+          const result = readDirection(node, at, r, part.ours)
           direction(result, at)
           keepLost(node, result.lost, at, result.staff ?? '1')
         } else if (node.name === 'sound') {

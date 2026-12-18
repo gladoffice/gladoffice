@@ -163,7 +163,7 @@ describe('music kept MusicXML', () => {
       expect(exported.text).toContain(xml)
     const again = await importMusicXml(exported.text)
     expect(again.report.filter((r) => r.kind === 'dropped')).toEqual([])
-    expect(again.doc).toEqual(withoutParts(doc))
+    expect(withoutParts(again.doc)).toEqual(withoutParts(doc))
     // and through the file
     const text = serializeText(doc)
     expect(text).toContain('"minor": 1')
@@ -182,7 +182,9 @@ describe('music kept MusicXML', () => {
     expect(doc.sections[0]!.bars[0]!.extra!.map((x) => x.xml)).toContain(
       '<direction><direction-type><other-direction>l&#39;istesso &amp; più</other-direction></direction-type></direction>',
     )
-    expect((await importMusicXml(exportMusicXml(doc).text)).doc).toEqual(withoutParts(doc))
+    expect(withoutParts((await importMusicXml(exportMusicXml(doc).text)).doc)).toEqual(
+      withoutParts(doc),
+    )
   })
 
   it('music kept MusicXML: a score without kept elements writes as before', async () => {

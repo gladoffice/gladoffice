@@ -8,6 +8,7 @@
 import {
   arrange,
   fillTicks,
+  grandStaffParts,
   notesTracks,
   TICKS_PER_QUARTER,
   type ArrangedEvent,
@@ -24,7 +25,6 @@ import {
   type LaidSystem,
 } from './layout'
 import type { StaffSpec } from './notation'
-import { grandStaffParts } from './slur-spans'
 import { kitKey, type Clef, type StaffEvent } from './staff-events'
 
 interface FullStaff {

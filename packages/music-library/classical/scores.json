@@ -11,6 +11,11 @@
       "sha256": "bb75613acbf04cd6f37373970f2b7bbba8e662c0ee3558c90ae414ff4e78cdaf",
       "route": "source"
     },
+    "classical-adam-o-holy-night": {
+      "bytes": 6555,
+      "sha256": "14a5ab4c79e82a6a64a501b56cc313eac1e1e0775bd526c7bbaf06bd61ae934a",
+      "route": "export"
+    },
     "classical-albeniz-asturias": {
       "bytes": 36555,
       "sha256": "0c395d32e71df71f41e753a0463a011c4bb9a1bc4a0765e6214adac4f9cc9566",
@@ -1716,6 +1721,11 @@
       "sha256": "91f2436217e26c88fce9a49a1685e83ee53f2dd9b3eb3c768c087f12aab0565b",
       "route": "source"
     },
+    "classical-beethoven-violin-concerto": {
+      "bytes": 113844,
+      "sha256": "91865f1e944d95019d22323aa49629157e9d67750d899c0e3dbf80667ff1d7d8",
+      "route": "export"
+    },
     "classical-beethoven-waldstein-1": {
       "bytes": 110366,
       "sha256": "aa49576ac2f1e295da3b13c7c08ae125550e34253a06089e11adbdfbd67ef0ff",
@@ -2881,6 +2891,11 @@
       "sha256": "c12c857f3cb7ce7855e7254b1b68e390f84f14b0de68a11f9922e6607eb0c99a",
       "route": "export"
     },
+    "classical-chopin-ballade-4": {
+      "bytes": 36933,
+      "sha256": "cc5253d43ca1e5453f2271f4a111e62fff8f5602bb1d601f9ea0c752b54ddd32",
+      "route": "export"
+    },
     "classical-chopin-black-keys": {
       "bytes": 8048,
       "sha256": "10e333c8f4105786a6ced5870829a2a472975471714c2314806b72e42468c4fb",
@@ -2975,6 +2990,11 @@
       "bytes": 32458,
       "sha256": "e386d7745b7140a12b1f939970a6fe719aa148e9f70db7b4b45378f78488a866",
       "route": "source"
+    },
+    "classical-chopin-nocturne-27-2": {
+      "bytes": 12687,
+      "sha256": "3ec02ec2c26db01605cae9e030dd65b2e9138cf389cf6cf4762c62442cf2da4a",
+      "route": "export"
     },
     "classical-chopin-nocturne-72-1": {
       "bytes": 9466,
@@ -3080,6 +3100,11 @@
       "bytes": 31582,
       "sha256": "796f52f606cb39a487497f4fe24a48ef7d2a1fd2d708e0495a22747098e66cc5",
       "route": "source"
+    },
+    "classical-chopin-winter-wind": {
+      "bytes": 18692,
+      "sha256": "13526116da9f8491e0fe81195c582d0e91f25cd4f9d372027735b7c19c1ecfba",
+      "route": "export"
     },
     "classical-cimarosa-sonata-26": {
       "bytes": 22983,
@@ -3750,6 +3775,11 @@
       "bytes": 19372,
       "sha256": "f52862f76177456382f0f64535348288288e34c118ab76da21d85946ee83cf69",
       "route": "source"
+    },
+    "classical-dvorak-american-1": {
+      "bytes": 27195,
+      "sha256": "6efbea17672290ef22e929d906fd777d3b26c6b5b3d9b6ce861fbbfc99846d51",
+      "route": "export"
     },
     "classical-dvorak-gypsy-songs-op55-3": {
       "bytes": 16635,
@@ -7491,6 +7521,11 @@
       "sha256": "bdbfe8d2c0ab05e6ddd1397ce5226df4ee70f9c151cf6da9d40df9bfb6be8632",
       "route": "source"
     },
+    "classical-offenbach-can-can": {
+      "bytes": 7155,
+      "sha256": "a0095e95b10ad010de3f2a9124ec7ffabec20ae10636de43ea1c485345f864e8",
+      "route": "export"
+    },
     "classical-offenbach-chanson-de-fortunio": {
       "bytes": 9684,
       "sha256": "e339d886cae9920261a63b3e5aa576d6b8428948327197a22c2582b5336909b7",
@@ -8246,10 +8281,20 @@
       "sha256": "b8d6941820a446d517f868ce28cf36a0253f13fa907ae3c91f6e8b79e41cd5b1",
       "route": "source"
     },
+    "classical-rimsky-scheherazade": {
+      "bytes": 23090,
+      "sha256": "73fb6a2c737313422ac91281433c19c23d977cba3dabf96b8a5969d18a6ddbe8",
+      "route": "export"
+    },
     "classical-rontgen-maier-quartet-a-major-2": {
       "bytes": 42144,
       "sha256": "965a49719f60adc4acda36859b6a2c5573f130c33a62c33c0e03c38e989cf26e",
       "route": "source"
+    },
+    "classical-rossini-barber-overture": {
+      "bytes": 72040,
+      "sha256": "09c986e72cc18e56ce8c741b4c66212cf3701ad67c4863e414cc72c8ccdfc8c7",
+      "route": "export"
     },
     "classical-rossini-cantemus-domino": {
       "bytes": 18984,
@@ -8260,6 +8305,11 @@
       "bytes": 14982,
       "sha256": "98d3d8076e4826574c604a32416289fb9279f61fd1a0b70cc56fdc01d7c19a16",
       "route": "source"
+    },
+    "classical-rossini-william-tell": {
+      "bytes": 59282,
+      "sha256": "3c0b144d23ee7ddd78415efb4e61dc7fcddf5cba823082b5d28a9485af3eefa8",
+      "route": "export"
     },
     "classical-saint-georges-quartet-op1-1-1": {
       "bytes": 37996,
@@ -9636,6 +9686,11 @@
       "sha256": "9bad3ffaad8327b9cdc6f53b41c34edbf291124c2cbe28c6f0b5384f0680d6aa",
       "route": "export"
     },
+    "classical-schumann-widmung": {
+      "bytes": 9352,
+      "sha256": "25d119adfd5e3de2c6f90e4b8be5dd81195b7b8717e2abd80ee2a6c9116f22dd",
+      "route": "export"
+    },
     "classical-schumann-wild-rider": {
       "bytes": 5992,
       "sha256": "9c3fcbd6655429ee9c95970b1cca86635bd3c3dfc9cd4586e0cfca7261795090",
@@ -9955,6 +10010,11 @@
       "bytes": 19407,
       "sha256": "b02204bd73cdfb5135ca0d76639ec7f762d926460f62c6d4b708f68b6b5b70b5",
       "route": "source"
+    },
+    "classical-tchaikovsky-flowers": {
+      "bytes": 31166,
+      "sha256": "47d984ea14fb9bc7733f8207cfb4bd34daf41df38d9061b0fdd9dc7ea4e1700c",
+      "route": "export"
     },
     "classical-tchaikovsky-old-french": {
       "bytes": 3928,

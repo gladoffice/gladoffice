@@ -1085,7 +1085,8 @@ its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric ver
   continuo tracks), whose only difference was the ids. The other 12 (O Holy Night, the one MIDI conversion
   among them, and 11 others), whose export loses or moves a mark on the way back (words, a slur,
   a hairpin end, an ornament's accidental, a voice number), are listed in the residue report (More sources,
-  Classical residue). Acceptance (`tests/classical-bulk.test.ts`): `a score file matches its piece whatever
+  Classical residue); since 2026-12-18 the export carries those marks back (interchange.md,
+  MusicXML), and all 12 have a score file by the `export` route (2,104 files). Acceptance (`tests/classical-bulk.test.ts`): `a score file matches its piece whatever
 its tracks are called, but not with its tracks in another order`.
 - **Near pairs** (owner decision, 2026-12-15, as proposed): the 16 near pairs get a score file
   the class-B way (Re-import with the current importers, Class B), notes being equal instead of

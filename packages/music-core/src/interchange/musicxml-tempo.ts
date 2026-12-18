@@ -18,13 +18,17 @@ export interface RampWord extends Place {
   stop?: Place
 }
 export interface RestoreWord extends Place {
-  kind: 'a tempo' | 'tempo I'
+  /** absent: a rit. or accel. that is only shown, with the tempo playing there */
+  kind?: 'a tempo' | 'tempo I'
   /** the tempo its `<sound tempo>` gives, which our export writes */
   bpm?: number
 }
 
 /** The words that restore a tempo (`readDirection`, and the export that writes their tempo). */
 export const RESTORE_WORDS = /^(a tempo|tempo (?:i|1|primo))\.?$/i
+/** The words of a ramp, slower and faster (`readDirection`, and the export of shown ones). */
+export const RIT_WORDS = /^(rit(?:ard(?:ando)?)?|rall(?:entando)?)\.?$/i
+export const ACCEL_WORDS = /^accel(?:erando)?\.?$/i
 
 /**
  * The tempo written at tick `at` of bar `index`: the last change or ramp target up to there,

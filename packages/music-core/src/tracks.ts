@@ -15,6 +15,7 @@ import {
   defaultTracks,
   durationFor,
   fillTicks,
+  presetGroup,
   rests,
   type Bar,
   type InstrumentPreset,
@@ -207,6 +208,44 @@ export function freezeTrack(doc: MusicDoc, id: string): number {
   delete track.pattern
   dropOverrides(doc, id)
   return events.length
+}
+
+const HANDS = /^(.*?)\s*\b(r|l)(?:ight hand|eft hand|h)$/i
+const STAVES = /^(.*) ([12])$/
+/** The prefix of a part the file names: read with confidence, unlike one guessed from names. */
+export const NAMED_PART = 'part:'
+
+/**
+ * Each staff's part for cross-staff slurs and the MusicXML export's grand staves (editor.md,
+ * Bar context): a track's own `part` (a MusicXML import's), else a grand staff is two
+ * neighbouring tracks of one preset named as one instrument's hands ("Right hand", "Primo
+ * left hand", the library's names; "Piano RH") or, for a keyboard, its two staves ("Piano 1",
+ * "Piano 2", as a MusicXML import names them). Every other staff is a part of its own.
+ */
+export function grandStaffParts(
+  tracks: ({ name: string; part?: string; instrument: { preset: InstrumentPreset } } | undefined)[],
+): (string | undefined)[] {
+  const parts: (string | undefined)[] = tracks.map((t, k) =>
+    t ? (t.part !== undefined ? NAMED_PART + t.part : String(k)) : undefined,
+  )
+  tracks.forEach((low, k) => {
+    const high = tracks[k - 1]
+    if (!high || !low || high.instrument.preset !== low.instrument.preset) return
+    if (high.part !== undefined || low.part !== undefined) return
+    // [instrument, staff] of each name, lower-cased
+    const split = (re: RegExp, name: string) =>
+      re
+        .exec(name)
+        ?.slice(1)
+        .map((s) => s.toLowerCase()) ?? ['', '']
+    const pair = (re: RegExp, first: string, second: string) => {
+      const [a, b] = [split(re, high.name), split(re, low.name)]
+      return a[1] === first && b[1] === second && a[0] === b[0]
+    }
+    const keys = presetGroup(low.instrument.preset) === 'keys'
+    if (pair(HANDS, 'r', 'l') || (keys && pair(STAVES, '1', '2'))) parts[k] = parts[k - 1]
+  })
+  return parts
 }
 
 /**

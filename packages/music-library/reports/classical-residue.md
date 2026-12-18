@@ -250,3 +250,18 @@ Piece · tracks · bars that differ · first differing bar (track) · what diffe
 - `classical-rossini-william-tell` · 25 tracks · 12 · bar 75 (track13) · an ornament's upper note or accidental
 - `classical-schumann-widmung` · 3 tracks · 8 · bar 14 (track2) · a slur start or end, words (lost or in another order)
 - `classical-tchaikovsky-flowers` · 4 tracks · 1 · bar 339 (track2) · a hairpin end on a rest
+
+Outcome (2026-12-18, branch fix/musicxml-export-marks-1218; docs/spec/music/interchange.md): all
+12 now have a score file by the `export` route. The MusicXML export starts each part with the mark
+`gladoffice:export`, and the import of such a part keeps the track's voice numbers (Adam, Barber of
+Seville) and reads a rit. or accel. written with the tempo playing as shown words (Nocturne, Dvořák,
+Can-can, Scheherazade, Widmung); a note whose ornament shows an accidental is spelled on that
+accidental's neighbouring letter (Beethoven's violin concerto); a grand staff is written in a brace
+part-group, so its cross-staff slurs come back (Winter Wind, Ballade No. 4, Widmung). Three library
+pieces held what today's importer no longer gives, each now as the importer reads it: William Tell's
+twelve triangle trills had their auxiliary read from a pitch an unpitched note does not have (MIDI 14;
+the importer now takes the note's key, and its import of the recorded source gives 81 for all
+twelve); Flowers held a hairpin the import closes at the track's last event and Widmung one slur
+start no end pairs (bar 33), both set by the import's own rules for marks left open
+(`closeOpenHairpins`, `dropOpenSlurs`), which play and draw as before. No note changed. Every one of
+the 2,092 earlier score files still imports to its piece.

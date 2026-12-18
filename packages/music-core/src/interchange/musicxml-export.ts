@@ -20,7 +20,7 @@ import {
   type TimeSig,
   type TrackClef,
 } from '../model'
-import { trackClef } from '../tracks'
+import { grandStaffParts, trackClef } from '../tracks'
 import { UNKNOWN_LYRIC_LANG } from '../lyric-versions'
 import { programForPreset } from './gm'
 import { lostMetadata, type InterchangeNote } from './report'
@@ -28,9 +28,10 @@ import { escapeMarkup as x } from '@gladoffice/platform/escape'
 import { fragments, TYPES } from './musicxml-notes'
 import { identificationXml } from './musicxml-meta'
 import { MAJOR_KEYS, MINOR_KEYS, soundDynamics } from './musicxml-directions'
-import { RESTORE_WORDS, writtenTempo } from './musicxml-tempo'
+import { OUR_PART } from './musicxml-parts'
+import { ACCEL_WORDS, RESTORE_WORDS, RIT_WORDS, writtenTempo } from './musicxml-tempo'
 import { child, readXml } from './musicxml-xml'
-import { midiOf, parseKey, spell, type KeyInfo } from '../theory'
+import { midiOf, parseKey, spell, type KeyInfo, type Spelled } from '../theory'
 
 /** A track's clef as MusicXML writes it (docs/spec/music.md, Tracks › Clef). */
 const CLEF_XML: Record<TrackClef, string> = {
@@ -53,9 +54,8 @@ function denominator(n: number): number {
 const STEPS = 'CDEFGAB'
 /** A key's spelling rules; an unknown key spells as C major. */
 const keyInfo = (key: string): KeyInfo => parseKey(key) ?? parseKey('C major')!
-/** A pitch as the bar's key spells it: Bb in F major, A# in D major (docs/spec/music.md, MusicXML). */
-function pitchXml(midi: number, key: KeyInfo): string {
-  const s = spell(midi, key)
+/** A spelled pitch: as the bar's key spells it (Bb in F major, A# in D major), or `noteSpelling`. */
+function pitchXml(s: Spelled): string {
   return `<pitch><step>${STEPS[s.letter]}</step>${s.alt ? tag('alter', s.alt) : ''}<octave>${s.octave}</octave></pitch>`
 }
 function keyXml(key: string, report: InterchangeNote[]): string {
@@ -230,6 +230,9 @@ function writable<T extends { xml: string }>(
     return []
   })
 }
+/** Words a reader takes as a tempo, as `readDirection` reads them. */
+const tempoWord = (w: string) =>
+  [RESTORE_WORDS, RIT_WORDS, ACCEL_WORDS].some((re) => re.test(w.replace(/\s+/g, ' ').trim()))
 /** How a hairpin `end` is written: after a text crescendo with dashes, as their stop. */
 type EndKind = 'dashes' | 'wedge'
 function eventDirections(
@@ -243,11 +246,12 @@ function eventDirections(
   const v = tag('voice', voice)
   if (e.rehearsal !== undefined) out += direction(tag('rehearsal', x(e.rehearsal)), v)
   // "a tempo" or "Tempo I" with the tempo playing there, so a reader keeps that tempo
-  // instead of restoring it again where its words stand (interchange.md, MusicXML)
+  // instead of restoring it again where its words stand; a rit. or accel. in words is only
+  // shown (the model's ramps are `ramp`), and so a reader plays none (interchange.md, MusicXML)
   if (e.words?.length)
     out += direction(
       e.words.map((w) => tag('words', x(w))).join('</direction-type><direction-type>'),
-      v + (e.words.some((w) => RESTORE_WORDS.test(w)) ? sound(`tempo="${tempo()}"`) : ''),
+      v + (e.words.some(tempoWord) ? sound(`tempo="${tempo()}"`) : ''),
     )
   if (e.tech)
     out += direction(
@@ -307,15 +311,37 @@ const ACCIDENTAL_NAMES: Record<number, string> = {
   1: 'sharp',
   2: 'double-sharp',
 }
+const C_MAJOR = keyInfo('C major')
+/**
+ * A sounding note as the key spells it, unless its ornament shows an accidental that stands
+ * on a letter the key's spelling does not neighbour: then on the letter next to that one, so
+ * the accidental reads back as written (interchange.md, MusicXML export).
+ */
+function noteSpelling(pitch: number, orn: NoteEvent['orn'], key: KeyInfo): Spelled {
+  for (const [aux, acc, direction] of [
+    [orn?.upper, orn?.accUpper, 1],
+    [orn?.lower, orn?.accLower, -1],
+  ] as const) {
+    if (aux === undefined || acc === undefined) continue
+    const shown = spell(aux - acc, C_MAJOR)
+    if (shown.alt) continue
+    const total = shown.letter - direction
+    const letter = (total + 7) % 7
+    const octave = shown.octave + Math.floor(total / 7)
+    const alt = pitch - midiOf({ letter, octave, alt: 0 })
+    if (Math.abs(alt) <= 2) return { letter, octave, alt }
+  }
+  return spell(pitch, key)
+}
 /**
  * An ornament with its auxiliaries as accidental-marks against the letter above or below
  * the note as we spell it: visible when the score shows one, else hidden, so a re-import
  * finds exactly the stored pitches.
  */
-function ornamentsXml(e: NoteEvent, key: KeyInfo, report: InterchangeNote[]): string {
+function ornamentsXml(e: NoteEvent, spelled: Spelled, report: InterchangeNote[]): string {
   const orn = e.orn
-  if (!orn || e.pitch === null) return ''
-  const { letter, octave } = spell(e.pitch, key)
+  if (!orn) return ''
+  const { letter, octave } = spelled
   const natural = (direction: 1 | -1) => {
     const total = letter + direction
     return midiOf({ letter: (total + 7) % 7, octave: octave + Math.floor(total / 7), alt: 0 })
@@ -458,6 +484,8 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
         // the clef, set or chosen; a drum voice's staff writes none (Tracks › Clef)
         if (bi === 0 && clef !== 'percussion') content += CLEF_XML[clef]
         content += '</attributes>'
+        if (bi === 0)
+          content += direction(`<other-direction print-object="no">${OUR_PART}</other-direction>`)
         content += barDirections(
           bar,
           bar.tempo ??
@@ -544,7 +572,8 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
             for (const k of e.slur?.end ?? []) notations.push(`<slur type="stop" number="${k}"/>`)
             for (const k of e.slur?.start ?? [])
               notations.push(`<slur type="start" number="${k}"/>`)
-            const ornaments = ornamentsXml(e, spelling, report)
+            const main = e.pitch === null ? undefined : noteSpelling(e.pitch, e.orn, spelling)
+            const ornaments = main ? ornamentsXml(e, main, report) : ''
             const tremolo = e.trem
               ? `<tremolo type="${e.trem.pair ? 'start' : e.trem.unmeasured ? 'unmeasured' : 'single'}">${e.trem.marks}</tremolo>`
               : pairs.has(e)
@@ -564,7 +593,7 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
                 content += `<grace slash="${e.grace === 'acciaccatura' ? 'yes' : 'no'}"/>`
               content += keptOn(pi, ['cue'])
               if (pi) content += '<chord/>'
-              content += pitch === null ? '<rest/>' : pitchXml(pitch, spelling)
+              content += pitch === null ? '<rest/>' : pitchXml(pi ? spell(pitch, spelling) : main!)
               if (!e.grace) content += tag('duration', units(duration))
               const stops = pitch !== null && stopping.includes(pitch)
               const starts = pitch !== null && starting.includes(pitch)
@@ -610,9 +639,23 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
       body: `<part id="${id}">\n${measures}\n</part>`,
     }
   })
+  // a grand staff's parts in a brace, so a reader keeps them one (interchange.md, MusicXML)
+  const staves = grandStaffParts(doc.tracks)
+  const partList = parts
+    .map(({ definition }, i) => {
+      const [before, own, after] = [staves[i - 1], staves[i], staves[i + 1]]
+      return (
+        (own !== before && own === after
+          ? '<part-group type="start" number="1"><group-symbol>brace</group-symbol></part-group>'
+          : '') +
+        definition +
+        (own === before && own !== after ? '<part-group type="stop" number="1"/>' : '')
+      )
+    })
+    .join('')
   const body = parts.map((p) => p.body).join('\n')
   // a kept link or bookmark names its target in XLink, whose prefix must be declared
   const xlink = / xlink:/.test(body) ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : ''
-  const text = `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="4.0"${xlink}><work><work-title>${x(doc.meta.title)}</work-title></work>${identificationXml(doc.meta)}<part-list>${parts.map((p) => p.definition).join('')}</part-list>\n${body}\n</score-partwise>\n`
+  const text = `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n<score-partwise version="4.0"${xlink}><work><work-title>${x(doc.meta.title)}</work-title></work>${identificationXml(doc.meta)}<part-list>${partList}</part-list>\n${body}\n</score-partwise>\n`
   return { text, report }
 }

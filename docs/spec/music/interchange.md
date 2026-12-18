@@ -431,12 +431,20 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused; c
 references (`&#39;`, `&#x41;`) are read as their characters (2026-12-11: an exported
 "Oboe d'amore" came back as `d&#39;amore`).
 
-- Parts retain order; multiple staves become tracks named `<part> <staff>`. Voices
+- Parts retain order; multiple staves become tracks named `<part> <staff>`, each with the
+  part's id as its `part` (one grand staff). The parts our export wrote (below) in a
+  `part-group` with a brace are one grand staff too: their tracks name the group's first
+  part id (2026-12-18; another program's brace also joins a family, such as horns or
+  strings, so it joins nothing). Voices
   are numbered per staff and per measure: a source voice keeps the number it had in
   the measures before when that is free (so ties and slurs stay in one voice), else
   takes the lowest free one, and numbers above 4 are used only when a measure has
   more than four voices on the staff (schema 4, up to 8; a ninth is dropped and
-  reported). A voice that moves between staves (cross-staff notes) is a voice of each
+  reported). A part our export wrote (its first measure has the `other-direction`
+  `gladoffice:export`, not printed) keeps its voice numbers 1 to 8 as written instead: its
+  voices 1 and 3, or a voice 5 among four, come back as they were (2026-12-18; renumbering
+  every file's voices instead changed 100+ library imports, whose cross-staff notes keep
+  their staff's voice numbers). A voice that moves between staves (cross-staff notes) is a voice of each
   staff it writes on.
   A part's preset is its `instrument-name` when that is one of ours (our export writes
   it), else the choir when its `instrument-sound` is a voice (`voice.*`; MuseScore 4 writes
@@ -542,7 +550,10 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
   measured kick, snare and hi-hat first, then the channel 9 table: toms, crash, ride,
   tambourine, cowbell, woodblock, triangle, …). An instrument with no key or no preset
   for its key plays a woodblock (reported once per instrument). Dynamics and hairpins
-  of the staff apply to each of its instruments; rests follow the voice's instrument.
+  of the staff apply to each of its instruments; rests follow the voice's instrument. An
+  ornament on an unpitched note has the note's key as its auxiliaries: the instrument has
+  no note above or below, so a trill is a roll (2026-12-18; they were read from a pitch the
+  note does not have, MIDI 14 in the triangle of Rossini's William Tell overture).
 - First key/time/tempo establishes global values. Later changes are bar fields;
   a mid-bar tempo becomes `tempoAt` at its tick (rounded to a whole tick, reported
   only when it moves); mid-bar key and time changes move to the next bar (reported). Conflicting part-local changes
@@ -591,8 +602,11 @@ ornament moved to the sounding note`. A voice other than 1 that held such a
 - **Played tempo and loudness** (owner decision, 2026-12-11; score-model.md, Played tempo
   and loudness). Words rit., ritard., ritardando, rall., rallentando, accel. and
   accelerando become a ramp at their exact place (`ramp.at` when inside the bar), unless a
-  tempo changes at that same place (then the change plays and the word is shown). The
-  ramp runs to the next of: a tempo change, an "a tempo" or "Tempo I" (below), the next
+  tempo changes at that same place (then the change plays and the word is shown). In a part
+  our export wrote (Parts above), such a word written with a `<sound tempo>` is shown and
+  sets that tempo as a restoring word (below) does, only where it is not already playing:
+  our export writes a word that is only shown so (2026-12-18; another program's rit. with a
+  `<sound tempo>` stays a tempo change, as before). The ramp runs to the next of: a tempo change, an "a tempo" or "Tempo I" (below), the next
   rit. or accel., the stop of the dashes written with it; it ends at the last bar line at
   or before that place (at least its own bar), or at the score's end when none follows.
   Its target is the tempo change that ends it, when that change goes the ramp's way;
@@ -730,12 +744,20 @@ and beside modelled dynamics`).
   stem direction, beams, fonts, colours, positions, clefs, accidental display,
   part/staff grouping, credits and engraving metadata.
 - Export writes MusicXML 4.0 partwise with DOCTYPE, one part per track and minimum
-  integral divisions. Notes tracks retain repeats/navigation. Auto tracks use
+  integral divisions. The tracks of one grand staff as the editor draws it (one `part`,
+  or two neighbouring hands of one preset: `grandStaffParts`, editor.md, Bar context) are
+  written in a `part-group` with a brace, so their cross-staff slurs come back (2026-12-18,
+  Chopin's Winter Wind and Ballade No. 4, Schumann's Widmung); two hands the editor guessed
+  come back with a `part`, so their slurs then pair over twelve bars instead of four. Notes tracks retain repeats/navigation. Auto tracks use
   arrange(), quantized to the grid, with chords on stems and ties across barlines;
   they become plain notes. Pitches are spelled as the bar's key spells them (a
   scale note by its scale name, others on the key's side: B♭ in F major, A♯ in D major,
   C♯ in C major), the same spelling ABC export uses; ornament auxiliaries are measured
-  from that letter. Unrepresentable sound settings and section/form
+  from that letter. A note whose ornament shows an accidental is spelled on the letter
+  below (above, for the lower auxiliary) the one that accidental stands on, so it reads back
+  as written: B♭ under a turn with a natural C, which D major would spell A♯ with a sharp B
+  (2026-12-18, Beethoven's violin concerto; the upper auxiliary's accidental decides when
+  both show one, and a note tied to it keeps the key's spelling). Unrepresentable sound settings and section/form
   structure are reported. Import → export → import is deep-equal on feature fixtures
   and two unedited CC0 OpenScore scores (imported with `defaultMix: false`: MusicXML
   does not carry the mix, and its export reports a mix as lost). Schema 3 marks are written back as MusicXML
@@ -750,11 +772,16 @@ and beside modelled dynamics`).
   Tempo ramps use a standard `other-direction` with text
   `gladoffice:ramp:<bpm>:<bars>` (`…:<bars>:<at>` for a ramp that starts inside its bar,
   the direction at that offset) beside a visible tempo-change word; MusicXML has no
-  standard field for an exact linear ramp over a number of bars. A `soundLevel` is a
+  standard field for an exact linear ramp over a number of bars. Each part's first measure
+  starts with `<other-direction print-object="no">gladoffice:export</other-direction>`: its
+  `<voice>` numbers are the track's own, which a reader keeps (Parts above), and its rit. and
+  accel. with a `<sound tempo>` are only shown (Played tempo and loudness). A `soundLevel` is a
   direction with empty words and `<sound dynamics>` (the level mapped back through the
   nominal velocities, ÷ 0.9), so it reads back as the same level. "a tempo" and "Tempo I"
   words carry `<sound tempo>` with the tempo written at their note, so a reader that finds
-  them after a later tempo change does not restore again. Tests
+  them after a later tempo change does not restore again; so do rit., rall. and accel. in
+  `words` (shown only: the model plays its ramps from `ramp`), so they read back as words
+  and not as a ramp (2026-12-18, Chopin's Nocturne Op. 27 No. 2). Tests
   (`packages/music-core/tests/played-tempo-musicxml.test.ts`): `music MusicXML imports a
 rit. without a target as a default ramp to the next tempo`, `music MusicXML imports a
 ramp to a tempo that goes its way as its target`, `music MusicXML starts a ramp at its

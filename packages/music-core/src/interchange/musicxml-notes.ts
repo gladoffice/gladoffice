@@ -279,6 +279,11 @@ export function readNote(
           [-1, 'lower'],
         ] as const) {
           if (!needs[key]) continue
+          // an unpitched instrument has no note above or below: its trill is a roll (Percussion)
+          if (!pitch) {
+            orn[key] = orn[key === 'upper' ? 'upperNatural' : 'lowerNatural'] = midi
+            continue
+          }
           const n = neighbour(direction)
           const mark = written(direction === 1 ? 'above' : 'below')
           const alter = mark ? ACCIDENTAL_ALTERS[value(mark)] : undefined

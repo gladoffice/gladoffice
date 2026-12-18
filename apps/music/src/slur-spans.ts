@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Which notes the score's slurs join, and each system's share of them (editor.md, Bar context). */
-import { presetGroup, type InstrumentPreset } from '@gladoffice/music-core'
+import { NAMED_PART } from '@gladoffice/music-core'
 import { timeStaff, type StaffEvent } from './staff-events'
 
 /** An event of the score: its staff, its bar (in the score, or in a system) and its index there. */
@@ -18,44 +18,8 @@ export interface SlurSpan {
 }
 type Loose = SlurEnd & { n: number }
 
-const HANDS = /^(.*?)\s*\b(r|l)(?:ight hand|eft hand|h)$/i
-const STAVES = /^(.*) ([12])$/
 /** a part the file names is read with confidence; a part guessed from names is not */
 const CROSS_BARS = { named: 12, guessed: 4 }
-const NAMED = 'part:'
-
-/**
- * Each staff's part for cross-staff slurs: a track's own `part` (a MusicXML import's), else
- * a grand staff is two neighbouring tracks of one preset named as one instrument's hands
- * ("Right hand", "Primo left hand", the library's names; "Piano RH") or, for a keyboard, its two staves
- * ("Piano 1", "Piano 2", as a MusicXML import names them). Every other staff is a part of
- * its own.
- */
-export function grandStaffParts(
-  tracks: ({ name: string; part?: string; instrument: { preset: InstrumentPreset } } | undefined)[],
-): (string | undefined)[] {
-  const parts: (string | undefined)[] = tracks.map((t, k) =>
-    t ? (t.part !== undefined ? NAMED + t.part : String(k)) : undefined,
-  )
-  tracks.forEach((low, k) => {
-    const high = tracks[k - 1]
-    if (!high || !low || high.instrument.preset !== low.instrument.preset) return
-    if (high.part !== undefined || low.part !== undefined) return
-    // [instrument, staff] of each name, lower-cased
-    const split = (re: RegExp, name: string) =>
-      re
-        .exec(name)
-        ?.slice(1)
-        .map((s) => s.toLowerCase()) ?? ['', '']
-    const pair = (re: RegExp, first: string, second: string) => {
-      const [a, b] = [split(re, high.name), split(re, low.name)]
-      return a[1] === first && b[1] === second && a[0] === b[0]
-    }
-    const keys = presetGroup(low.instrument.preset) === 'keys'
-    if (pair(HANDS, 'r', 'l') || (keys && pair(STAVES, '1', '2'))) parts[k] = parts[k - 1]
-  })
-  return parts
-}
 
 /**
  * Slurs pair per staff in written order, ends before starts (score-model.md, Slurs); a start
@@ -102,7 +66,7 @@ export function pairSlurs(
   // one, whose slur would run over whole pages. A part the file names allows longer phrases.
   const after = (end: SlurEnd, start: SlurEnd) =>
     end.bar - start.bar <=
-      (parts[start.staff]?.startsWith(NAMED) ? CROSS_BARS.named : CROSS_BARS.guessed) &&
+      (parts[start.staff]?.startsWith(NAMED_PART) ? CROSS_BARS.named : CROSS_BARS.guessed) &&
     (end.bar > start.bar || (end.bar === start.bar && onset(end) >= onset(start)))
   for (const start of starts) {
     const part = parts[start.staff]
