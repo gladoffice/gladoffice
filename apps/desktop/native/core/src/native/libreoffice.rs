@@ -158,10 +158,25 @@ const PROFILE_SETTINGS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 /// a new profile, so a slot seeded by an older build (whose Calc link update said "always")
 /// is never taken again.
 fn slot_name(slot: usize) -> String {
+    format!("{}{slot}", seed_prefix())
+}
+
+fn seed_prefix() -> String {
     let seed = PROFILE_SETTINGS.bytes().fold(0x811c_9dc5_u32, |hash, byte| {
         (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193)
     });
-    format!("profile-{seed:08x}-{slot}")
+    format!("profile-{seed:08x}-")
+}
+
+/// Removes the slots older builds seeded, which are never taken again (`slot_name`).
+fn remove_older_slots(base: &Path) {
+    let prefix = seed_prefix();
+    for entry in std::fs::read_dir(base).into_iter().flatten().flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if name.starts_with("profile-") && !name.starts_with(&prefix) {
+            let _ = std::fs::remove_dir_all(entry.path());
+        }
+    }
 }
 
 /// Where the profiles and the jobs' files live: private to the user, and the profiles are
@@ -243,9 +258,11 @@ impl Pool {
         if let Some(profile) = self.idle.lock().unwrap().pop() {
             return Ok(profile);
         }
-        let profile = self
-            .base
-            .join(slot_name(self.next.fetch_add(1, Ordering::Relaxed)));
+        let slot = self.next.fetch_add(1, Ordering::Relaxed);
+        if slot == 0 {
+            remove_older_slots(&self.base);
+        }
+        let profile = self.base.join(slot_name(slot));
         // a lock left by a LibreOffice that was killed would stop the next start
         let _ = std::fs::remove_file(profile.join(".lock"));
         let settings = profile.join("user");

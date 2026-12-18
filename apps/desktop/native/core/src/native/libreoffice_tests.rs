@@ -331,6 +331,10 @@ fn an_existing_profile_gets_the_current_seed() {
     let settings =
         std::fs::read_to_string(profile.join("user/registrymodifications.xcu")).unwrap();
     assert_eq!(settings, PROFILE_SETTINGS);
+    // the older slot is removed when this run makes its first one; this seed's stay
+    assert!(!base.join("profile-0").exists());
+    let kept = pool.take_profile().unwrap();
+    assert!(profile.exists() && kept.exists());
     let _ = std::fs::remove_dir_all(&base);
 }
 
