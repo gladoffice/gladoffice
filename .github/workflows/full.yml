@@ -2,8 +2,8 @@
 # Release suite (full) (docs/testing/ci.md; docs/RELEASE.md): everything, on Linux, macOS
 # and Windows with the three browser engines, Lighthouse and the axe-core scan included
 # (release-suite.yml, level full). Started by hand only, early, before a formal release
-# (Alpha, Beta, 1.0.0 and every later minor or major); the release gate looks its green run
-# up and reruns nothing. No schedule (owner decision, 2026-11-22).
+# (Beta, 1.0.0 and every later minor or major; an Alpha takes full or lite); the release
+# gate looks its green run up and reruns nothing. No schedule (owner decision, 2026-11-22).
 name: Release suite (full)
 on:
   workflow_dispatch:

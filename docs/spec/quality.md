@@ -673,8 +673,8 @@ jobs, triggers, timings, caches and the commands that run each tier locally;
 - **Release gate** (`release-gate.yml`, `tools/ci/release-gate.mjs`; also the first step of
   `bun run deploy` and `deploy:app`): a commit is tagged, released or deployed only when the
   push tier passed on it and a recorded green release suite covers it: full for a formal
-  release (`vX.Y.0`, `vX.Y.0-alpha.N`, `vX.Y.0-beta.N`, or no version tag), full or lite for
-  a patch or a tester build, on the commit or on an ancestor with no product change since
+  release (`vX.Y.0`, `vX.Y.0-beta.N`, or no version tag), full or lite for an Alpha
+  (`vX.Y.0-alpha.N`; owner decision, 2026-12-18), a patch or a tester build, on the commit or on an ancestor with no product change since
   (`tools/ci/release-gate.config.json`), plus a green sites run when only site files changed.
   It starts and reruns nothing; the owner's emergency skip is an input of the release
   (`RELEASE_GATE_OWNER_SKIP=1`: the desktop release's dispatch input `skip-release-suite`, or
@@ -702,6 +702,7 @@ issues`,
   (`tools/tests/e2e-ci-specs.test.mjs`), `a release passes the release gate first and is
 smoke-tested before it is attached` (`apps/desktop/scripts/release-workflow.test.mjs`),
   `a formal release refuses a lite record; a patch takes it`,
+  `an Alpha takes a lite record; a Beta and a minor release still need full`,
   `a green record on an ancestor covers the commit when only documentation changed since`,
   `a product change since the newest record needs a new run`,
   `site-only changes since the full record are covered by a later green sites record`,

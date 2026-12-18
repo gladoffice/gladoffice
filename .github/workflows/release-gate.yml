@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # The release gate (docs/RELEASE.md; docs/testing/ci.md, Release gate), a reusable workflow:
 # the commit being released passed the push tier (ci.yml and web.yml) and a release-suite
-# record covers it (full for a formal release; full or lite for a patch or a tester build;
-# sites for site-only changes since). It starts and reruns nothing: the suites are started by
-# hand, early, and the gate only looks their runs up through the GitHub API
+# record covers it (full for a formal release; full or lite for an Alpha, a patch or a
+# tester build; sites for site-only changes since). It starts and reruns nothing: the suites
+# are started by hand, early, and the gate only looks their runs up through the GitHub API
 # (tools/ci/release-gate.mjs). Its input `owner-skip` is the owner's emergency skip of the
 # suite record (the caller sets it only from a dispatch input, never from a commit); its output
 # `skipped` is true when it was used. Its input `desktop-systems` (desktop-release.yml's

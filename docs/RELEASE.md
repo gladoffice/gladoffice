@@ -13,7 +13,8 @@ look up their recorded result and rerun nothing. The details of each tier are in
 
 | Release                                               | Tag                                        | Suite                   |
 | ----------------------------------------------------- | ------------------------------------------ | ----------------------- |
-| Alpha, Beta (the named pre-releases)                  | `v1.0.0-alpha.N`, `v1.0.0-beta.N`          | Release suite (full)    |
+| Alpha (owner decision, 2026-12-18)                    | `v1.0.0-alpha.N`                           | full or lite            |
+| Beta                                                  | `v1.0.0-beta.N`                            | Release suite (full)    |
 | 1.0.0 Stable, every later minor or major              | `v1.0.0`, `v1.1.0`, `v2.0.0`, any `vX.Y.0` | Release suite (full)    |
 | a patch                                               | `vX.Y.Z` with Z > 0                        | full or lite            |
 | a tester build (any other pre-release)                | `v1.0.0-rc.1`, `v1.0.0-alpha.1.test.2`     | full or lite            |
@@ -32,11 +33,12 @@ after the release it follows and before the next one (`1.0.0-alpha.1` <
 2. **Push** `main`. The push tier (`ci.yml`, `web.yml`) runs on it by itself, about 25 min.
 3. **Trigger the release suite early**, such as the evening before, so it runs overnight:
    Actions › Release suite (full) › Run workflow on `main`, or
-   `gh workflow run full.yml --ref main`. Full for a formal release (Alpha, Beta, 1.0.0,
-   every minor or major), about 5-8 h; `release-lite.yml` for a patch or a tester build,
-   about 2-3 h. Both are estimates until the first real runs. After site-only edits
-   (Help text, style pages) trigger `release-sites.yml` instead, about 30-60 min. A
-   failed run opens the issue "Release suite (<level>) failing"; fix, push and trigger again.
+   `gh workflow run full.yml --ref main`. Full for a formal release (Beta, 1.0.0, every
+   minor or major), about 5-8 h; `release-lite.yml` for an Alpha, a patch or a tester build,
+   about 2-3 h (an Alpha takes either; owner decision, 2026-12-18). Both are estimates
+   until the first real runs. After site-only edits (Help text, style pages) trigger
+   `release-sites.yml` instead, about 30-60 min. A failed run opens the issue "Release
+   suite (<level>) failing"; fix, push and trigger again.
    Before a desktop release also trigger the Desktop suite on the commit you will tag, with
    the systems you will release, such as
    `gh workflow run desktop-suite.yml --ref main -f systems=linux` (the default is

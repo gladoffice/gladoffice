@@ -10,12 +10,13 @@
  * commit, or on an ancestor when no product file changed since (release-gate.config.json).
  * When every product change since the newest green full or lite record is a site file, a
  * green Release suite (sites) on a commit with no product change after it covers the rest.
- * A formal release (`vX.Y.0`, `vX.Y.0-alpha.N`, `vX.Y.0-beta.N`; a commit without a version
- * tag counts as one) needs Release suite (full); a patch (`vX.Y.Z`, Z > 0) or any other
- * pre-release (a tester build) needs full or lite. The owner's emergency skip of the suite
- * record (with a warning) comes from the release's own input, never from the commit:
- * RELEASE_GATE_OWNER_SKIP=1 in the environment (on GitHub set only by the dispatch input
- * `skip-release-suite` of desktop-release.yml; locally by the owner who deploys).
+ * A formal release (`vX.Y.0`, `vX.Y.0-beta.N`; a commit without a version tag counts as one)
+ * needs Release suite (full); an Alpha (`vX.Y.0-alpha.N`; owner decision, 2026-12-18), a
+ * patch (`vX.Y.Z`, Z > 0) or any other pre-release (a tester build) needs full or lite.
+ * The owner's emergency skip of the suite record (with a warning) comes from the release's
+ * own input, never from the commit: RELEASE_GATE_OWNER_SKIP=1 in the environment (on
+ * GitHub set only by the dispatch input `skip-release-suite` of desktop-release.yml; locally
+ * by the owner who deploys).
  * A desktop release also needs a green Desktop suite run on the commit itself that built
  * each system it publishes (--desktop linux,windows); a web release needs none, so a desktop
  * failure never holds it up.
@@ -67,16 +68,18 @@ export function parseRepo(url) {
 }
 
 /**
- * What a tag releases: `formal` (Alpha, Beta, Stable, every minor or major) needs the full
- * suite, `patch` and `prerelease` (a tester build) full or lite. No tag is formal; a tag
- * that is not a version is an error.
+ * What a tag releases: `formal` (Beta, Stable, every minor or major) needs the full suite;
+ * `alpha`, `patch` and `prerelease` (a tester build) full or lite. An Alpha takes lite by
+ * the owner's decision of 2026-12-18; Beta and Stable keep needing full. No tag is formal; a
+ * tag that is not a version is an error.
  */
 export function tagKind(tag) {
   if (!tag) return 'formal'
   const m = /^v(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(tag)
   if (!m) throw new Error(`${tag} is not a version tag (v1.2.3, v1.0.0-alpha.1)`)
   const [, , , patch, pre] = m
-  if (patch === '0' && (!pre || /^(alpha|beta)\.\d+$/.test(pre))) return 'formal'
+  if (patch === '0' && /^alpha\.\d+$/.test(pre ?? '')) return 'alpha'
+  if (patch === '0' && (!pre || /^beta\.\d+$/.test(pre))) return 'formal'
   return pre ? 'prerelease' : 'patch'
 }
 
@@ -311,7 +314,7 @@ function tagAt(sha) {
   const tags = (run('git', ['tag', '--points-at', sha, '--list', 'v*']) ?? '')
     .split('\n')
     .filter(Boolean)
-  const order = ['formal', 'patch', 'prerelease']
+  const order = ['formal', 'alpha', 'patch', 'prerelease']
   const rank = (tag) => {
     try {
       return order.indexOf(tagKind(tag))

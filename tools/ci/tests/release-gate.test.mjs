@@ -102,15 +102,33 @@ test('the push tier is ci.yml and web.yml and the release suites full, lite and 
 })
 
 test('a formal release needs the full suite, a patch or a tester build full or lite', () => {
-  for (const tag of [undefined, 'v1.0.0', 'v1.1.0', 'v2.0.0', 'v1.0.0-alpha.1', 'v1.0.0-beta.3'])
+  for (const tag of [undefined, 'v1.0.0', 'v1.1.0', 'v2.0.0', 'v1.0.0-beta.3'])
     assert.equal(tagKind(tag), 'formal', tag)
+  for (const tag of ['v1.0.0-alpha.1', 'v1.1.0-alpha.12']) assert.equal(tagKind(tag), 'alpha', tag)
   for (const tag of ['v1.0.1', 'v1.2.10']) assert.equal(tagKind(tag), 'patch', tag)
   for (const tag of ['v1.0.0-rc.1', 'v1.0.0-alpha.1.test.2', 'v1.0.1-beta.1'])
     assert.equal(tagKind(tag), 'prerelease', tag)
   assert.throws(() => tagKind('release-1'), /not a version tag/)
   assert.deepEqual(suitesFor('formal'), [SUITES.full])
+  assert.deepEqual(suitesFor('alpha'), [SUITES.full, SUITES.lite])
   assert.deepEqual(suitesFor('patch'), [SUITES.full, SUITES.lite])
   assert.deepEqual(suitesFor('prerelease'), [SUITES.full, SUITES.lite])
+})
+
+test('an Alpha takes a lite record; a Beta and a minor release still need full', async () => {
+  const runs = { ...push(), 'release-lite.yml': [run({})] }
+  const alpha = await gate(github({ runs }).fetch, { tag: 'v1.0.0-alpha.1' })
+  assert.equal(alpha.ok, true, alpha.lines.join('\n'))
+  assert.match(alpha.lines.at(-1), /^PASS Release suite \(lite\)/)
+  for (const tag of ['v1.0.0-beta.1', 'v1.1.0']) {
+    const result = await gate(github({ runs }).fetch, { tag })
+    assert.equal(result.ok, false, tag)
+    assert.match(
+      failLine(result),
+      /no green Release suite \(full\) record covers .* \(formal\)/,
+      tag,
+    )
+  }
 })
 
 test('only product files invalidate a record: code, config, data and tests, not documentation', () => {
