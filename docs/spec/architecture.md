@@ -2445,7 +2445,8 @@ missing fails`, `apps/web/tests/build-inputs.test.ts`). A missing JS module of a
     File format). The build configuration reaches no bare `@gladoffice/*` import through its
     relative imports (`apps/web/tests/config-imports.test.ts`).
   - **JSON-LD** in the home page's head (`index.html` only; the app has one address for
-    every language): a `WebApplication` with name, url, description,
+    every language): a `WebApplication` with name, url, description (the app page's,
+    Head tags below),
     `applicationCategory: BusinessApplication`, `operatingSystem: "Any (web browser)"`, a
     free offer, `isAccessibleForFree`, the licence, `inLanguage` (the 21 interface
     languages, from `LANGS`), `featureList` and the social image. A `<script
@@ -2486,7 +2487,10 @@ rel="canonical">` (the production URL from `GLADOFFICE_SITE_URL`); `og:type`
     2026-12-16: "Privacy-first, open-source office app for web browser and desktop: …";
     translated by Dot, TR57). Each About page carries it in the page language; the app page
     stays English, as its one head serves every language and the language is known only
-    once its script runs. Pages not meant for search say `<meta name="robots"
+    once its script runs. The install manifest's `description`
+    (`apps/web/public/manifest.webmanifest`, copied into the build as it is; a manifest
+    takes one language) and the home page's JSON-LD `description` are the same English
+    text (owner decision, 2026-12-18). Pages not meant for search say `<meta name="robots"
 content="noindex">` and have no canonical or social tags and are in no sitemap: the 404
     pages and every helper page the build emits, that is every HTML entry of the build
     (`vite.config.ts` `rollupOptions.input`) but the app page, every page in `public/`, and
@@ -2500,7 +2504,8 @@ content="noindex">` and have no canonical or social tags and are in no sitemap: 
     Acceptance (`apps/web/tests/site-meta.test.ts`): `the app page has description,
 canonical and social tags`, `every static page has canonical, hreflang, Open Graph and
 Twitter tags in its language`, `the app page's description is the English About
-description, and every About page has its own language's`, `404 pages are not indexed`, `every helper page of the
+description, and every About page has its own language's`, `the install manifest and the
+JSON-LD carry the app page's description`, `404 pages are not indexed`, `every helper page of the
 build is noindex and in no sitemap`, `the social image is 1200 x 630 and absolute from the site URL`.
   - `apps/web/config/site-meta.ts` makes the JSON-LD, the sitemap and the schema files,
     and the dev server serves them at the same paths. No `window.gladoffice` page API yet

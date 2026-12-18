@@ -600,6 +600,16 @@ describe('head tags', () => {
       expect(SITE_DICTIONARIES[lang]!.aboutDescription, lang).not.toEqual(english)
   })
 
+  it("the install manifest and the JSON-LD carry the app page's description", () => {
+    const english = SITE_DICTIONARIES.en!.aboutDescription
+    // a static file in public/, copied into the build as it is
+    const manifest = JSON.parse(readFileSync(resolve('public/manifest.webmanifest'), 'utf8')) as {
+      description: string
+    }
+    expect(manifest.description).toBe(english)
+    expect(siteJsonLd(SITE).description).toBe(english)
+  })
+
   it('404 pages are not indexed', async () => {
     for (const [file, html] of Object.entries(
       await notFoundFiles({ version: '1.0.0', siteUrl: SITE }),

@@ -1,7 +1,7 @@
 {
   "name": "GladOffice",
   "short_name": "GladOffice",
-  "description": "Free Office directly in your browser, no account, no tracking.",
+  "description": "Privacy-first, open-source office app for web browser and desktop: docs, sheets, slides, PDF, design, video, images, music, etc. No sign-up, no tracking",
   "id": "./",
   "start_url": "./",
   "scope": "./",

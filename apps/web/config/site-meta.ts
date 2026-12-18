@@ -96,8 +96,7 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
     '@type': 'WebApplication',
     name: 'GladOffice',
     url: siteUrl,
-    description:
-      'Free, open-source office suite in your browser and as a desktop app: documents, spreadsheets, presentations, PDF, designs, websites and apps, video, images, SVG vector graphics, music scores and audio. No account, no tracking; works offline. Optional AI with your own key, or your own AI subscription through MCP.',
+    description: siteEn.aboutDescription,
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Any (web browser)',
     browserRequirements: 'Requires JavaScript and a current web browser.',
