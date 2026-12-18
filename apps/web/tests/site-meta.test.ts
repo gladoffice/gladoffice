@@ -45,6 +45,7 @@ import {
   sitemapXml,
 } from '../config/site-meta'
 import { sitemapIndexXml } from '../config/sitemap-index'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 
 // Former and internal project names, built from parts so this file never spells them.
 const INTERNAL_NAMES = new RegExp(
@@ -587,6 +588,16 @@ describe('head tags', () => {
       )
       expect(html, file).not.toContain('name="robots"')
     }
+  })
+
+  it("the app page's description is the English About description, and every About page has its own language's", () => {
+    const english = SITE_DICTIONARIES.en!.aboutDescription
+    expect(meta(appHtml(), 'description')).toEqual([escapeMarkup(english)])
+    // each About page's head holds its dictionary's text: the static page test above
+    const langs = siteLangs().filter((lang) => lang !== 'en')
+    expect(langs.length).toBeGreaterThan(0)
+    for (const lang of langs)
+      expect(SITE_DICTIONARIES[lang]!.aboutDescription, lang).not.toEqual(english)
   })
 
   it('404 pages are not indexed', async () => {

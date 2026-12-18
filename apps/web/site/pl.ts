@@ -19,7 +19,7 @@ export default {
   // About
   aboutTitle: 'O {brand}',
   aboutDescription:
-    'GladOffice to bezpłatny pakiet biurowy o otwartym kodzie, dostępny w przeglądarce i na komputerze. Nie wymaga konta i nie śledzi użytkowników. Pliki pozostają na twoim urządzeniu.',
+    'Prywatność i otwarty kod: biuro w przeglądarce i na PC, m.in. dokumenty, arkusze, prezentacje, PDF, projekty, wideo, obrazy i muzyka bez rejestracji i śledzenia',
   aboutIntro:
     '{brand} to bezpłatny pakiet biurowy o otwartym kodzie, dostępny w przeglądarce i na komputerze.',
   aboutApps:

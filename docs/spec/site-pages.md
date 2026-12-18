@@ -173,6 +173,8 @@ The app's own routes are hash routes, so they never reach it.
   name as the brand wordmark (shell.md, Brand wordmark; owner, 2026-11-14): `aboutTitle` and
   `aboutIntro` have `{brand}` in every language, the `<title>` and the description fill it
   with the plain name, and the inline style sheet carries the two font subsets as data URLs.
+  The page's description (`aboutDescription`) is the app's description, which the app page
+  carries in English (architecture.md, Site metadata › Head tags; owner decision, 2026-12-16).
 - **Privacy** (the owner's outline in `TODO.md`): what we don't have (analytics, ad and
   social tracking, accounts, cookies or similar sent to a server, external fonts,
   external resources; what stays in the browser: settings, including the name given for

@@ -24,6 +24,7 @@ import { GLADAUDIO_MINOR, GLADAUDIO_SCHEMA } from '../../../packages/audio-core/
 import { gladaudioSchema } from '../../../packages/audio-core/src/project-schema'
 import { METADATA_JSON_SCHEMA } from '../../../packages/gladformat/src/metadata'
 import { sitePagePath } from '../src/site-links'
+import { en as siteEn } from '../site/en'
 import {
   headTags,
   hreflang,
@@ -127,10 +128,6 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
   }
 }
 
-/** the app page's description for search results and link previews */
-const APP_DESCRIPTION =
-  'Privacy-first, open-source office app for web browser and desktop: docs, sheets, slides, PDF, design, video, images, music, etc. No sign-up, no tracking'
-
 /**
  * The app page's head tags: one address for every language (hash routes), so no
  * `hreflang`; its title is `index.html`'s own `<title>`.
@@ -141,7 +138,8 @@ function appHeadTags(siteUrl: string, html: string): string {
     siteUrl,
     path: '',
     title: title.replace(/&amp;/g, '&'),
-    description: APP_DESCRIPTION,
+    // one head serves every language, so the English of the text each About page carries translated
+    description: siteEn.aboutDescription,
     lang: 'en',
     langs: LANGS,
   })

@@ -19,7 +19,7 @@ export default {
   // About
   aboutTitle: 'O aplikaci {brand}',
   aboutDescription:
-    'GladOffice je bezplatný kancelářský balík s otevřeným zdrojovým kódem, který funguje v prohlížeči i na počítači. Nevyžaduje účet a nesleduje vás. Vaše soubory zůstávají ve vašem zařízení.',
+    'Kancelář s otevřeným kódem pro web i PC dbá na soukromí: dokumenty, tabulky, prezentace, PDF, design, video, obrázky, hudba a další, bez registrace a sledování',
   aboutIntro:
     '{brand} je bezplatný kancelářský balík s otevřeným zdrojovým kódem pro prohlížeč i počítač.',
   aboutApps:

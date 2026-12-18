@@ -19,7 +19,7 @@ export default {
   // About
   aboutTitle: 'À propos de {brand}',
   aboutDescription:
-    'GladOffice est une suite bureautique libre et gratuite pour votre navigateur et votre ordinateur, sans compte ni suivi. Vos fichiers restent sur votre appareil.',
+    'Suite libre pour web et bureau, axée sur la vie privée : documents, feuilles de calcul, présentations, PDF, design, vidéo, images, musique… Sans compte ni pistage',
   aboutIntro:
     '{brand} est une suite bureautique libre et gratuite pour votre navigateur et votre ordinateur.',
   aboutApps:

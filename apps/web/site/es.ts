@@ -20,7 +20,7 @@ export default {
   // About
   aboutTitle: 'Acerca de {brand}',
   aboutDescription:
-    'GladOffice es una suite ofimática gratuita y de código abierto para el navegador y el escritorio. No requiere cuenta ni te rastrea. Tus archivos permanecen en tu dispositivo.',
+    'Ofimática libre que cuida tu privacidad en web y escritorio: documentos, hojas de cálculo, presentaciones, PDF, diseño, vídeo, imágenes, música… Sin cuenta ni rastreo',
   aboutIntro:
     '{brand} es una suite ofimática gratuita y de código abierto para el navegador y el escritorio.',
   aboutApps:

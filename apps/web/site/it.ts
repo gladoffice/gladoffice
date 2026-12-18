@@ -20,7 +20,7 @@ export default {
   // About
   aboutTitle: 'Informazioni su {brand}',
   aboutDescription:
-    'GladOffice è una suite per ufficio gratuita e open source per il browser e il desktop. Non richiede un account e non ti traccia. I tuoi file restano sul dispositivo.',
+    'Suite open source per web e desktop che tutela la privacy: documenti, fogli, presentazioni, PDF, design, video, immagini, musica e altro. Senza account né tracciamento',
   aboutIntro: '{brand} è una suite per ufficio gratuita e open source per il browser e il desktop.',
   aboutApps:
     'Include strumenti per documenti, fogli di calcolo, presentazioni, PDF, design, prototipi di siti web e app, video, immagini, disegni vettoriali, musica, audio, codice e testo.',

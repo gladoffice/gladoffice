@@ -20,7 +20,7 @@ export default {
   // About
   aboutTitle: 'Sobre o {brand}',
   aboutDescription:
-    'O GladOffice é uma suíte de escritório gratuita e de código aberto para o navegador e o computador. Não exige conta nem rastreia você. Seus arquivos ficam no dispositivo.',
+    'Suíte livre para web e desktop com foco na privacidade: documentos, planilhas, apresentações, PDF, design, vídeo, imagens, música e mais, sem conta nem rastreamento',
   aboutIntro:
     'O {brand} é uma suíte de escritório gratuita e de código aberto para o navegador e o computador.',
   aboutApps:

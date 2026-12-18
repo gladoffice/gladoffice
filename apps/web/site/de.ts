@@ -20,7 +20,7 @@ export default {
   // About
   aboutTitle: 'Über {brand}',
   aboutDescription:
-    'GladOffice ist eine kostenlose, quelloffene Office-Suite für Browser und Desktop. Kein Konto nötig, kein Tracking. Ihre Dateien bleiben auf Ihrem Gerät.',
+    'Datensparende, quelloffene Büro-App für Web und Desktop: Dokumente, Tabellen, Präsentationen, PDF, Design, Video, Bilder, Musik u. a. Kein Konto, kein Tracking',
   aboutIntro: '{brand} ist eine kostenlose, quelloffene Office-Suite für Browser und Desktop.',
   aboutApps:
     'Sie können Dokumente, Tabellen, Präsentationen, PDFs, Designs, Entwürfe für Websites und Apps, Videos, Bilder, Vektorgrafiken, Musik, Audio, Code und Text bearbeiten.',

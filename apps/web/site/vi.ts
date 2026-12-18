@@ -20,7 +20,7 @@ export default {
   // About
   aboutTitle: 'Giới thiệu về {brand}',
   aboutDescription:
-    'GladOffice là bộ ứng dụng văn phòng miễn phí, mã nguồn mở dành cho trình duyệt và máy tính. Không cần tài khoản, không theo dõi. Tệp luôn nằm trên thiết bị của bạn.',
+    'Bộ văn phòng nguồn mở ưu tiên riêng tư (web/máy tính): tài liệu, bảng tính, bản trình bày, PDF, thiết kế, video, hình ảnh, âm nhạc và bản nhạc… không cần đăng ký, không theo dõi',
   aboutIntro:
     '{brand} là bộ ứng dụng văn phòng miễn phí, mã nguồn mở dành cho trình duyệt và máy tính.',
   aboutApps:

@@ -20,7 +20,7 @@ export default {
   // About
   aboutTitle: 'Tentang {brand}',
   aboutDescription:
-    'GladOffice adalah paket aplikasi perkantoran gratis dan bersumber terbuka untuk browser dan desktop, tanpa akun dan tanpa pelacakan. File Anda tetap di perangkat Anda.',
+    'Aplikasi kantor web/desktop sumber terbuka, privasi diutamakan: dokumen, spreadsheet, presentasi, PDF, desain, video, gambar, musik & partitur… tanpa akun, tanpa pelacakan',
   aboutIntro:
     '{brand} adalah paket aplikasi perkantoran gratis dan bersumber terbuka untuk browser dan desktop.',
   aboutApps:

@@ -22,7 +22,7 @@ export const en = {
   // About
   aboutTitle: 'About {brand}',
   aboutDescription:
-    'GladOffice is a free, open-source office suite for your browser and desktop, with no account and no tracking. Your files stay on your device.',
+    'Privacy-first, open-source office app for web browser and desktop: docs, sheets, slides, PDF, design, video, images, music, etc. No sign-up, no tracking',
   aboutIntro: '{brand} is a free, open-source office suite for your browser and desktop.',
   aboutApps:
     'It has documents, spreadsheets, presentations, PDF, design, web and app mockups, video, images, vector drawings, music, audio, and code and text.',
