@@ -27,7 +27,8 @@ export async function recordClipboardWrites(page: Page): Promise<void> {
 }
 
 export async function copiedText(page: Page): Promise<string | undefined> {
-  if (page.context().browser()!.browserType().name() === 'webkit')
+  // a persistent context (the extension's Chromium profiles) has no browser()
+  if (page.context().browser()?.browserType().name() === 'webkit')
     return page.evaluate(() => (window as Window & { __copiedText?: string }).__copiedText)
   return page.evaluate(() => navigator.clipboard.readText())
 }

@@ -11,6 +11,7 @@ import { dismissReadyOffer } from './agent-helpers'
 import { chooseProvider, closeAiDock, openAiSettings } from './bar-menu-helpers'
 import { useExtension } from './extension-helpers'
 import { editor, fallbackFileApis, repoRoot } from './helpers'
+import { copiedText } from './helpers/clipboard'
 
 test.skip(
   ({ browserName }) =>
@@ -94,7 +95,7 @@ test('copy prompt: Claude Code runs the copied Check spelling prompt on the open
     await slides.locator('[data-check-spelling]').click({ timeout: 30_000 })
     const dialog = page.locator('dialog.copy-prompt')
     await expect(dialog).toContainText('Prompt copied.')
-    const prompt = await page.evaluate(() => navigator.clipboard.readText())
+    const prompt = (await copiedText(page))!
     expect(prompt).toContain('live_tab_execute')
     expect(prompt).not.toContain(MISSPELT)
     await page.keyboard.press('Escape')

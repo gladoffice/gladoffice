@@ -6,6 +6,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { LANGS } from '../../packages/i18n/src/index'
 import { allowClipboard, clipboardTestOptions } from '../web/helpers'
+import { copiedText, recordClipboardWrites } from '../web/helpers/clipboard'
 import { gladDocument } from '../web/glad-file'
 import { resolveStyle } from '../../packages/stylepick/src/engine/resolve'
 import zhStyles from '../../apps/styles-site/src/i18n/zh'
@@ -928,10 +929,10 @@ test('a style page notes that its defaults and its templates can be changed', as
 test('a style page shows its prompt, copies it, and links similar styles', async ({
   page,
   context,
-  browserName,
 }) => {
   await guard(page)
   await allowClipboard(context)
+  await recordClipboardWrites(page)
   await page.goto('/styles/woodcut')
   const text = page.locator('.prompt-text')
   await expect(text).toHaveValue(/## Palette/)
@@ -941,9 +942,7 @@ test('a style page shows its prompt, copies it, and links similar styles', async
   await expect(button).toHaveCSS('cursor', 'pointer')
   await button.click()
   await expect(page.locator('[data-prompt-copy]')).toHaveText('Copied')
-  // Playwright's WebKit never lets a page read the clipboard back
-  if (browserName !== 'webkit')
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await text.inputValue())
+  expect(await copiedText(page)).toBe(await text.inputValue())
   // what Copy copies ends with the design guide (docs/spec/styles-site.md, Prompt, Design guide)
   await expect(text).toHaveValue(/\n## Design guide\n/)
   // in French, the French prompt
@@ -969,10 +968,10 @@ test('a style page shows its prompt, copies it, and links similar styles', async
 test('the prompt can be edited, restored, and shown in another language or for a kind', async ({
   page,
   context,
-  browserName,
 }) => {
   const foreign = await guard(page)
   await allowClipboard(context)
+  await recordClipboardWrites(page)
   await page.goto('/styles/rubberhose')
   const section = page.locator('section.prompt')
   await section.scrollIntoViewIfNeeded()
@@ -991,10 +990,7 @@ test('the prompt can be edited, restored, and shown in another language or for a
   await expect(restore).toBeVisible()
   await expect(restore).toHaveCSS('cursor', 'pointer')
   await section.getByRole('button', { name: 'Copy prompt' }).click()
-  if (browserName !== 'webkit')
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      `${original}\nMy own line.`,
-    )
+  await expect.poll(() => copiedText(page)).toBe(`${original}\nMy own line.`)
   await restore.click()
   await expect(text).toHaveValue(original)
   await expect(restore).toBeHidden()
