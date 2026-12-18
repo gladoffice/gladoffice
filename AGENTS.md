@@ -9,8 +9,8 @@ progress in `TODO.md`, never only in a chat.
 
 ## Hard rules
 
-- **Never push, never deploy.** Commits are fine. The remote
-  (`https://github.com/gladoffice/gladoffice`) does not exist yet.
+- **Never push, never deploy.** Commits are fine; the owner pushes and deploys. The repository
+  (`https://github.com/gladoffice/gladoffice`) has been public since its first push (2026-12-19).
 - **Engine packages are upstream code.** `packages/{docx-engine,pptx-engine,pptx-render,
 pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-gate}`
   stay at these paths and as close to GenOffice as possible, so upstream fixes can be
