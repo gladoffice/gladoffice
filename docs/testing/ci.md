@@ -231,7 +231,9 @@ record new visual-diff baselines after an intended change:
   app page and a conversion page; median of three runs, 95 in each category; Alpha:
   performance report-only, `--perf-report-only`; Beta: restore ≥ 95). The sites read
   the app's data (file kinds, top bar, tokens, strings), so every level tests them.
-- `os-build`: on macOS and Windows `test:web:unit`, `build:web` and `check-web-build`.
+- `os-build`: on macOS and Windows `test:web:unit`, the connector's install scripts
+  (`packages/cli/tests/install-scripts.test.ts`, in every PowerShell there), `build:web`
+  and `check-web-build`.
 - `notify`: when any job fails, opens the issue "Release suite (full) failing" (label
   `release-suite-full`; the other levels have their own) or comments on the open one with the
   commit and the run's link. It is the only job with `issues: write`; close the issue by

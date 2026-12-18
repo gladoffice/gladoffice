@@ -708,8 +708,15 @@ Install by command (`packages/cli/tests/install-scripts.test.ts`):
 
 - `install.sh runs npx setup with the package version when Node is new enough`
 - `install.sh stops with how to install Node when Node is missing or too old`
+- `install.ps1 runs npx setup with the package version when Node is new enough`
+- `install.ps1 stops with how to install Node when Node is missing or too old`
 - `install.ps1 checks Node 22.12 and runs npx setup with the package version`
 - `both scripts carry the package version`
+
+The two install.ps1 runs use every PowerShell on the machine (`pwsh`, and Windows PowerShell
+on Windows), run as `irm … | iex` and `& ([scriptblock]::Create(…)) --remove` with a fake
+`node` and `npx`; the release suite's macOS and Windows job runs them, as does any Linux
+machine with pwsh.
 
 Standalone connector (`packages/cli/tests/connector-build.test.ts`, and CI per target):
 

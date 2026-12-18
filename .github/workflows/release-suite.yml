@@ -689,6 +689,12 @@ jobs:
       - name: Web unit tests
         shell: bash
         run: bun run test:web:unit
+      # the connector's install scripts run here in Windows PowerShell 5.1 and pwsh, which the
+      # Linux unit tests cannot reach (docs/spec/agent-connector.md, Alpha scope)
+      - name: Connector install scripts
+        shell: bash
+        working-directory: packages/cli
+        run: bunx vitest run tests/install-scripts.test.ts
       - name: Build static distribution
         shell: bash
         run: bun run build:web

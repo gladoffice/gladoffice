@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Alpha install scripts (docs/spec/agent-connector.md#alpha-scope): install.sh is run with
-// a fake node and npx on the PATH; install.ps1 is checked as text (no PowerShell here).
+// The Alpha install scripts (docs/spec/agent-connector.md#alpha-scope), each run with a fake
+// node and npx on the PATH: install.sh in bash, install.ps1 in every PowerShell found (CI's
+// Windows job runs it in both; a machine with none checks its text only).
 import { spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -45,6 +46,71 @@ describe.runIf(process.platform !== 'win32')('install.sh', () => {
       expect(r.status, `${node}`).toBe(1)
       expect(r.stderr).toContain('Node.js 22.12 or newer')
       expect(r.stderr).toContain('https://nodejs.org')
+      expect(r.npx).toBeNull()
+    }
+  })
+})
+
+/**
+ * The PowerShells on this machine by their full path: Windows has both (Windows PowerShell 5.1
+ * is what `irm | iex` meets by default), GitHub's Linux and macOS runners have pwsh.
+ */
+const POWERSHELLS = ['pwsh', 'powershell'].flatMap((name) => {
+  const r = spawnSync(name, ['-NoProfile', '-Command', '(Get-Process -Id $PID).Path'], {
+    encoding: 'utf8',
+  })
+  return r.status === 0 ? [r.stdout.trim()] : []
+})
+
+/**
+ * Runs install.ps1 in `shell` as the connector page says: `irm … | iex`, or with arguments
+ * `& ([scriptblock]::Create((irm …))) --remove`; with fake node and npx on the PATH.
+ */
+function runPs1(shell: string, node: string | null, args: string[] = []) {
+  const bin = join(tempDir(), 'bin')
+  mkdirSync(bin)
+  const log = join(bin, 'npx.log')
+  if (node !== null) {
+    writeFileSync(join(bin, 'node.ps1'), `Write-Output '${node}'\n`)
+    writeFileSync(join(bin, 'npx.ps1'), `$args -join ' ' | Set-Content -LiteralPath '${log}'\n`)
+  }
+  const script = `(Get-Content -Raw -LiteralPath '${PS1}')`
+  const run = args.length
+    ? `& ([scriptblock]::Create(${script})) ${args.join(' ')}`
+    : `${script} | Invoke-Expression`
+  // Windows spells it Path: a second PATH beside it would be ambiguous
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^path$/i.test(k)))
+  const r = spawnSync(
+    shell,
+    [
+      '-NoProfile',
+      '-NonInteractive',
+      '-ExecutionPolicy',
+      'Bypass',
+      '-Command',
+      `${run}; exit $LASTEXITCODE`,
+    ],
+    { encoding: 'utf8', env: { ...env, PATH: bin } },
+  )
+  return { ...r, npx: existsSync(log) ? readFileSync(log, 'utf8').trim() : null }
+}
+
+describe.each(POWERSHELLS)('install.ps1 in %s', (shell) => {
+  it('install.ps1 runs npx setup with the package version when Node is new enough', () => {
+    const r = runPs1(shell, '22.12.0')
+    expect(r.status, r.stdout + r.stderr).toBe(0)
+    expect(r.npx).toBe(`-y gladoffice@${VERSION} setup`)
+    expect(runPs1(shell, '24.1.0', ['--remove']).npx).toBe(
+      `-y gladoffice@${VERSION} setup --remove`,
+    )
+  })
+
+  it('install.ps1 stops with how to install Node when Node is missing or too old', () => {
+    for (const node of [null, '22.11.0', '20.18.1']) {
+      const r = runPs1(shell, node)
+      expect(r.status, `${node}`).toBe(1)
+      expect(r.stdout).toContain('Node.js 22.12 or newer')
+      expect(r.stdout).toContain('https://nodejs.org')
       expect(r.npx).toBeNull()
     }
   })
