@@ -72,6 +72,24 @@ function normalize(path: string): string {
   return out.join('/')
 }
 
+/**
+ * `script` with `text`, written into the serialised document where a comment now stands
+ * (`SCRIPT_MARKS`): a script's text setters are TrustedScript sinks, and a data script, which
+ * has not run, is checked again on any change to its children (WebKit and Chromium;
+ * architecture.md, Trusted Types)
+ */
+function swapScript(script: Element, text: string, scripts: string[]): void {
+  const attributes = Array.from(script.attributes)
+    .filter((attr) => attr.name !== 'src')
+    .map((attr) => ` ${attr.name}="${escapeMarkup(attr.value)}"`)
+    .join('')
+  scripts.push(`<script${attributes}>${text}</script>`)
+  script.replaceWith(script.ownerDocument.createComment(`${SCRIPT_MARK}${scripts.length - 1}`))
+}
+
+const withScripts = (html: string, scripts: string[]) =>
+  html.replace(SCRIPT_MARKS, (_, index: string) => scripts[Number(index)]!)
+
 const CSS_URL = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s'"]*))\s*\)/gi
 
 /** Self-contained pages from the export's files (`exportHtmlFiles`). */
@@ -166,9 +184,6 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
           const path = fileOf(el.getAttribute(attr), '')
           if (path) el.setAttribute(attr, dataUrl(path))
         }
-      // A changed script goes into the serialised page in place of a comment: a script's text
-      // setters are TrustedScript sinks, and a data script, which has not run, is checked
-      // again on any change to its children (WebKit and Chromium; architecture.md, Trusted Types)
       const scripts: string[] = []
       for (const script of Array.from(doc.querySelectorAll('script'))) {
         // a runtime the folder keeps in js/ (a fly-through's) comes inline
@@ -190,12 +205,7 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
             if (path.startsWith('sounds/'))
               text = text.replaceAll(JSON.stringify(path), JSON.stringify(dataUrl(path)))
         if (!path && text === script.textContent) continue
-        const attributes = Array.from(script.attributes)
-          .filter((attr) => attr.name !== 'src')
-          .map((attr) => ` ${attr.name}="${escapeMarkup(attr.value)}"`)
-          .join('')
-        scripts.push(`<script${attributes}>${text}</script>`)
-        script.replaceWith(doc.createComment(`${SCRIPT_MARK}${scripts.length - 1}`))
+        swapScript(script, text, scripts)
       }
       // Present's own light/dark button stands in for the page's toggle (editors.md, Controls)
       if (!download)
@@ -211,10 +221,7 @@ function inlinedExport(files: ExportFiles, pages: string[], download: boolean): 
           presentEmbed(frame, px(box?.style.width), px(box?.style.height)),
         )
       }
-      return `<!doctype html>\n${doc.documentElement.outerHTML}`.replace(
-        SCRIPT_MARKS,
-        (_, index: string) => scripts[Number(index)]!,
-      )
+      return withScripts(`<!doctype html>\n${doc.documentElement.outerHTML}`, scripts)
     },
   }
 }
@@ -255,6 +262,7 @@ export function singleHtmlFile(files: ExportFiles, pageFiles: string[]): string 
       ),
   )
   const shared = new Set<string>()
+  const scripts: string[] = []
   for (const [i, doc] of docs.entries()) {
     const root = output.createElement('section')
     root.id = roots[i]!
@@ -315,23 +323,24 @@ export function singleHtmlFile(files: ExportFiles, pageFiles: string[]): string 
         if (match[2]) el.setAttribute('data-arrive', match[2])
       }
     }
-    // text nodes, not the textContent setter: these scripts run only in the exported file
+    // a data script (a fly-through's JSON) must still parse, and a script with a src runs that file
     for (const script of doc.body.querySelectorAll('script'))
-      script.replaceChildren(doc.createTextNode(`(function(){\n${script.textContent}\n})();`))
+      if (
+        ['', 'text/javascript', 'module'].includes(script.type.trim().toLowerCase()) &&
+        !script.hasAttribute('src')
+      )
+        swapScript(script, `(function(){\n${script.textContent}\n})();`, scripts)
     root.append(...doc.body.childNodes)
     output.body.appendChild(root)
   }
   // Theme variables are scoped per page; the existing toggle still controls the whole site.
   if (output.querySelector('[data-scheme-toggle]')) {
-    const script = output.createElement('script')
-    script.append(
-      output.createTextNode(
-        `(function(){var r=document.documentElement;function sync(){document.querySelectorAll('[data-html-page]').forEach(function(p){var t=r.getAttribute('data-theme');if(t)p.setAttribute('data-theme',t);else p.removeAttribute('data-theme')})}sync();new MutationObserver(sync).observe(r,{attributes:true,attributeFilter:['data-theme']})})();`,
-      ),
+    scripts.push(
+      `<script>(function(){var r=document.documentElement;function sync(){document.querySelectorAll('[data-html-page]').forEach(function(p){var t=r.getAttribute('data-theme');if(t)p.setAttribute('data-theme',t);else p.removeAttribute('data-theme')})}sync();new MutationObserver(sync).observe(r,{attributes:true,attributeFilter:['data-theme']})})();</script>`,
     )
-    output.body.appendChild(script)
+    output.body.append(output.createComment(`${SCRIPT_MARK}${scripts.length - 1}`))
   }
-  return `<!doctype html>\n${output.documentElement.outerHTML}`
+  return withScripts(`<!doctype html>\n${output.documentElement.outerHTML}`, scripts)
 }
 
 /** Present's pages for a website or an app: the HTML export, built as for the zip. */
