@@ -1384,10 +1384,10 @@ content origin`, `packages/ui/tests/content-frame-ready.test.ts`). All but `embe
         Markdown preview, a diagram drawn after the first page) loads the page again, and
         the app starts that load only once the page has said it took the last content, since
         `document.open` on a page stops a load of its frame that has started (a WaveDrom
-        preview kept the text without the diagram, 2026-12-18; `new content waits until the
-page took the last, then loads the page again`,
-        `packages/ui/tests/content-frame-ready.test.ts`). Present keeps its own messages with
-        the same checks.
+        preview kept the text without the diagram, 2026-12-18). Test in
+        `packages/ui/tests/content-frame-ready.test.ts`:
+        `new content waits until the page took the last, then loads the page again`. Present
+        keeps its own messages with the same checks.
         `measure-hyperframes` answers its parent alone with `gladoffice-measured` (plain
         data), which the app takes only from that frame and checks field by field;
         `html2docx` likewise answers with `gladoffice-html2docx` (the .docx bytes or an
