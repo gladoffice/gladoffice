@@ -88,7 +88,7 @@ export default {
   diffUnchanged: '변경되지 않은 줄: {count}줄',
   diffClose: '닫기',
   diskReadFailed: '디스크의 파일을 읽을 수 없습니다: {error}',
-  versionReadFailed: 'Could not read this version: {error}',
+  versionReadFailed: '이 버전을 읽을 수 없습니다: {error}',
   aiComparedDisk: '디스크의 파일과 비교함',
   aiNoDiskFile: '디스크에 비교할 파일이 없음',
 } satisfies CodeStrings

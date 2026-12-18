@@ -6,7 +6,7 @@ export default {
   placeholder: 'ค้นหาคำสั่ง',
   results: 'คำสั่ง',
   noResults: 'ไม่พบผลลัพธ์',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount: '{count, plural, other {ผลลัพธ์ # รายการ}}',
   shortcut: 'ปุ่มลัด: {key}',
   contextMenu: 'ในเมนูคลิกขวา',
   unavailable: 'ยังใช้ในส่วนนี้ไม่ได้',

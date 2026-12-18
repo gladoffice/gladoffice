@@ -88,7 +88,7 @@ export default {
   diffUnchanged: 'Строк без изменений: {count}',
   diffClose: 'Закрыть',
   diskReadFailed: 'Не удалось прочитать файл на диске: {error}',
-  versionReadFailed: 'Could not read this version: {error}',
+  versionReadFailed: 'Не удалось прочитать эту версию: {error}',
   aiComparedDisk: 'Выполнено сравнение с файлом на диске',
   aiNoDiskFile: 'На диске нет файла для сравнения',
 } satisfies CodeStrings

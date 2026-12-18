@@ -772,5 +772,5 @@ export default {
   'code.discard': 'تجاهل التغييرات',
   'code.notApplied': 'لم تُطبَّق التغييرات',
   'code.error': 'لم يتغير شيء: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
+  'code.loadFailed': 'تعذّر تحميل محرّر الشفرة. أعد تحميل الصفحة للمحاولة مرة أخرى.',
 } satisfies Record<EnglishKey, string>

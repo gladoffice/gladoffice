@@ -173,7 +173,8 @@ export default {
   scRedo: 'फिर से करें',
   searchCommands: 'कमांड खोजें',
   regions: 'ऊपरी बार और एडिटर के बीच जाएँ',
-  recordingBusy: 'Recording…',
-  mp3TooLong: 'This sound is too long to save as MP3. Save it as FLAC or WAV.',
-  tooLongToOpen: '{name} is too long to open in memory.',
+  recordingBusy: 'रिकॉर्डिंग जारी है…',
+  mp3TooLong:
+    'यह ऑडियो इतना लंबा है कि MP3 के रूप में सहेजा नहीं जा सकता। इसे FLAC या WAV के रूप में सहेजें।',
+  tooLongToOpen: '{name} इतना लंबा है कि मेमोरी में खोला नहीं जा सकता।',
 } satisfies Record<keyof typeof en, string>

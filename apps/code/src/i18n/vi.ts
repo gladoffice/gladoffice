@@ -87,7 +87,7 @@ export default {
   diffUnchanged: '{count} dòng không đổi',
   diffClose: 'Đóng',
   diskReadFailed: 'Không đọc được tệp trên đĩa: {error}',
-  versionReadFailed: 'Could not read this version: {error}',
+  versionReadFailed: 'Không đọc được phiên bản này: {error}',
   aiComparedDisk: 'Đã so sánh với tệp trên đĩa',
   aiNoDiskFile: 'Không có tệp trên đĩa để so sánh',
 } satisfies CodeStrings

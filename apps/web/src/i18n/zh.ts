@@ -466,7 +466,7 @@ export default {
   renameSavesAnew:
     '已重命名为{name}。此浏览器无法重命名磁盘上的文件：下次保存时将写入一个使用此名称的新文件，旧文件保持不变。',
   renameSavesAnewDesktop:
-    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
+    '已重命名为{name}。磁盘上的文件保留原名：下次保存时将写入一个使用此名称的新文件，旧文件保持不变。',
   duplicateFailed: '无法创建{name}的副本：{error}',
   searchTemplates: '搜索模板',
   templateNotFound: '此链接没有对应的模板，模板可能已被移除。',

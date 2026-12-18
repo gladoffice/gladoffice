@@ -546,7 +546,7 @@ export const fr = {
     'Le document a été modifié pendant l’enregistrement. Enregistrez à nouveau.',
   appDocsSaveNotReady: 'Le document n’est pas encore prêt à être enregistré.',
   appDocsCellControlMoved:
-    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
+    'Cette modification d’une cellule de tableau supprimerait le contrôle de contenu qu’elle contient. Le document n’a pas été enregistré : annulez la modification et enregistrez-le à nouveau.',
   appDocsFieldLost:
     'Le document n’a pas été enregistré, car un champ serait perdu (date, numéro de page, renvoi ou champ de formulaire). Annulez la modification ou enregistrez une copie dans un autre format.',
   appDocsFormatMismatch:

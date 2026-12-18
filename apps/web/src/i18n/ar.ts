@@ -479,7 +479,7 @@ export default {
   renameSavesAnew:
     'تمت إعادة التسمية إلى {name}. لا يمكن لهذا المتصفح إعادة تسمية الملف على القرص: سيؤدي الحفظ التالي إلى كتابة ملف جديد بهذا الاسم مع ترك الملف القديم كما هو.',
   renameSavesAnewDesktop:
-    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
+    'تمت إعادة التسمية إلى {name}. يحتفظ الملف على القرص باسمه القديم. عند الحفظ في المرة القادمة، سيُكتب ملف جديد بالاسم الجديد ويظل الملف القديم كما هو.',
   duplicateFailed: 'تعذّر تكرار {name}: {error}',
   searchTemplates: 'البحث عن قوالب',
   templateNotFound: 'هذا الرابط لا يؤدي إلى أي قالب. ربما أُزيل القالب.',

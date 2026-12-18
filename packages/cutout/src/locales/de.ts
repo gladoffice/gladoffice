@@ -28,7 +28,7 @@ export default {
   upscaleSizes: '{before} → {after}',
   upscalePixels: '{width} × {height} px',
   upscaleTooLarge: 'Zu groß: höchstens {max} px pro Seite',
-  upscaleTooLargeArea: 'Too large: at most {max} px a side and {megapixels} megapixels',
+  upscaleTooLargeArea: 'Zu groß: höchstens {max} px pro Seite und {megapixels} Megapixel',
   upscaleHelp:
     'Kanten und Texturen wirken schärfer, doch Details, die im Bild nicht vorhanden sind, werden nicht wiederhergestellt.',
   upscaleBefore: 'Vorher',

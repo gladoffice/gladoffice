@@ -6,7 +6,7 @@ export default {
   placeholder: 'חיפוש פקודות',
   results: 'פקודות',
   noResults: 'אין תוצאות',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount: '{count, plural, one {# תוצאה} two {# תוצאות} other {# תוצאות}}',
   shortcut: 'קיצור מקשים: {key}',
   contextMenu: 'בתפריט הלחיצה הימנית',
   unavailable: 'לא זמין כאן כרגע',

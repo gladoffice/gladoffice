@@ -1559,7 +1559,7 @@ export default {
   'Opening slide {n} of {count}…': 'Đang mở trang chiếu {n} trên {count}…',
   'The presentation conversion was cancelled.': 'Đã hủy chuyển đổi bản trình bày.',
   'The presentation converter did not return a usable {format} file.':
-    'The presentation converter did not return a usable {format} file.',
+    'Trình chuyển đổi bản trình bày không trả về tệp {format} dùng được.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Mở tệp .ppt và .odp cần trình chuyển đổi tệp văn phòng, nhưng ở đây không có.',
   'Apply to every slide': 'Áp dụng cho mọi trang chiếu',

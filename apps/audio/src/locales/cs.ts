@@ -172,7 +172,8 @@ export default {
   scRedo: 'Znovu',
   searchCommands: 'Hledat příkazy',
   regions: 'Přepnout mezi horní lištou a editorem',
-  recordingBusy: 'Recording…',
-  mp3TooLong: 'This sound is too long to save as MP3. Save it as FLAC or WAV.',
-  tooLongToOpen: '{name} is too long to open in memory.',
+  recordingBusy: 'Nahrávání…',
+  mp3TooLong:
+    'Tento zvuk je příliš dlouhý pro uložení ve formátu MP3. Uložte ho jako FLAC nebo WAV.',
+  tooLongToOpen: 'Soubor {name} je příliš dlouhý na to, aby se dal otevřít v paměti.',
 } satisfies Record<keyof typeof en, string>

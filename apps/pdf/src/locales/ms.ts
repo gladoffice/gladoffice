@@ -214,7 +214,7 @@ export default {
   'dialogs.password.label': 'Kata laluan',
   'dialogs.password.open': 'Buka',
   'dialogs.error.fontDownload':
-    'Fon Cina/Jepun tidak dapat dimuatkan. Suntingan tidak digunakan. Sambung ke internet dan cuba lagi.',
+    'Fon yang diperlukan oleh teks ini tidak dapat dimuatkan. Suntingan tidak digunakan. Sambung ke Internet dan cuba lagi.',
   'dialogs.error.fontCoverage': 'Fon tidak menyokong semua aksara ini. Suntingan tidak digunakan.',
   'dialogs.error.title': 'Ralat berlaku',
   'dialogs.error.invalidFile': '"{name}" bukan fail PDF yang sah.',

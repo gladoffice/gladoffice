@@ -6,7 +6,7 @@ export default {
   placeholder: 'Cerca comandi',
   results: 'Comandi',
   noResults: 'Nessun risultato',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount: '{count, plural, one {# risultato} many {# risultati} other {# risultati}}',
   shortcut: 'Scorciatoia: {key}',
   contextMenu: 'Nel menu del tasto destro',
   unavailable: 'Non disponibile qui al momento',

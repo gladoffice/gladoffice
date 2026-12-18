@@ -6,7 +6,8 @@ export default {
   placeholder: 'Поиск команд',
   results: 'Команды',
   noResults: 'Ничего не найдено',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount:
+    '{count, plural, one {# результат} few {# результата} many {# результатов} other {# результата}}',
   shortcut: 'Сочетание клавиш: {key}',
   contextMenu: 'В контекстном меню',
   unavailable: 'Сейчас здесь недоступно',

@@ -214,7 +214,7 @@ export default {
   'dialogs.password.label': 'パスワード',
   'dialogs.password.open': '開く',
   'dialogs.error.fontDownload':
-    '中国語/日本語フォントを読み込めませんでした。編集は適用されていません。インターネットに接続して、もう一度お試しください。',
+    'このテキストに必要なフォントを読み込めませんでした。編集は適用されていません。インターネットに接続して、もう一度お試しください。',
   'dialogs.error.fontCoverage':
     'このフォントには、これらの文字がすべて含まれているわけではありません。編集は適用されていません。',
   'dialogs.error.title': '問題が発生しました',

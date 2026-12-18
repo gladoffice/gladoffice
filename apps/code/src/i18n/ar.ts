@@ -87,7 +87,7 @@ export default {
   diffUnchanged: 'عدد الأسطر دون تغيير: {count}',
   diffClose: 'إغلاق',
   diskReadFailed: 'تعذّرت قراءة الملف على القرص: {error}',
-  versionReadFailed: 'Could not read this version: {error}',
+  versionReadFailed: 'تعذّرت قراءة هذا الإصدار: {error}',
   aiComparedDisk: 'تمت المقارنة بالملف على القرص',
   aiNoDiskFile: 'لا يوجد ملف على القرص للمقارنة به',
 } satisfies CodeStrings

@@ -495,7 +495,7 @@ export default {
   renameSavesAnew:
     'Hernoemd naar {name}. Deze browser kan het bestand op schijf niet hernoemen: bij de volgende keer opslaan wordt een nieuw bestand met deze naam geschreven en blijft het oude ongewijzigd.',
   renameSavesAnewDesktop:
-    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
+    'Hernoemd naar {name}. Het bestand op schijf behoudt zijn oude naam: als je opnieuw opslaat, maakt de app een bestand met de nieuwe naam en blijft het oude bestand ongewijzigd.',
   duplicateFailed: '{name} kan niet worden gedupliceerd: {error}',
   searchTemplates: 'Sjablonen zoeken',
   templateNotFound: 'Deze link leidt niet naar een sjabloon. Het sjabloon is mogelijk verwijderd.',

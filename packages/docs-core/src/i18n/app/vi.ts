@@ -531,7 +531,7 @@ export const vi = {
   appDocsChangedWhileSaving: 'Tài liệu đã thay đổi trong khi lưu. Hãy lưu lại.',
   appDocsSaveNotReady: 'Tài liệu chưa sẵn sàng để lưu.',
   appDocsCellControlMoved:
-    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
+    'Thay đổi ô bảng này sẽ làm mất điều khiển nội dung bên trong nên tài liệu chưa được lưu. Hãy hoàn tác thay đổi rồi lưu lại.',
   appDocsFieldLost:
     'Tài liệu chưa được lưu vì một trường (ngày, số trang, tham chiếu chéo hoặc trường biểu mẫu) sẽ bị mất nếu lưu. Hãy hoàn tác thay đổi hoặc lưu một bản sao ở định dạng khác.',
   appDocsFormatMismatch:

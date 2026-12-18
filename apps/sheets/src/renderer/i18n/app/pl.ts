@@ -526,7 +526,7 @@ export const pl = {
     'Ten skoroszyt został scalony w systemie git. Sprawdź te wiersze i formuły: {cells}. Zapisanie skoroszytu oznaczy je jako sprawdzone.',
   appGladsheetReviewMore: '{cells} i jeszcze {n}',
   appGladsheetLasting:
-    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
+    'Te komórki odwołują się do arkusza lub pliku, którego nie ma w skoroszycie: {cells}. Pozostaną na liście do czasu poprawienia odwołania. Zapisanie skoroszytu nie usuwa ich z listy.',
   appPageSetupNeedsFile: 'Najpierw otwórz plik XLSX — ustawienia strony są zapisywane w pliku.',
   appPageSetupRecorded: '{note} — zapisz za pomocą ⌘S.',
   appOrientationPortrait: 'Orientacja: pionowa',

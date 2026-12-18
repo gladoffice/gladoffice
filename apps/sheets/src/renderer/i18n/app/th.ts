@@ -479,7 +479,7 @@ export const th = {
     'สมุดงานนี้ถูกรวมใน git แล้ว ตรวจสอบแถวและสูตรต่อไปนี้: {cells} เมื่อบันทึกสมุดงาน ระบบจะทำเครื่องหมายว่าตรวจสอบรายการเหล่านี้แล้ว',
   appGladsheetReviewMore: '{cells} และอีก {n} รายการ',
   appGladsheetLasting:
-    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
+    'เซลล์เหล่านี้อ้างถึงชีตหรือไฟล์ที่ไม่มีในสมุดงาน: {cells} รายการนี้จะคงอยู่จนกว่าจะแก้ไขการอ้างอิง การบันทึกจะไม่ล้างรายการ',
   appPageSetupNeedsFile: 'เปิดไฟล์ XLSX ก่อน — การตั้งค่าหน้ากระดาษจะถูกบันทึกลงไฟล์',
   appPageSetupRecorded: '{note} — บันทึกด้วย ⌘S',
   appOrientationPortrait: 'การวางแนว: แนวตั้ง',

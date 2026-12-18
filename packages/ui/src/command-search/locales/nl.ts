@@ -6,7 +6,7 @@ export default {
   placeholder: 'Opdrachten zoeken',
   results: 'Opdrachten',
   noResults: 'Geen resultaten',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount: '{count, plural, one {# resultaat} other {# resultaten}}',
   shortcut: 'Sneltoets: {key}',
   contextMenu: 'In het rechtermuisknopmenu',
   unavailable: 'Hier nu niet beschikbaar',

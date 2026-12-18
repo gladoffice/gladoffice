@@ -18,10 +18,10 @@
           "text": "Buka file dengan Ctrl+O (⌘O di Mac) atau seret dan lepaskan di mana saja dalam jendela. File terbuka di tab tersendiri dalam aplikasi yang sesuai dengan ekstensi file. Jika judul Beranda disembunyikan, tombol **+** setelah deretan tab melakukan hal yang sama."
         },
         {
-          "text": "Ctrl+K (⌘K) membuka **Perintah** untuk membuat dokumen baru dari tiap jenis, Konversi batch, membuka atau menyimpan file, berpindah tab, serta mengganti tema dan bahasa. Di Dokumen dan Spreadsheet, Ctrl+K menyisipkan tautan. Di Desain, pintasan itu membuka perintah khusus Desain."
+          "text": "Ctrl+K (⌘K) membuka **Perintah** untuk membuat dokumen baru dari tiap jenis, Konversi massal, membuka atau menyimpan file, berpindah tab, serta mengganti tema dan bahasa. Di Dokumen dan Spreadsheet, Ctrl+K menyisipkan tautan. Di Desain, pintasan itu membuka perintah khusus Desain."
         },
         {
-          "text": "**Konversi batch**, kartu terakhir di Beranda, mengonversi banyak file sekaligus. Anda dapat memilih satu format untuk semua file atau format yang berbeda untuk tiap jenis."
+          "text": "**Konversi massal**, kartu terakhir di Beranda, mengonversi banyak file sekaligus. Anda dapat memilih satu format untuk semua file atau format yang berbeda untuk tiap jenis."
         },
         {
           "text": "**Penampil lainnya** di Beranda memuat sepuluh penampil dan **Heksadesimal**, yang menampilkan isi file apa pun sebagai bita (**Buka file sebagai heksadesimal**)."

@@ -541,7 +541,7 @@ export const de = {
     'Diese Arbeitsmappe wurde in git zusammengeführt. Prüfen Sie diese Zeilen und Formeln: {cells}. Beim Speichern der Arbeitsmappe werden sie als geprüft markiert.',
   appGladsheetReviewMore: '{cells} und {n} weitere',
   appGladsheetLasting:
-    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
+    'In der Arbeitsmappe fehlt das Ziel folgender Zellverweise (Blatt oder Datei): {cells}. Die Zellen bleiben auch nach dem Speichern aufgelistet, bis der jeweilige Verweis korrigiert ist.',
   appPageSetupNeedsFile:
     'Öffnen Sie zuerst eine XLSX-Datei — das Seitenlayout wird in die Datei gespeichert.',
   appPageSetupRecorded: '{note} — mit ⌘S speichern.',

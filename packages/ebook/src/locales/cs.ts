@@ -5,7 +5,7 @@ export default {
   protectedBook: 'Tato kniha je chráněná (DRM) a nelze ji otevřít',
   kfxBook: 'Knihy KFX nejsou podporovány',
   unreadableBook: 'Tuto knihu se nepodařilo přečíst',
-  tooLargeBook: 'This book is too large to open',
+  tooLargeBook: 'Tato kniha je příliš velká a nelze ji otevřít',
   previousPage: 'Předchozí strana',
   nextPage: 'Další strana',
   progress: 'Průběh čtení',

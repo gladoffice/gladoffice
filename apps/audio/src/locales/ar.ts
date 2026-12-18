@@ -172,7 +172,7 @@ export default {
   scRedo: 'إعادة',
   searchCommands: 'البحث عن الأوامر',
   regions: 'التنقّل بين الشريط العلوي والمحرر',
-  recordingBusy: 'Recording…',
-  mp3TooLong: 'This sound is too long to save as MP3. Save it as FLAC or WAV.',
-  tooLongToOpen: '{name} is too long to open in memory.',
+  recordingBusy: 'جارٍ التسجيل…',
+  mp3TooLong: 'هذا المقطع الصوتي أطول من أن يُحفظ بصيغة MP3. احفظه بصيغة FLAC أو WAV.',
+  tooLongToOpen: 'يتعذّر فتح {name} في الذاكرة لطول المقطع الصوتي.',
 } satisfies Record<keyof typeof en, string>

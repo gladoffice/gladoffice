@@ -214,7 +214,7 @@ export default {
   'dialogs.password.label': 'Heslo',
   'dialogs.password.open': 'Otevřít',
   'dialogs.error.fontDownload':
-    'Čínské/japonské písmo se nepodařilo načíst. Úprava nebyla použita. Připojte se k internetu a zkuste to znovu.',
+    'Nepodařilo se načíst písmo potřebné pro tento text. Úprava nebyla použita. Připojte se k internetu a zkuste to znovu.',
   'dialogs.error.fontCoverage': 'Písmo neobsahuje všechny tyto znaky. Úprava nebyla použita.',
   'dialogs.error.title': 'Něco se nepovedlo',
   'dialogs.error.invalidFile': '„{name}“ není platný soubor PDF.',

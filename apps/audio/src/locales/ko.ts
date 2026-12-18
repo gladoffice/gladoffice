@@ -170,7 +170,7 @@ export default {
   scRedo: '다시 실행',
   searchCommands: '명령 검색',
   regions: '상단 표시줄과 편집기 사이에서 포커스 이동',
-  recordingBusy: 'Recording…',
-  mp3TooLong: 'This sound is too long to save as MP3. Save it as FLAC or WAV.',
-  tooLongToOpen: '{name} is too long to open in memory.',
+  recordingBusy: '녹음 중…',
+  mp3TooLong: '이 오디오는 너무 길어서 MP3로 저장할 수 없습니다. FLAC 또는 WAV로 저장하세요.',
+  tooLongToOpen: '오디오 길이가 너무 길어 {name} 파일을 메모리에 불러올 수 없습니다.',
 } satisfies Record<keyof typeof en, string>

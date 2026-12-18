@@ -535,7 +535,7 @@ export const es = {
     'Este libro se combinó en git. Revisa estas filas y fórmulas: {cells}. Al guardar el libro, se marcan como revisadas.',
   appGladsheetReviewMore: '{cells} y {n} más',
   appGladsheetLasting:
-    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
+    'Estas celdas hacen referencia a una hoja o a un archivo que no está en el libro: {cells}. Seguirán en la lista hasta que se corrija la referencia, incluso si guardas el libro.',
   appPageSetupNeedsFile:
     'Abre primero un archivo XLSX — la configuración de página se guarda en el archivo.',
   appPageSetupRecorded: '{note} — guarda con ⌘S.',

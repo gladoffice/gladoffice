@@ -22,7 +22,7 @@ export default {
   ocrCopied: 'Skopiowano',
   ocrAddLayers: 'Dodaj jako warstwy tekstowe',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    'Liczba warstw tekstowych: {count}. Potrzeba na nie {mb} MB, a limit to {limit} MB. Zaznacz mniej wierszy i ponownie rozpoznaj tekst albo go skopiuj.',
   smartFill: 'Inteligentne',
   aiFillHint:
     'Usuń obiekt lub drobną niedoskonałość obrazu za pomocą modelu AI. Przy pierwszym użyciu model zostanie pobrany (około 14 MB).',

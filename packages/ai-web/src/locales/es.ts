@@ -214,17 +214,19 @@ export default {
     'La opción «Trabajar totalmente sin conexión» está activada en Configuración, así que no se ha enviado nada. Desactívala para usar este proveedor.',
   acpProblem_offline:
     'La opción «Trabajar totalmente sin conexión» está activada en Configuración, así que los agentes locales no se inician. Desactívala para usar uno.',
-  encryptKey: 'Encrypt the API key with a passphrase',
+  encryptKey: 'Cifrar la clave de API con una frase de contraseña',
   encryptKeyNote:
-    'The key is stored encrypted, and the app asks for the passphrase once per page, before the first request. A forgotten passphrase cannot be recovered: forget the key and enter it again.',
-  passphrase: 'Passphrase',
-  passphraseConfirm: 'Confirm passphrase',
-  passphraseKeep: 'Leave empty to keep the current passphrase',
-  error_passphrase: 'Enter the same passphrase in both fields.',
-  error_locked: 'The key is still locked. Enter its passphrase to change these settings.',
-  unlockTitle: 'Unlock the API key',
-  unlockText: 'Enter the passphrase that encrypts your API key in this browser.',
-  unlockWrong: 'The passphrase is wrong.',
-  unlockButton: 'Unlock',
-  unlockCancel: 'Cancel',
+    'La clave se guarda cifrada y la aplicación pide la frase de contraseña una vez por página, antes de la primera solicitud. Si olvidas la frase, no podrás recuperarla: selecciona «Olvidar clave» e introduce la clave de nuevo.',
+  passphrase: 'Frase de contraseña',
+  passphraseConfirm: 'Confirmar frase de contraseña',
+  passphraseKeep: 'Deja el campo vacío para conservar la frase de contraseña actual',
+  error_passphrase: 'Introduce la misma frase de contraseña en ambos campos.',
+  error_locked:
+    'La clave sigue bloqueada. Introduce su frase de contraseña para cambiar estos ajustes.',
+  unlockTitle: 'Desbloquear la clave de API',
+  unlockText:
+    'Introduce la frase de contraseña con la que se cifró tu clave de API en este navegador.',
+  unlockWrong: 'La frase de contraseña es incorrecta.',
+  unlockButton: 'Desbloquear',
+  unlockCancel: 'Cancelar',
 } satisfies AiPanelStrings

@@ -796,5 +796,6 @@ export default {
   'code.discard': 'Отменить изменения',
   'code.notApplied': 'Не применено',
   'code.error': 'Ничего не изменилось: {error}',
-  'code.loadFailed': 'The code editor could not be loaded. Reload the page to try again.',
+  'code.loadFailed':
+    'Не удалось загрузить редактор кода. Чтобы повторить попытку, обновите страницу.',
 } satisfies Record<EnglishKey, string>

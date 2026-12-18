@@ -6,7 +6,7 @@ export default {
   placeholder: '搜索命令',
   results: '命令',
   noResults: '没有结果',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount: '{count, plural, other {#个结果}}',
   shortcut: '快捷键：{key}',
   contextMenu: '在右键菜单中',
   unavailable: '此处暂不可用',

@@ -537,7 +537,7 @@ export const pt = {
   appDocsChangedWhileSaving: 'O documento foi alterado durante o salvamento. Salve novamente.',
   appDocsSaveNotReady: 'O documento ainda não está pronto para ser salvo.',
   appDocsCellControlMoved:
-    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
+    'Essa alteração em uma célula da tabela removeria o controle de conteúdo que ela contém. Por isso, o documento não foi salvo. Desfaça a alteração e salve novamente.',
   appDocsFieldLost:
     'O documento não foi salvo porque um campo seria perdido (uma data, um número de página, uma referência cruzada ou um campo de formulário). Desfaça a alteração ou salve uma cópia em outro formato.',
   appDocsFormatMismatch:

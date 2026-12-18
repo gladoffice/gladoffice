@@ -6,7 +6,8 @@ export default {
   placeholder: 'Hledat příkazy',
   results: 'Příkazy',
   noResults: 'Žádné výsledky',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount:
+    '{count, plural, one {# výsledek} few {# výsledky} many {# výsledku} other {# výsledků}}',
   shortcut: 'Zkratka: {key}',
   contextMenu: 'V místní nabídce po kliknutí pravým tlačítkem',
   unavailable: 'Zde nyní není k dispozici',

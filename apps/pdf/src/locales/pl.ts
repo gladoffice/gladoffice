@@ -215,7 +215,7 @@ export default {
   'dialogs.password.label': 'Hasło',
   'dialogs.password.open': 'Otwórz',
   'dialogs.error.fontDownload':
-    'Nie można załadować czcionki chińskiej/japońskiej. Zmiana nie została zastosowana. Połącz się z internetem i spróbuj ponownie.',
+    'Nie udało się załadować czcionki potrzebnej do tego tekstu. Zmiana nie została zastosowana. Połącz się z internetem i spróbuj ponownie.',
   'dialogs.error.fontCoverage':
     'Czcionka nie zawiera wszystkich tych znaków. Zmiana nie została zastosowana.',
   'dialogs.error.title': 'Coś poszło nie tak',

@@ -521,7 +521,7 @@ export const he = {
   appDocsChangedWhileSaving: 'המסמך השתנה במהלך השמירה. שמור שוב.',
   appDocsSaveNotReady: 'המסמך עדיין לא מוכן לשמירה.',
   appDocsCellControlMoved:
-    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
+    'השינוי הזה בתא הטבלה יגרום לאובדן פקד התוכן שבתא, ולכן המסמך לא נשמר. יש לבטל את השינוי ולשמור שוב.',
   appDocsFieldLost:
     'המסמך לא נשמר כי השמירה הייתה גורמת לאובדן שדה, למשל תאריך, מספר עמוד, הפניה מקושרת או שדה טופס. יש לבטל את השינוי או לשמור עותק בפורמט אחר.',
   appDocsFormatMismatch: 'שם הקובץ מציין {format}, אך התוכן שלו בתבנית Word אחרת.',

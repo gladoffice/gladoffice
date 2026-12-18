@@ -211,7 +211,7 @@ export default {
   'dialogs.password.wrong': '密码不正确，请重试。',
   'dialogs.password.label': '密码',
   'dialogs.password.open': '打开',
-  'dialogs.error.fontDownload': '无法加载中文／日文字体，此次编辑未应用。请连接网络后重试。',
+  'dialogs.error.fontDownload': '无法加载这段文字所需的字体，此次编辑未应用。请连接网络后重试。',
   'dialogs.error.fontCoverage': '字体不支持输入的部分字符，此次编辑未应用。',
   'dialogs.error.title': '出了点问题',
   'dialogs.error.invalidFile': '“{name}”不是有效的PDF文件。',

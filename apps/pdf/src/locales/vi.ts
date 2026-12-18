@@ -213,7 +213,7 @@ export default {
   'dialogs.password.label': 'Mật khẩu',
   'dialogs.password.open': 'Mở',
   'dialogs.error.fontDownload':
-    'Không thể tải phông chữ Trung/Nhật. Chỉnh sửa chưa được áp dụng. Hãy kết nối Internet và thử lại.',
+    'Không tải được phông chữ cần cho văn bản này. Chỉnh sửa chưa được áp dụng. Hãy kết nối Internet rồi thử lại.',
   'dialogs.error.fontCoverage':
     'Phông chữ không hỗ trợ hết các ký tự này. Chỉnh sửa chưa được áp dụng.',
   'dialogs.error.title': 'Đã xảy ra lỗi',

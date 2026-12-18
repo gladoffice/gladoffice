@@ -89,7 +89,7 @@ export default {
   diffUnchanged: 'Linhas sem alteração: {count}',
   diffClose: 'Fechar',
   diskReadFailed: 'Não foi possível ler o arquivo em disco: {error}',
-  versionReadFailed: 'Could not read this version: {error}',
+  versionReadFailed: 'Não foi possível ler esta versão: {error}',
   aiComparedDisk: 'Texto comparado com o arquivo em disco',
   aiNoDiskFile: 'Nenhum arquivo em disco para comparar',
 } satisfies CodeStrings

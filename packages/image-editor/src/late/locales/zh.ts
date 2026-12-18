@@ -22,7 +22,7 @@ export default {
   ocrCopied: '已复制',
   ocrAddLayers: '添加为文字图层',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    '添加{count}个文字图层需要{mb} MB，超出{limit} MB的限制。请少选几行再识别，或复制文字。',
   smartFill: '智能',
   aiFillHint: '用AI模型去除物体或瑕疵。首次使用时会下载模型（约14 MB）。',
   aiFillHintInApp: '用AI模型去除物体或瑕疵。',

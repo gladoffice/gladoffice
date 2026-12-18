@@ -6,7 +6,7 @@ export default {
   placeholder: 'Befehle suchen',
   results: 'Befehle',
   noResults: 'Keine Ergebnisse',
-  resultCount: '{count, plural, one {# result} other {# results}}',
+  resultCount: '{count, plural, one {# Ergebnis} other {# Ergebnisse}}',
   shortcut: 'Tastenkürzel: {key}',
   contextMenu: 'Im Rechtsklickmenü',
   unavailable: 'Hier gerade nicht verfügbar',

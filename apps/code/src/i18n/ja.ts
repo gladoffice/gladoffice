@@ -88,7 +88,7 @@ export default {
   diffUnchanged: '変更のない行：{count}行',
   diffClose: '閉じる',
   diskReadFailed: 'ディスク上のファイルを読み取れませんでした：{error}',
-  versionReadFailed: 'Could not read this version: {error}',
+  versionReadFailed: 'このバージョンを読み取れませんでした：{error}',
   aiComparedDisk: 'ディスク上のファイルと比較しました',
   aiNoDiskFile: '比較できるファイルがディスク上にありません',
 } satisfies CodeStrings

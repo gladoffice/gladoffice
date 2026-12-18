@@ -1566,7 +1566,7 @@ export default {
   'Opening slide {n} of {count}…': 'Dia {n} van {count} wordt geopend…',
   'The presentation conversion was cancelled.': 'De presentatieconversie is geannuleerd.',
   'The presentation converter did not return a usable {format} file.':
-    'The presentation converter did not return a usable {format} file.',
+    'De presentatieconverter heeft geen bruikbaar {format}-bestand opgeleverd.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Voor het openen van .ppt- en .odp-bestanden is de documentconverter nodig, die hier niet beschikbaar is.',
   'Apply to every slide': 'Toepassen op alle dia’s',

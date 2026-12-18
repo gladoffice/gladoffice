@@ -29,7 +29,7 @@ export default {
   upscaleSizes: '{before} → {after}',
   upscalePixels: '{width}×{height}px',
   upscaleTooLarge: '大きすぎます: 1辺につき最大{max}px',
-  upscaleTooLargeArea: 'Too large: at most {max} px a side and {megapixels} megapixels',
+  upscaleTooLargeArea: '大きすぎます：1辺につき最大{max}px、全体で最大{megapixels}メガピクセルです',
   upscaleHelp: 'エッジやテクスチャーをくっきりさせますが、画像にないディテールは復元できません。',
   upscaleBefore: '変更前',
   upscaleAfter: '変更後',

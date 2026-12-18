@@ -214,7 +214,7 @@ export default {
   'dialogs.password.label': '암호',
   'dialogs.password.open': '열기',
   'dialogs.error.fontDownload':
-    '중국어/일본어 글꼴을 로드할 수 없습니다. 편집이 적용되지 않았습니다. 인터넷에 연결한 후 다시 시도하세요.',
+    '이 텍스트에 필요한 글꼴을 불러올 수 없습니다. 편집이 적용되지 않았습니다. 인터넷에 연결한 후 다시 시도하세요.',
   'dialogs.error.fontCoverage':
     '이 글꼴은 해당 문자를 모두 지원하지 않습니다. 편집이 적용되지 않았습니다.',
   'dialogs.error.title': '문제가 발생했습니다',

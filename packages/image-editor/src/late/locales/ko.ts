@@ -22,7 +22,7 @@ export default {
   ocrCopied: '복사됨',
   ocrAddLayers: '텍스트 레이어로 추가',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    '텍스트 레이어 {count}개에 {mb} MB가 필요해 한도인 {limit} MB를 초과합니다. 선택한 줄 수를 줄이고 다시 인식하거나 텍스트를 복사하세요.',
   smartFill: '스마트',
   aiFillHint: 'AI 모델로 물체나 잡티를 제거합니다. 처음 사용할 때 모델(약 14 MB)을 다운로드합니다.',
   aiFillHintInApp: 'AI 모델로 물체나 잡티를 제거합니다.',

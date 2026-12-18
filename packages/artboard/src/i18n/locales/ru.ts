@@ -1563,7 +1563,7 @@ export default {
   'Opening slide {n} of {count}…': 'Открытие слайда {n} из {count}…',
   'The presentation conversion was cancelled.': 'Преобразование презентации отменено.',
   'The presentation converter did not return a usable {format} file.':
-    'The presentation converter did not return a usable {format} file.',
+    'Конвертер презентаций не вернул файл в формате {format}, который можно использовать.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Для открытия файлов .ppt и .odp нужен офисный конвертер, который здесь недоступен.',
   'Apply to every slide': 'Применить ко всем слайдам',

@@ -517,7 +517,7 @@ export const ru = {
     'Эта книга получена в результате слияния в git. Проверьте следующие строки и формулы: {cells}. При сохранении книги они будут отмечены как проверенные.',
   appGladsheetReviewMore: '{cells} и ещё {n}',
   appGladsheetLasting:
-    'These refer to a sheet or file the workbook does not have: {cells}. They stay listed until the reference is fixed; saving does not clear them.',
+    'Эти ячейки ссылаются на лист или файл, которого нет в книге: {cells}. Они останутся в списке, пока вы не исправите ссылку. При сохранении книги список не очищается.',
   appPageSetupNeedsFile: 'Сначала откройте файл XLSX — параметры страницы сохраняются в файл.',
   appPageSetupRecorded: '{note} — сохраните с помощью ⌘S.',
   appOrientationPortrait: 'Ориентация: книжная',

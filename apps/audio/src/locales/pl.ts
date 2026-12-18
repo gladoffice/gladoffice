@@ -173,7 +173,7 @@ export default {
   scRedo: 'Ponów',
   searchCommands: 'Szukaj poleceń',
   regions: 'Przełącz się między górnym paskiem a edytorem',
-  recordingBusy: 'Recording…',
-  mp3TooLong: 'This sound is too long to save as MP3. Save it as FLAC or WAV.',
-  tooLongToOpen: '{name} is too long to open in memory.',
+  recordingBusy: 'Nagrywanie…',
+  mp3TooLong: 'To nagranie jest zbyt długie, aby zapisać je jako MP3. Zapisz je jako FLAC lub WAV.',
+  tooLongToOpen: 'Plik {name} jest zbyt długi, aby otworzyć go w pamięci.',
 } satisfies Record<keyof typeof en, string>

@@ -174,7 +174,7 @@ export default {
   scRedo: 'Rehacer',
   searchCommands: 'Buscar comandos',
   regions: 'Cambiar el foco entre la barra superior y el editor',
-  recordingBusy: 'Recording…',
-  mp3TooLong: 'This sound is too long to save as MP3. Save it as FLAC or WAV.',
-  tooLongToOpen: '{name} is too long to open in memory.',
+  recordingBusy: 'Grabando…',
+  mp3TooLong: 'Este audio es demasiado largo para guardarlo como MP3. Guárdalo como FLAC o WAV.',
+  tooLongToOpen: 'El archivo {name} es demasiado largo para abrirlo en memoria.',
 } satisfies Record<keyof typeof en, string>

@@ -1561,7 +1561,7 @@ export default {
   'Opening slide {n} of {count}…': 'Otevírá se snímek {n} z {count}…',
   'The presentation conversion was cancelled.': 'Převod prezentace byl zrušen.',
   'The presentation converter did not return a usable {format} file.':
-    'The presentation converter did not return a usable {format} file.',
+    'Převodník prezentací nevrátil použitelný soubor ve formátu {format}.',
   'Opening .ppt and .odp files needs the office converter, which is not available here.':
     'Otevření souborů .ppt a .odp vyžaduje převodník dokumentů, který zde není k dispozici.',
   'Apply to every slide': 'Použít na všechny snímky',

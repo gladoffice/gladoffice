@@ -23,7 +23,7 @@ export default {
   ocrCopied: 'Kopiert',
   ocrAddLayers: 'Als Textebenen hinzufügen',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    'Anzahl der Textebenen: {count}. Dafür wären {mb} MB nötig, mehr als das Limit von {limit} MB. Wählen Sie weniger Zeilen und starten Sie die Texterkennung erneut oder kopieren Sie den Text.',
   smartFill: 'Intelligent',
   aiFillHint:
     'Entfernt Objekte oder Bildfehler mit einem KI-Modell. Beim ersten Einsatz wird das Modell heruntergeladen (ca. 14 MB).',

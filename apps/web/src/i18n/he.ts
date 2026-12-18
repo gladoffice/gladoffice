@@ -476,7 +476,7 @@ export default {
   renameSavesAnew:
     'השם שונה ל-{name}. דפדפן זה אינו יכול לשנות את שם הקובץ בדיסק: השמירה הבאה תכתוב קובץ חדש בשם זה ותשאיר את הישן כפי שהוא.',
   renameSavesAnewDesktop:
-    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
+    'השם שונה ל־{name}. שם הקובץ בדיסק לא השתנה. בשמירה הבאה ייכתב קובץ בשם החדש והקובץ הישן יישאר כפי שהוא.',
   duplicateFailed: 'לא ניתן לשכפל את {name}: {error}',
   searchTemplates: 'חיפוש תבניות',
   templateNotFound: 'הקישור הזה לא מוביל לתבנית. ייתכן שהתבנית הוסרה.',

@@ -22,7 +22,7 @@ export default {
   ocrCopied: 'تم النسخ',
   ocrAddLayers: 'إضافة كطبقات نصية',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    'سيبلغ عدد طبقات النص {count}، وستتطلب {mb} MB، وهو أكثر من الحد المسموح به ({limit} MB). حدّد أسطرًا أقل وأعد التعرّف على النص، أو انسخ النص.',
   smartFill: 'ذكي',
   aiFillHint:
     'أزل عنصرًا أو عيبًا في الصورة باستخدام نموذج ذكاء اصطناعي. يُنزّل النموذج عند أول استخدام (حوالي 14 MB).',

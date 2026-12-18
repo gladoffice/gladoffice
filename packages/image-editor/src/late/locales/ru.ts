@@ -22,7 +22,7 @@ export default {
   ocrCopied: 'Скопировано',
   ocrAddLayers: 'Добавить как текстовые слои',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    'Число текстовых слоёв: {count}. Для них потребуется {mb} MB памяти при допустимых {limit} MB. Выберите меньше строк и запустите распознавание ещё раз или скопируйте текст.',
   smartFill: 'Умная',
   aiFillHint:
     'Удалите объект или дефект с помощью модели ИИ. При первом использовании модель скачается (около 14 MB).',

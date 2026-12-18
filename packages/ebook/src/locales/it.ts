@@ -5,7 +5,7 @@ export default {
   protectedBook: 'Questo libro è protetto (DRM) e non può essere aperto',
   kfxBook: 'I libri KFX non sono supportati',
   unreadableBook: 'Impossibile leggere questo libro',
-  tooLargeBook: 'This book is too large to open',
+  tooLargeBook: 'Il libro è troppo grande per essere aperto',
   previousPage: 'Pagina precedente',
   nextPage: 'Pagina successiva',
   progress: 'Avanzamento della lettura',

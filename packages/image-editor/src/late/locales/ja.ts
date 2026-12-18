@@ -22,7 +22,7 @@ export default {
   ocrCopied: 'コピーしました',
   ocrAddLayers: 'テキストレイヤーとして追加',
   ocrTooManyLayers:
-    '{count} text layers would take {mb} MB, more than {limit} MB. Select fewer lines and recognize again, or copy the text.',
+    'テキストレイヤー{count}枚には{mb} MBが必要で、上限の{limit} MBを超えます。選択する行を減らしてもう一度認識するか、テキストをコピーしてください。',
   smartFill: 'スマート',
   aiFillHint:
     'AIモデルで不要な物や汚れを取り除きます。初回利用時にモデルをダウンロードします（約14 MB）。',

@@ -494,7 +494,7 @@ export default {
   renameSavesAnew:
     'Renomeado para {name}. Este navegador não consegue renomear o arquivo no disco: o próximo Salvar grava um novo arquivo com este nome e mantém o antigo como está.',
   renameSavesAnewDesktop:
-    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
+    'Renomeado para {name}. O arquivo no disco mantém o nome anterior: ao salvar novamente, será criado um arquivo com o novo nome, sem alterar o antigo.',
   duplicateFailed: 'Não foi possível duplicar {name}: {error}',
   searchTemplates: 'Buscar modelos',
   templateNotFound: 'Este link não leva a nenhum modelo. O modelo pode ter sido removido.',

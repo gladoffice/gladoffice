@@ -489,7 +489,7 @@ export default {
   renameSavesAnew:
     'Zmieniono nazwę na {name}. Ta przeglądarka nie może zmienić nazwy pliku na dysku: następny zapis utworzy nowy plik o tej nazwie, a stary pozostawi bez zmian.',
   renameSavesAnewDesktop:
-    'Renamed to {name}. The file on disk keeps its old name: the next Save writes a new file with this name and leaves the old one as it is.',
+    'Zmieniono nazwę na {name}. Plik na dysku zachowuje starą nazwę. Przy następnym zapisie powstanie plik pod nową nazwą, a stary pozostanie bez zmian.',
   duplicateFailed: 'Nie udało się zduplikować {name}: {error}',
   searchTemplates: 'Szukaj szablonów',
   templateNotFound: 'Ten link nie prowadzi do żadnego szablonu. Szablon mógł zostać usunięty.',

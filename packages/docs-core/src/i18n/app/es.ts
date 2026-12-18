@@ -540,7 +540,7 @@ export const es = {
   appDocsChangedWhileSaving: 'El documento cambió mientras se guardaba. Vuelve a guardarlo.',
   appDocsSaveNotReady: 'El documento aún no está listo para guardarse.',
   appDocsCellControlMoved:
-    'This change to a table cell that holds a content control would lose the control, so the document was not saved. Undo the change and save again.',
+    'Este cambio en una celda de la tabla eliminaría el control de contenido que contiene, por lo que el documento no se guardó. Deshaz el cambio y vuelve a guardar.',
   appDocsFieldLost:
     'No se ha guardado el documento porque se perdería uno de sus campos (una fecha, un número de página, una referencia cruzada o un campo de formulario). Deshaz el cambio o guarda una copia en otro formato.',
   appDocsFormatMismatch:

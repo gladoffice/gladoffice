@@ -214,7 +214,7 @@ export default {
   'dialogs.password.label': 'Wachtwoord',
   'dialogs.password.open': 'Openen',
   'dialogs.error.fontDownload':
-    'Het Chinese/Japanse lettertype kan niet worden geladen. De bewerking is niet toegepast. Maak verbinding met internet en probeer het opnieuw.',
+    'Een lettertype dat nodig is voor deze tekst kon niet worden geladen. De bewerking is niet toegepast. Maak verbinding met internet en probeer het opnieuw.',
   'dialogs.error.fontCoverage':
     'Het lettertype bevat niet al deze tekens. De bewerking is niet toegepast.',
   'dialogs.error.title': 'Er is iets misgegaan',
