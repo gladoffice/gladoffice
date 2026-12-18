@@ -47,13 +47,14 @@ a short DNS gap does no harm.
    destination.
 2. Create the rule `contact@gladoffice.com` → your address.
 3. Send a test mail.
-4. Tell the coordinator. `SECURITY.md` then names `contact@gladoffice.com` (TODO, Alpha).
+4. `README.md` names `contact@gladoffice.com` for questions: check the test mail arrives
+   before the first release. Security reports go through GitHub's private report form
+   (`SECURITY.md`; owner decision, 2026-12-11).
 
 ## 4. GitHub repository and first push
 
-These are the separate TODO items: create the empty repository `gladoffice/gladoffice`, then
-the first push (the step still to run is in `../keep/push-day/RUNBOOK.md`, outside the repository).
-The desktop release assets and the secrets below need the repository.
+The repository `gladoffice/gladoffice` exists and has been public since its first push
+(2026-12-19). The desktop release assets and the secrets below need it.
 
 - Create a Cloudflare API token for deploys, scoped to the new account only: Workers Scripts
   Edit, Pages Edit, Account Settings Read, and for the zone `gladoffice.com` Workers Routes

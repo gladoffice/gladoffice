@@ -110,13 +110,15 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
     editors' UI. Template text stays in English, French and Chinese. The language menu opens on
     hover or tap. Switching is live, without a reload.
 11. Fonts and OCR data are self-hosted. There are no third-party requests.
-12. Packaging: web and PWA first; Alpha ships the web app only. The Electron desktop comes as
-    an Alpha update: Windows NSIS (and MSIX for the Store), macOS `dmg` once signed, Linux
-    `deb` and AppImage. The `rpm` and a Flatpak come in Beta.
+12. Packaging: web and PWA first; the first Alpha release is the web app only. The Electron
+    desktop comes as Alpha updates, Linux first (`deb` and AppImage), then Windows NSIS (and
+    MSIX for the Store) and macOS `dmg` once signed (owner decisions, 2026-12-14). The `rpm`
+    and a Flatpak come in Beta.
 13. Spec-driven and test-driven work. KISS. Reuse code and delete what is not needed.
-14. Testing runs on this Linux machine now. The macOS and Windows CI jobs are prepared
-    but have not been run yet.
-15. Commit freely but never push. The remote `gladoffice/gladoffice` does not exist yet.
+14. Testing ran on one Linux machine until the first push; the GitHub CI jobs, macOS and
+    Windows included, start running with it.
+15. Commit freely but never push: the owner pushes. The repository `gladoffice/gladoffice` has
+    been public since its first push (2026-12-19).
 
 ### Decided by the user (2026-10-12 to 2026-10-25)
 

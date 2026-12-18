@@ -102,7 +102,8 @@ policy URL and a "Notes for certification":
   install prompt and grants it there (Firefox 127 and later). If a user revokes it later,
   the popup lists no connected tabs.
 - **Source code:** the scripts are bundled, so upload the source as AMO asks: a zip of
-  the repository at the release commit (or the GitHub link once public).
+  the repository at the release commit, or the link to that commit on GitHub
+  (`https://github.com/gladoffice/gladoffice/tree/<commit>`).
 - **Build instructions for reviewers:**
 
   > Requirements: Bun 1.4 or later (https://bun.sh) and Node.js 22.12 or later, on Linux,

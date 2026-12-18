@@ -714,7 +714,8 @@ the runs, and a median under 95 fails the check` (`tools/tests/lighthouse-pages.
 nothing else` (`tools/ci/tests/test-shard.test.mjs`), `only the per-push E2E build builds sparse`
   (`tools/tests/check-web-build.test.mjs`), `fetches one group alone, and a tidied cache
 keeps only its packs` (`tools/tests/packs.test.mjs`).
-- **Status:** these jobs have never run, because the GitHub remote does not exist yet. The
+- **Status:** these jobs could not run before the repository's first push (2026-12-19);
+  their first runs are checked from then on (`TODO.md`, "After the first push"). The
   workflows pass `actionlint` 1.7.7 with ShellCheck 0.10.0 (2026-11-22).
 
 ## Budgets

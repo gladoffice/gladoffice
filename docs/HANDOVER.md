@@ -2,7 +2,7 @@
 
 # GladOffice: handover
 
-Updated 2026-10-11; section 1.1 added 2026-10-25. Read this file, then `AGENTS.md`, `docs/spec/README.md` and
+Updated 2026-10-11; section 1.1 added 2026-10-25, section 1.3 on 2026-12-19. Read this file, then `AGENTS.md`, `docs/spec/README.md` and
 `TODO.md` (open work and owner decisions). This file holds what the code cannot tell
 you: the state, the owner's decisions and the reasons behind the larger subsystems.
 
@@ -17,7 +17,9 @@ the React web app before the re-shell is the tag `legacy-web-v0`.
 GladOffice is a static, serverless, account-free office suite that runs in the browser:
 a Svelte 5 shell (`apps/web`) with Docs, Sheets, Slides, PDF, Design, Website & App and
 Code & Text editors. Work lands on `next`; `main` is fast-forwarded to it after every
-update. Nothing has been pushed or deployed.
+update. The repository has been public at <https://github.com/gladoffice/gladoffice> since
+its first push on 2026-12-19, and the Alpha web app is live at <https://gladoffice.com>
+(section 1.3). The table and the paragraph below it are the state of 2026-10-11.
 
 | Phase | Scope                                                               | State                                                                          |
 | ----- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -40,7 +42,8 @@ carry the numbers for each later change.
 Context that `TODO.md` no longer spells out (its old detailed ledger is in the tag
 `archive/ledger-20261025`):
 
-- **Launch scope.** The Alpha release is the web app and PWA only. Since 2026-10-11 it gained a
+- **Launch scope.** The first Alpha release is the web app and PWA (section 1.3 for the
+  desktop order). Since 2026-10-11 it gained a
   Music editor (`apps/music`, `packages/music-core`, `packages/music-library`), slide
   sounds, a motion engine with auto-animate, responsive websites and apps, a Svelte PDF
   editor, the browser bridge and extension, a style engine (`packages/stylepick`) and
@@ -54,10 +57,8 @@ Context that `TODO.md` no longer spells out (its old detailed ledger is in the t
 - **Releasing.** The owner's runbook from the release commit to the published release is
   [`docs/RELEASE.md`](RELEASE.md): the release suites are started by hand, early, and the
   tag, the release and the deploy only look up their green run (`docs/testing/ci.md`).
-- **First push.** The plan, the owner decisions and the full drop list are in the
-  `TODO.md` item "First push"; the runbook and the filters of the 2026-11-07 rehearsal
-  were removed in the 2026-11-25 cleanup; the step still to run is in `../keep/push-day/RUNBOOK.md`
-  (expected result: about 600 MiB).
+- **First push.** Done on 2026-12-19, from a rewritten history (section 1.3); the plan,
+  the owner decisions and the drop list are in the `TODO.md` item "First push".
 - **Templates.** Dot, the outside producer, has about 1,120 templates left; the launch
   does not wait for them. Codex template bursts wait for the Codex quota. Handoff and
   import material lives outside the repository in `../dot-handoff-*`, `../dot-import`,
@@ -83,13 +84,29 @@ Context that `TODO.md` no longer spells out (its old detailed ledger is in the t
 - Alpha settings: 3D off (`GLADOFFICE_FEATURE_3D` unset), SVG on, Video on with a "Preview"
   label on its Home card. The dev preview on port 4180 builds `next` with every switch on.
 
+### 1.3 Public Alpha (2026-12-19)
+
+- **Public repository.** <https://github.com/gladoffice/gladoffice> went public with its
+  first push on 2026-12-19, from the rewritten history (internal names, authors and the
+  own-code licence pass; `TODO.md`, "First push"). Commit ids before that rewrite do not
+  match the public ones.
+- **First release.** `v1.0.0-alpha.1` is the web app and PWA at <https://gladoffice.com>,
+  with the style site, `/help` and `/docs`, and the `gladoffice` CLI and MCP server
+  (`packages/cli`). Releasing: [`docs/RELEASE.md`](RELEASE.md).
+- **Desktop order** (owner decisions, 2026-12-14; `TODO.md`, "Desktop release in the
+  owner's order"): the web app first; the Linux desktop (`.deb` and AppImage) next; Windows
+  and macOS once their code signing and CI are ready. The browser extension is not in the
+  stores yet.
+- **After the push:** the first CI runs on GitHub (macOS and Windows included) and the
+  other "after the first push" lines are in `TODO.md`.
+
 ## 2. Owner decisions
 
 The full list is in `docs/spec/README.md` → "Decided by the user". The ones that
 shape daily work:
 
-- **Web first** (2026-10-10). The goal is the static web app. The desktop app is on
-  hold; when it resumes it keeps the same WebAssembly engines (§3.7).
+- **Web first** (2026-10-10). The goal is the static web app. The desktop app follows it
+  (§1.3) and keeps the same WebAssembly engines (§3.7).
 - **Engines stay upstream.** GenOffice's format engines keep their paths and stay
   close to upstream so fixes can be cherry-picked (`AGENTS.md` lists them).
 - **Svelte 5 everywhere.** React remains only in the Sheets controller (`App.tsx`), its grid overlays and the selection Ask, and in Univer's own UI.
