@@ -22,6 +22,7 @@ import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import {
   ModelError,
+  dataBytes,
   type GltfJson,
   gltfJson,
   inlineAsGlb,
@@ -162,12 +163,17 @@ async function loadGltf(
   // without its buffers there is no geometry: say which files the model needs
   if (json.buffers?.some((b) => b.uri && !inside(b.uri))) throw new ModelError('outside', outside)
   const missing: string[] = []
+  const blobs: string[] = []
   const manager = new LoadingManager()
-  // every URL the loader would still request: only data: and blob: parts pass
+  // every URL the loader would still request: only data: and blob: parts pass, and a data:
+  // one is read through a blob: URL, since the web CSP keeps data: out of connect-src
   manager.setURLModifier((url) => {
-    if (inside(url)) return url
-    if (!missing.includes(url)) missing.push(url)
-    return BLANK
+    if (/^blob:/i.test(url)) return url
+    if (!inside(url) && !missing.includes(url)) missing.push(url)
+    const data = (inside(url) && dataBytes(url)) || dataBytes(BLANK)!
+    const blob = URL.createObjectURL(new Blob([data.bytes as BlobPart], { type: data.type }))
+    blobs.push(blob)
+    return blob
   })
   const loader = new GLTFLoader(manager).register(readPictures)
   const { renderer } = options
@@ -193,5 +199,6 @@ async function loadGltf(
     throw new ModelError('unreadable')
   } finally {
     dispose?.()
+    for (const blob of blobs) URL.revokeObjectURL(blob)
   }
 }

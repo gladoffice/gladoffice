@@ -4,6 +4,7 @@ import {
   AxesHelper,
   BoxGeometry,
   GridHelper,
+  Group,
   HemisphereLight,
   Mesh,
   MeshStandardMaterial,
@@ -13,6 +14,7 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import { ModelError, outsideFiles } from '../src/io/gltf'
+import { png2x2, texturedGlb } from './io-node-helpers'
 import { loadModel } from '../src/io/load'
 import { saveModel } from '../src/io/save'
 import { modelStats, triangles } from '../src/io/stats'
@@ -204,6 +206,28 @@ describe('3D model', () => {
     }
   })
 
+  test("a GLB's data: picture loads without fetching data: URLs", async () => {
+    vi.stubGlobal('createImageBitmap', async () => ({ width: 2, height: 2, close() {} }))
+    vi.stubGlobal('self', globalThis)
+    const real = globalThis.fetch
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+      if (url.startsWith('blob:')) return real(input, init)
+      return Promise.reject(new TypeError(`blocked by CSP: ${url.slice(0, 20)}`))
+    })
+    try {
+      const png = `data:image/png;base64,${Buffer.from(png2x2()).toString('base64')}`
+      const { object, missing } = await loadModel(texturedGlb(png), 'inline.glb')
+      expect(missing).toEqual([])
+      const mesh = object.children[0] as Mesh
+      expect((mesh.material as MeshStandardMaterial).map?.image).toMatchObject({ width: 2 })
+      expect(fetch).toHaveBeenCalled()
+      for (const [input] of fetch.mock.calls) expect(String(input)).toMatch(/^blob:/)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   test('an OBJ with no OBJ statement is unreadable', async () => {
     const noise = new Uint8Array([0x7d, 0x2e, 0xe8, 0x08, 0x0a, 0x9b, 0xf3, 0x75, 0x16, 0x73, 0x97])
     await expect(loadModel(noise, 'bad.obj')).rejects.toThrow(ModelError)
@@ -232,6 +256,24 @@ describe('3D model', () => {
       const again = await loadModel(await saveModel(object, format), `house.${format}`)
       expect(triangles(again.object)).toBe(3)
     }
+  })
+
+  test('OBJ and STL leave hidden objects out and write current places', async () => {
+    const shown = new Mesh(new BoxGeometry())
+    const hidden = new Mesh(new BoxGeometry())
+    hidden.visible = false
+    const group = new Group().add(shown, hidden)
+    group.updateMatrixWorld(true)
+    // moved after the last matrix update, as an edit in a tab that has not drawn since
+    shown.position.x = 10
+    const stl = new STLLoader().parse((await saveModel(group, 'stl')).slice().buffer)
+    expect(stl.getAttribute('position').count / 3).toBe(12)
+    stl.computeBoundingBox()
+    expect(stl.boundingBox!.min.x).toBeCloseTo(9.5)
+    const obj = new TextDecoder().decode(await saveModel(group, 'obj'))
+    expect(obj.match(/^f /gm)).toHaveLength(12)
+    expect(obj).toContain('v 10.5 ')
+    expect(group.children).toEqual([shown, hidden])
   })
 
   test('Save As with the wireframe on writes the model as loaded', async () => {

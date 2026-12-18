@@ -83,7 +83,7 @@ export function ktx2Pictures(json: GltfJson): string[] {
 }
 
 /** a data: URL's type and bytes; null when it cannot be read */
-function dataBytes(uri: string): { type: string; bytes: Uint8Array } | null {
+export function dataBytes(uri: string): { type: string; bytes: Uint8Array } | null {
   const match = /^data:([^,]*?)(;base64)?,(.*)$/is.exec(uri)
   if (!match) return null
   try {

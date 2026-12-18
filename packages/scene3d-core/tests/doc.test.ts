@@ -19,6 +19,7 @@ import { loadModel } from '../src/io/load'
 import { writeGlb } from '../src/io/save'
 import { triangles } from '../src/io/stats'
 import { gltfJson } from '../src/io/gltf'
+import { saveDoc } from '../src/doc/file'
 import {
   LIMITS,
   SceneDoc,
@@ -541,5 +542,31 @@ describe('the scene document', () => {
     expect((error as SceneOpError).index).toBe(1)
     expect((error as Error).message).toMatch(/5,000,007 triangles, over 5,000,000/)
     expect(state(doc)).toEqual(before)
+  })
+
+  test("a running save leaves the nodes' data and the ambient light in the scene", async () => {
+    const doc = SceneDoc.create()
+    await doc.apply([{ op: 'add', id: 'b', node: { kind: 'primitive', shape: 'box' } }])
+    // what a frame drawn or a click sees between the writer's awaits
+    const saving = saveDoc(doc)
+    expect(doc.node('b')!.userData.gd.id).toBe('b')
+    expect(doc.ambientLight.parent).toBe(doc.root)
+    const json = gltfJson(await saving) as unknown as {
+      nodes: { extras?: { gladoffice?: { id: string }; gd?: unknown } }[]
+    }
+    // the ambient light, a scene setting, is no node of the file
+    expect(json.nodes.map((n) => n.extras?.gladoffice?.id)).toEqual(['b'])
+    expect(json.nodes[0]!.extras?.gd).toBeUndefined()
+  })
+
+  test('undoing every kept step after more than 100 edits leaves the document dirty', async () => {
+    const doc = SceneDoc.create()
+    await doc.apply([{ op: 'add', id: 'b', node: { kind: 'primitive', shape: 'box' } }])
+    for (let i = 1; i <= LIMITS.undo; i++)
+      await doc.apply([{ op: 'transform', id: 'b', position: [i, 0, 0] }])
+    while (doc.undo());
+    // the first step was dropped and is still applied: the box is there
+    expect(doc.node('b')).toBeDefined()
+    expect(doc.dirty).toBe(true)
   })
 })

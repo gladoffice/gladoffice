@@ -47,23 +47,55 @@ export async function saveModel(object: Object3D, format: ModelFormat): Promise<
   if (format === 'glb') return asLoaded(object, () => writeGlb(object))
   if (format === 'obj') {
     const { OBJExporter } = await import('three/examples/jsm/exporters/OBJExporter.js')
-    return new TextEncoder().encode(await asLoaded(object, () => new OBJExporter().parse(object)))
+    const obj = await asLoaded(object, () =>
+      shownOnly(object, () => new OBJExporter().parse(object)),
+    )
+    return new TextEncoder().encode(obj)
   }
   const { STLExporter } = await import('three/examples/jsm/exporters/STLExporter.js')
-  const stl = await asLoaded(object, () => new STLExporter().parse(object, { binary: true }))
+  const stl = await asLoaded(object, () =>
+    shownOnly(object, () => new STLExporter().parse(object, { binary: true })),
+  )
   return new Uint8Array(stl.buffer, stl.byteOffset, stl.byteLength)
 }
 
-/** a GLB of `object`; `options` go to GLTFExporter (the document passes its own) */
+/**
+ * `write` with the hidden nodes taken out and the world matrices brought up to date: three's
+ * OBJ and STL writers ignore `visible` and read `matrixWorld` as it is (GLTFExporter skips
+ * hidden nodes itself). `write` is synchronous, so no frame sees the nodes gone.
+ */
+function shownOnly<T>(object: Object3D, write: () => T): T {
+  object.updateMatrixWorld(true)
+  const out: [Object3D, number, Object3D][] = []
+  // last child first, so each parent's indices stay valid while they are spliced out
+  const walk = (node: Object3D) => {
+    for (let i = node.children.length - 1; i >= 0; i--) {
+      const child = node.children[i]!
+      if (child.visible) walk(child)
+      else out.push([node, i, child])
+    }
+  }
+  walk(object)
+  for (const [parent, i] of out) parent.children.splice(i, 1)
+  try {
+    return write()
+  } finally {
+    for (const [parent, i, child] of out.reverse()) parent.children.splice(i, 0, child)
+  }
+}
+
+/** a GLB of `object`; `options` and `plugin` go to GLTFExporter (the document passes its own) */
 export async function writeGlb(
   object: Object3D | Object3D[],
   options: Record<string, unknown> = {},
+  plugin?: (writer: never) => { name: string },
 ): Promise<Uint8Array> {
   const { GLTFExporter } = await import('three/examples/jsm/exporters/GLTFExporter.js')
   const { writePictures } = await import('./pictures')
   // pictures with known bytes are written unchanged and the GLB is put together without
   // canvas or FileReader, so this runs in Node too (pictures.ts)
   const exporter = new GLTFExporter().register(writePictures as never)
+  if (plugin) exporter.register(plugin as never)
   const glb = await exporter.parseAsync(object, { ...options, binary: true })
   return new Uint8Array(glb as ArrayBuffer)
 }

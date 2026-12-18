@@ -298,7 +298,8 @@ doubleSided?, map? }`. It is a `MeshStandardMaterial` (glTF's metallic-roughness
 the base colour texture only.
 
 Limits: 10,000 nodes; 5,000,000 triangles in a document (the operation that would pass
-it is rejected); 100 undo steps. A model file is judged before three.js reads it
+it is rejected); 100 undo steps (undoing all of them after more edits leaves the scene
+changed, so dirty). A model file is judged before three.js reads it
 (`loadModel`, security review 2026-11-13): a glTF with more than 10,000 nodes (200,000
 nodes drawing one mesh hung), and an OBJ or ASCII STL with more than 1,000,000 triangles
 (three's text readers hold them as plain numbers first: 3 million took over 2 GB), are
@@ -312,7 +313,9 @@ three.js reads it`).
   and the scene carries `extras.gladoffice` with `{ format: "glad-scene3d", schema: 1,
 background, ambient, ambientColor, activeCamera }`. The optional `minor` is written
   above 0. A primitive or a recipe is written as its mesh, so
-  Blender and every other program read the file as plain geometry.
+  Blender and every other program read the file as plain geometry. The writer takes the
+  extras and leaves out the ambient light without touching the scene, so a frame drawn or
+  a click while a save runs sees the scene as it is.
 - `open()` reads through `./io`. In a scene with supported extras, a node with
   `extras.gladoffice` becomes that kind again,
   and its geometry is built from `shape`, `params` and `recipe`, not taken from the file,
@@ -416,6 +419,8 @@ Acceptance (`packages/scene3d-core/tests/doc*.test.ts`):
 - `a GLB without extras opens as model nodes, lights and cameras`
 - `an OBJ and an STL open as one model node`
 - `an operation that passes the triangle limit is rejected`
+- `undoing every kept step after more than 100 edits leaves the document dirty`
+- `a running save leaves the nodes' data and the ambient light in the scene`
 - `the viewer reads and saves through core as before` (`packages/viewer-model/tests/`, unchanged tests still pass)
 
 Acceptance (`packages/scene3d-core/tests/io-decoders.test.ts`; fixtures written by

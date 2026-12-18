@@ -155,6 +155,8 @@ export class SceneDoc {
   private readonly done: Step[] = []
   private readonly undone: Step[] = []
   private step = 0
+  /** the step under the oldest kept one: undoing everything kept lands here */
+  private base = 0
   private saved = 0
   private nextStep = 1
   private queue: Promise<unknown> = Promise.resolve()
@@ -341,7 +343,7 @@ export class SceneDoc {
     if (!step) return false
     for (const u of [...step.undos].reverse()) u.undo()
     this.undone.push(step)
-    this.step = this.done.at(-1)?.id ?? 0
+    this.step = this.done.at(-1)?.id ?? this.base
     this.emit(step)
     return true
   }
@@ -442,7 +444,7 @@ export class SceneDoc {
       animation: ran.some((r) => r.animation),
     }
     this.done.push(step)
-    if (this.done.length > LIMITS.undo) this.done.shift()
+    if (this.done.length > LIMITS.undo) this.base = this.done.shift()!.id
     this.undone.length = 0
     this.step = step.id
     this.emit(step)

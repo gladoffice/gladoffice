@@ -42,7 +42,7 @@ export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
   // clips go through GLTFExporter; the scene clip's own keys and every clip's settings
   // go in the scene's extras (docs/spec/scene3d.md, Phase 2: animation, Saving)
   const { animations, extras } = doc.animation.toFile()
-  const restore: [Object3D, Record<string, unknown>][] = [[root, root.userData]]
+  const written = new Map<Object3D, Record<string, unknown>>()
   root.traverse((o) => {
     const gd = dataOf(o)
     if (!gd) return
@@ -57,11 +57,10 @@ export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
       hidden: o.visible ? undefined : true,
       castShadow: gd.kind === 'light' && (o as Light).castShadow ? true : undefined,
     }
-    restore.push([o, o.userData])
     const { gd: _, ...rest } = o.userData
-    o.userData = { ...rest, gladoffice: data }
+    written.set(o, { ...rest, gladoffice: data })
   })
-  root.userData = {
+  written.set(root, {
     gladoffice: {
       format: SCENE_FORMAT,
       schema: SCENE_VERSION.schema,
@@ -69,16 +68,28 @@ export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
       ...doc.scene,
       ...extras,
     },
-  }
+  })
   // the ambient light is a scene setting; glTF has no ambient light
   const ambient = doc.ambientLight
-  ambient.removeFromParent()
-  try {
-    return await writeGlb(root, { trs: true, onlyVisible: false, animations })
-  } finally {
-    for (const [o, userData] of restore) o.userData = userData
-    root.add(ambient)
+  // the writer reads these in place of the scene's own: a frame drawn or a click between
+  // its awaits sees the scene as it is
+  const sceneParts = (writer: SceneWriter) => {
+    const serialize = writer.serializeUserData.bind(writer)
+    const processNode = writer.processNodeAsync.bind(writer)
+    writer.serializeUserData = (o, def) => {
+      const userData = written.get(o as Object3D)
+      serialize(userData ? { userData } : o, def)
+    }
+    writer.processNodeAsync = (o) => (o === ambient ? Promise.resolve(null) : processNode(o))
+    return { name: 'gladoffice_scene' }
   }
+  return writeGlb(root, { trs: true, onlyVisible: false, animations }, sceneParts as never)
+}
+
+/** the parts of three's GLTFWriter `saveDoc` replaces */
+interface SceneWriter {
+  serializeUserData(o: { userData: Record<string, unknown> }, def: object): void
+  processNodeAsync(o: Object3D): Promise<number | null>
 }
 
 export async function openInto(

@@ -877,7 +877,9 @@ model opens.
 - A self-contained glTF (its buffers, and perhaps pictures, inside it as `data:` URLs) is
   repacked as a GLB before three.js reads it (`inlineAsGlb` in
   `packages/scene3d-core/src/io/gltf.ts`): three.js would fetch those URLs, and the web CSP
-  keeps `data:` out of `connect-src`, which is not loosened for this.
+  keeps `data:` out of `connect-src`, which is not loosened for this. For the same reason
+  every `data:` URL the loader still asks for (a GLB's picture given as one, the blank
+  picture) is read through a `blob:` URL of its bytes.
 - Orbit, pan and zoom with mouse, touch and keys (arrows pan, with Shift, Ctrl or ⌘ they
   orbit, + and - zoom); Reset view; wireframe on and off; a neutral light rig; the grid
   (on) and axes (off) on and off; the model's size, triangles and vertices (distinct
@@ -886,7 +888,8 @@ model opens.
 - **Save As** GLB, OBJ and STL (three.js exporters, each loaded on its Save As). The
   model is written as loaded, with its own materials, whatever the view shows: the
   wireframe, grid, axes, light rig and helpers belong to the view and never reach a saved
-  file (a wireframe material would make the GLB exporter write lines).
+  file (a wireframe material would make the GLB exporter write lines). Hidden objects are
+  left out of every format, and OBJ and STL are written at the objects' current places.
 - Reading, saving, the statistics and the view live in `@gladoffice/scene3d-core`
   (`./io` and `./view`, [scene3d.md](scene3d.md)), shared with the 3D editor;
   `packages/viewer-model` keeps the viewer's interface and strings.
@@ -895,8 +898,10 @@ Format ids: `glb`, `obj`, `stl`.
 
 Acceptance (`packages/scene3d-core/tests/io.test.ts`): `an STL and an OBJ give their
 triangle counts`, `a glTF naming outside files reports them and fetches nothing`, `a
-self-contained glTF opens without fetching data: URLs`, `Save As STL reads back with the
-same triangles`, `Save As with the wireframe on writes the model as loaded`, and the
+self-contained glTF opens without fetching data: URLs`, `a GLB's data: picture loads
+without fetching data: URLs`, `Save As STL reads back with the same triangles`, `OBJ and
+STL leave hidden objects out and write current places`, `Save As with the wireframe on
+writes the model as loaded`, and the
 decoder tests of [scene3d.md](scene3d.md) (Saving and opening); (`packages/viewer-model/tests/`)
 `the viewer reads and saves through core as before`. E2E (`e2e/web/model.spec.ts`): `a GLB opens, orbits
 and saves as STL`.
