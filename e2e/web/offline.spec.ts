@@ -395,7 +395,8 @@ test("a first offline DOCX save finds the save worker's own lazy chunks in the o
 
 // docs/spec/docs-model3d.md, Laziness and budgets: the 3D passes of a .docx's open and save,
 // and the stale check of a shown 3D picture, are in Docs' offline copy; three.js is not, so a
-// stale poster stays as it is offline
+// stale poster stays as it is offline. The fixture is docs-core's own save of a picture made by
+// packages/docs-core/tests/model3d-helpers.ts (`pictureNode`, its tiny GLB), with a raster
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const model3dDocx = readFileSync(resolve(repoRoot, 'e2e/fixtures/docs/model3d-picture.docx'))
 for (const poster of ['drawn for its camera', 'stale'] as const) {
