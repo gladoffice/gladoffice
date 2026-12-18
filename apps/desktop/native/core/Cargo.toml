@@ -85,5 +85,6 @@ keyring = { version = "3", features = ["apple-native"] }
 keyring = { version = "3", features = ["windows-native"] }
 # ReplaceFileW for atomic saves that keep the replaced file's ACL (src/atomic_save.rs);
 # LibraryLoader for ONNX Runtime's DLL folder and the DirectML check (src/native/onnx.rs);
-# SetStdHandle and a kill-on-close job for the spreadsheet engines (src/native/sheets_process.rs)
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Globalization", "Win32_System_LibraryLoader", "Win32_System_Console", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_Security"] }
+# SetStdHandle and a kill-on-close job for the spreadsheet engines (src/native/sheets_process.rs);
+# the bridge pipe's user-only DACL (src/bridge_server.rs)
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_Globalization", "Win32_System_LibraryLoader", "Win32_System_Console", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_Security", "Win32_Security_Authorization"] }

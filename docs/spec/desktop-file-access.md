@@ -121,19 +121,24 @@ A folder swapped for a link between the check and the use then fails the command
 the entry, instead of reaching another place (`a folder swapped for a link after the check is
 not followed`, which swaps one for every command).
 
-Windows still goes by path after the check: every open there follows links and junctions, and
-the check resolves an existing path whole, as before, so an 8.3 short name is judged by its
-long one.
+Windows has no `openat`, so there the command holds the resolved folder instead: the check
+resolves an existing path whole (an 8.3 short name is judged by its long one), and the command
+opens that folder once without `FILE_SHARE_DELETE`, then checks that the handle is a folder
+whose real path (`GetFinalPathNameByHandleW`) is the resolved path, compared as verbatim
+(`\\?\`) paths with letter case folded. A junction or link anywhere in the path, or a folder
+moved while it was opened, makes the real path differ and fails the command. While the handle
+is open neither the folder nor a folder above it can be renamed or removed, so the steps after
+it go by path inside it: a read's file must have the real path it was asked for (a link or
+junction in its place fails the read; the open itself follows, so a cloud file's placeholder,
+a reparse point that is no link, still reads), a folder below is held the same way, a save's
+temporary file is made new (`CREATE_NEW` follows nothing), and `ReplaceFileW`, the rename,
+`make_dir`, `list_dir` and `remove_path` work on names in the held folder. The tests run on
+Windows CI only (desktop-ci.md; `folder.rs`): `a folder above a held one cannot be renamed`,
+`a junction above a checked folder is refused` and `a read does not follow a junction or link
+in the held folder`; the real-path comparison runs everywhere (`a handle's real path must be
+the checked one`). A network share is not covered by them.
 Only a process that can already write in the granted folder can race it (the page cannot make
-a link through the app), and the desktop app ships after Alpha web. The planned Windows
-follow-up (TODO.md, Alpha), none of it written before Windows CI can run it:
-
-- first, Windows CI shows that a folder above an open one cannot be renamed, with junctions,
-  a folder swapped between check and use, and a network share;
-- then the command opens the resolved folder once without `FILE_SHARE_DELETE` and checks its
-  handle's real path (`GetFinalPathNameByHandleW`) against the grant, so neither it nor a
-  folder above it can be renamed or removed while the command runs; `ReplaceFileW` and the
-  rename keep using the path, and a file read is checked again by its handle's real path.
+a link through the app), and the desktop app ships after Alpha web.
 
 The folder a dialog starts in is not a grant: the page's hint for a Save As and the last
 folder kept in `last-folder.json` only place the dialog

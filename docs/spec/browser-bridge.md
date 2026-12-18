@@ -633,7 +633,12 @@ those of a killed app.
 ## Security model
 
 - **Who can connect.** Only processes of the same OS user: the endpoint directory is
-  0700 and owned by the user, the socket lives inside it (the desktop app's as well). On Windows, Node creates pipes
+  0700 and owned by the user, the socket lives inside it (the desktop app's as well). The
+  desktop app's Windows pipe is made with a DACL that names only the current user
+  (`D:P(A;;GA;;;<user SID>)`, `bridge_server.rs`), so another user of the machine cannot
+  open it even for reading (security review P3-9; test
+  `the pipe's access is this user's alone`, and on Windows CI
+  `the desktop pipe's DACL names only this user`). On Windows, Node creates pipes
   with the default security descriptor, which gives other users read but not write
   access; the relay answers only requests it read on the same connection, so a reader
   that cannot write gets nothing. Node also cannot set `PIPE_REJECT_REMOTE_CLIENTS`

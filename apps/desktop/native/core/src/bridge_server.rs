@@ -145,10 +145,9 @@ pub async fn listen(bridge: Arc<Bridge>, dir: PathBuf) -> std::io::Result<()> {
     #[cfg(unix)]
     let listener = tokio::net::UnixListener::bind(&address)?;
     #[cfg(windows)]
-    let mut server = tokio::net::windows::named_pipe::ServerOptions::new()
-        .first_pipe_instance(true)
-        .reject_remote_clients(true)
-        .create(&address)?;
+    let mut user_only = pipe_security::UserOnly::new()?;
+    #[cfg(windows)]
+    let mut server = user_only.create(&address, true)?;
     write_manifest(&dir, pid, now_ms())?;
     *bridge.published.lock().unwrap() = Some(dir);
     let mut sessions = 0u64;
@@ -163,14 +162,170 @@ pub async fn listen(bridge: Arc<Bridge>, dir: PathBuf) -> std::io::Result<()> {
         #[cfg(windows)]
         {
             server.connect().await?;
-            let connected = std::mem::replace(
-                &mut server,
-                tokio::net::windows::named_pipe::ServerOptions::new()
-                    .reject_remote_clients(true)
-                    .create(&address)?,
-            );
+            let connected = std::mem::replace(&mut server, user_only.create(&address, false)?);
             crate::rt::spawn(bridge.clone().serve(session, connected));
         }
+    }
+}
+
+/// The pipe's DACL (browser-bridge.md, Security model): the default one lets every user of the
+/// machine open the pipe for reading and hold sessions.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn user_only_sddl(user_sid: &str) -> String {
+    format!("D:P(A;;GA;;;{user_sid})")
+}
+
+#[cfg(windows)]
+mod pipe_security {
+    use std::ffi::OsStr;
+    use std::io;
+    use tokio::net::windows::named_pipe::{NamedPipeServer, ServerOptions};
+    use windows::core::{HSTRING, PWSTR};
+    use windows::Win32::Foundation::{CloseHandle, LocalFree, HANDLE, HLOCAL};
+    use windows::Win32::Security::Authorization::{
+        ConvertSidToStringSidW, ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
+    };
+    use windows::Win32::Security::{
+        GetTokenInformation, TokenUser, PSECURITY_DESCRIPTOR, SECURITY_ATTRIBUTES, TOKEN_QUERY, TOKEN_USER,
+    };
+    use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
+
+    fn failed(error: windows::core::Error) -> io::Error {
+        io::Error::other(error.message())
+    }
+
+    /// The process user's SID as text (`S-1-5-21-…`).
+    pub(super) fn user_sid() -> io::Result<String> {
+        let mut token = HANDLE::default();
+        // SAFETY: the pseudo handle of this process; `token` is closed below
+        unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) }.map_err(failed)?;
+        let sid = (|| {
+            let mut size = 0u32;
+            // SAFETY: a size query, which fails with ERROR_INSUFFICIENT_BUFFER and sets `size`
+            let _ = unsafe { GetTokenInformation(token, TokenUser, None, 0, &mut size) };
+            // u64 words keep TOKEN_USER's pointer aligned
+            let mut buffer = vec![0u64; (size as usize).div_ceil(8)];
+            // SAFETY: `buffer` holds at least `size` bytes and outlives the reads of it below
+            unsafe { GetTokenInformation(token, TokenUser, Some(buffer.as_mut_ptr().cast()), size, &mut size) }
+                .map_err(failed)?;
+            // SAFETY: GetTokenInformation wrote a TOKEN_USER at the start of `buffer`
+            let user = unsafe { &*buffer.as_ptr().cast::<TOKEN_USER>() };
+            let mut text = PWSTR::null();
+            // SAFETY: the SID points into `buffer`; `text` is LocalAlloc'd and freed below
+            unsafe { ConvertSidToStringSidW(user.User.Sid, &mut text) }.map_err(failed)?;
+            // SAFETY: a NUL-terminated string from ConvertSidToStringSidW
+            let sid = unsafe { text.to_string() }.map_err(|_| io::Error::from(io::ErrorKind::InvalidData));
+            // SAFETY: allocated by ConvertSidToStringSidW, freed once
+            unsafe { LocalFree(Some(HLOCAL(text.0.cast()))) };
+            sid
+        })();
+        // SAFETY: opened above, closed once
+        let _ = unsafe { CloseHandle(token) };
+        sid
+    }
+
+    /// Security attributes with the user-only DACL, kept for every pipe instance the endpoint
+    /// makes.
+    pub(super) struct UserOnly {
+        descriptor: PSECURITY_DESCRIPTOR,
+        attributes: SECURITY_ATTRIBUTES,
+    }
+
+    // SAFETY: the descriptor is a LocalAlloc'd block that only this value reads and frees
+    unsafe impl Send for UserOnly {}
+
+    impl UserOnly {
+        pub fn new() -> io::Result<Self> {
+            let sddl = HSTRING::from(super::user_only_sddl(&user_sid()?));
+            let mut descriptor = PSECURITY_DESCRIPTOR::default();
+            // SAFETY: `sddl` is NUL-terminated and alive for the call; the descriptor is freed in Drop
+            unsafe { ConvertStringSecurityDescriptorToSecurityDescriptorW(&sddl, SDDL_REVISION_1, &mut descriptor, None) }
+                .map_err(failed)?;
+            let attributes = SECURITY_ATTRIBUTES {
+                nLength: size_of::<SECURITY_ATTRIBUTES>() as u32,
+                lpSecurityDescriptor: descriptor.0,
+                bInheritHandle: false.into(),
+            };
+            Ok(Self { descriptor, attributes })
+        }
+
+        pub fn create(&mut self, address: impl AsRef<OsStr>, first: bool) -> io::Result<NamedPipeServer> {
+            let mut options = ServerOptions::new();
+            options.first_pipe_instance(first).reject_remote_clients(true);
+            // SAFETY: `attributes` and the descriptor it points to stay valid while `self` lives,
+            // which outlasts the call
+            unsafe { options.create_with_security_attributes_raw(address, (&raw mut self.attributes).cast()) }
+        }
+    }
+
+    impl Drop for UserOnly {
+        fn drop(&mut self) {
+            // SAFETY: allocated by ConvertStringSecurityDescriptorToSecurityDescriptorW, freed once
+            unsafe { LocalFree(Some(HLOCAL(self.descriptor.0))) };
+        }
+    }
+}
+
+#[cfg(test)]
+mod access_tests {
+    #[test]
+    fn the_pipes_access_is_this_users_alone() {
+        // protected (P): nothing inherited; one allow ACE, all access, for this SID alone
+        assert_eq!(super::user_only_sddl("S-1-5-21-1-2-3-1001"), "D:P(A;;GA;;;S-1-5-21-1-2-3-1001)");
+    }
+
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn the_desktop_pipes_dacl_names_only_this_user() {
+        use std::os::windows::io::AsRawHandle;
+        use windows::core::PWSTR;
+        use windows::Win32::Foundation::{LocalFree, HANDLE, HLOCAL};
+        use windows::Win32::Security::Authorization::{
+            ConvertSecurityDescriptorToStringSecurityDescriptorW, GetSecurityInfo, SDDL_REVISION_1, SE_KERNEL_OBJECT,
+        };
+        use windows::Win32::Security::{DACL_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR};
+
+        let address = format!(r"\\.\pipe\gladoffice-test-dacl-{}", std::process::id());
+        let mut user_only = super::pipe_security::UserOnly::new().unwrap();
+        let server = user_only.create(&address, true).unwrap();
+        let mut descriptor = PSECURITY_DESCRIPTOR::default();
+        // SAFETY: the pipe's handle is open; the descriptor is freed below
+        let read = unsafe {
+            GetSecurityInfo(
+                HANDLE(server.as_raw_handle()),
+                SE_KERNEL_OBJECT,
+                DACL_SECURITY_INFORMATION,
+                None,
+                None,
+                None,
+                None,
+                Some(&mut descriptor),
+            )
+        };
+        assert!(read.is_ok(), "{read:?}");
+        let mut text = PWSTR::null();
+        // SAFETY: the descriptor read above; `text` is freed below
+        unsafe {
+            ConvertSecurityDescriptorToStringSecurityDescriptorW(
+                descriptor,
+                SDDL_REVISION_1,
+                DACL_SECURITY_INFORMATION,
+                &mut text,
+                None,
+            )
+        }
+        .unwrap();
+        // SAFETY: a NUL-terminated string; both blocks were LocalAlloc'd by the calls above
+        let dacl = unsafe { text.to_string() }.unwrap();
+        unsafe {
+            LocalFree(Some(HLOCAL(text.0.cast())));
+            LocalFree(Some(HLOCAL(descriptor.0)));
+        }
+        let sid = super::pipe_security::user_sid().unwrap();
+        // the system shows GA as the pipe's own rights (FA)
+        assert!(dacl.starts_with("D:P(A;;"), "{dacl}");
+        assert_eq!(dacl.matches('(').count(), 1, "{dacl}");
+        assert!(dacl.ends_with(&format!(";;;{sid})")), "{dacl}");
     }
 }
 

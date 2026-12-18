@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 //! A folder held open while a file command works in it (docs/spec/desktop-file-access.md,
 //! Checked, then used). On Unix every step is relative to the folder's handle, so a folder
-//! above it renamed or swapped for a link after the grant check moves nothing. Windows still
-//! works by path until Windows CI shows what holds a folder in place there.
+//! above it renamed or swapped for a link after the grant check moves nothing. Windows has no
+//! `openat`: a checked folder is held open there, which keeps it and the folders above it in
+//! place, and the steps inside it go by path.
 use std::ffi::{OsStr, OsString};
 use std::fs::File;
 use std::io;
@@ -27,6 +28,9 @@ pub(crate) struct Folder {
     path: PathBuf,
     #[cfg(unix)]
     fd: std::os::fd::OwnedFd,
+    /// None for the app's own folders, which are not checked
+    #[cfg(windows)]
+    _held: Option<File>,
 }
 
 impl Folder {
@@ -287,32 +291,98 @@ mod unix {
 #[cfg(all(test, unix, not(target_os = "macos")))]
 pub(crate) use unix::open_walking;
 
-/// By path on Windows, as before: opens follow links and junctions there (TODO.md, Alpha).
-#[cfg(not(unix))]
-impl Folder {
-    pub fn open(path: &Path) -> io::Result<Self> {
-        let path = if path.as_os_str().is_empty() { Path::new(".") } else { path };
-        Ok(Self { path: path.to_path_buf() })
+/// Whether a handle's real path (`GetFinalPathNameByHandleW`, verbatim) is `expected`: a link or
+/// junction on the way, or a folder moved, makes them differ. Letter case is folded, as Windows
+/// folds it, so a name the page wrote in another case still matches.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn same_real_path(real: &OsStr, expected: &Path) -> bool {
+    match (real.to_str(), expected.to_str()) {
+        (Some(real), Some(expected)) => real.to_lowercase() == crate::atomic_save::verbatim(expected).to_lowercase(),
+        _ => false,
     }
+}
 
-    pub fn open_checked(path: &Path) -> io::Result<Self> {
-        Self::open(path)
-    }
+#[cfg(windows)]
+mod held {
+    use super::*;
+    use std::fs::OpenOptions;
+    use std::os::windows::ffi::OsStringExt;
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::os::windows::io::AsRawHandle;
+    use windows::Win32::Foundation::HANDLE;
+    use windows::Win32::Storage::FileSystem::{
+        GetFinalPathNameByHandleW, FILE_FLAG_BACKUP_SEMANTICS, FILE_READ_ATTRIBUTES, FILE_SHARE_READ, FILE_SHARE_WRITE,
+        VOLUME_NAME_DOS,
+    };
 
-    pub fn folder(&self, name: &OsStr) -> io::Result<Self> {
-        let path = self.path.join(name);
-        match self.stat(name, false)?.kind {
-            Kind::Folder => Ok(Self { path }),
-            _ => Err(io::ErrorKind::NotADirectory.into()),
+    fn real_path(handle: &File) -> io::Result<OsString> {
+        let mut buffer = vec![0u16; 512];
+        loop {
+            // SAFETY: a valid open handle; the call writes at most `buffer.len()` units
+            let len = unsafe { GetFinalPathNameByHandleW(HANDLE(handle.as_raw_handle()), &mut buffer, VOLUME_NAME_DOS) } as usize;
+            if len == 0 {
+                return Err(io::Error::last_os_error());
+            }
+            if len < buffer.len() {
+                return Ok(OsString::from_wide(&buffer[..len]));
+            }
+            // too small: `len` is the size needed, its NUL included
+            buffer.resize(len, 0);
         }
     }
 
+    /// Opened links followed, so a cloud file's placeholder still reads; then refused unless its
+    /// real path is `path`. Unix refuses a link with ELOOP, a folder command's "not a folder".
+    fn checked(file: File, path: &Path) -> io::Result<File> {
+        if !same_real_path(&real_path(&file)?, path) {
+            return Err(io::Error::new(io::ErrorKind::NotADirectory, "a link or junction is not followed"));
+        }
+        Ok(file)
+    }
+
+    /// Without FILE_SHARE_DELETE neither the folder nor a folder above it can be renamed or
+    /// removed while the handle is open (desktop-file-access.md, Checked, then used).
+    pub(super) fn hold(path: &Path) -> io::Result<File> {
+        let handle = OpenOptions::new()
+            .access_mode(FILE_READ_ATTRIBUTES.0)
+            .share_mode(FILE_SHARE_READ.0 | FILE_SHARE_WRITE.0)
+            .custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0)
+            .open(path)?;
+        if !handle.metadata()?.is_dir() {
+            return Err(io::ErrorKind::NotADirectory.into());
+        }
+        checked(handle, path)
+    }
+
+    pub(super) fn open_read(path: &Path) -> io::Result<File> {
+        checked(File::open(path)?, path)
+    }
+}
+
+#[cfg(windows)]
+impl Folder {
+    /// The app's own folders, by path.
+    pub fn open(path: &Path) -> io::Result<Self> {
+        let path = if path.as_os_str().is_empty() { Path::new(".") } else { path };
+        Ok(Self { path: path.to_path_buf(), _held: None })
+    }
+
+    /// A resolved folder that a grant check allowed, held open (`held::hold`).
+    pub fn open_checked(path: &Path) -> io::Result<Self> {
+        Ok(Self { _held: Some(held::hold(path)?), path: path.to_path_buf() })
+    }
+
+    pub fn folder(&self, name: &OsStr) -> io::Result<Self> {
+        Self::open_checked(&self.path.join(name))
+    }
+
+    /// CREATE_NEW: an entry of that name, a link included, makes it fail.
     pub fn create_new(&self, name: &OsStr, _mode: u32) -> io::Result<File> {
         std::fs::OpenOptions::new().write(true).create_new(true).open(self.path.join(name))
     }
 
     pub fn open_read(&self, name: &OsStr) -> io::Result<File> {
-        File::open(self.path.join(name))
+        held::open_read(&self.path.join(name))
     }
 
     pub fn stat(&self, name: &OsStr, follow: bool) -> io::Result<Stat> {
@@ -346,5 +416,99 @@ impl Folder {
 
     pub fn entries(&self) -> io::Result<impl Iterator<Item = io::Result<OsString>>> {
         Ok(std::fs::read_dir(&self.path)?.map(|entry| entry.map(|entry| entry.file_name())))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_handles_real_path_must_be_the_checked_one() {
+        let real = OsStr::new(r"\\?\C:\Users\Me\Docs");
+        assert!(same_real_path(real, Path::new(r"C:\users\me\docs")));
+        assert!(same_real_path(real, Path::new(r"\\?\C:\Users\Me\Docs")));
+        // a junction or link on the way leads the handle elsewhere
+        assert!(!same_real_path(real, Path::new(r"C:\Users\Me\Link")));
+        assert!(!same_real_path(real, Path::new(r"C:\Users\Me\Docs\Inner")));
+        assert!(same_real_path(OsStr::new(r"\\?\UNC\server\share\a"), Path::new(r"\\server\share\a")));
+    }
+
+    /// Windows CI only (desktop-file-access.md, Checked, then used).
+    #[cfg(windows)]
+    mod held {
+        use super::super::*;
+        use std::process::Command;
+
+        struct Scratch(PathBuf);
+
+        impl Scratch {
+            fn new(name: &str) -> Self {
+                let root = std::env::temp_dir().join(format!("gladoffice-held-{name}-{}", std::process::id()));
+                let _ = std::fs::remove_dir_all(&root);
+                std::fs::create_dir_all(&root).unwrap();
+                Self(std::fs::canonicalize(&root).unwrap())
+            }
+        }
+
+        impl Drop for Scratch {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_dir_all(&self.0);
+            }
+        }
+
+        fn junction(link: &Path, target: &Path) {
+            let made = Command::new("cmd").arg("/C").arg("mklink").arg("/J").arg(link).arg(target).output().unwrap();
+            assert!(made.status.success(), "{made:?}");
+        }
+
+        #[test]
+        fn a_folder_above_a_held_one_cannot_be_renamed() {
+            let scratch = Scratch::new("rename");
+            std::fs::create_dir_all(scratch.0.join("above").join("held")).unwrap();
+            let folder = Folder::open_checked(&scratch.0.join("above").join("held")).unwrap();
+            assert!(std::fs::rename(scratch.0.join("above"), scratch.0.join("moved")).is_err());
+            assert!(std::fs::rename(scratch.0.join("above").join("held"), scratch.0.join("above").join("moved")).is_err());
+            // the steps inside it still work
+            folder.create_new(OsStr::new("a.txt"), 0o666).unwrap();
+            folder.rename(OsStr::new("a.txt"), OsStr::new("b.txt")).unwrap();
+            folder.remove(OsStr::new("b.txt"), false).unwrap();
+            drop(folder);
+            std::fs::rename(scratch.0.join("above"), scratch.0.join("moved")).unwrap();
+        }
+
+        #[test]
+        fn a_junction_above_a_checked_folder_is_refused() {
+            let scratch = Scratch::new("junction");
+            std::fs::create_dir_all(scratch.0.join("target").join("inner")).unwrap();
+            junction(&scratch.0.join("link"), &scratch.0.join("target"));
+            assert!(Folder::open_checked(&scratch.0.join("link").join("inner")).is_err());
+            assert!(Folder::open_checked(&scratch.0.join("link")).is_err());
+            assert!(Folder::open_checked(&scratch.0.join("target").join("inner")).is_ok());
+        }
+
+        #[test]
+        fn a_read_does_not_follow_a_junction_or_link_in_the_held_folder() {
+            let scratch = Scratch::new("read");
+            std::fs::create_dir_all(scratch.0.join("granted")).unwrap();
+            std::fs::create_dir_all(scratch.0.join("elsewhere")).unwrap();
+            std::fs::write(scratch.0.join("elsewhere").join("secret.txt"), b"secret").unwrap();
+            std::fs::write(scratch.0.join("granted").join("own.txt"), b"own").unwrap();
+            junction(&scratch.0.join("granted").join("sub"), &scratch.0.join("elsewhere"));
+            let folder = Folder::open_checked(&scratch.0.join("granted")).unwrap();
+            assert!(folder.open_read(OsStr::new("own.txt")).is_ok());
+            assert_eq!(folder.stat(OsStr::new("sub"), false).unwrap().kind, Kind::Other);
+            let refused = folder.folder(OsStr::new("sub")).err().unwrap();
+            assert_eq!(refused.kind(), io::ErrorKind::NotADirectory);
+            // a file link needs Developer Mode or an administrator; without either this part is skipped
+            if std::os::windows::fs::symlink_file(
+                scratch.0.join("elsewhere").join("secret.txt"),
+                scratch.0.join("granted").join("link.txt"),
+            )
+            .is_ok()
+            {
+                assert!(folder.open_read(OsStr::new("link.txt")).is_err());
+            }
+        }
     }
 }
