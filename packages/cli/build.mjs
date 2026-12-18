@@ -648,7 +648,7 @@ function ironcalcLicences() {
   const vendor = join(repo, 'packages/xlsx-wasm/vendor')
   const version = (crate) =>
     /^version = "([^"]+)"/m.exec(readFileSync(join(vendor, crate, 'Cargo.toml'), 'utf8'))[1]
-  const texts = ['LICENSE-APACHE', 'LICENSE-Apache-2.0'].map((name) =>
+  const texts = ['LICENSE-MIT', 'LICENSE-Apache-2.0'].map((name) =>
     readFileSync(join(vendor, 'ironcalc_base', name), 'utf8').trim(),
   )
   return (

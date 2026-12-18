@@ -942,7 +942,7 @@ node_block_list=<every Cast node>)`, so inputs, outputs and the pipeline's own c
   photo with Gaussian noise (σ 25) it raises PSNR from 20.4 to 26.3 dB, and its output differs
   from the float32 export's by 89.6 dB PSNR (onnxruntime 1.28 on the CPU, 2026-12-10).
 - Training data: SIDD (Smartphone Image Denoising Dataset, https://abdokamel.github.io/sidd/):
-  "The dataset and the associated code repositories are under the Apache-2.0 License."
+  "The dataset and the associated code repositories are under the MIT License."
 - `LICENSE-NAFNet`: the NAFNet repository's `LICENSE`, unmodified.
 - Kept out of git in the `denoise` release pack (tools/packs; restored by `bun run assets:fetch`).
 - Served as it is from `cutout/<hash>/` in pieces of at most 20 MiB; the runtime is the shared

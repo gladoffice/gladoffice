@@ -266,7 +266,7 @@ words?: boolean, vad?: boolean }) → Transcript` in `@gladoffice/stt`, wrapped 
 
 ## 9. Owner decisions needed
 
-1. **Go with Whisper** (Apache-2.0 code and weights) as the one engine, Silero VAD (Apache-2.0) beside it.
+1. **Go with Whisper** (MIT code and weights) as the one engine, Silero VAD (MIT) beside it.
 2. **Training-data note**: accept Whisper's undisclosed web training data, stated on
    `/licenses` and in `NOTICE` (as for Places2 and LongMaoData).
 3. **Default web model**: base (~80 MB, recommended) or tiny (~40 MB, faster, clearly worse

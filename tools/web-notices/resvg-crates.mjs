@@ -74,7 +74,7 @@ for (const [, name, version, url, rev] of lock.matchAll(
 // not on GitHub; simd's is, from the same repository), or for siphasher, whose COPYING names
 // the MIT and Apache texts, at the later revision that added them.
 const raw = 'https://raw.githubusercontent.com'
-const pathfinder = ['LICENSE-APACHE', 'LICENSE-APACHE'].map(
+const pathfinder = ['LICENSE-APACHE', 'LICENSE-MIT'].map(
   (file) => `${raw}/servo/pathfinder/78482d8afe09098c14ea213876e751d4c84e9a6d/${file}`,
 )
 const upstream = {
@@ -86,7 +86,7 @@ const upstream = {
   'pathfinder_content@0.5.0': pathfinder,
   'pathfinder_geometry@0.5.1': pathfinder,
   'pathfinder_simd@0.5.2': pathfinder,
-  'siphasher@0.3.11': ['LICENSE-APACHE', 'LICENSE-APACHE'].map(
+  'siphasher@0.3.11': ['LICENSE-MIT', 'LICENSE-APACHE'].map(
     (file) => `${raw}/jedisct1/rust-siphash/07a910ae2ad302c795c7fca173e997c0eb923c40/${file}`,
   ),
 }
@@ -97,7 +97,7 @@ for (const c of crates) {
   // at any revision, so the MIT text names its repository's authors
   if (crate === 'safer-bytes@0.2.0' && !c.texts.length)
     c.texts.push({
-      file: 'LICENSE-APACHE (from the Cargo.toml license field)',
+      file: 'LICENSE-MIT (from the Cargo.toml license field)',
       text: mit(
         'Copyright (c) the safer-bytes authors (https://github.com/danieleades/safer-bytes)',
       ),
@@ -118,7 +118,7 @@ const standardLibrary = {
     [
       'COPYRIGHT',
       'LICENSE-APACHE',
-      'LICENSE-APACHE',
+      'LICENSE-MIT',
       ...['Apache-2.0', 'BSD-2-Clause', 'LLVM-exception', 'MIT', 'OFL-1.1', 'Unicode-DFS-2016'].map(
         (name) => `LICENSES/${name}.txt`,
       ),

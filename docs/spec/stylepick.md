@@ -2350,7 +2350,7 @@ and its fonts`, `the export is deterministic`, `the command writes the folders a
 - Style briefs (fragments) stay in six languages.
 - Code, style data, option libraries and fragments: Apache-2.0; pictures: CC0-1.0, recorded per
   picture. The limited-colour paper and ink values come from yanliudesign/mono-color-skill
-  (Apache-2.0), noticed in `packages/stylepick/NOTICE`. New files carry the SPDX line.
+  (MIT), noticed in `packages/stylepick/NOTICE`. New files carry the SPDX line.
 
 ## 11. Moving from byeskills
 

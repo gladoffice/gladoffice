@@ -3,7 +3,7 @@
 # Copyright (c) 2022 megvii-model (packages/cutout/assets/denoise/LICENSE-NAFNet).
 # Provenance of the denoise pack's nafnet-sidd-w32_fp16.onnx (ASSET-MODIFICATIONS.md); not run by
 # the build. Downloads upstream's NAFNet-SIDD-width32 checkpoint (pinned SHA-256), rebuilds the
-# network from upstream's Apache-2.0 code (basicsr/models/archs/NAFNet_arch.py, written out here so no
+# network from upstream's MIT code (basicsr/models/archs/NAFNet_arch.py, written out here so no
 # upstream Python runs) and exports ONNX with fp16 weights cast to float32 inside the graph, so
 # inputs, outputs and arithmetic stay float32 (LayerNorm in fp16 drifts; the native IPC refuses
 # float16 tensors, docs/spec/native-compute.md).

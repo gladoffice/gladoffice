@@ -117,7 +117,7 @@ carries`, `a reviewed list names the packages inside a bundle without a source m
 ## Derived source outside vendor/
 
 A module of the graph outside `node_modules/` whose header names another licence than
-Apache-2.0 (`SPDX-License-Identifier: Apache-2.0`) is third-party code GladOffice adapted, unless
+Apache-2.0 (`SPDX-License-Identifier: MIT`) is third-party code GladOffice adapted, unless
 it is the template library's own MIT code (`packages/templates/`). Its header must carry
 the marker of a reviewed entry in `provenance.json` › `derived` (the upstream's name as the
 headers write it); the entry's saved licence text and the files that carry the marker are
@@ -125,7 +125,7 @@ listed once per upstream, and a file without a known marker fails the build. The
 Stirling PDF (`Stirling PDF contributors`: the PDF editor's text editing core and the
 helpers moved out of it; its `LICENSE` at commit `21b53c2`, whose MIT terms cover
 `frontend/editor/src/core/`) and Tiptap (`From @tiptap/core`: the Docs editor's copy of its
-stylesheet; the package's own Apache-2.0 `LICENSE`). Acceptance: `derived source in the graph
+stylesheet; the package's own MIT `LICENSE`). Acceptance: `derived source in the graph
 brings in its upstream's licence; an unknown one fails`.
 
 ## Rust toolchain
