@@ -448,6 +448,26 @@ Dot delivered 191 in 42 batches (2026-12-17), all of which passed. 154 were impo
 Neon xhigh is composing again (owner decisions, 2026-12-17). Of the old unplayable pieces only
 `video-score-139`, one of the 13, is left on the allowlist.
 
+**Main-catalogue pieces composed again at reasoning effort max (MUS5, owner decision
+2026-12-17).** Every library piece is to be composed by GPT 6.3 Astra max with reasoning effort
+max, and the earlier reports could not prove the effort of each piece. So every main-catalogue
+piece of the author "GPT 6.3 Astra max" was composed again by GPT 6.3 Astra max at max: 1,203 of
+the 1,220, all but the eight that Gemini 4 Neon xhigh composed, the eight the owner gave to Claude
+and `light-electronic-06`, which the owner keeps. Dot delivered them in six lanes of batches of
+five (243 zips, 2026-12-17). Each piece's REPORT.md holds exactly one worker line,
+`worker: GPT 6.3 Astra max`; a piece with any other line is refused. 1,126 were imported (jobs
+`dot-mus5-<id>`, one `--add` run and one commit per lane). 77 were held back because another
+version wins: the 70 of them that Fable composed (above), and `chillout-18`, `documentary-02`,
+`house-12`, `light-electronic-20`, `lofi-10`, `presentation-underscore-04` and `solo-keys-13`,
+which Gemini 4 Neon xhigh is composing again. Each piece keeps every metadata field (the
+translations stay valid) and its length within 5 %; the 65 imported pieces that a film, a test or
+a document depends on by id keep the timing skeleton of MUS3 (every bar's meter, length and
+start, the section starts, the render length within 0.05 s, and an accent on every film cut).
+Every piece passed `check`, the playability rules (`play-check`), the structure targets and the
+near-duplicate test against its style, the old piece included; Dot's render numbers were taken
+from its report, and the pinned pieces and a fixed 10 % sample were rendered and accepted again,
+every line equal to Dot's.
+
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
 video templates, ids `video-score-001`, … . It still names an ordinary `style` (an existing
