@@ -12,10 +12,11 @@ import {
   unpackGladsheet,
 } from '@gladoffice/gladsheet'
 import { closeActive, fallbackFileApis, fileMenuItem, menuEntries, saveDownload } from './helpers'
-import { cell, openSheet } from './sheets-helpers'
+import { cell, keepNotices, openSheet } from './sheets-helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
+  await keepNotices(page)
   await page.goto('/')
 })
 
@@ -112,6 +113,8 @@ test('a .gladsheet opens in Sheets and saving it carries the row ids of the open
 })
 
 test('opening a merged .gladsheet shows the review notice', async ({ page }, info) => {
+  // two editor opens and a save: in WebKit at load 35-40 that reached the 180 s default
+  test.slow()
   const saved = await savedAsGladsheet(page, info)
   await closeActive(page)
   // two branches each inserted rows of the sheet: two move marks (gladsheet.md, Layout marks)
