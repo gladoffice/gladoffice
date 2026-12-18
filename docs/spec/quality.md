@@ -674,7 +674,8 @@ jobs, triggers, timings, caches and the commands that run each tier locally;
   `bun run deploy` and `deploy:app`): a commit is tagged, released or deployed only when the
   push tier passed on it and a recorded green release suite covers it: full for a formal
   release (`vX.Y.0`, `vX.Y.0-beta.N`, or no version tag), full or lite for an Alpha
-  (`vX.Y.0-alpha.N`; owner decision, 2026-12-18), a patch or a tester build, on the commit or on an ancestor with no product change since
+  (`vX.Y.0-alpha.N`; owner decision, 2026-12-18), a patch or a tester build, on the commit
+  or on an ancestor with no product change since
   (`tools/ci/release-gate.config.json`), plus a green sites run when only site files changed.
   It starts and reruns nothing; the owner's emergency skip is an input of the release
   (`RELEASE_GATE_OWNER_SKIP=1`: the desktop release's dispatch input `skip-release-suite`, or
