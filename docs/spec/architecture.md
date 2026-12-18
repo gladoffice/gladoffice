@@ -2744,7 +2744,9 @@ Alpha build`, `off: no DjVu, XPS or DXF tool, command, guide line, category or r
 Owner decision, 2026-10-25. GladOffice has three named releases:
 
 - **Alpha release**: the first public launch, the web app and its PWA. Versions
-  `1.0.0-alpha.N`, starting at `1.0.0-alpha.1`. It also ships what the user's own AI
+  `1.0.0-alpha.N`, starting at `1.0.0-alpha.1`; before it, the pre-alpha `1.0.0-alpha.0` and
+  its builds `1.0.0-alpha.0.dev.N` (owner decision 2026-12-18; [RELEASE.md](../RELEASE.md),
+  Versions). It also ships what the user's own AI
   harness needs to reach the web app: the browser extension and the agent connector
   (standalone installers and the npm package; [agent-connector.md](agent-connector.md),
   owner decision 2026-10-28). It also ships the desktop app for Linux and Windows (owner

@@ -44,7 +44,7 @@ test('Shell phone palette and Install keep settings and dismissal reachable', as
   const install = page.locator('#install-dialog')
   await inspectPhoneDialog(install)
   await expectReachable(install.locator('#install-version'))
-  await expect(install.locator('#install-version')).toContainText('1.0.0-alpha.1')
+  await expect(install.locator('#install-version')).toContainText('1.0.0-alpha.0')
   await dismissPhoneDialog(install, 'Close')
   await command(page, 'Switch to dark theme')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')

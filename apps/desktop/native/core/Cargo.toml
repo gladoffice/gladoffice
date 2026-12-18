@@ -4,7 +4,7 @@
 # update policy, storage and native compute. The shell reaches the app through `Host`.
 [package]
 name = "gladoffice-desktop-core"
-version = "1.0.0-alpha.1"
+version = "1.0.0-alpha.0"
 description = "GladOffice desktop app: the native logic behind the shell"
 authors = ["Tom Chen & GladOffice contributors"]
 license = "Apache-2.0"

@@ -7,7 +7,7 @@
 # connects this computer's browsers and coding agents to GladOffice. Arguments go to setup.
 set -euo pipefail
 
-GLADOFFICE_VERSION="1.0.0-alpha.1"
+GLADOFFICE_VERSION="1.0.0-alpha.0"
 NODE_MIN_MAJOR=22
 NODE_MIN_MINOR=12
 

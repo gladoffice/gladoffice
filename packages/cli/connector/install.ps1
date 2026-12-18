@@ -5,7 +5,7 @@
 # connects this computer's browsers and coding agents to GladOffice. To remove it again:
 #   & ([scriptblock]::Create((irm https://gladoffice.com/connector.ps1))) --remove
 
-$GladOfficeVersion = '1.0.0-alpha.1'
+$GladOfficeVersion = '1.0.0-alpha.0'
 $NodeMinMajor = 22
 $NodeMinMinor = 12
 

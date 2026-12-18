@@ -53,6 +53,10 @@ test('versions compare as the updater compares them: alpha.1 < alpha.2 < alpha.1
   const order = [
     '0.9.9',
     '1.0.0-alpha',
+    '1.0.0-alpha.0',
+    '1.0.0-alpha.0.dev.1',
+    '1.0.0-alpha.0.dev.2',
+    '1.0.0-alpha.0.dev.10',
     '1.0.0-alpha.1',
     '1.0.0-alpha.2',
     '1.0.0-alpha.10',
@@ -89,6 +93,14 @@ test('a release the updater would not see as newer than the published one is ref
     versionProblems('v1.0.0', { previous: 'v1.0.0-alpha.2', readFile: at('1.0.0') }),
     [],
   )
+  // the pre-alpha, its dev builds, then the Alpha (docs/RELEASE.md, Versions)
+  const scheme = ['1.0.0-alpha.0', '1.0.0-alpha.0.dev.1', '1.0.0-alpha.0.dev.2', '1.0.0-alpha.1']
+  for (let i = 1; i < scheme.length; i++)
+    assert.deepEqual(
+      versionProblems(`v${scheme[i]}`, { previous: `v${scheme[i - 1]}`, readFile: at(scheme[i]) }),
+      [],
+      scheme[i],
+    )
   assert.match(
     versionProblems('v1.0.0-alpha.1', { previous: 'v1.0.0', readFile: at('1.0.0-alpha.1') }).join(),
     /not newer than the published 1\.0\.0/,
@@ -112,6 +124,8 @@ test('a version the Store package cannot carry is refused before anything is bui
   // only a run that makes the Store package asks: the web release and a Linux package take a
   // tester tag (docs/RELEASE.md, Tags)
   assert.match(store('1.0.0-alpha.1.test.2'), /Store version/)
+  assert.match(store('1.0.0-alpha.0.dev.1'), /Store version/)
+  assert.match(store('1.0.0-alpha.0'), /Store version/)
   assert.deepEqual(
     versionProblems('v1.0.0-alpha.1.test.2', { readFile: at('1.0.0-alpha.1.test.2') }),
     [],
@@ -231,6 +245,9 @@ const debianLess = (a, b) =>
 test('the produced .deb versions rank alpha < beta < rc < 1.0.0 for dpkg', () => {
   const order = [
     '0.9.9',
+    '1.0.0-alpha.0',
+    '1.0.0-alpha.0.dev.1',
+    '1.0.0-alpha.0.dev.2',
     '1.0.0-alpha.1',
     '1.0.0-alpha.2',
     '1.0.0-alpha.10',
@@ -242,8 +259,9 @@ test('the produced .deb versions rank alpha < beta < rc < 1.0.0 for dpkg', () =>
     '1.0.1',
   ]
   const packaged = order.map(debianVersion)
-  assert.equal(packaged[1], '1.0.0~alpha.1')
-  assert.equal(packaged[7], '1.0.0')
+  assert.equal(packaged[2], '1.0.0~alpha.0.dev.1')
+  assert.equal(packaged[4], '1.0.0~alpha.1')
+  assert.equal(packaged[10], '1.0.0')
   for (let i = 0; i < packaged.length; i++)
     for (let j = 0; j < packaged.length; j++)
       assert.equal(debianLess(packaged[i], packaged[j]), i < j, `${packaged[i]} < ${packaged[j]}`)

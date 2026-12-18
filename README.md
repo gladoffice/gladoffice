@@ -16,8 +16,8 @@ that sees your documents, no account and no analytics.
 - Source: <https://github.com/gladoffice/gladoffice> (public since 2026-12-19)
 - Style library: <https://gladoffice.com/styles> · Guides to the apps and formats:
   <https://gladoffice.com/help> · For developers and AI agents: <https://gladoffice.com/docs>
-- Status: **Alpha** (`1.0.0-alpha.1`). Expect rough edges; keep copies of important
-  files. See [Release status](#release-status).
+- Status: **pre-alpha** (`1.0.0-alpha.0`; the Alpha will be `1.0.0-alpha.1`). Expect
+  rough edges; keep copies of important files. See [Release status](#release-status).
 
 GladOffice is based on GenOffice by Mainfunc, Inc. (Apache-2.0); see
 [Licence and credits](#licence-and-credits).

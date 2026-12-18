@@ -25,6 +25,17 @@ Release names are Alpha, Beta and 1.0.0; never "v1" or "v2" in prose. A tester b
 after the release it follows and before the next one (`1.0.0-alpha.1` <
 `1.0.0-alpha.1.test.2` < `1.0.0-alpha.2`), as the desktop updater compares.
 
+The pre-alpha and its builds (owner decision, 2026-12-18): the first public deploy, on
+2026-12-18, is a pre-alpha tagged `v1.0.0-alpha.0`, released as the `v1.0.0-alpha.N` row
+above. The builds after it are tagged `v1.0.0-alpha.0.dev.N` (N = 1, 2, …): tester builds,
+so the release gate takes a full or lite record for them. The formal Alpha release is
+`v1.0.0-alpha.1`. Semantic-version order, which the updater and apt follow:
+`1.0.0-alpha.0` < `1.0.0-alpha.0.dev.1` < `1.0.0-alpha.0.dev.2` < … < `1.0.0-alpha.1`.
+None of them can be a Microsoft Store package: the Store's four-part version
+(`apps/desktop/scripts/msix.mjs`) takes only `-alpha|beta|rc.N` with N from 1, so
+`release-check.mjs --store` refuses `alpha.0` and every `alpha.0.dev.N`; the web release and
+the Linux packages take them.
+
 ## The runbook
 
 1. **Choose the release commit** on `next`, fast-forwarded into `main`: every batch for the

@@ -414,7 +414,7 @@ keeps the packages as artifacts (macOS, the `.rpm` and a Flatpak are Beta):
 1. the tag names the release's one version (`node tools/ci/release-check.mjs <tag> --previous
 <latest release>`: root, `apps/web` and `packages/cli` `package.json`, `tauri.conf.json`,
    `Cargo.toml`, the crate's `Cargo.lock` entry and `apps/desktop/package.json`, all
-   `1.0.0-alpha.1` today), the updater sees it as newer than the latest published release, and apt sees the
+   `1.0.0-alpha.0` today), the updater sees it as newer than the latest published release, and apt sees the
    package's Debian form (`1.0.0~alpha.1`, `apps/desktop/scripts/deb-version.mjs`) as newer
    (semantic-version order: `1.0.0-alpha.1` < `1.0.0-alpha.2` < `1.0.0`), and no MSI is built
    from a pre-release without a numeric `bundle.windows.wix.version` (NSIS takes a

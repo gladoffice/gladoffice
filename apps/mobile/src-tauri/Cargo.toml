@@ -3,7 +3,7 @@
 # app's core. Not built now (docs/spec/desktop-electron.md, Mobile).
 [package]
 name = "gladoffice-mobile"
-version = "1.0.0-alpha.1"
+version = "1.0.0-alpha.0"
 description = "GladOffice: free office suite, local and open-source"
 authors = ["Tom Chen & GladOffice contributors"]
 license = "Apache-2.0"
