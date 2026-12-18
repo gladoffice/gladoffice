@@ -441,6 +441,12 @@ Spring Together", `video-score-093` "The Monthly Grind", `video-score-108` "Read
 "Follow the Clues" and `video-score-199` "Across the Frost Line". Every metadata field is kept:
 only the author, the byte size and the length change, the length by at most 0.2 s; the video
 scores keep their template's timing and an accent on every cut. Only the notes are new.
+Six more main-catalogue pieces by Gemini 4 Neon xhigh, the best-ranked in styles the thirty did
+not cover, followed in a second central import (owner requests, 2026-12-18): `bossa-nova-08` "Moonlit Kites",
+`game-puzzle-01` "Marble Doorway", `hawaiian-07` "Canvas in Sunlight", `meditation-08` "Porcelain
+Hearth", `synthwave-12` "Postcards from Saturn" and `upbeat-pop-02` "Apricots by Bicycle". Each
+replaces the GPT 6.3 Astra max score of MUS5 (below); every metadata field is kept and the length
+is unchanged.
 
 **Video scores composed again (MUS4, owner request 2026-12-16).** The other GPT 6.2 Astra xhigh
 video scores are composed again by GPT 6.3 Astra max, delivered by Dot one zip per
@@ -481,7 +487,8 @@ five (243 zips, 2026-12-17). Each piece's REPORT.md holds exactly one worker lin
 `dot-mus5-<id>`, one `--add` run and one commit per lane). 77 were held back because another
 version wins: the 70 of them that Fable composed (above), and `chillout-18`, `documentary-02`,
 `house-12`, `light-electronic-20`, `lofi-10`, `presentation-underscore-04` and `solo-keys-13`,
-which Gemini 4 Neon xhigh has since composed again (above). Each piece keeps every metadata
+which Gemini 4 Neon xhigh has since composed again (above); the six Neon pieces of the second
+central import (above) later replaced their MUS5 scores. Each piece keeps every metadata
 field (the translations stay valid) and its length within 5 %; the 65 imported pieces that a
 film, a test or a document depends on by id keep the timing skeleton of MUS3 (every bar's meter,
 length and start, the section starts, the render length within 0.05 s, and an accent on every
