@@ -1157,7 +1157,9 @@ Korea).
   descriptions, and the pieces' tags (Tags; a piece without tags has no entry). Tags
   stay out of the catalogue to keep it within its budget (owner, 2026-11-19); a style's
   tags need no file (`STYLE_TAGS`), so a game style's pieces are found by their scene
-  before `search.json` loads;
+  before `search.json` loads. A description that states a tempo ("at 104 BPM", "80 beats
+  per minute") states the piece's catalogue `bpm` (the main tempo of its tempo map, not the
+  score's opening `global.bpm`) (owner decision, 2026-12-17);
 - `terms/<lang>.json`: the search words of the values and the tags' labels in English and
   every interface language (Tags and search words);
 - `i18n/<lang>.json`: names and descriptions in `fr`, `zh`, `zh-TW`, `es`, `ja` and `ko`
@@ -1954,6 +1956,7 @@ Files (`packages/music-library/tests/catalog.test.ts`):
 - `library scores carry the full CC0 dedication and the code is Apache-2.0`
 - `library files stay within their Brotli budgets`
 - `the catalogue leaves the tags to search.json, and the agent search reads them from there`
+- `a description that states a tempo states the catalogue BPM`
 - `library URLs follow the template files in a build and the package otherwise`
 
 Video scores shard (`packages/music-library/tests/shard.test.ts`):

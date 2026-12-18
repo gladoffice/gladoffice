@@ -371,6 +371,24 @@ describe('library files', () => {
     for (const piece of found.pieces) expect(piece.tags).toContain('wedding')
   })
 
+  it('a description that states a tempo states the catalogue BPM', () => {
+    const read = (path: string) => JSON.parse(readFileSync(at(path), 'utf8')) as LibrarySearchData
+    const parts = [{ path: '', catalog: served }, ...folders]
+    const stated = new Map<string, number>()
+    for (const { path, catalog: part } of parts) {
+      const { descriptions } = read(`${path}search.json`)
+      for (const piece of part.pieces)
+        for (const [, bpm] of (descriptions[piece.id] ?? '').matchAll(
+          /(\d+) (?:BPM|beats per minute)/g,
+        )) {
+          expect(Number(bpm), piece.id).toBe(piece.bpm)
+          stated.set(piece.id, piece.bpm)
+        }
+    }
+    // the video scores state theirs in every description
+    expect(stated.size).toBeGreaterThanOrEqual(200)
+  })
+
   it('library URLs follow the template files in a build and the package otherwise', async () => {
     vi.stubEnv('GLADOFFICE_TEMPLATES_URL', 'https://tmpl0.gladoffice.com/')
     expect(musicLibraryUrl('catalog.json')).toBe('https://tmpl0.gladoffice.com/music/catalog.json')
