@@ -3,7 +3,7 @@
 import { expect, test, type FrameLocator } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { fallbackFileApis } from './helpers'
-import { openSheet } from './sheets-helpers'
+import { keepNotices, openSheet } from './sheets-helpers'
 
 // the raw value: the grid's getValue gives a Region's display text (`1,5`)
 const cell = (frame: FrameLocator, ref: string) =>
@@ -25,6 +25,7 @@ const cell = (frame: FrameLocator, ref: string) =>
 test('an ambiguous CSV reopens the other way from its notice', async ({ page }, info) => {
   await page.addInitScript(() => localStorage.setItem('gladoffice.ui.region', 'DE'))
   await fallbackFileApis(page)
+  await keepNotices(page)
   await page.goto('/')
   const path = info.outputPath('Preise.csv')
   await writeFile(path, '1,5\n2,25\n')
@@ -55,6 +56,7 @@ test('a semicolon CSV with comma decimals reopens with them from its notice', as
 }, info) => {
   await page.addInitScript(() => localStorage.setItem('gladoffice.ui.region', 'US'))
   await fallbackFileApis(page)
+  await keepNotices(page)
   await page.goto('/')
   const path = info.outputPath('Prices.csv')
   await writeFile(path, 'name;price\nTea;1,5\nCake;2,25\n')

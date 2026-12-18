@@ -132,7 +132,11 @@ load 17, and editors took over the 30 s expect default to open and opened at onc
 
 - **A wait**, for something that will happen: a generous `timeout` (an editor's open in
   `editor()`, `e2e/web/helpers.ts`, waits up to 120 s), never a short one standing in for a
-  budget. A slow machine only makes the test slower.
+  budget. A slow machine only makes the test slower. A notice that closes by itself is such
+  a hidden limit: Sheets' 20 s notices closed before WebKit at load 30 reached them, so
+  `keepNotices` (`e2e/web/sheets-helpers.ts`) keeps them until the test reads them. A test
+  that opens an editor more than once calls `test.slow()`: in WebKit at load 30-40 one open
+  takes 30-60 s, so four opens outran the 180 s test time.
 - **A count or a ratio within the run**, when it says what the time was meant to say: the
   elements a scroll step adds, the canvas mutations while the editor should be idle, layouts
   and requests and bytes, the long tasks or frames of one run against another of the same

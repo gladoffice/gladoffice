@@ -31,6 +31,21 @@ export async function openSheet(page: Page, path: string) {
   return frame
 }
 
+/**
+ * Keeps the editor's long notices (shown 20 s, `REVIEW_NOTICE_MS` in Sheets' inspect-workbook.ts)
+ * until the test reads them. Under load the open alone outlasted one: in WebKit at load 30 the
+ * comma decimal notice closed 20 s after it showed and the test reached it 14 s later. Call it
+ * before the page loads, so every editor frame, a prewarmed one too, runs it.
+ */
+export async function keepNotices(page: Page) {
+  await page.addInitScript(() => {
+    if (window === window.top) return
+    const set = window.setTimeout
+    window.setTimeout = ((handler: TimerHandler, ms?: number, ...rest: unknown[]) =>
+      set(handler, ms !== undefined && ms >= 20_000 ? 3_600_000 : ms, ...rest)) as typeof set
+  })
+}
+
 /** The active sheet's row count through the grid's debug API. */
 export const rowCount = (frame: FrameLocator) =>
   frame.locator('body').evaluate(() => {

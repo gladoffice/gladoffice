@@ -34,6 +34,9 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('CSV and TSV Save writes edited values without a warning', async ({ page }, info) => {
+  // four editor opens: in WebKit at load 30-40 one takes 30-60 s, and the test reached the
+  // TSV reopen at the 180 s default (Home left with no editor)
+  test.slow()
   for (const format of ['csv', 'tsv'] as const) {
     const frame = await openText(page, info, format)
     await editA1(page, frame, 'edited')
