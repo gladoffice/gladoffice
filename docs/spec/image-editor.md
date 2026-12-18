@@ -3874,6 +3874,11 @@ one chunk on use; the worker side stays out`.
       chunk has loaded, a hold never makes the root inert, which would take the focus from the
       dialog whose Apply took it (review 2026-12-16; `tests/busy-inert.test.ts`:
       `a hold makes the editor inert in the same frame, before the walk that frees the notice has loaded`).
+      What turns inert loses the focus, so when the hold ends the focus goes back where it
+      was, unless the person moved it meanwhile: the first recovery copy of a new image
+      holds the editor (Save's encoding) a few seconds after it opens, and took the focus
+      from the command search's field opened meanwhile (`e2e/web/command-search-image.spec.ts`,
+      2026-12-18; `a hold gives the focus back where it was when it ends`).
       _While held:_
       the whole editor is inert but what is marked `data-busy-exempt` (the job's notice with its
       Cancel, Smart Upscale & Enhance's and Remove Background's dialogs; `inertExcept`), which

@@ -265,6 +265,9 @@
   $effect(() => {
     const root = ed.busy && ed.root
     if (!root) return
+    // what turns inert loses the focus; it goes back there when the hold ends (a background
+    // recovery copy holds the editor while the person types in the command search)
+    const focused = root.ownerDocument.activeElement
     let undo: (() => void) | undefined
     let over = false
     const start = (walk: InertWalk) => {
@@ -285,6 +288,9 @@
       over = true
       root.inert = false
       undo?.()
+      const page = root.ownerDocument
+      if (focused instanceof HTMLElement && focused.isConnected && page.activeElement === page.body)
+        focused.focus({ preventScroll: true })
     }
   })
 

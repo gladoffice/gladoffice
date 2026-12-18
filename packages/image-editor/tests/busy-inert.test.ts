@@ -36,3 +36,27 @@ it('a hold makes the editor inert in the same frame, before the walk that frees 
   flushSync()
   expect(root.inert).toBe(false)
 })
+
+it('a hold gives the focus back where it was when it ends', () => {
+  const { root, component } = mountEditor()
+  const ctx = (component as unknown as { context(): Held }).context()
+  // a field the person types in (the command search's, opened as the editor starts) when a
+  // background recovery copy takes the hold
+  const field = root.querySelector<HTMLInputElement>('input')!
+  field.focus()
+  ctx.hold('save')
+  flushSync()
+  // the browser takes the focus from what turns inert; jsdom has no inert, so it is done here
+  field.blur()
+  ctx.release('save')
+  flushSync()
+  expect(document.activeElement).toBe(field)
+  // a focus the person moved meanwhile stays where it is
+  ctx.hold('save')
+  flushSync()
+  const outside = document.body.appendChild(document.createElement('button'))
+  outside.focus()
+  ctx.release('save')
+  flushSync()
+  expect(document.activeElement).toBe(outside)
+})
