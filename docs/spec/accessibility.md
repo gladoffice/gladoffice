@@ -135,7 +135,7 @@ axe-core (MPL-2.0, a devDependency for this check only, never in the build; owne
 Other viewers and Batch convert pages, every editor in `homeCardRegistry` (its shell and its
 frame) with its File menu open, every viewer with a sample file, and the panels and dialogs that
 only show after a click: the image editor's Looks, Auto Enhance, Brush settings and brush preset
-picker, a design's code element and map controls, SVG Vector's Code mode and the Video viewer's
+picker, the popovers of a design's code element and map controls, SVG Vector's Code mode and the Video viewer's
 Save As GIF dialog. WCAG 2.1 A and AA rules;
 contrast is left to ui-consistency.spec.ts; document content (`[contenteditable="true"]`,
 `canvas`, sandboxed frames) is excluded.

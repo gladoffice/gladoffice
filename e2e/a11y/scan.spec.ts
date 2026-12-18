@@ -359,7 +359,7 @@ test("a design's code element and map controls have no axe violations", async ({
   await frame.locator('[data-insert-code]').click()
   await frame.locator('[data-code-controls]').click()
   await expect(frame.locator('[data-code-script]')).toBeVisible()
-  const found = await scan(page, 'design code element')
+  const found = await scan(page, 'design code element', '.artboard-pop:has([data-code-script])')
   await page.keyboard.press('Escape')
   // the Elements button toggles its panel, which may still be open
   const insertMap = frame.locator('[data-insert-map]')

@@ -1,6 +1,37 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, type Page } from '@playwright/test'
 
+/**
+ * Keep the last text the page puts on the clipboard, for `copiedText`: Playwright's Linux WebKit
+ * refuses `navigator.clipboard.readText()` even with the clipboard-read permission.
+ */
+export async function recordClipboardWrites(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const record = window as Window & { __copiedText?: string }
+    const writeText = Clipboard.prototype.writeText
+    Clipboard.prototype.writeText = async function (text: string) {
+      await writeText.call(this, text)
+      record.__copiedText = text
+    }
+    // copyText's fallback copies a selected text area
+    document.addEventListener(
+      'copy',
+      (event) => {
+        const area = event.target
+        if (area instanceof HTMLTextAreaElement)
+          record.__copiedText = area.value.slice(area.selectionStart, area.selectionEnd)
+      },
+      true,
+    )
+  })
+}
+
+export async function copiedText(page: Page): Promise<string | undefined> {
+  if (page.context().browser()!.browserType().name() === 'webkit')
+    return page.evaluate(() => (window as Window & { __copiedText?: string }).__copiedText)
+  return page.evaluate(() => navigator.clipboard.readText())
+}
+
 /** Whether this browser build's own clipboard carries HTML from a copy to a paste. */
 export async function clipboardCarriesHtml(page: Page): Promise<boolean> {
   const probe = await page.context().newPage()

@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { chooseProvider, closeAiDock, openAiSettings } from './bar-menu-helpers'
 import { dismissReadyOffer } from './agent-helpers'
 import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from './helpers'
+import { copiedText, recordClipboardWrites } from './helpers/clipboard'
 
 test.use({ ...clipboardTestOptions, serviceWorkers: 'block' })
 
@@ -47,6 +48,7 @@ const dialog = (page: Page) => page.locator('dialog.copy-prompt')
 
 test.beforeEach(async ({ page, context }) => {
   await allowClipboard(context)
+  await recordClipboardWrites(page)
   await fallbackFileApis(page)
   await page.goto('/')
 })
@@ -72,7 +74,7 @@ test('copy prompt: an AI action copies the prompt and the dialog closes itself',
   expect(prompt).toContain('Proofread the entire document')
   // the AI tool reads the document itself
   expect(prompt).not.toContain(DOC_TEXT)
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(prompt)
+  expect(await copiedText(page)).toBe(prompt)
   // nothing touches the dialog: it closes by itself
   await expect(dialog(page)).toHaveCount(0, { timeout: 8000 })
   expect(requests).toEqual([])
@@ -93,7 +95,7 @@ test('copy prompt: touching the dialog stops its countdown', async ({ page }) =>
   // the prompt is editable, and Copy again copies the edited text
   await dialog(page).locator('textarea').fill('Edited prompt')
   await dialog(page).getByRole('button', { name: 'Copy again' }).click()
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('Edited prompt')
+  await expect.poll(() => copiedText(page)).toBe('Edited prompt')
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toHaveCount(0)
 })
@@ -115,7 +117,7 @@ test('copy prompt: translate slide copies a prompt for the chosen language', asy
   expect(prompt).toContain('slide 1 of this presentation')
   expect(prompt).toContain('into Japanese (ja)')
   expect(prompt).toContain('live_tab_execute')
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(prompt)
+  expect(await copiedText(page)).toBe(prompt)
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toHaveCount(0)
   expect(requests).toEqual([])
