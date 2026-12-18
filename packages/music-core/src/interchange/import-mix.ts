@@ -48,7 +48,8 @@ const NAMED: [Family, RegExp][] = [
 export const VOICE =
   /\b(voice|vocals?|soprano|sopran|mezzo|alto|contralto|tenor|tenore|baritone?|bariton|bass voice|singer|choir|chorus|coro|chor|canto|stimme|voix)\b/
 
-export const plainName = (name: string) => name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+export const plainName = (name: string) =>
+  name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ß/g, 'ss')
 
 /** A unit's family: its name first (bowed strings, voices), then its preset. */
 function familyOf(unit: MixUnit): Family {
