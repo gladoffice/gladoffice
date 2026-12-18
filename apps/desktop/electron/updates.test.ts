@@ -173,8 +173,8 @@ describe('which release (the owner order of 2026-12-14: web first, then Linux, t
   const RELEASES = 'https://github.com/gladoffice/gladoffice/releases'
   const entry = (tag: string) =>
     `<entry><id>tag:github.com,2008:Repository/1/${tag}</id><link type="text/html" rel="alternate" href="${RELEASES}/tag/${tag}"/><title>GladOffice ${tag}</title></entry>`
-  // newest first, as GitHub writes it: a web-only release, the converter's, a Windows-only
-  // one and the Linux one
+  // newest first, as GitHub writes it: a web-only release, one with no packages, a
+  // Windows-only one and the Linux one
   const atom = `<?xml version="1.0"?><feed>${[
     'v1.0.0-alpha.4',
     'assets-20261113',

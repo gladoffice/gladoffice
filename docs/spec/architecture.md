@@ -2777,9 +2777,10 @@ desktop app (`apps/desktop/package.json`, which electron-builder reads, and
 Android's `versionName` and `versionCode`, which Tauri derives from that version.
 All of them are `0.1.0` for the Alpha release.
 
-Releases tagged `assets-YYYYMMDD` are not app releases: they carry the packs of the
-template pictures and hosted fonts that `packs.json` pins (Build and hosting, Large files
-outside git), are never marked latest, and stay up as long as a commit pins them.
+Releases tagged `assets-YYYYMMDD` are not app releases and are not in this repository: they
+are releases of `gladoffice/assets` and carry the packs that `packs.json` pins and the
+desktop office converter (Build and hosting, Large files outside git), are never marked
+latest, and stay up as long as a commit pins them.
 
 Nothing is published to npm yet. When the `gladoffice` package is published, a
 prerelease goes out under the `alpha` or `beta` dist-tag (`npm publish --tag alpha`),

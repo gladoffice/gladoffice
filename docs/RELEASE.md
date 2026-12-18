@@ -184,7 +184,7 @@ node tools/svg-assets/check.mjs apps/svg/library/bundles           # the same pa
 GLADOFFICE_PACKS_OUT=../tmp/assets-packs/release \
   node tools/packs/packs.mjs pack --tag assets-<YYYYMMDD>schema1  # one new pack, never over an existing tag
 sha256sum ../tmp/assets-packs/release/assets-<YYYYMMDD>schema1/svg-library-<YYYYMMDD>schema1-01.tar
-node tools/packs/packs.mjs upload --run                            # with the other local packs (TODO.md, Push day); needs the repository and `gh auth login`
+node tools/packs/packs.mjs upload --run                            # with the other local packs (TODO.md, Push day); needs `gladoffice/assets` with a commit on `main`, and `gh auth login`
 git add packs.json && git commit -m "SVG library pack rebuilt with schema 1 metadata"
 ```
 
@@ -251,7 +251,7 @@ is the attestation of the build that was deployed, not a rebuild.
 the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub's runners:
 
 1. `build` builds the tag's commit with every pack, the office converter pinned in
-   `apps/desktop/converter.json` (downloaded from its release and checked against its
+   `apps/desktop/converter.json` (downloaded from its release in `gladoffice/assets`, the `packs.json` `"repo"`, and checked against its
    SHA-256, as the desktop release does) and the production addresses of
    [deploy-cloudflare.md](deploy-cloudflare.md) step 5 (`bun run build:site`), runs the deploy
    guard `check-deploy` (it runs `check-web-build`), writes the manifest, packs the deployed folders into
