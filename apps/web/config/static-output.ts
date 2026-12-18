@@ -110,7 +110,11 @@ export function staticOutput(): Plugin {
         // still takes the newest worker over (architecture.md, Service worker)
         const updater = findSourceChunk(chunks, '/apps/web/src/service-worker.ts')
         if (!updater) this.error('The lazy service worker registration is missing.')
-        lateShellAssets = [playback, toast, lock, unknown, legacy, updater]
+        // Version history, loaded by the session's first save: a first save offline keeps its
+        // version too (version-history.md, Code and budgets)
+        const versions = findSourceChunk(chunks, '/apps/web/src/versions/store.ts')
+        if (!versions) this.error('The lazy Version history is missing.')
+        lateShellAssets = [playback, toast, lock, unknown, legacy, updater, versions]
           .flatMap((chunk) => [...chunksFor(bundle, chunk.fileName)])
           .filter((file) => /\.(?:js|css)$/.test(file))
         moduleGraph = {

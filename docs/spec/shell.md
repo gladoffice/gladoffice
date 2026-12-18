@@ -2465,9 +2465,14 @@ not part of its opening`, `tools/tests/check-web-build.test.mjs`).
 ZIP checks offline, not the synthesizer's instruments`,
       `apps/web/tests/editor-preload.test.ts`; E2E `a compressed MusicXML file opens for the
 first time offline once the installed app prefetched Music`, `e2e/web/offline.spec.ts`).
-      Docs keeps the OOXML repair its save worker imports on every Save, so a first offline
-      save finds it (`a first offline DOCX save finds the save worker's own lazy chunks in
-the offline copy`, `e2e/web/offline.spec.ts`).
+      Docs keeps the field check, the OOXML repair and the SHA-256 (paragraph ids and new
+      picture names) its save worker imports on every Save, so a first offline save finds
+      them, and the parts it imports only for some documents, the chart patches (a chart
+      edited) and the data bindings (bound content controls), so a first offline save of such
+      a document finds them too (`a Docs file saved for the first time offline finds the .docx
+build Worker's lazy part %s`,
+      `apps/web/tests/editor-preload.test.ts`; E2E `a first offline DOCX save finds the save
+worker's own lazy chunks in the offline copy`, `e2e/web/offline.spec.ts`).
     - Every `likelyAfterOpen`, `onUseAfterOpen` and `workerPartsOnUse` rule of an editor in
       the build, and every top-level alternative of its pattern, matches a module of the
       build (the page's chunks or a worker's); the build fails on one that matches nothing,
