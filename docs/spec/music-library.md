@@ -730,8 +730,11 @@ says how its notes were verified`.
 
 ### Cross-checked bulk import
 
-Owner decisions, 2026-12-11 (all "as recommended"): the classical collection grows to about
-1,000 pieces (233 in the library, Duet's MuseScore 3 deliveries, and bulk imports). The first
+Owner decisions, 2026-12-11 (all "as recommended"): the classical collection grows beyond its
+233 pieces (Duet's MuseScore 3 deliveries, and bulk imports). The collection has no target count
+(owner decision, 2026-12-18: the earlier "about 1,000 pieces" is dropped; the library holds
+2,104 classical pieces); it takes every piece that passes the gate below, and the rows held there
+stay open (More sources, Classical residue). The first
 bulk batch takes up to 300 new pieces from the cross-checkable rows of the survey
 (`recommended-new.csv`: works with at least two independent encodings, ranked by fame, not
 already in the library or in Duet's list). `scripts/classical-bulk.ts` does it, repeatably,
@@ -800,7 +803,7 @@ from a job file outside the repository (`--jobs <file>`, default
 - **Batches.** Batch 1 (`bulk1`) is the recommended list; later batches (`bulk2`, …) take the
   next rows of the survey's ranked list (`ranked-top3000.csv`) in fame order, skipping library
   pieces, Duet's MuseScore 3 targets and works first published after 1930, through the same
-  gate, reviews and checks, until the collection reaches about 1,000 pieces or the list ends
+  gate, reviews and checks, until the list ends
   (coordinator, 2026-12-11). Each batch keeps its decided jobs (`<classical source>/<batch>/jobs.json`),
   so `classical-bulk.ts --all` re-imports every batch mechanically after an importer change, with no
   new review.
@@ -892,6 +895,46 @@ MusicXML: cue notes, Marks left open at the end; music/score-model.md, after-gra
 itself is unchanged. A row that now passes takes the same title and instrumentation review,
 names and popularity as bulk7's, as batch `bulk10`; every row's outcome is in
 `reports/classical-bulk.md` (607 rows: 381 imported, 14 rejected, 212 still held).
+
+**Classical residue** (owner decision, 2026-12-18: no target count, the residue goes on in Alpha).
+The 212 held rows went through the unchanged gate again with the importer of 2026-12-18; every
+row's causes and bars are in `reports/classical-residue.md`, with the pieces still without a
+score file (MusicXML pack, Tracks matched in order). Two songs now pass and were imported as
+batch `bulk12` after the same title and instrumentation review (Brahms's Die Spröde, Op. 58
+No. 3; Munktell's Fascination). No second encoding exists for the rest: all 210 are OpenScore
+Lieder or String Quartets files that the survey found in no other corpus (one quartet has a
+Mutopia encoding of another movement), so neither a cross-check nor a majority can settle them.
+The causes, by the rules each would need (a row counts under every cause it has):
+
+- **Proposed, awaiting the owner; not applied.** None changes a written pitch, onset or
+  duration, but R1 and R4 decide what sounds (below); together they would let 128 rows through
+  the gate, to the title and instrumentation review:
+  - R1, `placeholder note without a notehead silenced`: the importer's own rule since the
+    owner's report on the Emperor Quartet's turns (music/interchange.md, Mark placeholders); the
+    silenced note doubles a pitch that another voice already sounds at that moment, so this
+    does change what sounds: that doubled note is no longer struck (40 rows; 30 held for it
+    alone).
+  - R2, playback marks moved or approximated like those the owner accepted on 2026-12-11: a trill
+    line drawn over its note, a technique mark moved to the next event, colliding techniques, two
+    hairpins at once, a niente hairpin's level, a rit./accel. amount held to the tempo range (22;
+    11 alone).
+  - R3, marks the importer keeps but does not play: soft accents, other articulations and
+    notations, open strings, slides, `sound` play and instrument-change hints, accidental
+    words, a second ornament, and words on rests, grace notes or in a second verse (58; 43
+    alone). Three of these rows carry `detached-legato`, which the harmless list names as not
+    harmless today: the owner decides it apart.
+  - R4, a natural harmonic (`<harmonic><natural/>`) that names neither a base nor a touching
+    pitch plays its written pitch, as MuseScore, which wrote these files, plays it; this decides
+    which pitch sounds, since the circle alone does not say whether the written note is the
+    sounding or the touched one (20; 8 alone).
+  - R5, a hairpin that starts on a part's last note (a swell over the final chord): the model
+    ends a hairpin on a later event, so `checkScore` reports it open; the importer would leave
+    it out and report it (18; 13 alone). This one needs an importer change.
+- **Left for a person** (82 rows): written rhythm the importer had to round or reinterpret
+  (event timing rounded to the grid, tuplets and meters flattened, overfull bars, a duration
+  that disagrees with its written value), notes dropped (chord members, a tremolo's second
+  note), dangling grace notes, ranges, al Fine, ottavas and keys. These change what sounds, so
+  no rule takes them; the report names the bars for each.
 
 Acceptance (`tests/movements.test.ts`): `a whole-work file is cut into its movements where a
 final barline is followed by a new numbering or a movement number`, `a cut movement keeps the
@@ -993,12 +1036,13 @@ export of the `.gladmusic`:
   every bar of every track, note for note (`every classical score file imports to the notes of
 its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric versions are the
   library's). The pack build imports every file before it lists it; the test checks every
-  file against its pin and imports every tenth again (all 2,011 take longer than a test runs).
+  file against its pin and imports every tenth again (all 2,092 take longer than a test runs).
 - **Outside git.** The `.mxl` files and the README are a packed group, `music-scores`
   (`packages/music-library/library/scores/`; architecture.md, Large files outside git),
   optional until its pack is published (pinned 2026-12-18 as `assets-20261218scores3`, the
   whole group in one pack after bulk11, replacing `assets-20261215scores2` and
-  `assets-20261215scores`, neither of them uploaded; the
+  `assets-20261215scores`, neither of them uploaded; the 81 score files of 2026-12-18 (Tracks
+  matched in order, and bulk12) and the README listing them wait for the next repack; the
   scripts write the day of the run as the identification date, so a rebuild on another day
   either sets each file's date back to its pinned bytes' date, as the 2026-12-15 rebuild did,
   or changes its pins):
@@ -1010,7 +1054,8 @@ its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric ver
   nothing asks for a file the pack does not have. Unit tests and the CLI read the package's
   own `library/scores/`.
 - **Existing pieces** (after the re-import comparison of 2026-12-11;
-  `classical-scores.ts --existing <classical source>`): a piece imported from MusicXML (PDMX or
+  `classical-scores.ts --existing <classical source> [--only <id,…>]`, the latter leaving every
+  other piece's file and pin as they are): a piece imported from MusicXML (PDMX or
   OpenScore) uses the recorded input, already cut to its recorded measures, when it imports to
   exactly the library piece's notes (route `source`). Every other piece (converted from
   LilyPond or MIDI, read by OMR or by hand, carrying owner overrides or repairs, or whose
@@ -1028,7 +1073,20 @@ its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric ver
   but whose current import writes them differently (marks such as hairpins, pedal, sound
   levels and tremolos, voices, rests), a near pair; 13 have none closer. A score is never read
   from a print by AI for this (owner ban, 2026-12-11), so the MIDI pieces and the 13 keep the
-  browser's export until a human settles them.
+  browser's export until a human settles them (overtaken on 2026-12-18 for all but 12 of them:
+  Tracks matched in order, below).
+- **Tracks matched in order** (2026-12-18). The same-notes check (`sameNotes`) pairs the two
+  scores' tracks in their order, not by id: a track's id is a name, not a note, and a MusicXML
+  import names its tracks `track1`, `track2`, … while a MIDI conversion's are `midi-<n>-<m>`. The
+  scores still need the same tracks in number and kind and, in every bar of every track, the same events
+  (MIDI velocities included, which the export writes as each note's `dynamics` and the import
+  reads back). With it, 79 of the 91 pieces left without a score file get one by the `export`
+  route: 77 of the 78 MIDI conversions, Jupiter (its override moved tracks) and the Canon (its
+  continuo tracks), whose only difference was the ids. The other 12 (O Holy Night, the one MIDI conversion
+  among them, and 11 others), whose export loses or moves a mark on the way back (words, a slur,
+  a hairpin end, an ornament's accidental, a voice number), are listed in the residue report (More sources,
+  Classical residue). Acceptance (`tests/classical-bulk.test.ts`): `a score file matches its piece whatever
+its tracks are called, but not with its tracks in another order`.
 - **Near pairs** (owner decision, 2026-12-15, as proposed): the 16 near pairs get a score file
   the class-B way (Re-import with the current importers, Class B), notes being equal instead of
   improved. Every one of their encodings is the piece's own recorded MusicXML input, so the
@@ -1261,7 +1319,7 @@ dist-music, else beside the template files`, `apps/web/tests/template-site.test.
   the view on the main library, which still loads its search data and names. The agent
   search (and so the background music picker) reads the main files and the shard's.
 - **Classical shard (2026-12-11).** The main catalogue was at 58.5 of its 64 KiB with 1,520
-  pieces, and the classical collection grows to about 1,000 (Cross-checked bulk import), so the
+  pieces, and the classical collection was then planned at about 1,000 (Cross-checked bulk import), so the
   Classical masterpieces move to a shard of their own (its folders: Classical shards, below; `collection: "classical"`,
   shaped as the Video scores shard; budgets unchanged, each file alone). Because the Default
   order lists them first, the view loads this shard together with the main catalogue when it

@@ -71,24 +71,29 @@ export async function scoreFile(input: Uint8Array, identity: ScoreIdentity): Pro
   return mxlFile(score, { mtime: MTIME })
 }
 
-/** Whether two scores hold the same notes in every bar of every track. */
+/** Whether two scores hold the same notes in every bar of every track, tracks paired in order. */
 export function sameNotes(a: MusicDoc, b: MusicDoc): boolean {
   // words are not notes: their lyric versions are named by the library, not the source; nor
-  // are kept MusicXML elements (`extra`), which a piece made before 2.1 does not have
-  const notes = (doc: MusicDoc) =>
-    JSON.stringify([
+  // are kept MusicXML elements (`extra`), which a piece made before 2.1 does not have; nor are
+  // track ids, which a MusicXML import writes as track1, track2… (MusicXML pack, Tracks matched
+  // in order)
+  const notes = (doc: MusicDoc) => {
+    const order = new Map(doc.tracks.map((t, i) => [t.id, String(i)]))
+    return JSON.stringify([
+      doc.tracks.map((t) => t.kind),
       doc.form,
       doc.sections.map((s) =>
         s.bars.map((bar) =>
           Object.fromEntries(
             Object.entries(bar.notes).map(([track, events]) => [
-              track,
+              order.get(track) ?? `?${track}`,
               events.map(({ lyric: _, extra: _x, ...event }) => event),
             ]),
           ),
         ),
       ),
     ])
+  }
   return notes(a) === notes(b)
 }
 
@@ -101,6 +106,7 @@ export async function existingScores(
   source: string,
   root = PACKAGE,
   today = new Date().toISOString().slice(0, 10),
+  only?: ReadonlySet<string>,
 ): Promise<{ routes: Record<string, 'source' | 'export'>; missing: string[] }> {
   const inputs = new Map<string, { input: string; format: string; dir: string }>()
   for (const batch of ['top200', 'top500']) {
@@ -112,7 +118,7 @@ export async function existingScores(
   const routes: Record<string, 'source' | 'export'> = {}
   const missing: string[] = []
   for (const meta of classicalMetas(root)) {
-    if (/^bulk\d/.test(meta.from)) continue
+    if (/^bulk\d/.test(meta.from) || (only && !only.has(meta.id))) continue
     const piece = parseMusicFile(
       readFileSync(join(root, 'library', 'pieces', `${meta.id}.gladmusic`)),
     )
@@ -214,11 +220,21 @@ export function writePack(
 }
 
 if (import.meta.main) {
-  // --existing <classical source>: the pieces before the bulk imports get their score files first
+  // --existing <classical source>: the pieces before the bulk imports get their score files first;
+  // --only <id,…> limits it to those pieces, so the others keep their pinned bytes and dates
   const at = process.argv.indexOf('--existing')
+  const onlyAt = process.argv.indexOf('--only')
+  const only = onlyAt >= 0 ? process.argv[onlyAt + 1]?.split(',').filter(Boolean) : undefined
+  if (onlyAt >= 0 && (!only?.length || at < 0))
+    throw new Error('--only takes a list of piece ids and needs --existing <classical source>')
   let routes: Record<string, 'source' | 'export'> = {}
   if (at >= 0) {
-    const existing = await existingScores(process.argv[at + 1] ?? CLASSICAL_SOURCE)
+    const existing = await existingScores(
+      process.argv[at + 1] ?? CLASSICAL_SOURCE,
+      PACKAGE,
+      undefined,
+      only && new Set(only),
+    )
     routes = existing.routes
     const count = (r: string) => Object.values(routes).filter((v) => v === r).length
     console.log(

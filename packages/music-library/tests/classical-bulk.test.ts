@@ -218,6 +218,29 @@ describe('cross-checked bulk import', () => {
     expect(sameNotes(plain, kept)).toBe(false)
   })
 
+  it('a score file matches its piece whatever its tracks are called, but not with its tracks in another order', async () => {
+    const plain = await doc(score([melody, bass]))
+    const renamed = structuredClone(plain)
+    const ids = new Map(renamed.tracks.map((t, i) => [t.id, `midi-${i + 2}-${i + 1}`]))
+    for (const t of renamed.tracks) t.id = ids.get(t.id)!
+    for (const bar of renamed.sections.flatMap((s) => s.bars))
+      bar.notes = Object.fromEntries(
+        Object.entries(bar.notes)
+          .reverse()
+          .map(([track, events]) => [ids.get(track)!, events]),
+      )
+    expect(sameNotes(plain, renamed)).toBe(true)
+    const otherKind = structuredClone(renamed)
+    otherKind.tracks[1]!.kind = 'auto'
+    expect(sameNotes(plain, otherKind)).toBe(false)
+    const swapped = structuredClone(renamed)
+    swapped.tracks.reverse()
+    expect(sameNotes(plain, swapped)).toBe(false)
+    const fewer = structuredClone(renamed)
+    fewer.tracks.pop()
+    expect(sameNotes(plain, fewer)).toBe(false)
+  })
+
   it('every classical score file imports to the notes of its library piece', async () => {
     const scores = join(PACKAGE, 'library', 'scores')
     const index = JSON.parse(readFileSync(join(PACKAGE, 'classical', 'scores.json'), 'utf8'))

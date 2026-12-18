@@ -25,6 +25,7 @@ re-import comparison and their class A adoption first (Re-import with the curren
 - bulk9: Mutopia Public Domain entries, converted with python-ly and checked against LilyPond's own MIDI (More sources): 475 rows; 4 imported, 471 held, 0 rejected
 - bulk10: the 607 bulk7 rows held for open hairpins and slurs, cue notes, dangling grace notes and al Fine, again through the gate after the importer learnt those marks (More sources, Held rows, second pass; listed under bulk7 too, as first held): 381 imported, 212 held, 14 rejected
 - bulk11: the rows rejected for a voice part on an instrument sound, again through the review and the gate after the importer learnt to sing a part named for a voice with words (More sources; 2026-12-18; listed under their first batch too): 274 rows; 85 imported, 8 held, 181 rejected
+- bulk12: the 212 rows bulk10 still held, through the unchanged gate again with the importer of 2026-12-18 (More sources, Classical residue; every row's causes and bars, and the rules proposed for them, in `reports/classical-residue.md`): 2 imported (curated), 210 held
 
 ## bulk1
 
@@ -7268,3 +7269,10 @@ Source · piece · status · id or reason. The rows of bulk1–5, bulk7, bulk8 a
 - pdmx-single · Ludwig van Beethoven: Ewig dein WoO 161 - Ludwig van Beethoven · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
 - lieder · Hugo Wolf: Mörike-Lieder No. 15 Auf einer Wanderung · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
 - lieder · Ruggero Leoncavallo: Mattinata · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+
+## bulk12
+
+Source · piece · status · id or reason. The 210 rows still held are listed with their causes and bars in `reports/classical-residue.md`.
+
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.58 No. 3 Die Spröde · imported · `classical-brahms-op58-3` (curated)
+- lieder · Helena Munktell: 10 Songs No. 6 Fascination · imported · `classical-munktell-10-songs-6-fascination` (curated)

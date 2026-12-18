@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-munktell-10-songs-6-fascination",
+  "name": "10 Songs, No. 6 Fascination",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "10 Songs, No. 6 Fascination",
+  "composer": "Helena Munktell",
+  "description": "A French mélodie for voice and piano on a poem by Emma Sparre, from a set of ten songs, with the words kept. Good for song study or quiet listening.",
+  "sourceNote": "10 Songs, No. 6 Fascination. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Munktell,_Helena/10_Songs/06_Fascination/lc6655823.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "bulk12/munktell-10-songs-6-fascination.gladmusic"
+}
