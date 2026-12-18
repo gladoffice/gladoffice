@@ -173,7 +173,11 @@ fn remove_older_slots(base: &Path) {
     let prefix = seed_prefix();
     for entry in std::fs::read_dir(base).into_iter().flatten().flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
-        if name.starts_with("profile-") && !name.starts_with(&prefix) {
+        // a lock: an older build still running (an update with its window open) uses it
+        if name.starts_with("profile-")
+            && !name.starts_with(&prefix)
+            && !entry.path().join(".lock").exists()
+        {
             let _ = std::fs::remove_dir_all(entry.path());
         }
     }

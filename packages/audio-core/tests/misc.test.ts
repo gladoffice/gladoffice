@@ -91,6 +91,10 @@ describe('peaks, resampling and the header sniffer', () => {
     )
     info.set([0xff, 0xfb, 0x70, 0x00], 417)
     expect(mp3Kbps(info)).toBe(96)
+    // snapped to the nearest MPEG-1 rate: an average of 173, an MPEG 2 frame of 24
+    view.setUint32(48, 56_490)
+    expect(mp3Kbps(vbr)).toBe(160)
+    expect(mp3Kbps(frame([0xff, 0xf3, 0x30, 0xc0]))).toBe(32)
     expect(mp3Kbps(new Uint8Array(64))).toBeUndefined()
     expect(mp3Kbps(writeWav([new Float32Array(100)], 8000))).toBeUndefined()
   })

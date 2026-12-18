@@ -705,7 +705,7 @@ is a later decision); the web build and the mobile app keep the WebAssembly conv
 - **Profiles:** never the user's own. Each call takes an idle profile from a pool or makes
   a new slot (`profile-<seed>-<n>`, `<seed>` a hash of the seeded settings, so a slot an
   older build seeded is never taken again, and is removed when a run of the app makes its
-  first slot: `an existing profile gets the current seed`, office-convert review
+  first slot, unless a LibreOffice of that build holds its lock: `an existing profile gets the current seed`, office-convert review
   2026-12-17), so concurrent calls never share one; a warm profile saves
   about 0.2 s a call (Measured). Every profile is seeded before its first start with
   `MacroSecurityLevel` 3, `DisableMacrosExecution` true and `BlockUntrustedRefererLinks`

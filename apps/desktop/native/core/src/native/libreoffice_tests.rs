@@ -327,12 +327,17 @@ fn an_existing_profile_gets_the_current_seed() {
     assert!(PROFILE_SETTINGS.contains(calc_never));
     let stale = PROFILE_SETTINGS.replace(calc_never, &calc_never.replace("1", "0"));
     std::fs::write(older.join("registrymodifications.xcu"), stale).unwrap();
+    // an older build still running holds its slot's lock: that slot stays
+    let running = base.join("profile-1");
+    std::fs::create_dir_all(&running).unwrap();
+    std::fs::write(running.join(".lock"), "").unwrap();
     let profile = pool.take_profile().unwrap();
     let settings =
         std::fs::read_to_string(profile.join("user/registrymodifications.xcu")).unwrap();
     assert_eq!(settings, PROFILE_SETTINGS);
     // the older slot is removed when this run makes its first one; this seed's stay
     assert!(!base.join("profile-0").exists());
+    assert!(running.exists());
     let kept = pool.take_profile().unwrap();
     assert!(profile.exists() && kept.exists());
     let _ = std::fs::remove_dir_all(&base);

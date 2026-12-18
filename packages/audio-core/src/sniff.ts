@@ -156,9 +156,18 @@ const MPEG2_KBPS = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160
 /**
  * An MP3's bitrate in kbit/s, for an encode back into it (docs/spec/audio.md, Bitrate): a
  * VBR file's average from its Xing tag's frame and byte counts, else its first audio
- * frame's (the one after an Info tag's frame, which is no audio)
+ * frame's (the one after an Info tag's frame, which is no audio), snapped to the nearest
+ * MPEG-1 rate the encoder writes
  */
 export function mp3Kbps(b: Uint8Array): number | undefined {
+  const kbps = fileKbps(b)
+  if (!kbps) return undefined
+  return MPEG1_KBPS.slice(1).reduce((best, k) =>
+    Math.abs(k - kbps) < Math.abs(best - kbps) ? k : best,
+  )
+}
+
+function fileKbps(b: Uint8Array): number | undefined {
   const frame = firstFrame(b)
   if (!frame) return undefined
   const { at, version, tag } = frame
