@@ -699,7 +699,8 @@ export async function setConfiguration(
     apiKey = held.apiKey
   }
   // a seal is made here only, from `encryption`, never taken from the caller
-  const config = validateConfiguration({ ...input, apiKey, sealed: undefined })
+  const { sealed: _callerSeal, ...unsealed } = input
+  const config = validateConfiguration({ ...unsealed, apiKey })
   // web only: the desktop and mobile apps keep the key in their keychain
   let unlock: UnlockKey | null = null
   let sealed: SealedKey | undefined
