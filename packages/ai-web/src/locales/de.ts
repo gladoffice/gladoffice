@@ -215,4 +215,17 @@ export default {
     'In den Einstellungen ist „Vollständig offline arbeiten“ aktiviert. Es wurde nichts gesendet. Deaktivieren Sie die Option, um diesen Anbieter zu nutzen.',
   acpProblem_offline:
     'In den Einstellungen ist „Vollständig offline arbeiten“ aktiviert. Lokale Agenten starten deshalb nicht. Deaktivieren Sie die Option, um einen lokalen Agenten zu verwenden.',
+  encryptKey: 'Encrypt the API key with a passphrase',
+  encryptKeyNote:
+    'The key is stored encrypted, and the app asks for the passphrase once per page, before the first request. A forgotten passphrase cannot be recovered: forget the key and enter it again.',
+  passphrase: 'Passphrase',
+  passphraseConfirm: 'Confirm passphrase',
+  passphraseKeep: 'Leave empty to keep the current passphrase',
+  error_passphrase: 'Enter the same passphrase in both fields.',
+  error_locked: 'The key is still locked. Enter its passphrase to change these settings.',
+  unlockTitle: 'Unlock the API key',
+  unlockText: 'Enter the passphrase that encrypts your API key in this browser.',
+  unlockWrong: 'The passphrase is wrong.',
+  unlockButton: 'Unlock',
+  unlockCancel: 'Cancel',
 } satisfies AiPanelStrings

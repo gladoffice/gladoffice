@@ -164,6 +164,42 @@ them`).
     unencrypted in IndexedDB, and the UI says so; in the desktop app it goes to the
     system keychain instead ([Desktop](#desktop)), in the mobile app to the device's
     secure storage ([mobile.md](mobile.md#in-app-ai)).
+  - **Encrypt the API key with a passphrase** (web app only; owner decision, 2026-12-17,
+    like TypingMind's option). With "remember" ticked the form offers one more box, off by
+    default; ticked, the user types a passphrase twice (Passphrase, Confirm passphrase).
+    The remembered configuration then holds, instead of the key, only `sealed`: the
+    ciphertext, the salt, the IV, the iteration count and a version
+    (`packages/ai-web/src/key-seal.ts`). WebCrypto only: PBKDF2-SHA-256 over the passphrase
+    with a random 16-byte salt at 600,000 iterations (OWASP's current recommendation)
+    derives an AES-GCM 256-bit key, non-extractable, which encrypts the key with a random
+    12-byte IV. Neither the passphrase nor the derived key is stored. The first keyed request
+    of a page (a Send, Test connection with the held key, any `keyedFetch`) finds the key
+    sealed and asks for the passphrase in our own dialog (`KeyUnlockDialog.svelte`, loaded on
+    that first use, never with the first open); the derived key then stays in the shell's
+    module scope (`settings-session.ts`) until the page closes, and the key is held in memory
+    as a remembered key is today. A wrong passphrase fails AES-GCM's tag check and the dialog
+    says the passphrase is wrong; Cancel sends nothing. Two requests waiting at once share one
+    dialog. A forgotten passphrase cannot be recovered: Forget clears the stored entry as
+    today (and the derived key), Clear all data is unchanged. Changing: with encryption on
+    and both passphrase fields empty, a save keeps the current passphrase; a new passphrase
+    in both fields encrypts again with a new salt; unticking the box stores the key
+    unencrypted. Each needs the key: a new key typed in the form, or the held key, which asks
+    for the current passphrase first. Another window that changes the passphrase stores a
+    new salt: this window's derived key no longer fits, and its next keyed request asks
+    again. No passkey and no auto-lock timer. The desktop and mobile apps keep the keychain
+    and offer no such box. The CLI and MCP server call no AI provider and keep no key (the
+    outside agent that drives them has its own), so this is web only and the CLI is not
+    affected. Tests:
+    `a sealed key opens only with its passphrase`, `the sealed record holds no key or
+passphrase`, `each seal has its own salt and IV` (`packages/ai-web/tests/key-seal.test.ts`);
+    `an encrypted key is stored sealed and unlocked once per page`, `a wrong passphrase
+unlocks nothing and Cancel sends nothing`, `two requests waiting for the passphrase share one
+dialog`, `saving with an empty passphrase keeps the current one; a new one seals again`,
+    `turning encryption off stores the key plainly after the current passphrase`, `Forget
+drops the stored key and the derived key` (`packages/ai-web/tests/key-passphrase.test.ts`);
+    `the passphrase fields need to match` (`panel-storage.test.ts`); Chromium, Firefox and
+    WebKit E2E (`e2e/web/ai-key-passphrase.spec.ts`) `an encrypted key: set, reload, a wrong
+passphrase, unlock, forget`.
   - **Keys stay in the shell** (owner decision, 2026-11-23; security audit of opened
     files). The key lives only in the top page (the shell), in a module-scoped object
     (`packages/ai-web/src/settings-session.ts`), never on a window global; only the shell

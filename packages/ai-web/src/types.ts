@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { SealedKey } from './key-seal'
 /**
  * `acp`: the user's own local agent, with no key or model (docs/spec/ai-acp.md); `prompt`:
  * every send copies a prompt for the user's own MCP-connected AI tool (docs/spec/ai-copy-prompt.md).
@@ -28,6 +29,11 @@ export interface AiConfiguration {
    */
   verified?: boolean
   remember: boolean
+  /**
+   * A remembered key encrypted with a passphrase, in storage instead of `apiKey`
+   * (docs/spec/ai.md, Encrypt the API key with a passphrase); never given to an editor frame.
+   */
+  sealed?: SealedKey
 }
 export interface ToolDefinition {
   name: string

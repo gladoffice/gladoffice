@@ -44,9 +44,14 @@ it('long help texts open from a ? toggle after their field', async () => {
   const toggles = [...root.querySelectorAll<HTMLDetailsElement>('details.help')]
   const names = toggles.map((d) => d.querySelector('summary')!.getAttribute('aria-label'))
   expect(names).toEqual(
-    [en.provider, en.thinkingMode, en.pictures, en.remember, en.instructionsTitle].map((topic) =>
-      en.helpAbout.replace('{topic}', topic),
-    ),
+    [
+      en.provider,
+      en.thinkingMode,
+      en.pictures,
+      en.remember,
+      en.encryptKey,
+      en.instructionsTitle,
+    ].map((topic) => en.helpAbout.replace('{topic}', topic)),
   )
   for (const toggle of toggles) {
     expect(toggle.open).toBe(false)
@@ -58,6 +63,7 @@ it('long help texts open from a ? toggle after their field', async () => {
     en.thinkingModeNote,
     en.picturesNote,
     en.rememberNote,
+    en.encryptKeyNote,
     en.instructionsNote,
   ]
   for (const text of texts) {

@@ -190,4 +190,17 @@ export default {
     '设置中已开启“完全离线工作”，因此未发送任何内容。要使用此服务商，请先关闭该设置。',
   acpProblem_offline:
     '设置中已开启“完全离线工作”，因此不会启动本地智能体。要使用本地智能体，请先关闭该设置。',
+  encryptKey: 'Encrypt the API key with a passphrase',
+  encryptKeyNote:
+    'The key is stored encrypted, and the app asks for the passphrase once per page, before the first request. A forgotten passphrase cannot be recovered: forget the key and enter it again.',
+  passphrase: 'Passphrase',
+  passphraseConfirm: 'Confirm passphrase',
+  passphraseKeep: 'Leave empty to keep the current passphrase',
+  error_passphrase: 'Enter the same passphrase in both fields.',
+  error_locked: 'The key is still locked. Enter its passphrase to change these settings.',
+  unlockTitle: 'Unlock the API key',
+  unlockText: 'Enter the passphrase that encrypts your API key in this browser.',
+  unlockWrong: 'The passphrase is wrong.',
+  unlockButton: 'Unlock',
+  unlockCancel: 'Cancel',
 } satisfies AiPanelStrings

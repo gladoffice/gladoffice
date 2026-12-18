@@ -521,12 +521,13 @@ export async function streamCompletion(
     if (options.signal?.aborted) throw new Error('Request canceled.')
   }
   ensureActive()
+  const response = await fetchCompletion(config, request, options, true)
+  // the key is read once the request went: a sealed key is opened only by that request
   const text = guardedText(secretOf(config), (delta) => {
     ensureActive()
     options.onDelta(delta)
     ensureActive()
   })
-  const response = await fetchCompletion(config, request, options, true)
   const streaming =
     response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() ===
     'text/event-stream'

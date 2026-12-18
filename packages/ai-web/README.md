@@ -38,6 +38,11 @@ probe. Tests: `tests/acp-*.test.ts`, with a test-only Node agent host
   a previously remembered copy. Forget removes the saved configuration.
 - Browser-local storage is not encrypted or an isolation boundary against
   same-origin scripts, XSS, or browser extensions. The UI states this plainly.
+- In the web app the user may also encrypt the remembered key with a passphrase
+  (`src/key-seal.ts`: PBKDF2-SHA-256, AES-GCM, WebCrypto only); the first keyed request
+  of a page asks for it in `KeyUnlockDialog.svelte` (`src/key-unlock.ts`, loaded on use),
+  and the derived key stays in `settings-session.ts` for that page (docs/spec/ai.md,
+  Encrypt the API key with a passphrase).
 - No cookies, referrer, request cache, redirects, proxy, login, tracking, or automatic
   retry of chat requests. No API key appears in a URL. Provider error bodies are not
   reflected into UI.
