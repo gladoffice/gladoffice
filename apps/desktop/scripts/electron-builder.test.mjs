@@ -13,12 +13,22 @@ import { fileURLToPath } from 'node:url'
 import appImageTarget from 'app-builder-lib/out/targets/appimage/AppImageTarget.js'
 import { LinuxTargetHelper } from 'app-builder-lib/out/targets/LinuxTargetHelper.js'
 import { validateConfiguration } from 'app-builder-lib/out/util/config/config.js'
-import { LINUX_APP_ID, appManifest, builderConfig, refreshFeed } from './package.mjs'
+import { LINUX_APP_ID, appManifest, builderConfig, loadMenuWords, refreshFeed } from './package.mjs'
 import { RELEASE_ASSETS } from './release-assets.mjs'
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
 const base = read('../electron-builder.json')
-const paths = { stage: '/s', output: '/o', dist: '/d', content: '/c', version: '1.0.0-alpha.1' }
+const { en } = await loadMenuWords(['en'])
+// a stand-in for a translated dictionary: the tests write no translation
+const de = { ...en, settingsQuickBar: `${en.settingsQuickBar} [de]` }
+const paths = {
+  stage: '/s',
+  output: '/o',
+  dist: '/d',
+  content: '/c',
+  version: '1.0.0-alpha.1',
+  words: { en, de },
+}
 const config = builderConfig(base, paths)
 
 test('the configuration is one electron-builder accepts', async () => {
@@ -52,6 +62,20 @@ test('the AppImage launcher action runs the AppImage, which puts nothing on the 
   // AppRun is what the AppImage's main Exec runs, which the integration tools rewrite
   assert.equal(options.appImage.desktop.entry.Actions, 'quickbar;')
   assert.equal(options.appImage.desktop.desktopActions.quickbar.Exec, 'AppRun --quickbar')
+})
+
+test("the launcher's Quick bar action carries each language's name", async () => {
+  const entries = await desktopEntries()
+  for (const [name, text] of Object.entries(entries)) {
+    const action = text.split('[Desktop Action quickbar]\n')[1].split('\n')
+    assert.ok(action.includes('Name=Quick bar'), name)
+    assert.ok(action.includes(`Name[de]=${de.settingsQuickBar}`), name)
+    // a language still in English gets no line of its own
+    assert.ok(!action.some((line) => line.startsWith('Name[fr]=')), name)
+  }
+  // the words come from the dictionaries, not the configuration
+  assert.equal(base.deb.desktop.desktopActions.quickbar.Name, undefined)
+  assert.equal(base.appImage.desktop.desktopActions.quickbar.Name, undefined)
 })
 
 async function desktopEntries() {
@@ -223,8 +247,9 @@ test('the Linux packages install the MIME definitions, the apt key and the notic
 test('the project’s own files are named absolutely, as electron-builder runs in the staged app', () => {
   const desktop = fileURLToPath(new URL('..', import.meta.url))
   assert.equal(config.directories.app, '/s/app')
+  // the installer hooks are the staged copy with the menus' words (windowsHooks)
+  assert.equal(config.nsis.include, '/s/windows/file-associations.nsh')
   for (const [path, file] of [
-    [config.nsis.include, 'windows/file-associations.nsh'],
     [config.linux.icon, 'icons/icon.png'],
     [config.win.icon, 'icons/icon.ico'],
     [config.mac.icon, 'icons/icon.icns'],

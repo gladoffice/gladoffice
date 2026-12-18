@@ -89,4 +89,7 @@ export default {
   quickbarShowInFolder: 'Im Ordner anzeigen',
   quickbarNotConverted: '{name}: {reason}',
   quickbarFailed: 'Konvertierung abgebrochen: {error}',
+  quickbarMenuOpen: 'Open with GladOffice',
+  quickbarMenuConvert: 'Convert with GladOffice…',
+  quickbarMenuConvertNote: 'Convert the selected files with the GladOffice quick bar',
 } satisfies Record<keyof typeof en, string>

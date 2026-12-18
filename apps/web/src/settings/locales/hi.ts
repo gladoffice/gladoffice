@@ -89,4 +89,7 @@ export default {
   quickbarShowInFolder: 'फ़ोल्डर में दिखाएँ',
   quickbarNotConverted: '{name}: {reason}',
   quickbarFailed: 'रूपांतरण रुक गया: {error}',
+  quickbarMenuOpen: 'Open with GladOffice',
+  quickbarMenuConvert: 'Convert with GladOffice…',
+  quickbarMenuConvertNote: 'Convert the selected files with the GladOffice quick bar',
 } satisfies Record<keyof typeof en, string>

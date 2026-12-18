@@ -1,5 +1,5 @@
 {
-  "$comment": "SPDX-License-Identifier: Apache-2.0. The desktop packages built with electron-builder, at build time only (docs/spec/desktop-electron.md, Packaging and signing). scripts/package.mjs stages the app and its resources and adds the paths, the version and the per-system forms of fileAssociations (contentTypes become macOS document types; Linux gets the MIME types, never electron-builder's own MIME definitions). Asset names are release-assets.json's.",
+  "$comment": "SPDX-License-Identifier: Apache-2.0. The desktop packages built with electron-builder, at build time only (docs/spec/desktop-electron.md, Packaging and signing). scripts/package.mjs stages the app and its resources and adds the paths, the version and the per-system forms of fileAssociations (contentTypes become macOS document types; Linux gets the MIME types, never electron-builder's own MIME definitions), the launcher action's names and the installer hooks with the menus' words, from the Settings dictionaries (docs/spec/desktop.md, File manager menus). Asset names are release-assets.json's.",
   "appId": "com.gladoffice.app",
   "productName": "GladOffice",
   "executableName": "gladoffice",
@@ -321,7 +321,7 @@
     "compression": "xz",
     "desktop": {
       "entry": { "Actions": "quickbar;" },
-      "desktopActions": { "quickbar": { "Name": "Quick bar", "Exec": "gladoffice --quickbar" } }
+      "desktopActions": { "quickbar": { "Exec": "gladoffice --quickbar" } }
     }
   },
   "appImage": {
@@ -329,7 +329,7 @@
     "executableArgs": [],
     "desktop": {
       "entry": { "Actions": "quickbar;" },
-      "desktopActions": { "quickbar": { "Name": "Quick bar", "Exec": "AppRun --quickbar" } }
+      "desktopActions": { "quickbar": { "Exec": "AppRun --quickbar" } }
     }
   },
   "win": {

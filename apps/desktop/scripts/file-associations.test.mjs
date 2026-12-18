@@ -8,10 +8,23 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { builderConfig, linuxMenus, menuExtensions } from './package.mjs'
+import {
+  MENU_LOCALES,
+  builderConfig,
+  linuxMenus,
+  loadMenuWords,
+  menuExtensions,
+  windowsHooks,
+} from './package.mjs'
 
 const read = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
 const config = JSON.parse(read('../electron-builder.json'))
+const { en } = await loadMenuWords(['en'])
+const words = { en }
+// a stand-in for a translated dictionary: the tests write no translation
+const marked = (lang) =>
+  Object.fromEntries(Object.entries(en).map(([key, text]) => [key, `${text} [${lang}]`]))
+const paths = { stage: '/s', output: '/o', dist: '/d', content: '/c', words }
 const associations = config.fileAssociations
 const own = {
   glad: { mime: 'application/vnd.gladoffice.design+zip', type: 'com.gladoffice.glad' },
@@ -154,8 +167,11 @@ test('the Windows installer hook keeps the earlier default for every format Glad
 const DOCX = 'Software\\Classes\\.docx'
 const WORD = 'Word document (GladOffice)'
 
-function windowsMachine() {
-  const nsh = read('../windows/file-associations.nsh')
+// the hooks as the build includes them: the static file and the words package.mjs adds
+function windowsMachine({
+  nsh = windowsHooks(read('../windows/file-associations.nsh'), words),
+  uiLanguage = 0x0409,
+} = {}) {
   let installed = false
   let updated = false
   const macros = new Map()
@@ -183,7 +199,7 @@ function windowsMachine() {
       if (other === key.toLowerCase() || other.startsWith(`${key.toLowerCase()}\\`))
         keys.delete(other)
   }
-  const vars = { $R0: '' }
+  const vars = {}
   const stack = []
   const run = (name, args = []) => {
     const macro = macros.get(name)
@@ -194,7 +210,8 @@ function windowsMachine() {
       macro.params.forEach((param, index) => (line = line.replaceAll(`\${${param}}`, args[index])))
       if (!line || line.startsWith(';')) continue
       const words = [...line.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map(
-        ([, quoted, single, bare]) => (quoted ?? single ?? bare).replace(/\$R0/g, () => vars.$R0),
+        ([, quoted, single, bare]) =>
+          (quoted ?? single ?? bare).replace(/\$R\d/g, (name) => vars[name] ?? ''),
       )
       const [op, ...rest] = words
       if (op === '${IfNot}' && rest[0] === '${isUpdated}') {
@@ -203,7 +220,9 @@ function windowsMachine() {
       }
       if (op === '${If}') {
         const [left, cmp, right] = rest
-        skipping.push(skipping.at(-1) || (cmp === '==' ? left !== right : left === right))
+        // LogicLib: == compares strings, = integers
+        const equal = cmp === '=' ? Number(left) === Number(right) : left === right
+        skipping.push(skipping.at(-1) || (cmp === '!=' ? equal : !equal))
         continue
       }
       if (op === '${Else}') {
@@ -219,9 +238,13 @@ function windowsMachine() {
       // the destination variable is the raw word, not its value
       const target = line.split(/\s+/)[1]
       if (op === '!insertmacro') run(rest[0], rest.slice(1))
-      else if (op === 'Push') stack.push(vars.$R0)
-      else if (op === 'Pop') vars.$R0 = stack.pop()
+      else if (op === 'Push') stack.push(vars[target] ?? '')
+      else if (op === 'Pop') vars[target] = stack.pop()
       else if (op === 'StrCpy') vars[target] = rest[1]
+      else if (op === 'IntOp' && rest[2] === '&')
+        vars[target] = String(Number(rest[1]) & Number(rest[3]))
+      else if (op === 'System::Call' && rest[0].includes('GetUserDefaultUILanguage()'))
+        vars[`$${/\.(R\d)$/.exec(rest[0])[1]}`] = String(uiLanguage)
       else if (op === 'ReadRegStr') vars[target] = readValue(rest[2], rest[3])
       else if (op === 'WriteRegStr') write(rest[1], rest[2], rest[3])
       else if (op === 'DeleteRegValue') deleteValue(rest[1], rest[2])
@@ -410,7 +433,7 @@ test('the Linux MIME definitions cover every GladOffice format and MusicXML, not
     } else assert.match(body, /<sub-class-of type="application\/json"\/>/, ext)
   }
   // the .deb installs the definitions; the desktop file lists every association's type
-  const built = builderConfig(config, { stage: '/s', output: '/o', dist: '/d', content: '/c' })
+  const built = builderConfig(config, paths)
   assert.ok(
     built.deb.fpm.includes(
       `${fileURLToPath(new URL('../resources/com.gladoffice.GladOffice.xml', import.meta.url))}=/usr/share/mime/packages/com.gladoffice.GladOffice.xml`,
@@ -452,7 +475,7 @@ test('the Windows menu offers Open and Convert for every menu format and the uni
     assert.equal(machine.read(`${MENU(ext)}\\shell\\open\\command`, ''), '"$appExe" "%1"')
     assert.equal(
       machine.read(`${MENU(ext)}\\shell\\convert`, 'MUIVerb'),
-      'Convert with GladOffice...',
+      'Convert with GladOffice…',
     )
     assert.equal(
       machine.read(`${MENU(ext)}\\shell\\convert\\command`, ''),
@@ -469,8 +492,108 @@ test('the Windows menu offers Open and Convert for every menu format and the uni
   assert.equal(machine.read(other, ''), 'Other.exe "%1"')
 })
 
+test("the Windows menu words follow the user's display language, English for one without a dictionary", () => {
+  const nsh = read('../windows/file-associations.nsh')
+  const translated = { en, de: marked('de'), zh: marked('zh'), 'zh-TW': marked('zh-TW') }
+  const hooks = windowsHooks(nsh, translated)
+  // makensis reads a file with a byte order mark as UTF-8, whatever the build machine's code page
+  assert.ok(hooks.startsWith(`\u{FEFF}${nsh}`))
+  for (const [uiLanguage, lang] of [
+    [0x0407, 'de'],
+    // German (Austria) by its primary language
+    [0x0c07, 'de'],
+    [0x0804, 'zh'],
+    [0x1004, 'zh'],
+    [0x0404, 'zh-TW'],
+    [0x0c04, 'zh-TW'],
+    [0x1404, 'zh-TW'],
+    [0x0409, 'en'],
+    // French has no dictionary in this set, Afrikaans none at all
+    [0x040c, 'en'],
+    [0x0436, 'en'],
+  ]) {
+    const machine = windowsMachine({ nsh: hooks, uiLanguage })
+    machine.install()
+    const name = uiLanguage.toString(16)
+    assert.equal(machine.read(MENU('pdf'), 'MUIVerb'), 'GladOffice', name)
+    assert.equal(
+      machine.read(`${MENU('pdf')}\\shell\\open`, 'MUIVerb'),
+      translated[lang].quickbarMenuOpen,
+      name,
+    )
+    assert.equal(
+      machine.read(`${MENU('png')}\\shell\\convert`, 'MUIVerb'),
+      translated[lang].quickbarMenuConvert,
+      name,
+    )
+  }
+  // the installer's own registers come back as they were
+  const install = /!macro customInstall\n([\s\S]*?)!macroend/.exec(hooks)[1]
+  const pushed = [...install.matchAll(/^\s*Push (\$R\d)$/gm)].map(([, name]) => name)
+  const popped = [...install.matchAll(/^\s*Pop (\$R\d)$/gm)].map(([, name]) => name)
+  assert.deepEqual(pushed, ['$R1', '$R2', '$R3', '$R4'])
+  assert.deepEqual(popped, [...pushed].reverse())
+  // NSIS's own quote and variable marks in a translation stay text
+  const odd = windowsHooks(nsh, { en, de: { ...en, quickbarMenuOpen: 'a "b" $c' } })
+  assert.ok(odd.includes('StrCpy $R1 "a $\\"b$\\" $$c"'))
+})
+
+test('every interface language has its system locales for the menus', () => {
+  // the 21 interface languages, as the Store listing names them
+  const languages = JSON.parse(read('../store.json')).languages.map((tag) =>
+    tag === 'zh-TW' ? tag : tag.split('-')[0],
+  )
+  assert.deepEqual(['en', ...Object.keys(MENU_LOCALES)].sort(), languages.sort())
+  // zh-TW's full ids come after zh's primary language, so they win
+  const order = Object.keys(MENU_LOCALES)
+  assert.ok(order.indexOf('zh-TW') > order.indexOf('zh'))
+  assert.deepEqual(MENU_LOCALES['zh-TW'].windows, [0x0404, 0x0c04, 0x1404])
+})
+
+test("the Linux menus carry each language's words, English where a dictionary has none", () => {
+  const translated = {
+    en,
+    de: marked('de'),
+    zh: marked('zh'),
+    'zh-TW': marked('zh-TW'),
+    // a dictionary still in English, as before its translation arrives
+    fr: { ...en },
+  }
+  const menus = linuxMenus(associations, kinds, translated)
+  const dolphin = menus['com.gladoffice.GladOffice.desktop']
+  const action = (name) => dolphin.split(`[Desktop Action ${name}]\n`)[1].split('\n\n')[0]
+  const nemo = menus['com.gladoffice.GladOffice.nemo_action']
+  for (const [text, key, word] of [
+    [action('convert'), 'Name', 'quickbarMenuConvert'],
+    [action('open'), 'Name', 'quickbarMenuOpen'],
+    [nemo, 'Name', 'quickbarMenuConvert'],
+    [nemo, 'Comment', 'quickbarMenuConvertNote'],
+  ]) {
+    const lines = text.split('\n')
+    assert.ok(lines.includes(`${key}=${en[word]}`), `${key} ${word}`)
+    for (const [locale, lang] of [
+      ['de', 'de'],
+      ['zh_CN', 'zh'],
+      ['zh_SG', 'zh'],
+      ['zh_TW', 'zh-TW'],
+      ['zh_HK', 'zh-TW'],
+    ])
+      assert.ok(lines.includes(`${key}[${locale}]=${translated[lang][word]}`), `${locale} ${word}`)
+    assert.ok(!lines.some((line) => line.startsWith(`${key}[fr]=`)), word)
+    assert.ok(!lines.some((line) => line.startsWith(`${key}[ja]=`)), word)
+  }
+  // the submenu's name is the brand
+  assert.ok(!dolphin.includes('X-KDE-Submenu['))
+  // a backslash or a line break in a translation stays inside its value
+  const odd = linuxMenus(associations, kinds, {
+    en,
+    de: { ...en, quickbarMenuOpen: 'a\\b\nc' },
+  })['com.gladoffice.GladOffice.desktop']
+  assert.ok(odd.split('\n').includes('Name[de]=a\\\\b\\nc'))
+})
+
 test('the Linux menus cover the same formats and start the quick bar', () => {
-  const menus = linuxMenus(associations, kinds)
+  const menus = linuxMenus(associations, kinds, words)
   const dolphin = menus['com.gladoffice.GladOffice.desktop']
   assert.match(dolphin, /^\[Desktop Entry\]\nType=Service\n/)
   assert.match(dolphin, /^X-KDE-Submenu=GladOffice$/m)
@@ -487,7 +610,7 @@ test('the Linux menus cover the same formats and start the quick bar', () => {
   assert.match(nemo, /^Exec=gladoffice --quickbar %F$/m)
   assert.equal(/^Extensions=(.*);$/m.exec(nemo)[1], menuExtensions(associations, kinds).join(';'))
   // the .deb installs both where the file managers read them
-  const built = builderConfig(config, { stage: '/s', output: '/o', dist: '/d', content: '/c' })
+  const built = builderConfig(config, paths)
   assert.ok(
     built.deb.fpm.includes(
       '/s/menus/com.gladoffice.GladOffice.desktop=/usr/share/kio/servicemenus/com.gladoffice.GladOffice.desktop',
@@ -500,8 +623,10 @@ test('the Linux menus cover the same formats and start the quick bar', () => {
   )
   // every launcher's right-click menu: Quick bar (the desktop file's action)
   assert.equal(config.deb.desktop.entry.Actions, 'quickbar;')
-  assert.deepEqual(config.deb.desktop.desktopActions.quickbar, {
+  assert.deepEqual(built.deb.desktop.desktopActions.quickbar, {
     Name: 'Quick bar',
     Exec: 'gladoffice --quickbar',
   })
+  // the installer includes the hooks with their words, not the file without them
+  assert.equal(built.nsis.include, '/s/windows/file-associations.nsh')
 })

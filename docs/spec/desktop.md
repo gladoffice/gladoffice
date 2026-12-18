@@ -444,9 +444,31 @@ computer.
 
 ### File manager menus
 
-Each entry starts `gladoffice --quickbar <file…>` (Convert) or `gladoffice <file…>` (Open). The
-menus' words are English: the installers and the system files carry no translations yet
-(TODO.md).
+Each entry starts `gladoffice --quickbar <file…>` (Convert) or `gladoffice <file…>` (Open).
+
+- **The menus' words** are keys of the Settings dictionaries (`apps/web/src/settings/locales`,
+  translated with the rest of the interface; zh-TW generated from zh): **Open with
+  GladOffice** `quickbarMenuOpen`, **Convert with GladOffice…** `quickbarMenuConvert`, Nemo's
+  tooltip `quickbarMenuConvertNote` and the launcher's **Quick bar** `settingsQuickBar`. The
+  submenu's own name is the brand, **GladOffice**, in every language. `scripts/package.mjs`
+  reads the 21 dictionaries when it builds a package (`MENU_LOCALES` names each language's
+  system locales) and writes them into each system's form:
+  - **Linux** (the service menu, the Nemo action and the launcher's desktop action): `Name=`
+    (and Nemo's `Comment=`) in English, then `Name[<locale>]=` for each language whose word is
+    not the English one; the desktop entry rule matches `ll_CC`, then `ll`, so `de` serves
+    `de_AT`, `zh_CN` and `zh_SG` take Simplified Chinese, `zh_TW` and `zh_HK` Traditional,
+    and `pt` (Brazilian, docs/spec/i18n.md) every Portuguese locale. Plasma, Nemo and the
+    launchers pick the user's language when they show the menu.
+  - **Windows** (NSIS installer): the installer writes the words of the user's display
+    language at install time (`GetUserDefaultUILanguage`: the primary language, and the full
+    id for Traditional Chinese, `0x0404`, `0x0C04`, `0x1404`), English for a language without
+    a dictionary. `package.mjs` puts the words into a copy of `windows/file-associations.nsh`
+    (the `GLADOFFICE_MENU_WORDS` macro, UTF-8 with a byte order mark) that the build includes.
+    A user who changes the display language later sees the old words until the next install
+    or update; a resource DLL with indirect `MUIVerb` strings (`@file,-id`) would follow the
+    language live, and is not worth a native resource build for two menu entries.
+  - A language whose dictionary still holds the English word gets the English word, so Dot's
+    next package fills the menus without a code change.
 
 | System                        | What the user sees on a file                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Where it comes from                                                                                                                                                                                                              |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -484,10 +506,14 @@ Alt or Command`; (`apps/web/tests/components/quickbar.test.ts`) `the quick bar c
 and lists the result with Open and Show in folder`, `Esc cancels a running conversion, then
 closes the bar`; (`apps/desktop/scripts/file-associations.test.mjs`) `the Windows menu offers
 Open and Convert for every menu format and the uninstall removes it`, `the Linux menus cover the
-same formats and start the quick bar`; (`apps/desktop/scripts/electron-builder.test.mjs`) `the
+same formats and start the quick bar`, `the Linux menus carry each language's words, English
+where a dictionary has none`, `the Windows menu words follow the user's display language,
+English for one without a dictionary`, `every interface language has its system locales for the
+menus`; (`apps/desktop/scripts/electron-builder.test.mjs`) `the
 Linux app id is reverse-DNS and names the desktop file and the window class`, `the AppImage
 launcher action runs the AppImage, which puts nothing on the PATH`, `each Linux desktop file has
-one field code: the .deb takes paths, the AppImage URIs`;
+one field code: the .deb takes paths, the AppImage URIs`, `the launcher's Quick bar action
+carries each language's name`;
 (`apps/desktop/scripts/verify-deb.test.mjs`) `deb inspection rejects a launcher not named by the
 app id`, `deb inspection rejects a window class other than the app id`; (Electron E2E,
 `e2e/desktop/quickbar.spec.ts`, headless) `a quick bar launch converts matrix.docx beside its

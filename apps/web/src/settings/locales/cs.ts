@@ -88,4 +88,7 @@ export default {
   quickbarShowInFolder: 'Zobrazit ve složce',
   quickbarNotConverted: '{name}: {reason}',
   quickbarFailed: 'Převod se zastavil: {error}',
+  quickbarMenuOpen: 'Open with GladOffice',
+  quickbarMenuConvert: 'Convert with GladOffice…',
+  quickbarMenuConvertNote: 'Convert the selected files with the GladOffice quick bar',
 } satisfies Record<keyof typeof en, string>

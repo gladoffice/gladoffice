@@ -11,8 +11,8 @@
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { basename, dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { ADDON, ADDON_IN_APP, BUNDLES, engineName } from '../electron/layout.ts'
 import { addAptSource } from './deb-apt-source.mjs'
@@ -66,6 +66,94 @@ export function menuExtensions(associations, kinds) {
   ]
 }
 
+/**
+ * Each interface language's names in the systems' menu files (docs/spec/desktop.md, File
+ * manager menus): Linux locales (`ll_CC`, then `ll` matches) and the Windows LANGID, its
+ * primary language (the low 10 bits) or a list of full ids. zh-TW comes after zh, so its full
+ * ids win over zh's primary language in the installer.
+ */
+export const MENU_LOCALES = {
+  fr: { linux: ['fr'], windows: 0x0c },
+  zh: { linux: ['zh_CN', 'zh_SG'], windows: 0x04 },
+  'zh-TW': { linux: ['zh_TW', 'zh_HK'], windows: [0x0404, 0x0c04, 0x1404] },
+  de: { linux: ['de'], windows: 0x07 },
+  es: { linux: ['es'], windows: 0x0a },
+  ja: { linux: ['ja'], windows: 0x11 },
+  ko: { linux: ['ko'], windows: 0x12 },
+  pt: { linux: ['pt'], windows: 0x16 },
+  it: { linux: ['it'], windows: 0x10 },
+  ru: { linux: ['ru'], windows: 0x19 },
+  ar: { linux: ['ar'], windows: 0x01 },
+  hi: { linux: ['hi'], windows: 0x39 },
+  id: { linux: ['id'], windows: 0x21 },
+  vi: { linux: ['vi'], windows: 0x2a },
+  th: { linux: ['th'], windows: 0x1e },
+  nl: { linux: ['nl'], windows: 0x13 },
+  pl: { linux: ['pl'], windows: 0x15 },
+  cs: { linux: ['cs'], windows: 0x05 },
+  ms: { linux: ['ms'], windows: 0x3e },
+  he: { linux: ['he'], windows: 0x0d },
+}
+
+/** The Settings dictionaries, where the menus' words are keys; zh-TW is generated. */
+export async function loadMenuWords(langs = ['en', ...Object.keys(MENU_LOCALES)]) {
+  const words = {}
+  for (const lang of langs) {
+    const file = join(repo, 'apps/web/src/settings/locales', `${lang}.ts`)
+    if (!existsSync(file)) throw new Error(`${file} is missing: node tools/zh-tw.mjs`)
+    const module = await import(pathToFileURL(file).href)
+    words[lang] = module.default ?? module.en
+  }
+  return words
+}
+
+const wordIn = (words, lang, key) => words[lang]?.[key] ?? words.en[key]
+
+/** `key=` in English and `key[locale]=` for each language whose word is another */
+function desktopKeys(key, word, words) {
+  const english = words.en[word]
+  const entries = [[key, english]]
+  for (const [lang, { linux }] of Object.entries(MENU_LOCALES)) {
+    const text = wordIn(words, lang, word)
+    if (text !== english) for (const locale of linux) entries.push([`${key}[${locale}]`, text])
+  }
+  return entries.map(([name, text]) => [
+    name,
+    text.replaceAll('\\', '\\\\').replaceAll('\n', '\\n'),
+  ])
+}
+
+const desktopLines = (key, word, words) =>
+  desktopKeys(key, word, words).map(([name, text]) => `${name}=${text}`)
+
+const nsisString = (text) => `"${text.replace(/[$"]/g, (mark) => (mark === '$' ? '$$' : '$\\"'))}"`
+
+/**
+ * The installer's hooks with the menus' words: windows/file-associations.nsh and the
+ * GLADOFFICE_MENU_WORDS macro, which puts the words of the user's display language in $R1 and
+ * $R2. The byte order mark makes makensis read the words as UTF-8.
+ */
+export function windowsHooks(nsh, words) {
+  const set = (lang, indent) => [
+    `${indent}StrCpy $R1 ${nsisString(wordIn(words, lang, 'quickbarMenuOpen'))}`,
+    `${indent}StrCpy $R2 ${nsisString(wordIn(words, lang, 'quickbarMenuConvert'))}`,
+  ]
+  const lines = [
+    '!macro GLADOFFICE_MENU_WORDS',
+    "  System::Call 'kernel32::GetUserDefaultUILanguage() i .R3'",
+    '  IntOp $R4 $R3 & 0x3FF',
+    ...set('en', '  '),
+  ]
+  for (const [lang, { windows }] of Object.entries(MENU_LOCALES))
+    for (const id of [windows].flat())
+      lines.push(
+        `  \${If} ${Array.isArray(windows) ? '$R3' : '$R4'} = ${id}`,
+        ...set(lang, '    '),
+        '  ${EndIf}',
+      )
+  return `\u{FEFF}${nsh}\n${lines.join('\n')}\n!macroend\n`
+}
+
 /** where the .deb installs each menu file */
 const MENU_FILES = {
   [`${LINUX_APP_ID}.desktop`]: '/usr/share/kio/servicemenus',
@@ -73,7 +161,7 @@ const MENU_FILES = {
 }
 
 /** Dolphin's service menu (by MIME type) and Nemo's action (by extension). */
-export function linuxMenus(associations, kinds) {
+export function linuxMenus(associations, kinds, words) {
   const types = [
     ...new Set(associations.map((a) => a.mimeType)),
     'image/*',
@@ -92,20 +180,20 @@ export function linuxMenus(associations, kinds) {
       'X-KDE-Submenu=GladOffice',
       '',
       '[Desktop Action convert]',
-      'Name=Convert with GladOffice…',
+      ...desktopLines('Name', 'quickbarMenuConvert', words),
       'Icon=gladoffice',
       'Exec=gladoffice --quickbar %F',
       '',
       '[Desktop Action open]',
-      'Name=Open with GladOffice',
+      ...desktopLines('Name', 'quickbarMenuOpen', words),
       'Icon=gladoffice',
       'Exec=gladoffice %F',
       '',
     ].join('\n'),
     [`${LINUX_APP_ID}.nemo_action`]: [
       '[Nemo Action]',
-      'Name=Convert with GladOffice…',
-      'Comment=Convert the selected files with the GladOffice quick bar',
+      ...desktopLines('Name', 'quickbarMenuConvert', words),
+      ...desktopLines('Comment', 'quickbarMenuConvertNote', words),
       'Exec=gladoffice --quickbar %F',
       'Icon-Name=gladoffice',
       'Selection=notnone',
@@ -121,8 +209,10 @@ export function linuxMenus(associations, kinds) {
  * every type on Linux (redefining application/pdf and the rest), so Linux gets the MIME
  * types for its desktop file only and installs our own definitions; macOS reads
  * `contentTypes` (a package format's folder and ZIP forms) as document types of their own.
+ * The launcher's Quick bar action takes its name from the dictionaries, and the installer the
+ * hooks package.mjs stages with the menus' words.
  */
-export function builderConfig(base, { stage, output, dist, content, version }) {
+export function builderConfig(base, { stage, output, dist, content, version, words }) {
   const { $comment: _, fileAssociations, ...config } = structuredClone(base)
   const plain = ({ contentTypes: _types, ...association }) => association
   const mac = config.mac
@@ -137,6 +227,13 @@ export function builderConfig(base, { stage, output, dist, content, version }) {
     }))
   config.win.fileAssociations = fileAssociations.map(plain)
   config.linux.mimeTypes = [...new Set(fileAssociations.map((a) => a.mimeType))]
+  for (const target of [config.deb, config.appImage]) {
+    const actions = target.desktop.desktopActions
+    actions.quickbar = {
+      ...Object.fromEntries(desktopKeys('Name', 'settingsQuickBar', words)),
+      ...actions.quickbar,
+    }
+  }
   config.deb.fpm = [
     `${join(desktop, `resources/${LINUX_APP_ID}.xml`)}=/usr/share/mime/packages/${LINUX_APP_ID}.xml`,
     `${join(desktop, 'apt/gladoffice.gpg')}=/usr/share/gladoffice/gladoffice.gpg`,
@@ -155,9 +252,9 @@ export function builderConfig(base, { stage, output, dist, content, version }) {
     [config.mac, 'icon'],
     [config.mac, 'entitlements'],
     [config.mac, 'entitlementsInherit'],
-    [config.nsis, 'include'],
   ])
     part[key] = join(desktop, part[key])
+  config.nsis.include = join(stage, config.nsis.include)
   config.asarUnpack = [ADDON_IN_APP]
   // an allowlist: a development run leaves its addon and engine in out/ (sizes.mjs, strayFiles)
   config.files = [
@@ -290,15 +387,20 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   })
   const base = readJson(join(desktop, 'electron-builder.json'))
   const kinds = readJson(join(repo, 'packages/platform/src/conversions.json')).kinds
+  const words = await loadMenuWords()
   mkdirSync(join(stage, 'menus'))
-  for (const [file, text] of Object.entries(linuxMenus(base.fileAssociations, kinds)))
+  for (const [file, text] of Object.entries(linuxMenus(base.fileAssociations, kinds, words)))
     writeFileSync(join(stage, 'menus', file), text)
+  const hooks = join(stage, base.nsis.include)
+  mkdirSync(dirname(hooks), { recursive: true })
+  writeFileSync(hooks, windowsHooks(readFileSync(join(desktop, base.nsis.include), 'utf8'), words))
   const config = builderConfig(base, {
     stage,
     output: out,
     dist: resolve(values.dist),
     content: resolve(values.content),
     version,
+    words,
   })
   config.electronVersion = readJson(join(repo, 'node_modules/electron/package.json')).version
   // the Electron already installed, when it is this system's (no download)

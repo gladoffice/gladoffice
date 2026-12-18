@@ -89,4 +89,7 @@ export default {
   quickbarShowInFolder: 'フォルダーで表示',
   quickbarNotConverted: '{name}：{reason}',
   quickbarFailed: '変換が停止しました：{error}',
+  quickbarMenuOpen: 'Open with GladOffice',
+  quickbarMenuConvert: 'Convert with GladOffice…',
+  quickbarMenuConvertNote: 'Convert the selected files with the GladOffice quick bar',
 } satisfies Record<keyof typeof en, string>

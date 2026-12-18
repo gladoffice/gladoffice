@@ -85,4 +85,9 @@ export const en = {
   quickbarShowInFolder: 'Show in folder',
   quickbarNotConverted: '{name}: {reason}',
   quickbarFailed: 'The conversion stopped: {error}',
+  // never shown in the page: apps/desktop/scripts/package.mjs writes them into the file
+  // managers' menus (docs/spec/desktop.md, File manager menus)
+  quickbarMenuOpen: 'Open with GladOffice',
+  quickbarMenuConvert: 'Convert with GladOffice…',
+  quickbarMenuConvertNote: 'Convert the selected files with the GladOffice quick bar',
 }

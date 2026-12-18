@@ -196,14 +196,15 @@
 !macroend
 
 ; An empty SubCommands makes the verb a cascading menu of the verbs under its own shell key.
-; The words stay ASCII: this file is read in the build machine's code page.
+; $R1 and $R2 hold the entries' words in the user's display language: GLADOFFICE_MENU_WORDS,
+; which scripts/package.mjs (windowsHooks) adds to the copy of this file the build includes.
 !macro GLADOFFICE_MENU EXT
   WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice" "MUIVerb" "GladOffice"
   WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice" "Icon" "$appExe"
   WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice" "SubCommands" ""
-  WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice\shell\open" "MUIVerb" "Open with GladOffice"
+  WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice\shell\open" "MUIVerb" "$R1"
   WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice\shell\open\command" "" '"$appExe" "%1"'
-  WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice\shell\convert" "MUIVerb" "Convert with GladOffice..."
+  WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice\shell\convert" "MUIVerb" "$R2"
   WriteRegStr SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice\shell\convert\command" "" '"$appExe" --quickbar "%1"'
 !macroend
 
@@ -220,7 +221,16 @@
 
 !macro customInstall
   !insertmacro GLADOFFICE_OTHER_TYPES GLADOFFICE_OPEN_WITH
+  Push $R1
+  Push $R2
+  Push $R3
+  Push $R4
+  !insertmacro GLADOFFICE_MENU_WORDS
   !insertmacro GLADOFFICE_MENU_TYPES GLADOFFICE_MENU
+  Pop $R4
+  Pop $R3
+  Pop $R2
+  Pop $R1
   ; Explorer reads the changed associations now, not at the next sign-in
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend

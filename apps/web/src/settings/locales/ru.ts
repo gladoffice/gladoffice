@@ -88,4 +88,7 @@ export default {
   quickbarShowInFolder: 'Показать в папке',
   quickbarNotConverted: '{name}: {reason}',
   quickbarFailed: 'Преобразование прервано: {error}',
+  quickbarMenuOpen: 'Open with GladOffice',
+  quickbarMenuConvert: 'Convert with GladOffice…',
+  quickbarMenuConvertNote: 'Convert the selected files with the GladOffice quick bar',
 } satisfies Record<keyof typeof en, string>
