@@ -109,8 +109,8 @@ export const hasModel3dPictures = (json: { content?: { attrs?: Attrs }[] }): boo
   !!json.content?.some((node) => model3dOf(node.attrs))
 
 /**
- * docs-core's 3D code on use (`./lazy`): the stale check and poster drawing, the 3D ops'
- * checks and changes and the DOCX passes, one chunk for a document with a 3D picture.
+ * docs-core's 3D code on use (`./lazy`): the stale check and poster drawing and the 3D ops'
+ * checks and changes, one chunk for a document with a 3D picture.
  */
 export const loadModel3dCode = () => import('./lazy')
 

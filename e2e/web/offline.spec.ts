@@ -393,6 +393,49 @@ test("a first offline DOCX save finds the save worker's own lazy chunks in the o
   await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
 })
 
+// docs/spec/docs-model3d.md, Laziness and budgets: the 3D passes of a .docx's open and save,
+// and the stale check of a shown 3D picture, are in Docs' offline copy; three.js is not, so a
+// stale poster stays as it is offline
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+const model3dDocx = readFileSync(resolve(repoRoot, 'e2e/fixtures/docs/model3d-picture.docx'))
+for (const poster of ['drawn for its camera', 'stale'] as const) {
+  test(`a .docx with a 3D picture whose poster is ${poster} opens and saves for the first time offline`, async ({
+    page,
+    context,
+    browserName,
+  }, testInfo) => {
+    if (!(await prefetchedThenOffline(page, context, browserName, 'docs'))) return
+    const { strFromU8, strToU8, unzipSync, zipSync } = await import('fflate')
+    let bytes = new Uint8Array(model3dDocx)
+    if (poster === 'stale') {
+      const files = unzipSync(bytes)
+      files['word/document.xml'] = strToU8(
+        strFromU8(files['word/document.xml']!).replace(/<am3d:raster\b.*?<\/am3d:raster>/s, ''),
+      )
+      bytes = zipSync(files)
+    }
+    // a failed lazy load offline would reload the page (stale-build.ts)
+    await page.evaluate(() => Object.assign(window, { notReloaded: true }))
+    await dropFile(page, 'model3d-picture.docx', bytes, DOCX_MIME)
+    const frame = await editor(page, 'docs')
+    await expect(frame.locator('.tiptap').first()).toContainText('A document with a 3D picture')
+    await expect(frame.locator('img.doc-protected-img').first()).toHaveAttribute(
+      'src',
+      /^data:image\/png;base64,/,
+    )
+    // in the text: a click on the picture would select it, and typing would replace it
+    await frame.getByText('A document with a 3D picture').click()
+    await page.keyboard.press('End')
+    await page.keyboard.type(' saved offline')
+    const saved = await saveDownload(page, testInfo, 'model3d-offline.docx', 'docx')
+    const body = strFromU8(unzipSync(new Uint8Array(saved.bytes))['word/document.xml']!)
+    expect(body).toContain('saved offline')
+    expect(body).toContain('<am3d:model3d r:embed=')
+    expect(await page.evaluate(() => (window as { notReloaded?: boolean }).notReloaded)).toBe(true)
+    await expect(page.locator('#notices [role="alert"]')).toHaveCount(0)
+  })
+}
+
 // the lazy parts of the image editor and the viewers (kind-build-rules.ts: imageLikely,
 // imageOnUse, ebookLikely, videoLikely, viewerOnUse), in their offline lists
 const samples = resolve(repoRoot, 'e2e/fixtures/conversion-matrix')

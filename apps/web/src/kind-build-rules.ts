@@ -106,6 +106,12 @@ export const docsWorkerParts: AfterOpenRule[] = [
     module: /\/packages\/docs-core\/src\/(?:chart-part-patches|docx-data-binding)\.ts$/,
     why: 'the chart patches and data bindings the .docx build loads for a document with an edited chart or bound content controls (docx-build-jobs.ts), so a first offline save of one finds them',
   },
+  {
+    // the passes alone: the 3D code chunk (`model3d/lazy`) would bring three.js, as a
+    // worker's kept part brings its lazy imports too
+    module: /\/packages\/docs-core\/src\/model3d\/docx\.ts$/,
+    why: "the 3D pictures' save pass the .docx build loads for a document with a 3D picture (model3d-open.ts), so a first offline save of one finds it",
+  },
 ]
 
 /** the shared colour field, which Image's tool rail loads after the first open (`likelyAfterOpen`) */
@@ -487,6 +493,10 @@ export const docsOnUse: AfterOpenRule[] = [
   {
     module: /\/apps\/docs\/src\/web\/capture-as\.ts$/,
     why: 'Save As in another format (docs-format-entry.md), loaded with its first use',
+  },
+  {
+    module: /\/packages\/docs-core\/src\/model3d\/(?:docx|lazy)\.ts$/,
+    why: "a .docx with a 3D picture: the open pass and the stale poster check (docs-model3d.md, Laziness and budgets), so one opens for the first time offline; three.js, which only a stale poster's drawing loads, stays out",
   },
   libraryAgentTools,
   colorField,

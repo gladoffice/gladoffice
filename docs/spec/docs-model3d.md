@@ -182,11 +182,20 @@ stays a plain picture after open and save`).
   core: the camera clamp and the GLB data URL pattern are repeated in `picture.ts` (a test
   checks they agree with core's).
 - On use, docs-core's 3D code as one chunk (`docs-core/src/model3d/lazy.ts`, loaded by
-  `loadModel3dCode`): the stale check and the poster drawing (`poster.ts`), the 3D ops'
-  checks and changes (`ai/model3d-ops.ts`) and the DOCX passes (`docx.ts`), with core's
-  `./embed` and `./am3d`. It loads when a document holding a 3D picture is shown, a file
-  whose package names a `.glb` part opens, a document with a 3D picture is saved, or
-  `executeTool` runs an `apply_ops` call that holds a 3D op. Also on use: the Picture
+  `loadModel3dCode`): the stale check and the poster drawing (`poster.ts`) and the 3D ops'
+  checks and changes (`ai/model3d-ops.ts`), with core's `./embed`. It loads when a document
+  holding a 3D picture is shown or `executeTool` runs an `apply_ops` call that holds a 3D op.
+- On use, the DOCX passes as a chunk of their own (`docx.ts`, with core's `./embed` and
+  `./am3d`, loaded by `apps/docs/src/renderer/model3d-open.ts`): when a file whose package
+  names a `.glb` part opens, or a document with a 3D picture is saved (in the save Worker).
+  Apart from `lazy.ts` because a Worker's kept part brings its lazy imports, and `poster.ts`'s
+  `import()` of the drawing would bring three.js and its decoders (about 1.78 MB).
+- Offline (shell.md, Idle preload of the main editors): Docs' `onUseAfterOpen` names
+  `docx.ts` and `lazy.ts`, and its `workerPartsOnUse` the save Worker's `docx.ts`, so a
+  .docx with a 3D picture opens and saves for the first time offline. Three.js stays out: a
+  stale poster that cannot be drawn offline keeps the picture it has (E2E `a .docx with a 3D
+picture whose poster is %s opens and saves for the first time offline`,
+  `e2e/web/offline.spec.ts`). Also on use: the Picture
   tab's 3D model group (`PictureTab3d.svelte`), loaded when a 3D picture is first
   selected; core's `./embed/{draw,live,file}`, three.js,
   `apps/docs/src/web-svelte/model3d-actions.ts` (through the one loader

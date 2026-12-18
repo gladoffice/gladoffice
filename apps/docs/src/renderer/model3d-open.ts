@@ -3,14 +3,14 @@
  * 3D pictures on open and save (docs/spec/docs-model3d.md, Storage in DOCX): a package that
  * may hold a 3D model goes through docs-core's open pass before the engine parses it, and
  * the models go onto their pictures; a document with 3D pictures goes through the save pass.
- * The passes load only then.
+ * The passes load only then, as a chunk of their own: the save Worker runs this file too, and
+ * a Worker's offline parts bring their lazy imports, so the passes stay apart from the poster
+ * drawing's three.js (Laziness and budgets).
  */
-import {
-  hasModel3dPictures,
-  loadModel3dCode,
-  mayHoldModel3d,
-} from '@gladoffice/docs-core/model3d/picture'
+import { hasModel3dPictures, mayHoldModel3d } from '@gladoffice/docs-core/model3d/picture'
 import type { PmDocSource } from '@gladoffice/docs-core/editor/convert'
+
+const loadPasses = () => import('@gladoffice/docs-core/model3d/docx')
 
 type Json = { content?: { type?: string; attrs?: Record<string, unknown> }[] }
 
@@ -26,7 +26,7 @@ export async function openPass(
 ): Promise<{ bytes: Uint8Array; parsed(parsed: object): void }> {
   const none = { bytes, parsed: () => {} }
   if (!mayHoldModel3d(bytes)) return none
-  const docx = await loadModel3dCode()
+  const docx = await loadPasses()
   const pass = (() => {
     try {
       return docx.openModel3dDocx(bytes)
@@ -68,6 +68,6 @@ export function withModel3d(parsed: object, source: PmDocSource): PmDocSource {
 /** the saved bytes with every 3D picture written as Word's am3d:model3d */
 export async function savePass(bytes: Uint8Array, json: object): Promise<Uint8Array> {
   if (!hasModel3dPictures(json as Json)) return bytes
-  const { saveModel3dDocx } = await loadModel3dCode()
+  const { saveModel3dDocx } = await loadPasses()
   return saveModel3dDocx(bytes, json as Json)
 }

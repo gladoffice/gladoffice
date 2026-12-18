@@ -2468,7 +2468,8 @@ first time offline once the installed app prefetched Music`, `e2e/web/offline.sp
       Docs keeps the field check, the OOXML repair and the SHA-256 (paragraph ids and new
       picture names) its save worker imports on every Save, so a first offline save finds
       them, and the parts it imports only for some documents, the chart patches (a chart
-      edited) and the data bindings (bound content controls), so a first offline save of such
+      edited), the data bindings (bound content controls) and the 3D save pass (a 3D picture;
+      docs-model3d.md, Laziness and budgets), so a first offline save of such
       a document finds them too (`a Docs file saved for the first time offline finds the .docx
 build Worker's lazy part %s`,
       `apps/web/tests/editor-preload.test.ts`; E2E `a first offline DOCX save finds the save

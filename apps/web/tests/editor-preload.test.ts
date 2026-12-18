@@ -203,6 +203,7 @@ const docxWorkerParts: [file: string, module: string][] = [
   ['assets/sha2-S.js', 'node_modules/@noble/hashes/sha2.js'],
   ['assets/chart-part-patches-C.js', 'packages/docs-core/src/chart-part-patches.ts'],
   ['assets/docx-data-binding-B.js', 'packages/docs-core/src/docx-data-binding.ts'],
+  ['assets/docx-3d-M.js', 'packages/docs-core/src/model3d/docx.ts'],
 ]
 
 it.each(docxWorkerParts)(
