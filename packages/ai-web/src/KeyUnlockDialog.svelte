@@ -41,8 +41,11 @@
   }
 </script>
 
+<!-- Inline styles, no <style>: this dialog is in the settings chunk, whose stylesheet is part
+     of Slides' first open (its CSS budget; AGENTS.md, pitfall 9). -->
 <dialog
   class="key-unlock gladoffice-dialog"
+  style="width: 420px"
   aria-labelledby="{id}-title"
   use:modal={{ onClose: () => finish(false) }}
 >
@@ -50,11 +53,16 @@
     <div class="gladoffice-dialog-header">
       <h2 class="gladoffice-dialog-title" id="{id}-title">{strings.unlockTitle}</h2>
     </div>
-    <p class="key-unlock-text">{strings.unlockText}</p>
-    <label class="key-unlock-label" for="{id}-passphrase">{strings.passphrase}</label>
+    <p class="key-unlock-text" style="margin: 0 0 12px">{strings.unlockText}</p>
+    <label
+      class="key-unlock-label"
+      style="display: block; margin: 0 0 4px; font-weight: 500"
+      for="{id}-passphrase">{strings.passphrase}</label
+    >
     <input
       id="{id}-passphrase"
       class="key-unlock-passphrase"
+      style="width: 100%"
       type="password"
       autocomplete="current-password"
       spellcheck="false"
@@ -64,7 +72,12 @@
       aria-describedby="{id}-status"
       bind:value={passphrase}
     />
-    <p id="{id}-status" class="key-unlock-status" role="status">
+    <p
+      id="{id}-status"
+      class="key-unlock-status"
+      style="min-height: 1lh; margin: 8px 0 0; color: var(--text-secondary)"
+      role="status"
+    >
       {wrong ? strings.unlockWrong : ''}
     </p>
     <div class="gladoffice-dialog-actions">
@@ -77,25 +90,3 @@
     </div>
   </form>
 </dialog>
-
-<style>
-  .key-unlock {
-    width: 420px;
-  }
-  .key-unlock-text {
-    margin: 0 0 12px;
-  }
-  .key-unlock-label {
-    display: block;
-    margin: 0 0 4px;
-    font-weight: 500;
-  }
-  .key-unlock-passphrase {
-    width: 100%;
-  }
-  .key-unlock-status {
-    min-height: 1lh;
-    margin: 8px 0 0;
-    color: var(--text-secondary);
-  }
-</style>
