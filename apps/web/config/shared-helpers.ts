@@ -553,14 +553,14 @@ export const shortcutTables =
   /\/(?:apps\/(?:code|audio)\/src\/(?:ShortcutsList\.svelte|shortcut-rows\.ts)|packages\/ui\/src\/shortcut-table\.ts)(?:\?|$)/
 
 /**
- * Code & Text's diff view (docs/spec/editors/code-text.md, Compare): its pane, CodeMirror's merge
- * view (`@codemirror/merge`) and the unified diff the agent's `text_diff` writes, ONE chunk,
- * `code-diff`, on first use (kindBuild `onUseAfterOpen`), in no first open. No existing chunk
- * fits: `shortcut-table` is Audio's too, which would then carry the merge view. Left to Rollup,
- * the agent's diff was a chunk of its own beside the pane's.
+ * Code & Text's diff view (docs/spec/editors/code-text.md, Compare): its pane and CodeMirror's
+ * merge view (`@codemirror/merge`), ONE chunk, `code-diff`, on first use (kindBuild
+ * `onUseAfterOpen`), in no first open. No existing chunk fits: `shortcut-table` is Audio's too,
+ * which would then carry the merge view. The line diff (`agent/text-diff.ts`, about 1 KB) is not
+ * in it: the code field imports it at once, so here it brought the merge view into Code's first
+ * open (1,670 ms of 1,650, 2026-12-17); Rollup keeps it in the field's chunk.
  */
-export const codeDiff =
-  /\/(?:apps\/code\/src\/(?:DiffView\.svelte|agent\/text-diff\.ts)|node_modules\/@codemirror\/merge\/)/
+export const codeDiff = /\/(?:apps\/code\/src\/DiffView\.svelte|node_modules\/@codemirror\/merge\/)/
 
 /**
  * Audio's sound model with what it opens with (docs/spec/audio.md, Budgets): the document

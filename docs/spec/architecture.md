@@ -301,8 +301,12 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
   frame; later files go to the same instance, one at a time, each with its own job id
   (its input and output files are named by it, and its document is closed once
   stored). The shell owns the runner and its hidden frames; same-origin editor tabs
-  share that runner, so closing an editor does not discard its converter. Returned
-  bytes use a typed-array view from the calling editor's realm so its file parsers
+  share that runner, so closing an editor does not discard its converter. At start the
+  shell sets only a stand-in (`page-runner.ts`) that loads the runner on the first
+  conversion, so its initial JavaScript does not carry it; a runner that failed to start
+  starts again on the next conversion. Acceptance: `the page runner loads the frame runner
+on the first conversion`, `a runner that failed to start is started again on the next
+conversion`. Returned bytes use a typed-array view from the calling editor's realm so its file parsers
   recognize them without copying the buffer. Acceptance: `converted bytes belong to
 the calling realm`. An instance
   holds a fixed 1 GiB of shared memory, and Firefox keeps it after

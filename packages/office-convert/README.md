@@ -10,7 +10,9 @@ needs it. The LibreOffice build and frame runtime are in `tools/lo-wasm/`, not h
 
 ## API
 
-One export, `.` (`src/index.ts`):
+Two exports. `./page-runner`: `ownPageRunner()`, which the shell and the desktop quick bar call
+at start to own the shared runner; the runner itself loads on the first conversion. `.`
+(`src/index.ts`):
 
 - `convert(bytes, from, to, options?)`: one conversion, with progress and `AbortSignal`;
   `resetConverter`, `FILTERS`, the `ConvertFormat` types.
@@ -34,8 +36,8 @@ build with `GLADOFFICE_CONVERT_DIR`) and `e2e/web/convert-offline.spec.ts`.
 ## Rules
 
 - Needs a cross-origin isolated page (LibreOffice runs threads).
-- The shell imports this package at start to own the shared runner (`apps/web/src/main.ts`),
-  so keep it small; the LibreOffice modules load only on use.
+- The shell imports only `./page-runner` at start (`apps/web/src/main.ts`), so keep it small
+  and free of imports; the runner and the LibreOffice modules load only on use.
 
 ## Spec
 
