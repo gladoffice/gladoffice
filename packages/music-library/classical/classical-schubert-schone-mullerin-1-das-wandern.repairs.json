@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Die schöne Müllerin, D. 795, No. 1 Das Wandern",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schubert,_Franz/Die_schöne_Müllerin,_D.795/01_Das_Wandern/lc5004731.mxl",
+    "edition": "OpenScore Lieder; scores/Schubert,_Franz/Die_schöne_Müllerin,_D.795/01_Das_Wandern/lc5004731.mxl"
+  },
+  "checks": []
+}

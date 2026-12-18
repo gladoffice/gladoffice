@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-op29-3-zigeunerleben",
+  "name": "Drei Gedichte, Op. 29, No. 3 Zigeunerleben",
+  "popularity": 20,
+  "verification": "single-source",
+  "work": "Drei Gedichte von Emanuel Geibel, Op. 29, No. 3 Zigeunerleben, for SATB and piano",
+  "composer": "Robert Schumann",
+  "description": "",
+  "sourceNote": "Drei Gedichte von Emanuel Geibel, Op. 29, No. 3 Zigeunerleben, for SATB and piano. Soprano, Alto, Tenor, Bass, Piano. From PDMX v9 / MuseScore 5752230; Zigeunerleben Op. 29 No. 3 - Robert Schumann; archive mxl/11/5/QmT6V3GzhMPq6v9KbugnmueUtEoWanZiLf4kdypMzQjBpV.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "reflective"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schumann-op29-3-zigeunerleben.gladmusic"
+}

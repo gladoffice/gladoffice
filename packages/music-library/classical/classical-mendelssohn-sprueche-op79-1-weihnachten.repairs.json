@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Sechs Sprüche, Op. 79, No. 1 Weihnachten, MWV B 42, for eight-part double choir",
+  "composer": "Felix Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5745474",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5745474; Weihnachten MWV B 42 (Op. 79 No. 1) - Felix Mendelssohn; archive mxl/14/46/QmWuGYvUnpMYWFYAD9Hq5BxQARmDzfz6f6CbUJV13PYgaL.mxl"
+  },
+  "checks": []
+}

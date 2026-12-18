@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Vier Gesänge für Männerchor, Op. 17, No. 4 Die Nacht, D. 983C",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5755381",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5755381; Die Nacht Op. 17 No. 4 - Franz Schubert; archive mxl/14/18/QmWEBmJULHqsACvB9MZP4dKqHhGeEMrdr94B1m6ui1fcGn.mxl"
+  },
+  "checks": []
+}

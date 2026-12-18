@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stainer-god-so-loved-the-world",
+  "name": "God So Loved the World — The Crucifixion",
+  "popularity": 28,
+  "verification": "single-source",
+  "work": "The Crucifixion, chorus: God so loved the world",
+  "composer": "John Stainer",
+  "description": "A gentle unaccompanied chorus for four-part mixed choir, its phrases rising in calm devotion. Fits Passiontide services, choir concerts and reflective moments.",
+  "sourceNote": "The Crucifixion, chorus: God so loved the world. S., A., T., B.. From PDMX v9 / MuseScore 5788826; God so loved the world - John Stainer; archive mxl/10/35/QmSoafs463eBgUpfSUVfX73VVfBRY8Qrz9aGq69VK6wxNZ.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/stainer-god-so-loved-the-world.gladmusic"
+}

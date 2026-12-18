@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-fest-gedenksprueche-op109-3",
+  "name": "Fest- und Gedenksprüche, Op. 109, No. 3 Wo ist ein so herrlich Volk",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Fest- und Gedenksprüche, Op. 109, No. 3 Wo ist ein so herrlich Volk, for eight-part double choir a cappella",
+  "composer": "Johannes Brahms",
+  "description": "",
+  "sourceNote": "Fest- und Gedenksprüche, Op. 109, No. 3 Wo ist ein so herrlich Volk, for eight-part double choir a cappella. Sopran 1, Alt 1, Tenor 1, Baß 1, Sopran 2, Alt 2, Tenor 2, Baß 2. From PDMX v9 / MuseScore 5757802; Fest- und Gedenksprüche - 3. Wo ist ein so herrlich Volk - Johannes Brahms; archive mxl/16/8/QmY99CC6mnSzBjodjfg6xKipkiZA3fepwdf4XyERXH5noD.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/brahms-fest-gedenksprueche-op109-3.gladmusic"
+}

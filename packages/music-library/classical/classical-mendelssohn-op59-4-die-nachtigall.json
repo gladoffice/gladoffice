@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-op59-4-die-nachtigall",
+  "name": "6 Lieder im Freien zu singen, Op. 59, No. 4 Die Nachtigall",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "6 Lieder im Freien zu singen, Op. 59, No. 4 Die Nachtigall",
+  "composer": "Felix Mendelssohn",
+  "description": "",
+  "sourceNote": "6 Lieder im Freien zu singen, Op. 59, No. 4 Die Nachtigall. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 5770666; Die Nachtigall Op. 59 No. 4 - Felix Mendelssohn; archive mxl/14/3/QmW4mk6PzTFz9jJ2vqkecennmYhdVQHEiL2MM3gN36eMWW.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/mendelssohn-op59-4-die-nachtigall.gladmusic"
+}

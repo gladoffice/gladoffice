@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-sullivan-the-lost-chord",
+  "name": "The Lost Chord",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "The Lost Chord, song for voice and piano",
+  "composer": "Arthur Sullivan",
+  "description": "A Victorian parlour song for voice and piano that builds from a hushed opening to a broad, ringing climax. Suits recitals, memorials and nostalgic scenes.",
+  "sourceNote": "The Lost Chord, song for voice and piano. Voice, Piano. From PDMX v9 / MuseScore 5211238; Sullivan Arthur The Lost Chord; archive mxl/11/37/QmTPreMJSkF91ft7vsJ1nj4QACCAMQizU6bnv11LqjA1FY.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/sullivan-the-lost-chord.gladmusic"
+}

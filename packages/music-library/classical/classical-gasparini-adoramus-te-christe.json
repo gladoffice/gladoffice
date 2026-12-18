@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gasparini-adoramus-te-christe",
+  "name": "Adoramus te, Christe",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Adoramus te, Christe, motet for four voices",
+  "composer": "Quirino Gasparini",
+  "description": "A short, devout motet for four-part mixed choir in simple chordal style. Fits Lenten services, choir warm-ups or a hushed sacred mood.",
+  "sourceNote": "Adoramus te, Christe, motet for four voices. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 643946; Quirino Gasparini - Adoramus te Christe; archive mxl/4/0/Qme1zNqFBdHV5xPhzsM7UufiiEwhpTDmpjq4e5NfCcLJd4.mxl (public-domain).",
+  "style": "classical-era",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/gasparini-adoramus-te-christe.gladmusic"
+}

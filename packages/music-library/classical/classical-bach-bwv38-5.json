@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-bwv38-5",
+  "name": "Aus tiefer Not schrei ich zu dir, BWV 38, V Terzetto: Wenn meine Trübsal als mit Ketten",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "Cantata Aus tiefer Not schrei ich zu dir, BWV 38, V Terzetto (SAB)",
+  "composer": "Johann Sebastian Bach",
+  "description": "A trio for soprano, alto and bass over continuo, sorrowful lines winding together toward comfort. Suits sacred concerts and reflective listening.",
+  "sourceNote": "Cantata Aus tiefer Not schrei ich zu dir, BWV 38, V Terzetto (SAB). S, A, B, BC, BC-Org. From PDMX v9 / MuseScore 6192619; BWV38/5. Aria Trio (SAB); archive mxl/4/57/QmeZRMSWwGE51NFwGk5kUeiVo9Gxhnrhd9AJ4AVUbpCKjB.mxl (CC0).",
+  "style": "baroque",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/bach-bwv38-5.gladmusic"
+}

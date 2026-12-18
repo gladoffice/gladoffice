@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cantata Sei Lob und Ehr dem höchsten Gut, BWV 117, VI Aria (bass)",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "publication": "no date on record; composer died 1750",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2573841",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 2573841; BWV117_06; archive mxl/5/45/QmfT7PXYH2mHR6cxGNx6uPSg6HGw14tZexMwqpMmBDf49Z.mxl"
+  },
+  "checks": []
+}

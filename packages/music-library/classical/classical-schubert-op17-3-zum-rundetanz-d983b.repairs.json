@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Vier Gesänge für Männerchor, Op. 17, No. 3 Zum Rundetanz, D. 983B",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5771318",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5771318; Zum Rundetanz Op. 17 No. 3 - Franz Schubert; archive mxl/2/24/QmcHqq8s34ZSTKd4TE94dZeusgNmF5nA3tKyc8UMnfCsxQ.mxl"
+  },
+  "checks": []
+}

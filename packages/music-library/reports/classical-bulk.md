@@ -24,6 +24,7 @@ re-import comparison and their class A adoption first (Re-import with the curren
 - bulk8: PDMX tail, tiers A and B: every candidate cluster (More sources): 1483 rows; 179 imported, 534 held, 770 rejected
 - bulk9: Mutopia Public Domain entries, converted with python-ly and checked against LilyPond's own MIDI (More sources): 475 rows; 4 imported, 471 held, 0 rejected
 - bulk10: the 607 bulk7 rows held for open hairpins and slurs, cue notes, dangling grace notes and al Fine, again through the gate after the importer learnt those marks (More sources, Held rows, second pass; listed under bulk7 too, as first held): 381 imported, 212 held, 14 rejected
+- bulk11: the rows rejected for a voice part on an instrument sound, again through the review and the gate after the importer learnt to sing a part named for a voice with words (More sources; 2026-12-18; listed under their first batch too): 274 rows; 85 imported, 8 held, 181 rejected
 
 ## bulk1
 
@@ -6988,3 +6989,282 @@ Source · piece · status · id or reason.
 - quartets · Henri Vieuxtemps: String Quartet No.1, Op.44, movement 4 · held · approximated: ornament accidental moved to nearest following voi; approximated: placeholder note without a notehead silenced; its ; kept: accidental w
 - quartets · Giovanni Battista Viotti: String Quartet in G minor, W 2a.1, movement 1 · imported · `classical-viotti-quartet-g-minor-w2a1-1` (curated)
 - quartets · Giovanni Battista Viotti: String Quartet in G minor, W 2a.1, movement 3 · imported · `classical-viotti-quartet-g-minor-w2a1-3` (curated)
+
+## bulk11
+
+Source · piece · status · id or reason. The rows of bulk1–5, bulk7, bulk8 and bulk10 rejected for a voice part on an instrument sound, deduplicated by work.
+
+- pdmx · Johannes Brahms: Marienwürmchen WoO 31 No. 13 - Johannes Brahms · imported · `classical-brahms-volkskinderlieder-woo31-13-marienwurmchen` (single-source; words left out: anonymous or traditional)
+- pdmx · Johann Sebastian Bach: Bach J.S. Aria (bass): Nichts ist es spat und frühe (G minor) · imported · `classical-bach-bwv97-2` (single-source)
+- pdmx · Johann Sebastian Bach: BWV123_05 · imported · `classical-bach-bwv123-5` (single-source; words left out: anonymous or traditional)
+- pdmx · Andreas Hammerschmidt: Hammerschmidt Andreas - Machet die Tore weit · held · unexplained: unsupported meter rounded to supported time signature; unsupported note type breve converted from duration; duration without a supported type quant
+- pdmx · Richard Strauss: Cäcilie Richard Strauss op 27 N2 · imported · `classical-r-strauss-cacilie-op27-2` (single-source)
+- pdmx · William Boyce: William Boyce - Alleluia - score · imported · `classical-boyce-alleluia-round` (single-source; words left out: anonymous or traditional)
+- pdmx · Wolfgang Amadeus Mozart: Abendempfindung KV 523 Mozart · imported · `classical-mozart-abendempfindung-k523` (single-source)
+- pdmx · Johann Sebastian Bach: BWV117_06 · imported · `classical-bach-bwv117-6` (single-source)
+- pdmx · Johann Sebastian Bach: BWV38/5. Aria Trio (SAB) · imported · `classical-bach-bwv38-5` (single-source; words left out: anonymous or traditional)
+- pdmx · Jacques Offenbach: Chanson de Fortunio Jacques Offenbach · imported · `classical-offenbach-chanson-de-fortunio` (single-source)
+- pdmx · Franz Schubert: Auf dem Wasser zu singen, D.774 · imported · `classical-schubert-auf-dem-wasser-zu-singen-d774` (single-source)
+- pdmx · Johann Sebastian Bach: BWV77/3. Aria (S) · imported · `classical-bach-bwv77-3` (single-source; words left out: anonymous or traditional)
+- pdmx · Johann Sebastian Bach: BWV111_02 · imported · `classical-bach-bwv111-2` (single-source; words left out: anonymous or traditional)
+- pdmx · Johann Sebastian Bach: BWV112/4. Aria Duet (ST) · imported · `classical-bach-bwv112-4` (single-source)
+- pdmx · William Billings: I am the Rose of Sharon - William Billings · imported · `classical-billings-rose-of-sharon` (single-source; words left out: anonymous or traditional)
+- pdmx · William Billings: Easter Anthem - William Billings · held · unexplained: mid-bar tempo moved to next bar start
+- pdmx · Emmanuel Chabrier: Villanelle des petits canards · imported · `classical-chabrier-villanelle-des-petits-canards` (curated)
+- pdmx · Anton Bruckner: Der Abendhimmel I WAB 55 - Anton Bruckner · held · check: out-of-range
+- pdmx · Max Reger: Mariä Wiegenlied Max Reger · imported · `classical-reger-maria-wiegenlied-op76-52` (single-source)
+- pdmx · Clara Schumann: Die gute Nacht · imported · `classical-clara-schumann-die-gute-nacht` (curated)
+- pdmx · Anton Bruckner: Inveni David WAB 19 - Anton Bruckner · imported · `classical-bruckner-inveni-david-wab19` (single-source; words left out: anonymous or traditional)
+- pdmx · Gabriel Fauré: Fauré Gabriel - Green - Cinq Mélodies Op. 58 No. 3 · imported · `classical-faure-op58-3-green` (single-source)
+- pdmx · Johannes Brahms: Dein Herzlein mild · imported · `classical-brahms-op62-4-dein-herzlein-mild` (single-source)
+- pdmx · Anton Bruckner: Os justi meditabitur WAB 30 - Anton Bruckner · imported · `classical-bruckner-os-justi-wab30` (single-source; words left out: anonymous or traditional)
+- pdmx · Quirino Gasparini: Quirino Gasparini - Adoramus te Christe · imported · `classical-gasparini-adoramus-te-christe` (single-source; words left out: anonymous or traditional)
+- pdmx · Lili Boulanger: Dans l’immense tristesse · imported · `classical-boulanger-dans-l-immense-tristesse` (curated)
+- pdmx · Alban Berg: Schlafen Schlafen Alban Berg · imported · `classical-berg-op2-1-schlafen` (single-source)
+- pdmx · Maurice Ravel: Maurice Ravel - Chanson de la mariée · imported · `classical-ravel-melodies-grecques-1-chanson-de-la-mariee` (single-source)
+- pdmx · Arthur Sullivan: The Lost Chord · imported · `classical-sullivan-the-lost-chord` (single-source)
+- pdmx · John Stainer: God so loved the world - John Stainer · imported · `classical-stainer-god-so-loved-the-world` (single-source; words left out: anonymous or traditional)
+- pdmx · Edward Elgar: The shepherd's Song Edward Elgar · imported · `classical-elgar-shepherds-song-op16-1` (single-source)
+- pdmx · Ernesto De Curtis: Voce 'e notte · imported · `classical-de-curtis-voce-e-notte` (single-source)
+- pdmx · Samuel Webbe: Salve Regina in E flat - Samuel Webbe · imported · `classical-webbe-salve-regina-e-flat` (single-source; words left out: anonymous or traditional)
+- pdmx · Maurice Ravel: CHANSON FRANÇAISE CHANT POPULAIRE LIMOUSIN M. Ravel · imported · `classical-ravel-chants-populaires-2-chanson-francaise` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Charles Gounod: Regina Coeli CG 106 - Charles Gounod · imported · `classical-gounod-regina-coeli-cg106` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Franz Schubert: Grab und Mond - Franz Schubert · held · check: out-of-range
+- pdmx-single · Johannes Brahms: Fest- und Gedenksprüche - 2. Wenn ein starker Gewappneter - Johannes Brahms · imported · `classical-brahms-op109-2-wenn-ein-starker-gewappneter` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Robert Schumann: Zahnweh Op. 55 No. 2 · imported · `classical-schumann-op55-2-zahnweh` (single-source)
+- pdmx-single · Felix Mendelssohn: Jagdlied - Felix Mendelssohn · held · check: out-of-range
+- pdmx-single · Johannes Brahms: Abendlied Op. 92 No. 3 - Johannes Brahms · imported · `classical-brahms-op92-3-abendlied` (single-source)
+- pdmx-single · Fanny Mendelssohn: Wenn ich mir in stiller Seele · imported · `classical-fanny-mendelssohn-wenn-ich-mir-in-stiller-seele` (single-source; words left out: no poet named)
+- pdmx-single · Samuel Coleridge-Taylor: Summer is gone - Samuel Coleridge-Taylor · imported · `classical-coleridge-taylor-summer-is-gone` (single-source; words left out: no poet named)
+- pdmx-single · Felix Mendelssohn: Die Nachtigall Op. 59 No. 4 - Felix Mendelssohn · imported · `classical-mendelssohn-op59-4-die-nachtigall` (single-source)
+- pdmx-single · Felix Mendelssohn: Im Advent MWV B 54 (Op. 79 No. 5) - Felix Mendelssohn · imported · `classical-mendelssohn-sprueche-op79-5-im-advent` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Franz Schubert: Majestätsche Sonnenrosse - Franz Schubert · imported · `classical-schubert-majestatsche-sonnenrosse-ttb` (single-source; words left out: no poet named)
+- pdmx-single · Johannes Brahms: Warum Op. 92 No. 4 - Johannes Brahms · imported · `classical-brahms-quartette-op92-4-warum` (single-source)
+- pdmx-single · Franz Schubert: Liebe Op. 17 No. 2 - Franz Schubert · imported · `classical-schubert-op17-2-liebe-d983a` (single-source)
+- pdmx-single · Felix Mendelssohn: Heilig - Felix Mendelssohn · imported · `classical-mendelssohn-heilig-double-choir` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Johannes Brahms: Nachtwache II Op. 104 No. 2 - Johannes Brahms · held · check: out-of-range
+- pdmx-single · Gioachino Rossini: Cantemus - Gioachino Rossini · imported · `classical-rossini-cantemus-domino` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Robert Schumann: Ich wandelte unter den Baümen Robert Schumann · imported · `classical-schumann-liederkreis-op24-3-ich-wandelte` (single-source)
+- pdmx-single · Marc-Antoine Charpentier: Regina caeli H 32 - Antienne à la Vierge - Marc-Antoine Charpentier · imported · `classical-charpentier-regina-caeli-h32` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Felix Mendelssohn: At the Evening Blessing (Zum Abendsegen) op. post. - Felix Mendelssohn · imported · `classical-mendelssohn-zum-abendsegen` (single-source; words left out: no poet named)
+- pdmx-single · Claudio Monteverdi: Perché se m'odiavi - Claudio Monteverdi · imported · `classical-monteverdi-perche-se-modiavi` (single-source; words left out: no poet named)
+- pdmx-single · Robert Schumann: Zigeunerleben Op. 29 No. 3 - Robert Schumann · imported · `classical-schumann-op29-3-zigeunerleben` (single-source)
+- pdmx-single · Edvard Grieg: Hilsen (Gruss) Edward Grieg · imported · `classical-grieg-op48-1-gruss` (single-source)
+- lieder · Johannes Brahms: 8 Lieder und Gesänge, Op.57 No. 7 Die Schnur, die Perl an Perle · imported · `classical-brahms-op57-7-die-schnur` (curated)
+- pdmx-single · Benedetto Marcello: Canon triplex: In omnem terram exivit sonus eorum - Benedetto Marcello · imported · `classical-marcello-canon-in-omnem-terram` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Felix Mendelssohn: Kyrie - Felix Mendelssohn · imported · `classical-mendelssohn-kyrie-double-choir` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Franz Schubert: Schäfers Klagelied D 121 (1814) · imported · `classical-schubert-schafers-klagelied-d121` (single-source)
+- pdmx-single · Franz Schubert: Die Nacht Op. 17 No. 4 - Franz Schubert · imported · `classical-schubert-op17-4-die-nacht-d983c` (single-source)
+- pdmx-single · Franz Liszt: Ave maris stella S. 34 (ver. 1 for SATB ver. 2 for TTBB) - Franz Liszt · imported · `classical-liszt-ave-maris-stella-s34` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Johannes Brahms: Die Braut Op. 44 No. 11 - Johannes Brahms · imported · `classical-brahms-op44-11-die-braut` (single-source)
+- pdmx-single · Franz Schubert: Zum Rundetanz Op. 17 No. 3 - Franz Schubert · imported · `classical-schubert-op17-3-zum-rundetanz-d983b` (single-source)
+- pdmx-single · Felix Mendelssohn: Weihnachten MWV B 42 (Op. 79 No. 1) - Felix Mendelssohn · imported · `classical-mendelssohn-sprueche-op79-1-weihnachten` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Felix Mendelssohn: Auf ihrem Grab · imported · `classical-mendelssohn-op41-4-auf-ihrem-grab` (single-source)
+- pdmx-single · Robert Schumann: Heidenröslein Op. 67 No. 3 - Robert Schumann · imported · `classical-schumann-op67-3-heidenroslein` (single-source)
+- pdmx-single · Anton Bruckner: Dir Herr dir will ich mich ergeben WAB 12 - Anton Bruckner · held · check: out-of-range
+- pdmx-single · Heinrich Schütz: Habe deine Lust an dem Herren SWV 311 - Heinrich Schütz · imported · `classical-schutz-habe-deine-lust-swv311` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Felix Mendelssohn: Entflieh mit mir · imported · `classical-mendelssohn-op41-2-entflieh-mit-mir` (single-source)
+- pdmx-single · Johannes Brahms: Fest- und Gedenksprüche - 3. Wo ist ein so herrlich Volk - Johannes Brahms · imported · `classical-brahms-fest-gedenksprueche-op109-3` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Franz Schubert: Der Tanz - Franz Schubert · imported · `classical-schubert-der-tanz-d826` (single-source; words left out: no poet named)
+- pdmx-single · Antonín Dvořák: Silent and lone the woods A. Dvorak · imported · `classical-dvorak-gypsy-songs-op55-3` (single-source; words left out: no poet named)
+- pdmx-single · Franz Schubert: An die Sonne D.439 - Franz Schubert · imported · `classical-schubert-an-die-sonne-d439` (single-source)
+- pdmx-single · Richard Wagner: Mignonne Richard Wagner · imported · `classical-wagner-mignonne-wwv57` (single-source)
+- pdmx-single · Felix Mendelssohn: Am Karfreitag MWV B 52 (Op. 79 No. 6) - Felix Mendelssohn · imported · `classical-mendelssohn-op79-6-am-karfreitage` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Charles Villiers Stanford: Beati quorum via Op. 38 No. 3 - Charles Villiers Stanford · imported · `classical-stanford-beati-quorum-via-op38-3` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Franz Schubert: Lebenslust - Franz Schubert · imported · `classical-schubert-lebenslust-d609` (single-source)
+- pdmx-single · Barbara Strozzi: Spesso per entro al petto - Barbara Strozzi · imported · `classical-strozzi-spesso-per-entro-al-petto` (single-source; words left out: no poet named)
+- pdmx-single · Peter Cornelius: Grablied ('Pilger auf Erden') - Peter Cornelius · imported · `classical-cornelius-grablied-pilger-auf-erden` (single-source; words left out: no poet named)
+- pdmx-single · Claude Debussy: Dieu! qu'il la fait bon regarder! - Claude Debussy · imported · `classical-debussy-charles-d-orleans-1` (single-source)
+- pdmx-single · Gabriel Fauré: Ecce Fidelis Servus Op. 54 - Gabriel Fauré · imported · `classical-faure-ecce-fidelis-servus-op54` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Johannes Brahms: Am Wildbach die Weiden Op. 44 No. 9 - Johannes Brahms · imported · `classical-brahms-op44-9-am-wildbach-die-weiden` (single-source)
+- pdmx-single · Isaac Albéniz: Barcarola. Isaac Albeniz · imported · `classical-albeniz-seis-baladas-1-barcarola` (single-source; words left out: no poet named)
+- pdmx-single · Johannes Brahms: Der Abend Op. 64 No. 2 - Johannes Brahms · imported · `classical-brahms-op64-2-der-abend` (single-source)
+- pdmx-single · Gabriel Fauré: Maria Mater gratiae - Gabriel Fauré · imported · `classical-faure-maria-mater-gratiae-op47-2` (single-source; words left out: anonymous or traditional)
+- pdmx-single · Claude Debussy: Yver vous n'estes qu'un villain - Claude Debussy · imported · `classical-debussy-charles-d-orleans-3` (single-source)
+- pdmx-single · Felix Mendelssohn: Es fiel ein Reif · imported · `classical-mendelssohn-op41-3-es-fiel-ein-reif` (single-source)
+- pdmx-single · Charles Gounod: There is a green hill far away · imported · `classical-gounod-green-hill-far-away` (single-source)
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 1 Das Wandern · imported · `classical-schubert-schone-mullerin-1-das-wandern` (curated)
+- lieder · Charles Gounod: Sérénade, CG 437 · imported · `classical-gounod-serenade-cg437` (curated)
+- lieder · Franz Schubert: Die schöne Müllerin, D.795 No. 14 Der Jäger · imported · `classical-schubert-schone-mullerin-14-der-jager` (curated)
+- lieder · Ange Flégier: Le cor · held · check: out-of-range
+- pdmx · Jack Judge: It's a Long Way to Tipperary · rejected · voice part still on an instrument sound (B1, B2 on piano); TTBB arrangement of a popular song
+- pdmx · Samuel Sebastian Wesley: Lead Me Lord - Samuel Sebastian Wesley · rejected · already in the library
+- pdmx · Johann Sebastian Bach: Ich habe genug BWV 82 - Johann Sebastian Bach · rejected · orchestral accompaniment reduced to harpsichord; movement not identified (earlier: incomplete)
+- pdmx · Johann Sebastian Bach: Motette Singet dem Herrn ein neues Lied BWV 225 J. S. Bach · rejected · several sections of a multi-movement motet in one file
+- pdmx · Orlando Gibbons: Drop drop slow tears - Orlando Gibbons · rejected · Renaissance composer (died 1625)
+- pdmx · Pavel Chesnokov: Salvation is Created - Pavel Chesnokov · rejected · organ/piano parts added to an a cappella work; composer active after 1930
+- pdmx · Johann Sebastian Bach: Der Geist hilft unser Schwachheit auf BWV 226 - Johann Sebastian Bach · rejected · several sections of a multi-movement motet in one file
+- pdmx · Felix Mendelssohn: Hark the Herald Angels Sing TTBB · rejected · TTBB arrangement; the carol is an MS3 target
+- pdmx · Alexander Alexandrov: The Red Army is the strongest · rejected · composed after 1930; voice parts still on clarinet sound in one encoding
+- pdmx · Georg Friedrich Händel: Ah Mio Cor - Handel - Alcina · rejected · opera aria with orchestra reduced to piano
+- pdmx · Thomas Campion: THOMAS CAMPION Never Weather-Beaten Sail · rejected · Renaissance composer (died 1620)
+- pdmx · George Botsford: A Basso Profundo Am I · rejected · composer active after 1930 and publication unsure
+- pdmx · Johann Sebastian Bach: Zion hört die Wächter singen BWV 645 · rejected · organ chorale prelude arranged with voices (voices carry no words); BWV 140 IV is an MS3 target
+- pdmx · William Billings: Chester - William Billings · rejected · voice part still on an instrument sound (Alto, Bass on piano); piano part added
+- pdmx · Giulio Caccini: Amarilli mia bella · rejected · composer died before 1630 (Caccini); continuo realisation on piano
+- pdmx · John Dowland: Come again! Sweet love doth now invite - John Dowland · rejected · Renaissance composer (Dowland); lute song in a vocal arrangement
+- pdmx · John Francis Wade: Adeste Fideles TTBB · rejected · already in the library; TTBB arrangement
+- pdmx · Wolfgang Amadeus Mozart: Wer ein liebchen hat gefunden · rejected · opera aria with orchestra reduced to piano
+- pdmx · Henry W. Armstrong: Sweet Adeline - Henry W. Armstrong · rejected · voice part still on an instrument sound (Bass I/II on piano); barbershop arrangement; composer active after 1930
+- pdmx · Francisco Valls Galán: Benedictus qui venit - Francisco Valls · rejected · work cannot be identified: four encodings of different lengths, no definite work and movement
+- pdmx · Jean-Baptiste Lully: In te Domine speravi - Te Deum · rejected · excerpt of a larger work (Te Deum), 11 bars
+- pdmx · Ludwig van Beethoven: L'hymne européen · rejected · arrangement of the Ode to Joy of unknown origin
+- pdmx · Robert Johnson: Where the bee sucks - Robert Johnson II · rejected · composer died about 1633 (pre-Baroque); lute song in a four-part arrangement
+- pdmx · Percy Wenrich: When You Wore a Tulip - Percy Wenrich · rejected · arrangement of a popular song; composer active after 1930
+- pdmx · Amadeu Vives i Roig: L'emigrant - Amadeu Vives · rejected · four-part setting of a song for voice and piano, of unknown origin
+- pdmx · Clément Janequin: Le Chant des Oiseaux - Clément Janequin · rejected · Renaissance composer (died 1558)
+- pdmx · Hans Leo Hassler: Cantate Domino · rejected · Renaissance composer (died 1612); piano part added
+- pdmx · Antonio Lotti: Missa brevis in D minor - Antonio Lotti · rejected · movement of the mass cannot be identified
+- pdmx · Ivor Gurney: Down by The Salley Gardens Ivor Gurney · rejected · composer active after 1930 and publication unsure
+- pdmx · Johannes Brahms: In stiller Nacht 26 Deutsche Volkslieder WoO 34 No. 8 - Johannes Brahms · rejected · piano part added to an a cappella work (both encodings)
+- pdmx · Orlando di Lasso: Bonjour mon coeur (Orlando di Lasso) · rejected · Renaissance composer (died 1594)
+- pdmx · Giovanni Pierluigi da Palestrina: Illumina oculos meos (Canon) · rejected · Renaissance composer (died 1594)
+- pdmx · Ludwig van Beethoven: Hymne Européen - 3 langues · rejected · arrangement of the Ode to Joy of unknown origin
+- pdmx · Thomas Tallis: Salvator mundi - Thomas Tallis · rejected · Renaissance composer (died 1585)
+- pdmx · Michael Haydn: Laetatus Sum Soprano · rejected · orchestra reduced to piano
+- pdmx · Johann Sebastian Bach: Weihnachtsoratorium (Christmas Oratorio) - Johann Sebastian Bach · rejected · movement not identified (19-bar chorale from the Christmas Oratorio, which one unknown)
+- pdmx · Maurice Ravel: Tout gai! Maurice Ravel · rejected · composer active after 1930, publication date unsure (first review)
+- pdmx · Felix Mendelssohn: Abschied vom Walde Op. 59 No. 3 - Felix Mendelssohn · rejected · a cappella part-song with an added piano part
+- pdmx · John Dowland: Fine Knacks For Ladies · rejected · Renaissance composer (Dowland, died 1626)
+- pdmx · Ivor Gurney: I will go with my father a-ploughing · rejected · composer active after 1930, publication date unsure
+- pdmx · Max Reger: Reger Max - Macht hoch die Tür (135) · rejected · voice part still on an instrument sound (S, T and a B part on piano)
+- pdmx · Francesco Paolo Frontini: Çiuri çiuri · rejected · composer active after 1930, publication date unsure
+- pdmx · Giovanni Pierluigi da Palestrina: Missa brevis. - Giovanni Pierluigi da Palestrina · rejected · Renaissance composer (Palestrina); whole mass in one file
+- pdmx · William J. Kirkpatrick: He Hideth My Soul · rejected · voice part still on an instrument sound (Alto on piano); part labels do not match a hymn setting
+- pdmx · Johann Sebastian Bach: Komm susser Tod Bach JS · rejected · SATB harmonisation of unknown origin (BWV 478 is a song with continuo)
+- pdmx · Franz Schubert: Der Leiermann C-minor · rejected · already in the library (and transposed)
+- pdmx · William Billings: Jargon - William Billings · rejected · piano reduction added to an a cappella work
+- pdmx · Ciro Grassi: Regina coeli op. 17/3 - Ciro Grassi · rejected · composer active after 1930, date unknown; encoding may be a different piece
+- pdmx · William Billings: David's Lamentation - William Billings · rejected · piano part added to an a cappella work
+- pdmx · Georg Friedrich Händel: Sulla ruota di fortuna - Aria of Eustazio · rejected · opera aria (Rinaldo) shown with bass line only; original accompaniment unsure, likely a reduction
+- pdmx · Nicolaus Bruhns: De Profundis Clamavi - Nicolaus Bruhns · rejected · violins and continuo on a piano sound, not the original instruments
+- pdmx · Orlando di Lasso: Besser ist gut Wein denn Bier (Orlando di Lasso) · rejected · Renaissance composer (Lasso, died 1594)
+- pdmx · Anton Bruckner: Tantum Ergo in D Major WAB 32 - Anton Bruckner · rejected · original scoring unsure (whether the early Tantum ergo in D has an organ part); encoding is voices only
+- pdmx · César Franck: Panis Angelicus - César Franck · rejected · orchestral (organ, harp, strings) accompaniment reduced to piano
+- pdmx · Jean-Philippe Rameau: Hymn à la nuit (Ô Nuit) - Jean-Philippe Rameau · rejected · later arrangement of a Rameau melody, not Rameau's work
+- pdmx · Pietro Domenico Paradisi: M'ha preso alla sua ragna. · rejected · piano accompaniment is a later editor's realisation (Arie antiche), not the composer's
+- pdmx · Philip Rosseter: What Then Is Love But Mourning · rejected · Renaissance composer (Rosseter, died 1623)
+- pdmx · Johannes Brahms: Im Herbst Op. 104 No. 5 [In Autumn] - Johannes Brahms · rejected · piano reduction added to an a cappella choral work
+- pdmx-single · Franz Schubert: Chor der Engel (D. 440) - Franz Schubert · rejected · piano part added to an a cappella choral work
+- pdmx-single · Johannes Brahms: All meine Herzgedanken Op. 62 No. 5 [Wher eer I go] - Johannes Brahms · rejected · piano part added to an a cappella choral work
+- pdmx-single · Erik Satie: chanson du chat Erik Satie · rejected · already in the library
+- pdmx-single · Felix Mendelssohn: Deines Kinds Gebet erhöre Op. 96 No. 2 - Felix Mendelssohn · rejected · organ part on a piano sound, not the original instrument
+- pdmx-single · Felix Mendelssohn: Entflieh' mit mir Op. 41 No. 2 - Felix Mendelssohn · rejected · piano part added to an a cappella choral work
+- pdmx-single · Johannes Brahms: Magdalena Op. 22 No. 6 - Johannes Brahms · rejected · already in the library; 8-bar fragment with an added piano
+- pdmx-single · Johannes Brahms: Der Fiedler (Es wohnet ein Fiedler zu Frankfurt) WoO 35/4 - Johannes Brahms · rejected · SATB version of a solo-voice folk-song setting with an added piano
+- pdmx-single · Max Reger: Wir glauben an einen Gott Op. 138 No. 8 - Max Reger · rejected · rehearsal piano part added to an a cappella choral work
+- pdmx-single · Georg Friedrich Händel: Chandos Anthem No. 7: No. 8 - Thou art the glory of their strength - George Frideric Handel · rejected · oboe, strings and organ on piano sounds, not the original instruments
+- pdmx-single · Wolfgang Amadeus Mozart: Grazie a gl'inganni tuoi K. 532 - Wolfgang Amadeus Mozart · rejected · the terzetto's wind accompaniment is missing (voices only; the work survives incomplete): not the original instrumentation
+- pdmx-single · Johannes Brahms: Marias Kirchgang Op. 22 No. 2 - Johannes Brahms · rejected · a piano part added to an a cappella work (Marienlieder are for unaccompanied choir)
+- pdmx-single · Camille Saint-Saëns: Panis angelicus - Camille Saint-Saëns · rejected · organ part on a piano sound, and the original scoring of this choral version is unsure
+- pdmx-single · Richard Wagner: Choeur des pélerins - Wagner · rejected · voice part still on an instrument sound (Basses/piano); an opera chorus reduced
+- pdmx-single · Johann Sebastian Bach: Se Tu mi accogli · rejected · the work cannot be identified as the composer's; voice parts still on instrument sounds (Soprano/flute, Tenor/cello, Bass/doubleBass)
+- pdmx-single · Johannes Brahms: Abschiedslied - Johannes Brahms · rejected · the work cannot be identified (several Brahms pieces of this title; no opus or number)
+- pdmx-single · Franz Schubert: Wanderers Nachtlied II (Über allen Höhen) · rejected · already in the library
+- pdmx-single · Johannes Brahms: Rosmarin Op. 62 No. 1 [Rosemary] - Johannes Brahms · rejected · voice part still on an instrument sound (Alto/piano, Bass/piano); a piano part added to an a cappella work
+- pdmx-single · Johannes Brahms: Marias Lob Op. 22 No. 7 - Johannes Brahms · rejected · a piano part added to an a cappella work (Marienlieder are for unaccompanied choir)
+- pdmx-single · Johann Sebastian Bach: Jesus unser Trost und Leben - Johann Sebastian Bach · rejected · harmonisation of unknown origin (no BWV number; the setting cannot be identified as Bach's)
+- pdmx-single · Johannes Brahms: Der Gang zum Liebchen Op. 31 No. 3 - Johannes Brahms · rejected · an extra unidentified part (MusicXML Part/piano) beside the voices and piano: not the original instrumentation
+- pdmx-single · Joseph Haydn: ComeGentleSpring split 3 3 19 · rejected · an arrangement of a chorus from The Seasons (orchestra reduced to piano)
+- pdmx-single · George Butterworth: 2 - When I was One-and-Twenty A shropshire Lad George Butterworth · rejected · already in the library
+- pdmx-single · Charles Gounod: Messe brève nº 7 Aux chapelles - Charles Gounod · rejected · cannot tell which movement: the mass appears whole or unidentified in one file
+- pdmx-single · Johannes Brahms: O süßer Mai! Op. 93a No. 3 - Johannes Brahms · rejected · a piano part added to an a cappella work (Op. 93a is for unaccompanied choir)
+- pdmx-single · Luigi Cherubini: Segenslied · rejected · the work cannot be identified as a definite Cherubini composition (likely an arrangement)
+- pdmx-single · John Wilbye: Adieu Sweet Amaryllis - John Wilbye · rejected · Renaissance madrigal (composer died 1638; library has no period style for it)
+- pdmx-multi · Johann Ernst Bach: Meine Seele erhebet den Herren 1-Coro J-E-Bach · rejected · the Magnificat chorus's orchestral accompaniment is left out (voices only): not the original instrumentation
+- pdmx-single · Johann Sebastian Bach: Unser Leben ist ein Schatten - Johann Bach · rejected · not J. S. Bach's work (the motet is by an earlier Bach); an extra part on an electric piano sound
+- pdmx-single · Carl Maria von Weber: Jägerchor - Carl Maria von Weber · rejected · an opera chorus (Der Freischütz) without its orchestra: a reduction
+- pdmx-single · Johannes Brahms: Der Abend NEO CHOIR · rejected · same work and movement as classical-brahms-op64-2-der-abend in this batch
+- pdmx-single · Franz Schubert: Franz Schubert - Unendliche Freude · rejected · voice part still on an instrument sound (B/piano)
+- pdmx-multi · Johannes Brahms: es geht ein wehen brahms · rejected · a piano part added to an a cappella work (Op. 62 is for unaccompanied choir)
+- pdmx-single · Fanny Mendelssohn: Abendlich schon rauscht der Wald Op. 3 No. 5 - Fanny Hensel · rejected · already in the library; also a piano part added to an a cappella part-song
+- pdmx-single · Joseph Haydn: Haydn - Die Harmonie in der Ehe · rejected · the part-song's keyboard accompaniment is left out (voices only): not the original instrumentation
+- pdmx-single · Engelbert Humperdinck: Heidenröslein · rejected · four-part choral setting of a folk tune whose harmonisation is of unknown origin
+- pdmx-single · Marc-Antoine Charpentier: In Nativitatem Domini Nostri Jesu Christi Canticum · rejected · title does not fix one catalogue work
+- pdmx-single · Giovanni Battista Pergolesi: O sacrum convivium - Giovanni Battista Pergolesi · rejected · attribution doubtful
+- pdmx-single · Johann Sebastian Bach: Kimer I klokker! - for ConVita · rejected · choral arrangement with Norwegian text; voice part still on an instrument sound (A, B on piano)
+- pdmx-single · Joseph Haydn: Ave Maria - Joseph Haydn · rejected · work unidentified and attribution doubtful
+- pdmx-single · Johannes Brahms: Erlaube mir - Johannes Brahms · rejected · choral setting cannot be tied to a definite catalogue work; publication before 1930 unsure
+- pdmx-single · Johannes Brahms: Ich aber bin elend Op. 110 No. 1 [But I am poor] - Johannes Brahms · rejected · a piano (organ) part added to an a cappella work
+- pdmx-single · Felix Mendelssohn: Ruhethal (Op. 59 No. 5) - Felix Mendelssohn · rejected · a piano part added to an a cappella work
+- pdmx-single · Johannes Brahms: Wahre wahre deinen Sohn Op. 65 No. 5 - Johannes Brahms · rejected · incomplete (alto only of a vocal quartet with piano duet)
+- pdmx-single · Charles Villiers Stanford: My Love's an Arbutus - Charles Villiers Stanford · rejected · arrangement of an Irish song
+- pdmx-single · Felix Mendelssohn: Neujahrslied Op. 88 No. 1 - Felix Mendelssohn · rejected · piano parts added to an a cappella work
+- pdmx-single · Francesca Caccini: La pastorella - Francesca Caccini · rejected · title cannot be tied to a definite work
+- pdmx-single · Franz Schubert: Wandrers Nachtlied II D 768 (1822) · rejected · already in the library
+- pdmx-single · Johann Sebastian Bach: Nr. 1 CHOR Herr unser Herrscher · rejected · single staff; a chorus reduced to its top line
+- pdmx-single · Georg Friedrich Händel: Chandos Anthem No. 4: No. 6 - O worship the Lord in the beauty of holiness - George Frideric Handel · rejected · piano reduction of an orchestral work
+- pdmx-single · Felix Mendelssohn: Jauchzet dem Herrn (Psalm 100) - Felix Mendelssohn · rejected · a piano part added to an a cappella work
+- pdmx-single · Johannes Brahms: Von edler Art 26 Deutsche Volkslieder No. 1 - Johannes Brahms · rejected · piano parts added to an a cappella work
+- pdmx-single · Felix Mendelssohn: Frühlingsahnung Op. 48 No. 1 - Felix Mendelssohn · rejected · a piano part (for practice only) added to an a cappella work
+- pdmx-single · Edvard Grieg: Grieg Edvard Solvejgs Song · rejected · an MS3 target
+- pdmx-single · Augusta Holmès: Holmès Augusta 20 mélodies Nº9 Garci Perez · rejected · already in the library
+- pdmx-single · Johannes Brahms: Da unten im Tale WoO 355 - Johannes Brahms · rejected · piano parts added to an a cappella work; catalogue number not a real Brahms work number
+- pdmx-single · Thomas Ravenscroft: A round of three country dances in one - Thomas Ravenscroft · rejected · Renaissance or earlier (composer died 1635)
+- pdmx-single · Felix Mendelssohn: Auf dem See Op. 41 No. 6 - Felix Mendelssohn · rejected · a piano part added to an a cappella work
+- pdmx-single · Georg Friedrich Händel: Cecilia volgi un sguardo HWV 89 - George Frideric Handel · rejected · piano reduction of a cantata with strings, one excerpt of a multi-movement work
+- pdmx-single · Felix Mendelssohn: Im Grünen Op. 59 No. 1 - Felix Mendelssohn · rejected · a piano part added to an a cappella work
+- pdmx-single · Johannes Brahms: Beherzigung Op. 93a No. 6 - Johannes Brahms · rejected · a piano part added to an a cappella work
+- pdmx-single · Erik Satie: air du rat Erik Satie · rejected · already in the library
+- pdmx-single · Carl Maria von Weber: Choeur des chasseurs du Freischuetz - C.M. von Weber · rejected · incomplete chorus excerpt (two of the voice parts)
+- pdmx-single · Robert Schumann: Zum Schluss Robert Schumann · rejected · already in the library
+- pdmx-single · Felix Mendelssohn: Frühlingsfeier Op. 48 No. 3 - Felix Mendelssohn · rejected · a piano part added to an a cappella work
+- pdmx-single · Felix Mendelssohn: Es fiel ein Reif Op. 41 No. 3 - Felix Mendelssohn · rejected · same work and movement as felix-mendelssohn/ein-fiel-reif in this packet (accepted, a cappella without the added piano)
+- pdmx-single · Johannes Brahms: Mir lächelt kein Frühling (canon for 4 voices) - Johannes Brahms · rejected · a piano part added to an a cappella canon; publication before 1930 unsure
+- pdmx-single · George Butterworth: George Butterworth Loveliest of trees A shropshire Lad · rejected · already in the library
+- pdmx · Felix Powell: Pack Up Your Troubles in Your Old Kit Bag · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Franz Schubert: Auf Dem Wasser Zu Singen · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Johann Sebastian Bach: Ich ruf' zu dir Herr Jesu Christ BWV 177 - Johann Sebastian Bach · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Johannes Brahms: Erlaube mir feins Mädchen (SATB) · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Georg Friedrich Händel: Joy to the World! The Lord is Come · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Johann Sebastian Bach: Gott ist unsre Zuversicht (BWV 197 - Bach) · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Antonio Salieri: Zum Geburtstag kommen wir - Antonio Salieri · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Franz Schubert: HERBSTLIED · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Heinrich Schütz: Wohl Denen Die Da Wandeln - Heinrich Schütz · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Vincenzo Bellini: Almen se non poss'io - V. Bellini · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Johann Sebastian Bach: Ich dank' dir lieber Herre (Bach) · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Orlando di Lasso: Io ti voria (Orlando di Lasso) SATB · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Giovanni Pierluigi da Palestrina: Jesu Rex admirabilis · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Francesco Landini: Questa fanciull' amor - Francesco Landini · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Tarquinio Merula: Ciaccona · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Carl Friedrich Zelter: Es war ein König in Thule - Carl Friedrich Zelter · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Wolfgang Amadeus Mozart: KV 621 La clemenza di Tito â 13 Aria · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx · Ludwig van Beethoven: Ich liebe dich - Ludwig van Beethoven · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- lieder · Frédéric Chopin: Op.74 No. 1 Życzenie · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Giuseppe Verdi: La dona e mobile orijino · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Joseph Haydn: Franz Joseph Haydn - Die Nachtigall · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Georg Friedrich Händel: Caro Cara · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- lieder · Hugo Wolf: Mörike-Lieder No. 12 Verborgenheit · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Georg Friedrich Händel: Dixit Dominus Tenor · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Giovanni Battista Martini: Adoramus te Christe - Giovanni Battista Martini · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Johann Sebastian Bach: Wer Weiss Wie Nahe Mir Mein Ende (51566) · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- lieder · Hector Berlioz: Les nuits d’été, Op.7 No. 1 Villanelle · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Wolfgang Amadeus Mozart: Nicht labt mich merh als Wein - Mozart KANON · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Georg Friedrich Händel: Arie -Dignare o Domine- GF Haendel · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Johann Sebastian Bach: Ich Steh An Deiner Krippen - Johann Sebastian Bach · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- lieder · Charles Villiers Stanford: Songs of the Fleet (Piano), Op.117 No. 1 Sailing at Dawn · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Charles Villiers Stanford: The Blue Bird - Charles Villiers Stanford · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Robert Schumann: Gute Nacht Op. 59 No. 4 - Robert Schumann · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Claudio Monteverdi: Amici è giunta l'ora - Claudio Monteverdi · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Johann Sebastian Bach: Meine Seel' erhebt den Herren · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Arthur Sullivan: Christmas bells at sea - Arthur Sullivan · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Felix Mendelssohn: Oh Wert Thou in the Cauld Blast · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Johann Sebastian Bach: Als Jesus Christus in der Nacht - Johann Sebastian Bach · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Johann Sebastian Bach: Johann Sebastian Bach - War Gott nicht mit uns diese Zeit · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- lieder · Franz Schubert: Op.92 No. 1 Der Musensohn, D.764 · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- lieder · Gabriel Fauré: Op.83 No. 1 Prison · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Johann Sebastian Bach: Chorale Prelude: Herr Jesu Christ dich zu uns wend' - J.S. Bach · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Modest Petrovich Mussorgsky: Without The Sun by Mussorgsky · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-multi · Jacques-Nicolas Lemmens: Ave Maria I - Jacques-Nicolas Lemmens · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Johann Sebastian Bach: Die Sonn hat sich - Johann Sebastian Bach · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · John Donne: Donne che di bellezz' e honestade · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Friedrich Silcher: Der Lindenbaum SATB · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Richard Wagner: Chor der Norwegischen Matrosen - Richard Wagner · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Franz Schubert: Lob der Tranen · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Johann Sebastian Bach: Johann Sebastian Bach - Ach lieben Christen seid getrost · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Johannes Brahms: Fest- und Gedenksprüche - 1. Unsere Väter hofften auf dich - Johannes Brahms · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- lieder · Gioachino Rossini: Soirées musicales No. 5 L’invito · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Georg Philipp Telemann: Seltenes Glück - Georg Philipp Telemann · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- pdmx-single · Ludwig van Beethoven: Ewig dein WoO 161 - Ludwig van Beethoven · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- lieder · Hugo Wolf: Mörike-Lieder No. 15 Auf einer Wanderung · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)
+- lieder · Ruggero Leoncavallo: Mattinata · rejected · no encoding has every worded part on the choir (its voice parts are not named for a voice)

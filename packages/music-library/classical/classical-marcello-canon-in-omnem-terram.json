@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-marcello-canon-in-omnem-terram",
+  "name": "Canon triplex: In omnem terram exivit sonus eorum",
+  "popularity": 3,
+  "verification": "single-source",
+  "work": "Canon triplex 'In omnem terram exivit sonus eorum', for six voices",
+  "composer": "Benedetto Marcello",
+  "description": "",
+  "sourceNote": "Canon triplex 'In omnem terram exivit sonus eorum', for six voices. Soprano 1, Soprano 2, Alto 1, Alto 2, Tenor, Bass. From PDMX v9 / MuseScore 5766890; Canon triplex: In omnem terram exivit sonus eorum - Benedetto Marcello; archive mxl/17/28/QmZkUAGYXbvoQPAHCux3JWAzHUWchc1RQN5a1xUT3iWStd.mxl (public-domain).",
+  "style": "baroque",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/marcello-canon-in-omnem-terram.gladmusic"
+}

@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ave maris stella, S. 34 (first version), for SATB and organ",
+  "composer": "Franz Liszt",
+  "composerDied": 1886,
+  "publication": "no date on record; composer died 1886",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5755676",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5755676; Ave maris stella S. 34 (ver. 1 for SATB ver. 2 for TTBB) - Franz Liszt; archive mxl/16/23/QmYhCsPZUfBU7mANGTDWoztvPxSuHwhnLUmmKvb6YtN9Hd.mxl"
+  },
+  "checks": []
+}

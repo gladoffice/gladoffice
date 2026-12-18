@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-majestatsche-sonnenrosse-ttb",
+  "name": "Majestät'sche Sonnenrosse",
+  "popularity": 3,
+  "verification": "single-source",
+  "work": "Majestät'sche Sonnenrosse, for three male voices (TTB)",
+  "composer": "Franz Schubert",
+  "description": "",
+  "sourceNote": "Majestät'sche Sonnenrosse, for three male voices (TTB). T1., T2., B.. From PDMX v9 / MuseScore 5752331; Majestätsche Sonnenrosse - Franz Schubert; archive mxl/12/55/QmUYmU3pT7RhMP29rps7bF6rrmsnQqBp2Cr7eLgtod68wo.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schubert-majestatsche-sonnenrosse-ttb.gladmusic"
+}

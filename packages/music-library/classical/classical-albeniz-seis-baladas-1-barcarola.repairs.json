@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Seis baladas, No. 1 Barcarola, for voice and piano",
+  "composer": "Isaac Albéniz",
+  "composerDied": 1909,
+  "publication": "no date on record; composer died 1909",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5339965",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5339965; Barcarola. Isaac Albeniz; archive mxl/3/42/QmdsMJ8jNfG8yopEP5FEZKacT7LCu1wP8wiThJcDN1ygcm.mxl"
+  },
+  "checks": []
+}

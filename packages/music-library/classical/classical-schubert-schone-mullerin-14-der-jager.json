@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schone-mullerin-14-der-jager",
+  "name": "Die schöne Müllerin, D. 795, No. 14 Der Jäger",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "Die schöne Müllerin, D. 795, No. 14 Der Jäger",
+  "composer": "Franz Schubert",
+  "description": "A short, galloping song for voice and piano, full of hunting-horn figures and agitated energy. Good for study or a restless, lively mood.",
+  "sourceNote": "Die schöne Müllerin, D. 795, No. 14 Der Jäger. Singstimme, Pianoforte. From OpenScore Lieder; scores/Schubert,_Franz/Die_schöne_Müllerin,_D.795/14_Der_Jäger/lc4985927.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schubert-schone-mullerin-14-der-jager.gladmusic"
+}

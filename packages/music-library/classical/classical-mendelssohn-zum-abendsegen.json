@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-zum-abendsegen",
+  "name": "Zum Abendsegen",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "Zum Abendsegen, for SATB choir a cappella, published posthumously",
+  "composer": "Felix Mendelssohn",
+  "description": "",
+  "sourceNote": "Zum Abendsegen, for SATB choir a cappella, published posthumously. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 5767476; At the Evening Blessing (Zum Abendsegen) op. post. - Felix Mendelssohn; archive mxl/12/39/QmUQN1nJcnLei2sTyiaCt7Rhjmhc7d3ymcjLcGbLbQAPts.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/mendelssohn-zum-abendsegen.gladmusic"
+}

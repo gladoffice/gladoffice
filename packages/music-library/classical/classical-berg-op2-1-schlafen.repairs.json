@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Vier Lieder, Op. 2, No. 1 Schlafen, schlafen, nichts als schlafen",
+  "composer": "Alban Berg",
+  "composerDied": 1935,
+  "publication": "no date on record; composer died 1935; date-unknown, composer active after 1930",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5338046",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5338046; Schlafen Schlafen Alban Berg; archive mxl/2/13/QmccCJN31u7ZH6YTshoeyCwwP1k7guvdCSg1ap9cxgsmt1.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-charpentier-regina-caeli-h32",
+  "name": "Regina caeli, H. 32",
+  "popularity": 4,
+  "verification": "single-source",
+  "work": "Regina caeli, antiphon to the Virgin, H. 32, for two high voices and continuo",
+  "composer": "Marc-Antoine Charpentier",
+  "description": "",
+  "sourceNote": "Regina caeli, antiphon to the Virgin, H. 32, for two high voices and continuo. Dessus I, Dessus II, Basse Continue. From PDMX v9 / MuseScore 5748922; Regina caeli H 32 - Antienne à la Vierge - Marc-Antoine Charpentier; archive mxl/4/54/QmeyYhirCULpUhE5PLAAmY6dPzeodNSKX6HvXeC29dGkm4.mxl (public-domain).",
+  "style": "baroque",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/charpentier-regina-caeli-h32.gladmusic"
+}

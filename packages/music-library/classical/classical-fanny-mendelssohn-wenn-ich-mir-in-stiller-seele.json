@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-fanny-mendelssohn-wenn-ich-mir-in-stiller-seele",
+  "name": "Wenn ich mir in stiller Seele",
+  "popularity": 3,
+  "verification": "single-source",
+  "work": "Wenn ich mir in stiller Seele, song for voice and piano",
+  "composer": "Fanny Mendelssohn",
+  "description": "",
+  "sourceNote": "Wenn ich mir in stiller Seele, song for voice and piano. Voice, Piano. From PDMX v9 / MuseScore 5283852; Wenn ich mir in stiller Seele; archive mxl/14/52/QmWxmHvV7EeiRWuSf2W6W5Heo982EcVahQ3G31BzNp3Rn4.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/fanny-mendelssohn-wenn-ich-mir-in-stiller-seele.gladmusic"
+}

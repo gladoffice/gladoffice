@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-ravel-melodies-grecques-1-chanson-de-la-mariee",
+  "name": "Cinq mélodies populaires grecques, No. 1 Chanson de la mariée",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Cinq mélodies populaires grecques, No. 1 Le réveil de la mariée (Chanson de la mariée)",
+  "composer": "Maurice Ravel",
+  "description": "A bright folk-song setting for voice and piano, a wake-up call to a bride over lilting piano figures. Suits recitals, weddings and cheerful scenes.",
+  "sourceNote": "Cinq mélodies populaires grecques, No. 1 Le réveil de la mariée (Chanson de la mariée). Voice, Piano. From PDMX v9 / MuseScore 5440110; Maurice Ravel - Chanson de la mariée; archive mxl/10/50/QmSwTpv4XzS5omR4xycpyhuYcGtksHQAnFkuGxox1QdpB5.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/ravel-melodies-grecques-1-chanson-de-la-mariee.gladmusic"
+}

@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Sechs Sprüche, Op. 79, No. 5 Im Advent, MWV B 54, for eight-part double choir",
+  "composer": "Felix Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5767334",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5767334; Im Advent MWV B 54 (Op. 79 No. 5) - Felix Mendelssohn; archive mxl/0/34/QmaNy8eX2Wtw4frGGcYfmB4mJ4DuThreTWTxTfrTrHnoHa.mxl"
+  },
+  "checks": []
+}

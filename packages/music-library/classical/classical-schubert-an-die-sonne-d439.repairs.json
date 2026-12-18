@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "An die Sonne, D. 439, for mixed quartet and piano",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5761633",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5761633; An die Sonne D.439 - Franz Schubert; archive mxl/5/22/QmfGrGETa39SCXH2GpDUDc1eTBUTsF14fttDCixZc4gJ67.mxl"
+  },
+  "checks": []
+}

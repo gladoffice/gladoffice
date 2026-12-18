@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "I Am the Rose of Sharon, anthem for four voices",
+  "composer": "William Billings",
+  "composerDied": 1800,
+  "publication": "no date on record; composer died 1800",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5755487",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5755487; I am the Rose of Sharon - William Billings; archive mxl/14/54/QmWyY8TaDodBD53jKLoEkumZsE9ZXoySKMUmgwE1AtCsLv.mxl"
+  },
+  "checks": []
+}

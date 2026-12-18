@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-r-strauss-cacilie-op27-2",
+  "name": "Cäcilie, Op. 27 No. 2",
+  "popularity": 35,
+  "verification": "single-source",
+  "work": "Cäcilie, Op. 27 No. 2, song for voice and piano",
+  "composer": "Richard Strauss",
+  "description": "An ardent love song for voice and piano, surging piano waves under a soaring line. Good for recitals and passionate moments.",
+  "sourceNote": "Cäcilie, Op. 27 No. 2, song for voice and piano. Voice, Piano. From PDMX v9 / MuseScore 5172355; Cäcilie Richard Strauss op 27 N2; archive mxl/10/9/QmSaqSvVXivmBAs9HudbFcbtmPNDdn5geBjJJ9wYvSNeWX.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/r-strauss-cacilie-op27-2.gladmusic"
+}

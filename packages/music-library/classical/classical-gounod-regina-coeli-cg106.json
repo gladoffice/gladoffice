@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gounod-regina-coeli-cg106",
+  "name": "Regina coeli, CG 106",
+  "popularity": 4,
+  "verification": "single-source",
+  "work": "Regina coeli, CG 106, for soprano, alto and organ",
+  "composer": "Charles Gounod",
+  "description": "",
+  "sourceNote": "Regina coeli, CG 106, for soprano, alto and organ. Soprano, Alto, Accomp.. From PDMX v9 / MuseScore 5758508; Regina Coeli CG 106 - Charles Gounod; archive mxl/12/45/QmUTPe2E5ADJtdADF55oCW9crD3BvM6TDfBkZEK2iTYTbw.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/gounod-regina-coeli-cg106.gladmusic"
+}

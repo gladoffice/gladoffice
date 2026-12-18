@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Dans l'immense tristesse, song for voice and piano",
+  "composer": "Lili Boulanger",
+  "composerDied": 1918,
+  "published": 1916,
+  "publication": "dated 1916 (Wikidata); composer died 1918",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Boulanger,_Lili/_/Dans_l’immense_tristesse/lc5983777.mxl",
+    "edition": "OpenScore Lieder; scores/Boulanger,_Lili/_/Dans_l’immense_tristesse/lc5983777.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-billings-rose-of-sharon",
+  "name": "I Am the Rose of Sharon",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "I Am the Rose of Sharon, anthem for four voices",
+  "composer": "William Billings",
+  "description": "An a cappella anthem for four voices in contrasting sections, rustic and joyful, with lively imitative entries. Good for choirs and spring celebrations.",
+  "sourceNote": "I Am the Rose of Sharon, anthem for four voices. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 5755487; I am the Rose of Sharon - William Billings; archive mxl/14/54/QmWyY8TaDodBD53jKLoEkumZsE9ZXoySKMUmgwE1AtCsLv.mxl (public-domain).",
+  "style": "classical-era",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/billings-rose-of-sharon.gladmusic"
+}

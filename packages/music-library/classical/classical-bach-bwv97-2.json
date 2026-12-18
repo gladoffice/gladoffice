@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-bwv97-2",
+  "name": "In allen meinen Taten, BWV 97, II Aria: Nichts ist es spat und frühe",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "Cantata In allen meinen Taten, BWV 97, II Aria (bass): Nichts ist es spat und frühe",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bass aria over a busy continuo line, steady and confident in G minor. Suits sacred concerts or calm, earnest background.",
+  "sourceNote": "Cantata In allen meinen Taten, BWV 97, II Aria (bass): Nichts ist es spat und frühe. Baritone, Bassoon Violoncello Contibuo. From PDMX v9 / MuseScore 6049670; Bach J.S. Aria (bass): Nichts ist es spat und frühe (G minor); archive mxl/14/10/QmWA72JXTUnsPCcaiKqF5ajrEBJJoThpnwbjSM4CoXLp7n.mxl (CC0).",
+  "style": "baroque",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/bach-bwv97-2.gladmusic"
+}

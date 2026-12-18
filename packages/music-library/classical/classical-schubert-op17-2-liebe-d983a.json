@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-op17-2-liebe-d983a",
+  "name": "Vier Gesänge, Op. 17, No. 2 Liebe, D. 983A",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Vier Gesänge für Männerchor, Op. 17, No. 2 Liebe, D. 983A",
+  "composer": "Franz Schubert",
+  "description": "A short, tender part-song for four unaccompanied male voices. Good for choir study or a gentle vocal interlude.",
+  "sourceNote": "Vier Gesänge für Männerchor, Op. 17, No. 2 Liebe, D. 983A. Tenor I, Tenor II, Bass I, Bass II. From PDMX v9 / MuseScore 5758058; Liebe Op. 17 No. 2 - Franz Schubert; archive mxl/16/25/QmYiVfFKJHHrycwKZGpep9GbJTJwhcmhPDLKCtGNWne2pf.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schubert-op17-2-liebe-d983a.gladmusic"
+}

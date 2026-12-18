@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-op79-6-am-karfreitage",
+  "name": "6 Sprüche, Op. 79, No. 6 Am Karfreitage",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "6 Sprüche, Op. 79, No. 6 Am Karfreitage, MWV B 52, for eight-part choir a cappella",
+  "composer": "Felix Mendelssohn",
+  "description": "",
+  "sourceNote": "6 Sprüche, Op. 79, No. 6 Am Karfreitage, MWV B 52, for eight-part choir a cappella. Soprano I, Soprano II, Alto I, Alto II, Tenor I, Tenor II, Bass I, Bass II. From PDMX v9 / MuseScore 5753414; Am Karfreitag MWV B 52 (Op. 79 No. 6) - Felix Mendelssohn; archive mxl/13/27/QmVJdbZwwomcQRpNPDG41rEhjTMq3pEYjqjun9Yut9bvz1.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "reflective"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/mendelssohn-op79-6-am-karfreitage.gladmusic"
+}

@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Zum Abendsegen, for SATB choir a cappella, published posthumously",
+  "composer": "Felix Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5767476",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5767476; At the Evening Blessing (Zum Abendsegen) op. post. - Felix Mendelssohn; archive mxl/12/39/QmUQN1nJcnLei2sTyiaCt7Rhjmhc7d3ymcjLcGbLbQAPts.mxl"
+  },
+  "checks": []
+}

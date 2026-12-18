@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op62-4-dein-herzlein-mild",
+  "name": "7 Lieder, Op. 62, No. 4 Dein Herzlein mild",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "7 Lieder for mixed choir, Op. 62, No. 4 Dein Herzlein mild",
+  "composer": "Johannes Brahms",
+  "description": "A gentle a cappella part-song for four-part mixed choir, warm and intimate in its harmony. Good for choir practice, a quiet concert item or calm background.",
+  "sourceNote": "7 Lieder for mixed choir, Op. 62, No. 4 Dein Herzlein mild. Sopran, Alt, Tenor, Bass. From PDMX v9 / MuseScore 3649046; Dein Herzlein mild; archive mxl/16/39/QmYQVzpERvGW331xfcidsXqAz4CPYGWtXz5W62B6tbkHwY.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/brahms-op62-4-dein-herzlein-mild.gladmusic"
+}

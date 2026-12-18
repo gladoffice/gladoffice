@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Die gute Nacht, die ich dir sage, song for voice and piano",
+  "composer": "Clara Schumann",
+  "composerDied": 1896,
+  "publication": "no date on record; composer died 1896",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Schumann,_Clara/_/Die_gute_Nacht/lc5000388.mxl",
+    "edition": "OpenScore Lieder; scores/Schumann,_Clara/_/Die_gute_Nacht/lc5000388.mxl"
+  },
+  "checks": []
+}

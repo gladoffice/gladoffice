@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Vier Quartette, Op. 92, No. 4 Warum?, for SATB and piano",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5760774",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5760774; Warum Op. 92 No. 4 - Johannes Brahms; archive mxl/2/32/QmcMW2CJfi5Lqx2eGaBqtVhAN55ptZodgYtCseZaQYcxrP.mxl"
+  },
+  "checks": []
+}

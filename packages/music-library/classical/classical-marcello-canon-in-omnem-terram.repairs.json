@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Canon triplex 'In omnem terram exivit sonus eorum', for six voices",
+  "composer": "Benedetto Marcello",
+  "composerDied": 1739,
+  "publication": "no date on record; composer died 1739",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5766890",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5766890; Canon triplex: In omnem terram exivit sonus eorum - Benedetto Marcello; archive mxl/17/28/QmZkUAGYXbvoQPAHCux3JWAzHUWchc1RQN5a1xUT3iWStd.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-auf-dem-wasser-zu-singen-d774",
+  "name": "Auf dem Wasser zu singen, D. 774",
+  "popularity": 45,
+  "verification": "single-source",
+  "work": "Auf dem Wasser zu singen, D. 774, song for voice and piano",
+  "composer": "Franz Schubert",
+  "description": "A song for voice and piano with rippling piano figures like light on water, flowing and wistful. Good for recitals and calm listening.",
+  "sourceNote": "Auf dem Wasser zu singen, D. 774, song for voice and piano. Voice, Piano. From PDMX v9 / MuseScore 5054181; Schubert Franz -Auf Dem Wasser Zu Singen D774; archive mxl/2/52/QmcxCJ4EqNN9R7sSv6MxZYoskxrJijMZrt5dvmNruWQj4j.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schubert-auf-dem-wasser-zu-singen-d774.gladmusic"
+}

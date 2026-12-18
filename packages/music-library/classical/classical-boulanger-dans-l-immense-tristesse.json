@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-boulanger-dans-l-immense-tristesse",
+  "name": "Dans l'immense tristesse",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Dans l'immense tristesse, song for voice and piano",
+  "composer": "Lili Boulanger",
+  "description": "A dark, grieving French song for voice and piano, its slow tolling chords under a hushed vocal line. Suits recitals and sombre, reflective scenes.",
+  "sourceNote": "Dans l'immense tristesse, song for voice and piano. Chant Voice, Piano. From OpenScore Lieder; scores/Boulanger,_Lili/_/Dans_l’immense_tristesse/lc5983777.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/boulanger-dans-l-immense-tristesse.gladmusic"
+}

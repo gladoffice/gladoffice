@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-faure-maria-mater-gratiae-op47-2",
+  "name": "Maria, Mater gratiae, Op. 47 No. 2",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Maria, Mater gratiae, Op. 47 No. 2, for two voices and organ",
+  "composer": "Gabriel Fauré",
+  "description": "",
+  "sourceNote": "Maria, Mater gratiae, Op. 47 No. 2, for two voices and organ. Soprano or Tenor, Alto or Bass, Organ or Piano. From PDMX v9 / MuseScore 5786302; Maria Mater gratiae - Gabriel Fauré; archive mxl/13/42/QmVsDqqTwFpreMxVmX54VEHtF6r8zbLRy5URuuqXMqMoWg.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/faure-maria-mater-gratiae-op47-2.gladmusic"
+}

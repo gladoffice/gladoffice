@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-bwv111-2",
+  "name": "Was mein Gott will, das g'scheh allzeit, BWV 111, II Aria: Entsetze dich, mein Herze, nicht",
+  "popularity": 4,
+  "verification": "single-source",
+  "work": "Cantata Was mein Gott will, das g'scheh allzeit, BWV 111, II Aria (bass)",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bass aria over a vigorous continuo line, firm and encouraging. Suits sacred concerts or steady background listening.",
+  "sourceNote": "Cantata Was mein Gott will, das g'scheh allzeit, BWV 111, II Aria (bass). Baryton, Bas, Varhany, B.c. (Org), Kontrabas, B.c. (Vc), B.c. (Cont). From PDMX v9 / MuseScore 2573606; BWV111_02; archive mxl/3/41/QmdRQJr27b16AQyR2aBCFgzATDWYGWeYe9Ev4aAujiCKYc.mxl (public-domain).",
+  "style": "baroque",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/bach-bwv111-2.gladmusic"
+}

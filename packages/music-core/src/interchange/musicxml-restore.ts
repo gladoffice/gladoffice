@@ -3,8 +3,11 @@
  * A keyboard work an encoding put on another instrument's staves, given back its keyboard
  * (docs/spec/music/interchange.md, Harmless deviations): the part's instrument changes in the
  * MusicXML itself, its notes do not, and the change is reported for the harmless-deviation rule.
+ * Also a sung part marked as a voice before a library import leaves out its words.
  */
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
+import { presetForPart } from './musicxml-parts'
+import { child, children, readXml, value } from './musicxml-xml'
 import type { InterchangeNote } from './report'
 
 const KEYBOARDS = {
@@ -54,4 +57,47 @@ export function restoreInstrument(
       what: `instrument restored to the original: ${from.trim().toLowerCase() || 'unnamed'} → ${to}`,
     },
   }
+}
+
+const VOICE_SOUND = '<instrument-sound>voice.vocals</instrument-sound>'
+
+// instrument-sound follows instrument-name and instrument-abbreviation (MusicXML's order)
+const voiced = (instrument: string) =>
+  /<instrument-sound>[^<]*<\/instrument-sound>/.test(instrument)
+    ? instrument.replace(/<instrument-sound>[^<]*<\/instrument-sound>/, VOICE_SOUND)
+    : /<\/instrument-abbreviation>/.test(instrument)
+      ? instrument.replace(/<\/instrument-abbreviation>/, `$&${VOICE_SOUND}`)
+      : instrument.replace(/<\/instrument-name>/, `$&${VOICE_SOUND}`)
+
+/**
+ * The MusicXML with every part the importer sings by its name and words marked as a voice
+ * (`voice.vocals`), so it stays one when its words are left out (docs/spec/music-library.md,
+ * Song texts), and the ids of the parts so marked.
+ */
+export function markSungParts(text: string): { text: string; parts: string[] } {
+  const root = readXml(text)
+  const parts: string[] = []
+  for (const def of children(child(root, 'part-list'), 'score-part')) {
+    const id = def.attrs.id ?? ''
+    const part = children(root, 'part').find((p) => p.attrs.id === id)
+    if (value(child(def, 'score-instrument'), 'instrument-sound').startsWith('voice.')) continue
+    if (presetForPart(def, children(part, 'measure')) !== 'choir') continue
+    const open = text.search(new RegExp(`<score-part\\b[^>]*\\bid=["']${id}["']`))
+    const close = text.indexOf('</score-part>', open)
+    if (open < 0 || close < 0) continue
+    const region = text.slice(open, close)
+    // the importer reads the part's first score-instrument
+    const first = /<score-instrument\b[\s\S]*?<\/score-instrument>/.exec(region)
+    const marked = first
+      ? region.slice(0, first.index) +
+        voiced(first[0]) +
+        region.slice(first.index + first[0].length)
+      : region.replace(
+          /(<player|<midi-device|<midi-instrument|$)/,
+          `<score-instrument id="${id}-I1"><instrument-name>Voice</instrument-name>${VOICE_SOUND}</score-instrument>$1`,
+        )
+    text = text.slice(0, open) + marked + text.slice(close)
+    parts.push(id)
+  }
+  return { text, parts }
 }

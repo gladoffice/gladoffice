@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Schäfers Klagelied, D. 121",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5701668",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5701668; Schäfers Klagelied D 121 (1814); archive mxl/6/49/QmNVo9kbBeiZbGQ4fRUQs4VycRAp4paCvSgMVWfPvf4sP1.mxl"
+  },
+  "checks": []
+}

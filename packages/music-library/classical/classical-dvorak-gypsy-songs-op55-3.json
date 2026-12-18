@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dvorak-gypsy-songs-op55-3",
+  "name": "Gypsy Songs, Op. 55, No. 3 Silent and Lone the Woods",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Gypsy Songs, Op. 55, No. 3 (Rings ist der Wald so stumm und still), for voice and piano",
+  "composer": "Antonín Dvořák",
+  "description": "",
+  "sourceNote": "Gypsy Songs, Op. 55, No. 3 (Rings ist der Wald so stumm und still), for voice and piano. Voice, Piano. From PDMX v9 / MuseScore 5361722; Silent and lone the woods A. Dvorak; archive mxl/13/6/QmV74oKUV8yqCHUUKXFu751QjTMoePUh9hwrbTBKxwZW9M.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/dvorak-gypsy-songs-op55-3.gladmusic"
+}

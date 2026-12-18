@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-faure-ecce-fidelis-servus-op54",
+  "name": "Ecce fidelis servus, Op. 54",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "Ecce fidelis servus, Op. 54, for soprano, tenor, baritone, organ and double bass ad libitum",
+  "composer": "Gabriel Fauré",
+  "description": "",
+  "sourceNote": "Ecce fidelis servus, Op. 54, for soprano, tenor, baritone, organ and double bass ad libitum. Soprano, Tenor, Bass, Organ, Contrabass or organ pedal. From PDMX v9 / MuseScore 5743758; Ecce Fidelis Servus Op. 54 - Gabriel Fauré; archive mxl/1/56/Qmbz6kVmDr7nhoAQZ7MwvLxpA2q7nYudHVyZ9djKFPwFSW.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/faure-ecce-fidelis-servus-op54.gladmusic"
+}

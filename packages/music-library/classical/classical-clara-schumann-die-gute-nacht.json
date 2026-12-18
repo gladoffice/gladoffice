@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-clara-schumann-die-gute-nacht",
+  "name": "Die gute Nacht, die ich dir sage",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Die gute Nacht, die ich dir sage, song for voice and piano",
+  "composer": "Clara Schumann",
+  "description": "A short, tender night song for voice and piano, calm and intimate. Good for recitals and quiet evening listening.",
+  "sourceNote": "Die gute Nacht, die ich dir sage, song for voice and piano. Voice, Piano. From OpenScore Lieder; scores/Schumann,_Clara/_/Die_gute_Nacht/lc5000388.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/clara-schumann-die-gute-nacht.gladmusic"
+}

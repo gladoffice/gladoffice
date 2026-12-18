@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-ravel-chants-populaires-2-chanson-francaise",
+  "name": "Chants populaires, No. 2 Chanson française",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Chants populaires, No. 2 Chanson française (Limousin)",
+  "composer": "Maurice Ravel",
+  "description": "A light folk-song setting for voice and piano in a rustic, swaying dance style. Fits recitals, French evenings and pastoral scenes.",
+  "sourceNote": "Chants populaires, No. 2 Chanson française (Limousin). CHANT, PIANO. From PDMX v9 / MuseScore 5198076; CHANSON FRANÇAISE CHANT POPULAIRE LIMOUSIN M. Ravel; archive mxl/10/19/QmSfLrQSnqWBvJwXvfp9mED4GYdbDsKeDtYkVaFCsM4qgk.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/ravel-chants-populaires-2-chanson-francaise.gladmusic"
+}

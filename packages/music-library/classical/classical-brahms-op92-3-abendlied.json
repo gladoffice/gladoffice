@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op92-3-abendlied",
+  "name": "4 Quartette, Op. 92, No. 3 Abendlied",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "4 Quartette for vocal quartet and piano, Op. 92, No. 3 Abendlied",
+  "composer": "Johannes Brahms",
+  "description": "",
+  "sourceNote": "4 Quartette for vocal quartet and piano, Op. 92, No. 3 Abendlied. Soprano, Alto, Tenor, Bass, Piano. From PDMX v9 / MuseScore 5747979; Abendlied Op. 92 No. 3 - Johannes Brahms; archive mxl/4/35/Qmeows1Rt9HseeZTfBBvTxeJ6pk4cdaURNaVe2paqoRzde.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/brahms-op92-3-abendlied.gladmusic"
+}

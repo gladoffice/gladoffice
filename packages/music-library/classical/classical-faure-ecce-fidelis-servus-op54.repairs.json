@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Ecce fidelis servus, Op. 54, for soprano, tenor, baritone, organ and double bass ad libitum",
+  "composer": "Gabriel Fauré",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5743758",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5743758; Ecce Fidelis Servus Op. 54 - Gabriel Fauré; archive mxl/1/56/Qmbz6kVmDr7nhoAQZ7MwvLxpA2q7nYudHVyZ9djKFPwFSW.mxl"
+  },
+  "checks": []
+}

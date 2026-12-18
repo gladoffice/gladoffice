@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Schlichte Weisen, Op. 76, No. 52 Mariä Wiegenlied",
+  "composer": "Max Reger",
+  "composerDied": 1916,
+  "publication": "no date on record; composer died 1916",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5258213",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5258213; Mariä Wiegenlied Max Reger; archive mxl/8/22/QmQG4tb3CyDPir5NV9dK4boDSsoM7KWz7dPoD1y7G5LVGg.mxl"
+  },
+  "checks": []
+}

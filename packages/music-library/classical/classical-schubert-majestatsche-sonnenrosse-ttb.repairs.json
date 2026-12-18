@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Majestät'sche Sonnenrosse, for three male voices (TTB)",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5752331",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5752331; Majestätsche Sonnenrosse - Franz Schubert; archive mxl/12/55/QmUYmU3pT7RhMP29rps7bF6rrmsnQqBp2Cr7eLgtod68wo.mxl"
+  },
+  "checks": []
+}

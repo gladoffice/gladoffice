@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-op41-2-entflieh-mit-mir",
+  "name": "Sechs Lieder im Freien zu singen, Op. 41, No. 2 Entflieh mit mir",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Sechs Lieder im Freien zu singen, Op. 41, No. 2 Entflieh mit mir, for SATB a cappella",
+  "composer": "Felix Mendelssohn",
+  "description": "",
+  "sourceNote": "Sechs Lieder im Freien zu singen, Op. 41, No. 2 Entflieh mit mir, for SATB a cappella. Sopran, Alt, Tenor, Bass. From PDMX v9 / MuseScore 4558641; Entflieh mit mir; archive mxl/3/11/QmdbY5evsDPtGXGhm6tExRPzqYoEJXV4SET1RGiPyMjhgq.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/mendelssohn-op41-2-entflieh-mit-mir.gladmusic"
+}

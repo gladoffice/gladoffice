@@ -140,6 +140,13 @@
       "died": "1922-04-07"
     },
     {
+      "id": "berg",
+      "name": "Alban Berg",
+      "short": "Berg",
+      "born": "1885-02-09",
+      "died": "1935-12-24"
+    },
+    {
       "id": "berlioz",
       "name": "Hector Berlioz",
       "short": "Berlioz",
@@ -150,6 +157,13 @@
       "id": "bianchi",
       "name": "Jane Bianchi",
       "short": "Bianchi"
+    },
+    {
+      "id": "billings",
+      "name": "William Billings",
+      "short": "Billings",
+      "born": "1746-10-07",
+      "died": "1800-09-26"
     },
     {
       "id": "bizet",
@@ -182,6 +196,13 @@
       "short": "L. Boulanger",
       "born": "1894-08-21",
       "died": "1918-03-15"
+    },
+    {
+      "id": "boyce",
+      "name": "William Boyce",
+      "short": "Boyce",
+      "born": "1711-09-11",
+      "died": "1779-02-07"
     },
     {
       "id": "brahms",
@@ -288,6 +309,13 @@
       "died": "1894-09-13"
     },
     {
+      "id": "charpentier",
+      "name": "Marc-Antoine Charpentier",
+      "short": "Charpentier",
+      "born": "1643-01-01",
+      "died": "1704-02-24"
+    },
+    {
       "id": "chausson",
       "name": "Ernest Chausson",
       "short": "Chausson",
@@ -388,6 +416,13 @@
       "name": "Carl Czerny",
       "short": "Czerny",
       "died": "1857-07-15"
+    },
+    {
+      "id": "de-curtis",
+      "name": "Ernesto De Curtis",
+      "short": "De Curtis",
+      "born": "1875-10-04",
+      "died": "1937-12-31"
     },
     {
       "id": "debussy",
@@ -552,6 +587,13 @@
       "short": "Gambarini",
       "born": "1730-09-07",
       "died": "1765-02-09"
+    },
+    {
+      "id": "gasparini",
+      "name": "Quirino Gasparini",
+      "short": "Gasparini",
+      "born": "1721-10-24",
+      "died": "1778-09-30"
     },
     {
       "id": "giuliani",
@@ -894,6 +936,13 @@
       "died": "1911-05-18"
     },
     {
+      "id": "marcello",
+      "name": "Benedetto Marcello",
+      "short": "Marcello",
+      "born": "1686-07-24",
+      "died": "1739-07-24"
+    },
+    {
       "id": "maria-theresia-von-paradis",
       "name": "Maria Theresia von Paradis",
       "short": "Paradis"
@@ -1137,6 +1186,13 @@
       "died": "1908-08-29"
     },
     {
+      "id": "reger",
+      "name": "Max Reger",
+      "short": "Reger",
+      "born": "1873-03-19",
+      "died": "1916-05-11"
+    },
+    {
       "id": "reichardt",
       "name": "Louise Reichardt",
       "short": "Reichardt",
@@ -1149,6 +1205,13 @@
       "short": "Rheinberger",
       "born": "1839-03-17",
       "died": "1901-11-25"
+    },
+    {
+      "id": "richard-strauss",
+      "name": "Richard Strauss",
+      "short": "R. Strauss",
+      "born": "1864-06-11",
+      "died": "1949-09-08"
     },
     {
       "id": "rieding",
@@ -1239,6 +1302,13 @@
       "short": "Schumann",
       "born": "1810-06-08",
       "died": "1856-07-29"
+    },
+    {
+      "id": "schutz",
+      "name": "Heinrich Schütz",
+      "short": "Schütz",
+      "born": "1585-10-14",
+      "died": "1672-11-06"
     },
     {
       "id": "scriabin",
@@ -1436,6 +1506,13 @@
       "short": "Warlock",
       "born": "1894-10-30",
       "died": "1930-12-17"
+    },
+    {
+      "id": "webbe",
+      "name": "Samuel Webbe",
+      "short": "Webbe",
+      "born": "1740-10-07",
+      "died": "1816-05-25"
     },
     {
       "id": "weber",

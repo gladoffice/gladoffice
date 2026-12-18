@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "7 Lieder for mixed choir, Op. 62, No. 4 Dein Herzlein mild",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/3649046",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 3649046; Dein Herzlein mild; archive mxl/16/39/QmYQVzpERvGW331xfcidsXqAz4CPYGWtXz5W62B6tbkHwY.mxl"
+  },
+  "checks": []
+}

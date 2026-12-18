@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-webbe-salve-regina-e-flat",
+  "name": "Salve Regina in E-flat",
+  "popularity": 4,
+  "verification": "single-source",
+  "work": "Salve Regina in E-flat, for treble, tenor and bass with organ",
+  "composer": "Samuel Webbe",
+  "description": "A graceful Marian antiphon for three voices with organ, in a plain, singable style. Suits church services, small choirs and calm devotional moments.",
+  "sourceNote": "Salve Regina in E-flat, for treble, tenor and bass with organ. Treble, Tenor, Bass, Organ. From PDMX v9 / MuseScore 5754732; Salve Regina in D - Samuel Webbe; archive mxl/1/39/QmbQdBd2JyumDok8njMTEkWtVcMKk6ia9zhLRmVZ9LimtP.mxl (public-domain).",
+  "style": "classical-era",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/webbe-salve-regina-e-flat.gladmusic"
+}

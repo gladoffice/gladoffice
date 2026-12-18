@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-volkskinderlieder-woo31-13-marienwurmchen",
+  "name": "14 Volks-Kinderlieder, WoO 31, No. 13 Marienwürmchen",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "14 Volks-Kinderlieder, WoO 31, No. 13 Marienwürmchen",
+  "composer": "Johannes Brahms",
+  "description": "A short folk-song setting for voice and piano, light and tender, addressed to a ladybird. Good for young singers or a gentle interlude.",
+  "sourceNote": "14 Volks-Kinderlieder, WoO 31, No. 13 Marienwürmchen. Gesang, MusicXML Part. From PDMX v9 / MuseScore 5744077; Marienwürmchen WoO 31 No. 13 - Johannes Brahms; archive mxl/2/22/QmcGci8TQ46aKNPw1cUXjprfkhJThYv8cxdme8bNg27Uya.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/brahms-volkskinderlieder-woo31-13-marienwurmchen.gladmusic"
+}

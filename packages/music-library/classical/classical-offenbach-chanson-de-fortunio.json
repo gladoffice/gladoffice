@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-offenbach-chanson-de-fortunio",
+  "name": "Chanson de Fortunio",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Chanson de Fortunio, song for voice and piano",
+  "composer": "Jacques Offenbach",
+  "description": "A tender, lilting romance for voice and piano in which a shy lover keeps his love a secret. Good for recitals and gentle background.",
+  "sourceNote": "Chanson de Fortunio, song for voice and piano. Voice, Piano. From PDMX v9 / MuseScore 5352649; Chanson de Fortunio Jacques Offenbach; archive mxl/13/0/QmV1xU212mHrVNHxr3oWEr1MwsExXWcrDbDRDwCE61XGJx.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/offenbach-chanson-de-fortunio.gladmusic"
+}

@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-bwv112-4",
+  "name": "Der Herr ist mein getreuer Hirt, BWV 112, IV Duet: Du bereitest für mir einen Tisch",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Cantata Der Herr ist mein getreuer Hirt, BWV 112, IV Duet (soprano, tenor)",
+  "composer": "Johann Sebastian Bach",
+  "description": "A duet for soprano and tenor with strings and continuo, graceful and content. Suits sacred concerts and peaceful listening.",
+  "sourceNote": "Cantata Der Herr ist mein getreuer Hirt, BWV 112, IV Duet (soprano, tenor). Vn1, Vn2, Va, S, T, BC. From PDMX v9 / MuseScore 6196770; BWV112/4. Aria Duet (ST); archive mxl/9/7/QmR8dBAecejU6kLQ4y5Dr94LpHGFqizWtf1SncAaKPZ8pe.mxl (CC0).",
+  "style": "baroque",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/bach-bwv112-4.gladmusic"
+}

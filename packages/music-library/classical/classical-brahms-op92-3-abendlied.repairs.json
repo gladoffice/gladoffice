@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "4 Quartette for vocal quartet and piano, Op. 92, No. 3 Abendlied",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5747979",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5747979; Abendlied Op. 92 No. 3 - Johannes Brahms; archive mxl/4/35/Qmeows1Rt9HseeZTfBBvTxeJ6pk4cdaURNaVe2paqoRzde.mxl"
+  },
+  "checks": []
+}

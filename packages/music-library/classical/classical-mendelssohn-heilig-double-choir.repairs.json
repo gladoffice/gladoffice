@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Heilig (Sanctus), for eight-part double choir a cappella",
+  "composer": "Felix Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5790270",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5790270; Heilig - Felix Mendelssohn; archive mxl/15/14/QmXCGrZZMkEikDoHum6Du3LWCyKPzugNa2n8xz5rLZWPD1.mxl"
+  },
+  "checks": []
+}

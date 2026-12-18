@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op109-2-wenn-ein-starker-gewappneter",
+  "name": "Fest- und Gedenksprüche, Op. 109, No. 2 Wenn ein starker Gewappneter",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Fest- und Gedenksprüche, Op. 109, No. 2 Wenn ein starker Gewappneter, for double choir",
+  "composer": "Johannes Brahms",
+  "description": "A festive a cappella motet for eight-part double choir, the two choirs trading bold, ceremonial phrases. Suits choir concerts and grand occasions.",
+  "sourceNote": "Fest- und Gedenksprüche, Op. 109, No. 2 Wenn ein starker Gewappneter, for double choir. Sopran 1, Alt 1, Tenor 1, Baß 1, Sopran 2, Alt 2, Tenor 2, Baß 2. From PDMX v9 / MuseScore 5747915; Fest- und Gedenksprüche - 2. Wenn ein starker Gewappneter - Johannes Brahms; archive mxl/3/19/Qmdf9jPEP1MGY4x9wSV2LCbn55w3qxmb4fpq2pAqMy8pYE.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/brahms-op109-2-wenn-ein-starker-gewappneter.gladmusic"
+}

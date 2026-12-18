@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Summer Is Gone, part-song for mixed choir",
+  "composer": "Samuel Coleridge-Taylor",
+  "composerDied": 1912,
+  "publication": "no date on record; composer died 1912",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5782765",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5782765; Summer is gone - Samuel Coleridge-Taylor; archive mxl/4/9/QmeabBXaGfmb3QkHxVqXbTSDWFSghLNRbjY8ZHBj12ABoW.mxl"
+  },
+  "checks": []
+}

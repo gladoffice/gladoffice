@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-liszt-ave-maris-stella-s34",
+  "name": "Ave maris stella, S. 34",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Ave maris stella, S. 34 (first version), for SATB and organ",
+  "composer": "Franz Liszt",
+  "description": "",
+  "sourceNote": "Ave maris stella, S. 34 (first version), for SATB and organ. Soprano, Alto, Tenor, Bass, Organ. From PDMX v9 / MuseScore 5755676; Ave maris stella S. 34 (ver. 1 for SATB ver. 2 for TTBB) - Franz Liszt; archive mxl/16/23/QmYhCsPZUfBU7mANGTDWoztvPxSuHwhnLUmmKvb6YtN9Hd.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/liszt-ave-maris-stella-s34.gladmusic"
+}

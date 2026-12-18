@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-reger-maria-wiegenlied-op76-52",
+  "name": "Mariä Wiegenlied, Op. 76 No. 52",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Schlichte Weisen, Op. 76, No. 52 Mariä Wiegenlied",
+  "composer": "Max Reger",
+  "description": "A gentle cradle song for voice and piano, rocking and tender. Good for Christmas, lullabies and quiet listening.",
+  "sourceNote": "Schlichte Weisen, Op. 76, No. 52 Mariä Wiegenlied. Gesang, Klavier. From PDMX v9 / MuseScore 5258213; Mariä Wiegenlied Max Reger; archive mxl/8/22/QmQG4tb3CyDPir5NV9dK4boDSsoM7KWz7dPoD1y7G5LVGg.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/reger-maria-wiegenlied-op76-52.gladmusic"
+}

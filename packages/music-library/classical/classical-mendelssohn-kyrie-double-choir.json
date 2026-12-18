@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-kyrie-double-choir",
+  "name": "Kyrie eleison, for double choir",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Kyrie eleison, for eight-part double choir a cappella",
+  "composer": "Felix Mendelssohn",
+  "description": "",
+  "sourceNote": "Kyrie eleison, for eight-part double choir a cappella. Soprano 1, Alto 1, Tenor 1, Bass 1, Soprano 2, Alto 2, Tenor 2, Bass 2. From PDMX v9 / MuseScore 5786251; Kyrie - Felix Mendelssohn; archive mxl/11/3/QmT49wxVyEVCbKDT5HJHMuMH3ip3vbQ3reFPC8x1R4hgoR.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/mendelssohn-kyrie-double-choir.gladmusic"
+}

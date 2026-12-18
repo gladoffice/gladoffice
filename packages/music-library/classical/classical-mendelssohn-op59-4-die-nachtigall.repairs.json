@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "6 Lieder im Freien zu singen, Op. 59, No. 4 Die Nachtigall",
+  "composer": "Felix Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5770666",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5770666; Die Nachtigall Op. 59 No. 4 - Felix Mendelssohn; archive mxl/14/3/QmW4mk6PzTFz9jJ2vqkecennmYhdVQHEiL2MM3gN36eMWW.mxl"
+  },
+  "checks": []
+}

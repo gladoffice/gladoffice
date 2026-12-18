@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-op67-3-heidenroslein",
+  "name": "Romanzen und Balladen I, Op. 67, No. 3 Heidenröslein",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Romanzen und Balladen für Chor, Vol. I, Op. 67, No. 3 Heidenröslein, for SATB a cappella",
+  "composer": "Robert Schumann",
+  "description": "",
+  "sourceNote": "Romanzen und Balladen für Chor, Vol. I, Op. 67, No. 3 Heidenröslein, for SATB a cappella. S, A, T, B. From PDMX v9 / MuseScore 5768811; Heidenröslein Op. 67 No. 3 - Robert Schumann; archive mxl/17/23/QmZhBak7bCzbfF3BGnVvRQWytQfAm2QKYqpwKR5q4Cy7xc.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schumann-op67-3-heidenroslein.gladmusic"
+}

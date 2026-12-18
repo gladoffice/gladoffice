@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-coleridge-taylor-summer-is-gone",
+  "name": "Summer Is Gone",
+  "popularity": 3,
+  "verification": "single-source",
+  "work": "Summer Is Gone, part-song for mixed choir",
+  "composer": "Samuel Coleridge-Taylor",
+  "description": "",
+  "sourceNote": "Summer Is Gone, part-song for mixed choir. S., A., T., B.. From PDMX v9 / MuseScore 5782765; Summer is gone - Samuel Coleridge-Taylor; archive mxl/4/9/QmeabBXaGfmb3QkHxVqXbTSDWFSghLNRbjY8ZHBj12ABoW.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/coleridge-taylor-summer-is-gone.gladmusic"
+}

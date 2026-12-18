@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-op41-3-es-fiel-ein-reif",
+  "name": "Im Freien zu singen, Op. 41, No. 3 Es fiel ein Reif",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Im Freien zu singen, Op. 41, No. 3 Es fiel ein Reif, for mixed choir a cappella",
+  "composer": "Felix Mendelssohn",
+  "description": "",
+  "sourceNote": "Im Freien zu singen, Op. 41, No. 3 Es fiel ein Reif, for mixed choir a cappella. Sopran, Alt, Tenor, Bass. From PDMX v9 / MuseScore 4558646; Es fiel ein Reif; archive mxl/7/7/QmP8ZJzZY8TyvYyXaCwRTTcneaNqBP3TDC8D5KASS1pnot.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/mendelssohn-op41-3-es-fiel-ein-reif.gladmusic"
+}

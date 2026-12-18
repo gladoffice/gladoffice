@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-lebenslust-d609",
+  "name": "Lebenslust, D. 609",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Lebenslust, D. 609, for mixed quartet and piano",
+  "composer": "Franz Schubert",
+  "description": "",
+  "sourceNote": "Lebenslust, D. 609, for mixed quartet and piano. Soprano, Alto, Tenor, Bass, Piano. From PDMX v9 / MuseScore 5748736; Lebenslust - Franz Schubert; archive mxl/1/11/QmbbPgJgZxCjfuEi2TKJPstvVAynqNCGHJJ2xaCwFmRk5X.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schubert-lebenslust-d609.gladmusic"
+}
