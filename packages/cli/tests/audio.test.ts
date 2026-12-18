@@ -7,6 +7,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { ALL_FORMATS, BufferSource, Input } from 'mediabunny'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { readWav, writeWav } from '@gladoffice/audio-core/wav'
+import { mp3Kbps } from '@gladoffice/audio-core'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
 import { AUDIO_OP_NAMES } from '@gladoffice/audio-core/ops'
 import { defaultRegistry } from '../src/cli'
@@ -429,7 +430,9 @@ describe('audio files the browser decodes', () => {
     async () => {
       const wav = tone(dir, 'tone.wav')
       const mp3 = join(dir, 'tone.mp3')
-      expect((await cli(['audio', 'render', wav, '--out', mp3], dir)).code).toBe(0)
+      const render = await cli(['audio', 'render', wav, '--out', mp3, '--bitrate', '96'], dir)
+      expect(render.code, render.stdout).toBe(0)
+      expect(mp3Kbps(readFileSync(mp3))).toBe(96)
       const before = (await cli(['audio', 'read', wav], dir)).json().detail
       const r = await cli(['audio', 'read', mp3], dir)
       expect(r.code, r.stdout).toBe(0)
@@ -455,6 +458,8 @@ describe('audio files the browser decodes', () => {
       const again = (await cli(['audio', 'read', mp3], dir)).json().detail
       expect(again.format).toBe('mp3')
       expect(again.tracks[0].loudness).toBeLessThan(after.tracks[0].loudness - 5)
+      // written back at its own bitrate, not the 192 kbit/s default
+      expect(mp3Kbps(readFileSync(mp3))).toBe(96)
     },
     120_000,
   )

@@ -138,6 +138,52 @@ function mp4aCodec(b: Uint8Array, entry: number): string {
       : `MPEG-4 audio of object type 0x${type.toString(16)}`
 }
 
+/** an MP3's first frame: where it starts, its version and where a Xing/Info tag would be */
+function firstFrame(b: Uint8Array) {
+  let at = 0
+  if (text(b, 0, 3) === 'ID3') at = 10 + ((b[6]! << 21) | (b[7]! << 14) | (b[8]! << 7) | b[9]!)
+  if (at + 4 > b.length || b[at] !== 0xff || (b[at + 1]! & 0xe0) !== 0xe0) return undefined
+  const version = (b[at + 1]! >> 3) & 3 // 3 MPEG 1, 2 MPEG 2, 0 MPEG 2.5
+  if (((b[at + 1]! >> 1) & 3) !== 1 || version === 1) return undefined // Layer III only
+  const mono = b[at + 3]! >> 6 === 3
+  const side = version === 3 ? (mono ? 17 : 32) : mono ? 9 : 17
+  return { at, version, tag: at + 4 + side }
+}
+
+const MPEG1_KBPS = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
+const MPEG2_KBPS = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]
+
+/**
+ * An MP3's bitrate in kbit/s, for an encode back into it (docs/spec/audio.md, Bitrate): a
+ * VBR file's average from its Xing tag's frame and byte counts, else its first audio
+ * frame's (the one after an Info tag's frame, which is no audio)
+ */
+export function mp3Kbps(b: Uint8Array): number | undefined {
+  const frame = firstFrame(b)
+  if (!frame) return undefined
+  const { at, version, tag } = frame
+  const base = [44100, 48000, 32000][(b[at + 2]! >> 2) & 3]
+  const rate = base && base / (version === 3 ? 1 : version === 2 ? 2 : 4)
+  const kbpsAt = (i: number) =>
+    (version === 3 ? MPEG1_KBPS : MPEG2_KBPS)[(b[i + 2] ?? 0) >> 4] || undefined
+  const kbps = kbpsAt(at)
+  const kind = text(b, tag, 4)
+  if (kind === 'Xing' && rate && tag + 16 <= b.length) {
+    const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
+    const frames = view.getUint32(tag + 8)
+    if ((view.getUint32(tag + 4) & 3) === 3 && frames) {
+      const seconds = (frames * (version === 3 ? 1152 : 576)) / rate
+      return Math.round((view.getUint32(tag + 12) * 8) / seconds / 1000)
+    }
+  }
+  if (kind === 'Info' && rate && kbps) {
+    const length =
+      Math.floor(((version === 3 ? 144 : 72) * kbps * 1000) / rate) + ((b[at + 2]! >> 1) & 1)
+    if (b[at + length] === 0xff && b[at + length + 1] === b[at + 1]) return kbpsAt(at + length)
+  }
+  return kbps
+}
+
 interface MP3Gapless {
   total: number
   skip: number
@@ -151,14 +197,9 @@ interface MP3Gapless {
  * Firefox's decoders trim these; WebKit's gives every frame (docs/spec/audio.md, Formats).
  */
 export function mp3Gapless(b: Uint8Array): MP3Gapless | undefined {
-  let at = 0
-  if (text(b, 0, 3) === 'ID3') at = 10 + ((b[6]! << 21) | (b[7]! << 14) | (b[8]! << 7) | b[9]!)
-  if (at + 4 > b.length || b[at] !== 0xff || (b[at + 1]! & 0xe0) !== 0xe0) return undefined
-  const version = (b[at + 1]! >> 3) & 3 // 3 MPEG 1, 2 MPEG 2, 0 MPEG 2.5
-  if (((b[at + 1]! >> 1) & 3) !== 1 || version === 1) return undefined // Layer III only
-  const mono = b[at + 3]! >> 6 === 3
-  const side = version === 3 ? (mono ? 17 : 32) : mono ? 9 : 17
-  const tag = at + 4 + side
+  const frame = firstFrame(b)
+  if (!frame) return undefined
+  const { version, tag } = frame
   if (!['Xing', 'Info'].includes(text(b, tag, 4))) return undefined
   const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
   const flags = view.getUint32(tag + 4)

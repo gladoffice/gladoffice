@@ -81,7 +81,14 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   (image-editor.md, Quality). MP3: 96, 128, 160, 192, 256 or 320 kbit/s; Ogg Opus: 64, 96,
   128, 160, 192 or 256 kbit/s. The first preselected is today's fixed rate, 192 for MP3
   and 160 for Opus; then the one chosen last in that format in the tab. Cancel writes
-  nothing (an `AbortError`, as a cancelled save). Save in the tab's own MP3 or Opus format,
+  nothing (an `AbortError`, as a cancelled save). A sound edit saved into the opened MP3
+  itself, and `audio apply` into its MP3 source, take that file's own bitrate (`mp3Kbps`:
+  a VBR file's average from its Xing tag, else its first frame's), snapped to the nearest
+  MPEG-1 rate; the encoder writes stereo at an MPEG-1 sample rate only, so a mono or
+  MPEG-2 file comes back stereo at 48 kHz (other channels and rates wait for an encoder
+  rebuild). Acceptance (`packages/audio-core/tests/misc.test.ts`): `an MP3's bitrate is its
+first frame's, or its Xing average`; `apps/audio/tests/save-safety.test.ts`: `a sound
+edit saved into an MP3 keeps its bitrate`. Save in the tab's own MP3 or Opus format otherwise,
   a recovery copy, an AI's save or Save As (`EditorSaveOptions.agent`, agent-rpc.md › No
   editor dialog on an AI save) and the agent's export ask nothing and take that rate; a
   save given `settings.bitrate` (Batch convert, conversions.md 10.3) takes that rate when
@@ -339,7 +346,10 @@ new samples). One track for an opened sound file. The mix is the sum of
 the tracks with each track's volume, pan (the Balance law), mute and solo. Edits are undoable operations that keep sample buffers by
 reference (an undo step stores ranges, never copies of a whole long file where a slice
 suffices). Sample rate and channel count are the first file's; other files are resampled
-on import.
+on import (Import, Join, a recording) in the encode Worker, as Save's mix-down and
+resample, so a long file's sinc filter never holds the page and Cancel stays clickable
+(`apps/audio/tests/r3-channels.test.ts`: `an imported file is fitted to the project in the
+encode Worker`).
 
 ## Editor
 

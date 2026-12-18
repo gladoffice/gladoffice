@@ -4,7 +4,7 @@
  * every save or export of a sound loads before it writes, so it stays out of the first open
  * (docs/spec/audio.md, Budgets) and costs the save no request of its own.
  */
-import { channelBuffers, remap, resample, type Channels } from '@gladoffice/audio-core'
+import { channelBuffers, fitChannels, resample, type Channels } from '@gladoffice/audio-core'
 import { invokeNative, nativeCaps, withNativeFallback } from '@gladoffice/platform/native-compute'
 import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
 import type { FormatId } from '../formats'
@@ -123,10 +123,11 @@ function inWorker<T>(
 }
 
 /**
- * The channels mixed to `count` and resampled to `to` Hz for WebCodecs, in the encode
- * Worker so a long sound's sinc filter never holds the page; inline without a Worker.
+ * The channels fitted to `count` and resampled to `to` Hz, for WebCodecs or an imported
+ * file, in the encode Worker so a long sound's sinc filter never holds the page; inline
+ * without a Worker. Only the fewer channels are resampled (fitChannels).
  */
-async function prepare(
+export async function prepare(
   channels: Channels,
   rate: number,
   count: number,
@@ -134,7 +135,8 @@ async function prepare(
   signal?: AbortSignal,
 ): Promise<Channels> {
   if (channels.length === count && rate === to) return channels
-  if (typeof Worker === 'undefined') return resample(remap(channels, count), rate, to)
+  if (typeof Worker === 'undefined')
+    return fitChannels(channels, count, (c) => resample(c, rate, to))
   const answer = await inWorker<{ channels: Channels }>(
     { prepare: { count, to }, channels, rate },
     signal ? { signal } : {},

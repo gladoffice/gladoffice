@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The encode Worker (docs/spec/audio.md, Formats): WAV, FLAC and MP3 encoded here, M4A
- * too where the browser has no AAC encoder (the bundled one), and M4A's and Ogg Opus's
- * mix-down and resample (`prepare`) before WebCodecs on the page.
+ * too where the browser has no AAC encoder (the bundled one), and the mix-down and resample
+ * (`prepare`) of M4A and Ogg Opus before WebCodecs on the page and of an imported file.
  * Channel buffers come and go in transfer lists.
  */
-import { channelBuffers, remap, resample, type Channels } from '@gladoffice/audio-core'
+import { channelBuffers, fitChannels, resample, type Channels } from '@gladoffice/audio-core'
 import type { FormatId } from '../formats'
 import { wholePercents } from '@gladoffice/platform/worker-task'
 import { encodePcm } from './pcm'
@@ -20,7 +20,7 @@ export async function handle(
 ): Promise<{ answer: unknown; transfer: Transferable[] }> {
   if ('prepare' in job) {
     const { count, to } = job.prepare
-    const channels = resample(remap(job.channels, count), job.rate, to)
+    const channels = fitChannels(job.channels, count, (c) => resample(c, job.rate, to))
     return { answer: { channels }, transfer: channelBuffers(channels) }
   }
   const { id, channels, rate, kbps, float } = job

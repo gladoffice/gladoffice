@@ -4,7 +4,7 @@ import { encodeFlacFile } from '../src/flac'
 import { peaks } from '../src/peaks'
 import { remap, resample } from '../src/resample'
 import { readFileSync } from 'node:fs'
-import { mp3Gapless, mp3Trim, sniffBits, sniffCodec, sniffRate } from '../src/sniff'
+import { mp3Gapless, mp3Kbps, mp3Trim, sniffBits, sniffCodec, sniffRate } from '../src/sniff'
 import { writeWav } from '../src/wav'
 import { frequency, sine } from './helpers'
 
@@ -59,6 +59,40 @@ describe('peaks, resampling and the header sniffer', () => {
     mp3.set([0xff, 0xfb, 0x94, 0x64], 12) // MPEG 1 layer III, 48 kHz
     expect(sniffRate(mp3)).toBe(48000)
     expect(sniffRate(new Uint8Array(64))).toBeUndefined()
+  })
+  it("an MP3's bitrate is its first frame's, or its Xing average", () => {
+    const frame = (header: number[], at = 0) => {
+      const b = new Uint8Array(512)
+      b.set(header, at)
+      return b
+    }
+    // MPEG 1 layer III, 128 kbit/s, 44.1 kHz, after a 2-byte ID3 tag
+    const cbr = frame([0xff, 0xfb, 0x90, 0x00], 12)
+    cbr.set([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 2], 0)
+    expect(mp3Kbps(cbr)).toBe(128)
+    // a voice memo: MPEG 2 layer III, 64 kbit/s, 22.05 kHz, mono
+    expect(mp3Kbps(frame([0xff, 0xf3, 0x80, 0xc0]))).toBe(64)
+    // VBR: 100 frames of 1,152 samples at 44.1 kHz in 52,245 bytes average 160 kbit/s
+    const vbr = frame([0xff, 0xfb, 0x90, 0x00])
+    vbr.set(
+      [...'Xing'].map((c) => c.charCodeAt(0)),
+      36,
+    )
+    const view = new DataView(vbr.buffer)
+    view.setUint32(40, 3)
+    view.setUint32(44, 100)
+    view.setUint32(48, 52_245)
+    expect(mp3Kbps(vbr)).toBe(160)
+    // CBR with an Info tag in a 128 kbit/s frame of 417 bytes: the audio after it is 96
+    const info = frame([0xff, 0xfb, 0x90, 0x00])
+    info.set(
+      [...'Info'].map((c) => c.charCodeAt(0)),
+      36,
+    )
+    info.set([0xff, 0xfb, 0x70, 0x00], 417)
+    expect(mp3Kbps(info)).toBe(96)
+    expect(mp3Kbps(new Uint8Array(64))).toBeUndefined()
+    expect(mp3Kbps(writeWav([new Float32Array(100)], 8000))).toBeUndefined()
   })
   it("the sniffer reads an MP3's encoder delay and padding from its LAME tag", () => {
     // 1 s at 8 kHz from ffmpeg's LAME: 16 frames of 576 samples, 576 of delay, 640 of padding

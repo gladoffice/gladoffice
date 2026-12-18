@@ -54,4 +54,32 @@ describe('Import audio channels', () => {
     await importInto(1, 8)
     expect(resampled).toEqual([1])
   })
+
+  it('an imported file is fitted to the project in the encode Worker', async () => {
+    const jobs: unknown[] = []
+    // the encode Worker's own handler, on this thread
+    vi.stubGlobal(
+      'Worker',
+      class {
+        onmessage: ((event: MessageEvent) => void) | null = null
+        onerror = null
+        onmessageerror = null
+        postMessage(message: unknown) {
+          jobs.push(message)
+          void import('../src/encode/worker').then(async ({ handle }) => {
+            const { answer } = await handle(message as Parameters<typeof handle>[0])
+            this.onmessage?.({ data: answer } as MessageEvent)
+          })
+        }
+        terminate() {}
+      },
+    )
+    try {
+      await importInto(2, 1)
+      expect(jobs).toMatchObject([{ prepare: { count: 2, to: RATE }, rate: 2 * RATE }])
+      expect(resampled).toEqual([1])
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })

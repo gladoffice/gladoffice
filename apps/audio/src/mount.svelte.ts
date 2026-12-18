@@ -11,7 +11,7 @@ import type {
   OfficeFile,
   SaveFormat,
 } from '@gladoffice/platform'
-import { AudioDoc, keepSourceMedia } from '@gladoffice/audio-core'
+import { AudioDoc, keepSourceMedia, mp3Kbps } from '@gladoffice/audio-core'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EncodingId } from '@gladoffice/audio-core/sound-write'
@@ -616,7 +616,12 @@ export async function mountEditor(
         if (kbps === null) throw new DOMException('Save canceled', 'AbortError')
         bitrates[chosen.id] = kbps
       }
-      const kbps = kbpsFor(writing, options?.settings?.bitrate)
+      // into the opened file itself; a new tab, a recovery copy or a renamed file is another
+      const inPlace = !chosen && !options?.background && onDisk && !converted && !!original
+      // an MP3 encoded back into itself keeps its own bitrate (docs/spec/audio.md, Bitrate)
+      const kbps =
+        (inPlace && writing === 'mp3' && original && mp3Kbps(original.bytes)) ||
+        kbpsFor(writing, options?.settings?.bitrate)
       // a recovery copy is written quietly, with no status, and stops for a newer one or a
       // save (stopRecoveryCopy), so a long sound's encodes never pile up
       const stop = new AbortController()
@@ -631,8 +636,7 @@ export async function mountEditor(
         rev: mixedRev,
         dropped,
       } = await bytesFor(writing, kbps, !!options?.background, {
-        // into the opened file itself; a new tab, a recovery copy or a renamed file is another
-        inPlace: !chosen && !options?.background && onDisk && !converted && !!original,
+        inPlace,
         chosen: !!chosen,
         recovery,
         signal: stop.signal,

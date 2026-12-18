@@ -7,12 +7,10 @@
  */
 import {
   type AudioDoc,
-  fitChannels,
   isSilent,
   mix,
   MixTooLongError,
   remap,
-  resample,
   type Channels,
   type Label,
   type Clipboard,
@@ -411,9 +409,19 @@ export class AudioController {
           signal.throwIfAborted()
           const decoded = await decoder.decodeAudio(bytes, { signal })
           signal.throwIfAborted()
-          // only the fewer channels are resampled: mixed down first, spread after
-          const channels = fitChannels(decoded.channels, this.doc.channelCount, (c) =>
-            resample(c, decoded.sampleRate, this.rate),
+          // read before the decoded buffers move to the encode Worker
+          const source = {
+            rate: decoded.sampleRate,
+            channels: decoded.channels.length,
+            frames: decoded.channels[0]?.length ?? 0,
+          }
+          const { prepare } = await import('./encode/save')
+          const channels = await prepare(
+            decoded.channels,
+            decoded.sampleRate,
+            this.doc.channelCount,
+            this.rate,
+            signal,
           )
           // a project keeps the file's own bytes when its reader takes them back the same
           // (docs/format/gladaudio.md, Media), judged by the bytes, never the name; a
@@ -422,9 +430,7 @@ export class AudioController {
           if (!decoded.mixed)
             (await import('@gladoffice/audio-core/source-keep')).keepImported(channels, {
               bytes,
-              rate: decoded.sampleRate,
-              channels: decoded.channels.length,
-              frames: decoded.channels[0]?.length ?? 0,
+              ...source,
               ...(name ? { name } : { origin: 'recording' }),
             })
           return channels

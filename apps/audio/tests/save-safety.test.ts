@@ -125,6 +125,14 @@ describe('saves that must not be lost', () => {
     expect(encodeMp3).not.toHaveBeenCalled()
   })
 
+  it('a sound edit saved into an MP3 keeps its bitrate', async () => {
+    // mp3File's frame header says 128 kbit/s; Save As MP3 would start at 192
+    await open(mp3File())
+    click('toolbar.addTrack')
+    await expect(ui.handle!.save()).resolves.toMatchObject({ name: 'talk.mp3' })
+    expect(encodeMp3.mock.calls.at(-1)).toContain(128)
+  })
+
   it('the tab is busy while recording', async () => {
     stubMicrophone()
     const onBusy = vi.fn()

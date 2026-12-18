@@ -20,7 +20,7 @@ import {
   type OpenedAudio,
 } from '../formats/audio'
 import type { SoundTags } from '@gladoffice/audio-core/tags'
-import { AudioDoc } from '@gladoffice/audio-core'
+import { AudioDoc, mp3Kbps } from '@gladoffice/audio-core'
 import {
   absolutePath,
   createsFile,
@@ -495,7 +495,8 @@ async function apply(
     doc,
     target,
     plan.writer.float ? { float: plan.writer.float } : (plan.writer.bits ?? bits),
-    undefined,
+    // an MP3 written back into itself keeps its own bitrate (docs/spec/audio.md, Bitrate)
+    toSource && target === 'mp3' && bytes ? mp3Kbps(bytes) : undefined,
     doc.meta,
     { toSource, source: bytes },
   )
