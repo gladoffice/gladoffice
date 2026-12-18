@@ -1354,7 +1354,10 @@ nor offers a reload`.
         browser's cache, in the desktop app from the binary), and is written into
         `dist-usercontent/` beside `dist/` by the build, with `page-headers.<hash>.json` (named
         by its content), each page's own `_headers` rule, which a deploy carrying the previous
-        release's pages over adds back (docs/deploy-cloudflare.md, step 6).
+        release's pages over adds back (docs/deploy-cloudflare.md, step 6). The host joins a
+        header that two matching rules set, so a page's rule detaches every header of the
+        site-wide `/*` rule before it sets its own: each header is sent once
+        (`the build writes the pages and host headers that say the same`).
       - Each page's policy: `default-src 'none'`, its scripts by hash (plus `'unsafe-inline'`
         for `svg-run` and `embed`, `https:` for `embed`, `'unsafe-eval'` for `lottie` only,
         `blob:` and `data:` for `present`, `data:` for `code`),

@@ -257,6 +257,7 @@ const CHECKS = {
       const { status, headers } = await get(new URL(page, sites.usercontent))
       expect(status === 200, `${page} answered ${status}`)
       expectHeader(headers, 'cross-origin-resource-policy', 'cross-origin', page)
+      expectHeader(headers, 'x-content-type-options', 'nosniff', page)
       const csp = expectHeader(headers, 'content-security-policy', /default-src 'none'/, page)
       // its own scripts by hash, or (a page that runs its content's inline scripts) none
       expect(

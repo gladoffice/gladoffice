@@ -295,20 +295,24 @@ export function writeContentSite(dir: string, siteUrl: string): ContentSite {
   const site = contentSite([...app, ...DESKTOP_APP_ORIGINS])
   rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })
+  const everywhere: Record<string, string> = {
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    'X-Content-Type-Options': 'nosniff',
+  }
   const rules: string[] = [
     '# SPDX-License-Identifier: Apache-2.0',
     '# The content origin (docs/spec/architecture.md, Outside content), written by',
     '# apps/web/config/usercontent.ts. Nothing here but these pages.',
     '/*',
-    "  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'",
-    '  X-Content-Type-Options: nosniff',
+    ...Object.entries(everywhere).map(([name, value]) => `  ${name}: ${value}`),
   ]
   const desktop: Record<string, Record<string, string>> = {}
   const own: Record<string, string[]> = {}
   for (const [file, html] of Object.entries(site.files)) {
     writeFileSync(resolve(dir, file), html)
+    // the host joins a header two matching rules set: a page's rule sets all of its own
     own[file] = [
-      '! Content-Security-Policy',
+      ...Object.keys(everywhere).map((name) => `! ${name}`),
       ...Object.entries(site.headers(file, app)).map(([name, value]) => `${name}: ${value}`),
     ]
     rules.push(`/${file}`, ...own[file].map((line) => `  ${line}`))

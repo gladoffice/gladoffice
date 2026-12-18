@@ -428,6 +428,12 @@ describe('the content site', () => {
       )
       const text = readFileSync(join(dir, '_headers'), 'utf8')
       const rules = parseStaticHeaders(text)
+      // the host joins a header two matching rules set: no page gets a value twice
+      for (const path of [...Object.values(written.pages).map((file) => `/${file}`), '/x.json'])
+        for (const [name, value] of Object.entries(headersForPath(rules, path))) {
+          const parts = value.split(', ')
+          expect(new Set(parts).size, `${path} ${name}: ${value}`).toBe(parts.length)
+        }
       for (const file of Object.values(written.pages))
         expect(headersForPath(rules, `/${file}`)).toEqual(written.headers(file, [APP]))
       // each page's own lines, which the next release's deploy adds back when it keeps the page

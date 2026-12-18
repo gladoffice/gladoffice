@@ -189,6 +189,16 @@ describe('shipped static headers', () => {
       'require-corp',
     )
   })
+  it('no path gets the same header value from two rules', () => {
+    // the host joins a header two matching rules set: a repeated value is a rule that should
+    // have detached it
+    const paths = readFileSync(resolve('public/_headers'), 'utf8').match(/^\/\S*/gm)!
+    for (const path of paths.map((pattern) => pattern.replaceAll('*', 'x')))
+      for (const [name, value] of Object.entries(headersForPath(rules, path))) {
+        const parts = value.split(', ')
+        expect(new Set(parts).size, `${path} ${name}: ${value}`).toBe(parts.length)
+      }
+  })
   it('permits explicit loopback AI endpoints without allowing arbitrary insecure HTTP', () => {
     const policy = headersForPath(rules, '/')['Content-Security-Policy']
     expect(policy).toContain("connect-src 'self' blob: https:")
