@@ -3827,12 +3827,12 @@ one chunk on use; the worker side stays out`.
       other pending operation acts on the document that operation leaves, Repeat Filter
       included. Repeat Filter
       closes an open polygon before capturing its mask. Cancelling a new adjustment layer
-      never removes the last layer. Undo run refuses before settling anything when the
-      run's steps are not the latest. A run ended while the agent surface loads stays
-      ended. A picture search touches no document and takes no turn. Opening a layered
-      file starts loading its type layers' fonts and waits for them at most 1.5 s, so a
-      transform redraws them in their own face; a slow or failing font site never holds
-      the open.
+      removes only that layer, also when a step came after its creation. Undo run
+      refuses before settling anything when the run's steps are not the latest. A run
+      ended while the agent surface loads stays ended. A picture search touches no
+      document and takes no turn. Opening a layered file starts loading its type layers'
+      fonts and waits for them at most 1.5 s, so a transform redraws them in their own
+      face; a slow or failing font site never holds the open.
       The Move tool's auto-select does not run inside a mode (Mesh Warp keeps its layer).
 
       Pointer gestures stay interactive between commands. Before a command needs settled pixels, a held
@@ -3914,7 +3914,7 @@ one chunk on use; the worker side stays out`.
       - `Save never writes the preview of an open Layer Style`
       - `Save As never writes the preview of the Layer Style its options dismiss`
       - `Recognize Text applies a visible Free Transform as its own step first`
-      - `cancelling a new adjustment layer never leaves the picture without layers`
+      - `cancelling a new adjustment layer after another step removes only that layer`
       - `Repeat Filter closes an open polygon and filters only its inside`
       - `Invert Colors after a pending crop runs on the cropped canvas`
       - `a press in Mesh Warp over another layer keeps warping the selected one`

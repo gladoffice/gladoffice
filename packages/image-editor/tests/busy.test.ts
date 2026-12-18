@@ -1668,21 +1668,23 @@ it('Recognize Text applies a visible Free Transform as its own step first', asyn
   expect(at(decodeTga((await handle.save()).bytes), 20, 15)).toEqual(red)
 })
 
-it('cancelling a new adjustment layer never leaves the picture without layers', async () => {
+it('cancelling a new adjustment layer after another step removes only that layer', async () => {
   const { doc, $, settled, component } = pictureEditor()
   await fireEvent.click(await found($, '[data-pe-new-adjustment]'))
   await fireEvent.click(await found($, '[data-pe-adjustment-levels]'))
   await found($, '[data-pe-adjust="levels"]')
   await settled()
   const background = doc.layers.find((l) => !l.adjustment)!
-  // the Layers panel's Delete for the background, while the dialog is still open: the last
-  // pixel layer stays (tests/layers.test.ts), so the creation is still the last step to undo
-  await enqueueLayer(component.context(), (i) => doc.removeLayer(i), background)
-  expect(doc.layers).toHaveLength(2)
+  const adjustment = doc.layers.find((l) => l.adjustment)!
+  // the Layers panel's Duplicate while the dialog is open: the creation is no longer the last step
+  await enqueueLayer(component.context(), (i) => doc.duplicateLayer(i), background)
+  const copy = doc.layers.find((l) => l !== background && !l.adjustment)!
+  expect(doc.layers).toHaveLength(3)
   await press('Escape')
   await settled()
-  expect(doc.layers).toEqual([background])
-  expect(doc.layers[doc.active]).toBe(background)
+  expect(doc.layers).not.toContain(adjustment)
+  expect(doc.layers).toEqual(expect.arrayContaining([background, copy]))
+  expect(doc.layers).toHaveLength(2)
 })
 
 it('Repeat Filter closes an open polygon and filters only its inside', async () => {
