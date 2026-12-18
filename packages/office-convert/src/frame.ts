@@ -9,6 +9,7 @@
  * job that stops reporting, a cancellation or ten idle minutes.
  */
 import type { ConvertOptions, ConvertResult, Runner } from './index'
+import type { ConverterPage } from './page-runner'
 
 /**
  * What the frame says: `ready` once its script runs, the rest for one job; `loaded` is the
@@ -53,13 +54,13 @@ interface Instance {
 }
 
 /**
- * The top-level page's one runner. The shell calls this before it opens editor iframes, so
- * the runner owns the frames, listeners and idle timers, which survive closing an editor tab;
- * the shell imports only this module, which keeps the rest out of its first load.
+ * The runner an editor frame's converter uses: the top-level page's (`ownPageRunner`,
+ * page-runner.ts), whose frames, listeners and idle timers survive closing an editor tab, or
+ * on a page that set none, one of its own.
  */
 export function pageRunner(): Runner | undefined {
   if (typeof window === 'undefined') return undefined
-  const page = window.top! as Window & { __gladofficeConverterRunner?: Runner }
+  const page = window.top! as ConverterPage
   return (page.__gladofficeConverterRunner ??= frameRunner())
 }
 

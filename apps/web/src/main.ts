@@ -7,7 +7,7 @@ import './connect-meta'
 import './zod-jitless'
 import { mount } from 'svelte'
 import { localPrefs } from '@gladoffice/platform/local-pref'
-import { pageRunner } from '@gladoffice/office-convert/frame'
+import { ownPageRunner } from '@gladoffice/office-convert/page-runner'
 // the package formats a folder save asks, each loaded on its first save (docs/spec/gladdoc.md)
 import './package-formats'
 import '@gladoffice/ui/tokens.css'
@@ -86,7 +86,7 @@ import { loadQuickBar } from './quickbar/load'
 if (new URLSearchParams(location.search).has('quickbar')) void loadQuickBar()
 else {
   // the shared converter runner, owned by the shell before any editor iframe imports the converter
-  pageRunner()
+  ownPageRunner()
   // before anything awaits: Chromium offers its install prompt once, early
   watchInstall()
   startErrorReports(
