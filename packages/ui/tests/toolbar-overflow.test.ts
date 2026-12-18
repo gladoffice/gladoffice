@@ -135,6 +135,22 @@ it('each group carries its content width on the element', () => {
     expect(element.style.width).toBe('max-content')
 })
 
+it('a folded group is fitted with the row gap of the fit, not of its last measure', () => {
+  // folded while the row had no gap yet (WebKit's late stylesheet), then the gap arrives
+  const { target, resize } = render(
+    [group('edit', 'Cut'), group('record', 'Record'), group('zoom', 'Zoom in')],
+    100,
+    250,
+  )
+  const shown = () => target.querySelectorAll('[data-toolbar-group]:not([hidden])').length
+  expect(shown()).toBe(2)
+  target.querySelector<HTMLElement>('.gladoffice-toolbar-overflow')!.style.columnGap = '10px'
+  resize(325)
+  expect(shown()).toBe(2)
+  resize(330)
+  expect(shown()).toBe(3)
+})
+
 it('a folded command that is disabled is a disabled row', () => {
   const { target, resize } = render(
     [

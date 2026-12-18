@@ -55,7 +55,10 @@
   let moreButton = $state<HTMLButtonElement>()
   let shown = $state(Infinity)
   let open = $state(false)
-  /** each group's last measured width with its gap: a hidden group keeps the one it had */
+  /**
+   * each group's last measured width: a hidden group keeps the one it had. The row's gap is
+   * added at each fit, as WebKit can measure a group before the gap's stylesheet applies.
+   */
   const widths: number[] = []
   let moreWidth = 44
 
@@ -65,12 +68,16 @@
     const elements = row.querySelectorAll<HTMLElement>(':scope > [data-toolbar-group]')
     elements.forEach((element, index) => {
       const width = element.hidden ? 0 : element.getBoundingClientRect().width
-      if (width) widths[index] = width + gap
+      if (width) widths[index] = width
     })
     widths.length = elements.length
     const more = moreButton?.hidden ? 0 : (moreButton?.getBoundingClientRect().width ?? 0)
     if (more) moreWidth = more
-    shown = fitGroups(widths, row.clientWidth, moreWidth)
+    shown = fitGroups(
+      widths.map((width) => width + gap),
+      row.clientWidth,
+      moreWidth,
+    )
     if (shown >= groups.length) open = false
   }
 

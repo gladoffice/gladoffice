@@ -109,8 +109,8 @@ describe('Present for websites and apps', () => {
     expect(html).toContain('href="https://example.com/shop"')
   })
 
-  it("a presented page carries the folder's runtimes inline and starts its first view when shown", () => {
-    const files = new Map<string, string | Uint8Array>([
+  const flyThroughFiles = () =>
+    new Map<string, string | Uint8Array>([
       [
         'index.html',
         '<!doctype html><html><body><div class="gladoffice-fly-through-backdrop"><img src="assets/fly-through-1-1.png"></div>' +
@@ -120,6 +120,9 @@ describe('Present for websites and apps', () => {
       ['js/fly-through-strip.js', 'console.log("flyThrough")'],
       ['assets/fly-through-1-1.png', new Uint8Array([1])],
     ])
+
+  it("a presented page carries the folder's runtimes inline and starts its first view when shown", () => {
+    const files = flyThroughFiles()
     const page = parse(presentedExport(files, ['index.html']).page('index.html')!)
     // a fly-through's runtime (docs/spec/fly-through.md) comes inline, still a module
     const run = page.querySelector('script[type="module"]')!
@@ -139,6 +142,35 @@ describe('Present for websites and apps', () => {
     expect(page.documentElement.hasAttribute('data-present')).toBe(true)
     // a downloaded single file plays as the export does
     expect(singleHtmlFile(files, ['index.html'])).not.toContain('data-present')
+  })
+
+  it('a presented page changes no script element in place, a Trusted Types sink', () => {
+    const parseFromString = DOMParser.prototype.parseFromString
+    const observers: MutationObserver[] = []
+    vi.spyOn(DOMParser.prototype, 'parseFromString').mockImplementation(function (
+      this: DOMParser,
+      ...args: Parameters<DOMParser['parseFromString']>
+    ) {
+      const doc = parseFromString.apply(this, args)
+      const observer = new MutationObserver(() => {})
+      observer.observe(doc, {
+        subtree: true,
+        childList: true,
+        characterData: true,
+        attributes: true,
+      })
+      observers.push(observer)
+      return doc
+    })
+    presentedExport(flyThroughFiles(), ['index.html']).page('index.html')
+    const changed = observers
+      .flatMap((observer) => observer.takeRecords())
+      .filter(
+        (record) =>
+          record.target.nodeName === 'SCRIPT' || record.target.parentNode?.nodeName === 'SCRIPT',
+      )
+    expect(observers).toHaveLength(1)
+    expect(changed).toEqual([])
   })
 
   it("presented pages are the export's files, page by page, for a website and an app", () => {
