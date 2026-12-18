@@ -218,11 +218,12 @@ fn profiles_never_run_document_macros() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
-/// An ODF text whose Basic macro, run on load, writes `marker`.
+/// An ODF text whose Basic macro, run on load, writes `marker`. The event's name `dom:load` is
+/// a qualified name: without the `dom` namespace LibreOffice drops the binding and nothing runs.
 fn document_with_an_open_macro(marker: &Path) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-8"?>
-<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:script="urn:oasis:names:tc:opendocument:xmlns:script:1.0" xmlns:ooo="http://openoffice.org/2004/office" xmlns:xlink="http://www.w3.org/1999/xlink" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text">
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:script="urn:oasis:names:tc:opendocument:xmlns:script:1.0" xmlns:ooo="http://openoffice.org/2004/office" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:dom="http://www.w3.org/2001/xml-events" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text">
 <office:scripts>
 <office:script script:language="ooo:Basic"><ooo:libraries><ooo:library-embedded ooo:name="Standard"><ooo:module ooo:name="Module1"><ooo:source-code>Sub Main
 Open "{}" For Output As #1
@@ -239,9 +240,82 @@ End Sub
     )
 }
 
-// The outcome beside the seeded settings above. LibreOffice 26.2's `--convert-to` did not run
-// this macro even with a profile at the lowest security level (checked 2026-12-16), so this
-// guards against a conversion path that would run it, not the settings alone.
+/// Opens a new document with an open macro as a person would (no `--convert-to`) with
+/// `profile`, and tells whether its macro ran within `wait`. Each run has a document of its
+/// own: a killed LibreOffice leaves the document's lock file behind, and another profile then
+/// cannot open it, which would pass for a macro that never ran.
+fn open_runs_macro(soffice: &Path, profile: &Path, wait: Duration) -> bool {
+    let marker = profile.with_extension("ran");
+    let document = profile.with_extension("fodt");
+    std::fs::write(&document, document_with_an_open_macro(&marker)).unwrap();
+    let mut command = Command::new(soffice);
+    command
+        .arg(format!("-env:UserInstallation={}", file_url(profile)))
+        .args([
+            "--headless",
+            "--invisible",
+            "--nologo",
+            "--norestore",
+            "--nolockcheck",
+        ])
+        .arg(&document)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    hide_window(&mut command);
+    own_group(&mut command);
+    let mut child = command.spawn().unwrap();
+    let start = Instant::now();
+    while !marker.exists() && start.elapsed() < wait {
+        // an open document keeps LibreOffice running: one that quit never opened it
+        assert!(
+            child.try_wait().unwrap().is_none(),
+            "LibreOffice quit without opening the document"
+        );
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    kill_tree(&mut child);
+    marker.exists()
+}
+
+// What stops a document's macro is our profile: the same open runs it with a profile at the
+// lowest security level, the seeded one does not (desktop#19 of the 2026-12-16 test-gap audit).
+// The control bounds the negative's wait: it runs the macro on this machine, so the seeded
+// profile gets three times as long, and five seconds more.
+#[test]
+fn the_seeded_profile_stops_an_open_macro_that_runs_without_it() {
+    let Some(soffice) = soffice() else { return };
+    let (pool, base) = test_pool("macro-open");
+    let ours = pool.take_profile().unwrap();
+    let low = base.join("profile-low");
+    std::fs::create_dir_all(low.join("user")).unwrap();
+    std::fs::write(
+        low.join("user/registrymodifications.xcu"),
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="MacroSecurityLevel" oor:op="fuse"><value>0</value></prop></item>
+<item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="DisableMacrosExecution" oor:op="fuse"><value>false</value></prop></item>
+</oor:items>
+"#,
+    )
+    .unwrap();
+    let start = Instant::now();
+    assert!(
+        open_runs_macro(&soffice, &low, TIMEOUT),
+        "the macro did not run at the lowest security level either, so nothing is proved"
+    );
+    let control = start.elapsed();
+    assert!(
+        !open_runs_macro(&soffice, &ours, control * 3 + Duration::from_secs(5)),
+        "the document's macro ran with the seeded profile"
+    );
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+// The outcome beside the seeded settings above. LibreOffice 26.2's `--convert-to` runs no
+// document macro whatever the profile says (a profile at the lowest security level does not
+// either, checked 2026-12-18 with the macro the test above runs), so this guards against a
+// conversion path that would run it; the test above proves the profile.
 #[test]
 fn a_documents_open_macro_never_runs_in_a_conversion() {
     let Some(soffice) = soffice() else { return };

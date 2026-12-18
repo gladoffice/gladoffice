@@ -709,7 +709,10 @@ is a later decision); the web build and the mobile app keep the WebAssembly conv
   2026-12-17), so concurrent calls never share one; a warm profile saves
   about 0.2 s a call (Measured). Every profile is seeded before its first start with
   `MacroSecurityLevel` 3, `DisableMacrosExecution` true and `BlockUntrustedRefererLinks`
-  true: **document macros never run**; and with `Content/Update/Link` at never (Writer 0,
+  true: **document macros never run** (a conversion runs none whatever the profile says, as
+  LibreOffice 26.2 loads its input; the seed stops one where a load would run it, such as a
+  plain open, and a test opens a document with an open macro both ways); and with
+  `Content/Update/Link` at never (Writer 0,
   Calc 1: the two number it differently):
   linked sections, DDE fields and linked sheets are **never updated**, so a conversion reads no
   other file or address into its output. A stale `.lock` from a killed run is removed before
@@ -734,6 +737,7 @@ Acceptance criteria: native (`cargo test --lib native::libreoffice`):
 `a_profile_path_becomes_a_file_url`, `caps_answers_the_installed_libreoffice_or_null`,
 `converts_legacy_and_open_formats_to_ooxml`, `writes_legacy_formats_too`,
 `profiles_never_run_document_macros`, `a_documents_open_macro_never_runs_in_a_conversion`,
+`the_seeded_profile_stops_an_open_macro_that_runs_without_it`,
 `a_document_libreoffice_cannot_read_never_answers_empty_bytes`,
 `a_pool_folder_another_user_could_reach_is_refused`,
 `concurrent_conversions_each_get_their_own_profile`,
