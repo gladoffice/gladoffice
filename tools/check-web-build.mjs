@@ -13,6 +13,7 @@ import { kindsWith } from '../apps/web/src/shell-registry.ts'
 import { decodeSummary } from '../packages/templates/scripts/summary-core.mjs'
 import {
   checkModuleGraph,
+  chunkCycleErrors,
   docsTextErrors,
   feature3dOffErrors,
   featureLivingOffErrors,
@@ -103,6 +104,7 @@ export {
   DOCS_FIRST_OPEN_BROTLI,
   WORKER_FILES,
   checkModuleGraph,
+  chunkCycleErrors,
   docsTextErrors,
   openingListErrors,
   preloadErrors,
@@ -346,6 +348,7 @@ async function main() {
   errors.push(...svgFontEmbedOpeningErrors(preload, report))
   const viteManifest = JSON.parse(readFileSync(resolve(dist, '.vite', 'manifest.json'), 'utf8'))
   errors.push(...docsTextErrors(report, viteManifest))
+  errors.push(...chunkCycleErrors(viteManifest))
   // each first open's modelled time (quality.md, Budgets, First-open time)
   const graph = manifestGraph(viteManifest)
   const models = firstOpenModels(preload, graph, report)
