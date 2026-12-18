@@ -533,9 +533,13 @@ test("the Windows menu words follow the user's display language, English for one
   const popped = [...install.matchAll(/^\s*Pop (\$R\d)$/gm)].map(([, name]) => name)
   assert.deepEqual(pushed, ['$R1', '$R2', '$R3', '$R4'])
   assert.deepEqual(popped, [...pushed].reverse())
-  // NSIS's own quote and variable marks in a translation stay text
-  const odd = windowsHooks(nsh, { en, de: { ...en, quickbarMenuOpen: 'a "b" $c' } })
-  assert.ok(odd.includes('StrCpy $R1 "a $\\"b$\\" $$c"'))
+  // NSIS's own quote and variable marks and Explorer's access-key mark in a translation stay text
+  const odd = windowsHooks(nsh, { en, de: { ...en, quickbarMenuOpen: 'a "b" $c & d' } })
+  assert.ok(odd.includes('StrCpy $R1 "a $\\"b$\\" $$c && d"'))
+  assert.throws(
+    () => windowsHooks(nsh, { en, de: { ...en, quickbarMenuConvert: 'a\r\nb' } }),
+    /control character/,
+  )
 })
 
 test('every interface language has its system locales for the menus', () => {
@@ -584,12 +588,16 @@ test("the Linux menus carry each language's words, English where a dictionary ha
   }
   // the submenu's name is the brand
   assert.ok(!dolphin.includes('X-KDE-Submenu['))
-  // a backslash or a line break in a translation stays inside its value
+  // a backslash in a translation stays text; a line break is refused, never written
   const odd = linuxMenus(associations, kinds, {
     en,
-    de: { ...en, quickbarMenuOpen: 'a\\b\nc' },
+    de: { ...en, quickbarMenuOpen: 'a\\b' },
   })['com.gladoffice.GladOffice.desktop']
-  assert.ok(odd.split('\n').includes('Name[de]=a\\\\b\\nc'))
+  assert.ok(odd.split('\n').includes('Name[de]=a\\\\b'))
+  assert.throws(
+    () => linuxMenus(associations, kinds, { en, de: { ...en, quickbarMenuOpen: 'a\nb' } }),
+    /de quickbarMenuOpen has a control character/,
+  )
 })
 
 test('the Linux menus cover the same formats and start the quick bar', () => {

@@ -107,20 +107,22 @@ export async function loadMenuWords(langs = ['en', ...Object.keys(MENU_LOCALES)]
   return words
 }
 
-const wordIn = (words, lang, key) => words[lang]?.[key] ?? words.en[key]
+// a menu word is one line: a control character would end a desktop entry or an NSIS line
+function wordIn(words, lang, key) {
+  const text = words[lang]?.[key] ?? words.en[key]
+  if (/[\r\n\t\v\f]/.test(text)) throw new Error(`${lang} ${key} has a control character`)
+  return text
+}
 
 /** `key=` in English and `key[locale]=` for each language whose word is another */
 function desktopKeys(key, word, words) {
-  const english = words.en[word]
+  const english = wordIn(words, 'en', word)
   const entries = [[key, english]]
   for (const [lang, { linux }] of Object.entries(MENU_LOCALES)) {
     const text = wordIn(words, lang, word)
     if (text !== english) for (const locale of linux) entries.push([`${key}[${locale}]`, text])
   }
-  return entries.map(([name, text]) => [
-    name,
-    text.replaceAll('\\', '\\\\').replaceAll('\n', '\\n'),
-  ])
+  return entries.map(([name, text]) => [name, text.replaceAll('\\', '\\\\')])
 }
 
 const desktopLines = (key, word, words) =>
@@ -134,9 +136,11 @@ const nsisString = (text) => `"${text.replace(/[$"]/g, (mark) => (mark === '$' ?
  * $R2. The byte order mark makes makensis read the words as UTF-8.
  */
 export function windowsHooks(nsh, words) {
+  // Explorer reads a single & in a MUIVerb as the access key's mark
+  const verb = (lang, key) => nsisString(wordIn(words, lang, key).replaceAll('&', '&&'))
   const set = (lang, indent) => [
-    `${indent}StrCpy $R1 ${nsisString(wordIn(words, lang, 'quickbarMenuOpen'))}`,
-    `${indent}StrCpy $R2 ${nsisString(wordIn(words, lang, 'quickbarMenuConvert'))}`,
+    `${indent}StrCpy $R1 ${verb(lang, 'quickbarMenuOpen')}`,
+    `${indent}StrCpy $R2 ${verb(lang, 'quickbarMenuConvert')}`,
   ]
   const lines = [
     '!macro GLADOFFICE_MENU_WORDS',
@@ -144,13 +148,11 @@ export function windowsHooks(nsh, words) {
     '  IntOp $R4 $R3 & 0x3FF',
     ...set('en', '  '),
   ]
-  for (const [lang, { windows }] of Object.entries(MENU_LOCALES))
+  for (const [lang, { windows }] of Object.entries(MENU_LOCALES)) {
+    const register = Array.isArray(windows) ? '$R3' : '$R4'
     for (const id of [windows].flat())
-      lines.push(
-        `  \${If} ${Array.isArray(windows) ? '$R3' : '$R4'} = ${id}`,
-        ...set(lang, '    '),
-        '  ${EndIf}',
-      )
+      lines.push(`  \${If} ${register} = ${id}`, ...set(lang, '    '), '  ${EndIf}')
+  }
   return `\u{FEFF}${nsh}\n${lines.join('\n')}\n!macroend\n`
 }
 
