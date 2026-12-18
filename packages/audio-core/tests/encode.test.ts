@@ -5,6 +5,7 @@ import { ALL_FORMATS, BufferSource, Input } from 'mediabunny'
 import { describe, expect, it } from 'vitest'
 import { encodeAudio, stereo } from '../src/encoders/encode'
 import { encodeFlacFile } from '../src/flac'
+import { mp3Kbps, sniffRate } from '../src/sniff'
 import { withTags } from '../src/tags'
 import type { Channels } from '../src/model'
 
@@ -68,6 +69,50 @@ describe('encode', () => {
     expect(moved.sampleRate).toBe(48000)
     expect(moved.left.length).toBe(4800)
     expect(moved.right).toEqual(moved.left)
+  })
+
+  it('an MP3 written in place keeps a mono sound mono and any MPEG rate', async () => {
+    // docs/spec/audio.md, Bitrate (owner decision, 2026-12-18)
+    const layout = (b: Uint8Array) => ({
+      rate: sniffRate(b),
+      mono: b[3]! >> 6 === 3,
+      kbps: mp3Kbps(b),
+    })
+    for (const rate of [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000]) {
+      const frames = Math.round(rate / 10)
+      const own = await encodeAudio(signal(1, frames, rate), rate, 'mp3', {
+        wasm,
+        kbps: 64,
+        inPlace: true,
+      })
+      expect(layout(own), `${rate} Hz`).toEqual({ rate, mono: true, kbps: 64 })
+      const pair = await encodeAudio(signal(2, frames, rate), rate, 'mp3', {
+        wasm,
+        kbps: 64,
+        inPlace: true,
+      })
+      expect(layout(pair), `${rate} Hz`).toEqual({ rate, mono: false, kbps: 64 })
+    }
+    // MPEG-2 stops at 160 kbit/s; surround mixes down to stereo; a rate no MP3 has is 48 kHz
+    const memo = signal(1, 2205, 22050)
+    expect(layout(await encodeAudio(memo, 22050, 'mp3', { wasm, inPlace: true }))).toEqual({
+      rate: 22050,
+      mono: true,
+      kbps: 160,
+    })
+    const surround = await encodeAudio(signal(6, 2205, 22050), 22050, 'mp3', {
+      wasm,
+      inPlace: true,
+    })
+    expect(layout(surround)).toEqual({ rate: 22050, mono: false, kbps: 160 })
+    const odd = await encodeAudio(signal(1, 9600, 96000), 96000, 'mp3', { wasm, inPlace: true })
+    expect(layout(odd)).toEqual({ rate: 48000, mono: true, kbps: 192 })
+    // without inPlace (Save As, an export, a render) it stays stereo at an MPEG-1 rate
+    expect(layout(await encodeAudio(memo, 22050, 'mp3', { wasm }))).toEqual({
+      rate: 48000,
+      mono: false,
+      kbps: 192,
+    })
   })
 
   it('encodeAudio writes M4A with the bundled AAC encoder, no browser needed', async () => {

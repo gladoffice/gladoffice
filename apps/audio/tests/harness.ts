@@ -62,13 +62,13 @@ class FakeAudioContext {
 }
 
 /** the browser's decoder: these channels for any file */
-export function stubDecoder(channels: Float32Array[]) {
+export function stubDecoder(channels: Float32Array[], sampleRate = RATE) {
   vi.stubGlobal(
     'OfflineAudioContext',
     class {
       decodeAudioData = async () => ({
         numberOfChannels: channels.length,
-        sampleRate: RATE,
+        sampleRate,
         getChannelData: (c: number) => channels[c]!,
       })
     },

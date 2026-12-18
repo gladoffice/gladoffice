@@ -255,6 +255,9 @@ export async function encodeMix(
   const bytes = await encodeSound(mix(doc), doc.sampleRate, format, {
     ...(typeof depth === 'number' ? { bits: depth } : { float: depth.float }),
     kbps,
+    // an MP3 written back into itself keeps its channels and rate (docs/spec/audio.md,
+    // Bitrate); a file the batch creates has no source and is written as any new MP3
+    inPlace: how.toSource && !!how.source,
   })
   return tagged(format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes, format, tags, how)
 }
@@ -324,7 +327,7 @@ export async function encodeSound(
   channels: Channels,
   rate: number,
   format: AudioRenderFormat,
-  options: { bits?: 16 | 24; float?: 32; kbps?: number; wasm?: BufferSource },
+  options: { bits?: 16 | 24; float?: 32; kbps?: number; inPlace?: boolean; wasm?: BufferSource },
 ): Promise<Uint8Array> {
   if (format !== 'mp3' && format !== 'm4a') return encodeAudio(channels, rate, format, options)
   const wasm = options.wasm ?? encoderWasm(format)

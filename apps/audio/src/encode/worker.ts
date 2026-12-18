@@ -8,10 +8,10 @@
 import { channelBuffers, fitChannels, resample, type Channels } from '@gladoffice/audio-core'
 import type { FormatId } from '../formats'
 import { wholePercents } from '@gladoffice/platform/worker-task'
-import { encodePcm } from './pcm'
+import { encodePcm, type PcmOptions } from './pcm'
 
 export type EncodeJob =
-  | { id: FormatId; channels: Channels; rate: number; kbps?: number; float?: 32 }
+  | ({ id: FormatId; channels: Channels; rate: number } & PcmOptions)
   | { prepare: { count: number; to: number }; channels: Channels; rate: number }
 
 /** a job's answer and the buffers it hands back */
@@ -23,14 +23,14 @@ export async function handle(
     const channels = fitChannels(job.channels, count, (c) => resample(c, job.rate, to))
     return { answer: { channels }, transfer: channelBuffers(channels) }
   }
-  const { id, channels, rate, kbps, float } = job
+  const { id, channels, rate, ...options } = job
   // the share encoded, as whole percents
   const progress = wholePercents((share) => postMessage({ progress: share }))
   // M4A comes here only where the browser has no AAC encoder: the bundled one writes it
   const bytes =
     id === 'm4a'
       ? await (await import('./m4a')).encodeM4a(channels, rate, progress)
-      : await encodePcm(id, channels, rate, progress, kbps, float)
+      : await encodePcm(id, channels, rate, progress, options)
   return { answer: { bytes }, transfer: [bytes.buffer] }
 }
 

@@ -3,9 +3,15 @@
 # Music MP3 WASM
 
 The Apache-2.0 wrapper pins the unmodified Apache-2.0 `rusty_mp3` 1.0.5 crate.
-Only stereo CBR is exposed. `encode_mp3` takes the bitrate in kbit/s as its fourth
+Only CBR is exposed, mono or stereo. `encode_mp3` takes the bitrate in kbit/s as its fourth
 argument (the Audio editor's Save As choice, owner decision #34, 2026-11-14); 0, which a
-caller passing only three arguments gives, is 192 kbit/s, the Music export's rate.
+caller passing only three arguments gives, is 192 kbit/s, the Music export's rate. Its
+fifth argument is the channel count: 1 is mono, any other (0 from a caller passing four
+arguments) stereo, so an MP3 written back into itself stays mono (owner decision,
+2026-12-18; docs/spec/audio.md, Bitrate). The sample rate is any of the nine MPEG-1, 2 and
+2.5 Layer III rates (8, 11.025, 12, 16, 22.05, 24, 32, 44.1 and 48 kHz), and it chooses the
+MPEG version; rusty_mp3 snaps the bitrate to that version's table, so MPEG-2 and 2.5 files
+stop at 160 kbit/s (192 asked is 160) and start at 8.
 `encode_mp3` takes over the `alloc_pcm` buffer it is given and frees it (`encode_owned`, no
 second copy of the samples, so a long sound fits the 4 GiB memory twice as long); the host
 calls `free_pcm` only on a buffer it never handed over (2026-12-17).
@@ -29,7 +35,13 @@ The build maps the home folder to `~` in the source paths of panic messages
 (`--remap-path-prefix`), so the binary names no local user. The 2026-11-07 build used
 rustc 1.94.0 without wasm-opt: 141,854 bytes raw, 59,165 bytes Brotli quality 11
 (previously 135,863 / 57,159 bytes with 1.0.2); the 2026-11-14 build with the bitrate
-argument, same rustc: 141,859 / 59,249 bytes.
+argument, same rustc: 141,859 / 59,249 bytes; the 2026-12-17 one that takes the samples over
+(`encode_owned`): 141,662 / 59,216 bytes; the 2026-12-18 build with the channel count and
+every MPEG rate, same rustc (`RUSTUP_TOOLCHAIN=1.94.0`), still without wasm-opt: 141,745 /
+59,151 bytes. Its stereo files are byte for byte the earlier build's
+(`packages/audio-core/tests/encode.test.ts` and `tests/fixtures/tone-1s-128.mp3`). FFmpeg
+8.0.1 decodes its mono MPEG-2 and 2.5 files to their exact lengths (50 samples at 8 kHz,
+1,103 at 11.025 kHz, 576 at 24 kHz, 16,001 at 16 kHz, 22,050 at 22.05 kHz).
 The web notice generator includes the pinned crate's full license and the Rust
 standard library inventory. On a clean build machine, run the Rust test command
 first to fetch the locked source for the

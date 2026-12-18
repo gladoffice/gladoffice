@@ -46,7 +46,7 @@ import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, type Warning } from '../result'
 
 const VERBS = ['read', 'apply', 'check', 'render', 'pack', 'unpack']
-/** what `audio apply` writes: the lossless formats, and MP3 at 192 kbit/s */
+/** what `audio apply` writes: the lossless formats, and MP3 (into itself at its own bitrate, channels and rate) */
 const APPLY_FORMATS = ['wav', 'flac', 'mp3'] as const
 /** The warning codes `audio apply` gives (docs/spec/audio.md, Length, gaps and the loudness ceiling). */
 export const AUDIO_WARNING_CODES = ['info_dropped', 'lengthened'] as const

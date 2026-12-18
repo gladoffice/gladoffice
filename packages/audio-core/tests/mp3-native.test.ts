@@ -32,12 +32,26 @@ describe('native MP3', () => {
     const [command, pcm, meta] = (await nativeMp3([mono], 48000, 128))!
     expect(command).toBe('native_mp3_encode')
     expect([...new Float32Array(pcm.buffer)]).toEqual([0.5, 0.5, -0.25, -0.25])
-    expect(meta).toEqual({ rate: 48000, kbps: 128 })
-    expect((await nativeMp3(tone(4), 44100))![2]).toEqual({ rate: 44100, kbps: 192 })
+    expect(meta).toEqual({ rate: 48000, kbps: 128, channels: 2 })
+    expect((await nativeMp3(tone(4), 44100))![2]).toEqual({ rate: 44100, kbps: 192, channels: 2 })
   })
 
-  it('a rate MP3 has not is left to the Worker, which resamples off the page', async () => {
+  it('in place, a mono sound goes as one channel at its own MPEG rate', async () => {
+    // docs/spec/audio.md, Bitrate: an MP3 written back into itself keeps its layout
+    const mono = new Float32Array([0.5, -0.25])
+    const [, pcm, meta] = (await nativeMp3([mono], 22050, 64, true))!
+    expect([...new Float32Array(pcm.buffer)]).toEqual([0.5, -0.25])
+    expect(meta).toEqual({ rate: 22050, kbps: 64, channels: 1 })
+    expect((await nativeMp3(tone(4), 8000, 32, true))![2]).toEqual({
+      rate: 8000,
+      kbps: 32,
+      channels: 2,
+    })
+  })
+
+  it('a rate the MP3 does not keep is left to the Worker, which resamples off the page', async () => {
     expect(await nativeMp3(tone(4), 22050)).toBeNull()
+    expect(await nativeMp3(tone(4), 96000, 128, true)).toBeNull()
   })
 
   it('a sound past 1 GiB of stereo samples (about 46 minutes at 48 kHz) stays in the Worker', async () => {

@@ -133,6 +133,32 @@ describe('saves that must not be lost', () => {
     expect(encodeMp3.mock.calls.at(-1)).toContain(128)
   })
 
+  it('a sound edit saved into a mono 22.05 kHz MP3 stays mono at 22.05 kHz', async () => {
+    // docs/spec/audio.md, Bitrate: a voice memo, MPEG 2 at 64 kbit/s, mono
+    const bytes = new Uint8Array(209)
+    bytes.set([0xff, 0xf3, 0x80, 0xc0])
+    stubDecoder([ramp(1)], 22050)
+    await open({ id: 'memo', name: 'memo.mp3', bytes, mimeType: 'audio/mpeg', lastModified: 1 })
+    click('toolbar.addTrack')
+    await expect(ui.handle!.save()).resolves.toMatchObject({ name: 'memo.mp3' })
+    const [buffer, , kbps] = encodeMp3.mock.calls.at(-1) as unknown as [
+      { left: Float32Array; right?: Float32Array; sampleRate: number },
+      unknown,
+      number,
+    ]
+    expect(buffer.sampleRate).toBe(22050)
+    expect(buffer.right).toBeUndefined()
+    expect(buffer.left).toHaveLength(RATE)
+    expect(kbps).toBe(64)
+    // Save As MP3 is still stereo at an MPEG-1 rate
+    await ui.handle!.save({ format: 'mp3', agent: true })
+    const [copy] = encodeMp3.mock.calls.at(-1) as unknown as [
+      { right?: Float32Array; sampleRate: number },
+    ]
+    expect(copy.sampleRate).toBe(48000)
+    expect(copy.right).toBeDefined()
+  })
+
   it('the tab is busy while recording', async () => {
     stubMicrophone()
     const onBusy = vi.fn()

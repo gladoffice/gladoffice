@@ -52,7 +52,7 @@ it('Music’s MP3 export encodes natively in the desktop app at 192 kbit/s', asy
   const [command, pcm, meta] = invokeNative.mock.calls[0]!
   expect(command).toBe('native_mp3_encode')
   expect([...new Float32Array((pcm as Uint8Array).buffer)]).toEqual([0.5, 0.25, -0.5, 0])
-  expect(meta).toEqual({ rate: 44100, kbps: 192 })
+  expect(meta).toEqual({ rate: 44100, kbps: 192, channels: 2 })
 })
 
 it('a Cancel during the native encode ends the export at once, without the encoding Worker', async () => {

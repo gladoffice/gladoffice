@@ -8,6 +8,7 @@ import { channelBuffers, fitChannels, resample, type Channels } from '@gladoffic
 import { invokeNative, nativeCaps, withNativeFallback } from '@gladoffice/platform/native-compute'
 import { runWorkerTask, untilAborted } from '@gladoffice/platform/worker-task'
 import type { FormatId } from '../formats'
+import type { PcmOptions } from './pcm'
 import type { EncodeJob } from './worker'
 
 /** the AAC encoder takes these rates; others are resampled to 48 kHz */
@@ -48,17 +49,15 @@ export async function encode(
   {
     signal,
     progress,
-    kbps,
-    float,
+    ...pcm
   }: {
     signal?: AbortSignal
     progress?: (share: number) => void
     /** MP3 and Opus: the bitrate, else the format's own default */
     kbps?: number
-    /** WAV: 32-bit float, the sound as it is (a float WAV saved faithfully: One save rule) */
-    float?: 32
-  } = {},
+  } & PcmOptions = {},
 ): Promise<Uint8Array> {
+  const { kbps } = pcm
   signal?.throwIfAborted()
   // on the page the encoders stop at the next chunk they report
   const chunk = (share: number) => {
@@ -88,9 +87,9 @@ export async function encode(
   }
   const cpu = async () => {
     if (typeof Worker === 'undefined')
-      return (await import('./pcm')).encodePcm(id, channels, rate, chunk, kbps, float)
+      return (await import('./pcm')).encodePcm(id, channels, rate, chunk, pcm)
     const { bytes } = await inWorker<{ bytes: Uint8Array }>(
-      { id, channels, rate, kbps, ...(float ? { float } : {}) },
+      { id, channels, rate, ...pcm },
       {
         ...(signal ? { signal } : {}),
         ...(progress ? { progress } : {}),
@@ -103,7 +102,7 @@ export async function encode(
     id === 'mp3' && (await nativeCaps())?.mp3
       ? await (
           await import('@gladoffice/audio-core/encoders/encode')
-        ).nativeMp3(channels, rate, kbps)
+        ).nativeMp3(channels, rate, kbps, pcm.inPlace)
       : null
   if (!native) return cpu()
   // the native call cannot be stopped: a Cancel ends the save at once and its file is dropped

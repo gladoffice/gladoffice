@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-//! One-shot stereo CBR encoder. `encode_mp3` takes over the PCM the host filled; the host owns
-//! the returned MP3 handle. The desktop app
+//! One-shot mono or stereo CBR encoder. `encode_mp3` takes over the PCM the host filled; the
+//! host owns the returned MP3 handle. The desktop app
 //! calls `encode` natively (docs/spec/native-compute.md, MP3 encoding).
 use rusty_mp3::{Error, Mp3Encoder, Mp3EncoderConfig};
 
@@ -16,13 +16,24 @@ fn sanitize(value: f32) -> f32 {
 /// The bitrate when the host names none (0): the one every caller had before the choice.
 const DEFAULT_KBPS: u32 = 192;
 
-/// The MP3 file of interleaved stereo `pcm` at `rate`, constant `kbps` (0 = 192).
-pub fn encode(pcm: &[f32], rate: u32, kbps: u32) -> Result<Vec<u8>, Error> {
-    encode_owned(pcm.to_vec(), rate, kbps)
+/// The MP3 file of `pcm`, one channel or two interleaved, at `rate` (one of the nine MPEG-1,
+/// 2 and 2.5 rates, which chooses the version), constant `kbps` (0 = 192), which rusty_mp3
+/// snaps to that version's table.
+pub fn encode(pcm: &[f32], channels: u16, rate: u32, kbps: u32) -> Result<Vec<u8>, Error> {
+    encode_owned(pcm.to_vec(), channels, rate, kbps)
 }
 
 /// `encode` on samples the caller gives up, sanitized in place: no second copy of a long sound.
-pub fn encode_owned(mut pcm: Vec<f32>, rate: u32, kbps: u32) -> Result<Vec<u8>, Error> {
+pub fn encode_owned(
+    mut pcm: Vec<f32>,
+    channels: u16,
+    rate: u32,
+    kbps: u32,
+) -> Result<Vec<u8>, Error> {
+    // upstream reads any count past two as stereo frames of that many interleaved samples
+    if !(1..=2).contains(&channels) {
+        return Err(Error::unsupported("mp3 encode: one or two channels"));
+    }
     for value in &mut pcm {
         *value = sanitize(*value);
     }
@@ -30,7 +41,7 @@ pub fn encode_owned(mut pcm: Vec<f32>, rate: u32, kbps: u32) -> Result<Vec<u8>, 
         bitrate_kbps: if kbps == 0 { DEFAULT_KBPS } else { kbps },
         vbr_quality: None,
     });
-    encoder.push_pcm_f32(&pcm, 2, rate)?;
+    encoder.push_pcm_f32(&pcm, channels, rate)?;
     drop(pcm);
     // Finish flushes the audio and completes the queued Info tag before we drain it.
     encoder.finish();
@@ -65,10 +76,11 @@ pub unsafe extern "C" fn free_pcm(ptr: *mut f32, samples: usize) {
 
 /// # Safety
 /// `ptr` and `samples` must describe a live allocation returned by alloc_pcm, filled with
-/// interleaved stereo f32 values. It is taken over and freed here, so the host never calls
-/// free_pcm on it: a long sound is not copied a second time (`encode_owned`). `kbps` is the
-/// constant bitrate (snapped to the nearest MPEG rate); 0, as a host that passes only three
-/// arguments gives, is 192.
+/// f32 values, one channel or two interleaved. It is taken over and freed here, so the host
+/// never calls free_pcm on it: a long sound is not copied a second time (`encode_owned`).
+/// `kbps` is the constant bitrate (snapped to the nearest rate of the MPEG version `rate`
+/// chooses); 0, as a host that passes only three arguments gives, is 192. `channels` 1 is
+/// mono; any other, 0 from a host that passes four, stereo.
 #[cfg(target_arch = "wasm32")]
 #[no_mangle]
 pub unsafe extern "C" fn encode_mp3(
@@ -76,9 +88,10 @@ pub unsafe extern "C" fn encode_mp3(
     samples: usize,
     rate: u32,
     kbps: u32,
+    channels: u32,
 ) -> *mut Vec<u8> {
     let pcm = Box::from_raw(std::ptr::slice_from_raw_parts_mut(ptr, samples)).into_vec();
-    match encode_owned(pcm, rate, kbps) {
+    match encode_owned(pcm, if channels == 1 { 1 } else { 2 }, rate, kbps) {
         Ok(bytes) => Box::into_raw(Box::new(bytes)),
         Err(_) => std::ptr::null_mut(),
     }
@@ -111,9 +124,61 @@ pub unsafe extern "C" fn free_mp3(handle: *mut Vec<u8>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rusty_mp3::header::{FrameHeader, MpegVersion};
 
-    const FRAME_SAMPLES: usize = 1152;
     const ENCODER_DELAY: usize = 528;
+    /// MPEG-2.5, MPEG-2 and MPEG-1, low to high
+    const RATES: [u32; 9] = [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000];
+
+    fn version_of(rate: u32) -> MpegVersion {
+        match rate {
+            32000 | 44100 | 48000 => MpegVersion::V1,
+            16000 | 22050 | 24000 => MpegVersion::V2,
+            _ => MpegVersion::V2_5,
+        }
+    }
+
+    /// interleaved sines, a different pitch in each channel
+    fn tone(frames: usize, channels: u16) -> Vec<f32> {
+        let channels = channels as usize;
+        (0..frames * channels)
+            .map(|i| {
+                let step = if i % channels == 0 { 0.04 } else { 0.07 };
+                ((i / channels) as f32 * step).sin() * 0.5
+            })
+            .collect()
+    }
+
+    /// every frame's header and where it starts; the frames fill the file exactly
+    fn frames(bytes: &[u8]) -> Vec<(usize, FrameHeader)> {
+        let mut out = Vec::new();
+        let mut offset = 0;
+        while offset < bytes.len() {
+            let header = FrameHeader::parse(bytes[offset..offset + 4].try_into().unwrap()).unwrap();
+            let size = header.frame_size();
+            out.push((offset, header));
+            offset += size;
+        }
+        assert_eq!(offset, bytes.len());
+        out
+    }
+
+    /// where the first frame's Xing/Info tag starts: past the header and the side info
+    fn tag_at(bytes: &[u8]) -> usize {
+        let mono = bytes[3] >> 6 == 3;
+        let side = match (version_of_header(bytes), mono) {
+            (MpegVersion::V1, false) => 32,
+            (MpegVersion::V1, true) | (_, false) => 17,
+            (_, true) => 9,
+        };
+        4 + side
+    }
+
+    fn version_of_header(bytes: &[u8]) -> MpegVersion {
+        FrameHeader::parse(bytes[0..4].try_into().unwrap())
+            .unwrap()
+            .version
+    }
 
     #[test]
     fn sanitizes_stereo_pcm_without_adding_samples() {
@@ -140,77 +205,147 @@ mod tests {
 
     #[test]
     fn flushes_short_inputs_with_upstream_gapless_info() {
-        for rate in [44100, 48000] {
-            for length in [1, 1151, 1152, 1153, rate as usize / 20] {
-                let pcm: Vec<f32> = (0..length * 2)
-                    .map(|i| (i as f32 * 0.04).sin() * 0.5)
-                    .collect();
-                let bytes = encode(&pcm, rate, 0).unwrap();
-                assert_eq!(&bytes[36..40], b"Info");
-                let frames = u32::from_be_bytes(bytes[44..48].try_into().unwrap()) as usize;
-                assert_eq!(u32::from_be_bytes(bytes[40..44].try_into().unwrap()), 15);
-                let mut offset = 0;
-                let mut total_frames = 0;
-                let mut tag_size = 0;
-                while offset < bytes.len() {
-                    let header = rusty_mp3::header::FrameHeader::parse(
-                        bytes[offset..offset + 4].try_into().unwrap(),
-                    )
-                    .unwrap();
-                    assert_eq!(bytes[offset + 3] >> 6, 1, "every frame uses joint stereo");
-                    if total_frames == 0 {
-                        tag_size = header.frame_size();
-                    }
-                    offset += header.frame_size();
-                    total_frames += 1;
+        for channels in [1u16, 2] {
+            for rate in RATES {
+                let spf = version_of(rate).samples_per_frame();
+                for length in [1, spf - 1, spf, spf + 1, rate as usize / 20] {
+                    let what = format!("{channels} ch {rate} Hz {length} samples");
+                    let bytes = encode(&tone(length, channels), channels, rate, 0).unwrap();
+                    let tag = tag_at(&bytes);
+                    assert_eq!(&bytes[tag..tag + 4], b"Info", "{what}");
+                    let count = |at: usize| {
+                        u32::from_be_bytes(bytes[at..at + 4].try_into().unwrap()) as usize
+                    };
+                    assert_eq!(count(tag + 4), 15, "{what}");
+                    let audio_frames = count(tag + 8);
+                    let all = frames(&bytes);
+                    assert_eq!(audio_frames, all.len() - 1, "{what}");
+                    assert!(audio_frames >= 2, "{what}");
+                    assert_eq!(count(tag + 12), bytes.len(), "{what}");
+                    let tag_size = all[0].1.frame_size();
+                    let extension = tag + 120; // Info fields, TOC and quality precede LAME.
+                    assert_eq!(&bytes[extension..extension + 9], b"LAMErusty", "{what}");
+                    let delay = (usize::from(bytes[extension + 21]) << 4)
+                        | usize::from(bytes[extension + 22] >> 4);
+                    let padding = (usize::from(bytes[extension + 22] & 15) << 8)
+                        | usize::from(bytes[extension + 23]);
+                    let crc_at =
+                        |at: usize| u16::from_be_bytes(bytes[at..at + 2].try_into().unwrap());
+                    assert_eq!(
+                        crc_at(extension + 32),
+                        crc16(&bytes[tag_size..]),
+                        "music CRC {what}"
+                    );
+                    assert_eq!(
+                        crc_at(extension + 34),
+                        crc16(&bytes[..extension + 34]),
+                        "tag CRC {what}"
+                    );
+                    // an MPEG-2 or 2.5 input under 95 samples is primed a little more, so
+                    // FFmpeg's start skip and end trim never meet in one frame
+                    let extra = rusty_mp3::encode::lametag::extra_priming(length as u64, spf);
+                    assert_eq!(extra > 0, spf == 576 && length < 95, "{what}");
+                    assert_eq!(delay, ENCODER_DELAY + extra, "{what}");
+                    assert_eq!(padding, audio_frames * spf - length - delay, "{what}");
+                    assert!(padding < 4096, "{what}");
                 }
-                assert_eq!(offset, bytes.len());
-                assert_eq!(frames, total_frames - 1);
-                assert!(frames >= 2);
-                assert_eq!(
-                    u32::from_be_bytes(bytes[48..52].try_into().unwrap()) as usize,
-                    bytes.len()
-                );
-                let extension = 36 + 120; // Info fields, TOC and quality precede LAME.
-                assert_eq!(&bytes[extension..extension + 9], b"LAMErusty");
-                let delay = (usize::from(bytes[extension + 21]) << 4)
-                    | usize::from(bytes[extension + 22] >> 4);
-                let padding = (usize::from(bytes[extension + 22] & 15) << 8)
-                    | usize::from(bytes[extension + 23]);
-                assert_eq!(
-                    u16::from_be_bytes(bytes[extension + 32..extension + 34].try_into().unwrap()),
-                    crc16(&bytes[tag_size..]),
-                    "music CRC",
-                );
-                assert_eq!(
-                    u16::from_be_bytes(bytes[extension + 34..extension + 36].try_into().unwrap()),
-                    crc16(&bytes[..extension + 34]),
-                    "tag CRC",
-                );
-                assert_eq!(delay, ENCODER_DELAY);
-                assert_eq!(padding, frames * FRAME_SAMPLES - length - delay);
-                assert!(padding < 4096);
             }
         }
     }
 
     #[test]
-    fn writes_the_asked_constant_bitrate() {
-        let pcm: Vec<f32> = (0..88200).map(|i| (i as f32 * 0.04).sin() * 0.5).collect();
-        let rate_of = |bytes: &[u8]| {
-            // the second frame: the first is the Info tag
-            let first = rusty_mp3::header::FrameHeader::parse(bytes[0..4].try_into().unwrap())
-                .unwrap()
-                .frame_size();
-            rusty_mp3::header::FrameHeader::parse(bytes[first..first + 4].try_into().unwrap())
-                .unwrap()
-                .bitrate_kbps
-        };
-        for kbps in [96, 128, 192, 256, 320] {
-            assert_eq!(rate_of(&encode(&pcm, 44100, kbps).unwrap()), kbps);
+    fn keeps_mono_and_every_mpeg_rate() {
+        // docs/spec/audio.md, Bitrate: an MP3 written back into itself keeps its channels
+        // and rate (owner decision, 2026-12-18)
+        for channels in [1u16, 2] {
+            for rate in RATES {
+                let what = format!("{channels} ch {rate} Hz");
+                let pcm = tone(rate as usize / 4, channels);
+                let bytes = encode(&pcm, channels, rate, 0).unwrap();
+                for (offset, header) in frames(&bytes) {
+                    assert_eq!(header.sample_rate, rate, "{what}");
+                    assert_eq!(header.version, version_of(rate), "{what}");
+                    let mode = bytes[offset + 3] >> 6;
+                    if channels == 1 {
+                        assert_eq!(mode, 3, "mono {what}");
+                    } else {
+                        assert_eq!(mode, 1, "joint stereo {what}");
+                    }
+                }
+                // the file decodes back to sound with the same channels and rate
+                let mut decoder = rusty_mp3::Mp3Decoder::new();
+                decoder.push(&bytes);
+                decoder.flush();
+                let mut decoded = Vec::new();
+                loop {
+                    match decoder.next_frame() {
+                        Ok(frame) => {
+                            assert_eq!(frame.channels, channels, "{what}");
+                            assert_eq!(frame.sample_rate, rate, "{what}");
+                            decoded.extend(frame.samples);
+                        }
+                        Err(Error::Eof) => break,
+                        Err(error) => panic!("{what}: {error:?}"),
+                    }
+                }
+                let rms =
+                    |s: &[f32]| (s.iter().map(|v| v * v).sum::<f32>() / s.len() as f32).sqrt();
+                let (heard, sent) = (rms(&decoded), rms(&pcm));
+                assert!(
+                    heard > sent * 0.7 && heard < sent * 1.3,
+                    "{what}: rms {heard} of {sent}"
+                );
+            }
         }
-        assert_eq!(rate_of(&encode(&pcm, 44100, 0).unwrap()), DEFAULT_KBPS);
-        assert!(encode(&pcm, 44100, 96).unwrap().len() < encode(&pcm, 44100, 192).unwrap().len());
+    }
+
+    #[test]
+    fn refuses_other_channel_counts() {
+        for channels in [0u16, 3, 6] {
+            assert!(
+                encode(&tone(1152, 2), channels, 44100, 0).is_err(),
+                "{channels}"
+            );
+        }
+    }
+
+    /// the second frame's bitrate: the first is the Info tag
+    fn kbps_of(bytes: &[u8]) -> u32 {
+        frames(bytes)[1].1.bitrate_kbps
+    }
+
+    #[test]
+    fn writes_the_asked_constant_bitrate() {
+        let pcm = tone(44100, 2);
+        for kbps in [96, 128, 192, 256, 320] {
+            assert_eq!(kbps_of(&encode(&pcm, 2, 44100, kbps).unwrap()), kbps);
+        }
+        assert_eq!(kbps_of(&encode(&pcm, 2, 44100, 0).unwrap()), DEFAULT_KBPS);
+        assert!(
+            encode(&pcm, 2, 44100, 96).unwrap().len() < encode(&pcm, 2, 44100, 192).unwrap().len()
+        );
+    }
+
+    #[test]
+    fn snaps_the_bitrate_to_the_versions_table() {
+        // MPEG-1 has 32 to 320 kbit/s; MPEG-2 and 2.5 have 8 to 160
+        for (rate, channels, asked, written) in [
+            (44100, 1, 320, 320),
+            (44100, 2, 8, 32),
+            (22050, 1, 0, 160),
+            (22050, 1, 192, 160),
+            (24000, 2, 320, 160),
+            (16000, 1, 144, 144),
+            (11025, 1, 8, 8),
+            (8000, 2, 64, 64),
+        ] {
+            let bytes = encode(&tone(rate as usize / 2, channels), channels, rate, asked).unwrap();
+            assert_eq!(
+                kbps_of(&bytes),
+                written,
+                "{rate} Hz {channels} ch {asked} kbit/s"
+            );
+        }
     }
 
     #[test]
@@ -223,20 +358,24 @@ mod tests {
                 _ => (i as f32 * 0.04).sin() * 0.5,
             })
             .collect();
-        assert_eq!(
-            encode_owned(pcm.clone(), 44100, 128).unwrap(),
-            encode(&pcm, 44100, 128).unwrap()
-        );
+        for channels in [1, 2] {
+            assert_eq!(
+                encode_owned(pcm.clone(), channels, 44100, 128).unwrap(),
+                encode(&pcm, channels, 44100, 128).unwrap()
+            );
+        }
     }
 
     #[test]
     fn encodes_deterministically() {
-        let pcm: Vec<f32> = (0..4410).map(|i| (i as f32 * 0.04).sin() * 0.5).collect();
-        for rate in [44100, 48000] {
-            assert_eq!(
-                encode(&pcm, rate, 0).unwrap(),
-                encode(&pcm, rate, 0).unwrap()
-            );
+        for channels in [1, 2] {
+            let pcm = tone(4410, channels);
+            for rate in RATES {
+                assert_eq!(
+                    encode(&pcm, channels, rate, 0).unwrap(),
+                    encode(&pcm, channels, rate, 0).unwrap()
+                );
+            }
         }
     }
 }

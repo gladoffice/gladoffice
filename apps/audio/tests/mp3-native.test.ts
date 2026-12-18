@@ -47,7 +47,18 @@ it('Save As MP3 encodes natively in the desktop app, at the chosen bitrate', asy
   const [command, pcm, meta] = invokeNative.mock.calls[0]!
   expect(command).toBe('native_mp3_encode')
   expect([...new Float32Array((pcm as Uint8Array).buffer)]).toEqual([0.5, 0.25, -0.5, 0])
-  expect(meta).toEqual({ rate: 44100, kbps: 128 })
+  expect(meta).toEqual({ rate: 44100, kbps: 128, channels: 2 })
+})
+
+it('Save into a mono 22.05 kHz MP3 encodes natively as one channel at its own rate', async () => {
+  invokeNative.mockResolvedValue(new Uint8Array([1, 2]))
+  const memo = [new Float32Array([0.5, -0.5])]
+  expect(await encode('mp3', memo, 22050, { kbps: 64, inPlace: true })).toEqual(
+    new Uint8Array([1, 2]),
+  )
+  const [, pcm, meta] = invokeNative.mock.calls[0]!
+  expect([...new Float32Array((pcm as Uint8Array).buffer)]).toEqual([0.5, -0.5])
+  expect(meta).toEqual({ rate: 22050, kbps: 64, channels: 1 })
 })
 
 it('a failed native encode runs the Worker’s WebAssembly encoder instead', async () => {

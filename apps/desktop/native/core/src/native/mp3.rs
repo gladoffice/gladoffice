@@ -9,8 +9,10 @@ pub fn caps() -> Value {
     true.into()
 }
 
-/// The rates the page encodes MP3 at (audio-core's MP3_RATES); others are resampled first.
-const RATES: [u32; 3] = [32_000, 44_100, 48_000];
+/// The nine MPEG-1, 2 and 2.5 rates (audio-core's MP3_OWN_RATES); the page resamples others.
+const RATES: [u32; 9] = [
+    8_000, 11_025, 12_000, 16_000, 22_050, 24_000, 32_000, 44_100, 48_000,
+];
 /// About 46 minutes of 48 kHz stereo (audio-core's NATIVE_MP3_FRAMES): the body and its
 /// samples are both held while encoding, so a longer sound goes to the Worker, whose peak is
 /// no higher than before.
@@ -19,21 +21,30 @@ const MAX_BYTES: usize = 1 << 30;
 #[derive(Deserialize)]
 struct Meta {
     rate: u32,
-    /// 0 = the encoder's default (192)
+    /// 0 = the encoder's default (192); rusty_mp3 snaps it to the rate's MPEG version
     kbps: u32,
+    /// 1 mono, 2 stereo
+    channels: u16,
 }
 
-/// The interleaved stereo samples of f32 little-endian `bytes`, every input checked first, so
+/// The interleaved samples of f32 little-endian `bytes`, every input checked first, so
 /// nothing untested reaches the encoder.
 fn samples(bytes: &[u8], meta: &Meta) -> Result<Vec<f32>, String> {
     if !RATES.contains(&meta.rate) {
         return Err(format!("{} Hz is not encoded natively.", meta.rate));
     }
-    if meta.kbps != 0 && !(32..=320).contains(&meta.kbps) {
+    if meta.kbps != 0 && !(8..=320).contains(&meta.kbps) {
         return Err(format!("{} kbit/s is not encoded natively.", meta.kbps));
     }
-    if bytes.is_empty() || !bytes.len().is_multiple_of(8) || bytes.len() > MAX_BYTES {
-        return Err("The sound is not stereo float samples of a size encoded natively.".into());
+    if !(1..=2).contains(&meta.channels) {
+        return Err(format!(
+            "{} channels are not encoded natively.",
+            meta.channels
+        ));
+    }
+    let frame = 4 * usize::from(meta.channels);
+    if bytes.is_empty() || !bytes.len().is_multiple_of(frame) || bytes.len() > MAX_BYTES {
+        return Err("The sound is not float samples of a size encoded natively.".into());
     }
     Ok(bytes
         .chunks_exact(4)
@@ -43,7 +54,7 @@ fn samples(bytes: &[u8], meta: &Meta) -> Result<Vec<f32>, String> {
 
 /// The MP3 file of checked samples; the encoder sanitizes them in place, with no copy.
 fn encode_samples(pcm: Vec<f32>, meta: &Meta) -> Result<Vec<u8>, String> {
-    gladoffice_mp3_wasm::encode_owned(pcm, meta.rate, meta.kbps)
+    gladoffice_mp3_wasm::encode_owned(pcm, meta.channels, meta.rate, meta.kbps)
         .map_err(|e| format!("MP3 encoding failed: {e:?}"))
 }
 
@@ -53,8 +64,8 @@ fn encode(bytes: &[u8], meta: &Meta) -> Result<Vec<u8>, String> {
 }
 
 pub async fn native_mp3_encode(meta: Value, body: Option<&[u8]>) -> Result<Vec<u8>, String> {
-    let meta: Meta = serde_json::from_value(meta)
-        .map_err(|e| format!("The MP3 settings are not valid: {e}"))?;
+    let meta: Meta =
+        serde_json::from_value(meta).map_err(|e| format!("The MP3 settings are not valid: {e}"))?;
     // decoded from the borrowed body here (a copy-speed pass), so the encode thread holds the
     // samples alone and no owned copy of the body is made
     let pcm = samples(body.ok_or("The request has no body.")?, &meta)?;
@@ -74,7 +85,11 @@ mod tests {
     }
 
     fn meta(rate: u32, kbps: u32) -> Meta {
-        Meta { rate, kbps }
+        Meta {
+            rate,
+            kbps,
+            channels: 2,
+        }
     }
 
     /// The fixture is the web build's encoder (packages/audio-core/src/encoders/rusty_mp3.wasm)
@@ -99,9 +114,23 @@ mod tests {
     #[test]
     fn every_rate_and_bitrate_the_page_sends_encodes() {
         for rate in RATES {
-            for kbps in [0, 32, 96, 128, 192, 256, 320] {
-                let file = encode(&tone(rate as usize / 10), &meta(rate, kbps)).unwrap();
-                assert_eq!(&file[36..40], b"Info", "{rate} Hz {kbps} kbit/s");
+            for kbps in [0, 8, 32, 96, 128, 192, 256, 320] {
+                for channels in [1, 2] {
+                    let what = format!("{rate} Hz {kbps} kbit/s {channels} ch");
+                    let pcm = tone(rate as usize / 20);
+                    let pcm = &pcm[..pcm.len() / 2 * usize::from(channels)];
+                    let file = encode(
+                        pcm,
+                        &Meta {
+                            rate,
+                            kbps,
+                            channels,
+                        },
+                    )
+                    .expect(&what);
+                    // channel mode 3 is mono: one channel stays one (audio.md, Bitrate)
+                    assert_eq!(file[3] >> 6 == 3, channels == 1, "{what}");
+                }
             }
         }
         // one stereo sample, silence, and values past full scale or not numbers
@@ -126,11 +155,19 @@ mod tests {
     #[test]
     fn a_bad_request_is_refused_before_the_encoder() {
         let pcm = tone(2_000);
-        for rate in [0, 8_000, 22_050, 96_000, u32::MAX] {
+        for rate in [0, 7_999, 22_000, 96_000, u32::MAX] {
             assert!(encode(&pcm, &meta(rate, 0)).is_err(), "{rate} Hz");
         }
-        for kbps in [1, 31, 321, u32::MAX] {
+        for kbps in [1, 7, 321, u32::MAX] {
             assert!(encode(&pcm, &meta(44_100, kbps)).is_err(), "{kbps} kbit/s");
+        }
+        for channels in [0, 3, 6] {
+            let meta = Meta {
+                rate: 44_100,
+                kbps: 0,
+                channels,
+            };
+            assert!(encode(&pcm, &meta).is_err(), "{channels} channels");
         }
         assert!(encode(&[], &meta(44_100, 0)).is_err(), "empty");
         // never written, so the pages are not touched: refused on its length
@@ -146,6 +183,16 @@ mod tests {
             encode(&pcm[..3], &meta(44_100, 0)).is_err(),
             "not whole samples"
         );
+        let mono = Meta {
+            rate: 44_100,
+            kbps: 0,
+            channels: 1,
+        };
+        assert!(
+            encode(&pcm[..pcm.len() - 4], &mono).is_ok(),
+            "mono takes any whole sample"
+        );
+        assert!(encode(&pcm[..6], &mono).is_err(), "not whole mono samples");
     }
 
     /// A 5-minute stereo track at 44.1 kHz and 192 kbit/s, against the numbers in

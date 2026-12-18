@@ -84,16 +84,28 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   nothing (an `AbortError`, as a cancelled save). A sound edit saved into the opened MP3
   itself, and `audio apply` into its MP3 source, take that file's own bitrate (`mp3Kbps`:
   a VBR file's average from its Xing tag, else its first frame's), snapped to the nearest
-  MPEG-1 rate; the encoder writes stereo at an MPEG-1 sample rate only, so a mono or
-  MPEG-2 file comes back stereo at 48 kHz (other channels and rates wait for an encoder
-  rebuild). Acceptance (`packages/audio-core/tests/misc.test.ts`): `an MP3's bitrate is its
-first frame's, or its Xing average`; `apps/audio/tests/save-safety.test.ts`: `a sound
-edit saved into an MP3 keeps its bitrate`. Save in the tab's own MP3 or Opus format otherwise,
+  rate of the file's own MPEG version (MPEG-1: 32 to 320 kbit/s; MPEG-2 and 2.5: 8 to 160),
+  and keep its channels and sample rate (owner decision, 2026-12-18): a mono MP3 stays mono
+  and a 22.05 kHz one stays at 22.05 kHz, at any of the nine MPEG-1, 2 and 2.5 rates (8,
+  11.025, 12, 16, 22.05, 24, 32, 44.1 and 48 kHz). The encode takes the document's channel
+  count and rate (`encodeAudio`'s `inPlace`), which are the file's (Document) unless an
+  edit changed the channels; more than two are mixed down to stereo. Every other MP3 (Save
+  As, a copy, an export, `audio render`, `convert`, Music's export) stays stereo at 32, 44.1
+  or 48 kHz, other rates resampled to 48 kHz, so the bitrate Save As offers is always one
+  the file's version has. Acceptance (`packages/audio-core/tests/misc.test.ts`): `an MP3's
+bitrate is its first frame's, or its Xing average`; `packages/audio-core/tests/encode.test.ts`:
+  `an MP3 written in place keeps a mono sound mono and any MPEG rate`;
+  `apps/audio/tests/save-safety.test.ts`: `a sound edit saved into an MP3 keeps its bitrate`,
+  `a sound edit saved into a mono 22.05 kHz MP3 stays mono at 22.05 kHz`;
+  `packages/cli/tests/audio.test.ts`: `audio apply into a mono 22.05 kHz MP3 keeps it mono at
+22.05 kHz`; Rust (tools/mp3-wasm): `keeps_mono_and_every_mpeg_rate`,
+  `snaps_the_bitrate_to_the_versions_table`. Save in the tab's own MP3 or Opus format otherwise,
   a recovery copy, an AI's save or Save As (`EditorSaveOptions.agent`, agent-rpc.md › No
   editor dialog on an AI save) and the agent's export ask nothing and take that rate; a
   save given `settings.bitrate` (Batch convert, conversions.md 10.3) takes that rate when
   the format offers it, else that rate. Acceptance: `Save As MP3 takes the given bitrate`. The MP3 WASM takes
-  the rate as `encode_mp3`'s fourth argument (0 is 192: tools/mp3-wasm/README.md); the
+  the rate as `encode_mp3`'s fourth argument (0 is 192: tools/mp3-wasm/README.md) and the
+  channel count as its fifth (1 is mono; 0, from a host passing four, stereo); the
   dialog is a lazy chunk. Acceptance: `Save As MP3 and Opus asks the bitrate, 192 and 160
 kbit/s at first`; `packages/audio-core/tests/opus-config.test.ts`: `the Opus bitrate is
 160 kbit/s unless Save As chose another`; Rust: `writes_the_asked_constant_bitrate`. MP3, M4A and OGG are `lossy`:
@@ -112,7 +124,8 @@ encoder first`. Acceptance
   (`apps/audio/tests/encode-resample.test.ts`): `Save As Ogg Opus resamples in the encode
 Worker and moves the channel buffers there`, `Save As M4A at a rate AAC does not take
 resamples in the encode Worker`, `Cancel during the resample terminates the encode Worker`.
-  MP3, M4A and Opus are stereo: a surround sound (3 to 8 channels) is
+  MP3, M4A and Opus are stereo (an MP3 written back into itself keeps a mono sound mono:
+  Bitrate): a surround sound (3 to 8 channels) is
   mixed down (audio-core `remap`): front left and right as they are, the centre and the
   surrounds at -3 dB, the LFE left out (ITU-R BS.775). Playback uses the same mix-down;
   WAV and FLAC keep every channel.
@@ -892,7 +905,7 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   (install Chrome or Chromium or set CHROME_PATH, or convert the file to WAV or FLAC); a
   file the browser cannot decode fails with `conversion_failed` and the codec the
   container names. `audio apply` on such a file writes MP3 back in place for an MP3
-  (192 kbit/s) and needs `--out` (`.wav`, `.flac`, `.mp3`) for the others. `info` describes
+  (at its own bitrate, channels and sample rate: Bitrate) and needs `--out` (`.wav`, `.flac`, `.mp3`) for the others. `info` describes
   `.wav`, `.flac`, `.mp3`, `.m4a`, `.aac`, `.ogg` and `.opus` from their headers (format,
   codec, sample rate, bits; seconds for WAV and FLAC) without decoding, and points at
   `audio read`. `audio render` takes `--bitrate` for
@@ -925,9 +938,11 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
 - **One encode path** (parity audit D4-D6, 2026-11-18): the editor's Save As (`encodePcm`,
   in its Worker or inline), `audio render`, `audio apply` and `convert` write WAV, FLAC and
   MP3 through one function, audio-core's `encodeAudio(channels, rate, format, { bits, kbps,
-wasm, progress })` (`@gladoffice/audio-core/encoders/encode`, loaded on use; the FLAC and
+inPlace, wasm, progress })` (`@gladoffice/audio-core/encoders/encode`, loaded on use; the FLAC and
   MP3 encoders inside it load on use too). MP3 and Opus take audio-core's `stereo()` (the
-  mix-down and, for MP3, the MPEG-1 rates 32, 44.1 and 48 kHz, others resampled to 48 kHz);
+  mix-down and, for MP3, the MPEG-1 rates 32, 44.1 and 48 kHz, others resampled to 48 kHz;
+  with `inPlace`, an MP3 written back into itself, the sound's own one or two channels and
+  any MPEG-1, 2 or 2.5 rate: Bitrate);
   the CLI hands the MP3 WASM's bytes in as `wasm` (`encodeSound`, `formats/audio.ts`, for
   `audio render` and `music render` alike), and an MP3 encoder failure there is
   `conversion_failed` (exit 3; `packages/cli/tests/audio.test.ts`: `an MP3 encoder failure

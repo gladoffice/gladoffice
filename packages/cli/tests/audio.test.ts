@@ -464,6 +464,28 @@ describe('audio files the browser decodes', () => {
     120_000,
   )
 
+  it.skipIf(!findBrowser())(
+    'audio apply into a mono 22.05 kHz MP3 keeps it mono at 22.05 kHz',
+    async () => {
+      // docs/spec/audio.md, Bitrate: a voice memo comes back as it was, not stereo at 48 kHz
+      const rate = 22050
+      const voice = new Float32Array(2 * rate)
+      for (let i = 0; i < voice.length; i++)
+        voice[i] = 0.25 * Math.sin((2 * Math.PI * 330 * i) / rate)
+      const memo = join(dir, 'memo.mp3')
+      writeFileSync(memo, await encodeSound([voice], rate, 'mp3', { kbps: 64, inPlace: true }))
+      const ops = join(dir, 'memo-gain.json')
+      writeFileSync(ops, JSON.stringify([{ op: 'gain', db: -6 }]))
+      const r = await cli(['audio', 'apply', memo, '--ops', ops], dir)
+      expect(r.code, r.stdout).toBe(0)
+      const read = await cli(['audio', 'read', memo], dir)
+      expect(read.code, read.stdout).toBe(0)
+      expect(read.json().detail).toMatchObject({ format: 'mp3', sampleRate: rate, channels: 1 })
+      expect(mp3Kbps(readFileSync(memo))).toBe(64)
+    },
+    120_000,
+  )
+
   it('an MP3 without a browser is refused as unavailable, naming WAV and FLAC and the next step', async () => {
     const err = (await decodeInBrowser(
       new Uint8Array([0xff, 0xfb, 0x90, 0]),

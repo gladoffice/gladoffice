@@ -91,10 +91,23 @@ describe('peaks, resampling and the header sniffer', () => {
     )
     info.set([0xff, 0xfb, 0x70, 0x00], 417)
     expect(mp3Kbps(info)).toBe(96)
-    // snapped to the nearest MPEG-1 rate: an average of 173, an MPEG 2 frame of 24
+    // snapped to the nearest rate of the file's own MPEG version: an MPEG 1 average of 173
+    // is 160; MPEG 2's 24 and 8 stay (MPEG 1 has neither), and an MPEG 2 average of 151 is 144
     view.setUint32(48, 56_490)
     expect(mp3Kbps(vbr)).toBe(160)
-    expect(mp3Kbps(frame([0xff, 0xf3, 0x30, 0xc0]))).toBe(32)
+    expect(mp3Kbps(frame([0xff, 0xf3, 0x30, 0xc0]))).toBe(24)
+    expect(mp3Kbps(frame([0xff, 0xf3, 0x10, 0xc0]))).toBe(8)
+    // 100 mono frames of 576 samples at 22.05 kHz in 49,307 bytes
+    const lsf = frame([0xff, 0xf3, 0x80, 0xc0])
+    lsf.set(
+      [...'Xing'].map((c) => c.charCodeAt(0)),
+      13,
+    )
+    const lsfView = new DataView(lsf.buffer)
+    lsfView.setUint32(17, 3)
+    lsfView.setUint32(21, 100)
+    lsfView.setUint32(25, 49_307)
+    expect(mp3Kbps(lsf)).toBe(144)
     expect(mp3Kbps(new Uint8Array(64))).toBeUndefined()
     expect(mp3Kbps(writeWav([new Float32Array(100)], 8000))).toBeUndefined()
   })

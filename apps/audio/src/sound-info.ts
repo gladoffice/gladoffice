@@ -146,7 +146,13 @@ async function soundBytes(
   try {
     sound = await withBeat(onProgress, () =>
       quiet
-        ? encode(id, mix(doc), doc.sampleRate, { signal, progress: onProgress, kbps, float })
+        ? encode(id, mix(doc), doc.sampleRate, {
+            signal,
+            progress: onProgress,
+            kbps,
+            float,
+            inPlace,
+          })
         : // "Saving…" with the share encoded and a Cancel that rejects with an AbortError
           // (docs/spec/audio.md, Long actions); it paints before the mix and the encoder hold
           // the page, and an edit made meanwhile stays unsaved: the state is the one mixed
@@ -163,6 +169,8 @@ async function soundBytes(
                 },
                 kbps,
                 float,
+                // an MP3 written back into itself keeps its channels and rate (Bitrate)
+                inPlace,
               })
             },
           ),

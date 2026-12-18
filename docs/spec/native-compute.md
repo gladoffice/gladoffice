@@ -1385,9 +1385,10 @@ Music's export) encode with the rusty_mp3 wrapper of `tools/mp3-wasm` as WebAsse
 Worker ([audio.md](audio.md), Formats). The desktop app compiles the same wrapper natively
 (`gladoffice-mp3-wasm`'s `encode`, rusty_mp3 =1.0.5 pinned; no new third-party code).
 
-- **Command:** `native_mp3_encode`. Raw body: the stereo samples interleaved, `f32`
-  little-endian. `x-native-meta`: `{ "rate", "kbps" }` (`kbps` 0 = 192). Answer: the MP3
-  file.
+- **Command:** `native_mp3_encode`. Raw body: the samples of one channel or two interleaved,
+  `f32` little-endian. `x-native-meta`: `{ "rate", "kbps", "channels" }` (`kbps` 0 = 192;
+  `channels` 1 or 2). Answer: the MP3 file, mono for one channel (an MP3 written back into
+  itself keeps its channels and rate: audio.md, Bitrate).
 - **Caps:** `"mp3": true`.
 - **Same result:** byte for byte on Linux; elsewhere the same frames. The encoder calls
   maths functions (`sin`, `cos`, `powf`, `log10`), whose last bit can differ natively; with
@@ -1399,10 +1400,11 @@ Worker ([audio.md](audio.md), Formats). The desktop app compiles the same wrappe
   the frame header and the Info tag.
 - **One core:** MP3 frames share the bit reservoir, so a file is one serial encode; a split
   into parts would change the bytes. One call is one thread.
-- **Checked input:** a rate of 32, 44.1 or 48 kHz
-  (the page resamples others first), a bitrate of 0 or 32–320 kbit/s, a body of whole
-  stereo samples (a multiple of 8 bytes), not empty and at most 1 GiB (about 46 minutes at
-  48 kHz). Anything else is an error, so the Worker encodes
+- **Checked input:** one of the nine MPEG-1, 2 and 2.5 rates, 8 to 48 kHz, which choose
+  the MPEG version (the page resamples others first), a bitrate of 0 or 8–320 kbit/s
+  (rusty_mp3 snaps it to the version's table: MPEG-2 and 2.5 stop at 160), 1 or 2
+  channels, a body of whole samples (a multiple of 4 bytes per channel), not empty and at
+  most 1 GiB (about 46 minutes of 48 kHz stereo). Anything else is an error, so the Worker encodes
   (`a_bad_request_is_refused_before_the_encoder`).
 - **Memory:** the app decodes the samples from the request's own body (no owned copy) and
   the encoder sanitizes them in place and streams them frame by frame, so the app holds the
@@ -1410,9 +1412,10 @@ Worker ([audio.md](audio.md), Formats). The desktop app compiles the same wrappe
   interleaved copy. Past 1 GiB the page does not ask (`nativeMp3` answers null) and the
   Worker, which takes the channels over, encodes. The trace command decodes its labels the
   same way.
-- **The page's side:** audio-core's `nativeMp3(channels, rate, kbps)` (no app reached: it
-  only builds the call, with `encodeAudio`'s stereo, rate and bitrate) answers the command,
-  the samples and the metadata, or null at a rate MP3 has not, whose resampling stays in the
+- **The page's side:** audio-core's `nativeMp3(channels, rate, kbps, inPlace)` (no app
+  reached: it only builds the call, with `encodeAudio`'s channels, rate and bitrate)
+  answers the command, the samples and the metadata, or null at a rate that MP3 encode
+  does not keep, whose resampling stays in the
   Worker, off the page, and past 1 GiB of samples (`NATIVE_MP3_FRAMES`). The editors run it on the page when `nativeCaps()` has `mp3`
   (`apps/audio/src/encode/save.ts`, `apps/music/src/audio-encode.ts`) through
   `withNativeFallback` (label `mp3`); their Worker is the fallback. The native call cannot be
