@@ -1555,12 +1555,19 @@ policy`, `packages/platform/tests/trusted-sinks.test.ts`; the one file it skips,
       again when its children change, so a new text node is reported too. So Present's
       inlined export pages (a fly-through's runtime from `js/` and its data with the stills
       inline) replace each changed script with a comment and write the script into the
-      serialised page in its place (`packages/artboard/src/export/html/present.ts`). No
+      serialised page in its place (`packages/artboard/src/export/html/present.ts`). The
+      one-file download of several pages (`singleHtmlFile`) does the same: each page's
+      JavaScript (a script with no type, `text/javascript` or `module`) is wrapped in a
+      function of its own and written in place of a comment, as is the theme sync script it
+      adds; any other script (a fly-through's JSON data, or one with a `src`) stays as it
+      is, in place. No
       policy makes script text trusted. Acceptance:
       `no script text is set through a TrustedScript sink`
       (`packages/platform/tests/trusted-sinks.test.ts`),
       `a presented page changes no script element in place, a Trusted Types sink`
-      (`packages/artboard/src/export/html/present.test.ts`); `e2e/web/web-present.spec.ts`
+      (`packages/artboard/src/export/html/present.test.ts`),
+      `a single file of several pages wraps only JavaScript and changes no script element in place`
+      (`packages/artboard/src/export/html/runtime.test.ts`); `e2e/web/web-present.spec.ts`
       (fly-through) in WebKit.
     - _Document data that reaches HTML._ The chart SVG (`chartSvgNow`, pptx-artboard
       `chart-svg.ts`) escapes all text and font names, takes colours only as colour

@@ -3,7 +3,7 @@
 // The exported runtimes run (motion code review, 2026-10-22): a deck and a website page
 // played in jsdom with a stand-in for Web Animations.
 import { createRequire } from 'node:module'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Step, Timeline } from '../../animation/timeline'
 import { deckHtml, pageHtml } from './shells'
 import type { RevealItem } from '../../animation/reveal'
@@ -174,6 +174,75 @@ it("single HTML app links play their destination screen's arrival", () => {
   const page = window.document.querySelectorAll<HTMLElement>('[data-artboard-page]')[1]!
   expect(page.classList.contains('artboard-arrive-shared-axis-y')).toBe(true)
   expect(page.style.getPropertyValue('--arrive-ms')).toBe('420ms')
+  window.close()
+})
+
+it('a single file of several pages wraps only JavaScript and changes no script element in place', () => {
+  const data = { flyThrough: { kind: 'road' }, stills: ['data:image/webp;base64,AA=='] }
+  const files = new Map<string, string | Uint8Array>()
+  for (const [i, name] of ['index.html', 'second.html'].entries())
+    files.set(
+      name,
+      pageHtml({
+        ...HEAD,
+        width: 800,
+        height: 600,
+        mode: 'design',
+        markup:
+          '<button data-scheme-toggle>Theme</button>' +
+          (i
+            ? '<script src="https://example.com/widget.js" async></script>'
+            : // a fly-through's data script and a classic stand-in for its runtime (jsdom runs no modules)
+              `<script type="application/json" data-gladoffice-fly-through>${JSON.stringify(data)}</script>` +
+              `<script>var kind; document.querySelectorAll('[data-gladoffice-fly-through]').forEach(function (s) { kind = JSON.parse(s.textContent).flyThrough.kind; s.parentElement.setAttribute('data-ran', kind) })</script>`),
+        timeline: { auto: [], clicks: [] },
+        policy: 'always',
+      }),
+    )
+  // a script's children set after parsing are a TrustedScript sink (architecture.md, Trusted Types)
+  const parseFromString = DOMParser.prototype.parseFromString
+  const observers: MutationObserver[] = []
+  const parse = vi.spyOn(DOMParser.prototype, 'parseFromString').mockImplementation(function (
+    this: DOMParser,
+    ...args
+  ) {
+    const doc = parseFromString.apply(this, args)
+    const observer = new MutationObserver(() => {})
+    observer.observe(doc, { subtree: true, childList: true, characterData: true })
+    observers.push(observer)
+    return doc
+  })
+  const appended: Node[] = []
+  const append = Element.prototype.append
+  const spied = vi.spyOn(Element.prototype, 'append').mockImplementation(function (
+    this: Element,
+    ...nodes
+  ) {
+    if (this.nodeName === 'SCRIPT') appended.push(this)
+    return append.apply(this, nodes)
+  })
+  const html = singleHtmlFile(files, [...files.keys()])
+  parse.mockRestore()
+  spied.mockRestore()
+  const changed = observers
+    .flatMap((observer) => observer.takeRecords())
+    .filter(
+      (record) =>
+        record.target.nodeName === 'SCRIPT' || record.target.parentNode?.nodeName === 'SCRIPT',
+    )
+  expect(changed).toEqual([])
+  expect(appended).toEqual([])
+  const { window } = run(html)
+  const json = window.document.querySelector('script[type="application/json"]')!
+  expect(JSON.parse(json.textContent!)).toEqual(data)
+  expect(json.parentElement!.getAttribute('data-ran')).toBe('road')
+  // each page's own script still runs in a function of its own
+  expect((window as unknown as { kind?: string }).kind).toBeUndefined()
+  // an outside script keeps its src
+  expect(
+    window.document.querySelector('script[src="https://example.com/widget.js"]')?.textContent,
+  ).toBe('')
+  expect(html).toContain("attributeFilter:['data-theme']")
   window.close()
 })
 
