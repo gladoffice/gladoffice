@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chabrier-villanelle-des-petits-canards",
+  "name": "Villanelle des petits canards",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "Villanelle des petits canards, song for voice and piano",
+  "composer": "Emmanuel Chabrier",
+  "description": "A witty, waddling song for voice and piano about little ducks, playful and light. Good for recitals, children and humorous moments.",
+  "sourceNote": "Villanelle des petits canards, song for voice and piano. Voice, Piano. From OpenScore Lieder; scores/Chabrier,_Emmanuel/_/Villanelle_des_petits_canards/lc5077917.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/chabrier-villanelle-des-petits-canards.gladmusic"
+}

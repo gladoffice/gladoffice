@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Salve Regina in E-flat, for treble, tenor and bass with organ",
+  "composer": "Samuel Webbe",
+  "composerDied": 1816,
+  "publication": "no date on record; composer died 1816",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5754732",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5754732; Salve Regina in D - Samuel Webbe; archive mxl/1/39/QmbQdBd2JyumDok8njMTEkWtVcMKk6ia9zhLRmVZ9LimtP.mxl"
+  },
+  "checks": []
+}

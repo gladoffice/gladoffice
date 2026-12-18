@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schutz-habe-deine-lust-swv311",
+  "name": "Habe deine Lust an dem Herren, SWV 311",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Kleine geistliche Konzerte II, Habe deine Lust an dem Herren, SWV 311, for two sopranos and continuo",
+  "composer": "Heinrich Schütz",
+  "description": "",
+  "sourceNote": "Kleine geistliche Konzerte II, Habe deine Lust an dem Herren, SWV 311, for two sopranos and continuo. Soprano I, Soprano II, Continuo. From PDMX v9 / MuseScore 5763868; Habe deine Lust an dem Herren SWV 311 - Heinrich Schütz; archive mxl/14/57/QmWZtLoGuQWbVPq84TftMoo4MMHrvbzesHb3fwQ8VWvDpK.mxl (public-domain).",
+  "style": "baroque",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schutz-habe-deine-lust-swv311.gladmusic"
+}

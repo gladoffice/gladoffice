@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Regina caeli, antiphon to the Virgin, H. 32, for two high voices and continuo",
+  "composer": "Marc-Antoine Charpentier",
+  "composerDied": 1704,
+  "publication": "no date on record; composer died 1704",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5748922",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5748922; Regina caeli H 32 - Antienne à la Vierge - Marc-Antoine Charpentier; archive mxl/4/54/QmeyYhirCULpUhE5PLAAmY6dPzeodNSKX6HvXeC29dGkm4.mxl"
+  },
+  "checks": []
+}

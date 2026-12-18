@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Voce 'e notte, Neapolitan song for voice and piano",
+  "composer": "Ernesto De Curtis",
+  "composerDied": 1937,
+  "publication": "no date on record; composer died 1937; date-unknown, composer active after 1930",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5244148",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5244148; Voce 'e notte; archive mxl/4/44/QmethdbrSbWgbzY2wBtSqK5Zs7XdeuK1DKrVQ3EBwpbg6v.mxl"
+  },
+  "checks": []
+}

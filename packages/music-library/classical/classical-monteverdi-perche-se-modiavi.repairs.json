@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Perché se m'odiavi, canzonetta for two tenors, bass and continuo (Madrigali e canzonette, Book IX)",
+  "composer": "Claudio Monteverdi",
+  "composerDied": 1643,
+  "publication": "no date on record; composer died 1643",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5748626",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5748626; Perché se m'odiavi - Claudio Monteverdi; archive mxl/10/13/QmScDBaaU7v4NBycmkj79X4c7dk1EaVxhACagaEN8wPzwA.mxl"
+  },
+  "checks": []
+}

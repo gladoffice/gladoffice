@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-berg-op2-1-schlafen",
+  "name": "Vier Lieder, Op. 2, No. 1 Schlafen, schlafen, nichts als schlafen",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Vier Lieder, Op. 2, No. 1 Schlafen, schlafen, nichts als schlafen",
+  "composer": "Alban Berg",
+  "description": "A drowsy, dreamlike song for voice and piano with drifting late-Romantic harmony. Fits recitals, night scenes or a hazy, introspective mood.",
+  "sourceNote": "Vier Lieder, Op. 2, No. 1 Schlafen, schlafen, nichts als schlafen. Voice, Piano. From PDMX v9 / MuseScore 5338046; Schlafen Schlafen Alban Berg; archive mxl/2/13/QmccCJN31u7ZH6YTshoeyCwwP1k7guvdCSg1ap9cxgsmt1.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/berg-op2-1-schlafen.gladmusic"
+}

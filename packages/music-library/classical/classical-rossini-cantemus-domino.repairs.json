@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cantemus Domino, for eight voices with keyboard ad libitum (Péchés de vieillesse)",
+  "composer": "Gioachino Rossini",
+  "composerDied": 1868,
+  "publication": "no date on record; composer died 1868",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5790392",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5790392; Cantemus - Gioachino Rossini; archive mxl/3/27/QmdJFo5rbqhBgv9xz94zU1VB4CXakVzEkNzcgHgFTMwC5Q.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Trois chansons de Charles d'Orléans, L. 92, No. 1 Dieu! qu'il la fait bon regarder!",
+  "composer": "Claude Debussy",
+  "composerDied": 1918,
+  "publication": "no date on record; composer died 1918",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5783791",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5783791; Dieu! qu'il la fait bon regarder! - Claude Debussy; archive mxl/16/2/QmY3XfitKGgyJSo41x6WAG8QuYAoG6NEhVh9CU1af3Nn2R.mxl"
+  },
+  "checks": []
+}

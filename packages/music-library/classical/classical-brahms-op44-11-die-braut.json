@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op44-11-die-braut",
+  "name": "12 Lieder und Romanzen, Op. 44, No. 11 Die Braut",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "12 Lieder und Romanzen, Op. 44, No. 11 Die Braut, for women's choir with piano ad libitum",
+  "composer": "Johannes Brahms",
+  "description": "",
+  "sourceNote": "12 Lieder und Romanzen, Op. 44, No. 11 Die Braut, for women's choir with piano ad libitum. Soprano I, Soprano II, Alto I, Alto II, Piano ad libitum. From PDMX v9 / MuseScore 5750302; Die Braut Op. 44 No. 11 - Johannes Brahms; archive mxl/11/17/QmTeHVosYwoWRk9M5aSeEaHsjcjF9QeTLvg3AGSNVykmz9.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "reflective"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/brahms-op44-11-die-braut.gladmusic"
+}

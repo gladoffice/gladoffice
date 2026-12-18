@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-der-tanz-d826",
+  "name": "Der Tanz, D. 826",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Der Tanz, D. 826, for SATB and piano",
+  "composer": "Franz Schubert",
+  "description": "",
+  "sourceNote": "Der Tanz, D. 826, for SATB and piano. Soprano, Alto, Tenor, Bass, Piano. From PDMX v9 / MuseScore 5786392; Der Tanz - Franz Schubert; archive mxl/15/10/QmXABjdGV5Vfa5vmMihUaKn1Rf9xEJnXzE5aDVTUyFGN7m.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schubert-der-tanz-d826.gladmusic"
+}

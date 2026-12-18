@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bruckner-inveni-david-wab19",
+  "name": "Inveni David, WAB 19",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Inveni David, offertory for male choir (TTBB) and four trombones, WAB 19",
+  "composer": "Anton Bruckner",
+  "description": "A solemn offertory for four-part male choir with four trombones, broad chords answering the voices. Suits sacred services, brass and choir concerts, or a stately backdrop.",
+  "sourceNote": "Inveni David, offertory for male choir (TTBB) and four trombones, WAB 19. Tenor I, Tenor II, Bass I, Bass II, Trombone I, Trombone II, Trombone III, Trombone IV. From PDMX v9 / MuseScore 5760519; Inveni David WAB 19 - Anton Bruckner; archive mxl/1/20/QmbF9H3W232E1QRBgc719oSWdzi8jDJxWWfKpQwxUP1Lm6.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/bruckner-inveni-david-wab19.gladmusic"
+}

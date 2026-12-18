@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Im Freien zu singen, Op. 41, No. 3 Es fiel ein Reif, for mixed choir a cappella",
+  "composer": "Felix Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4558646",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4558646; Es fiel ein Reif; archive mxl/7/7/QmP8ZJzZY8TyvYyXaCwRTTcneaNqBP3TDC8D5KASS1pnot.mxl"
+  },
+  "checks": []
+}

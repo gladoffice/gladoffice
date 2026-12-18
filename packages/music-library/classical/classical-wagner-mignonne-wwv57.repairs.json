@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Mignonne, WWV 57, song for voice and piano",
+  "composer": "Richard Wagner",
+  "composerDied": 1883,
+  "publication": "no date on record; composer died 1883",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5290236",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5290236; Mignonne Richard Wagner; archive mxl/12/57/QmUZLoPGH2qLJSwbybLFuFmxHHPM4piqWwRGLWc9vZb7t1.mxl"
+  },
+  "checks": []
+}

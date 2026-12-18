@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-strozzi-spesso-per-entro-al-petto",
+  "name": "Spesso per entro al petto",
+  "popularity": 4,
+  "verification": "single-source",
+  "work": "Spesso per entro al petto, aria for soprano and continuo",
+  "composer": "Barbara Strozzi",
+  "description": "",
+  "sourceNote": "Spesso per entro al petto, aria for soprano and continuo. Soprano, Midi_7. From PDMX v9 / MuseScore 5772354; Spesso per entro al petto - Barbara Strozzi; archive mxl/14/36/QmWpCdc8Q8QEX5yMUisB7nLyN6Xnoqz6TfqZLZnMgoDme9.mxl (public-domain).",
+  "style": "baroque",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/strozzi-spesso-per-entro-al-petto.gladmusic"
+}

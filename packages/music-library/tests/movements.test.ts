@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, onTestFinished } from 'vitest'
-import { importMusicXml, musicXmlText } from '@gladoffice/music-core'
+import { importMusicXml, musicXmlText, parseMusicFile } from '@gladoffice/music-core'
 import { importBulk, type BulkJob } from '../scripts/classical-bulk'
 import { cutMeasures, movementRanges } from '../scripts/movements'
 
@@ -31,6 +31,28 @@ const twoMovements = work([
   { number: '1', body: tempo(60, 'II. Adagio') + note('D') },
   { number: '2', body: note('E') + final },
 ])
+
+const songJob = (file: string, id: string, extra: Partial<BulkJob>): BulkJob => ({
+  id,
+  name: id,
+  popularity: 10,
+  verification: 'curated',
+  work: 'Song',
+  composer: 'Franz Schubert',
+  composerDied: 1828,
+  publication: 'composer died 1828',
+  description: 'A song.',
+  style: 'romantic',
+  primary: {
+    file,
+    corpus: 'openscore-lieder',
+    url: 'https://github.com/OpenScore/Lieder',
+    license: 'CC0',
+    edition: 'OpenScore Lieder',
+  },
+  checks: [],
+  ...extra,
+})
 
 describe('movements', () => {
   it('a whole-work file is cut into its movements where a final barline is followed by a new numbering or a movement number', () => {
@@ -85,27 +107,8 @@ describe('movements', () => {
       { number: '1', body: tempo(60, 'II.') + note('E') + final },
     ]).replace('<part-list>', '<defaults><lyric-font font-size="10"/></defaults><part-list>')
     writeFileSync(join(dir, 'work.musicxml'), sung)
-    const job = (id: string, extra: Partial<BulkJob>): BulkJob => ({
-      id,
-      name: id,
-      popularity: 10,
-      verification: 'curated',
-      work: 'Song',
-      composer: 'Franz Schubert',
-      composerDied: 1828,
-      publication: 'composer died 1828',
-      description: 'A song.',
-      style: 'romantic',
-      primary: {
-        file: join(dir, 'work.musicxml'),
-        corpus: 'openscore-lieder',
-        url: 'https://github.com/OpenScore/Lieder',
-        license: 'CC0',
-        edition: 'OpenScore Lieder',
-      },
-      checks: [],
-      ...extra,
-    })
+    const job = (id: string, extra: Partial<BulkJob>) =>
+      songJob(join(dir, 'work.musicxml'), id, extra)
     const root = join(dir, 'pkg')
     const result = await importBulk(
       [
@@ -133,5 +136,43 @@ describe('movements', () => {
       readFileSync(join(root, 'classical', 'classical-x-words.repairs.json'), 'utf8'),
     )
     expect(record.withoutWords).toBe('poet died after 1955')
+  })
+  it('bulk import keeps a sung part on the choir when it leaves out the words', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sung-'))
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
+    // a source's voice part on a clarinet's program: the importer plays it as a voice by its name and words
+    const song = work([
+      {
+        number: '1',
+        body:
+          attributes(0, 4) +
+          note('C', '<lyric number="1"><syllabic>single</syllabic><text>Herz</text></lyric>') +
+          final,
+      },
+    ]).replace(
+      '<part-name>Violin I</part-name>',
+      '<part-name>Singstimme</part-name><score-instrument id="P1-I1"><instrument-name>Clarinet in B♭</instrument-name></score-instrument><midi-instrument id="P1-I1"><midi-program>72</midi-program></midi-instrument>',
+    )
+    writeFileSync(join(dir, 'song.musicxml'), song)
+    const root = join(dir, 'pkg')
+    const result = await importBulk(
+      [songJob(join(dir, 'song.musicxml'), 'classical-x-sung', { withoutWords: 'no poet named' })],
+      join(dir, 'source'),
+      root,
+      '2026-12-18',
+      'bulk11',
+    )
+    expect(result.held).toEqual([])
+    const pack = await musicXmlText(
+      new Uint8Array(readFileSync(join(root, 'library', 'scores', 'classical-x-sung.mxl'))),
+    )
+    expect(pack).not.toMatch(/<lyric[\s>]/)
+    expect(pack).toContain('<instrument-sound>voice.vocals</instrument-sound>')
+    expect(pack).toContain('part P1 marked as a voice')
+    expect((await importMusicXml(pack)).doc.tracks[0]!.instrument.preset).toBe('choir')
+    const piece = parseMusicFile(
+      readFileSync(join(dir, 'source', 'bulk11', 'x-sung.gladmusic'), 'utf8'),
+    )
+    expect(piece.tracks[0]!.instrument.preset).toBe('choir')
   })
 })

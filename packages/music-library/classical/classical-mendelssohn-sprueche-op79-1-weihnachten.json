@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-sprueche-op79-1-weihnachten",
+  "name": "Sechs Sprüche, Op. 79, No. 1 Weihnachten",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Sechs Sprüche, Op. 79, No. 1 Weihnachten, MWV B 42, for eight-part double choir",
+  "composer": "Felix Mendelssohn",
+  "description": "",
+  "sourceNote": "Sechs Sprüche, Op. 79, No. 1 Weihnachten, MWV B 42, for eight-part double choir. Soprano I, Soprano II, Alto I, Alto II, Tenor I, Tenor II, Bass I, Bass II. From PDMX v9 / MuseScore 5745474; Weihnachten MWV B 42 (Op. 79 No. 1) - Felix Mendelssohn; archive mxl/14/46/QmWuGYvUnpMYWFYAD9Hq5BxQARmDzfz6f6CbUJV13PYgaL.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/mendelssohn-sprueche-op79-1-weihnachten.gladmusic"
+}

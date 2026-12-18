@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cantata Was mein Gott will, das g'scheh allzeit, BWV 111, II Aria (bass)",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "published": 1725,
+  "publication": "dated 1725 (Wikidata); composer died 1750",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/2573606",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 2573606; BWV111_02; archive mxl/3/41/QmdRQJr27b16AQyR2aBCFgzATDWYGWeYe9Ev4aAujiCKYc.mxl"
+  },
+  "checks": []
+}

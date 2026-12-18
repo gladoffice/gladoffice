@@ -12,7 +12,9 @@ const PRESET_NAMES = Object.keys(PRESETS).sort((a, b) => b.length - a.length)
  * Bassi), or they are Renaissance part names, plurals and spellings a choir score uses
  */
 const SUNG =
-  /\b(bass[eio]?|basses|alt|altus|bassus|cantus|superius|discantus|quintus|sextus|mezzosoprano|sopranos|altos|tenors|voices|voce|voz|ch(oe|œ)ur|singstimme|gesang)\b/
+  /\b(bass[eio]?|basses|bas|baryton|alt|altus|bassus|cantus|superius|discantus|quintus|sextus|mezzosoprano|sopranos|altos|tenors|countertenor|treble|voices|voce|voz|veu|chant|ch(oe|œ)ur|singstimme|gesang)\b/
+/** a choir score's voice letters as the whole part name: "S", "A.", "T1", "T B", "B II" */
+const LETTERS = /^([satb]\.? ?)+([0-9]|i{1,3})?\.?$/
 /**
  * instrument names our preset names miss; continuo parts carry text cues, and "Organo,
  * Violoncello e Basso" is not sung
@@ -28,7 +30,8 @@ const namedPreset = (words: string, skip: string[] = []) =>
 /** Words under a voice's name in a part whose name names no instrument are sung. */
 function sungPart(definition: Xml | undefined, instrument: string, measures: Xml[]): boolean {
   const part = plainName(value(definition, 'part-name'))
-  if (![part, plainName(instrument)].some((n) => VOICE.test(n) || SUNG.test(n))) return false
+  const named = [part, plainName(instrument)].some((n) => VOICE.test(n) || SUNG.test(n))
+  if (!named && !LETTERS.test(part.trim())) return false
   // "bass" and "choir" are our presets too, and name voices here
   if (namedPreset(part, ['bass', 'choir']) || NOT_SUNG.test(part)) return false
   // figured bass is often typed as lyrics ("6", "#", "b7"): a word has two letters together

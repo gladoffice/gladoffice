@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-faure-op58-3-green",
+  "name": "Cinq mélodies « de Venise », Op. 58, No. 3 Green",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Cinq mélodies « de Venise », Op. 58, No. 3 Green",
+  "composer": "Gabriel Fauré",
+  "description": "A tender French song for voice and piano, the vocal line floating over restless piano figures. Fits recitals, quiet evenings or a reflective scene.",
+  "sourceNote": "Cinq mélodies « de Venise », Op. 58, No. 3 Green. Voix, Piano. From PDMX v9 / MuseScore 5605388; Fauré Gabriel - Green - Cinq Mélodies Op. 58 No. 3; archive mxl/14/7/QmW8RqBSAujvMZDLnMDXMTwNcd1AA9aCTfSry8fGdBnRnv.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/faure-op58-3-green.gladmusic"
+}

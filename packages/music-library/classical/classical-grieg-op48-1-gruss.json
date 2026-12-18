@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grieg-op48-1-gruss",
+  "name": "Sechs Lieder, Op. 48, No. 1 Gruss",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Sechs Lieder, Op. 48, No. 1 Gruss (Hilsen)",
+  "composer": "Edvard Grieg",
+  "description": "A light, springlike art song for voice and piano with a ringing, cheerful accompaniment. Good for recitals or a bright interlude.",
+  "sourceNote": "Sechs Lieder, Op. 48, No. 1 Gruss (Hilsen). Voice, Piano. From PDMX v9 / MuseScore 5652438; Hilsen (Gruss) Edward Grieg; archive mxl/14/44/QmWtnyRT1uvZNCVzvHyBHvjfoPWXDzj6AF5JHRY6BRzJX2.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/grieg-op48-1-gruss.gladmusic"
+}

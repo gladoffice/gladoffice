@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Kleine geistliche Konzerte II, Habe deine Lust an dem Herren, SWV 311, for two sopranos and continuo",
+  "composer": "Heinrich Schütz",
+  "composerDied": 1672,
+  "publication": "no date on record; composer died 1672",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5763868",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5763868; Habe deine Lust an dem Herren SWV 311 - Heinrich Schütz; archive mxl/14/57/QmWZtLoGuQWbVPq84TftMoo4MMHrvbzesHb3fwQ8VWvDpK.mxl"
+  },
+  "checks": []
+}

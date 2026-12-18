@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-op17-3-zum-rundetanz-d983b",
+  "name": "Vier Gesänge, Op. 17, No. 3 Zum Rundetanz, D. 983B",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "Vier Gesänge für Männerchor, Op. 17, No. 3 Zum Rundetanz, D. 983B",
+  "composer": "Franz Schubert",
+  "description": "",
+  "sourceNote": "Vier Gesänge für Männerchor, Op. 17, No. 3 Zum Rundetanz, D. 983B. Tenor I, Tenor II, Bass I, Bass II. From PDMX v9 / MuseScore 5771318; Zum Rundetanz Op. 17 No. 3 - Franz Schubert; archive mxl/2/24/QmcHqq8s34ZSTKd4TE94dZeusgNmF5nA3tKyc8UMnfCsxQ.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schubert-op17-3-zum-rundetanz-d983b.gladmusic"
+}

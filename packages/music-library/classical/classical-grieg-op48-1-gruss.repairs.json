@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Sechs Lieder, Op. 48, No. 1 Gruss (Hilsen)",
+  "composer": "Edvard Grieg",
+  "composerDied": 1907,
+  "publication": "no date on record; composer died 1907",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5652438",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5652438; Hilsen (Gruss) Edward Grieg; archive mxl/14/44/QmWtnyRT1uvZNCVzvHyBHvjfoPWXDzj6AF5JHRY6BRzJX2.mxl"
+  },
+  "checks": []
+}

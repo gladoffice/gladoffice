@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Three Latin Motets, Op. 38, No. 3 Beati quorum via, for six-part choir a cappella",
+  "composer": "Charles Villiers Stanford",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5754638",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5754638; Beati quorum via Op. 38 No. 3 - Charles Villiers Stanford; archive mxl/0/11/Qmabqs5vFJXGJ48HrLPpAS4skT4FkGEmRWba6ZhQmeqXtz.mxl"
+  },
+  "checks": []
+}

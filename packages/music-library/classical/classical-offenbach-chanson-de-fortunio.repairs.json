@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Chanson de Fortunio, song for voice and piano",
+  "composer": "Jacques Offenbach",
+  "composerDied": 1880,
+  "published": 1850,
+  "publication": "dated 1850 (Wikidata); composer died 1880",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5352649",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5352649; Chanson de Fortunio Jacques Offenbach; archive mxl/13/0/QmV1xU212mHrVNHxr3oWEr1MwsExXWcrDbDRDwCE61XGJx.mxl"
+  },
+  "checks": []
+}

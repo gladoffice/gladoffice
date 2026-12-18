@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Der Tanz, D. 826, for SATB and piano",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5786392",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5786392; Der Tanz - Franz Schubert; archive mxl/15/10/QmXABjdGV5Vfa5vmMihUaKn1Rf9xEJnXzE5aDVTUyFGN7m.mxl"
+  },
+  "checks": []
+}

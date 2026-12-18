@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "There Is a Green Hill Far Away, sacred song for voice and piano",
+  "composer": "Charles Gounod",
+  "composerDied": 1893,
+  "publication": "no date on record; composer died 1893",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5872304",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5872304; There is a green hill far away; archive mxl/0/18/QmaEnC1UhR2yRW64bEbwtHM61HvY1kCXej4R73G52tJGpH.mxl"
+  },
+  "checks": []
+}

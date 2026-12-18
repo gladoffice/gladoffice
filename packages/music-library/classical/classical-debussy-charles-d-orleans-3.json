@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-charles-d-orleans-3",
+  "name": "Trois chansons de Charles d'Orléans, No. 3 Yver, vous n'estes qu'un villain",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Trois chansons de Charles d'Orléans, L. 92, No. 3 Yver, vous n'estes qu'un villain",
+  "composer": "Claude Debussy",
+  "description": "A brisk, biting chanson for four-part mixed choir a cappella, scolding winter with sharp rhythms. Good for a lively choir concert.",
+  "sourceNote": "Trois chansons de Charles d'Orléans, L. 92, No. 3 Yver, vous n'estes qu'un villain. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 5783335; Yver vous n'estes qu'un villain - Claude Debussy; archive mxl/7/31/QmPm9ekjdGzs4aX5r5enAkJGfBFZa5be3R5kGkmjjvzgiZ.mxl (public-domain).",
+  "style": "early-20th-century",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/debussy-charles-d-orleans-3.gladmusic"
+}

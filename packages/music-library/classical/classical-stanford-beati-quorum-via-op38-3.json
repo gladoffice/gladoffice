@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-beati-quorum-via-op38-3",
+  "name": "Beati quorum via, Op. 38 No. 3",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Three Latin Motets, Op. 38, No. 3 Beati quorum via, for six-part choir a cappella",
+  "composer": "Charles Villiers Stanford",
+  "description": "",
+  "sourceNote": "Three Latin Motets, Op. 38, No. 3 Beati quorum via, for six-part choir a cappella. S., A., T., B.. From PDMX v9 / MuseScore 5754638; Beati quorum via Op. 38 No. 3 - Charles Villiers Stanford; archive mxl/0/11/Qmabqs5vFJXGJ48HrLPpAS4skT4FkGEmRWba6ZhQmeqXtz.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/stanford-beati-quorum-via-op38-3.gladmusic"
+}

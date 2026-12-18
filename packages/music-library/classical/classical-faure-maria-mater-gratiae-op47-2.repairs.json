@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Maria, Mater gratiae, Op. 47 No. 2, for two voices and organ",
+  "composer": "Gabriel Fauré",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5786302",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5786302; Maria Mater gratiae - Gabriel Fauré; archive mxl/13/42/QmVsDqqTwFpreMxVmX54VEHtF6r8zbLRy5URuuqXMqMoWg.mxl"
+  },
+  "checks": []
+}

@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-wagner-mignonne-wwv57",
+  "name": "Mignonne, WWV 57",
+  "popularity": 4,
+  "verification": "single-source",
+  "work": "Mignonne, WWV 57, song for voice and piano",
+  "composer": "Richard Wagner",
+  "description": "",
+  "sourceNote": "Mignonne, WWV 57, song for voice and piano. Voice, Piano. From PDMX v9 / MuseScore 5290236; Mignonne Richard Wagner; archive mxl/12/57/QmUZLoPGH2qLJSwbybLFuFmxHHPM4piqWwRGLWc9vZb7t1.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/wagner-mignonne-wwv57.gladmusic"
+}

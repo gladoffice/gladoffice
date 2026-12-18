@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bruckner-os-justi-wab30",
+  "name": "Os justi, WAB 30",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Os justi, gradual for unaccompanied mixed choir, WAB 30",
+  "composer": "Anton Bruckner",
+  "description": "A serene a cappella gradual for four-part mixed choir in a pure, modal style. Suits sacred services, choir concerts and contemplative moments.",
+  "sourceNote": "Os justi, gradual for unaccompanied mixed choir, WAB 30. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 5809033; Os justi meditabitur WAB 30 - Anton Bruckner; archive mxl/9/0/QmR1qTwHaZYdASqnEvNUpuiMGpRGjNMn5BRrSivj1bsZHx.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/bruckner-os-justi-wab30.gladmusic"
+}

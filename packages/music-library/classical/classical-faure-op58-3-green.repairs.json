@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cinq mélodies « de Venise », Op. 58, No. 3 Green",
+  "composer": "Gabriel Fauré",
+  "composerDied": 1924,
+  "publication": "no date on record; composer died 1924",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5605388",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5605388; Fauré Gabriel - Green - Cinq Mélodies Op. 58 No. 3; archive mxl/14/7/QmW8RqBSAujvMZDLnMDXMTwNcd1AA9aCTfSry8fGdBnRnv.mxl"
+  },
+  "checks": []
+}

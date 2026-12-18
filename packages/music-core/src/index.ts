@@ -94,7 +94,7 @@ export {
   value as xmlValue,
   type Xml,
 } from './interchange/musicxml-xml'
-export { restoreInstrument, type Keyboard } from './interchange/musicxml-restore'
+export { markSungParts, restoreInstrument, type Keyboard } from './interchange/musicxml-restore'
 export { importMidi, exportMidi } from './interchange/midi'
 export { importAbc, exportAbc, abcTunes, type AbcImportOptions } from './interchange/abc'
 export type { ImportOptions, ImportResult, InterchangeNote } from './interchange/report'

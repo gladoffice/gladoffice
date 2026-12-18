@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Gypsy Songs, Op. 55, No. 3 (Rings ist der Wald so stumm und still), for voice and piano",
+  "composer": "Antonín Dvořák",
+  "composerDied": 1904,
+  "publication": "no date on record; composer died 1904",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5361722",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5361722; Silent and lone the woods A. Dvorak; archive mxl/13/6/QmV74oKUV8yqCHUUKXFu751QjTMoePUh9hwrbTBKxwZW9M.mxl"
+  },
+  "checks": []
+}

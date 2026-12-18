@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cantata Der Herr ist mein getreuer Hirt, BWV 112, IV Duet (soprano, tenor)",
+  "composer": "Johann Sebastian Bach",
+  "composerDied": 1750,
+  "published": 1731,
+  "publication": "dated 1731 (Wikidata); composer died 1750",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/6196770",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 6196770; BWV112/4. Aria Duet (ST); archive mxl/9/7/QmR8dBAecejU6kLQ4y5Dr94LpHGFqizWtf1SncAaKPZ8pe.mxl"
+  },
+  "checks": []
+}

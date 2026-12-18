@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gounod-green-hill-far-away",
+  "name": "There Is a Green Hill Far Away",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "There Is a Green Hill Far Away, sacred song for voice and piano",
+  "composer": "Charles Gounod",
+  "description": "",
+  "sourceNote": "There Is a Green Hill Far Away, sacred song for voice and piano. Voice, Piano. From PDMX v9 / MuseScore 5872304; There is a green hill far away; archive mxl/0/18/QmaEnC1UhR2yRW64bEbwtHM61HvY1kCXej4R73G52tJGpH.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/gounod-green-hill-far-away.gladmusic"
+}

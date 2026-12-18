@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-boyce-alleluia-round",
+  "name": "Alleluia (Round)",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Alleluia, canon for four voices",
+  "composer": "William Boyce",
+  "description": "A four-voice round on the single word Alleluia, the entries piling up into a joyful sound. Good for choirs, warm-ups and festive services.",
+  "sourceNote": "Alleluia, canon for four voices. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 5790782; Alleluia - William Boyce; archive mxl/8/29/QmQKp1SybQeUjZomnVcJfzrW8n9Z3bqV9txmUfQ7TpcDmf.mxl (public-domain).",
+  "style": "baroque",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/boyce-alleluia-round.gladmusic"
+}

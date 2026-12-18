@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op44-9-am-wildbach-die-weiden",
+  "name": "12 Lieder und Romanzen, Op. 44, No. 9 Am Wildbach die Weiden",
+  "popularity": 4,
+  "verification": "single-source",
+  "work": "12 Lieder und Romanzen, Op. 44, No. 9 Am Wildbach die Weiden, for women's choir with piano ad libitum",
+  "composer": "Johannes Brahms",
+  "description": "",
+  "sourceNote": "12 Lieder und Romanzen, Op. 44, No. 9 Am Wildbach die Weiden, for women's choir with piano ad libitum. Soprano I, Soprano II, Alto I, Alto II, Piano ad libitum. From PDMX v9 / MuseScore 5768843; Am Wildbach die Weiden Op. 44 No. 9 - Johannes Brahms; archive mxl/16/40/QmYr5uXKTTxhsW6gsxi8STRL63mxMsD2BkPNdgkcCg6vzV.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/brahms-op44-9-am-wildbach-die-weiden.gladmusic"
+}

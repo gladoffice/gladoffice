@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Drei Gedichte von Emanuel Geibel, Op. 29, No. 3 Zigeunerleben, for SATB and piano",
+  "composer": "Robert Schumann",
+  "composerDied": 1856,
+  "publication": "no date on record; composer died 1856",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5752230",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5752230; Zigeunerleben Op. 29 No. 3 - Robert Schumann; archive mxl/11/5/QmT6V3GzhMPq6v9KbugnmueUtEoWanZiLf4kdypMzQjBpV.mxl"
+  },
+  "checks": []
+}

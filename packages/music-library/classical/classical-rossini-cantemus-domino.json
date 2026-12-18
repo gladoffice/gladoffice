@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-rossini-cantemus-domino",
+  "name": "Cantemus Domino",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "Cantemus Domino, for eight voices with keyboard ad libitum (Péchés de vieillesse)",
+  "composer": "Gioachino Rossini",
+  "description": "",
+  "sourceNote": "Cantemus Domino, for eight voices with keyboard ad libitum (Péchés de vieillesse). Soprano, Alto, Tenor, Bass, Organ. From PDMX v9 / MuseScore 5790392; Cantemus - Gioachino Rossini; archive mxl/3/27/QmdJFo5rbqhBgv9xz94zU1VB4CXakVzEkNzcgHgFTMwC5Q.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "reflective"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/rossini-cantemus-domino.gladmusic"
+}

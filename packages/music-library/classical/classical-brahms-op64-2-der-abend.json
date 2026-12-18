@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op64-2-der-abend",
+  "name": "3 Quartette, Op. 64, No. 2 Der Abend",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "3 Quartette, Op. 64, No. 2 Der Abend, for vocal quartet and piano",
+  "composer": "Johannes Brahms",
+  "description": "A lyrical evening piece for four voices and piano, flowing and gently glowing. Suits a chamber concert or a quiet evening mood.",
+  "sourceNote": "3 Quartette, Op. 64, No. 2 Der Abend, for vocal quartet and piano. Soprano, Alto, Tenor, Bass, Piano. From PDMX v9 / MuseScore 5752394; Der Abend Op. 64 No. 2 - Johannes Brahms; archive mxl/16/51/QmYWBFVYKfZYx9CbBEcJ3VtZt6oNKBaE7LTBjQqtc5t2pv.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "reflective"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/brahms-op64-2-der-abend.gladmusic"
+}

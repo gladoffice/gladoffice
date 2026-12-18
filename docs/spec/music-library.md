@@ -841,7 +841,12 @@ earlier (Wikidata, the namesake of the song's era); a song whose poet died later
 found, has no death date, or is anonymous or traditional (a text that may be a recent
 translation) is taken without its words: the job's `withoutWords` names why, the source's
 `<lyric>` elements are left out before the import, so neither the library piece nor its pack
-file has them, and the record and the pack's `encoding-description` say so.
+file has them, and the record and the pack's `encoding-description` say so. A part the importer
+plays on the choir for its voice's name and words (music/interchange.md, MusicXML import) is
+marked as a voice first (`<instrument-sound>voice.vocals</instrument-sound>`), so without its
+words it still plays and downloads as a voice, and the `encoding-description` names the parts so
+marked (2026-12-18, bulk11; `bulk import keeps a sung part on the choir when it leaves out the
+words`).
 
 **Held rows, second pass** (coordinator, 2026-12-12). The OpenScore songs and quartet
 movements bulk7 held for open hairpins and slurs, cue notes, dangling grace notes and "al
@@ -951,12 +956,12 @@ export of the `.gladmusic`:
   every bar of every track, note for note (`every classical score file imports to the notes of
 its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric versions are the
   library's). The pack build imports every file before it lists it; the test checks every
-  file against its pin and imports every tenth again (all 1,926 take longer than a test runs).
+  file against its pin and imports every tenth again (all 2,011 take longer than a test runs).
 - **Outside git.** The `.mxl` files and the README are a packed group, `music-scores`
   (`packages/music-library/library/scores/`; architecture.md, Large files outside git),
-  optional until its pack is published (pinned 2026-12-15 as `assets-20261215scores2`, the
-  whole group in one pack after the near pairs, replacing `assets-20261215scores`, which was
-  never uploaded; the
+  optional until its pack is published (pinned 2026-12-18 as `assets-20261218scores3`, the
+  whole group in one pack after bulk11, replacing `assets-20261215scores2` and
+  `assets-20261215scores`, neither of them uploaded; the
   scripts write the day of the run as the identification date, so a rebuild on another day
   either sets each file's date back to its pinned bytes' date, as the 2026-12-15 rebuild did,
   or changes its pins):

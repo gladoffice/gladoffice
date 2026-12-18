@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-bwv117-6",
+  "name": "Sei Lob und Ehr dem höchsten Gut, BWV 117, VI Aria: Wenn Trost und Hülf ermangeln muss",
+  "popularity": 4,
+  "verification": "single-source",
+  "work": "Cantata Sei Lob und Ehr dem höchsten Gut, BWV 117, VI Aria (bass)",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bass aria with solo violin and continuo, its lines trusting and steady. Suits sacred concerts or calm background listening.",
+  "sourceNote": "Cantata Sei Lob und Ehr dem höchsten Gut, BWV 117, VI Aria (bass). Violin, Bas, B.c. (Org), B.c., B.c. (Cont). From PDMX v9 / MuseScore 2573841; BWV117_06; archive mxl/5/45/QmfT7PXYH2mHR6cxGNx6uPSg6HGw14tZexMwqpMmBDf49Z.mxl (public-domain).",
+  "style": "baroque",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/bach-bwv117-6.gladmusic"
+}

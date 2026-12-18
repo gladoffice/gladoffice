@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-albeniz-seis-baladas-1-barcarola",
+  "name": "Seis baladas, No. 1 Barcarola",
+  "popularity": 3,
+  "verification": "single-source",
+  "work": "Seis baladas, No. 1 Barcarola, for voice and piano",
+  "composer": "Isaac Albéniz",
+  "description": "",
+  "sourceNote": "Seis baladas, No. 1 Barcarola, for voice and piano. Voice, Piano. From PDMX v9 / MuseScore 5339965; Barcarola. Isaac Albeniz; archive mxl/3/42/QmdsMJ8jNfG8yopEP5FEZKacT7LCu1wP8wiThJcDN1ygcm.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/albeniz-seis-baladas-1-barcarola.gladmusic"
+}

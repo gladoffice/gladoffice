@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-sprueche-op79-5-im-advent",
+  "name": "Sechs Sprüche, Op. 79, No. 5 Im Advent",
+  "popularity": 12,
+  "verification": "single-source",
+  "work": "Sechs Sprüche, Op. 79, No. 5 Im Advent, MWV B 54, for eight-part double choir",
+  "composer": "Felix Mendelssohn",
+  "description": "",
+  "sourceNote": "Sechs Sprüche, Op. 79, No. 5 Im Advent, MWV B 54, for eight-part double choir. Soprano I, Soprano II, Alto I, Alto II, Tenor I, Tenor II, Bass I, Bass II. From PDMX v9 / MuseScore 5767334; Im Advent MWV B 54 (Op. 79 No. 5) - Felix Mendelssohn; archive mxl/0/34/QmaNy8eX2Wtw4frGGcYfmB4mJ4DuThreTWTxTfrTrHnoHa.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "reflective"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/mendelssohn-sprueche-op79-5-im-advent.gladmusic"
+}

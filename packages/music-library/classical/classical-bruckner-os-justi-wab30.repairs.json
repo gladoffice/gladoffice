@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Os justi, gradual for unaccompanied mixed choir, WAB 30",
+  "composer": "Anton Bruckner",
+  "composerDied": 1896,
+  "published": 1879,
+  "publication": "dated 1879 (Wikidata); composer died 1896",
+  "withoutWords": "anonymous or traditional",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5809033",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5809033; Os justi meditabitur WAB 30 - Anton Bruckner; archive mxl/9/0/QmR1qTwHaZYdASqnEvNUpuiMGpRGjNMn5BRrSivj1bsZHx.mxl"
+  },
+  "checks": []
+}

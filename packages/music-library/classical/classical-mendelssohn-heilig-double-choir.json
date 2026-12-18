@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-heilig-double-choir",
+  "name": "Heilig, for double choir",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Heilig (Sanctus), for eight-part double choir a cappella",
+  "composer": "Felix Mendelssohn",
+  "description": "",
+  "sourceNote": "Heilig (Sanctus), for eight-part double choir a cappella. Soprano, Alto, Tenor, Bass. From PDMX v9 / MuseScore 5790270; Heilig - Felix Mendelssohn; archive mxl/15/14/QmXCGrZZMkEikDoHum6Du3LWCyKPzugNa2n8xz5rLZWPD1.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/mendelssohn-heilig-double-choir.gladmusic"
+}

@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-op55-2-zahnweh",
+  "name": "5 Lieder, Op. 55, No. 2 Zahnweh",
+  "popularity": 4,
+  "verification": "single-source",
+  "work": "5 Lieder for mixed choir (Burns), Op. 55, No. 2 Zahnweh",
+  "composer": "Robert Schumann",
+  "description": "",
+  "sourceNote": "5 Lieder for mixed choir (Burns), Op. 55, No. 2 Zahnweh. S, A, T, B. From PDMX v9 / MuseScore 5760088; Zahnweh Op. 55 No. 2; archive mxl/7/14/QmPCnac7nFMQeVUuzAEnEkne1eZUc5DmHQNDLXDi2ZEuYj.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schumann-op55-2-zahnweh.gladmusic"
+}

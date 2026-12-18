@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schone-mullerin-1-das-wandern",
+  "name": "Die schöne Müllerin, D. 795, No. 1 Das Wandern",
+  "popularity": 45,
+  "verification": "curated",
+  "work": "Die schöne Müllerin, D. 795, No. 1 Das Wandern",
+  "composer": "Franz Schubert",
+  "description": "A cheerful strophic song for voice and piano, the piano turning like a mill wheel under a striding tune. Good for study or a bright, walking mood.",
+  "sourceNote": "Die schöne Müllerin, D. 795, No. 1 Das Wandern. Singstimme, Pianoforte. From OpenScore Lieder; scores/Schubert,_Franz/Die_schöne_Müllerin,_D.795/01_Das_Wandern/lc5004731.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schubert-schone-mullerin-1-das-wandern.gladmusic"
+}

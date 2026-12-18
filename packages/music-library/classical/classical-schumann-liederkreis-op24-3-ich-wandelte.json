@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-liederkreis-op24-3-ich-wandelte",
+  "name": "Liederkreis, Op. 24, No. 3 Ich wandelte unter den Bäumen",
+  "popularity": 18,
+  "verification": "single-source",
+  "work": "Liederkreis, Op. 24, No. 3 Ich wandelte unter den Bäumen",
+  "composer": "Robert Schumann",
+  "description": "A quiet, wistful art song for voice and piano, walking under trees that seem to whisper. Good for recital study or a reflective listen.",
+  "sourceNote": "Liederkreis, Op. 24, No. 3 Ich wandelte unter den Bäumen. Stimme Voice, Piano. From PDMX v9 / MuseScore 5691504; Ich wandelte unter den Baümen Robert Schumann; archive mxl/2/51/QmcWnNs7vXc9yvMT44aDqxLbohhJ1H1rw3dgZjEuAKG7Jw.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schumann-liederkreis-op24-3-ich-wandelte.gladmusic"
+}

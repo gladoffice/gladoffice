@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schafers-klagelied-d121",
+  "name": "Schäfers Klagelied, D. 121",
+  "popularity": 15,
+  "verification": "single-source",
+  "work": "Schäfers Klagelied, D. 121",
+  "composer": "Franz Schubert",
+  "description": "A melancholy art song for voice and piano, a shepherd's lament in gently rocking lines. Good for recitals or reflective listening.",
+  "sourceNote": "Schäfers Klagelied, D. 121. Voice, Piano. From PDMX v9 / MuseScore 5701668; Schäfers Klagelied D 121 (1814); archive mxl/6/49/QmNVo9kbBeiZbGQ4fRUQs4VycRAp4paCvSgMVWfPvf4sP1.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schubert-schafers-klagelied-d121.gladmusic"
+}

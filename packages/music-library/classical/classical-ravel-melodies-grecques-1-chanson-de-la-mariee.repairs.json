@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cinq mélodies populaires grecques, No. 1 Le réveil de la mariée (Chanson de la mariée)",
+  "composer": "Maurice Ravel",
+  "composerDied": 1937,
+  "publication": "no date on record; composer died 1937; date-unknown, composer active after 1930",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5440110",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5440110; Maurice Ravel - Chanson de la mariée; archive mxl/10/50/QmSwTpv4XzS5omR4xycpyhuYcGtksHQAnFkuGxox1QdpB5.mxl"
+  },
+  "checks": []
+}

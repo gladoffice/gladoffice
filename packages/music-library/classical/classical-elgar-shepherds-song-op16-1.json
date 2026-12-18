@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-elgar-shepherds-song-op16-1",
+  "name": "The Shepherd's Song, Op. 16 No. 1",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "The Shepherd's Song, Op. 16 No. 1, for voice and piano",
+  "composer": "Edward Elgar",
+  "description": "A lyrical English song for voice and piano with a flowing pastoral accompaniment. Suits recitals, countryside scenes and gentle background.",
+  "sourceNote": "The Shepherd's Song, Op. 16 No. 1, for voice and piano. Voice, Piano. From PDMX v9 / MuseScore 5227560; The shepherd's Song Edward Elgar; archive mxl/15/40/QmXrYyGNCuXvkHYVkoVja6FCp6antHLKduZGZKeTWqVxZX.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/elgar-shepherds-song-op16-1.gladmusic"
+}

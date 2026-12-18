@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Wenn ich mir in stiller Seele, song for voice and piano",
+  "composer": "Fanny Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5283852",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5283852; Wenn ich mir in stiller Seele; archive mxl/14/52/QmWxmHvV7EeiRWuSf2W6W5Heo982EcVahQ3G31BzNp3Rn4.mxl"
+  },
+  "checks": []
+}

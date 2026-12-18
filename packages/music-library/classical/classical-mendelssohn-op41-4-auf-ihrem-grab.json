@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-op41-4-auf-ihrem-grab",
+  "name": "Sechs Lieder im Freien zu singen, Op. 41, No. 4 Auf ihrem Grab",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Sechs Lieder im Freien zu singen, Op. 41, No. 4 Auf ihrem Grab, for SATB a cappella",
+  "composer": "Felix Mendelssohn",
+  "description": "",
+  "sourceNote": "Sechs Lieder im Freien zu singen, Op. 41, No. 4 Auf ihrem Grab, for SATB a cappella. Sopran, Alt, Tenor, Bass. From PDMX v9 / MuseScore 4558626; Auf ihrem Grab; archive mxl/10/28/QmSkntKqUpKfjwXzpqtgW2jpjGBzX4tQSdfYcYBR3wtbBW.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/mendelssohn-op41-4-auf-ihrem-grab.gladmusic"
+}

@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Trois chansons de Charles d'Orléans, L. 92, No. 3 Yver, vous n'estes qu'un villain",
+  "composer": "Claude Debussy",
+  "composerDied": 1918,
+  "publication": "no date on record; composer died 1918",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5783335",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5783335; Yver vous n'estes qu'un villain - Claude Debussy; archive mxl/7/31/QmPm9ekjdGzs4aX5r5enAkJGfBFZa5be3R5kGkmjjvzgiZ.mxl"
+  },
+  "checks": []
+}

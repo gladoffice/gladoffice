@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "12 Lieder und Romanzen, Op. 44, No. 9 Am Wildbach die Weiden, for women's choir with piano ad libitum",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5768843",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5768843; Am Wildbach die Weiden Op. 44 No. 9 - Johannes Brahms; archive mxl/16/40/QmYr5uXKTTxhsW6gsxi8STRL63mxMsD2BkPNdgkcCg6vzV.mxl"
+  },
+  "checks": []
+}

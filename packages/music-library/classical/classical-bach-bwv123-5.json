@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-bwv123-5",
+  "name": "Liebster Immanuel, Herzog der Frommen, BWV 123, V Aria: Laß, o Welt, mich aus Verachtung",
+  "popularity": 6,
+  "verification": "single-source",
+  "work": "Cantata Liebster Immanuel, Herzog der Frommen, BWV 123, V Aria (bass): Laß, o Welt, mich aus Verachtung",
+  "composer": "Johann Sebastian Bach",
+  "description": "A bass aria with solo flute and continuo, its sombre opening giving way to a firmer resolve. Suits sacred concerts or reflective listening.",
+  "sourceNote": "Cantata Liebster Immanuel, Herzog der Frommen, BWV 123, V Aria (bass): Laß, o Welt, mich aus Verachtung. Flétna, Baryton, Varhany, B.c. (Org), Kontrabas, B.c. (Vc), Kontrabas, B.c. (Cont). From PDMX v9 / MuseScore 2573881; BWV123_05; archive mxl/8/8/QmQ9aZeTpbDjqfV1QsmgL5M6xk81Zuvcmuf37izJJWabMp.mxl (public-domain).",
+  "style": "baroque",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/bach-bwv123-5.gladmusic"
+}

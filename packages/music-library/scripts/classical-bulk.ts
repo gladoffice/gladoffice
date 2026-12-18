@@ -21,6 +21,7 @@ import {
   explainHarmless,
   importMusicXml,
   keyName,
+  markSungParts,
   musicXmlText,
   parseKey,
   parseMusicFile,
@@ -163,8 +164,12 @@ export async function importBulk(
       restored.push(r.note)
     }
     if (job.cut) text = cutMeasures(text, job.cut.from, job.cut.to)
-    // not <lyric-font> or <lyric-language> in <defaults>
-    if (job.withoutWords) text = text.replace(/<lyric(?=[\s>])[\s\S]*?<\/lyric>/g, '')
+    let sung: string[] = []
+    if (job.withoutWords) {
+      ;({ text, parts: sung } = markSungParts(text))
+      // not <lyric-font> or <lyric-language> in <defaults>
+      text = text.replace(/<lyric(?=[\s>])[\s\S]*?<\/lyric>/g, '')
+    }
     const sourceXml = new TextEncoder().encode(text)
     const imported0 = await importMusicXml(sourceXml)
     const original = { ...imported0, report: [...imported0.report, ...restored] }
@@ -194,6 +199,9 @@ export async function importBulk(
       description: `${job.primary.edition}. Changes: ${[
         'the identification',
         ...(job.cut ? [`bars ${job.cut.from}-${job.cut.to} of the whole work (one movement)`] : []),
+        ...(sung.length
+          ? [`part${sung.length > 1 ? 's' : ''} ${sung.join(', ')} marked as a voice`]
+          : []),
         ...(job.withoutWords ? [`the sung words left out (${job.withoutWords})`] : []),
         ...restored.map((n) => `part ${n.part}: ${n.what}`),
       ].join('; ')}${job.cut || job.withoutWords || restored.length ? '' : ' only'}.`,

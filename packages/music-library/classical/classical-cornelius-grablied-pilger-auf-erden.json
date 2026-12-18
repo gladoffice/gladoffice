@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-grablied-pilger-auf-erden",
+  "name": "Grablied (Pilger auf Erden)",
+  "popularity": 3,
+  "verification": "single-source",
+  "work": "Grablied (Pilger auf Erden), for male choir a cappella",
+  "composer": "Peter Cornelius",
+  "description": "",
+  "sourceNote": "Grablied (Pilger auf Erden), for male choir a cappella. Tenor I, Tenor II, Bass I, Bass II. From PDMX v9 / MuseScore 5745449; Grablied ('Pilger auf Erden') - Peter Cornelius; archive mxl/4/7/Qme8c48ikcgY1Mpbwh8FitLpijPG35qj7FPwjwQZmFAumB.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "reflective"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/cornelius-grablied-pilger-auf-erden.gladmusic"
+}

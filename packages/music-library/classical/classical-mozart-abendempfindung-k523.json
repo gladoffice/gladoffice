@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-abendempfindung-k523",
+  "name": "Abendempfindung, K. 523",
+  "popularity": 25,
+  "verification": "single-source",
+  "work": "Abendempfindung an Laura, K. 523, song for voice and piano",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A reflective evening song for voice and piano, calm and searching, its line moving freely through the text. Good for recitals and quiet listening.",
+  "sourceNote": "Abendempfindung an Laura, K. 523, song for voice and piano. Voice, Piano. From PDMX v9 / MuseScore 5351494; Abendempfindung KV 523 Mozart; archive mxl/8/44/QmQtjvRu31NGwMgiuMtRNDr11a85AabWQJdx1P5zfTNRrA.mxl (CC0).",
+  "style": "classical-era",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/mozart-abendempfindung-k523.gladmusic"
+}

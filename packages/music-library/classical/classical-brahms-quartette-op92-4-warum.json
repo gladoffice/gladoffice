@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-quartette-op92-4-warum",
+  "name": "Vier Quartette, Op. 92, No. 4 Warum?",
+  "popularity": 8,
+  "verification": "single-source",
+  "work": "Vier Quartette, Op. 92, No. 4 Warum?, for SATB and piano",
+  "composer": "Johannes Brahms",
+  "description": "",
+  "sourceNote": "Vier Quartette, Op. 92, No. 4 Warum?, for SATB and piano. Soprano, Alto, Tenor, Bass, Piano. From PDMX v9 / MuseScore 5760774; Warum Op. 92 No. 4 - Johannes Brahms; archive mxl/2/32/QmcMW2CJfi5Lqx2eGaBqtVhAN55ptZodgYtCseZaQYcxrP.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/brahms-quartette-op92-4-warum.gladmusic"
+}

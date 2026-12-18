@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-an-die-sonne-d439",
+  "name": "An die Sonne, D. 439",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "An die Sonne, D. 439, for mixed quartet and piano",
+  "composer": "Franz Schubert",
+  "description": "A solemn hymn to the sun for four mixed voices and piano, broad and warmly harmonised. Suits a choir concert or a calm, uplifting moment.",
+  "sourceNote": "An die Sonne, D. 439, for mixed quartet and piano. Soprano, Alto, Tenor, Bass, Piano. From PDMX v9 / MuseScore 5761633; An die Sonne D.439 - Franz Schubert; archive mxl/5/22/QmfGrGETa39SCXH2GpDUDc1eTBUTsF14fttDCixZc4gJ67.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schubert-an-die-sonne-d439.gladmusic"
+}

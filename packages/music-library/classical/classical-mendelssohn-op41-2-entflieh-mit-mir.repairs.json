@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Sechs Lieder im Freien zu singen, Op. 41, No. 2 Entflieh mit mir, for SATB a cappella",
+  "composer": "Felix Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/4558641",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 4558641; Entflieh mit mir; archive mxl/3/11/QmdbY5evsDPtGXGhm6tExRPzqYoEJXV4SET1RGiPyMjhgq.mxl"
+  },
+  "checks": []
+}

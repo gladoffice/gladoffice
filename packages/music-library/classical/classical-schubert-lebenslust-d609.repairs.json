@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Lebenslust, D. 609, for mixed quartet and piano",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5748736",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5748736; Lebenslust - Franz Schubert; archive mxl/1/11/QmbbPgJgZxCjfuEi2TKJPstvVAynqNCGHJJ2xaCwFmRk5X.mxl"
+  },
+  "checks": []
+}

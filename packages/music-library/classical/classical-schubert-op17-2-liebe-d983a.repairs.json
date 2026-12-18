@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Vier Gesänge für Männerchor, Op. 17, No. 2 Liebe, D. 983A",
+  "composer": "Franz Schubert",
+  "composerDied": 1828,
+  "publication": "no date on record; composer died 1828",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5758058",
+    "license": "public-domain",
+    "edition": "PDMX v9 / MuseScore 5758058; Liebe Op. 17 No. 2 - Franz Schubert; archive mxl/16/25/QmYiVfFKJHHrycwKZGpep9GbJTJwhcmhPDLKCtGNWne2pf.mxl"
+  },
+  "checks": []
+}

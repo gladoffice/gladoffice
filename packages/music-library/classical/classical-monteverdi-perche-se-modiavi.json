@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-monteverdi-perche-se-modiavi",
+  "name": "Perché se m'odiavi",
+  "popularity": 5,
+  "verification": "single-source",
+  "work": "Perché se m'odiavi, canzonetta for two tenors, bass and continuo (Madrigali e canzonette, Book IX)",
+  "composer": "Claudio Monteverdi",
+  "description": "",
+  "sourceNote": "Perché se m'odiavi, canzonetta for two tenors, bass and continuo (Madrigali e canzonette, Book IX). Tenor, Bass, Basso Continuo. From PDMX v9 / MuseScore 5748626; Perché se m'odiavi - Claudio Monteverdi; archive mxl/10/13/QmScDBaaU7v4NBycmkj79X4c7dk1EaVxhACagaEN8wPzwA.mxl (public-domain).",
+  "style": "baroque",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/monteverdi-perche-se-modiavi.gladmusic"
+}

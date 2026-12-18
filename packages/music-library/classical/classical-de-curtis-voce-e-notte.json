@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-de-curtis-voce-e-notte",
+  "name": "Voce 'e notte",
+  "popularity": 30,
+  "verification": "single-source",
+  "work": "Voce 'e notte, Neapolitan song for voice and piano",
+  "composer": "Ernesto De Curtis",
+  "description": "A tender Neapolitan serenade for voice and piano, sung softly into the night. Suits recitals, Italian evenings and romantic scenes.",
+  "sourceNote": "Voce 'e notte, Neapolitan song for voice and piano. Voice, Piano. From PDMX v9 / MuseScore 5244148; Voce 'e notte; archive mxl/4/44/QmethdbrSbWgbzY2wBtSqK5Zs7XdeuK1DKrVQ3EBwpbg6v.mxl (CC0).",
+  "style": "early-20th-century",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/de-curtis-voce-e-notte.gladmusic"
+}

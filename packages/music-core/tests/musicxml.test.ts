@@ -16,6 +16,7 @@ import { describe, expect, it } from 'vitest'
 import { importMusicXml as importWithMix, exportMusicXml } from '../src/interchange/musicxml'
 import { children, child, number, value } from '../src/interchange/musicxml-xml'
 import { musicXmlText, readXml } from '../src/interchange/musicxml-xml'
+import { markSungParts } from '../src/interchange/musicxml-restore'
 import { arrange, playOrder } from '../src/arrange'
 import { checkScore } from '../src/check'
 import { explainHarmless } from '../src/interchange/report'
@@ -706,11 +707,33 @@ describe('MusicXML', () => {
     expect(await presetOf('Bass', 'Contrabass', 44, false)).toBe('doubleBass')
     expect(await presetOf('Piano', 'Piano', 1, true)).toBe('piano')
     expect(await presetOf('Cantus', 'Recorder', 75, true)).toBe('choir')
+    for (const name of ['Baß 1', 'Baryton', 'Chant', 'S.', 'A', 'T1', 'T B', 'B II'])
+      expect(await presetOf(name, '', 1, true)).toBe('choir')
+    // a lone letter without words is no voice
+    expect(await presetOf('B', '', 44, false)).toBe('doubleBass')
     // a part name that names an instrument wins: continuo parts carry text cues
     expect(await presetOf('Organo\nVioloncello\ne Basso', 'Violoncello', 43, true)).toBe('cello')
     expect(await presetOf('Alto Saxophone', 'Alto Saxophone', 66, true)).toBe('saxophone')
     // figured bass typed as lyrics is not words
     expect(await presetOf('Basso', 'Violoncello', 43, 'b7')).toBe('cello')
+  })
+  it('a sung part marked as a voice stays on the choir without its words', async () => {
+    const sung = (definition: string) =>
+      score(
+        `<measure number="1">${attrs}${note('<lyric><syllabic>single</syllabic><text>Ach</text></lyric>')}</measure>`,
+      ).replace('<part-name>Piano</part-name>', `<part-name>Singstimme</part-name>${definition}`)
+    const midi = '<midi-instrument id="P1-I1"><midi-program>72</midi-program></midi-instrument>'
+    for (const definition of [
+      `<score-instrument id="P1-I1"><instrument-name>Clarinet</instrument-name><instrument-sound>wind.reed.clarinet</instrument-sound></score-instrument>${midi}`,
+      `<score-instrument id="P1-I1"><instrument-name>Clarinet</instrument-name><instrument-abbreviation>Cl.</instrument-abbreviation></score-instrument>${midi}`,
+      midi,
+    ]) {
+      const { text, parts } = markSungParts(sung(definition))
+      expect(parts).toEqual(['P1'])
+      expect(text.indexOf('<score-instrument')).toBeLessThan(text.indexOf('<midi-instrument'))
+      const words = text.replace(/<lyric(?=[\s>])[\s\S]*?<\/lyric>/g, '')
+      expect((await importMusicXml(words)).doc.tracks[0]!.instrument.preset).toBe('choir')
+    }
   })
   it('musicxml refuses malformed XML and forged zip bombs', async () => {
     for (const xml of [

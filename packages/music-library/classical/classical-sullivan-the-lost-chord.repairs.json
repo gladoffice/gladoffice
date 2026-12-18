@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "The Lost Chord, song for voice and piano",
+  "composer": "Arthur Sullivan",
+  "composerDied": 1900,
+  "published": 1877,
+  "publication": "dated 1877 (Wikidata); composer died 1900",
+  "presentation": [],
+  "batch": "bulk11 (owner decisions 2026-12-11)",
+  "verification": "single-source",
+  "source": {
+    "corpus": "pdmx",
+    "url": "https://musescore.com/score/5211238",
+    "license": "CC0",
+    "edition": "PDMX v9 / MuseScore 5211238; Sullivan Arthur The Lost Chord; archive mxl/11/37/QmTPreMJSkF91ft7vsJ1nj4QACCAMQizU6bnv11LqjA1FY.mxl"
+  },
+  "checks": []
+}

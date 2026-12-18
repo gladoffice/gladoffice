@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gounod-serenade-cg437",
+  "name": "Sérénade, CG 437",
+  "popularity": 20,
+  "verification": "curated",
+  "work": "Sérénade (Quand tu chantes bercée), CG 437",
+  "composer": "Charles Gounod",
+  "description": "A lilting serenade for voice and piano, the accompaniment rocking gently under a sweet, singing line. Suits a recital or a soft evening mood.",
+  "sourceNote": "Sérénade (Quand tu chantes bercée), CG 437. Voice, Piano. From OpenScore Lieder; scores/Gounod,_Charles/_/Sérénade,_CG_437/lc29588081.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/gounod-serenade-cg437.gladmusic"
+}

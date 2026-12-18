@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op57-7-die-schnur",
+  "name": "8 Lieder und Gesänge, Op. 57, No. 7 Die Schnur, die Perl an Perle",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "8 Lieder und Gesänge, Op. 57, No. 7 Die Schnur, die Perl an Perle",
+  "composer": "Johannes Brahms",
+  "description": "An intimate art song for voice and piano, flowing like a string of pearls. Good for recital study or quiet listening.",
+  "sourceNote": "8 Lieder und Gesänge, Op. 57, No. 7 Die Schnur, die Perl an Perle. Singstimme Voice, Pianoforte. From OpenScore Lieder; scores/Brahms,_Johannes/8_Lieder_und_Gesänge,_Op.57/7_Die_Schnur,_die_Perl_an_Perle/lc5071678.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/brahms-op57-7-die-schnur.gladmusic"
+}

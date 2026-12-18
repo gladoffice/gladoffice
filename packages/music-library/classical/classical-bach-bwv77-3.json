@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-bwv77-3",
+  "name": "Du sollt Gott, deinen Herren, lieben, BWV 77, III Aria: Mein Gott, ich liebe dich von Herzen",
+  "popularity": 4,
+  "verification": "single-source",
+  "work": "Cantata Du sollt Gott, deinen Herren, lieben, BWV 77, III Aria (soprano)",
+  "composer": "Johann Sebastian Bach",
+  "description": "A soprano aria with two oboes and continuo, warm and devoted. Suits sacred concerts or gentle background listening.",
+  "sourceNote": "Cantata Du sollt Gott, deinen Herren, lieben, BWV 77, III Aria (soprano). Ob1, Ob2, S, BC. From PDMX v9 / MuseScore 6197809; BWV77/3. Aria (S); archive mxl/9/9/QmRazo5uaUEZxMyvVRquR2RJgCTFj2NoVdaaRKCvLWUZVT.mxl (CC0).",
+  "style": "baroque",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/bach-bwv77-3.gladmusic"
+}

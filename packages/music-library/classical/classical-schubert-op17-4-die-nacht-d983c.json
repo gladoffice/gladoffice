@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-op17-4-die-nacht-d983c",
+  "name": "Vier Gesänge, Op. 17, No. 4 Die Nacht, D. 983C",
+  "popularity": 10,
+  "verification": "single-source",
+  "work": "Vier Gesänge für Männerchor, Op. 17, No. 4 Die Nacht, D. 983C",
+  "composer": "Franz Schubert",
+  "description": "A hushed, reverent night song for four unaccompanied male voices. Good for choir study or a calm evening mood.",
+  "sourceNote": "Vier Gesänge für Männerchor, Op. 17, No. 4 Die Nacht, D. 983C. Tenor I, Tenor II, Bass I, Bass II. From PDMX v9 / MuseScore 5755381; Die Nacht Op. 17 No. 4 - Franz Schubert; archive mxl/14/18/QmWEBmJULHqsACvB9MZP4dKqHhGeEMrdr94B1m6ui1fcGn.mxl (public-domain).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk11/schubert-op17-4-die-nacht-d983c.gladmusic"
+}
