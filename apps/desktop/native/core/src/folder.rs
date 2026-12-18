@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //! A folder held open while a file command works in it (docs/spec/desktop-file-access.md,
 //! Checked, then used). On Unix every step is relative to the folder's handle, so a folder
-//! above it renamed or swapped for a link after the grant check moves nothing. Windows has no
-//! `openat`: a checked folder is held open there, which keeps it and the folders above it in
-//! place, and the steps inside it go by path.
+//! above it renamed or swapped for a link after the grant check moves nothing. Win32 has no
+//! `openat` (`NtCreateFile` with a root handle is the fallback if Windows CI shows holding is
+//! not enough): a checked folder is held open there, which on NTFS keeps it and the folders
+//! above it in place, and the steps inside it go by path.
 use std::ffi::{OsStr, OsString};
 use std::fs::File;
 use std::io;
@@ -311,8 +312,8 @@ mod held {
     use std::os::windows::io::AsRawHandle;
     use windows::Win32::Foundation::HANDLE;
     use windows::Win32::Storage::FileSystem::{
-        GetFinalPathNameByHandleW, FILE_FLAG_BACKUP_SEMANTICS, FILE_READ_ATTRIBUTES, FILE_SHARE_READ, FILE_SHARE_WRITE,
-        VOLUME_NAME_DOS,
+        GetFinalPathNameByHandleW, FILE_FLAG_BACKUP_SEMANTICS, FILE_LIST_DIRECTORY, FILE_READ_ATTRIBUTES, FILE_SHARE_READ,
+        FILE_SHARE_WRITE, SYNCHRONIZE, VOLUME_NAME_DOS,
     };
 
     fn real_path(handle: &File) -> io::Result<OsString> {
@@ -332,30 +333,32 @@ mod held {
     }
 
     /// Opened links followed, so a cloud file's placeholder still reads; then refused unless its
-    /// real path is `path`. Unix refuses a link with ELOOP, a folder command's "not a folder".
-    fn checked(file: File, path: &Path) -> io::Result<File> {
+    /// real path is `path`. `kind`: a folder command's "not a folder", as Unix's ELOOP is.
+    fn checked(file: File, path: &Path, kind: io::ErrorKind) -> io::Result<File> {
         if !same_real_path(&real_path(&file)?, path) {
-            return Err(io::Error::new(io::ErrorKind::NotADirectory, "a link or junction is not followed"));
+            return Err(io::Error::new(kind, "a link or junction is not followed"));
         }
         Ok(file)
     }
 
     /// Without FILE_SHARE_DELETE neither the folder nor a folder above it can be renamed or
-    /// removed while the handle is open (desktop-file-access.md, Checked, then used).
+    /// removed while the handle is open (desktop-file-access.md, Checked, then used). Windows
+    /// weighs share modes only for a handle with data access, so it asks to list the folder,
+    /// not only for its attributes.
     pub(super) fn hold(path: &Path) -> io::Result<File> {
         let handle = OpenOptions::new()
-            .access_mode(FILE_READ_ATTRIBUTES.0)
+            .access_mode(FILE_LIST_DIRECTORY.0 | FILE_READ_ATTRIBUTES.0 | SYNCHRONIZE.0)
             .share_mode(FILE_SHARE_READ.0 | FILE_SHARE_WRITE.0)
             .custom_flags(FILE_FLAG_BACKUP_SEMANTICS.0)
             .open(path)?;
         if !handle.metadata()?.is_dir() {
             return Err(io::ErrorKind::NotADirectory.into());
         }
-        checked(handle, path)
+        checked(handle, path, io::ErrorKind::NotADirectory)
     }
 
     pub(super) fn open_read(path: &Path) -> io::Result<File> {
-        checked(File::open(path)?, path)
+        checked(File::open(path)?, path, io::ErrorKind::InvalidInput)
     }
 }
 
@@ -372,7 +375,12 @@ impl Folder {
         Ok(Self { _held: Some(held::hold(path)?), path: path.to_path_buf() })
     }
 
+    /// A link, junction or anything else in its place is "not a folder" before it is opened, so
+    /// a removal below it leaves its entry; the hold catches a swap after this look.
     pub fn folder(&self, name: &OsStr) -> io::Result<Self> {
+        if self.stat(name, false)?.kind != Kind::Folder {
+            return Err(io::ErrorKind::NotADirectory.into());
+        }
         Self::open_checked(&self.path.join(name))
     }
 
@@ -457,8 +465,11 @@ mod tests {
             }
         }
 
+        /// mklink writes `\??\` before the target as given, so it takes plain paths, not `\\?\` ones
         fn junction(link: &Path, target: &Path) {
-            let made = Command::new("cmd").arg("/C").arg("mklink").arg("/J").arg(link).arg(target).output().unwrap();
+            let plain = |path: &Path| path.to_str().unwrap().trim_start_matches(r"\\?\").to_owned();
+            let made =
+                Command::new("cmd").arg("/C").arg("mklink").arg("/J").arg(plain(link)).arg(plain(target)).output().unwrap();
             assert!(made.status.success(), "{made:?}");
         }
 
@@ -482,8 +493,10 @@ mod tests {
             let scratch = Scratch::new("junction");
             std::fs::create_dir_all(scratch.0.join("target").join("inner")).unwrap();
             junction(&scratch.0.join("link"), &scratch.0.join("target"));
-            assert!(Folder::open_checked(&scratch.0.join("link").join("inner")).is_err());
-            assert!(Folder::open_checked(&scratch.0.join("link")).is_err());
+            // refused for its real path, not because the junction leads nowhere
+            for path in [scratch.0.join("link").join("inner"), scratch.0.join("link")] {
+                assert_eq!(Folder::open_checked(&path).err().unwrap().kind(), io::ErrorKind::NotADirectory);
+            }
             assert!(Folder::open_checked(&scratch.0.join("target").join("inner")).is_ok());
         }
 

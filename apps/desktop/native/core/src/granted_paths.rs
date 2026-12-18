@@ -41,7 +41,8 @@ fn resolve_folder(path: &Path) -> Option<PathBuf> {
 /// Checked, then used): a link by what it leads to now, never by its own name (a granted file
 /// that became a link names its target, and a link that leads nowhere names nothing); anything
 /// else by its own name in its resolved folder. Windows resolves the whole path, as before: an
-/// 8.3 short name there resolves to the long one (Windows still goes by path, TODO.md, Alpha).
+/// 8.3 short name there resolves to the long one, and the command then holds the resolved
+/// folder (`folder.rs`).
 fn resolve_once(given: &Path) -> Option<PathBuf> {
     let link = std::fs::symlink_metadata(given).is_ok_and(|meta| meta.file_type().is_symlink());
     if link {
