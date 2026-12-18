@@ -1009,6 +1009,17 @@ chunk goes wherever its worker goes, its lazy parts too`.
   7. The runtimes of exported sites are self-contained files with their own byte caps, not
      tiers.
   8. Every split logged in `TODO.md` names the chunk, the tier and the cold cost of the action.
+  9. Chunks never import each other statically in a cycle. In a cycle, the chunk entered
+     second runs first and reads the first one's bindings before they exist: a rule that
+     put Code's line diff with CodeMirror's merge view made the code field's chunk and
+     `code-diff` import each other, and every Code tab failed to open with "Cannot access
+     'Ye' before initialization" (RC of 2026-12-17; build 35 had the same with the 3D
+     model's chunks). `chunkCycleErrors` in `tools/check-web-build/graph.mjs` fails a build
+     with a cycle in `.vite/manifest.json`'s `imports`, except the two named in
+     `KNOWN_CHUNK_CYCLES`, older than the check, which only shrinks. Acceptance
+     (`tools/tests/check-web-build.test.mjs`):
+     `a static import cycle between chunks fails the build`,
+     `a known chunk cycle passes until it is broken`.
 - **Compressed sizes.** `gladoffice-build.json` records, for every `.js`, `.css`, `.wasm`,
   `.html`, `.json` and `.svg` file the build hashes into its version (not the style site),
   the raw size, the gzip size at level 9 and the Brotli size at quality 11 (`sizes`), which

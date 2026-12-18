@@ -6,6 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import test from 'node:test'
 import {
   checkModuleGraph,
+  chunkCycleErrors,
   converterErrors,
   DOCS_FIRST_OPEN_BROTLI,
   fontStylesheetErrors,
@@ -89,6 +90,48 @@ test('check-web-build keeps music out of the initial shell bundle', () => {
     '/repo/node_modules/@tonaljs/chord/dist/index.mjs',
   ])
     assert.match(checkModuleGraph(report([id])).join(), /entered the initial shell/, id)
+})
+
+// the RC of 2026-12-17: the code field's chunk and code-diff imported each other
+const codeDiffCycle = {
+  'apps/code/src/CodeField.svelte': {
+    file: 'assets/index-kBRvGKTb.js',
+    imports: ['diff', 'svelte'],
+    css: ['assets/index-kBRvGKTb.css'],
+  },
+  diff: { file: 'assets/code-diff-DvhAA0qg.js', imports: ['apps/code/src/CodeField.svelte'] },
+  svelte: { file: 'assets/svelte-C116zUjz.js' },
+  home: { file: 'assets/home-DD1T32K9.js', imports: ['svelte'], dynamicImports: ['diff'] },
+}
+
+test('a static import cycle between chunks fails the build', () => {
+  assert.deepEqual(chunkCycleErrors(codeDiffCycle), [
+    'These chunks import each other statically, so one runs before another is initialised: assets/code-diff-DvhAA0qg.js, assets/index-kBRvGKTb.js (architecture.md, Chunk grouping rules 9)',
+  ])
+  const longer = structuredClone(codeDiffCycle)
+  longer.diff.imports = ['home']
+  longer.home.imports.push('apps/code/src/CodeField.svelte')
+  assert.match(
+    chunkCycleErrors(longer).join('|'),
+    /: assets\/code-diff-\w+\.js, assets\/home-\w+\.js, assets\/index-\w+\.js \(/,
+  )
+  // an import() is not a cycle: it runs after the importer is initialised
+  const lazy = structuredClone(codeDiffCycle)
+  lazy.diff.imports = []
+  lazy.diff.dynamicImports = ['apps/code/src/CodeField.svelte']
+  assert.deepEqual(chunkCycleErrors(lazy), [])
+})
+
+test('a known chunk cycle passes until it is broken', () => {
+  const known = {
+    a: { file: 'assets/export-fonts-Bo7Pfn5S.js', imports: ['b'] },
+    b: { file: 'assets/loader-CTMIOW-t.js', imports: ['a'] },
+  }
+  assert.deepEqual(chunkCycleErrors(known), [])
+  // a third chunk joining it makes another cycle
+  known.b.imports.push('c')
+  known.c = { file: 'assets/picker-hJ43sQhH.js', imports: ['a'] }
+  assert.equal(chunkCycleErrors(known).length, 1)
 })
 
 test('the SVG editor stays out of the initial shell', () => {

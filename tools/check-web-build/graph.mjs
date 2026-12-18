@@ -110,6 +110,55 @@ export function docsTextErrors(report, viteManifest) {
   return errors
 }
 
+/**
+ * architecture.md, Chunk grouping rules 9: chunk cycles older than the check, by chunk name
+ * (the file name without its hash), sorted. Both run without a top-level read across the
+ * cycle today; the list only shrinks.
+ */
+export const KNOWN_CHUNK_CYCLES = new Set([
+  'context-menu-model, format-dialog-session.svelte',
+  'export-fonts, loader',
+])
+
+const chunkName = (file) => /([^/\\]+)-[\w-]{8}\.js$/.exec(file)?.[1] ?? file
+
+// Tarjan's strongly connected components
+export function chunkCycleErrors(viteManifest) {
+  const graph = manifestGraph(viteManifest)
+  const next = (file) => (graph.get(file)?.imports ?? []).filter((dep) => dep.endsWith('.js'))
+  const order = new Map()
+  const low = new Map()
+  const stack = []
+  const onStack = new Set()
+  const errors = []
+  const visit = (file) => {
+    order.set(file, order.size)
+    low.set(file, order.get(file))
+    stack.push(file)
+    onStack.add(file)
+    for (const dep of next(file)) {
+      if (!order.has(dep)) visit(dep)
+      if (onStack.has(dep)) low.set(file, Math.min(low.get(file), low.get(dep)))
+    }
+    if (low.get(file) !== order.get(file)) return
+    const cycle = []
+    let member
+    do {
+      member = stack.pop()
+      onStack.delete(member)
+      cycle.push(member)
+    } while (member !== file)
+    if (cycle.length === 1) return
+    cycle.sort()
+    if (!KNOWN_CHUNK_CYCLES.has(cycle.map(chunkName).sort().join(', ')))
+      errors.push(
+        `These chunks import each other statically, so one runs before another is initialised: ${cycle.join(', ')} (architecture.md, Chunk grouping rules 9)`,
+      )
+  }
+  for (const file of [...graph.keys()].sort()) if (!order.has(file)) visit(file)
+  return errors
+}
+
 /** Docs dictionaries of another language than English (editors.md, Docs, First open). */
 const docsOtherLanguage =
   /packages\/docs-core\/src\/i18n\/(?:ai|app|ribbon)\/(?!en\.ts$)[\w-]+\.ts$/
