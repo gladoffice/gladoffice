@@ -75,7 +75,7 @@ import {
   aiMarkErrors,
   versionHistoryErrors,
   fileLockErrors,
-  playbackPrecacheErrors,
+  lazyShellPrecacheErrors,
   videoFirstOpenErrors,
   viewerChecks,
 } from './check-web-build/viewers.mjs'
@@ -178,7 +178,7 @@ export {
   aiMarkErrors,
   versionHistoryErrors,
   fileLockErrors,
-  playbackPrecacheErrors,
+  lazyShellPrecacheErrors,
 } from './check-web-build/viewers.mjs'
 export {
   hostLimitErrors,
@@ -361,7 +361,7 @@ async function main() {
     const shellFiles = JSON.parse(shellList[1])
     for (const file of shellFiles)
       if (!existsSync(resolve(dist, file))) errors.push(`Shell precache names missing ${file}`)
-    errors.push(...playbackPrecacheErrors(report, shellFiles))
+    errors.push(...lazyShellPrecacheErrors(report, shellFiles))
     // a first open offline reads its kind's opening list from the precache
     for (const kind of Object.keys(preload.opening ?? {}))
       if (!shellFiles.includes(openingList(kind)))

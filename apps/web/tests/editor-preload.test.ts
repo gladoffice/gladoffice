@@ -196,39 +196,54 @@ it("a Music audio export finds the encode Worker's FLAC and MP3 encoders offline
   }
 })
 
-it("a new Docs file made offline finds the .docx build Worker's lazy parts (field check, OOXML repair)", async () => {
-  vi.resetModules()
-  const { editorSources } = await import('../config/build-env')
-  const { workerImportGraph, workerModuleGraph } = await import('../config/capture-worker-graph')
-  const { editorPreload } = await import('../config/editor-preload')
-  const { bundle, chunks } = bundleFor(editorSources)
-  const asset = (fileName: string, source: string) =>
-    (bundle[fileName] = { type: 'asset', fileName, source } as unknown as OutputBundle[string])
-  const docs = bundle['assets/docs.js'] as OutputChunk
-  docs.code = 'new URL("docx-build.worker-D.js",import.meta.url)'
-  asset('assets/docx-build.worker-D.js', 'import("./field-check-F.js");import("./repair-R.js")')
-  asset('assets/field-check-F.js', '')
-  asset('assets/repair-R.js', '')
-  Object.assign(workerImportGraph, {
-    'worker:assets/docx-build.worker-D.js': ['assets/field-check-F.js', 'assets/repair-R.js'],
-    'worker:assets/field-check-F.js': [],
-    'worker:assets/repair-R.js': [],
-  })
-  Object.assign(workerModuleGraph, {
-    'worker:assets/field-check-F.js': ['packages/docs-core/src/editor/convert/field-check.ts'],
-    'worker:assets/repair-R.js': ['packages/ooxml-repair/src/index.ts'],
-  })
-  const fail = (message: string): never => {
-    throw new Error(message)
-  }
-  const preload = editorPreload(bundle, chunks, [], fail)
-  const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
-  for (const file of ['assets/field-check-F.js', 'assets/repair-R.js']) {
-    expect(preload.editorAssets.docs, file).toContain(file)
-    expect(lists.onUse!.docs, file).toContain(file)
-    expect(lists.opening!.docs, file).not.toContain(file)
-  }
-})
+// the .docx build Worker's lazy parts: every Save's, then those only some documents need
+const docxWorkerParts: [file: string, module: string][] = [
+  ['assets/field-check-F.js', 'packages/docs-core/src/editor/convert/field-check.ts'],
+  ['assets/repair-R.js', 'packages/ooxml-repair/src/index.ts'],
+  ['assets/sha2-S.js', 'node_modules/@noble/hashes/sha2.js'],
+  ['assets/chart-part-patches-C.js', 'packages/docs-core/src/chart-part-patches.ts'],
+  ['assets/docx-data-binding-B.js', 'packages/docs-core/src/docx-data-binding.ts'],
+]
+
+it.each(docxWorkerParts)(
+  "a Docs file saved for the first time offline finds the .docx build Worker's lazy part %s",
+  async (file, module) => {
+    vi.resetModules()
+    const { editorSources } = await import('../config/build-env')
+    const { workerImportGraph, workerModuleGraph } = await import('../config/capture-worker-graph')
+    const { editorPreload } = await import('../config/editor-preload')
+    const { bundle, chunks } = bundleFor(editorSources)
+    const asset = (fileName: string) =>
+      (bundle[fileName] = {
+        type: 'asset',
+        fileName,
+        source: '',
+      } as unknown as OutputBundle[string])
+    const docs = bundle['assets/docs.js'] as OutputChunk
+    docs.code = 'new URL("docx-build.worker-D.js",import.meta.url)'
+    for (const name of ['assets/docx-build.worker-D.js', file, 'assets/utils-U.js']) asset(name)
+    // the part's own static import, which goes with it (sha2's utils, in a real build)
+    Object.assign(workerImportGraph, {
+      'worker:assets/docx-build.worker-D.js': [file],
+      [`worker:${file}`]: ['assets/utils-U.js'],
+      'worker:assets/utils-U.js': [],
+    })
+    Object.assign(workerModuleGraph, {
+      [`worker:${file}`]: [module],
+      'worker:assets/utils-U.js': ['node_modules/@noble/hashes/utils.js'],
+    })
+    const fail = (message: string): never => {
+      throw new Error(message)
+    }
+    const preload = editorPreload(bundle, chunks, [], fail)
+    const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
+    for (const kept of [file, 'assets/utils-U.js']) {
+      expect(preload.editorAssets.docs, kept).toContain(kept)
+      expect(lists.onUse!.docs, kept).toContain(kept)
+      expect(lists.opening!.docs, kept).not.toContain(kept)
+    }
+  },
+)
 
 // docs/spec/architecture.md, A worker's entry chunk is never imported
 it("a worker's modules chunk goes wherever its worker goes, its lazy parts too", async () => {

@@ -147,7 +147,10 @@ shell restores only while the target tab is still open on the same file and form
 - The store, the actions and the dialog are one lazy chunk, `version-history` (`versionHistory`
   in `apps/web/config/shared-helpers.ts`), loaded by the first save of the session (to record)
   or the first Version history… (to show). It is in neither the initial shell nor any editor's
-  first open: `node tools/check-web-build.mjs` checks it (`versionHistoryErrors`).
+  first open: `node tools/check-web-build.mjs` checks it (`versionHistoryErrors`). The shell
+  precaches it, so a first save offline keeps its version too (`lazyShellPrecacheErrors`; E2E
+  `a first offline DOCX save finds the save worker's own lazy chunks in the offline copy`,
+  `e2e/web/offline.spec.ts`).
 - The File menu row adds only its code to the `FileMenu` chunk the editors open with; its label
   comes with the shell's offer.
 

@@ -37,22 +37,22 @@ import {
   svgArtworkErrors,
   flyThroughLazyErrors,
   flyThroughRuntimeChecks,
-  playbackPrecacheErrors,
+  lazyShellPrecacheErrors,
 } from '../check-web-build.mjs'
 
-test("the tab's playback popover chunk is in the shell precache, so it opens offline", () => {
+test("the tab's playback popover and Version history are in the shell precache, so they work offline", () => {
   const report = {
     modules: {
       'assets/index.js': ['/repo/apps/web/src/components/Header.svelte'],
       'assets/TabPlaybackPanel.js': ['/repo/apps/web/src/components/TabPlaybackPanel.svelte'],
+      'assets/version-history.js': ['/repo/apps/web/src/versions/store.ts'],
     },
   }
-  assert.deepEqual(
-    playbackPrecacheErrors(report, ['index.html', 'assets/index.js', 'assets/TabPlaybackPanel.js']),
-    [],
-  )
-  assert.deepEqual(playbackPrecacheErrors(report, ['index.html', 'assets/index.js']), [
+  const both = ['assets/TabPlaybackPanel.js', 'assets/version-history.js']
+  assert.deepEqual(lazyShellPrecacheErrors(report, ['index.html', 'assets/index.js', ...both]), [])
+  assert.deepEqual(lazyShellPrecacheErrors(report, ['index.html', 'assets/index.js']), [
     "The tab's playback popover (assets/TabPlaybackPanel.js) is not in the shell precache",
+    'Version history (assets/version-history.js) is not in the shell precache',
   ])
   // a Windows build: backslashes in the module ids and the file names
   const windows = {
@@ -60,12 +60,20 @@ test("the tab's playback popover chunk is in the shell precache, so it opens off
       'assets\\TabPlaybackPanel.js': [
         'C:\\repo\\apps\\web\\src\\components\\TabPlaybackPanel.svelte',
       ],
+      'assets\\version-history.js': ['C:\\repo\\apps\\web\\src\\versions\\store.ts'],
     },
   }
-  assert.deepEqual(playbackPrecacheErrors(windows, ['assets/TabPlaybackPanel.js']), [])
-  assert.deepEqual(playbackPrecacheErrors(windows, ['assets\\TabPlaybackPanel.js']), [])
-  assert.deepEqual(playbackPrecacheErrors({ modules: {} }, []), [
+  assert.deepEqual(lazyShellPrecacheErrors(windows, both), [])
+  assert.deepEqual(
+    lazyShellPrecacheErrors(
+      windows,
+      both.map((file) => file.replace('/', '\\')),
+    ),
+    [],
+  )
+  assert.deepEqual(lazyShellPrecacheErrors({ modules: {} }, []), [
     "The tab's playback popover is in no chunk",
+    'Version history is in no chunk',
   ])
 })
 
