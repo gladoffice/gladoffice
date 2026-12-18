@@ -6,8 +6,8 @@
  * Also a sung part marked as a voice before a library import leaves out its words.
  */
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
-import { presetForPart } from './musicxml-parts'
-import { child, children, readXml, value } from './musicxml-xml'
+import { presetForPart, sungWord } from './musicxml-parts'
+import { child, children, descendants, readXml, value } from './musicxml-xml'
 import type { InterchangeNote } from './report'
 
 const KEYBOARDS = {
@@ -81,7 +81,8 @@ export function markSungParts(text: string): { text: string; parts: string[] } {
     const id = def.attrs.id ?? ''
     const part = children(root, 'part').find((p) => p.attrs.id === id)
     if (value(child(def, 'score-instrument'), 'instrument-sound').startsWith('voice.')) continue
-    if (presetForPart(def, children(part, 'measure')) !== 'choir') continue
+    const words = !!part && descendants(part, 'note').some(sungWord)
+    if (presetForPart(def, words) !== 'choir') continue
     const open = text.search(new RegExp(`<score-part\\b[^>]*\\bid=["']${id}["']`))
     const close = text.indexOf('</score-part>', open)
     if (open < 0 || close < 0) continue

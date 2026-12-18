@@ -13,8 +13,19 @@ const PRESET_NAMES = Object.keys(PRESETS).sort((a, b) => b.length - a.length)
  */
 const SUNG =
   /\b(bass[eio]?|basses|bas|baryton|alt|altus|bassus|cantus|superius|discantus|quintus|sextus|mezzosoprano|sopranos|altos|tenors|countertenor|treble|voices|voce|voz|veu|chant|ch(oe|œ)ur|singstimme|gesang)\b/
-/** a choir score's voice letters as the whole part name: "S", "A.", "T1", "T B", "B II" */
-const LETTERS = /^([satb]\.? ?)+([0-9]|i{1,3})?\.?$/
+/**
+ * voice letters in score order with a number ("t1", "ttbb", "sa"), or a number after them
+ * ("ii"); out of order ("tba") they are an abbreviation, not voices
+ */
+const LETTER = /^((?=[satb])s*a*t*b*([0-9]|i{1,3})?|[0-9]|i{1,3})$/
+/**
+ * a choir score's voice letters as the whole part name: "S", "A.", "SATB", "T1 T2", "B1, B2",
+ * "S I/II"
+ */
+const voiceLetters = (part: string) => {
+  const tokens = part.split(/[\s.,/&+]+/).filter(Boolean)
+  return /^[satb]/.test(tokens[0] ?? '') && tokens.every((t) => LETTER.test(t))
+}
 /**
  * instrument names our preset names miss; continuo parts carry text cues, and "Organo,
  * Violoncello e Basso" is not sung
@@ -27,17 +38,18 @@ const namedPreset = (words: string, skip: string[] = []) =>
     (preset) => !skip.includes(preset) && new RegExp(`\\b${preset.toLowerCase()}\\b`).test(words),
   ) as InstrumentPreset | undefined
 
+export const sungWord = (note: Xml) =>
+  // figured bass is often typed as lyrics ("6", "#", "b7"): a word has two letters together
+  children(note, 'lyric').some((lyric) => /\p{L}{2}/u.test(value(lyric, 'text')))
+
 /** Words under a voice's name in a part whose name names no instrument are sung. */
-function sungPart(definition: Xml | undefined, instrument: string, measures: Xml[]): boolean {
+function sungPart(definition: Xml | undefined, instrument: string, words: boolean): boolean {
+  if (!words) return false
   const part = plainName(value(definition, 'part-name'))
   const named = [part, plainName(instrument)].some((n) => VOICE.test(n) || SUNG.test(n))
-  if (!named && !LETTERS.test(part.trim())) return false
+  if (!named && !voiceLetters(part)) return false
   // "bass" and "choir" are our presets too, and name voices here
-  if (namedPreset(part, ['bass', 'choir']) || NOT_SUNG.test(part)) return false
-  // figured bass is often typed as lyrics ("6", "#", "b7"): a word has two letters together
-  return measures.some((m) =>
-    descendants(m, 'lyric').some((lyric) => /\p{L}{2}/u.test(value(lyric, 'text'))),
-  )
+  return !namedPreset(part, ['bass', 'choir']) && !NOT_SUNG.test(part)
 }
 
 /**
@@ -47,12 +59,12 @@ function sungPart(definition: Xml | undefined, instrument: string, measures: Xml
  * preset its instrument or part name names as a word ("Piano", "Violin I"), else General
  * MIDI's default program, the acoustic piano.
  */
-export function presetForPart(definition: Xml | undefined, measures: Xml[]): InstrumentPreset {
+export function presetForPart(definition: Xml | undefined, words: boolean): InstrumentPreset {
   const name = value(child(definition, 'score-instrument'), 'instrument-name')
   if (Object.hasOwn(PRESETS, name)) return name as InstrumentPreset
   // MuseScore 4 writes a sung part's program as an oboe's; its sound id still says voice
   const sound = value(child(definition, 'score-instrument'), 'instrument-sound')
-  if (sound.startsWith('voice.') || sungPart(definition, name, measures)) return 'choir'
+  if (sound.startsWith('voice.') || sungPart(definition, name, words)) return 'choir'
   const midi = child(definition, 'midi-instrument')
   const program = number(midi, 'midi-program', 0)
   if (program >= 1 && program <= 128)

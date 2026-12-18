@@ -876,7 +876,14 @@ plays on the choir for its voice's name and words (music/interchange.md, MusicXM
 marked as a voice first (`<instrument-sound>voice.vocals</instrument-sound>`), so without its
 words it still plays and downloads as a voice, and the `encoding-description` names the parts so
 marked (2026-12-18, bulk11; `bulk import keeps a sung part on the choir when it leaves out the
-words`).
+words`). Of the library's earlier pieces only Bach's Magnificat, Quia respexit, changes under
+that rule (two near pairs, Schubert's Unfinished I and E lucevan le stelle, keep the tracks kept on
+purpose on 2026-12-15): it was re-imported from its recorded job (bulk1, the job alone through
+`classical-bulk.ts --jobs`, then `classical.ts --only`) on 2026-12-18. Soprano I's instrument
+changes, flute to choir with the choir's default sound, and the organ continuo's track takes the
+bass clef its source writes (the importer of 2026-12-11 did not read first clefs yet); its notes,
+words, mix and score file stay as they were (the re-import's score file differs from the pinned
+one only by its encoding date, so the pinned one stays).
 
 **Held rows, second pass** (coordinator, 2026-12-12). The OpenScore songs and quartet
 movements bulk7 held for open hairpins and slurs, cue notes, dangling grace notes and "al

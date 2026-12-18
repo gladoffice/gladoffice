@@ -63,6 +63,7 @@ import {
   laneOf,
   percussionOf,
   presetForPart,
+  sungWord,
   type SourcePart,
 } from './musicxml-parts'
 
@@ -138,6 +139,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     const staves = new Set<string>(['1'])
     /** lanes by staff in order of appearance; a staff's pitched lane comes first */
     const used = new Map<string, Set<string>>()
+    let words = false
     for (const m of measures) {
       for (const staff of descendants(m, 'staff')) staves.add(value(staff))
       for (const count of descendants(m, 'staves')) {
@@ -147,6 +149,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
         for (let s = 1; s <= n; s++) staves.add(String(s))
       }
       for (const n of descendants(m, 'note')) {
+        words ||= sungWord(n)
         if (!child(n, 'pitch') && !child(n, 'unpitched')) continue
         const staff = value(n, 'staff') || '1'
         const lanes = used.get(staff) ?? new Set<string>()
@@ -169,7 +172,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     return {
       id,
       name: value(definition, 'part-name').replace(/\s+/g, ' ').trim() || id,
-      preset: presetForPart(definition, measures),
+      preset: presetForPart(definition, words),
       measures,
       staves: staffList,
       lanes,

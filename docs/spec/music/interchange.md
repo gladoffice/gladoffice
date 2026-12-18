@@ -447,7 +447,9 @@ whatever its MIDI program`), else the choir when its part or instrument name nam
   Voice, Soprano, Alto, Alt, Tenor, Bass, Basso, Singstimme, Gesang, Coro, Chœur, Voce,
   Cantus, Altus, Bassus, Superius, Baß, Baryton, Chant, Countertenor, Treble…; or a part name
   that is only a choir score's voice letters, "S", "A.", "T1", "T B", "B II"; 2026-12-18, from
-  the rejected rows of the classical bulk import), its part name names no instrument (one of our presets
+  the rejected rows of the classical bulk import; also several letters on one staff, joined in
+  score order or each with its number, "SATB", "TTBB", "T1 T2", "B1, B2", "S I/II", "S. 1 & 2",
+  "A I + A II", but not letters out of order, "Tba", 2026-12-18), its part name names no instrument (one of our presets
   other than bass and choir, or `NOT_SUNG`: continuo, organo, cembalo, violoncello, double
   bass…), and the part's lyrics hold a word (two letters together; figured bass typed as
   lyrics, "6", "#", "b7", is not a word): sources often keep a sung part on a clarinet's,

@@ -709,8 +709,14 @@ describe('MusicXML', () => {
     expect(await presetOf('Cantus', 'Recorder', 75, true)).toBe('choir')
     for (const name of ['Baß 1', 'Baryton', 'Chant', 'S.', 'A', 'T1', 'T B', 'B II'])
       expect(await presetOf(name, '', 1, true)).toBe('choir')
+    // several voice letters on one staff, each with its number
+    for (const name of ['T1 T2', 'B1, B2', 'S I/II', 'S. 1 &amp; 2', 'A I + A II', 'SATB', 'TTBB'])
+      expect(await presetOf(name, 'Clarinet', 72, true)).toBe('choir')
     // a lone letter without words is no voice
     expect(await presetOf('B', '', 44, false)).toBe('doubleBass')
+    expect(await presetOf('B1, B2', 'Contrabass', 44, false)).toBe('doubleBass')
+    for (const name of ['Tba', 'I', 'II B'])
+      expect(await presetOf(name, 'Clarinet', 72, true)).toBe('clarinet')
     // a part name that names an instrument wins: continuo parts carry text cues
     expect(await presetOf('Organo\nVioloncello\ne Basso', 'Violoncello', 43, true)).toBe('cello')
     expect(await presetOf('Alto Saxophone', 'Alto Saxophone', 66, true)).toBe('saxophone')
