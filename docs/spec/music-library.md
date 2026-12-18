@@ -420,6 +420,27 @@ Pages", `video-score-091` "Leaves at the Door", `video-score-096` "Relay Cadence
 `light-electronic-21`, `lofi-08`, `polka-waltz-04`, `swing-big-band-04` and `warm-acoustic-05`,
 which a film template is cut to, also keep their timing skeleton and an accent or a section start on
 every cut. Only the notes are new.
+Thirty more pieces, chosen as likely weak and likely heard from the same structure scan of the
+release candidate, were composed again by Gemini 4 Neon xhigh (author "Gemini 4 Neon xhigh", one
+job each, imported as `neon-<id>`, owner requests 2026-12-16 to 2026-12-18) and imported
+centrally, one `--add` per catalogue. Neon's version wins: `video-score-011` and `video-score-171`
+replace Dot's MUS4 scores (below); the other 28 replace the GPT 6.3 Astra max or GPT 6.2 Astra
+xhigh scores that MUS4 and MUS5 had left in place. Fifteen pieces of the main catalogue,
+`ambient-15` "Silver Minnow", `chillout-18` "Photographs in Blue Refrain", `cinematic-09` "Kites
+Above Slate", `corporate-02` "Ribbon in a Drawer", `corporate-12` "Honeyed Window",
+`documentary-02` "Ink Beneath Gold", `documentary-15` "River Divides", `house-12` "Cobalt
+Terrace", `jazz-lounge-10` "Wool and Walnut", `light-electronic-12` "Paper Halo",
+`light-electronic-20` "Silk Airship", `lofi-10` "Indigo Pendulum", `presentation-underscore-04` "A
+Quiet Checkbox", `solo-keys-13` "Frosted Atrium" and `solo-keys-15` "The Spare Chair", and fifteen
+video scores, `video-score-004` "Eighty-Turn Loaf", `video-score-011` "A Ribbon for Five",
+`video-score-013` "Missing Edge of Light", `video-score-054` "The Folded Menu", `video-score-081` "A
+Spring Together", `video-score-093` "The Monthly Grind", `video-score-108` "Reading the Squares",
+`video-score-124` "Resonance in a Notebook", `video-score-132` "Ink, Then Colour",
+`video-score-139` "Across the Quad", `video-score-146` "Folded Around the Flowers",
+`video-score-148` "One Hand to Midnight", `video-score-155` "Scanned and Sent", `video-score-171`
+"Follow the Clues" and `video-score-199` "Across the Frost Line". Every metadata field is kept:
+only the author, the byte size and the length change, the length by at most 0.2 s; the video
+scores keep their template's timing and an accent on every cut. Only the notes are new.
 
 **Video scores composed again (MUS4, owner request 2026-12-16).** The other GPT 6.2 Astra xhigh
 video scores are composed again by GPT 6.3 Astra max, delivered by Dot one zip per
@@ -445,8 +466,9 @@ checked before, by the package's `prepare-delivery` and `accept`
 (`../tmp/music-dot-mus4/IMPORT-NOTES.md`), which need the package's briefs.
 Dot delivered 191 in 42 batches (2026-12-17), all of which passed. 154 were imported (jobs
 `dot-mus4-<id>`). 37 were held back: the 24 that Fable composed meanwhile, and 13 that Gemini 4
-Neon xhigh is composing again (owner decisions, 2026-12-17). Of the old unplayable pieces only
-`video-score-139`, one of the 13, is left on the allowlist.
+Neon xhigh has since composed again (owner decisions, 2026-12-17; imported 2026-12-18, above).
+Of the old unplayable pieces only `video-score-139`, one of the 13, was left on the allowlist;
+Neon's score replaced it, so the allowlist is empty.
 
 **Main-catalogue pieces composed again at reasoning effort max (MUS5, owner decision
 2026-12-17).** Every library piece is to be composed by GPT 6.3 Astra max with reasoning effort
@@ -459,10 +481,11 @@ five (243 zips, 2026-12-17). Each piece's REPORT.md holds exactly one worker lin
 `dot-mus5-<id>`, one `--add` run and one commit per lane). 77 were held back because another
 version wins: the 70 of them that Fable composed (above), and `chillout-18`, `documentary-02`,
 `house-12`, `light-electronic-20`, `lofi-10`, `presentation-underscore-04` and `solo-keys-13`,
-which Gemini 4 Neon xhigh is composing again. Each piece keeps every metadata field (the
-translations stay valid) and its length within 5 %; the 65 imported pieces that a film, a test or
-a document depends on by id keep the timing skeleton of MUS3 (every bar's meter, length and
-start, the section starts, the render length within 0.05 s, and an accent on every film cut).
+which Gemini 4 Neon xhigh has since composed again (above). Each piece keeps every metadata
+field (the translations stay valid) and its length within 5 %; the 65 imported pieces that a
+film, a test or a document depends on by id keep the timing skeleton of MUS3 (every bar's meter,
+length and start, the section starts, the render length within 0.05 s, and an accent on every
+film cut).
 Every piece passed `check`, the playability rules (`play-check`), the structure targets and the
 near-duplicate test against its style, the old piece included; Dot's render numbers were taken
 from its report, and the pinned pieces and a fixed 10 % sample were rendered and accepted again,
