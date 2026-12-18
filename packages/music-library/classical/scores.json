@@ -1286,6 +1286,11 @@
       "sha256": "3392e887583763723720ee19e8fb84dea27e81f11801edd70c487835ee5da761",
       "route": "source"
     },
+    "classical-barnard-farewell-to-erin": {
+      "bytes": 8694,
+      "sha256": "653895f88fbbda473b0982857e8a1e5bc8bc30a14a92f4d69aa7a1b814fef13c",
+      "route": "source"
+    },
     "classical-barnard-five-oclock-in-the-morning": {
       "bytes": 10991,
       "sha256": "d148ed543eb5aeb8256edacd9904044fc3aee59a8fc36d075eeff2d50857df41",
@@ -1516,6 +1521,11 @@
       "sha256": "ff082b8516082986068aeccff32ea2a9d2b32039eeb4821754767af70a116524",
       "route": "source"
     },
+    "classical-beethoven-quartet-op127-2": {
+      "bytes": 97729,
+      "sha256": "c125d2a93d89b4a16a102b731050b45f6b46975ff5443cb5ed83c82478e9ff30",
+      "route": "source"
+    },
     "classical-beethoven-quartet-op127-3": {
       "bytes": 100335,
       "sha256": "9de033082c6b1589cea2da9bf660594b326b5195069e13d4b8cce961fbd3f609",
@@ -1566,6 +1576,11 @@
       "sha256": "370eb875867a3e6a31b5877390fecb0b274078a01961e99780d20c82c64afe8d",
       "route": "source"
     },
+    "classical-beethoven-quartet-op135-4": {
+      "bytes": 66086,
+      "sha256": "313bbf6de6222a7406dcb314ab55b8d888769601cd4238fe0e46cd6dd4984b44",
+      "route": "source"
+    },
     "classical-beethoven-quartet-op18-1-1": {
       "bytes": 74254,
       "sha256": "f64770dd846256d29844522cc03a1a7186e309223d0de54fe404bf9494022634",
@@ -1584,6 +1599,11 @@
     "classical-beethoven-quartet-op18-2-1": {
       "bytes": 66221,
       "sha256": "d6053c6090ccc06ead9762af9792d23a3b1aa9a4f8950f31eddd004404ae4717",
+      "route": "source"
+    },
+    "classical-beethoven-quartet-op18-2-2": {
+      "bytes": 36828,
+      "sha256": "9c3858658dbc81cad29d00a192d727cd814816786c6c029f044ac81dada19f85",
       "route": "source"
     },
     "classical-beethoven-quartet-op18-2-3": {
@@ -1646,6 +1666,11 @@
       "sha256": "466f85c39269b96f3706c168e936d3913a71e4953510121cfedd0fb01b4be7f8",
       "route": "source"
     },
+    "classical-beethoven-quartet-op18-5-3": {
+      "bytes": 53997,
+      "sha256": "72c22fca9dba567523c95bd0862a259740290e60a24ac488fc59a45f35c75162",
+      "route": "source"
+    },
     "classical-beethoven-quartet-op18-5-4": {
       "bytes": 64981,
       "sha256": "82882f59a864eb36df8b02c805b7327bdd723b548b2ef9fd8bc9f7bdc65af5a9",
@@ -1664,6 +1689,11 @@
     "classical-beethoven-quartet-op18-6-3": {
       "bytes": 21476,
       "sha256": "2b39cc616e00dff76d9e04259ad282a588f82fd2e8f03537f7cfef1e546cab00",
+      "route": "source"
+    },
+    "classical-beethoven-quartet-op59-3-1": {
+      "bytes": 82601,
+      "sha256": "81b3422e269943ff241a52340698374f5bf70c970eaae724bb9ffc49626edd84",
       "route": "source"
     },
     "classical-beethoven-quartet-op59-3-2": {
@@ -1829,6 +1859,11 @@
     "classical-bizet-op21-2-le-matin": {
       "bytes": 20209,
       "sha256": "26c85ce9c08dceef638f8b4bc0000fde768968b9b0163ab78c2e247c654eddf5",
+      "route": "source"
+    },
+    "classical-bizet-op21-20-tarentelle": {
+      "bytes": 27786,
+      "sha256": "4c16103fd8d00d5f375ae18099ec5eec64d28e067a15cc40dd415361ade1fdf8",
       "route": "source"
     },
     "classical-bizet-op21-3-vieille-chanson": {
@@ -2136,6 +2171,11 @@
       "sha256": "98c54b88ae36c4433a062ad3a4aa5bb78e210349e6e4bf982edf028fe9774a1e",
       "route": "source"
     },
+    "classical-brahms-marienlieder-op22-2-marias-kirchgang": {
+      "bytes": 5639,
+      "sha256": "30e901e83b56a2507bf99e214f5dba5645fbb7134f2731b2f3d58391e9097b9a",
+      "route": "source"
+    },
     "classical-brahms-marienlieder-op22-6": {
       "bytes": 3431,
       "sha256": "2066b1cd90b80ede583b2662309763370af120e1988d959c74bccf45737ed867",
@@ -2211,6 +2251,11 @@
       "sha256": "57af85c42e14db7f6b887f2fd71aee28a5ab5c6163e2877079e945f0bc558e2a",
       "route": "source"
     },
+    "classical-brahms-op3-4-lied-aus-ivan": {
+      "bytes": 14940,
+      "sha256": "e45195f725baddafe8e34b36411a18512a1fcac9ba0ad89d6942ce017430382b",
+      "route": "source"
+    },
     "classical-brahms-op3-6-lied": {
       "bytes": 11041,
       "sha256": "d825601a171bb465327d6400d50b51d03ccc29a5f566dc5188eac785594fa2d6",
@@ -2271,6 +2316,11 @@
       "sha256": "19611c9eb90a05a4a3e247519cc18725e5e9cd0c91c1a618f11c43351e483d9f",
       "route": "source"
     },
+    "classical-brahms-op46-4-an-die-nachtigall": {
+      "bytes": 10607,
+      "sha256": "501fa93f06f0dc0f2f21fd2bce9c53c72f1792b78d263190fb0a57785e6f8c2a",
+      "route": "source"
+    },
     "classical-brahms-op47-2-liebesglut": {
       "bytes": 13488,
       "sha256": "f62513564d394b38beab569aeed47472ed1a5519b0d8fb52d1d2b7f22dc6afd2",
@@ -2299,6 +2349,11 @@
     "classical-brahms-op49-1-am-sonntag-morgen": {
       "bytes": 8383,
       "sha256": "01f213b024f879b112f40cbc33c5062e115d0f77b448fdf742dfe5efb243dd86",
+      "route": "source"
+    },
+    "classical-brahms-op49-3-sehnsucht": {
+      "bytes": 11949,
+      "sha256": "0089e9afc5c14f6cb8620ed62787499d1ad109a7eedff6138fc29aaa2fb92d40",
       "route": "source"
     },
     "classical-brahms-op49-5-abenddammerung": {
@@ -2456,6 +2511,11 @@
       "sha256": "9632feaae6340ffbf0c554791243ee81a2e65afa45f42eb34dbda03f6b5baa89",
       "route": "source"
     },
+    "classical-brahms-op91-2-geistliches-wiegenlied": {
+      "bytes": 24509,
+      "sha256": "cb3def8abbce87167eb67e3f9b791845efd4b69fe69fbf688cfbf22a1af8ff82",
+      "route": "source"
+    },
     "classical-brahms-op92-3-abendlied": {
       "bytes": 28613,
       "sha256": "f3105aeeb73a02123ade12008e878cddea505a0b0538a7d4bdd36c207cd656c2",
@@ -2464,6 +2524,11 @@
     "classical-brahms-quartet-op51-1-2": {
       "bytes": 46411,
       "sha256": "aae54f213c640a7ccf8218e8d82d0fa693a914dee9c6d0d35a0d35b33750e0bd",
+      "route": "source"
+    },
+    "classical-brahms-quartet-op51-2-2": {
+      "bytes": 55064,
+      "sha256": "2c50372df63ba45e4094bc23bb0d373d6ff222395cf982b1d6ab02eb8b3f261a",
       "route": "source"
     },
     "classical-brahms-quartet-op51-2-3": {
@@ -2546,6 +2611,11 @@
       "sha256": "1c460152f1941cd03614dd024b783479d6df57e7a4f896b5052fb679447da1cd",
       "route": "source"
     },
+    "classical-bridge-lament-h40-1": {
+      "bytes": 20214,
+      "sha256": "3e70f8629d7409e16fc662f9f3de15818da636482428183a0b8c3b575b07ea29",
+      "route": "source"
+    },
     "classical-bridge-love-went-a-riding-h114": {
       "bytes": 17123,
       "sha256": "c87dd69cffa3a4d5edb6169537a139a6cb00f4e836ccd4139e8b898d7ac6e8bc",
@@ -2609,6 +2679,16 @@
     "classical-busoni-quartet-op19-4": {
       "bytes": 91426,
       "sha256": "cc950a9b07b63e58a51f060b90cefd5d15601f77c18e3ac3c8f6d5eabef0db22",
+      "route": "source"
+    },
+    "classical-busoni-quartet-op26-1": {
+      "bytes": 142532,
+      "sha256": "268c2f4ce7fbd004b8caadef6f9e1babe6cd4da3486383301150994e42dc98d6",
+      "route": "source"
+    },
+    "classical-busoni-quartet-op26-4": {
+      "bytes": 109880,
+      "sha256": "3f76c69e5fb06c2c9502e8a57c1be4c71c4b11375ecf2387ea800a0c700987d5",
       "route": "source"
     },
     "classical-butterworth-bredon-hill-1-bredon-hill": {
@@ -3321,6 +3401,11 @@
       "sha256": "2b28c48561ea793ffac8fa0ea3b9474117eebd926b07a9d7d6f9c0d2ed0dd613",
       "route": "source"
     },
+    "classical-cornelius-op5-3-auf-eine-unbekannte": {
+      "bytes": 15414,
+      "sha256": "b22816567021be43590b66c5b5239db7ca8b27643eec4907663f2298c06ab09d",
+      "route": "source"
+    },
     "classical-cornelius-op5-4-ode": {
       "bytes": 12295,
       "sha256": "b94d9d1c2bda1f965fe35f17d959d7faea6d6abf511e217de34d2d4750396e99",
@@ -3576,6 +3661,11 @@
       "sha256": "d7be6087c8d8f4ee3f6acba60fdeee7e236f6a485334c7ad69b660b88957c7d3",
       "route": "source"
     },
+    "classical-debussy-bilitis-3-le-tombeau-des-naiades": {
+      "bytes": 14367,
+      "sha256": "ee61afc4c05c10004610f91a06279d4f36f2039980bafe03991203b57e71dfb2",
+      "route": "source"
+    },
     "classical-debussy-boat": {
       "bytes": 33162,
       "sha256": "4fcb0747059a3d1ffc55ec5c834c13e40658aa33867687ca8346bf0fcfc0056b",
@@ -3639,6 +3729,11 @@
     "classical-debussy-minstrels": {
       "bytes": 23607,
       "sha256": "b1d43febbc20ba8a19f39bbc39fa9f855df031ae046ba95e1f3fd7752575e4ba",
+      "route": "source"
+    },
+    "classical-debussy-quartet-op10-1": {
+      "bytes": 103121,
+      "sha256": "f1f66b6339853d4e6c66172924663f2dacfb78c57b772b77adef9f9fe8fdc93a",
       "route": "source"
     },
     "classical-debussy-quartet-op10-2": {
@@ -3801,9 +3896,19 @@
       "sha256": "f5c9aa13543e5f6d98fe958f83e0398ea15dd6b9366b1e496e1f6db318da3271",
       "route": "source"
     },
+    "classical-dvorak-quartet-op105-3": {
+      "bytes": 75387,
+      "sha256": "53cb434fb864f62931948c33db25680b256e16bf15cd2767cc762dca6b4a5521",
+      "route": "source"
+    },
     "classical-dvorak-quartet-op34-2": {
       "bytes": 57132,
       "sha256": "00bede5c3e2324bdb8fa00d462446fa21bff44ee82bae74b08f77defedfbbc96",
+      "route": "source"
+    },
+    "classical-dvorak-quartet-op34-3": {
+      "bytes": 66226,
+      "sha256": "62ee5de3422f62cbb3ce46443428b16870302797689c50f0e38586a41b103b86",
       "route": "source"
     },
     "classical-dvorak-quartet-op34-4": {
@@ -3829,6 +3934,11 @@
     "classical-dvorak-quartet-op51-4": {
       "bytes": 93918,
       "sha256": "42ea61b1b30da0aff8912c50b5e6a36b7f9454e0aa8eec0315fcdf37ae16fc08",
+      "route": "source"
+    },
+    "classical-dvorak-quartet-op61-1": {
+      "bytes": 167790,
+      "sha256": "d6cc094b008976dd8f0080974689ebce6308d2d1357181be0bfba8fdda93147d",
       "route": "source"
     },
     "classical-dykes-almsgiving": {
@@ -4111,6 +4221,11 @@
       "sha256": "4aad222544f19fd80e5dbe3671e72cbfa540b44bd66e551d25753c89dd6d65cc",
       "route": "source"
     },
+    "classical-ferrari-le-sommeil": {
+      "bytes": 12157,
+      "sha256": "c249b4e3d2a348fac6e7ad43a3cc76c89b2948c7f1c5399219c2fd83e4f5d13b",
+      "route": "source"
+    },
     "classical-field-nocturne-1": {
       "bytes": 21182,
       "sha256": "e6533eafed34575f9b3918136c5dd145dbe3ebd93dfb0c30edd3eae293c33e80",
@@ -4351,6 +4466,11 @@
       "sha256": "3af583787e1fe4ca812ca8d2ac5699a0b9f5f9f1c0f7c7a15c2b55e299edd987",
       "route": "source"
     },
+    "classical-gabriel-only": {
+      "bytes": 7082,
+      "sha256": "19d2d2fed02e973512fff06cb0f534c964cec0c733b33b55d13ffff175d031a8",
+      "route": "source"
+    },
     "classical-gabriel-skipper-and-his-boy": {
       "bytes": 10723,
       "sha256": "0082054bdc9ed07deed8f0139348005c763e90d041c4359d6bfca762f84d6880",
@@ -4546,9 +4666,19 @@
       "sha256": "a46e07fe292349ef52244a9ee9dbcb9a1fae9d218a6a502333f2168d2348d860",
       "route": "source"
     },
+    "classical-grandval-nouvelles-melodies-6-chrysa": {
+      "bytes": 15256,
+      "sha256": "2282f8011a0b7dcb07abaad2b988c6ccfcb9d96e520a8314e2926f60c534477c",
+      "route": "source"
+    },
     "classical-grandval-sacrifice": {
       "bytes": 7651,
       "sha256": "23b5f873b422a120902e51cd3cf5dea3ebf1b826932cd73954f6f7391eff400f",
+      "route": "source"
+    },
+    "classical-grandval-villanelle": {
+      "bytes": 24264,
+      "sha256": "cef038193c87424359030b3b08ed132d4c303d79a55a21e464416c662a94fc63",
       "route": "source"
     },
     "classical-grieg-aftenstemning": {
@@ -5326,6 +5456,11 @@
       "sha256": "2ae01287626223c3518e4b080f592753a6684d4924a72fc7691b3d5ffccb765a",
       "route": "source"
     },
+    "classical-haydn-quartet-op76-1-4": {
+      "bytes": 59955,
+      "sha256": "ba0dafef8d9018602ead2ef8287ec8f938fb18f8e2f7267041b5be7371d1d549",
+      "route": "source"
+    },
     "classical-haydn-quartet-op76-2-1": {
       "bytes": 56676,
       "sha256": "1fe3ba5e25464a4842a500a17c6a09aaf5deb7a3e1a05d9da7cc670454dd746c",
@@ -5344,6 +5479,11 @@
     "classical-haydn-quartet-op76-3-3": {
       "bytes": 22352,
       "sha256": "f22283a4ea7cff9e65e0ac5c053b8fa7b3e3d5d05be56b56fdc851b1eceb9a05",
+      "route": "source"
+    },
+    "classical-haydn-quartet-op76-4-2": {
+      "bytes": 30748,
+      "sha256": "e98336631a7ea5c33056f87e229d2468e8f3260eecd15ae85d557c55881a760f",
       "route": "source"
     },
     "classical-haydn-quartet-op76-4-3": {
@@ -5556,6 +5696,11 @@
       "sha256": "51a6fc5d9739dd27f6e0b485b95d1040e897f0b2000511eafa66e5fa494f3f0a",
       "route": "source"
     },
+    "classical-holmes-contes-divins-1-aubepine-de-saint-patrick": {
+      "bytes": 15840,
+      "sha256": "8f61483da9018175c7b40bf9f4a99d9d899c9f800f00b7688923fed0864fc009",
+      "route": "source"
+    },
     "classical-holmes-contes-divins-3-le-chemin-du-ciel": {
       "bytes": 13938,
       "sha256": "7c5c08f3e2796da84c23c7ff66746b1a8e4d5cda4d2d463b49f82be6c7690dc3",
@@ -5684,6 +5829,11 @@
     "classical-holmes-melodies-piano-chant-6": {
       "bytes": 16980,
       "sha256": "b6bee746c0e38a5c5ea50182a0daf47ebfb1161eb207d66211e17ed348fb581d",
+      "route": "source"
+    },
+    "classical-holmes-melodies-piano-chant-7-chanson-catalane": {
+      "bytes": 17712,
+      "sha256": "eafe53c92b450b091ac060c106f34347b358d39197a811a132bc1028889706e9",
       "route": "source"
     },
     "classical-holmes-moutons-des-anges-contes-divins-6": {
@@ -5841,6 +5991,11 @@
       "sha256": "d856c4fcaaf097d2295b653a2369e45509b414cd107b2d663366dd08525d980b",
       "route": "source"
     },
+    "classical-jaell-les-orientales-7-le-voile": {
+      "bytes": 25490,
+      "sha256": "ee70a425980c5b4b3795ca3e6e1969a34ea57b870911f87e8d92fdb1058b2c50",
+      "route": "source"
+    },
     "classical-jaell-melodies-1-a-toi": {
       "bytes": 7835,
       "sha256": "5581e14c886699276f0ea797980c01b1dfa4809603cefac3e2c8ded9541bad14",
@@ -5849,6 +6004,11 @@
     "classical-jaell-melodies-4-bonheur-s-effeuille": {
       "bytes": 11675,
       "sha256": "4df7c4bbce54b9997534715206d24ce051f5121e625612742eb241ad63c766b8",
+      "route": "source"
+    },
+    "classical-janacek-quartet-1-1": {
+      "bytes": 45834,
+      "sha256": "c906912b6360f757999add858dc3e361a6d62d1e480715dbefe29d7baba1299b",
       "route": "source"
     },
     "classical-janacek-quartet-1-2": {
@@ -5949,6 +6109,11 @@
     "classical-kinkel-lieder-op7-1": {
       "bytes": 8248,
       "sha256": "42f5ec498a579817cb7afc4e7ea08d313543e1efc978048b16152573d7e26055",
+      "route": "source"
+    },
+    "classical-kinkel-op10-1-nachgefuhl": {
+      "bytes": 3834,
+      "sha256": "c21f8a22e1b15e3588229669d7c7fdaaa9f019fe4078b893312dcb904d14738e",
       "route": "source"
     },
     "classical-kinkel-op10-2-der-kuss": {
@@ -6056,6 +6221,11 @@
       "sha256": "cec6a1c110e83fc4aa67d173e0443b4765e78c65f0c7479d7a69a9cb8aeba651",
       "route": "source"
     },
+    "classical-kinkel-op8-4-abendfeier": {
+      "bytes": 9687,
+      "sha256": "153a6a1b99ceb8b66a6c265a2e24912cfd69d369eef7b0911778ed83a6f2cd5a",
+      "route": "source"
+    },
     "classical-kinkel-op8-5-trennung": {
       "bytes": 5557,
       "sha256": "4087a6a43318775cae2dbb5d64912e7b900b09ae98df144ffbb5fc92bf88cc55",
@@ -6089,6 +6259,16 @@
     "classical-kuhlau-sonatina-20-1": {
       "bytes": 18850,
       "sha256": "fc594fc31be10de87d564b4a5b0569735d7d050f8b0e10e9d8aa472aea8027f6",
+      "route": "source"
+    },
+    "classical-lalo-quartet-op19-2": {
+      "bytes": 85924,
+      "sha256": "32d9136ea16c47e7182df334428e06e0a664c658e0ec17530f1a784692b8e76c",
+      "route": "source"
+    },
+    "classical-lalo-quartet-op19-4": {
+      "bytes": 123575,
+      "sha256": "ec4f555b637d7b0e97f51df01532c3b38cdd8a8fbf3ec27382175d3323a40cd0",
       "route": "source"
     },
     "classical-lang-am-bache-op20": {
@@ -6231,6 +6411,11 @@
       "sha256": "951706e736b7da24daf5be2761a9941231ade9460eab3443173afe9028c1cdee",
       "route": "source"
     },
+    "classical-lang-op26-6-schilflied": {
+      "bytes": 8373,
+      "sha256": "3583cb895563a2ef5946b4a73148b99d2691b3ee305dc8ccf380f0e28a963add",
+      "route": "source"
+    },
     "classical-lang-op29-1": {
       "bytes": 10795,
       "sha256": "be8b6a35be07a64c1d924fefc6f4c767b04eb88e4ff50b2d783b305225859636",
@@ -6254,6 +6439,11 @@
     "classical-lang-op36-3-seid-mir-gegrusst": {
       "bytes": 14675,
       "sha256": "0af29afa53b3c56d6bf36a7d657866b2e3529ff91c81f823f4540b49f3f2851b",
+      "route": "source"
+    },
+    "classical-lang-op8-2-in-die-ferne": {
+      "bytes": 14356,
+      "sha256": "9dc3ca1097482624c1101f7f15405891b2edf75b7d2e7d3b526c13f5340552be",
       "route": "source"
     },
     "classical-lang-scheideblick-op10-5": {
@@ -6336,9 +6526,19 @@
       "sha256": "2c544d1aad7ff19b62d35757637a80849a437ac7ecb3362b0eaedd4c41e5273e",
       "route": "source"
     },
+    "classical-lehmann-flapper-songs-1-in-the-garden": {
+      "bytes": 7544,
+      "sha256": "9c749904b4c43e1c2b08366b4a17daf9c71f3329ea4f57dc16d0f9c8cdf34532",
+      "route": "source"
+    },
     "classical-lehmann-flapper-songs-2-this-beautiful-world": {
       "bytes": 6658,
       "sha256": "d333567819a643a465cf2e9bed81832759adde38fb8177817c32fdfe7632ec29",
+      "route": "source"
+    },
+    "classical-lehmann-flapper-songs-3-my-sister-nell": {
+      "bytes": 7191,
+      "sha256": "8759ad5f1b59965f6570c8f77c85b35c5889ce824fa51dfd66f424efa6267164",
       "route": "source"
     },
     "classical-lehmann-how-delicious-is-the-winning": {
@@ -6384,6 +6584,11 @@
     "classical-lehmann-songs-of-love-and-spring-2-when-young-love-comes-knocking": {
       "bytes": 5559,
       "sha256": "4702ebac2c548b1eefb474e10bf9c0107c57abd8f7f703ad99aeb1b1fecf2040",
+      "route": "source"
+    },
+    "classical-lehmann-songs-of-love-and-spring-4-dawning-love": {
+      "bytes": 14353,
+      "sha256": "3e519745a017d5324f5000ac1a55f07d4d5cc5cde73e5e837b475eb0f7821700",
       "route": "source"
     },
     "classical-lehmann-songs-of-love-and-spring-5": {
@@ -6511,6 +6716,11 @@
       "sha256": "a30f961145a7c5968196deac67b9e7ecee4d7fb03a9934da994ec36540068c4f",
       "route": "export"
     },
+    "classical-mahler-fahrender-gesell-2-ging-heut-morgen-ubers-feld": {
+      "bytes": 18827,
+      "sha256": "d7e646ba1f3cf55c4ffb9250f33b57b5f08ea8af0b92a89dfbca9ca85337202b",
+      "route": "source"
+    },
     "classical-mahler-fahrender-gesell-4-zwei-blauen-augen": {
       "bytes": 14944,
       "sha256": "7874445ad734e6308fbdd1d36316d8ee5dfc9eb8e36f5a323c42bcbc677c789a",
@@ -6596,6 +6806,11 @@
       "sha256": "a4b42bf8bacffe5e03ebf560eb679bdbbe7344c0a1c419e212f185c6574fdc6f",
       "route": "source"
     },
+    "classical-mayer-op7-2-o-lass-mich-dein-gedenken": {
+      "bytes": 7591,
+      "sha256": "da9fd6e440c17fd0f976a464a955a44d071f4b40fbd538b673239ec61bc72594",
+      "route": "source"
+    },
     "classical-mayer-quartet-a-major-1": {
       "bytes": 72967,
       "sha256": "1a857a3c7cc6d67b0502f3b8c2b674a27d8bc0e2ab1c72675db780bf504ae460",
@@ -6626,6 +6841,11 @@
       "sha256": "c41aca6066ace8b501c441b6b50418914f04cb8a07505f8d5d0a2337755d3ef7",
       "route": "source"
     },
+    "classical-mayer-quartet-d-major-4": {
+      "bytes": 60513,
+      "sha256": "7693459df84930659927f5d66282174e96171360be93138bf99dfbc90bd1dafb",
+      "route": "source"
+    },
     "classical-mayer-quartet-d-minor-3": {
       "bytes": 86878,
       "sha256": "d04b7a3ce3b71951cd1ebccce4e3212dd1feff4009934449a5a0ad9e40b92ce5",
@@ -6649,6 +6869,11 @@
     "classical-mayer-quartet-e-minor-3": {
       "bytes": 40932,
       "sha256": "ad66a01d0dfe303c96ea9ed9967e574846273c14b33d3f249105a65afe4a0333",
+      "route": "source"
+    },
+    "classical-mayer-quartet-f-major-1": {
+      "bytes": 89868,
+      "sha256": "fece6ca6c8006f9865193c6a5c11b7ba7f3d8e885c9af6a0fa7fc84392c899d7",
       "route": "source"
     },
     "classical-mayer-quartet-f-major-3": {
@@ -6781,9 +7006,29 @@
       "sha256": "d34bfe25d685dcbc5bf56af1268fe3deb19d660627332f2f99da62259e0e93dc",
       "route": "source"
     },
+    "classical-mendelssohn-quartet-op12-3": {
+      "bytes": 27443,
+      "sha256": "67c7d74c4773e7d5a388571aa137c9a68dff4e907b7d1146d1e38cc499dfad69",
+      "route": "source"
+    },
+    "classical-mendelssohn-quartet-op12-4": {
+      "bytes": 108944,
+      "sha256": "235707167f4b96ffd3b259d001a0ccef4f9da6ca1f83d642684c211bb2f544ba",
+      "route": "source"
+    },
+    "classical-mendelssohn-quartet-op13-4": {
+      "bytes": 102617,
+      "sha256": "b827882fb7037da59ec6998a3ef729e40ddae4cee3a2518eb84a6cb0a1661289",
+      "route": "source"
+    },
     "classical-mendelssohn-quartet-op44-1-2": {
       "bytes": 49256,
       "sha256": "6158f5b1d288fccc975adbbe539b3cc2f62f9968b24f1c3867ea773da3b81068",
+      "route": "source"
+    },
+    "classical-mendelssohn-quartet-op44-1-3": {
+      "bytes": 58818,
+      "sha256": "e7017de5d5900a1f39a45750096e691f2414afb6de94726e82a1d037396fcd3e",
       "route": "source"
     },
     "classical-mendelssohn-quartet-op44-1-i": {
@@ -7426,6 +7671,11 @@
       "sha256": "3269242ec6aa30f3afc3e03f8c79b20f4dc5e58cc45cf3e756ee25f9f67951e0",
       "route": "source"
     },
+    "classical-munktell-10-songs-2-dans-le-lointain-des-bois": {
+      "bytes": 9446,
+      "sha256": "32c08a5141ccc688a2f41d750a01e958a2ca1a72d9b680c12db57b7adae0a5c9",
+      "route": "source"
+    },
     "classical-munktell-10-songs-6-fascination": {
       "bytes": 11572,
       "sha256": "eea482f9c299af2a38c21032d973a6171738f7a1dfb4460c2239ec3d89e73f7d",
@@ -7439,6 +7689,11 @@
     "classical-munktell-ce-quentendent-les-nuits-3": {
       "bytes": 17090,
       "sha256": "981bf3c1017f4326be18d82188cc651e1fae0c7910c6f231cace4e74fcb3e632",
+      "route": "source"
+    },
+    "classical-munktell-fjerran-pa-enslig-stig": {
+      "bytes": 8587,
+      "sha256": "1e18330aaaed924edf456e63253ed602e26fee1b2be4ec9e1bddaa7d0d963d3d",
       "route": "source"
     },
     "classical-munktell-osterns-natt": {
@@ -8079,6 +8334,11 @@
     "classical-reger-maria-wiegenlied-op76-52": {
       "bytes": 13934,
       "sha256": "877e77aabffb455970a63b7b7cb45ceb67e8c7933080e2b08c853ab8c2104f72",
+      "route": "source"
+    },
+    "classical-reger-quartet-op109-3": {
+      "bytes": 87324,
+      "sha256": "04180e9515c803629cd3d30f4d668a50793bd7bab3143d53a6b64f8e90f8f06c",
       "route": "source"
     },
     "classical-reichardt-12-gesange-1-fruhlingslied": {
@@ -9161,6 +9421,11 @@
       "sha256": "3c636453c8e5eb4fd2380adfb4ae91cde4400905959b68a09136f428dc69faa8",
       "route": "source"
     },
+    "classical-schubert-schwanengesang-d957-6-in-der-ferne": {
+      "bytes": 15808,
+      "sha256": "adfe5bb843d6e7510f3646941d3c64b10526ebe61b19698cc39e864c7cac44ba",
+      "route": "source"
+    },
     "classical-schubert-schwanengesang-d957-9": {
       "bytes": 6717,
       "sha256": "4be3cd85a58226acb58b3fcfd78cc1aaaf496a0b2e089154187b16136ee30449",
@@ -9436,6 +9701,11 @@
       "sha256": "5fa27710171dd830fd4cd5cb1b4e3ac0d0b420326c7702c24697746cd2bb970a",
       "route": "source"
     },
+    "classical-schumann-frauenliebe-op42-5-helft-mir-ihr-schwestern": {
+      "bytes": 11407,
+      "sha256": "3db6c94e52c6672314d4ac7bc37081ccfd37e8507e4bfa98dca037edaa35d749",
+      "route": "source"
+    },
     "classical-schumann-happy-farmer": {
       "bytes": 6997,
       "sha256": "88771e83d828f2dc85b1d71546bfdae2c4f704315b606ed68d689caac78bf742",
@@ -9464,6 +9734,11 @@
     "classical-schumann-liederkreis-op39-12": {
       "bytes": 13501,
       "sha256": "11e6d70d2d6ac42553bfaf1143c87b697847cd8ee7d62737204208dfcaff53e9",
+      "route": "source"
+    },
+    "classical-schumann-liederkreis-op39-3-waldesgesprach": {
+      "bytes": 12549,
+      "sha256": "c0bcba065749eac670b72e0b112fd8c274e86ada2b511feda54e3e06184fa61e",
       "route": "source"
     },
     "classical-schumann-liederkreis-op39-4-die-stille": {
@@ -9621,6 +9896,11 @@
       "sha256": "1516582f406ebba25f4a93e0b0b5c70391abb065d883cb43a8c7c84d63e55ba5",
       "route": "source"
     },
+    "classical-schumann-op96-5-himmel-und-erde": {
+      "bytes": 13059,
+      "sha256": "72e4c8aca64df440bbc2b91ee1832d667a4efa154f29a643bcf884319ceed0ac",
+      "route": "source"
+    },
     "classical-schumann-paganini-concert-study-op10-3": {
       "bytes": 40816,
       "sha256": "9ac510dfc1ecacf86ea00a589ef1bf7cf108b8788858099405bef7f39af6a381",
@@ -9750,6 +10030,11 @@
       "bytes": 118831,
       "sha256": "08a82baddcec2e5fee15b248b577a6dab6f84b307cdd62697c4572fd0a7cd855",
       "route": "export"
+    },
+    "classical-smetana-quartet-1-1": {
+      "bytes": 82486,
+      "sha256": "4f3157ccdc71b263abca9a7ab83aa8342345cfde020d67a84b031af5346893c1",
+      "route": "source"
     },
     "classical-smetana-quartet-1-3": {
       "bytes": 51662,
@@ -9891,6 +10176,16 @@
       "sha256": "fdc5fb4ffd280d8761fe5af368b6a65476f6a14d5a78737f8f54608a4d03e6d1",
       "route": "source"
     },
+    "classical-stanford-quartet-op44-2": {
+      "bytes": 65662,
+      "sha256": "89eb0c02b39474d1a1ebc6d422b9eed6fff3e83eb7e38fec6bf67e1bbc3942e3",
+      "route": "source"
+    },
+    "classical-stanford-quartet-op44-3": {
+      "bytes": 51071,
+      "sha256": "332fff72617df2c393c62ec6e60d9c2636c7f4ea9c1b0012dbc3149f2345ec02",
+      "route": "source"
+    },
     "classical-stanford-quartet-op44-4": {
       "bytes": 94388,
       "sha256": "ff752c17d9597a6c5a044cb3a46c4f4fcff5dc764f01529c3be9343ca9424e25",
@@ -9931,6 +10226,11 @@
       "sha256": "6b99c05381e7abe264f6ef51d4251f3949dd9386481bdcd29b7877a7b87b54ad",
       "route": "source"
     },
+    "classical-stenhammar-quartet-1-op2-2": {
+      "bytes": 60175,
+      "sha256": "6c83ccacef30959497379a9998f6411b7c4fc82c517d6d84e9617bc79cb71a75",
+      "route": "source"
+    },
     "classical-stenhammar-quartet-1-op2-3": {
       "bytes": 97006,
       "sha256": "c3a601e150534d8b9b5de66d3cf5ce3f7dbb3739315677f51658ddeb94fbb590",
@@ -9939,6 +10239,11 @@
     "classical-stenhammar-quartet-4-op25-1": {
       "bytes": 156198,
       "sha256": "1d66d8ea2dfd3fce15bc8df59c11b945feb9cfa9eb1af004a65fd9f55a17d441",
+      "route": "source"
+    },
+    "classical-stenhammar-quartet-4-op25-3": {
+      "bytes": 129209,
+      "sha256": "6bd9064588453f6feede73d49a53f72468c9bdf5dbac08b624c16f8da90e6f7e",
       "route": "source"
     },
     "classical-strauss-radetzky": {
@@ -10024,6 +10329,11 @@
     "classical-tchaikovsky-piano-concerto-1": {
       "bytes": 65827,
       "sha256": "b62672aab238043b111bb236ca2a60ed2239a374feaa217400b3ef17be9e1f30",
+      "route": "source"
+    },
+    "classical-tchaikovsky-quartet-1-op11-2": {
+      "bytes": 41872,
+      "sha256": "90bf2b7dacf42737f6bb4c28faae10e0b581cccfd80a00787c4a842006722346",
       "route": "source"
     },
     "classical-tchaikovsky-quartet-1-op11-3": {
@@ -10141,6 +10451,11 @@
       "sha256": "f29a0bf8662f8378aad55fad4625fff48b15a460fb40e81d4a01ba8289d5fe98",
       "route": "source"
     },
+    "classical-viardot-havanaise-melodies-5-gentilles-hirondelles": {
+      "bytes": 18350,
+      "sha256": "c7f20b1f5845c00e1c75ba65022f3af0093a52e55a300621607deab08f3f69d9",
+      "route": "source"
+    },
     "classical-viardot-lamento-vwv1139": {
       "bytes": 11388,
       "sha256": "d127b6f3ced028651911e65c7819c4667264fdac23c27cd8c3ac9fd726d3b9d8",
@@ -10179,6 +10494,16 @@
     "classical-viardot-six-melodies-5-madrid": {
       "bytes": 18124,
       "sha256": "0e5703917e4a0e2993b1b32b86054f62066cf9ab45abd4d74aecdc03924f01ad",
+      "route": "source"
+    },
+    "classical-viardot-six-melodies-6-les-filles-de-cadix": {
+      "bytes": 12071,
+      "sha256": "f7d9f6fe04fd71905788f46bab65de34eec1cbdf744ebf75840d50da45d3734a",
+      "route": "source"
+    },
+    "classical-vieuxtemps-quartet-op44-2": {
+      "bytes": 86233,
+      "sha256": "b87802e9e4fb167ed7b24d2fe3434da0c07b714be6e3511e1f826a72c30d1e19",
       "route": "source"
     },
     "classical-viotti-quartet-e-minor-w2a2-2": {
@@ -10244,6 +10569,11 @@
     "classical-wagner-wesendonck-1-der-engel": {
       "bytes": 11154,
       "sha256": "556c7580f210d521bcd8c84fcea637ddeba361e3b79c897ff2d8202ad3ffca63",
+      "route": "source"
+    },
+    "classical-wagner-wesendonck-2-stehe-still": {
+      "bytes": 16066,
+      "sha256": "729694fb8ef99123779cbfaac08d65272906482c79f944c5576d2d5aa8878df8",
       "route": "source"
     },
     "classical-wagner-wesendonck-lieder-4": {
@@ -10514,6 +10844,11 @@
     "classical-zumsteeg-op4-2-morgenfreude": {
       "bytes": 6146,
       "sha256": "35488089d2381d7f94c169a5cf2470fb47f72767877aba0849961b623fac0efe",
+      "route": "source"
+    },
+    "classical-zumsteeg-op4-4-an-meine-zither": {
+      "bytes": 6645,
+      "sha256": "092909b356ee000e6d66c8c8b64eb1024062f4fa986af9e6180bf72a62a88064",
       "route": "source"
     },
     "classical-zumsteeg-op4-6-lied-in-der-ferne": {

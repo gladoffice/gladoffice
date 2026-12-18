@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op3-4-lied-aus-ivan",
+  "name": "6 Gesänge, Op. 3, No. 4 Lied aus dem Gedicht „Ivan“",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "6 Gesänge, Op. 3, No. 4 Lied aus dem Gedicht „Ivan“",
+  "composer": "Johannes Brahms",
+  "description": "A German Lied for voice and piano, with the words kept. Suits recitals or song study.",
+  "sourceNote": "6 Gesänge, Op. 3, No. 4 Lied aus dem Gedicht „Ivan“. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/6_Songs,_Op.3/4_Lied_aus_dem_Gedicht_„Ivan“/lc5667849.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/brahms-op3-4-lied-aus-ivan.gladmusic"
+}

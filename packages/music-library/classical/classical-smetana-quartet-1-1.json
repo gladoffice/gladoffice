@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-smetana-quartet-1-1",
+  "name": "From My Life — String Quartet No. 1 in E minor, I Allegro vivo appassionato",
+  "popularity": 35,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in E minor, I Allegro vivo appassionato",
+  "composer": "Bedřich Smetana",
+  "description": "A passionate, fast opening movement for string quartet (two violins, viola and cello). Stormy and urgent, it suits chamber study or intense listening.",
+  "sourceNote": "String Quartet No. 1 in E minor, I Allegro vivo appassionato. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Smetana,_Bedřich/String_Quartet_No.1/sq7483523.mxl (CC0).",
+  "style": "romantic",
+  "key": "E minor",
+  "moods": [
+    "energetic",
+    "reflective"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/smetana-quartet-1-1.gladmusic"
+}

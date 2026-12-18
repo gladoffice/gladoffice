@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-vieuxtemps-quartet-op44-2",
+  "name": "String Quartet No. 1 in E minor, Op. 44, II Adagio molto espressivo",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in E minor, Op. 44, II Adagio molto espressivo",
+  "composer": "Henri Vieuxtemps",
+  "description": "A slow, very expressive movement for string quartet (two violins, viola and cello). Suits chamber study or reflective listening.",
+  "sourceNote": "String Quartet No. 1 in E minor, Op. 44, II Adagio molto espressivo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Vieuxtemps,_Henri/String_Quartet_No.1,_Op.44/sq13541194.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/vieuxtemps-quartet-op44-2.gladmusic"
+}

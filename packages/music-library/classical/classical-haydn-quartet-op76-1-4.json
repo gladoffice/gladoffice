@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-haydn-quartet-op76-1-4",
+  "name": "String Quartet in G major, Op. 76 No. 1, Hob. III:75, IV Allegro ma non troppo",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "String Quartet in G major, Op. 76 No. 1, Hob. III:75, IV Allegro ma non troppo",
+  "composer": "Joseph Haydn",
+  "description": "A lively closing movement for string quartet (two violins, viola and cello). Brisk and witty, it suits chamber study or a bright background.",
+  "sourceNote": "String Quartet in G major, Op. 76 No. 1, Hob. III:75, IV Allegro ma non troppo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III75,_Op.76_No.1/sq15049456.mxl (CC0).",
+  "style": "classical-era",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/haydn-quartet-op76-1-4.gladmusic"
+}

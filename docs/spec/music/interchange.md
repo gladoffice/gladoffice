@@ -227,10 +227,27 @@ moved …` or `ornament accidental moved …` and is not on the list).
   changes): `cue note (silent in MusicXML) left out` (MusicXML defines a cue note as silent)
   and `slur start with no stop left out` (a slur with no end is neither drawn nor played).
 
+  **Classical residue rules R2, R3 and R5** (owner decision, 2026-12-18; music-library.md,
+  Classical residue; `explained` names `owner decision, 2026-12-18: classical residue rules R2,
+R3 and R5`). R1 (`placeholder note without a notehead silenced`) and R4 (`harmonic`) are not on
+  the list: they wait for the owner's listening.
+  - R2, playback marks moved or approximated: `trill wavy line past its note's end drawn over
+the note`, `technique mark moved to nearest following voice event`, `colliding tech; last
+mark used`, `simultaneous hairpin marks; last used`, `niente hairpin uses the nearest
+supported dynamic level`, `rit./accel. default amount limited to the tempo range`;
+  - R3, marks the importer keeps on the note or bar but does not play, only when reported
+    `kept` (one that had to be dropped is not covered): `soft-accent`, `other-articulation`,
+    `other-notation`, `other-direction`, `open`, `slide`, `sound play`, `sound
+instrument-change`, `accidental words without an ornament`, `second ornament <name>`,
+    `second lyric of a verse`, `lyric on a rest or grace note`, `lyric without text`, `lyric
+extend stop`;
+  - R5, `hairpin on the part's last event left out` (Marks left open at the end).
+
   Still not on the list, because they can be wrong notes: `detached-legato` and other
-  articulations the model lacks, and every duration, onset, key or repeat approximation
-  (`duration … disagrees with written value`, `overfull measure lengthened`, `event timing
-rounded or clipped`, `two forward repeats on one bar; one is lost`, …).
+  articulations the model lacks (but those R3 names, when kept), and every duration, onset,
+  key or repeat approximation (`duration … disagrees with written value`, `overfull measure
+lengthened`, `event timing rounded or clipped`, `two forward repeats on one bar; one is
+lost`, …).
 
   Every other kind still needs a person, or the same-print double-reading rule for an
   OMR misreading (Correcting an OMR misreading, above). A test (`music import explains only harmless
@@ -661,10 +678,14 @@ with no stop left out`): no program draws or plays it. A hairpin of a track
   barline, or past the cut of a movement, or a "dim." in words is never followed by a
   dynamic) ends at the track's last event after it (`hairpin with no end closed at the
 part's last event`), which is how playback already read it; one that starts on the
-  track's last event stays open. "D.C. al Fine" (and "D.S. al Fine") words set the jump;
-  their "al Fine" is the model's `fine` bar, so they are reported (`al Fine text; requires
-a separate Fine mark`) only when no bar before the jump has `fine` or the jump is not
-  its section's last bar (bars after it could never play).
+  track's last event, with nothing after it to reach (a swell over the final chord), is left
+  out (`hairpin on the part's last event left out`; owner decision, 2026-12-18, rule R5), with
+  its "cresc." or "dim." words; where it began while an earlier hairpin was still open, it
+  becomes that hairpin's end, as check and playback read it before.
+  "D.C. al Fine" (and "D.S. al Fine") words set the jump; their "al Fine" is the model's
+  `fine` bar, so they are reported (`al Fine text; requires a separate Fine mark`) only when
+  no bar before the jump has `fine` or the jump is not its section's last bar (bars after it
+  could never play).
 - Slurs keep their numbers (`slur`). Ornaments: trill-mark, turn, delayed-turn,
   inverted-turn, delayed-inverted-turn, mordent and inverted-mordent become `orn`;
   their auxiliaries are the next letter above or below the written note, with the

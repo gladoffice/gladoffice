@@ -173,26 +173,37 @@ export function directionPlacer(bars: Bar[], contexts: readonly { ticks: number 
 
 /**
  * A hairpin still open after its track's last mark ends at the track's last event (a rest too)
- * after it, as playback already read it; one on that event itself stays open (interchange.md,
- * Marks left open at the end). Marks are taken in the order check takes them.
+ * after it, as playback already read it; one on that event itself is left out (interchange.md,
+ * Marks left open at the end; rule R5). Marks are taken in the order check takes them.
  */
 export function closeOpenHairpins(bars: Bar[], report: InterchangeNote[]) {
   const tracks = new Set(bars.flatMap((bar) => Object.keys(bar.notes)))
   for (const track of tracks) {
     let open: NoteEvent | undefined
     let last: NoteEvent | undefined
+    // whether the open hairpin's start is also where the hairpin before it ends
+    let ends = false
     for (const bar of bars) {
       const events = bar.notes[track] ?? []
       const timed = [...voicesIn(events)]
         .flatMap((voice) => timeVoice(voiceEvents(events, voice)))
         .sort((a, b) => a.start - b.start)
       for (const { event } of timed) {
+        const starts = event.hairpin === 'cresc' || event.hairpin === 'dim'
+        if (starts) ends = !!open && !event.dyn
         if (event.dyn || event.hairpin) open = last = undefined
-        if (event.hairpin === 'cresc' || event.hairpin === 'dim') open = event
+        if (starts) open = event
         else if (open && !event.grace) last = event
       }
     }
-    if (!open || !last) continue
+    if (!open) continue
+    if (!last) {
+      if (ends) open.hairpin = 'end'
+      else delete open.hairpin
+      delete open.hairpinText
+      report.push({ kind: 'dropped', what: "hairpin on the part's last event left out" })
+      continue
+    }
     last.hairpin = 'end'
     report.push({
       kind: 'approximated',

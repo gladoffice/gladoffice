@@ -533,6 +533,13 @@
       "died": "1924-11-04"
     },
     {
+      "id": "ferrari",
+      "name": "Gabrielle Ferrari",
+      "short": "Ferrari",
+      "born": "1851-09-14",
+      "died": "1921-07-04"
+    },
+    {
       "id": "field",
       "name": "John Field",
       "short": "Field",
@@ -852,6 +859,13 @@
       "name": "Friedrich Kuhlau",
       "short": "Kuhlau",
       "died": "1832-03-12"
+    },
+    {
+      "id": "lalo",
+      "name": "Édouard Lalo",
+      "short": "Lalo",
+      "born": "1823-01-27",
+      "died": "1892-04-22"
     },
     {
       "id": "lang",
@@ -1464,6 +1478,13 @@
       "short": "Viardot",
       "born": "1821-07-18",
       "died": "1910-05-18"
+    },
+    {
+      "id": "vieuxtemps",
+      "name": "Henri Vieuxtemps",
+      "short": "Vieuxtemps",
+      "born": "1820-02-17",
+      "died": "1881-06-06"
     },
     {
       "id": "viotti",

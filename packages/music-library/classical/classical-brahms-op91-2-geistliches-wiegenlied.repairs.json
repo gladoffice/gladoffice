@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "2 Gesänge, Op. 91, No. 2 Geistliches Wiegenlied",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "presentation": [],
+  "batch": "bulk13 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Brahms,_Johannes/2_Gesänge,_Op.91/2_Geistliches_Wiegenlied/lc6320420.mxl",
+    "edition": "OpenScore Lieder; scores/Brahms,_Johannes/2_Gesänge,_Op.91/2_Geistliches_Wiegenlied/lc6320420.mxl"
+  },
+  "checks": []
+}

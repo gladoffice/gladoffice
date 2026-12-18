@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stanford-quartet-op44-3",
+  "name": "String Quartet No. 1 in G major, Op. 44, III Largo con molto espressione",
+  "popularity": 8,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in G major, Op. 44, III Largo con molto espressione",
+  "composer": "Charles Villiers Stanford",
+  "description": "A slow, deeply expressive movement for string quartet (two violins, viola and cello). Suits chamber study or reflective listening.",
+  "sourceNote": "String Quartet No. 1 in G major, Op. 44, III Largo con molto espressione. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Stanford,_Charles_Villiers/String_Quartet_No.1,_Op.44/sq10517302.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/stanford-quartet-op44-3.gladmusic"
+}

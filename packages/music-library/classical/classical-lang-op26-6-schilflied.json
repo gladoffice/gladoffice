@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lang-op26-6-schilflied",
+  "name": "6 Lieder, Op. 26, No. 6 Schilflied",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 26, No. 6 Schilflied",
+  "composer": "Josephine Lang",
+  "description": "A German Lied for voice and piano, with the words kept. Suits song study or quiet listening.",
+  "sourceNote": "6 Lieder, Op. 26, No. 6 Schilflied. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Lang,_Josephine/6_Lieder,_Op.26/6_Schilflied/lc6119892.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/lang-op26-6-schilflied.gladmusic"
+}

@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op46-4-an-die-nachtigall",
+  "name": "4 Gesänge, Op. 46, No. 4 An die Nachtigall",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "4 Gesänge, Op. 46, No. 4 An die Nachtigall",
+  "composer": "Johannes Brahms",
+  "description": "A German Lied for voice and piano addressed to the nightingale, with the words kept. Tender and lyrical, it suits recitals or quiet listening.",
+  "sourceNote": "4 Gesänge, Op. 46, No. 4 An die Nachtigall. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Brahms,_Johannes/4_Gesänge,_Op.46/4_An_die_Nachtigall/lc5084966.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/brahms-op46-4-an-die-nachtigall.gladmusic"
+}

@@ -448,13 +448,33 @@ describe('MusicXML', () => {
     )
     const velocities = (d: typeof doc) => arrange(d).tracks.map((t) => t.events.map((e) => e.vel))
     expect(velocities(doc)).toEqual(velocities(stopped.doc))
-    // a hairpin on the part's very last event has nothing to end on and stays open
+    // a hairpin on the part's very last event has nothing to end on and is left out (rule R5)
     const last = await importMusicXml(
       score(
         `<measure number="1">${attrs}${note()}${note()}${note()}${wedge('diminuendo')}${note()}${wedge('stop')}</measure>`,
       ),
     )
-    expect(checkScore(last.doc).map((i) => i.code)).toEqual(['hairpin-open'])
+    expect(checkScore(last.doc)).toEqual([])
+    expect(last.report.map((r) => r.what)).toContain("hairpin on the part's last event left out")
+    expect(last.doc.sections[0]!.bars[0]!.notes.track1!.map((e) => e.hairpin)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ])
+    // one that starts where an earlier hairpin is still open becomes that hairpin's end
+    const after = await importMusicXml(
+      score(
+        `<measure number="1">${attrs}${note()}${wedge('crescendo')}${note()}${note()}${wedge('diminuendo')}${note()}</measure>`,
+      ),
+    )
+    expect(checkScore(after.doc)).toEqual([])
+    expect(after.doc.sections[0]!.bars[0]!.notes.track1!.map((e) => e.hairpin)).toEqual([
+      undefined,
+      'cresc',
+      undefined,
+      'end',
+    ])
   })
 
   it('musicxml reads D.C. al Fine with a Fine bar without a report', async () => {
@@ -847,7 +867,10 @@ describe('MusicXML', () => {
       expect(explained.find((l) => l.what === 'fingering').explained).toMatch(
         /^harmless by rule: .*owner-delegated rule, 2026-10-24/,
       )
-      expect(explained.find((l) => l.what === 'second ornament turn').explained).toBeUndefined()
+      expect(explained.find((l) => l.what === 'second ornament turn').explained).toMatch(
+        /^harmless by rule: .*owner decision, 2026-12-18/,
+      )
+      expect(explained.find((l) => l.what === 'glissando').explained).toBeUndefined()
     } finally {
       await rm(dir, { recursive: true, force: true })
     }

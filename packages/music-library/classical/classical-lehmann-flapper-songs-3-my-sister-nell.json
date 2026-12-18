@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-flapper-songs-3-my-sister-nell",
+  "name": "Songs of a “Flapper”, No. 3 My sister Nell",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Songs of a “Flapper”, No. 3 My sister Nell",
+  "composer": "Liza Lehmann",
+  "description": "A short, playful English song for voice and piano from a light-hearted set, with the words kept. Suits song study or light listening.",
+  "sourceNote": "Songs of a “Flapper”, No. 3 My sister Nell. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/Songs_of_a_“Flapper”/3_My_sister_Nell/lc6753345.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/lehmann-flapper-songs-3-my-sister-nell.gladmusic"
+}

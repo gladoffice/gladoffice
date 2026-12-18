@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-frauenliebe-op42-5-helft-mir-ihr-schwestern",
+  "name": "Frauenliebe und Leben, Op. 42, No. 5 Helft mir, ihr Schwestern",
+  "popularity": 28,
+  "verification": "curated",
+  "work": "Frauenliebe und Leben, Op. 42, No. 5 Helft mir, ihr Schwestern",
+  "composer": "Robert Schumann",
+  "description": "A German Lied for voice and piano from a song cycle, a bride's joyful wedding song, with the words kept. Suits recitals or song study.",
+  "sourceNote": "Frauenliebe und Leben, Op. 42, No. 5 Helft mir, ihr Schwestern. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schumann,_Robert/Frauenliebe_und_Leben,_Op.42/5_Helft_mir,_ihr_Schwestern/lc4978491.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/schumann-frauenliebe-op42-5-helft-mir-ihr-schwestern.gladmusic"
+}

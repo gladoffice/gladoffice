@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-munktell-10-songs-2-dans-le-lointain-des-bois",
+  "name": "10 Songs, No. 2 Dans le lointain des bois",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "10 Songs, No. 2 Dans le lointain des bois",
+  "composer": "Helena Munktell",
+  "description": "A French song for voice and piano from a set of ten, with the words kept. Suits song study or gentle listening.",
+  "sourceNote": "10 Songs, No. 2 Dans le lointain des bois. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Munktell,_Helena/10_Songs/02_Dans_le_lointain_des_bois/lc6654137.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/munktell-10-songs-2-dans-le-lointain-des-bois.gladmusic"
+}

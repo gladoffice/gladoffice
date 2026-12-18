@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-jaell-les-orientales-7-le-voile",
+  "name": "Les Orientales, No. 7 Le voile",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Les Orientales, No. 7 Le voile",
+  "composer": "Marie Jaëll",
+  "description": "A French song for voice and piano from a set of Oriental-themed songs, with the words kept. Dramatic in character, it suits recitals or song study.",
+  "sourceNote": "Les Orientales, No. 7 Le voile. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Jaëll,_Marie/Les_Orientales/7_Le_voile/lc6218315.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/jaell-les-orientales-7-le-voile.gladmusic"
+}

@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mayer-quartet-d-major-4",
+  "name": "String Quartet in D major, IV Finale: Allegro",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "String Quartet in D major, IV Finale: Allegro",
+  "composer": "Emilie Mayer",
+  "description": "A fast closing movement for string quartet (two violins, viola and cello). Bright and busy, it suits chamber study or an active background.",
+  "sourceNote": "String Quartet in D major, IV Finale: Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mayer,_Emilie/String_Quartet_in_D_Major/sq7588853.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/mayer-quartet-d-major-4.gladmusic"
+}

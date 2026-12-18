@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "6 Lieder, Op. 5, No. 3 Auf eine Unbekannte",
+  "composer": "Peter Cornelius",
+  "composerDied": 1874,
+  "publication": "no date on record; composer died 1874",
+  "presentation": [],
+  "batch": "bulk13 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Cornelius,_Peter/6_Lieder,_Op.5/3_Auf_eine_Unbekannte/lc5051353.mxl",
+    "edition": "OpenScore Lieder; scores/Cornelius,_Peter/6_Lieder,_Op.5/3_Auf_eine_Unbekannte/lc5051353.mxl"
+  },
+  "checks": []
+}

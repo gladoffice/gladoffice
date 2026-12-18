@@ -1,0 +1,28 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 2 in A minor, Op. 13, IV Presto",
+  "composer": "Felix Mendelssohn",
+  "composerDied": 1847,
+  "publication": "no date on record; composer died 1847",
+  "cut": {
+    "from": 542,
+    "to": 939
+  },
+  "presentation": [
+    {
+      "field": "key",
+      "from": "C major",
+      "to": "A minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk13 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Mendelssohn,_Felix/String_Quartet_No.2,_Op.13/sq8885571.mxl",
+    "edition": "OpenScore String Quartets; scores/Mendelssohn,_Felix/String_Quartet_No.2,_Op.13/sq8885571.mxl"
+  },
+  "checks": []
+}

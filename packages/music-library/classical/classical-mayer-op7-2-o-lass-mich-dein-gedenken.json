@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mayer-op7-2-o-lass-mich-dein-gedenken",
+  "name": "3 Lieder, Op. 7, No. 2 O lass mich dein gedenken",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "3 Lieder, Op. 7, No. 2 O lass mich dein gedenken",
+  "composer": "Emilie Mayer",
+  "description": "A short German Lied for voice and piano, with the words left out. Suits song study or a calm background.",
+  "sourceNote": "3 Lieder, Op. 7, No. 2 O lass mich dein gedenken. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Mayer,_Emilie/3_Lieder,_Op.7/2_O_lass_mich_dein_gedenken/lc5840434.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/mayer-op7-2-o-lass-mich-dein-gedenken.gladmusic"
+}

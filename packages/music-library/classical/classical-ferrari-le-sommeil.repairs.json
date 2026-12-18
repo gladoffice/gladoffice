@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Le Sommeil",
+  "composer": "Gabrielle Ferrari",
+  "composerDied": 1921,
+  "publication": "no date on record; composer died 1921",
+  "presentation": [],
+  "batch": "bulk13 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Ferrari,_Gabrielle/_/Le_Sommeil/lc6567603.mxl",
+    "edition": "OpenScore Lieder; scores/Ferrari,_Gabrielle/_/Le_Sommeil/lc6567603.mxl"
+  },
+  "checks": []
+}

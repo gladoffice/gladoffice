@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 2 in A minor, Op. 51 No. 2, II Andante moderato",
+  "composer": "Johannes Brahms",
+  "composerDied": 1897,
+  "publication": "no date on record; composer died 1897",
+  "cut": {
+    "from": 338,
+    "to": 461
+  },
+  "presentation": [],
+  "batch": "bulk13 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Brahms,_Johannes/String_Quartet_No.2,_Op.51_No.2/sq7302602.mxl",
+    "edition": "OpenScore String Quartets; scores/Brahms,_Johannes/String_Quartet_No.2,_Op.51_No.2/sq7302602.mxl"
+  },
+  "checks": []
+}

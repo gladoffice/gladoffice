@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-melodies-piano-chant-7-chanson-catalane",
+  "name": "Mélodies pour piano et chant, No. 7 Chanson catalane",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Mélodies pour piano et chant, No. 7 Chanson catalane",
+  "composer": "Augusta Holmès",
+  "description": "A French song for voice and piano in a Catalan folk manner, with the words kept. A lively piece for song recitals or voice study.",
+  "sourceNote": "Mélodies pour piano et chant, No. 7 Chanson catalane. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Mélodies_pour_piano_et_chant/07_Chanson_catalane/lc6000428.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/holmes-melodies-piano-chant-7-chanson-catalane.gladmusic"
+}

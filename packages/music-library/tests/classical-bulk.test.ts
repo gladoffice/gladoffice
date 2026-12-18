@@ -184,6 +184,61 @@ describe('cross-checked bulk import', () => {
     for (const check of record.checks) expect(check).not.toHaveProperty('file')
   })
 
+  it('the residue rules R2, R3 and R5 release a held row; a row that also needs R1 or R4 stays held', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'bulk-'))
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
+    const wedge = (type: string, niente = '') =>
+      `<direction><direction-type><wedge type="${type}"${niente}/></direction-type></direction>`
+    const niente = wedge('crescendo', ' niente="yes"') + n('C') + n('D') + wedge('stop')
+    const harmonic = '<notations><technical><harmonic><natural/></harmonic></technical></notations>'
+    const placeholder =
+      '<backup><duration>2</duration></backup><note><pitch><step>E</step><octave>4</octave></pitch><duration>2</duration><voice>2</voice><type>half</type><notehead>none</notehead></note>'
+    const rows: Record<string, string[]> = {
+      r2: [niente + n('E') + n('F'), melody[1]!, melody[2]!],
+      r3: [
+        melody[0]!,
+        n('G', 2, 4, '<notations><articulations><soft-accent/></articulations></notations>') +
+          n('E', 2),
+        melody[2]!,
+      ],
+      r5: [melody[0]!, melody[1]!, wedge('diminuendo') + n('C', 4)],
+      r1: [melody[0]!, n('G', 2) + n('E', 2) + placeholder, melody[2]!],
+      r4: [melody[0]!, melody[1]!, n('C', 4, 4, harmonic)],
+      'r2-r4': [niente + n('E') + n('F'), melody[1]!, n('C', 4, 4, harmonic)],
+    }
+    const jobs = Object.entries(rows).map(([id, bars]): BulkJob => {
+      writeFileSync(join(dir, `${id}.xml`), score([bars]))
+      return {
+        id: `classical-${id}`,
+        name: id,
+        popularity: 10,
+        verification: 'curated',
+        work: 'Song',
+        composer: 'Franz Schubert',
+        composerDied: 1828,
+        publication: 'dated 1828',
+        description: 'A song.',
+        sourceNote: 'A song.',
+        style: 'romantic',
+        primary: {
+          file: join(dir, `${id}.xml`),
+          corpus: 'openscore-lieder',
+          url: `https://github.com/OpenScore/Lieder/${id}`,
+          license: 'CC0',
+          edition: `OpenScore Lieder ${id}`,
+        },
+        checks: [],
+      }
+    })
+    const result = await importBulk(jobs, join(dir, 'source'), join(dir, 'pkg'), '2026-12-18')
+    expect(result.taken).toEqual(['classical-r2', 'classical-r3', 'classical-r5'])
+    expect(Object.fromEntries(result.held.map((h) => [h.id, h.why]))).toEqual({
+      'classical-r1': expect.stringMatching(/^unexplained: placeholder note without a notehead/),
+      'classical-r4': 'unexplained: harmonic',
+      'classical-r2-r4': 'unexplained: harmonic',
+    })
+  })
+
   it('no repair record names a file on the importing machine', () => {
     for (const name of readdirSync(join(PACKAGE, 'classical'))) {
       if (!name.endsWith('.repairs.json')) continue

@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-tchaikovsky-quartet-1-op11-2",
+  "name": "Andante cantabile — String Quartet No. 1 in D major, Op. 11, II",
+  "popularity": 68,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in D major, Op. 11, II",
+  "composer": "Pyotr Ilyich Tchaikovsky",
+  "description": "A muted, songful slow movement for string quartet (two violins, viola and cello) built on a gentle folk-like melody. Tender and calm, it suits quiet listening or chamber study.",
+  "sourceNote": "String Quartet No. 1 in D major, Op. 11, II. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Tchaikovsky,_Pyotr_Ilyich/String_Quartet_No.1,_Op.11/sq11738245.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/tchaikovsky-quartet-1-op11-2.gladmusic"
+}

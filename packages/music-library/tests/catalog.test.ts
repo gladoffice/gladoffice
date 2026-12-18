@@ -273,7 +273,8 @@ describe('library files', () => {
     for (const ref of refs) {
       const { id } = folders.find(({ path }) => path === ref.path)!.catalog.pieces.at(-1)!
       expect((await files.find(id))?.piece.id).toBe(id)
-      expect(search.descriptions[id], id).toBeTruthy()
+      // a piece reviewed without a description (it shows its name only) is indexed with ''
+      expect(search.descriptions[id], id).toBeTypeOf('string')
       expect(parseMusicFile(await files.piece(id)).tracks.length, id).toBeGreaterThan(0)
     }
   })

@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 4 in A minor, Op. 25, III Scherzo: Allegro",
+  "composer": "Wilhelm Stenhammar",
+  "composerDied": 1927,
+  "publication": "no date on record; composer died 1927",
+  "cut": {
+    "from": 379,
+    "to": 921
+  },
+  "presentation": [],
+  "batch": "bulk13 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Stenhammar,_Wilhelm/String_Quartet_No.4/sq26531671.mxl",
+    "edition": "OpenScore String Quartets; scores/Stenhammar,_Wilhelm/String_Quartet_No.4/sq26531671.mxl"
+  },
+  "checks": []
+}

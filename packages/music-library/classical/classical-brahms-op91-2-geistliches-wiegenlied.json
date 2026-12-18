@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op91-2-geistliches-wiegenlied",
+  "name": "2 Gesänge, Op. 91, No. 2 Geistliches Wiegenlied",
+  "popularity": 35,
+  "verification": "curated",
+  "work": "2 Gesänge, Op. 91, No. 2 Geistliches Wiegenlied",
+  "composer": "Johannes Brahms",
+  "description": "A German cradle song for voice, viola and piano, the viola singing an old carol melody. Warm and rocking, it suits recitals or calm listening.",
+  "sourceNote": "2 Gesänge, Op. 91, No. 2 Geistliches Wiegenlied. Singstimme Voice, Bratsche Viola, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/2_Gesänge,_Op.91/2_Geistliches_Wiegenlied/lc6320420.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/brahms-op91-2-geistliches-wiegenlied.gladmusic"
+}

@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-schwanengesang-d957-6-in-der-ferne",
+  "name": "Schwanengesang, D. 957, No. 6 In der Ferne",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "Schwanengesang, D. 957, No. 6 In der Ferne",
+  "composer": "Franz Schubert",
+  "description": "A German Lied for voice and piano from a late song collection, with the words kept. Dark and searching, it suits recitals or reflective listening.",
+  "sourceNote": "Schwanengesang, D. 957, No. 6 In der Ferne. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/06_In_der_Ferne/lc4985987.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/schubert-schwanengesang-d957-6-in-der-ferne.gladmusic"
+}

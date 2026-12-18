@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Les Orientales, No. 7 Le voile",
+  "composer": "Marie Jaëll",
+  "composerDied": 1925,
+  "publication": "no date on record; composer died 1925",
+  "presentation": [],
+  "batch": "bulk13 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Jaëll,_Marie/Les_Orientales/7_Le_voile/lc6218315.mxl",
+    "edition": "OpenScore Lieder; scores/Jaëll,_Marie/Les_Orientales/7_Le_voile/lc6218315.mxl"
+  },
+  "checks": []
+}

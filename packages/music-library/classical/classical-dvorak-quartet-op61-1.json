@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dvorak-quartet-op61-1",
+  "name": "String Quartet No. 11 in C major, Op. 61, I Allegro",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "String Quartet No. 11 in C major, Op. 61, I Allegro",
+  "composer": "Antonín Dvořák",
+  "description": "A broad, expressive opening movement for string quartet (two violins, viola and cello). Suits chamber study or attentive listening.",
+  "sourceNote": "String Quartet No. 11 in C major, Op. 61, I Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Dvořák,_Antonín/String_Quartet_No.11,_Op.61/sq27306844.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/dvorak-quartet-op61-1.gladmusic"
+}

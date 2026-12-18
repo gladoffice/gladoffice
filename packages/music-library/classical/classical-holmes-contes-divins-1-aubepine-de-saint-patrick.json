@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holmes-contes-divins-1-aubepine-de-saint-patrick",
+  "name": "Contes divins, No. 1 L’aubépine de Saint Patrick",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Contes divins, No. 1 L’aubépine de Saint Patrick",
+  "composer": "Augusta Holmès",
+  "description": "A French song for voice and piano from a set of sacred tales, its verses written out on two voice staves, with the words left out. Suits song study or gentle listening.",
+  "sourceNote": "Contes divins, No. 1 L’aubépine de Saint Patrick. Strophe 1 Voice - verse 1, Strophe 2 Voice - verse 2, Piano 1, Piano 2. From OpenScore Lieder; scores/Holmès,_Augusta_Mary_Anne/Contes_divins/1_L’aubépine_de_Saint_Patrick/lc5903060.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/holmes-contes-divins-1-aubepine-de-saint-patrick.gladmusic"
+}

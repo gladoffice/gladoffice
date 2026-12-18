@@ -1,0 +1,29 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 1 in E minor, I Allegro vivo appassionato",
+  "composer": "Bedřich Smetana",
+  "composerDied": 1884,
+  "published": 1876,
+  "publication": "dated 1876 (Wikidata); composer died 1884",
+  "cut": {
+    "from": 1,
+    "to": 262
+  },
+  "presentation": [
+    {
+      "field": "key",
+      "from": "G major",
+      "to": "E minor",
+      "why": "the source names no mode; the title names the minor key and the last bar rests on its tonic"
+    }
+  ],
+  "batch": "bulk13 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Smetana,_Bedřich/String_Quartet_No.1/sq7483523.mxl",
+    "edition": "OpenScore String Quartets; scores/Smetana,_Bedřich/String_Quartet_No.1/sq7483523.mxl"
+  },
+  "checks": []
+}

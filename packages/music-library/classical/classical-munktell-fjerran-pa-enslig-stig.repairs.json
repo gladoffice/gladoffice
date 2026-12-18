@@ -1,0 +1,17 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Fjerran på enslig stig",
+  "composer": "Helena Munktell",
+  "composerDied": 1919,
+  "publication": "no date on record; composer died 1919",
+  "presentation": [],
+  "batch": "bulk13 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Munktell,_Helena/_/Fjerran_på_enslig_stig/lc6652350.mxl",
+    "edition": "OpenScore Lieder; scores/Munktell,_Helena/_/Fjerran_på_enslig_stig/lc6652350.mxl"
+  },
+  "checks": []
+}

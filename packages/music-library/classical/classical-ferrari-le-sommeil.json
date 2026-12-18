@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-ferrari-le-sommeil",
+  "name": "Le Sommeil",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "Le Sommeil",
+  "composer": "Gabrielle Ferrari",
+  "description": "A French song for voice and piano, with the words kept. Soft and lulling, it suits song study or a quiet background.",
+  "sourceNote": "Le Sommeil. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Ferrari,_Gabrielle/_/Le_Sommeil/lc6567603.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/ferrari-le-sommeil.gladmusic"
+}

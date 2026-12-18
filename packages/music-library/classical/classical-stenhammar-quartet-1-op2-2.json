@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stenhammar-quartet-1-op2-2",
+  "name": "String Quartet No. 1 in C major, Op. 2, II Mesto",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in C major, Op. 2, II Mesto",
+  "composer": "Wilhelm Stenhammar",
+  "description": "A sad, simple slow movement for string quartet (two violins, viola and cello). Intimate and heartfelt, it suits chamber study or quiet listening.",
+  "sourceNote": "String Quartet No. 1 in C major, Op. 2, II Mesto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Stenhammar,_Wilhelm/String_Quartet_No.1,_Op.2/sq9767416.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/stenhammar-quartet-1-op2-2.gladmusic"
+}

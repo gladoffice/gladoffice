@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lalo-quartet-op19-4",
+  "name": "String Quartet in E-flat major, Op. 19, IV Finale: Allegro vivace",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet in E-flat major, Op. 19, IV Finale: Allegro vivace",
+  "composer": "Édouard Lalo",
+  "description": "A fast, lively finale for string quartet (two violins, viola and cello). Suits chamber study or an energetic background.",
+  "sourceNote": "String Quartet in E-flat major, Op. 19, IV Finale: Allegro vivace. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Lalo,_Edouard/String_Quartet,_Op.19/sq14619670.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/lalo-quartet-op19-4.gladmusic"
+}

@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lehmann-songs-of-love-and-spring-4-dawning-love",
+  "name": "Songs of Love and Spring, No. 4 Dawning Love",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "Songs of Love and Spring, No. 4 Dawning Love",
+  "composer": "Liza Lehmann",
+  "description": "An English duet for two voices and piano from a song set, with the words kept. Suits recitals or song study.",
+  "sourceNote": "Songs of Love and Spring, No. 4 Dawning Love. Voice, Baritone, Piano 1, Piano 2. From OpenScore Lieder; scores/Lehmann,_Liza/Songs_of_Love_and_Spring/04_Dawning_Love/lc6762153.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/lehmann-songs-of-love-and-spring-4-dawning-love.gladmusic"
+}

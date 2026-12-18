@@ -77,6 +77,8 @@ export const HARMLESS_RULE = 'owner-delegated rule, 2026-10-24'
 export const HARMLESS_MARKS_RULE = 'owner decision, 2026-12-11'
 /** The decision that accepts exact notes whose playback marks are approximated. */
 export const PLAYBACK_RULE = 'owner decision, 2026-12-11: notes exact, playback marks approximated'
+/** The decision that accepted rules R2, R3 and R5 of the classical residue (R1 and R4 wait). */
+export const RESIDUE_RULE = 'owner decision, 2026-12-18: classical residue rules R2, R3 and R5'
 
 /**
  * Deviation kinds that cannot change any sounding pitch, onset or duration, so they may
@@ -253,6 +255,65 @@ export const HARMLESS: readonly {
     what: /^slur start with no stop left out$/,
     reason: 'a slur with no end is neither drawn nor played',
   },
+  // R2: playback marks moved or approximated
+  {
+    id: 'trill-line-over-note',
+    kind: 'approximated',
+    what: /^trill wavy line past its note's end drawn over the note$/,
+    reason: 'a trill line that runs past its note trills over that note',
+    rule: RESIDUE_RULE,
+  },
+  {
+    id: 'technique-moved',
+    kind: 'approximated',
+    what: /^technique mark moved to nearest following voice event$/,
+    reason: 'a pizz. or arco between notes takes effect at the next note',
+    rule: RESIDUE_RULE,
+  },
+  {
+    id: 'colliding-tech',
+    kind: 'approximated',
+    what: /^colliding tech; last mark used$/,
+    reason: 'two techniques at one note: the last plays',
+    rule: RESIDUE_RULE,
+  },
+  {
+    id: 'simultaneous-hairpins',
+    kind: 'approximated',
+    what: /^simultaneous hairpin marks; last used$/,
+    reason: 'two hairpins at one place: the last plays',
+    rule: RESIDUE_RULE,
+  },
+  {
+    id: 'niente-hairpin',
+    kind: 'approximated',
+    what: /^niente hairpin uses the nearest supported dynamic level$/,
+    reason: 'a hairpin from or to nothing plays from or to the softest level',
+    rule: RESIDUE_RULE,
+  },
+  {
+    id: 'ramp-amount-limited',
+    kind: 'approximated',
+    what: /^rit\.\/accel\. default amount limited to the tempo range$/,
+    reason: 'a rit. or accel. stops at the slowest or fastest tempo',
+    rule: RESIDUE_RULE,
+  },
+  // R3; detached-legato is the owner's to decide apart
+  {
+    id: 'unplayed-kept',
+    kind: 'kept',
+    what: /^(?:soft-accent|other-articulation|other-notation|other-direction|open|slide|sound (?:play|instrument-change)|accidental words without an ornament|second ornament [a-z-]+|second lyric of a verse|lyric on a rest or grace note|lyric without text|lyric extend stop)$/,
+    reason: 'a mark kept in the score that does not play',
+    rule: RESIDUE_RULE,
+  },
+  // R5
+  {
+    id: 'hairpin-last-event',
+    kind: 'dropped',
+    what: /^hairpin on the part's last event left out$/,
+    reason: 'a hairpin on the last note or rest has nothing after it to reach',
+    rule: RESIDUE_RULE,
+  },
 ]
 
 /**
@@ -261,8 +322,10 @@ export const HARMLESS: readonly {
  */
 export function harmlessEntry(note: InterchangeNote): (typeof HARMLESS)[number] | undefined {
   const what = note.what.replace(/^\[measure [^\]]*\] /, '')
-  const kind = note.kind === 'kept' ? 'dropped' : note.kind
-  return HARMLESS.find((h) => h.kind === kind && h.what.test(what))
+  return HARMLESS.find(
+    (h) =>
+      (h.kind === note.kind || (h.kind === 'dropped' && note.kind === 'kept')) && h.what.test(what),
+  )
 }
 
 /**

@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-viardot-havanaise-melodies-5-gentilles-hirondelles",
+  "name": "6 Mélodies et une havanaise, No. 5 Gentilles hirondelles",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "6 Mélodies et une havanaise, No. 5 Gentilles hirondelles",
+  "composer": "Pauline Viardot",
+  "description": "A French song for voice and piano from a set of six songs and a habanera, with the words kept. Suits recitals or song study.",
+  "sourceNote": "6 Mélodies et une havanaise, No. 5 Gentilles hirondelles. Chant Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Viardot,_Pauline/6_Mélodies_et_une_havanaise/5_Gentilles_hirondelles/lc6641060.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/viardot-havanaise-melodies-5-gentilles-hirondelles.gladmusic"
+}

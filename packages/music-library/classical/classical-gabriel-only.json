@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gabriel-only",
+  "name": "Only",
+  "popularity": 4,
+  "verification": "curated",
+  "work": "Only",
+  "composer": "Virginia Gabriel",
+  "description": "An English parlour song for voice and piano, with the words left out. A gentle, singing piece for song study or a quiet background.",
+  "sourceNote": "Only. Voice (cutaway), Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Gabriel,_Virginia/_/Only/lc6603244.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/gabriel-only.gladmusic"
+}

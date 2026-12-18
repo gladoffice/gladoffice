@@ -733,7 +733,7 @@ says how its notes were verified`.
 Owner decisions, 2026-12-11 (all "as recommended"): the classical collection grows beyond its
 233 pieces (Duet's MuseScore 3 deliveries, and bulk imports). The collection has no target count
 (owner decision, 2026-12-18: the earlier "about 1,000 pieces" is dropped; the library holds
-2,104 classical pieces); it takes every piece that passes the gate below, and the rows held there
+2,171 classical pieces after bulk13); it takes every piece that passes the gate below, and the rows held there
 stay open (More sources, Classical residue). The first
 bulk batch takes up to 300 new pieces from the cross-checkable rows of the survey
 (`recommended-new.csv`: works with at least two independent encodings, ranked by fame, not
@@ -906,35 +906,49 @@ Lieder or String Quartets files that the survey found in no other corpus (one qu
 Mutopia encoding of another movement), so neither a cross-check nor a majority can settle them.
 The causes, by the rules each would need (a row counts under every cause it has):
 
-- **Proposed, awaiting the owner; not applied.** None changes a written pitch, onset or
-  duration, but R1 and R4 decide what sounds (below); together they would let 128 rows through
-  the gate, to the title and instrumentation review:
-  - R1, `placeholder note without a notehead silenced`: the importer's own rule since the
-    owner's report on the Emperor Quartet's turns (music/interchange.md, Mark placeholders); the
-    silenced note doubles a pitch that another voice already sounds at that moment, so this
-    does change what sounds: that doubled note is no longer struck (40 rows; 30 held for it
-    alone).
+- **Accepted (owner decision, 2026-12-18): R2, R3 and R5.** None changes a written pitch, onset
+  or duration. They are entries of the harmless list (music/interchange.md, Harmless deviations
+  are explained by rule; `explained` names `owner decision, 2026-12-18: classical residue rules
+R2, R3 and R5`), so the gate itself is unchanged and applies them to every later import too:
   - R2, playback marks moved or approximated like those the owner accepted on 2026-12-11: a trill
     line drawn over its note, a technique mark moved to the next event, colliding techniques, two
     hairpins at once, a niente hairpin's level, a rit./accel. amount held to the tempo range (22;
     11 alone).
   - R3, marks the importer keeps but does not play: soft accents, other articulations and
-    notations, open strings, slides, `sound` play and instrument-change hints, accidental
+    notations, `open` marks (`<technical><open/>`), slides, `sound` play and instrument-change hints, accidental
     words, a second ornament, and words on rests, grace notes or in a second verse (58; 43
-    alone). Three of these rows carry `detached-legato`, which the harmless list names as not
-    harmless today: the owner decides it apart.
+    alone). Only a mark reported `kept` qualifies: one the importer had to drop is not covered.
+    `detached-legato` is not part of R3: the harmless list names it as not harmless, and the
+    owner decides it apart (it holds one row that R3 would otherwise release).
+  - R5, a hairpin that starts on a part's last note or rest (a swell over the final chord): the
+    model ends a hairpin on a later event, so `checkScore` reported it open; the importer now
+    leaves it out and reports it (`hairpin on the part's last event left out`;
+    music/interchange.md, Marks left open at the end) (18; 13 alone).
+- **Awaiting the owner's listening; not applied: R1 and R4.** They decide what sounds, so a row
+  that needs either stays held, whatever else it needs:
+  - R1, `placeholder note without a notehead silenced`: the importer's own rule since the
+    owner's report on the Emperor Quartet's turns (music/interchange.md, Mark placeholders); the
+    silenced note doubles a pitch that another voice already sounds at that moment, so this
+    does change what sounds: that doubled note is no longer struck (40 rows; 30 held for it
+    alone).
   - R4, a natural harmonic (`<harmonic><natural/>`) that names neither a base nor a touching
     pitch plays its written pitch, as MuseScore, which wrote these files, plays it; this decides
     which pitch sounds, since the circle alone does not say whether the written note is the
     sounding or the touched one (20; 8 alone).
-  - R5, a hairpin that starts on a part's last note (a swell over the final chord): the model
-    ends a hairpin on a later event, so `checkScore` reports it open; the importer would leave
-    it out and report it (18; 13 alone). This one needs an importer change.
 - **Left for a person** (82 rows): written rhythm the importer had to round or reinterpret
   (event timing rounded to the grid, tuplets and meters flattened, overfull bars, a duration
   that disagrees with its written value), notes dropped (chord members, a tremolo's second
   note), dangling grace notes, ranges, al Fine, ottavas and keys. These change what sounds, so
   no rule takes them; the report names the bars for each.
+
+With R2, R3 and R5 the 210 rows went through the gate again (2026-12-18): 70 pass (R3 alone 42,
+R5 alone 13, R2 alone 11, R2 and R3 2, R2 and R5 1, R3 and R5 1). The title and instrumentation
+review took 67 as batch `bulk13` and rejected 3 (a voice part on a clarinet sound, a quartet first
+published in 1988, two movements in one cut). 140 stay held: 82 for a person, 37 for R1, 17 for
+R4, 3 for both, 1 for `detached-legato`; `reports/classical-residue.md` gives each row's status.
+
+Acceptance (`tests/classical-bulk.test.ts`): `the residue rules R2, R3 and R5 release a held
+row; a row that also needs R1 or R4 stays held`.
 
 Acceptance (`tests/movements.test.ts`): `a whole-work file is cut into its movements where a
 final barline is followed by a new numbering or a movement number`, `a cut movement keeps the
@@ -1086,7 +1100,7 @@ its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric ver
   among them, and 11 others), whose export loses or moves a mark on the way back (words, a slur,
   a hairpin end, an ornament's accidental, a voice number), are listed in the residue report (More sources,
   Classical residue); since 2026-12-18 the export carries those marks back (interchange.md,
-  MusicXML), and all 12 have a score file by the `export` route (2,104 files). Acceptance (`tests/classical-bulk.test.ts`): `a score file matches its piece whatever
+  MusicXML), and all 12 have a score file by the `export` route (2,104 files; 2,171 with bulk13's 67, route `source`). Acceptance (`tests/classical-bulk.test.ts`): `a score file matches its piece whatever
 its tracks are called, but not with its tracks in another order`.
 - **Near pairs** (owner decision, 2026-12-15, as proposed): the 16 near pairs get a score file
   the class-B way (Re-import with the current importers, Class B), notes being equal instead of

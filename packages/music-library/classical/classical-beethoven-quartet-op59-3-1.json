@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op59-3-1",
+  "name": "String Quartet No. 9 in C major, Op. 59 No. 3, I Introduzione: Andante con moto – Allegro vivace",
+  "popularity": 25,
+  "verification": "curated",
+  "work": "String Quartet No. 9 in C major, Op. 59 No. 3, I Introduzione: Andante con moto – Allegro vivace",
+  "composer": "Ludwig van Beethoven",
+  "description": "An opening movement for string quartet (two violins, viola and cello) with a slow, mysterious introduction and a bright, fast main part. Suits chamber study or attentive listening.",
+  "sourceNote": "String Quartet No. 9 in C major, Op. 59 No. 3, I Introduzione: Andante con moto – Allegro vivace. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.9,_Op.59_No.3/sq7872392.mxl (CC0).",
+  "style": "classical-era",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/beethoven-quartet-op59-3-1.gladmusic"
+}

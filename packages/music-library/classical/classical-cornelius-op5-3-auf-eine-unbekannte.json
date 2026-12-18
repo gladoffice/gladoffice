@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-cornelius-op5-3-auf-eine-unbekannte",
+  "name": "6 Lieder, Op. 5, No. 3 Auf eine Unbekannte",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "6 Lieder, Op. 5, No. 3 Auf eine Unbekannte",
+  "composer": "Peter Cornelius",
+  "description": "A German Lied for voice and piano, with the words kept. Suits recitals or song study.",
+  "sourceNote": "6 Lieder, Op. 5, No. 3 Auf eine Unbekannte. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Cornelius,_Peter/6_Lieder,_Op.5/3_Auf_eine_Unbekannte/lc5051353.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/cornelius-op5-3-auf-eine-unbekannte.gladmusic"
+}

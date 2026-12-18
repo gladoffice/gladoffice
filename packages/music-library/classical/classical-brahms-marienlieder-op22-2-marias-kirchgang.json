@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-marienlieder-op22-2-marias-kirchgang",
+  "name": "Marienlieder, Op. 22, No. 2 Marias Kirchgang",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "Marienlieder, Op. 22, No. 2 Marias Kirchgang",
+  "composer": "Johannes Brahms",
+  "description": "A German song for unaccompanied mixed choir in four parts, with the words left out. Folk-like and flowing, it suits choir study or calm listening.",
+  "sourceNote": "Marienlieder, Op. 22, No. 2 Marias Kirchgang. Soprano, Alto, Tenor, Bass. From OpenScore Lieder; scores/Brahms,_Johannes/Marienlieder,_Op.22/2_Marias_Kirchgang/lc8708253.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/brahms-marienlieder-op22-2-marias-kirchgang.gladmusic"
+}

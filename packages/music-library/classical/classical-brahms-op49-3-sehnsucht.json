@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-op49-3-sehnsucht",
+  "name": "5 Lieder, Op. 49, No. 3 Sehnsucht",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "5 Lieder, Op. 49, No. 3 Sehnsucht",
+  "composer": "Johannes Brahms",
+  "description": "A German Lied for voice and piano, with the words kept. Suits recitals or song study.",
+  "sourceNote": "5 Lieder, Op. 49, No. 3 Sehnsucht. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Brahms,_Johannes/5_Lieder,_Op.49/3_Sehnsucht/lc5098713.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/brahms-op49-3-sehnsucht.gladmusic"
+}

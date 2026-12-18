@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-barnard-farewell-to-erin",
+  "name": "Farewell to Erin",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "Farewell to Erin",
+  "composer": "Charlotte Alington Barnard",
+  "description": "An English parlour song for voice and piano, with the words left out. A tender, singing piece for song study or a quiet background.",
+  "sourceNote": "Farewell to Erin. Voice (cutaway), Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Barnard,_Charlotte_Alington/_/Farewell_to_Erin/lc6623221.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/barnard-farewell-to-erin.gladmusic"
+}

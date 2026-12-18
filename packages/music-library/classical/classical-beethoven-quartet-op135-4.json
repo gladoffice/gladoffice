@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op135-4",
+  "name": "String Quartet No. 16 in F major, Op. 135, IV Grave, ma non troppo tratto – Allegro",
+  "popularity": 30,
+  "verification": "curated",
+  "work": "String Quartet No. 16 in F major, Op. 135, IV Grave, ma non troppo tratto – Allegro",
+  "composer": "Ludwig van Beethoven",
+  "description": "A finale for string quartet (two violins, viola and cello) that opens with a slow, questioning introduction and then turns fast and bright. Suits chamber study or attentive listening.",
+  "sourceNote": "String Quartet No. 16 in F major, Op. 135, IV Grave, ma non troppo tratto – Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.16_in_F_major,_Op.135/sq12397213.mxl (CC0).",
+  "style": "classical-era",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/beethoven-quartet-op135-4.gladmusic"
+}

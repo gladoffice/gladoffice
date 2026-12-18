@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-quartet-op13-4",
+  "name": "String Quartet No. 2 in A minor, Op. 13, IV Presto",
+  "popularity": 15,
+  "verification": "curated",
+  "work": "String Quartet No. 2 in A minor, Op. 13, IV Presto",
+  "composer": "Felix Mendelssohn",
+  "description": "A fast, turbulent finale for string quartet (two violins, viola and cello). Suits chamber study or intense listening.",
+  "sourceNote": "String Quartet No. 2 in A minor, Op. 13, IV Presto. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mendelssohn,_Felix/String_Quartet_No.2,_Op.13/sq8885571.mxl (CC0).",
+  "style": "romantic",
+  "key": "A minor",
+  "moods": [
+    "energetic",
+    "reflective"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/mendelssohn-quartet-op13-4.gladmusic"
+}

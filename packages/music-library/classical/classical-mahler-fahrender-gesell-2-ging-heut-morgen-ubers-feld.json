@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mahler-fahrender-gesell-2-ging-heut-morgen-ubers-feld",
+  "name": "Lieder eines fahrenden Gesellen, No. 2 Ging heut morgen übers Feld",
+  "popularity": 45,
+  "verification": "curated",
+  "work": "Lieder eines fahrenden Gesellen, No. 2 Ging heut morgen übers Feld",
+  "composer": "Gustav Mahler",
+  "description": "A German song for voice and piano from a song cycle, with the words kept. Fresh and walking in pace, it suits recitals or bright listening.",
+  "sourceNote": "Lieder eines fahrenden Gesellen, No. 2 Ging heut morgen übers Feld. Voice, Piano 1, Piano 2. From OpenScore Lieder; scores/Mahler,_Gustav/Lieder_eines_fahrenden_Gesellen/2_Gieng_heut_morgen_übers_Feld/lc5026309.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/mahler-fahrender-gesell-2-ging-heut-morgen-ubers-feld.gladmusic"
+}

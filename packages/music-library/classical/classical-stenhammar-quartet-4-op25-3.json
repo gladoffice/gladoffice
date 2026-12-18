@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-stenhammar-quartet-4-op25-3",
+  "name": "String Quartet No. 4 in A minor, Op. 25, III Scherzo: Allegro",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet No. 4 in A minor, Op. 25, III Scherzo: Allegro",
+  "composer": "Wilhelm Stenhammar",
+  "description": "A fast scherzo for string quartet (two violins, viola and cello). Lively and driving, it suits chamber study or an active background.",
+  "sourceNote": "String Quartet No. 4 in A minor, Op. 25, III Scherzo: Allegro. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Stenhammar,_Wilhelm/String_Quartet_No.4/sq26531671.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "energetic",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/stenhammar-quartet-4-op25-3.gladmusic"
+}

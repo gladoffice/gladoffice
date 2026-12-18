@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet No. 1 in E minor, Op. 44, II Adagio molto espressivo",
+  "composer": "Henri Vieuxtemps",
+  "composerDied": 1881,
+  "publication": "no date on record; composer died 1881",
+  "cut": {
+    "from": 315,
+    "to": 487
+  },
+  "presentation": [],
+  "batch": "bulk13 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-quartets",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/StringQuartets/blob/main/scores/Vieuxtemps,_Henri/String_Quartet_No.1,_Op.44/sq13541194.mxl",
+    "edition": "OpenScore String Quartets; scores/Vieuxtemps,_Henri/String_Quartet_No.1,_Op.44/sq13541194.mxl"
+  },
+  "checks": []
+}

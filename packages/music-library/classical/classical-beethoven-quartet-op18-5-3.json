@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-quartet-op18-5-3",
+  "name": "String Quartet No. 5 in A major, Op. 18 No. 5, III Andante cantabile",
+  "popularity": 18,
+  "verification": "curated",
+  "work": "String Quartet No. 5 in A major, Op. 18 No. 5, III Andante cantabile",
+  "composer": "Ludwig van Beethoven",
+  "description": "A set of variations on a simple theme for string quartet (two violins, viola and cello). Graceful and varied, it suits chamber study or relaxed listening.",
+  "sourceNote": "String Quartet No. 5 in A major, Op. 18 No. 5, III Andante cantabile. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Beethoven,_Ludwig_van/String_Quartet_No.5,_Op.18_No.5/sq9396439.mxl (CC0).",
+  "style": "classical-era",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/beethoven-quartet-op18-5-3.gladmusic"
+}

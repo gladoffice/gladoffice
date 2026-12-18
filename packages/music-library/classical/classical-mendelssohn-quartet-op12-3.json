@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-quartet-op12-3",
+  "name": "String Quartet No. 1 in E-flat major, Op. 12, III Andante espressivo",
+  "popularity": 12,
+  "verification": "curated",
+  "work": "String Quartet No. 1 in E-flat major, Op. 12, III Andante espressivo",
+  "composer": "Felix Mendelssohn",
+  "description": "A short, expressive slow movement for string quartet (two violins, viola and cello). Suits chamber study or quiet listening.",
+  "sourceNote": "String Quartet No. 1 in E-flat major, Op. 12, III Andante espressivo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Mendelssohn,_Felix/String_Quartet_No.1,_Op.12/sq7224846.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/mendelssohn-quartet-op12-3.gladmusic"
+}

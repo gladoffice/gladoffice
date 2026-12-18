@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-lalo-quartet-op19-2",
+  "name": "String Quartet in E-flat major, Op. 19, II Adagio non troppo",
+  "popularity": 6,
+  "verification": "curated",
+  "work": "String Quartet in E-flat major, Op. 19, II Adagio non troppo",
+  "composer": "Édouard Lalo",
+  "description": "A slow, songful movement for string quartet (two violins, viola and cello). Suits chamber study or calm listening.",
+  "sourceNote": "String Quartet in E-flat major, Op. 19, II Adagio non troppo. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Lalo,_Edouard/String_Quartet,_Op.19/sq14619670.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "calm",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/lalo-quartet-op19-2.gladmusic"
+}

@@ -15,6 +15,7 @@ import {
   HARMLESS_MARKS_RULE,
   HARMLESS_RULE,
   PLAYBACK_RULE,
+  RESIDUE_RULE,
   explainHarmless,
   harmlessEntry,
   type ImportResult,
@@ -278,6 +279,98 @@ const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
     ),
     await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
   ],
+  // the classical residue rules R2, R3 and R5 (owner decision, 2026-12-18)
+  'trill-line-over-note': async () => {
+    const trill = (line: string) =>
+      `<notations><ornaments><trill-mark/>${line}</ornaments></notations>`
+    return [
+      await importMusicXml(
+        xml(
+          q('C', trill('<wavy-line type="start"/>')) +
+            q('D') +
+            q('E', '<notations><ornaments><wavy-line type="stop"/></ornaments></notations>') +
+            q('F'),
+        ),
+      ),
+      await importMusicXml(xml(q('C', trill('')) + q('D') + q('E') + q('F'))),
+    ]
+  },
+  'technique-moved': async () => [
+    await importMusicXml(xml(q('C') + words('pizz.', '<offset>-6</offset>') + q('D') + q('E'))),
+    await importMusicXml(xml(q('C') + words('pizz.') + q('D') + q('E'))),
+  ],
+  'colliding-tech': async () => [
+    await importMusicXml(xml(words('pizz.') + words('arco') + four)),
+    await importMusicXml(xml(words('arco') + four)),
+  ],
+  'simultaneous-hairpins': async () => {
+    const two = (types: string[]) =>
+      `<direction>${types.map((t) => `<direction-type><wedge type="${t}"/></direction-type>`).join('')}</direction>`
+    return [
+      await importMusicXml(xml(two(['crescendo', 'diminuendo']) + q('C') + two(['stop']) + q('D'))),
+      await importMusicXml(xml(two(['diminuendo']) + q('C') + two(['stop']) + q('D'))),
+    ]
+  },
+  'niente-hairpin': async () => {
+    const swell = (niente: string) =>
+      `<direction><direction-type><wedge type="crescendo"${niente}/></direction-type></direction>${q('C')}${q('D')}<direction><direction-type><wedge type="stop"/></direction-type></direction>${q('E')}`
+    return [await importMusicXml(xml(swell(' niente="yes"'))), await importMusicXml(xml(swell('')))]
+  },
+  'ramp-amount-limited': async () => {
+    const fast = words('Presto', '<sound tempo="280"/>')
+    return [
+      await importMusicXml(xml(fast + q('C') + words('accel.') + q('D') + q('E'))),
+      await importMusicXml(xml(fast + q('C') + q('D') + q('E'))),
+    ]
+  },
+  'unplayed-kept': async () => {
+    const lyric = (body: string) => `<lyric number="1">${body}</lyric>`
+    const withIt = await importMusicXml(
+      xml(
+        q(
+          'C',
+          '<notations><articulations><soft-accent/><other-articulation>x</other-articulation></articulations><other-notation type="single">x</other-notation><technical><open/></technical><slide type="start" number="1"/></notations>' +
+            lyric('<text>a</text>') +
+            lyric('<text>b</text>'),
+        ) +
+          '<direction><direction-type><other-direction>y</other-direction></direction-type><sound><play><mute>on</mute></play><instrument-change id="P1-I1"><instrument-sound>strings.violin</instrument-sound></instrument-change></sound></direction>' +
+          q(
+            'D',
+            '<notations><slide type="stop" number="1"/><ornaments><trill-mark/><inverted-mordent/></ornaments></notations>' +
+              lyric('<syllabic>single</syllabic>'),
+          ) +
+          words('♭') +
+          q('E', lyric('<extend type="stop"/>')) +
+          `<note><rest/><duration>12</duration>${lyric('<text>c</text>')}</note>`,
+      ),
+    )
+    // every kind the entry names is reported kept by this one source
+    const kinds = withIt.report.filter((n) => harmlessEntry(n)?.id === 'unplayed-kept')
+    expect(new Set(kinds.map((n) => n.what)).size).toBe(14)
+    return [
+      withIt,
+      await importMusicXml(
+        xml(
+          q('C', lyric('<text>a</text>')) +
+            q('D', '<notations><ornaments><trill-mark/></ornaments></notations>') +
+            q('E') +
+            rest(),
+        ),
+      ),
+    ]
+  },
+  'hairpin-last-event': async () => [
+    await importMusicXml(
+      xml(
+        q('C') +
+          q('D') +
+          q('E') +
+          '<direction><direction-type><wedge type="diminuendo"/></direction-type></direction>' +
+          q('F'),
+      ),
+    ),
+    await importMusicXml(xml(four)),
+  ],
 }
 
 describe('harmless deviations', () => {
@@ -324,6 +417,16 @@ describe('harmless deviations', () => {
         part: 'P',
         what: 'overfull measure lengthened to 240 ticks to keep its notes',
       },
+      // R3 covers a mark only when kept; detached-legato, R1 and R4 wait for the owner
+      { kind: 'kept', part: 'P', what: 'soft-accent' },
+      { kind: 'dropped', part: 'P', what: 'soft-accent' },
+      { kind: 'kept', part: 'P', what: 'detached-legato' },
+      { kind: 'kept', part: 'P', what: 'harmonic' },
+      {
+        kind: 'approximated',
+        part: 'P',
+        what: 'placeholder note without a notehead silenced; its ornament moved to the sounding note',
+      },
     ]
     const explained = explainHarmless(report)
     expect(explained.map((n) => n.explained)).toEqual([
@@ -335,6 +438,11 @@ describe('harmless deviations', () => {
       `harmless by rule: a second rit. or accel. in one bar: the bar's first plays (${PLAYBACK_RULE})`,
       'checked by a person',
       `harmless by rule: a breath mark or caesura takes no written time (${HARMLESS_MARKS_RULE})`,
+      undefined,
+      undefined,
+      `harmless by rule: a mark kept in the score that does not play (${RESIDUE_RULE})`,
+      undefined,
+      undefined,
       undefined,
       undefined,
     ])

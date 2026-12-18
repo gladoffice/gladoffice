@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "3 Lieder, Op. 7, No. 2 O lass mich dein gedenken",
+  "composer": "Emilie Mayer",
+  "composerDied": 1883,
+  "publication": "no date on record; composer died 1883",
+  "withoutWords": "no poet named",
+  "presentation": [],
+  "batch": "bulk13 (owner decisions 2026-12-11)",
+  "verification": "curated",
+  "source": {
+    "corpus": "openscore-lieder",
+    "license": "CC0",
+    "url": "https://github.com/OpenScore/Lieder/blob/main/scores/Mayer,_Emilie/3_Lieder,_Op.7/2_O_lass_mich_dein_gedenken/lc5840434.mxl",
+    "edition": "OpenScore Lieder; scores/Mayer,_Emilie/3_Lieder,_Op.7/2_O_lass_mich_dein_gedenken/lc5840434.mxl"
+  },
+  "checks": []
+}

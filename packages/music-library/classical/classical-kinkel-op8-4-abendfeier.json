@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-kinkel-op8-4-abendfeier",
+  "name": "6 Gedichte, Op. 8, No. 4 Abendfeier",
+  "popularity": 3,
+  "verification": "curated",
+  "work": "6 Gedichte, Op. 8, No. 4 Abendfeier",
+  "composer": "Johanna Kinkel",
+  "description": "A German Lied for voice and piano in an evening mood, with the words kept. Suits song study or a calm background.",
+  "sourceNote": "6 Gedichte, Op. 8, No. 4 Abendfeier. Singstimme Voice, Pianoforte 1, Pianoforte 2. From OpenScore Lieder; scores/Kinkel,_Johanna/6_Gedichte,_Op.8/4_Abendfeier/lc6137812.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/kinkel-op8-4-abendfeier.gladmusic"
+}

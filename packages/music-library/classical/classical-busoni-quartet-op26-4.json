@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-busoni-quartet-op26-4",
+  "name": "String Quartet No. 2 in D minor, Op. 26, BV 225, IV Andantino",
+  "popularity": 5,
+  "verification": "curated",
+  "work": "String Quartet No. 2 in D minor, Op. 26, BV 225, IV Andantino",
+  "composer": "Ferruccio Busoni",
+  "description": "A closing movement for string quartet (two violins, viola and cello) that opens gently and grows livelier. Suits chamber study or attentive listening.",
+  "sourceNote": "String Quartet No. 2 in D minor, Op. 26, BV 225, IV Andantino. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Busoni,_Ferruccio/String_Quartet_No.2,_Op.26,_BV_225/sq22638631.mxl (CC0).",
+  "style": "romantic",
+  "key": "D minor",
+  "moods": [
+    "energetic",
+    "reflective"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/busoni-quartet-op26-4.gladmusic"
+}

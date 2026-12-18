@@ -1,0 +1,22 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grandval-villanelle",
+  "name": "Villanelle",
+  "popularity": 10,
+  "verification": "curated",
+  "work": "Villanelle",
+  "composer": "Clémence de Grandval",
+  "description": "A French song for voice, flute and piano, the flute weaving around the voice, with the words kept. A bright piece for recitals or light listening.",
+  "sourceNote": "Villanelle. Chant Voice, Flute, Piano 1, Piano 2. From OpenScore Lieder; scores/Grandval,_Clémence_de/_/Villanelle/lc6626468.mxl (CC0).",
+  "style": "romantic",
+  "moods": [
+    "flowing",
+    "bright"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/grandval-villanelle.gladmusic"
+}

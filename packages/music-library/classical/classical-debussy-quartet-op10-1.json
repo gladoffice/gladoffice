@@ -1,0 +1,23 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-quartet-op10-1",
+  "name": "String Quartet in G minor, Op. 10, I Animé et très décidé",
+  "popularity": 42,
+  "verification": "curated",
+  "work": "String Quartet in G minor, Op. 10, I Animé et très décidé",
+  "composer": "Claude Debussy",
+  "description": "A bold, rhythmic opening movement for string quartet (two violins, viola and cello). Vivid and energetic, it suits chamber-music listening and study.",
+  "sourceNote": "String Quartet in G minor, Op. 10, I Animé et très décidé. Violin 1, Violin 2, Viola, Violoncello. From OpenScore String Quartets; scores/Debussy,_Claude/String_Quartet_in_G_minor,_Op.10/sq8661306.mxl (CC0).",
+  "style": "early-20th-century",
+  "key": "G minor",
+  "moods": [
+    "energetic",
+    "reflective"
+  ],
+  "uses": [
+    "background",
+    "study"
+  ],
+  "loopable": false,
+  "from": "bulk13/debussy-quartet-op10-1.gladmusic"
+}
