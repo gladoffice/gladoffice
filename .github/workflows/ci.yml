@@ -121,6 +121,11 @@ jobs:
       - name: Check skill versions
         run: bun run check:skill-version
 
+      # The release check refuses a tag whose version a file does not carry; catch the
+      # disagreement on the push instead (tools/ci/version.mjs, bun run version:set).
+      - name: Check every file carries the release version
+        run: bun run check:versions
+
       # Template pictures and hosted fonts go to release packs; other pictures and
       # fonts only into the folders that hold the app's own (tools/check-binaries.mjs).
       - name: Check no pictures or fonts are added

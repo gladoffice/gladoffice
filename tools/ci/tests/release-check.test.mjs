@@ -25,13 +25,19 @@ const VERSION_FILES = [
   'package.json',
   'apps/web/package.json',
   'packages/cli/package.json',
+  'packages/cli/connector/install.sh',
+  'packages/cli/connector/install.ps1',
   'apps/desktop/native/core/Cargo.toml',
   'apps/desktop/native/node/Cargo.toml',
-  'apps/desktop/native/Cargo.lock',
+  'apps/desktop/native/Cargo.lock (gladoffice-desktop-core)',
+  'apps/desktop/native/Cargo.lock (gladoffice-desktop-node)',
   'apps/desktop/package.json',
+  'bun.lock (gladoffice)',
+  'bun.lock (@gladoffice/web)',
+  'bun.lock (@gladoffice/desktop)',
 ]
 
-test('the release, the web shell, the CLI and the desktop app carry one version', () => {
+test('the release, the web shell, the CLI, its install scripts, the desktop app and the lockfiles carry one version', () => {
   assert.equal(version, JSON.parse(read('package.json')).version)
   assert.deepEqual(versionProblems(tag), [])
   const wrong = versionProblems('v9.9.9')
@@ -80,8 +86,7 @@ test('versions compare as the updater compares them: alpha.1 < alpha.2 < alpha.1
 
 test('a release the updater would not see as newer than the published one is refused', () => {
   assert.deepEqual(versionProblems(tag, { previous: 'v0.0.1' }), [])
-  const files = Object.fromEntries(VERSION_FILES.map((file) => [file, read(file)]))
-  const at = (v) => (file) => files[file].replaceAll(version, v)
+  const at = (v) => (file) => read(file).replaceAll(version, v)
   assert.deepEqual(
     versionProblems('v1.0.0-alpha.2', {
       previous: 'v1.0.0-alpha.1',
@@ -115,8 +120,7 @@ test('a release the updater would not see as newer than the published one is ref
 })
 
 test('a version the Store package cannot carry is refused before anything is built', () => {
-  const files = Object.fromEntries(VERSION_FILES.map((file) => [file, read(file)]))
-  const at = (v) => (file) => files[file].replaceAll(version, v)
+  const at = (v) => (file) => read(file).replaceAll(version, v)
   const store = (v) => versionProblems(`v${v}`, { readFile: at(v), store: true }).join()
   assert.equal(store('1.0.0-rc.2'), '')
   assert.match(store('1.0.0-preview.1'), /Store version/)

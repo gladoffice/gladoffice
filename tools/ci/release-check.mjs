@@ -24,23 +24,48 @@ import { msixVersion } from '../../apps/desktop/scripts/msix.mjs'
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const read = (path) => readFileSync(join(root, path), 'utf8')
 
+const packageJson = /^( {2}"version": ")([^"]+)/m
+const cargoPackage = /^(\[package\][^[]*?^version\s*=\s*")([^"]+)/m
+const bunLockEntry = (workspace) =>
+  new RegExp(`^( {4}"${workspace}": \\{\\n {6}"name": "[^"]+",\\n {6}"version": ")([^"]+)`, 'm')
+const cargoLockEntry = (name) => new RegExp(`^(name = "${name}"\\nversion = ")([^"]+)`, 'm')
+
 /**
- * Each file that holds the release's version, with how to read it: the shell's About page
- * (root package.json through apps/web/config/build-version.ts), the web and CLI packages,
- * and the desktop app (its crates, lockfile entry and package, whose version electron-builder
- * gives the packages).
+ * Every place that holds the release's version, by label: its file and a pattern whose second
+ * group is the version (`version:set` writes there, release-check and `check:versions` read
+ * it). The shell's About page (root package.json through apps/web/config/build-version.ts),
+ * the web and CLI packages, the connector install scripts the site serves, the desktop app
+ * (its crates and package, whose version electron-builder gives the packages) and the
+ * lockfiles' entries for those workspaces and crates. apps/mobile is left out: the Tauri phone
+ * app is not part of the release and keeps its own version.
+ * @type {Record<string, [file: string, pattern: RegExp]>}
  */
-const VERSION_FILES = {
-  'package.json': (text) => JSON.parse(text).version,
-  'apps/web/package.json': (text) => JSON.parse(text).version,
-  'packages/cli/package.json': (text) => JSON.parse(text).version,
-  'apps/desktop/native/core/Cargo.toml': (text) =>
-    /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m.exec(text)?.[1],
-  'apps/desktop/native/node/Cargo.toml': (text) =>
-    /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m.exec(text)?.[1],
-  'apps/desktop/native/Cargo.lock': (text) =>
-    /^name = "gladoffice-desktop-core"\nversion = "([^"]+)"/m.exec(text)?.[1],
-  'apps/desktop/package.json': (text) => JSON.parse(text).version,
+export const VERSION_FILES = {
+  'package.json': ['package.json', packageJson],
+  'apps/web/package.json': ['apps/web/package.json', packageJson],
+  'packages/cli/package.json': ['packages/cli/package.json', packageJson],
+  'packages/cli/connector/install.sh': [
+    'packages/cli/connector/install.sh',
+    /^(GLADOFFICE_VERSION=")([^"]+)/m,
+  ],
+  'packages/cli/connector/install.ps1': [
+    'packages/cli/connector/install.ps1',
+    /^(\$GladOfficeVersion = ')([^']+)/m,
+  ],
+  'apps/desktop/package.json': ['apps/desktop/package.json', packageJson],
+  'apps/desktop/native/core/Cargo.toml': ['apps/desktop/native/core/Cargo.toml', cargoPackage],
+  'apps/desktop/native/node/Cargo.toml': ['apps/desktop/native/node/Cargo.toml', cargoPackage],
+  'apps/desktop/native/Cargo.lock (gladoffice-desktop-core)': [
+    'apps/desktop/native/Cargo.lock',
+    cargoLockEntry('gladoffice-desktop-core'),
+  ],
+  'apps/desktop/native/Cargo.lock (gladoffice-desktop-node)': [
+    'apps/desktop/native/Cargo.lock',
+    cargoLockEntry('gladoffice-desktop-node'),
+  ],
+  'bun.lock (gladoffice)': ['bun.lock', bunLockEntry('packages/cli')],
+  'bun.lock (@gladoffice/web)': ['bun.lock', bunLockEntry('apps/web')],
+  'bun.lock (@gladoffice/desktop)': ['bun.lock', bunLockEntry('apps/desktop')],
 }
 
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/
@@ -84,9 +109,9 @@ export function versionProblems(tag, { previous, store = false, readFile = read 
   const version = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(tag)?.[1]
   if (!version) return [`${tag} is not a version tag (v1.2.3 or v1.2.3-beta.1)`]
   const problems = []
-  for (const [file, versionOf] of Object.entries(VERSION_FILES)) {
-    const found = versionOf(readFile(file))
-    if (found !== version) problems.push(`${file} says ${found}, the tag ${version}`)
+  for (const [label, [file, pattern]] of Object.entries(VERSION_FILES)) {
+    const found = pattern.exec(readFile(file))?.[2]
+    if (found !== version) problems.push(`${label} says ${found}, the tag ${version}`)
   }
   // the Microsoft Store's four-part version (docs/spec/desktop.md, Microsoft Store package)
   if (store)

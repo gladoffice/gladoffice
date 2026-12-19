@@ -40,7 +40,13 @@ the Linux packages take them.
 
 1. **Choose the release commit** on `next`, fast-forwarded into `main`: every batch for the
    release merged, `bun run test:affected` clean, and the local all-browser E2E run done
-   (AGENTS.md › Commands).
+   (AGENTS.md › Commands). Then, on that commit in a clean tree, run
+   `bun run release:tag 1.0.0-alpha.1` (`tools/ci/version.mjs`): it writes the version into
+   every file that holds it (`bun run version:set 1.0.0-alpha.1` does only that), runs the
+   release check, commits "Version 1.0.0-alpha.1" and makes the annotated tag
+   `v1.0.0-alpha.1`, locally only. It refuses a version that is not newer, and prints the two
+   push commands: the branch now (step 2), the tag after the green suite (step 5). The version
+   commit is a product change, so it comes before the suites, never after them.
 2. **Push** `main`. The push tier (`ci.yml`, `web.yml`) runs on it by itself, about 25 min.
 3. **Trigger the release suite early**, such as the evening before, so it runs overnight:
    Actions › Release suite (full) › Run workflow on `main`, or
@@ -57,7 +63,7 @@ the Linux packages take them.
    failure holds up only the desktop release, never the web one.
 4. **The green run is the record.** After it, a change that touches no product file keeps
    it valid (below); anything else needs a new run of the suite.
-5. **Tag** the commit (`git tag v1.0.0-alpha.1 && git push origin v1.0.0-alpha.1`). The tag
+5. **Push the tag** that step 1 made (`git push origin v1.0.0-alpha.1`). The tag
    starts `release-web.yml` only: the owner's order of 2026-12-14 is web first, then Linux,
    then Windows and macOS once signed, so a desktop release is a separate run started by
    hand on a tag (step 7). Its first job is the release gate: it
