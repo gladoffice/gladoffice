@@ -80,7 +80,8 @@ can:
   layer specs draw, and the AI fill's model, with a step that fails when the build lacks it)
   and `check-web-build`, uploaded with the content site
   (`dist-usercontent/`, which the preview needs to start), the sheets fixtures, the hosted-font
-  lists, the model library's files and the generated WASM for the shards (the specs that run
+  lists, the model library's files, the SVG asset library's index (the asset specs count
+  the library from it) and the generated WASM for the shards (the specs that run
   the real CLI build its bundle from the checkout, and the shards fetch no packs and build no
   WASM); `web-dist-full` below holds the same folders.
 - `web.yml` › `e2e`: the `push` set (`e2e/web/ci-specs.ts`) on Chromium in sixteen shards
