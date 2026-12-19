@@ -52,6 +52,8 @@ export const MODEL_ENTRIES = [
   '/packages/image-editor/src/editor/PopupMenus.svelte',
   // the editor's actions, which run the command through the document command queue
   '/packages/image-editor/src/editor/actions.ts',
+  // the loaders the editor fetches while idle, the command's among them
+  '/packages/image-editor/src/editor/on-use.ts',
   '/packages/image-editor/src/size/upscale-command.ts',
   // Colorize's command runs on Smart Upscale & Enhance's (hidden until Beta, GLADOFFICE_COLORIZE)
   '/packages/image-editor/src/size/colorize-command.ts',
