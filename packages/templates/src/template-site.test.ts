@@ -197,15 +197,24 @@ it('queries load only their numbered lexicon shards and reuse them', async () =>
   vi.stubEnv('GLADOFFICE_TEMPLATES_URL', site)
   const { readFileSync } = await import('node:fs')
   const { searchCatalog } = await import('@gladoffice/artboard/template-search')
+  const { lexiconBuckets } = await import('@gladoffice/artboard/search/expand')
   const { loadLexicon, LEXICON_SHARDS } = await import('./index')
   const count = LEXICON_SHARDS.th
   expect(count).toBeGreaterThan(1)
+  // a Thai word made of dictionary words also needs its parts' shards, so each shard's
+  // term is one that needs that shard alone
+  const alone = (word: string, n: number) => {
+    const buckets = lexiconBuckets(word, ['th'], LEXICON_SHARDS)
+    return buckets.length === 1 && buckets[0]!.n === n
+  }
   const terms = Array.from({ length: count }, (_, n) => {
     const table = JSON.parse(
       readFileSync(new URL(`./search/lexicon.th.${n}.json`, import.meta.url), 'utf8'),
     ) as Record<string, string[]>
     return Object.entries(table).flatMap(([concept, words]) =>
-      words.filter((word) => /^[฀-๿]+$/.test(word)).map((word) => ({ concept, word })),
+      words
+        .filter((word) => /^[฀-๿]+$/.test(word) && alone(word, n))
+        .map((word) => ({ concept, word })),
     )[0]!
   })
   const metas = terms.map(({ concept }, i) => ({
