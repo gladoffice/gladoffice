@@ -71,4 +71,36 @@ describe('format bubble fit', () => {
     expect(unobserve).toHaveBeenCalledWith(a.list)
     vi.unstubAllGlobals()
   })
+
+  it('format bubbles fit again when a web font finishes loading', () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    const fonts = new EventTarget()
+    Object.defineProperty(document, 'fonts', { value: fonts, configurable: true })
+    const lines = document.createElement('span')
+    const list = document.createElement('span')
+    lines.append(list)
+    list.getBoundingClientRect = () => ({ left: 0 }) as DOMRect
+    Object.defineProperty(list, 'clientWidth', { value: 200 })
+    let right = 60
+    const item = document.createElement('span')
+    item.getBoundingClientRect = () => ({ top: 0, right }) as DOMRect
+    list.append(item)
+    const action = fitFormats(list)!
+    right = 72
+    fonts.dispatchEvent(new Event('loadingdone'))
+    expect(lines.style.getPropertyValue('--format-line-width')).toBe('72px')
+    action.destroy()
+    lines.style.removeProperty('--format-line-width')
+    fonts.dispatchEvent(new Event('loadingdone'))
+    expect(lines.style.getPropertyValue('--format-line-width')).toBe('')
+    Reflect.deleteProperty(document, 'fonts')
+    vi.unstubAllGlobals()
+  })
 })

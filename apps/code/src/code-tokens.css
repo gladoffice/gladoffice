@@ -7,7 +7,7 @@
   --accent: var(--kind-code-accent);
   --accent-dark: var(--kind-code-accent-hover);
   --code-on-accent: var(--kind-code-on-accent);
-  --code-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  --code-font: var(--font-mono);
   --code-active-line: color-mix(in srgb, var(--kind-code-accent) 6%, transparent);
   --code-selection: color-mix(in srgb, var(--kind-code-accent) 22%, transparent);
   --code-search-match: rgb(234 179 8 / 35%);

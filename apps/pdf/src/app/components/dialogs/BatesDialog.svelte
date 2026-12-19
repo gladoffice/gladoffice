@@ -132,9 +132,7 @@
     border-radius: 0.25rem;
     background-color: var(--surface-subtle);
     padding: 0.5rem;
-    font-family:
-      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-      monospace;
+    font-family: var(--font-mono);
     font-size: 13px;
   }
 </style>

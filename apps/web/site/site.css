@@ -125,7 +125,7 @@ h3 {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.9rem;
   user-select: all;
 }

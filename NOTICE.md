@@ -343,6 +343,16 @@ SIL OFL 1.1 with no Reserved Font Name: `packages/ui/src/fonts/wordmark-glad.wof
 `tools/build-wordmark-font.py`. The complete `OFL.txt` is beside the source font in
 `packages/fonts/hosted/outfit`, and the subsets are recorded in ASSET-MODIFICATIONS.md.
 
+### The interface fonts
+
+The app's interface draws in Inter 4.001 (https://github.com/rsms/inter), copyright 2016 The
+Inter Project Authors, and its code and paths in JetBrains Mono 2.211
+(https://github.com/JetBrains/JetBrainsMono), copyright 2020 The JetBrains Mono Project
+Authors, both under SIL OFL 1.1 with no Reserved Font Name. The app ships unchanged upright
+slices of each (`packages/ui/src/fonts/Inter-*.woff2` and `JetBrainsMono-latin.woff2`) with
+their complete licences beside them (`Inter-OFL.txt`, `JetBrainsMono-OFL.txt`); the files are
+recorded in ASSET-MODIFICATIONS.md.
+
 ### Simplified Chinese authoring fonts
 
 GladOffice WenKai GB derives from lxgw/LxgwWenkaiGB v1.530

@@ -210,9 +210,7 @@
   .script {
     width: 100%;
     box-sizing: border-box;
-    font-family:
-      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-      monospace;
+    font-family: var(--font-mono);
     font-size: 0.75rem;
     line-height: 1.45;
     tab-size: 2;

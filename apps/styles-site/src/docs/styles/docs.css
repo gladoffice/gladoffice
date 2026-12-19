@@ -4,6 +4,7 @@
    screen, above the page on a narrow one; code and tables scroll inside themselves, never the
    page. Raw colours only on custom-property lines (check:theme-colors). */
 @import '@gladoffice/ui/tokens.css';
+@import '@gladoffice/ui/fonts/ui.css';
 
 :root {
   /* the style site's width and gutters, which the shared bar and footer read (styles/bar.css) */
@@ -12,7 +13,7 @@
   --t: var(--text);
   --m: var(--text-secondary);
   --hair: var(--border);
-  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --mono: var(--font-mono);
 }
 
 * {

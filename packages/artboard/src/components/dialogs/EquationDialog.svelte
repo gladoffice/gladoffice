@@ -182,9 +182,7 @@
     border-color: var(--color-ink-200);
     background-color: var(--color-surface);
     padding-inline: 0.5rem;
-    font-family:
-      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-      monospace;
+    font-family: var(--font-mono);
     font-size: 0.875rem;
     line-height: calc(1.25 / 0.875);
   }

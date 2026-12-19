@@ -779,7 +779,9 @@ export const kindBuild = {
   music: {
     source: '/apps/music/src/index.ts',
     mount: 'page',
-    firstOpenMs: 2390,
+    // owner decision 2026-12-19, the bundled UI fonts: 2390 → 2392 ms for the tokens' longer
+    // --font-ui and the new --font-mono (+55 B Brotli in the shared tokens CSS; 2391 ms measured)
+    firstOpenMs: 2392,
     likelyAfterOpen: [
       {
         module: /\/apps\/music\/src\/score-export\.ts$/,

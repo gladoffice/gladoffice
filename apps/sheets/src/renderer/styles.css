@@ -3333,7 +3333,7 @@ textarea:focus {
 }
 
 .fn-syntax code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 11.5px;
 }
 
@@ -3511,7 +3511,7 @@ textarea:focus {
   border: 1px solid var(--border);
   border-radius: var(--radius-small);
   background: var(--surface);
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
 }
 
@@ -4119,7 +4119,7 @@ textarea:focus {
 }
 
 .watch-formula {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 
 .watch-gone td {

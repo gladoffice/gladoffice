@@ -104,10 +104,10 @@
     <div class="hex-spacer" style:height="{scrollHeight(rows)}px">
       <div class="hex-rows" style:transform="translateY({shown.top}px)">
         {#each lines as line (line.index)}
-          <div class="hex-row" data-hex-row
-            ><span class="hex-offset">{line.offset}</span><span class="hex-bytes">{line.hex}</span
-            ><span class="hex-ascii">{line.ascii}</span></div
-          >
+          <div class="hex-row" data-hex-row>
+            <span class="hex-offset">{line.offset}</span><span class="hex-bytes">{line.hex}</span
+            ><span class="hex-ascii">{line.ascii}</span>
+          </div>
         {/each}
       </div>
     </div>
@@ -152,7 +152,7 @@
     inset-inline: 0;
     top: 0;
     padding-inline: var(--space-4);
-    font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 13px;
     white-space: pre;
   }

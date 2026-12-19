@@ -11,6 +11,9 @@ import { ownPageRunner } from '@gladoffice/office-convert/page-runner'
 // the package formats a folder save asks, each loaded on its first save (docs/spec/gladdoc.md)
 import './package-formats'
 import '@gladoffice/ui/tokens.css'
+// the UI fonts with the page, not in the tokens' chunk that every editor's first open counts
+// (docs/spec/shell.md, One UI font); editor.html loads them in editor-runtime.ts
+import '@gladoffice/ui/fonts/ui.css'
 // the shared form controls and MenuSelect look for the shell and every editor mounted in the
 // page (docs/spec/shell.md, UI consistency); Sheets, the one framed editor that uses them,
 // inlines its own copy (apps/sheets/src/renderer/styles.css)
