@@ -350,7 +350,13 @@ test('the measuring page runs nothing of an uncleaned composition and loads noth
     },
     { url: `${content}/${contentPages()['measure-hyperframes']}`, html },
   )
-  expect(result.heard).toEqual(['gladoffice-content-ready', 'gladoffice-measured'])
+  // the measuring page's own messages (its receiver's are in page-policy.mjs), none from the
+  // composition's script or handlers
+  expect(result.heard).toEqual([
+    'gladoffice-content-ready',
+    'gladoffice-content-shown',
+    'gladoffice-measured',
+  ])
   const answer = result.measured as {
     error?: string
     measured?: { nodes: { kind: string; text?: string }[] }
