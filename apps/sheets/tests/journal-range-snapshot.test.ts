@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * A sort (reorder-range) moves whole cells in Univer, style ids included, but
  * the journal used to snapshot values only — the saved file kept every fill
