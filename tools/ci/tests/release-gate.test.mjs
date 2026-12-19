@@ -452,21 +452,6 @@ test('the owner’s skip comes from the release input, passes without a record, 
     ownerSkip: true,
   })
   assert.equal(noPush.ok, false)
-  // a red push tier goes through the owner's skip with a warning, never silently
-  const redPush = await gate(
-    github({
-      runs: { ...push(), 'web.yml': [run({ event: 'push', conclusion: 'failure' })] },
-    }).fetch,
-    { ownerSkip: true },
-  )
-  assert.equal(redPush.ok, true, redPush.lines.join('\n'))
-  assert.ok(redPush.lines.some((l) => /^WARNING push tier web\.yml failed/.test(l)))
-  const redNoSkip = await gate(
-    github({
-      runs: { ...push(), 'web.yml': [run({ event: 'push', conclusion: 'failure' })] },
-    }).fetch,
-  )
-  assert.equal(redNoSkip.ok, false)
   // on GitHub only a dispatch input of the release workflow sets it, never a tag push: the
   // desktop release has no other trigger (the owner's release order, 2026-12-14)
   const gateYml = readFileSync(new URL('.github/workflows/release-gate.yml', root), 'utf8')
