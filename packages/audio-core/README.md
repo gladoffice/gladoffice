@@ -55,7 +55,7 @@ E2E through the editor: `e2e/web/audio.spec.ts`, `e2e/web/audio-long-actions.spe
 - No DOM outside `src/encoders/`.
 - `src/encoders/rusty_mp3.wasm` is built, not hand-edited: `tools/mp3-wasm/` (see `ASSET-MODIFICATIONS.md`).
 - `src/encoders/fdk_aac.wasm` is built, not hand-edited: `tools/aac-wasm/` (Fraunhofer FDK
-  AAC licence; NOTICE offers its source).
+  AAC licence; NOTICE.md offers its source).
 - The MP3, AAC and FLAC encoders, muxers, noise reduction and stretch stay out of the editor's first open.
 
 Spec: [docs/spec/audio.md](../../docs/spec/audio.md) (Packages, Formats, AI, Budgets).

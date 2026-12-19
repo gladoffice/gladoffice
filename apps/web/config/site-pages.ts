@@ -82,7 +82,7 @@ export const LIBREOFFICE_SOURCE = `https://git.libreoffice.org/core/+/${LIBREOFF
 /** Our patches to LibreOffice and the scripts that build it. */
 export const CONVERTER_BUILD = `${GITHUB}/tree/main/tools/lo-wasm`
 const MTX_SOURCE = `${GITHUB}/tree/main/packages/pptx-engine/src/vendor/mtx`
-/** the legal texts of the website text's and the pictures' and prompts' licences (LICENSE) */
+/** the legal texts of the website text's and the pictures' and prompts' licences (NOTICE.md) */
 export const CC_BY_SA = 'https://creativecommons.org/licenses/by-sa/4.0/legalcode'
 export const CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/legalcode'
 export const DEFAULT_SITE_URL = 'https://gladoffice.com/'
@@ -393,7 +393,7 @@ function footer(
               links: {
                 text: { label: 'CC BY-SA 4.0', href: CC_BY_SA, newTab: true },
                 pictures: { label: 'CC0', href: CC0, newTab: true },
-                code: { label: 'Apache-2.0', href: '/licenses/LICENSE-APACHE' },
+                code: { label: 'Apache-2.0', href: '/licenses/LICENSE' },
               },
             }
           : undefined,
@@ -434,7 +434,7 @@ function renderPage(
     format(escapeMarkup(strings[key]), params)
   const email = link(`mailto:${CONTACT}`, CONTACT)
   const license = link(`${root}licenses/LICENSE`, strings.licenseLink)
-  const notice = link(`${root}licenses/NOTICE`, strings.noticeLink)
+  const notice = link(`${root}licenses/NOTICE.md`, strings.noticeLink)
   const notices = link(`${root}licenses/THIRD-PARTY-NOTICES.txt`, strings.thirdPartyNotices)
   const assets = link(`${root}licenses/ASSET-MODIFICATIONS.md`, strings.assetModificationsLink)
   const github = link(GITHUB, GITHUB.replace(/^https:\/\//, ''))

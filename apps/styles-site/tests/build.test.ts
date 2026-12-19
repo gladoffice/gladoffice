@@ -410,7 +410,7 @@ describe.skipIf(!full)('the built style site', () => {
           'https://github.com/gladoffice/gladoffice',
           'https://creativecommons.org/licenses/by-sa/4.0/legalcode',
           'https://creativecommons.org/publicdomain/zero/1.0/legalcode',
-          '/licenses/LICENSE-APACHE',
+          '/licenses/LICENSE',
         ])
         expect(links.filter((a) => a.includes('aria-current="page"')).map(hrefOf), file).toEqual([
           href(prefix),

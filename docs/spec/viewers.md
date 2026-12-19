@@ -673,7 +673,7 @@ parsers.
   or a Windows zone name (Outlook, Exchange and Outlook.com write `W. Europe Standard Time`,
   `Pacific Standard Time`…), which becomes its main IANA zone through a table taken once from
   Unicode CLDR's `windowsZones.xml` (the "001" rows; `windows-zones.json`, made by
-  `tools/windows-zones.mjs`; Unicode License V3, NOTICE). Only a name neither knows falls back
+  `tools/windows-zones.mjs`; Unicode License V3, NOTICE.md). Only a name neither knows falls back
   to the file's `VTIMEZONE` `STANDARD` offset, all year (`a Windows time zone name keeps
 daylight saving time`).
 - **Rules**: `FREQ` daily to yearly with `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY`,

@@ -293,7 +293,7 @@ directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
   and saves in its own format (docs-format-entry.md; editors.md, Slides and Sheets). It does not yet list what did not carry over: its result
   has no warnings, and the editor's own import report covers only the OOXML it is
   given. LibreOffice is MPL-2.0; record it
-  in NOTICE. First step: a spike that measures download size, start time and fidelity
+  in NOTICE.md. First step: a spike that measures download size, start time and fidelity
   on the local corpus; if it fails, fall back to per-format libraries (e.g. SheetJS for
   xls and ods).
   **One LibreOffice per module and top-level page** (`packages/office-convert/src/frame.ts`,
@@ -2610,9 +2610,9 @@ Vitest, tsc and the CLI build resolve those as before.
     `exports` with a `types` and an `import` file for every entry (conditions such as
     `browser` kept), `dependencies` with each `@gladoffice/*` range replaced by that
     package's own version, and no `private`, `scripts` or `devDependencies`;
-  - copies the package's README, the licence texts its `license` names (`LICENSE-APACHE`;
-    for MIT, which only the templates are, the package's own `LICENSE`) and, for Apache-2.0,
-    the root NOTICE.
+  - copies the package's README, the licence texts its `license` names (the root `LICENSE`,
+    the Apache-2.0 text; for MIT, which only the templates are, the package's own `LICENSE`,
+    as `LICENSE-MIT` beside an Apache-2.0 one) and, for Apache-2.0, the root `NOTICE.md`.
 
   An `exports` entry that names a JSON data file (`ooxml-repair`'s `order.json`, which
   `gladdoc` reads inside the monorepo) is neither bundled as an entry nor published: the

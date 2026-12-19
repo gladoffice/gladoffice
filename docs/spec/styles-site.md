@@ -628,7 +628,7 @@ language` (build).
     - _Check_ (owner decision, 2026-11-28): a second muted line right after the note
       (`<p class="note prompt-check">`, `promptCheck`): "Check what AI makes from a prompt
       before you use it, including whether it infringes anyone's rights." The prompts are
-      CC0-1.0 (LICENSE); the Licences & credits page says both (site-pages.md). Acceptance:
+      CC0-1.0 (NOTICE.md); the Licences & credits page says both (site-pages.md). Acceptance:
       `the prompt check line follows the note in every language` (unit, `tests/i18n.test.ts`).
     - _Size_ (owner decision, 2026-11-11): a small muted count among the actions, before
       Restore and Copy, of the text as it now stands, edits included, updated on every input:

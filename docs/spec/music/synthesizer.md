@@ -26,7 +26,7 @@ Pure TypeScript into `Float32Array`s at 44,100 Hz, ported from the reference
 - Every preset records an author (the model that wrote it) and, for a voice fitted to
   recordings or built from published acoustics, its source: these eleven are by Claude
   Opus 5.5, which wrote the music editor; the families below name theirs. The editor does
-  not show either (owner decision, 2026-10-25); the sources are acknowledged in `NOTICE`.
+  not show either (owner decision, 2026-10-25); the sources are acknowledged in `NOTICE.md`.
 - Oscillators use rotation recurrences and envelopes multiply per sample, so the sample
   renders in well under the budget; drums use `pitch`-independent voices.
 - Every random value (a pad layer's phase, snare and hat noise) comes from a PRNG

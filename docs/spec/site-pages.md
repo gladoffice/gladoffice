@@ -200,7 +200,7 @@ The app's own routes are hash routes, so they never reach it.
 head, theme, language fallback and navigation as About and Privacy. The page has these
 short sections: open source (Apache License 2.0, LICENSE and repository), ownership of users'
 files, additional permission, templates, website text and prompts (owner decision, 2026-11-28;
-LICENSE: the text only on the websites, style descriptions and Help articles, is
+NOTICE.md: the text only on the websites, style descriptions and Help articles, is
 CC BY-SA 4.0, text that also ships in the app or the CLI is Apache-2.0 with the code, the
 prompts to copy are CC0-1.0, each licence name a link to its legal text on
 creativecommons.org, then the line "Check what AI makes from a prompt before you use it,
@@ -216,12 +216,12 @@ shipped in every desktop package; desktop-electron.md, Packaging and signing), u
 third-party credits, source offers, trademarks and copyright contact.
 
 **GladOffice's own copyright line** reads `© Tom Chen & GladOffice contributors` everywhere
-it appears, with the year where the line has one (owner decision, 2026-11-17); NOTICE and the
+it appears, with the year where the line has one (owner decision, 2026-11-17); NOTICE.md and the
 Apache-2.0 licence files of the PDF editor and the style picker say `Copyright 2026 Tom Chen and
 GladOffice contributors` (owner decision, 2026-11-28), the template library's MIT licence
 `Copyright (c) 2026 Tom Chen & GladOffice contributors`; so do the desktop installers' and bundles'
 copyright (`apps/desktop/electron-builder.json`, `copyright`) and the crate
-authors. Lines about others never change: NOTICE's GenOffice attribution, fonts, libraries
+authors. Lines about others never change: NOTICE.md's GenOffice attribution, fonts, libraries
 and vendored code keep their own. Acceptance: `GladOffice's own licence files name the owner
 and the contributors` (`tools/web-notices/tests/generator.test.mjs`).
 
@@ -234,7 +234,7 @@ The music section distinguishes CC0 score data (`.gladmusic`, notes, rhythm and
 instrument choice) from the Apache-2.0 synthesizer code, instrument parameter files and the
 101 slide sound recipes (the first 22 and the SFX1 set; sound-effects.md). No recordings ship; instrument models and five sound
 recipes were analysed from references kept outside the repository. Thank the score
-sources (OpenScore, PDMX, Mutopia and those in NOTICE). Exported MP3, WAV, FLAC, M4A,
+sources (OpenScore, PDMX, Mutopia and those in NOTICE.md). Exported MP3, WAV, FLAC, M4A,
 PDF/PNG/SVG scores and videos fall under the additional permission.
 
 Credits name GenOffice (Apache-2.0, Genspark), PDFium, PDF.js, HarfBuzz, QuickJS,
@@ -243,7 +243,8 @@ Runtime and U²-Net (Remove Background, editors.md), MI-GAN (the image editor's 
 the page as Kokoro's LongMaoData is, owner decision 2026-11-20) and
 Kokoro with its pronunciation data (text to speech). The PDF and design editors are GladOffice code (Apache-2.0), with no separate
 internal-project attribution in public notices, READMEs or generated licence files. Links
-lead to `licenses/LICENSE`, `licenses/NOTICE` and `licenses/THIRD-PARTY-NOTICES.txt`.
+lead to `licenses/LICENSE` (the Apache-2.0 text), `licenses/NOTICE.md` (what is under
+which licence, and the attributions) and `licenses/THIRD-PARTY-NOTICES.txt`.
 Source offers link to the MPL-2.0 MTX decoder's `packages/pptx-engine/src/vendor/mtx`
 repository path, the optional LibreOffice converter's pinned source commit and our
 `tools/lo-wasm` patches and build scripts. The contact uses `CONTACT`.
@@ -259,8 +260,12 @@ the build's licenses/THIRD-PARTY-NOTICES.txt where possible.
 The build keeps the page `licenses.html` alongside the `licenses/` directory, without
 an `index.html` inside that directory. Cloudflare Pages serves a matching HTML file at
 its extensionless URL ([Serving Pages](https://developers.cloudflare.com/pages/configuration/serving-pages/));
-`/licenses` is the page and `/licenses/LICENSE`, `/licenses/NOTICE` and
-`/licenses/THIRD-PARTY-NOTICES.txt` remain files. Check this layout in Vite preview. The page also links the shipped asset modification
+`/licenses` is the page and `/licenses/LICENSE`, `/licenses/NOTICE.md` and
+`/licenses/THIRD-PARTY-NOTICES.txt` remain files, all served as `text/plain; charset=utf-8`
+(`_headers`). The names before 2026-12-19 redirect (`_redirects`, 301):
+`/licenses/NOTICE` to `/licenses/NOTICE.md`, `/licenses/LICENSE-APACHE` to
+`/licenses/LICENSE`, and `/licenses/LICENSE-UNICODE.txt` to
+`/licenses/THIRD-PARTY-NOTICES.txt`, which carries the Unicode License V3. Check this layout in Vite preview. The page also links the shipped asset modification
 record and the music score CC0 dedication; these files follow the same public naming rule.
 
 Acceptance (existing site-page test files):

@@ -835,7 +835,7 @@ Windows signing (owner decision, 2026-11-25; not set up yet, TODO.md › Alpha):
 published as an MSIX through the Microsoft Store, which Microsoft signs at no cost, and the
 exe and msi downloaded outside the Store are signed through SignPath Foundation (free for
 open source, from GitHub Actions). Their publisher shows as "SignPath Foundation", and the
-attribution line SignPath requires goes into README and NOTICE when it is set up. Since the
+attribution line SignPath requires goes into README and NOTICE.md when it is set up. Since the
 owner decision of 2026-12-14 the Windows app is released only once it is signed, so the
 SmartScreen steps above apply only to test builds; the installer is electron-builder's NSIS
 `.exe` (there is no `.msi`).

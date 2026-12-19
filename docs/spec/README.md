@@ -217,7 +217,7 @@ One line each; the details are in the spec named, and the open questions are in
   (an anonymous 1862 print is public domain without the arranger's death date); Verdi's Brindisi
   uses Mutopia's Public Domain encoding of N. Toledo's 1857–1869 piano transcription (the
   transcriber's death date is unverified; protection would need him alive after 1955).
-- 2026-10-25: the MPL-2.0 MTX decoder's source offer is the NOTICE pointer to its path in the
+- 2026-10-25: the MPL-2.0 MTX decoder's source offer is the NOTICE.md pointer to its path in the
   public repository.
 - 2026-10-25: no cut-outs from complex grounds; free-standing pictures are generated on a
   transparent or plain ground; the near-ground bulk run is cancelled (only g20995, g3032 and
@@ -274,7 +274,7 @@ One line each; the details are in the spec named, and the open questions are in
 - 2026-11-12: js-binary-schema-parser (MIT, through gifuct-js) is accepted, and so is
   Mediabunny (MPL-2.0) for the Video viewer and any other use of the same unmodified copy
   Slides ships: MPL-2.0 asks only that changes to its own files be published, and we make
-  none (NOTICE; `tools/check-licenses.mjs`).
+  none (NOTICE.md; `tools/check-licenses.mjs`).
 
 - 2026-11-17: the 124 classical scores from PDMX stay in the music library: each is
   individually marked CC0 (16 carry the Public Domain Mark 1.0) by its MuseScore uploader, and
@@ -289,7 +289,7 @@ One line each; the details are in the spec named, and the open questions are in
   `tools/aac-wasm/`. It loads only where the browser cannot encode AAC, for MP4 sound and
   M4A ([video.md](video.md), 4 › MP4 sound is AAC). FFmpeg's AAC encoder was rejected
   (LGPL, larger). The Fraunhofer licence travels with the binary and the source is offered
-  (NOTICE).
+  (NOTICE.md).
 
 - 2026-12-02 (the coordinator, after the `.gladaudio` format review): the version is read
   first and a newer minor's unknown entries, extensions, source shapes and values are

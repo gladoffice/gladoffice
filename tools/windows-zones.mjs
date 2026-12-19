@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Writes packages/viewer-calendar/src/windows-zones.json from Unicode CLDR's
-// common/supplemental/windowsZones.xml (Unicode License V3; NOTICE, Windows time zone
+// common/supplemental/windowsZones.xml (Unicode License V3; NOTICE.md, Windows time zone
 // names; tools/gen-web-notices.mjs adds the licence text to the build's
 // licenses/THIRD-PARTY-NOTICES.txt): the "001" row of each Windows zone, its main IANA
 // zone. Run it by hand when CLDR adds a zone:

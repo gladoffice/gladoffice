@@ -1138,8 +1138,8 @@ not fit`, `setFilm sets and resets loudness`.
   the `.wasm`). The CLI ships the `.wasm` and its licence
   beside its bundle and serves it to its headless page. Licence: the Fraunhofer FDK AAC
   licence, its full text in `tools/aac-wasm/LICENSE-FDK-AAC.txt` and in
-  `licenses/THIRD-PARTY-NOTICES.txt`, which NOTICE names and points to; the source is offered
-  (NOTICE, tools/aac-wasm/README.md); Fraunhofer's name is not used to promote GladOffice; no
+  `licenses/THIRD-PARTY-NOTICES.txt`, which NOTICE.md names and points to; the source is offered
+  (NOTICE.md, tools/aac-wasm/README.md); Fraunhofer's name is not used to promote GladOffice; no
   fee is charged. Acceptance (`packages/audio-core/tests/aac-fallback.test.ts`): `the bundled
 encoder writes AAC-LC with a 1,600-sample priming`, `the last access units are cut at the last
 real sample`, `registers nothing where the browser encodes AAC`, `offline before the encoder

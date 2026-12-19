@@ -212,7 +212,7 @@ not licences.
 
 Rule: convert every model ourselves from upstream weights (provenance script beside
 `convert-upscale.py`); never mirror community ONNX files (most carry no licence of their own).
-Record each in NOTICE, ASSET-MODIFICATIONS.md and /licenses with its training data, as for
+Record each in NOTICE.md, ASSET-MODIFICATIONS.md and /licenses with its training data, as for
 Real-ESRGAN and MI-GAN.
 
 ## 4. UI

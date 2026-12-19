@@ -740,9 +740,7 @@ export function generateWebNotices({
     for (const font of [...used.values()].sort((a, b) => a.source.localeCompare(b.source))) {
       const licenseFile =
         font.licenseFile ??
-        (font.license === 'OFL-1.1'
-          ? 'apps/docs/src/renderer/fonts/LICENSE-OFL.txt'
-          : 'LICENSE-APACHE')
+        (font.license === 'OFL-1.1' ? 'apps/docs/src/renderer/fonts/LICENSE-OFL.txt' : 'LICENSE')
       add(
         `Font: ${basename(font.source)}`,
         font.license,
@@ -813,7 +811,7 @@ export function generateWebNotices({
     add(
       'fdk-aac-free 2.0.3 (Third-Party Modified Version of the Fraunhofer FDK AAC Codec Library for Android)',
       'FDK-AAC',
-      'https://src.fedoraproject.org/rpms/fdk-aac-free (source archive offered in NOTICE)',
+      'https://src.fedoraproject.org/rpms/fdk-aac-free (source archive offered in NOTICE.md)',
       [
         {
           file: 'LICENSE-FDK-AAC.txt',

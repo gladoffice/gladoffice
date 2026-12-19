@@ -453,7 +453,7 @@ describe('site pages', () => {
           'noopener noreferrer',
           'site-footer-new-tab',
         ],
-        ['Apache-2.0', '/licenses/LICENSE-APACHE', null, null, null],
+        ['Apache-2.0', '/licenses/LICENSE', null, null, null],
       ])
     }
   })
@@ -962,7 +962,7 @@ describe('site pages', () => {
       `${GITHUB}/releases`,
       LIBREOFFICE_SOURCE,
       `mailto:${CONTACT}`,
-      // the legal texts of the website text's and the prompts' licences (LICENSE)
+      // the legal texts of the website text's and the prompts' licences (NOTICE.md)
       CC_BY_SA,
       CC0,
     ])
@@ -1323,7 +1323,7 @@ describe('site pages', () => {
         'PDF/PNG/SVG',
       ])
         expect(html, `${file}: ${label}`).toContain(label)
-      for (const name of ['LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.txt'])
+      for (const name of ['LICENSE', 'NOTICE.md', 'THIRD-PARTY-NOTICES.txt'])
         expect(html, file).toContain(`href="${lang === 'en' ? '' : '../'}licenses/${name}"`)
       expect(html, file).toContain(`href="mailto:${CONTACT}"`)
     }

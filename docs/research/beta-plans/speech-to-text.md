@@ -113,7 +113,7 @@ Notes that matter for the choice:
   non-commercial without the owner. Whisper, Silero, Moonshine streaming and Qwen3-ASR pass;
   NVIDIA's models and FunASR's do not.
 - **Training data**: Whisper's is undisclosed web audio; the owner already accepted similar
-  notes (Places2 for MI-GAN, LongMaoData for Kokoro). Record on `/licenses` and in `NOTICE`.
+  notes (Places2 for MI-GAN, LongMaoData for Kokoro). Record on `/licenses` and in `NOTICE.md`.
 - **Word times**: needed for captions (one cue per phrase, karaoke colours). Whisper's DTW
   over cross-attention is standard (openai/whisper `word_timestamps`, whisper.cpp,
   transformers.js `return_timestamps: 'word'` with the `_timestamped` exports). transformers.js
@@ -223,7 +223,7 @@ words?: boolean, vad?: boolean }) → Transcript` in `@gladoffice/stt`, wrapped 
 
 - **Spec**: new `docs/spec/stt.md` (decisions, package, models, UI, ops, acceptance names),
   edits to video.md 10, audio.md, the subtitle editor spec, docs dictation, ai.md (agent op),
-  conversions.md (CLI). `/licenses`, `NOTICE`, `ASSET-MODIFICATIONS.md` for model files.
+  conversions.md (CLI). `/licenses`, `NOTICE.md`, `ASSET-MODIFICATIONS.md` for model files.
 - **PoC first** (`../tmp/stt-poc/`, about one agent-day): export/verify ONNX for base,
   small, turbo; measure on the reference machine (20 threads, RTX 3050 Ti, Linux) at load
   below 15, three runs each, median and spread, as native-compute.md requires:
@@ -268,7 +268,7 @@ words?: boolean, vad?: boolean }) → Transcript` in `@gladoffice/stt`, wrapped 
 
 1. **Go with Whisper** (MIT code and weights) as the one engine, Silero VAD (MIT) beside it.
 2. **Training-data note**: accept Whisper's undisclosed web training data, stated on
-   `/licenses` and in `NOTICE` (as for Places2 and LongMaoData).
+   `/licenses` and in `NOTICE.md` (as for Places2 and LongMaoData).
 3. **Default web model**: base (~80 MB, recommended) or tiny (~40 MB, faster, clearly worse
    in Chinese) or small (~250 MB).
 4. **Desktop models**: bundle base/small in the app and download turbo from our domain on

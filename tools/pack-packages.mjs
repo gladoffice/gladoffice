@@ -352,22 +352,23 @@ export function publishedManifest(dir, pkg = manifest(dir)) {
     },
     sideEffects: pkg.sideEffects,
     exports: Object.fromEntries(Object.entries(exp).map(([k, v]) => [k, mapExports(v)])),
-    files: ['dist', 'README.md', 'LICENSE*', 'NOTICE'],
+    files: ['dist', 'README.md', 'LICENSE*', 'NOTICE.md'],
     dependencies: pinned(pkg.dependencies),
     peerDependencies: pinned(pkg.peerDependencies),
   }
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined))
 }
 
-/** README of the package, the licence texts its `license` names, and NOTICE for Apache-2.0 */
+/** README of the package, the licence texts its `license` names, and NOTICE.md for Apache-2.0 */
 function copyNotices(pkgDir, pkg, target, bundled = new Set()) {
   const files = []
   if (existsSync(join(pkgDir, 'README.md'))) files.push([join(pkgDir, 'README.md'), 'README.md'])
   const apache = /Apache-2\.0/.test(pkg.license ?? '')
-  if (apache) files.push([join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'])
+  if (apache) files.push([join(repo, 'LICENSE'), 'LICENSE'])
   // only the templates are MIT (packages/templates/LICENSE): such a package ships its own text
-  if (/MIT/.test(pkg.license ?? '')) files.push([join(pkgDir, 'LICENSE'), 'LICENSE'])
-  if (apache) files.push([join(repo, 'NOTICE'), 'NOTICE'])
+  if (/MIT/.test(pkg.license ?? ''))
+    files.push([join(pkgDir, 'LICENSE'), apache ? 'LICENSE-MIT' : 'LICENSE'])
+  if (apache) files.push([join(repo, 'NOTICE.md'), 'NOTICE.md'])
   if (files.length === (existsSync(join(pkgDir, 'README.md')) ? 1 : 0))
     throw new Error(`${pkg.name}: license ${pkg.license} has no licence text`)
   // a bundled patched dependency's licence goes with its code

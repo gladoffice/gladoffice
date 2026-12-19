@@ -71,8 +71,7 @@ const mimeResource = `usr/share/mime/packages/${LINUX_APP_ID}.xml`
 const licenseDestination = 'usr/share/doc/gladoffice/licenses'
 const requiredLicenseFiles = [
   'LICENSE',
-  'LICENSE-APACHE',
-  'NOTICE',
+  'NOTICE.md',
   'ASSET-MODIFICATIONS.md',
   'THIRD-PARTY-NOTICES.txt',
 ]

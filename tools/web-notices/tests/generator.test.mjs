@@ -39,9 +39,9 @@ function pkg(root, name, version = '1.0.0', license = mit) {
 
 test("GladOffice's own licence files name the owner and the contributors", () => {
   // owner decisions, 2026-11-17 (one line for every copyright line about GladOffice itself)
-  // and 2026-11-28 (the code is Apache-2.0, NOTICE names the owner; templates stay MIT)
+  // and 2026-11-28 (the code is Apache-2.0, NOTICE.md names the owner; templates stay MIT)
   const apache = /^Copyright 2026 Tom Chen and GladOffice contributors\.?$/m
-  for (const file of ['NOTICE', 'apps/pdf/LICENSE', 'packages/stylepick/LICENSE'])
+  for (const file of ['NOTICE.md', 'apps/pdf/LICENSE', 'packages/stylepick/LICENSE'])
     assert.match(readFileSync(join(repo, file), 'utf8'), apache, file)
   assert.match(
     readFileSync(join(repo, 'packages/templates/LICENSE'), 'utf8'),
@@ -50,6 +50,12 @@ test("GladOffice's own licence files name the owner and the contributors", () =>
   assert.match(
     readFileSync(join(repo, 'packages/stylepick/NOTICE'), 'utf8'),
     /^Copyright 2026 Tom Chen and GladOffice contributors\. Apache-2\.0/m,
+  )
+  // Apache-2.0 §4(d): GenOffice's NOTICE, word for word
+  assert.ok(
+    readFileSync(join(repo, 'NOTICE.md'), 'utf8').includes(
+      'GenOffice\nCopyright 2026 Mainfunc, Inc.\n\nThis product includes software developed at Mainfunc, Inc.\n',
+    ),
   )
 })
 
@@ -177,7 +183,7 @@ test('unreviewed font bytes fail closed; reviewed bytes use original font licens
     join(repo, 'apps/docs/src/renderer/fonts/GladOfficePUABlank.woff2'),
     join(root, 'dist/assets/unknown.woff2'),
   )
-  copyFileSync(join(repo, 'LICENSE-APACHE'), join(root, 'LICENSE-APACHE'))
+  copyFileSync(join(repo, 'LICENSE'), join(root, 'LICENSE'))
   const result = generateWebNotices({ root, graph })
   const text = readFileSync(result.output, 'utf8')
   assert.match(text, /Font: GladOfficePUABlank.woff2\nLicense: Apache-2.0/)

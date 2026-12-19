@@ -213,7 +213,7 @@ export function assets(hosted = hostedFonts, release = process.argv.includes('--
     // music: the editor's MP3 encoder and the synthesizer's data files (docs/spec/music.md)
     [join(repo, 'packages/audio-core/src/encoders/rusty_mp3.wasm'), 'rusty_mp3.wasm'],
     // the bundled AAC-LC encoder an MP4's sound needs where Chrome has none (fdk-aac-free,
-    // unmodified; its licence travels with it, the source offer is in NOTICE)
+    // unmodified; its licence travels with it, the source offer is in NOTICE.md)
     [join(repo, 'packages/audio-core/src/encoders/fdk_aac.wasm'), 'fdk_aac.wasm'],
     [join(repo, 'tools/aac-wasm/LICENSE-FDK-AAC.txt'), 'fdk_aac-LICENSE.txt'],
     // the image editor's AVIF encoder, for image apply and convert --to avif (src/resources.ts)
@@ -266,12 +266,12 @@ export function assets(hosted = hostedFonts, release = process.argv.includes('--
       ])
     }),
     // the metric-compatible faces the Word and Excel PDF pages ship in office-files/: Carlito
-    // GO and Liberation under SIL OFL 1.1 (this text), Caladea under Apache-2.0 (LICENSE-APACHE)
+    // GO and Liberation under SIL OFL 1.1 (this text), Caladea under Apache-2.0 (LICENSE)
     [join(repo, 'apps/docs/src/renderer/fonts/LICENSE-OFL.txt'), 'office-fonts-LICENSE.txt'],
-    [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
+    [join(repo, 'LICENSE'), 'LICENSE'],
     // the template library's licence (MIT): the bundle carries its validator and catalogue
     [join(repo, 'packages/templates/LICENSE'), 'LICENSE-MIT'],
-    [join(repo, 'NOTICE'), 'NOTICE'],
+    [join(repo, 'NOTICE.md'), 'NOTICE.md'],
   ]
 }
 
@@ -641,7 +641,7 @@ export function thirdPartyLicenses(metafile) {
 
 /**
  * The modified IronCalc crates inside gladoffice_xlsx_wasm_bg.wasm, which every package ships
- * (assets()): NOTICE, Spreadsheet formula engine, points to their full licences. Both crates
+ * (assets()): NOTICE.md, Spreadsheet formula engine, points to their full licences. Both crates
  * carry the same two texts in packages/xlsx-wasm/vendor.
  */
 function ironcalcLicences() {

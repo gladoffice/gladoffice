@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// dist/licenses/: the licenses and notices the root NOTICE names, those of vendored fonts
+// dist/licenses/: the licenses and notices the root NOTICE.md names, those of vendored fonts
 // and code, and THIRD-PARTY-NOTICES.txt generated from the modules this build ships.
 import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
@@ -11,11 +11,11 @@ import { fontsUrls, hostedFonts, outDir, repoRoot } from './build-env'
 export async function writeLicenses(moduleGraph: Record<string, string[]>): Promise<void> {
   const licenses = resolve(outDir, 'licenses')
   mkdirSync(licenses, { recursive: true })
-  for (const filename of ['LICENSE', 'LICENSE-APACHE', 'NOTICE', 'ASSET-MODIFICATIONS.md']) {
+  for (const filename of ['LICENSE', 'NOTICE.md', 'ASSET-MODIFICATIONS.md']) {
     const source = resolve(repoRoot, filename)
     if (existsSync(source)) cpSync(source, resolve(licenses, filename))
   }
-  // notices of shipped data and assets that the root NOTICE names by repository path
+  // notices of shipped data and assets that the root NOTICE.md names by repository path
   for (const filename of [
     'packages/music-library/library/LICENSE-CONTENT',
     'packages/templates/LICENSE',

@@ -171,7 +171,7 @@ describe('shipped static headers', () => {
   })
   it('revalidates the worker and serves attribution as readable plain text', () => {
     expect(headersForPath(rules, '/sw.js')['Cache-Control']).toBe('no-cache')
-    expect(headersForPath(rules, '/licenses/NOTICE')['Content-Type']).toBe(
+    expect(headersForPath(rules, '/licenses/NOTICE.md')['Content-Type']).toBe(
       'text/plain; charset=utf-8',
     )
   })

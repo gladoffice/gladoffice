@@ -6,3 +6,8 @@
 # never /convert/*, where the converter's files live.
 /convert /#/convert 302
 /viewers /#/viewers 302
+# Licence files renamed on 2026-12-19 (docs/spec/site-pages.md, Licences page): the old
+# addresses keep working.
+/licenses/NOTICE /licenses/NOTICE.md 301
+/licenses/LICENSE-APACHE /licenses/LICENSE 301
+/licenses/LICENSE-UNICODE.txt /licenses/THIRD-PARTY-NOTICES.txt 301

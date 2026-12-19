@@ -3120,7 +3120,7 @@ colour, black and white to colour, old photo, and the Chinese words for "add col
 
 - **Model:** DDColor tiny (`ddcolor_paper_tiny`; code and weights Apache-2.0; trained on
   ImageNet, whose non-commercial research terms the owner accepted on 2026-12-10, as DIV2K and
-  Places2; disclosed on /licenses, in NOTICE and in ASSET-MODIFICATIONS.md), 55.0 M parameters,
+  Places2; disclosed on /licenses, in NOTICE.md and in ASSET-MODIFICATIONS.md), 55.0 M parameters,
   converted by us from upstream's weights and code at pinned revisions
   (`packages/cutout/tools/convert-ddcolor.py`, pinned URLs and SHA-256; never a community ONNX
   file) to ONNX with fp16 weights and float32 input, output and arithmetic:
@@ -3652,7 +3652,7 @@ Recognize text…`.
   picture larger and sharper with Real-ESRGAN's small general model (realesr-general-x4v3,
   SRVGGNetCompact, 1.2 M parameters, BSD-3-Clause weights; the training data is DF2K and OST,
   DIV2K's terms say "academic research purpose only", accepted by the owner on 2026-11-18 with
-  the data disclosed on /licenses, in NOTICE and in ASSET-MODIFICATIONS.md). One model, run in
+  the data disclosed on /licenses, in NOTICE.md and in ASSET-MODIFICATIONS.md). One model, run in
   Remove Background's worker (`@gladoffice/cutout`, `./upscale`: the one-click cut-out and the
   upscaler share that worker and its opened runtime; the AI fill has a worker of its own), on
   WebGPU when the device has a real adapter, else WebAssembly, and WebAssembly when the GPU
@@ -5140,7 +5140,7 @@ refused before UTIF.js reads it: directory loops, huge counts, huge sizes` (secu
   the system's HEVC support; where it has none (Firefox, most Linux), the file does not
   open and the message says to use Safari, or Chrome or Edge on Windows or macOS.
 - Every format module is served from our own origin (architecture.md, no third-party
-  requests); licences are in NOTICE and the build's third-party notices.
+  requests); licences are in NOTICE.md and the build's third-party notices.
 - **From the system:** the Image kind opens .heic, .heif, .tif, .tiff and .psd from the
   installed web app's file handlers (the manifest lists only these pictures: the formats
   the system's own viewers often cannot open). The desktop app registers no picture types.

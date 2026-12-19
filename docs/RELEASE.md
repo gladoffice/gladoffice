@@ -134,13 +134,13 @@ build's dist>` must say every model piece is on gladoffice.com (the apps downloa
    the app carries). A web deploy whose model changed drops the old `models/<sha>/`: copy the
    old folder into the deploy while an app release that names it is supported.
    **Once, before the first public release** (and again only when `tools/aac-wasm/build.mjs`
-   pins another archive): publish the AAC encoder's source, which NOTICE offers (the
+   pins another archive): publish the AAC encoder's source, which NOTICE.md offers (the
    Fraunhofer licence asks it of every binary we hand out; tools/aac-wasm/README.md). The
    archive is the one the build fetched, checked against its SHA-512:
 
    ```bash
    gh release create source-fdk-aac-free-2.0.3 -R gladoffice/gladoffice --latest=false --title "Source: fdk-aac-free 2.0.3" \
-     --notes "Unmodified source of the AAC encoder GladOffice ships (NOTICE, tools/aac-wasm)." \
+     --notes "Unmodified source of the AAC encoder GladOffice ships (NOTICE.md, tools/aac-wasm)." \
      ../keep/push-day/fdk-aac-free-2.0.3.tar.gz
    ```
 

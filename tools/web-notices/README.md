@@ -320,4 +320,4 @@ library are included; our Apache-2.0 wrapper is covered by the root license.
 The bundled AAC encoder (`fdk_aac*.wasm`, or `packages/audio-core/src/encoders/fdk-aac.ts`
 in the graph) adds fdk-aac-free 2.0.3 with the complete Fraunhofer FDK AAC licence from
 `tools/aac-wasm/LICENSE-FDK-AAC.txt` (the release archive's `NOTICE`, unchanged); the source
-offer is in NOTICE (tools/aac-wasm/README.md).
+offer is in NOTICE.md (tools/aac-wasm/README.md).
