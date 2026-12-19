@@ -408,6 +408,8 @@ function bundle(entry, files, format) {
     target: 'chrome120',
     minify: true,
     legalComments: 'none',
+    // non-ASCII text as UTF-8, not \u escapes: module and worker scripts are always read as UTF-8
+    charset: 'utf8',
     metafile: true,
     logLevel: 'error',
     conditions: ['svelte', 'browser'],
