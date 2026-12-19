@@ -67,9 +67,9 @@ runs:
     - name: Fetch hosted fonts
       if: inputs.packs == 'fonts'
       shell: bash
+      # no token: gladoffice/assets is public, and its download URLs are not rate-limited
+      # like the release API, which refused parallel jobs fetching 144 packs (HTTP 403)
       run: node tools/packs/packs.mjs fetch --only fonts --cache .cache/packs-fonts
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
     # one entry for every job and system that needs all packs
     - name: Packed files cache
       if: inputs.packs == 'all'
@@ -82,9 +82,8 @@ runs:
     - name: Fetch template pictures and hosted fonts
       if: inputs.packs == 'all'
       shell: bash
+      # no token, as above
       run: node tools/packs/packs.mjs fetch --cache .cache/packs
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
 
     - name: Playwright version
       id: playwright
