@@ -7,7 +7,6 @@
  */
 import {
   type AudioDoc,
-  isSilent,
   mix,
   MixTooLongError,
   remap,
@@ -35,6 +34,7 @@ import type { Recording } from './recorder'
 
 import {
   cancelled,
+  ownSamples,
   PREVIEW,
   type Heard,
   type Selection,
@@ -686,36 +686,10 @@ export class AudioController {
       this.noiseProfile = this.doc.renderTrack(this.selection.track, ...this.range())
   }
 
-  /**
-   * The mix when it needs no work: the one made since the last edit, or a single mono or
-   * stereo track at volume 1 with one clip from 0, whose own samples play (no copy of a
-   * long file).
-   */
+  /** the mix when it needs no work: the one made since the last edit, or `ownSamples` */
   #ready(): Channels | undefined {
-    const tracks = this.doc.tracks
-    if (this.#mixed?.tracks === tracks) return this.#mixed.channels
-    const [track] = tracks
-    const clip = track?.clips[0]
-    if (
-      this.doc.channelCount > 2 ||
-      tracks.length !== 1 ||
-      !track ||
-      !clip ||
-      track.clips.length !== 1 ||
-      track.mute ||
-      track.volume !== 1 ||
-      track.pan ||
-      track.ducking ||
-      (clip.volume ?? 1) !== 1 ||
-      clip.fadeIn ||
-      clip.fadeOut ||
-      clip.at !== 0 ||
-      // a silence holds no samples: mixed, as zeros
-      isSilent(clip.source) ||
-      clip.source.length !== this.doc.channelCount
-    )
-      return undefined
-    return clip.source.map((c) => c.subarray(clip.offset, clip.offset + clip.length))
+    if (this.#mixed?.tracks === this.doc.tracks) return this.#mixed.channels
+    return ownSamples(this.doc)
   }
 
   /** the mix, made again only after an edit */
