@@ -192,6 +192,19 @@ test('"in" read from a whole number\'s description needs no line; inches on a nu
   ])
 })
 
+test('a unit dropped from a field that takes no number needs no line ("http(s) URL")', () => {
+  const field = (url, image) =>
+    contract({
+      ops: { docs: { setWatermark: { group: 'page', fields: { url, image } } } },
+    })
+  const before = field({ type: 'string', unit: 's' }, { type: ['string', 'null'], unit: 's' })
+  const after = field({ type: 'string' }, { type: ['string', 'null'] })
+  assert.deepEqual(classes(before, after), [
+    'neutral removed ops.docs.setWatermark.fields.url.unit',
+    'neutral removed ops.docs.setWatermark.fields.image.unit',
+  ])
+})
+
 test('reads the Unreleased section only', () => {
   assert.deepEqual(changelogLines(log(['a'], ['b', 'c']), 'Added'), ['- b', '- c'])
   assert.deepEqual(changelogLines(log([], []), 'Added'), [])
