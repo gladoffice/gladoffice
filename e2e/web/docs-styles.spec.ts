@@ -201,6 +201,15 @@ test('Home gallery right-click opens the style menu and Escape returns focus', a
     await expect(card).toBeFocused()
     await page.keyboard.press('Shift+F10')
     await expect(menu.getByRole('menuitem').first()).toBeFocused()
+    // an editor transaction while it is open (any plugin's, a collaborator's) leaves it open:
+    // one that landed just after Shift+F10 closed it on GitHub's runner
+    await frame.locator('body').evaluate(() => {
+      const { editor } = document.querySelector('.tiptap') as unknown as {
+        editor: { view: { dispatch(tr: unknown): void }; state: { tr: unknown } }
+      }
+      editor.view.dispatch(editor.state.tr)
+    })
+    await expect(menu.getByRole('menuitem').first()).toBeFocused()
     await menu.getByRole('menuitem', { name: 'Modify…' }).click()
     const dialog = frame.getByRole('dialog')
     await expect(dialog).toBeVisible()

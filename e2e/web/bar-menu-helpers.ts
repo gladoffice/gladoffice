@@ -48,9 +48,12 @@ export async function openLanguageList(page: Page): Promise<Locator> {
 /** the AI button: the bar's, or on a narrow bar the Menu's row (docs/spec/shell.md, Header) */
 /** The AI button, or its row in the Menu where the bar is narrow. */
 export async function pressAiButton(page: Page): Promise<void> {
-  if (await narrowBar(page))
+  if (await narrowBar(page)) {
     await (await openBarMenu(page)).locator('a[href="#/ai-settings"]').click()
-  else await page.locator('#ai-button').click()
+    // the row closes the Menu a task after its click (bar-menu.ts), which the opening dock
+    // delayed on GitHub's runner: the next openBarMenu took the closing Menu for an open one
+    await expect(page.locator('#bar-menu-button')).toHaveAttribute('aria-expanded', 'false')
+  } else await page.locator('#ai-button').click()
 }
 
 /** Opens the agent dock on its key tab, which holds the AI settings. */
