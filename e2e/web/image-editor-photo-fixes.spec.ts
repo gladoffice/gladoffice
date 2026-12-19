@@ -3,14 +3,18 @@
 // Background and Remove Scratches & Dust): each dialog previews on the canvas, OK is one undo
 // step, and undo takes it back. Chromium only: Blur Background runs the cut-out model, slow on
 // the other engines' WebAssembly in CI.
-import { resolve } from 'node:path'
 import { expect, test, type Locator } from '@playwright/test'
-import { editor, fallbackFileApis, openFile, repoRoot } from './helpers'
+import {
+  AI_FILL_MODEL,
+  editor,
+  fallbackFileApis,
+  JAR_PHOTO,
+  openFile,
+  shipsAiFill,
+} from './helpers'
 
 test.setTimeout(180_000)
 const SLOW = 120_000
-// a jar on a plain background (CC0, the template pictures)
-const PICTURE = resolve(repoRoot, 'packages/templates/assets/img/g31243-jar.webp')
 
 test.beforeEach(async ({ page }) => {
   test.skip(test.info().project.name !== 'chromium', 'the photo fixes are checked on Chromium only')
@@ -50,11 +54,11 @@ function signature(canvas: Locator): Promise<number> {
 test('blur background finds the subject, previews, applies as one undo step', async ({ page }) => {
   await page.goto('/#/new/image')
   await editor(page, 'image')
-  await openFile(page, PICTURE)
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('g31243-jar')
+  await openFile(page, JAR_PHOTO)
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('jar')
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
-  await expect(root.locator('.pe-status')).toContainText('1254 × 1254')
+  await expect(root.locator('.pe-status')).toContainText('512 × 512')
   const history = root.locator('[data-pe-panel="history"]')
   await expect(history.getByRole('button')).toHaveText(['Open'])
   const before = await signature(canvas)
@@ -118,11 +122,12 @@ test('remove scratches previews, shows the mask in the preview only and applies 
   await expect.poll(() => hasRed(canvas), { timeout: SLOW }).toBe(true)
   await expect(history.getByRole('button')).toHaveText(['Open', 'Brush'])
 
-  // OK treats Show the mask as off: one step, the scratch filled, nothing red; the build ships
-  // the inpaint pack, so the Smart fill model fills it, from our own origin
+  // OK treats Show the mask as off: one step, the scratch filled, nothing red; a build with the
+  // inpaint pack fills it with the Smart fill model, from our own origin, and one without it
+  // (the push tier's) with the plain fill
   const model: string[] = []
   page.context().on('request', (request) => {
-    if (request.url().endsWith('/migan_pipeline_fp16.onnx')) model.push(request.url())
+    if (request.url().endsWith(`/${AI_FILL_MODEL}`)) model.push(request.url())
   })
   await dialog.locator('[data-pe-adjust-ok]').click()
   await expect(dialog).toHaveCount(0)
@@ -132,7 +137,7 @@ test('remove scratches previews, shows the mask in the preview only and applies 
   )
   await expect.poll(() => darkest(canvas)).toBeGreaterThan(200)
   expect(await hasRed(canvas)).toBe(false)
-  expect(model.length).toBeGreaterThan(0)
+  expect(model.length > 0).toBe(shipsAiFill())
   expect(model.every((url) => url.startsWith(`${new URL(page.url()).origin}/cutout/`))).toBe(true)
 
   await root.getByRole('button', { name: 'Undo', exact: true }).click()

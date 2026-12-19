@@ -10,7 +10,7 @@ import {
   type Page,
   type TestInfo,
 } from '@playwright/test'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { kindBuild, kindRegistry, type PageKindOf } from '../../apps/web/src/shell-registry'
@@ -27,6 +27,44 @@ const pageKinds: Kind[] = (Object.keys(kindRegistry) as Kind[]).filter(
   (kind) => kindBuild[kind].mount === 'page',
 )
 export const repoRoot = resolve(__dirname, '../..')
+/** a jar on a plain background, 512 × 512, in git (CC0; ASSET-MODIFICATIONS.md, E2E photo fixture) */
+export const JAR_PHOTO = resolve(repoRoot, 'e2e/fixtures/photo/jar.webp')
+/** the build under test, for the specs that depend on what it ships */
+export const testDist = resolve(process.env.GLADOFFICE_TEST_DIST ?? resolve(repoRoot, 'dist'))
+
+/**
+ * Whether the build under test is sparse: no template pictures, so none of the image
+ * library's either (docs/spec/architecture.md, Sparse worktrees; the push tier's build). The
+ * specs that need them start with `test.skip(sparseBuild, sparseNoPictures)`.
+ */
+export const sparseBuild = ((): boolean => {
+  try {
+    return (
+      JSON.parse(readFileSync(resolve(testDist, 'gladoffice-build.json'), 'utf8')).sparse === true
+    )
+  } catch {
+    return false
+  }
+})()
+export const sparseNoPictures =
+  'a sparse build has no template pictures (the release suites run it)'
+
+export const AI_FILL_MODEL = 'migan_pipeline_fp16.onnx'
+
+/**
+ * Whether the app under test has the AI fill's model: a build without the optional inpaint
+ * pack (the push tier's) leaves it out of its models' list, cutout/<hash>/files.json
+ * (apps/web/config/heavy-files.ts); with no build, the dev server serves the checkout's.
+ */
+export function shipsAiFill(): boolean {
+  const cutout = resolve(testDist, 'cutout')
+  if (!existsSync(resolve(testDist, 'gladoffice-build.json')) || !existsSync(cutout))
+    return existsSync(resolve(repoRoot, 'packages/cutout/inpaint', AI_FILL_MODEL))
+  return readdirSync(cutout).some((hash) => {
+    const list = resolve(cutout, hash, 'files.json')
+    return existsSync(list) && Object.hasOwn(JSON.parse(readFileSync(list, 'utf8')), AI_FILL_MODEL)
+  })
+}
 
 /**
  * Two lanes never share a spec's own server port (docs/testing/e2e.md, Ports). A page loads
@@ -190,9 +228,16 @@ export async function openFile(page: Page, path: string): Promise<void> {
     '.editor-panel:not([hidden]) .editor-page, .editor-panel:not([hidden]) iframe[data-editor-kind]',
   )
   await home.or(editorShown).first().waitFor()
-  if (await home.isVisible()) await home.click()
-  else await fileMenuItem(page, /^Open…/)
+  const shown = page.locator('.editor-panel:not([hidden])')
+  const fromEditor = !(await home.isVisible())
+  const from = fromEditor ? await shown.getAttribute('id') : null
+  if (fromEditor) await fileMenuItem(page, /^Open…/)
+  else await home.click()
   await (await chooser).setFiles(path)
+  // from an editor the file opens in a tab of its own; until that tab shows, `editor()` took
+  // the editor it was opened from, hidden a moment later, and waited out the test (GitHub's
+  // runner, 2026-12-19)
+  if (from) await expect(shown).not.toHaveAttribute('id', from, { timeout: EDITOR_OPEN_MS })
 }
 
 /**

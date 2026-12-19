@@ -2,13 +2,10 @@
 // Filter › Looks… (docs/spec/image-editor.md, Looks › The dialog): the thumbnails come, a
 // chosen look previews on the canvas, Amount 0 shows the picture as it was, OK is one undo
 // step, Cancel restores; the arrows move through the looks; on a phone it is a bottom sheet.
-import { resolve } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, openFile, repoRoot } from './helpers'
+import { editor, fallbackFileApis, JAR_PHOTO, openFile } from './helpers'
 
 test.setTimeout(120_000)
-// a jar on a plain background (CC0, the template pictures)
-const PICTURE = resolve(repoRoot, 'packages/templates/assets/img/g31243-jar.webp')
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -28,10 +25,10 @@ function signature(canvas: Locator): Promise<number> {
 async function openPicture(page: Page) {
   await page.goto('/#/new/image')
   await editor(page, 'image')
-  await openFile(page, PICTURE)
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('g31243-jar')
+  await openFile(page, JAR_PHOTO)
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('jar')
   const root = await editor(page, 'image')
-  await expect(root.locator('.pe-status')).toContainText('1254 × 1254')
+  await expect(root.locator('.pe-status')).toContainText('512 × 512')
   return root
 }
 

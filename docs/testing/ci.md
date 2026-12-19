@@ -76,8 +76,9 @@ can:
   `node tools/api-diff.mjs` runs from `test:affected` (docs/spec/agent-connector.md, Contract
   snapshot).
 - `web.yml` › `build`: one sparse `build:web` (`GLADOFFICE_SPARSE_BUILD=1`; of the packs only
-  the hosted fonts and the model and SVG asset libraries, which the 3D model and fly-through
-  layer specs draw) and `check-web-build`, uploaded with the content site
+  the hosted fonts, the model and SVG asset libraries, which the 3D model and fly-through
+  layer specs draw, and the AI fill's model, with a step that fails when the build lacks it)
+  and `check-web-build`, uploaded with the content site
   (`dist-usercontent/`, which the preview needs to start), the sheets fixtures, the hosted-font
   lists, the model library's files and the generated WASM for the shards (the specs that run
   the real CLI build its bundle from the checkout, and the shards fetch no packs and build no

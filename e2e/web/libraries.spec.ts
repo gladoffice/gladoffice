@@ -13,6 +13,8 @@ import {
   homeCardName,
   openEditorTemplateLibrary,
   previewEditorTemplate,
+  sparseBuild,
+  sparseNoPictures,
 } from './helpers'
 
 test.setTimeout(180_000)
@@ -124,6 +126,7 @@ test("the template library opens over a design editor from its rail's Templates"
 })
 
 test('an image library picture inserts into a design as one undo step', async ({ page }) => {
+  test.skip(sparseBuild, sparseNoPictures)
   const frame = await newDesign(page, 'New Design')
   await elementsPanel(frame)
   await frame.locator('[data-command="panel.elements.Image library"]').click()
@@ -139,6 +142,7 @@ test('an image library picture inserts into a design as one undo step', async ({
 })
 
 test("the image library's mode inserts into another open tab", async ({ page }) => {
+  test.skip(sparseBuild, sparseNoPictures)
   // a design open, then the image library from Home: New file, or Insert into the design
   const frame = await newDesign(page, 'New Design')
   const tab = page.locator('.tab[aria-selected="true"]')
@@ -224,6 +228,7 @@ test('a template chosen for an empty design applies in place and keeps the untit
 test("a template the shell's library sends to a design with content opens on the editor's preview with its choices", async ({
   page,
 }) => {
+  test.skip(sparseBuild, sparseNoPictures)
   const frame = await newDesign(page, 'New Design')
   // content: a picture from the image library, which names this tab as its insert target
   await elementsPanel(frame)
