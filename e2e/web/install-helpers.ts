@@ -28,6 +28,23 @@ export async function mockPlan(page: Page, { failOnce }: { failOnce?: string } =
       if (path.startsWith('convert/')) await held
       await route.fulfill({ body: Buffer.alloc(bytes), contentType: 'application/octet-stream' })
     })
+  // The specs block the service worker so the routes see every request, yet the full
+  // download is done only once the caches hold the plan (offline-mode.svelte.ts): the page
+  // stores each plan file it fetched, as the worker would.
+  await page.evaluate(
+    (paths) => {
+      const own = window.fetch.bind(window)
+      const planned = (url: string) => paths.some((path) => url.endsWith(`/${path}`))
+      window.fetch = async (input, init) => {
+        const response = await own(input, init)
+        const url = input instanceof Request ? input.url : String(input)
+        if (response.ok && planned(url))
+          await (await caches.open('e2e-worker')).put(url, response.clone())
+        return response
+      }
+    },
+    plan.files.map((file) => file.path),
+  )
   return { requested, release }
 }
 

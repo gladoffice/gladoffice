@@ -95,11 +95,14 @@ async function readLook(page: Page, kind: Kind): Promise<Look> {
   // the File row is up before its pieces are read
   await expect(root.locator('.gladoffice-file-row').first()).toBeVisible()
   // menu buttons beside File where the editor has menus (Music and the CAD viewer have
-  // none; the CAD viewer's Layers menu opens from a toolbar button)
-  const buttons = root.locator(
-    '.gladoffice-menubar-button[aria-haspopup="menu"], .gladoffice-tool-button[aria-haspopup="menu"]',
-  )
-  const menuButton = root.locator('.gladoffice-menubar-button').first()
+  // none; the CAD viewer's Layers menu opens from a toolbar button). A narrow row moves the
+  // menus that do not fit into its More menu: only the shown ones are read.
+  const buttons = root
+    .locator(
+      '.gladoffice-menubar-button[aria-haspopup="menu"], .gladoffice-tool-button[aria-haspopup="menu"]',
+    )
+    .filter({ visible: true })
+  const menuButton = root.locator('.gladoffice-menubar-button').filter({ visible: true }).first()
   if (await menuButton.count()) look.button = await menuButton.evaluate(styleOf, READ.button)
   // the first menu with an enabled row (a new document's Edit has none)
   for (let index = 0; index < (await buttons.count()); index++) {

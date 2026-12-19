@@ -150,7 +150,20 @@ for (const target of [...cards, ...viewers]) {
       shown = `${colorScheme} ${width}`
       await page.setViewportSize({ width, height: 720 })
       await page.emulateMedia({ colorScheme })
-      // a frame for the theme and the layout to reach every editor frame
+      // the shell posts the theme to each editor frame (App.svelte), a task of its own that a
+      // slow machine may run after the next frame: wait until every frame has it
+      await expect
+        .poll(() =>
+          page.evaluate(
+            (scheme) =>
+              [...document.querySelectorAll<HTMLIFrameElement>('iframe[data-editor-kind]')].every(
+                (frame) => frame.contentDocument?.documentElement.dataset.theme === scheme,
+              ),
+            colorScheme,
+          ),
+        )
+        .toBe(true)
+      // a frame for the layout to reach every editor frame
       await page.evaluate(
         () => new Promise((done) => requestAnimationFrame(() => setTimeout(done))),
       )

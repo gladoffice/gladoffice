@@ -1746,18 +1746,18 @@ th.cell-rev-del {
 
 /* style gallery */
 /* The Styles group absorbs the row's free width and shrinks with the window
-   (min-width keeps three cards + the expander visible); extra cards wrap onto
-   a clipped second row inside .style-gallery — whole cards only, never a
-   half-cut one — instead of widening the scrolling ribbon row, and the
-   expander below makes the hidden ones reachable. */
+   down to three cards, the expander and the Styles pane button (the gallery's
+   min-width: the pane button's label width varies with the language and the
+   face, so the group cannot have a fixed one); extra cards wrap onto a clipped
+   second row inside .style-gallery — whole cards only, never a half-cut one —
+   instead of widening the scrolling ribbon row, and the expander below makes
+   the hidden ones reachable. */
 .ribbon-group-styles {
   flex: 1;
-  min-width: 259px;
 }
 
 .style-gallery-wrap {
   gap: 4px;
-  min-width: 0;
 }
 
 .style-gallery {
@@ -1767,7 +1767,7 @@ th.cell-rev-del {
   align-items: center;
   gap: 4px;
   flex: 1 1 0;
-  min-width: 0;
+  min-width: calc(3 * 74px + 2 * 4px);
   /* one card row tall: wrapped cards land on the hidden second row */
   height: 62px;
   overflow: hidden;
