@@ -104,8 +104,13 @@ test('Docs copy and paste formatting shortcuts work while another ribbon tab is 
   const mac = await frame
     .locator('body')
     .evaluate(() => navigator.platform.toLowerCase().includes('mac'))
-  await page.keyboard.press('ControlOrMeta+Shift+c')
   await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'View', exact: true }).click()
+  // the View tab's buttons load on its first use, and the ribbon is shorter once they are in,
+  // which moves the page up: a click on Target made then landed on Source (GitHub's runner),
+  // so both shortcuts run with the View tab in place
+  await expect(frame.locator('[data-command="view.ribbonPrintLayout"]')).toBeVisible()
+  await paragraphs.nth(0).getByText('Source', { exact: true }).click()
+  await page.keyboard.press('ControlOrMeta+Shift+c')
   await paragraphs.nth(1).getByText('Target', { exact: true }).click()
   await page.keyboard.press(mac ? 'Meta+Shift+v' : 'Control+Alt+Shift+v')
   await expect(paragraphs.nth(1).locator('strong')).toHaveText('Target')
