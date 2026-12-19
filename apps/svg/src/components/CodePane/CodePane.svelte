@@ -150,11 +150,6 @@
     background: var(--svg-accent);
   }
 
-  .code-pane-bar button:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-
   .code-pane-state {
     margin-inline-end: auto;
     color: var(--text-secondary);
