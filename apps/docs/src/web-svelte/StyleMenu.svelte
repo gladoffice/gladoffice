@@ -54,8 +54,11 @@
   } | null>(null)
   const canMutate = () =>
     canEdit && !editor.isDestroyed && editor.isEditable && !target.isDestroyed && target.isEditable
+  // the editor prop's getter tracks every transaction (document-controller.svelte.ts): read
+  // through a derived, the menu and the dialog close only when the editor itself is replaced
+  const editorIdentity = $derived(editor)
   $effect(() => {
-    void [editor, target]
+    void [editorIdentity, target]
     menu = null
     dialog = null
   })
