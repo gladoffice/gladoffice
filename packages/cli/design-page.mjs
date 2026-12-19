@@ -11,16 +11,29 @@ import { compile, compileModule } from 'svelte/compiler'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
+/**
+ * A component compiled with its styles injected. Svelte injects the scoped CSS with its
+ * comments and line breaks (about 30 KB over the office pages), so the scoped sheet is
+ * minified and put in its place.
+ */
+async function compileInjected(path) {
+  const source = readFileSync(path, 'utf8')
+  const options = { filename: path, generate: 'client' }
+  const { code } = compile(source, { ...options, css: 'injected' }).js
+  const css = compile(source, { ...options, css: 'external' }).css?.code
+  const start = code.indexOf('\n\tcode: ', code.indexOf('const $$css = {'))
+  const end = code.indexOf("'\n};", start)
+  if (!css || start < 0 || end < 0) return code
+  const minified = (await transform(css, { loader: 'css', minify: true })).code.trim()
+  return `${code.slice(0, start)}\n\tcode: ${JSON.stringify(minified)}${code.slice(end + 1)}`
+}
+
 /** Svelte components and rune modules, compiled for the browser with their styles injected. */
 export const svelte = {
   name: 'svelte',
   setup(b) {
-    b.onLoad({ filter: /\.svelte$/ }, (args) => ({
-      contents: compile(readFileSync(args.path, 'utf8'), {
-        filename: args.path,
-        css: 'injected',
-        generate: 'client',
-      }).js.code,
+    b.onLoad({ filter: /\.svelte$/ }, async (args) => ({
+      contents: await compileInjected(args.path),
       loader: 'js',
       resolveDir: dirname(args.path),
     }))
