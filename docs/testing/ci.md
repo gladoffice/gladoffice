@@ -76,7 +76,8 @@ can:
   `node tools/api-diff.mjs` runs from `test:affected` (docs/spec/agent-connector.md, Contract
   snapshot).
 - `web.yml` › `build`: one sparse `build:web` (`GLADOFFICE_SPARSE_BUILD=1`, the hosted fonts
-  only) and `check-web-build`, uploaded with the content site (`dist-usercontent/`, which the
+  and the AI fill's model, web-setup's `packs: sparse`, and a step that fails when the build
+  lacks that model) and `check-web-build`, uploaded with the content site (`dist-usercontent/`, which the
   preview needs to start) and the sheets fixtures for the shards; `web-dist-full` below holds
   the same folders.
 - `web.yml` › `e2e`: the `push` set (`e2e/web/ci-specs.ts`) on Chromium in sixteen shards

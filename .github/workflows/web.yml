@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # The push tier's web build and browser round trips (docs/testing/ci.md), on every push to
 # main and every pull request: one sparse build without the template pictures (the fonts
-# only from the packs) and its bundle check, then Chromium E2E in sixteen shards against
-# that build and one merged HTML report. The specs that need the pictures, other servers or
-# local baselines, and the slow ones, are left out (e2e/web/ci-specs.ts, set `push`); the
-# release suites (full.yml, release-lite.yml) run them, on three browsers and three systems. Checks and unit tests
-# run in ci.yml.
+# and the AI fill's model only from the packs) and its bundle check, then Chromium E2E in
+# sixteen shards against that build and one merged HTML report. The specs that need the
+# pictures, other servers or local baselines, and the slow ones, are left out
+# (e2e/web/ci-specs.ts, set `push`); the release suites (full.yml, release-lite.yml) run them,
+# on three browsers and three systems. Checks and unit tests run in ci.yml.
 name: Browser build and round trips
 on:
   pull_request:
@@ -28,11 +28,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup with the hosted fonts
+      # the AI fill's model too (14 MB), so Remove Scratches & Dust and the Content-aware fill
+      # specs run the real model here
+      - name: Setup with the hosted fonts and the AI fill's model
         uses: ./.github/actions/web-setup
         with:
           build: 'true'
-          packs: fonts
+          packs: sparse
       # the only sparse build in CI (docs/spec/architecture.md, Sparse worktrees); marked
       # sparse, so no deploy step takes it
       - name: Build static distribution without the template pictures
@@ -41,6 +43,10 @@ jobs:
           GLADOFFICE_SPARSE_BUILD: '1'
       - name: Enforce browser-only graph and initial JS budget
         run: node tools/check-web-build.mjs
+      # the inpaint pack is optional (tools/packs/optional.mjs): a fetch that skipped it would
+      # turn the AI fill specs into their no-model branch without a word
+      - name: The build ships the AI fill's model
+        run: grep -q '"migan_pipeline_fp16.onnx"' dist/cutout/*/files.json
       # the specs import the font code, which reads the hosted-font list from the fonts pack,
       # and font-site.spec.ts reads a family's faces: the shards fetch no packs
       - name: Keep the build for the shards

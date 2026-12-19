@@ -3,8 +3,9 @@
 # lifecycle scripts (Bun's package cache kept per bun.lock), the generated Traditional
 # Chinese dictionaries; for a build also the spreadsheet engine's WASM and the crate sources
 # (./.github/actions/wasm) and the sheets fixtures; the packed files: the hosted fonts alone
-# (0.4 GB, for a sparse build) or every pack (5.8 GB with the template pictures), one cache
-# entry per packs.json shared by every system; and Playwright browsers, cached per
+# (0.4 GB), with the AI fill's model for the push tier's sparse build, or every pack (5.8 GB
+# with the template pictures), one cache entry per packs.json shared by every system; and
+# Playwright browsers, cached per
 # Playwright version, with their system libraries.
 name: Web setup
 description: Node, Bun, dependencies, and optionally the WASM build, the packed files and Playwright browsers
@@ -16,7 +17,7 @@ inputs:
     description: "with build: 'true' for the job whose cargo cache is kept (./.github/actions/wasm)"
     default: 'false'
   packs:
-    description: "'none', 'fonts' (the hosted fonts only) or 'all' (fonts and template pictures)"
+    description: "'none', 'fonts' (the hosted fonts only), 'sparse' (the hosted fonts and the AI fill's model, 14 MB: the push tier's sparse build) or 'all' (every pack, the template pictures among them)"
     default: 'none'
   browsers:
     description: "Playwright browsers to install, space-separated, e.g. 'chromium' ('' for none)"
@@ -56,20 +57,25 @@ runs:
       shell: bash
       run: bun run --filter @gladoffice/sheets fixtures
 
+    # 'fonts' and 'sparse' keep a cache entry each, so neither entry is saved without the
+    # other's packs
     - name: Packed fonts cache
-      if: inputs.packs == 'fonts'
+      if: inputs.packs == 'fonts' || inputs.packs == 'sparse'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: .cache/packs-fonts
-        key: fonts-packs-${{ hashFiles('packs.json') }}
-        restore-keys: fonts-packs-
+        path: .cache/packs-${{ inputs.packs }}
+        key: ${{ inputs.packs }}-packs-${{ hashFiles('packs.json') }}
+        restore-keys: ${{ inputs.packs }}-packs-
         enableCrossOsArchive: true
     - name: Fetch hosted fonts
-      if: inputs.packs == 'fonts'
+      if: inputs.packs == 'fonts' || inputs.packs == 'sparse'
       shell: bash
       # no token: gladoffice/assets is public, and its download URLs are not rate-limited
       # like the release API, which refused parallel jobs fetching 144 packs (HTTP 403)
-      run: node tools/packs/packs.mjs fetch --only fonts --cache .cache/packs-fonts
+      run: >-
+        node tools/packs/packs.mjs fetch
+        --group ${{ inputs.packs == 'sparse' && 'fonts,inpaint' || 'fonts' }}
+        --cache .cache/packs-${{ inputs.packs }}
     # one entry for every job and system that needs all packs
     - name: Packed files cache
       if: inputs.packs == 'all'
