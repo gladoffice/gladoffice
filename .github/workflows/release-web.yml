@@ -88,6 +88,14 @@ jobs:
           echo "GLADOFFICE_CONVERT_DIR=$PWD/.cache/converter/convert" >> "$GITHUB_ENV"
       # the addresses of docs/deploy-cloudflare.md step 5 (tools/tests/release-web-workflow.test.mjs
       # compares them): the build writes dist/ and one folder for each other site
+      # the style site's renders (apps/styles-site/scripts/render.mjs redoes only templates whose
+      # file changed): 20,376 of them took 102 minutes from nothing on GitHub's runner (2026-12-19)
+      - name: Style site renders cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/styles-site/.cache
+          key: styles-renders-${{ github.run_id }}
+          restore-keys: styles-renders-
       - name: Build the sites
         run: bun run build:site
         env:
@@ -98,6 +106,13 @@ jobs:
           GLADOFFICE_FONTS_URL: https://font0.gladoffice.com/,https://font1.gladoffice.com/
           GLADOFFICE_STYLES_THUMBS_URL: https://thumb0.gladoffice.com/
           GLADOFFICE_STYLES_PREVIEWS_URL: https://preview0.gladoffice.com/
+      # kept even when a later step fails, so the next build renders only what changed
+      - name: Keep the style site renders
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/styles-site/.cache
+          key: styles-renders-${{ github.run_id }}
       # the deploy guard: no sparse build, no local-review build, the bundle graph and budgets
       # of check-web-build, every Worker's limits
       - name: Deploy checks
