@@ -67,7 +67,8 @@ process.on('exit', () => {
 })
 `,
   )
-})
+  // the first file to run --version builds dist/: over a minute on GitHub's runner (2026-12-19)
+}, 180_000)
 
 interface Start {
   ms: number
