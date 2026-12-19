@@ -28,11 +28,12 @@ describe('draw-on on a shape drawn with a non-scaling stroke', () => {
   it("hides the stroke by its length on the page, not in the shape's 0–100 box", () => {
     // a 1000 × 500 rectangle: its outline is 3000 px on the page, 400 in its box
     const shape = createShape({ x: 0, y: 0, width: 1000, height: 500 })
-    Object.assign(shape, { stroke: '#000', strokeWidth: 4, strokeStyle: 'dashed' })
+    // solid: a dashed outline draws by its masked pieces (draw-on.test.ts)
+    Object.assign(shape, { stroke: '#000', strokeWidth: 4 })
     shape.animation = { effect: 'draw-on', duration: 1000, delay: 0, trigger: 'auto', order: 0 }
     const timeline = buildTimeline({ ...createPage(), elements: [shape] }, CTX)
     const root = document.createElement('div')
-    root.innerHTML = `<div data-el-id="${shape.id}"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path data-shape-d d="M0 0H100V100H0Z" vector-effect="non-scaling-stroke" stroke-dasharray="12 8.8"/></svg></div>`
+    root.innerHTML = `<div data-el-id="${shape.id}"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path data-shape-d d="M0 0H100V100H0Z" vector-effect="non-scaling-stroke"/></svg></div>`
     const player = artboardPlayer(root, timeline)
     player.reset()
     void player.playAuto()
