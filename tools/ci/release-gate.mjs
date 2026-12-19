@@ -163,6 +163,15 @@ export async function releaseGate({
     const runs = (await runsOf(workflow, `head_sha=${sha}`)).filter((r) => r.event === 'push')
     const { state, run } = verdict(runs)
     const at = run ? `: ${run.html_url}` : ''
+    // the owner's skip also lets a red or unfinished push tier through, loudly (owner
+    // decision, 2026-12-19, first deploy: the E2E specs' first GitHub run failed on the
+    // runner's environment); a commit that never ran on main still fails
+    if (ownerSkip && (state === 'red' || state === 'running')) {
+      lines.push(
+        `WARNING push tier ${workflow} ${state === 'red' ? 'failed' : 'still running'} on ${sha}${at}; let through by the owner's skip`,
+      )
+      continue
+    }
     lines.push(
       {
         green: `PASS push tier ${workflow}${at}`,
