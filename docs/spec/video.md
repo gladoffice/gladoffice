@@ -2860,7 +2860,11 @@ its model's animation plays and its camera turns while it is shown.
   exports and the MP4's still models show the model, never the stand-in. The CLI's
   HyperFrames export carries the viewer and the GLB of a moving model as the app's does
   (the composition's page has the secure origin that serves the viewer). `design read`
-  shows a 3D model's `turn`. A 3D model whose poster cannot be drawn (no WebGL) and a
+  shows a 3D model's `turn`. The CLI starts its browser with software WebGL allowed
+  (`--enable-unsafe-swiftshader`, as Playwright does): Chrome no longer falls back to it by
+  itself, so on a machine without a GPU (a CI runner, a server) every model stayed its
+  stand-in; its page reaches no network. A 3D model whose poster cannot be drawn (no WebGL)
+  and a
   video without a poster outside a video document are still a placeholder box there: the
   result of `render` and of every export says so by element id (warning `stand_in`).
   `guide search "3D model"` (or `glb`) finds the 3D model ops: the words typed always

@@ -61,23 +61,31 @@ function frameRequests(page: Page) {
   return seen
 }
 
-/** a link to another page that is on top where it is drawn (a click reaches it) */
+/**
+ * a link to another page that is on top where it is drawn (a click reaches it); polled, as a
+ * screen's entrance animation may still cover its links when it shows
+ */
 async function linkTo(frame: FrameLocator, prefix: string, current: string) {
-  const id = await frame.locator('body').evaluate(
-    (_, [prefix, current]) => {
-      for (const a of Array.from(document.querySelectorAll<HTMLElement>('a[href]'))) {
-        const href = a.getAttribute('href')!
-        if (!href.startsWith(prefix) || !href.endsWith('.html') || href === current) continue
-        a.scrollIntoView({ block: 'center' })
-        const r = a.getBoundingClientRect()
-        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
-        if (hit?.closest('a') === a) return a.getAttribute('data-el-id')
-      }
-      return null
-    },
-    [prefix, current],
-  )
-  expect(id).not.toBeNull()
+  let id: string | null = null
+  await expect
+    .poll(async () => {
+      id = await frame.locator('body').evaluate(
+        (_, [prefix, current]) => {
+          for (const a of Array.from(document.querySelectorAll<HTMLElement>('a[href]'))) {
+            const href = a.getAttribute('href')!
+            if (!href.startsWith(prefix) || !href.endsWith('.html') || href === current) continue
+            a.scrollIntoView({ block: 'center' })
+            const r = a.getBoundingClientRect()
+            const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+            if (hit?.closest('a') === a) return a.getAttribute('data-el-id')
+          }
+          return null
+        },
+        [prefix, current],
+      )
+      return id
+    })
+    .not.toBeNull()
   return frame.locator(`[data-el-id="${id}"]`)
 }
 
