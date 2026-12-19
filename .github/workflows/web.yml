@@ -107,7 +107,8 @@ jobs:
 
   report:
     needs: e2e
-    if: ${{ !cancelled() }}
+    # a failed build skips every shard, which leaves no blob report to merge
+    if: ${{ !cancelled() && needs.e2e.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
