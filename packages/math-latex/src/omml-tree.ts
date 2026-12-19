@@ -105,10 +105,3 @@ export function runFont(r: El): { scr?: string; sty?: string; nor: boolean } {
     ...(child(rPr, 'm:sty') ? { sty: child(rPr, 'm:sty')!.attrs['m:val'] ?? '' } : {}),
   }
 }
-
-/** all run text under an element, in order */
-export function deepText(el: El | undefined): string {
-  if (!el) return ''
-  if (el.name === 'm:r') return runText(el)
-  return content(el).map(deepText).join('')
-}
