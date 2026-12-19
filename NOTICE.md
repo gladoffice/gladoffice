@@ -90,7 +90,9 @@ search index) is by the same author and is MIT (`packages/templates/LICENSE`).
 `packages/stylepick` (the style catalogue, its prompt fragments and keywords, and the design
 core) comes from byeskills (https://byeskills.com), by the same author as GladOffice,
 imported with its history. Its licences and the notices of the sources it adapts are in
-`packages/stylepick/LICENSE` and `packages/stylepick/NOTICE`.
+`packages/stylepick/LICENSE` and `packages/stylepick/NOTICE`; among them, the paper and ink
+colours in `packages/stylepick/data/color.json` come from yanliudesign/mono-color-skill (MIT,
+Copyright (c) 2026 Yan Liu).
 
 ### Pictures and artwork
 
@@ -411,6 +413,12 @@ each icon's paths in its own fill and marks the duotone layer (`opacity="0.2"`) 
 
 Unless a section says otherwise, the libraries below are used unmodified, and the third-party
 notices list each one the web app bundles with its full licence.
+
+### Rich text editing
+
+Docs (`apps/docs`, `packages/docs-core`), its Markdown conversion (`packages/markdown-docx`)
+and the command-line tool edit rich text with Tiptap (https://github.com/ueberdosis/tiptap,
+MIT) and ProseMirror (https://prosemirror.net, MIT).
 
 ### Mediabunny
 
