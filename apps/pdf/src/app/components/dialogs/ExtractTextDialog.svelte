@@ -66,9 +66,7 @@
     border-width: 1px;
     border-color: var(--border-strong);
     padding: 0.5rem;
-    font-family:
-      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-      monospace;
+    font-family: var(--font-mono);
     font-size: 12px;
   }
 </style>

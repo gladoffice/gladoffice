@@ -124,9 +124,7 @@
     background-color: var(--color-surface);
     padding-inline: 0.5rem;
     padding-block: 0.375rem;
-    font-family:
-      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-      monospace;
+    font-family: var(--font-mono);
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
     color: var(--color-ink-800);

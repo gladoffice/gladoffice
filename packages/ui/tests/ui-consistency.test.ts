@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/shell.md, UI consistency: the shared focus ring, form controls, File trigger
 // and UI font.
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 
@@ -88,6 +89,69 @@ it('the UI font is one token', () => {
   expect(read('../src/file-menu.css')).toContain('--file-menu-font: var(--font-ui);')
   expect(read('../../../apps/web/src/styles.css')).toContain('font-family: var(--font-ui);')
   expect(read('../../../apps/web/src/topbar.css')).toContain('font-family: var(--font-ui);')
+})
+
+it('the UI fonts ship with the app: Inter and JetBrains Mono before the system stacks', () => {
+  expect(tokens).toMatch(/--font-ui:\s*'Inter', system-ui,/)
+  expect(tokens).toMatch(/--font-mono:\s*'JetBrains Mono', ui-monospace,/)
+  // the app's page and editor.html, and the sites after their tokens
+  expect(read('../../../apps/web/src/main.ts')).toContain("import '@gladoffice/ui/fonts/ui.css'")
+  expect(read('../../../apps/web/src/editor-runtime.ts')).toContain("import './editor-fonts.css'")
+  expect(read('../../../apps/web/src/editor-fonts.css')).toContain(
+    "@import '@gladoffice/ui/fonts/ui.css';",
+  )
+  for (const site of ['styles/site.css', 'help/styles/help.css', 'docs/styles/docs.css'])
+    expect(read(`../../../apps/styles-site/src/${site}`)).toContain(
+      "@import '@gladoffice/ui/tokens.css';\n@import '@gladoffice/ui/fonts/ui.css';",
+    )
+  const faces = [...read('../src/fonts/ui.css').matchAll(/@font-face \{([^}]*)\}/g)].map(
+    ([, body]) => body!,
+  )
+  const files = faces.map((body) => /url\('\.\/([^']+)'\)/.exec(body)![1])
+  expect(files).toEqual([
+    'Inter-latin.woff2',
+    'Inter-latin-ext.woff2',
+    'Inter-vietnamese.woff2',
+    'Inter-cyrillic.woff2',
+    'Inter-greek.woff2',
+    'JetBrainsMono-latin.woff2',
+  ])
+  for (const [i, body] of faces.entries()) {
+    expect(body).toContain('font-style: normal;')
+    expect(body).toContain('font-display: swap;')
+    expect(body).toContain('unicode-range:')
+    expect(
+      readFileSync(new URL(`../src/fonts/${files[i]}`, import.meta.url)).length,
+    ).toBeGreaterThan(0)
+  }
+})
+
+it('app chrome names no monospace stack of its own but --font-mono', () => {
+  // document content, outside pages and the extension, which has no tokens
+  const own = new Set([
+    'apps/docs/src/renderer/fonts/fonts.css',
+    'apps/extension/src/popup.css',
+    'apps/pdf/src/app/editor/components/TextRunOverlay.svelte',
+    'apps/svg/src/components/ExportDialog/ExportDialog.svelte',
+    'packages/ui/src/tokens.css',
+  ])
+  const root = new URL('../../../', import.meta.url)
+  const listed = execFileSync(
+    'git',
+    [
+      'grep',
+      '-l',
+      '-w',
+      'monospace',
+      '--',
+      'apps/*.css',
+      'apps/*.svelte',
+      'packages/*.css',
+      'packages/*.svelte',
+    ],
+    { cwd: root, encoding: 'utf8' },
+  )
+  expect(listed.split('\n').filter((file) => file && !own.has(file))).toEqual([])
 })
 
 /** the custom properties of the first rule that starts with `selector` */

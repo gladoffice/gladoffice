@@ -55,15 +55,13 @@
   }
   .vn-notebook :global(.nb-prompt) {
     color: var(--text-muted);
-    font:
-      var(--text-xs) / 1.6 ui-monospace,
-      monospace;
+    font: var(--text-xs) / 1.6 var(--font-mono);
     text-align: right;
     padding-top: var(--space-2);
   }
   .vn-notebook :global(pre),
   .vn-notebook :global(code) {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: var(--text-sm);
   }
   .vn-notebook :global(.nb-source) {

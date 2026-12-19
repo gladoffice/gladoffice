@@ -24,7 +24,7 @@
 }
 
 .table-border-style {
-  font-family: ui-monospace, Menlo, monospace;
+  font-family: var(--font-mono);
   letter-spacing: -0.5px;
 }
 

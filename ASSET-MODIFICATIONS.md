@@ -43,6 +43,21 @@ letter-spacing (−0.022 em, no kerning or ligatures) were fitted against the ou
 `apps/web/public/gladoffice-logo.svg`: every glyph's edges agree within 0.004 of the logo's
 units (owner request, 2026-11-14).
 
+## UI fonts: Inter and JetBrains Mono
+
+The app's interface font (`--font-ui`) and its monospaced one (`--font-mono`) ship with the app
+(docs/spec/shell.md, One UI font; owner decision, 2026-12-19). The files in
+`packages/ui/src/fonts/` are byte-for-byte copies of upright variable slices of the hosted
+families, renamed only: Inter 4.001 (SIL OFL 1.1, no Reserved Font Name) from
+`packages/fonts/hosted/inter`: `Inter-latin.woff2` (`3100e775e8616cd2.woff2`),
+`Inter-latin-ext.woff2` (`34b9c504cab7a73e.woff2`), `Inter-vietnamese.woff2`
+(`5c66f9e07e90c6d4.woff2`), `Inter-cyrillic.woff2` (`71d5ee93cc1e9f1d.woff2`) and
+`Inter-greek.woff2` (`1be3448e292fbf05.woff2`); JetBrains Mono 2.211 (SIL OFL 1.1, no Reserved
+Font Name) from `packages/fonts/hosted/jetbrainsmono`: `JetBrainsMono-latin.woff2`
+(`18be452724bfdc23.woff2`). Their SHA-256 sums are those in each family's `faces.json` and in
+`tools/web-notices/font-provenance.json`; each family's `OFL.txt` is beside them as
+`Inter-OFL.txt` and `JetBrainsMono-OFL.txt`.
+
 ## Web shell editor tiles
 
 `apps/web/src/icons.ts` draws each editor as a white glyph on a rounded square in that editor's colour. The glyphs are not upstream artwork:

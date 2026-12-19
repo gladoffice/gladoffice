@@ -128,7 +128,7 @@
     border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--text);
-    font-family: monospace;
+    font-family: var(--font-mono);
     font-size: var(--text-sm);
   }
   .copy-prompt button {

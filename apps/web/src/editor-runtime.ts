@@ -55,6 +55,7 @@ import type {} from '@gladoffice/ui/file-menu-host'
 import type { DesignService } from '@gladoffice/artboard/style-service'
 import type { StylePickerService } from '@gladoffice/artboard/style-picker'
 import './ai-gate.css'
+import './editor-fonts.css'
 
 const focusGuard = installFocusGuard(window)
 // middle, Ctrl and ⌘ clicks on links inside the editor follow the shell's setting; the rule

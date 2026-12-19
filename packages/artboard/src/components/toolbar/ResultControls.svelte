@@ -175,6 +175,6 @@
   }
 
   .formula {
-    font-family: ui-monospace, monospace;
+    font-family: var(--font-mono);
   }
 </style>

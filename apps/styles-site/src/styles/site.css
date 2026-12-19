@@ -3,6 +3,7 @@
    (--s-*, written per style page) with the GladOffice tokens as the fallback, so Home and
    the chrome keep the neutral look. No raw colours below. */
 @import '@gladoffice/ui/tokens.css';
+@import '@gladoffice/ui/fonts/ui.css';
 
 :root {
   --g: var(--s-ground, var(--surface));
@@ -109,7 +110,7 @@ h2 {
   text-wrap: balance;
 }
 code {
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 0.82em;
 }
 
@@ -2635,7 +2636,7 @@ code {
   border: 1px solid var(--hair);
   background: var(--p);
   color: var(--t);
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 13.5px;
   line-height: 1.55;
   white-space: pre-wrap;

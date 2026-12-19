@@ -91,9 +91,7 @@
   }
 
   .fingerprint {
-    font-family:
-      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-      monospace;
+    font-family: var(--font-mono);
     font-size: 10px;
     word-break: break-all;
   }

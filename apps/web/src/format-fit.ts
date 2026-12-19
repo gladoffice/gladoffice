@@ -15,14 +15,16 @@ export function firstLineWidth(start: number, items: { top: number; right: numbe
 }
 
 let observer: ResizeObserver | undefined
+const lists = new Set<HTMLElement>()
+let fontsWatched = false
 
 /**
  * One shared observer for every bubble. Its callback runs after layout, so the reads
  * never force one; all reads happen before any write, and a write only sizes the clip
  * box, never the observed list.
  */
-function fitAll(entries: ResizeObserverEntry[]) {
-  const widths = entries.map(({ target }) => {
+function fitAll(targets: Element[]) {
+  const widths = targets.map((target) => {
     const list = target as HTMLElement
     if (!list.clientWidth) return undefined
     const start = list.getBoundingClientRect().left
@@ -31,7 +33,7 @@ function fitAll(entries: ResizeObserverEntry[]) {
       [...list.children].map((item) => item.getBoundingClientRect()),
     )
   })
-  entries.forEach(({ target }, index) => {
+  targets.forEach((target, index) => {
     const width = widths[index]
     if (width !== undefined)
       target.parentElement!.style.setProperty('--format-line-width', `${width}px`)
@@ -41,7 +43,19 @@ function fitAll(entries: ResizeObserverEntry[]) {
 /** Svelte action on a bubble's wrapping list (`.card-format-list`). */
 export function fitFormats(list: HTMLElement) {
   if (typeof ResizeObserver === 'undefined') return
-  observer ??= new ResizeObserver(fitAll)
+  observer ??= new ResizeObserver((entries) => fitAll(entries.map(({ target }) => target)))
   observer.observe(list)
-  return { destroy: () => observer?.unobserve(list) }
+  lists.add(list)
+  // a swapped-in web font resizes the extensions but not the list, which the observer
+  // never sees (docs/spec/shell.md, Format bubbles)
+  if (!fontsWatched && document.fonts) {
+    fontsWatched = true
+    document.fonts.addEventListener('loadingdone', () => fitAll([...lists]))
+  }
+  return {
+    destroy: () => {
+      observer?.unobserve(list)
+      lists.delete(list)
+    },
+  }
 }

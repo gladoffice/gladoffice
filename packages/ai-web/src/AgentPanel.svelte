@@ -742,7 +742,7 @@
     font-size: var(--text-lg);
   }
   :global(.agent-panel .answer code) {
-    font-family: monospace;
+    font-family: var(--font-mono);
     font-size: var(--text-sm);
     background: var(--surface-subtle);
     border-radius: var(--radius-sm);

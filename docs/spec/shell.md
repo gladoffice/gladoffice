@@ -1301,7 +1301,10 @@ full card content width below the title row` (`e2e/web/home-layout.spec.ts`).
     dots (the card's surface is a size container); one ResizeObserver shared by all bubbles
     (`apps/web/src/format-fit.ts`) then reads where that first line ends, after layout,
     reading every bubble before writing any, and gives the clipped line that width.
-    Mounting never forces a layout.
+    Mounting never forces a layout. A web font that finishes loading (the bundled
+    JetBrains Mono swaps in after first paint) changes the extensions' widths but not the
+    list's box, so the observer would not fire: every bubble is fitted again on the font
+    set's `loadingdone`.
     - **Opens, Saves, Exports** (owner decision, 2026-11-24, replacing 2026-10-26's "opens
       and saves" and "exports only"). Every editor has three lists, read from one place:
       `homeCategories` in `apps/web/src/file-kind.ts`, built from `kindRegistry` and
@@ -4115,7 +4118,29 @@ design's Choose a template opens the library over the whole window`
 - **One UI font.** Every editor's chrome, the shell bar, the File row and tooltips use
   `var(--font-ui)`; no editor names its own stack ('Segoe UI' first, Inter first or Arial
   first). Form controls take `font: inherit`, so none falls back to the browser's Arial.
-  Document content keeps its own fonts.
+  Document content keeps its own fonts. `--font-ui` is Inter, then the system stack
+  (`system-ui`, -apple-system, Segoe UI, Roboto, Noto Sans…): Inter covers Latin, Latin
+  Extended, Vietnamese, Cyrillic and Greek, and every other script (CJK, Arabic, Hebrew,
+  Devanagari, Thai…) falls back to the system fonts. Code, paths, formulas and other
+  monospaced chrome text use `--font-mono`: JetBrains Mono for Latin, then `ui-monospace`,
+  SFMono-Regular, Menlo, Consolas, `monospace`; no chrome names a monospace stack of its own.
+  Both fonts ship with the app (owner decision, 2026-12-19): the upright variable WOFF2
+  slices of the hosted families (`packages/fonts/hosted/inter`, `jetbrainsmono`), copied
+  to `packages/ui/src/fonts/` and registered by `packages/ui/src/fonts/ui.css`, which the
+  app's page (`main.ts`) and `editor.html` (`editor-runtime.ts`) import, not `tokens.css`,
+  whose chunk every editor's first open counts: Inter's five slices (weights 100–900) and JetBrains Mono's Latin one
+  (100–800), each with its unicode-range, so a page fetches only the slices its text needs,
+  and `font-display: swap`. They are files of the app's own origin, precached with the
+  shell, so the UI looks the same offline and on any device, and no request goes to the
+  font site for them. There is no italic face: chrome has no italic text of its own (the
+  few italic spots, such as Docs' Italic button, draw a synthesized oblique). The style,
+  Help and docs sites import `ui.css` after `tokens.css` and serve the same files from their
+  own origin; the static pages (About, Privacy, Connector, Licences) inline their CSS and
+  allow only `font-src data:`, so they do without and draw `--font-ui` with the system
+  fonts after Inter. Acceptance
+  (`packages/ui/tests/ui-consistency.test.ts`): `the UI fonts ship with the app: Inter and
+JetBrains Mono before the system stacks`, `app chrome names no monospace stack of its own
+but --font-mono`.
 - **Neutral greys.** Dark chrome is the suite's neutral grey (`--surface` #1e1e1e,
   `--surface-subtle` #2a2a2a, `--border` #3a3a3a), never a blue-grey slate. The artboard
   editor's theme (`packages/artboard/src/theme.css`) points its surface and ink scale at

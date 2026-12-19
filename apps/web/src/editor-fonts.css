@@ -1,0 +1,6 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* editor.html's UI fonts (docs/spec/shell.md, One UI font). Imported through this file, not
+   as the module main.ts imports: a CSS module both entries share became a chunk of its own
+   that Rollup filled with other shared code, which every editor's first open then loaded;
+   inlined here, the rules go into editor.html's own stylesheet. */
+@import '@gladoffice/ui/fonts/ui.css';

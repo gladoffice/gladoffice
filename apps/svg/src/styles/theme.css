@@ -20,7 +20,7 @@
   --tool-accent: var(--svg-accent);
 
   /* Source text (path data, foreign markup) */
-  --svg-code-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  --svg-code-font: var(--font-mono);
 
   /* Canvas overlays and document colours: identical in both themes */
   --svg-select: #3276cd;

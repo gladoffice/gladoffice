@@ -187,9 +187,7 @@
     border-width: 1px;
     border-color: var(--color-ink-200);
     padding: 0.625rem;
-    font-family:
-      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-      monospace;
+    font-family: var(--font-mono);
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
     color: var(--color-ink-800);
