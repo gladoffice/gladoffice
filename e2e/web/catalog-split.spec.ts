@@ -13,7 +13,7 @@ import {
 } from './helpers'
 import { createServer, request as httpRequest } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { lexiconQueryShards } from '../../packages/artboard/src/search/lexicon-shards.mjs'
+import { lexiconBuckets } from '@gladoffice/artboard/search/expand'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { decodeSummary } from '@gladoffice/templates/summary-core'
@@ -30,13 +30,11 @@ const categories = [
 const lexiconShards = JSON.parse(
   readFileSync(join(repoRoot, 'packages/templates/src/lexicon-shards.json'), 'utf8'),
 ) as Record<string, number>
+// the buckets the gallery's search asks for (catalogSearch.ts): the query's own and, in Thai,
+// those of its dictionary words (docs/spec/libraries.md)
 const lexiconPaths = (query: string, langs: string[]) =>
-  langs
-    .flatMap((lang) =>
-      lexiconQueryShards(query, lexiconShards[lang]).map(
-        (n) => `/search/lexicon.${lang}.${n}.json`,
-      ),
-    )
+  lexiconBuckets(query, langs, lexiconShards)
+    .map(({ lang, n }) => `/search/lexicon.${lang}.${n}.json`)
     .sort()
 // the English UI's own shard comes with every query (searchCatalog, catalogSearch.ts)
 const uiPaths = (query: string) => lexiconPaths(query, ['en'])
@@ -104,16 +102,17 @@ test('a category gallery searches and opens a template without other categories'
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText('Untitled design')
 })
 
-test('Thai gallery search loads only the required numbered shard', async ({ page }) => {
+test('Thai gallery search loads only the required numbered shards', async ({ page }) => {
   const paths = categoryPaths(page)
   await page.goto('/')
   await openCategory(page, 'Invitation')
   await gallery(page).getByPlaceholder('Search by name, tag or style').fill('วันเกิด')
   await expect(gallery(page).getByTestId('template-count')).not.toHaveText('Searching…')
   await expect(gallery(page).getByTestId('template-card').first()).toBeVisible()
+  // "birthday": its own bucket and those of "day" and "birth", never all of Thai's
   const needed = lexiconPaths('วันเกิด', ['th'])
-  expect(needed).toHaveLength(1)
-  expect(lexiconShards.th).toBeGreaterThan(1)
+  expect(needed).toHaveLength(3)
+  expect(lexiconShards.th).toBeGreaterThan(needed.length)
   expect([...paths].sort()).toEqual(
     ['/catalog/invitation.json', ...needed, ...uiPaths('วันเกิด'), '/search/invitation.idx'].sort(),
   )
