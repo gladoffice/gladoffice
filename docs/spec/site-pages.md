@@ -253,8 +253,8 @@ page languages, without changing dictionaries. It matches whole names, including
 Latin names next to Chinese text, and links only the first mention of each destination
 in a paragraph, list item or heading. Existing anchors and their contents stay intact.
 External anchors use `target="_blank" rel="noopener noreferrer"`.
-Official destinations are checked against installed package metadata and NOTICE or
-THIRD-PARTY-NOTICES where possible.
+Official destinations are checked against installed package metadata and NOTICE.md or
+the build's licenses/THIRD-PARTY-NOTICES.txt where possible.
 
 The build keeps the page `licenses.html` alongside the `licenses/` directory, without
 an `index.html` inside that directory. Cloudflare Pages serves a matching HTML file at

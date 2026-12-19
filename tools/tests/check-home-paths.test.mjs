@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { afterEach, test } from 'node:test'
 
 import { check, homePathsIn } from '../check-home-paths.mjs'
@@ -56,14 +56,16 @@ test('a placeholder account passes only where tests or quoted texts use one', ()
     '#[cfg(test)]\nuse std::path::Path;\nconst DIR: &str = "/home/me/x";\n#[cfg(test)]\nmod tests {\n    const P: &str = "/home/me/a";\n}\n',
   )
   // an example in a third-party text quoted unchanged is allowed in that text only
-  const example = 'OOo10x'
-  writeFileSync(join(root, 'THIRD-PARTY-NOTICES.txt'), `/home/${example}/user/wordbook/\n`)
-  writeFileSync(join(root, 'tests', 'notices.test.ts'), `const p = '/home/${example}/user'\n`)
+  const example = 'sam'
+  const quoted = 'packages/music-library/reports/classical-bulk.md'
+  mkdirSync(join(root, dirname(quoted)), { recursive: true })
+  writeFileSync(join(root, quoted), `/Users/${example}/PDMX/data/a.json\n`)
+  writeFileSync(join(root, 'quoted.md'), `/Users/${example}/PDMX/data/a.json\n`)
   git('add', '.')
   assert.deepEqual(check(root).sort(), [
     'notes.md:1: /home/tom',
+    `quoted.md:1: /Users/${example}`,
     'src/lib.rs:3: /home/me',
     'src/paths.ts:1: /Users/sam',
-    `tests/notices.test.ts:1: /home/${example}`,
   ])
 })

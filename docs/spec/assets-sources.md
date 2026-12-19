@@ -11,7 +11,7 @@ neither are non-commercial, no-derivatives, "free with credit" or a publisher's 
 
 A new source needs the owner's approval first; the change that adds its first piece adds its
 row here, with the condition the owner set. Fonts, code dependencies and the corpora of the
-test suite are outside this list (`ASSET-MODIFICATIONS.md`, `THIRD-PARTY-NOTICES.txt`).
+test suite are outside this list (`ASSET-MODIFICATIONS.md`, `tools/web-notices`).
 
 ## Reading the tables
 

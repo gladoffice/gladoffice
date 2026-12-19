@@ -66,7 +66,8 @@ the Linux packages take them.
    `node tools/ci/release-gate.mjs v1.0.0-alpha.1`.
 6. **Web build and deploy**: `release-web.yml` (started by the tag) builds every deployed
    folder on GitHub's runners, attests the build and, once you approve it, deploys that same
-   build to Cloudflare and then attaches the file manifest to the release
+   build to Cloudflare and then attaches the file manifest and the third-party notices to the
+   release
    ([The web build's manifest and provenance](#the-web-builds-manifest-and-provenance),
    below). Watch the run in Actions. When `build` and `provenance` are green, `deploy` waits
    for you: open it, check that the tag and commit are the release you meant, and press
@@ -310,7 +311,9 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
       need a moment to serve the new files everywhere); the job fails loudly with the files
       that differ when the last try does not match.
 5. `publish`, only once `deploy` has succeeded (`contents: write`, the only job that writes to
-   the release), attaches `gladoffice-web-manifest.txt` to the tag's GitHub Release, which the
+   the release), attaches `gladoffice-web-manifest.txt` and the build's
+   `THIRD-PARTY-NOTICES.txt` (from the tarball's `dist/licenses/`, checked against the
+   manifest's hash; the repository keeps no copy) to the tag's GitHub Release, which the
    first of the two release workflows creates if it does not exist yet, never marked latest
    (`--latest=false`: GitHub's latest release is always a desktop release, which the Install
    dialog and the README's links rely on). So a release carries a web manifest only when that

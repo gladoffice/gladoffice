@@ -1372,8 +1372,8 @@ library controls are links to the library route that handle only a plain click`
   allowed in test files only (a `test`, `tests` or `fixtures` folder, a `*.test.*` or
   `*_tests.rs` file, a Rust source after its `#[cfg(test)]`), so a contributor whose account
   is `sam` or `tom` cannot paste a real path elsewhere; an example account in a third-party
-  text quoted unchanged is allowed in that file only (`QUOTED`: `OOo10x` in the Spanish
-  spelling dictionary's README, a PDMX source path in the classical import record).
+  text quoted unchanged is allowed in that file only (`QUOTED`: a PDMX source path in the
+  classical import record).
   `bun run check:home-paths` (`tools/check-home-paths.mjs`, in CI and in `test:affected` for
   every change) searches the tracked files with `git grep`. Acceptance
   (`tools/tests/check-home-paths.test.mjs`):

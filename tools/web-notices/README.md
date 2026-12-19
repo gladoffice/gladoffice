@@ -25,13 +25,15 @@ The command-line equivalent, after a successful web build, is:
 ```sh
 node tools/gen-web-notices.mjs --root . --graph dist/gladoffice-build.json \
   --dist dist --fonts packages/fonts/hosted --cutout --speech --content-site \
-  --dictionaries --output THIRD-PARTY-NOTICES.txt
+  --dictionaries --output dist/licenses/THIRD-PARTY-NOTICES.txt
 node --test tools/web-notices/tests/generator.test.mjs
 ```
 
 The flags are the build's options (`apps/web/config/licenses-output.ts`), one for one: keep
-every one the build passes when regenerating the root notice, or the root copy misses what
-the build ships. `--fonts` matches the build's hosted-font inventory even when those files
+every one the build passes, or the output misses what the build ships. The repository keeps
+no copy of the generated file (it drifted from what the build shipped): the site serves each
+build's own at https://gladoffice.com/licenses/THIRD-PARTY-NOTICES.txt, and every GitHub
+Release carries its build's copy (`.github/workflows/release-web.yml`, publish). `--fonts` matches the build's hosted-font inventory even when those files
 are served from `dist-font` rather than the main `dist`; `--cutout` adds Remove Background's
 runtime and models (onnxruntime-web), `--speech` the speech model, voices and G2P data,
 `--content-site` lottie-web in the content origin's Lottie page, and `--dictionaries` the

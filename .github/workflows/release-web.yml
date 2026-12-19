@@ -9,7 +9,8 @@
 # commit is not in main; `deploy` waits for the owner's approval (the Environment
 # `production`), verifies the attestation and every file, deploys exactly that tarball to
 # Cloudflare (docs/deploy-cloudflare.md, steps 6 and 8) and checks the live sites against the
-# manifest; `publish` then attaches the manifest to the release, so only a live build has one.
+# manifest; `publish` then attaches the manifest and the build's third-party notices to the
+# release, so only a live build has them.
 # The Cloudflare token exists only in `deploy`, in one step.
 # A run by hand without a tag builds and keeps the artifact and attests and deploys nothing.
 # The web app goes live first and waits for no desktop work (owner's release order,
@@ -358,7 +359,9 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: gladoffice-web
-      - name: Attach the manifest to the release
+      # the repository keeps no copy of the notices: the release carries those its build
+      # shipped, taken from the attested tarball and checked against the manifest's hash
+      - name: Attach the manifest and the third-party notices to the release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -367,6 +370,10 @@ jobs:
           SKIPPED: ${{ needs.gate.outputs.skipped }}
         run: |
           set -euo pipefail
+          notices=dist/licenses/THIRD-PARTY-NOTICES.txt
+          tar -xzf gladoffice-web.tar.gz "$notices"
+          grep -E "^[0-9a-f]{64}  $notices\$" gladoffice-web-manifest.txt | sha256sum --check --strict
+          cp "$notices" THIRD-PARTY-NOTICES.txt
           notes=""
           if [ "$SKIPPED" = "true" ]; then
             notes="Release suite skipped by owner (the skip-release-suite input of this run)."
@@ -375,4 +382,4 @@ jobs:
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
             || gh release create "$GITHUB_REF_NAME" --latest=false --title "GladOffice $GITHUB_REF_NAME" --notes "$notes" \
             || gh release view "$GITHUB_REF_NAME" >/dev/null
-          gh release upload "$GITHUB_REF_NAME" gladoffice-web-manifest.txt --clobber
+          gh release upload "$GITHUB_REF_NAME" gladoffice-web-manifest.txt THIRD-PARTY-NOTICES.txt --clobber

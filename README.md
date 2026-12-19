@@ -238,7 +238,8 @@ Before changing anything, read:
   [UPSTREAM.md](UPSTREAM.md) names the upstream baseline, and [NOTICE](NOTICE) carries
   GladOffice's and GenOffice's attribution (Copyright 2026 Mainfunc, Inc.).
 - **Third-party code** keeps its own licences, listed in
-  [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) and on the Licences & credits page,
+  [THIRD-PARTY-NOTICES.txt](https://gladoffice.com/licenses/THIRD-PARTY-NOTICES.txt) (made
+  by each build from what it ships) and on the Licences & credits page,
   <https://gladoffice.com/licenses>. The code is under permissive licences (MIT, BSD,
   Apache-2.0, ISC, zlib and similar), the weak copyleft MPL-2.0 (among others the
   LibreOffice converter, Mediabunny and resvg) and the FDK AAC licence (the AAC encoder);

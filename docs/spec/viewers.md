@@ -20,7 +20,8 @@ Audio editor is an editor with its own Home card ([audio.md](audio.md)).
   other editor's first open (Budgets, below).
 - **Licences.** Third-party code only under MIT, BSD, Apache-2.0, ISC or zlib; never GPL,
   LGPL or AGPL; no CC-BY assets. Each library is recorded like the existing ones
-  (`THIRD-PARTY-NOTICES.txt` through `tools/web-notices`, the Licences & credits page,
+  (`tools/web-notices`, which lists it in the build's `licenses/THIRD-PARTY-NOTICES.txt`,
+  the Licences & credits page,
   `ASSET-MODIFICATIONS.md` for copied files).
 - **No third-party requests.** A viewer never fetches anything a file names (remote
   pictures in an email or a book, links in a notebook, external textures of a 3D model):
