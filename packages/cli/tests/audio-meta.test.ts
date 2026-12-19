@@ -203,7 +203,7 @@ describe('audio meta in the CLI', () => {
       dir,
     )
     expect(r.code).not.toBe(0)
-    expect(r.stdout).toContain('could not be read with certainty')
+    expect(r.stdout).toContain('its tags could not be read')
     expect(Buffer.compare(readFileSync(path), damaged)).toBe(0)
   })
 
