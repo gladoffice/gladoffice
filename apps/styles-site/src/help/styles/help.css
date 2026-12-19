@@ -11,7 +11,6 @@
    system face for the rest; 16-17 px text, 23 px h3, 40 px h2, 64 px h1.
    Space: 4, 8, 16, 24, 32, 48, 64, 96 px only. */
 @import '@gladoffice/ui/tokens.css';
-@import '@gladoffice/ui/fonts/ui.css';
 
 :root {
   /* the styles site's width and gutters (apps/styles-site/src/styles/site.css) */
