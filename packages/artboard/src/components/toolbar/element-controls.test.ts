@@ -345,7 +345,9 @@ describe('picture', () => {
     const fetched: string[] = []
     vi.stubGlobal('fetch', async (url: string) => {
       fetched.push(url)
-      return new Response('webp', { headers: { 'content-type': 'image/webp' } })
+      // jsdom's own Blob: its FileReader refuses the one Node 22's Response.blob() gives
+      const blob = new Blob(['webp'], { type: 'image/webp' })
+      return { ok: true, status: 200, blob: async () => blob } as unknown as Response
     })
     try {
       const id = show(picture())

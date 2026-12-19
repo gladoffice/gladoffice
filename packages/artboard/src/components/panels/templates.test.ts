@@ -419,7 +419,8 @@ it("Add this page fetches only that page's pictures and goes after the page it w
   vi.stubGlobal('fetch', async (url: string) => {
     fetched.push(url)
     await new Promise<void>((resolve) => (release = resolve))
-    return new Response(new Blob([new Uint8Array([1, 2, 3])], { type: 'image/webp' }))
+    // bytes, not a jsdom Blob: Node 22's Response cannot read one (object.stream)
+    return new Response(new Uint8Array([1, 2, 3]), { headers: { 'content-type': 'image/webp' } })
   })
   try {
     const done = addPageFrom(tpl, 1, false)
