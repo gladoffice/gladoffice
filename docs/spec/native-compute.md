@@ -27,7 +27,7 @@ batch) need no native code and run in every build.
 - **No new runtime requests.** Native code reads only what the app bundles or what is
   installed on the user's system (an ONNX Runtime provider, LibreOffice); it never
   downloads anything ([AGENTS.md](../../AGENTS.md), No third-party requests at runtime).
-- **New third-party libraries** need the owner's OK and an entry in `NOTICE` and
+- **New third-party libraries** need the owner's OK and an entry in `NOTICE.md` and
   [desktop-native-notices.md](desktop-native-notices.md). Allowed for this work (owner,
   2026-12-10): `ort` with the ONNX Runtime shared library, DirectML on Windows, an
   installed LibreOffice (found, not bundled), Tesseract with Leptonica and ravif with
@@ -728,7 +728,7 @@ is a later decision); the web build and the mobile app keep the WebAssembly conv
   process runs to its end; its result is dropped, and a failure after the cancel starts no
   WebAssembly fallback).
 - **Notices:** an installed LibreOffice is not distributed with the app, so it needs no
-  entry in `NOTICE` or [desktop-native-notices.md](desktop-native-notices.md) until it is
+  entry in `NOTICE.md` or [desktop-native-notices.md](desktop-native-notices.md) until it is
   bundled.
 
 Acceptance criteria: native (`cargo test --lib native::libreoffice`):

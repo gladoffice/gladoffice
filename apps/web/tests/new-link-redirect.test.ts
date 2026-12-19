@@ -53,5 +53,9 @@ it('the shipped _redirects sends /new links to the hash route', () => {
     '/new / 302',
     '/convert /#/convert 302',
     '/viewers /#/viewers 302',
+    // docs/spec/site-pages.md, Licences page: the licence files' names before 2026-12-19
+    '/licenses/NOTICE /licenses/NOTICE.md 301',
+    '/licenses/LICENSE-APACHE /licenses/LICENSE 301',
+    '/licenses/LICENSE-UNICODE.txt /licenses/THIRD-PARTY-NOTICES.txt 301',
   ])
 })

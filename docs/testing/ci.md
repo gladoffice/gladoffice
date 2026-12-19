@@ -476,8 +476,8 @@ approval and the Cloudflare secrets; one at a time; `contents` and `attestations
 verifies the attestation and every file of that artifact, adds the previous release's
 `usercontent` pages (from its attested manifest, one release back) to it, deploys it with the pinned wrangler
 to the Pages asset sites and the three Workers, and checks the live sites against the
-manifest; `publish` (`contents` write), only after `deploy` succeeded, attaches the manifest to
-the tag's release, so a release has a web manifest only once its build is live. It reruns
+manifest; `publish` (`contents` write), only after `deploy` succeeded, attaches the manifest and
+the build's `licenses/THIRD-PARTY-NOTICES.txt` to the tag's release, so a release has a web manifest only once its build is live. It reruns
 none of the suites' checks. Format, tool, deploy and verification:
 [docs/RELEASE.md](../RELEASE.md) › The web build's manifest and provenance; the one-time
 setup of the environment: [docs/deploy-cloudflare.md](../deploy-cloudflare.md), step 4. A run

@@ -40,7 +40,7 @@ export function decorateExternalLinks(html: string, strings: SiteStrings, siteUr
     )
 }
 
-// Official homepages and sources from installed package metadata, NOTICE and upstream sites.
+// Official homepages and sources from installed package metadata, NOTICE.md and upstream sites.
 const CREDIT_LINKS: Record<string, string> = {
   Svelte: 'https://svelte.dev/',
   GenOffice: 'https://github.com/genspark-ai/genoffice',

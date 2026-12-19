@@ -13,7 +13,7 @@ come later. Proof of concept and licence review: `../tmp/tts-poc/` (not in git).
   `onnx-community/Kokoro-82M-v1.1-zh-ONNX` export, provenance and SHA in
   `tools/tts/model/README.md`. Its model card says the Chinese speakers' data was "licensed
   from LongMaoData"; the owner accepts that note, and it is stated on `/licenses`, in
-  `NOTICE` and in `ASSET-MODIFICATIONS.md`.
+  `NOTICE.md` and in `ASSET-MODIFICATIONS.md`.
 - **Quantisation:** q4 (int4 weight-only, 47 MB raw, 42 MB Brotli; owner, 2026-11-18, after
   listening to the samples made by `tools/tts/model/`). Only q4 is shipped; q8 and q8w stay
   outside the repository for reference.

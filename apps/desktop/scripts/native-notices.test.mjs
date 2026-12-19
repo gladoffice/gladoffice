@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { createHash } from 'node:crypto'
 import test from 'node:test'
 import {
@@ -186,7 +186,8 @@ test('native notices identify MPL source availability separately from compliance
 })
 test('native generation leaves the web notice inventory unchanged', (t) => {
   const { root, options } = fixture(t)
-  const web = join(root, 'THIRD-PARTY-NOTICES.txt')
+  const web = join(root, 'dist/licenses/THIRD-PARTY-NOTICES.txt')
+  mkdirSync(dirname(web), { recursive: true })
   writeFileSync(web, 'Unchanged browser notice bytes\r\n')
   collectNativeInventory(options)
   assert.equal(readFileSync(web, 'utf8'), 'Unchanged browser notice bytes\r\n')

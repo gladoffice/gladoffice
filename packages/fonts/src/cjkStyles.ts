@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 /**
  * Curated style classification for CJK families. Western categories (serif/sans)
  * do not tell a CJK user what they need: the Song/Mincho, Hei/Gothic, Kai, rounded and

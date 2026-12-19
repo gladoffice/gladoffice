@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import type { BackgroundImage, Fill, GradientFill, PatternFill, ShapeElement } from '../types'
 import { mixColors } from './color'
 

@@ -9,7 +9,7 @@
 // text, zh-UI matchers), as are the AI prompt guides (runtime resources that
 // legitimately show CJK examples) and the delivery import's model-job prompts, translated READMEs under an i18n directory,
 // the language-switcher line that names those translations, the maintainer's
-// own progress ledger (TODO.md) and the
+// own progress ledger (TODO.md), the NOTICE.md attributions and the
 // language table in docs/spec/i18n.md, which names each language in itself.
 // Music catalogue titles keep their original spelling; report prose stays English.
 // Modified by GladOffice.
@@ -36,7 +36,9 @@ for (const file of git.stdout.trim().split('\n')) {
     !file.includes('/ai/prompts/') &&
     !file.includes('/delivery/prompts/') &&
     !file.includes('/i18n/') &&
-    file !== 'TODO.md'
+    file !== 'TODO.md' &&
+    // quotes the Hanazono font's Reserved Font Names exactly as its licence spells them
+    file !== 'NOTICE.md'
   if (!isCode && !isHashCode && !isDoc) continue
   // a sparse worktree leaves some tracked files out
   if (!existsSync(join(root, file))) continue

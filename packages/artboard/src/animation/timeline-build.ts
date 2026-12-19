@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
 // A page's timeline: its groups of steps (split from timeline.ts).
 import type { CanvasElement, ElementAnimation, ElementTime, MediaElement, Page } from '../types'

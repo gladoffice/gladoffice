@@ -66,7 +66,8 @@ the Linux packages take them.
    `node tools/ci/release-gate.mjs v1.0.0-alpha.1`.
 6. **Web build and deploy**: `release-web.yml` (started by the tag) builds every deployed
    folder on GitHub's runners, attests the build and, once you approve it, deploys that same
-   build to Cloudflare and then attaches the file manifest to the release
+   build to Cloudflare and then attaches the file manifest and the third-party notices to the
+   release
    ([The web build's manifest and provenance](#the-web-builds-manifest-and-provenance),
    below). Watch the run in Actions. When `build` and `provenance` are green, `deploy` waits
    for you: open it, check that the tag and commit are the release you meant, and press
@@ -133,13 +134,13 @@ build's dist>` must say every model piece is on gladoffice.com (the apps downloa
    the app carries). A web deploy whose model changed drops the old `models/<sha>/`: copy the
    old folder into the deploy while an app release that names it is supported.
    **Once, before the first public release** (and again only when `tools/aac-wasm/build.mjs`
-   pins another archive): publish the AAC encoder's source, which NOTICE offers (the
+   pins another archive): publish the AAC encoder's source, which NOTICE.md offers (the
    Fraunhofer licence asks it of every binary we hand out; tools/aac-wasm/README.md). The
    archive is the one the build fetched, checked against its SHA-512:
 
    ```bash
    gh release create source-fdk-aac-free-2.0.3 -R gladoffice/gladoffice --latest=false --title "Source: fdk-aac-free 2.0.3" \
-     --notes "Unmodified source of the AAC encoder GladOffice ships (NOTICE, tools/aac-wasm)." \
+     --notes "Unmodified source of the AAC encoder GladOffice ships (NOTICE.md, tools/aac-wasm)." \
      ../keep/push-day/fdk-aac-free-2.0.3.tar.gz
    ```
 
@@ -310,7 +311,9 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
       need a moment to serve the new files everywhere); the job fails loudly with the files
       that differ when the last try does not match.
 5. `publish`, only once `deploy` has succeeded (`contents: write`, the only job that writes to
-   the release), attaches `gladoffice-web-manifest.txt` to the tag's GitHub Release, which the
+   the release), attaches `gladoffice-web-manifest.txt` and the build's
+   `THIRD-PARTY-NOTICES.txt` (from the tarball's `dist/licenses/`, checked against the
+   manifest's hash; the repository keeps no copy) to the tag's GitHub Release, which the
    first of the two release workflows creates if it does not exist yet, never marked latest
    (`--latest=false`: GitHub's latest release is always a desktop release, which the Install
    dialog and the README's links rely on). So a release carries a web manifest only when that

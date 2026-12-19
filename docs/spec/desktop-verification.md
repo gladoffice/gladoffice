@@ -50,8 +50,8 @@ payload requirements, which `scripts/package.mjs` hands electron-builder as the 
   default application or add maintainer scripts. The distribution's shared-MIME
   database integration remains responsible for its normal installed update.
 - The complete build-produced `dist/licenses` directory is copied unchanged into
-  `/usr/share/doc/gladoffice/licenses`, preserving nested source attribution, NOTICE,
-  root license texts, modification records and generated third-party notices.
+  `/usr/share/doc/gladoffice/licenses`, preserving nested source attribution, NOTICE.md,
+  the root LICENSE, modification records and generated third-party notices.
   These texts already exist in the embedded frontend; this is an additional,
   separately inspectable copy, not replacement legal text or a claim of complete
   native-dependency license compliance.
@@ -97,7 +97,7 @@ Acceptance criteria (`<case>` names one test per listed case):
 - `deb inspection preserves the complete build license inventory byte for byte`
 - `deb inspection rejects <case> custom MIME metadata` (missing, wrong glob, wrong
   MIME type, malformed XML, no MusicXML types)
-- `deb inspection rejects <case> payload` (missing NOTICE, altered nested license,
+- `deb inspection rejects <case> payload` (missing NOTICE.md, altered nested license,
   extra, empty, symlinked or executable license, symlinked license directory)
 - `deb inspection fails closed on expected build inputs: <case>` (missing directory,
   missing root license, empty notices)

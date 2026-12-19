@@ -17,7 +17,6 @@
 *.woff2 binary
 *.onnx binary
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice. Preserve original line endings inside generated legal notices.
-THIRD-PARTY-NOTICES.txt -text
+# Modified by GladOffice.
 # A SubRip fixture with the CRLF line ends players write (docs/spec/conversions.md, CLI matrix).
 e2e/fixtures/conversion-matrix/matrix.srt -text

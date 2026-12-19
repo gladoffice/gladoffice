@@ -657,7 +657,7 @@ menu; there is no page API for more).
   git), optional until its pack is published; the build copies it into the first font site's
   `dict/` (`dist-font/dict/`), and `check-web-build` checks the copies against their pins. The
   licences are on the Licences & credits page (the web notices' Spelling dictionaries
-  section) and in NOTICE. The dictionaries are not in offline mode's pinned list: Chromium
+  section) and in NOTICE.md. The dictionaries are not in offline mode's pinned list: Chromium
   keeps a downloaded one in the profile.
 
 Acceptance: `electron/spell.test.ts` (`Linux offers and sets the languages our own dictionaries serve, keeping the one in use`,
@@ -1340,7 +1340,7 @@ Research pages (`docs/research/beta-plans/cloud-storage.md` 146, 267; `speech-to
    its own menu; checked through Electron's spellchecker). Windows and macOS use the system's
    checker. On Linux Chromium downloads Hunspell dictionaries from Google, so
    `setSpellCheckerDictionaryDownloadURL` points at our own domain, serving the `.bdic` files
-   of Chromium's `hunspell_dictionaries` with each language's licence in NOTICE and on the
+   of Chromium's `hunspell_dictionaries` with each language's licence in NOTICE.md and on the
    Licences & credits page; until they are hosted, Linux sets no spelling language and sends
    no request. The web app keeps the browser's own spelling (no page API for it).
 9. Native compute carries over unchanged (steps 2 and 5). Two follow-ups: AI inference tries

@@ -39,8 +39,8 @@ is the gap that section filled.
   The owner's exceptions are listed in [README.md](README.md) (decisions): an unmodified
   Mediabunny (MPL-2.0, 2026-11-12) for the video export, the Video viewer and Music's M4A,
   and the vendored MTX decoder.
-  Each library is recorded like the existing ones (`THIRD-PARTY-NOTICES.txt` through
-  `tools/web-notices`, the Licences & credits page).
+  Each library is recorded like the existing ones (`tools/web-notices`, which lists it in
+  the build's `licenses/THIRD-PARTY-NOTICES.txt`, and the Licences & credits page).
 - **Everything loads on use.** A converter, a parser or an encoder loads only on the
   action that needs it (the Save As, the Export, the dialog). Nothing new enters the
   shell's initial JavaScript or any editor's first open; `tools/check-web-build.mjs` gets

@@ -9,7 +9,7 @@ owner accepted every recommendation on 2026-12-10 ("all as recommended"). The ou
   domain on web and desktop, not bundled; no face restoration and no YuNet; the new rows go in the
   Filter menu; the CLI runs Smart Denoise on Node WASM; Blur Background uses U²-Net small.
 - [speech-to-text.md](speech-to-text.md): Whisper with Silero VAD; Whisper's training-data note on
-  `/licenses` and in `NOTICE`; web default model base; the desktop app bundles base and small and
+  `/licenses` and in `NOTICE.md`; web default model base; the desktop app bundles base and small and
   downloads turbo once from our own domain (native-compute.md's "never downloads" rule gets an
   own-domain exception); on-device transcription is not an AI control; dictation in the second
   batch; no speaker labels in Beta; Chinese output follows the UI language through an OpenCC table;

@@ -358,7 +358,7 @@ attaches no metadata or foreign element to the page`, `io/svg-import-safety.test
     asset (all are skipped with a notice). Its notice ("Lottie animation imported.", or
     what was skipped) offers **Preview original animation**: a dialog whose frame is the
     content origin's `lottie` page, which plays the imported file with lottie-web's full
-    build (MIT, inlined into that page only, loaded only there; NOTICE), expressions
+    build (MIT, inlined into that page only, loaded only there; NOTICE.md), expressions
     included: that page's policy alone allows `'unsafe-eval'`, with `connect-src 'none'`
     and pictures only `data:` and `blob:`. The dialog is the shared
     `@gladoffice/ui/content-preview` (`openContentPreview`), drawn at the end of the page. Acceptance: `apps/svg/src/io/svg-import-safety.test.ts`

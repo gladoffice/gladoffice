@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. Modified by GladOffice. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md. Modified by GladOffice. -->
 <script lang="ts">
   import { t, tLiteral } from '../../i18n'
   import { resolveKind } from '../../export/html/kind'

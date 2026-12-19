@@ -157,7 +157,7 @@ its Word and Excel to PDF pages (`packages/cli/dist/office-files/`); when the PD
 asks for a `.ttf`, the CLI decodes the WOFF2 back to TrueType in memory
 (`@gladoffice/fonts/woff2`) and nothing is written to disk. The decoded file is the same
 font data (the lossless encoding above), so no further change is made; the OFL text ships
-as `office-fonts-LICENSE.txt` and Caladea's licence as `LICENSE-APACHE`.
+as `office-fonts-LICENSE.txt` and Caladea's licence as `LICENSE`.
 
 ## Self-hosted design fonts
 
@@ -1151,7 +1151,7 @@ which is the archive's `NOTICE` unchanged) with GladOffice's Apache-2.0 C interf
 encoder's sources only: libAACenc, libMpegTPEnc, libSYS, libPCMutils and part of libFDK).
 No file of the library is changed, so the "Third-Party Modified Version" name Fedora uses
 stays as it is and no change notice is due. Only the encoder is linked; the decoder, SBR
-and the rest are not in the binary. The archive is not in the repository: NOTICE offers it.
+and the rest are not in the binary. The archive is not in the repository: NOTICE.md offers it.
 
 ## MusicXML interoperability fixtures
 
@@ -1372,7 +1372,7 @@ library. This section is the rights review that their repair records cite
 - **Why the compilation licence does not apply.** The CC BY 4.0 licence covers the
   PDMX compilation. An individual score that its uploader dedicated with CC0 is not
   relicensed by being collected, so the score files ship under CC0 (`library/LICENSE-CONTENT`)
-  with no CC BY condition. PDMX is credited anyway: NOTICE and the Licences page (`/licenses`)
+  with no CC BY condition. PDMX is credited anyway: NOTICE.md and the Licences page (`/licenses`)
   thank it, and each record names PDMX as the source.
 - **Good faith and removal.** GladOffice relies in good faith on the uploader's CC0
   declaration; it cannot check that every uploader held the right to dedicate the
@@ -1557,4 +1557,4 @@ Each language's newest `.bdic` (47; the older `sh-3-0`, `sr-3-0` and `uk-UA-4-0`
 `xx-XX` left out) is renamed to lower case (`en-US-10-2.bdic` → `en-us-10-2.bdic`), the name
 Electron requests; every other file of the repository but its scripts (`*.py`,
 `codereview.settings`, `.gitignore`) keeps its name and path under `source/`. Licences:
-NOTICE, Spelling dictionaries.
+NOTICE.md, Spelling dictionaries.

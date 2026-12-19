@@ -50,8 +50,8 @@ describe('pack-packages', () => {
       assert.ok(existsSync(join(pkgDir, value.types)), value.types)
       assert.ok(existsSync(join(pkgDir, value.import)), value.import)
     }
-    assert.ok(existsSync(join(pkgDir, 'LICENSE-APACHE')))
-    assert.ok(existsSync(join(pkgDir, 'NOTICE')))
+    assert.match(readFileSync(join(pkgDir, 'LICENSE'), 'utf8'), /Apache License\s+Version 2\.0/)
+    assert.ok(existsSync(join(pkgDir, 'NOTICE.md')))
   })
 
   it('the packed ES modules import in Node without TypeScript', async () => {

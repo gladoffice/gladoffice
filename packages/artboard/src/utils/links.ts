@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import { SLIDE_STEPS, type ArtboardDocument, type ElementLink, type SlideStep } from '../types'
 
 /** A safe link URL from what someone typed, or null (scripts, data URLs, junk) */

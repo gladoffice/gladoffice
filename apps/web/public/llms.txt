@@ -58,6 +58,7 @@ Key facts:
 ## Optional
 
 - [Licence](https://gladoffice.com/licenses/LICENSE)
+- [What is under which licence, and attributions](https://gladoffice.com/licenses/NOTICE.md)
 - [Third-party notices](https://gladoffice.com/licenses/THIRD-PARTY-NOTICES.txt)
 - [Sitemap](https://gladoffice.com/sitemap.xml)
 - [llms-full.txt](https://gladoffice.com/llms-full.txt): this file followed by agents.md in full

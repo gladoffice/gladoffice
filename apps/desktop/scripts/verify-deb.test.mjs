@@ -27,9 +27,7 @@ const mimeDefinition = readFileSync(
 const licenseFiles = Object.fromEntries(
   [
     'LICENSE',
-    'LICENSE-APACHE',
-    'LICENSE-UNICODE.txt',
-    'NOTICE',
+    'NOTICE.md',
     'ASSET-MODIFICATIONS.md',
     'THIRD-PARTY-NOTICES.txt',
     'apps/docs/fonts/LICENSE-OFL.txt',
@@ -185,7 +183,7 @@ for (const [name, customMime] of [
 }
 
 for (const [name, licenseMutation] of [
-  ['missing NOTICE', ({ packagedLicenses }) => rmSync(join(packagedLicenses, 'NOTICE'))],
+  ['missing NOTICE.md', ({ packagedLicenses }) => rmSync(join(packagedLicenses, 'NOTICE.md'))],
   [
     'altered nested license',
     ({ packagedLicenses }) =>
@@ -200,7 +198,7 @@ for (const [name, licenseMutation] of [
     'symlinked license',
     ({ packagedLicenses }) => {
       rmSync(join(packagedLicenses, 'LICENSE'))
-      symlinkSync('NOTICE', join(packagedLicenses, 'LICENSE'))
+      symlinkSync('NOTICE.md', join(packagedLicenses, 'LICENSE'))
     },
   ],
   [

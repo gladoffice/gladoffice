@@ -35,8 +35,6 @@ export const PLACEHOLDERS = new Set([
 
 /** Example accounts in third-party texts quoted unchanged, each allowed in its own file. */
 const QUOTED = new Map([
-  // the Spanish spelling dictionary's README: another program's example
-  ['THIRD-PARTY-NOTICES.txt', new Set(['OOo10x'])],
   // a source path in the PDMX dataset's own metadata, kept as the import record
   ['packages/music-library/reports/classical-bulk.md', new Set(['sam'])],
 ])

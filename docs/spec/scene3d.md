@@ -398,7 +398,7 @@ added to the scene is read with the view's renderer` (`apps/scene3d/tests/ktx2.t
     decoder's name (`Draco`, `meshopt`, `KTX2`).
   - Licences: the decoders' texts are supplements of `three@0.187.0` in
     `tools/web-notices/provenance.json`, so `licenses/THIRD-PARTY-NOTICES.txt` carries
-    them; NOTICE names them under 3D models.
+    them; NOTICE.md names them under 3D models.
 
 Acceptance (`packages/scene3d-core/tests/doc*.test.ts`):
 

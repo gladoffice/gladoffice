@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md. -->
 <script lang="ts">
   import { Check } from 'lucide'
   import { t } from '../../i18n'
@@ -232,5 +232,4 @@
     line-height: 1.625;
     color: var(--color-ink-600);
   }
-
 </style>

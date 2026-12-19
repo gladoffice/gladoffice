@@ -417,8 +417,8 @@ test('Licences opens from About and its licence files remain accessible beside t
     // 2026-11-28)
     await expect(page.getByRole('heading', { level: 2 })).toHaveCount(12)
     for (const [file, content] of [
-      ['LICENSE', 'GladOffice licensing'],
-      ['NOTICE', 'GenOffice'],
+      ['LICENSE', 'Apache License'],
+      ['NOTICE.md', 'Additional permission for your works'],
       ['THIRD-PARTY-NOTICES.txt', 'GladOffice web distribution'],
       ['ASSET-MODIFICATIONS.md', 'Sound effects analysed from recordings'],
       ['packages/music-library/library/LICENSE-CONTENT', 'CC0 1.0 Universal'],
@@ -431,10 +431,11 @@ test('Licences opens from About and its licence files remain accessible beside t
       const text = await response.text()
       expect(text).toContain(content)
       expect(text).not.toMatch(INTERNAL_NAMES)
-      // GenOffice only as attribution: NOTICE, and LICENSE's owner-approved line on the code
-      // derived from it (2026-11-28)
-      if (file === 'LICENSE') expect(text).not.toMatch(/genspark/i)
-      else if (file !== 'NOTICE') expect(text).not.toMatch(/genoffice|genspark/i)
+      // GenOffice only as attribution, in NOTICE.md (2026-11-28)
+      if (file === 'NOTICE.md') {
+        expect(text).toContain('GenOffice\nCopyright 2026 Mainfunc, Inc.')
+        expect(text).not.toMatch(/genspark/i)
+      } else expect(text).not.toMatch(/genoffice|genspark/i)
     }
   }
 })
@@ -1201,7 +1202,7 @@ test('the site footer is the same on Home, About and a style page, and GitHub op
       ...expected,
       ['https://creativecommons.org/licenses/by-sa/4.0/legalcode', 'CC BY-SA 4.0', null],
       ['https://creativecommons.org/publicdomain/zero/1.0/legalcode', 'CC0', null],
-      ['/licenses/LICENSE-APACHE', 'Apache-2.0', null],
+      ['/licenses/LICENSE', 'Apache-2.0', null],
     ])
     expect(style.current).toEqual(['footer-styles-link'])
   }

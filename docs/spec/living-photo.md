@@ -14,7 +14,7 @@ a small commit turns it on. Phase 1 uses no AI model beyond the one already ship
 `packages/cutout`). SegFormer and every ADE20K-trained weight are not usable (non-commercial
 licences); COCO-Stuff-trained and SA-1B-trained weights wait for the owner and are not used.
 Depth (phase 2) may only use Depth Anything V2 **Small** (Apache-2.0). Every model or data
-licence is checked before use and recorded (ASSET-MODIFICATIONS.md, NOTICE, `/licenses`).
+licence is checked before use and recorded (ASSET-MODIFICATIONS.md, NOTICE.md, `/licenses`).
 There is no "code layer" element. Clouds: 15 s period by default, wobble amplitude 0.6,
 drift optional. Water detection is unreliable: water comes from the brush ("click to fill"),
 and automatic water is offered only when the detector is confident.

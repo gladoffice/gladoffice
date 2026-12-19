@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md. -->
 <!-- The artboard's compact number field: a hint before it, the shared UnitField inside, its
      unit drawn in the field (docs/spec/shell.md, UI consistency › Units inside number fields;
      a typed `12pt` converts to the field's unit). -->

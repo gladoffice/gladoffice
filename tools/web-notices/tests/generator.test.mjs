@@ -39,9 +39,9 @@ function pkg(root, name, version = '1.0.0', license = mit) {
 
 test("GladOffice's own licence files name the owner and the contributors", () => {
   // owner decisions, 2026-11-17 (one line for every copyright line about GladOffice itself)
-  // and 2026-11-28 (the code is Apache-2.0, NOTICE names the owner; templates stay MIT)
+  // and 2026-11-28 (the code is Apache-2.0, NOTICE.md names the owner; templates stay MIT)
   const apache = /^Copyright 2026 Tom Chen and GladOffice contributors\.?$/m
-  for (const file of ['NOTICE', 'apps/pdf/LICENSE', 'packages/stylepick/LICENSE'])
+  for (const file of ['NOTICE.md', 'apps/pdf/LICENSE', 'packages/stylepick/LICENSE'])
     assert.match(readFileSync(join(repo, file), 'utf8'), apache, file)
   assert.match(
     readFileSync(join(repo, 'packages/templates/LICENSE'), 'utf8'),
@@ -50,6 +50,12 @@ test("GladOffice's own licence files name the owner and the contributors", () =>
   assert.match(
     readFileSync(join(repo, 'packages/stylepick/NOTICE'), 'utf8'),
     /^Copyright 2026 Tom Chen and GladOffice contributors\. Apache-2\.0/m,
+  )
+  // Apache-2.0 §4(d): GenOffice's NOTICE, word for word
+  assert.ok(
+    readFileSync(join(repo, 'NOTICE.md'), 'utf8').includes(
+      'GenOffice\nCopyright 2026 Mainfunc, Inc.\n\nThis product includes software developed at Mainfunc, Inc.\n',
+    ),
   )
 })
 
@@ -177,7 +183,7 @@ test('unreviewed font bytes fail closed; reviewed bytes use original font licens
     join(repo, 'apps/docs/src/renderer/fonts/GladOfficePUABlank.woff2'),
     join(root, 'dist/assets/unknown.woff2'),
   )
-  copyFileSync(join(repo, 'LICENSE-APACHE'), join(root, 'LICENSE-APACHE'))
+  copyFileSync(join(repo, 'LICENSE'), join(root, 'LICENSE'))
   const result = generateWebNotices({ root, graph })
   const text = readFileSync(result.output, 'utf8')
   assert.match(text, /Font: GladOfficePUABlank.woff2\nLicense: Apache-2.0/)
@@ -329,7 +335,6 @@ test('resolves NUL-prefixed Rollup proxy IDs to the actual installed package', (
 
 test('includes pinned native runtime notices and rejects unaudited package upgrades', (t) => {
   const root = fixture(t)
-  copyFileSync(join(repo, 'LICENSE-UNICODE.txt'), join(root, 'LICENSE-UNICODE.txt'))
   const module = pkg(root, 'harfbuzzjs', '1.5.0')
   const graph = { modules: { worker: [module] } }
   const result = generateWebNotices({ root, graph })
@@ -471,7 +476,6 @@ test('a content-hashed gzipped font is matched and listed', (t) => {
 
 test('the copied HarfBuzz subsetter brings in harfbuzzjs and its native notices', (t) => {
   const root = fixture(t)
-  copyFileSync(join(repo, 'LICENSE-UNICODE.txt'), join(root, 'LICENSE-UNICODE.txt'))
   pkg(root, 'harfbuzzjs', '1.5.0')
   const graph = { modules: { home: ['apps/web/main.ts'] } }
   assert.doesNotMatch(
@@ -483,6 +487,23 @@ test('the copied HarfBuzz subsetter brings in harfbuzzjs and its native notices'
   assert.match(text, /npm: harfbuzzjs@1\.5\.0/)
   assert.match(text, /Emscripten authors/)
   assert.match(text, /Unicode Character Database 17.0.0/)
+})
+
+test("the Calendar viewer's Windows time zone names bring in the Unicode License V3", (t) => {
+  const root = fixture(t)
+  const without = { modules: { home: ['apps/web/main.ts'] } }
+  assert.doesNotMatch(
+    readFileSync(generateWebNotices({ root, graph: without }).output, 'utf8'),
+    /CLDR/,
+  )
+  const graph = { modules: { home: ['packages/viewer-calendar/src/windows-zones.json'] } }
+  const text = readFileSync(generateWebNotices({ root, graph }).output, 'utf8')
+  assert.match(text, /Unicode CLDR 48: Windows time zone names\nLicense: Unicode-3\.0/)
+  assert.ok(
+    text.includes(
+      readFileSync(join(repo, 'tools/web-notices/licenses/unicode-license-v3.txt'), 'utf8'),
+    ),
+  )
 })
 
 test('three.js brings in the licences of the glTF decoders it ships', (t) => {

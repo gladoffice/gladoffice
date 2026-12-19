@@ -159,7 +159,7 @@ test('only product files invalidate a record: code, config, data and tests, not 
     'apps/web/README.md',
     'packages/cli/CHANGELOG.md',
     '.status/now.js',
-    'NOTICE',
+    'NOTICE.md',
   ])
     assert.ok(!isProduct(path), path)
   // the sites' own paths, and nothing the app also builds from

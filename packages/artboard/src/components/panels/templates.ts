@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
 // Using a template here: the template library's choices and its pages' buttons
 // (docs/spec/template-semantics.md, Keeping content), each one undo step.

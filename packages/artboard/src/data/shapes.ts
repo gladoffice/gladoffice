@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
 import { ADJUSTABLE, adjustableFor, ROUNDED_RECT_ADJ } from './adjust'
 import { presetDrawing, type PresetDrawing, type PresetShade } from './ooxml-geometry'

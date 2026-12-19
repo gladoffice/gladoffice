@@ -54,7 +54,7 @@ The repository is Apache-2.0, Copyright 2026 Dewiride Technologies; its
 [NOTICE](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/ed8b40a975535eed77f7f89040a805271d821e02/NOTICE)
 and [LEGAL.md](https://github.com/Dewiride-Open-Source/Dewiride-PPTX-Studio/blob/ed8b40a975535eed77f7f89040a805271d821e02/LEGAL.md)
 separately disclose the definitions as Microsoft-generated output. The Apache
-license is already included at the repository root as `LICENSE-APACHE`.
+license is already included at the repository root as `LICENSE`.
 
 Only factual metadata and SHA-256 hashes derived from that corpus are checked in
 here. No third-party scripts or full corpus are copied or executed. With the

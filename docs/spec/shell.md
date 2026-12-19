@@ -1078,12 +1078,12 @@ the style site through `siteChrome`, like its top bar).
   44 px on touch screens (`pointer: coarse`); no sideways scroll at 320 px (280 px best
   effort). On the style site it reads the page's colours (the style's on a style page, the
   occasion's under Today's style; styles-site.md).
-- **Licence line** (owner decision, 2026-11-28; LICENSE). On the Styles and Help sites
+- **Licence line** (owner decision, 2026-11-28; NOTICE.md). On the Styles and Help sites
   only, a last line under the links says what their content is under: `footerLicence`,
   "Text CC BY-SA 4.0 · Pictures CC0 · Code Apache-2.0", each licence name a link to its
   legal text: CC BY-SA 4.0 and CC0 to creativecommons.org (external, so a new tab with
   `rel="noopener noreferrer"` and the footer's hint), Apache-2.0 to the site's own
-  `/licenses/LICENSE-APACHE`. Home and the static pages show no licence line. Acceptance:
+  `/licenses/LICENSE`. Home and the static pages show no licence line. Acceptance:
   `the Styles and Help footers end with the licence line, its Creative Commons links in a
 new tab` (`apps/web/tests/site-pages.test.ts`).
 - Acceptance: `the site footer lists the logo, Styles, Help, Licenses, Privacy, About

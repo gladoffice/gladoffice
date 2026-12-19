@@ -125,7 +125,7 @@ shape picture exports as a centred srcRect crop of its box`.
 
 ### Shades and procedural textures (Design, Website & App, Slides)
 
-**Shades** (palette ramps; the idea from uilianks/pxl `shades`, MIT, see NOTICE).
+**Shades** (palette ramps; the idea from uilianks/pxl `shades`, MIT, see NOTICE.md).
 
 - **Maths** (`utils/ramp.ts`, `makeRamp(color, steps)`): 5 to 9 steps (default 7) worked
   out in OKLCH, so the steps are perceptually even. The colour itself is one step, exactly
@@ -153,7 +153,7 @@ shape picture exports as a centred srcRect crop of its box`.
 - **AI:** `makeRamp {color, steps?}` (design catalog, group `format`) adds the ramp and
   answers with its colours in the record (`colors`), darkest first.
 
-**Procedural textures** (the idea from uilianks/loom, MIT, see NOTICE: fields on a torus,
+**Procedural textures** (the idea from uilianks/loom, MIT, see NOTICE.md: fields on a torus,
 so every tile is seamless by construction).
 
 - **Kinds** (10, `textures/index.ts` `TEXTURE_KINDS`): `paper` (paper grain), `fibre`

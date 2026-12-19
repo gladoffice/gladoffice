@@ -232,13 +232,14 @@ Before changing anything, read:
 
 ## Licence and credits
 
-- **GladOffice's code is Apache-2.0** ([LICENSE-APACHE](LICENSE-APACHE)), including the
-  files that come from GenOffice; those we changed say `Modified by GladOffice.` after their
-  SPDX line. [LICENSE](LICENSE) explains what is under which licence,
-  [UPSTREAM.md](UPSTREAM.md) names the upstream baseline, and [NOTICE](NOTICE) carries
-  GladOffice's and GenOffice's attribution (Copyright 2026 Mainfunc, Inc.).
+- **GladOffice's code is Apache-2.0** ([LICENSE](LICENSE)), including the files that come
+  from GenOffice; those we changed say `Modified by GladOffice.` after their SPDX line.
+  [NOTICE.md](NOTICE.md) explains what is under which licence and carries GladOffice's and
+  GenOffice's attribution (Copyright 2026 Mainfunc, Inc.); [UPSTREAM.md](UPSTREAM.md) names
+  the upstream baseline.
 - **Third-party code** keeps its own licences, listed in
-  [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) and on the Licences & credits page,
+  [THIRD-PARTY-NOTICES.txt](https://gladoffice.com/licenses/THIRD-PARTY-NOTICES.txt) (made
+  by each build from what it ships) and on the Licences & credits page,
   <https://gladoffice.com/licenses>. The code is under permissive licences (MIT, BSD,
   Apache-2.0, ISC, zlib and similar), the weak copyleft MPL-2.0 (among others the
   LibreOffice converter, Mediabunny and resvg) and the FDK AAC licence (the AAC encoder);
@@ -251,7 +252,7 @@ Before changing anything, read:
   public-domain or no-restriction sources ([docs/spec/assets-sources.md](docs/spec/assets-sources.md));
   never CC-BY or CC-BY-SA. Fonts keep their own licences (mostly SIL OFL 1.1). Changes to
   copied assets are recorded in [ASSET-MODIFICATIONS.md](ASSET-MODIFICATIONS.md).
-- **Your works are yours.** [LICENSE](LICENSE) adds a permission: documents, slides,
+- **Your works are yours.** [NOTICE.md](NOTICE.md) adds a permission: documents, slides,
   sites, videos and music you make with GladOffice's templates, pictures, icons, music and
   sounds may be used for any purpose, commercial included, without attribution or licence
   notices.

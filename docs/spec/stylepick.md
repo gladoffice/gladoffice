@@ -616,7 +616,7 @@ style?: { id: string; items: Record<StyleItem, string>; version: number; photoCo
     `viewBox?: string` (absent = `'0 0 24 24'`); `strokeWidth` applies to Lucide only. The
     main colour is `currentColor`; the duotone layer is marked `data-accent` and is filled
     with `accent`, or with `color` at 0.2 opacity when `accent` is absent. Phosphor loads as a
-    lazy chunk per weight, never in the initial JavaScript; its MIT notice goes to NOTICE.
+    lazy chunk per weight, never in the initial JavaScript; its MIT notice goes to NOTICE.md.
     A Lucide ↔ Phosphor name map lives in stylepick; an icon without a match keeps its
     current icon.
   - `ChartData` gains `lineWidth?` (px; line, scatter and radar series), `barRadius?`

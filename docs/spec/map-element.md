@@ -10,7 +10,7 @@ place names, an interactive (slippy) map.
 ## 1. Data: the `geo` pack
 
 - **Source.** [Natural Earth](https://www.naturalearthdata.com/) (public domain; its terms
-  of use ask for no attribution, NOTICE and ASSET-MODIFICATIONS.md name it anyway), the
+  of use ask for no attribution, NOTICE.md and ASSET-MODIFICATIONS.md name it anyway), the
   GeoJSON of `nvkelso/natural-earth-vector` (the version is written in the files): countries
   (admin 0, 1:50m), states and provinces (admin 1, 1:10m) and populated places (1:10m,
   simple). OpenStreetMap is never used (ODbL is share-alike), nor map tiles.

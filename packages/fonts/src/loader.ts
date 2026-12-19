@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. Moved from the artboard.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md. Moved from the artboard.
 import { fontFaceRule } from './face-rule'
 import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
 import { fontFileUrl } from './urls'

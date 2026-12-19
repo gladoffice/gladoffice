@@ -55,7 +55,7 @@ describe('third-party licences', () => {
 
   it('the licence list carries the libraries inside the OCR WebAssembly core', () => {
     // dist/ocr/ holds tesseract.js-core's SIMD LSTM build: Tesseract with Leptonica and its
-    // image libraries, built with Emscripten (NOTICE, Text recognition)
+    // image libraries, built with Emscripten (NOTICE.md, Text recognition)
     const text = thirdPartyLicenses({
       inputs: { '../../node_modules/tesseract.js-core/tesseract-core-simd-lstm.js': {} },
     })
@@ -76,7 +76,7 @@ describe('third-party licences', () => {
 
   it('the licence list carries both IronCalc licence texts the spreadsheet WebAssembly needs', () => {
     // gladoffice_xlsx_wasm_bg.wasm ships with every package and holds the modified IronCalc
-    // crates; NOTICE (Spreadsheet formula engine) points to their full licences
+    // crates; NOTICE.md (Spreadsheet formula engine) points to their full licences
     const text = thirdPartyLicenses({ inputs: { 'src/cli.ts': {} } })
     expect(text).toMatch(/^ironcalc@0\.7\.1 and ironcalc_base@0\.7\.1 \(MIT OR Apache-2\.0\)$/m)
     expect(text).toContain('Copyright (c) 2023 EqualTo GmbH, 2023 Nicolás Hatcher')
@@ -108,7 +108,7 @@ describe('third-party licences', () => {
 
   it('the licence list carries the Rust crates inside resvg.wasm', () => {
     // index_bg.wasm (shipped as resvg.wasm) is resvg-js's Rust build; the crate licences are
-    // a reviewed supplement (tools/web-notices/resvg-crates.mjs, NOTICE, resvg)
+    // a reviewed supplement (tools/web-notices/resvg-crates.mjs, NOTICE.md, resvg)
     const text = thirdPartyLicenses({
       inputs: { '../../node_modules/@resvg/resvg-wasm/index.mjs': {} },
     })

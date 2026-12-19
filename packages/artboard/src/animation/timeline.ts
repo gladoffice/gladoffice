@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
 // The timeline of a page (docs/spec/motion.md): the entry the rest of the editor imports.
 // Its parts are timeline-types.ts, timeline-compile.ts, timeline-starts.ts and
