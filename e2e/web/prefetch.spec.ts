@@ -98,8 +98,25 @@ test('a first visit idle 10 s on Home fetches the Docs, PDF and artboard opening
   // pointing at the cards is no activity and fetches nothing
   for (const card of await page.locator('.create-card').all()) await card.hover()
   const wanted = ['docs', 'pdf', 'slides'].flatMap((kind) => home.openingOf(kind))
+  // a file the service worker precached with the shell (sw.js, SHELL) is held already and
+  // the preload skips it; the worker's own fetches never reach the page's request list
+  const held = (files: string[]) =>
+    page.evaluate(
+      async (files) =>
+        (
+          await Promise.all(files.map(async (file) => ((await caches.match(file)) ? file : '')))
+        ).filter(Boolean),
+      files,
+    )
   await expect
-    .poll(() => wanted.filter((file) => !home.requested.includes(file)), { timeout: 45_000 })
+    .poll(
+      async () => {
+        const missing = wanted.filter((file) => !home.requested.includes(file))
+        const cached = await held(missing)
+        return missing.filter((file) => !cached.includes(file))
+      },
+      { timeout: 45_000 },
+    )
     .toEqual([])
   // not before 10 s after the page loaded
   const { load, started } = await timings(page)
