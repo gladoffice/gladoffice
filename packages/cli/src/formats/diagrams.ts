@@ -107,6 +107,9 @@ export class DiagramBrowser {
         if (reply.method === 'Fetch.requestPaused') this.answer(reply.params ?? {})
       }
     })
+    // a browser that dies resets its pipes (ECONNRESET): without a listener Node throws that
+    // and the whole command crashes; the exit below answers every pending call instead
+    for (const pipe of [child.stdio[3], child.stdio[4]]) pipe?.on('error', () => {})
     child.once('exit', () => {
       for (const resolve of this.pending.values())
         resolve({ error: { message: 'the browser quit' } })
@@ -152,6 +155,10 @@ export class DiagramBrowser {
         // nothing to fetch: every request goes to a port nobody listens on
         '--proxy-server=127.0.0.1:9',
         '--proxy-bypass-list=<-loopback>',
+        // a machine without a GPU (a CI runner, a server) has WebGL only through SwiftShader,
+        // which Chrome no longer falls back to by itself: without it every 3D model stays its
+        // stand-in (docs/spec/video.md, 12, Outside agents). The page reaches no network.
+        '--enable-unsafe-swiftshader',
         // Chrome refuses its sandbox to root (containers, CI)
         ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []),
         'about:blank',
@@ -183,6 +190,8 @@ export class DiagramBrowser {
   private send(method: string, params: object = {}, session = false): Promise<CdpReply> {
     const id = ++this.next
     return new Promise((resolve) => {
+      if (this.child.exitCode !== null || this.child.signalCode !== null)
+        return resolve({ error: { message: 'the browser quit' } })
       this.pending.set(id, resolve)
       ;(this.child.stdio[3] as Writable).write(
         `${JSON.stringify({ id, method, params, ...(session ? { sessionId: this.sessionId } : {}) })}\0`,

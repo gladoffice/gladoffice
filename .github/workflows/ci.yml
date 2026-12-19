@@ -276,6 +276,14 @@ jobs:
           packs: all
           browsers: chromium
 
+      # Ubuntu 24.04's AppArmor lets no program without a profile sandbox itself in a user
+      # namespace, and Playwright's Chromium has none: started by the CLI (render-at-time.test.ts),
+      # which keeps Chrome's sandbox, it aborted with "No usable sandbox!" (Chromium's
+      # docs/security/apparmor-userns-restrictions.md); Playwright's own launches pass
+      # --no-sandbox instead
+      - name: Let Chromium sandbox itself
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       # pptx-engine's OOXML schema gate validates saved decks with xmllint
       # (tools/ooxml-validate); the runner image is not guaranteed to have it.
       - name: Install xmllint

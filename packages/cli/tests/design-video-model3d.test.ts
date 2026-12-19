@@ -109,7 +109,8 @@ describe('gladoffice design: 3D clips for outside agents', () => {
           const i = (y * png.width + x) * 4
           colours.add(png.data.subarray(i, i + 3).join())
         }
-      expect(colours.size).toBeGreaterThan(40)
+      // the result's warnings say why when the model is a stand-in
+      expect(colours.size, out.stdout).toBeGreaterThan(40)
     },
     180_000,
   )
