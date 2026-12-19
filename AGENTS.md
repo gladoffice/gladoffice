@@ -69,7 +69,7 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   editor and the vector editor) is Apache-2.0, like the rest of GladOffice. Templates
   (`packages/templates`) stay MIT; pictures and music scores stay CC0-1.0. Third-party code
   keeps its own licence. Record copied assets in `ASSET-MODIFICATIONS.md` and attribution in
-  `NOTICE`.
+  `NOTICE.md`.
 - **English** in code, comments, commit messages and tracked `.md` files
   (`bun run check:english-comments`). Chat with the user in their language.
 
@@ -190,7 +190,7 @@ Owner-approved, 2026-11-15 (from the architecture refactor):
   unreleased code, merged into GladOffice for good; the vector editor is the base of the Beta
   one) never appear in the UI or in public notices, and the repository does not spell them;
   the guard tests build them from parts (`apps/web/tests/site-pages.test.ts`). GenOffice and Genspark appear only as attribution: on the
-  Licences & credits page (`/licenses`), in NOTICE and in README (owner decision, 2026-10-25); GenOffice may also appear as a compared product in the research tables under `docs/research/alternatives/` (owner decision, 2026-11-24).
+  Licences & credits page (`/licenses`), in NOTICE.md and in README (owner decision, 2026-10-25); GenOffice may also appear as a compared product in the research tables under `docs/research/alternatives/` (owner decision, 2026-11-24).
 
 ## Repository map
 
