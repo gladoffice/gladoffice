@@ -2411,8 +2411,9 @@ missing fails`, `apps/web/tests/build-inputs.test.ts`). A missing JS module of a
     one-paragraph summary, then links to About and Privacy in each page language, the
     formats each editor opens and writes (as `apps/web/src/file-kind.ts` lists them),
     `agents.md`, the `.glad` schema, how in-app AI works with the user's own key, the
-    command line and MCP server (coming: the npm package is not published yet), and the
-    licences. Served as `text/plain; charset=utf-8`.
+    command line and MCP server (the `gladoffice` npm package), the Help site in every
+    language and the docs site, and the licences. Served as `text/plain; charset=utf-8`.
+    **`llms-full.txt`** is made by the build from it: `llms.txt`, then `agents.md` in full.
   - **`agents.md`** (`apps/web/public/agents.md`, `text/markdown; charset=utf-8`): a
     guide for an AI that writes a `.glad` file for a user to open: the package (a ZIP with
     a stored `mimetype` first and `document.json`, editors/design.md › The .glad file), the document, page and

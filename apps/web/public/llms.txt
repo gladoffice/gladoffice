@@ -5,9 +5,10 @@
 Key facts:
 
 - Free, with no sign-up. Files never go to a GladOffice server; the site is a static web app (a PWA that can be installed and opened from the operating system's file manager).
-- Over 7,600 templates (presentations, websites, mobile apps, posters, social posts, documents and more).
+- About 12,300 templates (presentations, websites, mobile apps, posters, social posts, documents and more).
 - The interface is in 21 languages: English, French, Simplified Chinese, Traditional Chinese, German, Spanish, Japanese, Korean, Portuguese, Italian, Russian, Arabic, Hindi, Indonesian, Vietnamese, Thai, Dutch, Polish, Czech, Malay and Hebrew. It switches live, with no reload.
-- Licence: open source, Apache-2.0 (GladOffice's code, including the code from other projects); templates MIT; pictures and music scores CC0-1.0; website-only text CC BY-SA 4.0; prompts to copy CC0-1.0. The source repository is not public yet.
+- Licence: open source, Apache-2.0 (GladOffice's code, including the code from other projects); templates MIT; pictures and music scores CC0-1.0; website-only text CC BY-SA 4.0; prompts to copy CC0-1.0. The source code is public at github.com/gladoffice/gladoffice.
+- Release: 1.0.0-alpha.0, a pre-alpha (December 2026).
 
 ## Pages
 
@@ -21,7 +22,21 @@ Key facts:
 ## Styles
 
 - [GladOffice styles](https://gladoffice.com/styles/): a page for each of more than 1,100 visual styles (woodcut, ink wash, Bauhaus, vaporwave and many more), each with its colours in light and dark, its two fonts, sample pictures, a live website made in the style, a ready prompt that tells an AI how to design in it, similar styles, and every GladOffice template made in it, each opening in the app. Filter by family, era, region, use, complexity and mood.
-- In other languages: [French](https://gladoffice.com/fr/styles/), [Simplified Chinese](https://gladoffice.com/zh/styles/), [Traditional Chinese](https://gladoffice.com/zh-TW/styles/), [German](https://gladoffice.com/de/styles/), [Spanish](https://gladoffice.com/es/styles/), [Japanese](https://gladoffice.com/ja/styles/), [Korean](https://gladoffice.com/ko/styles/), [Portuguese](https://gladoffice.com/pt/styles/), [Italian](https://gladoffice.com/it/styles/)
+- In other languages: [French](https://gladoffice.com/fr/styles/), [Simplified Chinese](https://gladoffice.com/zh/styles/), [Traditional Chinese](https://gladoffice.com/zh-TW/styles/), [German](https://gladoffice.com/de/styles/), [Spanish](https://gladoffice.com/es/styles/), [Japanese](https://gladoffice.com/ja/styles/), [Korean](https://gladoffice.com/ko/styles/), [Portuguese](https://gladoffice.com/pt/styles/), [Italian](https://gladoffice.com/it/styles/), [Russian](https://gladoffice.com/ru/styles/), [Arabic](https://gladoffice.com/ar/styles/), [Hindi](https://gladoffice.com/hi/styles/), [Indonesian](https://gladoffice.com/id/styles/), [Vietnamese](https://gladoffice.com/vi/styles/), [Thai](https://gladoffice.com/th/styles/), [Dutch](https://gladoffice.com/nl/styles/), [Polish](https://gladoffice.com/pl/styles/), [Czech](https://gladoffice.com/cs/styles/), [Malay](https://gladoffice.com/ms/styles/), [Hebrew](https://gladoffice.com/he/styles/)
+
+## Help
+
+- [GladOffice help](https://gladoffice.com/help): what each app does, what every common file format is and how to open it, and how to convert between formats in the browser, with no upload
+- [Apps](https://gladoffice.com/help/apps), [Getting started](https://gladoffice.com/help/getting-started), [File formats](https://gladoffice.com/help/formats), [Conversions](https://gladoffice.com/help/conversions), [Word, Excel and PowerPoint files](https://gladoffice.com/help/office-files), [AI](https://gladoffice.com/help/ai), [Keyboard shortcuts](https://gladoffice.com/help/shortcuts), [Privacy](https://gladoffice.com/help/privacy), [Troubleshooting](https://gladoffice.com/help/troubleshooting)
+- In other languages: [French](https://gladoffice.com/fr/help), [Simplified Chinese](https://gladoffice.com/zh/help), [Traditional Chinese](https://gladoffice.com/zh-TW/help), [German](https://gladoffice.com/de/help), [Spanish](https://gladoffice.com/es/help), [Japanese](https://gladoffice.com/ja/help), [Korean](https://gladoffice.com/ko/help), [Portuguese](https://gladoffice.com/pt/help), [Italian](https://gladoffice.com/it/help), [Russian](https://gladoffice.com/ru/help), [Arabic](https://gladoffice.com/ar/help), [Hindi](https://gladoffice.com/hi/help), [Indonesian](https://gladoffice.com/id/help), [Vietnamese](https://gladoffice.com/vi/help), [Thai](https://gladoffice.com/th/help), [Dutch](https://gladoffice.com/nl/help), [Polish](https://gladoffice.com/pl/help), [Czech](https://gladoffice.com/cs/help), [Malay](https://gladoffice.com/ms/help), [Hebrew](https://gladoffice.com/he/help)
+
+## Developer docs
+
+- [GladOffice developer docs](https://gladoffice.com/docs) (English)
+- [Command line](https://gladoffice.com/docs/cli) and [MCP server](https://gladoffice.com/docs/mcp): every command and tool of the `gladoffice` npm package
+- [AI operations](https://gladoffice.com/docs/ai-operations): the operations an agent applies to each kind of file ([documents](https://gladoffice.com/docs/ai-operations/docs), [spreadsheets](https://gladoffice.com/docs/ai-operations/sheets), [slides](https://gladoffice.com/docs/ai-operations/slides), [designs](https://gladoffice.com/docs/ai-operations/design), [PDF](https://gladoffice.com/docs/ai-operations/pdf), [pictures](https://gladoffice.com/docs/ai-operations/image), [SVG](https://gladoffice.com/docs/ai-operations/svg), [music](https://gladoffice.com/docs/ai-operations/music), [audio](https://gladoffice.com/docs/ai-operations/audio), [text](https://gladoffice.com/docs/ai-operations/text))
+- [AI guide](https://gladoffice.com/docs/ai-guide): how an agent should [design](https://gladoffice.com/docs/ai-guide/design) and [check](https://gladoffice.com/docs/ai-guide/check) its work
+- [File formats](https://gladoffice.com/docs/file-formats): [.glad](https://gladoffice.com/docs/file-formats/glad), [.gladdoc](https://gladoffice.com/docs/file-formats/gladdoc), [.gladsheet](https://gladoffice.com/docs/file-formats/gladsheet), [.gladmusic](https://gladoffice.com/docs/file-formats/gladmusic); [versioning](https://gladoffice.com/docs/versioning), [samples](https://gladoffice.com/docs/samples), [changelog](https://gladoffice.com/docs/changelog)
 
 ## Formats
 
@@ -38,10 +53,11 @@ Key facts:
 - [.glad JSON Schema](https://gladoffice.com/schema/glad.json): JSON Schema 2020-12 of the JSON files of a `.glad` package (a ZIP: `document.json` at the root, each `pages/<name>.json` at `#/$defs/page`; [agents.md](https://gladoffice.com/agents.md) says how to write one), generated from the app's own file reader; [version 6.0, pinned](https://gladoffice.com/schema/glad-6.0.json)
 - Word, Excel and PowerPoint: write standard .docx, .xlsx or .pptx files; GladOffice opens them as they are.
 - In-app AI: hidden until the user adds their own provider key (Anthropic, OpenAI, Google Gemini, or any OpenAI-compatible endpoint). Requests then go straight from the browser to that provider, only when the user sends a message. AI edits go through the same undoable operations as the user's own edits.
-- Command line and MCP server (coming): the `gladoffice` npm package will read, create and edit Word, Excel, PowerPoint, PDF and `.glad` files from the command line and serve the same commands as a Model Context Protocol server for coding agents. It is not published yet.
+- Command line and MCP server: the `gladoffice` npm package (`npx gladoffice`, Node.js 22.12 or later) reads, creates and edits Word, Excel, PowerPoint, PDF and `.glad` files from the command line and serves the same commands as a Model Context Protocol server for coding agents ([command line](https://gladoffice.com/docs/cli), [MCP server](https://gladoffice.com/docs/mcp)).
 
 ## Optional
 
 - [Licence](https://gladoffice.com/licenses/LICENSE)
 - [Third-party notices](https://gladoffice.com/licenses/THIRD-PARTY-NOTICES.txt)
 - [Sitemap](https://gladoffice.com/sitemap.xml)
+- [llms-full.txt](https://gladoffice.com/llms-full.txt): this file followed by agents.md in full

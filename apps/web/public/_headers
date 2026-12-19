@@ -67,6 +67,8 @@
 # Site metadata for search engines and AI agents (docs/spec/architecture.md, Site metadata)
 /llms.txt
   Content-Type: text/plain; charset=utf-8
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
 /agents.md
   Content-Type: text/markdown; charset=utf-8
 /schema/*

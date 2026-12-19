@@ -5,6 +5,8 @@
  * `.gladsheet` and `.gladaudio`, all made at build time from the code they describe. `llms.txt` and `agents.md`
  * are plain files in `public/`.
  */
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 // relative: the config bundle externalizes workspace packages, and Node cannot load their .ts
 import { LANGS } from '../../../packages/i18n/src/index'
@@ -179,6 +181,9 @@ export function siteMetaFiles(siteUrl: string): Record<string, string> {
     // an index: the app's sitemap, and the style, Help and docs sites' (tools/sitemap-index.mjs)
     'sitemap.xml': sitemapIndexXml(siteUrl, ['sitemap-app.xml']),
     'sitemap-app.xml': sitemapXml(siteUrl),
+    // llms.txt, then agents.md, in one file for agents that read one (the build and the
+    // tests run in apps/web)
+    'llms-full.txt': `${readFileSync(resolve('public/llms.txt'), 'utf8')}\n---\n\n${readFileSync(resolve('public/agents.md'), 'utf8')}`,
     ...Object.fromEntries(
       GLAD_SCHEMA_FILES.map((file) => [
         file,
@@ -226,7 +231,11 @@ export function siteMeta(options: { siteUrl: string }): Plugin {
         if (text === undefined) return next()
         response.setHeader(
           'Content-Type',
-          pathname.endsWith('.xml') ? 'application/xml; charset=utf-8' : 'application/schema+json',
+          pathname.endsWith('.xml')
+            ? 'application/xml; charset=utf-8'
+            : pathname.endsWith('.txt')
+              ? 'text/plain; charset=utf-8'
+              : 'application/schema+json',
         )
         response.end(text)
       })

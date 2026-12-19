@@ -162,8 +162,35 @@ describe('sitemap', () => {
   })
 })
 
+/** the Help sections and docs pages llms.txt links (the sites' sitemaps, 2026-12-19) */
+const HELP_SECTIONS = [
+  'apps',
+  'getting-started',
+  'formats',
+  'conversions',
+  'office-files',
+  'ai',
+].concat(['shortcuts', 'privacy', 'troubleshooting'])
+const DOCS_PAGES = ['cli', 'mcp', 'ai-guide', 'ai-guide/design', 'ai-guide/check', 'versioning']
+  .concat(['samples', 'changelog', 'ai-operations', 'file-formats'])
+  .concat(
+    ['docs', 'sheets', 'slides', 'design', 'pdf', 'image', 'svg', 'music', 'audio', 'text'].map(
+      (k) => `ai-operations/${k}`,
+    ),
+  )
+  .concat(['glad', 'gladdoc', 'gladsheet', 'gladmusic'].map((f) => `file-formats/${f}`))
+
 describe('llms.txt', () => {
   const text = readFileSync(resolve('public/llms.txt'), 'utf8')
+  it('llms-full.txt is llms.txt followed by agents.md, served as text', () => {
+    const full = siteMetaFiles(SITE)['llms-full.txt']!
+    expect(full.startsWith(text)).toBe(true)
+    expect(full.endsWith(readFileSync(resolve('public/agents.md'), 'utf8'))).toBe(true)
+    const rules = parseStaticHeaders(readFileSync(resolve('public/_headers'), 'utf8'))
+    expect(headersForPath(rules, '/llms-full.txt')['Content-Type']).toBe(
+      'text/plain; charset=utf-8',
+    )
+  })
   it('llms.txt has a title, a summary and links only to pages the site has', () => {
     expect(text.startsWith('# GladOffice\n\n> ')).toBe(true)
     const own = new Set([
@@ -175,9 +202,13 @@ describe('llms.txt', () => {
       'licenses/LICENSE',
       'licenses/THIRD-PARTY-NOTICES.txt',
       // the style site, deployed beside the app, the language first (docs/spec/styles-site.md)
-      ...['', 'fr/', 'zh/', 'zh-TW/', 'de/', 'es/', 'ja/', 'ko/', 'pt/', 'it/'].map(
-        (lang) => `${lang}styles/`,
-      ),
+      ...LANGS.map((lang) => `${lang === 'en' ? '' : `${lang}/`}styles/`),
+      // the Help site in every language and the English docs site, deployed beside the app
+      // (docs/spec/help-site.md, docs/spec/docs-site.md); their own sitemaps list every page
+      ...LANGS.map((lang) => `${lang === 'en' ? '' : `${lang}/`}help`),
+      ...HELP_SECTIONS.map((page) => `help/${page}`),
+      'docs',
+      ...DOCS_PAGES.map((page) => `docs/${page}`),
     ])
     const links = [...text.matchAll(/\]\((https?:[^)]+)\)/g)].map((m) => m[1]!)
     expect(links.length).toBeGreaterThan(8)
