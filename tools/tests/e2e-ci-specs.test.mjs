@@ -359,7 +359,7 @@ test('the picture-site mode serves every picture site up to the one new pictures
     )
 })
 
-test('every shared web build carries the content site, and a server the tests wait for fails the step when it never answers', () => {
+test('every shared web build carries the content site and the CLI build inputs, and a server the tests wait for fails the step when it never answers', () => {
   // the preview refuses to start without dist-usercontent/_headers (apps/web/config/usercontent-site.ts)
   for (const [name, artifact] of [
     ['web.yml', 'web-dist'],
@@ -367,7 +367,18 @@ test('every shared web build carries the content site, and a server the tests wa
   ]) {
     const upload = workflow(name).split(`name: ${artifact}\n          path: |`)[1]
     assert.ok(upload, `${name} uploads ${artifact}`)
-    assert.match(upload.split('include-hidden-files')[0], /^\s+dist-usercontent$/m, name)
+    const paths = upload.split('include-hidden-files')[0]
+    assert.match(paths, /^\s+dist-usercontent$/m, name)
+    // the specs that run the real CLI build its bundle from these (packages/cli/build.mjs)
+    for (const input of [
+      'packages/fonts/hosted/**/*.json',
+      'packages/xlsx-wasm/generated',
+      'packages/trace-wasm/generated',
+    ])
+      assert.ok(
+        paths.split('\n').some((line) => line.trim() === input),
+        `${name}: ${input}`,
+      )
   }
   for (const name of readdirSync(new URL('.github/workflows/', repo))) {
     const text = workflow(name)

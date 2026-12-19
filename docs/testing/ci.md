@@ -77,14 +77,15 @@ can:
   snapshot).
 - `web.yml` › `build`: one sparse `build:web` (`GLADOFFICE_SPARSE_BUILD=1`, the hosted fonts
   only) and `check-web-build`, uploaded with the content site (`dist-usercontent/`, which the
-  preview needs to start) and the sheets fixtures for the shards; `web-dist-full` below holds
-  the same folders.
+  preview needs to start), the sheets fixtures, the hosted-font lists and the generated WASM
+  for the shards (the specs that run the real CLI build its bundle from the checkout, and the
+  shards fetch no packs and build no WASM); `web-dist-full` below holds the same folders.
 - `web.yml` › `e2e`: the `push` set (`e2e/web/ci-specs.ts`) on Chromium in sixteen shards
   against that build, served by `vite preview` on 4174. Every job waits for the servers it
   starts with `tools/ci/wait-for-url.sh`, which fails the step with the server's log when one
   never answers, so no test runs against nothing (`tools/tests/e2e-ci-specs.test.mjs`: `every
-shared web build carries the content site, and a server the tests wait for fails the step
-when it never answers`); `report` merges the shards into one
+shared web build carries the content site and the CLI build inputs, and a server the tests
+wait for fails the step when it never answers`); `report` merges the shards into one
   HTML and one JSON report (artifact `playwright-report-chromium`).
 
 ### Push tier budget
