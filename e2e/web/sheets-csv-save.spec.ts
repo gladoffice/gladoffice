@@ -94,6 +94,9 @@ test('CSV Save can switch to xlsx and remember keeping CSV', async ({ page }, in
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Values.csv')
   await closeActive(page)
   await page.locator('#close-dialog').getByRole('button', { name: 'Discard' }).click()
+  // the tab closes a moment after Discard: opening before then took its editor's File › Open
+  // in a panel that went away and waited out the test (GitHub's runner)
+  await expect(page.locator('.tab')).toHaveCount(0)
   const csv = await openText(page, info, 'csv')
   await editA1(page, csv, '=1+2')
   await fileMenuItem(page, /^Save(?! As)/)
