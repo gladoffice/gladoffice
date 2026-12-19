@@ -84,8 +84,7 @@ export const GROUP_NAMES = GROUPS
 export const OPTIONAL_GROUPS = GROUPS.filter((group) => isOptional(FOLDERS[group]))
 
 /**
- * The groups `fetch --only <group>` names: every group without it. CI's per-push build
- * fetches the fonts alone (docs/spec/quality.md, CI).
+ * The groups `fetch --only <group>` names: every group without it.
  */
 export function groupsOption(only) {
   if (!only) return GROUPS

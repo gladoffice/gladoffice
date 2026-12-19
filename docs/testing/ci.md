@@ -75,10 +75,11 @@ can:
   run there and fail when the public API differs from `packages/cli/api/`; the classifier
   `node tools/api-diff.mjs` runs from `test:affected` (docs/spec/agent-connector.md, Contract
   snapshot).
-- `web.yml` › `build`: one sparse `build:web` (`GLADOFFICE_SPARSE_BUILD=1`, the hosted fonts
-  only) and `check-web-build`, uploaded with the content site (`dist-usercontent/`, which the
-  preview needs to start) and the sheets fixtures for the shards; `web-dist-full` below holds
-  the same folders.
+- `web.yml` › `build`: one sparse `build:web` (`GLADOFFICE_SPARSE_BUILD=1`; of the packs only
+  the hosted fonts and the model and SVG asset libraries, which the 3D model and fly-through
+  layer specs draw) and `check-web-build`, uploaded with the content site
+  (`dist-usercontent/`, which the preview needs to start), the sheets fixtures and the model
+  library's files for the shards; `web-dist-full` below holds the same folders.
 - `web.yml` › `e2e`: the `push` set (`e2e/web/ci-specs.ts`) on Chromium in sixteen shards
   against that build, served by `vite preview` on 4174. Every job waits for the servers it
   starts with `tools/ci/wait-for-url.sh`, which fails the step with the server's log when one
@@ -531,16 +532,16 @@ electron:addon`, never on install. The root package's own `postinstall` (zh-TW
 
 ## Caches
 
-| Cache                                                                            | Key                                                                                              | Where                               |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------- |
-| Bun packages (`~/.bun/install/cache`)                                            | system + `bun.lock`                                                                              | `.github/actions/web-setup`         |
-| packs, all (5.8 GB) or fonts (0.4 GB)                                            | `packs.json`, one entry for every system                                                         | `.github/actions/web-setup`         |
-| Playwright browsers                                                              | system + Playwright version + browsers                                                           | `.github/actions/web-setup`         |
-| generated WASM (`packages/xlsx-wasm/generated`, `packages/trace-wasm/generated`) | system + the spreadsheet engine's and the image tracer's Rust sources and build scripts          | `.github/actions/wasm`              |
-| `wasm-bindgen` 0.2.114 binary                                                    | system + version                                                                                 | `.github/actions/wasm`              |
-| cargo registry and targets (rust-cache)                                          | one shared entry per system and lockfiles, saved from `main` by `ci.yml` › `test` and `os-build` | `.github/actions/wasm`              |
-| ESLint (`node_modules/.cache/eslint`)                                            | `bun.lock` + eslint config + commit (newest restores)                                            | `ci.yml` › `checks`                 |
-| visual-diff baselines                                                            | run id (newest restores)                                                                         | `release-suite.yml` › `visual-diff` |
+| Cache                                                                             | Key                                                                                              | Where                               |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| Bun packages (`~/.bun/install/cache`)                                             | system + `bun.lock`                                                                              | `.github/actions/web-setup`         |
+| packs, all (5.8 GB) or named groups (fonts 0.4 GB; models and SVG library 0.2 GB) | `packs.json`, one entry for every system                                                         | `.github/actions/web-setup`         |
+| Playwright browsers                                                               | system + Playwright version + browsers                                                           | `.github/actions/web-setup`         |
+| generated WASM (`packages/xlsx-wasm/generated`, `packages/trace-wasm/generated`)  | system + the spreadsheet engine's and the image tracer's Rust sources and build scripts          | `.github/actions/wasm`              |
+| `wasm-bindgen` 0.2.114 binary                                                     | system + version                                                                                 | `.github/actions/wasm`              |
+| cargo registry and targets (rust-cache)                                           | one shared entry per system and lockfiles, saved from `main` by `ci.yml` › `test` and `os-build` | `.github/actions/wasm`              |
+| ESLint (`node_modules/.cache/eslint`)                                             | `bun.lock` + eslint config + commit (newest restores)                                            | `ci.yml` › `checks`                 |
+| visual-diff baselines                                                             | run id (newest restores)                                                                         | `release-suite.yml` › `visual-diff` |
 
 A job whose WASM cache hits compiles no Rust for it; on a miss each job that needs the WASM
 builds it once (a few minutes) and the next run hits. The packs take about 6.2 GB of the

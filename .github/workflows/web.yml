@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 # The push tier's web build and browser round trips (docs/testing/ci.md), on every push to
-# main and every pull request: one sparse build without the template pictures (the fonts
-# only from the packs) and its bundle check, then Chromium E2E in sixteen shards against
-# that build and one merged HTML report. The specs that need the pictures, other servers or
-# local baselines, and the slow ones, are left out (e2e/web/ci-specs.ts, set `push`); the
-# release suites (full.yml, release-lite.yml) run them, on three browsers and three systems. Checks and unit tests
-# run in ci.yml.
+# main and every pull request: one sparse build without the template pictures (from the
+# packs only the fonts and the model and SVG asset libraries) and its bundle check, then
+# Chromium E2E in sixteen shards against that build and one merged HTML report. The specs
+# that need the pictures, other servers or local baselines, and the slow ones, are left out
+# (e2e/web/ci-specs.ts, set `push`); the release suites (full.yml, release-lite.yml) run them,
+# on three browsers and three systems. Checks and unit tests run in ci.yml.
 name: Browser build and round trips
 on:
   pull_request:
@@ -28,11 +28,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup with the hosted fonts
+      # the model and SVG asset libraries (0.2 GB): the 3D models and fly-through layers the
+      # shards draw, which would 404 and fail their specs, not the build
+      - name: Setup with the hosted fonts and the model and SVG asset libraries
         uses: ./.github/actions/web-setup
         with:
           build: 'true'
-          packs: fonts
+          packs: fonts+models+svg-library
       # the only sparse build in CI (docs/spec/architecture.md, Sparse worktrees); marked
       # sparse, so no deploy step takes it
       - name: Build static distribution without the template pictures
@@ -42,7 +44,8 @@ jobs:
       - name: Enforce browser-only graph and initial JS budget
         run: node tools/check-web-build.mjs
       # the specs import the font code, which reads the hosted-font list from the fonts pack,
-      # and font-site.spec.ts reads a family's faces: the shards fetch no packs
+      # font-site.spec.ts reads a family's faces and web-present.spec.ts inserts a library GLB:
+      # the shards fetch no packs
       - name: Keep the build for the shards
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -52,6 +55,7 @@ jobs:
             dist-usercontent
             apps/sheets/fixtures/generated
             packages/fonts/hosted/**/*.json
+            packages/model-library/files
           include-hidden-files: true
           # mostly WebP, WOFF2 and minified code
           compression-level: 1
