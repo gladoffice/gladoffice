@@ -265,13 +265,15 @@ jobs:
           else
             echo "GLADOFFICE_PARITY_NO_BASE=1" >> "$GITHUB_ENV"
           fi
-      # the shard that compiles the most Rust keeps the shared cargo cache
+      # the shard that compiles the most Rust keeps the shared cargo cache; Chromium for the
+      # unit tests that measure in a real page (website-qa, native-blend)
       - name: Setup with every pack
         uses: ./.github/actions/web-setup
         with:
           build: 'true'
           save-cargo: ${{ matrix.shard == 1 && 'true' || 'false' }}
           packs: all
+          browsers: chromium
 
       # pptx-engine's OOXML schema gate validates saved decks with xmllint
       # (tools/ooxml-validate); the runner image is not guaranteed to have it.
