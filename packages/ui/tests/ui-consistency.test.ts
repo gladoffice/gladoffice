@@ -100,10 +100,14 @@ it('the UI fonts ship with the app: Inter and JetBrains Mono before the system s
   expect(read('../../../apps/web/src/editor-fonts.css')).toContain(
     "@import '@gladoffice/ui/fonts/ui.css';",
   )
-  for (const site of ['styles/site.css', 'help/styles/help.css', 'docs/styles/docs.css'])
+  for (const site of ['styles/site.css', 'docs/styles/docs.css'])
     expect(read(`../../../apps/styles-site/src/${site}`)).toContain(
       "@import '@gladoffice/ui/tokens.css';\n@import '@gladoffice/ui/fonts/ui.css';",
     )
+  // the Help site's stylesheet is at its allow-listed size: its layout loads the faces
+  expect(read('../../../apps/styles-site/src/help/layouts/HelpPage.astro')).toContain(
+    "import '@gladoffice/ui/fonts/ui.css'",
+  )
   const faces = [...read('../src/fonts/ui.css').matchAll(/@font-face \{([^}]*)\}/g)].map(
     ([, body]) => body!,
   )
