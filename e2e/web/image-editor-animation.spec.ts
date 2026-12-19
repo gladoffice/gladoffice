@@ -119,7 +119,9 @@ test('Play shows the frames in turn and Pause stops', async ({ page }) => {
   await command(root, 'pause').click()
   await expect(command(root, 'play')).toBeVisible()
   await expect(root.locator('.pe-frame-thumb[aria-current="true"]')).toHaveCount(0)
-  // it shows the current frame again and stays there
+  // it shows the current frame again (drawn on the next animation frame, which on a slow
+  // machine comes after the button changed) and stays there
+  await expect.poll(() => colourAt(canvas)).toEqual(BLUE)
   const still = await sequence(canvas, 700)
   expect(still).toEqual([BLUE.join(',')])
 })

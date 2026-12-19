@@ -159,7 +159,14 @@ test('selected words take their own colour and size and undo brings the text bac
     getSelection()!.setBaseAndExtent(first, 4, last, last.data.length)
   })
   const options = root.locator('[data-pe-options]')
-  await pickColor(options.locator('[data-pe-text-color]'), '#ff0000')
+  // the colour as pickColor picks it, but the well is left as a user leaves it: the box takes
+  // the focus back on the next frame, and a blur of the well before that commits the text
+  const well = options.locator('[data-pe-text-color]')
+  await well.click()
+  await well.locator('xpath=..').locator('.gcp-more').click()
+  await well.locator('xpath=..').locator('.gcp-hex').fill('#ff0000')
+  await well.click()
+  await expect(text).toBeFocused()
   const size = options.locator('[data-pe-font-size]')
   await size.fill('96')
   await size.press('Enter')
