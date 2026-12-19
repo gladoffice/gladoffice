@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # GladOffice connector, Alpha install by command (docs/spec/agent-connector.md#alpha-scope):
 #   irm https://gladoffice.com/connector.ps1 | iex
-# Checks for Node.js 22.12 or newer, then runs `npx -y 'gladoffice@<=<version>' setup`, which
+# Checks for Node.js 22.12 or newer, then runs `npx -y 'gladoffice@0.0.0 - <version>' setup`, which
 # connects this computer's browsers and coding agents to GladOffice. To remove it again:
 #   & ([scriptblock]::Create((irm https://gladoffice.com/connector.ps1))) --remove
 
@@ -32,8 +32,10 @@ function Install-GladOfficeConnector([string[]] $SetupArgs) {
   }
   if (-not (Get-Command npx -ErrorAction SilentlyContinue)) { Show-NoNode "npx was not found beside Node.js $version."; return }
   Write-Host "Setting up the GladOffice connector (up to $GladOfficeVersion) with Node.js $version"
-  # the newest npm release up to the site's version: the site may deploy before npm has it
-  & npx -y "gladoffice@<=$GladOfficeVersion" setup @SetupArgs
+  # the newest npm release up to the site's version: the site may deploy before npm has it.
+  # The hyphen range, not <=: when npx is npx.cmd, cmd.exe would read a bare < as a
+  # redirection; an argument with spaces reaches it quoted.
+  & npx -y "gladoffice@0.0.0 - $GladOfficeVersion" setup @SetupArgs
 }
 
 Install-GladOfficeConnector $args

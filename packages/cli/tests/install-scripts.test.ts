@@ -12,6 +12,12 @@ const DIR = resolve(__dirname, '..', 'connector')
 const VERSION = JSON.parse(readFileSync(resolve(__dirname, '..', 'package.json'), 'utf8')).version
 const SH = join(DIR, 'install.sh')
 const PS1 = join(DIR, 'install.ps1')
+// one argument: the range's spaces must not split it
+const RANGE = `gladoffice@0.0.0 - ${VERSION}`
+
+/** The fake npx's arguments, one per line. */
+const npxArgs = (log: string) =>
+  existsSync(log) ? readFileSync(log, 'utf8').trim().split(/\r?\n/) : null
 
 /** Runs install.sh as `curl | bash` does (the script on stdin) with fake node and npx. */
 function runSh(node: string | null, args: string[] = []) {
@@ -21,7 +27,7 @@ function runSh(node: string | null, args: string[] = []) {
   if (node !== null) {
     writeFileSync(join(bin, 'node'), `#!/bin/sh\necho ${node}\n`)
     chmodSync(join(bin, 'node'), 0o755)
-    writeFileSync(join(bin, 'npx'), `#!/bin/sh\necho "$@" > ${JSON.stringify(log)}\n`)
+    writeFileSync(join(bin, 'npx'), `#!/bin/sh\nprintf '%s\\n' "$@" > ${JSON.stringify(log)}\n`)
     chmodSync(join(bin, 'npx'), 0o755)
   }
   const r = spawnSync('bash', ['-s', '--', ...args], {
@@ -29,15 +35,15 @@ function runSh(node: string | null, args: string[] = []) {
     encoding: 'utf8',
     env: { PATH: `${bin}:/usr/bin:/bin`, HOME: bin },
   })
-  return { ...r, npx: existsSync(log) ? readFileSync(log, 'utf8').trim() : null }
+  return { ...r, npx: npxArgs(log) }
 }
 
 describe.runIf(process.platform !== 'win32')('install.sh', () => {
   it('install.sh runs npx setup for the package version or older when Node is new enough', () => {
     const r = runSh('22.12.0')
     expect(r.status, r.stderr).toBe(0)
-    expect(r.npx).toBe(`-y gladoffice@<=${VERSION} setup`)
-    expect(runSh('24.1.0', ['--remove']).npx).toBe(`-y gladoffice@<=${VERSION} setup --remove`)
+    expect(r.npx).toEqual(['-y', RANGE, 'setup'])
+    expect(runSh('24.1.0', ['--remove']).npx).toEqual(['-y', RANGE, 'setup', '--remove'])
   })
 
   it('install.sh stops with how to install Node when Node is missing or too old', () => {
@@ -72,7 +78,7 @@ function runPs1(shell: string, node: string | null, args: string[] = []) {
   const log = join(bin, 'npx.log')
   if (node !== null) {
     writeFileSync(join(bin, 'node.ps1'), `Write-Output '${node}'\n`)
-    writeFileSync(join(bin, 'npx.ps1'), `$args -join ' ' | Set-Content -LiteralPath '${log}'\n`)
+    writeFileSync(join(bin, 'npx.ps1'), `$args | Set-Content -LiteralPath '${log}'\n`)
   }
   const script = `(Get-Content -Raw -LiteralPath '${PS1}')`
   const run = args.length
@@ -92,17 +98,15 @@ function runPs1(shell: string, node: string | null, args: string[] = []) {
     ],
     { encoding: 'utf8', env: { ...env, PATH: bin } },
   )
-  return { ...r, npx: existsSync(log) ? readFileSync(log, 'utf8').trim() : null }
+  return { ...r, npx: npxArgs(log) }
 }
 
 describe.each(POWERSHELLS)('install.ps1 in %s', (shell) => {
   it('install.ps1 runs npx setup for the package version or older when Node is new enough', () => {
     const r = runPs1(shell, '22.12.0')
     expect(r.status, r.stdout + r.stderr).toBe(0)
-    expect(r.npx).toBe(`-y gladoffice@<=${VERSION} setup`)
-    expect(runPs1(shell, '24.1.0', ['--remove']).npx).toBe(
-      `-y gladoffice@<=${VERSION} setup --remove`,
-    )
+    expect(r.npx).toEqual(['-y', RANGE, 'setup'])
+    expect(runPs1(shell, '24.1.0', ['--remove']).npx).toEqual(['-y', RANGE, 'setup', '--remove'])
   })
 
   it('install.ps1 stops with how to install Node when Node is missing or too old', () => {
@@ -122,7 +126,7 @@ describe('install.ps1', () => {
     expect(text).toContain(`$GladOfficeVersion = '${VERSION}'`)
     expect(text).toContain('$NodeMinMajor = 22')
     expect(text).toContain('$NodeMinMinor = 12')
-    expect(text).toContain('& npx -y "gladoffice@<=$GladOfficeVersion" setup @SetupArgs')
+    expect(text).toContain('& npx -y "gladoffice@0.0.0 - $GladOfficeVersion" setup @SetupArgs')
     // run through `iex`: exit would close the user's window
     expect(text).not.toMatch(/^\s*exit\b/m)
   })

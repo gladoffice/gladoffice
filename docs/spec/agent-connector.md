@@ -647,14 +647,16 @@ New work for the Alpha release (each a TODO.md line):
    (`npx gladoffice setup`) or with a one-line script: `install.sh` (macOS, Linux:
    `curl -fsSL https://gladoffice.com/connector.sh | bash`) and `install.ps1` (Windows
    PowerShell). Each script checks for Node 22.12 or newer (if missing, it prints how
-   to install Node and stops), then runs `npx -y 'gladoffice@<=<version>' setup`; arguments
-   go to setup (`| bash -s -- --remove`). The scripts are
+   to install Node and stops), then runs `npx -y 'gladoffice@0.0.0 - <version>' setup`;
+   arguments go to setup (`| bash -s -- --remove`). The scripts are
    `packages/cli/connector/install.sh` and `install.ps1` (which never calls `exit`, since
    `iex` would close the window), carry the npm package's version, and the site serves them as
-   `connector.sh` and `connector.ps1` (site-pages.md, Connector page). The range `<=<version>`
-   (owner decision, 2026-12-20) installs the newest npm release up to the site's version, so a
-   site release no longer waits for the same version on npm (a prerelease bound admits
-   prereleases of its own x.y.z only: `<=1.0.0-alpha.0.dev.1` finds `1.0.0-alpha.0`), and a
+   `connector.sh` and `connector.ps1` (site-pages.md, Connector page). The hyphen range
+   `0.0.0 - <version>` (owner decision, 2026-12-20; npm's `<=<version>`, written without `<`,
+   which cmd.exe reads as a redirection when PowerShell's `npx` is `npx.cmd`) installs the
+   newest npm release up to the site's version, so a site release no longer waits for the same
+   version on npm (a prerelease bound admits prereleases of its own x.y.z only:
+   `0.0.0 - 1.0.0-alpha.0.dev.1` finds `1.0.0-alpha.0`), and a
    CLI too old for the page is reported by the version handshake (the bridge protocol's
    `unsupported-version`, which the extension shows as outdated, and the `api` number above).
    The standalone build, the `.msi` / `.pkg` / `.deb` / `.tar.gz` installers and signing come

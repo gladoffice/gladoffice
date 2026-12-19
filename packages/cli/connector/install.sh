@@ -3,7 +3,7 @@
 # GladOffice connector, Alpha install by command (docs/spec/agent-connector.md#alpha-scope):
 #   curl -fsSL https://gladoffice.com/connector.sh | bash
 #   curl -fsSL https://gladoffice.com/connector.sh | bash -s -- --remove
-# Checks for Node.js 22.12 or newer, then runs `npx -y 'gladoffice@<=<version>' setup`, which
+# Checks for Node.js 22.12 or newer, then runs `npx -y 'gladoffice@0.0.0 - <version>' setup`, which
 # connects this computer's browsers and coding agents to GladOffice. Arguments go to setup.
 set -euo pipefail
 
@@ -31,9 +31,10 @@ main() {
     no_node "npx was not found beside Node.js $version."
   fi
   echo "Setting up the GladOffice connector (up to $GLADOFFICE_VERSION) with Node.js $version"
-  # the newest npm release up to the site's version: the site may deploy before npm has it
+  # the newest npm release up to the site's version: the site may deploy before npm has it.
+  # The hyphen range, not <=, as in install.ps1, where cmd.exe would read < as a redirection.
   # stdin is this script when piped from curl: setup must not read it
-  npx -y "gladoffice@<=$GLADOFFICE_VERSION" setup "$@" </dev/null
+  npx -y "gladoffice@0.0.0 - $GLADOFFICE_VERSION" setup "$@" </dev/null
 }
 
 no_node() {
