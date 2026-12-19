@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { fontStack } from '@gladoffice/fonts/fallback'

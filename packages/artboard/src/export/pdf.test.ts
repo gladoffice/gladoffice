@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'

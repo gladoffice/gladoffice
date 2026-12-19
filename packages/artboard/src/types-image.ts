@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // A picture's filters, recolour and zoom, and its Living Photo (docs/spec/living-photo.md,
 // 2); types.ts re-exports them.
 import type { LivingPhoto } from '@gladoffice/living-photo'

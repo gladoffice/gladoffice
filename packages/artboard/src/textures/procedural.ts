@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The approach (fields on a torus, combined into materials) is from uilianks/loom (MIT); see NOTICE.
+// The approach (fields on a torus, combined into materials) is from uilianks/loom (MIT); see NOTICE.md.
 /**
  * Procedural textures (docs/spec/editors.md, Shades and procedural textures): seamless
  * tiles made from periodic fields, deterministic from their settings, encoded as small

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The idea of hue-shifted shades is from uilianks/pxl `shades` (MIT); see NOTICE.
+// The idea of hue-shifted shades is from uilianks/pxl `shades` (MIT); see NOTICE.md.
 /**
  * Shades (docs/spec/editors.md, Shades and procedural textures): a ramp of 5–9 colours
  * made from one, worked out in OKLCH so the steps are perceptually even. Shadows turn

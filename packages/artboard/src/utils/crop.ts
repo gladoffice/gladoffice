@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import type { ImageElement } from '../types'
 
 /** a usable stretch crop: fractions in [-1, 1) that leave some of the image */

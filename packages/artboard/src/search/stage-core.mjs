@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
 /** Shared tokenization and posting lists for the catalogue builder and browser text fallback. */
 import { CJK_RE, foldDiacritics } from './lexicon-shards.mjs'

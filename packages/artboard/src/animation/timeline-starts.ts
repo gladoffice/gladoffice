@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
 // Absolute starts of automatic steps and the chain of delays (split from timeline.ts).
 import type { CanvasElement, ElementAnimation, Page } from '../types'

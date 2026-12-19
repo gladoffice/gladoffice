@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import type { CanvasElement, Page } from '../types'
 import { forEachElement } from './pages'
 import { clonePageWithNewIds } from './resize'

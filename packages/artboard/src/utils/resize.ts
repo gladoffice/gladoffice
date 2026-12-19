@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 import { scaleTable } from './table'
 import type { ArtboardDocument, CanvasElement, LineElement, Page } from '../types'
 import { elementAabb } from './geometry'

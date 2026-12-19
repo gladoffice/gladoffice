@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
 // One effect compiled for one target, with its members, chart parts and paragraphs (split from timeline.ts).
 import type { AnimationEffect, CanvasElement, ElementAnimation, Page, ShapeElement } from '../types'

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.
+// From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
 // What the host's template catalog and image library look like to this package
 // (docs/spec/architecture.md, Artboard layers): plain types, no Svelte, so the model
