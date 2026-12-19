@@ -4,7 +4,14 @@
 // filters along the top and the card grid; a category narrows the grid, and a click places
 // or opens the choice as before.
 import { expect, test, type Locator } from '@playwright/test'
-import { editor, fallbackFileApis, featureSvg, featureSvgOff } from './helpers'
+import {
+  editor,
+  fallbackFileApis,
+  featureSvg,
+  featureSvgOff,
+  sparseBuild,
+  sparseNoPictures,
+} from './helpers'
 
 test.setTimeout(180_000)
 
@@ -26,6 +33,7 @@ async function railCount(entry: Locator): Promise<number> {
 }
 
 test('the image library opens in a gallery-size dialog and inserts a picture', async ({ page }) => {
+  test.skip(sparseBuild, sparseNoPictures)
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   await root.locator('[data-pe-image-menu]').click()

@@ -3,9 +3,18 @@
 // Background and Remove Scratches & Dust): each dialog previews on the canvas, OK is one undo
 // step, and undo takes it back. Chromium only: Blur Background runs the cut-out model, slow on
 // the other engines' WebAssembly in CI.
+import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Locator } from '@playwright/test'
-import { editor, fallbackFileApis, openFile, repoRoot } from './helpers'
+import {
+  AI_FILL_MODEL,
+  editor,
+  fallbackFileApis,
+  openFile,
+  repoRoot,
+  shipsAiFill,
+  sparseNoPictures,
+} from './helpers'
 
 test.setTimeout(180_000)
 const SLOW = 120_000
@@ -48,6 +57,7 @@ function signature(canvas: Locator): Promise<number> {
 }
 
 test('blur background finds the subject, previews, applies as one undo step', async ({ page }) => {
+  test.skip(!existsSync(PICTURE), sparseNoPictures)
   await page.goto('/#/new/image')
   await editor(page, 'image')
   await openFile(page, PICTURE)
@@ -118,11 +128,12 @@ test('remove scratches previews, shows the mask in the preview only and applies 
   await expect.poll(() => hasRed(canvas), { timeout: SLOW }).toBe(true)
   await expect(history.getByRole('button')).toHaveText(['Open', 'Brush'])
 
-  // OK treats Show the mask as off: one step, the scratch filled, nothing red; the build ships
-  // the inpaint pack, so the Smart fill model fills it, from our own origin
+  // OK treats Show the mask as off: one step, the scratch filled, nothing red; a build with the
+  // inpaint pack fills it with the Smart fill model, from our own origin, and one without it
+  // (the push tier's) with the plain fill
   const model: string[] = []
   page.context().on('request', (request) => {
-    if (request.url().endsWith('/migan_pipeline_fp16.onnx')) model.push(request.url())
+    if (request.url().endsWith(`/${AI_FILL_MODEL}`)) model.push(request.url())
   })
   await dialog.locator('[data-pe-adjust-ok]').click()
   await expect(dialog).toHaveCount(0)
@@ -132,7 +143,7 @@ test('remove scratches previews, shows the mask in the preview only and applies 
   )
   await expect.poll(() => darkest(canvas)).toBeGreaterThan(200)
   expect(await hasRed(canvas)).toBe(false)
-  expect(model.length).toBeGreaterThan(0)
+  expect(model.length > 0).toBe(shipsAiFill())
   expect(model.every((url) => url.startsWith(`${new URL(page.url()).origin}/cutout/`))).toBe(true)
 
   await root.getByRole('button', { name: 'Undo', exact: true }).click()

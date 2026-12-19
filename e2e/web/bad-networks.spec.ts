@@ -26,6 +26,9 @@ import {
   fallbackFileApis,
   lanePort,
   repoRoot,
+  sparseBuild,
+  sparseNoPictures,
+  testDist as dist,
   useTemplate,
 } from './helpers'
 import { TestNetwork, type SiteRoot } from './net-host'
@@ -33,7 +36,6 @@ import { GLAD_MIME, gladBytes } from './glad-file'
 
 const port = Number(process.env.GLADOFFICE_TEST_NET_PORT ?? lanePort(40))
 const main = `http://127.0.0.1:${port}`
-const dist = resolve(process.env.GLADOFFICE_TEST_DIST ?? join(repoRoot, 'dist'))
 const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
 const pictureSites = process.env.GLADOFFICE_TEST_IMAGES_URL?.split(',').map((url) => url.trim())
 const fontSite = process.env.GLADOFFICE_TEST_FONTS_URL
@@ -54,13 +56,6 @@ const fontBase = fontSite ?? `${main}/fonts/`
 let built = false
 try {
   built = !!readFileSync(join(dist, 'editor-preload.json'))
-} catch {
-  /* no build */
-}
-/** a sparse build has no template pictures (docs/testing/e2e.md, e2e/web/ci-specs.ts) */
-let sparse = false
-try {
-  sparse = JSON.parse(readFileSync(join(dist, 'gladoffice-build.json'), 'utf8')).sparse === true
 } catch {
   /* no build */
 }
@@ -419,7 +414,7 @@ test.describe('a download cut half-way', () => {
     test('a picture cut mid-download leaves an empty frame and says so; the template opens whole again', async ({
       page,
     }) => {
-      test.skip(sparse, 'a sparse build has no template pictures to cut')
+      test.skip(sparseBuild, sparseNoPictures)
       await page.goto('/')
       await page
         .locator('.templates-section')
