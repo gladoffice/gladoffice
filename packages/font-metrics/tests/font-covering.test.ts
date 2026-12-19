@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
 import { findFontCovering } from '../src/font-locate'
@@ -24,7 +26,9 @@ describe('findFontCovering', () => {
   })
 
   it('returns null for unassigned codepoints no real font maps', () => {
-    expect(findFontCovering('\u0378')).toBeNull()
+    // a noncharacter: GNU Unifont (on GitHub's Ubuntu runners) maps the whole BMP up to
+    // U+D7FF and U+F900-FFFD, unassigned ones like U+0378 included
+    expect(findFontCovering('\u{3FFFE}')).toBeNull()
   })
 
   it('never picks a color-emoji face', () => {
