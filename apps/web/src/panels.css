@@ -84,7 +84,13 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
+  /* open, the sentence takes the row and the buttons wrap below it: beside them a wide
+     face (or a long translation) left too narrow a column for its longest word */
+  .font-notice.is-open .import-strip-row {
+    flex-wrap: wrap;
+  }
   .font-notice.is-open .import-strip-row > p {
+    flex-basis: calc(100% - 64px);
     white-space: normal;
   }
 }
