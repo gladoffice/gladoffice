@@ -38,6 +38,8 @@ const PICTURE_FOLDERS = [
   'apps/svg/samples/files/thumbs/',
   'apps/web/public/',
   'docs/assets/readme/',
+  // small photos for the E2E specs, so the push tier's sparse checkout has them (ASSET-MODIFICATIONS.md)
+  'e2e/fixtures/photo/',
   // the brush's bitmap tips and papers, drawn by our own generator (docs/spec/image-editor.md, Brush engine)
   'packages/image-editor/src/brush/media/',
   'packages/pdf2docx/ocr-helper/fixtures/',

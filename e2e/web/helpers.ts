@@ -27,6 +27,8 @@ const pageKinds: Kind[] = (Object.keys(kindRegistry) as Kind[]).filter(
   (kind) => kindBuild[kind].mount === 'page',
 )
 export const repoRoot = resolve(__dirname, '../..')
+/** a jar on a plain background, 512 × 512, in git (CC0; ASSET-MODIFICATIONS.md, E2E photo fixture) */
+export const JAR_PHOTO = resolve(repoRoot, 'e2e/fixtures/photo/jar.webp')
 /** the build under test, for the specs that depend on what it ships */
 export const testDist = resolve(process.env.GLADOFFICE_TEST_DIST ?? resolve(repoRoot, 'dist'))
 

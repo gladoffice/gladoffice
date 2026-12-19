@@ -3,23 +3,18 @@
 // Background and Remove Scratches & Dust): each dialog previews on the canvas, OK is one undo
 // step, and undo takes it back. Chromium only: Blur Background runs the cut-out model, slow on
 // the other engines' WebAssembly in CI.
-import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { expect, test, type Locator } from '@playwright/test'
 import {
   AI_FILL_MODEL,
   editor,
   fallbackFileApis,
+  JAR_PHOTO,
   openFile,
-  repoRoot,
   shipsAiFill,
-  sparseNoPictures,
 } from './helpers'
 
 test.setTimeout(180_000)
 const SLOW = 120_000
-// a jar on a plain background (CC0, the template pictures)
-const PICTURE = resolve(repoRoot, 'packages/templates/assets/img/g31243-jar.webp')
 
 test.beforeEach(async ({ page }) => {
   test.skip(test.info().project.name !== 'chromium', 'the photo fixes are checked on Chromium only')
@@ -57,14 +52,13 @@ function signature(canvas: Locator): Promise<number> {
 }
 
 test('blur background finds the subject, previews, applies as one undo step', async ({ page }) => {
-  test.skip(!existsSync(PICTURE), sparseNoPictures)
   await page.goto('/#/new/image')
   await editor(page, 'image')
-  await openFile(page, PICTURE)
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('g31243-jar')
+  await openFile(page, JAR_PHOTO)
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('jar')
   const root = await editor(page, 'image')
   const canvas = root.locator('[data-pe-canvas]')
-  await expect(root.locator('.pe-status')).toContainText('1254 × 1254')
+  await expect(root.locator('.pe-status')).toContainText('512 × 512')
   const history = root.locator('[data-pe-panel="history"]')
   await expect(history.getByRole('button')).toHaveText(['Open'])
   const before = await signature(canvas)
