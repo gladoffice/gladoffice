@@ -235,7 +235,8 @@ jobs:
   # the push tier's 25 (docs/testing/ci.md)
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # 60: shard 3 ran 35 minutes on GitHub's runner (2026-12-19) and was cut off at 40
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
