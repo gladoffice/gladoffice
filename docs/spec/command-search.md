@@ -359,7 +359,8 @@ Zoom out leaves its menu closed` (`command-search-svg.spec.ts`).
 Closed 2026-11-25 (guard: `<editor>: every visible button has a command id`):
 
 - **Music**: the bar menu (right-click, long press) is a model (`barMenuRows` in
-  `BarMenu.svelte`, which also draws the menu); its rows carry `music.barMenu.<label key>` and are listed under Bars
+  `BarMenu.svelte`, which also draws the menu; its keys in `bar-menu.ts`, so the menu itself
+  loads after the first open); its rows carry `music.barMenu.<label key>` and are listed under Bars
   (those a drawn control has under the same name are that control's); showing one opens the
   menu on the selected bar (the adapter's `reveal` calls `barMenu.open()`), Run is the row's
   click but for Delete bar. The track's Mute, Solo and Track settings (and Move up and down,
