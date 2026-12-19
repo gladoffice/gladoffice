@@ -119,7 +119,7 @@ test('the manifest and the tarball are attested by their digests, and the manife
   assert.equal(workflow.match(/contents: write/g).length, 1, 'only publish writes the release')
   assert.match(
     publish,
-    /gh release upload "\$GITHUB_REF_NAME" gladoffice-web-manifest\.txt --clobber/,
+    /gh release upload "\$GITHUB_REF_NAME" gladoffice-web-manifest\.txt THIRD-PARTY-NOTICES\.txt --clobber/,
   )
   // a web release is never GitHub's latest: that stays the newest desktop release, whose
   // downloads and feeds it holds (the owner's release order, 2026-12-14: web first)
