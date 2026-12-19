@@ -45,7 +45,9 @@ jobs:
     # a dispatch without a tag skips the gate and builds a check build
     if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    # 240: the style site's 20,376 share pictures took 102 minutes at ~300 ms each on
+    # GitHub's runner (2026-12-19), and the first release build was cut off at 120
+    timeout-minutes: 240
     permissions:
       contents: read
     steps:
