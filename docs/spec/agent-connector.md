@@ -647,12 +647,18 @@ New work for the Alpha release (each a TODO.md line):
    (`npx gladoffice setup`) or with a one-line script: `install.sh` (macOS, Linux:
    `curl -fsSL https://gladoffice.com/connector.sh | bash`) and `install.ps1` (Windows
    PowerShell). Each script checks for Node 22.12 or newer (if missing, it prints how
-   to install Node and stops), then runs `npx -y gladoffice@<version> setup`; arguments
+   to install Node and stops), then runs `npx -y 'gladoffice@<=<version>' setup`; arguments
    go to setup (`| bash -s -- --remove`). The scripts are
    `packages/cli/connector/install.sh` and `install.ps1` (which never calls `exit`, since
    `iex` would close the window), carry the npm package's version, and the site serves them as
-   `connector.sh` and `connector.ps1` (site-pages.md, Connector page). The standalone build, the `.msi` / `.pkg` /
-   `.deb` / `.tar.gz` installers and signing come after Alpha.
+   `connector.sh` and `connector.ps1` (site-pages.md, Connector page). The range `<=<version>`
+   (owner decision, 2026-12-20) installs the newest npm release up to the site's version, so a
+   site release no longer waits for the same version on npm (a prerelease bound admits
+   prereleases of its own x.y.z only: `<=1.0.0-alpha.0.dev.1` finds `1.0.0-alpha.0`), and a
+   CLI too old for the page is reported by the version handshake (the bridge protocol's
+   `unsupported-version`, which the extension shows as outdated, and the `api` number above).
+   The standalone build, the `.msi` / `.pkg` / `.deb` / `.tar.gz` installers and signing come
+   after Alpha.
 3. **The download page** `gladoffice.com/connector` (a site page, in every page
    language); in Alpha it shows the commands of item 2 only.
 4. **Extension popup** detection and guidance (missing, forbidden, outdated; the
@@ -715,11 +721,11 @@ browsers):
 
 Install by command (`packages/cli/tests/install-scripts.test.ts`):
 
-- `install.sh runs npx setup with the package version when Node is new enough`
+- `install.sh runs npx setup for the package version or older when Node is new enough`
 - `install.sh stops with how to install Node when Node is missing or too old`
-- `install.ps1 runs npx setup with the package version when Node is new enough`
+- `install.ps1 runs npx setup for the package version or older when Node is new enough`
 - `install.ps1 stops with how to install Node when Node is missing or too old`
-- `install.ps1 checks Node 22.12 and runs npx setup with the package version`
+- `install.ps1 checks Node 22.12 and runs npx setup for the package version or older`
 - `both scripts carry the package version`
 
 The two install.ps1 runs use every PowerShell on the machine (`pwsh`, and Windows PowerShell

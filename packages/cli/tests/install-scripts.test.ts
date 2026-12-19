@@ -33,11 +33,11 @@ function runSh(node: string | null, args: string[] = []) {
 }
 
 describe.runIf(process.platform !== 'win32')('install.sh', () => {
-  it('install.sh runs npx setup with the package version when Node is new enough', () => {
+  it('install.sh runs npx setup for the package version or older when Node is new enough', () => {
     const r = runSh('22.12.0')
     expect(r.status, r.stderr).toBe(0)
-    expect(r.npx).toBe(`-y gladoffice@${VERSION} setup`)
-    expect(runSh('24.1.0', ['--remove']).npx).toBe(`-y gladoffice@${VERSION} setup --remove`)
+    expect(r.npx).toBe(`-y gladoffice@<=${VERSION} setup`)
+    expect(runSh('24.1.0', ['--remove']).npx).toBe(`-y gladoffice@<=${VERSION} setup --remove`)
   })
 
   it('install.sh stops with how to install Node when Node is missing or too old', () => {
@@ -96,12 +96,12 @@ function runPs1(shell: string, node: string | null, args: string[] = []) {
 }
 
 describe.each(POWERSHELLS)('install.ps1 in %s', (shell) => {
-  it('install.ps1 runs npx setup with the package version when Node is new enough', () => {
+  it('install.ps1 runs npx setup for the package version or older when Node is new enough', () => {
     const r = runPs1(shell, '22.12.0')
     expect(r.status, r.stdout + r.stderr).toBe(0)
-    expect(r.npx).toBe(`-y gladoffice@${VERSION} setup`)
+    expect(r.npx).toBe(`-y gladoffice@<=${VERSION} setup`)
     expect(runPs1(shell, '24.1.0', ['--remove']).npx).toBe(
-      `-y gladoffice@${VERSION} setup --remove`,
+      `-y gladoffice@<=${VERSION} setup --remove`,
     )
   })
 
@@ -117,12 +117,12 @@ describe.each(POWERSHELLS)('install.ps1 in %s', (shell) => {
 })
 
 describe('install.ps1', () => {
-  it('install.ps1 checks Node 22.12 and runs npx setup with the package version', () => {
+  it('install.ps1 checks Node 22.12 and runs npx setup for the package version or older', () => {
     const text = readFileSync(PS1, 'utf8')
     expect(text).toContain(`$GladOfficeVersion = '${VERSION}'`)
     expect(text).toContain('$NodeMinMajor = 22')
     expect(text).toContain('$NodeMinMinor = 12')
-    expect(text).toContain('& npx -y "gladoffice@$GladOfficeVersion" setup @SetupArgs')
+    expect(text).toContain('& npx -y "gladoffice@<=$GladOfficeVersion" setup @SetupArgs')
     // run through `iex`: exit would close the user's window
     expect(text).not.toMatch(/^\s*exit\b/m)
   })
