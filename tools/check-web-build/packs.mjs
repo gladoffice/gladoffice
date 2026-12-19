@@ -106,6 +106,8 @@ export function packedCopyErrors({ dist, report, pins }) {
     for (const [rel, [hash, size]] of Object.entries(pins)) {
       if (!rel.startsWith(output.folder)) continue
       const inside = rel.slice(output.folder.length)
+      // the empty placeholder that keeps the folder in a pack: the build copies pictures only
+      if (inside.split('/').pop() === '.gitkeep') continue
       checked++
       // one stat a file: on its own site, else the first site that has it
       const sites = output.site ? [output.to[output.site(inside)]].filter(Boolean) : output.to

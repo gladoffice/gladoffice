@@ -4,6 +4,7 @@ dist/
 dist-tmpl/
 dist-usercontent/
 dist-font/
+dist-font[0-9]*/
 dist-img/
 dist-img[0-9]*/
 dist-music/
