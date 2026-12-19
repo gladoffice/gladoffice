@@ -7,6 +7,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import type { OutputBundle } from 'rollup'
 import type { Plugin } from 'vite'
 // relative: the config bundle externalizes workspace packages, and Node cannot load their .ts
 import { LANGS } from '../../../packages/i18n/src/index'
@@ -206,15 +207,32 @@ export function siteMetaFiles(siteUrl: string): Record<string, string> {
 }
 
 /**
- * Adds the JSON-LD to the home page, lowers its scripts' priority (site-pages.ts), emits the
- * files, and serves them in dev.
+ * The built page with a preload of Inter's Latin slice ahead of its scripts and CSS, so the
+ * UI's first paint already has it (docs/spec/shell.md, One UI font); the other slices load
+ * only for the text that needs them.
+ */
+function withUiFontPreload(html: string, bundle: OutputBundle | undefined): string {
+  const font = Object.values(bundle ?? {}).find(
+    (file) => file.type === 'asset' && file.names.includes('Inter-latin.woff2'),
+  )
+  if (!font) return html
+  const at = html.search(/<script type="module"|<link rel="stylesheet"|<\/head>/)
+  // crossorigin: fonts are fetched in CORS mode, and a preload without it is fetched twice
+  const tag = `<link rel="preload" href="./${font.fileName}" as="font" type="font/woff2" crossorigin>`
+  return html.slice(0, at) + tag + html.slice(at)
+}
+
+/**
+ * Adds the JSON-LD to the home page, lowers its scripts' priority (site-pages.ts), preloads the
+ * UI font on the app's pages, emits the files, and serves them in dev.
  */
 export function siteMeta(options: { siteUrl: string }): Plugin {
   return {
     name: 'gladoffice-site-meta',
     transformIndexHtml: {
       order: 'post',
-      handler(html, context) {
+      handler(rawHtml, context) {
+        const html = withUiFontPreload(rawHtml, context.bundle)
         if (!/(^|\/)index\.html$/.test(context.path)) return html
         return lowPriorityScripts(
           html.replace(

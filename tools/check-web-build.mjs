@@ -369,6 +369,18 @@ async function main() {
     for (const kind of Object.keys(preload.opening ?? {}))
       if (!shellFiles.includes(openingList(kind)))
         errors.push(`Shell precache misses ${openingList(kind)}`)
+    // the UI font is there from the first paint, online and offline (shell.md, One UI font)
+    for (const page of ['index.html', 'editor.html']) {
+      const fonts = [
+        ...readFileSync(resolve(dist, page), 'utf8').matchAll(
+          /<link rel="preload" href="\.\/(assets\/Inter-latin-[\w-]+\.woff2)" as="font" type="font\/woff2" crossorigin>/g,
+        ),
+      ].map((match) => match[1])
+      if (fonts.length !== 1 || fonts[0].startsWith('assets/Inter-latin-ext-'))
+        errors.push(`${page} preloads ${fonts.length} Inter Latin fonts, not one: ${fonts}`)
+      else if (!existsSync(resolve(dist, fonts[0])) || !shellFiles.includes(fonts[0]))
+        errors.push(`${page} preloads ${fonts[0]}, missing from dist or the shell precache`)
+    }
   }
   for (const requirement of [
     'request.method',

@@ -90,8 +90,34 @@ describe('JSON-LD', () => {
     expect(data.license).toBe(`${SITE}licenses/LICENSE`)
     expect(data.inLanguage).toHaveLength(LANGS.length)
     expect(data.featureList.length).toBeGreaterThan(5)
-    // other pages keep their head as it is
+    // other pages keep their head as it is (in dev, with no bundle to preload a font from)
     expect(hook.handler('<head></head>', { path: '/editor.html' })).toBe('<head></head>')
+  })
+
+  it('the app page and editor.html preload the Inter Latin slice, once, before their CSS', () => {
+    const hook = siteMeta({ siteUrl: SITE }).transformIndexHtml as {
+      handler: (html: string, context: { path: string; bundle?: object }) => string
+    }
+    const asset = (fileName: string, name: string) => ({ type: 'asset', fileName, names: [name] })
+    const bundle = Object.fromEntries(
+      [
+        asset('assets/Inter-latin-ext-B1c2D3e4.woff2', 'Inter-latin-ext.woff2'),
+        asset('assets/Inter-latin-A1b2C3d4.woff2', 'Inter-latin.woff2'),
+        asset('assets/Inter-greek-C1d2E3f4.woff2', 'Inter-greek.woff2'),
+      ].map((file) => [file.fileName, file]),
+    )
+    const built =
+      '<head><title>x</title><script type="module" crossorigin src="./assets/a.js"></script>' +
+      '<link rel="stylesheet" crossorigin href="./assets/a.css"></head>'
+    const tag =
+      '<link rel="preload" href="./assets/Inter-latin-A1b2C3d4.woff2" as="font" type="font/woff2" crossorigin>'
+    for (const path of ['/index.html', '/editor.html']) {
+      const html = hook.handler(built, { path, bundle })
+      expect(html.split('rel="preload"'), path).toHaveLength(2)
+      expect(html, path).toContain(`<title>x</title>${tag}<script type="module"`)
+    }
+    // the dev server has no bundle: its CSS comes with the script
+    expect(hook.handler(built, { path: '/editor.html' })).toBe(built)
   })
 
   it('the JSON-LD names no site but schema.org and our own', () => {

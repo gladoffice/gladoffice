@@ -4139,15 +4139,19 @@ design's Choose a template opens the library over the whole window`
   (100–800), each with its unicode-range, so a page fetches only the slices its text needs,
   and `font-display: swap`. They are files of the app's own origin, precached with the
   shell, so the UI looks the same offline and on any device, and no request goes to the
-  font site for them. There is no italic face: chrome has no italic text of its own (the
-  few italic spots, such as Docs' Italic button, draw a synthesized oblique). The style,
-  Help and docs sites import `ui.css` after `tokens.css` and serve the same files from their
-  own origin; the static pages (About, Privacy, Connector, Licences) inline their CSS and
-  allow only `font-src data:`, so they do without and draw `--font-ui` with the system
-  fonts after Inter. Acceptance
+  font site for them. The app's page and `editor.html` preload Inter's Latin slice (one
+  `<link rel="preload" as="font" crossorigin>` the build adds with the hashed name), so the
+  UI paints in Inter from the first frame instead of switching fonts (owner decision,
+  2026-12-19; `node tools/check-web-build.mjs`). There is no italic face: chrome has no
+  italic text of its own (the few italic spots, such as Docs' Italic button, draw a
+  synthesized oblique). The style, Help and docs sites import `ui.css` after `tokens.css`
+  and serve the same files from their own origin; the static pages (About, Privacy,
+  Connector, Licences) inline their CSS and allow only `font-src data:`, so they do without
+  and draw `--font-ui` with the system fonts after Inter. Acceptance
   (`packages/ui/tests/ui-consistency.test.ts`): `the UI fonts ship with the app: Inter and
 JetBrains Mono before the system stacks`, `app chrome names no monospace stack of its own
-but --font-mono`.
+but --font-mono`; (`apps/web/tests/site-meta.test.ts`) `the app page and editor.html preload
+the Inter Latin slice, once, before their CSS`.
 - **Neutral greys.** Dark chrome is the suite's neutral grey (`--surface` #1e1e1e,
   `--surface-subtle` #2a2a2a, `--border` #3a3a3a), never a blue-grey slate. The artboard
   editor's theme (`packages/artboard/src/theme.css`) points its surface and ink scale at
