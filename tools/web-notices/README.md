@@ -257,7 +257,10 @@ HarfBuzz's `v1.5.0` release workflow pins Emscripten 4.0.13. Its generated
 runtime is covered by the exact Emscripten, musl, libc++, libc++abi and
 compiler-rt license/copyright texts saved here. These inventories are retained
 conservatively even where link-time optimization excludes portions. HarfBuzz's
-Unicode 17 tables also trigger inclusion of the original Unicode license.
+Unicode 17 tables also trigger inclusion of the original Unicode license
+(`licenses/unicode-license-v3.txt`), as does the Calendar viewer's
+`packages/viewer-calendar/src/windows-zones.json` (Unicode CLDR data,
+`tools/windows-zones.mjs`).
 A registered package with a new version fails closed until its supplements
 are reviewed, even if the new package still publishes a wrapper LICENSE.
 

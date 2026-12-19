@@ -11,13 +11,7 @@ import { fontsUrls, hostedFonts, outDir, repoRoot } from './build-env'
 export async function writeLicenses(moduleGraph: Record<string, string[]>): Promise<void> {
   const licenses = resolve(outDir, 'licenses')
   mkdirSync(licenses, { recursive: true })
-  for (const filename of [
-    'LICENSE',
-    'LICENSE-APACHE',
-    'NOTICE',
-    'LICENSE-UNICODE.txt',
-    'ASSET-MODIFICATIONS.md',
-  ]) {
+  for (const filename of ['LICENSE', 'LICENSE-APACHE', 'NOTICE', 'ASSET-MODIFICATIONS.md']) {
     const source = resolve(repoRoot, filename)
     if (existsSync(source)) cpSync(source, resolve(licenses, filename))
   }

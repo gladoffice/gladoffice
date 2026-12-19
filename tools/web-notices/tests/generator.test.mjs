@@ -329,7 +329,6 @@ test('resolves NUL-prefixed Rollup proxy IDs to the actual installed package', (
 
 test('includes pinned native runtime notices and rejects unaudited package upgrades', (t) => {
   const root = fixture(t)
-  copyFileSync(join(repo, 'LICENSE-UNICODE.txt'), join(root, 'LICENSE-UNICODE.txt'))
   const module = pkg(root, 'harfbuzzjs', '1.5.0')
   const graph = { modules: { worker: [module] } }
   const result = generateWebNotices({ root, graph })
@@ -471,7 +470,6 @@ test('a content-hashed gzipped font is matched and listed', (t) => {
 
 test('the copied HarfBuzz subsetter brings in harfbuzzjs and its native notices', (t) => {
   const root = fixture(t)
-  copyFileSync(join(repo, 'LICENSE-UNICODE.txt'), join(root, 'LICENSE-UNICODE.txt'))
   pkg(root, 'harfbuzzjs', '1.5.0')
   const graph = { modules: { home: ['apps/web/main.ts'] } }
   assert.doesNotMatch(
@@ -483,6 +481,23 @@ test('the copied HarfBuzz subsetter brings in harfbuzzjs and its native notices'
   assert.match(text, /npm: harfbuzzjs@1\.5\.0/)
   assert.match(text, /Emscripten authors/)
   assert.match(text, /Unicode Character Database 17.0.0/)
+})
+
+test("the Calendar viewer's Windows time zone names bring in the Unicode License V3", (t) => {
+  const root = fixture(t)
+  const without = { modules: { home: ['apps/web/main.ts'] } }
+  assert.doesNotMatch(
+    readFileSync(generateWebNotices({ root, graph: without }).output, 'utf8'),
+    /CLDR/,
+  )
+  const graph = { modules: { home: ['packages/viewer-calendar/src/windows-zones.json'] } }
+  const text = readFileSync(generateWebNotices({ root, graph }).output, 'utf8')
+  assert.match(text, /Unicode CLDR 48: Windows time zone names\nLicense: Unicode-3\.0/)
+  assert.ok(
+    text.includes(
+      readFileSync(join(repo, 'tools/web-notices/licenses/unicode-license-v3.txt'), 'utf8'),
+    ),
+  )
 })
 
 test('three.js brings in the licences of the glTF decoders it ships', (t) => {

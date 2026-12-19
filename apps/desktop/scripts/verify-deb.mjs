@@ -72,7 +72,6 @@ const licenseDestination = 'usr/share/doc/gladoffice/licenses'
 const requiredLicenseFiles = [
   'LICENSE',
   'LICENSE-APACHE',
-  'LICENSE-UNICODE.txt',
   'NOTICE',
   'ASSET-MODIFICATIONS.md',
   'THIRD-PARTY-NOTICES.txt',

@@ -823,14 +823,29 @@ export function generateWebNotices({
       'The AAC-LC encoder only, unmodified, compiled to WebAssembly (fdk_aac.wasm) with GladOffice’s Apache-2.0 interface (tools/aac-wasm); used where the browser cannot encode AAC.',
     )
 
+  const unicode = () => [
+    {
+      file: 'LICENSE-UNICODE.txt',
+      text: read(join(HERE, 'web-notices/licenses/unicode-license-v3.txt')),
+    },
+  ]
   if (packages.some(({ pkg }) => pkg.name === 'harfbuzzjs')) {
     add(
       'Unicode Character Database 17.0.0',
       'Unicode-3.0',
       'https://www.unicode.org/Public/17.0.0/ucd/ (HarfBuzz character tables)',
-      [{ file: 'LICENSE-UNICODE.txt', text: read(join(root, 'LICENSE-UNICODE.txt')) }],
+      unicode(),
     )
   }
+  // GladOffice's own JSON, so no package lists it (tools/windows-zones.mjs)
+  if (modules.some((id) => /packages\/viewer-calendar\/src\/windows-zones\.json/.test(slash(id))))
+    add(
+      'Unicode CLDR 48: Windows time zone names',
+      'Unicode-3.0',
+      'https://github.com/unicode-org/cldr (common/supplemental/windowsZones.xml)',
+      unicode(),
+      'The "001" rows of windowsZones.xml, the names unchanged, in packages/viewer-calendar/src/windows-zones.json (tools/windows-zones.mjs): the Calendar viewer maps Windows time zone names to IANA time zones with them.',
+    )
   writeNotices(
     output,
     'GladOffice web distribution',
