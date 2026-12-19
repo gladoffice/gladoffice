@@ -47,6 +47,7 @@
 
 ### Added
 
+- `svg apply` (MCP `svg_apply`): the new op `replaceMarkup {markup}` (group `document`) replaces the drawing with SVG markup, read as an opened `.svg` is, as the SVG editor's Code mode applies it; read the drawing again for its ids.
 - `convert clip.mp4 --to gif` (also `.webm`, `.mov`, `.m4v`; MCP `convert` with `to: "gif"`): a video file as a GIF by the Video viewer's own Save As GIF, run in a local Chrome, Chromium or Edge, with `--width` (16–720 px, default 480, never scaled up), `--fps` (1–24, default 15), `--start` and `--end` (the part, in seconds; MCP `width`, `fps`, `start`, `end`). `detail` gives `width`, `height`, `fps`, `frames`, `start` and `end`. Without a browser: `unavailable` (`detail.needs: "browser"`).
 - `image apply` (MCP `image_apply`) `applyLook {look, amount?, layer?}`: Filter › Looks…, one of 21 colour and film looks (`vintageFilm`, `faded`, `instant`, `lofi`, `expiredFilm`, `crossProcessed`, `warm`, `cool`, `fresh`, `goldenHour`, `tealOrange`, `vivid`, `muted`, `food`, `landscape`, `blackWhite`, `highContrastBw`, `sepia`, `silver`, `night`, `dreamy`) made of the editor's adjustments and filters, mixed with the original by `amount` (0–100, default 100), on the active layer inside the selection; the guide lists each look with one line.
 - `image apply` (MCP `image_apply`) `brush`, `eraser` and `smudge` paint with the app's brush engine: `preset` (a built-in brush, applied first), `flow`, `seed`, `pressureFromSpeed` and the objects `tip`, `dynamics` (tapers, pressure curves, jitter), `texture` (the paper) and, for the brush, `ink` and `wet` (oil pickup, a watercolour wash); a point may carry a pen pressure and a time, `[x, y, pressure, time]` (docs/spec/image-editor.md, Brush engine: tips, grain, dynamics, presets).
@@ -280,6 +281,9 @@
 
 ### Changed
 
+- `docs apply` `replacePicture` takes the same `url` as `insertImage`: a local path, a data: URL or an http(s) URL.
+- `image apply` `bucket`: `x` and `y` are at least 0 (a point inside the picture), now in the schema too.
+- `svg apply` `traceImage`: `colors` lists at most 254 colours, as Trace image's palette holds.
 - `setMapRoute` with `duration` or `delay` null gives the route its own timing back.
 - `model3d search` (MCP `model3d_library_search`) shows the `addModel3d` op with its `page`, and without the model library suggests a `.glb` of one's own (the 3D guide only in a build with 3D scenes).
 - `slides apply` `setTransition` with `duration` sets a morph's own speed and length too (`spd`, `p14:dur`), which the engine wrote as 800 ms.

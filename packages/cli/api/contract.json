@@ -12814,7 +12814,8 @@
           },
           "url": {
             "required": true,
-            "type": "string"
+            "type": "string",
+            "unit": "s"
           }
         },
         "group": "content"
@@ -13925,11 +13926,13 @@
             "type": "integer"
           },
           "x": {
+            "minimum": 0,
             "required": true,
             "type": "number",
             "unit": "px"
           },
           "y": {
+            "minimum": 0,
             "required": true,
             "type": "number",
             "unit": "px"
@@ -31321,6 +31324,15 @@
         },
         "group": "bones"
       },
+      "replaceMarkup": {
+        "fields": {
+          "markup": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "document"
+      },
       "reversePath": {
         "fields": {
           "ids": {
@@ -32134,6 +32146,7 @@
                 "items": {
                   "type": "string"
                 },
+                "maxItems": 254,
                 "minItems": 1,
                 "required": true,
                 "type": "array"
