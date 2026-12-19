@@ -437,7 +437,7 @@ describe('an SVG animated by its own CSS saves with its animation', () => {
         `.x { animation-name: a; animation: b 2s infinite; animation-name: a }</style>` +
         `<rect class="x" id="r" width="40" height="40"/></svg>`,
     )
-    expect(css).toContain('.x { animation: b 2s infinite; animation-name: a }')
+    expect(css).toContain('.x { animation-name: a; animation: b 2s infinite; animation-name: a }')
   })
 
   it('a spinner keeps transform-box and transform-origin with its animation', () => {
