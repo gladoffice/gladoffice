@@ -117,15 +117,22 @@ describe('exportPdf', () => {
           )
         : new DOMRect(0, 0, 400, 300)
     })
-    Range.prototype.getBoundingClientRect = function () {
-      if (!this.startContainer.textContent?.trim()) return new DOMRect()
+    // pdf-text measures each character by its client rects; jsdom has no Range layout. A
+    // leaf's whole-element range gets none, so the cover test falls back to the leaf's box.
+    Range.prototype.getClientRects = function () {
+      if (
+        this.startContainer.nodeType !== Node.TEXT_NODE ||
+        !this.startContainer.textContent?.trim()
+      )
+        return [] as unknown as DOMRectList
       const box = this.startContainer.parentElement!.getBoundingClientRect()
-      return new DOMRect(
+      const rect = new DOMRect(
         box.left + this.startOffset * 8,
         box.top,
         (this.endOffset - this.startOffset) * 8,
         16,
       )
+      return [rect] as unknown as DOMRectList
     }
     vi.mocked(pagePicture).mockImplementationOnce(async (node) => {
       const covered = (node as HTMLElement).querySelector('[data-el-id="covered"]')!
