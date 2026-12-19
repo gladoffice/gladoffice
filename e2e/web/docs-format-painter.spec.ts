@@ -7,6 +7,10 @@ async function openPainter(page: Page) {
   await fallbackFileApis(page)
   await page.goto('/')
   const bytes = await buildDocx({
+    // run defaults that name no font: without them the file takes Word's Aptos and DengXian,
+    // which most systems lack, and the font notice that then appears pushes the page down
+    // while the test clicks into it (docs/spec/fonts.md, Font substitution notice)
+    extraStylesXml: '<w:docDefaults><w:rPrDefault><w:rPr/></w:rPrDefault></w:docDefaults>',
     bodyXml:
       '<w:p><w:pPr><w:jc w:val="center"/></w:pPr>' +
       '<w:r><w:rPr><w:b/><w:color w:val="123456"/></w:rPr><w:t>Source</w:t></w:r></w:p>' +
@@ -100,13 +104,21 @@ test('Docs copy and paste formatting shortcuts work while another ribbon tab is 
   const mac = await frame
     .locator('body')
     .evaluate(() => navigator.platform.toLowerCase().includes('mac'))
-  await page.keyboard.press('ControlOrMeta+Shift+c')
   await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'View', exact: true }).click()
-  // on the word itself: a click on the paragraph's centre, past the end of its short line,
-  // left the caret in Source on GitHub's runner
+  // the View tab's buttons load on its first use, and the ribbon is shorter once they are in,
+  // which moves the page up: a click on Target made then landed on Source (GitHub's runner),
+  // so both shortcuts run with the View tab in place
+  await expect(frame.locator('[data-command="view.ribbonPrintLayout"]')).toBeVisible()
+  await paragraphs.nth(0).getByText('Source', { exact: true }).click()
+  await page.keyboard.press('ControlOrMeta+Shift+c')
+  // on the word itself, not the paragraph's centre past its end, and only once the caret is
+  // there: on GitHub's runner Paste formatting still found the caret in Source
   const target = paragraphs.nth(1)
   const box = (await target.boundingBox())!
   await target.click({ position: { x: 4, y: box.height / 2 } })
+  await expect
+    .poll(() => frame.locator('body').evaluate(() => getSelection()?.anchorNode?.textContent))
+    .toBe('Target')
   await page.keyboard.press(mac ? 'Meta+Shift+v' : 'Control+Alt+Shift+v')
   await expect(paragraphs.nth(1).locator('strong')).toHaveText('Target')
   await expect(paragraphs.nth(1)).toHaveCSS('text-align', 'center')
