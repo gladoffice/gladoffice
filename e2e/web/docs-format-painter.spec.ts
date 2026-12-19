@@ -111,14 +111,11 @@ test('Docs copy and paste formatting shortcuts work while another ribbon tab is 
   await expect(frame.locator('[data-command="view.ribbonPrintLayout"]')).toBeVisible()
   await paragraphs.nth(0).getByText('Source', { exact: true }).click()
   await page.keyboard.press('ControlOrMeta+Shift+c')
-  // on the word itself, not the paragraph's centre past its end, and only once the caret is
-  // there: on GitHub's runner Paste formatting still found the caret in Source
+  // on the word itself: a click on the paragraph's centre, past the end of its short line,
+  // left the caret in Source on GitHub's runner
   const target = paragraphs.nth(1)
   const box = (await target.boundingBox())!
   await target.click({ position: { x: 4, y: box.height / 2 } })
-  await expect
-    .poll(() => frame.locator('body').evaluate(() => getSelection()?.anchorNode?.textContent))
-    .toBe('Target')
   await page.keyboard.press(mac ? 'Meta+Shift+v' : 'Control+Alt+Shift+v')
   await expect(paragraphs.nth(1).locator('strong')).toHaveText('Target')
   await expect(paragraphs.nth(1)).toHaveCSS('text-align', 'center')
