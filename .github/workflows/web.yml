@@ -51,10 +51,11 @@ jobs:
         run: grep -q '"migan_pipeline_fp16.onnx"' dist/cutout/*/files.json
       # the specs import the font code, which reads the hosted-font list from the fonts pack,
       # font-site.spec.ts reads a family's faces, font-css.spec.ts builds a font site from the
-      # faces of its three families (FAMILIES there) and web-present.spec.ts inserts a library
-      # GLB: the shards fetch no packs. The specs that run the real CLI (acp-agent,
-      # browser-bridge) build its bundle from the checkout, which needs the generated WASM the
-      # shards do not build
+      # faces of its three families (FAMILIES there), web-present.spec.ts inserts a library
+      # GLB and the SVG asset specs count the library from its index (without it they expect
+      # the samples alone while the build serves the whole library): the shards fetch no packs.
+      # The specs that run the real CLI (acp-agent, browser-bridge) build its bundle from the
+      # checkout, which needs the generated WASM the shards do not build
       - name: Keep the build for the shards
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -70,6 +71,7 @@ jobs:
             packages/xlsx-wasm/generated
             packages/trace-wasm/generated
             packages/model-library/files
+            apps/svg/library/index.json
           include-hidden-files: true
           # mostly WebP, WOFF2 and minified code
           compression-level: 1
