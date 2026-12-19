@@ -64,6 +64,8 @@ jobs:
         with:
           build: 'true'
           packs: all
+          # the style site draws its share pictures and the top bar in headless Chromium
+          browsers: chromium
       # the tag names the version the web shell shows (tools/ci/release-check.mjs)
       - name: Version
         if: startsWith(github.ref, 'refs/tags/')
