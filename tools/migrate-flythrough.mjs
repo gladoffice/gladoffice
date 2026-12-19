@@ -675,11 +675,20 @@ function migratePatches(args) {
       trees[0],
       [...touched].filter((p) => git(['ls-tree', trees[0], '--', p]).trim()),
     )
+    // the scratch commits only feed format-patch, which keeps each patch's own author; a
+    // fixed committer lets this run where git has no identity configured (CI)
+    const scratchIdentity = {
+      GIT_COMMITTER_NAME: 'fly-through migration',
+      GIT_COMMITTER_EMAIL: 'migration@gladoffice.invalid',
+    }
     let parent = git(
       ['commit-tree', git(['write-tree'], { env: newIndex }).trim(), '-m', 'fly-through base'],
       {
         env: {
           ...process.env,
+          ...scratchIdentity,
+          GIT_AUTHOR_NAME: 'fly-through migration',
+          GIT_AUTHOR_EMAIL: 'migration@gladoffice.invalid',
           GIT_AUTHOR_DATE: '2026-11-28T00:00:00Z',
           GIT_COMMITTER_DATE: '2026-11-28T00:00:00Z',
         },
@@ -691,7 +700,7 @@ function migratePatches(args) {
       const tree = git(['write-tree'], { env: newIndex }).trim()
       parent = git(['commit-tree', tree, '-p', parent], {
         input: infos[i - 1].message,
-        env: { ...process.env, ...infos[i - 1].env },
+        env: { ...process.env, ...scratchIdentity, ...infos[i - 1].env },
       }).trim()
     }
     mkdirSync(out, { recursive: true })
