@@ -47,6 +47,7 @@
 
 ### Added
 
+- `export` of a design to HTML or Astro warns `missing_alt` (the pictures without alt text), as the Export dialog's notice; the export is not refused.
 - `svg apply` (MCP `svg_apply`): the new op `replaceMarkup {markup}` (group `document`) replaces the drawing with SVG markup, read as an opened `.svg` is, as the SVG editor's Code mode applies it; read the drawing again for its ids.
 - `convert clip.mp4 --to gif` (also `.webm`, `.mov`, `.m4v`; MCP `convert` with `to: "gif"`): a video file as a GIF by the Video viewer's own Save As GIF, run in a local Chrome, Chromium or Edge, with `--width` (16–720 px, default 480, never scaled up), `--fps` (1–24, default 15), `--start` and `--end` (the part, in seconds; MCP `width`, `fps`, `start`, `end`). `detail` gives `width`, `height`, `fps`, `frames`, `start` and `end`. Without a browser: `unavailable` (`detail.needs: "browser"`).
 - `image apply` (MCP `image_apply`) `applyLook {look, amount?, layer?}`: Filter › Looks…, one of 21 colour and film looks (`vintageFilm`, `faded`, `instant`, `lofi`, `expiredFilm`, `crossProcessed`, `warm`, `cool`, `fresh`, `goldenHour`, `tealOrange`, `vivid`, `muted`, `food`, `landscape`, `blackWhite`, `highContrastBw`, `sepia`, `silver`, `night`, `dreamy`) made of the editor's adjustments and filters, mixed with the original by `amount` (0–100, default 100), on the active layer inside the selection; the guide lists each look with one line.

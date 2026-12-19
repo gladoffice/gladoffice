@@ -553,4 +553,5 @@ export const DESIGN_EXPORTS_WARNING_CODES = [
   'pictures_not_converted',
   'fly_through_not_in_pptx',
   'svg_pages_zip',
+  'missing_alt',
 ] as const
