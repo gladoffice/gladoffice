@@ -18,6 +18,9 @@ async function closeSettings(page: Page) {
   const dialog = settingsDialog(page)
   await dialog.locator('.gladoffice-dialog-close').click()
   await expect(dialog).toBeHidden()
+  // closing is a Back the browser finishes later (history-queue.ts): the next navigation
+  // waits for it, or the Back lands after it and undoes it
+  await expect(page).not.toHaveURL(/#\/settings$/)
 }
 
 /** back to Home through the logo */
@@ -113,7 +116,8 @@ test('Settings opens from the top bar and the Menu and its choices apply at once
   await expect(dialog).toBeVisible()
   await closeSettings(page)
 
-  // its address opens it from a cold load
+  // its address opens it from a cold load (from Home, a change of hash alone loads nothing)
+  await page.goto('about:blank')
   await page.goto('/#/settings')
   await expect(dialog).toBeVisible()
 })
