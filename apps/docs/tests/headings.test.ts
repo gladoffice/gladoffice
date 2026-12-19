@@ -18,7 +18,8 @@ const text = (t: string): JsonNode => ({ type: 'text', text: t })
 const heading = (t: string, level: number): JsonNode => ({
   type: 'docHeading',
   attrs: { docxIndex: null, level },
-  content: [text(t)],
+  // ProseMirror refuses an empty text node, and Tiptap then opens an empty document
+  content: t ? [text(t)] : [],
 })
 
 /** a numbered heading: the paragraph is a list item whose style carries the outline level */
