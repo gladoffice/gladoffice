@@ -58,6 +58,8 @@ jobs:
         run: bun run build:web
       - name: Enforce browser-only graph and initial JS budget
         run: node tools/check-web-build.mjs
+      # the shards fetch no packs and build no WASM; the specs that run the real CLI build its
+      # bundle from the checkout, which needs the hosted-font lists and the generated WASM
       - name: Keep the build for the other jobs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -66,6 +68,9 @@ jobs:
             dist
             dist-usercontent
             apps/sheets/fixtures/generated
+            packages/fonts/hosted/**/*.json
+            packages/xlsx-wasm/generated
+            packages/trace-wasm/generated
           include-hidden-files: true
           # mostly WebP, WOFF2 and minified code
           compression-level: 1
