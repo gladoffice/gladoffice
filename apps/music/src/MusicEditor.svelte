@@ -45,7 +45,7 @@
   import { NotePreview, readPlayOnEntry, writePlayOnEntry } from './preview'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
   import type { AudioFormat } from './audio-formats'
-  import ChordEditor from './ChordEditor.svelte'
+  import { late } from './late-parts.svelte'
   import Panel from './Panel.svelte'
   import PianoKeyboard from './PianoKeyboard.svelte'
   import ScoreView from './ScoreView.svelte'
@@ -58,7 +58,7 @@
   void zoomGroup.then((group) => (zoomKeys = group))
   import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
   import NotePalette from './NotePalette.svelte'
-  import BarMenu, { BAR_MENU_KEYS, besideBarNumber, type BarMenuAt } from './BarMenu.svelte'
+  import { BAR_MENU_KEYS, besideBarNumber, type BarMenuAt } from './bar-menu'
   import MusicToolbar from './MusicToolbar.svelte'
   import MusicBanners from './MusicBanners.svelte'
   import ReferenceSlot from './reference/ReferenceSlot.svelte'
@@ -1063,7 +1063,7 @@
 
   // the bar menu focuses its first item as it opens
   $effect(() => {
-    if (!menu) return
+    if (!menu || !late.BarMenu) return
     editor.querySelector<HTMLElement>('.music-menu [role="menuitem"]')?.focus()
   })
   /** ↑/↓ (wrapping), Home and End move through the bar menu; Escape closes it. */
@@ -1529,9 +1529,9 @@
     </span>
   </div>
 
-  {#if chord}
+  {#if chord && late.ChordEditor}
     {@const c = chord}
-    <ChordEditor
+    <late.ChordEditor
       {strings}
       keyName={controller.doc.global.key}
       bar={c.bar}
@@ -1601,7 +1601,7 @@
     {/await}
   {/if}
 
-  {#if menu}
-    <BarMenu {menu} env={barMenu} {t} onkeydown={menuKeydown} onclose={() => (menu = null)} />
+  {#if menu && late.BarMenu}
+    <late.BarMenu {menu} env={barMenu} {t} onkeydown={menuKeydown} onclose={() => (menu = null)} />
   {/if}
 </div>

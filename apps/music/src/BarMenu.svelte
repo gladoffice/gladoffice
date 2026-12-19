@@ -1,32 +1,10 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The bar menu (right-click or long press on a bar). Its rows are a model here
-     (`barMenuRows`), which the command search lists and opens too (command-search.ts). -->
+     (`barMenuRows`), whose keys the command search lists and opens too (bar-menu.ts). -->
 <script module lang="ts">
-  /** A bar of a section and where its menu opens. */
-  export interface BarMenuAt {
-    section: string
-    bar: number
-    at: { x: number; y: number }
-  }
+  import type { BarMenuAt, BarMenuEnv } from './bar-menu'
 
-  /** What the rows do in the editor that draws the menu. */
-  interface BarMenuEnv {
-    apply(ops: unknown[]): unknown
-    editChord(bar: BarMenuAt): void
-    paste(section: string, bar: number): unknown
-  }
-
-  /** The rows' label keys, in order. */
-  export const BAR_MENU_KEYS = [
-    'addBarBefore',
-    'addBarAfter',
-    'duplicateBar',
-    'deleteBar',
-    'editChord',
-    'pasteAsNewBars',
-  ] as const
-
-  /** Each row by its label's key, and what it does on bar `m`. */
+  /** Each row by its label's key (BAR_MENU_KEYS' order), and what it does on bar `m`. */
   const barMenuRows = (env: BarMenuEnv, m: BarMenuAt) =>
     [
       ['addBarBefore', () => env.apply([{ op: 'addBar', section: m.section, at: m.bar }])],
@@ -36,12 +14,6 @@
       ['editChord', () => env.editChord(m)],
       ['pasteAsNewBars', () => void env.paste(m.section, m.bar)],
     ] as const
-
-  /** Where the command search opens the menu: just under the first bar's number. */
-  export function besideBarNumber(editor: HTMLElement): { x: number; y: number } {
-    const number = editor.querySelector('.music-bar-number')?.getBoundingClientRect()
-    return { x: number?.left ?? 16, y: (number?.bottom ?? 16) + 4 }
-  }
 </script>
 
 <script lang="ts">

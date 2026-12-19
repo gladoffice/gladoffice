@@ -94,13 +94,19 @@ function aliased(change, next) {
 // The snapshot reads a unit from description words, so an enum's unit is a word that named
 // something else ("chart-grow (bars rise)"); an enum's values bind a caller, not that word.
 // So was "in" on a whole number ("0-11 in PowerPoint's order"): no field counts whole inches.
+// A plain text field binds no unit either ("s" from "an http(s) URL"); arrays, objects and
+// choices can hold numbers, so their units stay.
 function wordUnit(change, prev) {
   if (!change.path.endsWith('.unit')) return false
   const field = change.path
     .split('.')
     .slice(0, -1)
     .reduce((node, key) => node?.[key], prev)
-  return Array.isArray(field?.enum) || (field?.type === 'integer' && field.unit === 'in')
+  return (
+    Array.isArray(field?.enum) ||
+    (field?.type === 'integer' && field.unit === 'in') ||
+    (field?.type !== undefined && [field.type].flat().every((t) => t === 'string' || t === 'null'))
+  )
 }
 
 /** an input's bounds: dropping one loosens the input (additive), adding one tightens it (breaking) */

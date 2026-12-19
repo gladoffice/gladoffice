@@ -616,7 +616,9 @@ field's description names); `errors`, each code with its exit code; `warning_cod
   when it runs headless are additive. Moving the old name to
   `aliases` or `field_aliases`, annotations, the
   derived sections and a changed `usage` or `description` text (help that names a new option;
-  coordinator decision, 2026-11-25) need nothing. It exits 1 with the reasons. `test:affected` runs it when
+  coordinator decision, 2026-11-25) need nothing, and so does a unit dropped from an enum or a
+  plain text field (a word of the description, such as the "s" of "http(s)", never a unit a
+  caller sends). It exits 1 with the reasons. `test:affected` runs it when
   the CLI, the op catalogues, the alias layer, the bridge protocol or the app control's
   catalogue change (`CONTRACT_SOURCES` in `tools/test-affected.mjs`).
 

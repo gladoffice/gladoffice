@@ -779,13 +779,15 @@ export const kindBuild = {
   music: {
     source: '/apps/music/src/index.ts',
     mount: 'page',
-    // 2390 → 2400: the first public commit models 2394 ms (2393 already in late November);
-    // moving code to a later tier is the follow-up
-    firstOpenMs: 2400,
+    firstOpenMs: 2390,
     likelyAfterOpen: [
       {
         module: /\/apps\/music\/src\/score-export\.ts$/,
         why: 'Export the score as PDF or PNG (File menu)',
+      },
+      {
+        module: /\/apps\/music\/src\/(ChordEditor|BarMenu)\.svelte$/,
+        why: 'the chord editor and the bar menu (music/editor.md), which the editor loads as soon as it is open',
       },
       lazySelect("the toolbar's Count-in, the panel's Tracks, Song and Marks fields"),
       ...pdfOutput,

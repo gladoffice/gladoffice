@@ -12458,8 +12458,7 @@
           },
           "url": {
             "required": true,
-            "type": "string",
-            "unit": "s"
+            "type": "string"
           }
         },
         "group": "content"
@@ -12535,8 +12534,7 @@
           },
           "url": {
             "required": true,
-            "type": "string",
-            "unit": "s"
+            "type": "string"
           },
           "width": {
             "type": [
@@ -12814,8 +12812,7 @@
           },
           "url": {
             "required": true,
-            "type": "string",
-            "unit": "s"
+            "type": "string"
           }
         },
         "group": "content"
@@ -13344,8 +13341,7 @@
             "type": [
               "string",
               "null"
-            ],
-            "unit": "s"
+            ]
           },
           "italic": {
             "type": "boolean"
