@@ -3,7 +3,7 @@
 # exported function per command, each parsing its arguments and calling the core.
 [package]
 name = "gladoffice-desktop-node"
-version = "1.0.0-alpha.0"
+version = "1.0.0-alpha.0.dev.1"
 description = "GladOffice desktop app: the native logic as a Node addon"
 authors = ["Tom Chen & GladOffice contributors"]
 license = "Apache-2.0"

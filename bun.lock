@@ -139,7 +139,7 @@
     },
     "apps/desktop": {
       "name": "@gladoffice/desktop",
-      "version": "1.0.0-alpha.0",
+      "version": "1.0.0-alpha.0.dev.1",
       "dependencies": {
         "@gladoffice/bridge-protocol": "*",
         "@gladoffice/web": "*",
@@ -471,7 +471,7 @@
     },
     "apps/web": {
       "name": "@gladoffice/web",
-      "version": "1.0.0-alpha.0",
+      "version": "1.0.0-alpha.0.dev.1",
       "dependencies": {
         "@gladoffice/agent-core": "*",
         "@gladoffice/ai-web": "*",
@@ -657,7 +657,7 @@
     },
     "packages/cli": {
       "name": "gladoffice",
-      "version": "1.0.0-alpha.0",
+      "version": "1.0.0-alpha.0.dev.1",
       "bin": {
         "gladoffice": "bin/gladoffice",
       },
