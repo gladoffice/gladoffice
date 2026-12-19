@@ -22,6 +22,7 @@ test('the shortcut scan reports Windows chords, Cmd and glyphs out of order', ()
     "title={t('Duplicate (⌘D)')}",
     "  keys: ['⌃⌥⇧⌘K', '⌥-drag', '⇧F5 / ⌘↩'],",
     "  'Mod-Shift-Enter': () => insertColumnBreak(this.editor),",
+    "  { key: 'Mod-Shift-z', preventDefault: true, run: redo },",
     '  // Ctrl+Z undoes (a comment)',
     "  shift_jis: 'Shift-JIS',",
     "  text: 'Shift the view, then press ⌘+ to zoom in'",

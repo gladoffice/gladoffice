@@ -92,8 +92,12 @@ export const ALLOWED = [
 ]
 
 const WINDOWS = /\b(?:Ctrl|Strg|Cmd|Command|Option|Alt|Shift)\s*[+-]\s*(?!JIS)(?=[^\s'"`,)])/
-/** a ProseMirror or CodeMirror key name ('Mod-Shift-Enter'): binding syntax, not shown */
-const KEYMAP_NAME = /(['"])(?:(?:Mod|Ctrl|Alt|Shift|Meta|Cmd)-)+[^'"\s]+\1(?=\s*:)/g
+/**
+ * a ProseMirror or CodeMirror key name ('Mod-Shift-Enter': …, or CodeMirror's
+ * { key: 'Mod-Shift-z' }): binding syntax, not shown
+ */
+const KEYMAP_NAME =
+  /(['"])(?:(?:Mod|Ctrl|Alt|Shift|Meta|Cmd)-)+[^'"\s]+\1(?=\s*:)|(?<=\bkey:\s*)(['"])(?:(?:Mod|Ctrl|Alt|Shift|Meta|Cmd)-)+[^'"\s]+\2/g
 const CMD = /\bCmd\b/
 const ORDER = '⌃⌥⇧⌘'
 const GLYPHS = /[⌃⌥⇧⌘]{2,}/g
