@@ -129,28 +129,84 @@ test('Home gallery right-click opens the style menu and Escape returns focus', a
   // the first card is always in the ribbon row, whatever the window's width
   const card = frame.locator('.style-gallery [data-style-id="Normal"]')
   const box = (await card.boundingBox())!
+  // a passive event log, printed only when the test fails: on GitHub's runner Shift+F10 right
+  // after Escape sometimes opened no menu, never here (dev1-fixes 21, 2026-12-19); installed
+  // before the steps and read only at the end, so the timing between the keys stays as it was
+  await frame.locator('body').evaluate(() => {
+    const w = window as unknown as { __diag: string[] }
+    w.__diag = []
+    const at = () => performance.now().toFixed(1)
+    const name = (n: EventTarget | null) => {
+      const el = n as HTMLElement | null
+      return el?.tagName ? `${el.tagName}.${String(el.className).slice(0, 30)}` : String(n)
+    }
+    for (const type of ['keydown', 'keyup', 'contextmenu', 'focusin', 'focusout', 'mousedown'])
+      for (const capture of [true, false])
+        window.addEventListener(
+          type,
+          (event) => {
+            const k = event as KeyboardEvent
+            w.__diag.push(
+              `${at()} ${capture ? 'cap' : 'bub'} ${type} ${k.key ?? ''} shift=${k.shiftKey} prevented=${event.defaultPrevented} target=${name(event.target)} active=${name(document.activeElement)}`,
+            )
+          },
+          capture,
+        )
+    for (const type of ['blur', 'focus', 'resize'])
+      window.addEventListener(type, () => w.__diag.push(`${at()} window ${type}`))
+    new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes)
+          if (
+            (node as Element).querySelector?.('[role="menu"]') ||
+            (node as Element).matches?.('[role="menu"], .styles-pane-menu-backdrop')
+          )
+            w.__diag.push(`${at()} menu added`)
+        for (const node of record.removedNodes)
+          if (
+            (node as Element).querySelector?.('[role="menu"]') ||
+            (node as Element).matches?.('[role="menu"], .styles-pane-menu-backdrop')
+          )
+            w.__diag.push(`${at()} menu removed`)
+      }
+    }).observe(document.body, { childList: true, subtree: true })
+  })
+  const dump = async () => {
+    const lines = await frame
+      .locator('body')
+      .evaluate(() => (window as unknown as { __diag: string[] }).__diag)
+    for (const line of lines) console.log(`DIAG ${line}`)
+  }
   await card.click({ button: 'right' })
   const menu = frame.getByRole('menu')
-  await expect(menu.getByRole('menuitem')).toHaveText([
-    'Modify…',
-    'Update to Match Selection',
-    'New Style…',
-  ])
-  // the menu opens at the pointer, as the Styles pane's does
-  const at = (await menu.boundingBox())!
-  expect(Math.abs(at.x - (box.x + box.width / 2))).toBeLessThan(4)
-  expect(Math.abs(at.y - (box.y + box.height / 2))).toBeLessThan(4)
-  await expect(menu.getByRole('menuitem').first()).toBeFocused()
-  await page.keyboard.press('Escape')
-  await expect(menu).toHaveCount(0)
-  await expect(card).toBeFocused()
-  await page.keyboard.press('Shift+F10')
-  await expect(menu.getByRole('menuitem').first()).toBeFocused()
-  await menu.getByRole('menuitem', { name: 'Modify…' }).click()
-  const dialog = frame.getByRole('dialog')
-  await expect(dialog).toBeVisible()
-  await expect(dialog.getByRole('textbox', { name: 'Name' })).toHaveValue('Normal')
-  await page.keyboard.press('Escape')
-  await expect(dialog).toHaveCount(0)
-  await expect(card).toBeFocused()
+  try {
+    await runSteps()
+  } catch (error) {
+    await dump()
+    throw error
+  }
+  async function runSteps() {
+    await expect(menu.getByRole('menuitem')).toHaveText([
+      'Modify…',
+      'Update to Match Selection',
+      'New Style…',
+    ])
+    // the menu opens at the pointer, as the Styles pane's does
+    const at = (await menu.boundingBox())!
+    expect(Math.abs(at.x - (box.x + box.width / 2))).toBeLessThan(4)
+    expect(Math.abs(at.y - (box.y + box.height / 2))).toBeLessThan(4)
+    await expect(menu.getByRole('menuitem').first()).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(menu).toHaveCount(0)
+    await expect(card).toBeFocused()
+    await page.keyboard.press('Shift+F10')
+    await expect(menu.getByRole('menuitem').first()).toBeFocused()
+    await menu.getByRole('menuitem', { name: 'Modify…' }).click()
+    const dialog = frame.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('textbox', { name: 'Name' })).toHaveValue('Normal')
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await expect(card).toBeFocused()
+  }
 })
