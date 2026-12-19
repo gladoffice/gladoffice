@@ -26,7 +26,18 @@ async function putRecoveryCopy(page: Page) {
         }
         request.onsuccess = () => {
           const transaction = request.result.transaction('autosaves', 'readwrite')
-          transaction.objectStore('autosaves').put('unsaved draft', 'e2e-test-copy')
+          // a record as the shell writes it (platform.autosave.put): Clear all data first
+          // reads every copy, and a malformed one refuses the clear
+          transaction.objectStore('autosaves').put(
+            {
+              id: 'e2e-test-copy',
+              name: 'Draft.txt',
+              bytes: new TextEncoder().encode('unsaved draft'),
+              mimeType: 'text/plain',
+              lastModified: Date.now(),
+            },
+            'e2e-test-copy',
+          )
           transaction.oncomplete = () => {
             request.result.close()
             resolve()
@@ -55,7 +66,8 @@ async function readRecoveryCopy(page: Page): Promise<string | undefined> {
           const get = db.transaction('autosaves').objectStore('autosaves').get('e2e-test-copy')
           get.onsuccess = () => {
             db.close()
-            resolve(get.result as string | undefined)
+            const copy = get.result as { bytes: Uint8Array } | undefined
+            resolve(copy && new TextDecoder().decode(copy.bytes))
           }
           get.onerror = () => resolve(undefined)
         }
