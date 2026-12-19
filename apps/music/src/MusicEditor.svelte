@@ -45,6 +45,7 @@
   import { NotePreview, readPlayOnEntry, writePlayOnEntry } from './preview'
   import type { OpFailure } from '@gladoffice/platform/op-catalog'
   import type { AudioFormat } from './audio-formats'
+  import { late } from './late-parts.svelte'
   import Panel from './Panel.svelte'
   import PianoKeyboard from './PianoKeyboard.svelte'
   import ScoreView from './ScoreView.svelte'
@@ -55,11 +56,6 @@
   const zoomLate = import('./late/strings.svelte').then((late) => late.lateText)
   let zoomKeys = $state.raw<Awaited<typeof zoomGroup>>()
   void zoomGroup.then((group) => (zoomKeys = group))
-  /** the chord editor and the bar menu, loaded right after the first open, not in it (quality.md, Budgets) */
-  let ChordEditor = $state.raw<typeof import('./ChordEditor.svelte').default>()
-  void import('./ChordEditor.svelte').then((module) => (ChordEditor = module.default))
-  let BarMenu = $state.raw<typeof import('./BarMenu.svelte').default>()
-  void import('./BarMenu.svelte').then((module) => (BarMenu = module.default))
   import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
   import NotePalette from './NotePalette.svelte'
   import { BAR_MENU_KEYS, besideBarNumber, type BarMenuAt } from './bar-menu'
@@ -1067,7 +1063,7 @@
 
   // the bar menu focuses its first item as it opens
   $effect(() => {
-    if (!menu || !BarMenu) return
+    if (!menu || !late.BarMenu) return
     editor.querySelector<HTMLElement>('.music-menu [role="menuitem"]')?.focus()
   })
   /** ↑/↓ (wrapping), Home and End move through the bar menu; Escape closes it. */
@@ -1533,9 +1529,9 @@
     </span>
   </div>
 
-  {#if chord && ChordEditor}
+  {#if chord && late.ChordEditor}
     {@const c = chord}
-    <ChordEditor
+    <late.ChordEditor
       {strings}
       keyName={controller.doc.global.key}
       bar={c.bar}
@@ -1605,7 +1601,7 @@
     {/await}
   {/if}
 
-  {#if menu && BarMenu}
-    <BarMenu {menu} env={barMenu} {t} onkeydown={menuKeydown} onclose={() => (menu = null)} />
+  {#if menu && late.BarMenu}
+    <late.BarMenu {menu} env={barMenu} {t} onkeydown={menuKeydown} onclose={() => (menu = null)} />
   {/if}
 </div>
