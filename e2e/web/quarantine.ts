@@ -4,7 +4,7 @@
 // exactly these, allowed to fail, so their results are still recorded. An entry lasts seven
 // days and the list holds at most five (tools/tests/e2e-ci-specs.test.mjs).
 
-export interface Quarantined {
+interface Quarantined {
   /** the spec file, as in ci-specs.ts */
   spec: string
   /** the test's own title, as written in the spec */
