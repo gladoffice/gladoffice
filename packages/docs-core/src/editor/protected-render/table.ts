@@ -18,8 +18,6 @@ import {
 import { DK_SIDE, dkBackground, dkBorder, dkColor } from '../dark-page'
 import { fillInk } from '../shading-ink'
 import type { Run, TableModel, TableParagraph, TextboxDisplay } from '@gladoffice/docx-engine'
-// the defining modules, not the extensions index: pictures.ts reaches this file, and a bundle
-// that enters that cycle there (the CLI's esbuild split) ran the index before pictures.ts
 import type { DomSpec } from '../extensions/block-attrs'
 import {
   type TableBordersAttr,

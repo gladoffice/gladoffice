@@ -52,8 +52,9 @@ const reaches = (from: string, to: string, seen = new Set<string>()): boolean =>
   )
 
 it('no module the editor extensions come from sits in an import cycle', () => {
-  const index = join(src, 'editor/extensions.ts')
-  const inCycle = imports(index)
+  // the index's list and the header and footer editor's list (hfSubExtensions)
+  const lists = ['editor/extensions.ts', 'editor/hf-editor.ts'].map((file) => join(src, file))
+  const inCycle = [...new Set(lists.flatMap(imports))]
     .filter((module) => reaches(module, module))
     .map((module) => relative(src, module))
   expect(inCycle).toEqual([])

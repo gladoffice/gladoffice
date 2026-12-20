@@ -2,7 +2,8 @@
 // Modified by GladOffice.
 // In-place editing of a chart block's title, series names, category labels and cached
 // values. Apart from chart.ts so the chart drawing (chart.ts, chart-axes.ts, chart-plots.ts,
-// chart-svg.ts), which loads on first use, stays outside the editor's import cycle
+// chart-svg.ts), which loads on first use, imports nothing from the editor's extensions; not
+// re-exported from protected-render.ts, which would put it in an import cycle with them
 // (docs-word-fidelity.md, Budgets).
 
 import type { ChartDisplay } from '@gladoffice/docx-engine'
