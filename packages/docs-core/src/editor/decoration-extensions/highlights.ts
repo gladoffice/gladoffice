@@ -3,7 +3,7 @@
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
-import { SearchHighlight } from '../extensions'
+import type { SearchHighlight } from '../extensions'
 
 export const searchPluginKey = new PluginKey<DecorationSet>('docSearch')
 

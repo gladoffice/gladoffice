@@ -17,7 +17,7 @@ import type {
   TextboxDisplay,
 } from '@gladoffice/docx-engine'
 import type { ListItemRef } from '../numbering'
-import { wireChartEditing } from '../protected-render'
+import { wireChartEditing } from '../protected-render/chart-editing'
 import {
   svgPictureOfMeta,
   persistableImage,
@@ -44,9 +44,6 @@ import {
   revisionDisplayState,
 } from '../revision-view'
 import type { Decoration } from '@tiptap/pm/view'
-export { textboxBandBottom, textboxBandTop, wrapSliverGuardCss } from './protected-box-spec'
-export { protectedDomSpec, IMAGE_RESIZE_HANDLES } from './protected-spec'
-export type { ImageResizeHandle } from './protected-spec'
 
 export const DocProtected = Node.create({
   name: 'docProtected',

@@ -110,18 +110,6 @@ export function docsTextErrors(report, viteManifest) {
   return errors
 }
 
-/**
- * architecture.md, Chunk grouping rules 9: chunk cycles older than the check, by chunk name
- * (the file name without its hash), sorted. Both run without a top-level read across the
- * cycle today; the list only shrinks.
- */
-export const KNOWN_CHUNK_CYCLES = new Set([
-  'context-menu-model, format-dialog-session.svelte',
-  'export-fonts, loader',
-])
-
-const chunkName = (file) => /([^/\\]+)-[\w-]{8}\.js$/.exec(file)?.[1] ?? file
-
 // Tarjan's strongly connected components
 export function chunkCycleErrors(viteManifest) {
   const graph = manifestGraph(viteManifest)
@@ -150,10 +138,9 @@ export function chunkCycleErrors(viteManifest) {
     } while (member !== file)
     if (cycle.length === 1) return
     cycle.sort()
-    if (!KNOWN_CHUNK_CYCLES.has(cycle.map(chunkName).sort().join(', ')))
-      errors.push(
-        `These chunks import each other statically, so one runs before another is initialised: ${cycle.join(', ')} (architecture.md, Chunk grouping rules 9)`,
-      )
+    errors.push(
+      `These chunks import each other statically, so one runs before another is initialised: ${cycle.join(', ')} (architecture.md, Chunk grouping rules 9)`,
+    )
   }
   for (const file of [...graph.keys()].sort()) if (!order.has(file)) visit(file)
   return errors

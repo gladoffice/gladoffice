@@ -62,8 +62,7 @@ import {
 } from './block-attrs'
 import { MARKER_NATURAL_LINE_HEIGHT, substituteMarkerStyles } from './list-numbering'
 import { persistableImage, EMU_PER_PX, floatZIndex } from './pictures'
-import { wrapSliverGuardCss } from './protected-node'
-import { BAND_SHIFT_CSS, PAGE_BAND_FLOAT_CSS } from './protected-box-spec'
+import { BAND_SHIFT_CSS, PAGE_BAND_FLOAT_CSS, wrapSliverGuardCss } from './protected-box-spec'
 
 /**
  * Undo and Redo with Ctrl+Shift+Z always a redo. When a keydown's key stays lowercase with Shift

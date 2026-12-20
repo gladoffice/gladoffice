@@ -1015,11 +1015,19 @@ chunk goes wherever its worker goes, its lazy parts too`.
      `code-diff` import each other, and every Code tab failed to open with "Cannot access
      'Ye' before initialization" (RC of 2026-12-17; build 35 had the same with the 3D
      model's chunks). `chunkCycleErrors` in `tools/check-web-build/graph.mjs` fails a build
-     with a cycle in `.vite/manifest.json`'s `imports`, except the two named in
-     `KNOWN_CHUNK_CYCLES`, older than the check, which only shrinks. Acceptance
+     with a cycle in `.vite/manifest.json`'s `imports`; none is exempt. Pinning a module into
+     a named chunk can close such a cycle: Docs' menu model, left to Rollup, imported the
+     spelling pinned into the menu's chunk, and the artboard's id helper, pinned into
+     `export-fonts`, was imported by the editor's core chunk, which `export-fonts` imports.
+     The model now joins the menu's chunk and the id helper is left to Rollup. Acceptance
      (`tools/tests/check-web-build.test.mjs`):
-     `a static import cycle between chunks fails the build`,
-     `a known chunk cycle passes until it is broken`.
+     `a static import cycle between chunks fails the build`.
+     Inside a package the same holds for the modules a list read at a module's top level
+     is built from: Vite's module runner hands a module in an import cycle unfinished to a
+     second importer that loads it at the same time (Docs' tests load every lazy part at
+     once), so Docs' editor extension list held an undefined extension once on CI.
+     Acceptance (`packages/docs-core/tests/extensions-load-order.test.ts`):
+     `no module the editor extensions come from sits in an import cycle`.
 - **Compressed sizes.** `gladoffice-build.json` records, for every `.js`, `.css`, `.wasm`,
   `.html`, `.json` and `.svg` file the build hashes into its version (not the style site),
   the raw size, the gzip size at level 9 and the Brotli size at quality 11 (`sizes`), which
@@ -2964,9 +2972,10 @@ registration rejects with an error naming the capability. The roots:
   every capability, then `@gladoffice/artboard/island`), and in the shell, which draws
   artboard pages but reaches only charts, the template shelf (`TemplateShelf.svelte`) and
   file thumbnails (`apps/web/src/artboard-thumbnail.ts`) with `pptxChart` alone. The
-  registry and artboard's id helper join the `export-fonts` chunk, which Design's and
-  Slides' openings load anyway (`artboardShared`, `apps/web/config/shared-helpers.ts`), so
-  they add no request to a first open and nothing to the shell's initial JavaScript;
+  registry joins the `export-fonts` chunk, which Design's and Slides' openings load anyway
+  (`artboardShared`, `apps/web/config/shared-helpers.ts`), so it adds no request to a first
+  open and nothing to the shell's initial JavaScript; artboard's id helper is left to
+  Rollup (Chunk grouping rules 9);
 - the artboard dev harness (`packages/artboard/dev/src/capabilities.ts`, also the render
   page of the template tools), which artboard's unit tests load as a Vitest setup file;
 - the CLI's page renderer (`packages/cli/src/design-page.ts`, the chart only).

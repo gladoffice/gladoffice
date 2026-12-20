@@ -12,10 +12,24 @@ import {
   type ParaFrameBox,
   type TextboxDisplay,
 } from '@gladoffice/docx-engine'
-import { CHART_MAX_WIDTH_PX, chartTitleRowPx } from '../protected-render'
+// the defining module, not protected-render.ts: its exports reach back here, and a module in an
+// import cycle that two imports load at once hands one of them its unfinished exports
+import { CHART_MAX_WIDTH_PX, chartTitleRowPx } from '../protected-render/chart'
 import { isStraightLineKind } from '../shape-svg'
 import { PERSISTABLE_IMAGE_URL } from '../sanitize-markdown-html'
-import { type ImageResizeHandle, IMAGE_RESIZE_HANDLES } from './protected-node'
+
+export type ImageResizeHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
+
+export const IMAGE_RESIZE_HANDLES: readonly ImageResizeHandle[] = [
+  'nw',
+  'n',
+  'ne',
+  'e',
+  'se',
+  's',
+  'sw',
+  'w',
+]
 
 /** Protected whole-unit blocks: images, passthrough (charts, math, ...). */
 /**

@@ -3,7 +3,6 @@
 import {
   cssAutoLineMult,
   cssFontFamily,
-  cssRunFontFamily,
   cssGridLineBase,
   cssGridSpacingPt,
   cssLineHeight,
@@ -45,32 +44,13 @@ import {
   inferredBidi,
 } from '../convert'
 import { cellPadPx } from '../border-metrics'
-import { padSegments, runSpansWithPads, renderTextboxSpec } from './textbox'
-
-/** Max explicit run size (half-points, plus uniformity) when every run declares one (blockAttrs' strut rule). */
-export function runStrutHalfPoints(runs: Run[]): { halfPoints: number; uniform: boolean } | null {
-  let max: number | null = null
-  let min: number | null = null
-  for (const run of runs) {
-    if (SPACE_ONLY_RE.test(run.text)) continue
-    if (run.sizeHalfPoints == null) return null
-    max = Math.max(max ?? 0, run.sizeHalfPoints)
-    min = Math.min(min ?? Infinity, run.sizeHalfPoints)
-  }
-  return max === null ? null : { halfPoints: max, uniform: max === min }
-}
-
-/** Run[] port of extensions' paraDeclaredFontFamily (strut face follows the runs). */
-export function runsDeclaredFontFamily(runs: Run[]): string | null {
-  let first: string | null = null
-  for (const run of runs) {
-    const ea = run.font || null
-    const ascii = run.fontAscii || null
-    if (!ea && !ascii) return null
-    first ??= cssRunFontFamily(ascii, ea)
-  }
-  return first
-}
+import {
+  padSegments,
+  runSpansWithPads,
+  renderTextboxSpec,
+  runStrutHalfPoints,
+  runsDeclaredFontFamily,
+} from './textbox'
 
 /**
  * Cell paragraph block: run-size strut + line factor + explicit line spacing,

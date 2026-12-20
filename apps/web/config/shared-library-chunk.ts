@@ -161,8 +161,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (platformBasics.test(path)) return 'platform-text'
   // the artboard's export fonts and the list markers they read: Design's and Slides' first
   // open loads them, and the SVG editor's SVG export too, from outside the artboard; one
-  // chunk instead of two split off the artboard's; with the editor's capability registry and
-  // id helper (config/shared-helpers.ts, artboardShared)
+  // chunk instead of two split off the artboard's; with the editor's capability registry
+  // (config/shared-helpers.ts, artboardShared)
   if (exportFonts.test(path) || artboardShared.test(path)) return 'export-fonts'
   // three.js (config/scene3d-chunks.ts)
   return editorControlChunk(path) ?? scene3dChunk(path)

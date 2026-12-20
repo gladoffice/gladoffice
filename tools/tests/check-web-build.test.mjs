@@ -122,18 +122,6 @@ test('a static import cycle between chunks fails the build', () => {
   assert.deepEqual(chunkCycleErrors(lazy), [])
 })
 
-test('a known chunk cycle passes until it is broken', () => {
-  const known = {
-    a: { file: 'assets/export-fonts-Bo7Pfn5S.js', imports: ['b'] },
-    b: { file: 'assets/loader-CTMIOW-t.js', imports: ['a'] },
-  }
-  assert.deepEqual(chunkCycleErrors(known), [])
-  // a third chunk joining it makes another cycle
-  known.b.imports.push('c')
-  known.c = { file: 'assets/picker-hJ43sQhH.js', imports: ['a'] }
-  assert.equal(chunkCycleErrors(known).length, 1)
-})
-
 test('the SVG editor stays out of the initial shell', () => {
   for (const id of ['/repo/apps/svg/src/index.ts', 'C:\\repo\\apps\\svg\\src\\engine\\sample.ts'])
     assert.match(checkModuleGraph(report([id])).join(), /entered the initial shell/, id)

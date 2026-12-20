@@ -116,9 +116,11 @@ export function editorControlChunk(path: string): string | undefined {
   // The right-click menu opens formatting dialogs against the captured selection. A run
   // picture's resize handles and move join it: out of Docs' first open (build b40: 971,094 B
   // of 947 KiB), fetched with the menu while idle (kind-build-rules.ts, docsLikely). The
-  // desktop app's spelling joins it too: the menu imports it, and the web never needs it.
+  // desktop app's spelling joins it too: the menu imports it, and the web never needs it. So
+  // does the menu's model, which imports the spelling: in the chunk it shared with the dialogs
+  // that chunk and this one imported each other (architecture.md, Chunk grouping rules 9).
   if (
-    /\/(?:apps\/docs\/src\/(?:web-svelte\/ContextMenu(?:Panel)?\.svelte(?:\?|$)|renderer\/(?:format-dialog-session\.svelte|desktop-spelling)\.ts$)|packages\/docs-core\/src\/editor\/extensions\/run-picture-(?:handles|move)\.ts$)/.test(
+    /\/(?:apps\/docs\/src\/(?:web-svelte\/ContextMenu(?:Panel)?\.svelte(?:\?|$)|renderer\/(?:format-dialog-session\.svelte|desktop-spelling|context-menu-model)\.ts$)|packages\/docs-core\/src\/editor\/extensions\/run-picture-(?:handles|move)\.ts$)/.test(
       path,
     )
   )
@@ -208,15 +210,14 @@ export const middleClick =
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard
- * capabilities) and its id helper (about 0.2 KB), kept in the `export-fonts` chunk, which
- * Design's and Slides' openings load anyway, instead of a tiny chunk of their own: the
- * island's entry, the template shelf, file thumbnails and the editor's own chunks share
- * the registry, and the id helper leaves the editor's factory chunk once the chart renderer
- * is imported from the island's entry, where no editor code is loaded yet. Neither imports
- * anything (types only), so they take nothing else into that chunk; never the `svelte`
- * chunk, which would put editor code in the shell's initial JavaScript.
+ * capabilities), kept in the `export-fonts` chunk, which Design's and Slides' openings load
+ * anyway, instead of a tiny chunk of their own: the island's entry, the template shelf, file
+ * thumbnails and the editor's own chunks share it. It imports nothing (types only), so it
+ * takes nothing else into that chunk; never the `svelte` chunk, which would put editor code
+ * in the shell's initial JavaScript. Its id helper stays out: the editor's core chunk,
+ * which `export-fonts` imports, imports it (architecture.md, Chunk grouping rules 9).
  */
-export const artboardShared = /\/packages\/artboard\/src\/(?:host\/capabilities|utils\/id)\.ts$/
+export const artboardShared = /\/packages\/artboard\/src\/host\/capabilities\.ts$/
 
 /**
  * `@gladoffice/ui`'s shape gallery and shape clip paths as one chunk: Sheets (Insert > Shapes)

@@ -311,20 +311,30 @@ describe('the shapes chunk', () => {
   })
 })
 
-describe('the design editor in the export-fonts chunk', () => {
-  it('the capability registry and the id helper join a chunk Design and Slides open with, never the shell', () => {
+describe("Docs' right-click menu chunk", () => {
+  it("the menu's model joins the menu's chunk with the spelling it imports", () => {
+    // in a chunk of its own, shared with the dialogs, the two chunks imported each other
     for (const file of [
-      'packages/artboard/src/host/capabilities.ts',
-      'packages/artboard/src/utils/id.ts',
-    ]) {
-      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('export-fonts')
-      expect(sharedHelpers.test(`/repo/${file}`)).toBe(false)
-      // no imports but types: a manual chunk takes in what its modules import
-      expect(readFileSync(resolve(repo, file), 'utf8')).not.toMatch(
-        /^\s*import\s(?!type\s)[^'"]*['"]/m,
-      )
-    }
-    expect(sharedLibraryChunk('/repo/packages/artboard/src/utils/factory.ts')).toBeUndefined()
+      'apps/docs/src/web-svelte/ContextMenu.svelte',
+      'apps/docs/src/renderer/context-menu-model.ts',
+      'apps/docs/src/renderer/desktop-spelling.ts',
+    ])
+      expect(sharedLibraryChunk(`/repo/${file}`), file).toBe('format-dialog-session.svelte')
+  })
+})
+
+describe('the design editor in the export-fonts chunk', () => {
+  it('the capability registry joins a chunk Design and Slides open with, never the shell', () => {
+    const file = 'packages/artboard/src/host/capabilities.ts'
+    expect(sharedLibraryChunk(`/repo/${file}`)).toBe('export-fonts')
+    expect(sharedHelpers.test(`/repo/${file}`)).toBe(false)
+    // no imports but types: a manual chunk takes in what its modules import
+    expect(readFileSync(resolve(repo, file), 'utf8')).not.toMatch(
+      /^\s*import\s(?!type\s)[^'"]*['"]/m,
+    )
+    // the editor's core chunk, which export-fonts imports, imports the id helper
+    for (const left of ['utils/id.ts', 'utils/factory.ts'])
+      expect(sharedLibraryChunk(`/repo/packages/artboard/src/${left}`)).toBeUndefined()
   })
 })
 

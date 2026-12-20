@@ -28,7 +28,6 @@ export {
   CHART_TITLE_ROW_PX,
   chartTitleRowPx,
 } from './protected-render/chart'
-export { wireChartEditing } from './protected-render/chart-editing'
 export {
   textboxIsFilled,
   textboxBoxStyle,

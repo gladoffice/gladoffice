@@ -39,7 +39,31 @@ import {
 import type { Run, TextboxDisplay, TextboxParaDisplay } from '@gladoffice/docx-engine'
 import type { DomSpec } from '../extensions/block-attrs'
 import { floatZIndex } from '../extensions/pictures'
-import { runStrutHalfPoints, runsDeclaredFontFamily } from './table'
+
+/** Max explicit run size (half-points, plus uniformity) when every run declares one (blockAttrs' strut rule). */
+export function runStrutHalfPoints(runs: Run[]): { halfPoints: number; uniform: boolean } | null {
+  let max: number | null = null
+  let min: number | null = null
+  for (const run of runs) {
+    if (SPACE_ONLY_RE.test(run.text)) continue
+    if (run.sizeHalfPoints == null) return null
+    max = Math.max(max ?? 0, run.sizeHalfPoints)
+    min = Math.min(min ?? Infinity, run.sizeHalfPoints)
+  }
+  return max === null ? null : { halfPoints: max, uniform: max === min }
+}
+
+/** Run[] port of extensions' paraDeclaredFontFamily (strut face follows the runs). */
+export function runsDeclaredFontFamily(runs: Run[]): string | null {
+  let first: string | null = null
+  for (const run of runs) {
+    const ea = run.font || null
+    const ascii = run.fontAscii || null
+    if (!ea && !ascii) return null
+    first ??= cssRunFontFamily(ascii, ea)
+  }
+  return first
+}
 
 /** rendering of an anchored textbox (code box / callout card); text is editable in place */
 /**

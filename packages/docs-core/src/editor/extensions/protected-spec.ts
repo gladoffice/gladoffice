@@ -32,7 +32,13 @@ import {
 } from '../image-rotation'
 import type { DomSpec } from './block-attrs'
 import { strayLineCss, strayTabCss, anchorLineSpec } from './list-numbering'
-import { pictureFilterCss, imageMetaJson, EMU_PER_PX, floatZIndex } from './pictures'
+import {
+  pictureFilterCss,
+  imageMetaJson,
+  EMU_PER_PX,
+  floatZIndex,
+  IMAGE_RESIZE_HANDLES,
+} from './pictures'
 import {
   anchoredChartSpec,
   diagramSpecOf,
@@ -820,19 +826,6 @@ function moveHandleSpec(label: string): DomSpec {
     '↕',
   ]
 }
-
-export type ImageResizeHandle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
-
-export const IMAGE_RESIZE_HANDLES: readonly ImageResizeHandle[] = [
-  'nw',
-  'n',
-  'ne',
-  'e',
-  'se',
-  's',
-  'sw',
-  'w',
-]
 
 function imageSelectionControlsSpec(): DomSpec[] {
   return IMAGE_RESIZE_HANDLES.map((direction): DomSpec => [

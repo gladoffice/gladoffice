@@ -23,7 +23,8 @@ import { textboxSubExtensions } from './inline-nodes'
 // added where a box's editor mounts: in inline-nodes' module-level list it closed an import
 // cycle through pictures.ts that ran the list before this extension existed (office page)
 import { RunPictureExtension } from './run-picture-plugin'
-import { textboxBandBottom, textboxBandTop, protectedDomSpec } from './protected-node'
+import { textboxBandBottom, textboxBandTop } from './protected-box-spec'
+import { protectedDomSpec } from './protected-spec'
 
 export function buildProtectedDom(node: PmNode): HTMLElement {
   const { dom } = DOMSerializer.renderSpec(document, protectedDomSpec(node) as never)

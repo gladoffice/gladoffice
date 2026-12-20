@@ -158,7 +158,8 @@ export {
   findFloatImageAt,
   runPicturePos,
 } from './extensions/pictures'
-export { DocProtected, textboxBandBottom, textboxBandTop } from './extensions/protected-node'
+export { DocProtected } from './extensions/protected-node'
+export { textboxBandBottom, textboxBandTop } from './extensions/protected-box-spec'
 export {
   buildProtectedDom,
   protectedText,
