@@ -44,10 +44,12 @@ test('PDF File New opens a blank tab beside a dirty PDF and its saved page reope
     .locator('.gladoffice-file-menu-panel')
     .getByRole('menuitem', { name: /^New(?! from)/ })
     .click()
-  const blank = await editor(page, 'pdf')
+  // the new tab first: right after the click `editor()` took the source PDF's panel, still
+  // shown, and waited for its File button once that panel was hidden (GitHub's runner)
   await expect(page.locator('.tab')).toHaveCount(2)
   // Named and clean like Home ▸ New PDF: only the edited source tab is dirty.
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Untitled PDF')
+  const blank = await editor(page, 'pdf')
   await expect(blank.getByTestId('page-count')).toContainText('1')
   await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveClass(/is-dirty/)
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)

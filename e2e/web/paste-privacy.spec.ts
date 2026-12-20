@@ -154,7 +154,10 @@ async function paste(page: Page, frame?: FrameLocator) {
   }, synthetic)
 }
 
-async function newDocument(page: Page, bodyXml = '<w:p><w:r><w:t>Paste here</w:t></w:r></w:p>') {
+async function newDocument(
+  page: Page,
+  bodyXml = '<w:p><w:r><w:t>Paste here</w:t></w:r></w:p><w:p/>',
+) {
   await page.goto('/')
   const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
   await dropFile(page, 'Paste.docx', Buffer.from(await buildDocx({ bodyXml })), mime)
@@ -165,17 +168,24 @@ async function newDocument(page: Page, bodyXml = '<w:p><w:r><w:t>Paste here</w:t
   return { frame, content }
 }
 
-/** An empty paragraph to paste into, the caret in it. */
-async function emptyParagraph(page: Page, content: ReturnType<FrameLocator['locator']>) {
-  await content.getByText('Paste here').click()
-  await page.keyboard.press('End')
-  await page.keyboard.press('Enter')
+/**
+ * The document's empty paragraph to paste into, the caret in it. Clicked, not made with End
+ * and Enter: an End pressed within about 10 ms of the click did not move the caret, so Enter
+ * split "Paste here" at its start and the paste merged into that paragraph (GitHub's runner,
+ * and here 3 runs in 5 with the runner's fonts).
+ */
+async function emptyParagraph(content: ReturnType<FrameLocator['locator']>) {
+  const empty = content.locator('p').nth(1)
+  await empty.click()
+  await expect
+    .poll(() => empty.evaluate((p) => p.contains(getSelection()?.anchorNode ?? null)))
+    .toBe(true)
 }
 
 test('pasting HTML into a document requests nothing from another origin', async ({ page }) => {
   const { frame, content } = await newDocument(page)
   await copyHtml(page, remoteHtml(remote), 'Before after')
-  await emptyParagraph(page, content)
+  await emptyParagraph(content)
   await paste(page, frame)
   await expect(content.getByText('cell')).toBeVisible()
   // a remote picture is a link to it, named by its alternative text or file name
@@ -200,7 +210,7 @@ test('pasting HTML into a document requests nothing from another origin', async 
 test('pasting Markdown into a document requests nothing from another origin', async ({ page }) => {
   const { content } = await newDocument(page)
   await copy(page, { text: remoteMarkdown(remote) })
-  await emptyParagraph(page, content)
+  await emptyParagraph(content)
   await paste(page)
   await expect(content.getByRole('heading', { name: 'Pasted notes' })).toBeVisible()
   await expect(content.getByRole('link', { name: 'remote picture' })).toHaveAttribute(

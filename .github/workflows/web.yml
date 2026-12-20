@@ -128,8 +128,46 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # the tests in quarantine (e2e/web/quarantine.ts), which the shards skip: run alone and allowed
+  # to fail, their results still in the merged report (docs/testing/ci.md, Quarantine)
+  e2e-quarantine:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with Chromium
+        uses: ./.github/actions/web-setup
+        with:
+          browsers: chromium
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist
+      - name: Chromium round trips of the quarantined tests
+        shell: bash
+        env:
+          GLADOFFICE_E2E_QUARANTINE: '1'
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+          PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-report
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
+          bunx playwright test -c e2e/web/playwright.config.ts --project=chromium \
+            --pass-with-no-tests --reporter=list,blob
+      - name: Quarantine report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: blob-chromium-quarantine
+          path: blob-report
+          retention-days: 7
+          if-no-files-found: ignore
+
   report:
-    needs: e2e
+    needs: [e2e, e2e-quarantine]
     # a failed build skips every shard, which leaves no blob report to merge
     if: ${{ !cancelled() && needs.e2e.result != 'skipped' }}
     runs-on: ubuntu-latest
