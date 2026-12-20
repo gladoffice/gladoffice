@@ -189,6 +189,16 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
 
 ## Firefox under Playwright
 
+- Playwright's Firefox (1.62, Firefox build 1538) loses a new page's first navigation to a page
+  served with `Cross-Origin-Opener-Policy: same-origin` and no COEP, as the Help site is:
+  Firefox switches process for it, loads the page and fires `load`, but `page.goto`
+  never hears of the navigation (`page.url()` stays `about:blank`, `waitUntil: 'commit'` hangs
+  too) and times out. A standalone repro (a Node server, a new context per round) hung 26 to
+  61 of 120 rounds with COOP alone, none with COOP and COEP (what the app sends) and none
+  without COOP (2026-12-20). The Help config's Firefox project turns Firefox's COOP handling
+  off (`browser.tabs.remote.useCrossOriginOpenerPolicy`); no Help test checks COOP, and
+  `apps/styles-site/tests/site-headers.test.ts` checks the headers.
+
 - Playwright's Firefox keeps WebAssembly at its baseline compiler (its debugger is attached;
   turning the baseline compiler off leaves "no WebAssembly compiler available"), so long WASM
   jobs run 5 to 10 times slower than in a plain Firefox. The MP3 encoder takes about 2 s

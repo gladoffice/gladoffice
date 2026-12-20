@@ -28,7 +28,21 @@ export default defineConfig({
         launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
       },
     },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        // Playwright's Firefox (1.62) loses a new page's first navigation to a page with
+        // Cross-Origin-Opener-Policy but no COEP, as the Help pages are served: Firefox switches
+        // process, loads the page and fires load, but page.goto never hears of it (any waitUntil)
+        // and times out. The app sends COEP too and is not affected. No Help test checks COOP;
+        // the headers are checked in apps/styles-site/tests/site-headers.test.ts
+        // (docs/testing/e2e.md, Firefox under Playwright).
+        launchOptions: {
+          firefoxUserPrefs: { 'browser.tabs.remote.useCrossOriginOpenerPolicy': false },
+        },
+      },
+    },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: process.env.GLADOFFICE_HELP_TEST_URL
