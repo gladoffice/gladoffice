@@ -15,7 +15,7 @@ Führen Sie nach dem Klonen und erneut nach jedem Pull beide Befehle im Stammver
     bun install            # dependencies
     bun run assets:fetch   # template pictures and hosted fonts
 
-Git enthält die Vorlagenbilder und die gehosteten Schriften nicht (packs.json bindet sie an Pakete der `assets-*`-Releases des Repositorys); `bun install` allein lässt sie deshalb fehlen, und der Build bricht mit einem Fehler ab. Der erste Abruf lädt etwa 5,8 GB herunter; weitere Klone und Worktrees auf demselben Rechner verwenden die heruntergeladenen Pakete wieder. Anschließend startet `bun run dev` den Entwicklungsserver.
+Git enthält die Vorlagenbilder und die gehosteten Schriften nicht (packs.json bindet sie an Pakete der `assets-*`-Releases des Repositorys); `bun install` allein lässt sie deshalb fehlen, und der Build bricht mit einem Fehler ab. Der erste Abruf lädt etwa 8,5 GB herunter; weitere Klone und Worktrees auf demselben Rechner verwenden die heruntergeladenen Pakete wieder. Anschließend startet `bun run dev` den Entwicklungsserver.
 
 ## Unter Ubuntu bauen
 

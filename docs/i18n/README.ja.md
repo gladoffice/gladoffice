@@ -15,7 +15,7 @@ Mainfunc, Inc. の GenOffice を基にしており、ライセンスは Apache-2
     bun install            # dependencies
     bun run assets:fetch   # template pictures and hosted fonts
 
-テンプレートの画像とホストされるフォントはGitに含まれていません（packs.jsonが、リポジトリの`assets-*`リリースにあるパックに固定しています）。そのため`bun install`だけでは取得されず、ビルドがエラーで停止します。最初のフェッチでは約5.8 GBをダウンロードします。同じマシン上の他のクローンやworktreeは、ダウンロード済みのパックを再利用します。そのあと`bun run dev`で開発サーバーが起動します。
+テンプレートの画像とホストされるフォントはGitに含まれていません（packs.jsonが、リポジトリの`assets-*`リリースにあるパックに固定しています）。そのため`bun install`だけでは取得されず、ビルドがエラーで停止します。最初のフェッチでは約8.5 GBをダウンロードします。同じマシン上の他のクローンやworktreeは、ダウンロード済みのパックを再利用します。そのあと`bun run dev`で開発サーバーが起動します。
 
 ## Ubuntu でのビルド
 

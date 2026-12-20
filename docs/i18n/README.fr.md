@@ -15,7 +15,7 @@ Après le clonage, puis de nouveau après chaque pull, exécutez les deux comman
     bun install            # dependencies
     bun run assets:fetch   # template pictures and hosted fonts
 
-Git ne contient pas les images des modèles ni les polices hébergées (packs.json les associe à des paquets des versions `assets-*` du dépôt) ; `bun install` seul les laisse donc manquantes et la compilation s'arrête sur une erreur. Le premier téléchargement représente environ 5,8 Go ; les autres clones et worktrees de la même machine réutilisent les paquets téléchargés. Ensuite, `bun run dev` démarre le serveur de développement.
+Git ne contient pas les images des modèles ni les polices hébergées (packs.json les associe à des paquets des versions `assets-*` du dépôt) ; `bun install` seul les laisse donc manquantes et la compilation s'arrête sur une erreur. Le premier téléchargement représente environ 8,5 Go ; les autres clones et worktrees de la même machine réutilisent les paquets téléchargés. Ensuite, `bun run dev` démarre le serveur de développement.
 
 ## Compilation sur Ubuntu
 

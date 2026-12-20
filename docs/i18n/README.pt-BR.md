@@ -15,7 +15,7 @@ Depois de clonar, e de novo após cada pull, execute os dois comandos na raiz do
     bun install            # dependencies
     bun run assets:fetch   # template pictures and hosted fonts
 
-O Git não guarda as imagens dos modelos nem as fontes hospedadas (o packs.json as fixa em pacotes das releases `assets-*` do repositório), então só o `bun install` as deixa ausentes e a compilação para com um erro. A primeira busca baixa cerca de 5,8 GB; outros clones e worktrees na mesma máquina reutilizam os pacotes baixados. Depois, `bun run dev` inicia o servidor de desenvolvimento.
+O Git não guarda as imagens dos modelos nem as fontes hospedadas (o packs.json as fixa em pacotes das releases `assets-*` do repositório), então só o `bun install` as deixa ausentes e a compilação para com um erro. A primeira busca baixa cerca de 8,5 GB; outros clones e worktrees na mesma máquina reutilizam os pacotes baixados. Depois, `bun run dev` inicia o servidor de desenvolvimento.
 
 ## Compilar no Ubuntu
 

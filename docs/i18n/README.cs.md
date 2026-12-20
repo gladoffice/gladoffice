@@ -15,7 +15,7 @@ Po naklonování a znovu po každém stažení změn (pull) spusťte oba příka
     bun install            # dependencies
     bun run assets:fetch   # template pictures and hosted fonts
 
-Git neobsahuje obrázky šablon ani hostovaná písma (packs.json je připíná k balíčkům ve vydáních `assets-*` repozitáře), takže samotné `bun install` je nechá chybět a sestavení skončí chybou. První stažení si vyžádá zhruba 5,8 GB; ostatní klony a worktrees na stejném počítači využijí již stažené balíčky. Poté `bun run dev` spustí vývojový server.
+Git neobsahuje obrázky šablon ani hostovaná písma (packs.json je připíná k balíčkům ve vydáních `assets-*` repozitáře), takže samotné `bun install` je nechá chybět a sestavení skončí chybou. První stažení si vyžádá zhruba 8,5 GB; ostatní klony a worktrees na stejném počítači využijí již stažené balíčky. Poté `bun run dev` spustí vývojový server.
 
 ## Sestavení na Ubuntu
 
