@@ -171,6 +171,13 @@ in a checkout `packages/cli/bin/gladoffice <command>`)
 (`a chunk deleted by a rebuild answers restart_required, not conversion_failed`, `a missing
 lazy command module answers restart_required and names the CLI meanwhile`).
 
+A checkout's build that fails halfway (its licence notices, say, after the chunks are
+written) removes `dist/gladoffice.mjs`, so the launcher's next start builds again and fails
+the same way, instead of running a half-built `dist/` whose entry is newer than the sources
+(`packages/cli/tests/rebuild-under-server.test.ts`: `a build that fails halfway leaves no
+entry, so the next start builds again`). On GitHub this hid a shard without the crate
+sources behind a passing retry (web.yml, 2026-12-20).
+
 Measured on the development machine before the split (one 29 MB CommonJS bundle):
 `gladoffice --version` took 0.9–1.5 s (up to 6 s under load) and about 210 MB; an MCP
 `initialize` and `tools/list` round trip took 2.2 s and 530 MB, because it loaded every

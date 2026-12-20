@@ -96,7 +96,9 @@ can:
   lists, the model library's files, the SVG asset library's index (the asset specs count
   the library from it) and the generated WASM for the shards (the specs that run
   the real CLI build its bundle from the checkout, and the shards fetch no packs and build no
-  WASM); `web-dist-full` below holds the same folders.
+  WASM); `web-dist-full` below holds the same folders. The Chromium shards (on Windows none)
+  take web-setup's `cli`: Rust 1.94.0 and `cargo fetch --locked` of the two WASM crates,
+  since the CLI bundle's `THIRD-PARTY-LICENSES.txt` reads their locked sources.
 - `web.yml` › `e2e`: the `push` set (`e2e/web/ci-specs.ts`) on Chromium in sixteen shards
   against that build, served by `vite preview` on 4174. Every job waits for the servers it
   starts with `tools/ci/wait-for-url.sh`, which fails the step with the server's log when one

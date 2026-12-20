@@ -698,5 +698,20 @@ function designCatalog() {
   }
 }
 
+/**
+ * Runs `make`, and on its failure removes `entry`: bin/gladoffice rebuilds when the entry is
+ * older than the sources, so a build that stopped after writing it would never run again
+ * (docs/spec/agent-connector.md, Startup).
+ */
+export async function entryOnlyIfComplete(make, entry = CLI_BUNDLE) {
+  try {
+    await make()
+  } catch (error) {
+    rmSync(entry, { force: true })
+    throw error
+  }
+}
+
 // imported by tests, which only want the constants above
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await bundle()
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
+  await entryOnlyIfComplete(bundle)

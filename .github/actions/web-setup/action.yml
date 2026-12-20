@@ -2,7 +2,8 @@
 # The setup every web job shares (docs/testing/ci.md): Node, Bun, the dependencies without
 # lifecycle scripts (Bun's package cache kept per bun.lock), the generated Traditional
 # Chinese dictionaries; for a build also the spreadsheet engine's WASM and the crate sources
-# (./.github/actions/wasm) and the sheets fixtures; the packed files: named groups (the
+# (./.github/actions/wasm) and the sheets fixtures; for the specs that run the real CLI the
+# toolchain and crate sources its licence notices read; the packed files: named groups (the
 # hosted fonts, 0.4 GB; a sparse build adds the model and SVG asset libraries, 0.2 GB, and
 # the AI fill's model, 14 MB) or every pack (5.8 GB with the template pictures), one cache
 # entry per packs.json shared by every system; and Playwright browsers, cached per
@@ -22,6 +23,9 @@ inputs:
   browsers:
     description: "Playwright browsers to install, space-separated, e.g. 'chromium' ('' for none)"
     default: ''
+  cli:
+    description: "'true' where specs run the real CLI (acp-agent, browser-bridge) without a build: the Rust toolchain and the locked crate sources its bundle's THIRD-PARTY-LICENSES.txt reads"
+    default: 'false'
 runs:
   using: composite
   steps:
@@ -56,6 +60,20 @@ runs:
       if: inputs.build == 'true'
       shell: bash
       run: bun run --filter @gladoffice/sheets fixtures
+    # bin/gladoffice builds the CLI from the checkout on first use, and its licence step runs
+    # `cargo metadata --locked --offline` on the WASM crates (tools/gen-web-notices.mjs)
+    - name: Rust for the CLI's notices
+      if: inputs.cli == 'true' && inputs.build != 'true'
+      uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable branch, 2026-07
+      with:
+        # the toolchain ./.github/actions/wasm pins: its standard library's notices
+        toolchain: '1.94.0'
+    - name: Locked crate sources for the CLI's notices
+      if: inputs.cli == 'true' && inputs.build != 'true'
+      shell: bash
+      run: |
+        cargo fetch --locked --manifest-path packages/xlsx-wasm/rust/Cargo.toml
+        cargo fetch --locked --manifest-path packages/trace-wasm/rust/Cargo.toml
 
     # groups joined by '+', not ',': a cache key may hold no comma
     - name: Packed groups cache

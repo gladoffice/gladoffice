@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // A rebuild under a running MCP server (docs/spec/agent-connector.md, Startup): the modules the
 // entry loads with import() have fixed file names, and the previous build's chunks stay.
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { tempDir } from './helpers'
-import { assets, esbuildOptions, lazyEntries, staleChunks } from '../build.mjs'
+import { assets, entryOnlyIfComplete, esbuildOptions, lazyEntries, staleChunks } from '../build.mjs'
 
 const src = resolve(__dirname, '..', 'src')
 
@@ -79,5 +79,17 @@ describe('a rebuild under a running server', () => {
       'gladoffice.cjs',
       'lazy-commands-gone-run.mjs',
     ])
+  })
+
+  it('a build that fails halfway leaves no entry, so the next start builds again', async () => {
+    const entry = join(tempDir(), 'gladoffice.mjs')
+    const halfway = async () => {
+      writeFileSync(entry, 'export function main() {}')
+      throw new Error('WASM notices require cargo metadata')
+    }
+    await expect(entryOnlyIfComplete(halfway, entry)).rejects.toThrow('cargo metadata')
+    expect(existsSync(entry)).toBe(false)
+    await entryOnlyIfComplete(async () => writeFileSync(entry, 'export function main() {}'), entry)
+    expect(existsSync(entry)).toBe(true)
   })
 })
