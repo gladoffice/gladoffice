@@ -26,7 +26,8 @@ const listEditor = (kind: 'bullet' | 'ordered', text = 'first') =>
         {
           type: 'docListItem',
           attrs: { kind, numId: '3', ilvl: 0 },
-          content: [{ type: 'text', text }],
+          // ProseMirror refuses an empty text node, and Tiptap then opens an empty document
+          content: text ? [{ type: 'text', text }] : [],
         },
       ],
     } as never,
@@ -99,6 +100,7 @@ describe('Enter continues a list', () => {
 
   it('Enter in an empty item leaves the list', () => {
     const editor = listEditor('bullet', '')
+    expect(blockKinds(editor)).toEqual(['docListItem'])
     editor.commands.setTextSelection(1)
     pressEnter(editor)
     expect(blockKinds(editor)).toEqual(['docParagraph'])
