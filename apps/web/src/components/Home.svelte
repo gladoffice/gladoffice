@@ -815,8 +815,7 @@
     <div class="install-hint" id="install-hint">
       {@html trustedHtml(icon('install'))}
       <span class="install-hint-text"
-        >{t('installHint')}{#if install.copiesExpire}
-          {t('safariKeepsCopies')}{/if}</span
+        >{t('installHint')}{#if install.copiesExpire}{` ${t('safariKeepsCopies')}`}{/if}</span
       >
       <a
         class="quiet-button"

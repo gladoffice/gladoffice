@@ -2115,7 +2115,9 @@ recovery copy to wait: held() until its release`), or while a long action holds 
   never touches them. A private window keeps them until it closes. In Safari
   outside the installed app, the "Restored n tabs" notice, the unclaimed-copies notice and
   Home's install hint add one line: "Safari keeps unsaved copies for 7 days; install the
-  app to keep them" (the hint's line goes when the hint is hidden).
+  app to keep them" (the hint's line goes when the hint is hidden; in the hint it follows the
+  hint's own sentence after a space). Acceptance (unit, `apps/web/tests/components/home.test.ts`):
+  `in Safari the install hint adds the 7-day sentence after its own`.
 - Acceptance (unit, `apps/web/tests/workspace-recovery.test.ts`): `an edit gets a
 recovery copy once input rests 3 seconds`, `typing keeps the recovery copy waiting`, `a
 held pointer keeps the recovery copy waiting`, `the 15 second capture waits for input to

@@ -1407,6 +1407,18 @@ it("Home's arrows, x, magnifiers and play triangle carry their motion", () => {
   expect(target.querySelector('#install-hint > svg')?.hasAttribute('data-icon-motion')).toBe(false)
 })
 
+it('in Safari the install hint adds the 7-day sentence after its own', () => {
+  install.copiesExpire = true
+  try {
+    const target = showHome()
+    expect(target.querySelector('.install-hint-text')?.textContent).toBe(
+      `${en.installHint} ${en.safariKeepsCopies}`,
+    )
+  } finally {
+    install.copiesExpire = false
+  }
+})
+
 it('Home cards reorder adjacent visible cards and restore hidden cards to their saved places', async () => {
   let target = showHome()
   const order = () =>
