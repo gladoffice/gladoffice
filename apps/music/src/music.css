@@ -827,6 +827,13 @@
 .music-message.music-busy {
   color: var(--text);
 }
+/* a percentage as wide as its widest, so the Cancel beside it holds still while it counts up
+   (a click on it missed while it moved, web.yml burn-in, 2026-12-20) */
+.music-percent {
+  display: inline-block;
+  min-inline-size: 4ch;
+  font-variant-numeric: tabular-nums;
+}
 .music-hint {
   color: var(--text);
 }

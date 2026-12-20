@@ -1442,12 +1442,9 @@
     <!-- the live region is there before its first message (shell.md, Long actions) -->
     <span class="music-live" role="status">
       {#if statusMessage}<span class="music-message" class:music-busy={statusMessage === busy}
-          >{t(
-            statusMessage.key,
-            statusMessage.params,
-          )}{#if statusMessage.progress !== undefined}{` ${percent(
-              statusMessage.progress,
-            )}`}{/if}{#if statusMessage.error !== undefined && canCopyEditorError(statusMessage.error)}
+          >{t(statusMessage.key, statusMessage.params)}{#if statusMessage.progress !== undefined}
+            <span class="music-percent">{` ${percent(statusMessage.progress)}`}</span
+            >{/if}{#if statusMessage.error !== undefined && canCopyEditorError(statusMessage.error)}
             {@const failed = statusMessage}<button
               type="button"
               class="music-tool"
