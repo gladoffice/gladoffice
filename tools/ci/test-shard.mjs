@@ -14,7 +14,8 @@
  * commands without running them.
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -86,12 +87,54 @@ async function main(argv) {
     return 0
   }
   const failed = []
+  const flaky = []
   for (const command of [ZH_TW, ...mine]) {
     console.log(`\n$ ${command}`)
-    if (!(await runCommand(command))) failed.push(command)
+    const annotated = []
+    if (await runCommand(command, { annotated })) continue
+    const files = await rerunFailedFiles(annotated)
+    if (files) flaky.push(...files)
+    else failed.push(command)
   }
+  for (const file of flaky) console.log(`::warning file=${file},title=flaky::passed when run again`)
+  if (flaky.length)
+    console.error(
+      `\nPassed only when run again (flaky, owner OK 2026-12-20):\n  ${flaky.join('\n  ')}`,
+    )
   if (failed.length) console.error(`\nFailed in shard ${index}/${total}:\n  ${failed.join('\n  ')}`)
   return failed.length ? 1 : 0
+}
+
+const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/
+const CONFIGS = ['vitest.config.ts', 'vitest.config.mts', 'vitest.config.js', 'vitest.config.mjs']
+
+/**
+ * A failed vitest command's failed test files, run once more each in its own project; the
+ * files when they all pass, else undefined. Only on GitHub's runner, where a busy machine
+ * made a different test or two fail in every round of burn-ins (2026-12-20); a failure that
+ * names no test file (an unhandled error, a quiet command, a non-vitest step) stands. The
+ * owner agreed to one retry with every retried file reported (2026-12-20).
+ */
+export async function rerunFailedFiles(annotated, env = process.env) {
+  if (!env.GITHUB_ACTIONS || !annotated.length) return undefined
+  if (!annotated.every((file) => TEST_FILE.test(file))) return undefined
+  const files = [...new Set(annotated)]
+  const projects = new Map()
+  for (const file of files) {
+    let dir = dirname(file)
+    while (!CONFIGS.some((name) => existsSync(join(dir, name))) && dir !== dirname(dir))
+      dir = dirname(dir)
+    projects.set(dir, [...(projects.get(dir) ?? []), relative(dir, file)])
+  }
+  const vitest = join(root, 'node_modules/vitest/vitest.mjs')
+  for (const [dir, mine] of projects) {
+    const config = CONFIGS.find((name) => existsSync(join(dir, name)))
+    if (!config) return undefined
+    const again = `node ${vitest} run --config ${config} ${mine.join(' ')}`
+    console.log(`\n$ (run again) ${again}`)
+    if (!(await runCommand(again, { cwd: dir }))) return undefined
+  }
+  return files
 }
 
 /**
@@ -102,11 +145,78 @@ async function main(argv) {
 export const QUIET_LIMIT_MS = 10 * 60_000
 
 /**
+ * The JavaScript stack of the Node process `pid`, paused through its inspector (SIGUSR1
+ * opens it on port 9229, as `node --inspect` would). A worker in a busy loop runs no timer or
+ * signal handler of its own, and a diagnostic report waits for its event loop; the
+ * inspector interrupts it (2026-12-20: lightfield.test.ts at 95 % CPU and 13.6 GB for 14
+ * minutes). Undefined when it does not answer within `waitMs`.
+ */
+export async function pausedStack(pid, waitMs = 10_000) {
+  const until = Date.now() + waitMs
+  const rest = () => new Promise((resolve) => setTimeout(resolve, 100))
+  process.kill(pid, 'SIGUSR1')
+  let target
+  while (!target && Date.now() < until) {
+    await rest()
+    target = await fetch('http://127.0.0.1:9229/json/list')
+      .then((r) => r.json())
+      .then(
+        (list) => list[0],
+        () => undefined,
+      )
+  }
+  if (!target) return undefined
+  const ws = new WebSocket(target.webSocketDebuggerUrl)
+  let late
+  try {
+    return await new Promise((resolve) => {
+      late = setTimeout(resolve, Math.max(0, until - Date.now()))
+      ws.onerror = () => resolve(undefined)
+      ws.onmessage = ({ data }) => {
+        const message = JSON.parse(String(data))
+        if (message.method !== 'Debugger.paused') return
+        const frames = message.params.callFrames.map(
+          (f) => `  ${f.functionName || '(anonymous)'} ${f.url}:${f.location.lineNumber + 1}`,
+        )
+        resolve(frames.join('\n'))
+      }
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ id: 1, method: 'Debugger.enable' }))
+        ws.send(JSON.stringify({ id: 2, method: 'Debugger.pause' }))
+      }
+    })
+  } finally {
+    clearTimeout(late)
+    ws.close()
+  }
+}
+
+/**
  * Runs `command`, passing its output through; resolves false when it fails or stays quiet
  * for `quietMs`, in which case its processes are listed (a vitest worker names its test
- * file, see packages/artboard/tests/name-worker.ts) and killed.
+ * file, see packages/artboard/tests/name-worker.ts), the stack of the busiest Node process
+ * among them is printed, and they are killed.
+ * @param {string} command
+ * @param {{ quietMs?: number, cwd?: string, annotated?: string[] }} [options]
+ * @returns {Promise<boolean>}
  */
-export function runCommand(command, { quietMs = QUIET_LIMIT_MS, cwd = root } = {}) {
+export function runCommand(command, { quietMs = QUIET_LIMIT_MS, cwd = root, annotated } = {}) {
+  // the files of the GitHub annotations vitest prints for its failures; an unhandled error
+  // counts as one that names no test file
+  const lineReader = () => {
+    let partial = ''
+    return (data) => {
+      if (!annotated) return
+      const lines = (partial + data).split('\n')
+      partial = lines.pop() ?? ''
+      for (const line of lines) {
+        const file = line.match(/::error file=([^,]+),/)?.[1]
+        if (file) annotated.push(file)
+        else if (/Unhandled (Error|Rejection)/.test(line)) annotated.push('(unhandled)')
+      }
+    }
+  }
+  const [noteOut, noteErr] = [lineReader(), lineReader()]
   return new Promise((resolve) => {
     // its own process group, so a stuck grandchild (a vitest worker) is killed with it
     const posix = process.platform !== 'win32'
@@ -122,8 +232,12 @@ export function runCommand(command, { quietMs = QUIET_LIMIT_MS, cwd = root } = {
       clearTimeout(timer)
       timer = setTimeout(stalled, quietMs)
     }
-    const stalled = () => {
+    const stalled = async () => {
+      // the inspector's own notice is output too: the processes are handled once
+      if (quiet) return
       quiet = true
+      // a quiet command is never run again
+      annotated?.push('(quiet)')
       console.error(`\n${command}: no output for ${Math.round(quietMs / 1000)} s; its processes:`)
       if (posix && child.pid !== undefined) {
         const ps = spawnSync(
@@ -134,11 +248,24 @@ export function runCommand(command, { quietMs = QUIET_LIMIT_MS, cwd = root } = {
           },
         )
         console.error(ps.stdout || ps.error?.message)
+        // node or a vitest worker (named `vitest <file>`); a shell or bun would end on SIGUSR1
+        const busiest = (ps.stdout ?? '')
+          .split('\n')
+          .slice(1)
+          .map((line) => line.trim().split(/\s+/))
+          .filter(
+            ([, , , , , program]) => program === 'vitest' || /(^|\/)node$/.test(program ?? ''),
+          )
+          .sort((a, b) => Number(b[2]) - Number(a[2]))[0]
+        if (busiest) {
+          const stack = await pausedStack(Number(busiest[0])).catch(() => undefined)
+          console.error(`the JavaScript stack of ${busiest[0]}:\n${stack ?? '  (no answer)'}`)
+        }
         process.kill(-child.pid, 'SIGKILL')
       } else child.kill('SIGKILL')
     }
-    child.stdout.on('data', (data) => (process.stdout.write(data), arm()))
-    child.stderr.on('data', (data) => (process.stderr.write(data), arm()))
+    child.stdout.on('data', (data) => (process.stdout.write(data), noteOut(data), arm()))
+    child.stderr.on('data', (data) => (process.stderr.write(data), noteErr(data), arm()))
     child.on('close', (code) => {
       clearTimeout(timer)
       resolve(code === 0 && !quiet)

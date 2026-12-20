@@ -72,10 +72,17 @@ can:
   the root `package.json` and spreads them by their measured durations. A command that prints
   nothing for 10 minutes (passing ones are never silent for a minute) fails: the runner lists
   its processes, a vitest worker named by its test file where the package sets that up
-  (`packages/artboard/tests/name-worker.ts`), and kills them, so a hung run costs 10 minutes
-  and names its file instead of using up the job's timeout. In artboard that setup file also
-  ends a worker still alive two minutes after its file's tests, naming the file, so vitest
-  fails that file at once; shard 1 also runs the
+  (`packages/artboard/tests/name-worker.ts`), prints the JavaScript stack of the busiest Node
+  process among them (paused through its inspector, which SIGUSR1 opens: a worker in a busy
+  loop runs no timer or signal handler of its own), and kills them, so a hung run costs 10
+  minutes and names its file and line instead of using up the job's timeout. In artboard that
+  setup file also ends a worker still alive two minutes after its file's tests, naming the
+  file, so vitest fails that file at once. On GitHub's runner a vitest command whose failures
+  all name test files runs those files once more, each in its own project; when they pass,
+  the command passes and each file is listed as flaky (a warning annotation and the shard's
+  summary) to be fixed. A failure that names no test file (an unhandled error, a quiet
+  command, a step that is not vitest) is never run again (owner decision, 2026-12-20: a busy
+  runner made a different test or two fail in every burn-in round). Shard 1 also runs the
   MP3 wrapper's `cargo test` and the sheets compatibility gate. The API contract tests
   (`packages/cli/tests/api-contract.test.ts`, `apps/web/tests/control-contract.test.ts`)
   run there and fail when the public API differs from `packages/cli/api/`; the classifier

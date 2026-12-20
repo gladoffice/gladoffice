@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The push tier's unit-test shards (tools/ci/test-shard.mjs; docs/testing/ci.md, Push tier).
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
-import { WEIGHTS, runCommand, shard, testCommands } from '../test-shard.mjs'
+import { fileURLToPath } from 'node:url'
+import { WEIGHTS, rerunFailedFiles, runCommand, shard, testCommands } from '../test-shard.mjs'
 
 const pkg = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'))
 const commands = testCommands(pkg.scripts['test:all'])
@@ -63,6 +66,59 @@ test('a command that stays quiet fails and is killed with its children, and its 
   const text = errors.join('')
   assert.match(text, /no output for 1 s; its processes:/)
   if (process.platform !== 'win32') assert.match(text, /setInterval/)
+})
+
+test('a quiet command stuck in a busy loop prints the JavaScript stack it is in', async (t) => {
+  if (process.platform === 'win32') return t.skip('no process groups or SIGUSR1')
+  const errors = []
+  const write = process.stderr.write
+  process.stderr.write = (chunk) => (errors.push(String(chunk)), true)
+  try {
+    const busy = `node -e "function spinsForever() { for (;;) {} } console.log('started'); spinsForever()"`
+    assert.equal(await runCommand(busy, { quietMs: 500 }), false)
+  } finally {
+    process.stderr.write = write
+  }
+  assert.match(errors.join(''), /the JavaScript stack of \d+:\n {2}spinsForever /)
+})
+
+test('a failed vitest file is run once more on GitHub, and only a test file that failed', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'test-shard-'))
+  try {
+    writeFileSync(join(dir, 'vitest.config.mjs'), 'export default {}\n')
+    const vitest = fileURLToPath(
+      new URL('../../../node_modules/vitest/dist/index.js', import.meta.url),
+    )
+    // fails on its first run, passes on its second
+    writeFileSync(
+      join(dir, 'once.test.mjs'),
+      `import { existsSync, writeFileSync } from 'node:fs'
+import { expect, test } from ${JSON.stringify(vitest)}
+test('passes the second time', () => {
+  const mark = ${JSON.stringify(join(dir, 'ran'))}
+  const again = existsSync(mark)
+  writeFileSync(mark, '')
+  expect(again).toBe(true)
+})
+`,
+    )
+    writeFileSync(
+      join(dir, 'never.test.mjs'),
+      `import { expect, test } from ${JSON.stringify(vitest)}\ntest('fails', () => expect(1).toBe(2))\n`,
+    )
+    const annotated = []
+    const command = `node ${fileURLToPath(new URL('../../../node_modules/vitest/vitest.mjs', import.meta.url))} run --reporter=github-actions once.test.mjs`
+    assert.equal(await runCommand(command, { cwd: dir, annotated }), false)
+    assert.deepEqual(annotated, [join(dir, 'once.test.mjs')])
+    assert.equal(await rerunFailedFiles(annotated, {}), undefined, 'not off GitHub')
+    assert.deepEqual(await rerunFailedFiles(annotated, { GITHUB_ACTIONS: 'true' }), annotated)
+    const never = [join(dir, 'never.test.mjs')]
+    assert.equal(await rerunFailedFiles(never, { GITHUB_ACTIONS: 'true' }), undefined)
+    const unhandled = [join(dir, 'once.test.mjs'), '(unhandled)']
+    assert.equal(await rerunFailedFiles(unhandled, { GITHUB_ACTIONS: 'true' }), undefined)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
 
 test('a command that ends is passed or failed by its exit code', async () => {
