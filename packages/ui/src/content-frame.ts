@@ -101,10 +101,11 @@ export function sendWhenReady(
 }
 
 /**
- * Where each content frame's page is: loading, sent its content, or showing it (it said so
- * just before, `gladoffice-content-shown`). No entry: never loaded.
+ * Where each content frame's page is: loading, loaded without a ready (an error page), sent
+ * its content, or showing it (it said so just before, `gladoffice-content-shown`). No entry:
+ * never loaded.
  */
-const phases = new WeakMap<HTMLIFrameElement, 'loading' | 'sent' | 'shown'>()
+const phases = new WeakMap<HTMLIFrameElement, 'loading' | 'loaded' | 'sent' | 'shown'>()
 
 /** what each content frame was given to show, for a picture of it (the AI's render) */
 const shown = new WeakMap<HTMLIFrameElement, Record<string, unknown>>()
@@ -119,7 +120,7 @@ export function contentOf(frame: HTMLIFrameElement): Record<string, unknown> | u
  * its address, its sandbox and the listener; removing it stops listening. New content
  * replaces what the frame shows: a page takes one message, so the frame loads its page again
  * for it, once the page has taken the last one. A page still loading gets the new content
- * when it is ready.
+ * when it is ready; a frame whose load ended without a ready loads its page again.
  */
 export function contentFrame(page: ContentPage, message: Record<string, unknown>) {
   return (frame: HTMLIFrameElement) => {
@@ -137,7 +138,9 @@ export function contentFrame(page: ContentPage, message: Record<string, unknown>
     let loadWhenShown = false
     const stop = fromPage(frame, (type, origin) => {
       if (type === 'gladoffice-content-ready') {
-        phases.set(frame, 'sent')
+        // after shown, a ready may come from what the page shows (an embed snippet), which
+        // never says shown: answered, in case the frame reloaded by itself, but not waited on
+        if (phases.get(frame) !== 'shown') phases.set(frame, 'sent')
         send(frame, message, origin)
       } else if (type === 'gladoffice-content-shown' && phases.get(frame) === 'sent') {
         phases.set(frame, 'shown')
@@ -145,9 +148,18 @@ export function contentFrame(page: ContentPage, message: Record<string, unknown>
         loadWhenShown = false
       }
     })
+    // a load that ends before a ready (in either order, the ready still counts) failed or is
+    // not our page: new content loads it again
+    const loaded = () => {
+      if (phases.get(frame) === 'loading') phases.set(frame, 'loaded')
+    }
+    frame.addEventListener('load', loaded)
     const phase = phases.get(frame)
     if (phase === 'sent') loadWhenShown = true
     else if (phase !== 'loading' || frame.src !== url) load()
-    return stop
+    return () => {
+      stop()
+      frame.removeEventListener('load', loaded)
+    }
   }
 }

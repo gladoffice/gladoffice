@@ -1387,9 +1387,15 @@ content origin`, `packages/ui/tests/content-frame-ready.test.ts`). All but `embe
         Markdown preview, a diagram drawn after the first page) loads the page again, and
         the app starts that load only once the page has said it took the last content, since
         `document.open` on a page stops a load of its frame that has started (a WaveDrom
-        preview kept the text without the diagram, 2026-12-18). Test in
+        preview kept the text without the diagram, 2026-12-18). Once the page has said so,
+        a later ready from the frame is still answered (a frame that reloads by itself) but
+        no longer makes new content wait: what the page shows may post its own ready (an
+        embed snippet) and never say shown. A frame whose load finished without a ready (the
+        content origin unreachable, an error page) is loaded again on new content. Tests in
         `packages/ui/tests/content-frame-ready.test.ts`:
-        `new content waits until the page took the last, then loads the page again`. Present
+        `new content waits until the page took the last, then loads the page again`,
+        `a ready from what the page shows does not hold back new content`,
+        `a frame whose page never said ready is loaded again on new content`. Present
         keeps its own messages with the same checks.
         `measure-hyperframes` answers its parent alone with `gladoffice-measured` (plain
         data), which the app takes only from that frame and checks field by field;

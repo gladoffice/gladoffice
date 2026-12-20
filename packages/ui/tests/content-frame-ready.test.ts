@@ -47,7 +47,7 @@ it('the app answers only its own frame’s ready, from the opaque origin, with t
   expect(posted).toHaveBeenCalledOnce()
 })
 
-it('new content waits until the page took the last, then loads the page again', () => {
+function watchedPage() {
   // the frame's window as a stand-in: jsdom's own Location cannot be watched
   const page = { postMessage: vi.fn(), location: { replace: vi.fn() } }
   const frame = document.body.appendChild(document.createElement('iframe'))
@@ -63,7 +63,11 @@ it('new content waits until the page took the last, then loads the page again', 
   }
   const sent = (html: string) =>
     expect(page.postMessage).toHaveBeenLastCalledWith({ html, type: 'gladoffice-content' }, '*')
+  return { page, frame, say, sent }
+}
 
+it('new content waits until the page took the last, then loads the page again', () => {
+  const { page, frame, say, sent } = watchedPage()
   const stopFirst = contentFrame('show', { html: 'first' })(frame)
   expect(frame.src).toBe(contentUrl('show'))
   say('gladoffice-content-ready')
@@ -89,6 +93,33 @@ it('new content waits until the page took the last, then loads the page again', 
   sent('fourth')
   expect(page.location.replace).toHaveBeenCalledTimes(2)
   stopFourth()
+})
+
+it('a ready from what the page shows does not hold back new content', () => {
+  const { page, frame, say, sent } = watchedPage()
+  const stopFirst = contentFrame('embed', { html: 'first' })(frame)
+  say('gladoffice-content-ready')
+  say('gladoffice-content-shown')
+  // the shown snippet posts a ready of its own and never says shown
+  say('gladoffice-content-ready')
+  sent('first')
+  stopFirst()
+  const stopSecond = contentFrame('embed', { html: 'second' })(frame)
+  expect(page.location.replace).toHaveBeenCalledOnce()
+  stopSecond()
+})
+
+it('a frame whose page never said ready is loaded again on new content', () => {
+  const { page, frame, say, sent } = watchedPage()
+  const stopFirst = contentFrame('show', { html: 'first' })(frame)
+  // the content origin is unreachable: the frame finishes loading an error page
+  frame.dispatchEvent(new Event('load'))
+  stopFirst()
+  const stopSecond = contentFrame('show', { html: 'second' })(frame)
+  expect(page.location.replace).toHaveBeenCalledOnce()
+  say('gladoffice-content-ready')
+  sent('second')
+  stopSecond()
 })
 
 it('a same-origin content page is answered only from the content origin', () => {
