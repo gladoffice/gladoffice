@@ -155,7 +155,11 @@ there `render` without `range` or `print` lays the active sheet out as printed, 
 (owner decision #29, 2026-11-14: an AI that made a Sheets tab in the background was refused
 with "The grid is not on screen" and could not look at its own result;
 `a background tab renders its active sheet as printed instead of refusing`,
-`apps/sheets/tests/ai-render-background.test.ts`). See
+`apps/sheets/tests/ai-render-background.test.ts`). A grid on screen whose canvas Univer has
+not sized yet (1×1, a frame or more after a new sheet shows) is rendered once Univer sizes it,
+waiting at most 120 frames: a render right after a new sheet opened gave the AI a 1×1 picture
+on a busy machine (web.yml burn-in, 2026-12-20; `a grid Univer has not sized yet is rendered
+once Univer sizes it`, `apps/sheets/tests/ai-render-grid-size.test.ts`). See
 [agent-editors.md](agent-editors.md#render).
 
 ## Editor operations
