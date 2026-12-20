@@ -106,12 +106,19 @@ test('Home music search submits from its inset button and Enter into the library
   await expect(page).toHaveURL(/#\/music-lib\?q=Ode\+to\+Joy$/)
   await expect(words).toHaveValue('Ode to Joy')
   await library.getByRole('button', { name: 'Close', exact: true }).click()
-  await expect(library).toBeHidden()
+  // closed once its address has left: WebKit fires the dialog's close event, which closes
+  // the library in the shell, up to seconds after the dialog hides, and a search before that
+  // finds the library still open (2026-12-20)
+  const closed = async () => {
+    await expect(library).toBeHidden()
+    await expect(page).not.toHaveURL(/music-lib/)
+  }
+  await closed()
   await input.fill('Irish')
   await input.press('Enter')
   await expect(words).toHaveValue('Irish')
   await library.getByRole('button', { name: 'Close', exact: true }).click()
-  await expect(library).toBeHidden()
+  await closed()
   await seeAll.click()
   await expect(library).toBeVisible()
   await expect(words).toHaveValue('')
