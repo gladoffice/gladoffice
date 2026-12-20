@@ -4038,6 +4038,13 @@ editor moves focus freely while the frame has focus, while it handles a key or p
 press of the user, or just after the shell hands focus over (activating its tab). Any other
 programmatic focus is ignored, so a menu, the palette or a dialog of the shell stays
 open while an editor updates in the background (`apps/web/src/focus-guard.ts`).
+The shell hands the focus over only when it is not there already: a click on the open tab
+hands nothing over, and neither does a frame's `mounted` when the frame holds the focus. A
+busy frame answers a hand-over late, and on GitHub's runner one took the focus from the
+name field a double click on the open tab had just opened, so the typed name went into the
+document (ci.yml burn-ins, 2026-12-20). Acceptance: `a frame that says mounted with the focus
+is not handed it again` (`apps/web/tests/workspace-mounted-focus.test.ts`); E2E `a double
+click renames the tab and the page title` (`e2e/web/tab-names.spec.ts`).
 The open tab's editor takes the focus as it mounts; the first key pressed on a shown
 editor reaches it: the shell asks for the focus right after `initialize`, and the editor
 takes it before it reports `mounted`, not a round trip later (`apps/web/src/editor-runtime.ts`;

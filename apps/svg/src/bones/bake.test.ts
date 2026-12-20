@@ -640,24 +640,28 @@ describe('bones bake', () => {
         fps: 30,
         duration: 10_000,
       })
-      const fastest = (run: () => void) => {
-        let best = Infinity
-        for (let round = 0; round < 3; round += 1) {
-          const started = performance.now()
-          run()
-          best = Math.min(best, performance.now() - started)
-        }
-        return best
+      const timed = (run: () => void) => {
+        const started = performance.now()
+        run()
+        return performance.now() - started
       }
-      // the sampling pass every bake makes (the base revision's bake was this and a thinning)
-      const sampling = fastest(() => {
-        const project = make()
-        for (let frame = 0; frame <= 300; frame += 1) poseAt(project, (frame * 1000) / 30)
-      })
-      const baking = fastest(() => {
-        const project = make()
-        boneAnimation(project, 'l0', { fps: 30, durationMs: 10_000 })
-      })
+      // the two are timed in turns: on GitHub's runner, busy with the other test workers, a
+      // slow stretch fell on the baking rounds alone (1.66 times, ci.yml burn-ins, 2026-12-20)
+      let sampling = Infinity
+      let baking = Infinity
+      for (let round = 0; round < 3; round += 1) {
+        // the sampling pass every bake makes (the base revision's bake was this and a thinning)
+        const sampled = timed(() => {
+          const project = make()
+          for (let frame = 0; frame <= 300; frame += 1) poseAt(project, (frame * 1000) / 30)
+        })
+        const baked = timed(() => {
+          const project = make()
+          boneAnimation(project, 'l0', { fps: 30, durationMs: 10_000 })
+        })
+        sampling = Math.min(sampling, sampled)
+        baking = Math.min(baking, baked)
+      }
       expect(baking).toBeLessThanOrEqual(sampling * 1.5)
     })
   })

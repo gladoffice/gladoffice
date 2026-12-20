@@ -352,7 +352,9 @@
             // the click that ends a drag is not a click
             if (dragged) return void (dragged = false)
             if ((event.target as Element).closest('.tab-close')) void closeTab(tab)
-            else activate(tab.id)
+            // the open tab's editor is not handed the focus again: a double click's late
+            // hand-over took it from the name field the double click opens
+            else if (workspace.active !== tab.id) activate(tab.id)
           }}
           ondblclick={(event) => {
             if (!(event.target as Element).closest('.tab-close')) beginRename(tab)

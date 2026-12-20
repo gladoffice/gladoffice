@@ -100,7 +100,10 @@ function receive(tab: Tab, data: EditorToShell): void {
       void import('../../git-folder/shell').then((git) => git.planGitSave(tab))
     // the file is edited in another window (shell.md, Same file in several windows)
     if (tab.openElsewhere || tab.readOnly) tab.send({ type: 'read-only', readOnly: true })
-    if (workspace.active === tab.id) tab.send({ type: 'focus' })
+    // a frame took the focus before it said mounted (editor-runtime.ts, 'focus'): asked again,
+    // a busy frame took it late from the tab's name field (ci.yml burn-ins, 2026-12-20)
+    if (workspace.active === tab.id && !(tab.frame && document.activeElement === tab.frame))
+      tab.send({ type: 'focus' })
   } else if (data.type === 'capture-progress') {
     if (requests.get(data.requestId)?.tabId === tab.id) armCaptureTimeout(data.requestId)
   } else if (data.type === 'capture-deferred') {

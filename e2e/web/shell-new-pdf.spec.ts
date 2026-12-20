@@ -2,7 +2,7 @@
 // New PDF (PDF-030, docs/spec/parity/pdf.md): Home and the command palette create a
 // blank PDF; Open PDF stays in the command palette.
 import { expect, test } from '@playwright/test'
-import { editor, fallbackFileApis, saveDownload } from './helpers'
+import { appMounted, editor, fallbackFileApis, saveDownload } from './helpers'
 import { inspectPdf } from './pdf-helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -20,6 +20,8 @@ test('New PDF opens a blank page that saves as a PDF', async ({ page }, testInfo
 })
 
 test('the command palette still opens a PDF', async ({ page }) => {
+  // Ctrl+K pressed before the shell listened was lost (ci.yml burn-ins, 2026-12-20)
+  await appMounted(page)
   await page.keyboard.press('Control+k')
   const chooser = page.waitForEvent('filechooser')
   await page.getByRole('option', { name: 'Open PDF' }).click()

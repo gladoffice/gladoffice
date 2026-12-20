@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// An editor frame takes the focus before it says mounted; the shell hands it over again only
+// when the focus is not in that frame (docs/spec/shell.md, Focus).
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { EditorToShell } from '../src/protocol'
+
+vi.mock('@gladoffice/platform', async (original) => ({
+  ...(await original<object>()),
+  platform: {
+    settings: { get: vi.fn(async (_key: string, fallback: unknown) => fallback), set: vi.fn() },
+    autosave: { put: vi.fn(), remove: vi.fn(), get: vi.fn(), list: vi.fn(async () => []) },
+    files: { recent: vi.fn(async () => []), get: vi.fn(async () => undefined) },
+  },
+}))
+vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
+vi.mock('../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
+vi.mock('../src/lib/dialogs.svelte', () => ({ askClose: vi.fn(async () => 'discard') }))
+vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
+vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+vi.mock('../src/prefetch', () => ({
+  prefetchEditor: vi.fn(),
+  downloadEditor: vi.fn(async () => {}),
+}))
+
+let workspace: typeof import('../src/lib/workspace.svelte')
+
+beforeEach(async () => {
+  vi.resetModules()
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
+  workspace = await import('../src/lib/workspace.svelte')
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+})
+
+async function mountedFrame(focus: (frame: HTMLIFrameElement) => void): Promise<unknown[]> {
+  const { connect } = await import('../src/lib/workspace/editor')
+  const tab = workspace.createTab('docs')
+  workspace.activate(tab.id)
+  const frame = document.body.appendChild(document.createElement('iframe'))
+  tab.frame = frame
+  connect(tab)
+  const sent: unknown[] = []
+  tab.send = (message) => void sent.push(message)
+  focus(frame)
+  const mounted: EditorToShell = { type: 'mounted' }
+  tab.channel!.onmessage!(new MessageEvent('message', { data: mounted }))
+  return sent
+}
+
+it('a frame that says mounted with the focus is not handed it again', async () => {
+  const sent = await mountedFrame((frame) => frame.focus())
+  expect(sent).not.toContainEqual({ type: 'focus' })
+})
+
+it('a frame that says mounted without the focus is handed it', async () => {
+  const sent = await mountedFrame(() => (document.activeElement as HTMLElement | null)?.blur())
+  expect(sent).toContainEqual({ type: 'focus' })
+})
