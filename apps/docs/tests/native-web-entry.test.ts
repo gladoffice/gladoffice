@@ -39,9 +39,7 @@ const cleanups: (() => void | Promise<void>)[] = []
 const sourceUrls = new Map<string, Blob>()
 const observers: { disconnect: ReturnType<typeof vi.fn> }[] = []
 let urlId = 0
-// The production tree does real work between the steps a test waits for (digests, lazy
-// ribbon tabs): on GitHub's runner, busy with the other workers, vi.waitFor's default second
-// ran out (ci.yml burn-ins, 2026-12-20)
+// digests and lazy tabs outlasted vi.waitFor's default 1 s on GitHub's runner (2026-12-20)
 const settle = <T>(check: () => T | Promise<T>, options: { timeout?: number } = {}) =>
   vi.waitFor(check, { timeout: 10_000, ...options })
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -540,7 +538,8 @@ it('Docs browser entry handles iframe saved events and rejects foreign acknowled
   // this negative result; an immediate capture can miss a late foreign rename.
   await crypto.subtle.digest('SHA-256', captured.bytes.slice().buffer)
   await new Promise<void>((resolve) => window.setTimeout(resolve, 50))
-  expect((await view.handle.save()).name).toBe('Source.docx')
+  // a user save in another second (dcterms:modified) would release `captured` (CI, 2026-12-20)
+  expect((await view.handle.save({ background: true })).name).toBe('Source.docx')
   expect(view.ctx.onTitle).not.toHaveBeenCalledWith('Foreign.docx')
   const receipt = { ...captured, name: 'Event rename.docx', lastModified: 5678 }
   flushSync(() =>

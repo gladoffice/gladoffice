@@ -87,20 +87,25 @@ test('a full-page picture behind the text covers each paper, after continuous se
   await expect(frame.locator('.status-page')).toHaveText(/Page \d+ of 2/)
   const pictures = frame.locator('.doc-img-float > .doc-img-wrap')
   await expect(pictures).toHaveCount(2)
-  // the paper: the page column's box; page 2 starts its top margin above the flow after the gap
-  const paper = (await frame.locator('.page-wrap').boundingBox())!
-  const gap = (await frame.locator('.page-gap:not(.page-gap-carry)').first().boundingBox())!
-  const scale = paper.width / ((11906 / 1440) * 96)
-  const page2Top = gap.y + gap.height - 96 * scale
+  // each picture against the paper as it is now: the frame's content can still move while the
+  // editor settles (50 px down on GitHub's runner, after the paper was measured; 2026-12-20)
   await expect
     .poll(async () => {
+      // the paper: the page column's box; page 2 starts its top margin above the flow after the gap
+      const paper = (await frame.locator('.page-wrap').boundingBox())!
+      const gap = (await frame.locator('.page-gap:not(.page-gap-carry)').first().boundingBox())!
+      const scale = paper.width / ((11906 / 1440) * 96)
+      const page2Top = gap.y + gap.height - 96 * scale
       const [one, two] = [
         (await pictures.nth(0).boundingBox())!,
         (await pictures.nth(1).boundingBox())!,
       ]
-      return [one.x, one.y, one.width, two.x, two.y].map((v) => Math.round(v))
+      const want = [paper.x, paper.y, paper.width, paper.x, page2Top]
+      return [one.x, one.y, one.width, two.x, two.y].map(
+        (v, i) => Math.round(v) - Math.round(want[i]!),
+      )
     })
-    .toEqual([paper.x, paper.y, paper.width, paper.x, page2Top].map((v) => Math.round(v)))
+    .toEqual([0, 0, 0, 0, 0])
 })
 
 // a contact strip across an A4 page foot:
