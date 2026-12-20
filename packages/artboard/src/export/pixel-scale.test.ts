@@ -98,15 +98,15 @@ describe('pixel-art pictures in Office', () => {
     const k = scaled.width / source.width
     expect(k).toBe(32)
     expect(scaled.height).toBe(16 * k)
-    // every k × k block is the one source pixel's colour
+    // every k × k block is the one source pixel's colour; one comparison of the whole
+    // picture, as 262,144 expects took 30 s on a loaded machine
+    const expected = new Uint8Array(scaled.data.length)
     for (let y = 0; y < scaled.height; y++)
       for (let x = 0; x < scaled.width; x++) {
-        const at = (y * scaled.width + x) * 4
         const from = (Math.floor(y / k) * 16 + Math.floor(x / k)) * 4
-        expect([...scaled.data.subarray(at, at + 4)]).toEqual([
-          ...source.data.subarray(from, from + 4),
-        ])
+        expected.set(source.data.subarray(from, from + 4), (y * scaled.width + x) * 4)
       }
+    expect(Buffer.compare(Buffer.from(scaled.data), Buffer.from(expected))).toBe(0)
     // the document itself is not changed, and the flag stays on the copy
     expect(pixel(doc, 'p').src).toBe(src)
     expect(pixel(out, 'p').pixelated).toBe(true)

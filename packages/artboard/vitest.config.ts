@@ -13,6 +13,7 @@ export default defineConfig({
     // the capabilities the dev harness registers (docs/spec/architecture.md, Artboard
     // capabilities); a test's vi.mock of one of those packages still applies
     setupFiles: [
+      './tests/name-worker.ts',
       '../ui/tests/setup-popover.ts',
       './dev/src/capabilities.ts',
       './dev/src/toasts.ts',

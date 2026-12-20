@@ -69,7 +69,13 @@ can:
   (svelte-check on the experimental tsgo API) is for local use only and is not in CI.
 - `ci.yml` › `test` ×4: `test:all` (every workspace, cutout and the web unit tests) split into
   four shards by `node tools/ci/test-shard.mjs <i>/4`, which reads test:all's commands from
-  the root `package.json` and spreads them by their measured durations; shard 1 also runs the
+  the root `package.json` and spreads them by their measured durations. A command that prints
+  nothing for 10 minutes (passing ones are never silent for a minute) fails: the runner lists
+  its processes, a vitest worker named by its test file where the package sets that up
+  (`packages/artboard/tests/name-worker.ts`), and kills them, so a hung run costs 10 minutes
+  and names its file instead of using up the job's timeout. In artboard that setup file also
+  ends a worker still alive two minutes after its file's tests, naming the file, so vitest
+  fails that file at once; shard 1 also runs the
   MP3 wrapper's `cargo test` and the sheets compatibility gate. The API contract tests
   (`packages/cli/tests/api-contract.test.ts`, `apps/web/tests/control-contract.test.ts`)
   run there and fail when the public API differs from `packages/cli/api/`; the classifier
