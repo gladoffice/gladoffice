@@ -98,7 +98,9 @@
   $effect(() => {
     const node = strip
     if (!node || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() => revealActive())
+    // measured in the next frame: a layout read inside the callback can force the layout
+    // WebKit held back for a loading stylesheet, which it reports as a ResizeObserver loop error
+    const observer = new ResizeObserver(() => requestAnimationFrame(revealActive))
     observer.observe(node)
     return () => observer.disconnect()
   })

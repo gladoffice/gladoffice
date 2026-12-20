@@ -313,6 +313,22 @@ test('Home hover menus stay beside their buttons during diagonal pointer travel'
   }
 })
 
+test('Home starts without a page error, its stylesheets still loading or not', async ({
+  browser,
+}, testInfo) => {
+  // a fresh page: the first load's lazy stylesheets are still loading as Home's observers
+  // first report (WebKit then lays out only when a callback reads the layout)
+  const page = await browser.newPage({ baseURL: testInfo.project.use.baseURL })
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await expect(page.locator('.create-card').first()).toBeVisible()
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))))
+  await page.close()
+  expect(errors).toEqual([])
+})
+
 test('Home card text never uses automatic hyphenation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   for (const text of await page.locator('.card-title, .card-description').all())

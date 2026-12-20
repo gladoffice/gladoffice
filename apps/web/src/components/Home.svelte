@@ -81,9 +81,13 @@
   $effect(() => {
     const at = panel
     if (!at || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() =>
-      at.style.setProperty('--home-scrollbar', `${at.offsetWidth - at.clientWidth}px`),
-    )
+    // from the entry's sizes (the panel has no border and no inline padding), never a layout
+    // read: WebKit can report before a lazy stylesheet has loaded, and a read then forces the
+    // layout it held back, which it reports as a ResizeObserver loop error
+    const observer = new ResizeObserver(([entry]) => {
+      const room = entry!.borderBoxSize[0]!.inlineSize - entry!.contentBoxSize[0]!.inlineSize
+      at.style.setProperty('--home-scrollbar', `${Math.round(room)}px`)
+    })
     observer.observe(at)
     return () => observer.disconnect()
   })

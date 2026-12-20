@@ -136,18 +136,7 @@ it('Ctrl+Shift+Home and End move the focused tab to the ends, and Arrow keys fol
 it('the strip keeps the active tab in view when its width changes, from its inline start in right-to-left text', () => {
   // docs/spec/shell.md, Tabs › The active tab stays in view (jsdom has no layout: the boxes
   // are given, the strip's resize is called by hand)
-  const resized: (() => void)[] = []
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      constructor(callback: () => void) {
-        resized.push(callback)
-      }
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  )
+  const resize = stubStripResize()
   try {
     const [a] = strip(['docs', 'sheets'])
     const area = document.querySelector<HTMLElement>('.tab-strip')!
@@ -161,21 +150,22 @@ it('the strip keeps the active tab in view when its width changes, from its inli
     area.getBoundingClientRect = () => ({ left: 100, right: 200 }) as DOMRect
     // the active tab is wider than the narrowed strip
     button(a!).getBoundingClientRect = () => ({ left: 50, right: 150 }) as DOMRect
-    expect(resized.length).toBeGreaterThan(0)
-    for (const callback of resized) callback()
+    resize()
     expect(scrolled).toBe(-58)
     // right to left: its right edge, where it starts
     scrolled = 0
     area.style.direction = 'rtl'
-    for (const callback of resized) callback()
+    resize()
     expect(scrolled).toBe(-42)
   } finally {
     vi.unstubAllGlobals()
   }
 })
 
-it('the strip keeps the tab being renamed in view when its width changes', async () => {
+/** the strip's observer, called by hand: its callbacks, then the frame they measure in */
+function stubStripResize(): () => void {
   const resized: (() => void)[] = []
+  const frames: FrameRequestCallback[] = []
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -187,6 +177,16 @@ it('the strip keeps the tab being renamed in view when its width changes', async
       disconnect() {}
     },
   )
+  vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => frames.push(frame))
+  return () => {
+    expect(resized.length).toBeGreaterThan(0)
+    for (const callback of resized) callback()
+    for (const frame of frames.splice(0)) frame(0)
+  }
+}
+
+it('the strip keeps the tab being renamed in view when its width changes', async () => {
+  const resize = stubStripResize()
   const { ui } = (await import('../../src/lib/ui.svelte')) as unknown as {
     ui: { renaming?: string }
   }
@@ -211,7 +211,7 @@ it('the strip keeps the tab being renamed in view when its width changes', async
     area.getBoundingClientRect = () => ({ left: 100, right: 200 }) as DOMRect
     // the field is past the narrowed strip's end
     field.getBoundingClientRect = () => ({ left: 180, right: 260 }) as DOMRect
-    for (const callback of resized) callback()
+    resize()
     expect(scrolled).toBe(68)
   } finally {
     ui.renaming = undefined

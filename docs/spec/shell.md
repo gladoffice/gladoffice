@@ -1132,6 +1132,11 @@ after the first paint`, `Home takes its scrollbar's
 room off the inline-end gutter, so the create rows keep their sums`
   (`apps/web/tests/components/home.test.ts`), `Home create cards wrap into two balanced rows
 of up to seven (6 + 5 for eleven), never a lonely card` (`e2e/web/home-layout.spec.ts`).
+  Home's and the tab strip's size observers take the sizes from their entries or measure in
+  the next frame, never in the callback: WebKit can report sizes before a lazy stylesheet has
+  loaded, and a layout read then forces the layout it held back, which it reports as a
+  ResizeObserver loop error (2026-12-20). Acceptance: `Home starts without a page error, its
+stylesheets still loading or not` (`e2e/web/home-layout.spec.ts`).
 - **Balanced create rows** (owner, 2026-11-11; two rows of up to seven, owner,
   2026-11-12). The create cards wrap into rows that differ by at most one card, the
   fuller rows first, never a lonely card on its own row. A row holds at most seven

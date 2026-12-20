@@ -172,11 +172,11 @@ it('Home draws its heading first and the rest after the first paint', async () =
 })
 
 it("Home takes its scrollbar's room off the inline-end gutter, so the create rows keep their sums", async () => {
-  const observed: (() => void)[] = []
+  const observed: ((entries: unknown[]) => void)[] = []
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      constructor(callback: () => void) {
+      constructor(callback: (entries: unknown[]) => void) {
         observed.push(callback)
       }
       observe() {}
@@ -184,9 +184,12 @@ it("Home takes its scrollbar's room off the inline-end gutter, so the create row
     },
   )
   const panel = showHome().querySelector<HTMLElement>('#home-panel')!
-  Object.defineProperty(panel, 'offsetWidth', { value: 1366 })
-  Object.defineProperty(panel, 'clientWidth', { value: 1351 })
-  for (const callback of observed) callback()
+  const entry = {
+    target: panel,
+    borderBoxSize: [{ inlineSize: 1366, blockSize: 768 }],
+    contentBoxSize: [{ inlineSize: 1351, blockSize: 708 }],
+  }
+  for (const callback of observed) callback([entry])
   expect(panel.style.getPropertyValue('--home-scrollbar')).toBe('15px')
   const css = await readFile('src/styles.css', 'utf8')
   expect(css).toMatch(/--home-gutter-end: max\(0px, var\(--home-gutter\) - var\(--home-scrollbar/)
