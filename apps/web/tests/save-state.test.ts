@@ -316,12 +316,18 @@ it('a linked tab whose host closes while it encodes neither waits forever nor cl
   tab.link = { hostId: host.tab.id, linkId: 'p1', label: 'photo.png' }
   editor.edit()
   let encoded!: () => void
-  editor.capture = () =>
-    new Promise((resolve) => (encoded = () => resolve({ ...file('picture', 'photo.png'), rev: 1 })))
+  // the edit's recovery copy runs once input rests (3 s): on a slow runner it can come before
+  // the Save, and only the Save's capture is held
+  editor.capture = (options) =>
+    options?.background
+      ? { ...file('picture', 'photo.png'), rev: editor.rev }
+      : new Promise(
+          (resolve) => (encoded = () => resolve({ ...file('picture', 'photo.png'), rev: 1 })),
+        )
   // the linked save is a lazy module: loaded here, the wait below never races its transform
   await import('../src/lib/linked-tabs.svelte')
   const saving = workspace.saveTab(tab)
-  await vi.waitFor(() => expect(editor.asked).toHaveLength(1))
+  await vi.waitFor(() => expect(saves(editor)).toHaveLength(1))
   await workspace.closeTab(host.tab)
   encoded()
   expect(await saving).toBe(false)
