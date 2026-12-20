@@ -82,6 +82,25 @@ export function lanePort(offset: number): number {
  */
 export const isReportOnlyNotice = (text: string) => /report-only/i.test(text)
 
+const NOT_FOUND = 'Failed to load resource: the server responded with a status of 404 (Not Found)'
+
+/**
+ * Leaves out of a page's console errors one 404 for each template picture that was not found.
+ * The push tier's sparse build has no template pictures (e2e/web/ci-specs.ts), and the Home
+ * page, the Templates panel and the service worker fetch them when they get to it, so how
+ * many fail depends on timing; console messages carry no URL, so the responses are counted.
+ */
+export function withoutMissingPictures(page: Page): (errors: string[]) => string[] {
+  let missing = 0
+  page.on('response', (r) => {
+    if (r.status() === 404 && new URL(r.url()).pathname.startsWith('/templates/img/')) missing++
+  })
+  return (errors) => {
+    let skip = missing
+    return errors.filter((e) => !(e === NOT_FOUND && skip-- > 0))
+  }
+}
+
 /**
  * The content origin's page files of the build under test, by page name
  * (apps/web/config/usercontent.ts): the site serves only these content-named files.
