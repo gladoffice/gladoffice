@@ -22,6 +22,11 @@ vi.mock('../src/notation', async (original) => ({
   loadNotationFont: async () => (await import('vexflow/core')).VexFlow.setFonts('Bravura'),
 }))
 
+// Every export draws each system twice with VexFlow into jsdom: about 30 s of main-thread
+// time for the first test under the whole apps/music run, which gives a worker about half a
+// core at load 20-30 (59-69 s measured against the suite's 60 s, 2026-12-20; 25 s alone).
+vi.setConfig({ testTimeout: 120_000 })
+
 const ROOT = join(import.meta.dirname, '..', '..', '..')
 const bravura = createRequire(join(ROOT, 'apps', 'music', 'package.json')).resolve(
   '@vexflow-fonts/bravura/bravura.woff2',
@@ -122,10 +127,13 @@ const options = (locale = 'de-DE', accompaniment = true) => ({
   accompaniment,
 })
 
-/** The sample's sections four times over: a score long enough for several pages. */
+/**
+ * The sample's sections twice over: two pages, the fewest that show a page break. Four
+ * copies took twice the main-thread time (an export 28 s against 15 s, both at load 20-25).
+ */
 const long = () => {
   const score = doc()
-  score.sections = [1, 2, 3, 4].flatMap((n) =>
+  score.sections = [1, 2].flatMap((n) =>
     score.sections.map((section) => ({ ...section, id: `${section.id}${n}` })),
   )
   score.form = score.sections.map((section) => section.id)
