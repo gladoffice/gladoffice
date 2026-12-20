@@ -125,7 +125,7 @@ export function runCommand(command, { quietMs = QUIET_LIMIT_MS, cwd = root } = {
     const stalled = () => {
       quiet = true
       console.error(`\n${command}: no output for ${Math.round(quietMs / 1000)} s; its processes:`)
-      if (posix) {
+      if (posix && child.pid !== undefined) {
         const ps = spawnSync(
           'ps',
           ['-o', 'pid,stat,pcpu,etime,rss,args', '-s', String(child.pid)],
