@@ -13,15 +13,24 @@ async function emptySong(path: string): Promise<void> {
   await writeFile(path, serializeText(doc))
 }
 
+/**
+ * An element's box. The status line follows an edit at once, but the score redraws its systems
+ * in the frames after it (ScoreView: one per frame), and a redraw can detach the element between
+ * Playwright finding it and measuring it, which gives no box: measure the redrawn one then.
+ */
+async function measure(target: Locator) {
+  let box: Awaited<ReturnType<Locator['boundingBox']>> = null
+  await expect(async () => {
+    box = await target.boundingBox()
+    expect(box).not.toBeNull()
+  }).toPass()
+  return box!
+}
+
 /** The top line of the first system's melody staff, in page coordinates, and its step. */
 async function staff(music: Locator) {
   // the first stave's lines: its box runs from the top line to the bottom one
-  const box = (await music
-    .locator('.music-system-svg')
-    .first()
-    .locator('.vf-stave')
-    .first()
-    .boundingBox())!
+  const box = await measure(music.locator('.music-system-svg').first().locator('.vf-stave').first())
   return { top: box.y, half: box.height / 8 }
 }
 
@@ -32,7 +41,7 @@ async function eventX(music: Locator, n: number): Promise<number> {
     .first()
     .locator('[data-track="melody"] .vf-stavenote')
     .nth(n)
-  const box = (await note.boundingBox())!
+  const box = await measure(note)
   return box.x + Math.min(box.width / 2, 8)
 }
 
@@ -137,7 +146,7 @@ test('writes a melody by clicking, drags a note, adds a chord note, deletes and 
     .first()
     .locator('[data-track="melody"] .vf-notehead')
     .first()
-  const box = (await head.boundingBox())!
+  const box = await measure(head)
   const from = { x: box.x + box.width / 2, y: top + STEP.E5 * half }
   await page.mouse.move(from.x, from.y)
   await page.mouse.down()
