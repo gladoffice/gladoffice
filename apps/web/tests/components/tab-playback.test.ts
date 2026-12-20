@@ -36,9 +36,12 @@ vi.mock('../../src/prefetch', () => ({
 
 const { default: Header } = await import('../../src/components/Header.svelte')
 const workspace = await import('../../src/lib/workspace.svelte')
-// the popover is a lazy module: loaded here, its first transform on a slow runner never
-// outlasts the wait for it to open
-await import('../../src/components/TabPlaybackPanel.svelte')
+/**
+ * The popover is a lazy module. The first import from the speaker's module asks vitest's main
+ * process to resolve it, and on GitHub's runner, busy with the other workers, that took more
+ * than the default second (ci.yml burn-ins, 2026-12-20), even with the module loaded already.
+ */
+const LAZY_OPEN = { timeout: 10_000 }
 
 const file: OfficeFile = {
   id: 'song',
@@ -135,7 +138,7 @@ it('the playback popover opens on hover and focus and closes on Escape', async (
   await vi.waitFor(() => {
     flushSync()
     expect(panel()).not.toBeNull()
-  })
+  }, LAZY_OPEN)
   expect(speaker().getAttribute('aria-expanded')).toBe('true')
   expect(panel()!.getAttribute('aria-label')).toBe('playbackIn(Song.gladmusic)')
   expect(panel()!.querySelector('.tab-playback-time')?.textContent).toBe('0:03 / 0:12')
@@ -232,6 +235,6 @@ it('the slider is disabled when the editor cannot seek', async () => {
   await vi.waitFor(() => {
     flushSync()
     expect(document.querySelector('.tab-playback-seek')).not.toBeNull()
-  })
+  }, LAZY_OPEN)
   expect(document.querySelector<HTMLInputElement>('.tab-playback-seek')!.disabled).toBe(true)
 })
