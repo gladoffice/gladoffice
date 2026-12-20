@@ -16,6 +16,7 @@ import {
   SLOW,
   ignoredSpecs,
 } from '../../e2e/web/ci-specs.ts'
+import { MAX_QUARANTINED, QUARANTINED, quarantineGrep } from '../../e2e/web/quarantine.ts'
 import { NEW_PICTURE_SITE } from '../../packages/templates/scripts/picture-sites.mjs'
 
 const repo = new URL('../../', import.meta.url)
@@ -95,6 +96,39 @@ test('the slow list names each spec once and none the other lists name', () => {
   assert.equal(new Set(SLOW).size, SLOW.length)
   for (const spec of SLOW)
     assert.ok(![...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES].includes(spec), spec)
+})
+
+test('the quarantine holds at most five live entries, each a test of a spec, kept seven days', () => {
+  assert.ok(QUARANTINED.length <= MAX_QUARANTINED, `more than ${MAX_QUARANTINED} quarantined`)
+  const today = new Date().toISOString().slice(0, 10)
+  const day = 86_400_000
+  for (const entry of QUARANTINED) {
+    const name = `${entry.spec}: ${entry.title}`
+    for (const key of ['spec', 'title', 'reason', 'date', 'owner', 'expires'])
+      assert.ok(entry[key], `${name} has no ${key}`)
+    const spec = new URL(`e2e/web/${entry.spec}`, repo)
+    assert.ok(existsSync(spec), `${name}: no such spec`)
+    assert.ok(readFileSync(spec, 'utf8').includes(entry.title), `${name}: no such test`)
+    assert.equal(
+      Date.parse(entry.expires) - Date.parse(entry.date),
+      7 * day,
+      `${name}: date + 7 days`,
+    )
+    assert.ok(entry.expires >= today, `${name} expired on ${entry.expires}`)
+  }
+})
+
+test('the push shards skip the quarantined tests and one job runs only them, allowed to fail', () => {
+  const sample = [
+    { spec: 'a.spec.ts', title: 'a (b) c?', reason: 'r', date: '', owner: '', expires: '' },
+  ]
+  assert.ok(quarantineGrep(sample).test('a (b) c?'))
+  assert.equal(quarantineGrep([]), undefined)
+  const quarantine = job(workflow('web.yml'), 'e2e-quarantine')
+  assert.match(quarantine, /continue-on-error: true/)
+  assert.match(quarantine, /GLADOFFICE_E2E_QUARANTINE: '1'/)
+  assert.match(quarantine, /--pass-with-no-tests/)
+  assert.match(job(workflow('web.yml'), 'report'), /needs: \[e2e, e2e-quarantine\]/)
 })
 
 test('the push workflow runs set push on Chromium in as many shards as its matrix lists', () => {

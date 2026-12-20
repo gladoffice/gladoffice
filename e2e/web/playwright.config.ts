@@ -1,15 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 import { defineConfig, devices } from '@playwright/test'
 import { ignoredSpecs } from './ci-specs'
+import { QUARANTINED, quarantineGrep } from './quarantine'
 
 // Tests own port 4174; 4173 is the developer's own server (AGENTS.md).
 const port = 4174
+// web.yml's quarantine job runs the quarantined tests alone; the push set's shards skip them
+const quarantine = process.env.GLADOFFICE_E2E_QUARANTINE === '1'
 
 export default defineConfig({
   testDir: '.',
-  testMatch: '**/*.spec.ts',
+  testMatch: quarantine ? QUARANTINED.map((entry) => `**/${entry.spec}`) : '**/*.spec.ts',
   // CI's push and nightly runs leave some specs to other jobs (ci-specs.ts)
   testIgnore: ignoredSpecs(process.env.GLADOFFICE_E2E_SET),
+  ...(quarantineGrep() &&
+    (quarantine
+      ? { grep: quarantineGrep() }
+      : process.env.GLADOFFICE_E2E_SET === 'push'
+        ? { grepInvert: quarantineGrep() }
+        : {})),
   outputDir: '../../test-results/web',
   // visual-diff.spec.ts's baselines: kept out of git, recorded with --update-snapshots
   snapshotPathTemplate: `${process.env.GLADOFFICE_VISUAL_BASELINES ?? '{testDir}/visual-baselines'}/{projectName}/{arg}{ext}`,
