@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { WEIGHTS, shard, testCommands } from '../test-shard.mjs'
+import { WEIGHTS, runCommand, shard, testCommands } from '../test-shard.mjs'
 
 const pkg = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'))
 const commands = testCommands(pkg.scripts['test:all'])
@@ -46,6 +46,28 @@ test('every weighed command is still in test:all', () => {
 test('a shard index out of range is refused', () => {
   assert.throws(() => shard(commands, 0, 4), /shard 0\/4/)
   assert.throws(() => shard(commands, 5, 4), /shard 5\/4/)
+})
+
+test('a command that stays quiet fails and is killed with its children, and its processes are listed', async () => {
+  const errors = []
+  const write = process.stderr.write
+  process.stderr.write = (chunk) => (errors.push(String(chunk)), true)
+  try {
+    const sleeper = `node -e "console.log('started'); setInterval(() => {}, 1000)"`
+    // the shell starts the node child, which never ends: unless the whole group is killed,
+    // the pipes stay open and runCommand never resolves
+    assert.equal(await runCommand(`${sleeper} && echo never`, { quietMs: 500 }), false)
+  } finally {
+    process.stderr.write = write
+  }
+  const text = errors.join('')
+  assert.match(text, /no output for 1 s; its processes:/)
+  if (process.platform !== 'win32') assert.match(text, /setInterval/)
+})
+
+test('a command that ends is passed or failed by its exit code', async () => {
+  assert.equal(await runCommand('node -e "process.exit(0)"'), true)
+  assert.equal(await runCommand('node -e "process.exit(3)"'), false)
 })
 
 test('ci.yml runs each shard of its matrix once', () => {
