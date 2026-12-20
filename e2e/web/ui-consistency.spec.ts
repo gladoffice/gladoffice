@@ -18,6 +18,7 @@ import {
   featureSvg,
   featureVideo,
   repoRoot,
+  withoutMissingPictures,
   type EditorRoot,
   type Kind,
 } from './helpers'
@@ -141,6 +142,7 @@ for (const target of [...cards, ...viewers]) {
     let page: Page
     let root: EditorRoot
     const errors: string[] = []
+    let found: (errors: string[]) => string[]
     let shown = ''
     /** the colour scheme and width to measure at; the tests run in an order that switches rarely */
     async function view(colorScheme: 'light' | 'dark', width = 1280) {
@@ -170,6 +172,7 @@ for (const target of [...cards, ...viewers]) {
     }
     test.beforeAll(async ({ browser }, testInfo) => {
       page = await browser.newPage({ baseURL: testInfo.project.use.baseURL })
+      found = withoutMissingPictures(page)
       page.on('console', (message) => {
         if (message.type() === 'error') errors.push(message.text())
       })
@@ -234,7 +237,9 @@ for (const target of [...cards, ...viewers]) {
     // light, at 1280 px
     test(`${tile}: opens with no console error`, () => {
       const benign = [...benignErrors, ...(benignErrorsOf[tile] ?? [])]
-      expect(errors.filter((text) => !benign.some((pattern) => pattern.test(text)))).toEqual([])
+      expect(found(errors).filter((text) => !benign.some((pattern) => pattern.test(text)))).toEqual(
+        [],
+      )
     })
 
     test(`${tile}: no native select, date, time or colour field in its chrome`, async () => {

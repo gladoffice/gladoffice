@@ -11,20 +11,29 @@ async function finish(popup: Locator): Promise<void> {
   })
 }
 
-async function sample(popup: Locator, time: number) {
-  return popup.evaluate((element, time) => {
-    for (const animation of [...element.getAnimations(), ...element.parentElement!.getAnimations()])
-      animation.currentTime = time
-    const style = getComputedStyle(element)
-    return {
-      display: style.display,
-      opacity: Number(style.opacity),
-      scale: new DOMMatrixReadOnly(style.transform).a,
-      pointerEvents: style.pointerEvents,
-      origin: style.transformOrigin,
-      width: parseFloat(style.width),
-    }
-  }, time)
+/** The popup's style at `time` ms into its motion; `hold` keeps it there until finish(). */
+async function sample(popup: Locator, time: number, hold = false) {
+  return popup.evaluate(
+    (element, { time, hold }) => {
+      for (const animation of [
+        ...element.getAnimations(),
+        ...element.parentElement!.getAnimations(),
+      ]) {
+        animation.currentTime = time
+        if (hold) animation.pause()
+      }
+      const style = getComputedStyle(element)
+      return {
+        display: style.display,
+        opacity: Number(style.opacity),
+        scale: new DOMMatrixReadOnly(style.transform).a,
+        pointerEvents: style.pointerEvents,
+        origin: style.transformOrigin,
+        width: parseFloat(style.width),
+      }
+    },
+    { time, hold },
+  )
 }
 
 for (const { subject, path, javaScriptEnabled } of [
@@ -144,7 +153,8 @@ for (const { subject, path, javaScriptEnabled } of [
         .poll(() => popup.evaluate((element) => element.getAnimations().length))
         .toBeGreaterThanOrEqual(2)
       // The closing menu is still painted while it shrinks, but cannot be clicked.
-      const closing = await sample(popup, 100)
+      // held: on a slow runner the menu would finish closing before the checks below
+      const closing = await sample(popup, 100, true)
       expect(closing.display).toBe('grid')
       expect(closing.scale).toBeLessThan(0.8)
       expect(closing.pointerEvents).toBe('none')

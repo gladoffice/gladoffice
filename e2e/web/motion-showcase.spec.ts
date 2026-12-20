@@ -3,34 +3,22 @@
 // document, made from the registry in the browser, and each presents to the end without
 // errors.
 import { expect, test, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, isReportOnlyNotice } from './helpers'
+import { editor, fallbackFileApis, isReportOnlyNotice, withoutMissingPictures } from './helpers'
 
 const showcases = ['Slides', 'Website', 'App', 'Video', 'Vertical video', 'Design']
 
-const NOT_FOUND = 'Failed to load resource: the server responded with a status of 404 (Not Found)'
-
 /**
  * Errors the page or an editor frame reports. The design editor opens with its Templates
- * panel, whose previews show template pictures; a sparse build has none
- * (e2e/web/ci-specs.ts) and the showcase does not test them, so a 404 for a template picture
- * is left out. (The service worker fetches them, past any route; console messages carry no
- * URL, so the responses are counted.)
+ * panel, whose previews show template pictures, which the showcase does not test.
  */
 function collectErrors(page: Page): () => string[] {
   const errors: string[] = []
-  let missingPictures = 0
+  const found = withoutMissingPictures(page)
   page.on('pageerror', (error) => errors.push(error.message))
   page.on('console', (m) => {
     if (m.type() === 'error' && !isReportOnlyNotice(m.text())) errors.push(m.text())
   })
-  page.on('response', (r) => {
-    if (r.status() === 404 && new URL(r.url()).pathname.startsWith('/templates/img/'))
-      missingPictures++
-  })
-  return () => {
-    let skip = missingPictures
-    return errors.filter((e) => !(e === NOT_FOUND && skip-- > 0))
-  }
+  return () => found(errors)
 }
 
 test.describe.configure({ timeout: 180_000 })
