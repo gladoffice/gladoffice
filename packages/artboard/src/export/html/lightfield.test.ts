@@ -6,8 +6,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createDocument, createText } from '../../utils/factory'
 import type { ArtboardDocument, LightFieldElement } from '../../types'
+import { posterKey } from '../../lightfield/poster'
 import { exportHtmlFiles } from './bundle'
 
+const PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
 const EVIL = '</script><script>alert(1)</script>"><img src=x onerror=alert(2)>'
 
 const lightField = (over: Partial<LightFieldElement> = {}): LightFieldElement => ({
@@ -74,6 +77,10 @@ describe('light fields in the HTML export', () => {
         { kind: 'dust', count: 10, from: { text: EVIL, font: EVIL } },
       ],
     }
+    // a fresh poster, so the export draws no still of this field: that drawing would outlive
+    // the test and, a billion strands on the next test's fake context, keep the worker busy
+    el.poster = PNG
+    el.posterOf = posterKey(el)
     const out = html(await exportHtmlFiles(d, 'deck'))
     const page = new DOMParser().parseFromString(out, 'text/html')
     // no element, handler or script from the field
@@ -177,5 +184,6 @@ describe('light fields in the HTML export', () => {
     expect(frames).toHaveLength(0)
     expect(draws.length).toBeGreaterThan(0)
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 })
