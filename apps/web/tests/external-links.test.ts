@@ -47,6 +47,9 @@ it('app UI sources and translated HTML strings keep external anchors safe', () =
   for (const file of [...sources(join(root, 'apps')), ...sources(join(root, 'packages'))]) {
     const source = readFileSync(file, 'utf8').replace(/\\(["'])/g, '$1')
     for (const [tag] of source.matchAll(/<a\s[^>]*>/gi)) {
+      // only a tag that may link to another site is parsed: a JSDOM fragment for every anchor
+      // took over 30 s on GitHub's runner (ci.yml burn-ins, 2026-12-20)
+      if (!/href\s*=\s*["']?\s*(?:https?:)?\/\//i.test(tag)) continue
       // a match that is no element is code that builds markup (site-pages.ts finds the
       // Help link with `<a href="${hub}"`, ...), not an anchor of its own
       const a = JSDOM.fragment(tag).querySelector('a')

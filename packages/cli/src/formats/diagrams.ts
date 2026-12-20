@@ -14,7 +14,9 @@ import type { NewImage } from '@gladoffice/docx-engine'
 import { browserCandidates, findBrowser } from '../browser-path'
 import { diagramPageScript } from '../resources'
 
-const LAUNCH_TIMEOUT_MS = 20_000
+// a busy machine starts Chrome slowly: GitHub's runner, with the other test workers, needed
+// more than 20 s, and the PNG of a score failed with "the browser did not start" (2026-12-20)
+const LAUNCH_TIMEOUT_MS = 60_000
 const DIAGRAM_TIMEOUT_MS = 30_000
 /**
  * The address a page that needs a secure context opens at (WebCodecs; the MP4 export of

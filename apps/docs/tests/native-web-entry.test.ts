@@ -39,6 +39,11 @@ const cleanups: (() => void | Promise<void>)[] = []
 const sourceUrls = new Map<string, Blob>()
 const observers: { disconnect: ReturnType<typeof vi.fn> }[] = []
 let urlId = 0
+// The production tree does real work between the steps a test waits for (digests, lazy
+// ribbon tabs): on GitHub's runner, busy with the other workers, vi.waitFor's default second
+// ran out (ci.yml burn-ins, 2026-12-20)
+const settle = <T>(check: () => T | Promise<T>, options: { timeout?: number } = {}) =>
+  vi.waitFor(check, { timeout: 10_000, ...options })
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const bridge = () =>
   (
@@ -249,7 +254,7 @@ async function open(file?: OfficeFile, sessionId?: string, extra: Partial<Editor
   return { ctx, target, handle, dispose }
 }
 async function editorReady(text = 'Original document.') {
-  await vi.waitFor(() => {
+  await settle(() => {
     flushSync()
     expect(bridge()?.editor?.isDestroyed, bridge()?.getStatus()).toBe(false)
     expect(bridge()?.editor.state.doc.textContent, bridge()?.getStatus()).toContain(text)
@@ -430,18 +435,18 @@ it('Docs browser entry adopts saved identity without resetting undo or cleaning 
   acknowledge(view.handle, receipt)
   expect(bridge()!.editor).toBe(editor)
   expect(editor.state.doc.textContent).toContain('Later edit.')
-  await vi.waitFor(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith('Renamed.docx'))
+  await settle(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith('Renamed.docx'))
   const pending = await view.handle.save()
   expect(pending.name).toBe('Renamed.docx')
   expect(await xml(pending)).toContain('Later edit.')
-  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
+  await settle(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
   flushSync(() => expect(editor.commands.undo()).toBe(true))
   expect(editor.state.doc.textContent).toBe('Original document. First edit.')
   flushSync(() => expect(editor.commands.redo()).toBe(true))
   expect(editor.state.doc.textContent).toContain('Later edit.')
   const final = { ...(await view.handle.save()), lastModified: 8901 }
   acknowledge(view.handle, final)
-  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
+  await settle(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
   expect(await view.handle.save()).toEqual(final)
 })
 
@@ -449,9 +454,9 @@ it('Docs browser entry reports clean after undoing back to the opened DOCX', asy
   const view = await open()
   const editor = await editorReady()
   append(editor, ' Edited.')
-  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
+  await settle(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
   flushSync(() => expect(editor.commands.undo()).toBe(true))
-  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
+  await settle(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
 })
 
 it('Docs focus hand-over keeps the selection the editor holds', async () => {
@@ -514,8 +519,8 @@ it('Docs browser entry releases an unacknowledged capture when the next user sav
   await new Promise<void>((resolve) => window.setTimeout(resolve, 50))
   expect(view.ctx.onTitle).not.toHaveBeenCalledWith('Cancelled.docx')
   acknowledge(view.handle, { ...next, name: 'Next.docx' })
-  await vi.waitFor(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith('Next.docx'))
-  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
+  await settle(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith('Next.docx'))
+  await settle(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
 })
 
 it('Docs browser entry handles iframe saved events and rejects foreign acknowledgements', async () => {
@@ -543,7 +548,7 @@ it('Docs browser entry handles iframe saved events and rejects foreign acknowled
       new CustomEvent('gladoffice-save-complete', { detail: { file: receipt } }),
     ),
   )
-  await vi.waitFor(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith(receipt.name))
+  await settle(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith(receipt.name))
   expect(await view.handle.save()).toEqual(receipt)
   expect(bridge()!.editor).toBe(editor)
   flushSync(() => expect(editor.commands.undo()).toBe(true))
@@ -584,7 +589,7 @@ it('Docs browser entry changes language and AI availability without replacing th
   expect(view.handle.setLang).toBeTypeOf('function')
   expect(view.handle.setAi).toBeTypeOf('function')
   flushSync(() => view.handle.setLang!('fr'))
-  await vi.waitFor(() => expect(document.documentElement.lang).toBe(htmlLang('fr')))
+  await settle(() => expect(document.documentElement.lang).toBe(htmlLang('fr')))
   expect(view.target.querySelector('.rb-font-family')?.getAttribute('aria-label')).toBe(
     translate('fr', 'ribbonFontFamilyTip'),
   )
@@ -596,12 +601,10 @@ it('Docs browser entry changes language and AI availability without replacing th
     [...view.target.querySelectorAll<HTMLButtonElement>('.gladoffice-ai')].map(
       (button) => button.getAttribute('aria-label') ?? button.textContent?.trim(),
     )
-  await vi.waitFor(() =>
-    expect(view.target.querySelector('[data-command^="review."]')).not.toBeNull(),
-  )
+  await settle(() => expect(view.target.querySelector('[data-command^="review."]')).not.toBeNull())
   expect(aiEntries()).toEqual([])
   flushSync(() => view.handle.setAi!(true))
-  await vi.waitFor(() =>
+  await settle(() =>
     expect(aiEntries()).toEqual(expect.arrayContaining([translate('fr', 'ribbonEditorBtn')])),
   )
   expect(view.target.querySelector('.ai-entry')).toBeNull()
@@ -626,7 +629,7 @@ it('Docs browser entry releases its editor and legacy bridge on disposal', async
   expect(hooks.length).toBeGreaterThan(0)
   await view.dispose()
   expect(view.target.children).toHaveLength(0)
-  await vi.waitFor(() => expect(editor.isDestroyed).toBe(true))
+  await settle(() => expect(editor.isDestroyed).toBe(true))
   expect(bridge() === undefined, 'The disposed entry must release its __gladofficeDocs hook').toBe(
     true,
   )
@@ -698,7 +701,7 @@ it('Docs browser entry preserves Markdown source and saves semantic edits as Mar
   expect(new TextDecoder().decode(saved.bytes)).toContain('Original Markdown. Edited semantically.')
   expect(saved.bytes[0]).not.toBe(0x50)
   acknowledge(view.handle, { ...saved, name: 'Renamed.md', lastModified: 9876 })
-  await vi.waitFor(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith('Renamed.md'))
+  await settle(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith('Renamed.md'))
   expect(await view.handle.save()).toEqual({ ...saved, name: 'Renamed.md', lastModified: 9876 })
   expect(view.ctx.platform.files.save).not.toHaveBeenCalled()
 })
@@ -715,13 +718,13 @@ it('Docs browser entry sends no dirty report while capturing a Markdown save', a
   })
   const editor = await editorReady('Original Markdown.')
   append(editor, ' Edited.')
-  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
+  await settle(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
   const before = vi.mocked(view.ctx.onDirty).mock.calls.length
   const saved = await view.handle.save()
   flushSync()
   expect(vi.mocked(view.ctx.onDirty).mock.calls.slice(before)).toEqual([])
   acknowledge(view.handle, saved)
-  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
+  await settle(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
 })
 
 it.each(['docx', 'markdown'] as const)(
@@ -789,7 +792,7 @@ it('Docs browser entry wires Markdown tools to source-format saves', async () =>
   const editor = await editorReady('Semantic heading.')
   // a lazy panel (docs-panels.ts), maybe in after the text; its style field is a LazySelect
   await loadSelect()
-  const style = await vi.waitFor(
+  const style = await settle(
     () => {
       flushSync()
       const select = view.target.querySelector<HTMLButtonElement>('[data-md-style]')
@@ -900,10 +903,10 @@ it('Docs browser entry advertises write_document and shows the live draft card w
       input: { plan: 'A paragraph', afterBlockIndex: 0 },
     },
   })
-  await vi.waitFor(() => expect(onUpdate).toBeDefined())
+  await settle(() => expect(onUpdate).toBeDefined())
   onUpdate!({ status: 'writing', writeId: 1, html: '<p>Streaming draft</p>', blocks: 1 })
   flushSync()
-  await vi.waitFor(() => expect(editor.state.doc.textContent).toContain('Streaming draft'))
+  await settle(() => expect(editor.state.doc.textContent).toContain('Streaming draft'))
   expect(target.querySelector('.ai-writer-card')?.textContent).toContain(
     translate('en', 'aiWritingDocument', { blocks: 1 }),
   )
@@ -976,9 +979,7 @@ it.each(['docm', 'dotx', 'dotm'] as const)(
     )
     expect(await saved.file('[Content_Types].xml')!.async('string')).toContain(mainTypes[extension])
     acknowledge(view.handle, { ...capture, name: `Renamed.${extension}` })
-    await vi.waitFor(() =>
-      expect(view.ctx.onTitle).toHaveBeenLastCalledWith(`Renamed.${extension}`),
-    )
+    await settle(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith(`Renamed.${extension}`))
     const openNew = vi.fn()
     view.ctx.openNew = openNew
     await host().openCopy()
@@ -1062,7 +1063,7 @@ it('Docs browser entry routes injected legacy conversion through save and recove
   expect(new TextDecoder().decode(capture.bytes)).toBe('{\\rtf1 Original document. Legacy edit.}')
   expect(capture.name).toBe('source.rtf')
   acknowledge(handle, { ...capture, name: 'renamed.rtf' })
-  await vi.waitFor(() => expect(ctx.onTitle).toHaveBeenLastCalledWith('renamed.rtf'))
+  await settle(() => expect(ctx.onTitle).toHaveBeenLastCalledWith('renamed.rtf'))
   expect((await handle.save()).bytes).toEqual(capture.bytes)
 })
 
@@ -1200,7 +1201,7 @@ it.each(['shell picker', 'shell download', 'shell cancel'])(
     const editor = await editorReady()
     await handle.save({ background: true })
     append(editor, ' Export without saving.')
-    await vi.waitFor(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
+    await settle(() => expect(ctx.onDirty).toHaveBeenLastCalledWith(true))
     const documentBefore = editor.state.doc
     const historyBefore = undoDepth(editor.state)
     const captured = await handle.save({ background: true })
@@ -1272,7 +1273,7 @@ it.each(['success', 'failure'])(
         }),
     )
     const pending = bridge()!.exportHtml()
-    await vi.waitFor(() => expect(view.ctx.exportFile).toHaveBeenCalledOnce())
+    await settle(() => expect(view.ctx.exportFile).toHaveBeenCalledOnce())
     await view.dispose()
     if (outcome === 'success') resolve(true)
     else reject(new Error('Old output failed'))
@@ -1390,7 +1391,7 @@ it('Docs browser entry shows converter progress and cancels an opening conversio
   }
   const target = document.body.appendChild(document.createElement('div'))
   const mounting = mountEditor(target, context(file), { converter })
-  await vi.waitFor(() => expect(report).toBeTypeOf('function'))
+  await settle(() => expect(report).toBeTypeOf('function'))
   const status = () => target.querySelector('.docs-conversion[role="status"]')
   expect(status()?.textContent).toContain(translate('en', 'appDocsConverterStart'))
   report('download', 0.42)
@@ -1437,7 +1438,7 @@ it('Docs converter progress follows a live language switch while a file opens', 
   }
   const target = document.body.appendChild(document.createElement('div'))
   const mounting = mountEditor(target, context(file), { converter })
-  await vi.waitFor(() => expect(report).toBeTypeOf('function'))
+  await settle(() => expect(report).toBeTypeOf('function'))
   const status = () => target.querySelector('.docs-conversion[role="status"]')
   report('download', 0.42)
   window.dispatchEvent(new CustomEvent('gladoffice-lang-changed', { detail: { lang: 'fr' } }))
@@ -1467,7 +1468,7 @@ it('Docs browser entry lists its save formats only once the converter has answer
     return handle
   })
   // the editor is up, but the shell is not told it mounted while the probe is pending
-  await vi.waitFor(() => expect(target.querySelector('.tiptap')).not.toBeNull(), {
+  await settle(() => expect(target.querySelector('.tiptap')).not.toBeNull(), {
     timeout: 10_000,
   })
   await new Promise((resolve) => setTimeout(resolve, 200))
@@ -1506,7 +1507,7 @@ it('Docs browser entry tells the shell while an opening conversion shows its pro
     expect(!!target.querySelector('.docs-conversion[role="status"]')).toBe(value)
   }
   const mounting = mountEditor(target, ctx, { converter })
-  await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
+  await settle(() => expect(finish).toBeTypeOf('function'))
   expect(shown).toEqual([true])
   finish()
   const handle = await mounting
@@ -1635,7 +1636,7 @@ it('a Word file whose body cannot be read shows the open failure and never saves
     expect(ctx.onOpenFailed).not.toHaveBeenCalled()
   } else {
     cleanups.push(() => mounted.dispose())
-    await vi.waitFor(() => expect(ctx.onOpenFailed).toHaveBeenCalledWith('FR fichier endommagé'))
+    await settle(() => expect(ctx.onOpenFailed).toHaveBeenCalledWith('FR fichier endommagé'))
     await expect(mounted.save()).rejects.toMatchObject(notReady)
   }
   flushSync()
@@ -1668,7 +1669,7 @@ it('late body failure becomes the shell failure panel and never saves', async ()
   await expect(handle.save({ format: 'md' })).rejects.toMatchObject(notReady)
   expect(ctx.onOpenFailed).not.toHaveBeenCalled()
   release()
-  await vi.waitFor(() => expect(ctx.onOpenFailed).toHaveBeenCalledWith('FR fichier endommagé'))
+  await settle(() => expect(ctx.onOpenFailed).toHaveBeenCalledWith('FR fichier endommagé'))
   expect(ctx.onOpenFailed).toHaveBeenCalledTimes(1)
   // the editor released itself: nothing is left to use or to save over the original
   flushSync()
@@ -1736,7 +1737,7 @@ function mountPending(file: OfficeFile) {
     () => {},
   )
   const dialog = async () => {
-    await vi.waitFor(() => expect(target.querySelector('input')).not.toBeNull())
+    await settle(() => expect(target.querySelector('input')).not.toBeNull())
     const input = target.querySelector<HTMLInputElement>('input')!
     const buttons = [
       ...target.querySelectorAll<HTMLButtonElement>('.gladoffice-dialog-actions button'),
@@ -1763,7 +1764,7 @@ async function openEncrypted(tryWrongFirst = false) {
   expect(view.ctx.onOpeningProgress).toHaveBeenCalledWith(true)
   if (tryWrongFirst) {
     dialog.submit('wrong password')
-    await vi.waitFor(() => expect(dialog.text()).toContain(translate('en', 'appDocPwdWrong')))
+    await settle(() => expect(dialog.text()).toContain(translate('en', 'appDocPwdWrong')))
   }
   dialog.submit(PASSWORD)
   const handle = await view.mounted
@@ -1919,7 +1920,7 @@ it('a .gladdoc of a newer minor opens read-only with a notice', async () => {
   const { handle } = await open(await gladdocFile(true), undefined, { onSaveAsFirst })
   const editor = await editorReady()
   expect(onSaveAsFirst).toHaveBeenCalledOnce()
-  await vi.waitFor(() => expect(bridge()!.getStatus()).toBe(translate('en', 'appDocsGladdocNewer')))
+  await settle(() => expect(bridge()!.getStatus()).toBe(translate('en', 'appDocsGladdocNewer')))
   // an edited document's Save As .gladdoc writes it at this reader's minor, with the
   // opened file's ids
   append(editor, ' Edited.')
@@ -1993,7 +1994,7 @@ it('Save As .gladdoc from a docx keeps the Info chosen in the session', async ()
     language: ['fr', 'en'],
   }
   flushSync(() => hosts.controller!.fileCtxRef.current.setDocInfo!(info))
-  await vi.waitFor(() => expect(hosts.controller!.fileCtxRef.current.docInfo).toEqual(info))
+  await settle(() => expect(hosts.controller!.fileCtxRef.current.docInfo).toEqual(info))
   const capture = await handle.save({ format: 'gladdoc' })
   const { readGladdocInfo, unpackGladdoc } = await import('@gladoffice/gladdoc')
   expect(readGladdocInfo(unpackGladdoc(capture.bytes))).toMatchObject(info)
