@@ -37,6 +37,12 @@ beforeAll(async () => {
   // Fly-through mode loads with import(): load it once up front, so a busy machine's first
   // transform of it does not eat the first test's wait
   await import('./index')
+  // and the stills' pictures (load-art.ts), whose import a last still could start as the file
+  // ends: its loading then failed after the environment was gone (ci.yml burn-ins, 2026-12-20)
+  await Promise.all([
+    import('../../fly-through/canvas/paint'),
+    import('../../fly-through/canvas/art'),
+  ])
 }, 120_000)
 afterEach(() => {
   ui.flyThrough = false
