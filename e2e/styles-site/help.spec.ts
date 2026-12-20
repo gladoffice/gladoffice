@@ -766,6 +766,17 @@ test('the Help menu opens on hover, focus, keyboard and tap', async ({ page, bro
   await expect(more).toHaveAttribute('aria-expanded', 'true')
   await page.keyboard.press('Space')
   await expect(menu).toBeHidden()
+  // a press outside closes it even while the focus or the hover stays in the group (a tap on
+  // the page's text left it open in WebKit, 2026-12-20)
+  await page.keyboard.press('Enter')
+  await expect(menu).toBeVisible()
+  await page.locator('main').dispatchEvent('pointerdown')
+  await expect(menu).toBeHidden()
+  await expect(more).toHaveAttribute('aria-expanded', 'false')
+  await page.keyboard.press('Enter')
+  await expect(menu).toBeVisible()
+  await page.keyboard.press('Space')
+  await expect(menu).toBeHidden()
   // a tap opens it, a tap outside closes it, and its targets are touch-sized
   const touch = await browser.newContext({ hasTouch: true, viewport: { width: 1280, height: 800 } })
   try {

@@ -32,7 +32,11 @@
       if (event.pointerType === 'mouse' && !group.contains(document.activeElement)) reset()
     })
     document.addEventListener('pointerdown', (event) => {
-      if (!group.contains(event.target)) reset()
+      if (group.contains(event.target)) return
+      // a tap on the page's text can leave the focus or the hover in the group (WebKit), and
+      // the CSS would keep the menu open: close it as Escape does
+      if (group.matches(':hover, :focus-within')) expand(false)
+      else reset()
     })
   }
 })()
