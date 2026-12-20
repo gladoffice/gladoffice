@@ -36,6 +36,9 @@ vi.mock('../../src/prefetch', () => ({
 
 const { default: Header } = await import('../../src/components/Header.svelte')
 const workspace = await import('../../src/lib/workspace.svelte')
+// the popover is a lazy module: loaded here, its first transform on a slow runner never
+// outlasts the wait for it to open
+await import('../../src/components/TabPlaybackPanel.svelte')
 
 const file: OfficeFile = {
   id: 'song',
