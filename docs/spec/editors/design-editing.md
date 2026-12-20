@@ -957,6 +957,33 @@ middle press inside an editable is not guarded`; E2E (`e2e/web/middle-paste.spec
 Chromium): `Design: a middle-button drag pans and the paste it triggers adds nothing`,
 `Design: Ctrl+V after a middle-button pan still pastes text`.
 
+### Canvas clipboard keys in Safari (Design, Website & App, Slides, Whiteboard)
+
+Found by the WebKit E2E run of 2026-12-20: WebKit fires `paste`, `copy` and `cut` for
+Ctrl/⌘+V, C and X only when the focus is in an editable element, so with the focus on the
+canvas (a non-editable `role="application"` div), a toolbar button or the page, outside
+text and pictures did not paste and the editor's own copied elements did not mark the system
+clipboard (Chromium and Firefox fire the events on any focus). The artboard keeps one hidden
+text area as the clipboard target (`@gladoffice/ui/clipboard-target`, the usual canvas-editor
+answer): on a Ctrl/⌘+V, C or X keydown (no Alt or Shift; Ctrl/⌘+Shift+V stays the style
+paste) that no handler took (the slide rail copies and pastes slides itself), with the focus
+on no editable element and in no modal dialog, the focus moves to it, the browser's own event
+fires there, and the focus goes back to where it was right after that event (or on the next
+keyup, when no event came). C and X move it only when no text is selected, so a selected
+label still copies as text. In every browser, not only WebKit, so one path is tested
+everywhere. The target counts as no editable element (`isEditableTarget`), so the canvas
+reads its events as aimed at the canvas, never as typing.
+
+**Acceptance**: unit (`packages/ui/tests/clipboard-target.test.ts`): `Ctrl+V on a
+non-editable focus moves the focus to the target until its paste`, `a key on an editable
+or in a modal dialog keeps the focus`, `a clipboard key another handler took keeps the
+focus`, `copy with selected text keeps the focus`, `the focus comes back on keyup when no
+event came`; (`editable-target.test.ts`): `the clipboard target is not a place to type`;
+E2E (`e2e/web/no-third-party-hostile.spec.ts`, all browsers): `pasting hostile HTML into
+Slides asks no other site for anything`, the same for Design; (`middle-paste.spec.ts`)
+`Design: Ctrl+V after a middle-button pan still pastes text`, now with the real clipboard
+in WebKit too.
+
 ### PowerPoint and Canva habits on the canvas (Design, Website & App, Slides, Video)
 
 Owner rule, 2026-11-27: the design-based editors (the shared artboard) keep one UX; a habit

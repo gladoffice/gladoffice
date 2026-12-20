@@ -64,6 +64,11 @@ it("an open Select's rows count too: they take type-ahead letters, Space, arrows
   expect(isEditableTarget(root.firstElementChild)).toBe(true)
 })
 
+it('the clipboard target is not a place to type', () => {
+  const root = html('<textarea data-clipboard-target></textarea>')
+  expect(isEditableTarget(root.firstElementChild)).toBe(false)
+})
+
 it('a plain element, the document, the window and null do not', () => {
   const root = html('<div><span>text</span></div>')
   expect(isEditableTarget(root.firstElementChild)).toBe(false)

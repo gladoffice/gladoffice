@@ -5,7 +5,8 @@
  * open list's rows take typed letters, Space and arrows as a select does), the shared colour
  * field's well and open palette (as the colour input they replace), or inside an editable
  * element (a text node counts as its parent). Single-key shortcuts and canvas gestures stay
- * inert there.
+ * inert there. A canvas's clipboard target (`./clipboard-target`) is not one: its events
+ * belong to the canvas.
  */
 export function isEditableTarget(target: EventTarget | null | undefined): boolean {
   const node = target as Node | null | undefined
@@ -14,7 +15,7 @@ export function isEditableTarget(target: EventTarget | null | undefined): boolea
   if (!el || typeof el.closest !== 'function') return false
   if (
     el.closest(
-      'input, textarea, select, [role="combobox"], [role="listbox"], .color-well, .gcp-palette',
+      'input, textarea:not([data-clipboard-target]), select, [role="combobox"], [role="listbox"], .color-well, .gcp-palette',
     )
   )
     return true

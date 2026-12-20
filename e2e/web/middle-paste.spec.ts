@@ -77,34 +77,12 @@ test('Design: a middle-button drag pans and the paste it triggers adds nothing',
   await expect(frame.locator(texts)).toHaveCount(count)
 })
 
-test('Design: Ctrl+V after a middle-button pan still pastes text', async ({
-  page,
-  context,
-  browserName,
-}) => {
+test('Design: Ctrl+V after a middle-button pan still pastes text', async ({ page, context }) => {
   await allowClipboard(context)
   const frame = await openDesign(page)
-  if (browserName === 'webkit')
-    // Linux WebKit pastes nothing from the clipboard on Ctrl+V: send the paste its
-    // keydown starts, with the text, as the browser would
-    await frame.locator('body').evaluate(() =>
-      document.addEventListener('keydown', function send(e) {
-        if (e.code !== 'KeyV') return
-        document.removeEventListener('keydown', send)
-        const data = new DataTransfer()
-        data.setData('text/plain', 'typed paste after a pan')
-        const paste = new ClipboardEvent('paste', {
-          clipboardData: data,
-          bubbles: true,
-          cancelable: true,
-        })
-        ;(document.activeElement ?? document.body).dispatchEvent(paste)
-      }),
-    )
-  else
-    await frame
-      .locator('body')
-      .evaluate(() => navigator.clipboard.writeText('typed paste after a pan'))
+  await frame
+    .locator('body')
+    .evaluate(() => navigator.clipboard.writeText('typed paste after a pan'))
   const count = await frame.locator(texts).count()
   await middlePan(page, frame)
   await page.keyboard.press(`${MOD}+V`)

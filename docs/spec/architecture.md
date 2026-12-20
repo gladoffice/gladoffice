@@ -3170,6 +3170,7 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/wheel-zoom`                                  | Wheel zoom and paging classifiers                                                     |
 | `@gladoffice/ui/font-list`, `@gladoffice/ui/wordart-presets` | Font lists, WordArt presets                                                           |
 | `@gladoffice/ui/editable-target`                             | `isEditableTarget`: a target (or text node) where the user types; shortcuts skip it   |
+| `@gladoffice/ui/clipboard-target`                            | `clipboardTarget`: a canvas's hidden text area, so WebKit fires its clipboard keys    |
 
 A subpath that `packages/docs-core` imports (`shape-clip`, `shape-paths`, ...) imports no
 relative file: what it needs from a sibling it takes by that sibling's subpath name

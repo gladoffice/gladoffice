@@ -32,6 +32,7 @@
     "./dialog-tab": "./src/dialog-tab.ts",
     "./tab-keys": "./src/tab-keys.ts",
     "./dropdown.css": "./src/dropdown.css",
+    "./clipboard-target": "./src/clipboard-target.ts",
     "./editable-target": "./src/editable-target.ts",
     "./font-list": "./src/font-list.ts",
     "./fonts/*": "./src/fonts/*",
