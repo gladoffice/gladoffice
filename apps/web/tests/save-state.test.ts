@@ -57,6 +57,14 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
 vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+// every test takes its recovery copies itself (autosave): the copy an edit schedules once input
+// rests would start a capture in the middle of a later test, or after the file's window is gone
+vi.mock('../src/idle', () => ({
+  scheduleIdle: vi.fn(),
+  whenInputRests: () => new Promise<void>(() => {}),
+  noteInput: vi.fn(),
+  watchInput: vi.fn(),
+}))
 vi.mock('../src/prefetch', () => ({
   prefetchEditor: vi.fn(),
   downloadEditor: vi.fn(async () => {}),
@@ -316,14 +324,8 @@ it('a linked tab whose host closes while it encodes neither waits forever nor cl
   tab.link = { hostId: host.tab.id, linkId: 'p1', label: 'photo.png' }
   editor.edit()
   let encoded!: () => void
-  // the edit's recovery copy runs once input rests (3 s): on a slow runner it can come before
-  // the Save, and only the Save's capture is held
-  editor.capture = (options) =>
-    options?.background
-      ? { ...file('picture', 'photo.png'), rev: editor.rev }
-      : new Promise(
-          (resolve) => (encoded = () => resolve({ ...file('picture', 'photo.png'), rev: 1 })),
-        )
+  editor.capture = () =>
+    new Promise((resolve) => (encoded = () => resolve({ ...file('picture', 'photo.png'), rev: 1 })))
   // the linked save is a lazy module: loaded here, the wait below never races its transform
   await import('../src/lib/linked-tabs.svelte')
   const saving = workspace.saveTab(tab)
