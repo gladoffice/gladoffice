@@ -239,9 +239,14 @@ for (const [zoom, steps] of [
       for (const delta of shown)
         expect(Math.abs(delta), `${id} shown: ${shown.join(', ')}`).toBeLessThanOrEqual(1)
       // the box's own letters (where the caret and the selection go): every edge within 2 px
-      // (the browser may hint HTML letters a pixel apart from SVG ones)
-      for (const delta of layout)
-        expect(Math.abs(delta), `${id} layout: ${layout.join(', ')}`).toBeLessThanOrEqual(2)
+      // (the browser may hint HTML letters a pixel apart from SVG ones). Windows keeps the
+      // stretched text's first letter's anti-aliased edge at its own size, so the 5.35 times
+      // stretch widens it 5–6 px at every zoom (svg-editor.md, its known limit)
+      layout.forEach((delta, edge) =>
+        expect(Math.abs(delta), `${id} layout: ${layout.join(', ')}`).toBeLessThanOrEqual(
+          edge === 0 && id === 'stretched' && process.platform === 'win32' ? 6 : 2,
+        ),
+      )
     }
   })
 }
