@@ -22,6 +22,7 @@ import {
   type EditorRoot,
   type Kind,
 } from './helpers'
+import { tabKey } from './helpers/keyboard'
 import { installProbe, type Probe } from './ui-consistency-helpers'
 
 interface Target {
@@ -283,8 +284,8 @@ for (const target of [...cards, ...viewers]) {
       // editor's frame lands on its document before File), else back first (a viewer whose
       // File is its last control hands Tab to the browser)
       for (const steps of [
-        ['Tab', 'Shift+Tab'],
-        ['Shift+Tab', 'Tab'],
+        [tabKey(page), tabKey(page, true)],
+        [tabKey(page, true), tabKey(page)],
       ]) {
         await trigger.click()
         await page.keyboard.press('Escape')
