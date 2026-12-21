@@ -1677,7 +1677,9 @@ Native browser features over hand-written ones, from the Modern Web Guidance sca
   listeners). The Docs and Sheets shells also close on the Escape keydown itself (unless
   it is cancelled or part of an IME composition) and cancel it, so the browser fires no
   second `cancel`: in a search field that has text Chromium clears the field and fires no
-  `cancel`, and the dialog must still close (2026-11-13). A press on the backdrop (the dialog itself, outside its box) closes it; one
+  `cancel`, and the dialog must still close (2026-11-13). Only the dialog's own `cancel`
+  closes it: a cancelled file chooser inside sends one too, which bubbles (`cancelling a file
+chooser inside keeps the dialog open`, `packages/ui/tests/modal.test.ts`). A press on the backdrop (the dialog itself, outside its box) closes it; one
   on its padding does not. It focuses its first control and gives focus back on close. A
   choice asked from inside a modal (the artboard's `choiceDialog`, e.g. the font warning
   of Export and Print) is a modal `<dialog>` of its own, so it opens above; a toast is a

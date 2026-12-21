@@ -60,6 +60,8 @@ export function modal(card: HTMLDialogElement, options: ModalOptions | (() => vo
   target.focus({ preventScroll: true })
   let closing = false
   const onCancel = (event: Event): void => {
+    // a file chooser cancelled inside sends its own `cancel` up through the dialog
+    if (event.target !== card) return
     event.preventDefault()
     close()
   }

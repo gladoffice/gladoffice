@@ -115,6 +115,14 @@ it('cancel and a close without cancel ask to close; the latest onClose is used',
   expect(second).toHaveBeenCalledOnce()
 })
 
+it('cancelling a file chooser inside keeps the dialog open', () => {
+  const node = card('<input type="file" aria-label="picture">')
+  const close = vi.fn()
+  modal(node, close)
+  node.querySelector('input')!.dispatchEvent(new Event('cancel', { bubbles: true }))
+  expect(close).not.toHaveBeenCalled()
+})
+
 it('gives the focus back to the opener on close, unless the user moved it elsewhere', () => {
   const button = opener()
   const node = card('<input aria-label="a">')
