@@ -127,7 +127,7 @@ jobs:
         shell: bash
         run: |
           case "$RUNNER_OS" in
-            Linux) sudo apt-get update && sudo apt-get install -y nasm ;;
+            Linux) sudo apt-get update && sudo apt-get install -y nasm libdbus-1-dev pkg-config ;;
             Windows) choco install nasm -y --no-progress && echo 'C:\Program Files\NASM' >> "$GITHUB_PATH" ;;
           esac
       # Chromium for the web smoke on Linux

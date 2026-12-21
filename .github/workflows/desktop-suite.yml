@@ -75,12 +75,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # rav1e's x86-64 assembly (docs/spec/native-compute.md, Image encoding)
+      # rav1e's x86-64 assembly (docs/spec/native-compute.md, Image encoding); on Linux also the
+      # D-Bus headers the keyring's Secret Service backend links (libdbus-sys)
       - name: NASM
         shell: bash
         run: |
           case "$RUNNER_OS" in
-            Linux) sudo apt-get update && sudo apt-get install -y nasm ;;
+            Linux) sudo apt-get update && sudo apt-get install -y nasm libdbus-1-dev pkg-config ;;
             Windows) choco install nasm -y --no-progress && echo 'C:\Program Files\NASM' >> "$GITHUB_PATH" ;;
             macOS) brew install nasm ;;
           esac
