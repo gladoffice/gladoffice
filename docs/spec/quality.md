@@ -1550,7 +1550,9 @@ parsing, hashing, zipping or base64 of its own:
     more is taken in a worker. The page copies the bytes there in 1 MiB slices, moved, not
     cloned, and yields once 8 ms have passed, so no copy is one long task. A smaller input, a
     page with no Worker, and a call made inside a worker (Sheets' engine) hash on their own
-    thread; the digest is the same. The shell loads it on first use (the image editor's
+    thread; the digest is the same. When the worker fails, the page hashes its own bytes, so a
+    save never fails for it (`contentDigest hashes a large file here when the worker cannot
+load`). The shell loads it on first use (the image editor's
     first open had no room for it), and it is a small chunk of its own in Docs' and Sheets'
     first opens; its worker part loads on use, with the timed worker;
   - byte compares (`sameBytes`, `@gladoffice/platform/same-bytes`: a recovery copy against
@@ -1578,7 +1580,10 @@ errors. A worker's error comes back with its name and message, so the user sees 
 message as before ("Not a valid .glad design file: …", the import's and the save's own
 failures); cancelling an import terminates its worker. The document an open builds is a
 new object, as before, so undo history starts the same way. Where there is no Worker (the
-CLI, Node tests, a worker that fails to load) the same function runs inline. A `.glad`
+CLI, Node tests, a worker that fails to load) the same function runs inline; a call whose
+buffers were moved to a worker that did not load is refused instead, and its caller, who has
+the input, runs it (`a call whose buffers went with a worker that never loaded is refused,
+not run inline`, `packages/platform/tests/timed-worker.test.ts`). A `.glad`
 read under 2 MiB runs on the page: the worker's start would cost more than the read. A
 `.pptx` of any size goes to the worker (a 65 KB deck in a built preview: wall time about
 even, main-thread time 1.7–2.0 s inline, 1.0 s with the worker). The editor starts the

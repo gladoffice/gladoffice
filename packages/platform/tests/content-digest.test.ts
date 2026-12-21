@@ -54,6 +54,24 @@ it('contentDigest gives the SHA-256 of the bytes, on the page and in a worker', 
   expect(posted).toHaveLength(1)
 })
 
+it('contentDigest hashes a large file here when the worker cannot load', async () => {
+  class UnreachableWorker {
+    onerror: ((event: ErrorEvent) => void) | null = null
+    postMessage(data: object, transfer: Transferable[] = []) {
+      structuredClone(data, { transfer })
+      setTimeout(() => this.onerror?.(new Event('error') as ErrorEvent))
+    }
+    terminate() {}
+  }
+  vi.stubGlobal('document', {})
+  vi.stubGlobal('Worker', UnreachableWorker)
+  const { contentDigest } = await import('../src/content-digest')
+  const bytes = bytesOf(2 * MiB + 5)
+  // the first call's slices went with the worker; the next one runs inline at once
+  expect(await contentDigest(bytes)).toBe(sha256(bytes))
+  expect(await contentDigest(bytes)).toBe(sha256(bytes))
+})
+
 it('contentDigest moves a large file to the worker in slices', async () => {
   vi.stubGlobal('document', {})
   vi.stubGlobal('Worker', DigestWorker)

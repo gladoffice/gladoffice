@@ -215,6 +215,19 @@ describe('timed worker', () => {
     expect(inline).toHaveBeenCalledTimes(2)
   })
 
+  it('a call whose buffers went with a worker that never loaded is refused, not run inline', async () => {
+    const unloaded = workers<Uint8Array, number>((bytes) => bytes.length, false)
+    const inline = vi.fn((bytes: Uint8Array) => bytes.length)
+    const worker = createTimedWorker<Uint8Array, number>({ create: unloaded.create, inline })
+    const sent = new Uint8Array(3)
+    const lost = worker.run(sent, { transfer: [sent.buffer] })
+    const kept = worker.run(new Uint8Array(4), {})
+    unloaded.created[0]!.crash()
+    await expect(lost).rejects.toThrow(/stopped/)
+    await expect(kept).resolves.toBe(4)
+    expect(inline).toHaveBeenCalledOnce()
+  })
+
   it('a timed worker transfers buffers both ways', async () => {
     let received: Uint8Array | null = null
     const fake = workers<Uint8Array, Uint8Array>((bytes, call) => {
