@@ -240,19 +240,22 @@ export function runCommand(command, { quietMs = QUIET_LIMIT_MS, cwd = root, anno
       annotated?.push('(quiet)')
       console.error(`\n${command}: no output for ${Math.round(quietMs / 1000)} s; its processes:`)
       if (posix && child.pid !== undefined) {
-        const ps = spawnSync(
-          'ps',
-          ['-o', 'pid,stat,pcpu,etime,rss,args', '-s', String(child.pid)],
-          {
-            encoding: 'utf8',
-          },
-        )
-        console.error(ps.stdout || ps.error?.message)
-        // node or a vitest worker (named `vitest <file>`); a shell or bun would end on SIGUSR1
-        const busiest = (ps.stdout ?? '')
+        // every process, filtered by its group (the detached child's pid): `ps -s` lists a
+        // session on Linux only, and macOS's ps has no such option
+        const ps = spawnSync('ps', ['-A', '-o', 'pgid=,pid=,stat=,pcpu=,etime=,rss=,args='], {
+          encoding: 'utf8',
+        })
+        const group = (ps.stdout ?? '')
           .split('\n')
-          .slice(1)
           .map((line) => line.trim().split(/\s+/))
+          .filter(([pgid]) => pgid === String(child.pid))
+          .map((columns) => columns.slice(1))
+        console.error(
+          ps.error?.message ??
+            ['PID STAT %CPU ELAPSED RSS COMMAND', ...group.map((c) => c.join(' '))].join('\n'),
+        )
+        // node or a vitest worker (named `vitest <file>`); a shell or bun would end on SIGUSR1
+        const busiest = group
           .filter(
             ([, , , , , program]) => program === 'vitest' || /(^|\/)node$/.test(program ?? ''),
           )

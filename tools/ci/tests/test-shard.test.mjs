@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The push tier's unit-test shards (tools/ci/test-shard.mjs; docs/testing/ci.md, Push tier).
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -83,7 +83,8 @@ test('a quiet command stuck in a busy loop prints the JavaScript stack it is in'
 })
 
 test('a failed vitest file is run once more on GitHub, and only a test file that failed', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'test-shard-'))
+  // the real path, as vitest names the file (macOS's temp folder is a link to /private/var)
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'test-shard-'))
   try {
     writeFileSync(join(dir, 'vitest.config.mjs'), 'export default {}\n')
     const vitest = fileURLToPath(
