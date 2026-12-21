@@ -288,7 +288,14 @@ behaves as Safari does, unlike Playwright's WebKit on Linux:
 - A click focuses no button and no link: the focus moves to nothing (`focusout` with no
   `relatedTarget`). The app must not close a menu on that (shell.md, Language menu), and a
   key pressed after a click on a toolbar button reaches the body, not the button (the Sheets
-  chrome's chords, `chrome-key-route.ts`).
+  chrome's chords, `chrome-key-route.ts`). A dialog opened by a click therefore has no
+  opener to give the focus back to; a test that checks that hand-back opens the dialog from
+  the keyboard (`docs-view.spec.ts`, Word Count).
+- The editors' shortcuts are ⌘ ones: a test presses `ControlOrMeta+z`, not `Control+z`,
+  unless it checks a key that is Control on the Mac too.
+- Home and End only scroll a text field; ⌘← and ⌘→ go to the line's ends and ⌘↑ and ⌘↓ to
+  the text's, and Shift+Home and Shift+End select to the text's ends. A test that moves the
+  caret presses `caretKey('Home')`, `caretKey('Control+End')`… (`e2e/web/helpers/keyboard.ts`).
 - `Intl.DisplayNames` uses the system's names: `zh-Hans` is "Chinese, Simplified", not
   "Simplified Chinese". A test that checks a language name the browser gives reads it from
   the same API.

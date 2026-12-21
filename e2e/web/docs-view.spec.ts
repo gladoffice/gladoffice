@@ -148,7 +148,10 @@ test('Docs status bar opens statistics and Go To and records tracked edits', asy
   await expect(frame.locator('.status-msg')).toContainText(
     /Opened Views\.docx|Missing document fonts: Aptos, DengXian/,
   )
-  await frame.locator('.status-wordcount').click()
+  // from the keyboard: Safari focuses no button on a click, so a clicked opener has no focus
+  // to get back (docs/testing/e2e.md, WebKit on macOS)
+  await frame.locator('.status-wordcount').focus()
+  await page.keyboard.press('Enter')
   const stats = frame.getByRole('dialog', { name: 'Word Count', exact: true })
   await expect(stats.locator('tr')).toHaveCount(8)
   await expect(

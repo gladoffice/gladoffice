@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { tabKey } from './helpers/keyboard'
 
 async function openDocument(page: Page) {
   await fallbackFileApis(page)
@@ -46,10 +47,10 @@ test('Docs preferences browser changes units without dirtying document content',
       )
       .toBe(value)
   }
-  await unit.press('Shift+Tab')
+  await unit.press(tabKey(page, true))
   // the title bar's × is the first Tab stop, before the unit menu; it is named Close too
   await expect(dialog.getByRole('button', { name: 'Close', exact: true }).first()).toBeFocused()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   await expect(unit).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
