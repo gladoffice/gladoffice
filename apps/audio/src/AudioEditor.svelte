@@ -445,8 +445,10 @@
   <div
     class="au-menus"
     onfocusout={(event) => {
-      // Tab out of a menu closes it
-      if (!event.currentTarget.contains(event.relatedTarget as Node)) menuOpen = null
+      // Tab out of a menu closes it; focus moving to nothing is Safari's press on an item,
+      // whose click must still land (MenuBar closes the menu on a press outside)
+      const to = event.relatedTarget as Node | null
+      if (to && !event.currentTarget.contains(to)) menuOpen = null
     }}
   >
     <MenuBar label={t('toolbar')} bind:open={menuOpen} menus={rowMenus()} />

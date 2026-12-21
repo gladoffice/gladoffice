@@ -446,7 +446,12 @@ selection cuts short, the buttons and time never`, `with a selection Play stops 
   Pitch (tempo change then resampling), EQ (low shelf, three peaks, high shelf:
   biquads), Reverse.
   The Effects menu takes the keyboard when it opens (the first effect focused, Up and Down
-  go round, Home and End, Escape closes it and gives the focus back to Effects). An
+  go round, Home and End, Escape closes it and gives the focus back to Effects). Focus
+  moving to another control outside closes it; focus moving to nothing does not, since
+  Safari focuses no button on a press and the press on an item would close the menu before
+  its click lands (shell.md, Language menu); a press outside closes it. Acceptance:
+  `an item pressed with the focus moving to nothing still runs` (editor.test.ts) and, on
+  macOS WebKit, `the Limiter from the Effects menu applies and undoes`. An
   effect's dialog says "Applies to the selection, or to the whole track when nothing is
   selected", takes the focus (its first field, else Apply), keeps Tab inside, applies on
   Enter in a field and cancels on Escape, giving the focus back to Effects; the editor's
