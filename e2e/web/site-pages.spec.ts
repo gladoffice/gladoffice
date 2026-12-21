@@ -1055,7 +1055,10 @@ test('static navigation works without JavaScript on desktop and phones', async (
   browser,
   baseURL,
 }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false })
+  // without motion the Menu's rows stand still at once: in Playwright's WebKit on macOS with
+  // JavaScript off, a click waiting for the popping rows to settle never returned (the pop
+  // itself: topbar-motion.spec.ts)
+  const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: 'reduce' })
   const page = await context.newPage()
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 })
