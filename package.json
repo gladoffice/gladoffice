@@ -1,6 +1,6 @@
 {
   "name": "gladoffice",
-  "version": "1.0.0-alpha.0.dev.1",
+  "version": "1.0.0-alpha.0.dev.2",
   "private": true,
   "description": "A local-first browser office suite",
   "license": "(Apache-2.0 AND MIT)",
