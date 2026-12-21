@@ -296,6 +296,15 @@ behaves as Safari does, unlike Playwright's WebKit on Linux:
 - Home and End only scroll a text field; ⌘← and ⌘→ go to the line's ends and ⌘↑ and ⌘↓ to
   the text's, and Shift+Home and Shift+End select to the text's ends. A test that moves the
   caret presses `caretKey('Home')`, `caretKey('Control+End')`… (`e2e/web/helpers/keyboard.ts`).
+- The canvas cannot encode WebP (`toBlob` and `toDataURL` give PNG): a test makes WebP
+  bytes with our own writer and asks `browserWritesWebp(page)` (`e2e/web/helpers/webp.ts`)
+  whether saving WebP is offered. Shortcut labels are in Mac notation (⌘, ⌥); a test builds
+  the expected label with `platformShortcuts` from `@gladoffice/i18n`, as the app does.
+- `navigator.storage.getDirectory()` exists, but in Playwright's throwaway context every
+  write to the origin private file system fails with `UnknownError`; a test that needs a
+  stand-in file handle probes a write and skips (`code-diff.spec.ts`).
+- `decodeAudioData` keeps an MP3's encoder delay and padding; a test that compares an MP3's
+  decoded length applies the app's `mp3Trim` (`music.spec.ts`).
 - `Intl.DisplayNames` uses the system's names: `zh-Hans` is "Chinese, Simplified", not
   "Simplified Chinese". A test that checks a language name the browser gives reads it from
   the same API.
