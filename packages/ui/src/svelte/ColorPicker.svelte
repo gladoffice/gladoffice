@@ -75,8 +75,11 @@
   const activePos = $derived(focusPos ?? selectedPos)
 
   function move(event: KeyboardEvent, r: number, c: number): void {
+    // the grid is mirrored right to left, its rows' order is not
+    const rtl = getComputedStyle(event.currentTarget as Element).direction === 'rtl'
+    const mirrored: Record<string, string> = { ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' }
     const next = swatchGridMove(
-      event.key,
+      (rtl && mirrored[event.key]) || event.key,
       r,
       c,
       rows.map((row) => row.length),

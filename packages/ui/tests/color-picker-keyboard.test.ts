@@ -60,6 +60,19 @@ describe('ColorPicker keyboard grid', () => {
     expect(document.activeElement).toBe(all[20])
   })
 
+  it('the arrows follow the mirrored grid right to left', () => {
+    const c = render(null)
+    c.style.direction = 'rtl'
+    const all = swatches(c)
+    for (const swatch of all) swatch.style.direction = 'rtl' // jsdom inherits no direction
+    all[0]!.focus()
+    press(all[0]!, 'ArrowLeft')
+    expect(document.activeElement).toBe(all[1])
+    press(all[1]!, 'ArrowDown')
+    press(all[11]!, 'ArrowRight')
+    expect(document.activeElement).toBe(all[10])
+  })
+
   it('a swatch picks #RRGGBB and the automatic entry null', () => {
     const onPick = vi.fn()
     const c = render('#ff0000', { onPick, auto: 'Automatic' })
