@@ -1634,9 +1634,12 @@ stderr; load errors print nothing.
 
 **Same result**, each by the desktop's rule: MP3 byte for byte on Linux (elsewhere the
 length, frame header and Info tag); Trace image the same shapes and labels, the on-curve
-points of differing outlines within 2 px and on Linux 90% of the outlines identical; AVIF
+points of differing outlines within 2 px and, on Linux x64 alone (the share was measured with
+glibc on x86-64 only), 90% of the outlines identical; elsewhere the test logs the share; AVIF
 the web encoder's calibrated file size (Image encoding, Calibration) and a picture as close
-to the source.
+to the source. The AVIF test reads the pictures in a browser: every runner has one (Chrome
+on the x64 Ubuntu, macOS and Windows images, Edge on Windows 11 on Arm, Playwright's Chromium,
+which cli-native.yml installs, on Ubuntu on Arm).
 
 Acceptance criteria. Vitest, `packages/cli/tests/native-addon.test.ts`:
 `without an addon every routed operation uses WASM`,

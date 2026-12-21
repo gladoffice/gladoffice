@@ -410,8 +410,11 @@ test("the CLI's platform packages come from cli-native.yml, one runner each, and
   assert.match(cliNative, /^on:\n {2}workflow_call:\n[\s\S]*\n {2}workflow_dispatch:\n/m)
   assert.doesNotMatch(cliNative, /secrets\.|: write|id-token/)
   assert.match(cliNative, /runs-on: \$\{\{ matrix\.runner \}\}/)
+  // the AVIF parity test's browser: Ubuntu on Arm is the one image without Chrome or Edge
+  assert.match(cliNative, /browsers: \$\{\{ matrix\.key == 'linux-arm64' && 'chromium' \|\| '' \}\}/)
   const order = [
     'uses: ./.github/actions/web-setup',
+    "CHROME_PATH=$(node -p \"require('playwright').chromium.executablePath()\")",
     'uses: ./.github/actions/wasm',
     'cargo build --release --locked --manifest-path apps/desktop/native/Cargo.toml -p gladoffice-cli-native --target ${{ matrix.target }}',
     'const addon = require(process.env.ADDON)',

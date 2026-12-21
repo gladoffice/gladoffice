@@ -4,8 +4,9 @@
 // music- and speech-like sound, through the CLI's own commands and format functions. The
 // parity tests need a built addon in GLADOFFICE_NATIVE_ADDON (CI builds the Linux x64 one),
 // and the AVIF one a Chrome, Chromium or Edge (the CLI's own search: CHROME_PATH, then the
-// usual install places, src/browser-path.ts; GitHub's Ubuntu, macOS and Windows images have
-// Chrome); without the addon they are skipped, and the fallback test still runs.
+// usual install places, src/browser-path.ts; cli-native.yml gives Ubuntu on Arm Playwright's
+// Chromium, the other runners' images carry Chrome or Edge); without the addon they are
+// skipped, and the fallback test still runs.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,6 +26,7 @@ import { run, tempDir } from './helpers'
 const ADDON = process.env.GLADOFFICE_NATIVE_ADDON
 const addon = ADDON ? loadNativeAddon(VERSION) : null
 const LINUX = process.platform === 'linux'
+const LINUX_X64 = LINUX && process.arch === 'x64'
 // the photos tracked in git: the fly-through's planet maps (NASA imagery, 2048 × 1024 WebP);
 // the pictures in the Office fixtures are flat drawings
 const BODIES = fileURLToPath(
@@ -437,12 +439,11 @@ function expectSameTrace(wasm: TraceResult, native: TraceResult, what: string) {
     for (let k = 0; k < 4; k++)
       expect(Math.abs(a[k]! - b[k]!), `${what}, shape ${i}`).toBeLessThanOrEqual(2)
   })
-  // measured with glibc only; other maths libraries may round elsewhere (native-compute.md)
-  if (LINUX)
-    expect(
-      identical / native.shapes.length,
-      `${what}: ${identical} of ${native.shapes.length}`,
-    ).toBeGreaterThanOrEqual(0.9)
+  // measured with glibc on x86-64 only (the scan at 90.7%); another maths library or another
+  // processor's rounding may land elsewhere, so there the share is only logged (native-compute.md)
+  const share = `${what}: ${identical} of ${native.shapes.length} outlines identical`
+  if (LINUX_X64) expect(identical / native.shapes.length, share).toBeGreaterThanOrEqual(0.9)
+  else console.log(share)
 }
 
 /** the box of the on-curve points */
