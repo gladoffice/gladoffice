@@ -304,10 +304,11 @@ describe('cost', () => {
     onionTimes(0, settings, project).forEach(({ time }) => ghostProjectAt(project, time))
     const frames = Math.round((project.duration * project.fps) / 1000)
     const steps: number[] = []
+    const ghosts = new Map<number, Project>()
     for (let at = 1; at <= frames; at += 1) {
       const start = performance.now()
       for (const { time } of onionTimes((at * 1000) / project.fps, settings, project))
-        ghostProjectAt(project, time)
+        ghosts.set(time, ghostProjectAt(project, time))
       steps.push(performance.now() - start)
     }
     // one new ghost per step of a scrub: the median step fits well inside a 60 Hz frame (the
@@ -316,12 +317,12 @@ describe('cost', () => {
     const median = steps[Math.floor(steps.length / 2)]
     console.info(`walker onion step: worst ${steps.at(-1)!.toFixed(2)} ms`)
     expectBudget(expect, 'walker onion step, median ms', median, 8)
-    // scrubbing back over the same frames samples nothing again: a small share of sampling
-    const again = performance.now()
+    // scrubbing back over the same frames samples nothing again: each ghost is the one it was
+    let sampledAgain = 0
     for (let at = frames; at >= 1; at -= 1)
       for (const { time } of onionTimes((at * 1000) / project.fps, settings, project))
-        ghostProjectAt(project, time)
-    expect((performance.now() - again) / frames).toBeLessThan(median / 2)
+        if (ghostProjectAt(project, time) !== ghosts.get(time)) sampledAgain += 1
+    expect(sampledAgain).toBe(0)
   })
 
   it('motion paths of many selected layers stay cheap', () => {
