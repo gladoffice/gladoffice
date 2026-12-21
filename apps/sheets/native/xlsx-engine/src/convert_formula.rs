@@ -24,9 +24,10 @@ pub(crate) fn excel_formula(source: FormulaSource, text: &str) -> Option<String>
     }
 }
 
-/// calamine 0.36 decodes some BIFF8 formulas only partly: functions it does not know
-/// come out as `User(...)`, and relative references in shared formulas as columns far
-/// past IV. BIFF8 sheets end at column IV and row 65536, so such a reference is wrong.
+/// calamine decodes some BIFF8 formulas only partly: add-in and newer functions come out
+/// as `User(...)` (0.39 too), and before 0.39 relative references in shared formulas as
+/// columns far past IV. BIFF8 sheets end at column IV and row 65536, so such a reference
+/// is wrong.
 pub(crate) fn xls_formula(text: &str) -> Option<String> {
     let text = text.strip_prefix('=').unwrap_or(text);
     if text.contains("User(") {

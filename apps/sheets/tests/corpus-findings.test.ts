@@ -198,9 +198,9 @@ describe('workbook corpus findings', () => {
   })
 
   // 54 of LibreOffice's 666 test .ods files did not open ("Unable to read workbook: Cannot
-  // detect file format"): their content.xml is indented, and calamine 0.36's ODS reader
-  // fails on the whitespace between table:table-row and table:table-cell ("Expecting
-  // 'table-cell', found Text"). The converter now drops that whitespace first.
+  // detect file format"): their content.xml is indented, and calamine's ODS reader fails on
+  // the whitespace (0.36 between table:table-row and table:table-cell, 0.39 still before
+  // table:named-expressions). The converter drops that whitespace first.
   it('an ods whose content.xml is indented opens in Sheets', async () => {
     const ns =
       'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" ' +
