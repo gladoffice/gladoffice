@@ -14,6 +14,7 @@ import { zipSync, type Zippable } from 'fflate'
 import { readAudioFolder, writeAudioEntries } from './audio-folder'
 import { unzipAudioPackage } from './audio-package'
 import { PlatformError } from './errors'
+import { sameBytes } from './same-bytes'
 import { unzipCapped } from './unzip-capped'
 import { assertWritableTarget } from './write-guard'
 import type { DirectoryHandleLike } from './directory-handle'
@@ -213,9 +214,6 @@ export async function readPackageFolder(dir: PackageDirectory): Promise<PackageF
   await walk(dir, '')
   return sortedEntries(files)
 }
-
-const sameBytes = (a: Uint8Array, b: Uint8Array) =>
-  a.length === b.length && a.every((value, index) => value === b[index])
 
 /** the entries a package writes as text, which a checkout or an editor may give CRLF line ends */
 export const TEXT_ENTRY = /\.(?:gdt|gst|json|txt|xml|rels|tsv)$|^mimetype$/
