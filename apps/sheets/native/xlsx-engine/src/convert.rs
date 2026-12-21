@@ -165,12 +165,10 @@ fn convert_workbook<R: Read + Seek, W: Write + Seek>(
         let ranges = arrays.get(index).map(Vec::as_slice).unwrap_or_default();
         let mut formula_map: HashMap<(u32, u32), String> = HashMap::new();
         let mut array_refs: HashMap<(u32, u32), String> = HashMap::new();
+        let positions: Vec<(u32, u32)> = formulas.iter().map(|(position, _)| *position).collect();
+        let covering = crate::xls_arrays::covering(ranges, &positions);
         for (position, formula) in formulas {
-            let (row, column) = position;
-            let array = ranges.iter().find(|((top, left), (bottom, right))| {
-                (*top..=*bottom).contains(&row) && (*left..=*right).contains(&column)
-            });
-            match array {
+            match covering.get(&position) {
                 Some(&(anchor, end)) if anchor == position => {
                     let range = format!(
                         "{}:{}",
