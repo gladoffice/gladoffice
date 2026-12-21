@@ -290,7 +290,8 @@ async function walkRibbon(page: Page, frame: FrameLocator, ribbon: Ribbon) {
 for (const [name, kind] of Object.entries(RIBBON_EDITORS)) {
   for (const profile of profiles) {
     test.describe(`${name} narrow ribbon ${profile.name}`, () => {
-      test.use({ viewport: profile.viewport, actionTimeout: 5_000 })
+      // reachability is checked by state (expectReachable); a click on a slow CPU may take longer
+      test.use({ viewport: profile.viewport, actionTimeout: 30_000 })
 
       test(`${name} phone ribbon keeps every tab and top-level control reachable without page scroll`, async ({
         page,

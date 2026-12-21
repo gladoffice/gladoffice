@@ -190,7 +190,8 @@ async function canceledMouseRectangle(page: Page, frame: FrameLocator) {
 
 for (const profile of mobileProfiles) {
   test.describe(`PDF narrow desktop input ${profile.name}`, () => {
-    test.use({ viewport: profile.viewport, actionTimeout: 5_000 })
+    // reachability is checked by state (expectReachable); a click on a slow CPU may take longer
+    test.use({ viewport: profile.viewport, actionTimeout: 30_000 })
 
     test('PDF phone tabs and command groups remain reachable before and after resize', async ({
       page,
