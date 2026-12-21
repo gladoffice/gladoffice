@@ -38,7 +38,7 @@ The formula engine, vendored to add the functions the published crate lacks (own
 - `src/functions/financial.rs`: array constants in the value and date lists of IRR, MIRR, XNPV and XIRR (`XIRR({-100,110},{45658,46023})` was #VALUE!); MIRR without a positive flow, or at a rate of -100 %, is #DIV/0!; XNPV needs three arguments (two read past the end) and sums the flows at a rate of 0 (was #NUM!). `src/test/test_fn_financial.rs`: upstream's `fn_mirr_div_0` expects #DIV/0! at -100 %, as Excel answers.
 - `src/test/test_gladoffice_functions.rs`, `src/test/test_gladoffice_limits.rs` (new, GladOffice's, Apache-2.0) and `src/test/mod.rs`: their tests, including the REGEXTEST case table the editor runs too (`apps/sheets/tests/regextest-cases.json`). `bun run --filter @gladoffice/xlsx-wasm test` runs this crate's whole suite (`test:formula-engine`, `cargo test --locked --lib`).
 - `LICENSE-MIT`, `LICENSE-Apache-2.0`: the upstream repository's texts, which the published crate omits (the same files as `ironcalc/`).
-- `Cargo.lock`: the published crate's own, unchanged, so its tests build with the versions upstream tested.
+- `Cargo.lock`: the published crate's own, so its tests build with the versions upstream tested, except two patch releases that fix advisories (2026-12-21, docs/testing/ci.md, Supply chain): serde_json 1.0.157 and rand 0.8.8.
 
 To compare with upstream: `diff -r` against `~/.cargo/registry/src/*/ironcalc_base-0.7.1` lists exactly the files above (plus the registry's `.cargo-ok`).
 

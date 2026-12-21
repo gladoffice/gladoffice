@@ -1146,7 +1146,8 @@ pub(crate) fn row_property<R: std::io::BufRead>(
         ) {
             continue;
         }
-        let value = attribute.decode_and_unescape_value(reader.decoder())?;
+        let value = attribute
+            .decoded_and_normalized_value(quick_xml::XmlVersion::Implicit1_0, reader.decoder())?;
         match name.as_ref() {
             b"ht" => height = value.parse::<f64>().ok().filter(|value| *value >= 0.0),
             b"customHeight" => custom_height = matches!(value.as_ref(), "1" | "true"),
@@ -1240,7 +1241,10 @@ impl CellBuilder {
             if !matches!(name.as_ref(), b"r" | b"s" | b"t") {
                 continue;
             }
-            let value = attribute.decode_and_unescape_value(reader.decoder())?;
+            let value = attribute.decoded_and_normalized_value(
+                quick_xml::XmlVersion::Implicit1_0,
+                reader.decoder(),
+            )?;
             match name.as_ref() {
                 b"r" => {
                     (row, column) = parse_address(&value).unwrap_or((fallback_row, fallback_column))

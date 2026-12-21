@@ -148,7 +148,10 @@ pub(crate) fn attribute_value<R: std::io::BufRead>(
         if attribute.key.local_name().as_ref() == name {
             return Ok(Some(
                 attribute
-                    .decode_and_unescape_value(reader.decoder())?
+                    .decoded_and_normalized_value(
+                        quick_xml::XmlVersion::Implicit1_0,
+                        reader.decoder(),
+                    )?
                     .into_owned(),
             ));
         }
