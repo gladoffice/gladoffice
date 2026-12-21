@@ -236,9 +236,11 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
 - Full screen resizes headless Firefox's window to its own screen, 1366 × 768 (its
   `MOZ_HEADLESS_WIDTH` and `MOZ_HEADLESS_HEIGHT`), whatever the test's viewport, while
   Playwright's screenshots keep the viewport's size and `screen` reports the viewport. The
-  Firefox project sets `full-screen-api.ignore-widgets`, so full screen fills the viewport, as
-  in headless Chromium; without it a page presented at 1440 × 900 was laid out at 1366 × 768
-  and measured wrong (`web-present.spec.ts`, model fly-through stops).
+  Firefox projects (`e2e/web` and `e2e/styles-site`) set `full-screen-api.ignore-widgets`, so
+  full screen fills the viewport, as in headless Chromium; without it a page presented at
+  1440 × 900 was laid out at 1366 × 768 and measured wrong (`web-present.spec.ts`, model
+  fly-through stops), and the style site's full-screen preview took 1366 px on a 390 px phone
+  (`e2e/styles-site/preview.spec.ts`).
 - `context.setOffline(true)` does not reach a service worker's own requests in Playwright's
   Firefox (it marks the page's browsing context offline, and a service worker has none): a
   request the service worker passes on still succeeds, while `navigator.onLine` says false

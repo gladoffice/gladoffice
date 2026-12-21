@@ -34,7 +34,12 @@ export default defineConfig({
         // the style pages are served with COOP and no COEP, a first navigation Playwright's
         // Firefox loses (docs/testing/e2e.md, Firefox under Playwright; help.config.ts)
         launchOptions: {
-          firefoxUserPrefs: { 'browser.tabs.remote.useCrossOriginOpenerPolicy': false },
+          firefoxUserPrefs: {
+            'browser.tabs.remote.useCrossOriginOpenerPolicy': false,
+            // full screen would take headless Firefox's own 1366 × 768 screen whatever the
+            // viewport; kept inside the viewport, as in Chromium (docs/testing/e2e.md)
+            'full-screen-api.ignore-widgets': true,
+          },
         },
       },
     },
