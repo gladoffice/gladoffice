@@ -967,22 +967,29 @@ clipboard (Chromium and Firefox fire the events on any focus). The artboard keep
 text area as the clipboard target (`@gladoffice/ui/clipboard-target`, the usual canvas-editor
 answer): on a Ctrl/⌘+V, C or X keydown (no Alt or Shift; Ctrl/⌘+Shift+V stays the style
 paste) that no handler took (the slide rail copies and pastes slides itself), with the focus
-on no editable element and in no modal dialog, the focus moves to it, the browser's own event
+on no editable element and in no modal dialog (other than one that holds the canvas, as the
+Edit image modal holds the image editor), the focus moves to it, the browser's own event
 fires there, and the focus goes back to where it was right after that event (or on the next
 keyup, when no event came). C and X move it only when no text is selected, so a selected
-label still copies as text. In every browser, not only WebKit, so one path is tested
-everywhere. The target counts as no editable element (`isEditableTarget`), so the canvas
-reads its events as aimed at the canvas, never as typing.
+label still copies as text. The target holds a caret, never a selected range, and Safari
+enables Copy and Cut there only when `beforecopy`/`beforecut` is cancelled, so the target
+cancels them; its text is 16px, so iOS Safari does not zoom to it. In every browser, not
+only WebKit, so one path is tested everywhere. The target counts as no editable element
+(`isEditableTarget`), so the canvas reads its events as aimed at the canvas, never as
+typing.
 
 **Acceptance**: unit (`packages/ui/tests/clipboard-target.test.ts`): `Ctrl+V on a
 non-editable focus moves the focus to the target until its paste`, `a key on an editable
-or in a modal dialog keeps the focus`, `a clipboard key another handler took keeps the
-focus`, `copy with selected text keeps the focus`, `the focus comes back on keyup when no
-event came`; (`editable-target.test.ts`): `the clipboard target is not a place to type`;
-E2E (`e2e/web/no-third-party-hostile.spec.ts`, all browsers): `pasting hostile HTML into
-Slides asks no other site for anything`, the same for Design; (`middle-paste.spec.ts`)
-`Design: Ctrl+V after a middle-button pan still pastes text`, now with the real clipboard
-in WebKit too.
+or in a modal dialog keeps the focus`, `a modal dialog that holds the canvas moves the
+focus to its target`, `the target enables Copy and Cut without a selected range, as Safari
+asks`, `a clipboard key another handler took keeps the focus`, `copy with selected text
+keeps the focus`, `the focus comes back on keyup when no event came`;
+(`editable-target.test.ts`): `the clipboard target is not a place to type`; E2E
+(`e2e/web/no-third-party-hostile.spec.ts`, all browsers): `pasting hostile HTML into Slides
+asks no other site for anything`, the same for Design; (`middle-paste.spec.ts`) `Design:
+Ctrl+V after a middle-button pan still pastes text`, now with the real clipboard in WebKit
+too; (`slides-paste.spec.ts`) `a box copied with Ctrl+C pastes over an older table on the
+clipboard`.
 
 ### PowerPoint and Canva habits on the canvas (Design, Website & App, Slides, Video)
 

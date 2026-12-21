@@ -59,6 +59,26 @@ it('a key on an editable or in a modal dialog keeps the focus', () => {
   expect(document.activeElement).toBe(canvas)
 })
 
+it('a modal dialog that holds the canvas moves the focus to its target', () => {
+  dispose()
+  const modal = document.querySelector('[aria-modal="true"]')!
+  const inner = document.createElement('div')
+  inner.tabIndex = -1
+  modal.append(inner)
+  dispose = clipboardTarget(inner)
+  inner.focus()
+  ctrl('v')
+  expect(document.activeElement).toBe(inner.querySelector('textarea'))
+})
+
+it('the target enables Copy and Cut without a selected range, as Safari asks', () => {
+  for (const type of ['beforecopy', 'beforecut']) {
+    const e = new Event(type, { bubbles: true, cancelable: true })
+    target().dispatchEvent(e)
+    expect(e.defaultPrevented).toBe(true)
+  }
+})
+
 it('a clipboard key another handler took keeps the focus', () => {
   canvas.addEventListener('keydown', (e) => e.preventDefault())
   canvas.focus()

@@ -3,10 +3,19 @@
 // page pastes onto a slide as one table element, in one undo step.
 import { expect, test } from '@playwright/test'
 import { resolve } from 'node:path'
-import { editor, fallbackFileApis, openFile, repoRoot } from './helpers'
+import {
+  allowClipboard,
+  clipboardTestOptions,
+  editor,
+  fallbackFileApis,
+  openFile,
+  repoRoot,
+} from './helpers'
 
 const blank = resolve(repoRoot, 'fixtures/blank/blank.pptx')
 const MOD = process.platform === 'darwin' ? 'Meta' : 'Control'
+
+test.use(clipboardTestOptions)
 
 test('a table copied from a web page pastes as a table', async ({ page }) => {
   await fallbackFileApis(page)
@@ -47,4 +56,55 @@ test('a table copied from a web page pastes as a table', async ({ page }) => {
   // one undo step takes it away
   await page.keyboard.press(`${MOD}+z`)
   await expect(table).toHaveCount(0)
+})
+
+// WebKit fires copy only from an editable focus (docs/spec/editors/design-editing.md, Canvas
+// clipboard keys in Safari): without the copy event the older table stays on the clipboard
+// and pastes instead of the copied box
+test('a box copied with Ctrl+C pastes over an older table on the clipboard', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  await allowClipboard(context)
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.design').click()
+  const frame = await editor(page, 'design')
+  const texts = frame.locator('.artboard-viewport .artboard-page-shell [data-el-type="text"]')
+  const tables = frame.locator('.artboard-viewport .artboard-page-shell [data-el-type="table"]')
+  const view = (await frame.locator('.artboard-viewport').boundingBox())!
+  await page.mouse.click(view.x + 20, view.y + 20)
+  const write = (text: string) =>
+    frame.locator('body').evaluate((_, text) => navigator.clipboard.writeText(text), text)
+
+  await write('Copied box')
+  await page.keyboard.press(`${MOD}+V`)
+  await expect(texts).toHaveCount(1)
+  // a click on the selected box would start typing in it
+  await page.keyboard.press('Escape')
+  await texts.first().click()
+  await write('Region\tSales\nNorth\t12\n')
+  const body = frame.locator('body')
+  // on the window, after the canvas's own copy listener, which marks the clipboard
+  await body.evaluate(() =>
+    window.addEventListener(
+      'copy',
+      (e) => {
+        document.body.dataset.marked = String(
+          !!e.clipboardData?.types.includes('application/x-gladoffice-elements'),
+        )
+      },
+      { once: true },
+    ),
+  )
+  await page.keyboard.press(`${MOD}+C`)
+  await expect(body).toHaveAttribute('data-marked', 'true')
+  // Playwright's Linux WebKit drops a clipboard write of only the editor's own type, so the
+  // table stays there; Safari keeps it
+  if (browserName === 'webkit') return
+  await page.keyboard.press(`${MOD}+V`)
+  await expect(texts).toHaveCount(2)
+  await expect(texts.last()).toContainText('Copied box')
+  await expect(tables).toHaveCount(0)
 })
