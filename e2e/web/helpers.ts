@@ -231,10 +231,14 @@ export async function fileMenuItem(page: Page, name: RegExp, submenu?: RegExp): 
  * Waits for the app to replace the HTML's first paint (docs/spec/shell.md, Home › Heading
  * first). Its scripts load at low priority, so right after `page.goto` the page can be the
  * static heading alone: no Home button, no bar, no drop handler. `#panels` is the app's own;
- * a page without the app's root (a site page, about:blank) has nothing to wait for.
+ * a page without the app's root (a site page, about:blank) has nothing to wait for. Loading
+ * the app is setup: it stays clear of the short action timeouts some specs set.
  */
 export async function appMounted(page: Page): Promise<void> {
-  await page.locator('#panels, body:not(:has(#app))').first().waitFor({ state: 'attached' })
+  await page
+    .locator('#panels, body:not(:has(#app))')
+    .first()
+    .waitFor({ state: 'attached', timeout: 30_000 })
 }
 
 export async function openFile(page: Page, path: string): Promise<void> {
