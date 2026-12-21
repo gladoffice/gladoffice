@@ -2,6 +2,7 @@
 // PowerPoint and Canva habits on the canvas (design-editing.md) and Clicks and letter keys (design-slide-tools.md).
 import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { editor } from './helpers'
+import { caretKey } from './helpers/keyboard'
 
 test.use({ viewport: { width: 1440, height: 960 } })
 
@@ -123,7 +124,7 @@ for (const kind of ['slides', 'design'] as const) {
         return (JSON.parse(data ?? '{}') as { level?: number }).level ?? 0
       })
     expect(await level()).toBe(0)
-    await editing.press('Home')
+    await editing.press(caretKey('Home'))
     await page.keyboard.press('Tab')
     await expect.poll(level).toBe(1)
     await page.keyboard.press('Shift+Tab')
