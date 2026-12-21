@@ -5,6 +5,7 @@ import { zipSync, type Zippable } from 'fflate'
 import { faceKey, fontFaceRule } from '../../../packages/fonts/src/face-rule'
 import type { HostedFaces } from '../../../packages/fonts/src/hosted'
 import { fontSite } from '../../../packages/fonts/src/sites.mjs'
+import { NO_ERROR_REPORTS } from './static-headers'
 
 /**
  * The font site (docs/spec/architecture.md, Fonts site): the GladOffice font files,
@@ -17,12 +18,12 @@ import { fontSite } from '../../../packages/fonts/src/sites.mjs'
  * are fixed so a prompt can name them: those are revalidated (`no-cache`, by ETag). No two
  * rules set `Cache-Control` for the same path: a host may join their values.
  */
-const FONT_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
+export const FONT_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
 /*
   Access-Control-Allow-Origin: *
   Cross-Origin-Resource-Policy: cross-origin
   X-Content-Type-Options: nosniff
-/*.woff2
+${NO_ERROR_REPORTS}/*.woff2
   Cache-Control: public, max-age=31536000, immutable
 /*.json
   Cache-Control: no-cache

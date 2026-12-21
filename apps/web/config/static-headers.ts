@@ -36,6 +36,28 @@ export function contentType(file: string): string {
   return CONTENT_TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream'
 }
 
+/**
+ * The lines every Cloudflare Pages site's `/*` rule ends with: Pages adds Network Error Logging
+ * headers even with the zone's NEL setting off, and a browser that gets them sends reports to
+ * a.nel.cloudflare.com, a third-party request (docs/spec/architecture.md, Build and hosting;
+ * decision 2026-12-21). The release's live check refuses a site that still sends
+ * them (tools/release-manifest.mjs).
+ */
+export const NO_ERROR_REPORTS = '  ! NEL\n  ! Report-To\n'
+
+/**
+ * The `_headers` of a Pages site of public files (templates, pictures, the style site's
+ * thumbnails): any page may read them (CORS), the main site's COEP accepts them (CORP), and
+ * their names are not content hashes, so browsers revalidate them.
+ */
+export const PUBLIC_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
+/*
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+  X-Content-Type-Options: nosniff
+  Cache-Control: no-cache
+${NO_ERROR_REPORTS}`
+
 interface HeaderRule {
   path: RegExp
   headers: Record<string, string>

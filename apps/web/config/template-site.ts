@@ -12,21 +12,16 @@ import {
 import { resolve } from 'node:path'
 import { buildSearchIndexFiles } from '@gladoffice/templates/search-index'
 import { TEMPLATE_FOLDER, templateShardOf, templateShards } from '@gladoffice/templates/shards'
+import { PUBLIC_SITE_HEADERS } from './static-headers'
 
 /**
  * The template site (docs/spec/architecture.md, Templates): the template shards and
  * its pictures (or, with picture sites, without them), served from a subdomain of our own domain so the main site stays
  * under the host's file limit. Public data: any page may read it (CORS), and the
  * main site's COEP accepts it, and so do pages of other sites and no-cors loads such as a
- * CSS background picture (CORP cross-origin since 2026-11-06, as on the font site).
+ * CSS background picture (CORP cross-origin since 2026-11-06, as on the font site;
+ * PUBLIC_SITE_HEADERS).
  */
-const TEMPLATE_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
-/*
-  Access-Control-Allow-Origin: *
-  Cross-Origin-Resource-Policy: cross-origin
-  X-Content-Type-Options: nosniff
-  Cache-Control: no-cache
-`
 
 /** `url` with exactly one trailing slash, so relative names resolve under it. */
 export function templateSiteBase(url: string): string {
@@ -173,7 +168,7 @@ export function writeTemplateSite(
   options: { pictures?: boolean } = {},
 ): number {
   const files = writeTemplateFiles(templatesPackage, outDir, options)
-  writeFileSync(resolve(outDir, '_headers'), TEMPLATE_SITE_HEADERS)
+  writeFileSync(resolve(outDir, '_headers'), PUBLIC_SITE_HEADERS)
   return files + 1
 }
 

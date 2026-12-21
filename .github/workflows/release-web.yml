@@ -388,7 +388,8 @@ jobs:
             $wrangler deploy -c "$config"
           done
       # a site may need a few seconds to answer with the new files everywhere; a mismatch
-      # after the third try fails the job (the manifest says what is wrong, file by file)
+      # after the third try fails the job (the manifest says what is wrong, file by file), as
+      # does a site that sends NEL or Report-To (docs/deploy-cloudflare.md, step 6)
       - name: The live sites match the manifest
         shell: bash
         run: |

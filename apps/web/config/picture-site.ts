@@ -2,6 +2,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pictureSite } from '../../../packages/templates/scripts/picture-sites.mjs'
+import { PUBLIC_SITE_HEADERS } from './static-headers'
 
 /**
  * The picture sites (docs/spec/architecture.md, Pictures site): the template pictures,
@@ -10,15 +11,8 @@ import { pictureSite } from '../../../packages/templates/scripts/picture-sites.m
  * gallery previews with `crossorigin` and the bytes inlined on opening need), and the
  * main site's COEP accepts them, as do pages of other sites and no-cors loads such as a
  * CSS background picture (CORP cross-origin since 2026-11-06). Picture names are not content hashes,
- * so browsers revalidate them, as on the template site.
+ * so browsers revalidate them, as on the template site (PUBLIC_SITE_HEADERS).
  */
-const PICTURE_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
-/*
-  Access-Control-Allow-Origin: *
-  Cross-Origin-Resource-Policy: cross-origin
-  X-Content-Type-Options: nosniff
-  Cache-Control: no-cache
-`
 
 /** The files of `folder`, without dot files and subfolders. */
 function filesIn(folder: string): string[] {
@@ -45,7 +39,7 @@ export function writePictureSites(pictures: string, outDirs: string[]): number[]
   const counts = outDirs.map((outDir) => {
     rmSync(outDir, { recursive: true, force: true })
     mkdirSync(outDir, { recursive: true })
-    writeFileSync(resolve(outDir, '_headers'), PICTURE_SITE_HEADERS)
+    writeFileSync(resolve(outDir, '_headers'), PUBLIC_SITE_HEADERS)
     return 1
   })
   for (const name of names) {

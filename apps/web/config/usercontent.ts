@@ -19,6 +19,7 @@ import {
   contentReceiver,
 } from '@gladoffice/artboard/code/page-policy.mjs'
 import { html2docxPageScripts } from './html2docx-extractor'
+import { NO_ERROR_REPORTS } from './static-headers'
 
 const SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), '../usercontent')
 const require = createRequire(import.meta.url)
@@ -305,6 +306,7 @@ export function writeContentSite(dir: string, siteUrl: string): ContentSite {
     '# apps/web/config/usercontent.ts. Nothing here but these pages.',
     '/*',
     ...Object.entries(everywhere).map(([name, value]) => `  ${name}: ${value}`),
+    NO_ERROR_REPORTS.trimEnd(),
   ]
   const desktop: Record<string, Record<string, string>> = {}
   const own: Record<string, string[]> = {}

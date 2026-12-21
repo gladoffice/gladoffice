@@ -1324,6 +1324,19 @@ nor offers a reload`.
     `gives up on a server that never answers once the time limit passes`,
     `gives up on a body that stalls once the time limit passes`,
     `replacePicture takes an http(s) URL as insertPicture does, and an unreadable path rejects only that op`.
+    The hosts must not add any either (decision 2026-12-21). Cloudflare's Network Error
+    Logging sends `NEL` and `Report-To` headers, which make the browser send error reports to
+    `a.nel.cloudflare.com` and `b.nel.cloudflare.com`. The zone setting is off, so the Workers
+    on gladoffice.com send neither, but Pages adds them on its own, so the `/*` rule of every
+    Pages site's `_headers` detaches both (`! NEL`, `! Report-To`; `NO_ERROR_REPORTS` and
+    `PUBLIC_SITE_HEADERS`, `apps/web/config/static-headers.ts`;
+    [Pages headers, Detach a header](https://developers.cloudflare.com/pages/configuration/headers/)).
+    The release's live check fails while any deployed site still sends either header
+    (`tools/release-manifest.mjs --check`; docs/deploy-cloudflare.md, step 6). Tests:
+    `apps/styles-site/tests/pages-headers.test.ts` (`every Pages site is listed here: each
+deployed folder not served by gladoffice.com`, `%s's _headers removes NEL and Report-To`),
+    `tools/tests/release-manifest.test.mjs` (`a live site that sends NEL or Report-To fails
+the check, once for the site`).
   - **Outside content** (owner decision, 2026-11-23; audit of opened files,
     `../tmp/sec-open-files/`). Rule: never insert outside HTML or SVG markup into an app
     page: either parse it into our own model and render from data, or sanitise it with an

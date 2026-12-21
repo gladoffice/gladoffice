@@ -185,7 +185,22 @@ have since fixed (the release audit of 2026-11-17 found internal names in a buil
    headers.
 3. Add the custom domain (for example `font0.gladoffice.com`).
 4. Open one file in the browser and check the response headers for
-   `Access-Control-Allow-Origin` and `Cross-Origin-Resource-Policy`.
+   `Access-Control-Allow-Origin` and `Cross-Origin-Resource-Policy`, and that there is no
+   `NEL` or `Report-To` (`curl -sI https://font0.gladoffice.com/dict/af-za-3-0.bdic`).
+
+No site may send `NEL` or `Report-To` (decision 2026-12-21): with them, browsers send error
+reports to `a.nel.cloudflare.com` and `b.nel.cloudflare.com`, a third-party request
+(docs/spec/architecture.md, Build and hosting). Network Error Logging is off for the zone
+(its `nel` setting, since 2026-12-21), so the Workers on gladoffice.com send
+neither header. Pages adds them anyway, so every Pages site's `_headers` detaches both in its
+`/*` rule (`! NEL`, `! Report-To`;
+[Detach a header](https://developers.cloudflare.com/pages/configuration/headers/)), written by
+the build (`apps/web/config/static-headers.ts`). The release's "The live sites match the
+manifest" step (`tools/release-manifest.mjs --check`) fails while any site still sends
+either header, one `ERROR REPORTS` line per site. If Pages ever stops honouring the detach,
+the fallbacks are Cloudflare support's permanent opt-out (the `nel___enable` feature flag;
+[Network Error Logging](https://developers.cloudflare.com/network-error-logging/)) or serving
+those sites from static-assets Workers like gladoffice.com.
 
 `usercontent.gladoffice.com` (docs/spec/architecture.md, Outside content) holds only the
 pages of `dist-usercontent/` (`show.<hash>.html` and the others) and its `_headers`; never
