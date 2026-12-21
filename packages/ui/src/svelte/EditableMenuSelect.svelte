@@ -56,12 +56,14 @@
 
   $effect(() => {
     if (!open) return
-    return dismissPopover(
-      () => (open = false),
-      () => [wrap],
-    )
+    return dismissPopover(close, () => [wrap])
   })
 
+  /** closed without a pick: what was typed before the list opened applies */
+  function close(): void {
+    open = false
+    commitDraft()
+  }
   function commitDraft(): void {
     const text = draft?.trim()
     if (text && text !== value) commit(text)
@@ -83,19 +85,29 @@
       commit(formatUnitValue(base + (event.key === 'ArrowUp' ? step : -step)))
       return
     }
-    if (event.key === 'Enter') {
-      open = false
-      commitDraft()
-    } else if (event.key === 'Escape') {
+    if (event.key === 'Enter') close()
+    else if (event.key === 'Escape') {
       open = false
       draft = null
     } else return
     event.preventDefault()
     event.currentTarget.blur()
   }
+  /** Escape on the caret or in the list drops what was typed, before it closes the list */
+  function escape(event: KeyboardEvent): void {
+    if (event.key === 'Escape') draft = null
+  }
 </script>
 
-<div bind:this={wrap} class="menu-select" data-typed-area>
+<div
+  bind:this={wrap}
+  class="menu-select"
+  data-typed-area
+  onfocusout={(event) => {
+    // the focus moved to the caret or into the list: a pick wins over what was typed
+    if (!wrap?.contains(event.relatedTarget as Node | null)) commitDraft()
+  }}
+>
   <span class="{className} menu-select-edit" data-tip={tip}>
     <UnitBox unit={unit ?? ''} class="menu-select-unit">
       {#snippet children(unitId)}
@@ -112,10 +124,6 @@
             draft = event.currentTarget.value
           }}
           onkeydown={keydown}
-          onblur={(event) => {
-            // focus moved into the list: the option click wins
-            if (!wrap?.contains(event.relatedTarget as Node | null)) commitDraft()
-          }}
         />
       {/snippet}
     </UnitBox>
@@ -126,9 +134,11 @@
       aria-haspopup="listbox"
       aria-expanded={open}
       {disabled}
+      onkeydown={escape}
       onclick={() => {
-        if (!open) onOpen?.()
-        open = !open
+        if (open) return close()
+        onOpen?.()
+        open = true
       }}
     >
       {@html trustedHtml(CARET_SVG)}
@@ -143,6 +153,7 @@
           aria-selected={option.value === value}
           class:on={option.value === value}
           class:sep-above={option.sep}
+          onkeydown={escape}
           onclick={() => pick(option)}
         >
           {option.label}

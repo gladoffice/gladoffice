@@ -127,6 +127,41 @@ describe('EditableMenuSelect', () => {
     expect(box.picks).toEqual(['Calibri'])
     expect(box.commits).toEqual([])
   })
+
+  it('a list closed without a pick applies what was typed, and Escape drops it', () => {
+    const box = setup()
+    const caret = box.target.querySelector<HTMLButtonElement>('.menu-select-caret')!
+    const openAfter = (text: string) => {
+      box.focus()
+      box.type(text)
+      // the press moves the focus to the caret, then its click opens the list
+      box.blurTo(caret)
+      click(caret)
+      flushSync()
+      expect(box.target.querySelector('[role="listbox"]')).not.toBeNull()
+    }
+    openAfter('Georgia')
+    box.outside.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, composed: true }))
+    flushSync()
+    expect(box.target.querySelector('[role="listbox"]')).toBeNull()
+    expect(box.commits).toEqual(['Georgia'])
+    openAfter('Verdana')
+    click(caret)
+    flushSync()
+    expect(box.commits).toEqual(['Georgia', 'Verdana'])
+    openAfter('Courier')
+    keydown(caret, { key: 'Escape' })
+    flushSync()
+    expect(box.target.querySelector('[role="listbox"]')).toBeNull()
+    expect(box.input.value).toBe('Aptos')
+    // left with the keyboard, past the caret
+    box.focus()
+    box.type('Tahoma')
+    box.blurTo(caret)
+    expect(box.commits).toHaveLength(2)
+    box.blurTo(box.outside)
+    expect(box.commits).toEqual(['Georgia', 'Verdana', 'Tahoma'])
+  })
 })
 
 /** Focus moving from the input into the list (jsdom does not focus on click). */
