@@ -99,36 +99,45 @@ const look = (page: Page, id: string) =>
   }, id)
 
 /**
- * One element's effect held at `t` ms once it has started: the site plays its own Web
- * Animations, and a busy runner (macOS WebKit) spent 1.35 s in a 500 ms wait and saw the end.
- * `play` lets them run on.
+ * Every Web Animation the page starts waits, paused, for `holdSite`. The exported site plays
+ * its own effects; a busy runner (macOS WebKit) spent 1.35 s in a 500 ms wait and saw the
+ * spotlight end, and Linux WebKit drew no frame for 600 ms of a 780 ms text effect.
  */
+const holdAnimations = (page: Page) =>
+  page.addInitScript(() => {
+    const held: Animation[] = ((window as unknown as { held: Animation[] }).held = [])
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (this: Element, ...args) {
+      const a = animate.apply(this, args)
+      a.pause()
+      held.push(a)
+      return a
+    }
+  })
+
+/** One element's held effect shown at `t` ms once it has started; `play` lets it run on. */
 const holdSite = async (page: Page, id: string, t: number) => {
-  const held = () =>
+  // `t` null plays them on
+  const each = (t: number | null) =>
     page.evaluate(
       ([id, t]) => {
         const el = [...document.querySelectorAll<HTMLElement>('[data-el-id]')].find(
           (n) => n.getAttribute('data-el-id') === id,
         )!
-        const all = el.getAnimations({ subtree: true })
+        const all = (window as unknown as { held: Animation[] }).held.filter((a) => {
+          const target = (a.effect as KeyframeEffect | null)?.target
+          return !!target && el.contains(target)
+        })
         for (const a of all) {
-          a.pause()
-          a.currentTime = t
+          if (t === null) a.play()
+          else a.currentTime = t
         }
         return all.length
       },
       [id, t] as const,
     )
-  await expect.poll(held).toBeGreaterThan(0)
-  return {
-    play: () =>
-      page.evaluate((id) => {
-        const el = [...document.querySelectorAll<HTMLElement>('[data-el-id]')].find(
-          (n) => n.getAttribute('data-el-id') === id,
-        )!
-        for (const a of el.getAnimations({ subtree: true })) a.play()
-      }, id),
-  }
+  await expect.poll(() => each(t)).toBeGreaterThan(0)
+  return { play: () => each(null) }
 }
 
 test('effects play in a deck and in an exported site', async ({ page, context }, testInfo) => {
@@ -268,6 +277,7 @@ test('effects play in a deck and in an exported site', async ({ page, context },
   const siteUrl = await exportHtml(page, testInfo, site)
   const web = await context.newPage()
   await web.setViewportSize({ width: 1440, height: 900 })
+  await holdAnimations(web)
   await web.goto(siteUrl)
   const spotlight = await holdSite(web, spot.id, 500)
   expect((await look(web, spot.id)).mask).toMatch(/radial-gradient/)
