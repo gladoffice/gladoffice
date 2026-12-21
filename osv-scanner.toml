@@ -2,7 +2,9 @@
 # Advisories OSV-Scanner reports that do not apply to what we ship (docs/testing/ci.md, Supply
 # chain). An entry is only for a finding that cannot be reached: a dev or build tool, a feature
 # or function we never call, a target we do not build. A reachable advisory is fixed or stays
-# in the report until it is. Every entry expires, so it comes back to be checked again.
+# in the report until it is, unless no fix can be taken yet and its impact was accepted by
+# decision; such an entry says so in its section. Every entry expires, so it comes back to be
+# checked again.
 
 # zip (0.6 in the vendored ironcalc, 4 in the spreadsheet engine, 8 in calamine): every one is
 # in ZipArchive::extract, the stream reader, AES entries (feature aes-crypto) or the legacy
@@ -249,6 +251,26 @@ reason = "minimatch 9 and 10: ESLint and electron-builder (dev and build only), 
 id = "GHSA-mrhx-c7xc-m3w5"
 ignoreUntil = 2027-03-31
 reason = "zod 3: chromium-bidi under Lighthouse's puppeteer (CI audits only)"
+
+# css-what 7 through svgo (SVG Optimized export, the CLI's svgo): reachable, accepted by
+# decision (2026-12-21). svgo 4.1.0, the latest, pins css-what ^7 and css-select ^6; the fix is
+# in css-what 8.1. A crafted, deeply nested selector in an SVG's <style> makes one
+# optimisation pass throw; nothing is exposed and svgo writes its CSS through csso, not
+# css-what's stringify.
+[[IgnoredVulns]]
+id = "GHSA-2xp8-p559-r942"
+ignoreUntil = 2027-03-31
+reason = "css-what 7 under svgo 4.1.0 (pins ^7): a crafted nested selector makes one optimisation pass throw; no data exposed"
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+ignoreUntil = 2027-03-31
+reason = "css-what 7 under svgo 4.1.0 (pins ^7): stringify of a crafted nested selector throws; svgo writes CSS through csso"
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+ignoreUntil = 2027-03-31
+reason = "css-what 7 under svgo 4.1.0 (pins ^7): delimiters re-emitted by stringify; svgo writes CSS through csso, not css-what"
 
 # tar 7 (fixed only in 8): electron-builder and node-gyp, packaging the desktop app
 
