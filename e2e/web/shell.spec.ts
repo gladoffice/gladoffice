@@ -712,11 +712,17 @@ test("the preview's language list redraws the template and opens it in that lang
   // the value, the rows show while its list is open)
   await expect(list).toHaveAttribute('value', 'en')
   await list.click()
+  // the names are the browser's own (Intl.DisplayNames): macOS's names the scripts as
+  // "Chinese, Simplified"
+  const [simplified, traditional] = await page.evaluate(() => {
+    const names = new Intl.DisplayNames(['en'], { type: 'language' })
+    return [names.of('zh-Hans'), names.of('zh-Hant')]
+  })
   await expect(preview.locator('[role="option"]')).toHaveText([
     'French (original)',
     'English',
-    'Simplified Chinese',
-    'Traditional Chinese',
+    simplified!,
+    traditional!,
     'Spanish',
     'Japanese',
     'Korean',
