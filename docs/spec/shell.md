@@ -4403,7 +4403,10 @@ tool's font size shows px` (`packages/image-editor/tests/units.test.ts`).
   fire none for a removed field). A press on a part of the control itself (the slider, the
   caret and its list) is no press outside. Escape drops the typed text and does nothing else; the next Escape
   closes the popover or dialog around the field (a slider field, whose value is already live,
-  keeps it). When the object changes in another way while text waits (an undo, an AI edit),
+  keeps it). A field that previews its value live (`oninput`) goes back to the value from
+  before the typing on Escape and when it is left empty or unreadable (`a live field goes back
+to its value from before the typing`); such fields change a dialog's draft or a tool's
+  setting, never the document, so typing adds no undo step. When the object changes in another way while text waits (an undo, an AI edit),
   the text is dropped, never applied to the new object: a field of a selection names it
   (`target`). A field marks waiting text with `markTyped`
   (`@gladoffice/ui/popover-dismiss`), whose press listener is the one place that leaves it.

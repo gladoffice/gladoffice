@@ -43,7 +43,7 @@
     target?: unknown
     /** a committed value (null only with `allowEmpty`, for an emptied field) */
     onCommit: (value: number | null) => void
-    /** every readable value while typing */
+    /** every readable value while typing, and the value from before when the typing is dropped */
     oninput?: (value: number) => void
     min?: number
     max?: number
@@ -70,8 +70,9 @@
 
   /** what the user is typing; null shows the value */
   let text = $state<string | null>(null)
-  /** the `target` when the typing started */
+  /** the `target` and the value when the typing started */
   let typedFor: unknown
+  let before: number | null = null
   let field: HTMLInputElement | undefined = $state()
   const shown = $derived(value === null ? '' : formatUnitValue(value, decimals))
   const clamp = (n: number): number => Math.min(max, Math.max(min, n))
@@ -92,15 +93,19 @@
     clearTyped(field)
     return raw
   }
+  /** takes back what `oninput` followed; an empty field's null only where it may be empty */
+  function restore(): void {
+    if (!oninput || value === before) return
+    if (before !== null) oninput(before)
+    else if (allowEmpty) onCommit(null)
+  }
   function commit(): void {
     const raw = take()
     if (raw === null || raw.trim() === shown) return
-    if (raw.trim() === '') {
-      if (allowEmpty) onCommit(null)
-      return
-    }
+    if (raw.trim() === '' && allowEmpty) return onCommit(null)
     const n = parseUnitValue(raw, unit)
-    if (n !== null) onCommit(clamp(n))
+    if (n === null) restore()
+    else onCommit(clamp(n))
   }
   function keydown(event: KeyboardEvent & { currentTarget: HTMLInputElement }): void {
     if (disabled || isComposing(event)) return
@@ -112,11 +117,11 @@
     } else if (event.key === 'Escape' && text !== null) {
       event.preventDefault()
       event.stopPropagation()
-      take()
+      if (take() !== null) restore()
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault()
       const raw = take()
-      const base = (raw === null ? null : parseUnitValue(raw, unit)) ?? value ?? 0
+      const base = (raw === null ? value : (parseUnitValue(raw, unit) ?? before)) ?? 0
       onCommit(clamp(Number((base + (event.key === 'ArrowUp' ? step : -step)).toFixed(6))))
     }
   }
@@ -135,7 +140,10 @@
       {disabled}
       data-unit={unit}
       oninput={(event) => {
-        if (text === null) typedFor = target
+        if (text === null) {
+          typedFor = target
+          before = value
+        }
         markTyped(event.currentTarget, true)
         text = event.currentTarget.value
         const n = parseUnitValue(text, unit)

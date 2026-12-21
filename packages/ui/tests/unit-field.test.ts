@@ -169,6 +169,40 @@ it('a value typed for one target is dropped when another takes its place without
   expect(field.value).toBe('12')
 })
 
+it('a live field goes back to its value from before the typing', () => {
+  const live = (given: Record<string, unknown> = {}) => {
+    const field = render({
+      ...given,
+      oninput: (n: number) => (field.props.value = n),
+      onCommit: (n: number | null) => (field.props.value = n),
+    })
+    return field
+  }
+  // emptied from the end, as Backspace does: 1 is followed live, and is no value to keep
+  const emptied = live()
+  type(emptied.field, '1')
+  type(emptied.field, '')
+  emptied.field.dispatchEvent(new FocusEvent('blur'))
+  flushSync()
+  expect([emptied.props.value, emptied.field.value]).toEqual([12, '12'])
+  const escaped = live()
+  type(escaped.field, '48')
+  expect(escaped.props.value).toBe(48)
+  key(escaped.field, 'Escape')
+  expect([escaped.props.value, escaped.field.value]).toEqual([12, '12'])
+  // an arrow from an emptied field steps the value from before
+  const stepped = live()
+  type(stepped.field, '1')
+  type(stepped.field, '')
+  key(stepped.field, 'ArrowUp')
+  expect(stepped.props.value).toBe(13)
+  // where empty is a value, emptying keeps it and Escape goes back to it
+  const optional = live({ value: null, allowEmpty: true })
+  type(optional.field, '5')
+  key(optional.field, 'Escape')
+  expect(optional.props.value).toBeNull()
+})
+
 it('an empty value shows an empty field and commits null only when allowed', () => {
   const { field, onCommit } = render({ value: null, allowEmpty: true })
   expect(field.value).toBe('')
