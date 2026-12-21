@@ -256,6 +256,19 @@ test('the lite suite runs Linux on three browsers, WebKit on macOS and Chromium 
     assert.match(job(text, name), /fromJSON\(inputs\.level == 'full' && '\[/, name)
 })
 
+test('Firefox on a Linux runner gets a silent sound output, since it never starts audio without one', () => {
+  const setup = readFileSync(new URL('.github/actions/web-setup/action.yml', repo), 'utf8')
+  const step = setup.split(/^ {4}- name: /m).find((s) => /module-null-sink/.test(s)) ?? ''
+  assert.match(step, /if: runner\.os == 'Linux' && contains\(inputs\.browsers, 'firefox'\)/)
+  assert.match(step, /apt-get install[^\n]* pulseaudio/)
+  // the Playwright step's apt-get update comes first
+  assert.ok(setup.indexOf('playwright install --with-deps') < setup.indexOf(step))
+  // every Linux Firefox run sets up through web-setup with Firefox in its browsers
+  const text = suite()
+  for (const name of ['linux', 'load-sensitive'])
+    assert.match(job(text, name), /browsers: \$\{\{ matrix\.(browser|target\.browser) \}\}/, name)
+})
+
 test('only the full suite runs the UI sweep, the app Lighthouse and the axe-core scan; the sites run in every level, and the sites level runs nothing else', () => {
   const text = suite()
   const jobs = [...text.split(/^jobs:$/m)[1].matchAll(/^ {2}([a-z0-9-]+):\s*$/gm)].map((m) => m[1])

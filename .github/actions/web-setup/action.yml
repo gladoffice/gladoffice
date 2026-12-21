@@ -7,7 +7,8 @@
 # hosted fonts, 0.4 GB; a sparse build adds the model and SVG asset libraries, 0.2 GB, and
 # the AI fill's model, 14 MB) or every pack (5.8 GB with the template pictures), one cache
 # entry per packs.json shared by every system; and Playwright browsers, cached per
-# Playwright version, with their system libraries.
+# Playwright version, with their system libraries (and, for Firefox on Linux, a silent sound
+# server).
 name: Web setup
 description: Node, Bun, dependencies, and optionally the WASM build, the packed files and Playwright browsers
 inputs:
@@ -124,3 +125,16 @@ runs:
       if: inputs.browsers != ''
       shell: bash
       run: bunx playwright install --with-deps ${{ inputs.browsers }}
+    # Firefox on Linux plays sound only through a sound server: without one, as on GitHub's
+    # runners, an AudioContext stays suspended with its clock at 0 and a media element never
+    # starts, so Music and the design's clips never play (docs/testing/e2e.md, Firefox under
+    # Playwright). Chromium and WebKit play to a fake output there. A null sink is silent.
+    - name: A silent sound output for Firefox
+      if: runner.os == 'Linux' && contains(inputs.browsers, 'firefox')
+      shell: bash
+      run: |
+        sudo apt-get install -y --no-install-recommends pulseaudio pulseaudio-utils
+        pulseaudio --start --exit-idle-time=-1
+        pactl load-module module-null-sink sink_name=silent
+        pactl set-default-sink silent
+        pactl info | grep 'Default Sink: silent'

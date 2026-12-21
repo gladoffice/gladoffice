@@ -208,6 +208,17 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   jobs run 5 to 10 times slower than in a plain Firefox. The MP3 encoder takes about 2 s
   per second of audio there against 0.25 s in a plain Firefox of the same build (2026-11-16),
   so a spec that encodes minutes of audio skips Firefox; Chromium and WebKit cover it.
+- Firefox on Linux plays sound only through a PulseAudio server (Playwright's Firefox 1538 has
+  no other output, and `media.cubeb.force_mock_context` does not give it one). On a machine
+  with no sound server, as GitHub's Linux runners, an `AudioContext` stays `suspended` with its
+  clock at 0 and `resume()` never settles, and a media element never starts: Music's Play never
+  turns into Pause or never moves the cursor, and a design's voice clip never shows Stop
+  (`music.spec.ts`, `music-playback.spec.ts`, `linked-tabs.spec.ts`; release suite, 2026-12-21).
+  Chromium and WebKit play to a fake output there. The web setup action starts PulseAudio with a
+  silent null sink on every Linux job whose browsers include Firefox
+  (`.github/actions/web-setup/action.yml`, `tools/tests/e2e-ci-specs.test.mjs`). To reproduce
+  it here, run Playwright with no sound server reachable (an empty `XDG_RUNTIME_DIR`, no
+  `PULSE_SERVER`), or set `media.cubeb.force_null_context`.
 - A spec whose WASM work has a no-progress limit, such as the 40 MB CSV's 60 s save
   (`sheets-large-csv.spec.ts`), can trip it when the machine is busy. It is load-sensitive:
   CI runs it alone after the shards, and locally it runs alone too
