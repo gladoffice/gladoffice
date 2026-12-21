@@ -432,6 +432,8 @@ test("the full build carries every file the shards' specs read from disk: the pu
 
 test("the sites job keeps the style site's renders between runs, as the deploy does", () => {
   const sites = job(suite(), 'sites')
+  // the renders read the template pictures; the docs build runs the CLI, which needs the WASM
+  assert.match(sites, /build: 'true'\n\s+packs: all\n/)
   assert.match(
     sites,
     /uses: actions\/cache\/restore@[^\n]*\n\s+with:\n\s+path: apps\/styles-site\/\.cache\n\s+key: styles-renders-\$\{\{ github\.run_id \}\}\n\s+restore-keys: styles-renders-/,

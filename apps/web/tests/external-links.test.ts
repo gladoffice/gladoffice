@@ -42,7 +42,11 @@ function sources(folder: string): string[] {
   })
 }
 
-it('app UI sources and translated HTML strings keep external anchors safe', () => {
+// it reads about 700 MB of sources and JSON: 4 s here, over 30 s on GitHub's macOS runner
+// (release suite os-build, 2026-12-21)
+const READS_THE_TREE = { timeout: 180_000 }
+
+it('app UI sources and translated HTML strings keep external anchors safe', READS_THE_TREE, () => {
   let checked = 0
   for (const file of [...sources(join(root, 'apps')), ...sources(join(root, 'packages'))]) {
     const source = readFileSync(file, 'utf8').replace(/\\(["'])/g, '$1')

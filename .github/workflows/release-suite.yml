@@ -624,10 +624,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # every pack, as the deploy has: the renders inline the template pictures from disk (a
       # missing one renders as nothing, and the cache would keep that render), and the
-      # --local-assets builds serve the pictures from the repository
-      - name: Setup with every pack and three browser engines
+      # --local-assets builds serve the pictures from the repository; the WASM build, as
+      # build-docs.mjs reads the tool list from the CLI, whose bundle needs it
+      - name: Setup with the WASM build, every pack and three browser engines
         uses: ./.github/actions/web-setup
         with:
+          build: 'true'
           packs: all
           browsers: chromium firefox webkit
       # the deploy's cache (release-web.yml): the renders hold placeholders for the picture

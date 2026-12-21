@@ -1162,10 +1162,14 @@ to the engine worker once per session, not per save`.
       - The save plan (`planWorkbookChanges`) and the Office compatibility repair
         (`repairPackage`) run in the engine worker (neither needs the DOM; the repair's
         picture conversion uses `OffscreenCanvas`, which workers have). The plan reads
-        the parts straight from the engine, with no copy at all; each finished step
-        still restarts the shell's capture timeout. The formula-result pass stays on
-        the page: it runs only for workbooks under 2 MB. Acceptance
-        (`web-bridge.test.ts`): `the save plan and the repair run in the engine worker`.
+        the parts straight from the engine, with no copy at all; each finished step,
+        and each engine call within one, still restarts the shell's capture timeout (at
+        Excel's row limit the array-formula scan took 39 s and the row read 25 s in
+        Firefox under Playwright, over the one-minute limit together; 2026-12-21). The
+        formula-result pass stays on the page: it runs only for workbooks under 2 MB.
+        Acceptance (`web-bridge.test.ts`): `the save plan and the repair run in the
+engine worker`, `each finished save step and each engine call of the plan restart
+the shell capture timeout`.
 
       Acceptance (Rust):
       `browser_streams_large_parts_but_refuses_large_allocations`,
