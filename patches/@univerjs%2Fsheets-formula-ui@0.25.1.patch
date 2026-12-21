@@ -1,0 +1,33 @@
+diff --git a/lib/es/index.js b/lib/es/index.js
+index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..801a356c15cd850df350aea88643a66b166bddaf 100644
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -2671,7 +2671,9 @@ const useFormulaDescribe = (isNeed, formulaText, editor) => {
+ 	useEffect(() => {
+ 		if (editor && isNeed) {
+ 			const d = editor.selectionChange$.pipe(debounceTime(50)).subscribe((e) => {
+-				if (e.textRanges.length === 1) {
++				// Modified by GladOffice: only the editor with the focus shows function help; the
++				// cell editor also follows a formula typed in the formula bar
++				if (e.textRanges.length === 1 && editor.isFocus()) {
+ 					const [range] = e.textRanges;
+ 					if (range.collapsed && isShowRef.current) {
+ 						const { startOffset } = range;
+@@ -4161,6 +4163,7 @@ const FormulaEditor = forwardRef((props, ref) => {
+ 	var _document$getBody$dat, _document$getBody, _configService$getCon, _configService$getCon2;
+ 	const { errorText, initValue, unitId, subUnitId, isFocus: _isFocus = true, isSupportAcrossSheet = false, onFocus = noop, onBlur = noop, onChange: propOnChange, onVerify, className, editorId: propEditorId, moveCursor = true, onFormulaSelectingChange: propOnFormulaSelectingChange, keyboardEventConfig, onMoveInEditor, resetSelectionOnBlur = true, autoScrollbar = true, isSingle = true, disableSelectionOnClick = false, autofocus = true, disableContextMenu, style, borderless = false, canvasStyle } = props;
+ 	const editorService = useDependency(IEditorService);
++	const contextService = useDependency(IContextService);
+ 	const sheetEmbeddingRef = useRef(null);
+ 	const onChange = useEvent(propOnChange);
+ 	useImperativeHandle(ref, () => ({ isClickOutSide: (e) => {
+@@ -4289,6 +4292,9 @@ const FormulaEditor = forwardRef((props, ref) => {
+ 		let focusRetryFrame = 0;
+ 		let finalFocusRetryFrame = 0;
+ 		const retryFocus = () => {
++			// Modified by GladOffice: after a quick click into the formula bar the cell editor's
++			// retries on the next frames no longer take its focus
++			if (propEditorId === DOCS_NORMAL_EDITOR_UNIT_ID_KEY && contextService.getContextValue("FOCUSING_FX_BAR_EDITOR")) return;
+ 			if (_isFocus && !(docSelectionRenderService === null || docSelectionRenderService === void 0 ? void 0 : docSelectionRenderService.isFocusing)) focus();
+ 		};
+ 		if (_isFocus) {

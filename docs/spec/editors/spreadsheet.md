@@ -2371,15 +2371,20 @@ saves its drawing and undoes`.
   before the first render. Acceptance: `text typed as the note popup focuses is kept`
   (`sheets-note-popup.test.ts`), `Sheets Shift+F2 opens the note editor on the active cell`
   (E2E, `sheets-keys.nightly.spec.ts`).
-- **Formula bar focus.** While a cell is edited, a new result the engine writes to that
-  cell (a recalculation the app or the user starts) leaves the edit alone: the caret stays
-  where it is, the typed text stays, and only the editor in use shows function help.
-  Univer refreshed the hidden cell editor from the cell on every write to it, also during an
-  edit: it reset the editor's text, put the caret at its start and took the focus there, so
-  the next keys landed before the `=`, and the cell editor's function help opened beside the
-  formula bar's (CI, 2026-12-20). `patches/@univerjs%2Fsheets-ui@0.25.1.patch` skips that
-  refresh while the editor is open, as Univer already does for its own zoom and clear-format
-  refreshes. Acceptance (E2E, `sheets-formulas.spec.ts`):
+- **Formula bar focus.** A cell edited in the formula bar keeps the focus there: the keys
+  typed next edit the formula where the caret is, and only the formula bar shows function
+  help. Univer's in-cell editor, open beside it, took the focus in three ways (CI,
+  2026-12-20): it refreshed itself from the cell on every write to it, also during an edit
+  (a recalculation), resetting its text, putting the caret at its start and taking the
+  focus, so the next keys landed before the `=`; the cell editor container and the cell's
+  formula editor refocused it on the frames after it opened, so a quick click or tap gave
+  it the keys; and its function help followed any refresh of its selection, so two help
+  popups showed. `patches/@univerjs%2Fsheets-ui@0.25.1.patch` skips the refresh while the
+  editor is open (as Univer already does for its zoom and clear-format refreshes) and the
+  container's retries while the formula bar has the focus;
+  `patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch` skips the formula editor's retries
+  then and shows function help only for the editor with the focus. Acceptance (E2E,
+  `sheets-formulas.spec.ts`):
   `a recalculation keeps the caret and the help of a formula edited in the formula bar`,
   `an existing formula opens help from the formula bar after language changes`.
 - **Language and theme.** The chrome reads the language from its store; the island

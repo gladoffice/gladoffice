@@ -1,0 +1,27 @@
+diff --git a/node_modules/@univerjs/sheets-ui/.bun-tag-d431aa171aaf634a b/.bun-tag-d431aa171aaf634a
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/lib/es/index.js b/lib/es/index.js
+index f7987c3ec44423e0448033f832c0741b807c51da..9915188b6a5ded0e1fc2726f803da611ae8a7f14 100644
+--- a/lib/es/index.js
++++ b/lib/es/index.js
+@@ -21031,6 +21031,9 @@ const EditorContainer = () => {
+ 		let focusRetryFrame = 0;
+ 		let finalFocusRetryFrame = 0;
+ 		const focusEditor = () => {
++			// Modified by GladOffice: after a quick click into the formula bar the retries on the
++			// next frames no longer take its focus, so its keys stay there
++			if (contextService.getContextValue(FOCUSING_FX_BAR_EDITOR)) return;
+ 			const editor = editorService.getEditor(DOCS_NORMAL_EDITOR_UNIT_ID_KEY);
+ 			const docSelectionRenderService = editor === null || editor === void 0 ? void 0 : editor.render.with(DocSelectionRenderService);
+ 			if (!(docSelectionRenderService === null || docSelectionRenderService === void 0 ? void 0 : docSelectionRenderService.isFocusing)) docSelectionRenderService === null || docSelectionRenderService === void 0 || docSelectionRenderService.focus();
+@@ -24806,6 +24809,9 @@ let EditorDataSyncController = class EditorDataSyncController extends Disposable
+ 			if (!needUpdateFormulaEditorContentCommandList.includes(command.id)) return;
+ 			const editCellState = this._editorBridgeService.getEditLocation();
+ 			if (editCellState == null) return;
++			// Modified by GladOffice: a recalculated result of the cell being edited no longer
++			// resets the cell editor and takes the focus to its start (spreadsheet.md, Formula bar focus)
++			if (this._editorBridgeService.isVisible().visible) return;
+ 			const { row, column } = editCellState;
+ 			if (this._shouldRefreshCurrentEditCell(command, row, column))
+  /**
