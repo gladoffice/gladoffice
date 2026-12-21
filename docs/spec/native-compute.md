@@ -1719,9 +1719,14 @@ smaller share. The large AVIF reads and scales the same 15 MB PNG either way.
   Flat and Automatic), 263 of 278 (photo, Photo), 384 of 407 (photo, Automatic, High) and
   137 of 151 (scan, Line art: 90.7%, near the 90% the test asks; another glibc may round
   elsewhere).
-- AVIF: four style-site photos (1200 × 800) at 60, 80 and 90 gave −3.5%, +0.9% and +7.5% of
-  the web encoder's bytes, and SSIM (ffmpeg, RGB) −0.0018, +0.0013 and +0.0015. Three of the
-  calibration's photos alone at 60: +4.2%, +8.0% and −6.7%. The 5% holds over many photos,
-  not each one, so the test allows 10% over its four. On smooth synthetic pictures (gradients,
+- AVIF: the test's photos are the four planet maps in git (earth, moon, mars, jupiter,
+  2048 × 1024, NASA imagery in `packages/artboard/src/fly-through/space/bodies/`; the
+  pictures in the Office fixtures are flat drawings): +1.2%, +4.4% and +9.8% of the web
+  encoder's bytes at 60, 80 and 90, SSIM (the test's, RGB) −0.0026, −0.0001 and +0.0000.
+  Four style-site photos (1200 × 800): −3.5%, +0.9% and +7.5%, SSIM (ffmpeg, RGB) −0.0018,
+  +0.0013 and +0.0015. Three of the calibration's photos alone at 60: +4.2%, +8.0% and
+  −6.7%. The 5% holds over many photos, not each one, so the test allows 10% over its four;
+  both sets grow toward +10% at 90 (the calibration's 16 steps there may be a little fine
+  for these pictures). On smooth synthetic pictures (gradients,
   noise, flat colours) rav1e's file was 23–53% larger than libaom's at 60 and within 14% at
   90; the calibration has photos only.

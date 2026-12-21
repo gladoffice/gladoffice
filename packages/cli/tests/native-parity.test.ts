@@ -3,10 +3,12 @@
 // Same result), each by the desktop's rule, on photo-, logo- and scan-like pictures and on
 // music- and speech-like sound, through the CLI's own commands and format functions. The
 // parity tests need a built addon in GLADOFFICE_NATIVE_ADDON (CI builds the Linux x64 one),
-// and the AVIF one the picture packs and a Chrome; without the addon they are skipped, and the
-// fallback test still runs.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+// and the AVIF one a Chrome, Chromium or Edge (the CLI's own search: CHROME_PATH, then the
+// usual install places, src/browser-path.ts; GitHub's Ubuntu, macOS and Windows images have
+// Chrome); without the addon they are skipped, and the fallback test still runs.
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { PNG } from 'pngjs'
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { writeWav } from '@gladoffice/audio-core/wav'
@@ -18,21 +20,17 @@ import type { PictureBrowser } from '../src/formats/image-browser'
 import { svgTracer } from '../src/formats/svg-trace'
 import { installNativeHost, loadNativeAddon } from '../src/native-addon'
 import type { CommandContext } from '../src/registry'
-import { pictureLibrary } from '../src/resources'
 import { run, tempDir } from './helpers'
 
 const ADDON = process.env.GLADOFFICE_NATIVE_ADDON
 const addon = ADDON ? loadNativeAddon(VERSION) : null
 const LINUX = process.platform === 'linux'
-const LIBRARY = pictureLibrary()?.img
-const PHOTOS = [
-  'photo-aerial--scene',
-  'photo-architecture--still',
-  'photo-cinematic--person',
-  'photo-autochrome--scene',
-]
-const photosReadable = () =>
-  !!findBrowser() && !!LIBRARY && PHOTOS.every((name) => existsSync(join(LIBRARY, `${name}.webp`)))
+// the photos tracked in git: the fly-through's planet maps (NASA imagery, 2048 × 1024 WebP);
+// the pictures in the Office fixtures are flat drawings
+const BODIES = fileURLToPath(
+  new URL('../../artboard/src/fly-through/space/bodies/', import.meta.url),
+)
+const PHOTOS = ['earth-2k', 'moon-2k', 'mars-2k', 'jupiter-2k']
 const dir = tempDir()
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 
@@ -339,11 +337,9 @@ describe.skipIf(!ADDON)(
 
     // The calibration holds for photos: on smooth synthetic pictures rav1e's files came out
     // 20–50% larger at 60 (native-compute.md, Measured (the command line)), so this takes real
-    // ones, the style site's, from the picture packs; the CLI reads WebP and AVIF with a Chrome
+    // ones; the CLI reads WebP and AVIF with the browser
     it("native AVIF has the WASM file's size and quality", { timeout: 600_000 }, async () => {
-      expect(photosReadable(), 'run `bun run assets:fetch` and install Chrome or Chromium').toBe(
-        true,
-      )
+      expect(findBrowser(), 'install Chrome, Chromium or Edge, or set CHROME_PATH').toBeTruthy()
       let files = 0
       const convert = async (from: string, to: 'png' | 'avif', flags: string[] = []) => {
         const out = join(dir, `${files++}.${to}`)
@@ -356,7 +352,7 @@ describe.skipIf(!ADDON)(
       }
       const pixels = (png: string) => PNG.sync.read(readFileSync(png))
       const sources = []
-      for (const name of PHOTOS) sources.push(await convert(join(LIBRARY!, `${name}.webp`), 'png'))
+      for (const name of PHOTOS) sources.push(await convert(join(BODIES, `${name}.webp`), 'png'))
       // the Save As card's start (60) and two finer settings; sums and means over the photos,
       // as the calibration measured them
       for (const quality of [undefined, 80, 90]) {
@@ -374,10 +370,10 @@ describe.skipIf(!ADDON)(
         const what = `quality ${quality ?? 'start'}: ${JSON.stringify(totals)}`
         // native-compute.md, Image encoding › Calibration: the web encoder's size within 5% over
         // 20 photos, and from 60 up about as close to the source; four photos spread wider
-        // (−3.5%, +0.9% and +7.5% at 60, 80 and 90, and this SSIM about −0.003 at 60: Measured
+        // (these maps +1.2%, +4.4% and +9.8% at 60, 80 and 90, SSIM −0.0026 at 60: Measured
         // (the command line)); −0.005 is the calibration's own SSIM step at 40
-        expect(Math.abs(totals.native / totals.wasm - 1), what).toBeLessThan(0.1)
-        expect(totals.ssimNative, what).toBeGreaterThan(totals.ssimWasm - 0.005)
+        expect.soft(Math.abs(totals.native / totals.wasm - 1), what).toBeLessThan(0.1)
+        expect.soft(totals.ssimNative, what).toBeGreaterThan(totals.ssimWasm - 0.005)
       }
     })
 
