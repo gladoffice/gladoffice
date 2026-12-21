@@ -3,6 +3,7 @@
 // file opening in it, drawing, undo, Save As writing a PNG, and the formats loaded on use.
 import { resolve } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { platformShortcuts } from '@gladoffice/i18n'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import {
   chooseImageTool,
@@ -267,8 +268,8 @@ test("the tool rail's flyout chooses the ellipse and keys switch tools, colours 
   // ? opens the shortcuts list, Escape closes it
   await page.keyboard.press('?')
   await expect(root.locator('[data-shortcuts-dialog]')).toBeVisible()
-  await expect(root.locator('[data-shortcuts-dialog]')).toContainText('Ctrl+Alt+0')
-  await expect(root.locator('[data-shortcuts-dialog]')).toContainText('Ctrl+Alt+1')
+  await expect(root.locator('[data-shortcuts-dialog]')).toContainText(platformShortcuts('⌥⌘0'))
+  await expect(root.locator('[data-shortcuts-dialog]')).toContainText(platformShortcuts('⌥⌘1'))
   await page.keyboard.press('Escape')
   await expect(root.locator('[data-shortcuts-dialog]')).toHaveCount(0)
 })
