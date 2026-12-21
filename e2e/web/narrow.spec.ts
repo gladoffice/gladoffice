@@ -214,18 +214,28 @@ const RIBBON_EDITORS = {
           await expectReachable(tab)
           return tab
         },
-        // Every shown tab and the "…" button are in the Tab order.
+        // The arrows reach every shown tab; only the picked tab is in the Tab order, and Tab
+        // goes on from it to "…" (accessibility.md, Composite widgets). How many tabs a
+        // narrow strip shows depends on the system's fonts.
         walkTabsByKeyboard: async (page) => {
-          const count = await tabs.count()
-          await tabs.first().focus()
-          await expectFocusOnScreen(frame, tabs.first())
+          const shown = frame.locator('[role="tablist"] [role="tab"]')
+          const picked = shown.and(frame.locator('[aria-selected="true"]'))
+          const rtl = (await frame.locator('html').getAttribute('dir')) === 'rtl'
+          const count = await shown.count()
+          await picked.focus()
+          await page.keyboard.press('Home')
+          await expectFocusOnScreen(frame, shown.first())
           for (let i = 1; i < count; i++) {
-            await page.keyboard.press('Tab')
-            await expectFocusOnScreen(frame, tabs.nth(i))
+            await page.keyboard.press(rtl ? 'ArrowLeft' : 'ArrowRight')
+            await expectFocusOnScreen(frame, shown.nth(i))
           }
-          for (let i = count - 2; i >= 0; i--) {
+          const more = frame.getByTestId('tab-more')
+          if (await more.count()) {
+            await picked.focus()
+            await page.keyboard.press('Tab')
+            await expectFocusOnScreen(frame, more)
             await page.keyboard.press('Shift+Tab')
-            await expectFocusOnScreen(frame, tabs.nth(i))
+            await expectFocusOnScreen(frame, picked)
           }
         },
       }
