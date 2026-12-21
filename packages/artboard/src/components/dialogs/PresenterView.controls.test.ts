@@ -275,6 +275,27 @@ describe('presenter view controls', () => {
     expect(ui.presenter).toBe(false)
   })
 
+  it('Esc soon after the slides went full screen in the window ends the show', async () => {
+    const now = Date.now()
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
+    await start()
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+    const fullScreen = (on: boolean) => {
+      Object.defineProperty(document, 'fullscreenElement', {
+        configurable: true,
+        value: on ? document.documentElement : null,
+      })
+      document.dispatchEvent(new Event('fullscreenchange'))
+      flushSync()
+    }
+    // the click on the slides, then the browser's Esc, within a second of the pop-up opening
+    clock.mockReturnValue(now + 300)
+    fullScreen(true)
+    clock.mockReturnValue(now + 400)
+    fullScreen(false)
+    expect(ui.presenter).toBe(false)
+  })
+
   it('a text being edited when presenter view starts keeps the presenter window open', async () => {
     editor.startTextEdit('typing')
     await start()

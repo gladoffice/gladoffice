@@ -168,7 +168,11 @@ export function dropPresenter(): void {
 /**
  * The page left full screen: the audience's Esc (the browser keeps it in full screen) ends
  * the show; the presenter window opening or having the focus does not (Firefox and WebKit
- * leave full screen as a pop-up opens).
+ * leave full screen as a pop-up opens). A full screen asked for after the pop-up opened was
+ * not left by it, so the audience's Esc ends the show however soon it comes.
  */
-export const leftFullScreenEnds = (focused: boolean, sinceOpenedMs: number): boolean =>
-  focused && sinceOpenedMs >= 1000
+export const leftFullScreenEnds = (
+  focused: boolean,
+  sinceOpenedMs: number,
+  enteredAfterOpen: boolean,
+): boolean => focused && (enteredAfterOpen || sinceOpenedMs >= 1000)

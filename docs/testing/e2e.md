@@ -248,6 +248,12 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   Firefox project answers the prompt by preference (`dom.storageManager.prompt.testing`,
   `playwright.config.ts`); a spec that sets its own `launchOptions` replaces that and must
   add the two preferences if it hovers there.
+- Ctrl+wheel zooms the page in Playwright's Firefox, and Firefox keeps that zoom per site for
+  every context of the browser, so the next test's window opened at 90 % (`devicePixelRatio`
+  0.8955, 1429 CSS px wide in a 1280 px viewport): a click aimed at a button beyond 1280 px
+  reached nothing and the test hung (`present-wheel.spec.ts`, whose first test checks that
+  Ctrl+wheel does not page the show; 2026-12-21, Playwright 1.62, Firefox 153). The Firefox
+  project turns site-specific zoom off (`browser.zoom.siteSpecific`, `playwright.config.ts`).
 - The app's scripts load at low priority after the static first paint (shell.md, Home ›
   Heading first), and Firefox mounts the app late enough for a step right after `page.goto`
   to find only that HTML. The shared helpers (`openFile`, `dropFile`, the bar-menu helpers)

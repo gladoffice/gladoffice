@@ -65,6 +65,10 @@ export default defineConfig({
             // and the 3D viewer says "WebGL is not available"; Chromium draws with SwiftShader
             // there, so Firefox draws in software too
             'webgl.force-enabled': true,
+            // Ctrl+wheel zooms the page, and Firefox keeps that zoom per site for every
+            // context of the browser: a later test's window opened at 90 % and its clicks
+            // landed outside the viewport (present-wheel.spec.ts)
+            'browser.zoom.siteSpecific': false,
           },
         },
       },

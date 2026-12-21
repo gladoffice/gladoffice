@@ -185,10 +185,16 @@ describe('starting presenter view', () => {
   })
 
   it('leaving full screen ends the show only when the audience page has the focus', () => {
-    expect(leftFullScreenEnds(true, 5000)).toBe(true)
+    expect(leftFullScreenEnds(true, 5000, false)).toBe(true)
     // the presenter window has the focus: it opened, or the presenter works there
-    expect(leftFullScreenEnds(false, 5000)).toBe(false)
-    // just after the pop-up opened (Firefox and WebKit leave full screen as it opens)
-    expect(leftFullScreenEnds(true, 200)).toBe(false)
+    expect(leftFullScreenEnds(false, 5000, false)).toBe(false)
+    expect(leftFullScreenEnds(false, 200, true)).toBe(false)
+    // just after the pop-up opened over a full screen page (Firefox and WebKit leave full
+    // screen as it opens)
+    expect(leftFullScreenEnds(true, 200, false)).toBe(false)
+  })
+
+  it('full screen asked for after the pop-up opened ends the show however soon it is left', () => {
+    expect(leftFullScreenEnds(true, 200, true)).toBe(true)
   })
 })
