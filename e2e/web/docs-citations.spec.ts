@@ -14,6 +14,7 @@ import {
 } from '../../tools/corpus/citation-fields.mjs'
 import { closeActive, dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 import { clipboardCarriesHtml } from './helpers/clipboard'
+import { caretKey } from './helpers/keyboard'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
@@ -83,7 +84,7 @@ test('Zotero, EndNote, Mendeley and Citavi citations open, stay editable and sav
       .locator('p')
       .filter({ hasText: before })
       .click({ position: { x: 4, y: 4 } })
-    await page.keyboard.press('Home')
+    await page.keyboard.press(caretKey('Home'))
     await page.keyboard.type('New ')
     if (typed) {
       // past the text before the citation, its opening bracket and its first character
@@ -150,13 +151,13 @@ test('a citation copied and pasted inside Docs keeps its code', async ({ page },
   // the editor reads the selection on selectionchange, so copy only once it has it
   await expect(async () => {
     await content.locator('p').filter({ hasText: 'Zotero says' }).click()
-    await page.keyboard.press('Home')
-    await page.keyboard.press('Shift+End')
+    await page.keyboard.press(caretKey('Home'))
+    await page.keyboard.press(caretKey('Shift+End'))
     expect((await editorState()).empty).toBe(false)
   }).toPass({ timeout: 20_000 })
   await page.keyboard.press('ControlOrMeta+c')
   await content.getByText('Closing paragraph.', { exact: true }).click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(caretKey('End'))
   await expect
     .poll(async () => {
       const { text, at } = await editorState()

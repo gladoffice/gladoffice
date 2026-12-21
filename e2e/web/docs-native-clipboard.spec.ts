@@ -5,11 +5,12 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 import { clipboardCarriesHtml } from './helpers/clipboard'
+import { caretKey } from './helpers/keyboard'
 
 async function selectLine(page: Page, paragraph: Locator) {
   await paragraph.click()
-  await page.keyboard.press('Home')
-  await page.keyboard.press('Shift+End')
+  await page.keyboard.press(caretKey('Home'))
+  await page.keyboard.press(caretKey('Shift+End'))
   await expect
     .poll(() => paragraph.evaluate((element) => element.ownerDocument.getSelection()?.toString()))
     .toBe(await paragraph.innerText())
@@ -107,8 +108,8 @@ test('Docs copy and paste within GladOffice keeps inline equations', async ({ pa
   // only once it has it (right after opening, a key can land before the editor is ready)
   await expect(async () => {
     await content.locator('p').nth(0).click()
-    await page.keyboard.press('Home')
-    await page.keyboard.press('Shift+End')
+    await page.keyboard.press(caretKey('Home'))
+    await page.keyboard.press(caretKey('Shift+End'))
     const selected = await content.evaluate(
       (element) =>
         !(element as HTMLElement & { editor: { state: { selection: { empty: boolean } } } }).editor
@@ -126,7 +127,7 @@ test('Docs copy and paste within GladOffice keeps inline equations', async ({ pa
     )
     .not.toBeNull()
   await content.getByText('Paste target', { exact: true }).click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(caretKey('End'))
   // paste once the editor's caret is at the end of the target line
   await expect
     .poll(() =>
