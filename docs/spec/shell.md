@@ -1142,11 +1142,14 @@ of up to seven (6 + 5 for eleven), never a lonely card` (`e2e/web/home-layout.sp
   Home's panel observer (its scrollbar's room) and the tab strip's observer take the sizes
   from their entries or measure in the next frame, never in the callback: WebKit can report
   sizes before a lazy stylesheet has loaded, and a layout read then forces the layout it held
-  back, which it reports as a ResizeObserver loop error (2026-12-20). Known residual: the
-  format bubbles' shared observer (`apps/web/src/format-fit.ts`) and the music row's
-  (`HomeMusic.svelte`) still read the layout in their callbacks; neither was seen reporting
-  in that first frame. Acceptance: `Home starts without a page error, its
-stylesheets still loading or not` (`e2e/web/home-layout.spec.ts`).
+  back, which it reports as a ResizeObserver loop error (2026-12-20). The format bubbles'
+  shared observer (`apps/web/src/format-fit.ts`) and the music row's (`HomeMusic.svelte`)
+  measure in the next frame too: the bubbles' observer reported that error in WebKit as
+  an editor opened from Home (release suite, 2026-12-21; blocking it alone in a probe
+  removed it). Acceptance: `Home starts without a page error, its
+stylesheets still loading or not` (`e2e/web/home-layout.spec.ts`), `format bubbles measure
+in the frame after their observer reports` (`apps/web/tests/components/format-fit.test.ts`);
+  E2E `<kind>: opens with no console error` (`e2e/web/ui-consistency.spec.ts`).
 - **Balanced create rows** (owner, 2026-11-11; two rows of up to seven, owner,
   2026-11-12). The create cards wrap into rows that differ by at most one card, the
   fuller rows first, never a lonely card on its own row. A row holds at most seven
@@ -1317,8 +1320,9 @@ full card content width below the title row` (`e2e/web/home-layout.spec.ts`).
     so Music's two `.musicxml` bubbles still fit side by side without overlapping.
     CSS wraps whole extensions below a clipped first line at the width left beside the
     dots (the card's surface is a size container); one ResizeObserver shared by all bubbles
-    (`apps/web/src/format-fit.ts`) then reads where that first line ends, after layout,
-    reading every bubble before writing any, and gives the clipped line that width.
+    (`apps/web/src/format-fit.ts`) then reads where that first line ends, in the next frame
+    (Home's size observers, above), reading every bubble before writing any, and gives the
+    clipped line that width.
     Mounting never forces a layout. A web font that finishes loading (the bundled
     JetBrains Mono swaps in after first paint) changes the extensions' widths but not the
     list's box, so the observer would not fire: every bubble is fitted again on the font
