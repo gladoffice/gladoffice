@@ -7,7 +7,12 @@ import { SITE_DICTIONARIES } from '../../apps/web/site'
 import { gladofficeLogo } from '../../apps/web/src/logo'
 import { brandText, WORDMARK_HTML } from '../../apps/web/src/wordmark'
 import { htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
-import { chooseProvider, openBarMenu, openBarSubmenu } from './bar-menu-helpers'
+import {
+  chooseProvider,
+  openBarMenu,
+  openBarSubmenu,
+  waitForLanguageMenu,
+} from './bar-menu-helpers'
 
 // Former and internal project names, built from parts so this file never spells them.
 const INTERNAL_NAMES = new RegExp(
@@ -135,21 +140,6 @@ function record(page: Page): string[] {
   const requests: string[] = []
   page.on('request', (request) => requests.push(request.url()))
   return requests
-}
-
-async function waitForLanguageMenu(page: Page): Promise<void> {
-  const list = page.locator('.language-list')
-  await expect(list).toBeVisible()
-  // Let the real entrance finish before native-link clicks with scripts disabled. Poll:
-  // with scripts disabled, Firefox never settles a page promise such as `finished`.
-  await expect
-    .poll(() =>
-      list.evaluate(
-        (element) =>
-          element.getAnimations().filter((animation) => animation.playState !== 'finished').length,
-      ),
-    )
-    .toBe(0)
 }
 
 const pages = siteLanguages.flatMap((lang) =>

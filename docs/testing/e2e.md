@@ -279,6 +279,17 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   to find only that HTML. The shared helpers (`openFile`, `dropFile`, the bar-menu helpers)
   wait for `appMounted` first; a spec that checks the shell without them does the same.
 
+## WebKit under Playwright
+
+- In a context with `javaScriptEnabled: false`, a click whose stability check starts while
+  the target still moves by a CSS transition can never end in Playwright's WebKit: the check
+  finds the element moving, retries, and is still waiting when the test times out
+  (2026-12-21, Playwright 1.62, WebKit 26.5 on GitHub's Linux runner: the style page's
+  language menu, `e2e/styles-site/styles-site.spec.ts`). A person, who clicks what has
+  appeared, is not affected. A no-JS test that opens the top bar's language menu waits for
+  its entrance with `waitForLanguageMenu` (`e2e/web/bar-menu-helpers.ts`) before it clicks a
+  language.
+
 ## WebKit on macOS
 
 The release suite runs WebKit on GitHub's macOS runner (`release-suite.yml`, other-os). It
