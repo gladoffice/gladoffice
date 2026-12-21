@@ -320,12 +320,15 @@ test('Home starts without a page error, its stylesheets still loading or not', a
   // first report (WebKit then lays out only when a callback reads the layout)
   const page = await browser.newPage({ baseURL: testInfo.project.use.baseURL })
   const errors: string[] = []
-  page.on('pageerror', (e) => errors.push(e.message))
-  await fallbackFileApis(page)
-  await page.goto('/')
-  await expect(page.locator('.create-card').first()).toBeVisible()
-  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))))
-  await page.close()
+  try {
+    page.on('pageerror', (e) => errors.push(e.message))
+    await fallbackFileApis(page)
+    await page.goto('/')
+    await expect(page.locator('.create-card').first()).toBeVisible()
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))))
+  } finally {
+    await page.close()
+  }
   expect(errors).toEqual([])
 })
 

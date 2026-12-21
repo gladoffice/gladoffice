@@ -20,7 +20,8 @@ let fontsWatched = false
 
 /**
  * One shared observer for every bubble. Its callback runs after layout, so the reads
- * never force one; all reads happen before any write, and a write only sizes the clip
+ * normally force none (WebKit can deliver before a lazy stylesheet has loaded: shell.md,
+ * Heading first); all reads happen before any write, and a write only sizes the clip
  * box, never the observed list.
  */
 function fitAll(targets: Element[]) {
