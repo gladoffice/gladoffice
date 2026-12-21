@@ -324,9 +324,6 @@
 </section>
 
 <style>
-  .home-music-section {
-    margin-top: 28px;
-  }
   .home-music-heading {
     flex-wrap: wrap;
     gap: 8px 16px;
