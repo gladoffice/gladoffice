@@ -198,8 +198,12 @@ jobs:
         run: |
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
           tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
+          # Playwright stops before the job's 90 minutes, so a slow shard still lists its
+          # failures and keeps its traces: a cancelled job uploads neither (macOS WebKit's
+          # shard 1, 2026-12-21)
           bunx playwright test -c e2e/web/playwright.config.ts --project=${{ matrix.target.browser }} \
-            --shard=${{ matrix.shard }}/${{ env.OS_SHARDS }} --reporter=list,blob
+            --shard=${{ matrix.shard }}/${{ env.OS_SHARDS }} --reporter=list,blob \
+            --global-timeout=4500000
       - name: Shard report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
