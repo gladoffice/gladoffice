@@ -28,8 +28,10 @@ export const COMMAND_SEARCH_KEYS = IS_MAC ? '⌃⌘U' : '⌥Q'
 export function holdTyping(target: Window): () => string {
   let text = ''
   const hold = (event: KeyboardEvent) => {
-    // a shortcut is no letter, but AltGr's (Ctrl+Alt on Windows) are
-    const shortcut = (event.ctrlKey && !event.getModifierState?.('AltGraph')) || event.metaKey
+    // a shortcut is no letter (the search's own Alt+Q repeats while it is held down), but
+    // AltGr's (Ctrl+Alt on Windows) and macOS's ⌥ are
+    const chord = event.ctrlKey || (event.altKey && !IS_MAC)
+    const shortcut = (chord && !event.getModifierState?.('AltGraph')) || event.metaKey
     if (event.isComposing || shortcut) return
     if (event.key === 'Backspace') text = [...text].slice(0, -1).join('')
     else if ([...event.key].length === 1) text += event.key
