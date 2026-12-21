@@ -38,8 +38,9 @@ export function valueText(
   if (typeof value !== 'number') return displayText(value, undefined, date1904)
   const dated = dateValueText(value, format, date1904)
   if (dated !== undefined) return dated
-  // the grid's 15 significant digits: a sum's 0.30000000000000004 is 0.3
-  const plain = String(Number(value.toPrecision(15)))
+  // the grid's 15 significant digits: a sum's 0.30000000000000004 is 0.3; a whole number is
+  // often an id, so its 16th digit stays
+  const plain = String(Number.isInteger(value) ? value : Number(value.toPrecision(15)))
   return decimal === ',' ? plain.replace('.', ',') : plain
 }
 

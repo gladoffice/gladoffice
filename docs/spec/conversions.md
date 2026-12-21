@@ -1361,14 +1361,17 @@ next program, so the CLI writes each cell's value, not its picture: a number pla
 `2027-01-31T09:30:00`, by the cell's format: a date format with no time part gives the date
 alone), a time as `hh:mm:ss`, an elapsed time (`[h]:mm`, `[mm]:ss`, `[ss]`) as a duration
 `36:00:00` that keeps its whole days, a computed number with the grid's 15 significant digits
-(`0.3`, not `0.30000000000000004`), TRUE and FALSE, an error as its text, and text as it is. `--formatted` writes the text
+(`0.3`, not `0.30000000000000004`), a whole number in full, as the workbook stores it
+(`4111111111111111`, an id from a database export; the grid shows it with 15 digits),
+TRUE and FALSE, an error as its text, and text as it is. `--formatted` writes the text
 the grid shows instead, the app's Save As CSV byte for byte (spreadsheet.md, Formats and
 output). Only one sheet goes into a file, as in Excel and the app: the active sheet, or
 `--sheet`; a workbook with more sheets gives the warning `other_sheets_not_exported`, naming
 them, with the command for each (`--sheet <name>`), never a silent drop. The MCP `convert`
 tool takes `sheet` and `formatted` the same way. Tests (`packages/cli/tests/xlsx-csv-values.test.ts`):
 `convert xlsx→csv writes raw numbers and ISO dates, and --formatted the shown text`,
-`convert xlsx→csv names the sheets it left out`.
+`convert xlsx→csv names the sheets it left out`; `packages/sheets-core/tests/display-text.test.ts`:
+`writes a whole number of 16 digits in full, never rounded to 15`.
 
 `gladoffice create --type xlsx --from data.csv` starts from the same workbook and then
 writes only what the command adds on top of a plain open, as cell edits: an ISO date or
