@@ -342,6 +342,9 @@ export class Tab {
   }
 
   send(message: ShellToEditor): void {
+    // an open shell dialog keeps the focus: WebKit moves it out of a modal one for the inert
+    // frame's focus call and leaves it on the body (docs/spec/shell.md, Focus)
+    if (message.type === 'focus' && document.activeElement?.closest('dialog[open]')) return
     this.channel?.postMessage(message)
   }
 

@@ -4063,6 +4063,13 @@ name field a double click on the open tab had just opened, so the typed name wen
 document (ci.yml burn-ins, 2026-12-20). Acceptance: `a frame that says mounted with the focus
 is not handed it again` (`apps/web/tests/workspace-mounted-focus.test.ts`); E2E `a double
 click renames the tab and the page title` (`e2e/web/tab-names.spec.ts`).
+Nor does it hand the focus over while it is in one of the shell's open dialogs: the dialog
+keeps it. A modal dialog makes the frame inert, and WebKit still takes the focus out of the
+dialog for the frame's focus call and leaves it on the page's body: a dropped MIDI file's
+Conversion report no longer answered Enter (release suite, WebKit, 2026-12-21). Acceptance:
+`a focus in an open shell dialog is not handed to the editor`
+(`apps/web/tests/workspace-mounted-focus.test.ts`); E2E `matrix.mid dropped opens without a
+focus ring and Tab shows one` (`e2e/web/focus-on-open.spec.ts`).
 The open tab's editor takes the focus as it mounts; the first key pressed on a shown
 editor reaches it: the shell asks for the focus right after `initialize`, and the editor
 takes it before it reports `mounted`, not a round trip later (`apps/web/src/editor-runtime.ts`;
