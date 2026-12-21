@@ -178,6 +178,17 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: web-dist-full
+      # a macOS shard's download once passed without dist-usercontent/ (2026-12-21), and the
+      # preview refused to start: fetch it again, with the free space in the log
+      - name: The build, again when the first download fell short
+        if: hashFiles('dist-usercontent/_headers') == ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist-full
+      - name: Free space
+        if: always()
+        shell: bash
+        run: df -h .
       - name: Round trips, shard ${{ matrix.shard }} of ${{ env.OS_SHARDS }}
         shell: bash
         env:
