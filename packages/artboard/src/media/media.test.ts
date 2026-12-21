@@ -4,7 +4,21 @@ import { describe, expect, it } from 'vitest'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { createDocument } from '../utils/factory'
 import type { MediaElement } from '../types'
-import { createMedia, mediaAccept, mediaExtension } from './media'
+import { createMedia, drawableMediaSrc, mediaAccept, mediaExtension } from './media'
+
+describe('a clip drawn to a canvas', () => {
+  it('plays a data clip from one blob URL of its bytes, other URLs as they are', async () => {
+    const src = 'data:video/webm;base64,GkXfow=='
+    const url = drawableMediaSrc(src)
+    expect(url).toMatch(/^blob:/)
+    expect(drawableMediaSrc(src)).toBe(url)
+    const blob = await (await fetch(url)).blob()
+    expect(blob.type).toBe('video/webm')
+    expect([...new Uint8Array(await blob.arrayBuffer())]).toEqual([0x1a, 0x45, 0xdf, 0xa3])
+    expect(drawableMediaSrc('blob:http://x/1')).toBe('blob:http://x/1')
+    expect(drawableMediaSrc('assets/clip.mp4')).toBe('assets/clip.mp4')
+  })
+})
 
 describe('media elements keep their bytes and options in gladoffice', () => {
   it('round-trips and drops what is unsafe', () => {

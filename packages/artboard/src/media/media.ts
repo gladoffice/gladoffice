@@ -2,6 +2,7 @@
 // Video and audio elements (docs/spec/editors.md, Video and audio).
 import type { MediaElement } from '../types'
 import { uid } from '../utils/id'
+import { dataUrlBytes, parseDataUrl } from '@gladoffice/platform/base64'
 
 /** the files Insert › Video and Insert › Audio accept, with their media types */
 export const MEDIA_TYPES: Record<string, { kind: MediaElement['kind']; mime: string }> = {
@@ -25,6 +26,23 @@ export const mediaAccept = (kind?: MediaElement['kind']) =>
 export function mediaExtension(mime: string): string | null {
   const found = Object.entries(MEDIA_TYPES).find(([, t]) => t.mime === mime.toLowerCase())
   return found ? found[0] : null
+}
+
+const drawable = new Map<string, string>()
+
+/**
+ * The URL a `<video>` that may be drawn to a canvas loads `src` from. Safari's player gives a
+ * `data:` URL an origin of its own, so a frame drawn from one taints the canvas and
+ * `toDataURL` throws; a `blob:` URL of the same bytes is the page's. One per clip for the visit.
+ */
+export function drawableMediaSrc(src: string): string {
+  if (!src.startsWith('data:')) return src
+  let url = drawable.get(src)
+  if (!url) {
+    const type = parseDataUrl(src)?.type ?? ''
+    drawable.set(src, (url = URL.createObjectURL(new Blob([dataUrlBytes(src)], { type }))))
+  }
+  return url
 }
 
 export function createMedia(opts: {
