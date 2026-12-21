@@ -48,6 +48,8 @@ async function expectTightCaption(card: Locator, direction: string) {
 test('template captions stay tight on Home and in the library in LTR and RTL', async ({
   browser,
 }) => {
+  // two first loads and two editor opens (docs/testing/e2e.md, Timing in tests)
+  test.slow()
   for (const [locale, direction, width, colorScheme] of [
     ['en-US', 'ltr', 1280, 'light'],
     ['ar', 'rtl', 390, 'dark'],
