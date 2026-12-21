@@ -98,11 +98,14 @@ export function malformedParts(parts) {
   const dir = mkdtempSync(join(tmpdir(), 'corpus-wf-'))
   try {
     const files = names.map((name, i) => {
-      const file = join(dir, `${i}.xml`)
-      writeFileSync(file, parts[name])
+      const file = `${i}.xml`
+      writeFileSync(join(dir, file), parts[name])
       return { name, file }
     })
+    // bare names in the folder: on Windows the xmllint on PATH (Git's MSYS build) need not
+    // spell an absolute path in its messages as we passed it, and then no line matched
     const r = spawnSync('xmllint', ['--noout', '--nonet', ...files.map((f) => f.file)], {
+      cwd: dir,
       encoding: 'utf8',
       maxBuffer: 256 << 20,
     })
