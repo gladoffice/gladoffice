@@ -133,6 +133,14 @@ export class HoverMenu {
   focusout = (event: FocusEvent): void => {
     // Safari focuses no item on a press: focus moving to nothing must not close the menu
     // before the click lands (docs/spec/shell.md, Language menu); `outside` closes it
-    if (event.relatedTarget && !this.root?.contains(event.relatedTarget as Node)) this.hide()
+    if (event.relatedTarget) {
+      if (!this.root?.contains(event.relatedTarget as Node)) this.hide()
+      return
+    }
+    // focus into an editor's frame also reads as "nothing" here, and presses inside the frame
+    // never reach the shell: once the move is done, the frame is the active element
+    setTimeout(() => {
+      if (this.open && document.activeElement instanceof HTMLIFrameElement) this.hide()
+    })
   }
 }

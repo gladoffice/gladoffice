@@ -111,3 +111,25 @@ it('a press on an item that takes no focus keeps the menu open (Safari)', () => 
   flushSync()
   expect(expanded()).toBe('false')
 })
+
+it('focus moving into an editor frame closes the menu', async () => {
+  const frame = document.body.appendChild(document.createElement('iframe'))
+  try {
+    fireEvent.keyDown(outside, { key: 'Tab' })
+    button.focus()
+    flushSync()
+    expect(expanded()).toBe('true')
+    // Chromium and WebKit report focus going into a frame as focus moving to nothing, and the
+    // frame is the active element once the move is done (jsdom names the frame, so both are
+    // set by hand)
+    const active = vi.spyOn(document, 'activeElement', 'get').mockReturnValue(frame)
+    try {
+      fireEvent.focusOut(button, { relatedTarget: null })
+      await vi.waitFor(() => expect(expanded()).toBe('false'))
+    } finally {
+      active.mockRestore()
+    }
+  } finally {
+    frame.remove()
+  }
+})
