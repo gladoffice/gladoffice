@@ -128,6 +128,64 @@ for (const [help, input] of [
   })
 }
 
+test('a recalculation keeps the caret and the help of a formula edited in the formula bar', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  type Api = {
+    getActiveWorkbook(): {
+      getActiveSheet(): {
+        getRange(a1: string): {
+          setValue(value: string): void
+          getValue(): unknown
+          getFormula(): string
+        }
+      }
+    }
+    getFormula(): { executeCalculation(): void; onCalculationEnd(): Promise<void> }
+  }
+  await frame.locator('body').evaluate(() => {
+    const api = (window as unknown as { __gladofficeDebug: { univerAPI: Api } }).__gladofficeDebug
+      .univerAPI
+    api.getActiveWorkbook().getActiveSheet().getRange('A1').setValue('=SUM(1,2)')
+  })
+  await frame.locator('[data-u-comp="formula-bar"] canvas').click()
+  await page.keyboard.press('End')
+  await page.keyboard.press('ArrowLeft')
+  const help = frame.locator('div[style*="rotateZ(90deg)"]')
+  await expect(help).toHaveCount(1)
+  // the engine writes the cell's result again while it is being edited
+  await frame.locator('body').evaluate(async () => {
+    const formula = (
+      window as unknown as { __gladofficeDebug: { univerAPI: Api } }
+    ).__gladofficeDebug.univerAPI.getFormula()
+    const ended = formula.onCalculationEnd()
+    formula.executeCalculation()
+    await ended
+    // the help popups follow their editor's selection 50 ms late
+    await new Promise((done) => setTimeout(done, 200))
+  })
+  await expect(help).toHaveCount(1)
+  await page.keyboard.type('+3')
+  await page.keyboard.press('Enter')
+  await expect
+    .poll(() =>
+      frame.locator('body').evaluate(() => {
+        const cell = (
+          window as unknown as { __gladofficeDebug: { univerAPI: Api } }
+        ).__gladofficeDebug.univerAPI
+          .getActiveWorkbook()
+          .getActiveSheet()
+          .getRange('A1')
+        return { formula: cell.getFormula(), value: cell.getValue() }
+      }),
+    )
+    .toEqual({ formula: '=SUM(1,2+3)', value: 6 })
+})
+
 test('an existing formula opens help from the formula bar after language changes', async ({
   page,
 }) => {

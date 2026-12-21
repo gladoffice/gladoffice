@@ -2371,6 +2371,17 @@ saves its drawing and undoes`.
   before the first render. Acceptance: `text typed as the note popup focuses is kept`
   (`sheets-note-popup.test.ts`), `Sheets Shift+F2 opens the note editor on the active cell`
   (E2E, `sheets-keys.nightly.spec.ts`).
+- **Formula bar focus.** While a cell is edited, a new result the engine writes to that
+  cell (a recalculation the app or the user starts) leaves the edit alone: the caret stays
+  where it is, the typed text stays, and only the editor in use shows function help.
+  Univer refreshed the hidden cell editor from the cell on every write to it, also during an
+  edit: it reset the editor's text, put the caret at its start and took the focus there, so
+  the next keys landed before the `=`, and the cell editor's function help opened beside the
+  formula bar's (CI, 2026-12-20). `patches/@univerjs%2Fsheets-ui@0.25.1.patch` skips that
+  refresh while the editor is open, as Univer already does for its own zoom and clear-format
+  refreshes. Acceptance (E2E, `sheets-formulas.spec.ts`):
+  `a recalculation keeps the caret and the help of a formula edited in the formula bar`,
+  `an existing formula opens help from the formula bar after language changes`.
 - **Language and theme.** The chrome reads the language from its store; the island
   runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
   dictionaries. Colours come from the tokens, so the theme switch needs no code.
