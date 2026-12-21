@@ -6,7 +6,8 @@ import { writeFile } from 'node:fs/promises'
 import { inflateSync } from 'node:zlib'
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { gifDelays, timedGif } from '../../packages/image-editor/tests/gif-fixture'
-import { editor, fallbackFileApis, fileMenuItem, openFile, pickMenu } from './helpers'
+import { editor, fallbackFileApis, fileMenuItem, menuEntries, openFile, pickMenu } from './helpers'
+import { browserWritesWebp } from './helpers/webp'
 
 test.setTimeout(120_000)
 
@@ -158,17 +159,26 @@ test('lossless WebP decodes to the same pixels and a Deflate TIFF opens again', 
   page,
 }, testInfo) => {
   await openGradient(page, testInfo)
-  const webp = await saveWith(page, testInfo, 'gradient.webp', 'webp', async (card) => {
-    await card.locator('[data-pe-save-lossless]').check()
-    await expect(card.locator('[data-pe-quality-slider]')).toBeDisabled()
-  })
-  expect(webp.bytes.subarray(12, 16).toString('latin1')).toBe('VP8L')
-  const pixels = await decodeInPage(page, webp.bytes, 'image/webp')
-  const expected = Array.from({ length: W * H }, (_, i) => [
-    ...rgbAt(i % W, Math.floor(i / W)),
-    255,
-  ]).flat()
-  expect(pixels).toEqual(expected)
+  if (await browserWritesWebp(page)) {
+    const webp = await saveWith(page, testInfo, 'gradient.webp', 'webp', async (card) => {
+      await card.locator('[data-pe-save-lossless]').check()
+      await expect(card.locator('[data-pe-quality-slider]')).toBeDisabled()
+    })
+    expect(webp.bytes.subarray(12, 16).toString('latin1')).toBe('VP8L')
+    const pixels = await decodeInPage(page, webp.bytes, 'image/webp')
+    const expected = Array.from({ length: W * H }, (_, i) => [
+      ...rgbAt(i % W, Math.floor(i / W)),
+      255,
+    ]).flat()
+    expect(pixels).toEqual(expected)
+  } else {
+    // Safari: WebP is not offered at all (image-editor.md, Never a wrong label)
+    await fileMenuItem(page, /^Save As…/)
+    const chooser = page.locator('#save-format-dialog')
+    expect((await menuEntries(chooser)).map((entry) => entry.value)).not.toContain('webp')
+    await page.keyboard.press('Escape')
+    await expect(chooser).toHaveCount(0)
+  }
 
   const tiff = await saveWith(page, testInfo, 'gradient.tif', 'tiff', async (card) => {
     await card.locator('[data-pe-save-compression]').click()
