@@ -22,7 +22,7 @@ import { once } from 'node:events'
 import { createServer } from 'node:http'
 import { syncBuiltinESMExports } from 'node:module'
 import { homedir, tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import test, { afterEach, describe, mock } from 'node:test'
 import { copyFileUnshared, unshare, writeFileUnshared } from '../packs/unshared.mjs'
 import {
@@ -56,6 +56,10 @@ function temp() {
   dirs.push(dir)
   return dir
 }
+
+// by its name in its own folder: the GNU tar of Git for Windows reads `D:\…` as a remote host
+const tarOf = (flags, tar, ...names) =>
+  spawnSync('tar', [flags, basename(tar), ...names], { cwd: dirname(tar), encoding: 'utf8' })
 
 const IMG = 'packages/templates/assets/img/'
 const SRC = 'packages/templates/assets/src/'
@@ -130,7 +134,7 @@ describe('packing', () => {
     const release = temp()
     pack(root, lock, { outDir: release, tag: 'assets-1' })
     const tar = join(release, 'assets-1', 'img-1-01.tar')
-    assert.equal(spawnSync('tar', ['-tf', tar], { encoding: 'utf8' }).stdout.trim(), long)
+    assert.equal(tarOf('-tf', tar).stdout.trim(), long)
     const clone = tree({})
     assert.equal((await fetchPacks(clone, lock, { source: release, cacheDir: temp() })).files, 1)
     assert.equal(readFileSync(join(clone, long), 'utf8'), 'long')
@@ -145,13 +149,13 @@ describe('packing', () => {
     pack(root, b, { outDir: temp(), tag: 'assets-1' })
     assert.deepEqual(a.packs, b.packs)
     const tar = join(out, 'assets-1', 'img-1-01.tar')
-    const listed = spawnSync('tar', ['-tf', tar], { encoding: 'utf8' })
+    const listed = tarOf('-tf', tar)
     assert.deepEqual(listed.stdout.trim().split('\n'), [
       `${IMG}kiln.webp`,
       `${IMG}marsh.webp`,
       `${IMG}thumb/kiln.webp`,
     ])
-    const body = spawnSync('tar', ['-xOf', tar, `${IMG}marsh.webp`], { encoding: 'utf8' })
+    const body = tarOf('-xOf', tar, `${IMG}marsh.webp`)
     assert.equal(body.stdout, FILES[`${IMG}marsh.webp`])
   })
 

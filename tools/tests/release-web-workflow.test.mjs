@@ -223,6 +223,9 @@ test('the npm job publishes the attested CLI package after the deploy, with an O
 })
 
 test('the npm publish runs once per version under its channel, and latest moves only forward by semver', (t) => {
+  // the step runs on ubuntu-latest only; under Git Bash on Windows GNU tar reads `D:\…` as a
+  // remote host and the stub npm's PATH entry is not a POSIX list
+  if (process.platform === 'win32') return t.skip('the publish step runs on Linux only')
   if (spawnSync('bash', ['-c', 'tar --version && sed --version'], { stdio: 'ignore' }).status !== 0)
     return t.skip('no bash, GNU tar and sed here')
   const step = stepOf(npm, 'Publish to npm')
