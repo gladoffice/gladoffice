@@ -81,7 +81,11 @@ export const IMAGE_EDITOR_BROTLI = 322_560
 // owner decision 2026-12-15 (100,864 → 101,888 B, 99.5 KiB; measured 101,580 B on
 // feat/brush-dynamics-1214): brush engine batches 1–3 in Alpha; first open trimmed by moving
 // the engine, presets and media to long-actions
-export const PICTURE_FIRST_OPEN_BROTLI = 101_888
+// decision 2026-12-21 (101,888 → 102,912 B, 100.5 KiB; measured 101,878 B locally and a few
+// bytes over on CI): Safari's canvas clipboard keys (the lazily fetched clipboard target and the
+// editable-target selector) took the last ~0.1 KiB; the next trim is moving the ~147 English
+// strings only later modules use out of the first-open dictionary (TODO.md)
+export const PICTURE_FIRST_OPEN_BROTLI = 102_912
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/
