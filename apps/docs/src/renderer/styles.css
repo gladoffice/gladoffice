@@ -1773,6 +1773,13 @@ th.cell-rev-del {
   overflow: hidden;
 }
 
+/* Until the expander shows, the gallery keeps its place (gap + width): the expander
+   appears after the ribbon has folded its groups to fit, and a row that grew then
+   would scroll sideways with no fold to absorb it. */
+.style-gallery-wrap:not(:has(> .style-gallery-more)) > .style-gallery {
+  min-width: calc(3 * 74px + 2 * 4px + 4px + 17px);
+}
+
 .style-gallery-more {
   flex: 0 0 auto;
   width: 17px;
