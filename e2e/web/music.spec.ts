@@ -5,6 +5,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { PDFDocument } from 'pdf-lib'
 import { unzipSync } from 'fflate'
+import { mp3Gapless, mp3Trim } from '../../packages/audio-core/src/sniff'
 import { editor, fallbackFileApis, fileMenuItem, openFile } from './helpers'
 import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'
 
@@ -436,7 +437,13 @@ test('music editor opens the sample, plays, edits a note and exports wav and mp3
     [...mp3Bytes],
   )
   expect(decoded.channels).toBe(2)
-  expect(Math.abs(decoded.seconds - seconds)).toBeLessThan(0.001)
+  // WebKit's decoder on macOS keeps the encoder's delay and padding, which the file's LAME
+  // tag names; the app cuts them as it opens an MP3 (docs/spec/audio.md, Formats)
+  const gapless = mp3Gapless(mp3Bytes)
+  expect(gapless).toBeDefined()
+  const kept = mp3Trim(decoded.samples, gapless!)
+  const length = kept ? (kept[1] - kept[0]) / 44100 : decoded.seconds
+  expect(Math.abs(length - seconds)).toBeLessThan(0.001)
   // the same music as the WAV: a lossy copy, louder than silence and near the WAV's level
   expect(decoded.rms).toBeGreaterThan(0.01)
   expect(Math.abs(Math.log(decoded.rms / wavRms(bytes)))).toBeLessThan(Math.log(2))
