@@ -682,7 +682,9 @@ unordered BYMONTH keeps every occurrence`). A rule with another `BY` part (`BYSE
   `BYWEEKNO`, `BYYEARDAY`, `BYHOUR`…) shows its first occurrence only, its text still
   saying it repeats, never a wrong series (`a rule with BYSETPOS shows its first occurrence
 only`).
-- **Text**: UTF-8 (a byte-order mark dropped); a file that is not UTF-8 (vCard 2.1 from older
+- **Text**: UTF-8 (a byte-order mark dropped), also when its lines are folded by bytes, inside a
+  character (RFC 5545, 3.1; `a UTF-8 file folded inside a character reads whole`); a file that
+  is not UTF-8 either way (vCard 2.1 from older
   Outlook and phones writes the system code page) is read through the platform's legacy text
   reader, loaded only then (`a vCard in Windows-1252 keeps its accents`).
 - vcf: a list of contacts with a details pane.
