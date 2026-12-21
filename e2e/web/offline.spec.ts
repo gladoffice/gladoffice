@@ -9,10 +9,10 @@ import {
   editor,
   fallbackFileApis,
   dropFile,
+  goOffline,
   homeCardName,
   repoRoot,
   saveDownload,
-  webkitCannotEmulateOffline,
 } from './helpers'
 
 /**
@@ -85,9 +85,7 @@ async function prefetchedThenOffline(
   }, kind)
   await fetchedAll(page, completed, required)
   await expect(page.locator('iframe')).toHaveCount(0)
-  if (webkitCannotEmulateOffline(browserName)) return undefined
-  await context.setOffline(true)
-  return required
+  return (await goOffline(page, context, browserName)) ? required : undefined
 }
 
 test('loaded shell and editor reopen offline; service worker stores only build assets', async ({
@@ -164,8 +162,7 @@ test('loaded shell and editor reopen offline; service worker stores only build a
   ).toBe(true)
   expect(cached.some((url) => url.endsWith('offline.md'))).toBe(false)
   await page.getByRole('button', { name: 'GladOffice home' }).click()
-  if (webkitCannotEmulateOffline(browserName)) return
-  await context.setOffline(true)
+  if (!(await goOffline(page, context, browserName))) return
   await page.reload()
   if (browserName === 'chromium') {
     // Chromium's network emulation does not carry navigator.onLine into a
@@ -232,8 +229,7 @@ test('an editor prefetched by the installed app can be opened for the first time
   })
   expect(bootstrapCached).toBe(true)
   await expect(page.locator('iframe')).toHaveCount(0)
-  if (webkitCannotEmulateOffline(browserName)) return
-  await context.setOffline(true)
+  if (!(await goOffline(page, context, browserName))) return
   await page.locator('.create-card.docs').click()
   const offline = await editor(page, 'docs')
   const text = offline.locator('.tiptap').first()
@@ -324,8 +320,7 @@ test("Audio opened once online shows a WAV's labels and saves it as FLAC, MP3 an
     )
     .toBe(true)
   await closeActive(page)
-  if (webkitCannotEmulateOffline(browserName)) return
-  await context.setOffline(true)
+  if (!(await goOffline(page, context, browserName))) return
   const rate = 44100
   const tone = Float32Array.from(
     { length: rate },

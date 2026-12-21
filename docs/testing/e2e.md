@@ -240,7 +240,12 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   request the service worker passes on still succeeds, while `navigator.onLine` says false
   (2026-12-12, Playwright 1.62; Chromium and WebKit fail it as a browser offline does). A
   spec that needs such a request to fail offline blocks service workers in Firefox
-  (`test.use({ serviceWorkers })` by `browserName`, as `tts-download.spec.ts`).
+  (`test.use({ serviceWorkers })` by `browserName`, as `tts-download.spec.ts`). A spec that
+  checks the service worker's offline copy cannot do that, so it goes offline through
+  `goOffline` (`e2e/web/helpers.ts`), with the service worker in control: it probes a build
+  file the service worker does not hold, and where that still loads in Firefox the spec stops
+  after its online half with a `limitation` annotation instead of passing without the offline
+  copy (in Chromium the probe loading fails the test).
 - `page.route` sees no request of a page the app's service worker controls in Playwright's
   WebKit: a mocked AI provider request went to the real provider (2026-12-14). Every spec
   that mocks the provider has `test.use({ serviceWorkers: 'block' })`, which

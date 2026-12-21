@@ -10,7 +10,7 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
-import { dropFile, fallbackFileApis, repoRoot } from './helpers'
+import { dropFile, fallbackFileApis, goOffline, repoRoot } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
@@ -151,7 +151,7 @@ test('a GladOffice font loads from the font site', async ({ page }) => {
 test('a font used once draws again offline', async ({ page, context, browserName }) => {
   test.skip(
     browserName === 'webkit',
-    'Offline navigation is not emulable in Playwright WebKit (see offline.spec.ts).',
+    'Offline navigation is not emulable in Playwright WebKit (webkitCannotEmulateOffline).',
   )
   await page.goto('/')
   await serviceWorkerInControl(page)
@@ -169,7 +169,7 @@ test('a font used once draws again offline', async ({ page, context, browserName
       }, site!),
     )
     .toBe(true)
-  await context.setOffline(true)
+  if (!(await goOffline(page, context, browserName))) return
   await page.goto('/')
   if (browserName === 'chromium') {
     await context.setOffline(false)
