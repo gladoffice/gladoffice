@@ -74,8 +74,15 @@ can:
   `GLADOFFICE_NATIVE_ADDON` naming it, writes its notices and packs its platform package
   (`packages/cli/scripts/native-packages.mjs`; artifact `gladoffice-cli-linux-x64`, 7 days),
   so the native path cannot rot. Beside the other jobs; the addon's targets are cached per
-  `Cargo.lock`, so a push recompiles only GladOffice's crates (the release build itself took
-  about 3 minutes from nothing on a 20-thread machine).
+  `Cargo.lock`, so a push recompiles only GladOffice's crates. Measured 2026-12-21 at `-j 4`
+  (four of a 20-thread i7-12700H's threads, load 2–3): the release build 2 min 47 s from
+  nothing, 23 s with the dependencies built (the full LTO's single link is small: the addon
+  is 3.5 MB); a thin-LTO, 16-unit profile saved only 10 s and 3 s, so the push tier builds
+  the release profile it ships. The native tests took 2 min 44 s (AVIF 88 s, Trace image
+  37 s, MP3 2 s, the rest the CLI's build). Estimated on GitHub's 4-vCPU runner, about 1.5×
+  slower a thread: 10–12 minutes with the cache (setup 3–4, build 1, tests 4–5, notices
+  and pack 1), 15–17 without, well inside the `test` shards' time, so it adds nothing to the
+  push tier's wall time.
 - `ci.yml` › `test` ×4: `test:all` (every workspace, cutout and the web unit tests) split into
   four shards by `node tools/ci/test-shard.mjs <i>/4`, which reads test:all's commands from
   the root `package.json` and spreads them by their measured durations. A command that prints
