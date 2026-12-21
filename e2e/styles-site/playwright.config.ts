@@ -27,7 +27,17 @@ export default defineConfig({
         launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH },
       },
     },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        // the style pages are served with COOP and no COEP, a first navigation Playwright's
+        // Firefox loses (docs/testing/e2e.md, Firefox under Playwright; help.config.ts)
+        launchOptions: {
+          firefoxUserPrefs: { 'browser.tabs.remote.useCrossOriginOpenerPolicy': false },
+        },
+      },
+    },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: process.env.GLADOFFICE_STYLES_TEST_URL
