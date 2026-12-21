@@ -198,6 +198,10 @@
           aria-label={label}
           oninput={typed}
           onchange={committed}
+          onblur={(event) => {
+            // WebKit fires no change for a typed value the field rewrote live (`2,5` as 2.5)
+            if (before !== undefined) committed(event)
+          }}
           onkeydown={fieldKey}
           onpointerdown={show}
           {...fieldAttrs}

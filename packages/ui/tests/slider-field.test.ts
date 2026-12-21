@@ -91,6 +91,17 @@ it('the slider field clamps on Enter and steps with the arrow keys', () => {
   expect(px.onchange).toHaveBeenLastCalledWith(16)
 })
 
+it('leaving the field reports a typed value once, also without a change event (WebKit)', () => {
+  const { field, onchange } = render({ step: 0.5 })
+  type(field, '2,5')
+  field.dispatchEvent(new FocusEvent('blur'))
+  expect(onchange.mock.calls).toEqual([[2.5]])
+  type(field, '3')
+  commit(field)
+  field.dispatchEvent(new FocusEvent('blur'))
+  expect(onchange.mock.calls).toEqual([[2.5], [3]])
+})
+
 it('the slider shows while the focus is in the field and Escape hides it', () => {
   const escapes = vi.fn()
   const outer = (event: KeyboardEvent) => event.key === 'Escape' && escapes()

@@ -5405,7 +5405,9 @@ shell library's insert address` (`apps/svg/src/components/MenuBar/MenuBar.svelte
   of the Tab order: a press on it shows the slider and focuses the number (on touch it takes
   no focus, so no on-screen keyboard rises; a press outside hides it), and a press while the
   slider shows hides it. The value follows the slider live (`oninput`), and `onchange` comes
-  once when a drag ends, so an undoable value is one step a drag. Props: value (bindable),
+  once when a drag ends, so an undoable value is one step a drag; a typed value reports it
+  once too, when the field is left (`leaving the field reports a typed value once, also
+without a change event (WebKit)`). Props: value (bindable),
   min, max, step, unit, label (shown, or only the accessible name with `hideLabel`),
   oninput, onchange, disabled and data attributes for the field and the slider. The image
   editor uses it for every slider it has (image-editor.md, Look). Acceptance
