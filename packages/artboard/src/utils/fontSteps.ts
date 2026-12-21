@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { typedNumber } from '@gladoffice/i18n/digits'
 import { FONT_SIZES, stepFontSizePt } from '@gladoffice/pptx-ops/font-size'
 import { parseUnitValue, unitOf } from '@gladoffice/ui/units'
 
@@ -48,7 +49,7 @@ export function parseTextLength(text: string, deck: boolean): number | null {
   return parseUnitValue(text, textUnit(deck))
 }
 
-const unitWord = (text: string): string => /^\s*[+-]?[\d.,]+\s*(.*?)\s*$/.exec(text)?.[1] ?? ''
+const unitWord = (text: string): string => typedNumber(text)?.rest ?? ''
 
 /**
  * A typed X, Y, W or H as page px, or null. A bare number or px is a page px; other lengths

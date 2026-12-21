@@ -104,7 +104,7 @@ describe('sheets: the row height field shows its unit', () => {
     const { dialog, input } = await open('col')
     expect(unitOf(input)).toBeNull()
     expect(dialog.textContent).toContain('Column width (characters)')
-    typeAndEnter(input, '12.5')
+    typeAndEnter(input, '１２．５')
     expect(mounted!.commands).toEqual(['col-width:12.5'])
   })
 })

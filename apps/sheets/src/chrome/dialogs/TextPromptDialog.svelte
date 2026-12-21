@@ -55,9 +55,7 @@
   // A row height is in points (a typed unit converts; shell.md, Units inside number fields);
   // a column width is in characters, which has no unit symbol.
   const unit: Unit | '' = $derived(dialog.kind === 'axis-size' && dialog.axis === 'row' ? 'pt' : '')
-  const typed = $derived(
-    unit ? parseUnitValue(value, unit) : Number(value.trim().replace(',', '.')),
-  )
+  const typed = $derived(parseUnitValue(value, unit))
   const size = $derived(typed === null ? NaN : Number(formatUnitValue(typed)))
   // Excel's limits: 409.5 points per row, 255 characters per column.
   const valid = $derived(

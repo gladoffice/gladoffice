@@ -5,6 +5,7 @@
  * typing a value with a unit (also a localized word, such as the Chinese for point) converts it to the
  * field's unit.
  */
+import { typedNumber } from '@gladoffice/i18n/digits'
 
 /** A field's unit, as shown inside it. */
 export type Unit =
@@ -113,9 +114,10 @@ const WORDS: Record<string, Unit> = {
   x: '×',
 }
 
-/** The unit a typed word stands for, or null. */
+/** The unit a typed word stands for (in full-width letters too), or null. */
 export function unitOf(word: string): Unit | null {
-  return WORDS[word.trim().toLowerCase()] ?? null
+  const typed = word.trim().toLowerCase()
+  return WORDS[typed] ?? WORDS[typed.normalize('NFKC')] ?? null
 }
 
 /** `value` in `from` as `to`, or null when the two do not convert (em to pt). */
@@ -135,12 +137,11 @@ export function convertUnit(value: number, from: Unit, to: Unit): number | null 
  * not convert. A field with no unit (`''`) takes a bare number only.
  */
 export function parseUnitValue(text: string, unit: Unit | ''): number | null {
-  const m = /^\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*(.*?)\s*$/.exec(text)
-  if (!m) return null
-  const value = Number(m[1]!.replace(',', '.'))
-  if (!Number.isFinite(value)) return null
-  if (m[2] === '') return value
-  const from = unitOf(m[2]!)
+  const typed = typedNumber(text)
+  if (!typed) return null
+  const { value, rest } = typed
+  if (rest === '') return value
+  const from = unitOf(rest)
   if (!from || !unit) return null
   const converted = convertUnit(value, from, unit)
   return converted === null ? null : Number(converted.toFixed(6))

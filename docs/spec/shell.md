@@ -4356,7 +4356,13 @@ the Inter Latin slice, once, before their CSS`.
   domain unit: Docs, Sheets, Slides (the deck) and PDF use pt; Design, Website & App, Video,
   SVG Vector and Image use px. Slides stores px and shows font sizes and paragraph spacing in
   pt (px / 2, `packages/artboard/src/utils/fontSteps.ts`).
-  Docs' length fields follow its measurement-unit preference. One helper parses, converts
+  Docs' length fields follow its measurement-unit preference. A typed number may be in ASCII,
+  full-width, Arabic-Indic, Persian, Devanagari or Thai digits, with a point, a comma, their
+  full-width forms or the Arabic decimal mark (U+066B) before the decimals; one reader
+  (`typedNumber`, `@gladoffice/i18n/digits`) serves the unit parser, the status bar's zoom and
+  the page and preview-size fields, and typed dates share its digits. Acceptance:
+  `full-width, Arabic-Indic and Persian digits and decimal marks read as numbers`
+  (`packages/ui/tests/units.test.ts`). One helper parses, converts
   and formats (`@gladoffice/ui/units`), and one box draws the unit (`UnitBox.svelte`; the
   number field with a unit, `UnitField.svelte`; `SliderField` and `EditableMenuSelect` use the
   box). The arrows step a field with a unit: ArrowUp and ArrowDown add or take one step and

@@ -39,6 +39,8 @@ it('the size fields apply a typed width and height, clamped', async () => {
   expect(preview.width).toBe(1186)
   await type(field('Preview height'), '700', 'blur')
   expect(preview.height).toBe(700)
+  await type(field('Preview height'), '８００', 'Enter')
+  expect(preview.height).toBe(800)
   await type(field('Preview width'), '50', 'Enter')
   expect(preview.width).toBe(MIN_PREVIEW)
   expect(field('Preview width').value).toBe(String(MIN_PREVIEW))

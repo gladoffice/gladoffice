@@ -16,6 +16,7 @@
 
 <script lang="ts">
   import { tick, type Snippet } from 'svelte'
+  import { typedNumber } from '@gladoffice/i18n/digits'
   import { positionToZoom, zoomToPosition } from '../zoom-slider'
 
   /** the shortcuts of the fits, in ⌘ notation (`platformShortcuts` shows them) */
@@ -162,10 +163,9 @@
    *  restores. Not the shared unit parser: this group is in most first opens. */
   function applyPercent() {
     if (typed === null) return
-    const m = /^\s*([+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+))\s*[%％]?\s*$/.exec(typed)
-    const n = m ? Number(m[1]!.replace(',', '.')) : NaN
+    const n = typedNumber(typed)
     typed = null
-    if (Number.isFinite(n) && n !== percent) onZoomTo(n / 100)
+    if (n && /^[%％]?$/.test(n.rest) && n.value !== percent) onZoomTo(n.value / 100)
   }
   const uid = $props.id()
 

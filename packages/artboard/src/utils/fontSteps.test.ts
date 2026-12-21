@@ -63,6 +63,7 @@ describe('font steps', () => {
     expect(parseTextLength('18', true)).toBe(18)
     expect(parseTextLength('24px', true)).toBe(12)
     expect(parseTextLength('24 像素', true)).toBe(12)
+    expect(parseTextLength('２４ｐｘ', true)).toBe(12)
     expect(parseTextLength('12pt', true)).toBe(12)
     expect(parseTextLength('1in', true)).toBe(72)
     // a design's field is in px: 12pt converts by CSS (96 px, 72 pt to the inch)

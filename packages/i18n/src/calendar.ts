@@ -4,6 +4,7 @@
 // (docs/spec/shell.md, Dates are a shared field; the Calendar viewer's month view). An ISO
 // date is `YYYY-MM-DD`, a calendar day: the ISO helpers count in UTC, so no time zone's
 // skipped or doubled day and no year below 100 (which `new Date(y, …)` reads as 19yy) moves it.
+import { asciiDigits } from './digits'
 
 /** The language's first day of the week: 1 Monday … 7 Sunday (Intl week info; Monday if unknown). */
 export function firstWeekday(lang: string): number {
@@ -141,7 +142,7 @@ export function parseDate(text: string, lang: string): string | null {
     return date ? utcIso(date) : null
   }
   // digits in another script (Arabic-Indic, Devanagari, Thai…) read as their values
-  const digits = trimmed.replace(/\p{Nd}/gu, digitValue)
+  const digits = asciiDigits(trimmed)
   const order = numeric(lang)
     .formatToParts(utc(2026, 11, 5))
     .map((part) => part.type)
@@ -171,15 +172,6 @@ export function parseDate(text: string, lang: string): string | null {
   if (value.year.length <= 2) year += 2000
   const date = realDay(year, Number(value.month), Number(value.day))
   return date ? utcIso(date) : null
-}
-
-/** The zeros of the digit sets the interface languages may write dates in. */
-const ZEROS = [0x30, 0x660, 0x6f0, 0x966, 0xe50, 0xff10]
-
-function digitValue(c: string): string {
-  const code = c.codePointAt(0)!
-  const zero = ZEROS.find((z) => code >= z && code <= z + 9)
-  return zero === undefined ? c : String(code - zero)
 }
 
 /** The ISO date `days` later (or earlier). */

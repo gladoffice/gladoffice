@@ -5,6 +5,7 @@
    * on a phone window, where the top bar has no room and the page's width handle stays
    */
   import { Laptop, Maximize2, Monitor, Smartphone, Tablet } from 'lucide'
+  import { typedNumber } from '@gladoffice/i18n/digits'
   import { t } from '../../i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { preview, type Preset } from './preview.svelte'
@@ -38,11 +39,11 @@
   /** a typed size applies, clamped (preview.set, setHeight); no number restores */
   function apply(axis: 'width' | 'height') {
     if (typed?.axis !== axis) return
-    const n = Number.parseFloat(typed.text)
+    const n = typedNumber(typed.text)
     typed = null
-    if (!Number.isFinite(n)) return
-    if (axis === 'width') preview.set(n)
-    else preview.setHeight(n)
+    if (!n) return
+    if (axis === 'width') preview.set(n.value)
+    else preview.setHeight(n.value)
   }
   const keys = (axis: 'width' | 'height') => (e: KeyboardEvent) => {
     if (e.key === 'Enter') {

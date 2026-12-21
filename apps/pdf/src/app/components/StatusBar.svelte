@@ -2,6 +2,7 @@
 <script lang="ts">
   import { ChevronDown, ChevronUp, Columns2, Lock, Moon, ShieldCheck } from 'lucide';
   import { platformShortcuts, type Lang } from '@gladoffice/i18n';
+  import { typedNumber } from '@gladoffice/i18n/digits';
   import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte';
   import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte';
   import { isSigned } from '@/app/document/saveDocument';
@@ -43,8 +44,8 @@
   let shortcutsOpen = $state(false);
 
   function commitPage(explicit = false) {
-    const n = parseInt(pageInput, 10);
-    if (Number.isFinite(n) && n >= 1 && n <= pageCount) {
+    const n = Math.trunc(typedNumber(pageInput)?.value ?? 0);
+    if (n >= 1 && n <= pageCount) {
       // Leaving an unchanged field must not reset a scrolled page to its top.
       if (explicit || n - 1 !== currentPage) viewStore.getState().goToPage(n - 1);
     } else pageInput = String(currentPage + 1);

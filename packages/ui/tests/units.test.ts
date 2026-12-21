@@ -38,6 +38,17 @@ it('localized unit words convert', () => {
   expect(parseUnitValue('2 公分', 'cm')).toBe(2)
 })
 
+it('full-width, Arabic-Indic and Persian digits and decimal marks read as numbers', () => {
+  expect(parseUnitValue('１４', 'pt')).toBe(14)
+  expect(parseUnitValue('－１２．５', 'pt')).toBe(-12.5)
+  expect(parseUnitValue('２，５ｃｍ', 'mm')).toBeCloseTo(25)
+  expect(parseUnitValue('５０％', '%')).toBe(50)
+  expect(parseUnitValue('١٤٫٥', 'pt')).toBe(14.5)
+  expect(parseUnitValue('۱۴٫۵ px', 'px')).toBe(14.5)
+  expect(parseUnitValue('−3', '')).toBe(-3)
+  expect(parseUnitValue('１２磅', 'pt')).toBe(12)
+})
+
 it('a unit that cannot convert is refused', () => {
   expect(parseUnitValue('1em', 'pt')).toBeNull()
   expect(parseUnitValue('12pt', '%')).toBeNull()

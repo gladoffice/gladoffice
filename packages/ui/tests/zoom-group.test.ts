@@ -58,4 +58,7 @@ it('the zoom field keeps its % while editing and reads only a percentage', async
   ;({ field, onZoomTo } = await edit())
   enter(field, '75')
   expect(onZoomTo).toHaveBeenLastCalledWith(0.75)
+  ;({ field, onZoomTo } = await edit())
+  enter(field, '１５０％')
+  expect(onZoomTo).toHaveBeenLastCalledWith(1.5)
 })
