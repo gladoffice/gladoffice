@@ -139,11 +139,17 @@ runs:
         pactl set-default-sink silent
         pactl info | grep 'Default Sink: silent'
     # Firefox draws WebGL only through the system's GL (Mesa), unlike Chromium, which brings
-    # SwiftShader. GitHub's Linux image has no Mesa drivers (Playwright installs none), so
-    # every WebGL context failed (FEATURE_FAILURE_WEBGL_EXHAUSTED_DRIVERS) and no 3D model
-    # was drawn; with Mesa and no GPU, Firefox draws on llvmpipe (docs/testing/e2e.md,
-    # Firefox under Playwright).
+    # SwiftShader. Without a GPU, headless Firefox gets a GL context only through a display:
+    # with neither, as on GitHub's runners, every WebGL context failed
+    # (FEATURE_FAILURE_WEBGL_EXHAUSTED_DRIVERS) and no 3D model was drawn. A virtual display
+    # and Mesa's EGL let it draw on llvmpipe; nothing is shown (docs/testing/e2e.md, Firefox
+    # under Playwright).
     - name: Software GL for Firefox
       if: runner.os == 'Linux' && contains(inputs.browsers, 'firefox')
       shell: bash
-      run: sudo apt-get install -y --no-install-recommends libgl1-mesa-dri libegl1 libegl-mesa0
+      run: |
+        sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri libegl1 libegl-mesa0
+        Xvfb :99 -screen 0 1920x1080x24 -nolisten tcp > /dev/null 2>&1 &
+        for _ in $(seq 50); do [ -S /tmp/.X11-unix/X99 ] && break; sleep 0.1; done
+        [ -S /tmp/.X11-unix/X99 ]
+        echo "DISPLAY=:99" >> "$GITHUB_ENV"

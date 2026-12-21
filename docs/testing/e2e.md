@@ -225,14 +225,20 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   ([`ci.md`](ci.md), Full tier › Load-sensitive specs).
 - Firefox draws WebGL only through the system's GL (Mesa); Chromium brings its own
   SwiftShader. Without a GPU, headless Firefox needs `webgl.force-enabled` (set in
-  `playwright.config.ts`) and Mesa's drivers (`libgl1-mesa-dri`, `libegl-mesa0`), which
-  then draw on llvmpipe. GitHub's Linux image has no Mesa and Playwright's `--with-deps`
-  installs none, so the CI setup installs them (`.github/actions/web-setup`); without them
-  every WebGL context fails (`FEATURE_FAILURE_WEBGL_EXHAUSTED_DRIVERS`) and no 3D model is
-  drawn, in the app or in an exported page. To reproduce that here, hide the GPU and Mesa:
-  `bwrap --dev-bind / / --tmpfs /dev/dri --tmpfs /usr/share/glvnd/egl_vendor.d --tmpfs
-/usr/lib/x86_64-linux-gnu/dri --ro-bind /dev/null /usr/lib/x86_64-linux-gnu/libgallium-<version>.so bunx playwright test …`;
-  with only `--tmpfs /dev/dri`, Firefox draws on llvmpipe as on the runner after the setup.
+  `playwright.config.ts`), Mesa (`libgl1-mesa-dri`, `libegl-mesa0`) and a display: with no
+  render node and no `DISPLAY`, every WebGL context fails
+  (`FEATURE_FAILURE_WEBGL_EXHAUSTED_DRIVERS`) and no 3D model is drawn, in the app or in an
+  exported page. GitHub's runners have neither a GPU nor a display, so the CI setup
+  installs Mesa's EGL and starts Xvfb (`.github/actions/web-setup`); Firefox stays headless
+  and draws on llvmpipe. To reproduce the runner here, hide the GPU and the display:
+  `env -u DISPLAY -u WAYLAND_DISPLAY bwrap --dev-bind / / --tmpfs /dev/dri bunx playwright test …`;
+  with `DISPLAY` pointing at an Xvfb, it draws as on the runner after the setup.
+- Full screen resizes headless Firefox's window to its own screen, 1366 × 768 (its
+  `MOZ_HEADLESS_WIDTH` and `MOZ_HEADLESS_HEIGHT`), whatever the test's viewport, while
+  Playwright's screenshots keep the viewport's size and `screen` reports the viewport. The
+  Firefox project sets `full-screen-api.ignore-widgets`, so full screen fills the viewport, as
+  in headless Chromium; without it a page presented at 1440 × 900 was laid out at 1366 × 768
+  and measured wrong (`web-present.spec.ts`, model fly-through stops).
 - `context.setOffline(true)` does not reach a service worker's own requests in Playwright's
   Firefox (it marks the page's browsing context offline, and a service worker has none): a
   request the service worker passes on still succeeds, while `navigator.onLine` says false
