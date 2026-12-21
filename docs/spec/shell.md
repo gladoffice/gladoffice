@@ -2167,8 +2167,8 @@ search shrinks beside See all on a phone`.
     file too. Until then (or if the catalogue fails) the section keeps a reserved block of
     the strip's height, so nothing below it moves. The section's own box (its margin and
     at least the reserved height) comes from Home's stylesheet, not the strip's chunk: on
-    macOS WebKit the section once painted for a frame without the chunk's styles, 80 px
-    short, and the recent files jumped. Acceptance: `the Home music section keeps the
+    macOS WebKit the section once measured for a frame as if it had none of the chunk's
+    styles (no margin, 80 px short), and the recent files jumped. Acceptance: `the Home music section keeps the
 placeholder's box without its own styles` (`apps/web/tests/components/home-music.test.ts`)
     and `the template strip arrives without moving the recent files`.
   - **Items.** Each item is 208 px wide at every window width: a round Play button, the
