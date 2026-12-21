@@ -8,7 +8,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { createServer as createSecureServer, type ServerOptions } from 'node:https'
 import { existsSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { resolve, sep } from 'node:path'
 import type { Plugin } from 'vite'
 import { headersForPath, staticHeadersFile } from './static-headers'
 import { LOCAL_PORT_OFFSET, contentSite, writeContentSite, type ContentPage } from './usercontent'
@@ -99,7 +99,8 @@ export function usercontentSite(outDir: string, siteUrl: string): Plugin {
         listen(server.config.preview, port + LOCAL_PORT_OFFSET, (path, request) => {
           const file = resolve(outDir, `.${path}`)
           if (
-            !file.startsWith(outDir + '/') ||
+            // the system's separator: a `/` test refused every page on Windows
+            !file.startsWith(resolve(outDir) + sep) ||
             path.endsWith('_headers') ||
             !existsSync(file) ||
             !path.endsWith('.html')
