@@ -58,9 +58,12 @@ jobs:
         run: bun run build:web
       - name: Enforce browser-only graph and initial JS budget
         run: node tools/check-web-build.mjs
-      # the shards fetch no packs and build no WASM; the specs that run the real CLI build its
-      # bundle from the checkout, which needs the hosted-font lists and the generated WASM, and
-      # web-present.spec.ts inserts a library GLB read from the model library's files
+      # the shards fetch no packs and build no WASM: the files their specs read from disk come
+      # with the build. The push build's (web.yml, Keep the build for the shards, which says
+      # what reads each), and for the specs that set push leaves out: the template picture the
+      # image editor specs open and the style thumbnails template-site.spec.ts lists (not the
+      # 7 GB picture pack: the served copies are in dist/), and the geo pack, without which
+      # video-map.spec.ts skips
       - name: Keep the build for the other jobs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -70,9 +73,16 @@ jobs:
             dist-usercontent
             apps/sheets/fixtures/generated
             packages/fonts/hosted/**/*.json
+            packages/fonts/hosted/pressstart2p
+            packages/fonts/hosted/notosanssc
+            packages/fonts/hosted/inter
             packages/xlsx-wasm/generated
             packages/trace-wasm/generated
             packages/model-library/files
+            apps/svg/library/index.json
+            packages/templates/assets/img/g31243-jar.webp
+            packages/templates/assets/img/thumb
+            packages/geo/files
           include-hidden-files: true
           # mostly WebP, WOFF2 and minified code
           compression-level: 1
@@ -320,10 +330,12 @@ jobs:
             waits: http://127.0.0.1:4175/ http://127.0.0.1:4177/ http://127.0.0.1:4178/ http://127.0.0.1:4188/
             test-env: GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_TEST_IMAGES_URL=http://127.0.0.1:4177/,http://127.0.0.1:4178/,http://127.0.0.1:4188/
             specs: e2e/web/template-site.spec.ts
+          # one font site per site the family slugs use (font0 up to NEW_FONT_SITE in
+          # packages/fonts/src/sites.mjs): a build that lists fewer fails
           - mode: font-site
-            build-env: GLADOFFICE_FONTS_URL=http://127.0.0.1:4176/
-            servers: node tools/serve-static.mjs dist-font 4176
-            waits: http://127.0.0.1:4176/
+            build-env: GLADOFFICE_FONTS_URL=http://127.0.0.1:4176/,http://127.0.0.1:4186/
+            servers: node tools/serve-static.mjs dist-font 4176 & node tools/serve-static.mjs dist-font1 4186
+            waits: http://127.0.0.1:4176/ http://127.0.0.1:4186/
             test-env: GLADOFFICE_TEST_FONTS_URL=http://127.0.0.1:4176/
             specs: e2e/web/font-site.spec.ts
     steps:
@@ -604,17 +616,37 @@ jobs:
   # (file kinds, top bar, tokens, strings); Lighthouse on their pages in full and sites
   sites:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # the renders alone took 102 minutes from nothing (release-web.yml, 2026-12-19); with the
+    # cache below they are redone only for templates that changed
+    timeout-minutes: 180
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup with the hosted fonts and three browser engines
+      # every pack, as the deploy has: the renders inline the template pictures from disk (a
+      # missing one renders as nothing, and the cache would keep that render), and the
+      # --local-assets builds serve the pictures from the repository
+      - name: Setup with every pack and three browser engines
         uses: ./.github/actions/web-setup
         with:
-          packs: fonts
+          packs: all
           browsers: chromium firefox webkit
+      # the deploy's cache (release-web.yml): the renders hold placeholders for the picture
+      # and font sites, so every build of the site shares them
+      - name: Style site renders cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/styles-site/.cache
+          key: styles-renders-${{ github.run_id }}
+          restore-keys: styles-renders-
       - name: Build the style site
         run: bun run build:styles-site
+      # kept even when a later step fails, so the next run renders only what changed
+      - name: Keep the style site renders
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/styles-site/.cache
+          key: styles-renders-${{ github.run_id }}
       # the built-site tests skip without a build; here they must run (docs/testing/ci.md)
       - name: Built style site tests
         env:

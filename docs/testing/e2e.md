@@ -21,11 +21,14 @@ to run a tier locally, is in [`ci.md`](ci.md).
   ```
 
 - The font-site mode (`docs/spec/architecture.md` → Fonts site) works the same way,
-  with its own server on port 4176:
+  with one server per font site the family slugs use (site 0 up to `NEW_FONT_SITE` in
+  `packages/fonts/src/sites.mjs`; two now, on ports 4176 and 4186; a build that lists fewer
+  fails):
 
   ```bash
-  GLADOFFICE_FONTS_URL=http://127.0.0.1:4176/ bun run build:web
+  GLADOFFICE_FONTS_URL=http://127.0.0.1:4176/,http://127.0.0.1:4186/ bun run build:web
   node tools/serve-static.mjs dist-font 4176 &
+  node tools/serve-static.mjs dist-font1 4186 &
   GLADOFFICE_TEST_FONTS_URL=http://127.0.0.1:4176/ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
     bunx playwright test -c e2e/web/playwright.config.ts e2e/web/font-site.spec.ts
   ```

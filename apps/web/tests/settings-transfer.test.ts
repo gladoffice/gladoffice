@@ -91,12 +91,15 @@ function host(options: { desktop?: boolean } = {}) {
 const NOT_STORAGE = new Set(['gladoffice-key-held-by-the-shell'])
 
 const MIGRATION_SOURCE = 'apps/web/src/settings/stored-keys.ts'
+// globSync gives `\` on Windows; the names and patterns here use `/`
 const sourceFiles = (pattern: string) =>
-  globSync(pattern, { cwd: repo }).filter(
-    (file) =>
-      file !== MIGRATION_SOURCE &&
-      !/\.test\.|\/tests?\/|\/vendor\/|node_modules|\.d\.ts$/.test(file),
-  )
+  globSync(pattern, { cwd: repo })
+    .map((file) => file.replaceAll('\\', '/'))
+    .filter(
+      (file) =>
+        file !== MIGRATION_SOURCE &&
+        !/\.test\.|\/tests?\/|\/vendor\/|node_modules|\.d\.ts$/.test(file),
+    )
 
 /** every key a storage call or a key constant names in the app's sources */
 function storedKeys(): string[] {

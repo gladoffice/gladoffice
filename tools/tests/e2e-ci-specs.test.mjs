@@ -17,6 +17,7 @@ import {
   ignoredSpecs,
 } from '../../e2e/web/ci-specs.ts'
 import { MAX_QUARANTINED, QUARANTINED, quarantineGrep } from '../../e2e/web/quarantine.ts'
+import { NEW_FONT_SITE } from '../../packages/fonts/src/sites.mjs'
 import { NEW_PICTURE_SITE } from '../../packages/templates/scripts/picture-sites.mjs'
 
 const repo = new URL('../../', import.meta.url)
@@ -391,6 +392,57 @@ test('the picture-site mode serves every picture site up to the one new pictures
       new RegExp(`serve-static\\.mjs dist-img${n || ''} \\d`),
       `dist-img${n || ''}`,
     )
+})
+
+test('the font-site mode serves every font site up to the one new families go to', () => {
+  const mode = suite().split('- mode: font-site')[1]?.split('\n    steps:')[0] ?? ''
+  const sites = NEW_FONT_SITE + 1
+  const urls = /GLADOFFICE_FONTS_URL=(\S+)/.exec(mode)?.[1].split(',') ?? []
+  assert.equal(urls.length, sites)
+  for (let n = 0; n < sites; n++) {
+    const port = new URL(urls[n]).port
+    assert.match(mode, new RegExp(`serve-static\\.mjs dist-font${n || ''} ${port}\\b`), `font${n}`)
+    assert.match(mode, new RegExp(`waits: [^\\n]*${urls[n].replaceAll('.', '\\.')}`), `font${n}`)
+  }
+})
+
+/** the paths a workflow's upload of `artifact` lists */
+const uploadPaths = (name, artifact) =>
+  (workflow(name).split(`name: ${artifact}\n          path: |`)[1] ?? '')
+    .split('include-hidden-files')[0]
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+test("the full build carries every file the shards' specs read from disk: the push build's, and the template pictures the picture specs open", () => {
+  const full = uploadPaths('release-suite.yml', 'web-dist-full')
+  for (const path of uploadPaths('web.yml', 'web-dist')) assert.ok(full.includes(path), path)
+  // the shards fetch no packs: the files the NEEDS_PICTURES specs read beside the build, not
+  // the 7 GB pack (the build's own copy is in dist/)
+  for (const spec of NEEDS_PICTURES) {
+    const text = readFileSync(new URL(`e2e/web/${spec}`, repo), 'utf8')
+    for (const [path] of text.matchAll(/packages\/templates\/assets\/img\/[\w./-]+/g))
+      assert.ok(full.includes(path), `${spec}: ${path}`)
+  }
+  // template-site.spec.ts lists the style pictures' thumbnails
+  assert.ok(full.includes('packages/templates/assets/img/thumb'))
+  // video-map.spec.ts skips without the geo pack, which the full build ships
+  assert.ok(full.includes('packages/geo/files'))
+})
+
+test("the sites job keeps the style site's renders between runs, as the deploy does", () => {
+  const sites = job(suite(), 'sites')
+  assert.match(
+    sites,
+    /uses: actions\/cache\/restore@[^\n]*\n\s+with:\n\s+path: apps\/styles-site\/\.cache\n\s+key: styles-renders-\$\{\{ github\.run_id \}\}\n\s+restore-keys: styles-renders-/,
+  )
+  // saved even when a later step fails, so the next run renders only what changed
+  assert.match(
+    sites,
+    /if: \$\{\{ !cancelled\(\) \}\}\n\s+uses: actions\/cache\/save@[^\n]*\n\s+with:\n\s+path: apps\/styles-site\/\.cache/,
+  )
+  assert.ok(sites.indexOf('actions/cache/save') > sites.indexOf('build:styles-site'))
+  assert.ok(sites.indexOf('actions/cache/save') < sites.indexOf('Style site round trips'))
 })
 
 test('every shared web build carries the content site and the CLI build inputs, and a server the tests wait for fails the step when it never answers', () => {

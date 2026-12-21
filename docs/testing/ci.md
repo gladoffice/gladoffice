@@ -228,7 +228,12 @@ record new visual-diff baselines after an intended change:
 
 - `build`: one build with every pack and `check-web-build`, shared as `web-dist-full` by the
   E2E shards, the render harness, the visual diff, the UI sweep, Lighthouse and the
-  accessibility scan.
+  accessibility scan. The shards fetch no packs, so it carries every folder of the push
+  tier's `web-dist` and the pack files the specs that set `push` leaves out read from disk:
+  the template picture the image editor specs open, the style thumbnails
+  `template-site.spec.ts` lists and the geo pack (`video-map.spec.ts` skips without it);
+  not the 7 GB picture pack, whose served copies are in `dist/`
+  (`tools/tests/e2e-ci-specs.test.mjs` checks the list).
 - `linux`: the `full` set (everything but the server and baseline specs) on Chromium,
   Firefox and WebKit, eight shards each; `other-os`: the same three browsers on macOS
   and Windows against the Linux build; `report`: one HTML report per system. The `full`
@@ -236,8 +241,9 @@ record new visual-diff baselines after an intended change:
 - `load-sensitive`: after `linux` and `other-os` (even when a shard failed), each
   `LOAD_SENSITIVE` spec alone with `--workers=1`, one job per system and browser (nine), so
   nothing else shares its machine; its report is `playwright-report-load-sensitive-<system>-<browser>`.
-- `site-modes`: the template-site, picture-site (img0, img1 and img2) and font-site modes,
-  each with its own build and servers (`docs/testing/e2e.md`).
+- `site-modes`: the template-site, picture-site (img0, img1 and img2) and font-site (font0
+  and font1) modes, each with its own build and servers (`docs/testing/e2e.md`); a build
+  that lists fewer sites than the pictures' or families' names use fails.
 - `render-harness`: `flow-export`, `video-glyphs`, `video-look` and `video-strokes` with the
   artboard render harness on 4400, on three browsers.
 - `visual-diff`: `e2e/web/visual-diff.spec.ts` against the baselines of the last green run,
@@ -269,7 +275,9 @@ record new visual-diff baselines after an intended change:
   with `GLADOFFICE_A11Y_REPORT`; the artifact `a11y` holds its findings. A commit without
   that script (it lands from `feat/a11y-app`) passes the job with the warning
   `This commit has no check:a11y script yet: the axe-core scan was skipped`.
-- `sites`: the style site (`build:styles-site`), then its built-site tests
+- `sites`: with every pack, the style site (`build:styles-site`; its renders are kept in the
+  deploy's Actions cache, `styles-renders-<run id>`, saved even when a later step fails, as 20,376 renders
+  from nothing take about 100 minutes), then its built-site tests
   (`apps/styles-site/tests/build.test.ts` with `GLADOFFICE_STYLES_SITE_BUILT=1`, which
   fails when no full build is there; a plain run without a build skips them), the Help site
   (`build-help.mjs --local-assets`, `GLADOFFICE_HELP_ALLOW_MISSING=1`) and the developer docs

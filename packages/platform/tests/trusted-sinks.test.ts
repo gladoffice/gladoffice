@@ -69,7 +69,13 @@ function ownFiles(words: RegExp | string[]): string[] {
 const code = (source: string) =>
   source.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')).replace(/^\s*\/\/.*$/gm, '')
 
-it('every HTML sink in our code goes through the svelte-html policy', () => {
+/**
+ * For the tests that grep the repository: the first git grep of a fresh checkout took 15 s on
+ * GitHub's macOS runner (2026-12-21), over vitest's 5 s default
+ */
+const SCAN = { timeout: 60_000 }
+
+it('every HTML sink in our code goes through the svelte-html policy', SCAN, () => {
   const bare: string[] = []
   for (const file of ownFiles(SINK_WORDS)) {
     const source = code(readFileSync(resolve(root, file), 'utf8'))
@@ -91,7 +97,7 @@ it('every HTML sink in our code goes through the svelte-html policy', () => {
 /** A script element's text setter, by the variable's name (`script`, `runtimeScript`, …). */
 const SCRIPT_TEXT_SINK = /\b(?:script|\w*Script)\w*\.(?:text|textContent|innerText)\s*\+?=(?!=)/g
 
-it('no script text is set through a TrustedScript sink', () => {
+it('no script text is set through a TrustedScript sink', SCAN, () => {
   const bare: string[] = []
   // fixed strings on one line: a pattern that starts with a class is slow in git grep
   const words = ['-i', '-F', '-e', 'script', '--and', '(', '-e', '.text', '-e', '.innerText', ')']
@@ -133,7 +139,7 @@ it('the guard sees the sinks it is meant to catch', () => {
   expect(found).toHaveLength(4)
 })
 
-it('no tiptap editor writes its own stylesheet; Docs ships it as a file', () => {
+it('no tiptap editor writes its own stylesheet; Docs ships it as a file', SCAN, () => {
   // tiptap's injectCSS writes a <style> with innerHTML, an HTML sink in a library
   // (architecture.md, Trusted Types step 4): every editor turns it off, and the rules
   // come from apps/docs/src/renderer/tiptap.css
