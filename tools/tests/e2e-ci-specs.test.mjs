@@ -376,8 +376,8 @@ test('*.nightly.spec.ts files run in the release suites only, never on push', ()
   assert.ok(ignoredSpecs('push').includes('**/*.nightly.spec.ts'))
   assert.ok(!ignoredSpecs('full').some((glob) => glob.includes('nightly')))
   // Playwright's own matching: every nightly spec matches the push glob, no other spec does
-  const specs = globSync('e2e/web/**/*.spec.ts', { cwd: new URL(repo).pathname })
-  const nightly = globSync('e2e/web/**/*.nightly.spec.ts', { cwd: new URL(repo).pathname })
+  const specs = globSync('e2e/web/**/*.spec.ts', { cwd: fileURLToPath(repo) })
+  const nightly = globSync('e2e/web/**/*.nightly.spec.ts', { cwd: fileURLToPath(repo) })
   assert.ok(nightly.length > 0)
   for (const spec of specs)
     assert.equal(

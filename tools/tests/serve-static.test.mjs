@@ -7,8 +7,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 
-const SERVER = new URL('../serve-static.mjs', import.meta.url).pathname
+const SERVER = fileURLToPath(new URL('../serve-static.mjs', import.meta.url))
 
 test('serve-static answers 404 and keeps running when a file or _headers is missing', async () => {
   const root = mkdtempSync(join(tmpdir(), 'serve-static-'))
