@@ -38,6 +38,8 @@ async function inspect(page: Page, kind: IslandKind): Promise<string[]> {
  * ticks `extra` besides the defaults, removes them, and inspects the reopened tab again.
  */
 async function inspectAndRemove(page: Page, kind: IslandKind, ext: string, extra: string) {
+  // the editor opens twice (docs/testing/e2e.md, Timing in tests)
+  test.slow()
   await page.goto('/')
   await openFile(page, fixture(ext))
   const found = await inspect(page, kind)
@@ -69,16 +71,13 @@ async function inspectAndRemove(page: Page, kind: IslandKind, ext: string, extra
 }
 
 test('Docs inspects and removes hidden data', async ({ page }) => {
-  test.setTimeout(180_000)
   await inspectAndRemove(page, 'docs', 'docx', 'comments')
 })
 
 test('Sheets inspects and removes hidden data', async ({ page }) => {
-  test.setTimeout(180_000)
   await inspectAndRemove(page, 'sheets', 'xlsx', 'comments')
 })
 
 test('Slides inspects and removes hidden data', async ({ page }) => {
-  test.setTimeout(180_000)
   await inspectAndRemove(page, 'slides', 'pptx', 'notes')
 })
