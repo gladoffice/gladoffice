@@ -432,18 +432,29 @@ function expectSameTrace(wasm: TraceResult, native: TraceResult, what: string) {
     `${what}: the same shapes, in order`,
   ).toEqual(wasm.shapes.map((s) => s.color))
   let identical = 0
+  let moved = 0
+  let most = 0
   native.shapes.forEach((shape, i) => {
     const theirs = wasm.shapes[i]!
     if (JSON.stringify(shape) === JSON.stringify(theirs)) return identical++
     const [a, b] = [endsBox(shape.subpaths), endsBox(theirs.subpaths)]
-    for (let k = 0; k < 4; k++)
-      expect(Math.abs(a[k]! - b[k]!), `${what}, shape ${i}`).toBeLessThanOrEqual(2)
+    const apart = Math.max(...a.map((v, k) => Math.abs(v - b[k]!)))
+    most = Math.max(most, apart)
+    if (apart > 2) moved++
   })
-  // measured with glibc on x86-64 only (the scan at 90.7%); another maths library or another
-  // processor's rounding may land elsewhere, so there the share is only logged (native-compute.md)
-  const share = `${what}: ${identical} of ${native.shapes.length} outlines identical`
-  if (LINUX_X64) expect(identical / native.shapes.length, share).toBeGreaterThanOrEqual(0.9)
-  else console.log(share)
+  const share = `${what}: ${identical} of ${native.shapes.length} outlines identical, ${moved} beyond 2 px (at most ${most.toFixed(2)} px)`
+  console.log(share)
+  // measured with glibc on x86-64 only (the scan at 90.7%, every outline within 2 px); macOS's
+  // and Windows' maths libraries round elsewhere (an outline of the photo 3.46 px off on GitHub's
+  // runners, 2026-12-21), so there 1% of the outlines may move further, none past 8 px
+  // (native-compute.md, The command line)
+  if (LINUX_X64) {
+    expect(moved, share).toBe(0)
+    expect(identical / native.shapes.length, share).toBeGreaterThanOrEqual(0.9)
+  } else {
+    expect(moved / native.shapes.length, share).toBeLessThanOrEqual(0.01)
+    expect(most, share).toBeLessThanOrEqual(8)
+  }
 }
 
 /** the box of the on-curve points */

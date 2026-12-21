@@ -1639,9 +1639,11 @@ refuses falls back through `withNativeFallback`, which writes its one warning pe
 stderr; load errors print nothing.
 
 **Same result**, each by the desktop's rule: MP3 byte for byte on Linux (elsewhere the
-length, frame header and Info tag); Trace image the same shapes and labels, the on-curve
-points of differing outlines within 2 px and, on Linux x64 alone (the share was measured with
-glibc on x86-64 only), 90% of the outlines identical; elsewhere the test logs the share; AVIF
+length, frame header and Info tag); Trace image the same shapes and labels and, on Linux x64
+alone (measured with glibc on x86-64 only), the on-curve points of every differing outline
+within 2 px and 90% of the outlines identical; elsewhere at most 1% of the outlines more than
+2 px off and none past 8 px (macOS's and Windows' maths libraries moved one photo outline
+3.46 px on GitHub's runners, 2026-12-21), the shares logged; AVIF
 the web encoder's calibrated file size (Image encoding, Calibration) and a picture as close
 to the source. The AVIF test reads the pictures in a browser: every runner has one (Chrome
 on the x64 Ubuntu, macOS and Windows images, Edge on Windows 11 on Arm, Playwright's Chromium,

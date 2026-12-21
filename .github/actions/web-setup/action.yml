@@ -112,13 +112,14 @@ runs:
       if: inputs.browsers != ''
       shell: bash
       run: echo "version=$(bunx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-    # Playwright's default browser folder on each system
+    # Playwright's default browser folder on each system, per processor: an x64 folder restored
+    # on an Arm runner looks installed, so `playwright install` skipped the Arm build (2026-12-21)
     - name: Playwright browsers cache
       if: inputs.browsers != ''
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ runner.os == 'Linux' && '~/.cache/ms-playwright' || runner.os == 'macOS' && '~/Library/Caches/ms-playwright' || '~/AppData/Local/ms-playwright' }}
-        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ inputs.browsers }}
+        key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-${{ inputs.browsers }}
     # downloads only the browsers the cache lacks; the system libraries every time
     - name: Playwright browsers and their system libraries
       if: inputs.browsers != ''
