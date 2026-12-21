@@ -1727,6 +1727,6 @@ smaller share. The large AVIF reads and scales the same 15 MB PNG either way.
   +0.0013 and +0.0015. Three of the calibration's photos alone at 60: +4.2%, +8.0% and
   −6.7%. The 5% holds over many photos, not each one, so the test allows 10% over its four;
   both sets grow toward +10% at 90 (the calibration's 16 steps there may be a little fine
-  for these pictures). On smooth synthetic pictures (gradients,
+  for these pictures), so at 90 it allows 12%. On smooth synthetic pictures (gradients,
   noise, flat colours) rav1e's file was 23–53% larger than libaom's at 60 and within 14% at
   90; the calibration has photos only.

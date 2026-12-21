@@ -372,7 +372,10 @@ describe.skipIf(!ADDON)(
         // 20 photos, and from 60 up about as close to the source; four photos spread wider
         // (these maps +1.2%, +4.4% and +9.8% at 60, 80 and 90, SSIM −0.0026 at 60: Measured
         // (the command line)); −0.005 is the calibration's own SSIM step at 40
-        expect.soft(Math.abs(totals.native / totals.wasm - 1), what).toBeLessThan(0.1)
+        // at 90 both photo sets came out near +10% (+7.5% and +9.8%): the calibration's 16 steps
+        // there run a little fine, so another runner's rav1e gets a margin
+        const bound = quality === 90 ? 0.12 : 0.1
+        expect.soft(Math.abs(totals.native / totals.wasm - 1), what).toBeLessThan(bound)
         expect.soft(totals.ssimNative, what).toBeGreaterThan(totals.ssimWasm - 0.005)
       }
     })
