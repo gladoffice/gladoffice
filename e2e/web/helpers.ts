@@ -228,6 +228,20 @@ export async function fileMenuItem(page: Page, name: RegExp, submenu?: RegExp): 
 }
 
 /**
+ * Chooses the File menu row with `data-command="<command>"` once it is enabled. A row that
+ * needs the document (Save As, Inspect document…) is disabled while the file still opens, and
+ * a notice strip arriving meanwhile can close the menu, so the menu opens again until the row
+ * takes the click.
+ */
+export async function chooseFileCommand(frame: EditorRoot, command: string): Promise<void> {
+  const trigger = frame.locator('.gladoffice-file-menu-trigger')
+  await expect(async () => {
+    if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click()
+    await frame.locator(`[data-command="${command}"]`).click({ timeout: 3_000 })
+  }).toPass({ timeout: EDITOR_OPEN_MS })
+}
+
+/**
  * Waits for the app to replace the HTML's first paint (docs/spec/shell.md, Home › Heading
  * first). Its scripts load at low priority, so right after `page.goto` the page can be the
  * static heading alone: no Home button, no bar, no drop handler. `#panels` is the app's own;

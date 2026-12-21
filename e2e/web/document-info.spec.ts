@@ -5,9 +5,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import {
+  chooseFileCommand,
   editor,
   fallbackFileApis,
-  fileMenuItem,
   openFile,
   repoRoot,
   saveDownload,
@@ -90,10 +90,9 @@ test("Inspect document's Edit opens Document properties", async ({ page }) => {
   test.setTimeout(180_000)
   await page.goto('/')
   await openFile(page, fixture('docx'))
-  // the editor open first: a File menu opened while the document was still loading closed
-  // again, and its Inspect document… never came (GitHub's runner)
+  // Inspect document… stays disabled while the document still opens
   const frame = await editor(page, 'docs')
-  await fileMenuItem(page, /^Inspect document…/)
+  await chooseFileCommand(frame, 'file.inspect-document')
   const inspect = page.locator('#hidden-data-dialog')
   await expect(inspect).toHaveAttribute('aria-busy', 'false', { timeout: 60_000 })
   await inspect.locator('[data-command="dialog.hidden-data.edit-properties"]').click()
