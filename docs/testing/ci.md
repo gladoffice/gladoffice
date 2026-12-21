@@ -290,7 +290,8 @@ record new visual-diff baselines after an intended change:
   the app's data (file kinds, top bar, tokens, strings), so every level tests them.
 - `os-build`: on macOS and Windows `test:web:unit`, the connector's install scripts
   (`packages/cli/tests/install-scripts.test.ts`, in every PowerShell there), `build:web`
-  and `check-web-build`.
+  and `check-web-build`. Its limit is 150 minutes for macOS: the build needs about 7 GB,
+  all the memory GitHub's macOS runner has, so it swaps there.
 - `notify`: when any job fails, opens the issue "Release suite (full) failing" (label
   `release-suite-full`; the other levels have their own) or comments on the open one with the
   commit and the run's link. It is the only job with `issues: write`; close the issue by

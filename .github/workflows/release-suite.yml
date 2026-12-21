@@ -740,7 +740,9 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    # the web build needs about 7 GB and GitHub's macOS runner has 7 GB in all, so it swaps:
+    # not done after 37 minutes where Windows took 11 (run 50891172062)
+    timeout-minutes: 150
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
