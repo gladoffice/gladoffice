@@ -55,9 +55,11 @@ jobs:
             esac
           done < <(git ls-files '*bun.lock' '*Cargo.lock')
           # Actions runs bash with -e: exit 1 means "found advisories", which must reach the
-          # warning below instead of ending the step
+          # warning below instead of ending the step. osv-scanner looks for a config only beside
+          # each lockfile; the advisories that do not apply to us (osv-scanner.toml, each with its
+          # reason and expiry) hold for all of them
           status=0
-          "$RUNNER_TEMP/osv-scanner" scan source "${lockfiles[@]}" --format json --output-file osv-results.json || status=$?
+          "$RUNNER_TEMP/osv-scanner" scan source "${lockfiles[@]}" --config osv-scanner.toml --format json --output-file osv-results.json || status=$?
           if [ "$status" -gt 1 ]; then
             echo "::error::OSV-Scanner did not run (exit $status)"
             exit 1
@@ -65,7 +67,7 @@ jobs:
           {
             echo "## Known vulnerabilities in the lockfiles"
             echo
-            "$RUNNER_TEMP/osv-scanner" scan source "${lockfiles[@]}" --format markdown || true
+            "$RUNNER_TEMP/osv-scanner" scan source "${lockfiles[@]}" --config osv-scanner.toml --format markdown || true
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$status" = 1 ]; then
             echo "::warning::OSV-Scanner found known vulnerabilities: see the job summary"

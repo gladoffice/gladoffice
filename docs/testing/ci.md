@@ -575,7 +575,15 @@ electron:addon`, never on install. The root package's own `postinstall` (zh-TW
 - **Advisories.** `advisories.yml` runs OSV-Scanner every Monday and by hand over every
   tracked `bun.lock` and `Cargo.lock`. It only reports, as the job summary and the artifact
   `osv-results`; a finding never fails it, and nothing waits on it. The scanner is a release
-  binary pinned by version and SHA-256 in the workflow.
+  binary pinned by version and SHA-256 in the workflow. A finding is fixed by a bump within
+  semver (`cargo update -p <crate> --precise`; for a package deep in `bun.lock`, an exact
+  entry in the root `overrides`, `name@major` where several majors are locked). One that
+  cannot be reached from what we ship (a dev or build tool, a function or feature we never
+  use, a target we do not build) goes into `osv-scanner.toml` with its reason and an
+  `ignoreUntil` date, never one that can; both scans pass it with `--config`, since the
+  scanner looks for a config only beside each lockfile
+  (`tools/tests/release-web-workflow.test.mjs`). `tools/web-notices/*-Cargo.lock` is a record
+  of a third-party build, read for licence notices only, so its findings are only reported.
 - **Dependabot** (`.github/dependabot.yml`) covers GitHub Actions only, with security updates
   only (no routine version pull requests); npm and Cargo advisories come from the OSV scan.
 - **Actions** are pinned by full commit SHA with a `# vX` comment

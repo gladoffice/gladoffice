@@ -1,0 +1,363 @@
+# SPDX-License-Identifier: Apache-2.0
+# Advisories OSV-Scanner reports that do not apply to what we ship (docs/testing/ci.md, Supply
+# chain). An entry is only for a finding that cannot be reached: a dev or build tool, a feature
+# or function we never call, a target we do not build. A reachable advisory is fixed or stays
+# in the report until it is. Every entry expires, so it comes back to be checked again.
+
+# zip (0.6 in the vendored ironcalc, 4 in the spreadsheet engine, 8 in calamine): every one is
+# in ZipArchive::extract, the stream reader, AES entries (feature aes-crypto) or the legacy
+# Shrink/Reduce/Implode decoders (feature legacy-zip). We only open entries by name through
+# ZipArchive with the deflate feature; nothing extracts to disk.
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0367"
+ignoreUntil = 2027-03-31
+reason = "zip: SUID bits kept by ZipArchive::extract, which we never call"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0368"
+ignoreUntil = 2027-03-31
+reason = "zip: symlinks created by ZipArchive::extract, which we never call"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0369"
+ignoreUntil = 2027-03-31
+reason = "zip: permissions applied through symlinks by extract, which we never call"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0429"
+ignoreUntil = 2027-03-31
+reason = "zip: symlink target buffer in ZipArchive::extract, which we never call"
+
+[[IgnoredVulns]]
+id = "GHSA-q7v9-x93c-xqv3"
+ignoreUntil = 2027-03-31
+reason = "zip: symlink target buffer in ZipArchive::extract, which we never call (RUSTSEC-2026-0429)"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0545"
+ignoreUntil = 2027-03-31
+reason = "zip: AES entry authentication; the aes-crypto feature is off in every build"
+
+[[IgnoredVulns]]
+id = "GHSA-8hxf-qr8p-62x4"
+ignoreUntil = 2027-03-31
+reason = "zip: AES entry authentication; the aes-crypto feature is off in every build (RUSTSEC-2026-0545)"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0546"
+ignoreUntil = 2027-03-31
+reason = "zip: symlink targets in ZipArchive::extract, which we never call"
+
+[[IgnoredVulns]]
+id = "GHSA-hjqx-j4rw-g7xv"
+ignoreUntil = 2027-03-31
+reason = "zip: symlink targets in ZipArchive::extract, which we never call (RUSTSEC-2026-0546)"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0547"
+ignoreUntil = 2027-03-31
+reason = "zip: legacy Shrink/Reduce/Implode decoders; the legacy-zip feature is off in every build"
+
+[[IgnoredVulns]]
+id = "GHSA-9hj8-73fh-9963"
+ignoreUntil = 2027-03-31
+reason = "zip: legacy decoders; the legacy-zip feature is off in every build (RUSTSEC-2026-0547)"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0548"
+ignoreUntil = 2027-03-31
+reason = "zip: local-header names in ZipStreamReader; we read only through ZipArchive (central directory)"
+
+[[IgnoredVulns]]
+id = "GHSA-m665-v7pm-7grj"
+ignoreUntil = 2027-03-31
+reason = "zip: local-header names in ZipStreamReader; we read only through ZipArchive (RUSTSEC-2026-0548)"
+
+# heapless 0.8, only through faster-hex (gix's hashes in the desktop's git folders): it writes
+# hex into heapless String and Vec of bytes. The advisories are in IndexMap, Deque, Spsc,
+# SortedLinkedList, the treiber pool, FindMutView and the drop of element types that can panic.
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0574"
+ignoreUntil = 2027-03-31
+reason = "heapless: FindMutView, not used (faster-hex uses String and Vec<u8>)"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0575"
+ignoreUntil = 2027-03-31
+reason = "heapless: Spsc, not used (faster-hex uses String and Vec<u8>)"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0576"
+ignoreUntil = 2027-03-31
+reason = "heapless: IndexMap, not used (faster-hex uses String and Vec<u8>)"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0577"
+ignoreUntil = 2027-03-31
+reason = "heapless: element types whose Drop panics; faster-hex stores u8, which has no Drop"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0578"
+ignoreUntil = 2027-03-31
+reason = "heapless: SortedLinkedList, not used (faster-hex uses String and Vec<u8>)"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0579"
+ignoreUntil = 2027-03-31
+reason = "heapless: Deque, not used (faster-hex uses String and Vec<u8>)"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0580"
+ignoreUntil = 2027-03-31
+reason = "heapless: treiber pool, not used (faster-hex uses String and Vec<u8>)"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0581"
+ignoreUntil = 2027-03-31
+reason = "heapless: Deque, not used (faster-hex uses String and Vec<u8>)"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0582"
+ignoreUntil = 2027-03-31
+reason = "heapless: IndexMap, not used (faster-hex uses String and Vec<u8>)"
+
+# glib 0.18: the GTK side of Tauri, in apps/mobile's lockfile only; the mobile app builds for
+# Android and iOS, where no GTK crate is compiled.
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0429"
+ignoreUntil = 2027-03-31
+reason = "glib: Linux GTK only; the Tauri mobile app builds for Android and iOS"
+
+[[IgnoredVulns]]
+id = "GHSA-wrw7-89jp-8q8g"
+ignoreUntil = 2027-03-31
+reason = "glib: Linux GTK only; the Tauri mobile app builds for Android and iOS (RUSTSEC-2024-0429)"
+
+# zstd-safe 5: only in apps/sheets/native/xlsx-engine/Cargo.lock, the engine's own test
+# lockfile, through crates.io ironcalc's default zip features. Every shipped build uses the
+# vendored ironcalc, whose zip has deflate only (packages/xlsx-wasm/vendor/README.md).
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0395"
+ignoreUntil = 2027-03-31
+reason = "zstd-safe: engine test lockfile only; shipped builds have no zstd"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0397"
+ignoreUntil = 2027-03-31
+reason = "zstd-safe: engine test lockfile only; shipped builds have no zstd"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0399"
+ignoreUntil = 2027-03-31
+reason = "zstd-safe: engine test lockfile only; shipped builds have no zstd"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0400"
+ignoreUntil = 2027-03-31
+reason = "zstd-safe: engine test lockfile only; shipped builds have no zstd"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0401"
+ignoreUntil = 2027-03-31
+reason = "zstd-safe: engine test lockfile only; shipped builds have no zstd"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0402"
+ignoreUntil = 2027-03-31
+reason = "zstd-safe: engine test lockfile only; shipped builds have no zstd"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0403"
+ignoreUntil = 2027-03-31
+reason = "zstd-safe: engine test lockfile only; shipped builds have no zstd"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0404"
+ignoreUntil = 2027-03-31
+reason = "zstd-safe: engine test lockfile only; shipped builds have no zstd"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0406"
+ignoreUntil = 2027-03-31
+reason = "zstd-safe: engine test lockfile only; shipped builds have no zstd"
+
+# Unmaintained notices: no known vulnerability. They come back at the expiry to decide on a
+# replacement (chrono and chrono-tz carry the formula engine's dates).
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+ignoreUntil = 2027-06-30
+reason = "chrono is unmaintained (notice, no vulnerability); IronCalc depends on it"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0555"
+ignoreUntil = 2027-06-30
+reason = "chrono-tz is unmaintained (notice, no vulnerability); IronCalc depends on it"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0436"
+ignoreUntil = 2027-06-30
+reason = "paste is unmaintained (notice, no vulnerability); a proc macro of rav1e, compile time only"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0370"
+ignoreUntil = 2027-06-30
+reason = "zvariant is unmaintained (notice, no vulnerability); keyring's Secret Service on Linux"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0371"
+ignoreUntil = 2027-06-30
+reason = "zbus_names is unmaintained (notice, no vulnerability); keyring's Secret Service on Linux"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0372"
+ignoreUntil = 2027-06-30
+reason = "zvariant_derive is unmaintained (notice, no vulnerability); keyring's Secret Service on Linux"
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0370"
+ignoreUntil = 2027-06-30
+reason = "proc-macro-error is unmaintained (notice, no vulnerability); GTK macros in apps/mobile's lockfile, not built for Android or iOS"
+
+# Dev and build tools in bun.lock; none of them is in the web bundle, the desktop app or the
+# CLI package, and none reads input we do not control.
+[[IgnoredVulns]]
+id = "GHSA-mh32-jxcr-mh9f"
+ignoreUntil = 2027-03-31
+reason = "astro: dynamic tag names; the styles site is built statically from our own source"
+
+[[IgnoredVulns]]
+id = "GHSA-r3h5-4585-7x3w"
+ignoreUntil = 2027-03-31
+reason = "astro: the /_image endpoint of @astrojs/node, which the static styles site does not use"
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-03-31
+reason = "glob 7: electron-builder's packaging (build only), over our own paths"
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+ignoreUntil = 2027-03-31
+reason = "minimatch 9 and 10: ESLint and electron-builder (dev and build only), over our own patterns"
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-03-31
+reason = "minimatch 9 and 10: ESLint and electron-builder (dev and build only), over our own patterns"
+
+[[IgnoredVulns]]
+id = "GHSA-mrhx-c7xc-m3w5"
+ignoreUntil = 2027-03-31
+reason = "zod 3: chromium-bidi under Lighthouse's puppeteer (CI audits only)"
+
+# tar 7 (fixed only in 8): electron-builder and node-gyp, packaging the desktop app
+
+[[IgnoredVulns]]
+id = "GHSA-25mm-r35j-6hgm"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-343g-5v7x-x325"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-3wwj-8j6r-q339"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-4pf9-5fpx-xmr6"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-5qxq-cgm8-6j7r"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-6wwr-g865-f46r"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-72fp-85cc-g945"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-7c32-79xj-j3jp"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-9239-v992-p74f"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-98v3-7xjr-fg83"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-9hmx-4f52-v64x"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-ffhw-4r4q-5cwv"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-gvrf-jx37-rjv5"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-hqgx-p3r3-2cfg"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-jmj2-9c5q-vw73"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-mhqm-9wj8-w7r4"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-mpg7-vg3p-wc3m"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-p96f-8xj2-g85p"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-qv2w-fc3h-pm27"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-rgjp-p5j7-w36x"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-wpwg-r92p-fjjh"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
+
+[[IgnoredVulns]]
+id = "GHSA-xm6h-2993-3ch9"
+ignoreUntil = 2027-03-31
+reason = "tar 7: electron-builder and node-gyp (build only), on archives the build makes or downloads itself"
