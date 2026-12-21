@@ -156,6 +156,7 @@ test('settings opens at #/settings and closing returns to the previous route', a
 test('a middle click on a Home card opens a new document in the app unless the browser setting is on', async ({
   page,
   context,
+  browserName,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   let opened = 0
@@ -194,7 +195,12 @@ test('a middle click on a Home card opens a new document in the app unless the b
   )
   await closeSettings(page)
   const popup = context.waitForEvent('page')
-  await page.locator('a.create-card.docs').click({ button: 'middle' })
+  // Playwright's WebKit on macOS opened no page for a middle click on a link; a ⌘ click, which
+  // the setting also gives back, is one it opens (docs/testing/e2e.md, WebKit on macOS)
+  const macWebKit = process.platform === 'darwin' && browserName === 'webkit'
+  await page
+    .locator('a.create-card.docs')
+    .click(macWebKit ? { modifiers: ['Meta'] } : { button: 'middle' })
   const tab = await popup
   // a background tab starts at about:blank before it navigates to the link
   await tab.waitForURL((url) => url.protocol !== 'about:')
