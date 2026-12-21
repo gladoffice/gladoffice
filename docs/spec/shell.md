@@ -1305,6 +1305,9 @@ full card content width below the title row` (`e2e/web/home-layout.spec.ts`).
     appear; the others are available in the tooltip. The dots follow the last visible
     extension at the bubble's normal 5 px gap, with no empty space, in every language, in
     right-to-left and at every width, including after a resize (owner report, 2026-10-26).
+    A bubble sits 10 px from the card's corner with 7 px inline padding; on a card narrower
+    than 212 px (three-column cards go down to 199 px) it sits 8 px in with 4 px padding,
+    so Music's two `.musicxml` bubbles still fit side by side without overlapping.
     CSS wraps whole extensions below a clipped first line at the width left beside the
     dots (the card's surface is a size container); one ResizeObserver shared by all bubbles
     (`apps/web/src/format-fit.ts`) then reads where that first line ends, after layout,

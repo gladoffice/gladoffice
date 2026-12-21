@@ -117,6 +117,9 @@ test('Sheets sheet tab menu: copy, rename and hide act on the sheet', async ({ p
 
   await tab().click({ button: 'right' })
   await univerItem(frame, 'Rename').click()
+  // Univer makes the tab's name editable after the menu closes; keys sent before that
+  // reach the grid instead
+  await expect(tab().locator('span[contenteditable="true"]')).toBeFocused()
   await page.keyboard.press('Control+A')
   await page.keyboard.type('Budget')
   await page.keyboard.press('Enter')

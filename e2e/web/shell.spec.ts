@@ -142,7 +142,9 @@ function bubbleProblems(page: Page) {
   })
 }
 
-for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 1920, 2560]) {
+// 682 px: the narrowest three-column cards (199 px, shell.md, Balanced create rows), where
+// Music's two nine-character first extensions are the tightest fit
+for (const width of [320, 390, 650, 651, 682, 1050, 1051, 1100, 1101, 1280, 1366, 1920, 2560]) {
   test(`format bubbles stay centred on card borders in one line at ${width} px`, async ({
     page,
   }) => {
