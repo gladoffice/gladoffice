@@ -73,7 +73,8 @@ the Linux packages take them.
 6. **Web build and deploy**: `release-web.yml` (started by the tag) builds every deployed
    folder on GitHub's runners, attests the build and, once you approve it, deploys that same
    build to Cloudflare, then attaches the file manifest and the third-party notices to the
-   release and publishes the `gladoffice` npm package that the same run packed
+   release and, after a second approval (the Environment `npm`), publishes the `gladoffice`
+   npm package that the same run packed
    ([The web build's manifest and provenance](#the-web-builds-manifest-and-provenance) and
    [The npm package](#the-npm-package), below). Watch the run in Actions. When `build` and `provenance` are green, `deploy` waits
    for you: open it, check that the tag and commit are the release you meant, and press
@@ -446,37 +447,48 @@ Decision 2026-12-21: from `1.0.0-alpha.0.dev.2` on, the `gladoffice` npm package
 - `build` packs the package once (`npm pack` in `packages/cli`; `prepack` builds it) as
   `gladoffice-cli.tgz`, kept as the artifact `gladoffice-cli`; `provenance` attests it with
   the web tarball and the manifest.
-- `npm` runs only after `deploy` succeeded (the approval of the Environment `production`
-  covers it; nothing more to approve), in the Environment `npm`, with `id-token: write` and
-  nothing else that writes. It verifies the attestation of `gladoffice-cli.tgz` (this
-  workflow, this tag, this commit), checks that the package's version is the tag's, installs
-  npm 11.21.3 (trusted publishing needs 11.5.1, dist-tags over OIDC 11.21.0) and runs
-  `npm publish gladoffice-cli.tgz --tag latest`: no build, no token, and npm adds the
-  provenance statement itself (public repository, cloud runner). A prerelease then also gets
-  its own dist-tag (`npm dist-tag add gladoffice@<version> alpha`, or `beta`), so `latest`
-  and `alpha` both name the newest release.
-- A rerun is safe: a version already on npm is not published again (npm would refuse it);
-  the job only sets the prerelease's tag again, and only while `latest` is this version, so a
-  rerun of an older tag never moves a tag back. A red `npm` job leaves the web release live:
-  read the log, fix the cause (usually the npm-side setup below) and run the failed job again.
+- `npm` runs only after `deploy` succeeded, in the Environment `npm`, with `id-token: write`
+  and nothing else that writes. npm checks only the repository, the workflow file's name and
+  the environment, so a tag whose edited `release-web.yml` skipped `production` could
+  otherwise publish unapproved: the Environment `npm` has its own required reviewer, and the
+  job waits for a **second approval of the same run, given after the deploy**. Approve it on
+  the run page (Review deployments › `npm` › Approve), or with
+  `gh api -X POST repos/gladoffice/gladoffice/actions/runs/<run id>/pending_deployments -F 'environment_ids[]=<npm environment id>' -f state=approved -f comment=npm`
+  (the id from `gh api repos/gladoffice/gladoffice/environments --jq '.environments[] | select(.name == "npm") | .id'`).
+  The environment is not `production`, so the job never sees the Cloudflare secrets.
+- It verifies the attestation of `gladoffice-cli.tgz` (this workflow, this tag, this commit),
+  checks that the package's version is the tag's, installs npm 11.21.3 (trusted publishing
+  needs 11.5.1, dist-tags over OIDC 11.21.0) and runs
+  `npm publish gladoffice-cli.tgz --tag <channel>`, the channel being the prerelease's name
+  (`alpha`, `beta`) or `stable` for a plain release: no build, no token, and npm adds the
+  provenance statement itself (public repository, cloud runner). Then `latest`, which
+  `npx gladoffice` installs, moves to this version (`npm dist-tag add … latest`) only when
+  it is newer by SemVer than npm's current `latest`. So `alpha` and `latest` both name a
+  new Alpha build, and a version published out of order never takes `latest` back.
+- A rerun is safe: a version already on npm is not published again (npm would refuse it); the
+  job only moves `latest` again, under the same rule. A red `npm` job leaves the web release
+  live: read the log, fix the cause (usually the npm-side setup below) and run the failed job
+  again.
 
-**One-time setup** (the owner, before the first tag that publishes):
+**One-time setup** (the owner, right before the first tag that publishes: npm lets a new
+trusted publisher configuration complete its first publish within 2 days, after which it
+expires and can no longer be used or edited):
 
 1. npmjs.com › package `gladoffice` › Settings › Trusted publishing › GitHub Actions:
    Organization or user `gladoffice`, Repository `gladoffice`, Workflow filename
    `release-web.yml` (the file name only), Environment name `npm`; Allowed actions: allow
    `npm publish` and `npm dist-tag`. Save.
 2. GitHub › gladoffice/gladoffice › Settings › Environments › New environment `npm` (the
-   job would create it unprotected): no required reviewers, no secrets; Deployment branches
-   and tags › Selected branches and tags › add the tag rule `v*`, so only a version tag's run
-   can get a token npm accepts.
+   job would create it unprotected): Required reviewers › the repository admin (as for
+   `production`), no secrets; Deployment branches and tags › Selected branches and tags › add
+   the tag rule `v*`.
 3. After the first publish from the workflow worked: the package's Settings › Publishing
    access › "Require two-factor authentication and disallow tokens", and revoke any npm
    access token made for GladOffice. Trusted publishing keeps working; a token no longer can.
 
 Tests in `tools/tests/release-web-workflow.test.mjs`: `the npm job publishes the attested CLI
 package after the deploy, with an OIDC token and no stored one`, `the npm publish runs once
-per version, and a rerun neither fails nor moves a dist-tag back`.
+per version under its channel, and latest moves only forward by semver`.
 
 ## What keeps a record valid
 

@@ -184,7 +184,8 @@ test('the npm job publishes the attested CLI package after the deploy, with an O
     'name: gladoffice-cli',
     'gh attestation verify',
     'npm install -g npm@',
-    'npm publish gladoffice-cli.tgz --tag latest --ignore-scripts',
+    'npm publish gladoffice-cli.tgz --tag "${channel:-stable}" --ignore-scripts',
+    'npm dist-tag add "gladoffice@$version" latest',
   ]
   order.forEach((text, i) => {
     assert.ok(npm.includes(text), text)
@@ -192,7 +193,7 @@ test('the npm job publishes the attested CLI package after the deploy, with an O
   })
 })
 
-test('the npm publish runs once per version, and a rerun neither fails nor moves a dist-tag back', (t) => {
+test('the npm publish runs once per version under its channel, and latest moves only forward by semver', (t) => {
   if (spawnSync('bash', ['-c', 'tar --version && sed --version'], { stdio: 'ignore' }).status !== 0)
     return t.skip('no bash, GNU tar and sed here')
   const step = stepOf(npm, 'Publish to npm')
@@ -243,24 +244,40 @@ test('the npm publish runs once per version, and a rerun neither fails nor moves
       return { ...result, calls }
     }
     const v = '1.0.0-alpha.0.dev.2'
-    // first run: published as latest, then the prerelease's own tag
+    const publishAs = (tag) => `npm publish gladoffice-cli.tgz --tag ${tag} --ignore-scripts`
+    const toLatest = (version) => `npm dist-tag add gladoffice@${version} latest`
+    // first run: published under its channel, then latest moves to it
     let result = run(v, `v${v}`, '1.0.0-alpha.0', '1.0.0-alpha.0')
     assert.equal(result.status, 0, result.stderr)
-    assert.deepEqual(result.calls, [
-      `npm publish gladoffice-cli.tgz --tag latest --ignore-scripts`,
-      `npm dist-tag add gladoffice@${v} alpha`,
-    ])
-    // a rerun after a publish whose dist-tag step failed: no publish, the tag again
-    result = run(v, `v${v}`, `1.0.0-alpha.0 ${v}`, v)
+    assert.deepEqual(result.calls, [publishAs('alpha'), toLatest(v)])
+    // a rerun after a publish whose latest step failed: no publish, latest again
+    result = run(v, `v${v}`, `1.0.0-alpha.0 ${v}`, '1.0.0-alpha.0')
     assert.equal(result.status, 0, result.stderr)
-    assert.deepEqual(result.calls, [`npm dist-tag add gladoffice@${v} alpha`])
-    // a rerun of an older tag once a newer version is latest: nothing moves
-    result = run(v, `v${v}`, `${v} 1.0.0-alpha.1`, '1.0.0-alpha.1')
+    assert.deepEqual(result.calls, [toLatest(v)])
+    // a rerun once latest is this version, or a newer one: nothing moves
+    for (const latest of [v, '1.0.0-alpha.1']) {
+      result = run(v, `v${v}`, `${v} ${latest}`, latest)
+      assert.equal(result.status, 0, result.stderr)
+      assert.deepEqual(result.calls, [], latest)
+    }
+    // a first publish out of order (dev.9 after dev.10): published, latest stays
+    result = run('1.0.0-alpha.0.dev.9', 'v1.0.0-alpha.0.dev.9', v, '1.0.0-alpha.0.dev.10')
     assert.equal(result.status, 0, result.stderr)
-    assert.deepEqual(result.calls, [])
-    // a stable version has no prerelease tag
-    result = run('1.0.0', 'v1.0.0', v, v)
-    assert.deepEqual(result.calls, ['npm publish gladoffice-cli.tgz --tag latest --ignore-scripts'])
+    assert.deepEqual(result.calls, [publishAs('alpha')])
+    // SemVer order: a release above its prereleases, numbers by value, beta above alpha
+    for (const [version, latest] of [
+      ['1.0.0', '1.0.0-beta.3'],
+      ['1.0.0-alpha.0.dev.10', '1.0.0-alpha.0.dev.9'],
+      ['1.0.0-beta.1', '1.0.0-alpha.12'],
+      ['1.0.0-alpha.1', '1.0.0-alpha.0.dev.2'],
+      ['1.0.1', '1.0.0'],
+    ]) {
+      result = run(version, `v${version}`, '', latest)
+      const channel = version.includes('-') ? version.split('-')[1].split('.')[0] : 'stable'
+      assert.deepEqual(result.calls, [publishAs(channel), toLatest(version)], version)
+    }
+    result = run('1.0.0-beta.1', 'v1.0.0-beta.1', '', '1.0.0')
+    assert.deepEqual(result.calls, [publishAs('beta')])
     // a package that is not the tag's version is never published
     result = run(v, 'v1.0.0-alpha.1', '', '')
     assert.notEqual(result.status, 0)

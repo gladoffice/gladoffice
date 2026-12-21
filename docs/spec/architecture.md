@@ -2801,11 +2801,13 @@ latest, and stay up as long as a commit pins them.
 The `gladoffice` npm package (`packages/cli`) is published by the release workflow, from
 `1.0.0-alpha.0.dev.2` on (decision 2026-12-21; [RELEASE.md](../RELEASE.md), The npm
 package): `release-web.yml`'s `npm` job publishes the tarball its `build` job packed and its
-`provenance` job attested, only after that tag's web deploy went live, with npm trusted
-publishing (GitHub's OIDC token; no npm token is stored; npm adds the provenance). An agent
-never runs `npm publish`, `npm dist-tag` or `npm login`. Each version gets the `latest`
-dist-tag, which `npx gladoffice` installs, and a prerelease also its own tag (`alpha` or
-`beta`), so both name the newest release; a rerun of an older tag moves neither back.
+`provenance` job attested, only after that tag's web deploy went live and a second approval
+(the Environment `npm`), with npm trusted publishing (GitHub's OIDC token; no npm token is
+stored; npm adds the provenance). An agent never runs `npm publish`, `npm dist-tag` or
+`npm login`. Each version is published under its channel dist-tag (`alpha`, `beta`, or
+`stable` for a plain release), and `latest`, which `npx gladoffice` installs, moves to it
+only when it is newer by SemVer than the current `latest`, so an Alpha build gets both and a
+version published out of order or a rerun never moves `latest` back.
 `1.0.0-alpha.0` was published by hand.
 
 Format and schema versions (`.glad` schema 6, music schema 1), protocol versions

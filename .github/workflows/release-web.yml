@@ -414,10 +414,13 @@ jobs:
   # attested tarball of this run, never a new pack. npm trusts this workflow file in the
   # Environment `npm` (its trusted publisher; docs/RELEASE.md, The npm package): no token is
   # stored, the OIDC token exists in this job alone, and npm adds the provenance itself.
-  # A version is published once; a rerun finds it on npm and sets only the dist-tag again.
-  # The publish sets `latest` (what `npx gladoffice` installs); the prerelease's own tag
-  # (`alpha`, `beta`) follows only while `latest` is this version, so a rerun of an older tag
-  # moves neither back.
+  # npm checks only the repository, this file's name and the environment, so the environment
+  # has its own required reviewer: a tag whose edited workflow skipped `production` still
+  # waits for a person here (a second approval of the run, after the deploy), and the job
+  # never sees the Cloudflare secrets of `production`.
+  # A version is published once, under its channel (`alpha`, `beta`; `stable` for a plain
+  # release); `latest` (what `npx gladoffice` installs) moves to it only when it is newer by
+  # semver than npm's `latest`, so neither an out-of-order publish nor a rerun moves it back.
   npm:
     needs: deploy
     if: startsWith(github.ref, 'refs/tags/v')
@@ -460,15 +463,29 @@ jobs:
             echo "::error::the CLI package is $version, the tag $GITHUB_REF_NAME"
             exit 1
           fi
+          channel=$(sed -nE 's/^[0-9]+\.[0-9]+\.[0-9]+-([a-z]+).*$/\1/p' <<< "$version")
           if [ "$(npm view "gladoffice@$version" version 2>/dev/null || true)" = "$version" ]; then
             echo "gladoffice@$version is already on npm: not published again"
-            latest=$(npm view gladoffice dist-tags.latest)
           else
-            npm publish gladoffice-cli.tgz --tag latest --ignore-scripts
-            latest=$version
+            npm publish gladoffice-cli.tgz --tag "${channel:-stable}" --ignore-scripts
           fi
-          channel=$(sed -nE 's/^[0-9]+\.[0-9]+\.[0-9]+-([a-z]+).*$/\1/p' <<< "$version")
-          if [ -n "$channel" ] && [ "$latest" = "$version" ]; then
-            npm dist-tag add "gladoffice@$version" "$channel"
+          latest=$(npm view gladoffice dist-tags.latest)
+          # SemVer precedence (semver.org, 11), as tools/ci/release-check.mjs compareVersions:
+          # exits 0 when the first version is newer than the second
+          newer='
+            const [a, b] = process.argv.slice(1).map((v) => {
+              const [core, pre] = v.split(/-(.*)/s)
+              return [core.split(".").map(Number), pre ? pre.split(".") : []]
+            })
+            const part = (x, y) =>
+              /^\d+$/.test(x) && /^\d+$/.test(y) ? x - y : /^\d+$/.test(x) ? -1 : /^\d+$/.test(y) ? 1 : x < y ? -1 : x > y ? 1 : 0
+            let r = 0
+            for (let i = 0; i < 3 && !r; i++) r = a[0][i] - b[0][i]
+            if (!r && (!a[1].length || !b[1].length)) r = b[1].length - a[1].length
+            for (let i = 0; !r && i < Math.min(a[1].length, b[1].length); i++) r = part(a[1][i], b[1][i])
+            if (!r) r = a[1].length - b[1].length
+            process.exit(r > 0 ? 0 : 1)'
+          if node -e "$newer" "$version" "$latest"; then
+            npm dist-tag add "gladoffice@$version" latest
           fi
           npm view gladoffice dist-tags
