@@ -3,8 +3,9 @@
 name: CI
 
 # The push tier's checks and unit tests (docs/testing/ci.md), on every push to main and
-# every pull request, in three parallel jobs: `checks` (formatting, licences, every check:*
-# guard, lint, committed fixtures, dead code), `typecheck` and `test` (the unit tests, the
+# every pull request, in four parallel jobs: `checks` (formatting, licences, every check:*
+# guard, lint, committed fixtures, dead code), `typecheck`, `cli-native` (the CLI's Linux x64
+# addon and its native tests, cli-native.yml) and `test` (the unit tests, the
 # Rust tests they include and the sheets compatibility gate). The web build and the
 # browser round trips are web.yml; the slower rest is the release suites (full.yml,
 # release-lite.yml). Packaging
@@ -234,6 +235,15 @@ jobs:
       # tsc checks, TypeScript 6 for svelte-check and the two .mjs tool checks
       - name: Typecheck
         run: bun run typecheck:all
+
+  # the CLI's native addon on Linux x64, built and run against the WASM paths by the CLI's
+  # native tests on every push, so the native path cannot rot (docs/spec/native-compute.md,
+  # The command line); beside the other jobs, with its build cached per lockfile
+  cli-native:
+    uses: ./.github/workflows/cli-native.yml
+    with:
+      platforms: linux-x64
+      retention-days: 7
 
   # test:all in four shards (tools/ci/test-shard.mjs splits its commands by their measured
   # durations): about 20 minutes on one 20-thread machine, so one job would take longer than

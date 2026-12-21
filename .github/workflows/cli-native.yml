@@ -1,0 +1,157 @@
+# SPDX-License-Identifier: Apache-2.0
+# The npm CLI's native addons (docs/spec/native-compute.md, The command line; decision
+# 2026-12-21): for each platform of packages/cli/native/platforms.json, on its own GitHub
+# runner, the addon (apps/desktop/native/cli) is built, loaded, checked against the WASM
+# paths by the CLI's native tests, given its notices and packed as its platform package,
+# kept as the artifact `gladoffice-cli-<os>-<arch>` (one file, gladoffice-cli-<os>-<arch>.tgz).
+# release-web.yml calls it for all six and publishes those tarballs; ci.yml calls it for
+# linux-x64 on every push, so the native path cannot rot; run it by hand to try all six
+# before a tag (gh workflow run cli-native.yml --ref main).
+name: CLI native addons
+on:
+  workflow_call:
+    inputs:
+      platforms:
+        description: "platform keys of platforms.json joined by ',' ('' for all six)"
+        type: string
+        default: ''
+      retention-days:
+        description: days the platform packages are kept
+        type: number
+        default: 90
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: "platform keys of platforms.json joined by ',' ('' for all six)"
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: /packages/cli/native/platforms.json
+          sparse-checkout-cone-mode: false
+      # the list lives once, in platforms.json: the matrix is read from it
+      - name: The platforms
+        id: matrix
+        shell: bash
+        env:
+          PLATFORMS: ${{ inputs.platforms }}
+        run: |
+          set -euo pipefail
+          matrix=$(node -e '
+            const all = require("./packages/cli/native/platforms.json")
+            const keys = process.env.PLATFORMS ? process.env.PLATFORMS.split(",") : Object.keys(all)
+            for (const key of keys) if (!all[key]) throw new Error(`no platform ${key} in platforms.json`)
+            const include = keys.map((key) => ({ key, target: all[key].target, runner: all[key].runner }))
+            console.log(JSON.stringify({ include }))')
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          echo "$matrix"
+  addon:
+    needs: plan
+    name: addon (${{ matrix.key }})
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      # absolute: the CLI's loader requires it from its own folder
+      ADDON: ${{ github.workspace }}/.cache/cli-native/gladoffice.node
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # rav1e's x86-64 assembly (docs/spec/native-compute.md, Image encoding); its arm64
+      # assembly goes through the C compiler
+      - name: NASM
+        if: endsWith(matrix.key, '-x64')
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux) sudo apt-get update && sudo apt-get install -y nasm ;;
+            Windows) choco install nasm -y --no-progress && echo 'C:\Program Files\NASM' >> "$GITHUB_PATH" ;;
+            macOS) brew install nasm ;;
+          esac
+      # the CLI's build (the tests build it once) needs the hosted fonts and the two WASM
+      # modules; the WASM action also installs the pinned Rust 1.94.0
+      - name: Setup with the hosted fonts
+        uses: ./.github/actions/web-setup
+        with:
+          packs: fonts
+      - name: Rust and the WASM the CLI bundles
+        uses: ./.github/actions/wasm
+        with:
+          targets: wasm32-unknown-unknown,${{ matrix.target }}
+      # the addon's own targets, apart from the WASM action's shared entry: on the push tier's
+      # platform only (about 0.5 GB; six of them would push the packs out of the repository's
+      # 10 GB of caches), kept per lockfile, so a push rebuilds only GladOffice's crates
+      - name: Addon build cache
+        if: matrix.key == 'linux-x64'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/desktop/native/target
+          key: cli-native-${{ matrix.target }}-rust-1.94.0-${{ hashFiles('apps/desktop/native/Cargo.lock') }}
+      - name: Build the addon
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --release --locked --manifest-path apps/desktop/native/Cargo.toml -p gladoffice-cli-native --target ${{ matrix.target }}
+          out=apps/desktop/native/target/${{ matrix.target }}/release
+          case "$RUNNER_OS" in
+            Linux) lib=libgladoffice_cli_native.so ;;
+            macOS) lib=libgladoffice_cli_native.dylib ;;
+            Windows) lib=gladoffice_cli_native.dll ;;
+          esac
+          mkdir -p .cache/cli-native
+          cp "$out/$lib" .cache/cli-native/gladoffice.node
+          ls -l .cache/cli-native/gladoffice.node
+      # the loader's own checks (native-addon.ts): it loads here, answers the CLI's version
+      # and the probe shape 1
+      - name: Load the addon
+        shell: bash
+        run: |
+          node -e '
+            const addon = require(process.env.ADDON)
+            const version = require("./packages/cli/package.json").version
+            const caps = addon.caps()
+            console.log(addon.version(), JSON.stringify(caps))
+            if (addon.version() !== version) throw new Error(`the addon is ${addon.version()}, the CLI ${version}`)
+            if (caps.version !== 1 || !caps.trace || !caps.mp3 || !caps.imageEncode?.includes("avif"))
+              throw new Error("the addon does not offer AVIF, Trace image and MP3")'
+      - name: Native tests against the addon
+        working-directory: packages/cli
+        env:
+          GLADOFFICE_NATIVE_ADDON: ${{ env.ADDON }}
+        run: bunx vitest run tests/native-addon.test.ts tests/native-parity.test.ts
+      # the addon's crate graph for this target (docs/spec/desktop-native-notices.md)
+      - name: Notices and the platform package
+        shell: bash
+        run: |
+          set -euo pipefail
+          node apps/desktop/scripts/native-notices.mjs --manifest apps/desktop/native/cli/Cargo.toml \
+            --target ${{ matrix.target }} --output .cache/cli-native/notices
+          node packages/cli/scripts/native-packages.mjs platform ${{ matrix.key }} \
+            --addon .cache/cli-native/gladoffice.node --notices .cache/cli-native/notices \
+            --out .cache/cli-native/package
+          npm pack ./.cache/cli-native/package --pack-destination .cache/cli-native --ignore-scripts
+          mv .cache/cli-native/gladoffice-cli-${{ matrix.key }}-*.tgz gladoffice-cli-${{ matrix.key }}.tgz
+          tar -tzf gladoffice-cli-${{ matrix.key }}.tgz
+      - name: Keep the platform package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gladoffice-cli-${{ matrix.key }}
+          path: gladoffice-cli-${{ matrix.key }}.tgz
+          compression-level: 0
+          retention-days: ${{ inputs.retention-days || 90 }}
+          if-no-files-found: error

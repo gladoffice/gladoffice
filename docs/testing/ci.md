@@ -14,12 +14,12 @@ release commit to the published release, is [`docs/RELEASE.md`](../RELEASE.md). 
 
 | Tier                  | Trigger                                                                                                            | Workflows (jobs)                                                                                                                                                                                                                             | What runs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Estimate (GitHub Free: 20 jobs at once, 5 on macOS)                                                                 |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Push                  | every push to `main`, every pull request to `main`, by hand                                                        | `ci.yml` (`checks`, `typecheck`, `test` ×4), `web.yml` (`build`, `e2e` ×16, `e2e-quarantine`, `report`)                                                                                                                                      | formatting, licences (npm and Rust), every `check:*` guard (`check:coverage-map` among them), lint, `typecheck:all`, committed fixtures, dead code; the MP3 wrapper's Rust tests, `test:all`, the sheets compatibility gate; one sparse `build:web` and `check-web-build`; the `push` E2E set on Chromium, `e2e/web/ui-consistency.spec.ts` among it                                                                                                                                                                                                                                  | ≤ 25 min; estimated 21-30 min, about 25: setup, build, one E2E shard and the report in a row (see Push tier budget) |
+| Push                  | every push to `main`, every pull request to `main`, by hand                                                        | `ci.yml` (`checks`, `typecheck`, `cli-native`, `test` ×4), `web.yml` (`build`, `e2e` ×16, `e2e-quarantine`, `report`)                                                                                                                        | formatting, licences (npm and Rust), every `check:*` guard (`check:coverage-map` among them), lint, `typecheck:all`, committed fixtures, dead code; the CLI's Linux x64 native addon and its native tests; the MP3 wrapper's Rust tests, `test:all`, the sheets compatibility gate; one sparse `build:web` and `check-web-build`; the `push` E2E set on Chromium, `e2e/web/ui-consistency.spec.ts` among it                                                                                                                                                                           | ≤ 25 min; estimated 21-30 min, about 25: setup, build, one E2E shard and the report in a row (see Push tier budget) |
 | Release suite (full)  | by hand only, before a formal release (Beta, 1.0.0, every later minor or major), or an Alpha; an evening before    | `full.yml` → `release-suite.yml` level `full` (`build`, `linux` ×24, `other-os` ×48, `report` ×3, `load-sensitive` ×9, `site-modes` ×3, `render-harness`, `visual-diff`, `ui-sweep`, `lighthouse`, `a11y`, `sites`, `os-build` ×2, `notify`) | the `full` E2E set on Chromium, Firefox and WebKit on Linux, macOS and Windows, then the load-sensitive specs alone on each; the template-, picture- (img0-img2) and font-site modes; the render harness; the visual diff; the UI sweep; Lighthouse on Home and every editor's first open (mobile and desktop, four categories, median of three runs; accessibility, best practices and SEO ≥ 95; Alpha: performance report-only; Beta: restore ≥ 95); the axe-core scan; the style and the Help sites, with Lighthouse on their pages; build and web unit tests on macOS and Windows | about 5-8 h: the 24 macOS shards (and 6 more macOS jobs) queue five at a time, 60-90 min each                       |
 | Release suite (lite)  | by hand only, before an Alpha (`vX.Y.0-alpha.N`), a patch (`vX.Y.Z`, Z > 0) or a tester build                      | `release-lite.yml` → `release-suite.yml` level `lite` (`build`, `linux` ×24, `other-os` ×16, `report` ×3, `load-sensitive` ×3, `site-modes` ×3, `render-harness`, `visual-diff`, `sites`, `os-build` ×2, `notify`)                           | the `full` set on three browsers on Linux, WebKit on macOS (the Safari engine), Chromium on Windows; the load-sensitive specs on Linux; the site modes; the render harness; the visual diff; the style and Help sites (no Lighthouse); os-build. No UI sweep, app Lighthouse or axe-core scan                                                                                                                                                                                                                                                                                         | about 2-3 h: 11 macOS jobs, three waves                                                                             |
 | Release suite (sites) | by hand only, after site-only changes (Help text, style pages)                                                     | `release-sites.yml` → `release-suite.yml` level `sites` (`sites`, `notify`)                                                                                                                                                                  | `build:styles-site`, the Help and docs builds, their E2E on Chromium, Firefox and WebKit (Linux), Lighthouse on their pages (median of three runs; its accessibility category is axe-core's rules)                                                                                                                                                                                                                                                                                                                                                                                    | about 30-60 min                                                                                                     |
 | Desktop suite         | by hand only, before a desktop release, with the systems it will publish                                           | `desktop-suite.yml` (`plan`, `desktop` per system, `notify`)                                                                                                                                                                                 | the desktop script, native and Electron unit tests, the packages from electron-builder (check builds without the converter), the `electron` E2E project on Linux, the smoke and OS checks on Windows and macOS, the Windows installer and MSIX                                                                                                                                                                                                                                                                                                                                        | about 1-2 h per system, in parallel                                                                                 |
-| Release gate          | a tag `v*` (`release-web.yml`); `desktop-release.yml` by hand on a tag; `bun run deploy` and `deploy:app`; by hand | `release-gate.yml` (`gate`), then `desktop-release.yml` (`plan`, `package` per system, `updates`) and `release-web.yml` (`build`, `provenance`, `on-main`, `deploy`, `publish`, `npm`)                                                       | the push tier passed on the commit and a release-suite record covers it, and for a desktop release a green Desktop suite run on the commit with its systems (GitHub API; nothing started or rerun); then one build of the packages and a short smoke of that output                                                                                                                                                                                                                                                                                                                   | gate under 1 min; smoke ≤ 10 min (estimated 5-8) on top of the package build                                        |
+| Release gate          | a tag `v*` (`release-web.yml`); `desktop-release.yml` by hand on a tag; `bun run deploy` and `deploy:app`; by hand | `release-gate.yml` (`gate`), then `desktop-release.yml` (`plan`, `package` per system, `updates`) and `release-web.yml` (`cli-native` ×6, `build`, `provenance`, `on-main`, `deploy`, `publish`, `npm`)                                      | the push tier passed on the commit and a release-suite record covers it, and for a desktop release a green Desktop suite run on the commit with its systems (GitHub API; nothing started or rerun); then one build of the packages and a short smoke of that output                                                                                                                                                                                                                                                                                                                   | gate under 1 min; smoke ≤ 10 min (estimated 5-8) on top of the package build                                        |
 
 The suite estimates are estimates until the first real runs: re-measure them from those
 runs and correct this table.
@@ -67,6 +67,15 @@ can:
   (one workspace after another): the plain `tsc` checks on TypeScript 7 (`tools/tsgo.mjs`),
   svelte-check and the two `.mjs` tool checks on TypeScript 6. `bun run typecheck:fast`
   (svelte-check on the experimental tsgo API) is for local use only and is not in CI.
+- `ci.yml` › `cli-native`: `cli-native.yml` for `linux-x64` alone (docs/spec/native-compute.md,
+  The command line): on `ubuntu-22.04` it builds the CLI's addon
+  (`cargo build --release --locked -p gladoffice-cli-native`, with NASM), loads it, runs
+  `packages/cli/tests/native-addon.test.ts` and `native-parity.test.ts` with
+  `GLADOFFICE_NATIVE_ADDON` naming it, writes its notices and packs its platform package
+  (`packages/cli/scripts/native-packages.mjs`; artifact `gladoffice-cli-linux-x64`, 7 days),
+  so the native path cannot rot. Beside the other jobs; the addon's targets are cached per
+  `Cargo.lock`, so a push recompiles only GladOffice's crates (the release build itself took
+  about 3 minutes from nothing on a 20-thread machine).
 - `ci.yml` › `test` ×4: `test:all` (every workspace, cutout and the web unit tests) split into
   four shards by `node tools/ci/test-shard.mjs <i>/4`, which reads test:all's commands from
   the root `package.json` and spreads them by their measured durations. A command that prints
@@ -110,7 +119,8 @@ wait for fails the step when it never answers`); `report` merges the shards into
 ### Push tier budget
 
 The push tier's wall clock is `web.yml`: setup, build, one E2E shard, the report, in a row.
-`ci.yml` runs beside it in six jobs (`checks`, `typecheck`, `test` ×4) and ends earlier.
+`ci.yml` runs beside it in eight jobs (`checks`, `typecheck`, `cli-native`'s `plan` and
+`addon`, `test` ×4) and ends earlier.
 
 | Step                                                        | Local measure (20 threads)                          | Runner estimate |
 | ----------------------------------------------------------- | --------------------------------------------------- | --------------- |
@@ -155,8 +165,8 @@ have kept 106 min, about 7 min per shard; one at 45 s would keep 65 min. A spec 
 runs in the release suites; acceptance: `*.nightly.spec.ts files run in the release suites only,
 never on push` (`tools/tests/e2e-ci-specs.test.mjs`).
 
-A free account runs 20 jobs at once. The push tier has 24 (`checks`, `typecheck`, four
-`test`, `build`, sixteen `e2e`, `report`), but the `test` shards end about when the build
+A free account runs 20 jobs at once. The push tier has 26 (`checks`, `typecheck`, the two of
+`cli-native`, four `test`, `build`, sixteen `e2e`, `report`), but the `test` shards end about when the build
 does, so at most a few E2E shards wait a minute or two. `test:all` cannot be one job: it took
 about 20 minutes with every core of a 20-thread machine.
 
@@ -495,8 +505,12 @@ build every deployed folder comes from, with every pack and the production addre
 `docs/deploy-cloudflare.md` step 5 (`bun run build:site`), `check-deploy` (which runs
 `check-web-build`), `node tools/release-manifest.mjs --out gladoffice-web-manifest.txt` and a
 tarball of the deployed folders, both kept as the artifact `gladoffice-web` (90 days; the
-build job only reads the repository); `provenance` (`id-token` and `attestations` write; it
-builds nothing) attests the manifest and the tarball with `actions/attest-build-provenance`;
+build job only reads the repository), and the CLI package `gladoffice-cli.tgz` with the six
+platform packages as exact `optionalDependencies`; beside it `cli-native` (`cli-native.yml`,
+one job per platform of `packages/cli/native/platforms.json` on its own runner) builds, tests
+and packs the six platform packages `@gladoffice/cli-<os>-<arch>`; `provenance` (`id-token`
+and `attestations` write; it builds nothing) attests the manifest, the tarball and the seven
+CLI tarballs with `actions/attest-build-provenance`;
 `on-main`
 fails a tag whose commit is not in `main`; `deploy` (Environment `production`: the owner's
 approval and the Cloudflare secrets; one at a time; `contents` and `attestations` read only)
@@ -504,7 +518,7 @@ verifies the attestation and every file of that artifact, adds the previous rele
 `usercontent` pages (from its attested manifest, one release back) to it, deploys it with the pinned wrangler
 to the Pages asset sites and the three Workers, and checks the live sites against the
 manifest; `publish` (`contents` write), only after `deploy` succeeded, attaches the manifest and
-the build's `licenses/THIRD-PARTY-NOTICES.txt` to the tag's release, so a release has a web manifest only once its build is live; `npm` (Environment `npm`, a second approval of the run; `id-token` write), also only after `deploy`, publishes the CLI package `build` packed and `provenance` attested with npm trusted publishing ([docs/RELEASE.md](../RELEASE.md) › The npm package). It reruns
+the build's `licenses/THIRD-PARTY-NOTICES.txt` to the tag's release, so a release has a web manifest only once its build is live; `npm` (Environment `npm`, a second approval of the run; `id-token` write), also only after `deploy`, publishes the six platform packages `cli-native` packed, then the CLI package `build` packed, all attested by `provenance`, with npm trusted publishing ([docs/RELEASE.md](../RELEASE.md) › The npm package). It reruns
 none of the suites' checks. Format, tool, deploy and verification:
 [docs/RELEASE.md](../RELEASE.md) › The web build's manifest and provenance; the one-time
 setup of the environment: [docs/deploy-cloudflare.md](../deploy-cloudflare.md), step 4. A run
@@ -563,16 +577,17 @@ electron:addon`, never on install. The root package's own `postinstall` (zh-TW
 
 ## Caches
 
-| Cache                                                                             | Key                                                                                              | Where                               |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------- |
-| Bun packages (`~/.bun/install/cache`)                                             | system + `bun.lock`                                                                              | `.github/actions/web-setup`         |
-| packs, all (8.5 GB) or named groups (fonts 0.4 GB; models and SVG library 0.2 GB) | `packs.json`, one entry for every system                                                         | `.github/actions/web-setup`         |
-| Playwright browsers                                                               | system + Playwright version + browsers                                                           | `.github/actions/web-setup`         |
-| generated WASM (`packages/xlsx-wasm/generated`, `packages/trace-wasm/generated`)  | system + the spreadsheet engine's and the image tracer's Rust sources and build scripts          | `.github/actions/wasm`              |
-| `wasm-bindgen` 0.2.114 binary                                                     | system + version                                                                                 | `.github/actions/wasm`              |
-| cargo registry and targets (rust-cache)                                           | one shared entry per system and lockfiles, saved from `main` by `ci.yml` › `test` and `os-build` | `.github/actions/wasm`              |
-| ESLint (`node_modules/.cache/eslint`)                                             | `bun.lock` + eslint config + commit (newest restores)                                            | `ci.yml` › `checks`                 |
-| visual-diff baselines                                                             | run id (newest restores)                                                                         | `release-suite.yml` › `visual-diff` |
+| Cache                                                                                 | Key                                                                                              | Where                               |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| Bun packages (`~/.bun/install/cache`)                                                 | system + `bun.lock`                                                                              | `.github/actions/web-setup`         |
+| packs, all (8.5 GB) or named groups (fonts 0.4 GB; models and SVG library 0.2 GB)     | `packs.json`, one entry for every system                                                         | `.github/actions/web-setup`         |
+| Playwright browsers                                                                   | system + Playwright version + browsers                                                           | `.github/actions/web-setup`         |
+| generated WASM (`packages/xlsx-wasm/generated`, `packages/trace-wasm/generated`)      | system + the spreadsheet engine's and the image tracer's Rust sources and build scripts          | `.github/actions/wasm`              |
+| `wasm-bindgen` 0.2.114 binary                                                         | system + version                                                                                 | `.github/actions/wasm`              |
+| cargo registry and targets (rust-cache)                                               | one shared entry per system and lockfiles, saved from `main` by `ci.yml` › `test` and `os-build` | `.github/actions/wasm`              |
+| the CLI addon's targets (`apps/desktop/native/target`), Linux x64 only (about 0.5 GB) | Rust target + toolchain + `apps/desktop/native/Cargo.lock`                                       | `cli-native.yml`                    |
+| ESLint (`node_modules/.cache/eslint`)                                                 | `bun.lock` + eslint config + commit (newest restores)                                            | `ci.yml` › `checks`                 |
+| visual-diff baselines                                                                 | run id (newest restores)                                                                         | `release-suite.yml` › `visual-diff` |
 
 A job whose WASM cache hits compiles no Rust for it; on a miss each job that needs the WASM
 builds it once (a few minutes) and the next run hits. The packs take about 6.2 GB of the
@@ -623,6 +638,11 @@ NODE_OPTIONS=--max-old-space-size=8192 bun run check:dead-code
 cargo test --locked --manifest-path tools/mp3-wasm/Cargo.toml
 VITEST_MAX_WORKERS=4 bun run test:all   # or one CI shard: node tools/ci/test-shard.mjs 1/4
 bun run --filter @gladoffice/sheets compat
+# the CLI's native addon (ci.yml › cli-native; needs nasm): build, then the native tests against it
+cargo build --release --locked --manifest-path apps/desktop/native/Cargo.toml -p gladoffice-cli-native
+mkdir -p ../tmp/clinative && cp apps/desktop/native/target/release/libgladoffice_cli_native.so ../tmp/clinative/gladoffice.node
+(cd packages/cli && GLADOFFICE_NATIVE_ADDON=$PWD/../../../tmp/clinative/gladoffice.node \
+  bunx vitest run tests/native-addon.test.ts tests/native-parity.test.ts)
 # local only (skipped in CI): Trace image's quality budgets on real pictures kept outside git
 # (packages/trace-wasm/README.md › Tests)
 (cd packages/trace-wasm && TRACE_FIXTURES=/path/to/trace-fixtures bunx vitest run tests/quality.test.ts)

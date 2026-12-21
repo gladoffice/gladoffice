@@ -30,6 +30,8 @@ const jobOf = (name, next) =>
     workflow.indexOf(`\n  ${name}:`),
     next ? workflow.indexOf(`\n  ${next}:`) : undefined,
   )
+const PLATFORMS = JSON.parse(read('packages/cli/native/platforms.json'))
+const cliNative = read('.github/workflows/cli-native.yml')
 const build = jobOf('build', 'provenance')
 const provenance = jobOf('provenance', 'on-main')
 const onMain = jobOf('on-main', 'deploy')
@@ -80,7 +82,12 @@ test("the web release builds with the runbook's addresses behind the gate and ke
     'web-setup',
     'release-check.mjs "$GITHUB_REF_NAME"',
     // outside the checkout, which must stay clean for the sites' build records
-    '(cd packages/cli && npm pack --pack-destination "$RUNNER_TEMP/cli")',
+    '(cd packages/cli && npm pack --pack-destination "$RUNNER_TEMP/cli/packed")',
+    // the optional dependencies go into an unpacked copy, packed again with the same files
+    'node packages/cli/scripts/native-packages.mjs cli "$RUNNER_TEMP/cli/package"',
+    'npm pack "$RUNNER_TEMP/cli/package" --pack-destination "$RUNNER_TEMP/cli/staged" --ignore-scripts',
+    'diff <(tar -tzf "$RUNNER_TEMP"/cli/packed/gladoffice-*.tgz | sort) <(tar -tzf "$RUNNER_TEMP/gladoffice-cli.tgz" | sort)',
+    'git status --porcelain --untracked-files=normal',
     'name: gladoffice-cli',
     'path: ${{ runner.temp }}/gladoffice-cli.tgz',
     'GLADOFFICE_CONVERT_DIR=',
@@ -115,15 +122,20 @@ test("the web release carries the desktop release's pinned office converter, che
 
 test('the manifest and the tarball are attested by their digests, and the manifest goes on the release only once that build is live', () => {
   assert.equal(MANIFEST_NAME, 'gladoffice-web-manifest.txt')
-  assert.match(provenance, /needs: \[gate, build\]\s+if: startsWith\(github\.ref, 'refs\/tags\/'\)/)
+  assert.match(
+    provenance,
+    /needs: \[gate, build, cli-native\]\s+if: startsWith\(github\.ref, 'refs\/tags\/'\)/,
+  )
   assert.match(provenance, /permissions:\s+attestations: write\s+id-token: write\s+steps:/)
   // the signing permission is in this job and the npm publish alone
   assert.equal(workflow.match(/id-token: write/g).length, 2)
   assert.doesNotMatch(build + onMain + deploy + publish, /id-token/)
   assert.match(
     provenance,
-    /uses: actions\/attest-build-provenance@[0-9a-f]{40} # v4\.\d+\.\d+\s+with:\s+subject-path: \|\s+gladoffice-web\.tar\.gz\s+gladoffice-web-manifest\.txt\s+gladoffice-cli\.tgz\n/,
+    /uses: actions\/attest-build-provenance@[0-9a-f]{40} # v4\.\d+\.\d+\s+with:\s+subject-path: \|\s+gladoffice-web\.tar\.gz\s+gladoffice-web-manifest\.txt\s+gladoffice-cli\.tgz\s+gladoffice-cli-\*\.tgz\n/,
   )
+  // the six platform packages, every artifact cli-native.yml keeps
+  assert.match(provenance, /pattern: gladoffice-cli-\*\s+merge-multiple: true/)
   assert.ok(provenance.indexOf('download-artifact') < provenance.indexOf('attest-build-provenance'))
   // a refused or failed deploy, or a tag off main, never publishes a manifest of bytes that are
   // not live, nor replaces the manifest of the build that is (a rebuild of a deployed tag)
@@ -171,8 +183,9 @@ test('the npm job publishes the attested CLI package after the deploy, with an O
     npm,
     /actions\/checkout|bun |web-setup|npm pack|npm ci|npm install(?! -g npm@)/,
   )
-  const verify = stepOf(npm, 'Verify the attestation of the CLI package')
-  assert.match(verify, /gh attestation verify gladoffice-cli\.tgz --repo "\$GITHUB_REPOSITORY"/)
+  const verify = stepOf(npm, 'Verify the attestation of the CLI packages')
+  assert.match(verify, /for file in gladoffice-cli-\*\.tgz gladoffice-cli\.tgz; do/)
+  assert.match(verify, /gh attestation verify "\$file" --repo "\$GITHUB_REPOSITORY"/)
   assert.match(
     verify,
     /--signer-workflow "\$GITHUB_REPOSITORY\/\.github\/workflows\/release-web\.yml"/,
@@ -181,11 +194,12 @@ test('the npm job publishes the attested CLI package after the deploy, with an O
   // dist-tags over OIDC need npm 11.21.0, pinned exactly
   assert.match(npm, /run: npm install -g npm@11\.(2[1-9]|[3-9]\d)\.\d+\n/)
   const order = [
-    'name: gladoffice-cli',
+    'name: gladoffice-cli\n',
+    'pattern: gladoffice-cli-*',
     'gh attestation verify',
     'npm install -g npm@',
-    'npm publish gladoffice-cli.tgz --tag "${channel:-stable}" --ignore-scripts',
-    'npm dist-tag add "gladoffice@$version" latest',
+    'npm publish "$file" --tag "${channel:-stable}" --access public --ignore-scripts',
+    'npm dist-tag add "$name@$version" latest',
   ]
   order.forEach((text, i) => {
     assert.ok(npm.includes(text), text)
@@ -204,30 +218,44 @@ test('the npm publish runs once per version under its channel, and latest moves 
     .join('\n')
   const dir = mkdtempSync(join(tmpdir(), 'gladoffice-npm-publish-'))
   try {
-    // an npm that knows the versions in PUBLISHED and the latest tag LATEST, and logs the rest
+    // an npm that knows the name@version pairs in PUBLISHED and the latest tag LATEST
+    // (PLATFORM_LATEST for the platform packages, when set), and logs the rest
     writeFileSync(
       join(dir, 'npm'),
       [
         '#!/usr/bin/env bash',
         'if [ "$1" = view ]; then',
-        '  case "$2" in',
-        '    gladoffice@*) v=${2#gladoffice@}; [[ " $PUBLISHED " == *" $v "* ]] && echo "$v" && exit 0; echo E404 >&2; exit 1 ;;',
-        '    *) [ "$3" = dist-tags.latest ] && echo "$LATEST"; exit 0 ;;',
+        '  case "$3" in',
+        '    version) [[ " $PUBLISHED " == *" $2 "* ]] && echo "${2##*@}" && exit 0; echo E404 >&2; exit 1 ;;',
+        '    dist-tags.latest) [[ "$2" == @gladoffice/* ]] && echo "${PLATFORM_LATEST:-$LATEST}" || echo "$LATEST"; exit 0 ;;',
         '  esac',
+        '  exit 0',
         'fi',
         'echo "npm $*" >> calls.txt',
       ].join('\n'),
       { mode: 0o755 },
     )
-    const run = (version, tag, published, latest) => {
+    const keys = Object.keys(PLATFORMS)
+    const names = [...keys.map((key) => `@gladoffice/cli-${key}`), 'gladoffice']
+    const files = [...keys.map((key) => `gladoffice-cli-${key}.tgz`), 'gladoffice-cli.tgz']
+    /** the seven tarballs at `version`; `edit` changes a package.json by its name */
+    const pack = (version, edit = () => {}) =>
+      names.forEach((name, i) => {
+        const folder = join(dir, `pack-${i}`)
+        rmSync(folder, { recursive: true, force: true })
+        mkdirSync(join(folder, 'package'), { recursive: true })
+        const manifest = { name, version }
+        if (name === 'gladoffice')
+          manifest.optionalDependencies = Object.fromEntries(
+            names.slice(0, 6).map((n) => [n, version]),
+          )
+        edit(manifest)
+        writeFileSync(join(folder, 'package/package.json'), JSON.stringify(manifest))
+        spawnSync('tar', ['-czf', join(dir, files[i]), 'package'], { cwd: folder })
+      })
+    const run = (version, tag, published, latest, { edit, platformLatest = '' } = {}) => {
       rmSync(join(dir, 'calls.txt'), { force: true })
-      rmSync(join(dir, 'package'), { recursive: true, force: true })
-      mkdirSync(join(dir, 'package'))
-      writeFileSync(
-        join(dir, 'package/package.json'),
-        JSON.stringify({ name: 'gladoffice', version }),
-      )
-      spawnSync('tar', ['-czf', 'gladoffice-cli.tgz', 'package'], { cwd: dir })
+      pack(version, edit)
       const result = spawnSync('bash', ['-c', script], {
         cwd: dir,
         encoding: 'utf8',
@@ -237,33 +265,57 @@ test('the npm publish runs once per version under its channel, and latest moves 
           GITHUB_REF_NAME: tag,
           PUBLISHED: published,
           LATEST: latest,
+          PLATFORM_LATEST: platformLatest,
         },
       })
       const log = join(dir, 'calls.txt')
       const calls = existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : []
       return { ...result, calls }
     }
-    const v = '1.0.0-alpha.0.dev.2'
-    const publishAs = (tag) => `npm publish gladoffice-cli.tgz --tag ${tag} --ignore-scripts`
-    const toLatest = (version) => `npm dist-tag add gladoffice@${version} latest`
-    // first run: published under its channel, then latest moves to it
-    let result = run(v, `v${v}`, '1.0.0-alpha.0', '1.0.0-alpha.0')
+    const everyone = (version) => names.map((name) => `${name}@${version}`).join(' ')
+    const v = '1.0.0-alpha.0.dev.3'
+    const publishAs = (i, tag) =>
+      `npm publish ${files[i]} --tag ${tag} --access public --ignore-scripts`
+    const toLatest = (i, version) => `npm dist-tag add ${names[i]}@${version} latest`
+    /** the calls for all seven, platform packages first */
+    const each = (fn) => names.flatMap((_, i) => fn(i))
+    // first run: each published under its channel, platform packages first, latest moves to it,
+    // past the placeholder each platform package was created with
+    let result = run(v, `v${v}`, everyone('1.0.0-alpha.0'), '1.0.0-alpha.0', {
+      platformLatest: '0.0.0-placeholder.0',
+    })
     assert.equal(result.status, 0, result.stderr)
-    assert.deepEqual(result.calls, [publishAs('alpha'), toLatest(v)])
+    assert.deepEqual(
+      result.calls,
+      each((i) => [publishAs(i, 'alpha'), toLatest(i, v)]),
+    )
     // a rerun after a publish whose latest step failed: no publish, latest again
-    result = run(v, `v${v}`, `1.0.0-alpha.0 ${v}`, '1.0.0-alpha.0')
+    result = run(v, `v${v}`, everyone(v), '1.0.0-alpha.0')
     assert.equal(result.status, 0, result.stderr)
-    assert.deepEqual(result.calls, [toLatest(v)])
+    assert.deepEqual(
+      result.calls,
+      each((i) => [toLatest(i, v)]),
+    )
+    // a rerun after two platform packages went out: only the other five, then gladoffice
+    result = run(v, `v${v}`, `${names[0]}@${v} ${names[1]}@${v}`, v)
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(
+      result.calls,
+      each((i) => (i < 2 ? [] : [publishAs(i, 'alpha')])),
+    )
     // a rerun once latest is this version, or a newer one: nothing moves
     for (const latest of [v, '1.0.0-alpha.1']) {
-      result = run(v, `v${v}`, `${v} ${latest}`, latest)
+      result = run(v, `v${v}`, everyone(v), latest)
       assert.equal(result.status, 0, result.stderr)
       assert.deepEqual(result.calls, [], latest)
     }
     // a first publish out of order (dev.9 after dev.10): published, latest stays
-    result = run('1.0.0-alpha.0.dev.9', 'v1.0.0-alpha.0.dev.9', v, '1.0.0-alpha.0.dev.10')
+    result = run('1.0.0-alpha.0.dev.9', 'v1.0.0-alpha.0.dev.9', everyone(v), '1.0.0-alpha.0.dev.10')
     assert.equal(result.status, 0, result.stderr)
-    assert.deepEqual(result.calls, [publishAs('alpha')])
+    assert.deepEqual(
+      result.calls,
+      each((i) => [publishAs(i, 'alpha')]),
+    )
     // SemVer order: a release above its prereleases, numbers by value, beta above alpha
     for (const [version, latest] of [
       ['1.0.0', '1.0.0-beta.3'],
@@ -274,18 +326,137 @@ test('the npm publish runs once per version under its channel, and latest moves 
     ]) {
       result = run(version, `v${version}`, '', latest)
       const channel = version.includes('-') ? version.split('-')[1].split('.')[0] : 'stable'
-      assert.deepEqual(result.calls, [publishAs(channel), toLatest(version)], version)
+      assert.deepEqual(
+        result.calls,
+        each((i) => [publishAs(i, channel), toLatest(i, version)]),
+        version,
+      )
     }
     result = run('1.0.0-beta.1', 'v1.0.0-beta.1', '', '1.0.0')
-    assert.deepEqual(result.calls, [publishAs('beta')])
-    // a package that is not the tag's version is never published
-    result = run(v, 'v1.0.0-alpha.1', '', '')
-    assert.notEqual(result.status, 0)
-    assert.match(
-      result.stdout,
-      /the CLI package is 1\.0\.0-alpha\.0\.dev\.2, the tag v1\.0\.0-alpha\.1/,
+    assert.deepEqual(
+      result.calls,
+      each((i) => [publishAs(i, 'beta')]),
     )
-    assert.deepEqual(result.calls, [])
+    // nothing is published when one of the seven is not the tag's version, a platform package
+    // has another name, or gladoffice does not name the six at its version
+    const refused = [
+      [
+        {},
+        'v1.0.0-alpha.1',
+        /gladoffice-cli-linux-x64\.tgz is 1\.0\.0-alpha\.0\.dev\.3, the tag v1\.0\.0-alpha\.1/,
+      ],
+      [
+        { edit: (p) => p.name === names[5] && (p.version = '1.0.0-alpha.0.dev.2') },
+        `v${v}`,
+        /gladoffice-cli-win32-arm64\.tgz is 1\.0\.0-alpha\.0\.dev\.2/,
+      ],
+      [
+        { edit: (p) => p.name === names[2] && (p.name = '@gladoffice/cli-darwin-universal') },
+        `v${v}`,
+        /gladoffice-cli-darwin-x64\.tgz is not @gladoffice\/cli-darwin-x64/,
+      ],
+      [
+        { edit: (p) => p.optionalDependencies && delete p.optionalDependencies[names[3]] },
+        `v${v}`,
+        /optionalDependencies of gladoffice are not the six platform packages at 1\.0\.0-alpha\.0\.dev\.3/,
+      ],
+      [
+        { edit: (p) => p.optionalDependencies && (p.optionalDependencies[names[0]] = '^' + v) },
+        `v${v}`,
+        /optionalDependencies of gladoffice are not the six platform packages/,
+      ],
+    ]
+    for (const [options, tag, message] of refused) {
+      result = run(v, tag, '', '', options)
+      assert.notEqual(result.status, 0, String(message))
+      assert.match(result.stdout, message)
+      assert.deepEqual(result.calls, [], String(message))
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("the CLI's platform packages come from cli-native.yml, one runner each, and go out before gladoffice", () => {
+  // release-web builds all six beside the site build; the push tier builds Linux x64
+  assert.match(
+    workflow,
+    /\n {2}cli-native:\s+needs: gate\s+if: \$\{\{ !failure\(\) && !cancelled\(\) \}\}\s+uses: \.\/\.github\/workflows\/cli-native\.yml\s+permissions:\s+contents: read\n/,
+  )
+  assert.match(
+    read('.github/workflows/ci.yml'),
+    /\n {2}cli-native:\s+uses: \.\/\.github\/workflows\/cli-native\.yml\s+with:\s+platforms: linux-x64\n/,
+  )
+  // the npm job's order is platforms.json's, the platform packages before gladoffice
+  const step = stepOf(npm, 'Publish to npm')
+  assert.equal(/^\s*platforms="([^"]+)"$/m.exec(step)?.[1], Object.keys(PLATFORMS).join(' '))
+  assert.match(step, /tarballs\+="gladoffice-cli\.tgz"\n/)
+  // the reusable workflow only reads, and builds what the spec names
+  assert.match(cliNative, /^on:\n {2}workflow_call:\n[\s\S]*\n {2}workflow_dispatch:\n/m)
+  assert.doesNotMatch(cliNative, /secrets\.|: write|id-token/)
+  assert.match(cliNative, /runs-on: \$\{\{ matrix\.runner \}\}/)
+  const order = [
+    'uses: ./.github/actions/web-setup',
+    'uses: ./.github/actions/wasm',
+    'cargo build --release --locked --manifest-path apps/desktop/native/Cargo.toml -p gladoffice-cli-native --target ${{ matrix.target }}',
+    'const addon = require(process.env.ADDON)',
+    'GLADOFFICE_NATIVE_ADDON: ${{ env.ADDON }}',
+    'run: bunx vitest run tests/native-addon.test.ts tests/native-parity.test.ts',
+    'node apps/desktop/scripts/native-notices.mjs --manifest apps/desktop/native/cli/Cargo.toml',
+    'node packages/cli/scripts/native-packages.mjs platform ${{ matrix.key }}',
+    'npm pack ./.cache/cli-native/package',
+    'name: gladoffice-cli-${{ matrix.key }}\n',
+  ]
+  order.forEach((text, i) => {
+    assert.ok(cliNative.includes(text), text)
+    if (i)
+      assert.ok(
+        cliNative.indexOf(order[i - 1]) < cliNative.indexOf(text),
+        `${text} after ${order[i - 1]}`,
+      )
+  })
+  // the WASM action pins the toolchain the notices take the standard library from
+  assert.match(read('.github/actions/wasm/action.yml'), /toolchain: '1\.94\.0'/)
+})
+
+test("cli-native.yml's matrix is platforms.json, or the platforms a caller names", (t) => {
+  if (spawnSync('bash', ['-c', 'true']).status !== 0) return t.skip('no bash here')
+  const step = cliNative.slice(
+    cliNative.indexOf('- name: The platforms'),
+    cliNative.indexOf('\n  addon:'),
+  )
+  const script = step
+    .slice(step.indexOf('run: |') + 'run: |'.length)
+    .split('\n')
+    .map((line) => line.slice(10))
+    .join('\n')
+  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-cli-native-plan-'))
+  try {
+    mkdirSync(join(dir, 'packages/cli/native'), { recursive: true })
+    writeFileSync(join(dir, 'packages/cli/native/platforms.json'), JSON.stringify(PLATFORMS))
+    const plan = (platforms) => {
+      writeFileSync(join(dir, 'out'), '')
+      const result = spawnSync('bash', ['-c', script], {
+        cwd: dir,
+        encoding: 'utf8',
+        env: { ...process.env, PLATFORMS: platforms, GITHUB_OUTPUT: join(dir, 'out') },
+      })
+      const line = readFileSync(join(dir, 'out'), 'utf8').trim()
+      return { ...result, matrix: line ? JSON.parse(line.replace(/^matrix=/, '')) : null }
+    }
+    const all = plan('')
+    assert.equal(all.status, 0, all.stderr)
+    assert.deepEqual(
+      all.matrix.include,
+      Object.entries(PLATFORMS).map(([key, { target, runner }]) => ({ key, target, runner })),
+    )
+    assert.deepEqual(
+      plan('linux-x64,win32-arm64').matrix.include.map(({ key }) => key),
+      ['linux-x64', 'win32-arm64'],
+    )
+    const unknown = plan('linux-riscv64')
+    assert.notEqual(unknown.status, 0)
+    assert.match(unknown.stderr, /no platform linux-riscv64 in platforms\.json/)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
