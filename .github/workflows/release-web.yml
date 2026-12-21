@@ -10,7 +10,8 @@
 # `production`), verifies the attestation and every file, deploys exactly that tarball to
 # Cloudflare (docs/deploy-cloudflare.md, steps 6 and 8) and checks the live sites against the
 # manifest; `publish` then attaches the manifest and the build's third-party notices to the
-# release, so only a live build has them.
+# release, so only a live build has them; `npm` publishes the CLI package (`gladoffice`) that
+# `build` packed and `provenance` attested, with npm trusted publishing (decision 2026-12-21).
 # The Cloudflare token exists only in `deploy`, in one step.
 # A run by hand without a tag builds and keeps the artifact and attests and deploys nothing.
 # The web app goes live first and waits for no desktop work (owner's release order,
@@ -70,6 +71,27 @@ jobs:
       - name: Version
         if: startsWith(github.ref, 'refs/tags/')
         run: node tools/ci/release-check.mjs "$GITHUB_REF_NAME"
+      # the npm package, packed once here (prepack builds it) and published as these bytes by
+      # `npm`; before the site build, so a CLI that does not build fails early. Packed outside
+      # the checkout: an untracked file would make the sites' build records unclean, which
+      # check-deploy refuses (tools/build-source.mjs)
+      - name: CLI package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/cli"
+          (cd packages/cli && npm pack --pack-destination "$RUNNER_TEMP/cli")
+          mv "$RUNNER_TEMP"/cli/gladoffice-*.tgz "$RUNNER_TEMP/gladoffice-cli.tgz"
+          ls -l "$RUNNER_TEMP/gladoffice-cli.tgz"
+          git status --porcelain --untracked-files=normal | { ! grep .; }
+      - name: Keep the CLI package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gladoffice-cli
+          path: ${{ runner.temp }}/gladoffice-cli.tgz
+          compression-level: 0
+          retention-days: 90
+          if-no-files-found: error
       # gladoffice.com serves the converter under /convert/ (docs/spec/architecture.md,
       # Deploying the converter); without it the build writes an empty module list
       - name: Office converter package
@@ -145,7 +167,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # the only job that signs (id-token); it builds and publishes nothing
+    # the only job that writes attestations; it builds and publishes nothing
     permissions:
       attestations: write
       id-token: write
@@ -154,12 +176,17 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: gladoffice-web
-      - name: Attest the manifest and the tarball
+      - name: The CLI package
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: gladoffice-cli
+      - name: Attest the manifest, the tarball and the CLI package
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             gladoffice-web.tar.gz
             gladoffice-web-manifest.txt
+            gladoffice-cli.tgz
   # a tag off main may build and release, but it is never deployed; failing here, before the
   # approval, keeps the owner from being asked about it
   on-main:
@@ -383,3 +410,65 @@ jobs:
             || gh release create "$GITHUB_REF_NAME" --latest=false --title "GladOffice $GITHUB_REF_NAME" --notes "$notes" \
             || gh release view "$GITHUB_REF_NAME" >/dev/null
           gh release upload "$GITHUB_REF_NAME" gladoffice-web-manifest.txt THIRD-PARTY-NOTICES.txt --clobber
+  # The CLI package goes to npm only once the web release it belongs to is live, as the
+  # attested tarball of this run, never a new pack. npm trusts this workflow file in the
+  # Environment `npm` (its trusted publisher; docs/RELEASE.md, The npm package): no token is
+  # stored, the OIDC token exists in this job alone, and npm adds the provenance itself.
+  # A version is published once; a rerun finds it on npm and sets only the dist-tag again.
+  # The publish sets `latest` (what `npx gladoffice` installs); the prerelease's own tag
+  # (`alpha`, `beta`) follows only while `latest` is this version, so a rerun of an older tag
+  # moves neither back.
+  npm:
+    needs: deploy
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/gladoffice
+    permissions:
+      attestations: read
+      contents: read
+      id-token: write
+    steps:
+      - name: The CLI package
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: gladoffice-cli
+      - name: Verify the attestation of the CLI package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh attestation verify gladoffice-cli.tgz --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-web.yml" \
+            --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA"
+      - name: Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      # trusted publishing needs npm 11.5.1 and its dist-tag command 11.21.0 (docs.npmjs.com,
+      # Trusted publishing); Node 22 comes with npm 10
+      - name: npm for trusted publishing
+        run: npm install -g npm@11.21.3
+      - name: Publish to npm
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(tar -xzOf gladoffice-cli.tgz package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::the CLI package is $version, the tag $GITHUB_REF_NAME"
+            exit 1
+          fi
+          if [ "$(npm view "gladoffice@$version" version 2>/dev/null || true)" = "$version" ]; then
+            echo "gladoffice@$version is already on npm: not published again"
+            latest=$(npm view gladoffice dist-tags.latest)
+          else
+            npm publish gladoffice-cli.tgz --tag latest --ignore-scripts
+            latest=$version
+          fi
+          channel=$(sed -nE 's/^[0-9]+\.[0-9]+\.[0-9]+-([a-z]+).*$/\1/p' <<< "$version")
+          if [ -n "$channel" ] && [ "$latest" = "$version" ]; then
+            npm dist-tag add "gladoffice@$version" "$channel"
+          fi
+          npm view gladoffice dist-tags

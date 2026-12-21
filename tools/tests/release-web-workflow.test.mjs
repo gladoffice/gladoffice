@@ -7,7 +7,15 @@
 // release.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -26,7 +34,8 @@ const build = jobOf('build', 'provenance')
 const provenance = jobOf('provenance', 'on-main')
 const onMain = jobOf('on-main', 'deploy')
 const deploy = jobOf('deploy', 'publish')
-const publish = jobOf('publish')
+const publish = jobOf('publish', 'npm')
+const npm = jobOf('npm')
 /** the text of one step of a job, from its `- name:` line to the next step */
 const stepOf = (job, name) => {
   const start = job.indexOf(`- name: ${name}`)
@@ -70,12 +79,16 @@ test("the web release builds with the runbook's addresses behind the gate and ke
   const steps = [
     'web-setup',
     'release-check.mjs "$GITHUB_REF_NAME"',
+    // outside the checkout, which must stay clean for the sites' build records
+    '(cd packages/cli && npm pack --pack-destination "$RUNNER_TEMP/cli")',
+    'name: gladoffice-cli',
+    'path: ${{ runner.temp }}/gladoffice-cli.tgz',
     'GLADOFFICE_CONVERT_DIR=',
     'bun run build:site',
     'node tools/check-deploy.mjs',
     'node tools/release-manifest.mjs --out gladoffice-web-manifest.txt',
     'tar -cf - $folders | gzip -1 > gladoffice-web.tar.gz',
-    'actions/upload-artifact',
+    'name: gladoffice-web\n',
   ]
   steps.forEach((step, i) => {
     assert.ok(at(step) > 0, step)
@@ -104,11 +117,12 @@ test('the manifest and the tarball are attested by their digests, and the manife
   assert.equal(MANIFEST_NAME, 'gladoffice-web-manifest.txt')
   assert.match(provenance, /needs: \[gate, build\]\s+if: startsWith\(github\.ref, 'refs\/tags\/'\)/)
   assert.match(provenance, /permissions:\s+attestations: write\s+id-token: write\s+steps:/)
-  // the signing permission is in this job alone
-  assert.equal(workflow.match(/id-token: write/g).length, 1)
+  // the signing permission is in this job and the npm publish alone
+  assert.equal(workflow.match(/id-token: write/g).length, 2)
+  assert.doesNotMatch(build + onMain + deploy + publish, /id-token/)
   assert.match(
     provenance,
-    /uses: actions\/attest-build-provenance@[0-9a-f]{40} # v4\.\d+\.\d+\s+with:\s+subject-path: \|\s+gladoffice-web\.tar\.gz\s+gladoffice-web-manifest\.txt/,
+    /uses: actions\/attest-build-provenance@[0-9a-f]{40} # v4\.\d+\.\d+\s+with:\s+subject-path: \|\s+gladoffice-web\.tar\.gz\s+gladoffice-web-manifest\.txt\s+gladoffice-cli\.tgz\n/,
   )
   assert.ok(provenance.indexOf('download-artifact') < provenance.indexOf('attest-build-provenance'))
   // a refused or failed deploy, or a tag off main, never publishes a manifest of bytes that are
@@ -138,6 +152,126 @@ test('the manifest and the tarball are attested by their digests, and the manife
     read('.github/workflows/desktop-release.yml'),
     /Release suite skipped by owner \(the skip-release-suite input of this run\)\./,
   )
+})
+
+test('the npm job publishes the attested CLI package after the deploy, with an OIDC token and no stored one', () => {
+  assert.match(npm, /\n {2}npm:\s+needs: deploy\s+if: startsWith\(github\.ref, 'refs\/tags\/v'\)/)
+  // npm's trusted publisher names this environment; it has no reviewers of its own
+  assert.match(
+    npm,
+    /environment:\s+name: npm\s+url: https:\/\/www\.npmjs\.com\/package\/gladoffice/,
+  )
+  assert.match(npm, /permissions:\s+attestations: read\s+contents: read\s+id-token: write\s+steps:/)
+  assert.doesNotMatch(
+    npm,
+    /secrets\.|NPM_TOKEN|NODE_AUTH_TOKEN|registry-url|: write(?<!id-token: write)/,
+  )
+  // the bytes the build packed and the provenance job attested, never a new pack
+  assert.doesNotMatch(
+    npm,
+    /actions\/checkout|bun |web-setup|npm pack|npm ci|npm install(?! -g npm@)/,
+  )
+  const verify = stepOf(npm, 'Verify the attestation of the CLI package')
+  assert.match(verify, /gh attestation verify gladoffice-cli\.tgz --repo "\$GITHUB_REPOSITORY"/)
+  assert.match(
+    verify,
+    /--signer-workflow "\$GITHUB_REPOSITORY\/\.github\/workflows\/release-web\.yml"/,
+  )
+  assert.match(verify, /--source-ref "\$GITHUB_REF" --source-digest "\$GITHUB_SHA"/)
+  // dist-tags over OIDC need npm 11.21.0, pinned exactly
+  assert.match(npm, /run: npm install -g npm@11\.(2[1-9]|[3-9]\d)\.\d+\n/)
+  const order = [
+    'name: gladoffice-cli',
+    'gh attestation verify',
+    'npm install -g npm@',
+    'npm publish gladoffice-cli.tgz --tag latest --ignore-scripts',
+  ]
+  order.forEach((text, i) => {
+    assert.ok(npm.includes(text), text)
+    if (i) assert.ok(npm.indexOf(order[i - 1]) < npm.indexOf(text), `${text} after ${order[i - 1]}`)
+  })
+})
+
+test('the npm publish runs once per version, and a rerun neither fails nor moves a dist-tag back', (t) => {
+  if (spawnSync('bash', ['-c', 'tar --version && sed --version'], { stdio: 'ignore' }).status !== 0)
+    return t.skip('no bash, GNU tar and sed here')
+  const step = stepOf(npm, 'Publish to npm')
+  const script = step
+    .slice(step.indexOf('run: |') + 'run: |'.length)
+    .split('\n')
+    .map((line) => line.slice(10))
+    .join('\n')
+  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-npm-publish-'))
+  try {
+    // an npm that knows the versions in PUBLISHED and the latest tag LATEST, and logs the rest
+    writeFileSync(
+      join(dir, 'npm'),
+      [
+        '#!/usr/bin/env bash',
+        'if [ "$1" = view ]; then',
+        '  case "$2" in',
+        '    gladoffice@*) v=${2#gladoffice@}; [[ " $PUBLISHED " == *" $v "* ]] && echo "$v" && exit 0; echo E404 >&2; exit 1 ;;',
+        '    *) [ "$3" = dist-tags.latest ] && echo "$LATEST"; exit 0 ;;',
+        '  esac',
+        'fi',
+        'echo "npm $*" >> calls.txt',
+      ].join('\n'),
+      { mode: 0o755 },
+    )
+    const run = (version, tag, published, latest) => {
+      rmSync(join(dir, 'calls.txt'), { force: true })
+      rmSync(join(dir, 'package'), { recursive: true, force: true })
+      mkdirSync(join(dir, 'package'))
+      writeFileSync(
+        join(dir, 'package/package.json'),
+        JSON.stringify({ name: 'gladoffice', version }),
+      )
+      spawnSync('tar', ['-czf', 'gladoffice-cli.tgz', 'package'], { cwd: dir })
+      const result = spawnSync('bash', ['-c', script], {
+        cwd: dir,
+        encoding: 'utf8',
+        env: {
+          ...process.env,
+          PATH: `${dir}:${process.env.PATH}`,
+          GITHUB_REF_NAME: tag,
+          PUBLISHED: published,
+          LATEST: latest,
+        },
+      })
+      const log = join(dir, 'calls.txt')
+      const calls = existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n') : []
+      return { ...result, calls }
+    }
+    const v = '1.0.0-alpha.0.dev.2'
+    // first run: published as latest, then the prerelease's own tag
+    let result = run(v, `v${v}`, '1.0.0-alpha.0', '1.0.0-alpha.0')
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(result.calls, [
+      `npm publish gladoffice-cli.tgz --tag latest --ignore-scripts`,
+      `npm dist-tag add gladoffice@${v} alpha`,
+    ])
+    // a rerun after a publish whose dist-tag step failed: no publish, the tag again
+    result = run(v, `v${v}`, `1.0.0-alpha.0 ${v}`, v)
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(result.calls, [`npm dist-tag add gladoffice@${v} alpha`])
+    // a rerun of an older tag once a newer version is latest: nothing moves
+    result = run(v, `v${v}`, `${v} 1.0.0-alpha.1`, '1.0.0-alpha.1')
+    assert.equal(result.status, 0, result.stderr)
+    assert.deepEqual(result.calls, [])
+    // a stable version has no prerelease tag
+    result = run('1.0.0', 'v1.0.0', v, v)
+    assert.deepEqual(result.calls, ['npm publish gladoffice-cli.tgz --tag latest --ignore-scripts'])
+    // a package that is not the tag's version is never published
+    result = run(v, 'v1.0.0-alpha.1', '', '')
+    assert.notEqual(result.status, 0)
+    assert.match(
+      result.stdout,
+      /the CLI package is 1\.0\.0-alpha\.0\.dev\.2, the tag v1\.0\.0-alpha\.1/,
+    )
+    assert.deepEqual(result.calls, [])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
 
 test('the tarball holds the folders the manifest lists', (t) => {
@@ -181,13 +315,12 @@ test('the deploy job runs only for a v tag on main, in the production environmen
   )
   // the owner approves each deploy: the environment holds the reviewers and the secrets
   assert.match(deploy, /environment:\s+name: production\s+url: https:\/\/gladoffice\.com\//)
-  assert.equal(workflow.match(/environment:/g).length, 1)
+  assert.equal(workflow.match(/environment:\s+name: production/g).length, 1)
   // never two at once, across tags too, and a waiting deploy is never cancelled by a newer one
   assert.match(deploy, /concurrency:\s+group: production-deploy\s+cancel-in-progress: false/)
   // the job reads: no write permission, no signing
   assert.match(deploy, /permissions:\s+attestations: read\s+contents: read\s+steps:/)
   assert.doesNotMatch(deploy, /: write|id-token/)
-  assert.equal(workflow.match(/id-token: write/g).length, 1, 'only the provenance job signs')
 })
 
 test('the deploy job verifies the attestation and every file before it uploads anything, and runs nothing else', () => {

@@ -2663,8 +2663,9 @@ Vitest, tsc and the CLI build resolve those as before.
 
 - **Versions.** Nothing is published yet; the owner publishes, by hand, after setting the
   versions in the workspace `package.json` files (they stay `0.1.0` until then;
-  Releases and version numbers). An agent never runs `npm publish` or `npm login`.
-  Publish from the packed folder: `npm publish dist-packages/<folder> --access public`,
+  Releases and version numbers). An agent never runs `npm publish`, `npm dist-tag` or
+  `npm login` on any machine; the one automatic publish is the release workflow's, for the
+  `gladoffice` CLI package (Releases and version numbers). Publish from the packed folder: `npm publish dist-packages/<folder> --access public`,
   dependencies first, with a prerelease dist-tag while the product is Alpha or Beta.
 
 `tools/tests/pack-packages.test.mjs` (in `test:web:unit`): `packs a package into dist with
@@ -2797,9 +2798,15 @@ are releases of `gladoffice/assets` and carry the packs that `packs.json` pins a
 desktop office converter (Build and hosting, Large files outside git), are never marked
 latest, and stay up as long as a commit pins them.
 
-Nothing is published to npm yet. When the `gladoffice` package is published, a
-prerelease goes out under the `alpha` or `beta` dist-tag (`npm publish --tag alpha`),
-never under `latest`.
+The `gladoffice` npm package (`packages/cli`) is published by the release workflow, from
+`1.0.0-alpha.0.dev.2` on (decision 2026-12-21; [RELEASE.md](../RELEASE.md), The npm
+package): `release-web.yml`'s `npm` job publishes the tarball its `build` job packed and its
+`provenance` job attested, only after that tag's web deploy went live, with npm trusted
+publishing (GitHub's OIDC token; no npm token is stored; npm adds the provenance). An agent
+never runs `npm publish`, `npm dist-tag` or `npm login`. Each version gets the `latest`
+dist-tag, which `npx gladoffice` installs, and a prerelease also its own tag (`alpha` or
+`beta`), so both name the newest release; a rerun of an older tag moves neither back.
+`1.0.0-alpha.0` was published by hand.
 
 Format and schema versions (`.glad` schema 6, music schema 1), protocol versions
 (bridge protocol v1) and feature generations ("responsive v2", "motion v3") are not
