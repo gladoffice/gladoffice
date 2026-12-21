@@ -16,6 +16,7 @@ import {
 import { homeCategories } from '../../apps/web/src/file-kind'
 import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import { gladDocument } from './glad-file'
+import { tabKey } from './helpers/keyboard'
 
 // the cards and counts below have SVG and Video in them; feature-off.spec.ts checks a build
 // without (architecture.md, Feature switches)
@@ -258,15 +259,15 @@ test('format tooltips open by keyboard and bubble actions work with Enter and Sp
   await page.goto('/')
   const bubble = page.locator('.card-formats.docs[data-formats="opens"]')
   await page.locator('.create-card.docs').focus()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   await expect(bubble).toBeFocused()
   await expect(page.getByRole('tooltip')).toContainText('Opens: .docx .docm .dotx')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('tooltip')).toHaveCount(0)
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   await expect(page.getByRole('tooltip')).toContainText('Exports: .pdf .html .png')
   await expect(page.getByRole('tooltip')).toContainText('Saves: .docx .docm .dotx')
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   await expect(page.getByRole('tooltip')).toHaveCount(0)
 
   let pickers = 0
@@ -516,7 +517,7 @@ test('the Home template search opens the gallery with its results', async ({ pag
   expect(inset!.x).toBeGreaterThan(bounds!.x)
   expect(inset!.x + inset!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width)
   await input.focus()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   await expect(button).toBeFocused()
   await button.click()
   await expect(gallery).toBeVisible()

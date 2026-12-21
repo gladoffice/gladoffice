@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { repoRoot } from './helpers'
+import { tabKey } from './helpers/keyboard'
 
 /** a few bytes are enough: the page lists files by their extension */
 const file = (name: string) => ({
@@ -113,7 +114,7 @@ test('with no files, a highlighted target is chosen by click or Enter', async ({
   await chip(map, 'pdf').focus()
   let ext: string | undefined
   for (let step = 0; step < 80 && !ext; step++) {
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(tabKey(page))
     ext = await page.evaluate(
       () =>
         document.activeElement?.closest('.cmap-node.is-to')?.getAttribute('data-ext') ?? undefined,
