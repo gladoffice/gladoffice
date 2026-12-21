@@ -54,8 +54,10 @@ jobs:
               *Cargo.lock) lockfiles+=(-L "Cargo.lock:$file") ;;
             esac
           done < <(git ls-files '*bun.lock' '*Cargo.lock')
-          "$RUNNER_TEMP/osv-scanner" scan source "${lockfiles[@]}" --format json --output-file osv-results.json
-          status=$?
+          # Actions runs bash with -e: exit 1 means "found advisories", which must reach the
+          # warning below instead of ending the step
+          status=0
+          "$RUNNER_TEMP/osv-scanner" scan source "${lockfiles[@]}" --format json --output-file osv-results.json || status=$?
           if [ "$status" -gt 1 ]; then
             echo "::error::OSV-Scanner did not run (exit $status)"
             exit 1
