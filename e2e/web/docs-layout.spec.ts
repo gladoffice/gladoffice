@@ -7,6 +7,7 @@ import { loadDocsStrings, translate } from '../../packages/docs-core/src/i18n/lo
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { openLanguageList } from './bar-menu-helpers'
+import { tabKey } from './helpers/keyboard'
 
 // These cases target the final Svelte ribbon's semantic contract. The parent runs
 // them against its central preview after integrating that root; source checks do
@@ -217,7 +218,7 @@ async function walkFold(page: Page, frame: FrameLocator, launcher: Locator) {
       false,
     )
     visited.add(focusedIndex)
-    if (index + 1 < count) await page.keyboard.press('Tab')
+    if (index + 1 < count) await page.keyboard.press(tabKey(page))
   }
   await page.keyboard.press('Escape')
   await check(launcher).toHaveAttribute('aria-expanded', 'false')
