@@ -106,6 +106,12 @@ While mounted, the controller publishes `window.__gladofficeDocs` (the live edit
 status line and HTML export) for test automation; disposal removes only the hook
 still owned by that controller. Everything else goes through its returned API.
 
+Shortcuts belong to the document that holds the focus. With nothing focused they belong to
+the document last pressed: Safari focuses no button on a click, so after a press on the
+ribbon or on the preview's Export PDF, ⌘P reached the page's body and printed the frame
+instead of opening the Print dialog (`docs-print.spec.ts` on macOS WebKit).
+
+- `Docs Svelte root takes a shortcut pressed with nothing focused after a press on its chrome`
 - `Docs Svelte root quick access undo and redo reflect the live history`
 - `Docs Svelte root dispatches note comment date time and formatting mark shortcuts`
 - `Docs Svelte root releases its editor and ignores keyboard events after disposal`
