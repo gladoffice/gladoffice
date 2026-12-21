@@ -7,6 +7,7 @@
 import { writeFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, featureSvg, featureSvgOff, openFile } from './helpers'
+import { caretKey } from './helpers/keyboard'
 
 test.skip(!featureSvg, featureSvgOff)
 
@@ -168,7 +169,7 @@ async function offsets(
   await page.mouse.dblclick(on.x, on.y)
   const box = svg.locator('input.canvas-text-editor')
   await expect(box).toBeFocused({ timeout: 5_000 })
-  await box.press('End')
+  await box.press(caretKey('End'))
   // the editor's inputs fade their colour (global.css), so the red letters below are only red
   // once that fade is off: at a busy machine's frame rate two frames caught them half-faded
   const quiet = `.canvas-text-box, .canvas-text-editor { caret-color: transparent !important; outline: none !important; transition: none !important }

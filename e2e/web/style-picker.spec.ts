@@ -4,6 +4,7 @@
 // editors' Design panel: design-panel.spec.ts.
 import { expect, test, type Page } from '@playwright/test'
 import { fallbackFileApis } from './helpers'
+import { tabKey } from './helpers/keyboard'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -73,11 +74,11 @@ test('the style card chooses from the keyboard', async ({ page }) => {
   const choose = card.locator('[data-style-choose]')
   await choose.focus()
   // Tab moves to the card's own controls, each a stop
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   await expect(card.locator('[data-similar]')).toBeFocused()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   await expect(card.locator('[data-favourite]')).toBeFocused()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   await expect(card.locator('[data-style-details]')).toBeFocused()
   await choose.focus()
   await page.keyboard.press('Space')
