@@ -40,6 +40,7 @@ import { actionsTable } from './check-web-build/actions.mjs'
 import {
   brotli11,
   engineChecks,
+  engineWorkerLoadErrors,
   measureTemplateData,
   pickerDataErrors,
   pickerErrors,
@@ -145,6 +146,7 @@ export {
   pictureIndexErrors,
   pickerDataErrors,
   engineChecks,
+  engineWorkerLoadErrors,
 } from './check-web-build/templates.mjs'
 export {
   IMAGE_EDITOR_BROTLI,
@@ -224,6 +226,7 @@ async function main() {
   errors.push(...pictureLibraryErrors(report))
   const engine = engineChecks(report)
   errors.push(...engine.errors)
+  errors.push(...engineWorkerLoadErrors(report, dist))
   const picture = imageEditorChecks(report)
   errors.push(...picture.errors)
   // the source's languages, so one left out of the build is named
