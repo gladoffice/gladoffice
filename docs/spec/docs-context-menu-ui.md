@@ -32,6 +32,11 @@ existing successful-write-before-delete rule. Parent-owned dialogs and operation
 keep their callbacks.
 
 The menu captures the editor, document, selection and clicked target for one opening.
+The selection it captures is the one the right-click left: Safari on macOS selects the word
+under the pointer before the menu opens, and the menu takes that word, its items active
+(`a right-click on the caret, where Safari selected the word, opens the menu on that word`;
+on macOS WebKit `Docs context menu keyboard routes field editing and safe links` and `Docs
+phone numbering value applies and undoes a list restart`).
 Each right-click or menu-key press starts a new menu session, even at the same spot. Hosts pass live `canEdit`, `readOnly`
 and a stable `documentKey`; mutating entries recheck all guards at activation.
 Changing the selection, document, editor or active subeditor invalidates the captured
