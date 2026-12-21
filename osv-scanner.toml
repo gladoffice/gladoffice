@@ -6,8 +6,8 @@
 # decision; such an entry says so in its section. Every entry expires, so it comes back to be
 # checked again.
 
-# zip (0.6 in the vendored ironcalc, 4 in the spreadsheet engine, 8 in calamine): every one is
-# in ZipArchive::extract, the stream reader, AES entries (feature aes-crypto) or the legacy
+# zip (0.6 in the vendored ironcalc, 4 in the spreadsheet engine; calamine's 9 is fixed): every
+# one is in ZipArchive::extract, the stream reader, AES entries (feature aes-crypto) or the legacy
 # Shrink/Reduce/Implode decoders (feature legacy-zip). We only open entries by name through
 # ZipArchive with the deflate feature; nothing extracts to disk.
 [[IgnoredVulns]]
