@@ -293,6 +293,10 @@ behaves as Safari does, unlike Playwright's WebKit on Linux:
   the keyboard (`docs-view.spec.ts`, Word Count).
 - A right-click selects the word under the pointer before the `contextmenu` event; an editor
   that captures its selection in that event reads the browser's selection first (Docs).
+- The runner is slow: a 500 ms wait took 1.35 s. A test that checks an exported page's own
+  effects at a moment holds the page's Web Animations from their start (an init script that
+  pauses what `Element.prototype.animate` returns) and shows them at a set `currentTime`
+  (`motion-b1b.spec.ts`), never after a fixed wait.
 - Tab from a dialog's last text field skips its buttons and leaves the editor's frame; the
   shared modal brings such a focus back to the dialog's other end (`dialog-tab.ts`).
 - The editors' shortcuts are ⌘ ones: a test presses `ControlOrMeta+z`, not `Control+z`,
