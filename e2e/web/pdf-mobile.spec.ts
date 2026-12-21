@@ -66,6 +66,23 @@ async function openFixture(page: Page, comment = false) {
   return { frame, bytes }
 }
 
+/**
+ * A new window size, once the editor has laid out for it: the tab strip re-splits its tabs in
+ * the frame after the resize, and on a slow runner a check right after the resize still sees the
+ * old split (a tab hidden in "…" while the strip has room for it).
+ */
+async function resize(page: Page, frame: FrameLocator, size: { width: number; height: number }) {
+  await page.setViewportSize(size)
+  await frame
+    .locator('body')
+    .evaluate(
+      () =>
+        new Promise<void>((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        ),
+    )
+}
+
 async function selectTab(frame: FrameLocator, id: string) {
   const control = frame.getByTestId(`tab-${id}`)
   // a narrow strip moves the tabs that do not fit into its "…" menu
@@ -220,9 +237,12 @@ for (const profile of mobileProfiles) {
       await expect(frame.locator('#pdf-ribbon-panel')).toBeHidden()
       await clickReachable(toggle)
       await expect(frame.locator('#pdf-ribbon-panel')).toBeVisible()
-      await page.setViewportSize({ width: profile.viewport.width === 320 ? 390 : 320, height: 568 })
+      await resize(page, frame, {
+        width: profile.viewport.width === 320 ? 390 : 320,
+        height: 568,
+      })
       await walk()
-      await page.setViewportSize({ width: 1280, height: 800 })
+      await resize(page, frame, { width: 1280, height: 800 })
       await walk()
       await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
       expect(await saveMobileBytes(page, frame, info, profile.lang, 'mobile-ribbon.pdf')).toEqual(
