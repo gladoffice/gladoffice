@@ -291,6 +291,10 @@ behaves as Safari does, unlike Playwright's WebKit on Linux:
   chrome's chords, `chrome-key-route.ts`). A dialog opened by a click therefore has no
   opener to give the focus back to; a test that checks that hand-back opens the dialog from
   the keyboard (`docs-view.spec.ts`, Word Count).
+- A right-click selects the word under the pointer before the `contextmenu` event; an editor
+  that captures its selection in that event reads the browser's selection first (Docs).
+- Tab from a dialog's last text field skips its buttons and leaves the editor's frame; the
+  shared modal brings such a focus back to the dialog's other end (`dialog-tab.ts`).
 - The editors' shortcuts are ⌘ ones: a test presses `ControlOrMeta+z`, not `Control+z`,
   unless it checks a key that is Control on the Mac too.
 - Home and End only scroll a text field; ⌘← and ⌘→ go to the line's ends and ⌘↑ and ⌘↓ to
