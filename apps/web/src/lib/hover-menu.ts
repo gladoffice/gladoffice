@@ -131,6 +131,8 @@ export class HoverMenu {
     this.#pointer = 'keyboard'
   }
   focusout = (event: FocusEvent): void => {
-    if (!this.root?.contains(event.relatedTarget as Node)) this.hide()
+    // Safari focuses no item on a press: focus moving to nothing must not close the menu
+    // before the click lands (docs/spec/shell.md, Language menu); `outside` closes it
+    if (event.relatedTarget && !this.root?.contains(event.relatedTarget as Node)) this.hide()
   }
 }

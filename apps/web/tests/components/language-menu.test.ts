@@ -93,3 +93,21 @@ it('choosing a language from the keyboard closes the menu and keeps it closed', 
   expect(document.activeElement).toBe(button)
   expect(expanded()).toBe('false')
 })
+
+it('a press on an item that takes no focus keeps the menu open (Safari)', () => {
+  fireEvent.keyDown(outside, { key: 'Tab' })
+  button.focus()
+  flushSync()
+  expect(expanded()).toBe('true')
+  const item = document.querySelector<HTMLElement>('.language-list [role="menuitemradio"]')!
+  // Safari focuses no button on a press: the focus leaves for nothing
+  fireEvent.pointerDown(item, { pointerType: 'mouse' })
+  button.blur()
+  flushSync()
+  expect(expanded()).toBe('true')
+  // focus moving to an element outside still closes it
+  button.focus()
+  outside.focus()
+  flushSync()
+  expect(expanded()).toBe('false')
+})

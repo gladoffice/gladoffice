@@ -950,6 +950,13 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
     reopen it. Tests (`apps/web/tests/components/language-menu.test.ts`):
     - `the language menu opens on keyboard focus and Enter toggles it closed and open`
     - `choosing a language from the keyboard closes the menu and keeps it closed`
+    - `a press on an item that takes no focus keeps the menu open (Safari)`
+  - Focus that moves to another element outside the menu closes it; focus that moves to
+    nothing does not, since Safari focuses no link or button on a click and a press on an
+    item would otherwise close the menu before its click lands. A press outside closes it.
+    The top bar's other menus (`hover-menu.ts`), the static pages' language menu and their
+    links disclosure (`site/language-menu.js`) and the Help pages' menu (`site/site-menu.js`)
+    follow the same rule (`e2e/web/site-pages.spec.ts` on macOS WebKit).
   - Choosing a language switches immediately: the shell, open editors and the AI panel
     all re-render.
   - The page is not reloaded, and the scroll position and unsaved work are kept.
