@@ -580,8 +580,8 @@ electron:addon`, never on install. The root package's own `postinstall` (zh-TW
   entry in the root `overrides`, `name@major` where several majors are locked). One that
   cannot be reached from what we ship (a dev or build tool, a function or feature we never
   use, a target we do not build) goes into `osv-scanner.toml` with its reason and an
-  `ignoreUntil` date; one that can be reached goes there only when no fix can be taken yet and
-  a decision accepts its impact (css-what under svgo, 2026-12-21). Both scans pass it with
+  `effectiveUntil` date; one that can be reached goes there only when no fix can be taken yet
+  and a decision accepts its impact (css-what under svgo, 2026-12-21). Both scans pass it with
   `--config`, since the scanner looks for a config only beside each lockfile
   (`tools/tests/release-web-workflow.test.mjs`). `tools/web-notices/*-Cargo.lock` is a record
   of a third-party build, read for licence notices only, so its findings are only reported.

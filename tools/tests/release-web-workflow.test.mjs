@@ -785,7 +785,8 @@ test('every advisory the scan ignores has a reason and an expiry, and both scans
     assert.ok(id, entry)
     assert.ok(!ids.has(id), `${id} is listed twice`)
     ids.add(id)
-    assert.match(entry, /^ignoreUntil = \d{4}-\d{2}-\d{2}$/m, id)
+    // effectiveUntil: osv-scanner 2.7 reads ignoreUntil only as a deprecated spelling
+    assert.match(entry, /^effectiveUntil = \d{4}-\d{2}-\d{2}$/m, id)
     assert.match(entry, /^reason = "[^"]{20,}"$/m, id)
   }
 })
