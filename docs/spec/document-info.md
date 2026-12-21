@@ -68,7 +68,8 @@ part of Info and are never changed by it.
     of Common metadata; a role this version does not name is listed as it is and kept) and
     **Remove**; **Add author** adds an empty row. A row without a name is not stored.
   - **Description**, a text area of three lines (Office's "Comments").
-  - **Keywords**, one text field: what is typed is split at `;` or `,`, and the keywords
+  - **Keywords**, one text field: what is typed is split at `;` or `,`, their
+    full-width forms (U+FF1B, U+FF0C) or the ideographic comma (U+3001), and the keywords
     show joined with `"; "`.
   - **Language**, one text field of BCP 47 tags separated by commas or spaces, the primary
     first; they show joined with `", "`.

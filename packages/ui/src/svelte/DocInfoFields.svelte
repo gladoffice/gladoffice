@@ -77,7 +77,8 @@
   const overLimit = (list: readonly string[]) =>
     list.length > METADATA_LIMITS.items || list.some((s) => s.length > METADATA_LIMITS.text)
   const tags = $derived(text.language.split(/[\s,]+/).filter(Boolean))
-  const keywordList = $derived(splitKeywords(text.keywords))
+  // full-width separators are a typist's; one read from a file may be part of a keyword
+  const keywordList = $derived(splitKeywords(text.keywords.replace(/[，；、]/g, ';')))
   const languageError = $derived(!tags.every(isLanguageTag) || overLimit(tags))
   const keywordsError = $derived(text.keywords !== openedKeywords && overLimit(keywordList))
   const licenseError = $derived(
@@ -132,8 +133,7 @@
   }
   /** what was typed, as it is stored: the keywords joined with "; ", the tags with ", " */
   function tidyKeywords(): void {
-    if (text.keywords !== openedKeywords && !keywordsError)
-      text.keywords = joinList(splitKeywords(text.keywords))
+    if (text.keywords !== openedKeywords && !keywordsError) text.keywords = joinList(keywordList)
   }
   function tidyLanguage(): void {
     if (!languageError) text.language = tags.join(', ')

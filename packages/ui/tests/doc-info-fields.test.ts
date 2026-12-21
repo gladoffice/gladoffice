@@ -137,6 +137,8 @@ describe('DocInfoFields', () => {
     expect(view.last()!.keywords).toEqual(['a', 'b', 'c'])
     change(keywords)
     expect(keywords.value).toBe('a; b; c')
+    type(keywords, '报告，预算；計画、予算')
+    expect(view.last()!.keywords).toEqual(['报告', '预算', '計画', '予算'])
     const language = view.field('language')!
     expect(language.value).toBe('en, fr')
     type(language, 'zh-Hans en,de')
