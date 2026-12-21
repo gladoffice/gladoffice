@@ -2,25 +2,15 @@
 // Quick selection in the Image tab (docs/spec/image-editor.md, Full image editor → More
 // selection tools): a short stroke inside a dark rectangle selects the rectangle and nothing
 // of the white around it; the fill with the foreground shows the selection.
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { pickColor } from './color-field'
-import { editor, fallbackFileApis } from './helpers'
+import { chooseImageTool, editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
-
-/** a tool from its group's flyout (opened with a right-click) */
-async function chooseTool(root: Locator, group: string, tool: string) {
-  await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
-  await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
-    'data-pe-tool',
-    tool,
-  )
-}
 
 test('quick selection selects a part of a picture', async ({ page }) => {
   await page.goto('/#/new/image')
@@ -56,12 +46,12 @@ test('quick selection selects a part of a picture', async ({ page }) => {
   await expect.poll(() => colour(0, 0)).toEqual(white)
 
   // a black rectangle left of the middle
-  await chooseTool(root, 'shapes', 'shapeRect')
+  await chooseImageTool(root, 'shapes', 'shapeRect')
   await drag([-160, -80], [-20, 80])
   await expect.poll(() => colour(-90, 0)).toEqual([0, 0, 0])
 
   // a short stroke inside it with Quick selection
-  await chooseTool(root, 'select', 'quickSelect')
+  await chooseImageTool(root, 'select', 'quickSelect')
   await expect(root.locator('[data-pe-options] [data-pe-select-subject]')).toBeVisible()
   await expect(root.locator('[data-pe-options] [data-pe-sample-all]')).not.toBeChecked()
   await drag([-100, 0], [-80, 10])

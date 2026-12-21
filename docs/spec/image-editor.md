@@ -3847,7 +3847,8 @@ one chunk on use; the worker side stays out`.
       press ends through the tool's own release, including rendering a Move drag and
       recording a stroke or selection. Undo inside an open polygonal lasso removes one
       corner immediately, even while Copy is pending. Other tool-local undo adjustments
-      also follow the tool. A press while a tool's release or lazy load is running is refused.
+      also follow the tool. A press while a tool's release or lazy load is running is refused;
+      while a tool's code loads the canvas says it is busy (`aria-busy`), as during a long action.
       Fills keep their requested layer or mask, colour, settings and region. A selection
       command includes a pending selection outline in its region. The command checks
       geometry, target existence, lock and editable source when it runs. The existing
@@ -5441,6 +5442,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `the Quality card of a Save As sits in the middle of the canvas`, `a layered image saved to a flat format says the layers are not in the file` (`tests/save-dialogs.test.ts`)
 - `the Move tool shows move inside its frame and resize cursors over its handles` (`tests/toolbar.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
+- `while a tool's code loads the canvas is busy and refuses a press; once loaded the tool takes it` (`tests/toolbar.test.ts`)
 - `the notice is a live region that is there before its first message`, `content-aware fill shows its share done`, `Cancel stops a content-aware fill and leaves the layer and history unchanged`, `Escape stops a content-aware fill and records no step`, `Enter while a content-aware fill runs starts no second fill` (`tests/long-actions.test.ts`), `a cancelled spot heal records no step and leaves the layer` (`tests/retouch-tools.test.ts`)
 - `inpaint reports the share done after each pass, up to 1` (`tests/core.test.ts`), `cancelling a fill terminates its worker` (`tests/patch-cancel.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)

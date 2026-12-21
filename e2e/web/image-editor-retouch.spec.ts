@@ -2,7 +2,7 @@
 // Retouch tools in the Image tab (docs/spec/image-editor.md, Retouch tools): the clone
 // stamp's Alt-click source and stroke, as one undo step.
 import { expect, test } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { editor, fallbackFileApis, imageToolReady } from './helpers'
 
 test.setTimeout(120_000)
 
@@ -42,10 +42,7 @@ test('the clone stamp copies from the Alt-clicked source', async ({ page }) => {
   const dot = await colour()
   // the stamp without a source says how to set one
   await root.locator('[data-pe-group="stamp"]').click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
-    'data-pe-tool',
-    'stamp',
-  )
+  await imageToolReady(root, 'stamp')
   await page.mouse.click(...(await at(150, 0)))
   await expect(root.locator('.pe-notice')).toHaveText('Alt+click to set the source')
   await expect.poll(() => colour(150, 0)).toEqual(white)

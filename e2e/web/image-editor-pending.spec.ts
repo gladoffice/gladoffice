@@ -6,7 +6,7 @@
 // are applied at once, one undo step each. Each test starts from a new image: no template
 // pictures (a sparse build runs it).
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { chooseImageTool, editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
 
@@ -65,14 +65,7 @@ async function setup(page: Page) {
     await canvas.focus()
     for (const key of presses) await page.keyboard.press(key)
   }
-  const choose = async (group: string, tool: string) => {
-    await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
-    await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
-    await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
-      'data-pe-tool',
-      tool,
-    )
-  }
+  const choose = (group: string, tool: string) => chooseImageTool(root, group, tool)
 
   await expect.poll(() => colour(0, 0)).toEqual(WHITE)
   await choose('shapes', 'shapeRect')

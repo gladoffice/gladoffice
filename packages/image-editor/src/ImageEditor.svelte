@@ -439,6 +439,7 @@
           bind:this={ed.canvas}
           data-pe-canvas
           tabindex="-1"
+          aria-busy={ed.busy || ed.loadingTool ? 'true' : undefined}
           onpointerdown={(e) => {
             if (ed.queue.running) return
             ed.anim?.edited()

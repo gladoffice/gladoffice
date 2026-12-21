@@ -4,7 +4,7 @@
 // active one's fill, the Move tool moves it, and Layer › Rasterize layer makes it pixels.
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { expectWellColor, pickColor } from './color-field'
-import { editor, fallbackFileApis } from './helpers'
+import { chooseImageTool, editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
 
@@ -33,15 +33,6 @@ async function drag(page: Page, canvas: Locator, from: [number, number], to: [nu
   await page.mouse.move(box.x + box.width * to[0], box.y + box.height * to[1], { steps: 8 })
   await page.mouse.up()
 }
-/** a tool from its group's flyout (opened with a right-click) */
-async function chooseTool(root: Locator, group: string, tool: string) {
-  await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
-  await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
-    'data-pe-tool',
-    tool,
-  )
-}
 
 test("two rectangles make two shape layers; one's fill changes, it moves and is rasterized", async ({
   page,
@@ -53,7 +44,7 @@ test("two rectangles make two shape layers; one's fill changes, it moves and is 
   const badges = root.locator('[data-pe-shape-badge]')
 
   // two rectangles in the foreground colour (black), each its own shape layer
-  await chooseTool(root, 'shapes', 'shapeRect')
+  await chooseImageTool(root, 'shapes', 'shapeRect')
   await drag(page, canvas, [0.2, 0.3], [0.35, 0.5])
   await drag(page, canvas, [0.55, 0.3], [0.7, 0.5])
   await expect(badges).toHaveCount(2)

@@ -5,7 +5,7 @@
 // the model run is slow on the other engines' WebAssembly in CI. Needs the build's
 // `cutout/<hash>/` folder (a full build, or the dev server).
 import { expect, test } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { chooseImageTool, editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(240_000)
 
@@ -62,14 +62,7 @@ test('AI fill removes the selected object in one undo step, from our own origin'
       .evaluateAll((rows) =>
         rows.filter((r) => !r.classList.contains('pe-undone')).map((r) => r.textContent!.trim()),
       )
-  const choose = async (group: string, tool: string) => {
-    await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
-    await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
-    await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
-      'data-pe-tool',
-      tool,
-    )
-  }
+  const choose = (group: string, tool: string) => chooseImageTool(root, group, tool)
 
   // a black object on the white picture
   await expect.poll(() => colour(0, 0)).toEqual([255, 255, 255])

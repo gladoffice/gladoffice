@@ -337,6 +337,25 @@ export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
 }
 
 /**
+ * The image editor takes a press only once the chosen tool's code has loaded
+ * (docs/spec/image-editor.md, Busy): on a slow runner a press right after the choice is refused.
+ */
+export async function imageToolReady(root: Locator, tool: string): Promise<void> {
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    tool,
+  )
+  await expect(root.locator('[data-pe-canvas]')).not.toHaveAttribute('aria-busy', 'true')
+}
+
+/** An image editor tool from its group's flyout (opened with a right-click). */
+export async function chooseImageTool(root: Locator, group: string, tool: string): Promise<void> {
+  await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
+  await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
+  await imageToolReady(root, tool)
+}
+
+/**
  * A long list is the shared menu (MenuSelect; docs/spec/shell.md, UI consistency): the
  * first menu inside `root` picks the entry whose value is `value`.
  */
