@@ -57,8 +57,7 @@
   import { preview } from '../responsive/preview.svelte'
   import { beginFlowMove, flowMove, reordersOnDrag } from './flowMove.svelte'
   import { inAutoLayout } from '../responsive/ops'
-  import { guardMiddlePaste } from './middlePaste'
-  import { clipboardTarget } from '@gladoffice/ui/clipboard-target'
+  import { canvasClipboard } from './middlePaste'
   import { markCopy, pasteRoute } from '../../slides/paste-route'
   import {
     IMAGE_DRAG_MIME,
@@ -920,8 +919,7 @@
 <div
   bind:this={node}
   {@attach canvasWheel}
-  {@attach guardMiddlePaste}
-  {@attach clipboardTarget}
+  {@attach canvasClipboard}
   role="application"
   tabindex="-1"
   data-file-drop

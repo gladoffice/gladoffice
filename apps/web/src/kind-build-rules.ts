@@ -172,8 +172,8 @@ export const imageLikely: AfterOpenRule[] = [
   lazySelect("the Layers header's blend mode"),
   {
     module:
-      /\/packages\/image-editor\/src\/StartCard\.svelte$|\/packages\/ui\/src\/press-menu\.ts$/,
-    why: "a new picture's start card and the long press the editor fetches right after its first open (popups.ts), so both work offline",
+      /\/packages\/image-editor\/src\/StartCard\.svelte$|\/packages\/ui\/src\/(?:press-menu|clipboard-target)\.ts$/,
+    why: "a new picture's start card, the long press (popups.ts) and WebKit's clipboard target (ImageEditor.svelte) the editor fetches right after its first open, so all work offline",
   },
 ]
 

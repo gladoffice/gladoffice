@@ -2,14 +2,14 @@
 // A middle-button drag pans the canvas and never pastes (docs/spec/editors.md, Canvas
 // navigation). Linux browsers paste the primary selection on a middle click: the paste
 // that follows a middle press on the canvas is cancelled before any editor sees it.
+import { clipboardTarget } from '@gladoffice/ui/clipboard-target'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
 
 /** how long after a middle release its paste may still arrive */
 export const MIDDLE_PASTE_MS = 600
 
 const isKeyboardPaste = (e: KeyboardEvent) =>
-  ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === 'KeyV') ||
-  (e.shiftKey && e.key === 'Insert')
+  ((e.ctrlKey || e.metaKey) && !e.altKey && e.code === 'KeyV') || (e.shiftKey && e.key === 'Insert')
 
 /**
  * Guards `node` (a canvas): a middle press there cancels its default and any paste
@@ -66,5 +66,19 @@ export function guardMiddlePaste(node: HTMLElement, ms = MIDDLE_PASTE_MS): () =>
     win.removeEventListener('auxclick', release, opts)
     win.removeEventListener('keydown', key, opts)
     win.removeEventListener('paste', paste, opts)
+  }
+}
+
+/**
+ * The canvas's clipboard attachment: the middle-paste guard, and the clipboard target that
+ * makes WebKit fire Ctrl/⌘+V, C and X there (editors/design-editing.md, Canvas clipboard
+ * keys in Safari).
+ */
+export function canvasClipboard(node: HTMLElement): () => void {
+  const unguard = guardMiddlePaste(node)
+  const untarget = clipboardTarget(node)
+  return () => {
+    unguard()
+    untarget()
   }
 }

@@ -2081,7 +2081,9 @@ Following the owner's decision on rich Photoshop-like shortcuts.
   focus in an editable element, and a click on the canvas focuses the canvas, so Ctrl/⌘+V,
   C and X sent nothing there. The editor keeps the canvas editors' clipboard target
   (`@gladoffice/ui/clipboard-target`; editors/design-editing.md, Canvas clipboard keys in
-  Safari) in its root, also inside the Edit image modal. Ctrl/⌘+Shift+V is not a paste key
+  Safari) in its root, also inside the Edit image modal. It is fetched right after the first
+  open (in its first open it was over the cap, Budgets), so a key pressed before it arrives
+  sends nothing in Safari, as before. Ctrl/⌘+Shift+V is not a paste key
   in Safari, so Paste in place there is Edit › Paste in place.
 - **Edit menu** (owner, 2026-11-12): beside File, before Select (Menus beside File): Undo, Redo, Cut,
   Copy, Paste (and Paste in place), then Content-aware fill (owner, 2026-12-04; Tools ›

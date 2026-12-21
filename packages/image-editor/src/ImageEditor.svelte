@@ -10,7 +10,6 @@
   import { onDestroy, untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
-  import { clipboardTarget } from '@gladoffice/ui/clipboard-target'
   import type { PictureDoc } from './doc'
   import { stringsFor } from './i18n'
   import { PACKS } from './packs'
@@ -319,6 +318,19 @@
   const { onKey, onKeyUp } = keyHandlers(ed)
   const paste = (e: ClipboardEvent) => onPaste(ed, e)
   const copy = (e: ClipboardEvent) => onCopy(ed, e)
+  // WebKit's clipboard keys (Cut, copy and paste › Safari), fetched right after the first open
+  // (Budgets): a key pressed before it arrives sends no event in Safari, as before
+  const clipboardKeys = (root: HTMLElement) => {
+    let off: (() => void) | undefined
+    let gone = false
+    void import('@gladoffice/ui/clipboard-target').then(({ clipboardTarget }) => {
+      if (!gone) off = clipboardTarget(root)
+    })
+    return () => {
+      gone = true
+      off?.()
+    }
+  }
   $effect(() => {
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('keyup', onKeyUp, true)
@@ -403,7 +415,7 @@
 <div
   class="pe-root gladoffice-form"
   bind:this={ed.root}
-  {@attach clipboardTarget}
+  {@attach clipboardKeys}
   data-image-editor
   data-pe-starting={ed.starting && start ? '' : undefined}
 >

@@ -298,8 +298,13 @@ export const synthPrng = /\/packages\/music-core\/src\/synth\/(?:prng|reverb)\.t
  * The one author name (`@gladoffice/ui/user-name`, about 0.2 KB; shell.md, Settings ›
  * Comments) joins them: the PDF editor and the artboard's Comments read it, the same three
  * openings, and in the `FileMenu` chunk every other first open carried it too (build 25).
+ * The canvas editors' clipboard target (`@gladoffice/ui/clipboard-target`, about 0.6 KB;
+ * editors/design-editing.md, Canvas clipboard keys in Safari) joins them: Slides and Design
+ * open with it, and the image editor fetches it right after its first open, where it put that
+ * first open over its cap (100.0 KiB of 99.5, 2026-12-21).
  */
-export const dialogShared = /\/packages\/ui\/src\/(?:modal|dialog-tab|in-view|user-name)\.ts$/
+export const dialogShared =
+  /\/packages\/ui\/src\/(?:modal|dialog-tab|in-view|user-name|clipboard-target)\.ts$/
 
 /**
  * Version history (docs/spec/version-history.md): the store, its actions and the dialog as ONE
