@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+# The release suite's build (artifact web-dist-full), whole: a download can pass with files
+# missing (dist-usercontent/ on macOS and on Linux, 2026-12-21; the preview then refuses to
+# start), so every listed file is checked and a short download is fetched once more.
+name: The release suite's build
+description: Downloads web-dist-full and checks that every file of it arrived
+runs:
+  using: composite
+  steps:
+    - name: Download
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      with:
+        name: web-dist-full
+    - name: Check
+      id: first
+      shell: bash
+      run: |
+        if node tools/ci/web-dist-files.mjs check; then echo "whole=true" >> "$GITHUB_OUTPUT"
+        else echo "::warning::The build arrived short; downloading it again"; df -h .; fi
+    - name: Download again
+      if: steps.first.outputs.whole != 'true'
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      with:
+        name: web-dist-full
+    - name: Check again
+      if: steps.first.outputs.whole != 'true'
+      shell: bash
+      run: node tools/ci/web-dist-files.mjs check

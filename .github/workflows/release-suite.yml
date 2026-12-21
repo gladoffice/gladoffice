@@ -69,11 +69,14 @@ jobs:
       # image editor specs open and the style thumbnails template-site.spec.ts lists (not the
       # 7 GB picture pack: the served copies are in dist/), and the geo pack, without which
       # video-map.spec.ts skips
+      - name: List the build's files, for the check after each download
+        run: node tools/ci/web-dist-files.mjs write
       - name: Keep the build for the other jobs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: web-dist-full
           path: |
+            web-dist-files.txt
             dist
             dist-usercontent
             apps/sheets/fixtures/generated
@@ -114,9 +117,7 @@ jobs:
           # acp-agent and browser-bridge run on Chromium only
           cli: ${{ matrix.browser == 'chromium' }}
       - name: The build
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: web-dist-full
+        uses: ./.github/actions/web-dist
       - name: Round trips, shard ${{ matrix.shard }} of ${{ env.LINUX_SHARDS }}
         shell: bash
         env:
@@ -184,16 +185,7 @@ jobs:
           # acp-agent and browser-bridge run on Chromium, never on Windows
           cli: ${{ matrix.target.browser == 'chromium' && matrix.target.name != 'windows' }}
       - name: The build
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: web-dist-full
-      # a macOS shard's download once passed without dist-usercontent/ (2026-12-21), and the
-      # preview refused to start: fetch it again, with the free space in the log
-      - name: The build, again when the first download fell short
-        if: hashFiles('dist-usercontent/_headers') == ''
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: web-dist-full
+        uses: ./.github/actions/web-dist
       - name: Free space
         if: always()
         shell: bash
@@ -317,9 +309,7 @@ jobs:
         with:
           browsers: ${{ matrix.target.browser }}
       - name: The build
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: web-dist-full
+        uses: ./.github/actions/web-dist
       - name: Start the preview
         shell: bash
         run: |
@@ -443,9 +433,7 @@ jobs:
           packs: all
           browsers: chromium firefox webkit
       - name: The build
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: web-dist-full
+        uses: ./.github/actions/web-dist
       - name: Render harness round trips
         shell: bash
         env:
@@ -501,9 +489,7 @@ jobs:
         with:
           browsers: chromium
       - name: The build
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: web-dist-full
+        uses: ./.github/actions/web-dist
       - name: Baselines of the last green run
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -551,9 +537,7 @@ jobs:
         with:
           browsers: chromium
       - name: The build
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: web-dist-full
+        uses: ./.github/actions/web-dist
       - name: UI sweep
         shell: bash
         env:
@@ -590,9 +574,7 @@ jobs:
         with:
           browsers: chromium
       - name: The build
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: web-dist-full
+        uses: ./.github/actions/web-dist
       - name: Lighthouse on Home and every editor
         shell: bash
         run: |
@@ -630,9 +612,7 @@ jobs:
         with:
           browsers: chromium
       - name: The build
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: web-dist-full
+        uses: ./.github/actions/web-dist
       - name: Accessibility scan (axe-core)
         shell: bash
         env:

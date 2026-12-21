@@ -3,8 +3,19 @@
 import assert from 'node:assert/strict'
 import { execFile, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
-import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs'
+import {
+  existsSync,
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import {
@@ -19,6 +30,7 @@ import {
 import { MAX_QUARANTINED, QUARANTINED, quarantineGrep } from '../../e2e/web/quarantine.ts'
 import { NEW_FONT_SITE } from '../../packages/fonts/src/sites.mjs'
 import { NEW_PICTURE_SITE } from '../../packages/templates/scripts/picture-sites.mjs'
+import { FOLDERS, LIST } from '../ci/web-dist-files.mjs'
 
 const repo = new URL('../../', import.meta.url)
 const workflow = (name) => readFileSync(new URL(`.github/workflows/${name}`, repo), 'utf8')
@@ -459,6 +471,40 @@ test("the full build carries every file the shards' specs read from disk: the pu
   assert.ok(full.includes('packages/templates/assets/img/thumb'))
   // video-map.spec.ts skips without the geo pack, which the full build ships
   assert.ok(full.includes('packages/geo/files'))
+})
+
+test('every job that takes the full build checks that all of it arrived', () => {
+  const text = suite()
+  // the action alone downloads it: again when files are missing, and it fails when they still are
+  assert.doesNotMatch(text, /download-artifact@[^\n]*\n\s+with:\n\s+name: web-dist-full/)
+  for (const name of ['linux', 'macos-shards', 'load-sensitive', 'render-harness', 'visual-diff'])
+    assert.match(job(text, name), /uses: \.\/\.github\/actions\/web-dist$/m, name)
+  const listed = uploadPaths('release-suite.yml', 'web-dist-full')
+  for (const path of [LIST, ...FOLDERS]) assert.ok(listed.includes(path), path)
+  const root = mkdtempSync(join(tmpdir(), 'web-dist-'))
+  try {
+    for (const folder of FOLDERS) {
+      mkdirSync(join(root, folder, 'deep'), { recursive: true })
+      writeFileSync(join(root, folder, 'deep', '.file'), '')
+    }
+    // as the workflow runs it, in the checkout's root
+    const script = fileURLToPath(new URL('tools/ci/web-dist-files.mjs', repo))
+    const run = (command) =>
+      spawnSync(process.execPath, [script, command], { cwd: root, encoding: 'utf8' })
+    assert.equal(run('check').status, 1, 'no list')
+    assert.equal(run('write').status, 0)
+    assert.deepEqual(
+      readFileSync(join(root, LIST), 'utf8').split('\n'),
+      FOLDERS.map((folder) => `${folder}/deep/.file`),
+    )
+    assert.equal(run('check').status, 0)
+    rmSync(join(root, 'dist-usercontent'), { recursive: true })
+    const short = run('check')
+    assert.equal(short.status, 1)
+    assert.match(short.stdout, /1 file\(s\)[^\n]*dist-usercontent\/deep\/\.file/)
+  } finally {
+    rmSync(root, { recursive: true })
+  }
 })
 
 test("the sites job keeps the style site's renders between runs, apart from the deploy's", () => {
