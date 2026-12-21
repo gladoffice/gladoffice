@@ -6,6 +6,7 @@
  * file names.
  */
 import type { PlatformErrorCode } from './errors'
+import { reportMessage, reportStack } from './report-text'
 
 /** Where a user sends a report. */
 export const BUG_REPORT_ISSUES = 'https://github.com/gladoffice/gladoffice/issues'
@@ -65,65 +66,15 @@ export function setReportFileNames(names: (() => string[]) | undefined): void {
 
 const reportFileNames = (): string[] => knownFileNames()
 
-// a word or quoted name that ends like a user's file (not the app's own .js/.css)
-const FILE_EXTENSIONS =
-  'docx?|docm|dotx|xlsx|xlsm|xlsb|xls|xltx|csv|tsv|pptx|pptm|ppsx|potx|ppt|pdf|odt|ods|odp|rtf|txt|md|markdown|html?|xml|json|ya?ml|toml|epub|glad|gladmusic|musicxml|mxl|midi?|abc|zip|heic|heif|avif|jxl|png|jpe?g|gif|webp|bmp|tiff?|svg|psd|mp3|wav|flac|ogg|opus|m4a|aac|mp4|webm|mov|mkv|srt|vtt'
-const QUOTED_FILE = new RegExp(
-  `(["“'‘«])[^"”'’»\\n]{1,200}\\.(?:${FILE_EXTENSIONS})(["”'’»])`,
-  'giu',
-)
-const BARE_FILE = new RegExp(
-  `(?<![\\w/.\\\\%-])[\\p{L}\\p{N}_-][\\p{L}\\p{N}_.()-]*\\.(?:${FILE_EXTENSIONS})(?![\\p{L}\\p{N}_])`,
-  'giu',
-)
-
-/**
- * Leave file names and paths out of a report's text (docs/spec/quality.md, Bug reports):
- * the known names (with and without their extension), names that end like a document or
- * picture, `blob:`, `data:` and `file:` URLs, and home-folder or drive paths.
- */
-function withoutFileNames(text: string, fileNames: string[] = reportFileNames()): string {
-  const names = new Set<string>()
-  for (const raw of fileNames) {
-    const name = raw.trim()
-    // a name this short would blank out ordinary words
-    if (name.length < 3) continue
-    names.add(name)
-    names.add(encodeURIComponent(name))
-    const stem = name.replace(/\.[^.\s]{1,10}$/, '')
-    if (stem !== name && stem.length >= 3) names.add(stem)
-  }
-  let out = text
-  for (const name of [...names].sort((a, b) => b.length - a.length))
-    out = out.split(name).join('<file>')
-  return out
-    .replace(/\bblob:[^\s)'"]+/g, 'blob:<url>')
-    .replace(/(?<![\w-])data:(?:[\w.+-]+\/[\w.+-]+)?[;,][^\s)'"]*/gi, 'data:<…>')
-    .replace(/\bfile:\/\/[^\s)'"]+/gi, 'file:<path>')
-    .replace(/(?<![\w.:/-])\/(?:home|Users)\/[^\s)'"]+/g, '<path>')
-    .replace(/(?<![\w])[A-Za-z]:\\[^\s)'"]+/g, '<path>')
-    .replace(QUOTED_FILE, '$1<file>$2')
-    .replace(BARE_FILE, '<file>')
-}
-
-/** The report with every text field cleared of file names. */
+/** The report with its messages and stacks cleared of names, paths and document text. */
 function cleared(report: ErrorReport): ErrorReport {
   const names = report.fileNames ?? reportFileNames()
-  const clear = (text: string | undefined) =>
-    text === undefined ? undefined : withoutFileNames(text, names)
-  const last = report.lastUncaught
-  const stack = clear(report.stack)
-  const lastStack = clear(last?.stack)
-  return {
-    ...report,
-    message: clear(report.message)!,
-    ...(stack !== undefined ? { stack } : {}),
-    lastUncaught: last && {
-      ...last,
-      message: clear(last.message)!,
-      ...(lastStack !== undefined ? { stack: lastStack } : {}),
-    },
-  }
+  const clear = <T extends { message: string; stack?: string }>(error: T): T => ({
+    ...error,
+    message: reportMessage(error.message, names),
+    ...(error.stack === undefined ? {} : { stack: reportStack(error.stack, names) }),
+  })
+  return { ...clear(report), lastUncaught: report.lastUncaught && clear(report.lastUncaught) }
 }
 
 /** The last uncaught error, unless it is the one reported. */

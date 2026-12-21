@@ -206,7 +206,7 @@ describe("the shell's package formats", () => {
     notes.entries.set('backup.txt', encoded('b'))
     folder.log.reads.length = 0
     await expect(openPackageFolder(folder, FOLDER_KINDS)).rejects.toThrow(
-      /differ only in letter case: notes\/Backup\.txt and notes\/backup\.txt\. Rename one/,
+      /differ only in letter case: "notes\/Backup\.txt" and "notes\/backup\.txt"\. Rename one/,
     )
     expect(folder.log.reads.filter((path) => path !== 'mimetype')).toEqual([])
   })

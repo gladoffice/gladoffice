@@ -158,14 +158,15 @@ const LISTED = LIMITS.count + 64
 const NAME_BYTES = 255
 const PATH_BYTES = 1024
 
+// a name stands in quotes in every message, so a bug report can leave it out (report-text.ts)
 const tooLarge = (path: string, limits = LIMITS) =>
   new PlatformError(
-    `${path} makes the document folder larger than a package may be.`,
+    `"${path}" makes the document folder larger than a package may be.`,
     'io-error',
     'Open file',
     {
       params: {
-        detail: `${path}: over ${limits.count} files, ${limits.entry} bytes a file or ${limits.total} bytes in all`,
+        detail: `"${path}": over ${limits.count} files, ${limits.entry} bytes a file or ${limits.total} bytes in all`,
       },
     },
   )
@@ -363,10 +364,10 @@ const fold = foldName
 /** What a save could only make by moving an entry or changing its kind: refused. */
 const notInPlace = (path: string) =>
   new PlatformError(
-    `The document cannot be saved into this folder as it is: ${path} is in the way. Save it under another name.`,
+    `The document cannot be saved into this folder as it is: "${path}" is in the way. Save it under another name.`,
     'io-error',
     'Save file',
-    { params: { detail: `${path}: save under another name` } },
+    { params: { detail: `"${path}": save under another name` } },
   )
 
 /** What the save could not make without the format's reader refusing the folder: refused. */
@@ -818,42 +819,42 @@ const MIMETYPE_MAX = 256
 
 const caseTwins = (a: string, b: string, operation: string) =>
   new PlatformError(
-    `Two files differ only in letter case: ${a} and ${b}. Rename one.`,
+    `Two files differ only in letter case: "${a}" and "${b}". Rename one.`,
     'io-error',
     operation,
-    { params: { detail: `two files differ only in letter case: ${a} and ${b} — rename one` } },
+    { params: { detail: `two files differ only in letter case: "${a}" and "${b}" — rename one` } },
   )
 
 const notPackageFile = (path: string, operation: string) =>
   new PlatformError(
-    `${path} is a link, a special file or has a name GladOffice can't read. Move it out of the folder.`,
+    `"${path}" is a link, a special file or has a name GladOffice can't read. Move it out of the folder.`,
     'io-error',
     operation,
     {
       params: {
-        detail: `${path} is a link, a special file or has a name GladOffice can't read — move it out of the folder`,
+        detail: `"${path}" is a link, a special file or has a name GladOffice can't read — move it out of the folder`,
       },
     },
   )
 
 const markedName = (path: string, operation: string) =>
   new PlatformError(
-    `A name starts with an invisible mark (U+FEFF): ${path}. Rename it.`,
+    `A name starts with an invisible mark (U+FEFF): "${path}". Rename it.`,
     'io-error',
     operation,
     {
       params: {
-        detail: `a name that starts with an invisible mark (U+FEFF): ${path} — rename it`,
+        detail: `a name that starts with an invisible mark (U+FEFF): "${path}" — rename it`,
       },
     },
   )
 
 const separatorName = (path: string, operation: string) =>
   new PlatformError(
-    `A name reads as a path separator: ${path}. Rename it.`,
+    `A name reads as a path separator: "${path}". Rename it.`,
     'io-error',
     operation,
-    { params: { detail: `a name that reads as a path separator: ${path} — rename it` } },
+    { params: { detail: `a name that reads as a path separator: "${path}" — rename it` } },
   )
 
 const notAPackage = (name: string) =>

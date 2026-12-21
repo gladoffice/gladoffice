@@ -1916,13 +1916,35 @@ the message>`, at most 80 characters. Body (English Markdown, not a UI string): 
   `encodeURIComponent`, so GitHub and the browsers take it: the stack is cut first, then
   the last uncaught error's stack, then the message (and the last uncaught error's
   message); a cut ends in "…" and never splits a character.
-- **No file names.** The report (copied text, title and body) replaces the names of the
-  files the shell or frame knows (the open tabs' names, the frame's file, its sources and
-  renames, with and without the extension) with `<file>`, any word or quoted name ending
-  in a document, picture or media extension with `<file>`, `blob:` and `data:` URLs with
-  `blob:<url>` and `data:<…>`, `file:` URLs with `file:<path>`, and home-folder or drive
-  paths (`/home/…`, `/Users/…`, `C:\…`) with `<path>`. The known names are registered with
-  `setReportFileNames` (the shell: its tabs' names; an editor frame: its own).
+- **No file names and no document text.** The report (copied text, title and body) clears
+  each message and stack (`packages/platform/src/report-text.ts`), rather too much than too
+  little:
+  - the names of the files the shell or frame knows (the open tabs' names, the frame's file,
+    its sources and renames, with and without the extension) become `<file>`; they are
+    registered with `setReportFileNames` (the shell: its tabs' names; an editor frame: its
+    own);
+  - a name ending in the extension of any format GladOffice knows (`CATEGORY_FORMATS`; every
+    extension the app opens) becomes `<file>` with the words before it back to a colon or a
+    quote, as they may be its own (`a file name with spaces is left out whole`, `every kind
+of file the app opens is a file name in a report`);
+  - a path (`/…`, `~/…`, `C:\…`, `\\server\…`) becomes `<path>` and a `file:` URL
+    `file:<path>`, up to the last file name on the line, else to its end; `blob:` and `data:`
+    URLs become `blob:<url>` and `data:<…>`, any other address outside gladoffice.com
+    `<url>` (`a path or an address outside the app is left out`);
+  - quoted text, a markup tag and a cell's sheet name become `<text>` and `<tag>`, except the
+    words a browser quotes of the program (`reading 'x'`, `Failed to execute 'x' on 'Y'`); a
+    JSON, XML, URL or number parser's quote of its source goes whole, and a message keeps
+    its first line only, as parsers show their source in the next ones (`document text is
+left out`, with the messages Chromium, Firefox and WebKit gave; `what names only the
+program stays`);
+  - a stack keeps the message it starts with, cleared the same way, and the lines that name
+    code and where it is (`a stack keeps the lines that name code and clears the message
+before them`).
+
+  Tests: `packages/platform/tests/report-text.test.ts`. No pattern can tell a bare word of the
+  document, or a bare folder name without an extension, from the message around it: a message
+  of our own puts such a piece in quotes.
+
 - **Who opens the tab.** The page whose button was clicked opens it with `window.open`
   (`noopener,noreferrer`) before anything awaits, so popup blockers let it through: the
   shell for its panels and notices and for Code & Text and Music, the editor frame
