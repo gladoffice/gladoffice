@@ -979,10 +979,11 @@ test('the narrow bar collapses every icon into the Menu, with submenus, in both 
     await expect(rows.nth(10)).toHaveAttribute('data-github', '')
     await expect(rows.nth(10)).toHaveAttribute('target', '_blank')
     await expect(rows.nth(10)).toHaveAttribute('rel', 'noopener noreferrer')
-    // the list pops in from scale(0.8) (.menu-pop), so boxes are only final once it settles
-    await list.evaluate((element) =>
-      Promise.all(element.getAnimations().map((animation) => animation.finished)),
-    )
+    // the list pops in from scale(0.8) (.menu-pop), so boxes are only final once it settles;
+    // on a slow runner the transition may not have started when its animations are read
+    await expect
+      .poll(() => list.evaluate((element) => getComputedStyle(element).transform))
+      .toBe('none')
     for (const row of await rows.all())
       expect(Math.round((await box(row)).height)).toBeGreaterThanOrEqual(44)
     // the list stays inside the window
