@@ -1598,6 +1598,11 @@ licences:
   of that age or newer; an older glibc fails to load it and the CLI uses WASM. musl (Alpine)
   has no package: `libc: ["glibc"]` keeps npm from installing the Linux packages there, and a
   copy installed anyway fails to load, so Alpine runs WASM.
+- Windows on Arm (`win32-arm64`) builds rav1e without its `asm` feature: its aarch64
+  assembly is GNU `.S` files that MSVC's tools do not assemble (the core's `Cargo.toml` gives
+  `asm` to every other desktop target). There rav1e's Rust code alone encodes, by rav1e's own
+  account several times slower than with its SIMD kernels, still on all cores; not measured
+  (no such machine here). The desktop app ships no Windows on Arm build.
 - Each package carries `LICENSE` (Apache-2.0) and `licenses/`, the native notice inventory of
   the addon's crate graph for its target (`apps/desktop/scripts/native-notices.mjs --manifest
 apps/desktop/native/cli/Cargo.toml --target <triple>`; desktop-native-notices.md). No
