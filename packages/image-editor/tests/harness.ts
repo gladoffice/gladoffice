@@ -75,9 +75,9 @@ export function stubBrowser(): void {
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      constructor(private callback: () => void) {}
-      observe() {
-        this.callback()
+      constructor(private callback: (entries: unknown[]) => void) {}
+      observe(target: Element) {
+        this.callback([{ target, contentRect: { width: 400, height: 300 } }])
       }
       disconnect() {}
     },

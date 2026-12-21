@@ -170,6 +170,13 @@ down as the app does`; test depth, 2026-11-19).
   before it, past 200 %), the playing frame and the onion skin too; at or below 100 % the
   picture is smoothed as before. There is no option: it is display only, for every picture
   (Pixel art, below).
+  The canvas takes the window's size from its size observer's entry, never from a layout
+  read in the callback: WebKit reports the size before the editor's lazy stylesheet has
+  loaded, and a read then forces the layout it held back, which it reports as a
+  ResizeObserver loop error (as Home, shell.md; release suite, WebKit, 2026-12-21).
+  Acceptance: `the canvas takes its size from the size observer's entry`
+  (`packages/image-editor/tests/rail.test.ts`); E2E `image: opens with no console error`
+  (`e2e/web/ui-consistency.spec.ts`).
   **A small picture opens zoomed in** (owner decision, 2026-11-14, #17; usability review
   I-P8): when the picture would fit at twice its size or more, the fit (on open, Fit width
   & height and Ctrl/⌘+0) zooms in by the largest whole factor that fits, at most 800 %, so
