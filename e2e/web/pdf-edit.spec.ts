@@ -61,8 +61,10 @@ test('pdf font picker sets a GladOffice font and embeds a subset of it', async (
     await frame.getByTestId('tab-edit').click()
   await frame.getByTestId('font-family').click()
   const picker = frame.getByTestId('font-picker')
-  await expect(picker.locator('[data-font-group="gladoffice"]')).toBeVisible()
+  // checked after a search: without one the device's fonts come first and, where many are
+  // installed (Windows), push the GladOffice group below the rows the list renders
   await picker.getByRole('combobox', { name: 'Font family' }).fill('Inter')
+  await expect(picker.locator('[data-font-group="gladoffice"]')).toBeVisible()
   await picker.locator('[data-font-family="Inter"]').click()
   await expect(picker).toHaveCount(0)
   await expect(frame.getByTestId('busy')).toHaveCount(0)

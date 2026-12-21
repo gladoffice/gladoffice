@@ -182,9 +182,19 @@ function timeOpen(opener: Locator) {
  * renders only the rows near its viewport and previews only the rows on screen.
  */
 async function expectPickerNearView(picker: Locator, label: string) {
-  // the full list, from the picker's own row (Local Font Access is granted)
-  await picker.locator('[data-font-list-all]').click()
+  // the full list, from the picker's own row (Local Font Access is granted). The row ends the
+  // device group, so where many common fonts are installed (Windows) it is below the rows
+  // the list renders until the list scrolls to it.
   const scroller = picker.locator('.scroll')
+  const listAll = picker.locator('[data-font-list-all]')
+  await expect
+    .poll(async () => {
+      if (await listAll.count()) return true
+      await scroller.evaluate((el) => (el.scrollTop += el.clientHeight / 2))
+      return false
+    })
+    .toBe(true)
+  await listAll.click()
   const listed = () =>
     picker.locator('[role="listbox"]').evaluate((el) => el.getBoundingClientRect().height / 34)
   await expect.poll(listed).toBeGreaterThanOrEqual(600)
