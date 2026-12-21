@@ -467,3 +467,53 @@ of three: wall (ms) / main-thread time (ms) / longest task (ms); raw output
 | .glad write (Save)  | 1,334 / 1,298 / 1,221 | 359 / 95 / 0      | −73% |
 
 Firefox and WebKit are measured with the final all-browser round.
+
+## Lighthouse LCP on the live site, dev.1 (2026-12-21)
+
+The first measurement on the real hosting (gladoffice.com, Workers static assets), Lighthouse
+13.5.0 with `tools/lighthouse-pages.mjs --presets mobile --runs 1 --lcp`, Chrome 158 headless,
+fresh browser per run, each run started only at a 1-minute load under 4. Medians of three runs;
+reports in `../tmp/lcp-1221/prod/`.
+
+| Page                          | Mobile LCP (s) | Runs (s)         | FCP (s) | TBT (ms) | CLS   | LCP element                       |
+| ----------------------------- | -------------- | ---------------- | ------- | -------- | ----- | --------------------------------- |
+| `/`                           | **3.24**       | 2.97, 3.31, 3.24 | 1.47    | 1533     | 0.000 | Home's heading in the HTML        |
+| `/new/doc` (302)              | **3.21**       | 3.59, 3.21, 3.11 | 1.58    | 2219     | 0.003 | Home's heading in the HTML        |
+| `/#/new/doc`                  | **3.13**       | 2.70, 3.13, 3.17 | 1.41    | 3459     | 0.003 | Home's heading in the HTML        |
+| `/styles` (307 to `/styles/`) | **6.16**       | 6.36, 5.56, 6.16 | 2.26    | 101      | 0.000 | a style card's picture            |
+| `/styles/art-deco`            | **3.08**       | 2.36, 3.44, 3.08 | 2.39    | 39       | 0.001 | `p.top-also` (the top's keywords) |
+| `/help`                       | 1.90           | 2.63, 1.90, 1.87 | 1.65    | 16       | 0.000 | the hero's `h1`                   |
+
+Causes, from the reports' network records and `lcp-breakdown-insight`:
+
+- **Home and the editors' first open** (`/`, `/#/new/doc`): the race of Heading in the HTML on
+  the hosting's latencies. The heading paints once the four render-blocking style sheets are in
+  (about 370-450 ms observed), and by then the 28 initial scripts are in too (220-240 KB), so the
+  simulation charges them before the paint: 3.0-3.3 s, against 2.2 s on a local preview, whose
+  requests take no server time. Putting the style sheets before the scripts in the HTML changed
+  nothing measurable (live A/B through a routed document, six pairs). Left for Beta's scripts
+  after the first paint (TODO); within Alpha only fewer first-open bytes would move it.
+- **`/new/doc`**: the 302 costs about 0.1 s on the median (one hop of about 170 ms observed); the
+  rest is Home's race. The redirect stays: the app is built with relative addresses
+  (`base: './'`), so answering `/new/doc` with the page itself would need an HTML of its own.
+- **`/styles`**: the 307 to `/styles/` (the canonical address every link uses) is one hop; the
+  largest paint is a card picture with `loading="lazy"`, requested only after layout, about 2.7 s
+  into the observed load, from the picture site. Fixed: a list page's first four cards load
+  eagerly with `fetchpriority="high"` (styles-site.md, Browsing the styles).
+- **`/styles/art-deco`**: in two of three runs the eager still life (116 KB from the picture site,
+  below the first screen on a phone) finished before the first paint and was counted (3.44 and
+  3.08 s against 2.36 s when it did not). Fixed: a style page's pictures load lazily.
+
+Local A/B of the two style pages, the site before (A) and after (B), served by one small gzip
+server (`../tmp/lcp-1221/ab/`), pictures and fonts from the live picture and font sites, runs
+interleaved. The machine was busy (load 12-28), so these compare A with B and certify nothing:
+
+| Page               | A runs (s)       | B runs (s) | Note                                                     |
+| ------------------ | ---------------- | ---------- | -------------------------------------------------------- |
+| `/styles/`         | 6.78, 4.28, 7.19 | 4.41, 3.71 | the card pictures now start with the page's style sheets |
+| `/styles/art-deco` | 2.11, 1.96       | 2.32, 2.30 | the local server is too fast for the picture to race     |
+
+Still over 3.0 s after these fixes, to confirm on the hosting after the next deploy: `/styles/`
+(its picture comes from a second origin, so its connection and the four pictures' 115 KB follow
+the page; the B runs' render delay was 0.6 s of a loaded CPU) and Home with the editors' first
+open (Beta, scripts after the first paint).
