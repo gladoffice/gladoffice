@@ -101,9 +101,15 @@ test('the theme spreads from the toggle in a circle', async ({ page }) => {
   await page.locator('#theme-button').click()
   const after = before === 'dark' ? 'light' : 'dark'
   await expect(page.locator('html')).toHaveAttribute('data-theme', after)
-  const reveals = await page.evaluate(
-    () => (window as unknown as { __reveals: { circle?: string; frames?: string[] }[] }).__reveals,
-  )
+  const readReveals = () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { __reveals: { circle?: string; frames?: string[] }[] }).__reveals,
+    )
+  // The shell takes the theme before the transition's update ends (it still waits for the
+  // editor frames), and the circle starts only once the transition is ready.
+  await expect.poll(async () => (await readReveals())[0]?.circle).toBeDefined()
+  const reveals = await readReveals()
   expect(reveals).toHaveLength(1)
   // the circle starts at the button, near the top right
   const [, x, y] = /^circle\(0% at ([\d.]+)% ([\d.]+)%\)$/.exec(reveals[0]!.circle ?? '') ?? []
