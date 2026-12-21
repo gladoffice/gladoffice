@@ -288,6 +288,11 @@ describe('music editor', () => {
     const second = await mountEditor(host, piece)
     expect(piece.onTitle).toHaveBeenLastCalledWith('song')
     second.dispose()
+    // an opened file restored with unsaved edits: still its file name
+    const restored = { ...context(musicFile(sampleBytes)), unsaved: true, named: true }
+    const third = await mountEditor(host, restored)
+    expect(restored.onTitle).toHaveBeenLastCalledWith('song.gladmusic')
+    third.dispose()
   })
 
   it('starts a new song, names it from its title and exports WAV', async () => {

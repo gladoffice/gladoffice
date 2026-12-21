@@ -588,6 +588,7 @@ export async function mountInPage(
       file: tab.opens,
       ...(tab.template && !tab.opens ? { template: tab.template } : {}),
       ...(tab.opens && (!tab.file || tab.saveAsFirst || tab.dirty) ? { unsaved: true } : {}),
+      ...(tab.named ? { named: true } : {}),
       ...(tab.chosen ? { chosen: true } : {}),
       ...(tab.link ? { linked: true } : {}),
       platform,

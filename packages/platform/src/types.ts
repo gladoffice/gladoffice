@@ -143,6 +143,12 @@ export interface EditorContext {
    */
   unsaved?: boolean
   /**
+   * The tab is named after a file of its own (an opened or saved file), also when `unsaved`
+   * (restored with unsaved edits after a crash): it keeps that file's name (docs/spec/shell.md,
+   * Header › Tabs › Names).
+   */
+  named?: boolean
+  /**
    * The user chose this editor or viewer for the file themselves (Open a file as hex), so
    * it is no fallback for a format nothing else opens (docs/spec/conversions.md, Unknown files).
    */
