@@ -1668,6 +1668,60 @@ gladoffice-cli-native`) and the parity tests run against it on every push, so th
 
 #### Measured (the command line)
 
-To be filled: the Linux x64 addon's size against the WASM files it stands in for
-(`avif_enc.wasm`, `trace.wasm` and `rusty_mp3.wasm`, which stay in the package for the
-fallback), and each routed operation native against WASM in the CLI on a realistic input.
+2026-12-21, Linux x64: an i7-12700H (20 threads), Ubuntu with glibc 2.43, Node 24.21; the
+addon a local `cargo build --release --locked -p gladoffice-cli-native` of `b01e184193`
+(version `1.0.0-alpha.0.dev.2`); the WASM the CLI's own `dist/`.
+
+**Size.** The addon does not replace the WASM files: they stay for the fallback, so an
+install that gets a platform package is the addon larger.
+
+| File                                  | Bytes     | gzip -9   |
+| ------------------------------------- | --------- | --------- |
+| `gladoffice.node` (release, stripped) | 3,473,096 | 1,441,967 |
+| `avif_enc.wasm`                       | 3,485,872 | 1,116,248 |
+| `trace.wasm`                          | 113,766   | 48,236    |
+| `rusty_mp3.wasm`                      | 141,745   | 67,871    |
+| the three WASM files                  | 3,741,383 | 1,232,355 |
+
+**Speed.** In the CLI's process, through its own functions (`convert --to avif`,
+`svgTracer`, `encodeSound`), the median of 5 calls after a first one; load average 1–7
+(other agents' jobs). Milliseconds:
+
+| Operation (input)                                                  | WASM   | Native | Gain |
+| ------------------------------------------------------------------ | ------ | ------ | ---- |
+| `convert --to avif`, quality 60 (a 1200 × 900 photo, PNG)          | 2,163  | 644    | 3.4× |
+| `convert --to avif`, quality 60 (a 4000 × 3000 photo, a 15 MB PNG) | 16,801 | 6,674  | 2.5× |
+| MP3, 192 kbit/s (5 minutes of 44.1 kHz stereo)                     | 8,864  | 3,553  | 2.5× |
+| MP3 in place, 64 kbit/s (1 minute of 22.05 kHz mono)               | 388    | 146    | 2.7× |
+| Trace image, Automatic (a 3000 × 3000 logo)                        | 6,387  | 4,315  | 1.5× |
+| Trace image, Automatic (a 4000 × 3000 photo)                       | 4,548  | 3,843  | 1.2× |
+| Trace image, Automatic (a 4000 × 2665 cartoon)                     | 7,874  | 6,174  | 1.3× |
+
+A cold call, a new `gladoffice` process each time (start, module load, the WASM compile or
+the addon's load, the work), median of 5 at load 0.9–1.1; `gladoffice --version` alone takes
+85 ms. Milliseconds:
+
+| Command                                                       | WASM  | Native | Gain |
+| ------------------------------------------------------------- | ----- | ------ | ---- |
+| `convert photo.png --to avif` (1200 × 900)                    | 2,331 | 681    | 3.4× |
+| `audio render track.wav --out track.mp3` (5 minutes stereo)   | 9,774 | 4,227  | 2.3× |
+| `svg apply logo.svg` with `traceImage` (the 3000 × 3000 logo) | 7,549 | 5,647  | 1.3× |
+
+The tracer gains least: only its curve fitting is native, the rest of the pipeline is the
+same JavaScript (Trace image, Measured), and at the CLI's Medium quality the fitting is the
+smaller share. The large AVIF reads and scales the same 15 MB PNG either way.
+
+**Same result** (`native-parity.test.ts`, this machine):
+
+- MP3: byte for byte in all eight files (44.1 kHz stereo at 192 and 128 kbit/s, speech at
+  96, 48 kHz, and in place 22.05, 16, 8 and 24 kHz).
+- Trace image: the same shapes, labels and order everywhere; identical shapes 6 of 6 (logo,
+  Flat and Automatic), 263 of 278 (photo, Photo), 384 of 407 (photo, Automatic, High) and
+  137 of 151 (scan, Line art: 90.7%, near the 90% the test asks; another glibc may round
+  elsewhere).
+- AVIF: four style-site photos (1200 × 800) at 60, 80 and 90 gave −3.5%, +0.9% and +7.5% of
+  the web encoder's bytes, and SSIM (ffmpeg, RGB) −0.0018, +0.0013 and +0.0015. Three of the
+  calibration's photos alone at 60: +4.2%, +8.0% and −6.7%. The 5% holds over many photos,
+  not each one, so the test allows 10% over its four. On smooth synthetic pictures (gradients,
+  noise, flat colours) rav1e's file was 23–53% larger than libaom's at 60 and within 14% at
+  90; the calibration has photos only.
