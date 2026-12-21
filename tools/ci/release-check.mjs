@@ -63,6 +63,13 @@ export const VERSION_FILES = {
     'apps/desktop/native/Cargo.lock',
     cargoLockEntry('gladoffice-desktop-node'),
   ],
+  // the npm CLI's addon, whose version the CLI checks before it loads it (native-compute.md,
+  // The command line)
+  'apps/desktop/native/cli/Cargo.toml': ['apps/desktop/native/cli/Cargo.toml', cargoPackage],
+  'apps/desktop/native/Cargo.lock (gladoffice-cli-native)': [
+    'apps/desktop/native/Cargo.lock',
+    cargoLockEntry('gladoffice-cli-native'),
+  ],
   'bun.lock (gladoffice)': ['bun.lock', bunLockEntry('packages/cli')],
   'bun.lock (@gladoffice/web)': ['bun.lock', bunLockEntry('apps/web')],
   'bun.lock (@gladoffice/desktop)': ['bun.lock', bunLockEntry('apps/desktop')],

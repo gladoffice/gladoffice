@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 # The desktop app's Rust code (docs/spec/desktop-electron.md, Rust layout): the core library,
-# the Node addon on top of it, and the spreadsheet engine's binary. One lock file and one
-# release profile for all three.
+# the Node addon on top of it, the spreadsheet engine's binary and the npm CLI's addon
+# (native-compute.md, The command line). One lock file and one release profile for all four.
 [workspace]
-members = ["core", "node"]
+members = ["core", "node", "cli"]
 resolver = "2"
 
 # IronCalc as the WASM build vendors it (packages/xlsx-wasm/rust/Cargo.toml): the same

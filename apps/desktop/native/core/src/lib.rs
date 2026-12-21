@@ -4,58 +4,79 @@
 // keeps git folders, serves the bridge endpoint for outside AI clients, keeps remembered AI
 // settings in the system keychain, sends the in-app AI's requests, starts the AI panel's
 // local agents and runs native compute. The Tauri shell and the Node addon call it; each
-// gives it a `Host`.
+// gives it a `Host`. Without the `shell` feature only native compute is built, for the CLI's
+// addon (docs/spec/native-compute.md, The command line), which needs no keychain, git or network.
+#[cfg(feature = "shell")]
 use std::sync::{Arc, Mutex};
 
 pub mod host;
 pub mod rt;
 pub use host::Host;
-
-#[cfg(desktop)]
-pub mod agent_confirm;
-pub mod agents;
-#[cfg(desktop)]
-pub mod local_agents;
-// where the open and save dialogs start (docs/spec/desktop.md, Dialog start folder)
-#[cfg(desktop)]
-pub mod start_folder;
-#[cfg(desktop)]
-pub mod user_path;
-pub mod atomic_save;
-pub use atomic_save::write_atomically;
-
-pub mod launch_files;
-pub use launch_files::{openable_files, openable_paths, LaunchQueue, Opened};
-
-pub mod granted_paths;
-pub mod grants;
-pub use grants::Grants;
-mod folder;
-pub mod package_folders;
-// git folders (docs/spec/git-folder.md): the interface, and gitoxide behind it on the desktop
-pub mod git_folder;
-#[cfg(desktop)]
-pub mod git_gix;
-pub use granted_paths::GrantedPaths;
-
-#[cfg(desktop)]
-pub mod bridge;
-#[cfg(desktop)]
-pub mod bridge_server;
-pub mod fetch;
-pub mod keychain;
 // native compute (docs/spec/native-compute.md)
 pub mod native;
+
+#[cfg(all(desktop, feature = "shell"))]
+pub mod agent_confirm;
+#[cfg(feature = "shell")]
+pub mod agents;
+#[cfg(all(desktop, feature = "shell"))]
+pub mod local_agents;
+// where the open and save dialogs start (docs/spec/desktop.md, Dialog start folder)
+#[cfg(all(desktop, feature = "shell"))]
+pub mod start_folder;
+#[cfg(all(desktop, feature = "shell"))]
+pub mod user_path;
+#[cfg(feature = "shell")]
+pub mod atomic_save;
+#[cfg(feature = "shell")]
+pub use atomic_save::write_atomically;
+
+#[cfg(feature = "shell")]
+pub mod launch_files;
+#[cfg(feature = "shell")]
+pub use launch_files::{openable_files, openable_paths, LaunchQueue, Opened};
+
+#[cfg(feature = "shell")]
+pub mod granted_paths;
+#[cfg(feature = "shell")]
+pub mod grants;
+#[cfg(feature = "shell")]
+pub use grants::Grants;
+#[cfg(feature = "shell")]
+mod folder;
+#[cfg(feature = "shell")]
+pub mod package_folders;
+// git folders (docs/spec/git-folder.md): the interface, and gitoxide behind it on the desktop
+#[cfg(feature = "shell")]
+pub mod git_folder;
+#[cfg(all(desktop, feature = "shell"))]
+pub mod git_gix;
+#[cfg(feature = "shell")]
+pub use granted_paths::GrantedPaths;
+
+#[cfg(all(desktop, feature = "shell"))]
+pub mod bridge;
+#[cfg(all(desktop, feature = "shell"))]
+pub mod bridge_server;
+#[cfg(feature = "shell")]
+pub mod fetch;
+#[cfg(feature = "shell")]
+pub mod keychain;
+#[cfg(feature = "shell")]
 pub mod storage;
+#[cfg(feature = "shell")]
 pub mod system_region;
+#[cfg(feature = "shell")]
 pub mod updates;
 
 /// Where remembered AI settings live: the system keychain, or on Android the Keystore
 /// through the mobile app's plugin.
+#[cfg(feature = "shell")]
 #[derive(Clone)]
 pub struct Keychain(pub Arc<dyn keychain::Backend>);
 
 /// Off the async threads: the system keychain may wait for the user to unlock it.
+#[cfg(feature = "shell")]
 async fn in_keychain<T: Send + 'static>(
     keychain: &Keychain,
     use_it: impl FnOnce(&dyn keychain::Backend) -> Result<T, String> + Send + 'static,
@@ -66,30 +87,35 @@ async fn in_keychain<T: Send + 'static>(
         .map_err(|_| "The system keychain could not be used.".to_string())?
 }
 
+#[cfg(feature = "shell")]
 pub async fn keychain_get(keychain: &Keychain, name: String) -> Result<Option<String>, String> {
     in_keychain(keychain, move |backend| keychain::get(backend, &name)).await
 }
 
+#[cfg(feature = "shell")]
 pub async fn keychain_set(keychain: &Keychain, name: String, secret: String) -> Result<(), String> {
     in_keychain(keychain, move |backend| keychain::set(backend, &name, &secret)).await
 }
 
+#[cfg(feature = "shell")]
 pub async fn keychain_delete(keychain: &Keychain, name: String) -> Result<(), String> {
     in_keychain(keychain, move |backend| keychain::delete(backend, &name)).await
 }
 
 /// Files handed to the app before the page was ready to receive them.
+#[cfg(feature = "shell")]
 #[derive(Default)]
 pub struct LaunchFiles(pub Mutex<LaunchQueue>);
 
 /// Files are granted one by one, document folders with what they hold; the list is saved
 /// once for the whole batch.
+#[cfg(feature = "shell")]
 pub fn grant_opened(grants: &Grants, opened: &[Opened]) {
     let paths = |folder: bool| opened.iter().filter(move |item| item.folder == folder).map(|item| item.path.as_str());
     grants.grant_all(paths(false), paths(true));
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "shell"))]
 mod tests {
     use super::*;
 

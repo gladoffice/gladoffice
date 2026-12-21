@@ -31,6 +31,8 @@ const VERSION_FILES = [
   'apps/desktop/native/node/Cargo.toml',
   'apps/desktop/native/Cargo.lock (gladoffice-desktop-core)',
   'apps/desktop/native/Cargo.lock (gladoffice-desktop-node)',
+  'apps/desktop/native/cli/Cargo.toml',
+  'apps/desktop/native/Cargo.lock (gladoffice-cli-native)',
   'apps/desktop/package.json',
   'bun.lock (gladoffice)',
   'bun.lock (@gladoffice/web)',

@@ -1904,6 +1904,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "gladoffice-cli-native"
+version = "1.0.0-alpha.0.dev.2"
+dependencies = [
+ "gladoffice-desktop-core",
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde_json",
+]
+
+[[package]]
 name = "gladoffice-desktop-core"
 version = "1.0.0-alpha.0.dev.2"
 dependencies = [
