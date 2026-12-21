@@ -259,6 +259,31 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   to find only that HTML. The shared helpers (`openFile`, `dropFile`, the bar-menu helpers)
   wait for `appMounted` first; a spec that checks the shell without them does the same.
 
+## WebKit on macOS
+
+The release suite runs WebKit on GitHub's macOS runner (`release-suite.yml`, other-os). It
+behaves as Safari does, unlike Playwright's WebKit on Linux:
+
+- Tab moves only between text fields and lists, as in Safari with its default settings;
+  Option+Tab also stops on buttons and links. A test that walks the focus with Tab presses
+  `tabKey(page)` (`e2e/web/helpers/keyboard.ts`), which is Alt+Tab there and Tab elsewhere.
+- A click focuses no button and no link: the focus moves to nothing (`focusout` with no
+  `relatedTarget`). The app must not close a menu on that (shell.md, Language menu), and a
+  key pressed after a click on a toolbar button reaches the body, not the button (the Sheets
+  chrome's chords, `chrome-key-route.ts`).
+- `Intl.DisplayNames` uses the system's names: `zh-Hans` is "Chinese, Simplified", not
+  "Simplified Chinese". A test that checks a language name the browser gives reads it from
+  the same API.
+- A middle click on a link opened no new page in 3 minutes (2026-12-21; Playwright's own
+  suite checks new pages only from Shift and Ctrl/⌘ clicks); `settings.spec.ts` uses a ⌘
+  click there, which the same setting gives back to the browser.
+- With JavaScript off, a click that waited for a popping menu row to stand still never
+  returned; the no-JavaScript navigation test turns motion off (the pop itself is
+  `topbar-motion.spec.ts`).
+- A shard that runs past the job's 90 minutes is cancelled and uploads nothing, so the
+  Playwright step has a 75-minute `--global-timeout` and still lists its failures and keeps
+  its traces.
+
 ## Chromium service-worker crash
 
 - Chrome Headless Shell 151.0.7922.34 (Playwright 1.62's revision 1234) can crash with
