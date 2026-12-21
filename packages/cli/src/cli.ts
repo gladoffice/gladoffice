@@ -49,6 +49,7 @@ import {
   type Warning,
 } from './result'
 import { didYouMean } from './suggest'
+import { installNativeHost } from './native-addon'
 import { FEATURE_3D, FEATURE_BETA_FORMATS, FEATURE_SVG } from '@gladoffice/platform/features'
 import { BETA_COMMANDS } from './beta-formats'
 
@@ -57,6 +58,9 @@ declare const __GLADOFFICE_VERSION__: string | undefined
 /** The gladoffice package version: inlined by build.mjs, read from disk when running from source. */
 export const VERSION: string =
   typeof __GLADOFFICE_VERSION__ === 'string' ? __GLADOFFICE_VERSION__ : devVersion()
+
+// once for the process (the MCP server runs many invocations): the addon opens on first use
+installNativeHost(VERSION)
 
 function devVersion(): string {
   try {

@@ -27,6 +27,12 @@ in `~/.local/bin`. Running it again changes nothing. It never replaces another v
 `gladoffice` entry or the desktop app's connector without `--force`; `--json` lists every
 item with its status. `skill install` and `mcp install` (below) do one part each.
 
+On Linux (glibc), macOS and Windows, x64 and arm64, npm also installs a small platform
+package (`@gladoffice/cli-<os>-<arch>`) with native code for AVIF out, Trace image and MP3
+out, the desktop app's: the same files, several times faster. Anywhere else (Alpine and other
+musl systems, an install without optional packages) the same commands run their WebAssembly
+encoders. `GLADOFFICE_WASM_ONLY=1` always uses the WebAssembly ones.
+
 ## Usage
 
 Every edit is the same loop: **read** (ids and indexes) → **apply** a batch

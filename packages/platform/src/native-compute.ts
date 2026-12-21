@@ -27,6 +27,20 @@ export const NATIVE_OFF_KEY = 'gladoffice.native.off'
 
 let probe: Promise<NativeCaps | null> | undefined
 
+/** Native compute outside the desktop app: the npm CLI's addon (native-compute.md, The command line). */
+export interface NativeHost {
+  caps(): Promise<NativeCaps | null>
+  invoke(command: string, bytes: Uint8Array, meta: unknown): Promise<Uint8Array>
+}
+
+let host: NativeHost | null = null
+
+/** Answers `nativeCaps` and `invokeNative` from `next` instead of the desktop app. */
+export function setNativeHost(next: NativeHost | null): void {
+  host = next
+  probe = undefined
+}
+
 // Electron: the compute port (docs/spec/desktop-electron.md, The compute process)
 type PortMessage =
   | { id: number; bytes?: ArrayBuffer; value?: unknown; error?: unknown }
@@ -103,7 +117,7 @@ async function askApp(): Promise<NativeCaps | null> {
 
 /** What the desktop app offers natively; null anywhere else, when off, or on failure. */
 export function nativeCaps(): Promise<NativeCaps | null> {
-  return (probe ??= askApp())
+  return (probe ??= host ? host.caps().catch(() => null) : askApp())
 }
 
 /** A native command with its bytes and metadata, on the compute port. */
@@ -112,6 +126,7 @@ export async function invokeNative(
   bytes: Uint8Array,
   meta?: unknown,
 ): Promise<Uint8Array> {
+  if (host) return host.invoke(command, bytes, meta ?? null)
   const app = electron()
   if (!app) throw new Error('Native compute runs only in the desktop app.')
   // every native command answers bytes; an editor frame's ArrayBuffer comes from the top

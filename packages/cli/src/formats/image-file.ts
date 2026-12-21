@@ -335,16 +335,27 @@ export async function encodePicture(
 /** where the Save As card starts AVIF */
 const AVIF_START = startOptions('image/avif').quality!
 
-/** AVIF by the app's own WebAssembly encoder (jSquash's libavif build), here without a browser */
+/**
+ * AVIF by the native encoder when the platform package has one (native-compute.md, The
+ * command line), else the app's own WebAssembly encoder (jSquash's libavif build)
+ */
 async function avifFile(p: Pixels, quality: number): Promise<Uint8Array> {
-  const wasm = avifWasmPath()
-  if (!wasm)
-    throw new CliError(EXIT.conversion, 'the AVIF encoder (avif_enc.wasm) is missing', undefined, {
-      reason: 'conversion_failed',
-      suggestion: 'reinstall the package, or write another format',
-    })
-  const { avifBytes } = await import('@gladoffice/image-editor/formats/avif-encode')
-  return avifBytes(p, quality, new Uint8Array(readFileSync(wasm)))
+  const { encodeAvif } = await import('@gladoffice/image-editor/formats/avif-native')
+  return encodeAvif(p, quality, async () => {
+    const wasm = avifWasmPath()
+    if (!wasm)
+      throw new CliError(
+        EXIT.conversion,
+        'the AVIF encoder (avif_enc.wasm) is missing',
+        undefined,
+        {
+          reason: 'conversion_failed',
+          suggestion: 'reinstall the package, or write another format',
+        },
+      )
+    const { avifBytes } = await import('@gladoffice/image-editor/formats/avif-encode')
+    return avifBytes(p, quality, new Uint8Array(readFileSync(wasm)))
+  })
 }
 
 /** where the Save As card starts JPEG and WebP (save-options.ts) */

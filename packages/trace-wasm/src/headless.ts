@@ -4,10 +4,16 @@
 import { downscale } from './metrics'
 import { autoSettings, tracePicture } from './pipeline'
 import { QUALITY_EDGE, requestQuality, requestSettings, type TraceRequest } from './settings'
+import { nativeCaps } from '@gladoffice/platform/native-compute'
+import { nativeFirst, traceNatively } from './native'
 import type { Rgba, TraceResult } from './types'
-import { loadCore } from './wasm'
+import { coreOf, loadTraceText } from './wasm'
 
-/** `picture` traced as svg_trace traces it in the app: capped to the request's Quality's long edge */
+/**
+ * `picture` traced as svg_trace traces it in the app: capped to the request's Quality's long
+ * edge; its curve tracer native where the CLI's addon has one (docs/spec/native-compute.md,
+ * The command line), as the desktop app's worker does
+ */
 export async function traceRgba(
   wasm: BufferSource,
   picture: Rgba,
@@ -15,5 +21,7 @@ export async function traceRgba(
 ): Promise<TraceResult> {
   const rgba = downscale(picture, QUALITY_EDGE[requestQuality(request)])
   const settings = requestSettings(request, () => autoSettings(rgba))
-  return tracePicture(await loadCore(wasm), rgba, settings)
+  const text = await loadTraceText(wasm)
+  const core = coreOf((await nativeCaps())?.trace ? nativeFirst(text, traceNatively) : text)
+  return tracePicture(core, rgba, settings)
 }

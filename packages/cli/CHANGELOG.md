@@ -47,6 +47,7 @@
 
 ### Added
 
+- Native code for AVIF out, Trace image and MP3 out, in the optional platform packages `@gladoffice/cli-<os>-<arch>` (Linux glibc, macOS and Windows; x64 and arm64), which npm installs with `gladoffice`. MP3 files are byte for byte the WebAssembly encoder's (Linux), traces have the same shapes, AVIF files the same size for a quality. A missing, unloadable or other-version addon falls back to WebAssembly silently; `GLADOFFICE_WASM_ONLY=1` turns native off.
 - `export` of a design to HTML or Astro warns `missing_alt` (the pictures without alt text), as the Export dialog's notice; the export is not refused.
 - `svg apply` (MCP `svg_apply`): the new op `replaceMarkup {markup}` (group `document`) replaces the drawing with SVG markup, read as an opened `.svg` is, as the SVG editor's Code mode applies it; read the drawing again for its ids.
 - `convert clip.mp4 --to gif` (also `.webm`, `.mov`, `.m4v`; MCP `convert` with `to: "gif"`): a video file as a GIF by the Video viewer's own Save As GIF, run in a local Chrome, Chromium or Edge, with `--width` (16–720 px, default 480, never scaled up), `--fps` (1–24, default 15), `--start` and `--end` (the part, in seconds; MCP `width`, `fps`, `start`, `end`). `detail` gives `width`, `height`, `fps`, `frames`, `start` and `end`. Without a browser: `unavailable` (`detail.needs: "browser"`).

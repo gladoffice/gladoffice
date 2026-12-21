@@ -12,7 +12,8 @@ import {
 } from '@gladoffice/audio-core'
 import { keepImported } from '@gladoffice/audio-core/source-keep'
 import { isGladaudioPackage } from '@gladoffice/platform/zip-head'
-import { encodeAudio } from '@gladoffice/audio-core/encoders/encode'
+import { encodeAudio, nativeMp3 } from '@gladoffice/audio-core/encoders/encode'
+import { invokeNative, nativeCaps, withNativeFallback } from '@gladoffice/platform/native-compute'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
 import { isFlac } from '@gladoffice/audio-core/hum-audio'
 import { labelParts } from '@gladoffice/audio-core/label-parts'
@@ -330,12 +331,20 @@ export async function encodeSound(
   options: { bits?: 16 | 24; float?: 32; kbps?: number; inPlace?: boolean; wasm?: BufferSource },
 ): Promise<Uint8Array> {
   if (format !== 'mp3' && format !== 'm4a') return encodeAudio(channels, rate, format, options)
-  const wasm = options.wasm ?? encoderWasm(format)
-  try {
-    return await encodeAudio(channels, rate, format, { ...options, wasm })
-  } catch (error) {
-    throw new CliError(EXIT.conversion, error instanceof Error ? error.message : String(error))
+  const inWasm = async () => {
+    const wasm = options.wasm ?? encoderWasm(format)
+    try {
+      return await encodeAudio(channels, rate, format, { ...options, wasm })
+    } catch (error) {
+      throw new CliError(EXIT.conversion, error instanceof Error ? error.message : String(error))
+    }
   }
+  // the addon's encoder, the same file (native-compute.md, The command line), as the editors
+  const native =
+    format === 'mp3' && (await nativeCaps())?.mp3
+      ? await nativeMp3(channels, rate, options.kbps, options.inPlace)
+      : null
+  return native ? withNativeFallback(() => invokeNative(...native), inWasm, 'mp3') : inWasm()
 }
 
 function encoderWasm(format: 'mp3' | 'm4a'): BufferSource {
