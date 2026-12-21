@@ -64,10 +64,21 @@ test('File › Compare with file on disk shows the edits since the save', async 
   })
   await page.goto('/')
   // the item is offered only with a file handle (code-text.md, Compare); a browser without
-  // File System Access has none, and the stand-in handle needs the origin private file system
+  // File System Access has none, and the stand-in handle needs a writable origin private
+  // file system, which Playwright's WebKit lacks: none on Linux, and on macOS its ephemeral
+  // context fails every write with UnknownError (docs/testing/e2e.md, WebKit on macOS)
   test.skip(
-    await page.evaluate(() => typeof navigator.storage?.getDirectory !== 'function'),
-    'no origin private file system for a stand-in file handle (Playwright WebKit on Linux)',
+    await page.evaluate(async () => {
+      try {
+        const root = await navigator.storage.getDirectory()
+        await (await (await root.getFileHandle('probe', { create: true })).createWritable()).close()
+        await root.removeEntry('probe')
+        return false
+      } catch {
+        return true
+      }
+    }),
+    'no writable origin private file system for a stand-in file handle (Playwright WebKit)',
   )
   await writeDisk('alpha\nbeta\n')
   await page.getByRole('button', { name: 'Open or drop a file', exact: false }).click()
