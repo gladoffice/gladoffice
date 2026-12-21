@@ -51,11 +51,20 @@
       const to = event.target as Node
       if (to !== button && !node.contains(to)) close(false)
     }
+    // Firefox fires neither focusin nor the window's blur here when the focus goes into an
+    // editor's frame (Ctrl+F6): only the menu's focusout, and the frame is the active element
+    // once the move is done
+    const focusout = (): void =>
+      void setTimeout(() => {
+        if (document.activeElement instanceof HTMLIFrameElement) close(false)
+      })
     document.addEventListener('focusin', focusin)
+    node.addEventListener('focusout', focusout)
     return () => {
       unfit()
       dismiss()
       document.removeEventListener('focusin', focusin)
+      node.removeEventListener('focusout', focusout)
       // a menu taken out of the page has closed with it
       if (node.isConnected) node.hidePopover()
     }

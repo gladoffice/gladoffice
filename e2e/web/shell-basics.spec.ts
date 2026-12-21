@@ -153,6 +153,10 @@ test('dragging a tab reorders the strip and keeps every editor mounted', async (
   const paths = ['one.txt', 'two.txt'].map((name) => testInfo.outputPath(name))
   for (const path of paths) await writeFile(path, path)
   await pickFiles(page, paths)
+  // the files open after setFiles returns: on a slow runner the Docs tab came first, and the
+  // files, opening after it, came to the front over it
+  await expect(page.locator('.tab')).toHaveCount(2)
+  await expect(page.locator('.tab[aria-busy="true"]')).toHaveCount(0)
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   await page.locator('.create-card.docs').click()
   await editor(page, 'docs')
