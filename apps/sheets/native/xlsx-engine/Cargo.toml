@@ -9,7 +9,7 @@ publish = false
 
 [dependencies]
 base64 = "0.22.1"
-calamine = "0.36.0"
+calamine = "0.39.0"
 ironcalc = "0.7.1"
 quick-xml = { version = "0.41", features = ["encoding"] }
 roxmltree = "0.21.1"

@@ -10,7 +10,8 @@ authors = ["Tom Chen & GladOffice contributors"]
 license = "Apache-2.0"
 repository = "https://github.com/gladoffice/gladoffice"
 edition = "2021"
-rust-version = "1.88"
+# calamine 0.39 in the spreadsheet engine needs 1.89; the core's dependents declare the same
+rust-version = "1.89"
 
 [lib]
 name = "gladoffice_desktop_core"

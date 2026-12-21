@@ -10,7 +10,7 @@ authors = ["Tom Chen & GladOffice contributors"]
 license = "Apache-2.0"
 repository = "https://github.com/gladoffice/gladoffice"
 edition = "2021"
-rust-version = "1.88"
+rust-version = "1.89"
 
 [lib]
 crate-type = ["cdylib"]
