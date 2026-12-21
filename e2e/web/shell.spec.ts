@@ -155,8 +155,8 @@ for (const width of [320, 390, 650, 651, 682, 1050, 1051, 1100, 1101, 1280, 1366
     await expect(page.locator('.card-formats')).toHaveCount(feature3d ? 26 : 24)
     await expect(page.locator('.templates-section')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
-    const problems = await bubbleProblems(page)
-    expect(problems).toEqual([])
+    // WebKit on macOS fits the clips (format-fit.ts) once more after fonts.ready resolves
+    await expect.poll(() => bubbleProblems(page)).toEqual([])
   })
 }
 
