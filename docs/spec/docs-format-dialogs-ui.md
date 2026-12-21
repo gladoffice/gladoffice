@@ -49,8 +49,10 @@ late writes. Controls become disabled when the captured edit is no longer valid.
 Cancel, Escape and backdrop dismissal never mutate the document. Shared Dialog
 traps focus and returns to an explicit launcher, otherwise to the captured editor.
 A dropdown handles Escape before the dialog and preserves trigger focus. Its
-selection callback may explicitly return focus to the editor. Drafts,
-selected tabs and active control focus survive every live language switch.
+selection callback may explicitly return focus to the editor. A dropdown sits in its
+field's `<label>`, and a click on one of its options never reaches the trigger through it:
+Safari passes such a click on to the trigger, which reopened the list over the next row.
+Drafts, selected tabs and active control focus survive every live language switch.
 
 Acceptance criteria (test names):
 
@@ -79,6 +81,7 @@ Acceptance criteria (test names):
 - `Svelte format dialogs preserve drafts and focus in all 21 languages`
 - `Svelte format dropdowns retain keyboard navigation and local Escape dismissal`
 - `Svelte dropdown leaves callback-directed focus intact`
+- `a dialog dropdown's option click does not reach its trigger through the label`
 - `Docs Font dialog applies both tabs and saves character formatting`
 - `Docs phone list and formatting dialogs keep every field and action reachable`
 - `Docs Paragraph dialog applies both tabs and restores them with one undo`
