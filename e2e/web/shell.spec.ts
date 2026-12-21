@@ -167,7 +167,8 @@ test('format bubble dots follow the last visible extension after resizing and in
   await page.goto('/')
   await expect(page.locator('.card-formats')).toHaveCount(feature3d ? 26 : 24)
   await page.evaluate(() => document.fonts.ready)
-  expect(await bubbleProblems(page)).toEqual([])
+  // the bubbles measure in the frame after their observer reports (docs/spec/shell.md)
+  await expect.poll(() => bubbleProblems(page)).toEqual([])
   for (const width of [700, 1920, 420]) {
     await page.setViewportSize({ width, height: 844 })
     await expect.poll(() => bubbleProblems(page)).toEqual([])
