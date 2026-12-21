@@ -1200,7 +1200,8 @@ Acceptance criteria:
 - Vitest (`packages/image-editor/tests/avif-native.test.ts`): `the browser encodes with
 WASM and never asks the app`, `an app without a native AVIF encoder encodes with WASM`,
   `the desktop app encodes natively: the RGBA bytes raw, the settings as metadata`,
-  `a native failure falls back to WASM`.
+  `a native failure falls back to WASM`, `a picture past the native limits encodes with WASM
+without asking or warning` (the page checks the command's size limits itself).
 
 #### Measured (Image encoding, 2026-12-10)
 

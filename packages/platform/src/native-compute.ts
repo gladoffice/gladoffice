@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Native compute in the desktop app (docs/spec/native-compute.md): native code where it is
-// faster, the WASM path on any native failure. A browser and the mobile app never get here.
+// Native compute in the desktop app and the npm CLI (docs/spec/native-compute.md): native code
+// where it is faster, the WASM path on any native failure. A browser and the mobile app never
+// get here.
 import { readLocalPref } from './local-pref'
 import { electron, type ElectronDesktop } from './desktop'
 import { appIpc } from './desktop-window'
@@ -115,12 +116,12 @@ async function askApp(): Promise<NativeCaps | null> {
   }
 }
 
-/** What the desktop app offers natively; null anywhere else, when off, or on failure. */
+/** What the host (the CLI's addon) or the desktop app offers natively; null anywhere else, when off, or on failure. */
 export function nativeCaps(): Promise<NativeCaps | null> {
   return (probe ??= host ? host.caps().catch(() => null) : askApp())
 }
 
-/** A native command with its bytes and metadata, on the compute port. */
+/** A native command with its bytes and metadata: to the host when one is set, else on the compute port. */
 export async function invokeNative(
   command: string,
   bytes: Uint8Array,

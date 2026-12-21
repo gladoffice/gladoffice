@@ -69,4 +69,18 @@ describe('AVIF encoding, native or WASM', () => {
     expect(await encodeAvif(pixels, 60, async () => WASM)).toBe(WASM)
     expect(bridge.warn).toHaveBeenCalledOnce()
   })
+
+  it('a picture past the native limits encodes with WASM without asking or warning', async () => {
+    bridge.caps = { ...CAPS, imageEncode: ['avif'] }
+    for (const [width, height] of [
+      [16_385, 1],
+      [1, 16_385],
+      [8_193, 8_192],
+    ]) {
+      const big = { width, height, data: new Uint8ClampedArray(0) }
+      expect(await encodeAvif(big, 60, async () => WASM)).toBe(WASM)
+    }
+    expect(bridge.invoke).not.toHaveBeenCalled()
+    expect(bridge.warn).not.toHaveBeenCalled()
+  })
 })

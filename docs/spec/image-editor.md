@@ -4881,10 +4881,12 @@ only selection ops writes nothing back, so an animated GIF keeps its frames`, `i
 refuses to write an edited animation over itself, naming its frames`, `image apply sets an
 APNG's Info in place beside selections, keeping its frames`).
   - **Out:** the file's own format, or `--out` by its extension: PNG, JPEG, WebP, GIF,
-    TIFF, PSD (the layers), TGA, BMP, AVIF. AVIF is written without a browser by the app's
-    own WebAssembly encoder (`avifBytes`, src/formats/avif-encode.ts: jSquash's
-    single-threaded libavif build), its `avif_enc.wasm` copied beside the CLI bundle
-    (2026-12-11; `image apply and convert write AVIF with the app encoder`). The app's save options (Save options above) are flags
+    TIFF, PSD (the layers), TGA, BMP, AVIF. AVIF is written without a browser: by the
+    desktop app's native encoder (rav1e, all cores) when the CLI's platform package loads
+    (`encodeAvif`; native-compute.md, The command line), else by the app's own WebAssembly
+    encoder (`avifBytes`, src/formats/avif-encode.ts: jSquash's single-threaded libavif
+    build), its `avif_enc.wasm` copied beside the CLI bundle (2026-12-11; `image apply and
+convert write AVIF with the app encoder`). The app's save options (Save options above) are flags
     of `image apply` and of `convert`: `--quality 1-100` (JPEG and lossy WebP,
     default 90 as the Save As card starts; AVIF, default 60), `--lossless` (WebP: our own VP8L writer),
     `--colors 0|2-256` (PNG: a palette of that many colours by our own indexed PNG
