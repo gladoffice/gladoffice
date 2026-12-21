@@ -2374,18 +2374,20 @@ saves its drawing and undoes`.
 - **Formula bar focus.** A cell edited in the formula bar keeps the focus there: the keys
   typed next edit the formula where the caret is, and only the formula bar shows function
   help. Univer's in-cell editor, open beside it, took the focus in three ways (CI,
-  2026-12-20): it refreshed itself from the cell on every write to it, also during an edit
-  (a recalculation), resetting its text, putting the caret at its start and taking the
-  focus, so the next keys landed before the `=`; the cell editor container and the cell's
-  formula editor refocused it on the frames after it opened, so a quick click or tap gave
-  it the keys; and its function help followed any refresh of its selection, so two help
-  popups showed. `patches/@univerjs%2Fsheets-ui@0.25.1.patch` skips the refresh while the
-  editor is open (as Univer already does for its zoom and clear-format refreshes) and the
-  container's retries while the formula bar has the focus;
+  2026-12-20): it refreshed itself from the cell when a recalculation wrote the cell's
+  result during the edit, resetting its text, putting the caret at its start and taking
+  the focus, so the next keys landed before the `=`; the cell editor container and the
+  cell's formula editor refocused it on the frames after it opened, so a quick click or
+  tap gave it the keys; and its function help followed any refresh of its selection, so
+  two help popups showed. `patches/@univerjs%2Fsheets-ui@0.25.1.patch` skips that refresh
+  for recalculation results while the editor is open and the container's retries while
+  the formula bar has the focus; every other write to the cell (the assistant, a
+  connected agent, a move) still refreshes the open editor, so ending the edit keeps it.
   `patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch` skips the formula editor's retries
   then and shows function help only for the editor with the focus. Acceptance (E2E,
   `sheets-formulas.spec.ts`):
   `a recalculation keeps the caret and the help of a formula edited in the formula bar`,
+  `an outside write to the cell being edited is kept when the edit ends`,
   `an existing formula opens help from the formula bar after language changes`.
 - **Language and theme.** The chrome reads the language from its store; the island
   runtime's `gladoffice-lang-changed` event updates it in the same frame as the React

@@ -186,6 +186,47 @@ test('a recalculation keeps the caret and the help of a formula edited in the fo
     .toEqual({ formula: '=SUM(1,2+3)', value: 6 })
 })
 
+// an agent's or the assistant's write while the user has the cell open (not a recalculation)
+test('an outside write to the cell being edited is kept when the edit ends', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  type Range = { setValue(value: string | number): void; getValue(): unknown; getFormula(): string }
+  type Debug = {
+    __gladofficeDebug: {
+      univerAPI: { getActiveWorkbook(): { getActiveSheet(): { getRange(a1: string): Range } } }
+    }
+  }
+  const write = (value: string | number) =>
+    frame.locator('body').evaluate((_, next) => {
+      ;(window as unknown as Debug).__gladofficeDebug.univerAPI
+        .getActiveWorkbook()
+        .getActiveSheet()
+        .getRange('A1')
+        .setValue(next)
+    }, value)
+  await write('=SUM(1,2)')
+  await frame.locator('[data-u-comp="formula-bar"] canvas').click()
+  await page.keyboard.press('End')
+  await page.keyboard.press('ArrowLeft')
+  // the edit is open: its function help shows
+  await expect(frame.locator('div[style*="rotateZ(90deg)"]')).toHaveCount(1)
+  await write(5)
+  await page.keyboard.press('Enter')
+  await expect
+    .poll(() =>
+      frame.locator('body').evaluate(() => {
+        const cell = (window as unknown as Debug).__gladofficeDebug.univerAPI
+          .getActiveWorkbook()
+          .getActiveSheet()
+          .getRange('A1')
+        return { formula: cell.getFormula(), value: cell.getValue() }
+      }),
+    )
+    .toEqual({ formula: '', value: 5 })
+})
+
 test('an existing formula opens help from the formula bar after language changes', async ({
   page,
 }) => {
