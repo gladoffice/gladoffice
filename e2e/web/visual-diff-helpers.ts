@@ -444,7 +444,8 @@ export async function settle(page: Page): Promise<void> {
 const stylesBaseline = (info: TestInfo, name: string) => info.snapshotPath(`${name}.styles.json`)
 
 /**
- * A computed value with what never paints taken out: the origin of a URL, custom properties
+ * A computed value with what never paints taken out: the origin of a URL, the instance id in
+ * a reference to an element of the page, custom properties
  * in a transition list, and fully transparent zero-size shadows
  * (`rgba(0, 0, 0, 0) 0px 0px 0px 0px`, the placeholders a shadow list may carry for unset
  * layers) are dropped, and an empty list reads `none`.
@@ -456,8 +457,13 @@ function normalized(prop: string, raw: string): string {
       .split(/,\s*/)
       .filter((name) => !name.startsWith('--'))
       .join(', ')
-  // the two builds are served from different origins
-  if (raw.includes('url(')) return raw.replace(/url\("https?:\/\/[^/]+\//g, 'url("/')
+  // the two builds are served from different origins, and a reference to an element of the
+  // page names it by its component's instance id ($props.id(): `recolor-c214`), a count of
+  // the components mounted before it, which differs between two loads
+  if (raw.includes('url('))
+    return raw
+      .replace(/url\("https?:\/\/[^/]+\//g, 'url("/')
+      .replace(/(url\("#[^"]*?)\bc\d+\b/g, '$1c#')
   if (prop !== 'box-shadow') return raw
   const layers = raw
     .split(/,\s*(?![^()]*\))/)
