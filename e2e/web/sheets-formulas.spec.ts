@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, test } from '@playwright/test'
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import english from '@univerjs/sheets-formula/locale/en-US'
 import french from '@univerjs/sheets-formula/locale/fr-FR'
 import { editor, fallbackFileApis } from './helpers'
@@ -128,6 +128,15 @@ for (const [help, input] of [
   })
 }
 
+/** Opens A1's formula in the formula bar with the caret before its closing bracket. */
+async function editA1InFormulaBar(page: Page, frame: FrameLocator) {
+  // a press on the formula bar before the grid has drawn and selected A1 opens no edit
+  await expect(frame.locator('#univer-container input').first()).toHaveValue('A1')
+  await frame.locator('[data-u-comp="formula-bar"] canvas').click()
+  await page.keyboard.press('End')
+  await page.keyboard.press('ArrowLeft')
+}
+
 test('a recalculation keeps the caret and the help of a formula edited in the formula bar', async ({
   page,
 }) => {
@@ -152,9 +161,7 @@ test('a recalculation keeps the caret and the help of a formula edited in the fo
       .univerAPI
     api.getActiveWorkbook().getActiveSheet().getRange('A1').setValue('=SUM(1,2)')
   })
-  await frame.locator('[data-u-comp="formula-bar"] canvas').click()
-  await page.keyboard.press('End')
-  await page.keyboard.press('ArrowLeft')
+  await editA1InFormulaBar(page, frame)
   const help = frame.locator('div[style*="rotateZ(90deg)"]')
   await expect(help).toHaveCount(1)
   // the engine writes the cell's result again while it is being edited
@@ -207,9 +214,7 @@ test('an outside write to the cell being edited is kept when the edit ends', asy
         .setValue(next)
     }, value)
   await write('=SUM(1,2)')
-  await frame.locator('[data-u-comp="formula-bar"] canvas').click()
-  await page.keyboard.press('End')
-  await page.keyboard.press('ArrowLeft')
+  await editA1InFormulaBar(page, frame)
   // the edit is open: its function help shows
   await expect(frame.locator('div[style*="rotateZ(90deg)"]')).toHaveCount(1)
   await write(5)
