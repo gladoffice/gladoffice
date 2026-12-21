@@ -262,7 +262,11 @@ export function runCommand(command, { quietMs = QUIET_LIMIT_MS, cwd = root, anno
           console.error(`the JavaScript stack of ${busiest[0]}:\n${stack ?? '  (no answer)'}`)
         }
         process.kill(-child.pid, 'SIGKILL')
-      } else child.kill('SIGKILL')
+      } else if (child.pid !== undefined)
+        // Windows has no process groups: killing the shell alone leaves its child holding the
+        // pipes, and the command never closes (the release suite's os-build hung on it)
+        spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'])
+      else child.kill('SIGKILL')
     }
     child.stdout.on('data', (data) => (process.stdout.write(data), noteOut(data), arm()))
     child.stderr.on('data', (data) => (process.stderr.write(data), noteErr(data), arm()))
