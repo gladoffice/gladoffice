@@ -225,9 +225,23 @@ test('the template strip arrives without moving the recent files', async ({ page
   // from the first paint: where the recent files' heading stands, frame by frame
   await page.addInitScript(() => {
     const tops: number[] = ((window as unknown as { recentTops: number[] }).recentTops = [])
+    const sections: string[] = ((window as unknown as { sections: string[] }).sections = [])
     const watch = () => {
       const heading = document.getElementById('recent-heading')
-      if (heading) tops.push(Math.round(heading.getBoundingClientRect().top))
+      if (heading) {
+        const top = Math.round(heading.getBoundingClientRect().top)
+        // which section moved it: their heights whenever the heading moves
+        if (top !== tops.at(-1))
+          sections.push(
+            `${top}: ${[...document.querySelectorAll('[data-home-section]')]
+              .map(
+                (s) =>
+                  `${s.className.split(' ')[0]} ${Math.round(s.getBoundingClientRect().height)}`,
+              )
+              .join(', ')}`,
+          )
+        tops.push(top)
+      }
       requestAnimationFrame(watch)
     }
     requestAnimationFrame(watch)
@@ -237,9 +251,10 @@ test('the template strip arrives without moving the recent files', async ({ page
   await expect(page.locator('.templates-section [data-strip-row]')).toBeVisible()
   await page.waitForTimeout(500)
   const tops = await page.evaluate(() => (window as unknown as { recentTops: number[] }).recentTops)
+  const sections = await page.evaluate(() => (window as unknown as { sections: string[] }).sections)
   expect(tops.length).toBeGreaterThan(0)
   // the strip's text has the platform's line heights: a few pixels, never the strip
-  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(12)
+  expect(Math.max(...tops) - Math.min(...tops), sections.join('\n')).toBeLessThanOrEqual(12)
 })
 
 test('the active tab scrolls into view in a full strip without moving the page', async ({
