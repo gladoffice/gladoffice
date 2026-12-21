@@ -12,8 +12,8 @@
     close,
   }: {
     entry: MenuBarSubmenu
-    /** closes the whole menu (a row has run) */
-    close: () => void
+    /** closes the whole menu for a chosen row, given its click */
+    close: (event?: MouseEvent) => void
   } = $props()
 
   let open = $state(false)
@@ -118,7 +118,7 @@
           {...item.attrs}
           class={item.danger ? 'is-danger' : undefined}
           disabled={item.disabled}
-          onclick={() => (item.run(), close())}
+          onclick={(event) => (close(event), item.run())}
         >
           <span class="gladoffice-menu-label">{item.label}</span>
           {#if item.shortcut}<kbd>{item.shortcut}</kbd>{/if}

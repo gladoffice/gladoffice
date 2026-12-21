@@ -165,7 +165,10 @@
                 role="menuitem"
                 data-command={entry.command}
                 disabled={entry.disabled}
-                onclick={() => {
+                onclick={(event) => {
+                  // chosen with the keyboard: as in MenuBar
+                  if (event.detail === 0 && document.activeElement === event.currentTarget)
+                    moreButton?.focus()
                   open = false
                   entry.run()
                 }}

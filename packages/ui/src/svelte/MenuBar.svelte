@@ -32,7 +32,7 @@
      * `MenuBarSubmenu.svelte`, which draws the row and its submenu: the editor imports it with
      * its own lazily loaded rows, so the bar, in every editor's first open, never carries it
      */
-    view: Component<{ entry: MenuBarSubmenu; close: () => void }>
+    view: Component<{ entry: MenuBarSubmenu; close: (event?: MouseEvent) => void }>
     disabled?: boolean
     command?: string
     attrs?: Record<string, string>
@@ -114,6 +114,7 @@
   })
 
   function rowKey(event: KeyboardEvent) {
+    if (event.key === 'Tab') return close()
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
     const edge = { Home: 'first', End: 'last' }[event.key]
     if (!step && !edge) return
@@ -144,7 +145,16 @@
     )
   }
 
-  const close = () => (open = null)
+  /**
+   * Closes the menu for a chosen row (its click). One chosen with the keyboard gives the focus
+   * to the menu's button before it runs, so a dialog it opens has where to return it; after a
+   * mouse press the focus stays off the button, where Space would open the menu again.
+   */
+  function close(event?: MouseEvent) {
+    if (open && event?.detail === 0 && document.activeElement === event.currentTarget)
+      buttons[open]?.focus()
+    open = null
+  }
 
   /**
    * A menu opens 2 px under its button and stays in the window, moved in from the edge on
@@ -204,9 +214,9 @@
                 {...entry.attrs}
                 class={entry.danger ? 'is-danger' : undefined}
                 disabled={entry.disabled}
-                onclick={() => {
+                onclick={(event) => {
+                  close(event)
                   entry.run()
-                  open = null
                 }}
               >
                 <span class="gladoffice-menu-label"

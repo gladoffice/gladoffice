@@ -105,6 +105,8 @@ it('trailing toolbar groups fold into the More menu when the row is too narrow',
   flushSync()
   expect(zoom).toHaveBeenCalledOnce()
   expect(target.querySelector('.gladoffice-menu')).toBeNull()
+  // chosen with the keyboard (a click without a press), the focus goes back to More
+  expect(document.activeElement).toBe(more())
 
   // narrower: the groups fold from the end, the menu lists them in order with dividers
   resize(150)

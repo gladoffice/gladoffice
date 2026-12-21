@@ -73,6 +73,36 @@ it('the menu bar opens, switches and closes its menus like SVG', () => {
   expect(panel()).toBeNull()
 })
 
+it('a row chosen with the keyboard hands the focus to the menu button before it runs; Tab closes', () => {
+  const focused: (Element | null)[] = []
+  const { buttons, panel } = render([
+    {
+      id: 'edit',
+      label: 'Edit',
+      entries: () => [{ label: 'Find…', run: () => focused.push(document.activeElement) }],
+    },
+  ])
+  const open = () => {
+    buttons[0]!.click()
+    flushSync()
+    const row = panel()!.querySelector('button')!
+    row.focus()
+    return row
+  }
+  // Enter on a row is a click with no press
+  open().click()
+  flushSync()
+  expect(focused).toEqual([buttons[0]])
+  expect(panel()).toBeNull()
+  // after a mouse press Space must not open the menu again
+  open().dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+  flushSync()
+  expect(focused[1]).not.toBe(buttons[0])
+  expect(panel()).toBeNull()
+  key(open(), 'Tab')
+  expect(panel()).toBeNull()
+})
+
 it('menu rows show shortcuts, checks and separators', () => {
   const { buttons, panel } = render([
     {
