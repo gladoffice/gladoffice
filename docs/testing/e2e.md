@@ -233,11 +233,13 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   WebKit: a mocked AI provider request went to the real provider (2026-12-14). Every spec
   that mocks the provider has `test.use({ serviceWorkers: 'block' })`, which
   `tools/tests/e2e-ci-specs.test.mjs` checks.
-- Shift+F10 and the Menu key reach the page as keydowns only in Playwright's Firefox: it makes
-  no `contextmenu` event from them, which a plain Firefox and Playwright's Chromium do
-  (2026-12-14, Playwright 1.62, Firefox 153). A spec that opens a menu from the browser's
-  keyboard `contextmenu` skips Firefox (`docs-context-menu.spec.ts`); menus that read the keys
-  themselves (Home's style cards, the tabs) still run there.
+- Shift+F10 and the Menu key reach the page as keydowns only in Playwright's Firefox and
+  WebKit: they make no `contextmenu` event from them, which a plain Firefox and Playwright's
+  Chromium do (2026-12-14, Playwright 1.62, Firefox 153; WebKit 26.5, 2026-12-21: Playwright
+  sends its keys to WebKit past GTK's key bindings, where WebKitGTK makes the keyboard
+  `contextmenu`). A spec that opens a menu from the browser's keyboard `contextmenu` skips
+  Firefox and WebKit (`docs-context-menu.spec.ts`); menus that read the keys themselves (Home's
+  style cards, the tabs) still run there.
 - The app asks for persistent storage after the first save (`persistentStorageRequest`,
   [mobile.md](../spec/mobile.md), Keep local copies). Headless Firefox keeps that permission
   prompt open, unseen, over the top left of the viewport (about x < 1000, y < 40 at 1440 px),
