@@ -61,6 +61,10 @@ export default defineConfig({
           firefoxUserPrefs: {
             'dom.storageManager.prompt.testing': true,
             'dom.storageManager.prompt.testing.allow': false,
+            // headless Firefox on a machine without a GPU (GitHub's runners) turns WebGL off,
+            // and the 3D viewer says "WebGL is not available"; Chromium draws with SwiftShader
+            // there, so Firefox draws in software too
+            'webgl.force-enabled': true,
           },
         },
       },
