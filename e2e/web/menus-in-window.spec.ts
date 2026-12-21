@@ -238,6 +238,37 @@ const cases: Case[] = [
   },
 ]
 
+test('a dropdown in a short window scrolls to its end', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 480 })
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  await expect(root.locator('[data-pe-canvas]')).toBeVisible()
+  await page.keyboard.press('t')
+  const well = root.locator('[data-pe-text-color]')
+  await well.click()
+  const palette = root.locator('.gcp-palette')
+  await palette.locator('.gcp-more').click()
+  await expect(palette.locator('.gcp-hex')).toBeAttached()
+  // the scrolling box: the palette's own, or the popover around it
+  const reach = () =>
+    palette.evaluate((node) => {
+      let box: Element = node
+      while (box.scrollHeight <= box.clientHeight + 1 && box.parentElement) box = box.parentElement
+      return { top: box.scrollTop, left: box.scrollHeight - box.clientHeight - box.scrollTop }
+    })
+  expect((await reach()).left, 'the window leaves something to scroll').toBeGreaterThan(20)
+  await palette.hover({ position: { x: 20, y: 20 } })
+  await expect(async () => {
+    await page.mouse.wheel(0, 200)
+    expect((await reach()).left).toBeLessThanOrEqual(1)
+  }).toPass()
+  // a resize places it again and keeps the rows where they were
+  const { top } = await reach()
+  await page.setViewportSize({ width: 1240, height: 480 })
+  await expectInside(palette)
+  expect((await reach()).top).toBe(top)
+})
+
 const windows = [
   { label: 'a short window', size: { width: 1280, height: 420 } },
   { label: 'a narrow window', size: { width: 480, height: 720 } },
