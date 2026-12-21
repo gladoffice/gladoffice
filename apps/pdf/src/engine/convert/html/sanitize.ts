@@ -116,6 +116,9 @@ export function sanitizeHtml(html: string): string {
     FORCE_BODY: true,
     RETURN_DOM_FRAGMENT: true,
   });
+  // DOMPurify answers null when the parsed document has no body; an HTML parse always
+  // makes one, so this is only a type guard, with nothing left to show
+  if (!fragment) return '';
   if (fragment.querySelectorAll('*').length > 20_000)
     throw new Error('HTML input has too many elements');
   for (const style of fragment.querySelectorAll('style'))

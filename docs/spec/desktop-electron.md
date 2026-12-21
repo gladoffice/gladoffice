@@ -654,7 +654,7 @@ menu; there is no page API for more).
   `.dic`, `.aff` and `.dic_delta` files, READMEs and licence files beside them in `source/`
   (most dictionaries are GPL, LGPL or MPL: their sources are served with them). The folder,
   `packages/fonts/dict/`, is the packed group `dict` (architecture.md, Large files outside
-  git), optional until its pack is published; the build copies it into the first font site's
+  git), optional (published; the push tier's web build does not fetch it); the build copies it into the first font site's
   `dict/` (`dist-font/dict/`), and `check-web-build` checks the copies against their pins. The
   licences are on the Licences & credits page (the web notices' Spelling dictionaries
   section) and in NOTICE.md. The dictionaries are not in offline mode's pinned list: Chromium

@@ -274,6 +274,11 @@ describe.skipIf(!full)('the built style site', () => {
         expect(rest).toContain(style.names[lang].replace(/&/g, '&amp;'))
         expect(rest).toMatch(/aria-label="[^"]*GladOffice[^"]*\([^)]+\)"/)
       }
+      // the name starts with the label shown (Label in name)
+      for (const [, rest, label] of section.matchAll(
+        /<a class="blank-format" href="[^"]+"([^>]*)>([^<]+)<\/a>/g,
+      ))
+        expect(rest).toContain(`aria-label="${label!.trim()} — `)
     }
   })
 
@@ -750,6 +755,35 @@ describe.skipIf(!built)("the built home's static pages", () => {
       }
       expect(new Set(seen).size, lang).toBe(data!.styles.length)
       expect(seen.length, lang).toBe(data!.styles.length)
+    }
+  })
+
+  it("a style page's pictures load lazily", () => {
+    const style = data!.styles.find((s) => s.pictures?.length)!
+    const top = /<div class="top-pictures"[\s\S]*?<\/div>/.exec(read(pageFile('en', style.id)))![0]
+    const pictures = [...top.matchAll(/<img([^>]*)>/g)].map((m) => m[1]!)
+    expect(pictures.length).toBeGreaterThan(0)
+    for (const img of pictures) expect(img).toContain('loading="lazy"')
+  })
+
+  it('a list page loads its first four card pictures at once with high priority and the rest lazily', () => {
+    for (const file of ['index.html', 'page/2.html', 'zh/index.html']) {
+      const main = /<div class="catalogue">([\s\S]*?)<\/div>\s*<nav class="pager"/.exec(
+        read(file),
+      )![1]!
+      const pictures = [...main.matchAll(/<a class="style-card"[^>]*>\s*<img([^>]*)>/g)].map(
+        (m) => m[1]!,
+      )
+      expect(pictures.length, file).toBeGreaterThan(4)
+      pictures.forEach((img, i) => {
+        if (i < 4) {
+          expect(img, file).toContain('fetchpriority="high"')
+          expect(img, file).not.toContain('loading=')
+        } else {
+          expect(img, file).toContain('loading="lazy"')
+          expect(img, file).not.toContain('fetchpriority')
+        }
+      })
     }
   })
 })

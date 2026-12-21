@@ -372,7 +372,10 @@ rage-comic on the Chinese pages, and the Chinese for humor finds it through the 
   a row with nothing is left out, and on a phone the items wrap within the column
   (`the style page shows its aliases, keywords and tags, all of them, as three rows`). Then
   family and sub-category, era and uses, the description, its showcase pictures (still life,
-  landscape and person where it has one) shown large, its colours (both sets) and fonts named,
+  landscape and person where it has one) shown large and loaded lazily (Alpha LCP check,
+  2026-12-21: on a phone they sit below the first screen, and an eager still life, 116 KB from
+  the picture site, raced the first paint and added up to 1 s to Lighthouse's mobile LCP; test
+  `a style page's pictures load lazily`), its colours (both sets) and fonts named,
   the live preview (below), then, in this order (owner decision, 2026-10-31), the style in
   GladOffice (In GladOffice, below), the prompt (Prompt for an AI)
   and the similar styles (More styles like this), three `h2` headings of one size.
@@ -391,9 +394,11 @@ rage-comic on the Chinese pages, and the Chinese for humor finds it through the 
     `BLANK_FORMATS` and the categories of Home's strip): presentation, website, mobile app,
     flyer, résumé, invitation, infographic, poster, business card, certificate, social post
     and story, each labelled by its name (`formatPresentation`…; the app's own names of its
-    template categories). Each button's accessible name and tooltip say it in full, "Start a new poster in
-    `<style>` in GladOffice" (`startPoster`…, `{style}` the style's name in the page language),
-    with "(opens in a new tab)" for screen readers. The buttons wrap, take the style's colours
+    template categories). Each button's tooltip says it in full, "Start a new poster in
+    `<style>` in GladOffice" (`startPoster`…, `{style}` the style's name in the page language);
+    its accessible name is the label it shows, then " — " and the same sentence, with "(opens
+    in a new tab)" for screen readers ("Social post — Start a new social media post in …"), so
+    it starts with what a speech-input user sees (accessibility.md, Label in name). The buttons wrap, take the style's colours
     and radius, and fill with the text colour on hover.
 
   - _Contents_ (owner decision, 2026-11-03). The page lists its sections: "On this page"
@@ -704,6 +709,12 @@ id A to Z`.
   id, name, family and sub-category, eras, region groups, uses, complexity, temperament,
   still-life picture and the card's two colour sets), fetched when the browser starts, and
   `search-<lang>.json` only for a query. The option names travel with the page.
+- **The first cards load at once** (Alpha LCP check, 2026-12-21): a list page's thumbnails
+  load lazily except its first four static cards, a phone's first two rows and a wide
+  screen's first row, which load eagerly with `fetchpriority="high"`: one of them is the
+  page's largest paint, and a lazy picture is only requested after layout, about 2 s late
+  on Lighthouse's mobile preset. Acceptance: `a list page loads its first four card pictures
+at once with high priority and the rest lazily`.
 - **Without JavaScript** (and for search engines): the same list as static pages, `/`,
   `/page/2` … `/page/<last>` in every language, each with its own title and description
   ("page n of m"), a self-canonical link, `hreflang` alternates of the same page number and
@@ -1308,6 +1319,8 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `the favourites page is noindex, in no sitemap, and says without JavaScript that it needs it`
 - `every style card and the style page carry a hidden star beside the card's link`
 - `the static home pages list every style once, with prev and next links`
+- `a list page loads its first four card pictures at once with high priority and the rest lazily`
+- `a style page's pictures load lazily`
 - `Home, its pages, the sub-category pages and the browse index list the styles with the families and their sub-categories taking turns, each by number of templates, ties by id`
 - `every page wears the main site's top bar with the Styles link current`
 - `the logo, a slash and Styles are one link to the style home in every language`

@@ -97,7 +97,7 @@ fn attributes_contain(
     for attribute in element.attributes() {
         let attribute = attribute.map_err(|error| SidecarError::Workbook(error.to_string()))?;
         let value = attribute
-            .decode_and_unescape_value(decoder)
+            .decoded_and_normalized_value(quick_xml::XmlVersion::Implicit1_0, decoder)
             .map_err(|error| SidecarError::Workbook(error.to_string()))?;
         if value.to_lowercase().contains(needle) {
             return Ok(true);
@@ -178,7 +178,10 @@ pub(crate) fn entry_array_ranges(entry: impl std::io::Read) -> Result<Vec<String
                     if attribute.key.prefix().is_some() {
                         continue;
                     }
-                    let value = attribute.decode_and_unescape_value(reader.decoder())?;
+                    let value = attribute.decoded_and_normalized_value(
+                        quick_xml::XmlVersion::Implicit1_0,
+                        reader.decoder(),
+                    )?;
                     match attribute.key.local_name().as_ref() {
                         b"t" => array = value == "array",
                         b"ref" => range = Some(value.into_owned()),

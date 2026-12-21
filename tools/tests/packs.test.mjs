@@ -289,11 +289,10 @@ describe('fetching', () => {
       'fonts-1-01.tar',
       'models-1-01.tar',
     ])
+    // the groups the push tier's web build fetches (web.yml) leave the list once published
     assert.deepEqual(OPTIONAL_GROUPS, [
       'models',
-      'svg-library',
       'tts',
-      'inpaint',
       'colorize',
       'denoise',
       'motion',

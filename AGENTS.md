@@ -161,6 +161,7 @@ Owner-approved, 2026-11-15 (from the architecture refactor):
 9. A new lazy module joins an existing chunk (apps/web/config/shared-helpers.ts), and every first-open time budget in kindBuild (`firstOpenMs`) must still pass `node tools/check-web-build.mjs`. Code loads in three tiers: what first open needs at once, what is likely needed next while idle (`likelyAfterOpen`), and the rest on first use (`onUseAfterOpen`). Move code to a later tier before touching a budget; a budget may rise only a little, with the reason in its comment and in the commit, and never step by step (owner decision, 2026-11-24).
 10. Test helpers and fixtures are never package exports; upstream engine packages keep upstream's `exports`; publishable packages are packed by `bun run pack:packages`, never by editing package.json for publishing.
 11. E2E selectors use component classes or data attributes, never styling utility classes (the Tailwind removal broke 14 tests that selected `group`).
+12. A new or changed E2E test runs 20 times under 4× CPU throttling before it merges (`GLADOFFICE_E2E_CPU_THROTTLE=4`, Chromium, `--repeat-each 20 --workers=1`), and every run must pass. Before an action, a test waits for the state the action needs, such as a selected cell, an open editor or a finished load. It never waits a fixed time. (owner decision, 2026-12-21)
 
 ## UI rules
 

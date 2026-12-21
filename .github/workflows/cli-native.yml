@@ -142,11 +142,14 @@ jobs:
         env:
           GLADOFFICE_NATIVE_ADDON: ${{ env.ADDON }}
         run: bunx vitest run tests/native-addon.test.ts tests/native-parity.test.ts
-      # the addon's crate graph for this target (docs/spec/desktop-native-notices.md)
+      # the addon's crate graph for this target (docs/spec/desktop-native-notices.md); cargo
+      # metadata reads every crate of the desktop workspace, offline, so the crates the addon's
+      # build never needed (the desktop shell's) are fetched first
       - name: Notices and the platform package
         shell: bash
         run: |
           set -euo pipefail
+          cargo fetch --locked --manifest-path apps/desktop/native/Cargo.toml
           node apps/desktop/scripts/native-notices.mjs --manifest apps/desktop/native/cli/Cargo.toml \
             --target ${{ matrix.target }} --output .cache/cli-native/notices
           node packages/cli/scripts/native-packages.mjs platform ${{ matrix.key }} \

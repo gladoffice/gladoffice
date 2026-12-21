@@ -36,6 +36,7 @@ mod tests;
 mod types;
 mod workbook;
 mod worksheet;
+mod xls_arrays;
 mod xml_util;
 
 use cell_images::*;

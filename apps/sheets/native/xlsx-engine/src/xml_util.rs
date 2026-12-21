@@ -148,7 +148,10 @@ pub(crate) fn attribute_value<R: std::io::BufRead>(
         if attribute.key.local_name().as_ref() == name {
             return Ok(Some(
                 attribute
-                    .decode_and_unescape_value(reader.decoder())?
+                    .decoded_and_normalized_value(
+                        quick_xml::XmlVersion::Implicit1_0,
+                        reader.decoder(),
+                    )?
                     .into_owned(),
             ));
         }
@@ -156,7 +159,7 @@ pub(crate) fn attribute_value<R: std::io::BufRead>(
     Ok(None)
 }
 
-/// quick-xml 0.38 emits entity references (`&#26679;`, `&amp;`) as separate
+/// quick-xml (since 0.38) emits entity references (`&#26679;`, `&amp;`) as separate
 /// GeneralRef events, not as part of Text. Exporters like openpyxl encode all
 /// non-ASCII text as numeric character refs, so dropping these loses CJK text.
 pub(crate) fn general_ref_text(

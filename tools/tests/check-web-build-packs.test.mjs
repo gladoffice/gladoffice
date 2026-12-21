@@ -98,19 +98,27 @@ test('a large file is compared by size only, a size change still fails', (t) => 
 })
 
 test('an optional packed folder the build left out is not checked', (t) => {
+  const withMaps = { ...pins, 'packages/geo/files/countries.json': pin('{"countries":[]}') }
+  const root = folder(t, builtFiles)
+  assert.deepEqual(
+    packedCopyErrors({ dist: join(root, 'dist'), report: {}, pins: withMaps }).errors,
+    [],
+  )
+  // a required folder left out fails, the SVG asset library and the fonts among them
   const files = { ...builtFiles }
   delete files['dist/templates/svg/library/index.json']
   delete files['dist/templates/svg/library/bundles/animals.json']
-  const root = folder(t, files)
-  assert.deepEqual(packedCopyErrors({ dist: join(root, 'dist'), report: {}, pins }).errors, [])
-  // a required folder left out fails
   delete files['dist/fonts/manifest.json']
   delete files['dist/fonts/inter/inter-400.woff2']
   const noFonts = folder(t, files)
-  assert.match(
-    packedCopyErrors({ dist: join(noFonts, 'dist'), report: {}, pins }).errors.join('\n'),
-    /fonts\/manifest\.json/,
-  )
+  const errors = packedCopyErrors({
+    dist: join(noFonts, 'dist'),
+    report: {},
+    pins: withMaps,
+  }).errors.join('\n')
+  assert.match(errors, /fonts\/manifest\.json/)
+  assert.match(errors, /templates\/svg\/library\/index\.json/)
+  assert.doesNotMatch(errors, /geo/)
 })
 
 test('a sparse build skips the pinned pictures', (t) => {

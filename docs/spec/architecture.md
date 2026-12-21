@@ -1324,6 +1324,19 @@ nor offers a reload`.
     `gives up on a server that never answers once the time limit passes`,
     `gives up on a body that stalls once the time limit passes`,
     `replacePicture takes an http(s) URL as insertPicture does, and an unreadable path rejects only that op`.
+    The hosts must not add any either (decision 2026-12-21). Cloudflare's Network Error
+    Logging sends `NEL` and `Report-To` headers, which make the browser send error reports to
+    `a.nel.cloudflare.com` and `b.nel.cloudflare.com`. The zone setting is off, so the Workers
+    on gladoffice.com send neither, but Pages adds them on its own, so the `/*` rule of every
+    Pages site's `_headers` detaches both (`! NEL`, `! Report-To`; `NO_ERROR_REPORTS` and
+    `PUBLIC_SITE_HEADERS`, `apps/web/config/static-headers.ts`;
+    [Pages headers, Detach a header](https://developers.cloudflare.com/pages/configuration/headers/)).
+    The release's live check fails while any deployed site still sends either header
+    (`tools/release-manifest.mjs --check`; docs/deploy-cloudflare.md, step 6). Tests:
+    `apps/styles-site/tests/pages-headers.test.ts` (`every Pages site is listed here: each
+deployed folder not served by gladoffice.com`, `%s's _headers removes NEL and Report-To`),
+    `tools/tests/release-manifest.test.mjs` (`a live site that sends NEL or Report-To fails
+the check, once for the site`).
   - **Outside content** (owner decision, 2026-11-23; audit of opened files,
     `../tmp/sec-open-files/`). Rule: never insert outside HTML or SVG markup into an app
     page: either parse it into our own model and render from data, or sanitise it with an
@@ -1914,7 +1927,7 @@ the build check`), and when a build without the variable has no `dist/templates/
     the poster without a jump). The frames are the video export's own (the CLI's `render
 --time` and `--around`); ffmpeg encodes them, for the gallery's and Home's video cards (shell.md, Video
     cards). They live in `packages/templates/assets/motion/`, which git ignores; it is a
-    packed folder (group `motion`, optional until its first pack is published; Large files
+    packed folder (group `motion`, optional: published, but the push tier's web build does not fetch it; Large files
     outside git, below). A build copies the folder, when present, into the template files'
     `motion/` folder (`dist-tmpl/motion/`, served from tmpl0 in a deploy, or
     `dist/templates/motion/`); dev servers and unit tests read the package's folder, like the
@@ -2304,34 +2317,43 @@ the picture site`, `a picture's name gives its picture site`).
   - The model library's GLBs and thumbnails (`packages/model-library/files/`, the Beta 3D
     editor; scene3d.md, Model library) are a third packed folder, group `models`, kept and
     fetched the same way, and served beside the template files in their `models/` folder.
-    A group whose pack is not published yet is **optional** (`tools/packs/optional.mjs`):
+    A group in `tools/packs/optional.mjs` is **optional**:
     `assets:fetch` skips its pack with one line (exit code 0; `--from <dir>` takes a local
     copy, `--group <g>` fetches only the named groups), `assets:status` lists its missing
     files apart, and the build warns instead of refusing. Only a pack its source does not
     have (404, no release asset, no local file) is skipped so; a failed or damaged download
-    stops the fetch, so a release build never ships without a pack it pins. `models` is
-    optional until the owner uploads its pack.
+    stops the fetch, so a release build never ships without a pack it pins. A group is
+    optional while its pack is not published (`colorize`: none yet; `models` until its
+    upload is confirmed), and while any job that builds the web app does not fetch it: the
+    push tier's sparse build (`.github/workflows/web.yml`) fetches `fonts`, `models`,
+    `svg-library` and `inpaint` only, so a published group outside that list (`tts`, `geo`,
+    `motion`, `music-scores`, `dict`, `denoise`) stays optional until that job fetches it
+    too (add the group to its `packs:`, then take its folder off the list). Every other
+    group is required: a build without its files refuses (`assertPackedFiles`).
   - The SVG asset library (`apps/svg/library/`, written by `tools/svg-assets/import.mjs`;
     svg-asset-library.md, 14) is a fourth packed folder, group `svg-library`, served in the
-    template files' `svg/library/`. It is optional until its first pack is published.
+    template files' `svg/library/`. Its packs are published and the push tier fetches them,
+    so it is required.
   - The offline speech files (`packages/tts/files/`: the model, its voices and the G2P data;
-    tts.md, 6) are a fifth packed folder, group `tts`, optional until its pack is published.
+    tts.md, 6) are a fifth packed folder, group `tts`, optional (published; the push tier
+    does not fetch it).
   - The maps' Natural Earth data (`packages/geo/files/`; map-element.md, 1) is a packed
-    folder, group `geo`, served in the template files' `geo/`, optional until its pack is
-    published.
+    folder, group `geo`, served in the template files' `geo/`, optional (published; the
+    push tier does not fetch it).
   - The video templates' motion previews (`packages/templates/assets/motion/`: posters and
     clips; Templates, Motion previews, above) are a packed folder, group `motion`, optional
-    until its first pack is published.
+    (published; the push tier does not fetch it, and a build that has them turns the motion
+    previews on).
   - The classical MusicXML scores (`packages/music-library/library/scores/`: a `.mxl` per
     piece and the whole pack's zip; music-library.md, MusicXML pack) are a packed folder,
-    group `music-scores`, optional until its first pack is published. The build copies them
-    with the rest of the music library, so `check-web-build` finds them in the library's
-    `scores/` folder (`dist-music/scores/` or the template files' `music/scores/`).
+    group `music-scores`, optional (published; the push tier does not fetch it). The build
+    copies them with the rest of the music library, so `check-web-build` finds them in the
+    library's `scores/` folder (`dist-music/scores/` or the template files' `music/scores/`).
   - The desktop app's spelling dictionaries (`packages/fonts/dict/`, written by
     `tools/spell-dicts.mjs`: Chromium's `.bdic` files and their sources; desktop-electron.md,
-    Spelling in the documents editor) are a packed folder, group `dict`, optional until its
-    first pack is published. A build with font sites copies them into the first one's
-    `dict/`, where `check-web-build` checks them against their pins.
+    Spelling in the documents editor) are a packed folder, group `dict`, optional
+    (published; the push tier does not fetch its 270 MB). A build with font sites copies them
+    into the first one's `dict/`, where `check-web-build` checks them against their pins.
   - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
     `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/` (the metric-compatible Office faces and the two
     sub-kilobyte brand wordmark subsets, shell.md, Brand wordmark),
@@ -2363,7 +2385,8 @@ the picture site`, `a picture's name gives its picture site`).
     `main`). `bun run assets:status` lists unpacked, changed and unfetched files.
   - The web build refuses to start when a pinned file is missing or has another size
     than its pin, and the template validator refuses a picture on disk that no pack
-    holds. Tests: `refuses to build without the packed files fetched`
+    holds. Tests: `refuses to build without the packed files fetched` and `refuses to build
+without the SVG asset library or the AI fill model`
     (`apps/web/tests/packed-files.test.ts`) and `tools/tests/packs.test.mjs` (the
     `sharing the files between checkouts` suite: a second fetch links, a failed link copies,
     a differing file is refused; `writing into fetched folders`, and a re-import over links in
@@ -2387,7 +2410,8 @@ the picture site`, `a picture's name gives its picture site`).
     copy of the release packs) and rebuild. An optional group is checked as strictly as the
     others once the build wrote its output folder. Skipped: an optional group
     (`tools/packs/optional.mjs`) whose output folder the build did not write at all (its pack
-    is not fetched, as in CI before the pack is published; the build warned already), the
+    is not fetched, as in the push tier's build for the groups it does not fetch; the build
+    warned already), the
     pictures of a sparse build, and the speech files and the AI
     fill model, which the build renames or gzips into hashed folders. The pins are the
     `packs.json` beside the checked `dist`, else the repository's. Tests

@@ -18,6 +18,7 @@
  * _font, on the site's own origin.
  */
 import { withFontSites } from '@gladoffice/fonts/sites'
+import { PUBLIC_SITE_HEADERS } from '@gladoffice/web/config/static-headers.ts'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
@@ -204,18 +205,7 @@ for (const id of new Set([
   thumbs++
   thumbBytes += statSync(source).size
 }
-if (THUMBS_SITE)
-  writeFileSync(
-    join(THUMB_OUT, '_headers'),
-    [
-      '/*',
-      '  Access-Control-Allow-Origin: *',
-      '  Cross-Origin-Resource-Policy: cross-origin',
-      '  X-Content-Type-Options: nosniff',
-      '  Cache-Control: no-cache',
-      '',
-    ].join('\n'),
-  )
+if (THUMBS_SITE) writeFileSync(join(THUMB_OUT, '_headers'), PUBLIC_SITE_HEADERS)
 
 if (args.includes('--local-assets')) {
   symlinkSync(join(REPO, 'packages', 'templates', 'assets', 'img'), join(OUT, '_img'))

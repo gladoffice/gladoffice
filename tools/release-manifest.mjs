@@ -15,8 +15,8 @@
  *       Compare each target with the manifest (default gladoffice-web-manifest.txt). A
  *       directory holds the manifest's folders by name; an address is a site of SITES. With
  *       --folder the target serves that folder's files at its root instead. --sample N
- *       checks about N files spread over the sorted list. Prints one line per problem and a
- *       summary; exits 1 on any problem.
+ *       checks about N files spread over the sorted list. A site that sends NEL or Report-To
+ *       is a problem too. Prints one line per problem and a summary; exits 1 on any problem.
  *   node tools/release-manifest.mjs --carry-over PREVIOUS_MANIFEST --folder NAME [--from URL] [--root DIR]
  *       Fetch the files of folder NAME that the previous release's manifest lists and the
  *       folder under DIR (the repository root) lacks, from the live site (URL, default the
@@ -76,6 +76,12 @@ const NOT_BUILT = 'gladoffice-release-manifest-check-not-a-page'
 const NOT_SERVED = new Set(['_headers', '_redirects'])
 /** a folder's list of each page's own `_headers` lines, named by its content (apps/web/config/usercontent.ts) */
 const PAGE_HEADERS = /^page-headers\.[0-9a-z]+\.json$/i
+/**
+ * Network Error Logging: a browser that gets these sends reports to Cloudflare, a third-party
+ * request (docs/spec/architecture.md, Build and hosting; decision 2026-12-21). Cloudflare
+ * Pages adds them unless the site's `_headers` detaches them (apps/web/config/static-headers.ts).
+ */
+const ERROR_REPORT_HEADERS = ['nel', 'report-to']
 /** the problem lines printed for one target before "and N more" */
 const PROBLEM_LINES = 50
 const RETRIES = 2
@@ -200,7 +206,8 @@ async function readSite(fetchSite, url, retryDelayMs, keep = false, notFoundPage
           hash.update(chunk)
           if (keep) chunks.push(chunk)
         }
-        return { state: 'ok', hash: hash.digest('hex'), body: Buffer.concat(chunks) }
+        const reports = ERROR_REPORT_HEADERS.filter((name) => response.headers.has(name))
+        return { state: 'ok', hash: hash.digest('hex'), body: Buffer.concat(chunks), reports }
       }
       await response.body?.cancel()
       if (notFoundPage && response.ok)
@@ -336,6 +343,17 @@ export async function checkManifest(entries, target, options = {}) {
       })
   })
 
+  // one line for the site, not one per file: every file of a Pages site gets the same headers
+  const reporting = chosen.filter((_, i) => answers[i].reports?.length)
+  if (reporting.length) {
+    const names = new Set(answers.flatMap((answer) => answer.reports ?? []))
+    problems.push({
+      kind: 'reports',
+      path: reporting[0].path,
+      detail: `${plural(reporting.length, 'file')} sent ${[...names].join(' and ')}, which make browsers send error reports to Cloudflare`,
+    })
+  }
+
   // a directory can be listed: a file the manifest does not have is a file that was not built
   if (!isAddress(target) && !sample) {
     const known = new Set(inSites.map((entry) => where(entry)))
@@ -438,7 +456,13 @@ async function pageRules(previous, folder, root, kept) {
   return rules
 }
 
-const LABEL = { differs: 'DIFFERS', missing: 'MISSING', extra: 'EXTRA', error: 'ERROR' }
+const LABEL = {
+  differs: 'DIFFERS',
+  missing: 'MISSING',
+  extra: 'EXTRA',
+  error: 'ERROR',
+  reports: 'ERROR REPORTS',
+}
 
 /** the lines that report one target */
 function reportLines(report) {

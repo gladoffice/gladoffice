@@ -238,6 +238,23 @@ test('a site is checked file by file, with redirects followed and special charac
   assert.deepEqual(again.problems, [])
 })
 
+test('a live site that sends NEL or Report-To fails the check, once for the site', async () => {
+  const entries = [entryOf('dist-tmpl/a.json', 'a'), entryOf('dist-tmpl/b.json', 'b')]
+  const nel = { NEL: '{"report_to":"cf-nel"}', 'Report-To': '{"group":"cf-nel"}' }
+  const site = {
+    [`${TMPL}a.json`]: () => new Response('a', { headers: nel }),
+    [`${TMPL}b.json`]: () => new Response('b', { headers: { 'Report-To': nel['Report-To'] } }),
+  }
+  const report = await checkManifest(entries, TMPL, { fetch: fakeFetch(site) })
+  assert.equal(report.problems.length, 1)
+  assert.equal(report.problems[0].kind, 'reports')
+  assert.match(report.problems[0].detail, /^2 files sent nel and report-to/)
+  const clean = await checkManifest(entries, TMPL, {
+    fetch: fakeFetch({ [`${TMPL}a.json`]: 'a', [`${TMPL}b.json`]: 'b' }),
+  })
+  assert.deepEqual(clean.problems, [])
+})
+
 test('a changed file, a 404 and a failing server are found on a site; a flaky one is tried again', async () => {
   const names = ['same', 'changed', 'gone', 'broken', 'flaky', 'dropped']
   const entries = names.map((n) => entryOf(`dist-tmpl/${n}.json`, n))

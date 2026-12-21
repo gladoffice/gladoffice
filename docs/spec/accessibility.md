@@ -96,7 +96,9 @@ content` (`apps/web/tests/skip-link.test.ts`).
   `formatsSavesExportsLabel`, `formatsOpensLabel`); the template counts
   with the count ("1,234 templates: see the Design templates", `seeEditorTemplates`); the
   Home music strip's pieces with the title and the short composer name they show, the full
-  name after it when it differs ("Für Elise, WoO 59, Beethoven (Ludwig van Beethoven)"); an
+  name after it when it differs ("Für Elise, WoO 59, Beethoven (Ludwig van Beethoven)"), with a
+  space between the title and the composer in the link's text (axe, in Lighthouse, joins text
+  nodes as they are, so "WoO 59Beethoven" would be one word the name lacks); an
   editor's library button with its label ("Library: Open a piece from the music library",
   `LibraryButton`, whose tooltip stays the longer text). A number a control shows is a value, and the
   name says what it is before it: the zoom percentage "100%" is "Zoom level 100%", a bar,

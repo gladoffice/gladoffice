@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { defineConfig, devices } from '@playwright/test'
 import { ignoredSpecs } from './ci-specs'
+import { installCpuThrottle } from './cpu-throttle'
 import { QUARANTINED, quarantineGrep } from './quarantine'
 
 // Tests own port 4174; 4173 is the developer's own server (AGENTS.md).
 const port = 4174
+// GLADOFFICE_E2E_CPU_THROTTLE; every worker loads this config, so it reaches every test
+installCpuThrottle()
 // web.yml's quarantine job runs the quarantined tests alone; the push set's shards skip them
 const quarantine = process.env.GLADOFFICE_E2E_QUARANTINE === '1'
 

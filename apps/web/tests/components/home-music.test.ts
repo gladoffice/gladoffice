@@ -87,6 +87,9 @@ it('the Home music strip shows localized titles, short composers and full toolti
   const short = composerName(composer, english, { short: true })
   expect(short).not.toBe(composer)
   expect(link.getAttribute('aria-label')).toBe(`${piece.name}, ${short} (${composer})`)
+  // axe joins a link's text nodes as they are: without the space the title and the composer
+  // run into one word that the name does not hold
+  expect(link.textContent).toBe(`${piece.name} ${short}`)
 
   await setLanguage('zh')
   flushSync()

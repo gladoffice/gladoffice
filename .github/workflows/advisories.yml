@@ -46,10 +46,20 @@ jobs:
         run: |
           set -uo pipefail
           lockfiles=()
-          while IFS= read -r file; do lockfiles+=(-L "$file"); done \
-            < <(git ls-files '*bun.lock' '*Cargo.lock')
-          "$RUNNER_TEMP/osv-scanner" scan source "${lockfiles[@]}" --format json --output-file osv-results.json
-          status=$?
+          # a Cargo.lock kept under another name (tools/web-notices/*-Cargo.lock) needs its
+          # type spelled out: osv-scanner picks the parser from the file name
+          while IFS= read -r file; do
+            case "$file" in
+              */Cargo.lock | Cargo.lock | */bun.lock | bun.lock) lockfiles+=(-L "$file") ;;
+              *Cargo.lock) lockfiles+=(-L "Cargo.lock:$file") ;;
+            esac
+          done < <(git ls-files '*bun.lock' '*Cargo.lock')
+          # Actions runs bash with -e: exit 1 means "found advisories", which must reach the
+          # warning below instead of ending the step. osv-scanner looks for a config only beside
+          # each lockfile; the advisories that do not apply to us (osv-scanner.toml, each with its
+          # reason and expiry) hold for all of them
+          status=0
+          "$RUNNER_TEMP/osv-scanner" scan source "${lockfiles[@]}" --config osv-scanner.toml --format json --output-file osv-results.json || status=$?
           if [ "$status" -gt 1 ]; then
             echo "::error::OSV-Scanner did not run (exit $status)"
             exit 1
@@ -57,7 +67,7 @@ jobs:
           {
             echo "## Known vulnerabilities in the lockfiles"
             echo
-            "$RUNNER_TEMP/osv-scanner" scan source "${lockfiles[@]}" --format markdown || true
+            "$RUNNER_TEMP/osv-scanner" scan source "${lockfiles[@]}" --config osv-scanner.toml --format markdown || true
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$status" = 1 ]; then
             echo "::warning::OSV-Scanner found known vulnerabilities: see the job summary"

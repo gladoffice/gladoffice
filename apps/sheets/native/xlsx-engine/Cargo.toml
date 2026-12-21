@@ -9,9 +9,12 @@ publish = false
 
 [dependencies]
 base64 = "0.22.1"
-calamine = "0.36.0"
+calamine = "0.39.0"
+# calamine's own container reader, for the .xls array-formula ranges it does not report
+# (src/xls_arrays.rs)
+cfb = "0.16"
 ironcalc = "0.7.1"
-quick-xml = { version = "0.38", features = ["encoding"] }
+quick-xml = { version = "0.41", features = ["encoding"] }
 roxmltree = "0.21.1"
 # rc: cell text and runs are shared (Arc) between the cells that name one shared string
 serde = { version = "1", features = ["derive", "rc"] }

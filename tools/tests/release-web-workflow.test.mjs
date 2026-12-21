@@ -773,3 +773,23 @@ test('the advisory scan only reports, with a scanner pinned by version and check
   )
   assert.match(dependabot, /open-pull-requests-limit: 0/)
 })
+
+test('every advisory the scan ignores has a reason and an expiry, and both scans read the list', () => {
+  const scan = read('.github/workflows/advisories.yml')
+  const runs = [...scan.matchAll(/"\$RUNNER_TEMP\/osv-scanner" scan source [^\n]*/g)]
+  assert.equal(runs.length, 2)
+  for (const [run] of runs) assert.match(run, / --config osv-scanner\.toml /)
+  // osv-scanner reads a config beside each lockfile only, so the nested ones need --config
+  const entries = read('osv-scanner.toml').split('[[IgnoredVulns]]').slice(1)
+  assert.ok(entries.length > 0)
+  const ids = new Set()
+  for (const entry of entries) {
+    const id = entry.match(/^id = "([A-Z]+-[\w-]+)"$/m)?.[1]
+    assert.ok(id, entry)
+    assert.ok(!ids.has(id), `${id} is listed twice`)
+    ids.add(id)
+    // effectiveUntil: osv-scanner 2.7 reads ignoreUntil only as a deprecated spelling
+    assert.match(entry, /^effectiveUntil = \d{4}-\d{2}-\d{2}$/m, id)
+    assert.match(entry, /^reason = "[^"]{20,}"$/m, id)
+  }
+})

@@ -62,6 +62,34 @@ it("each kind's opening list holds its own opening files and their sizes alone",
   })
 })
 
+// Sheets' mount asks the converter which formats it writes (bridge.ts, writableFormats)
+it("Sheets' lists hold the office converter's client, its opening does not", async () => {
+  vi.resetModules()
+  const { editorSources } = await import('../config/build-env')
+  const { editorPreload } = await import('../config/editor-preload')
+  const { bundle, chunks } = bundleFor(editorSources)
+  const client = 'assets/index-C.js'
+  const chunk = {
+    type: 'chunk',
+    fileName: client,
+    modules: { '/repo/packages/office-convert/src/index.ts': {} },
+    imports: [],
+    dynamicImports: [],
+    code: '',
+  } as unknown as OutputChunk
+  bundle[client] = chunk
+  chunks.push(chunk)
+  ;(bundle['assets/sheets.js'] as OutputChunk).dynamicImports.push(client)
+  const fail = (message: string): never => {
+    throw new Error(message)
+  }
+  const preload = editorPreload(bundle, chunks, [], fail)
+  const lists = JSON.parse(preload.source) as Record<string, Record<string, string[]>>
+  expect(lists.likely!.sheets).toContain(client)
+  expect(lists.editors!.sheets).toContain(client)
+  expect(lists.opening!.sheets).not.toContain(client)
+})
+
 // docs/spec/shell.md, Idle preload of the main editors
 it('the build fails on a preload rule or alternative that matches no module', async () => {
   vi.resetModules()

@@ -311,7 +311,8 @@
               title={fullText(item)}
               aria-label={linkName(item)}
               onclick={(event) => open(event, item.id)}
-              ><span class="home-music-title">{name}</span><span class="home-music-composer"
+              ><span class="home-music-title">{name}</span>
+              <span class="home-music-composer"
                 >{composerName(item.author, composers, { short: true })}</span
               ></a
             >

@@ -171,6 +171,32 @@ compared with a fixed upper limit is refused`, `a hang guard, a ratio, a lower l
 or a media time is fine`, `only test files outside the upstream engines are read`, `a budget is
 checked in CI or on an idle machine, and only printed otherwise`.
 
+### Slow CPU
+
+A CI runner is several times slower than this box when it is idle, so a new spec that passes
+here can still race there. Before a new spec merges, run it under a slowed CPU, many times
+(decision, 2026-12-21):
+
+```bash
+GLADOFFICE_E2E_CPU_THROTTLE=4 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
+  bunx playwright test -c e2e/web/playwright.config.ts e2e/web/<new>.spec.ts \
+  --project=chromium --repeat-each 20 --workers=1
+```
+
+`GLADOFFICE_E2E_CPU_THROTTLE=<rate>` (a number ≥ 1) sends `Emulation.setCPUThrottlingRate` to
+every Chromium page the run opens: the fixture's pages, popups, pages of contexts a spec makes with
+`browser.newContext()`, and out-of-process frames (`e2e/web/cpu-throttle.ts`, installed by
+`playwright.config.ts`). Same-site frames, which the editors' frames are, share their page's
+process and so its rate; Playwright's headless Chromium keeps cross-site frames there too.
+A dedicated worker kept full speed (measured 2026-12-21), and so does the preview server; Firefox
+and WebKit ignore the variable and say so once per worker. Without the variable nothing changes.
+`e2e/web/cpu-throttle.spec.ts` checks that the rate reaches each kind of page; it runs only with
+the variable set: `the CPU throttle reaches pages, popups, new contexts and out-of-process frames`.
+
+A spec that fails only when throttled waits for time somewhere: a test waits for state (a
+locator, `expect.poll`, an event, a response), never for time (`waitForTimeout`, a fixed sleep,
+a short `timeout` standing in for "it should be done by now").
+
 ## Copy prompt with a real AI tool
 
 `e2e/web/ai-copy-prompt-harness.spec.ts` checks the copy-prompt provider end to end

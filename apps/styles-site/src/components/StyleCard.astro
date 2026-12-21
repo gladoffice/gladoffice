@@ -9,15 +9,26 @@ import Star from './Star.astro'
 interface Props {
   lang: SiteLang
   style: Style
+  /** one of a list's first cards: its picture loads at once (Browsing the styles) */
+  first?: boolean
 }
-const { lang, style } = Astro.props
+const { lang, style, first = false } = Astro.props
 const pic = cardPicture(style)
 ---
 
 <a class="style-card" href={pagePath(lang, style.id)} style={swatchOf(cardColours(style))}>
   {
     pic && (
-      <img src={pictureUrl(pic, true)} alt="" width="600" height="400" loading="lazy" decoding="async" crossorigin="anonymous" />
+      <img
+        src={pictureUrl(pic, true)}
+        alt=""
+        width="600"
+        height="400"
+        loading={first ? undefined : 'lazy'}
+        fetchpriority={first ? 'high' : undefined}
+        decoding="async"
+        crossorigin="anonymous"
+      />
     )
   }
   <span class="style-card-name">{style.names[lang]}</span>

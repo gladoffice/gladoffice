@@ -28,6 +28,10 @@ import { breadcrumbJsonLd, collectionJsonLd } from '../lib/seo'
 import { listCard } from '../lib/share.mjs'
 import { familyLink, familyPath, favouritesPath, listPath, pagePath, site, subPath } from '../lib/urls'
 
+/** a phone's first two rows, a wide screen's first row: one of them is the largest paint
+ * (Browsing the styles, The first cards load at once) */
+const FIRST_CARDS = 4
+
 interface Props {
   lang: SiteLang
   page: number
@@ -218,9 +222,9 @@ const share = favourites ? undefined : shareImage(
       {favourites && <noscript><p class="favourites-noscript">{s.favouritesNoScript}</p></noscript>}
       <div class="catalogue">
         <ul class="style-cards">
-          {items.map((st) => (
+          {items.map((st, i) => (
             <li>
-              <StyleCard lang={lang} style={st} />
+              <StyleCard lang={lang} style={st} first={i < FIRST_CARDS} />
             </li>
           ))}
         </ul>

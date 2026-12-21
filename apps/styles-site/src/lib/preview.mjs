@@ -6,6 +6,7 @@
 import { existsSync, mkdirSync, readdirSync, renameSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { templateLanguages } from '@gladoffice/templates/translations-core'
+import { NO_ERROR_REPORTS } from '@gladoffice/web/config/static-headers.ts'
 
 /** sets the export's own `data-theme` from `{ type: 'gladoffice-scheme', scheme }` sent by the parent */
 const PREVIEW_SCHEME = `(function(){var r=document.documentElement;addEventListener('message',function(e){var d=e.data;if(e.source!==parent||!d||d.type!=='gladoffice-scheme')return;if(d.scheme==='light'||d.scheme==='dark')r.setAttribute('data-theme',d.scheme)})})()`
@@ -124,5 +125,5 @@ export const previewSiteHeaders = (csp) =>
     '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: no-referrer',
     '  Cache-Control: no-cache',
-    '',
+    NO_ERROR_REPORTS,
   ].join('\n')
