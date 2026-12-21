@@ -46,8 +46,14 @@ jobs:
         run: |
           set -uo pipefail
           lockfiles=()
-          while IFS= read -r file; do lockfiles+=(-L "$file"); done \
-            < <(git ls-files '*bun.lock' '*Cargo.lock')
+          # a Cargo.lock kept under another name (tools/web-notices/*-Cargo.lock) needs its
+          # type spelled out: osv-scanner picks the parser from the file name
+          while IFS= read -r file; do
+            case "$file" in
+              */Cargo.lock | Cargo.lock | */bun.lock | bun.lock) lockfiles+=(-L "$file") ;;
+              *Cargo.lock) lockfiles+=(-L "Cargo.lock:$file") ;;
+            esac
+          done < <(git ls-files '*bun.lock' '*Cargo.lock')
           "$RUNNER_TEMP/osv-scanner" scan source "${lockfiles[@]}" --format json --output-file osv-results.json
           status=$?
           if [ "$status" -gt 1 ]; then
