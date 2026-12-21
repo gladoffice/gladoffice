@@ -5,8 +5,10 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { createHash } from 'node:crypto'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   collectNativeInventory,
+  linkedCrates,
   nativePackages,
   readNativeNoticeDirectory,
 } from './native-notices.mjs'
@@ -78,6 +80,28 @@ test('native graph includes reachable normal and build dependencies but excludes
     // sorted by name and version; the root has no special place
     ['build', 'gladoffice-desktop', 'normal'],
   )
+})
+test('native graph keeps only the crates the root builds with', (t) => {
+  const { metadata } = fixture(t)
+  const linked = new Set(
+    metadata.packages
+      .filter(({ name }) => name !== 'normal')
+      .map(({ name, version }) => `${name}@${version}`),
+  )
+  assert.deepEqual(
+    nativePackages(metadata, linked).map((pkg) => pkg.name),
+    ['build', 'gladoffice-desktop'],
+  )
+})
+test('the CLI addon links the encoders but none of the desktop shell', () => {
+  const manifest = fileURLToPath(new URL('../native/cli/Cargo.toml', import.meta.url))
+  const names = [...linkedCrates({ manifest, target: 'x86_64-unknown-linux-gnu' })].map(
+    (crate) => crate.split('@')[0],
+  )
+  for (const linked of ['ravif', 'rav1e', 'vtracer', 'gladoffice-desktop-core'])
+    assert.ok(names.includes(linked), linked)
+  for (const shell of ['keyring', 'gix', 'reqwest', 'rustls', 'minisign-verify'])
+    assert.ok(!names.includes(shell), shell)
 })
 test('native graph rejects a missing root or missing resolved dependency', (t) => {
   const { metadata } = fixture(t)

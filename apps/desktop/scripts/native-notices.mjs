@@ -26,7 +26,12 @@ const slash = (path) => path.replaceAll('\\', '/')
 const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0)
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'))
 
-export function nativePackages(metadata) {
+/**
+ * `linked`: the `name@version`s the root builds with, its own features (`linkedCrates`). Cargo
+ * metadata resolves the workspace's features together, so without it the CLI's addon would list
+ * the desktop shell's crates its core is built without (native-compute.md, The command line).
+ */
+export function nativePackages(metadata, linked) {
   if (
     !metadata.resolve?.root ||
     !Array.isArray(metadata.resolve.nodes) ||
@@ -44,6 +49,8 @@ export function nativePackages(metadata) {
     if (!node || !packages.has(id)) throw new Error(`Missing resolved native dependency: ${id}`)
     seen.add(id)
     for (const dep of node.deps) {
+      const pkg = packages.get(dep.pkg)
+      if (linked && pkg && !linked.has(`${pkg.name}@${pkg.version}`)) continue
       if (dep.dep_kinds.some(({ kind }) => kind === null || kind === 'normal' || kind === 'build'))
         queue.push(dep.pkg)
     }
@@ -127,12 +134,13 @@ export function collectNativeInventory({
   supplements,
   supplementalRoot,
   additionalComponents = [],
+  linked,
 }) {
   // the addon ships on Linux, Windows and macOS (docs/spec/desktop-electron.md, Packaging and signing)
   if (!/^[a-z0-9_]+-[a-z0-9_-]+-(?:linux|windows|darwin)(?:-[a-z0-9_]+)?$/.test(target))
     throw new Error(`A concrete Linux, Windows or macOS target triple is required: ${target}`)
   const components = []
-  for (const pkg of nativePackages(metadata)) {
+  for (const pkg of nativePackages(metadata, linked)) {
     if (pkg.id === metadata.resolve.root || ownCrate(pkg)) continue
     const directory = dirname(pkg.manifest_path)
     const vcsPath = join(directory, '.cargo_vcs_info.json')
@@ -245,6 +253,35 @@ function standardLibrary(root, rustc) {
   }
 }
 
+/** The crates `manifest`'s package builds with for `target`, as `name@version` (`cargo tree`). */
+export function linkedCrates({ root = defaultRoot, manifest, target, cargo = 'cargo' }) {
+  const tree = run(
+    cargo,
+    [
+      'tree',
+      '--manifest-path',
+      manifest,
+      '-e',
+      'normal,build',
+      '--target',
+      target,
+      '--prefix',
+      'none',
+      '--format',
+      '{p}',
+      '--locked',
+      '--offline',
+    ],
+    root,
+  )
+  return new Set(
+    tree.split('\n').map((line) => {
+      const [name, version] = line.split(' ')
+      return `${name}@${version.replace(/^v/, '')}`
+    }),
+  )
+}
+
 function generateNativeNotices({ root = defaultRoot, target, output, manifest } = {}) {
   root = resolve(root)
   const cargo = process.env.CARGO || 'cargo'
@@ -275,6 +312,7 @@ function generateNativeNotices({ root = defaultRoot, target, output, manifest } 
     supplements: readJson(join(here, 'native-notices/provenance.json')),
     supplementalRoot: join(here, 'native-notices'),
     additionalComponents: [standardLibrary(root, rustc)],
+    linked: linkedCrates({ root, manifest, target, cargo }),
   })
   output = resolve(output || join(root, 'apps/desktop/native/target/native-notices'))
   if (existsSync(output)) {
