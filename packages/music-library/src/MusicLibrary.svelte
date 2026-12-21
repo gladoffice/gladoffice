@@ -607,8 +607,18 @@
     if (event.key !== 'Escape' || openFacet !== facet) return
     event.preventDefault()
     event.stopPropagation()
+    closeFacet(facet)
+  }
+  function closeFacet(facet: Listed | 'sort'): void {
     openFacet = null
     dialog?.querySelector<HTMLElement>(`[data-facet-button="${facet}"]`)?.focus()
+  }
+  // Safari focuses no chip on a press, so the next Escape reaches no facet: the dialog's
+  // cancel closes the open list instead of the view (docs/spec/music-library.md, Look)
+  function cancel(event: Event): void {
+    if (!openFacet) return
+    event.preventDefault()
+    closeFacet(openFacet)
   }
   function pointerdown(event: PointerEvent): void {
     if (openFacet && !(event.target as Element).closest?.('.ml-facet')) openFacet = null
@@ -624,6 +634,7 @@
     onClose()
   }}
   onpointerdown={pointerdown}
+  oncancel={cancel}
 >
   <header class="gladoffice-dialog-header ml-header">
     <div class="ml-title">

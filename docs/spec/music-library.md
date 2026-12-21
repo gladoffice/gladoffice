@@ -1531,7 +1531,10 @@ other-classical and the groups human and ai`.
 - **Look:** theme tokens only, the music kind colour for accents; no movement on hover;
   every button has the pointer cursor; all of it works with the keyboard (Tab order:
   search, sort, filters, styles, rows; Escape closes a filter list, then the view); usable at
-  390 px.
+  390 px. Escape closes an open filter or sort list first also when the focus is on nothing
+  (Safari focuses no button on a click, so after a press on a chip the key reaches the
+  dialog's own cancel). Acceptance: `Escape after a press in a filter list closes the list,
+not the view`.
 - **Strings:** every interface string and every facet value (style, group, region,
   place, mood, use, instrument, tempo, length) is a key of the package's dictionary
   (`src/strings.ts`, 21 languages, `tools/i18n-untranslated.mjs` set
