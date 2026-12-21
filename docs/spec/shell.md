@@ -533,7 +533,12 @@ right-click menu stays inside a short window` and `... inside a narrow window`, 
   past the window's edge; above the trigger when only that side has room for it, else on the
   side with more room with a max height of that room; never wider than the window less both
   8 px margins, its long rows wrapping instead (`dropdownOf`, which follows the trigger when
-  the page scrolls). Tests: `dropdown opens below its trigger when there is room`, `dropdown
+  the page scrolls). A list shorter than its content scrolls to its last row and keeps its
+  scroll position while it is placed again: its own scrolling never moves it, and a resize,
+  the on-screen keyboard or the page's scroll moves the box, not the rows in it (`a dropdown
+keeps its place while it scrolls and while the page or window moves it`,
+  `packages/ui/tests/menu-position.test.ts`; E2E: `a dropdown in a short window scrolls to its
+end`, `e2e/web/menus-in-window.spec.ts`). Tests: `dropdown opens below its trigger when there is room`, `dropdown
 flips above its trigger when only that side has room`, `dropdown on neither side gets the
 larger room as max height`, `dropdown wider than a phone shifts inside the window`
   (`packages/ui/tests/menu-position.test.ts`); E2E: `a format menu stays inside the viewport

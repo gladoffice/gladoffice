@@ -216,6 +216,8 @@ function fit(
   let live = true
   const update = (): void => {
     if (!live) return
+    // measured at its full height, a scrolled list loses its place
+    const { scrollTop } = node
     const { left, top, area } = frame(node)
     style.maxWidth = limit(ownWidth, Math.max(0, area.width - 2 * MENU_MARGIN))
     style.maxHeight = limit(ownHeight, Math.max(0, area.height - 2 * MENU_MARGIN))
@@ -232,6 +234,7 @@ function fit(
     style.top = `${at.top + area.top - top}px`
     // a dropdown may have less room on the side it opens to
     style.maxHeight = limit(ownHeight, at.maxHeight)
+    if (node.scrollTop !== scrollTop) node.scrollTop = scrollTop
   }
   update()
   // arrow keys move the focus: keep the focused item in sight in a scrolling menu
@@ -248,8 +251,12 @@ function fit(
   node.addEventListener('focusin', focusin)
   node.addEventListener('wheel', wheel, { passive: true })
   window.addEventListener('resize', update)
-  // a dropdown stays at its trigger when the page or a dialog scrolls
-  if (follow) window.addEventListener('scroll', update, { capture: true, passive: true })
+  // a dropdown stays at its trigger when the page or a dialog scrolls; its own scrolling
+  // moves no trigger
+  const scrolled = (event: Event): void => {
+    if (!node.contains(event.target as Node)) update()
+  }
+  if (follow) window.addEventListener('scroll', scrolled, { capture: true, passive: true })
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
   observer?.observe(node)
   // the pane the menu is placed in, and the row its trigger sits in, may resize while the
@@ -261,7 +268,7 @@ function fit(
     node.removeEventListener('focusin', focusin)
     node.removeEventListener('wheel', wheel)
     window.removeEventListener('resize', update)
-    window.removeEventListener('scroll', update, { capture: true })
+    window.removeEventListener('scroll', scrolled, { capture: true })
     observer?.disconnect()
   }
 }

@@ -153,6 +153,45 @@ describe('Menus stay in the window', () => {
     trigger.remove()
   })
 
+  it('a dropdown keeps its place while it scrolls and while the page or window moves it', () => {
+    const trigger = document.createElement('button')
+    const node = document.createElement('div')
+    const row = node.appendChild(document.createElement('div'))
+    document.body.append(trigger, node)
+    let y = 30
+    trigger.getBoundingClientRect = () => new DOMRect(20, y, 150, 28)
+    // as a browser does: a box as tall as its content has nothing to scroll
+    let at = 0
+    Object.defineProperty(node, 'scrollTop', {
+      get: () => {
+        if (parseFloat(node.style.maxHeight) >= window.innerHeight - 2 * MENU_MARGIN) at = 0
+        return at
+      },
+      set: (value: number) => (at = value),
+    })
+    Object.defineProperty(node, 'offsetHeight', {
+      // reading the layout clamps the scroll
+      get: () => (void node.scrollTop, 2000),
+    })
+    const undo = dropdownOf(trigger)(node)
+    node.scrollTop = 120
+    for (const target of [node, row]) {
+      target.dispatchEvent(new Event('scroll'))
+      expect(node.scrollTop).toBe(120)
+    }
+    y = 60
+    document.dispatchEvent(new Event('scroll'))
+    expect(node.style.top).toBe(`${60 + 28 + 4}px`)
+    expect(node.scrollTop).toBe(120)
+    y = 40
+    window.dispatchEvent(new Event('resize'))
+    expect(node.style.top).toBe(`${40 + 28 + 4}px`)
+    expect(node.scrollTop).toBe(120)
+    undo()
+    node.remove()
+    trigger.remove()
+  })
+
   it('dropdownOf follows its trigger when only the pane it opens in resizes', () => {
     // a pane resize moves a right-aligned trigger without resizing the list or the window
     const watched: { target: Element; fire: () => void }[] = []
