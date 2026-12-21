@@ -7,7 +7,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { dropdownOf } from '../menu-position'
-  import { dismissPopover } from '../popover-dismiss'
+  import { dismissPopover, markTyped } from '../popover-dismiss'
   import { CARET_SVG } from '../caret'
   import type { EditableMenuOption } from './menu'
   import { formatUnitValue, parseUnitValue, type Unit } from '../units'
@@ -95,7 +95,7 @@
   }
 </script>
 
-<div bind:this={wrap} class="menu-select">
+<div bind:this={wrap} class="menu-select" data-typed-area>
   <span class="{className} menu-select-edit" data-tip={tip}>
     <UnitBox unit={unit ?? ''} class="menu-select-unit">
       {#snippet children(unitId)}
@@ -107,7 +107,10 @@
           {inputmode}
           {disabled}
           onfocus={(event) => event.currentTarget.select()}
-          oninput={(event) => (draft = event.currentTarget.value)}
+          oninput={(event) => {
+            markTyped(event.currentTarget)
+            draft = event.currentTarget.value
+          }}
           onkeydown={keydown}
           onblur={(event) => {
             // focus moved into the list: the option click wins

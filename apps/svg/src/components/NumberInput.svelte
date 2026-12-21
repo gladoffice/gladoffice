@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!--
   The one number field of Properties and the colour picker (docs/spec/svg-editor.md,
-  Several layers selected): typing changes nothing in the document; leaving the field or
-  Enter sends the number as one undo step (`onChange`, then `onCommit` for a tidy-up in
+  Several layers selected): typing changes nothing in the document; leaving the field, a press
+  outside it (before the canvas selects what is pressed) or Enter sends the number as one undo step (`onChange`, then `onCommit` for a tidy-up in
   the same step). Text that is empty or not a number sends nothing and shows the value again.
   The unit is written at the field's end; a value typed with another unit (`2mm`) converts
   with the shared parser, loaded when a field first takes the focus (docs/spec/shell.md, Units
@@ -25,6 +25,7 @@
 
 <script lang="ts">
   import type { HTMLInputAttributes } from 'svelte/elements'
+  import { markTyped } from '@gladoffice/ui/popover-dismiss'
   import type { Unit } from '@gladoffice/ui/units'
   import type { BoneId, NodeId } from '../model/types'
   import { getEditor } from '../store/editor.svelte'
@@ -108,7 +109,7 @@
       typedAt.bone === editor.selection.selectedBoneId
     if (!current || text === null || text.trim() === '') return
     const plain = Number(text)
-    const number = Number.isFinite(plain) ? plain : unit && parse ? parse(text, unit) : null
+    const number = Number.isFinite(plain) ? plain : (parse?.(text, unit) ?? null)
     if (number === null) return
     // one undo step per commit, also in a field still focused after Enter
     const key = nextMergeKey(fieldKey)
@@ -149,6 +150,7 @@
     }}
     oninput={(event) => {
       begin()
+      markTyped(event.currentTarget)
       typed = event.currentTarget.value
     }}
   />{#if unit && showUnit}<span class="property-suffix" id={uid} aria-hidden="true">{unit}</span

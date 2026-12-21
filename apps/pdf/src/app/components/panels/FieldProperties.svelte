@@ -168,6 +168,7 @@
         <span class="key">{t('dialogs.text.size')}</span>
         <UnitField
           value={f.fontSize ?? 0}
+          target={f.name}
           unit="pt"
           min={0}
           max={72}

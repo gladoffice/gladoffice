@@ -1,10 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- A number field with its unit inside (docs/spec/shell.md, UI consistency › Units inside
      number fields). The value is in `unit`; a typed value with a unit (`16px`, `0.5cm`, `12磅`)
-     converts to it. Enter or leaving the field commits a readable value, clamped to the range
-     (an unreadable one goes back to the value); Escape goes back to the value; ArrowUp and
-     ArrowDown step it. `oninput` follows readable values live while typing. -->
+     converts to it. Enter, a press outside or leaving the field commits a readable value,
+     clamped to the range (an unreadable one goes back to the value); Escape goes back to the
+     value; ArrowUp and ArrowDown step it (shell.md, When a typed value applies). `oninput`
+     follows readable values live while typing. -->
 <script lang="ts">
+  import { clearTyped, markTyped } from '../popover-dismiss'
   import { formatUnitValue, parseUnitValue, type Unit } from '../units'
   import { isComposing } from '../composing'
   import UnitBox from './UnitBox.svelte'
@@ -14,6 +16,7 @@
   let {
     value,
     unit,
+    target,
     onCommit,
     oninput,
     min = -Infinity,
@@ -35,6 +38,9 @@
     value: number | null
     /** the unit drawn inside; '' draws none and takes a bare number only */
     unit: Unit | ''
+    /** what the value belongs to (the selection's ids): when it changes while text waits, by
+     *  an undo or the AI, the text is dropped, never applied to the new one */
+    target?: unknown
     /** a committed value (null only with `allowEmpty`, for an emptied field) */
     onCommit: (value: number | null) => void
     /** every readable value while typing */
@@ -64,6 +70,8 @@
 
   /** what the user is typing; null shows the value */
   let text = $state<string | null>(null)
+  /** the `target` when the typing started */
+  let typedFor: unknown
   let field: HTMLInputElement | undefined = $state()
   const shown = $derived(value === null ? '' : formatUnitValue(value, decimals))
   const clamp = (n: number): number => Math.min(max, Math.max(min, n))
@@ -77,9 +85,15 @@
     if (field && text === null) field.value = shown
   })
 
-  function commit(): void {
-    const raw = text
+  /** ends the typing: what was typed, or null for nothing or another target's */
+  function take(): string | null {
+    const raw = target === typedFor ? text : null
     text = null
+    clearTyped(field)
+    return raw
+  }
+  function commit(): void {
+    const raw = take()
     if (raw === null || raw.trim() === shown) return
     if (raw.trim() === '') {
       if (allowEmpty) onCommit(null)
@@ -98,13 +112,12 @@
     } else if (event.key === 'Escape' && text !== null) {
       event.preventDefault()
       event.stopPropagation()
-      text = null
+      take()
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault()
-      const base = (text === null ? null : parseUnitValue(text, unit)) ?? value ?? 0
-      const next = clamp(Number((base + (event.key === 'ArrowUp' ? step : -step)).toFixed(6)))
-      text = null
-      onCommit(next)
+      const raw = take()
+      const base = (raw === null ? null : parseUnitValue(raw, unit)) ?? value ?? 0
+      onCommit(clamp(Number((base + (event.key === 'ArrowUp' ? step : -step)).toFixed(6))))
     }
   }
 </script>
@@ -122,6 +135,8 @@
       {disabled}
       data-unit={unit}
       oninput={(event) => {
+        if (text === null) typedFor = target
+        markTyped(event.currentTarget, true)
         text = event.currentTarget.value
         const n = parseUnitValue(text, unit)
         if (oninput && n !== null && n >= min && n <= max) oninput(n)

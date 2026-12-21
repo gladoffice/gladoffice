@@ -4389,6 +4389,25 @@ describes it`, `a letter unit keeps a space from the number; °, % and × sit ag
   SVG Vector, PDF), `artboard: the font size field shows pt in a deck and px in a design`
   (`packages/artboard/src/components/toolbar/text-format.test.ts`) and `image: the text
 tool's font size shows px` (`packages/image-editor/tests/units.test.ts`).
+- **When a typed value applies** (2026-12-22): a number field (`UnitField`, `SliderField`,
+  `EditableMenuSelect`, the artboard's `typedUnit` fields, SVG Vector's number field) applies
+  what was typed once, to the object it was typed for, on Enter, an arrow step, a press
+  outside the field or the focus leaving it. The press counts as it starts: the field is left
+  in the capture phase of `pointerdown`, before a canvas selects the next object or a popover
+  closes and removes the field (the browser's own blur comes later, and Firefox and WebKit
+  fire none for a removed field). A press on a part of the control itself (the slider, the
+  caret and its list) is no press outside. Escape drops the typed text and does nothing else; the next Escape
+  closes the popover or dialog around the field (a slider field, whose value is already live,
+  keeps it). When the object changes in another way while text waits (an undo, an AI edit),
+  the text is dropped, never applied to the new object: a field of a selection names it
+  (`target`). A field marks waiting text with `markTyped`
+  (`@gladoffice/ui/popover-dismiss`), whose press listener is the one place that leaves it.
+  Docs' ribbon font name and size apply on Enter only. Acceptance
+  (`packages/ui/tests/unit-field.test.ts`): `a press outside applies the typed value before
+the press selects something else`, `a popover that closes on the press applies the value
+first`, `Escape drops the typed value before it closes a popover around the field`, `a value
+typed for one target is dropped when another takes its place without a press`; in the editors,
+  in all three engines, `e2e/web/typed-fields.spec.ts`.
 - **Selects are our own** (owner decision, 2026-12-05, after the native-controls audit: the
   native list is drawn by the system, a GTK menu window as wide as the longest label and as
   tall as the list in WebKitGTK, and an option's text never wraps; the AI settings' "Copy the

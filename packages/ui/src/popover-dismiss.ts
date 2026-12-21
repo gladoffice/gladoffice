@@ -41,15 +41,43 @@ interface PressOutsideOptions {
 }
 
 /**
- * Whether a key event belongs to an open shared Select (or MenuSelect) in the event's document
- * or shadow root: while its list is open, Escape closes the list first, wherever the focus is
- * (WebKit leaves it outside the trigger after a click), so a popover or dialog that listens on
- * the window in the capture phase leaves that one to it. An expanded combobox of another kind
- * (a font picker's search box) is no Select.
+ * Marks a field whose typed text is not applied yet (docs/spec/shell.md, When a typed value
+ * applies): the next press outside it, or outside the `[data-typed-area]` around it, leaves it
+ * first. `ownsEscape`: Escape drops the text, before it closes a popover around the field.
  */
-export function inOpenSelect(event: Event): boolean {
+export function markTyped(field: HTMLElement, ownsEscape = false): void {
+  field.dataset.typed = ownsEscape ? 'escape' : ''
+  window.addEventListener('pointerdown', leaveTyped, true)
+}
+
+/** The typed text is applied or dropped. */
+export function clearTyped(field: HTMLElement | undefined): void {
+  delete field?.dataset.typed
+}
+
+/**
+ * The browser's own blur comes too late: a canvas selects the next object on `pointerdown`,
+ * before it, and Firefox and WebKit fire none for a field a closing popover removes.
+ */
+function leaveTyped(event: Event): void {
+  const field = document.activeElement
+  if (!(field instanceof HTMLElement) || field.dataset.typed === undefined) return
+  if (event.composedPath().includes(field.closest('[data-typed-area]') ?? field)) return
+  field.blur()
+  clearTyped(field)
+}
+
+/**
+ * Whether an Escape belongs to a control inside a popover or dialog that listens on the window
+ * in the capture phase, which then leaves the key to it: a field whose typed text Escape drops
+ * (`markTyped`), or an open shared Select (or MenuSelect) in the event's document or shadow
+ * root, whose list closes first, wherever the focus is (WebKit leaves it outside the trigger
+ * after a click). An expanded combobox of another kind (a font picker's search box) is no Select.
+ */
+export function escapeIsInner(event: Event): boolean {
   // the path's first node: at the window a key from a shadow root is retargeted to its host
   const target = (event.composedPath?.()[0] ?? event.target) as Node | null
+  if (target instanceof HTMLElement && target.dataset.typed === 'escape') return true
   const root = typeof target?.getRootNode === 'function' ? target.getRootNode() : document
   return !!(root as ParentNode).querySelector?.(
     '.menu-select > [aria-haspopup="listbox"][aria-expanded="true"]',
@@ -79,6 +107,8 @@ export function onPressOutside(
   const view: EventTarget = doc?.defaultView ?? window
   const types = event === 'both' ? ['pointerdown', 'mousedown'] : [event]
   const onPress = (e: Event): void => {
+    // this listener may run before the field's own and remove the field
+    leaveTyped(e)
     const found = inside()
     const roots = Array.isArray(found) ? found : [found]
     const path = e.composedPath()
@@ -98,8 +128,7 @@ export function onPressOutside(
     const key = e as KeyboardEvent
     // while composing text too, as each caller did before (a nested font picker that closes on
     // it leaves no Caption style open behind it)
-    // an open Select inside closes its list first
-    if (key.key !== 'Escape' || inOpenSelect(e)) return
+    if (key.key !== 'Escape' || escapeIsInner(e)) return
     e.stopPropagation()
     close(e)
   }

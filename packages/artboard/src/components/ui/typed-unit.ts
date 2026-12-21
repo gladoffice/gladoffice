@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { isComposing } from '@gladoffice/ui/composing'
+import { clearTyped, markTyped } from '@gladoffice/ui/popover-dismiss'
 import { parseUnitValue, type Unit } from '@gladoffice/ui/units'
 
 /**
@@ -7,7 +8,8 @@ import { parseUnitValue, type Unit } from '@gladoffice/ui/units'
  * inside number fields): before the field's own `onchange` (delegated, so it runs after this
  * listener) or Enter reads it, `500ms` in an s field becomes `0.5`. Text that is no value in
  * `unit` goes back to what the field showed and reaches no handler; an empty field passes
- * (it clears a value). ArrowUp and ArrowDown step by the `step` attribute, within `min` and
+ * (it clears a value). A press outside applies the text and Escape drops it, as in the shared
+ * number field (shell.md, When a typed value applies). ArrowUp and ArrowDown step by the `step` attribute, within `min` and
  * `max`, as a number field's arrows did, each step a change.
  */
 export function typedUnit(unit: Unit | '') {
@@ -27,7 +29,15 @@ export function typedUnit(unit: Unit | '') {
     }
     const key = (event: KeyboardEvent): void => {
       if (isComposing(event)) return
-      if (event.key === 'Enter') return read(event)
+      if (event.key === 'Enter') {
+        clearTyped(input)
+        return read(event)
+      }
+      if (event.key === 'Escape' && input.dataset.typed !== undefined) {
+        event.stopPropagation()
+        input.value = shown
+        return clearTyped(input)
+      }
       if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
       event.preventDefault()
       const step = bound('step', 1) * (event.key === 'ArrowUp' ? 1 : -1)
@@ -39,11 +49,17 @@ export function typedUnit(unit: Unit | '') {
       input.dispatchEvent(new Event('change', { bubbles: true }))
     }
     const focus = (): void => void (shown = input.value)
+    const typed = (): void => markTyped(input, true)
+    const done = (): void => clearTyped(input)
     input.addEventListener('focus', focus)
+    input.addEventListener('input', typed)
+    input.addEventListener('blur', done)
     input.addEventListener('change', read)
     input.addEventListener('keydown', key)
     return () => {
       input.removeEventListener('focus', focus)
+      input.removeEventListener('input', typed)
+      input.removeEventListener('blur', done)
       input.removeEventListener('change', read)
       input.removeEventListener('keydown', key)
     }

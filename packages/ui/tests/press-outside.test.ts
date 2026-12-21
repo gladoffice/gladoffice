@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @vitest-environment jsdom */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { inOpenSelect, onPressOutside } from '../src/popover-dismiss'
+import { escapeIsInner, onPressOutside } from '../src/popover-dismiss'
 
 const press = (target: EventTarget, type = 'pointerdown'): void => {
   target.dispatchEvent(new MouseEvent(type, { bubbles: true, composed: true, cancelable: true }))
@@ -254,7 +254,7 @@ describe('onPressOutside', () => {
     expect(close).toHaveBeenCalledTimes(1)
     escape(trigger!)
     expect(close).toHaveBeenCalledTimes(2)
-    expect(inOpenSelect(new KeyboardEvent('keydown'))).toBe(false)
+    expect(escapeIsInner(new KeyboardEvent('keydown'))).toBe(false)
     off()
   })
 

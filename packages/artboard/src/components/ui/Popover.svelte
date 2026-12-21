@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import { isComposing } from '@gladoffice/ui/composing'
-  import { inOpenSelect, onPressOutside } from '@gladoffice/ui/popover-dismiss'
+  import { escapeIsInner, onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { placePopover, type PopoverPlace } from './popover-place'
 
   let {
@@ -77,8 +77,9 @@
       () => close(),
     )
     const onKey = (e: KeyboardEvent) => {
-      // Escape in a Select's open list closes the list first (the next one the popover)
-      if (e.key === 'Escape' && !isComposing(e) && !inOpenSelect(e)) {
+      // Escape in a Select's open list closes the list first (the next one the popover), and
+      // in a number field drops what was typed
+      if (e.key === 'Escape' && !isComposing(e) && !escapeIsInner(e)) {
         e.stopPropagation()
         // the focus goes back to the trigger, not to the page, when it was inside the panel
         // (docs/spec/accessibility.md, Keyboard › Escape)

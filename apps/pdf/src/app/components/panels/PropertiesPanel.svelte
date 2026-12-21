@@ -141,6 +141,7 @@
               <span class="value">
                 <UnitField
                   value={image.bounds[key]}
+                  target={image.id}
                   unit="pt"
                   step={0.5}
                   blurOnEnter

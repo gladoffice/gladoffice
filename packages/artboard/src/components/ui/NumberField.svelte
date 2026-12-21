@@ -5,6 +5,7 @@
 <script lang="ts">
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { formatUnitValue, parseUnitValue, type Unit } from '@gladoffice/ui/units'
+  import { editor } from '../../store/editorStore.svelte'
 
   let {
     value,
@@ -65,6 +66,7 @@
   <!-- no unit: the box draws none and a typed unit is refused -->
   <UnitField
     {value}
+    target={editor.selection.join()}
     unit={fieldUnit}
     {min}
     {max}

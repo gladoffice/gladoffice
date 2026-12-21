@@ -39,7 +39,7 @@
   let host: HTMLElement | undefined = $state()
   /**
    * the user asked for the list before Select was in; the drawn field shows it as expanded,
-   * so a popover listening for Escape on the window leaves the key to it (inOpenSelect)
+   * so a popover listening for Escape on the window leaves the key to it (escapeIsInner)
    */
   let wanted = $state(false)
   /** a press is down on the drawn field: Select waits, so the browser's click reaches it */

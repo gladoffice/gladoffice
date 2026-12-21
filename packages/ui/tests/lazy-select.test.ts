@@ -7,7 +7,7 @@
 // still has the focus. These tests run in order: the first ones before Select is in.
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { inOpenSelect } from '../src/popover-dismiss'
+import { escapeIsInner } from '../src/popover-dismiss'
 import Harness, { type Handle, type Logged } from './fixtures/SelectParity.svelte'
 
 const FRUIT = [
@@ -181,7 +181,8 @@ describe('LazySelect before Select is in', () => {
   it('counts as an open Select for a popover on the window once the list is asked for', async () => {
     const c = await cold({ value: 'pear' })
     const seen: boolean[] = []
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && seen.push(inOpenSelect(event))
+    const onKey = (event: KeyboardEvent) =>
+      event.key === 'Escape' && seen.push(escapeIsInner(event))
     window.addEventListener('keydown', onKey, true)
     c.trigger().click()
     c.flushSync()

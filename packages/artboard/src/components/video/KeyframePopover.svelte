@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { menuAt } from '@gladoffice/ui/menu-position'
-  import { inOpenSelect, onPressOutside } from '@gladoffice/ui/popover-dismiss'
+  import { escapeIsInner, onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import { typedUnit } from '../ui/typed-unit'
   import type { Unit } from '@gladoffice/ui/units'
@@ -153,7 +153,7 @@
     )
     const key = (e: KeyboardEvent) => {
       // Escape in the open Easing list closes the list first (the next one the popover)
-      if (e.key !== 'Escape' || inOpenSelect(e)) return
+      if (e.key !== 'Escape' || escapeIsInner(e)) return
       e.stopPropagation()
       onClose('escape')
     }

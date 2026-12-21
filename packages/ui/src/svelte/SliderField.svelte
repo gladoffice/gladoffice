@@ -10,7 +10,7 @@
 <script lang="ts">
   import { flushSync } from 'svelte'
   import { dropdownOf } from '../menu-position'
-  import { closeOnEscape, installPopoverDismiss } from '../popover-dismiss'
+  import { closeOnEscape, installPopoverDismiss, markTyped } from '../popover-dismiss'
   import { parseUnitValue, type Unit } from '../units'
   import { isComposing } from '../composing'
   import UnitBox from './UnitBox.svelte'
@@ -92,6 +92,7 @@
     oninput?.(n)
   }
   function typed(event: Event & { currentTarget: HTMLInputElement }): void {
+    markTyped(event.currentTarget)
     // a value the step would round (`1.5` on the way to `1.5in`) waits for the commit, so the
     // field never rewrites what is being typed
     const n = parseUnitValue(event.currentTarget.value, unit)
@@ -173,6 +174,7 @@
 <span
   bind:this={wrap}
   class="gladoffice-slider-field {className}"
+  data-typed-area
   onpointerdowncapture={pressed}
   onfocusin={(event) => {
     if (outside(event.relatedTarget)) show()

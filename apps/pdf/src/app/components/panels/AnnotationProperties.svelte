@@ -83,6 +83,7 @@
         <span class="key">{t('review.width')}</span>
         <UnitField
           value={info.strokeWidth}
+          target={info.name}
           unit="pt"
           min={0}
           max={40}
@@ -112,6 +113,7 @@
         <span class="key">{t('dialogs.text.size')}</span>
         <UnitField
           value={info.fontSize ?? 12}
+          target={info.name}
           unit="pt"
           min={4}
           max={120}

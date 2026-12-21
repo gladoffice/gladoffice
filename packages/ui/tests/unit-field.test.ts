@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @vitest-environment jsdom */
 import { afterEach, expect, it, vi } from 'vitest'
-import { flushSync, mount, unmount } from 'svelte'
+import { flushSync, mount, unmount, type ComponentProps } from 'svelte'
+import { onPressOutside } from '../src/popover-dismiss'
+import { createComponentProps } from '../src/svelte/component-props.svelte'
 import UnitField from '../src/svelte/UnitField.svelte'
 
 // docs/spec/shell.md, UI consistency › Units inside number fields
@@ -11,17 +13,21 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-function render(props: Record<string, unknown> = {}) {
+function render(given: Record<string, unknown> = {}) {
   const target = document.body.appendChild(document.createElement('div'))
   const onCommit = vi.fn()
-  const component = mount(UnitField, {
-    target,
-    props: { value: 12, unit: 'pt', label: 'Font size', onCommit, ...props },
+  const props = createComponentProps<ComponentProps<typeof UnitField>>({
+    value: 12,
+    unit: 'pt',
+    label: 'Font size',
+    onCommit,
+    ...given,
   })
+  const component = mount(UnitField, { target, props })
   dispose.push(() => void unmount(component))
   flushSync()
   const field = target.querySelector('input')!
-  return { target, field, onCommit }
+  return { target, field, onCommit, props }
 }
 function type(field: HTMLInputElement, text: string) {
   field.value = text
@@ -92,6 +98,72 @@ it('a refused value typed and committed in one task still goes back', () => {
   field.value = 'abc'
   field.dispatchEvent(new Event('input', { bubbles: true }))
   field.dispatchEvent(new FocusEvent('blur'))
+  flushSync()
+  expect(onCommit).not.toHaveBeenCalled()
+  expect(field.value).toBe('12')
+})
+
+// docs/spec/shell.md, When a typed value applies; the editors: e2e/web/typed-fields.spec.ts
+const press = (target: EventTarget) => {
+  target.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, composed: true }))
+  flushSync()
+}
+
+it('a press outside applies the typed value before the press selects something else', () => {
+  let selected = 'A'
+  const commits: string[] = []
+  const { field } = render({
+    onCommit: (n: number) => commits.push(`${selected}=${n}`),
+  })
+  const canvas = document.body.appendChild(document.createElement('div'))
+  canvas.addEventListener('pointerdown', () => (selected = 'B'))
+  field.focus()
+  type(field, '48')
+  press(field)
+  expect(commits).toEqual([])
+  press(canvas)
+  expect(commits).toEqual(['A=48'])
+  // nothing waits any more: another press applies nothing
+  press(canvas)
+  expect(commits).toEqual(['A=48'])
+})
+
+it('a popover that closes on the press applies the value first', () => {
+  const { target, field, onCommit } = render()
+  // the popover listens before the typing starts, and its close removes the field
+  const off = onPressOutside(
+    () => target,
+    () => target.remove(),
+  )
+  field.focus()
+  type(field, '250')
+  press(document.body)
+  off()
+  expect(onCommit.mock.calls).toEqual([[250]])
+})
+
+it('Escape drops the typed value before it closes a popover around the field', () => {
+  const { target, field, onCommit } = render()
+  const close = vi.fn()
+  const off = onPressOutside(() => target, close, { escape: true })
+  field.focus()
+  type(field, '250')
+  key(field, 'Escape')
+  expect(field.value).toBe('12')
+  expect(close).not.toHaveBeenCalled()
+  key(field, 'Escape')
+  expect(close).toHaveBeenCalledTimes(1)
+  off()
+  expect(onCommit).not.toHaveBeenCalled()
+})
+
+it('a value typed for one target is dropped when another takes its place without a press', () => {
+  const { field, props, onCommit } = render({ target: 'A' })
+  field.focus()
+  type(field, '48')
+  props.target = 'B'
+  flushSync()
+  field.blur()
   flushSync()
   expect(onCommit).not.toHaveBeenCalled()
   expect(field.value).toBe('12')
