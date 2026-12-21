@@ -276,8 +276,9 @@ record new visual-diff baselines after an intended change:
   that script (it lands from `feat/a11y-app`) passes the job with the warning
   `This commit has no check:a11y script yet: the axe-core scan was skipped`.
 - `sites`: with every pack, the style site (`build:styles-site`; its renders are kept in the
-  deploy's Actions cache, `styles-renders-<run id>`, saved even when a later step fails, as 20,376 renders
-  from nothing take about 100 minutes), then its built-site tests
+  Actions cache `suite-styles-renders-<run id>`, saved even when a later step fails, as 20,376
+  renders from nothing take about 100 minutes; it starts from its own, else from the deploy's
+  `styles-renders-`, and the deploy never restores the suite's), then its built-site tests
   (`apps/styles-site/tests/build.test.ts` with `GLADOFFICE_STYLES_SITE_BUILT=1`, which
   fails when no full build is there; a plain run without a build skips them), the Help site
   (`build-help.mjs --local-assets`, `GLADOFFICE_HELP_ALLOW_MISSING=1`) and the developer docs

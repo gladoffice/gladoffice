@@ -647,14 +647,18 @@ jobs:
           build: 'true'
           packs: all
           browsers: chromium firefox webkit
-      # the deploy's cache (release-web.yml): the renders hold placeholders for the picture
-      # and font sites, so every build of the site shares them
+      # its own renders, else the deploy's (release-web.yml; the renders hold placeholders for
+      # the picture and font sites, so every build of the site can start from them). It saves
+      # under a prefix the deploy's `styles-renders-` restore never matches: a suite run with a
+      # bad pack fetch must not hand its renders to a deploy
       - name: Style site renders cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/styles-site/.cache
-          key: styles-renders-${{ github.run_id }}
-          restore-keys: styles-renders-
+          key: suite-styles-renders-${{ github.run_id }}
+          restore-keys: |
+            suite-styles-renders-
+            styles-renders-
       - name: Build the style site
         run: bun run build:styles-site
       # kept even when a later step fails, so the next run renders only what changed
@@ -663,7 +667,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/styles-site/.cache
-          key: styles-renders-${{ github.run_id }}
+          key: suite-styles-renders-${{ github.run_id }}
       # the built-site tests skip without a build; here they must run (docs/testing/ci.md)
       - name: Built style site tests
         env:

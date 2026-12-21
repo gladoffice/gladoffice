@@ -443,13 +443,21 @@ test("the full build carries every file the shards' specs read from disk: the pu
   assert.ok(full.includes('packages/geo/files'))
 })
 
-test("the sites job keeps the style site's renders between runs, as the deploy does", () => {
+test("the sites job keeps the style site's renders between runs, apart from the deploy's", () => {
   const sites = job(suite(), 'sites')
   // the renders read the template pictures; the docs build runs the CLI, which needs the WASM
   assert.match(sites, /build: 'true'\n\s+packs: all\n/)
+  // it starts from its own renders, else the deploy's; it saves under its own prefix, which
+  // the deploy's `styles-renders-` restore never matches, so a suite run never hands a deploy
+  // its renders
   assert.match(
     sites,
-    /uses: actions\/cache\/restore@[^\n]*\n\s+with:\n\s+path: apps\/styles-site\/\.cache\n\s+key: styles-renders-\$\{\{ github\.run_id \}\}\n\s+restore-keys: styles-renders-/,
+    /uses: actions\/cache\/restore@[^\n]*\n\s+with:\n\s+path: apps\/styles-site\/\.cache\n\s+key: suite-styles-renders-\$\{\{ github\.run_id \}\}\n\s+restore-keys: \|\n\s+suite-styles-renders-\n\s+styles-renders-\n/,
+  )
+  assert.doesNotMatch(sites, /key: styles-renders-/)
+  assert.match(
+    workflow('release-web.yml'),
+    /path: apps\/styles-site\/\.cache\n\s+key: styles-renders-\$\{\{ github\.run_id \}\}\n\s+restore-keys: styles-renders-\n/,
   )
   // saved even when a later step fails, so the next run renders only what changed
   assert.match(
