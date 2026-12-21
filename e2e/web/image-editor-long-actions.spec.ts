@@ -5,6 +5,7 @@
 // history are as they were. Each test starts from a new image: no template pictures (a sparse
 // build runs it).
 import { expect, test, type Page } from '@playwright/test'
+import { cpuThrottleRate } from './cpu-throttle'
 import { chooseImageTool, editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
@@ -73,8 +74,10 @@ async function setup(page: Page) {
     try {
       await work()
     } finally {
-      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {})
-      await cdp.detach().catch(() => {})
+      // back to the run's own rate; a detach would drop that too (measured 2026-12-22)
+      await cdp
+        .send('Emulation.setCPUThrottlingRate', { rate: cpuThrottleRate() ?? 1 })
+        .catch(() => {})
     }
   }
 

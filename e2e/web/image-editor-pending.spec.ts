@@ -6,6 +6,7 @@
 // are applied at once, one undo step each. Each test starts from a new image: no template
 // pictures (a sparse build runs it).
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { cpuThrottleRate } from './cpu-throttle'
 import { chooseImageTool, editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
@@ -342,8 +343,10 @@ test('image content-aware fill shows a percentage and Cancel leaves the picture 
     await expect(notice).toBeHidden()
     await expect(root.locator('[data-pe-long-cancel]')).toHaveCount(0)
   } finally {
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {})
-    await cdp.detach().catch(() => {})
+    // back to the run's own rate; a detach would drop that too (measured 2026-12-22)
+    await cdp
+      .send('Emulation.setCPUThrottlingRate', { rate: cpuThrottleRate() ?? 1 })
+      .catch(() => {})
   }
   // nothing filled, no step: the next Undo undoes the rectangle
   await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])
