@@ -10,6 +10,7 @@
   import { onDestroy, untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
+  import { clipboardTarget } from '@gladoffice/ui/clipboard-target'
   import type { PictureDoc } from './doc'
   import { stringsFor } from './i18n'
   import { PACKS } from './packs'
@@ -402,6 +403,7 @@
 <div
   class="pe-root gladoffice-form"
   bind:this={ed.root}
+  {@attach clipboardTarget}
   data-image-editor
   data-pe-starting={ed.starting && start ? '' : undefined}
 >

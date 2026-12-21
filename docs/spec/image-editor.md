@@ -2077,6 +2077,12 @@ Following the owner's decision on rich Photoshop-like shortcuts.
   `navigator.clipboard.write` inside that event (a user gesture: no permission prompt). A
   copy or cut in a text field, or with text selected on the page, stays the browser's.
   When the write fails the status bar says the image could not be copied.
+- **Safari** (WebKit E2E probe, 2026-12-21): WebKit fires these three events only with the
+  focus in an editable element, and a click on the canvas focuses the canvas, so Ctrl/⌘+V,
+  C and X sent nothing there. The editor keeps the canvas editors' clipboard target
+  (`@gladoffice/ui/clipboard-target`; editors/design-editing.md, Canvas clipboard keys in
+  Safari) in its root, also inside the Edit image modal. Ctrl/⌘+Shift+V is not a paste key
+  in Safari, so Paste in place there is Edit › Paste in place.
 - **Edit menu** (owner, 2026-11-12): beside File, before Select (Menus beside File): Undo, Redo, Cut,
   Copy, Paste (and Paste in place), then Content-aware fill (owner, 2026-12-04; Tools ›
   Content-aware fill), each with its key in the platform's form (Ctrl+Z, or ⌘Z on macOS, from the key table as
