@@ -260,7 +260,11 @@ test('the full-screen preview resizes by its right and bottom borders', async ({
   await expect(height).toHaveAttribute('aria-valuenow', String(maxH))
   await page.evaluate(() => document.exitFullscreen())
   await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true)
-  expect(await frame.locator('.frame-box').evaluate((b) => (b as HTMLElement).style.width)).toBe('')
+  // fullscreenElement is null before fullscreenchange fires, at the next rendering step (WebKit
+  // reads the box between the two)
+  await expect
+    .poll(() => frame.locator('.frame-box').evaluate((b) => (b as HTMLElement).style.width))
+    .toBe('')
 })
 
 test('on a phone the full-screen preview has no borders', async ({ page }) => {
