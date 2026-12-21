@@ -154,7 +154,8 @@ export async function validatePptx(input) {
     })
     if (wf.error) throw wf.error
     const malformed = new Set()
-    for (const line of wf.stderr.split('\n')) {
+    // xmllint on Windows ends its lines with CRLF
+    for (const line of wf.stderr.split(/\r?\n/)) {
       const m = /^(.*?):(\d+): (.*)$/.exec(line)
       if (!m) continue
       const part = raw.find((p) => p.file === m[1])?.name
@@ -186,7 +187,7 @@ export async function validatePptx(input) {
         { cwd: SCHEMA_DIR, encoding: 'utf8', maxBuffer: 256 << 20 },
       )
       if (r.error) throw r.error
-      for (const line of r.stderr.split('\n')) {
+      for (const line of r.stderr.split(/\r?\n/)) {
         if (!line || / validates$/.test(line) || / fails to validate$/.test(line)) continue
         const m = /^(.*?):(\d+): (.*)$/.exec(line)
         const from = m ? parts.find((p) => p.file === m[1]) : parts[0]
