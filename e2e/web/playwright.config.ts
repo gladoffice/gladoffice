@@ -63,7 +63,8 @@ export default defineConfig({
             'dom.storageManager.prompt.testing.allow': false,
             // headless Firefox on a machine without a GPU (GitHub's runners) turns WebGL off,
             // and the 3D viewer says "WebGL is not available"; Chromium draws with SwiftShader
-            // there, so Firefox draws in software too
+            // there, so Firefox draws in software too (Mesa's llvmpipe, which the CI setup
+            // installs: .github/actions/web-setup)
             'webgl.force-enabled': true,
             // Ctrl+wheel zooms the page, and Firefox keeps that zoom per site for every
             // context of the browser: a later test's window opened at 90 % and its clicks

@@ -223,6 +223,16 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   (`sheets-large-csv.spec.ts`), can trip it when the machine is busy. It is load-sensitive:
   CI runs it alone after the shards, and locally it runs alone too
   ([`ci.md`](ci.md), Full tier › Load-sensitive specs).
+- Firefox draws WebGL only through the system's GL (Mesa); Chromium brings its own
+  SwiftShader. Without a GPU, headless Firefox needs `webgl.force-enabled` (set in
+  `playwright.config.ts`) and Mesa's drivers (`libgl1-mesa-dri`, `libegl-mesa0`), which
+  then draw on llvmpipe. GitHub's Linux image has no Mesa and Playwright's `--with-deps`
+  installs none, so the CI setup installs them (`.github/actions/web-setup`); without them
+  every WebGL context fails (`FEATURE_FAILURE_WEBGL_EXHAUSTED_DRIVERS`) and no 3D model is
+  drawn, in the app or in an exported page. To reproduce that here, hide the GPU and Mesa:
+  `bwrap --dev-bind / / --tmpfs /dev/dri --tmpfs /usr/share/glvnd/egl_vendor.d --tmpfs
+/usr/lib/x86_64-linux-gnu/dri --ro-bind /dev/null /usr/lib/x86_64-linux-gnu/libgallium-<version>.so bunx playwright test …`;
+  with only `--tmpfs /dev/dri`, Firefox draws on llvmpipe as on the runner after the setup.
 - `context.setOffline(true)` does not reach a service worker's own requests in Playwright's
   Firefox (it marks the page's browsing context offline, and a service worker has none): a
   request the service worker passes on still succeeds, while `navigator.onLine` says false
