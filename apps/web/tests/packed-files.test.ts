@@ -47,6 +47,18 @@ it('builds without the files of a pack not published yet', () => {
   expect(() => assertPackedFiles(root)).not.toThrow()
 })
 
+it('refuses to build without the SVG asset library or the AI fill model', () => {
+  const root = tempDir('gladoffice-packed-files-')
+  const files = {
+    'apps/svg/library/index.json': ['0', 2, 'svg-library-1-01.tar'],
+    'packages/cutout/inpaint/model.onnx': ['0', 5, 'inpaint-1-01.tar'],
+  }
+  writeFileSync(join(root, 'packs.json'), JSON.stringify({ files }))
+  expect(() => assertPackedFiles(root, { sparse: true })).toThrow(
+    /2 packed file\(s\) .*svg\/library\/index\.json/,
+  )
+})
+
 it('a sparse build skips only the template pictures, never the fonts', () => {
   const root = tempDir('gladoffice-packed-files-')
   const files = {

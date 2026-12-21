@@ -198,8 +198,8 @@ rules` (platform), `keep every cue and its word times through fitCues`
 - Nothing is downloaded or bundled for any editor's first open; `node
 tools/check-web-build.mjs` passes with unchanged budgets.
 - The model (q4), the twelve voices and the G2P data live in a packed folder,
-  `packages/tts/files/`, group `tts` (`tools/packs`, optional until its pack is published:
-  recorded for push day), fetched by `bun run assets:fetch`.
+  `packages/tts/files/`, group `tts` (`tools/packs`, optional: published, but the push tier's
+  web build does not fetch it), fetched by `bun run assets:fetch`.
 - The build copies them into `tts/<hash>/` (named by their content), cut into pieces of
   16 MiB before packing, each packed as a gzip stream of its own (the host serves at most 25 MiB a file and
   does not compress unknown types), listed in `files.json`. The worker unpacks each piece

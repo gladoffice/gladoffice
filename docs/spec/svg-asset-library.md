@@ -1555,7 +1555,7 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
 - **The library folder** `apps/svg/library/` (git-ignored as a whole, like the template
   pictures' folder; its content is the release pack group `svg-library`, fetched by
   `bun run assets:fetch` like the template pictures, architecture.md, Large files outside
-  git; optional, as the model library's, until its first pack is published):
+  git; required: its packs are published and a build refuses without them):
   `bundles/<category>--<style>.json`, `index.json` and `translations/<lang>.json` plus
   `translations/pending.json`. Nothing else: no file per asset and no thumbnails (owner,
   2026-11-17), so the folder holds at most 7 × 10 bundles (the six styles and the four set

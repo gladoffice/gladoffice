@@ -23,8 +23,8 @@ import { repoRoot } from './build-env'
 
 /**
  * the image editor's AI fill model (docs/spec/image-editor.md, Content-aware fill, AI mode),
- * from the `inpaint` pack (tools/packs, optional until published): a build without it warns
- * and the AI option stays hidden
+ * from the `inpaint` pack (tools/packs): a build refuses without it (packed-files.ts), a dev
+ * server or test run warns and the AI option stays hidden
  */
 const inpaintModel = resolve(repoRoot, 'packages/cutout/inpaint', INPAINT_MODEL_FILE)
 export const aiFillShipped = existsSync(inpaintModel)

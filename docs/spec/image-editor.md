@@ -802,8 +802,8 @@ worker`).
     `@gladoffice/heavy-files/ort`, opened as Remove Background opens it; architecture.md, Heavy
     files on use), so a runtime either tool downloaded serves the other. The model file is not
     in git: it is the `inpaint` release pack (`packages/cutout/inpaint/`, `tools/packs`, fetched
-    by `bun run assets:fetch`; optional until the pack is published, as speech's `tts` pack). A
-    build without it warns, serves no model and hides the Smart option (`GLADOFFICE_AI_FILL` is
+    by `bun run assets:fetch`; required: a build refuses without it). A dev server or test
+    run without it warns, serves no model and hides the Smart option (`GLADOFFICE_AI_FILL` is
     `off`); its licence, `packages/cutout/assets/inpaint/LICENSE-MI-GAN`, stays in git.
     Backends: WebGPU on a real adapter, else WebAssembly, and WebAssembly when the GPU
     cannot open or run the model; in the desktop app its native ONNX Runtime first, with the
@@ -3242,7 +3242,7 @@ Chinese).
   (`packages/cutout/tools/convert-nafnet.py`, pinned SHA-256; never a community ONNX file) to
   ONNX with fp16 weights and float32 input, output and arithmetic: `nafnet-sidd-w32_fp16.onnx`,
   58.8 MB (about 54 MB as it travels compressed). It is the `denoise` release pack
-  (`packages/cutout/denoise/`, optional until published), served at a URL of its content
+  (`packages/cutout/denoise/`, optional: published, but the push tier's web build does not fetch it), served at a URL of its content
   (`models/<sha>/`, as Colorize's) in pieces of at most 20 MiB on the shared onnxruntime-web, in the models
   worker with the cut-out and the upscaler (`@gladoffice/cutout`). Not in `offline-plan.json`.
   A build without the pack hides the row (`GLADOFFICE_DENOISE=off`, as the AI fill) and warns;

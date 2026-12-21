@@ -1053,7 +1053,7 @@ its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric ver
   file against its pin and imports every tenth again (all 2,092 take longer than a test runs).
 - **Outside git.** The `.mxl` files and the README are a packed group, `music-scores`
   (`packages/music-library/library/scores/`; architecture.md, Large files outside git),
-  optional until its pack is published (pinned 2026-12-18 as `assets-20261218scores3`, the
+  optional (published; the push tier's web build does not fetch it; pinned 2026-12-18 as `assets-20261218scores3`, the
   whole group in one pack after bulk11, replacing `assets-20261215scores2` and
   `assets-20261215scores`, neither of them uploaded; the 81 score files of 2026-12-18 (Tracks
   matched in order, and bulk12) and the README listing them wait for the next repack; the

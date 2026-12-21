@@ -30,8 +30,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # the model and SVG asset libraries (0.2 GB): the 3D models and fly-through layers the
-      # shards draw, which would 404 and fail their specs, not the build; the AI fill's model
-      # (14 MB), so Remove Scratches & Dust and the Content-aware fill specs run the real model
+      # shards draw. A skipped model library would 404 and fail their specs, not the build; the
+      # other packs here are not optional (tools/packs/optional.mjs), so the build refuses
+      # without them, and any group added to this list must leave that file first. The AI
+      # fill's model (14 MB), so Remove Scratches & Dust and the Content-aware fill specs run
+      # the real model
       - name: Setup with the hosted fonts, the model and SVG asset libraries and the AI fill
         uses: ./.github/actions/web-setup
         with:
@@ -45,8 +48,8 @@ jobs:
           GLADOFFICE_SPARSE_BUILD: '1'
       - name: Enforce browser-only graph and initial JS budget
         run: node tools/check-web-build.mjs
-      # the inpaint pack is optional (tools/packs/optional.mjs): a fetch that skipped it would
-      # turn the AI fill specs into their no-model branch without a word
+      # check-web-build leaves the AI fill's model out (the build moves it into a hashed
+      # folder), so this is the only check of the built copy
       - name: The build ships the AI fill's model
         run: grep -q '"migan_pipeline_fp16.onnx"' dist/cutout/*/files.json
       # the specs import the font code, which reads the hosted-font list from the fonts pack,

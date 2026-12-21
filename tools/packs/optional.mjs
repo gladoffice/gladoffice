@@ -1,26 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Packed folders whose pack is not published yet (docs/spec/architecture.md, Large files
- * outside git): files of these folders may be missing. `assets:fetch` says so in one line
- * and goes on, and the build warns instead of refusing. The model library stays here until
- * the owner uploads its pack (docs/spec/scene3d.md, Model library), the SVG asset library
- * until its first pack is published (docs/spec/svg-asset-library.md, 14), and the speech files
- * until their pack is published (docs/spec/tts.md, 6), and the image editor's AI fill model
- * until its pack is published (docs/spec/image-editor.md, Content-aware fill, AI mode), and its
- * Colorize model until its pack is published (docs/spec/image-editor.md, Colorize), and its
- * Smart Denoise model until its pack is published (docs/spec/image-editor.md, Smart Denoise), and the
- * video templates' motion previews until their first pack is published (docs/spec/
- * architecture.md, Templates, Motion previews), the classical MusicXML scores until their first
- * pack is published (docs/spec/music-library.md, MusicXML pack), the maps' data until its
- * pack is published (docs/spec/map-element.md, 1) and the desktop app's spelling
- * dictionaries until their pack is published (docs/spec/desktop-electron.md, Spelling in the
- * documents editor); then remove each folder.
+ * Packed folders whose files may be missing (docs/spec/architecture.md, Large files outside
+ * git): `assets:fetch` says so in one line and goes on, and the build warns instead of
+ * refusing. A folder leaves this list once its pack is published and every job that builds
+ * the web app fetches it. The push tier's sparse build (.github/workflows/web.yml) fetches
+ * the fonts, the model and SVG asset libraries and the AI fill's model only, so a folder it
+ * does not fetch stays here, or that build would refuse without it: add the group to web.yml's
+ * `packs:` first, then remove the folder here.
+ *
+ * Published, not fetched by that build: the speech files (docs/spec/tts.md, 6), Smart Denoise's
+ * model (docs/spec/image-editor.md, Smart Denoise), the video templates' motion previews
+ * (docs/spec/architecture.md, Templates, Motion previews), the classical MusicXML scores
+ * (docs/spec/music-library.md, MusicXML pack), the maps' data (docs/spec/map-element.md, 1) and
+ * the desktop app's spelling dictionaries (docs/spec/desktop-electron.md, Spelling in the
+ * documents editor). No pack yet: Colorize's model (docs/spec/image-editor.md, Colorize).
+ * The model library stays until its packs' upload is confirmed (TODO.md, 3D, before Beta
+ * release; docs/spec/scene3d.md, Model library).
  */
 export const OPTIONAL_FOLDERS = [
   'packages/model-library/files/',
-  'apps/svg/library/',
   'packages/tts/files/',
-  'packages/cutout/inpaint/',
   'packages/cutout/colorize/',
   'packages/cutout/denoise/',
   'packages/templates/assets/motion/',
