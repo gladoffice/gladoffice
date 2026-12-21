@@ -117,6 +117,11 @@ kbit/s at first`; `packages/audio-core/tests/opus-config.test.ts`: `the Opus bit
   encoder then runs on the page. Where the browser has no AAC encoder, M4A is one job in
   the encode Worker: mix, resample, the bundled encoder (with progress; Cancel terminates
   the Worker) and the MP4 writer. Without a Worker (tests) all of it runs on the page.
+  Where the browser's encoder takes the settings and then fails (Windows' fails its flush
+  on the one frame of silence an empty document gives it), the bundled encoder writes the
+  file on the page instead; a cancelled save is not retried. Acceptance
+  (`apps/audio/tests/m4a-empty.test.ts`): `the bundled encoder writes the M4A when the
+browser's encoder fails`, `a stopped save is not retried with the bundled encoder`.
   Acceptance (`apps/audio/tests/m4a-fallback.test.ts`): `Save As offers M4A with the bundled
 AAC encoder where the browser has none`, `Save As M4A without the browser AAC encoder
 encodes in the encode Worker with the bundled one`, `Save As M4A uses the browser AAC
