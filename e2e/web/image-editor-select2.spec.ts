@@ -58,14 +58,23 @@ test('quick selection selects a part of a picture', async ({ page }) => {
 
   // the fill with a red foreground lands on the rectangle only
   await pickColor(root.locator('[data-pe-foreground]'), '#ff0000')
-  await page.keyboard.press('Alt+Backspace')
+  // a background recovery copy holds the editor (Busy), which refuses the key and then gives
+  // the focus back to the colour well, a typing place: the key repeats from the canvas until
+  // it lands (twice is harmless: the question stays open, the fill paints the same red)
+  const fill = (landed: () => Promise<void>) =>
+    expect(async () => {
+      await expect(canvas).not.toHaveAttribute('aria-busy', 'true')
+      await canvas.focus()
+      await page.keyboard.press('Alt+Backspace')
+      await landed()
+    }).toPass()
   // the rectangle is a shape layer: a fill asks to rasterize it first and paints nothing
   // (Layer model › Rasterizing); the next fill paints
   const rasterize = root.locator('[data-pe-rasterize-question] [data-pe-question-primary]')
+  await fill(() => expect(rasterize).toBeVisible({ timeout: 10_000 }))
   await rasterize.click()
   await expect(rasterize).toHaveCount(0)
-  await page.keyboard.press('Alt+Backspace')
-  await expect.poll(() => colour(-150, -70)).toEqual([255, 0, 0])
+  await fill(() => expect.poll(() => colour(-150, -70), { timeout: 10_000 }).toEqual([255, 0, 0]))
   await expect.poll(() => colour(-30, 70)).toEqual([255, 0, 0])
   expect(await colour(60, 0)).toEqual(white)
   expect(await colour(-90, -120)).toEqual(white)
