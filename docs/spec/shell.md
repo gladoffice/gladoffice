@@ -4330,12 +4330,15 @@ list)`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, t
   field `Select` waits, so the browser's own click (none after a scroll) reaches it.
   Like a native select, a `Select` takes the focus when its list opens (WebKit leaves it
   outside a clicked button) and closes the list when the focus goes elsewhere, also inside a
-  shadow root; ribbon menus (`MenuSelect` without `combobox`) keep the document's focus.
+  shadow root. Focus that moves to an element around the Select (a dialog) is not elsewhere:
+  Safari focuses no clicked option but the nearest focusable element around it, and the list
+  must stay for the click to land. Ribbon menus (`MenuSelect` without `combobox`) keep the document's focus.
   Options may carry `lang` for a label in another language (a language named in its own
   words). Tests: `Select › takes the focus when its list opens (WebKit leaves it outside a
 clicked button), so Escape closes the list and only it`, `Select › closes its list when the
 focus goes elsewhere (a dialog opened by a shortcut), as a native select`, `Select › closes
-its list when the focus moves to another field of its shadow root (AI settings)`,
+its list when the focus moves to another field of its shadow root (AI settings)`, `Select ›
+keeps its list when a press moves the focus to the dialog around it (Safari)`,
   `LazySelect before Select is in › waits for a held press: its click on the drawn field opens
 the Select`, `… › opens nothing for a held press that became a scroll`, `… › leaves letters,
 modified keys and Escape on a closed field to the page, uncancelled`, `… › opens nothing
