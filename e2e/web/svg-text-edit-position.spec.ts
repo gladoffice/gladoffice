@@ -241,7 +241,8 @@ for (const [zoom, steps] of [
       // the box's own letters (where the caret and the selection go): every edge within 2 px
       // (the browser may hint HTML letters a pixel apart from SVG ones). Windows keeps the
       // stretched text's first letter's anti-aliased edge at its own size, so the 5.35 times
-      // stretch widens it 5–6 px at every zoom (svg-editor.md, its known limit)
+      // stretch widens it 5–6 px at every zoom (svg-editor.md, its known limit). Read from the
+      // CI runner's screenshots only, not yet confirmed on a real Windows machine (TODO.md)
       layout.forEach((delta, edge) =>
         expect(Math.abs(delta), `${id} layout: ${layout.join(', ')}`).toBeLessThanOrEqual(
           edge === 0 && id === 'stretched' && process.platform === 'win32' ? 6 : 2,

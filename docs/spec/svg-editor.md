@@ -990,6 +990,8 @@ opening`).
   5–6 px at the left edge, the same at 51, 100 and 195 % zoom, so not a placement error); the
   letter boundaries, where the caret and the selection go, stay within 2 CSS px, and what
   the screen shows is the canvas's drawing, within 1 px. The test allows that edge 6 px there.
+  This reading comes from the CI runner's screenshots; it is not yet confirmed on a real
+  Windows machine (TODO.md).
   The box follows its layer as drawn while it is open: animated, it is placed again on each
   frame while playing or seeking. The edited layer's
   selection handles are hidden while its box is open, so they cover no letter; a press
