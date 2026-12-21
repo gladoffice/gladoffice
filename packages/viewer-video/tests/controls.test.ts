@@ -271,6 +271,13 @@ test('the frame grab saves the picture on screen as a PNG, or opens it in Image'
     expect.objectContaining({ name: 'clip-1_50s.png', mimeType: 'image/png' }),
   )
   expect(context.exportFile).toHaveBeenCalledTimes(1)
+  // a frame that cannot be saved says why, until the next one
+  const alert = () => container.querySelector('[role="alert"]')?.textContent
+  vi.mocked(context.exportFile).mockRejectedValueOnce(new Error('The disk is full'))
+  control('Save frame as PNG').click()
+  await vi.waitFor(() => expect(alert()).toBe('The disk is full'))
+  control('Save frame as PNG').click()
+  await vi.waitFor(() => expect(alert()).toBeUndefined())
 })
 
 test('without a way to open tabs there is no Edit frame button', async () => {

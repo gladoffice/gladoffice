@@ -20,6 +20,8 @@ export interface VideoUi {
   cut: Cut | null
   /** the stage's note: a picture this browser cannot decode */
   note: Key | null
+  /** why the last frame was not grabbed or saved */
+  failure: string
 }
 
 const TYPES: Record<string, string> = {
@@ -40,7 +42,13 @@ async function loaded(video: HTMLVideoElement): Promise<void> {
 
 export async function openVideo(file: OfficeFile, context: EditorContext): Promise<Viewer> {
   const lang = uiLang(context.lang)
-  const ui: VideoUi = $state({ strings: await stringsFor(lang), lang, cut: null, note: null })
+  const ui: VideoUi = $state({
+    strings: await stringsFor(lang),
+    lang,
+    cut: null,
+    note: null,
+    failure: '',
+  })
   const ext = /\.([^.]+)$/.exec(file.name)?.[1]?.toLowerCase() ?? ''
   const blob = new Blob([file.bytes.slice()], { type: TYPES[ext] ?? file.mimeType })
   const url = URL.createObjectURL(blob)
@@ -138,6 +146,12 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
     if (to === 'edit' && context.openNew) context.openNew(frame)
     else await context.exportFile(frame)
   }
+  const onFrame = (to: 'save' | 'edit') => {
+    ui.failure = ''
+    grab(to).catch((error: unknown) => {
+      ui.failure = error instanceof Error ? error.message : String(error)
+    })
+  }
 
   let root: HTMLElement | null = null
   return {
@@ -146,7 +160,7 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
       root = target
       const app = mount(VideoView, {
         target,
-        props: { video, ui, canEdit: Boolean(context.openNew), onFrame: (to) => void grab(to) },
+        props: { video, ui, canEdit: Boolean(context.openNew), onFrame },
       })
       return () => {
         closing.abort()

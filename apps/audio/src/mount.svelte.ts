@@ -354,28 +354,30 @@ export async function mountEditor(
     }
     return { file, count: zip.count, dropped: zip.dropped }
   }
+  const sayFailure = (error: unknown) => {
+    controller.message = error instanceof Error ? error.message : String(error)
+  }
   controller.exportLabels = async () => {
-    const zip = await controller
-      .runTask(() => controller.t('working'), labelsFile, false)
-      // a part that cannot hold the Info refuses the export, said in the toolbar (Tags)
-      .catch((error: unknown) => {
-        controller.message = error instanceof Error ? error.message : String(error)
-        return undefined
-      })
-    if (!zip?.count) return
-    const written = await context.exportFile(zip.file)
-    if (written)
-      controller.inform(
-        [controller.t('labelsExported', { count: zip.count }), droppedNote(zip.dropped)]
-          .filter(Boolean)
-          .join(' '),
-      )
+    try {
+      const zip = await controller.runTask(() => controller.t('working'), labelsFile, false)
+      if (!zip?.count) return
+      const written = await context.exportFile(zip.file)
+      if (written)
+        controller.inform(
+          [controller.t('labelsExported', { count: zip.count }), droppedNote(zip.dropped)]
+            .filter(Boolean)
+            .join(' '),
+        )
+    } catch (error) {
+      // a part that cannot hold the Info refuses the export (Tags), or the ZIP is not written
+      sayFailure(error)
+    }
   }
   // a take is not in the document until it is a track: closing asks first, and one that does
   // not decode is offered as its own bytes (docs/spec/audio.md, Record)
   controller.onTake = (recording, failed) => {
     context.onBusy?.(recording ? controller.t('recordingBusy') : null)
-    if (failed) void keepTake(failed)
+    if (failed) keepTake(failed).catch(sayFailure)
   }
   async function keepTake(take: Blob) {
     const type = take.type.split(';')[0] || 'audio/webm'

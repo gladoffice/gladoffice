@@ -141,10 +141,13 @@ function extensionOf(name: string): string {
   return name.includes('.') ? name.split('.').pop()!.toLowerCase() : ''
 }
 
-/** A file's own extension and its other spellings; none for a name without one. */
+/**
+ * A file's own extension and its other spellings; none for a name without one, or whose last
+ * part is no extension a save picker takes (`Contract v2.1 signed`, `x.code-workspace`).
+ */
 function ownExtensions(name: string): string[] | undefined {
   const own = extensionOf(name)
-  return own ? [own, ...(spellings[own] ?? [])] : undefined
+  return /^[a-z0-9]{1,16}$/.test(own) ? [own, ...(spellings[own] ?? [])] : undefined
 }
 
 /**

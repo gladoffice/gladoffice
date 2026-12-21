@@ -18,6 +18,7 @@
     onOpen,
     canOpen = () => true,
     onSave,
+    failure,
   }: {
     message: Message
     /** the frame showing the sanitized HTML body (`contentFrame` with `bodyDocument`) */
@@ -29,6 +30,8 @@
     /** whether the shell opens this attachment in one of its editors or viewers */
     canOpen?: (attachment: Attachment) => boolean
     onSave: (attachment: Attachment) => void
+    /** why the last attachment was not saved */
+    failure: string
   } = $props()
 
   const t = (key: keyof Strings, params?: Record<string, string>) =>
@@ -91,6 +94,7 @@
             </li>
           {/each}
         </ul>
+        {#if failure}<p class="ve-failure" role="alert">{failure}</p>{/if}
       </section>
     {/if}
   </header>
@@ -169,6 +173,11 @@
   }
   .ve-file-size {
     color: var(--text-muted);
+  }
+  .ve-failure {
+    margin: var(--space-1) 0 0;
+    color: var(--danger);
+    font-size: var(--text-sm);
   }
   .ve-files button {
     cursor: pointer;

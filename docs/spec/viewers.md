@@ -639,7 +639,8 @@ Outlook stores beside it shows).
 order`, `a Content-ID part the body does not show is an attachment`,
   `packages/viewer-email/tests/email.test.ts`).
 - An attachment opens in its editor or viewer in a new tab (`openNew`) or is saved as a
-  file.
+  file; one that cannot be saved says why under the list (`an attachment that cannot be saved
+says why, until the next Save`).
 - **Save As** PDF (headers and body) and EML (a msg becomes an eml with its attachments;
   an eml saves as itself).
 - The PDF is laid out as text by the viewers' small PDF writer

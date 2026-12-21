@@ -46,7 +46,7 @@ export async function openEmail(file: OfficeFile, context: EditorContext): Promi
       )
     : undefined
 
-  const state = $state({ lang: context.lang, strings: en as Strings })
+  const state = $state({ lang: context.lang, strings: en as Strings, failure: '' })
   async function setLang(lang: string) {
     state.lang = lang
     const strings = await stringsFor(uiLang(lang))
@@ -55,6 +55,14 @@ export async function openEmail(file: OfficeFile, context: EditorContext): Promi
   void setLang(context.lang)
 
   const asFile = (attachment: Attachment) => attachmentFile(message, attachment)
+  async function saveAttachment(attachment: Attachment) {
+    state.failure = ''
+    try {
+      await context.exportFile(asFile(attachment))
+    } catch (error) {
+      state.failure = error instanceof Error ? error.message : String(error)
+    }
+  }
 
   const converters: Converter[] = [
     {
@@ -91,7 +99,10 @@ export async function openEmail(file: OfficeFile, context: EditorContext): Promi
           onOpen: context.openNew ? (a: Attachment) => context.openNew!(asFile(a)) : undefined,
           // Open only for what the shell opens; Save always (docs/spec/viewers.md, Shell)
           canOpen: (a: Attachment) => context.canOpen?.(a.name, a.mimeType) ?? true,
-          onSave: (a: Attachment) => void context.exportFile(asFile(a)),
+          get failure() {
+            return state.failure
+          },
+          onSave: (a: Attachment) => void saveAttachment(a),
         },
       })
       return () => void unmount(app)
