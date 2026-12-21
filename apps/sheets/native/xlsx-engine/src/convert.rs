@@ -35,7 +35,11 @@ pub fn convert_to_xlsx_bytes(source: &[u8]) -> Result<Vec<u8>, SidecarError> {
     }
     let mut workbook = open_by_content(source)
         .map_err(|error| SidecarError::Workbook(format!("Unable to read workbook: {error}")))?;
-    Ok(convert_workbook(&mut workbook, Cursor::new(Vec::new()))?.into_inner())
+    let arrays = match workbook {
+        Sheets::Xls(_) => crate::xls_arrays::array_ranges(source),
+        _ => Vec::new(),
+    };
+    Ok(convert_workbook(&mut workbook, &arrays, Cursor::new(Vec::new()))?.into_inner())
 }
 
 type Source<'a> = Cursor<Cow<'a, [u8]>>;
@@ -73,8 +77,8 @@ fn open_by_content(source: &[u8]) -> Result<Sheets<Source<'_>>, calamine::Error>
 }
 
 /// The ods package again with whitespace-only text outside paragraphs dropped from
-/// `content.xml`. calamine 0.36.1 fails on such text between a row's cells
-/// ("Expecting 'table-cell', found Text") and adds it to a string cell's value, and
+/// `content.xml`. calamine fails on such text (0.39: "Expecting 'table:named-expressions',
+/// found Text" before a sheet's named ranges; 0.36 also between a row's cells), and
 /// LibreOffice writes indented content.xml. Inside `text:p` and `text:h` whitespace is
 /// text and stays. `None` leaves the package as it is (no or oversized content.xml,
 /// XML calamine then reports on).
@@ -128,8 +132,12 @@ fn without_layout_whitespace(zip: &mut ZipArchive<Cursor<&[u8]>>) -> Option<Vec<
     Some(out.finish().ok()?.into_inner())
 }
 
+/// `arrays`: each sheet's array-formula ranges, by sheet index (an .xls file's only;
+/// xls_arrays.rs). Its anchor cell keeps the formula as `t="array"` over the range, the
+/// other cells their stored values.
 fn convert_workbook<R: Read + Seek, W: Write + Seek>(
     workbook: &mut Sheets<R>,
+    arrays: &[Vec<crate::xls_arrays::ArrayRange>],
     target: W,
 ) -> Result<W, SidecarError> {
     let source = match workbook {
@@ -151,11 +159,29 @@ fn convert_workbook<R: Read + Seek, W: Write + Seek>(
     }
 
     let mut sheet_xmls: Vec<String> = Vec::new();
-    for name in &names {
+    for (index, name) in names.iter().enumerate() {
         let (cells, formulas) = sheet_cells(workbook, name)
             .map_err(|error| SidecarError::Workbook(format!("Sheet {name}: {error}")))?;
+        let ranges = arrays.get(index).map(Vec::as_slice).unwrap_or_default();
         let mut formula_map: HashMap<(u32, u32), String> = HashMap::new();
+        let mut array_refs: HashMap<(u32, u32), String> = HashMap::new();
         for (position, formula) in formulas {
+            let (row, column) = position;
+            let array = ranges.iter().find(|((top, left), (bottom, right))| {
+                (*top..=*bottom).contains(&row) && (*left..=*right).contains(&column)
+            });
+            match array {
+                Some(&(anchor, end)) if anchor == position => {
+                    let range = format!(
+                        "{}:{}",
+                        cell_reference(anchor.0, anchor.1),
+                        cell_reference(end.0, end.1)
+                    );
+                    array_refs.insert(position, range);
+                }
+                Some(_) => continue,
+                None => {}
+            }
             // a formula with no faithful Excel form is left out: the cell keeps its value
             if let Some(formula) = (!formula.is_empty())
                 .then(|| excel_formula(source, &formula))
@@ -164,7 +190,7 @@ fn convert_workbook<R: Read + Seek, W: Write + Seek>(
                 formula_map.insert(position, formula);
             }
         }
-        sheet_xmls.push(worksheet_xml(&cells, &formula_map));
+        sheet_xmls.push(worksheet_xml(&cells, &formula_map, &array_refs));
     }
 
     let mut writer = ZipWriter::new(target);
@@ -256,13 +282,23 @@ fn sheet_cells<R: Read + Seek>(workbook: &mut Sheets<R>, name: &str) -> Result<S
     }
 }
 
-fn worksheet_xml(cells: &[((u32, u32), Data)], formulas: &HashMap<(u32, u32), String>) -> String {
+fn worksheet_xml(
+    cells: &[((u32, u32), Data)],
+    formulas: &HashMap<(u32, u32), String>,
+    array_refs: &HashMap<(u32, u32), String>,
+) -> String {
+    let formula_xml = |position: &(u32, u32), text: &str| match array_refs.get(position) {
+        Some(range) => format!(r#"<f t="array" ref="{range}">{}</f>"#, escape_xml(text)),
+        None => format!("<f>{}</f>", escape_xml(text)),
+    };
     // Rows carrying values plus rows carrying only formulas.
     let mut rows: HashMap<u32, Vec<(u32, String)>> = HashMap::new();
     let mut covered = std::collections::HashSet::new();
     for (absolute, value) in cells {
-        let formula = formulas.get(absolute).map(String::as_str);
-        if let Some(cell) = cell_xml(*absolute, value, formula) {
+        let formula = formulas
+            .get(absolute)
+            .map(|text| formula_xml(absolute, text));
+        if let Some(cell) = cell_xml(*absolute, value, formula.as_deref()) {
             covered.insert(*absolute);
             rows.entry(absolute.0).or_default().push((absolute.1, cell));
         }
@@ -272,9 +308,9 @@ fn worksheet_xml(cells: &[((u32, u32), Data)], formulas: &HashMap<(u32, u32), St
             rows.entry(position.0).or_default().push((
                 position.1,
                 format!(
-                    r#"<c r="{}"><f>{}</f></c>"#,
+                    r#"<c r="{}">{}</c>"#,
                     cell_reference(position.0, position.1),
-                    escape_xml(formula),
+                    formula_xml(position, formula),
                 ),
             ));
         }
@@ -314,11 +350,10 @@ fn worksheet_xml(cells: &[((u32, u32), Data)], formulas: &HashMap<(u32, u32), St
     )
 }
 
+/// `formula`: the cell's `<f>` element, written.
 fn cell_xml(position: (u32, u32), value: &Data, formula: Option<&str>) -> Option<String> {
     let reference = cell_reference(position.0, position.1);
-    let formula_xml = formula
-        .map(|text| format!("<f>{}</f>", escape_xml(text)))
-        .unwrap_or_default();
+    let formula_xml = formula.unwrap_or_default();
     let cell = match value {
         Data::Empty => {
             if formula.is_none() {
@@ -489,9 +524,9 @@ mod tests {
         writer.finish().unwrap().into_inner()
     }
 
-    /// LibreOffice's QA files are often indented. calamine 0.36.1 fails on the
-    /// whitespace between a row's cells and adds the whitespace around a cell's
-    /// paragraph to its text; inside a paragraph, spaces are text and stay.
+    /// LibreOffice's QA files are often indented. calamine fails on the indentation
+    /// (0.39 before the named ranges, 0.36 also between a row's cells); inside a
+    /// paragraph, spaces are text and stay.
     #[test]
     fn indented_ods_reads_like_unindented_ods() {
         let content = format!(
@@ -638,6 +673,30 @@ mod tests {
             xls_formula("'多语言'!C2+LEN(\"straße 多\")").as_deref(),
             Some("'多语言'!C2+LEN(\"straße 多\")")
         );
+    }
+
+    /// LibreOffice's .xls of `{=A1:A3*10}` over B5:B7 and `=$B$1` typed into B2 and B3:
+    /// calamine 0.39 returns the array's text for all three cells; written so, each was
+    /// an ordinary formula over a range (#VALUE!). The repeated `=$B$1` stays in both cells.
+    #[test]
+    fn an_xls_array_formula_stays_one_array_formula_over_its_range() {
+        let source = include_bytes!("../../../tests/fixtures/legacy-array-formula.xls");
+        let target = convert_to_xlsx_bytes(source).unwrap();
+        let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
+        assert!(
+            sheet.contains(r#"<c r="B2"><f>$B$1</f><v>7</v></c>"#),
+            "{sheet}"
+        );
+        assert!(
+            sheet.contains(r#"<c r="B3"><f>$B$1</f><v>7</v></c>"#),
+            "{sheet}"
+        );
+        assert!(
+            sheet.contains(r#"<c r="B5"><f t="array" ref="B5:B7">A1:A3*10</f><v>10</v></c>"#),
+            "{sheet}"
+        );
+        assert!(sheet.contains(r#"<c r="B6"><v>20</v></c>"#), "{sheet}");
+        assert!(sheet.contains(r#"<c r="B7"><v>30</v></c>"#), "{sheet}");
     }
 
     #[test]

@@ -1200,11 +1200,19 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       `xl/workbook.xml` xlsx, with `content.xml` or an ODF spreadsheet `mimetype` ods),
       so a damaged file reports its own error, not "Cannot detect file format".
       Before an ods is read, whitespace-only text outside paragraphs in `content.xml`
-      (indentation) is dropped: calamine 0.36.1, the newest release, fails on it
-      between a row's cells and adds it to string cells. Acceptance:
+      (indentation) is dropped: calamine fails on it (0.39 before a sheet's named
+      ranges; 0.36 also between a row's cells). Acceptance:
       `an ods whose content.xml is indented opens in Sheets`; Rust (`convert.rs`):
       `indented_ods_reads_like_unindented_ods`,
       `an_ods_without_content_xml_names_the_missing_part`.
+    - An xls array formula (`{=A1:A3*10}` over B5:B7) converts as one `t="array"` formula
+      over its range on the anchor cell, the other cells keeping their stored values; a
+      formula typed into several cells (`=$B$1`) stays in each. calamine 0.39 returns an
+      array formula's text for every cell of its range without the range, so the range
+      comes from the file's Array records (`xls_arrays.rs`). xlsb array cells come from
+      calamine without a formula and keep their stored values. Acceptance:
+      `an imported xls keeps its array formula over its range and its repeated formulas`;
+      Rust (`convert.rs`): `an_xls_array_formula_stays_one_array_formula_over_its_range`.
     - An xlsx sheet the workbook names a chart sheet (its relationship type) converts as
       an empty sheet beside the others; any other sheet calamine cannot read, such as a
       worksheet without `sheetData`, fails the conversion rather than becoming a blank
