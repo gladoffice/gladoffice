@@ -290,8 +290,14 @@ record new visual-diff baselines after an intended change:
   the app's data (file kinds, top bar, tokens, strings), so every level tests them.
 - `os-build`: on macOS and Windows `test:web:unit`, the connector's install scripts
   (`packages/cli/tests/install-scripts.test.ts`, in every PowerShell there), `build:web`
-  and `check-web-build`. Its limit is 150 minutes for macOS: the build needs about 7 GB,
-  all the memory GitHub's macOS runner has, so it swaps there.
+  and `check-web-build`. The build needs about 7 GB, all the memory GitHub's macOS runner
+  has, so it swaps there.
+- Time limits: a job that never finished on its runner, or used more than half of its limit,
+  gets a deliberately wide one (300 minutes at most; GitHub stops a job at 360), lowered to
+  about twice the measured time once it has passed. The per-test timeouts catch the hangs. A
+  job at its limit counts as cancelled, so the uploads run on `always()` or
+  `failure() || cancelled()`, and the shards, the render harness and the site round trips
+  give Playwright a `--global-timeout` below the job's, so it still writes its report.
 - `notify`: when any job fails, opens the issue "Release suite (full) failing" (label
   `release-suite-full`; the other levels have their own) or comments on the open one with the
   commit and the run's link. It is the only job with `issues: write`; close the issue by

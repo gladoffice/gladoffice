@@ -24,6 +24,11 @@
 # - sites: the style and Help sites and the developer docs alone: their builds, their E2E on three browsers
 #   and Lighthouse on their pages (its accessibility category is axe-core's rules).
 # A failed run opens one issue per level, or comments on the open one (job `notify`).
+# A job at its time limit counts as cancelled, which skips `!cancelled()` and `failure()`
+# steps: the uploads run on `always()` or `failure() || cancelled()`, and the longest
+# Playwright runs stop themselves first (--global-timeout), so they still write their report.
+# "Deliberately wide" limits are for jobs that never finished on their runner or used more
+# than half of the old limit: lower each to about twice its measured time once it has passed.
 name: Release suite
 on:
   workflow_call:
@@ -92,8 +97,8 @@ jobs:
   linux:
     needs: build
     runs-on: ubuntu-latest
-    # a Chromium shard of the push set took 38.5 min of 8 locally; Firefox and WebKit are slower
-    timeout-minutes: 90
+    # deliberately wide: shards took up to 74 minutes (runs 3 to 5, 2026-12-21)
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -122,9 +127,10 @@ jobs:
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
           tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           bunx playwright test -c e2e/web/playwright.config.ts --project=${{ matrix.browser }} \
-            --shard=${{ matrix.shard }}/${{ env.LINUX_SHARDS }} --reporter=list,blob
+            --shard=${{ matrix.shard }}/${{ env.LINUX_SHARDS }} --reporter=list,blob \
+            --global-timeout=9000000
       - name: Shard report
-        if: ${{ !cancelled() }}
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: blob-linux-${{ matrix.browser }}-${{ matrix.shard }}
@@ -132,7 +138,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Traces of failed tests
-        if: failure()
+        if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traces-linux-${{ matrix.browser }}-${{ matrix.shard }}
@@ -147,7 +153,9 @@ jobs:
   other-os:
     needs: build
     runs-on: ${{ matrix.target.os }}
-    timeout-minutes: 90
+    # deliberately wide: macOS WebKit shards were cut at 75 to 90 minutes and Windows took up
+    # to 49 (runs 3 to 5, 2026-12-21)
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
@@ -198,14 +206,13 @@ jobs:
         run: |
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
           tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
-          # Playwright stops before the job's 90 minutes, so a slow shard still lists its
-          # failures and keeps its traces: a cancelled job uploads neither (macOS WebKit's
-          # shard 1, 2026-12-21)
+          # Playwright stops half an hour before the job does, so a slow shard still lists its
+          # failures and writes its report (macOS WebKit's shard 1, 2026-12-21)
           bunx playwright test -c e2e/web/playwright.config.ts --project=${{ matrix.target.browser }} \
             --shard=${{ matrix.shard }}/${{ env.OS_SHARDS }} --reporter=list,blob \
-            --global-timeout=4500000
+            --global-timeout=16200000
       - name: Shard report
-        if: ${{ !cancelled() }}
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: blob-${{ matrix.target.name }}-${{ matrix.target.browser }}-${{ matrix.shard }}
@@ -213,7 +220,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Traces of failed tests
-        if: failure()
+        if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traces-${{ matrix.target.name }}-${{ matrix.target.browser }}-${{ matrix.shard }}
@@ -259,7 +266,8 @@ jobs:
     needs: [linux, other-os]
     if: ${{ !cancelled() && inputs.level != 'sites' }}
     runs-on: ${{ matrix.target.os }}
-    timeout-minutes: 60
+    # deliberately wide: Linux took up to 17 minutes, macOS and Windows (level full) never ran
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -306,7 +314,7 @@ jobs:
           bunx playwright test -c e2e/web/playwright.config.ts --project=${{ matrix.target.browser }} \
             e2e/web/sheets-large-csv.spec.ts --workers=1 --reporter=list,html
       - name: Report
-        if: ${{ !cancelled() }}
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-load-sensitive-${{ matrix.target.name }}-${{ matrix.target.browser }}
@@ -314,7 +322,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
       - name: Traces of failed tests
-        if: failure()
+        if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traces-load-sensitive-${{ matrix.target.name }}-${{ matrix.target.browser }}
@@ -379,7 +387,7 @@ jobs:
           env ${{ matrix.test-env }} bunx playwright test -c e2e/web/playwright.config.ts \
             ${{ matrix.specs }} --reporter=list,html
       - name: Report
-        if: ${{ !cancelled() }}
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-${{ matrix.mode }}
@@ -387,7 +395,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
       - name: Traces of failed tests
-        if: failure()
+        if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traces-${{ matrix.mode }}
@@ -403,7 +411,8 @@ jobs:
   render-harness:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # deliberately wide: it took up to 46 minutes (runs 3 to 5, 2026-12-21)
+    timeout-minutes: 180
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -431,9 +440,9 @@ jobs:
           bunx playwright test -c e2e/web/playwright.config.ts \
             e2e/web/flow-export.spec.ts e2e/web/video-glyphs.spec.ts e2e/web/video-look.spec.ts \
             e2e/web/video-strokes.spec.ts \
-            --reporter=list,html
+            --reporter=list,html --global-timeout=9000000
       - name: Report
-        if: ${{ !cancelled() }}
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-render-harness
@@ -441,7 +450,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
       - name: Traces of failed tests
-        if: failure()
+        if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traces-render-harness
@@ -496,7 +505,7 @@ jobs:
           bunx playwright test -c e2e/web/playwright.config.ts e2e/web/visual-diff.spec.ts \
             --project=chromium $update --reporter=list
       - name: Differences
-        if: failure()
+        if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: visual-diff
@@ -511,7 +520,8 @@ jobs:
     needs: build
     if: inputs.level == 'full'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # deliberately wide: never ran on GitHub yet
+    timeout-minutes: 240
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -533,7 +543,7 @@ jobs:
           tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           bun run sweep:ui
       - name: Keep the sweep
-        if: ${{ !cancelled() }}
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ui-sweep
@@ -549,8 +559,8 @@ jobs:
     needs: build
     if: inputs.level == 'full'
     runs-on: ubuntu-latest
-    # 13 pages x 2 presets x 3 runs, about 40 s each
-    timeout-minutes: 120
+    # 13 pages x 2 presets x 3 runs, about 40 s each; deliberately wide: never ran on GitHub yet
+    timeout-minutes: 240
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -573,7 +583,7 @@ jobs:
           node tools/check-web-performance.mjs lighthouse/home-desktop-1.json || status=1
           exit "$status"
       - name: Keep the reports
-        if: ${{ !cancelled() }}
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: lighthouse
@@ -589,7 +599,8 @@ jobs:
     needs: build
     if: inputs.level == 'full'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # deliberately wide: never ran on GitHub yet
+    timeout-minutes: 180
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -616,7 +627,7 @@ jobs:
           tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           bun run check:a11y
       - name: Keep the report
-        if: ${{ !cancelled() }}
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: a11y
@@ -631,9 +642,10 @@ jobs:
   # (file kinds, top bar, tokens, strings); Lighthouse on their pages in full and sites
   sites:
     runs-on: ubuntu-latest
-    # the renders alone took 102 minutes from nothing (release-web.yml, 2026-12-19); with the
-    # cache below they are redone only for templates that changed
-    timeout-minutes: 180
+    # the renders alone took 122 minutes from nothing (run 50803287806); with the cache below
+    # they are redone only for templates that changed. Deliberately wide: 143 minutes in all
+    # that day
+    timeout-minutes: 300
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -687,13 +699,17 @@ jobs:
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-styles
           PLAYWRIGHT_HTML_OPEN: never
-        run: bunx playwright test -c e2e/styles-site/playwright.config.ts --reporter=list,html
+        run: >-
+          bunx playwright test -c e2e/styles-site/playwright.config.ts --reporter=list,html
+          --global-timeout=3600000
       - name: Help site round trips
         if: ${{ !cancelled() }}
         env:
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-help
           PLAYWRIGHT_HTML_OPEN: never
-        run: bunx playwright test -c e2e/styles-site/help.config.ts --reporter=list,html
+        run: >-
+          bunx playwright test -c e2e/styles-site/help.config.ts --reporter=list,html
+          --global-timeout=1800000
       - name: Lighthouse on the site pages
         if: ${{ !cancelled() && inputs.level != 'lite' }}
         shell: bash
@@ -709,7 +725,7 @@ jobs:
           cat lighthouse-sites.md >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
       - name: Reports
-        if: ${{ !cancelled() }}
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-sites
@@ -721,7 +737,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
       - name: Traces of failed tests
-        if: failure()
+        if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: traces-sites
@@ -741,8 +757,9 @@ jobs:
         os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     # the web build needs about 7 GB and GitHub's macOS runner has 7 GB in all, so it swaps:
-    # not done after 37 minutes where Windows took 11 (run 50891172062)
-    timeout-minutes: 150
+    # not done after 37 minutes where Windows took 11 (run 50891172062). Deliberately wide: that
+    # step has never finished on macOS, and Windows took up to 39 minutes in all
+    timeout-minutes: 300
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
