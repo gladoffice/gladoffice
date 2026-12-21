@@ -1,0 +1,12 @@
+{
+  "linux-x64": { "target": "x86_64-unknown-linux-gnu", "runner": "ubuntu-22.04", "libc": "glibc" },
+  "linux-arm64": {
+    "target": "aarch64-unknown-linux-gnu",
+    "runner": "ubuntu-22.04-arm",
+    "libc": "glibc"
+  },
+  "darwin-x64": { "target": "x86_64-apple-darwin", "runner": "macos-15-intel" },
+  "darwin-arm64": { "target": "aarch64-apple-darwin", "runner": "macos-15" },
+  "win32-x64": { "target": "x86_64-pc-windows-msvc", "runner": "windows-2022" },
+  "win32-arm64": { "target": "aarch64-pc-windows-msvc", "runner": "windows-11-arm" }
+}

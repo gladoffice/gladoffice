@@ -1533,3 +1533,141 @@ The port's share (round trip less the model) falls from 141–162 ms to 50–88 
 runs, about 80 ms of a tile's 0.73 s; the third run met a burst of the other suite's load and
 shows the same order. The 8-bit answers equal the page's own bytes of the float32 answers for
 the upscaler at ×4, ×2 and Keep size and for the denoiser (`native-unorm8.test.ts`, CUDA).
+
+### The command line (npm CLI)
+
+The `gladoffice` npm package (`packages/cli`, the CLI and MCP server) runs the desktop's
+native compute where the desktop has a native path, the CLI has the same operation and no
+bundled shared library is needed (decision 2026-12-21; first in `1.0.0-alpha.0.dev.3`). The
+web app stays on WASM. Native is an accelerator here too: every routed operation keeps its
+WASM path, which runs whenever the addon is missing, does not load, is another version, is
+turned off or refuses a call.
+
+**Routed** (the operation, the desktop command, the shared caller the CLI goes through):
+
+| Operation                                                    | Command               | Caller in the CLI                                                                            |
+| ------------------------------------------------------------ | --------------------- | -------------------------------------------------------------------------------------------- |
+| AVIF out (`convert --to avif`, `image apply` saves, batches) | `native_image_encode` | `encodeAvif` (`@gladoffice/image-editor/formats/avif-native`) around the WASM `avifBytes`    |
+| Trace image (`svg apply` `traceImage`), stacked traces       | `native_trace_run`    | `traceRgba` (`@gladoffice/trace-wasm/headless`): `nativeFirst` when the caps say `trace`     |
+| MP3 out (`audio render`, `music render`, a video's sound)    | `native_mp3_encode`   | `encodeSound` (`src/formats/audio.ts`): `nativeMp3` and `withNativeFallback`, as the editors |
+
+**Not routed**, and why:
+
+- **ONNX Runtime** (cut-out, denoise, upscale, speech): the CLI is CPU only, and native CPU
+  measured about WebAssembly's speed (ONNX Runtime, Measured); the desktop itself opens
+  native sessions on a GPU provider only. Microsoft's CPU library would add about 24 MB
+  (Linux x64, 1.28.3) to each platform package for no gain, so no ONNX Runtime library ships
+  and the CLI keeps onnxruntime-web.
+- **OCR** (Tesseract): 2–3× faster natively, but it needs `libtesseract` (7 MB on Linux,
+  built with CMake for each of the six targets) and a language-data host for the CLI's
+  folders (the core reads them through `Host::asset`). Left for a later step (TODO.md).
+- **Sheets**: 1.1–1.6× (Sheets, Measured), through a second binary and the worker protocol
+  instead of the CLI's in-process engine; not worth the adapter.
+- **LibreOffice**: the CLI does not convert through LibreOffice.
+- GPU builds, the keychain, Electron and git are never in the CLI's addon.
+
+**The crate.** `apps/desktop/native/cli` (`gladoffice-cli-native`, a napi-rs `cdylib` in the
+desktop workspace: one `Cargo.lock`, one release profile, the tracer and encoders at
+`opt-level = 3`) depends on `gladoffice-desktop-core` with `default-features = false`. The
+core's `shell` feature (on by default, so the desktop is unchanged) holds everything that is
+not native compute: files and grants, git folders (gix), the keychain (keyring), AI requests
+(reqwest), agents, the bridge and updates. Without it the core builds `host`, `rt` and
+`native` only, so the addon links no D-Bus, TLS or git code. The addon exports `version()`
+(the crate's version, a release version in `VERSION_FILES`), `caps()` (the desktop probe's
+shape with only the routed parts: `onnx`, `libreoffice` and `ocr` null, `sheets` false,
+`imageEncode`, `trace` and `mp3` from the core's own `caps()`), and the three commands with
+the desktop's names and `(meta, bytes)` form, answering bytes. A panic in native work is an
+error (A panic is an error); the addon installs no panic hook in Node's process.
+
+**The packages.** Six platform packages, each holding one file, `gladoffice.node`, with its
+licences:
+
+| Package                        | Rust target                 | Runner             | `os` / `cpu` / `libc` |
+| ------------------------------ | --------------------------- | ------------------ | --------------------- |
+| `@gladoffice/cli-linux-x64`    | `x86_64-unknown-linux-gnu`  | `ubuntu-22.04`     | linux / x64 / glibc   |
+| `@gladoffice/cli-linux-arm64`  | `aarch64-unknown-linux-gnu` | `ubuntu-22.04-arm` | linux / arm64 / glibc |
+| `@gladoffice/cli-darwin-x64`   | `x86_64-apple-darwin`       | `macos-15-intel`   | darwin / x64          |
+| `@gladoffice/cli-darwin-arm64` | `aarch64-apple-darwin`      | `macos-15`         | darwin / arm64        |
+| `@gladoffice/cli-win32-x64`    | `x86_64-pc-windows-msvc`    | `windows-2022`     | win32 / x64           |
+| `@gladoffice/cli-win32-arm64`  | `aarch64-pc-windows-msvc`   | `windows-11-arm`   | win32 / arm64         |
+
+- The list lives once, in `packages/cli/native/platforms.json` (package suffix, Rust target,
+  runner); the loader, the packing script and the workflows read it, and a test holds the
+  workflow's matrix to it.
+- Linux builds on Ubuntu 22.04 (glibc 2.35), so the addon loads on every glibc distribution
+  of that age or newer; an older glibc fails to load it and the CLI uses WASM. musl (Alpine)
+  has no package: `libc: ["glibc"]` keeps npm from installing the Linux packages there, and a
+  copy installed anyway fails to load, so Alpine runs WASM.
+- Each package carries `LICENSE` (Apache-2.0) and `licenses/`, the native notice inventory of
+  the addon's crate graph for its target (`apps/desktop/scripts/native-notices.mjs --manifest
+apps/desktop/native/cli/Cargo.toml --target <triple>`; desktop-native-notices.md). No
+  third-party crate is new: they are the desktop's (rav1e and ravif, vtracer, rusty_mp3,
+  napi-rs, tokio, serde).
+- No platform package is a workspace and none is committed: the packing script
+  (`packages/cli/scripts/native-packages.mjs`) writes each from a built addon, with the CLI's
+  version.
+- `gladoffice` lists the six as exact-version `optionalDependencies` in the tarball it
+  publishes, as the esbuild and napi-rs packages do. The packing script writes them into a
+  staged copy of the package (never into the workspace's `package.json`, whose `bun install`
+  would ask npm for versions not yet published and change the lockfile once they are). npm
+  installs only the package whose `os`, `cpu` and `libc` match.
+
+**Loading** (`packages/cli/src/native-addon.ts`), once, lazily, on the first routed call:
+
+1. `GLADOFFICE_WASM_ONLY=1` turns native off for the process (tests, or a user who wants
+   the WASM path): nothing is loaded.
+2. The addon file: `GLADOFFICE_NATIVE_ADDON` when set (tests, CI, a local cargo build), else
+   `@gladoffice/cli-<process.platform>-<process.arch>/gladoffice.node` resolved from the
+   installed CLI. A checkout without the variable has no addon.
+3. `require` it; any error (no file, another system, a missing glibc symbol, a broken file)
+   gives no addon, silently.
+4. Its `version()` must equal the CLI's version (`VERSION` without a `-dev` suffix); another
+   version gives no addon.
+5. Its `caps()` must have `version` 1; it becomes `nativeCaps()`'s answer.
+
+The CLI hands the loader to `@gladoffice/platform/native-compute` as its host
+(`setNativeHost`): `nativeCaps()` and `invokeNative()` then answer from the addon instead of
+the Electron compute port, so the shared callers above run unchanged. With no addon the host
+answers null caps and every feature takes its WASM path, as in a browser. A call the addon
+refuses falls back through `withNativeFallback`, which writes its one warning per label to
+stderr; load errors print nothing.
+
+**Same result**, each by the desktop's rule: MP3 byte for byte on Linux (elsewhere the
+length, frame header and Info tag); Trace image the same shapes and labels, the on-curve
+points of differing outlines within 2 px and on Linux 90% of the outlines identical; AVIF
+the web encoder's calibrated file size (Image encoding, Calibration) and a picture as close
+to the source.
+
+Acceptance criteria. Vitest, `packages/cli/tests/native-addon.test.ts`:
+`without an addon every routed operation uses WASM`,
+`GLADOFFICE_WASM_ONLY keeps a working addon unused`,
+`an addon that fails to load is ignored silently`, `an addon of another version is ignored`,
+`the addon's caps become nativeCaps and its commands invokeNative`. Parity,
+`packages/cli/tests/native-parity.test.ts`, run where `GLADOFFICE_NATIVE_ADDON` names a built
+addon: `native MP3 is the WASM file`, `native trace has the WASM's shapes and labels`,
+`native AVIF has the WASM file's size and quality`. Rust: `cargo build -p
+gladoffice-cli-native` alone builds the core without `shell`.
+
+**CI and release.**
+
+- Push tier (`ci.yml`): the Linux x64 addon is built (`cargo build --release --locked -p
+gladoffice-cli-native`) and the parity tests run against it on every push, so the native
+  path cannot rot.
+- `cli-native.yml`, a reusable workflow (`workflow_call`, and `workflow_dispatch` to try all
+  six before tagging): the matrix of `platforms.json` builds each addon on its runner, runs
+  the parity tests there, writes its notices and packs its platform package as the artifact
+  `gladoffice-cli-<os>-<arch>`.
+- `release-web.yml`: `build` packs `gladoffice` with the six `optionalDependencies`;
+  `provenance` attests the six platform tarballs with the CLI's; `npm` verifies each
+  attestation and version, publishes the six platform packages first (each once per version,
+  under the same channel), then `gladoffice`, so its optional dependencies resolve the moment
+  it appears.
+- npm trusted publishing is configured per package, and only for a package that exists: the
+  owner publishes a placeholder of each platform package once by hand before the first tag
+  that publishes them (RELEASE.md, The npm package).
+
+#### Measured (the command line)
+
+To be filled: the Linux x64 addon's size against the WASM files it stands in for
+(`avif_enc.wasm`, `trace.wasm` and `rusty_mp3.wasm`, which stay in the package for the
+fallback), and each routed operation native against WASM in the CLI on a realistic input.
