@@ -292,14 +292,16 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
 
 ## WebKit on macOS
 
-The release suite runs WebKit on GitHub's macOS runner (`release-suite.yml`, other-os). It
+The release suite runs WebKit on GitHub's macOS runner (`release-suite.yml`, macos-shards). It
 behaves as Safari does, unlike Playwright's WebKit on Linux:
 
 - Tab moves only between text fields and lists, as in Safari with its default settings;
   Option+Tab also stops on buttons and links. A test that walks the focus with Tab presses
   `tabKey(page)` (`e2e/web/helpers/keyboard.ts`), which is Alt+Tab there and Tab elsewhere.
-- A click focuses no button and no link: the focus moves to nothing (`focusout` with no
-  `relatedTarget`). The app must not close a menu on that (shell.md, Language menu), and a
+- A click focuses no button and no link: the focus moves to the nearest ancestor that takes
+  it (an editor's root with a `tabindex`), else to nothing (`focusout` with no
+  `relatedTarget`). The app must not close a menu on either (shell.md, Language menu;
+  audio.md, the Effects menu), and a
   key pressed after a click on a toolbar button reaches the body, not the button (the Sheets
   chrome's chords, `chrome-key-route.ts`). A dialog opened by a click therefore has no
   opener to give the focus back to; a test that checks that hand-back opens the dialog from
@@ -335,9 +337,8 @@ behaves as Safari does, unlike Playwright's WebKit on Linux:
 - With JavaScript off, a click that waited for a popping menu row to stand still never
   returned; the no-JavaScript navigation test turns motion off (the pop itself is
   `topbar-motion.spec.ts`).
-- A shard that runs past the job's 90 minutes is cancelled and uploads nothing, so the
-  Playwright step has a 75-minute `--global-timeout` and still lists its failures and keeps
-  its traces.
+- The runners are few and slow: how many the suite asks for, and the shards' time limits, are
+  in [`ci.md`](ci.md).
 
 ## Chromium service-worker crash
 

@@ -214,7 +214,7 @@ test('the full set leaves out the load-sensitive specs, and a serial job runs ea
   assert.equal(new Set(ignoredSpecs('push')).size, ignoredSpecs('push').length)
   const serial = job(suite(), 'load-sensitive')
   // after the parallel shards, even when one failed
-  assert.match(serial, /^ {4}needs: \[linux, other-os\]$/m)
+  assert.match(serial, /^ {4}needs: \[linux, macos-shards, windows-shards\]$/m)
   assert.match(serial, /^ {4}if: \$\{\{ !cancelled\(\) && inputs\.level != 'sites' \}\}$/m)
   // full: every system and browser the shards cover, each in its own job
   const [full] = levelMatrix(serial)
@@ -240,20 +240,38 @@ test('the full set leaves out the load-sensitive specs, and a serial job runs ea
 test('the lite suite runs Linux on three browsers, WebKit on macOS and Chromium on Windows, and the load-sensitive specs on Linux only', () => {
   const text = suite()
   assert.match(job(text, 'linux'), /browser: \[chromium, firefox, webkit\]/)
-  const [fullOs, liteOs] = levelMatrix(job(text, 'other-os'))
-  assert.equal(fullOs.length, 6)
-  assert.deepEqual(
-    liteOs.map((t) => `${t.name} ${t.browser}`),
-    ['macos webkit', 'windows chromium'],
-  )
+  for (const [name, lite] of [
+    ['macos', 'webkit'],
+    ['windows', 'chromium'],
+  ]) {
+    const [fullOs, liteOs] = levelMatrix(job(text, `${name}-shards`))
+    assert.deepEqual(
+      fullOs.map((t) => `${t.os} ${t.name} ${t.browser}`),
+      ['chromium', 'firefox', 'webkit'].map((browser) => `${name}-latest ${name} ${browser}`),
+    )
+    assert.deepEqual(liteOs, [{ os: `${name}-latest`, name, browser: lite }])
+  }
   const [, liteSerial] = levelMatrix(job(text, 'load-sensitive'))
   assert.deepEqual(
     liteSerial.map((t) => `${t.name} ${t.browser}`),
     ['linux chromium', 'linux firefox', 'linux webkit'],
   )
   // the condition picks the first list for full only
-  for (const name of ['other-os', 'load-sensitive'])
+  for (const name of ['macos-shards', 'windows-shards', 'load-sensitive'])
     assert.match(job(text, name), /fromJSON\(inputs\.level == 'full' && '\[/, name)
+})
+
+test('the suite never asks GitHub for more than three macOS runners at once', () => {
+  const text = suite()
+  // the shards three at a time; every other macOS job after them, and after each other
+  assert.match(job(text, 'macos-shards'), /^ {6}max-parallel: 3$/m)
+  assert.match(job(text, 'load-sensitive'), /^ {4}needs: \[.*macos-shards.*\]$/m)
+  assert.match(job(text, 'os-build-macos'), /^ {4}needs: \[macos-shards, load-sensitive\]$/m)
+  const names = [...text.split(/^jobs:$/m)[1].matchAll(/^ {2}([a-z0-9-]+):\s*$/gm)].map((m) => m[1])
+  assert.deepEqual(
+    names.filter((name) => job(text, name).includes('macos-latest')),
+    ['macos-shards', 'load-sensitive', 'os-build-macos'],
+  )
 })
 
 test('Firefox on a Linux runner gets a silent sound output, since it never starts audio without one', () => {
