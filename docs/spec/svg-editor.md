@@ -982,7 +982,9 @@ opening`).
   around the baseline as the drawing sets it, a `dominant-baseline` or `baseline-shift`
   included), so CSS puts the baseline where the drawing has it, and its left edge and
   width are the run's, measured again whenever the drawing changes (a keystroke, a style); a text
-  with a set length (`textLength`) has the box's letters scaled across to the run.
+  with a set length (`textLength`) has the box's letters scaled across to the run, by their
+  laid-out width to the fraction of a pixel (a whole-pixel width, scaled with them, moves the
+  last letter by pixels).
   The box follows its layer as drawn while it is open: animated, it is placed again on each
   frame while playing or seeking. The edited layer's
   selection handles are hidden while its box is open, so they cover no letter; a press
