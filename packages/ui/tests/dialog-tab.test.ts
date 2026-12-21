@@ -46,7 +46,7 @@ it('Tab that leaves a dialog from a text field before its buttons comes back to 
   const settle = () => new Promise((resolve) => setTimeout(resolve))
   // Safari, which tabs only between text fields, moves on to a field outside
   field!.focus()
-  let event = tab()
+  const event = tab()
   wrapTab(node, event)
   expect(event.defaultPrevented).toBe(false)
   outside.focus()
