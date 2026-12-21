@@ -15,6 +15,7 @@ import {
 import { PDFDocument, StandardFonts } from 'pdf-lib'
 import { appMounted, dropFile, editor, fallbackFileApis } from './helpers'
 import { openLanguageList } from './bar-menu-helpers'
+import { tabKey } from './helpers/keyboard'
 import {
   clickReachable,
   expectChromeRegion,
@@ -232,9 +233,9 @@ const RIBBON_EDITORS = {
           const more = frame.getByTestId('tab-more')
           if (await more.count()) {
             await picked.focus()
-            await page.keyboard.press('Tab')
+            await page.keyboard.press(tabKey(page))
             await expectFocusOnScreen(frame, more)
-            await page.keyboard.press('Shift+Tab')
+            await page.keyboard.press(tabKey(page, true))
             await expectFocusOnScreen(frame, picked)
           }
         },
@@ -281,7 +282,7 @@ async function walkRibbon(page: Page, frame: FrameLocator, ribbon: Ribbon) {
     if (!inPanel) break
     await expectFocusOnScreen(frame, focused)
     visited++
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(tabKey(page))
   }
   expect(visited, 'Tab must move through several band controls').toBeGreaterThan(1)
   await expectMobileShell(page, frame)

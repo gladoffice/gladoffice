@@ -23,6 +23,8 @@ export const codeTheme = EditorView.theme({
   '.cm-panels': {
     backgroundColor: 'var(--surface-subtle)',
     color: 'var(--text)',
+    // whole while the editor has the room: the text gives way, not the panel's last row
+    flexShrink: '0',
     maxHeight: '100%',
     overflowY: 'auto',
   },
