@@ -1658,7 +1658,8 @@ gladoffice-cli-native`) and the parity tests run against it on every push, so th
   the parity tests there, writes its notices and packs its platform package as the artifact
   `gladoffice-cli-<os>-<arch>`.
 - `release-web.yml`: `build` packs `gladoffice` with the six `optionalDependencies`;
-  `provenance` attests the six platform tarballs with the CLI's; `npm` verifies each
+  `cli-provenance` attests the six platform tarballs with the CLI's, apart from the web
+  build's `provenance`, so the web deploy never waits for a platform build; `npm` verifies each
   attestation and version, publishes the six platform packages first (each once per version,
   under the same channel), then `gladoffice`, so its optional dependencies resolve the moment
   it appears.

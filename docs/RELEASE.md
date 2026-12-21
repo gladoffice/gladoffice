@@ -462,8 +462,10 @@ Decision 2026-12-21: from `1.0.0-alpha.0.dev.2` on, the `gladoffice` npm package
   six platform packages at its own version, exactly, as `optionalDependencies` to an unpacked
   copy (`native-packages.mjs cli`; never to `packages/cli/package.json`) and packs that copy
   again, with the same files, as `gladoffice-cli.tgz`, kept as the artifact `gladoffice-cli`;
-  `provenance` attests it and the six platform tarballs with the web tarball and the manifest.
-- `npm` runs only after `deploy` succeeded, in the Environment `npm`, with `id-token: write`
+  `cli-provenance` attests it and the six platform tarballs, apart from `provenance` (the web
+  tarball and the manifest), so a platform package that fails to build holds back only `npm`,
+  never the web deploy.
+- `npm` runs only after `deploy` and `cli-provenance` succeeded, in the Environment `npm`, with `id-token: write`
   and nothing else that writes. npm checks only the repository, the workflow file's name and
   the environment, so a tag whose edited `release-web.yml` skipped `production` could
   otherwise publish unapproved: the Environment `npm` has its own required reviewer, and the

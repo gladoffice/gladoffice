@@ -33,7 +33,8 @@ const jobOf = (name, next) =>
 const PLATFORMS = JSON.parse(read('packages/cli/native/platforms.json'))
 const cliNative = read('.github/workflows/cli-native.yml')
 const build = jobOf('build', 'provenance')
-const provenance = jobOf('provenance', 'on-main')
+const provenance = jobOf('provenance', 'cli-provenance')
+const cliProvenance = jobOf('cli-provenance', 'on-main')
 const onMain = jobOf('on-main', 'deploy')
 const deploy = jobOf('deploy', 'publish')
 const publish = jobOf('publish', 'npm')
@@ -122,21 +123,32 @@ test("the web release carries the desktop release's pinned office converter, che
 
 test('the manifest and the tarball are attested by their digests, and the manifest goes on the release only once that build is live', () => {
   assert.equal(MANIFEST_NAME, 'gladoffice-web-manifest.txt')
+  // the web build's attestation waits for nothing of the CLI's: the web goes live first
+  assert.match(provenance, /needs: \[gate, build\]\s+if: startsWith\(github\.ref, 'refs\/tags\/'\)/)
+  assert.doesNotMatch(provenance, /gladoffice-cli/)
+  assert.match(provenance, /permissions:\s+attestations: write\s+id-token: write\s+steps:/)
   assert.match(
     provenance,
+    /uses: actions\/attest-build-provenance@[0-9a-f]{40} # v4\.\d+\.\d+\s+with:\s+subject-path: \|\s+gladoffice-web\.tar\.gz\s+gladoffice-web-manifest\.txt\n/,
+  )
+  // the seven npm tarballs in their own job, which only npm needs
+  assert.match(
+    cliProvenance,
     /needs: \[gate, build, cli-native\]\s+if: startsWith\(github\.ref, 'refs\/tags\/'\)/,
   )
-  assert.match(provenance, /permissions:\s+attestations: write\s+id-token: write\s+steps:/)
-  // the signing permission is in this job and the npm publish alone
-  assert.equal(workflow.match(/id-token: write/g).length, 2)
-  assert.doesNotMatch(build + onMain + deploy + publish, /id-token/)
+  assert.match(cliProvenance, /permissions:\s+attestations: write\s+id-token: write\s+steps:/)
   assert.match(
-    provenance,
-    /uses: actions\/attest-build-provenance@[0-9a-f]{40} # v4\.\d+\.\d+\s+with:\s+subject-path: \|\s+gladoffice-web\.tar\.gz\s+gladoffice-web-manifest\.txt\s+gladoffice-cli\.tgz\s+gladoffice-cli-\*\.tgz\n/,
+    cliProvenance,
+    /uses: actions\/attest-build-provenance@[0-9a-f]{40} # v4\.\d+\.\d+\s+with:\s+subject-path: \|\s+gladoffice-cli\.tgz\s+gladoffice-cli-\*\.tgz\n/,
   )
-  // the six platform packages, every artifact cli-native.yml keeps
-  assert.match(provenance, /pattern: gladoffice-cli-\*\s+merge-multiple: true/)
-  assert.ok(provenance.indexOf('download-artifact') < provenance.indexOf('attest-build-provenance'))
+  assert.match(cliProvenance, /pattern: gladoffice-cli-\*\s+merge-multiple: true/)
+  assert.ok(
+    cliProvenance.indexOf('download-artifact') < cliProvenance.indexOf('attest-build-provenance'),
+  )
+  // the signing permission is in the two attesting jobs and the npm publish alone
+  assert.equal(workflow.match(/id-token: write/g).length, 3)
+  assert.doesNotMatch(build + onMain + deploy + publish, /id-token/)
+  assert.doesNotMatch(cliProvenance, /gh release|contents: write|actions\/checkout/)
   // a refused or failed deploy, or a tag off main, never publishes a manifest of bytes that are
   // not live, nor replaces the manifest of the build that is (a rebuild of a deployed tag)
   assert.doesNotMatch(provenance, /gh release|contents: write/)
@@ -167,7 +179,10 @@ test('the manifest and the tarball are attested by their digests, and the manife
 })
 
 test('the npm job publishes the attested CLI package after the deploy, with an OIDC token and no stored one', () => {
-  assert.match(npm, /\n {2}npm:\s+needs: deploy\s+if: startsWith\(github\.ref, 'refs\/tags\/v'\)/)
+  assert.match(
+    npm,
+    /\n {2}npm:\s+needs: \[deploy, cli-provenance\]\s+if: startsWith\(github\.ref, 'refs\/tags\/v'\)/,
+  )
   // npm's trusted publisher names this environment; it has no reviewers of its own
   assert.match(
     npm,
