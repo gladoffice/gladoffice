@@ -21,5 +21,20 @@ export function wrapTab(dialog: HTMLElement, event: KeyboardEvent): void {
   else if (event.shiftKey ? active === first || active === dialog : active === last) {
     event.preventDefault()
     ;(event.shiftKey ? last : first).focus()
+  } else catchLeavingTab(dialog, event.shiftKey ? last : first)
+}
+
+/**
+ * Safari with its default settings tabs only between text fields, so Tab from the last text
+ * field leaves the frame though buttons come after it: the focus that leaves the dialog
+ * during this press comes back to the other end.
+ */
+function catchLeavingTab(dialog: HTMLElement, other: HTMLElement): void {
+  const onOut = (event: FocusEvent): void => {
+    const to = event.relatedTarget
+    if (to instanceof Node && dialog.contains(to)) return
+    setTimeout(() => other.focus())
   }
+  dialog.addEventListener('focusout', onOut, { once: true })
+  setTimeout(() => dialog.removeEventListener('focusout', onOut))
 }

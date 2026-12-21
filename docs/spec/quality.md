@@ -1660,7 +1660,9 @@ Native browser features over hand-written ones, from the Modern Web Guidance sca
   within its own document, so in an editor's frame (Docs, Sheets; Slides and Design run
   in one too, so the artboard's `Modal.svelte` and its choice dialog also do this) Tab at
   the first or last control wraps by hand (`wrapTab`, `@gladoffice/ui/dialog-tab`)
-  instead of leaving the frame. Without user activation Chromium closes a dialog on Escape with no
+  instead of leaving the frame. Safari with its default settings tabs only between text
+  fields, so Tab from the last one leaves the frame before the buttons: a focus that leaves
+  the dialog during a Tab comes back to its other end. Without user activation Chromium closes a dialog on Escape with no
   `cancel` event, so the shells also hear its `close` event. Moving an open modal dialog
   in the page takes it out of the top layer, so Docs' Paste Special, which is moved out of
   the ribbon after it opens, is made modal again where it lands. A list or palette open
@@ -1679,7 +1681,9 @@ closes the dialog`, `closing returns focus to the opener
 even when close() moves it back to the element focused before`
   (`apps/docs/tests/modal-dialog.test.ts`),
   `Tab wraps at the edges of a modal dialog in an editor frame instead of leaving the
-frame` (`packages/ui/tests/dialog-tab.test.ts`), `an artboard modal keeps Tab inside the
+frame`, `Tab that leaves a dialog from a text field before its buttons comes back to its
+other end` (`packages/ui/tests/dialog-tab.test.ts`; on macOS WebKit `Docs phone list and
+formatting dialogs keep every field and action reachable`), `an artboard modal keeps Tab inside the
 editor frame` (`e2e/web/artboard-modal-frame.spec.ts`), `Sheets dialogs are native modal dialogs:
 Escape (cancel) closes and focus returns to the opener`, `Escape in a search field that has
 text closes the dialog`, `a click on the Sheets backdrop cancels; one on the card or its padding does
