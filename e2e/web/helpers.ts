@@ -230,14 +230,24 @@ export async function fileMenuItem(page: Page, name: RegExp, submenu?: RegExp): 
 /**
  * Chooses the File menu row with `data-command="<command>"` once it is enabled. A row that
  * needs the document (Save As, Inspect document…) is disabled while the file still opens, and
- * a notice strip arriving meanwhile can close the menu, so the menu opens again until the row
- * takes the click.
+ * a notice strip arriving meanwhile can close the menu, so the menu opens again until the dialog
+ * the command opens (`opens`) shows. A click can time out after it landed; File is then under
+ * the dialog, so a retry looks for the dialog first.
  */
-export async function chooseFileCommand(frame: EditorRoot, command: string): Promise<void> {
+export async function chooseFileCommand(
+  frame: EditorRoot,
+  command: string,
+  opens: Locator,
+): Promise<void> {
   const trigger = frame.locator('.gladoffice-file-menu-trigger')
+  const row = frame.locator(`[data-command="${command}"]`)
   await expect(async () => {
-    if ((await trigger.getAttribute('aria-expanded')) !== 'true') await trigger.click()
-    await frame.locator(`[data-command="${command}"]`).click({ timeout: 3_000 })
+    if (await opens.isVisible()) return
+    if ((await trigger.getAttribute('aria-expanded')) !== 'true')
+      await trigger.click({ timeout: 10_000 })
+    await expect(row).toBeEnabled({ timeout: 3_000 })
+    await row.click({ timeout: 10_000 })
+    await expect(opens).toBeVisible({ timeout: 10_000 })
   }).toPass({ timeout: EDITOR_OPEN_MS })
 }
 

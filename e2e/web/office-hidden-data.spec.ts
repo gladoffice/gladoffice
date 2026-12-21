@@ -26,8 +26,7 @@ const activeTab = (page: Page) => page.locator('.tab[aria-selected="true"]')
 /** File › Inspect document…; the categories the dialog lists, once it has read the file */
 async function inspect(page: Page, kind: IslandKind): Promise<string[]> {
   // Docs shows its File menu while the body still opens, with the row disabled until then
-  await chooseFileCommand(await editor(page, kind), 'file.inspect-document')
-  await expect(dialog(page)).toBeVisible()
+  await chooseFileCommand(await editor(page, kind), 'file.inspect-document', dialog(page))
   await expect(dialog(page)).toHaveAttribute('aria-busy', 'false', { timeout: 60_000 })
   return dialog(page)
     .locator('.hidden-data-row')

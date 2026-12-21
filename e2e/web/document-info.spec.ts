@@ -92,8 +92,8 @@ test("Inspect document's Edit opens Document properties", async ({ page }) => {
   await openFile(page, fixture('docx'))
   // Inspect document… stays disabled while the document still opens
   const frame = await editor(page, 'docs')
-  await chooseFileCommand(frame, 'file.inspect-document')
   const inspect = page.locator('#hidden-data-dialog')
+  await chooseFileCommand(frame, 'file.inspect-document', inspect)
   await expect(inspect).toHaveAttribute('aria-busy', 'false', { timeout: 60_000 })
   await inspect.locator('[data-command="dialog.hidden-data.edit-properties"]').click()
   await expect(inspect).toBeHidden()
