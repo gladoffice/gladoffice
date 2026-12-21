@@ -68,6 +68,9 @@
 
   const loc = $derived(localized(meta, locale.current))
   const category = $derived(t(library.categoryLabel?.(meta.category) ?? meta.category))
+  // Label in name (WCAG 2.5.3; accessibility.md): the caption is the link's text, so the name
+  // says all of it in order, with commas where the caption has its dots
+  const name = $derived([loc.name, category, ...shown.map(badgeText)].join(', '))
   /** the language the card shows the template's text in (its own: '') */
   const lang = $derived(templateLang(meta, locale.current))
   let template = $state.raw<Template | null>(untrack(() => cachedTemplate(meta.id, lang)))
@@ -219,7 +222,7 @@
       focused = false
       if (!hovered) stopClip()
     }}
-    aria-label={loc.name}
+    aria-label={name}
     aria-haspopup="dialog"
     onclick={(e) => {
       if (!plainClick(e)) return

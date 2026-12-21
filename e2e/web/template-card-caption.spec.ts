@@ -63,7 +63,7 @@ test('template captions stay tight on Home and in the library in LTR and RTL', a
       const home = page.locator('.templates-section')
       const card = home.getByTestId('template-card').first()
       await expectTightCaption(card, direction)
-      const name = await card.getAttribute('aria-label')
+      const name = await card.locator('.card-name').textContent()
       await card.click()
       await expect(page.locator('.template-preview')).toBeVisible()
       await expect(page.locator('.template-preview')).toContainText(name!)

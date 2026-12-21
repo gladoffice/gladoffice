@@ -1906,7 +1906,9 @@ before showing labels` (`apps/web/tests/components/template-shelf.test.ts`),
     `a delayed template dictionary leaves Home usable and never flashes English`
     (`e2e/web/home-template-language.spec.ts`).
   - **Cards.** A card in the strip or the gallery is one link to the template's address
-    (`#/templates/<id>`), named after the template and marked as opening a dialog; it has no hover caption and no separate
+    (`#/templates/<id>`), named after the template and its caption ("<title>, <category>,
+    <pages>, <author>", accessibility.md › Label in name; decision 2026-12-21) and marked as
+    opening a dialog, whose name is the template's title; it has no hover caption and no separate
     preview button. A plain click on it, or Enter or Space on it, opens the template's preview
     (every page, its facts and **Use this template**); only Use this
     template opens the template as a new design, named "Untitled …" of the template's kind,

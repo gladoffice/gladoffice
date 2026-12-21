@@ -53,7 +53,7 @@ function renderCard(overrides: Partial<TemplateMeta> = {}, badges?: string[]) {
 describe('TemplateCard', () => {
   it('shows category, pages and author in a tight caption below a clean preview', async () => {
     const { onPreview } = renderCard({ author: 'Opus 4.8 xhigh', pageCount: 7 })
-    const card = screen.getByRole('link', { name: 'T' })
+    const card = screen.getByRole('link', { name: 'T, Poster, 7 pages, Opus 4.8 xhigh' })
     const caption = card.querySelector('[data-card-caption]')!
     expect([...caption.children].map((line) => line.textContent?.trim())).toEqual([
       'T',
@@ -67,6 +67,23 @@ describe('TemplateCard', () => {
     )
     await fireEvent.click(caption)
     expect(onPreview).toHaveBeenCalledWith(expect.objectContaining({ pageCount: 7 }))
+  })
+
+  // docs/spec/accessibility.md, Names, roles and states › Label in name (WCAG 2.5.3)
+  it("a card's accessible name contains its visible text in order, the title first", () => {
+    renderCard({ author: 'Opus 4.8 xhigh', pageCount: 7 })
+    let name = ''
+    const card = screen.getByRole('link', { name: (computed) => ((name = computed), true) })
+    const words = (text: string) =>
+      text
+        .toLocaleLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim()
+    const lines = [...card.querySelector('[data-card-caption]')!.children]
+    const shown = words(lines.map((line) => line.textContent).join(' '))
+    expect(shown).toBe('t poster 7 pages opus 4 8 xhigh')
+    expect(words(name)).toBe(shown)
+    expect(name).toBe('T, Poster, 7 pages, Opus 4.8 xhigh')
   })
 
   // docs/spec/template-semantics.md, Creation time: ordering only, never shown
@@ -325,7 +342,7 @@ describe('TemplateCard', () => {
 
   it('a card asks the host to preview the template when clicked', async () => {
     const { onPreview, library } = renderCard()
-    const card = screen.getByRole('link', { name: 'T' })
+    const card = screen.getByRole('link', { name: /^T, Poster/ })
     expect(card.getAttribute('aria-haspopup')).toBe('dialog')
     await fireEvent.click(card)
     expect(onPreview).toHaveBeenCalledWith(meta)
@@ -426,7 +443,9 @@ describe('TemplateCard of an entry another editor opens', () => {
       thumb: 'https://tmpl0.gladoffice.com/svg/thumbs/svg-ball.webp',
       artwork: 'https://tmpl0.gladoffice.com/svg/svg-ball.svg',
     })
-    const img = screen.getByRole('link', { name: 'T' }).querySelector('img[data-card-thumb]')
+    const img = screen
+      .getByRole('link', { name: /^T, Poster/ })
+      .querySelector('img[data-card-thumb]')
     expect(img?.getAttribute('src')).toBe('https://tmpl0.gladoffice.com/svg/thumbs/svg-ball.webp')
     expect(img?.getAttribute('loading')).toBe('lazy')
     expect(library.load).not.toHaveBeenCalled()

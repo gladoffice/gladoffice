@@ -740,7 +740,7 @@ test("a template card opens its preview at the template's address, and Back clos
   // one control: no caption, no preview button of its own
   await expect(card.getByRole('button')).toHaveCount(0)
   await expect(card).not.toContainText('Click to edit')
-  const name = (await card.getAttribute('aria-label'))!
+  const name = (await card.locator('.card-name').textContent())!
   await expect(
     page.locator('.templates-section').getByRole('link', { name }).first(),
   ).toHaveAttribute('aria-haspopup', 'dialog')
@@ -770,7 +770,7 @@ test('a card pressed while its thumbnail arrives still opens its preview', async
   const card = page.locator('.templates-section').getByTestId('template-card').first()
   await expect(card).toBeVisible({ timeout: 15_000 })
   await card.scrollIntoViewIfNeeded()
-  const name = (await card.getAttribute('aria-label'))!
+  const name = (await card.locator('.card-name').textContent())!
   const box = (await card.locator('[data-card-frame]').boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
@@ -794,7 +794,7 @@ test("a gallery card's preview returns to the gallery on Back", async ({ page })
     timeout: 60_000,
   })
   const card = gallery.getByTestId('template-card').first()
-  const name = (await card.getAttribute('aria-label'))!
+  const name = (await card.locator('.card-name').textContent())!
   await card.click()
   const preview = gallery.getByRole('dialog', { name })
   await expect(preview).toBeVisible()

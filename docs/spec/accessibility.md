@@ -100,7 +100,11 @@ content` (`apps/web/tests/skip-link.test.ts`).
   space between the title and the composer in the link's text (axe, in Lighthouse, joins text
   nodes as they are, so "WoO 59Beethoven" would be one word the name lacks); an
   editor's library button with its label ("Library: Open a piece from the music library",
-  `LibraryButton`, whose tooltip stays the longer text). A number a control shows is a value, and the
+  `LibraryButton`, whose tooltip stays the longer text). A template card on Home and in the
+  gallery says its whole caption, title first, then the category, page and author line, with
+  commas where the caption has its dots ("Spring Sale, Poster, 3 pages, Opus 4.8 xhigh";
+  decision 2026-12-21): the caption is the link's text, and axe (in Lighthouse) and speech
+  input read it all; its live render is `inert` and not part of it. A number a control shows is a value, and the
   name says what it is before it: the zoom percentage "100%" is "Zoom level 100%", a bar,
   voice or scene number "Bar 3" (WCAG's Understanding: the visible text need only be in the
   name; owner, 2026-11-23). Buttons whose letters are a picture (Bold's B, Font color's A) are symbolic text, not
@@ -109,7 +113,9 @@ content` (`apps/web/tests/skip-link.test.ts`).
   `e2e/web/label-in-name-helpers.ts`, which the release scan shares): `Home: each control's
 accessible name starts with its visible text`, `<card>: each control's accessible name starts
 with its visible text` (the top bar and the editor's first-open chrome for every card in
-  `homeCardRegistry`). The Home component test `Home create card names start with the title
+  `homeCardRegistry`). The component test `a card's accessible name contains its visible text
+in order, the title first` (`packages/artboard/src/gallery/TemplateCard.test.ts`) covers the
+  template card. The Home component test `Home create card names start with the title
 and use Chinese and Japanese punctuation` covers the localized names.
 - Interactive controls do not nest: a tab holds no focusable button (its close icon is a
   pointer shortcut beside Delete and the tab menu, `aria-hidden`); a slide or page thumbnail's
@@ -186,7 +192,7 @@ Lighthouse judges Home with two axe rules the release scan leaves out: target si
 and the format bubbles keep their look with `min-block-size: 24px`. A template card's live
 preview is a picture of the template, not text of the interface: it is `inert`, so neither
 the keyboard, a screen reader nor axe treats its text as the card's (the card's name is its
-`aria-label`), and a template's own colours never fail Home's contrast. Acceptance
+`aria-label`: its caption, Names, roles and states › Label in name), and a template's own colours never fail Home's contrast. Acceptance
 (`e2e/web/home-layout.spec.ts`, `SLOW` in `e2e/web/ci-specs.ts`; Lighthouse's desktop and
 mobile viewports): `Home targets are
 at least 24 px and its text keeps its contrast, <desktop|mobile>, <light|dark>`.
