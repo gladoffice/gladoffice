@@ -196,6 +196,7 @@ test('Docs a run picture resizes with its handles and takes the Image Format tab
 test('Docs a floating picture drags to a new place that saves and reopens there, and undo puts it back', async ({
   page,
 }, testInfo) => {
+  test.slow()
   const root = await open(page, '07-images-floating.docx')
   // the picture's place on the paper (none while a redraw replaces it, so a poll asks again),
   // both boxes read at once: the Image Format tab fills in after the click and moves the

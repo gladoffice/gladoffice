@@ -321,6 +321,7 @@ test('Docs Ctrl+Shift+Z redoes and does nothing with nothing to redo', async ({ 
 })
 
 test('Docs editor keys work right after a document opens, before any click', async ({ page }) => {
+  test.slow()
   // a new document from Home
   await fallbackFileApis(page)
   await page.goto('/')

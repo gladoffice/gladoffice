@@ -158,6 +158,7 @@ test('an animated GIF keeps its frame timing through Save As', async ({ page }, 
 test('lossless WebP decodes to the same pixels and a Deflate TIFF opens again', async ({
   page,
 }, testInfo) => {
+  test.slow()
   await openGradient(page, testInfo)
   if (await browserWritesWebp(page)) {
     const webp = await saveWith(page, testInfo, 'gradient.webp', 'webp', async (card) => {

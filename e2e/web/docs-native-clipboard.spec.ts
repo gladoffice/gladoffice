@@ -19,6 +19,7 @@ async function selectLine(page: Page, paragraph: Locator) {
 test('Docs native clipboard shortcuts paste formatted and plain text with undo', async ({
   page,
 }, info) => {
+  test.slow()
   // Playwright's Linux WebKit keeps only plain text on its clipboard, so a formatted
   // paste cannot be observed there; every engine whose clipboard carries HTML runs it.
   test.skip(

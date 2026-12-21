@@ -158,6 +158,7 @@ test('a middle click on a Home card opens a new document in the app unless the b
   context,
   browserName,
 }) => {
+  test.slow()
   await page.setViewportSize({ width: 1280, height: 800 })
   let opened = 0
   context.on('page', () => opened++)

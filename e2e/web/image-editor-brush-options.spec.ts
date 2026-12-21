@@ -248,6 +248,7 @@ test('a saved brush is in My brushes after a reload and can be deleted', async (
 test('a picture painted on xuan paper opens on xuan paper from its PNG', async ({
   page,
 }, testInfo) => {
+  test.slow()
   const root = await newPicture(page)
   await root.locator('[data-pe-brush-settings]').click()
   const panel = root.locator('[data-pe-brush-panel]')

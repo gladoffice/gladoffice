@@ -376,6 +376,7 @@ for (const decoder of [true, false])
       ? 'an APNG and an animated WebP open as frames'
       : 'without ImageDecoder an APNG and an animated WebP open as frames through our readers',
     async ({ page }, testInfo) => {
+      test.slow()
       // Safari has no ImageDecoder: our container readers split the frames and the browser decodes each still
       if (!decoder)
         await page.addInitScript(

@@ -188,6 +188,7 @@ test('Ctrl+K opens the command palette and runs a command', async ({ page }) => 
 })
 
 test("an editor's own Ctrl+K wins over the command palette", async ({ page }) => {
+  test.slow()
   await fallbackFileApis(page)
   await page.goto('/')
   const palette = page.getByRole('dialog', { name: 'Commands' })

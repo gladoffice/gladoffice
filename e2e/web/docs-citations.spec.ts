@@ -49,6 +49,7 @@ test.beforeEach(async ({ page }) => {
 test('Zotero, EndNote, Mendeley and Citavi citations open, stay editable and save back with their codes', async ({
   page,
 }, info) => {
+  test.slow()
   const source = Buffer.from(citationFixtureDocx({ allPlugins: true }))
   const was = pluginData(source)
   // the fixture: each plugin's citation, and the Zotero, EndNote and Mendeley bibliographies

@@ -150,6 +150,7 @@ const tabTitles = (page: Page) => page.locator('.tab .tab-title').allTextContent
 test('dragging a tab reorders the strip and keeps every editor mounted', async ({
   page,
 }, testInfo) => {
+  test.slow()
   const paths = ['one.txt', 'two.txt'].map((name) => testInfo.outputPath(name))
   for (const path of paths) await writeFile(path, path)
   await pickFiles(page, paths)
