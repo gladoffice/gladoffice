@@ -172,11 +172,11 @@ test('a recalculation keeps the caret and the help of a formula edited in the fo
     const ended = formula.onCalculationEnd()
     formula.executeCalculation()
     await ended
-    // the help popups follow their editor's selection 50 ms late
-    await new Promise((done) => setTimeout(done, 200))
   })
-  await expect(help).toHaveCount(1)
+  // keys typed after it still land at the caret, inside the brackets, so the formula bar's
+  // help stays the only one (a refreshed cell editor took the focus and showed its own)
   await page.keyboard.type('+3')
+  await expect(help).toHaveCount(1)
   await page.keyboard.press('Enter')
   await expect
     .poll(() =>
