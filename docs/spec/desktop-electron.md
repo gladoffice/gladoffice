@@ -1140,7 +1140,8 @@ Beta looks at downloading the models on demand instead of shipping them.
   (`bun run --filter @gladoffice/desktop test:electron`) and first in the desktop's `test`.
 - **E2E (Playwright's `_electron`), Linux only** (owner decision, 2026-12-10). A project
   `electron` in `e2e/desktop/` launches the packaged app with a temporary `userData` folder,
-  headless under Xvfb, on Linux CI. The desktop is Chromium, so the web Chromium E2E already
+  headless under Xvfb with the Openbox window manager (without one, X11 never maximises a
+  window, so the window buttons cannot be tested), on Linux CI. The desktop is Chromium, so the web Chromium E2E already
   covers the UI and every editor; this project adds only the desktop-specific specs and
   repeats no editor spec: file read and write, grants, atomic save, system dialogs, a real
   file drop, updates and the first-run question, native compute (GPU included), the close

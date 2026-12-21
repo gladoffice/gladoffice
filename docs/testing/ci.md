@@ -297,7 +297,8 @@ below). A failed run opens or comments on the issue "Desktop suite failing" (lab
   build-only check until Beta; ONNX Runtime publishes no Intel macOS build). `release-assets.mjs` collects the Linux and Windows assets
   and refuses a feed naming anything else. Then the development build
   (`electron:build`, `electron:addon`) runs the `electron` E2E project on Linux under Xvfb
-  (`GLADOFFICE_E2E_DISPLAY` set to Xvfb's display), and on Windows and macOS the smoke and
+  (`GLADOFFICE_E2E_DISPLAY` set to Xvfb's display; Openbox runs in it, since a bare X server
+  maximises no window), and on Windows and macOS the smoke and
   OS checks (`probe.spec.ts` today: start, isolation and the module worker, codecs, the drop
   path, the window buttons, fonts and GPU; the OS-integration specs join it as they are
   written); on Windows the NSIS installer is installed silently and uninstalled. A packaged

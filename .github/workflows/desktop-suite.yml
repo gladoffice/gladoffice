@@ -59,8 +59,8 @@ jobs:
   # .deb and AppImage, Windows NSIS and the Store's MSIX, macOS .dmg and .zip for Apple
   # silicon (a check build: unsigned, released in Beta; ONNX Runtime publishes no Intel macOS
   # build, so Intel Macs wait for Beta's macOS decision). Then the desktop's tests
-  # (docs/spec/desktop-electron.md, Tests): the `electron` E2E project on Linux under Xvfb,
-  # a smoke with the OS checks on Windows and macOS, and the installer's install and
+  # (docs/spec/desktop-electron.md, Tests): the `electron` E2E project on Linux under Xvfb
+  # with Openbox, a smoke with the OS checks on Windows and macOS, and the installer's install and
   # uninstall on Windows.
   desktop:
     needs: plan
@@ -153,9 +153,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get install -y xvfb
-          xvfb-run -a -s '-screen 0 1440x900x24' bash -c \
-            'GLADOFFICE_E2E_DISPLAY="$DISPLAY" bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron'
+          sudo apt-get install -y xvfb openbox x11-utils
+          # a bare X server has no window manager to maximise a window, so the app's Maximize
+          # would change nothing (probe.spec.ts, the window buttons): Openbox, ready once it
+          # names itself on the root window
+          xvfb-run -a -s '-screen 0 1440x900x24' bash -c '
+            set -euo pipefail
+            openbox &
+            for _ in $(seq 100); do
+              [[ $(xprop -root _NET_SUPPORTING_WM_CHECK) == *"window id"* ]] && break
+              sleep 0.1
+            done
+            [[ $(xprop -root _NET_SUPPORTING_WM_CHECK) == *"window id"* ]]
+            GLADOFFICE_E2E_DISPLAY="$DISPLAY" bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron'
       # start, the page's isolation and worker, codecs, the drop path, the window buttons and
       # the system's fonts and GPU on this system (Tests, Test matrix by system)
       - name: Desktop smoke and OS checks

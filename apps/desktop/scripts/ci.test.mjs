@@ -125,6 +125,10 @@ test('desktop CI runs the electron E2E project on Linux under Xvfb and the smoke
   const e2e = step('Desktop E2E')
   assert.match(e2e, /if: runner\.os == 'Linux'/)
   assert.match(e2e, /xvfb-run -a /)
+  // a window manager, or Maximize does nothing under Xvfb; the specs start once it is up
+  assert.match(e2e, /apt-get install -y xvfb openbox x11-utils/)
+  assert.ok(e2e.indexOf('openbox &') < e2e.indexOf('_NET_SUPPORTING_WM_CHECK'))
+  assert.ok(e2e.lastIndexOf('_NET_SUPPORTING_WM_CHECK') < e2e.indexOf('bunx playwright'))
   // electron.ts uses the display only when told to, so a run never opens a window elsewhere
   assert.match(e2e, /GLADOFFICE_E2E_DISPLAY="\$DISPLAY"/)
   assert.match(
