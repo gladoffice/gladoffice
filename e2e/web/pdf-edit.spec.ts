@@ -121,14 +121,18 @@ test('pdf selection replaces a word without substituting its font', async ({ pag
     throw new Error('Fixture word not found')
   })
   await run.dblclick({ position: word })
-  await expect.poll(() => run.evaluate(() => getSelection()!.toString())).toBe('complete')
+  // Chromium on Windows double-click also selects the space after the word, as Windows text
+  // fields do; the replacement then brings its own
+  const selected = () => run.evaluate(() => getSelection()!.toString())
+  await expect.poll(async () => (await selected()).trimEnd()).toBe('complete')
+  const replacement = (await selected()).endsWith(' ') ? 'whole ' : 'whole'
   const selectionBackground = await run.evaluate(
     (el) =>
       getComputedStyle(el.querySelector('[data-pdf-editor-token]') ?? el, '::selection')
         .backgroundColor,
   )
   expect(selectionBackground).not.toMatch(/^(rgba\(0, 0, 0, 0\)|transparent)$/)
-  await page.keyboard.type('whole', { delay: 30 })
+  await page.keyboard.type(replacement, { delay: 30 })
   await page.keyboard.press('Escape')
   const saved = await saveAndReopenPdf(page, info, 'replaced-word.pdf')
   // Use the portable independent reader in place of the original Poppler CLI.
