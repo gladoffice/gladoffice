@@ -53,8 +53,17 @@ describe('Sheets mount binding', () => {
     failed.register(load)
     const asked = failed.surface.inspect({})
     failed.opened(false)
-    expect(await asked).toMatchObject({ ok: false, code: 'stale' })
-    expect(await failed.surface.inspect({})).toMatchObject({ ok: false, code: 'stale' })
+    const refused = { ok: false, code: 'stale', message: 'The workbook is not open' }
+    expect(await asked).toEqual(refused)
+    expect(await failed.surface.inspect({})).toEqual(refused)
+    vi.useFakeTimers()
+    try {
+      const slow = createSheetsAgentBinding('tab').surface.inspect({})
+      await vi.advanceTimersByTimeAsync(20_000)
+      expect(await slow).toEqual({ ...refused, message: 'The workbook is still opening' })
+    } finally {
+      vi.useRealTimers()
+    }
     const closed = createSheetsAgentBinding('tab')
     const waiting = closed.surface.inspect({})
     closed.dispose()

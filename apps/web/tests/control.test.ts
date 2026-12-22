@@ -945,6 +945,28 @@ describe('workspace control', () => {
     expect(b.execute).not.toHaveBeenCalled()
   })
 
+  it('a call canceled while its run begins edits nothing, and the run serves the next call', async () => {
+    const { host, surfaces } = setup()
+    const bridge = createWorkspaceControl(host, { caller: 'bridge' })
+    const b = surfaces.get('b')!
+    const beginRun = vi.mocked(b.beginRun).getMockImplementation()!
+    let begin!: () => void
+    vi.mocked(b.beginRun).mockImplementationOnce(
+      (request) => new Promise((done) => (begin = () => done(beginRun(request)))),
+    )
+    const abort = new AbortController()
+    const call = { tabId: 'b', tool: 'append', input: {} }
+    const pending = bridge.call('tab_execute', call, { signal: abort.signal })
+    await vi.waitFor(() => expect(b.beginRun).toHaveBeenCalledTimes(1))
+    abort.abort()
+    begin()
+    expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+    expect(b.execute).not.toHaveBeenCalled()
+    value(await bridge.call('tab_execute', call))
+    expect(b.beginRun).toHaveBeenCalledTimes(1)
+    expect(b.execute).toHaveBeenCalledTimes(1)
+  })
+
   it("control runs another tab's tools inside one run and ends it with the caller", async () => {
     const { host, surfaces } = setup()
     const dock = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })

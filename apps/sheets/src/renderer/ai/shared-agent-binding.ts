@@ -41,14 +41,18 @@ export function createSheetsAgentBinding(
   let loading: Promise<HostedAgentSurface<FrozenSelection> | null> | null = null
   let navigator: ((href: string) => void) | null = null
   let disposed = false
-  const unavailable = <T>(): Reply<T> => ({
-    ok: false,
-    code: disposed ? 'disposed' : 'stale',
-    message: disposed ? 'The workbook editor is closed' : 'The workbook is not open',
-  })
   /** null while the first open runs: the grid then holds a placeholder, never the file's cells */
   let open: boolean | null = null
   const opening = openingWait()
+  const unavailable = <T>(): Reply<T> => ({
+    ok: false,
+    code: disposed ? 'disposed' : 'stale',
+    message: disposed
+      ? 'The workbook editor is closed'
+      : open === null
+        ? 'The workbook is still opening'
+        : 'The workbook is not open',
+  })
   const getController = (): Promise<HostedAgentSurface<FrozenSelection> | null> => {
     if (disposed || !loader) return Promise.resolve(null)
     if (controller) return Promise.resolve(controller)

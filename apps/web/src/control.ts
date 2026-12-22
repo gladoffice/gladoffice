@@ -789,6 +789,8 @@ export function createWorkspaceControl(
         held.set(target.id, run)
         last.set(target.id, run)
       }
+      // beginRun may have waited for the file to open: a call canceled meanwhile edits nothing
+      if (signal?.aborted) throw new ControlError('stale', 'The request was canceled.')
       // assessed inside the run, so a selection run's own catalog decides
       if (!bridge && surface.assess) {
         const assessed = await surface.assess({ runId: run.runId, call })
