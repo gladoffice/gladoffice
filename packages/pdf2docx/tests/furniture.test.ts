@@ -161,7 +161,7 @@ describe('detectFurniture: hf re-emission (P17)', () => {
     const pages = [0, 1, 2, 3].map((i) => pageOf(i, footer(String(i + 5)), body(`B ${i}`)))
     const { hf, droppedLines } = detectFurniture(pages)
     expect(hf).toHaveLength(0)
-    expect(droppedLines).toBe(0) // no footer carries them, so they stay in the body
+    expect(droppedLines).toBe(4) // still dropped from the body
   })
 
   it('flags a header that skips the first page (cover) for titlePg handling', () => {
@@ -243,11 +243,23 @@ describe('detectFurniture: lines without a header or footer seat', () => {
     }
   })
 
-  it('a sporadic page number with no hf seat stays in the body', () => {
-    // pageno on 2 of 8 pages: over PAGENO_MIN_PAGES, under repeatMin → never emitted
+  it('cell-data: a sporadic page number with no hf seat stays in the cells', () => {
+    // pageno on 2 of 8 pages: over PAGENO_MIN_PAGES, under repeatMin → never
+    // emitted; default drops it, cell-data keeps it
     const eight = [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
       pageOf(i, body(`Body text ${'q'.repeat(i)}`), ...(i < 2 ? [footer(`- ${i + 1} -`)] : [])),
     )
-    expect(detectFurniture(eight).droppedLines).toBe(0)
+    expect(detectFurniture(eight).droppedLines).toBe(2)
+    expect(detectFurniture(eight, { keepUnemitted: true }).droppedLines).toBe(0)
+  })
+
+  it('only numbers that count with the pages are page numbers without a seat', () => {
+    const dropped = (...numbers: string[]) =>
+      detectFurniture(numbers.map((n, i) => pageOf(i, footer(n), body(`Body ${'q'.repeat(i)}`))))
+        .droppedLines
+    expect(dropped('i', 'ii', 'iii', 'iv', '1', '2', '3')).toBe(7)
+    expect(dropped('Page 7 of 20', 'Page 8 of 20', 'Page 9 of 20')).toBe(3)
+    expect(dropped('2024', '2024')).toBe(0)
+    expect(dropped('250', '1200', '40')).toBe(0)
   })
 })

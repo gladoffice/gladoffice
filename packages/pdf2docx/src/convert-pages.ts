@@ -322,10 +322,13 @@ export function analyzeExtractedPages(
       chars: p.chars,
       skip: p.scanned || p.degraded || opts.absoluteLayout === true,
     })),
+    // cell-data: page numbers with no header/footer seat stay too —
+    // deleting data breaks the xlsx promise
+    { keepUnemitted: opts.cellData === true },
   )
   if (furniture.droppedLines > 0) {
     warnings.push(
-      `headers/footers: ${furniture.droppedLines} repeated line(s) moved from the pages to the header or footer`,
+      `headers/footers: ${furniture.droppedLines} repeated line(s) and page number(s) taken out of the page text`,
     )
   }
 
