@@ -11,10 +11,15 @@
 # Cloudflare (docs/deploy-cloudflare.md, steps 6 and 8) and checks the live sites against the
 # manifest; `publish` then attaches the manifest and the build's third-party notices to the
 # release, so only a live build has them; `npm` publishes the CLI package (`gladoffice`) that
-# `build` packed, with npm trusted publishing (decision 2026-12-21), after its six platform
+# `build` packed, with npm trusted publishing (decision 2026-12-21), after its platform
 # packages (`@gladoffice/cli-<os>-<arch>`, the native addon), which `cli-native` built and
-# packed on their own runners (cli-native.yml); `cli-provenance` attests those seven tarballs
+# packed on their own runners (cli-native.yml); `cli-provenance` attests those tarballs
 # and only `npm` waits for it, so the web deploy never waits for a platform build.
+# macOS holds up nothing (decision 2026-12-22): no job waits for `cli-native-macos` and
+# `cli-provenance-macos`. `npm` looks once whether both macOS packages are there and attested;
+# if not, it publishes the `gladoffice` that names only the Linux and Windows packages, and that
+# version runs on WASM on macOS for good. `gladoffice` never names a package that is not on npm:
+# npm 11's `npm ci` refuses a lockfile written while one is missing.
 # The Cloudflare token exists only in `deploy`, in one step.
 # A run by hand without a tag builds and keeps the artifact and attests and deploys nothing.
 # The web app goes live first and waits for no desktop work (owner's release order,
@@ -53,6 +58,17 @@ jobs:
     uses: ./.github/workflows/cli-native.yml
     permissions:
       contents: read
+    with:
+      platforms: linux-x64,linux-arm64,win32-x64,win32-arm64
+  # only cli-provenance-macos waits for it
+  cli-native-macos:
+    needs: gate
+    if: ${{ !failure() && !cancelled() }}
+    uses: ./.github/workflows/cli-native.yml
+    permissions:
+      contents: read
+    with:
+      platforms: darwin-x64,darwin-arm64
   build:
     needs: gate
     # a dispatch without a tag skips the gate and builds a check build
@@ -85,9 +101,10 @@ jobs:
       # the npm package, packed once here (prepack builds it) and published as these bytes by
       # `npm`; before the site build, so a CLI that does not build fails early. Packed outside
       # the checkout: an untracked file would make the sites' build records unclean, which
-      # check-deploy refuses (tools/build-source.mjs). The six platform packages become exact
+      # check-deploy refuses (tools/build-source.mjs). The platform packages become exact
       # optional dependencies in an unpacked copy, packed again with the same files: never in
-      # packages/cli/package.json (docs/spec/native-compute.md, The packages)
+      # packages/cli/package.json (docs/spec/native-compute.md, The packages). Twice: with all
+      # six, and without macOS's for a release that has none; nothing else may differ
       - name: CLI package
         shell: bash
         run: |
@@ -95,17 +112,27 @@ jobs:
           mkdir -p "$RUNNER_TEMP/cli/packed" "$RUNNER_TEMP/cli/staged"
           (cd packages/cli && npm pack --pack-destination "$RUNNER_TEMP/cli/packed")
           tar -xzf "$RUNNER_TEMP"/cli/packed/gladoffice-*.tgz -C "$RUNNER_TEMP/cli"
-          node packages/cli/scripts/native-packages.mjs cli "$RUNNER_TEMP/cli/package"
-          npm pack "$RUNNER_TEMP/cli/package" --pack-destination "$RUNNER_TEMP/cli/staged" --ignore-scripts
-          mv "$RUNNER_TEMP"/cli/staged/gladoffice-*.tgz "$RUNNER_TEMP/gladoffice-cli.tgz"
-          diff <(tar -tzf "$RUNNER_TEMP"/cli/packed/gladoffice-*.tgz | sort) <(tar -tzf "$RUNNER_TEMP/gladoffice-cli.tgz" | sort)
-          ls -l "$RUNNER_TEMP/gladoffice-cli.tgz"
+          stage() {
+            node packages/cli/scripts/native-packages.mjs cli "$RUNNER_TEMP/cli/package" "${@:2}"
+            npm pack "$RUNNER_TEMP/cli/package" --pack-destination "$RUNNER_TEMP/cli/staged" --ignore-scripts
+            mv "$RUNNER_TEMP"/cli/staged/gladoffice-*.tgz "$RUNNER_TEMP/$1.tgz"
+            diff <(tar -tzf "$RUNNER_TEMP"/cli/packed/gladoffice-*.tgz | sort) <(tar -tzf "$RUNNER_TEMP/$1.tgz" | sort)
+            mkdir -p "$RUNNER_TEMP/cli/check/$1"
+            tar -xzf "$RUNNER_TEMP/$1.tgz" -C "$RUNNER_TEMP/cli/check/$1"
+            (cd "$RUNNER_TEMP/cli/check/$1/package" && npm pkg delete optionalDependencies)
+            ls -l "$RUNNER_TEMP/$1.tgz"
+          }
+          stage gladoffice-cli
+          stage gladoffice-no-macos linux-x64,linux-arm64,win32-x64,win32-arm64
+          diff -r "$RUNNER_TEMP/cli/check/gladoffice-cli" "$RUNNER_TEMP/cli/check/gladoffice-no-macos"
           git status --porcelain --untracked-files=normal | { ! grep .; }
       - name: Keep the CLI package
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: gladoffice-cli
-          path: ${{ runner.temp }}/gladoffice-cli.tgz
+          path: |
+            ${{ runner.temp }}/gladoffice-cli.tgz
+            ${{ runner.temp }}/gladoffice-no-macos.tgz
           compression-level: 0
           retention-days: 90
           if-no-files-found: error
@@ -173,7 +200,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    # with cli-provenance the only jobs that write attestations; they build and publish nothing
+    # with the two cli-provenance jobs the only ones that write attestations; they build and
+    # publish nothing
     permissions:
       attestations: write
       id-token: write
@@ -188,8 +216,8 @@ jobs:
           subject-path: |
             gladoffice-web.tar.gz
             gladoffice-web-manifest.txt
-  # the seven npm tarballs, apart from the web build's: only `npm` waits for them, so a platform
-  # package that fails to build never holds the web deploy back (the web goes live first)
+  # the npm tarballs but macOS's, apart from the web build's: only `npm` waits for them, so a
+  # platform package that fails to build never holds the web deploy back (the web goes live first)
   cli-provenance:
     needs: [gate, build, cli-native]
     if: startsWith(github.ref, 'refs/tags/')
@@ -206,14 +234,34 @@ jobs:
       - name: The CLI's platform packages
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          pattern: gladoffice-cli-*
+          pattern: gladoffice-cli-{linux,win32}-*
           merge-multiple: true
       - name: Attest the CLI packages
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             gladoffice-cli.tgz
+            gladoffice-no-macos.tgz
             gladoffice-cli-*.tgz
+  # both macOS packages or none; nothing waits for it
+  cli-provenance-macos:
+    needs: [gate, cli-native-macos]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      attestations: write
+      id-token: write
+    steps:
+      - name: The macOS packages
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: gladoffice-cli-darwin-*
+          merge-multiple: true
+      - name: Attest the macOS packages
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: gladoffice-cli-darwin-*.tgz
   # a tag off main may build and release, but it is never deployed; failing here, before the
   # approval, keeps the owner from being asked about it
   on-main:
@@ -466,8 +514,9 @@ jobs:
   # A version is published once, under its channel (`alpha`, `beta`; `stable` for a plain
   # release); `latest` (what `npx gladoffice` installs) moves to it only when it is newer by
   # semver than npm's `latest`, so neither an out-of-order publish nor a rerun moves it back.
-  # The six platform packages go first, under the same rules, so `gladoffice`'s optional
-  # dependencies resolve the moment it appears; all seven are checked before the first publish.
+  # The platform packages go first, under the same rules, so `gladoffice`'s optional dependencies
+  # resolve the moment it appears; all are checked before the first publish. Without both macOS
+  # packages, the other four and the `gladoffice` that names only those.
   npm:
     needs: [deploy, cli-provenance]
     if: startsWith(github.ref, 'refs/tags/v')
@@ -490,17 +539,36 @@ jobs:
         with:
           pattern: gladoffice-cli-*
           merge-multiple: true
+      # a macOS package that is not there or not attested yet leaves macOS out; an attestation
+      # that exists must verify, macOS's too
       - name: Verify the attestation of the CLI packages
+        id: verify
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          for file in gladoffice-cli-*.tgz gladoffice-cli.tgz; do
+          macos=true
+          for key in darwin-x64 darwin-arm64; do
+            file=gladoffice-cli-$key.tgz
+            attested=0
+            if [ -f "$file" ]; then
+              attested=$(gh api "repos/$GITHUB_REPOSITORY/attestations/sha256:$(sha256sum "$file" | cut -d' ' -f1)" \
+                --jq '.attestations | length' 2> lookup.txt) \
+                || { grep -q 'HTTP 404' lookup.txt || { cat lookup.txt; exit 1; }; attested=0; }
+            fi
+            if [ "$attested" = 0 ]; then
+              echo "$file: not built or not attested"
+              macos=false
+              rm -f "$file"
+            fi
+          done
+          for file in gladoffice-cli-*.tgz gladoffice-cli.tgz gladoffice-no-macos.tgz; do
             gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
               --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-web.yml" \
               --source-ref "$GITHUB_REF" --source-digest "$GITHUB_SHA"
           done
+          echo "macos=$macos" >> "$GITHUB_OUTPUT"
       - name: Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -511,15 +579,22 @@ jobs:
         run: npm install -g npm@11.21.3
       - name: Publish to npm
         shell: bash
+        env:
+          MACOS: ${{ steps.verify.outputs.macos }}
         run: |
           set -euo pipefail
           # the platform packages first, in platforms.json's order, then gladoffice
           platforms="linux-x64 linux-arm64 darwin-x64 darwin-arm64 win32-x64 win32-arm64"
+          cli=gladoffice-cli.tgz
+          if [ "$MACOS" != true ]; then
+            platforms="linux-x64 linux-arm64 win32-x64 win32-arm64"
+            cli=gladoffice-no-macos.tgz
+          fi
           tarballs=""
           for key in $platforms; do tarballs+="gladoffice-cli-$key.tgz "; done
-          tarballs+="gladoffice-cli.tgz"
-          # nothing is published unless all seven are the tag's version, each platform package
-          # has its name and gladoffice names exactly these six at that version; prints the
+          tarballs+="$cli"
+          # nothing is published unless all are the tag's version, each platform package
+          # has its name and gladoffice names exactly these at that version; prints the
           # version, then the names in the tarballs' order
           check='
             const files = process.env.TARBALLS.split(" ")
@@ -531,7 +606,7 @@ jobs:
             const cli = all.at(-1)
             const listed = (entries) => entries.map(([n, v]) => `${n}@${v}`).sort().join(" ")
             if (listed(Object.entries(cli.optionalDependencies ?? {})) !== listed(keys.map((key) => [`@gladoffice/cli-${key}`, cli.version])))
-              fail(`the optionalDependencies of gladoffice are not the six platform packages at ${cli.version}`)
+              fail(`the optionalDependencies of gladoffice are not the ${keys.length} platform packages at ${cli.version}`)
             console.log([cli.version, ...all.map((p) => p.name)].join("\n"))'
           checked=$(for file in $tarballs; do tar -xzOf "$file" package/package.json; printf '\x1e'; done \
             | TARBALLS="$tarballs" PLATFORMS="$platforms" node -e "$check") \
@@ -555,10 +630,17 @@ jobs:
             for (let i = 0; !r && i < Math.min(a[1].length, b[1].length); i++) r = part(a[1][i], b[1][i])
             if (!r) r = a[1].length - b[1].length
             process.exit(r > 0 ? 0 : 1)'
+          on_npm() { [ "$(npm view "$1@$version" version 2>/dev/null || true)" = "$version" ]; }
+          published=false
+          if on_npm gladoffice; then published=true; fi
           for i in "${!files[@]}"; do
             file=${files[$i]} name=${names[$i]}
-            if [ "$(npm view "$name@$version" version 2>/dev/null || true)" = "$version" ]; then
+            if on_npm "$name"; then
               echo "$name@$version is already on npm: not published again"
+            elif [ "$published" = true ] && [[ "$name" == @gladoffice/cli-darwin-* ]]; then
+              # the gladoffice on npm does not name it (a rerun after a release without macOS)
+              MACOS=false
+              continue
             else
               npm publish "$file" --tag "${channel:-stable}" --access public --ignore-scripts
             fi
@@ -568,4 +650,9 @@ jobs:
               npm dist-tag add "$name@$version" latest
             fi
           done
+          if [ "$MACOS" != true ]; then
+            note="gladoffice $version has no macOS packages: on macOS it runs on WASM; the next version brings them back"
+            echo "::warning::$note"
+            echo "$note" >> "$GITHUB_STEP_SUMMARY"
+          fi
           npm view gladoffice dist-tags

@@ -7,6 +7,7 @@
 // release.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import {
   cpSync,
   existsSync,
@@ -32,10 +33,12 @@ const jobOf = (name, next) =>
     next ? workflow.indexOf(`\n  ${next}:`) : undefined,
   )
 const PLATFORMS = JSON.parse(read('packages/cli/native/platforms.json'))
+const OTHERS = Object.keys(PLATFORMS).filter((key) => !key.startsWith('darwin-'))
 const cliNative = read('.github/workflows/cli-native.yml')
 const build = jobOf('build', 'provenance')
 const provenance = jobOf('provenance', 'cli-provenance')
-const cliProvenance = jobOf('cli-provenance', 'on-main')
+const cliProvenance = jobOf('cli-provenance', 'cli-provenance-macos')
+const cliProvenanceMacos = jobOf('cli-provenance-macos', 'on-main')
 const onMain = jobOf('on-main', 'deploy')
 const deploy = jobOf('deploy', 'publish')
 const publish = jobOf('publish', 'npm')
@@ -47,6 +50,13 @@ const stepOf = (job, name) => {
   const next = job.indexOf('\n      - ', start + 1)
   return job.slice(start, next < 0 ? undefined : next)
 }
+/** the shell script of a step whose `run: |` is its last key */
+const scriptOf = (step) =>
+  step
+    .slice(step.indexOf('run: |') + 'run: |'.length)
+    .split('\n')
+    .map((line) => line.slice(10))
+    .join('\n')
 /** the `GLADOFFICE_*` addresses of a text, from `KEY: value` lines or `KEY=value \` lines */
 const addresses = (text) =>
   Object.fromEntries(
@@ -88,10 +98,14 @@ test("the web release builds with the runbook's addresses behind the gate and ke
     // the optional dependencies go into an unpacked copy, packed again with the same files
     'node packages/cli/scripts/native-packages.mjs cli "$RUNNER_TEMP/cli/package"',
     'npm pack "$RUNNER_TEMP/cli/package" --pack-destination "$RUNNER_TEMP/cli/staged" --ignore-scripts',
-    'diff <(tar -tzf "$RUNNER_TEMP"/cli/packed/gladoffice-*.tgz | sort) <(tar -tzf "$RUNNER_TEMP/gladoffice-cli.tgz" | sort)',
+    'diff <(tar -tzf "$RUNNER_TEMP"/cli/packed/gladoffice-*.tgz | sort) <(tar -tzf "$RUNNER_TEMP/$1.tgz" | sort)',
+    'npm pkg delete optionalDependencies',
+    'stage gladoffice-cli\n',
+    `stage gladoffice-no-macos ${OTHERS.join(',')}\n`,
+    'diff -r "$RUNNER_TEMP/cli/check/gladoffice-cli" "$RUNNER_TEMP/cli/check/gladoffice-no-macos"',
     'git status --porcelain --untracked-files=normal',
     'name: gladoffice-cli',
-    'path: ${{ runner.temp }}/gladoffice-cli.tgz',
+    '${{ runner.temp }}/gladoffice-cli.tgz\n            ${{ runner.temp }}/gladoffice-no-macos.tgz',
     'uses: ./.github/actions/office-converter',
     'bun run build:site',
     'node tools/check-deploy.mjs',
@@ -136,7 +150,7 @@ test('the manifest and the tarball are attested by their digests, and the manife
     provenance,
     /uses: actions\/attest-build-provenance@[0-9a-f]{40} # v4\.\d+\.\d+\s+with:\s+subject-path: \|\s+gladoffice-web\.tar\.gz\s+gladoffice-web-manifest\.txt\n/,
   )
-  // the seven npm tarballs in their own job, which only npm needs
+  // the npm tarballs in their own job, which only npm needs, and macOS's in one nothing needs
   assert.match(
     cliProvenance,
     /needs: \[gate, build, cli-native\]\s+if: startsWith\(github\.ref, 'refs\/tags\/'\)/,
@@ -144,16 +158,27 @@ test('the manifest and the tarball are attested by their digests, and the manife
   assert.match(cliProvenance, /permissions:\s+attestations: write\s+id-token: write\s+steps:/)
   assert.match(
     cliProvenance,
-    /uses: actions\/attest-build-provenance@[0-9a-f]{40} # v4\.\d+\.\d+\s+with:\s+subject-path: \|\s+gladoffice-cli\.tgz\s+gladoffice-cli-\*\.tgz\n/,
+    /uses: actions\/attest-build-provenance@[0-9a-f]{40} # v4\.\d+\.\d+\s+with:\s+subject-path: \|\s+gladoffice-cli\.tgz\s+gladoffice-no-macos\.tgz\s+gladoffice-cli-\*\.tgz\n/,
   )
-  assert.match(cliProvenance, /pattern: gladoffice-cli-\*\s+merge-multiple: true/)
+  assert.match(cliProvenance, /pattern: gladoffice-cli-\{linux,win32\}-\*\s+merge-multiple: true/)
+  assert.match(
+    cliProvenanceMacos,
+    /needs: \[gate, cli-native-macos\]\s+if: startsWith\(github\.ref, 'refs\/tags\/'\)/,
+  )
+  assert.match(
+    cliProvenanceMacos,
+    /pattern: gladoffice-cli-darwin-\*[\s\S]+attest-build-provenance@[0-9a-f]{40} [\s\S]+subject-path: gladoffice-cli-darwin-\*\.tgz\n/,
+  )
   assert.ok(
     cliProvenance.indexOf('download-artifact') < cliProvenance.indexOf('attest-build-provenance'),
   )
-  // the signing permission is in the two attesting jobs and the npm publish alone
-  assert.equal(workflow.match(/id-token: write/g).length, 3)
+  // the signing permission is in the three attesting jobs and the npm publish alone
+  assert.equal(workflow.match(/id-token: write/g).length, 4)
   assert.doesNotMatch(build + onMain + deploy + publish, /id-token/)
-  assert.doesNotMatch(cliProvenance, /gh release|contents: write|actions\/checkout/)
+  assert.doesNotMatch(
+    cliProvenance + cliProvenanceMacos,
+    /gh release|contents: write|actions\/checkout/,
+  )
   // a refused or failed deploy, or a tag off main, never publishes a manifest of bytes that are
   // not live, nor replaces the manifest of the build that is (a rebuild of a deployed tag)
   assert.doesNotMatch(provenance, /gh release|contents: write/)
@@ -204,7 +229,10 @@ test('the npm job publishes the attested CLI package after the deploy, with an O
     /actions\/checkout|bun |web-setup|npm pack|npm ci|npm install(?! -g npm@)/,
   )
   const verify = stepOf(npm, 'Verify the attestation of the CLI packages')
-  assert.match(verify, /for file in gladoffice-cli-\*\.tgz gladoffice-cli\.tgz; do/)
+  assert.match(
+    verify,
+    /for file in gladoffice-cli-\*\.tgz gladoffice-cli\.tgz gladoffice-no-macos\.tgz; do/,
+  )
   assert.match(verify, /gh attestation verify "\$file" --repo "\$GITHUB_REPOSITORY"/)
   assert.match(
     verify,
@@ -233,12 +261,7 @@ test('the npm publish runs once per version under its channel, and latest moves 
   if (process.platform === 'win32') return t.skip('the publish step runs on Linux only')
   if (spawnSync('bash', ['-c', 'tar --version && sed --version'], { stdio: 'ignore' }).status !== 0)
     return t.skip('no bash, GNU tar and sed here')
-  const step = stepOf(npm, 'Publish to npm')
-  const script = step
-    .slice(step.indexOf('run: |') + 'run: |'.length)
-    .split('\n')
-    .map((line) => line.slice(10))
-    .join('\n')
+  const script = scriptOf(stepOf(npm, 'Publish to npm'))
   const dir = mkdtempSync(join(tmpdir(), 'gladoffice-npm-publish-'))
   try {
     // an npm that knows the name@version pairs in PUBLISHED and the latest tag LATEST
@@ -286,6 +309,7 @@ test('the npm publish runs once per version under its channel, and latest moves 
           ...process.env,
           PATH: `${dir}:${process.env.PATH}`,
           GITHUB_REF_NAME: tag,
+          MACOS: 'true',
           PUBLISHED: published,
           LATEST: latest,
           PLATFORM_LATEST: platformLatest,
@@ -381,12 +405,12 @@ test('the npm publish runs once per version under its channel, and latest moves 
       [
         { edit: (p) => p.optionalDependencies && delete p.optionalDependencies[names[3]] },
         `v${v}`,
-        /optionalDependencies of gladoffice are not the six platform packages at 1\.0\.0-alpha\.0\.dev\.3/,
+        /optionalDependencies of gladoffice are not the 6 platform packages at 1\.0\.0-alpha\.0\.dev\.3/,
       ],
       [
         { edit: (p) => p.optionalDependencies && (p.optionalDependencies[names[0]] = '^' + v) },
         `v${v}`,
-        /optionalDependencies of gladoffice are not the six platform packages/,
+        /optionalDependencies of gladoffice are not the 6 platform packages/,
       ],
     ]
     for (const [options, tag, message] of refused) {
@@ -400,12 +424,186 @@ test('the npm publish runs once per version under its channel, and latest moves 
   }
 })
 
-test("the CLI's platform packages come from cli-native.yml, one runner each, and go out before gladoffice", () => {
-  // release-web builds all six beside the site build; the push tier builds Linux x64
-  assert.match(
-    workflow,
-    /\n {2}cli-native:\s+needs: gate\s+if: \$\{\{ !failure\(\) && !cancelled\(\) \}\}\s+uses: \.\/\.github\/workflows\/cli-native\.yml\s+permissions:\s+contents: read\n/,
+test('macOS never holds up the npm publish: without both packages, gladoffice goes out naming the other four', (t) => {
+  // what npm waits for, through every needs: the Linux and Windows builds, never a macOS job, so
+  // a red Linux or Windows build stops it and a red, cancelled or queued Mac does not
+  const waitsFor = (name, seen = new Set()) => {
+    const needs = new RegExp(`\\n {2}${name}:\\n(?: {4}#.*\\n)*(?: {4}if:.*\\n)? {4}needs: (.*)\\n`)
+    for (const job of needs.exec(workflow)?.[1].match(/[\w-]+/g) ?? [])
+      if (!seen.has(job)) waitsFor(job, seen.add(job))
+    return seen
+  }
+  const waited = [...waitsFor('npm')]
+  for (const job of ['deploy', 'build', 'cli-native', 'cli-provenance'])
+    assert.ok(waited.includes(job), job)
+  assert.deepEqual(
+    waited.filter((job) => job.endsWith('-macos')),
+    [],
   )
+  assert.doesNotMatch(npm.slice(0, npm.indexOf('steps:')), /always\(\)|failure\(\)|cancelled\(\)/)
+
+  if (process.platform === 'win32') return t.skip('the steps run on Linux only')
+  if (
+    spawnSync('bash', ['-c', 'tar --version && sha256sum --version'], { stdio: 'ignore' })
+      .status !== 0
+  )
+    return t.skip('no bash, GNU tar and sha256sum here')
+  const v = '1.0.0-alpha.0.dev.4'
+  const all = Object.keys(PLATFORMS)
+  const macs = all.filter((key) => key.startsWith('darwin-'))
+  const nameOf = (key) => `@gladoffice/cli-${key}`
+  const published = (keys, cli) =>
+    [...keys.map((key) => `gladoffice-cli-${key}.tgz`), cli].map(
+      (file) => `npm publish ${file} --tag alpha --access public --ignore-scripts`,
+    )
+  const without = published(OTHERS, 'gladoffice-no-macos.tgz')
+  /**
+   * The verify step, then the publish step with its output: `built` platforms have a tarball,
+   * `attested` ones an attestation, `bad` ones an attestation that does not verify, `onNpm`
+   * names are at this version already, and `api` is the lookup's error for the others.
+   */
+  const run = ({ built = all, attested = built, bad = [], onNpm = [], api = 'HTTP 404' }) => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-npm-macos-'))
+    try {
+      const pack = (file, manifest) => {
+        const folder = join(dir, `${file}.d`)
+        mkdirSync(join(folder, 'package'), { recursive: true })
+        writeFileSync(join(folder, 'package/package.json'), JSON.stringify(manifest))
+        spawnSync('tar', ['-czf', join(dir, file), 'package'], { cwd: folder })
+        return createHash('sha256')
+          .update(readFileSync(join(dir, file)))
+          .digest('hex')
+      }
+      const hashes = Object.fromEntries(
+        built.map((key) => [
+          key,
+          pack(`gladoffice-cli-${key}.tgz`, { name: nameOf(key), version: v }),
+        ]),
+      )
+      for (const [file, keys] of [
+        ['gladoffice-cli.tgz', all],
+        ['gladoffice-no-macos.tgz', OTHERS],
+      ])
+        pack(file, {
+          name: 'gladoffice',
+          version: v,
+          optionalDependencies: Object.fromEntries(keys.map((key) => [nameOf(key), v])),
+        })
+      const stub = (name, lines) =>
+        writeFileSync(join(dir, name), ['#!/usr/bin/env bash', ...lines].join('\n'), {
+          mode: 0o755,
+        })
+      // `gh api` as GitHub answers: the count, or the error's JSON on stdout and a status
+      stub('gh', [
+        'if [ "$1" = api ]; then',
+        '  [[ " $ATTESTED " == *" ${2##*sha256:} "* ]] && echo 1 && exit 0',
+        '  echo "{}"; echo "gh: $API_ERROR" >&2; exit 1',
+        'fi',
+        '[[ " $BAD " != *" $3 "* ]] || { echo "does not verify: $3" >&2; exit 1; }',
+      ])
+      stub('npm', [
+        'if [ "$1" = view ]; then',
+        '  case "$3" in',
+        '    version) [[ " $PUBLISHED " == *" $2 "* ]] && echo "${2##*@}" && exit 0; exit 1 ;;',
+        '    dist-tags.latest) echo "$LATEST" ;;',
+        '  esac',
+        '  exit 0',
+        'fi',
+        'echo "npm $*" >> calls.txt',
+      ])
+      const env = {
+        ...process.env,
+        PATH: `${dir}:${process.env.PATH}`,
+        GITHUB_REPOSITORY: 'gladoffice/gladoffice',
+        GITHUB_REF: `refs/tags/v${v}`,
+        GITHUB_REF_NAME: `v${v}`,
+        GITHUB_SHA: 'abc',
+        GITHUB_OUTPUT: join(dir, 'output.txt'),
+        GITHUB_STEP_SUMMARY: join(dir, 'summary.txt'),
+        ATTESTED: attested.map((key) => hashes[key]).join(' '),
+        BAD: bad.map((key) => `gladoffice-cli-${key}.tgz`).join(' '),
+        API_ERROR: api,
+        PUBLISHED: onNpm.map((name) => `${name}@${v}`).join(' '),
+        LATEST: v,
+      }
+      const text = (file) =>
+        existsSync(join(dir, file)) ? readFileSync(join(dir, file), 'utf8').trim() : ''
+      const step = (name, more) =>
+        spawnSync('bash', ['-c', scriptOf(stepOf(npm, name))], {
+          cwd: dir,
+          encoding: 'utf8',
+          env: { ...env, ...more },
+        })
+      let result = step('Verify the attestation of the CLI packages')
+      if (result.status === 0)
+        result = step('Publish to npm', { MACOS: /^macos=(.*)$/m.exec(text('output.txt'))?.[1] })
+      return {
+        status: result.status,
+        output: result.stdout + result.stderr,
+        calls: text('calls.txt').split('\n').filter(Boolean),
+        summary: text('summary.txt'),
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }
+
+  const green = run({})
+  assert.equal(green.status, 0, green.output)
+  assert.deepEqual(green.calls, published(all, 'gladoffice-cli.tgz'))
+  assert.equal(green.summary, '')
+  assert.doesNotMatch(green.output, /::warning::/)
+
+  for (const [name, state] of Object.entries({
+    'red or still queued': { built: OTHERS },
+    'cancelled before the attestation': { attested: OTHERS },
+    'one Mac of two built': { built: [...OTHERS, macs[0]], attested: OTHERS },
+    'one Mac of two attested': { attested: [...OTHERS, macs[1]] },
+  })) {
+    const { status, output, calls, summary } = run(state)
+    assert.equal(status, 0, `${name}: ${output}`)
+    assert.deepEqual(calls, without, name)
+    assert.match(output, /::warning::gladoffice \S+ has no macOS packages/, name)
+    assert.match(summary, /on macOS it runs on WASM/, name)
+  }
+
+  // the Mac came later: that version's gladoffice does not name it, so it stays unpublished
+  const rerun = run({ onNpm: [...OTHERS.map(nameOf), 'gladoffice'] })
+  assert.equal(rerun.status, 0, rerun.output)
+  assert.deepEqual(rerun.calls, [])
+  assert.match(rerun.summary, /has no macOS packages/)
+  // stopped before gladoffice went out: nothing names the four yet, so all six may still go
+  const resumed = run({ onNpm: OTHERS.map(nameOf) })
+  assert.deepEqual(resumed.calls, published(macs, 'gladoffice-cli.tgz'))
+
+  // nothing goes out when an attestation does not verify, the lookup fails for another reason
+  // than "none", or a Linux or Windows package is missing
+  for (const [state, message] of [
+    [{ bad: [macs[0]] }, /does not verify: gladoffice-cli-darwin-x64\.tgz/],
+    [{ bad: [OTHERS[0]] }, /does not verify: gladoffice-cli-linux-x64\.tgz/],
+    [{ attested: [], api: 'HTTP 503' }, /HTTP 503/],
+    [{ built: all.filter((key) => key !== 'linux-arm64') }, /gladoffice-cli-linux-arm64\.tgz/],
+    [{ built: all.filter((key) => key !== 'win32-x64') }, /gladoffice-cli-win32-x64\.tgz/],
+  ]) {
+    const { status, output, calls } = run(state)
+    assert.notEqual(status, 0, String(message))
+    assert.match(output, message)
+    assert.deepEqual(calls, [], String(message))
+  }
+})
+
+test("the CLI's platform packages come from cli-native.yml, one runner each, and go out before gladoffice", () => {
+  // release-web builds all six beside the site build, macOS's in a job of its own; the push
+  // tier builds Linux x64
+  const built = [
+    ...workflow.matchAll(
+      /\n {2}(cli-native\S*):\s+needs: gate\s+if: \$\{\{ !failure\(\) && !cancelled\(\) \}\}\s+uses: \.\/\.github\/workflows\/cli-native\.yml\s+permissions:\s+contents: read\s+with:\s+platforms: (\S+)\n/g,
+    ),
+  ].map((m) => [m[1], m[2].split(',')])
+  assert.deepEqual(built, [
+    ['cli-native', OTHERS],
+    ['cli-native-macos', Object.keys(PLATFORMS).filter((key) => key.startsWith('darwin-'))],
+  ])
   assert.match(
     read('.github/workflows/ci.yml'),
     /\n {2}cli-native:\s+uses: \.\/\.github\/workflows\/cli-native\.yml\s+with:\s+platforms: linux-x64\n/,
@@ -413,7 +611,7 @@ test("the CLI's platform packages come from cli-native.yml, one runner each, and
   // the npm job's order is platforms.json's, the platform packages before gladoffice
   const step = stepOf(npm, 'Publish to npm')
   assert.equal(/^\s*platforms="([^"]+)"$/m.exec(step)?.[1], Object.keys(PLATFORMS).join(' '))
-  assert.match(step, /tarballs\+="gladoffice-cli\.tgz"\n/)
+  assert.match(step, /tarballs\+="\$cli"\n/)
   // the reusable workflow only reads, and builds what the spec names
   assert.match(cliNative, /^on:\n {2}workflow_call:\n[\s\S]*\n {2}workflow_dispatch:\n/m)
   assert.doesNotMatch(cliNative, /secrets\.|: write|id-token/)
