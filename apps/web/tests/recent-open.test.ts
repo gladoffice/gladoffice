@@ -101,6 +101,23 @@ it('with browser storage full a file opens and the notice says its copy is not k
   expect(notified()).toEqual(['errorStorageFull'])
 })
 
+it('an unedited file whose copy is not kept gets no recovery copy when its editor mounts', async () => {
+  const { connect } = await import('../src/lib/workspace/editor')
+  f.files.get.mockResolvedValue(undefined)
+  f.files.notKept.mockImplementation((id: string) => (id === 'full' ? full : undefined))
+  const armed: unknown[] = []
+  for (const id of ['full', 'gone']) {
+    const tab = (await shell.openFile(file(id)))!
+    tab.frame = document.body.appendChild(document.createElement('iframe'))
+    connect(tab)
+    tab.channel!.onmessage!(new MessageEvent('message', { data: { type: 'mounted' } }))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    armed.push(tab.autosaveTimer !== undefined)
+    clearTimeout(tab.autosaveTimer)
+  }
+  expect(armed).toEqual([false, true])
+})
+
 it('a restored document that browser storage has no room for fails the import', async () => {
   const { appHost } = await import('../src/settings/transfer-app')
   f.files.fromFile.mockResolvedValue(file('new'))

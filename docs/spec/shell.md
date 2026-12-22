@@ -2207,7 +2207,8 @@ piece in place and opens it in the Music editor`.
       tab adds or removes is seen at the next listing. One it saves or renames shows its earlier
       name, size and date until it is opened here, which writes its record again.
     - **Storage full.** A file still opens and the shell says that browser storage is full
-      (`errorStorageFull`); its copy is not kept, so it is not listed. An older, different copy
+      (`errorStorageFull`); its copy is not kept, so it is not listed, and until it is edited it
+      gets no recovery copy either. An older, different copy
       of the same file on disk makes way for the new one, and goes even when the new one still
       does not fit: a restart would bring it back as the file.
       The file's handle is still stored when it fits, so Save writes the file in place.

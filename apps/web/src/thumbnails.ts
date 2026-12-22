@@ -8,7 +8,7 @@ import { gladKind, learnGladKind, namesNoKind } from './file-kind'
 interface Drawn {
   /** a small image, as a data URL; none for a deck or a design too large to draw */
   url?: string
-  /** the kind its `document.json` names, when the package does not name it first */
+  /** its kind; undefined when the package names none, absent in an entry of an older app */
   kind?: DesignBlank['kind']
 }
 export interface CachedThumbnail extends Drawn {
@@ -53,7 +53,7 @@ export class Thumbnails {
     const run = async (): Promise<Drawn> => {
       const entries = await this.#load()
       const cached = entries[file.id]
-      if (cached?.stamp === stamp) return cached
+      if (cached?.stamp === stamp && ('kind' in cached || !namesNoKind(file.head))) return cached
       const key = `${file.id}@${stamp}`
       const failed = this.#failed.get(key)
       if (failed) return failed
@@ -63,10 +63,9 @@ export class Thumbnails {
         // removed meanwhile, in another window
         if (!bytes) return drawn
         await learnGladKind(bytes)
-        const kind = gladKind(bytes)
-        if (kind) drawn.kind = kind
+        drawn.kind = gladKind(bytes)
         // a Slides deck keeps its tile: its slides draw from masters only its editor has
-        if (small && kind !== 'deck') drawn.url = await this.render(bytes)
+        if (small && drawn.kind !== 'deck') drawn.url = await this.render(bytes)
         entries[file.id] = { stamp, ...drawn }
         await this.cache.save(entries).catch(() => {})
       } catch {

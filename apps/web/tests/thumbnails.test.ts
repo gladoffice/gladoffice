@@ -110,4 +110,9 @@ it('a recent design shows its kind from its first bytes, else once its document.
   }
   expect(read).toHaveBeenCalledTimes(1)
   expect(render).not.toHaveBeenCalled()
+  // a thumbnail an older app stored says nothing of the kind: the file is read once more
+  await store.cache.save({ unnamed: { stamp: `1:${unnamed.size}`, url: 'old' } })
+  for (let start = 0; start < 2; start++)
+    expect((await new Thumbnails(read, render, store.cache, 1).get(unnamed)).kind).toBe('deck')
+  expect(read).toHaveBeenCalledTimes(2)
 })
