@@ -82,6 +82,23 @@ export function lanePort(offset: number): number {
  */
 export const isReportOnlyNotice = (text: string) => /report-only/i.test(text)
 
+/**
+ * Console messages that mean a cross-origin load was refused (CORS, CORP/COEP, CSP), from the
+ * page and its editor frames. A report-only policy refuses nothing: neither its notice nor
+ * WebKit's `[Report Only]` violations count, which `isReportOnlyNotice` lets through because
+ * they name sinks of ours that miss the Trusted Types policy.
+ */
+export function watchRefusals(page: Page): string[] {
+  const refusals: string[] = []
+  page.on('console', (message) => {
+    const text = message.text()
+    if (/report[- ]only/i.test(text)) return
+    if (/CORS|Cross-Origin|Content Security Policy|Content-Security-Policy/i.test(text))
+      refusals.push(text)
+  })
+  return refusals
+}
+
 const NOT_FOUND = 'Failed to load resource: the server responded with a status of 404 (Not Found)'
 
 /**

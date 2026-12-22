@@ -4,13 +4,13 @@
 // site, a same-site subdomain: locally the main site and the font site are two ports of
 // 127.0.0.1, as gladoffice.com and font0.gladoffice.com are. Without it they come from the
 // main site's own fonts/ folder.
-import { expect, test, type ConsoleMessage, type FrameLocator, type Page } from '@playwright/test'
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
-import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+import { dropFile, editor, fallbackFileApis, repoRoot, watchRefusals } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
@@ -30,21 +30,6 @@ const families = (
 const lora = families['Lora']!.slug
 const loraFaces = JSON.parse(readFileSync(resolve(hosted, lora, 'faces.json'), 'utf8')) as {
   faces: { file: string }[]
-}
-
-/** Console messages that mean a cross-origin load was refused (CORS, CORP/COEP, CSP). */
-function watchRefusals(page: Page): string[] {
-  const refusals: string[] = []
-  const check = (message: ConsoleMessage) => {
-    const text = message.text()
-    // the Trusted Types policy is report-only (architecture.md): the browser's note that it
-    // has nowhere to report is no refusal
-    if (/report-only/i.test(text)) return
-    if (/CORS|Cross-Origin|Content Security Policy|Content-Security-Policy/i.test(text))
-      refusals.push(text)
-  }
-  page.on('console', check)
-  return refusals
 }
 
 /** Every request for a hosted font file (a slice or a face list), from any frame. */
