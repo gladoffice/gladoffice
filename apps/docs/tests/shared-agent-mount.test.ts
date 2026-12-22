@@ -93,7 +93,35 @@ it('the Docs mount forwards assess and verifyResponse to the editor surface', as
   await f.binding.surface.endRun({ runId: run.runId })
 })
 
-it('mount policy rejects loading and refuses edits in read mode', async () => {
+it('an inspection while the document opens waits for it, and ends with the mount or after 20 s', async () => {
+  const f = await fixture()
+  const outcome = vi.fn()
+  f.controller.setDocLoading(true)
+  flushSync()
+  void f.binding.surface.inspect({}).then(outcome)
+  await f.binding.surface.endRun({ runId: 'none' })
+  expect(outcome).not.toHaveBeenCalled()
+  f.controller.setDocLoading(false)
+  flushSync()
+  await vi.waitFor(() => expect(outcome).toHaveBeenCalledTimes(1))
+  expect(outcome.mock.calls[0]![0]).toMatchObject({ ok: true })
+
+  f.controller.setDocLoading(true)
+  flushSync()
+  vi.useFakeTimers()
+  try {
+    const late = f.binding.surface.inspect({})
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(await late).toMatchObject({ ok: false, code: 'forbidden' })
+  } finally {
+    vi.useRealTimers()
+  }
+  const closed = f.binding.surface.inspect({})
+  f.binding.dispose()
+  expect(await closed).toMatchObject({ ok: false, code: 'disposed' })
+})
+
+it('mount policy refuses a launch while loading and edits in read mode', async () => {
   const f = await fixture()
   const run = await f.begin()
   f.controller.setReadMode(true)
@@ -113,10 +141,6 @@ it('mount policy rejects loading and refuses edits in read mode', async () => {
   await f.binding.surface.endRun({ runId: run.runId })
   f.controller.setDocLoading(true)
   flushSync()
-  expect(await f.binding.surface.inspect({})).toMatchObject({
-    ok: false,
-    code: 'forbidden',
-  })
   expect(f.binding.launch()).toMatchObject({ ok: false, code: 'forbidden' })
   f.controller.setDocLoading(false)
   flushSync()

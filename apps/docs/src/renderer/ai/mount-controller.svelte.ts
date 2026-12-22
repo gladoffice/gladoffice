@@ -158,7 +158,24 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
   })
   let writerPolicy = revision
   let warmed = false
+  // a message sent while the document opens waits for it (docs-shared-agent.md, Browser adapter
+  // mount); 20 s, as the shell gives up on an unanswered call after 30 (agent-rpc.ts)
+  const waiting = new Set<() => void>()
+  const opened = () =>
+    new Promise<void>((resolve) => {
+      if (disposed) return resolve()
+      const done = () => {
+        clearTimeout(timer)
+        waiting.delete(done)
+        resolve()
+      }
+      const timer = setTimeout(done, 20_000)
+      waiting.add(done)
+    })
   const releaseEffects = $effect.root(() => {
+    $effect.pre(() => {
+      if (controller.doc && !controller.docLoading) for (const done of [...waiting]) done()
+    })
     $effect.pre(() => {
       // Permission or loading changes are terminal for an active write.
       if (policy().revision !== writerPolicy) {
@@ -201,6 +218,7 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
         : null
   const surface: AgentSurface = {
     inspect: async (request) => {
+      if (unavailable()) await opened()
       if (unavailable()) return unavailable()!
       // another document may have started opening while the surface loaded
       await lazy.ready()
@@ -294,6 +312,7 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
     dispose() {
       if (disposed) return
       disposed = true
+      for (const done of [...waiting]) done()
       // Abort and close the mutation gate before any Svelte/controller teardown.
       writer?.dispose()
       lazy.dispose()
