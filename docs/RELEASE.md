@@ -316,7 +316,11 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
       order of `bun run deploy` ([deploy-cloudflare.md](deploy-cloudflare.md), steps 6 and 8);
    6. check all ten live hosts against the manifest, up to three times 30 s apart (a site can
       need a moment to serve the new files everywhere); the job fails loudly with the files
-      that differ when the last try does not match.
+      that differ when the last try does not match;
+   7. check that the app can frame the live content pages (`node tools/smoke-deploy.mjs --only
+content-site-headers`, tried as often): each page's final answer, redirects followed,
+      has its own policy, and nothing else there can be framed. A failure of 6 or 7 leaves the
+      deploy live, rolls nothing back and stops `publish` and the npm job.
 5. `publish`, only once `deploy` has succeeded (`contents: write`, the only job that writes to
    the release), attaches `gladoffice-web-manifest.txt` and the build's
    `THIRD-PARTY-NOTICES.txt` (from the tarball's `dist/licenses/`, checked against the
@@ -437,7 +441,8 @@ attestation and every file before it uploads anything, and runs nothing else`, `
 Cloudflare secrets reach only the deploy step, and the targets follow the runbook's order`,
 `the previous release's content pages are kept: from one release back, attested, before the
 upload`, `the live sites are checked after the deploy against the manifest, and a mismatch
-fails the job`, `the workflow and the root deploy scripts pin the same wrangler, and the runbook names
+fails the job`, `the live content pages are checked last, and a page the app cannot frame fails
+the job`, `the workflow and the root deploy scripts pin the same wrangler, and the runbook names
 the projects`, `every action is pinned by commit`.
 
 ## The npm package
