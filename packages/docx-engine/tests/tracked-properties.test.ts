@@ -80,6 +80,10 @@ describe('properties with a tracked format change', () => {
       valid(out)
       expect(out.endsWith(`${tracked}</w:sectPr>`), out).toBe(true)
     }
+    const empty = '<w:sectPrChange w:id="9" w:author="B"/>'
+    expect(applyTitlePg(`<w:sectPr>${empty}</w:sectPr>`, true)).toBe(
+      `<w:sectPr><w:titlePg/>${empty}</w:sectPr>`,
+    )
     const live = applySectionSettings(sect, settings).split(tracked)[0]!
     expect(live).toMatch(/<w:pgSz w:w="11906".*<w:pgMar w:top="2000".*<w:cols.*<w:bidi\/>$/)
   })

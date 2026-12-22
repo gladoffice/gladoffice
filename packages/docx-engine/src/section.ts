@@ -259,7 +259,7 @@ export function readSectionSettings(parsed: ParsedDoc): SectionSettings {
 }
 
 /** the tracked older copy of a section, which holds a w:sectPr of its own */
-const SECT_CHANGE_RE = /<w:sectPrChange\b[\s\S]*?<\/w:sectPrChange>/
+const SECT_CHANGE_RE = /<w:sectPrChange\b(?:[^>]*\/>|[\s\S]*?<\/w:sectPrChange>)/
 
 /** On/off flag element (w:titlePg, w:evenAndOddHeaders, …) present and not switched
  *  off: matches self-closing and paired forms, w:val="0|false|off" counts as off. */
