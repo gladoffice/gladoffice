@@ -4,6 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { fallbackFileApis, fileMenuItem, closeActive, pickMenu } from './helpers'
 import { cell, openSheet } from './sheets-helpers'
+import { api, ribbonControl, select, selection } from './sheets-nightly-helpers'
 
 async function openText(page: Page, info: TestInfo, format: 'csv' | 'tsv') {
   const path = info.outputPath(`Values.${format}`)
@@ -52,6 +53,36 @@ test('CSV and TSV Save writes edited values without a warning', async ({ page },
     await expect.poll(() => cell(reopened, 'A1')).toBe('edited')
     await closeActive(page)
   }
+})
+
+// docs/spec/editors/spreadsheet.md, Cell writes
+test('a cell with line breaks keeps them through Enter without typing and Replace All', async ({
+  page,
+}, info) => {
+  const path = info.outputPath('Lines.csv')
+  await writeFile(path, 'id,note\n007,"l1\nl2"\n')
+  const frame = await openSheet(page, path)
+  await select(frame, 'B2')
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  const editing = () => api<boolean>(frame, 'return api.getActiveWorkbook().isCellEditing()')
+  await page.keyboard.press('F2')
+  await expect.poll(editing).toBe(true)
+  await page.keyboard.press('Enter')
+  await expect.poll(editing).toBe(false)
+  // Enter moves on once the entry is through
+  await expect.poll(() => selection(frame)).toBe('B3')
+  expect(await cell(frame, 'B2')).toBe('l1\nl2')
+  await expect(page.locator('.tab[aria-selected="true"] .dirty-dot')).toHaveCount(0)
+
+  await (await ribbonControl(frame, 'ribbon.replace')).click()
+  await frame.locator('[data-command="find.query"]').fill('l1')
+  await frame.locator('[data-command="find.replace-with"]').fill('X1')
+  const replaceAll = frame.getByRole('button', { name: 'Replace All', exact: true })
+  await expect(replaceAll).toBeEnabled()
+  await replaceAll.click()
+  await expect.poll(() => cell(frame, 'B2')).toBe('X1\nl2')
+  const saved = await downloadBytes(page, info, () => fileMenuItem(page, /^Save(?! As)/))
+  expect(saved.bytes.toString('utf8')).toBe('\ufeffid,note\r\n007,"X1\nl2"\r\n')
 })
 
 test('CSV Save warns, cancels and saves formula results', async ({ page }, info) => {

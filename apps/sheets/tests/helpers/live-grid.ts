@@ -1,0 +1,107 @@
+// SPDX-License-Identifier: Apache-2.0
+// A live Univer sheet filled by the app's own load (patchWorksheetRange) with the app's own
+// rules for writes and line breaks, for tests that open, edit and save. Needs jsdom.
+import { IUniverInstanceService, LocaleType, Univer } from '@univerjs/core'
+import { FUniver } from '@univerjs/core/lib/facade'
+import { UniverRenderEnginePlugin } from '@univerjs/engine-render'
+import { UniverFormulaEnginePlugin } from '@univerjs/engine-formula'
+import { UniverSheetsPlugin } from '@univerjs/sheets'
+import '@univerjs/sheets/facade'
+import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
+import '@univerjs/sheets-numfmt/facade'
+import { UniverSheetsConditionalFormattingPlugin } from '@univerjs/preset-sheets-conditional-formatting'
+import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { regionCsvMarks, regionFormats } from '@gladoffice/sheets-core/region-formats'
+import type { WorkbookCellStyle, WorkbookRangeResult } from '../../src/shared/desktop-api'
+import { installCellWriteRule } from '../../src/renderer/cell-write-rule'
+import { activeSheetCsvRequest, type DelimitedFormat } from '../../src/renderer/csv-export'
+import { csvSourceField } from '../../src/renderer/csv-source'
+import { installMultilineText } from '../../src/renderer/multiline-text'
+import { installNumberFormatFix } from '../../src/renderer/numfmt-fix'
+import { activeSheetJsonRequest } from '../../src/renderer/table-export'
+import { characterWidthToPixels, paddedBaseColumnWidth } from '../../src/renderer/univer-sync/load'
+import { patchWorksheetRange } from '../../src/renderer/univer-sync/worksheet-patch'
+import type { UniverRuntime } from '../../src/renderer/univer-state'
+import { loadXlsxEngine } from '../xlsx-wasm-engine'
+
+const univers: Univer[] = []
+
+export const disposeGrids = () => univers.splice(0).forEach((univer) => univer.dispose())
+
+export interface EngineWorkbook {
+  sessionId: string
+  styles: WorkbookCellStyle[]
+  sheets: { id: string; name: string; rowCount: number; columnCount: number }[]
+}
+
+type Engine = Awaited<ReturnType<typeof loadXlsxEngine>>
+
+/** The first sheet of a workbook the engine holds open, loaded; closes the engine's session. */
+export function liveGrid(engine: Engine, workbook: EngineWorkbook, width?: number) {
+  const { id, name, rowCount, columnCount } = workbook.sheets[0]!
+  const range = { startRow: 0, endRow: rowCount - 1, startColumn: 0, endColumn: columnCount - 1 }
+  const { cells } = engine.read_range(workbook.sessionId, id, range) as WorkbookRangeResult
+  engine.close(workbook.sessionId)
+
+  const univer = new Univer({ locale: LocaleType.EN_US, locales: { [LocaleType.EN_US]: {} } })
+  univers.push(univer)
+  univer.registerPlugin(UniverRenderEnginePlugin)
+  univer.registerPlugin(UniverFormulaEnginePlugin)
+  univer.registerPlugin(UniverSheetsPlugin)
+  univer.registerPlugin(UniverSheetsNumfmtPlugin)
+  univer.registerPlugin(UniverSheetsConditionalFormattingPlugin)
+  const univerAPI = FUniver.newAPI(univer)
+  univerAPI.createWorkbook({
+    id: 'book',
+    sheetOrder: [id],
+    sheets: {
+      [id]: {
+        id,
+        name,
+        rowCount: rowCount + 50,
+        columnCount: 20,
+        defaultColumnWidth: characterWidthToPixels(width ?? paddedBaseColumnWidth(undefined)),
+      },
+    },
+  })
+  const runtime = { univer, univerAPI } as unknown as UniverRuntime
+  installCellWriteRule()
+  installNumberFormatFix(runtime)
+  installMultilineText(runtime)
+  // Undo and Redo act on the focused workbook
+  univer.__getInjector().get(IUniverInstanceService).focusUnit('book')
+  const sheet = univerAPI.getActiveWorkbook()!.getActiveSheet()!
+  patchWorksheetRange(sheet, undefined, range, cells, workbook.styles, [], [], [], null)
+  return { runtime, sheet }
+}
+
+/** `text` opened by the engine and loaded, at `width` characters a column (else the default). */
+export async function openedCsv(
+  text: string,
+  { delimiter, width }: { delimiter?: string; width?: number | undefined } = {},
+) {
+  const marks = regionCsvMarks()
+  const engine = await loadXlsxEngine()
+  const file = engine.open_csv(
+    new TextEncoder().encode(text),
+    new Uint8Array(await blankXlsxBuffer('Sheet1', marks !== undefined)),
+    'a.csv',
+    'en',
+    delimiter,
+    regionFormats().shortDate,
+    marks,
+  ) as { delimiter: string; metadata: EngineWorkbook }
+  const { runtime, sheet } = liveGrid(engine, file.metadata, width)
+
+  const ctx = { univerRef: { current: runtime }, lazyWorkbookRef: { current: null } }
+  const content = (request: unknown) => (request as { content: string }).content
+  return {
+    runtime,
+    sheet,
+    save: (format: DelimitedFormat = 'csv') =>
+      content(activeSheetCsvRequest(ctx, format, csvSourceField(text, file.delimiter))),
+    /** the sheet's own text without the file's: Export, or another file's Save As */
+    exported: () => content(activeSheetCsvRequest(ctx)),
+    json: (source: string) => JSON.parse(content(activeSheetJsonRequest(ctx, source))),
+  }
+}

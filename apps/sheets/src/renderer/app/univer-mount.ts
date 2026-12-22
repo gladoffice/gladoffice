@@ -75,7 +75,8 @@ import { installSupportedFunctionProbe } from '../function-registry-probe'
 import { installCellFilenameFunction } from '../cell-function'
 import { installFormulaLexerFix } from '../formula-lexer-fix'
 import { installErrorValueAlignment } from '../error-value-align'
-import { installFormulaNewlineDisplay } from '../formula-newline-display'
+import { installCellWriteRule } from '../cell-write-rule'
+import { installMultilineText } from '../multiline-text'
 import { installCfDisplayKeyCompare } from '../cf-duplicate-key'
 import { installCfFormulaFold } from '../cf-formula-fold'
 import { installSheetRenameFix } from '../sheet-rename-fix'
@@ -311,6 +312,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // lazy redi proxy, so assigning onto the resolved instance only shadows
   // the proxy — Univer-internal callers keep hitting the real method.
   installJournalSuppressionUndoFilter()
+  installCellWriteRule()
   // Opening a file must not re-measure row heights (Excel renders stored
   // heights verbatim), and clipped multi-line cells must show their FIRST
   // line like Excel does.
@@ -395,8 +397,8 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // A file formula the engine re-computes into an error shows the file's
   // cached result instead; display-only.
   const cachedValueDisposable = installCachedValueFallbackInterceptor(runtime, lazyWorkbookRef)
-  // A wrapped formula result with CR/LF renders its line breaks.
-  const formulaNewlineDisposable = installFormulaNewlineDisplay(runtime)
+  // A plain value's line breaks, in a wrapped cell and in the cell editor.
+  const multilineTextDisposable = installMultilineText(runtime)
   // A file formula calling a function the engine lacks keeps its cached
   // value at install time — even when IFERROR/ISERROR would otherwise
   // swallow the #NAME? into the fallback literal.
@@ -878,7 +880,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     formulaBarAutosizeDisposable.dispose()
     formulaDescriptionsDisposable.dispose()
     cachedValueDisposable.dispose()
-    formulaNewlineDisposable.dispose()
+    multilineTextDisposable.dispose()
     functionProbeDisposable.dispose()
     numberFormatFixDisposable.dispose()
     regionTypingDisposable.dispose()

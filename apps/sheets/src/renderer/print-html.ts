@@ -27,6 +27,7 @@ import {
 } from './print-scale'
 import type { EffectivePageSetup, HeaderFooterPair } from './print-settings'
 import type { PrintVisual, PrintVisualSnapshot } from './print-visuals'
+import { joinManualBreaks } from './univer-sync/wrap-autofit'
 import { getLang, t } from './i18n/locale'
 import { formatNumber } from './i18n/numbers'
 import { repeatCellText } from './long-text-render'
@@ -343,7 +344,7 @@ export function buildSheetPrintPayload(
               getFontStyleString(style as IStyleData | null).fontString,
               (columnWidthsPt[column - area.startColumn] ?? 0) / 0.75 - 4,
             )
-          : text
+          : drawnText(text, style, data)
         const content = kind
           ? `<span style="display:block;border-bottom:${kind === 'doubleAccounting' ? '3px double' : '1px solid'} currentColor">${cellContentHtml(shown, data)}</span>`
           : cellContentHtml(shown, data)
@@ -634,7 +635,7 @@ function runOnArea(worksheet: PrintWorksheet, area: ReturnType<typeof usedArea>)
     if (distributedStyleOf(style as IStyleData | null)) continue
     const align = horizontalAlign(style, raw[offset]?.[column])
     if (align === 'right') continue
-    const textPx = textWidthPx(line[column]!, style, data)
+    const textPx = textWidthPx(drawnText(line[column]!, style, data), style, data)
     const cellPx = widthPx(at)
     // the text's right end, from the cell's left edge (padding 3pt = 4px)
     let reach =
@@ -793,6 +794,10 @@ function mergeMaps(
 function cellDisplay(worksheet: PrintWorksheet, row: number, column: number): string {
   return worksheet.getRange(row, column, 1, 1).getDisplayValues()[0]?.[0] ?? ''
 }
+
+/// A plain value's lines join on one line where the cell does not wrap, as in the grid.
+const drawnText = (text: string, style: PrintCellStyle | null, data: PrintCellData | null) =>
+  data?.p || style?.tb === WRAP ? text : joinManualBreaks(text)
 
 type Align = 'left' | 'center' | 'right'
 
