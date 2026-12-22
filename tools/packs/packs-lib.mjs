@@ -42,6 +42,7 @@ import {
 } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
+import { setTimeout as wait } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { isOptional } from './optional.mjs'
 
@@ -547,7 +548,11 @@ async function obtainPack(
   lock,
   name,
   dest,
-  { token } = /** @type {{ token?: string }} */ ({}),
+  {
+    token,
+    log,
+    retryMs = 0,
+  } = /** @type {{ token?: string, log?: (line: string) => void, retryMs?: number }} */ ({}),
 ) {
   const { tag, sha256, bytes } = lock.packs[name]
   mkdirSync(dirname(dest), { recursive: true })
@@ -576,6 +581,26 @@ async function obtainPack(
     listed = true
     Object.assign(headers, { Authorization: `Bearer ${token}`, Accept: 'application/octet-stream' })
   }
+  await retried(() => download(url, dest, { headers, listed, sha256, bytes }), retryMs, log)
+  return dest
+}
+
+/** Three tries: one dropped connection among a run's hundreds of downloads must not fail it */
+async function retried(run, retryMs, log) {
+  for (let attempt = 1; ; attempt++)
+    try {
+      return await run()
+    } catch (thrown) {
+      const error = /** @type {Error & { notPublished?: boolean, cause?: Error }} */ (thrown)
+      if (attempt === 3 || error.notPublished) throw error
+      // undici says only "fetch failed" or "terminated"; its cause names the reason
+      const why = error.cause?.message ? `${error.message} (${error.cause.message})` : error.message
+      log?.(`${why}; trying again`)
+      await wait(attempt * retryMs)
+    }
+}
+
+async function download(url, dest, { headers, listed, sha256, bytes }) {
   const res = await fetch(url, { headers, redirect: 'follow' })
   if (res.status === 404 && !listed) throw notPublished(`${url}: HTTP 404`)
   if (!res.ok || !res.body) throw new Error(`${url}: HTTP ${res.status}`)
@@ -597,25 +622,23 @@ async function obtainPack(
     throw new Error(`${url} does not match packs.json`)
   }
   renameSync(tmp, dest)
-  return dest
 }
 
 /**
  * Fetches the pinned files of `groups` that are not on disk. A file on disk whose
  * bytes differ from the pin is kept (a local edit; see `status`) unless `replace`
  * is set (after pulling a regenerated picture). Packs are read and deleted from
- * `cacheDir`, or with `keep` kept there and reused (the machine's shared cache, or
- * CI's cached folder); with `tidy` too, packs `groups` no longer need are removed
- * from it (a cache only this checkout uses). With `share` (the machine's cache, not CI's
- * archived one), each pack is extracted once into `<cacheDir>/extracted/<pack>/`, read-only
+ * `cacheDir`, or with `keep` kept there and reused (the machine's shared cache). With
+ * `share` each pack is extracted once into `<cacheDir>/extracted/<pack>/`, read-only
  * and checked against the pins, and the checkout's files are hard links to it (`placeFile`),
  * so any number of worktrees cost no further disk; a store that exists serves a fetch
  * without the pack. A pack of an optional group that its source does not have is skipped,
  * not an error: it is not published yet (`notPublished`). Returns { packs, files } fetched and `unpublished`, the
- * optional packs skipped.
+ * optional packs skipped. `retryMs` is the pause before a download's second try, doubled before
+ * the third.
  * @param {string} root
  * @param {{ files: Record<string, [string, number, string]>, packs: Record<string, { tag: string, bytes: number, sha256: string }>, repo: string }} lock
- * @param {{ source: string, groups?: string[], cacheDir: string, token?: string, replace?: boolean, keep?: boolean, tidy?: boolean, share?: boolean, log?: (line: string) => void }} options
+ * @param {{ source: string, groups?: string[], cacheDir: string, token?: string, replace?: boolean, keep?: boolean, share?: boolean, retryMs?: number, log?: (line: string) => void }} options
  */
 export async function fetchPacks(
   root,
@@ -627,8 +650,8 @@ export async function fetchPacks(
     token,
     replace = false,
     keep = false,
-    tidy = false,
     share = false,
+    retryMs = 2_000,
     log,
   },
 ) {
@@ -677,7 +700,7 @@ export async function fetchPacks(
     let path = dest
     if (!cached)
       try {
-        path = await obtainPack(source, lock, name, dest, { token })
+        path = await obtainPack(source, lock, name, dest, { token, log, retryMs })
       } catch (error) {
         if (!optional || !(/** @type {{ notPublished?: boolean }} */ (error)?.notPublished))
           throw error
@@ -715,19 +738,6 @@ export async function fetchPacks(
     } finally {
       if (path === dest && !keep) rmSync(dest, { force: true })
     }
-  }
-  if (keep && tidy && existsSync(cacheDir)) {
-    const needed = new Set(
-      Object.entries(lock.files)
-        .filter(([rel]) => groups.includes(/** @type {string} */ (groupOf(rel))))
-        .map(([, pin]) => pin[2]),
-    )
-    for (const file of readdirSync(cacheDir))
-      if (file !== STORE_DIR && !needed.has(file)) rmSync(join(cacheDir, file), { force: true })
-    const stores = join(cacheDir, STORE_DIR)
-    if (existsSync(stores))
-      for (const dir of readdirSync(stores))
-        if (!needed.has(`${dir}.tar`)) rmSync(join(stores, dir), { recursive: true, force: true })
   }
   return { packs, files, unpublished }
 }

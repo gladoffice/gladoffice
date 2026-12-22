@@ -2370,15 +2370,16 @@ the picture site`, `a picture's name gives its picture site`).
     linking fails: another volume, a file system without links), so a worktree costs
     directories only instead of 5 GB or more. The files are shared, so they are never edited
     in place; a fetch refuses an existing file with other bytes and `--replace` swaps in a
-    fresh link; `--copy`, and CI's archived `--cache <dir>`, copy. A tool that writes into
+    fresh link; `--copy`, and CI's `--no-cache` (no pack stays on disk), copy. A failed,
+    cut or damaged download is tried three times. A tool that writes into
     these folders (an importer, a thumbnail or translation merge, the font slicer) removes a
     shared link first (`tools/packs/unshared.mjs`), so a re-import replaces the file and never
     reaches the store. `--from <url|dir>` (or
     `GLADOFFICE_ASSET_PACKS`) reads the packs from a mirror: a URL, or a local folder laid
     out like the release downloads (`<dir>/<tag>/<pack>`). `bun install` downloads nothing
     (its postinstall only prints a hint when files are missing, and installs with
-    `--ignore-scripts` skip even that). CI fetches after `bun install` and caches the packs
-    by the hash of `packs.json`.
+    `--ignore-scripts` skip even that). CI fetches after `bun install` and does not cache the
+    packs (docs/testing/ci.md, Caches).
   - `bun run assets:pack` packs new and changed files into new packs and pins them;
     `bun run assets:upload` prints (with `--run`, runs) the `gh` commands that upload
     them to `gladoffice/assets` (a tag not there yet is created on its default branch,

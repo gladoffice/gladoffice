@@ -18,7 +18,8 @@ the files into the checkout, so any number of worktrees cost directories only. T
 hard links: **never edit them in place** (they are read-only; replace a file instead of writing
 into it). The fetch refuses an existing file with other bytes, and `--replace` swaps it for a
 fresh link. A copy is made where a link is impossible (another volume, a file system without
-links); `--copy` and CI's `--cache <dir>` always copy.
+links); `--copy` always copies, and so does CI's `--no-cache`, which deletes each pack once its files
+are out. A failed, cut or damaged download is tried three times.
 
 A tool that writes into a fetched folder (the picture, font, model and SVG library importers,
 thumbnails, the translation merges, the font slicer) uses `unshared.mjs`

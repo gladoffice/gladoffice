@@ -375,6 +375,7 @@ describe('fetching', () => {
         const clone = tree({})
         writeLock(clone, lock)
         const run = fetchPacks(clone, lock, {
+          retryMs: 1,
           source: `http://127.0.0.1:${server.address().port}`,
           cacheDir: temp(),
         })
@@ -409,6 +410,7 @@ describe('fetching', () => {
         fetchPacks(clone, lock, {
           source: `https://github.com/${lock.repo}/releases/download`,
           token: 'test-token',
+          retryMs: 1,
           cacheDir: temp(),
         }),
         /models-1-01\.tar: HTTP 404/,
@@ -441,7 +443,7 @@ describe('fetching', () => {
     assert.ok(status(clone, lock).missing.includes(`${IMG}marsh.webp`))
   })
 
-  test('a kept cache serves the packs again; a tidied one drops packs no longer needed', async () => {
+  test('a kept cache serves the packs again and keeps the ones it held', async () => {
     const { clone, lock, release } = packedClone()
     const cacheDir = temp()
     writeFileSync(join(cacheDir, 'img-0-01.tar'), 'a superseded pack')
@@ -452,10 +454,7 @@ describe('fetching', () => {
       'img-0-01.tar',
       'img-1-01.tar',
     ])
-    rmSync(join(clone, `${IMG}kiln.webp`))
-    await fetchPacks(clone, lock, { source: release, cacheDir, keep: true, tidy: true })
-    assert.deepEqual(readdirSync(cacheDir).sort(), ['fonts-1-01.tar', 'img-1-01.tar'])
-    // a fresh checkout (CI) fetches from the cache alone
+    // a fresh checkout fetches from the cache alone
     const fresh = tree({})
     writeLock(fresh, lock)
     rmSync(release, { recursive: true })
@@ -463,15 +462,13 @@ describe('fetching', () => {
     assert.equal(got.files, 5)
   })
 
-  test('fetches one group alone, and a tidied cache keeps only its packs', async () => {
+  test('fetches one group alone', async () => {
     const { clone, lock, release } = packedClone()
     const cacheDir = temp()
-    writeFileSync(join(cacheDir, 'img-1-01.tar'), 'the other group')
     const got = await fetchPacks(clone, lock, {
       source: release,
       cacheDir,
       keep: true,
-      tidy: true,
       groups: groupsOption('fonts'),
     })
     assert.deepEqual(got, { packs: 1, files: 2, unpublished: [] })
@@ -528,6 +525,60 @@ describe('fetching', () => {
     assert.equal(readFileSync(join(clone, `${IMG}kiln.webp`), 'utf8'), 'kiln')
     assert.deepEqual(readdirSync(cacheDir), [])
   })
+
+  /** Serves the packs, spoiling the first `bad` answers for the picture pack with `spoil` */
+  async function flaky(release, bad, spoil) {
+    let asked = 0
+    const server = createServer((req, res) => {
+      const body = readFileSync(join(release, req.url))
+      if (!req.url.endsWith('img-1-01.tar') || ++asked > bad) return res.end(body)
+      spoil(res, body)
+    }).listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    return { server, source: `http://127.0.0.1:${server.address().port}`, asked: () => asked }
+  }
+
+  for (const [what, spoil] of [
+    ['a server error', (res) => res.writeHead(503).end()],
+    [
+      'a cut download',
+      (res, body) => {
+        res.writeHead(200, { 'Content-Length': body.length })
+        res.write(body.subarray(0, 512), () => res.destroy())
+      },
+    ],
+    ['damaged bytes', (res, body) => res.end(Buffer.alloc(body.length))],
+  ])
+    test(`after ${what} the pack is downloaded again, and three in a row fail the fetch`, async () => {
+      const { clone, lock, release } = packedClone()
+      const twice = await flaky(release, 2, spoil)
+      const always = await flaky(release, Infinity, spoil)
+      const lines = []
+      const cacheDir = temp()
+      const log = (line) => lines.push(line)
+      try {
+        const got = await fetchPacks(clone, lock, {
+          source: twice.source,
+          cacheDir,
+          retryMs: 1,
+          log,
+        })
+        assert.equal(got.files, 5)
+        assert.equal(twice.asked(), 3)
+        assert.equal(lines.filter((line) => line.endsWith('; trying again')).length, 2)
+        assert.deepEqual(readdirSync(cacheDir), [])
+        const fresh = tree({})
+        writeLock(fresh, lock)
+        await assert.rejects(
+          fetchPacks(fresh, lock, { source: always.source, cacheDir: temp(), retryMs: 1 }),
+        )
+        assert.equal(always.asked(), 3)
+        assert.ok(status(fresh, lock).missing.includes(`${IMG}kiln.webp`))
+      } finally {
+        twice.server.close()
+        always.server.close()
+      }
+    })
 })
 
 describe('sharing the files between checkouts', () => {
@@ -700,22 +751,12 @@ describe('sharing the files between checkouts', () => {
     assert.deepEqual(got, { packs: 0, files: 0, unpublished: ['models-2-01.tar'] })
   })
 
-  test('a tidied cache drops the stores of packs no longer needed', async () => {
-    const { lock, out, clone } = release()
-    const cacheDir = temp()
-    mkdirSync(join(cacheDir, 'extracted', 'img-0-01'), { recursive: true })
-    writeFileSync(join(cacheDir, 'extracted', 'img-0-01', 'old.webp'), 'old')
-    await fetchPacks(clone(), lock, { source: out, cacheDir, keep: true, share: true, tidy: true })
-    assert.deepEqual(readdirSync(join(cacheDir, 'extracted')).sort(), ['fonts-1-01', 'img-1-01'])
-  })
-
   test('without share the files are plain copies, as in CI', async () => {
     const { lock, out, clone } = release()
     const a = clone()
     const cacheDir = temp()
-    await fetchPacks(a, lock, { source: out, cacheDir, keep: true })
+    await fetchPacks(a, lock, { source: out, cacheDir })
     assert.equal(statSync(join(a, `${IMG}kiln.webp`)).nlink, 1)
-    assert.deepEqual(readdirSync(cacheDir).sort(), ['fonts-1-01.tar', 'img-1-01.tar'])
   })
 })
 

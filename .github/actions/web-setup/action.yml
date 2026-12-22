@@ -5,9 +5,9 @@
 # (./.github/actions/wasm) and the sheets fixtures; for the specs that run the real CLI the
 # toolchain and crate sources its licence notices read; the packed files: named groups (the
 # hosted fonts, 0.4 GB; a sparse build adds the model and SVG asset libraries, 0.2 GB, and
-# the AI fill's model, 14 MB) or every pack (5.8 GB with the template pictures), one cache
-# entry per packs.json shared by every system; and Playwright browsers, cached per
-# Playwright version, with their system libraries (and, for Firefox on Linux, a silent sound
+# the AI fill's model, 14 MB) or every pack (8.5 GB with the template pictures), downloaded
+# from the assets release and never cached; and Playwright browsers, cached per Playwright
+# version, with their system libraries (and, for Firefox on Linux, a silent sound
 # server).
 name: Web setup
 description: Node, Bun, dependencies, and optionally the WASM build, the packed files and Playwright browsers
@@ -19,7 +19,7 @@ inputs:
     description: "with build: 'true' for the job whose cargo cache is kept (./.github/actions/wasm)"
     default: 'false'
   packs:
-    description: "'none', 'all' (every pack) or pack groups joined by '+' (tools/packs/packs-lib.mjs), e.g. 'fonts' or 'fonts+models+svg-library+inpaint'"
+    description: "'none', 'all' (every pack) or pack groups joined by ',' (tools/packs/packs-lib.mjs), e.g. 'fonts' or 'fonts,models,svg-library,inpaint'"
     default: 'none'
   browsers:
     description: "Playwright browsers to install, space-separated, e.g. 'chromium' ('' for none)"
@@ -76,37 +76,21 @@ runs:
         cargo fetch --locked --manifest-path packages/xlsx-wasm/rust/Cargo.toml
         cargo fetch --locked --manifest-path packages/trace-wasm/rust/Cargo.toml
 
-    # groups joined by '+', not ',': a cache key may hold no comma
-    - name: Packed groups cache
-      if: inputs.packs != 'none' && inputs.packs != 'all'
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: .cache/packs-${{ inputs.packs }}
-        key: ${{ inputs.packs }}-packs-${{ hashFiles('packs.json') }}
-        restore-keys: ${{ inputs.packs }}-packs-
-        enableCrossOsArchive: true
-    - name: Fetch the named pack groups
-      if: inputs.packs != 'none' && inputs.packs != 'all'
+    # Straight from the public release on every run: the packs are most of the 10 GB GitHub
+    # keeps for this repository's caches, and restoring them saved a job a minute or two.
+    # No token: gladoffice/assets is public, and its download URLs are not rate-limited
+    # like the release API, which refused parallel jobs fetching 144 packs (HTTP 403).
+    - name: Fetch the packed files
+      if: inputs.packs != 'none'
       shell: bash
       env:
         PACKS: ${{ inputs.packs }}
-      # no token: gladoffice/assets is public, and its download URLs are not rate-limited
-      # like the release API, which refused parallel jobs fetching 144 packs (HTTP 403)
-      run: node tools/packs/packs.mjs fetch --group "${PACKS//+/,}" --cache ".cache/packs-$PACKS"
-    # one entry for every job and system that needs all packs
-    - name: Packed files cache
-      if: inputs.packs == 'all'
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: .cache/packs
-        key: build-packs-${{ hashFiles('packs.json') }}
-        restore-keys: build-packs-
-        enableCrossOsArchive: true
-    - name: Fetch template pictures and hosted fonts
-      if: inputs.packs == 'all'
-      shell: bash
-      # no token, as above
-      run: node tools/packs/packs.mjs fetch --cache .cache/packs
+      run: |
+        if [ "$PACKS" = all ]; then
+          node tools/packs/packs.mjs fetch --no-cache
+        else
+          node tools/packs/packs.mjs fetch --no-cache --group "$PACKS"
+        fi
 
     - name: Playwright version
       id: playwright

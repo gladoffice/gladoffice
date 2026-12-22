@@ -131,7 +131,7 @@ The push tier's wall clock is `web.yml`: setup, build, one E2E shard, the report
 
 | Step                                                        | Local measure (20 threads)                          | Runner estimate |
 | ----------------------------------------------------------- | --------------------------------------------------- | --------------- |
-| setup with caches (Bun, WASM, cargo, fonts pack)            | install 21 s, fonts pack 7 s, sheets fixtures 0.5 s | 2-4 min         |
+| setup with caches (Bun, WASM, cargo), fonts pack            | install 21 s, fonts pack 7 s, sheets fixtures 0.5 s | 2-4 min         |
 | sparse `build:web` and `check-web-build`                    | a full build 13 min at load 20-30 (vite 2 min)      | 11-15 min       |
 | E2E shard: setup, Chromium from cache, the build, its tests | 82 min of push-set tests in all                     | 7-9 min         |
 | report                                                      |                                                     | 1-2 min         |
@@ -625,7 +625,6 @@ electron:addon`, never on install. The root package's own `postinstall` (zh-TW
 | Cache                                                                                 | Key                                                                                              | Where                               |
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------- |
 | Bun packages (`~/.bun/install/cache`)                                                 | system + `bun.lock`                                                                              | `.github/actions/web-setup`         |
-| packs, all (8.5 GB) or named groups (fonts 0.4 GB; models and SVG library 0.2 GB)     | `packs.json`, one entry for every system                                                         | `.github/actions/web-setup`         |
 | Playwright browsers                                                                   | system + Playwright version + browsers                                                           | `.github/actions/web-setup`         |
 | generated WASM (`packages/xlsx-wasm/generated`, `packages/trace-wasm/generated`)      | system + the spreadsheet engine's and the image tracer's Rust sources and build scripts          | `.github/actions/wasm`              |
 | `wasm-bindgen` 0.2.114 binary                                                         | system + version                                                                                 | `.github/actions/wasm`              |
@@ -635,11 +634,13 @@ electron:addon`, never on install. The root package's own `postinstall` (zh-TW
 | visual-diff baselines                                                                 | run id (newest restores)                                                                         | `release-suite.yml` › `visual-diff` |
 
 A job whose WASM cache hits compiles no Rust for it; on a miss each job that needs the WASM
-builds it once (a few minutes) and the next run hits. The packs take about 6.2 GB of the
-repository's 10 GB; the cargo entries are one per system for that reason. When `packs.json`
-changes the new entry restores from the old one (`restore-keys`) and the old is evicted as
-the least recently used. If the cache runs short, cache only the fonts and download the
-5.4 GB of pictures from the release in the jobs that need them.
+builds it once (a few minutes) and the next run hits. The cargo entries are one
+per system because GitHub keeps 10 GB for the repository and evicts the least recently used.
+
+The packs (8.5 GB in all) are not cached: every job downloads them from the public
+`gladoffice/assets` release. Fetching all of them took 1 to 3 minutes on Linux (run
+50917840093, 2026-12-21), where restoring them took 30 to 60 s, and their entry was 7.8 GB of
+the 10. `packs.mjs` tries a failed download three times and checks each pack's hash.
 
 ## Running a tier locally
 
