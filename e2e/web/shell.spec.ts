@@ -21,6 +21,10 @@ import { gladDocument } from './glad-file'
 // without (architecture.md, Feature switches)
 test.skip(!featureSvgAndVideo, 'SVG or Video is off')
 
+// Home's strip and the gallery load after the page's first paint, all of it main-thread work:
+// 4 to 14 s at CPU throttle 4 (docs/testing/e2e.md, Timing in tests: a wait is generous)
+const TEMPLATES_LOAD = 60_000
+
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
@@ -736,11 +740,11 @@ test("a template card opens its preview at the template's address, and Back clos
 }) => {
   await page.goto('/')
   const card = page.locator('.templates-section').getByTestId('template-card').first()
-  await expect(card).toBeVisible({ timeout: 15_000 })
+  await expect(card).toBeVisible({ timeout: TEMPLATES_LOAD })
   // one control: no caption, no preview button of its own
   await expect(card.getByRole('button')).toHaveCount(0)
   await expect(card).not.toContainText('Click to edit')
-  const name = (await card.getAttribute('aria-label'))!
+  const name = (await card.locator('.card-name').textContent())!
   await expect(
     page.locator('.templates-section').getByRole('link', { name }).first(),
   ).toHaveAttribute('aria-haspopup', 'dialog')
@@ -756,7 +760,7 @@ test("a template card opens its preview at the template's address, and Back clos
   await expect(page.locator('.tab')).toHaveCount(0)
   // the address opens the same preview again; Escape leaves Home
   await page.goto(address)
-  await expect(preview).toBeVisible({ timeout: 15_000 })
+  await expect(preview).toBeVisible({ timeout: TEMPLATES_LOAD })
   await page.keyboard.press('Escape')
   await expect(preview).toBeHidden()
   await expect(page).toHaveURL(/#\/home$/)
@@ -768,9 +772,9 @@ test('a card pressed while its thumbnail arrives still opens its preview', async
   // removed, so the card's contents take no pointer events
   await page.goto('/')
   const card = page.locator('.templates-section').getByTestId('template-card').first()
-  await expect(card).toBeVisible({ timeout: 15_000 })
+  await expect(card).toBeVisible({ timeout: TEMPLATES_LOAD })
   await card.scrollIntoViewIfNeeded()
-  const name = (await card.getAttribute('aria-label'))!
+  const name = (await card.locator('.card-name').textContent())!
   const box = (await card.locator('[data-card-frame]').boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
@@ -787,14 +791,14 @@ test('a card pressed while its thumbnail arrives still opens its preview', async
 test("a gallery card's preview returns to the gallery on Back", async ({ page }) => {
   await page.goto('/#/templates?category=poster')
   const gallery = page.locator('#template-gallery')
-  await expect(gallery).toBeVisible({ timeout: 15_000 })
+  await expect(gallery).toBeVisible({ timeout: TEMPLATES_LOAD })
   const search = gallery.getByPlaceholder('Search by name, tag or style')
   await search.fill('poster')
   await expect(gallery.getByTestId('template-count')).not.toHaveText('Searching…', {
     timeout: 60_000,
   })
   const card = gallery.getByTestId('template-card').first()
-  const name = (await card.getAttribute('aria-label'))!
+  const name = (await card.locator('.card-name').textContent())!
   await card.click()
   const preview = gallery.getByRole('dialog', { name })
   await expect(preview).toBeVisible()

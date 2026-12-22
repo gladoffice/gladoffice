@@ -48,6 +48,8 @@ async function expectTightCaption(card: Locator, direction: string) {
 test('template captions stay tight on Home and in the library in LTR and RTL', async ({
   browser,
 }) => {
+  // two first loads and two editor opens (docs/testing/e2e.md, Timing in tests)
+  test.slow()
   for (const [locale, direction, width, colorScheme] of [
     ['en-US', 'ltr', 1280, 'light'],
     ['ar', 'rtl', 390, 'dark'],
@@ -63,7 +65,7 @@ test('template captions stay tight on Home and in the library in LTR and RTL', a
       const home = page.locator('.templates-section')
       const card = home.getByTestId('template-card').first()
       await expectTightCaption(card, direction)
-      const name = await card.getAttribute('aria-label')
+      const name = await card.locator('.card-name').textContent()
       await card.click()
       await expect(page.locator('.template-preview')).toBeVisible()
       await expect(page.locator('.template-preview')).toContainText(name!)
