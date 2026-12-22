@@ -91,7 +91,7 @@ test("the web release builds with the runbook's addresses behind the gate and ke
     'git status --porcelain --untracked-files=normal',
     'name: gladoffice-cli',
     'path: ${{ runner.temp }}/gladoffice-cli.tgz',
-    'GLADOFFICE_CONVERT_DIR=',
+    'uses: ./.github/actions/office-converter',
     'bun run build:site',
     'node tools/check-deploy.mjs',
     'node tools/release-manifest.mjs --out gladoffice-web-manifest.txt',
@@ -111,8 +111,12 @@ test("the web release builds with the runbook's addresses behind the gate and ke
   )
 })
 
-test("the web release carries the desktop release's pinned office converter, checked against its hash", () => {
-  const step = stepOf(build, 'Office converter package')
+test("the web release, the desktop release and the suites' build carry one pinned office converter, checked against its hash", () => {
+  const step = read('.github/actions/office-converter/action.yml')
+  const uses = 'uses: ./.github/actions/office-converter\n'
+  const suite = read('.github/actions/web-build/action.yml')
+  assert.ok(suite.includes(uses) && suite.indexOf(uses) < suite.indexOf('bun run build:web'))
+  assert.ok(read('.github/workflows/desktop-release.yml').includes(uses))
   assert.match(step, /apps\/desktop\/converter\.json/)
   assert.match(step, /repo=\$\(node -p "require\('\.\/packs\.json'\)\.repo"\)/)
   assert.match(step, /gh release download "\$tag" --repo "\$repo" --pattern "\$asset"/)

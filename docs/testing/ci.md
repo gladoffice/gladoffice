@@ -102,9 +102,12 @@ can:
   runner made a different test or two fail in every burn-in round). A passed retry stands for
   the whole command, so in every command vitest is the last step: a step after it would count
   as passed without having run (`in every command of test:all vitest is the last step`,
-  `tools/ci/tests/test-shard.test.mjs`). Shard 1 also runs the MP3 wrapper's `cargo test` and the sheets compatibility gate. The API contract tests
-  (`packages/cli/tests/api-contract.test.ts`, `apps/web/tests/control-contract.test.ts`)
-  run there and fail when the public API differs from `packages/cli/api/`; the classifier
+  `tools/ci/tests/test-shard.test.mjs`). Some tests skip themselves where a program is
+  missing, so `.github/actions/test-tools` installs xmllint, poppler (the PDF typing tests)
+  and ffmpeg (the video and sound checks) here and in the release suites' Linux shards, and
+  fails the job when one is not there. Shard 1 also runs the MP3 wrapper's `cargo test` and
+  the sheets compatibility gate. The API contract tests
+  (`packages/cli/tests/api-contract.test.ts`, `apps/web/tests/control-contract.test.ts`) run there and fail when the public API differs from `packages/cli/api/`; the classifier
   `node tools/api-diff.mjs` runs from `test:affected` (docs/spec/agent-connector.md, Contract
   snapshot).
 - `web.yml` › `build`: one sparse `build:web` (`GLADOFFICE_SPARSE_BUILD=1`; of the packs only
@@ -236,7 +239,11 @@ record new visual-diff baselines after an intended change:
   the template picture the image editor specs open, the style thumbnails
   `template-site.spec.ts` lists and the geo pack (`video-map.spec.ts` skips without it);
   not the 7 GB picture pack, whose served copies are in `dist/`
-  (`tools/tests/e2e-ci-specs.test.mjs` checks the list).
+  (`tools/tests/e2e-ci-specs.test.mjs` checks the list). Like the deployed build it carries
+  the pinned office converter (`.github/actions/office-converter`, which the releases use
+  too): in these suites a converter spec fails instead of skipping when the build has none
+  (`converterManifest`, `e2e/web/helpers.ts`). The push tier's build has none, so there those
+  specs skip.
 - `.github/actions/web-build` makes and keeps that build; `e2e-throttle.yml` (the slow-CPU runs
   started by hand, [`e2e.md`](e2e.md) › Slow CPU) uses it too.
 - The jobs take that build through `.github/actions/web-dist`: a download can pass with files
@@ -283,8 +290,7 @@ record new visual-diff baselines after an intended change:
   summary; the reports are the artifact `lighthouse`. A runner is a dedicated VM, but its
   CPU still varies between runs: when only performance fails and the code did not change
   what loads first, re-measure performance locally on an idle machine (Running a tier
-  locally) and record the result in `docs/spec/quality.md`. The build has no office
-  converter (`GLADOFFICE_CONVERT_DIR` is unset in CI), unlike a deploy.
+  locally) and record the result in `docs/spec/quality.md`.
 - `a11y`: the complete axe-core scan of the app, `bun run check:a11y`
   (`e2e/a11y/`, docs/spec/accessibility.md, Automated scan), against the build on 4174,
   with `GLADOFFICE_A11Y_REPORT`; the artifact `a11y` holds its findings. A commit without

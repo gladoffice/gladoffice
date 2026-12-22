@@ -140,21 +140,7 @@ jobs:
       - name: Electron
         run: node node_modules/electron/install.js
       - name: Office converter package
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          tag=$(node -p "require('./apps/desktop/converter.json').tag")
-          asset=$(node -p "require('./apps/desktop/converter.json').asset")
-          sha=$(node -p "require('./apps/desktop/converter.json').sha256")
-          repo=$(node -p "require('./packs.json').repo")
-          mkdir -p .cache/converter
-          gh release download "$tag" --repo "$repo" --pattern "$asset" --dir .cache/converter --clobber
-          echo "$sha  .cache/converter/$asset" | sha256sum -c -
-          tar -xzf ".cache/converter/$asset" -C .cache/converter
-          # a native path (Git Bash's $PWD is /d/... on Windows)
-          echo "GLADOFFICE_CONVERT_DIR=$(node -p "require('path').resolve('.cache/converter/convert')")" >> "$GITHUB_ENV"
+        uses: ./.github/actions/office-converter
       - name: Spreadsheet engine WASM
         uses: ./.github/actions/wasm
       # the native libraries the packages carry beside the app (docs/spec/native-compute.md:

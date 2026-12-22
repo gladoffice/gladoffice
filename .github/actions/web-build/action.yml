@@ -7,6 +7,9 @@ description: Builds the web app, checks the bundle and its budgets, and keeps it
 runs:
   using: composite
   steps:
+    # as the deployed build has it (release-web.yml): without it the converter's specs skip
+    - name: Office converter package
+      uses: ./.github/actions/office-converter
     - name: Build static distribution
       shell: bash
       run: bun run build:web

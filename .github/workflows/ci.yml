@@ -299,10 +299,8 @@ jobs:
       - name: Let Chromium sandbox itself
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
-      # pptx-engine's OOXML schema gate validates saved decks with xmllint
-      # (tools/ooxml-validate); the runner image is not guaranteed to have it.
-      - name: Install xmllint
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxml2-utils
+      - name: xmllint, poppler and ffmpeg
+        uses: ./.github/actions/test-tools
 
       - name: Test Music MP3 wrapper
         if: matrix.shard == 1

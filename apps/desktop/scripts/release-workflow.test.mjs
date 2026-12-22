@@ -105,13 +105,8 @@ test('the release workflow builds Linux and Windows with electron-builder', () =
   assert.doesNotMatch(workflow, /tauri (build|signer)|tauri-driver|webkit2gtk|gstreamer|TAURI_/i)
   // bun installs without lifecycle scripts, so Electron's own download runs by hand
   before(pkg, 'node node_modules/electron/install.js', 'scripts/package.mjs')
-  // the converter is downloaded, checked against its pin and handed to the web build
-  assert.match(pkg, /converter\.json/)
-  // from the build-file repository, like the packs (packs.json "repo")
-  assert.match(pkg, /repo=\$\(node -p "require\('\.\/packs\.json'\)\.repo"\)/)
-  assert.match(pkg, /gh release download "\$tag" --repo "\$repo" --pattern "\$asset"/)
-  assert.match(pkg, /sha256sum -c/)
-  before(pkg, 'GLADOFFICE_CONVERT_DIR=', 'scripts/app-web.mjs --desktop')
+  // the pinned converter, handed to the web build (tools/tests/release-web-workflow.test.mjs)
+  before(pkg, './.github/actions/office-converter', 'scripts/app-web.mjs --desktop')
   before(pkg, 'scripts/app-web.mjs --desktop', 'scripts/package.mjs')
   // the addon and the engine, and the libraries the packages carry
   before(pkg, '-p gladoffice-desktop-node -p gladoffice-desktop-core', 'scripts/package.mjs')

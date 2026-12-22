@@ -451,6 +451,22 @@ test('the font-site mode serves every font site up to the one new families go to
 
 const action = (name) => readFileSync(new URL(`.github/actions/${name}/action.yml`, repo), 'utf8')
 
+test('the unit tests and the Linux shards have the programs their tests skip without, and a missing one fails the job', () => {
+  for (const [text, run] of [
+    [job(workflow('ci.yml'), 'test'), 'tools/ci/test-shard.mjs'],
+    [job(suite(), 'linux'), 'playwright test'],
+  ]) {
+    const at = text.indexOf('uses: ./.github/actions/test-tools\n')
+    assert.ok(at > 0 && at < text.indexOf(run), run)
+  }
+  const tools = action('test-tools')
+  assert.match(tools, /apt-get install [^\n]*libxml2-utils poppler-utils ffmpeg$/m)
+  assert.match(
+    tools,
+    /set -euo pipefail[\s\S]*for tool in xmllint pdftotext pdftoppm ffmpeg ffprobe; do command -v "\$tool"; done/,
+  )
+})
+
 /** the paths the upload of `artifact` in a workflow or an action lists */
 const uploadPaths = (text, artifact) =>
   (text.split(new RegExp(`name: ${artifact}\n +path: \\|`))[1] ?? '')

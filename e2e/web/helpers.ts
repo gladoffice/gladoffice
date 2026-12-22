@@ -504,9 +504,19 @@ export async function saveDownload(
  * converter), and a static host may answer a missing file with the app shell (non-JSON).
  * Asked through `request`, a test can skip before it loads the app: Chromium crashes when a
  * context closes while the app's service worker is still installing (docs/testing/e2e.md,
- * Chromium service-worker crash).
+ * Chromium service-worker crash). The release suites' build carries it, so there a build
+ * without it fails instead of skipping the converter's tests.
  */
 export async function converterManifest(
+  from: Page | APIRequestContext,
+): Promise<{ modules: Record<string, string> } | null> {
+  const manifest = await readConverterManifest(from)
+  if (!manifest && process.env.CI && process.env.GLADOFFICE_E2E_SET === 'full')
+    throw new Error("The release suite's build has no office converter (GLADOFFICE_CONVERT_DIR)")
+  return manifest
+}
+
+async function readConverterManifest(
   from: Page | APIRequestContext,
 ): Promise<{ modules: Record<string, string> } | null> {
   const text =

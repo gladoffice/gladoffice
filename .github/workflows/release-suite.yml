@@ -81,6 +81,9 @@ jobs:
           browsers: ${{ matrix.browser }}
           # acp-agent and browser-bridge run on Chromium only
           cli: ${{ matrix.browser == 'chromium' }}
+      # tts-narration's MP4 check and the conversion matrix's schema checks
+      - name: xmllint, poppler and ffmpeg
+        uses: ./.github/actions/test-tools
       - name: The build
         uses: ./.github/actions/web-dist
       - name: Round trips, shard ${{ matrix.shard }} of ${{ env.LINUX_SHARDS }}
