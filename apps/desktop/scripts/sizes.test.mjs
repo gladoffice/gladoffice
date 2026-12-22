@@ -46,17 +46,20 @@ test('the sizes script measures Electron, the addon and engine, and each package
   )
 })
 
-test('the Windows runtime has a budget of its own, as Electron is larger there', (t) => {
+test('Windows has budgets of its own for the runtime, larger there, and the installer', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'gladoffice-sizes-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   mkdirSync(join(root, 'win-unpacked/resources'), { recursive: true })
   writeFileSync(join(root, 'win-unpacked/gladoffice.exe'), Buffer.alloc(1000))
-  assert.deepEqual(measure(root)[0], {
-    what: 'Electron runtime (win-unpacked)',
-    bytes: 1000,
-    budget: 342 * MiB,
-    ok: true,
-  })
+  writeFileSync(join(root, 'GladOffice-windows-x64-setup.exe'), Buffer.alloc(500))
+  assert.deepEqual(
+    measure(root).map(({ what, budget }) => [what, budget]),
+    [
+      ['Electron runtime (win-unpacked)', 342 * MiB],
+      ['Addon + gladoffice-engine (win-unpacked)', 30e6],
+      ['GladOffice-windows-x64-setup.exe', 401 * MiB],
+    ],
+  )
 })
 
 test('the packed asar holds only the bundles in out/ and no file over 60 MB', async (t) => {

@@ -1118,7 +1118,8 @@ Sizes table updated):
 | Electron runtime in the package (21 locales) | ≤ 285 MiB unpacked, on Windows 342 MiB (below)            |
 | Addon + `gladoffice-engine`                  | ≤ 30 MB (today's Rust code without Tauri and WebKit glue) |
 | `.deb`                                       | ≤ 425 MiB (owner decision, 2026-12-11)                    |
-| NSIS (and the Beta `.rpm`)                   | ≤ Tauri's measured size + 90 MiB (about 290 MiB)          |
+| NSIS (the Windows installer)                 | ≤ 401 MiB (decision 2026-12-22)                           |
+| `.rpm` (Beta)                                | ≤ Tauri's measured size + 90 MiB (about 290 MiB)          |
 | AppImage                                     | ≤ 490 MiB (owner decision, 2026-12-11)                    |
 | RAM, Home open, idle 30 s (sum of PSS)       | ≤ the web app in Chrome + 120 MB                          |
 | RAM, compute process before any native call  | 0 (not started)                                           |
@@ -1130,7 +1131,9 @@ package budgets): Electron brings its own Chromium, and the packages carry ONNX 
 On Windows the runtime's budget is 342 MiB (decision 2026-12-22): the first
 Windows build measured 326.2 MiB, of which 325.4 MiB are Electron 45.7.0's own files with our
 21 locales (the binary 239 MiB, `dxcompiler.dll` 25 MiB, locales 17 MiB), so 285 MiB, set
-from the Linux build, cannot be met there.
+from the Linux build, cannot be met there. The Windows installer's 401 MiB (decision
+2026-12-22) is the 381.9 MiB measured with the office converter, as a release carries it,
+plus about 5 % (GitHub run 51091468808); without the converter it is 277 MiB.
 Beta looks at downloading the models on demand instead of shipping them.
 
 ## Tests
