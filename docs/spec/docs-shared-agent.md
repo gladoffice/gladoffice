@@ -847,8 +847,12 @@ Legacy AI controls remain until the replacement is mounted and verified.
 
 The native browser entry exposes `EditorHandle.agent` only when the shell supplied
 an explicit per-mount session ID. The availability UI boolean is not a provider
-grant. While the controller is loading, inspection rejects
-without presenting the initial empty editor as the opened file. Loading, read mode,
+grant. While the controller is loading, a request never sees the initial empty editor as the
+opened file: it waits until the document is open ([agent-editors.md](agent-editors.md), A
+document still opening); a failed open closes the entry, which ends the wait. Acceptance
+(`apps/docs/tests/shared-agent-mount.test.ts`):
+`a request while the document opens waits for it, and ends with the mount or after 20 s`.
+Loading, read mode,
 protection, source replacement and track-change policy remain live. Closing the
 entry disposes the adapter synchronously before controller teardown starts.
 

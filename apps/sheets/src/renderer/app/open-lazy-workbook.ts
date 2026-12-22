@@ -19,6 +19,7 @@ import type { PlanContext } from '../plan-operations'
 import { dropLoadArtifacts } from '../load-undo-artifacts'
 import type { SheetsChrome } from '../../chrome/store.svelte'
 import { loadedFindService } from '../find-loader'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { withDefaultBarLabels } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import type { ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import type { WorkbookFile } from '../../shared/desktop-api'
@@ -254,7 +255,8 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
     applyDefinedNames(univerRef.current, selected, state)
     const runtime = univerRef.current
     if (runtime) {
-      requestAnimationFrame(() => {
+      // goes on without a frame too: a hidden page, or a background tab in Firefox, draws none
+      void nextPaint().then(() => {
         const workbook = runtime.univerAPI.getActiveWorkbook()
         if (!workbook) {
           opts?.onInitialRangeLoaded?.()

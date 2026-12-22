@@ -2423,6 +2423,11 @@ saves its drawing and undoes`.
   `a recalculation keeps the caret and the help of a formula edited in the formula bar`,
   `an outside write to the cell being edited is kept when the edit ends`,
   `an existing formula opens help from the formula bar after language changes`.
+- **Function suggestions.** The list shown while a function name is typed takes Tab, Enter
+  and the arrows from the moment it shows. Univer listened only after the browser had drawn
+  it, so on a slow computer Tab entered `=SUM` as it stood (#NAME?) and moved to the next
+  cell; the same patch closes that gap (2026-12-22; E2E, `sheets-formulas.spec.ts`:
+  `Tab accepts a function from the moment the list shows it`).
 - **Language and theme.** The chrome reads the language from its store; the island
   runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
   dictionaries. Colours come from the tokens, so the theme switch needs no code.

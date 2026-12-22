@@ -14,7 +14,7 @@ import { resolveQueue } from '@gladoffice/docs-core/ai/edit-queue'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import type { DocumentController } from '../document-controller.svelte'
 import { currentDocGeneration } from '../file-actions'
-import { lazyAgentSurface } from '@gladoffice/platform/lazy-agent-surface'
+import { lazyAgentSurface, openingWait } from '@gladoffice/platform/lazy-agent-surface'
 import type { createDocsAgentSurface } from './agent-surface'
 import { createDocsAgentQueue } from './agent-queue'
 import { createDocsAgentWriter, type WriterRun } from './agent-writer.svelte'
@@ -158,7 +158,11 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
   })
   let writerPolicy = revision
   let warmed = false
+  const opening = openingWait()
   const releaseEffects = $effect.root(() => {
+    $effect.pre(() => {
+      if (controller.doc && !controller.docLoading) opening.release()
+    })
     $effect.pre(() => {
       // Permission or loading changes are terminal for an active write.
       if (policy().revision !== writerPolicy) {
@@ -199,14 +203,17 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       : !controller.doc || controller.docLoading
         ? { ok: false, code: 'forbidden', message: 'The document is still opening.' }
         : null
+  /** The refusal, once the document is open or will not be; a failed open disposes the mount. */
+  const settled = async (): Promise<Reply<never> | null> => {
+    if (!disposed && unavailable()) await opening.wait()
+    if (unavailable()) return unavailable()
+    // another document may have started opening while the surface loaded
+    await lazy.ready()
+    return unavailable()
+  }
   const surface: AgentSurface = {
-    inspect: async (request) => {
-      if (unavailable()) return unavailable()!
-      // another document may have started opening while the surface loaded
-      await lazy.ready()
-      return unavailable() ?? lazy.inspect(request)
-    },
-    beginRun: (request) => lazy.beginRun(request),
+    inspect: async (request) => (await settled()) ?? lazy.inspect(request),
+    beginRun: async (request) => (await settled()) ?? lazy.beginRun(request),
     execute: (request, options) => lazy.execute(request, options),
     endRun: (request) => lazy.endRun(request),
     undoRun: (request) => lazy.undoRun(request),
@@ -294,6 +301,7 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
     dispose() {
       if (disposed) return
       disposed = true
+      opening.release()
       // Abort and close the mutation gate before any Svelte/controller teardown.
       writer?.dispose()
       lazy.dispose()

@@ -3,6 +3,7 @@ import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import english from '@univerjs/sheets-formula/locale/en-US'
 import french from '@univerjs/sheets-formula/locale/fr-FR'
 import { editor, fallbackFileApis } from './helpers'
+import { cell } from './sheets-helpers'
 
 test.use({ serviceWorkers: 'block', actionTimeout: 30_000 })
 
@@ -127,6 +128,37 @@ for (const [help, input] of [
     }
   })
 }
+
+test('Tab accepts a function from the moment the list shows it', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  // the press comes with the list itself, before the browser goes on to any later task: a
+  // slow computer leaves that much time between the list and what React runs after it
+  await frame.locator('body').evaluate((body) => {
+    const watch = new MutationObserver(() => {
+      if (!body.querySelector('ul[data-u-comp="sheets-formula-editor"] li')) return
+      watch.disconnect()
+      const init = {
+        key: 'Tab',
+        code: 'Tab',
+        keyCode: 9,
+        which: 9,
+        bubbles: true,
+        cancelable: true,
+      }
+      body.ownerDocument.activeElement!.dispatchEvent(new KeyboardEvent('keydown', init))
+    })
+    watch.observe(body, { childList: true, subtree: true })
+  })
+  await page.keyboard.type('=SUM')
+  await expect(frame.getByText('SUM(', { exact: false }).first()).toBeVisible()
+  await page.keyboard.type('1,2)')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => cell(frame, 'A1')).toBe(3)
+})
 
 /** Opens A1's formula in the formula bar with the caret before its closing bracket. */
 async function editA1InFormulaBar(page: Page, frame: FrameLocator) {
