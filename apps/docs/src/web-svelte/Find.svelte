@@ -35,6 +35,7 @@
     type FindPanelProps,
   } from '../renderer/find-panel-actions'
   import { createNavigationSearch, type SearchState } from '../renderer/navigation-search'
+  import { isComposing } from '@gladoffice/ui/composing'
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   let {
     editor,
@@ -243,7 +244,7 @@
     jumpTo(editor, pos)
   }
   function gotoKey(e: KeyboardEvent) {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && !isComposing(e)) {
       e.preventDefault()
       runGoTo(e.shiftKey ? -1 : 1, true)
     }
@@ -256,7 +257,7 @@
   tabindex="-1"
   aria-label={t('appFindPlaceholder')}
   onkeydown={(e) => {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && !isComposing(e)) {
       e.preventDefault()
       e.stopPropagation()
       close()
@@ -303,7 +304,7 @@
           search?.schedule(query)
         }}
         onkeydown={(e) => {
-          if (e.key === 'Enter') {
+          if (e.key === 'Enter' && !isComposing(e)) {
             e.preventDefault()
             scrollTo(search?.step(e.shiftKey ? -1 : 1) ?? null)
           }
@@ -379,7 +380,7 @@
           aria-label={t('appReplacePlaceholder')}
           bind:value={replacement}
           onkeydown={(e) => {
-            if (e.key === 'Enter') {
+            if (e.key === 'Enter' && !isComposing(e)) {
               e.preventDefault()
               replace()
             }

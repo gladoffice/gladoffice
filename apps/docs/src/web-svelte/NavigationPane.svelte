@@ -44,6 +44,7 @@
   import { createNavigationSearch, type SearchState } from '../renderer/navigation-search'
   import NavigationPages from './NavigationPages.svelte'
   import NavigationMenu from './NavigationMenu.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
 
   let {
     editor,
@@ -337,6 +338,7 @@
       spellcheck={false}
       oninput={(e) => onQuery(e.currentTarget.value)}
       onkeydown={(e) => {
+        if (isComposing(e)) return
         if (e.key === 'Enter') {
           e.preventDefault()
           goMatch(search?.step(e.shiftKey ? -1 : 1) ?? null)

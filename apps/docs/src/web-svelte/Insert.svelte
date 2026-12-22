@@ -24,6 +24,7 @@
   } from '@gladoffice/docs-core/editor/active-editor'
   import { runUiOps } from '@gladoffice/docs-core/ai/ops'
   import { WORDART_PRESETS, wordArtStrokePx } from '@gladoffice/ui/wordart-presets'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { SHAPE_GALLERY_GROUPS } from '@gladoffice/ui/shape-library'
   import {
     supportsInsert,
@@ -325,7 +326,7 @@
     })
   }
   function keyboard(event: KeyboardEvent) {
-    if (!props.dropdown || event.isComposing) return
+    if (!props.dropdown || isComposing(event)) return
     if (closeMenuOnEscape(event, true, close, menus[props.dropdown])) return
     if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key))
       return

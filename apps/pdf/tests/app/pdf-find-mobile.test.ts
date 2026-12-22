@@ -65,6 +65,10 @@ it('PDF Find wraps narrow controls and preserves keyboard search navigation', ()
       0,
     );
   });
+  // an input method's keys pick a candidate or cancel the conversion
+  for (const key of ['Enter', 'Escape'])
+    flushSync(() => fireEvent.keyDown(input, { key, keyCode: 229 }));
+  expect(annotationStore.getState()).toMatchObject({ findCurrent: 0, findOpen: true });
   flushSync(() => fireEvent.keyDown(input, { key: 'Enter' }));
   expect(annotationStore.getState().findCurrent).toBe(1);
   expect(viewStore.getState().currentPage).toBe(1);

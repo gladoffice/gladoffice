@@ -9,6 +9,7 @@
   import { formStore } from '@/app/forms/formActions';
   import { t, watch } from '@/web-svelte/reactive';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
+  import { isComposing } from '@gladoffice/ui/composing';
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte';
   import AnnotationProperties from './AnnotationProperties.svelte';
   import FieldProperties from './FieldProperties.svelte';
@@ -65,7 +66,7 @@
       if (
         event.key !== 'Escape' ||
         event.defaultPrevented ||
-        event.isComposing ||
+        isComposing(event) ||
         collapsed ||
         window.innerWidth >= 640
       )

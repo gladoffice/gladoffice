@@ -2,6 +2,7 @@
 <script module lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { untrack } from 'svelte'
   import { on } from 'svelte/events'
@@ -405,7 +406,7 @@
 
   $effect(() =>
     on(window, 'keydown', (event) => {
-      if (event.key === 'Escape' && !busy) onClose()
+      if (event.key === 'Escape' && !busy && !isComposing(event)) onClose()
     }),
   )
 

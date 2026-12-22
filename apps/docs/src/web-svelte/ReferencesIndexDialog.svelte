@@ -5,6 +5,7 @@
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import Dialog from './Dialog.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   let {
     initial,
     lang,
@@ -38,7 +39,7 @@
       bind:value={term}
       {disabled}
       onkeydown={(event) => {
-        if (event.key === 'Enter' && !event.isComposing) {
+        if (event.key === 'Enter' && !isComposing(event)) {
           event.preventDefault()
           submit()
         }

@@ -89,7 +89,8 @@ it('Docs shortcuts claim handled keys synchronously and respect input compositio
     })
   const owned = key()
   owned.preventDefault()
-  for (const event of [owned, key({ isComposing: true }), key({ altKey: true })]) {
+  const composing = [key({ isComposing: true }), key({ keyCode: 229 })]
+  for (const event of [owned, ...composing, key({ altKey: true })]) {
     expect(await registry.dispatchShortcut(event, { inEditor: true })).toBe(false)
   }
   expect(await registry.dispatchShortcut(key(), { inEditor: false })).toBe(false)

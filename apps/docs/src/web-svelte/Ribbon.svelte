@@ -16,6 +16,7 @@
   import { createCommandRegistry } from '@gladoffice/docs-core/commands'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { isRtlUiLang } from '@gladoffice/docs-core/editor/direction'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { tabListKeydown } from '@gladoffice/ui/tab-keys'
   import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
   import type { RibbonActions, RibbonProps } from '../renderer/ribbon-props'
@@ -647,7 +648,7 @@
       }
       // ProseMirror prevents every Escape it receives, so one from the document still closes
       const fromDocument = event.target instanceof Element && !!event.target.closest('.ProseMirror')
-      if (event.key !== 'Escape' || event.isComposing || !dropdown) return
+      if (event.key !== 'Escape' || isComposing(event) || !dropdown) return
       if (event.defaultPrevented && !fromDocument) return
       const trigger = root.querySelector<HTMLButtonElement>(
         '[aria-expanded="true"]:not([data-ribbon-fold])',

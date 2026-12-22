@@ -26,6 +26,7 @@
     type MarkdownSlashMatch,
   } from '../renderer/markdown-tools'
   // the toolbar shows with a Markdown file: its style field loads Select while idle
+  import { isComposing } from '@gladoffice/ui/composing'
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
 
   let props: MarkdownToolsProps = $props()
@@ -244,7 +245,7 @@
   function slashKey(event: KeyboardEvent) {
     if (
       !slash ||
-      event.isComposing ||
+      isComposing(event) ||
       event.ctrlKey ||
       event.metaKey ||
       event.altKey ||
@@ -282,7 +283,7 @@
       blockPanel?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
   }
   function blockKey(event: KeyboardEvent) {
-    if (event.isComposing) return
+    if (isComposing(event)) return
     if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()

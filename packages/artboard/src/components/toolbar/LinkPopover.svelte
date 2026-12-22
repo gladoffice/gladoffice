@@ -13,6 +13,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
 
   /** Link the selection to another page of this document or to a web address */
@@ -163,7 +164,7 @@
               invalid = false
             }}
             onkeydown={(e) => {
-              if (e.key === 'Enter') applyUrl()
+              if (e.key === 'Enter' && !isComposing(e)) applyUrl()
             }}
           />
           <button type="button" class="apply" data-command="toolbar.link.Apply" onclick={applyUrl}>

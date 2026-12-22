@@ -9,6 +9,7 @@
    */
   import { onMount, untrack } from 'svelte'
   import { whileFront, type FrontSignal } from '@gladoffice/platform/front'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { FoliateBook, FoliateTocItem } from './foliate'
   import { listenersRun, relayLinks, type LinkRelay } from './frame-relay'
@@ -126,7 +127,7 @@
   function onKey(event: KeyboardEvent) {
     if (!view || event.altKey || event.ctrlKey || event.metaKey) return
     // Escape closes the side panel and the appearance: on a phone they lie over the page
-    if (event.key === 'Escape' && !event.isComposing && (panel || appearanceOpen)) {
+    if (event.key === 'Escape' && !isComposing(event) && (panel || appearanceOpen)) {
       event.preventDefault()
       panel = null
       appearanceOpen = false

@@ -6,6 +6,7 @@
 <script lang="ts">
   import type { AllowEditRange } from '../../renderer/dialog-models'
   import { getChrome } from '../context'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Dialog from './Dialog.svelte'
 
   const RANGE_REF = /^\$?[A-Za-z]{1,3}\$?\d{1,7}(?::\$?[A-Za-z]{1,3}\$?\d{1,7})?$/
@@ -83,7 +84,7 @@
           placeholder="A1:B4"
           bind:value={reference}
           onkeydown={(event) => {
-            if (event.key === 'Enter') add()
+            if (event.key === 'Enter' && !isComposing(event)) add()
           }}
         />
       </label>

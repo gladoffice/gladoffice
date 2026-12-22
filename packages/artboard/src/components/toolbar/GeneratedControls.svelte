@@ -15,6 +15,7 @@
   import GestureSlider from '../ui/GestureSlider.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
 
   /** Toolbar for editor-drawn pictures: recolor icons, re-encode QR codes. */
@@ -116,6 +117,7 @@
       placeholder={t('QR code link or text')}
       onblur={commit}
       onkeydown={(e) => {
+        if (isComposing(e)) return
         if (e.key === 'Enter') e.currentTarget.blur()
         if (e.key === 'Escape') {
           draft = qrText

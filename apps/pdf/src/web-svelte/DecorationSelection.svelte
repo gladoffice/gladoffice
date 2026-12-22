@@ -4,6 +4,7 @@
   import { t } from '@/app/i18n.svelte';
   import { htmlDir } from '@gladoffice/i18n';
   import type { DecorationSelectionProps } from './decoration-selection';
+  import { isComposing } from '@gladoffice/ui/composing';
 
   let {
     documentKey,
@@ -34,7 +35,7 @@
     onSelect(null);
   }
   function keydown(event: KeyboardEvent) {
-    if (event.isComposing) return;
+    if (isComposing(event)) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();

@@ -6,6 +6,7 @@
      ArrowDown step it. `oninput` follows readable values live while typing. -->
 <script lang="ts">
   import { formatUnitValue, parseUnitValue, type Unit } from '../units'
+  import { isComposing } from '../composing'
   import UnitBox from './UnitBox.svelte'
 
   type Attrs = Record<string, string | number | boolean | undefined>
@@ -88,7 +89,7 @@
     if (n !== null) onCommit(clamp(n))
   }
   function keydown(event: KeyboardEvent & { currentTarget: HTMLInputElement }): void {
-    if (disabled || event.isComposing) return
+    if (disabled || isComposing(event)) return
     if (event.key === 'Enter') {
       event.preventDefault()
       if (blurOnEnter) event.currentTarget.blur()

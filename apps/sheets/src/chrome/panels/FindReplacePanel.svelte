@@ -27,6 +27,7 @@
     REPLACE_HISTORY_KEY,
   } from '../../renderer/find-replace-session'
   import { localPrefs } from '@gladoffice/platform/local-pref'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { getChrome } from '../context'
 
@@ -201,13 +202,13 @@
   }
 
   function onPanelKey(event: KeyboardEvent): void {
-    if (event.key !== 'Escape') return
+    if (event.key !== 'Escape' || isComposing(event)) return
     event.stopPropagation()
     chrome.actions.closeFindReplace()
   }
 
   function stepOnEnter(event: KeyboardEvent): void {
-    if (event.key === 'Enter') findStep(event.shiftKey ? 'previous' : 'next')
+    if (event.key === 'Enter' && !isComposing(event)) findStep(event.shiftKey ? 'previous' : 'next')
   }
 
   const results = $derived.by(() => {

@@ -6,6 +6,7 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { annotationStore } from '@/app/stores/annotationStore';
   import { viewStore } from '@/app/stores/viewStore';
+  import { isComposing } from '@gladoffice/ui/composing';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { t } from '@/web-svelte/reactive';
 
@@ -96,6 +97,7 @@
       value={query}
       oninput={(e) => annotationStore.getState().setFindQuery(e.currentTarget.value)}
       onkeydown={(e) => {
+        if (isComposing(e)) return;
         if (e.key === 'Enter') step(e.shiftKey ? -1 : 1);
         if (e.key === 'Escape') annotationStore.getState().setFindOpen(false);
       }}

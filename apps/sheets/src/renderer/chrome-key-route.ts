@@ -10,6 +10,7 @@
 import { ICommandService } from '@univerjs/core'
 import { ILayoutService, IShortcutService } from '@univerjs/ui'
 import type { UniverRuntime } from './univer-state'
+import { isComposing } from '@gladoffice/ui/composing'
 
 const CHROME = '.excel-header, .status-bar'
 /** controls that own their keys, and everything Univer draws itself */
@@ -36,7 +37,8 @@ interface ChromeKeyEvent {
 
 /** a Ctrl/⌘ chord pressed on a chrome control that does not use it */
 export function isChromeShortcut(event: ChromeKeyEvent): boolean {
-  if (!(event.ctrlKey || event.metaKey) || event.defaultPrevented || event.isComposing) return false
+  if (!(event.ctrlKey || event.metaKey) || event.defaultPrevented || isComposing(event))
+    return false
   // a modifier on its own is no chord yet
   if (['Control', 'Meta', 'Shift', 'Alt'].includes(event.key)) return false
   const target = event.target

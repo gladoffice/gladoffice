@@ -5,6 +5,7 @@
   import type { ImageToolsSession, ImageToolEdit } from '@/app/editor/image-tools-session';
   import type { PixelCrop } from '@/app/editor/image-tools-pixels';
   import type { ImagePixels } from '@/engine/text/util/imagePixels';
+  import { isComposing } from '@gladoffice/ui/composing';
 
   interface Labels {
     title: string;
@@ -131,7 +132,7 @@
   }
   function keydown(event: KeyboardEvent) {
     event.stopPropagation();
-    if (event.isComposing) return;
+    if (isComposing(event)) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       close();

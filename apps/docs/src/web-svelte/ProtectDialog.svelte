@@ -16,6 +16,7 @@
   import Dialog from './Dialog.svelte'
   import PasswordInput from './PasswordInput.svelte'
   import FieldError from './FieldError.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   let {
     writeProtection,
     protection,
@@ -138,7 +139,7 @@
     }
   }
   function enter(event: KeyboardEvent) {
-    if (event.key === 'Enter' && !event.isComposing) {
+    if (event.key === 'Enter' && !isComposing(event)) {
       event.preventDefault()
       void submit()
     }

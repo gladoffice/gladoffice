@@ -4,6 +4,7 @@
      Go, Enter or a double-click on a name jumps; a failure shows inline. -->
 <script lang="ts">
   import { getChrome } from '../context'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Dialog from './Dialog.svelte'
 
   const chrome = getChrome()
@@ -28,7 +29,8 @@
           bind:value={reference}
           placeholder={t('dlgGoToRefPlaceholder')}
           onkeydown={(event) => {
-            if (event.key === 'Enter' && reference.trim() !== '') go(reference)
+            if (event.key === 'Enter' && !isComposing(event) && reference.trim() !== '')
+              go(reference)
           }}
         />
       </label>

@@ -144,6 +144,18 @@ afterEach(() => {
 })
 
 describe('model library browser', () => {
+  it("Escape closes it, but not an input method's Escape in the search", async () => {
+    const { $, onClose } = await setup()
+    const press = (init: KeyboardEventInit) =>
+      $('[data-library-search]')!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, ...init }),
+      )
+    press({ keyCode: 229 })
+    expect(onClose).not.toHaveBeenCalled()
+    press({})
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
   it('searches by name and tag and filters by category and source with counts', async () => {
     const { items, choose, type, optionTexts, $ } = await setup()
     expect(document.activeElement).toBe($('[data-library-search]'))

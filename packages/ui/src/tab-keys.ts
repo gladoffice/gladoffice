@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { isComposing } from './composing'
+
 /**
  * The ARIA tab pattern's keys in a tab list (docs/spec/accessibility.md, Keyboard › Composite
  * widgets): ArrowRight and ArrowLeft move the focus to the next and previous tab (mirrored in
@@ -12,7 +14,7 @@ export function tabListKeydown(
   tabs: readonly HTMLElement[],
   rtl = false,
 ): boolean {
-  if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return false
+  if (isComposing(event) || event.altKey || event.ctrlKey || event.metaKey) return false
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return false
   const at = tabs.findIndex((tab) => tab.contains(event.target as Node))
   if (at < 0 || !tabs.length) return false

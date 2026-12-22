@@ -29,6 +29,7 @@
     type CellValue,
   } from '../renderer/table-dialog-values'
   import { createTableDialogSession } from '../renderer/table-dialog-session'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Dialog from './Dialog.svelte'
   import LengthInput from './LengthInput.svelte'
@@ -472,7 +473,7 @@
             altTouched = true
           }}
           onkeydown={(event) => {
-            if (event.key === 'Enter' && !event.isComposing) {
+            if (event.key === 'Enter' && !isComposing(event)) {
               event.preventDefault()
               submit()
             }

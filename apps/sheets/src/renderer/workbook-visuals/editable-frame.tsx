@@ -654,12 +654,7 @@ export function EditableShapeVisual({
             if (next !== (visual.text ?? '')) onEdit(visual.id, { text: next })
           }}
           onKeyDown={(event) => {
-            const action = shapeTextKeyAction({
-              key: event.key,
-              shiftKey: event.shiftKey,
-              isComposing: event.nativeEvent.isComposing,
-              keyCode: event.keyCode,
-            })
+            const action = shapeTextKeyAction(event.nativeEvent)
             if (!action) return
             event.preventDefault()
             if (action === 'cancel' && editorRef.current)

@@ -14,6 +14,7 @@ import {
 import { sameAddress, type Address } from './controller.svelte'
 import { voiceOf } from './entry'
 import type { DrawnBar } from './notation'
+import { isComposing } from '@gladoffice/ui/composing'
 
 /** Where the field is: a sung note and a verse (1-8). */
 export interface LyricField {
@@ -129,7 +130,7 @@ interface KeyLike {
  * an input method (composing, or Safari's commit key: keyCode 229) never ends it.
  */
 export function lyricKey(event: KeyLike): LyricEnd | undefined {
-  if (event.isComposing || event.keyCode === 229) return undefined
+  if (isComposing(event)) return undefined
   if (event.ctrlKey || event.metaKey || event.altKey) return undefined
   switch (event.key) {
     case ' ':

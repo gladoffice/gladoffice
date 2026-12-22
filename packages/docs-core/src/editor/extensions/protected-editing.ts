@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
+import { isComposing } from '@gladoffice/ui/composing'
 import { pastePlainText } from '@gladoffice/ui/pasted-html'
 import { Editor } from '@tiptap/core'
 import { DOMSerializer, type Node as PmNode } from '@tiptap/pm/model'
@@ -126,7 +127,8 @@ export function wireProtectedInteractionMode(
     }
   }
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || !dom.classList.contains('doc-content-editing')) return
+    if (event.key !== 'Escape' || isComposing(event)) return
+    if (!dom.classList.contains('doc-content-editing')) return
     setEditing(false)
     selectObject()
     dom.focus()

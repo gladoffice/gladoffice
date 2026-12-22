@@ -17,6 +17,7 @@
     NOTE_MARGIN_GUTTER,
     NOTE_MARGIN_SLOT,
   } from '@/app/annotations/note-margin-layout';
+  import { isComposing } from '@gladoffice/ui/composing';
   import './comment-margin.css';
 
   let {
@@ -82,7 +83,7 @@
     const keydown = (event: KeyboardEvent) => {
       const editable = event.target instanceof HTMLTextAreaElement;
       const key = event.key.toLowerCase();
-      const command = (event.ctrlKey || event.metaKey) && !event.isComposing;
+      const command = (event.ctrlKey || event.metaKey) && !isComposing(event);
       // Keep native draft undo local, but preserve shell save/print/zoom commands.
       if (!command || key === 'enter' || (editable && ['z', 'y'].includes(key))) stop(event);
     };
@@ -298,7 +299,7 @@
               }}
               onfocus={() => activate(thread.id)}
               onkeydown={(event) => {
-                if (event.isComposing) return;
+                if (isComposing(event)) return;
                 if (event.key === 'Escape') {
                   event.preventDefault();
                   cancel(thread.id);

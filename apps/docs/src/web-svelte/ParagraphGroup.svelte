@@ -33,6 +33,7 @@
   import { subscribeEditorChanges } from './subscribe-editor-changes'
   import Icon from './ParagraphIcon.svelte'
   import Palette from './RibbonColorPalette.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
 
   let props: ParagraphGroupProps = $props()
   const t: TFunc = (key, params) => translate(props.lang, key, params)
@@ -170,7 +171,7 @@
   })
   async function keys(event: KeyboardEvent, name: ParagraphMenu) {
     if (
-      event.isComposing ||
+      isComposing(event) ||
       closeMenuOnEscape(event, props.dropdown === name, close, launcher(name))
     )
       return

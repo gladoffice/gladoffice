@@ -2,6 +2,7 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { latexErrorText } from '@gladoffice/ui/svelte/latex-error'
   import { untrack } from 'svelte'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
@@ -80,7 +81,7 @@
       bind:value={latex}
       placeholder={t('appLatexPlaceholder')}
       onkeydown={(event) => {
-        if (event.key === 'Enter' && !event.isComposing) {
+        if (event.key === 'Enter' && !isComposing(event)) {
           event.preventDefault()
           insert()
         }

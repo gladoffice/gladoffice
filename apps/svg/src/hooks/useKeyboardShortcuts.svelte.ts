@@ -19,6 +19,7 @@ import {
 import { toggleMode } from '../store/mode'
 import { pictureFileOf, placeDomFile } from '../store/place-image'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
+import { isComposing } from '@gladoffice/ui/composing'
 import type { ZoomKey } from '@gladoffice/ui/zoom-keys'
 import { handleNodeEditKeyDown } from './useNodeEditing'
 
@@ -281,7 +282,7 @@ function saveFromField(editor: Editor, event: KeyboardEvent): void {
   if (!(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== 's') return
   if (!isEditableTarget(event.target)) return
   // nothing saves while an input method composes: the key is the composition's
-  if (event.isComposing) {
+  if (isComposing(event)) {
     event.stopPropagation()
     return
   }

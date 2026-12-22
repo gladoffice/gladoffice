@@ -2,6 +2,7 @@
 // What the quick-access group needs for its Search commands button in every first open
 // (docs/spec/command-search.md, The button and Keys); the search itself loads on use.
 import { IS_MAC } from '@gladoffice/i18n'
+import { isComposing } from '../composing'
 
 /**
  * The button's icon, GladOffice's own drawing (owner, 2026-11-20): a magnifier whose lens
@@ -32,7 +33,7 @@ export function holdTyping(target: Window): () => string {
     // AltGr's (Ctrl+Alt on Windows) and macOS's ⌥ are
     const chord = event.ctrlKey || (event.altKey && !IS_MAC)
     const shortcut = (chord && !event.getModifierState?.('AltGraph')) || event.metaKey
-    if (event.isComposing || shortcut) return
+    if (isComposing(event) || shortcut) return
     if (event.key === 'Backspace') text = [...text].slice(0, -1).join('')
     else if ([...event.key].length === 1) text += event.key
     else return

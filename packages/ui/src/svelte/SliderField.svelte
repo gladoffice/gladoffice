@@ -12,6 +12,7 @@
   import { dropdownOf } from '../menu-position'
   import { closeOnEscape, installPopoverDismiss } from '../popover-dismiss'
   import { parseUnitValue, type Unit } from '../units'
+  import { isComposing } from '../composing'
   import UnitBox from './UnitBox.svelte'
 
   type Attrs = Record<string, string | number | boolean | undefined>
@@ -117,7 +118,7 @@
     open = false
   }
   function fieldKey(event: KeyboardEvent & { currentTarget: HTMLInputElement }): void {
-    if (disabled || event.isComposing) return
+    if (disabled || isComposing(event)) return
     if (event.key === 'ArrowDown' && event.altKey) {
       event.preventDefault()
       open = true

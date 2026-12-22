@@ -38,6 +38,7 @@
     measureMaxLineWidth,
     resetTextMetricsCache,
   } from '@/engine/text/util/textMetrics';
+  import { isComposing } from '@gladoffice/ui/composing';
   import '@/app/editor/components/TextRunOverlay.css';
 
   const RENDER_MODE_INVISIBLE = 3;
@@ -881,7 +882,7 @@
     editTick += 1;
     editedAtRevision = pageRevision ?? -1;
     // Skip intermediate IME steps; compositionend commits the result.
-    if (composing || (e as unknown as InputEvent).isComposing) return;
+    if (composing || isComposing(e as unknown as InputEvent)) return;
     const el = e.currentTarget as HTMLDivElement;
     // Re-fit the token the user just typed into. Its painted width is the
     // PDF's advance for the ORIGINAL string, so leaving it alone lays the

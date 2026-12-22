@@ -55,6 +55,20 @@ describe('LinkPopover', () => {
     expect(editor.doc.pages[0].elements[0]!.link).toEqual({ show: 'next' })
   })
 
+  it('keys of an input method neither apply the address nor close the popover', async () => {
+    render(LinkPopover, { els: [a], ids: ['a'] })
+    await fireEvent.click(document.querySelector('button[aria-label="Link"]') as HTMLButtonElement)
+    const address = urlInput()!
+    await fireEvent.input(address, { target: { value: 'https://new.example' } })
+    const url = () => (editor.doc.pages[0].elements[0]!.link as { url: string }).url
+    await fireEvent.keyDown(address, { key: 'Enter', keyCode: 229 })
+    await fireEvent.keyDown(address, { key: 'Escape', keyCode: 229 })
+    expect(url()).toBe('https://a.example')
+    expect(document.querySelector('.artboard-pop')).not.toBeNull()
+    await fireEvent.keyDown(address, { key: 'Enter' })
+    expect(url()).toBe('https://new.example')
+  })
+
   it('a design offers no slide steps', async () => {
     render(LinkPopover, { els: [a], ids: ['a'] })
     await fireEvent.click(document.querySelector('button[aria-label="Link"]') as HTMLButtonElement)

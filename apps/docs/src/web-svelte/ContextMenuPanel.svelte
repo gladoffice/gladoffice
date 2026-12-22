@@ -15,6 +15,7 @@
   import { contextMenuItems, type ContextMenuItem } from '../renderer/context-menu-model'
   import { menuAt, submenuOf } from '@gladoffice/ui/menu-position'
   import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
+  import { isComposing } from '@gladoffice/ui/composing'
 
   let { props }: { props: EditorContextMenuProps & { lang: Lang } } = $props()
   const source = untrack(() => props.editor)
@@ -126,7 +127,7 @@
   let typed = ''
   let lastTyped = 0
   function keydown(event: KeyboardEvent) {
-    if (event.isComposing || closed || disposed) return
+    if (isComposing(event) || closed || disposed) return
     const current = (event.target as HTMLElement).closest?.('[role="menu"]') as HTMLElement | null
     if (event.key === 'Escape') {
       event.preventDefault()

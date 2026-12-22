@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { isComposing } from '@gladoffice/ui/composing'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { closeMenuOnEscape } from '../renderer/ribbon-focus'
   import { onDestroy, onMount, tick } from 'svelte'
@@ -81,7 +82,7 @@
     else actions.style(opened.kind, value, opened.target)
   }
   async function keydown(event: KeyboardEvent) {
-    if (event.isComposing || closeMenuOnEscape(event, !!menu, () => (menu = null), menu?.trigger))
+    if (isComposing(event) || closeMenuOnEscape(event, !!menu, () => (menu = null), menu?.trigger))
       return
     if (disabled || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
     const target = event.target as HTMLElement

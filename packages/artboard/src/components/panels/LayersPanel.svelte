@@ -8,6 +8,7 @@
   import { iconOf as typeIcon, labelOf } from './elementLabel'
   import { pagePlacement } from '../../utils/transform'
   import { preview } from '../responsive/preview.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import {
     flattenLayers,
@@ -331,9 +332,10 @@
             onfocus={(e) => e.currentTarget.select()}
             onblur={() => commitRename(el.id)}
             onkeydown={(e) => {
+              e.stopPropagation()
+              if (isComposing(e)) return
               if (e.key === 'Enter') commitRename(el.id)
               if (e.key === 'Escape') renamingId = null
-              e.stopPropagation()
             }}
             onclick={(e) => e.stopPropagation()}
             class="rename"

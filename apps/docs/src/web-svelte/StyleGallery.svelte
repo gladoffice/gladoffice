@@ -25,6 +25,7 @@
   const NO_STYLES: StyleMap = new Map()
   const NO_PENDING: Readonly<Record<string, StyleUpsert>> = {}
   import Icon from './ClipboardIcon.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
 
   let {
     editor,
@@ -129,7 +130,7 @@
     const escape = (event: KeyboardEvent) => {
       // a style menu opened from the expanded gallery closes first
       if (styleMenu?.isOpen()) return
-      if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing) {
+      if (event.key === 'Escape' && !event.defaultPrevented && !isComposing(event)) {
         event.preventDefault()
         onOpen(false)
         focusLauncher()

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { isComposing } from '@gladoffice/ui/composing'
 import { t, type StringKey } from './i18n/locale'
 
 export interface DocsShortcut {
@@ -67,7 +68,7 @@ export function createCommandRegistry(definitions: readonly DocsCommand[]) {
     list: () => [...commands.keys()].map(state),
     execute,
     async dispatchShortcut(event: KeyboardEvent, context: { inEditor: boolean }): Promise<boolean> {
-      if (event.defaultPrevented || event.isComposing) return false
+      if (event.defaultPrevented || isComposing(event)) return false
       for (const command of commands.values()) {
         if (command.scope !== 'document' && !context.inEditor) continue
         if (!command.shortcuts?.some((shortcut) => matches(event, shortcut))) continue

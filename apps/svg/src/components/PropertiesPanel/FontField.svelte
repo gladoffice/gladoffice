@@ -3,6 +3,7 @@
      opens the suite's shared font picker (docs/spec/fonts.md), fetched on first open. -->
 <script lang="ts">
   import { format, isLang } from '@gladoffice/i18n'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
   import { getEditor } from '../../store/editor.svelte'
   import { popoverPlacement } from '../../utils/popover-placement'
@@ -65,7 +66,7 @@
   bind:this={wrap}
   onkeydown={(event) => {
     // Escape closes the picker only; the selection stays
-    if (event.key !== 'Escape' || !open) return
+    if (event.key !== 'Escape' || !open || isComposing(event)) return
     event.stopPropagation()
     close()
   }}

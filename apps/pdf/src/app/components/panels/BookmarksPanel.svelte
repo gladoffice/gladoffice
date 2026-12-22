@@ -12,6 +12,7 @@
   } from 'lucide';
   import { buildHeadingOutline, type HeadingNode } from '@/app/navigation/heading-outline';
   import HeadingOutline from '@/web-svelte/HeadingOutline.svelte';
+  import { isComposing } from '@gladoffice/ui/composing';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { t } from '@/web-svelte/reactive';
   import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
@@ -236,6 +237,7 @@
               editing = null;
             }}
             onkeydown={(event) => {
+              if (isComposing(event)) return;
               if (event.key === 'Enter') event.currentTarget.blur();
               if (event.key === 'Escape') editing = null;
             }}

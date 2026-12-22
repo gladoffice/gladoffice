@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor } from '@tiptap/core'
+import { isComposing } from '@gladoffice/ui/composing'
 
 /** Keep the selection, reclaiming focus only during an explicit ribbon press. */
 export function keepDocumentFocus(
@@ -39,7 +40,7 @@ export function closeMenuOnEscape(
   close: () => void,
   opener?: HTMLElement | null,
 ): boolean {
-  if (event.key !== 'Escape' || event.isComposing || !open) return false
+  if (event.key !== 'Escape' || isComposing(event) || !open) return false
   event.preventDefault()
   event.stopPropagation()
   close()
