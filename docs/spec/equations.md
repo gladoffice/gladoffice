@@ -77,7 +77,10 @@ Opening a file reads no LaTeX: a formula from a file keeps only its OMML (`formu
 and inline equations carry `latex` only when the editor made them), and the LaTeX is read
 from the OMML when something asks for it (`formulaLatex`, `inlineMathLatex` in
 `docs-core/editor/equation`). The reader loads with the LaTeX parser, after Docs opens; the
-CLI awaits it. Until it has arrived, a double-click on a file's formula and its tooltip
+CLI awaits it. Re-editing a file's display equation replaces the equation alone: the
+paragraph's alignment, style, spacing and bookmarks stay (`apps/docs/tests/svelte-insert.test.ts`:
+`re-editing a file's display equation replaces the equation and keeps its paragraph`); the
+equation's own run formatting (colour, size) is written new. Until the reader has arrived, a double-click on a file's formula and its tooltip
 wait for it.
 
 ## 3. Drawing equations (OMML → MathML)
