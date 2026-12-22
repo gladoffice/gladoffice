@@ -1129,7 +1129,7 @@ The runtime, `.deb` and AppImage budgets are the step-8 build's 269.2 MiB unpack
 package budgets): Electron brings its own Chromium, and the packages carry ONNX Runtime.
 On Windows the runtime's budget is 342 MiB (proposed 2026-12-22, not yet approved): the first
 Windows build measured 326.2 MiB, of which 325.4 MiB are Electron 45.7.0's own files with our
-21 locales (the binary 239 MiB, `dxcompiler.dll` 25 MiB, locales in UTF-16), so 285 MiB, set
+21 locales (the binary 239 MiB, `dxcompiler.dll` 25 MiB, locales 17 MiB), so 285 MiB, set
 from the Linux build, cannot be met there.
 Beta looks at downloading the models on demand instead of shipping them.
 
