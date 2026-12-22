@@ -26,6 +26,9 @@ test('an entry picks its file and the titles that match, and one that finds noth
   const names = testsOf(report).map((found) => found.name)
   const pick = (text) => selectTests(parseEntries(text), names)
   assert.deepEqual(pick('a.spec.ts phone'), ['a.spec.ts › phone › opens'])
+  // the describe titles joined as for Playwright's -g, or as its lists print them
+  assert.deepEqual(pick('a.spec.ts phone opens'), ['a.spec.ts › phone › opens'])
+  assert.deepEqual(pick('a.spec.ts phone › opens'), ['a.spec.ts › phone › opens'])
   assert.deepEqual(pick('\n a.spec.ts\t^opens$ \n'), ['a.spec.ts › opens'])
   assert.equal(pick('a.spec.ts').length, 3)
   assert.throws(() => pick('a.spec.ts\na.spec.ts nothing'), /No test matches: a\.spec\.ts nothing/)

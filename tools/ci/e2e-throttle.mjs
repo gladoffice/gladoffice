@@ -48,7 +48,10 @@ export function selectTests(entries, names) {
     const pattern = new RegExp(title)
     const matches = names.filter((name) => {
       const [spec, ...titles] = name.split(SEPARATOR)
-      return spec === file && pattern.test(titles.join(SEPARATOR))
+      // as Playwright's own -g sees a title, or as its lists print it
+      return (
+        spec === file && (pattern.test(titles.join(' ')) || pattern.test(titles.join(SEPARATOR)))
+      )
     })
     if (!matches.length) throw new Error(`No test matches: ${file} ${title}`)
     for (const name of matches) chosen.add(name)
