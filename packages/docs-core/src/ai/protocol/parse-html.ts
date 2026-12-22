@@ -4,10 +4,11 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import {
   TABLE_HEADER_FILL,
   type Block,
+  type Run,
   type TableCell,
   type TableModel,
 } from '@gladoffice/docx-engine'
-import { tableModelToPmNode, type PmMark, type PmNode } from '../../editor/convert'
+import { inlineToRuns, tableModelToPmNode, type PmMark, type PmNode } from '../../editor/convert'
 import { equationBlockJson, inlineEquationNodeJson } from '../../editor/equation'
 import { safeLinkHref } from '../../editor/link-actions'
 
@@ -40,6 +41,15 @@ export function findNumId(blocks: Block[], kind: 'bullet' | 'ordered'): string |
     if (block.type === 'listItem' && block.list?.kind === kind) return block.list.numId
   }
   return null
+}
+
+function readFormula(latex: string, build: (latex: string) => PmNode): PmNode {
+  try {
+    return build(latex)
+  } catch (e) {
+    const reason = e instanceof Error ? e.message : String(e)
+    throw new Error(`Cannot parse the LaTeX in <formula> (${reason}): ${latex}`, { cause: e })
+  }
 }
 
 const INLINE_MARK_TAGS: Record<string, string> = {
@@ -78,13 +88,7 @@ function parseInline(element: Node, marks: PmMark[]): PmNode[] {
     }
     if (tag === 'formula') {
       const latex = (el.textContent ?? '').trim()
-      if (!latex) return
-      try {
-        nodes.push(inlineEquationNodeJson(latex))
-      } catch (e) {
-        const reason = e instanceof Error ? e.message : String(e)
-        throw new Error(`Cannot parse the LaTeX in <formula> (${reason}): ${latex}`, { cause: e })
-      }
+      if (latex) nodes.push(readFormula(latex, inlineEquationNodeJson))
       return
     }
     const markType = INLINE_MARK_TAGS[tag]
@@ -143,9 +147,13 @@ function parseList(
   })
 }
 
-/** paragraph texts of one table cell: <br> and nested <p>/<div> split paragraphs */
-function cellParas(cell: Element): string[] {
+/** stands for a formula in a cell's text until its runs are made */
+const FORMULA_SLOT = '\uFFFC'
+
+/** paragraphs of one table cell: <br> and nested <p>/<div> split paragraphs */
+function cellParas(cell: Element, bold: boolean): Pick<TableCell, 'paras' | 'richParas'> {
   const paras: string[] = []
+  const formulas: Run[] = []
   let current = ''
   const push = () => {
     paras.push(current.replace(/\s+/g, ' ').trim())
@@ -154,14 +162,19 @@ function cellParas(cell: Element): string[] {
   const walk = (node: Node) => {
     node.childNodes.forEach((child) => {
       if (child.nodeType === Node.TEXT_NODE) {
-        current += child.textContent ?? ''
+        current += (child.textContent ?? '').replaceAll(FORMULA_SLOT, '')
         return
       }
       if (child.nodeType !== Node.ELEMENT_NODE) return
       const el = child as Element
       const tag = el.tagName.toLowerCase()
       if (tag === 'br') push()
-      else if (tag === 'p' || tag === 'div') {
+      else if (tag === 'formula') {
+        const latex = (el.textContent ?? '').trim()
+        if (!latex) return
+        formulas.push(...inlineToRuns([readFormula(latex, inlineEquationNodeJson)]))
+        current += FORMULA_SLOT
+      } else if (tag === 'p' || tag === 'div') {
         if (current.trim()) push()
         walk(el)
         push()
@@ -171,7 +184,14 @@ function cellParas(cell: Element): string[] {
   walk(cell)
   if (current.trim()) push()
   const out = paras.filter((p, i) => p !== '' || (i > 0 && i < paras.length - 1))
-  return out.length > 0 ? out : ['']
+  if (formulas.length === 0) return { paras: out.length > 0 ? out : [''] }
+  const richParas = out.map((para) => ({
+    runs: para
+      .split(/(\uFFFC)/)
+      .filter(Boolean)
+      .map((text) => (text === FORMULA_SLOT ? formulas.shift()! : { text, ...(bold && { bold }) })),
+  }))
+  return { paras: richParas.map((p) => p.runs.map((run) => run.text).join('')), richParas }
 }
 
 /**
@@ -190,7 +210,7 @@ function parseTable(el: Element): PmNode | null {
   const rows: TableCell[][] = rawRows.map((cells, r) => {
     const isHeader = headerRow && r === 0
     const row: TableCell[] = cells.map((cell) => ({
-      paras: cellParas(cell),
+      ...cellParas(cell, isHeader),
       ...(isHeader ? { bold: true, fill: TABLE_HEADER_FILL } : {}),
     }))
     while (row.length < cols)
@@ -259,13 +279,7 @@ export function parseHtmlFragment(raw: string, numIds: NumIds): PmNode[] {
   const out: PmNode[] = []
   const pushFormula = (el: Element) => {
     const latex = (el.textContent ?? '').trim()
-    if (!latex) return
-    try {
-      out.push(equationBlockJson(latex))
-    } catch (e) {
-      const reason = e instanceof Error ? e.message : String(e)
-      throw new Error(`Cannot parse the LaTeX in <formula> (${reason}): ${latex}`, { cause: e })
-    }
+    if (latex) out.push(readFormula(latex, equationBlockJson))
   }
   parsed.body.childNodes.forEach((child) => {
     if (child.nodeType === Node.TEXT_NODE) {

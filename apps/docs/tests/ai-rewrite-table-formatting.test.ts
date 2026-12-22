@@ -162,6 +162,31 @@ describe('replace_blocks keeps a rewritten table formatted like the table it rep
     expect(html).not.toMatch(/D9EAF7|Calibri|Cambria|3000|center|right/)
   })
 
+  it('formulas in cells are seen as LaTeX and stay equations in the rewritten table', async () => {
+    const half =
+      '<m:oMath><m:f><m:num><m:r><m:t>a</m:t></m:r></m:num><m:den><m:r><m:t>b</m:t></m:r></m:den></m:f></m:oMath>'
+    const mathCell = `<w:tc><w:p><w:r><w:t xml:space="preserve">Rate </w:t></w:r>${half}</w:p></w:tc>`
+    const { editor, parsed } = await open(
+      '<w:tbl><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="5000"/></w:tblGrid>' +
+        `<w:tr>${mathCell}${mathCell}</w:tr></w:tbl><w:p/>`,
+    )
+    const seen = 'Rate <formula>\\frac{a}{b}</formula>'
+    expect(serializeRangeToHtml(editor, 0, 0)).toBe(
+      `<table><tr><td>${seen}</td><td>${seen}</td></tr></table>`,
+    )
+    await replaceBlocks(
+      editor,
+      0,
+      0,
+      `<table><tr><td>${seen}</td><td>New <formula>x^2</formula> rate</td></tr></table>`,
+    )
+    const row = (await saveAndReparse(editor, parsed)).rows[0]
+    const runs = (c: number) => row[c].richParas![0].runs
+    expect(runs(0).map((r) => r.math?.omml ?? r.text)).toEqual(['Rate ', half])
+    expect(runs(1).map((r) => (r.math ? 'math' : r.text))).toEqual(['New ', 'math', ' rate'])
+    expect(runs(1)[1].math!.omml).toContain('<m:sSup>')
+  })
+
   it('translating the cells keeps table, row and cell properties; unchanged cells stay verbatim', async () => {
     const { editor, parsed } = await open(STYLED_TABLE)
     const [before] = blocks(editor)

@@ -91,6 +91,12 @@ describe('markdown pipeline', () => {
     const again = JSON.stringify(await parseMarkdown(written))
     expect(again).toContain('"text":"a\\\\|b"')
     expect(again).toContain('"latex":"\\\\Vert x\\\\Vert"')
+    // the Word export's table: a formula in its cell
+    expect(
+      await htmlToMarkdown(
+        '<table><tr><td>A</td></tr><tr><td>r <span data-type="inline-math" data-latex="\\frac{a}{b}"></span></td></tr></table>',
+      ),
+    ).toContain('| r $\\frac{a}{b}$ |')
   })
 
   it("a table is as wide as the page's text", async () => {

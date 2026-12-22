@@ -12,6 +12,7 @@
  */
 import { Fragment, type Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { inlineToRuns, pmTableToModel, type PmMark, type PmNode } from '../editor/convert'
+import { inlineMathLatex } from '../editor/equation'
 
 const hasDelMark = (node: ProseMirrorNode) => node.marks.some((m) => m.type.name === 'del')
 
@@ -188,11 +189,11 @@ const CELL_INHERITED_MARKS = new Set(['bold', 'italic', 'underline', 'docTextSty
 
 /**
  * Paragraph text as the model saw it (tableToHtml renders pmTableToModel's
- * run texts, the table parser collapses whitespace).
+ * run texts, a formula as its LaTeX; the table parser collapses whitespace).
  */
 function inlineText(content: PmNode[] | undefined): string {
   return inlineToRuns(content ?? [])
-    .map((run) => run.text)
+    .map((run) => (run.math && inlineMathLatex(run.math)) || run.text)
     .join('')
     .replace(/\s+/g, ' ')
     .trim()

@@ -558,6 +558,21 @@ describe('gladoffice convert docx → md', () => {
     expect(out.endsWith('|\n')).toBe(true)
   })
 
+  it('keeps the formulas and | characters of table cells', async () => {
+    const dir = tempDir()
+    const md = join(dir, 'in.md')
+    const row = '| a\\|b | $\\frac{a}{b}$ | keep |'
+    writeFileSync(md, `| A | B | C |\n| --- | --- | --- |\n${row}\n`)
+    const docx = join(dir, 'in.docx')
+    expect((await run(['create', '--type', 'docx', '--from', md, '--out', docx])).code).toBe(0)
+    for (const to of ['md', 'html']) {
+      const out = join(dir, `out.${to}`)
+      expect((await run(['convert', docx, '--to', to, '--out', out, '--json'])).code).toBe(0)
+    }
+    expect(readFileSync(join(dir, 'out.md'), 'utf-8').replace(/ +/g, ' ')).toContain(row)
+    expect(readFileSync(join(dir, 'out.html'), 'utf-8')).toContain('data-latex="\\frac{a}{b}"')
+  })
+
   it('keeps a picture that shares its paragraph with text in HTML and EPUB, and says Markdown drops it', async () => {
     const dir = tempDir()
     const html = join(dir, 'in.html')

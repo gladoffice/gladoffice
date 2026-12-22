@@ -71,7 +71,9 @@ unknown elements) as their content. Tracked insertions, content controls, smart 
 links inside an equation count as their content, in LaTeX and drawn; tracked deletions are
 left out. Only a fragment that is not OMML, or more than one
 formula, gives none. Docs uses it for re-editing a formula from a file, `docs read` for
-`$LaTeX$`, the AI's document text, copying and Markdown export.
+`$LaTeX$`, the AI's document text, copying and Markdown and HTML export, in table cells too
+(`formulas in cells are seen as LaTeX and stay equations in the rewritten table`, `keeps the
+formulas and | characters of table cells`).
 
 Opening a file reads no LaTeX: a formula from a file keeps only its OMML (`formulaDisplay`
 and inline equations carry `latex` only when the editor made them), and the LaTeX is read
