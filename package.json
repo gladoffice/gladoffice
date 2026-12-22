@@ -5,7 +5,7 @@
   "description": "A local-first browser office suite",
   "license": "(Apache-2.0 AND MIT)",
   "engines": {
-    "node": ">=22.12.0",
+    "node": ">=22.15.0",
     "bun": ">=1.4"
   },
   "packageManager": "bun@1.4.2",
@@ -76,6 +76,8 @@
     "corpus:sweep": "node tools/corpus/sweep.mjs",
     "roundtrip": "node tools/roundtrip/run.mjs",
     "assets:status": "node tools/packs/packs.mjs status",
+    "assets:edit": "node tools/packs/packs.mjs edit",
+    "assets:save": "node tools/packs/packs.mjs save",
     "assets:pack": "node tools/packs/packs.mjs pack",
     "pack:packages": "node tools/pack-packages.mjs",
     "assets:upload": "node tools/packs/packs.mjs upload",

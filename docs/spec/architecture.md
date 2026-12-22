@@ -2181,7 +2181,9 @@ outside the fixed shards fail the build check`.
     pull request) fails when the working tree's `packages/templates/assets/manifest.json`
     gains a name that `pictureSite` puts below `NEW_PICTURE_SITE`, so a closed site never
     grows. It compares the manifest keys with the base (`next` locally, the push or pull
-    request base in CI). Updating a record under its existing name or removing it adds no
+    request base in CI). Once the manifest is in the `templates` snapshot pack, no base has it:
+    `assets:pack --snapshot templates` then compares it with the pack pinned before
+    (`--previous`). Updating a record under its existing name or removing it adds no
     picture to the site.
     `GLADOFFICE_IMAGES_URL` then lists the sites in order, comma-separated
     (`https://img0.gladoffice.com/,https://img1.gladoffice.com/`), and the build writes
@@ -2367,11 +2369,55 @@ the picture site`, `a picture's name gives its picture site`).
     Spelling in the documents editor) are a packed folder, group `dict`, optional
     (published; the push tier does not fetch its 270 MB). A build with font sites copies them
     into the first one's `dict/`, where `check-web-build` checks them against their pins.
+  - The PDF editor's fonts, their licences and the OCR data (`apps/pdf/assets/`, 45 MB) are
+    the packed folder `pdf`, required. Until packs.json pins its files they are in git, and
+    `assets:pack` leaves them alone unless `--group pdf` names them.
+  - **Snapshot packs** (decision 2026-12-22): the template data and the served music library
+    are 80,000 small text files, too many for a pin each. Each group is one zstd tar, pinned
+    as a whole in packs.json: `"snapshots": {"<group>": {pack, tag, bytes, sha256, files,
+commit}}` (`files`: how many it holds; `commit`: the commit of `gladoffice/assets` it was
+    made from). A group without a pin is still in git, and nothing here touches it. The paths
+    are `SNAPSHOTS` in `tools/packs/snapshots.mjs`:
+    - `templates`: `packages/templates/{templates,translations,lexicon}/` and
+      `assets/{manifest,library,library-exclude,picture-mediums}.json`, whose git is
+      `gladoffice/assets`, and `src/{search,catalog,library}/`, which `build-index.mjs`
+      generates and no git holds. The small summaries the code imports (`src/index.json`,
+      `shelf.json`, `lexicon-shards.json` and the like) stay in this repository.
+    - `music`: `packages/music-library/library/` without `LICENSE-CONTENT` (in git) and
+      `scores/` (the group `music-scores`). It has no git until the library is finished.
+    - `assets:fetch` checks the pack's SHA-256, extracts it once into the shared read-only
+      store, links the files and writes the pack's name into `.cache/snapshots/<group>`. A
+      group is complete when that stamp is the pinned pack and its folders hold `files` files.
+      The stamp is written last, so a fetch cut short is never taken for a complete one, and
+      the next fetch finishes it.
+    - A changed pin replaces the group's files. A file that is neither the old pack's nor the
+      new one's is a local edit: the fetch names it and changes nothing, unless `--replace`.
+    - **Editing.** `bun run assets:edit templates` puts writable copies of the files of the
+      `gladoffice/assets` clone (`../assets` beside the main checkout, or
+      `GLADOFFICE_ASSETS_CLONE`) in place of the links; a fetch then leaves the group alone.
+      `bun run assets:save templates` mirrors the sources back into the clone, deletions
+      too; it refuses when that would undo a change of the clone (uncommitted, or committed
+      since the edit began), unless `--replace`. After the commit there, `bun run assets:pack
+--snapshot templates` refuses unless the clone is clean and equal, rebuilds the index,
+      compares the picture names with those of the pack pinned before (Pictures site), writes
+      the pack, pins it and replaces the copies with links. `music` is the same without a clone:
+      `edit` copies from the store and there is no `save`.
+    - The files are read-only links, so a tool that writes one in place fails; the tools that
+      add or delete files ask `requireEditable` first, which names `assets:edit`. The template
+      tools that read an older version from git read it from the clone (`historyPath`).
+    - A web build refuses a group that is missing, incomplete or of another pack, and warns
+      about one being edited. Its build record then does not say `clean`, so a deploy refuses it.
+    - Tests: `tools/tests/snapshots.test.mjs`, `apps/web/tests/packed-files.test.ts`.
   - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
-    `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/` (the metric-compatible Office faces and the two
-    sub-kilobyte brand wordmark subsets, shell.md, Brand wordmark),
-    the PDF test fonts) and the OCR
-    data (`apps/pdf/assets/tessdata/`), about 60 MB (owner decision, 2026-10-29).
+    `packages/ui/src/fonts/` (the metric-compatible Office faces and the two
+    sub-kilobyte brand wordmark subsets, shell.md, Brand wordmark) and
+    the PDF test fonts (owner decision, 2026-10-29).
+  - **Growth.** `bun run check:repo-growth` (`tools/check-repo-growth.mjs`, in CI on every push
+    and pull request) refuses a change that adds more than 3 MB to the repository, packed, or
+    a new file over 1 MB. The size is that of a thin pack, what a push would send: a changed
+    line of an 11 MB packs.json counts as its delta. A deliberate exception is a commit
+    trailer `Repo-growth: <MB> <reason>`, which raises both limits for its change. A snapshot
+    group still in git does not count. Tests: `tools/tests/check-repo-growth.test.mjs`.
   - Never published: the picture sources in `packages/templates/assets/src/` (PNG
     originals, source zips, code-art sources; about 18 GB). Git ignores the folder; they
     are kept privately (owner decision, 2026-10-29). Nothing that builds or tests reads it.

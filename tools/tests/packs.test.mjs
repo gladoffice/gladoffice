@@ -487,6 +487,7 @@ describe('fetching', () => {
       'music-scores',
       'geo',
       'dict',
+      'pdf',
     ])
     assert.throws(() => groupsOption('pictures'), /--only takes img or fonts/)
   })

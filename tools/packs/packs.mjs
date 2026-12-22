@@ -23,14 +23,24 @@
  *       where linking fails, e.g. another volume), so worktrees share their bytes and
  *       cost no disk. The linked files must never be edited in place; --replace swaps a
  *       file for a fresh link. --copy (and --no-cache) copy instead of linking.
+ *       The snapshot groups `templates` and `music` (snapshots.mjs) are fetched first and whole;
+ *       a file of theirs changed here stops the fetch without --replace.
+ *   node tools/packs/packs.mjs edit <templates|music> [--replace]
+ *       Puts writable copies in place of a snapshot group's read-only links: of the clone of
+ *       gladoffice/assets (GLADOFFICE_ASSETS_CLONE, or ../assets beside the main checkout) for
+ *       `templates`. --replace starts again and loses the edits here.
+ *   node tools/packs/packs.mjs save templates [--replace]
+ *       Mirrors the edited files into that clone, to review and commit there. --replace also
+ *       overwrites changes made in the clone meanwhile.
  *   node tools/packs/packs.mjs status
  *       Lists files not in packs.json, changed since packed, or not fetched.
  *   node tools/packs/packs.mjs hint
  *       After `bun install`: says when pictures or fonts are not fetched. Never fails.
- *   node tools/packs/packs.mjs pack [--tag assets-YYYYMMDD]
- *       Packs new and changed files into new packs under <out>/<tag>/ and pins
- *       them in packs.json. <out> is GLADOFFICE_PACKS_OUT or .cache/packs-out.
- *       Upload the packs before pushing the commit.
+ *   node tools/packs/packs.mjs pack [--tag assets-YYYYMMDD] [--group <g,...> | --snapshot <g>]
+ *       Packs new and changed files (of the named groups) into new packs under <out>/<tag>/ and
+ *       pins them in packs.json. <out> is GLADOFFICE_PACKS_OUT or .cache/packs-out.
+ *       Upload the packs before pushing the commit. --snapshot packs a whole snapshot group,
+ *       and puts links to the new pack in place of the edited copies.
  *   node tools/packs/packs.mjs prune <path>...
  *       Unpins files deleted on purpose (repository-relative paths).
  *   node tools/packs/packs.mjs upload [--run]
@@ -54,6 +64,16 @@ import {
   userCacheDir,
   writeLock,
 } from './packs-lib.mjs'
+import {
+  SNAPSHOT_GROUPS,
+  assetsClone,
+  editSnapshot,
+  editedFiles,
+  fetchSnapshot,
+  packSnapshot,
+  saveSnapshot,
+  snapshotState,
+} from './snapshots.mjs'
 
 const root = REPO_ROOT
 const [command, ...rest] = process.argv.slice(2)
@@ -73,25 +93,47 @@ function fail(message) {
 // `hint` reads it itself: a broken packs.json must not fail an install
 const lock = command === 'hint' ? null : readLock(root)
 
+const noCache = flag('--no-cache')
+/** what fetching takes, with the packs from `source` */
+const fetchOptions = (source) => ({
+  source,
+  cacheDir: noCache ? join(root, '.cache', 'packs') : userCacheDir(),
+  keep: !noCache,
+  share: !noCache && !flag('--copy'),
+  token: process.env.GITHUB_TOKEN || process.env.GH_TOKEN,
+  replace: flag('--replace'),
+  log: (line) => console.log(line),
+})
+const remote = () => option('--from', process.env.GLADOFFICE_ASSET_PACKS || defaultSource(lock))
+
+function snapshotGroup(name) {
+  if (!SNAPSHOT_GROUPS.includes(name)) fail(`Name a snapshot group: ${SNAPSHOT_GROUPS.join(', ')}`)
+  return name
+}
+
 if (command === 'fetch') {
-  const source = option('--from', process.env.GLADOFFICE_ASSET_PACKS || defaultSource(lock))
-  const noCache = flag('--no-cache')
+  const all = [...GROUP_NAMES, ...SNAPSHOT_GROUPS]
+  const only = option('--only', '')
   const groups = option('--group', '')
     ? option('--group', '').split(',')
-    : groupsOption(option('--only', ''))
+    : SNAPSHOT_GROUPS.includes(only)
+      ? [only]
+      : only
+        ? groupsOption(only)
+        : all
   for (const group of groups)
-    if (!GROUP_NAMES.includes(group)) fail(`Unknown group ${group}: ${GROUP_NAMES.join(', ')}`)
+    if (!all.includes(group)) fail(`Unknown group ${group}: ${all.join(', ')}`)
   try {
+    const options = fetchOptions(remote())
+    // first: unpacking takes twice their size for a moment, and the pictures fill a CI disk
+    let snapshotFiles = 0
+    for (const group of SNAPSHOT_GROUPS)
+      if (groups.includes(group)) snapshotFiles += await fetchSnapshot(root, lock, group, options)
     const { packs, files, unpublished } = await fetchPacks(root, lock, {
-      source,
-      groups,
-      cacheDir: noCache ? join(root, '.cache', 'packs') : userCacheDir(),
-      keep: !noCache,
-      share: !noCache && !flag('--copy'),
-      token: process.env.GITHUB_TOKEN || process.env.GH_TOKEN,
-      replace: flag('--replace'),
-      log: (line) => console.log(line),
+      ...options,
+      groups: groups.filter((group) => GROUP_NAMES.includes(group)),
     })
+    if (snapshotFiles) console.log(`Placed ${snapshotFiles} file(s) of the snapshot packs.`)
     console.log(
       files
         ? `Fetched ${files} file(s) from ${packs} pack(s).`
@@ -113,12 +155,46 @@ if (command === 'fetch') {
     console.log(
       `${optionalMissing.length} file(s) of a pack not published yet are not fetched (optional; \`fetch --from <dir>\` takes a local copy).`,
     )
-  if (unpacked.length || changed.length) process.exit(1)
-  if (!missing.length) console.log('Every file is packed and present.')
+  let edits = unpacked.length + changed.length
+  let stale = missing.length
+  for (const group of SNAPSHOT_GROUPS) {
+    const state = snapshotState(root, lock, group)
+    if (state === 'tracked') continue
+    const edited = state === 'edit' ? [] : editedFiles(root, group, userCacheDir())
+    show(`Changed in ${group} without \`edit ${group}\`; \`fetch --replace\` drops it`, edited)
+    if (state !== 'ok')
+      console.log(`${group}: ${state === 'edit' ? 'being edited' : 'run `fetch`'}`)
+    if (state === 'stale') stale++
+    if (state === 'edit' || edited.length) edits++
+  }
+  if (edits) process.exit(1)
+  if (!stale) console.log('Every file is packed and present.')
+} else if (command === 'edit' || command === 'save') {
+  const group = snapshotGroup(rest[0])
+  const clone = assetsClone()
+  try {
+    if (command === 'edit') {
+      await editSnapshot(root, lock, group, { clone, ...fetchOptions(remote()) })
+      console.log(`${group}: writable copies are in place.`)
+    } else {
+      const result = saveSnapshot(root, lock, group, { clone, replace: flag('--replace') })
+      console.log(
+        `${result.written} file(s) written and ${result.deleted} deleted in ${clone}: review and commit them there.`,
+      )
+    }
+  } catch (error) {
+    fail(error.message)
+  }
 } else if (command === 'hint') {
   // runs on every install (package.json postinstall): never fails it, never hashes
   try {
-    const { missing } = status(root, readLock(root), { hash: false })
+    const pins = readLock(root)
+    const stale = SNAPSHOT_GROUPS.filter((group) => snapshotState(root, pins, group) === 'stale')
+    if (stale.length)
+      console.log(
+        `The ${stale.join(' and ')} data is not fetched: run \`bun run assets:fetch\` before building or testing.`,
+      )
+    const { missing } = status(root, pins, { hash: false })
     if (missing.length)
       console.log(
         `${missing.length} template picture(s), font and model file(s) are not fetched: run \`bun run assets:fetch\` before building.`,
@@ -126,7 +202,20 @@ if (command === 'fetch') {
   } catch {}
 } else if (command === 'pack') {
   const tag = option('--tag', `assets-${today}`)
-  const made = pack(root, lock, { outDir, tag })
+  const groups = option('--group', '')
+  let made
+  try {
+    if (flag('--snapshot')) {
+      const group = snapshotGroup(option('--snapshot', ''))
+      const options = { tag, outDir, cacheDir: userCacheDir(), clone: assetsClone() }
+      made = [await packSnapshot(root, lock, group, options)]
+      writeLock(root, lock)
+      // from the pack just written, which also proves that it unpacks
+      await fetchSnapshot(root, lock, group, { ...fetchOptions(outDir), replace: true })
+    } else made = pack(root, lock, { outDir, tag, groups: groups ? groups.split(',') : undefined })
+  } catch (error) {
+    fail(error.message)
+  }
   if (!made.length) console.log('Nothing to pack.')
   else {
     writeLock(root, lock)
@@ -147,9 +236,12 @@ if (command === 'fetch') {
   if (result.unusedPacks.length)
     console.log(`Packs no file uses any more: ${result.unusedPacks.join(', ')}`)
 } else if (command === 'upload') {
-  const tags = [...new Set(Object.values(lock.packs).map((p) => p.tag))].sort()
+  const snapshots = Object.values(lock.snapshots ?? {})
+  const packs = { ...lock.packs, ...Object.fromEntries(snapshots.map((pin) => [pin.pack, pin])) }
+  const tags = [...new Set(Object.values(packs).map((p) => p.tag))].sort()
   for (const tag of tags) {
-    const names = Object.keys(lock.packs).filter((name) => lock.packs[name].tag === tag)
+    const names = Object.keys(packs).filter((name) => packs[name].tag === tag)
+    const commit = snapshots.find((pin) => pin.tag === tag && pin.commit)?.commit
     const uploaded = new Set(
       (
         spawnSync(
@@ -167,6 +259,8 @@ if (command === 'fetch') {
     const files = todo.map((name) => {
       const path = join(outDir, tag, name)
       if (existsSync(path)) return path
+      // zstd's bytes depend on Node's version, so a snapshot pack cannot be made again
+      if (!lock.packs[name]) fail(`${path} is missing: pack ${name} again under a new tag`)
       console.log(`Rebuilding ${name} from its files...`)
       try {
         return rebuildPack(root, lock, name, outDir)
@@ -183,6 +277,7 @@ if (command === 'fetch') {
           '--repo',
           lock.repo,
           '--latest=false',
+          ...(commit ? ['--target', commit] : []),
           '--title',
           `Build files ${tag}`,
           '--notes',
@@ -195,6 +290,6 @@ if (command === 'fetch') {
   }
 } else {
   fail(
-    'Usage: packs.mjs fetch [--replace] [--from <url|dir>] [--group <g,...>] [--only <g>] [--copy] [--no-cache] | status | hint | pack | prune <path>... | upload [--run]',
+    'Usage: packs.mjs fetch [--replace] [--from <url|dir>] [--group <g,...>] [--only <g>] [--copy] [--no-cache] | edit <g> | save <g> | status | hint | pack [--group <g,...> | --snapshot <g>] | prune <path>... | upload [--run]',
   )
 }

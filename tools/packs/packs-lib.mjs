@@ -20,7 +20,7 @@
  * only where a link is impossible (another volume, a file system without links).
  * The linked files are one inode: never edit them in place.
  */
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import {
   chmodSync,
   closeSync,
@@ -52,7 +52,7 @@ const LOCK_NAME = 'packs.json'
 const PACK_LIMIT = 1_500_000_000
 
 /** The packed folders, by group, in pack order */
-const FOLDERS = {
+export const FOLDERS = {
   img: 'packages/templates/assets/img/',
   fonts: 'packages/fonts/hosted/',
   // the model library's GLBs and thumbnails (docs/spec/scene3d.md, Model library)
@@ -77,8 +77,13 @@ const FOLDERS = {
   // the desktop app's spelling dictionaries, served from the font site's dict/
   // (docs/spec/desktop-electron.md, Spelling in the documents editor)
   dict: 'packages/fonts/dict/',
+  // the PDF editor's fonts and OCR data
+  pdf: 'apps/pdf/assets/',
 }
 const GROUPS = Object.keys(FOLDERS)
+/** The groups packs.json speaks for: `pdf` is in git until its first files are pinned */
+const pinnedGroups = (lock) =>
+  GROUPS.filter((g) => g !== 'pdf' || Object.keys(lock.files).some((rel) => groupOf(rel) === g))
 /** Groups whose pack is not published yet (optional.mjs): their files may be missing */
 /** Every group, in pack order */
 export const GROUP_NAMES = GROUPS
@@ -123,6 +128,7 @@ export function formatLock(lock) {
     `  "version": ${lock.version},\n` +
     `  "repo": ${JSON.stringify(lock.repo)},\n` +
     `  "packs": {\n${rows(lock.packs)}\n  },\n` +
+    (lock.snapshots ? `  "snapshots": {\n${rows(lock.snapshots)}\n  },\n` : '') +
     `  "files": {\n${rows(lock.files)}\n  }\n` +
     '}\n'
   )
@@ -166,7 +172,7 @@ export function sha256File(path) {
  * the lock, not on disk (not fetched yet), except files of an optional group, which
  * are `optionalMissing`. With `hash: false` only names are compared.
  */
-export function status(root, lock, { hash = true, groups = GROUPS } = {}) {
+export function status(root, lock, { hash = true, groups = pinnedGroups(lock) } = {}) {
   const onDisk = managedOnDisk(root).filter((rel) =>
     groups.includes(/** @type {string} */ (groupOf(rel))),
   )
@@ -233,7 +239,7 @@ function header(path, size) {
  * Writes `entries` ({ name, path }) as a tar in the given order. Returns the
  * pack's size and SHA-256 and each entry's.
  */
-function writeTar(outPath, entries) {
+export function writeTar(outPath, entries) {
   mkdirSync(dirname(outPath), { recursive: true })
   const tmp = `${outPath}.part`
   const out = openSync(tmp, 'w')
@@ -279,8 +285,11 @@ function writeTar(outPath, entries) {
  * Extracts the entries of `tarPath` that `want` maps to a destination path,
  * checking each against its pinned [sha256, size]. A file is written beside its
  * destination and renamed into place only when it matches. Returns the names written.
+ * A target without a sha256 is not checked: the caller checked the whole pack.
+ * @param {string} tarPath
+ * @param {{ get(name: string): { dest: string, sha256?: string, size?: number } | undefined }} want
  */
-function extractTar(tarPath, want) {
+export function extractTar(tarPath, want) {
   const fd = openSync(tarPath, 'r')
   const head = Buffer.alloc(BLOCK)
   const buf = Buffer.allocUnsafe(CHUNK)
@@ -316,7 +325,7 @@ function extractTar(tarPath, want) {
           closeSync(out)
         }
         const sha = hash.digest('hex')
-        if (sha !== target.sha256 || size !== target.size) {
+        if (target.sha256 && (sha !== target.sha256 || size !== target.size)) {
           rmSync(tmp, { force: true })
           throw new Error(`${name} in ${tarPath} does not match packs.json`)
         }
@@ -333,11 +342,11 @@ function extractTar(tarPath, want) {
 
 /** Where the machine cache keeps the files of pack `name`, extracted once */
 export function storePath(cacheDir, name) {
-  return join(cacheDir, STORE_DIR, name.replace(/\.tar$/, ''))
+  return join(cacheDir, STORE_DIR, name.replace(/\.tar(\.zst)?$/, ''))
 }
 
 /** Whether two paths are one file (same device and inode) */
-function sameFile(a, b) {
+export function sameFile(a, b) {
   const x = statSync(a, { bigint: true })
   const y = statSync(b, { bigint: true })
   return x.dev === y.dev && x.ino === y.ino && x.ino !== 0n
@@ -451,8 +460,8 @@ export function planPacks(entries, limit = PACK_LIMIT) {
  * Packs every unpacked or changed file into new packs under `outDir/<tag>/` and
  * pins them in the lock. Returns the new packs' names; [] when all is packed.
  */
-export function pack(root, lock, { outDir, tag, limit = PACK_LIMIT }) {
-  const { unpacked, changed } = status(root, lock)
+export function pack(root, lock, { outDir, tag, limit = PACK_LIMIT, groups = undefined }) {
+  const { unpacked, changed } = status(root, lock, { groups })
   const todo = [...unpacked, ...changed].sort()
   if (!todo.length) return []
   if (Object.values(lock.packs).some((p) => p.tag === tag))
@@ -543,7 +552,7 @@ const notPublished = (message) => Object.assign(new Error(message), { notPublish
  * downloads (`<dir>/<tag>/<name>`), or over HTTPS. With a token and a GitHub
  * source, the release API is used, which also serves private repositories.
  */
-async function obtainPack(
+export async function obtainPack(
   source,
   lock,
   name,
@@ -604,7 +613,9 @@ async function download(url, dest, { headers, listed, sha256, bytes }) {
   const res = await fetch(url, { headers, redirect: 'follow' })
   if (res.status === 404 && !listed) throw notPublished(`${url}: HTTP 404`)
   if (!res.ok || !res.body) throw new Error(`${url}: HTTP ${res.status}`)
-  const tmp = `${dest}.part`
+  // its own name: the hash is that of the stream, so another worktree's fetch of the same pack
+  // must not write into this file
+  const tmp = `${dest}.${randomUUID()}.part`
   const out = openSync(tmp, 'w')
   const hash = createHash('sha256')
   let got = 0
@@ -616,6 +627,7 @@ async function download(url, dest, { headers, listed, sha256, bytes }) {
     }
   } finally {
     closeSync(out)
+    if (got !== bytes) rmSync(tmp, { force: true })
   }
   if (got !== bytes || hash.digest('hex') !== sha256) {
     rmSync(tmp, { force: true })

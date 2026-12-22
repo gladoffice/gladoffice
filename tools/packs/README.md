@@ -5,10 +5,27 @@
 The packs of files kept out of git (template pictures, hosted fonts, the model library, the SVG
 asset library): `packs.mjs` (the CLI: `fetch`, `status`, `hint`, `pack`, `prune`, `upload`; its
 header lists every flag), `packs-lib.mjs` (the library), `optional.mjs` (groups whose files may be
-missing: a pack not published yet, or one the push tier's web build does not fetch). The packs are releases of the separate repository `gladoffice/assets`
+missing: a pack not published yet, or one the push tier's web build does not fetch),
+`snapshots.mjs` (the template data and the music library, each pinned as one pack). The packs are releases of the separate repository `gladoffice/assets`
 (`packs.json` `"repo"`; owner decision, 2026-12-18), so this repository's Releases hold only app
 releases. Spec: `docs/spec/architecture.md` › Large files outside git. Tests:
-`node --test tools/tests/packs.test.mjs`.
+`node --test tools/tests/packs.test.mjs tools/tests/snapshots.test.mjs`.
+
+## Template data and the music library
+
+While `packs.json` has no `snapshots` entry for a group, its files are in git and are edited in
+place. Once it has one, git ignores them and `assets:fetch` brings them like the pictures.
+To change the templates, their translations or the lexicon:
+
+```bash
+git clone https://github.com/gladoffice/assets ../assets   # once, beside the main checkout
+bun run assets:edit templates             # writable copies of the clone's files
+bun run assets:save templates             # back into the clone; review and commit there
+bun run assets:pack --snapshot templates  # one new pack, pinned in packs.json
+bun run assets:upload                     # then commit packs.json
+```
+
+`music` has no clone: `assets:edit music`, change, `assets:pack --snapshot music`.
 
 ## Shared hard links
 
