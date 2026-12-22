@@ -159,7 +159,11 @@ with "The grid is not on screen" and could not look at its own result;
 not sized yet (1×1, a frame or more after a new sheet shows) is rendered once Univer sizes it,
 waiting at most 120 frames: a render right after a new sheet opened gave the AI a 1×1 picture
 on a busy machine (web.yml burn-in, 2026-12-20; `a grid Univer has not sized yet is rendered
-once Univer sizes it`, `apps/sheets/tests/ai-render-grid-size.test.ts`). See
+once Univer sizes it`, `apps/sheets/tests/ai-render-grid-size.test.ts`). In a hidden window
+(minimised or covered), which paints no frames, such a canvas is not waited for: the sheet is
+laid out as printed, or, while the workbook still loads, the call answers "busy" at once
+(2026-12-22; `a hidden window, which paints no frames, renders the sheet as printed at once`,
+`apps/sheets/tests/ai-render-background.test.ts`). See
 [agent-editors.md](agent-editors.md#render).
 
 ## Editor operations

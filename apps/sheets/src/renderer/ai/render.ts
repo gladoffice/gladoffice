@@ -16,6 +16,7 @@ import {
   renderScale,
   renderTool,
 } from '@gladoffice/platform/agent-render'
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { OpExecutorContext } from '../op-executor'
 
@@ -109,14 +110,15 @@ async function visibleGrid(ctx: OpExecutorContext): Promise<HTMLCanvasElement | 
   }
   if (!grid) throw new AgentSurfaceError('unsupported', 'The grid is not on screen.')
   // Univer sizes its canvas a frame or more after the grid shows: a render of a new sheet on
-  // a busy machine gave the AI a 1×1 picture (web.yml burn-in, 2026-12-20)
+  // a busy machine gave the AI a 1×1 picture (web.yml burn-in, 2026-12-20). A hidden window
+  // paints no frames, so Univer would never size it
   for (
     let frame = 0;
-    frame < 120 && grid.width <= 1 && grid.getBoundingClientRect().width > 1;
+    frame < 120 && !document.hidden && grid.width <= 1 && grid.getBoundingClientRect().width > 1;
     frame++
   )
-    await new Promise((resolve) => requestAnimationFrame(resolve))
-  if (!grid.width || !grid.height) return null
+    await nextPaint()
+  if (grid.width <= 1 || grid.height <= 1) return null
   const out = document.createElement('canvas')
   out.width = grid.width
   out.height = grid.height

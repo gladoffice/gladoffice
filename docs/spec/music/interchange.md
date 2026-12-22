@@ -476,7 +476,11 @@ whatever its MIDI program`), else the choir when its part or instrument name nam
   score order or each with its number, "SATB", "TTBB", "T1 T2", "B1, B2", "S I/II", "S. 1 & 2",
   "A I + A II", but not letters out of order, "Tba", 2026-12-18), its part name names no instrument (one of our presets
   other than bass and choir, or `NOT_SUNG`: continuo, organo, cembalo, violoncello, double
-  bass…), and the part's lyrics hold a word (two letters together; figured bass typed as
+  bass, sax, upright bass…), its `instrument-sound` does not repeat the name's voice word
+  ("Alto" with `wind.reed.saxophone.alto` is the saxophone; "Singstimme" with
+  `wind.flutes.recorder.soprano` is sung on a stand-in, as real files have it; 2026-12-22,
+  `musicxml keeps an instrument named with a voice word off the choir, though it has words`),
+  and the part's lyrics hold a word (two letters together; figured bass typed as
   lyrics, "6", "#", "b7", is not a word): sources often keep a sung part on a clarinet's,
   flute's, cello's or piano's program (2026-12-17, `musicxml plays a named voice part with
 words on the choir whatever its MIDI program`; a "Bass" line without words, a "Basso" with
