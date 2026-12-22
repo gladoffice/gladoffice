@@ -223,6 +223,13 @@ describe('JSON as a table', () => {
     expect(save(head, c, b, a)).toEqual([C, B, A])
     const d = ['d', 99999, 4, '', '', '']
     expect(save(head, d, a, b, c)).toEqual([{ n: 'd', zip: 99999, size: 4, none: null }, A, B, C])
+    // a number never takes the text of the code whose row it moved to
+    const codes = jsonTableRows('[{"code":"007"},{"code":7},{"code":"x"}]')!
+    expect(
+      JSON.parse(
+        sheetRecordsJson([['code'], ['7'], ['x']], [[null], [7], [null]], { source: codes }),
+      ),
+    ).toEqual([{ code: 7 }, { code: 'x' }])
     // a cell edited in a row that moved
     expect(save(head, ['b', 12345, 5, 'FALSE', '["y",1]', ''], c)).toEqual([{ ...B, size: 5 }, C])
     // a column deleted, and one inserted: the others are known by their headings

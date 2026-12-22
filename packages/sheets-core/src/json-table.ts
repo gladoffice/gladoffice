@@ -153,7 +153,7 @@ function opensAs(source: unknown, value: unknown, shown: string): boolean {
   const opened = cellText(source).replace(/\r\n?/g, '\n')
   if (value === undefined) return opened === ''
   if (opened === shown || opened === value) return true
-  if (typeof value === 'number') return opened.trim() !== '' && Number(opened) === value
+  if (typeof value === 'number') return heldAs(source) === String(value)
   if (typeof value === 'boolean') return opened.toUpperCase() === (value ? 'TRUE' : 'FALSE')
   return false
 }
