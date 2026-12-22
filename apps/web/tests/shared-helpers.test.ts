@@ -35,6 +35,8 @@ describe('shared helpers in the svelte chunk', () => {
       // which window holds the desktop app's IPC: a chunk of its own put the desktop build's
       // initial JavaScript over its budget
       'packages/platform/src/desktop-window.ts',
+      // the input method check of the shell, command search and the AI panel
+      'packages/ui/src/composing.ts',
     ]
     // the front signal of every tab joins SVG's format-version chunk instead: left to Rollup
     // it brought a 70 KB shell chunk into SVG's first open, in this chunk it put Image's and

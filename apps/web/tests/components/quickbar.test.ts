@@ -120,6 +120,10 @@ it('Esc cancels a running conversion, then closes the bar', async () => {
   listeners.get('quickbar-files')!([{ index: 9, name: 'later.pdf', size: 1 }])
   flushSync()
   expect(target.querySelector('[data-quickbar-files]')?.textContent).toContain('2')
+  // the shortcut pressed again neither closes the bar (and the app with it) nor cancels
+  listeners.get('quickbar-toggle')!(null)
+  expect(target.textContent).toContain('Converting 1 of 2')
+  expect(calls.some(([command]) => command === 'hide')).toBe(false)
   fireEvent.keyDown(window, { key: 'Escape' })
   await vi.waitFor(() => expect(target.textContent).toContain('Canceled.'))
   expect(target.querySelector('[data-quickbar-files]')?.textContent).toContain('later.pdf')
@@ -129,6 +133,29 @@ it('Esc cancels a running conversion, then closes the bar', async () => {
   fireEvent.keyDown(window, { key: 'Escape' })
   await vi.waitFor(() => expect(calls.some(([command]) => command === 'hide')).toBe(true))
   expect(calls.some(([command]) => command === 'clear')).toBe(true)
+})
+
+it('the shortcut pressed again closes an idle bar', () => {
+  const { bridge, calls, listeners } = fakeBridge([])
+  show(bridge, { convertFiles: vi.fn(), convertedOutput: vi.fn() })
+  listeners.get('quickbar-toggle')!(null)
+  expect(calls.some(([command]) => command === 'hide')).toBe(true)
+})
+
+it('Enter and Escape of an input method run nothing and close nothing', async () => {
+  const { bridge, calls } = fakeBridge(['report.docx'])
+  const engine: ConvertEngine = { convertFiles: vi.fn(), convertedOutput: vi.fn() }
+  const target = show(bridge, engine)
+  await vi.waitFor(() =>
+    expect(target.querySelector('[role="option"]')?.textContent).toContain('Convert to'),
+  )
+  for (const key of ['Enter', 'Escape'])
+    for (const composing of [{ isComposing: true }, { keyCode: 229 }])
+      fireEvent.keyDown(field(target), { key, ...composing })
+  flushSync()
+  expect(target.querySelector('[role="option"]')).not.toBeNull()
+  expect(target.querySelector('.quickbar-progress')).toBeNull()
+  expect(calls.map(([command]) => command)).toEqual(['files'])
 })
 
 it('files given while the bar lists others offer no conversion until their own plans are read', async () => {

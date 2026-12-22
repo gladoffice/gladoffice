@@ -1735,7 +1735,8 @@ position` (`packages/ui/tests/dropdown-css.test.ts`).
   `music popovers are auto popovers that close through their toggle event`
   (`apps/music/tests/ui2.test.ts`).
 - **Enter during IME composition** belongs to the input method: a key with `isComposing`
-  or `keyCode` 229 (Safari, older Chromium) never commits, submits or cancels. Sheets'
+  or `keyCode` 229 (Safari, older Chromium; `isComposing` in `@gladoffice/ui/composing`) never
+  commits, submits or cancels. Sheets'
   shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/workbook-visuals/install.tsx`) follows
   it. Acceptance: `Enter during IME composition picks the candidate and does not commit the
 shape text` (`apps/sheets/tests/shape-text-ime.test.ts`), `Enter while composing in a

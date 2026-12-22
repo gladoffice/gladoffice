@@ -8,6 +8,8 @@ import type { Step, Timeline } from '../../animation/timeline'
 import { deckHtml, pageHtml } from './shells'
 import type { RevealItem } from '../../animation/reveal'
 import { singleHtmlFile } from './present'
+import { exportHtmlFiles, folderHtmlFiles } from './bundle'
+import type { MotionPolicy } from '../../types'
 import { buildTimeline, pageContext } from '../../animation/timeline'
 import { createDocument, createPage, createShape } from '../../utils/factory'
 
@@ -148,6 +150,84 @@ it('each page in a single HTML export plays its own motion and follows in-page l
   link.click()
   expect(scrolled.at(-1)).toBe(pages[0]!.querySelector('[data-el-id="title"]'))
   window.close()
+})
+
+describe('light fields and the motion level, in every form of the website export', () => {
+  /** a website of two pages with a light field each */
+  async function site(policy?: MotionPolicy) {
+    const doc = createDocument({ width: 800, height: 450 })
+    doc.kind = 'site'
+    if (policy) doc.motion = { ...doc.motion, policy }
+    doc.pages = [0, 1].map((i) => ({
+      ...createPage(),
+      name: `Page ${i + 1}`,
+      elements: [
+        {
+          id: `lf${i}`,
+          type: 'lightfield' as const,
+          x: 0,
+          y: 0,
+          width: 800,
+          height: 450,
+          rotation: 0,
+          opacity: 1,
+          field: { still: 900, layers: [{ kind: 'glow' as const }] },
+        },
+      ],
+    }))
+    const files = await exportHtmlFiles(doc, 'site')
+    const names = [...files.keys()].filter((name) => name.endsWith('.html'))
+    const folder = folderHtmlFiles(files)
+    const script = String(folder.get('js/site.js'))
+    return {
+      page: String(files.get(names[0]!)),
+      single: singleHtmlFile(files, names),
+      // js/site.js as the page's script elements run it, each with its own data-script
+      folder: String(folder.get(names[0]!)).replace(
+        /src="[^"]*js\/site\.js"([^>]*)><\/script>/g,
+        (_, attrs: string) => `${attrs}>${script}</script>`,
+      ),
+    }
+  }
+
+  /** what a light field did as the page's own scripts ran: canvases, and fields that play */
+  function play(html: string, reduced: boolean) {
+    const playing: Element[] = []
+    const { window } = run(html, undefined, (window) => {
+      window.matchMedia = ((query: string) => ({
+        matches: reduced && query.includes('reduce'),
+        addEventListener() {},
+      })) as never
+      window.HTMLCanvasElement.prototype.getContext = (() => null) as never
+      window.IntersectionObserver = class {
+        observe(el: Element) {
+          if (el.hasAttribute('data-lightfield')) playing.push(el)
+        }
+        unobserve() {}
+        disconnect() {}
+      } as never
+    })
+    const fields = [...window.document.querySelectorAll('[data-lightfield]')]
+    const canvases = fields.map((el) => el.querySelectorAll(':scope > canvas').length)
+    window.close()
+    return { canvases, playing: playing.length }
+  }
+
+  it.each(['page', 'single', 'folder'] as const)(
+    'a light field keeps to the motion level: %s',
+    async (form) => {
+      const each = form === 'single' ? [1, 1] : [1]
+      const system = (await site())[form]
+      // it plays, once, and draws only its still moment for a visitor who asks for less motion
+      expect(play(system, false)).toEqual({ canvases: each, playing: each.length })
+      expect(play(system, true)).toEqual({ canvases: each, playing: 0 })
+      expect(play((await site('never'))[form], false)).toEqual({ canvases: each, playing: 0 })
+      expect(play((await site('always'))[form], true)).toEqual({
+        canvases: each,
+        playing: each.length,
+      })
+    },
+  )
 })
 
 it("single HTML app links play their destination screen's arrival", () => {
