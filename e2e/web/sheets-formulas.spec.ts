@@ -160,6 +160,29 @@ test('Tab accepts a function from the moment the list shows it', async ({ page }
   await expect.poll(() => cell(frame, 'A1')).toBe(3)
 })
 
+test('Enter and Tab leave a formula typed on past its suggestions as it is', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.type('7')
+  await page.keyboard.press('Enter')
+  const row = frame.locator('ul[data-u-comp="sheets-formula-editor"] li').first()
+  // the list of functions with A is open when the user types on to the reference A1; the two
+  // keys go out together, so the list is still the one made for A
+  for (const [key, address] of [
+    ['Enter', 'A2'],
+    ['Tab', 'A3'],
+  ] as const) {
+    await page.keyboard.type('=A')
+    await expect(row).toBeVisible()
+    await Promise.all([page.keyboard.press('1'), page.keyboard.press(key)])
+    await expect.poll(() => cell(frame, address)).toBe(7)
+    await expect(row).toBeHidden()
+  }
+})
+
 /** Opens A1's formula in the formula bar with the caret before its closing bracket. */
 async function editA1InFormulaBar(page: Page, frame: FrameLocator) {
   // a press on the formula bar before the grid has drawn and selected A1 opens no edit
