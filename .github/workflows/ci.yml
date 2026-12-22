@@ -24,12 +24,14 @@ concurrency:
 
 permissions:
   contents: read
-  # the last green push, the base of the changed-file checks (tools/ci/last-green-push.sh)
-  actions: read
 
 jobs:
   checks:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # the last green push, the base of the changed-file checks (tools/ci/last-green-push.sh)
+      actions: read
     timeout-minutes: 40
     steps:
       - name: Checkout
@@ -255,6 +257,10 @@ jobs:
   # the push tier's 25 (docs/testing/ci.md)
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # the last green push, the headless-parity guard's base
+      actions: read
     # 60: shard 3 ran 35 minutes on GitHub's runner (2026-12-19) and was cut off at 40
     timeout-minutes: 60
     strategy:

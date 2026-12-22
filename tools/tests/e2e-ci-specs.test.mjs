@@ -447,9 +447,10 @@ test('the push tier checks the feature coverage map', () => {
 test('the changed-file checks compare a push with the last green push, never with the previous one', () => {
   const ci = workflow('ci.yml')
   assert.doesNotMatch(ci, /github\.event\.before/)
-  assert.match(ci, /^ {2}actions: read$/m)
-  for (const name of ['checks', 'test'])
+  for (const name of ['checks', 'test']) {
     assert.match(job(ci, name), /BASE=\$\(tools\/ci\/last-green-push\.sh\)/, name)
+    assert.match(job(ci, name), /^ {6}actions: read$/m, name)
+  }
   const script = readFileSync(new URL('tools/ci/last-green-push.sh', repo), 'utf8')
   assert.match(script, /ci\.yml\/runs\?event=push&branch=main&status=success/)
 })
