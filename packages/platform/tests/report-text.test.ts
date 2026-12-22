@@ -158,6 +158,7 @@ describe('the text of a bug report', () => {
   })
 
   it('a very long message is cleared quickly', () => {
+    // hang guard: a pattern that backtracks takes minutes here, a linear one milliseconds
     const started = performance.now()
     expect(shown('Salary of Anna '.repeat(100_000)).length).toBeLessThan(1100)
     expect(performance.now() - started).toBeLessThan(2000)
