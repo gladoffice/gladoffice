@@ -121,23 +121,35 @@ rules those cases hold:
   - `page setup is written into the section, not into its tracked older copy`
   - `a field whose result has a tracked format change is read whole`
   - `page setup and a new section break keep a tracked section change whole` (CLI)
-- An edited header or footer writes the text paragraphs of a block content control (Word's
-  page number) once, from the model, without the control; the control's pictures and tables
-  stay, and a control without text stays whole. An unedited part is saved as it was
-  (2026-12-22).
-  - `a footer edit writes the page number of a content control once`
-  - `a footer edit keeps the pictures and tables of a content control, once`
-  - `a footer edit keeps a content control without text as it was`
-- A header or footer paragraph with drawings beside its text (a logo and the company name) is
-  written once. Left alone it keeps its bytes. Edited, it keeps its own properties, bookmarks
-  and drawings, each drawing at its place in the text; split, the first part has them. With
-  its text deleted, a paragraph with the drawings stays, since the text model cannot delete
-  them. Such paragraphs keep their places between the part's tables (2026-12-22).
-  Acceptance in `packages/docx-engine/tests/hf-picture-text.test.ts`:
+- Header and footer lines (2026-12-22). `hfPartParagraphs` numbers the part's paragraphs, also
+  those in content controls, on the original XML; the reader gives each line its number
+  (`HfParagraph.source`) and the save uses the same numbers. A line as read keeps its
+  paragraph's bytes, whatever is in it. An edited one is written in the paragraph's place with
+  its properties, its bookmarks and the run children the model does not show (drawings, an
+  emoji's `mc:AlternateContent`), each at its place in the text; split, the first part has
+  them; deleted, a paragraph with them stays. Everything else in the part keeps its bytes:
+  tables, content controls (one whose text changed loses its data binding, or Word would put
+  the old text back) and paragraphs without a line. Text in a text box, floating or in line,
+  is edited in the box.
+- A line is locked (`canRewriteHfPara`) when its paragraph has a picture inside a field or
+  outside a run, or part of a field over several paragraphs; also a text box's lines when the
+  box holds a picture. It keeps its bytes:
+  `set_header_footer` refuses to change it and says why, and the strip's editor leaves it out,
+  as a table row.
+  Acceptance in `packages/docx-engine/tests/hf-paragraphs.test.ts`, `hf-corpus.test.ts` and
+  `hf-content-control.test.ts`:
+  - `an edited line changes its own paragraph only, twice` (every Word file in the repository)
   - `left alone keeps its bytes when another line is edited, twice`
   - `keeps each picture at its place in the edited text`
   - `a picture in a content control keeps the control, in a line or around it`
   - `deleted, emptied or split, it keeps its picture once`
+  - `a picture in a field shifts no line, and its own line keeps its bytes when edited`
+  - `an emoji beside a picture stays valid and in place when its line is edited`
+  - `header text beside the watermark of a gallery control is written once`
+  - `text in an inline shape is edited in the shape`
+  - `a line in a bound content control loses the binding when edited, not before`
+  - `a footer edit keeps the pictures and tables of a content control, once`
+  - `set_header_footer keeps the text after a symbol and refuses a locked line` (docs-core)
   - `set_header_footer leaves a line whose text stays as it was` (docs-core)
 - A save without edits rewrites no block. The editor hands back every block the way
   the parser read it: a run that is only a line or page break keeps its own (plain)

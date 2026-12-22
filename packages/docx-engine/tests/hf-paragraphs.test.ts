@@ -161,6 +161,98 @@ describe('a header paragraph with a picture and text', () => {
     expect(inner).not.toContain('Acme')
   })
 
+  it('a picture in a field shifts no line, and its own line keeps its bytes when edited', async () => {
+    const field = (inner: string) =>
+      `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> INCLUDEPICTURE "a.png" </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>${inner}<w:r><w:fldChar w:fldCharType="end"/></w:r>`
+    const parts = [
+      paragraph(field(picture(1))),
+      paragraph(picture(2) + text('Acme')),
+      paragraph(picture(3) + text('Beta')),
+      paragraph(field(picture(4)) + text('Name')),
+      TEL,
+    ]
+    const parsed = await open(parts.join(''))
+    for (const [line, changed] of [
+      ['Acme', '[2]Acme!'],
+      ['Beta', '[3]Beta!'],
+    ] as const) {
+      const { inner } = await save(parsed, type(lines(parsed).indexOf(line), `${line}!`))
+      const expected = parts.map((p) => (p.includes(`>${line}<`) ? changed : flow(p)))
+      expect(flow(inner)).toBe(expected.join(' / '))
+      expect(inner).toContain(parts[0])
+      expect(inner).toContain(parts[3])
+    }
+    const name = lines(parsed).indexOf('Name')
+    expect(parsed.headerParas![name]!.locked).toBe(true)
+    expect((await save(parsed, type(name, 'Lost'))).inner).toBe(parts.join(''))
+  })
+
+  it('an emoji beside a picture stays valid and in place when its line is edited', async () => {
+    const emoji =
+      '<mc:AlternateContent><mc:Choice Requires="w16se"><w16se:symEx xmlns:w16se="urn:x" w16se:font="Segoe UI Emoji" w16se:char="260E"/></mc:Choice><mc:Fallback><w:t>\u260E</w:t></mc:Fallback></mc:AlternateContent>'
+    const font =
+      '<w:rPr><mc:AlternateContent><mc:Choice Requires="w16se"/><mc:Fallback><w:rFonts w:ascii="Segoe UI Emoji"/></mc:Fallback></mc:AlternateContent></w:rPr>'
+    const parsed = await open(
+      paragraph(`${picture()}<w:r>${font}${emoji}</w:r>${text(' 555')}`) + TEL,
+    )
+    const { inner } = await save(parsed, type(0, ' 555!'))
+    expect(inner).not.toMatch(/<w:rPr>(?:(?!<\/w:rPr>).)*<w:t>/)
+    expect(inner.split(emoji)).toHaveLength(2)
+    expect(flow(inner)).toBe('[1]\u260E 555! / Tel 1')
+  })
+
+  it('header text beside the watermark of a gallery control is written once', async () => {
+    const mark =
+      '<w:r><w:pict><v:shape id="PowerPlusWaterMarkObject1"><v:textpath string="DRAFT"/></v:shape></w:pict></w:r>'
+    const parsed = await open(control(paragraph(mark + text('Acme'))) + TEL)
+    const first = await save(parsed, type(0, 'Beta'))
+    const { inner, doc } = await save(first.doc, type(0, 'Gamma'))
+    expect(lines(doc)).toEqual(['Gamma', 'Tel 1'])
+    expect(inner.match(/<v:textpath/g)).toHaveLength(1)
+    expect(inner).toMatch(/^<w:sdt>/)
+  })
+
+  it('text in an inline shape is edited in the shape', async () => {
+    const shape = (value: string) =>
+      paragraph(
+        `<w:r><w:drawing><wp:inline><a:graphic><a:graphicData><wps:wsp><wps:txbx><w:txbxContent>${paragraph(text(value))}</w:txbxContent></wps:txbx></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`,
+      )
+    // a box is written from its text only, so one with a picture keeps its bytes
+    const pictured = shape('Box').replace(text('Box'), picture() + text('Box'))
+    const locked = await open(pictured + TEL)
+    expect(locked.headerParas![0]!.locked).toBe(true)
+    expect((await save(locked, type(0, 'Lost'))).inner).toBe(pictured + TEL)
+
+    const parsed = await open(shape('Box') + TEL)
+    expect(lines(parsed)).toEqual(['Box', 'Tel 1'])
+    const other = await save(parsed, type(1, 'Tel 2'))
+    expect(other.inner.startsWith(shape('Box'))).toBe(true)
+    const own = await save(parsed, type(0, 'Changed'))
+    expect(lines(own.doc)).toEqual(['Changed', 'Tel 1'])
+    expect(own.inner).not.toContain('Box')
+    expect(own.inner.endsWith(TEL)).toBe(true)
+  })
+
+  it('a picture is never put inside an emoji', async () => {
+    const parsed = await open(paragraph(text('\u{1F600}') + picture()) + TEL)
+    const { inner } = await save(parsed, type(0, '\u{1F601}'))
+    expect(inner).toContain('\u{1F601}')
+  })
+
+  it('a line in a bound content control loses the binding when edited, not before', async () => {
+    const bound = control(TEL).replace('<w:picture/>', '<w:dataBinding w:xpath="/a"/>')
+    const parsed = await open(bound + paragraph(text('Acme')))
+    expect((await save(parsed, type(1, 'Beta'))).inner.startsWith(bound)).toBe(true)
+    const { inner } = await save(parsed, type(0, 'Tel 2'))
+    expect(inner).toMatch(/^<w:sdt><w:sdtPr><w:id w:val="9"\/><\/w:sdtPr>.*Tel 2/)
+  })
+
+  it('moved and new lines go in the order of the model', async () => {
+    const parsed = await open(LOGO + paragraph(text('Mid')) + TEL)
+    const { inner } = await save(parsed, ([a, b, c]) => [{ runs: [{ text: 'Top' }] }, c!, b!, a!])
+    expect(flow(inner)).toBe('Top / Tel 1 / Mid / [1] Acme')
+  })
+
   it('a replaced or removed watermark leaves the text of its paragraph', async () => {
     const mark =
       '<w:r><w:pict><v:shape id="PowerPlusWaterMarkObject1"><v:textpath string="DRAFT"/></v:shape></w:pict></w:r>'

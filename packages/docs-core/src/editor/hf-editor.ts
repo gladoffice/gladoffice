@@ -146,6 +146,7 @@ export const hfSubExtensions = withHtmlInertAttributes([
  * line set_header_footer added edits here too: its picture is an inline atom.
  */
 export function hfEditablePara(para: HfParagraph): boolean {
+  if (para.locked) return false
   return !para.cells && (para.txbxIndex !== undefined || (!para.box && !para.boxAnchored))
 }
 

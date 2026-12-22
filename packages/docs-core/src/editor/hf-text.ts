@@ -62,10 +62,13 @@ const isPicture = (r: Run) => !!r.image && !r.image.rule
 export const hfPictureLine = (p: HfParagraph): boolean =>
   p.runs.some(isPicture) && p.runs.every((r) => isPicture(r) || !r.text)
 
-/** a layout-table row, a picture line or a paragraph with floating pictures (`anchors`): kept
- *  as it is, outside the text lines */
+/** a layout-table row, a picture line, a paragraph with floating pictures (`anchors`) or a
+ *  locked one without text: kept as it is, outside the text lines */
 export const hfKeptPara = (p: HfParagraph): boolean =>
-  !!p.cells || !!p.anchors?.length || hfPictureLine(p)
+  !!p.cells ||
+  !!p.anchors?.length ||
+  hfPictureLine(p) ||
+  (!!p.locked && p.runs.every((r) => !r.text))
 
 /** editable text of the part: one line per text paragraph, field sentinels as tokens */
 export function hfEditText(value: HeaderFooter): string {
@@ -104,14 +107,24 @@ function runStyle(font: HfTextStyle['font']): Partial<Run> {
 }
 
 /** a line's runs: the date and time tokens become fields (one the part had keeps its code and
- *  result, so a `\@ "yyyy-MM-dd"` format survives), the rest one text run */
+ *  result, so a `\@ "yyyy-MM-dd"` format survives), the symbols it had stay, the rest is text */
 function lineRuns(line: string, style: Partial<Run>, had: Map<string, Run>): Run[] {
   return line
     .split(/(\{DATE\}|\{TIME\})/)
     .filter((part) => part !== '')
-    .map((part) => {
+    .flatMap((part) => {
       const keyword = DATE_FIELDS.get(part)
-      if (!keyword) return { ...style, text: part }
+      if (!keyword) {
+        const runs: Run[] = []
+        for (const char of part) {
+          const symbol = had.get(char)
+          const last = runs.at(-1)
+          if (symbol) runs.push(symbol)
+          else if (last && !last.sym) last.text += char
+          else runs.push({ ...style, text: char })
+        }
+        return runs
+      }
       const old = had.get(keyword)
       return old
         ? { ...style, text: old.text, instrField: old.instrField }
@@ -142,6 +155,7 @@ export function applyHfText(
   const had = new Map<string, Run>()
   for (const run of textParas.flatMap((p) => p.runs))
     if (tokenOf(run)) had.set(keywordOf(run)!, run)
+    else if (run.sym) had.set(run.text, run)
   const edited: HfParagraph[] = lines.map((line, i) => {
     const template = templates[Math.min(i, templates.length - 1)]
     // a line left as it was keeps every run's own formatting
@@ -155,6 +169,7 @@ export function applyHfText(
     const {
       instrField: _,
       image: _image,
+      sym: _sym,
       ...first
     } = template.runs.find((r) => !isAddedPicture(r)) ?? { text: '' }
     const style = { ...first, ...runStyle(format.font) }
@@ -162,6 +177,7 @@ export function applyHfText(
     const pictures = i < templates.length ? template.runs.filter(isAddedPicture) : []
     return {
       ...template,
+      locked: undefined,
       ...(format.align ? { align: format.align } : {}),
       runs: [...(line === '' ? [] : lineRuns(line, style, had)), ...pictures],
     }

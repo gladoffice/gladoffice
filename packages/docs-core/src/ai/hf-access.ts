@@ -115,6 +115,11 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
   const current = resolveHf(state, si, kind, view).value
   let next =
     req.text === undefined ? (current ?? { text: '' }) : applyHfText(current, req.text, req.format)
+  const locked = current?.paras?.find((p) => p.locked && !next.paras?.includes(p))
+  if (locked) {
+    const line = hfEditText({ text: '', paras: [locked] })
+    return `the line ${JSON.stringify(line)} holds a field or drawing an edit would lose: keep that line as it is, at its place, without format`
+  }
   if (req.picture) next = withPicture(next, req.picture, req.format?.align)
   const commit = hfCommit(state, si, kind, view, next)
   if (!commit) return 'The header/footer section no longer exists.'

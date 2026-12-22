@@ -61,9 +61,9 @@ export interface ImagePatch {
   flipV?: boolean
 }
 
-const RUN_PICTURES = new Set(['w:drawing', 'w:pict', 'w:object', 'mc:AlternateContent'])
+export const RUN_PICTURES = new Set(['w:drawing', 'w:pict', 'w:object', 'mc:AlternateContent'])
 // a block content control with nothing in it (its properties stop at their own end)
-const EMPTY_SDT =
+export const EMPTY_SDT =
   /<w:sdt(?:\s[^>]*)?>\s*<w:sdtPr\b(?:(?!<\/w:sdtPr>)[\s\S])*<\/w:sdtPr>\s*(?:<w:sdtEndPr\s*\/>|<w:sdtEndPr>(?:(?!<\/w:sdtEndPr>)[\s\S])*<\/w:sdtEndPr>)?\s*<w:sdtContent>\s*<\/w:sdtContent>\s*<\/w:sdt>/
 
 /**
