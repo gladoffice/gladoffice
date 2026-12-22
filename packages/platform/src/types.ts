@@ -673,7 +673,7 @@ export interface Platform {
     recent(soFar?: (files: RecentFile[]) => void | Promise<void>): Promise<RecentFile[]>
     /**
      * Why an opened file's copy is not kept: browser storage is full. The file is open all the
-     * same, but is no recent file (docs/spec/shell.md, Recent files).
+     * same, but is a recent file only if it has a handle (docs/spec/shell.md, Recent files).
      */
     notKept?(id: string): Error | undefined
     /**
@@ -935,7 +935,10 @@ export interface StoredFile {
 /** A stored file as Recent files list it: all but its bytes (docs/spec/shell.md, Recent files) */
 export interface RecentFile extends Omit<OfficeFile, 'bytes'> {
   size: number
+  /** when it was last opened or saved */
   accessedAt: number
+  /** when its copy was stored; opening the copy again leaves it */
+  storedAt?: number
   /** its first bytes, which tell a design's or an unknown file's kind */
   head: Uint8Array
   /** its copy is not stored: it opens from disk, through its handle */

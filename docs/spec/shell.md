@@ -2233,12 +2233,13 @@ piece in place and opens it in the Music editor`.
       tab adds or removes is seen at the next listing. One it saves or renames shows its earlier
       name, size and date until it is opened here, which writes its record again.
     - **Storage full.** A file still opens and the shell says that browser storage is full
-      (`errorStorageFull`); its copy is not kept, so it is not listed, and until it is edited it
-      gets no recovery copy either. An older, different copy
-      of the same file on disk makes way for the new one, and goes even when the new one still
-      does not fit: a restart would bring it back as the file.
-      The file's handle is still stored when it fits, so Save writes the file in place and a
-      restart reads it from disk. A save follows the same rule (Notices, A save while browser
+      (`errorStorageFull`); its copy is not kept, and until it is edited it gets no recovery
+      copy either. One with a handle is listed all the same, as `away` (below), so an entry and
+      its star stay; one without is not listed. An older, different copy of the same file on
+      disk makes way for the new one, and goes even when the new one still does not fit: a
+      restart would bring it back as the file.
+      The file's handle and record are still stored when they fit, so Save writes the file in
+      place and a restart reads it from disk. A save follows the same rule (Notices, A save while browser
       storage is full; one function, `replaceCopy`).
       Importing a backup stops with the message instead.
     - **A limit on the kept copies** (decision 2026-12-22): about 1 GB in all (`COPY_LIMIT`),
@@ -2252,6 +2253,10 @@ piece in place and opens it in the Music editor`.
       - with a recovery copy (checked in the transaction that drops the copy);
       - that may be the only copy: a copy goes only when its file on disk was just seen through
         its handle, with the permission already granted; nothing asks for it in the background.
+        The file must be what the copy holds: the same size and, in a browser, not changed after
+        the copy was stored (the record's `storedAt`; opening the copy again changes only
+        `accessedAt`). The desktop app compares sizes only, as its handles tell no date. A
+        folder document must still have its `mimetype` file; its size is not comparable.
         So a file with no handle keeps its copy (one opened or downloaded in Firefox or Safari;
         a browser never says that a download arrived), and so does one whose handle would have
         to ask first. In a browser the limit therefore works mainly on files opened in this
@@ -3665,10 +3670,10 @@ shared toast` (`packages/artboard/src/components/overlays.test.ts`).
 - **A save while browser storage is full** never leaves the older browser copy behind: a
   restart would open it as the file, and the next Save would write it over the newer file on
   disk. When the file was written through its handle, the older copy is dropped and the new
-  one tried once more. If it still does not fit, only the handle is kept: after a restart the
-  tab opens the file from disk where the app may read it without asking (the desktop app, a
-  browser that remembers the permission), and is not restored elsewhere. After a download the
-  older copy stays, as it may be all there is. Tests (`packages/platform/tests/platform.test.ts`,
+  one tried once more. If it still does not fit, only the handle and the record are kept: after a
+  restart the tab opens the file from disk where the app may read it without asking (the desktop
+  app, a browser that remembers the permission), and is not restored elsewhere. After a download
+  the older copy stays, as it may be all there is. Tests (`packages/platform/tests/platform.test.ts`,
   `a save with browser storage full`): `never brings the older copy back after a restart`,
   `without leave to read the file, a restart has no copy rather than the older one`,
   `keeps the new copy when it fits once the older one is gone`.

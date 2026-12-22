@@ -8,6 +8,8 @@ import type { BrowserFileHandle, OfficeFile, StoreName } from '../src/types'
 
 /** the files on this machine's disk, by name */
 let disk: Map<string, string>
+/** when each was changed there, if after the copies were stored */
+let changed: Map<string, number>
 let permission: PermissionState
 const asked = vi.fn()
 let factory: IDBFactory
@@ -18,7 +20,7 @@ function handleOf(name: string): BrowserFileHandle {
     getFile: async () => {
       if (permission !== 'granted') throw new DOMException('Not allowed', 'NotAllowedError')
       if (!disk.has(name)) throw new DOMException('Not found', 'NotFoundError')
-      return new File([disk.get(name)!], name, { lastModified: 9 })
+      return new File([disk.get(name)!], name, { lastModified: changed.get(name) ?? 0 })
     },
     queryPermission: async () => permission,
     requestPermission: async () => {
@@ -82,6 +84,7 @@ async function store(ids: string[], options: { handle?: boolean } = {}) {
 beforeEach(() => {
   factory = new IDBFactory()
   disk = new Map()
+  changed = new Map()
   permission = 'granted'
   asked.mockClear()
   vi.stubGlobal('IDBKeyRange', IDBKeyRange)
@@ -116,6 +119,87 @@ it('a copy in use, with unsaved work or with no file on disk never goes, whateve
   expect(await copies()).toEqual(['gone', 'only', 'unsaved', 'used'])
   expect(await platform.autosave.get('unsaved')).toBeDefined()
   expect(await storage.keys('files')).toHaveLength(4)
+})
+
+it('a file changed on disk since keeps its copy, also after it was opened again from the list', async () => {
+  await store(['emptied', 'edited', 'same'])
+  const { platform, copies, listed, limit } = tab()
+  await listed()
+  disk.set('emptied.txt', '')
+  // of the same length, but later than the copy
+  disk.set('edited.txt', 'abcdefghij')
+  changed.set('edited.txt', 1000)
+  await platform.files.get('edited', { ask: true })
+  await limit(1)
+  expect(await copies()).toEqual(['edited', 'emptied'])
+})
+
+it('the desktop app compares sizes only, as its files tell no date', async () => {
+  await store(['a', 'b'])
+  const { storage, copies, listed, limit } = tab()
+  await listed()
+  const get = storage.get.bind(storage)
+  const ranges = async (size: number) => ({ size, read: async () => new Uint8Array() })
+  storage.get = async <T>(name: StoreName, key: string) =>
+    name === 'handles'
+      ? ({ id: key, handle: { name: key, ranges: () => ranges(key === 'a' ? 10 : 11) } } as T)
+      : get<T>(name, key)
+  await limit(1)
+  expect(await copies()).toEqual(['b'])
+})
+
+it('a folder without its mimetype file is no document, so the copy stays', async () => {
+  await store(['a'])
+  const { storage, copies, listed, limit } = tab()
+  await listed()
+  const entries = new Set(['.git'])
+  const folder = {
+    kind: 'directory',
+    name: 'a.gladdoc',
+    values: async function* () {
+      for (const name of entries) yield { kind: 'file', name }
+    },
+    getFileHandle: async (name: string) => {
+      if (!entries.has(name)) throw new DOMException('Not found', 'NotFoundError')
+      return {}
+    },
+  }
+  const get = storage.get.bind(storage)
+  storage.get = async <T>(name: StoreName, key: string) =>
+    name === 'handles' ? ({ id: key, handle: folder } as T) : get<T>(name, key)
+  await limit(1)
+  expect(await copies()).toEqual(['a'])
+  entries.add('mimetype')
+  await limit(1)
+  expect(await copies()).toEqual([])
+})
+
+it('a file opened from the list counts as opened last; a tab coming back does not', async () => {
+  await store(['daily', 'x', 'y'])
+  const { platform, copies, listed, limit } = tab()
+  await listed()
+  await platform.files.get('x')
+  expect(await listed()).toEqual(['y', 'x', 'daily'])
+  await platform.files.get('daily', { ask: true })
+  expect(await listed()).toEqual(['daily', 'y', 'x'])
+  await limit(10)
+  expect(await copies()).toEqual(['daily'])
+})
+
+it('opened with storage full, a file whose copy went stays listed', async () => {
+  await store(['a', 'b'])
+  const { storage, platform, copies, listed, limit } = tab()
+  await listed()
+  await limit(10)
+  const write = storage.write.bind(storage)
+  storage.write = async (mutations) => {
+    if (mutations.some(({ store, ...entry }) => store === 'files' && 'value' in entry))
+      throw new DOMException('Full', 'QuotaExceededError')
+    return write(mutations)
+  }
+  expect(await platform.files.get('a', { ask: true })).toMatchObject({ name: 'a.txt' })
+  expect(await copies()).toEqual(['b'])
+  expect(await listed()).toEqual(['a', 'b'])
 })
 
 it('a downloaded file keeps its copy: a browser never says that the download arrived', async () => {

@@ -14,7 +14,7 @@ function headOf(bytes: Uint8Array): Uint8Array {
 }
 
 function recordOf({ file: { bytes, ...rest }, accessedAt }: StoredFile): RecentFile {
-  return { ...rest, size: bytes.byteLength, accessedAt, head: headOf(bytes) }
+  return { ...rest, size: bytes.byteLength, accessedAt, storedAt: accessedAt, head: headOf(bytes) }
 }
 
 const recordMutation = (stored: StoredFile): StorageMutation => ({
@@ -34,6 +34,17 @@ export const keepMutations = (stored: StoredFile): StorageMutation[] => [
   { store: 'files', key: stored.id, value: stored },
   recordMutation(stored),
 ]
+
+/**
+ * The same mutations without the file's bytes, which have no room: its record says so. A record
+ * with no handle beside it goes at the next listing.
+ */
+export const awayMutations = (mutations: StorageMutation[]): StorageMutation[] =>
+  mutations.flatMap((entry) => {
+    if (entry.store === 'files') return []
+    if (entry.store !== 'settings' || !('value' in entry)) return [entry]
+    return [{ ...entry, value: { ...(entry.value as RecentFile), away: true } }]
+  })
 
 /** Drop a file's copy and its record. */
 export const forgetMutations = (id: string): StorageMutation[] => [
@@ -127,13 +138,14 @@ export function recentFiles(storage: PlatformStorage) {
     async limit(
       bytes: number,
       inUse: ReadonlySet<string>,
-      onDisk: (id: string) => Promise<boolean>,
+      onDisk: (file: RecentFile) => Promise<boolean>,
     ): Promise<void> {
       const copies = (await known(new Map())).files.filter((file) => !file.away)
       let total = copies.reduce((sum, { size }) => sum + size, 0)
-      for (const { id, size, accessedAt } of copies.reverse()) {
+      for (const file of copies.reverse()) {
+        const { id, size, accessedAt } = file
         if (total <= bytes) return
-        if (inUse.has(id) || !(await onDisk(id))) continue
+        if (inUse.has(id) || !(await onDisk(file))) continue
         let gone = false
         await storage.update<RecentFile>(
           { store: 'settings', key: PREFIX + id },
@@ -152,6 +164,14 @@ export function recentFiles(storage: PlatformStorage) {
         if (gone) total -= size
       }
     },
+    /** The user opened a stored file: the limit takes it last. */
+    async opened(id: string, accessedAt: number): Promise<void> {
+      await storage
+        .update<RecentFile>({ store: 'settings', key: PREFIX + id }, ['settings'], (record) =>
+          record ? [{ store: 'settings', key: PREFIX + id, value: { ...record, accessedAt } }] : [],
+        )
+        .catch(() => undefined)
+    },
     /** A file just read in full: its record is written again when it says something else. */
     async correct(stored: StoredFile): Promise<void> {
       const kept = await storage
@@ -162,7 +182,7 @@ export function recentFiles(storage: PlatformStorage) {
         kept?.name === file.name &&
         kept.size === file.bytes.byteLength &&
         kept.lastModified === file.lastModified &&
-        kept.accessedAt === accessedAt
+        kept.storedAt === accessedAt
       )
         return
       await describe(stored.id).catch(() => undefined)

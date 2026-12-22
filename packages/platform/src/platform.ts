@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browser'
-import { forgetMutations, keepMutations, recentFiles } from './recent-files'
+import { awayMutations, forgetMutations, keepMutations, recentFiles } from './recent-files'
 import { equalFileContent, IndexedDbStorage } from './storage'
 import { isTextFile } from './text'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
@@ -22,6 +22,7 @@ import type {
   OpenOptions,
   Platform,
   PlatformStorage,
+  RecentFile,
   RenameOutcome,
   SaveOptions,
   ExportMethod,
@@ -288,11 +289,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       const error = platformError(cause, 'Keep a copy')
       if (error.code !== 'quota-exceeded') throw error
       unkept.set(id, error)
-      // the handle alone still leads to the file (`storedFile`), and is small enough to fit as
-      // a rule; without it a later session's Save asks where
-      await storage
-        .write(mutations.filter(({ store }) => store !== 'files' && store !== 'settings'))
-        .catch(() => unstoredHandles.add(id))
+      // the handle still leads to the file (`storedFile`) and the record lists it; both are
+      // small enough to fit as a rule. Without the handle a later session's Save asks where
+      await storage.write(awayMutations(mutations)).catch(() => unstoredHandles.add(id))
       throw error
     }
   }
@@ -620,6 +619,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     const entry = await storage.get<StoredFile>('files', id)
     if (entry) {
       await recents.correct(entry)
+      if (ask) await recents.opened(id, now())
       return copyOfficeFile(entry.file)
     }
     const handle = (await storage.get<StoredHandle>('handles', id))?.handle
@@ -646,17 +646,21 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return copyOfficeFile(file)
   }
 
-  /** Whether a file is there now, seen through its handle without asking for permission. */
-  async function onDisk(id: string): Promise<boolean> {
+  /**
+   * Whether a file is on disk as its copy was stored, seen through its handle without asking
+   * for permission. A folder has neither the copy's packed size nor one date.
+   */
+  async function onDisk({ id, size, storedAt = 0 }: RecentFile): Promise<boolean> {
     const handle = (await storage.get<StoredHandle>('handles', id))?.handle
     if (!handle || (!isDirectoryHandle(handle) && handle.writeOnly)) return false
     const leave = (await handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
     if (leave !== 'granted') return false
     try {
-      if (isDirectoryHandle(handle))
-        return !(await handle.values()[Symbol.asyncIterator]().next()).done
-      // the desktop app's `getFile` reads the whole file; `ranges` only looks
-      return handle.ranges ? !!(await handle.ranges()) : !!(await handle.getFile())
+      if (isDirectoryHandle(handle)) return !!(await handle.getFileHandle('mimetype'))
+      // the desktop app's `getFile` reads the whole file and dates it now; `ranges` only looks
+      if (handle.ranges) return (await handle.ranges())?.size === size
+      const file = await handle.getFile()
+      return file.size === size && file.lastModified <= storedAt
     } catch {
       return false
     }
