@@ -2460,7 +2460,8 @@ leave a formula typed on past its suggestions as it is`).
   dictionaries. Colours come from the tokens, so the theme switch needs no code.
   Background workbook initialization and selection updates must not take focus from
   shell controls or another tab. Explicitly returning to the grid still permits
-  normal cell editing.
+  normal cell editing. A focused grid takes typing at once, also right after its file opened
+  (E2E: `text typed right after the frame was inert reaches the cell`).
   AI controls keep the `gladoffice-ai` class that hides them until a provider is
   configured. A folded group whose controls are all AI (Review's Language, with its
   Translate menu) folds into a "group ▾" button that carries `gladoffice-ai` too, so a

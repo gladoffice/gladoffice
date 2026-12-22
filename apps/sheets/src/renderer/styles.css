@@ -4152,6 +4152,12 @@ textarea:focus {
   display: none;
 }
 
+/* The grid's hidden input. Chromium keeps an empty editable box at 0px high once it was laid
+   out while the frame was inert (a file opening), and drops the text typed into it. */
+#univer-container [data-u-comp='editor'][contenteditable] {
+  min-height: 1px;
+}
+
 /* ── Shared dropdown (@gladoffice/ui gs-dd) app sizing ──────────────────────
    Ports the old native-select metrics per container so replacing <select>
    with the themed Dropdown doesn't shift layout. */

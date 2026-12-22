@@ -392,9 +392,11 @@ it('closing a clean tab on a saved file keeps the file and its recent entry', as
   expect(await platform.files.get('report')).toBeDefined()
 })
 
-async function reload(tabs: { id: string; kind: string; fileId: string; dirty: boolean }[]) {
+async function reload(
+  tabs: { id: string; kind: string; fileId: string; title?: string; dirty: boolean }[],
+) {
   await platform.settings.set('shell.session', {
-    tabs: tabs.map((tab) => ({ ...tab, title: tab.fileId })),
+    tabs: tabs.map((tab) => ({ title: tab.fileId, ...tab })),
     active: tabs[0]?.id ?? 'home',
   })
   await loadShell()
@@ -546,38 +548,53 @@ it('saving a tab restored from a recovery copy removes that copy', async () => {
   expect(await platform.autosave.get('report')).toBeUndefined()
 })
 
-it("a restored tab whose recovery copy is in another format saves in its own file's format", async () => {
-  await storage.write([
-    {
-      store: 'files',
-      key: 'report',
-      value: { id: 'report', file: officeFile('report', 'Data.xls', 'a,b'), accessedAt: 1 },
-    },
-  ])
-  await platform.autosave.put(officeFile('report', 'Data.xlsx', 'workbook'))
-  await reload([{ id: 'r', kind: 'sheets', fileId: 'report', dirty: true }])
-  const tab = workspace.workspace.tabs[0]!
-  const asked: (string | undefined)[] = []
-  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
-    mountEditor: async (): Promise<EditorHandle> => ({
-      // the editor opened the workbook: its own format is the one it is told
-      save: async (options) => {
-        asked.push(options?.format)
-        return options?.format === 'xls'
-          ? officeFile('report', 'Data.xls', 'a,b,c')
-          : officeFile('report', 'Data.xlsx', 'workbook, saved')
+it.each([
+  ['the session', [{ id: 'r', kind: 'sheets', fileId: 'report', title: 'Data.xls', dirty: true }]],
+  ['the notice', []],
+] as const)(
+  "a restored tab whose recovery copy is in another format saves in its own file's format (from %s)",
+  async (from, session) => {
+    await storage.write([
+      {
+        store: 'files',
+        key: 'report',
+        value: { id: 'report', file: officeFile('report', 'Data.xls', 'a,b'), accessedAt: 1 },
       },
-      saveFormats: () => [
-        { id: 'xlsx', extensions: ['xlsx'], mimeType: 'application/xlsx' },
-        { id: 'xls', extensions: ['xls'], mimeType: 'application/vnd.ms-excel' },
-      ],
-      dispose: vi.fn(),
-    }),
-  }))
-  expect(await workspace.saveTab(tab)).toBe(true)
-  expect(asked).toEqual(['xls'])
-  expect(disk).toBe('a,b,c')
-})
+    ])
+    await platform.autosave.put(officeFile('report', 'Data.xlsx', 'workbook'))
+    await reload([...session])
+    if (from === 'the notice') {
+      const offer = f.notify.mock.calls.find((call: unknown[]) => Array.isArray(call[2]))!
+      offer[2][0].run()
+    }
+    const tab = workspace.workspace.tabs[0]!
+    const asked: (string | undefined)[] = []
+    await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+      mountEditor: async (_container, context): Promise<EditorHandle> => {
+        // every editor names what it opened: here the copy
+        context.onTitle('Data.xlsx')
+        return {
+          // the editor opened the workbook: its own format is the one it is told
+          save: async (options) => {
+            asked.push(options?.format)
+            return options?.format === 'xls'
+              ? officeFile('report', 'Data.xls', 'a,b,c')
+              : officeFile('report', 'Data.xlsx', 'workbook, saved')
+          },
+          saveFormats: () => [
+            { id: 'xlsx', extensions: ['xlsx'], mimeType: 'application/xlsx' },
+            { id: 'xls', extensions: ['xls'], mimeType: 'application/vnd.ms-excel' },
+          ],
+          dispose: vi.fn(),
+        }
+      },
+    }))
+    expect(tab.title).toBe('Data.xls')
+    expect(await workspace.saveTab(tab)).toBe(true)
+    expect(asked).toEqual(['xls'])
+    expect(disk).toBe('a,b,c')
+  },
+)
 
 it.each([
   ['a session reload', false],

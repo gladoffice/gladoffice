@@ -665,7 +665,7 @@ function offerRecovery(
               id: crypto.randomUUID(),
               kind,
               fileId: recovery.id,
-              title: recovery.name,
+              title: (original ?? recovery).name,
               dirty: true,
             })
         },

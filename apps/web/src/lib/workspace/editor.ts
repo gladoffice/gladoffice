@@ -139,6 +139,9 @@ function receive(tab: Tab, data: EditorToShell): void {
     // a document in no file yet stays unsaved: nothing holds it
     if (tab.file) markSaved(tab, tab.editRev)
   } else if (data.type === 'title') {
+    // a restored tab's editor names the copy it opened, maybe in another format than the file
+    // the tab saves over (shell.md, Restore): the tab keeps its file's name and format
+    if (tab.file && !tab.saveAsFirst && data.title === tab.recoveryFile?.name) return
     // an untitled tab keeps its "Untitled …" until the document takes a real name (shell.md, Names)
     if ((tab.named || data.named) && !tab.renamed && !tab.link && data.title.trim()) {
       tab.title = data.title
