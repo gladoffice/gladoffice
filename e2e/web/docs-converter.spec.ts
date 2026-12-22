@@ -99,6 +99,10 @@ test.describe(() => {
     await frame.getByRole('menuitem', { name: /^Save As…/ }).click()
     const chooser = page.locator('#save-format-dialog')
     await expect(chooser).toBeVisible()
+    // the .gladdoc folder only where the browser can write folders (docs/spec/gladdoc.md)
+    const folders = (await page.evaluate(() => 'showDirectoryPicker' in window))
+      ? ['GladOffice Document Folder (.gladdoc)']
+      : []
     await expect
       .poll(async () => (await menuEntries(chooser)).map((entry) => entry.label))
       .toEqual([
@@ -106,6 +110,8 @@ test.describe(() => {
         'Word Macro-Enabled Document (.docm)',
         'Word Template (.dotx)',
         'Word Macro-Enabled Template (.dotm)',
+        'GladOffice Document (.gladdoc)',
+        ...folders,
         'Word 97–2003 Document (.doc)',
         'OpenDocument Text (.odt)',
         'Rich Text Format (.rtf)',
