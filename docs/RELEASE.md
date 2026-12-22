@@ -384,7 +384,10 @@ on its own routes and its not-found page through a missing path`). `_headers` an
 sorted list (a spot check of a site with tens of thousands of files), and `--manifest FILE`
 defaults to `gladoffice-web-manifest.txt`. It prints one line for each file that is missing,
 differs, is extra or could not be read (the first 50), then a summary, and exits 1 on any
-problem; a server error or a dropped connection is tried again twice before it counts. `--carry-over MANIFEST --folder NAME` (one folder; `--from URL`
+problem; a server error or a dropped connection is tried again twice before it counts. On the
+content site it also compares the headers each page ends with, redirects followed, with the
+build's `page-headers.<hash>.json` (`WRONG HEADERS`): the right file under the wrong policy is
+a frame no browser shows. `--carry-over MANIFEST --folder NAME` (one folder; `--from URL`
 defaults to the folder's site, `--root DIR` to the repository) fetches the files of that
 previous manifest's folder that the folder under the root lacks, checks each against its hash
 and writes it there; a file that differs or cannot be read stops it with nothing written,

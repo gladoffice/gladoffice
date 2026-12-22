@@ -207,7 +207,14 @@ async function readSite(fetchSite, url, retryDelayMs, keep = false, notFoundPage
           if (keep) chunks.push(chunk)
         }
         const reports = ERROR_REPORT_HEADERS.filter((name) => response.headers.has(name))
-        return { state: 'ok', hash: hash.digest('hex'), body: Buffer.concat(chunks), reports }
+        return {
+          state: 'ok',
+          hash: hash.digest('hex'),
+          body: Buffer.concat(chunks),
+          reports,
+          headers: response.headers,
+          url: response.url,
+        }
       }
       await response.body?.cancel()
       if (notFoundPage && response.ok)
@@ -270,7 +277,10 @@ async function readLocal(path) {
  * `folders` named, whose files it holds at its root). Options: `folders`, `concurrency`
  * (16), `sample` (about N files, evenly), `fetch` (global fetch), `retryDelayMs` (500).
  * Gives `{ target, folders, notChecked, checked, skipped, problems }`; a problem is
- * `{ kind: 'differs' | 'missing' | 'extra' | 'error', path, detail? }`. Throws when the target
+ * `{ kind: 'differs' | 'missing' | 'extra' | 'error' | 'headers' | 'reports', path, detail? }`.
+ * On a site each content page must end, redirects followed, with its own headers (the folder's
+ * `page-headers.<hash>.json`): a page with the wrong policy is the right file, and still no
+ * browser shows it in its frame. Throws when the target
  * cannot be read as a site or a directory at all.
  */
 export async function checkManifest(entries, target, options = {}) {
@@ -321,13 +331,16 @@ export async function checkManifest(entries, target, options = {}) {
     )
   const wanted = inSites.filter(served)
   const step = sample ? Math.ceil(wanted.length / sample) : 1
-  const chosen = wanted.filter((_, i) => i % step === 0)
+  const isPageHeaders = (entry) => isAddress(target) && PAGE_HEADERS.test(restOf(entry.path))
+  // the few files of a site with such a list are all read: a sample could miss the page that broke
+  const always = new Set(wanted.filter(isPageHeaders).map((entry) => folderOf(entry.path)))
+  const chosen = wanted.filter((entry, i) => i % step === 0 || always.has(folderOf(entry.path)))
 
   const answers = await inParallel(chosen, concurrency, async (entry) => {
     if (!isAddress(target)) return readLocal(where(entry))
     const place = /** @type {ReturnType<typeof placeOnSite>} */ (where(entry))
     if (place.outside) return { state: 'error', detail: place.outside }
-    return readSite(fetchSite, place.url, retryDelayMs, false, place.notFoundPage)
+    return readSite(fetchSite, place.url, retryDelayMs, isPageHeaders(entry), place.notFoundPage)
   })
   const problems = []
   chosen.forEach((entry, i) => {
@@ -341,6 +354,26 @@ export async function checkManifest(entries, target, options = {}) {
         path: entry.path,
         detail: `expected ${entry.hash.slice(0, 12)}, got ${answer.hash.slice(0, 12)}`,
       })
+  })
+
+  chosen.forEach((list, i) => {
+    if (!isPageHeaders(list) || answers[i].hash !== list.hash) return
+    const pages = JSON.parse(answers[i].body.toString('utf8'))
+    chosen.forEach((entry, j) => {
+      const { state, headers, url } = answers[j]
+      if (state !== 'ok' || folderOf(entry.path) !== folderOf(list.path)) return
+      const wrong = (pages[restOf(entry.path)] ?? [])
+        .filter((line) => !line.startsWith('!'))
+        .map((line) => [line.slice(0, line.indexOf(':')), line.slice(line.indexOf(':') + 1).trim()])
+        .filter(([name, value]) => headers.get(name) !== value)
+        .map(([name]) => `${name}: ${headers.get(name) ?? '(none)'}`)
+      if (wrong.length)
+        problems.push({
+          kind: 'headers',
+          path: entry.path,
+          detail: `${url} answered without the page's own ${wrong.join(' | ')}`,
+        })
+    })
   })
 
   // one line for the site, not one per file: every file of a Pages site gets the same headers
@@ -409,7 +442,9 @@ export async function carryOver(previous, folder, root, options = {}) {
   const rules = kept.length ? await pageRules(previous, folder, root, kept) : {}
   const added = kept.flatMap(({ path }) => {
     const lines = rules[restOf(path)]
-    return lines ? [`/${restOf(path)}`, ...lines.map((line) => `  ${line}`)] : []
+    // the page's address, and the one Cloudflare Pages redirects it to, whose rules the frame gets
+    const addresses = lines ? [restOf(path), restOf(path).replace(/\.html$/, '')] : []
+    return addresses.flatMap((address) => [`/${address}`, ...lines.map((line) => `  ${line}`)])
   })
   for (const { path, body } of kept) {
     mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -461,6 +496,7 @@ const LABEL = {
   missing: 'MISSING',
   extra: 'EXTRA',
   error: 'ERROR',
+  headers: 'WRONG HEADERS',
   reports: 'ERROR REPORTS',
 }
 

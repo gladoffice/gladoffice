@@ -1379,6 +1379,16 @@ the check, once for the site`).
         header that two matching rules set, so a page's rule detaches every header of the
         site-wide `/*` rule before it sets its own: each header is sent once
         (`the build writes the pages and host headers that say the same`).
+        Cloudflare Pages answers `/show.<hash>.html` with 308 to `/show.<hash>` and gives that
+        address only its own rules, so `_headers` has each page's rule twice, for the address
+        with `.html` and for the one without: with the first alone, every frame got the `/*`
+        policy and the browser refused it (live 2026-12-19 to 2026-12-22). The local content
+        servers redirect the same way, so a missing rule blocks the frame there too (`the
+preview answers a content page as Cloudflare Pages does: 308, then the policy of the address
+without .html`), as does `tools/serve-static.mjs --pages`; and the release's live check
+        compares the headers of each page's final answer with `page-headers.<hash>.json`
+        (`tools/release-manifest.mjs --check`; `a content page whose final answer lacks its own
+headers fails a site's check`).
       - Each page's policy: `default-src 'none'`, its scripts by hash (plus `'unsafe-inline'`
         for `svg-run` and `embed`, `https:` for `embed`, `'unsafe-eval'` for `lottie` only,
         `blob:` and `data:` for `present`, `data:` for `code`),

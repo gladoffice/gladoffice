@@ -10,7 +10,7 @@ import { createServer as createSecureServer, type ServerOptions } from 'node:htt
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
-import { headersForPath, staticHeadersFile } from './static-headers'
+import { headersForPath, pagesAddress, staticHeadersFile } from './static-headers'
 import { LOCAL_PORT_OFFSET, contentSite, writeContentSite, type ContentPage } from './usercontent'
 
 /**
@@ -34,14 +34,43 @@ export function devContentPages(): Record<ContentPage, string> {
   return contentSite([], false).pages
 }
 
+interface Answer {
+  status: number
+  headers: Record<string, string>
+  body?: string
+}
+
+/**
+ * A built content page as Cloudflare Pages answers it, so that a frame the live site would
+ * block is blocked here too: `/page.html` with 308 to `/page`, and that with the headers of its
+ * own `_headers` rules. Framed by this preview's app (`ancestors`), not the production one.
+ */
+export function previewContentPage(
+  dir: string,
+  rules: Parameters<typeof headersForPath>[0],
+  path: string,
+  ancestors: readonly string[],
+): Answer {
+  const address = pagesAddress(path)
+  const file = resolve(dir, `.${address}.html`)
+  if (!file.startsWith(dir + '/') || !existsSync(file)) return { status: 404, headers: {} }
+  const headers = headersForPath(rules, path)
+  if (address !== path) return { status: 308, headers: { ...headers, Location: address } }
+  const csp = headers['Content-Security-Policy']
+  // a page the rules let no one frame stays so
+  if (csp && !csp.includes("frame-ancestors 'none'"))
+    headers['Content-Security-Policy'] = csp.replace(
+      /frame-ancestors [^;]*/,
+      `frame-ancestors ${ancestors.join(' ')}`,
+    )
+  return { status: 200, headers, body: readFileSync(file, 'utf8') }
+}
+
 /** the content server beside an app server: on its host, over HTTPS when the app is */
 function listen(
   options: { host?: string | boolean; https?: ServerOptions },
   port: number,
-  answer: (
-    path: string,
-    request: IncomingMessage,
-  ) => { status: number; headers: Record<string, string>; body?: string },
+  answer: (path: string, request: IncomingMessage) => Answer,
 ): Server {
   const handle = (request: IncomingMessage, response: ServerResponse) => {
     const path = new URL(request.url ?? '/', 'http://localhost').pathname
@@ -76,14 +105,14 @@ export function usercontentSite(outDir: string, siteUrl: string): Plugin {
       const site = contentSite([], false)
       servers.push(
         listen(server.config.server, port + LOCAL_PORT_OFFSET, (path, request) => {
-          const file = path.slice(1)
-          return site.files[file] !== undefined
-            ? {
-                status: 200,
-                headers: site.headers(file, localAppOrigins(scheme, port, request.headers.host)),
-                body: site.files[file],
-              }
-            : { status: 404, headers: {} }
+          // Pages' redirect here too (previewContentPage)
+          const address = pagesAddress(path)
+          const file = `${address.slice(1)}.html`
+          if (site.files[file] === undefined) return { status: 404, headers: {} }
+          const headers = site.headers(file, localAppOrigins(scheme, port, request.headers.host))
+          return address === path
+            ? { status: 200, headers, body: site.files[file] }
+            : { status: 308, headers: { ...headers, Location: address } }
         }),
       )
       server.httpServer?.on('close', close)
@@ -96,26 +125,14 @@ export function usercontentSite(outDir: string, siteUrl: string): Plugin {
       const rules = staticHeadersFile(headersFile)
       const scheme = server.config.preview.https ? 'https:' : 'http:'
       servers.push(
-        listen(server.config.preview, port + LOCAL_PORT_OFFSET, (path, request) => {
-          const file = resolve(outDir, `.${path}`)
-          if (
-            !file.startsWith(outDir + '/') ||
-            path.endsWith('_headers') ||
-            !existsSync(file) ||
-            !path.endsWith('.html')
-          )
-            return { status: 404, headers: {} }
-          const headers = headersForPath(rules(), path)
-          // framed by this preview's app, not the production one
-          const csp = headers['Content-Security-Policy']
-          const ancestors = localAppOrigins(scheme, port, request.headers.host).join(' ')
-          if (csp)
-            headers['Content-Security-Policy'] = csp.replace(
-              /frame-ancestors [^;]*/,
-              `frame-ancestors ${ancestors}`,
-            )
-          return { status: 200, headers, body: readFileSync(file, 'utf8') }
-        }),
+        listen(server.config.preview, port + LOCAL_PORT_OFFSET, (path, request) =>
+          previewContentPage(
+            outDir,
+            rules(),
+            path,
+            localAppOrigins(scheme, port, request.headers.host),
+          ),
+        ),
       )
       server.httpServer?.on('close', close)
     },

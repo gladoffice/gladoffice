@@ -27,6 +27,19 @@ test('serve-static answers 404 and keeps running when a file or _headers is miss
     })
     const get = (path) => fetch(`http://127.0.0.1:${port}${path}`)
     assert.equal((await get('/apps/pdf')).status, 200)
+    // Cloudflare Pages sends an .html address to the one without, query kept, and gives that
+    // address the headers of its own rules
+    writeFileSync(join(root, '_headers'), '/apps/pdf.html\n  X-A: html\n/apps/pdf\n  X-A: clean\n')
+    writeFileSync(join(root, 'apps', 'index.html'), 'apps')
+    const moved = await fetch(`http://127.0.0.1:${port}/apps/pdf.html?a=1`, { redirect: 'manual' })
+    assert.deepEqual(
+      [moved.status, moved.headers.get('location'), moved.headers.get('x-a')],
+      [308, '/apps/pdf?a=1', 'html'],
+    )
+    assert.equal((await get('/apps/pdf.html')).headers.get('x-a'), 'clean')
+    assert.equal(new URL((await get('/apps/index.html')).url).pathname, '/apps/')
+    assert.equal((await get('/apps/none.html')).status, 404)
+    rmSync(join(root, '_headers'))
     rmSync(join(root, 'apps', 'gone.html'))
     assert.equal((await get('/apps/gone')).status, 404)
     writeFileSync(join(root, '_headers'), '/*\n  X-A: b\n')
