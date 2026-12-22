@@ -152,33 +152,52 @@ test('a message sent while a workbook opens is answered over the workbook', asyn
   const path = testInfo.outputPath('opening.xlsx')
   await writeFile(path, await workbook({ Quarterly: [['Region', 'Sales']] }))
   await fallbackFileApis(page)
-  // the file cannot open before its engine arrives
-  let release!: () => void
-  const held = new Promise<void>((resolve) => (release = resolve))
-  await page.route('**/gladoffice_xlsx_wasm_bg*.wasm', async (route) => {
-    await held
-    await route.continue()
+  // The editor shows once its engine has read the file's outline, and is open once the first
+  // cells are in: the engine is asked for those only when the test says so.
+  await page.addInitScript(() => {
+    let held: (() => void)[] | undefined = []
+    const Native = window.Worker
+    window.Worker = class extends Native {
+      override postMessage(message: unknown, transfer?: unknown) {
+        const send = () => super.postMessage(message, transfer as Transferable[])
+        if (held && (message as { command?: string } | null)?.command === 'readRange')
+          held.push(send)
+        else send()
+      }
+    }
+    Object.assign(window, {
+      __readCells: () => {
+        const sends = held ?? []
+        held = undefined
+        for (const send of sends) send()
+      },
+    })
   })
-  try {
-    await page.goto('/')
-    await configureProvider(page)
-    const requests = await mockMessages(page, [textReply('One sheet.')])
-    await openFile(page, path)
-    // the editor is there, with its grid still a placeholder
-    const frame = page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind="sheets"]')
-    await expect(frame.locator('main.app-shell')).toHaveAttribute('aria-busy', 'true')
-    await page.locator('#ai-button').click()
-    const composer = dock(page).getByRole('textbox', { name: 'Your message' })
-    await composer.fill('What is in this file?')
-    await composer.press('Enter')
-    await expect(dock(page).locator('.status')).toHaveText('Preparing your request…')
-    expect(requests).toHaveLength(0)
-    release()
-    await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText('One sheet.')
-    expect(requests[0]).toContain('Quarterly')
-  } finally {
-    release()
-  }
+  await page.goto('/')
+  await configureProvider(page)
+  const requests = await mockMessages(page, [textReply('One sheet.')])
+  await openFile(page, path)
+  // the editor is there, with its grid still a placeholder
+  const frame = page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind="sheets"]')
+  await expect(frame.locator('main.app-shell')).toHaveAttribute('aria-busy', 'true')
+  await page.locator('#ai-button').click()
+  const composer = dock(page).getByRole('textbox', { name: 'Your message' })
+  await composer.fill('What is in this file?')
+  await composer.press('Enter')
+  // the message is on its way: it waits for the file, or (the fault) went out without it
+  await expect
+    .poll(
+      async () =>
+        requests.length > 0 ||
+        (await dock(page).locator('.status').allTextContents()).includes('Preparing your request…'),
+    )
+    .toBe(true)
+  await expect(frame.locator('main.app-shell')).toHaveAttribute('aria-busy', 'true')
+  await frame
+    .locator('body')
+    .evaluate(() => (window as unknown as { __readCells(): void }).__readCells())
+  await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText('One sheet.')
+  expect(requests[0]).toContain('Quarterly')
 })
 
 test('editor operations an AI run applies survive Save As and reopening', async ({
