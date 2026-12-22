@@ -120,6 +120,8 @@ jobs:
           browsers: ${{ inputs.browser }}
           # the specs that start the CLI run on Chromium, never on Windows
           cli: ${{ inputs.browser == 'chromium' && inputs.os != 'windows-latest' }}
+          # the specs read templates and songs from disk, some while Playwright lists the tests
+          packs: templates,music
       - name: The build
         uses: ./.github/actions/web-dist
         with:

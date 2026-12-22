@@ -118,6 +118,8 @@ jobs:
           browsers: ${{ matrix.browser }}
           # acp-agent and browser-bridge run on Chromium only
           cli: ${{ matrix.browser == 'chromium' }}
+          # the specs read templates and songs from disk, some while Playwright lists the tests
+          packs: templates,music
       # tts-narration's MP4 check and the conversion matrix's schema checks
       - name: xmllint, poppler and ffmpeg
         uses: ./.github/actions/test-tools
@@ -195,6 +197,7 @@ jobs:
           browsers: ${{ matrix.target.browser }}
           # acp-agent and browser-bridge run on Chromium, never on Windows
           cli: ${{ matrix.target.browser == 'chromium' && matrix.target.name != 'windows' }}
+          packs: templates,music
       - &the-build
         name: The build
         uses: ./.github/actions/web-dist
@@ -335,6 +338,7 @@ jobs:
         uses: ./.github/actions/web-setup
         with:
           browsers: ${{ matrix.target.browser }}
+          packs: templates,music
       - *the-build
       - name: Start the preview
         shell: bash
@@ -518,6 +522,7 @@ jobs:
         uses: ./.github/actions/web-setup
         with:
           browsers: chromium
+          packs: templates,music
       - name: The build
         uses: ./.github/actions/web-dist
       - name: Baselines of the last run that passed
