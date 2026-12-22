@@ -208,6 +208,10 @@ gh workflow run e2e-throttle.yml --ref <branch> \
 - `rate` (4), `repeats` (20) and `shards` (15): Playwright spreads the repeats over the shards.
   The account runs 20 Linux jobs at once, whatever workflow they are of, so start it when a
   release suite's Linux jobs are through, or with fewer shards. It is in no concurrency group.
+- `os` (`ubuntu-latest`, `macos-latest`, `windows-latest`) and `browser` (`chromium`, `firefox`,
+  `webkit`): with `-f os=macos-latest -f browser=webkit -f shards=1` the listed tests run in
+  WebKit on a Mac, at the runner's own speed (only Chromium is slowed): the way to check a fix for
+  Safari without a whole macOS shard. The account runs 5 macOS jobs at once.
 - `build-run`: the id of a run that kept a build (`web-dist-full`: a release suite or an earlier
   slow-CPU run, at most 2 days old) saves building the branch again, when only tests changed
   since. The summary names the tests' commit and the build's.

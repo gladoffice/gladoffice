@@ -7,6 +7,7 @@ import test from 'node:test'
 import {
   checkInputs,
   markdown,
+  nameInList,
   parseEntries,
   selectTests,
   summarise,
@@ -42,6 +43,14 @@ test('an entry picks its file and the titles that match, and one that finds noth
   assert.throws(() => pick('b.spec.ts'), /No test matches: b\.spec\.ts/)
   assert.throws(() => pick('opens'), /Not a spec file/)
   assert.throws(() => pick(' \n'), /No tests given/)
+})
+
+test('a listed test keeps its name whatever browser it runs in', () => {
+  for (const browser of ['chromium', 'webkit'])
+    assert.equal(
+      nameInList(`[${browser}] › a.spec.ts › phone › opens`),
+      'a.spec.ts › phone › opens',
+    )
 })
 
 test('the summary counts the passes of each test, and a run that never happened is not a pass', () => {
