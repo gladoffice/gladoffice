@@ -6,7 +6,7 @@
   import { menuAt } from '../menu-position'
   import { onPressOutside } from '../popover-dismiss'
   import type { MenuBarAction } from './MenuBar.svelte'
-  import { menuRowsKey } from './menu'
+  import { focusFirstRow, menuRowsKey } from './menu'
 
   let {
     label,
@@ -34,8 +34,7 @@
 
   $effect(() => {
     if (!open) return
-    // the menu takes the keyboard when it opens
-    wrap?.querySelector<HTMLButtonElement>('.gladoffice-menu > button:not(:disabled)')?.focus()
+    focusFirstRow(wrap)
     return onPressOutside(
       () => wrap,
       () => (open = false),

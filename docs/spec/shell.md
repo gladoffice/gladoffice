@@ -5193,7 +5193,11 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
   no border box and no chevron; hovering paints `--hover` with `--text`, the open one
   `--pressed`. While one menu is open, pointing at another opens that one; a click outside
   or Escape closes it and Escape gives its button the focus back; the arrow keys move
-  through the rows.
+  through the rows. A menu that takes the focus as it opens (Audio's, More, `MenuButton`)
+  marks its first row only when the keyboard opened it: Safari focuses no button on a mouse
+  press, so it took that focus for the keyboard's and showed the row as chosen
+  (`focusFirstRow`, `packages/ui/src/svelte/menu.ts`; 2026-12-22; `a menu opened with the
+mouse marks no row where a press focuses no button (Safari)`, `packages/ui/tests/menu-button.test.ts`).
 - **Menus** (`.gladoffice-menu`): the File menu's surface: `--surface`, 1 px `--border`,
   8 px radius, `--shadow-menu`, 4 px padding, at least 224 px and at most 320 px wide,
   2 px below the button and kept in the window: on a phone it moves in from the edge with
