@@ -1,11 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
-# E2E tests under a slowed CPU, many times, on GitHub's Linux runners (docs/testing/e2e.md,
-# Slow CPU): every new or changed test passes 20 of 20 before it merges. Started by hand, on
-# the branch that holds the tests; it builds that branch, or takes the build of an earlier run.
+# E2E tests under a slowed CPU, many times, on GitHub's runners (docs/testing/e2e.md, Slow CPU):
+# every new or changed test passes 20 of 20 before it merges. Started by hand, on the branch
+# that holds the tests; it builds that branch, or takes the build of an earlier run. With `os`
+# and `browser` it runs the listed tests on a Mac or on Windows, at the runner's own speed: a
+# fix for WebKit on macOS is checked without a whole shard of the release suite.
 # In no other workflow's concurrency group, so it neither waits for a release suite nor
 # cancels one, but it shares the account's 20 Linux jobs: `shards` leaves room for others.
 name: E2E under a slow CPU
-run-name: 'E2E under a slow CPU: ${{ inputs.rate }}x on ${{ github.ref_name }}'
+run-name: 'E2E under a slow CPU: ${{ inputs.rate }}x on ${{ github.ref_name }} (${{ inputs.browser }}, ${{ inputs.os }})'
 on:
   workflow_dispatch:
     inputs:
@@ -25,6 +27,16 @@ on:
         description: Jobs to split the runs over (the account runs 20 Linux jobs at once)
         type: string
         default: '15'
+      os:
+        description: The runner (5 macOS jobs at once for the whole account)
+        type: choice
+        default: ubuntu-latest
+        options: [ubuntu-latest, macos-latest, windows-latest]
+      browser:
+        description: The browser; only Chromium's pages are slowed
+        type: choice
+        default: chromium
+        options: [chromium, firefox, webkit]
       build-run:
         description: Run id whose build (web-dist-full, kept 2 days) is tested; empty builds this branch
         type: string
@@ -35,6 +47,7 @@ env:
   RATE: ${{ inputs.rate }}
   REPEATS: ${{ inputs.repeats }}
   SHARDS: ${{ inputs.shards }}
+  BROWSER: ${{ inputs.browser }}
 jobs:
   # a mistyped test fails here, before the build
   plan:
@@ -57,7 +70,7 @@ jobs:
           TESTS: ${{ inputs.tests }}
         run: |
           tr ';' '\n' <<< "$TESTS" > throttle-entries.txt
-          node tools/ci/e2e-throttle.mjs select throttle-entries.txt throttle-tests.txt
+          node tools/ci/e2e-throttle.mjs select throttle-entries.txt throttle-tests.txt "$BROWSER"
           echo "shards=$(node -p 'JSON.stringify(Array.from({ length: Number(process.env.SHARDS) }, (_, n) => n + 1))')" >> "$GITHUB_OUTPUT"
       - name: Keep the list
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -91,7 +104,7 @@ jobs:
       contents: read
       # the build of another run
       actions: read
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.os }}
     timeout-minutes: 350
     strategy:
       fail-fast: false
@@ -100,11 +113,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup with Chromium
+      - name: Setup with ${{ inputs.browser }}
         uses: ./.github/actions/web-setup
         with:
-          browsers: chromium
-          cli: 'true'
+          browsers: ${{ inputs.browser }}
+          # the specs that start the CLI run on Chromium, never on Windows
+          cli: ${{ inputs.browser == 'chromium' && inputs.os != 'windows-latest' }}
       - name: The build
         uses: ./.github/actions/web-dist
         with:

@@ -178,7 +178,7 @@ test('lossless WebP decodes to the same pixels and a Deflate TIFF opens again', 
     const chooser = page.locator('#save-format-dialog')
     expect((await menuEntries(chooser)).map((entry) => entry.value)).not.toContain('webp')
     await page.keyboard.press('Escape')
-    await expect(chooser).toHaveCount(0)
+    await expect(chooser).toBeHidden()
   }
 
   const tiff = await saveWith(page, testInfo, 'gradient.tif', 'tiff', async (card) => {

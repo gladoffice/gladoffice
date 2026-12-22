@@ -227,10 +227,25 @@ test('an exported deck draws, highlights, rides a route and wipes with a brush',
 
   const deck = await context.newPage()
   await deck.goto(url)
-  await deck.waitForTimeout(600)
+  // half of each 2 s animation on its own clock: how far a wait gets depends on the machine
+  await expect
+    .poll(() =>
+      deck.evaluate(
+        ([ids, find]) => {
+          const at = new Function(`return (${find})`)() as (id: string) => HTMLElement
+          return ids.every((id) => at(id).getAnimations({ subtree: true }).length > 0)
+        },
+        [[outline.id, words.id, route.id], node.toString()] as const,
+      ),
+    )
+    .toBe(true)
   const midway = await deck.evaluate(
     ([ids, find]) => {
       const at = new Function(`return (${find})`)() as (id: string) => HTMLElement
+      for (const animation of ids.flatMap((id) => at(id).getAnimations({ subtree: true }))) {
+        animation.pause()
+        animation.currentTime = 1000
+      }
       const path = at(ids[0]!).querySelector('svg path')!
       const mark = at(ids[1]!).querySelector<HTMLElement>('[data-motion-part="mark"]')!
       const follower = at(ids[2]!).querySelector<HTMLElement>('[data-motion-part="follower"]')!
@@ -249,21 +264,27 @@ test('an exported deck draws, highlights, rides a route and wipes with a brush',
   expect(parseFloat(midway.mark)).toBeLessThan(100)
   expect(parseFloat(midway.follower)).toBeGreaterThan(10)
   expect(Number(midway.seen)).toBe(1)
-  await deck.waitForTimeout(2000)
-  const after = await deck.evaluate(
-    ([ids, find]) => {
-      const at = new Function(`return (${find})`)() as (id: string) => HTMLElement
-      return {
-        mark: getComputedStyle(at(ids[0]!).querySelector('[data-motion-part="mark"]')!)
-          .backgroundSize,
-        follower: getComputedStyle(at(ids[1]!).querySelector('[data-motion-part="follower"]')!)
-          .opacity,
-      }
-    },
-    [[words.id, route.id], node.toString()] as const,
-  )
+  await deck.evaluate(() => {
+    for (const animation of document.getAnimations())
+      if (animation.playState === 'paused') animation.play()
+  })
   // the highlight stays; the follower is gone
-  expect(after).toEqual({ mark: '100% 100%', follower: '0' })
+  await expect
+    .poll(() =>
+      deck.evaluate(
+        ([ids, find]) => {
+          const at = new Function(`return (${find})`)() as (id: string) => HTMLElement
+          return {
+            mark: getComputedStyle(at(ids[0]!).querySelector('[data-motion-part="mark"]')!)
+              .backgroundSize,
+            follower: getComputedStyle(at(ids[1]!).querySelector('[data-motion-part="follower"]')!)
+              .opacity,
+          }
+        },
+        [[words.id, route.id], node.toString()] as const,
+      ),
+    )
+    .toEqual({ mark: '100% 100%', follower: '0' })
   await deck.keyboard.press('ArrowRight')
   expect(
     await deck.evaluate(() => document.querySelector<HTMLElement>('.is-current')!.style.animation),

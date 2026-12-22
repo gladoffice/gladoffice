@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The parts of .github/workflows/e2e-throttle.yml that are not Playwright's
 // (docs/testing/e2e.md, Slow CPU):
-//   select <tests> <out>             one entry a line, `<file>.spec.ts` or `<file>.spec.ts <title
+//   select <tests> <out> <browser>   one entry a line, `<file>.spec.ts` or `<file>.spec.ts <title
 //                                    regexp>` (a tab or spaces between), to Playwright's --test-list
 //   speed                            this machine's speed: the best time of a fixed loop, in ms
 //   summary <report.json> <list> <n> how many of n runs of each test passed; fails under n
@@ -80,6 +80,9 @@ export function summarise(report, names, repeats) {
   })
 }
 
+/** a test's name in a --test-list line, `[<browser>] › <name>` */
+export const nameInList = (line) => line.slice(line.indexOf(SEPARATOR) + SEPARATOR.length)
+
 export function markdown(rows, repeats) {
   const plain = (text) =>
     // eslint-disable-next-line no-control-regex -- Playwright colours its messages
@@ -118,21 +121,18 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
         'node_modules/@playwright/test/cli.js',
         'test',
         ...files,
-        ...['-c', 'e2e/web/playwright.config.ts', '--project=chromium', '--list'],
+        ...['-c', 'e2e/web/playwright.config.ts', `--project=${third}`, '--list'],
         '--reporter=json',
       ],
       { encoding: 'utf8', maxBuffer: 2 ** 28 },
     )
     const names = testsOf(JSON.parse(listing)).map((test) => test.name)
     const chosen = selectTests(entries, names)
-    writeFileSync(second, chosen.map((name) => `[chromium]${SEPARATOR}${name}\n`).join(''))
+    writeFileSync(second, chosen.map((name) => `[${third}]${SEPARATOR}${name}\n`).join(''))
     console.log(`${chosen.length} test(s)\n${chosen.join('\n')}`)
   } else if (command === 'speed') console.log(loopMs().toFixed(0))
   else if (command === 'summary') {
-    const names = readFileSync(second, 'utf8')
-      .split('\n')
-      .filter(Boolean)
-      .map((line) => line.slice(`[chromium]${SEPARATOR}`.length))
+    const names = readFileSync(second, 'utf8').split('\n').filter(Boolean).map(nameInList)
     const rows = summarise(JSON.parse(readFileSync(first, 'utf8')), names, Number(third))
     console.log(markdown(rows, Number(third)))
     if (rows.some((row) => !row.ok)) process.exitCode = 1

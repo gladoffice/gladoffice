@@ -8,6 +8,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { webpLossless } from '@gladoffice/image-editor/formats/webp-lossless'
 import { pickColor } from './color-field'
 import { editor, fallbackFileApis, openFile, saveDownload } from './helpers'
+import { browserWritesWebp } from './helpers/webp'
 
 test.setTimeout(180_000)
 
@@ -395,11 +396,16 @@ for (const decoder of [true, false])
         'two.png': apng([RED, GREEN], [200, 300], 8, 0),
         'two.webp': webpAnim(stills, [200, 300], 8, 0),
       }
+      // Safari cannot write WebP, so the tab is named after the PNG that Save would write
+      // (image-editor.md, Never a wrong label)
+      const webpTab = (await browserWritesWebp(page)) ? 'two.webp' : 'two.png'
       for (const [name, bytes] of Object.entries(files)) {
         const path = testInfo.outputPath(name)
         await writeFile(path, bytes)
         await openFile(page, path)
-        await expect(page.locator('.tab[aria-selected="true"]')).toContainText(name)
+        await expect(page.locator('.tab[aria-selected="true"]')).toContainText(
+          name === 'two.webp' ? webpTab : name,
+        )
         const root = await editor(page, 'image')
         await expect(frames(root)).toHaveCount(2)
         await expect(delays(root).nth(0)).toHaveValue('200')
