@@ -22,7 +22,10 @@ the strict rule of `math-syntax.ts` that the Code & Text preview uses, so `$5 an
 `Save $5 (20% off), now $20` stay text; text that would read as a formula when written
 back saves with `\$`, judged on the whole run of text between other inline nodes, so a
 formula split by formatting (`$**a**$`) is escaped too. A `$$…$$` block outside the LaTeX subset opens as its source and
-saves as the same block. Fenced and
+saves as the same block. A character reference in text, named or numeric (`&copy;`, `&#124;`,
+`&nbsp;`), is read as its character, once, and saved as that character, escaped where Markdown
+needs it (`\|` in a cell, `&amp;`, `&lt;`); a line break by reference (`&#10;`) is read as a
+space. In code a reference stays as written. Fenced and
 inline code keep the shared converter's monospace run formatting in the canvas.
 External and
 relative image references remain inert and are never fetched. The editor shows
@@ -50,6 +53,7 @@ Acceptance criteria (test names):
 - `Markdown files preserve nested loose lists, ordered starts and task state`
 - `Markdown files preserve quotes, code languages, dividers and formulas`
 - `prices stay text with their dollars, and text that would read as math saves with \$`
+- `a character reference in text is read as its character and saves as the same one`
 - `Markdown prices open as text and save back unchanged`
 - `Markdown text that would read as a formula saves with escaped dollars`
 - `Markdown with KaTeX blackboard letters opens with its formula`

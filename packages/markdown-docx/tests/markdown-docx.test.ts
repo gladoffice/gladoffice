@@ -99,6 +99,31 @@ describe('markdown pipeline', () => {
     ).toContain('| r $\\frac{a}{b}$ |')
   })
 
+  it('a character reference in text is read as its character and saves as the same one', async () => {
+    const read = async (md: string) =>
+      [...JSON.stringify(await parseMarkdown(md)).matchAll(/"text":"((?:[^"\\]|\\.)*)"/g)]
+        .map((m) => JSON.parse(`"${m[1]}"`))
+        .join('')
+    for (const [source, text, saved] of [
+      ['a &copy; b &#8212; c&nbsp;d &#x41;', 'a © b — c\u00a0d A', 'a © b — c\u00a0d A'],
+      // only once: what spells a reference in the text goes on spelling it
+      ['&amp;copy; &amp;amp; &lt;b&gt;', '&copy; &amp; <b>', '&amp;copy; &amp;amp; &lt;b&gt;'],
+      ['&#42;a&#42; &#36;x&#36;', '*a* $x$', '\\*a\\* \\$x\\$'],
+      // no reference without its semicolon, or of an unknown name
+      ['a?x=1&copy=2 &nosuch;', 'a?x=1&copy=2 &nosuch;', 'a?x=1&amp;copy=2 &amp;nosuch;'],
+      // a line break by reference is no line of the source: it would end a heading or a row
+      ['# a&#10;b', 'a b', '# a b'],
+      ['`&copy;` **&copy;**', '&copy; ©', '`&copy;` **©**'],
+    ] as const) {
+      expect(await read(source), source).toBe(text)
+      const written = (await serializeMarkdown(await parseMarkdown(source))).trim()
+      expect(written, source).toBe(saved)
+      expect(await read(written), source).toBe(text)
+    }
+    const row = await serializeMarkdown(await parseMarkdown('| A |\n|---|\n| x &#124; y |\n'))
+    expect(row).toContain('x \\| y')
+  })
+
   it("a table is as wide as the page's text", async () => {
     const xml = documentXml(await markdownToDocx('| A | B | C |\n|---|---|---|\n| 1 | 2 | 3 |\n'))
     const grid = [...xml.matchAll(/<w:gridCol w:w="(\d+)"/g)].map((match) => Number(match[1]))

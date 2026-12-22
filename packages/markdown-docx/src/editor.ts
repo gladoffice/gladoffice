@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice. Moved from index.ts, so the Markdown parse worker
 // (markup-worker.ts) loads the editor without the Word exporter.
-import type { Editor as TiptapEditor, JSONContent } from '@tiptap/core'
+import type { Editor as TiptapEditor, JSONContent, MarkdownToken } from '@tiptap/core'
+import { decodeHTMLStrict } from 'entities/decode'
 import {
   blockMathStart,
   containsMathSyntax,
@@ -59,12 +60,29 @@ async function modules() {
     }),
     markdown.Markdown.extend({
       onBeforeCreate(event) {
+        // upstream reads the first content in here, before the manager is patched below
+        const { options } = this.editor
+        const { content, contentType } = options
+        options.contentType = undefined
         this.parent?.(event)
+        options.contentType = contentType
         // text is escaped inside the manager, before any node handler sees it
         const manager = this.editor.markdown as unknown as {
           escapeMarkdownSyntax(text: string): string
           renderNodesWithMarkBoundaries(nodes: JSONContent[], ...rest: unknown[]): string
+          parseInlineTokens(tokens: MarkdownToken[]): JSONContent[]
         }
+        // the manager decodes four references and only in 'text' tokens; as 'escape' ones,
+        // which it takes as they are, the text is decoded once
+        const parseInline = manager.parseInlineTokens.bind(manager)
+        manager.parseInlineTokens = (tokens) =>
+          parseInline(
+            tokens.map((token) =>
+              token.type === 'text'
+                ? { ...token, type: 'escape', text: decodeReferences(token.text ?? '') }
+                : token,
+            ),
+          )
         const escape = manager.escapeMarkdownSyntax.bind(manager)
         const render = manager.renderNodesWithMarkBoundaries.bind(manager)
         // a formula split by marks ($**a**$) shows only in the text of the nodes together;
@@ -88,11 +106,19 @@ async function modules() {
             ? escaped.replace(/\$/g, () => '\\$')
             : escaped
         }
+        if (contentType === 'markdown' && typeof content === 'string') {
+          const read = this.editor.markdown!.parse(content)
+          if (read.content?.length) options.content = read
+        }
       },
     }),
   ]
   return { Editor: core.Editor, extensions }
 }
+
+/** a line break by reference is a space: written as itself it would end a heading or a table row */
+const decodeReferences = (text: string) =>
+  decodeHTMLStrict(text.replace(/&(?:NewLine|#0*1[03]|#[xX]0*[aAdD]);/g, ' '))
 
 /** a cell's Markdown with each bare `|` escaped, in formulas and code too: any other ends the cell */
 const escapePipes = (markdown: string) =>
