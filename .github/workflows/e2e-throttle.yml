@@ -7,7 +7,7 @@
 # In no other workflow's concurrency group, so it neither waits for a release suite nor
 # cancels one, but it shares the account's 20 Linux jobs: `shards` leaves room for others.
 name: E2E under a slow CPU
-run-name: 'E2E under a slow CPU: ${{ inputs.rate }}x on ${{ github.ref_name }} (${{ inputs.browser }}, ${{ inputs.os }})'
+run-name: "E2E under a slow CPU: ${{ inputs.browser == 'chromium' && format('{0}x', inputs.rate) || 'not slowed' }} on ${{ github.ref_name }} (${{ inputs.browser }}, ${{ inputs.os }})"
 on:
   workflow_dispatch:
     inputs:
@@ -204,7 +204,8 @@ jobs:
           {
             # the commit alone: the whole file is 2 MB, and a step summary holds 1 MB
             build=$(find throttle -name build.json -print -quit)
-            echo "Pages ${RATE}x slower, tests of $GITHUB_SHA, build of $(jq -r .commit "$build")."
+            if [ "$BROWSER" = chromium ]; then speed="${RATE}x slower"; else speed='not slowed'; fi
+            echo "Pages $speed ($BROWSER), tests of $GITHUB_SHA, build of $(jq -r .commit "$build")."
             echo
             echo "Runner speed (ms of tools/ci/e2e-throttle.mjs speed, a shard each): $(cat throttle/throttle-info-*/speed-*.txt | sort -n | xargs)"
             echo
