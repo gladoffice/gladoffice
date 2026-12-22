@@ -159,9 +159,10 @@ with "The grid is not on screen" and could not look at its own result;
 `a background tab renders its active sheet as printed instead of refusing`,
 `apps/sheets/tests/ai-render-background.test.ts`). A grid on screen whose canvas Univer has
 not sized yet (1×1, a frame or more after a new sheet shows) is rendered once Univer sizes it,
-waiting at most 120 frames: a render right after a new sheet opened gave the AI a 1×1 picture
-on a busy machine (web.yml burn-in, 2026-12-20; `a grid Univer has not sized yet is rendered
-once Univer sizes it`, `apps/sheets/tests/ai-render-grid-size.test.ts`). See
+waiting at most 5 seconds, then as printed: a render right after a new sheet opened gave the AI
+a 1×1 picture on a busy machine (web.yml burn-in, 2026-12-20; `a grid Univer has not sized yet
+is rendered once Univer sizes it`, `a render where the browser draws no frames does not wait
+for one`, `apps/sheets/tests/ai-render-grid-size.test.ts`). See
 [agent-editors.md](agent-editors.md#render).
 
 ## Editor operations
