@@ -14,10 +14,16 @@ import {
   planSave,
   sameInfo,
   soundEncoding,
+  takesExtension,
   unheld,
   writeSoundInfo,
   type EncodingId,
 } from '@gladoffice/audio-core/sound-write'
+import {
+  recoverySource,
+  withRecoverySource,
+  type RecoverySource,
+} from '@gladoffice/audio-core/recovery-source'
 import { soundInfo, tagLoss } from '@gladoffice/audio-core/tags-file'
 import { withBeat } from './alive'
 import type { AudioController } from './controller.svelte'
@@ -76,6 +82,8 @@ interface SoundSave {
   controller: Pick<AudioController, 'runTask' | 't'>
   /** the opened file's bytes, when the file on disk holds this document's sound */
   source: Uint8Array | undefined
+  /** the file whose tags a new encode carries, when not `source`: a restored tab's own file */
+  tagSource: Uint8Array | undefined
   /** the Info the sound file on disk holds, as read */
   diskMeta: AudioDoc['meta']
   /** the editor's one Info writer, its failure worded in the user's language */
@@ -115,7 +123,7 @@ async function soundBytes(
     explicit,
     recovery = false,
   }: { inPlace: boolean; chosen: boolean; explicit: boolean; recovery?: boolean },
-  { doc, revision, controller, source, diskMeta, tagged, onProgress, signal }: SoundSave,
+  { doc, revision, controller, source, tagSource, diskMeta, tagged, onProgress, signal }: SoundSave,
 ): Promise<{ bytes: Uint8Array; state: AudioDoc['state']; rev: number; dropped: string[] }> {
   let state = doc.state
   let rev = revision()
@@ -191,14 +199,43 @@ async function soundBytes(
   // the Info the format holds is in the file as asked, or the save is refused; what it
   // cannot hold is left out and named; into the file itself nothing may be left out (Tags);
   // a FLAC from a FLAC carries its cover art
-  const out = tagged(labelled, state.meta, { toSource: inPlace, source })
+  const out = tagged(labelled, state.meta, { toSource: inPlace, source: tagSource ?? source })
   return { bytes: out.bytes, state, rev, dropped: out.dropped }
+}
+
+/**
+ * A recovery copy, the WAV `wav` of the sound file `source` named `name` (docs/spec/audio.md,
+ * Recovery): with the file's tags and cover kept in it (`keepsTags`), so a restored tab's Save
+ * writes them back; marked `saveAsFirst` where a Save of the file itself would ask where too,
+ * for a coding or tags not written here. `source`: undefined for no such file on disk, and in
+ * a restored tab what its own copy kept, `name` then left out.
+ */
+function recoveryCopy(
+  wav: Uint8Array,
+  source: Uint8Array | undefined,
+  meta: RecoverySource['meta'],
+  name?: string,
+): { bytes: Uint8Array; keepsTags?: true; saveAsFirst?: true } {
+  if (!source) return { bytes: wav }
+  const encoding = soundEncoding(source)
+  if (
+    !encoding ||
+    !inPlaceWriterOf(encoding) ||
+    (name !== undefined && !takesExtension(encoding, name.split('.').pop()!)) ||
+    tagLoss(source)
+  )
+    return { bytes: wav, saveAsFirst: true }
+  // a WAV's own tags are in its copy already
+  if (encoding.startsWith('wav')) return { bytes: wav }
+  return { bytes: withRecoverySource(wav, source, meta), keepsTags: true }
 }
 
 /** what the editor takes, as one value (the editor reads it after one dynamic import) */
 export const soundInfoParts = {
   infoFault,
   InfoNotWritten,
+  recoveryCopy,
+  recoverySource,
   sameInfo,
   soundBytes,
   soundEncoding,

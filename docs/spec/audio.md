@@ -338,6 +338,21 @@ however the path is spelt`. **One CLI destination** (`resolveSoundOutput`): ever
   never pile up. Acceptance (`apps/audio/tests/save-safety.test.ts`): `a recovery copy of an
 MP3 tab is a WAV of the sound, named .wav`, `a new recovery capture cancels the encode of the
 last one`.
+  **A restored tab never writes less over the file than it had.** A WAV cannot hold an ID3
+  frame, a Vorbis comment or a FLAC's cover, so the copy of an MP3, FLAC or Opus also keeps the
+  start of that file, up to its sound, and the document's Info in one private chunk (`gSrc`,
+  `@gladoffice/audio-core/recovery-source`), and is marked `keepsTags`. The restored editor
+  takes the chunk out, shows that Info, and every encode carries those tags as an encode of the
+  file itself does (One save rule), whatever has happened to the file on disk since; Save
+  preselects an MP3's own bitrate. Where a Save of the file itself would be a Save As (a coding
+  with no writer here, tags that do not read, a name of another format), the copy is marked
+  `saveAsFirst`. A WAV copy of another format's file with no `keepsTags`, as earlier versions
+  wrote them, makes the restored tab's first Save a Save As too (shell.md, Restore).
+  Acceptance (`packages/audio-core/tests/recovery-source.test.ts`): `keeps every tag of an %s,
+and is still a WAV of the sound`; (`apps/audio/tests/recovery-tags.test.ts`): `saves an MP3
+with the tags, the cover and the track number it had`, `saves a FLAC with its picture and
+comments, also from the copy of a copy`, `asks where first when a Save of the file itself
+would: tags or a coding not written here`.
 - **CLI and MCP**: `audio read`, `apply`, `check`, `render`, `pack` and `unpack` (CLI and
   MCP, below; gladaudio.md, Interop). Acceptance: `packages/cli/tests/audio.test.ts`:
   `audio_unpack and audio_pack give the same project bytes back`.

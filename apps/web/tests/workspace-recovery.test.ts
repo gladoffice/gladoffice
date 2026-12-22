@@ -616,6 +616,29 @@ it.each([
   },
 )
 
+it.each([
+  ['Talk.mp3', 'Talk.wav', undefined, true],
+  ['Talk.mp3', 'Talk.wav', true, false],
+  ['Talk.wav', 'Talk.wav', undefined, false],
+] as const)(
+  'a restored sound saves over its file only when its copy kept the tags (%s from %s, keepsTags %s)',
+  async (own, copy, keepsTags, asks) => {
+    await storage.write([
+      {
+        store: 'files',
+        key: 'talk',
+        value: { id: 'talk', file: officeFile('talk', own, 'sound'), accessedAt: 1 },
+      },
+    ])
+    await platform.autosave.put({
+      ...officeFile('talk', copy, 'edited sound'),
+      ...(keepsTags ? { keepsTags } : {}),
+    })
+    await reload([{ id: 'a', kind: 'audio', fileId: 'talk', dirty: true }])
+    expect(workspace.workspace.tabs[0]!.saveAsFirst).toBe(asks)
+  },
+)
+
 it('the next recovery copy of a tab that saves as a new file keeps that mark', async () => {
   await platform.autosave.put({
     ...officeFile('report', 'Report.docx', 'unchecked work'),

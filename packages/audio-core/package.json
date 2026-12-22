@@ -33,7 +33,8 @@
     "./source-keep": "./src/source-keep.ts",
     "./tags": "./src/tags.ts",
     "./tags-file": "./src/tags-file.ts",
-    "./sound-write": "./src/sound-write.ts"
+    "./sound-write": "./src/sound-write.ts",
+    "./recovery-source": "./src/recovery-source.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit && node ../../tools/tsgo.mjs --noEmit -p tsconfig.encoders.json",
