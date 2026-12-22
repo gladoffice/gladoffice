@@ -873,7 +873,9 @@ to Partner Center ([Owner steps for the Microsoft Store](#owner-steps-for-the-mi
   `beta.N`, `600 + N` for `rc.N` and 999 for a release (N from 1 to 299, Z up to 64): so
   1.0.0-alpha.1 is 1.0.1.0, 1.0.0-beta.2 is 1.0.302.0, 1.0.0 is 1.0.999.0 and 1.0.1 is
   1.0.1999.0. Any other version fails the build and the release check
-  (`tools/ci/release-check.mjs`) before anything is built.
+  (`tools/ci/release-check.mjs`) before anything is built. The Desktop suite also runs on
+  tester versions (`1.0.0-alpha.0.dev.N`), which have none: `msix.mjs --check` packs those as
+  1.0.1.0 with the check identity.
 - **Manifest**: `ProcessorArchitecture="x64"`; display name `productName`, description
   `shortDescription`; `TargetDeviceFamily` `Windows.Desktop`, `MinVersion` 10.0.17763.0,
   `MaxVersionTested` 10.0.26100.0. One application, `Id="GladOffice"`,

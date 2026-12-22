@@ -6,7 +6,7 @@
 // packages/cli/package.json, whose `bun install` would ask npm for versions not yet published.
 //
 //   node packages/cli/scripts/native-packages.mjs platform <os-arch> --addon <file> --notices <dir> --out <dir>
-//   node packages/cli/scripts/native-packages.mjs cli <unpacked gladoffice package folder>
+//   node packages/cli/scripts/native-packages.mjs cli <unpacked gladoffice package folder> [<os-arch>,…]
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -95,17 +95,20 @@ export function stagePlatform({
 }
 
 /**
- * Adds the six platform packages at the package's own version, exactly, as
- * `optionalDependencies` to the staged `gladoffice` package in `dir` (an unpacked `npm pack`).
+ * Sets the platform packages of `keys` (all six by default) at the package's own version,
+ * exactly, as the `optionalDependencies` of the staged `gladoffice` package in `dir` (an
+ * unpacked `npm pack`).
  */
-export function addOptionalDependencies(dir) {
+export function addOptionalDependencies(dir, keys = Object.keys(PLATFORMS)) {
+  for (const key of keys)
+    if (!PLATFORMS[key]) throw new Error(`No platform ${key} in packages/cli/native/platforms.json`)
   if (resolve(dir) === CLI)
     throw new Error('Stage a copy: the workspace package.json keeps no optionalDependencies')
   const path = join(dir, 'package.json')
   const manifest = readJson(path)
   if (manifest.name !== 'gladoffice') throw new Error(`${path} is not the gladoffice package`)
   manifest.optionalDependencies = Object.fromEntries(
-    Object.keys(PLATFORMS).map((key) => [packageName(key), manifest.version]),
+    keys.map((key) => [packageName(key), manifest.version]),
   )
   writeFileSync(path, `${JSON.stringify(manifest, null, 2)}\n`)
   return manifest.optionalDependencies
@@ -129,10 +132,10 @@ function main([command, ...args]) {
     options.out
   )
     return stagePlatform({ key: positional[0], ...options })
-  if (command === 'cli' && positional.length === 1 && !Object.keys(options).length)
-    return addOptionalDependencies(positional[0])
+  if (command === 'cli' && [1, 2].includes(positional.length) && !Object.keys(options).length)
+    return addOptionalDependencies(positional[0], positional[1]?.split(','))
   throw new Error(
-    'Usage: native-packages.mjs platform <os-arch> --addon <file> --notices <dir> --out <dir> | cli <package folder>',
+    'Usage: native-packages.mjs platform <os-arch> --addon <file> --notices <dir> --out <dir> | cli <package folder> [<os-arch>,…]',
   )
 }
 

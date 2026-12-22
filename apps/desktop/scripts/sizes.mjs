@@ -16,10 +16,11 @@ const MB = 1000 * 1000
 const OWN = ['app.asar', 'app.asar.unpacked', 'onnxruntime', 'tesseract', 'licenses']
 const ENGINE = /^gladoffice-engine(\.exe)?$/
 // .deb and AppImage: the step-8 build's sizes plus about 5 %, for Electron's own Chromium and
-// ONNX Runtime (owner decision, 2026-12-11)
+// ONNX Runtime (owner decision, 2026-12-11). The Windows installer: 381.9 MiB measured with the
+// office converter plus about 5 % (decision 2026-12-22)
 const PACKAGES = [
   [/\.deb$/, 425 * MiB],
-  [/-setup\.exe$/, 290 * MiB],
+  [/-setup\.exe$/, 401 * MiB],
   [/\.AppImage$/, 490 * MiB],
 ]
 
@@ -52,8 +53,11 @@ export function measure(dir) {
     const own = names.filter((entry) => OWN.includes(entry) || ENGINE.test(entry))
     const ownBytes = own.reduce((sum, entry) => sum + bytesOf(join(resources, entry)), 0)
     // the step-8 build's 269.2 MiB plus about 5 %, the unpacked form of the package budgets
-    // (owner decision, 2026-12-11)
-    row(`Electron runtime (${name})`, bytesOf(app) - ownBytes, 285 * MiB)
+    // (owner decision, 2026-12-11). Windows: 326.2 MiB measured plus about 5 %, as Electron's
+    // own files are larger there (325.4 MiB in its 45.7.0 zip with our languages: a larger
+    // binary, dxcompiler.dll, larger locale files; decision 2026-12-22)
+    const runtime = name.startsWith('win') ? 342 : 285
+    row(`Electron runtime (${name})`, bytesOf(app) - ownBytes, runtime * MiB)
     const native = join(resources, 'app.asar.unpacked/native')
     const addon = existsSync(native) ? bytesOf(native) : 0
     const engine = names.filter((entry) => ENGINE.test(entry))

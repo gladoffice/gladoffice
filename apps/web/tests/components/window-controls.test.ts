@@ -15,17 +15,31 @@ afterEach(async () => {
   delete (globalThis as Record<string, unknown>).gladofficeDesktop
 })
 
-/** A fake desktop window (Electron's preload): records the window commands. */
+/**
+ * A fake desktop window (Electron's preload): records the window commands and tells the page
+ * of each maximise and restore, as the main process does.
+ */
 function fakeWindow() {
-  const state = { maximized: false, calls: [] as string[] }
+  let hear = (_maximized: boolean) => {}
+  const state = {
+    maximized: false,
+    calls: [] as string[],
+    set(maximized: boolean) {
+      state.maximized = maximized
+      hear(maximized)
+    },
+  }
   ;(globalThis as Record<string, unknown>).gladofficeDesktop = {
     async invoke(command: string) {
       state.calls.push(command)
       if (command === 'window_is_maximized') return state.maximized
-      if (command === 'window_toggle_maximize') state.maximized = !state.maximized
+      if (command === 'window_toggle_maximize') state.set(!state.maximized)
       return null
     },
-    on: () => () => undefined,
+    on(event: string, listener: (payload: unknown) => void) {
+      if (event === 'window-maximized') hear = listener
+      return () => (hear = () => {})
+    },
     computePort: async () => undefined,
   }
   return state
@@ -71,13 +85,26 @@ it('the maximize button reads Restore while the window is maximized', async () =
   const toggle = () => document.querySelectorAll<HTMLButtonElement>('.window-control')[1]!
   expect(toggle().getAttribute('aria-label')).toBe('Restore Down')
   expect(toggle().querySelector('[data-icon="restore"]')).not.toBeNull()
-  // restored by the system (a double-click on the bar, a keyboard shortcut): the window resizes
-  window.maximized = false
-  globalThis.dispatchEvent(new Event('resize'))
+  // restored by the system (a double-click on the bar, a keyboard shortcut); the page gets no
+  // `resize` when its size is again what it was
+  window.set(false)
   await settle()
   expect(toggle().getAttribute('aria-label')).toBe('Maximize')
   expect(toggle().querySelector('[data-icon="maximize"]')).not.toBeNull()
   toggle().click()
   await settle()
   expect(toggle().getAttribute('aria-label')).toBe('Restore Down')
+})
+
+it('a restore heard before the first answer about the window is kept', async () => {
+  const window = fakeWindow()
+  window.maximized = true
+  component = mount(WindowControls, { target: document.body })
+  flushSync()
+  // the answer (maximised) is on its way
+  window.set(false)
+  await settle()
+  expect(document.querySelectorAll('.window-control')[1]!.getAttribute('aria-label')).toBe(
+    'Maximize',
+  )
 })

@@ -38,14 +38,19 @@ export const appHost = (): TransferHost => ({
       : undefined,
   recentFiles: () => platform.files.recent(),
   recovery: () => platform.autosave.list(),
+  readFile: (id) => platform.files.get(id),
   // the platform gives an added file an id of its own
-  addFile: (file: OfficeFile) =>
-    platform.files.fromFile(
+  async addFile(file: OfficeFile) {
+    const { id } = await platform.files.fromFile(
       new File([file.bytes as Uint8Array<ArrayBuffer>], file.name, {
         type: file.mimeType,
         lastModified: file.lastModified,
       }),
-    ),
+    )
+    // an opened file may do without its copy; a restored document is that copy
+    const reason = platform.files.notKept?.(id)
+    if (reason) throw reason
+  },
   putRecovery: (file) => platform.autosave.put(file),
   hasDocument: async (id) =>
     !!(await platform.files.get(id).catch(() => undefined)) ||

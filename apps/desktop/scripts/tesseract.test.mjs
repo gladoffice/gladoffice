@@ -102,6 +102,25 @@ test('a download whose hash differs is refused', async () => {
   }
 })
 
+test('both tarballs are downloaded before the first build', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'tesseract-test-'))
+  const asked = []
+  try {
+    await assert.rejects(
+      build('x86_64-unknown-linux-gnu', join(folder, 'out'), {
+        fetchBytes: async (url) => {
+          asked.push(url)
+          return Buffer.from('not the tarball')
+        },
+        work: join(folder, 'work'),
+      }),
+    )
+    assert.deepEqual(asked, [LEPTONICA.url, TESSERACT.url])
+  } finally {
+    rmSync(folder, { recursive: true, force: true })
+  }
+})
+
 test('the bundles ship the built folder where the app looks for it', () => {
   // scripts/package.mjs copies it into the app's resources, where host::resource_folders looks
   assert.ok(LIBRARIES.includes('tesseract'))

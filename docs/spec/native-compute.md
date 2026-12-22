@@ -1616,7 +1616,10 @@ apps/desktop/native/cli/Cargo.toml --target <triple>`; desktop-native-notices.md
   publishes, as the esbuild and napi-rs packages do. The packing script writes them into a
   staged copy of the package (never into the workspace's `package.json`, whose `bun install`
   would ask npm for versions not yet published and change the lockfile once they are). npm
-  installs only the package whose `os`, `cpu` and `libc` match.
+  installs only the package whose `os`, `cpu` and `libc` match. A version released without a
+  Mac lists the four Linux and Windows packages only and runs on WASM on macOS (decision
+  2026-12-22): `gladoffice` never names a package that is not on npm, because npm 11's
+  `npm ci` refuses a lockfile written while one is missing.
 
 **Loading** (`packages/cli/src/native-addon.ts`), once, lazily, on the first routed call:
 
@@ -1668,12 +1671,15 @@ gladoffice-cli-native`) and the parity tests run against it on every push, so th
   six before tagging): the matrix of `platforms.json` builds each addon on its runner, runs
   the parity tests there, writes its notices and packs its platform package as the artifact
   `gladoffice-cli-<os>-<arch>`.
-- `release-web.yml`: `build` packs `gladoffice` with the six `optionalDependencies`;
-  `cli-provenance` attests the six platform tarballs with the CLI's, apart from the web
-  build's `provenance`, so the web deploy never waits for a platform build; `npm` verifies each
-  attestation and version, publishes the six platform packages first (each once per version,
-  under the same channel), then `gladoffice`, so its optional dependencies resolve the moment
-  it appears.
+- `release-web.yml`: `build` packs `gladoffice` with the six `optionalDependencies`, and again
+  with the four of Linux and Windows; `cli-provenance` attests those four platform tarballs
+  with the CLI's two, apart from the web build's `provenance`, so the web deploy never waits
+  for a platform build; `cli-provenance-macos` attests the two macOS ones, and nothing waits
+  for it. `npm` verifies each attestation and version, publishes the platform packages first
+  (each once per version, under the same channel), then `gladoffice`, so its optional
+  dependencies resolve the moment it appears: all six if both macOS packages are attested when
+  it runs, else the four and the `gladoffice` that names them (RELEASE.md, The npm package,
+  Without a Mac).
 - npm trusted publishing is configured per package, and only for a package that exists: the
   owner publishes a placeholder of each platform package once by hand before the first tag
   that publishes them (RELEASE.md, The npm package).

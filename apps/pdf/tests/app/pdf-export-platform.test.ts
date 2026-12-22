@@ -21,12 +21,17 @@ function memoryStorage(): PlatformStorage {
     if (!store) stores.set(name, (store = new Map()));
     return store;
   };
-  return {
+  const storage: PlatformStorage = {
     async get<T>(name: StoreName, key: string) {
       return entries(name).get(key) as T | undefined;
     },
-    async all<T>(name: StoreName) {
-      return [...entries(name).values()] as T[];
+    async all<T>(name: StoreName, prefix = '') {
+      return [...entries(name)].flatMap(([key, value]) =>
+        key.startsWith(prefix) ? [value as T] : [],
+      );
+    },
+    async keys(name) {
+      return [...entries(name).keys()];
     },
     async write(mutations: StorageMutation[]) {
       for (const mutation of mutations) {
@@ -34,7 +39,17 @@ function memoryStorage(): PlatformStorage {
         else entries(mutation.store).set(mutation.key, mutation.value);
       }
     },
+    async update<T>(
+      read: { store: StoreName; key: string },
+      keysOf: StoreName[],
+      plan: (value: T | undefined, ...keys: string[][]) => StorageMutation[],
+    ) {
+      const value = await storage.get<T>(read.store, read.key);
+      const keys = await Promise.all(keysOf.map((store) => storage.keys(store)));
+      await storage.write(plan(value, ...keys));
+    },
   };
+  return storage;
 }
 
 function fixture() {

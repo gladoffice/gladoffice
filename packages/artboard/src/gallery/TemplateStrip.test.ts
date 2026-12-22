@@ -195,13 +195,23 @@ describe('TemplateStrip', () => {
     ) {
       return row(this) ? this.children.length * 200 : 0
     })
+    const frames: FrameRequestCallback[] = []
+    vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((frame) => frames.push(frame))
+    const nextFrame = () => {
+      for (const frame of frames.splice(0)) frame(0)
+      flushSync()
+    }
     const props = { title: 'Templates', items: items.slice(0, 1), library, onPreview: vi.fn() }
     const { rerender } = render(TemplateStrip, props)
     flushSync()
+    nextFrame()
     expect(screen.queryByRole('button', { name: 'Scroll forward' })).toBeNull()
     // more cards arrive in a row of the same size
     await rerender({ ...props, items })
     flushSync()
+    // no layout read in the observer's callback (docs/spec/shell.md, Heading first)
+    expect(screen.queryByRole('button', { name: 'Scroll forward' })).toBeNull()
+    nextFrame()
     const forward = screen.getByRole('button', { name: 'Scroll forward' })
     expect(forward.querySelector('svg')?.getAttribute('data-icon-motion')).toBe('arrow-right')
     vi.restoreAllMocks()

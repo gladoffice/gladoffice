@@ -2897,8 +2897,8 @@ only when it is newer by SemVer than the current `latest`, so an Alpha build get
 version published out of order or a rerun never moves `latest` back.
 `1.0.0-alpha.0` was published by hand. From `1.0.0-alpha.0.dev.3` the same job first
 publishes the six platform packages `@gladoffice/cli-<os>-<arch>` that hold the CLI's native
-addon, which `gladoffice` lists as exact-version `optionalDependencies`
-([native-compute.md](native-compute.md), The command line).
+addon (the four of Linux and Windows when macOS's are not ready), which `gladoffice` lists as
+exact-version `optionalDependencies` ([native-compute.md](native-compute.md), The command line).
 
 Format and schema versions (`.glad` schema 6, music schema 1), protocol versions
 (bridge protocol v1) and feature generations ("responsive v2", "motion v3") are not

@@ -3,29 +3,31 @@
      (docs/spec/shell.md, Header, The bar is the title bar; docs/spec/desktop.md, Window frame). -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
-  import { windowCommand } from '@gladoffice/platform'
+  import { onWindowMaximized, windowCommand } from '@gladoffice/platform'
   import { icon, movingIcon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
 
   let maximized = $state(false)
-  // every maximise or restore resizes the window, whoever asked for it
-  function sync(): void {
+  // the app's event, not the page's `resize`: a maximise restored at once may leave the page
+  // the size it had, and then no `resize` comes
+  $effect(() => {
+    let heard = false
+    const stop = onWindowMaximized((value) => {
+      heard = true
+      maximized = value
+    })
     windowCommand<boolean>('is_maximized').then(
-      (value) => (maximized = value),
+      (value) => {
+        if (!heard) maximized = value
+      },
       () => {},
     )
-  }
-  $effect(sync)
-  async function toggle(): Promise<void> {
-    await windowCommand('toggle_maximize')
-    sync()
-  }
+    return stop
+  })
   const minimizeLabel = $derived(t('minimizeWindow'))
   const toggleLabel = $derived(t(maximized ? 'restoreWindow' : 'maximizeWindow'))
   const closeLabel = $derived(t('closeWindow'))
 </script>
-
-<svelte:window onresize={sync} />
 
 <div class="window-controls">
   <button
@@ -40,7 +42,7 @@
     type="button"
     aria-label={toggleLabel}
     title={toggleLabel}
-    onclick={() => void toggle()}
+    onclick={() => void windowCommand('toggle_maximize')}
     >{@html trustedHtml(icon(maximized ? 'restore' : 'maximize'))}</button
   >
   <button

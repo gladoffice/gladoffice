@@ -33,7 +33,7 @@ import { messageForError } from '../error-message'
 import { isInputError } from '@gladoffice/platform/error-report'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { notify } from '../notices.svelte'
-import { refreshRecent } from './recent'
+import { notifyNotKept, refreshRecent } from './recent'
 import { reopenTab } from './tabs'
 import { t } from '../../i18n/runtime.svelte'
 
@@ -786,6 +786,7 @@ export async function markTabSaved(tab: Tab, file: OfficeFile, revision: number)
     // the capture the tool wrote, named: the editor marks saved only what it captured
     tab.send(savedMessage(file, stored, !tab.dirty))
     notify(t('savedName', { name: stored.name }))
+    notifyNotKept(stored.id)
     if (previous && previous !== stored.id) void platform.files.forget([previous])
     scheduleSession()
     void refreshRecent()

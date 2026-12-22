@@ -344,9 +344,13 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   its own, guarded as Updates says. Another site is reached only while an embed the user
   added is previewed (security review P3-3, 2026-12-11), so a page bug that frames an embed
   without Preview, or an address slipped into a frame's `src`, is refused here and not only
-  by page code (`EmbedPreview`, `policy.ts`). Acceptance (`e2e/desktop/no-third-party.spec.ts`):
-  `the app idle on Home for 15 s makes no request to a third party` (from Chromium's net
-  log, refused requests included), `a request to a third party from the main process is
+  by page code (`EmbedPreview`, `policy.ts`). Chromium's error reports (the `NEL` and
+  `Report-To` headers) pass no `webRequest` filter, so the app switches the features
+  `NetworkErrorLogging` and `Reporting` off at start: a site behind Cloudflare, ours or a
+  previewed embed's, would otherwise have it call a.nel.cloudflare.com. Acceptance
+  (`e2e/desktop/no-third-party.spec.ts`): `the app idle on Home for 15 s makes no request to
+a third party` (from Chromium's net log, refused requests included, which also says that
+  reporting is off), `a request to a third party from the main process is
 refused`, `a frame of another site loads only after a Preview the user pressed, and only
 that site`; (`policy.test.ts`) `without a Preview no frame reaches another site`, `a
 previewed iframe embed loads from its own site: its frame and what that frame asks for`,
@@ -1111,10 +1115,11 @@ Sizes table updated):
 
 | What                                         | Budget                                                    |
 | -------------------------------------------- | --------------------------------------------------------- |
-| Electron runtime in the package (21 locales) | ≤ 285 MiB unpacked (owner decision, 2026-12-11)           |
+| Electron runtime in the package (21 locales) | ≤ 285 MiB unpacked, on Windows 342 MiB (below)            |
 | Addon + `gladoffice-engine`                  | ≤ 30 MB (today's Rust code without Tauri and WebKit glue) |
 | `.deb`                                       | ≤ 425 MiB (owner decision, 2026-12-11)                    |
-| NSIS (and the Beta `.rpm`)                   | ≤ Tauri's measured size + 90 MiB (about 290 MiB)          |
+| NSIS (the Windows installer)                 | ≤ 401 MiB (decision 2026-12-22)                           |
+| `.rpm` (Beta)                                | ≤ Tauri's measured size + 90 MiB (about 290 MiB)          |
 | AppImage                                     | ≤ 490 MiB (owner decision, 2026-12-11)                    |
 | RAM, Home open, idle 30 s (sum of PSS)       | ≤ the web app in Chrome + 120 MB                          |
 | RAM, compute process before any native call  | 0 (not started)                                           |
@@ -1123,6 +1128,12 @@ Sizes table updated):
 The runtime, `.deb` and AppImage budgets are the step-8 build's 269.2 MiB unpacked, 405 and
 465 MiB plus about 5 % (owner decision, 2026-12-11; the runtime's is the unpacked form of the
 package budgets): Electron brings its own Chromium, and the packages carry ONNX Runtime.
+On Windows the runtime's budget is 342 MiB (decision 2026-12-22): the first
+Windows build measured 326.2 MiB, of which 325.4 MiB are Electron 45.7.0's own files with our
+21 locales (the binary 239 MiB, `dxcompiler.dll` 25 MiB, locales 17 MiB), so 285 MiB, set
+from the Linux build, cannot be met there. The Windows installer's 401 MiB (decision
+2026-12-22) is the 381.9 MiB measured with the office converter, as a release carries it,
+plus about 5 % (GitHub run 51091468808); without the converter it is 277 MiB.
 Beta looks at downloading the models on demand instead of shipping them.
 
 ## Tests

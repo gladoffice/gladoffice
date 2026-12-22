@@ -148,7 +148,11 @@ describe("the editors' shared helpers", () => {
       ).toBe(true)
     }
     // the strip of what an import found joins the lock code every session's first file loads
-    for (const file of ['components/ImportStrip.svelte', 'import-report.ts'])
+    for (const file of [
+      'components/ImportStrip.svelte',
+      'import-report.ts',
+      'lib/workspace/copy-limit.ts',
+    ])
       expect(sharedLibraryChunk(`/repo/apps/web/src/${file}`), file).toBe('file-lock')
     // the playback report of Music, Audio, the video viewer and the artboard (shell.md): a
     // chunk of its own, so the openings that never play do not carry it; it imports nothing

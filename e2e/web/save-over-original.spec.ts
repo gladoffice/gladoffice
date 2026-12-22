@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: Apache-2.0
+// Save over the opened file never writes less than it held (docs/spec/audio.md, Recovery;
+// docs/spec/conversions.md, 6): the pickers answer with real handles of the origin private
+// file system, so the tests read what Save left on the disk.
+import { expect, test, type Page } from '@playwright/test'
+import { encodeFlacFile } from '../../packages/audio-core/src/flac'
+import { readFlac } from '../../packages/audio-core/src/flac-decode'
+import { withTags } from '../../packages/audio-core/src/tags'
+import { editor, fileMenuItem, recoveryBytes } from './helpers'
+import { cell } from './sheets-helpers'
+
+test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium has the file pickers')
+
+const enc = (text: string) => new TextEncoder().encode(text)
+
+/** Opens `name`, holding `bytes`, through the picker; a save picker answers `picked-<name>`. */
+async function openOnDisk(page: Page, name: string, bytes: Uint8Array) {
+  await page.addInitScript((name) => {
+    const handle = async (name: string, create = false) =>
+      (await navigator.storage.getDirectory()).getFileHandle(name, { create })
+    Object.assign(window, {
+      __gladofficeDebugHooks: true, // cell() reads the grid through them
+      showOpenFilePicker: async () => [await handle(name)],
+      showSaveFilePicker: () => handle(`picked-${name}`, true),
+    })
+  }, name)
+  await page.goto('/')
+  await page.evaluate(
+    async ({ name, bytes }) => {
+      const root = await navigator.storage.getDirectory()
+      const out = await (await root.getFileHandle(name, { create: true })).createWritable()
+      await out.write(new Uint8Array(bytes))
+      await out.close()
+    },
+    { name, bytes: [...bytes] },
+  )
+  await page.getByRole('button', { name: 'Open or drop a file', exact: false }).click()
+}
+
+/** The bytes of a file on the disk; null when there is none. */
+async function onDisk(page: Page, name: string): Promise<Buffer | null> {
+  const bytes = await page.evaluate(async (name) => {
+    const root = await navigator.storage.getDirectory()
+    const handle = await root.getFileHandle(name).catch(() => null)
+    return handle && [...new Uint8Array(await (await handle.getFile()).arrayBuffer())]
+  }, name)
+  return bytes && Buffer.from(bytes)
+}
+
+const dirty = (page: Page) => page.locator('.tab[aria-selected="true"] .dirty-dot')
+
+/** A FLAC PICTURE block (RFC 9639, 8.8): a browser refuses a file whose picture does not parse. */
+function pictureBlock(png: Buffer): Uint8Array {
+  const u32 = (...values: number[]) => {
+    const out = Buffer.alloc(values.length * 4)
+    values.forEach((value, i) => out.writeUInt32BE(value, i * 4))
+    return out
+  }
+  const mime = Buffer.from('image/png')
+  // front cover, no description, 1 × 1 px at 32 bits, no palette
+  return Buffer.concat([u32(3, mime.length), mime, u32(0, 1, 1, 32, 0, png.length), png])
+}
+
+test('a FLAC tab restored after a reload saves over the file with its cover and comments', async ({
+  page,
+}) => {
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  )
+  const tone = Float32Array.from({ length: 48_000 }, (_, i) => Math.sin(i / 20) / 3)
+  const flac = withTags(
+    encodeFlacFile([tone], 48_000, 16),
+    {
+      title: 'Talk',
+      authors: [
+        { name: 'Cy', role: 'composer' },
+        { name: 'Ana', role: 'artist' },
+      ],
+    },
+    {
+      items: [Uint8Array.of(10, 0, 0, 0, ...enc('GENRE=Folk'))],
+      blocks: [{ type: 6, body: pictureBlock(png) }],
+    },
+  )
+  await openOnDisk(page, 'talk.flac', flac)
+  const opened = await editor(page, 'audio')
+  await opened.locator('[data-au-effects]').click()
+  await opened.getByRole('menuitem', { name: 'Reverse', exact: true }).click()
+  await opened.getByRole('button', { name: 'Apply', exact: true }).click()
+  await expect(dirty(page)).toBeVisible()
+  // the copy is a WAV, whatever the file is (audio.md, Recovery)
+  await expect.poll(() => recoveryBytes(page, 'talk.wav')).not.toBeNull()
+
+  await page.reload()
+  await editor(page, 'audio')
+  await expect(dirty(page)).toBeVisible()
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('talk.flac')
+  await fileMenuItem(page, /^Save(?! As)/)
+  await expect
+    .poll(async () => (await onDisk(page, 'talk.flac'))!.equals(Buffer.from(flac)))
+    .toBe(false)
+
+  const saved = (await onDisk(page, 'talk.flac'))!
+  expect(readFlac(saved).channels[0]![0], 'the reversed sound').toBeCloseTo(tone.at(-1)!, 3)
+  for (const tag of ['TITLE=Talk', 'COMPOSER=Cy', 'ARTIST=Ana', 'GENRE=Folk'])
+    expect(saved.includes(tag), tag).toBe(true)
+  expect(saved.includes(png), 'the cover').toBe(true)
+  expect(await onDisk(page, 'picked-talk.flac'), 'no save picker').toBeNull()
+})
+
+async function editAndSave(page: Page, name: string, json: string) {
+  await page.addInitScript(() => localStorage.setItem('gladoffice.shell.openWith:json', 'sheets'))
+  await openOnDisk(page, name, enc(json))
+  const sheets = await editor(page, 'sheets')
+  await expect.poll(() => cell(sheets, 'B2')).toBe('x')
+  await sheets.locator('#univer-container [contenteditable="true"]').first().focus()
+  await page.keyboard.type('key')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => cell(sheets, 'A1')).toBe('key')
+  await expect(dirty(page)).toBeVisible()
+  await fileMenuItem(page, /^Save(?! As)/)
+}
+
+test('a JSON list opened in Sheets saves over its file', async ({ page }) => {
+  await editAndSave(page, 'List.json', '[{"id":1,"n":"x"}]')
+  await expect
+    .poll(async () => JSON.parse(String(await onDisk(page, 'List.json'))))
+    .toEqual([{ key: 1, n: 'x' }])
+  expect(await onDisk(page, 'picked-List.json'), 'no save picker').toBeNull()
+})
+
+test('a JSON file with more in it than its table saves elsewhere and stays as it was', async ({
+  page,
+}) => {
+  const json = '{"version":3,"items":[{"id":1,"n":"x"}]}'
+  await editAndSave(page, 'Page.json', json)
+  await expect.poll(async () => String(await onDisk(page, 'picked-Page.json'))).toContain('"key"')
+  expect(String(await onDisk(page, 'Page.json'))).toBe(json)
+})

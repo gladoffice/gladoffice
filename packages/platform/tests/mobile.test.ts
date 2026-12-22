@@ -10,7 +10,7 @@ import {
   webShare,
   type ShareNavigator,
 } from '../src/mobile'
-import type { OfficeFile, StorageMutation, TransactionalStorage } from '../src/types'
+import type { OfficeFile, PlatformStorage, StorageMutation } from '../src/types'
 
 const file: OfficeFile = {
   id: 'a',
@@ -115,12 +115,13 @@ describe('persistent storage', () => {
       setItem: (key: string, value: string) => void items.set(key, value),
     }
   }
-  const memory = (): TransactionalStorage & { writes: StorageMutation[][] } => {
+  const memory = (): PlatformStorage & { writes: StorageMutation[][] } => {
     const writes: StorageMutation[][] = []
     return {
       writes,
       get: async () => undefined,
       all: async () => [],
+      keys: async () => [],
       write: async (mutations) => void writes.push(mutations),
       update: async (_read, _keysOf, plan) => void writes.push(plan(undefined, [])),
     }
@@ -141,7 +142,7 @@ describe('persistent storage', () => {
     // the first stored setting, recent file or recovery copy asks, once
     await storage.write([{ store: 'settings', key: 'a', value: { value: 1 } }])
     await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(1))
-    await storage.update({ store: 'files', key: 'f' }, 'files', () => [
+    await storage.update({ store: 'files', key: 'f' }, ['files'], () => [
       { store: 'files', key: 'f', value: 1 },
     ])
     await storage.write([{ store: 'autosaves', key: 'b', value: 2 }])

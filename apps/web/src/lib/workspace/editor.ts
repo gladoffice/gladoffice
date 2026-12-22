@@ -139,6 +139,9 @@ function receive(tab: Tab, data: EditorToShell): void {
     // a document in no file yet stays unsaved: nothing holds it
     if (tab.file) markSaved(tab, tab.editRev)
   } else if (data.type === 'title') {
+    // a restored tab's editor names the copy it opened, maybe in another format than the file
+    // the tab saves over (shell.md, Restore): the tab keeps its file's name and format
+    if (tab.file && !tab.saveAsFirst && data.title === tab.recoveryFile?.name) return
     // an untitled tab keeps its "Untitled …" until the document takes a real name (shell.md, Names)
     if ((tab.named || data.named) && !tab.renamed && !tab.link && data.title.trim()) {
       tab.title = data.title
@@ -331,12 +334,16 @@ function openTabLibrary(tab: Tab, library: LibraryId, options: LibraryOpenOption
 /**
  * A document that exists nowhere else (new, from a template, or already edited) gets a
  * recovery copy soon after it mounts. A clean stored file does not: editors re-zip or
- * stamp an untouched document, so its copy would come back as unsaved work.
+ * stamp an untouched document, so its copy would come back as unsaved work. Nor does a clean
+ * file that browser storage had no room for: it is where it was opened from.
  */
 async function armFirstRecovery(tab: Tab): Promise<void> {
   if (isViewer(tab.kind)) return
   const id = tab.docId
-  const stored = !tab.dirty && !!id && !!(await platform.files.get(id).catch(() => undefined))
+  const stored =
+    !tab.dirty &&
+    !!id &&
+    (!!platform.files.notKept?.(id) || !!(await platform.files.get(id).catch(() => undefined)))
   // a tab restored from its copy already has one (docs/spec/quality.md, Recovery copies)
   if (stored || tab.closed || tab.editRev === tab.copiedRev) return
   clearTimeout(tab.autosaveTimer)

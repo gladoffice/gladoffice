@@ -60,6 +60,45 @@ test('Sheets background selection keeps the shell language menu open', async ({ 
     .toBe(42)
 })
 
+test('text typed right after the frame was inert reaches the cell', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  const cellEditor = frame.locator('#univer-container [contenteditable="true"]').first()
+  await expect(cellEditor).toBeAttached()
+  // The order a slow machine gives when a file opens: the grid's hidden input gets its first
+  // layout while the frame is inert
+  await cellEditor.evaluate(async (input: HTMLElement) => {
+    const shell = input.closest<HTMLElement>('.app-shell')!
+    const painted = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done)))
+    input.blur()
+    input.style.display = 'none'
+    shell.inert = true
+    await painted()
+    input.style.display = ''
+    await painted()
+    shell.inert = false
+    await painted()
+  })
+  await cellEditor.focus()
+  await page.keyboard.type('42')
+  await page.keyboard.press('Enter')
+  await expect
+    .poll(() =>
+      frame
+        .locator('body')
+        .evaluate(() =>
+          (window as SheetsWindow).__gladofficeDebug?.univerAPI
+            ?.getActiveWorkbook()
+            .getActiveSheet()
+            .getRange('A1')
+            .getValue(),
+        ),
+    )
+    .toBe(42)
+})
+
 test('an uncommitted Sheets cell draft marks the tab unsaved and protects reload', async ({
   page,
 }) => {

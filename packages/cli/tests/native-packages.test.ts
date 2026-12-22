@@ -114,6 +114,17 @@ describe('the native platform packages', () => {
       ),
     )
     expect(manifest.bin).toEqual({})
+    // the package of a version without its macOS packages names the others alone
+    const others = Object.keys(PLATFORMS).filter((key) => !key.startsWith('darwin-'))
+    const some = spawnSync(process.execPath, [SCRIPT, 'cli', dir, others.join(',')])
+    expect(some.status).toBe(0)
+    expect(readJson(join(dir, 'package.json'))).toEqual({
+      ...manifest,
+      optionalDependencies: Object.fromEntries(
+        others.map((key) => [`@gladoffice/cli-${key}`, '1.0.0-alpha.0.dev.3']),
+      ),
+    })
+    expect(() => addOptionalDependencies(dir, ['darwin-universal'])).toThrow(/No platform/)
     expect(cliPackage()).not.toHaveProperty('optionalDependencies')
     expect(() => addOptionalDependencies(CLI)).toThrow(/Stage a copy/)
   })

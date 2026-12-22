@@ -323,7 +323,10 @@ test('macOS never holds up a release: its jobs run in a run of their own, which 
     job(text, 'notify'),
     /failure\(\) \|\| \(!cancelled\(\) && startsWith\(inputs\.level, 'macos-'\)\)/,
   )
-  assert.match(job(text, 'notify'), /if \[ -z "\$jobs" \]; then echo "Every job passed"; exit 0; fi/)
+  assert.match(
+    job(text, 'notify'),
+    /if \[ -z "\$jobs" \]; then echo "Every job passed"; exit 0; fi/,
+  )
 })
 
 test('the suite never asks GitHub for more than three macOS runners at once', () => {

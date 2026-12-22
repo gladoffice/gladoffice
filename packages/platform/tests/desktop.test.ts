@@ -11,32 +11,10 @@ import {
   onDesktopOpen,
   pathHandleStorage,
 } from '../src/desktop'
-import type { PlatformStorage, StorageMutation, StoreName, StoredHandle } from '../src/types'
+import type { StoredHandle } from '../src/types'
 import './doc-format'
 import { fakeElectron, removeFakeElectron } from './fake-electron'
-
-class MemoryStorage implements PlatformStorage {
-  stores = new Map<StoreName, Map<string, unknown>>()
-  private store(name: StoreName) {
-    if (!this.stores.has(name)) this.stores.set(name, new Map())
-    return this.stores.get(name)!
-  }
-  async get<T>(store: StoreName, key: string) {
-    // A structured clone: what IndexedDB would hand back.
-    const value = this.store(store).get(key)
-    return value === undefined ? undefined : (structuredClone(value) as T)
-  }
-  async all<T>(store: StoreName) {
-    return [...this.store(store).values()].map((value) => structuredClone(value)) as T[]
-  }
-  async write(mutations: StorageMutation[]) {
-    for (const mutation of mutations) {
-      if (mutation.delete) this.store(mutation.store).delete(mutation.key)
-      // structuredClone throws on functions, exactly like IndexedDB.
-      else this.store(mutation.store).set(mutation.key, structuredClone(mutation.value))
-    }
-  }
-}
+import { CloningStorage as MemoryStorage } from './memory-storage'
 
 /** A fake desktop: a dictionary of files and the dialog answers to give. */
 function fakeDesktop(

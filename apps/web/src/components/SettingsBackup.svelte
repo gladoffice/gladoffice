@@ -14,8 +14,8 @@
   import {
     applySettings,
     backupZip,
-    collectDocuments,
     collectSettings,
+    documentsSize,
     exportName,
     readBackup,
     restoreDocuments,
@@ -41,7 +41,7 @@
 
   $effect(() => {
     if (withDocuments && documentBytes === undefined)
-      void collectDocuments(host).then((documents) => (documentBytes = documents.bytes))
+      void documentsSize(host).then((bytes) => (documentBytes = bytes))
   })
 
   async function exportSettings(): Promise<void> {
@@ -49,7 +49,7 @@
     const settings = await collectSettings(host, { version, now })
     const zip = browserDocuments && withDocuments
     const bytes = zip
-      ? backupZip(settings, await collectDocuments(host))
+      ? await backupZip(settings, host)
       : new TextEncoder().encode(JSON.stringify(settings, null, 2))
     await platform.files.export({
       id: 'gladoffice-settings-export',

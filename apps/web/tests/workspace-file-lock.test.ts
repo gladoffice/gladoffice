@@ -299,10 +299,17 @@ it('the editor hears read-only when it mounts and when the lock changes', async 
   expect(setReadOnly).toHaveBeenLastCalledWith(false)
 })
 
-it('viewers take no lock', async () => {
-  workspace.createTab('ebook', file('book', 'book.epub'))
+it('viewers take no lock but the shared one, which keeps their stored copy', async () => {
+  const tab = workspace.createTab('ebook', file('book', 'book.epub'))
   await sync()
-  expect(manager.held.size).toBe(0)
+  expect([...manager.held.keys()]).toEqual(['gladoffice-open:book'])
+  otherWindow(manager, 'older-app')
+  expect((await locks.openInAnyWindow())!.sort()).toEqual(['book', 'older-app'])
+  await workspace.closeTab(tab)
+  await sync()
+  expect(await locks.openInAnyWindow()).toEqual(['older-app'])
+  setLocks(undefined)
+  expect(await locks.openInAnyWindow()).toBeUndefined()
 })
 
 it('without Web Locks every tab stays editable', async () => {

@@ -393,7 +393,7 @@
       "status": "covered"
     },
     {
-      "id": "home.openFile",
+      "id": "home.openRecent",
       "label": "a recent file",
       "surface": "home",
       "defined": "apps/web/src/components/Home.svelte",
