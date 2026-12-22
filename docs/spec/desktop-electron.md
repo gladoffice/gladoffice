@@ -344,9 +344,13 @@ same-origin`, `Referrer-Policy: no-referrer` and the web's `Permissions-Policy`.
   its own, guarded as Updates says. Another site is reached only while an embed the user
   added is previewed (security review P3-3, 2026-12-11), so a page bug that frames an embed
   without Preview, or an address slipped into a frame's `src`, is refused here and not only
-  by page code (`EmbedPreview`, `policy.ts`). Acceptance (`e2e/desktop/no-third-party.spec.ts`):
-  `the app idle on Home for 15 s makes no request to a third party` (from Chromium's net
-  log, refused requests included), `a request to a third party from the main process is
+  by page code (`EmbedPreview`, `policy.ts`). Chromium's error reports (the `NEL` and
+  `Report-To` headers) pass no `webRequest` filter, so the app switches the features
+  `NetworkErrorLogging` and `Reporting` off at start: a site behind Cloudflare, ours or a
+  previewed embed's, would otherwise have it call a.nel.cloudflare.com. Acceptance
+  (`e2e/desktop/no-third-party.spec.ts`): `the app idle on Home for 15 s makes no request to
+a third party` (from Chromium's net log, refused requests included, which also says that
+  reporting is off), `a request to a third party from the main process is
 refused`, `a frame of another site loads only after a Preview the user pressed, and only
 that site`; (`policy.test.ts`) `without a Preview no frame reaches another site`, `a
 previewed iframe embed loads from its own site: its frame and what that frame asks for`,

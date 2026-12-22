@@ -23,10 +23,15 @@ test('the app idle on Home for 15 s makes no request to a third party', async ()
   } finally {
     await launched.close()
   }
-  const urls = [...(await readFile(log, 'utf8')).matchAll(/"url":"((?:https?|wss?):\/\/[^"]+)"/g)]
+  const net = await readFile(log, 'utf8')
+  await rm(folder, { recursive: true, force: true })
+  // error reports pass the guard, and whether a site asks for them is not the app's to say
+  expect([...new Set(net.match(/"reportingEnabled":(true|false)/g))]).toEqual([
+    '"reportingEnabled":false',
+  ])
+  const urls = [...net.matchAll(/"url":"((?:https?|wss?):\/\/[^"]+)"/g)]
     .map(([, url]) => url!)
     .filter((url) => !OWN.test(url))
-  await rm(folder, { recursive: true, force: true })
   expect([...new Set(urls)]).toEqual([])
 })
 
