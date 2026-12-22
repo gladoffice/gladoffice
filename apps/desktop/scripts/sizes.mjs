@@ -54,7 +54,7 @@ export function measure(dir) {
     // the step-8 build's 269.2 MiB plus about 5 %, the unpacked form of the package budgets
     // (owner decision, 2026-12-11). Windows: 326.2 MiB measured plus about 5 %, as Electron's
     // own files are larger there (325.4 MiB in its 45.7.0 zip with our languages: a larger
-    // binary, dxcompiler.dll, larger locale files); proposed 2026-12-22, not yet approved
+    // binary, dxcompiler.dll, larger locale files; decision 2026-12-22)
     const runtime = name.startsWith('win') ? 342 : 285
     row(`Electron runtime (${name})`, bytesOf(app) - ownBytes, runtime * MiB)
     const native = join(resources, 'app.asar.unpacked/native')
