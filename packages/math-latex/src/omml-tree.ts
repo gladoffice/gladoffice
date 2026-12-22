@@ -18,6 +18,8 @@ const parser = new XMLParser({
   parseTagValue: false,
   parseAttributeValue: false,
   jPath: false,
+  // for numeric references (&#8722;), which writers of ASCII XML use
+  htmlEntities: true,
 })
 
 type Raw = Record<string, unknown>

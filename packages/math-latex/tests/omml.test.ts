@@ -72,6 +72,12 @@ describe('ommlToLatex', () => {
       expect(ommlToLatex(`<m:oMath>${latexToOmml(latex)}</m:oMath>`)).toBe(latex)
   })
 
+  it('numeric character references are read as their characters', () => {
+    const xml = `<m:oMath>${r('a&#8722;b&#x3C0;')}</m:oMath>`
+    expect(ommlToLatex(xml)).toBe(String.raw`a - b\pi`)
+    expect(visible(ommlToMathML(xml))).toBe('a−bπ')
+  })
+
   it('gives null for what is not one formula', () => {
     expect(ommlToLatex('<w:p/>')).toBeNull()
     expect(ommlToLatex(`${WORD.linear}${WORD.linear}`)).toBeNull()
