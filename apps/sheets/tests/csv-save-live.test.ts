@@ -2,113 +2,20 @@
 // @vitest-environment jsdom
 // docs/spec/editors/spreadsheet.md, CSV and TSV Save: what Save writes for a file the engine
 // opened and the app's own load (patchWorksheetRange) put in a live sheet.
-import { LocaleType, Univer, type ICellData } from '@univerjs/core'
-import { FUniver } from '@univerjs/core/lib/facade'
-import { FontCache, UniverRenderEnginePlugin } from '@univerjs/engine-render'
-import { UniverFormulaEnginePlugin } from '@univerjs/engine-formula'
-import { UniverSheetsPlugin } from '@univerjs/sheets'
-import '@univerjs/sheets/facade'
-import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
-import '@univerjs/sheets-numfmt/facade'
-import { UniverSheetsConditionalFormattingPlugin } from '@univerjs/preset-sheets-conditional-formatting'
+import type { ICellData } from '@univerjs/core'
+import { FontCache } from '@univerjs/engine-render'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { jsonSavesWhole, jsonTableCsv } from '@gladoffice/sheets-core/json-table'
-import {
-  regionCsvMarks,
-  regionFormats,
-  useRegionFormats,
-} from '@gladoffice/sheets-core/region-formats'
+import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
-import type { WorkbookCellStyle, WorkbookRangeResult } from '../src/shared/desktop-api'
-import {
-  activeSheetCsvRequest,
-  csvFromDisplayRows,
-  type DelimitedFormat,
-} from '../src/renderer/csv-export'
-import { csvSourceField } from '../src/renderer/csv-source'
-import { installNumberFormatFix } from '../src/renderer/numfmt-fix'
-import { activeSheetJsonRequest } from '../src/renderer/table-export'
-import { characterWidthToPixels, paddedBaseColumnWidth } from '../src/renderer/univer-sync/load'
-import { patchWorksheetRange } from '../src/renderer/univer-sync/worksheet-patch'
-import type { UniverRuntime } from '../src/renderer/univer-state'
-import { loadXlsxEngine } from './xlsx-wasm-engine'
+import { csvFromDisplayRows } from '../src/renderer/csv-export'
+import { disposeGrids, openedCsv as opened } from './helpers/live-grid'
 
-const univers: Univer[] = []
 afterEach(() => {
-  univers.splice(0).forEach((univer) => univer.dispose())
+  disposeGrids()
   useRegionFormats(undefined)
   vi.restoreAllMocks()
 })
-
-interface EngineCsv {
-  delimiter: string
-  metadata: {
-    sessionId: string
-    styles: WorkbookCellStyle[]
-    sheets: { id: string; rowCount: number; columnCount: number }[]
-  }
-}
-
-/** `text` opened by the engine and loaded, at `width` characters a column (else the default). */
-async function opened(
-  text: string,
-  { delimiter, width }: { delimiter?: string; width?: number | undefined } = {},
-) {
-  const marks = regionCsvMarks()
-  const engine = await loadXlsxEngine()
-  const { metadata, ...file } = engine.open_csv(
-    new TextEncoder().encode(text),
-    new Uint8Array(await blankXlsxBuffer('Sheet1', marks !== undefined)),
-    'a.csv',
-    'en',
-    delimiter,
-    regionFormats().shortDate,
-    marks,
-  ) as EngineCsv
-  const [{ id, rowCount, columnCount }] = metadata.sheets as [EngineCsv['metadata']['sheets'][0]]
-  const range = { startRow: 0, endRow: rowCount - 1, startColumn: 0, endColumn: columnCount - 1 }
-  const { cells } = engine.read_range(metadata.sessionId, id, range) as WorkbookRangeResult
-  engine.close(metadata.sessionId)
-
-  const univer = new Univer({ locale: LocaleType.EN_US, locales: { [LocaleType.EN_US]: {} } })
-  univers.push(univer)
-  univer.registerPlugin(UniverRenderEnginePlugin)
-  univer.registerPlugin(UniverFormulaEnginePlugin)
-  univer.registerPlugin(UniverSheetsPlugin)
-  univer.registerPlugin(UniverSheetsNumfmtPlugin)
-  univer.registerPlugin(UniverSheetsConditionalFormattingPlugin)
-  const univerAPI = FUniver.newAPI(univer)
-  const defaultColumnWidth = characterWidthToPixels(width ?? paddedBaseColumnWidth(undefined))
-  univerAPI.createWorkbook({
-    id: 'book',
-    sheetOrder: ['s1'],
-    sheets: {
-      s1: {
-        id: 's1',
-        name: 'Sheet1',
-        rowCount: rowCount + 50,
-        columnCount: 20,
-        defaultColumnWidth,
-      },
-    },
-  })
-  const runtime = { univer, univerAPI } as unknown as UniverRuntime
-  installNumberFormatFix(runtime)
-  const sheet = univerAPI.getActiveWorkbook()!.getActiveSheet()!
-  patchWorksheetRange(sheet, undefined, range, cells, metadata.styles, [], [], [], null)
-
-  const ctx = { univerRef: { current: runtime }, lazyWorkbookRef: { current: null } }
-  const content = (request: unknown) => (request as { content: string }).content
-  return {
-    sheet,
-    save: (format: DelimitedFormat = 'csv') =>
-      content(activeSheetCsvRequest(ctx, format, csvSourceField(text, file.delimiter))),
-    /** the sheet's own text without the file's: Export, or another file's Save As */
-    exported: () => content(activeSheetCsvRequest(ctx)),
-    json: (source: string) => JSON.parse(content(activeSheetJsonRequest(ctx, source))),
-  }
-}
 
 /** Text as the cell editor stores it once it holds a line break or partly formatted text. */
 const richText = (text: string): ICellData => {
@@ -218,6 +125,28 @@ it('a cell that moved keeps its text, its line breaks and its whole number', asy
   expect(exported()).toBe(save())
 })
 
+it('a wrapped cell with line breaks saves its text: moved, edited, or a formula result', async () => {
+  const source = JSON.stringify([
+    { n: 1, note: 'x' },
+    { n: 2, note: 'l1\nl2' },
+  ])
+  const { sheet, save, exported, json } = await opened(jsonTableCsv(source)!, { delimiter: ',' })
+  sheet.getRange('B1:B3').setWrap(true)
+  sheet.deleteRow(1)
+  const saved = () => [save(), save('tsv'), exported(), json(source)]
+  const all = (note: string) => [
+    `n,note\r\n2,"${note}"\r\n`,
+    `n\tnote\r\n2\t"${note}"\r\n`,
+    `n,note\r\n2,"${note}"\r\n`,
+    [{ n: 2, note }],
+  ]
+  expect(saved()).toEqual(all('l1\nl2'))
+  sheet.getRange('B2').setValue({ v: 'm1\n\nm2', t: 1 })
+  expect(saved()).toEqual(all('m1\n\nm2'))
+  sheet.getRange('B2').setValue({ f: '="r1"&CHAR(10)&"r2"', v: 'r1\nr2', t: 1 })
+  expect(saved()).toEqual(all('r1\nr2'))
+})
+
 it('a JSON list saves back whole, line breaks included, wherever its rows go', async () => {
   const records = [
     { 'a\nb': 'l1\nl2', n: 1.5, s: '1', t: 'true', e: '' },
@@ -277,6 +206,6 @@ it('random files come back byte for byte, and one edit changes one field', async
     expect(save(), JSON.stringify([file, row, column, edit])).toBe(
       csvFromDisplayRows(rows, delimiter),
     )
-    univers.pop()!.dispose()
+    disposeGrids()
   }
 })

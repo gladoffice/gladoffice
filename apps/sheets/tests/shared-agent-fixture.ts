@@ -35,6 +35,7 @@ import {
   type UniverRuntime,
 } from '../src/renderer/univer-state'
 import { ensureLazyRangeLoaded } from '../src/renderer/univer-sync'
+import { installCellWriteRule } from '../src/renderer/cell-write-rule'
 import type { OpExecutorContext } from '../src/renderer/op-executor'
 import type { AgentContext, Reply } from '@gladoffice/platform'
 import { disposeUniver } from '../src/renderer/univer-dispose'
@@ -55,6 +56,7 @@ export function workbookFixture(
   const unitId = sha256 ? `file-${sha256}` : 'wb'
   // As in the App: grid writes of lazy loads never enter the undo history.
   installJournalSuppressionUndoFilter()
+  installCellWriteRule()
   const univer = new Univer({ logLevel: LogLevel.ERROR, locale: LocaleType.EN_US, locales: {} })
   univer.registerPlugin(UniverFormulaEnginePlugin)
   univer.registerPlugin(UniverSheetsPlugin)

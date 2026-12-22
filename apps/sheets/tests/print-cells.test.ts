@@ -155,6 +155,7 @@ describe('print cells', () => {
             { text: '' },
           ],
           [{ text: long, style: { tb: 3 } }, { text: '' }, { text: '' }, { text: '' }],
+          [{ text: 'l1\nl2' }, { text: 'l1\nl2', style: { tb: 3 } }, { text: '' }, { text: '' }],
         ],
         [40, 50, 60, 70],
       ),
@@ -167,6 +168,9 @@ describe('print cells', () => {
     // numbers and wrapped text stay in their cell
     expect(runOn(rowCells(doc, 3)[0])).toBeNull()
     expect(runOn(rowCells(doc, 4)[0])).toBeNull()
+    // line breaks show only where the cell wraps
+    expect(rowCells(doc, 5)[0]!.textContent).toBe('l1l2')
+    expect(rowCells(doc, 5)[1]!.textContent).toBe('l1\nl2')
   })
 
   it('right-aligned and indented cells keep their alignment and padding', () => {

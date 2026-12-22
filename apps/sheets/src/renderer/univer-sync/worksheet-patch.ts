@@ -322,13 +322,6 @@ class SparseCells {
       this.right - this.left + 1,
     )
     if (styleOnly) {
-      // Univer's merge retypes a value the write does not name: a text "007" (a cached
-      // formula result too) would become the number 7, so the write names its text type
-      const cells = worksheet.getSheet()
-      for (const [row, columns] of Object.entries(matrix))
-        for (const [column, cell] of Object.entries(columns))
-          if (cells.getCellRaw(+row, +column)?.t === CellValueType.STRING)
-            cell.t = CellValueType.STRING
       const { _commandService: commands } = range as unknown as { _commandService: ICommandService }
       commands.syncExecuteCommand(
         'sheet.mutation.set-range-values',
@@ -426,17 +419,14 @@ export function applyJournalOverlay(
       continue
     }
     if (entry.hasValue && !entry.formula) {
-      // Replayed rich/multiline docs need the same cell-font base as the
-      // load path; the cell's composed style is already installed here.
-      const baseFont = (): IStyleData =>
-        fontTextStyleOf(worksheet.getSheet().getComposedCellStyle(row, column))
       if (entry.value === null) cleared.push({ row, column })
       else if (entry.rich && typeof entry.value === 'string') {
+        // Replayed rich docs need the same cell-font base as the load path; the cell's
+        // composed style is already installed here.
+        const baseFont = fontTextStyleOf(worksheet.getSheet().getComposedCellStyle(row, column))
         contents.set(row, column, {
-          p: toRichTextDocument(entry.value, [...entry.rich], baseFont()),
+          p: toRichTextDocument(entry.value, [...entry.rich], baseFont),
         })
-      } else if (typeof entry.value === 'string' && entry.value.includes('\n')) {
-        contents.set(row, column, { p: toRichTextDocument(entry.value, [], baseFont()) })
       } else {
         // only a forced string stays text through the style write below; p: a file's
         // rich text would otherwise keep showing
