@@ -268,6 +268,8 @@ export function runCommand(command, { quietMs = QUIET_LIMIT_MS, cwd = root, anno
         // session on Linux only, and macOS's ps has no such option
         const ps = spawnSync('ps', ['-A', '-o', 'pgid=,pid=,stat=,pcpu=,etime=,rss=,args='], {
           encoding: 'utf8',
+          // the default 1 MB is too little on a machine with many long command lines
+          maxBuffer: 1 << 26,
         })
         const group = (ps.stdout ?? '')
           .split('\n')
