@@ -16,6 +16,7 @@ export const FOLDERS = [
   'packages/xlsx-wasm/generated',
   'packages/trace-wasm/generated',
   'packages/model-library/files',
+  'apps/pdf/assets/fonts',
   'packages/templates/assets/img/thumb',
   'packages/geo/files',
 ]

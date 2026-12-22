@@ -42,6 +42,12 @@ runs:
           packages/trace-wasm/generated
           packages/model-library/files
           apps/svg/library/index.json
+          apps/pdf/assets/fonts
+          packages/templates/src/search/lexicon.*.json
+          packages/templates/templates/thessaloniki-shelter-friends-astra150.json
+          packages/templates/templates/website-cairo-horizon-journey-notes-g4527.json
+          packages/templates/templates/mobile-video-hollis-grill-route-g3351.json
+          packages/music-library/library/pieces/classical-pachelbel-canon.gladmusic
           packages/templates/assets/img/g31243-jar.webp
           packages/templates/assets/img/thumb
           packages/geo/files

@@ -34,12 +34,13 @@ jobs:
       # other packs here are not optional (tools/packs/optional.mjs), so the build refuses
       # without them, and any group added to this list must leave that file first. The AI
       # fill's model (14 MB), so Remove Scratches & Dust and the Content-aware fill specs run
-      # the real model
-      - name: Setup with the hosted fonts, the model and SVG asset libraries and the AI fill
+      # the real model. The template data, the music library and the PDF editor's fonts and OCR
+      # data (0.3 GB), which every build reads
+      - name: Setup with every pack a sparse build needs
         uses: ./.github/actions/web-setup
         with:
           build: 'true'
-          packs: fonts,models,svg-library,inpaint
+          packs: fonts,models,svg-library,inpaint,templates,music,pdf
       # the only sparse build in CI (docs/spec/architecture.md, Sparse worktrees); marked
       # sparse, so no deploy step takes it
       - name: Build static distribution without the template pictures
@@ -58,8 +59,10 @@ jobs:
       # GLB and the SVG asset specs count the library from its index (without it they expect
       # the samples alone while the build serves the whole library): the shards fetch no packs.
       # The specs that run the real CLI (acp-agent, browser-bridge) build its bundle from the
-      # checkout, which needs the generated WASM the shards do not build (and the crate
-      # sources, which the shards fetch: web-setup's cli)
+      # checkout, which needs the PDF editor's fonts, the templates' search words and the
+      # generated WASM the shards do not build (and the crate sources, which the shards fetch:
+      # web-setup's cli). The canon and the three templates are opened from disk
+      # (tab-playback, music, slides-lightfield-edit, rtl-reading-order and video-export)
       - name: Keep the build for the shards
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -76,6 +79,12 @@ jobs:
             packages/trace-wasm/generated
             packages/model-library/files
             apps/svg/library/index.json
+            apps/pdf/assets/fonts
+            packages/templates/src/search/lexicon.*.json
+            packages/templates/templates/thessaloniki-shelter-friends-astra150.json
+            packages/templates/templates/website-cairo-horizon-journey-notes-g4527.json
+            packages/templates/templates/mobile-video-hollis-grill-route-g3351.json
+            packages/music-library/library/pieces/classical-pachelbel-canon.gladmusic
           include-hidden-files: true
           # mostly WebP, WOFF2 and minified code
           compression-level: 1

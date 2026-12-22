@@ -4,11 +4,11 @@
 # Chinese dictionaries; for a build also the spreadsheet engine's WASM and the crate sources
 # (./.github/actions/wasm) and the sheets fixtures; for the specs that run the real CLI the
 # toolchain and crate sources its licence notices read; the packed files: named groups (the
-# hosted fonts, 0.4 GB; a sparse build adds the model and SVG asset libraries, 0.2 GB, and
-# the AI fill's model, 14 MB) or every pack (8.5 GB with the template pictures), downloaded
-# from the assets release and never cached; and Playwright browsers, cached per Playwright
-# version, with their system libraries (and, for Firefox on Linux, a silent sound
-# server).
+# hosted fonts, 0.4 GB; a sparse build adds the model and SVG asset libraries, 0.2 GB, the
+# AI fill's model, 14 MB, and the template data, music library and PDF files, 0.3 GB) or every
+# pack (8.5 GB with the template pictures), downloaded from the assets release and never
+# cached; and Playwright browsers, cached per Playwright version, with their system libraries
+# (and, for Firefox on Linux, a silent sound server).
 name: Web setup
 description: Node, Bun, dependencies, and optionally the WASM build, the packed files and Playwright browsers
 inputs:

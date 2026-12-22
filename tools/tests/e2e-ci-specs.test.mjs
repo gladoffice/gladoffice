@@ -631,8 +631,19 @@ test('every shared web build carries the content site and the CLI build inputs, 
       'packages/fonts/hosted/**/*.json',
       'packages/xlsx-wasm/generated',
       'packages/trace-wasm/generated',
+      'packages/templates/src/search/lexicon.*.json',
+      'apps/pdf/assets/fonts',
+      // the pieces and templates the specs open from disk (the data is in packs)
+      'packages/music-library/library/pieces/classical-pachelbel-canon.gladmusic',
+      'packages/templates/templates/thessaloniki-shelter-friends-astra150.json',
+      'packages/templates/templates/website-cairo-horizon-journey-notes-g4527.json',
+      'packages/templates/templates/mobile-video-hollis-grill-route-g3351.json',
     ])
       assert.ok(paths.includes(path), `${name}: ${path}`)
+  // the CLI's build bundles the PDF fonts and the search words
+  assert.match(workflow('cli-native.yml'), /packs: fonts,pdf,templates\n/)
+  // the sparse build reads the template data, the music library and the PDF editor's files
+  assert.match(workflow('web.yml'), /packs: [\w,-]*\btemplates,music,pdf\n/)
   for (const name of readdirSync(new URL('.github/workflows/', repo))) {
     const text = workflow(name)
     // a bare wait loop goes on to the tests when the server never started

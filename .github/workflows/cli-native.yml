@@ -83,15 +83,16 @@ jobs:
             Windows) choco install nasm -y --no-progress && echo 'C:\Program Files\NASM' >> "$GITHUB_PATH" ;;
             macOS) brew install nasm ;;
           esac
-      # the CLI's build (the tests build it once) needs the hosted fonts and the two WASM
-      # modules; the WASM action also installs the pinned Rust 1.94.0
+      # the CLI's build (the tests build it once) needs the hosted fonts, the PDF editor's, the
+      # templates' search words and the two WASM modules; the WASM action also installs the
+      # pinned Rust 1.94.0
       # the AVIF parity test reads WebP and AVIF in a browser: GitHub's x64 Ubuntu, macOS and
       # Windows images carry Chrome, Windows 11 on Arm carries Edge, and Ubuntu on Arm has none,
       # so linux-arm64 takes Playwright's Chromium
-      - name: Setup with the hosted fonts
+      - name: Setup with the CLI's packs
         uses: ./.github/actions/web-setup
         with:
-          packs: fonts
+          packs: fonts,pdf,templates
           browsers: ${{ matrix.key == 'linux-arm64' && 'chromium' || '' }}
       - name: The browser the CLI finds
         if: matrix.key == 'linux-arm64'

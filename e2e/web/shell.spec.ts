@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
-import { decodeSummary } from '@gladoffice/templates/summary-core'
 import {
   closeActive,
   dropFile,
@@ -10,7 +8,6 @@ import {
   fallbackFileApis,
   feature3d,
   featureSvgAndVideo,
-  repoRoot,
   homeCardName,
 } from './helpers'
 import { homeCategories } from '../../apps/web/src/file-kind'
@@ -577,14 +574,8 @@ test('the gallery has its address: a category in it, Back closes it', async ({ p
 })
 
 test('a template link opens its preview', async ({ page }) => {
-  const [summary] = decodeSummary(
-    JSON.parse(await readFile(resolve(repoRoot, 'packages/templates/src/index.json'), 'utf8')),
-  )
-  const first = JSON.parse(
-    await readFile(resolve(repoRoot, `packages/templates/templates/${summary!.id}.json`), 'utf8'),
-  ) as { id: string; name: string }
-  await page.goto(`/#/templates/${first!.id}`)
-  const preview = page.getByRole('dialog', { name: first!.name })
+  await page.goto('/#/templates/website-taipei-studio-ledger-g8195')
+  const preview = page.getByRole('dialog', { name: /Taipei/ })
   await expect(preview).toBeVisible({ timeout: 15_000 })
   await expect(preview.getByRole('button', { name: 'Use this template' })).toBeVisible()
   // no Copy link and no note under Use this template: the address bar holds the link
