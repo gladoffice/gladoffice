@@ -244,12 +244,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # the WASM's generated module and the hosted fonts' manifest, which the code imports
-      - name: Setup with the hosted fonts
+      # the WASM's generated module and the hosted fonts' manifest, which the code imports, and the
+      # OCR data, whose names apps/web/vite.config.ts reads when svelte-check loads it
+      - name: Setup with the hosted fonts and the OCR data
         uses: ./.github/actions/web-setup
         with:
           build: 'true'
-          packs: fonts
+          packs: fonts,pdf
       # every workspace and the tools (typecheck:all lists cutout too): TypeScript 7 for the plain
       # tsc checks, TypeScript 6 for svelte-check and the two .mjs tool checks
       - name: Typecheck
