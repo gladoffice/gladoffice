@@ -19,7 +19,7 @@ Pure TypeScript into `Float32Array`s at 44,100 Hz, ported from the reference
 | `snare`      | `tone` 185 Hz, `noise` 0.6, `body` 0.5, `noiseDecay` 20, `toneDecay` 25                              |
 | `hat`        | `decay` 70, `level` 0.25                                                                             |
 | `organ`      | nine drawbars (`d16` … `d1`, 0-8), `attack`, `release`                                               |
-| `bell`       | inharmonic FM: `ratio` 3.5, `index` 4, `indexDecay` 2, `decay` 1.5, `release` 1                      |
+| `bell`       | tube modes: `ratio` 3.5 (in tune only there), `index` 4, `indexDecay` 2, `decay` 1.5, `release` 1    |
 | `squareLead` | band-limited (PolyBLEP) pulse: `width`, `cutoff`, `attack`, `release`, `vibratoDepth`, `vibratoRate` |
 | `stringPad`  | detuned PolyBLEP saws: `voices`, `detune`, `cutoff`, `attack` (slow), `release`                      |
 
@@ -343,6 +343,9 @@ versions:
   or a version suffix (`violin2`, `whoosh-v2`), and the old one is kept and stays playable
   (in the file format, the op catalog and the renderer; a menu may hide it). Before this
   rule, presets were rewritten in place (Realism, above); from Alpha on they are not.
+  One exception (decision 2026-12-22, before Alpha): `bell` was corrected in place, as its
+  top tube played E5 and everything above it out of tune
+  ([music-classic-keys.md](../music-classic-keys.md)); its baseline was written again.
 - Shared parts of the chain (mixing, reverb, master) follow the same rule: a change that
   would alter how an existing score sounds is a new option or a new default for new
   scores, never a change of an existing one.

@@ -536,7 +536,9 @@ export const OP_SCHEMAS = {
           ),
         )
         .optional()
-        .describe('parameter name to value; out of range is rejected with valid_range'),
+        .describe(
+          "parameter name to value; out of range is rejected with valid_range. Leave the bell's ratio at 3.5: any other value puts its partials out of tune with the note",
+        ),
     })
     .describe('Instrument preset and its parameters'),
   setTrackMix: z

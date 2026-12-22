@@ -1991,6 +1991,19 @@ Acceptance (`packages/music-library/tests/instrument-names.test.ts`):
 - `a track is renamed when its name mentions an instrument its preset is not`
 - `every re-orchestrated library track name fits its instrument, and only names changed (owner, 2026-11-02)`
 
+## Bells in tune
+
+Every `bell` track has `ratio` 3.5, the only value at which the bell is in tune
+([music-classic-keys.md](music-classic-keys.md)). On 2026-12-22, 203 tracks in 201 pieces had
+another value, written as if it were the ratio of an FM bell. They were set to 3.5 with the
+corrected top tube, and each track's `gainDb` was moved so that its notes are, on average, as
+loud as before; notes and every other setting are unchanged. Eight pieces already at 3.5 with
+bell notes above D5 had their gain moved the same way, for the corrected top tube.
+
+Acceptance (`packages/music-library/tests/catalog.test.ts`):
+
+- `every bell in the library is in tune`
+
 ## Re-balance for the compressed master
 
 Owner decision, 2026-10-25: the master's gentle compressor ([music/score-model.md](music/score-model.md) → Master

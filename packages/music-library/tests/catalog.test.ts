@@ -329,6 +329,22 @@ describe('library files', () => {
     expect(marked.sort()).toEqual([...scoreIds()].sort())
   })
 
+  it('every bell in the library is in tune', () => {
+    const off: string[] = []
+    let bells = 0
+    for (const file of readdirSync(at('pieces'))) {
+      const text = readFileSync(at(`pieces/${file}`), 'utf8')
+      if (!text.includes('"bell"')) continue
+      for (const { instrument } of parseMusicFile(text).tracks) {
+        if (instrument.preset !== 'bell') continue
+        bells++
+        if ((instrument.params?.ratio ?? 3.5) !== 3.5) off.push(file)
+      }
+    }
+    expect(bells).toBeGreaterThan(200)
+    expect(off).toEqual([])
+  })
+
   it('library files stay within their Brotli budgets', () => {
     const files = [
       'catalog.json',
