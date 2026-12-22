@@ -110,6 +110,19 @@ describe('editing several layers at once', () => {
     expect(editor.document.canUndo()).toBe(false)
   })
 
+  it('the Enter and Escape of an input method leave the typed value waiting', () => {
+    const { editor, view, node } = setup([createRect({ id: 'a', width: 10 })])
+    const width = view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
+    width.focus()
+    fireEvent.input(width, { target: { value: '77' } })
+    flushSync()
+    for (const key of ['Escape', 'Enter']) fireEvent.keyDown(width, { key, keyCode: 229 })
+    flushSync()
+    expect(width.value).toBe('77')
+    expect(node('a').width).toBe(10)
+    expect(editor.document.canUndo()).toBe(false)
+  })
+
   it('typed text is dropped once the document has changed some other way', () => {
     const { editor, view, node } = setup([
       createRect({ id: 'a', width: 10 }),

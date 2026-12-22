@@ -25,6 +25,7 @@
 
 <script lang="ts">
   import type { HTMLInputAttributes } from 'svelte/elements'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { markTyped } from '@gladoffice/ui/popover-dismiss'
   import type { Unit } from '@gladoffice/ui/units'
   import type { BoneId, NodeId } from '../model/types'
@@ -142,8 +143,9 @@
     onfocus={loadParser}
     onblur={commit}
     onkeydown={(event) => {
+      if (isComposing(event)) return
       if (event.key === 'Enter') commit()
-      else if (event.key === 'Escape' && typed !== null && !event.isComposing) {
+      else if (event.key === 'Escape' && typed !== null) {
         event.preventDefault()
         event.stopPropagation()
         typed = null
