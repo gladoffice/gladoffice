@@ -44,6 +44,7 @@
     "check:binaries": "node tools/check-binaries.mjs",
     "check:new-deps": "node tools/check-new-deps.mjs",
     "check:picture-sites": "node tools/check-picture-sites.mjs",
+    "check:repo-growth": "node tools/check-repo-growth.mjs",
     "check:licence-headers": "node tools/check-licence-headers.mjs",
     "check:home-paths": "node tools/check-home-paths.mjs",
     "check:duplicates": "node tools/check-duplicates.mjs",

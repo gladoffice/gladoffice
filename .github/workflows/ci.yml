@@ -146,6 +146,11 @@ jobs:
       - name: Check no pictures or fonts are added
         run: bun run check:binaries
 
+      # At most 3 MB more, packed, and no new file over 1 MB; a commit trailer
+      # `Repo-growth: <MB> <reason>` lets a deliberate exception in (tools/check-repo-growth.mjs).
+      - name: Check the repository stays small
+        run: bun run check:repo-growth
+
       # Picture files live in packs. Their new manifest names must put them on the
       # open picture site or a later one (docs/spec/architecture.md, Pictures site).
       - name: Check new pictures go to an open site
