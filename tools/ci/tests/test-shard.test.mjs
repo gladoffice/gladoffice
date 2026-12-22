@@ -44,18 +44,48 @@ test("a root script that is a chain runs as its parts, so a flaky part's retry n
   assert.ok(commands.some((command) => command.startsWith('node --test ')))
 })
 
+const root = fileURLToPath(new URL('../../../', import.meta.url))
+/** every workspace's scripts, by its name */
+const workspaces = new Map()
+for (const parent of ['apps', 'packages'])
+  for (const name of readdirSync(join(root, parent))) {
+    const file = join(root, parent, name, 'package.json')
+    if (!existsSync(file)) continue
+    const { name: id, scripts = {} } = JSON.parse(readFileSync(file, 'utf8'))
+    workspaces.set(id, scripts)
+  }
+
+// CI runs these two lists and nothing else of the kind (2026-12-22: three suites and five
+// typechecks were in neither)
+test('every workspace with tests or a typecheck is in test:all or typecheck:all', () => {
+  // test:electron is the desktop app's vitest suite; the rest of its `test` is Rust
+  const instead = { '@gladoffice/desktop test': '@gladoffice/desktop test:electron' }
+  const typechecks = testCommands(pkg.scripts['typecheck:all'], pkg.scripts)
+  const missing = [...workspaces].flatMap(([id, scripts]) =>
+    Object.entries({ test: commands, typecheck: typechecks })
+      .filter(([script]) => scripts[script])
+      .map(([script, list]) => [instead[`${id} ${script}`] ?? `${id} ${script}`, list])
+      .filter(([run, list]) => !list.includes(`bun run --filter ${run}`))
+      .map(([run]) => run),
+  )
+  assert.deepEqual(missing, [])
+})
+
+test('every test file of the tools is in a root script', () => {
+  const scripts = Object.values(pkg.scripts).join(' ').split(' ')
+  const files = readdirSync(join(root, 'tools'), { recursive: true })
+    .map((file) => `tools/${String(file).replaceAll('\\', '/')}`)
+    .filter((file) => file.endsWith('.test.mjs') && !file.includes('/node_modules/'))
+  assert.ok(files.length > 80)
+  assert.deepEqual(
+    files.filter((file) => !scripts.includes(file)),
+    [],
+  )
+})
+
 // a passed retry of vitest's failed files passes the whole command: a step after vitest would
 // then never have run (2026-12-20: 973 tests in two green runs)
 test('in every command of test:all vitest is the last step', () => {
-  const root = fileURLToPath(new URL('../../../', import.meta.url))
-  const workspaces = new Map()
-  for (const parent of ['apps', 'packages'])
-    for (const name of readdirSync(join(root, parent))) {
-      const file = join(root, parent, name, 'package.json')
-      if (!existsSync(file)) continue
-      const { name: id, scripts = {} } = JSON.parse(readFileSync(file, 'utf8'))
-      workspaces.set(id, scripts)
-    }
   /** a script's steps in order, the scripts it runs (with their pre and post scripts) opened */
   const steps = (script, scripts) =>
     script

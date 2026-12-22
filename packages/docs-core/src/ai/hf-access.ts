@@ -103,22 +103,35 @@ export function setHf(store: HfStore, req: HfRequest): string | null {
     store.setVariant(view, false)
     return null
   }
-  if (req.linkToPrevious !== undefined) {
-    const next = withHfLink(store.state(), si, kind, view, req.linkToPrevious)
-    if (!next) return 'linkToPrevious needs a section after the first'
-    store.setEdits(next.edits)
-    store.setLinks(next.links)
+  // nothing reaches the store before the whole request is accepted
+  let state = store.state()
+  const write = () => {
+    if (req.linkToPrevious !== undefined) store.setLinks(state.links)
+    store.setEdits(state.edits)
   }
-  if (req.text === undefined && !req.picture) return null
-  if (view !== 'default' && ownsFlag && !store.variantOn(view)) store.setVariant(view, true)
-  const state = store.state()
+  if (req.linkToPrevious !== undefined) {
+    const next = withHfLink(state, si, kind, view, req.linkToPrevious)
+    if (!next) return 'linkToPrevious needs a section after the first'
+    state = { ...state, ...next }
+  }
+  if (req.text === undefined && !req.picture) {
+    if (req.linkToPrevious !== undefined) write()
+    return null
+  }
   const current = resolveHf(state, si, kind, view).value
   let next =
     req.text === undefined ? (current ?? { text: '' }) : applyHfText(current, req.text, req.format)
+  const locked = current?.paras?.find((p) => p.locked && !next.paras?.includes(p))
+  if (locked) {
+    const line = hfEditText({ text: '', paras: [locked] })
+    return `the line ${JSON.stringify(line)} holds a field or drawing an edit would lose: keep that line as it is, at its place, without format`
+  }
   if (req.picture) next = withPicture(next, req.picture, req.format?.align)
   const commit = hfCommit(state, si, kind, view, next)
   if (!commit) return 'The header/footer section no longer exists.'
-  store.setEdits(commit(state.edits))
+  state = { ...state, edits: commit(state.edits) }
+  write()
+  if (view !== 'default' && ownsFlag && !store.variantOn(view)) store.setVariant(view, true)
   return null
 }
 

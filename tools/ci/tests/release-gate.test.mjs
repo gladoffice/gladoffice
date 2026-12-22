@@ -145,6 +145,8 @@ test('only product files invalidate a record: code, config, data and tests, not 
     '.github/workflows/web.yml',
     'package.json',
     'bun.lock',
+    // bun.lock names a patch without its hash
+    'patches/@univerjs%2Fsheets-formula-ui@0.25.1.patch',
     'wrangler.toml',
     'vitest.config.ts',
     '.nvmrc',
