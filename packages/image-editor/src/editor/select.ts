@@ -111,6 +111,7 @@ export function fillWith(ed: EditorState, which: 'foreground' | 'background') {
 }
 /** the pending transform (a Move drag held included) is applied before its pixels are copied */
 export function layerViaCopy(ed: EditorState) {
+  releaseHeld(ed)
   const target = ed.doc.captureTarget()
   const mask = captureSelection(ed)
   return ed.enqueue(() => {

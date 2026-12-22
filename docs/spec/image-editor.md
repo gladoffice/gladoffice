@@ -548,7 +548,8 @@ composite only the area they touch`, `above the limits a drag shows only its fra
 before`, `Escape during a drag puts the picture back`, `Enter during a drag applies the
 pixels where they show`, `Copy during a drag takes the pixels where they show`, `Cut
 during a drag takes the pixels where they show`, `Ctrl+J during a drag takes the pixels
-where they show`, `a Move drag moves by whole pixels, live and at the release`; in a real
+where they show`, `Ctrl+J during a drag of a selection takes the selection's pixels where they
+show`, `a Move drag moves by whole pixels, live and at the release`; in a real
   browser `a Move drag shows the pixels at the pointer before the release`
   (`e2e/web/image-editor-move-live.spec.ts`).
   **Auto-select** (owner, 2026-11-23; Photoshop's and Photopea's Auto-Select Layer, always

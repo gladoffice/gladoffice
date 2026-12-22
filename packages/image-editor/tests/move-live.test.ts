@@ -586,6 +586,23 @@ describe('Move live pixels', () => {
     expect(doc.layers[1]!.pixels.data[(15 * 40 + 22) * 4 + 3]).toBe(0)
   })
 
+  it("Ctrl+J during a drag of a selection takes the selection's pixels where they show", async () => {
+    const doc = picture()
+    const red = doc.layers[1]!
+    doc.active = 1
+    doc.selection = boxMask(40, 30, [20, 10, 25, 20])
+    const { $ } = mountEditor({ doc })
+    await moveTool()
+    const canvas = $<HTMLCanvasElement>('[data-pe-canvas]')!
+    // the red square's left half dragged 9 px down, the button held
+    await pressAndMove(canvas, [22, 15], [22, 20], [22, 24])
+    await press('j', { ctrlKey: true })
+    await waitFor(() => expect(doc.history.steps.map((st) => st.label)).toContain('layerViaCopy'))
+    const copy = doc.layers[doc.layers.indexOf(red) + 1]!.pixels.data
+    expect([...copy.slice((25 * 40 + 22) * 4, (25 * 40 + 22) * 4 + 4)]).toEqual(RED)
+    expect(copy.filter((v, i) => i % 4 === 3 && v > 0)).toHaveLength(5 * 10)
+  })
+
   it.each([
     ['Copy', 'copy'],
     ['Cut', 'cut'],
