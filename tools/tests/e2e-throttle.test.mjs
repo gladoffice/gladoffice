@@ -4,7 +4,14 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { markdown, parseEntries, selectTests, summarise, testsOf } from '../ci/e2e-throttle.mjs'
+import {
+  checkInputs,
+  markdown,
+  parseEntries,
+  selectTests,
+  summarise,
+  testsOf,
+} from '../ci/e2e-throttle.mjs'
 
 const spec = (title, ...statuses) => ({
   title,
@@ -55,6 +62,22 @@ test('the summary counts the passes of each test, and a run that never happened 
     table,
     /^\| \*\*NOT OK\*\* a\.spec\.ts › opens \| 1 \| 1 \| 0 \| 0 \| 0 \| timedOut! \|$/m,
   )
+})
+
+test('an empty or invalid rate, count of repeats or of shards fails before any run', () => {
+  const good = { rate: '4', repeats: '20', shards: '15' }
+  checkInputs(good)
+  checkInputs({ ...good, rate: '2.5' })
+  for (const rate of ['', '0', 'x', undefined])
+    assert.throws(() => checkInputs({ ...good, rate }), /^Error: rate must be/)
+  for (const name of ['repeats', 'shards'])
+    for (const value of ['', '0', '-1', '2.5', 'x', undefined])
+      assert.throws(() => checkInputs({ ...good, [name]: value }), new RegExp(`${name} must be`))
+  const text = readFileSync(
+    new URL('../../.github/workflows/e2e-throttle.yml', import.meta.url),
+    'utf8',
+  )
+  assert.match(text, /e2e-throttle\.mjs inputs "\$RATE" "\$REPEATS" "\$SHARDS"\n[^]*mjs select/)
 })
 
 test('the workflow runs by hand only, without a retry, and in no shared concurrency group', () => {

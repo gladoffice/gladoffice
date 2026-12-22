@@ -189,7 +189,8 @@ every Chromium page the run opens: the fixture's pages, popups, pages of context
 `playwright.config.ts`). Same-site frames, which the editors' frames are, share their page's
 process and so its rate; Playwright's headless Chromium keeps cross-site frames there too.
 A dedicated worker kept full speed (measured 2026-12-21), and so does the preview server; Firefox
-and WebKit ignore the variable and say so once per worker. Without the variable nothing changes.
+and WebKit ignore the variable and say so once per worker. A page or frame whose rate cannot be
+set fails the test, so no pass at full speed counts. Without the variable nothing changes.
 `e2e/web/cpu-throttle.spec.ts` checks that the rate reaches each kind of page; it runs only with
 the variable set: `the CPU throttle reaches pages, popups, new contexts and out-of-process frames`.
 

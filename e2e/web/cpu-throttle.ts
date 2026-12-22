@@ -21,14 +21,20 @@ async function throttle(context: BrowserContext, target: Page | Frame, rate: num
 }
 
 function throttlePage(context: BrowserContext, page: Page, rate: number) {
-  throttle(context, page, rate).catch((error: Error) => {
-    if (!page.isClosed())
-      console.warn(`CPU throttle not applied to ${page.url()}: ${error.message}`)
-  })
+  // Rethrown, so an unhandled rejection: Playwright then fails the running test. A pass at full
+  // speed would count as one under the slow CPU.
+  const failed = (error: Error) => {
+    if (page.isClosed() || /has been closed|Target closed/.test(error.message)) return
+    throw new Error(`CPU throttle not applied to ${page.url()}: ${error.message}`)
+  }
+  void throttle(context, page, rate).catch(failed)
   // The rate holds for one renderer process; an out-of-process (cross-site or isolated sandboxed)
   // frame has its own, which a same-process frame refuses a session for.
   page.on('framenavigated', (frame) => {
-    if (frame !== page.mainFrame()) throttle(context, frame, rate).catch(() => {})
+    if (frame === page.mainFrame()) return
+    void throttle(context, frame, rate).catch((error: Error) => {
+      if (!frame.isDetached() && !/separate CDP session/.test(error.message)) failed(error)
+    })
   })
 }
 

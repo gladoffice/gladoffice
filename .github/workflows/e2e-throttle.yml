@@ -56,6 +56,7 @@ jobs:
         env:
           TESTS: ${{ inputs.tests }}
         run: |
+          node tools/ci/e2e-throttle.mjs inputs "$RATE" "$REPEATS" "$SHARDS"
           tr ';' '\n' <<< "$TESTS" > throttle-entries.txt
           node tools/ci/e2e-throttle.mjs select throttle-entries.txt throttle-tests.txt
           echo "shards=$(node -p 'JSON.stringify(Array.from({ length: Number(process.env.SHARDS) }, (_, n) => n + 1))')" >> "$GITHUB_OUTPUT"

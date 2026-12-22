@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The parts of .github/workflows/e2e-throttle.yml that are not Playwright's
 // (docs/testing/e2e.md, Slow CPU):
+//   inputs <rate> <repeats> <shards> fails unless each is a number that slows, repeats and splits
 //   select <tests> <out>             one entry a line, `<file>.spec.ts` or `<file>.spec.ts <title
 //                                    regexp>` (a tab or spaces between), to Playwright's --test-list
 //   speed                            this machine's speed: the best time of a fixed loop, in ms
@@ -60,6 +61,17 @@ export function selectTests(entries, names) {
   return [...chosen]
 }
 
+/**
+ * The workflow's numbers, checked before any run: an empty rate would slow nothing, and an
+ * empty count of repeats would ask for no pass at all
+ */
+export function checkInputs({ rate, repeats, shards }) {
+  if (!(Number(rate) >= 1)) throw new Error(`rate must be a number ≥ 1, not "${rate}"`)
+  for (const [name, value] of Object.entries({ repeats, shards }))
+    if (!/^[1-9]\d*$/.test(value ?? ''))
+      throw new Error(`${name} must be a whole number ≥ 1, not "${value}"`)
+}
+
 /** a row a test: passes, and what the others were */
 export function summarise(report, names, repeats) {
   const results = new Map(names.map((name) => [name, []]))
@@ -108,7 +120,8 @@ export function loopMs() {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const [command, first, second, third] = process.argv.slice(2)
-  if (command === 'select') {
+  if (command === 'inputs') checkInputs({ rate: first, repeats: second, shards: third })
+  else if (command === 'select') {
     const entries = parseEntries(readFileSync(first, 'utf8'))
     // only the files asked for: compiling every spec takes minutes
     const files = new Set(entries.map(({ file }) => `/${file.replaceAll('.', '\\.')}`))
