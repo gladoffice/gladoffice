@@ -54,7 +54,8 @@ import { svgLibraryCount, svgLibraryPacks } from './config/music-library'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own engine resolution and OCR language files.
-import { gladofficePdf, pdfResolve, tessdataFolder } from '../pdf/vite.gladoffice'
+import { gladofficePdf, pdfResolve } from '../pdf/vite.gladoffice'
+import { TESSDATA_FOLDER } from '../../packages/ocr/src/tessdata'
 import {
   aiFillShipped,
   colorizeShipped,
@@ -164,8 +165,9 @@ export default defineConfig(({ command }) => ({
     ),
     __GLADOFFICE_FEATURE_LIVING__: JSON.stringify(featureLiving ? 'on' : 'off'),
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion(repoRoot)),
-    // the OCR language files' content-named folder (apps/pdf/vite.gladoffice.ts)
-    'import.meta.env.GLADOFFICE_TESSDATA': JSON.stringify(tessdataFolder()),
+    // the OCR language files' content-named folder: its pinned name, not one computed from the
+    // files, since `vite preview` in the browser jobs loads this config without the pdf pack
+    'import.meta.env.GLADOFFICE_TESSDATA': JSON.stringify(TESSDATA_FOLDER),
     // the heavy files' folders (config/heavy-files.ts): Remove Background's model, the one
     // onnxruntime-web runtime and speech's files ('' when the build ships none)
     'import.meta.env.GLADOFFICE_CUTOUT': JSON.stringify(cutoutFiles.folder()),
