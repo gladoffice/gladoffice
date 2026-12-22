@@ -111,6 +111,13 @@ export function windowCommand<T = void>(command: WindowCommand): Promise<T> {
   return invoke<T>(`window_${command}`, {})
 }
 
+/** Hears each maximise and restore of the desktop app's window; answers how to stop. */
+export function onWindowMaximized(listener: (maximized: boolean) => void): () => void {
+  return (
+    electron()?.on('window-maximized', (maximized) => listener(maximized === true)) ?? (() => {})
+  )
+}
+
 /** How long the window's close waits for the page at most (the app's own fallback is longer). */
 const CLOSE_WAIT_MS = 10_000
 

@@ -42,6 +42,7 @@ export {
   onQuickBarOpenRecent,
   onUpdateStatus,
   onWindowCloseRequested,
+  onWindowMaximized,
   windowCommand,
 } from './desktop'
 export type { AppCommand, DesktopBridgeChannel, WindowCommand } from './desktop'
