@@ -448,6 +448,12 @@ Hearth", `synthwave-12` "Postcards from Saturn" and `upbeat-pop-02` "Apricots by
 replaces the GPT 6.3 Astra max score of MUS5 (below); every metadata field is kept and the length
 is unchanged.
 
+**Three pieces composed again by Claude Opus 5.6** (chosen by listening, 2026-12-22):
+`c-pop-07` "Paper Boat Home" ("Claude Opus 5.6 max"), `suspense-20` "Under the Grating" and
+`irish-folk-08` "Last Paper Lantern" (both "Claude Opus 5.6 xhigh") replace the GPT 6.3 Astra max
+scores of MUS5. Title, description, style, moods, uses, tags, tempo, key, meter and loop are
+kept, so the translations stay valid; the instruments of the last two change.
+
 **Video scores composed again (MUS4, owner request 2026-12-16).** The other GPT 6.2 Astra xhigh
 video scores are composed again by GPT 6.3 Astra max, delivered by Dot one zip per
 batch (`gladoffice-dot-MUS4-lane<N>-b<NNN>[-r<k>]-delivery-<date>.zip`, each piece
