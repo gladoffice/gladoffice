@@ -175,11 +175,11 @@ function themeFonts(opened: OpenedPptx, theme: DocTheme): void {
     xml
       .replace(
         /<a:majorFont>[\s\S]*?<\/a:majorFont>/,
-        `<a:majorFont>${slots(theme.fonts.major)}</a:majorFont>`,
+        () => `<a:majorFont>${slots(theme.fonts.major)}</a:majorFont>`,
       )
       .replace(
         /<a:minorFont>[\s\S]*?<\/a:minorFont>/,
-        `<a:minorFont>${slots(theme.fonts.minor)}</a:minorFont>`,
+        () => `<a:minorFont>${slots(theme.fonts.minor)}</a:minorFont>`,
       ),
   )
 }
@@ -264,7 +264,7 @@ export async function masterPackage(
       path,
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' +
         `<p:sldLayout ${NS}${s.ns} preserve="1"${hides}>` +
-        `<p:cSld name="${escapeXmlAttr(mp.name)}">${s.bg}${s.tree.replace('</p:spTree>', `${phs}</p:spTree>`)}</p:cSld>` +
+        `<p:cSld name="${escapeXmlAttr(mp.name)}">${s.bg}${s.tree.replace('</p:spTree>', () => `${phs}</p:spTree>`)}</p:cSld>` +
         '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>',
     )
     put(
@@ -298,7 +298,7 @@ export async function masterPackage(
     'ppt/slideMasters/slideMaster1.xml',
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' +
       `<p:sldMaster ${NS}${s.ns}>` +
-      `<p:cSld>${s.bg}${s.tree.replace('</p:spTree>', `${phs}</p:spTree>`)}</p:cSld>` +
+      `<p:cSld>${s.bg}${s.tree.replace('</p:spTree>', () => `${phs}</p:spTree>`)}</p:cSld>` +
       '<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>' +
       `<p:sldLayoutIdLst>${ids.join('')}</p:sldLayoutIdLst>${txStyles}</p:sldMaster>`,
   )

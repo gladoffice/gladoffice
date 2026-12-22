@@ -137,6 +137,8 @@ export async function checkWorkbook(
   for (const path of await entries.paths()) {
     if (!/^xl\/(?:tables|drawings|charts)\/[^/]+\.xml$/.test(path)) continue
     const xml = await text(path)
+    // a UTF-16 part, read here as UTF-8: valid, but not readable
+    if (xml.includes('\0')) continue
     if (!readXmlTags(xml))
       issues.push({
         code: 'broken_xml',

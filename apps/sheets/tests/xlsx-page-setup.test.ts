@@ -35,6 +35,21 @@ describe('applyPageSetupState', () => {
     )
   })
 
+  it('writes fit to page after the other children of sheetPr, as the schema orders them', () => {
+    const xml = '<worksheet><sheetPr><tabColor rgb="FFFF0000"/></sheetPr><sheetData/></worksheet>'
+    expect(applyPageSetupState(xml, { sheetName: 'S', fitToPage: true })).toContain(
+      '<sheetPr><tabColor rgb="FFFF0000"/><pageSetUpPr fitToPage="1"/></sheetPr>',
+    )
+  })
+
+  it('keeps replacement patterns in a code name as text', () => {
+    const xml = '<worksheet><sheetPr codeName="a$&amp;b"/><sheetData/></worksheet>'
+    for (const state of [{ tabColor: '#ff0000' }, { fitToPage: true }])
+      expect(applyPageSetupState(xml, { sheetName: 'S', ...state })).toContain(
+        '<worksheet><sheetPr codeName="a$&amp;b"><',
+      )
+  })
+
   it('merges attributes into an existing pageSetup, keeping the rest', () => {
     const xml =
       '<worksheet><sheetData/>' +

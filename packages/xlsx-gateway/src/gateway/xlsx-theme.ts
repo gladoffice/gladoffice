@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Document theme writer: rewrites xl/theme/theme1.xml's <a:clrScheme> and/or
 /// <a:fontScheme> in place. Styles referencing theme slots (color theme=,
 /// font scheme=) follow the new theme in Excel; explicit rgb stays verbatim.
@@ -53,7 +55,7 @@ export function applyThemeState(themeXml: string, state: WorkbookThemeState): st
       }
       xml = xml.replace(pattern, `<a:${slot}><a:srgbClr val="${hex}"/></a:${slot}>`)
     }
-    xml = xml.replace(/(<a:clrScheme name=")[^"]*(")/, `$1${escapeAttr(name)}$2`)
+    xml = xml.replace(/(?<=<a:clrScheme name=")[^"]*(?=")/, () => escapeAttr(name))
   }
   if (state.fonts !== undefined) {
     const { name, major, minor } = state.fonts
@@ -62,9 +64,9 @@ export function applyThemeState(themeXml: string, state: WorkbookThemeState): st
     if (!majorPattern.test(xml) || !minorPattern.test(xml)) {
       throw new ThemeStateError('The theme has no font scheme to rewrite.')
     }
-    xml = xml.replace(majorPattern, `$1${escapeAttr(major)}$2`)
-    xml = xml.replace(minorPattern, `$1${escapeAttr(minor)}$2`)
-    xml = xml.replace(/(<a:fontScheme name=")[^"]*(")/, `$1${escapeAttr(name)}$2`)
+    xml = xml.replace(majorPattern, (_m, a: string, b: string) => a + escapeAttr(major) + b)
+    xml = xml.replace(minorPattern, (_m, a: string, b: string) => a + escapeAttr(minor) + b)
+    xml = xml.replace(/(?<=<a:fontScheme name=")[^"]*(?=")/, () => escapeAttr(name))
   }
   return xml
 }

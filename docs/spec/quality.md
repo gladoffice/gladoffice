@@ -1280,6 +1280,18 @@ preview worker, within its gzip budget`.
     `a bracketed or destructured read of a global is counted, a local binding is not`,
     `the allowlist holds a count that may only shrink`,
     `the allowlist may not grow against the base branch`.
+- **Replacement text.** `.replace(from, to)` with a string `to` expands `$&`, `$'`, `$1` and
+  `$$` in it, so a user's `US$'000` or a sheet named `a$&b` breaks the part it is written to.
+  Text that is not a literal goes in as a function: `.replace(from, () => to)`.
+  `bun run check:replacements` (`tools/check-replacements.mjs`, in CI and `test:affected`)
+  refuses any other in the file engines, the core packages that write Office files and the PDF
+  editor's sources. A string that cannot hold a `$` (a number, an id we make) may stay with a
+  comment `replacement-ok: <reason>` on the call's line or the one before. Uses older than the
+  check are counted per file in `tools/replacements-allowlist.json`; a count may only fall.
+  Acceptance, `tools/tests/check-replacements.test.mjs`:
+  `a replacement that is a variable or a filled template is refused`,
+  `a function, a plain literal or an allow comment with a reason is fine`,
+  `the counts of older uses may only fall`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
   are analysed for their imports but never reported. knip reads no workspace tsconfig

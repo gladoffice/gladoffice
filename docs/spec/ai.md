@@ -2360,7 +2360,7 @@ file by its bytes when its extension says another kind`). The package limits are
   `text_numbers` in 9 files (years typed as text, ids and figures stored as text).
 - **`sheet check` `broken_xml`** (error). A table, drawing or chart part that is not
   well-formed XML, which Excel would offer to repair. Worksheets are left out: they can be
-  very large.
+  very large. A UTF-16 part is not checked.
 
 Acceptance:
 

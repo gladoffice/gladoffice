@@ -111,7 +111,9 @@ export async function applyVisualEdits(
         xml = xml.slice(0, anchor.index) + replacement + xml.slice(anchor.index + anchor[0].length)
         removedRelationships.push({ id: blip[3]!, kind: 'image' })
         const svgId = svgExt && /:embed="([^"]+)"/.exec(svgExt)?.[1]
-        if (svgId) removedRelationships.push({ id: svgId, kind: 'image' })
+        const rels = parseRelationships(await pkg.readText(relsPath))
+        if (svgId && rels.some((rel) => rel.id === svgId))
+          removedRelationships.push({ id: svgId, kind: 'image' })
       }
       if (!edit.remove && (edit.text !== undefined || edit.fillColor !== undefined)) {
         xml = applyShapeContent(xml, edit)

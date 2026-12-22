@@ -95,6 +95,24 @@ describe('master ops on export', () => {
     }
   })
 
+  it('placeholder text and theme fonts with $ signs export as typed', async () => {
+    const doc = run(deck(), [
+      { op: 'addLayout', name: 'Quote', placeholders: ['title', 'body'] },
+      { op: 'setSlideLayout', page: 2, layout: 'Quote' },
+    ])
+    const text = "Revenue (US$'000) $$5"
+    for (const m of doc.masters!)
+      for (const el of m.page.elements) if (el.type === 'text' && el.placeholder) el.text = text
+    const { theme: imported } = (await importPptx(business())).doc
+    doc.theme = { ...imported!, fonts: { major: "Cost $'x", minor: "Cost $'x" } }
+    const opened = await openPptx((await exportPptx(doc)).bytes)
+    const quote = listSlideLayouts(opened.archive).find((l) => l.name === 'Quote')!
+    for (const path of [quote.path, 'ppt/slideMasters/slideMaster1.xml'])
+      expect(opened.archive.readText(path)).toContain(`<a:t>${text}</a:t>`)
+    const theme = opened.archive.readText('ppt/theme/theme1.xml')!
+    expect(theme.match(/<a:latin typeface="Cost \$'x"\/>/g)).toHaveLength(2)
+  })
+
   it('an opened PowerPoint file keeps layout renames and master edits over two saves, and refuses adding or deleting a layout', async () => {
     const original = business()
     const { doc, source } = await importPptx(original)
