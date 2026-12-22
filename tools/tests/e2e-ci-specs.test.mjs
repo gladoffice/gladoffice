@@ -135,7 +135,20 @@ test('the push shards skip the quarantined tests and one job runs only them, all
   const sample = [
     { spec: 'a.spec.ts', title: 'a (b) c?', reason: 'r', date: '', owner: '', expires: '' },
   ]
-  assert.ok(quarantineGrep(sample).test('a (b) c?'))
+  const grep = quarantineGrep(sample)
+  for (const name of [
+    'chromium a.spec.ts a (b) c?',
+    'chromium a.spec.ts phone a (b) c?',
+    'chromium a.spec.ts a (b) c? @slow',
+  ])
+    assert.ok(grep.test(name), name)
+  // the same title in another spec, and a longer title in the same one, keep running
+  for (const name of [
+    'chromium b.spec.ts a (b) c?',
+    'chromium ba.spec.ts a (b) c?',
+    'chromium a.spec.ts a (b) c? twice',
+  ])
+    assert.ok(!grep.test(name), name)
   assert.equal(quarantineGrep([]), undefined)
   const quarantine = job(workflow('web.yml'), 'e2e-quarantine')
   assert.match(quarantine, /continue-on-error: true/)
