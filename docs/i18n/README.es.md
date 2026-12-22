@@ -15,7 +15,7 @@ Después de clonar, y de nuevo tras cada pull, ejecuta los dos comandos desde la
     bun install            # dependencies
     bun run assets:fetch   # template pictures and hosted fonts
 
-Git no contiene las imágenes de las plantillas ni las fuentes alojadas (packs.json las fija a paquetes de las releases `assets-*` del repositorio), así que `bun install` por sí solo las deja sin descargar y la compilación se detiene con un error. La primera descarga ocupa unos 8,5 GB; otros clones y worktrees en la misma máquina reutilizan los paquetes descargados. Después, `bun run dev` inicia el servidor de desarrollo.
+Git no contiene las imágenes de las plantillas ni las fuentes alojadas (packs.json las fija a paquetes de las releases `assets-*` del repositorio [gladoffice/assets](https://github.com/gladoffice/assets)), así que `bun install` por sí solo las deja sin descargar y la compilación se detiene con un error. La primera descarga ocupa unos 8,5 GB; otros clones y worktrees en la misma máquina reutilizan los paquetes descargados. Después, `bun run dev` inicia el servidor de desarrollo.
 
 ## Compilar en Ubuntu
 

@@ -86,7 +86,7 @@ export default {
   quickbarShowInFolder: '在文件夹中显示',
   quickbarNotConverted: '{name}：{reason}',
   quickbarFailed: '转换已停止：{error}',
-  quickbarMenuOpen: 'Open with GladOffice',
-  quickbarMenuConvert: 'Convert with GladOffice…',
-  quickbarMenuConvertNote: 'Convert the selected files with the GladOffice quick bar',
+  quickbarMenuOpen: '用GladOffice打开',
+  quickbarMenuConvert: '用GladOffice转换…',
+  quickbarMenuConvertNote: '用GladOffice快捷栏转换选中的文件',
 } satisfies Record<keyof typeof en, string>

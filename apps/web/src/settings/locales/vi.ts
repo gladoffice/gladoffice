@@ -88,7 +88,7 @@ export default {
   quickbarShowInFolder: 'Hiện trong thư mục',
   quickbarNotConverted: '{name}: {reason}',
   quickbarFailed: 'Quá trình chuyển đổi đã dừng: {error}',
-  quickbarMenuOpen: 'Open with GladOffice',
-  quickbarMenuConvert: 'Convert with GladOffice…',
-  quickbarMenuConvertNote: 'Convert the selected files with the GladOffice quick bar',
+  quickbarMenuOpen: 'Mở bằng GladOffice',
+  quickbarMenuConvert: 'Chuyển đổi bằng GladOffice…',
+  quickbarMenuConvertNote: 'Chuyển đổi các tệp đã chọn bằng thanh nhanh của GladOffice',
 } satisfies Record<keyof typeof en, string>
