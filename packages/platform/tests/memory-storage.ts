@@ -36,11 +36,12 @@ export class MemoryStorage implements PlatformStorage {
   }
   async update<T>(
     read: { store: StoreName; key: string },
-    keysOf: StoreName,
-    plan: (value: T | undefined, keys: string[]) => StorageMutation[],
+    keysOf: StoreName[],
+    plan: (value: T | undefined, ...keys: string[][]) => StorageMutation[],
   ) {
     const value = await this.get<T>(read.store, read.key)
-    await this.write(plan(value, await this.keys(keysOf)))
+    const keys = await Promise.all(keysOf.map((store) => this.keys(store)))
+    await this.write(plan(value, ...keys))
   }
 }
 

@@ -175,12 +175,14 @@ export async function openRecent(
   if (readingRecent.has(id)) return
   readingRecent.add(id)
   try {
-    const file = await platform.files.get(id)
+    const file = await platform.files.get(id, { ask: true })
     if (!file) await refreshRecent()
     else if (kind) await openFileWith(file, kind)
     else await openFile(file)
   } catch (error) {
     notify(() => t('openNamedFailed', { name, error: messageForError(error) }), error)
+    // a file gone from disk has left the list
+    void refreshRecent()
   } finally {
     readingRecent.delete(id)
   }

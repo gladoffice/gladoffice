@@ -154,16 +154,17 @@ export class IndexedDbStorage implements PlatformStorage {
 
   async update<T>(
     read: { store: StoreName; key: string },
-    keysOf: StoreName,
-    plan: (value: T | undefined, keys: string[]) => StorageMutation[],
+    keysOf: StoreName[],
+    plan: (value: T | undefined, ...keys: string[][]) => StorageMutation[],
   ): Promise<void> {
-    return this.transact([...new Set([read.store, keysOf])], (tx, fail) => {
+    return this.transact([...new Set([read.store, ...keysOf])], (tx, fail) => {
       const value = tx.objectStore(read.store).get(read.key)
-      const keys = tx.objectStore(keysOf).getAllKeys()
-      // requests in one transaction succeed in order: both results are in by the second's
-      keys.onsuccess = () => {
+      const keys = keysOf.map((store) => tx.objectStore(store).getAllKeys())
+      // requests in one transaction succeed in order: all results are in by the last one's
+      keys.at(-1)!.onsuccess = () => {
         try {
-          apply(tx, plan(value.result as T | undefined, (keys.result as IDBValidKey[]).map(String)))
+          const found = keys.map(({ result }) => result.map(String))
+          apply(tx, plan(value.result as T | undefined, ...found))
         } catch (error) {
           fail(error)
         }

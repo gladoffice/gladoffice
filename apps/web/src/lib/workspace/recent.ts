@@ -8,6 +8,10 @@ import { notify } from '../notices.svelte'
 import { recent, workspace } from './state.svelte'
 import { t } from '../../i18n/runtime.svelte'
 
+/** what the copies kept for Recent files take in all (docs/spec/shell.md, Recent files) */
+const COPY_LIMIT = 1024 ** 3
+/** what they took at the last listing: only a new copy sets the limit to work */
+let keptBytes: number | undefined
 let saidMissing = false
 let recentPrefs: Promise<void> | undefined
 async function loadRecentPrefs(): Promise<void> {
@@ -42,6 +46,14 @@ export function refreshRecent(ready?: Promise<void>): Promise<void> {
       // only the whole list tells which stars have lost their file
       const kept = keptStars(recent.starred, files)
       if (kept.length !== recent.starred.length) await saveStars(kept)
+      const total = files.reduce((sum, file) => sum + (file.away ? 0 : file.size), 0)
+      const grew = keptBytes !== undefined && total > keptBytes
+      keptBytes = total
+      if (grew && total > COPY_LIMIT)
+        void import('./copy-limit')
+          .then(({ limitCopies }) => limitCopies(COPY_LIMIT))
+          // the next new copy tries again
+          .catch(() => {})
     }
     void read()
       .catch((error: unknown) => {

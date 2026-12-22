@@ -616,7 +616,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
    * A file's stored copy, or the file itself where storage had no room for one and its handle
    * may be read without asking.
    */
-  async function storedFile(id: string): Promise<OfficeFile | undefined> {
+  async function storedFile(id: string, ask = false): Promise<OfficeFile | undefined> {
     const entry = await storage.get<StoredFile>('files', id)
     if (entry) {
       await recents.correct(entry)
@@ -624,9 +624,52 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     }
     const handle = (await storage.get<StoredHandle>('handles', id))?.handle
     if (!handle) return undefined
+    if (ask) return openAway({ id, handle })
     const leave = (await handle.queryPermission?.({ mode: 'readwrite' })) ?? 'granted'
     // moved or deleted since, or on a platform that never reads a document back
     return leave === 'granted' ? readHandle(handle, id).catch(() => undefined) : undefined
+  }
+
+  /** The user opens a file kept on disk only: its copy is stored again. */
+  async function openAway(stored: StoredHandle): Promise<OfficeFile> {
+    const { id, handle } = stored
+    const mode = { mode: 'read' } as const
+    if (
+      handle.queryPermission &&
+      (await handle.queryPermission(mode)) !== 'granted' &&
+      (await handle.requestPermission?.(mode)) !== 'granted'
+    )
+      throw new DOMException('Reading the file was not allowed.', 'NotAllowedError')
+    let file: OfficeFile
+    try {
+      file = await readHandle(handle, id)
+    } catch (error) {
+      // the entry of a file that is gone goes with it
+      if (!(await onDisk(id))) await storage.write(forgetMutations(id))
+      throw error
+    }
+    await keepOpened([{ file, handle: stored }])
+    handles.set(id, handle)
+    return copyOfficeFile(file)
+  }
+
+  /**
+   * Whether a file can be opened by its handle once its copy is gone. Nothing is asked here, so
+   * one that needs permission first counts unseen.
+   */
+  async function onDisk(id: string): Promise<boolean> {
+    const handle = (await storage.get<StoredHandle>('handles', id))?.handle
+    if (!handle || (!isDirectoryHandle(handle) && handle.writeOnly)) return false
+    const leave = (await handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
+    if (leave !== 'granted') return leave === 'prompt'
+    try {
+      if (isDirectoryHandle(handle))
+        return !(await handle.values()[Symbol.asyncIterator]().next()).done
+      // the desktop app's `getFile` reads the whole file; `ranges` only looks
+      return handle.ranges ? !!(await handle.ranges()) : !!(await handle.getFile())
+    } catch {
+      return false
+    }
   }
 
   /** Desktop handles hold the path their native picker or launch file gave. */
@@ -726,9 +769,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         return pending
       },
       export: (file) => visible('Export file', () => exportFile(copyOfficeFile(file))),
-      get: (id) => visible('Read file', () => storedFile(id)),
+      get: (id, { ask } = {}) => visible('Read file', () => storedFile(id, ask)),
       recent: (soFar) => visible('Read recent files', () => recents.list(soFar)),
       notKept: (id) => unkept.get(id),
+      limitCopies: (bytes, inUse) =>
+        visible('Keep a copy', () => recents.limit(bytes, inUse, onDisk)),
       forget: (ids) =>
         visible('Clear recent files', () =>
           storage.write(

@@ -151,7 +151,7 @@ export function keepWhenStored<S extends PlatformStorage>(storage: S, ask: () =>
   const update = storage.update.bind(storage)
   storage.update = async (read, keysOf, plan) => {
     let planned: StorageMutation[] = []
-    await update(read, keysOf, (value, keys) => (planned = plan(value as never, keys)))
+    await update(read, keysOf, (value, ...keys) => (planned = plan(value as never, ...keys)))
     after(planned)
   }
   return storage

@@ -41,11 +41,12 @@ function memoryStorage(): PlatformStorage {
     },
     async update<T>(
       read: { store: StoreName; key: string },
-      keysOf: StoreName,
-      plan: (value: T | undefined, keys: string[]) => StorageMutation[],
+      keysOf: StoreName[],
+      plan: (value: T | undefined, ...keys: string[][]) => StorageMutation[],
     ) {
       const value = await storage.get<T>(read.store, read.key);
-      await storage.write(plan(value, await storage.keys(keysOf)));
+      const keys = await Promise.all(keysOf.map((store) => storage.keys(store)));
+      await storage.write(plan(value, ...keys));
     },
   };
   return storage;

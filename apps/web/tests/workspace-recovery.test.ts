@@ -59,10 +59,11 @@ class MemoryStorage implements PlatformStorage {
   }
   async update<T>(
     read: { store: StoreName; key: string },
-    keysOf: StoreName,
-    plan: (value: T | undefined, keys: string[]) => StorageMutation[],
+    keysOf: StoreName[],
+    plan: (value: T | undefined, ...keys: string[][]) => StorageMutation[],
   ) {
-    await this.write(plan(await this.get<T>(read.store, read.key), await this.keys(keysOf)))
+    const value = await this.get<T>(read.store, read.key)
+    await this.write(plan(value, ...(await Promise.all(keysOf.map((store) => this.keys(store))))))
   }
   async write(mutations: StorageMutation[]) {
     for (const mutation of mutations) {
@@ -888,7 +889,10 @@ it('Clear history keeps the files open tabs show', async () => {
   // a file the tab only started from (Sheets' .xlsb, opened as a new copy) reopens from it too
   workspace.createTab('docs', (await platform.files.get('report'))!).seedFromFile()
   await workspace.refreshRecent()
-  expect(workspace.recent.files.map((file) => file.id).sort()).toEqual(['other', 'report'])
+  // a file stored by an older app joins the list in the background
+  await vi.waitFor(() =>
+    expect(workspace.recent.files.map((file) => file.id).sort()).toEqual(['other', 'report']),
+  )
   // declining keeps everything
   confirmAnswer = false
   await workspace.clearRecent()
@@ -907,6 +911,7 @@ it('Clear history keeps starred files', async () => {
     { store: 'files', key: 'third', value: { id: 'third', file: third, accessedAt: 3 } },
   ])
   await workspace.refreshRecent()
+  await vi.waitFor(() => expect(workspace.recent.files).toHaveLength(3))
   await workspace.toggleStar(workspace.recent.files.find((file) => file.id === 'other')!)
   expect(workspace.recent.starred).toEqual(['other'])
   confirmAnswer = true

@@ -38,8 +38,8 @@ class CountingStorage extends IndexedDbStorage {
   }
   override update<T>(
     read: { store: StoreName; key: string },
-    keysOf: StoreName,
-    plan: (value: T | undefined, keys: string[]) => StorageMutation[],
+    keysOf: StoreName[],
+    plan: (value: T | undefined, ...keys: string[][]) => StorageMutation[],
   ) {
     if (this.whole.length >= this.closesAfter) throw new Error('closed')
     this.whole.push(read.key)

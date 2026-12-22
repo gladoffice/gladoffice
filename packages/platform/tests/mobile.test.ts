@@ -142,7 +142,7 @@ describe('persistent storage', () => {
     // the first stored setting, recent file or recovery copy asks, once
     await storage.write([{ store: 'settings', key: 'a', value: { value: 1 } }])
     await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(1))
-    await storage.update({ store: 'files', key: 'f' }, 'files', () => [
+    await storage.update({ store: 'files', key: 'f' }, ['files'], () => [
       { store: 'files', key: 'f', value: 1 },
     ])
     await storage.write([{ store: 'autosaves', key: 'b', value: 2 }])

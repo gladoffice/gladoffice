@@ -55,7 +55,7 @@ export function recentFiles(storage: PlatformStorage) {
   async function describe(id: string): Promise<void> {
     let record: RecentFile | undefined
     try {
-      await storage.update<StoredFile>({ store: 'files', key: id }, 'settings', (stored) => {
+      await storage.update<StoredFile>({ store: 'files', key: id }, ['settings'], (stored) => {
         record = stored && recordOf(stored)
         return stored ? [recordMutation(stored)] : []
       })
@@ -78,11 +78,20 @@ export function recentFiles(storage: PlatformStorage) {
     const files: RecentFile[] = []
     let next: string | undefined
     for (const id of ids) {
-      const file = records.get(id) ?? unwritten.get(id)
+      const record = records.get(id)
+      // an older app has stored a file that was away: its record is out of date
+      const file = record?.away ? undefined : (record ?? unwritten.get(id))
       if (file) files.push(file)
       else if (!empty.has(id) && !failed.has(id)) next ??= id
       records.delete(id)
     }
+    const away = [...records.values()].filter((record) => record.away)
+    const handles = new Set(away.length ? await storage.keys('handles') : [])
+    for (const record of away)
+      if (handles.has(record.id)) {
+        files.push(record)
+        records.delete(record.id)
+      }
     // an older app removes a file without its record; the record of a file stored since the
     // keys were read is written again by the next listing
     if (records.size) await storage.write([...records.keys()].map(dropRecord)).catch(() => {})
@@ -108,6 +117,39 @@ export function recentFiles(storage: PlatformStorage) {
         building ??= { id: next, done: describe(next).finally(() => (building = undefined)) }
         const { id, done } = building
         await done.catch((error: unknown) => failed.set(id, error))
+      }
+    },
+    /**
+     * Drop the oldest copies until `bytes` hold the rest, except those `inUse`, those with a
+     * recovery copy and those whose file `onDisk` does not vouch for. Each goes in a
+     * transaction that checks it once more, as another window may be using it by now.
+     */
+    async limit(
+      bytes: number,
+      inUse: ReadonlySet<string>,
+      onDisk: (id: string) => Promise<boolean>,
+    ): Promise<void> {
+      const copies = (await known(new Map())).files.filter((file) => !file.away)
+      let total = copies.reduce((sum, { size }) => sum + size, 0)
+      for (const { id, size, accessedAt } of copies.reverse()) {
+        if (total <= bytes) return
+        if (inUse.has(id) || !(await onDisk(id))) continue
+        let gone = false
+        await storage.update<RecentFile>(
+          { store: 'settings', key: PREFIX + id },
+          ['files', 'handles', 'autosaves'],
+          (record, files, handles, autosaves) => {
+            gone = !files!.includes(id)
+            if (gone || record?.accessedAt !== accessedAt) return []
+            if (!handles!.includes(id) || autosaves!.includes(id)) return []
+            gone = true
+            return [
+              { store: 'files', key: id, delete: true },
+              { store: 'settings', key: PREFIX + id, value: { ...record, away: true } },
+            ]
+          },
+        )
+        if (gone) total -= size
       }
     },
     /** A file just read in full: its record is written again when it says something else. */

@@ -2241,6 +2241,28 @@ piece in place and opens it in the Music editor`.
       restart reads it from disk. A save follows the same rule (Notices, A save while browser
       storage is full; one function, `replaceCopy`).
       Importing a backup stops with the message instead.
+    - **A limit on the kept copies** (decision 2026-12-22): about 1 GB in all (`COPY_LIMIT`),
+      counted from the records' sizes, never from the browser's storage estimate, which may
+      say anything. When a new copy takes the total over it, copies go, the least recently
+      opened or saved first, until the rest fits. Never one
+      - of a starred file;
+      - open in a tab of any window: each tab, a viewer's too, holds a shared Web Lock
+        `gladoffice-open:<id>`; the last session's tabs count too, as they may still be coming
+        back. Without Web Locks nothing goes;
+      - with a recovery copy (checked in the transaction that drops the copy);
+      - that may be the only copy: no handle (a file opened or downloaded in Firefox or Safari;
+        a browser never says that a download arrived), a handle that is refused or never reads
+        back, or a file that can be looked at without asking and is gone.
+
+      If only such copies are left, the total stays over the limit. A copy saved or opened
+      again in another window meanwhile stays.
+      The file stays in Recent files (its record says `away`), under its star if it gets one,
+      and opens from disk through its handle, asking for permission if the browser wants it;
+      then its copy is kept again. If the file is gone from disk, the error shows and the entry
+      goes. An older app's tab does not list such a file. A backup holds it only when it may be
+      read without asking. Nothing in the UI tells of the limit.
+      Tests: `packages/platform/tests/copy-limit.test.ts`, `apps/web/tests/copy-limit.test.ts`.
+
     - **A file removed meanwhile** in another window opens nothing; the list is refreshed.
     - Tests: `packages/platform/tests/recent-files.test.ts`, `apps/web/tests/recent-open.test.ts`;
       acceptance (`e2e/web/recent-files.spec.ts`): `files an older app stored are listed, keep
@@ -3402,7 +3424,9 @@ state (Recovery, above).
   (`shell.session`, `fileId`) and its recovery copy are kept under. A file picked again from
   disk keeps that id (`isSameEntry` against the stored handles), so two windows that open the
   same file, or restore the same session, ask for the same lock. A new document holds one too
-  once its first recovery copy gives it an id. Viewers take none: they never write their file.
+  once its first recovery copy gives it an id. Viewers take none: they never write their file
+  (the shared `gladoffice-open:<id>` lock they do take keeps their stored copy; Recent files, A
+  limit on the kept copies).
   The lock goes with the tab (closed, reopened elsewhere or the page unloaded), and follows the
   tab's file when a save gives it another id. A tab reopened in its own place (another editor,
   a cross-format Save As) keeps the lock its window already holds. Within one window a file is

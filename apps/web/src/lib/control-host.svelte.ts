@@ -169,7 +169,7 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
       return named(createTab(category.kind, undefined, undefined, activate, undefined, blank))
     },
     async open(recentId, show, editor) {
-      const file = await platform.files.get(recentId)
+      const file = await platform.files.get(recentId, { ask: true })
       if (!file) return undefined
       const kind = openWith(file.name, editor)
       // the file's tab is reused whatever the kind; switching it reopens the tab, which the

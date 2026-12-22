@@ -72,7 +72,7 @@ it('a recent file is read when it is opened, once for a double click', async () 
   expect(f.files.get).not.toHaveBeenCalled()
   const [first] = shell.recent.files
   await Promise.all([shell.openRecent(first!), shell.openRecent(first!)])
-  expect(f.files.get.mock.calls).toEqual([['a']])
+  expect(f.files.get.mock.calls).toEqual([['a', { ask: true }]])
   expect(titles()).toEqual(['a.docx'])
 })
 

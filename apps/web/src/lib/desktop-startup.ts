@@ -9,6 +9,7 @@
 import { appCommand, onQuickBarOpenRecent, platform } from '@gladoffice/platform'
 import { t } from '../i18n/runtime.svelte'
 import { askFirstRunIfUnanswered, followUpdates, runUpdateCommand } from './desktop-updates'
+import { messageForError } from './error-message'
 import { notify } from './notices.svelte'
 import type { updatePrompts } from './update-prompts.svelte'
 import { openFile } from './workspace/open'
@@ -18,9 +19,12 @@ export function startDesktop(prompts: typeof updatePrompts): void {
   // the one it picked before this page listened, then each later one; listen before asking
   const openPicked = (id: string | null) =>
     id &&
-    void platform.files.get(id).then((file) => {
-      if (file) void openFile(file)
-    })
+    void platform.files.get(id, { ask: true }).then(
+      (file) => {
+        if (file) void openFile(file)
+      },
+      (error: unknown) => notify(() => t('openFailed', { error: messageForError(error) }), error),
+    )
   onQuickBarOpenRecent(openPicked)
   void appCommand<string | null>('quickbar_recent').then(openPicked, () => undefined)
   // the default Region follows the system's regional format (shell.md, Settings › Region)

@@ -31,11 +31,11 @@ function memoryStorage() {
     },
     async update<T>(
       read: { store: StoreName; key: string },
-      keysOf: StoreName,
-      plan: (value: T | undefined, keys: string[]) => StorageMutation[],
+      keysOf: StoreName[],
+      plan: (value: T | undefined, ...keys: string[][]) => StorageMutation[],
     ) {
       const value = structuredClone(store(read.store).get(read.key)) as T | undefined
-      apply(plan(value, [...store(keysOf).keys()]))
+      apply(plan(value, ...keysOf.map((name) => [...store(name).keys()])))
     },
   }
   return { storage, store }

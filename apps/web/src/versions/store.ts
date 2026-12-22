@@ -60,7 +60,7 @@ export function createVersionStore({
       added?: { entry: VersionEntry; bytes: Uint8Array }[]
     },
   ) =>
-    storage.update<StoredIndex>({ store: 'settings', key: INDEX }, 'files', (stored, keys) => {
+    storage.update<StoredIndex>({ store: 'settings', key: INDEX }, ['files'], (stored, keys) => {
       const index = entriesOf(stored)
       // a newer version's index is never written over
       if (!index) return []
