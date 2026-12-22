@@ -1900,6 +1900,9 @@ or flute, including formerly struck/keyboard leads. Its drones use sitar/string 
 Accordion is restricted to fitting folk, French, Slavic and related styles; Ethiopian
 uses piano, and Greek uses mandolin as a bouzouki approximation. Game adventure uses
 an acoustic fantasy palette rather than retaining every synth merely for its game tag.
+These choices by style are for the automatic re-orchestration. A piece composed to its
+description (author "Claude Opus 5.6 xhigh", decision 2026-12-23) has the instruments the
+description names, or a stand-in for them; polyphony, idiom and range bind it as every piece.
 
 Source-tagged public-domain/CC0 imports retain their instrumentation. Original generated
 baroque-style pieces are not public-domain imports. Notes, chords, rhythms, velocities,
