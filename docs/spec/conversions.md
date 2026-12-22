@@ -451,8 +451,22 @@ its JSON`.
   still holds what the open made of it (the same text shown, or the same number or
   boolean, compared cell by cell at the same row and column); an edited or emptied cell is
   written from the sheet. A number typed
-  over a string `"42"` as 42 again keeps the string. Integers above 2^53 are rounded by
-  the open already. Other JSON (an empty list, a list of plain values, an object
+  over a string `"42"` as 42 again keeps the string. Where rows or columns were deleted,
+  inserted or sorted, a cell takes the source value its own column (known by its heading) had
+  for what it holds: `"zip": "12345"` stays a string wherever its row goes, and a value typed
+  like one the column already had is written as that one was. An empty cell that moved is
+  `null` or `""` only when every empty cell of its column was.
+  **Save never drops what the table does not show.** Only a list of records that comes back
+  whole is saved in place (`jsonSavesWhole`, checked in the engine worker as the file opens).
+  For any other file the first Save is a Save As (`onSaveAsFirst`; shell.md, A file that must
+  not be saved over): records inside an object, a list of lists, a number with more digits than
+  a double holds, a key given twice in one record, a heading a cell shows otherwise (blank, a
+  line break, a number written another way), blank records at the end, more rows or columns
+  than a sheet has, a column with two values that a cell holds alike (`"1.1"` and `"1.10"`,
+  `1` and `"1"`: a moved row could not tell which it had). An outside agent's `document_save` of such a tab, whose bytes would go over
+  the file, is refused and names `document_save_as` with `json`. A tab restored from its
+  recovery copy, a workbook that no longer holds the JSON's own values, always saves elsewhere
+  first (shell.md, Restore). Other JSON (an empty list, a list of plain values, an object
   with no or several lists) fails to open with "This JSON is not a table" (the tab's
   failure panel); Code & Text still opens it. `@gladoffice/sheets-core/json-table`
   (own code) holds both directions and loads only when a `.json` file opens in Sheets
@@ -490,6 +504,12 @@ Acceptance (`packages/sheets-core/tests/json-table.test.ts`, `apps/sheets/tests/
 - `the active sheet saves as an array of typed objects`
 - `a date or time cell saves as ISO text`
 - `a JSON cell nobody edited saves its original value`
+- `a JSON row or column that moved keeps the values nobody edited`
+- `only a list of records that comes back whole is saved in place`; in
+  `apps/sheets/tests/web-bridge.test.ts`: `a JSON file with more in it than its table is never
+saved over unasked`; in `apps/web/tests/workspace-recovery.test.ts`: `a JSON file restored from
+a workbook copy is never saved over unasked`
+- `a JSON text with a carriage return nobody edited keeps it`
 - `the workbook exports one standalone HTML table per sheet`
 - `the HTML export carries no script and no external address`
 - `packages/cli/tests/conversion-matrix.test.ts › xlsx→html` (the visible sheets as
@@ -1361,14 +1381,17 @@ next program, so the CLI writes each cell's value, not its picture: a number pla
 `2027-01-31T09:30:00`, by the cell's format: a date format with no time part gives the date
 alone), a time as `hh:mm:ss`, an elapsed time (`[h]:mm`, `[mm]:ss`, `[ss]`) as a duration
 `36:00:00` that keeps its whole days, a computed number with the grid's 15 significant digits
-(`0.3`, not `0.30000000000000004`), TRUE and FALSE, an error as its text, and text as it is. `--formatted` writes the text
+(`0.3`, not `0.30000000000000004`), a whole number in full, as the workbook stores it
+(`4111111111111111`, an id from a database export; the grid shows it with 15 digits),
+TRUE and FALSE, an error as its text, and text as it is. `--formatted` writes the text
 the grid shows instead, the app's Save As CSV byte for byte (spreadsheet.md, Formats and
 output). Only one sheet goes into a file, as in Excel and the app: the active sheet, or
 `--sheet`; a workbook with more sheets gives the warning `other_sheets_not_exported`, naming
 them, with the command for each (`--sheet <name>`), never a silent drop. The MCP `convert`
 tool takes `sheet` and `formatted` the same way. Tests (`packages/cli/tests/xlsx-csv-values.test.ts`):
 `convert xlsx→csv writes raw numbers and ISO dates, and --formatted the shown text`,
-`convert xlsx→csv names the sheets it left out`.
+`convert xlsx→csv names the sheets it left out`; `packages/sheets-core/tests/display-text.test.ts`:
+`writes a whole number of 16 digits in full, never rounded to 15`.
 
 `gladoffice create --type xlsx --from data.csv` starts from the same workbook and then
 writes only what the command adds on top of a plain open, as cell edits: an ISO date or

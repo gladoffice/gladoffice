@@ -314,7 +314,9 @@ describe('browser storage is full', () => {
     expect(changed!.id).toBe(first!.id)
     expect(text(changed)).toBe('changed on disk')
     expect(platform.files.notKept!(changed!.id)).toBeDefined()
-    expect(await platform.files.get(first!.id)).toBeUndefined()
+    expect(await platform.files.recent()).toEqual([])
+    // read from disk now, as after a restart
+    expect(text(await platform.files.get(first!.id))).toBe('changed on disk')
     // its unsaved work and its handle stay
     expect(text(await platform.autosave.get(first!.id))).toBe('edit')
     expect(await storage.get('handles', first!.id)).toBeDefined()

@@ -391,9 +391,13 @@ second value of a mapped field. Such tags refuse an encode in place, as unreadab
 becomes Save As; an Info edit is refused); into another file, or a file with another kind of
 tags, every tag not carried is named in `infoDropped`. An encoder's name (`TSSE`, `ENCODER`,
 `ISFT`) and the ID3 length (`TLEN`), which an edit makes wrong, are left out without a word.
+**Authors nobody edited are written as their tags had them**: the Info gives each name one role
+(Lennon, composer and artist, is a composer), so while the authors are still the source's, the
+artist, composer and lyricist tags take the names each held, not the Info's.
 Acceptance (`packages/audio-core/tests/tags-file.test.ts`): `an encode carries the tags the
 reader does not map byte for byte: cover art, TRCK, GENRE and REPLAYGAIN`, `tags that cannot be
-carried refuse an encode in place and are named in another file`.
+carried refuse an encode in place and are named in another file`, `an encode whose authors
+nobody edited writes the artist, composer and lyricist tags as read`.
 The kind written is the output's name as
 given (`--out`, `--folder`, `--format`); the document's kind is its input's, sniffed. **Into the source
 only its own kind** (the source by file identity, or any path inside a folder project): a

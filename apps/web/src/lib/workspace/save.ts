@@ -146,6 +146,17 @@ export function fontEmbeddingAnswer(tab: Tab, requestId: string, state: unknown)
   if (request?.tabId === tab.id) request.done(fontEmbedStateFrom(state))
 }
 
+const isNamed = (file: OfficeFile, ext: string) => file.name.toLowerCase().endsWith(ext)
+
+/**
+ * Whether the recovery copy lacks what the tab's own file holds, so a plain Save would write
+ * less over it: a sound's WAV without the tags its MP3, FLAC or Opus has, or the workbook of a
+ * JSON file, whose own values it no longer knows (docs/spec/shell.md, Restore).
+ */
+const lacksOwn = (own: OfficeFile, copy: OfficeFile): boolean =>
+  (isNamed(copy, '.wav') && !isNamed(own, '.wav') && !copy.keepsTags) ||
+  (isNamed(own, '.json') && !isNamed(copy, '.json'))
+
 /**
  * The tab shows its recovery copy: that copy is its last one, so it is captured again only
  * after an edit (docs/spec/quality.md, Recovery copies).
@@ -153,7 +164,7 @@ export function fontEmbeddingAnswer(tab: Tab, requestId: string, state: unknown)
 export function restoredFrom(tab: Tab, recovery: OfficeFile): void {
   tab.recoveryFile = recovery
   tab.copiedRev = tab.editRev
-  if (recovery.saveAsFirst) tab.saveAsFirst = true
+  if (recovery.saveAsFirst || (tab.file && lacksOwn(tab.file, recovery))) tab.saveAsFirst = true
 }
 
 /** @public tests reach it through `typeof import()` */

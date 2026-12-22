@@ -212,7 +212,13 @@ export function writeSoundInfo(
   // a new encode given no Info holds none (its encoder writes no tags)
   if (!Object.keys(kept).length && !blocks.length && !items.length)
     return { bytes, dropped, held: {} }
-  return { bytes: withTags(bytes, kept, { blocks, items }), dropped, held: kept }
+  // authors nobody edited keep every role the source's tags give a name (Lennon in both the
+  // artist and the composer tag), which the Info cannot say
+  const asRead =
+    read?.meta && groupValue(kept, ['authors']) === groupValue(read.meta, ['authors'])
+      ? { ...kept, authors: read.credits }
+      : kept
+  return { bytes: withTags(bytes, asRead, { blocks, items }), dropped, held: kept }
 }
 
 /**

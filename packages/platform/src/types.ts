@@ -59,6 +59,12 @@ export interface OfficeFile {
    * never saves over its own file unasked (docs/spec/docs-source-roundtrip.md).
    */
   saveAsFirst?: true
+  /**
+   * A sound's recovery copy, a WAV, that holds what its own MP3, FLAC or Opus file has beside
+   * the sound, so a tab restored from it saves in place (docs/spec/audio.md, Recovery); a WAV
+   * copy without it (an older version's) never does so unasked.
+   */
+  keepsTags?: true
 }
 
 /** What a linked tab writes back to (docs/spec/shell.md, Linked tabs). */
