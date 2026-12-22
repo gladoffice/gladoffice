@@ -317,11 +317,13 @@ test('macOS never holds up a release: its jobs run in a run of their own, which 
   const macos = workflow('release-macos.yml')
   assert.match(macos, /^on:\s+workflow_dispatch:/m)
   assert.match(macos, /level: macos-\$\{\{ inputs\.level \}\}$/m)
-  // a job without a Mac is cancelled, not failed: the issue is written for it too
+  // a job without a Mac hides even a red one from failure(): the issue's job always runs there
+  // and reads the jobs
   assert.match(
     job(text, 'notify'),
-    /failure\(\) \|\| \(startsWith\(inputs\.level, 'macos-'\) && contains\(needs\.\*\.result, 'cancelled'\)\)/,
+    /failure\(\) \|\| \(!cancelled\(\) && startsWith\(inputs\.level, 'macos-'\)\)/,
   )
+  assert.match(job(text, 'notify'), /if \[ -z "\$jobs" \]; then echo "Every job passed"; exit 0; fi/)
 })
 
 test('the suite never asks GitHub for more than three macOS runners at once', () => {
