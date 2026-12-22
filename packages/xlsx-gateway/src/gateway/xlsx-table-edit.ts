@@ -121,7 +121,7 @@ function appended(tableXml: string, edit: TableEdit): string {
     throw new TableEditError(`Table "${edit.name}" has no column list.`)
   return xml
     .replace(/<tableColumns\b[^>]*>/, (open) => `${open}${before}`)
-    .replace('</tableColumns>', `${after}</tableColumns>`)
+    .replace('</tableColumns>', () => `${after}</tableColumns>`)
     .replace(
       /(<filterColumn\b[^>]*?\bcolId=")(\d+)(")/g,
       (_m, prefix: string, colId: string, suffix: string) =>

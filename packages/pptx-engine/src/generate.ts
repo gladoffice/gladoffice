@@ -437,7 +437,7 @@ function patchRunProps(runXml: string, run: TextRun): string {
         : ''
     const inner = color + font + hlinkXml(run) // schema order: fill before the font slots, hlinkClick after
     const rpr = inner ? `<a:rPr${attrs}>${inner}</a:rPr>` : `<a:rPr${attrs}/>`
-    runXml = runXml.replace(/(<a:r(?:\s[^>]*)?>)/, `$1${rpr}`)
+    runXml = runXml.replace(/<a:r(?:\s[^>]*)?>/, (open) => open + rpr)
   }
   return runXml
 }

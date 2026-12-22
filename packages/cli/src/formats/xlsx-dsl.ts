@@ -456,7 +456,7 @@ export async function runWorkbookDsl(
           label += `${label.endsWith(': ') ? '' : ', '}data labels ${typed.dataLabels}`
         }
         const sheetId = 'sheetId' in typed ? typed.sheetId : undefined
-        labels.push(sheetId ? label.replaceAll(sheetId, idByName_(live, sheetId)) : label)
+        labels.push(sheetId ? label.replaceAll(sheetId, () => idByName_(live, sheetId)) : label)
         continue
       }
       const chart = workbookOperationSchema.safeParse(engineOp)

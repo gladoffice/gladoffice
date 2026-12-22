@@ -3857,7 +3857,7 @@ export function mergeTableCells(
   const toCovered = (tcXml: string, mark: 'hMerge' | 'vMerge') =>
     setTcAttrXml(clearTcText(tcXml), mark, 1)
   const appendToAnchor = (parasXml: string) => {
-    if (parasXml) anchorXml = anchorXml.replace(/<\/a:txBody>/, `${parasXml}</a:txBody>`)
+    if (parasXml) anchorXml = anchorXml.replace(/<\/a:txBody>/, () => `${parasXml}</a:txBody>`)
   }
 
   if (op.kind === 'merge-right') {

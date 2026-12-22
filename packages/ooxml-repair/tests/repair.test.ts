@@ -76,6 +76,13 @@ describe('repairDocx', () => {
     )
   })
 
+  it("copies a drawing's name with replacement patterns to its picture as text", () => {
+    const pic = `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="100" cy="200"/><wp:docPr id="1" name="Cost $&apos;A$'B"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId5"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`
+    expect(text(repairDocx(docx(pic)), 'word/document.xml')).toContain(
+      `<pic:cNvPr id="1" name="Cost $&apos;A$'B"/>`,
+    )
+  })
+
   it('renumbers duplicate drawing ids across the document parts', () => {
     const d = (id: number) =>
       `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="1" cy="1"/><wp:docPr id="${id}" name="P"/><a:graphic/></wp:inline></w:drawing></w:r></w:p>`

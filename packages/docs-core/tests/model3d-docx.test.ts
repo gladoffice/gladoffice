@@ -413,12 +413,14 @@ describe('3D pictures in docx', () => {
         },
       ],
       extLst:
-        '<a:ext uri="{E9DE012E-A134-456F-84FE-255F9AAD75C6}"><a3danim:posterFrame xmlns:a3danim="http://schemas.microsoft.com/office/drawing/2018/animation/model3d" animId="0"/></a:ext>',
+        '<a:ext uri="{E9DE012E-A134-456F-84FE-255F9AAD75C6}"><a3danim:posterFrame xmlns:a3danim="http://schemas.microsoft.com/office/drawing/2018/animation/model3d" animId="0"/></a:ext>' +
+        // text String.replace would expand
+        `<a:ext uri="{11111111-2222-3333-4444-555555555555}"><x:y xmlns:x="urn:x" name="$'$$"/></a:ext>`,
     }
     const modelEl = /<am3d:model3d\b[\s\S]*?<\/am3d:model3d>/.exec(alt)![0]
     const glbRId = /r:embed="([^"]*)"/.exec(modelEl)![1]!
     const rasterRId = /<am3d:blip r:embed="([^"]*)"/.exec(modelEl)![1]!
-    files[DOC] = strToU8(doc.replace(modelEl, model3dXml(word, glbRId, rasterRId)))
+    files[DOC] = strToU8(doc.replace(modelEl, () => model3dXml(word, glbRId, rasterRId)))
 
     const re = await open(zipSync(files))
     expect(re.pictures.filter((p) => p.attrs.model3d)).toHaveLength(1)

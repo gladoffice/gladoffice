@@ -25,6 +25,16 @@ describe('applyPageSetupState', () => {
     )
   })
 
+  it('writes the tab colour and fit to page inside a self-closing sheetPr', () => {
+    const xml = '<worksheet><sheetPr codeName="Sheet1"/><sheetData/></worksheet>'
+    expect(applyPageSetupState(xml, { sheetName: 'S', tabColor: '#ff0000' })).toBe(
+      '<worksheet><sheetPr codeName="Sheet1"><tabColor rgb="FFFF0000"/></sheetPr><sheetData/></worksheet>',
+    )
+    expect(applyPageSetupState(xml, { sheetName: 'S', fitToPage: true })).toContain(
+      '<worksheet><sheetPr codeName="Sheet1"><pageSetUpPr fitToPage="1"/></sheetPr><sheetData/>',
+    )
+  })
+
   it('merges attributes into an existing pageSetup, keeping the rest', () => {
     const xml =
       '<worksheet><sheetData/>' +

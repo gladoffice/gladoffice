@@ -143,7 +143,7 @@ function setFitToPage(xml: string, enabled: boolean): string {
     return xml.replace(pageSetUpPr[0], updated)
   }
   if (!enabled) return xml
-  const sheetPr = /<sheetPr\b[^>]*(\/?)>/.exec(xml)
+  const sheetPr = /<sheetPr\b[^>]*?(\/?)>/.exec(xml)
   if (sheetPr) {
     if (sheetPr[1] === '/') {
       const expanded = `${sheetPr[0].slice(0, -2)}><pageSetUpPr fitToPage="1"/></sheetPr>`
@@ -165,7 +165,7 @@ function setTabColor(xml: string, color: string | null): string {
   const existing = /<tabColor\b[^>]*\/>|<tabColor\b[^>]*>[\s\S]*?<\/tabColor>/.exec(xml)
   if (existing) return xml.replace(existing[0], element)
   if (color === null) return xml
-  const sheetPr = /<sheetPr\b[^>]*(\/?)>/.exec(xml)
+  const sheetPr = /<sheetPr\b[^>]*?(\/?)>/.exec(xml)
   if (sheetPr) {
     if (sheetPr[1] === '/')
       return xml.replace(sheetPr[0], `${sheetPr[0].slice(0, -2)}>${element}</sheetPr>`)

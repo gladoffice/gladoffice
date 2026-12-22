@@ -71,6 +71,18 @@ describe('table edits', () => {
     ).rejects.toThrow(TableEditError)
   })
 
+  it('keeps replacement patterns in a new column name as text', async () => {
+    const entries = workbook()
+    await applyTableEdits(
+      fakePackage(entries),
+      [{ worksheetPath: SHEET, name: 'Sales', appendColumns: ["Revenue $'000", 'A$&B'] }],
+      new Set(),
+    )
+    expect(entries.get(TABLE)).toContain(
+      `<tableColumn id="3" name="Revenue $'000"/><tableColumn id="4" name="A$&amp;B"/></tableColumns></table>`,
+    )
+  })
+
   it('grows a table over columns and rows inserted before it', async () => {
     const entries = workbook()
     entries.set(

@@ -14,6 +14,7 @@ import {
   FORMULA_REFERENCE_PATTERN,
   qualifierMatches,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'
+import { readXmlTags } from '@gladoffice/platform/xml-tag'
 import { isNumericCell } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { excerpt, PLACEHOLDER, textWidthPx, type IssueDraft } from '../check'
 
@@ -28,6 +29,7 @@ export const SHEET_CHECKS = [
   'mixed_types',
   'text_numbers',
   'rules_present',
+  'broken_xml',
 ] as const
 
 /** mixed_types: a numeric column has this many cells at least, its stray text this share of them */
@@ -131,8 +133,18 @@ export async function checkWorkbook(
     checkRulesFormulas(sheet, names, issues)
   }
   checkDefinedNames(workbook, names, issues)
-  for (const path of (await entries.paths()).filter((f) => /^xl\/charts\/chart\d*\.xml$/.test(f))) {
-    checkChart(path, await text(path), sheets, issues)
+  // the small parts only: a worksheet can be very large
+  for (const path of await entries.paths()) {
+    if (!/^xl\/(?:tables|drawings|charts)\/[^/]+\.xml$/.test(path)) continue
+    const xml = await text(path)
+    if (!readXmlTags(xml))
+      issues.push({
+        code: 'broken_xml',
+        level: 'error',
+        path,
+        message: `${path} is not well-formed XML; Excel will offer to repair the workbook`,
+      })
+    else if (/\/chart\d*\.xml$/.test(path)) checkChart(path, xml, sheets, issues)
   }
   return { issues, sheets: names }
 }

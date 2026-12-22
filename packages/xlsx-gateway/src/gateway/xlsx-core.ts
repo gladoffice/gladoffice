@@ -2472,7 +2472,7 @@ function patchCell(worksheetXml: string, address: string, cell: CellState): stri
   const cellPattern = new RegExp(`<c\\b[^>]*?\\br="${address}"[^>]*?(?:/>|>[\\s\\S]*?</c>)`)
   const replacement = serializeCell(address, cell)
   if (cellPattern.test(worksheetXml)) {
-    return worksheetXml.replace(cellPattern, replacement)
+    return worksheetXml.replace(cellPattern, () => replacement)
   }
   if (replacement === '') return worksheetXml
 

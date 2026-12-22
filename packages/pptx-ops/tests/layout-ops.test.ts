@@ -56,6 +56,15 @@ describe('layout ops on a pptx', () => {
     ).toHaveLength(1)
   })
 
+  it('keeps replacement patterns in a layout name as text', async () => {
+    const opened = await openPptx(await createBlankPptx())
+    const name = "Cost $'000 $2"
+    expect(runTxn(opened, { ops: [{ op: 'renameLayout', layout: 0, name }] }).applied).toBe(true)
+    const reopened = await openPptx(await savePptx(opened))
+    expect(names(reopened)[0]![1]).toBe(name)
+    expect(reopened.archive.readText(names(reopened)[0]![0])!.match(/<p:cSld\b/g)).toHaveLength(1)
+  })
+
   it('renameLayout then a target.part edit of that layout in one batch keeps both', async () => {
     const opened = await openPptx(await createBlankPptx())
     const path = 'ppt/slideLayouts/slideLayout1.xml'

@@ -178,7 +178,7 @@ export function setSeriesAxis(
   let xml = chartXml
   const homeSeries = seriesOf(home.xml)
   const last = homeSeries.at(-1)
-  const homeXml = last ? home.xml.replace(last.xml, last.xml + ser) : home.xml
+  const homeXml = last ? home.xml.replace(last.xml, (own) => own + ser) : home.xml
   // replace the later group first so the earlier offsets stay valid
   const emptied = seriesOf(without).length === 0
   if (group.start > home.start) {
