@@ -22,7 +22,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 /** An xlsx whose A1 is in Pacifico and B1 in a font that exists nowhere. */
-async function fontWorkbook(): Promise<Buffer> {
+async function fontWorkbook(b1 = 'Elsewhere'): Promise<Buffer> {
   const zip = new JSZip()
   zip.file(
     '[Content_Types].xml',
@@ -75,7 +75,7 @@ async function fontWorkbook(): Promise<Buffer> {
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <cols><col min="1" max="1" width="24" customWidth="1"/></cols>
-<sheetData><row r="1"><c r="A1" s="1" t="inlineStr"><is><t>GladOffice</t></is></c><c r="B1" s="2" t="inlineStr"><is><t>Elsewhere</t></is></c></row></sheetData>
+<sheetData><row r="1"><c r="A1" s="1" t="inlineStr"><is><t>GladOffice</t></is></c><c r="B1" s="2" t="inlineStr"><is><t>${b1}</t></is></c></row></sheetData>
 </worksheet>`,
   )
   return zip.generateAsync({ type: 'nodebuffer' })
@@ -115,7 +115,52 @@ test('opening a workbook loads the GladOffice fonts its cells name', async ({ pa
     (base): base is string => !!base,
   )
   for (const source of sources)
-    expect(own.some((base) => source.startsWith(base)), source).toBe(true)
+    expect(
+      own.some((base) => source.startsWith(base)),
+      source,
+    ).toBe(true)
+})
+
+test.describe('a slow font', () => {
+  // a request the service worker makes would pass the route by
+  test.use({ serviceWorkers: 'block' })
+
+  test('a Chinese workbook opens before its slow font, and redraws in it once it arrives', async ({
+    page,
+  }) => {
+    let release!: () => void
+    const held = new Promise<void>((resolve) => (release = resolve))
+    let asked = 0
+    await page.route('**/NotoSansCJKsc-Regular-subset*', async (route) => {
+      asked++
+      await held
+      await route.continue()
+    })
+    // whether the face was there when the grid last drew the cell's text
+    await page.addInitScript(() => {
+      const draw = CanvasRenderingContext2D.prototype.fillText
+      CanvasRenderingContext2D.prototype.fillText = function (...args) {
+        if (args[0].includes('销'))
+          Object.assign(window, {
+            __drawnInFace: document.fonts.check('16px "Noto Sans CJK GO"', '销'),
+          })
+        return draw.apply(this, args)
+      }
+    })
+    // Home may hold an editor frame already, made without the script above
+    await page.reload()
+    const path = test.info().outputPath('chinese.xlsx')
+    await writeFile(path, await fontWorkbook('销售额'))
+    await openFile(page, path)
+    const app = (await editor(page, 'sheets')).locator('main.app-shell')
+    const drawnInFace = () =>
+      app.evaluate(() => (window as unknown as { __drawnInFace?: boolean }).__drawnInFace)
+    await expect(app).toHaveAttribute('aria-busy', 'false')
+    await expect.poll(drawnInFace).toBe(false)
+    expect(asked).toBeGreaterThan(0)
+    release()
+    await expect.poll(drawnInFace).toBe(true)
+  })
 })
 
 test('the ribbon font box picks a GladOffice font through the shared picker', async ({ page }) => {

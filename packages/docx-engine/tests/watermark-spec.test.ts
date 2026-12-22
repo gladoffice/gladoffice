@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   parseDocx,
   pictureWatermarkPreviewImage,
+  readSections,
   readSectionSettings,
   saveDocx,
 } from '../src/index'
@@ -73,6 +74,118 @@ describe('watermark spec', () => {
     expect(xml3).not.toContain('<v:textpath')
     expect(xml3).not.toContain('<w:sdt>')
     expect((await parseDocx(third)).watermarkText).toBeNull()
+  })
+
+  describe('without a header edit, in a document of several sections', () => {
+    const HEADER = (value: string) =>
+      `<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:t>${value}</w:t></w:r></w:p><w:p><w:r><w:t>${value} two</w:t></w:r></w:p></w:hdr>`
+    const ref = (n: number) => `<w:headerReference w:type="default" r:id="rId8${n}"/>`
+    /** a section for each entry, with the header part it names, or none (it inherits) */
+    const sections = async (heads: (number | null)[]) => {
+      const parts = [...new Set(heads.flatMap((n) => n ?? []))]
+      return parseDocx(
+        await buildDocx({
+          bodyXml:
+            heads
+              .slice(0, -1)
+              .map((n) => `<w:p><w:pPr><w:sectPr>${n ? ref(n) : ''}</w:sectPr></w:pPr></w:p>`)
+              .join('') + BODY,
+          sectPrExtra: heads.at(-1) ? ref(heads.at(-1)!) : '',
+          extraRels: parts
+            .map(
+              (n) =>
+                `<Relationship Id="rId8${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header${n}.xml"/>`,
+            )
+            .join(''),
+          extraParts: parts.map((n) => ({
+            path: `word/header${n}.xml`,
+            xml: HEADER(`Chapter ${n}`),
+            contentType:
+              'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
+          })),
+        }),
+      )
+    }
+    /** each header part's name, watermark texts and XML without the watermark */
+    const headers = async (bytes: Uint8Array) => {
+      const zip = await JSZip.loadAsync(bytes)
+      const names = Object.keys(zip.files).filter((n) => /^word\/header\d+\.xml$/.test(n))
+      return Object.fromEntries(
+        await Promise.all(
+          names.sort().map(async (name) => {
+            const xml = await zip.file(name)!.async('string')
+            return [
+              name.replace(/\D/g, ''),
+              {
+                marks: [...xml.matchAll(/<v:textpath[^>]*string="([^"]*)"/g)].map((m) => m[1]),
+                rest: xml
+                  .replace(/<w:sdt>.*<\/w:sdt>/, '')
+                  .replace(/ xmlns:(?!w=)\w+="[^"]*"/g, ''),
+              },
+            ]
+          }),
+        ),
+      )
+    }
+    const part = (n: number, ...marks: string[]) => ({ marks, rest: HEADER(`Chapter ${n}`) })
+
+    it('sets, changes and removes it in the header the last section shows, its lines untouched', async () => {
+      for (const [heads, shown] of [
+        [[1, 2], 2],
+        [[1, 1], 1],
+        [[1, 2, null], 2],
+      ] as const) {
+        let doc = await sections([...heads])
+        const others = Object.fromEntries(
+          [1, 2].filter((n) => heads.includes(n as 1)).map((n) => [n, part(n)]),
+        )
+        for (const watermark of ['DRAFT', 'FINAL', null]) {
+          const saved = await saveDocx(doc, originalOrder(doc), { watermark })
+          expect(await headers(saved)).toEqual({
+            ...others,
+            [shown]: part(shown, ...(watermark ? [watermark] : [])),
+          })
+          doc = await parseDocx(saved)
+        }
+      }
+    })
+
+    it('joins an edit of the same part made in another section', async () => {
+      const doc = await sections([1, 1])
+      const [first, ...rest] = doc.hfParts!.rId81!.paras
+      const saved = await saveDocx(doc, originalOrder(doc), {
+        watermark: 'DRAFT',
+        sectionHf: [
+          {
+            lastBlockIndex: 0,
+            kind: 'header',
+            hf: { text: '', paras: [{ ...first!, runs: [{ text: 'Edited' }] }, ...rest] },
+          },
+        ],
+      })
+      const { 1: header } = await headers(saved)
+      expect(header!.marks).toEqual(['DRAFT'])
+      expect(header!.rest).toContain('Edited')
+      expect(header!.rest).toContain('Chapter 1 two')
+    })
+
+    it('goes into the inherited header once the last section is linked to the previous one', async () => {
+      const doc = await sections([1, 2])
+      const saved = await saveDocx(doc, originalOrder(doc), {
+        watermark: 'DRAFT',
+        sectionHfUnlink: [
+          { lastBlockIndex: readSections(doc).at(-1)!.lastBlockIndex, kind: 'header' },
+        ],
+      })
+      expect((await headers(saved))[1]).toEqual(part(1, 'DRAFT'))
+    })
+
+    it('removing one from a document without a header adds no header', async () => {
+      const doc = await sections([null])
+      expect(await headers(await saveDocx(doc, originalOrder(doc), { watermark: null }))).toEqual(
+        {},
+      )
+    })
   })
 
   describe('picture watermark', () => {

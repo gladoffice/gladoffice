@@ -21,7 +21,12 @@ export {
   type ParseExtras,
   type ParseOptions,
 } from './parse'
-export { assertZipInflatesWithinLimits, assertZipWithinLimits, DOCX_ZIP_LIMITS } from './zip-load'
+export {
+  assertZipInflatesWithinLimits,
+  assertZipWithinLimits,
+  DOCX_ZIP_LIMITS,
+  readDocxPartBase64,
+} from './zip-load'
 export { LINKED_PICTURE_PLACEHOLDER } from './linked-picture'
 export { LAZY_MEDIA_SCHEME, isLazyMediaPart, lazyMediaUrl, parseLazyMediaUrl } from './lazy-media'
 export { setAltChunkHtmlConverter, type AltChunkHtmlConverter } from './alt-chunk'
@@ -29,7 +34,6 @@ export { tocLevelOf } from './parse-fields'
 export {
   saveDocx,
   findChartWorkbookPath,
-  readDocxPartBase64,
   type SaveBlock,
   type SaveOptions,
   type StyleUpsert,

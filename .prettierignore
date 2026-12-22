@@ -56,6 +56,9 @@ packages/templates/src/featured.json
 # the motion previews' manifest, one-space JSON as tools/motion-previews.mjs writes it
 packages/templates/src/motion-previews.json
 
+# Instrument models, one line each as packages/music-core/tools/analyze writes them.
+packages/music-core/models/
+
 # The music library's pieces and index, as the import tool writes them.
 packages/music-library/library/
 packages/music-library/translations/

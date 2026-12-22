@@ -344,6 +344,31 @@ export function nextIndexWaitStall(
   return next >= INDEX_WAIT_STALL_LIMIT ? null : next
 }
 
+/// Loads waiting for a read another caller has on its way.
+const rangeWaits = new WeakMap<LazyWorkbookState, Set<() => void>>()
+
+/// Lets every waiting load look again: a read ended, or the workbook closed.
+export function wakeRangeWaits(state: LazyWorkbookState): void {
+  const waits = rangeWaits.get(state)
+  rangeWaits.delete(state)
+  for (const wake of waits ?? []) wake()
+}
+
+async function rangeReadEnded(
+  state: LazyWorkbookState,
+  sheetId: string,
+  requestKey: string,
+): Promise<void> {
+  while (state.loadingKeys.get(sheetId) === requestKey) {
+    await new Promise<void>((wake) => {
+      const waits = rangeWaits.get(state) ?? new Set()
+      rangeWaits.set(state, waits.add(wake))
+    })
+  }
+}
+
+/// A range already on its way is not read twice: a scroll returns at once, `waitForRunning`
+/// (the opening) waits for that read, and `waitForRequestedRange` then reads what it left out.
 export async function loadRange(
   runtime: UniverRuntime,
   lazyWorkbookRef: { current: LazyWorkbookState | null },
@@ -355,6 +380,7 @@ export async function loadRange(
   waitStalls = 0,
   lastIndexedRow: number | null = null,
   bulk = false,
+  waitForRunning = false,
 ): Promise<void> {
   const state = lazyWorkbookRef.current
   if (!state) return
@@ -373,7 +399,23 @@ export async function loadRange(
     return
   }
   const requestKey = `${range.startRow}:${range.endRow}:${range.startColumn}:${range.endColumn}`
-  if (!isRetry && state.loadingKeys.get(sheetId) === requestKey) return
+  if (!isRetry && state.loadingKeys.get(sheetId) === requestKey) {
+    if (!waitForRunning && !waitForRequestedRange) return
+    await rangeReadEnded(state, sheetId, requestKey)
+    if (!waitForRequestedRange || lazyWorkbookRef.current !== state) return
+    return loadRange(
+      runtime,
+      lazyWorkbookRef,
+      worksheet,
+      range,
+      setMessage,
+      false,
+      true,
+      waitStalls,
+      lastIndexedRow,
+      bulk,
+    )
+  }
   const previousTimer = state.retryTimers.get(sheetId)
   if (previousTimer) clearTimeout(previousTimer)
   state.retryTimers.delete(sheetId)
@@ -658,6 +700,7 @@ export async function loadRange(
     if (state.loadingKeys.get(sheetId) === requestKey) {
       state.loadingKeys.delete(sheetId)
     }
+    wakeRangeWaits(state)
   }
 }
 

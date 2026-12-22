@@ -19,14 +19,18 @@ function namesFirst(fontString: string, family: string): boolean {
   return first.endsWith(` ${family}`) || first.endsWith(` "${family}"`)
 }
 
+/** The script faces every canvas font ends in (web/lazy-fonts.ts): no font string names them. */
+const SCRIPT_FACES = ['Noto Sans CJK GO', 'Noto Sans Arabic']
+
 /** Drops the measurements made in any of `families`; true when there were some. */
 export function forgetMeasurements(
   families: ReadonlySet<string>,
   cache: Measures = FontCache.globalFontMeasureCache,
 ): boolean {
   let dropped = false
+  const any = SCRIPT_FACES.some((family) => families.has(family))
   for (const fontString of [...cache.keys()]) {
-    if (![...families].some((family) => namesFirst(fontString, family))) continue
+    if (!any && ![...families].some((family) => namesFirst(fontString, family))) continue
     cache.delete(fontString)
     dropped = true
   }

@@ -903,7 +903,18 @@ wait ends at once when the open fails, the tab closes or the user presses Stop, 
 refused after 20 seconds as still opening; the dock shows "Preparing your request…" with
 Stop during it (2026-12-22). A workbook also finishes opening where the browser draws no
 frames (a hidden page, a background tab in Firefox), and an outside call canceled during the
-wait edits nothing. Acceptance:
+wait edits nothing. A workbook is open once its first cells are in: where a scroll has
+already asked for them, the opening waits for that read, and so does an assistant's read of a
+range on its way, which asks again itself if that read did not bring it. A scroll never waits
+for another's read. The wait ends when the read comes back or fails, and when the workbook
+closes. Acceptance:
+`apps/sheets/tests/range-on-its-way.test.ts`:
+`the opening waits for the read a scroll has on its way; another scroll does not`,
+`a failed read ends the wait`,
+`closing the workbook ends the wait for a read that never comes back`,
+`an assistant’s read of a range on its way is answered, and asks again if that read fails`;
+E2E, `sheets-agent-ops.spec.ts`:
+`a message sent while a workbook opens is answered over the workbook`;
 `apps/sheets/tests/open-without-frames.test.ts`:
 `a workbook opened where no frames are drawn still reports its first range`;
 `apps/web/tests/control.test.ts`:

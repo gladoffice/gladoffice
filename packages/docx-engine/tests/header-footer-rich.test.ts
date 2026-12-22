@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { PAGE_MARK, parseDocx, saveDocx, TOTAL_PAGES_MARK, type SaveBlock } from '../src/index'
@@ -349,7 +351,7 @@ describe('rich header / footer', () => {
     })
     const zip = await (await import('jszip')).default.loadAsync(saved)
     const xml = await zip.file('word/footer1.xml')!.async('string')
-    expect(xml.match(/<w:instrText[^>]*> PAGE <\/w:instrText>/g)).toHaveLength(1)
+    expect(xml.match(/<w:instrText[^>]*> ?PAGE ?<\/w:instrText>/g)).toHaveLength(1)
     expect(xml).toContain('[Course #] | Page ')
     expect(xml).not.toContain(PAGE_MARK)
     const reparsed = await parseDocx(saved)
@@ -602,13 +604,10 @@ describe('header paragraph borders', () => {
     const parsed = await withNilBorderHeader()
     const blocks: SaveBlock[] = [{ kind: 'original', docxIndex: parsed.blocks[0].docxIndex! }]
     const saved = await saveDocx(parsed, blocks, {
-      header: { text: '', paras: parsed.headerParas ?? [] },
+      header: { text: '', paras: [{ ...parsed.headerParas![0]!, runs: [{ text: 'Edited' }] }] },
     })
-    const header = await (await JSZip.loadAsync(saved)).file('word/header1.xml')!.async('text')
-    const pBdr = /<w:pBdr>[\s\S]*?<\/w:pBdr>/.exec(header)?.[0] ?? ''
-    expect(pBdr).toContain('<w:bottom ')
-    for (const side of ['<w:top ', '<w:left ', '<w:right ']) {
-      expect(pBdr).not.toContain(side)
-    }
+    const [line] = (await parseDocx(saved)).headerParas!
+    expect(line!.runs[0]!.text).toBe('Edited')
+    expect(line!.borders).toBe('b')
   })
 })

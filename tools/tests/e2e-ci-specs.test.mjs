@@ -232,7 +232,7 @@ test('the full suite runs set full in its shards and every server spec in the ha
   assert.match(visual, /name: visual-baselines\s+path: visual-baselines\s+retention-days: 90/)
   // a called workflow's job gets no more than its caller grants, even where it is skipped
   for (const name of ['full.yml', 'release-lite.yml', 'release-sites.yml'])
-    assert.match(workflow(name), /actions: read/, name)
+    assert.match(workflow(name), /actions: write/, name)
 })
 
 test('the full set leaves out the load-sensitive specs, and a serial job runs each alone after the shards', () => {
@@ -249,11 +249,11 @@ test('the full set leaves out the load-sensitive specs, and a serial job runs ea
   const serial = job(suite(), 'load-sensitive')
   // after the parallel shards, even when one failed
   assert.match(serial, /^ {4}needs: \[linux, macos-shards, windows-shards\]$/m)
-  assert.match(serial, /^ {4}if: \$\{\{ !cancelled\(\) && inputs\.level != 'sites' \}\}$/m)
-  // full: every system and browser the shards cover, each in its own job
-  const [full] = levelMatrix(serial)
+  assert.match(serial, /^ {4}if: \$\{\{ !cancelled\(\) && inputs\.level != 'sites' && /m)
+  // full, with its macOS half: every system and browser the shards cover, each in its own job
+  const [macos, full] = levelMatrix(serial)
   assert.deepEqual(
-    full.map((t) => `${t.os} ${t.browser}`),
+    [...full.slice(0, 3), ...macos, ...full.slice(3)].map((t) => `${t.os} ${t.browser}`),
     ['ubuntu-latest', 'macos-latest', 'windows-latest'].flatMap((os) =>
       ['chromium', 'firefox', 'webkit'].map((browser) => `${os} ${browser}`),
     ),
@@ -278,21 +278,52 @@ test('the lite suite runs Linux on three browsers, WebKit on macOS and Chromium 
     ['macos', 'webkit'],
     ['windows', 'chromium'],
   ]) {
-    const [fullOs, liteOs] = levelMatrix(job(text, `${name}-shards`))
+    const [fullOs, liteOs] = levelMatrix(job(text, `${name}-shards`).split('steps:')[0])
     assert.deepEqual(
       fullOs.map((t) => `${t.os} ${t.name} ${t.browser}`),
       ['chromium', 'firefox', 'webkit'].map((browser) => `${name}-latest ${name} ${browser}`),
     )
     assert.deepEqual(liteOs, [{ os: `${name}-latest`, name, browser: lite }])
   }
-  const [, liteSerial] = levelMatrix(job(text, 'load-sensitive'))
+  const [, , liteSerial] = levelMatrix(job(text, 'load-sensitive'))
   assert.deepEqual(
     liteSerial.map((t) => `${t.name} ${t.browser}`),
     ['linux chromium', 'linux firefox', 'linux webkit'],
   )
   // the condition picks the first list for full only
-  for (const name of ['macos-shards', 'windows-shards', 'load-sensitive'])
-    assert.match(job(text, name), /fromJSON\(inputs\.level == 'full' && '\[/, name)
+  assert.match(job(text, 'macos-shards'), /fromJSON\(inputs\.level == 'macos-full' && '\[/)
+  assert.match(job(text, 'windows-shards'), /fromJSON\(inputs\.level == 'full' && '\[/)
+  assert.match(
+    job(text, 'load-sensitive'),
+    /fromJSON\(inputs\.level == 'macos-full' && '\[[^']*\]' \|\| inputs\.level == 'full' && '\[/,
+  )
+})
+
+test('macOS never holds up a release: its jobs run in a run of their own, which the suite starts and does not wait for', () => {
+  const text = suite()
+  // no job of the suites themselves needs a Mac
+  for (const name of ['macos-shards', 'os-build-macos'])
+    assert.match(job(text, name), /^ {4}if: .*startsWith\(inputs\.level, 'macos-'\)/m, name)
+  const [mac, ...others] = levelMatrix(job(text, 'load-sensitive'))
+  assert.ok(mac.every((t) => t.name === 'macos'))
+  assert.ok(others.flat().every((t) => t.name !== 'macos'))
+  assert.match(job(text, 'report'), /'macos-'\) && '\["macos"\]' \|\| '\["linux", "windows"\]'/)
+  // starting it is one call that cannot fail the suite, with the suite's own build and commit
+  const start = job(text, 'start-macos')
+  assert.match(start, /if run=\$\(gh workflow run release-macos\.yml --ref "\$GITHUB_REF"/)
+  assert.match(start, /-f build-run="\$GITHUB_RUN_ID" -f commit="\$GITHUB_SHA"/)
+  assert.match(start, /else\s+echo "::warning::macOS was not started/)
+  assert.equal(text.match(/actions: write/g)?.length, 1)
+  const macos = workflow('release-macos.yml')
+  assert.match(macos, /^on:\s+workflow_dispatch:/m)
+  assert.match(macos, /level: macos-\$\{\{ inputs\.level \}\}$/m)
+  // a job without a Mac hides even a red one from failure(): the issue's job always runs there
+  // and reads the jobs
+  assert.match(
+    job(text, 'notify'),
+    /failure\(\) \|\| \(!cancelled\(\) && startsWith\(inputs\.level, 'macos-'\)\)/,
+  )
+  assert.match(job(text, 'notify'), /if \[ -z "\$jobs" \]; then echo "Every job passed"; exit 0; fi/)
 })
 
 test('the suite never asks GitHub for more than three macOS runners at once', () => {
@@ -326,13 +357,15 @@ test('only the full suite runs the UI sweep, the app Lighthouse and the axe-core
   const jobs = [...text.split(/^jobs:$/m)[1].matchAll(/^ {2}([a-z0-9-]+):\s*$/gm)].map((m) => m[1])
   for (const name of ['ui-sweep', 'lighthouse', 'a11y'])
     assert.match(job(text, name), /^ {4}if: inputs\.level == 'full'$/m, name)
-  assert.doesNotMatch(job(text, 'sites'), /^ {4}if:/m)
+  // the macOS half apart, which is no level a person starts
+  assert.match(job(text, 'sites'), /^ {4}if: \$\{\{ !startsWith\(inputs\.level, 'macos-'\) \}\}$/m)
   // every other job is off for the sites level, by its own condition or through build
   for (const name of jobs.filter((n) => !['sites', 'notify'].includes(n))) {
     const body = job(text, name)
     assert.ok(
-      /inputs\.level (!= 'sites'|== 'full')/.test(body.split('runs-on:')[0]) ||
-        /^ {4}needs: build$/m.test(body),
+      /inputs\.level (!= 'sites'|== 'full')|\bstartsWith\(inputs\.level, 'macos-'\)/.test(
+        body.split('runs-on:')[0],
+      ) || /^ {4}needs: build$/m.test(body),
       name,
     )
   }
@@ -382,12 +415,15 @@ test('a failed release suite opens or updates one issue per level, and only that
   assert.match(full, /^permissions:\s+contents: read\s*$/m)
   assert.equal(full.match(/issues: write/g)?.length, 1)
   // each caller grants it once, for the suite's notify job
-  for (const name of ['full.yml', 'release-lite.yml', 'release-sites.yml'])
+  for (const name of ['full.yml', 'release-lite.yml', 'release-sites.yml', 'release-macos.yml'])
     assert.equal(workflow(name).match(/issues: write/g)?.length, 1, name)
   const notify = job(full, 'notify')
+  // with the failed tests by name, from the reports
+  assert.match(job(full, 'report'), /node tools\/ci\/failed-tests\.mjs report\.json/)
+  assert.match(notify, /pattern: failed-tests-\*/)
   assert.match(notify, /TITLE: Release suite \(\$\{\{ inputs\.level \}\}\) failing/)
   assert.match(notify, /issues: write/)
-  assert.match(notify, /if: \$\{\{ failure\(\) \}\}/)
+  assert.match(notify, /if: \$\{\{ failure\(\) /)
   assert.match(notify, /gh issue list --label "\$LABEL" --state open/)
   assert.match(notify, /gh issue comment/)
   assert.match(notify, /gh issue create --title "\$TITLE" --label "\$LABEL"/)
@@ -565,7 +601,12 @@ test('every job that takes the full build checks that all of it arrived', () => 
   // the action alone downloads it: again when files are missing, and it fails when they still are
   assert.doesNotMatch(text, /download-artifact@[^\n]*\n\s+with:\n\s+name: web-dist-full/)
   for (const name of ['linux', 'macos-shards', 'load-sensitive', 'render-harness', 'visual-diff'])
-    assert.match(job(text, name), /uses: \.\/\.github\/actions\/web-dist$/m, name)
+    assert.match(job(text, name), /uses: \.\/\.github\/actions\/web-dist$|^ +- \*the-build$/m, name)
+  // the macOS half takes the build of the suite that started it
+  assert.match(
+    job(text, 'macos-shards'),
+    /web-dist\n +with:\n +run-id: \$\{\{ inputs\.build-run \}\}/,
+  )
   const listed = uploadPaths(action('web-build'), 'web-dist-full')
   for (const path of [LIST, ...FOLDERS]) assert.ok(listed.includes(path), path)
   const root = mkdtempSync(join(tmpdir(), 'web-dist-'))

@@ -11,6 +11,7 @@ import {
   generateTableModelXml,
   COMMENT_MARKER_RE,
   commentKeys,
+  EMPTY_SDT,
   firstElement,
   inlineRunsXml,
   lostMarkers,
@@ -44,11 +45,13 @@ import {
 import { resolveRelationshipTargetPath } from './parse-package'
 import {
   assertZipWithinLimits,
-  isHfPictureLine,
+  hfContentFromXml,
   resolveMainDocumentPath,
   type DocumentPass,
   type ParseExtras,
 } from './parse'
+import { hfPartParagraphs, withHiddenRuns } from './hf-paragraphs'
+import { rawPPrOf } from './parse-props'
 import { cleanupDocxOwnedResources } from './resource-cleanup'
 import { loadDocxZip } from './zip-load'
 import {
@@ -65,10 +68,9 @@ import {
   applySectionStartType,
   applyTitlePg,
   DEFAULT_SECTION,
-  hfReferenceRId,
-  hfReferenceTags,
-  hfReferenceType,
+  hfRefs,
   injectIntoSectPr,
+  readSections,
 } from './section'
 import {
   CUSTOM_XML_REL_TYPE,
@@ -118,7 +120,6 @@ import {
 import {
   WATERMARK_NS,
   isPictureWatermark,
-  isWatermarkChild,
   pictureWatermarkParagraphXml,
   readPictureWatermark,
   watermarkParagraphXml,
@@ -655,27 +656,6 @@ export async function findChartWorkbookPath(
   }
 }
 
-/**
- * Read the raw base64 bytes of a zip part from a docx file.
- * Returns null if the part doesn't exist.
- */
-export async function readDocxPartBase64(
-  docxBytes: Uint8Array,
-  path: string,
-): Promise<string | null> {
-  try {
-    const zip = await loadDocxZip(docxBytes)
-    const file = zip.file(path)
-    if (!file) return null
-    const bytes = await file.async('uint8array')
-    let binary = ''
-    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i])
-    return btoa(binary)
-  } catch {
-    return null
-  }
-}
-
 const CORE_PROPS_PATH = 'docProps/core.xml'
 
 /**
@@ -1199,18 +1179,9 @@ export async function saveDocx(
     hf: HeaderFooter | undefined,
     watermark: Watermark | null | undefined = undefined,
     hfType: 'default' | 'first' | 'even' = 'default',
-    watermarkOnly = false,
   ) => {
     if (hf === undefined) return
-    const refs = hfReferenceTags(trailingSectPr, kind)
-    // non-schema w:type="odd" and untyped references count as default (mirrors parse)
-    const existing =
-      refs.find((r) => hfReferenceType(r) === hfType) ??
-      (hfType === 'default'
-        ? (refs.find((r) => hfReferenceType(r) === 'odd') ??
-          refs.find((r) => hfReferenceType(r) === undefined))
-        : undefined)
-    const rId = existing ? hfReferenceRId(existing) : undefined
+    const rId = hfRefs(trailingSectPr, kind)[hfType]
     const target = rId ? relTargets.get(rId) : undefined
     if (target && rId && !hf.sourcePart) {
       const path = resolveRelationshipTargetPath(docPath, target)
@@ -1220,17 +1191,10 @@ export async function saveDocx(
       hf = await embedHfPictures(hf, path)
       const wmXml =
         kind === 'header' ? await watermarkXmlFor(watermark, path, originalXml) : undefined
-      // A watermark-only change patches the original part in place (tables/logos/fields
-      // all preserved); header text edits use paragraph replace-merge (non-paragraph
-      // children preserved).
-      let partXml: string | null = null
-      if (watermarkOnly && kind === 'header' && originalXml && wmXml !== undefined) {
-        partXml = patchWatermarkInPart(originalXml, wmXml)
-      }
-      if (partXml === null) {
-        partXml = headerFooterPartXml(kind, hf, wmXml, originalXml, parsed.hfParts?.[rId])
-      }
-      hfParts.push({ path, xml: partXml })
+      hfParts.push({
+        path,
+        xml: headerFooterPartXml(kind, hf, wmXml, originalXml, parsed.hfParts?.[rId]),
+      })
     } else {
       let n = 1
       while (
@@ -1256,19 +1220,8 @@ export async function saveDocx(
       )
     }
   }
-  // A watermark change forces a header-part rewrite even when the header text
-  // itself is untouched; a header rewrite without a watermark change keeps the
-  // part's own watermark bytes.
-  const effectiveHeader =
-    options.header ??
-    (options.watermark !== undefined ? { text: parsed.headerText ?? '' } : undefined)
-  await planHeaderFooter(
-    'header',
-    effectiveHeader,
-    options.watermark,
-    'default',
-    options.header === undefined,
-  )
+  // without a watermark change the part keeps its own watermark
+  await planHeaderFooter('header', options.header, options.watermark)
   await planHeaderFooter('footer', options.footer)
   await planHeaderFooter('header', options.headerFirst, undefined, 'first')
   await planHeaderFooter('footer', options.footerFirst, undefined, 'first')
@@ -1292,16 +1245,8 @@ export async function saveDocx(
   for (const edit of options.sectionHf ?? []) {
     const block = parsed.blocks.find((b) => b.docxIndex === edit.lastBlockIndex)
     const sectPr = firstElement(block?.originalXml ?? '', 'w:sectPr')
-    const refs = hfReferenceTags(sectPr, edit.kind)
     const variant = edit.variant ?? 'default'
-    // non-schema w:type="odd" and untyped references count as default (mirrors parse)
-    const existing =
-      refs.find((r) => hfReferenceType(r) === variant) ??
-      (variant === 'default'
-        ? (refs.find((r) => hfReferenceType(r) === 'odd') ??
-          refs.find((r) => hfReferenceType(r) === undefined))
-        : undefined)
-    const rId = existing ? hfReferenceRId(existing) : undefined
+    const rId = hfRefs(sectPr, edit.kind)[variant]
     const target = rId ? relTargets.get(rId) : undefined
     if (target && rId && !edit.hf.sourcePart) {
       const path = resolveRelationshipTargetPath(docPath, target)
@@ -1340,6 +1285,26 @@ export async function saveDocx(
       sectionRefTags.set(edit.lastBlockIndex, tags)
       if (rId) droppedRefs.push({ lastBlockIndex: edit.lastBlockIndex, kind: edit.kind, variant })
     }
+  }
+
+  // A watermark without a header edit goes into the header the last section shows, its own or
+  // the one it inherits, as the edits above leave it. No line of it is touched.
+  if (options.watermark !== undefined && !options.header) {
+    let rId: string | undefined
+    for (const { lastBlockIndex: at, sectPrXml } of readSections(parsed).reverse()) {
+      const own = sectBlock?.docxIndex === at ? savedSectPr : sectPrXml
+      const made = (sectionRefTags.get(at) ?? []).join('')
+      rId ??= hfRefs(unlinkSectionHf(own, at) + made, 'header').default
+    }
+    const target = newRels.find((r) => r.rId === rId)?.target ?? relTargets.get(rId ?? '')
+    const path = target ? resolveRelationshipTargetPath(docPath, target) : null
+    let part = hfParts.find((p) => p.path === path)
+    const file = path ? zip.file(path) : null
+    if (path && file && !part) hfParts.push((part = { path, xml: await file.async('string') }))
+    if (part) {
+      const wmXml = await watermarkXmlFor(options.watermark, part.path, part.xml)
+      part.xml = headerFooterPartXml('header', null, wmXml, part.xml)
+    } else if (options.watermark) await planHeaderFooter('header', { text: '' }, options.watermark)
   }
 
   // ---- numbering: append numbering definitions (create the part from the blank
@@ -2334,25 +2299,6 @@ function withWatermarkNs(openTag: string): string {
   return out
 }
 
-/**
- * In-place patch for a watermark-only change: drop the old watermark paragraph (<w:p>
- * containing v:textpath), insert the new watermark at the start of the part, and keep
- * everything else (paragraph formatting/tables/logos/fields) byte-identical. Returns
- * null when the root tag cannot be recognized so the caller falls back to a full rebuild.
- */
-function patchWatermarkInPart(originalXml: string, watermarkXml: string): string | null {
-  const open = /<w:hdr[^>]*>/.exec(originalXml)?.[0]
-  if (!open) return null
-  const openIdx = originalXml.indexOf(open)
-  const closeIdx = originalXml.lastIndexOf('</w:hdr>')
-  if (closeIdx < 0) return null
-  const prefix = originalXml.slice(0, openIdx)
-  const inner = originalXml.slice(openIdx + open.length, closeIdx)
-  const kept = splitXmlChildren(inner).filter((c) => !isWatermarkChild(c))
-  const rootOpen = watermarkXml ? withWatermarkNs(open) : open
-  return `${prefix}${rootOpen}${watermarkXml}${kept.map((c) => c.xml).join('')}</w:hdr>`
-}
-
 function hfBoxesByIndex(paras: HfParagraph[]): Map<number, HfParagraph[]> {
   const boxes = new Map<number, HfParagraph[]>()
   for (const para of paras) {
@@ -2373,6 +2319,7 @@ function hfTextboxPatches(
   for (const [index, paras] of hfBoxesByIndex(edited)) {
     const before = originals.get(index)
     if (!before) return null
+    if (before[0]!.locked) continue
     const patches = paras.map((p, i) => {
       if (
         p.align === before[i]?.align &&
@@ -2401,183 +2348,170 @@ function hfTextboxPatches(
 const R_NS = ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
 const WP_NS = ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"'
 
-/** `watermarkXml`: undefined keeps the part's own watermark child, '' drops it, otherwise replaces it */
+/**
+ * `hf`: null leaves every line as it is. `watermarkXml`: undefined keeps the part's own
+ * watermark child, '' drops it, otherwise replaces it
+ */
 function headerFooterPartXml(
   kind: 'header' | 'footer',
-  hf: HeaderFooter,
+  hf: HeaderFooter | null,
   watermarkXml: string | undefined = undefined,
   originalXml: string | null = null,
   originalPart?: HfPartInfo,
 ): string {
   const root = kind === 'header' ? 'w:hdr' : 'w:ftr'
-  const textRun = (t: string) =>
-    t ? `<w:r><w:t xml:space="preserve">${escapeXmlText(t)}</w:t></w:r>` : ''
-  const pageField =
-    '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
-    '<w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>' +
-    '<w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
-    '<w:r><w:t>1</w:t></w:r>' +
-    '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
-  const numPagesField =
-    '<w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
-    '<w:r><w:instrText xml:space="preserve"> NUMPAGES </w:instrText></w:r>' +
-    '<w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
-    '<w:r><w:t>1</w:t></w:r>' +
-    '<w:r><w:fldChar w:fldCharType="end"/></w:r>'
-  let content: string
-  if (hf.paras) {
-    // rich paragraphs; every PAGE_MARK becomes a PAGE field and every
-    // TOTAL_PAGES_MARK a NUMPAGES field. Only when no PAGE_MARK exists does a
-    // user-typed '#' stand in (first occurrence only — literal '#' text in a
-    // part that has real marks must stay literal).
-    const hasPageMark = hf.paras.some((p) =>
-      [p.runs, ...(p.cells?.flatMap((c) => c.paras) ?? [])].some((rs) =>
-        rs.some((r) => r.text.includes(PAGE_MARK)),
-      ),
-    )
-    let pageEmitted = !hf.pageNumber || hasPageMark
-    if (originalXml && originalPart && hf.paras.some((para) => para.txbxIndex !== undefined)) {
-      const patches = hfTextboxPatches(hf.paras, originalPart.paras)
-      const patched = patches && patchTextboxContents(originalXml, patches)
-      originalXml = patched?.complete ? patched.xml : null
-      // A box-only edit keeps the surrounding part verbatim,
-      // including any text sharing the protected drawing's anchor paragraph.
-      const flow = (paras: HfParagraph[]) => paras.filter((para) => !para.boxAnchored)
-      if (
-        originalXml &&
-        watermarkXml === undefined &&
-        pageEmitted &&
-        JSON.stringify(flow(hf.paras)) === JSON.stringify(flow(originalPart.paras))
-      ) {
-        return originalXml
-      }
-    }
-    content = hf.paras
-      // Table rows, floating-box contents and still-empty drawing-only lines
-      // are already in the original w:tbl or drawing paragraph kept below.
-      .filter(
-        (para) =>
-          !para.cells &&
-          !(originalXml && (para.boxAnchored || (para.lineOnly && para.runs.length === 0))),
-      )
-      .map((para) => {
-        // the parsed format, not just w:jc: hand-building it here dropped w:bidi and wrote
-        // the visual align back as the logical one, flipping RTL headers to LTR
-        const pPr = mergePPrFormat('<w:pPr/>', para)
-        let runs = inlineRunsXml(para.anchors ?? [])
-        // a page-number field takes its run's format, as Word formats the result
-        const field = (run: Run, instr: string) =>
-          inlineRunsXml([{ ...run, text: '1', instrField: instr }])
-        for (const run of para.runs) {
-          if (
-            run.text.includes(TOTAL_PAGES_MARK) ||
-            run.text.includes(PAGE_MARK) ||
-            (!pageEmitted && run.text.includes('#'))
-          ) {
-            run.text.split(TOTAL_PAGES_MARK).forEach((seg, k) => {
-              if (k > 0) runs += field(run, 'NUMPAGES')
-              if (seg.includes(PAGE_MARK)) {
-                seg.split(PAGE_MARK).forEach((piece, j) => {
-                  if (j > 0) runs += field(run, 'PAGE')
-                  if (piece) runs += inlineRunsXml([{ ...run, text: piece }])
-                })
-              } else if (!pageEmitted && seg.includes('#')) {
-                const [before, ...rest] = seg.split('#')
-                runs +=
-                  inlineRunsXml(before ? [{ ...run, text: before }] : []) +
-                  field(run, 'PAGE') +
-                  inlineRunsXml(rest.join('#') ? [{ ...run, text: rest.join('#') }] : [])
-                pageEmitted = true
-              } else if (seg) {
-                runs += inlineRunsXml([{ ...run, text: seg }])
-              }
-            })
-          } else {
-            runs += inlineRunsXml([run])
-          }
-        }
-        return `<w:p>${pPr}${runs}</w:p>`
-      })
-      .join('')
-    if (!pageEmitted) content += `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${pageField}</w:p>`
-  } else {
-    const textWithTotal = (t: string) => t.split(TOTAL_PAGES_MARK).map(textRun).join(numPagesField)
-    const runs: string[] = []
-    if (hf.text.includes(PAGE_MARK)) {
-      runs.push(hf.text.split(PAGE_MARK).map(textWithTotal).join(pageField))
-    } else if (hf.pageNumber && hf.text.includes('#')) {
-      const [before, ...rest] = hf.text.split('#')
-      runs.push(textWithTotal(before), pageField, textWithTotal(rest.join('#')))
-    } else {
-      if (hf.text) runs.push(textWithTotal(hf.text + (hf.pageNumber ? ' ' : '')))
-      if (hf.pageNumber) runs.push(pageField)
-    }
-    content = `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${runs.join('')}</w:p>`
+  const read = originalPart?.paras ?? (originalXml ? hfContentFromXml(originalXml, kind).paras : [])
+  hf ??= { text: '', paras: read }
+  // without paragraphs: one centred line, its page number last unless the text places it
+  const number = hf.pageNumber && !hf.text.includes(PAGE_MARK) && !hf.text.includes('#')
+  const text = hf.text + (number ? (hf.text && ' ') + PAGE_MARK : '')
+  const lines: HfParagraph[] = hf.paras ?? [{ align: 'center', runs: text ? [{ text }] : [] }]
+  const models = new Map(read.filter((p) => p.source !== undefined).map((p) => [p.source!, p]))
+  // rich paragraphs; every PAGE_MARK becomes a PAGE field and every
+  // TOTAL_PAGES_MARK a NUMPAGES field. Only when no PAGE_MARK exists does a
+  // user-typed '#' stand in (first occurrence only — literal '#' text in a
+  // part that has real marks must stay literal).
+  const hasPageMark = lines.some((p) =>
+    [p.runs, ...(p.cells?.flatMap((c) => c.paras) ?? [])].some((rs) =>
+      rs.some((r) => r.text.includes(PAGE_MARK)),
+    ),
+  )
+  let pageEmitted = !hf.pageNumber || hasPageMark
+  if (originalXml && originalPart && lines.some((para) => para.txbxIndex !== undefined)) {
+    const patches = hfTextboxPatches(lines, originalPart.paras)
+    const patched = patches && patchTextboxContents(originalXml, patches)
+    originalXml = patched?.complete ? patched.xml : null
   }
-  const body = `${watermarkXml ?? ''}${content}`
-  // Surgical merge: non-paragraph children of the original part (tables/sdt) and
-  // paragraphs containing images/objects (logos etc., which are not in the text-paragraph
-  // model) keep their original bytes; only the set of text paragraphs is replaced as a
-  // whole at the position of the first text paragraph. The watermark child is kept
-  // verbatim unless watermarkXml replaces or drops it.
-  if (originalXml) {
-    const open = new RegExp(`<${root}[^>]*>`).exec(originalXml)?.[0]
-    const closeIdx = originalXml.lastIndexOf(`</${root}>`)
-    if (open && closeIdx >= 0) {
-      const openIdx = originalXml.indexOf(open)
-      type Child = { name: string; xml: string; inControl?: boolean }
-      // a picture-only line is in the model (parse.ts, isHfPictureLine), outside a control:
-      // written from it
-      const isProtectedPara = (c: Child) =>
-        /<w:drawing[\s>]|<w:pict[\s>]|<w:object[\s>]/.test(c.xml) &&
-        (c.inControl || !isHfPictureLine(c.xml))
-      const isTextPara = (c: Child) =>
-        c.name === 'w:p' && !isWatermarkChild(c) && !isProtectedPara(c)
-      // the text paragraphs in a content control (Word's page number) are in the model too:
-      // the control goes, or its text would be written a second time
-      const withoutControl = (c: Child): Child[] => {
-        if (c.name !== 'w:sdt' || isWatermarkChild(c)) return [c]
-        const content = firstElement(c.xml, 'w:sdtContent')
-        const inside = splitXmlChildren(content.replace(/^<[^>]*>|<\/w:sdtContent>$/g, ''))
-          .flatMap(withoutControl)
-          .map((child) => ({ ...child, inControl: true }))
-        return inside.some(isTextPara) ? inside : [c]
+  const originals = originalXml ? hfPartParagraphs(originalXml) : []
+  const bytes = (i: number) => originalXml!.slice(originals[i]!.start, originals[i]!.end)
+  const dropsWatermark = (i: number) => watermarkXml !== undefined && originals[i]!.watermark
+  const taken = new Set<number>()
+  /** the lines in the model's order, each with the original paragraph it is written in */
+  const content: { xml: string; source?: number }[] = lines
+    // Table rows and box contents are already in the original w:tbl or drawing kept below.
+    .filter(
+      (para) => !para.cells && !(originalXml && (para.boxAnchored || para.txbxIndex !== undefined)),
+    )
+    // the empty line of a watermark's paragraph goes with the watermark
+    .filter(
+      ({ lineOnly, runs, source = -1 }) =>
+        !(lineOnly && !runs.length && originals[source] && dropsWatermark(source)),
+    )
+    .map((para) => {
+      // the parsed format, not just w:jc: hand-building it here dropped w:bidi and wrote
+      // the visual align back as the logical one, flipping RTL headers to LTR
+      let pPr = mergePPrFormat('<w:pPr/>', para)
+      let written = para.runs
+      // the line's own paragraph: its bytes when nothing changed, else its properties,
+      // bookmarks and what the model does not show around the new text. A line split in two
+      // has them once.
+      const own = para.source ?? -1
+      const model = originals[own] && !taken.has(own) ? models.get(own) : undefined
+      if (model) {
+        taken.add(own)
+        const numbers = !pageEmitted && para.runs.some((r) => r.text.includes('#'))
+        const same = !numbers && JSON.stringify(para) === JSON.stringify(model)
+        if (!dropsWatermark(own) && (same || model.locked)) return { xml: bytes(own), source: own }
+        pPr = mergePPrFormat(rawPPrOf(bytes(own)) ?? '<w:pPr/>', para, model)
+        written = withHiddenRuns(para.runs, bytes(own), model, !dropsWatermark(own))
       }
-      const children = splitXmlChildren(originalXml.slice(openIdx + open.length, closeIdx)).flatMap(
-        withoutControl,
-      )
-      // even with only text paragraphs: a picture line written from the model needs the
-      // part's own root namespace declarations (a:, pic: and the like)
-      const parts: string[] = []
-      let injected = false
-      for (const c of children) {
-        if (isTextPara(c)) {
-          if (!injected) {
-            parts.push(body)
-            injected = true
-          }
-        } else if (isWatermarkChild(c) && watermarkXml !== undefined) {
-          // superseded by the watermark in body (or removed)
+      const runs: Run[] = [...(para.anchors ?? [])]
+      // a page-number field takes its run's format, as Word formats the result
+      const field = (run: Run, instr: string): Run => ({ ...run, text: '1', instrField: instr })
+      for (const run of written) {
+        if (
+          run.text.includes(TOTAL_PAGES_MARK) ||
+          run.text.includes(PAGE_MARK) ||
+          (!pageEmitted && run.text.includes('#'))
+        ) {
+          run.text.split(TOTAL_PAGES_MARK).forEach((seg, k) => {
+            if (k > 0) runs.push(field(run, 'NUMPAGES'))
+            if (seg.includes(PAGE_MARK)) {
+              seg.split(PAGE_MARK).forEach((piece, j) => {
+                if (j > 0) runs.push(field(run, 'PAGE'))
+                if (piece) runs.push({ ...run, text: piece })
+              })
+            } else if (!pageEmitted && seg.includes('#')) {
+              const [before, ...rest] = seg.split('#')
+              if (before) runs.push({ ...run, text: before })
+              runs.push(field(run, 'PAGE'))
+              if (rest.join('#')) runs.push({ ...run, text: rest.join('#') })
+              pageEmitted = true
+            } else if (seg) {
+              runs.push({ ...run, text: seg })
+            }
+          })
         } else {
-          parts.push(c.xml)
+          runs.push(run)
         }
       }
-      if (!injected) parts.unshift(body)
-      let rootOpen = watermarkXml ? withWatermarkNs(open) : open
-      // a picture added here (embedHfPictures) is a wp:inline drawing
-      if (body.includes('<wp:') && !rootOpen.includes('xmlns:wp='))
-        rootOpen = rootOpen.replace(/>$/, `${WP_NS}>`)
-      if (body.includes(' r:embed=') && !rootOpen.includes('xmlns:r='))
-        rootOpen = rootOpen.replace(/>$/, `${R_NS}>`)
-      return `${originalXml.slice(0, openIdx)}${rootOpen}${parts.join('')}</${root}>`
+      const xml = `<w:p>${pPr}${inlineRunsXml(runs)}</w:p>`
+      return model ? { xml: withMarkers(xml, bookmarkMarkers(bytes(own))), source: own } : { xml }
+    })
+  if (!pageEmitted) {
+    const field = inlineRunsXml([{ text: '1', instrField: 'PAGE' }])
+    content.push({ xml: `<w:p><w:pPr><w:jc w:val="center"/></w:pPr>${field}</w:p>` })
+  }
+  const body = (watermarkXml ?? '') + content.map((p) => p.xml).join('')
+  const open = originalXml ? new RegExp(`<${root}[^>]*>`).exec(originalXml) : null
+  // Only paragraphs are replaced, each where it was; tables, controls and every paragraph
+  // without a line keep their bytes. Lines go in the model's order: moved ones fill the places
+  // of the paragraphs they came from, a new one follows the line before it.
+  if (originalXml && open && originalXml.includes(`</${root}>`)) {
+    const slots = content.flatMap((p) => p.source ?? []).sort((a, b) => a - b)
+    const written = new Map<number | undefined, string>(slots.map((i) => [i, '']))
+    let slot = slots[0] ?? models.keys().next().value
+    let next = 0
+    for (const { xml, source } of content) {
+      if (source !== undefined) slot = slots[next++]
+      written.set(slot, (written.get(slot) ?? '') + xml)
     }
+    const edits: { start: number; end: number; xml: string }[] = []
+    originals.forEach((p, i) => {
+      const model = models.get(i)
+      let xml = written.get(i) ?? ''
+      if (!slots.includes(i)) {
+        if (!dropsWatermark(i) && (!model || model.lineOnly || model.locked)) xml += bytes(i)
+        else {
+          // its text was deleted; what the model does not show was not there to delete
+          const left = withHiddenRuns([], bytes(i), model ?? { runs: [] }, !dropsWatermark(i))
+          if (left.length) xml += `<w:p>${rawPPrOf(bytes(i)) ?? ''}${inlineRunsXml(left)}</w:p>`
+        }
+      }
+      if (xml === bytes(i)) return
+      // Word would put the old text back into a bound control
+      for (const binding of p.bindings)
+        if (!edits.some((e) => e.start === binding.start)) edits.push({ ...binding, xml: '' })
+      edits.push({ start: p.start, end: p.end, xml })
+    })
+    let inner = ''
+    let at = open.index + open[0].length
+    for (const edit of edits.sort((a, b) => a.start - b.start)) {
+      inner += originalXml.slice(at, edit.start) + edit.xml
+      at = edit.end
+    }
+    inner += originalXml.slice(at)
+    for (let prev = ''; edits.length && prev !== inner;)
+      [prev, inner] = [inner, inner.replace(EMPTY_SDT, '')]
+    // a picture line written from the model needs the part's own root namespace declarations
+    // (a:, pic: and the like)
+    let rootOpen = watermarkXml ? withWatermarkNs(open[0]) : open[0]
+    // a picture added here (embedHfPictures) is a wp:inline drawing
+    if (body.includes('<wp:') && !rootOpen.includes('xmlns:wp='))
+      rootOpen = rootOpen.replace(/>$/, `${WP_NS}>`)
+    if (body.includes(' r:embed=') && !rootOpen.includes('xmlns:r='))
+      rootOpen = rootOpen.replace(/>$/, `${R_NS}>`)
+    let lead = (watermarkXml ?? '') + (written.get(undefined) ?? '')
+    // a part needs one block
+    if (!lead && /^\s*<\/w:(?:hdr|ftr)>/.test(inner)) lead = '<w:p/>'
+    return originalXml.slice(0, open.index) + rootOpen + lead + inner
   }
   return (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
     `<${root} xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"` +
     ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"' +
     `${WP_NS}${WATERMARK_NS}>` +
-    `${body}</${root}>`
+    `${body || '<w:p/>'}</${root}>`
   )
 }
 
