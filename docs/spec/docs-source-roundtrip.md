@@ -37,7 +37,9 @@ rules those cases hold:
   - `Docs renders model attributes without merging them into HTML attributes`
 - A paragraph revision inside a block content control stays on the paragraph and its
   runs. The control keeps its own wrapping XML. A textbox edit preserves inserted
-  and deleted runs in the box.
+  and deleted runs in the box. A revision of a whole paragraph also marks the runs of its
+  inline content controls.
+  - `marks the runs of an inline content control, and reads them back`
   - `a revised paragraph stays inside its content control after editing and reopening`
   - `editing a text box keeps its tracked insertions and deletions`
   - `resizing a tracked picture inside a content control saves well-formed XML`
