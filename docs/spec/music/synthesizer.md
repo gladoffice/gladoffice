@@ -353,6 +353,11 @@ versions:
   or a version suffix (`violin2`, `whoosh-v2`), and the old one is kept and stays playable
   (in the file format, the op catalog and the renderer; a menu may hide it). Before this
   rule, presets were rewritten in place (Realism, above); from Alpha on they are not.
+- **Exception of 2026-12-22, chosen by listening:** `violin`, `viola`, `cello`, `doubleBass`,
+  `fiddle` and `stringSection` changed in place, without new ids. Slurred and long notes
+  between two recordings keep their level (up to 48 dB lower before; also `erhu`), and separate
+  strokes under 0.4 s speak faster (Realism, Runtime). An existing score with such notes sounds
+  different from then on. The fingerprints, one separate 0.4 s note per preset, are unchanged.
 - Shared parts of the chain (mixing, reverb, master) follow the same rule: a change that
   would alter how an existing score sounds is a new option or a new default for new
   scores, never a change of an existing one.
