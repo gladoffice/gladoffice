@@ -76,6 +76,9 @@ describe('ommlToLatex', () => {
     expect(ommlToLatex(`<m:oMath>${r('for all', P)}${r('x')}</m:oMath>`)).toBe(
       String.raw`\text{for all}x`,
     )
+    expect(ommlToLatex(`<m:oMath>${r('x > y or', P)}${r('z')}</m:oMath>`)).toBe(
+      String.raw`\text{x > y or}z`,
+    )
     expect(ommlToLatex(`<m:oMath>${r('d', P)}${r('x')}</m:oMath>`)).toBe(String.raw`\mathrm{d}x`)
   })
 
