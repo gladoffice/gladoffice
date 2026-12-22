@@ -45,11 +45,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # the font specs read the hosted fonts' manifest when they are listed
-      - name: Setup with the hosted fonts
+      # font-site.spec.ts and template-site.spec.ts read packed files when they are listed
+      - name: Setup with every pack
         uses: ./.github/actions/web-setup
         with:
-          packs: fonts
+          packs: all
       - name: The tests and the shards
         id: plan
         shell: bash
