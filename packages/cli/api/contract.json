@@ -1177,6 +1177,7 @@
     "bar-underfull",
     "below_ground",
     "broken_ref",
+    "broken_xml",
     "chart_empty",
     "chart_ref",
     "clipping",

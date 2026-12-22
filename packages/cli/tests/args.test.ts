@@ -27,6 +27,30 @@ describe('parseArgs', () => {
     expect(c.flags).toEqual({ force: true, to: 'docx' })
   })
 
+  it('reads -o as --out, never as a file name or as the value of the flag before it', () => {
+    expect(parseArgs(['apply', 'a.xlsx', '-o', 'b.xlsx'])).toMatchObject({
+      positionals: ['apply', 'a.xlsx'],
+      flags: { out: 'b.xlsx' },
+    })
+    expect(parseArgs(['apply', 'a.xlsx', '--ops', '-o', 'b.xlsx']).flags).toEqual({
+      ops: true,
+      out: 'b.xlsx',
+    })
+  })
+
+  it('refuses any other single-dash argument', () => {
+    for (const arg of ['-f', '-out', '-o=b.xlsx', '-5'])
+      expect(() => parseArgs(['apply', 'a.xlsx', arg, 'b.xlsx'])).toThrow(
+        `unknown option ${arg.split('=')[0]}`,
+      )
+  })
+
+  it('keeps a lone -, a negative number as a value and everything after --', () => {
+    const r = parseArgs(['read', '-', '--target', '-16', '--', '-o', '-x.docx'])
+    expect(r.positionals).toEqual(['read', '-', '-o', '-x.docx'])
+    expect(r.flags).toEqual({ target: '-16' })
+  })
+
   it('treats a trailing flag as boolean and stops at --', () => {
     const r = parseArgs(['open', '--json', '--', '--weird-name.docx'])
     expect(r.flags).toEqual({ json: true })

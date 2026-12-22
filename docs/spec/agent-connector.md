@@ -480,6 +480,13 @@ required parameter is the invalid_argument envelope`, `packages/cli/tests/mcp-pa
   - `hands back every page picture of a batch conversion`
   - `hands back every file an audio project unpack writes` (`audio_unpack` lists the
     folder's files it wrote in `detail.files`, 2026-12-08)
+- **Short options.** Options start with two dashes; `-h` is `--help` and `-o` is `--out`. Any
+  other argument that starts with one dash is refused (`unknown_option`), so a misread option
+  never leaves a command writing over its input. A lone `-`, a negative number as an option's
+  value (`--target -16`) and everything after `--` are taken as given. Tests in
+  `packages/cli/tests/args.test.ts`:
+  - `reads -o as --out, never as a file name or as the value of the flag before it`
+  - `refuses any other single-dash argument`
 - **New outputs.** Every write goes through `writeOutput` in `fs.ts`. An output that did
   not exist when the command resolved it (an `--out`, a new file at the input's path, a file
   beside it, a video's WebM fallback, an `.srt`) is created only if it still does not exist
