@@ -334,6 +334,13 @@ export function homeCardName(action: string): RegExp {
  */
 const EDITOR_OPEN_MS = 120_000
 
+/**
+ * The editor tab in front when a file was dropped: the file opens in a tab of its own, and
+ * until that tab showed, `editor()` took the old one, hidden a moment later, and waited out
+ * the test (GitHub's runner, 2026-12-22).
+ */
+const droppedOn = new WeakMap<Page, string>()
+
 export async function editor(page: Page, kind: PageKind): Promise<Locator>
 export async function editor(page: Page, kind: IslandKind): Promise<FrameLocator>
 export async function editor(page: Page, kind: Kind): Promise<EditorRoot>
@@ -345,6 +352,9 @@ export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
   // id, so it still finds the editor after the test goes Home or to another tab.
   const active = page.locator('.editor-panel:not([hidden])')
   const open = { timeout: EDITOR_OPEN_MS }
+  const from = droppedOn.get(page)
+  if (from) await expect(active).not.toHaveAttribute('id', from, open)
+  droppedOn.delete(page)
   await expect(active.locator(`${host}[data-editor-kind="${kind}"]`)).toBeVisible(open)
   await expect(active.locator('.editor-loading')).toHaveCount(0, open)
   const panel = `[id="${await active.getAttribute('id')}"]`
@@ -560,6 +570,10 @@ export async function dropFile(
     },
     { name, bytes: [...bytes], mimeType },
   )
+  const from = await page
+    .locator('.editor-panel:not([hidden])')
+    .evaluateAll((panels) => panels[0]?.id)
+  if (from) droppedOn.set(page, from)
   // Opening the file is setup, not the behaviour under test: keep it clear of the short
   // action timeouts some specs set (Firefox answers the drop late on a busy machine).
   await page.dispatchEvent('body', 'drop', { dataTransfer: data }, { timeout: 30_000 })

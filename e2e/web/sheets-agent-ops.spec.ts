@@ -145,6 +145,42 @@ const cellOf = (frame: FrameLocator, sheet: string, a1: string) =>
 
 const dock = (page: Page) => page.locator('#agent-dock')
 
+// docs/spec/agent-editors.md, A document still opening
+test('a message sent while a workbook opens is answered over the workbook', async ({
+  page,
+}, testInfo) => {
+  const path = testInfo.outputPath('opening.xlsx')
+  await writeFile(path, await workbook({ Quarterly: [['Region', 'Sales']] }))
+  await fallbackFileApis(page)
+  // the file cannot open before its engine arrives
+  let release!: () => void
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/gladoffice_xlsx_wasm_bg*.wasm', async (route) => {
+    await held
+    await route.continue()
+  })
+  try {
+    await page.goto('/')
+    await configureProvider(page)
+    const requests = await mockMessages(page, [textReply('One sheet.')])
+    await openFile(page, path)
+    // the editor is there, with its grid still a placeholder
+    const frame = page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind="sheets"]')
+    await expect(frame.locator('main.app-shell')).toHaveAttribute('aria-busy', 'true')
+    await page.locator('#ai-button').click()
+    const composer = dock(page).getByRole('textbox', { name: 'Your message' })
+    await composer.fill('What is in this file?')
+    await composer.press('Enter')
+    await expect(dock(page).locator('.status')).toHaveText('Preparing your request…')
+    expect(requests).toHaveLength(0)
+    release()
+    await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText('One sheet.')
+    expect(requests[0]).toContain('Quarterly')
+  } finally {
+    release()
+  }
+})
+
 test('editor operations an AI run applies survive Save As and reopening', async ({
   page,
 }, testInfo) => {

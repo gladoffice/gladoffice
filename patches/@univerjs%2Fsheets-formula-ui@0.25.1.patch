@@ -13,7 +13,18 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..801a356c15cd850df350aea88643a66b
  					const [range] = e.textRanges;
  					if (range.collapsed && isShowRef.current) {
  						const { startOffset } = range;
-@@ -4161,6 +4163,7 @@ const FormulaEditor = forwardRef((props, ref) => {
+@@ -4006,7 +4008,9 @@ function SearchFunctionFactory(props, ref) {
+ 		if (!isEnableMouseEnterOrOut.current) return;
+ 		setActive(-1);
+ 	}
+-	useEffect(() => {
++	// Modified by GladOffice: the list takes Tab, Enter and the arrows before it shows; in an
++	// effect after the paint, a Tab on a slow computer ended the edit instead of accepting
++	useLayoutEffect(() => {
+ 		if (!searchList.length) return;
+ 		const operationId = `sheet.formula-embedding-editor.search_function.${editorId}`;
+ 		const d = new DisposableCollection();
+@@ -4161,6 +4165,7 @@ const FormulaEditor = forwardRef((props, ref) => {
  	var _document$getBody$dat, _document$getBody, _configService$getCon, _configService$getCon2;
  	const { errorText, initValue, unitId, subUnitId, isFocus: _isFocus = true, isSupportAcrossSheet = false, onFocus = noop, onBlur = noop, onChange: propOnChange, onVerify, className, editorId: propEditorId, moveCursor = true, onFormulaSelectingChange: propOnFormulaSelectingChange, keyboardEventConfig, onMoveInEditor, resetSelectionOnBlur = true, autoScrollbar = true, isSingle = true, disableSelectionOnClick = false, autofocus = true, disableContextMenu, style, borderless = false, canvasStyle } = props;
  	const editorService = useDependency(IEditorService);
@@ -21,7 +32,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..801a356c15cd850df350aea88643a66b
  	const sheetEmbeddingRef = useRef(null);
  	const onChange = useEvent(propOnChange);
  	useImperativeHandle(ref, () => ({ isClickOutSide: (e) => {
-@@ -4289,6 +4292,9 @@ const FormulaEditor = forwardRef((props, ref) => {
+@@ -4289,6 +4294,9 @@ const FormulaEditor = forwardRef((props, ref) => {
  		let focusRetryFrame = 0;
  		let finalFocusRetryFrame = 0;
  		const retryFocus = () => {
