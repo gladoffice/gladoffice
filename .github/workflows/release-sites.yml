@@ -17,6 +17,7 @@ jobs:
     uses: ./.github/workflows/release-suite.yml
     permissions:
       contents: read
+      actions: read
       issues: write
     with:
       level: sites

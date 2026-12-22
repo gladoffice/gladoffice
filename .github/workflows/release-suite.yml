@@ -438,13 +438,17 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # The visual diff (e2e/web/visual-diff.spec.ts) against the baselines of the last green
-  # run: a run without baselines, or one started with record-visual-baselines, records
-  # them; a run that passes keeps them for the next (the cache saves only on success), so
-  # a changed look keeps failing until a run records it.
+  # The visual diff (e2e/web/visual-diff.spec.ts) against the baselines of the last run
+  # whose visual diff passed. Only a run started with record-visual-baselines records them;
+  # without any the job fails, so it never passes without a comparison. An artifact, not a
+  # cache: GitHub evicts a cache early, and every pass renews the artifact's 90 days.
   visual-diff:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # the baselines are an earlier run's artifact
+      actions: read
     # one pass took 1.1 h locally at load 10-30 (308 tests, one worker)
     timeout-minutes: 180
     env:
@@ -458,12 +462,24 @@ jobs:
           browsers: chromium
       - name: The build
         uses: ./.github/actions/web-dist
-      - name: Baselines of the last green run
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: visual-baselines
-          key: visual-baselines-${{ github.run_id }}
-          restore-keys: visual-baselines-
+      - name: Baselines of the last run that passed
+        if: ${{ !inputs.record-visual-baselines }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # from this branch or main, and never from a fork's run
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=visual-baselines&per_page=100" \
+            --jq '[.artifacts[] | select((.expired | not)
+              and .workflow_run.head_repository_id == .workflow_run.repository_id
+              and (.workflow_run.head_branch | IN("main", env.GITHUB_REF_NAME)))]
+              | sort_by(.created_at) | last | .workflow_run.id // empty')"
+          if [ -z "$run" ]; then
+            echo "::error::There are no visual-diff baselines to compare with. Start the suite with record-visual-baselines to record them."
+            exit 1
+          fi
+          echo "Baselines of run $run"
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name visual-baselines --dir visual-baselines
       - name: Compare with the baselines, or record them
         shell: bash
         env:
@@ -472,13 +488,19 @@ jobs:
         run: |
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
           tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
-          update=""
-          if [ "$RECORD" = "true" ] || [ ! -d visual-baselines/chromium ]; then
-            echo "Recording the visual-diff baselines"
-            update="--update-snapshots"
-          fi
+          # none: a state without a baseline fails its retry too, instead of recording itself
+          update=none
+          if [ "$RECORD" = "true" ]; then update=all; fi
           bunx playwright test -c e2e/web/playwright.config.ts e2e/web/visual-diff.spec.ts \
-            --project=chromium $update --reporter=list
+            --project=chromium --update-snapshots=$update --reporter=list
+      - name: Keep the baselines for the next run
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: visual-baselines
+          path: visual-baselines
+          retention-days: 90
+          if-no-files-found: error
+          overwrite: true
       - name: Differences
         if: ${{ failure() || cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

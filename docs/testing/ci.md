@@ -268,10 +268,12 @@ record new visual-diff baselines after an intended change:
   that lists fewer sites than the pictures' or families' names use fails.
 - `render-harness`: `flow-export`, `video-glyphs`, `video-look` and `video-strokes` with the
   artboard render harness on 4400, on three browsers.
-- `visual-diff`: `e2e/web/visual-diff.spec.ts` against the baselines of the last green run,
-  kept in the Actions cache (`visual-baselines-<run id>`; the newest restores). A run without
-  baselines, or started with `record-visual-baselines`, records them. The cache saves only
-  when the job passes, so a changed look keeps failing until someone records it.
+- `visual-diff`: `e2e/web/visual-diff.spec.ts` against the baselines of the last run
+  whose visual diff passed, on `main` or the same branch: the artifact `visual-baselines`,
+  kept for 90 days and renewed by every pass. Only a run started with
+  `record-visual-baselines` records them; without any, or without one state's, the job fails.
+  They are uploaded only when the job passes, so a changed look keeps failing until someone
+  records it.
 - `ui-sweep`: `bun run sweep:ui` (`e2e/sweep/`) against the build on 4174 with
   `GLADOFFICE_SWEEP_OUT=ui-sweep`; the folder (its `REPORT.md` and screenshots) is the
   artifact `ui-sweep`. A report, not a gate: it fails only when the sweep crashes
@@ -631,16 +633,15 @@ electron:addon`, never on install. The root package's own `postinstall` (zh-TW
 
 ## Caches
 
-| Cache                                                                                 | Key                                                                                              | Where                               |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ----------------------------------- |
-| Bun packages (`~/.bun/install/cache`)                                                 | system + `bun.lock`                                                                              | `.github/actions/web-setup`         |
-| Playwright browsers                                                                   | system + Playwright version + browsers                                                           | `.github/actions/web-setup`         |
-| generated WASM (`packages/xlsx-wasm/generated`, `packages/trace-wasm/generated`)      | system + the spreadsheet engine's and the image tracer's Rust sources and build scripts          | `.github/actions/wasm`              |
-| `wasm-bindgen` 0.2.114 binary                                                         | system + version                                                                                 | `.github/actions/wasm`              |
-| cargo registry and targets (rust-cache)                                               | one shared entry per system and lockfiles, saved from `main` by `ci.yml` › `test` and `os-build` | `.github/actions/wasm`              |
-| the CLI addon's targets (`apps/desktop/native/target`), Linux x64 only (about 0.5 GB) | Rust target + toolchain + `apps/desktop/native/Cargo.lock`                                       | `cli-native.yml`                    |
-| ESLint (`node_modules/.cache/eslint`)                                                 | `bun.lock` + eslint config + commit (newest restores)                                            | `ci.yml` › `checks`                 |
-| visual-diff baselines                                                                 | run id (newest restores)                                                                         | `release-suite.yml` › `visual-diff` |
+| Cache                                                                                 | Key                                                                                              | Where                       |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------- |
+| Bun packages (`~/.bun/install/cache`)                                                 | system + `bun.lock`                                                                              | `.github/actions/web-setup` |
+| Playwright browsers                                                                   | system + Playwright version + browsers                                                           | `.github/actions/web-setup` |
+| generated WASM (`packages/xlsx-wasm/generated`, `packages/trace-wasm/generated`)      | system + the spreadsheet engine's and the image tracer's Rust sources and build scripts          | `.github/actions/wasm`      |
+| `wasm-bindgen` 0.2.114 binary                                                         | system + version                                                                                 | `.github/actions/wasm`      |
+| cargo registry and targets (rust-cache)                                               | one shared entry per system and lockfiles, saved from `main` by `ci.yml` › `test` and `os-build` | `.github/actions/wasm`      |
+| the CLI addon's targets (`apps/desktop/native/target`), Linux x64 only (about 0.5 GB) | Rust target + toolchain + `apps/desktop/native/Cargo.lock`                                       | `cli-native.yml`            |
+| ESLint (`node_modules/.cache/eslint`)                                                 | `bun.lock` + eslint config + commit (newest restores)                                            | `ci.yml` › `checks`         |
 
 A job whose WASM cache hits compiles no Rust for it; on a miss each job that needs the WASM
 builds it once (a few minutes) and the next run hits. The cargo entries are one

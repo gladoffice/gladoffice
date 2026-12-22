@@ -211,6 +211,15 @@ test('the full suite runs set full in its shards and every server spec in the ha
   const visual = job(full, 'visual-diff')
   for (const spec of NEEDS_BASELINES) assert.match(visual, new RegExp(`e2e/web/${spec}`))
   assert.match(visual, /GLADOFFICE_VISUAL_BASELINES:/)
+  // missing baselines fail the job: only a run asked to record writes any, and they are kept
+  // as an artifact, since a cache can be evicted between two suites
+  assert.doesNotMatch(visual, /actions\/cache|-d visual-baselines/)
+  assert.match(visual, /if \[ -z "\$run" \]; then\s+echo "::error::[^\n]+\s+exit 1/)
+  assert.match(visual, /update=none\s+if \[ "\$RECORD" = "true" \]; then update=all; fi/)
+  assert.match(visual, /name: visual-baselines\s+path: visual-baselines\s+retention-days: 90/)
+  // a called workflow's job gets no more than its caller grants, even where it is skipped
+  for (const name of ['full.yml', 'release-lite.yml', 'release-sites.yml'])
+    assert.match(workflow(name), /actions: read/, name)
 })
 
 test('the full set leaves out the load-sensitive specs, and a serial job runs each alone after the shards', () => {

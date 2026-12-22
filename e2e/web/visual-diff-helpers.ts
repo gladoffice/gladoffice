@@ -515,7 +515,8 @@ function compareDumps(base: StyleDump, now: StyleDump): string[] {
 /**
  * Capture a state: settle, compare the full-viewport screenshot and the computed styles
  * with the baselines (soft, so both are reported), recording them when they are missing or
- * the run updates snapshots. `mask` covers what changes from run to run, in both.
+ * the run updates snapshots, never under --update-snapshots=none. `mask` covers what changes
+ * from run to run, in both.
  */
 export async function capture(
   page: Page,
@@ -559,6 +560,10 @@ export async function capture(
   const update = info.config.updateSnapshots
   if (update === 'all' || update === 'changed' || !existsSync(file)) {
     const missing = !existsSync(file)
+    if (update === 'none') {
+      expect.soft(false, `${file} is missing`).toBe(true)
+      return
+    }
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, json)
     if (missing && update !== 'all' && update !== 'changed')
