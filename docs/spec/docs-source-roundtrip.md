@@ -119,6 +119,13 @@ rules those cases hold:
   - `page setup is written into the section, not into its tracked older copy`
   - `a field whose result has a tracked format change is read whole`
   - `page setup and a new section break keep a tracked section change whole` (CLI)
+- An edited header or footer writes the text paragraphs of a block content control (Word's
+  page number) once, from the model, without the control; the control's pictures and tables
+  stay, and a control without text stays whole. An unedited part is saved as it was
+  (2026-12-22).
+  - `a footer edit writes the page number of a content control once`
+  - `a footer edit keeps the pictures and tables of a content control, once`
+  - `a footer edit keeps a content control without text as it was`
 - A save without edits rewrites no block. The editor hands back every block the way
   the parser read it: a run that is only a line or page break keeps its own (plain)
   formatting instead of joining the styled run before it, and a hyperlink whose

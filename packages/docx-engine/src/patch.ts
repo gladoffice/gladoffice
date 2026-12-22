@@ -2525,12 +2525,27 @@ function headerFooterPartXml(
     const closeIdx = originalXml.lastIndexOf(`</${root}>`)
     if (open && closeIdx >= 0) {
       const openIdx = originalXml.indexOf(open)
-      const children = splitXmlChildren(originalXml.slice(openIdx + open.length, closeIdx))
-      // a picture-only line is in the model (parse.ts, isHfPictureLine): written from it
-      const isProtectedPara = (xml: string) =>
-        /<w:drawing[\s>]|<w:pict[\s>]|<w:object[\s>]/.test(xml) && !isHfPictureLine(xml)
-      const isTextPara = (c: { name: string; xml: string }) =>
-        c.name === 'w:p' && !isWatermarkChild(c) && !isProtectedPara(c.xml)
+      type Child = { name: string; xml: string; inControl?: boolean }
+      // a picture-only line is in the model (parse.ts, isHfPictureLine), outside a control:
+      // written from it
+      const isProtectedPara = (c: Child) =>
+        /<w:drawing[\s>]|<w:pict[\s>]|<w:object[\s>]/.test(c.xml) &&
+        (c.inControl || !isHfPictureLine(c.xml))
+      const isTextPara = (c: Child) =>
+        c.name === 'w:p' && !isWatermarkChild(c) && !isProtectedPara(c)
+      // the text paragraphs in a content control (Word's page number) are in the model too:
+      // the control goes, or its text would be written a second time
+      const withoutControl = (c: Child): Child[] => {
+        if (c.name !== 'w:sdt' || isWatermarkChild(c)) return [c]
+        const content = firstElement(c.xml, 'w:sdtContent')
+        const inside = splitXmlChildren(content.replace(/^<[^>]*>|<\/w:sdtContent>$/g, ''))
+          .flatMap(withoutControl)
+          .map((child) => ({ ...child, inControl: true }))
+        return inside.some(isTextPara) ? inside : [c]
+      }
+      const children = splitXmlChildren(originalXml.slice(openIdx + open.length, closeIdx)).flatMap(
+        withoutControl,
+      )
       // even with only text paragraphs: a picture line written from the model needs the
       // part's own root namespace declarations (a:, pic: and the like)
       const parts: string[] = []
