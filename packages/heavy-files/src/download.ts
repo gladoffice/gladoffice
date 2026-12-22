@@ -47,12 +47,19 @@ function join(chunks: Uint8Array[]): Uint8Array {
   return out
 }
 
-/** a piece whose bytes differ in size from its folder's list: stored or served damaged */
-export class PieceSizeError extends Error {
-  constructor(url: string) {
-    super(`${url} does not match its build`)
-    this.name = 'PieceSizeError'
+/**
+ * The error for a piece that is not the one its build named, after dropping it from every cache:
+ * the service worker and MODELS_CACHE answer from the cache first, so a stored damaged piece
+ * would fail every Retry the same way.
+ */
+async function damaged(url: string): Promise<Error> {
+  try {
+    for (const name of await caches.keys())
+      await (await caches.open(name)).delete(url, { ignoreVary: true })
+  } catch {
+    // storage that cannot be read holds nothing to drop
   }
+  return new Error(`${url} does not match its build`)
 }
 
 /**
@@ -90,7 +97,7 @@ export async function download(
       const bytes = join(chunks)
       // a body the host encoded reaches us decoded, so its size is not the listed one
       if (!encoded && sizes?.[i] !== undefined && bytes.length !== sizes[i])
-        throw new PieceSizeError(url)
+        throw await damaged(url)
       return unpack ? gunzip(bytes) : bytes
     }),
   )
@@ -120,7 +127,7 @@ export async function loadVerified(
         await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>),
       )
       const hex = [...digest].map((b) => b.toString(16).padStart(2, '0')).join('')
-      if (bytes.length !== size || hex !== sha256) throw new Error(`${at} does not match its build`)
+      if (bytes.length !== size || hex !== sha256) throw await damaged(at)
       if (kept) onBytes(size)
       // A full or blocked store only costs the next use a download: these checked bytes still run.
       else await store?.put(at, new Response(bytes as Uint8Array<ArrayBuffer>)).catch(() => {})

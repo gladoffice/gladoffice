@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from 'vitest'
 import type { OpenedSpeech } from '../src/engine'
 import type { G2P } from '../src/g2p'
 import type { PhonemeWord } from '../src/g2p/types'
-import { PieceSizeError } from '@gladoffice/heavy-files'
 import { speechHandler, type OpenSpeech, type TtsReply, type TtsRequest } from '../src/protocol'
 import type { SpeechModel } from '../src/synth'
 
@@ -166,26 +165,13 @@ describe('speech worker protocol', () => {
     ])
   })
 
-  it('a piece of the wrong size forgets what was stored of the folder', async () => {
-    const replies: TtsReply[] = []
+  it('a failure that is not a cancel keeps what was stored of the folder', async () => {
     const forget = vi.fn(async () => {})
-    const damaged = new PieceSizeError('https://x/tts/a/model.onnx.0.gz')
-    // in the model's open, or in a voice loaded on first use
-    const open = vi
-      .fn<OpenSpeech>()
-      .mockRejectedValueOnce(damaged)
-      .mockResolvedValueOnce({ ...opened(), voice: async () => Promise.reject(damaged) })
-    const handle = speechHandler(open, (reply) => replies.push(reply), forget)
-    await handle(speak(1, 'one.'))
-    expect(forget).toHaveBeenCalledOnce()
-    expect(forget).toHaveBeenCalledWith('https://x/tts/a/')
-    expect(replies.at(-1)).toMatchObject({ type: 'error', id: 1 })
-    await handle(speak(2, 'two.'))
-    expect(forget).toHaveBeenCalledTimes(2)
-    // any other failure keeps what was stored
-    open.mockRejectedValueOnce(new Error('offline'))
-    await handle(speak(3, 'three.'))
-    expect(forget).toHaveBeenCalledTimes(2)
+    const open = vi.fn<OpenSpeech>().mockRejectedValueOnce(new Error('offline'))
+    const replies: TtsReply[] = []
+    await speechHandler(open, (reply) => replies.push(reply), forget)(speak(1, 'one.'))
+    expect(replies).toEqual([{ type: 'error', id: 1, message: 'offline' }])
+    expect(forget).not.toHaveBeenCalled()
   })
 
   it('a model that fails to run is opened again for the next request', async () => {

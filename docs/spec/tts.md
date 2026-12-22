@@ -206,14 +206,12 @@ tools/check-web-build.mjs` passes with unchanged budgets.
   (`DecompressionStream`) unless the host already did (`Content-Encoding: gzip`, as vite
   preview sends for `.gz`; the converter's pieces work the same way), joins them, and counts
   the bytes for its progress bar. A piece whose bytes as served differ from the size
-  `files.json` gives for it (damaged storage, a proxy that rewrote it) fails the load, and the
-  speech worker then forgets everything stored of the folder, so Retry downloads it again
-  instead of reading the same damaged piece. Acceptance
+  `files.json` gives for it (damaged storage, a proxy that rewrote it) fails the load and is
+  dropped from the cache, so Retry downloads it again instead of reading the same damaged
+  piece (architecture.md, Heavy files on use). Acceptance
   (`packages/heavy-files/tests/download.test.ts`): `joins gzipped pieces and decompresses
 them, counting the bytes downloaded`, `takes a piece the host already unpacked
-(Content-Encoding: gzip) as it is`, `a piece whose size differs from files.json fails`;
-  (`packages/tts/tests/protocol.test.ts`) `a piece of the wrong size forgets what was stored
-of the folder`.
+(Content-Encoding: gzip) as it is`, `a piece whose size differs from files.json fails`.
 - **One mechanism:** the cut-out's download, piece list and onnxruntime loader are
   generalised into one shared export used by both the cut-out and speech, and the
   onnxruntime-web runtime files are served once for both. `bun run check:duplicates`

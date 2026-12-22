@@ -1,15 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/architecture.md, Heavy files on use: the worker's download of a folder's files.
 import { gzipSync } from 'node:zlib'
-import { describe, expect, it } from 'vitest'
-import {
-  download,
-  downloadBytes,
-  loadFile,
-  loadVerified,
-  PieceSizeError,
-  pieceUrls,
-} from '../src/download'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { download, downloadBytes, loadFile, loadVerified, pieceUrls } from '../src/download'
 
 const serve = (files: Record<string, Uint8Array>) =>
   (async (url: string, init?: RequestInit) => {
@@ -85,7 +78,7 @@ describe('heavy file download', () => {
     const sizes = { 'voices/a.bin.gz': [piece.length + 1] }
     const fetcher = serve({ 'https://x/voices/a.bin.gz': piece })
     const loading = loadFile('https://x/', 'voices/a.bin', sizes, () => {}, { fetcher })
-    await expect(loading).rejects.toBeInstanceOf(PieceSizeError)
+    await expect(loading).rejects.toThrow('https://x/voices/a.bin.gz does not match its build')
     // a file the list does not size is taken as it comes
     const free = serve({ 'https://x/a.wasm': new Uint8Array([1, 2]) })
     expect(await loadFile('https://x/', 'a.wasm', {}, () => {}, { fetcher: free })).toEqual(
@@ -133,6 +126,55 @@ describe('heavy file download', () => {
       /does not match/,
     )
     expect(kept.has('https://site/models/ab/m.1.onnx')).toBe(false)
+  })
+
+  describe('a damaged stored piece', () => {
+    const good = new Uint8Array([1, 2, 3])
+    const cut = () => new Response(new Uint8Array([1, 2]))
+    /** Cache Storage with one cache, `name`, holding `url` cut short, and another piece */
+    const storage = (name: string, url: string) => {
+      const kept = new Map([
+        [url, cut()],
+        ['https://x/tts/a/other.gz', cut()],
+      ])
+      const cache = {
+        match: async (at: string) => kept.get(at)?.clone(),
+        put: async (at: string, response: Response) => void kept.set(at, response),
+        delete: async (at: string) => kept.delete(at),
+      }
+      vi.stubGlobal('caches', { keys: async () => [name], open: async () => cache })
+      return { kept, cache }
+    }
+    afterEach(() => vi.unstubAllGlobals())
+
+    it('is dropped from the service worker cache, so the next try downloads it again', async () => {
+      const url = 'https://x/tts/a/model.onnx'
+      const { kept, cache } = storage('gladoffice-tts', url)
+      // the service worker answers cache first (apps/web/config/service-worker.ts)
+      const fetcher = (async (at: string) =>
+        (await cache.match(at)) ?? serve({ [url]: good })(at)) as typeof fetch
+      const load = () =>
+        loadFile('https://x/tts/a/', 'model.onnx', { 'model.onnx': [3] }, () => {}, { fetcher })
+      await expect(load()).rejects.toThrow(/does not match/)
+      expect([...kept.keys()]).toEqual(['https://x/tts/a/other.gz'])
+      expect(await load()).toEqual(good)
+    })
+
+    it('is dropped from the models cache too', async () => {
+      const url = 'https://x/models/ab/m.onnx'
+      const { cache } = storage('gladoffice-models', url)
+      const sha256 = Buffer.from(await crypto.subtle.digest('SHA-256', good)).toString('hex')
+      const load = () =>
+        loadVerified(
+          [{ url: 'models/ab/m.onnx', size: 3, sha256 }],
+          'https://x/',
+          cache,
+          () => {},
+          { fetcher: serve({ [url]: good }) },
+        )
+      await expect(load()).rejects.toThrow(/does not match/)
+      expect(await load()).toEqual(good)
+    })
   })
 
   it('a verified download still runs when Cache Storage is full', async () => {

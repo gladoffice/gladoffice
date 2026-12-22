@@ -1150,7 +1150,10 @@ when the page finished loading before the call`). The desktop app registers none
     fallback page or an error status is a failure; an aborted signal stops every request. The
     files are written after the build is measured, like the converter; the dev server answers
     `<path>/<any>/<file>` from the sources. Each folder is kept in its own cache,
-    `gladoffice-<path>`, cache first, and activation drops another release's folder.
+    `gladoffice-<path>`, cache first, and activation drops another release's folder. A piece
+    whose size or hash is not the listed one fails the load and is dropped from every cache,
+    so Retry downloads it again for each model (`packages/heavy-files/tests/download.test.ts`:
+    `a damaged stored piece`).
     - `ort/<hash>/`: onnxruntime-web 1.31.1, served once for every model: its two builds,
       each a script, its WebAssembly glue and binary, WebAssembly (`ort.wasm.min.mjs`, 15 MB
       raw, about 2.5 MB compressed on the way) and WebGPU (`ort.webgpu.min.mjs` with the
