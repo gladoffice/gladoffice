@@ -11,8 +11,8 @@
  * does, keeping the query, so the app's New links work (docs/spec/shell.md, Deep links):
  *   node tools/serve-static.mjs dist 4600
  * With `--pages` it serves a site of pages as Cloudflare Pages does: `/a` from `a.html`, `/a/`
- * from `a/index.html`, a missing page from the nearest `404.html` (the style site,
- * docs/spec/styles-site.md):
+ * from `a/index.html`, `/a.html` with 308 to `/a`, each address with its own `_headers` rules, a
+ * missing page from the nearest `404.html` (the style site, docs/spec/styles-site.md):
  *   node tools/serve-static.mjs dist-styles 4263 --pages
  */
 import { createHash } from 'node:crypto'
@@ -22,6 +22,7 @@ import { resolve, sep } from 'node:path'
 import {
   contentType,
   headersForPath,
+  pagesAddress,
   staticHeadersFile,
 } from '../apps/web/config/static-headers.ts'
 
@@ -80,6 +81,11 @@ const server = createServer((request, response) => {
   const file = found.file
   for (const [name, value] of Object.entries(headersForPath(rules(), pathname)))
     response.setHeader(name, value)
+  const address = pagesAddress(url.pathname)
+  if (pages && found.status === 200 && address !== url.pathname) {
+    response.writeHead(308, { Location: `${address}${url.search}` }).end()
+    return
+  }
   // a missing file, or one a rebuild removed after the lookup, is a 404, never a crash
   let body
   try {

@@ -16,7 +16,11 @@ import {
   writeContentSite,
   type ContentPage,
 } from '../config/usercontent'
-import { localAppOrigins, localContentOrigins } from '../config/usercontent-site'
+import {
+  localAppOrigins,
+  localContentOrigins,
+  previewContentPage,
+} from '../config/usercontent-site'
 
 const APP = 'https://gladoffice.com'
 const site = contentSite([APP, ...DESKTOP_APP_ORIGINS])
@@ -415,6 +419,48 @@ describe('the content site', () => {
     }
   })
 
+  it('the preview answers a content page as Cloudflare Pages does: 308, then the policy of the address without .html', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-usercontent-'))
+    try {
+      const file = writeContentSite(dir, `${APP}/`).pages.show
+      const clean = file.replace(/\.html$/, '')
+      const at = (
+        path: string,
+        rules = parseStaticHeaders(readFileSync(join(dir, '_headers'), 'utf8')),
+      ) => previewContentPage(dir, rules, path, ['http://localhost:4174'])
+      const moved = at(`/${file}`)
+      expect([moved.status, moved.headers.Location, moved.body]).toEqual([
+        308,
+        `/${clean}`,
+        undefined,
+      ])
+      const page = at(`/${clean}`)
+      expect(page.status).toBe(200)
+      expect(page.body).toBe(readFileSync(join(dir, file), 'utf8'))
+      expect(page.headers['Content-Security-Policy']).toContain(
+        'frame-ancestors http://localhost:4174; sandbox',
+      )
+      // a rule for the .html address alone leaves the page to the site-wide policy, as on the host
+      const old = parseStaticHeaders(
+        `/*\n  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'\n/${file}\n  ! Content-Security-Policy\n  Content-Security-Policy: sandbox\n`,
+      )
+      expect(at(`/${clean}`, old).headers['Content-Security-Policy']).toBe(
+        "default-src 'none'; frame-ancestors 'none'",
+      )
+      for (const path of [
+        '/',
+        '/other',
+        '/other.html',
+        '/_headers',
+        '/desktop-headers.json',
+        '/../x',
+      ])
+        expect(at(path).status, path).toBe(404)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
   it('the build writes the pages and host headers that say the same', () => {
     const dir = mkdtempSync(join(tmpdir(), 'gladoffice-usercontent-'))
     try {
@@ -436,6 +482,11 @@ describe('the content site', () => {
         }
       for (const file of Object.values(written.pages))
         expect(headersForPath(rules, `/${file}`)).toEqual(written.headers(file, [APP]))
+      // Cloudflare Pages sends /page.html to /page and gives that address's rules
+      for (const file of Object.values(written.pages))
+        expect(headersForPath(rules, `/${file.replace(/\.html$/, '')}`)).toEqual(
+          written.headers(file, [APP]),
+        )
       // each page's own lines, which the next release's deploy adds back when it keeps the page
       // (tools/release-manifest.mjs --carry-over)
       const own = JSON.parse(readFileSync(join(dir, list!), 'utf8'))
@@ -443,9 +494,10 @@ describe('the content site', () => {
       for (const [file, lines] of Object.entries(own as Record<string, string[]>))
         expect(text).toContain(`/${file}\n${lines.map((line) => `  ${line}`).join('\n')}\n`)
       // anything else there is framed by no one and runs nothing
-      expect(headersForPath(rules, '/other.html')['Content-Security-Policy']).toBe(
-        "default-src 'none'; frame-ancestors 'none'",
-      )
+      for (const path of ['/other.html', '/other', '/show', '/', `/${written.pages.show}x`])
+        expect(headersForPath(rules, path)['Content-Security-Policy'], path).toBe(
+          "default-src 'none'; frame-ancestors 'none'",
+        )
       // the desktop app's scheme serves the same pages without frame-ancestors
       const desktop = JSON.parse(readFileSync(join(dir, 'desktop-headers.json'), 'utf8'))
       expect(desktop[written.pages.show]['Content-Security-Policy']).not.toContain(
