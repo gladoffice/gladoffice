@@ -2405,7 +2405,11 @@ saves its drawing and undoes`.
   and the arrows from the moment it shows. Univer listened only after the browser had drawn
   it, so on a slow computer Tab entered `=SUM` as it stood (#NAME?) and moved to the next
   cell; the same patch closes that gap (2026-12-22; E2E, `sheets-formulas.spec.ts`:
-  `Tab accepts a function from the moment the list shows it`).
+  `Tab accepts a function from the moment the list shows it`). The list follows the text
+  300 ms after the last key. It takes keys only while the formula and the caret are still
+  the ones it was made for; otherwise each key does what it does without a list. Before, after
+  `=A` and a pause, `1` and Enter put a function in place of `A1` (2026-12-22; `Enter and Tab
+leave a formula typed on past its suggestions as it is`).
 - **Language and theme.** The chrome reads the language from its store; the island
   runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
   dictionaries. Colours come from the tokens, so the theme switch needs no code.

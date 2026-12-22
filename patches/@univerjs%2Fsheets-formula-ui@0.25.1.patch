@@ -13,7 +13,44 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..801a356c15cd850df350aea88643a66b
  					const [range] = e.textRanges;
  					if (range.collapsed && isShowRef.current) {
  						const { startOffset } = range;
-@@ -4006,7 +4008,9 @@ function SearchFunctionFactory(props, ref) {
+@@ -3922,6 +3924,11 @@ const useFormulaSearch = (isNeed, nodes = [], editor) => {
+ 	const [searchText, setSearchText] = useState("");
+ 	const indexRef = useRef(-1);
+ 	const stateRef = useStateRef({ nodes });
++	// Modified by GladOffice: the formula and the caret the list was made for. The list follows
++	// a key only 300 ms later; until then its keys do what they do without it: after `=A`, `1`
++	// and Enter put a function in place of A1
++	const madeForRef = useRef("");
++	const atCaret = () => `${editor.getCursorPosition()} ${editor.getDocumentData().body.dataStream}`;
+ 	const reset = () => {
+ 		setSearchList([]);
+ 		setSearchText("");
+@@ -3941,6 +3948,7 @@ const useFormulaSearch = (isNeed, nodes = [], editor) => {
+ 						if (currentNode && typeof currentNode !== "string" && currentNode.nodeType === sequenceNodeType.FUNCTION) {
+ 							indexRef.current = currentNodeIndex;
+ 							const token = currentNode.token;
++							madeForRef.current = atCaret();
+ 							setSearchList(descriptionService.getSearchListByNameFirstLetter(token).slice(0, 10));
+ 							setSearchText(token);
+ 							return;
+@@ -3969,6 +3977,7 @@ const useFormulaSearch = (isNeed, nodes = [], editor) => {
+ 		searchList,
+ 		searchText,
+ 		handlerFormulaReplace,
++		isCurrent: () => madeForRef.current === atCaret(),
+ 		reset
+ 	};
+ };
+@@ -3981,7 +3990,7 @@ function SearchFunctionFactory(props, ref) {
+ 	const editorId = editor.getEditorId();
+ 	const shortcutService = useDependency(IShortcutService);
+ 	const commandService = useDependency(ICommandService);
+-	const { searchList, searchText, handlerFormulaReplace, reset: resetFormulaSearch } = useFormulaSearch(isFocus, sequenceNodes, editor);
++	const { searchList, searchText, handlerFormulaReplace, isCurrent, reset: resetFormulaSearch } = useFormulaSearch(isFocus, sequenceNodes, editor);
+ 	const visible = useMemo(() => !!searchList.length, [searchList]);
+ 	const ulRef = useRef(void 0);
+ 	const [active, setActive] = useState(0);
+@@ -4006,7 +4015,9 @@ function SearchFunctionFactory(props, ref) {
  		if (!isEnableMouseEnterOrOut.current) return;
  		setActive(-1);
  	}
@@ -24,7 +61,16 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..801a356c15cd850df350aea88643a66b
  		if (!searchList.length) return;
  		const operationId = `sheet.formula-embedding-editor.search_function.${editorId}`;
  		const d = new DisposableCollection();
-@@ -4161,6 +4165,7 @@ const FormulaEditor = forwardRef((props, ref) => {
+@@ -4057,7 +4068,7 @@ function SearchFunctionFactory(props, ref) {
+ 			return {
+ 				id: operationId,
+ 				binding: keyCode,
+-				preconditions: () => true,
++				preconditions: isCurrent,
+ 				priority: 1e3,
+ 				staticParameters: {
+ 					eventType: DeviceInputEventType.Keyboard,
+@@ -4161,6 +4172,7 @@ const FormulaEditor = forwardRef((props, ref) => {
  	var _document$getBody$dat, _document$getBody, _configService$getCon, _configService$getCon2;
  	const { errorText, initValue, unitId, subUnitId, isFocus: _isFocus = true, isSupportAcrossSheet = false, onFocus = noop, onBlur = noop, onChange: propOnChange, onVerify, className, editorId: propEditorId, moveCursor = true, onFormulaSelectingChange: propOnFormulaSelectingChange, keyboardEventConfig, onMoveInEditor, resetSelectionOnBlur = true, autoScrollbar = true, isSingle = true, disableSelectionOnClick = false, autofocus = true, disableContextMenu, style, borderless = false, canvasStyle } = props;
  	const editorService = useDependency(IEditorService);
@@ -32,7 +78,7 @@ index cfb7aab19afe6af4baf6b15570a13e60ea7fc98c..801a356c15cd850df350aea88643a66b
  	const sheetEmbeddingRef = useRef(null);
  	const onChange = useEvent(propOnChange);
  	useImperativeHandle(ref, () => ({ isClickOutSide: (e) => {
-@@ -4289,6 +4294,9 @@ const FormulaEditor = forwardRef((props, ref) => {
+@@ -4289,6 +4301,9 @@ const FormulaEditor = forwardRef((props, ref) => {
  		let focusRetryFrame = 0;
  		let finalFocusRetryFrame = 0;
  		const retryFocus = () => {
