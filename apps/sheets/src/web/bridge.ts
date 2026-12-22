@@ -9,8 +9,7 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { loadValueFonts } from './lazy-fonts'
-import { loadRangeFonts } from './range-fonts'
+import { loadReadFonts } from './range-fonts'
 import { createBrowserServices } from './browser-services'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 import { region } from '@gladoffice/platform/region'
@@ -520,7 +519,7 @@ export async function createSheetsBridge(
       const session = sessionFor(request.sessionId)
       const result =
         await client.readRange<Awaited<ReturnType<DesktopApi['readWorkbookRange']>>>(request)
-      await Promise.all([loadValueFonts(result), loadRangeFonts(result, session.metadata.styles)])
+      await loadReadFonts(result, session.metadata.styles)
       return result
     },
     readWorkbookFormulas: (request: Parameters<DesktopApi['readWorkbookFormulas']>[0]) => {

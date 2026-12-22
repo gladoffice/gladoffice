@@ -111,3 +111,27 @@ export async function loadDocxZip(bytes: Uint8Array): Promise<JSZip> {
   await normalizeOoxmlParts(zip)
   return zip
 }
+
+/**
+ * Read the raw base64 bytes of a zip part from a docx file.
+ * Returns null if the part doesn't exist.
+ *
+ * Here and not in patch.ts: Docs reads parts at its first open, and an import from patch.ts
+ * would bring the whole save with it (docs/spec/quality.md, Budgets).
+ */
+export async function readDocxPartBase64(
+  docxBytes: Uint8Array,
+  path: string,
+): Promise<string | null> {
+  try {
+    const zip = await loadDocxZip(docxBytes)
+    const file = zip.file(path)
+    if (!file) return null
+    const bytes = await file.async('uint8array')
+    let binary = ''
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i])
+    return btoa(binary)
+  } catch {
+    return null
+  }
+}
