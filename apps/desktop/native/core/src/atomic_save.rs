@@ -10,6 +10,11 @@ use crate::folder::{Folder, Kind};
 static NEXT_TEMPORARY: AtomicU64 = AtomicU64::new(0);
 const MAX_TEMPORARY_ATTEMPTS: usize = 128;
 
+/// ReplaceFileW is several steps (the old file moves aside, the new one moves in), and two at
+/// once on one file fail or find it gone: the app's own replacements take turns.
+#[cfg(windows)]
+static REPLACING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 /// An invocation owns a path only after create_new has exclusively created it.
 /// Close the handle before removal or replacement, including on Windows.
 /// Every step after the folder is opened works in `dir` by name (desktop-file-access.md,
@@ -67,7 +72,10 @@ impl TemporaryFile {
                         owned: true,
                     });
                 }
-                Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
+                // Windows says "access denied", not "already exists", for a folder of that name
+                Err(error) if error.kind() == io::ErrorKind::AlreadyExists || dir.stat(&name, false).is_ok() => {
+                    continue
+                }
                 Err(error) => return Err(format!("Cannot write {}: {error}", path.display())),
             }
         }
@@ -79,6 +87,8 @@ impl TemporaryFile {
 
     fn replace(mut self, destination: &Path) -> Result<(), String> {
         drop(self.file.take());
+        #[cfg(windows)]
+        let _turn = REPLACING.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
         // On Windows an existing file is replaced with ReplaceFileW, which keeps its ACL and
         // attributes; a rename would give it the folder's inherited ones instead.
         #[cfg(windows)]
@@ -647,6 +657,22 @@ mod tests {
         assert!(scratch.entries().is_empty());
     }
 
+    /// The file as published. Between ReplaceFileW's steps a Windows reader finds it held or
+    /// gone for a moment, never partial.
+    fn published(path: &Path) -> Vec<u8> {
+        loop {
+            match std::fs::read(path) {
+                Err(error)
+                    if cfg!(windows)
+                        && (error.raw_os_error() == Some(32) || error.kind() == io::ErrorKind::NotFound) =>
+                {
+                    std::thread::yield_now()
+                }
+                read => return read.unwrap(),
+            }
+        }
+    }
+
     #[test]
     fn concurrent_saves_publish_complete_documents_without_shared_temporary_files() {
         let scratch = Scratch::new();
@@ -661,7 +687,7 @@ mod tests {
                     barrier.wait();
                     for _ in 0..8 {
                         write_atomically(path, &bytes).unwrap();
-                        let published = std::fs::read(path).unwrap();
+                        let published = published(path);
                         assert_eq!(published.len(), bytes.len());
                         assert!(published.iter().all(|byte| *byte == published[0]));
                     }

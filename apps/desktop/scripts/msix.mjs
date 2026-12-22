@@ -5,9 +5,10 @@
 // (docs/spec/desktop-electron.md, Packaging and signing). The Windows SDK's makeappx packs the
 // folder into the MSIX the Store signs.
 //
-//   node scripts/msix.mjs <win-unpacked dir> <layout dir> [<out dir>]
+//   node scripts/msix.mjs <win-unpacked dir> <layout dir> [<out dir>] [--check]
 //
-// With <out dir> (Windows only) it also packs <out dir>/<store.json asset>.
+// With <out dir> (Windows only) it also packs <out dir>/<store.json asset>. --check (the
+// Desktop suite) takes a version the Store has no number for; a release refuses it.
 import { execFileSync } from 'node:child_process'
 import {
   copyFileSync,
@@ -65,6 +66,22 @@ export function storeIdentity({ identityName, publisher, publisherDisplayName })
   if (values.some((value) => !value))
     throw new Error('store.json needs all three Product identity values, or none')
   return { name: identityName, publisher, publisherDisplayName, check: false }
+}
+
+/**
+ * What a check build packs (`--check`): a version with no Store number (a tester build,
+ * docs/RELEASE.md) gets a stand-in, with the check identity so that Partner Center refuses it.
+ */
+export function checkPackage(config, store) {
+  try {
+    msixVersion(config.version)
+    return { config, store }
+  } catch {
+    return {
+      config: { ...config, version: '1.0.0-alpha.1' },
+      store: { ...store, identityName: '', publisher: '', publisherDisplayName: '' },
+    }
+  }
 }
 
 const escape = (text) =>
@@ -179,13 +196,18 @@ export function makeappxPath(kits) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [app, dir, out] = process.argv.slice(2)
+  const args = process.argv.slice(2)
+  const [app, dir, out] = args.filter((arg) => arg !== '--check')
   if (!app || !dir) {
-    console.error('Usage: node scripts/msix.mjs <win-unpacked dir> <layout dir> [<out dir>]')
+    console.error(
+      'Usage: node scripts/msix.mjs <win-unpacked dir> <layout dir> [<out dir>] [--check]',
+    )
     process.exit(2)
   }
-  const identity = msixLayout(app, dir)
-  console.log(`${dir}: ${identity.name} ${msixVersion(appConfig().version)}`)
+  const own = { config: appConfig(), store: JSON.parse(read('../store.json')) }
+  const made = args.includes('--check') ? checkPackage(own.config, own.store) : own
+  const identity = msixLayout(app, dir, made)
+  console.log(`${dir}: ${identity.name} ${msixVersion(made.config.version)}`)
   if (identity.check)
     console.log(
       '::warning::apps/desktop/store.json has no Store identity: this MSIX is a check package and Partner Center refuses it (docs/spec/desktop.md, Owner steps for the Microsoft Store)',

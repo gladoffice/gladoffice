@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import {
   appConfig,
   appxManifest,
+  checkPackage,
   makeappxPath,
   msixLayout,
   msixVersion,
@@ -154,6 +155,20 @@ test('the Store package takes its identity from Partner Center or a check identi
     appxManifest(config, { ...store, ...filled, publisherDisplayName: 'A & B' }),
     /<PublisherDisplayName>A &amp; B<\/PublisherDisplayName>/,
   )
+})
+
+test('a check build of a tester version gets a stand-in version and never the Store identity', () => {
+  const filled = {
+    ...store,
+    identityName: '12345TomChen.GladOffice',
+    publisher: 'CN=1A2B3C4D-1111-2222-3333-444455556666',
+    publisherDisplayName: 'Tom Chen',
+  }
+  const tester = checkPackage({ ...config, version: '1.0.0-alpha.0.dev.2' }, filled)
+  assert.equal(msixVersion(tester.config.version), '1.0.1.0')
+  assert.equal(storeIdentity(tester.store).check, true)
+  // a version the Store takes is checked as the release packs it
+  assert.deepEqual(checkPackage(config, filled), { config, store: filled })
 })
 
 test('the Store layout holds the app, its logos and the manifest', (t) => {

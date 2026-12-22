@@ -393,7 +393,9 @@ fn a_repository_that_filters_the_documents_files_is_refused_and_runs_nothing() {
     let config = dir.join(".git/config");
     let mut text = std::fs::read_to_string(&config).unwrap();
     let trace = dir.join("ran");
-    text.push_str(&format!("[filter \"mark\"]\n\tclean = touch {}\n\tsmudge = cat\n", trace.display()));
+    // a backslash in git's config is an escape
+    let touched = trace.display().to_string().replace('\\', "/");
+    text.push_str(&format!("[filter \"mark\"]\n\tclean = touch {touched}\n\tsmudge = cat\n"));
     std::fs::write(&config, text).unwrap();
     // with no filter mentioned, history is kept
     assert!(Gix.usable(&document).is_ok());

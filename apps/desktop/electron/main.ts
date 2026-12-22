@@ -64,6 +64,10 @@ if (app.isPackaged && debuggingSwitch(process.argv)) app.exit(1)
 if (process.platform === 'linux')
   app.commandLine.appendSwitch('enable-features', 'GlobalShortcutsPortal')
 
+// Chromium's error reports (NEL, Report-To) go where a response's headers say, past every
+// webRequest guard: a site behind Cloudflare would have the app call a.nel.cloudflare.com
+app.commandLine.appendSwitch('disable-features', 'NetworkErrorLogging,Reporting')
+
 // before `ready`, as Electron requires; `standard` gives the schemes real origins, `secure`
 // makes them trustworthy, which cross-origin isolation and WebCodecs need
 protocol.registerSchemesAsPrivileged([

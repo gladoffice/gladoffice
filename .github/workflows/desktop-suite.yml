@@ -94,7 +94,11 @@ jobs:
         run: node node_modules/electron/install.js
       - name: Desktop verification script tests
         if: runner.os == 'Linux'
-        run: node --test 'apps/desktop/scripts/*.test.mjs'
+        shell: bash
+        # native-notices.test.mjs reads the crate graph offline
+        run: |
+          cargo fetch --locked --manifest-path apps/desktop/native/Cargo.toml
+          node --test 'apps/desktop/scripts/*.test.mjs'
       - name: Spreadsheet engine WASM and the package's target
         uses: ./.github/actions/wasm
         with:
@@ -193,7 +197,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          node apps/desktop/scripts/msix.mjs .cache/desktop-out/win-unpacked msix-layout store-assets
+          node apps/desktop/scripts/msix.mjs .cache/desktop-out/win-unpacked msix-layout store-assets --check
           if ($LASTEXITCODE -ne 0) { throw "msix.mjs failed: $LASTEXITCODE" }
           reg add 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock' /t REG_DWORD /f /v AllowDevelopmentWithoutDevLicense /d 1
           Add-AppxPackage -Register (Resolve-Path msix-layout\AppxManifest.xml)

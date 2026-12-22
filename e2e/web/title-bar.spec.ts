@@ -124,16 +124,20 @@ async function fakeDesktop(page: Page): Promise<void> {
     })
     const calls: string[] = []
     let maximized = false
+    let heard: (payload: unknown) => void = () => {}
     Object.assign(window, {
       __windowCalls: calls,
       // Electron's preload
       gladofficeDesktop: {
-        on: () => () => undefined,
+        on(event: string, listener: (payload: unknown) => void) {
+          if (event === 'window-maximized') heard = listener
+          return () => undefined
+        },
         computePort: () => new Promise(() => {}),
         async invoke(command: string) {
           calls.push(command)
           if (command === 'window_is_maximized') return maximized
-          if (command === 'window_toggle_maximize') maximized = !maximized
+          if (command === 'window_toggle_maximize') heard((maximized = !maximized))
           if (command === 'get_launch_files') return []
           if (command === 'bridge_receive') return new Promise(() => {})
           return null
