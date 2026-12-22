@@ -455,6 +455,39 @@ test('the changed-file checks compare a push with the last green push, never wit
   assert.match(script, /ci\.yml\/runs\?event=push&branch=main&status=success/)
 })
 
+test('with no green push before this commit the changed-file checks warn and compare with HEAD^1', (t) => {
+  const bin = mkdtempSync(join(tmpdir(), 'last-green-'))
+  t.after(() => rmSync(bin, { recursive: true, force: true }))
+  // GitHub's answers: the newest green push, then its merge base with HEAD
+  writeFileSync(
+    join(bin, 'gh'),
+    '#!/bin/sh\ncase "$2" in\n*/runs*) echo "$GREEN" ;;\n*) echo "$MERGE_BASE"; [ -z "$FAILS" ] ;;\nesac\n',
+    { mode: 0o755 },
+  )
+  const rev = (name) =>
+    spawnSync('git', ['rev-parse', name], { cwd: repo, encoding: 'utf8' }).stdout.trim()
+  const [head, parent, green] = [rev('HEAD'), rev('HEAD^1'), 'a'.repeat(40)]
+  const run = (env) =>
+    spawnSync('bash', ['tools/ci/last-green-push.sh'], {
+      cwd: repo,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, GITHUB_REPOSITORY: 'o/r', ...env },
+    })
+  const found = run({ GREEN: green, MERGE_BASE: green })
+  assert.deepEqual([found.stdout, found.stderr], [`${green}\n`, ''])
+  for (const env of [
+    { GREEN: '' },
+    { GREEN: green, MERGE_BASE: 'gh: Not Found (HTTP 404)', FAILS: '1' },
+    { GREEN: green, MERGE_BASE: head },
+  ]) {
+    const { stdout, stderr } = run(env)
+    assert.equal(stdout, `${parent}\n`)
+    assert.match(stderr, /^::warning::/)
+  }
+  // any other API error fails the step
+  assert.equal(run({ GREEN: green, MERGE_BASE: 'gh: HTTP 502', FAILS: '1' }).status, 1)
+})
+
 test('the picture-site mode serves every picture site up to the one new pictures go to', () => {
   const mode = suite().split('- mode: picture-site')[1]?.split('- mode:')[0] ?? ''
   const sites = NEW_PICTURE_SITE + 1
