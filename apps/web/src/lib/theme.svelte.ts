@@ -30,9 +30,10 @@ export const theme = {
   },
 }
 
-let reveal: typeof import('./theme-reveal') | undefined
+let reveal: typeof import('./theme-reveal').revealTheme | undefined
 /** Fetches the switch's growing circle, after the first paint (main.ts). */
-export const loadThemeReveal = () => import('./theme-reveal').then((module) => (reveal = module))
+export const loadThemeReveal = () =>
+  import('./theme-reveal').then(({ revealTheme }) => (reveal = revealTheme))
 
 /**
  * The two-state toggle: remember the opposite of what is showing now. The new theme
@@ -49,6 +50,6 @@ export function toggleTheme(origin?: Element | null): void {
     // the shell's effects send the theme to the editors
     await tick()
   }
-  if (reveal) reveal.revealTheme(next, apply, origin)
+  if (reveal) reveal(next, apply, origin)
   else void apply()
 }
