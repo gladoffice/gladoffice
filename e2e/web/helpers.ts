@@ -125,6 +125,39 @@ export function webkitCannotEmulateOffline(browserName: string): boolean {
 }
 
 /**
+ * Takes the browser offline for a spec's offline half, or says why it cannot and returns false
+ * (the spec then stops after its online half). Playwright's Firefox marks only the page
+ * offline: the service worker's own requests still reach the network, so an offline half would
+ * pass without the offline copy (docs/testing/e2e.md, Firefox under Playwright). The probe asks
+ * for a build file the service worker cannot hold; it passes such a request on, so the answer
+ * tells whether its requests are cut off too. The page needs a service worker in control.
+ */
+export async function goOffline(
+  page: Page,
+  context: BrowserContext,
+  browserName: string,
+): Promise<boolean> {
+  if (webkitCannotEmulateOffline(browserName)) return false
+  await context.setOffline(true)
+  const reached = await page.evaluate(() =>
+    fetch(`assets/offline-probe-${Date.now()}.js`).then(
+      () => true,
+      () => false,
+    ),
+  )
+  if (!reached) return true
+  // only Firefox's emulation is known to miss the service worker; elsewhere it is a failure
+  if (browserName !== 'firefox')
+    throw new Error("offline emulation did not reach the service worker's requests")
+  test.info().annotations.push({
+    type: 'limitation',
+    description:
+      "The service worker's requests stay online under Playwright Firefox's offline emulation; offline half not run.",
+  })
+  return false
+}
+
+/**
  * Whether the build under test has the 3D editor (docs/spec/architecture.md, Feature
  * switches): set GLADOFFICE_FEATURE_3D=on for the test run as for the build. Specs that make
  * or edit 3D content start with `test.skip(!feature3d, feature3dOff)`.

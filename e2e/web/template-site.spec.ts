@@ -15,7 +15,7 @@ import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { TEMPLATE_FOLDER, templateShardFile } from '@gladoffice/templates/shards'
 import { decodeSummary } from '@gladoffice/templates/summary-core'
-import { fallbackFileApis, repoRoot, useTemplate } from './helpers'
+import { fallbackFileApis, goOffline, repoRoot, useTemplate } from './helpers'
 
 const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
 let site = templateSite
@@ -326,7 +326,7 @@ test('a deck from the template site exports to PowerPoint with its pictures', as
 test('a template opened once opens again offline', async ({ page, context, browserName }) => {
   test.skip(
     browserName === 'webkit',
-    'Offline navigation is not emulable in Playwright WebKit (see offline.spec.ts).',
+    'Offline navigation is not emulable in Playwright WebKit (webkitCannotEmulateOffline).',
   )
   await page.goto('/')
   await serviceWorkerInControl(page)
@@ -349,7 +349,7 @@ test('a template opened once opens again offline', async ({ page, context, brows
       ),
     )
     .toBe(true)
-  await context.setOffline(true)
+  if (!(await goOffline(page, context, browserName))) return
   // Home, not the open tab's route: a reload there would reactivate the tab once the
   // session is restored, hiding Home while the gallery opens
   await page.goto('/')
