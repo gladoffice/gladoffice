@@ -46,7 +46,7 @@ export function recentFiles(storage: PlatformStorage) {
   const unwritten = new Map<string, RecentFile>()
   /** ids that had no file when it was to be read: removed meanwhile */
   const empty = new Set<string>()
-  let building: Promise<void> | undefined
+  let building: { id: string; done: Promise<void> } | undefined
 
   /**
    * Write the record of a file stored without one, or with an outdated one (by an older app).
@@ -66,8 +66,10 @@ export function recentFiles(storage: PlatformStorage) {
     if (!record) empty.add(id)
   }
 
-  /** The files whose record is known, last opened first, and one of those without. */
-  async function known(): Promise<{ files: RecentFile[]; next?: string }> {
+  /** The files whose record is known, last opened first, and one of those without to read next. */
+  async function known(
+    failed: ReadonlyMap<string, unknown>,
+  ): Promise<{ files: RecentFile[]; next?: string }> {
     // the keys first: a file stored after them is in the next listing
     const ids = await storage.keys('files')
     const records = new Map(
@@ -78,7 +80,7 @@ export function recentFiles(storage: PlatformStorage) {
     for (const id of ids) {
       const file = records.get(id) ?? unwritten.get(id)
       if (file) files.push(file)
-      else if (!empty.has(id)) next ??= id
+      else if (!empty.has(id) && !failed.has(id)) next ??= id
       records.delete(id)
     }
     // an older app removes a file without its record; the record of a file stored since the
@@ -92,15 +94,20 @@ export function recentFiles(storage: PlatformStorage) {
     /**
      * Every stored file, last opened first. While files still need their record, `soFar` gets
      * those that have one, again after each, and can hold up the next; listings running
-     * together share the reading, so one file is read at a time and none twice.
+     * together share the reading, so one file is read at a time and none twice. A file the
+     * browser cannot read is passed over: `soFar` gets all the others, then the list fails, as
+     * it is not whole.
      */
     async list(soFar?: (files: RecentFile[]) => void | Promise<void>): Promise<RecentFile[]> {
+      const failed = new Map<string, unknown>()
       for (;;) {
-        const { files, next } = await known()
-        if (next === undefined) return files
+        const { files, next } = await known(failed)
+        if (next === undefined && !failed.size) return files
         await soFar?.(files)
-        building ??= describe(next).finally(() => (building = undefined))
-        await building
+        if (next === undefined) throw [...failed.values()][0]
+        building ??= { id: next, done: describe(next).finally(() => (building = undefined)) }
+        const { id, done } = building
+        await done.catch((error: unknown) => failed.set(id, error))
       }
     },
     /** A file just read in full: its record is written again when it says something else. */

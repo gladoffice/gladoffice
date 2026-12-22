@@ -85,6 +85,24 @@ it('a recent file removed in another window opens nothing and leaves the list', 
   expect(shell.recent.files.map(({ id }) => id)).toEqual(['b'])
 })
 
+it('one stored file that cannot be read hides no other, drops no star and is said once', async () => {
+  f.settings.get.mockImplementation(async (key: string, fallback: unknown) =>
+    key === 'shell.starred' ? ['bad'] : fallback,
+  )
+  f.files.recent.mockImplementation(async (soFar: (files: RecentFile[]) => Promise<void>) => {
+    await soFar([record('a')])
+    throw new Error('unreadable')
+  })
+  for (let i = 0; i < 2; i++) {
+    await shell.refreshRecent()
+    await vi.waitFor(() => expect(shell.recent.loaded).toBe(true))
+  }
+  await vi.waitFor(() => expect(notified()).toEqual(['storageUnavailable']))
+  expect(shell.recent.files.map(({ id }) => id)).toEqual(['a'])
+  expect(shell.recent.unavailable).toBe(false)
+  expect(shell.recent.starred).toEqual(['bad'])
+})
+
 it('a recent file that cannot be read says so and can be tried again', async () => {
   f.files.get.mockRejectedValueOnce(new Error('unreadable'))
   await shell.openRecent({ id: 'a', name: 'a.docx' })

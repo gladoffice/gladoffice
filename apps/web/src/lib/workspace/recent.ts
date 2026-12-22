@@ -8,6 +8,7 @@ import { notify } from '../notices.svelte'
 import { recent, workspace } from './state.svelte'
 import { t } from '../../i18n/runtime.svelte'
 
+let saidMissing = false
 let recentPrefs: Promise<void> | undefined
 async function loadRecentPrefs(): Promise<void> {
   const [starred, sort] = await Promise.all([
@@ -26,7 +27,7 @@ export function refreshRecent(ready?: Promise<void>): Promise<void> {
   return new Promise((settled) => {
     let shown = false
     const show = (files: RecentFile[]) => {
-      shown = true
+      shown = files.length > 0
       recent.files = files
       recent.unavailable = false
     }
@@ -46,6 +47,9 @@ export function refreshRecent(ready?: Promise<void>): Promise<void> {
       .catch((error: unknown) => {
         recentPrefs = undefined
         recent.unavailable = !shown
+        // one unreadable file fails every listing: said once, while the others show
+        if (shown && saidMissing) return
+        saidMissing = shown
         notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
       })
       .finally(() => {

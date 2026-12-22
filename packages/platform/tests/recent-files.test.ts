@@ -148,6 +148,25 @@ describe('recent files', () => {
     expect(await names()).toEqual(whole)
   })
 
+  it('a file the browser cannot read is passed over, and the list does not count as whole', async () => {
+    const { storage, platform } = tab()
+    await storage.write([stored('a', 1), stored('bad', 2), stored('c', 3)])
+    const update = storage.update.bind(storage)
+    storage.update = async (read, ...rest) => {
+      if (read.key === 'bad') throw new DOMException('Failed to read', 'UnknownError')
+      return update(read, ...rest)
+    }
+    let shown: string[] = []
+    const listing = () =>
+      platform.files.recent((files) => void (shown = files.map(({ name }) => name)))
+    await expect(listing()).rejects.toThrow()
+    expect(shown).toEqual(['c.txt', 'a.txt'])
+    expect(await storage.keys('files')).toEqual(['a', 'bad', 'c'])
+    // read again another time, it joins the list
+    storage.update = update
+    expect((await listing()).map(({ name }) => name)).toEqual(['c.txt', 'bad.txt', 'a.txt'])
+  })
+
   it('listings asked for together read each file once', async () => {
     const { storage, names } = tab()
     await storage.write([stored('a', 1), stored('b', 2)])

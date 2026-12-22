@@ -2202,6 +2202,9 @@ piece in place and opens it in the Music editor`.
       meanwhile, and each file joins the list as its record is written, above the line
       "Loading files…". Until the list is whole no star is dropped and Clear history does not
       show, as it could not forget every file. A backup waits for the whole list.
+      A stored file the browser cannot read is passed over and left as it is: the others show,
+      a notice says once that something could not be read, no star is dropped, and a backup
+      fails instead of leaving the file out.
     - **The database version stays 1**, so a tab still on an older app, or an older app started
       later, keeps working on the same database. The keys decide what is listed: a file such a
       tab adds or removes is seen at the next listing. One it saves or renames shows its earlier

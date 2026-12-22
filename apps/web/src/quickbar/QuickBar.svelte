@@ -105,7 +105,8 @@
 
   function listRecent(): void {
     const list = (files: RecentFile[]) => void (recent = files)
-    void recentFiles(list).then(list)
+    // what could be listed shows already; the main window says what could not
+    void recentFiles(list).then(list, () => {})
   }
 
   $effect(() => {
