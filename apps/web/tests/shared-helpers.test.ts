@@ -118,6 +118,11 @@ describe("the editors' shared helpers", () => {
       'apps/web/src/middle-click.ts',
       'packages/platform/src/search-lexicon.ts',
       'apps/web/src/library-search.ts',
+      // what a click needs at once, and the first paint does not (quality.md, Bug reports)
+      'packages/platform/src/report-page.ts',
+      'packages/platform/src/report-text.ts',
+      'packages/platform/src/format-categories.ts',
+      'apps/web/src/lib/theme-reveal.ts',
     ]) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(false)
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('middle-click')
@@ -132,7 +137,11 @@ describe("the editors' shared helpers", () => {
             name === '@gladoffice/platform' ||
             name === '@gladoffice/platform/local-pref' ||
             name === '@gladoffice/ui/in-app-clicks' ||
-            name === '@gladoffice/platform/search-lexicon',
+            name === '@gladoffice/platform/search-lexicon' ||
+            // the report's own modules, and the part of it every opening has already
+            name === './error-report' ||
+            name === './report-text' ||
+            name === './format-categories',
         ),
       ).toBe(true)
     }

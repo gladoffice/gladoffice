@@ -5,10 +5,8 @@
 import {
   BUG_REPORT_EMAIL,
   BUG_REPORT_ISSUES,
-  copyText,
-  formatErrorReport,
-  issueUrl,
   lastUncaughtError,
+  openErrorReport,
   setEditorErrorHandler,
   setReportFileNames,
   watchUncaughtErrors,
@@ -39,11 +37,6 @@ function shellErrorReport(error: ShellError): ErrorReport {
   }
 }
 
-/** Open an issue page in a new tab; it must run in the user's click, before any await. */
-function openIssue(url: string): void {
-  window.open(url, '_blank', 'noopener,noreferrer')
-}
-
 /**
  * Say that the issue page opened and where else the copied report can go; its action
  * opens the same page again, for when a popup blocker stopped it. An address that is not
@@ -60,10 +53,7 @@ export function errorDetailsCopied(copied: boolean, url: string): void {
 
 /** Open the prefilled issue page, copy the report and say so. */
 export async function reportError(error: ShellError): Promise<boolean> {
-  const report = shellErrorReport(error)
-  const url = issueUrl(report)
-  openIssue(url)
-  const copied = await copyText(formatErrorReport(report))
+  const { url, copied } = await openErrorReport(shellErrorReport(error))
   errorDetailsCopied(copied, url)
   return copied
 }

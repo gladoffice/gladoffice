@@ -9,17 +9,44 @@ import {
   copyEditorError,
   copyText,
   errorDetails,
-  browserAndSystem,
-  formatErrorReport,
   isInputError,
-  issueUrl,
   lastUncaughtError,
+  loadReportPage,
+  openErrorReport,
   recordUncaughtError,
   setEditorErrorHandler,
   setReportFileNames,
   watchUncaughtErrors,
 } from '../src/error-report'
 import { PlatformError } from '../src/errors'
+import { browserAndSystem, formatErrorReport, issueUrl } from '../src/report-page'
+
+describe('Report on GitHub', () => {
+  const report = { version: '1', userAgent: '', message: 'Broken' }
+
+  it('without the text of the report, the click opens the issue list and copies nothing', async () => {
+    const open = vi.fn()
+    const writeText = vi.fn(async () => {})
+    vi.stubGlobal('window', { open })
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    vi.doMock('../src/report-page', () => {
+      throw new Error('Failed to fetch dynamically imported module')
+    })
+    expect(await openErrorReport(report)).toEqual({ url: BUG_REPORT_ISSUES, copied: false })
+    expect(open).toHaveBeenCalledWith(BUG_REPORT_ISSUES, '_blank', 'noopener,noreferrer')
+    expect(writeText).not.toHaveBeenCalled()
+
+    // fetched later, the next click opens the prefilled page before it awaits anything
+    vi.doUnmock('../src/report-page')
+    await loadReportPage()
+    open.mockClear()
+    const done = openErrorReport(report)
+    expect(open).toHaveBeenCalledTimes(1)
+    expect(open.mock.calls[0]![0]).toContain('/issues/new?title=')
+    expect((await done).copied).toBe(true)
+    vi.unstubAllGlobals()
+  })
+})
 
 describe('error reports', () => {
   it('an error report names version, browser, editor and error, and no document content', () => {

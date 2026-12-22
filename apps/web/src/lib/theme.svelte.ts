@@ -3,7 +3,6 @@ import { tick } from 'svelte'
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import { THEME_KEY } from '../settings/stored-keys'
 import { setTheme } from '../protocol'
-import { revealTheme } from './theme-reveal'
 
 type ThemeChoice = 'light' | 'dark' | 'system'
 // The reader's explicit choice lives in localStorage so it applies before the
@@ -31,22 +30,25 @@ export const theme = {
   },
 }
 
+let reveal: typeof import('./theme-reveal') | undefined
+/** Fetches the switch's growing circle, after the first paint (main.ts). */
+export const loadThemeReveal = () => import('./theme-reveal').then((module) => (reveal = module))
+
 /**
  * The two-state toggle: remember the opposite of what is showing now. The new theme
- * spreads from `origin` (the toggle), or from the window's centre.
+ * spreads from `origin` (the toggle), or from the window's centre; before the circle's code
+ * is in, it switches at once.
  */
 export function toggleTheme(origin?: Element | null): void {
   const next = theme.effective === 'dark' ? 'light' : 'dark'
-  revealTheme(
-    next,
-    async () => {
-      choice = next
-      setTheme(choice)
-      // private modes may refuse storage; the choice still applies to this visit
-      writeLocalPref(THEME_KEY, choice)
-      // the shell's effects send the theme to the editors
-      await tick()
-    },
-    origin,
-  )
+  const apply = async () => {
+    choice = next
+    setTheme(choice)
+    // private modes may refuse storage; the choice still applies to this visit
+    writeLocalPref(THEME_KEY, choice)
+    // the shell's effects send the theme to the editors
+    await tick()
+  }
+  if (reveal) reveal.revealTheme(next, apply, origin)
+  else void apply()
 }
