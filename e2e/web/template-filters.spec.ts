@@ -4,6 +4,10 @@
 import { expect, test, type Locator } from '@playwright/test'
 import { fallbackFileApis } from './helpers'
 
+// the gallery and each filter's data load on first use, main-thread work: the gallery alone takes
+// 4 to 14 s at CPU throttle 4 (docs/testing/e2e.md, Timing in tests: a wait is generous)
+const TEMPLATES_LOAD = 60_000
+
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
@@ -12,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 /** the gallery's template count, once it has one */
 async function count(gallery: Locator): Promise<number> {
   const text = gallery.getByTestId('template-count')
-  await expect(text).toHaveText(/^\d+ templates?$/, { timeout: 30_000 })
+  await expect(text).toHaveText(/^\d+ templates?$/, { timeout: TEMPLATES_LOAD })
   return Number((await text.textContent())!.split(' ')[0])
 }
 
@@ -35,10 +39,10 @@ test('the gallery filters by size, style and looks, and All sizes, Any style and
   await styleButton.click()
   const picker = gallery.locator('[data-style-picker]')
   const anyStyle = picker.locator('[data-any-style]')
-  await expect(anyStyle).toHaveText(/Any style/, { timeout: 20_000 })
+  await expect(anyStyle).toHaveText(/Any style/, { timeout: TEMPLATES_LOAD })
   await expect(anyStyle).toHaveAttribute('aria-pressed', 'true')
   const first = picker.locator('[data-style-card]').first()
-  await expect(first).toBeVisible({ timeout: 20_000 })
+  await expect(first).toBeVisible({ timeout: TEMPLATES_LOAD })
   const id = (await first.getAttribute('data-style-card'))!
   const n = (await first.locator('[data-template-count]').textContent())!.trim()
   const name = (await first.locator('[data-style-name]').textContent())!.trim()
@@ -54,7 +58,7 @@ test('the gallery filters by size, style and looks, and All sizes, Any style and
 
   // Any style: every template again
   await styleButton.click()
-  await expect(anyStyle).toHaveAttribute('aria-pressed', 'false', { timeout: 20_000 })
+  await expect(anyStyle).toHaveAttribute('aria-pressed', 'false', { timeout: TEMPLATES_LOAD })
   await anyStyle.click()
   await expect(picker).toHaveCount(0)
   expect(await count(gallery)).toBe(all)
@@ -64,7 +68,7 @@ test('the gallery filters by size, style and looks, and All sizes, Any style and
   await gallery.getByRole('button', { name: 'Looks' }).click()
   const panel = gallery.getByRole('dialog', { name: 'Looks' })
   const boxes = panel.locator('[data-look]')
-  await expect(boxes.first()).toBeVisible({ timeout: 20_000 })
+  await expect(boxes.first()).toBeVisible({ timeout: TEMPLATES_LOAD })
   await boxes.nth(0).getByRole('checkbox').check()
   const one = await count(gallery)
   expect(one).toBeLessThan(all)
@@ -121,7 +125,7 @@ test('a Looks group heading chooses all its looks', async ({ page }) => {
   await gallery.getByRole('button', { name: 'Looks' }).click()
   const panel = gallery.getByRole('dialog', { name: 'Looks' })
   const headings = panel.locator('[data-look-group]')
-  await expect(headings.first()).toBeVisible({ timeout: 20_000 })
+  await expect(headings.first()).toBeVisible({ timeout: TEMPLATES_LOAD })
   // the first group with looks in scope: its looks are the rows until the next heading
   const heading = headings.first()
   await expect(heading).toHaveAttribute('aria-pressed', 'false')
@@ -164,7 +168,7 @@ test('the gallery filters by use and keeps it in the address', async ({ page }) 
   const panel = gallery.getByRole('dialog', { name: 'Use' })
   // the groups head their use cases; the first row is the group with most templates
   const group = panel.locator('[data-use][data-group]').first()
-  await expect(group).toBeVisible({ timeout: 20_000 })
+  await expect(group).toBeVisible({ timeout: TEMPLATES_LOAD })
   const groupId = (await group.getAttribute('data-use'))!
   const groupCount = Number((await group.textContent())!.trim().split(/\s+/).pop())
   // a use case under it

@@ -27,25 +27,29 @@ const excluded = new Set([
   '.cache',
   '.astro',
 ])
-function sources(folder: string): string[] {
-  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(folder, entry.name)
+function sources(folder: string, found: string[] = []): string[] {
+  for (const entry of readdirSync(folder, { withFileTypes: true })) {
     if (entry.isDirectory()) {
-      if (excluded.has(entry.name)) return []
-      if (entry.name === 'templates' && folder !== join(root, 'packages')) return []
-      return sources(path)
-    }
-    return /\.(?:svelte|[cm]?[jt]sx?|html|json)$/.test(entry.name) &&
+      if (excluded.has(entry.name)) continue
+      if (entry.name === 'templates' && folder !== join(root, 'packages')) continue
+      sources(join(folder, entry.name), found)
+    } else if (
+      /\.(?:svelte|[cm]?[jt]sx?|html|json)$/.test(entry.name) &&
       !/\.(?:test|spec)\./.test(entry.name)
-      ? [path]
-      : []
-  })
+    )
+      found.push(join(folder, entry.name))
+  }
+  return found
 }
 
 it('app UI sources and translated HTML strings keep external anchors safe', () => {
   let checked = 0
   for (const file of [...sources(join(root, 'apps')), ...sources(join(root, 'packages'))]) {
-    const source = readFileSync(file, 'utf8').replace(/\\(["'])/g, '$1')
+    // most of the 84,000 files are translations with no anchor: only one whose bytes hold `<a`
+    // is decoded and searched (doing so for every file took 36 s of CPU)
+    const bytes = readFileSync(file)
+    if (!bytes.includes('<a') && !bytes.includes('<A')) continue
+    const source = bytes.toString('utf8').replace(/\\(["'])/g, '$1')
     for (const [tag] of source.matchAll(/<a\s[^>]*>/gi)) {
       // only a tag that may link to another site is parsed: a JSDOM fragment for every anchor
       // took over 30 s on GitHub's runner (ci.yml burn-ins, 2026-12-20)
