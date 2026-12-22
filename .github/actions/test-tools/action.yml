@@ -7,11 +7,30 @@ description: Installs xmllint, poppler and ffmpeg on Linux and fails when one is
 runs:
   using: composite
   steps:
+    # the archives are 68 MB, and Ubuntu's mirror took 23 minutes for them on 2026-12-22; apt
+    # still downloads a package whose version has changed since
+    - name: The week, for the cache of the packages
+      id: week
+      shell: bash
+      run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+    - name: Cached packages
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/test-tools-debs
+        key: test-tools-${{ runner.os }}-${{ runner.arch }}-${{ steps.week.outputs.week }}
+        restore-keys: test-tools-${{ runner.os }}-${{ runner.arch }}-
     - name: xmllint, poppler and ffmpeg
       shell: bash
       run: |
         set -euo pipefail
+        debs="$HOME/.cache/test-tools-debs"
+        mkdir -p "$debs/partial"
         sudo apt-get update
-        sudo apt-get install -y --no-install-recommends libxml2-utils poppler-utils ffmpeg
+        keep=(-o Dir::Cache::archives="$debs" -o APT::Keep-Downloaded-Packages=true)
+        sudo apt-get install -y --no-install-recommends "${keep[@]}" libxml2-utils poppler-utils ffmpeg
+        # packages of an earlier week that were replaced
+        sudo apt-get autoclean "${keep[@]}"
+        # apt's own user owns what it downloads, and the cache step must read it
+        sudo chown -R "$(id -u):$(id -g)" "$debs"
         for tool in xmllint pdftotext pdftoppm ffmpeg ffprobe; do command -v "$tool"; done
         ffmpeg -hide_banner -encoders | grep libx264
