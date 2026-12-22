@@ -256,12 +256,13 @@ function speech(rate: number, seconds: number): Float32Array[] {
 const sameBytes = (a: Uint8Array, b: Uint8Array) => Buffer.from(a).equals(Buffer.from(b))
 const latin = (bytes: Uint8Array) => Buffer.from(bytes.subarray(0, 256)).toString('latin1')
 
-/** the desktop's MP3 rule: byte for byte on Linux; elsewhere the length, header and Info tag */
+/** the desktop's MP3 rule: byte for byte on Linux; elsewhere the length, header and Xing tag */
 function expectSameMp3(wasm: Uint8Array, native: Uint8Array, what: string) {
   if (LINUX) expect(sameBytes(native, wasm), what).toBe(true)
   expect(native.length, what).toBe(wasm.length)
   expect([...native.subarray(0, 4)], what).toEqual([...wasm.subarray(0, 4)])
-  expect(latin(native).indexOf('Info'), what).toBe(latin(wasm).indexOf('Info'))
+  expect(latin(wasm), what).toContain('Xing')
+  expect(latin(native).indexOf('Xing'), what).toBe(latin(wasm).indexOf('Xing'))
 }
 
 describe.skipIf(!ADDON)(

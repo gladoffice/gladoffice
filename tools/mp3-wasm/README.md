@@ -41,7 +41,9 @@ every MPEG rate, same rustc (`RUSTUP_TOOLCHAIN=1.94.0`), still without wasm-opt:
 59,151 bytes. Its stereo files are byte for byte the earlier build's
 (`packages/audio-core/tests/encode.test.ts` and `tests/fixtures/tone-1s-128.mp3`). FFmpeg
 8.0.1 decodes its mono MPEG-2 and 2.5 files to their exact lengths (50 samples at 8 kHz,
-1,103 at 11.025 kHz, 576 at 24 kHz, 16,001 at 16 kHz, 22,050 at 22.05 kHz).
+1,103 at 11.025 kHz, 576 at 24 kHz, 16,001 at 16 kHz, 22,050 at 22.05 kHz). The 2026-12-22
+build with the `Xing` name (below), same rustc: 142,187 / 59,314 bytes; its files differ from
+the earlier build's only in the tag's name and the tag's CRC.
 The web notice generator includes the pinned crate's full license and the Rust
 standard library inventory. On a clean build machine, run the Rust test command
 first to fetch the locked source for the
@@ -51,9 +53,13 @@ The wrapper only sanitizes PCM (non-finite values become zero, finite values
 are clamped to ±1), then encodes, finishes and drains packets. Upstream 1.0.5
 only silences NaN and clamps other inputs, including infinities, to ±8, so this
 normalization remains necessary for our export contract. The wrapper adds no
-tail padding and rewrites no metadata.
+tail padding. It renames the tag of the first frame from `Info` to `Xing` and makes
+the tag's CRC anew: Apple's decoder takes the length of an `Info` file from its bytes
+over the average frame size, not from the tag's frame count, and as upstream pads no
+frame, that cut the end off every 44.1 kHz file in Safari (measured on GitHub's macOS,
+71 s of mono at 64 kbit/s, 2026-12-22: `Info` 13,824 samples short, `Xing` exact).
 
-Upstream `finish()` flushes every input sample and completes the first Info
+Upstream `finish()` flushes every input sample and completes the first
 frame, with at least two audio frames even for tiny inputs. The frame count
 excludes the metadata frame. A seek table precedes the 36-byte LAME-style
 extension, whose `LAMErusty` signature identifies the tag layout, not the codec.

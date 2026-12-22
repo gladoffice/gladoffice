@@ -83,7 +83,7 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   and 160 for Opus; then the one chosen last in that format in the tab. Cancel writes
   nothing (an `AbortError`, as a cancelled save). A sound edit saved into the opened MP3
   itself, and `audio apply` into its MP3 source, take that file's own bitrate (`mp3Kbps`:
-  a VBR file's average from its Xing tag, else its first frame's), snapped to the nearest
+  the average from a Xing tag, without the tag's own frame, else its first frame's), snapped to the nearest
   rate of the file's own MPEG version (MPEG-1: 32 to 320 kbit/s; MPEG-2 and 2.5: 8 to 160),
   and keep its channels and sample rate (owner decision, 2026-12-18): a mono MP3 stays mono
   and a 22.05 kHz one stays at 22.05 kHz, at any of the nine MPEG-1, 2 and 2.5 rates (8,
