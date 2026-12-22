@@ -2,7 +2,7 @@
 // docs/spec/agent-editors.md, Lifecycle: an agent surface loaded with the first call.
 import { describe, expect, it, vi } from 'vitest'
 import type { AgentSurface, Reply } from '../src/agent'
-import { lazyAgentSurface } from '../src/lazy-agent-surface'
+import { lazyAgentSurface, openingWait } from '../src/lazy-agent-surface'
 
 type Surface = AgentSurface & { dispose(): void }
 const ok = <T>(value: T): Promise<Reply<T>> => Promise.resolve({ ok: true, value })
@@ -120,4 +120,27 @@ describe('lazyAgentSurface', () => {
     await expect(closed.ready()).rejects.toThrow()
     expect(unused).not.toHaveBeenCalled()
   })
+})
+
+it('openingWait ends every wait at release, or after 20 s, and waits again afterwards', async () => {
+  vi.useFakeTimers()
+  try {
+    const opening = openingWait()
+    const ended = vi.fn()
+    void opening.wait().then(ended)
+    void opening.wait().then(ended)
+    await vi.advanceTimersByTimeAsync(19_999)
+    expect(ended).not.toHaveBeenCalled()
+    opening.release()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(ended).toHaveBeenCalledTimes(2)
+    expect(vi.getTimerCount()).toBe(0)
+    void opening.wait().then(ended)
+    await vi.advanceTimersByTimeAsync(19_999)
+    expect(ended).toHaveBeenCalledTimes(2)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(ended).toHaveBeenCalledTimes(3)
+  } finally {
+    vi.useRealTimers()
+  }
 })

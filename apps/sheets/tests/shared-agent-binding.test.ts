@@ -14,8 +14,8 @@ describe('Sheets mount binding', () => {
     const f = workbookFixture()
     fixtures.push(f)
     const binding = createSheetsAgentBinding('tab')
-    expect(await binding.surface.inspect({})).toMatchObject({ ok: false, code: 'stale' })
     binding.register(async () => f.surface)
+    binding.opened(true)
     expect(
       value(await binding.surface.inspect({})).manifest.tools.some(
         (tool) => tool.name === 'propose_operations',
@@ -29,6 +29,37 @@ describe('Sheets mount binding', () => {
     expect(saveWorkbookEdits).not.toHaveBeenCalled()
     expect(dispatchEvent).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
+  })
+  it('a request while the workbook opens waits for it and never reads the placeholder grid', async () => {
+    const f = workbookFixture()
+    fixtures.push(f)
+    const load = vi.fn(async () => f.surface)
+    const binding = createSheetsAgentBinding('tab')
+    binding.register(load)
+    const outcome = vi.fn()
+    const asked = binding.surface.inspect({}).then(outcome)
+    const begun = binding.surface.beginRun({ runId: 'run', attachmentIds: [] })
+    await binding.surface.assess!({ runId: 'none', call: { id: 'c', name: 'x', input: {} } })
+    expect(outcome).not.toHaveBeenCalled()
+    binding.opened(true)
+    await asked
+    expect(outcome.mock.calls[0]![0]).toMatchObject({ ok: true })
+    expect(await begun).toMatchObject({ ok: true })
+    binding.dispose()
+  })
+  it('a workbook that fails to open, or closes, refuses a waiting request at once', async () => {
+    const load = vi.fn()
+    const failed = createSheetsAgentBinding('tab')
+    failed.register(load)
+    const asked = failed.surface.inspect({})
+    failed.opened(false)
+    expect(await asked).toMatchObject({ ok: false, code: 'stale' })
+    expect(await failed.surface.inspect({})).toMatchObject({ ok: false, code: 'stale' })
+    const closed = createSheetsAgentBinding('tab')
+    const waiting = closed.surface.inspect({})
+    closed.dispose()
+    expect(await waiting).toMatchObject({ ok: false, code: 'disposed' })
+    expect(load).not.toHaveBeenCalled()
   })
   it('the mount binding forwards assess, so the dock asks before deleting a sheet', async () => {
     const f = workbookFixture()
@@ -53,6 +84,7 @@ describe('Sheets mount binding', () => {
     const requestAgent = vi.fn()
     const binding = createSheetsAgentBinding('tab', { requestAgent })
     binding.register(async () => f.surface)
+    binding.opened(true)
     expect(await binding.launch({ selection: { sheetId: 'data', a1: 'B2:C3' } })).toBe(true)
     expect(requestAgent).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -120,6 +152,7 @@ describe('Sheets mount binding', () => {
     const binding = createSheetsAgentBinding('tab')
     binding.releaseSelection('before-start')
     binding.register(async () => f.surface)
+    binding.opened(true)
     await binding.surface.inspect({})
     const kept = f.surface.captureSelection({ sheetId: 'data', a1: 'B2' })!
     const dropped = f.surface.captureSelection({ sheetId: 'data', a1: 'C3' })!
@@ -141,6 +174,7 @@ it('Sheets agent loads on first use and shares that load between requests', asyn
   const binding = createSheetsAgentBinding('tab')
   const load = vi.fn(async () => f.surface)
   binding.register(load)
+  binding.opened(true)
   expect(load).not.toHaveBeenCalled()
   const replies = await Promise.all([binding.surface.inspect({}), binding.surface.inspect({})])
   expect(replies.every((reply) => reply.ok)).toBe(true)
@@ -157,6 +191,7 @@ it('Sheets agent reports a load failure and retries on the next request', async 
     .mockRejectedValueOnce(new Error('Download failed'))
     .mockResolvedValue(f.surface)
   binding.register(load)
+  binding.opened(true)
   expect(await binding.surface.inspect({})).toMatchObject({ ok: false, message: 'Download failed' })
   expect((await binding.surface.inspect({})).ok).toBe(true)
   binding.dispose()

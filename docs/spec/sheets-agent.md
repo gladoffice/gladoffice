@@ -23,6 +23,8 @@ readers or DSL planner. Ribbon edits load the shared operation executor when nee
 undo batching and structural formula-deletion checks remain available at startup.
 A failed module load reports its error and a later request can retry. Closing the
 editor while loading disposes the eventual controller without launching the dock.
+Until the first workbook is open, requests wait for it: the grid holds a placeholder
+([agent-editors.md](agent-editors.md), A document still opening).
 
 ## Prompt
 

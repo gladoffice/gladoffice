@@ -93,18 +93,20 @@ it('the Docs mount forwards assess and verifyResponse to the editor surface', as
   await f.binding.surface.endRun({ runId: run.runId })
 })
 
-it('an inspection while the document opens waits for it, and ends with the mount or after 20 s', async () => {
+it('a request while the document opens waits for it, and ends with the mount or after 20 s', async () => {
   const f = await fixture()
   const outcome = vi.fn()
   f.controller.setDocLoading(true)
   flushSync()
   void f.binding.surface.inspect({}).then(outcome)
+  void f.binding.surface.beginRun({ runId: 'early', attachmentIds: [] }).then(outcome)
   await f.binding.surface.endRun({ runId: 'none' })
   expect(outcome).not.toHaveBeenCalled()
   f.controller.setDocLoading(false)
   flushSync()
-  await vi.waitFor(() => expect(outcome).toHaveBeenCalledTimes(1))
-  expect(outcome.mock.calls[0]![0]).toMatchObject({ ok: true })
+  await vi.waitFor(() => expect(outcome).toHaveBeenCalledTimes(2))
+  for (const [reply] of outcome.mock.calls) expect(reply).toMatchObject({ ok: true })
+  await f.binding.surface.endRun({ runId: 'early' })
 
   f.controller.setDocLoading(true)
   flushSync()

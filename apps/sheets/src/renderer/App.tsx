@@ -450,6 +450,9 @@ export function App({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [agentBinding],
   )
+  useEffect(() => {
+    if (!openingWorkbook) agentBinding?.opened(lazyWorkbookRef.current !== null)
+  }, [agentBinding, openingWorkbook])
 
   useEffect(
     () =>

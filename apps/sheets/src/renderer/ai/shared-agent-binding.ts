@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentHostPort, AgentSurface, EditorContext, Reply } from '@gladoffice/platform'
 import type { HostedAgentSurface } from '@gladoffice/platform/agent-surface'
+import { openingWait } from '@gladoffice/platform/lazy-agent-surface'
 import type { FrozenSelection } from './tools'
 
 export interface SheetsAgentBinding {
@@ -11,6 +12,8 @@ export interface SheetsAgentBinding {
   readonly openNew?: EditorContext['openNew']
   readonly surface: AgentSurface
   register(load: (() => Promise<HostedAgentSurface<FrozenSelection>>) | null): void
+  /** The first open ended, with a workbook or without one: requests wait until then. */
+  opened(workbook: boolean): void
   /** EditorHandle.releaseAgentSelection: drop a capture the shell no longer holds. */
   releaseSelection(selectionId: string): void
   /** EditorHandle.navigateAgentLink: follow a citation through the registered App handler. */
@@ -41,8 +44,11 @@ export function createSheetsAgentBinding(
   const unavailable = <T>(): Reply<T> => ({
     ok: false,
     code: disposed ? 'disposed' : 'stale',
-    message: disposed ? 'The workbook editor is closed' : 'The workbook is still opening',
+    message: disposed ? 'The workbook editor is closed' : 'The workbook is not open',
   })
+  /** null while the first open runs: the grid then holds a placeholder, never the file's cells */
+  let open: boolean | null = null
+  const opening = openingWait()
   const getController = (): Promise<HostedAgentSurface<FrozenSelection> | null> => {
     if (disposed || !loader) return Promise.resolve(null)
     if (controller) return Promise.resolve(controller)
@@ -78,13 +84,17 @@ export function createSheetsAgentBinding(
       }
     }
   }
+  const forwardOpen: typeof forward = async (action) => {
+    if (open === null && !disposed) await opening.wait()
+    return open ? forward(action) : unavailable()
+  }
   return {
     sessionId,
     ...(host ? { host } : {}),
     ...(openNew ? { openNew } : {}),
     surface: {
-      inspect: (request) => forward((surface) => surface.inspect(request)),
-      beginRun: (request) => forward((surface) => surface.beginRun(request)),
+      inspect: (request) => forwardOpen((surface) => surface.inspect(request)),
+      beginRun: (request) => forwardOpen((surface) => surface.beginRun(request)),
       execute: (request) => forward((surface) => surface.execute(request)),
       endRun: (request) => forward((surface) => surface.endRun(request)),
       undoRun: (request) => forward((surface) => surface.undoRun(request)),
@@ -109,6 +119,10 @@ export function createSheetsAgentBinding(
       controller = null
       loading = null
       loader = disposed ? null : next
+    },
+    opened(workbook) {
+      open = workbook
+      opening.release()
     },
     releaseSelection(selectionId) {
       if (!disposed) controller?.releaseSelection(selectionId)
@@ -144,6 +158,7 @@ export function createSheetsAgentBinding(
     },
     dispose() {
       disposed = true
+      opening.release()
       navigator = null
       loader = null
       controller?.dispose()
