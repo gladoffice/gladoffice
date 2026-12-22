@@ -740,6 +740,36 @@ export async function savedSession(page: Page): Promise<{ tabs: SavedTab[]; acti
   )
 }
 
+/** The recovery copy the shell stored for a file name, as bytes; null when none. */
+export async function recoveryBytes(page: Page, name: string): Promise<Uint8Array | null> {
+  const bytes = await page.evaluate(
+    (name) =>
+      new Promise<number[] | null>((resolve) => {
+        const open = indexedDB.open('gladoffice-browser-v1')
+        open.onerror = () => resolve(null)
+        open.onsuccess = () => {
+          const db = open.result
+          if (!db.objectStoreNames.contains('autosaves')) {
+            db.close()
+            return resolve(null)
+          }
+          const read = db.transaction('autosaves').objectStore('autosaves').getAll()
+          read.onsuccess = () => {
+            const file = read.result.find((entry: { name: string }) => entry.name === name)
+            db.close()
+            resolve(file ? Array.from(file.bytes as Uint8Array) : null)
+          }
+          read.onerror = () => {
+            db.close()
+            resolve(null)
+          }
+        }
+      }),
+    name,
+  )
+  return bytes && Uint8Array.from(bytes)
+}
+
 /**
  * Sets the test's colour scheme on the page itself, after a first load. Playwright's
  * Firefox drops a context's emulated colour scheme when the site's COOP header moves

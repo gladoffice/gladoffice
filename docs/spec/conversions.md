@@ -508,7 +508,9 @@ Acceptance (`packages/sheets-core/tests/json-table.test.ts`, `apps/sheets/tests/
 - `only a list of records that comes back whole is saved in place`; in
   `apps/sheets/tests/web-bridge.test.ts`: `a JSON file with more in it than its table is never
 saved over unasked`; in `apps/web/tests/workspace-recovery.test.ts`: `a text file restored from
-a workbook copy is never saved over unasked`
+a workbook copy is never saved over unasked`; in the browser
+  (`e2e/web/save-over-original.spec.ts`): `a JSON list opened in Sheets saves over its file`,
+  `a JSON file with more in it than its table saves elsewhere and stays as it was`
 - `a JSON text with a carriage return nobody edited keeps it`
 - `the workbook exports one standalone HTML table per sheet`
 - `the HTML export carries no script and no external address`
