@@ -94,7 +94,11 @@ jobs:
         run: node node_modules/electron/install.js
       - name: Desktop verification script tests
         if: runner.os == 'Linux'
-        run: node --test 'apps/desktop/scripts/*.test.mjs'
+        shell: bash
+        # native-notices.test.mjs reads the crate graph offline
+        run: |
+          cargo fetch --locked --manifest-path apps/desktop/native/Cargo.toml
+          node --test 'apps/desktop/scripts/*.test.mjs'
       - name: Spreadsheet engine WASM and the package's target
         uses: ./.github/actions/wasm
         with:

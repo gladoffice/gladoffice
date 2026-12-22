@@ -31,7 +31,10 @@ the folder's inherited entries: an existing destination is replaced with `Replac
 which keeps its ACL, attributes and streams (owner decision, 2026-12-04). A new
 destination is renamed into place and gets the folder's defaults. `ReplaceFileW` is given
 verbatim (`\\?\`, `\\?\UNC\…`) paths, so a temporary file's path past 260 characters is
-never misread as a missing one (review r18). After a failure the destination is looked at
+never misread as a missing one (review r18). It is not one step: the old file moves aside,
+then the new one moves in, so the app's own replacements take turns (two at once would
+refuse or lose sight of the file), and another reader may find the file held or missing for
+a moment, never partial. After a failure the destination is looked at
 again (`symlink_metadata`, not followed), never judged from the error code:
 
 - gone (removed or moved aside by `ReplaceFileW`, errors 1176 and 1177, or never there):

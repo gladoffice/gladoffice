@@ -278,18 +278,42 @@ mod access_tests {
     #[tokio::test]
     async fn the_desktop_pipes_dacl_names_only_this_user() {
         use std::os::windows::io::AsRawHandle;
-        use windows::core::PWSTR;
+        use windows::core::{HSTRING, PWSTR};
         use windows::Win32::Foundation::{LocalFree, HANDLE, HLOCAL};
         use windows::Win32::Security::Authorization::{
-            ConvertSecurityDescriptorToStringSecurityDescriptorW, GetSecurityInfo, SDDL_REVISION_1, SE_KERNEL_OBJECT,
+            ConvertSecurityDescriptorToStringSecurityDescriptorW, ConvertStringSecurityDescriptorToSecurityDescriptorW,
+            GetSecurityInfo, SDDL_REVISION_1, SE_KERNEL_OBJECT,
         };
         use windows::Win32::Security::{DACL_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR};
+
+        /// The descriptor's DACL as text; frees the descriptor.
+        fn dacl_text(descriptor: PSECURITY_DESCRIPTOR) -> String {
+            let mut text = PWSTR::null();
+            // SAFETY: a LocalAlloc'd descriptor; `text` is freed below
+            unsafe {
+                ConvertSecurityDescriptorToStringSecurityDescriptorW(
+                    descriptor,
+                    SDDL_REVISION_1,
+                    DACL_SECURITY_INFORMATION,
+                    &mut text,
+                    None,
+                )
+            }
+            .unwrap();
+            // SAFETY: a NUL-terminated string; both blocks were LocalAlloc'd
+            let dacl = unsafe { text.to_string() }.unwrap();
+            unsafe {
+                LocalFree(Some(HLOCAL(text.0.cast())));
+                LocalFree(Some(HLOCAL(descriptor.0)));
+            }
+            dacl
+        }
 
         let address = format!(r"\\.\pipe\gladoffice-test-dacl-{}", std::process::id());
         let mut user_only = super::pipe_security::UserOnly::new().unwrap();
         let server = user_only.create(&address, true).unwrap();
         let mut descriptor = PSECURITY_DESCRIPTOR::default();
-        // SAFETY: the pipe's handle is open; the descriptor is freed below
+        // SAFETY: the pipe's handle is open; `dacl_text` frees the descriptor
         let read = unsafe {
             GetSecurityInfo(
                 HANDLE(server.as_raw_handle()),
@@ -303,29 +327,15 @@ mod access_tests {
             )
         };
         assert!(read.is_ok(), "{read:?}");
-        let mut text = PWSTR::null();
-        // SAFETY: the descriptor read above; `text` is freed below
-        unsafe {
-            ConvertSecurityDescriptorToStringSecurityDescriptorW(
-                descriptor,
-                SDDL_REVISION_1,
-                DACL_SECURITY_INFORMATION,
-                &mut text,
-                None,
-            )
-        }
-        .unwrap();
-        // SAFETY: a NUL-terminated string; both blocks were LocalAlloc'd by the calls above
-        let dacl = unsafe { text.to_string() }.unwrap();
-        unsafe {
-            LocalFree(Some(HLOCAL(text.0.cast())));
-            LocalFree(Some(HLOCAL(descriptor.0)));
-        }
+        // the system shows GA as the pipe's own rights (FA), and some accounts by an alias (LA, the
+        // built-in Administrator), so the expected text goes through the same conversion
         let sid = super::pipe_security::user_sid().unwrap();
-        // the system shows GA as the pipe's own rights (FA)
-        assert!(dacl.starts_with("D:P(A;;"), "{dacl}");
-        assert_eq!(dacl.matches('(').count(), 1, "{dacl}");
-        assert!(dacl.ends_with(&format!(";;;{sid})")), "{dacl}");
+        let sddl = HSTRING::from(format!("D:P(A;;FA;;;{sid})"));
+        let mut expected = PSECURITY_DESCRIPTOR::default();
+        // SAFETY: `sddl` is NUL-terminated and alive for the call; `dacl_text` frees the descriptor
+        unsafe { ConvertStringSecurityDescriptorToSecurityDescriptorW(&sddl, SDDL_REVISION_1, &mut expected, None) }
+            .unwrap();
+        assert_eq!(dacl_text(descriptor), dacl_text(expected));
     }
 }
 

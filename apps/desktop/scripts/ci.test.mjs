@@ -74,7 +74,11 @@ test('desktop CI builds each system with electron-builder, macOS on Apple silico
 test('desktop CI runs script regressions and full locked native tests before packaging', () => {
   const scripts = step('Desktop verification script tests')
   assert.match(scripts, /if: runner\.os == 'Linux'/)
-  assert.match(scripts, /run: node --test 'apps\/desktop\/scripts\/\*\.test\.mjs'/)
+  // the crate graph is read offline, so the crates are fetched first
+  assert.match(
+    scripts,
+    /^\s*cargo fetch --locked --manifest-path apps\/desktop\/native\/Cargo\.toml\n\s*node --test 'apps\/desktop\/scripts\/\*\.test\.mjs'$/m,
+  )
   const native = step('Native desktop tests')
   assert.match(
     native,
