@@ -315,10 +315,18 @@ describe('library files', () => {
     expect([...(await files.score('classical-bach-air'))]).toEqual([80, 75])
     expect(asked).toEqual([musicLibraryUrl('scores/classical-bach-air.mxl')])
     await expect(files.score('classical-none')).rejects.toThrow('classical-none: HTTP 404')
-    // the catalogue marks exactly the pieces classical/scores.json lists
-    const listed = scoreIds()
+  })
+
+  it('every piece marked with a score has its source score in a published pack', () => {
     const marked = catalog.pieces.filter((piece) => piece.score === 1).map((piece) => piece.id)
-    expect(marked.sort()).toEqual([...listed].sort())
+    expect(marked.length).toBeGreaterThan(1900)
+    const { files } = JSON.parse(readFileSync(at('../../../packs.json'), 'utf8'))
+    const { scores } = JSON.parse(readFileSync(at('../classical/scores.json'), 'utf8'))
+    for (const id of marked) {
+      expect(files[`packages/music-library/library/scores/${id}.mxl`], id).toBeDefined()
+      expect(scores[id]?.route, id).toBe('source')
+    }
+    expect(marked.sort()).toEqual([...scoreIds()].sort())
   })
 
   it('library files stay within their Brotli budgets', () => {

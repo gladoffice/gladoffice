@@ -49,12 +49,13 @@ describe('song metadata in other formats', () => {
       authors: AUTHORS,
       license: 'CC-BY-4.0',
       source: 'https://example.org/harbour',
+      description: 'Rain & sea',
       keywords: ['folk'],
       transcription: { deviations: [] },
     })
     const { text } = exportMusicXml(doc)
     expect(text).toContain(
-      '<identification><creator type="composer">Ann Lee</creator><creator type="lyricist">Bo &amp; Co</creator><creator type="author">Cy</creator><rights>CC-BY-4.0</rights><source>https://example.org/harbour</source></identification>',
+      '<identification><creator type="composer">Ann Lee</creator><creator type="lyricist">Bo &amp; Co</creator><creator type="author">Cy</creator><rights>CC-BY-4.0</rights><source>https://example.org/harbour</source><miscellaneous><miscellaneous-field name="description">Rain &amp; sea</miscellaneous-field></miscellaneous></identification>',
     )
     const back = (await importMusicXml(text, { defaultMix: false })).doc
     // keywords and the transcription have no place in MusicXML
@@ -63,6 +64,7 @@ describe('song metadata in other formats', () => {
       authors: AUTHORS,
       license: 'CC-BY-4.0',
       source: 'https://example.org/harbour',
+      description: 'Rain & sea',
     })
     // licence text, when no SPDX expression says the terms
     const terms = exportMusicXml(song({ licenseText: 'All rights reserved by the choir' })).text
@@ -125,7 +127,7 @@ describe('song metadata in other formats', () => {
     expect(lost(exportMusicXml(song({ authors: AUTHORS, source: 'x' })).report)).toEqual([])
     expect(
       lost(exportMusicXml(song({ description: 'd', keywords: ['k'], language: ['en'] })).report),
-    ).toEqual(['song metadata not represented in MusicXML: description, keywords, language'])
+    ).toEqual(['song metadata not represented in MusicXML: keywords, language'])
     // one <rights>: with a license, the licence text is lost
     expect(
       lost(exportMusicXml(song({ license: 'MIT', licenseText: 'See NOTICE' })).report),

@@ -398,7 +398,14 @@ export function exportScore(doc: MusicDoc): { text: string; report: InterchangeN
   const report = lostMetadata(
     doc.meta,
     // one <rights>: the license, else the licence text
-    ['title', 'authors', 'license', ...(doc.meta.license ? [] : ['licenseText']), 'source'],
+    [
+      'title',
+      'authors',
+      'description',
+      'license',
+      ...(doc.meta.license ? [] : ['licenseText']),
+      'source',
+    ],
     'MusicXML',
   )
   const bars = writtenBars(doc, report)
