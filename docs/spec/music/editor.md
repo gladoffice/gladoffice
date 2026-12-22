@@ -138,6 +138,10 @@ focus back to the score, a keyboard press keeps it`.
   Tests (`apps/music/tests/editor.test.ts`): `the bar menu takes arrow keys, Home, End
 and Escape, and opens from the bar-number strip and a touch press`, `Shorter notes
 closes on Escape and on a press outside`.
+  The bar menu and the chord editor load right after the first open; when that load failed,
+  their next use loads them again, and says so if it fails too
+  (`apps/music/tests/late-parts.test.ts`: `a bar menu that could not load says so and loads at
+the next use`).
 - **No native tooltip on the score**: the score surface carries the keyboard summary
   (`keyboardShortcuts`) as its accessible description (`aria-describedby`), not as a
   `title`, so no tooltip covers the staff while notes are placed. Test
