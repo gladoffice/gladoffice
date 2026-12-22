@@ -308,19 +308,25 @@ for (const target of [...cards, ...viewers]) {
       const off = await saveAs.isDisabled()
       if (off) await page.keyboard.press('Escape')
       test.skip(off, 'Save As has no format to offer here')
-      const download = page.waitForEvent('download', { timeout: 5_000 }).catch(() => null)
+      // the dialog or the file, with no time limit of its own: a dialog that came after one
+      // stayed open over the page the next tests share
+      const saved = page.waitForEvent('download', { timeout: 0 }).then(
+        () => false,
+        () => false,
+      )
       await saveAs.click()
       const asked = await Promise.race([
-        chooser.waitFor({ state: 'visible', timeout: 5_000 }).then(
+        chooser.waitFor({ state: 'visible', timeout: 0 }).then(
           () => true,
           () => false,
         ),
-        download.then(() => false),
+        saved,
       ])
       test.skip(!asked, 'Save As asks no type here')
       const primary = await measure(page, 'dialogPrimary')
       const native = await measure(page, 'nativeControls')
       await chooser.getByRole('button', { name: 'Cancel' }).click()
+      await expect(chooser).toBeHidden()
       expect(native).toEqual([])
       const file = await measure(page, 'file', tile)
       expect(primary?.background).toBe(file.kind ?? officeColours[tile]?.light)
