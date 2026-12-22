@@ -42,7 +42,7 @@ export function addCommentToSelection(editor: Editor, id: string): boolean {
   return addCommentToRange(editor, from, to, id)
 }
 
-/** attach `id` to every text node between the positions; false for an empty range */
+/** attach `id` to all text and atoms between the positions; false for an empty range */
 export function addCommentToRange(editor: Editor, from: number, to: number, id: string): boolean {
   const { state } = editor
   if (from >= to) return false
@@ -50,7 +50,7 @@ export function addCommentToRange(editor: Editor, from: number, to: number, id: 
   const tr = state.tr
   tr.setMeta(TRACK_IGNORE, true)
   state.doc.nodesBetween(from, to, (node, pos) => {
-    if (!node.isText) return
+    if (!node.isInline) return
     const start = Math.max(pos, from)
     const end = Math.min(pos + node.nodeSize, to)
     if (start >= end) return
@@ -81,7 +81,7 @@ export function removeCommentsFromDoc(editor: Editor, victims: Iterable<string>)
   const tr = state.tr
   tr.setMeta(TRACK_IGNORE, true)
   state.doc.descendants((node, pos) => {
-    if (node.isText) {
+    if (node.isInline) {
       const existing = node.marks.find((m) => m.type === markType)
       if (!existing) return
       const ids = String(existing.attrs.ids ?? '')
@@ -123,7 +123,7 @@ export function addReplyToCommentRange(editor: Editor, parentId: string, newId: 
   tr.setMeta(TRACK_IGNORE, true)
   let found = false
   state.doc.descendants((node, pos) => {
-    if (!node.isText) return
+    if (!node.isInline) return
     const existing = node.marks.find((m) => m.type === markType)
     if (!existing) return
     const ids = String(existing.attrs.ids ?? '')
@@ -149,7 +149,7 @@ export function commentAnchors(doc: PmNode): CommentAnchor[] {
   const markType = doc.type.schema.marks.comment
   const seen = new Map<string, CommentAnchor>()
   doc.descendants((node, pos) => {
-    if (node.isText) {
+    if (node.isInline) {
       const mark = markType && node.marks.find((m) => m.type === markType)
       if (!mark) return
       for (const id of String(mark.attrs.ids ?? '').split(' ')) {
@@ -177,7 +177,7 @@ export function commentIdsAt(state: EditorState, pos: number): string[] {
   const $pos = state.doc.resolve(pos)
   const ids = new Set<string>()
   for (const node of [$pos.nodeAfter, $pos.nodeBefore]) {
-    const mark = node?.isText ? node.marks.find((m) => m.type === markType) : undefined
+    const mark = node?.isInline ? node.marks.find((m) => m.type === markType) : undefined
     if (!mark) continue
     for (const id of String(mark.attrs.ids ?? '').split(' ')) if (id) ids.add(id)
   }

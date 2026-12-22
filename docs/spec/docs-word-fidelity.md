@@ -367,7 +367,8 @@ footnotes in its fill`
   paragraph, even a space, is inline: it flows with that text. An `m:oMathPara` in a
   paragraph with text of its own is an inline equation of that paragraph too, so the text
   is shown, read, exported and kept by an edit; the unedited paragraph saves unchanged, an
-  edited one writes the equation inline.
+  edited one writes the equation inline. What stands around an equation (a tracked change, a
+  comment, a content control, a link) stays: docs-source-roundtrip.md, Writer hygiene.
 - **Alignment.** A display equation is placed by `m:oMathParaPr/m:jc`: `left` and
   `right` as given, `center` and `centerGroup` (the default) centred; the paragraph's own
   `w:jc` does not move it.

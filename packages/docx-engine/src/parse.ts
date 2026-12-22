@@ -4092,7 +4092,7 @@ function extractRuns(
           const xe = XE_INSTR_RE.exec(fieldInstr)
           const ref = REF_INSTR_RE.exec(fieldInstr)
           const hyper = convertibleHyperlink(fieldInstr)
-          if (xe) pushRun({ text: '', xeTerm: xe[1] ?? xe[2] }, rev)
+          if (xe) pushRun({ text: '', xeTerm: xe[1] ?? xe[2], ...(link ? { link } : {}) }, rev)
           else if (ref) {
             const name = ref[1] ?? ref[2]
             pushRun(
@@ -4248,7 +4248,11 @@ function extractRuns(
       const base = rubyPartText(rubyNode, 'w:rubyBase')
       const rt = rubyPartText(rubyNode, 'w:rt')
       // no fragment (textbox paths): degrade to the base characters
-      if (base) pushRun(xml ? { text: base, ruby: { rt, xml } } : { text: base }, rev)
+      if (base)
+        pushRun(
+          { text: base, ...(xml ? { ruby: { rt, xml } } : {}), ...(link ? { link } : {}) },
+          rev,
+        )
       return
     }
     const noteRefNode =
@@ -4258,7 +4262,7 @@ function extractRuns(
       const id = attrsOf(noteRefNode)['w:id']
       if (id) {
         const num = ctx.noteNumbers.get(`${kind}:${id}`)
-        pushRun({ text: String(num ?? '*'), noteRef: { kind, id } }, rev)
+        pushRun({ text: String(num ?? '*'), noteRef: { kind, id }, ...(link ? { link } : {}) }, rev)
         return
       }
     }
@@ -4431,7 +4435,11 @@ function extractRuns(
         // atomic inline formula; the raw fragment saves verbatim on regeneration
         // (callers without the paragraph's source text get the parsed fragment)
         const omml = mathFragments[mathIndex++] ?? serializeXNode(node)
-        if (omml) pushRun({ text: mathTokens(omml).join(''), math: { omml } }, rev)
+        if (omml)
+          pushRun(
+            { text: mathTokens(omml).join(''), math: { omml }, ...(link ? { link } : {}) },
+            rev,
+          )
       } else if (name === 'w:hyperlink') {
         const attrs = attrsOf(node)
         const rId = attrs['r:id']
