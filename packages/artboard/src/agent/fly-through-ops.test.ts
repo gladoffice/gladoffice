@@ -31,6 +31,7 @@ import {
   prepareFlyThroughPresets,
   registerFlyThroughOps,
 } from './fly-through-ops'
+import { createLazyArtboardAgentSurface } from './lazy'
 import { createArtboardAgentSurface } from './surface'
 import { chooseTheme } from '../fly-through/strip/choose'
 import { stripTheme, themeAssetIds } from '../fly-through/strip/themes'
@@ -87,6 +88,30 @@ function deckAgent() {
 }
 
 describe('fly-through ops', () => {
+  it('a document that names no kind but reads as a deck takes the fly-through ops', async () => {
+    const op = { op: 'setFlyThrough', kind: 'strip', theme: 'meadow' }
+    const unnamed = deck()
+    delete unnamed.kind
+    const applied = { doc: { flyThrough: { kind: 'strip' } } }
+    expect(await withLibrary(unnamed, [op])).toMatchObject(applied)
+    // the in-app agent, which loads the ops only for a document that takes them
+    dropFlyThroughOps()
+    try {
+      editor.loadDoc(unnamed)
+      const agent = createLazyArtboardAgentSurface()
+      value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+      const input = { ops: [op] }
+      const result = value(
+        await agent.execute({ runId: 'r', call: { id: 'c', name: 'design_apply', input } }),
+      )
+      expect(result.isError, result.output).toBeFalsy()
+      value(await agent.endRun({ runId: 'r' }))
+      agent.dispose()
+    } finally {
+      registerFlyThroughOps()
+    }
+  })
+
   it('fly-through ops set the fly-through, its stops and items and undo as one step', async () => {
     editor.loadDoc(deck())
     const before = serializeDoc(editor.doc)
