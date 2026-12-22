@@ -5,7 +5,7 @@
  * library's and each shard's (`video/`). The import and `translations.ts apply` both end here.
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 import {
@@ -19,6 +19,7 @@ import {
   type LibrarySearchData,
   type LibraryShardRef,
   type LibraryStyle,
+  scoreFile,
   withSearchTags,
   withShardSearch,
   withShards,
@@ -171,10 +172,23 @@ export interface ScoresIndex {
   scores: Record<string, { bytes: number; sha256: string; route: 'source' | 'cluster' | 'export' }>
 }
 
-/** The ids of the pieces the MusicXML pack has a score of; none before the pack is made. */
-export function scoreIds(file = join(PACKAGE, 'classical', 'scores.json')): Set<string> {
-  if (!existsSync(file)) return new Set()
-  return new Set(Object.keys((JSON.parse(readFileSync(file, 'utf8')) as ScoresIndex).scores))
+/**
+ * The ids of the pieces the catalogue marks `score: 1`: a source score that a pack of
+ * packs.json holds. A score exported from our own .gladmusic is not one, as the app converts
+ * the piece itself, and an unpacked file would be a 404 (MusicXML pack, Marks).
+ */
+export function scoreIds(): Set<string> {
+  const read = <T>(...path: string[]) =>
+    JSON.parse(readFileSync(join(PACKAGE, ...path), 'utf8')) as T
+  const { files } = read<{ files: Record<string, unknown> }>('..', '..', 'packs.json')
+  return new Set(
+    Object.entries(read<ScoresIndex>('classical', 'scores.json').scores)
+      .filter(
+        ([id, { route }]) =>
+          route !== 'export' && `packages/music-library/library/${scoreFile(id)}` in files,
+      )
+      .map(([id]) => id),
+  )
 }
 
 /**

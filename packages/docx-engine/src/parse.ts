@@ -9,7 +9,8 @@ import { parseChartPartXml } from './chart'
 import { findInkRuns, stripInkRuns } from './ink'
 import { isMetafileMime, isTiffMime, metafileToDataUrl, tiffToDataUrlAsync } from './image-decoders'
 import { displayMathAlign, ommlFragmentsOf, ommlToMathML } from './math'
-import { firstElement, modeledField, splitXmlChildren } from './generate'
+import { firstElement, modeledField, RUN_PICTURES, splitXmlChildren } from './generate'
+import { canRewriteHfPara, hfPartParagraphs } from './hf-paragraphs'
 import { NOTE_PART_PATH, noteSeparatorPara, parseNotesXml, type NoteCharStyles } from './notes'
 import { scanBody, type BodyElement } from './scan'
 import {
@@ -6586,9 +6587,11 @@ async function parseSettingsFlag(zip: JSZip, tag: string): Promise<boolean> {
 const STYLEREF_INSTR_RE = /^\s*STYLEREF\b/
 /** header/footer fields read as fields, not their text */
 const HF_FIELD_RE = /^\s*(?:STYLEREF|DATE|TIME)\b/
+/** carries a paragraph's number through the reading of the part, never written */
+const HF_SOURCE = 'hfSource'
 
 /** header/footer part XML -> display content (PAGE fields shown as PAGE_MARK) */
-function hfContentFromXml(
+export function hfContentFromXml(
   xml: string,
   kind: 'header' | 'footer',
   theme?: ThemeColors | null,
@@ -6617,7 +6620,11 @@ function hfContentFromXml(
   // mc:AlternateContent carries the same textbox twice (DrawingML Choice + VML
   // Fallback); keeping both prints the content twice (e.g. duplicated "— PAGE —"
   // page numbers), so only the Choice branch feeds text/paragraph extraction
-  let cleaned = xml.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
+  const sources = hfPartParagraphs(xml)
+  let cleaned = xml
+  for (const [i, { start }] of [...sources.entries()].reverse())
+    cleaned = `${cleaned.slice(0, start)}<w:p ${HF_SOURCE}="${i}"${cleaned.slice(start + '<w:p'.length)}`
+  cleaned = cleaned.replace(/<mc:Fallback[^>]*>[\s\S]*?<\/mc:Fallback>/g, '')
   cleaned = cleaned.replace(
     /<w:fldChar[^>]*w:fldCharType\s*=\s*["']begin["'][^>]*?(?:\/>|>\s*<\/w:fldChar>)[\s\S]*?<w:fldChar[^>]*w:fldCharType\s*=\s*["']end["'][^>]*?(?:\/>|>\s*<\/w:fldChar>)/g,
     (span) => {
@@ -6679,21 +6686,26 @@ function hfContentFromXml(
     hasPageNumber = true
     return `<w:t>${PAGE_MARK}</w:t>`
   })
+  const paras = hfParagraphs(
+    // strip leftover field chars so the page marker parses as plain text
+    cleaned.replace(/<w:fldChar[^>]*?(?:\/>|>\s*<\/w:fldChar>)/g, ''),
+    theme,
+    styles,
+    tableMedia,
+    compatibilityMode,
+    themeFonts,
+    docDefaults,
+  )
+  for (const para of paras) {
+    const own = sources[para.source ?? -1]
+    if (own && !canRewriteHfPara(xml.slice(own.start, own.end), para)) para.locked = true
+  }
   return {
     text: plainText(cleaned),
     hasPageNumber,
     watermark: kind === 'header' ? readWatermarkText(xml) : null,
     watermarkPicture: kind === 'header' ? readPictureWatermark(xml) : null,
-    // strip leftover field chars so the page marker parses as plain text
-    paras: hfParagraphs(
-      cleaned.replace(/<w:fldChar[^>]*?(?:\/>|>\s*<\/w:fldChar>)/g, ''),
-      theme,
-      styles,
-      tableMedia,
-      compatibilityMode,
-      themeFonts,
-      docDefaults,
-    ),
+    paras,
   }
 }
 
@@ -6957,11 +6969,14 @@ function hfParagraphs(
     }
     if (name !== 'w:p') continue
     const pNode = node
+    const number = attrsOf(pNode)[HF_SOURCE]
+    const source = number === undefined ? {} : { source: Number(number) }
     if (childrenOf(root).includes(pNode) && isHfPictureLine(serializeXNode(pNode))) {
       const all = hfPictureLineRuns(pNode, tableMedia)
       const anchors = all.filter(isAnchorRun)
       out.push({
         ...hfStyledParaFormat(pNode, styles, docDefaults),
+        ...source,
         runs: all.filter((r) => !isAnchorRun(r)),
         ...(anchors.length ? { anchors } : {}),
       })
@@ -6985,7 +7000,12 @@ function hfParagraphs(
         !hasDeepChildOutside(pNode, WP_INLINE, TXBX_CONTENT)
       ) {
         for (const p of boxed) p.box!.anchorPara = out.length
-        out.push({ ...hfStyledParaFormat(pNode, styles, docDefaults), runs: [], lineOnly: true })
+        out.push({
+          ...hfStyledParaFormat(pNode, styles, docDefaults),
+          ...source,
+          runs: [],
+          lineOnly: true,
+        })
       }
       out.push(...boxed)
       flushDeferred()
@@ -7042,6 +7062,7 @@ function hfParagraphs(
       ...(sawPtab ? { ptabAligns } : {}),
       ...(frameXAlign ? { frameXAlign } : {}),
       ...(emptySz ? { emptyRunSizeHalfPoints: emptySz } : {}),
+      ...source,
       runs,
     })
     out.push(...anchoredBoxes)
@@ -7356,13 +7377,15 @@ function textboxParagraphs(pNode: XNode, ctx: BuildContext): HfParagraph[] {
   const walk = (node: XNode, box: HfTextBox | undefined) => {
     const name = nameOf(node)
     if (name === 'w:txbxContent') {
-      const txbxIndex = box ? ctx.hfTextboxIndices?.get(node) : undefined
+      const txbxIndex = ctx.hfTextboxIndices?.get(node)
       const paras = findChildren(node, 'w:p').map((inner) => ({
         inner,
         runs: extractRuns(inner, ctx),
       }))
       // Skip decorative boxes. Keep blank lines in editable boxes so save uses the same offsets.
       if (paras.every(({ runs }) => runs.length === 0)) return
+      // a box is written whole, from its text only
+      const locked = hasDeepChild(node, RUN_PICTURES) ? { locked: true as const } : {}
       for (const { inner, runs } of paras) {
         if (runs.length === 0 && txbxIndex === undefined) continue
         const pPr = findChild(inner, 'w:pPr')
@@ -7371,7 +7394,9 @@ function textboxParagraphs(pNode: XNode, ctx: BuildContext): HfParagraph[] {
         out.push({
           ...(pPr ? extractParaFormat(pPr, ctx.themeColors) : {}),
           runs,
-          ...(box ? { boxAnchored: true, box, txbxIndex } : {}),
+          ...(box ? { boxAnchored: true, box } : {}),
+          ...locked,
+          txbxIndex,
         })
       }
       return

@@ -89,7 +89,10 @@ can:
 - `ci.yml` › `test` ×4: `test:all` (every workspace, cutout and the web unit tests) split into
   four shards by `node tools/ci/test-shard.mjs <i>/4`, which reads test:all's commands from
   the root `package.json` and spreads them by their measured durations; a root script that is
-  itself an `&&` chain (`test:web:unit`) counts as its parts, each a command of its own. A
+  itself an `&&` chain (`test:web:unit`) counts as its parts, each a command of its own. The
+  lists miss nothing (`tools/ci/tests/test-shard.test.mjs`: `every workspace with tests or a
+typecheck is in test:all or typecheck:all`, `every test file of the tools is in a root script`;
+  `node --test` says nothing about a path that is not there when it is given others). A
   command that prints nothing for 10 minutes (passing ones are never silent for a minute) fails: the runner lists
   its processes, a vitest worker named by its test file where the package sets that up
   (`packages/artboard/tests/name-worker.ts`), prints the JavaScript stack of the busiest Node

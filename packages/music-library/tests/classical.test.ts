@@ -17,16 +17,16 @@ import {
   checkScore,
   composersText,
   durationTicks,
-  musicXmlText,
+  importMusicXml,
   parseMusicFile,
   type MusicDoc,
 } from '@gladoffice/music-core'
 import { readEvents, writeEvents } from '@gladoffice/music-core/file-text'
 import { classicalStyleId, pieceFile } from '../src/catalog'
+import { LibraryFiles } from '../src/files'
 import { servedCatalog, servedSearch } from './served'
 import { readIndex, writeIndex } from '../scripts/library-files'
 import { labelled } from '../scripts/tags'
-import { scoreFile } from '../scripts/classical-scores'
 import {
   AI_TRANSCRIBED,
   addClassical,
@@ -529,26 +529,18 @@ describe('classical pieces', () => {
     }
   })
 
-  it("an AI-transcribed piece's MusicXML score file says it was transcribed by AI from its print", async () => {
-    const xml = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note></measure></part></score-partwise>`
-    const identity = {
-      title: 'I Saw Three Ships',
-      composer: 'John Stainer',
-      rights: 'Public domain composition.',
-      date: '2026-12-11',
-      description: 'Changes: the identification only.',
+  it("an AI-transcribed piece's MusicXML download says it was transcribed by AI from its print", async () => {
+    const files = new LibraryFiles(
+      async (url) =>
+        new Response(readFileSync(join(PACKAGE, 'library', url.split('/library/')[1]!))),
+    )
+    const pieces = servedCatalog().pieces.filter((p) => p.aiTranscribedFrom)
+    expect(pieces.length).toBeGreaterThan(0)
+    for (const piece of pieces) {
+      expect(piece.score, piece.id).toBeUndefined()
+      const { doc } = await importMusicXml(await files.musicXml(piece))
+      expect(doc.meta.description, piece.id).toBe(`${AI_TRANSCRIBED}: ${piece.aiTranscribedFrom}.`)
     }
-    const plain = await musicXmlText(await scoreFile(new TextEncoder().encode(xml), identity))
-    expect(plain).not.toContain(AI_TRANSCRIBED)
-    const ai = await musicXmlText(
-      await scoreFile(new TextEncoder().encode(xml), {
-        ...identity,
-        aiTranscribedFrom: 'Novello, 1888',
-      }),
-    )
-    expect(ai).toContain(
-      `<encoding-description>${AI_TRANSCRIBED}: Novello, 1888. Changes: the identification only.</encoding-description>`,
-    )
   })
 
   it('classical key corrections are listed in the record and change no notes', () => {

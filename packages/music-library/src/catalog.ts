@@ -86,7 +86,7 @@ export interface LibraryPiece {
   collection?: Collection
   /** Worldwide public familiarity, 0–100; absent means 0 (generated originals). */
   popularity?: number
-  /** 1: the MusicXML pack has the piece's source score, `scores/<id>.mxl` (MusicXML pack) */
+  /** 1: a published pack has the piece's source score, `scores/<id>.mxl` (MusicXML pack, Marks) */
   score?: 1
   /** the public-domain print an AI read the notes from (AI-transcribed pieces) */
   aiTranscribedFrom?: string

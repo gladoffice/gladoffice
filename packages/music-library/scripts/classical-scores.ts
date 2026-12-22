@@ -13,7 +13,6 @@ import { existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from
 import { join } from 'node:path'
 import {
   composersText,
-  exportMusicXml,
   importMusicXml,
   musicXmlText,
   mxlFile,
@@ -21,7 +20,7 @@ import {
   type MusicDoc,
 } from '@gladoffice/music-core'
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
-import { AI_TRANSCRIBED, CLASSICAL_SOURCE, classicalMetas } from './classical'
+import { CLASSICAL_SOURCE, classicalMetas } from './classical'
 import { CLASSICAL_LICENSE } from './classical-batches'
 import { PACKAGE } from './names'
 
@@ -33,8 +32,6 @@ export interface ScoreIdentity {
   date: string
   /** the source and what changed */
   description: string
-  /** the public-domain print an AI read the notes from (AI-transcribed pieces) */
-  aiTranscribedFrom?: string
 }
 
 // a fixed time keeps a rebuilt score file byte for byte the same
@@ -54,9 +51,6 @@ export async function scoreFile(input: Uint8Array, identity: ScoreIdentity): Pro
     .replace(/<movement-number>[\s\S]*?<\/movement-number>/, '')
     .replace(/<movement-title>[\s\S]*?<\/movement-title>/, '')
     .replace(/<identification>[\s\S]*?<\/identification>/, '')
-  const description = identity.aiTranscribedFrom
-    ? `${AI_TRANSCRIBED}: ${identity.aiTranscribedFrom}. ${identity.description}`
-    : identity.description
   const identification =
     `\n  <work><work-title>${x(identity.title)}</work-title></work>` +
     `\n  <movement-title>${x(identity.title)}</movement-title>` +
@@ -64,7 +58,7 @@ export async function scoreFile(input: Uint8Array, identity: ScoreIdentity): Pro
     `<creator type="composer">${x(identity.composer)}</creator>` +
     `<rights>${x(identity.rights)}</rights>` +
     `<encoding><software>GladOffice</software><encoding-date>${identity.date}</encoding-date>` +
-    `<encoding-description>${x(description)}</encoding-description>${supports.join('')}</encoding>` +
+    `<encoding-description>${x(identity.description)}</encoding-description>${supports.join('')}</encoding>` +
     `</identification>`
   const score =
     text.slice(0, open.index + open[0].length) + identification + kept + text.slice(partList)
@@ -99,15 +93,15 @@ export function sameNotes(a: MusicDoc, b: MusicDoc): boolean {
 
 /**
  * The existing classical pieces' score files (MusicXML pack, Existing pieces): the recorded
- * source MusicXML where it imports to the library piece's notes, else the piece exported from
- * its `.gladmusic`, marked so; a piece neither gives exactly is left out and listed.
+ * source MusicXML where it imports to the library piece's notes. Every other piece is left out
+ * and listed: the app converts it from its `.gladmusic`.
  */
 export async function existingScores(
   source: string,
   root = PACKAGE,
   today = new Date().toISOString().slice(0, 10),
   only?: ReadonlySet<string>,
-): Promise<{ routes: Record<string, 'source' | 'export'>; missing: string[] }> {
+): Promise<{ routes: Record<string, 'source'>; missing: string[] }> {
   const inputs = new Map<string, { input: string; format: string; dir: string }>()
   for (const batch of ['top200', 'top500']) {
     const file = join(source, batch, 'sources', 'inputs.json')
@@ -115,49 +109,33 @@ export async function existingScores(
     for (const job of JSON.parse(readFileSync(file, 'utf8')))
       inputs.set(job.id, { ...job, dir: join(source, batch) })
   }
-  const routes: Record<string, 'source' | 'export'> = {}
+  const routes: Record<string, 'source'> = {}
   const missing: string[] = []
   for (const meta of classicalMetas(root)) {
     if (/^bulk\d/.test(meta.from) || (only && !only.has(meta.id))) continue
-    const piece = parseMusicFile(
-      readFileSync(join(root, 'library', 'pieces', `${meta.id}.gladmusic`)),
-    )
+    const file = join(root, 'library', 'scores', `${meta.id}.mxl`)
     const job = inputs.get(meta.id.replace(/^classical-/, ''))
-    const identity = (description: string): ScoreIdentity => ({
-      title: meta.name,
-      composer: meta.composer ?? composersText(piece.meta),
-      rights: `Public domain composition. Encoding: ${piece.meta.license === 'CC0-1.0' ? 'CC0 1.0' : 'public domain'}, ${piece.meta.source ?? 'see the GladOffice music library'}. Changes by GladOffice: CC0 1.0.`,
-      date: today,
-      description,
-      ...(meta.aiTranscribedFrom ? { aiTranscribedFrom: meta.aiTranscribedFrom } : {}),
-    })
-    const edition = piece.meta.transcription?.edition ?? 'the recorded source'
-    const tries: [route: 'source' | 'export', bytes: Uint8Array, description: string][] = []
-    if (job?.format === 'musicxml')
-      tries.push([
-        'source',
-        new Uint8Array(readFileSync(join(job.dir, job.input))),
-        `${edition}. Changes: the identification only.`,
-      ])
-    tries.push([
-      'export',
-      new TextEncoder().encode(exportMusicXml(piece).text),
-      `Generated from the playback version (the GladOffice music library's .gladmusic); accidental spelling inferred. Source: ${edition}.`,
-    ])
-    let done = false
-    for (const [route, bytes, description] of tries) {
-      const pack = await scoreFile(bytes, identity(description))
-      if (!sameNotes((await importMusicXml(pack)).doc, piece)) continue
-      writeFileSync(join(root, 'library', 'scores', `${meta.id}.mxl`), pack)
-      routes[meta.id] = route
-      done = true
-      break
+    // an AI-transcribed piece has no source encoding: its converted score carries the label
+    if (job?.format === 'musicxml' && !meta.aiTranscribedFrom) {
+      const piece = parseMusicFile(
+        readFileSync(join(root, 'library', 'pieces', `${meta.id}.gladmusic`)),
+      )
+      const pack = await scoreFile(new Uint8Array(readFileSync(join(job.dir, job.input))), {
+        title: meta.name,
+        composer: meta.composer ?? composersText(piece.meta),
+        rights: `Public domain composition. Encoding: ${piece.meta.license === 'CC0-1.0' ? 'CC0 1.0' : 'public domain'}, ${piece.meta.source ?? 'see the GladOffice music library'}. Changes by GladOffice: CC0 1.0.`,
+        date: today,
+        description: `${piece.meta.transcription?.edition ?? 'the recorded source'}. Changes: the identification only.`,
+      })
+      if (sameNotes((await importMusicXml(pack)).doc, piece)) {
+        writeFileSync(file, pack)
+        routes[meta.id] = 'source'
+        continue
+      }
     }
-    if (done) continue
     missing.push(meta.id)
     // a score file from an earlier run that no longer gives the piece's notes goes
-    const stale = join(root, 'library', 'scores', `${meta.id}.mxl`)
-    if (existsSync(stale)) unlinkSync(stale)
+    if (existsSync(file)) unlinkSync(file)
   }
   return { routes, missing }
 }
@@ -175,26 +153,21 @@ export function writePack(
 ): ScoreIndex {
   // served with the library, a packed group outside git (MusicXML pack, Outside git)
   const folder = join(root, 'library', 'scores')
-  const ids = existsSync(folder)
-    ? readdirSync(folder)
-        .filter((f) => f.endsWith('.mxl'))
-        .map((f) => f.slice(0, -4))
-        .sort()
-    : []
-  // the browser's own MusicXML export would lose the AI label (AI-transcribed pieces)
-  const unpacked = classicalMetas(root).filter((m) => m.aiTranscribedFrom && !ids.includes(m.id))
-  if (unpacked.length)
-    throw new Error(
-      `AI-transcribed pieces without a score file: ${unpacked.map((m) => m.id).join(', ')}`,
-    )
   const old: ScoreIndex | null = existsSync(join(root, 'classical', 'scores.json'))
     ? JSON.parse(readFileSync(join(root, 'classical', 'scores.json'), 'utf8'))
     : null
+  const files = existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith('.mxl')) : []
   const index: ScoreIndex = { license: CLASSICAL_LICENSE, scores: {} }
   const lines: string[] = []
-  for (const id of ids) {
-    const bytes = new Uint8Array(readFileSync(join(folder, `${id}.mxl`)))
+  for (const file of files.sort()) {
+    const id = file.slice(0, -4)
     const route = routes[id] ?? old?.scores[id]?.route ?? 'source'
+    // exported from our own .gladmusic by an earlier run: the app converts the piece itself
+    if (route === 'export') {
+      unlinkSync(join(folder, file))
+      continue
+    }
+    const bytes = new Uint8Array(readFileSync(join(folder, file)))
     index.scores[id] = {
       bytes: bytes.length,
       sha256: createHash('sha256').update(bytes).digest('hex'),
@@ -227,7 +200,7 @@ if (import.meta.main) {
   const only = onlyAt >= 0 ? process.argv[onlyAt + 1]?.split(',').filter(Boolean) : undefined
   if (onlyAt >= 0 && (!only?.length || at < 0))
     throw new Error('--only takes a list of piece ids and needs --existing <classical source>')
-  let routes: Record<string, 'source' | 'export'> = {}
+  let routes: Record<string, 'source'> = {}
   if (at >= 0) {
     const existing = await existingScores(
       process.argv[at + 1] ?? CLASSICAL_SOURCE,
@@ -236,9 +209,8 @@ if (import.meta.main) {
       only && new Set(only),
     )
     routes = existing.routes
-    const count = (r: string) => Object.values(routes).filter((v) => v === r).length
     console.log(
-      `Existing: ${count('source')} source, ${count('export')} export, missing ${existing.missing.join(', ') || 'none'}`,
+      `Existing: ${Object.keys(routes).length} source, converted by the app ${existing.missing.join(', ') || 'none'}`,
     )
   }
   const index = writePack(PACKAGE, routes)

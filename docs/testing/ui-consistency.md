@@ -61,7 +61,9 @@ Per kind:
   draws its ring in `--accent`, the kind colour.
 - `<tile>: Save As's primary button is the kind colour`: where Save As asks for a type, the
   dialog's Save button is filled with the colour of the tab's tile (a video's, a website's,
-  not Design's), and the dialog holds no native select.
+  not Design's), and the dialog holds no native select. PDF, SVG, Code and Music write one
+  format and save at once, and the unknown-file viewer writes none (`asksNoType` in the spec),
+  so they have no such test; any other kind that shows no dialog fails.
 - `<tile>: chrome text has 4.5:1 contrast (<scheme>)`: every visible, enabled button, link,
   menu item, tab, input and select in the editor's chrome has 4.5:1 or more (3:1 for large
   text: 24 px, or 18.66 px bold).
