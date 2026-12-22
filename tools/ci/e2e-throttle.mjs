@@ -33,7 +33,8 @@ export function parseEntries(text) {
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line) => {
-      const [, file, title] = /^(\S+)\s*(.*)$/.exec(line)
+      const file = line.split(/\s/, 1)[0]
+      const title = line.slice(file.length).trim()
       if (!file.endsWith('.spec.ts')) throw new Error(`Not a spec file: ${line}`)
       return { file, title }
     })

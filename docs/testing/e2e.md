@@ -212,12 +212,11 @@ gh workflow run e2e-throttle.yml --ref <branch> \
   since. The summary names the tests' commit and the build's.
 
 The run's summary has a row for each test: passes, timeouts, failures and runs that never
-happened. It is green only when every test passed all its runs; there is no retry. The runners are
-slower than this machine, so 4 there is harder than the rule asks, and a pass counts. A test
-that only ran out of time while it was still getting on is run again at the rate that matches 4
-here: 4 × (this machine's speed ÷ the runner's), both from
-`node tools/ci/e2e-throttle.mjs speed` (the best time of a fixed loop; the summary lists the
-runners'). Any other failure is a finding. Tests: `tools/tests/e2e-throttle.test.mjs`.
+happened. It is green only when every test passed all its runs; there is no retry. It also lists
+each runner's speed, from `node tools/ci/e2e-throttle.mjs speed` (the best time of a fixed loop):
+37 and 43 ms on 2026-12-22, against 335 ms on this machine, whose cores heat had slowed to
+400 MHz of 4,700. So a runner at 4 is no stand-in for 4 on this machine while it is hot. Any
+failure is a finding. Tests: `tools/tests/e2e-throttle.test.mjs`.
 
 A spec that fails only when throttled waits for time somewhere: a test waits for state (a
 locator, `expect.poll`, an event, a response), never for time (`waitForTimeout`, a fixed sleep,

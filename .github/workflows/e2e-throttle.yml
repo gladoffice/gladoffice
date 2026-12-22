@@ -45,8 +45,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup
+      # the font specs read the hosted fonts' manifest when they are listed
+      - name: Setup with the hosted fonts
         uses: ./.github/actions/web-setup
+        with:
+          packs: fonts
       - name: The tests and the shards
         id: plan
         shell: bash
@@ -184,11 +187,10 @@ jobs:
           bunx playwright merge-reports --reporter json throttle/blobs
           status=0
           {
-            echo "Pages ${RATE}x slower, tests of $GITHUB_SHA, build:"
-            echo '```'
-            find throttle -name build.json -print -quit | xargs cat
+            # the commit alone: the whole file is 2 MB, and a step summary holds 1 MB
+            build=$(find throttle -name build.json -print -quit)
+            echo "Pages ${RATE}x slower, tests of $GITHUB_SHA, build of $(jq -r .commit "$build")."
             echo
-            echo '```'
             echo "Runner speed (ms of tools/ci/e2e-throttle.mjs speed, a shard each): $(cat throttle/throttle-info-*/speed-*.txt | sort -n | xargs)"
             echo
           } > throttle/summary.md
