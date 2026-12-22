@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -141,13 +141,20 @@ test('opens a Kenney ZIP without module.registerHooks (Node 22.12)', async (t) =
 test('completes the delta nav step without module hooks', (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'delta-nav-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const poster = 'announcement-aida-silver-weather-g7084'
+  const root = join(dir, 'packages', 'templates')
+  mkdirSync(join(root, 'templates'), { recursive: true })
+  writeFileSync(
+    join(root, 'templates', `${poster}.json`),
+    JSON.stringify({ id: poster, category: 'announcement', pages: [] }),
+  )
   const prior = 'unpack verify copy relayout dates author looks ids winding palette'.split(' ')
   writeFileSync(
     join(dir, 'state.json'),
     JSON.stringify({
       work: dir,
       deliveries: [],
-      newIds: ['announcement-aida-silver-weather-g7084'],
+      newIds: [poster],
       steps: Object.fromEntries(prior.map((step) => [step, { status: 'done' }])),
     }),
   )
@@ -165,7 +172,7 @@ test('completes the delta nav step without module hooks', (t) => {
       '--until',
       'nav',
     ],
-    { encoding: 'utf8' },
+    { encoding: 'utf8', env: { ...process.env, GLADOFFICE_TEMPLATES_PACKAGE: root } },
   )
   assert.equal(result.status, 0, result.stderr)
   assert.match(result.stdout, /0 website\(s\) given nav states/)

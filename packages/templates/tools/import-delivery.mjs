@@ -70,7 +70,10 @@ import {
   verifyTranslations,
 } from './import-delivery-core.mjs'
 
-const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+/** The tests name a package folder of their own: the checkout's templates may be a pack's */
+const PKG = resolve(
+  process.env.GLADOFFICE_TEMPLATES_PACKAGE ?? join(dirname(fileURLToPath(import.meta.url)), '..'),
+)
 const REPO = resolve(PKG, '..', '..')
 const TEMPLATES = join(PKG, 'templates')
 const MANIFEST = join(PKG, 'assets', 'manifest.json')
@@ -1186,13 +1189,17 @@ async function main() {
     state.work = work
   }
   if (opts.status) return printStatus(state)
-  requireEditable(TEMPLATES)
-  if (opts.rollback) return rollback(state)
+  if (opts.rollback) {
+    requireEditable(TEMPLATES)
+    return rollback(state)
+  }
   for (const k of ['redo', 'from', 'until'])
     if (opts[k] && !STEP_NAMES.includes(opts[k]))
       stop(`--${k} takes one of: ${STEP_NAMES.join(', ')}`)
   const fromIndex = opts.from ? STEP_NAMES.indexOf(opts.from) : Infinity
   const untilIndex = opts.until ? STEP_NAMES.indexOf(opts.until) : STEP_NAMES.length - 1
+  // the steps before it write to the work folder only
+  if (untilIndex >= STEP_NAMES.indexOf('copy')) requireEditable(TEMPLATES)
   console.log(`work folder: ${state.work}`)
   for (const [i, [name, what]] of STEPS.entries()) {
     if (i > untilIndex) break
