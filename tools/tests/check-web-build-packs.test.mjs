@@ -121,6 +121,26 @@ test('an optional packed folder the build left out is not checked', (t) => {
   assert.doesNotMatch(errors, /geo/)
 })
 
+test('a deploy refuses a build without a pinned pack, an optional one and the speech files too', (t) => {
+  const all = {
+    ...pins,
+    'packages/geo/files/countries.json': pin('{"countries":[]}'),
+    'packages/tts/files/model.onnx': pin('model'),
+  }
+  const root = folder(t, builtFiles)
+  const check = (dir) =>
+    packedCopyErrors({ dist: join(dir, 'dist'), report: {}, pins: all, deploy: true }).errors
+  const errors = check(root).join('\n')
+  assert.match(errors, /templates\/geo\/countries\.json/)
+  assert.match(errors, /no speech files \(dist\/tts\/\)/)
+  const whole = folder(t, {
+    ...builtFiles,
+    'dist/templates/geo/countries.json': '{"countries":[]}',
+    'dist/tts/0a1b/files.json': '{}',
+  })
+  assert.deepEqual(check(whole), [])
+})
+
 test('a sparse build skips the pinned pictures', (t) => {
   const files = { ...builtFiles }
   delete files['dist/templates/img/a.webp']

@@ -2414,7 +2414,10 @@ without the SVG asset library or the AI fill model`
     is not fetched, as in the push tier's build for the groups it does not fetch; the build
     warned already), the
     pictures of a sparse build, and the speech files and the AI
-    fill model, which the build renames or gzips into hashed folders. The pins are the
+    fill model, which the build renames or gzips into hashed folders. A deploy skips no
+    optional group: `check-deploy` runs the check with `--deploy`, which fails when any pinned
+    pack, the speech files included, is not in the build (`a deploy refuses a build without a
+pinned pack, an optional one and the speech files too`). The pins are the
     `packs.json` beside the checked `dist`, else the repository's. Tests
     (`tools/tests/check-web-build-packs.test.mjs`): `a built copy of a pinned file that
 differs from its pin fails the build check`, `a pinned file missing from the build fails

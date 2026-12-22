@@ -217,7 +217,8 @@ async function main() {
   // the packed files the build copied, against their pins (architecture.md, Large files
   // outside git)
   const packedStart = performance.now()
-  const packed = packedCopyErrors({ dist, report, pins: readPins(dist, root) })
+  const deploy = process.argv[3] === '--deploy'
+  const packed = packedCopyErrors({ dist, report, pins: readPins(dist, root), deploy })
   errors.push(...packed.errors)
   console.log(
     `Packed files: ${packed.checked.toLocaleString('en')} built copies checked against packs.json (${packed.hashed.toLocaleString('en')} hashed) in ${Math.round(performance.now() - packedStart)} ms.`,

@@ -92,7 +92,7 @@ function fetchCommand(groups) {
  * `hashed`: of them, files hashed.
  * @param {{ dist: string, report: Record<string, any>, pins: Record<string, [string, number, string]> }} options
  */
-export function packedCopyErrors({ dist, report, pins }) {
+export function packedCopyErrors({ dist, report, pins, deploy = false }) {
   const outputs = packedOutputs(dist, report)
   const shown = (path) => relative(resolve(dist, '..'), path).replaceAll('\\', '/')
   const missing = []
@@ -102,7 +102,9 @@ export function packedCopyErrors({ dist, report, pins }) {
   let hashed = 0
   for (const output of outputs) {
     if (output.skip) continue
-    if (isOptional(output.folder) && !output.to.some((folder) => existsSync(folder))) continue
+    // a deploy ships every pinned pack: "optional" is for builds that do not fetch them all
+    if (!deploy && isOptional(output.folder) && !output.to.some((folder) => existsSync(folder)))
+      continue
     for (const [rel, [hash, size]] of Object.entries(pins)) {
       if (!rel.startsWith(output.folder)) continue
       const inside = rel.slice(output.folder.length)
@@ -137,6 +139,12 @@ export function packedCopyErrors({ dist, report, pins }) {
     }
   }
   const errors = []
+  // gzipped into a folder named by its content, so only its presence is checked
+  const speech = Object.keys(pins).some((rel) => rel.startsWith('packages/tts/files/'))
+  if (deploy && speech && !existsSync(resolve(dist, 'tts')))
+    errors.push(
+      `The build has no speech files (dist/tts/), which packs.json pins. Run ${fetchCommand(['tts'])} and rebuild.`,
+    )
   const fix = () => `Run ${fetchCommand([...groups].filter(Boolean))} and rebuild.`
   if (differ.length)
     errors.push(
