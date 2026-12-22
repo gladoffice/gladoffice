@@ -4213,8 +4213,9 @@ the Inter Latin slice, once, before their CSS`.
   28 px (`--control-height`), 1 px `--border-strong`, `--radius-md`,
   on `--surface` (a select is the shared Select, which brings the same closed look:
   Selects are our own); number fields show no spin buttons; a range has a CSS track and a thumb in
-  `--accent`; a radio is drawn in CSS; a checkbox stays native with
-  `accent-color: var(--accent)`. Every rule has zero specificity, so a component's own
+  `--accent`; a radio is drawn in CSS, its dot and the dialogs' × in system colours in
+  high contrast (`high contrast shows which radio is chosen and the dialog close button`); a
+  checkbox stays native with `accent-color: var(--accent)`. Every rule has zero specificity, so a component's own
   styles win. Following the owner's native-controls rule (2026-11-17), only controls
   confirmed or very likely to look different across Chromium, WebKit and WebKitGTK are
   restyled; the rest stay native.
