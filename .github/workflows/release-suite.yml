@@ -862,8 +862,9 @@ jobs:
         os-build-windows,
         os-build-macos,
       ]
-    # a job GitHub gave no Mac counts as cancelled, not failed
-    if: ${{ failure() || (startsWith(inputs.level, 'macos-') && contains(needs.*.result, 'cancelled')) }}
+    # always on the macOS levels, which read the jobs themselves: beside a job GitHub gave no
+    # Mac, a red one made neither failure() nor a 'cancelled' in needs true (run 51110278156)
+    if: ${{ failure() || (!cancelled() && startsWith(inputs.level, 'macos-')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -891,6 +892,7 @@ jobs:
           jobs=$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '.jobs[]
             | select(.conclusion == "failure" or .conclusion == "cancelled")
             | "- \(.name): \(if .conclusion == "failure" then "failed" elif (.runner_name // "") == "" then "GitHub gave no runner, not run" else "cut off" end)"')
+          if [ -z "$jobs" ]; then echo "Every job passed"; exit 0; fi
           # an issue holds 65,536 characters
           body=$({
             echo "Release suite (${LEVEL}) failed on ${COMMIT} (${GITHUB_REF_NAME}, ${GITHUB_EVENT_NAME}): ${RUN}"
