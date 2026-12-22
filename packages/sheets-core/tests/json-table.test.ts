@@ -3,7 +3,13 @@
 // becomes the CSV the engine's text import opens, and the active sheet becomes records.
 import { describe, expect, it } from 'vitest'
 import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import { cellModelValues, jsonTableCsv, jsonTableRows, sheetRecordsJson } from '../src/json-table'
+import {
+  cellModelValues,
+  jsonSavesWhole,
+  jsonTableCsv,
+  jsonTableRows,
+  sheetRecordsJson,
+} from '../src/json-table'
 
 /** The rows the CSV open path reads from the JSON text. */
 const rowsOf = (json: string) => {
@@ -193,6 +199,44 @@ describe('JSON as a table', () => {
       note: null,
       blank: '',
     })
+  })
+
+  it('only a list of records that comes back whole is saved in place', () => {
+    for (const json of [
+      '[{"name":"Ada","born":1815},{"name":"Grace","navy":true}]',
+      '\uFEFF[ {"id":"0042", "price":1.50, "tags":["a",{"b":1e5}], "note":null, "s":"say \\"1\\\\"} ]',
+      // a blank record between others, and years as keys
+      '[{"2024":1},{},{"2024":0.1}]',
+    ])
+      expect(jsonSavesWhole(json), json).toBe(true)
+    for (const json of [
+      // records inside a structure, and lists of lists
+      '{"version":3,"next":"abc","items":[{"id":1,"n":"x"}]}',
+      '{"rows":[{"a":1}]}',
+      '[["a","b"],[1,2]]',
+      // what the parser drops: digits past a double's, a key given twice
+      '[{"id":12345678901234567890}]',
+      '[{"id":1,"more":{"x":0.12345678901234567891}}]',
+      '[{"a":1,"a":2}]',
+      // blank records at the end are outside the sheet's used range
+      '[{"a":1},{}]',
+      '[{"a":1},{"a":null}]',
+      // headings a cell shows in other words
+      '[{"":1}]',
+      '[{"1.0":1}]',
+      '[{"7028015141":1}]',
+      '[{"a\\r\\nb":1}]',
+      '{"a":1}',
+      '[]',
+    ])
+      expect(jsonSavesWhole(json), json).toBe(false)
+  })
+
+  it('a JSON text with a carriage return nobody edited keeps it', () => {
+    const rows = jsonTableRows('[{"note":"one\\r\\ntwo"}]')!
+    expect(
+      JSON.parse(sheetRecordsJson([['note'], ['one\ntwo']], [[], []], { source: rows })),
+    ).toEqual([{ note: 'one\r\ntwo' }])
   })
 
   it('a rich-text cell saves its text without the document end', () => {

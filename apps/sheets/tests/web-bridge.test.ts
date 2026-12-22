@@ -257,6 +257,7 @@ async function mount({
   const onDirty = vi.fn()
   const onEdit = vi.fn()
   const onReverted = vi.fn()
+  const onSaveAsFirst = vi.fn()
   const open = vi.fn(async () => [book('A.xlsx'), book('B.xlsx')])
   const confirm = vi.fn(async () => false)
   const bridge = await createSheetsBridge(
@@ -270,6 +271,7 @@ async function mount({
       onTitle: vi.fn(),
       onOpeningProgress,
       onOpenedAsCopy,
+      onSaveAsFirst,
       exportFile: vi.fn(),
     } as never,
     {
@@ -304,6 +306,7 @@ async function mount({
     onEdit,
     onDirty,
     onReverted,
+    onSaveAsFirst,
     confirm,
     requests,
     splitSave: () => {
@@ -1234,6 +1237,35 @@ describe('delimited saves', () => {
     })
     // JSON has no byte-order mark
     expect(text(saved.bytes)).toBe('[]\n')
+    bridge.dispose()
+  })
+
+  it('a JSON file with more in it than its table is never saved over unasked', async () => {
+    const json = (text: string) => ({
+      ...book('Page.json'),
+      bytes: new TextEncoder().encode(text),
+    })
+    const hooks = {
+      ...delimited(),
+      request: vi.fn(async () => ({ fileName: 'Page.json', content: '[{"id":1}]\n' })),
+    }
+    const whole = await mount({ file: json('[{"id":1}]'), delimited: hooks })
+    expect(whole.onSaveAsFirst).not.toHaveBeenCalled()
+    whole.bridge.dispose()
+    const file = json('{"version":3,"items":[{"id":1}]}')
+    const { bridge, onSaveAsFirst } = await mount({ file, delimited: hooks })
+    expect(onSaveAsFirst).toHaveBeenCalledOnce()
+    // an outside agent's bytes for the file itself are refused, a chosen format's are not
+    await expect(bridge.save({ agent: true, copy: true })).rejects.toThrow('holds more than')
+    const copy = await bridge.save({ agent: true, copy: true, format: 'json' })
+    expect(text(copy.bytes)).toBe('[{"id":1}]\n')
+    // the shell's own save asks where, so the editor writes
+    await expect(bridge.save({ agent: true })).resolves.toMatchObject({ name: 'Page.json' })
+    // the file it was saved to holds the table alone
+    window.dispatchEvent(
+      new CustomEvent('gladoffice-save-complete', { detail: { file: { ...copy } } }),
+    )
+    await expect(bridge.save({ agent: true, copy: true })).resolves.toBeDefined()
     bridge.dispose()
   })
 

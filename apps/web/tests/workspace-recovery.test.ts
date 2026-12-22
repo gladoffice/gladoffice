@@ -639,6 +639,25 @@ it.each([
   },
 )
 
+it.each([
+  ['sheets', 'People.xlsx', true],
+  ['code', 'People.json', false],
+] as const)(
+  'a JSON file restored from a workbook copy is never saved over unasked (%s)',
+  async (kind, copy, asks) => {
+    await storage.write([
+      {
+        store: 'files',
+        key: 'people',
+        value: { id: 'people', file: officeFile('people', 'People.json', '[]'), accessedAt: 1 },
+      },
+    ])
+    await platform.autosave.put(officeFile('people', copy, 'edited'))
+    await reload([{ id: 'p', kind, fileId: 'people', dirty: true }])
+    expect(workspace.workspace.tabs[0]!.saveAsFirst).toBe(asks)
+  },
+)
+
 it('the next recovery copy of a tab that saves as a new file keeps that mark', async () => {
   await platform.autosave.put({
     ...officeFile('report', 'Report.docx', 'unchecked work'),

@@ -2958,7 +2958,9 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       (`a restored tab whose recovery copy is in another format saves in its own file's
 format`). A copy that lacks what the file holds makes that first Save a Save As
       (`saveAsFirst`): a sound's WAV copy without the tags of its MP3, FLAC or Opus (audio.md,
-      Recovery; `a restored sound saves over its file only when its copy kept the tags`). The session keeps the tab's own file's id beside the recovery copy's when an
+      Recovery; `a restored sound saves over its file only when its copy kept the tags`), or
+      the workbook of a JSON file (conversions.md, 6; `a JSON file restored from a workbook copy
+is never saved over unasked`). The session keeps the tab's own file's id beside the recovery copy's when an
       editor gave the document a new id (an import: `Song.mid` as `Song.gladmusic`), so the
       restored tab keeps its source. Removing a recovery copy compares it with the one this tab
       wrote or opened (`autosave.remove(id, own)`), so another window's newer copy under the same

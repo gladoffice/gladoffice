@@ -150,11 +150,12 @@ const isNamed = (file: OfficeFile, ext: string) => file.name.toLowerCase().endsW
 
 /**
  * Whether the recovery copy lacks what the tab's own file holds, so a plain Save would write
- * less over it: a sound's WAV without the tags its MP3, FLAC or Opus has (docs/spec/shell.md,
- * Restore).
+ * less over it: a sound's WAV without the tags its MP3, FLAC or Opus has, or the workbook of a
+ * JSON file, whose own values it no longer knows (docs/spec/shell.md, Restore).
  */
 const lacksOwn = (own: OfficeFile, copy: OfficeFile): boolean =>
-  isNamed(copy, '.wav') && !isNamed(own, '.wav') && !copy.keepsTags
+  (isNamed(copy, '.wav') && !isNamed(own, '.wav') && !copy.keepsTags) ||
+  (isNamed(own, '.json') && !isNamed(copy, '.json'))
 
 /**
  * The tab shows its recovery copy: that copy is its last one, so it is captured again only

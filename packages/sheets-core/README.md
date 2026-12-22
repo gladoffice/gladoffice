@@ -42,7 +42,8 @@ edit's `valueAxis.majorUnit`, `seriesAxis` and `trendlines` (`setMajorUnit`, `se
 `setChartPartPatch` (`xlsx-gateway/src/gateway/xlsx-chart.ts`). Errors are `ChartAxesError`.
 
 `@gladoffice/sheets-core/json-table` (docs/spec/conversions.md, 6): `jsonTableCsv(text)` reads a
-JSON list as the CSV Sheets opens (null when it is not a table), `sheetRecordsJson(display,
+JSON list as the CSV Sheets opens (null when it is not a table), `jsonSavesWhole(text)` says whether
+that table may be saved over the file, `sheetRecordsJson(display,
 values)` writes a sheet as records, `cellModelValues(cells)` the typed values from the grid's
 model; used by Sheets' Save As JSON and the CLI's `convert x.xlsx --to json`.
 
