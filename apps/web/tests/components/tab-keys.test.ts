@@ -70,6 +70,24 @@ afterEach(() => {
   document.dir = ''
 })
 
+it('keys of an input method neither finish nor cancel a tab rename; Enter does', async () => {
+  const [tab] = [workspace.createTab('docs', undefined, undefined, false)]
+  workspace.activate(tab.id, false)
+  const { ui } = await import('../../src/lib/ui.svelte')
+  ui.renaming = tab.id
+  component = mount(Header, { target: document.body })
+  flushSync()
+  const field = document.querySelector<HTMLInputElement>('.tab-rename')!
+  const press = (init: KeyboardEventInit) =>
+    field.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }))
+  press({ key: 'Enter', isComposing: true })
+  press({ key: 'Enter', keyCode: 229 })
+  press({ key: 'Escape', keyCode: 229 })
+  expect(ui.renaming).toBe(tab.id)
+  press({ key: 'Enter' })
+  expect(ui.renaming).toBeUndefined()
+})
+
 it('a middle click closes the tab under the pointer', async () => {
   const [a, b] = strip(['docs', 'sheets'])
   button(b!).dispatchEvent(new MouseEvent('auxclick', { button: 1, bubbles: true }))

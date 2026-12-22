@@ -156,6 +156,9 @@ describe('the text box', () => {
     await textPress($('[data-pe-canvas]')!, [192, 140])
     const point = await waitFor(() => $<HTMLElement>('[data-pe-text]')!)
     expect(point.style.width).toBe('')
+    // an input method's Escape cancels its conversion, not the box
+    await fireEvent.keyDown(point, { key: 'Escape', keyCode: 229 })
+    expect($('[data-pe-text]')).toBe(point)
     await fireEvent.keyDown(point, { key: 'Escape' })
     await waitFor(() => expect($('[data-pe-text]')).toBeNull())
     // a drag of 100 × 60 screen px: a frame that size, the box as wide and as high

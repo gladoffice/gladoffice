@@ -20,6 +20,7 @@
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Dialog from './Dialog.svelte'
   import FontField from './FontField.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
 
   let {
@@ -98,7 +99,7 @@
         value={values.name}
         oninput={(event) => set('name', event.currentTarget.value)}
         onkeydown={(event) => {
-          if (event.key === 'Enter' && !event.isComposing) {
+          if (event.key === 'Enter' && !isComposing(event)) {
             event.preventDefault()
             submit()
           }

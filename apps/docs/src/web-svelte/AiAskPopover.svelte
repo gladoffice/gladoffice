@@ -24,6 +24,7 @@
   } from '@gladoffice/docs-core/editor/ai-queue-anchors'
   import { setInactiveSelectionShown } from '@gladoffice/docs-core/editor/inactive-selection'
   import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
+  import { isComposing } from '@gladoffice/ui/composing'
   import {
     EDIT_INSTRUCTION_MAX,
     EDIT_QUEUE_MAX,
@@ -339,7 +340,7 @@
         text = event.currentTarget.value
       }}
       onkeydown={(event) => {
-        if (event.key === 'Enter' && !event.isComposing) {
+        if (event.key === 'Enter' && !isComposing(event)) {
           event.preventDefault()
           submit(state)
         }

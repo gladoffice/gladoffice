@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
+import { isComposing } from '@gladoffice/ui/composing'
 
 export type RibbonDensity = 'full' | 'compact' | 'collapsed'
 const STORAGE_KEY = 'gladoffice.docs.ribbonCollapsed'
@@ -19,7 +20,7 @@ export function ribbonDensityShortcut(
   event: KeyboardEvent,
   isMac: boolean,
 ): 'collapse' | 'compact' | null {
-  if (event.defaultPrevented || event.isComposing || event.repeat) return null
+  if (event.defaultPrevented || isComposing(event) || event.repeat) return null
   if (event.key === 'F1' && event.ctrlKey && !event.metaKey && !event.altKey) return 'collapse'
   if (
     isMac &&

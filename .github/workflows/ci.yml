@@ -111,6 +111,11 @@ jobs:
       - name: Check storage access
         run: bun run check:storage-access
 
+      # Safari's commit key has isComposing false and key code 229: handlers ask the shared
+      # helper, never event.isComposing (docs/spec/quality.md, Enter during IME composition).
+      - name: Check composition keys go through the helper
+        run: bun run check:composing
+
       # A test that compares elapsed time with a fixed limit fails on a busy machine:
       # budgets go through expectBudget (docs/testing/e2e.md, Timing in tests).
       - name: Check timing assertions in tests

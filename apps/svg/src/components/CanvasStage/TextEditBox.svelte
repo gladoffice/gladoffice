@@ -13,6 +13,7 @@
   import { measureTextEditBox, textEditStyle, type TextEditView } from '../../hooks/text-edit-box'
   import type { Matrix } from '../../model/geometry'
   import type { TextNode } from '../../model/types'
+  import { isComposing } from '@gladoffice/ui/composing'
 
   let {
     draft,
@@ -71,9 +72,6 @@
       for (const name of Object.keys(font)) element.style.removeProperty(name)
     }
   }
-
-  /** an input method's Enter or Escape picks or drops a candidate, not the edit */
-  const composing = (event: KeyboardEvent): boolean => event.isComposing || event.keyCode === 229
 </script>
 
 <div
@@ -111,7 +109,7 @@
     onpointerdown={(event) => event.stopPropagation()}
     oninput={(event) => interaction.setTextValue(event.currentTarget.value)}
     onkeydown={(event) => {
-      if (composing(event)) return
+      if (isComposing(event)) return
       if (event.key === 'Enter') {
         event.preventDefault()
         event.currentTarget.blur()

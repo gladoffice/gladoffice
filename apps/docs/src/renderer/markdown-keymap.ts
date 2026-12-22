@@ -5,6 +5,7 @@ import { Plugin, PluginKey, Selection, TextSelection, type Transaction } from '@
 import { closeHistory } from '@tiptap/pm/history'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import type { MarkdownBlockMetadata, MarkdownContainer } from './markdown-metadata'
+import { isComposing } from '@gladoffice/ui/composing'
 
 interface MarkdownKeymapOptions {
   canEdit: () => boolean
@@ -235,12 +236,10 @@ export const MarkdownKeymap = Extension.create<MarkdownKeymapOptions>({
         props: {
           handleDOMEvents: {
             // Returning true here bypasses PM's keymaps without cancelling browser IME input.
-            keydown: (view, event) =>
-              hasSource(editor) && (view.composing || event.isComposing || event.keyCode === 229),
+            keydown: (view, event) => hasSource(editor) && (view.composing || isComposing(event)),
           },
           handleKeyDown(view, event) {
-            if (!hasSource(editor) || view.composing || event.isComposing || event.keyCode === 229)
-              return false
+            if (!hasSource(editor) || view.composing || isComposing(event)) return false
             const { selection } = view.state
             const node = selection.$from.parent
             const metadata = node.attrs.markdown as MarkdownBlockMetadata | null

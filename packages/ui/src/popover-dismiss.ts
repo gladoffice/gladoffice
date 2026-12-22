@@ -18,6 +18,7 @@
  * `gladoffice-popover-open` class — suspend the drag region with
  * `html.gladoffice-popover-open .your-drag-row { -webkit-app-region: no-drag; }`.
  */
+import { isComposing } from './composing'
 
 /** The elements a press may land in without closing: the panel, its trigger, … */
 type PressInside = () => Element | null | undefined | ReadonlyArray<Element | null | undefined>
@@ -175,7 +176,7 @@ export function installPopoverDismiss(
 export function closeOnEscape(root: Element, close: () => void): () => void {
   const onKey = (event: Event): void => {
     const key = event as KeyboardEvent
-    if (key.key !== 'Escape' || key.isComposing) return
+    if (key.key !== 'Escape' || isComposing(key)) return
     event.preventDefault()
     event.stopPropagation()
     close()

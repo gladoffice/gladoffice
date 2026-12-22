@@ -9,6 +9,7 @@ import {
   type PainterFormat,
   type PainterSource,
 } from '@gladoffice/docs-core/editor/format-painter'
+import { isComposing } from '@gladoffice/ui/composing'
 
 export interface PainterState {
   locked: boolean
@@ -145,7 +146,7 @@ export function createFormatPainter(context: PainterContext) {
     active = { ...active, idle: selection() }
   }
   const onEscape = (event: KeyboardEvent) => {
-    if (!active || event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+    if (!active || event.key !== 'Escape' || event.defaultPrevented || isComposing(event)) return
     event.preventDefault()
     cancel()
   }

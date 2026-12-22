@@ -10,6 +10,7 @@
   import { keepDocumentFocus } from '../renderer/ribbon-focus'
   import { docsDialogs } from './docs-dialogs'
   import Icon from './ClipboardIcon.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
 
   let {
     editor,
@@ -70,7 +71,7 @@
   $effect(() => {
     if (!open) return
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+      if (event.key !== 'Escape' || event.defaultPrevented || isComposing(event)) return
       event.preventDefault()
       onOpen(false)
       trigger?.focus()

@@ -11,6 +11,7 @@
 
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   import type { MusicController } from './controller.svelte'
   import {
@@ -142,7 +143,7 @@
   style:width="{Math.max(4, length + 2)}ch"
   onkeydown={keydown}
   oninput={(event) => {
-    if (!(event as Event & { isComposing?: boolean }).isComposing) typed()
+    if (!isComposing(event as Event & { isComposing?: boolean })) typed()
   }}
   oncompositionend={typed}
   onblur={() => {

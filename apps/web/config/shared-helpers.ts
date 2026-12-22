@@ -13,8 +13,8 @@
  * that does not load it otherwise (854 ms of 810, build 24), and which window holds the
  * desktop app's IPC (`desktop-window`, about 0.2 KB), which the platform, the connect policy
  * and the content frame read: a chunk of its own put the desktop build's initial
- * JavaScript over its 150 KB (153,619 B, 2026-12-11), and the input method check of the command
- * palette, the quick bar, command search and the AI panel (`composing`, one line). Each has no
+ * JavaScript over its 150 KB (153,619 B, 2026-12-11), and the input method check of the
+ * shell's and every editor's key handlers (`composing`, one line). Each has no
  * imports, so it takes nothing else into that chunk. A file's SHA-256
  * (`@gladoffice/platform/content-digest` with its job, about 0.4 KB) is not one of them: in
  * this chunk it put the image editor's first open over its budget (861 ms of 860). The

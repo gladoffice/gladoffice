@@ -11,6 +11,7 @@
   import { getEditorConfig } from '../config'
   import { showContextMenu, toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import CaptionStyle from './CaptionStyle.svelte'
   import LaneLabel from './LaneLabel.svelte'
@@ -181,6 +182,7 @@
 
   function onEditKey(e: KeyboardEvent) {
     e.stopPropagation()
+    if (isComposing(e)) return
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
       commit(true)

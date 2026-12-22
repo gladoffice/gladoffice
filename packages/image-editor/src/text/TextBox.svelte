@@ -11,6 +11,7 @@
   import { TextEditing } from './editing.svelte'
   import { cssFont, frameMin, LINE } from './layout'
   import { diffAt, type RunStyle } from './runs'
+  import { isComposing } from '@gladoffice/ui/composing'
 
   let { ed }: { ed: EditorState } = $props()
 
@@ -229,12 +230,12 @@
     const mod = e.ctrlKey || e.metaKey
     const key = e.key.toLowerCase()
     // a text on a path is one line: Enter commits it (Tools › Text: type on a path)
-    if (e.key === 'Enter' && (mod || (ed.text?.path && !composing && !e.isComposing))) {
+    if (e.key === 'Enter' && !isComposing(e) && (mod || (ed.text?.path && !composing))) {
       e.preventDefault()
       void commitText(ed)
     } else if (e.key === 'Escape') {
       e.stopPropagation()
-      dropText(ed)
+      if (!isComposing(e)) dropText(ed)
     } else if (mod && !e.altKey && (key === 'z' || (key === 'y' && e.ctrlKey && !e.metaKey))) {
       e.preventDefault()
       step(key === 'y' || e.shiftKey)

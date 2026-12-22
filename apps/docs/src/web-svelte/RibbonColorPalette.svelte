@@ -4,6 +4,7 @@
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { THEME_COLORS, THEME_COLOR_SHADES, STANDARD_COLORS } from '@gladoffice/ui/color-palette'
+  import { isComposing } from '@gladoffice/ui/composing'
   import type MoreColorsRow from '@gladoffice/ui/svelte/MoreColors.svelte'
   import { COLOR_NAME_KEYS, type RibbonColorPaletteProps } from '../renderer/ribbon-color-model'
   let {
@@ -40,7 +41,7 @@
     if (canEdit) onPick(hex)
   }
   function move(event: KeyboardEvent, r: number, c: number) {
-    if (event.isComposing) return
+    if (isComposing(event)) return
     let nr = r,
       nc = c
     if (event.key === 'ArrowRight') {

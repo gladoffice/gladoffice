@@ -14,6 +14,7 @@
  * skip; remaining contenteditables skip unless they sit in the sheet
  * canvas rather than Univer chrome or app chrome.
  */
+import { isComposing } from '@gladoffice/ui/composing'
 
 const NATIVE_FIELD_SELECTOR = 'input, textarea, select'
 const CONTENT_EDITABLE_SELECTOR = '[contenteditable="true"]'
@@ -64,7 +65,7 @@ export function shouldInterceptClearSelection(
 ): boolean {
   if (!isClearSelectionHotkey(event)) return false
   if (event.defaultPrevented) return false
-  if (event.isComposing) return false
+  if (isComposing(event)) return false
   if (isCellEditing) return false
   return isGridKeyTarget(event.target)
 }

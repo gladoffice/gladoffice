@@ -10,6 +10,7 @@
     pageAnnotations,
     rgbToHex,
   } from '@/app/annotations/annotationActions';
+  import { isComposing } from '@gladoffice/ui/composing';
 
   const RESIZABLE = new Set<number>([ANNOT.SQUARE, ANNOT.CIRCLE, ANNOT.FREETEXT, ANNOT.STAMP]);
   const MOVABLE = new Set<number>([
@@ -205,7 +206,7 @@
                 void annotationActions.update(pageIndex, info.index, { contents: next });
             }}
             onkeydown={(e) => {
-              if (e.key === 'Escape') {
+              if (e.key === 'Escape' && !isComposing(e)) {
                 e.preventDefault();
                 annotationStore.getState().setEditing(null);
               }

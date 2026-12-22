@@ -51,6 +51,10 @@ describe('Layers panel edits', () => {
     fireEvent.input(input)
     // a key press is a later task than the typing it follows
     await tick()
+    // an input method's Escape cancels its conversion, not the rename
+    fireEvent.keyDown(input, { key: 'Escape', keyCode: 229 })
+    flushSync()
+    expect(view.queryByRole('textbox', { name: 'Layer name' })).toBe(input)
     fireEvent.keyDown(input, { key: 'Enter' })
     fireEvent.blur(input)
     flushSync()

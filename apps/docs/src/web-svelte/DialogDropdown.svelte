@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { isComposing } from '@gladoffice/ui/composing'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { onMount, tick } from 'svelte'
   let {
@@ -54,7 +55,7 @@
     onPick(value)
   }
   function keydown(event: KeyboardEvent) {
-    if (disabled || event.isComposing) return
+    if (disabled || isComposing(event)) return
     if (!open) {
       if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
         event.preventDefault()

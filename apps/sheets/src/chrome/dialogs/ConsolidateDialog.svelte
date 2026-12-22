@@ -6,6 +6,7 @@
 <script lang="ts">
   import { isValidConsolidateReference, type ConsolidateFn } from '../../renderer/consolidate'
   import { getChrome } from '../context'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import Dialog from './Dialog.svelte'
 
@@ -76,7 +77,7 @@
           bind:value={input}
           placeholder="Sheet2!A1:C5"
           onkeydown={(event) => {
-            if (event.key === 'Enter') {
+            if (event.key === 'Enter' && !isComposing(event)) {
               event.preventDefault()
               error = addReference()
             }

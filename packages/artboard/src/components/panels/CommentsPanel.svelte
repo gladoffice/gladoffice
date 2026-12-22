@@ -6,6 +6,7 @@
   import { locale, t } from '../../i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { onUserNameChange, readUserName, writeUserName } from '@gladoffice/ui/user-name'
 
   /**
@@ -103,7 +104,7 @@
       class="comment-input"
       onkeydown={(e) => {
         e.stopPropagation()
-        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !isComposing(e)) {
           e.preventDefault()
           post()
         }

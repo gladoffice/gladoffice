@@ -20,6 +20,7 @@ import { untrack } from 'svelte'
 import type { SectionSettings, SectionInfo, HeaderFooter } from '@gladoffice/docx-engine'
 import type { DocumentControllerOptions } from './document-controller.svelte'
 import type { DocumentStateLate } from './document-state.svelte'
+import { isComposing } from '@gladoffice/ui/composing'
 
 /**
  * The state's first part: the open document and its loading, protection, spellcheck, status,
@@ -48,7 +49,7 @@ export function createDocumentCoreState(
     return () => window.removeEventListener('pointerdown', press, true)
   })
   const ownsKeyboardEvent = (event: KeyboardEvent): boolean => {
-    if (disposed || options.active?.() === false || event.isComposing) return false
+    if (disposed || options.active?.() === false || isComposing(event)) return false
     const root = options.root()
     const target = event.target
     const active = document.activeElement

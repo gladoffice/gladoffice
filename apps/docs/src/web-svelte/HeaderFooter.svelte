@@ -16,6 +16,7 @@
   import { spellcheckEnabled } from '../renderer/spellcheck-pref'
   import { previewStyle } from '../renderer/preview-style'
   import type { HeaderFooterProps } from '../renderer/header-footer-ui'
+  import { isComposing } from '@gladoffice/ui/composing'
   let {
     lang,
     kind,
@@ -130,7 +131,7 @@
     if (!readOnly && !editing && !disposed) editing = true
   }
   function captureKey(event: KeyboardEvent) {
-    if (event.key === 'Escape' && event.isComposing) event.stopPropagation()
+    if (event.key === 'Escape' && isComposing(event)) event.stopPropagation()
   }
 </script>
 

@@ -3,6 +3,7 @@
   import { ArrowDown, ArrowUp, Copy, Trash2, User, VolumeOff } from 'lucide'
   import { tabListKeydown } from '@gladoffice/ui/tab-keys'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import {
     BPM_RANGE,
@@ -403,6 +404,7 @@
                 value={trackName(track, strings)}
                 {@attach focusSelect}
                 onkeydown={(event) => {
+                  if (isComposing(event)) return
                   if (event.key === 'Enter') {
                     event.preventDefault()
                     commitRename(track, event.currentTarget)
@@ -558,6 +560,7 @@
                     )
                   }}
                   onkeydown={(event) => {
+                    if (isComposing(event)) return
                     if (event.key === 'Enter') event.currentTarget.blur()
                     else if (event.key === 'Escape') {
                       event.currentTarget.value = trackName(track, strings)

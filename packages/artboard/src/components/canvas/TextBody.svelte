@@ -32,6 +32,7 @@
   import { navRunCss } from '../../text/nav-state'
   import { nextFrame } from './frameBatch'
   import { boxHeight } from './boxHeight'
+  import { isComposing } from '@gladoffice/ui/composing'
 
   /**
    * `sheen`: this is the sheen's copy of the text (MotionParts, docs/spec/motion.md, 9.20),
@@ -386,8 +387,9 @@
       return
     }
     // keep canvas shortcuts (delete, ctrl+d…) out of the edit session — except Escape,
-    // which must reach the editor to end the session, and Ctrl/⌘+P, the editor's Print
-    if (e.key !== 'Escape' && !(mod && letter === 'p')) e.stopPropagation()
+    // which must reach the editor to end the session (an input method's only cancels its
+    // conversion), and Ctrl/⌘+P, the editor's Print
+    if (isComposing(e) || (e.key !== 'Escape' && !(mod && letter === 'p'))) e.stopPropagation()
   }
 
   /** paste plain text, in the style at the caret */
@@ -431,7 +433,7 @@
       }
     }}
     oninput={(e) => {
-      if (!composing && !(e as unknown as InputEvent).isComposing) push(e.currentTarget)
+      if (!composing && !isComposing(e as unknown as InputEvent)) push(e.currentTarget)
     }}
     oncompositionstart={() => (composing = true)}
     oncompositionend={(e) => {

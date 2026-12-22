@@ -7,6 +7,7 @@
   import { annotationStore } from '@/app/stores/annotationStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { annotationActions, pageAnnotations } from '@/app/annotations/annotationActions';
+  import { isComposing } from '@gladoffice/ui/composing';
   import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { lang, t } from '@/web-svelte/reactive';
 
@@ -150,6 +151,7 @@
                   value={draft}
                   oninput={(event) => (draft = event.currentTarget.value)}
                   onkeydown={(event) => {
+                    if (isComposing(event)) return;
                     if (event.key === 'Enter') void submitReply(g.pageIndex, a);
                     if (event.key === 'Escape') replyTo = null;
                   }}

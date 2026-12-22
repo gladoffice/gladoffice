@@ -264,6 +264,8 @@ export function planChecks({ changed, workspaces, e2eImports, toolTests = [], ba
     )
   )
     commands.push('bun run check:storage-access')
+  // a key of an input method is asked through one helper (quality.md, Enter during IME composition)
+  if (changed.some(isOwnCode)) commands.push('bun run check:composing')
   // a test that compares elapsed time with a fixed limit (docs/testing/e2e.md, Timing in tests)
   if (
     changed.some(

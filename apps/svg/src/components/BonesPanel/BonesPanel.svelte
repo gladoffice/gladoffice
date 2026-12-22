@@ -14,6 +14,7 @@
   import { motionsFor } from '../../library/motion'
   import MotionMenu from './MotionMenu.svelte'
   import { boneEntries, boneParts } from './tree'
+  import { isComposing } from '@gladoffice/ui/composing'
 
   /**
    * The Bones tab (docs/spec/svg-bones.md, Editing): the bone tree with rename, reparent by
@@ -200,6 +201,7 @@
               onblur={(event) => commitRename(event.currentTarget.value)}
               onkeydown={(event) => {
                 event.stopPropagation()
+                if (isComposing(event)) return
                 if (event.key === 'Enter') event.currentTarget.blur()
                 if (event.key === 'Escape') renaming = null
               }}

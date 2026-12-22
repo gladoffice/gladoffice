@@ -11,6 +11,7 @@
   import { CARET_SVG } from '../caret'
   import type { EditableMenuOption } from './menu'
   import { formatUnitValue, parseUnitValue, type Unit } from '../units'
+  import { isComposing } from '../composing'
   import UnitBox from './UnitBox.svelte'
 
   let {
@@ -73,7 +74,7 @@
   }
 
   function keydown(event: KeyboardEvent & { currentTarget: HTMLInputElement }): void {
-    if (event.isComposing) return
+    if (isComposing(event)) return
     if (step && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       event.preventDefault()
       const base = parseUnitValue(draft ?? value, unit ?? '')

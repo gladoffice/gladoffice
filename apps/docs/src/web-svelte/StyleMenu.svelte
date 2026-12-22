@@ -5,6 +5,7 @@
 <script lang="ts">
   import type { Editor } from '@tiptap/core'
   import type { Lang } from '@gladoffice/i18n'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { menuAt } from '@gladoffice/ui/menu-position'
   import { pendingHeadingLevel, type StyleInfo, type StyleUpsert } from '@gladoffice/docx-engine'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
@@ -93,7 +94,7 @@
       menu = null
     }
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented) {
+      if (event.key === 'Escape' && !isComposing(event) && !event.defaultPrevented) {
         event.preventDefault()
         event.stopPropagation()
         const opener = menu?.opener

@@ -7,6 +7,7 @@
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { nextCaptionNumber } from '@gladoffice/docs-core/editor/references'
   import { CAPTION_LABEL_KEYS } from './references-props'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Dialog from './Dialog.svelte'
   let {
@@ -59,7 +60,7 @@
       {disabled}
       placeholder={t('ribbonCaptionPh', { label, n: number })}
       onkeydown={(event) => {
-        if (event.key === 'Enter' && !event.isComposing) {
+        if (event.key === 'Enter' && !isComposing(event)) {
           event.preventDefault()
           submit()
         }

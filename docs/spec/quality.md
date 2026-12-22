@@ -1736,11 +1736,20 @@ position` (`packages/ui/tests/dropdown-css.test.ts`).
   (`apps/music/tests/ui2.test.ts`).
 - **Enter during IME composition** belongs to the input method: a key with `isComposing`
   or `keyCode` 229 (Safari, older Chromium; `isComposing` in `@gladoffice/ui/composing`) never
-  commits, submits or cancels. Sheets'
+  commits, submits or cancels: a rename field, a find bar, a comment box, a dialog's text field
+  and a popover's Escape all ask that helper, and `bun run check:composing`
+  (`tools/check-composing.mjs`, in CI) refuses `event.isComposing` or key code 229 anywhere else
+  in `apps/` and `packages/`. Number and password fields need no guard. Sheets'
   shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/workbook-visuals/install.tsx`) follows
   it. Acceptance: `Enter during IME composition picks the candidate and does not commit the
 shape text` (`apps/sheets/tests/shape-text-ime.test.ts`), `Enter while composing in a
-sheet's text box keeps editing; a plain Enter commits` (`e2e/web/sheets-shape-text-ime.spec.ts`).
+sheet's text box keeps editing; a plain Enter commits` (`e2e/web/sheets-shape-text-ime.spec.ts`),
+  `a key of an input method is one that composes, or Safari’s commit key with code 229`
+  (`packages/ui/tests/composing.test.ts`), `keys of an input method neither finish nor cancel a
+tab rename; Enter does` (`apps/web/tests/components/tab-keys.test.ts`), `Sheets Ask AI keeps the
+instruction while an input method commits it, and sends it on Enter`
+  (`apps/sheets/tests/ai-mark-failure.test.ts`), `a read of the event's own composition state is
+refused` (`tools/tests/check-composing.test.mjs`).
 - **Form errors** are announced and named: a field is `aria-invalid` only while its error
   is visible (an empty field that is merely incomplete shows none), and then
   `aria-describedby` points at the error text (`role="alert"`), as in the PDF editor's

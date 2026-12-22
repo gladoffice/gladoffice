@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { loadAiMark } from '@gladoffice/ui/ai-mark-load'
+import { isComposing } from '@gladoffice/ui/composing'
 import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
 import { useI18n } from '../i18n/locale'
 import {
@@ -181,7 +182,7 @@ export function AiSelectionAsk({ anchor, range, onSend, onDismiss }: Props): Rea
         placeholder={t('aiComposerPlaceholder')}
         onChange={(event) => setText(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+          if (event.key === 'Enter' && !isComposing(event.nativeEvent)) {
             event.preventDefault()
             submit()
           }

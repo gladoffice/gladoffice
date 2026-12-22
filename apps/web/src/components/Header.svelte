@@ -50,6 +50,7 @@
   import { changeLanguage } from '../lib/language-switch'
   import { syncThemeColor, titleBar } from '../lib/title-bar.svelte'
   import WindowControls from './WindowControls.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { infoLinks } from '../site-footer'
   import { INSTALL_ROUTE } from '../install'
   import { appUpdatesEntry, installEntry, openInstall } from '../lib/install.svelte'
@@ -317,6 +318,7 @@
           style:inline-size="{Math.min(36, Math.max(12, tab.title.length + 2))}ch"
           use:renameField
           onkeydown={(event) => {
+            if (isComposing(event)) return
             if (event.key === 'Enter') finishRename(tab, event.currentTarget.value)
             else if (event.key === 'Escape') finishRename(tab, undefined)
             else return

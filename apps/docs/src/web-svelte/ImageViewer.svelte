@@ -2,6 +2,7 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import {
     IMAGE_VIEWER_TITLES,
@@ -100,7 +101,7 @@
     root.querySelector<HTMLButtonElement>('[data-imgview-close]')?.focus({ preventScroll: true })
     measure(image)
     const keydown = (event: KeyboardEvent) => {
-      if (!alive || event.isComposing) return
+      if (!alive || isComposing(event)) return
       if (event.key === 'Escape') close()
       else if (event.key === '+' || event.key === '=') zoomBy(IMAGE_ZOOM_STEP)
       else if (event.key === '-') zoomBy(1 / IMAGE_ZOOM_STEP)
