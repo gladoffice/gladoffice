@@ -211,7 +211,7 @@ export async function pausedStack(pid, waitMs = 10_000) {
 }
 
 // GitHub escapes `%`, `:` and `,` in an annotation's properties, and vitest writes the file
-// with forward slashes, so a Windows path comes as `C%3A/Users/...`
+// with forward slashes, so a Windows path starts `C%3A/`
 const annotationPath = (file) =>
   normalize(file.replace(/%(25|3A|2C)/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16))))
 
