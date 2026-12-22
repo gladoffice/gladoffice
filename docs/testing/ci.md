@@ -61,8 +61,10 @@ can:
   `check:home-paths`, `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `check:worker-imports`, `lint` (Oxlint for
   TypeScript and JavaScript, then ESLint for every `.svelte` file), the committed docx fixtures
   against their generator, `check:dead-code`. The changed-file checks compare with the pull
-  request's base (`HEAD^1` of its merge commit) or the push's `before`; locally `format:check`
-  measures from the merge base with `next`.
+  request's base (`HEAD^1` of its merge commit), else with the last push whose `ci.yml` run was
+  green (`tools/ci/last-green-push.sh`; also the headless-parity guard's base): against the
+  previous push, a file broken in a red push would pass unseen in the next. Locally
+  `format:check` measures from the merge base with `next`.
 - `ci.yml` › `typecheck`: `typecheck:all`, in a job of its own as it is the longest check
   (one workspace after another): the plain `tsc` checks on TypeScript 7 (`tools/tsgo.mjs`),
   svelte-check and the two `.mjs` tool checks on TypeScript 6. `bun run typecheck:fast`
@@ -432,10 +434,9 @@ node tools/ci/release-gate.mjs main --tag v1.0.1
 It never starts a workflow. It passes when:
 
 1. **Push tier:** on that exact commit `ci.yml` and `web.yml` each have a successful run of
-   the push itself. A pull request's run tested a merge commit, and a run started by hand has
-   no `before` commit, so its changed-file checks (formatting, skill versions, binaries, the
-   picture sites) compare nothing and pass; neither counts. A push run that failed or was
-   cancelled is re-run from its page (Re-run jobs keeps the push and its base).
+   the push itself. A pull request's run tested a merge commit, and one started by hand may
+   be of another branch; neither counts. A push run that failed or was cancelled is re-run
+   from its page (Re-run jobs keeps it a push's run).
 2. **Release-suite record**, by the tag (`--tag`; on GitHub the tag being released; else the
    strictest `v*` tag at the commit; none counts as formal):
 
