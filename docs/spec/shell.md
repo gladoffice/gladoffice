@@ -2975,15 +2975,15 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
     - **Restore.** A restored tab starts at `editRev = 0` with `savedRev = 0`, or `-1` when it
       holds unsaved work (the session says so, or its recovery copy differs from its file), and,
       when it shows its recovery copy, `copiedRev = editRev`, so the copy is taken again only
-      after an edit. A recovery copy may be in another format than the tab's own file (Sheets
-      keeps a CSV's as a workbook, so nothing the CSV cannot hold is lost): the editor opened
+      after an edit. A recovery copy may be in another format than the tab's own file (an
+      `.xls` file's `.xlsx`): the editor opened
       that format, so a plain Save of such a tab names the own file's format to the editor
       (`a restored tab whose recovery copy is in another format saves in its own file's
 format`). A copy that lacks what the file holds makes that first Save a Save As
       (`saveAsFirst`): a sound's WAV copy without the tags of its MP3, FLAC or Opus (audio.md,
       Recovery; `a restored sound saves over its file only when its copy kept the tags`), or
-      the workbook of a JSON file (conversions.md, 6; `a JSON file restored from a workbook copy
-is never saved over unasked`). The session keeps the tab's own file's id beside the recovery copy's when an
+      the workbook of a JSON, CSV or TSV file (conversions.md, 6; spreadsheet.md, CSV and TSV
+      Save; `a text file restored from a workbook copy is never saved over unasked`). The session keeps the tab's own file's id beside the recovery copy's when an
       editor gave the document a new id (an import: `Song.mid` as `Song.gladmusic`), so the
       restored tab keeps its source. Removing a recovery copy compares it with the one this tab
       wrote or opened (`autosave.remove(id, own)`), so another window's newer copy under the same

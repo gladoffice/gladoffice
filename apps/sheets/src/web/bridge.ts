@@ -107,12 +107,12 @@ export interface SheetsBridgeOptions {
     prepare(): Promise<boolean>
     choose(format: TextFormat): Promise<'keep' | 'xlsx' | 'cancel'>
     /**
-     * the active sheet as text in `format` (JSON's writer loads on use); `jsonSource`, the
-     * JSON a JSON tab opened from, given only to a JSON save
+     * the active sheet as text in `format` (JSON's writer loads on use); `source`, the text
+     * the tab opened from: JSON for a JSON save, CSV or TSV for either of those
      */
     request(
       format: TextFormat,
-      jsonSource?: string,
+      source?: string,
     ): WorkbookExportCsvRequest | string | null | Promise<WorkbookExportCsvRequest | string | null>
     /** a partly loaded workbook loads in full; an AI's or a batch's Save As waits for it */
     fullLoad?(): Promise<void>
@@ -230,8 +230,9 @@ export async function createSheetsBridge(
   }
   /** a save wrote the tab's file since it opened: a reopen no longer gives the file's content */
   let savedSinceOpen = false
-  /** the tab's own JSON file holds more than its table (conversions.md, 6) */
-  let partialJson = false
+  /** the tab's own text file holds more than its sheet: a JSON (conversions.md, 6), or a CSV
+   * past a sheet's rows or columns (spreadsheet.md, CSV and TSV Save) */
+  let partial = false
   let savePromise: Promise<EditorCapture> | undefined
   let saveResolve: ((file: OfficeFile) => void) | undefined
   let saveReject: ((error: Error) => void) | undefined
@@ -274,7 +275,7 @@ export async function createSheetsBridge(
       if (!opened) throw new Error(t('appJsonNotTable'))
       file = { ...file, bytes: opened.bytes }
       sha256 = opened.sha256
-      partialJson ||= opened.partialJson === true
+      partial ||= !!opened.partialJson || opened.truncatedRows > 0 || opened.truncatedColumns
       raw = {
         ...opened.metadata,
         ...(opened.truncatedRows > 0 ? { truncatedRows: opened.truncatedRows } : {}),
@@ -693,8 +694,8 @@ export async function createSheetsBridge(
   // nor an xls whose VBA project the converter cannot carry (conversions.md, 11)
   const legacyMacros = !!context.file && hasLegacyMacros(context.file.bytes)
   if (legacyMacros) context.onSaveAsFirst?.()
-  // nor a JSON file with more in it than its table (conversions.md, 6)
-  if (partialJson) context.onSaveAsFirst?.()
+  // nor a text file with more in it than its sheet
+  if (partial) context.onSaveAsFirst?.()
   // fonts the cells name that draw in another face, for the shell's notice (fonts.md);
   // a new workbook and a CSV carry the app's own fonts
   if (context.onFontReport && context.file?.bytes.byteLength && !current.csv) {
@@ -708,7 +709,7 @@ export async function createSheetsBridge(
     const detail = (event as CustomEvent<{ file: OfficeFile }>).detail
     const { id, name, mimeType } = detail.file
     savedSinceOpen = true
-    partialJson = false
+    partial = false
     current.file = { ...current.file, id, name, mimeType }
     serializedFile = { ...serializedFile, id, name, mimeType }
     // the .gladsheet as written: the next save carries its ids
@@ -787,9 +788,9 @@ export async function createSheetsBridge(
         else {
           if (!delimited) throw new Error(t('appSaveFailed'))
           // an outside agent writes the tab's own file itself, past the shell's Save As
-          if (partialJson && options?.agent && options.copy && !options.format)
+          if (partial && options?.agent && options.copy && !options.format)
             throw new Error(
-              'This JSON file holds more than its table shows, which a save would drop. Save the table to a new file: save as, format "json".',
+              `This file holds more than its sheet shows, which a save would drop. Save the sheet to a new file: save as, format "${target}".`,
             )
           const loss = await delimited.prepare()
           // an AI's or a batch's save asks nothing: the text keeps what it can (agent-rpc.md)
@@ -801,10 +802,22 @@ export async function createSheetsBridge(
           } else {
             if (options?.agent) await delimited.fullLoad?.()
             const held = rev
-            const request =
-              target === 'json' && current.csv?.options.kind === 'json'
-                ? await delimited.request(target, new TextDecoder().decode(current.csv.raw))
-                : await delimited.request(target)
+            const { csv, metadata } = current
+            // the opened text, for the cells nobody edited; a CSV the sheet cut is not read again
+            const own =
+              csv &&
+              (csv.options.kind === 'json') === (target === 'json') &&
+              !metadata.truncatedRows &&
+              !metadata.truncatedColumns
+            const request = own
+              ? await delimited.request(
+                  target,
+                  (await import('@gladoffice/xlsx-gateway/gateway/csv-import')).decodeCsvBuffer(
+                    csv.raw,
+                    csv.options.charset,
+                  ),
+                )
+              : await delimited.request(target)
             if (typeof request === 'string') throw new Error(request)
             // no sheet yet (the controller or Univer still starting): not ready, so a
             // batch's hidden host asks again (spreadsheet.md, Formats and output)

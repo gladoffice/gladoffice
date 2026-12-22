@@ -34,6 +34,7 @@ const worker = vi.hoisted(() => ({
   }[],
   /** what the engine's delimiter rule answers: the file has comma decimals */
   csvCommaDecimals: false,
+  csvCutRows: 0,
   /** what the editor's save plan writes */
   planned: new Uint8Array([9, 9]) as Uint8Array,
   /** archives the save plans wrote */
@@ -127,7 +128,7 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       return {
         metadata: { sessionId, name, sheets: [] },
         bytes: worker.csvWorkbook,
-        truncatedRows: 3,
+        truncatedRows: worker.csvCutRows,
         truncatedColumns: false,
         ...(worker.csvCommaDecimals ? { delimiter: ';', commaDecimals: true } : {}),
       }
@@ -327,6 +328,7 @@ beforeEach(() => {
   worker.csv.length = 0
   worker.csvWorkbook = new Uint8Array([7, 7])
   worker.csvCommaDecimals = false
+  worker.csvCutRows = 0
   worker.generated.length = 0
   reopen.refuse = false
   reopen.checked.length = 0
@@ -706,6 +708,7 @@ describe('the office converter', () => {
 
   it('csv and tsv open through the engine text import and reopen from their text', async () => {
     const csv = { ...book('Data [2026].csv'), bytes: new TextEncoder().encode('a;b\n1;2\n') }
+    worker.csvCutRows = 3
     const { bridge, metadata } = await mount({ file: csv })
     // the engine builds the sheet from the text on the blank package
     expect(worker.csv).toEqual([
@@ -1083,6 +1086,8 @@ describe('delimited saves', () => {
       expect(saved.name).toBe(source.name)
       expect([...saved.bytes.slice(0, 3)]).toEqual([239, 187, 191])
       expect(text(saved.bytes)).toBe(hooks.request.mock.results[0]!.value.content)
+      // with the file's own text, which the cells nobody edited keep (csv-source.ts)
+      expect(hooks.request).toHaveBeenCalledWith(format, 'old')
       expect(hooks.choose).not.toHaveBeenCalled()
       expect(requests).toEqual([])
       expect(bridge.saveFormats().map((entry) => entry.id)).toEqual([
@@ -1266,6 +1271,21 @@ describe('delimited saves', () => {
       new CustomEvent('gladoffice-save-complete', { detail: { file: { ...copy } } }),
     )
     await expect(bridge.save({ agent: true, copy: true })).resolves.toBeDefined()
+    bridge.dispose()
+  })
+
+  it('a CSV with more rows than a sheet holds is never saved over unasked', async () => {
+    const whole = await mount({ file: book('Data.csv'), delimited: delimited() })
+    expect(whole.onSaveAsFirst).not.toHaveBeenCalled()
+    whole.bridge.dispose()
+    worker.csvCutRows = 3
+    const hooks = delimited()
+    const { bridge, onSaveAsFirst } = await mount({ file: book('Data.csv'), delimited: hooks })
+    expect(onSaveAsFirst).toHaveBeenCalledOnce()
+    await expect(bridge.save({ agent: true, copy: true })).rejects.toThrow('format "csv"')
+    // the table goes to the file the shell asks for, without a second read of the long text
+    await expect(bridge.save()).resolves.toMatchObject({ name: 'Data.csv' })
+    expect(hooks.request).toHaveBeenCalledWith('csv')
     bridge.dispose()
   })
 

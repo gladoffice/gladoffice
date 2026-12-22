@@ -903,6 +903,24 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: active
     sheet display values, comma for CSV or tab for TSV, UTF-8 BOM, CRLF rows and the
     existing quoting rules. The full-load and text-size limits are those of Export.
+    - **Never less than the file had.** A cell nobody changed is written as the file had it
+      (`1.50`, `1e5`, `2024-01-05`): the tab hands its opened text to the writer, which takes a
+      field wherever the cell at that row and column still holds what the open made of it and
+      still has the format it opened with (`csv-source.ts`). Not when the file was opened with
+      another decimal than the save writes. After rows or columns are inserted, deleted or
+      sorted, the cells that moved are written as edited ones.
+    - Any other cell, and every cell of an export, is written by its number format, never cut to
+      the column's width: a General number in full (15 significant digits, whole numbers whole),
+      no `####` and no `*x` fill.
+    - A file with more rows or columns than a sheet holds makes the first Save a Save As
+      (shell.md, A file that must not be saved over); an outside agent's `document_save` of it is
+      refused, as for JSON (conversions.md, 6). So does a tab restored from its recovery copy, a
+      workbook that knows neither the file's own texts nor the rows left out.
+    - Acceptance (`apps/sheets/tests/csv-save-live.test.ts`): `an untouched CSV cell is written
+back as the file had it, at any column width`, `a CSV cell is written by its number format,
+never cut to the column`, `a deleted row never shortens the numbers after it`, `a decimal-comma
+region's numbers and dates come back as the file had them`; (`web-bridge.test.ts`) `a CSV with
+more rows than a sheet holds is never saved over unasked`.
     - A single sheet containing plain values saves without a warning. More than
       one sheet, formulas, cell/row/column styles or number formats, merges, notes,
       charts/pictures/shapes, conditional formatting, validation, tables, filters,

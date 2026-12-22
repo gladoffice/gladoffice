@@ -196,6 +196,8 @@ function fakeCsvSheet(rows: string[][]) {
           .map((cells) =>
             Array.from({ length: numColumns }, (_, offset) => cells[column + offset] ?? ''),
           ),
+      getCellDatas: () => [],
+      getNumberFormats: () => [],
     }),
     getSheet: () => ({ getCellMatrix: () => ({ forValue: () => undefined }) }),
   }

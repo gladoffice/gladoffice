@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import type { RefObject, Dispatch, SetStateAction } from 'react'
 import { EditorNotReadyError } from '@gladoffice/platform'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { ChromeActions } from '../../chrome/types'
 import { afterFullLoad } from '../after-full-load'
 import { liveDelimitedSaveWouldLose } from '../delimited-save'
@@ -166,12 +167,20 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
     pdfExportRequest: async (sheet) =>
       (await import('../page-layout-actions')).activeSheetPdfRequest(pageLayoutContext(), sheet),
     csvExportRequest: (format) => activeSheetCsvRequest(csvExportContext(), format),
-    textSaveRequest: (format, jsonSource) =>
-      withSaveStatus(csvExportContext(), format, async () =>
-        format === 'json'
-          ? (await import('../table-export')).activeSheetJsonRequest(csvExportContext(), jsonSource)
-          : activeSheetCsvRequest(csvExportContext(), format),
-      ),
+    textSaveRequest: (format, source) =>
+      withSaveStatus(csvExportContext(), format, async () => {
+        const context = csvExportContext()
+        if (format === 'json')
+          return (await import('../table-export')).activeSheetJsonRequest(context, source)
+        const file = context.lazyWorkbookRef.current?.file
+        // read with another decimal than the save writes, its fields would mix the two
+        const same = !file?.textDecimal || file.textDecimal === regionFormats().decimal
+        const field =
+          source !== undefined && file?.textDelimiter && same
+            ? (await import('../csv-source')).csvSourceField(source, file.textDelimiter)
+            : undefined
+        return activeSheetCsvRequest(context, format, field)
+      }),
     htmlExportRequest: async () =>
       (await import('../table-export')).workbookHtmlRequest(csvExportContext()),
     prepareDelimitedSave: async () => {
