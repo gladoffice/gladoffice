@@ -5,7 +5,7 @@ import type { Lexer } from 'marked'
 import { writtenAddress } from './markdown-escape'
 
 /** the reader's own recognition of an address at the start of a text, end punctuation and all */
-export type AddressReader = Pick<NonNullable<Lexer['options']['tokenizer']>, 'url' | 'autolink'>
+type AddressReader = Pick<NonNullable<Lexer['options']['tokenizer']>, 'url' | 'autolink'>
 
 interface Address {
   at: number

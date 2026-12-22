@@ -16,8 +16,6 @@ export type CsvSourceField = (
   format: string,
 ) => string | undefined
 
-const streamOf = (cell: ICellData) => cell.p?.body?.dataStream
-
 export function csvSourceField(text: string, delimiter: string): CsvSourceField {
   const rows = parseCsv(text, delimiter, true)
   const formats = regionCsvFormats()
@@ -33,7 +31,7 @@ export function csvSourceField(text: string, delimiter: string): CsvSourceField 
       cell.v === opened.v &&
       // the grid types a bare number
       cell.t === (opened.t ?? CellValueType.NUMBER) &&
-      streamOf(cell) === streamOf(opened) &&
+      !cell.p &&
       !cell.f &&
       format === pattern
     return untouched ? own : undefined

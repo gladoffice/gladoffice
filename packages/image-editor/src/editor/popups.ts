@@ -50,22 +50,36 @@ export function popupKey(ed: EditorState, e: KeyboardEvent): boolean {
  */
 /**
  * The long press (`@gladoffice/ui/press-menu`), fetched right after the editor's first open
- * (docs/spec/image-editor.md, Budgets); a press before it arrives is a plain click.
+ * (docs/spec/image-editor.md, Budgets); a press before it arrives starts when it does if the
+ * button is still held, else it is a plain click.
  */
 let press: typeof import('@gladoffice/ui/press-menu') | undefined
-void import('@gladoffice/ui/press-menu').then((module) => (press = module))
+const arriving = import('@gladoffice/ui/press-menu').then((module) => (press = module))
 
-export function pressGroup(ed: EditorState, e: PointerEvent, group: RailGroup) {
-  if (e.button !== 0 || !press) return
-  if (!hasFlyout(group)) return
-  press.startPress(e, {
+export function pressGroup(
+  ed: EditorState,
+  e: PointerEvent,
+  group: RailGroup,
+  button = e.currentTarget as Element,
+) {
+  if (e.button !== 0 || !hasFlyout(group)) return
+  if (!press) {
+    let held = true
+    for (const end of ['pointerup', 'pointercancel'])
+      window.addEventListener(end, () => (held = false), { capture: true, once: true })
+    void arriving.then(() => held && pressGroup(ed, e, group, button))
+    return
+  }
+  const handlers = {
     current: ed.activeGroup === group.group.id,
     open: () => openFlyout(ed, group),
     chooseTrigger: () => void choose(ed, ed.shownTool(group).id),
     // a row runs as its click does: a tool, or Crop's Smart Upscale & Enhance…
-    chooseItem: (item) => (item as HTMLElement).click(),
-    itemOf: (element) => element.closest(`[data-pe-flyout="${group.group.id}"] [role^="menuitem"]`),
-  })
+    chooseItem: (item: Element) => (item as HTMLElement).click(),
+    itemOf: (element: Element) =>
+      element.closest(`[data-pe-flyout="${group.group.id}"] [role^="menuitem"]`),
+  }
+  press.startPress(e, handlers, button)
 }
 
 function openMenu(ed: EditorState, id: 'adjustment', button: HTMLElement) {

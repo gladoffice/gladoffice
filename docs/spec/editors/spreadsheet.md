@@ -898,6 +898,27 @@ notice`, `names at most eight cells, then how many more`; E2E
   - Acceptance: `xls opens as a converted workbook that saves as xlsx`,
     `ods opens as a converted workbook that saves as xlsx`, `csv and tsv open as
 workbooks`, `xlsm opens and keeps its macros on save`.
+  - **Cell writes.** In every workbook, a write that names no value (a style, a number format)
+    changes neither the cell's value nor its type: a bold text `007` stays text. A write of a plain
+    value removes the rich text the cell had. Both hold in one place, Univer's `set-range-values`
+    mutation, which every write, undo and redo ends in (`cell-write-rule.ts`); a caller adds nothing.
+    - **Line breaks.** A value with line breaks in a cell that does not wrap is kept as the plain
+      value: the grid and print draw it on one line, as Excel does, and on its own lines once the
+      cell wraps. The cell editor shows its lines, and an edit keeps the other lines
+      (`multiline-text.ts`). Partly formatted text of an .xlsx in such a cell is still held with
+      its lines joined, beside its value (`worksheet-patch.ts`).
+    - **Closing the cell editor without a change never changes the cell** (`untouched-edit.ts`):
+      F2 and Enter on the text `007` leave it text, in the cell and in the formula bar. What counts
+      is whether anything was typed, not whether the text differs: `100` typed over the text `100`
+      is a number, and so is the text typed, deleted and typed again. Ctrl+Enter without a change
+      fills the selection with the cell as it is, as in Excel (a patch to `@univerjs/sheets-ui`).
+      A formula is not covered: Univer already leaves an unchanged one alone.
+    - Acceptance (`apps/sheets/tests/cell-writes-live.test.ts`): `a write that names no value
+changes neither value nor type`, `a plain value replaces rich text`, `text with line breaks draws on
+one line, and on its own lines once it wraps`; (`cell-editor-live.test.ts`) `closing the cell editor
+without a change never changes the cell`, `an edit in the cell editor`;
+      (`sheets-csv-save.spec.ts`) `a cell keeps its text and line breaks through Enter without
+typing, Ctrl+Enter and Replace All`.
   - **CSV and TSV Save** (owner decision, 2026-10-27). Opening either keeps its
     id, name and file handle. Save and Ctrl/Command+S write that format through the
     shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: active
@@ -912,9 +933,8 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       edited ones.
     - Any other cell, and every cell of an export, is written by its number format, never cut to
       the column's width: a General number in full (15 significant digits, whole numbers whole),
-      no `####` and no `*x` fill. Text comes from `cellText` (JSON too): a cell that does not wrap
-      only shows its lines joined, so its value is written, line breaks included; other rich text
-      is written as it shows.
+      no `####` and no `*x` fill. Text comes from `cellText` (JSON too): the value, line breaks
+      included, or the rich text as it shows.
     - What an untouched file does not get back: quotes a field did not need, LF row ends (written
       as CR LF), a `sep=` line, and rows of unequal length or blank last rows and columns, since
       the sheet's used range is written as a rectangle.
@@ -924,7 +944,8 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       workbook that knows neither the file's own texts nor the rows left out.
     - Acceptance (`apps/sheets/tests/csv-save-live.test.ts`): `every cell of a file, untouched or
 edited`, `a file keeps its own delimiter rules: TSV, and a new row and column`, `a cell that moved
-keeps its text, its line breaks and its whole number`, `random files come back byte for byte, and
+keeps its text, its line breaks and its whole number`, `a wrapped cell with line breaks saves its
+text: moved, edited, or a formula result`, `random files come back byte for byte, and
 one edit changes one field`; (`web-bridge.test.ts`) `a CSV with
 more rows than a sheet holds is never saved over unasked`.
     - A single sheet containing plain values saves without a warning. More than
