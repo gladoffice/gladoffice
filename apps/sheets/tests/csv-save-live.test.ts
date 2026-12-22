@@ -125,6 +125,28 @@ it('a cell that moved keeps its text, its line breaks and its whole number', asy
   expect(exported()).toBe(save())
 })
 
+it('a wrapped cell with line breaks saves its text: moved, edited, or a formula result', async () => {
+  const source = JSON.stringify([
+    { n: 1, note: 'x' },
+    { n: 2, note: 'l1\nl2' },
+  ])
+  const { sheet, save, exported, json } = await opened(jsonTableCsv(source)!, { delimiter: ',' })
+  sheet.getRange('B1:B3').setWrap(true)
+  sheet.deleteRow(1)
+  const saved = () => [save(), save('tsv'), exported(), json(source)]
+  const all = (note: string) => [
+    `n,note\r\n2,"${note}"\r\n`,
+    `n\tnote\r\n2\t"${note}"\r\n`,
+    `n,note\r\n2,"${note}"\r\n`,
+    [{ n: 2, note }],
+  ]
+  expect(saved()).toEqual(all('l1\nl2'))
+  sheet.getRange('B2').setValue({ v: 'm1\n\nm2', t: 1 })
+  expect(saved()).toEqual(all('m1\n\nm2'))
+  sheet.getRange('B2').setValue({ f: '="r1"&CHAR(10)&"r2"', v: 'r1\nr2', t: 1 })
+  expect(saved()).toEqual(all('r1\nr2'))
+})
+
 it('a JSON list saves back whole, line breaks included, wherever its rows go', async () => {
   const records = [
     { 'a\nb': 'l1\nl2', n: 1.5, s: '1', t: 'true', e: '' },

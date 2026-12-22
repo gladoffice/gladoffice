@@ -19,6 +19,7 @@ import { csvSourceField } from '../../src/renderer/csv-source'
 import { installMultilineText } from '../../src/renderer/multiline-text'
 import { installNumberFormatFix } from '../../src/renderer/numfmt-fix'
 import { activeSheetJsonRequest } from '../../src/renderer/table-export'
+import { installUntouchedEdit } from '../../src/renderer/untouched-edit'
 import { characterWidthToPixels, paddedBaseColumnWidth } from '../../src/renderer/univer-sync/load'
 import { patchWorksheetRange } from '../../src/renderer/univer-sync/worksheet-patch'
 import type { UniverRuntime } from '../../src/renderer/univer-state'
@@ -68,6 +69,7 @@ export function liveGrid(engine: Engine, workbook: EngineWorkbook, width?: numbe
   installCellWriteRule()
   installNumberFormatFix(runtime)
   installMultilineText(runtime)
+  installUntouchedEdit(runtime)
   // Undo and Redo act on the focused workbook
   univer.__getInjector().get(IUniverInstanceService).focusUnit('book')
   const sheet = univerAPI.getActiveWorkbook()!.getActiveSheet()!

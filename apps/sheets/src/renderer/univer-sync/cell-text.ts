@@ -265,7 +265,8 @@ export function constantCell(
 
 /// The text a cell holds, for every text save: `v` where `p` only shows its lines joined (an
 /// .xlsx's partly formatted text in a cell that does not wrap, worksheet-patch.ts), else its
-/// document's text, else what the grid shows (`shown`), but for the #### of a narrow column.
+/// document's text, else what the grid shows (`shown`), but for the #### of a narrow column and
+/// for line breaks, which a wrapped cell shows as a raw document stream (multiline-text.ts).
 export function cellText(cell: ICellData | null | undefined | void, shown: () => string): string {
   const { v, p } = cell ?? {}
   const stream = p?.body?.dataStream
@@ -274,6 +275,7 @@ export function cellText(cell: ICellData | null | undefined | void, shown: () =>
     return typeof v === 'string' && joinManualBreaks(v) === text ? v : text
   }
   if (v === undefined || v === null || v === '') return ''
+  if (typeof v === 'string' && /[\r\n]/.test(v)) return v
   const text = shown()
   return /^#+$/.test(text) ? String(v) : text
 }

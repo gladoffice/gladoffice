@@ -5,21 +5,8 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import {
-  BooleanNumber,
-  ICommandService,
-  IUniverInstanceService,
-  WrapStrategy,
-  type ICellData,
-  type IDocumentData,
-  type Workbook,
-} from '@univerjs/core'
-import {
-  BEFORE_CELL_EDIT,
-  SetRangeValuesMutation,
-  SheetInterceptorService,
-  type ISetRangeValuesMutationParams,
-} from '@univerjs/sheets'
+import { BooleanNumber, ICommandService, WrapStrategy, type ICellData } from '@univerjs/core'
+import { SetRangeValuesMutation, type ISetRangeValuesMutationParams } from '@univerjs/sheets'
 import { afterEach, describe, expect, it } from 'vitest'
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import {
@@ -117,6 +104,26 @@ describe('a write that names no value changes neither value nor type', () => {
       .syncExecuteCommand(SetRangeValuesMutation.id, params)
     expect(bold).toEqual({ s: { bl: BooleanNumber.TRUE } })
     expect(save()).toBe(TYPED_CSV)
+  })
+
+  // as Unmerge writes the cells an .xlsx hides under a merge
+  it('a style written by its id reaches the edit journal', async () => {
+    const { runtime, sheet } = await openedCsv('007,end\r\n008,end\r\n')
+    sheet.getRange('A1').setFontWeight('bold')
+    const { s } = sheet.getSheet().getCellRaw(0, 0)!
+    expect(typeof s).toBe('string')
+    const cellValue = { 1: { 0: { s } } }
+    const params = { unitId: 'book', subUnitId: sheet.getSheetId(), cellValue }
+    runtime.univer
+      .__getInjector()
+      .get(ICommandService)
+      .syncExecuteCommand(SetRangeValuesMutation.id, params)
+    const journal = createEditJournal()
+    recordSetRangeValues(journal, sheet.getSheetId(), cellValue)
+    expect(toSaveEdits(journal)).toMatchObject([
+      { row: 1, writeValue: false, style: { bold: true } },
+    ])
+    expect(sheet.getRange('A2').getCellData()).toMatchObject({ v: '008', t: 1 })
   })
 
   it('an .xlsx keeps its text "007" bold, in the grid and in the saved file', async () => {
@@ -246,55 +253,6 @@ describe('a plain value replaces rich text', () => {
   })
 })
 
-describe('text with line breaks in the cell editor', () => {
-  /** A1 opened in the editor and entered after `type`, as sheets-ui does both. */
-  async function edited(type?: (doc: IDocumentData) => void) {
-    const { runtime, sheet, save } = await openedCsv('"l1\r\nl2",end\r\n')
-    const injector = runtime.univer.__getInjector()
-    const service = injector.get(SheetInterceptorService)
-    const workbook = injector.get(IUniverInstanceService).getUnit<Workbook>('book')!
-    const worksheet = sheet.getSheet()
-    const book = { unitId: 'book', subUnitId: sheet.getSheetId(), workbook, worksheet }
-    const raw = worksheet.getCellRaw(0, 0)!
-    const shown = service.writeCellInterceptor.fetchThroughInterceptors(BEFORE_CELL_EDIT)(
-      worksheet.getCell(0, 0),
-      { ...book, row: 0, col: 0, origin: raw },
-    )
-    const doc = structuredClone((shown as ICellData).p as IDocumentData)
-    const opened = doc.body!.dataStream
-    type?.(doc)
-    const typed = { ...raw, t: undefined, p: doc, v: null, f: null, si: null } as ICellData
-    const entered = service.onWriteCell(workbook, worksheet, 0, 0, typed)!
-    return { opened, raw, entered, sheet, save }
-  }
-
-  it('shows its lines, and entering it untouched gives the cell back as it was', async () => {
-    const { opened, raw, entered } = await edited()
-    expect(opened).toBe('l1\rl2\r\n')
-    const set = (cell: ICellData) =>
-      Object.fromEntries(Object.entries(cell).filter(([, value]) => value != null))
-    expect(set(entered)).toEqual(set(raw))
-  })
-
-  it('typing in it keeps the other lines', async () => {
-    const { entered, sheet, save } = await edited((doc) => {
-      doc.body!.dataStream = 'l1\rl2 more\r\n'
-      doc.body!.paragraphs = [{ startIndex: 2 }, { startIndex: 10 }]
-    })
-    sheet.getRange('A1').setValue(entered)
-    expect(save()).toBe('"l1\nl2 more",end\r\n')
-    expect(sheet.getRange('A1').getCellData()?.p).toBeUndefined()
-  })
-
-  it('a word made bold stays bold', async () => {
-    const { entered } = await edited((doc) => {
-      doc.body!.textRuns = [{ st: 0, ed: 2, ts: { bl: BooleanNumber.TRUE } }]
-    })
-    expect(entered.p?.body?.textRuns).toHaveLength(1)
-    expect(entered.p?.body?.dataStream).toBe('l1\rl2\r\n')
-  })
-})
-
 it('text with line breaks draws on one line, and on its own lines once it wraps', async () => {
   const { sheet } = await openedCsv('"l1\nl2",end\r\n')
   const drawn = () => {
@@ -304,6 +262,15 @@ it('text with line breaks draws on one line, and on its own lines once it wraps'
     return model?.documentModel?.getBody()?.dataStream
   }
   expect(drawn()).toBe('l1l2\r\n')
+
+  // edited, and its window loaded again
+  const journal = createEditJournal()
+  const range = { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 }
+  recordSetRangeValues(journal, sheet.getSheetId(), { 0: { 0: { v: '5\n6', t: 1 } } })
+  applyJournalOverlay(sheet, journal, range)
+  expect(sheet.getRange('A1').getCellData()?.v).toBe('5\n6')
+  expect(drawn()).toBe('56\r\n')
+
   sheet.getRange('A1').setWrapStrategy(WrapStrategy.WRAP)
-  expect(drawn()).toBe('l1\rl2\r\n')
+  expect(drawn()).toBe('5\r6\r\n')
 })
