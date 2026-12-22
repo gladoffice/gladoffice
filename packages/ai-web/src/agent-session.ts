@@ -61,6 +61,8 @@ interface ActiveRun {
   attachmentCapture?: AgentAttachmentCapture
   workspace?: AgentSessionWorkspace
   loop?: AgentLoop
+  /** Stop ends the wait for an editor whose document is still opening. */
+  endWait?(): void
   syncMessages?(): void
   /** The text of the turn that failed, kept in the transcript after an error. */
   partial?(): string
@@ -198,6 +200,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     active.attachmentCapture?.dispose()
     state.status = 'stopping'
     active.loop?.cancel()
+    active.endWait?.()
     notify()
   }
   const accessChanged = (
@@ -462,9 +465,14 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         run.generation = state.access.generation
         if (!state.access.available) error = 'Configure an AI provider before sending.'
         else if (current(run)) {
-          const contextReply = await readContext(frozen.selectionId)
-          if (!contextReply.ok) error = contextReply.message
-          else if (current(run)) {
+          const contextReply = await Promise.race([
+            readContext(frozen.selectionId),
+            new Promise<null>((resolve) => {
+              run.endWait = () => resolve(null)
+            }),
+          ])
+          if (contextReply && !contextReply.ok) error = contextReply.message
+          else if (contextReply && current(run)) {
             const context = contextReply.value
             if (
               attachments.length &&

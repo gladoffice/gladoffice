@@ -4,8 +4,8 @@
  * fields): our own drawing (`draw.ts`), sampler (`sample.ts`) and live loop (`play.ts`),
  * nothing else. `tools/build-lightfield-runtime.mjs` bundles this file into one
  * self-contained script, `runtime.gen.js`, which the HTML export carries only on pages with
- * a light field. It defines `artboardLightFields(still)`: every `[data-lightfield][data-field]`
- * node of the page plays its field while it is in view, from when it came into view; `still`
+ * a light field. It defines `artboardLightFields(still, root)`: every `[data-lightfield][data-field]`
+ * node in `root` (else in the document) plays its field while it is in view, from when it came into view; `still`
  * (the export's reduced motion) draws each one's still moment once instead.
  */
 import { drawField } from './draw'
@@ -20,8 +20,8 @@ const pageFont = async (family: string, weight: number, text: string) => {
 
 const drawing: FieldDrawing = { draw: drawField, sample: (field) => sampleField(field, pageFont) }
 
-/** Starts the light fields of `doc`; `still`: each draws its still moment once. */
-export function startLightFields(doc: Document, still: boolean): void {
+/** Starts the light fields in `root`; `still`: each draws its still moment once. */
+function startLightFields(root: ParentNode, still: boolean): void {
   const io =
     !still && typeof IntersectionObserver === 'function'
       ? new IntersectionObserver((entries) => {
@@ -30,7 +30,7 @@ export function startLightFields(doc: Document, still: boolean): void {
       : null
   const toggles = new Map<Element, (on: boolean) => void>()
   for (const node of Array.from(
-    doc.querySelectorAll<HTMLElement>('[data-lightfield][data-field]'),
+    root.querySelectorAll<HTMLElement>('[data-lightfield][data-field]'),
   )) {
     let field
     try {
@@ -40,7 +40,7 @@ export function startLightFields(doc: Document, still: boolean): void {
       field = null
     }
     if (!field) continue
-    const canvas = doc.createElement('canvas')
+    const canvas = document.createElement('canvas')
     canvas.setAttribute('aria-hidden', 'true')
     canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'
     node.style.position = 'relative'
@@ -61,5 +61,6 @@ export function startLightFields(doc: Document, still: boolean): void {
   }
 }
 
-;(globalThis as { artboardLightFields?: (still: boolean) => void }).artboardLightFields = (still) =>
-  startLightFields(document, still)
+;(
+  globalThis as { artboardLightFields?: (still: boolean, root?: ParentNode | null) => void }
+).artboardLightFields = (still, root) => startLightFields(root ?? document, still)

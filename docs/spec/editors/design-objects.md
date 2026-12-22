@@ -231,6 +231,13 @@ its webm clip and comes back`, `a recorder that cannot start stops the shared sc
   "Start automatically in a show" sets a Play with the page. It is on when any of the
   clip's effects is a Play with the page (not only the first), and turning it off
   removes those, keeping the clip's other effects.
+- **Players that are drawn.** The editor's `<video>` players (the canvas's player, the
+  poster grab on insert, the timeline's frame thumbnails, the video export's frames) load
+  a `data:` clip from a `blob:` URL of the same bytes, one per clip for the visit: Safari
+  gives a `data:` video an origin of its own, so drawing its frame taints the canvas and
+  the poster grab threw, which left the clip out. Acceptance: `plays a data clip from one
+blob URL of its bytes, other URLs as they are`, and on macOS WebKit `a video is inserted,
+played and saved as pptx` and `a dropped video becomes a clip the scene's length`.
 - **Editing:** Insert › Video and Insert › Audio take a file (mp4, webm, mov; mp3, m4a,
   wav, ogg). The same files also go in from the Uploads panel (its file picker and drop
   zone take pictures, video and audio; a clip is listed with its poster or a film or note
@@ -553,8 +560,11 @@ file or the Elements panel (below) brings one; the video ops add one too.
   document that has a light field (a `?raw` import, lazy). On the page it starts each field
   when its node comes into view (IntersectionObserver) and stops it when it leaves, so a
   deck's slide starts its light when it is shown and every time it is shown again. Under the
-  export's reduced motion (`MOTION` not full) it draws the still moment once. The website
-  folder carries it in `js/site.js` with the page's other scripts. No third-party code: the
+  export's reduced motion or a policy that keeps it still (the level is not full; the script
+  works it out itself, as a folder and a single file of several pages run each script in a
+  function of its own) it draws the still moment once (`a light field keeps to the motion
+level`, `export/html/runtime.test.ts`: a page, a single file of several pages and a folder, run
+  as exported). The website folder carries it in `js/site.js` with the page's other scripts. No third-party code: the
   runtime is our drawing, about 19 KB gzipped (44 KB minified); the app's font loader is
   left out of it (the export's fonts are its own `@font-face` rules).
 - **Cost.** Templates keep a field light for live drawing: strands `count × points` at most

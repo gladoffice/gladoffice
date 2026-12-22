@@ -10,6 +10,7 @@
   import FontPicker from '@gladoffice/fonts/FontPicker.svelte'
   import { translate } from '@gladoffice/docs-core/i18n/locale'
   import { cssFontFamily } from '@gladoffice/docs-core/line-metrics'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { isSymbolFontFamily } from '@gladoffice/ui/symbol-fonts'
   import { gladofficeFontLoads, pickerTranslator } from '../renderer/gladoffice-fonts'
 
@@ -50,7 +51,7 @@
     button.focus({ preventScroll: true })
   }
   function keydown(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || event.isComposing) return
+    if (event.key !== 'Escape' || isComposing(event)) return
     event.preventDefault()
     event.stopPropagation()
     close()
@@ -82,7 +83,7 @@
     onclick={() => (open ? (open = false) : show())}
     onkeydown={(event) => {
       if (open) return keydown(event)
-      if (event.isComposing) return
+      if (isComposing(event)) return
       if (!['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) return
       event.preventDefault()
       event.stopPropagation()

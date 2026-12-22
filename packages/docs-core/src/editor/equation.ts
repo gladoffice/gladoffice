@@ -74,6 +74,25 @@ export function inlineEquationNodeJson(latex: string): PmNode {
   }
 }
 
+/**
+ * The display equation `attrs` belongs to, with new LaTeX. One from the file keeps its place
+ * in it, so the save replaces the equation alone (formulaXmlPatch) and the paragraph's
+ * alignment, style and bookmarks stay.
+ */
+export function editedEquationBlockJson(attrs: Record<string, unknown>, latex: string): PmNode {
+  const made = equationBlockJson(latex)
+  if (attrs.docxIndex == null) return made
+  const { previewText, formulaDisplay } = made.attrs!
+  return {
+    type: made.type,
+    attrs: {
+      ...attrs,
+      previewText,
+      formulaDisplay: { ...(attrs.formulaDisplay as object), ...(formulaDisplay as object) },
+    },
+  }
+}
+
 export function equationBlockJson(latex: string): PmNode {
   const omml = latexToOmml(latex)
   return {

@@ -3,6 +3,7 @@
   import { untrack } from 'svelte';
   import { t } from '@/app/i18n.svelte';
   import { clampSidebarWidth, sidebarBounds } from '@/app/preferences/view-preferences';
+  import { isComposing } from '@gladoffice/ui/composing';
   let { width, onResize }: { width: number; onResize(width: number): void } = $props();
   let viewport = $state(window.innerWidth);
   const bounds = $derived(sidebarBounds(viewport));
@@ -61,7 +62,7 @@
   onpointercancel={() => finish(true)}
   onlostpointercapture={() => finish(true)}
   onkeydown={(event) => {
-    if (event.isComposing) return;
+    if (isComposing(event)) return;
     if (event.key === 'Escape' && drag) {
       event.preventDefault();
       finish(true);

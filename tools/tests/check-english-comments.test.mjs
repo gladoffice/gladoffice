@@ -28,3 +28,30 @@ test('the English guard permits original music titles but checks report prose', 
     rmSync(root, { recursive: true, force: true })
   }
 })
+
+test('TODO.md and markup, style and workflow comments keep Chinese only inside quotes', () => {
+  const root = mkdtempSync(join(tmpdir(), 'english-guard-'))
+  try {
+    execFileSync('git', ['init', '-q'], { cwd: root })
+    const status = (file, text) => {
+      writeFileSync(join(root, file), text)
+      execFileSync('git', ['add', file], { cwd: root })
+      const run = spawnSync(process.execPath, [script], { cwd: root, encoding: 'utf8' })
+      writeFileSync(join(root, file), '')
+      return run.status
+    }
+    assert.equal(status('TODO.md', '- the search term `生日` and "满版"\n'), 0)
+    assert.equal(status('TODO.md', '- decided: 都按建议\n'), 1)
+    assert.equal(status('a.svelte', '<p title="日">日</p>\n<!-- the date as "12月25日" -->\n'), 0)
+    // interpolated, so that the guard does not read these fixtures as comments of this file
+    const zh = '日期'
+    assert.equal(status('a.svelte', `<input accept="image/*" />\n<p>${zh}</p>\n<!-- a -->\n`), 0)
+    assert.equal(status('a.svelte', `<!--\n  ${zh}\n-->\n`), 1)
+    assert.equal(status('a.astro', `---\n// ${zh}\n---\n`), 1)
+    assert.equal(status('a.css', `/*\n  ${zh}\n*/\n`), 1)
+    assert.equal(status('a.yml', `name: ${zh} # fine\n`), 0)
+    assert.equal(status('a.yml', `name: x # ${zh}\n`), 1)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

@@ -195,8 +195,8 @@ test('cancelling scanned PDF conversion leaves the PDF unchanged and allows retr
   await requested
   await frame.getByTestId('busy').getByRole('button', { name: 'Cancel' }).click()
   await expect(frame.getByTestId('busy')).toBeHidden()
+  // the route stays, letting everything through: see OCR failure recovery
   release()
-  await page.unrouteAll({ behavior: 'wait' })
   await unchanged(page, frame)
   expect(downloads).toEqual([])
   const word = await exportOffice(page, frame, 'word')
@@ -236,12 +236,17 @@ test.describe('OCR failure recovery', () => {
 
   test('OCR asset failure reports an error and allows conversion retry', async ({ page }, info) => {
     const frame = await openScan(page, info)
-    await page.route('**/eng.traineddata.gz', (route) => route.abort())
+    // Taking the route away instead waits for an answer from every worker of the page, for ever
+    // when the failed OCR's worker ends at that moment
+    let reachable = false
+    await page.route('**/eng.traineddata.gz', (route) =>
+      reachable ? route.continue() : route.abort(),
+    )
     await frame.getByTestId('convert-to-powerpoint').click()
     await expect(frame.getByText('This could not be completed. Try again.')).toBeVisible()
     await expect(frame.getByTestId('busy')).toBeHidden()
     await page.keyboard.press('Escape')
-    await page.unrouteAll()
+    reachable = true
     await unchanged(page, frame)
     const slides = await exportOffice(page, frame, 'powerpoint')
     expect(strFromU8(slides['ppt/slides/slide1.xml']!).replace(/<[^>]+>/g, '')).toContain(

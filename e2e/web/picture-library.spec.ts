@@ -85,8 +85,14 @@ test('replace picture suggests pictures for the template', async ({ page }, test
   const own = records[before.get(garden)!.picture!]!.styles
   expect(records[offered[0]!]!.styles.some((style) => own.includes(style))).toBe(true)
   await page.screenshot({ path: testInfo.outputPath('replace-menu.png') })
+  const shown = frame.locator(`.artboard-viewport [data-el-id="${garden}"] img`).first()
+  const source = () =>
+    shown.evaluate((img: HTMLImageElement) => `${img.src.length}:${img.src.slice(-64)}`)
+  const was = await source()
   await menu.locator(`[data-suggested-picture="${offered[0]}"]`).click()
   await expect(menu).toHaveCount(0)
+  // the menu closes at once; the picture is fetched and copied in after that
+  await expect.poll(source).not.toBe(was)
   const after = images((await saved(page, frame, testInfo)).pages[0]!.elements)
   expect(after.get(garden)!.picture).toBe(offered[0])
   // copied into the document, as the template's pictures are

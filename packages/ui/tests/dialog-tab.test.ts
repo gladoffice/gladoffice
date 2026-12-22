@@ -39,6 +39,35 @@ it('Tab wraps at the edges of a modal dialog in an editor frame instead of leavi
   expect(document.activeElement).toBe(last)
 })
 
+it('Tab that leaves a dialog from a text field before its buttons comes back to its other end', async () => {
+  const outside = document.body.appendChild(document.createElement('input'))
+  const node = dialog('<button>close</button><input aria-label="a"><button>ok</button>')
+  const [first, field, last] = [...node.querySelectorAll<HTMLElement>('input, button')]
+  const settle = () => new Promise((resolve) => setTimeout(resolve))
+  // Safari, which tabs only between text fields, moves on to a field outside
+  field!.focus()
+  const event = tab()
+  wrapTab(node, event)
+  expect(event.defaultPrevented).toBe(false)
+  outside.focus()
+  await settle()
+  expect(document.activeElement).toBe(first)
+  field!.focus()
+  wrapTab(node, tab(true))
+  outside.focus()
+  await settle()
+  expect(document.activeElement).toBe(last)
+  // a move inside the dialog stays where the browser put it, and a later blur is not a Tab's
+  field!.focus()
+  wrapTab(node, tab())
+  last!.focus()
+  await settle()
+  expect(document.activeElement).toBe(last)
+  outside.focus()
+  await settle()
+  expect(document.activeElement).toBe(outside)
+})
+
 it('Tab stays put in a dialog with no control and ignores other keys', () => {
   const node = dialog('<p>text</p>')
   node.focus()

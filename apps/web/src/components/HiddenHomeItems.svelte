@@ -59,12 +59,16 @@
     clearTimeout(closeTimer)
     if (event.pointerType === 'mouse') open = true
   }}
-  onpointerleave={() => {
-    if (!root.contains(document.activeElement))
+  onpointerleave={(event) => {
+    // a finger that lifts leaves too
+    if (event.pointerType === 'mouse' && !root.contains(document.activeElement))
       closeTimer = window.setTimeout(() => (open = false), 250)
   }}
   onfocusout={(event) => {
-    if (!root.contains(event.relatedTarget as Node)) open = false
+    // Safari focuses no button on a press, so the focus goes nowhere when one in the list is
+    // pressed; closing then would take the button away before its click
+    const to = event.relatedTarget
+    if (to instanceof Node && !root.contains(to)) open = false
   }}
   role="presentation"
 >

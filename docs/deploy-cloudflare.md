@@ -206,7 +206,10 @@ those sites from static-assets Workers like gladoffice.com.
 pages of `dist-usercontent/` (`show.<hash>.html` and the others) and its `_headers`; never
 upload anything else there, and never put these pages on gladoffice.com. Check one page's
 headers: `Content-Security-Policy` ends with `frame-ancestors https://gladoffice.com; sandbox
-allow-scripts …`, and `Cross-Origin-Resource-Policy: cross-origin`. The pages are
+allow-scripts …`, and `Cross-Origin-Resource-Policy: cross-origin`. Follow the redirect
+(`curl -sIL`): Pages sends `/show.<hash>.html` to `/show.<hash>`, and only the last answer's
+headers count. The live check (`tools/release-manifest.mjs --check`) compares them for every
+page. The pages are
 content-named and cached for a year: upload the folder of the build you deploy before (or
 with) `dist/`, and keep the old pages there, so a window open on the previous release keeps
 working. A Pages upload replaces the site's files, so the release workflow keeps them for you:
@@ -216,7 +219,8 @@ that manifest's hashes and adds them to the folder (RELEASE.md, The web build's 
 provenance). A page needs its own `_headers` rule (its CSP, which lets the app frame it and
 its scripts run; without one it gets the site-wide `default-src 'none'; frame-ancestors
 'none'`), so the build also writes each page's rule lines to `page-headers.<hash>.json`, and
-the carry-over appends the rules of the pages it keeps to the new `_headers`, from the previous
+the carry-over appends the rules of the pages it keeps to the new `_headers` (each for the
+address with `.html` and for the one without, where Pages redirects it), from the previous
 release's list, which it carries like a page (checked against that manifest's hash). Named by
 its content, that list stays on the site beside the new one, so a deploy that stopped after
 this upload can be run again. One release back

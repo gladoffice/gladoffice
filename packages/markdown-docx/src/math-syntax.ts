@@ -7,14 +7,15 @@
  * be followed by a digit, and `<amount> <words> <amount>` prose (`$5 and
  * 10$`) is currency rather than a formula; any operator or symbol between the
  * amounts (`$2 + 3$`, `$3 \times 4$`) keeps it math. An escaped dollar never
- * delimits, so the content also may not end in a backslash (`$5\$` is not a
+ * delimits: it may stand inside the content (`$\text{5\$} + x$`), which may not
+ * end in a backslash (`$5\$` is not a
  * formula with a literal `$`, it is not a formula at all), and the closing `$`
  * is not one of a run (`$x$$` is currency-adjacent prose, not `$x$` followed by
  * a stray dollar).
  */
 // sticky: it matches at the given position only, so a `$` with no formula after it never
 // searches the rest of the document (a price list was quadratic)
-const INLINE_MATH_RE = /\$(?!\s)([^$\n]*[^\\\s$])\$(?![$\d])/y
+const INLINE_MATH_RE = /\$(?!\s)((?:\\\$|[^$\n])*[^\\\s$])\$(?![$\d])/y
 const CURRENCY_SPAN_RE = /^\d[\d.,]*(?:\s+[\p{L}\p{N}]+)*\s+\d[\d.,]*$/u
 
 /** An escaped dollar ("costs \$5") never opens a formula, so the tokenizer has to

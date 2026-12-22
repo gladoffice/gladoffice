@@ -6,6 +6,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { LANGS } from '../../packages/i18n/src/index'
 import { allowClipboard, clipboardTestOptions } from '../web/helpers'
+import { waitForLanguageMenu } from '../web/bar-menu-helpers'
 import { copiedText, recordClipboardWrites } from '../web/helpers/clipboard'
 import { gladDocument } from '../web/glad-file'
 import { resolveStyle } from '../../packages/stylepick/src/engine/resolve'
@@ -119,6 +120,7 @@ test('a style page reads without JavaScript and switches language', async ({ bro
   await expect(page.locator('.template-use').first()).toBeVisible()
   // the main site's language menu, a native disclosure of links
   await page.locator('details.language-menu summary').click()
+  await waitForLanguageMenu(page)
   await page.locator('details.language-menu').getByRole('link', { name: '日本語' }).click()
   await expect(page).toHaveURL(/\/ja\/styles\/bauhaus$/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
@@ -1056,6 +1058,9 @@ test('Home paints its final layout first: the sidebar in the first frame and no 
   page,
 }) => {
   await guard(page)
+  // one font from the first frame on: a web font that arrives after it wraps names anew, a shift
+  // of its own that depends on the system's fonts (GitHub's Linux falls back to DejaVu)
+  await page.route('**/*.woff2', (route) => route.abort())
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.addInitScript(() => {
     const w = window as unknown as { shift: number }

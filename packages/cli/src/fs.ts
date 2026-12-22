@@ -360,6 +360,10 @@ export function resolveOutput(
   // the fallback would redirect the write onto the input file, so refuse the
   // empty value the way the fallback's absence is refused
   if (spec === '') throw new CliError(EXIT.usage, 'missing --out <path>', undefined, MISSING)
+  if (spec === '-')
+    throw new CliError(EXIT.usage, '--out needs a file name, not -', undefined, {
+      reason: 'invalid_argument',
+    })
   const abs = spec ? absolutePath(spec, ctx) : opts.fallback
   if (!abs) throw new CliError(EXIT.usage, 'missing --out <path>', undefined, MISSING)
   assertAllowed(abs, ctx.env, 'write')

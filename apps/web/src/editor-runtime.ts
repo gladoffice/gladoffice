@@ -38,11 +38,10 @@ import { designService, stylePickerService } from './style-service'
 import { isStaleChunkError, watchFailedChunks } from './stale-build'
 import { createFront } from '@gladoffice/platform/front'
 import {
-  copyText,
   errorDetails,
-  formatErrorReport,
-  issueUrl,
   lastUncaughtError,
+  loadReportPage,
+  openErrorReport,
   setEditorErrorHandler,
   setReportFileNames,
   watchUncaughtErrors,
@@ -64,6 +63,8 @@ setTimeout(() => void import('./middle-click').then((module) => module.followMid
 // the libraries' search in any language for this frame's agents too (libraries.md, 9; the
 // same chunk): the lexicon itself loads on the first search
 setTimeout(() => void import('./library-search').then((module) => module.provideLibrarySearch()), 0)
+// a bug report's text, from the same chunk: its click must open the issue page at once
+setTimeout(() => void loadReportPage(), 0)
 // File › New lists Ctrl+N only where the page receives it (docs/spec/shell.md)
 globalThis.gladofficeFileMenu = { app: !!platform.app, fromTemplate: false, openWith: [] }
 // uncaught errors in this frame show nothing; the next report names the last one
@@ -218,10 +219,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       ...(error.stack ? { stack: error.stack } : {}),
       lastUncaught: lastUncaughtError(),
     }
-    const url = issueUrl(report)
-    window.open(url, '_blank', 'noopener,noreferrer')
-    const copied = await copyText(formatErrorReport(report))
-    send({ type: 'error-details-copied', copied, url })
+    send({ type: 'error-details-copied', ...(await openErrorReport(report)) })
   })
   let outsideAi = outsideNames(message.outsideAi)
   port.onmessage = async ({ data }: MessageEvent<ShellToEditor>) => {

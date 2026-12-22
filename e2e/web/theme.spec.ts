@@ -101,9 +101,15 @@ test('the theme spreads from the toggle in a circle', async ({ page }) => {
   await page.locator('#theme-button').click()
   const after = before === 'dark' ? 'light' : 'dark'
   await expect(page.locator('html')).toHaveAttribute('data-theme', after)
-  const reveals = await page.evaluate(
-    () => (window as unknown as { __reveals: { circle?: string; frames?: string[] }[] }).__reveals,
-  )
+  const readReveals = () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { __reveals: { circle?: string; frames?: string[] }[] }).__reveals,
+    )
+  // The shell takes the theme before the transition's update ends (it still waits for the
+  // editor frames), and the circle starts only once the transition is ready.
+  await expect.poll(async () => (await readReveals())[0]?.circle).toBeDefined()
+  const reveals = await readReveals()
   expect(reveals).toHaveLength(1)
   // the circle starts at the button, near the top right
   const [, x, y] = /^circle\(0% at ([\d.]+)% ([\d.]+)%\)$/.exec(reveals[0]!.circle ?? '') ?? []
@@ -133,6 +139,11 @@ test('static page themes spread from the toggle with Home timing', async ({ page
       await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' })
       for (const path of ['/', '/about', '/privacy', '/licenses', '/404.html']) {
         await page.goto(path)
+        // Home fetches the circle's code after its first paint; a static page has it inline
+        if (path === '/')
+          await page.waitForFunction(() =>
+            performance.getEntriesByType('resource').some(({ name }) => /middle-click/.test(name)),
+          )
         // on a phone the theme switch is a row of the bar's Menu (shell.md, Header › Narrow bar)
         const button = await themeControl(page)
         // the Menu pops open (scale 0.8 to 1, topbar.css .menu-pop): measure its row where it

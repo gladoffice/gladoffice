@@ -107,6 +107,14 @@ it('the command palette offers Batch convert', () => {
   expect(view.getAllByRole('option').map((option) => option.textContent?.trim())).toEqual([
     'Batch convert',
   ])
+  // an input method's Enter picks its candidate and runs no command; its Escape does not
+  // reach the dialog's own close (fireEvent answers false for a prevented key)
+  expect(fireEvent.keyDown(search, { key: 'Escape', isComposing: true })).toBe(false)
+  expect(fireEvent.keyDown(search, { key: 'Escape' })).toBe(true)
+  fireEvent.keyDown(search, { key: 'Enter', isComposing: true })
+  fireEvent.keyDown(search, { key: 'Enter', keyCode: 229 })
+  flushSync()
+  expect(ui.page).toBeUndefined()
   fireEvent.keyDown(search, { key: 'Enter' })
   flushSync()
   expect(ui.page).toBe('convert')

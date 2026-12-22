@@ -5,6 +5,7 @@
      undo step), the rest at once. -->
 <script lang="ts">
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
   import type { ChartEditData, ChartElementRef, ChartPanelState } from '../../renderer/panel-models'
@@ -83,7 +84,8 @@
   }
 
   function blurOnEnter(event: KeyboardEvent): void {
-    if (event.key === 'Enter') (event.currentTarget as HTMLInputElement).blur()
+    if (event.key === 'Enter' && !isComposing(event))
+      (event.currentTarget as HTMLInputElement).blur()
   }
 
   /** a number field; empty commits null (automatic) */

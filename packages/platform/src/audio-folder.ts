@@ -123,7 +123,7 @@ export async function writeAudioEntries(
         (await listedSizeOf(media!, entry)) !== files.get(path)!.length
       )
         throw new PlatformError(
-          `${path} in ${dir.name} was not written whole; project.json was not written.`,
+          `${path} in "${dir.name}" was not written whole; project.json was not written.`,
           'io-error',
           'Save file',
           { params: { detail: `${path} was not written whole` } },

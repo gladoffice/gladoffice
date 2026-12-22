@@ -186,6 +186,14 @@ describe('saves that must not be lost', () => {
     expect(onBusy).toHaveBeenLastCalledWith(null)
     expect(ui.host.querySelectorAll('.au-track')).toHaveLength(1)
     expect(ui.host.querySelector('[role="alert"]')?.textContent).toContain('damaged')
+    // the take is lost if it cannot be saved either: said, never silent
+    vi.mocked(ui.ctx.exportFile).mockRejectedValueOnce(new Error('The disk is full'))
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith('Recording…'))
+    click('toolbar.record')
+    await vi.waitFor(() =>
+      expect(ui.host.querySelector('[role="alert"]')?.textContent).toContain('The disk is full'),
+    )
   })
 
   it('a file too long to decode in memory says so, never that it is damaged', async () => {

@@ -15,7 +15,7 @@ Mainfunc, Inc.의 GenOffice를 기반으로 하며 Apache-2.0 라이선스를 �
     bun install            # dependencies
     bun run assets:fetch   # template pictures and hosted fonts
 
-템플릿 이미지와 호스팅 글꼴은 Git에 포함되어 있지 않습니다(packs.json이 저장소의 `assets-*` 릴리스에 있는 팩에 고정합니다). 그래서 `bun install`만 실행하면 이들이 없는 상태로 남고 빌드가 오류와 함께 중단됩니다. 처음 가져올 때 약 8.5 GB를 다운로드하며, 같은 컴퓨터의 다른 클론과 worktree는 다운로드한 팩을 재사용합니다. 그런 다음 `bun run dev`로 개발 서버를 시작합니다.
+템플릿 이미지와 호스팅 글꼴은 Git에 포함되어 있지 않습니다(packs.json이 [gladoffice/assets](https://github.com/gladoffice/assets) 저장소의 `assets-*` 릴리스에 있는 팩에 고정합니다). 그래서 `bun install`만 실행하면 이들이 없는 상태로 남고 빌드가 오류와 함께 중단됩니다. 처음 가져올 때 약 8.5 GB를 다운로드하며, 같은 컴퓨터의 다른 클론과 worktree는 다운로드한 팩을 재사용합니다. 그런 다음 `bun run dev`로 개발 서버를 시작합니다.
 
 ## Ubuntu에서 빌드하기
 

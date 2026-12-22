@@ -28,6 +28,7 @@ import {
   PICKER_NAMES_GZIP,
   PROMPT_GZIP,
   engineChecks,
+  engineWorkerLoadErrors,
   ENGINE_GZIP,
   FIRST_OPEN_MS,
   middleClickOpeningErrors,
@@ -667,6 +668,10 @@ test('a converter piece that is missing or over 20 MiB fails the build check', (
     { path: 'convert/writer.0123456789ab/data.0.c.gz', size: 10 },
   ]
   assert.deepEqual(converterErrors(files(10), parts), [])
+  // a build may leave the converter out, a deploy may not
+  assert.deepEqual(converterErrors([], {}), [])
+  assert.match(converterErrors([], {}, true).join(), /no office converter/)
+  assert.deepEqual(converterErrors(files(10), parts, true), [])
   assert.match(
     converterErrors(files(20 * 1024 * 1024 + 1), parts).join(),
     /wasm\.1\.b\.gz is over 20 MiB/,
@@ -1205,6 +1210,39 @@ test('the engine chunk is one file shared with the preview worker, within its gz
     ).errors.join(),
     /stylepick's engine is in 2 chunks besides Start blank/,
   )
+})
+
+test("the engine chunk the preview worker loads reaches no chunk that touches the page's document", async () => {
+  const { mkdirSync, mkdtempSync, rmSync, writeFileSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const dist = mkdtempSync(join(tmpdir(), 'gladoffice-engine-worker-'))
+  try {
+    mkdirSync(join(dist, 'assets'))
+    const write = (file, text) => writeFileSync(join(dist, file), text)
+    write('assets/engine.js', 'import{a}from"./data.js";import"./links.js";export const e=1')
+    write('assets/data.js', 'export const a=1')
+    write('assets/links.js', 'document.createElement("link")')
+    const report = (polyfillIn) => ({
+      modules: {
+        'assets/engine.js': ['packages/stylepick/src/engine/apply.ts'],
+        'assets/data.js': ['apps/web/src/stylepick-data.ts'],
+        'assets/links.js': [
+          'apps/web/src/site-links.ts',
+          ...(polyfillIn ? ['virtual:vite/modulepreload-polyfill.js'] : []),
+        ],
+      },
+    })
+    assert.deepEqual(engineWorkerLoadErrors(report(false), dist), [])
+    // da3da37574: the engine chunk reached Vite's modulepreload polyfill, which reads
+    // `document` as it loads, and every preview in the worker failed
+    assert.match(
+      engineWorkerLoadErrors(report(true), dist).join(),
+      /assets\/engine\.js .*assets\/links\.js.*modulepreload polyfill/,
+    )
+  } finally {
+    rmSync(dist, { recursive: true, force: true })
+  }
 })
 
 test('prompt chunks stay within their gzip budget', () => {

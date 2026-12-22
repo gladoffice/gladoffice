@@ -950,6 +950,13 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
     reopen it. Tests (`apps/web/tests/components/language-menu.test.ts`):
     - `the language menu opens on keyboard focus and Enter toggles it closed and open`
     - `choosing a language from the keyboard closes the menu and keeps it closed`
+    - `a press on an item that takes no focus keeps the menu open (Safari)`
+  - Focus that moves to another element outside the menu closes it; focus that moves to
+    nothing does not, since Safari focuses no link or button on a click and a press on an
+    item would otherwise close the menu before its click lands. A press outside closes it.
+    The top bar's other menus (`hover-menu.ts`), the static pages' language menu and their
+    links disclosure (`site/language-menu.js`) and the Help pages' menu (`site/site-menu.js`)
+    follow the same rule (`e2e/web/site-pages.spec.ts` on macOS WebKit).
   - Choosing a language switches immediately: the shell, open editors and the AI panel
     all re-render.
   - The page is not reloaded, and the scroll position and unsaved work are kept.
@@ -977,11 +984,13 @@ the chosen one` (`apps/web/tests/components/color-scheme.test.ts`).
   - The new theme spreads from the button in a growing circle (a View Transition, as
     on fontpixel.com), open editors included: the shell waits for the editor frames
     to take the theme before the new picture is taken. From the command palette the
-    circle starts at the window's centre. Without View Transitions, or with reduced
-    motion, the theme switches at once. Acceptance: `the theme spreads from the toggle
+    circle starts at the window's centre. Without View Transitions, with reduced
+    motion, or before the circle's code is in (the shell fetches it right after its first
+    paint), the theme switches at once. Acceptance: `the theme spreads from the toggle
 in a circle`, `with reduced motion the theme switches without a transition`
     (`e2e/web/theme.spec.ts`); `the reveal circle reaches the farthest corner`
-    (`apps/web/tests/theme-reveal.test.ts`).
+    (`apps/web/tests/theme-reveal.test.ts`); `the theme switches at once until the circle is
+loaded, then spreads` (`apps/web/tests/components/theme-toggle.test.ts`).
 - **Icon hover motion** (owner decision, 2026-12-05). Some icons inside links and buttons
   move when hovered or focused from the keyboard (`:focus-visible`), the same everywhere
   they appear: the top bar's tools on Home, the static site pages, the style site, the Help
@@ -1135,11 +1144,14 @@ of up to seven (6 + 5 for eleven), never a lonely card` (`e2e/web/home-layout.sp
   Home's panel observer (its scrollbar's room) and the tab strip's observer take the sizes
   from their entries or measure in the next frame, never in the callback: WebKit can report
   sizes before a lazy stylesheet has loaded, and a layout read then forces the layout it held
-  back, which it reports as a ResizeObserver loop error (2026-12-20). Known residual: the
-  format bubbles' shared observer (`apps/web/src/format-fit.ts`) and the music row's
-  (`HomeMusic.svelte`) still read the layout in their callbacks; neither was seen reporting
-  in that first frame. Acceptance: `Home starts without a page error, its
-stylesheets still loading or not` (`e2e/web/home-layout.spec.ts`).
+  back, which it reports as a ResizeObserver loop error (2026-12-20). The format bubbles'
+  shared observer (`apps/web/src/format-fit.ts`) and the music row's (`HomeMusic.svelte`)
+  measure in the next frame too: the bubbles' observer reported that error in WebKit as
+  an editor opened from Home (release suite, 2026-12-21; blocking it alone in a probe
+  removed it). Acceptance: `Home starts without a page error, its
+stylesheets still loading or not` (`e2e/web/home-layout.spec.ts`), `format bubbles measure
+in the frame after their observer reports` (`apps/web/tests/components/format-fit.test.ts`);
+  E2E `<kind>: opens with no console error` (`e2e/web/ui-consistency.spec.ts`).
 - **Balanced create rows** (owner, 2026-11-11; two rows of up to seven, owner,
   2026-11-12). The create cards wrap into rows that differ by at most one card, the
   fuller rows first, never a lonely card on its own row. A row holds at most seven
@@ -1305,10 +1317,14 @@ full card content width below the title row` (`e2e/web/home-layout.spec.ts`).
     appear; the others are available in the tooltip. The dots follow the last visible
     extension at the bubble's normal 5 px gap, with no empty space, in every language, in
     right-to-left and at every width, including after a resize (owner report, 2026-10-26).
+    A bubble sits 10 px from the card's corner with 7 px inline padding; on a card narrower
+    than 212 px (three-column cards go down to 199 px) it sits 8 px in with 4 px padding,
+    so Music's two `.musicxml` bubbles still fit side by side without overlapping.
     CSS wraps whole extensions below a clipped first line at the width left beside the
     dots (the card's surface is a size container); one ResizeObserver shared by all bubbles
-    (`apps/web/src/format-fit.ts`) then reads where that first line ends, after layout,
-    reading every bubble before writing any, and gives the clipped line that width.
+    (`apps/web/src/format-fit.ts`) then reads where that first line ends, in the next frame
+    (Home's size observers, above), reading every bubble before writing any, and gives the
+    clipped line that width.
     Mounting never forces a layout. A web font that finishes loading (the bundled
     JetBrains Mono swaps in after first paint) changes the extensions' widths but not the
     list's box, so the observer would not fire: every bubble is fitted again on the font
@@ -1906,7 +1922,9 @@ before showing labels` (`apps/web/tests/components/template-shelf.test.ts`),
     `a delayed template dictionary leaves Home usable and never flashes English`
     (`e2e/web/home-template-language.spec.ts`).
   - **Cards.** A card in the strip or the gallery is one link to the template's address
-    (`#/templates/<id>`), named after the template and marked as opening a dialog; it has no hover caption and no separate
+    (`#/templates/<id>`), named after the template and its caption ("<title>, <category>,
+    <pages>, <author>", accessibility.md › Label in name; decision 2026-12-21) and marked as
+    opening a dialog, whose name is the template's title; it has no hover caption and no separate
     preview button. A plain click on it, or Enter or Space on it, opens the template's preview
     (every page, its facts and **Use this template**); only Use this
     template opens the template as a new design, named "Untitled …" of the template's kind,
@@ -2151,7 +2169,12 @@ search shrinks beside See all on a phone`.
     (`catalog.json`, which Home already reads for the Music card's piece count: one request
     for both) and, when the interface language has a names file (`i18n/<lang>.json`), that
     file too. Until then (or if the catalogue fails) the section keeps a reserved block of
-    the strip's height, so nothing below it moves.
+    the strip's height, so nothing below it moves. The section's own box (its margin and
+    at least the reserved height) comes from Home's stylesheet, not the strip's chunk: on
+    macOS WebKit the section once measured for a frame as if it had none of the chunk's
+    styles (no margin, 80 px short), and the recent files jumped. Acceptance: `the Home music section keeps the
+placeholder's box without its own styles` (`apps/web/tests/components/home-music.test.ts`)
+    and `the template strip arrives without moving the recent files`.
   - **Items.** Each item is 208 px wide at every window width: a round Play button, the
     piece's title (its name in the interface language when the library has one, else as
     stored; at most two lines, then an ellipsis) and its composer in smaller muted text on
@@ -2261,8 +2284,10 @@ asking any other site` (`e2e/web/no-third-party-hostile.spec.ts`).
   labelled pill above the cards, absent when nothing is hidden. It shows an eye-slash
   icon and the localized label "Hidden ({count})", with a locale-formatted count and
   visible token-based border and background. Its dropdown opens on
-  pointer hover, keyboard focus, Enter or tap; Escape, outside press, focus leaving or
-  pointer leaving closes it. Every row offers Restore, which returns the item permanently;
+  pointer hover, keyboard focus, Enter or tap; Escape, outside press, focus moving to
+  another control or the mouse leaving closes it. A press that focuses nothing (Safari
+  focuses no button) and a finger that lifts do not (`the hidden items stay open when a press
+focuses nothing or a finger lifts`). Every row offers Restore, which returns the item permanently;
   every row but Recent files also offers Open (owner, 2026-10-31). Open creates the card's
   document or opens the install guide; for Templates and Music it opens their library (the
   template gallery, `#/templates`, and the music library, `#/music-lib`), as links to
@@ -2987,15 +3012,15 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
     - **Restore.** A restored tab starts at `editRev = 0` with `savedRev = 0`, or `-1` when it
       holds unsaved work (the session says so, or its recovery copy differs from its file), and,
       when it shows its recovery copy, `copiedRev = editRev`, so the copy is taken again only
-      after an edit. A recovery copy may be in another format than the tab's own file (Sheets
-      keeps a CSV's as a workbook, so nothing the CSV cannot hold is lost): the editor opened
+      after an edit. A recovery copy may be in another format than the tab's own file (an
+      `.xls` file's `.xlsx`): the editor opened
       that format, so a plain Save of such a tab names the own file's format to the editor
       (`a restored tab whose recovery copy is in another format saves in its own file's
 format`). A copy that lacks what the file holds makes that first Save a Save As
       (`saveAsFirst`): a sound's WAV copy without the tags of its MP3, FLAC or Opus (audio.md,
       Recovery; `a restored sound saves over its file only when its copy kept the tags`), or
-      the workbook of a JSON file (conversions.md, 6; `a JSON file restored from a workbook copy
-is never saved over unasked`). The session keeps the tab's own file's id beside the recovery copy's when an
+      the workbook of a JSON, CSV or TSV file (conversions.md, 6; spreadsheet.md, CSV and TSV
+      Save; `a text file restored from a workbook copy is never saved over unasked`). The session keeps the tab's own file's id beside the recovery copy's when an
       editor gave the document a new id (an import: `Song.mid` as `Song.gladmusic`), so the
       restored tab keeps its source. Removing a recovery copy compares it with the one this tab
       wrote or opened (`autosave.remove(id, own)`), so another window's newer copy under the same
@@ -3186,7 +3211,8 @@ file is written`, `Save As preselects the format the editor's title names`. Save
     closed the dialog. A cancel is not an error: the editor shows no failure, nothing is
     written and the tab stays clean. A real failure rejects with the reason, in the UI
     language for an editor in the shell page as for an island. Test:
-    `a page editor export under a wrong extension rejects with the shell’s text`.
+    `a page editor export under a wrong extension rejects with the shell’s text`. The
+    editor or viewer that asked always shows that reason, never drops it.
   - Renaming is not converting, as for a save: the picker offers only the export's
     format, and a picked name must end in the export's own extension (any case; `.jpg`
     and `.jpeg`, `.html` and `.htm`, `.md` and `.markdown` are one format each), or the
@@ -3200,6 +3226,10 @@ file is written`, `Save As preselects the format the editor's title names`. Save
     - `rejects an HTML page exported under another extension, though it is plain text`
     - `exports under the format’s own extension in any case, and either spelling of JPEG`
     - `exports plain text under either spelling of its extension`
+  - A name whose last part is no extension a picker takes (an attachment named `Contract
+v2.1 signed`, `x.code-workspace`, `.clang-format`) is offered with no type filter and saved
+    under any name (`a file whose last part is no extension exports with no type filter,
+under any name`).
   - An export never becomes a recent file, never changes the tab's file or name and
     never clears its unsaved state.
   - Exceptions, which are not exports: PDF's "edit image in another app" keeps a live
@@ -4102,6 +4132,13 @@ name field a double click on the open tab had just opened, so the typed name wen
 document (ci.yml burn-ins, 2026-12-20). Acceptance: `a frame that says mounted with the focus
 is not handed it again` (`apps/web/tests/workspace-mounted-focus.test.ts`); E2E `a double
 click renames the tab and the page title` (`e2e/web/tab-names.spec.ts`).
+Nor does it hand the focus over while it is in one of the shell's open dialogs: the dialog
+keeps it. A modal dialog makes the frame inert, and WebKit still takes the focus out of the
+dialog for the frame's focus call and leaves it on the page's body: a dropped MIDI file's
+Conversion report no longer answered Enter (release suite, WebKit, 2026-12-21). Acceptance:
+`a focus in an open shell dialog is not handed to the editor`
+(`apps/web/tests/workspace-mounted-focus.test.ts`); E2E `matrix.mid dropped opens without a
+focus ring and Tab shows one` (`e2e/web/focus-on-open.spec.ts`).
 The open tab's editor takes the focus as it mounts; the first key pressed on a shown
 editor reaches it: the shell asks for the focus right after `initialize`, and the editor
 takes it before it reports `mounted`, not a round trip later (`apps/web/src/editor-runtime.ts`;
@@ -4236,8 +4273,9 @@ the Inter Latin slice, once, before their CSS`.
   28 px (`--control-height`), 1 px `--border-strong`, `--radius-md`,
   on `--surface` (a select is the shared Select, which brings the same closed look:
   Selects are our own); number fields show no spin buttons; a range has a CSS track and a thumb in
-  `--accent`; a radio is drawn in CSS; a checkbox stays native with
-  `accent-color: var(--accent)`. Every rule has zero specificity, so a component's own
+  `--accent`; a radio is drawn in CSS, its dot and the dialogs' × in system colours in
+  high contrast (`high contrast shows which radio is chosen and the dialog close button`); a
+  checkbox stays native with `accent-color: var(--accent)`. Every rule has zero specificity, so a component's own
   styles win. Following the owner's native-controls rule (2026-11-17), only controls
   confirmed or very likely to look different across Chromium, WebKit and WebKitGTK are
   restyled; the rest stay native.
@@ -4369,12 +4407,15 @@ list)`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, t
   field `Select` waits, so the browser's own click (none after a scroll) reaches it.
   Like a native select, a `Select` takes the focus when its list opens (WebKit leaves it
   outside a clicked button) and closes the list when the focus goes elsewhere, also inside a
-  shadow root; ribbon menus (`MenuSelect` without `combobox`) keep the document's focus.
+  shadow root. Focus that moves to an element around the Select (a dialog) is not elsewhere:
+  Safari focuses no clicked option but the nearest focusable element around it, and the list
+  must stay for the click to land. Ribbon menus (`MenuSelect` without `combobox`) keep the document's focus.
   Options may carry `lang` for a label in another language (a language named in its own
   words). Tests: `Select › takes the focus when its list opens (WebKit leaves it outside a
 clicked button), so Escape closes the list and only it`, `Select › closes its list when the
 focus goes elsewhere (a dialog opened by a shortcut), as a native select`, `Select › closes
-its list when the focus moves to another field of its shadow root (AI settings)`,
+its list when the focus moves to another field of its shadow root (AI settings)`, `Select ›
+keeps its list when a press moves the focus to the dialog around it (Safari)`,
   `LazySelect before Select is in › waits for a held press: its click on the drawn field opens
 the Select`, `… › opens nothing for a held press that became a scroll`, `… › leaves letters,
 modified keys and Escape on a closed field to the page, uncancelled`, `… › opens nothing
@@ -5211,7 +5252,11 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
   no border box and no chevron; hovering paints `--hover` with `--text`, the open one
   `--pressed`. While one menu is open, pointing at another opens that one; a click outside
   or Escape closes it and Escape gives its button the focus back; the arrow keys move
-  through the rows.
+  through the rows. A menu that takes the focus as it opens (Audio's, More, `MenuButton`)
+  marks its first row only when the keyboard opened it: Safari focuses no button on a mouse
+  press, so it took that focus for the keyboard's and showed the row as chosen
+  (`focusFirstRow`, `packages/ui/src/svelte/menu.ts`; 2026-12-22; `a menu opened with the
+mouse marks no row where a press focuses no button (Safari)`, `packages/ui/tests/menu-button.test.ts`).
 - **Menus** (`.gladoffice-menu`): the File menu's surface: `--surface`, 1 px `--border`,
   8 px radius, `--shadow-menu`, 4 px padding, at least 224 px and at most 320 px wide,
   2 px below the button and kept in the window: on a phone it moves in from the edge with

@@ -59,7 +59,10 @@ export function pickerTypes(accept?: string[]): PickerType[] | undefined {
   return [{ description: 'Files', accept: types }]
 }
 
-/** Resolves cancellation through the native cancel event; focus fallback supports older engines. */
+/**
+ * The files picked, none when the picker is cancelled. The window's focus says nothing: a
+ * phone's cloud file may arrive long after the window has it back.
+ */
 export function inputFiles(options: OpenOptions = {}): Promise<File[]> {
   if (typeof document === 'undefined')
     return Promise.reject(new UnsupportedCapabilityError('File picker'))
@@ -70,29 +73,15 @@ export function inputFiles(options: OpenOptions = {}): Promise<File[]> {
     input.accept = options.accept?.join(',') ?? ''
     input.style.display = 'none'
     document.body.append(input)
-    let settled = false
-    let focusTimer: ReturnType<typeof setTimeout> | undefined
     const finish = (files: File[]) => {
-      if (settled) return
-      settled = true
-      clearTimeout(focusTimer)
-      window.removeEventListener('focus', onFocus)
       input.remove()
       resolve(files)
     }
-    const onFocus = () => {
-      // Engines dispatch change after focus; never treat focus synchronously as cancellation.
-      focusTimer = setTimeout(() => finish(Array.from(input.files ?? [])), 1000)
-    }
     input.addEventListener('change', () => finish(Array.from(input.files ?? [])), { once: true })
     input.addEventListener('cancel', () => finish([]), { once: true })
-    window.addEventListener('focus', onFocus)
     try {
       input.click()
     } catch (error) {
-      settled = true
-      clearTimeout(focusTimer)
-      window.removeEventListener('focus', onFocus)
       input.remove()
       reject(error)
     }

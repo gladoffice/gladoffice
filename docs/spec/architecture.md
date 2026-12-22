@@ -1150,7 +1150,10 @@ when the page finished loading before the call`). The desktop app registers none
     fallback page or an error status is a failure; an aborted signal stops every request. The
     files are written after the build is measured, like the converter; the dev server answers
     `<path>/<any>/<file>` from the sources. Each folder is kept in its own cache,
-    `gladoffice-<path>`, cache first, and activation drops another release's folder.
+    `gladoffice-<path>`, cache first, and activation drops another release's folder. A piece
+    whose size or hash is not the listed one fails the load and is dropped from every cache,
+    so Retry downloads it again for each model (`packages/heavy-files/tests/download.test.ts`:
+    `a damaged stored piece`).
     - `ort/<hash>/`: onnxruntime-web 1.31.1, served once for every model: its two builds,
       each a script, its WebAssembly glue and binary, WebAssembly (`ort.wasm.min.mjs`, 15 MB
       raw, about 2.5 MB compressed on the way) and WebGPU (`ort.webgpu.min.mjs` with the
@@ -1379,6 +1382,16 @@ the check, once for the site`).
         header that two matching rules set, so a page's rule detaches every header of the
         site-wide `/*` rule before it sets its own: each header is sent once
         (`the build writes the pages and host headers that say the same`).
+        Cloudflare Pages answers `/show.<hash>.html` with 308 to `/show.<hash>` and gives that
+        address only its own rules, so `_headers` has each page's rule twice, for the address
+        with `.html` and for the one without: with the first alone, every frame got the `/*`
+        policy and the browser refused it (live 2026-12-19 to 2026-12-22). The local content
+        servers redirect the same way, so a missing rule blocks the frame there too (`the
+preview answers a content page as Cloudflare Pages does: 308, then the policy of the address
+without .html`), as does `tools/serve-static.mjs --pages`; and the release's live check
+        compares the headers of each page's final answer with `page-headers.<hash>.json`
+        (`tools/release-manifest.mjs --check`; `a content page whose final answer lacks its own
+headers fails a site's check`).
       - Each page's policy: `default-src 'none'`, its scripts by hash (plus `'unsafe-inline'`
         for `svg-run` and `embed`, `https:` for `embed`, `'unsafe-eval'` for `lottie` only,
         `blob:` and `data:` for `present`, `data:` for `code`),
@@ -2370,15 +2383,16 @@ the picture site`, `a picture's name gives its picture site`).
     linking fails: another volume, a file system without links), so a worktree costs
     directories only instead of 5 GB or more. The files are shared, so they are never edited
     in place; a fetch refuses an existing file with other bytes and `--replace` swaps in a
-    fresh link; `--copy`, and CI's archived `--cache <dir>`, copy. A tool that writes into
+    fresh link; `--copy`, and CI's `--no-cache` (no pack stays on disk), copy. A failed,
+    cut or damaged download is tried three times. A tool that writes into
     these folders (an importer, a thumbnail or translation merge, the font slicer) removes a
     shared link first (`tools/packs/unshared.mjs`), so a re-import replaces the file and never
     reaches the store. `--from <url|dir>` (or
     `GLADOFFICE_ASSET_PACKS`) reads the packs from a mirror: a URL, or a local folder laid
     out like the release downloads (`<dir>/<tag>/<pack>`). `bun install` downloads nothing
     (its postinstall only prints a hint when files are missing, and installs with
-    `--ignore-scripts` skip even that). CI fetches after `bun install` and caches the packs
-    by the hash of `packs.json`.
+    `--ignore-scripts` skip even that). CI fetches after `bun install` and does not cache the
+    packs (docs/testing/ci.md, Caches).
   - `bun run assets:pack` packs new and changed files into new packs and pins them;
     `bun run assets:upload` prints (with `--run`, runs) the `gh` commands that upload
     them to `gladoffice/assets` (a tag not there yet is created on its default branch,
@@ -2413,7 +2427,10 @@ without the SVG asset library or the AI fill model`
     is not fetched, as in the push tier's build for the groups it does not fetch; the build
     warned already), the
     pictures of a sparse build, and the speech files and the AI
-    fill model, which the build renames or gzips into hashed folders. The pins are the
+    fill model, which the build renames or gzips into hashed folders. A deploy skips no
+    optional group: `check-deploy` runs the check with `--deploy`, which fails when any pinned
+    pack, the speech files included, or the office converter is not in the build (`a deploy refuses a build without a
+pinned pack, an optional one and the speech files too`). The pins are the
     `packs.json` beside the checked `dist`, else the repository's. Tests
     (`tools/tests/check-web-build-packs.test.mjs`): `a built copy of a pinned file that
 differs from its pin fails the build check`, `a pinned file missing from the build fails

@@ -31,7 +31,7 @@ export function expandMacros(template: string, mac: Macros): string {
   return template
     .replace(/\{page\}/gi, String(mac.page))
     .replace(/\{total\}/gi, String(mac.total))
-    .replace(/\{file\}/gi, mac.file ?? '')
+    .replace(/\{file\}/gi, () => mac.file ?? '')
     .replace(/\{date\}/gi, d.toLocaleDateString())
     .replace(/\{time\}/gi, d.toLocaleTimeString())
     .replace(/\{year\}/gi, String(d.getFullYear()));

@@ -3,8 +3,19 @@
 import assert from 'node:assert/strict'
 import { execFile, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
-import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs'
+import {
+  existsSync,
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import {
@@ -17,7 +28,9 @@ import {
   ignoredSpecs,
 } from '../../e2e/web/ci-specs.ts'
 import { MAX_QUARANTINED, QUARANTINED, quarantineGrep } from '../../e2e/web/quarantine.ts'
+import { NEW_FONT_SITE } from '../../packages/fonts/src/sites.mjs'
 import { NEW_PICTURE_SITE } from '../../packages/templates/scripts/picture-sites.mjs'
+import { FOLDERS, LIST } from '../ci/web-dist-files.mjs'
 
 const repo = new URL('../../', import.meta.url)
 const workflow = (name) => readFileSync(new URL(`.github/workflows/${name}`, repo), 'utf8')
@@ -122,7 +135,20 @@ test('the push shards skip the quarantined tests and one job runs only them, all
   const sample = [
     { spec: 'a.spec.ts', title: 'a (b) c?', reason: 'r', date: '', owner: '', expires: '' },
   ]
-  assert.ok(quarantineGrep(sample).test('a (b) c?'))
+  const grep = quarantineGrep(sample)
+  for (const name of [
+    'chromium a.spec.ts a (b) c?',
+    'chromium a.spec.ts phone a (b) c?',
+    'chromium a.spec.ts a (b) c? @slow',
+  ])
+    assert.ok(grep.test(name), name)
+  // the same title in another spec, and a longer title in the same one, keep running
+  for (const name of [
+    'chromium b.spec.ts a (b) c?',
+    'chromium ba.spec.ts a (b) c?',
+    'chromium a.spec.ts a (b) c? twice',
+  ])
+    assert.ok(!grep.test(name), name)
   assert.equal(quarantineGrep([]), undefined)
   const quarantine = job(workflow('web.yml'), 'e2e-quarantine')
   assert.match(quarantine, /continue-on-error: true/)
@@ -198,6 +224,15 @@ test('the full suite runs set full in its shards and every server spec in the ha
   const visual = job(full, 'visual-diff')
   for (const spec of NEEDS_BASELINES) assert.match(visual, new RegExp(`e2e/web/${spec}`))
   assert.match(visual, /GLADOFFICE_VISUAL_BASELINES:/)
+  // missing baselines fail the job: only a run asked to record writes any, and they are kept
+  // as an artifact, since a cache can be evicted between two suites
+  assert.doesNotMatch(visual, /actions\/cache|-d visual-baselines/)
+  assert.match(visual, /if \[ -z "\$run" \]; then\s+echo "::error::[^\n]+\s+exit 1/)
+  assert.match(visual, /update=none\s+if \[ "\$RECORD" = "true" \]; then update=all; fi/)
+  assert.match(visual, /name: visual-baselines\s+path: visual-baselines\s+retention-days: 90/)
+  // a called workflow's job gets no more than its caller grants, even where it is skipped
+  for (const name of ['full.yml', 'release-lite.yml', 'release-sites.yml'])
+    assert.match(workflow(name), /actions: read/, name)
 })
 
 test('the full set leaves out the load-sensitive specs, and a serial job runs each alone after the shards', () => {
@@ -213,7 +248,7 @@ test('the full set leaves out the load-sensitive specs, and a serial job runs ea
   assert.equal(new Set(ignoredSpecs('push')).size, ignoredSpecs('push').length)
   const serial = job(suite(), 'load-sensitive')
   // after the parallel shards, even when one failed
-  assert.match(serial, /^ {4}needs: \[linux, other-os\]$/m)
+  assert.match(serial, /^ {4}needs: \[linux, macos-shards, windows-shards\]$/m)
   assert.match(serial, /^ {4}if: \$\{\{ !cancelled\(\) && inputs\.level != 'sites' \}\}$/m)
   // full: every system and browser the shards cover, each in its own job
   const [full] = levelMatrix(serial)
@@ -239,20 +274,51 @@ test('the full set leaves out the load-sensitive specs, and a serial job runs ea
 test('the lite suite runs Linux on three browsers, WebKit on macOS and Chromium on Windows, and the load-sensitive specs on Linux only', () => {
   const text = suite()
   assert.match(job(text, 'linux'), /browser: \[chromium, firefox, webkit\]/)
-  const [fullOs, liteOs] = levelMatrix(job(text, 'other-os'))
-  assert.equal(fullOs.length, 6)
-  assert.deepEqual(
-    liteOs.map((t) => `${t.name} ${t.browser}`),
-    ['macos webkit', 'windows chromium'],
-  )
+  for (const [name, lite] of [
+    ['macos', 'webkit'],
+    ['windows', 'chromium'],
+  ]) {
+    const [fullOs, liteOs] = levelMatrix(job(text, `${name}-shards`))
+    assert.deepEqual(
+      fullOs.map((t) => `${t.os} ${t.name} ${t.browser}`),
+      ['chromium', 'firefox', 'webkit'].map((browser) => `${name}-latest ${name} ${browser}`),
+    )
+    assert.deepEqual(liteOs, [{ os: `${name}-latest`, name, browser: lite }])
+  }
   const [, liteSerial] = levelMatrix(job(text, 'load-sensitive'))
   assert.deepEqual(
     liteSerial.map((t) => `${t.name} ${t.browser}`),
     ['linux chromium', 'linux firefox', 'linux webkit'],
   )
   // the condition picks the first list for full only
-  for (const name of ['other-os', 'load-sensitive'])
+  for (const name of ['macos-shards', 'windows-shards', 'load-sensitive'])
     assert.match(job(text, name), /fromJSON\(inputs\.level == 'full' && '\[/, name)
+})
+
+test('the suite never asks GitHub for more than three macOS runners at once', () => {
+  const text = suite()
+  // the shards three at a time; every other macOS job after them, and after each other
+  assert.match(job(text, 'macos-shards'), /^ {6}max-parallel: 3$/m)
+  assert.match(job(text, 'load-sensitive'), /^ {4}needs: \[.*macos-shards.*\]$/m)
+  assert.match(job(text, 'os-build-macos'), /^ {4}needs: \[macos-shards, load-sensitive\]$/m)
+  const names = [...text.split(/^jobs:$/m)[1].matchAll(/^ {2}([a-z0-9-]+):\s*$/gm)].map((m) => m[1])
+  assert.deepEqual(
+    names.filter((name) => job(text, name).includes('macos-latest')),
+    ['macos-shards', 'load-sensitive', 'os-build-macos'],
+  )
+})
+
+test('Firefox on a Linux runner gets a silent sound output, since it never starts audio without one', () => {
+  const setup = readFileSync(new URL('.github/actions/web-setup/action.yml', repo), 'utf8')
+  const step = setup.split(/^ {4}- name: /m).find((s) => /module-null-sink/.test(s)) ?? ''
+  assert.match(step, /if: runner\.os == 'Linux' && contains\(inputs\.browsers, 'firefox'\)/)
+  assert.match(step, /apt-get install[^\n]* pulseaudio/)
+  // the Playwright step's apt-get update comes first
+  assert.ok(setup.indexOf('playwright install --with-deps') < setup.indexOf(step))
+  // every Linux Firefox run sets up through web-setup with Firefox in its browsers
+  const text = suite()
+  for (const name of ['linux', 'load-sensitive'])
+    assert.match(job(text, name), /browsers: \$\{\{ matrix\.(browser|target\.browser) \}\}/, name)
 })
 
 test('only the full suite runs the UI sweep, the app Lighthouse and the axe-core scan; the sites run in every level, and the sites level runs nothing else', () => {
@@ -362,8 +428,8 @@ test('*.nightly.spec.ts files run in the release suites only, never on push', ()
   assert.ok(ignoredSpecs('push').includes('**/*.nightly.spec.ts'))
   assert.ok(!ignoredSpecs('full').some((glob) => glob.includes('nightly')))
   // Playwright's own matching: every nightly spec matches the push glob, no other spec does
-  const specs = globSync('e2e/web/**/*.spec.ts', { cwd: new URL(repo).pathname })
-  const nightly = globSync('e2e/web/**/*.nightly.spec.ts', { cwd: new URL(repo).pathname })
+  const specs = globSync('e2e/web/**/*.spec.ts', { cwd: fileURLToPath(repo) })
+  const nightly = globSync('e2e/web/**/*.nightly.spec.ts', { cwd: fileURLToPath(repo) })
   assert.ok(nightly.length > 0)
   for (const spec of specs)
     assert.equal(
@@ -376,6 +442,50 @@ test('*.nightly.spec.ts files run in the release suites only, never on push', ()
 test('the push tier checks the feature coverage map', () => {
   const checks = job(workflow('ci.yml'), 'checks')
   assert.match(checks, /^\s+run: bun run check:coverage-map$/m)
+})
+
+test('the changed-file checks compare a push with the last green push, never with the previous one', () => {
+  const ci = workflow('ci.yml')
+  assert.doesNotMatch(ci, /github\.event\.before/)
+  for (const name of ['checks', 'test']) {
+    assert.match(job(ci, name), /BASE=\$\(tools\/ci\/last-green-push\.sh\)/, name)
+    assert.match(job(ci, name), /^ {6}actions: read$/m, name)
+  }
+  const script = readFileSync(new URL('tools/ci/last-green-push.sh', repo), 'utf8')
+  assert.match(script, /ci\.yml\/runs\?event=push&branch=main&status=success/)
+})
+
+test('with no green push before this commit the changed-file checks warn and compare with HEAD^1', (t) => {
+  const bin = mkdtempSync(join(tmpdir(), 'last-green-'))
+  t.after(() => rmSync(bin, { recursive: true, force: true }))
+  // GitHub's answers: the newest green push, then its merge base with HEAD
+  writeFileSync(
+    join(bin, 'gh'),
+    '#!/bin/sh\ncase "$2" in\n*/runs*) echo "$GREEN" ;;\n*) echo "$MERGE_BASE"; [ -z "$FAILS" ] ;;\nesac\n',
+    { mode: 0o755 },
+  )
+  const rev = (name) =>
+    spawnSync('git', ['rev-parse', name], { cwd: repo, encoding: 'utf8' }).stdout.trim()
+  const [head, parent, green] = [rev('HEAD'), rev('HEAD^1'), 'a'.repeat(40)]
+  const run = (env) =>
+    spawnSync('bash', ['tools/ci/last-green-push.sh'], {
+      cwd: repo,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, GITHUB_REPOSITORY: 'o/r', ...env },
+    })
+  const found = run({ GREEN: green, MERGE_BASE: green })
+  assert.deepEqual([found.stdout, found.stderr], [`${green}\n`, ''])
+  for (const env of [
+    { GREEN: '' },
+    { GREEN: green, MERGE_BASE: 'gh: Not Found (HTTP 404)', FAILS: '1' },
+    { GREEN: green, MERGE_BASE: head },
+  ]) {
+    const { stdout, stderr } = run(env)
+    assert.equal(stdout, `${parent}\n`)
+    assert.match(stderr, /^::warning::/)
+  }
+  // any other API error fails the step
+  assert.equal(run({ GREEN: green, MERGE_BASE: 'gh: HTTP 502', FAILS: '1' }).status, 1)
 })
 
 test('the picture-site mode serves every picture site up to the one new pictures go to', () => {
@@ -393,27 +503,136 @@ test('the picture-site mode serves every picture site up to the one new pictures
     )
 })
 
+test('the font-site mode serves every font site up to the one new families go to', () => {
+  const mode = suite().split('- mode: font-site')[1]?.split('\n    steps:')[0] ?? ''
+  const sites = NEW_FONT_SITE + 1
+  const urls = /GLADOFFICE_FONTS_URL=(\S+)/.exec(mode)?.[1].split(',') ?? []
+  assert.equal(urls.length, sites)
+  for (let n = 0; n < sites; n++) {
+    const port = new URL(urls[n]).port
+    assert.match(mode, new RegExp(`serve-static\\.mjs dist-font${n || ''} ${port}\\b`), `font${n}`)
+    assert.match(mode, new RegExp(`waits: [^\\n]*${urls[n].replaceAll('.', '\\.')}`), `font${n}`)
+  }
+})
+
+const action = (name) => readFileSync(new URL(`.github/actions/${name}/action.yml`, repo), 'utf8')
+
+test('the unit tests and the Linux shards have the programs their tests skip without, and a missing one fails the job', () => {
+  for (const [text, run] of [
+    [job(workflow('ci.yml'), 'test'), 'tools/ci/test-shard.mjs'],
+    [job(suite(), 'linux'), 'playwright test'],
+  ]) {
+    const at = text.indexOf('uses: ./.github/actions/test-tools\n')
+    assert.ok(at > 0 && at < text.indexOf(run), run)
+  }
+  const tools = action('test-tools')
+  assert.match(tools, /apt-get install [^\n]*libxml2-utils poppler-utils ffmpeg$/m)
+  assert.match(
+    tools,
+    /set -euo pipefail[\s\S]*for tool in xmllint pdftotext pdftoppm ffmpeg ffprobe; do command -v "\$tool"; done/,
+  )
+})
+
+/** the paths the upload of `artifact` in a workflow or an action lists */
+const uploadPaths = (text, artifact) =>
+  (text.split(new RegExp(`name: ${artifact}\n +path: \\|`))[1] ?? '')
+    .split('include-hidden-files')[0]
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+
+test("the full build carries every file the shards' specs read from disk: the push build's, and the template pictures the picture specs open", () => {
+  assert.match(job(suite(), 'build'), /uses: \.\/\.github\/actions\/web-build$/m)
+  const full = uploadPaths(action('web-build'), 'web-dist-full')
+  const push = uploadPaths(workflow('web.yml'), 'web-dist')
+  assert.ok(push.length > 0)
+  for (const path of push) assert.ok(full.includes(path), path)
+  // the shards fetch no packs: the files the NEEDS_PICTURES specs read beside the build, not
+  // the 7 GB pack (the build's own copy is in dist/)
+  for (const spec of NEEDS_PICTURES) {
+    const text = readFileSync(new URL(`e2e/web/${spec}`, repo), 'utf8')
+    for (const [path] of text.matchAll(/packages\/templates\/assets\/img\/[\w./-]+/g))
+      assert.ok(full.includes(path), `${spec}: ${path}`)
+  }
+  // template-site.spec.ts lists the style pictures' thumbnails
+  assert.ok(full.includes('packages/templates/assets/img/thumb'))
+  // video-map.spec.ts skips without the geo pack, which the full build ships
+  assert.ok(full.includes('packages/geo/files'))
+})
+
+test('every job that takes the full build checks that all of it arrived', () => {
+  const text = suite()
+  // the action alone downloads it: again when files are missing, and it fails when they still are
+  assert.doesNotMatch(text, /download-artifact@[^\n]*\n\s+with:\n\s+name: web-dist-full/)
+  for (const name of ['linux', 'macos-shards', 'load-sensitive', 'render-harness', 'visual-diff'])
+    assert.match(job(text, name), /uses: \.\/\.github\/actions\/web-dist$/m, name)
+  const listed = uploadPaths(action('web-build'), 'web-dist-full')
+  for (const path of [LIST, ...FOLDERS]) assert.ok(listed.includes(path), path)
+  const root = mkdtempSync(join(tmpdir(), 'web-dist-'))
+  try {
+    for (const folder of FOLDERS) {
+      mkdirSync(join(root, folder, 'deep'), { recursive: true })
+      writeFileSync(join(root, folder, 'deep', '.file'), '')
+    }
+    // as the workflow runs it, in the checkout's root
+    const script = fileURLToPath(new URL('tools/ci/web-dist-files.mjs', repo))
+    const run = (command) =>
+      spawnSync(process.execPath, [script, command], { cwd: root, encoding: 'utf8' })
+    assert.equal(run('check').status, 1, 'no list')
+    assert.equal(run('write').status, 0)
+    assert.deepEqual(
+      readFileSync(join(root, LIST), 'utf8').split('\n'),
+      FOLDERS.map((folder) => `${folder}/deep/.file`),
+    )
+    assert.equal(run('check').status, 0)
+    rmSync(join(root, 'dist-usercontent'), { recursive: true })
+    const short = run('check')
+    assert.equal(short.status, 1)
+    assert.match(short.stdout, /1 file\(s\)[^\n]*dist-usercontent\/deep\/\.file/)
+  } finally {
+    rmSync(root, { recursive: true })
+  }
+})
+
+test("the sites job keeps the style site's renders between runs, apart from the deploy's", () => {
+  const sites = job(suite(), 'sites')
+  // the renders read the template pictures; the docs build runs the CLI, which needs the WASM
+  assert.match(sites, /build: 'true'\n\s+packs: all\n/)
+  // it starts from its own renders, else the deploy's; it saves under its own prefix, which
+  // the deploy's `styles-renders-` restore never matches, so a suite run never hands a deploy
+  // its renders
+  assert.match(
+    sites,
+    /uses: actions\/cache\/restore@[^\n]*\n\s+with:\n\s+path: apps\/styles-site\/\.cache\n\s+key: suite-styles-renders-\$\{\{ github\.run_id \}\}\n\s+restore-keys: \|\n\s+suite-styles-renders-\n\s+styles-renders-\n/,
+  )
+  assert.doesNotMatch(sites, /key: styles-renders-/)
+  assert.match(
+    workflow('release-web.yml'),
+    /path: apps\/styles-site\/\.cache\n\s+key: styles-renders-\$\{\{ github\.run_id \}\}\n\s+restore-keys: styles-renders-\n/,
+  )
+  // saved even when a later step fails, so the next run renders only what changed
+  assert.match(
+    sites,
+    /if: \$\{\{ !cancelled\(\) \}\}\n\s+uses: actions\/cache\/save@[^\n]*\n\s+with:\n\s+path: apps\/styles-site\/\.cache/,
+  )
+  assert.ok(sites.indexOf('actions/cache/save') > sites.indexOf('build:styles-site'))
+  assert.ok(sites.indexOf('actions/cache/save') < sites.indexOf('Style site round trips'))
+})
+
 test('every shared web build carries the content site and the CLI build inputs, and a server the tests wait for fails the step when it never answers', () => {
   // the preview refuses to start without dist-usercontent/_headers (apps/web/config/usercontent-site.ts)
-  for (const [name, artifact] of [
-    ['web.yml', 'web-dist'],
-    ['release-suite.yml', 'web-dist-full'],
-  ]) {
-    const upload = workflow(name).split(`name: ${artifact}\n          path: |`)[1]
-    assert.ok(upload, `${name} uploads ${artifact}`)
-    const paths = upload.split('include-hidden-files')[0]
-    assert.match(paths, /^\s+dist-usercontent$/m, name)
-    // the specs that run the real CLI build its bundle from these (packages/cli/build.mjs)
-    for (const input of [
+  for (const [name, paths] of [
+    ['web-dist', uploadPaths(workflow('web.yml'), 'web-dist')],
+    ['web-dist-full', uploadPaths(action('web-build'), 'web-dist-full')],
+  ])
+    for (const path of [
+      'dist-usercontent',
+      // the specs that run the real CLI build its bundle from these (packages/cli/build.mjs)
       'packages/fonts/hosted/**/*.json',
       'packages/xlsx-wasm/generated',
       'packages/trace-wasm/generated',
     ])
-      assert.ok(
-        paths.split('\n').some((line) => line.trim() === input),
-        `${name}: ${input}`,
-      )
-  }
+      assert.ok(paths.includes(path), `${name}: ${path}`)
   for (const name of readdirSync(new URL('.github/workflows/', repo))) {
     const text = workflow(name)
     // a bare wait loop goes on to the tests when the server never started

@@ -9,7 +9,7 @@ import { parseChartPartXml } from './chart'
 import { findInkRuns, stripInkRuns } from './ink'
 import { isMetafileMime, isTiffMime, metafileToDataUrl, tiffToDataUrlAsync } from './image-decoders'
 import { displayMathAlign, ommlFragmentsOf, ommlToMathML } from './math'
-import { modeledField, splitXmlChildren } from './generate'
+import { firstElement, modeledField, splitXmlChildren } from './generate'
 import { NOTE_PART_PATH, noteSeparatorPara, parseNotesXml, type NoteCharStyles } from './notes'
 import { scanBody, type BodyElement } from './scan'
 import {
@@ -1131,17 +1131,14 @@ async function buildBlock(
   }
   // display equations (oMathPara / math-only paragraphs) stay protected as a
   // whole; paragraphs mixing math with plain text fall through to
-  // buildTextParagraph, where each m:oMath becomes an atomic inline math run
+  // buildTextParagraph, where each m:oMath becomes an atomic inline math run,
+  // one in an m:oMathPara too: the block model has no place for the text beside it
   // Word: a bare m:oMath next to text (even a space) is inline, not a display block
-  if (
-    detect.includes('<m:oMath') &&
-    (detect.includes('<m:oMathPara') || plainText(detect) === '')
-  ) {
+  const besideMath = detect.includes('<m:oMath') ? plainText(detect) : null
+  if (besideMath === '' || (detect.includes('<m:oMathPara') && besideMath?.trim() === '')) {
     const tokens = mathTokens(detect)
     const omml = ommlFragmentsOf(detect).join('')
-    // 2D MathML only for pure equations; an oMathPara paragraph that also has
-    // plain runs keeps the flat token strip so the surrounding text stays visible
-    const mathml = plainText(detect).trim() === '' ? ommlToMathML(omml) : ''
+    const mathml = ommlToMathML(omml)
     // the LaTeX is read from the OMML on demand, not at open (docs/spec/equations.md, 2);
     // an equation without run sizes is drawn at its paragraph's size, as Word draws it
     const mathStyle = tagAttr(xml, 'w:pStyle', 'w:val')
@@ -3857,9 +3854,9 @@ function foldFieldCodeParagraphs(blocks: Block[], ctx: BuildContext): void {
     const tail = blocks[end]
     const body = blocks
       .slice(i, end + 1)
-      .map((b) => paraInner(b)!.replace(/^<w:pPr>[\s\S]*?<\/w:pPr>/, ''))
+      .map((b) => paraInner(b)!.replace(rawPPrOf(b.originalXml!) ?? '', ''))
       .join('')
-    const pPr = /^<w:pPr>[\s\S]*?<\/w:pPr>/.exec(paraInner(tail)!)?.[0] ?? ''
+    const pPr = rawPPrOf(tail.originalXml!) ?? ''
     const joined = `<w:p>${pPr}${body}</w:p>`
     const fieldDisplay = fieldDisplayOf(joined, ctx.styles)
     if (fieldDisplay?.kind === 'text') {
@@ -4095,7 +4092,7 @@ function extractRuns(
           const xe = XE_INSTR_RE.exec(fieldInstr)
           const ref = REF_INSTR_RE.exec(fieldInstr)
           const hyper = convertibleHyperlink(fieldInstr)
-          if (xe) pushRun({ text: '', xeTerm: xe[1] ?? xe[2] }, rev)
+          if (xe) pushRun({ text: '', xeTerm: xe[1] ?? xe[2], ...(link ? { link } : {}) }, rev)
           else if (ref) {
             const name = ref[1] ?? ref[2]
             pushRun(
@@ -4251,7 +4248,11 @@ function extractRuns(
       const base = rubyPartText(rubyNode, 'w:rubyBase')
       const rt = rubyPartText(rubyNode, 'w:rt')
       // no fragment (textbox paths): degrade to the base characters
-      if (base) pushRun(xml ? { text: base, ruby: { rt, xml } } : { text: base }, rev)
+      if (base)
+        pushRun(
+          { text: base, ...(xml ? { ruby: { rt, xml } } : {}), ...(link ? { link } : {}) },
+          rev,
+        )
       return
     }
     const noteRefNode =
@@ -4261,7 +4262,7 @@ function extractRuns(
       const id = attrsOf(noteRefNode)['w:id']
       if (id) {
         const num = ctx.noteNumbers.get(`${kind}:${id}`)
-        pushRun({ text: String(num ?? '*'), noteRef: { kind, id } }, rev)
+        pushRun({ text: String(num ?? '*'), noteRef: { kind, id }, ...(link ? { link } : {}) }, rev)
         return
       }
     }
@@ -4434,7 +4435,11 @@ function extractRuns(
         // atomic inline formula; the raw fragment saves verbatim on regeneration
         // (callers without the paragraph's source text get the parsed fragment)
         const omml = mathFragments[mathIndex++] ?? serializeXNode(node)
-        if (omml) pushRun({ text: mathTokens(omml).join(''), math: { omml } }, rev)
+        if (omml)
+          pushRun(
+            { text: mathTokens(omml).join(''), math: { omml }, ...(link ? { link } : {}) },
+            rev,
+          )
       } else if (name === 'w:hyperlink') {
         const attrs = attrsOf(node)
         const rId = attrs['r:id']
@@ -6628,9 +6633,7 @@ function hfContentFromXml(
       const resultRun = cached
         ?.match(/<w:r(?:\s[^>]*)?>[\s\S]*?<\/w:r>/g)
         ?.find((run) => run.includes('<w:t'))
-      const rPr =
-        (resultRun && /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(resultRun)?.[0]) ||
-        (/<w:rPr>[\s\S]*?<\/w:rPr>/.exec(span)?.[0] ?? '')
+      const rPr = firstElement(resultRun ?? '', 'w:rPr') || firstElement(span, 'w:rPr')
       // the span starts inside the begin run and ends inside the end run, so
       // the replacement closes/reopens the enclosing w:r to stay balanced
       // (the leftover edge runs end up empty and are dropped later)
@@ -6661,7 +6664,7 @@ function hfContentFromXml(
   cleaned = cleaned.replace(
     /<w:fldSimple[^>]*w:instr\s*=\s*["']([^"']*)["'][^>]*(?:\/>|>([\s\S]*?)<\/w:fldSimple>)/g,
     (whole, instr: string, inner: string | undefined) => {
-      const rPr = inner ? (/<w:rPr>[\s\S]*?<\/w:rPr>/.exec(inner)?.[0] ?? '') : ''
+      const rPr = firstElement(inner ?? '', 'w:rPr')
       if (/\bNUMPAGES\b/.test(instr)) return `<w:r>${rPr}<w:t>${TOTAL_PAGES_MARK}</w:t></w:r>`
       if (/\bPAGE\b/.test(instr)) {
         hasPageNumber = true

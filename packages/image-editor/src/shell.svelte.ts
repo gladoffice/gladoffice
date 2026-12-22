@@ -200,6 +200,7 @@ export async function mountEditor(
       ctx.hold('export-frames')
       ctx.notice(ctx.t('exportingFrames'))
     }
+    let failure = ''
     try {
       await nextPaint()
       const { framesZip } = await import('./formats/frames')
@@ -214,10 +215,13 @@ export async function mountEditor(
         mimeType: 'application/zip',
         lastModified: Date.now(),
       })
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error)
+      failure = ctx?.t('batchFailed', { error: reason }) ?? ''
     } finally {
       if (ctx) {
         ctx.release('export-frames')
-        ctx.notice('')
+        ctx.notice(failure)
       }
     }
   }

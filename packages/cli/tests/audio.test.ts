@@ -382,7 +382,7 @@ describe('audio command', () => {
     // MPEG-1 layer III bitrates by header index
     const KBPS = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
     const kbpsOf = (bytes: Uint8Array) => {
-      // the first frame is the Info tag: its length from its own header, then the audio's
+      // the first frame is the Xing tag: its length from its own header, then the audio's
       const tag =
         Math.floor((144 * KBPS[bytes[2]! >> 4]! * 1000) / RATE_OF(bytes)) + ((bytes[2]! >> 1) & 1)
       return KBPS[bytes[tag + 2]! >> 4]

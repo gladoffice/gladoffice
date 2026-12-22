@@ -15,7 +15,7 @@ Selepas mengklon, dan sekali lagi selepas setiap pull, jalankan kedua-dua arahan
     bun install            # dependencies
     bun run assets:fetch   # template pictures and hosted fonts
 
-Git tidak menyimpan imej templat dan fon yang dihoskan (packs.json mengikatnya pada pek dalam keluaran `assets-*` repositori), jadi `bun install` sahaja menyebabkannya tiada dan binaan berhenti dengan ralat. Pengambilan pertama memuat turun kira-kira 8.5 GB; klon dan worktree lain pada mesin yang sama menggunakan semula pek yang telah dimuat turun. Selepas itu, `bun run dev` memulakan pelayan pembangunan.
+Git tidak menyimpan imej templat dan fon yang dihoskan (packs.json mengikatnya pada pek dalam keluaran `assets-*` daripada repositori [gladoffice/assets](https://github.com/gladoffice/assets)), jadi `bun install` sahaja menyebabkannya tiada dan binaan berhenti dengan ralat. Pengambilan pertama memuat turun kira-kira 8.5 GB; klon dan worktree lain pada mesin yang sama menggunakan semula pek yang telah dimuat turun. Selepas itu, `bun run dev` memulakan pelayan pembangunan.
 
 ## Membina pada Ubuntu
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { on } from 'svelte/events'
+import { isComposing } from './composing'
 import { wrapTab } from './dialog-tab'
 
 /** the controls a modal may hand the first focus to, in document order */
@@ -71,7 +72,7 @@ export function modal(card: HTMLDialogElement, options: ModalOptions | (() => vo
     if (event.key === 'Escape' || event.key === 'Tab') event.stopPropagation()
     // Escape closes here, not only through cancel: in a search field with text Chromium
     // clears the field and fires no cancel; preventDefault keeps the browser's own cancel
-    if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented) {
+    if (event.key === 'Escape' && !isComposing(event) && !event.defaultPrevented) {
       event.preventDefault()
       close()
     }

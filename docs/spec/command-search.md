@@ -55,7 +55,7 @@ Owner decision 2026-11-20 with the coordinator's constraint on macOS:
   takes the focus at once, so nothing typed is lost: until it has the focus (on a first open
   its code and strings load first), the letters typed after the key or the button press, and
   Backspace, are held back from the document and become the field's first text (review of
-  2026-12-17); the results list is below it and fills
+  2026-12-17; the key itself, held down until it repeats, types nothing); the results list is below it and fills
   when the editor's commands are read (an editor may draw a ribbon tab off screen to read it);
   until then the popover is `aria-busy`.
 - Esc closes it and gives the button the focus back; a press outside closes it (the shared

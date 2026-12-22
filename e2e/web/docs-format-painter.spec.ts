@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { caretKey } from './helpers/keyboard'
 
 async function openPainter(page: Page) {
   await fallbackFileApis(page)
@@ -81,8 +82,8 @@ test('Docs Format Painter uses a keyboard selection and cancels an armed brush w
 }) => {
   const { content, paragraphs, brush, undo } = await openPainter(page)
   await brush.click()
-  await page.keyboard.press('ControlOrMeta+End')
-  await page.keyboard.press('Shift+Home')
+  await page.keyboard.press(caretKey('ControlOrMeta+End'))
+  await page.keyboard.press(caretKey('Shift+Home'))
   await expect(paragraphs.nth(2).locator('strong')).toHaveText('Another')
   await expect(brush).toHaveAttribute('aria-pressed', 'false')
   await undo.click()

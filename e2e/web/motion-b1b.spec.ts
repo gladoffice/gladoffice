@@ -98,6 +98,48 @@ const look = (page: Page, id: string) =>
     }
   }, id)
 
+/**
+ * Every Web Animation the page starts waits, paused, for `holdSite`. The exported site plays
+ * its own effects; a busy runner (macOS WebKit) spent 1.35 s in a 500 ms wait and saw the
+ * spotlight end, and Linux WebKit drew no frame for 600 ms of a 780 ms text effect.
+ */
+const holdAnimations = (page: Page) =>
+  page.addInitScript(() => {
+    const held: Animation[] = ((window as unknown as { held: Animation[] }).held = [])
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (this: Element, ...args) {
+      const a = animate.apply(this, args)
+      a.pause()
+      held.push(a)
+      return a
+    }
+  })
+
+/** One element's held effect shown at `t` ms once it has started; `play` lets it run on. */
+const holdSite = async (page: Page, id: string, t: number) => {
+  // `t` null plays them on
+  const each = (t: number | null) =>
+    page.evaluate(
+      ([id, t]) => {
+        const el = [...document.querySelectorAll<HTMLElement>('[data-el-id]')].find(
+          (n) => n.getAttribute('data-el-id') === id,
+        )!
+        const all = (window as unknown as { held: Animation[] }).held.filter((a) => {
+          const target = (a.effect as KeyframeEffect | null)?.target
+          return !!target && el.contains(target)
+        })
+        for (const a of all) {
+          if (t === null) a.play()
+          else a.currentTime = t
+        }
+        return all.length
+      },
+      [id, t] as const,
+    )
+  await expect.poll(() => each(t)).toBeGreaterThan(0)
+  return { play: () => each(null) }
+}
+
 test('effects play in a deck and in an exported site', async ({ page, context }, testInfo) => {
   test.setTimeout(180_000)
   const doc = createDocument({ name: 'Batch one', width: 1280, height: 720 })
@@ -235,17 +277,22 @@ test('effects play in a deck and in an exported site', async ({ page, context },
   const siteUrl = await exportHtml(page, testInfo, site)
   const web = await context.newPage()
   await web.setViewportSize({ width: 1440, height: 900 })
+  await holdAnimations(web)
   await web.goto(siteUrl)
-  await web.waitForTimeout(500)
+  const spotlight = await holdSite(web, spot.id, 500)
   expect((await look(web, spot.id)).mask).toMatch(/radial-gradient/)
-  await web.waitForTimeout(1500)
-  expect((await look(web, spot.id)).mask).toBe('none')
+  await spotlight.play()
+  await expect.poll(async () => (await look(web, spot.id)).mask).toBe('none')
   await web.evaluate(() => window.scrollTo(0, 2000))
-  await web.waitForTimeout(250)
+  const focus = await holdSite(web, blur.id, 250)
   expect((await look(web, blur.id)).blocks).toBe(4)
-  await web.waitForTimeout(1200)
-  const done = await look(web, blur.id)
-  expect([done.text, done.blocks]).toEqual(['Words come into focus', 0])
+  await focus.play()
+  await expect
+    .poll(async () => {
+      const done = await look(web, blur.id)
+      return [done.text, done.blocks]
+    })
+    .toEqual(['Words come into focus', 0])
 })
 
 test('text segments play in present mode and leave the text as it was', async ({ page }) => {

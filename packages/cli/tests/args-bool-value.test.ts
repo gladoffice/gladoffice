@@ -46,6 +46,18 @@ describe('a boolean flag given a value on the command line', () => {
   })
 })
 
+describe('a single-dash argument on the command line', () => {
+  it('is an unknown option, answered before the command writes anything', async () => {
+    const { run } = await import('./helpers')
+    const r = await run(['sheet', 'apply', 'a.xlsx', '--ops', 'ops.json', '-f', 'b.xlsx', '--json'])
+    expect(r.code).toBe(1)
+    expect(r.json()).toMatchObject({ code: 'unknown_option', message: 'unknown option -f' })
+    // -o where the command has no --out
+    const out = await run(['info', 'a.xlsx', '-o', 'b.xlsx', '--json'])
+    expect(out.json()).toMatchObject({ code: 'unknown_option' })
+  })
+})
+
 describe('boolean flags are per command', () => {
   it('a flag that is boolean in one command takes a value in another (music harmonize --track)', async () => {
     const { defaultRegistry, parseCliArgs } = await import('../src/cli')

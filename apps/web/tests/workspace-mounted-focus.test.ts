@@ -58,6 +58,21 @@ it('a frame that says mounted with the focus is not handed it again', async () =
   expect(sent).not.toContainEqual({ type: 'focus' })
 })
 
+it('a focus in an open shell dialog is not handed to the editor', async () => {
+  const tab = workspace.createTab('docs')
+  const posted: unknown[] = []
+  tab.channel = { postMessage: (message: unknown) => void posted.push(message) } as MessagePort
+  const dialog = document.body.appendChild(document.createElement('dialog'))
+  dialog.open = true
+  const ok = dialog.appendChild(document.createElement('button'))
+  ok.focus()
+  tab.send({ type: 'focus' })
+  expect(posted).toEqual([])
+  dialog.open = false
+  tab.send({ type: 'focus' })
+  expect(posted).toEqual([{ type: 'focus' }])
+})
+
 it('a frame that says mounted without the focus is handed it', async () => {
   const sent = await mountedFrame(() => (document.activeElement as HTMLElement | null)?.blur())
   expect(sent).toContainEqual({ type: 'focus' })

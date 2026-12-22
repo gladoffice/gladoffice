@@ -388,7 +388,9 @@ the one the page parse gave. The limits (`MARKUP_LIMITS`):
 
 Docs shows a refused file on the tab's failure panel ("This file is too large to open
 here…", "This file is too complex to open…"), with Report on GitHub; Code & Text shows
-the same in place of the preview; a paste that hits a limit pastes the text as it is.
+the same in place of the preview, where an edit stops the lex of the text before it, so the
+next one's time limit is not spent waiting behind it (`an aborted lex is stopped, and its time
+is not taken from the next one`); a paste that hits a limit pastes the text as it is.
 Without Worker support (tests, old engines) the same parse runs inline, after the same
 size and nesting checks. Acceptance: `a Markdown file over the size limit is refused
 before parsing`, `a deeply nested list is refused before parsing`, `a parse that runs
@@ -1278,6 +1280,18 @@ preview worker, within its gzip budget`.
     `a bracketed or destructured read of a global is counted, a local binding is not`,
     `the allowlist holds a count that may only shrink`,
     `the allowlist may not grow against the base branch`.
+- **Replacement text.** `.replace(from, to)` with a string `to` expands `$&`, `$'`, `$1` and
+  `$$` in it, so a user's `US$'000` or a sheet named `a$&b` breaks the part it is written to.
+  Text that is not a literal goes in as a function: `.replace(from, () => to)`.
+  `bun run check:replacements` (`tools/check-replacements.mjs`, in CI and `test:affected`)
+  refuses any other in the file engines, the core packages that write Office files and the PDF
+  editor's sources. A string that cannot hold a `$` (a number, an id we make) may stay with a
+  comment `replacement-ok: <reason>` on the call's line or the one before. Uses older than the
+  check are counted per file in `tools/replacements-allowlist.json`; a count may only fall.
+  Acceptance, `tools/tests/check-replacements.test.mjs`:
+  `a replacement that is a variable or a filled template is refused`,
+  `a function, a plain literal or an allow comment with a reason is fine`,
+  `the counts of older uses may only fall`.
 - **Delete promptly.** `bun run check:dead-code` (knip, configured in `knip.ts`) runs
   in CI and fails on unused files, exports, types and dependencies. The engine packages
   are analysed for their imports but never reported. knip reads no workspace tsconfig
@@ -1550,7 +1564,9 @@ parsing, hashing, zipping or base64 of its own:
     more is taken in a worker. The page copies the bytes there in 1 MiB slices, moved, not
     cloned, and yields once 8 ms have passed, so no copy is one long task. A smaller input, a
     page with no Worker, and a call made inside a worker (Sheets' engine) hash on their own
-    thread; the digest is the same. The shell loads it on first use (the image editor's
+    thread; the digest is the same. When the worker fails, the page hashes its own bytes, so a
+    save never fails for it (`contentDigest hashes a large file here when the worker cannot
+load`). The shell loads it on first use (the image editor's
     first open had no room for it), and it is a small chunk of its own in Docs' and Sheets'
     first opens; its worker part loads on use, with the timed worker;
   - byte compares (`sameBytes`, `@gladoffice/platform/same-bytes`: a recovery copy against
@@ -1578,7 +1594,10 @@ errors. A worker's error comes back with its name and message, so the user sees 
 message as before ("Not a valid .glad design file: …", the import's and the save's own
 failures); cancelling an import terminates its worker. The document an open builds is a
 new object, as before, so undo history starts the same way. Where there is no Worker (the
-CLI, Node tests, a worker that fails to load) the same function runs inline. A `.glad`
+CLI, Node tests, a worker that fails to load) the same function runs inline; a call whose
+buffers were moved to a worker that did not load is refused instead, and its caller, who has
+the input, runs it (`a call whose buffers went with a worker that never loaded is refused,
+not run inline`, `packages/platform/tests/timed-worker.test.ts`). A `.glad`
 read under 2 MiB runs on the page: the worker's start would cost more than the read. A
 `.pptx` of any size goes to the worker (a 65 KB deck in a built preview: wall time about
 even, main-thread time 1.7–2.0 s inline, 1.0 s with the worker). The editor starts the
@@ -1660,7 +1679,9 @@ Native browser features over hand-written ones, from the Modern Web Guidance sca
   within its own document, so in an editor's frame (Docs, Sheets; Slides and Design run
   in one too, so the artboard's `Modal.svelte` and its choice dialog also do this) Tab at
   the first or last control wraps by hand (`wrapTab`, `@gladoffice/ui/dialog-tab`)
-  instead of leaving the frame. Without user activation Chromium closes a dialog on Escape with no
+  instead of leaving the frame. Safari with its default settings tabs only between text
+  fields, so Tab from the last one leaves the frame before the buttons: a focus that leaves
+  the dialog during a Tab comes back to its other end. Without user activation Chromium closes a dialog on Escape with no
   `cancel` event, so the shells also hear its `close` event. Moving an open modal dialog
   in the page takes it out of the top layer, so Docs' Paste Special, which is moved out of
   the ribbon after it opens, is made modal again where it lands. A list or palette open
@@ -1679,7 +1700,9 @@ closes the dialog`, `closing returns focus to the opener
 even when close() moves it back to the element focused before`
   (`apps/docs/tests/modal-dialog.test.ts`),
   `Tab wraps at the edges of a modal dialog in an editor frame instead of leaving the
-frame` (`packages/ui/tests/dialog-tab.test.ts`), `an artboard modal keeps Tab inside the
+frame`, `Tab that leaves a dialog from a text field before its buttons comes back to its
+other end` (`packages/ui/tests/dialog-tab.test.ts`; on macOS WebKit `Docs phone list and
+formatting dialogs keep every field and action reachable`), `an artboard modal keeps Tab inside the
 editor frame` (`e2e/web/artboard-modal-frame.spec.ts`), `Sheets dialogs are native modal dialogs:
 Escape (cancel) closes and focus returns to the opener`, `Escape in a search field that has
 text closes the dialog`, `a click on the Sheets backdrop cancels; one on the card or its padding does
@@ -1724,11 +1747,21 @@ position` (`packages/ui/tests/dropdown-css.test.ts`).
   `music popovers are auto popovers that close through their toggle event`
   (`apps/music/tests/ui2.test.ts`).
 - **Enter during IME composition** belongs to the input method: a key with `isComposing`
-  or `keyCode` 229 (Safari, older Chromium) never commits, submits or cancels. Sheets'
+  or `keyCode` 229 (Safari, older Chromium; `isComposing` in `@gladoffice/ui/composing`) never
+  commits, submits or cancels: a rename field, a find bar, a comment box, a dialog's text field
+  and a popover's Escape all ask that helper, and `bun run check:composing`
+  (`tools/check-composing.mjs`, in CI) refuses `event.isComposing` or key code 229 anywhere else
+  in `apps/` and `packages/`. Number and password fields need no guard. Sheets'
   shape text (`shapeTextKeyAction`, `apps/sheets/src/renderer/workbook-visuals/install.tsx`) follows
   it. Acceptance: `Enter during IME composition picks the candidate and does not commit the
 shape text` (`apps/sheets/tests/shape-text-ime.test.ts`), `Enter while composing in a
-sheet's text box keeps editing; a plain Enter commits` (`e2e/web/sheets-shape-text-ime.spec.ts`).
+sheet's text box keeps editing; a plain Enter commits` (`e2e/web/sheets-shape-text-ime.spec.ts`),
+  `a key of an input method is one that composes, or Safari’s commit key with code 229`
+  (`packages/ui/tests/composing.test.ts`), `keys of an input method neither finish nor cancel a
+tab rename; Enter does` (`apps/web/tests/components/tab-keys.test.ts`), `Sheets Ask AI keeps the
+instruction while an input method commits it, and sends it on Enter`
+  (`apps/sheets/tests/ai-mark-failure.test.ts`), `a read of the event's own composition state is
+refused` (`tools/tests/check-composing.test.mjs`).
 - **Form errors** are announced and named: a field is `aria-invalid` only while its error
   is visible (an empty field that is merely incomplete shows none), and then
   `aria-describedby` points at the error text (`role="alert"`), as in the PDF editor's
@@ -1900,7 +1933,7 @@ is one, its stack (at most 4,000 characters). It never holds document content, f
 bytes, file names or AI keys, and the button makes no request of its own: the user sees
 the text on GitHub, edits it and decides whether to submit it.
 
-- **The issue page.** `issueUrl` in `@gladoffice/platform/error-report` builds the
+- **The issue page.** `issueUrl` in `packages/platform/src/report-page.ts` builds the
   address from the same report as `formatErrorReport`. Title: `[<editor>] <first line of
 the message>`, at most 80 characters. Body (English Markdown, not a UI string): a "What
   I did" section with a placeholder line for the user to replace, the error, the stack,
@@ -1911,18 +1944,45 @@ the message>`, at most 80 characters. Body (English Markdown, not a UI string): 
   `encodeURIComponent`, so GitHub and the browsers take it: the stack is cut first, then
   the last uncaught error's stack, then the message (and the last uncaught error's
   message); a cut ends in "…" and never splits a character.
-- **No file names.** The report (copied text, title and body) replaces the names of the
-  files the shell or frame knows (the open tabs' names, the frame's file, its sources and
-  renames, with and without the extension) with `<file>`, any word or quoted name ending
-  in a document, picture or media extension with `<file>`, `blob:` and `data:` URLs with
-  `blob:<url>` and `data:<…>`, `file:` URLs with `file:<path>`, and home-folder or drive
-  paths (`/home/…`, `/Users/…`, `C:\…`) with `<path>`. The known names are registered with
-  `setReportFileNames` (the shell: its tabs' names; an editor frame: its own).
+- **No file names and no document text.** The report (copied text, title and body) clears
+  each message and stack (`packages/platform/src/report-text.ts`), rather too much than too
+  little:
+  - the names of the files the shell or frame knows (the open tabs' names, the frame's file,
+    its sources and renames, with and without the extension) become `<file>`; they are
+    registered with `setReportFileNames` (the shell: its tabs' names; an editor frame: its
+    own);
+  - a name ending in the extension of any format GladOffice knows (`CATEGORY_FORMATS`; every
+    extension the app opens) becomes `<file>` with the words before it back to a colon or a
+    quote, as they may be its own (`a file name with spaces is left out whole`, `every kind
+of file the app opens is a file name in a report`);
+  - a path (`/…`, `~/…`, `C:\…`, `\\server\…`) becomes `<path>` and a `file:` URL
+    `file:<path>`, up to the last file name on the line, else to its end; `blob:` and `data:`
+    URLs become `blob:<url>` and `data:<…>`, any other address outside gladoffice.com
+    `<url>` (`a path or an address outside the app is left out`);
+  - quoted text, a markup tag and a cell's sheet name become `<text>` and `<tag>`, except the
+    words a browser quotes of the program (`reading 'x'`, `Failed to execute 'x' on 'Y'`); a
+    JSON, XML, URL or number parser's quote of its source goes whole, and a message keeps
+    its first line only, as parsers show their source in the next ones (`document text is
+left out`, with the messages Chromium, Firefox and WebKit gave; `what names only the
+program stays`);
+  - a stack keeps the message it starts with, cleared the same way, and the lines that name
+    code and where it is (`a stack keeps the lines that name code and clears the message
+before them`).
+
+  Tests: `packages/platform/tests/report-text.test.ts`. No pattern can tell a bare word of the
+  document, or a bare folder name without an extension, from the message around it: a message
+  of our own puts such a piece in quotes.
+
 - **Who opens the tab.** The page whose button was clicked opens it with `window.open`
   (`noopener,noreferrer`) before anything awaits, so popup blockers let it through: the
   shell for its panels and notices and for Code & Text and Music, the editor frame
   (`apps/web/src/editor-runtime.ts`, same origin, not sandboxed) for its own toasts, and
-  the PDF editor's error dialog for itself. Then the copy runs.
+  the PDF editor's error dialog for itself. Then the copy runs. The report's text is in no
+  first open: the shell and each editor frame fetch it right after their first paint
+  (`loadReportPage`), so the click finds it loaded, offline and after a new deploy too. If
+  that fetch failed, the click tries again, and without it opens the issue list and copies
+  nothing (`without the text of the report, the click opens the issue list and copies
+nothing`, `packages/platform/tests/error-report.test.ts`).
 - **Where.** The tab's failure panel ("Could not open …", shell.md › Opening) shows the
   button and the two addresses under Try again; an error notice (role `alert`) has the
   button beside Dismiss; a part of the shell that fails to render (Home) is
@@ -1972,8 +2032,8 @@ panel's links use the accent colour in both themes` (`e2e/web/shell-basics.spec.
 links to the prefilled issue page in a new tab`
   (`apps/web/tests/components/error-report-ui.test.ts`). When the clipboard
   refuses, it says so and still names both addresses.
-- The builders are `formatErrorReport` and `issueUrl` in `@gladoffice/platform` (shared by
-  the shell and the editors); the shell's wrapper is `apps/web/src/lib/bug-report.ts`.
+- The builders are `formatErrorReport` and `issueUrl`, which the shell and the editors reach
+  through `openErrorReport` in `@gladoffice/platform/error-report`; the shell's wrapper is `apps/web/src/lib/bug-report.ts`.
 - Acceptance (unit): `an error report names version, browser, editor and error, and no
 document content` (`packages/platform/tests/error-report.test.ts`), `a long stack is
 cut`, `an error report reads a thrown string or object`, `copying an error report falls

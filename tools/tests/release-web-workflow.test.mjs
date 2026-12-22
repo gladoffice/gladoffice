@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -91,7 +92,7 @@ test("the web release builds with the runbook's addresses behind the gate and ke
     'git status --porcelain --untracked-files=normal',
     'name: gladoffice-cli',
     'path: ${{ runner.temp }}/gladoffice-cli.tgz',
-    'GLADOFFICE_CONVERT_DIR=',
+    'uses: ./.github/actions/office-converter',
     'bun run build:site',
     'node tools/check-deploy.mjs',
     'node tools/release-manifest.mjs --out gladoffice-web-manifest.txt',
@@ -111,8 +112,12 @@ test("the web release builds with the runbook's addresses behind the gate and ke
   )
 })
 
-test("the web release carries the desktop release's pinned office converter, checked against its hash", () => {
-  const step = stepOf(build, 'Office converter package')
+test("the web release, the desktop release and the suites' build carry one pinned office converter, checked against its hash", () => {
+  const step = read('.github/actions/office-converter/action.yml')
+  const uses = 'uses: ./.github/actions/office-converter\n'
+  const suite = read('.github/actions/web-build/action.yml')
+  assert.ok(suite.includes(uses) && suite.indexOf(uses) < suite.indexOf('bun run build:web'))
+  assert.ok(read('.github/workflows/desktop-release.yml').includes(uses))
   assert.match(step, /apps\/desktop\/converter\.json/)
   assert.match(step, /repo=\$\(node -p "require\('\.\/packs\.json'\)\.repo"\)/)
   assert.match(step, /gh release download "\$tag" --repo "\$repo" --pattern "\$asset"/)
@@ -223,6 +228,9 @@ test('the npm job publishes the attested CLI package after the deploy, with an O
 })
 
 test('the npm publish runs once per version under its channel, and latest moves only forward by semver', (t) => {
+  // the step runs on ubuntu-latest only; under Git Bash on Windows GNU tar reads `D:\…` as a
+  // remote host and the stub npm's PATH entry is not a POSIX list
+  if (process.platform === 'win32') return t.skip('the publish step runs on Linux only')
   if (spawnSync('bash', ['-c', 'tar --version && sed --version'], { stdio: 'ignore' }).status !== 0)
     return t.skip('no bash, GNU tar and sed here')
   const step = stepOf(npm, 'Publish to npm')
@@ -539,7 +547,7 @@ test('the deploy job verifies the attestation and every file before it uploads a
   assert.match(checkout, /persist-credentials: false/)
   assert.match(
     checkout,
-    /sparse-checkout: \|\s+\/package\.json\s+\/tools\/release-manifest\.mjs\s+\/tools\/deploy\/package\.json\s+\/tools\/deploy\/bun\.lock\s+\/wrangler\.toml\s+\/wrangler\.styles\.toml\s+\/wrangler\.help\.toml\s+\/wrangler\.docs\.toml\s+sparse-checkout-cone-mode: false/,
+    /sparse-checkout: \|\s+\/package\.json\s+\/tools\/release-manifest\.mjs\s+\/tools\/smoke-deploy\.mjs\s+\/packages\/templates\/scripts\/shards\.mjs\s+\/tools\/deploy\/package\.json\s+\/tools\/deploy\/bun\.lock\s+\/wrangler\.toml\s+\/wrangler\.styles\.toml\s+\/wrangler\.help\.toml\s+\/wrangler\.docs\.toml\s+sparse-checkout-cone-mode: false/,
   )
   // no cache, no build, and one install: wrangler from its own lockfile, without package
   // scripts, in a step that has no token
@@ -563,6 +571,7 @@ test('the deploy job verifies the attestation and every file before it uploads a
     'pages deploy',
     '$wrangler deploy',
     'node tools/release-manifest.mjs --check https://',
+    'node tools/smoke-deploy.mjs --only content-site-headers',
   ]
   order.forEach((text, i) => {
     assert.ok(deploy.includes(text), text)
@@ -706,8 +715,26 @@ test('the live sites are checked after the deploy against the manifest, and a mi
   assert.match(step, /for attempt in 1 2 3/)
   assert.match(step, /sleep 30/)
   assert.match(step, /::error::[^\n]*\n\s+exit 1/)
-  // it is the last step: nothing runs after a mismatch
+})
+
+test('the live content pages are checked last, and a page the app cannot frame fails the job', (t) => {
+  const step = stepOf(deploy, 'The app can frame the live content pages')
+  assert.match(step, /for attempt in 1 2 3/)
+  assert.match(step, /::error::[^\n]*\n\s+exit 1/)
+  // no `if:` or `continue-on-error`: it runs only after a match, and its failure is the job's
+  assert.doesNotMatch(step, /\bif: |continue-on-error/)
   assert.ok(deploy.trimEnd().endsWith(step.trimEnd()))
+  // the script starts with only the files this job checks out
+  const listed = /sparse-checkout: \|\n([\s\S]*?)\n\s+sparse-checkout-cone-mode/.exec(deploy)[1]
+  const root = mkdtempSync(join(tmpdir(), 'release-smoke-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  for (const file of listed.split('\n').map((line) => line.trim().slice(1)))
+    cpSync(join(ROOT, file), join(root, file))
+  const run = spawnSync(process.execPath, ['tools/smoke-deploy.mjs', '--help'], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+  assert.equal(run.status, 0, run.stderr)
 })
 
 test('the workflow and the root deploy scripts run the same wrangler, locked with its dependencies', () => {

@@ -10,6 +10,7 @@
     type FunctionSpec,
   } from '../../renderer/function-catalog'
   import { getChrome } from '../context'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import { CATEGORY_LABELS, FALLBACK_CATALOG } from '../function-fallback'
   import Dialog from './Dialog.svelte'
@@ -107,7 +108,7 @@
       bind:value={formula}
       placeholder={t('dlgFnFormulaPlaceholder')}
       onkeydown={(event) => {
-        if (event.key === 'Enter') {
+        if (event.key === 'Enter' && !isComposing(event)) {
           event.preventDefault()
           apply()
         }

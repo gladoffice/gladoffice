@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+# The programs some tests skip themselves without (docs/testing/ci.md): xmllint for the OOXML
+# schema checks, poppler for the PDF typing tests, ffmpeg with libx264 for the video checks. A
+# missing one fails the job here, so on GitHub those tests never skip unseen.
+name: Test tools
+description: Installs xmllint, poppler and ffmpeg on Linux and fails when one is missing
+runs:
+  using: composite
+  steps:
+    - name: xmllint, poppler and ffmpeg
+      shell: bash
+      run: |
+        set -euo pipefail
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends libxml2-utils poppler-utils ffmpeg
+        for tool in xmllint pdftotext pdftoppm ffmpeg ffprobe; do command -v "$tool"; done
+        ffmpeg -hide_banner -encoders | grep libx264

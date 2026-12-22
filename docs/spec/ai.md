@@ -2358,6 +2358,9 @@ file by its bytes when its extension says another kind`). The package limits are
   16 columns in 9 files, most of them real (`<5`, `n/a`, `Insufficient(2)`, `40,26` with a
   decimal comma), the rest section labels in a tax table and a pivot table's `Q1`;
   `text_numbers` in 9 files (years typed as text, ids and figures stored as text).
+- **`sheet check` `broken_xml`** (error). A table, drawing or chart part that is not
+  well-formed XML, which Excel would offer to repair. Worksheets are left out: they can be
+  very large. A UTF-16 part is not checked.
 
 Acceptance:
 
@@ -2371,6 +2374,7 @@ Acceptance:
 - `mixed_types names a numeric column with text in it` (`packages/cli/tests/sheet-data-checks.test.ts`)
 - `mixed_types leaves headers, blanks, layout columns and short columns alone` (same file)
 - `text_numbers lists numbers stored as text but not codes, Text-formatted or quote-prefixed cells` (same file)
+- `broken_xml names a table, drawing or chart part that is not well-formed` (same file)
 
 ## Authoring prompts (development time)
 

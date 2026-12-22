@@ -1572,20 +1572,24 @@ function buildPieNode(
   box: PlacedBox,
   vp: Viewport,
   metrics: FontMetricsProvider,
+  /** one ring of a doughnut with several: its place from the hole outwards */
+  ring?: { index: number; count: number },
 ): ChartRenderNode | null {
   // Pie uses the first series; wedge colors prefer per-point colors (c:dPt), default palette by category index
-  if (model.holePct && model.series.length > 1) {
-    const rings = model.series.map((s) =>
-      buildPieNode(id, sourceId, { ...model, series: [s] }, box, vp, metrics)!,
+  if (model.holePct && !ring) {
+    // a series without a positive value has no ring
+    const drawn = model.series.filter((s) => s.values.some((v) => v != null && v > 0))
+    const [node, ...outer] = drawn.map((s, index) =>
+      buildPieNode(id, sourceId, { ...model, series: [s] }, box, vp, metrics, {
+        index,
+        count: drawn.length,
+      })!,
     )
-    const node = rings[0]!
-    node.wedges = rings.flatMap((ring, i) =>
-      (ring.wedges ?? []).map((w) => {
-        const thickness = (w.outerR - w.innerR) / rings.length
-        return { ...w, innerR: w.innerR + thickness * i, outerR: w.innerR + thickness * (i + 1) }
-      }),
-    )
-    return node
+    for (const more of outer) {
+      node!.wedges!.push(...more.wedges!)
+      node!.labels.push(...more.labels)
+    }
+    return node ?? null
   }
   const ser = model.series[0]
   if (!ser) return null
@@ -1711,7 +1715,7 @@ function buildPieNode(
     : Math.max(pieHalfPx - pieReservePx, 5) / (1 + 2 * maxExpl)
   const cx = plotX + plotW / 2
   let cy = plotY + plotH / 2
-  const holeK = Math.min(Math.max(model.holePct ?? 0, 0), 90) / 100
+  let holeK = Math.min(Math.max(model.holePct ?? 0, 0), 90) / 100
   const labelsOn = !!(model.series[0]?.dataLabels ?? model.dataLabels)
   const pos = model.dataLabelPos
   const flat = !(model.pseudo3D && holeK === 0)
@@ -1825,7 +1829,13 @@ function buildPieNode(
     const full = outerR
     while (outerR > full * 0.3 && !fits(outerR)) outerR *= 0.97
   }
-  const innerR = outerR * holeK
+  let innerR = outerR * holeK
+  if (ring) {
+    const thickness = (outerR - innerR) / ring.count
+    innerR += thickness * ring.index
+    outerR = innerR + thickness
+    holeK = innerR / outerR
+  }
 
   // Pseudo-3D pie: the tilted disc projects to an ellipse (ry = sin(rotX) · rx) with a darker
   // side rim below the front-facing arcs; wedges become elliptical sector paths.
@@ -1953,8 +1963,8 @@ function buildPieNode(
     angle += sweep
   })
 
-  // Legend
-  if (legendPos) {
+  // Legend, once for all rings
+  if (legendPos && !ring?.index) {
     const sw = labelSizePx * 0.5
     const lay = model.legendLayout
     const rtl = !!model.legendRtl

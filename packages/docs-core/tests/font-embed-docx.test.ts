@@ -129,6 +129,15 @@ describe('embedDocxFonts', () => {
     ])
   })
 
+  it('keeps replacement patterns in a family name as text', async () => {
+    const out = unzipSync(
+      await embedDocxFonts(sampleDocx(), [face("Cost $'000", 'regular', REGULAR)], ON),
+    )
+    const table = text(out, 'word/fontTable.xml')
+    expect(table).toContain('<w:font w:name="Cost $&#39;000">')
+    expect(table.match(/<\/w:fonts>/g)).toHaveLength(1)
+  })
+
   it('an embedded docx font de-obfuscates back to the face that was written', async () => {
     const bytes = await embedDocxFonts(sampleDocx(), [face('Test Sans', 'regular', REGULAR)], ON)
     const out = unzipSync(bytes)

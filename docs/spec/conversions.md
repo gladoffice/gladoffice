@@ -461,7 +461,7 @@ its JSON`.
   For any other file the first Save is a Save As (`onSaveAsFirst`; shell.md, A file that must
   not be saved over): records inside an object, a list of lists, a number with more digits than
   a double holds, a key given twice in one record, a heading a cell shows otherwise (blank, a
-  line break, a number written another way), blank records at the end, more rows or columns
+  carriage return, a number written another way), blank records at the end, more rows or columns
   than a sheet has, a column with two values that a cell holds alike (`"1.1"` and `"1.10"`,
   `1` and `"1"`: a moved row could not tell which it had). An outside agent's `document_save` of such a tab, whose bytes would go over
   the file, is refused and names `document_save_as` with `json`. A tab restored from its
@@ -507,7 +507,7 @@ Acceptance (`packages/sheets-core/tests/json-table.test.ts`, `apps/sheets/tests/
 - `a JSON row or column that moved keeps the values nobody edited`
 - `only a list of records that comes back whole is saved in place`; in
   `apps/sheets/tests/web-bridge.test.ts`: `a JSON file with more in it than its table is never
-saved over unasked`; in `apps/web/tests/workspace-recovery.test.ts`: `a JSON file restored from
+saved over unasked`; in `apps/web/tests/workspace-recovery.test.ts`: `a text file restored from
 a workbook copy is never saved over unasked`
 - `a JSON text with a carriage return nobody edited keeps it`
 - `the workbook exports one standalone HTML table per sheet`
@@ -624,7 +624,11 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   Word takes such a line as its page header (the number as a PAGE field) and Excel as each
   sheet's print header (`&P`). PowerPoint has no header seat and a slide is its page, so
   every slide keeps its page's lines, running headers included (2026-11-19; before, they
-  were removed from every slide and lost).
+  were removed from every slide and lost). A line leaves the page only when it is written in
+  the header or footer; a third repeated line stays in the text of every page. The one
+  exception is a line that is only a page number and counts with the pages: when it cannot
+  become a PAGE field (numbering from 5, or i, ii, iii), it is removed from Word's text and
+  kept in Excel's cells (2026-12-22).
 
 Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.test.ts`,
 `packages/pdf2docx/tests/convert-pages.test.ts`):
@@ -635,6 +639,9 @@ Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.t
 - `a text file offers Docs under Open with`
 - `a PDF page’s running header stays on its slide in PowerPoint`
 - `Excel carries the running header as each sheet’s print header, page number as &P`
+- `a two-page letterhead loses only the lines that became the header` and
+  `only numbers that count with the pages are page numbers without a seat`
+  (`packages/pdf2docx/tests/furniture.test.ts`)
 
 E2E (`e2e/web/pdf-images.spec.ts`): `a TIFF picture becomes a PDF page`.
 

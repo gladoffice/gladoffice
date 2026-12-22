@@ -31,7 +31,7 @@ const voiceLetters = (part: string) => {
  * Violoncello e Basso" is not sung
  */
 const NOT_SUNG =
-  /\b(continuo|organo|cembalo|violoncell[eoi]?|contrabass[oi]?|double ?bass|kontrabass|bass guitar|electric bass)\b/
+  /\b(continuo|organo|cembalo|violoncell[eoi]?|contrabass[oi]?|double ?bass|kontrabass|bass guitar|sax\w*|(e|electric|acoustic|upright|fretless)[ -]bass)\b/
 
 const namedPreset = (words: string, skip: string[] = []) =>
   PRESET_NAMES.find(
@@ -43,13 +43,24 @@ export const sungWord = (note: Xml) =>
   children(note, 'lyric').some((lyric) => /\p{L}{2}/u.test(value(lyric, 'text')))
 
 /** Words under a voice's name in a part whose name names no instrument are sung. */
-function sungPart(definition: Xml | undefined, instrument: string, words: boolean): boolean {
+function sungPart(
+  definition: Xml | undefined,
+  instrument: string,
+  sound: string,
+  words: boolean,
+): boolean {
   if (!words) return false
   const part = plainName(value(definition, 'part-name'))
-  const named = [part, plainName(instrument)].some((n) => VOICE.test(n) || SUNG.test(n))
-  if (!named && !voiceLetters(part)) return false
+  const named = [part, plainName(instrument)].find(
+    (n) => VOICE.test(n) || SUNG.test(n) || (n === part && voiceLetters(n)),
+  )
+  if (!named) return false
+  // the sound repeats the name's voice word (Alto, wind.reed.saxophone.alto): an instrument of
+  // that size. Any other sound proves nothing, sung parts are often kept on a stand-in
+  const tokens = named.split(/[^a-z]+/)
+  if (sound.split('.').some((s) => s && tokens.includes(s))) return false
   // "bass" and "choir" are our presets too, and name voices here
-  return !namedPreset(part, ['bass', 'choir']) && !NOT_SUNG.test(part)
+  return !namedPreset(part, ['bass', 'choir']) && !NOT_SUNG.test(`${part} / ${named}`)
 }
 
 /**
@@ -64,7 +75,7 @@ export function presetForPart(definition: Xml | undefined, words: boolean): Inst
   if (Object.hasOwn(PRESETS, name)) return name as InstrumentPreset
   // MuseScore 4 writes a sung part's program as an oboe's; its sound id still says voice
   const sound = value(child(definition, 'score-instrument'), 'instrument-sound')
-  if (sound.startsWith('voice.') || sungPart(definition, name, words)) return 'choir'
+  if (sound.startsWith('voice.') || sungPart(definition, name, sound, words)) return 'choir'
   const midi = child(definition, 'midi-instrument')
   const program = number(midi, 'midi-program', 0)
   if (program >= 1 && program <= 128)

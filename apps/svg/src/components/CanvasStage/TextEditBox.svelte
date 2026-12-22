@@ -13,6 +13,7 @@
   import { measureTextEditBox, textEditStyle, type TextEditView } from '../../hooks/text-edit-box'
   import type { Matrix } from '../../model/geometry'
   import type { TextNode } from '../../model/types'
+  import { isComposing } from '@gladoffice/ui/composing'
 
   let {
     draft,
@@ -51,12 +52,14 @@
   const box = $derived(textEditStyle({ ...measured, matrix }, view))
 
   // a text with a set length (`textLength`) is drawn stretched or squeezed to it: the box's
-  // letters, laid out at their own width (the hidden copy's), are scaled to the run
+  // letters, laid out at their own width (the hidden copy's), are scaled to the run. That width
+  // is the fractional one: offsetWidth rounds it to a whole pixel (WebKit up), and a stretch of
+  // five times moved the last letter by as many pixels.
   let sizer = $state<HTMLSpanElement>()
   let fit = $state(1)
   $effect(() => {
     void draft.value
-    const natural = sizer?.offsetWidth ?? 0
+    const natural = sizer ? parseFloat(getComputedStyle(sizer).width) : 0
     fit = measured.drawn?.setLength && box.width && natural > 0 ? box.width / natural : 1
   })
 
@@ -69,9 +72,6 @@
       for (const name of Object.keys(font)) element.style.removeProperty(name)
     }
   }
-
-  /** an input method's Enter or Escape picks or drops a candidate, not the edit */
-  const composing = (event: KeyboardEvent): boolean => event.isComposing || event.keyCode === 229
 </script>
 
 <div
@@ -109,7 +109,7 @@
     onpointerdown={(event) => event.stopPropagation()}
     oninput={(event) => interaction.setTextValue(event.currentTarget.value)}
     onkeydown={(event) => {
-      if (composing(event)) return
+      if (isComposing(event)) return
       if (event.key === 'Enter') {
         event.preventDefault()
         event.currentTarget.blur()
@@ -146,8 +146,10 @@
   }
 
   /* only the copy's own white space counts: the markup's between it and the input would widen
-     the box; it collapses spaces as the drawing does unless the text keeps them */
+     the box; it collapses spaces as the drawing does unless the text keeps them. An inline
+     block, so its computed width is its laid-out width (an inline box's is `auto`). */
   .canvas-text-size {
+    display: inline-block;
     visibility: hidden;
   }
 

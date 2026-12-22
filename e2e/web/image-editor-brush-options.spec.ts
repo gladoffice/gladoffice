@@ -3,7 +3,7 @@
 // Brush settings while painting, Modified and Reset, a pen's pressure, My brushes and the
 // picture's paper saved in its PNG.
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, openFile, saveDownload } from './helpers'
+import { editor, fallbackFileApis, imageToolReady, openFile, saveDownload } from './helpers'
 
 test.setTimeout(120_000)
 
@@ -14,7 +14,10 @@ test.beforeEach(async ({ page }) => {
 async function newPicture(page: Page) {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
-  await expect(root.locator('[data-pe-canvas]')).toBeVisible()
+  await imageToolReady(root, 'brush')
+  // the brush's own cursor: its code, which also runs the canvas's right-click and
+  // Alt+right-drag, arrives just after the first open (image-editor.md, Budgets)
+  await expect(root.locator('[data-pe-canvas]')).toHaveCSS('cursor', /url\(|none/)
   return root
 }
 
@@ -245,6 +248,7 @@ test('a saved brush is in My brushes after a reload and can be deleted', async (
 test('a picture painted on xuan paper opens on xuan paper from its PNG', async ({
   page,
 }, testInfo) => {
+  test.slow()
   const root = await newPicture(page)
   await root.locator('[data-pe-brush-settings]').click()
   const panel = root.locator('[data-pe-brush-panel]')

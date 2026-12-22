@@ -476,7 +476,11 @@ whatever its MIDI program`), else the choir when its part or instrument name nam
   score order or each with its number, "SATB", "TTBB", "T1 T2", "B1, B2", "S I/II", "S. 1 & 2",
   "A I + A II", but not letters out of order, "Tba", 2026-12-18), its part name names no instrument (one of our presets
   other than bass and choir, or `NOT_SUNG`: continuo, organo, cembalo, violoncello, double
-  bass…), and the part's lyrics hold a word (two letters together; figured bass typed as
+  bass, sax, upright bass…), its `instrument-sound` does not repeat the name's voice word
+  ("Alto" with `wind.reed.saxophone.alto` is the saxophone; "Singstimme" with
+  `wind.flutes.recorder.soprano` is sung on a stand-in, as real files have it; 2026-12-22,
+  `musicxml keeps an instrument named with a voice word off the choir, though it has words`),
+  and the part's lyrics hold a word (two letters together; figured bass typed as
   lyrics, "6", "#", "b7", is not a word): sources often keep a sung part on a clarinet's,
   flute's, cello's or piano's program (2026-12-17, `musicxml plays a named voice part with
 words on the choir whatever its MIDI program`; a "Bass" line without words, a "Basso" with
@@ -1149,22 +1153,28 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
   (upstream only silences NaN and allows amplitudes up to ±8), then encodes,
   finishes and drains packets. Upstream `finish()` flushes the filterbank and
   produces at least two audio frames even for 1 / 1,151 / 1,152 / 1,153-sample
-  inputs at 44.1 and 48 kHz. The first frame is an upstream Info tag with frame
+  inputs at 44.1 and 48 kHz. The first frame is upstream's tag with frame
   count excluding the tag, a seek table and
   the `LAMErusty` extension: 528 samples of encoder delay (measured 1,057 minus
   529 decoder delay), end padding = audio frames × 1,152 − input samples − encoder
   delay, and valid music/tag CRCs. Both delay and padding use 12 bits. Every
   stereo frame uses joint stereo. Decoders trim to the input length without
-  losing the tail. The wrapper adds no silence and rewrites no tags. The encoder
+  losing the tail. The wrapper adds no silence and changes one thing in the tag: its name
+  is `Xing`, not upstream's `Info`, with the tag's CRC made anew. Apple's decoder ignores
+  the frame count of an `Info` (constant bitrate) file and takes the length from the bytes
+  over the average frame size. Upstream never pads a frame, so at 44.1 kHz Safari lost the
+  end of every sound (0.3 s of 71 s at 64 kbit/s; measured on GitHub's macOS, 2026-12-22);
+  under `Xing` it decodes to the exact length. The encoder
   identifier denotes the tag format, not the LAME codec. No GPL or LGPL encoder
   is bundled. Full dependency licenses are generated from Cargo.
 - Acceptance: `music mp3 sanitizes PCM without changing playback samples`,
-  `music mp3 flushes short inputs with upstream gapless Info fields`,
+  `music mp3 flushes short inputs with exact gapless Xing fields`,
   `music mp3 produces deterministic bytes`,
   `music mp3 decodes exact lengths and preserves the aligned tail in FFmpeg`,
   `music editor opens the sample, plays, edits a note and exports wav and mp3`.
-  FFmpeg tests skip when it is absent; Chromium checks exported MP3 duration
-  within 1 ms of the WAV render.
+  FFmpeg tests skip when it is absent; the browsers check exported MP3 duration
+  within 1 ms of the WAV render, after the Audio editor's own trim (`mp3Trim`) where the
+  decoder keeps every frame (WebKit on macOS; audio.md, Formats).
   FFmpeg decoding selects the MP3 demuxer explicitly: FFmpeg 8.0.1's automatic
   probe misidentifies the 1,152-sample 44.1 kHz chirp as VVC, although its MP3
   demuxer decodes the file to exactly 1,152 samples.

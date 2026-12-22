@@ -3,6 +3,7 @@
 // Home and from the music editor's File menu.
 import { expect, test, type Page } from '@playwright/test'
 import { editor, fileMenuItem } from './helpers'
+import { tabKey } from './helpers/keyboard'
 
 test.beforeEach(async ({ page }) => {
   // count the preview's sources as they start: the sound itself cannot be heard here
@@ -45,7 +46,7 @@ test('the music library sorts by popularity and keyboard choices on desktop and 
       step < 6 && !(await tempo.evaluate((el) => el === document.activeElement));
       step++
     )
-      await page.keyboard.press('Tab')
+      await page.keyboard.press(tabKey(page))
     await expect(tempo).toBeFocused()
     await page.keyboard.press('Enter')
     await expect(sort).toBeFocused()

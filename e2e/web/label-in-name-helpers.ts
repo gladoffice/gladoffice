@@ -34,10 +34,6 @@ export const pictographs = [
   // any combobox: it shows the value chosen, as a native select does (Home's recent sort, the
   // image's Blend mode, Music's pickers; packages/ui LazySelect and MenuSelect)
   '[role="combobox"]',
-  // a template card shows the template itself, its own text included (document content); its
-  // name is the template's title
-  '.template-card',
-  '.strip-item a',
 ]
 
 /** a control whose name does not contain its visible text */
@@ -53,7 +49,7 @@ interface Mismatch {
  * shown, a value, need only be in it). Text in an
  * `aria-hidden` part counts only when it is all the control shows (Home's format bubbles);
  * letters and digits are compared, case and punctuation aside, as speech input does.
- * Document content (an editable page, a canvas, a sandboxed frame) is left out.
+ * Document content (an editable page, a canvas, a sandboxed frame, an inert render) is left out.
  */
 export function nameMismatches(scope: Page | Frame, root = 'body'): Promise<Mismatch[]> {
   return scope.evaluate(
@@ -98,7 +94,8 @@ export function nameMismatches(scope: Page | Frame, root = 'body'): Promise<Mism
             parent.closest('[aria-hidden="true"]') !== control.closest('[aria-hidden="true"]')
           )
             continue
-          if (parent.closest('style, script, svg title')) continue
+          // an inert part is a picture of document content, as a template card's live render
+          if (parent.closest('style, script, svg title, [inert]')) continue
           out += ` ${node.textContent ?? ''}`
         }
         return out.trim()

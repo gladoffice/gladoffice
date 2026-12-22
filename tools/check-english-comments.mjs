@@ -8,9 +8,10 @@
 // Functional CJK string literals are fine (i18n resources, test fixture
 // text, zh-UI matchers), as are the AI prompt guides (runtime resources that
 // legitimately show CJK examples) and the delivery import's model-job prompts, translated READMEs under an i18n directory,
-// the language-switcher line that names those translations, the maintainer's
-// own progress ledger (TODO.md), the NOTICE.md attributions and the
-// language table in docs/spec/i18n.md, which names each language in itself.
+// the language-switcher line that names those translations, the NOTICE.md attributions
+// and the language table in docs/spec/i18n.md, which names each language in itself.
+// In TODO.md and in markup, style and workflow comments, Chinese that is itself the
+// subject (a search term, a UI label) goes inside backticks or straight double quotes.
 // Music catalogue titles keep their original spelling; report prose stays English.
 // Modified by GladOffice.
 import { existsSync, readFileSync } from 'node:fs'
@@ -18,6 +19,20 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
 const HAN = /[\u3400-\u9fff]/
+const QUOTED = /`[^`]*`|"[^"]*"/g
+// a `/*` glued to other text is a value such as accept="image/*", not a comment
+const MARKUP_COMMENT = /(?<=^|[\s{};(])\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(?<=^|\s)\/\/.*$/gm
+
+/** the file with everything but its comments blanked, line numbers kept */
+function commentsOnly(source) {
+  let kept = ''
+  let end = 0
+  for (const { 0: comment, index } of source.matchAll(MARKUP_COMMENT)) {
+    kept += source.slice(end, index).replace(/[^\n]/g, '') + comment
+    end = index + comment.length
+  }
+  return kept
+}
 
 // the file list outgrows spawnSync's 1 MiB default buffer (thousands of templates and pictures)
 const git = spawnSync('git', ['ls-files'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
@@ -31,18 +46,21 @@ const violations = []
 for (const file of git.stdout.trim().split('\n')) {
   const isCode = /\.(ts|tsx|mjs|cjs|js|rs)$/.test(file)
   const isHashCode = /\.(py|sh)$/.test(file)
+  const isMarkup = /\.(svelte|astro|css)$/.test(file)
+  const isYaml = /\.ya?ml$/.test(file)
   const isDoc =
     /\.(md|html?)$/.test(file) &&
     !file.includes('/ai/prompts/') &&
     !file.includes('/delivery/prompts/') &&
     !file.includes('/i18n/') &&
-    file !== 'TODO.md' &&
     // quotes the Hanazono font's Reserved Font Names exactly as its licence spells them
     file !== 'NOTICE.md'
-  if (!isCode && !isHashCode && !isDoc) continue
+  if (!isCode && !isHashCode && !isMarkup && !isYaml && !isDoc) continue
   // a sparse worktree leaves some tracked files out
   if (!existsSync(join(root, file))) continue
-  const lines = readFileSync(join(root, file), 'utf8').split('\n')
+  const source = readFileSync(join(root, file), 'utf8')
+  const lines = (isMarkup ? commentsOnly(source) : source).split('\n')
+  const quotable = isMarkup || isYaml || file === 'TODO.md'
   lines.forEach((line, index) => {
     const docLine =
       file === 'packages/music-library/reports/popularity.md' && line.startsWith('| classical-')
@@ -51,15 +69,24 @@ for (const file of git.stdout.trim().split('\n')) {
             .filter((_, column) => column !== 2)
             .join('|')
         : line
-    const text = isDoc
-      ? docLine
-      : isHashCode
-        ? line.match(/(?:^|[^'"])#(.*)$/)?.[1]
-        : (line.match(/(?:^|[^:'"])\/\/(.*)$/) ??
-            line.match(/^\s*\*(.*)$/) ??
-            line.match(/\/\*(.*)$/))?.[1]
+    const text =
+      isDoc || isMarkup
+        ? docLine
+        : isYaml
+          ? line.match(/(?:^|\s)#(.*)$/)?.[1]
+          : isHashCode
+            ? line.match(/(?:^|[^'"])#(.*)$/)?.[1]
+            : (line.match(/(?:^|[^:'"])\/\/(.*)$/) ??
+                line.match(/^\s*\*(.*)$/) ??
+                line.match(/\/\*(.*)$/))?.[1]
     const languageTable = file === 'docs/spec/i18n.md' && line.trimStart().startsWith('|')
-    if (text !== undefined && HAN.test(text) && !line.includes('lang-switcher') && !languageTable) {
+    const prose = quotable ? text?.replace(QUOTED, '') : text
+    if (
+      prose !== undefined &&
+      HAN.test(prose) &&
+      !line.includes('lang-switcher') &&
+      !languageTable
+    ) {
       violations.push(`  ${file}:${index + 1}: ${line.trim()}`)
     }
   })

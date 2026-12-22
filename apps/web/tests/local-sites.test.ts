@@ -84,7 +84,8 @@ describe('local sites', () => {
 
     const at = (folder: string, path: string) => {
       const found = sitePageFile(folder, path)
-      return found && [found.file.slice(folder.length), found.status]
+      // the file's path in the site, with `/` on Windows too
+      return found && [found.file.slice(folder.length).replaceAll('\\', '/'), found.status]
     }
     expect(at(styles, '/styles/')).toEqual(['/styles/index.html', 200])
     expect(at(styles, '/zh/styles/shoujo')).toEqual(['/zh/styles/shoujo.html', 200])
@@ -132,9 +133,12 @@ describe('local sites', () => {
     }
     expect(request('/help/apps/pdf').statusCode).toBe(200)
     expect(request('/help/apps/pdf').headers['X-A']).toBe('b')
-    // a page the lookup finds but that cannot be read any more (removed mid-request)
-    chmodSync(join(help, 'help', 'apps', 'gone.html'), 0)
-    expect(request('/help/apps/gone').statusCode).toBe(404)
+    // a page the lookup finds but that cannot be read any more (removed mid-request); chmod
+    // cannot take the read right away on Windows, nor from root
+    if (process.platform !== 'win32' && process.getuid?.() !== 0) {
+      chmodSync(join(help, 'help', 'apps', 'gone.html'), 0)
+      expect(request('/help/apps/gone').statusCode).toBe(404)
+    }
     // a page removed outright, and _headers removed mid-rebuild: the path is the app's until
     // the new build writes _headers again (a vanished _headers mid-request has no rules:
     // static-headers.test.ts), never a crash

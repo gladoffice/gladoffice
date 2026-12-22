@@ -364,7 +364,11 @@ footnotes in its fill`
 
 - **Display or inline.** An `m:oMathPara` is a display equation, and so is a paragraph
   whose only content is a bare `m:oMath`. A bare `m:oMath` next to any text of its
-  paragraph, even a space, is inline: it flows with that text.
+  paragraph, even a space, is inline: it flows with that text. An `m:oMathPara` in a
+  paragraph with text of its own is an inline equation of that paragraph too, so the text
+  is shown, read, exported and kept by an edit; the unedited paragraph saves unchanged, an
+  edited one writes the equation inline. What stands around an equation (a tracked change, a
+  comment, a content control, a link) stays: docs-source-roundtrip.md, Writer hygiene.
 - **Alignment.** A display equation is placed by `m:oMathParaPr/m:jc`: `left` and
   `right` as given, `center` and `centerGroup` (the default) centred; the paragraph's own
   `w:jc` does not move it.
@@ -376,6 +380,7 @@ Tests:
 - `packages/docx-engine/tests/math-display.test.ts`:
   `oMathPara jc sets the display equation's alignment`,
   `a bare oMath next to text in its paragraph is an inline run`,
+  `text beside a display equation stays in its paragraph, and an edit keeps both`,
   `a display equation inside a table cell is kept`
 - `apps/docs/tests/math-display-align.test.ts`:
   `a display equation is drawn at its m:jc alignment`,

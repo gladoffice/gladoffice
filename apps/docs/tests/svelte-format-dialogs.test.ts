@@ -791,6 +791,25 @@ it('Svelte dropdown leaves callback-directed focus intact', () => {
   expect(document.activeElement).toBe(editor.view.dom)
 })
 
+it("a dialog dropdown's option click does not reach its trigger through the label", () => {
+  const pick = vi.fn()
+  const view = render(Dropdown, {
+    value: 'a',
+    options: [
+      { value: 'a', label: 'A' },
+      { value: 'b', label: 'B' },
+    ],
+    ariaLabel: 'Choice',
+    onPick: pick,
+  })
+  click(view.target.querySelector('button')!)
+  const press = new MouseEvent('click', { bubbles: true, cancelable: true })
+  flushSync(() => view.target.querySelector('.gs-dd-item[data-value="b"]')!.dispatchEvent(press))
+  expect(pick).toHaveBeenCalledExactlyOnceWith('b')
+  // a cancelled click is one a <label> around the dropdown never passes on (Safari does)
+  expect(press.defaultPrevented).toBe(true)
+})
+
 it('a click in the open font picker does not reach the field through its label', async () => {
   const view = font()
   const latin = view.target.querySelector<HTMLButtonElement>(

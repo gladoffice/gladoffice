@@ -35,6 +35,8 @@ describe('shared helpers in the svelte chunk', () => {
       // which window holds the desktop app's IPC: a chunk of its own put the desktop build's
       // initial JavaScript over its budget
       'packages/platform/src/desktop-window.ts',
+      // the input method check of the shell, command search and the AI panel
+      'packages/ui/src/composing.ts',
     ]
     // the front signal of every tab joins SVG's format-version chunk instead: left to Rollup
     // it brought a 70 KB shell chunk into SVG's first open, in this chunk it put Image's and
@@ -118,6 +120,11 @@ describe("the editors' shared helpers", () => {
       'apps/web/src/middle-click.ts',
       'packages/platform/src/search-lexicon.ts',
       'apps/web/src/library-search.ts',
+      // what a click needs at once, and the first paint does not (quality.md, Bug reports)
+      'packages/platform/src/report-page.ts',
+      'packages/platform/src/report-text.ts',
+      'packages/platform/src/format-categories.ts',
+      'apps/web/src/lib/theme-reveal.ts',
     ]) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(false)
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('middle-click')
@@ -132,10 +139,17 @@ describe("the editors' shared helpers", () => {
             name === '@gladoffice/platform' ||
             name === '@gladoffice/platform/local-pref' ||
             name === '@gladoffice/ui/in-app-clicks' ||
-            name === '@gladoffice/platform/search-lexicon',
+            name === '@gladoffice/platform/search-lexicon' ||
+            // the report's own modules, and the part of it every opening has already
+            name === './error-report' ||
+            name === './report-text' ||
+            name === './format-categories',
         ),
       ).toBe(true)
     }
+    // the strip of what an import found joins the lock code every session's first file loads
+    for (const file of ['components/ImportStrip.svelte', 'import-report.ts'])
+      expect(sharedLibraryChunk(`/repo/apps/web/src/${file}`), file).toBe('file-lock')
     // the playback report of Music, Audio, the video viewer and the artboard (shell.md): a
     // chunk of its own, so the openings that never play do not carry it; it imports nothing
     const playback = 'packages/platform/src/playback.ts'

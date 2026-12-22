@@ -3,6 +3,7 @@
      link dialogs (ExcelShell.tsx), which share one single-field layout. -->
 <script lang="ts">
   import { formatUnitValue, parseUnitValue, type Unit } from '@gladoffice/ui/units'
+  import { isComposing } from '@gladoffice/ui/composing'
   import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
   import { getChrome } from '../context'
   import type { ChromeDialog } from '../types'
@@ -102,7 +103,7 @@
             aria-describedby={unitId}
             bind:value
             onkeydown={(event) => {
-              if (event.key === 'Enter') apply()
+              if (event.key === 'Enter' && !isComposing(event)) apply()
             }}
           />
         {/snippet}

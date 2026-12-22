@@ -9,6 +9,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { readSiteWorkers } from '../../apps/web/config/site-workers.ts'
 import { buildSource, writeSourceRecord } from '../build-source.mjs'
 import {
@@ -89,7 +90,7 @@ test('a dist that fails the build check is never deployed', () => {
   assert.equal(given, refusal)
 })
 
-const workers = readSiteWorkers(new URL('../../', import.meta.url).pathname)
+const workers = readSiteWorkers(fileURLToPath(new URL('../../', import.meta.url)))
 const worker = (name) => workers.find((w) => w.site === name)
 
 /** a folder with `files` (path → text) in a new temporary root, as `dir` */

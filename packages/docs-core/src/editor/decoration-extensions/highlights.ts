@@ -103,7 +103,7 @@ export const ResolvedCommentsExtension = Extension.create({
             const markType = state.schema.marks.comment
             const decos: Decoration[] = []
             state.doc.descendants((node, pos) => {
-              if (!node.isText) return
+              if (!node.isInline) return
               const mark = node.marks.find((m) => m.type === markType)
               if (!mark) return
               const ids = String(mark.attrs.ids ?? '')

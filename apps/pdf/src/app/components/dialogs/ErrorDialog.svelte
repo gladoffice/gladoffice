@@ -4,9 +4,7 @@
   import {
     BUG_REPORT_EMAIL,
     BUG_REPORT_ISSUES,
-    copyText,
-    formatErrorReport,
-    issueUrl,
+    openErrorReport,
     type ErrorReport,
   } from '@gladoffice/platform/error-report';
   import { lang, t } from '@/web-svelte/reactive';
@@ -31,8 +29,7 @@
       editor: 'pdf',
       message: `${error.title}: ${error.message}`,
     };
-    window.open(issueUrl(details), '_blank', 'noopener,noreferrer');
-    copied = await copyText(formatErrorReport(details));
+    copied = (await openErrorReport(details)).copied;
   }
 </script>
 

@@ -2,6 +2,7 @@
 //! One-shot mono or stereo CBR encoder. `encode_mp3` takes over the PCM the host filled; the
 //! host owns the returned MP3 handle. The desktop app
 //! calls `encode` natively (docs/spec/native-compute.md, MP3 encoding).
+use rusty_mp3::encode::lametag;
 use rusty_mp3::{Error, Mp3Encoder, Mp3EncoderConfig};
 
 // Upstream silences NaN but clamps infinities and finite input to +/-8.
@@ -43,7 +44,7 @@ pub fn encode_owned(
     });
     encoder.push_pcm_f32(&pcm, channels, rate)?;
     drop(pcm);
-    // Finish flushes the audio and completes the queued Info tag before we drain it.
+    // Finish flushes the audio and completes the queued tag before we drain it.
     encoder.finish();
     let mut bytes = Vec::new();
     loop {
@@ -55,7 +56,25 @@ pub fn encode_owned(
             Err(error) => return Err(error),
         }
     }
+    name_tag_xing(&mut bytes);
     Ok(bytes)
+}
+
+/// Apple's decoder takes the length of an `Info` (constant bitrate) file from its bytes over
+/// the average frame size and ignores the tag's frame count. rusty_mp3 never pads a frame, so
+/// at 44.1 kHz that cut the end off every sound in Safari (0.3 s of 71 s at 64 kbit/s). Under
+/// the name `Xing` it takes the count, as every other decoder does under either name.
+fn name_tag_xing(bytes: &mut [u8]) {
+    // the side info before the tag is all zeros, so the first match is the tag
+    let head = &bytes[..bytes.len().min(64)];
+    let Some(tag) = head.windows(4).position(|name| name == b"Info") else {
+        return;
+    };
+    bytes[tag..tag + 4].copy_from_slice(b"Xing");
+    // the tag's own checksum ends it: 120 bytes of Xing fields, then 36 of LAME's
+    let crc_at = tag + 120 + 34;
+    let crc = lametag::crc16(0, &bytes[..crc_at]);
+    bytes[crc_at..crc_at + 2].copy_from_slice(&crc.to_be_bytes());
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -204,7 +223,7 @@ mod tests {
     }
 
     #[test]
-    fn flushes_short_inputs_with_upstream_gapless_info() {
+    fn flushes_short_inputs_with_an_exact_xing_tag() {
         for channels in [1u16, 2] {
             for rate in RATES {
                 let spf = version_of(rate).samples_per_frame();
@@ -212,7 +231,7 @@ mod tests {
                     let what = format!("{channels} ch {rate} Hz {length} samples");
                     let bytes = encode(&tone(length, channels), channels, rate, 0).unwrap();
                     let tag = tag_at(&bytes);
-                    assert_eq!(&bytes[tag..tag + 4], b"Info", "{what}");
+                    assert_eq!(&bytes[tag..tag + 4], b"Xing", "{what}");
                     let count = |at: usize| {
                         u32::from_be_bytes(bytes[at..at + 4].try_into().unwrap()) as usize
                     };
@@ -223,7 +242,7 @@ mod tests {
                     assert!(audio_frames >= 2, "{what}");
                     assert_eq!(count(tag + 12), bytes.len(), "{what}");
                     let tag_size = all[0].1.frame_size();
-                    let extension = tag + 120; // Info fields, TOC and quality precede LAME.
+                    let extension = tag + 120; // Xing fields, TOC and quality precede LAME.
                     assert_eq!(&bytes[extension..extension + 9], b"LAMErusty", "{what}");
                     let delay = (usize::from(bytes[extension + 21]) << 4)
                         | usize::from(bytes[extension + 22] >> 4);
@@ -309,7 +328,7 @@ mod tests {
         }
     }
 
-    /// the second frame's bitrate: the first is the Info tag
+    /// the second frame's bitrate: the first is the tag
     fn kbps_of(bytes: &[u8]) -> u32 {
         frames(bytes)[1].1.bitrate_kbps
     }

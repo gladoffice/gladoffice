@@ -87,7 +87,7 @@ export default {
   quickbarShowInFolder: '폴더에 표시',
   quickbarNotConverted: '{name}: {reason}',
   quickbarFailed: '변환이 중단되었습니다: {error}',
-  quickbarMenuOpen: 'Open with GladOffice',
-  quickbarMenuConvert: 'Convert with GladOffice…',
-  quickbarMenuConvertNote: 'Convert the selected files with the GladOffice quick bar',
+  quickbarMenuOpen: 'GladOffice로 열기',
+  quickbarMenuConvert: 'GladOffice로 변환…',
+  quickbarMenuConvertNote: 'GladOffice 빠른 실행 표시줄로 선택한 파일 변환',
 } satisfies Record<keyof typeof en, string>

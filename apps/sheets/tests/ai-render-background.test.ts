@@ -68,6 +68,22 @@ it('a background tab renders its active sheet as printed instead of refusing', a
   expect(result.output).toContain('Rendered 1 printed page(s) of sheet "Sheet1".')
 })
 
+it('a hidden window, which paints no frames, renders the sheet as printed at once', async () => {
+  // the tab is in front, so its grid has a box, but Univer has not sized the canvas (1×1)
+  const canvas = document.createElement('canvas')
+  Object.assign(canvas, { width: 1, height: 1 })
+  vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 800, 600))
+  const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true)
+  vi.stubGlobal('requestAnimationFrame', () => 0)
+  try {
+    const result = await renderSheet(context(canvas), {})
+    expect(result.output).toContain('Rendered 1 printed page(s) of sheet "Sheet1".')
+  } finally {
+    vi.unstubAllGlobals()
+    hidden.mockRestore()
+  }
+})
+
 it("printed render pictures come from the print frame's markup, as Export PDF's do", async () => {
   const canvas = document.createElement('canvas')
   const result = await renderSheet(context(canvas), { print: true })

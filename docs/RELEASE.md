@@ -63,6 +63,13 @@ the Linux packages take them.
    failure holds up only the desktop release, never the web one.
 4. **The green run is the record.** After it, a change that touches no product file keeps
    it valid (below); anything else needs a new run of the suite.
+   Meanwhile, at most a week before the tag, run
+   `gh workflow run release-web.yml --ref main`: started by hand on `main` it builds the
+   sites and deploys nothing, and it leaves the style site's renders (about 0.4 GB) in
+   `main`'s cache. A tag's build can read that cache but never another tag's, and without it
+   renders all 20,376 again, about 100 minutes. GitHub drops an entry unused for seven days,
+   or sooner when the repository's caches pass 10 GB; `gh cache list --key styles-renders-`
+   shows whether it is there.
 5. **Push the tag** that step 1 made (`git push origin v1.0.0-alpha.1`). The tag
    starts `release-web.yml` only: the owner's order of 2026-12-14 is web first, then Linux,
    then Windows and macOS once signed, so a desktop release is a separate run started by
@@ -316,7 +323,11 @@ the release gate (`release-gate.yml`, as `desktop-release.yml` does), on GitHub'
       order of `bun run deploy` ([deploy-cloudflare.md](deploy-cloudflare.md), steps 6 and 8);
    6. check all ten live hosts against the manifest, up to three times 30 s apart (a site can
       need a moment to serve the new files everywhere); the job fails loudly with the files
-      that differ when the last try does not match.
+      that differ when the last try does not match;
+   7. check that the app can frame the live content pages (`node tools/smoke-deploy.mjs --only
+content-site-headers`, tried as often): each page's final answer, redirects followed,
+      has its own policy, and nothing else there can be framed. A failure of 6 or 7 leaves the
+      deploy live, rolls nothing back and stops `publish` and the npm job.
 5. `publish`, only once `deploy` has succeeded (`contents: write`, the only job that writes to
    the release), attaches `gladoffice-web-manifest.txt` and the build's
    `THIRD-PARTY-NOTICES.txt` (from the tarball's `dist/licenses/`, checked against the
@@ -384,7 +395,10 @@ on its own routes and its not-found page through a missing path`). `_headers` an
 sorted list (a spot check of a site with tens of thousands of files), and `--manifest FILE`
 defaults to `gladoffice-web-manifest.txt`. It prints one line for each file that is missing,
 differs, is extra or could not be read (the first 50), then a summary, and exits 1 on any
-problem; a server error or a dropped connection is tried again twice before it counts. `--carry-over MANIFEST --folder NAME` (one folder; `--from URL`
+problem; a server error or a dropped connection is tried again twice before it counts. On the
+content site it also compares the headers each page ends with, redirects followed, with the
+build's `page-headers.<hash>.json` (`WRONG HEADERS`): the right file under the wrong policy is
+a frame no browser shows. `--carry-over MANIFEST --folder NAME` (one folder; `--from URL`
 defaults to the folder's site, `--root DIR` to the repository) fetches the files of that
 previous manifest's folder that the folder under the root lacks, checks each against its hash
 and writes it there; a file that differs or cannot be read stops it with nothing written,
@@ -434,7 +448,8 @@ attestation and every file before it uploads anything, and runs nothing else`, `
 Cloudflare secrets reach only the deploy step, and the targets follow the runbook's order`,
 `the previous release's content pages are kept: from one release back, attested, before the
 upload`, `the live sites are checked after the deploy against the manifest, and a mismatch
-fails the job`, `the workflow and the root deploy scripts pin the same wrangler, and the runbook names
+fails the job`, `the live content pages are checked last, and a page the app cannot frame fails
+the job`, `the workflow and the root deploy scripts pin the same wrangler, and the runbook names
 the projects`, `every action is pinned by commit`.
 
 ## The npm package

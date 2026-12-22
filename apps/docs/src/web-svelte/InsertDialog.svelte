@@ -18,6 +18,7 @@
   import { createInsertSession, type InsertDialogProps } from '../renderer/insert-session.svelte'
   import Dialog from './Dialog.svelte'
   import Icon from './InsertIcon.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   let {
     editor,
@@ -279,7 +280,7 @@
     }
   }
   function enter(event: KeyboardEvent, action = insert) {
-    if (event.key === 'Enter' && !event.isComposing) {
+    if (event.key === 'Enter' && !isComposing(event)) {
       event.preventDefault()
       action()
     }

@@ -26,5 +26,7 @@ export async function digestOffPage(bytes: Uint8Array): Promise<string> {
     }
     slices.push(bytes.slice(at, at + SLICE_BYTES).buffer)
   }
-  return worker.run({ slices }, { transfer: slices })
+  return worker
+    .run({ slices }, { transfer: slices })
+    .catch(() => digestSlices({ slices: [bytes.slice().buffer] }))
 }

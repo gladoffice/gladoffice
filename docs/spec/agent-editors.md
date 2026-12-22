@@ -893,6 +893,29 @@ editors (Slides, Design, Video) and Docs use it. Acceptance
 `the before hook runs beside the load on every call`,
 `ready loads the surface once and gives the loaded object`.
 
+### A document still opening
+
+Docs and Sheets hand over their surface before the file is open; the other editors return
+from their mount, and so announce it, with the document open. In the two, `inspect` and
+`beginRun` wait until it is (`openingWait` in the same module), so a message sent meanwhile
+is answered over the file, never over the empty page or grid that stands in for it. The
+wait ends at once when the open fails, the tab closes or the user presses Stop, and is
+refused after 20 seconds as still opening; the dock shows "Preparing your request…" with
+Stop during it (2026-12-22). A workbook also finishes opening where the browser draws no
+frames (a hidden page, a background tab in Firefox), and an outside call canceled during the
+wait edits nothing. Acceptance:
+`apps/sheets/tests/open-without-frames.test.ts`:
+`a workbook opened where no frames are drawn still reports its first range`;
+`apps/web/tests/control.test.ts`:
+`a call canceled while its run begins edits nothing, and the run serves the next call`;
+`openingWait ends every wait at release, or after 20 s, and waits again afterwards`;
+Docs: [docs-shared-agent.md](docs-shared-agent.md), Browser adapter mount;
+`apps/sheets/tests/shared-agent-binding.test.ts`:
+`a request while the workbook opens waits for it and never reads the placeholder grid`,
+`a workbook that fails to open, or closes, refuses a waiting request at once`;
+`packages/ai-web/tests/agent-session.test.ts`:
+`Stop ends the wait for a document still opening at once, and the wait shows as preparing`.
+
 ## Code & Text
 
 - Context: file name, encoding, line ending, line count, the first lines numbered

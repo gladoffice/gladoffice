@@ -9,17 +9,44 @@ import {
   copyEditorError,
   copyText,
   errorDetails,
-  browserAndSystem,
-  formatErrorReport,
   isInputError,
-  issueUrl,
   lastUncaughtError,
+  loadReportPage,
+  openErrorReport,
   recordUncaughtError,
   setEditorErrorHandler,
   setReportFileNames,
   watchUncaughtErrors,
 } from '../src/error-report'
 import { PlatformError } from '../src/errors'
+import { browserAndSystem, formatErrorReport, issueUrl } from '../src/report-page'
+
+describe('Report on GitHub', () => {
+  const report = { version: '1', userAgent: '', message: 'Broken' }
+
+  it('without the text of the report, the click opens the issue list and copies nothing', async () => {
+    const open = vi.fn()
+    const writeText = vi.fn(async () => {})
+    vi.stubGlobal('window', { open })
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    vi.doMock('../src/report-page', () => {
+      throw new Error('Failed to fetch dynamically imported module')
+    })
+    expect(await openErrorReport(report)).toEqual({ url: BUG_REPORT_ISSUES, copied: false })
+    expect(open).toHaveBeenCalledWith(BUG_REPORT_ISSUES, '_blank', 'noopener,noreferrer')
+    expect(writeText).not.toHaveBeenCalled()
+
+    // fetched later, the next click opens the prefilled page before it awaits anything
+    vi.doUnmock('../src/report-page')
+    await loadReportPage()
+    open.mockClear()
+    const done = openErrorReport(report)
+    expect(open).toHaveBeenCalledTimes(1)
+    expect(open.mock.calls[0]![0]).toContain('/issues/new?title=')
+    expect((await done).copied).toBe(true)
+    vi.unstubAllGlobals()
+  })
+})
 
 describe('error reports', () => {
   it('an error report names version, browser, editor and error, and no document content', () => {
@@ -119,7 +146,9 @@ describe('editor errors and uncaught errors', () => {
 
   it('a report names the last uncaught error unless it is the one reported', () => {
     recordUncaughtError(
-      Object.assign(new Error('Render crashed'), { stack: 'Error: Render crashed\n    at r' }),
+      Object.assign(new Error('Render crashed'), {
+        stack: 'Error: Render crashed\n    at r (r.js:1:1)',
+      }),
       new Date('2026-10-25T09:00:00Z'),
     )
     const base = { version: '1', userAgent: 'UA', time: new Date('2026-10-25T10:00:00Z') }
@@ -129,7 +158,7 @@ describe('editor errors and uncaught errors', () => {
       lastUncaught: lastUncaughtError(),
     })
     expect(text).toContain(
-      'Last uncaught error (2026-10-25T09:00:00.000Z): Render crashed\nError: Render crashed\n    at r',
+      'Last uncaught error (2026-10-25T09:00:00.000Z): Render crashed\nError: Render crashed\n    at r (r.js:1:1)',
     )
     const same = formatErrorReport({
       ...base,
@@ -230,7 +259,9 @@ describe('the GitHub issue page', () => {
     // the user's own line comes first, before anything else
     expect(body.indexOf('### What I did')).toBe(0)
     expect(body).toContain('Describe what you were doing')
-    expect(body).toContain('Could not read the workbook\nsecond line')
+    // a parser may show its source in the lines after the first
+    expect(body).toContain('Could not read the workbook')
+    expect(body).not.toContain('second line')
     expect(body).toContain('at open (assets/sheets-1a2b.js:1:2)')
     expect(body).toContain('- Version: 1.0.0-alpha.1 (abc1234)')
     expect(body).toContain('- Browser: Chrome 131 on Windows')

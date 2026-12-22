@@ -58,6 +58,14 @@ export const PUBLIC_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
   Cache-Control: no-cache
 ${NO_ERROR_REPORTS}`
 
+/**
+ * The address Cloudflare Pages serves an HTML file at: it answers `/a.html` with 308 to `/a` and
+ * `/a/index.html` with 308 to `/a/`, and what the browser ends up with has the `_headers` rules of
+ * that address only (https://developers.cloudflare.com/pages/configuration/serving-pages/).
+ */
+export const pagesAddress = (path: string): string =>
+  path.replace(/\/index\.html$/, '/').replace(/\.html$/, '')
+
 interface HeaderRule {
   path: RegExp
   headers: Record<string, string>

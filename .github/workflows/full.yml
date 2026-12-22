@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       record-visual-baselines:
-        description: Record new visual-diff baselines instead of comparing (after an intended change)
+        description: Record new visual-diff baselines instead of comparing (the first run, or after an intended change)
         type: boolean
         default: false
 permissions:
@@ -23,6 +23,7 @@ jobs:
     # the suite's own jobs read only; its notify job opens the failure issue
     permissions:
       contents: read
+      actions: read
       issues: write
     with:
       level: full

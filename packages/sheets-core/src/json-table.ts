@@ -17,6 +17,8 @@ function cellText(value: unknown): string {
   return JSON.stringify(value)
 }
 
+const lineFeeds = (text: string) => text.replace(/\r\n?/g, '\n')
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -97,7 +99,7 @@ const keepsKey = (key: string) =>
 
 /** What a cell opened from `value` holds: codes and digits past Excel's 15 stay text. */
 function heldAs(value: unknown): string {
-  const text = cellText(value).replace(/\r\n?/g, '\n')
+  const text = lineFeeds(cellText(value))
   if (/^(true|false)$/i.test(text)) return text.toUpperCase()
   return /^-?(?!0\d|\d{16,}$)(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(text)
     ? String(Number(text))
@@ -150,10 +152,10 @@ export function jsonSavesWhole(text: string): boolean {
  * write it) and shows `shown`: the same text, or the number or boolean the CSV path read.
  */
 function opensAs(source: unknown, value: unknown, shown: string): boolean {
-  const opened = cellText(source).replace(/\r\n?/g, '\n')
+  const opened = lineFeeds(cellText(source))
   if (value === undefined) return opened === ''
   if (opened === shown || opened === value) return true
-  if (typeof value === 'number') return opened.trim() !== '' && Number(opened) === value
+  if (typeof value === 'number') return heldAs(source) === String(value)
   if (typeof value === 'boolean') return opened.toUpperCase() === (value ? 'TRUE' : 'FALSE')
   return false
 }
@@ -165,9 +167,6 @@ export interface RecordsOptions {
   /** the JSON the sheet opened from (`jsonTableRows`): a cell nobody edited keeps its value */
   source?: readonly (readonly unknown[])[] | undefined
 }
-
-/** A rich-text cell shows its document's text: paragraphs split by CR, closed by CR LF. */
-const shownText = (shown: string) => shown.replace(/\r\n$/, '').replace(/\r\n|\r/g, '\n')
 
 /**
  * A sheet's used range as JSON: an array of objects keyed by the first row's text, a
@@ -184,7 +183,7 @@ export function sheetRecordsJson(
 ): string {
   const used = new Set<string>()
   const keys = (display[0] ?? []).map((shown, column) => {
-    const text = shownText(shown)
+    const text = lineFeeds(shown)
     const base = text.trim() === '' ? columnLabel(column) : text
     // headings Name, Name, Name 2: the third becomes Name 2 2, so no column is overwritten
     let key = base
@@ -203,7 +202,7 @@ export function sheetRecordsJson(
     const record: Record<string, unknown> = {}
     keys.forEach((key, column) => {
       const raw = values[offset + 1]?.[column]
-      const text = shownText(row[column] ?? '')
+      const text = lineFeeds(row[column] ?? '')
       let value: unknown
       if (typeof raw === 'number')
         value = dateValueText(raw, formats?.[offset + 1]?.[column], date1904) ?? raw
@@ -229,6 +228,8 @@ export function sheetRecordsJson(
 
 /** A cell of the grid's model, as `getCellDatas()` returns it. */
 interface ModelCell {
+  /** rich text: what the cell shows, whatever `v` says */
+  p?: unknown
   v?: unknown
   t?: number | null | undefined | void
 }
@@ -244,9 +245,10 @@ export function cellModelValues(
 ): unknown[][] {
   return cells.map((row) =>
     (row ?? []).map((cell) => {
-      const { v, t } = cell ?? {}
+      const { v, t, p } = cell ?? {}
+      if (p || v === undefined || v === null) return null
       if (t === 3) return v === true || v === 1 || v === '1' || v === 'TRUE'
-      if (t === 2 && v !== null && v !== '' && Number.isFinite(Number(v))) return Number(v)
+      if (t === 2 && v !== '' && Number.isFinite(Number(v))) return Number(v)
       if ((t === undefined || t === null) && typeof v === 'number') return v
       if ((t === undefined || t === null) && typeof v === 'boolean') return v
       return null

@@ -746,6 +746,40 @@ describe('MusicXML', () => {
     // figured bass typed as lyrics is not words
     expect(await presetOf('Basso', 'Violoncello', 43, 'b7')).toBe('cello')
   })
+  it('musicxml keeps an instrument named with a voice word off the choir, though it has words', async () => {
+    const presetOf = async (name: string, instrument: string, program: number, sound = '') => {
+      const id = sound && `<instrument-sound>${sound}</instrument-sound>`
+      const xml = score(
+        `<measure number="1">${attrs}${note('<lyric><syllabic>single</syllabic><text>Ach</text></lyric>')}</measure>`,
+      ).replace(
+        '<part-name>Piano</part-name>',
+        `<part-name>${name}</part-name><score-instrument id="P1-I1"><instrument-name>${instrument}</instrument-name>${id}</score-instrument><midi-instrument id="P1-I1"><midi-program>${program}</midi-program></midi-instrument>`,
+      )
+      return (await importMusicXml(xml)).doc.tracks[0]!.instrument.preset
+    }
+    // the file's own sound repeats the voice word of the part's name
+    for (const [name, program, sound] of [
+      ['Alto', 66, 'wind.reed.saxophone.alto'],
+      ['Alto Recorder', 75, 'wind.flutes.recorder.alto'],
+      ['Bass Gtr.', 34, 'pluck.bass.electric'],
+    ] as const)
+      expect(await presetOf(name, '', program, sound), name).not.toBe('choir')
+    // files without a sound id
+    for (const name of ['Alto Sax', 'Tenor Sax.', 'Soprano Sax 1'])
+      expect(await presetOf(name, '', 66), name).toBe('saxophone')
+    for (const name of ['E-Bass', 'Acoustic Bass', 'Upright Bass', 'Fretless Bass'])
+      expect(await presetOf(name, '', 34), name).not.toBe('choir')
+    expect(await presetOf('Lead', 'Alto Sax', 66)).toBe('saxophone')
+    // a sung part on a stand-in instrument, as real files have them
+    for (const [name, instrument, program, sound] of [
+      ['Singstimme', 'Soprano Recorder', 75, 'wind.flutes.recorder.soprano'],
+      ['Voice', 'Bassoon', 71, 'wind.reed.bassoon'],
+      ['Bass', 'Contrabass', 44, 'strings.contrabass'],
+      ['Alto', 'Clarinet', 72, 'wind.reed.clarinet'],
+      ['SATB', 'Alto Sax', 66, 'wind.reed.saxophone.alto'],
+    ] as const)
+      expect(await presetOf(name, instrument, program, sound), name).toBe('choir')
+  })
   it('a sung part marked as a voice stays on the choir without its words', async () => {
     const sung = (definition: string) =>
       score(

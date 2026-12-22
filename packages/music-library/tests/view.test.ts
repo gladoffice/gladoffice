@@ -249,6 +249,22 @@ describe('library view', () => {
     )
   })
 
+  it('Escape after a press in a filter list closes the list, not the view', async () => {
+    await mount()
+    await fireEvent.click(button(/^Mood/))
+    expect(document.querySelector('.ml-popover')).toBeTruthy()
+    // Safari focuses no chip on a press: Escape reaches the dialog as its cancel
+    const cancel = new Event('cancel', { cancelable: true })
+    document.querySelector('dialog')!.dispatchEvent(cancel)
+    await waitFor(() => expect(document.querySelector('.ml-popover')).toBeNull())
+    expect(cancel.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(document.querySelector('[data-facet-button="mood"]'))
+    // with no list open, Escape closes the view as before
+    const next = new Event('cancel', { cancelable: true })
+    document.querySelector('dialog')!.dispatchEvent(next)
+    expect(next.defaultPrevented).toBe(false)
+  })
+
   it('the tempo and length chips are labelled with symbols', async () => {
     await mount()
     const chips = [...document.querySelectorAll<HTMLButtonElement>('.ml-chip')].map((b) =>

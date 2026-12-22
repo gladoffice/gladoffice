@@ -11,7 +11,8 @@
  * otherwise; the calls queued behind it go to a fresh worker) and run with no time limit.
  *
  * Where there is no Worker (tests, an engine without module workers, a worker that fails
- * to load) the same function runs inline; the callers' own size checks still apply.
+ * to load) the same function runs inline; the callers' own size checks still apply. A call
+ * that moved buffers to a worker that then fails is refused: its caller has the input.
  */
 
 /** What the page needs of a Worker; tests pass a fake. */
@@ -143,6 +144,9 @@ export function createTimedWorker<Request, Response>(
   const settleAll = (fail: (entry: Pending) => void) => {
     for (const id of [...pending.keys()]) fail(take(id)!)
   }
+  /** a call that cannot run again: its input crashed the worker, or its buffers went with it */
+  const refuseStopped = (entry: Pending) =>
+    entry.reject(new Error('The worker stopped before it finished.'))
   /** the clock of call `id`: the load allowance until the worker is ready, then its limit */
   const clock = (id: number, entry: Pending) => {
     clearTimeout(entry.timer)
@@ -210,13 +214,14 @@ export function createTimedWorker<Request, Response>(
         // the module never loaded: this engine cannot run it, so run inline
         inlineOnly = true
         settleAll((entry) => {
-          runInline(entry.request as Request, entry.options).then(entry.resolve, entry.reject)
+          if (entry.options.transfer?.length) refuseStopped(entry)
+          else runInline(entry.request as Request, entry.options).then(entry.resolve, entry.reject)
         })
         return
       }
       // out of memory or another crash on the input itself: running it inline would
       // take the page down with it
-      settleAll((entry) => entry.reject(new Error('The worker stopped before it finished.')))
+      settleAll(refuseStopped)
     }
     worker = own
     return own
@@ -247,7 +252,7 @@ export function createTimedWorker<Request, Response>(
     for (const [otherId, other] of [...pending]) {
       if (other.options.transfer?.length) {
         take(otherId)
-        other.reject(new Error('The worker was stopped before it finished.'))
+        refuseStopped(other)
       } else post(otherId, other)
     }
   }

@@ -1,6 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // Legacy EQ field instructions (`EQ \f(a,b)`, `EQ \a \al (x,y)` ...) laid out
 // as OMML so the math renderer draws them; Word computes these fields live and
 // stores no cached result, so without this the field shows nothing.
+import { firstElement } from './generate'
 import { decodeEntities } from './parse-xml-text'
 import { escapeXmlAttr, escapeXmlText } from './xml-utils'
 
@@ -302,7 +305,7 @@ export function inlineEqFieldResults(xml: string): string {
       )
       const eq = eqFieldToOmml(instr)
       if (eq) {
-        const rPr = /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(span)?.[0] ?? ''
+        const rPr = firstElement(span, 'w:rPr')
         out +=
           xml.slice(cursor, spanStart) +
           `<w:r>${rPr}<w:t xml:space="preserve">${escapeXmlText(eq.text)}</w:t></w:r>`

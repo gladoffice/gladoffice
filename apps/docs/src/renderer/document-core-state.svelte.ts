@@ -20,6 +20,7 @@ import { untrack } from 'svelte'
 import type { SectionSettings, SectionInfo, HeaderFooter } from '@gladoffice/docx-engine'
 import type { DocumentControllerOptions } from './document-controller.svelte'
 import type { DocumentStateLate } from './document-state.svelte'
+import { isComposing } from '@gladoffice/ui/composing'
 
 /**
  * The state's first part: the open document and its loading, protection, spellcheck, status,
@@ -37,15 +38,26 @@ export function createDocumentCoreState(
   const host = options.host
   const lang = $derived(options.lang())
   const t: TFunc = (key, values) => translate(options.lang(), key, values)
+  // Safari focuses no button on a click, so after a press on the ribbon or the preview the
+  // keys go to the page's body: they belong to the document last pressed
+  let pressedHere = false
+  $effect(() => {
+    const press = (event: Event) => {
+      pressedHere = !!options.root()?.contains(event.target as Node)
+    }
+    window.addEventListener('pointerdown', press, true)
+    return () => window.removeEventListener('pointerdown', press, true)
+  })
   const ownsKeyboardEvent = (event: KeyboardEvent): boolean => {
-    if (disposed || options.active?.() === false || event.isComposing) return false
+    if (disposed || options.active?.() === false || isComposing(event)) return false
     const root = options.root()
     const target = event.target
     const active = document.activeElement
     return (
       !!root &&
       ((target instanceof Node && root.contains(target)) ||
-        (active instanceof Node && root.contains(active)))
+        (active instanceof Node && root.contains(active)) ||
+        (pressedHere && target === document.body))
     )
   }
   /** Test automation reads the live editor from `window.__gladofficeDocs`. */

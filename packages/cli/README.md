@@ -103,7 +103,7 @@ gladoffice sheet read data.csv --json                       # a CSV or TSV opens
 #   engine cannot load (data tables, parts named by absolute paths) still reads, those cells empty and detail.not_evaluated saying why
 gladoffice sheet apply book.xlsx --cells cells.json         # [{cell:"B2", value|formula, style?, sheet?}]
 gladoffice sheet apply book.xlsx --ops ops.json [--dry-run] # workbook DSL (`gladoffice guide sheets`)
-gladoffice sheet check book.xlsx --json                     # also mixed_types (stray text in a numeric column), text_numbers
+gladoffice sheet check book.xlsx --json                     # also mixed_types (stray text in a numeric column), text_numbers, broken_xml (a table, drawing or chart part Excel would repair)
 gladoffice sheet check book.xlsx --fail-on warning          # exit 5 on a warning or an error, for CI
 
 gladoffice create --type docx --from report.md --out report.docx   # or --from fragment.html (restricted HTML)
@@ -247,6 +247,9 @@ a stable string (`unknown_op`, `unknown_field`, `target_not_found`, `out_of_rang
 one-typo mistakes), and the facts needed to retry are fields in `detail`: each rejected op
 is an entry of `detail.failures` (`{ index, op, code, message, usage?, did_you_mean?,
 field?, valid_range?, available?, needs?, run_in? }`). Never parse `message`.
+
+Options take two dashes; `-o` is short for `--out` and `-h` for `--help`, and any other
+`-x` is refused. A name that starts with a dash goes after `--`.
 
 | Exit | Codes                                                                                                                                                                                                                                                                                                                                                       |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

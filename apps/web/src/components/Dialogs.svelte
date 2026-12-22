@@ -8,6 +8,7 @@
   import type FontEmbedListComponent from '@gladoffice/fonts/FontEmbedList.svelte'
   import type { ShellKey } from '../i18n/en'
   import { dialogs, type CloseAnswer } from '../lib/dialogs.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { showModalWhen } from '@gladoffice/ui/show-modal'
 
   let closeDialog = $state<HTMLDialogElement>()
@@ -201,7 +202,7 @@
           }
           onkeydown={(event) => {
             // Enter is the dialog's primary action, never the header's close (git-folder.md)
-            if (event.key !== 'Enter' || event.isComposing) return
+            if (event.key !== 'Enter' || isComposing(event)) return
             event.preventDefault()
             confirmDialog?.close('confirm')
           }}

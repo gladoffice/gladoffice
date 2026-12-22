@@ -1351,6 +1351,11 @@
    "description": "G小调钢琴曲以急促的同音反复推动，渐至雷鸣般的和弦，中段则轻声如歌。适合戏剧性或带西班牙风情的场面。",
    "source": "350e01b83efc"
   },
+  "classical-albeniz-seis-baladas-1-barcarola": {
+   "name": "船歌——《6首叙事曲》，第1首",
+   "description": "",
+   "source": "30dc1a1c082b"
+  },
   "classical-alkan-prelude-op31-24": {
    "name": "前奏曲，Op. 31 No. 24",
    "description": "这首可用钢琴或管风琴演奏的前奏曲以两行谱表记写，步调平稳，意境虔敬。适合宁静沉思的背景。",
@@ -1516,10 +1521,45 @@
    "description": "缓慢如歌的键盘柔板，装饰丰富的旋律浮在温柔和弦上。适合静思、阅读或柔情画面。",
    "source": "a12943d8b9dd"
   },
+  "classical-bach-bwv111-2": {
+   "name": "我的心，不要惊惶——《愿上帝的旨意恒常成就》，BWV 111，第2乐章咏叹调",
+   "description": "有力的通奏低音衬托男低音咏叹调，语气坚定，给人鼓舞。适合宗教音乐会，也可作节奏沉稳的背景音乐。",
+   "source": "be6c29c0792f"
+  },
   "classical-bach-bwv1114-herr-jesu-christ": {
    "name": "主耶稣基督，你是至善，BWV 1114",
    "description": "",
    "source": "6cec79e664a1"
+  },
+  "classical-bach-bwv112-4": {
+   "name": "你在我面前摆设筵席——《主是我忠实的牧者》，BWV 112，第4乐章二重唱",
+   "description": "女高音与男高音二重唱，弦乐与通奏低音相伴，姿态优雅，流露出满足之情。适合宗教音乐会或静静聆听。",
+   "source": "4d35f61aa0ac"
+  },
+  "classical-bach-bwv117-6": {
+   "name": "当安慰与援助皆不可得——《愿颂赞与荣耀归于至高者》，BWV 117，第6乐章咏叹调",
+   "description": "小提琴独奏与通奏低音伴着男低音的咏叹，旋律平稳，透出信赖。适合宗教音乐会，也可作安静的背景音乐。",
+   "source": "df50b3df4ec0"
+  },
+  "classical-bach-bwv123-5": {
+   "name": "任凭世人轻蔑我——《至爱的以马内利，虔诚者的君王》，BWV 123，第5乐章咏叹调",
+   "description": "长笛独奏与通奏低音伴着男低音的咏叹，开头的阴郁渐渐化作坚定的决心。适合宗教音乐会或沉思时聆听。",
+   "source": "9ec646057550"
+  },
+  "classical-bach-bwv38-5": {
+   "name": "当忧苦如锁链将我缠住——《我从深处向你呼求》，BWV 38，第5乐章三重唱",
+   "description": "女高音、女低音和男低音在通奏低音伴奏下三重唱，忧伤的旋律彼此交织，渐得慰藉。适合宗教音乐会或静心聆听。",
+   "source": "71ad9d5e7b49"
+  },
+  "classical-bach-bwv77-3": {
+   "name": "我的上帝，我全心爱你——《你要爱主你的上帝》，BWV 77，第3乐章咏叹调",
+   "description": "女高音咏叹调，由两支双簧管和通奏低音伴奏，温暖而虔诚。适合宗教音乐会，也可作柔和的背景音乐。",
+   "source": "427b8d5a4927"
+  },
+  "classical-bach-bwv97-2": {
+   "name": "起早贪晚也徒然——《在我一切所行之事中》，BWV 97，第2乐章咏叹调",
+   "description": "这首G小调男低音咏叹调以流动不息的通奏低音作衬，步调沉稳，充满信心。适合宗教音乐会，也可作平静而真挚的背景音乐。",
+   "source": "ba1e49faf72d"
   },
   "classical-bach-cello-suite-1": {
    "name": "第1号无伴奏大提琴组曲，BWV 1007，第1乐章前奏曲",
@@ -2576,6 +2616,11 @@
    "description": "温暖流畅的E大调羽管键琴前奏曲分两段，各自反复，透着柔和的田园气息。适合学习或宁静的背景。",
    "source": "8fe8eb409d11"
   },
+  "classical-barnard-farewell-to-erin": {
+   "name": "别了，爱尔兰",
+   "description": "一首带钢琴伴奏的英语客厅歌曲，旋律温柔如歌，此版未收歌词。适合研习声乐，也可作安静的背景音乐。",
+   "source": "cd5a12bf4686"
+  },
   "classical-barnard-five-oclock-in-the-morning": {
    "name": "清晨五点",
    "description": "这首英语歌曲为人声与钢琴而作，以清晨为题。适合在独唱音乐会上演唱或用于声乐练习。",
@@ -2806,6 +2851,11 @@
    "description": "这部降E大调弦乐四重奏的开篇乐章由两把小提琴、中提琴和大提琴庄严地奏起。适合研习室内乐或凝神细听。",
    "source": "cfcf1af835ca"
   },
+  "classical-beethoven-quartet-op127-2": {
+   "name": "降E大调第12弦乐四重奏，作品127，第2乐章：柔板，但不过慢，极富歌唱性",
+   "description": "两把小提琴、一把中提琴和一把大提琴铺开一组悠长缓慢的变奏，抒情深切。适合研习室内乐或沉思时聆听。",
+   "source": "332498523ceb"
+  },
   "classical-beethoven-quartet-op127-3": {
    "name": "降E大调第12号弦乐四重奏，Op. 127：第3乐章，诙谐而活泼地",
    "description": "两把小提琴、中提琴和大提琴奏出这首活泼的谐谑曲，其中穿插着形成对比的快速段落。适合欣赏和研习室内乐。",
@@ -2856,6 +2906,11 @@
    "description": "弦乐四重奏的慢乐章安静悠长，速度标记要求甚慢、如歌而平静。适合专注的时刻、沉思时聆听。",
    "source": "982240e233e9"
   },
+  "classical-beethoven-quartet-op135-4": {
+   "name": "F大调第16弦乐四重奏，作品135，第4乐章：庄板，但不拖沓，转快板",
+   "description": "这首终乐章由两把小提琴、一把中提琴和一把大提琴奏出，缓慢的引子如同发问，随后转为明快的合奏。适合研习室内乐或专心聆听。",
+   "source": "b651b34efe67"
+  },
   "classical-beethoven-quartet-op18-1-1": {
    "name": "F大调第1号弦乐四重奏，Op. 18 No. 1：第1乐章，朝气蓬勃的快板",
    "description": "两把小提琴、中提琴和大提琴从一个简短的节奏动机展开，奏出这段篇幅较长、朝气蓬勃的F大调开篇乐章。适合研习室内乐或用作活力十足的背景音乐。",
@@ -2875,6 +2930,11 @@
    "name": "G大调第2号弦乐四重奏，Op. 18 No. 2：第1乐章，快板",
    "description": "弦乐四重奏的开篇乐章，由两把小提琴、中提琴和大提琴演奏。适合欣赏和研习室内乐。",
    "source": "8bcffa2648ce"
+  },
+  "classical-beethoven-quartet-op18-2-2": {
+   "name": "G大调第2弦乐四重奏，作品18第2号，第2乐章：如歌的柔板",
+   "description": "两把小提琴、一把中提琴和一把大提琴合奏的慢乐章，旋律如歌，中段略快。适合研习室内乐或静听。",
+   "source": "a4f102cb7c89"
   },
   "classical-beethoven-quartet-op18-2-3": {
    "name": "G大调第2号弦乐四重奏，Op. 18 No. 2：第3乐章，谐谑曲，快板",
@@ -2936,6 +2996,11 @@
    "description": "两把小提琴、中提琴与大提琴奏出优雅的小步舞曲，可供室内乐学习或欣赏。",
    "source": "041fa7f69a5f"
   },
+  "classical-beethoven-quartet-op18-5-3": {
+   "name": "A大调第5弦乐四重奏，作品18第5号，第3乐章：如歌的行板",
+   "description": "两把小提琴、一把中提琴和一把大提琴围绕一个朴素的主题展开变奏，优雅而多变。适合研习室内乐或放松聆听。",
+   "source": "857a4cd0008a"
+  },
   "classical-beethoven-quartet-op18-5-4": {
    "name": "A大调第5号弦乐四重奏，Op. 18 No. 5：第4乐章，快板",
    "description": "A大调快板终曲由两把小提琴、中提琴与大提琴奏出，活跃的线条彼此咬合，推动音乐前进。可供研习，也可在想打起精神时欣赏。",
@@ -2955,6 +3020,11 @@
    "name": "降B大调第6号弦乐四重奏，Op. 18 No. 6：第3乐章，谐谑曲，快板",
    "description": "轻快俏皮的谐谑曲由两把小提琴、中提琴与大提琴奏出，切分与弱拍重音交错出现。可供欣赏和研习。",
    "source": "71301a3524c4"
+  },
+  "classical-beethoven-quartet-op59-3-1": {
+   "name": "C大调第9弦乐四重奏，作品59第3号，第1乐章：引子，流动的行板，转活泼的快板",
+   "description": "两把小提琴、一把中提琴和一把大提琴以缓慢神秘的引子开场，再进入明亮迅疾的主体。适合研习室内乐或专心聆听。",
+   "source": "ca46f5ce2451"
   },
   "classical-beethoven-quartet-op59-3-2": {
    "name": "C大调第9号弦乐四重奏，Op. 59 No. 3：第2乐章，流动的行板，近于小快板",
@@ -3031,6 +3101,11 @@
    "description": "以三行谱表记写的节庆管风琴作品，明亮而富于仪式感。适合礼拜或用作结束的管风琴独奏。",
    "source": "d358563fdac1"
   },
+  "classical-berg-op2-1-schlafen": {
+   "name": "睡吧，睡吧，只想睡去——《4首歌曲》，作品2，第1首",
+   "description": "这首人声与钢琴歌曲如同半梦半醒，晚期浪漫主义的和声飘忽游移。适合独唱会、夜景或朦胧而内省的时刻。",
+   "source": "36bd75b1845e"
+  },
   "classical-berlioz-nuits-dete-op7-4-absence": {
    "name": "离别——《夏夜》，Op. 7，第4首",
    "description": "这首法语艺术歌曲选自一部声乐套曲，为人声与钢琴而作，谱自泰奥菲尔·戈蒂耶的诗。适合在独唱音乐会上演唱或用于声乐练习。",
@@ -3040,6 +3115,11 @@
    "name": "海伦",
    "description": "这首英语歌曲为人声与钢琴而作，采用彼得·平达的诗词。适合在声乐音乐会上欣赏，也可用于声乐练习。",
    "source": "509175548706"
+  },
+  "classical-billings-rose-of-sharon": {
+   "name": "我是沙仑的玫瑰",
+   "description": "一首四声部无伴奏赞美歌，段落之间对比鲜明，模仿声部一个接一个活泼地进入，质朴而欢快。适合合唱团演唱或春日庆典。",
+   "source": "6ad0f9a97f34"
   },
   "classical-bizet-carmen-habanera": {
    "name": "哈巴涅拉舞曲 — 卡门",
@@ -3110,6 +3190,11 @@
    "name": "清晨——《20首艺术歌曲》，Op. 21，第2首",
    "description": "这首法语艺术歌曲为人声与钢琴而作，选自一套20首的歌曲集。适合练唱或静听。",
    "source": "5892f24e075e"
+  },
+  "classical-bizet-op21-20-tarentelle": {
+   "name": "塔兰泰拉——《20首艺术歌曲》，作品21，第20首",
+   "description": "一首快速的法语独唱曲，歌声和钢琴在塔兰泰拉舞曲的节奏中回旋，此版保留歌词。在独唱会上演唱或研习声乐时，都适合用来展示技巧与活力。",
+   "source": "baf7a664444e"
   },
   "classical-bizet-op21-3-vieille-chanson": {
    "name": "老歌——《20首艺术歌曲》，Op. 21，第3首",
@@ -3246,6 +3331,16 @@
    "description": "这首法语歌曲为人声与钢琴而作，采用弗朗西斯·雅姆的诗词，出自一部声乐套曲，亲密而富于表现力。",
    "source": "43009629daa3"
   },
+  "classical-boulanger-dans-l-immense-tristesse": {
+   "name": "在无尽的悲伤中",
+   "description": "这首带钢琴伴奏的法语歌曲深沉哀痛，低声的歌唱之下，缓慢的和弦如钟声敲响。适合独唱会或肃穆沉思的场景。",
+   "source": "b13a58048903"
+  },
+  "classical-boyce-alleluia-round": {
+   "name": "哈利路亚（轮唱曲）",
+   "description": "四个声部只唱“哈利路亚”一个词，先后加入，层层叠出欢悦的音响。适合合唱团演唱、练声或节庆礼拜。",
+   "source": "479cb9e4377e"
+  },
   "classical-brahms-an-ein-bild-op63-3": {
    "name": "致一幅画——《9首歌曲》，Op. 63，第3首",
    "description": "这首德语歌曲为人声与钢琴而作，采用马克斯·冯·申肯多夫的诗词，是9首一套歌曲中的第3首。可在声乐音乐会上欣赏，也适合研习艺术歌曲。",
@@ -3310,6 +3405,11 @@
    "name": "51首钢琴练习，WoO 6：第1a首",
    "description": "简短的钢琴技巧练习，锻炼手指的独立性与均匀度。适合日常练习与学习。",
    "source": "5cf00f9e6c87"
+  },
+  "classical-brahms-fest-gedenksprueche-op109-3": {
+   "name": "何处有如此荣耀的民族——《节庆与纪念经文歌》，作品109，第3首",
+   "description": "",
+   "source": "0c9c41c9aefe"
   },
   "classical-brahms-gang-zum-liebchen-op48-1": {
    "name": "去见心上人，Op. 48 No. 1",
@@ -3401,10 +3501,20 @@
    "description": "优美如赞歌的德语混声四部无伴奏合唱，描绘天使向圣母问候。适合合唱演出，也宜静听。",
    "source": "aa6efa03f9c2"
   },
+  "classical-brahms-marienlieder-op22-2-marias-kirchgang": {
+   "name": "玛利亚去教堂——《圣母之歌》，作品22，第2首",
+   "description": "一首德语无伴奏混声四部合唱，旋律带有民歌气息，自然流动，此版未收歌词。适合合唱学习或静听。",
+   "source": "cb25ffc4b2d8"
+  },
   "classical-brahms-marienlieder-op22-6": {
    "name": "玛格达莱娜——《圣母之歌》，Op. 22，第6首",
    "description": "短小的德语民歌风格混声四部无伴奏合唱，质朴虔敬，适合合唱练习或静听。",
    "source": "d7e4d1b7fe72"
+  },
+  "classical-brahms-op109-2-wenn-ein-starker-gewappneter": {
+   "name": "当全副武装的壮士——《节庆与纪念经文歌》，作品109，第2首",
+   "description": "一首喜庆的无伴奏经文歌，两组合唱共八个声部，以雄健庄重的乐句互相应答。适合合唱音乐会或盛大典礼。",
+   "source": "aa6c6017c8e0"
   },
   "classical-brahms-op14-2-vom-verwundeten-knaben": {
    "name": "受伤的少年——《8首歌曲与浪漫曲》，Op. 14，第2首",
@@ -3471,6 +3581,11 @@
    "description": "这首钢琴伴奏的德语独唱曲是6首歌曲中的第3首，洋溢着温暖的春意。适合练唱，也可用作明快的背景音乐。",
    "source": "838c1c97422a"
   },
+  "classical-brahms-op3-4-lied-aus-ivan": {
+   "name": "诗篇《伊万》中的歌——《6首歌曲》，作品3，第4首",
+   "description": "一首带钢琴伴奏的德语艺术歌曲，此版保留歌词。适合独唱会或声乐学习。",
+   "source": "872f3137a532"
+  },
   "classical-brahms-op3-6-lied": {
    "name": "歌曲——《6首歌曲》，Op. 3，第6首",
    "description": "这首德语艺术歌曲为人声与钢琴而作，采用约瑟夫·冯·艾兴多尔夫的诗，是6首歌曲中的最后一首。适合练唱，或在沉思时聆听。",
@@ -3506,6 +3621,16 @@
    "description": "这首德语艺术歌曲为人声与钢琴而作，采用古老的德语歌词，选自一套4首的歌曲集。适合练唱或品味独特的曲风。",
    "source": "6e58af29d6ef"
   },
+  "classical-brahms-op44-11-die-braut": {
+   "name": "新娘——《12首歌曲与浪漫曲》，作品44，第11首",
+   "description": "",
+   "source": "c3520fa919b3"
+  },
+  "classical-brahms-op44-9-am-wildbach-die-weiden": {
+   "name": "急流旁的柳树——《12首歌曲与浪漫曲》，作品44，第9首",
+   "description": "",
+   "source": "286f1e6b529a"
+  },
   "classical-brahms-op46-1-die-kranze": {
    "name": "花环——《4首歌曲》，Op. 46，第1首",
    "description": "这首德语艺术歌曲为人声与钢琴而作，谱自格奥尔格·弗里德里希·道默的诗。适合在独唱音乐会上演唱或用于声乐练习。",
@@ -3520,6 +3645,11 @@
    "name": "遗忘之杯——《4首歌曲》，Op. 46，第3首",
    "description": "这首德语艺术歌曲为人声与钢琴而作，以路德维希·赫尔蒂的诗为词，选自一套4首的歌曲集。适合练唱或静听。",
    "source": "cea92387a8b7"
+  },
+  "classical-brahms-op46-4-an-die-nachtigall": {
+   "name": "致夜莺——《4首歌曲》，作品46，第4首",
+   "description": "一首唱给夜莺的德语艺术歌曲，钢琴伴着人声，柔情而富于诗意，此版保留歌词。适合独唱会或静听。",
+   "source": "3e9e0780c1c2"
   },
   "classical-brahms-op47-2-liebesglut": {
    "name": "爱火——《5首歌曲》，Op. 47，第2首",
@@ -3551,6 +3681,11 @@
    "description": "这首短小的德语艺术歌曲为人声与钢琴而作，采用保罗·海泽的诗，是5首歌曲中的第1首。适合练唱，也适合在轻柔的歌声中放松。",
    "source": "ed4b36536c7d"
   },
+  "classical-brahms-op49-3-sehnsucht": {
+   "name": "渴望——《5首歌曲》，作品49，第3首",
+   "description": "一首带钢琴伴奏的德语艺术歌曲，此版保留歌词。适合独唱会或声乐学习。",
+   "source": "bc6ed33ffc68"
+  },
   "classical-brahms-op49-5-abenddammerung": {
    "name": "薄暮——《5首歌曲》，Op. 49，第5首",
    "description": "这首德语歌曲为人声与钢琴而作，采用阿道夫·弗里德里希·冯·沙克的诗词，描绘黄昏的暮色。适合研习艺术歌曲，也可静静欣赏。",
@@ -3581,6 +3716,11 @@
    "description": "这首短小的德语独唱曲配有钢琴伴奏，是8首歌曲中的第6首，仿佛泛着柔光。适合练唱，也可用作柔和的背景音乐。",
    "source": "0d49748a8097"
   },
+  "classical-brahms-op57-7-die-schnur": {
+   "name": "串起一颗颗珍珠的丝线——《8首歌曲与歌谣》，作品57，第7首",
+   "description": "人声与钢琴交织成一首亲密的艺术歌曲，流动的乐句如一串珍珠。适合准备独唱会时研习，或独自静听。",
+   "source": "2e27fa4adcfb"
+  },
   "classical-brahms-op57-8-unbewegte-laue-luft": {
    "name": "静谧温暖的空气——《8首歌曲》，Op. 57，第8首",
    "description": "这首温柔的德语艺术歌曲为人声与钢琴而作，采用格奥尔格·弗里德里希·道默的诗，为一套8首歌曲收尾。适合练唱或静心聆听。",
@@ -3590,6 +3730,11 @@
    "name": "雨中——《8首歌曲》，Op. 58，第2首",
    "description": "这首德语艺术歌曲为人声与钢琴而作，采用奥古斯特·科皮施的诗词，保留原唱词，旋律流畅，写的是雨。可在歌曲音乐会上演唱，也适合声乐练习。",
    "source": "9a941ffed016"
+  },
+  "classical-brahms-op58-3": {
+   "name": "矜持的姑娘——《8首歌曲与歌谣》，作品58，第3首",
+   "description": "一首带钢琴伴奏的德语艺术歌曲，取词于奥古斯特·科皮施的诗，此版保留歌词。适合独唱会或声乐学习。",
+   "source": "2d20f29e0a13"
   },
   "classical-brahms-op58-6-in-der-gasse": {
    "name": "小巷里——《8首歌曲》，Op. 58，第6首",
@@ -3646,6 +3791,11 @@
    "description": "这首钢琴伴奏的德语独唱曲是6首歌曲中的第5首，旋律飘逸，满含渴望。适合练唱，也可用作轻柔的背景音乐。",
    "source": "dc5d78fcd318"
   },
+  "classical-brahms-op62-4-dein-herzlein-mild": {
+   "name": "你温柔的心——《7首歌曲》，作品62，第4首",
+   "description": "一首轻柔的无伴奏混声四部合唱，和声温暖亲密。适合合唱排练、音乐会中安静的段落，或作柔和的背景音乐。",
+   "source": "e71704e17fc4"
+  },
   "classical-brahms-op63-1-fruehlingstrost": {
    "name": "春的慰藉——《9首歌曲》，Op. 63，第1首",
    "description": "这首德语歌曲为人声与钢琴而作，采用马克斯·冯·申肯多夫的诗词，如标题所示，洋溢着春日的希望。适合学习艺术歌曲。",
@@ -3676,6 +3826,11 @@
    "description": "这首德语艺术歌曲为人声与钢琴而作，采用克劳斯·格罗特的诗，选自一套9首的歌曲集。适合练唱，或在沉思时聆听。",
    "source": "d160d7611df9"
   },
+  "classical-brahms-op64-2-der-abend": {
+   "name": "黄昏——《3首四重唱》，作品64，第2首",
+   "description": "四个声部与钢琴交织成抒情的晚歌，旋律流动，泛着柔和的光彩。适合室内乐音乐会或静谧的傍晚。",
+   "source": "bc38276b80ea"
+  },
   "classical-brahms-op7-1-treue-liebe": {
    "name": "忠贞的爱——《6首歌曲》，Op. 7，第1首",
    "description": "这首短小的德语独唱曲配有钢琴伴奏，是6首歌曲中的第1首，以质朴的曲调唱出忠贞之情。适合练唱或用作平静的背景音乐。",
@@ -3686,10 +3841,25 @@
    "description": "这首短小的德语艺术歌曲为人声与钢琴而作，采用路德维希·乌兰德的诗词，出自一套6首歌曲。适合研习艺术歌曲，也可静静欣赏。",
    "source": "b73cc44162fe"
   },
+  "classical-brahms-op91-2-geistliches-wiegenlied": {
+   "name": "圣婴摇篮曲——《2首歌曲》，作品91，第2首",
+   "description": "人声、中提琴与钢琴合奏的德语摇篮曲，中提琴唱出一首古老圣诞颂歌的旋律。音乐温暖而轻摇，适合独唱会或静听。",
+   "source": "edb7fc74e0fe"
+  },
+  "classical-brahms-op92-3-abendlied": {
+   "name": "晚歌——《4首四重唱》，作品92，第3首",
+   "description": "",
+   "source": "2196859a1f74"
+  },
   "classical-brahms-quartet-op51-1-2": {
    "name": "C小调第1号弦乐四重奏，Op. 51 No. 1：第2乐章，浪漫曲，稍慢的柔板",
    "description": "温柔的弦乐四重奏慢乐章标为稍慢的柔板，如歌的旋律浮在轻声的织体上。适合静听。",
    "source": "db2e16bbe3dc"
+  },
+  "classical-brahms-quartet-op51-2-2": {
+   "name": "A小调第2弦乐四重奏，作品51第2号，第2乐章：中庸的行板",
+   "description": "两把小提琴、一把中提琴和一把大提琴合奏的慢乐章，旋律宽广如歌。适合研习室内乐或沉思时聆听。",
+   "source": "109a4b94a65f"
   },
   "classical-brahms-quartet-op51-2-3": {
    "name": "A小调第2号弦乐四重奏，Op. 51 No. 2：第3乐章，近似小步舞曲，中板",
@@ -3711,6 +3881,11 @@
    "description": "两把小提琴、中提琴与大提琴以主题与变奏作结，速度标为稍快的小快板。可作室内乐欣赏，也适合研习。",
    "source": "c1537f7de72d"
   },
+  "classical-brahms-quartette-op92-4-warum": {
+   "name": "为什么？——《4首四重唱》，作品92，第4首",
+   "description": "",
+   "source": "1d213d8f551d"
+  },
   "classical-brahms-schaffe-in-mir-op29-2": {
    "name": "神啊，求你为我造清洁的心，Op. 29 No. 2：第1段",
    "description": "庄严的无伴奏五声部经文歌段落，各声部以严格卡农相继进入。适合沉思或合唱练习。",
@@ -3730,6 +3905,11 @@
    "name": "第3号交响曲，作品90，第3乐章Poco allegretto",
    "description": "长笛、单簧管、圆号和弦乐奏响勃拉姆斯第三交响曲的第三乐章。轻盈起伏的3/8拍与引人沉思的C小调适合视频的收尾画面。",
    "source": "cc89701dc19e"
+  },
+  "classical-brahms-volkskinderlieder-woo31-13-marienwurmchen": {
+   "name": "小瓢虫——《14首民间儿歌》，WoO 31，第13首",
+   "description": "一首带钢琴伴奏的民歌改编曲，向一只小瓢虫轻声歌唱，短小而温柔。适合年轻歌者，也可作柔和的间奏。",
+   "source": "d7761766512d"
   },
   "classical-brahms-vor-dem-fenster-op14-1": {
    "name": "窗前——《8首歌曲与浪漫曲》，Op. 14，第1首",
@@ -3761,6 +3941,11 @@
    "description": "这首英语歌曲为人声与钢琴而作，歌词出自马修·阿诺德。适合练唱或静听。",
    "source": "1398c9f6a97c"
   },
+  "classical-bridge-lament-h40-1": {
+   "name": "哀歌，H. 40第1号",
+   "description": "一首带钢琴伴奏的英语独唱曲，哀婉抒情，此版保留歌词。适合研习声乐或沉思时聆听。",
+   "source": "9b3edadc59b3"
+  },
   "classical-bridge-love-went-a-riding-h114": {
    "name": "爱神骑马出游，H. 114",
    "description": "这首活泼的英语歌曲为人声与钢琴而作，谱自玛丽·伊丽莎白·柯勒律治的诗。适合练唱或欣赏充满活力的歌声。",
@@ -3776,10 +3961,20 @@
    "description": "这首英语歌曲为人声与钢琴而作，歌词出自赫曼斯夫人。适合练唱或轻松欣赏。",
    "source": "b836c2d95348"
   },
+  "classical-bruckner-inveni-david-wab19": {
+   "name": "我寻得了大卫（Inveni David），WAB 19",
+   "description": "四声部男声合唱与四支长号演绎的庄严奉献咏，长号以宽广的和弦回应歌声。适合宗教礼仪、铜管与合唱音乐会，也可作庄重的背景音乐。",
+   "source": "a979c509c6f9"
+  },
   "classical-bruckner-locus-iste": {
    "name": "此地乃天主所造，WAB 23",
    "description": "宁静短小的四声部无伴奏经文歌，和弦纯净，中段轻柔低回。适合礼拜、婚礼或安静默想。",
    "source": "cf90aeba9e99"
+  },
+  "classical-bruckner-os-justi-wab30": {
+   "name": "义人的口（Os justi），WAB 30",
+   "description": "这首无伴奏升阶经为混声四部合唱而写，调式和声纯净安宁。适合宗教礼仪、合唱音乐会或静思。",
+   "source": "b52210171998"
   },
   "classical-bruckner-pange-lingua": {
    "name": "歌颂吧，我的舌，WAB 31",
@@ -3815,6 +4010,16 @@
    "name": "C大调第1号弦乐四重奏，Op. 19，BV 208：第4乐章，进行曲风格的流动行板",
    "description": "弦乐四重奏的终曲篇幅较长，以流动行板踏出进行曲的步伐。适合凝神细听。",
    "source": "13c7e22d7ef3"
+  },
+  "classical-busoni-quartet-op26-1": {
+   "name": "D小调第2弦乐四重奏，作品26，BV 225，第1乐章：有力的快板",
+   "description": "两把小提琴、一把中提琴和一把大提琴合奏的首乐章篇幅较长，充满力量。适合研习室内乐或专心聆听。",
+   "source": "4f1a9a9c96aa"
+  },
+  "classical-busoni-quartet-op26-4": {
+   "name": "D小调第2弦乐四重奏，作品26，BV 225，第4乐章：小行板",
+   "description": "两把小提琴、一把中提琴和一把大提琴奏出的终乐章，从温和的开端渐趋活跃。适合研习室内乐或专心聆听。",
+   "source": "86df1b7839d1"
   },
   "classical-butterworth-bredon-hill-1-bredon-hill": {
    "name": "布雷登山——《布雷登山及其他歌曲》第1首",
@@ -4010,6 +4215,16 @@
    "name": "给让娜的歌",
    "description": "这首法语歌曲为人声与钢琴而作，谱自卡蒂勒·孟戴斯的诗。适合在独唱音乐会上演唱或用于声乐练习。",
    "source": "3afeb98a15bc"
+  },
+  "classical-chabrier-villanelle-des-petits-canards": {
+   "name": "小鸭子田园歌",
+   "description": "这首带钢琴伴奏的歌曲写小鸭子摇摇摆摆地走路，轻巧而诙谐。适合独唱会、孩子们聆听或逗趣的场景。",
+   "source": "97c3ae502220"
+  },
+  "classical-charpentier-regina-caeli-h32": {
+   "name": "天上母后（Regina caeli），H. 32",
+   "description": "",
+   "source": "32a573ece42a"
   },
   "classical-chausson-derniere-feuille-op2-4": {
    "name": "最后的叶子——《7首艺术歌曲》，Op. 2，第4首",
@@ -4306,6 +4521,11 @@
    "description": "短小的单乐章键盘奏鸣曲明亮优雅，适合轻松雅致的场景。",
    "source": "4a41717116d9"
   },
+  "classical-clara-schumann-die-gute-nacht": {
+   "name": "我向你道晚安",
+   "description": "人声与钢琴合奏的短小晚歌，亲密、温柔而宁静。适合独唱会或夜深时静听。",
+   "source": "8d2f2482302d"
+  },
   "classical-clara-schumann-lieder-op13-5": {
    "name": "我曾在你眼中——《6首歌曲》，Op. 13，第5首",
    "description": "这首人声与钢琴歌曲取自弗里德里希·吕克特的德语诗，温柔如歌，宜学习或静听。",
@@ -4421,6 +4641,11 @@
    "description": "这首英语歌曲为人声与钢琴而作，谱自克里斯蒂娜·罗塞蒂的诗，以绵长哀婉的旋律为一套6首歌曲收尾。适合练唱，或在沉思时聆听。",
    "source": "5b57e1e64a65"
   },
+  "classical-coleridge-taylor-summer-is-gone": {
+   "name": "夏日已逝",
+   "description": "",
+   "source": "da3d5fbf2606"
+  },
   "classical-concone-50-lessons-op9-1": {
    "name": "中音域声乐练习50首，Op. 9：第1首",
    "description": "这首抒情声乐练习曲适合中音域，由钢琴伴奏，线条流畅如歌。适合声乐练习或柔和的背景。",
@@ -4450,6 +4675,11 @@
    "name": "你的画像——《致贝尔塔》，Op. 15，第4首",
    "description": "这首德语歌曲为人声与钢琴而作，由作曲家亲自填词。可作声乐音乐会曲目，也可用于声乐练习。",
    "source": "c9f42357e9c4"
+  },
+  "classical-cornelius-grablied-pilger-auf-erden": {
+   "name": "墓畔之歌（尘世的朝圣者）",
+   "description": "",
+   "source": "5ad677be2ee0"
   },
   "classical-cornelius-liebeslieder-op4-1-in-lust-und-schmerzen": {
    "name": "在欢愉与痛苦中——《情歌》，Op. 4，第1首",
@@ -4500,6 +4730,11 @@
    "name": "致熟睡的孩子——《6首歌曲》，Op. 5，第2首",
    "description": "这首短小的德语艺术歌曲为人声与钢琴而作，采用弗里德里希·黑贝尔的诗，选自一套6首的歌曲集。适合练唱或静听。",
    "source": "e559b82c1204"
+  },
+  "classical-cornelius-op5-3-auf-eine-unbekannte": {
+   "name": "致一位陌生女子——《6首歌曲》，作品5，第3首",
+   "description": "一首带钢琴伴奏的德语艺术歌曲，此版保留歌词。适合独唱会或声乐学习。",
+   "source": "dbd0082a6aab"
   },
   "classical-cornelius-op5-4-ode": {
    "name": "颂歌——《6首歌曲》，Op. 5，第4首",
@@ -4706,6 +4941,11 @@
    "description": "",
    "source": "0ccded67ae85"
   },
+  "classical-de-curtis-voce-e-notte": {
+   "name": "夜之声（Voce 'e notte）",
+   "description": "一首带钢琴伴奏的那不勒斯小夜曲，温柔的歌声轻轻融入夜色。适合独唱会、意大利主题晚会或浪漫的场景。",
+   "source": "941282018b46"
+  },
   "classical-debussy-arabesque-1": {
    "name": "第1号阿拉伯风格曲",
    "description": "德彪西的两首钢琴阿拉伯风格曲中，第一首以活泼的步调在E大调中展开。明快而富有活力的琴声适合动画片段或幻灯片。",
@@ -4751,6 +4991,11 @@
    "description": "这首法语人声与钢琴艺术歌曲采用皮埃尔·路易的诗，选自3首一套的歌曲集。可作声乐音乐会曲目，也可用于声乐练习。",
    "source": "e4464624d2b8"
   },
+  "classical-debussy-bilitis-3-le-tombeau-des-naiades": {
+   "name": "水仙女之墓——《比利蒂斯的3首歌》，第3首",
+   "description": "这首带钢琴伴奏的法语歌曲是一组3首歌曲中的最后一首，此版保留歌词。乐声轻寂，透着冬日寒意，适合独唱会，也适合安静地体味气氛。",
+   "source": "174cb171a40f"
+  },
   "classical-debussy-boat": {
    "name": "小舟 — 小组曲，第1曲",
    "description": "组曲以一首G大调乐曲开场，由两人在一架钢琴上四手联弹。明快摇曳的6/8拍适合旅行Vlog或一组幻灯片。",
@@ -4770,6 +5015,16 @@
    "name": "欢乐既已逝去——《3首法国歌曲》第3首，回旋诗",
    "description": "这首简净细腻的人声与钢琴歌曲取材自奥尔良的查理所写的中世纪法国回旋诗。适合学习艺术歌曲。",
    "source": "8ede9a470e97"
+  },
+  "classical-debussy-charles-d-orleans-1": {
+   "name": "天哪，她多么动人！——《查理·德·奥尔良诗歌3首》，第1首",
+   "description": "一首温柔的无伴奏混声四部合唱曲，以柔和的调式和声赞叹心上人。适合合唱音乐会，或在柔情与静思中聆听。",
+   "source": "e1a7377014e8"
+  },
+  "classical-debussy-charles-d-orleans-3": {
+   "name": "冬天啊，你真是个恶棍——《查理·德·奥尔良诗歌3首》，第3首",
+   "description": "一首轻快而辛辣的无伴奏混声四部合唱曲，以锐利的节奏斥责冬天。适合气氛活跃的合唱音乐会。",
+   "source": "48d56a56148b"
   },
   "classical-debussy-clair-de-lune": {
    "name": "月光 — 贝加莫组曲，第3曲",
@@ -4805,6 +5060,11 @@
    "name": "游吟艺人——《前奏曲集》第1册，第12首",
    "description": "俏皮的钢琴前奏曲中，顿挫的节奏、班卓琴般的扫弦与歌舞杂耍式笑料随处可见。适合轻松幽默的时刻。",
    "source": "402d97595bc9"
+  },
+  "classical-debussy-quartet-op10-1": {
+   "name": "G小调弦乐四重奏，作品10，第1乐章：活跃而十分果断",
+   "description": "两把小提琴、一把中提琴和一把大提琴以大胆鲜明的节奏开篇，音乐生动有力。适合欣赏或研习室内乐。",
+   "source": "916b97db798d"
   },
   "classical-debussy-quartet-op10-2": {
    "name": "G小调弦乐四重奏，Op. 10：第2乐章，相当活泼，节奏鲜明",
@@ -4946,6 +5206,11 @@
    "description": "两把小提琴与中提琴、大提琴合奏，以明快流畅的乐章为这部F大调四重奏开篇。八分多钟的乐曲可为Vlog或学习提供背景配乐。",
    "source": "06e2127fc9ef"
   },
+  "classical-dvorak-gypsy-songs-op55-3": {
+   "name": "静寂孤独的森林——《吉卜赛歌曲》，作品55，第3首",
+   "description": "",
+   "source": "e38fc36f21cb"
+  },
   "classical-dvorak-mother-taught": {
    "name": "母亲教我的歌 — 吉卜赛之歌，作品55，第4首",
    "description": "德沃夏克的这首D大调歌曲在这里由钢琴独奏，以轻盈起伏的6/8拍展开。明快流畅的琴声适合片尾字幕或照片幻灯片。",
@@ -4961,10 +5226,20 @@
    "description": "两把小提琴、中提琴与大提琴以鲜明节奏奏出快速的第2乐章。适合欣赏室内乐，也可供研习四重奏。",
    "source": "648b271cb39e"
   },
+  "classical-dvorak-quartet-op105-3": {
+   "name": "降A大调第14弦乐四重奏，作品105，第3乐章：极富歌唱性的慢板",
+   "description": "两把小提琴、一把中提琴和一把大提琴合奏的慢乐章，旋律温暖如歌，富于诗意。适合研习室内乐或静听。",
+   "source": "599797e379ac"
+  },
   "classical-dvorak-quartet-op34-2": {
    "name": "D小调第9号弦乐四重奏，Op. 34：第2乐章，波尔卡风格，诙谐的小快板",
    "description": "两把小提琴、中提琴和大提琴奏出这段波尔卡风格的谐谑曲，轻盈俏皮，节奏鲜明。适合研习室内乐或用作活泼的背景音乐。",
    "source": "be59f8ba81ee"
+  },
+  "classical-dvorak-quartet-op34-3": {
+   "name": "D小调第9弦乐四重奏，作品34，第3乐章：柔板",
+   "description": "两把小提琴、一把中提琴和一把大提琴以收敛的弱音奏出慢乐章，如低声倾诉，细腻传情。适合研习室内乐或静听。",
+   "source": "11a10c736976"
   },
   "classical-dvorak-quartet-op34-4": {
    "name": "D小调第9号弦乐四重奏，Op. 34：第4乐章，终曲，稍快的快板",
@@ -4990,6 +5265,11 @@
    "name": "降E大调第10号弦乐四重奏，Op. 51：第4乐章，终曲，甚快板",
    "description": "两把小提琴、中提琴与大提琴以甚快板奏出活泼的终曲。可作室内乐欣赏，也可用作明快的背景音乐。",
    "source": "45e8e9700090"
+  },
+  "classical-dvorak-quartet-op61-1": {
+   "name": "C大调第11弦乐四重奏，作品61，第1乐章：快板",
+   "description": "两把小提琴、一把中提琴和一把大提琴合奏的首乐章，乐句宽广而富于表情。适合研习室内乐或专心聆听。",
+   "source": "d3595f6e42b7"
   },
   "classical-dykes-almsgiving": {
    "name": "天地海洋之主（ALMSGIVING）",
@@ -5020,6 +5300,11 @@
    "name": "爱的礼赞，作品12",
    "description": "埃尔加原为小提琴与钢琴所写的这首作品，在这个钢琴独奏版本中随二拍子轻柔起伏。温暖的E大调琴声适合招待会或幻灯片。",
    "source": "25b6ee0e637e"
+  },
+  "classical-elgar-shepherds-song-op16-1": {
+   "name": "牧羊人之歌，作品16第1号",
+   "description": "一首抒情的英语独唱曲，钢琴伴奏流淌着田园气息。适合独唱会、乡间场景，也可作柔和的背景音乐。",
+   "source": "c344a6b3f40b"
   },
   "classical-elvey-crown-him": {
    "name": "拥戴主为王（DIADEMATA）",
@@ -5166,6 +5451,11 @@
    "description": "这首德语歌曲为人声与钢琴而作，采用歌德的诗词，唱出漫游者的心声。可作声乐音乐会曲目，也可用于声乐练习。",
    "source": "bcbc28fc0886"
   },
+  "classical-fanny-mendelssohn-wenn-ich-mir-in-stiller-seele": {
+   "name": "当我在宁静的心底（Wenn ich mir in stiller Seele）",
+   "description": "",
+   "source": "ffbc9d56fe25"
+  },
   "classical-farrenc-etude-op50-2": {
    "name": "A小调练习曲，Op. 50 No. 2",
    "description": "短小的A小调钢琴练习曲在平稳的音型上奏出流畅如歌的旋律。适合练习或温柔惆怅的背景。",
@@ -5201,10 +5491,25 @@
    "description": "灿烂的西班牙风格钢琴四手联弹舞曲，以扫弦般的节奏和回旋喜庆的收尾见长。俏皮明亮，适合活泼的场面。",
    "source": "c83b930cc26f"
   },
+  "classical-faure-ecce-fidelis-servus-op54": {
+   "name": "看哪，忠信的仆人（Ecce fidelis servus），作品54",
+   "description": "",
+   "source": "51a9f56bd1f9"
+  },
+  "classical-faure-maria-mater-gratiae-op47-2": {
+   "name": "玛利亚，恩宠之母（Maria, Mater gratiae），作品47第2号",
+   "description": "",
+   "source": "c6560833681c"
+  },
   "classical-faure-op51-3-spleen": {
    "name": "忧郁——《4首歌曲》，Op. 51，第3首",
    "description": "这首法语艺术歌曲为人声与钢琴而作，采用保罗·魏尔伦的诗，选自一套4首的歌曲集。适合练唱，或在沉思时聆听。",
    "source": "05486b69524a"
+  },
+  "classical-faure-op58-3-green": {
+   "name": "绿（Green）——《威尼斯的5首艺术歌曲》，作品58，第3首",
+   "description": "一首温柔的法语独唱曲，歌声轻盈地飘在起伏不安的钢琴音型之上。适合独唱会、安静的夜晚或沉思的场景。",
+   "source": "b33de14e2cde"
   },
   "classical-faure-op7-2-hymne": {
    "name": "赞歌，Op. 7，第2首",
@@ -5245,6 +5550,11 @@
    "name": "皇皇圣体，Op. 65 No. 2",
    "description": "温柔明亮的经文歌由独唱声部、高声部合唱与管风琴演绎。适合礼拜、静祷或平和的背景。",
    "source": "68f9ca2d4eec"
+  },
+  "classical-ferrari-le-sommeil": {
+   "name": "睡眠（Le Sommeil）",
+   "description": "一首带钢琴伴奏的法语独唱曲，轻柔如摇篮曲，此版保留歌词。适合研习声乐，也可作安静的背景音乐。",
+   "source": "98994236536a"
   },
   "classical-field-nocturne-1": {
    "name": "降E大调第1号夜曲，H. 24",
@@ -5486,6 +5796,11 @@
    "description": "",
    "source": "88ecc80e9306"
   },
+  "classical-gabriel-only": {
+   "name": "唯有（Only）",
+   "description": "一首带钢琴伴奏的英语客厅歌曲，温和而富于歌唱性，此版未收歌词。适合研习声乐，也可作安静的背景音乐。",
+   "source": "2c209e88df41"
+  },
   "classical-gabriel-skipper-and-his-boy": {
    "name": "船长和他的男孩",
    "description": "英语歌曲，人声与钢琴以悦耳的旋律讲述船长与男孩的故事。适合欣赏，也可作为音乐会曲目研习。",
@@ -5505,6 +5820,11 @@
    "name": "看啊，看啊，且听",
    "description": "这首题为《看啊，看啊，且听》的英语歌曲由人声与羽管键琴演绎。适合学习艺术歌曲、欣赏古典风情。",
    "source": "2d521c7364ba"
+  },
+  "classical-gasparini-adoramus-te-christe": {
+   "name": "基督，我们朝拜你（Adoramus te, Christe）",
+   "description": "简短而虔诚的混声四部经文歌，各声部按相同的节奏唱出朴素的和声。适合四旬期礼拜、合唱练声，或营造肃静的氛围。",
+   "source": "747184f97051"
   },
   "classical-giuliani-allegretto-op30-5": {
    "name": "小快板，Op. 30，第5首",
@@ -5541,6 +5861,11 @@
    "description": "古诺根据巴赫的第一首前奏曲写成这首冥想曲，此处由大提琴与钢琴合奏。从容的节拍与温暖的G大调音色适合安静的聚会或引导式冥想。",
    "source": "dfe2d493553e"
   },
+  "classical-gounod-green-hill-far-away": {
+   "name": "远方有座青山",
+   "description": "",
+   "source": "e3a436213b43"
+  },
   "classical-gounod-le-soir-cg441": {
    "name": "夜晚，CG 441",
    "description": "这首法语人声与钢琴晚歌以阿尔封斯·德·拉马丁的诗为词。可作声乐音乐会曲目，也可用于声乐练习。",
@@ -5570,6 +5895,16 @@
    "name": "A小调第3号弦乐四重奏：第4乐章，终曲，小快板",
    "description": "这首浪漫主义A小调弦乐四重奏的终曲由拨弦开篇，继而以轻盈流畅的小快板行进。",
    "source": "6844989638ff"
+  },
+  "classical-gounod-regina-coeli-cg106": {
+   "name": "天上母后（Regina coeli），CG 106",
+   "description": "",
+   "source": "72030325a814"
+  },
+  "classical-gounod-serenade-cg437": {
+   "name": "小夜曲，CG 437",
+   "description": "这首轻盈的小夜曲中，钢琴伴奏轻轻摇曳，衬出甜美如歌的人声。适合独唱会或柔和的傍晚。",
+   "source": "e11007e065d3"
   },
   "classical-gounod-six-melodies-1-le-premier-jour-de-mai": {
    "name": "五月初一——《6首艺术歌曲》第1首",
@@ -5661,10 +5996,20 @@
    "description": "这首法语艺术歌曲为人声与钢琴而作，采用皮埃尔·德·龙萨的诗，选自一套6首的歌曲集。适合练唱或静听。",
    "source": "e9ba6b18b5ce"
   },
+  "classical-grandval-nouvelles-melodies-6-chrysa": {
+   "name": "克里萨（Chrysa）——《6首新艺术歌曲》，第6首",
+   "description": "这首带钢琴伴奏的法语独唱曲选自一部六首歌曲的曲集，此版保留歌词。适合研习声乐或轻松聆听。",
+   "source": "b8335d7af7f3"
+  },
   "classical-grandval-sacrifice": {
    "name": "牺牲",
    "description": "这首短小的法语独唱曲配有钢琴伴奏，保留了原词。曲调简练真挚，适合练唱或用作安静的背景音乐。",
    "source": "0dfe78e7f84c"
+  },
+  "classical-grandval-villanelle": {
+   "name": "田园歌（Villanelle）",
+   "description": "一首为人声、长笛与钢琴而作的法语歌曲，长笛在歌声周围穿梭，此版保留歌词。曲调明快，适合独唱会或轻松聆听。",
+   "source": "55911df8ea77"
   },
   "classical-grieg-aftenstemning": {
    "name": "暮色",
@@ -5710,6 +6055,11 @@
    "name": "在山魔王的宫殿中 — 培尔·金特第1组曲，作品46，第4曲",
    "description": "格里格将《培尔·金特》第一组曲的第四曲改为钢琴独奏。轻快的四拍子不断向前，暗沉的B小调琴声适合游戏片段或预告片。",
    "source": "9163715c5006"
+  },
+  "classical-grieg-op48-1-gruss": {
+   "name": "问候——《6首歌曲》，作品48，第1首",
+   "description": "这首带钢琴伴奏的艺术歌曲轻盈如春，伴奏响亮欢快。适合独唱会，也可作明快的间奏。",
+   "source": "9765df40fe65"
   },
   "classical-grieg-sang-til-juletraeet": {
    "name": "圣诞树之歌",
@@ -6436,6 +6786,11 @@
    "description": "两把小提琴、中提琴与大提琴演绎介于小步舞曲与谐谑曲之间的乐章，快速有力，节奏俏皮。适合活泼的场面、充满活力的场面。",
    "source": "9e0b27ea0a38"
   },
+  "classical-haydn-quartet-op76-1-4": {
+   "name": "G大调弦乐四重奏，作品76第1号，Hob. III:75，第4乐章：快板，但不过快",
+   "description": "两把小提琴、一把中提琴和一把大提琴以轻快诙谐的合奏收尾。适合研习室内乐，也可作明快的背景音乐。",
+   "source": "9355a9a2721f"
+  },
   "classical-haydn-quartet-op76-2-1": {
    "name": "五度——D小调弦乐四重奏，Op. 76 No. 2：第1乐章，快板",
    "description": "两把小提琴、中提琴与大提琴围绕下行五度动机奏出严肃的D小调快板。音乐紧凑而富于戏剧性，值得细听。",
@@ -6455,6 +6810,11 @@
    "name": "皇帝——C大调弦乐四重奏，Op. 76 No. 3：第3乐章，小步舞曲，快板",
    "description": "两把小提琴、中提琴与大提琴在这段C大调小步舞曲中踏出庄重有力的三拍子。适合学习、放松聆听。",
    "source": "643dc1f1e54d"
+  },
+  "classical-haydn-quartet-op76-4-2": {
+   "name": "日出——降B大调弦乐四重奏，作品76第4号，Hob. III:78，第2乐章：柔板",
+   "description": "两把小提琴、一把中提琴和一把大提琴合奏的短小慢乐章，宛如一曲圣咏，宁静而庄重。适合研习室内乐或静听。",
+   "source": "c14c486530f0"
   },
   "classical-haydn-quartet-op76-4-3": {
    "name": "日出——降B大调弦乐四重奏，Op. 76 No. 4，Hob. III:78：第3乐章，小步舞曲，快板",
@@ -6666,6 +7026,11 @@
    "description": "这首以花为题的法语艺术歌曲为人声与钢琴而作。适合练唱或静听。",
    "source": "584355441faf"
   },
+  "classical-holmes-contes-divins-1-aubepine-de-saint-patrick": {
+   "name": "圣帕特里克的山楂树——《神圣的故事》，第1首",
+   "description": "这首带钢琴伴奏的法语歌曲选自一部宗教故事曲集，各段分写在两行声乐谱表上，此版未收歌词。适合研习声乐或轻松聆听。",
+   "source": "c0868b74a092"
+  },
   "classical-holmes-contes-divins-3-le-chemin-du-ciel": {
    "name": "天堂之路——《神圣故事》第3首",
    "description": "出自《神圣故事》的法语人声与钢琴歌曲，抒情而虔敬，适合研习独唱会曲目。",
@@ -6795,6 +7160,11 @@
    "name": "爱神的回答——《钢琴与声乐歌曲集》第6首",
    "description": "这首为独唱与钢琴而作的法语艺术歌曲由作曲家亲自填词。适合作为音乐会曲目欣赏。",
    "source": "836a26c977d2"
+  },
+  "classical-holmes-melodies-piano-chant-7-chanson-catalane": {
+   "name": "加泰罗尼亚之歌——《钢琴与人声艺术歌曲集》，第7首",
+   "description": "这首带钢琴伴奏的法语独唱曲采用加泰罗尼亚民歌风格，活泼明快，此版保留歌词。适合独唱会或声乐学习。",
+   "source": "5467515df055"
   },
   "classical-holmes-moutons-des-anges-contes-divins-6": {
    "name": "天使的羊群——《神圣故事》第6首",
@@ -6951,6 +7321,11 @@
    "description": "这首法语艺术歌曲为人声与钢琴而作，采用维克多·雨果的诗词，气氛富于戏剧感，保留原唱词。可在歌曲音乐会上演唱，也适合声乐练习。",
    "source": "56d22b6edf57"
   },
+  "classical-jaell-les-orientales-7-le-voile": {
+   "name": "面纱——《东方诗集》，第7首",
+   "description": "这首带钢琴伴奏的法语独唱曲选自一部东方题材的曲集，富于戏剧性，此版保留歌词。适合独唱会或声乐学习。",
+   "source": "21368989f413"
+  },
   "classical-jaell-melodies-1-a-toi": {
    "name": "致你——《4首歌曲》，第1首",
    "description": "这首法语艺术歌曲为人声与钢琴而作，为全套4首中的首曲，温暖流畅。",
@@ -6960,6 +7335,11 @@
    "name": "幸福如花瓣飘落而去——《4首歌曲》，第4首",
    "description": "这首法语艺术歌曲为人声与钢琴而作，是4首歌曲中的最后一首。适合练唱，或在沉思时聆听。",
    "source": "6a8be52d6fba"
+  },
+  "classical-janacek-quartet-1-1": {
+   "name": "克鲁采奏鸣曲——第1弦乐四重奏，第1乐章：柔板，转流动的速度",
+   "description": "首乐章起初声弱而缓慢，随即显出不安，两把小提琴、一把中提琴和一把大提琴的乐声紧张多变。适合研习室内乐或投入地聆听。",
+   "source": "0fccf98571d2"
   },
   "classical-janacek-quartet-1-2": {
    "name": "克罗采奏鸣曲——第1号弦乐四重奏：第2乐章，流动地",
@@ -7060,6 +7440,11 @@
    "name": "夜歌——《6首歌曲》，Op. 7，第1首",
    "description": "这首德语歌曲为人声与钢琴而作，采用埃马努埃尔·盖贝尔的诗词，是一首夜歌。适合研习艺术歌曲，也可静静欣赏。",
    "source": "8dffedfa3463"
+  },
+  "classical-kinkel-op10-1-nachgefuhl": {
+   "name": "余情——《6首歌曲》，作品10，第1首",
+   "description": "一首极短的德语艺术歌曲，以钢琴伴奏，此版保留歌词。适合研习声乐，或在片刻安静中聆听。",
+   "source": "51f5f171bcdc"
   },
   "classical-kinkel-op10-2-der-kuss": {
    "name": "吻——《6首歌曲》，Op. 10，第2首",
@@ -7166,6 +7551,11 @@
    "description": "这首德语船歌为人声与钢琴而作，采用埃马努埃尔·盖贝尔的诗，选自一套6首的歌曲集。适合练唱或静听。",
    "source": "3645bc4f88e4"
   },
+  "classical-kinkel-op8-4-abendfeier": {
+   "name": "晚间庆典——《6首诗歌》，作品8，第4首",
+   "description": "一首带钢琴伴奏的德语艺术歌曲，洋溢着傍晚的情调，此版保留歌词。适合研习声乐，也可作安静的背景音乐。",
+   "source": "e8d0bd92c3d2"
+  },
   "classical-kinkel-op8-5-trennung": {
    "name": "离别——《6首诗歌》，Op. 8，第5首",
    "description": "这首钢琴伴奏的德语独唱曲唱的是离别，乐谱仅短短一页。适合练唱或用作简短安静的背景音乐。",
@@ -7200,6 +7590,16 @@
    "name": "C大调小奏鸣曲，作品20之1，第1乐章",
    "description": "这首C大调钢琴小奏鸣曲以快速的Allegro开篇。明快的音色与富有活力的四拍子适合儿童游戏或节奏紧凑的动画。",
    "source": "e1894a06c766"
+  },
+  "classical-lalo-quartet-op19-2": {
+   "name": "降E大调弦乐四重奏，作品19，第2乐章：柔板，但不过慢",
+   "description": "两把小提琴、一把中提琴和一把大提琴合奏的慢乐章，旋律徐缓如歌。适合研习室内乐或静听。",
+   "source": "1e05d2ed876b"
+  },
+  "classical-lalo-quartet-op19-4": {
+   "name": "降E大调弦乐四重奏，作品19，第4乐章：终曲，活泼的快板",
+   "description": "两把小提琴、一把中提琴和一把大提琴奏出快速活泼的终曲。适合研习室内乐，也可作充满活力的背景音乐。",
+   "source": "67b5f7cb182f"
   },
   "classical-lang-am-bache-op20": {
    "name": "溪边，Op. 20",
@@ -7341,6 +7741,11 @@
    "description": "这首德语艺术歌曲为人声与钢琴而作，采用克里斯蒂安·赖因霍尔德·克斯特林的诗词，出自一组6首歌曲。适合学习艺术歌曲。",
    "source": "cde8966003c9"
   },
+  "classical-lang-op26-6-schilflied": {
+   "name": "芦苇之歌——《6首歌曲》，作品26，第6首",
+   "description": "一首带钢琴伴奏的德语艺术歌曲，此版保留歌词。适合研习声乐或静听。",
+   "source": "02bd170203ef"
+  },
   "classical-lang-op29-1": {
    "name": "别了，美丽的世界——《悲苦之歌》，Op. 29，第1首",
    "description": "这首德语艺术歌曲为人声与钢琴而作，采用阿尔贝特·策勒的诗词，向世界道别，沉郁抒情，宜沉思时聆听。",
@@ -7365,6 +7770,11 @@
    "name": "向你们致意——《3首歌曲》，Op. 36，第3首",
    "description": "这首为人声与钢琴而作的德语艺术歌曲以问候为题，为一套3首歌曲收尾。适合练唱或欣赏温暖的歌声。",
    "source": "e7cffd8e8c5e"
+  },
+  "classical-lang-op8-2-in-die-ferne": {
+   "name": "向远方——《3首歌曲》，作品8，第2首",
+   "description": "一首带钢琴伴奏的德语艺术歌曲，此版保留歌词。适合研习声乐，也可作安静的背景音乐。",
+   "source": "13a9c003525b"
   },
   "classical-lang-scheideblick-op10-5": {
    "name": "临别的一瞥，Op. 10，第5首",
@@ -7446,10 +7856,20 @@
    "description": "这首法语艺术歌曲为人声与钢琴而作，如曲名所示，唱的是一朵玫瑰花蕾。适合练唱或静听。",
    "source": "2b5e2a1c7fb3"
   },
+  "classical-lehmann-flapper-songs-1-in-the-garden": {
+   "name": "在花园里——《少女之歌》，第1首",
+   "description": "这首短小的英语歌曲选自一部诙谐的声乐曲集，人声与钢琴相伴，此版保留歌词。适合研习声乐或轻松聆听。",
+   "source": "eb785be512bd"
+  },
   "classical-lehmann-flapper-songs-2-this-beautiful-world": {
    "name": "这美丽的世界——《少女之歌》，第2首",
    "description": "这首短小的英语歌曲为人声与钢琴而作，选自一组关于少女的歌曲。适合练唱或轻松欣赏。",
    "source": "348cdcf2845b"
+  },
+  "classical-lehmann-flapper-songs-3-my-sister-nell": {
+   "name": "我的姐妹内尔——《少女之歌》，第3首",
+   "description": "这首带钢琴伴奏的英语短歌选自一部轻松风趣的曲集，曲调俏皮，此版保留歌词。适合研习声乐或轻松聆听。",
+   "source": "54a72ce3396c"
   },
   "classical-lehmann-how-delicious-is-the-winning": {
    "name": "胜利何其甜美",
@@ -7495,6 +7915,11 @@
    "name": "当初恋来敲门——《爱与春之歌》，第2首",
    "description": "这首英语歌曲为男中音和钢琴而作，歌词出自埃马努埃尔·盖贝尔，选自一组歌曲。适合练唱或轻松欣赏。",
    "source": "fb0c83fa34fa"
+  },
+  "classical-lehmann-songs-of-love-and-spring-4-dawning-love": {
+   "name": "初萌的爱——《爱与春之歌》，第4首",
+   "description": "这首英语二重唱选自一部歌曲集，两位歌者在钢琴伴奏下对唱，此版保留歌词。适合声乐音乐会或声乐学习。",
+   "source": "37a576f3d707"
   },
   "classical-lehmann-songs-of-love-and-spring-5": {
    "name": "莫惊扰它——《爱与春之歌》，第5首",
@@ -7550,6 +7975,11 @@
    "name": "晚安，晚安，亲爱的",
    "description": "这首四声部合唱曲由女高音、女低音、男高音和男低音在钢琴伴奏下，以英语唱出亨利·沃兹沃思·朗费罗的诗。适合合唱练习、静听。",
    "source": "58afd6f2bfca"
+  },
+  "classical-liszt-ave-maris-stella-s34": {
+   "name": "万福，海洋之星（Ave maris stella），S. 34",
+   "description": "",
+   "source": "ec5933012c58"
   },
   "classical-liszt-diabelli-variation-s147": {
    "name": "迪亚贝利圆舞曲主题变奏，S. 147",
@@ -7616,6 +8046,11 @@
    "description": "麦克道威尔的《森林素描》以一首短小的A大调钢琴小品开篇。轻柔流动的二拍子适合做冥想或幻灯片的明快背景配乐。",
    "source": "ec62545d7940"
   },
+  "classical-mahler-fahrender-gesell-2-ging-heut-morgen-ubers-feld": {
+   "name": "今晨我走过田野——《旅行者之歌》，第2首",
+   "description": "这首带钢琴伴奏的德语歌曲选自一部声乐套曲，此版保留歌词。曲调清新，节奏如同行走的步伐，适合独唱会，也适合想听明快音乐的时候。",
+   "source": "9d294635b46a"
+  },
   "classical-mahler-fahrender-gesell-4-zwei-blauen-augen": {
    "name": "爱人那双蓝眼睛——《旅行者之歌》，第4首",
    "description": "这首钢琴伴奏的德语独唱曲为声乐套曲《旅行者之歌》收尾，曲调缓慢，流露出无奈与认命之情。适合练唱，也可用作低沉的背景音乐。",
@@ -7650,6 +8085,11 @@
    "name": "莱茵小传说——《少年魔角》第7首",
    "description": "这首德语人声与钢琴歌曲是德国民间诗歌谱曲集的第7首。可在声乐音乐会上欣赏，也适合研习艺术歌曲。",
    "source": "b5af31c37979"
+  },
+  "classical-marcello-canon-in-omnem-terram": {
+   "name": "三重卡农：他们的声音传遍大地（In omnem terram exivit sonus eorum）",
+   "description": "",
+   "source": "151221c63cff"
   },
   "classical-marshall-ask-me-no-more": {
    "name": "别再问我",
@@ -7696,6 +8136,11 @@
    "description": "这首短小的德语艺术歌曲为人声与钢琴而作，选自一套3首的歌曲集。适合练唱或静听。",
    "source": "48f6ef6ca863"
   },
+  "classical-mayer-op7-2-o-lass-mich-dein-gedenken": {
+   "name": "哦，让我思念你——《3首歌曲》，作品7，第2首",
+   "description": "一首短小的德语艺术歌曲，为人声与钢琴而作，此版未收歌词。适合研习声乐，也可作安静的背景音乐。",
+   "source": "85aef5cdf919"
+  },
   "classical-mayer-quartet-a-major-1": {
    "name": "A大调弦乐四重奏：第1乐章，稍慢的柔板",
    "description": "这段A大调弦乐四重奏的开篇乐章由两把小提琴、中提琴和大提琴缓缓奏起，抒情旋律铺陈开来，篇幅较长。适合研习室内乐或用作平静的背景音乐。",
@@ -7726,6 +8171,11 @@
    "description": "这首为弦乐四重奏而作的D大调谐谑曲节奏轻快，速度标记为快板。适合轻松欣赏或研习。",
    "source": "c1f0ce24db71"
   },
+  "classical-mayer-quartet-d-major-4": {
+   "name": "D大调弦乐四重奏，第4乐章：终曲，快板",
+   "description": "两把小提琴、一把中提琴和一把大提琴以明快繁忙的快板收尾。适合研习室内乐，也可作富有动感的背景音乐。",
+   "source": "089fdd205164"
+  },
   "classical-mayer-quartet-d-minor-3": {
    "name": "D小调弦乐四重奏：第3乐章，急板",
    "description": "这段篇幅较长的急板出自D小调弦乐四重奏，由两把小提琴、中提琴与大提琴快速演奏。适合欣赏室内乐，也可供研习四重奏。",
@@ -7750,6 +8200,11 @@
    "name": "E小调弦乐四重奏：第3乐章，谐谑曲，活泼的快板",
    "description": "这首快速的谐谑曲是弦乐四重奏的第3乐章，由两把小提琴、中提琴和大提琴演奏。适合欣赏和研习室内乐。",
    "source": "0d0b6b94ac8c"
+  },
+  "classical-mayer-quartet-f-major-1": {
+   "name": "F大调弦乐四重奏，第1乐章：中庸的快板",
+   "description": "两把小提琴、一把中提琴和一把大提琴以适中的快板开场。适合研习室内乐，也可作平静的背景音乐。",
+   "source": "968056b77576"
   },
   "classical-mayer-quartet-f-major-3": {
    "name": "F大调弦乐四重奏：第4乐章，终曲，小快板",
@@ -7806,6 +8261,11 @@
    "description": "",
    "source": "58f11d7aa837"
   },
+  "classical-mendelssohn-heilig-double-choir": {
+   "name": "圣哉（双合唱团）",
+   "description": "",
+   "source": "1379726adfb0"
+  },
   "classical-mendelssohn-herbstlied-op48-6": {
    "name": "秋之歌，Op. 48，第6首",
    "description": "女高音、女低音、男高音与男低音唱出温暖的浪漫主义和声，是一首秋天的混声四部合唱。适合沉思、应季的场合、合唱场合。",
@@ -7816,10 +8276,40 @@
    "description": "门德尔松的《意大利交响曲》以活泼的快板开篇，此处由钢琴独奏。快速起伏的6/8拍与明朗的A大调音色适合为较长的视频或游戏片段配乐。",
    "source": "1363142de36a"
   },
+  "classical-mendelssohn-kyrie-double-choir": {
+   "name": "求主垂怜（Kyrie eleison，双合唱团）",
+   "description": "",
+   "source": "172653fc41f8"
+  },
   "classical-mendelssohn-liebe-und-wein-op50-5": {
    "name": "爱与酒，Op. 50，第5首",
    "description": "",
    "source": "9e9c10f6e89e"
+  },
+  "classical-mendelssohn-op41-2-entflieh-mit-mir": {
+   "name": "随我远走——《6首户外歌曲》，作品41，第2首",
+   "description": "",
+   "source": "d9cafe54636d"
+  },
+  "classical-mendelssohn-op41-3-es-fiel-ein-reif": {
+   "name": "霜降了——《户外歌曲》，作品41，第3首",
+   "description": "",
+   "source": "989063038a12"
+  },
+  "classical-mendelssohn-op41-4-auf-ihrem-grab": {
+   "name": "在她的墓上——《6首户外歌曲》，作品41，第4首",
+   "description": "",
+   "source": "c76a76a74a64"
+  },
+  "classical-mendelssohn-op59-4-die-nachtigall": {
+   "name": "夜莺——《6首户外歌曲》，作品59，第4首",
+   "description": "",
+   "source": "26f68bd41085"
+  },
+  "classical-mendelssohn-op79-6-am-karfreitage": {
+   "name": "受难日——《6首格言经文歌》，作品79，第6首",
+   "description": "",
+   "source": "513f0a40b08e"
   },
   "classical-mendelssohn-op86-2-morgenlied": {
    "name": "晨歌——《6首歌曲》，Op. 86 No. 2，MWV K 123",
@@ -7846,10 +8336,30 @@
    "description": "两把小提琴、中提琴与大提琴以小快板奏出优雅的小歌谣，轻盈如歌。",
    "source": "06add9c86ab8"
   },
+  "classical-mendelssohn-quartet-op12-3": {
+   "name": "降E大调第1弦乐四重奏，作品12，第3乐章：富于表情的行板",
+   "description": "两把小提琴、一把中提琴和一把大提琴合奏的慢乐章，篇幅短小而意味深长。适合研习室内乐或静听。",
+   "source": "0593aa1f00b5"
+  },
+  "classical-mendelssohn-quartet-op12-4": {
+   "name": "降E大调第1弦乐四重奏，作品12，第4乐章：极快而活泼的快板",
+   "description": "两把小提琴、一把中提琴和一把大提琴以迅疾的终曲收尾，明亮的音响不断向前推进。适合研习室内乐，也可作富有动感的背景音乐。",
+   "source": "2c68347b4d62"
+  },
+  "classical-mendelssohn-quartet-op13-4": {
+   "name": "A小调第2弦乐四重奏，作品13，第4乐章：急板",
+   "description": "两把小提琴、一把中提琴和一把大提琴奏出迅急动荡的终曲。适合研习室内乐或投入地聆听。",
+   "source": "006c87b9a3f6"
+  },
   "classical-mendelssohn-quartet-op44-1-2": {
    "name": "第3号弦乐四重奏，Op. 44 No. 1：第2乐章，小步舞曲，稍快地",
    "description": "两把小提琴、中提琴和大提琴以稍快的速度奏出这首优雅的小步舞曲。旋律轻盈流畅，适合研习室内乐或用作悦耳的背景音乐。",
    "source": "79b61e8d8bcd"
+  },
+  "classical-mendelssohn-quartet-op44-1-3": {
+   "name": "第3弦乐四重奏，作品44第1号，第3乐章：富于表情而流动的行板",
+   "description": "两把小提琴、一把中提琴和一把大提琴合奏的慢乐章，旋律流畅，情感丰富。适合研习室内乐或静听。",
+   "source": "3a9c473506ce"
   },
   "classical-mendelssohn-quartet-op44-1-i": {
    "name": "D大调第3号弦乐四重奏，Op. 44 No. 1：第1乐章，活泼的甚快板",
@@ -7901,6 +8411,16 @@
    "description": "抒情的钢琴无词歌以流动伴奏衬托如歌的旋律。温柔暖心，适合静听或放松学习。",
    "source": "f806a992662c"
   },
+  "classical-mendelssohn-sprueche-op79-1-weihnachten": {
+   "name": "圣诞节——《6首格言经文歌》，作品79，第1首",
+   "description": "",
+   "source": "cabcb23fee55"
+  },
+  "classical-mendelssohn-sprueche-op79-5-im-advent": {
+   "name": "将临期——《6首格言经文歌》，作品79，第5首",
+   "description": "",
+   "source": "38778e507fe4"
+  },
   "classical-mendelssohn-venetian-gondola": {
    "name": "威尼斯船歌 — 无词歌，作品19b之6",
    "description": "这首无词的威尼斯船歌由钢琴独奏，随6/8拍轻轻摇曳。G小调旋律起伏间带着沉思意味，适合安静的视频片段或学习时聆听。",
@@ -7910,6 +8430,11 @@
    "name": "婚礼进行曲 — 仲夏夜之梦，作品61",
    "description": "在这首管弦乐婚礼进行曲的钢琴版中，明快的C大调乐声与稳健的步伐相应，适合婚礼队伍行进或仪式收尾。",
    "source": "4dff76592a5d"
+  },
+  "classical-mendelssohn-zum-abendsegen": {
+   "name": "晚祷（Zum Abendsegen）",
+   "description": "",
+   "source": "9be070929f5f"
   },
   "classical-mills-georgia-camp-meeting": {
    "name": "在佐治亚州的露营布道会上",
@@ -7931,6 +8456,11 @@
    "description": "悲戚的五声部无伴奏合唱牧歌，痛苦的和声起伏不息。适合肃穆、沉思的时刻。",
    "source": "25860caf2a2f"
   },
+  "classical-monteverdi-perche-se-modiavi": {
+   "name": "你既恨我，为何……（Perché se m'odiavi）",
+   "description": "",
+   "source": "8f50f5d857f9"
+  },
   "classical-mounsey-o-the-merry-merry-spring-songs-of-remembrance-5": {
    "name": "啊，欢快的春天！——《回忆之歌》第5首",
    "description": "这首英语歌曲为人声与钢琴而作，唱的是查尔斯·麦凯写春天的诗篇。适合学习艺术歌曲、欣赏沙龙歌曲。",
@@ -7950,6 +8480,11 @@
    "name": "夏风之歌——《回忆之歌》第6首",
    "description": "这首套曲中的英语歌曲以乔治·达利的诗为词，由人声与钢琴演绎。可作声乐音乐会曲目，也可用于声乐练习。",
    "source": "59009d78bc62"
+  },
+  "classical-mozart-abendempfindung-k523": {
+   "name": "黄昏的感怀，K. 523",
+   "description": "一首沉静内省的声乐与钢琴晚歌，歌声随着词意自由流动，似在追寻答案。适合独唱会或安静聆听。",
+   "source": "a285b39b286a"
   },
   "classical-mozart-alla-turca-variations": {
    "name": "第11号钢琴奏鸣曲，K. 331，第1乐章Andante grazioso与变奏",
@@ -8466,6 +9001,16 @@
    "description": "这首短小的法语独唱小夜曲是10首歌曲中的第1首，钢琴伴奏轻柔摇曳。适合练唱，也可用作柔和的背景音乐。",
    "source": "fe0d4260a0a4"
   },
+  "classical-munktell-10-songs-2-dans-le-lointain-des-bois": {
+   "name": "在树林深处——《10首歌曲》，第2首",
+   "description": "一首有钢琴伴奏的法语独唱曲，选自一部十首歌曲的曲集，此版保留歌词。适合研习声乐或轻松聆听。",
+   "source": "ba513f5d45e3"
+  },
+  "classical-munktell-10-songs-6-fascination": {
+   "name": "着迷（Fascination）——《10首歌曲》，第6首",
+   "description": "这首法语艺术歌曲为人声与钢琴而作，取词于埃玛·斯帕雷的诗，选自一部十首歌曲的曲集，此版保留歌词。适合研习声乐或静听。",
+   "source": "de5de34702d4"
+  },
   "classical-munktell-10-songs-8-exil-d-amour": {
    "name": "爱的流放——《10首歌曲》第8首",
    "description": "这首法语艺术歌曲为人声与钢琴而作，选自一套10首的歌曲集。适合练唱或静听。",
@@ -8475,6 +9020,11 @@
    "name": "夜里听见的声音——《10首歌曲》第3首",
    "description": "这首法语人声与钢琴歌曲出自一套10首歌曲。可作声乐音乐会曲目，也可用于声乐练习。",
    "source": "4a1bbbffceca"
+  },
+  "classical-munktell-fjerran-pa-enslig-stig": {
+   "name": "远方孤寂的小径上（Fjerran på enslig stig）",
+   "description": "一首带钢琴伴奏的瑞典语独唱曲，安静而富于歌唱性，此版保留歌词。适合研习声乐，也可作平和的背景音乐。",
+   "source": "e0d755cfd4da"
   },
   "classical-munktell-osterns-natt": {
    "name": "东方之夜",
@@ -8560,6 +9110,11 @@
    "name": "康康舞曲 — 地狱中的奥菲欧，地狱加洛普舞曲",
    "description": "这首管弦乐加洛普舞曲的钢琴版由引子转入轻快的康康舞曲，最后以八度音收尾。明快的二拍子富有推动力，适合游戏和动画。",
    "source": "64eaac835fb4"
+  },
+  "classical-offenbach-chanson-de-fortunio": {
+   "name": "福尔图尼奥之歌",
+   "description": "一首温柔轻盈的人声与钢琴浪漫曲，唱的是羞怯的恋人如何把爱意藏在心底。适合独唱会，也可作柔和的背景音乐。",
+   "source": "422432583e3a"
   },
   "classical-okano-haru-ogawa": {
    "name": "春天的小溪",
@@ -9026,6 +9581,11 @@
    "description": "",
    "source": "2fbe5eb4ad65"
   },
+  "classical-r-strauss-cacilie-op27-2": {
+   "name": "塞西莉，作品27第2号",
+   "description": "一首热烈的情歌，钢琴如波涛般涌动，托起翱翔的歌声。适合独唱会或情感激昂的时刻。",
+   "source": "345ba143bca3"
+  },
   "classical-rachmaninoff-moment-musical-3": {
    "name": "B小调第3号音乐瞬间，Op. 16",
    "description": "这首B小调钢琴曲阴郁如葬礼进行曲，沉重和弦伴随哀婉旋律。适合凝重的戏剧或挽歌场景。",
@@ -9076,6 +9636,16 @@
    "description": "",
    "source": "740c7384d894"
   },
+  "classical-ravel-chants-populaires-2-chanson-francaise": {
+   "name": "法国民歌——《民歌集》，第2首",
+   "description": "一首轻快的人声与钢琴民歌改编曲，有着乡间舞曲摇曳的节奏。适合独唱会、法国主题晚会或田园场景。",
+   "source": "d58b44522d31"
+  },
+  "classical-ravel-melodies-grecques-1-chanson-de-la-mariee": {
+   "name": "新娘之歌——《5首希腊民歌》，第1首",
+   "description": "明快的民歌改编曲中，歌声伴着轻快摇曳的钢琴，唤新娘醒来。适合独唱会、婚礼或喜悦的场景。",
+   "source": "857e40391f16"
+  },
   "classical-ravel-pavane": {
    "name": "悼念公主的帕凡舞曲",
    "description": "这首帕凡舞曲为钢琴独奏而写，G大调的舞步从容舒展。平静明朗的气氛适合安静学习，也适合视频的最后几分钟。",
@@ -9090,6 +9660,16 @@
    "name": "小伯利恒（ST. LOUIS）",
    "description": "这首温柔的F大调颂歌仅用合唱演绎。缓慢均匀的节拍适合为活动或儿童幻灯片放映营造平静的氛围。",
    "source": "c9f5070f67bd"
+  },
+  "classical-reger-maria-wiegenlied-op76-52": {
+   "name": "玛利亚的摇篮曲，作品76第52号",
+   "description": "一首带钢琴伴奏的摇篮曲，歌声温柔，节奏轻轻摇曳。适合圣诞节、哄睡或安静聆听。",
+   "source": "c9db5ad7a260"
+  },
+  "classical-reger-quartet-op109-3": {
+   "name": "降E大调第4弦乐四重奏，作品109，第3乐章：小广板",
+   "description": "两把小提琴、一把中提琴和一把大提琴合奏的慢乐章情感丰富，音色浓厚，似在探寻。适合研习室内乐或沉思时聆听。",
+   "source": "869c623c51d9"
   },
   "classical-reichardt-12-gesange-1-fruhlingslied": {
    "name": "春之歌——《12首德语与意大利语浪漫歌曲》，第1首",
@@ -9305,6 +9885,11 @@
    "name": "塞维利亚的理发师序曲",
    "description": "长笛、单簧管、铜管与弦乐为这首明快的E大调管弦乐序曲各添一笔音色。快速的步调适合游戏或儿童动画的开场。",
    "source": "9461227a5ab5"
+  },
+  "classical-rossini-cantemus-domino": {
+   "name": "让我们向主歌唱（Cantemus Domino）",
+   "description": "",
+   "source": "9d5bfe7eb523"
   },
   "classical-rossini-canzonetta-spagnuola": {
    "name": "西班牙小曲（在我的色彩之间）",
@@ -9706,6 +10291,16 @@
    "description": "在这首D大调歌曲中，单簧管在钢琴伴奏下吹奏原本由人声演唱的旋律。旋律明快从容，适合做幻灯片的轻柔背景配乐。",
    "source": "4a9b26944662"
   },
+  "classical-schubert-an-die-sonne-d439": {
+   "name": "致太阳，D. 439",
+   "description": "四个混声声部与钢琴一起颂赞太阳，乐句宽广，和声温暖而庄严。适合合唱音乐会，或在安静中振奋精神。",
+   "source": "3fb931f04862"
+  },
+  "classical-schubert-auf-dem-wasser-zu-singen-d774": {
+   "name": "水上吟，D. 774",
+   "description": "钢琴的音型荡起涟漪，仿佛水面泛光，歌声随之流淌，带着淡淡的惆怅。适合独唱会或静听。",
+   "source": "88ce9f8db263"
+  },
   "classical-schubert-aufloesung-d807": {
    "name": "消融，D. 807",
    "description": "这首德语歌曲为人声与钢琴而作，采用约翰·迈尔霍费尔的诗词，情感和织体变化丰富。适合研习艺术歌曲，也值得凝神细听。",
@@ -9740,6 +10335,11 @@
    "name": "阿特拉斯——《天鹅之歌》，D. 957，第8首",
    "description": "这首德语艺术歌曲为独唱与钢琴而作，采用海因里希·海涅的诗词，严肃凝重。可作声乐音乐会曲目，也可用于声乐练习。",
    "source": "6f5e7b951a88"
+  },
+  "classical-schubert-der-tanz-d826": {
+   "name": "舞蹈，D. 826",
+   "description": "",
+   "source": "d14fe515c7b6"
   },
   "classical-schubert-der-zwerg-d771": {
    "name": "侏儒，D. 771",
@@ -9831,6 +10431,11 @@
    "description": "这首德语艺术歌曲为独唱与钢琴而作，采用弗里德里希·吕克特的诗词，旋律流畅，写尽从欢笑到落泪的心绪变化。适合欣赏抒情的音乐会曲目。",
    "source": "eb1d82279388"
   },
+  "classical-schubert-lebenslust-d609": {
+   "name": "生之乐，D. 609",
+   "description": "",
+   "source": "876316798980"
+  },
   "classical-schubert-liebesrausch-d179": {
    "name": "爱的陶醉，D. 179",
    "description": "这首短小的德语艺术歌曲为人声与钢琴而作，谱自特奥多尔·克尔纳的诗。适合在独唱音乐会上演唱或用于声乐练习。",
@@ -9845,6 +10450,11 @@
    "name": "菩提树 — 冬之旅，D. 911，第5首",
    "description": "《冬之旅》的第五首歌曲由合唱与钢琴演绎，随三拍子从容前行。轻柔摇曳的节奏与明朗的E大调音色适合做幻灯片或学习时的平静背景配乐。",
    "source": "f3a4dd28c768"
+  },
+  "classical-schubert-majestatsche-sonnenrosse-ttb": {
+   "name": "威严的太阳神驹（Majestät'sche Sonnenrosse）",
+   "description": "",
+   "source": "4441e6fa6fd6"
   },
   "classical-schubert-meeres-stille-op3-2": {
    "name": "海的寂静，Op. 3，第2首",
@@ -9875,6 +10485,21 @@
    "name": "诺曼之歌，D. 846",
    "description": "这首钢琴伴奏的德语独唱曲采用叙事性歌词，篇幅较长。适合练唱或用作强劲有力的背景音乐。",
    "source": "b991a06eff61"
+  },
+  "classical-schubert-op17-2-liebe-d983a": {
+   "name": "爱——《4首歌曲》，作品17，第2首，D. 983A",
+   "description": "一首短小温柔的无伴奏男声四部合唱。适合合唱学习，也可作柔和的声乐间奏。",
+   "source": "d22175d9c588"
+  },
+  "classical-schubert-op17-3-zum-rundetanz-d983b": {
+   "name": "来跳轮舞——《4首歌曲》，作品17，第3首，D. 983B",
+   "description": "",
+   "source": "2586ef54efa1"
+  },
+  "classical-schubert-op17-4-die-nacht-d983c": {
+   "name": "夜——《4首歌曲》，作品17，第4首，D. 983C",
+   "description": "四个男声声部无伴奏唱出的晚歌，宁静而虔敬。适合合唱学习或安静的夜晚。",
+   "source": "f8641cfa3074"
   },
   "classical-schubert-op96-1-die-sterne-d939": {
    "name": "星星——《4首歌曲》，Op. 96 No. 1，D. 939",
@@ -9996,6 +10621,11 @@
    "description": "两名男高音与两名男低音无伴奏演唱拉丁语圣母祷文。适合合唱练习、虔敬聆听。",
    "source": "3c5f79174810"
   },
+  "classical-schubert-schafers-klagelied-d121": {
+   "name": "牧羊人的悲歌，D. 121",
+   "description": "带钢琴伴奏的艺术歌曲，牧羊人的哀诉随旋律轻轻摇曳，透着忧郁。适合独唱会或沉思时聆听。",
+   "source": "a7d3562224f6"
+  },
   "classical-schubert-schoene-muellerin-12-pause": {
    "name": "休止——《美丽的磨坊女》，D. 795，第12首",
    "description": "这首德语歌曲为人声与钢琴而作，采用威廉·缪勒的诗词，钢琴轻轻流动，情绪感伤内省。适合学习艺术歌曲、静心聆听。",
@@ -10011,6 +10641,11 @@
    "description": "这首德语艺术歌曲为人声与钢琴而作，采用威廉·缪勒的诗词。适合在声乐音乐会上欣赏，也可用于声乐练习。",
    "source": "75d136e4573d"
   },
+  "classical-schubert-schone-mullerin-1-das-wandern": {
+   "name": "流浪——《美丽的磨坊女》，D. 795，第1首",
+   "description": "一首欢快的分节歌，钢琴像磨坊的水轮般旋转，衬着大步前行的歌调。适合研习，或在轻快的步行节奏中聆听。",
+   "source": "a5985d9cc988"
+  },
   "classical-schubert-schone-mullerin-10": {
    "name": "泪雨——《美丽的磨坊女》，D. 795，第10首",
    "description": "这首德语艺术歌曲为独唱与钢琴而作，采用威廉·缪勒的诗词，伴奏柔和摇曳，情意温柔。适合安静的场合，也适合欣赏惆怅的音乐会曲目。",
@@ -10020,6 +10655,11 @@
    "name": "系着绿色的琴带——《美丽的磨坊女》，D. 795，第13首",
    "description": "这首德语艺术歌曲为人声与钢琴而作，采用威廉·缪勒的诗词，出自描写磨坊工人旅程的套曲，题名指一条绿色的琉特琴带。可供研习艺术歌曲，也适合在声乐音乐会上欣赏。",
    "source": "cf45891833e9"
+  },
+  "classical-schubert-schone-mullerin-14-der-jager": {
+   "name": "猎人——《美丽的磨坊女》，D. 795，第14首",
+   "description": "一首短小的人声与钢琴歌曲，奔驰的节奏中处处响起猎号般的音型，躁动不安。适合研习，或想听活跃紧张的音乐时播放。",
+   "source": "e69ccee1bc61"
   },
   "classical-schubert-schone-mullerin-15-eifersucht-und-stolz": {
    "name": "嫉妒与骄傲——《美丽的磨坊女》，D. 795，第15首",
@@ -10110,6 +10750,11 @@
    "name": "春的渴望——《天鹅之歌》，D. 957，第3首",
    "description": "这首德语独唱曲篇幅较长，钢琴伴奏不断向前推进，透出急切不安的情绪。适合练唱或用作充满活力的背景音乐。",
    "source": "341070ec7497"
+  },
+  "classical-schubert-schwanengesang-d957-6-in-der-ferne": {
+   "name": "在远方——《天鹅之歌》，D. 957，第6首",
+   "description": "这首带钢琴伴奏的德语艺术歌曲选自一部晚期曲集，色调阴郁，似在苦苦求索，此版保留歌词。适合独唱会或沉思时聆听。",
+   "source": "5834db1bf79e"
   },
   "classical-schubert-schwanengesang-d957-9": {
    "name": "她的肖像——《天鹅之歌》，D. 957，第9首",
@@ -10386,10 +11031,20 @@
    "description": "这首德语艺术歌曲选自一部声乐套曲，为人声与钢琴而作，谱自阿德尔贝特·冯·沙米索的诗。适合在独唱音乐会上演唱或用于声乐练习。",
    "source": "1b765e9d606d"
   },
+  "classical-schumann-frauenliebe-op42-5-helft-mir-ihr-schwestern": {
+   "name": "姐妹们，快来帮我——《妇女的爱情与生活》，作品42，第5首",
+   "description": "一位新娘在婚礼上欢喜地歌唱。这首带钢琴伴奏的德语艺术歌曲选自一部声乐套曲，此版保留歌词，适合独唱会或声乐学习。",
+   "source": "587de4426159"
+  },
   "classical-schumann-happy-farmer": {
    "name": "快乐的农夫 — 少年钢琴曲集，作品68，第10首",
    "description": "这首短小的F大调钢琴曲迈着欢快的四拍子步伐前行。它适合儿童游戏或动画视频的开场。",
    "source": "9ecba25793ff"
+  },
+  "classical-schumann-liederkreis-op24-3-ich-wandelte": {
+   "name": "我漫步在树丛间——《歌曲集》，作品24，第3首",
+   "description": "这首安静惆怅的人声与钢琴艺术歌曲写人在树下漫步，仿佛听见树木低语。适合准备独唱会时研习，或沉思时聆听。",
+   "source": "23bc97a6be69"
   },
   "classical-schumann-liederkreis-op39-1-in-der-fremde-i": {
    "name": "在异乡（其一）——《歌曲集》，Op. 39，第1首",
@@ -10410,6 +11065,11 @@
    "name": "春夜——《歌曲集》，Op. 39，第12首",
    "description": "这首德语艺术歌曲为人声与钢琴而作，采用艾兴多尔夫的诗词，是一部声乐套曲的终曲。可作声乐音乐会曲目，也可用于声乐练习。",
    "source": "94526546484a"
+  },
+  "classical-schumann-liederkreis-op39-3-waldesgesprach": {
+   "name": "林中对话——《歌曲集》，作品39，第3首",
+   "description": "这首带钢琴伴奏的德语艺术歌曲选自一部声乐套曲，写的是林中一场对话，此版保留歌词。适合独唱会或声乐学习。",
+   "source": "0698132963cc"
   },
   "classical-schumann-liederkreis-op39-4-die-stille": {
    "name": "寂静——《歌曲集》，Op. 39，第4首",
@@ -10541,6 +11201,21 @@
    "description": "这首短小的德语独唱曲配有钢琴伴奏，是5首歌曲中的最后一首，让弄臣以歌声收场。适合练唱或用作诙谐的背景音乐。",
    "source": "8e7434126ea4"
   },
+  "classical-schumann-op29-3-zigeunerleben": {
+   "name": "吉卜赛人的生活——《3首诗歌》，作品29，第3首",
+   "description": "",
+   "source": "f4a709992571"
+  },
+  "classical-schumann-op55-2-zahnweh": {
+   "name": "牙痛——《5首歌曲》，作品55，第2首",
+   "description": "",
+   "source": "2f7aef61684e"
+  },
+  "classical-schumann-op67-3-heidenroslein": {
+   "name": "野玫瑰——《浪漫曲与叙事曲第1集》，作品67，第3首",
+   "description": "",
+   "source": "fd55d4a3a560"
+  },
   "classical-schumann-op96-3-ihre-stimme": {
    "name": "她的声音——《歌曲与歌谣》第4卷，Op. 96，第3首",
    "description": "这首德语艺术歌曲为人声与钢琴而作，采用奥古斯特·冯·普拉滕的诗，选自晚期的一部歌曲集。适合练唱或静听。",
@@ -10550,6 +11225,11 @@
    "name": "歌已唱过——《歌曲与歌谣》第4卷，Op. 96，第4首",
    "description": "这首德语艺术歌曲为人声与钢琴而作，采用威廉·舍普夫的诗词。适合在声乐音乐会上欣赏，也可用于声乐练习。",
    "source": "9a0c3f374fd6"
+  },
+  "classical-schumann-op96-5-himmel-und-erde": {
+   "name": "天与地——《歌曲与歌谣》，第4卷，作品96，第5首",
+   "description": "一首带钢琴伴奏的短小德语艺术歌曲，此版保留歌词。适合研习声乐或静听。",
+   "source": "31d8fc2ee4e0"
   },
   "classical-schumann-paganini-concert-study-op10-3": {
    "name": "据帕格尼尼而作的音乐会练习曲，Op. 10，第3首",
@@ -10626,6 +11306,11 @@
    "description": "轻盈起伏的6/8拍推动这首短小的A小调钢琴曲向前发展。沉思的气氛适合儿童游戏或动画中较为安静的场景。",
    "source": "815de7fc5225"
   },
+  "classical-schutz-habe-deine-lust-swv311": {
+   "name": "以主为乐，SWV 311",
+   "description": "",
+   "source": "7d53afbf0ad1"
+  },
   "classical-scott-frog-legs": {
    "name": "蛙腿拉格",
    "description": "詹姆斯·斯科特的这首经典拉格泰姆明快活泼，切分节奏的乐句在琴键间跳跃。适合俏皮、怀旧或默片风格的场景。",
@@ -10675,6 +11360,11 @@
    "name": "丑角之舞 — 被出卖的新嫁娘",
    "description": "在这首选自《被出卖的新嫁娘》的明快管弦乐舞曲中，笛子、长笛与铜管、弦乐和鼓组合奏。轻快的二拍子适合喜剧动画或活泼的游戏场景。",
    "source": "4c959a36ce56"
+  },
+  "classical-smetana-quartet-1-1": {
+   "name": "我的一生——E小调第1弦乐四重奏，第1乐章：生动热情的快板",
+   "description": "两把小提琴、一把中提琴和一把大提琴以热情的快板开场，声势激荡而急切。适合研习室内乐或投入地聆听。",
+   "source": "f99f4b96a42f"
   },
   "classical-smetana-quartet-1-3": {
    "name": "我的一生——E小调第1号弦乐四重奏：第3乐章，绵延的广板",
@@ -10736,10 +11426,20 @@
    "description": "这首小调英国圣诞颂歌采用斯坦纳编配的四声部和声，质朴有力，略带惆怅。适合圣诞场景、冬日集市和节日问候。",
    "source": "aa6be3a621da"
   },
+  "classical-stainer-god-so-loved-the-world": {
+   "name": "上帝如此爱世人——《耶稣受难》",
+   "description": "一首轻柔的无伴奏混声四部合唱，乐句在平静虔诚的气氛中上扬。适合受难期礼拜、合唱音乐会或沉思的时刻。",
+   "source": "e365545e613f"
+  },
   "classical-stainer-three-ships": {
    "name": "我看见三艘船",
    "description": "四声部合唱团以轻盈摇曳的6/8拍唱起这首圣诞颂歌，先唱G大调，再转为F大调三声部编配，第一段歌词用英语演唱。乐曲明快喜庆，适合节日视频、祝福幻灯片和应季活动。",
    "source": "5400ee45c454"
+  },
+  "classical-stanford-beati-quorum-via-op38-3": {
+   "name": "行正道者有福（Beati quorum via），作品38第3号",
+   "description": "",
+   "source": "9b3be7b82f2a"
   },
   "classical-stanford-bridges-op43-3": {
    "name": "说吧，啊，说吧！音乐这样问——《布里奇斯诗歌3首》，Op. 43 No. 3",
@@ -10806,6 +11506,16 @@
    "description": "两把小提琴、中提琴和大提琴演奏的开篇乐章篇幅较长，速度很快。音乐充满活力，主题展开充分，适合研习室内乐或用作动感的背景音乐。",
    "source": "4a8fbe998e61"
   },
+  "classical-stanford-quartet-op44-2": {
+   "name": "G大调第1弦乐四重奏，作品44，第2乐章：略快而优雅",
+   "description": "两把小提琴、一把中提琴和一把大提琴奏出轻盈优雅的中间乐章。适合研习室内乐，也可作轻松悦耳的背景音乐。",
+   "source": "d8d935749098"
+  },
+  "classical-stanford-quartet-op44-3": {
+   "name": "G大调第1弦乐四重奏，作品44，第3乐章：极富表情的广板",
+   "description": "两把小提琴、一把中提琴和一把大提琴合奏的慢乐章，乐句舒缓，情感深切。适合研习室内乐或沉思时聆听。",
+   "source": "2b6057c58024"
+  },
   "classical-stanford-quartet-op44-4": {
    "name": "G大调第1号弦乐四重奏，Op. 44：第4乐章，甚快板",
    "description": "这部弦乐四重奏以篇幅较长的甚快板收尾，由两把小提琴、中提琴和大提琴快速奏出。适合研习室内乐，也适合想听些有活力的音乐时播放。",
@@ -10846,6 +11556,11 @@
    "description": "弦乐四重奏的开篇乐章，由两把小提琴、中提琴和大提琴演奏。适合欣赏和研习室内乐。",
    "source": "48fe72cd8ee1"
   },
+  "classical-stenhammar-quartet-1-op2-2": {
+   "name": "C大调第1弦乐四重奏，作品2，第2乐章：哀伤地",
+   "description": "两把小提琴、一把中提琴和一把大提琴合奏的慢乐章，朴素哀婉，宛如倾诉衷肠。适合研习室内乐或静听。",
+   "source": "b0edd482dc46"
+  },
   "classical-stenhammar-quartet-1-op2-3": {
    "name": "C大调第1号弦乐四重奏，Op. 2：第3乐章，非常平静而从容地",
    "description": "弦乐四重奏的平静乐章，标为“非常平静而从容地”。适合静静欣赏，也可作为练习曲目。",
@@ -10855,6 +11570,11 @@
    "name": "A小调第4号弦乐四重奏，Op. 25：第1乐章，不太快的快板",
    "description": "A小调弦乐四重奏的开篇乐章，速度标记为不太快的快板。适合像听音乐会那样细听，也适合研习。",
    "source": "0e7d4f0b0d6f"
+  },
+  "classical-stenhammar-quartet-4-op25-3": {
+   "name": "A小调第4弦乐四重奏，作品25，第3乐章：谐谑曲，快板",
+   "description": "两把小提琴、一把中提琴和一把大提琴合奏的快速谐谑曲，生气勃勃，势头向前。适合研习室内乐，也可作富有动感的背景音乐。",
+   "source": "81c6ee3ea3e4"
   },
   "classical-strauss-radetzky": {
    "name": "拉德茨基进行曲，作品228",
@@ -10870,6 +11590,11 @@
    "name": "再无忠信",
    "description": "",
    "source": "0ad3bfe86cb9"
+  },
+  "classical-strozzi-spesso-per-entro-al-petto": {
+   "name": "常在我心间（Spesso per entro al petto）",
+   "description": "",
+   "source": "8f3892e9c445"
   },
   "classical-sullivan-brightly-gleams-our-banner": {
    "name": "我们的旗帜灿灿生辉",
@@ -10890,6 +11615,11 @@
    "name": "鸣响吧，钟声",
    "description": "",
    "source": "bb84f8c05aa9"
+  },
+  "classical-sullivan-the-lost-chord": {
+   "name": "失落的和弦",
+   "description": "这首维多利亚时代的客厅歌曲用钢琴伴奏，从轻声开场逐渐推向宽广响亮的高潮。适合独唱会、纪念仪式或怀旧的场景。",
+   "source": "a6465aa98e0f"
   },
   "classical-tarrega-lagrima": {
    "name": "泪滴",
@@ -10930,6 +11660,11 @@
    "name": "第1号钢琴协奏曲，作品23，第1乐章（开头）",
    "description": "两架钢琴共同奏出这部协奏曲第一乐章的开头。流畅的三拍子与明朗的降D大调琴声能为幻灯片或活动带来亲切的开场。",
    "source": "dea3adfa0697"
+  },
+  "classical-tchaikovsky-quartet-1-op11-2": {
+   "name": "如歌的行板——D大调第1弦乐四重奏，作品11，第2乐章",
+   "description": "两把小提琴、一把中提琴和一把大提琴加上弱音器，奏出温柔如民歌的旋律。这个慢乐章平和而如歌，适合静听或研习室内乐。",
+   "source": "5801adc1bdeb"
   },
   "classical-tchaikovsky-quartet-1-op11-3": {
    "name": "D大调第1号弦乐四重奏，Op. 11：第3乐章，谐谑曲，不太快而热烈的快板",
@@ -11046,6 +11781,11 @@
    "description": "这首钢琴伴奏的法语独唱曲是歌曲集的第2首，旋律绵长，情意真切。适合练唱或用作引人沉思的背景音乐。",
    "source": "8019e839ab31"
   },
+  "classical-viardot-havanaise-melodies-5-gentilles-hirondelles": {
+   "name": "可爱的小燕子——《6首艺术歌曲与一首哈巴涅拉》，第5首",
+   "description": "这首带钢琴伴奏的法语独唱曲选自一部收有六首歌曲和一首哈巴涅拉舞曲的曲集，此版保留歌词。适合独唱会或声乐学习。",
+   "source": "d7817c68f94e"
+  },
   "classical-viardot-lamento-vwv1139": {
    "name": "哀歌，VWV 1139",
    "description": "这首法语歌曲为人声与钢琴而作，采用泰奥菲尔·戈蒂耶的诗词，钢琴声部流淌，旋律悲切而抒情。",
@@ -11085,6 +11825,16 @@
    "name": "马德里——《6首艺术歌曲》第5首，VWV 1136",
    "description": "这首法语艺术歌曲为人声与钢琴而作，谱自阿尔弗雷德·德·缪塞的诗。适合在独唱音乐会上演唱或用于声乐练习。",
    "source": "04b79bb4da56"
+  },
+  "classical-viardot-six-melodies-6-les-filles-de-cadix": {
+   "name": "加的斯姑娘——《6首艺术歌曲》，第6首，VWV 1135",
+   "description": "一首带钢琴伴奏的法语独唱曲，西班牙舞曲的节奏明快而俏皮，带着调情的意味，此版保留歌词。适合独唱会或想听轻快音乐的时候。",
+   "source": "475067e0720f"
+  },
+  "classical-vieuxtemps-quartet-op44-2": {
+   "name": "E小调第1弦乐四重奏，作品44，第2乐章：极富表情的柔板",
+   "description": "两把小提琴、一把中提琴和一把大提琴合奏的慢乐章，速度缓慢，情感饱满。适合研习室内乐或沉思时聆听。",
+   "source": "94e88843d2c2"
   },
   "classical-viotti-quartet-e-minor-w2a2-2": {
    "name": "E小调弦乐四重奏，W 2a.2：第2乐章，绵延的行板",
@@ -11131,6 +11881,11 @@
    "description": "极短的降A大调钢琴挽歌近乎低语，缓慢变换的半音和声饱含思念。适合宁静、忧伤或亲密的时刻。",
    "source": "b8d9fe946690"
   },
+  "classical-wagner-mignonne-wwv57": {
+   "name": "可爱的人儿（Mignonne），WWV 57",
+   "description": "",
+   "source": "29948661426c"
+  },
   "classical-wagner-polka-g-wwv84": {
    "name": "G大调波尔卡，WWV 84",
    "description": "短小活泼的G大调钢琴独奏波尔卡，以稳定的舞蹈节奏贯穿。曲调轻松愉快，也适合作背景音乐。",
@@ -11145,6 +11900,11 @@
    "name": "天使——《魏森东克歌曲》，WWV 91，第1首",
    "description": "这首德语歌曲为独唱与钢琴而作，采用玛蒂尔德·魏森东克的诗词，情绪宁静温柔。适合欣赏，也可作为音乐会曲目研习。",
    "source": "b3b4ac453982"
+  },
+  "classical-wagner-wesendonck-2-stehe-still": {
+   "name": "停下来吧！——《魏森东克歌曲》，WWV 91，第2首",
+   "description": "这首带钢琴伴奏的德语歌曲出自一部五首歌曲的曲集，此版保留歌词。起初急切，随后悄然低回，适合独唱会或投入地聆听。",
+   "source": "9fa5c50f9a63"
   },
   "classical-wagner-wesendonck-lieder-4": {
    "name": "痛苦——《魏森东克歌曲》，WWV 91，第4首",
@@ -11245,6 +12005,11 @@
    "name": "当黑麦长至下颌",
    "description": "这首英语歌曲为人声与钢琴而作，采用乔治·皮尔的诗词，写的是黑麦，节奏鲜明，旋律活泼动听。适合研习艺术歌曲，也可轻松欣赏。",
    "source": "8e6fe44add40"
+  },
+  "classical-webbe-salve-regina-e-flat": {
+   "name": "降E调万福母后（Salve Regina）",
+   "description": "一首优雅的圣母对经，三个声部由管风琴伴奏，旋律质朴易唱。适合礼拜、小型合唱团和安静祈祷的时刻。",
+   "source": "640c562a9663"
   },
   "classical-weber-ich-sah-ein-roschen": {
    "name": "我看见一朵小玫瑰立在路旁",
@@ -11410,6 +12175,11 @@
    "name": "清晨的喜悦——《6首歌曲》，Op. 4，第2首",
    "description": "这首短小的德语歌曲为人声与钢琴而作，采用特奥多尔·克尔纳的诗词，以欢快的歌声迎接清晨。适合欣赏，也可作为音乐会曲目研习。",
    "source": "7e92ed11bf32"
+  },
+  "classical-zumsteeg-op4-4-an-meine-zither": {
+   "name": "致我的齐特琴——《6首歌曲》，作品4，第4首",
+   "description": "一首带钢琴伴奏的德语艺术歌曲，短小而温柔，此版保留歌词。适合研习声乐或静听。",
+   "source": "ac13176aabd1"
   },
   "classical-zumsteeg-op4-6-lied-in-der-ferne": {
    "name": "远方之歌——《6首歌曲》，Op. 4，第6首",

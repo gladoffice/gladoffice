@@ -5,6 +5,7 @@
      to a transparent PNG for the picture pipeline. -->
 <script lang="ts" module>
   import { latexToMathML } from '@gladoffice/math-latex/parse'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { latexErrorText } from '@gladoffice/ui/svelte/latex-error'
   import { MATH_STACK, mathPictureCss, useMathFont } from '@gladoffice/fonts'
 
@@ -129,7 +130,7 @@
       bind:value={latex}
       placeholder={t('dlgEquationPlaceholder')}
       data-autofocus
-      onkeydown={(event) => event.key === 'Enter' && insert()}
+      onkeydown={(event) => event.key === 'Enter' && !isComposing(event) && insert()}
     />
     <div class="equation-preview">
       {#if preview === null}

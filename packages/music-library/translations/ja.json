@@ -1351,6 +1351,11 @@
    "description": "ト短調のピアノが速い同音反復から雷鳴のような和音へ高まる。ひそやかに歌う中間部を挟み、劇的な場面やスペイン風の情景に向く。",
    "source": "350e01b83efc"
   },
+  "classical-albeniz-seis-baladas-1-barcarola": {
+   "name": "舟歌 ― 6つのバラード、第1曲",
+   "description": "",
+   "source": "30dc1a1c082b"
+  },
   "classical-alkan-prelude-op31-24": {
    "name": "ピアノまたはオルガンのための25の前奏曲Op. 31第24番",
    "description": "2段譜で書かれた、ピアノまたはオルガンのための前奏曲。落ち着いた足取りと敬虔な響きは穏やかな思索のBGMに。",
@@ -1516,10 +1521,45 @@
    "description": "穏やかな和音の上で装飾を帯びた鍵盤の旋律がゆっくり歌う。静かな内省や読書、優しい場面に合う。",
    "source": "a12943d8b9dd"
   },
+  "classical-bach-bwv111-2": {
+   "name": "わが心よ、おののくな ― わが神の御心ならば、常に成らせたまえBWV 111、第2曲（アリア）",
+   "description": "力強い通奏低音の上でバスが毅然と歌い、聴く人を励ますアリア。宗教音楽の演奏会や、落ち着いた調子の背景音楽に向く。",
+   "source": "be6c29c0792f"
+  },
   "classical-bach-bwv1114-herr-jesu-christ": {
    "name": "主イエス・キリスト、汝こそ至高の宝BWV 1114",
    "description": "",
    "source": "6cec79e664a1"
+  },
+  "classical-bach-bwv112-4": {
+   "name": "あなたは私の前に食卓を整え ― 主はわが忠実な牧者なりBWV 112、第4曲（二重唱）",
+   "description": "弦楽と通奏低音を伴うソプラノとテノールの二重唱。優雅で満ち足りた響きは、宗教音楽の演奏会や穏やかなひとときに合う。",
+   "source": "4d35f61aa0ac"
+  },
+  "classical-bach-bwv117-6": {
+   "name": "慰めも助けも尽きるとき ― いと高き善に賛美と栄光あれBWV 117、第6曲（アリア）",
+   "description": "独奏バイオリンと通奏低音を伴うバスのアリア。信頼に満ちた揺るぎない旋律は、宗教音楽の演奏会や、穏やかに流す音楽に向く。",
+   "source": "df50b3df4ec0"
+  },
+  "classical-bach-bwv123-5": {
+   "name": "世よ、私を蔑むがよい ― いと尊きインマヌエル、信仰深き者の君よBWV 123、第5曲（アリア）",
+   "description": "独奏フルートと通奏低音を伴うバスのアリア。暗い歌い出しから次第に決意が固まっていくさまは、宗教音楽の演奏会や、じっくり耳を傾けたいときにふさわしい。",
+   "source": "9ec646057550"
+  },
+  "classical-bach-bwv38-5": {
+   "name": "わが苦しみが鎖のように ― 深き悩みの淵より、われ汝に呼ばわるBWV 38、第5曲（三重唱）",
+   "description": "通奏低音に支えられ、ソプラノ、アルト、バスの悲しげな旋律が絡み合いながら慰めへと向かう三重唱。宗教音楽の演奏会や、静かに思いを巡らせたいときに。",
+   "source": "71ad9d5e7b49"
+  },
+  "classical-bach-bwv77-3": {
+   "name": "わが神よ、心よりあなたを愛します ― 汝の主なる神を愛すべしBWV 77、第3曲（アリア）",
+   "description": "2本のオーボエと通奏低音を伴うソプラノのアリア。温かく敬虔な歌は、宗教音楽の演奏会や、そっと流す音楽に向く。",
+   "source": "427b8d5a4927"
+  },
+  "classical-bach-bwv97-2": {
+   "name": "朝も晩も甲斐はない ― わがなすすべての事にBWV 97、第2曲（アリア）",
+   "description": "活発に動く通奏低音の上で、バスが落ち着きと確信をもって歌うト短調のアリア。宗教音楽の演奏会や、静かで真摯な雰囲気の場面に合う。",
+   "source": "ba1e49faf72d"
   },
   "classical-bach-cello-suite-1": {
    "name": "無伴奏チェロ組曲第1番、BWV1007、第1曲前奏曲",
@@ -2576,6 +2616,11 @@
    "description": "前半と後半をそれぞれ反復する、温かく流麗なホ長調のチェンバロ前奏曲。やさしい田園風の響きで勉強や穏やかなBGMに。",
    "source": "8fe8eb409d11"
   },
+  "classical-barnard-farewell-to-erin": {
+   "name": "エリンに別れを",
+   "description": "歌とピアノのための英語のサロン歌曲で、歌詞は収録されていない。優しく歌心に富み、歌曲の練習や静かな背景音楽に向く。",
+   "source": "cd5a12bf4686"
+  },
   "classical-barnard-five-oclock-in-the-morning": {
    "name": "朝の5時",
    "description": "朝を題材にした歌とピアノのための英語の歌曲。リサイタルや声楽の練習に。",
@@ -2806,6 +2851,11 @@
    "description": "ヴァイオリン2本、ヴィオラ、チェロによる変ホ長調の弦楽四重奏曲から、堂々たるマエストーソで始まる冒頭楽章。室内楽の練習やじっくり聴きたいときに。",
    "source": "cfcf1af835ca"
   },
+  "classical-beethoven-quartet-op127-2": {
+   "name": "弦楽四重奏曲第12番変ホ長調、作品127、第2楽章：Adagio, ma non troppo e molto cantabile",
+   "description": "バイオリン2挺、ヴィオラ、チェロがゆっくりと歌い継ぐ長大な変奏曲。深い叙情をたたえ、室内楽の勉強や物思いにふけりながらの鑑賞に向く。",
+   "source": "332498523ceb"
+  },
   "classical-beethoven-quartet-op127-3": {
    "name": "弦楽四重奏曲第12番 変ホ長調Op. 127第3楽章 スケルツァンド・ヴィヴァーチェ",
    "description": "ヴァイオリン2本、ヴィオラ、チェロによる弦楽四重奏曲から、対照的な速い部分を持つ生き生きとしたスケルツォ。室内楽の鑑賞や練習に。",
@@ -2856,6 +2906,11 @@
    "description": "レント・アッサイ、カンタンテ・エ・トランクイッロの指定どおり、ゆっくりと静かに歌う弦楽四重奏の楽章。集中して聴く時や思いを巡らせたい時に。",
    "source": "982240e233e9"
   },
+  "classical-beethoven-quartet-op135-4": {
+   "name": "弦楽四重奏曲第16番ヘ長調、作品135、第4楽章：Grave, ma non troppo tratto – Allegro",
+   "description": "バイオリン2挺、ヴィオラ、チェロによる終楽章は、問いかけるような遅い序奏から、明るく速い音楽へと転じる。室内楽の勉強や、じっくり耳を傾けたいときに。",
+   "source": "b651b34efe67"
+  },
   "classical-beethoven-quartet-op18-1-1": {
    "name": "弦楽四重奏曲第1番 ヘ長調Op. 18第1番 第1楽章 アレグロ・コン・ブリオ",
    "description": "ヴァイオリン2本、ヴィオラ、チェロによるヘ長調の弦楽四重奏曲から、短いリズムの動機をもとに展開する長く活気あふれる冒頭楽章。室内楽の練習や勢いのあるBGMに。",
@@ -2875,6 +2930,11 @@
    "name": "弦楽四重奏曲第2番 ト長調Op. 18第2番 第1楽章 アレグロ",
    "description": "ヴァイオリン2本、ヴィオラ、チェロによる弦楽四重奏曲の冒頭楽章。室内楽の鑑賞や練習に。",
    "source": "8bcffa2648ce"
+  },
+  "classical-beethoven-quartet-op18-2-2": {
+   "name": "弦楽四重奏曲第2番ト長調、作品18の2、第2楽章：Adagio cantabile",
+   "description": "バイオリン2挺、ヴィオラ、チェロが旋律を歌い上げる緩徐楽章で、中間部ではテンポが速まる。室内楽の勉強や静かな鑑賞に向く。",
+   "source": "a4f102cb7c89"
   },
   "classical-beethoven-quartet-op18-2-3": {
    "name": "弦楽四重奏曲第2番 ト長調Op. 18第2番 第3楽章 スケルツォ：アレグロ",
@@ -2936,6 +2996,11 @@
    "description": "2本のヴァイオリン、ヴィオラ、チェロのための弦楽四重奏曲のメヌエット。室内楽の研究や鑑賞に向く優雅な舞曲。",
    "source": "041fa7f69a5f"
   },
+  "classical-beethoven-quartet-op18-5-3": {
+   "name": "弦楽四重奏曲第5番イ長調、作品18の5、第3楽章：Andante cantabile",
+   "description": "バイオリン2挺、ヴィオラ、チェロが素朴な主題の表情を次々に変えていく変奏曲。優雅で変化に富み、室内楽の勉強やくつろいで聴くのに向く。",
+   "source": "857a4cd0008a"
+  },
   "classical-beethoven-quartet-op18-5-4": {
    "name": "弦楽四重奏曲 第5番 イ長調Op. 18第5番 第4楽章 アレグロ",
    "description": "ヴァイオリン2本、ヴィオラ、チェロによるイ長調の弦楽四重奏曲の軽快な終楽章。各声部の生き生きと絡み合う旋律が音楽を進める。練習や勢いのある演奏を聴きたい時に。",
@@ -2955,6 +3020,11 @@
    "name": "弦楽四重奏曲 第6番 変ロ長調Op. 18第6番 第3楽章 スケルツォ：アレグロ",
    "description": "2本のヴァイオリン、ヴィオラ、チェロのための弦楽四重奏曲の軽快でおどけたスケルツォ。シンコペーションが裏拍を際立たせる。鑑賞や学習に。",
    "source": "71301a3524c4"
+  },
+  "classical-beethoven-quartet-op59-3-1": {
+   "name": "弦楽四重奏曲第9番ハ長調、作品59の3、第1楽章：Introduzione: Andante con moto – Allegro vivace",
+   "description": "バイオリン2挺、ヴィオラ、チェロによる第1楽章。ゆっくりと謎めいた序奏から明るく速い主部へと移り、室内楽の勉強や腰を据えて聴くのに向く。",
+   "source": "ca46f5ce2451"
   },
   "classical-beethoven-quartet-op59-3-2": {
    "name": "弦楽四重奏曲 第9番 ハ長調Op. 59第3番 第2楽章 アンダンテ・コン・モート・クワジ・アレグレット",
@@ -3031,6 +3101,11 @@
    "description": "3段譜で書かれた、明るく儀式的なオルガン曲。礼拝や締めくくりの後奏に。",
    "source": "d358563fdac1"
   },
+  "classical-berg-op2-1-schlafen": {
+   "name": "眠りたい、眠りたい、ただ眠りたい ― 4つの歌曲、作品2、第1曲",
+   "description": "歌とピアノのための、まどろむような夢見心地の歌曲。後期ロマン派の和声が漂い、リサイタルや夜の場面、ぼんやりと物思いにふけるひとときに合う。",
+   "source": "36bd75b1845e"
+  },
   "classical-berlioz-nuits-dete-op7-4-absence": {
    "name": "君なくて ― 《夏の夜》Op. 7第4曲",
    "description": "連作歌曲から、テオフィル・ゴーティエの詩による歌とピアノのためのフランス歌曲。リサイタルや声楽の練習に。",
@@ -3040,6 +3115,11 @@
    "name": "ヘレン",
    "description": "ピーター・ピンダーの詩による歌とピアノのための英語歌曲。リサイタルでの鑑賞や声楽の練習に。",
    "source": "509175548706"
+  },
+  "classical-billings-rose-of-sharon": {
+   "name": "わたしはシャロンのばら",
+   "description": "素朴で喜びにあふれた無伴奏4声のアンセム。対照的な各部分で声が互いを生き生きとまねて入り、合唱や春の祝祭に合う。",
+   "source": "6ad0f9a97f34"
   },
   "classical-bizet-carmen-habanera": {
    "name": "ハバネラ — カルメン",
@@ -3110,6 +3190,11 @@
    "name": "朝 ― 20の歌曲Op. 21第2曲",
    "description": "全20曲の歌曲集から、歌とピアノのためのフランス歌曲。歌曲の練習や静かな鑑賞に。",
    "source": "5892f24e075e"
+  },
+  "classical-bizet-op21-20-tarentelle": {
+   "name": "タランテラ ― 20の歌曲、作品21、第20曲",
+   "description": "渦を巻くようなタランテラのリズムにのせた、歌とピアノによる急速なフランス語歌曲で、歌詞付き。勢いがあり、リサイタルの聴かせどころにも声楽の練習にも向く。",
+   "source": "baf7a664444e"
   },
   "classical-bizet-op21-3-vieille-chanson": {
    "name": "古い歌 ― 20の歌曲Op. 21第3曲",
@@ -3246,6 +3331,16 @@
    "description": "フランシス・ジャムの詩によるフランス語の連作歌曲から。歌とピアノが親密で表情豊かに響く。",
    "source": "43009629daa3"
   },
+  "classical-boulanger-dans-l-immense-tristesse": {
+   "name": "はてしない悲しみの中で",
+   "description": "歌とピアノのための、悲しみに沈む暗いフランス歌曲。ひそやかな歌声の下で和音がゆっくりと鐘のように響き、リサイタルや物思いに沈む場面に合う。",
+   "source": "b13a58048903"
+  },
+  "classical-boyce-alleluia-round": {
+   "name": "アレルヤ（輪唱）",
+   "description": "「アレルヤ」のひと言を4声で歌う輪唱。声が次々に重なり合って喜びに満ちた響きとなり、合唱やそのウォームアップ、祝祭の礼拝に合う。",
+   "source": "479cb9e4377e"
+  },
   "classical-brahms-an-ein-bild-op63-3": {
    "name": "ある肖像に ― 9つの歌曲と歌謡Op. 63第3曲",
    "description": "シェンケンドルフの詩による歌とピアノのためのドイツ歌曲。全9曲の第3曲。リサイタルでの鑑賞や歌曲の練習に。",
@@ -3310,6 +3405,11 @@
    "name": "ピアノのための51の練習曲WoO 6第1a番",
    "description": "指を独立させ、粒のそろった音で弾くための短いピアノの技巧練習。日々の練習や学習に。",
    "source": "5cf00f9e6c87"
+  },
+  "classical-brahms-fest-gedenksprueche-op109-3": {
+   "name": "このように栄えある民がどこにあろう ― 祝祭と記念の箴言、作品109、第3曲",
+   "description": "",
+   "source": "0c9c41c9aefe"
   },
   "classical-brahms-gang-zum-liebchen-op48-1": {
    "name": "恋人のもとへOp. 48第1番",
@@ -3401,10 +3501,20 @@
    "description": "天使のマリアへのあいさつをドイツ語で歌う、賛美歌風の無伴奏混声4部合唱曲。合唱団の演奏や静かな鑑賞に。",
    "source": "aa6efa03f9c2"
   },
+  "classical-brahms-marienlieder-op22-2-marias-kirchgang": {
+   "name": "教会へ向かうマリア ― マリアの歌、作品22、第2曲",
+   "description": "無伴奏混声4部合唱のためのドイツ歌曲で、歌詞は収録されていない。流れるような民謡調の旋律で、合唱の練習や穏やかな鑑賞に向く。",
+   "source": "cb25ffc4b2d8"
+  },
   "classical-brahms-marienlieder-op22-6": {
    "name": "マグダレーナ ― 《マリアの歌》Op. 22第6曲",
    "description": "ドイツ語で歌う短い民謡風の無伴奏混声4部合唱曲。簡素な祈りの歌で、合唱研究や静かな鑑賞に向く。",
    "source": "d7e4d1b7fe72"
+  },
+  "classical-brahms-op109-2-wenn-ein-starker-gewappneter": {
+   "name": "強者が武装しているとき ― 祝祭と記念の箴言、作品109、第2曲",
+   "description": "8声の二重合唱のための華やかな無伴奏モテット。2つの合唱が儀式にふさわしい堂々とした句を交わし、合唱の演奏会や晴れの場に合う。",
+   "source": "aa6c6017c8e0"
   },
   "classical-brahms-op14-2-vom-verwundeten-knaben": {
    "name": "傷ついた少年のこと ― 8つの歌曲とロマンスOp. 14第2曲",
@@ -3471,6 +3581,11 @@
    "description": "全6曲の第3曲で、春らしいぬくもりを感じさせる独唱とピアノのためのドイツ歌曲。歌曲の練習や明るいBGMに。",
    "source": "838c1c97422a"
   },
+  "classical-brahms-op3-4-lied-aus-ivan": {
+   "name": "詩『イヴァン』からの歌 ― 6つの歌曲、作品3、第4曲",
+   "description": "歌とピアノのためのドイツ歌曲で、歌詞付き。リサイタルや歌曲の練習に向く。",
+   "source": "872f3137a532"
+  },
   "classical-brahms-op3-6-lied": {
    "name": "歌 ― 6つの歌曲Op. 3第6曲",
    "description": "全6曲の最後を飾る、ヨーゼフ・フォン・アイヒェンドルフの詞による歌とピアノのためのドイツ歌曲。歌曲の練習や物思いにふけるひとときに。",
@@ -3506,6 +3621,16 @@
    "description": "全4曲の歌曲集から、古いドイツ語の詞による歌とピアノのためのドイツ歌曲。歌曲の練習や個性のある曲を聴きたいときに。",
    "source": "6e58af29d6ef"
   },
+  "classical-brahms-op44-11-die-braut": {
+   "name": "花嫁 ― 12の歌曲とロマンス、作品44、第11曲",
+   "description": "",
+   "source": "c3520fa919b3"
+  },
+  "classical-brahms-op44-9-am-wildbach-die-weiden": {
+   "name": "渓流のほとりの柳 ― 12の歌曲とロマンス、作品44、第9曲",
+   "description": "",
+   "source": "286f1e6b529a"
+  },
   "classical-brahms-op46-1-die-kranze": {
    "name": "花輪 ― 4つの歌曲Op. 46第1曲",
    "description": "ゲオルク・フリードリヒ・ダウマーの詩による歌とピアノのためのドイツ歌曲。リサイタルや声楽の練習に。",
@@ -3520,6 +3645,11 @@
    "name": "忘却の杯 ― 4つの歌曲Op. 46第3曲",
    "description": "全4曲の歌曲集から、ルートヴィヒ・ヘルティの詞による歌とピアノのためのドイツ歌曲。歌曲の練習や静かな鑑賞に。",
    "source": "cea92387a8b7"
+  },
+  "classical-brahms-op46-4-an-die-nachtigall": {
+   "name": "ナイチンゲールに ― 4つの歌曲、作品46、第4曲",
+   "description": "ナイチンゲールに呼びかける、歌とピアノのためのドイツ歌曲で、歌詞付き。優しく叙情的な曲で、リサイタルや静かな鑑賞に向く。",
+   "source": "3e9e0780c1c2"
   },
   "classical-brahms-op47-2-liebesglut": {
    "name": "恋の炎 ― 5つの歌曲Op. 47第2曲",
@@ -3551,6 +3681,11 @@
    "description": "全5曲の第1曲で、パウル・ハイゼの詞による歌とピアノのための短いドイツ歌曲。歌曲の練習や優しい曲を聴きたいときに。",
    "source": "ed4b36536c7d"
   },
+  "classical-brahms-op49-3-sehnsucht": {
+   "name": "憧れ ― 5つの歌曲、作品49、第3曲",
+   "description": "歌とピアノのためのドイツ歌曲で、歌詞付き。リサイタルや歌曲の練習に向く。",
+   "source": "bc6ed33ffc68"
+  },
   "classical-brahms-op49-5-abenddammerung": {
    "name": "夕暮れ ― 5つの歌曲Op. 49第5曲",
    "description": "夕闇を描くアドルフ・フリードリヒ・フォン・シャックの詩による歌とピアノのためのドイツ歌曲。歌曲の練習や静かな鑑賞に。",
@@ -3581,6 +3716,11 @@
    "description": "全8曲の第6曲で、柔らかい光に包まれたような独唱とピアノのための短いドイツ歌曲。歌曲の練習や穏やかなBGMに。",
    "source": "0d49748a8097"
   },
+  "classical-brahms-op57-7-die-schnur": {
+   "name": "真珠をひと粒ずつつなぐ糸 ― 8つの歌曲と歌謡、作品57、第7曲",
+   "description": "歌とピアノのための親密な歌曲で、旋律は一連の真珠のように滑らかに続く。リサイタルに向けた練習や静かな鑑賞に向く。",
+   "source": "2e27fa4adcfb"
+  },
   "classical-brahms-op57-8-unbewegte-laue-luft": {
    "name": "動かぬ、なまぬるい空気 ― 8つの歌曲と歌謡Op. 57第8曲",
    "description": "全8曲を結ぶゲオルク・フリードリヒ・ダウマーの詞による優しい歌とピアノのためのドイツ歌曲。歌曲の練習や穏やかな鑑賞に。",
@@ -3590,6 +3730,11 @@
    "name": "雨の降る間 ― 8つの歌曲と歌謡Op. 58第2曲",
    "description": "雨を描いたコーピッシュの詩を原詞で歌う、流麗な歌とピアノのためのドイツ歌曲。歌曲リサイタルや声楽の練習に。",
    "source": "9a941ffed016"
+  },
+  "classical-brahms-op58-3": {
+   "name": "つれない娘 ― 8つの歌曲と歌謡、作品58、第3曲",
+   "description": "アウグスト・コーピシュの詩による、歌とピアノのためのドイツ歌曲で、歌詞付き。歌曲のリサイタルや声楽の練習に向く。",
+   "source": "2d20f29e0a13"
   },
   "classical-brahms-op58-6-in-der-gasse": {
    "name": "路地で ― 8つの歌曲と歌謡Op. 58第6曲",
@@ -3646,6 +3791,11 @@
    "description": "全6曲の第5曲で、憧れが漂うような独唱とピアノのためのドイツ歌曲。歌曲の練習や柔らかなBGMに。",
    "source": "dc5d78fcd318"
   },
+  "classical-brahms-op62-4-dein-herzlein-mild": {
+   "name": "おまえの優しい小さな心 ― 7つの歌曲、作品62、第4曲",
+   "description": "柔らかな和声に温かみと親しさがにじむ、混声4部の無伴奏合唱曲。合唱の練習や演奏会の静かな一曲、穏やかな背景音楽に向く。",
+   "source": "e71704e17fc4"
+  },
   "classical-brahms-op63-1-fruehlingstrost": {
    "name": "春の慰め ― 9つの歌曲と歌謡Op. 63第1曲",
    "description": "マックス・フォン・シェンケンドルフの詩による歌とピアノのためのドイツ歌曲。題名どおり春の希望が感じられる。歌曲の練習に。",
@@ -3676,6 +3826,11 @@
    "description": "全9曲の歌曲集から、クラウス・グロートの詞による歌とピアノのためのドイツ歌曲。歌曲の練習や物思いにふけるひとときに。",
    "source": "d160d7611df9"
   },
+  "classical-brahms-op64-2-der-abend": {
+   "name": "夕べ ― 3つの四重唱曲、作品64、第2曲",
+   "description": "4声とピアノのための叙情的な夕べの歌。流れるような旋律にほのかな輝きがあり、室内楽の演奏会や静かな夕べに合う。",
+   "source": "bc38276b80ea"
+  },
   "classical-brahms-op7-1-treue-liebe": {
    "name": "誠実な愛 ― 6つの歌曲Op. 7第1曲",
    "description": "全6曲の第1曲で、素朴で一途な思いを歌う独唱とピアノのための短いドイツ歌曲。歌曲の練習や穏やかなBGMに。",
@@ -3686,10 +3841,25 @@
    "description": "全6曲の歌曲集から、ウーラントの詩による短い歌とピアノのためのドイツ歌曲。歌曲の練習や静かな鑑賞に。",
    "source": "b73cc44162fe"
   },
+  "classical-brahms-op91-2-geistliches-wiegenlied": {
+   "name": "聖なる子守歌 ― 2つの歌曲、作品91、第2曲",
+   "description": "歌、ヴィオラ、ピアノのためのドイツの子守歌で、ヴィオラが古いクリスマス・キャロルの旋律を歌う。温かく揺れる調べがリサイタルや静かな鑑賞に合う。",
+   "source": "edb7fc74e0fe"
+  },
+  "classical-brahms-op92-3-abendlied": {
+   "name": "夕べの歌 ― 4つの四重唱曲、作品92、第3曲",
+   "description": "",
+   "source": "2196859a1f74"
+  },
   "classical-brahms-quartet-op51-1-2": {
    "name": "弦楽四重奏曲 第1番 ハ短調Op. 51第1番 第2楽章 ロマンツェ：ポコ・アダージョ",
    "description": "弦楽四重奏の優しい緩徐楽章。ポコ・アダージョの静かな響きに歌うような旋律が浮かぶ。静かに聴きたい時に。",
    "source": "db2e16bbe3dc"
+  },
+  "classical-brahms-quartet-op51-2-2": {
+   "name": "弦楽四重奏曲第2番イ短調、作品51の2、第2楽章：Andante moderato",
+   "description": "バイオリン2挺、ヴィオラ、チェロがゆったりとした息の長い旋律を奏でる緩徐楽章。室内楽の勉強や、物思いにふけりながらの鑑賞に向く。",
+   "source": "109a4b94a65f"
   },
   "classical-brahms-quartet-op51-2-3": {
    "name": "弦楽四重奏曲第2番 イ短調Op. 51第2番 第3楽章 クアジ・メヌエット、モデラート",
@@ -3711,6 +3881,11 @@
    "description": "2本のヴァイオリン、ヴィオラ、チェロのための弦楽四重奏曲の主題と変奏による終楽章。ポコ・アレグレット・コン・ヴァリアツィオーニの指定。室内楽の鑑賞や練習に。",
    "source": "c1537f7de72d"
   },
+  "classical-brahms-quartette-op92-4-warum": {
+   "name": "なぜ？ ― 4つの四重唱曲、作品92、第4曲",
+   "description": "",
+   "source": "1d213d8f551d"
+  },
   "classical-brahms-schaffe-in-mir-op29-2": {
    "name": "神よ、わがうちに清き心を造りたまえOp. 29第2番 第1曲",
    "description": "無伴奏五部合唱の各声部が厳格なカノンで進む、厳かなモテットの一節。内省の時や合唱の練習に。",
@@ -3730,6 +3905,11 @@
    "name": "交響曲第3番、作品90、第3楽章Poco allegretto",
    "description": "ブラームスの交響曲第三番の第三楽章を、フルート、クラリネット、ホルンと弦楽器が奏でる。揺れるような3/8拍子と内省的なハ短調の響きが、動画のラストシーンに合う。",
    "source": "cc89701dc19e"
+  },
+  "classical-brahms-volkskinderlieder-woo31-13-marienwurmchen": {
+   "name": "てんとう虫 ― 14の子どもの民謡、WoO 31、第13曲",
+   "description": "てんとう虫に呼びかける民謡を、歌とピアノのための短い曲に仕立てたもの。軽やかで優しく、若い歌い手の練習や、穏やかな間奏に向く。",
+   "source": "d7761766512d"
   },
   "classical-brahms-vor-dem-fenster-op14-1": {
    "name": "窓の前で ― 8つの歌曲とロマンスOp. 14第1曲",
@@ -3761,6 +3941,11 @@
    "description": "マシュー・アーノルドの詞による歌とピアノのための英語の歌曲。歌曲の練習や静かな鑑賞に。",
    "source": "1398c9f6a97c"
   },
+  "classical-bridge-lament-h40-1": {
+   "name": "嘆きの歌H. 40の1",
+   "description": "歌とピアノのための英語歌曲で、歌詞付き。悲しみをたたえた叙情的な曲で、歌曲の練習や物思いにふけりながらの鑑賞に向く。",
+   "source": "9b3edadc59b3"
+  },
   "classical-bridge-love-went-a-riding-h114": {
    "name": "愛は馬に乗ってH. 114",
    "description": "メアリー・エリザベス・コールリッジの詩による、歌とピアノのための生き生きとした英語の歌曲。歌曲の練習や勢いのある曲を聴きたいときに。",
@@ -3776,10 +3961,20 @@
    "description": "ヒーマンズ夫人の詞による歌とピアノのための英語の歌曲。歌曲の練習や気軽な鑑賞に。",
    "source": "b836c2d95348"
   },
+  "classical-bruckner-inveni-david-wab19": {
+   "name": "われはダヴィデを見いだした（Inveni David）WAB 19",
+   "description": "男声4部合唱に4本のトロンボーンがゆったりとした和音で応える、荘厳な奉献唱。礼拝や金管と合唱の演奏会、堂々とした場面の背景音楽に向く。",
+   "source": "a979c509c6f9"
+  },
   "classical-bruckner-locus-iste": {
    "name": "この場所は神が造りたもうたWAB 23（ロクス・イステ）",
    "description": "澄んだ和音とひそやかな中間部を持つ、無伴奏四部合唱の短く穏やかなモテット。礼拝や結婚式、静かな思索に。",
    "source": "cf90aeba9e99"
+  },
+  "classical-bruckner-os-justi-wab30": {
+   "name": "正しき人の口は（Os justi）WAB 30",
+   "description": "澄んだ教会旋法の響きによる、無伴奏混声4部の穏やかな昇階唱。礼拝や合唱の演奏会、静かに思いを巡らすひとときに合う。",
+   "source": "b52210171998"
   },
   "classical-bruckner-pange-lingua": {
    "name": "パンジェ・リングァWAB 31",
@@ -3815,6 +4010,16 @@
    "name": "弦楽四重奏曲第1番ハ長調Op. 19 BV 208第4楽章 フィナーレ（アンダンテ・コン・モート、行進曲風に）",
    "description": "アンダンテ・コン・モート、アッラ・マルチャと指定された弦楽四重奏曲の長い終楽章。行進曲のように拍を刻む。集中して聴きたい時に。",
    "source": "13c7e22d7ef3"
+  },
+  "classical-busoni-quartet-op26-1": {
+   "name": "弦楽四重奏曲第2番ニ短調、作品26、BV 225、第1楽章：Allegro energico",
+   "description": "バイオリン2挺、ヴィオラ、チェロによる、エネルギッシュで長大な第1楽章。室内楽の勉強や、腰を据えて耳を傾けたいときに向く。",
+   "source": "4f1a9a9c96aa"
+  },
+  "classical-busoni-quartet-op26-4": {
+   "name": "弦楽四重奏曲第2番ニ短調、作品26、BV 225、第4楽章：Andantino",
+   "description": "バイオリン2挺、ヴィオラ、チェロが穏やかに奏で始め、次第に活気を増す終楽章。室内楽の勉強や、集中して聴きたいときに向く。",
+   "source": "86df1b7839d1"
   },
   "classical-butterworth-bredon-hill-1-bredon-hill": {
    "name": "ブレドンの丘 ― 《ブレドンの丘とその他の歌曲》第1曲",
@@ -4010,6 +4215,16 @@
    "name": "ジャンヌのための歌",
    "description": "カテュール・マンデスの詩による歌とピアノのためのフランス歌曲。リサイタルや声楽の練習に。",
    "source": "3afeb98a15bc"
+  },
+  "classical-chabrier-villanelle-des-petits-canards": {
+   "name": "小さなアヒルたちのヴィラネル",
+   "description": "アヒルの子たちがよちよち歩く姿を思わせる、歌とピアノのための機知に富んだ歌曲。遊び心にあふれた軽い曲で、リサイタルや子ども向けの演奏、こっけいな場面に合う。",
+   "source": "97c3ae502220"
+  },
+  "classical-charpentier-regina-caeli-h32": {
+   "name": "レジナ・チェリH. 32",
+   "description": "",
+   "source": "32a573ece42a"
   },
   "classical-chausson-derniere-feuille-op2-4": {
    "name": "最後の葉 ― 7つの歌曲Op. 2第4曲",
@@ -4306,6 +4521,11 @@
    "description": "優雅で明るい、短い単一楽章の鍵盤ソナタ。気軽で洗練されたBGMに。",
    "source": "4a41717116d9"
   },
+  "classical-clara-schumann-die-gute-nacht": {
+   "name": "あなたに告げるおやすみの言葉",
+   "description": "歌とピアノのための短く優しい夜の歌。静かで親密な曲で、リサイタルや落ち着いた夕べの鑑賞に向く。",
+   "source": "8d2f2482302d"
+  },
   "classical-clara-schumann-lieder-op13-5": {
    "name": "あなたの瞳の中に ― 6つの歌曲Op. 13第5曲",
    "description": "フリードリヒ・リュッケルトのドイツ語の詩を歌とピアノで歌う。やさしく歌心のある曲想で、歌曲の練習や静かな鑑賞に。",
@@ -4421,6 +4641,11 @@
    "description": "全6曲の最後を飾る、クリスティーナ・ロセッティの詩による歌とピアノのための長く悲しげな英語の歌曲。歌曲の練習や物思いにふけるひとときに。",
    "source": "5b57e1e64a65"
   },
+  "classical-coleridge-taylor-summer-is-gone": {
+   "name": "夏は去りぬ",
+   "description": "",
+   "source": "da3d5fbf2606"
+  },
   "classical-concone-50-lessons-op9-1": {
    "name": "中声のための50の練習曲Op. 9第1番",
    "description": "中声とピアノのための抒情的な発声練習曲。なめらかで歌心のある旋律は、歌唱練習ややさしいBGMに。",
@@ -4450,6 +4675,11 @@
    "name": "あなたの肖像 ― 《ベルタに》Op. 15第4曲",
    "description": "作曲者自身のドイツ語の詩に基づく、歌とピアノのための歌曲。リサイタルや声楽の練習に。",
    "source": "c9f42357e9c4"
+  },
+  "classical-cornelius-grablied-pilger-auf-erden": {
+   "name": "葬送の歌（地上の巡礼者）",
+   "description": "",
+   "source": "5ad677be2ee0"
   },
   "classical-cornelius-liebeslieder-op4-1-in-lust-und-schmerzen": {
    "name": "喜びと苦しみの中で ― 《愛の歌》Op. 4第1曲",
@@ -4500,6 +4730,11 @@
    "name": "まどろむ子供に寄せて ― 6つの歌曲Op. 5第2曲",
    "description": "全6曲の歌曲集から、フリードリヒ・ヘッベルの詞による歌とピアノのための短いドイツ歌曲。歌曲の練習や静かな鑑賞に。",
    "source": "e559b82c1204"
+  },
+  "classical-cornelius-op5-3-auf-eine-unbekannte": {
+   "name": "見知らぬ女性に寄せて ― 6つの歌曲、作品5、第3曲",
+   "description": "歌とピアノのためのドイツ歌曲で、歌詞付き。リサイタルや歌曲の練習に向く。",
+   "source": "dbd0082a6aab"
   },
   "classical-cornelius-op5-4-ode": {
    "name": "頌歌 ― 6つの歌曲Op. 5第4曲",
@@ -4706,6 +4941,11 @@
    "description": "",
    "source": "0ccded67ae85"
   },
+  "classical-de-curtis-voce-e-notte": {
+   "name": "夜の声（Voce 'e notte）",
+   "description": "夜にそっと歌いかける、歌とピアノのための優しいナポリのセレナード。リサイタルやイタリアをテーマにした夕べ、ロマンチックな場面に合う。",
+   "source": "941282018b46"
+  },
   "classical-debussy-arabesque-1": {
    "name": "アラベスク第1番",
    "description": "ドビュッシーがピアノのために書いた二つのアラベスクのうち、最初の曲はホ長調で軽快に進む。明るいエネルギーが、アニメーションの一場面やスライドショーに合う。",
@@ -4751,6 +4991,11 @@
    "description": "ピエール・ルイスの詩に基づく歌とピアノのためのフランス歌曲。3曲からなる歌曲集より。リサイタルや声楽の練習に。",
    "source": "e4464624d2b8"
   },
+  "classical-debussy-bilitis-3-le-tombeau-des-naiades": {
+   "name": "ナイアードの墓 ― ビリティスの3つの歌、第3曲",
+   "description": "歌とピアノのためのフランス語歌曲全3曲の最後の曲で、歌詞付き。冬の静けさが感じられ、リサイタルや、ひっそりと曲の雰囲気に浸りたいときに合う。",
+   "source": "174cb171a40f"
+  },
   "classical-debussy-boat": {
    "name": "小舟にて — 小組曲、第1曲",
    "description": "ト長調で組曲の幕を開ける一曲を、一台のピアノで連弾する。明るく揺れる6/8拍子が、旅行Vlogや一連のスライドに合う。",
@@ -4770,6 +5015,16 @@
    "name": "喜びが死んでしまったから ― フランスの3つの歌 第3曲 ロンデル",
    "description": "シャルル・ドルレアンの中世フランス語のロンデルを歌とピアノで奏でる簡素で繊細な歌曲。歌曲の練習に。",
    "source": "8ede9a470e97"
+  },
+  "classical-debussy-charles-d-orleans-1": {
+   "name": "神よ、あの人を眺めるのはなんと心地よいことか ― シャルル・ドルレアンの3つの歌、第1曲",
+   "description": "無伴奏混声4部の優しいシャンソン。愛する人に見とれる心を柔らかな旋法の和声が伝え、合唱の演奏会や、静かに思いを巡らすひとときに向く。",
+   "source": "e1a7377014e8"
+  },
+  "classical-debussy-charles-d-orleans-3": {
+   "name": "冬よ、おまえはただのならず者 ― シャルル・ドルレアンの3つの歌、第3曲",
+   "description": "鋭いリズムで冬を叱りつける、歯切れよく辛辣な無伴奏混声4部のシャンソン。活気のある合唱の演奏会に合う。",
+   "source": "48d56a56148b"
   },
   "classical-debussy-clair-de-lune": {
    "name": "月の光 — ベルガマスク組曲、第3曲",
@@ -4805,6 +5060,11 @@
    "name": "ミンストレル ― 前奏曲集第1巻 第12曲",
    "description": "ぎくしゃくしたリズムやバンジョー風のかき鳴らし、演芸場の冗談を詰め込んだ、いたずらっぽいピアノ前奏曲。軽妙で愉快な場面に。",
    "source": "402d97595bc9"
+  },
+  "classical-debussy-quartet-op10-1": {
+   "name": "弦楽四重奏曲ト短調、作品10、第1楽章：Animé et très décidé",
+   "description": "バイオリン2挺、ヴィオラ、チェロが大胆にリズムを刻む第1楽章。鮮やかで勢いがあり、室内楽の鑑賞や勉強に向く。",
+   "source": "916b97db798d"
   },
   "classical-debussy-quartet-op10-2": {
    "name": "弦楽四重奏曲 ト短調Op. 10第2楽章 かなり生き生きと、リズムを明確に",
@@ -4946,6 +5206,11 @@
    "description": "二挺のバイオリン、ヴィオラ、チェロが、ヘ長調の四重奏曲の冒頭を明るく流れるように奏でる。八分を超える長さがあり、Vlogや勉強のBGMに向く。",
    "source": "06e2127fc9ef"
   },
+  "classical-dvorak-gypsy-songs-op55-3": {
+   "name": "森はひっそりと静まり返り ― ジプシー歌曲集、作品55、第3曲",
+   "description": "",
+   "source": "e38fc36f21cb"
+  },
   "classical-dvorak-mother-taught": {
    "name": "わが母の教えたまいし歌 — ジプシー歌曲集、作品55、第4曲",
    "description": "ドヴォルザークのニ長調の歌曲を、軽やかに揺れる6/8拍子に乗せてピアノ独奏で奏でる。明るく流れるような曲調が、エンドクレジットや写真のスライドショーに合う。",
@@ -4961,10 +5226,20 @@
    "description": "2本のヴァイオリン、ヴィオラ、チェロによる、速くリズミカルな弦楽四重奏曲の第2楽章。室内楽の鑑賞や四重奏の練習に。",
    "source": "648b271cb39e"
   },
+  "classical-dvorak-quartet-op105-3": {
+   "name": "弦楽四重奏曲第14番変イ長調、作品105、第3楽章：Lento e molto cantabile",
+   "description": "バイオリン2挺、ヴィオラ、チェロがゆったりと歌う緩徐楽章。温かく叙情的で、室内楽の勉強や穏やかな鑑賞に向く。",
+   "source": "599797e379ac"
+  },
   "classical-dvorak-quartet-op34-2": {
    "name": "弦楽四重奏曲第9番 ニ短調Op. 34第2楽章 ポルカ風に：アレグレット・スケルツァンド",
    "description": "ヴァイオリン2本、ヴィオラ、チェロによる弦楽四重奏曲から、遊び心に満ちたポルカ風のスケルツォ。軽やかでリズミカルな曲調が、室内楽の練習や活気のあるBGMに合う。",
    "source": "be59f8ba81ee"
+  },
+  "classical-dvorak-quartet-op34-3": {
+   "name": "弦楽四重奏曲第9番ニ短調、作品34、第3楽章：Adagio",
+   "description": "バイオリン2挺、ヴィオラ、チェロが音を抑えて奏でる緩徐楽章。ひそやかで表情豊かに響き、室内楽の勉強や静かな鑑賞に向く。",
+   "source": "11a10c736976"
   },
   "classical-dvorak-quartet-op34-4": {
    "name": "弦楽四重奏曲 第9番 ニ短調Op. 34第4楽章 フィナーレ：ポコ・アレグロ",
@@ -4990,6 +5265,11 @@
    "name": "弦楽四重奏曲 第10番 変ホ長調Op. 51第4楽章 フィナーレ：アレグロ・アッサイ",
    "description": "2本のヴァイオリン、ヴィオラ、チェロがアレグロ・アッサイで奏でる快活な終楽章。室内楽の鑑賞や明るいBGMに。",
    "source": "45e8e9700090"
+  },
+  "classical-dvorak-quartet-op61-1": {
+   "name": "弦楽四重奏曲第11番ハ長調、作品61、第1楽章：Allegro",
+   "description": "バイオリン2挺、ヴィオラ、チェロがのびやかに、表情豊かに奏でる第1楽章。室内楽の勉強や、集中して耳を傾けたいときに向く。",
+   "source": "d3595f6e42b7"
   },
   "classical-dykes-almsgiving": {
    "name": "天と地と海の主よ（賛美歌の旋律名：ALMSGIVING）",
@@ -5020,6 +5300,11 @@
    "name": "愛の挨拶、作品12",
    "description": "エルガーのバイオリンとピアノのための曲をピアノ独奏で奏で、二拍子が優しく揺れる。ホ長調の温かな響きが、レセプションやスライドショーに合う。",
    "source": "25b6ee0e637e"
+  },
+  "classical-elgar-shepherds-song-op16-1": {
+   "name": "羊飼いの歌、作品16の1",
+   "description": "流れるような牧歌調の伴奏にのせた、歌とピアノのための叙情的な英語歌曲。リサイタルや田園風景、穏やかな背景音楽に向く。",
+   "source": "c344a6b3f40b"
   },
   "classical-elvey-crown-him": {
    "name": "小羊をばほめたたうる（DIADEMATA）",
@@ -5166,6 +5451,11 @@
    "description": "ゲーテの詩による、歌とピアノのためのドイツ語の旅の歌。リサイタルや声楽の練習に。",
    "source": "bcbc28fc0886"
   },
+  "classical-fanny-mendelssohn-wenn-ich-mir-in-stiller-seele": {
+   "name": "静かな心のうちに（Wenn ich mir in stiller Seele）",
+   "description": "",
+   "source": "ffbc9d56fe25"
+  },
   "classical-farrenc-etude-op50-2": {
    "name": "25のやさしい練習曲Op. 50第2番 イ短調",
    "description": "規則的な音型に流麗な旋律が歌う、イ短調の短いピアノ練習曲。練習ややさしく物思わしげなBGMに。",
@@ -5201,10 +5491,25 @@
    "description": "かき鳴らすようなリズムから渦巻く祝祭的な結末へ向かう、華やかなスペイン風のピアノ連弾曲。遊び心に満ちた明るい場面に。",
    "source": "c83b930cc26f"
   },
+  "classical-faure-ecce-fidelis-servus-op54": {
+   "name": "見よ、忠実なしもべを（Ecce fidelis servus）、作品54",
+   "description": "",
+   "source": "51a9f56bd1f9"
+  },
+  "classical-faure-maria-mater-gratiae-op47-2": {
+   "name": "恵みの母マリア（Maria, Mater gratiae）、作品47の2",
+   "description": "",
+   "source": "c6560833681c"
+  },
   "classical-faure-op51-3-spleen": {
    "name": "憂鬱 ― 4つの歌曲Op. 51第3曲",
    "description": "全4曲の歌曲集から、ポール・ヴェルレーヌの詞による歌とピアノのためのフランス歌曲。歌曲の練習や物思いにふけるひとときに。",
    "source": "05486b69524a"
+  },
+  "classical-faure-op58-3-green": {
+   "name": "グリーン ― ヴェネツィアの5つの歌曲、作品58、第3曲",
+   "description": "絶えず揺れ動くピアノの音型に歌声が浮かぶ、優しいフランス歌曲。リサイタルや静かな夕べ、思いにふける場面に合う。",
+   "source": "b33de14e2cde"
   },
   "classical-faure-op7-2-hymne": {
    "name": "讃歌Op. 7第2曲",
@@ -5245,6 +5550,11 @@
    "name": "タントゥム・エルゴ ホ長調Op. 65第2番",
    "description": "独唱と高声部合唱にオルガンを添えたやさしいモテット。温かく光に満ちた響きが、礼拝や静かな祈り、穏やかなBGMに合う。",
    "source": "68f9ca2d4eec"
+  },
+  "classical-ferrari-le-sommeil": {
+   "name": "眠り",
+   "description": "歌とピアノのためのフランス語歌曲で、歌詞付き。そっと眠りに誘うような曲で、歌曲の練習や静かな背景音楽に向く。",
+   "source": "98994236536a"
   },
   "classical-field-nocturne-1": {
    "name": "夜想曲第1番 変ホ長調H. 24モルト・モデラート",
@@ -5486,6 +5796,11 @@
    "description": "",
    "source": "88ecc80e9306"
   },
+  "classical-gabriel-only": {
+   "name": "ただひとつ（Only）",
+   "description": "歌とピアノのための英語のサロン歌曲で、歌詞は収録されていない。穏やかで歌心のある一曲で、歌曲の練習や静かな背景音楽に向く。",
+   "source": "2c209e88df41"
+  },
   "classical-gabriel-skipper-and-his-boy": {
    "name": "船長とその少年",
    "description": "船長と少年を描いた、旋律に富む歌とピアノのための英語歌曲。鑑賞やリサイタルに向けた練習に。",
@@ -5505,6 +5820,11 @@
    "name": "ご覧、耳を澄ませて",
    "description": "「ご覧、耳を澄ませて」と題された、歌とチェンバロのための英語歌曲。歌曲の練習や当時の雰囲気を味わう鑑賞に。",
    "source": "2d521c7364ba"
+  },
+  "classical-gasparini-adoramus-te-christe": {
+   "name": "キリストよ、われらはあなたを礼拝します（Adoramus te, Christe）",
+   "description": "素朴な和音で歌う混声4部の短いモテット。敬虔で静かな響きが、四旬節の礼拝や合唱のウォームアップ、祈りのひとときに合う。",
+   "source": "747184f97051"
   },
   "classical-giuliani-allegretto-op30-5": {
    "name": "アレグレットOp. 30第5番",
@@ -5541,6 +5861,11 @@
    "description": "バッハの最初の前奏曲をもとにしたグノーの瞑想曲を、チェロとピアノが奏でる。ゆったりした拍とト長調の温かな響きが、静かな集まりやガイド付き瞑想に合う。",
    "source": "dfe2d493553e"
   },
+  "classical-gounod-green-hill-far-away": {
+   "name": "遠くに緑の丘がある",
+   "description": "",
+   "source": "e3a436213b43"
+  },
   "classical-gounod-le-soir-cg441": {
    "name": "夕べCG 441",
    "description": "アルフォンス・ド・ラマルティーヌの詩による、歌とピアノのためのフランスの夕べの歌。リサイタルや声楽の練習に。",
@@ -5570,6 +5895,16 @@
    "name": "弦楽四重奏曲 第3番 イ短調 第4楽章 フィナーレ：アレグレット",
    "description": "弦のピチカートで始まり、軽やかに流れるアレグレットへ進む、ロマン派のイ短調の弦楽四重奏曲の終楽章。",
    "source": "6844989638ff"
+  },
+  "classical-gounod-regina-coeli-cg106": {
+   "name": "レジナ・チェリCG 106",
+   "description": "",
+   "source": "72030325a814"
+  },
+  "classical-gounod-serenade-cg437": {
+   "name": "セレナードCG 437",
+   "description": "歌とピアノのための軽やかなセレナードで、優しく揺れる伴奏に甘い旋律がのる。リサイタルや穏やかな夕べに合う。",
+   "source": "e11007e065d3"
   },
   "classical-gounod-six-melodies-1-le-premier-jour-de-mai": {
    "name": "五月の初日 ― 6つの歌曲 第1曲",
@@ -5661,10 +5996,20 @@
    "description": "全6曲の歌曲集から、ピエール・ド・ロンサールの詞による歌とピアノのためのフランス歌曲。歌曲の練習や静かな鑑賞に。",
    "source": "e9ba6b18b5ce"
   },
+  "classical-grandval-nouvelles-melodies-6-chrysa": {
+   "name": "クリサ ― 6つの新しい歌曲、第6曲",
+   "description": "全6曲の曲集に収められた、歌とピアノのためのフランス語歌曲で、歌詞付き。歌曲の練習や穏やかな鑑賞に向く。",
+   "source": "b8335d7af7f3"
+  },
   "classical-grandval-sacrifice": {
    "name": "犠牲",
    "description": "原詞をそのまま残した独唱とピアノのための短いフランス歌曲。簡潔でひたむきな曲調が、歌曲の練習や静かなBGMに合う。",
    "source": "0dfe78e7f84c"
+  },
+  "classical-grandval-villanelle": {
+   "name": "ヴィラネル",
+   "description": "歌、フルート、ピアノのためのフランス語歌曲で、歌声のまわりにフルートの旋律が絡む。歌詞付きの明るい曲で、リサイタルや気軽な鑑賞に向く。",
+   "source": "55911df8ea77"
   },
   "classical-grieg-aftenstemning": {
    "name": "夕べの気分（男声のための）",
@@ -5710,6 +6055,11 @@
    "name": "山の魔王の宮殿にて — ペール・ギュント第1組曲、作品46、第4曲",
    "description": "グリーグが「ペール・ギュント」第一組曲の第四曲をピアノ独奏用に編曲している。きびきびした四拍子と暗いロ短調の響きが、ゲームの一場面や予告編に合う。",
    "source": "9163715c5006"
+  },
+  "classical-grieg-op48-1-gruss": {
+   "name": "あいさつ ― 6つの歌曲、作品48、第1曲",
+   "description": "明るく響く伴奏にのせて歌う、歌とピアノのための春めいた軽やかな歌曲。リサイタルや晴れやかな間奏に合う。",
+   "source": "9765df40fe65"
   },
   "classical-grieg-sang-til-juletraeet": {
    "name": "クリスマスツリーの歌",
@@ -6436,6 +6786,11 @@
    "description": "2本のヴァイオリン、ヴィオラ、チェロのための弦楽四重奏曲のメヌエット。スケルツォのように速く力強く、遊び心に富む。活気と勢いのある場面に。",
    "source": "9e0b27ea0a38"
   },
+  "classical-haydn-quartet-op76-1-4": {
+   "name": "弦楽四重奏曲ト長調、作品76の1、Hob. III:75、第4楽章：Allegro ma non troppo",
+   "description": "バイオリン2挺、ヴィオラ、チェロが織りなす、活気あふれる終楽章。きびきびした運びと機知に富み、室内楽の勉強や明るい場面の背景音楽に合う。",
+   "source": "9355a9a2721f"
+  },
   "classical-haydn-quartet-op76-2-1": {
    "name": "《五度》 — 弦楽四重奏曲 ニ短調Op. 76第2番 第1楽章 アレグロ",
    "description": "下行5度の動機に基づく、ヴァイオリン2本、ヴィオラ、チェロによるニ短調の弦楽四重奏曲の厳しいアレグロ。凝縮された劇的な響きは精聴に向く。",
@@ -6455,6 +6810,11 @@
    "name": "《皇帝》 — 弦楽四重奏曲 ハ長調Op. 76第3番 第3楽章 メヌエット：アレグロ",
    "description": "ヴァイオリン2本、ヴィオラ、チェロによるハ長調の弦楽四重奏曲のメヌエット。堂々たる3拍子が力強く揺れる。練習やくつろいだ鑑賞に。",
    "source": "643dc1f1e54d"
+  },
+  "classical-haydn-quartet-op76-4-2": {
+   "name": "日の出 ― 弦楽四重奏曲変ロ長調、作品76の4、Hob. III:78、第2楽章：Adagio",
+   "description": "バイオリン2挺、ヴィオラ、チェロが奏でる、賛美歌のような短い緩徐楽章。穏やかで厳かな響きは、室内楽の勉強や静かな鑑賞に合う。",
+   "source": "c14c486530f0"
   },
   "classical-haydn-quartet-op76-4-3": {
    "name": "《日の出》 — 弦楽四重奏曲 変ロ長調Op. 76第4番Hob. III:78第3楽章 メヌエット：アレグロ",
@@ -6666,6 +7026,11 @@
    "description": "花にちなんだ題名を持つ歌とピアノのためのフランス歌曲。歌曲の練習や静かな鑑賞に。",
    "source": "584355441faf"
   },
+  "classical-holmes-contes-divins-1-aubepine-de-saint-patrick": {
+   "name": "聖パトリックのサンザシ ― 神々の物語、第1曲",
+   "description": "宗教的な物語に基づく曲集に収められた、歌とピアノのためのフランス歌曲。各節を2段の声楽譜に書き分けた歌詞なしの版で、歌曲の練習や穏やかな鑑賞に向く。",
+   "source": "c0868b74a092"
+  },
   "classical-holmes-contes-divins-3-le-chemin-du-ciel": {
    "name": "天への道 ― 神々の物語 第3曲",
    "description": "歌曲集「神々の物語」から、歌とピアノのためのフランス歌曲。抒情的で敬虔な響きはリサイタルの練習に。",
@@ -6795,6 +7160,11 @@
    "name": "エロスの答え ― ピアノと歌のための歌曲集 第6曲",
    "description": "作曲者自身の詞による、独唱とピアノのためのフランス歌曲。リサイタルのように耳を傾けたい時に。",
    "source": "836a26c977d2"
+  },
+  "classical-holmes-melodies-piano-chant-7-chanson-catalane": {
+   "name": "カタルーニャの歌 ― ピアノと歌のための歌曲集、第7曲",
+   "description": "カタルーニャ民謡風の、歌とピアノのためのフランス語歌曲で、歌詞付き。生き生きとした曲で、歌曲のリサイタルや声楽の練習に向く。",
+   "source": "5467515df055"
   },
   "classical-holmes-moutons-des-anges-contes-divins-6": {
    "name": "天使の羊たち ― 神々の物語 第6曲",
@@ -6951,6 +7321,11 @@
    "description": "ユゴーの詩を原詞のまま歌う、劇的な歌とピアノのためのフランス歌曲。歌曲リサイタルや声楽の練習に。",
    "source": "56d22b6edf57"
   },
+  "classical-jaell-les-orientales-7-le-voile": {
+   "name": "ヴェール ― 東方詩集、第7曲",
+   "description": "東方を題材にした曲集の一曲で、歌とピアノのためのフランス語歌曲を歌詞付きで収録。劇的な曲調で、リサイタルや歌曲の練習に向く。",
+   "source": "21368989f413"
+  },
   "classical-jaell-melodies-1-a-toi": {
    "name": "あなたへ ― 4つの歌曲第1曲",
    "description": "全4曲の最初を飾る歌とピアノのためのフランス歌曲。温かく流れるように進む。",
@@ -6960,6 +7335,11 @@
    "name": "幸せは花びらのように散りゆく ― 4つの歌曲 第4曲",
    "description": "全4曲の最後を飾る歌とピアノのためのフランス歌曲。歌曲の練習や物思いにふけるひとときに。",
    "source": "6a8be52d6fba"
+  },
+  "classical-janacek-quartet-1-1": {
+   "name": "クロイツェル・ソナタ ― 弦楽四重奏曲第1番、第1楽章：Adagio – Con moto",
+   "description": "バイオリン2挺、ヴィオラ、チェロが抑えた音でゆっくりと弾き始める、落ち着きのない第1楽章。曲調がめまぐるしく変わり、緊張感に富むので、室内楽の勉強や曲に深く浸りたいときに向く。",
+   "source": "0fccf98571d2"
   },
   "classical-janacek-quartet-1-2": {
    "name": "《クロイツェル・ソナタ》 ― 弦楽四重奏曲第1番 第2楽章 コン・モート",
@@ -7060,6 +7440,11 @@
    "name": "夜の歌 ― 6つの歌曲Op. 7第1曲",
    "description": "エマヌエル・ガイベルの詩による、歌とピアノのためのドイツ語の夜の歌。歌曲の練習や静かな鑑賞に。",
    "source": "8dffedfa3463"
+  },
+  "classical-kinkel-op10-1-nachgefuhl": {
+   "name": "余情 ― 6つの歌曲、作品10、第1曲",
+   "description": "歌とピアノのためのごく短いドイツ歌曲で、歌詞付き。歌曲の練習や、ひととき静かに過ごしたいときに向く。",
+   "source": "51f5f171bcdc"
   },
   "classical-kinkel-op10-2-der-kuss": {
    "name": "口づけ ― 6つの歌曲Op. 10第2曲",
@@ -7166,6 +7551,11 @@
    "description": "全6曲の歌曲集から、エマヌエル・ガイベルの詞による歌とピアノのためのドイツ語の舟歌。歌曲の練習や静かな鑑賞に。",
    "source": "3645bc4f88e4"
   },
+  "classical-kinkel-op8-4-abendfeier": {
+   "name": "夕べの祝い ― 6つの詩、作品8、第4曲",
+   "description": "歌とピアノのための、夕暮れの情景を思わせるドイツ歌曲で、歌詞付き。歌曲の練習や穏やかな背景音楽に向く。",
+   "source": "e8d0bd92c3d2"
+  },
   "classical-kinkel-op8-5-trennung": {
    "name": "別れ ― 6つの詩Op. 8第5曲",
    "description": "わずか1ページのごく短い別れの歌で、独唱とピアノのためのドイツ歌曲。歌曲の練習や短い静かな場面のBGMに。",
@@ -7200,6 +7590,16 @@
    "name": "ソナチネハ長調、作品20-1、第1楽章",
    "description": "ハ長調のピアノのソナチネは、速いAllegroで始まる。明るい響きとエネルギッシュな四拍子が、子ども向けのゲームや展開の速いアニメーションに合う。",
    "source": "e1894a06c766"
+  },
+  "classical-lalo-quartet-op19-2": {
+   "name": "弦楽四重奏曲変ホ長調、作品19、第2楽章：Adagio non troppo",
+   "description": "バイオリン2挺、ヴィオラ、チェロがゆったりと歌う緩徐楽章。室内楽の勉強や落ち着いて聴きたいときに向く。",
+   "source": "1e05d2ed876b"
+  },
+  "classical-lalo-quartet-op19-4": {
+   "name": "弦楽四重奏曲変ホ長調、作品19、第4楽章（フィナーレ）：Allegro vivace",
+   "description": "バイオリン2挺、ヴィオラ、チェロによる、いきいきとした速いフィナーレ。室内楽の勉強や、勢いのある背景音楽に向く。",
+   "source": "67b5f7cb182f"
   },
   "classical-lang-am-bache-op20": {
    "name": "小川のほとりでOp. 20",
@@ -7341,6 +7741,11 @@
    "description": "全6曲の歌曲集から、クリスティアン・ラインホルト・ケストリンの詩による歌とピアノのためのドイツ歌曲。歌曲の練習に。",
    "source": "cde8966003c9"
   },
+  "classical-lang-op26-6-schilflied": {
+   "name": "葦の歌 ― 6つの歌曲、作品26、第6曲",
+   "description": "歌とピアノのためのドイツ歌曲で、歌詞付き。歌曲の練習や静かな鑑賞に向く。",
+   "source": "02bd170203ef"
+  },
   "classical-lang-op29-1": {
    "name": "さらば、さらば、美しき世界よ ― 《悲しみの歌》Op. 29第1曲",
    "description": "アルベルト・ツェラーの詩に託し、世界に別れを告げる歌とピアノのためのドイツ歌曲。沈鬱で叙情的な響きは思索のひとときに合う。",
@@ -7365,6 +7770,11 @@
    "name": "あなたに挨拶を ― 3つの歌曲Op. 36第3曲",
    "description": "全3曲を結ぶ挨拶の歌で、歌とピアノのためのドイツ歌曲。歌曲の練習や温かい曲を聴きたいときに。",
    "source": "e7cffd8e8c5e"
+  },
+  "classical-lang-op8-2-in-die-ferne": {
+   "name": "はるか遠くへ ― 3つの歌曲、作品8、第2曲",
+   "description": "歌とピアノのためのドイツ歌曲で、歌詞付き。歌曲の練習や穏やかな背景音楽に向く。",
+   "source": "13a9c003525b"
   },
   "classical-lang-scheideblick-op10-5": {
    "name": "別れのまなざしOp. 10第5曲",
@@ -7446,10 +7856,20 @@
    "description": "題名のとおり、バラのつぼみを歌う、ピアノ伴奏付きのフランス歌曲。歌曲の練習や静かな鑑賞に。",
    "source": "2b5e2a1c7fb3"
   },
+  "classical-lehmann-flapper-songs-1-in-the-garden": {
+   "name": "庭で ― おてんば娘の歌、第1曲",
+   "description": "気楽で楽しい曲集に収められた、歌とピアノのための短い英語歌曲で、歌詞付き。歌曲の練習や気軽な鑑賞に向く。",
+   "source": "eb785be512bd"
+  },
   "classical-lehmann-flapper-songs-2-this-beautiful-world": {
    "name": "この美しい世界 ― 《おてんば娘の歌》第2曲",
    "description": "少女の歌を集めた曲集から、歌とピアノのための短い英語の歌曲。歌曲の練習や気軽な鑑賞に。",
    "source": "348cdcf2845b"
+  },
+  "classical-lehmann-flapper-songs-3-my-sister-nell": {
+   "name": "姉妹のネル ― おてんば娘の歌、第3曲",
+   "description": "気楽で楽しい曲集に収められた、歌とピアノのための短い英語歌曲で、歌詞付き。遊び心に富み、歌曲の練習や気軽な鑑賞に向く。",
+   "source": "54a72ce3396c"
   },
   "classical-lehmann-how-delicious-is-the-winning": {
    "name": "勝ち得る喜び",
@@ -7495,6 +7915,11 @@
    "name": "若い恋が扉をたたくとき ― 《愛と春の歌》第2曲",
    "description": "歌曲集から、エマヌエル・ガイベルの詞によるバリトンとピアノのための英語の歌曲。歌曲の練習や気軽な鑑賞に。",
    "source": "fb0c83fa34fa"
+  },
+  "classical-lehmann-songs-of-love-and-spring-4-dawning-love": {
+   "name": "恋の芽生え ― 愛と春の歌、第4曲",
+   "description": "歌曲集に収められた、2人の歌い手とピアノのための英語の二重唱。歌詞付きで、リサイタルや歌曲の練習に向く。",
+   "source": "37a576f3d707"
   },
   "classical-lehmann-songs-of-love-and-spring-5": {
    "name": "そっとしておいて ― 《愛と春の歌》第5曲",
@@ -7550,6 +7975,11 @@
    "name": "おやすみ、愛しい人よ",
    "description": "ロングフェローの詩による英語合唱曲。ソプラノ、アルト、テノール、バスの4声にピアノが伴う。合唱の練習や静かな鑑賞に。",
    "source": "58afd6f2bfca"
+  },
+  "classical-liszt-ave-maris-stella-s34": {
+   "name": "めでたし、海の星よ（Ave maris stella）S. 34",
+   "description": "",
+   "source": "ec5933012c58"
   },
   "classical-liszt-diabelli-variation-s147": {
    "name": "ディアベリのワルツによる変奏曲S. 147",
@@ -7616,6 +8046,11 @@
    "description": "マクダウェルの「森のスケッチ」は、イ長調の短いピアノ小品で始まる。優しく流れる二拍子が、瞑想やスライドショーの明るいBGMになる。",
    "source": "ec62545d7940"
   },
+  "classical-mahler-fahrender-gesell-2-ging-heut-morgen-ubers-feld": {
+   "name": "朝の野を歩けば ― さすらう若人の歌、第2曲",
+   "description": "連作歌曲集から、歌とピアノのためのドイツ歌曲を歌詞付きで収録。爽やかで歩くようなテンポの曲で、リサイタルや晴れやかな気分で聴くのに向く。",
+   "source": "9d294635b46a"
+  },
   "classical-mahler-fahrender-gesell-4-zwei-blauen-augen": {
    "name": "恋人の青い目 ― 《さすらう若人の歌》第4曲",
    "description": "連作歌曲《さすらう若人の歌》を締めくくる、ゆっくりと諦めをにじませる独唱とピアノのためのドイツ歌曲。歌曲の練習や沈んだ雰囲気のBGMに。",
@@ -7650,6 +8085,11 @@
    "name": "ラインの伝説 ― 《少年の魔法の角笛》第7曲",
    "description": "ドイツの民間伝承詩を歌とピアノにのせた歌曲集から、第7曲。リサイタルでの鑑賞や歌曲の練習に。",
    "source": "b5af31c37979"
+  },
+  "classical-marcello-canon-in-omnem-terram": {
+   "name": "三重カノン「その響きは全地にあまねく広がり」",
+   "description": "",
+   "source": "151221c63cff"
   },
   "classical-marshall-ask-me-no-more": {
    "name": "もう尋ねないで",
@@ -7696,6 +8136,11 @@
    "description": "全3曲の歌曲集から、歌とピアノのための短いドイツ歌曲。歌曲の練習や静かな鑑賞に。",
    "source": "48f6ef6ca863"
   },
+  "classical-mayer-op7-2-o-lass-mich-dein-gedenken": {
+   "name": "ああ、あなたのことを思わせて ― 3つの歌曲、作品7、第2曲",
+   "description": "歌とピアノのための短いドイツ歌曲で、歌詞は収録されていない。歌曲の練習や穏やかな背景音楽に向く。",
+   "source": "85aef5cdf919"
+  },
   "classical-mayer-quartet-a-major-1": {
    "name": "弦楽四重奏曲 イ長調第1楽章 ウン・ポコ・アダージョ",
    "description": "ヴァイオリン2本、ヴィオラ、チェロによるイ長調の弦楽四重奏曲から、ゆっくりと始まる長い冒頭楽章。叙情的な旋律がじっくりと展開し、室内楽の練習や穏やかなBGMに合う。",
@@ -7726,6 +8171,11 @@
    "description": "弦楽四重奏のためのニ長調のきびきびしたスケルツォで、速度指定はアレグロ。気軽な鑑賞や練習に。",
    "source": "c1f0ce24db71"
   },
+  "classical-mayer-quartet-d-major-4": {
+   "name": "弦楽四重奏曲ニ長調、第4楽章（フィナーレ）：Allegro",
+   "description": "2挺のバイオリン、ヴィオラ、チェロが速いテンポで駆け抜ける終楽章。明るく動きに満ち、室内楽の勉強や活気ある場面の背景音楽に向く。",
+   "source": "089fdd205164"
+  },
   "classical-mayer-quartet-d-minor-3": {
    "name": "弦楽四重奏曲 ニ短調 第3楽章 プレスト",
    "description": "ヴァイオリン2本、ヴィオラ、チェロによるニ短調の弦楽四重奏曲から、速く長いプレストの楽章。室内楽の鑑賞や四重奏の練習に。",
@@ -7750,6 +8200,11 @@
    "name": "弦楽四重奏曲 ホ短調第3楽章 スケルツォ：アレグロ・ヴィヴァーチェ",
    "description": "ヴァイオリン2本、ヴィオラ、チェロによる弦楽四重奏曲の第3楽章をなす速いスケルツォ。室内楽の鑑賞や練習に。",
    "source": "0d0b6b94ac8c"
+  },
+  "classical-mayer-quartet-f-major-1": {
+   "name": "弦楽四重奏曲ヘ長調、第1楽章：Allegro moderato",
+   "description": "バイオリン2挺、ヴィオラ、チェロのための、ほどよく速いテンポの第1楽章。室内楽の勉強や穏やかな背景音楽に向く。",
+   "source": "968056b77576"
   },
   "classical-mayer-quartet-f-major-3": {
    "name": "弦楽四重奏曲 ヘ長調第4楽章 終曲：アレグレット",
@@ -7806,6 +8261,11 @@
    "description": "",
    "source": "58f11d7aa837"
   },
+  "classical-mendelssohn-heilig-double-choir": {
+   "name": "聖なるかな（二重合唱）",
+   "description": "",
+   "source": "1379726adfb0"
+  },
   "classical-mendelssohn-herbstlied-op48-6": {
    "name": "秋の歌Op. 48第6番",
    "description": "ソプラノ、アルト、テノール、バスの混声四部合唱が、温かなロマン派の和声で秋を歌う。思索の場面や季節の行事、合唱の催しに。",
@@ -7816,10 +8276,40 @@
    "description": "メンデルスゾーンの交響曲「イタリア」の冒頭のアレグロ・ヴィヴァーチェを、ピアノ独奏で奏でる。軽やかに弾む速い6/8拍子とイ長調の明るい響きが、動画やゲームの長めの場面を支える。",
    "source": "1363142de36a"
   },
+  "classical-mendelssohn-kyrie-double-choir": {
+   "name": "キリエ・エレイソン（二重合唱）",
+   "description": "",
+   "source": "172653fc41f8"
+  },
   "classical-mendelssohn-liebe-und-wein-op50-5": {
    "name": "愛と酒Op. 50第5番MWV G 26",
    "description": "",
    "source": "9e9c10f6e89e"
+  },
+  "classical-mendelssohn-op41-2-entflieh-mit-mir": {
+   "name": "私と逃げて ― 野外で歌う6つの歌、作品41、第2曲",
+   "description": "",
+   "source": "d9cafe54636d"
+  },
+  "classical-mendelssohn-op41-3-es-fiel-ein-reif": {
+   "name": "霜が降りた ― 野外で歌う歌、作品41、第3曲",
+   "description": "",
+   "source": "989063038a12"
+  },
+  "classical-mendelssohn-op41-4-auf-ihrem-grab": {
+   "name": "彼女の墓の上に ― 野外で歌う6つの歌、作品41、第4曲",
+   "description": "",
+   "source": "c76a76a74a64"
+  },
+  "classical-mendelssohn-op59-4-die-nachtigall": {
+   "name": "ナイチンゲール ― 野外で歌う6つの歌、作品59、第4曲",
+   "description": "",
+   "source": "26f68bd41085"
+  },
+  "classical-mendelssohn-op79-6-am-karfreitage": {
+   "name": "聖金曜日に ― 典礼用の6つの箴言、作品79、第6曲",
+   "description": "",
+   "source": "513f0a40b08e"
   },
   "classical-mendelssohn-op86-2-morgenlied": {
    "name": "朝の歌 ― 6つの歌曲Op. 86第2曲MWV K 123",
@@ -7846,10 +8336,30 @@
    "description": "2本のヴァイオリン、ヴィオラ、チェロがアレグレットで奏でるカンツォネッタ。軽やかで優雅な歌心がある。",
    "source": "06add9c86ab8"
   },
+  "classical-mendelssohn-quartet-op12-3": {
+   "name": "弦楽四重奏曲第1番変ホ長調、作品12、第3楽章：Andante espressivo",
+   "description": "バイオリン2挺、ヴィオラ、チェロによる、表情豊かな短い緩徐楽章。室内楽の勉強や静かな鑑賞に向く。",
+   "source": "0593aa1f00b5"
+  },
+  "classical-mendelssohn-quartet-op12-4": {
+   "name": "弦楽四重奏曲第1番変ホ長調、作品12、第4楽章：Molto allegro e vivace",
+   "description": "バイオリン2挺、ヴィオラ、チェロが勢いよく突き進む、テンポの速い終楽章。エネルギッシュで明るく、室内楽の勉強や活気ある場面の背景音楽に向く。",
+   "source": "2c68347b4d62"
+  },
+  "classical-mendelssohn-quartet-op13-4": {
+   "name": "弦楽四重奏曲第2番イ短調、作品13、第4楽章：Presto",
+   "description": "バイオリン2挺、ヴィオラ、チェロが激しく揺れ動く、急速なフィナーレ。室内楽の勉強や、音楽に深く浸りたいときに向く。",
+   "source": "006c87b9a3f6"
+  },
   "classical-mendelssohn-quartet-op44-1-2": {
    "name": "弦楽四重奏曲第3番Op. 44第1番 第2楽章 メヌエット：ウン・ポコ・アレグレット",
    "description": "ヴァイオリン2本、ヴィオラ、チェロによる弦楽四重奏曲から、やや速めの優美なメヌエット。軽やかに流れ、室内楽の練習や心地よいBGMに合う。",
    "source": "79b61e8d8bcd"
+  },
+  "classical-mendelssohn-quartet-op44-1-3": {
+   "name": "弦楽四重奏曲第3番、作品44の1、第3楽章：Andante espressivo ma con moto",
+   "description": "バイオリン2挺、ヴィオラ、チェロが流れるように表情豊かに奏でる緩徐楽章。室内楽の勉強や穏やかな鑑賞に向く。",
+   "source": "3a9c473506ce"
   },
   "classical-mendelssohn-quartet-op44-1-i": {
    "name": "弦楽四重奏曲第3番 ニ長調Op. 44第1番 第1楽章 モルト・アレグロ・ヴィヴァーチェ",
@@ -7901,6 +8411,16 @@
    "description": "流れる伴奏に旋律が歌う、ピアノの抒情的な無言歌。やさしく温かな曲想は、静かな鑑賞やくつろいだ勉強に向く。",
    "source": "f806a992662c"
   },
+  "classical-mendelssohn-sprueche-op79-1-weihnachten": {
+   "name": "クリスマスに ― 典礼用の6つの箴言、作品79、第1曲",
+   "description": "",
+   "source": "cabcb23fee55"
+  },
+  "classical-mendelssohn-sprueche-op79-5-im-advent": {
+   "name": "待降節に ― 典礼用の6つの箴言、作品79、第5曲",
+   "description": "",
+   "source": "38778e507fe4"
+  },
   "classical-mendelssohn-venetian-gondola": {
    "name": "ヴェネツィアの舟歌 — 無言歌集、作品19b-6",
    "description": "ピアノ独奏の言葉のない舟歌が、6/8拍子に乗って優しく揺れる。ト短調の物思わしげなリズムが、動画の静かな場面や勉強の時間に合う。",
@@ -7910,6 +8430,11 @@
    "name": "結婚行進曲 — 真夏の夜の夢、作品61",
    "description": "管弦楽の結婚行進曲をピアノで奏でるこの版は、ハ長調の明るい響きとしっかりした足取りが、結婚式の行列や式の締めくくりに合う。",
    "source": "4dff76592a5d"
+  },
+  "classical-mendelssohn-zum-abendsegen": {
+   "name": "夕べの祝福に",
+   "description": "",
+   "source": "9be070929f5f"
   },
   "classical-mills-georgia-camp-meeting": {
    "name": "ジョージアの野外集会にて",
@@ -7931,6 +8456,11 @@
    "description": "無伴奏合唱の悲しみに沈む五声マドリガーレ。苦悩をにじませた和声が高まり、また静まる。厳粛な場面や物思いにふける時に。",
    "source": "25860caf2a2f"
   },
+  "classical-monteverdi-perche-se-modiavi": {
+   "name": "もし私を憎んでいたのなら、なぜ（Perché se m'odiavi）",
+   "description": "",
+   "source": "8f50f5d857f9"
+  },
   "classical-mounsey-o-the-merry-merry-spring-songs-of-remembrance-5": {
    "name": "おお、楽しい春よ！― 追憶の歌 第5曲",
    "description": "チャールズ・マッケイが春を詠んだ詩による、歌とピアノのための英語歌曲。歌曲の練習やサロン歌曲の鑑賞に。",
@@ -7950,6 +8480,11 @@
    "name": "夏風の歌 ― 追憶の歌 第6曲",
    "description": "ジョージ・ダーリーの英詩に基づく、歌とピアノのための歌曲集からの一曲。リサイタルや声楽の練習に。",
    "source": "59009d78bc62"
+  },
+  "classical-mozart-abendempfindung-k523": {
+   "name": "夕べの想いK. 523",
+   "description": "歌とピアノのための、物思いに沈む夕べの歌。言葉に沿って旋律が自由に進み、静かに心の内を探る曲で、リサイタルや落ち着いて聴きたいときに合う。",
+   "source": "a285b39b286a"
   },
   "classical-mozart-alla-turca-variations": {
    "name": "ピアノソナタ第11番、K.331、第1楽章Andante graziosoと変奏",
@@ -8466,6 +9001,16 @@
    "description": "全10曲の第1曲は、柔らかく弾むピアノ伴奏に乗せて独唱する短いフランス語のセレナード。歌曲の練習や穏やかなBGMに。",
    "source": "fe0d4260a0a4"
   },
+  "classical-munktell-10-songs-2-dans-le-lointain-des-bois": {
+   "name": "森のはるか奥に ― 10の歌曲、第2曲",
+   "description": "全10曲の歌曲集から、歌とピアノのためのフランス語歌曲を歌詞付きで収録。歌曲の練習や穏やかな気分で聴きたいときに。",
+   "source": "ba513f5d45e3"
+  },
+  "classical-munktell-10-songs-6-fascination": {
+   "name": "魅惑 ― 10の歌曲、第6曲",
+   "description": "全10曲の歌曲集から、エンマ・スパッレの詩を歌とピアノにのせたフランス語歌曲を歌詞付きで収録。歌曲の練習や静かな鑑賞に向く。",
+   "source": "de5de34702d4"
+  },
   "classical-munktell-10-songs-8-exil-d-amour": {
    "name": "愛の流刑 ― 10の歌曲 第8曲",
    "description": "全10曲の歌曲集から、歌とピアノのためのフランス歌曲。歌曲の練習や静かな鑑賞に。",
@@ -8475,6 +9020,11 @@
    "name": "夜が聞くもの ― 10の歌曲 第3曲",
    "description": "全10曲の歌曲集から、声とピアノによるフランス語の歌。リサイタルや声楽の練習に。",
    "source": "4a1bbbffceca"
+  },
+  "classical-munktell-fjerran-pa-enslig-stig": {
+   "name": "はるか遠く、ひとりゆく小径に",
+   "description": "歌とピアノのためのスウェーデン語歌曲で、歌詞付き。静かで歌心のある一曲で、歌曲の練習や穏やかな背景音楽に向く。",
+   "source": "e0d755cfd4da"
   },
   "classical-munktell-osterns-natt": {
    "name": "東方の夜",
@@ -8560,6 +9110,11 @@
    "name": "カンカン — 天国と地獄、地獄のギャロップ",
    "description": "管弦楽のギャロップのピアノ版で、序奏から軽快なカンカンへと進み、オクターヴで締めくくる。明るく勢いのある二拍子が、ゲームやアニメーションに合う。",
    "source": "64eaac835fb4"
+  },
+  "classical-offenbach-chanson-de-fortunio": {
+   "name": "フォルテュニオの歌",
+   "description": "内気な恋人が想いを胸に秘めて歌う、歌とピアノのための軽やかで優しいロマンス。リサイタルや穏やかな背景音楽に向く。",
+   "source": "422432583e3a"
   },
   "classical-okano-haru-ogawa": {
    "name": "春の小川",
@@ -9026,6 +9581,11 @@
    "description": "",
    "source": "2fbe5eb4ad65"
   },
+  "classical-r-strauss-cacilie-op27-2": {
+   "name": "ツェツィーリエ、作品27の2",
+   "description": "歌とピアノのための情熱的な愛の歌。波のように押し寄せるピアノの上に歌声が高く舞い、リサイタルや胸の高鳴る場面に合う。",
+   "source": "345ba143bca3"
+  },
   "classical-rachmaninoff-moment-musical-3": {
    "name": "楽興の時 ロ短調Op. 16第3番",
    "description": "重い和音と嘆きの旋律を持つ、葬送を思わせる沈んだロ短調のピアノ曲。厳粛で劇的な場面や哀悼の場面に。",
@@ -9076,6 +9636,16 @@
    "description": "",
    "source": "740c7384d894"
   },
+  "classical-ravel-chants-populaires-2-chanson-francaise": {
+   "name": "フランスの歌 ― 民謡集、第2曲",
+   "description": "歌とピアノのための軽やかな民謡編曲で、素朴な舞曲のリズムが心地よく揺れる。リサイタルやフランスをテーマにした夕べ、田園の場面に合う。",
+   "source": "d58b44522d31"
+  },
+  "classical-ravel-melodies-grecques-1-chanson-de-la-mariee": {
+   "name": "花嫁の目覚め（花嫁の歌） ― 5つのギリシャ民謡、第1曲",
+   "description": "軽やかなピアノの音型にのせて花嫁に目覚めを呼びかける、歌とピアノのための明るい民謡編曲。リサイタルや結婚式、晴れやかな場面に合う。",
+   "source": "857e40391f16"
+  },
   "classical-ravel-pavane": {
    "name": "亡き王女のためのパヴァーヌ",
    "description": "ピアノ独奏のために書かれたパヴァーヌが、ト長調でゆったりと舞うように進む。落ち着いた明るい曲調が、静かに勉強する時間や動画の最後の数分に合う。",
@@ -9090,6 +9660,16 @@
    "name": "ああベツレヘムよ（ST. LOUIS）",
    "description": "優しいヘ長調のキャロルを、クワイアが無伴奏で歌う。ゆっくりとした均一な拍が、イベントや子ども向けのスライドショーに穏やかに寄り添う。",
    "source": "c9f5070f67bd"
+  },
+  "classical-reger-maria-wiegenlied-op76-52": {
+   "name": "マリアの子守歌、作品76の52",
+   "description": "ゆりかごのように揺れる、歌とピアノのための優しい子守歌。クリスマスや子どもの寝かしつけ、静かな鑑賞に合う。",
+   "source": "c9db5ad7a260"
+  },
+  "classical-reger-quartet-op109-3": {
+   "name": "弦楽四重奏曲第4番変ホ長調、作品109、第3楽章：Larghetto",
+   "description": "バイオリン2挺、ヴィオラ、チェロによる、ゆるやかで表情豊かな楽章。深みのある響きに何かを探し求めるような趣があり、室内楽の勉強や静かに聴き入るのに向く。",
+   "source": "869c623c51d9"
   },
   "classical-reichardt-12-gesange-1-fruhlingslied": {
    "name": "春の歌 ― 《ドイツ語とイタリア語の12のロマンティックな歌》第1曲",
@@ -9305,6 +9885,11 @@
    "name": "「セビリアの理髪師」序曲",
    "description": "フルート、クラリネット、金管楽器、弦楽器が、明るいホ長調の管弦楽の序曲をそれぞれの音色で彩る。速いテンポが、ゲームや子ども向けアニメーションの冒頭に合う。",
    "source": "9461227a5ab5"
+  },
+  "classical-rossini-cantemus-domino": {
+   "name": "主に向かって歌おう（Cantemus Domino）",
+   "description": "",
+   "source": "9d5bfe7eb523"
   },
   "classical-rossini-canzonetta-spagnuola": {
    "name": "スペインの小唄（エン・メディオ・ア・ミス・コローレス）",
@@ -9706,6 +10291,16 @@
    "description": "ニ長調の歌曲で、ピアノの伴奏に乗ってクラリネットが歌の旋律を受け持つ。明るくゆったりとした流れが、スライドショーの優しいBGMになる。",
    "source": "4a9b26944662"
   },
+  "classical-schubert-an-die-sonne-d439": {
+   "name": "太陽に寄せてD. 439",
+   "description": "混声4部とピアノによる荘厳な太陽賛歌。ゆったりとした温かな和声が、合唱の演奏会や、静かに気持ちを高めたいひとときに合う。",
+   "source": "3fb931f04862"
+  },
+  "classical-schubert-auf-dem-wasser-zu-singen-d774": {
+   "name": "水の上で歌うD. 774",
+   "description": "歌とピアノのための歌曲で、水面の光のようにさざめくピアノの音型が、流れるような歌にほのかな切なさを添える。リサイタルや静かな鑑賞に向く。",
+   "source": "88ce9f8db263"
+  },
   "classical-schubert-aufloesung-d807": {
    "name": "解消D. 807",
    "description": "ヨハン・マイアーホーファーの詩による歌とピアノのためのドイツ歌曲。曲想も音の重なりも幅広く変化する。歌曲の練習やじっくり聴きたい時に。",
@@ -9740,6 +10335,11 @@
    "name": "アトラス ― 《白鳥の歌》D. 957第8曲",
    "description": "ハイネの詩による独唱とピアノのドイツ歌曲。重々しい力を帯びる。リサイタルや声楽の練習に。",
    "source": "6f5e7b951a88"
+  },
+  "classical-schubert-der-tanz-d826": {
+   "name": "舞踏D. 826",
+   "description": "",
+   "source": "d14fe515c7b6"
   },
   "classical-schubert-der-zwerg-d771": {
    "name": "小人D. 771",
@@ -9831,6 +10431,11 @@
    "description": "笑いと涙の間で揺れる心を描くリュッケルトの詩に基づく、独唱とピアノの流麗なドイツ歌曲。抒情的な演奏をリサイタルのように楽しむ時に。",
    "source": "eb1d82279388"
   },
+  "classical-schubert-lebenslust-d609": {
+   "name": "生きる喜びD. 609",
+   "description": "",
+   "source": "876316798980"
+  },
   "classical-schubert-liebesrausch-d179": {
    "name": "愛の陶酔D. 179",
    "description": "テオドール・ケルナーの詩による歌とピアノのための短いドイツ歌曲。リサイタルや声楽の練習に。",
@@ -9845,6 +10450,11 @@
    "name": "菩提樹 — 冬の旅、D.911、第5曲",
    "description": "「冬の旅」の第五曲では、クワイアとピアノがゆったりとした三拍子で進む。優しい揺れとホ長調の明るい響きが、スライドや勉強の落ち着いたBGMになる。",
    "source": "f3a4dd28c768"
+  },
+  "classical-schubert-majestatsche-sonnenrosse-ttb": {
+   "name": "威風堂々たる太陽の駿馬たち",
+   "description": "",
+   "source": "4441e6fa6fd6"
   },
   "classical-schubert-meeres-stille-op3-2": {
    "name": "海の静けさOp. 3第2番",
@@ -9875,6 +10485,21 @@
    "name": "ノルマンの歌D. 846",
    "description": "物語詩をもとにした独唱とピアノのための長いドイツ歌曲。歌曲の練習や力強いBGMに。",
    "source": "b991a06eff61"
+  },
+  "classical-schubert-op17-2-liebe-d983a": {
+   "name": "愛 ― 4つの歌曲、作品17、第2曲、D. 983A",
+   "description": "無伴奏の男声4部で歌う、短く優しい合唱曲。合唱の練習や、歌声による穏やかな間奏に向く。",
+   "source": "d22175d9c588"
+  },
+  "classical-schubert-op17-3-zum-rundetanz-d983b": {
+   "name": "輪舞に寄せて ― 4つの歌曲、作品17、第3曲、D. 983B",
+   "description": "",
+   "source": "2586ef54efa1"
+  },
+  "classical-schubert-op17-4-die-nacht-d983c": {
+   "name": "夜 ― 4つの歌曲、作品17、第4曲、D. 983C",
+   "description": "無伴奏の男声4部で歌う、静かで敬虔な夜の歌。合唱の練習や落ち着いた夕べに合う。",
+   "source": "f8641cfa3074"
   },
   "classical-schubert-op96-1-die-sterne-d939": {
    "name": "星 ― 4つの歌曲Op. 96第1曲D. 939",
@@ -9996,6 +10621,11 @@
    "description": "テノール2人とバス2人が無伴奏で歌う、ラテン語による聖母への祈り。合唱の練習や敬虔な気持ちで聴きたい時に。",
    "source": "3c5f79174810"
   },
+  "classical-schubert-schafers-klagelied-d121": {
+   "name": "羊飼いの嘆きの歌D. 121",
+   "description": "歌とピアノのための憂いを帯びた歌曲で、優しく揺れる旋律に羊飼いの嘆きがにじむ。リサイタルや、思いにふけりながら聴くのに向く。",
+   "source": "a7d3562224f6"
+  },
   "classical-schubert-schoene-muellerin-12-pause": {
    "name": "休止 ― 美しき水車小屋の娘D. 795第12曲",
    "description": "ミュラーのドイツ語の詩を歌とピアノで奏でる。穏やかに動くピアノが物思わしい気分を表す。歌曲の練習や穏やかな鑑賞に。",
@@ -10011,6 +10641,11 @@
    "description": "ヴィルヘルム・ミュラーの詩による歌とピアノのためのドイツ歌曲。リサイタルでの鑑賞や声楽の練習に。",
    "source": "75d136e4573d"
   },
+  "classical-schubert-schone-mullerin-1-das-wandern": {
+   "name": "さすらい ― 美しき水車小屋の娘D. 795、第1曲",
+   "description": "歩を進めるような旋律の下でピアノが水車のように回る、歌とピアノの朗らかな有節歌曲。学習や、軽快に歩きたくなるひとときに合う。",
+   "source": "a5985d9cc988"
+  },
   "classical-schubert-schone-mullerin-10": {
    "name": "涙の雨 ― 美しき水車小屋の娘D. 795第10曲",
    "description": "ヴィルヘルム・ミュラーの詩に基づく、ドイツ語の独唱とピアノのやさしい歌曲。伴奏が穏やかに揺れる。静かな郷愁を味わうリサイタルの鑑賞に。",
@@ -10020,6 +10655,11 @@
    "name": "緑のリュートのリボンで ― 美しき水車小屋の娘D. 795第13曲",
    "description": "水車小屋の青年の旅を描く連作から、ミュラーの詩による歌とピアノのためのドイツ歌曲。題名に緑のリュートのリボンを掲げる。歌曲の練習やリサイタルでの鑑賞に。",
    "source": "cf45891833e9"
+  },
+  "classical-schubert-schone-mullerin-14-der-jager": {
+   "name": "狩人 ― 美しき水車小屋の娘D. 795、第14曲",
+   "description": "狩りの角笛を思わせる音型が駆けまわる、歌とピアノのための短い歌曲。落ち着かないほどの活気に満ち、練習や、心が逸る場面に合う。",
+   "source": "e69ccee1bc61"
   },
   "classical-schubert-schone-mullerin-15-eifersucht-und-stolz": {
    "name": "嫉妬と誇り ― 美しき水車小屋の娘D. 795第15曲",
@@ -10110,6 +10750,11 @@
    "name": "春の憧れ ― 《白鳥の歌》D. 957第3曲",
    "description": "独唱とピアノのための長めのドイツ歌曲。勢いのある伴奏に乗せて、はやる心を歌い、歌曲の練習や活気のあるBGMに合う。",
    "source": "341070ec7497"
+  },
+  "classical-schubert-schwanengesang-d957-6-in-der-ferne": {
+   "name": "遠い地で ― 白鳥の歌D. 957、第6曲",
+   "description": "晩年の歌曲集から、歌とピアノのためのドイツ歌曲を歌詞付きで収録。暗く、何かを探し求めるような曲で、リサイタルやじっくり考えながら聴くのに向く。",
+   "source": "5834db1bf79e"
   },
   "classical-schubert-schwanengesang-d957-9": {
    "name": "彼女の肖像 ― 《白鳥の歌》D. 957第9曲",
@@ -10386,10 +11031,20 @@
    "description": "連作歌曲から、アーデルベルト・フォン・シャミッソーの詩による歌とピアノのためのドイツ歌曲。リサイタルや声楽の練習に。",
    "source": "1b765e9d606d"
   },
+  "classical-schumann-frauenliebe-op42-5-helft-mir-ihr-schwestern": {
+   "name": "手伝って、姉妹たち ― 女の愛と生涯、作品42、第5曲",
+   "description": "連作歌曲集の一曲で、花嫁が婚礼の喜びを歌う、歌とピアノのためのドイツ歌曲。歌詞付きで、リサイタルや歌曲の練習に向く。",
+   "source": "587de4426159"
+  },
   "classical-schumann-happy-farmer": {
    "name": "楽しき農夫 — 子供のためのアルバム、作品68、第10曲",
    "description": "短いヘ長調のピアノ曲が、陽気な四拍子で歩を進める。子ども向けゲームやアニメーション動画の冒頭に合う。",
    "source": "9ecba25793ff"
+  },
+  "classical-schumann-liederkreis-op24-3-ich-wandelte": {
+   "name": "私は木々の下を歩いた ― リーダークライス、作品24、第3曲",
+   "description": "ささやくような木々の下を歩く、歌とピアノのための静かで切ない歌曲。リサイタルに向けた練習や、思いにふけりながら聴くのに向く。",
+   "source": "23bc97a6be69"
   },
   "classical-schumann-liederkreis-op39-1-in-der-fremde-i": {
    "name": "異郷にて（I） ― 《リーダークライス》Op. 39第1曲",
@@ -10410,6 +11065,11 @@
    "name": "春の夜 ― 《リーダークライス》Op. 39第12曲",
    "description": "アイヒェンドルフの詩による歌とピアノのためのドイツ歌曲。連作歌曲の最後を飾る。リサイタルや声楽の練習に。",
    "source": "94526546484a"
+  },
+  "classical-schumann-liederkreis-op39-3-waldesgesprach": {
+   "name": "森の対話 ― リーダークライス、作品39、第3曲",
+   "description": "森での対話を描いた、歌とピアノのためのドイツ歌曲で、連作歌曲集の一曲。歌詞付きで、リサイタルや歌曲の練習に向く。",
+   "source": "0698132963cc"
   },
   "classical-schumann-liederkreis-op39-4-die-stille": {
    "name": "静けさ ― 《リーダークライス》Op. 39第4曲",
@@ -10541,6 +11201,21 @@
    "description": "全5曲の最後に道化が歌う、独唱とピアノのための短いドイツ歌曲。歌曲の練習や遊び心のあるBGMに。",
    "source": "8e7434126ea4"
   },
+  "classical-schumann-op29-3-zigeunerleben": {
+   "name": "流浪の民 ― 3つの詩、作品29、第3曲",
+   "description": "",
+   "source": "f4a709992571"
+  },
+  "classical-schumann-op55-2-zahnweh": {
+   "name": "歯の痛み ― 5つの歌曲、作品55、第2曲",
+   "description": "",
+   "source": "2f7aef61684e"
+  },
+  "classical-schumann-op67-3-heidenroslein": {
+   "name": "野ばら ― ロマンスとバラード第1集、作品67、第3曲",
+   "description": "",
+   "source": "fd55d4a3a560"
+  },
   "classical-schumann-op96-3-ihre-stimme": {
    "name": "彼女の声 ― 《歌曲と歌謡》第4巻Op. 96第3曲",
    "description": "後期の歌曲集から、アウグスト・フォン・プラーテンの詞による歌とピアノのためのドイツ歌曲。歌曲の練習や静かな鑑賞に。",
@@ -10550,6 +11225,11 @@
    "name": "歌われたもの ― 《歌曲と歌謡》第4巻Op. 96第4曲",
    "description": "ヴィルヘルム・シェプフの詩による歌とピアノのためのドイツ歌曲。リサイタルでの鑑賞や声楽の練習に。",
    "source": "9a0c3f374fd6"
+  },
+  "classical-schumann-op96-5-himmel-und-erde": {
+   "name": "天と地 ― 歌曲と歌謡、第4巻、作品96、第5曲",
+   "description": "歌とピアノのための短いドイツ歌曲で、歌詞付き。歌曲の練習や静かな鑑賞に向く。",
+   "source": "31d8fc2ee4e0"
   },
   "classical-schumann-paganini-concert-study-op10-3": {
    "name": "パガニーニの奇想曲による演奏会用練習曲Op. 10第3番",
@@ -10626,6 +11306,11 @@
    "description": "イ短調の短いピアノ曲が、軽やかに弾む6/8拍子に乗って進む。内省的な曲調が、子ども向けゲームやアニメーションの静かな場面に合う。",
    "source": "815de7fc5225"
   },
+  "classical-schutz-habe-deine-lust-swv311": {
+   "name": "主を喜びとせよSWV 311",
+   "description": "",
+   "source": "7d53afbf0ad1"
+  },
   "classical-scott-frog-legs": {
    "name": "フロッグ・レッグス・ラグ",
    "description": "ジェームズ・スコットの明るいクラシック・ラグで、シンコペーションの効いた旋律が鍵盤の上を跳ね回ります。遊び心のある場面、昔懐かしい場面、無声映画に合います。",
@@ -10675,6 +11360,11 @@
    "name": "道化師の踊り — 売られた花嫁",
    "description": "「売られた花嫁」の明るい管弦楽の舞曲で、笛子とフルートが金管楽器、弦楽器、ドラムに加わる。きびきびした二拍子が、コミカルなアニメーションやゲームの活気ある場面に合う。",
    "source": "4c959a36ce56"
+  },
+  "classical-smetana-quartet-1-1": {
+   "name": "わが生涯より ― 弦楽四重奏曲第1番ホ短調、第1楽章：Allegro vivo appassionato",
+   "description": "バイオリン2挺、ヴィオラ、チェロが激しく歌う、速く情熱的な第1楽章。嵐のような切迫感があり、室内楽の勉強や音楽に深く浸りたいときに向く。",
+   "source": "f99f4b96a42f"
   },
   "classical-smetana-quartet-1-3": {
    "name": "《わが生涯より》 — 弦楽四重奏曲第1番 ホ短調第3楽章 ラルゴ・ソステヌート",
@@ -10736,10 +11426,20 @@
    "description": "イングランドの短調のキャロルを、ステイナーの4声の和声で奏でます。しっかりとした響きに少しもの悲しさがあり、クリスマスの場面や冬の市、季節の挨拶に合います。",
    "source": "aa6be3a621da"
   },
+  "classical-stainer-god-so-loved-the-world": {
+   "name": "神はかくも世を愛された ― キリストの磔刑",
+   "description": "静かな祈りとともに旋律が立ち上がる、優しい無伴奏の混声4部合唱曲。受難節の礼拝や合唱の演奏会、物思いにふけるひとときに合う。",
+   "source": "e365545e613f"
+  },
   "classical-stainer-three-ships": {
    "name": "三隻の船を見た",
    "description": "弾むような6/8拍子のキャロルの1番を英語で歌います。はじめはト長調の4部合唱、続いてヘ長調の3部合唱となる明るく華やかな曲で、祝日の動画や挨拶のスライド、季節の催しに合います。",
    "source": "5400ee45c454"
+  },
+  "classical-stanford-beati-quorum-via-op38-3": {
+   "name": "道を全うする人は幸いなり（Beati quorum via）、作品38の3",
+   "description": "",
+   "source": "9b3be7b82f2a"
   },
   "classical-stanford-bridges-op43-3": {
    "name": "「言っておくれ」と音楽は言う ― ブリッジズの詩による3つの歌曲Op. 43第3曲",
@@ -10806,6 +11506,16 @@
    "description": "ヴァイオリン2本、ヴィオラ、チェロによる弦楽四重奏曲から、長く速い冒頭楽章。活力に満ちた緻密な展開で、室内楽の練習や動きのある場面のBGMに合う。",
    "source": "4a8fbe998e61"
   },
+  "classical-stanford-quartet-op44-2": {
+   "name": "弦楽四重奏曲第1番ト長調、作品44、第2楽章：Poco allegro e grazioso",
+   "description": "バイオリン2挺、ヴィオラ、チェロによる、軽やかで優雅な中間楽章。室内楽の勉強や心地よい背景音楽に向く。",
+   "source": "d8d935749098"
+  },
+  "classical-stanford-quartet-op44-3": {
+   "name": "弦楽四重奏曲第1番ト長調、作品44、第3楽章：Largo con molto espressione",
+   "description": "バイオリン2挺、ヴィオラ、チェロが深い情感を込めてゆっくりと歌う楽章。室内楽の勉強や、思いを巡らせながらの鑑賞に向く。",
+   "source": "2b6057c58024"
+  },
   "classical-stanford-quartet-op44-4": {
    "name": "弦楽四重奏曲第1番 ト長調Op. 44第4楽章 アレグロ・モルト",
    "description": "ヴァイオリン2本、ヴィオラ、チェロによる弦楽四重奏曲を結ぶ、長く速いアレグロ・モルト。室内楽の練習や勢いのある曲を聴きたいときに。",
@@ -10846,6 +11556,11 @@
    "description": "ヴァイオリン2本、ヴィオラ、チェロによる弦楽四重奏曲の冒頭楽章。室内楽の鑑賞や練習に。",
    "source": "48fe72cd8ee1"
   },
+  "classical-stenhammar-quartet-1-op2-2": {
+   "name": "弦楽四重奏曲第1番ハ長調、作品2、第2楽章：Mesto",
+   "description": "バイオリン2挺、ヴィオラ、チェロが素朴な旋律で悲しみを歌う緩徐楽章。親密で心のこもった響きは、室内楽の勉強や静かな鑑賞に合う。",
+   "source": "b0edd482dc46"
+  },
   "classical-stenhammar-quartet-1-op2-3": {
    "name": "弦楽四重奏曲 第1番 ハ長調Op. 2第3楽章 モルト・トランクィッロ・エ・コモド",
    "description": "モルト・トランクィッロ・エ・コモドと指定された、穏やかな弦楽四重奏の楽章。静かな鑑賞や学習に。",
@@ -10855,6 +11570,11 @@
    "name": "弦楽四重奏曲第4番 イ短調Op. 25第1楽章 アレグロ・マ・ノン・トロッポ",
    "description": "イ短調の弦楽四重奏曲の冒頭楽章、アレグロ・マ・ノン・トロッポ。コンサート気分での鑑賞や練習に。",
    "source": "0e7d4f0b0d6f"
+  },
+  "classical-stenhammar-quartet-4-op25-3": {
+   "name": "弦楽四重奏曲第4番イ短調、作品25、第3楽章（スケルツォ）：Allegro",
+   "description": "バイオリン2挺、ヴィオラ、チェロによる急速なスケルツォ。軽快で推進力に富み、室内楽の勉強や活気ある場面の背景音楽に向く。",
+   "source": "81c6ee3ea3e4"
   },
   "classical-strauss-radetzky": {
    "name": "ラデツキー行進曲、作品228",
@@ -10870,6 +11590,11 @@
    "name": "もはや誠はない",
    "description": "",
    "source": "0ad3bfe86cb9"
+  },
+  "classical-strozzi-spesso-per-entro-al-petto": {
+   "name": "たびたびこの胸の奥に（Spesso per entro al petto）",
+   "description": "",
+   "source": "8f3892e9c445"
   },
   "classical-sullivan-brightly-gleams-our-banner": {
    "name": "われらの旗は輝く",
@@ -10890,6 +11615,11 @@
    "name": "鳴り響け、鐘よ",
    "description": "",
    "source": "bb84f8c05aa9"
+  },
+  "classical-sullivan-the-lost-chord": {
+   "name": "失われた和音",
+   "description": "歌とピアノのためのヴィクトリア朝のサロン歌曲。ひそやかな歌い出しから堂々と響き渡る頂点に至り、リサイタルや追悼の集い、懐かしさを誘う場面に合う。",
+   "source": "a6465aa98e0f"
   },
   "classical-tarrega-lagrima": {
    "name": "ラグリマ（涙）",
@@ -10930,6 +11660,11 @@
    "name": "ピアノ協奏曲第1番、作品23、第1楽章冒頭",
    "description": "協奏曲の第一楽章の冒頭を、二台のピアノがともに奏でる。流れるような三拍子と変ニ長調の明るい響きが、スライドショーやイベントの冒頭を温かい雰囲気で包む。",
    "source": "dea3adfa0697"
+  },
+  "classical-tchaikovsky-quartet-1-op11-2": {
+   "name": "アンダンテ・カンタービレ ― 弦楽四重奏曲第1番ニ長調、作品11、第2楽章",
+   "description": "素朴な民謡風の旋律をもとに、バイオリン2挺、ヴィオラ、チェロが弱音器をつけて歌う緩徐楽章。優しく穏やかな曲で、静かな鑑賞や室内楽の勉強に向く。",
+   "source": "5801adc1bdeb"
   },
   "classical-tchaikovsky-quartet-1-op11-3": {
    "name": "弦楽四重奏曲第1番 ニ長調Op. 11第3楽章 スケルツォ：アレグロ・ノン・タント・エ・コン・フオーコ",
@@ -11046,6 +11781,11 @@
    "description": "曲集の第2曲で、独唱とピアノのためのフランス歌曲。心を込めて伸びやかに歌い、歌曲の練習や物思いにふける場面のBGMに合う。",
    "source": "8019e839ab31"
   },
+  "classical-viardot-havanaise-melodies-5-gentilles-hirondelles": {
+   "name": "かわいいつばめたち ― 6つの歌曲とハバネラ、第5曲",
+   "description": "6つの歌曲とハバネラからなる曲集に収められた、歌とピアノのためのフランス語歌曲で、歌詞付き。リサイタルや歌曲の練習に向く。",
+   "source": "d7817c68f94e"
+  },
   "classical-viardot-lamento-vwv1139": {
    "name": "哀歌VWV 1139",
    "description": "テオフィル・ゴーティエの詩による歌とピアノのためのフランス歌曲。流麗なピアノに悲しげな叙情が宿る。",
@@ -11085,6 +11825,16 @@
    "name": "マドリード ― 6つの歌曲 第5曲VWV 1136",
    "description": "アルフレッド・ド・ミュッセの詩による歌とピアノのためのフランス歌曲。リサイタルや声楽の練習に。",
    "source": "04b79bb4da56"
+  },
+  "classical-viardot-six-melodies-6-les-filles-de-cadix": {
+   "name": "カディスの娘たち ― 6つの歌曲、第6曲、VWV 1135",
+   "description": "スペイン舞曲のリズムにのせた、歌とピアノのためのフランス語歌曲で、歌詞付き。明るく小粋な恋の駆け引きを思わせ、リサイタルや楽しい気分で聴きたいときに合う。",
+   "source": "475067e0720f"
+  },
+  "classical-vieuxtemps-quartet-op44-2": {
+   "name": "弦楽四重奏曲第1番ホ短調、作品44、第2楽章：Adagio molto espressivo",
+   "description": "バイオリン2挺、ヴィオラ、チェロがゆっくりと表情豊かに歌う楽章。室内楽の勉強や、思いにふけりながら聴くのに向く。",
+   "source": "94e88843d2c2"
   },
   "classical-viotti-quartet-e-minor-w2a2-2": {
    "name": "弦楽四重奏曲 ホ短調W 2a.2第2楽章 アンダンテ・ソステヌート",
@@ -11131,6 +11881,11 @@
    "description": "ごく短くひっそりとした変イ長調のピアノの悲歌。緩やかに移る半音階和声が切ない憧れをにじませ、静かで親密な場面に合う。",
    "source": "b8d9fe946690"
   },
+  "classical-wagner-mignonne-wwv57": {
+   "name": "ミニョンヌWWV 57",
+   "description": "",
+   "source": "29948661426c"
+  },
   "classical-wagner-polka-g-wwv84": {
    "name": "ポルカ ト長調WWV 84",
    "description": "ピアノ独奏のための短く軽快なト長調のポルカ。一定の踊りのリズムが明るく楽しく、背景音楽としても親しみやすい。",
@@ -11145,6 +11900,11 @@
    "name": "天使 ― 《ヴェーゼンドンク歌曲集》WWV 91第1曲",
    "description": "マティルデ・ヴェーゼンドンクの詞による独唱とピアノのドイツ歌曲。穏やかで優しい。鑑賞やリサイタルに向けた練習に。",
    "source": "b3b4ac453982"
+  },
+  "classical-wagner-wesendonck-2-stehe-still": {
+   "name": "止まれ！ ― ヴェーゼンドンク歌曲集WWV 91、第2曲",
+   "description": "全5曲の曲集に収められた、歌とピアノのためのドイツ歌曲で、歌詞付き。切迫した出だしがやがて静まり、リサイタルや、ぐっと引き込まれる曲を聴きたいときに合う。",
+   "source": "9fa5c50f9a63"
   },
   "classical-wagner-wesendonck-lieder-4": {
    "name": "痛み ― 《ヴェーゼンドンク歌曲集》WWV 91第4曲",
@@ -11245,6 +12005,11 @@
    "name": "ライ麦があごまで伸びたころ",
    "description": "ジョージ・ピールのライ麦の詩をのせた軽快な歌とピアノのための英語歌曲。リズミカルで旋律に富む。歌曲の練習や気軽な鑑賞に。",
    "source": "8e6fe44add40"
+  },
+  "classical-webbe-salve-regina-e-flat": {
+   "name": "サルヴェ・レジナ 変ホ調",
+   "description": "オルガンを伴う3声の、聖母をたたえる優雅な交唱。飾りのない歌いやすい曲で、教会の礼拝や小編成の合唱、静かな祈りのひとときに向く。",
+   "source": "640c562a9663"
   },
   "classical-weber-ich-sah-ein-roschen": {
    "name": "道端に小さなばらが咲いていた",
@@ -11410,6 +12175,11 @@
    "name": "朝の喜び ― 6つの歌曲Op. 4第2曲",
    "description": "テオドール・ケルナーのドイツ語の詞による、歌とピアノの短く陽気な朝の挨拶。鑑賞やリサイタルに向けた練習に。",
    "source": "7e92ed11bf32"
+  },
+  "classical-zumsteeg-op4-4-an-meine-zither": {
+   "name": "わがツィターに ― 6つの歌曲、作品4、第4曲",
+   "description": "歌とピアノのための短いドイツ歌曲で、歌詞付き。穏やかな曲で、歌曲の練習や静かな鑑賞に向く。",
+   "source": "ac13176aabd1"
   },
   "classical-zumsteeg-op4-6-lied-in-der-ferne": {
    "name": "遠い地での歌 ― 6つの歌曲Op. 4第6曲",

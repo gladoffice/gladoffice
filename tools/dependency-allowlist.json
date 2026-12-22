@@ -107,6 +107,7 @@
   "electron": "desktop: the app's runtime (owner decision, 2026-12-10); no install script, its binary comes from `node node_modules/electron/install.js`, checked against its checksums.json",
   "electron-builder": "desktop: builds the .deb, AppImage, NSIS and dmg packages",
   "electron-updater": "desktop: downloads updates; the app checks their minisign signature itself",
+  "entities": "Markdown: the table of named character references (&copy;, &nbsp;), read the same in the browser and the CLI; already installed through parse5",
   "esbuild": "in use when the gate started (2026-12-11)",
   "eslint": "in use when the gate started (2026-12-11)",
   "eslint-plugin-svelte": "in use when the gate started (2026-12-11)",

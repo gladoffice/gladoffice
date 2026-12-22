@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { isComposing } from '@gladoffice/ui/composing';
 import { isEditableTarget as isField } from '@gladoffice/ui/editable-target';
 import { stepRow } from './spread';
 
@@ -17,8 +18,7 @@ export function hasKeyboardOwner(
 ): boolean {
   return (
     event.defaultPrevented ||
-    event.isComposing ||
-    event.keyCode === 229 ||
+    isComposing(event) ||
     dialogOpen ||
     (includeEditable && isEditableTarget(event.target)) ||
     (event.target instanceof Element &&

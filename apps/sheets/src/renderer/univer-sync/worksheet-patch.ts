@@ -36,6 +36,7 @@ import { cachedFormulaCellData, formulaCellKeepsCache, EXCEL_ERROR_LITERALS } fr
 import { numericWrapOverride, shrinkToFitApplies, joinManualBreaks } from './wrap-autofit'
 import { applyTableBanding, applyPivotStyling } from './table-pivot-styling'
 import {
+  constantCell,
   fontTextStyleOf,
   toRichTextDocument,
   centerContinuousRunEnds,
@@ -628,40 +629,7 @@ export function patchWorksheetRangeInner(
               isPlainArithmeticFormula(cell.formula)
               ? { f: cell.formula }
               : cachedFormulaCellData(cell.formula, cell.value)
-            : typeof displayValue === 'string' && joinLines
-              ? // Excel joins manual breaks only visually — CHAR(10) stays in
-                // the stored value. Render the joined line through the doc
-                // model and keep v raw for formulas, edits, and copies.
-                {
-                  v: displayValue,
-                  t: CellValueType.STRING,
-                  p: toRichTextDocument(
-                    joinManualBreaks(displayValue),
-                    [],
-                    cellFontTextStyle(effectiveStyle),
-                  ),
-                }
-              : typeof displayValue === 'string' &&
-                  (multiline || style?.horizontalAlignment === 'justify')
-                ? // The document path keeps manual lines and supports justification.
-                  { p: toRichTextDocument(displayValue, [], cellFontTextStyle(effectiveStyle)) }
-                : typeof displayValue === 'string' && displayValue !== ''
-                  ? { v: displayValue, t: CellValueType.STRING }
-                  : displayValue === ''
-                    ? cell.value === ''
-                      ? // A real empty-string value (shared string / inlineStr
-                        // ''): keep it a STRING so copies and saves carry it —
-                        // Excel keeps such cells non-blank (=ref returns '',
-                        // =ref+1 is #VALUE!, COUNTA counts it).
-                        { v: '', t: CellValueType.STRING }
-                      : // Style-only cells (`<c r="B3" s="170"/>`, value null):
-                        // `v: ''` would make them empty STRINGS, and a formula
-                        // referencing one then returns '' where Excel returns 0
-                        // (a serial-0 date shows 1900/1/0, a plain 0 shows 0 —
-                        // not blank). `v: null` clears any earlier value and
-                        // keeps them value-less.
-                        { v: null }
-                    : { v: displayValue }),
+            : constantCell(cell.value, wrapsEffective, effectiveStyle)),
         ...(effectiveStyle || numericNoWrap
           ? {
               s: {

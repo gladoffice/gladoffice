@@ -7,6 +7,7 @@
   import { htmlLang, type Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import Icon from './ReviewIcon.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
   let {
     comments,
@@ -153,6 +154,7 @@
     onDelete(id)
   }
   function composerKey(event: KeyboardEvent, submit: () => void, cancel: () => void) {
+    if (isComposing(event)) return
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
       event.preventDefault()
       submit()

@@ -15,6 +15,7 @@
     type CropRect,
     type CropHandle,
   } from './picture-dialog-model'
+  import { isComposing } from '@gladoffice/ui/composing'
 
   let props: PictureDialogProps = $props()
   const session = createPictureDialogSession(() => props)
@@ -106,7 +107,7 @@
   }
   function keydown(event: KeyboardEvent) {
     if (
-      event.isComposing ||
+      isComposing(event) ||
       event.defaultPrevented ||
       event.key !== 'Enter' ||
       (event.target as HTMLElement).closest('button')

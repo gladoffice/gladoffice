@@ -225,7 +225,7 @@ export function decoderErrors(report) {
 export function viewerChecks(report) {
   const errors = []
   const brotli = new Map((report.sizes ?? []).map((entry) => [entry.file, entry.brotli ?? 0]))
-  const modulesOf = (file) => (report.modules[file] ?? []).map((id) => id.replaceAll('\\', '/'))
+  const modulesOf = (file) => report.modules[file] ?? []
   const kindsOf = (id) => [
     ...Object.entries(viewerCode)
       .filter(([, pattern]) => pattern.test(id))

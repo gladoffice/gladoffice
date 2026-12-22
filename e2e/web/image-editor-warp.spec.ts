@@ -2,23 +2,13 @@
 // The image editor's warps (docs/spec/image-editor.md, Full image editor › Warps): a mesh
 // warp and a liquify push on a gradient, each changing the picture and taken away by one undo.
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { chooseImageTool, editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
-
-/** a tool from its group's flyout (opened with a right-click) */
-async function chooseTool(root: Locator, group: string, tool: string) {
-  await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
-  await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
-    'data-pe-tool',
-    tool,
-  )
-}
 
 /** the red channel in the middle of the editor's canvas */
 async function centre(canvas: Locator): Promise<number> {
@@ -49,7 +39,7 @@ test('mesh warp and liquify change the picture and each undoes in one step', asy
   const undo = root.getByRole('button', { name: 'Undo', exact: true })
 
   // a gradient from black (left) to white (right) to bend
-  await chooseTool(root, 'fill', 'gradient')
+  await chooseImageTool(root, 'fill', 'gradient')
   await drag(page, canvas, [-200, 0], [200, 0])
   await expect.poll(() => centre(canvas)).toBeLessThan(165)
   const grey = await centre(canvas)

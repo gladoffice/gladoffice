@@ -2,8 +2,13 @@
 // The image library in the Image tab (docs/spec/image-editor.md, Image library): the
 // library browser finds a picture by a query and a kind, and Insert from image library
 // places it as a new layer, active, with the Move tool chosen, as one undo step.
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
+import { browserWritesWebp } from './helpers/webp'
+
+/** the tab's name for a library picture: a .webp saves as PNG beside it where WebP cannot be written */
+const tabName = async (page: Page, file: string) =>
+  (await browserWritesWebp(page)) ? file : file.replace(/\.webp$/i, '.png')
 
 test.setTimeout(120_000)
 
@@ -73,7 +78,7 @@ test("Home's image count opens the image library", async ({ page }) => {
   // one Image tab, the chosen picture, named after it
   const tabs = page.locator('.tab.image')
   await expect(tabs).toHaveCount(1)
-  await expect(tabs.locator('.tab-title')).toHaveText(name)
+  await expect(tabs.locator('.tab-title')).toHaveText(await tabName(page, name))
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="image"]')
   await expect(root.locator('[data-pe-start]')).toHaveCount(0)
   await expect(root.locator('[data-pe-layer]')).toHaveCount(1)
@@ -101,7 +106,7 @@ test("the start card's Image library replaces the blank tab with the picture", a
   await expect(browser).toHaveCount(0)
   const tabs = page.locator('.tab')
   await expect(tabs).toHaveCount(1)
-  await expect(tabs.locator('.tab-title')).toHaveText(name)
+  await expect(tabs.locator('.tab-title')).toHaveText(await tabName(page, name))
   const picture = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="image"]')
   await expect(picture.locator('[data-pe-start]')).toHaveCount(0)
   await expect(picture.locator('[data-pe-layer]')).toHaveCount(1)

@@ -22,12 +22,15 @@ export async function loadLightFieldRuntime(): Promise<void> {
 }
 
 /**
- * The runtime's script for a page whose `markup` has a light field (`data-field`), started at
- * the export's motion level (`MOTION`, the motion runtime's); '' otherwise, or before the
- * runtime has loaded.
+ * The runtime's script for a page whose `markup` has a light field (`data-field`); '' otherwise,
+ * or before the runtime has loaded. It works out the motion level itself (`level`, the
+ * expression behind the page script's `MOTION`): a website folder and a single file of several
+ * pages run each script in a function of its own, where another script's variables are out of
+ * sight. It stays a script of its own so a folder holds the runtime once for all its pages, and
+ * starts only its own page's fields (a single file of several pages has one script per page).
  */
-export function lightFieldScript(markup: string): string {
+export function lightFieldScript(markup: string, level: string): string {
   if (!text || !markup.includes('data-field=')) return ''
   const safe = text.replace(/<\/script/gi, '<\\/script')
-  return `\n<script>${safe}\nartboardLightFields(typeof MOTION === 'string' && MOTION !== 'full');</script>`
+  return `\n<script>${safe}\nartboardLightFields((${level}) !== 'full', document.currentScript && document.currentScript.closest('[data-html-page]'));</script>`
 }

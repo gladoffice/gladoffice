@@ -15,6 +15,28 @@ const METHODS = [
 ] as const satisfies readonly Method[]
 
 /**
+ * For an editor that hands over its surface before its document is open (docs/spec/agent-editors.md,
+ * A document still opening): `wait` ends at the next `release`, or after 20 s, before the
+ * shell gives up on an unanswered call at 30 (agent-rpc.ts).
+ */
+export function openingWait(): { wait(): Promise<void>; release(): void } {
+  const waiting = new Set<() => void>()
+  return {
+    wait: () =>
+      new Promise<void>((resolve) => {
+        const done = () => {
+          clearTimeout(timer)
+          waiting.delete(done)
+          resolve()
+        }
+        const timer = setTimeout(done, 20_000)
+        waiting.add(done)
+      }),
+    release: () => waiting.forEach((done) => done()),
+  }
+}
+
+/**
  * An editor's agent surface, loaded with the first agent call (docs/spec/agent-editors.md,
  * Lifecycle), so its tools, op catalogue and guide stay out of the editor's first open. `load` is the
  * editor's own `import('./surface')`, so the chunk split stays in the editor's package.

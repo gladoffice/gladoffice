@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
@@ -58,7 +60,7 @@ async function fixture(worksheet = WORKSHEET): Promise<Buffer> {
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
 }
 
-function plan(address = 'A1'): ChangePlan {
+function plan(address = 'A1', value = 'hi'): ChangePlan {
   return {
     transactionId: 't1',
     baseRevision: 0,
@@ -66,7 +68,7 @@ function plan(address = 'A1'): ChangePlan {
     structuralChanges: [],
     formatChanges: [],
     warnings: [],
-    cellChanges: [{ sheetId: '1', address, before: { value: null }, after: { value: 'hi' } }],
+    cellChanges: [{ sheetId: '1', address, before: { value: null }, after: { value } }],
   }
 }
 
@@ -79,6 +81,15 @@ describe('self-closing cell patching', () => {
     // A1 now carries the new value, and its sibling B1 is untouched.
     expect(sheet).toContain('<is><t xml:space="preserve">hi</t></is>')
     expect(sheet).toContain('<c r="B1"><v>5</v></c>')
+  })
+
+  it('keeps replacement patterns in a cell text as text', async () => {
+    const mutation = await applyPlanToXlsx(await fixture(), plan('A1', "Revenue $'000 $$"), {
+      '1': 'Data',
+    })
+    const zip = await JSZip.loadAsync(mutation.buffer)
+    const sheet = await zip.file('xl/worksheets/sheet1.xml')!.async('string')
+    expect(sheet).toContain(`<t xml:space="preserve">Revenue $'000 $$</t>`)
   })
 
   it('appends into a self-closing <row/> instead of the next row', async () => {

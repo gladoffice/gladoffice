@@ -5,7 +5,8 @@
 // history are as they were. Each test starts from a new image: no template pictures (a sparse
 // build runs it).
 import { expect, test, type Page } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { cpuThrottleRate } from './cpu-throttle'
+import { chooseImageTool, editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
 // the cut-out's files are held back by a route, which a service worker would answer first
@@ -39,7 +40,9 @@ async function setup(page: Page) {
       (node, [x, y]) => {
         const c = node as HTMLCanvasElement
         const k = c.width / c.getBoundingClientRect().width
-        const d = c.getContext('2d')!.getImageData(Math.floor(x! * k), Math.floor(y! * k), 1, 1).data
+        const d = c
+          .getContext('2d')!
+          .getImageData(Math.floor(x! * k), Math.floor(y! * k), 1, 1).data
         return [d[0]!, d[1]!, d[2]!]
       },
       [ox + dx, oy + dy],
@@ -48,7 +51,8 @@ async function setup(page: Page) {
   const drag = async (...points: [number, number][]) => {
     await page.mouse.move(...(await at(...points[0]!)))
     await page.mouse.down()
-    for (const point of points.slice(1)) await page.mouse.move(...(await at(...point)), { steps: 6 })
+    for (const point of points.slice(1))
+      await page.mouse.move(...(await at(...point)), { steps: 6 })
   }
   /** a drag through the points given */
   const path = async (...points: [number, number][]) => {
@@ -59,12 +63,10 @@ async function setup(page: Page) {
   const done = () =>
     root
       .locator('[data-pe-panel="history"] [data-pe-history-step]')
-      .evaluateAll((rows) => rows.filter((r) => !r.classList.contains('pe-undone')).map((r) => r.textContent!.trim()))
-  const choose = async (group: string, tool: string) => {
-    await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
-    await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
-    await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', tool)
-  }
+      .evaluateAll((rows) =>
+        rows.filter((r) => !r.classList.contains('pe-undone')).map((r) => r.textContent!.trim()),
+      )
+  const choose = (group: string, tool: string) => chooseImageTool(root, group, tool)
   /** the page slowed down by `rate` while `work` runs */
   const throttled = async (rate: number, work: () => Promise<void>) => {
     const cdp = await page.context().newCDPSession(page)
@@ -72,8 +74,10 @@ async function setup(page: Page) {
     try {
       await work()
     } finally {
-      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {})
-      await cdp.detach().catch(() => {})
+      // back to the run's own rate; a detach would drop that too (measured 2026-12-22)
+      await cdp
+        .send('Emulation.setCPUThrottlingRate', { rate: cpuThrottleRate() ?? 1 })
+        .catch(() => {})
     }
   }
 
@@ -116,7 +120,9 @@ test('image Patch shows a percentage and Cancel leaves the picture and its undo 
   await drag([-160, -70], [40, -70], [140, -70])
   await throttled(20, async () => {
     await page.mouse.up()
-    await expect.poll(events, { timeout: 30_000 }).toEqual([expect.stringMatching(/^Filling… \d+\s?%$/), 'cancel'])
+    await expect
+      .poll(events, { timeout: 30_000 })
+      .toEqual([expect.stringMatching(/^Filling… \d+\s?%$/), 'cancel'])
     await expect(root.locator('.pe-notice')).toBeHidden()
     await expect(root.locator('[data-pe-long-cancel]')).toHaveCount(0)
   })

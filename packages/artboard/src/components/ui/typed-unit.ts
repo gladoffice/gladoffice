@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { isComposing } from '@gladoffice/ui/composing'
 import { parseUnitValue, type Unit } from '@gladoffice/ui/units'
 
 /**
@@ -25,8 +26,9 @@ export function typedUnit(unit: Unit | '') {
       } else input.value = shown = String(value)
     }
     const key = (event: KeyboardEvent): void => {
-      if (event.key === 'Enter' && !event.isComposing) return read(event)
-      if (event.isComposing || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return
+      if (isComposing(event)) return
+      if (event.key === 'Enter') return read(event)
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
       event.preventDefault()
       const step = bound('step', 1) * (event.key === 'ArrowUp' ? 1 : -1)
       const base = parseUnitValue(input.value, unit) ?? 0

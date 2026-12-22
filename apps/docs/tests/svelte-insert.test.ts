@@ -3,6 +3,10 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
 import { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { strFromU8, unzipSync } from 'fflate'
+import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { LANGS } from '@gladoffice/i18n'
 import { editorExtensions, textboxSubExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { translate, setModuleLang, type StringKey } from '@gladoffice/docs-core/i18n/locale'
@@ -587,6 +591,55 @@ it('Docs Svelte Insert Equation previews inserts and re-edits inline and block e
     const node = owner.state.doc.nodeAt(pos)!
     expect(inline ? node.attrs.latex : node.attrs.formulaDisplay.latex).toBe('y^3')
   }
+})
+it("re-editing a file's display equation replaces the equation and keeps its paragraph", async () => {
+  const parsed = await parseDocx(
+    await buildDocx({
+      bodyXml:
+        '<w:p><w:pPr><w:pStyle w:val="Eq"/><w:spacing w:after="240"/></w:pPr>' +
+        '<w:bookmarkStart w:id="7" w:name="eq1"/><m:oMathPara><m:oMathParaPr><m:jc m:val="left"/>' +
+        '</m:oMathParaPr><m:oMath><m:r><m:t>x</m:t></m:r></m:oMath></m:oMathPara>' +
+        '<w:bookmarkEnd w:id="7"/></w:p>',
+    }),
+  )
+  const owner = editor('')
+  const doc = blocksToPmDoc(parsed.blocks)
+  // the equation and a pasted copy of it
+  doc.content!.splice(1, 0, structuredClone(doc.content![0]))
+  owner.commands.setContent(doc as never)
+  for (const [pos, latex] of [
+    [0, 'y^3'],
+    [1, 'z_1'],
+  ] as const) {
+    const target = document.body.appendChild(document.createElement('div'))
+    const props = createComponentProps({
+      editor: owner,
+      lang: 'en' as const,
+      onClose: vi.fn(),
+      editTarget: { pos, latex: 'x', kind: 'block' as const },
+    })
+    const component = mount(Equation, { target, props })
+    flushSync()
+    input(target.querySelector<HTMLInputElement>('input:not([type])')!, latex)
+    target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click()
+    await tick()
+    await unmount(component)
+    expect(owner.state.doc.nodeAt(pos)!.attrs.formulaDisplay).toMatchObject({
+      latex,
+      align: 'left',
+    })
+  }
+  const plan = pmDocToSavePlan(owner.getJSON() as PmNode, parsed.blocks)
+  const saved = unzipSync(await saveDocx(parsed, plan.saveBlocks))['word/document.xml']!
+  const [first, copy] = strFromU8(saved).match(/<w:p[ >][\s\S]*?<\/w:p>/g)!
+  for (const xml of [first, copy]) {
+    expect(xml).toContain('<w:pStyle w:val="Eq"/><w:spacing w:after="240"/>')
+    expect(xml).toContain('<m:jc m:val="left"/>')
+    expect(xml).not.toContain('>x<')
+  }
+  expect(first).toContain('w:name="eq1"')
+  expect(first).toMatch(/<m:sSup>.*>y<.*>3</)
+  expect(copy).toMatch(/<m:sSub>.*>z<.*>1</)
 })
 it('Docs Svelte Insert navigates the table grid by keyboard and returns from menus', async () => {
   const view = ui()

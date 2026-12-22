@@ -10,7 +10,9 @@ export interface ParsedArgs {
 }
 
 /**
- * `--key value`, `--key=value`, `--flag`, `-h`; a lone `--` ends flag parsing.
+ * `--key value`, `--key=value`, `--flag`, `-h`, `-o` for `--out`; a lone `--` ends flag parsing.
+ * Any other `-x` is refused: kept as a positional, a misread option would leave a command
+ * writing over its input.
  * Names in `booleans` never take a value, so `gladoffice --json info a.docx` keeps
  * `info` as the command.
  */
@@ -26,7 +28,7 @@ export function parseArgs(
     ;(lists[key] ??= []).push(value)
   }
   for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i]
+    const arg = argv[i] === '-o' ? '--out' : argv[i]
     if (arg === '--') {
       positionals.push(...argv.slice(i + 1))
       break
@@ -35,7 +37,13 @@ export function parseArgs(
       flags.help = true
       continue
     }
-    if (!arg.startsWith('--') || arg.length === 2) {
+    if (/^-[^-]/.test(arg))
+      throw new CliError(EXIT.usage, `unknown option ${arg.split('=')[0]}`, undefined, {
+        reason: 'unknown_option',
+        suggestion:
+          'options start with two dashes (only -h and -o, for --out, are short); a name that starts with a dash goes after --',
+      })
+    if (!arg.startsWith('--')) {
       positionals.push(arg)
       continue
     }
@@ -63,7 +71,7 @@ export function parseArgs(
     }
     const key = arg.slice(2)
     const next = argv[i + 1]
-    if (!booleans.has(key) && next !== undefined && !next.startsWith('--')) {
+    if (!booleans.has(key) && next !== undefined && next !== '-o' && !next.startsWith('--')) {
       set(key, next)
       i++
     } else {

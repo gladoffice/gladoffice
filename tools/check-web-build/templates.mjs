@@ -2,7 +2,7 @@
 // Template data, stylepick picker and engine, and image library index checks, split out of
 // tools/check-web-build.mjs.
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { posix, resolve } from 'node:path'
 import { brotliCompress, constants, gzipSync } from 'node:zlib'
 import { promisify } from 'node:util'
 import { categoryFileBudget } from '../../packages/templates/scripts/catalog-files.mjs'
@@ -266,6 +266,37 @@ export function pickerDataErrors(files) {
       errors.push(
         `stylepick/${path} is ${gzip} bytes gzip, over the picker ${kind} budget of ${budget / 1024} KB.`,
       )
+  }
+  return errors
+}
+
+/**
+ * The preview worker loads the page's engine chunk, so nothing that chunk imports, at any
+ * depth, may touch `document` as it loads: errors for each engine chunk that reaches Vite's
+ * modulepreload polyfill (in a site-links chunk, da3da37574, it failed every preview in the
+ * worker of a production build). Static imports are read from the built files in `dist`.
+ */
+export function engineWorkerLoadErrors(report, dist) {
+  const errors = []
+  const engines = Object.entries(report.modules).filter(
+    ([chunk, modules]) =>
+      !chunk.startsWith('worker:') &&
+      modules.some((id) => engineModule.test(id) && !blankModule.test(id)),
+  )
+  for (const [engine] of engines) {
+    const seen = new Set([engine])
+    for (const chunk of seen) {
+      const path = resolve(dist, chunk)
+      if (!existsSync(path)) continue
+      for (const [, spec] of readFileSync(path, 'utf8').matchAll(
+        /\bimport\s*(?:[\w${},\s*]+from\s*)?["'](\.{1,2}\/[^"']+)["']/g,
+      ))
+        seen.add(posix.join(posix.dirname(chunk), spec))
+      if ((report.modules[chunk] ?? []).some((id) => id.includes('modulepreload-polyfill')))
+        errors.push(
+          `${engine} (stylepick's engine, loaded by the preview worker) imports ${chunk}, which holds Vite's modulepreload polyfill: it reads document as it loads`,
+        )
+    }
   }
   return errors
 }

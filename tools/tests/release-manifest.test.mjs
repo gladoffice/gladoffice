@@ -255,6 +255,50 @@ test('a live site that sends NEL or Report-To fails the check, once for the site
   assert.deepEqual(clean.problems, [])
 })
 
+test("a content page whose final answer lacks its own headers fails a site's check", async () => {
+  const policy = "default-src 'none'; frame-ancestors https://gladoffice.com; sandbox allow-scripts"
+  const list = JSON.stringify({
+    'show.a.html': ['! Content-Security-Policy', `Content-Security-Policy: ${policy}`],
+  })
+  const entries = [
+    entryOf('dist-usercontent/page-headers.0a.json', list),
+    entryOf('dist-usercontent/show.a.html', 'page a'),
+  ]
+  // the host: /show.a.html → /show.a, each address with the headers of its own rules
+  const check = async (final, options = {}) => {
+    const server = createServer((request, response) => {
+      if (request.url === '/show.a.html')
+        response.writeHead(308, { Location: '/show.a', 'Content-Security-Policy': policy }).end()
+      else if (request.url === '/show.a')
+        response.writeHead(200, { 'Content-Security-Policy': final }).end('page a')
+      else response.end(list)
+    })
+    await new Promise((done) => server.listen(0, '127.0.0.1', () => done(undefined)))
+    try {
+      const { port } = /** @type {import('node:net').AddressInfo} */ (server.address())
+      return await checkManifest(entries, `http://127.0.0.1:${port}/`, {
+        folders: ['dist-usercontent'],
+        ...options,
+      })
+    } finally {
+      server.close()
+    }
+  }
+  assert.deepEqual((await check(policy)).problems, [])
+  // a sample reads the list of rules too
+  for (const options of [{}, { sample: 1 }]) {
+    const { problems } = await check("default-src 'none'; frame-ancestors 'none'", options)
+    assert.deepEqual(
+      problems.map((p) => [p.kind, p.path]),
+      [['headers', 'dist-usercontent/show.a.html']],
+    )
+    assert.match(
+      problems[0].detail,
+      /\/show\.a answered.*Content-Security-Policy.*frame-ancestors 'none'/,
+    )
+  }
+})
+
 test('a changed file, a 404 and a failing server are found on a site; a flaky one is tried again', async () => {
   const names = ['same', 'changed', 'gone', 'broken', 'flaky', 'dropped']
   const entries = names.map((n) => entryOf(`dist-tmpl/${n}.json`, n))
@@ -542,7 +586,10 @@ test("a carried page keeps its own header rules, from the previous release's con
     assert.equal(report.carried.length, 4)
     assert.equal(
       readFileSync(join(root, 'dist-usercontent', '_headers'), 'utf8'),
-      '/*\n  X: new\n/show.b.html\n  ! Content-Security-Policy\n  Content-Security-Policy: framed b\n',
+      '/*\n  X: new\n' +
+        '/show.b.html\n  ! Content-Security-Policy\n  Content-Security-Policy: framed b\n' +
+        // the address Cloudflare Pages redirects the page to
+        '/show.b\n  ! Content-Security-Policy\n  Content-Security-Policy: framed b\n',
     )
     assert.equal(
       readFileSync(join(root, 'dist-usercontent', 'page-headers.new.json'), 'utf8'),

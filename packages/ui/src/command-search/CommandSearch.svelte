@@ -7,6 +7,7 @@
 
   /** Run's glyph: a play triangle, GladOffice's own, drawn as lucide draws */
   const RUN: [string, Record<string, string>][] = [['path', { d: 'M7 4.5v15L19.5 12z' }]]
+  import { isComposing } from '../composing'
   import { dropdownOf } from '../menu-position'
   import { search, type IndexEntry } from './build'
   import type { SearchStrings } from './strings'
@@ -73,8 +74,7 @@
   }
 
   function key(event: KeyboardEvent) {
-    // an input method's key: Enter confirms its conversion (Japanese, Korean on macOS)
-    if (event.isComposing || event.keyCode === 229) return
+    if (isComposing(event)) return
     const count = results.length
     const next = {
       ArrowDown: active + 1,

@@ -143,7 +143,7 @@ export async function mountEditor(
    * name in the tab, anything else (new, imported, a library piece) its name alone
    * (docs/spec/music/editor.md, New song › One name)
    */
-  let ownFile = !!original && !context.unsaved
+  let ownFile = !!original && (!context.unsaved || !!context.named)
   const tabName = () => (ownFile ? name : sourceBase(name))
   let untitledId: string = crypto.randomUUID()
   let edited = !!importedName

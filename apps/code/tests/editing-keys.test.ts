@@ -70,6 +70,18 @@ Range.prototype.getBoundingClientRect = () => new DOMRect()
 afterEach(() => document.body.replaceChildren())
 
 describe('Code & Text keys', () => {
+  it('a press on a button of the Go to Line and Find panels leaves the focus in their field', async () => {
+    const { host, press } = await open('a.txt', 'one\ntwo')
+    const pressed = (button: Element) =>
+      !button.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+    press('g', { ctrlKey: true, altKey: true })
+    expect(pressed(host.querySelector('.cm-goto-line button[type="submit"]')!)).toBe(true)
+    // the field itself takes the press
+    expect(pressed(host.querySelector('.cm-goto-line input')!)).toBe(false)
+    press('f', { ctrlKey: true })
+    expect(pressed(host.querySelector('.cm-search button[name="close"]')!)).toBe(true)
+  })
+
   it('Ctrl+Z undoes, Ctrl+Y and Ctrl+Shift+Z redo', async () => {
     const { view, press, text, handle } = await open('a.txt', 'one')
     view.dispatch({ changes: { from: 3, insert: ' two' } })

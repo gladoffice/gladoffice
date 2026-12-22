@@ -70,7 +70,14 @@ test('Office fonts draw in metric-compatible faces; fonts the app lacks are name
   await openFile(page, simple)
   const frame = await slidesReady(page)
   await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
-  // Calibri is drawn with Carlito's files, under its own name
+  // Calibri is drawn with Carlito's files, under its own name; a device that has Calibri
+  // (Windows) draws it in its own face and declares no Carlito for it (docs/spec/fonts.md)
+  const installed = await frame.locator('body').evaluate(() =>
+    new FontFace('Calibri installed', 'local("Calibri")').load().then(
+      () => true,
+      () => false,
+    ),
+  )
   await expect
     .poll(() =>
       frame
@@ -81,7 +88,7 @@ test('Office fonts draw in metric-compatible faces; fonts the app lacks are name
           ),
         ),
     )
-    .toBe(true)
+    .toBe(!installed)
 
   // the same deck in Aptos, a font the app has no face for: the strip names it
   const zip = await JSZip.loadAsync(await readFile(simple))

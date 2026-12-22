@@ -29,6 +29,8 @@ const { default: EditorPanel } = await import('../../src/components/EditorPanel.
 const { default: Notices } = await import('../../src/components/Notices.svelte')
 const { default: CrashHarness } = await import('./CrashHarness.svelte')
 const { broken } = await import('./Broken.svelte')
+// as the shell does after its first paint
+await (await import('@gladoffice/platform/error-report')).loadReportPage()
 
 let component: ReturnType<typeof mount> | undefined
 let clipboard: string[]

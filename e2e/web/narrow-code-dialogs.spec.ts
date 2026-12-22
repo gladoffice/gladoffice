@@ -30,6 +30,10 @@ test('Code phone Find and Replace changes text and returns to editing', async ({
   await clickReachable(code.getByRole('button', { name: 'Find', exact: true }))
   const panel = code.locator('.cm-search')
   await expectChromeRegion(panel)
+  // the editor has the room: the Replace row is not scrolled away
+  await expect
+    .poll(() => code.locator('.cm-panels').evaluate((el) => el.scrollHeight - el.clientHeight))
+    .toBe(0)
   await inspectControls(panel)
   await panel.locator('input[name="search"]').fill('alpha')
   await panel.locator('input[name="search"]').press('Tab')

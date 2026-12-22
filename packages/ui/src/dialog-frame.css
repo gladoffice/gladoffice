@@ -73,6 +73,14 @@
   transform: translate(-50%, -50%) rotate(-45deg);
 }
 
+/* high contrast repaints a fill with the page's colour, unless it is a system colour */
+@media (forced-colors: active) {
+  :where(.gladoffice-dialog-close)::before,
+  :where(.gladoffice-dialog-close)::after {
+    background: ButtonText;
+  }
+}
+
 :where(.gladoffice-dialog-close):where(:hover) {
   background: var(--hover);
   color: var(--text);

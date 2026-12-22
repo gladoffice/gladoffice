@@ -39,6 +39,8 @@ describe('resolveOutput', () => {
     }
     expect(err).toMatchObject({ exitCode: EXIT.usage, code: 'missing_argument' })
     expect((err as Error).message).toMatch(/missing --out <path>/)
+    // no command writes to standard output: `-` would become a file of that name
+    expect(() => resolveOutput('-', ctx, { fallback: input })).toThrow(/needs a file name/)
     // an absent --out still edits in place, and a real one still redirects
     expect(resolveOutput(undefined, ctx, { fallback: input })).toBe(input)
     expect(resolveOutput('out.pptx', ctx, { fallback: input })).toBe(join(dir, 'out.pptx'))

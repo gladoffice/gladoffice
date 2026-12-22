@@ -133,6 +133,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/ui/pasted-html',
   '@gladoffice/ui/safe-external-url',
   '@gladoffice/ui/scroll-into-view',
+  // whether a key is an input method's: one expression, no imports and no globals
+  '@gladoffice/ui/composing',
   // colour conversions and swatch data, no imports and no globals (style-never's hue families)
   '@gladoffice/ui/swatches',
   '@gladoffice/ui/shape-clip',

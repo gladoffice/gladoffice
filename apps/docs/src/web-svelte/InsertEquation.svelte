@@ -2,10 +2,14 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { latexErrorText } from '@gladoffice/ui/svelte/latex-error'
   import { untrack } from 'svelte'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
-  import { equationBlockJson, inlineEquationNodeJson } from '@gladoffice/docs-core/editor/equation'
+  import {
+    editedEquationBlockJson,
+    inlineEquationNodeJson,
+  } from '@gladoffice/docs-core/editor/equation'
   import { createInsertSession, type InsertDialogProps } from '../renderer/insert-session.svelte'
   import {
     equationPreview,
@@ -61,7 +65,7 @@
           target.state.tr.replaceWith(
             original.pos,
             original.pos + node.nodeSize,
-            target.schema.nodeFromJSON(equationBlockJson(latex)),
+            target.schema.nodeFromJSON(editedEquationBlockJson(node.attrs, latex)),
           ),
         )
       } else return
@@ -77,7 +81,7 @@
       bind:value={latex}
       placeholder={t('appLatexPlaceholder')}
       onkeydown={(event) => {
-        if (event.key === 'Enter' && !event.isComposing) {
+        if (event.key === 'Enter' && !isComposing(event)) {
           event.preventDefault()
           insert()
         }

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { isComposing } from '@gladoffice/ui/composing'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import ClipboardIcon from './ClipboardIcon.svelte'
   import type { Editor } from '@tiptap/core'
@@ -152,7 +153,7 @@
     if (!chip) return
     const current = editor
     const keydown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return
+      if (event.key !== 'Escape' || event.defaultPrevented || isComposing(event)) return
       event.preventDefault()
       if (open) {
         open = false

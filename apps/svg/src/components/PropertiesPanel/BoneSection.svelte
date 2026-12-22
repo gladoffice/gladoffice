@@ -9,6 +9,7 @@
   import Icon from '../Icon.svelte'
   import type { KeyframeControl } from './fields'
   import NumericProperty from './NumericProperty.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
 
   /**
    * Properties of the selected bone (docs/spec/svg-bones.md, Editing): name, X, Y, rotation
@@ -87,7 +88,7 @@
           value={bone.name}
           onblur={(event) => rename(event.currentTarget.value)}
           onkeydown={(event) => {
-            if (event.key === 'Enter') event.currentTarget.blur()
+            if (event.key === 'Enter' && !isComposing(event)) event.currentTarget.blur()
           }}
         />
       {/key}

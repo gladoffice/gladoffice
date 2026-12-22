@@ -92,6 +92,7 @@ describe('decorations', () => {
     expect(
       expandMacros('Page {page} of {total} - {file}', { page: 2, total: 9, file: 'a.pdf' }),
     ).toBe('Page 2 of 9 - a.pdf');
+    expect(expandMacros('{file}', { page: 1, total: 1, file: 'US$& $$.pdf' })).toBe('US$& $$.pdf');
   });
 
   it('adds header and footer text that survives a save', async () => {

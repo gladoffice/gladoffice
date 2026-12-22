@@ -65,6 +65,18 @@ it('PDF selected-text replacement uses real editor commands and preserves text o
   expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(['run', 'run']);
 });
 
+it('PDF text replacement writes $ signs as given', async () => {
+  await setup();
+  expect(
+    await execute('pdf_text_replace', {
+      page: 1,
+      find: 'One True',
+      replacement: "US$'000 $& $$",
+    }),
+  ).toMatchObject({ ok: true, value: { mutated: true } });
+  expect(await savedText()).toBe("Hello US$'000 $& $$ Doc");
+});
+
 it('PDF selected-text redaction removes only captured content from saved PDF bytes', async () => {
   await setup({ selection: true });
   expect(await execute('pdf_redact_selection')).toMatchObject({

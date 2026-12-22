@@ -23,7 +23,14 @@ export async function encodeM4a(
   // for no frames, and the file still says it holds none (docs/spec/audio.md, Formats)
   const input = frames ? pcm : pcm.map(() => new Float32Array(1024))
   const { runEncoder } = await import('./webcodecs')
-  const encoded = await runEncoder(config, input, 1024, 0, progress)
+  let encoded: Awaited<ReturnType<typeof runEncoder>>
+  try {
+    encoded = await runEncoder(config, input, 1024, 0, progress)
+  } catch (error) {
+    // Windows' encoder takes the settings, then fails its flush on one frame of silence
+    if ((error as Error | undefined)?.name === 'AbortError') throw error
+    return encodeM4aPcm(pcm, config.sampleRate, progress ? { progress } : {})
+  }
   // an encoder that stamps its priming before zero says how much to skip; else none
   const first = encoded.packets[0]?.timestamp ?? 0
   return muxAac({

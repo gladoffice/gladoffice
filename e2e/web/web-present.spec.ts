@@ -55,7 +55,8 @@ function frameRequests(page: Page) {
     } catch {
       // a service worker's request has no frame
     }
-    if (!/\/present\.[\w-]*\.?html/.test(from) || request.isNavigationRequest()) return
+    // the content host redirects present.<hash>.html to the address without .html
+    if (!/\/present\.[\w-]+(\.html)?$/.test(from) || request.isNavigationRequest()) return
     if (!url.startsWith('data:') && !url.startsWith('blob:')) seen.push(url)
   })
   return seen

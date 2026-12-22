@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { LANGS } from '@gladoffice/i18n'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { showModalWhen } from '@gladoffice/ui/show-modal'
   import { homeCategories } from '../file-kind'
   import { nativeLanguageNames } from '../language'
@@ -117,6 +118,11 @@
     command.run()
   }
   function keydown(event: KeyboardEvent): void {
+    if (isComposing(event)) {
+      // the browser would close the dialog on it
+      if (event.key === 'Escape') event.preventDefault()
+      return
+    }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       const step = event.key === 'ArrowDown' ? 1 : -1

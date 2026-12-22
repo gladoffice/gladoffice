@@ -31,7 +31,8 @@ function signal(length: number, sampleRate = 44100) {
 function info(bytes: Uint8Array) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const tag = 36 // MPEG-1 stereo: header + side information
-  expect(new TextDecoder().decode(bytes.subarray(tag, tag + 4))).toBe('Info')
+  // not `Info`, under which Apple's decoder cuts the end off (tools/mp3-wasm/README.md)
+  expect(new TextDecoder().decode(bytes.subarray(tag, tag + 4))).toBe('Xing')
   expect(view.getUint32(tag + 4)).toBe(15) // frame/byte counts, TOC and quality
   const extension = tag + 120
   expect(new TextDecoder().decode(bytes.subarray(extension, extension + 9))).toBe('LAMErusty')
@@ -96,7 +97,7 @@ it('music mp3 sanitizes PCM without changing playback samples', async () => {
   expect(dirty.left).toEqual(original)
 })
 
-it('music mp3 flushes short inputs with upstream gapless Info fields', async () => {
+it('music mp3 flushes short inputs with exact gapless Xing fields', async () => {
   for (const sampleRate of [44100, 48000]) {
     for (const length of [1, 1151, 1152, 1153, sampleRate / 20]) {
       const bytes = await encodeMp3(signal(length, sampleRate))
@@ -124,7 +125,7 @@ function decode(bytes: Uint8Array) {
     // FFmpeg 8.0.1's automatic probe mistakes the 1152-sample 44.1 kHz chirp for VVC.
     const result = spawnSync(
       'ffmpeg',
-      ['-v', 'error', '-f', 'mp3', '-i', path, '-f', 'f32le', 'pipe:1'],
+      ['-v', 'warning', '-f', 'mp3', '-i', path, '-f', 'f32le', 'pipe:1'],
       { maxBuffer: 1024 * 1024 },
     )
     expect(result.status, result.stderr?.toString()).toBe(0)

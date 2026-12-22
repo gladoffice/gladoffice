@@ -6,7 +6,8 @@
 // are applied at once, one undo step each. Each test starts from a new image: no template
 // pictures (a sparse build runs it).
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { cpuThrottleRate } from './cpu-throttle'
+import { chooseImageTool, editor, fallbackFileApis } from './helpers'
 
 test.setTimeout(120_000)
 
@@ -65,14 +66,7 @@ async function setup(page: Page) {
     await canvas.focus()
     for (const key of presses) await page.keyboard.press(key)
   }
-  const choose = async (group: string, tool: string) => {
-    await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
-    await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
-    await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
-      'data-pe-tool',
-      tool,
-    )
-  }
+  const choose = (group: string, tool: string) => chooseImageTool(root, group, tool)
 
   await expect.poll(() => colour(0, 0)).toEqual(WHITE)
   await choose('shapes', 'shapeRect')
@@ -349,8 +343,10 @@ test('image content-aware fill shows a percentage and Cancel leaves the picture 
     await expect(notice).toBeHidden()
     await expect(root.locator('[data-pe-long-cancel]')).toHaveCount(0)
   } finally {
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {})
-    await cdp.detach().catch(() => {})
+    // back to the run's own rate; a detach would drop that too (measured 2026-12-22)
+    await cdp
+      .send('Emulation.setCPUThrottlingRate', { rate: cpuThrottleRate() ?? 1 })
+      .catch(() => {})
   }
   // nothing filled, no step: the next Undo undoes the rectangle
   await expect.poll(done).toEqual(['Open', 'Rectangle', 'Merge down'])

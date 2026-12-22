@@ -573,6 +573,25 @@ describe('browser platform', () => {
     }
   })
 
+  it('a file whose last part is no extension exports with no type filter, under any name', async () => {
+    const { storage } = fixture()
+    for (const name of [
+      'Contract v2.1 signed',
+      'x.code-workspace',
+      '.clang-format',
+      'main.c++',
+      'a.muchlongerthansixteen',
+    ]) {
+      const { handle, writer } = mockHandle('renamed')
+      const picker = vi.fn(async () => handle)
+      const platform = createPlatform({ storage, pickers: () => ({ showSaveFilePicker: picker }) })
+      const exported = { ...file(), id: 'x', name }
+      expect(await platform.files.export(exported)).toBe('file-system')
+      expect(picker).toHaveBeenCalledWith({ suggestedName: name })
+      expect(writer.write).toHaveBeenCalledWith(exported.bytes)
+    }
+  })
+
   it('does not open storage or invoke permissions during construction', () => {
     const storage = { get: vi.fn(), all: vi.fn(), keys: vi.fn(), write: vi.fn(), update: vi.fn() }
     const pickers = vi.fn(() => ({}))

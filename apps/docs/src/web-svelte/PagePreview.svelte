@@ -67,6 +67,7 @@
   import { previewStyle, scopePreviewCss } from '../renderer/preview-style'
   import PreviewFloatImage from './PreviewFloatImage.svelte'
   import PreviewHeaderFooter from './PreviewHeaderFooter.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   let {
     section,
     canvasTop,
@@ -185,7 +186,7 @@
     // hidden while its export finishes: Esc belongs to the editor again
     if (suppressEscape || hidden) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented) {
+      if (event.key === 'Escape' && !isComposing(event) && !event.defaultPrevented) {
         event.preventDefault()
         event.stopPropagation()
         onClose()

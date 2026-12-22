@@ -15,7 +15,7 @@ Po sklonowaniu i ponownie po każdym pull uruchom oba polecenia w katalogu głó
     bun install            # dependencies
     bun run assets:fetch   # template pictures and hosted fonts
 
-Git nie przechowuje obrazów szablonów ani hostowanych czcionek (packs.json przypina je do pakietów w wydaniach `assets-*` repozytorium), dlatego samo `bun install` ich nie pobiera, a budowanie zatrzymuje się z błędem. Pierwsze pobranie ściąga około 8,5 GB; inne klony i worktree na tym samym komputerze używają ponownie pobranych pakietów. Potem `bun run dev` uruchamia serwer deweloperski.
+Git nie przechowuje obrazów szablonów ani hostowanych czcionek (packs.json przypina je do pakietów w wydaniach `assets-*` repozytorium [gladoffice/assets](https://github.com/gladoffice/assets)), dlatego samo `bun install` ich nie pobiera, a budowanie zatrzymuje się z błędem. Pierwsze pobranie ściąga około 8,5 GB; inne klony i worktree na tym samym komputerze używają ponownie pobranych pakietów. Potem `bun run dev` uruchamia serwer deweloperski.
 
 ## Budowanie na Ubuntu
 

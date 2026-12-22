@@ -82,6 +82,23 @@ export function lanePort(offset: number): number {
  */
 export const isReportOnlyNotice = (text: string) => /report-only/i.test(text)
 
+/**
+ * Console messages that mean a cross-origin load was refused (CORS, CORP/COEP, CSP), from the
+ * page and its editor frames. A report-only policy refuses nothing: neither its notice nor
+ * WebKit's `[Report Only]` violations count, which `isReportOnlyNotice` lets through because
+ * they name sinks of ours that miss the Trusted Types policy.
+ */
+export function watchRefusals(page: Page): string[] {
+  const refusals: string[] = []
+  page.on('console', (message) => {
+    const text = message.text()
+    if (/report[- ]only/i.test(text)) return
+    if (/CORS|Cross-Origin|Content Security Policy|Content-Security-Policy/i.test(text))
+      refusals.push(text)
+  })
+  return refusals
+}
+
 const NOT_FOUND = 'Failed to load resource: the server responded with a status of 404 (Not Found)'
 
 /**
@@ -122,6 +139,39 @@ export function webkitCannotEmulateOffline(browserName: string): boolean {
     description: 'Offline navigation is not emulable in Playwright WebKit; offline half not run.',
   })
   return true
+}
+
+/**
+ * Takes the browser offline for a spec's offline half, or says why it cannot and returns false
+ * (the spec then stops after its online half). Playwright's Firefox marks only the page
+ * offline: the service worker's own requests still reach the network, so an offline half would
+ * pass without the offline copy (docs/testing/e2e.md, Firefox under Playwright). The probe asks
+ * for a build file the service worker cannot hold; it passes such a request on, so the answer
+ * tells whether its requests are cut off too. The page needs a service worker in control.
+ */
+export async function goOffline(
+  page: Page,
+  context: BrowserContext,
+  browserName: string,
+): Promise<boolean> {
+  if (webkitCannotEmulateOffline(browserName)) return false
+  await context.setOffline(true)
+  const reached = await page.evaluate(() =>
+    fetch(`assets/offline-probe-${Date.now()}.js`).then(
+      () => true,
+      () => false,
+    ),
+  )
+  if (!reached) return true
+  // only Firefox's emulation is known to miss the service worker; elsewhere it is a failure
+  if (browserName !== 'firefox')
+    throw new Error("offline emulation did not reach the service worker's requests")
+  test.info().annotations.push({
+    type: 'limitation',
+    description:
+      "The service worker's requests stay online under Playwright Firefox's offline emulation; offline half not run.",
+  })
+  return false
 }
 
 /**
@@ -228,13 +278,41 @@ export async function fileMenuItem(page: Page, name: RegExp, submenu?: RegExp): 
 }
 
 /**
+ * Chooses the File menu row with `data-command="<command>"` once it is enabled. A row that
+ * needs the document (Save As, Inspect document…) is disabled while the file still opens, and
+ * a notice strip arriving meanwhile can close the menu, so the menu opens again until the dialog
+ * the command opens (`opens`) shows. A click can time out after it landed; File is then under
+ * the dialog, so a retry looks for the dialog first.
+ */
+export async function chooseFileCommand(
+  frame: EditorRoot,
+  command: string,
+  opens: Locator,
+): Promise<void> {
+  const trigger = frame.locator('.gladoffice-file-menu-trigger')
+  const row = frame.locator(`[data-command="${command}"]`)
+  await expect(async () => {
+    if (await opens.isVisible()) return
+    if ((await trigger.getAttribute('aria-expanded')) !== 'true')
+      await trigger.click({ timeout: 10_000 })
+    await expect(row).toBeEnabled({ timeout: 3_000 })
+    await row.click({ timeout: 10_000 })
+    await expect(opens).toBeVisible({ timeout: 10_000 })
+  }).toPass({ timeout: EDITOR_OPEN_MS })
+}
+
+/**
  * Waits for the app to replace the HTML's first paint (docs/spec/shell.md, Home › Heading
  * first). Its scripts load at low priority, so right after `page.goto` the page can be the
  * static heading alone: no Home button, no bar, no drop handler. `#panels` is the app's own;
- * a page without the app's root (a site page, about:blank) has nothing to wait for.
+ * a page without the app's root (a site page, about:blank) has nothing to wait for. Loading
+ * the app is setup: it stays clear of the short action timeouts some specs set.
  */
 export async function appMounted(page: Page): Promise<void> {
-  await page.locator('#panels, body:not(:has(#app))').first().waitFor({ state: 'attached' })
+  await page
+    .locator('#panels, body:not(:has(#app))')
+    .first()
+    .waitFor({ state: 'attached', timeout: 30_000 })
 }
 
 export async function openFile(page: Page, path: string): Promise<void> {
@@ -289,6 +367,13 @@ export function homeCardName(action: string): RegExp {
  */
 const EDITOR_OPEN_MS = 120_000
 
+/**
+ * The editor tab in front when a file was dropped: the file opens in a tab of its own, and
+ * until that tab showed, `editor()` took the old one, hidden a moment later, and waited out
+ * the test (GitHub's runner, 2026-12-22).
+ */
+const droppedOn = new WeakMap<Page, string>()
+
 export async function editor(page: Page, kind: PageKind): Promise<Locator>
 export async function editor(page: Page, kind: IslandKind): Promise<FrameLocator>
 export async function editor(page: Page, kind: Kind): Promise<EditorRoot>
@@ -300,6 +385,9 @@ export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
   // id, so it still finds the editor after the test goes Home or to another tab.
   const active = page.locator('.editor-panel:not([hidden])')
   const open = { timeout: EDITOR_OPEN_MS }
+  const from = droppedOn.get(page)
+  if (from) await expect(active).not.toHaveAttribute('id', from, open)
+  droppedOn.delete(page)
   await expect(active.locator(`${host}[data-editor-kind="${kind}"]`)).toBeVisible(open)
   await expect(active.locator('.editor-loading')).toHaveCount(0, open)
   const panel = `[id="${await active.getAttribute('id')}"]`
@@ -334,6 +422,25 @@ export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
     }
   }
   return frame
+}
+
+/**
+ * The image editor takes a press only once the chosen tool's code has loaded
+ * (docs/spec/image-editor.md, Busy): on a slow runner a press right after the choice is refused.
+ */
+export async function imageToolReady(root: Locator, tool: string): Promise<void> {
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    tool,
+  )
+  await expect(root.locator('[data-pe-canvas]')).not.toHaveAttribute('aria-busy', 'true')
+}
+
+/** An image editor tool from its group's flyout (opened with a right-click). */
+export async function chooseImageTool(root: Locator, group: string, tool: string): Promise<void> {
+  await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
+  await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
+  await imageToolReady(root, tool)
 }
 
 /**
@@ -440,9 +547,19 @@ export async function saveDownload(
  * converter), and a static host may answer a missing file with the app shell (non-JSON).
  * Asked through `request`, a test can skip before it loads the app: Chromium crashes when a
  * context closes while the app's service worker is still installing (docs/testing/e2e.md,
- * Chromium service-worker crash).
+ * Chromium service-worker crash). The release suites' build carries it, so there a build
+ * without it fails instead of skipping the converter's tests.
  */
 export async function converterManifest(
+  from: Page | APIRequestContext,
+): Promise<{ modules: Record<string, string> } | null> {
+  const manifest = await readConverterManifest(from)
+  if (!manifest && process.env.CI && process.env.GLADOFFICE_E2E_SET === 'full')
+    throw new Error("The release suite's build has no office converter (GLADOFFICE_CONVERT_DIR)")
+  return manifest
+}
+
+async function readConverterManifest(
   from: Page | APIRequestContext,
 ): Promise<{ modules: Record<string, string> } | null> {
   const text =
@@ -496,6 +613,10 @@ export async function dropFile(
     },
     { name, bytes: [...bytes], mimeType },
   )
+  const from = await page
+    .locator('.editor-panel:not([hidden])')
+    .evaluateAll((panels) => panels[0]?.id)
+  if (from) droppedOn.set(page, from)
   // Opening the file is setup, not the behaviour under test: keep it clear of the short
   // action timeouts some specs set (Firefox answers the drop late on a busy machine).
   await page.dispatchEvent('body', 'drop', { dataTransfer: data }, { timeout: 30_000 })

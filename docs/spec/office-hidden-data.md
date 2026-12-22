@@ -70,7 +70,11 @@ their code.
   writes in another format (`.odt`, `.csv`, `.ppt`, a `.glad` deck). The shell names the row
   in its offer to the File menu (`inspectDocument`, as Version history; shell.md, New and
   Open with), so no editor holds a string or code of it; the row asks the shell
-  (`gladoffice-inspect-document-request`, command `inspect-document`).
+  (`gladoffice-inspect-document-request`, command `inspect-document`). The row is disabled
+  while Save As is (`canSaveAs`: Docs while its file still opens, Sheets before its workbook
+  has loaded), because it reads the same capture, which the editor declines as not ready
+  then; chosen in that moment it showed "Could not inspect the document: The editor is not
+  ready." (Windows CI, 2026-12-21).
 - **Dialog:** the shell's (`apps/web/src/components/HiddenDataDialog.svelte`, the shared
   dialog frame in the tab's colour). It reads the bytes the next save would write: the tab's
   capture (`captureTab`, as for a conversion; nothing is written and the tab's saved state
@@ -100,7 +104,8 @@ their code.
   open and not in the shell's initial JavaScript, and no editor fetches them while idle (not
   in `onUseAfterOpen`: a rare command, like OCR). The File menu row is the shell's offer
   only.
-- **Tests:** `File lists Inspect document after Version history when the shell offers it`
+- **Tests:** `File lists Inspect document after Version history when the shell offers it`,
+  `Inspect document is disabled while Save As is`
   (`packages/ui/tests/file-menu.test.ts`); `Inspect document is offered for Word, Excel and
 PowerPoint files in their editors`, `Inspect document waits for a new document's first save,
 in every editor that offers it` (a new tab holds the shell's background copy of the document

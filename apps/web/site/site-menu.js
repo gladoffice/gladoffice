@@ -25,8 +25,10 @@
       expand(false)
       more.focus()
     })
+    // Safari focuses no link on a press: focus moving to nothing is no leave (docs/spec/shell.md,
+    // Language menu); the press outside below closes it
     group.addEventListener('focusout', (event) => {
-      if (!group.contains(event.relatedTarget)) reset()
+      if (event.relatedTarget && !group.contains(event.relatedTarget)) reset()
     })
     group.addEventListener('pointerleave', (event) => {
       if (event.pointerType === 'mouse' && !group.contains(document.activeElement)) reset()

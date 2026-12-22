@@ -19,7 +19,7 @@ import {
   contentReceiver,
 } from '@gladoffice/artboard/code/page-policy.mjs'
 import { html2docxPageScripts } from './html2docx-extractor'
-import { NO_ERROR_REPORTS } from './static-headers'
+import { NO_ERROR_REPORTS, pagesAddress } from './static-headers'
 
 const SOURCE = resolve(dirname(fileURLToPath(import.meta.url)), '../usercontent')
 const require = createRequire(import.meta.url)
@@ -317,7 +317,10 @@ export function writeContentSite(dir: string, siteUrl: string): ContentSite {
       ...Object.keys(everywhere).map((name) => `! ${name}`),
       ...Object.entries(site.headers(file, app)).map(([name, value]) => `${name}: ${value}`),
     ]
-    rules.push(`/${file}`, ...own[file].map((line) => `  ${line}`))
+    // Pages sends /page.html to /page: the frame gets the rules of the second address, and a
+    // host that serves the file as named those of the first
+    for (const address of [`/${file}`, pagesAddress(`/${file}`)])
+      rules.push(address, ...own[file].map((line) => `  ${line}`))
     desktop[file] = site.headers(file, null)
   }
   writeFileSync(resolve(dir, '_headers'), `${rules.join('\n')}\n`)

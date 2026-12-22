@@ -305,6 +305,27 @@ describe('music track names and mix', () => {
 })
 
 describe('music mixer rows', () => {
+  it('keys of an input method neither finish nor cancel a track rename; Enter does', async () => {
+    const ui = await open(starterScore('Song'))
+    const name = ui.host.querySelector('.music-track .music-track-name')!
+    flushSync(() => name.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })))
+    const field = () => ui.host.querySelector<HTMLInputElement>('.music-track-name-input')
+    field()!.value = '主旋律'
+    const press = (init: KeyboardEventInit) =>
+      flushSync(() => {
+        field()!.dispatchEvent(
+          new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }),
+        )
+      })
+    press({ key: 'Enter', keyCode: 229 })
+    press({ key: 'Escape', keyCode: 229 })
+    expect(field()).not.toBeNull()
+    press({ key: 'Enter' })
+    expect(field()).toBeNull()
+    expect((await ui.saved()).tracks.some((track) => track.name === '主旋律')).toBe(true)
+    ui.handle.dispose()
+  })
+
   it('each track is a compact mixer row: name, instrument, level, pan, mute and solo, the rest behind Track settings', async () => {
     const ui = await open(starterScore('Song'))
     const rows = [...ui.host.querySelectorAll('.music-track')]

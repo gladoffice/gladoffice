@@ -7,11 +7,12 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { tmpdir as systemTmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, describe, it } from 'node:test'
 import { pathToFileURL } from 'node:url'
@@ -22,6 +23,10 @@ import {
   packPackages,
   publishedManifest,
 } from '../pack-packages.mjs'
+
+// the real path: macOS's temp folder is a link (/var → /private/var), and the bundler
+// resolves a package's files to their real path, outside a package named by the link
+const tmpdir = () => realpathSync(systemTmpdir())
 
 const files = (dir) =>
   readdirSync(dir).flatMap((name) => {

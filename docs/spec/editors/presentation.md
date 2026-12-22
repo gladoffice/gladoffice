@@ -172,9 +172,11 @@ video sizes`.
       the lock is asked for at once when the page is already full screen, as after Alt+F5
       from Present); with the pen or laser it only puts the
       tool down, with a number field focused it only leaves the field. Full screen left
-      while the presenter window has the focus or within a second of it opening does not
-      end the show. End show or Esc in the presenter window ends the show and leaves full
-      screen on the page. Closing the presenter window leaves the show running on the page,
+      while the presenter window has the focus, or within a second of it opening over a page
+      that was already full screen, does not end the show; a full screen the page went into
+      after the window opened (its click or F) was not left by the window, so Esc ends the
+      show however soon it comes. End show or Esc in the presenter window ends the show and
+      leaves full screen on the page. Closing the presenter window leaves the show running on the page,
       which the keys still drive.
     - **Presenter view's code fails to load** (offline, a stale chunk): presenter view is
       switched off, its window closed and the page left as the editor, with the usual error
@@ -197,10 +199,12 @@ back to this screen without a word`, `once the screens are known the presenter w
 over the current screen`, `reopened while the slides are full screen on the projector, the
 presenter window stays on the laptop`, `placeShow puts the audience on an external screen and the
 presenter on the current one`, `leaving full screen ends the show only when the audience
-page has the focus`, `a presenter view that fails to load switches presenter view off and
+page has the focus`, `full screen asked for after the pop-up opened ends the show however
+soon it is left`, `a presenter view that fails to load switches presenter view off and
 closes its window`; (`PresenterView.controls.test.ts`) `the audience page shows the slides
 and the presenter window the notes`, `Esc on the audience page ends the show and closes the
-presenter window`, `Esc puts the pen down first, and full screen left with the pen keeps the
+presenter window`, `Esc soon after the slides went full screen in the window ends the
+show`, `Esc puts the pen down first, and full screen left with the pen keeps the
 show`, `with Keyboard Lock a held Esc leaves full screen and the show goes on`, `a short Esc
 under Keyboard Lock ends the show on its release`, `the slides page takes the keys from a
 field that had the focus`, `a text being edited when presenter view starts keeps the presenter

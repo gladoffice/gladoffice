@@ -2210,6 +2210,15 @@ export async function extractMergeSlideSource(
   return { srcSlidePath, slideXml, rels, media, layoutChain, ...(charts.length ? { charts } : {}) }
 }
 
+/** Rename relationship references in one pass, so a new id is never taken for another's old one. */
+function renameRids(xml: string, renamed: ReadonlyMap<string, string>): string {
+  return xml.replace(
+    /\br:(embed|link|id)=(["'])([^"']+)\2/g,
+    (all, attr: string, _quote, rid: string) =>
+      renamed.has(rid) ? `r:${attr}="${renamed.get(rid)}"` : all,
+  )
+}
+
 /** Sync half of the merge: land an extracted source into the target deck (appended at the end). */
 export function mergeSlideFromSource(
   target: OpenedPptx,
@@ -2217,11 +2226,9 @@ export function mergeSlideFromSource(
   opts: MergeSlideOptions = {},
 ): Slide | null {
   const { deck, archive } = target
-  let slideXml = source.slideXml
   const mediaByPath = new Map(source.media.map((m) => [m.path, m.bytes]))
   const chartByPath = new Map((source.charts ?? []).map((c) => [c.path, c.xml]))
-  // chart frames are renumbered through markers, so one rename cannot hit another's new rId
-  const chartRids: Array<[marker: string, rid: string]> = []
+  const renamed = new Map<string, string>()
 
   // Relative Target of an existing target slide's slideLayout (the appended slide reuses the same layout)
   const anchorSlide = opts.layoutFrom ?? deck.slides[deck.slides.length - 1]
@@ -2245,13 +2252,8 @@ export function mergeSlideFromSource(
       const destPath = nextMediaPath(archive, ext)
       archive.entries.set(destPath, bytes)
       ensureDefaultContentType(archive, ext, MIME_BY_EXT[ext] ?? 'application/octet-stream')
-      const oldRid = rel.id
       const newRid = nextRid()
-      // Rewrite r:embed / r:link references in the slide XML to the new rId
-      slideXml = slideXml.replace(
-        new RegExp(`(r:(?:embed|link)=")${oldRid}(")`, 'g'),
-        `$1${newRid}$2`,
-      )
+      renamed.set(rel.id, newRid)
       const relTarget = '../media/' + destPath.slice('ppt/media/'.length)
       newRelsLines.push(
         `<Relationship Id="${newRid}" Type="${IMAGE_REL_TYPE}" Target="${escapeXmlAttr(relTarget)}"/>`,
@@ -2264,12 +2266,7 @@ export function mergeSlideFromSource(
       const xml = chartByPath.get(resolveTarget(source.srcSlidePath, rel.target))!
       const { num } = addChartPart(archive, xml)
       const newRid = nextRid()
-      const marker = `gladoffice-chart-${newRid}`
-      slideXml = slideXml.replace(
-        new RegExp(`(<c:chart\\b[^>]*?\\br:id=")${rel.id}(")`, 'g'),
-        `$1${marker}$2`,
-      )
-      chartRids.push([marker, newRid])
+      renamed.set(rel.id, newRid)
       newRelsLines.push(
         `<Relationship Id="${newRid}" Type="${CHART_REL_TYPE}" Target="../charts/chart${num}.xml"/>`,
       )
@@ -2286,10 +2283,8 @@ export function mergeSlideFromSource(
     // notesSlide and others (e.g. comments) are dropped
   }
 
-  for (const [marker, rid] of chartRids) slideXml = slideXml.split(marker).join(rid)
-
   // Write the new slide XML + rels
-  archive.entries.set(newPath, Buffer.from(slideXml, 'utf8'))
+  archive.entries.set(newPath, Buffer.from(renameRids(source.slideXml, renamed), 'utf8'))
   const relsXml =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' +
     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
@@ -3862,7 +3857,7 @@ export function mergeTableCells(
   const toCovered = (tcXml: string, mark: 'hMerge' | 'vMerge') =>
     setTcAttrXml(clearTcText(tcXml), mark, 1)
   const appendToAnchor = (parasXml: string) => {
-    if (parasXml) anchorXml = anchorXml.replace(/<\/a:txBody>/, `${parasXml}</a:txBody>`)
+    if (parasXml) anchorXml = anchorXml.replace(/<\/a:txBody>/, () => `${parasXml}</a:txBody>`)
   }
 
   if (op.kind === 'merge-right') {
@@ -4221,7 +4216,7 @@ export function pasteElements(
 
   let nextId = nextCNvPrId(slide)
   const xmls = items.map((item) => {
-    let xml = item.xml
+    const renamed = new Map<string, string>()
     for (const rel of item.rels) {
       const landed = rel.external ? rel.target : (pathMap?.get(rel.target) ?? rel.target)
       const key = `${rel.type} ${landed}`
@@ -4243,13 +4238,9 @@ export function pasteElements(
         relsDirty = true
         byKey.set(key, rid)
       }
-      if (rid !== rel.rid) {
-        xml = xml.replace(
-          new RegExp(`\\br:(embed|link|id)=(["'])${rel.rid}\\2`, 'g'),
-          `r:$1="${rid}"`,
-        )
-      }
+      renamed.set(rel.rid, rid)
     }
+    let xml = renameRids(item.xml, renamed)
     xml = xml.replace(
       /(<p:cNvPr\s[^>]*\bid=["'])\d+(["'])/g,
       (_a, pre: string, post: string) => `${pre}${nextId++}${post}`,

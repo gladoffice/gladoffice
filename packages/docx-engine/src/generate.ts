@@ -15,7 +15,7 @@ import type {
   TableModel,
 } from './types'
 import { CITATION_FIELD_RE } from './citation-fields'
-import { convertibleHyperlink, SIMPLE_INLINE_FIELD_RE } from './parse-props'
+import { convertibleHyperlink, rawPPrOf, SIMPLE_INLINE_FIELD_RE } from './parse-props'
 import { decodeEntities } from './parse-xml-text'
 import { isHiddenDrawing } from './hidden-drawings'
 import { topLevelDrawings } from './parse-drawing-geometry'
@@ -224,27 +224,12 @@ export function patchImageParagraphXml(xml: string, patch: ImagePatch): string {
     }
   }
   if (patch.align !== undefined) {
-    out = out.replace(/<w:jc w:val="[^"]*"\/>/, '')
-    out = out.replace(/<w:pPr\s*\/>/, '<w:pPr></w:pPr>')
-    const align = patch.align === 'left' ? null : patch.align
-    if (align) {
-      const jc = `<w:jc w:val="${align}"/>`
-      const pPr = /(<w:pPr[^>]*>)([\s\S]*?)<\/w:pPr>/.exec(out)
-      if (pPr) {
-        // w:jc must precede the paragraph-mark w:rPr inside pPr
-        const [whole, open, inner] = pPr
-        const rPrIdx = inner.indexOf('<w:rPr>')
-        const patched =
-          rPrIdx === -1 ? inner + jc : inner.slice(0, rPrIdx) + jc + inner.slice(rPrIdx)
-        out =
-          out.slice(0, pPr.index) +
-          open +
-          patched +
-          '</w:pPr>' +
-          out.slice(pPr.index + whole.length)
-      } else {
-        out = out.replace(/(<w:p(?: [^>]*)?>)/, `$1<w:pPr>${jc}</w:pPr>`)
-      }
+    const open = /<w:p(?:\s[^>]*)?>/.exec(out)
+    if (open) {
+      const pPr = rawPPrOf(out.slice(open.index)) ?? ''
+      const at = pPr ? out.indexOf(pPr, open.index) : open.index + open[0].length
+      const jc = pPrWithJc(pPr, patch.align === 'left' ? null : patch.align)
+      out = out.slice(0, at) + jc + out.slice(at + pPr.length)
     }
   }
   // Rewrite posOffset values inside positionH / positionV (surgical). Non-finite
@@ -651,6 +636,16 @@ export function patchMathTokens(xml: string, tokens: readonly string[]): string 
 
 // ---- table cell text patching ----
 
+/**
+ * The first whole `tag` element, '' without one. A tracked change (w:pPrChange, w:rPrChange,
+ * w:tcPrChange, w:tblPrChange, w:trPrChange) nests an older copy of its own parent, whose
+ * closing tag must not end the outer element.
+ */
+export function firstElement(xml: string, tag: string): string {
+  const seg = xmlSegments(xml, tag, 0, xml.length)[0]
+  return seg ? xml.slice(seg.start, seg.end) : ''
+}
+
 /** top-level segments of `tag` between [from, to), depth-aware for nesting */
 function xmlSegments(
   xml: string,
@@ -901,13 +896,7 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
     return null
   const openTag = /^<w:tc(?: [^>]*)?>/.exec(tcXml)?.[0]
   if (!openTag) return null
-  // whole elements: a tracked change (w:tcPrChange, w:pPrChange, w:rPrChange) nests an
-  // older copy of the same element, whose closing tag must not end the outer one
-  const first = (xml: string, tag: string) => {
-    const seg = xmlSegments(xml, tag, 0, xml.length)[0]
-    return seg ? xml.slice(seg.start, seg.end) : ''
-  }
-  const tcPr = first(tcXml, 'w:tcPr')
+  const tcPr = firstElement(tcXml, 'w:tcPr')
   const segs = xmlSegments(tcXml, 'w:p', openTag.length, tcXml.length)
   const originals = segs.map((seg) => tcXml.slice(seg.start, seg.end))
   // bookmark and comment markers between the cell's paragraphs (Word puts a start there)
@@ -919,10 +908,10 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
       ?.join('') ?? ''
   const lead = segs.map((s, i) => markersIn(i ? segs[i - 1]!.end : openTag.length, s.start))
   const tail = markersIn(segs.at(-1)?.end ?? openTag.length, tcXml.length)
-  const pPrOf = (pXml: string) => first(pXml, 'w:pPr')
+  const pPrOf = (pXml: string) => firstElement(pXml, 'w:pPr')
   const firstPPr = pPrOf(originals[0] ?? '')
   const firstRun = /<w:r(?: [^>]*)?>[\s\S]*?<\/w:r>/.exec(originals[0] ?? '')?.[0] ?? ''
-  const rPr = first(firstRun, 'w:rPr')
+  const rPr = firstElement(firstRun, 'w:rPr')
   // picture runs are not part of the text model; carry them over verbatim so a
   // text edit in a cell with an inline image doesn't drop the image
   const drawingRuns = tcXml.includes('<w:drawing')
@@ -1241,17 +1230,20 @@ function paraPlainText(pXml: string): string {
   return out
 }
 
-/** set or remove w:jc inside a pPr fragment (creating pPr when needed) */
+/** set or remove w:jc among a pPr's own children (creating pPr when needed) */
 function pPrWithJc(pPr: string, align: TextboxParaPatch['align']): string {
-  const out = pPr.replace(/<w:pPr([^>]*)\/>/, '<w:pPr$1></w:pPr>').replace(/<w:jc [^>]*\/>/, '')
-  const jcVal = align === 'justify' ? 'both' : align
-  if (!jcVal) return out === '<w:pPr></w:pPr>' ? '' : out
-  const jc = `<w:jc w:val="${jcVal}"/>`
-  if (!out) return `<w:pPr>${jc}</w:pPr>`
-  // w:jc must precede the paragraph-mark rPr inside pPr
-  const rPrIdx = out.indexOf('<w:rPr')
-  const insertAt = rPrIdx === -1 ? out.lastIndexOf('</w:pPr>') : rPrIdx
-  return out.slice(0, insertAt) + jc + out.slice(insertAt)
+  const open = /^<w:pPr[^>]*?(?=\/?>)/.exec(pPr)?.[0] ?? '<w:pPr'
+  const inner = pPr.endsWith('</w:pPr>') ? pPr.slice(open.length + 1, -'</w:pPr>'.length) : ''
+  const children = splitXmlChildren(inner).filter((c) => c.name !== 'w:jc')
+  const val = align === 'justify' ? 'both' : align
+  if (val) {
+    const order = (name: string) => PPR_CHILD_ORDER.indexOf(name)
+    const at = children.findIndex((c) => order(c.name) > order('w:jc'))
+    const jc = { name: 'w:jc', xml: `<w:jc w:val="${val}"/>` }
+    children.splice(at < 0 ? children.length : at, 0, jc)
+  }
+  if (children.length === 0 && open === '<w:pPr') return ''
+  return `${open}>${children.map((c) => c.xml).join('')}</w:pPr>`
 }
 
 /**
@@ -1273,7 +1265,7 @@ function patchTxbxContent(
   const parts = paras.map((patch, i) => {
     if (patch == null) return originals[i] ?? ''
     const template = originals[Math.min(i, originals.length - 1)]
-    let pPr = /<w:pPr[\s\S]*?<\/w:pPr>|<w:pPr[^>]*\/>/.exec(template)?.[0] ?? ''
+    let pPr = rawPPrOf(template) ?? ''
     if (patch.align !== undefined) pPr = pPrWithJc(pPr, patch.align)
     // no rel allocation inside textboxes: only links that already have an rId
     // survive re-generation, new links degrade to plain text
@@ -1381,7 +1373,7 @@ function injectShapeText(
       const bodyPrAt = shapeXml.search(/<wps:bodyPr[\s/>]/)
       shapeXml =
         bodyPrAt === -1
-          ? shapeXml.replace('</wps:wsp>', `${txbx}<wps:bodyPr anchor="ctr"/></wps:wsp>`)
+          ? shapeXml.replace('</wps:wsp>', () => `${txbx}<wps:bodyPr anchor="ctr"/></wps:wsp>`)
           : shapeXml.slice(0, bodyPrAt) +
             txbx +
             shapeXml
@@ -2635,6 +2627,7 @@ const TBL_PR_ORDER = [
   'w:tblLook',
   'w:tblCaption',
   'w:tblDescription',
+  'w:tblPrChange',
 ] as const
 
 /** Replace/remove/insert one tblPr child while keeping the OOXML schema order. */
@@ -2756,6 +2749,9 @@ export function generateTableModelXml(model: TableModel, originalTableXml?: stri
       // replaced/inserted/removed per the model
       let trPr = model.rawTrPrs?.[ri] ?? ''
       if (trPr && !trPr.endsWith('</w:trPr>')) trPr = ''
+      // set aside, so the edits below cannot land in the older w:trPr it holds
+      const tracked = firstElement(trPr, 'w:trPrChange')
+      trPr = trPr.replace(tracked, '')
       // a row the editor tracked has no id yet (docs-core revisions.ts)
       trPr = trPr.replace(
         /<w:(?:ins|del)(?![^>]*\bw:id=)(?=[\s/>])/g,
@@ -2812,12 +2808,11 @@ export function generateTableModelXml(model: TableModel, originalTableXml?: stri
         trPr = trPr.replace(/<w:trHeight[^>]*\/>/, '')
         if (/^<w:trPr(?:\s[^>]*)?>\s*<\/w:trPr>$/.test(trPr)) trPr = ''
       }
+      if (tracked) trPr = `${trPr.slice(0, -'</w:trPr>'.length) || '<w:trPr>'}${tracked}</w:trPr>`
       return `<w:tr>${trPr}${cells.join('')}</w:tr>`
     })
     .join('')
-  const originalTblPr = originalTableXml?.match(
-    /<w:tblPr(?:\s[^>]*)?>[\s\S]*?<\/w:tblPr>|<w:tblPr(?:\s[^>]*)?\/>/,
-  )?.[0]
+  const originalTblPr = firstElement(originalTableXml ?? '', 'w:tblPr') || undefined
   const tblInd =
     model.indentTwips && Math.round(model.indentTwips) !== 0
       ? `<w:tblInd w:w="${Math.round(model.indentTwips)}" w:type="dxa"/>`

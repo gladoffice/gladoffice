@@ -903,6 +903,30 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     shell, in place wherever XLSX can save in place. Reuse Export CSV/TSV: active
     sheet display values, comma for CSV or tab for TSV, UTF-8 BOM, CRLF rows and the
     existing quoting rules. The full-load and text-size limits are those of Export.
+    - **Never less than the file had.** A cell nobody changed is written as the file had it
+      (`1.50`, `1e5`, `2024-01-05`, a CR LF inside quotes): the tab hands its opened text to the
+      writer. A cell is untouched exactly when it equals the cell its field opens as (value, type,
+      rich text, number format, no formula), made by the load's own `constantCell`
+      (`csv-source.ts`). Not when the file was opened with another decimal than the save writes.
+      After rows or columns are inserted, deleted or sorted, the cells that moved are written as
+      edited ones.
+    - Any other cell, and every cell of an export, is written by its number format, never cut to
+      the column's width: a General number in full (15 significant digits, whole numbers whole),
+      no `####` and no `*x` fill. Text comes from `cellText` (JSON too): a cell that does not wrap
+      only shows its lines joined, so its value is written, line breaks included; other rich text
+      is written as it shows.
+    - What an untouched file does not get back: quotes a field did not need, LF row ends (written
+      as CR LF), a `sep=` line, and rows of unequal length or blank last rows and columns, since
+      the sheet's used range is written as a rectangle.
+    - A file with more rows or columns than a sheet holds makes the first Save a Save As
+      (shell.md, A file that must not be saved over); an outside agent's `document_save` of it is
+      refused, as for JSON (conversions.md, 6). So does a tab restored from its recovery copy, a
+      workbook that knows neither the file's own texts nor the rows left out.
+    - Acceptance (`apps/sheets/tests/csv-save-live.test.ts`): `every cell of a file, untouched or
+edited`, `a file keeps its own delimiter rules: TSV, and a new row and column`, `a cell that moved
+keeps its text, its line breaks and its whole number`, `random files come back byte for byte, and
+one edit changes one field`; (`web-bridge.test.ts`) `a CSV with
+more rows than a sheet holds is never saved over unasked`.
     - A single sheet containing plain values saves without a warning. More than
       one sheet, formulas, cell/row/column styles or number formats, merges, notes,
       charts/pictures/shapes, conditional formatting, validation, tables, filters,
@@ -1162,10 +1186,14 @@ to the engine worker once per session, not per save`.
       - The save plan (`planWorkbookChanges`) and the Office compatibility repair
         (`repairPackage`) run in the engine worker (neither needs the DOM; the repair's
         picture conversion uses `OffscreenCanvas`, which workers have). The plan reads
-        the parts straight from the engine, with no copy at all; each finished step
-        still restarts the shell's capture timeout. The formula-result pass stays on
-        the page: it runs only for workbooks under 2 MB. Acceptance
-        (`web-bridge.test.ts`): `the save plan and the repair run in the engine worker`.
+        the parts straight from the engine, with no copy at all; each finished step,
+        and each engine call within one, still restarts the shell's capture timeout (at
+        Excel's row limit the array-formula scan took 39 s and the row read 25 s in
+        Firefox under Playwright, over the one-minute limit together; 2026-12-21). The
+        formula-result pass stays on the page: it runs only for workbooks under 2 MB.
+        Acceptance (`web-bridge.test.ts`): `the save plan and the repair run in the
+engine worker`, `each finished save step and each engine call of the plan restart
+the shell capture timeout`.
 
       Acceptance (Rust):
       `browser_streams_large_parts_but_refuses_large_allocations`,
@@ -2397,6 +2425,15 @@ saves its drawing and undoes`.
   `a recalculation keeps the caret and the help of a formula edited in the formula bar`,
   `an outside write to the cell being edited is kept when the edit ends`,
   `an existing formula opens help from the formula bar after language changes`.
+- **Function suggestions.** The list shown while a function name is typed takes Tab, Enter
+  and the arrows from the moment it shows. Univer listened only after the browser had drawn
+  it, so on a slow computer Tab entered `=SUM` as it stood (#NAME?) and moved to the next
+  cell; the same patch closes that gap (2026-12-22; E2E, `sheets-formulas.spec.ts`:
+  `Tab accepts a function from the moment the list shows it`). The list follows the text
+  300 ms after the last key. It takes keys only while the formula and the caret are still
+  the ones it was made for; otherwise each key does what it does without a list. Before, after
+  `=A` and a pause, `1` and Enter put a function in place of `A1` (2026-12-22; `Enter and Tab
+leave a formula typed on past its suggestions as it is`).
 - **Language and theme.** The chrome reads the language from its store; the island
   runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
   dictionaries. Colours come from the tokens, so the theme switch needs no code.

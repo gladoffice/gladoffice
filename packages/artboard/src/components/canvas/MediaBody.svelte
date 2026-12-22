@@ -8,6 +8,7 @@
   import { canvasHost } from './host'
   import { clipSettings, isVideo } from '../../video/model'
   import { mediaFrameCss } from '../../media/frame'
+  import { drawableMediaSrc } from '../../media/media'
 
   /**
    * A video or audio clip (docs/spec/editors.md, Video and audio): its poster with a play
@@ -74,7 +75,7 @@
     {#if el.kind === 'video'}
       <video
         bind:this={player}
-        src={el.src}
+        src={drawableMediaSrc(el.src)}
         poster={el.poster}
         controls
         autoplay={playing}

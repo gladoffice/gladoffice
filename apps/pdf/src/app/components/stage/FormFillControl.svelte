@@ -12,6 +12,7 @@
     type VisualSignatureTarget,
   } from '@/app/forms/signature-placement';
   import { rgbToHex } from '@/app/annotations/annotationActions';
+  import { isComposing } from '@gladoffice/ui/composing';
 
   let {
     field,
@@ -194,7 +195,7 @@
       onblur={(e) => {
         void commit(e.currentTarget.value, e.currentTarget);
       }}
-      onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      onkeydown={(e) => e.key === 'Enter' && !isComposing(e) && e.currentTarget.blur()}
     />
   {/if}
 {:else if field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON}

@@ -23,6 +23,7 @@ import {
   WorkbookVisual,
 } from './editable-frame'
 import { useWorkbookMediaUrl } from './shape-image'
+import { isComposing } from '@gladoffice/ui/composing'
 
 type UniverRuntime = ReturnType<typeof createUniver>
 type ActiveWorkbook = NonNullable<ReturnType<UniverRuntime['univerAPI']['getActiveWorkbook']>>
@@ -79,7 +80,7 @@ export function shapeTextKeyAction(event: {
   isComposing: boolean
   keyCode: number
 }): 'commit' | 'cancel' | null {
-  if (event.isComposing || event.keyCode === 229) return null
+  if (isComposing(event)) return null
   if (event.key === 'Escape') return 'cancel'
   if (event.key === 'Enter' && !event.shiftKey) return 'commit'
   return null

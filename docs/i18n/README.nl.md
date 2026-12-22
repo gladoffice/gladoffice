@@ -15,7 +15,7 @@ Voer na het klonen, en opnieuw na elke pull, beide opdrachten uit vanuit de hoof
     bun install            # dependencies
     bun run assets:fetch   # template pictures and hosted fonts
 
-Git bevat de sjabloonafbeeldingen en gehoste lettertypen niet (packs.json koppelt ze aan pakketten in de `assets-*`-releases van de repository), dus `bun install` alleen laat ze ontbreken en de build stopt met een foutmelding. Het eerste ophalen downloadt ongeveer 8,5 GB; andere klonen en worktrees op dezelfde machine hergebruiken de gedownloade pakketten. Daarna start `bun run dev` de ontwikkelserver.
+Git bevat de sjabloonafbeeldingen en gehoste lettertypen niet (packs.json koppelt ze aan pakketten in de `assets-*`-releases van de repository [gladoffice/assets](https://github.com/gladoffice/assets)), dus `bun install` alleen laat ze ontbreken en de build stopt met een foutmelding. Het eerste ophalen downloadt ongeveer 8,5 GB; andere klonen en worktrees op dezelfde machine hergebruiken de gedownloade pakketten. Daarna start `bun run dev` de ontwikkelserver.
 
 ## Bouwen op Ubuntu
 

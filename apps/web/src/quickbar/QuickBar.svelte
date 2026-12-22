@@ -4,6 +4,7 @@
   // combobox over the entries, the conversion's progress and its results.
   import { tick } from 'svelte'
   import { platform } from '@gladoffice/platform'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { loadConvertEngine, type ConvertEngine } from '../convert-engine'
   import { choiceFor, listFile, targetName, type Listed } from '../convert-plan'
@@ -121,10 +122,16 @@
       listRecent()
       field?.focus()
     })
+    // the shortcut, pressed while the bar has the focus: closing the bar may quit the app, and
+    // a running conversion would be lost with it
+    const offToggle = bridge.on('quickbar-toggle', () => {
+      if (!progress) void bridge.call('hide')
+    })
     field?.focus()
     return () => {
       offFiles()
       offShown()
+      offToggle()
     }
   })
 
@@ -231,6 +238,7 @@
   }
 
   function keydown(event: KeyboardEvent): void {
+    if (isComposing(event)) return
     if (event.key === 'Escape') {
       event.preventDefault()
       void close()

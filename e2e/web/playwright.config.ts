@@ -64,6 +64,20 @@ export default defineConfig({
           firefoxUserPrefs: {
             'dom.storageManager.prompt.testing': true,
             'dom.storageManager.prompt.testing.allow': false,
+            // headless Firefox on a machine without a GPU (GitHub's runners) turns WebGL off,
+            // and the 3D viewer says "WebGL is not available"; Chromium draws with SwiftShader
+            // there, so Firefox draws in software too (Mesa's llvmpipe, which the CI setup
+            // installs: .github/actions/web-setup)
+            'webgl.force-enabled': true,
+            // Ctrl+wheel zooms the page, and Firefox keeps that zoom per site for every
+            // context of the browser: a later test's window opened at 90 % and its clicks
+            // landed outside the viewport (present-wheel.spec.ts)
+            'browser.zoom.siteSpecific': false,
+            // full screen resizes headless Firefox's window to its own screen (1366 × 768),
+            // whatever the test's viewport, and Playwright's pictures stay the viewport's size:
+            // a presented page measured at 1440 × 900 was laid out at 1366 × 768
+            // (web-present.spec.ts). Full screen inside the window, as headless Chromium does.
+            'full-screen-api.ignore-widgets': true,
           },
         },
       },

@@ -39,6 +39,11 @@ const CHART_OWNED_RELATIONSHIP_TYPES =
 const CHART_OWNED_PATHS =
   /^xl\/(?:charts|media|embeddings|theme|drawings|externalLinks|oleObjects)\//
 
+/** a whole blip element: its prefix, the prefix of its `embed` and the relationship id */
+const EMBEDDED_BLIP =
+  /<((?:[\w.-]+:)?)blip\b[^>]*\s([\w.-]+):embed="([^"]+)"[^>]*?(?:\/>|>[\s\S]*?<\/\1blip>)/
+const SVG_BLIP_EXT = /<((?:[\w.-]+:)?)ext\b[^>]*>\s*<(?:[\w.-]+:)?svgBlip\b[\s\S]*?<\/\1ext>/
+
 type RemovedAnchorRelationship = {
   readonly id: string
   readonly kind: 'chart' | 'image'
@@ -77,8 +82,7 @@ export async function applyVisualEdits(
       seen.add(edit.drawingIndex)
       if (edit.image && !edit.remove) {
         const anchor = [...xml.matchAll(ANCHOR_PATTERN)][edit.drawingIndex]
-        const blip =
-          anchor && /<(?:[\w.-]+:)?blip\b[^>]*\s([\w.-]+):embed="([^"]+)"/.exec(anchor[0])
+        const blip = anchor && EMBEDDED_BLIP.exec(anchor[0])
         if (!anchor || !anchor[0].includes(`<${anchor[1] ?? ''}pic`) || !blip)
           throw new VisualEditError('The selected drawing is not an embedded picture.')
         const mediaPath = await allocatePartPath(pkg, 'xl/media/image', '.png')
@@ -96,11 +100,20 @@ export async function applyVisualEdits(
           relativeTarget(drawingPath, mediaPath),
         )
         touchedEntries.add(relsPath)
+        // Excel draws the SVG version over the embedded picture, so the old one goes too
+        const svgExt = SVG_BLIP_EXT.exec(blip[0])?.[0]
         const replacement = anchor[0].replace(blip[0], () =>
-          blip[0].replace(`${blip[1]}:embed="${blip[2]}"`, `${blip[1]}:embed="${relId}"`),
+          blip[0]
+            .replace(`${blip[2]}:embed="${blip[3]}"`, `${blip[2]}:embed="${relId}"`)
+            .replace(svgExt ?? '', '')
+            .replace(/<((?:[\w.-]+:)?)extLst>\s*<\/\1extLst>/, ''),
         )
         xml = xml.slice(0, anchor.index) + replacement + xml.slice(anchor.index + anchor[0].length)
-        removedRelationships.push({ id: blip[2]!, kind: 'image' })
+        removedRelationships.push({ id: blip[3]!, kind: 'image' })
+        const svgId = svgExt && /:embed="([^"]+)"/.exec(svgExt)?.[1]
+        const rels = parseRelationships(await pkg.readText(relsPath))
+        if (svgId && rels.some((rel) => rel.id === svgId))
+          removedRelationships.push({ id: svgId, kind: 'image' })
       }
       if (!edit.remove && (edit.text !== undefined || edit.fillColor !== undefined)) {
         xml = applyShapeContent(xml, edit)

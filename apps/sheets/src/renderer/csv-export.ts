@@ -5,16 +5,21 @@
 /// quoting, CRLF rows. The main process runs the loss warning + save dialog
 /// and writes UTF-8 with a BOM so Excel reopens it correctly.
 
+import type { ICellData, IStyleData } from '@univerjs/core'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
+import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
+import { regionFormats } from '@gladoffice/sheets-core/region-formats'
+import type { CsvSourceField } from './csv-source'
 import { MAX_CSV_EXPORT_CHARS } from '../shared/ipc-channels'
 import type { WorkbookExportCsvRequest } from '../shared/desktop-api'
 import { formulaViewSheets } from './formula-view'
 import { t } from './i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import { cellText } from './univer-sync/cell-text'
 
-/// Rows fetched per getDisplayValues call, bounding the facade's allocation.
+/// Rows read at once, bounding the facade's allocation.
 const EXPORT_ROW_BLOCK = 4096
 
 /** The App refs/state the CSV export needs; built fresh per call. */
@@ -36,7 +41,13 @@ interface CsvWorksheet {
     column: number,
     numRows: number,
     numColumns: number,
-  ): { getDisplayValues(): string[][] }
+  ): {
+    getDisplayValues(): string[][]
+    getCellDatas(): (ICellData | null | undefined | void)[][]
+  }
+  getWorkbook(): {
+    getStyles(): { getStyleByCell(cell: ICellData): IStyleData | null | undefined | void }
+  }
   getSheet(): {
     getCellMatrix(): {
       forValue(
@@ -68,24 +79,59 @@ export function withoutFormulaView<T>(sheets: Set<string>, sheetId: string, read
   }
 }
 
-/// Serializes the active sheet's display grid; 'too-large' when the text
+/// A cell's text by its number format (`pattern`, '' for General), never cut to the column:
+/// General in full, no #### and no `*x` fill.
+function csvCellText(
+  cell: ICellData,
+  pattern: string,
+  shown: () => string,
+  date1904: boolean,
+): string {
+  const { v, t: type } = cell
+  if (cell.p || v === undefined || v === null || v === '') return cellText(cell, shown)
+  // the display values hold a ticked box as 1
+  if (type === 3 || typeof v === 'boolean') return Number(v) || v === 'TRUE' ? 'TRUE' : 'FALSE'
+  const value = Number(v)
+  if (!(type === 2 || (!type && typeof v === 'number')) || !Number.isFinite(value))
+    return cellText(cell, shown)
+  if (!pattern) return valueText(value, undefined, date1904, regionFormats().decimal as '.' | ',')
+  const text = pattern.includes('*') ? '#' : shown()
+  return /^#+$/.test(text) ? displayText(value, pattern, date1904) : text
+}
+
+/// Serializes the active sheet's values (`csvCellText`); 'too-large' when the text
 /// exceeds the IPC cap. Callers gate on preloadComplete first.
 export function serializeActiveSheetCsv(
   sheet: CsvWorksheet,
   state: LazyWorkbookState | null,
   delimiter: string = regionCsvDelimiter(),
+  source?: CsvSourceField,
 ): string | 'too-large' {
+  const date1904 = state?.file?.date1904 === true
   const rowCount = Math.max(sheet.getLastRow(), 0) + 1
   const columnCount = Math.max(sheet.getLastColumn(), 0) + 1
   const parts: string[] = []
+  // a lookup by style id; the range's getNumberFormats composes a style for every cell
+  const styles = sheet.getWorkbook().getStyles()
   let length = 0
   const tooLarge = withoutFormulaView(formulaViewSheets(state), sheet.getSheetId(), () => {
     for (let start = 0; start < rowCount; start += EXPORT_ROW_BLOCK) {
       const blockRows = Math.min(EXPORT_ROW_BLOCK, rowCount - start)
-      const part = csvFromDisplayRows(
-        sheet.getRange(start, 0, blockRows, columnCount).getDisplayValues(),
-        delimiter,
-      )
+      const block = sheet.getRange(start, 0, blockRows, columnCount).getCellDatas()
+      const rows = block.map((cells, offset) => {
+        const row = start + offset
+        // slow to read, and an untouched row needs none
+        let display: string[] | undefined
+        return cells.map((cell, column) => {
+          if (!cell) return ''
+          const own = styles.getStyleByCell(cell)?.n?.pattern ?? ''
+          const pattern = /^general$/i.test(own) ? '' : own
+          const shown = () =>
+            (display ??= sheet.getRange(row, 0, 1, columnCount).getDisplayValues()[0]!)[column]!
+          return source?.(row, column, cell, pattern) ?? csvCellText(cell, pattern, shown, date1904)
+        })
+      })
+      const part = csvFromDisplayRows(rows, delimiter)
       length += part.length
       if (length > MAX_CSV_EXPORT_CHARS) return true
       parts.push(part)
@@ -140,10 +186,11 @@ const MESSAGES = {
 
 /// Export CSV's (or Export TSV's) request for the active sheet (the File menu's and the
 /// workspace control's export), the reason it cannot be made, or null without an active
-/// sheet.
+/// sheet. `source`: the opened file's own text (csv-source.ts).
 export function activeSheetCsvRequest(
   ctx: Pick<CsvExportContext, 'univerRef' | 'lazyWorkbookRef'>,
   format: DelimitedFormat = 'csv',
+  source?: CsvSourceField,
 ): WorkbookExportCsvRequest | string | null {
   const runtime = ctx.univerRef.current
   const active = activeCsvSheet(runtime)
@@ -155,6 +202,7 @@ export function activeSheetCsvRequest(
     sheet,
     state,
     format === 'tsv' ? '\t' : regionCsvDelimiter(),
+    source,
   )
   if (content === 'too-large') return t(MESSAGES[format].tooLarge)
   const baseName = (state?.file.name ?? 'Book1').replace(/\.[^.]+$/, '')

@@ -298,6 +298,8 @@ it('Ask AI queues through its button and Enter but ignores blank and composing s
   expect(ui.onQueueAdd).not.toHaveBeenCalled()
   ui.type('  First request  ')
   ui.press('Enter', { isComposing: true })
+  // Safari's commit key comes after the composition
+  ui.press('Enter', { keyCode: 229 })
   expect(ui.onQueueAdd).not.toHaveBeenCalled()
   act(() => ui.button('aiAskQueue').click())
   expect(ui.onQueueAdd).toHaveBeenNthCalledWith(1, 'First request')

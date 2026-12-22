@@ -3,8 +3,17 @@
 // file opening in it, drawing, undo, Save As writing a PNG, and the formats loaded on use.
 import { resolve } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { platformShortcuts } from '@gladoffice/i18n'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
-import { dropFile, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import {
+  chooseImageTool,
+  dropFile,
+  editor,
+  fallbackFileApis,
+  openFile,
+  repoRoot,
+  saveDownload,
+} from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 import { expectWellColor } from './color-field'
 
@@ -45,16 +54,6 @@ test('the image editor draws, undoes and saves a PNG', async ({ page }, testInfo
   const { bytes } = await saveDownload(page, testInfo, 'drawing.png', 'png')
   expect([...bytes.subarray(1, 4)].map((b) => String.fromCharCode(b)).join('')).toBe('PNG')
 })
-
-/** a tool from its group's flyout (opened with a right-click) */
-async function chooseTool(root: Locator, group: string, tool: string) {
-  await root.locator(`[data-pe-group="${group}"]`).click({ button: 'right' })
-  await root.locator(`[data-pe-flyout-tool="${tool}"]`).click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
-    'data-pe-tool',
-    tool,
-  )
-}
 
 /** the colour of the editor's canvas at a point of it (fractions of its size) */
 async function pixel(canvas: Locator, fx = 0.5, fy = 0.5): Promise<number[]> {
@@ -170,7 +169,7 @@ test('a rectangle selection is filled by Content-aware fill and moved in by Patc
   await page.mouse.click(...(await at()))
   await expect.poll(centre).not.toEqual([255, 255, 255])
   // the Content-aware fill tool's Fill selection needs a selection
-  await chooseTool(root, 'healing', 'contentAwareFill')
+  await chooseImageTool(root, 'healing', 'contentAwareFill')
   const fill = root.locator('[data-pe-fill]')
   await expect(fill).toBeDisabled()
   await root.locator('[data-pe-group="marquee"]').click()
@@ -186,7 +185,7 @@ test('a rectangle selection is filled by Content-aware fill and moved in by Patc
   // one undo step brings the dot back; Patch then takes the white from the right instead
   await root.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect.poll(centre).not.toEqual([255, 255, 255])
-  await chooseTool(root, 'healing', 'patch')
+  await chooseImageTool(root, 'healing', 'patch')
   await page.mouse.move(...(await at()))
   await page.mouse.down()
   await page.mouse.move(...(await at(120, 0)), { steps: 5 })
@@ -269,8 +268,8 @@ test("the tool rail's flyout chooses the ellipse and keys switch tools, colours 
   // ? opens the shortcuts list, Escape closes it
   await page.keyboard.press('?')
   await expect(root.locator('[data-shortcuts-dialog]')).toBeVisible()
-  await expect(root.locator('[data-shortcuts-dialog]')).toContainText('Ctrl+Alt+0')
-  await expect(root.locator('[data-shortcuts-dialog]')).toContainText('Ctrl+Alt+1')
+  await expect(root.locator('[data-shortcuts-dialog]')).toContainText(platformShortcuts('⌥⌘0'))
+  await expect(root.locator('[data-shortcuts-dialog]')).toContainText(platformShortcuts('⌥⌘1'))
   await page.keyboard.press('Escape')
   await expect(root.locator('[data-shortcuts-dialog]')).toHaveCount(0)
 })

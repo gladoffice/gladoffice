@@ -6,6 +6,7 @@
      its sections to SECTIONS; their rows come from the table. -->
 <script lang="ts">
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import type { EditorState } from '../editor/state.svelte'
   import { lateText, type LateKey } from '../late/strings.svelte'
@@ -236,6 +237,7 @@
       autofocus
       bind:value={newName}
       onkeydown={(e) => {
+        if (isComposing(e)) return
         if (e.key === 'Enter') save()
         else if (e.key === 'Escape') {
           e.stopPropagation()

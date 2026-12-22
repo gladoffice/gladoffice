@@ -241,10 +241,15 @@ function buildNodeInner(
     case 'chart': {
       const chartEl = el as ChartElement
       const appCreated = chartEl.descr === 'aislides-chart'
-      // Unsupported chart types fall back to a placeholder chip
-      const node =
-        buildChartNode(`r_${el.id}`, el.id, chartEl.chart, box, vp, metrics, media) ??
-        chipNode(el.id, box, 'chart', CHIP_LABEL['chart']!)
+      // Unsupported chart types fall back to a placeholder chip, and so does a chart whose
+      // data breaks the drawing: it must not make the whole file unopenable
+      let chart: RenderNode | null = null
+      try {
+        chart = buildChartNode(`r_${el.id}`, el.id, chartEl.chart, box, vp, metrics, media)
+      } catch (error) {
+        console.warn('A chart could not be drawn', error)
+      }
+      const node = chart ?? chipNode(el.id, box, 'chart', CHIP_LABEL['chart']!)
       if (appCreated && node.type === 'chart') {
         ;(node as import('./render-tree').ChartRenderNode).appCreated = true
       }

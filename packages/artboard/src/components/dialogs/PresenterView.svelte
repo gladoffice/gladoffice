@@ -43,6 +43,8 @@
   /** the launch answered (the pop-up opened or was blocked) */
   let launched = $state(false)
   let openedAt = 0
+  /** when the page last went full screen; one it already was (Alt+F5 from Present) counts as before */
+  let fullScreenAt = 0
   let detach: (() => void) | null = null
   let gone = false
 
@@ -116,7 +118,10 @@
     // puts the tool down; in a number field it leaves the field); the pop-up opening or the
     // presenter working in it does not
     const onFullscreen = () => {
-      if (document.fullscreenElement) return escLock.lock()
+      if (document.fullscreenElement) {
+        fullScreenAt = Date.now()
+        return escLock.lock()
+      }
       const locked = escLock.held
       escLock.unlock()
       session.escapeCancel()
@@ -126,7 +131,12 @@
       if (left === 'keep') return
       if (left === 'leave-input') return (active as HTMLElement).blur()
       if (session.tools.tool !== 'arrow') return session.tools.use('arrow')
-      if (leftFullScreenEnds(document.hasFocus(), Date.now() - openedAt)) session.end()
+      const ends = leftFullScreenEnds(
+        document.hasFocus(),
+        Date.now() - openedAt,
+        fullScreenAt > openedAt,
+      )
+      if (ends) session.end()
     }
     // the page goes away (the tab closes): the presenter window with it
     const leave = () => presenter?.close()

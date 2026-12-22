@@ -57,6 +57,7 @@ export {
   mergePPrFormat,
   setPPrChange,
   stripPPrChange,
+  firstElement,
   patchFieldParagraphXml,
   onPicture,
   patchImageParagraphXml,

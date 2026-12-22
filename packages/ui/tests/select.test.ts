@@ -532,6 +532,21 @@ describe('Select', () => {
     expect(target.querySelector('[role="listbox"]')).toBeNull()
   })
 
+  it('keeps its list when a press moves the focus to the dialog around it (Safari)', () => {
+    const { trigger, target, onchange } = setup()
+    // the dialog (tabindex -1) Safari focuses on a press on an option, which takes no focus
+    target.tabIndex = -1
+    trigger.click()
+    flushSync()
+    target.focus()
+    flushSync()
+    const option = target.querySelector<HTMLElement>('[role="option"]:not([aria-selected="true"])')
+    expect(option).not.toBeNull()
+    option!.click()
+    flushSync()
+    expect(onchange).toHaveBeenCalled()
+  })
+
   it('closes its list when the focus moves to another field of its shadow root (AI settings)', () => {
     const { trigger, target } = setup({}, true)
     const model = target.appendChild(document.createElement('input'))

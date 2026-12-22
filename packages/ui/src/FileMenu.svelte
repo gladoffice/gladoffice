@@ -207,11 +207,13 @@
               ]
             : []),
           // the shell lists and removes hidden data (docs/spec/office-hidden-data.md, Editors)
+          // from the capture Save As would write, which a still-opening editor declines
           ...(offer.inspectDocument
             ? [
                 {
                   label: offer.inspectDocument,
                   command: 'file.inspect-document',
+                  disabled: !canSaveAs,
                   onSelect: shellRequest('gladoffice-inspect-document-request'),
                 },
               ]

@@ -105,6 +105,20 @@ describe('Markdown off the page', () => {
     })
   })
 
+  it('an aborted lex is stopped, and its time is not taken from the next one', async () => {
+    const { lexMarkdownOffThread } = await offThread('never')
+    const typing = new AbortController()
+    const old = lexMarkdownOffThread('# a', { timeoutMs: 200, signal: typing.signal })
+    await new Promise((resolve) => setTimeout(resolve, 150))
+    typing.abort()
+    await expect(old).rejects.toMatchObject({ name: 'AbortError' })
+    const started = performance.now()
+    await expect(lexMarkdownOffThread('# ab', { timeoutMs: 200 })).rejects.toMatchObject({
+      reason: 'too-complex',
+    })
+    expect(performance.now() - started).toBeGreaterThan(190)
+  })
+
   it('normal Markdown parses to the same document off the page', async () => {
     const { parseMarkdownOffThread, lexMarkdownOffThread } = await offThread('answers')
     expect(await parseMarkdownOffThread(SAMPLE)).toEqual(await parseMarkdown(SAMPLE))

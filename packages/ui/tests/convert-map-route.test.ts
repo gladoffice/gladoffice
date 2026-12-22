@@ -10,7 +10,7 @@ type Box = [string, number, number, number, number, [string, number, number, num
  * Four boxes: A (the chosen docx and its own target odt) and B in the top row, C at the top
  * right behind B, D under A. B's chip xlsx sits on the straight line from docx to C.
  */
-const LAYOUT: Box[] = [
+const BOXES: Box[] = [
   [
     'A',
     0,
@@ -28,23 +28,25 @@ const LAYOUT: Box[] = [
 ]
 const TO: Record<string, string[]> = { docx: ['odt', 'pdf', 'png'] }
 
-function setup(minLength = 0) {
-  document.body.innerHTML = `<div class="cmap"><svg class="cmap-arrows"></svg>${LAYOUT.map(
-    ([name, , , , , chips]) =>
-      `<div class="cmap-box" data-box="${name}"><h3>${name}</h3><ul>${chips
-        .map(
-          ([ext]) =>
-            `<li class="cmap-node" data-ext="${ext}"><button data-ext="${ext}">.${ext}</button></li>`,
-        )
-        .join('')}</ul></div>`,
-  ).join('')}</div>`
+function setup(minLength = 0, layout = BOXES) {
+  document.body.innerHTML = `<div class="cmap"><svg class="cmap-arrows"></svg>${layout
+    .map(
+      ([name, , , , , chips]) =>
+        `<div class="cmap-box" data-box="${name}"><h3>${name}</h3><ul>${chips
+          .map(
+            ([ext]) =>
+              `<li class="cmap-node" data-ext="${ext}"><button data-ext="${ext}">.${ext}</button></li>`,
+          )
+          .join('')}</ul></div>`,
+    )
+    .join('')}</div>`
   const at = (el: Element, l: number, t: number, r: number, b: number) => {
     ;(el as HTMLElement).getBoundingClientRect = () =>
       ({ left: l, top: t, right: r, bottom: b, width: r - l, height: b - t }) as DOMRect
   }
   const map = document.querySelector<HTMLElement>('.cmap')!
   at(map, 0, 0, 400, 220)
-  for (const [name, l, t, r, b, chips] of LAYOUT) {
+  for (const [name, l, t, r, b, chips] of layout) {
     const box = document.querySelector(`[data-box="${name}"]`)!
     at(box, l, t, r, b)
     at(box.querySelector('h3')!, l + 6, t + 4, l + 40, t + 16)
@@ -101,6 +103,20 @@ describe('convert map routes', () => {
     const ends = paths.map((d) => pointsOf(d).at(-1)!)
     expect(ends.some((e) => onEdge(e, 280, 0, 400, 80))).toBe(true)
     expect(ends.some((e) => onEdge(e, 0, 140, 120, 220))).toBe(true)
+    api.destroy()
+  })
+
+  it('a box no route reaches gets a short straight arrow to its nearest edge', () => {
+    // D is too small for an end away from its corners, so the search finds no way to it
+    const small: Box[] = [...BOXES.slice(0, 3), ['D', 0, 140, 30, 170, [['png', 4, 158, 26, 168]]]]
+    const { map, api } = setup(48, small)
+    const paths = [...map.querySelectorAll('path.a')].map((p) => p.getAttribute('d')!)
+    expect(paths).toHaveLength(2)
+    const short = paths.map(pointsOf).find((points) => points.length === 2)!
+    // from the chosen chip's side (its centre is 30, 40), 48 px long, to D's top edge
+    expect(short[1]).toEqual([30, 140])
+    expect(short[0]![0]).toBeCloseTo(30)
+    expect(short[0]![1]).toBeCloseTo(92)
     api.destroy()
   })
 

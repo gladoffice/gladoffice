@@ -5,6 +5,7 @@ import {
   BooleanNumber,
   TextDecoration,
   BaselineOffset,
+  CellValueType,
   type IRange,
   type ICellData,
 } from '@univerjs/core'
@@ -17,6 +18,7 @@ import type {
 import { escapeCssLeadingDigit } from '../edit-journal'
 import { INDENT_STEP_PX } from '../selection-format'
 import type { UniverWorksheet } from '../univer-state'
+import { joinManualBreaks } from './wrap-autofit'
 
 /// The cell xf's font as a text style — the base a rich-text document
 /// inherits. Univer applies a cell's `s` font only to plain `v` cells; a `p`
@@ -238,4 +240,48 @@ export function toRichTextDocument(
     },
     documentStyle: {},
   }
+}
+
+/// The cell the load writes for a constant value; a save compares with it (csv-source.ts).
+export function constantCell(
+  value: string | number | boolean | null | undefined,
+  wraps: boolean,
+  style?: WorkbookCellStyle,
+): ICellData {
+  const text = value ?? ''
+  if (typeof text !== 'string') return { v: text }
+  const multiline = text.includes('\n')
+  // Excel joins manual breaks only visually — CHAR(10) stays in the stored value. Render the
+  // joined line through the doc model and keep v raw for formulas, edits, copies and saves.
+  if (multiline && !wraps)
+    return {
+      v: text,
+      t: CellValueType.STRING,
+      p: toRichTextDocument(joinManualBreaks(text), [], cellFontTextStyle(style)),
+    }
+  // The document path keeps manual lines and supports justification.
+  if (multiline || style?.horizontalAlignment === 'justify')
+    return { p: toRichTextDocument(text, [], cellFontTextStyle(style)) }
+  // Style-only cells (`<c r="B3" s="170"/>`, value null): `v: ''` would make them empty
+  // STRINGS, and a formula referencing one then returns '' where Excel returns 0 (a serial-0
+  // date shows 1900/1/0, a plain 0 shows 0 — not blank). `v: null` clears any earlier value.
+  if (value === null || value === undefined) return { v: null }
+  // A real empty-string value (shared string / inlineStr '') stays a STRING too: Excel keeps
+  // such cells non-blank (=ref returns '', =ref+1 is #VALUE!, COUNTA counts it).
+  return { v: text, t: CellValueType.STRING }
+}
+
+/// The text a cell holds, for every text save: `v` where `p` only shows its lines joined
+/// (`constantCell`), else its document's text, else what the grid shows (`shown`), but for the
+/// #### of a narrow column.
+export function cellText(cell: ICellData | null | undefined | void, shown: () => string): string {
+  const { v, p } = cell ?? {}
+  const stream = p?.body?.dataStream
+  if (stream !== undefined) {
+    const text = stream.replace(/\r\n$/, '').replace(/\r/g, '\n')
+    return typeof v === 'string' && joinManualBreaks(v) === text ? v : text
+  }
+  if (v === undefined || v === null || v === '') return ''
+  const text = shown()
+  return /^#+$/.test(text) ? String(v) : text
 }

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { isComposing } from '@gladoffice/ui/composing'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import { flushSync, onDestroy, onMount, tick, untrack } from 'svelte'
   import type { Editor } from '@tiptap/core'
@@ -223,11 +224,11 @@
     const complete =
       match &&
       native.inputType === 'insertText' &&
-      !native.isComposing &&
+      !isComposing(native) &&
       match.length > typed.length &&
       input.selectionStart === typed.length
     fontDraft = complete ? match : typed
-    fontQuery = native.isComposing ? fontQuery : typed.trim()
+    fontQuery = isComposing(native) ? fontQuery : typed.trim()
     fontHighlight = match ?? null
     if (complete) {
       const context = session
@@ -239,7 +240,7 @@
     }
   }
   function fontKey(event: KeyboardEvent) {
-    if (event.isComposing || !begin()) return
+    if (isComposing(event) || !begin()) return
     if (event.key === 'Enter') {
       event.preventDefault()
       const name = fontInput.value.trim()
@@ -280,7 +281,7 @@
     }
   }
   function sizeKey(event: KeyboardEvent) {
-    if (event.isComposing || !allowed()) return
+    if (isComposing(event) || !allowed()) return
     if (event.key === 'Enter') {
       event.preventDefault()
       commitSize((event.currentTarget as HTMLInputElement).value)

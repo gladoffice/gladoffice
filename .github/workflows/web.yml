@@ -39,7 +39,7 @@ jobs:
         uses: ./.github/actions/web-setup
         with:
           build: 'true'
-          packs: fonts+models+svg-library+inpaint
+          packs: fonts,models,svg-library,inpaint
       # the only sparse build in CI (docs/spec/architecture.md, Sparse worktrees); marked
       # sparse, so no deploy step takes it
       - name: Build static distribution without the template pictures

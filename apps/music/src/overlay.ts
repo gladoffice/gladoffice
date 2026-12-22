@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+import { isComposing } from '@gladoffice/ui/composing'
+
 /** Place an opened music overlay inside the viewport, above its anchor when needed. */
 export function fitOverlay(node: HTMLElement, anchor: { x: number; y: number; gap?: number }) {
   const place = () => {
@@ -53,7 +55,7 @@ export function closeInEditor(node: HTMLElement, options: { close: () => void; k
     if (within(event, editor) && !within(event, node) && !kept) close()
   }
   const escape = (event: KeyboardEvent) =>
-    event.key === 'Escape' && !event.isComposing && !event.defaultPrevented
+    event.key === 'Escape' && !isComposing(event) && !event.defaultPrevented
   // a key typed in the popover is heard on it (the popover may stop its keys from bubbling)
   const keyInside = (event: KeyboardEvent) => {
     if (escape(event)) close()

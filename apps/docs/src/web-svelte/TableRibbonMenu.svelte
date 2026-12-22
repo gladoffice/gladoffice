@@ -4,6 +4,7 @@
   import { closeMenuOnEscape } from '../renderer/ribbon-focus'
   import { tick, type Snippet } from 'svelte'
   import Icon from './TableRibbonIcon.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   let {
     name,
     label,
@@ -47,7 +48,7 @@
   } = $props()
   let panel = $state<HTMLDivElement>()
   async function keydown(event: KeyboardEvent) {
-    if (event.isComposing || closeMenuOnEscape(event, open, onClose, button)) return
+    if (isComposing(event) || closeMenuOnEscape(event, open, onClose, button)) return
     if (
       disabled ||
       !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) ||

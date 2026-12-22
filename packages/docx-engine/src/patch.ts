@@ -11,6 +11,7 @@ import {
   generateTableModelXml,
   COMMENT_MARKER_RE,
   commentKeys,
+  firstElement,
   inlineRunsXml,
   lostMarkers,
   mergePPrFormat,
@@ -591,7 +592,7 @@ function replaceAbstractNumLevel(
   )
   let body = abs[0]
   const existing = lvlRe.exec(body)?.[0]
-  if (existing) body = body.replace(existing, mergeLevelXml(existing, level, ilvl))
+  if (existing) body = body.replace(existing, () => mergeLevelXml(existing, level, ilvl))
   else {
     const lvlXml = customLevelXml(level, ilvl)
     const later = new RegExp(`<w:lvl [^>]*w:ilvl="(\\d)"`, 'g')
@@ -604,7 +605,7 @@ function replaceAbstractNumLevel(
     }
     body = body.slice(0, insertAt) + lvlXml + body.slice(insertAt)
   }
-  return xml.replace(abs[0], body)
+  return xml.replace(abs[0], () => body)
 }
 
 const IMAGE_EXT: Record<NewImage['mime'] | 'image/svg+xml', string> = {
@@ -1290,8 +1291,7 @@ export async function saveDocx(
   }
   for (const edit of options.sectionHf ?? []) {
     const block = parsed.blocks.find((b) => b.docxIndex === edit.lastBlockIndex)
-    const sectPr =
-      block?.originalXml?.match(/<w:sectPr[^>]*\/>|<w:sectPr[\s\S]*?<\/w:sectPr>/)?.[0] ?? ''
+    const sectPr = firstElement(block?.originalXml ?? '', 'w:sectPr')
     const refs = hfReferenceTags(sectPr, edit.kind)
     const variant = edit.variant ?? 'default'
     // non-schema w:type="odd" and untyped references count as default (mirrors parse)
@@ -1428,7 +1428,7 @@ export async function saveDocx(
     if (absXmls.length > 0) {
       xml = /<w:num[\s>]/.test(xml)
         ? xml.replace(/<w:num[\s>]/, (m) => absXmls.join('') + m)
-        : xml.replace('</w:numbering>', `${absXmls.join('')}</w:numbering>`)
+        : xml.replace('</w:numbering>', () => `${absXmls.join('')}</w:numbering>`)
     }
     xml = xml.replace('</w:numbering>', `${numXmls.join('')}</w:numbering>`)
     numberingXmlOut = xml
@@ -1975,7 +1975,7 @@ export async function saveDocx(
           `<Relationship Id="${escapeXmlAttr(r.rId)}" Type="${r.type}" Target="${escapeXmlAttr(r.target)}"${r.external ? ' TargetMode="External"' : ''}/>`,
       )
       .join('')
-    relsXml = relsXml.replace('</Relationships>', `${inserts}</Relationships>`)
+    relsXml = relsXml.replace('</Relationships>', () => `${inserts}</Relationships>`)
     relsChanged = true
   }
 
@@ -2525,12 +2525,27 @@ function headerFooterPartXml(
     const closeIdx = originalXml.lastIndexOf(`</${root}>`)
     if (open && closeIdx >= 0) {
       const openIdx = originalXml.indexOf(open)
-      const children = splitXmlChildren(originalXml.slice(openIdx + open.length, closeIdx))
-      // a picture-only line is in the model (parse.ts, isHfPictureLine): written from it
-      const isProtectedPara = (xml: string) =>
-        /<w:drawing[\s>]|<w:pict[\s>]|<w:object[\s>]/.test(xml) && !isHfPictureLine(xml)
-      const isTextPara = (c: { name: string; xml: string }) =>
-        c.name === 'w:p' && !isWatermarkChild(c) && !isProtectedPara(c.xml)
+      type Child = { name: string; xml: string; inControl?: boolean }
+      // a picture-only line is in the model (parse.ts, isHfPictureLine), outside a control:
+      // written from it
+      const isProtectedPara = (c: Child) =>
+        /<w:drawing[\s>]|<w:pict[\s>]|<w:object[\s>]/.test(c.xml) &&
+        (c.inControl || !isHfPictureLine(c.xml))
+      const isTextPara = (c: Child) =>
+        c.name === 'w:p' && !isWatermarkChild(c) && !isProtectedPara(c)
+      // the text paragraphs in a content control (Word's page number) are in the model too:
+      // the control goes, or its text would be written a second time
+      const withoutControl = (c: Child): Child[] => {
+        if (c.name !== 'w:sdt' || isWatermarkChild(c)) return [c]
+        const content = firstElement(c.xml, 'w:sdtContent')
+        const inside = splitXmlChildren(content.replace(/^<[^>]*>|<\/w:sdtContent>$/g, ''))
+          .flatMap(withoutControl)
+          .map((child) => ({ ...child, inControl: true }))
+        return inside.some(isTextPara) ? inside : [c]
+      }
+      const children = splitXmlChildren(originalXml.slice(openIdx + open.length, closeIdx)).flatMap(
+        withoutControl,
+      )
       // even with only text paragraphs: a picture line written from the model needs the
       // part's own root namespace declarations (a:, pic: and the like)
       const parts: string[] = []

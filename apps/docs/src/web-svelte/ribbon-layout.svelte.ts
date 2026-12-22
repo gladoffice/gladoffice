@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { onMount, tick, untrack } from 'svelte'
+import { isComposing } from '@gladoffice/ui/composing'
 import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
 import type { RibbonDensity } from '../renderer/ribbon-density'
 
@@ -209,7 +210,7 @@ export function createRibbonLayout(context: LayoutContext) {
       void fit()
     }
     const onKey = (event: KeyboardEvent) => {
-      if (!open || event.isComposing || event.defaultPrevented) return
+      if (!open || isComposing(event) || event.defaultPrevented) return
       if (event.key === 'Escape') {
         if (context.hasDropdown()) return
         event.preventDefault()

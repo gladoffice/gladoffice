@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { ThemeColors, ThemeFonts } from './types'
 import { escapeXmlAttr } from './xml-utils'
 
@@ -63,11 +65,11 @@ function fontOf(xml: string, tag: string): string | null {
 function applyFontGroup(xml: string, tag: string, typeface: string, eastAsia?: string): string {
   const section = sectionOf(xml, tag)
   if (!section) return xml
-  let next = section.replace(/(<a:latin typeface=")[^"]*(")/, `$1${escapeXmlAttr(typeface)}$2`)
+  let next = section.replace(/(?<=<a:latin typeface=")[^"]*(?=")/, () => escapeXmlAttr(typeface))
   if (eastAsia !== undefined) {
-    next = next.replace(/(<a:ea typeface=")[^"]*(")/, `$1${escapeXmlAttr(eastAsia)}$2`)
+    next = next.replace(/(?<=<a:ea typeface=")[^"]*(?=")/, () => escapeXmlAttr(eastAsia))
   }
-  return xml.replace(section, next)
+  return xml.replace(section, () => next)
 }
 
 export function applyThemeFonts(themeXml: string, fonts: ThemeFonts): string {
@@ -222,10 +224,9 @@ export function applyThemeColors(themeXml: string, colors: ThemeColors): string 
     )
     // sysClr entries (windowText etc.) are left alone; dk2/lt2 are usually srgbClr
   }
-  let xml = themeXml.replace(original, scheme)
-  if (colors.name) {
-    xml = xml.replace(/(<a:clrScheme name=")[^"]*(")/, `$1${escapeXmlAttr(colors.name)}$2`)
-  }
+  let xml = themeXml.replace(original, () => scheme)
+  const { name } = colors
+  if (name) xml = xml.replace(/(?<=<a:clrScheme name=")[^"]*(?=")/, () => escapeXmlAttr(name))
   return xml
 }
 

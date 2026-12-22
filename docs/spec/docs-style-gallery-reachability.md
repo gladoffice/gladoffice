@@ -13,6 +13,9 @@ the inline card's overflow state. Width, card size, density, language and style
 changes recalculate the visible row and restore cards that fit again. Measuring
 must not use `display: none` or the `hidden` attribute for overflow cards. The
 first row's physical span is computed from both edges, in either text direction.
+The Styles group's minimum width is the same with and without More Styles, so More
+Styles appearing after the ribbon folded its groups never makes the ribbon row
+scroll sideways.
 
 When resizing clips the focused inline card, focus moves to More Styles after
 its render. When the focused More Styles button disappears, focus moves to the
@@ -30,6 +33,7 @@ Acceptance criteria (test names):
 - `Style gallery More retains and applies every clipped choice with undo`
 - `Style gallery restores cards after width, language and density changes`
 - `Style gallery measures the complete first row in RTL`
+- `keeps the Styles group as wide without the expander as with it`
 - `Style gallery moves clipped card and removed launcher focus to visible controls`
 - `style previews keep authored colours readable on a dark card`
 - `Style gallery preserves a newer focus choice and cancels deferred focus on disposal`

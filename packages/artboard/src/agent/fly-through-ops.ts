@@ -923,7 +923,7 @@ const FLY_THROUGH_OPS: DesignOpGroup = {
   summary:
     'the fly-through behind a deck, a video or a website page: its kind, stops, moves and items',
   schemas: FLY_THROUGH_OP_SCHEMAS,
-  accepts: (doc) => doc.kind === 'deck' || doc.kind === 'video' || doc.kind === 'site',
+  accepts: (doc) => ['deck', 'video', 'site'].includes(resolveKind(doc)),
   refusal: 'this op works on a deck, a video or a website only (kind deck, video or site)',
   apply: (doc, op, context) =>
     applyFlyThroughOp(doc, op as FlyThroughOp, context.flyThroughPresets),

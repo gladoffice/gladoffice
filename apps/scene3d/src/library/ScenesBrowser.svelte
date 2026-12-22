@@ -6,6 +6,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { ListboxGrid } from '@gladoffice/ui/svelte/listbox-grid'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { format, type Lang, type Params } from '@gladoffice/i18n'
   import { thumbUrl } from '@gladoffice/model-library'
@@ -138,7 +139,7 @@
     tabindex="-1"
     data-scenes
     onkeydown={(e) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !isComposing(e)) {
         e.stopPropagation()
         close()
       }

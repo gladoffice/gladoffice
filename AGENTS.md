@@ -98,6 +98,9 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   from Simplified Chinese (`tools/zh-tw.mjs`, `docs/spec/i18n.md`).
 
 - Coding subagents on Claude Code use Opus 5.5.
+- Every code review is registered in `../reviews/log.jsonl` (its `README.md` explains the
+  fields): the commits or paths read, the model, what was found and what was not looked at. A
+  review without an entry does not count. Never register as read what was only skimmed.
 
 ## Commands
 

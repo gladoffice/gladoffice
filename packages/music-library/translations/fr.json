@@ -1351,6 +1351,11 @@
    "description": "Pièce impétueuse pour piano en sol mineur. Autour d’un épisode central feutré et chantant, des notes répétées rapides enflent jusqu’à des accords tonitruants. Pour les scènes dramatiques ou d’inspiration espagnole.",
    "source": "350e01b83efc"
   },
+  "classical-albeniz-seis-baladas-1-barcarola": {
+   "name": "Barcarola — Seis baladas, n° 1",
+   "description": "",
+   "source": "30dc1a1c082b"
+  },
   "classical-alkan-prelude-op31-24": {
    "name": "Prélude, op. 31 n° 24",
    "description": "Prélude pour piano ou orgue écrit sur deux portées. Son caractère régulier et recueilli convient aux ambiances calmes et contemplatives.",
@@ -1516,10 +1521,45 @@
    "description": "Un adagio lent et chantant pour clavier, où une mélodie ornée se détache sur de doux accords. Pour la lecture, la réflexion ou une scène tendre.",
    "source": "a12943d8b9dd"
   },
+  "classical-bach-bwv111-2": {
+   "name": "Entsetze dich, mein Herze, nicht — Was mein Gott will, das g’scheh allzeit, BWV 111, II. Air",
+   "description": "Porté par une basse continue vigoureuse, cet air de basse a des accents fermes et réconfortants. Pour un concert de musique sacrée ou un accompagnement musical au rythme régulier.",
+   "source": "be6c29c0792f"
+  },
   "classical-bach-bwv1114-herr-jesu-christ": {
    "name": "Herr Jesu Christ, du höchstes Gut — Seigneur Jésus-Christ, bien suprême, BWV 1114",
    "description": "",
    "source": "6cec79e664a1"
+  },
+  "classical-bach-bwv112-4": {
+   "name": "Du bereitest für mir einen Tisch — Der Herr ist mein getreuer Hirt, BWV 112, IV. Duo",
+   "description": "Soprano et ténor chantent avec grâce et sérénité dans ce duo accompagné par les cordes et la basse continue. Pour un concert de musique sacrée ou un moment de calme.",
+   "source": "4d35f61aa0ac"
+  },
+  "classical-bach-bwv117-6": {
+   "name": "Wenn Trost und Hülf ermangeln muss — Sei Lob und Ehr dem höchsten Gut, BWV 117, VI. Air",
+   "description": "Le violon solo et la basse continue accompagnent cet air de basse aux phrases régulières et confiantes. Pour un concert de musique sacrée ou un fond musical paisible.",
+   "source": "df50b3df4ec0"
+  },
+  "classical-bach-bwv123-5": {
+   "name": "Laß, o Welt, mich aus Verachtung — Liebster Immanuel, Herzog der Frommen, BWV 123, V. Air",
+   "description": "Une flûte solo et la basse continue accompagnent cet air de basse : après un début sombre, la voix s’affermit. Pour un concert de musique sacrée ou une écoute méditative.",
+   "source": "9ec646057550"
+  },
+  "classical-bach-bwv38-5": {
+   "name": "Wenn meine Trübsal als mit Ketten — Aus tiefer Not schrei ich zu dir, BWV 38, V. Trio",
+   "description": "Sur la basse continue, les voix de soprano, d’alto et de basse entrelacent leurs lignes douloureuses avant de trouver l’apaisement. Pour un concert de musique sacrée ou un moment de recueillement.",
+   "source": "71ad9d5e7b49"
+  },
+  "classical-bach-bwv77-3": {
+   "name": "Mein Gott, ich liebe dich von Herzen — Du sollt Gott, deinen Herren, lieben, BWV 77, III. Air",
+   "description": "Deux hautbois et la basse continue accompagnent cet air de soprano, chaleureux et fervent. Pour un concert de musique sacrée ou un fond musical discret.",
+   "source": "427b8d5a4927"
+  },
+  "classical-bach-bwv97-2": {
+   "name": "Nichts ist es spat und frühe — In allen meinen Taten, BWV 97, II. Air",
+   "description": "Une basse continue très animée soutient cet air de basse en sol mineur, dont la ligne avance d’un pas assuré. Pour un concert de musique sacrée ou pour créer une atmosphère calme et grave.",
+   "source": "ba1e49faf72d"
   },
   "classical-bach-cello-suite-1": {
    "name": "Suite pour violoncelle n° 1, BWV 1007, I Prélude",
@@ -2576,6 +2616,11 @@
    "description": "Chaleureux prélude pour clavecin en mi majeur, en deux parties avec reprises. Son mouvement fluide lui donne une douceur pastorale. Pour l’étude ou un fond paisible.",
    "source": "8fe8eb409d11"
   },
+  "classical-barnard-farewell-to-erin": {
+   "name": "Farewell to Erin — Adieu à l’Irlande",
+   "description": "Cette mélodie de salon anglaise pour voix et piano se présente ici sans paroles. Sa ligne chantante et tendre convient au travail de la voix ou à un fond musical paisible.",
+   "source": "cd5a12bf4686"
+  },
   "classical-barnard-five-oclock-in-the-morning": {
    "name": "Cinq heures du matin",
    "description": "Chanson anglaise matinale pour voix et piano, à chanter en récital ou à travailler en cours de chant.",
@@ -2806,6 +2851,11 @@
    "description": "Un majestueux Maestoso ouvre le premier mouvement de ce quatuor en mi bémol majeur pour deux violons, alto et violoncelle. Pour l’étude de la musique de chambre ou une écoute attentive.",
    "source": "cfcf1af835ca"
   },
+  "classical-beethoven-quartet-op127-2": {
+   "name": "Quatuor à cordes n° 12 en mi bémol majeur, op. 127, II. Adagio, ma non troppo e molto cantabile",
+   "description": "Deux violons, alto et violoncelle déploient une longue suite de variations lentes, d’un grand lyrisme. Pour travailler la musique de chambre ou se plonger dans une écoute méditative.",
+   "source": "332498523ceb"
+  },
   "classical-beethoven-quartet-op127-3": {
    "name": "Quatuor à cordes n° 12 en mi bémol majeur, op. 127, III Scherzando vivace",
    "description": "Une section rapide contraste avec le reste de ce vif scherzo pour deux violons, alto et violoncelle. Pour l’écoute et l’étude de la musique de chambre.",
@@ -2856,6 +2906,11 @@
    "description": "Mouvement lent et paisible pour quatuor à cordes, marqué Lento assai, cantante e tranquillo. Pour une écoute attentive ou contemplative.",
    "source": "982240e233e9"
   },
+  "classical-beethoven-quartet-op135-4": {
+   "name": "Quatuor à cordes n° 16 en fa majeur, op. 135, IV. Grave, ma non troppo tratto – Allegro",
+   "description": "Ce finale pour deux violons, alto et violoncelle s’ouvre sur une lente interrogation, puis s’élance dans un mouvement vif et lumineux. Pour le travail en musique de chambre ou une écoute attentive.",
+   "source": "b651b34efe67"
+  },
   "classical-beethoven-quartet-op18-1-1": {
    "name": "Quatuor à cordes n° 1 en fa majeur, op. 18 n° 1, I Allegro con brio",
    "description": "Un bref motif rythmique nourrit ce long premier mouvement plein d’élan en fa majeur pour deux violons, alto et violoncelle. Pour le travail en quatuor ou un fond sonore énergique.",
@@ -2875,6 +2930,11 @@
    "name": "Quatuor à cordes n° 2 en sol majeur, op. 18 n° 2, I Allegro",
    "description": "Premier mouvement d’un quatuor pour deux violons, alto et violoncelle. Pour l’écoute et l’étude de la musique de chambre.",
    "source": "8bcffa2648ce"
+  },
+  "classical-beethoven-quartet-op18-2-2": {
+   "name": "Quatuor à cordes n° 2 en sol majeur, op. 18 n° 2, II. Adagio cantabile",
+   "description": "Dans ce mouvement lent pour deux violons, alto et violoncelle, le chant des cordes encadre un épisode plus rapide. Pour travailler la musique de chambre ou écouter au calme.",
+   "source": "a4f102cb7c89"
   },
   "classical-beethoven-quartet-op18-2-3": {
    "name": "Quatuor à cordes n° 2 en sol majeur, op. 18 n° 2, III Scherzo : Allegro",
@@ -2936,6 +2996,11 @@
    "description": "Les deux violons, l’alto et le violoncelle dansent un gracieux menuet, à écouter ou à travailler en musique de chambre.",
    "source": "041fa7f69a5f"
   },
+  "classical-beethoven-quartet-op18-5-3": {
+   "name": "Quatuor à cordes n° 5 en la majeur, op. 18 n° 5, III. Andante cantabile",
+   "description": "Un thème simple nourrit ces variations gracieuses où les deux violons, l’alto et le violoncelle changent sans cesse d’éclairage. Pour le travail en musique de chambre ou un moment de détente.",
+   "source": "857a4cd0008a"
+  },
   "classical-beethoven-quartet-op18-5-4": {
    "name": "Quatuor à cordes n° 5 en la majeur, op. 18 n° 5, IV Allegro",
    "description": "Les lignes vives et imbriquées des deux violons, de l’alto et du violoncelle entraînent ce finale en la majeur. À étudier ou à écouter pour son énergie.",
@@ -2955,6 +3020,11 @@
    "name": "Quatuor à cordes n° 6 en si bémol majeur, op. 18 n° 6, III Scherzo : Allegro",
    "description": "Un scherzo rapide et enjoué pour deux violons, alto et violoncelle, aux accents syncopés et à contretemps. À écouter ou à étudier.",
    "source": "71301a3524c4"
+  },
+  "classical-beethoven-quartet-op59-3-1": {
+   "name": "Quatuor à cordes n° 9 en do majeur, op. 59 n° 3, I. Introduzione : Andante con moto – Allegro vivace",
+   "description": "Une introduction lente et mystérieuse précède la partie vive et lumineuse de ce premier mouvement pour deux violons, alto et violoncelle. Pour le travail en musique de chambre ou une écoute attentive.",
+   "source": "ca46f5ce2451"
   },
   "classical-beethoven-quartet-op59-3-2": {
    "name": "Quatuor à cordes n° 9 en do majeur, op. 59 n° 3, II Andante con moto quasi allegretto",
@@ -3031,6 +3101,11 @@
    "description": "Pièce de fête pour orgue écrite sur trois portées, lumineuse et solennelle. Pour les offices ou en sortie d’office.",
    "source": "d358563fdac1"
   },
+  "classical-berg-op2-1-schlafen": {
+   "name": "Schlafen, schlafen, nichts als schlafen — 4 lieder, op. 2 n° 1",
+   "description": "Une mélodie pour voix et piano entre veille et rêve, portée par les harmonies flottantes du romantisme tardif. Pour un récital, une scène nocturne ou une rêverie introspective.",
+   "source": "36bd75b1845e"
+  },
   "classical-berlioz-nuits-dete-op7-4-absence": {
    "name": "Absence — Les Nuits d’été, op. 7, n° 4",
    "description": "Tirée d’un cycle de mélodies, cette pièce française pour voix et piano met en musique un poème de Théophile Gautier. Pour le récital ou le travail vocal.",
@@ -3040,6 +3115,11 @@
    "name": "Helen",
    "description": "Mélodie anglaise pour voix et piano, sur un texte de Peter Pindar. À écouter en récital ou à travailler en cours de chant.",
    "source": "509175548706"
+  },
+  "classical-billings-rose-of-sharon": {
+   "name": "Je suis la rose de Saron",
+   "description": "Dans cet hymne à quatre voix a cappella, les sections contrastent et les voix se répondent en imitation, avec une joie toute rustique. Pour les chorales et les fêtes de printemps.",
+   "source": "6ad0f9a97f34"
   },
   "classical-bizet-carmen-habanera": {
    "name": "Habanera — Carmen",
@@ -3110,6 +3190,11 @@
    "name": "Le matin — 20 Mélodies, op. 21, n° 2",
    "description": "Mélodie française pour voix et piano extraite d’un recueil de vingt chants. Pour travailler le chant ou écouter au calme.",
    "source": "5892f24e075e"
+  },
+  "classical-bizet-op21-20-tarentelle": {
+   "name": "Tarentelle — 20 mélodies, op. 21 n° 20",
+   "description": "Une mélodie française pour voix et piano tourbillonne au rythme rapide de la tarentelle ; la partition conserve les paroles. Un morceau de bravoure plein d’entrain pour le récital ou le travail de la voix.",
+   "source": "baf7a664444e"
   },
   "classical-bizet-op21-3-vieille-chanson": {
    "name": "Vieille chanson — 20 Mélodies, op. 21, n° 3",
@@ -3246,6 +3331,16 @@
    "description": "Mélodie pour voix et piano tirée d’un cycle sur des poèmes français de Francis Jammes, intime et expressive.",
    "source": "43009629daa3"
   },
+  "classical-boulanger-dans-l-immense-tristesse": {
+   "name": "Dans l’immense tristesse",
+   "description": "Dans cette sombre mélodie française pour voix et piano, de lents accords sonnent comme un glas sous un chant de deuil à mi-voix. Pour un récital ou une scène grave et méditative.",
+   "source": "b13a58048903"
+  },
+  "classical-boyce-alleluia-round": {
+   "name": "Alléluia (canon)",
+   "description": "Dans ce canon à quatre voix, les entrées se superposent sur le seul mot Alléluia jusqu’à former un chœur joyeux. À chanter en chorale, pour s’échauffer ou pour un office de fête.",
+   "source": "479cb9e4377e"
+  },
   "classical-brahms-an-ein-bild-op63-3": {
    "name": "An ein Bild — Neun Lieder und Gesänge, op. 63, n° 3",
    "description": "Un lied pour voix et piano sur un poème allemand de Max von Schenkendorf, troisième d’un recueil de neuf chants. À écouter en récital et à travailler en cours de chant.",
@@ -3310,6 +3405,11 @@
    "name": "51 exercices, WoO 6, n° 1a",
    "description": "Court exercice technique pour piano destiné à travailler l’indépendance des doigts et la régularité du jeu. Pour l’entraînement et l’étude.",
    "source": "5cf00f9e6c87"
+  },
+  "classical-brahms-fest-gedenksprueche-op109-3": {
+   "name": "Wo ist ein so herrlich Volk — Fest- und Gedenksprüche, op. 109 n° 3",
+   "description": "",
+   "source": "0c9c41c9aefe"
   },
   "classical-brahms-gang-zum-liebchen-op48-1": {
    "name": "Der Gang zum Liebchen — La Visite à la bien-aimée, op. 48 n° 1",
@@ -3401,10 +3501,20 @@
    "description": "Quatre voix mixtes sans accompagnement chantent en allemand la salutation de l’ange à Marie, à la manière d’un hymne. Pour les chœurs et pour une écoute au calme.",
    "source": "aa6efa03f9c2"
   },
+  "classical-brahms-marienlieder-op22-2-marias-kirchgang": {
+   "name": "Marias Kirchgang — Marienlieder, op. 22 n° 2",
+   "description": "Ce chant allemand pour chœur mixte à quatre voix a cappella se présente ici sans paroles. Ses accents populaires et sa ligne fluide conviennent au travail choral ou à une écoute tranquille.",
+   "source": "cb25ffc4b2d8"
+  },
   "classical-brahms-marienlieder-op22-6": {
    "name": "Magdalena — Marienlieder, op. 22, n° 6",
    "description": "Un bref chant populaire allemand pour quatre voix mixtes sans accompagnement. Sa simplicité recueillie se prête au travail choral ou à l’écoute au calme.",
    "source": "d7e4d1b7fe72"
+  },
+  "classical-brahms-op109-2-wenn-ein-starker-gewappneter": {
+   "name": "Wenn ein starker Gewappneter — Fest- und Gedenksprüche, op. 109 n° 2",
+   "description": "Dans ce motet de fête a cappella, les deux chœurs, à huit voix en tout, se renvoient d’amples phrases cérémonielles pleines d’assurance. Pour un concert choral ou une grande occasion.",
+   "source": "aa6c6017c8e0"
   },
   "classical-brahms-op14-2-vom-verwundeten-knaben": {
    "name": "Vom verwundeten Knaben — 8 Lieder und Romanzen, op. 14, n° 2",
@@ -3471,6 +3581,11 @@
    "description": "Troisième de six chants, ce lied allemand pour voix seule et piano respire la chaleur du printemps. Pour l’étude du chant ou une ambiance lumineuse.",
    "source": "838c1c97422a"
   },
+  "classical-brahms-op3-4-lied-aus-ivan": {
+   "name": "Lied aus dem Gedicht « Ivan » — 6 chants, op. 3 n° 4",
+   "description": "Ce lied allemand pour voix et piano conserve ses paroles dans la partition. Pour un récital ou le travail du chant.",
+   "source": "872f3137a532"
+  },
   "classical-brahms-op3-6-lied": {
    "name": "Lied — 6 Gesänge, op. 3, n° 6",
    "description": "Ce lied allemand pour voix et piano sur des vers de Joseph von Eichendorff clôt un recueil de six pièces. Pour l’étude du chant ou une écoute méditative.",
@@ -3506,6 +3621,16 @@
    "description": "Lied pour voix et piano sur un ancien texte allemand, parmi les quatre du recueil. Pour l’étude du chant ou l’écoute d’une pièce de caractère.",
    "source": "6e58af29d6ef"
   },
+  "classical-brahms-op44-11-die-braut": {
+   "name": "Die Braut — 12 lieder et romances, op. 44 n° 11",
+   "description": "",
+   "source": "c3520fa919b3"
+  },
+  "classical-brahms-op44-9-am-wildbach-die-weiden": {
+   "name": "Am Wildbach die Weiden — 12 lieder et romances, op. 44 n° 9",
+   "description": "",
+   "source": "286f1e6b529a"
+  },
   "classical-brahms-op46-1-die-kranze": {
    "name": "Die Kränze — 4 Gesänge, op. 46, n° 1",
    "description": "Lied allemand pour voix et piano sur un poème de Georg Friedrich Daumer. Pour le récital ou le travail vocal.",
@@ -3520,6 +3645,11 @@
    "name": "Die Schale der Vergessenheit — 4 Gesänge, op. 46, n° 3",
    "description": "Lied allemand pour voix et piano sur des paroles de Ludwig Hölty, tiré d’un recueil de quatre pièces. Pour travailler le chant ou écouter au calme.",
    "source": "cea92387a8b7"
+  },
+  "classical-brahms-op46-4-an-die-nachtigall": {
+   "name": "An die Nachtigall — 4 chants, op. 46 n° 4",
+   "description": "Ce lied allemand pour voix et piano s’adresse au rossignol ; la partition conserve les paroles. Sa tendresse et son lyrisme conviennent au récital ou à une écoute paisible.",
+   "source": "3e9e0780c1c2"
   },
   "classical-brahms-op47-2-liebesglut": {
    "name": "Liebesglut — Fünf Lieder, op. 47, n° 2",
@@ -3551,6 +3681,11 @@
    "description": "Un bref lied allemand pour voix et piano sur des paroles de Paul Heyse ouvre ce recueil de cinq chants. Pour le travail vocal ou une écoute tout en douceur.",
    "source": "ed4b36536c7d"
   },
+  "classical-brahms-op49-3-sehnsucht": {
+   "name": "Sehnsucht — 5 lieder, op. 49 n° 3",
+   "description": "Ce lied allemand pour voix et piano conserve ses paroles dans la partition. Pour un récital ou le travail du chant.",
+   "source": "bc6ed33ffc68"
+  },
   "classical-brahms-op49-5-abenddammerung": {
    "name": "Abenddämmerung — 5 Lieder, op. 49, n° 5",
    "description": "Un lied pour voix et piano sur un poème allemand d’Adolf Friedrich von Schack, à l’heure du crépuscule. À travailler en cours de chant ou à écouter au calme.",
@@ -3581,6 +3716,11 @@
    "description": "Une douce lumière baigne ce bref lied allemand pour voix seule et piano, le sixième de huit chants. Pour l’étude du chant ou un fond sonore tout en douceur.",
    "source": "0d49748a8097"
   },
+  "classical-brahms-op57-7-die-schnur": {
+   "name": "Die Schnur, die Perl an Perle — 8 lieder et chants, op. 57 n° 7",
+   "description": "Dans ce lied intimiste pour voix et piano, les notes s’enchaînent comme les perles d’un collier. Pour préparer un récital ou écouter au calme.",
+   "source": "2e27fa4adcfb"
+  },
   "classical-brahms-op57-8-unbewegte-laue-luft": {
    "name": "Unbewegte laue Luft — 8 Lieder und Gesänge, op. 57, n° 8",
    "description": "Un tendre lied allemand pour voix et piano sur des paroles de Georg Friedrich Daumer clôt ce recueil de huit chants. Pour travailler le chant ou écouter au calme.",
@@ -3590,6 +3730,11 @@
    "name": "Während des Regens — 8 Lieder und Gesänge, op. 58, n° 2",
    "description": "Un lied fluide pour voix et piano, qui conserve le texte allemand d’August Kopisch sur la pluie. Pour les récitals de chant et le travail vocal.",
    "source": "9a941ffed016"
+  },
+  "classical-brahms-op58-3": {
+   "name": "Die Spröde — 8 lieder et chants, op. 58 n° 3",
+   "description": "Ce lied allemand pour voix et piano met en musique un poème d’August Kopisch, dont la partition conserve le texte. Pour un récital de chant ou le travail de la voix.",
+   "source": "2d20f29e0a13"
   },
   "classical-brahms-op58-6-in-der-gasse": {
    "name": "In der Gasse — 8 Lieder und Gesänge, op. 58, n° 6",
@@ -3646,6 +3791,11 @@
    "description": "Le cinquième de ces six lieder allemands pour voix seule et piano flotte dans une atmosphère de désir et de rêverie. Pour l’étude du chant ou un fond sonore tout en douceur.",
    "source": "dc5d78fcd318"
   },
+  "classical-brahms-op62-4-dein-herzlein-mild": {
+   "name": "Dein Herzlein mild — 7 lieder, op. 62 n° 4",
+   "description": "L’harmonie chaleureuse et intime de ce chant à quatre voix pour chœur mixte a cappella en fait une pièce tout en douceur. Pour une répétition de chorale, un moment calme au concert ou un fond musical apaisant.",
+   "source": "e71704e17fc4"
+  },
   "classical-brahms-op63-1-fruehlingstrost": {
    "name": "Frühlingstrost — 9 Lieder und Gesänge, op. 63, n° 1",
    "description": "Le titre annonce l’espoir et le printemps dans ce lied pour voix et piano sur un poème allemand de Max von Schenkendorf. Pour le travail du chant.",
@@ -3676,6 +3826,11 @@
    "description": "Lied allemand pour voix et piano sur des paroles de Klaus Groth, extrait d’un recueil de neuf pièces. Pour l’étude du chant ou une écoute méditative.",
    "source": "d160d7611df9"
   },
+  "classical-brahms-op64-2-der-abend": {
+   "name": "Der Abend — 3 quatuors vocaux, op. 64 n° 2",
+   "description": "Le piano accompagne quatre voix dans cette évocation lyrique du soir, fluide et doucement lumineuse. Pour un concert de musique de chambre ou une soirée tranquille.",
+   "source": "bc38276b80ea"
+  },
   "classical-brahms-op7-1-treue-liebe": {
    "name": "Treue Liebe — 6 Gesänge, op. 7, n° 1",
    "description": "Ce bref lied allemand pour voix seule et piano ouvre un recueil de six chants et exprime la fidélité avec simplicité. Pour l’étude du chant ou un fond sonore paisible.",
@@ -3686,10 +3841,25 @@
    "description": "Un court lied pour voix et piano sur un poème allemand de Ludwig Uhland, tiré d’un recueil de six chants. À travailler en cours de chant ou à écouter au calme.",
    "source": "b73cc44162fe"
   },
+  "classical-brahms-op91-2-geistliches-wiegenlied": {
+   "name": "Geistliches Wiegenlied — 2 chants, op. 91 n° 2",
+   "description": "Dans cette berceuse allemande pour voix, alto et piano, l’alto fait entendre un ancien chant de Noël. Son balancement chaleureux convient au récital comme aux moments de calme.",
+   "source": "edb7fc74e0fe"
+  },
+  "classical-brahms-op92-3-abendlied": {
+   "name": "Abendlied — 4 quatuors vocaux, op. 92 n° 3",
+   "description": "",
+   "source": "2196859a1f74"
+  },
   "classical-brahms-quartet-op51-1-2": {
    "name": "Quatuor à cordes n° 1 en do mineur, op. 51 n° 1, II Romance : Poco adagio",
    "description": "Un tendre mouvement lent pour quatuor à cordes, marqué Poco adagio ; sa mélodie chante sur un fond feutré. À écouter au calme.",
    "source": "db2e16bbe3dc"
+  },
+  "classical-brahms-quartet-op51-2-2": {
+   "name": "Quatuor à cordes n° 2 en la mineur, op. 51 n° 2, II. Andante moderato",
+   "description": "Dans ce mouvement lent, deux violons, alto et violoncelle déploient un chant ample. Pour le travail en musique de chambre ou une écoute méditative.",
+   "source": "109a4b94a65f"
   },
   "classical-brahms-quartet-op51-2-3": {
    "name": "Quatuor à cordes n° 2 en la mineur, op. 51 n° 2, III Quasi Minuetto, moderato",
@@ -3711,6 +3881,11 @@
    "description": "Un thème et ses variations, marqués Poco allegretto con variazioni, concluent ce quatuor pour deux violons, alto et violoncelle. Pour l’écoute ou l’étude de la musique de chambre.",
    "source": "c1537f7de72d"
   },
+  "classical-brahms-quartette-op92-4-warum": {
+   "name": "Warum ? — 4 quatuors vocaux, op. 92 n° 4",
+   "description": "",
+   "source": "1d213d8f551d"
+  },
   "classical-brahms-schaffe-in-mir-op29-2": {
    "name": "Schaffe in mir, Gott, ein rein Herz — Motet, op. 29 n° 2, I",
    "description": "Section de motet solennelle pour chœur à cinq voix a cappella. Les voix progressent en canon strict. Pour l’étude chorale ou le recueillement.",
@@ -3730,6 +3905,11 @@
    "name": "Symphonie n° 3, op. 90, III Poco allegretto",
    "description": "La flûte, la clarinette, le cor d’harmonie et les cordes font chanter le troisième mouvement de la Troisième Symphonie de Brahms. Son balancement à 3/8 et son caractère méditatif en do mineur conviennent à la dernière scène d’une vidéo.",
    "source": "cc89701dc19e"
+  },
+  "classical-brahms-volkskinderlieder-woo31-13-marienwurmchen": {
+   "name": "Marienwürmchen — 14 chansons populaires pour enfants, WoO 31, n° 13",
+   "description": "Cette courte chanson populaire, arrangée pour voix et piano, s’adresse avec légèreté et tendresse à une coccinelle. Pour de jeunes chanteurs ou un intermède tout en douceur.",
+   "source": "d7761766512d"
   },
   "classical-brahms-vor-dem-fenster-op14-1": {
    "name": "Vor dem Fenster — Acht Lieder und Romanzen, op. 14, n° 1",
@@ -3761,6 +3941,11 @@
    "description": "Chanson anglaise pour voix et piano sur des paroles de Matthew Arnold. Pour travailler le chant ou écouter au calme.",
    "source": "1398c9f6a97c"
   },
+  "classical-bridge-lament-h40-1": {
+   "name": "Lament — Lamentation, H. 40 n° 1",
+   "description": "Cette mélodie anglaise pour voix et piano conserve ses paroles dans la partition. Son lyrisme douloureux convient au travail de la voix ou à une écoute méditative.",
+   "source": "9b3edadc59b3"
+  },
   "classical-bridge-love-went-a-riding-h114": {
    "name": "L’Amour s’en allait à cheval, H. 114",
    "description": "Chanson anglaise pleine d’entrain pour voix et piano sur un poème de Mary Elizabeth Coleridge. À travailler en chant ou à écouter pour son énergie.",
@@ -3776,10 +3961,20 @@
    "description": "Chanson anglaise pour voix et piano sur des paroles de Mme Hemans. Pour le travail du chant ou un moment de détente.",
    "source": "b836c2d95348"
   },
+  "classical-bruckner-inveni-david-wab19": {
+   "name": "Inveni David, WAB 19",
+   "description": "Dans cet offertoire solennel pour chœur d’hommes à quatre voix, quatre trombones répondent aux voix par de larges accords. Pour un office, un concert de chœur et de cuivres ou une scène majestueuse.",
+   "source": "a979c509c6f9"
+  },
   "classical-bruckner-locus-iste": {
    "name": "Locus iste — Motet, WAB 23",
    "description": "Court motet serein pour chœur à quatre voix a cappella, aux accords purs et à la partie centrale feutrée. Pour les offices, les mariages et le recueillement.",
    "source": "cf90aeba9e99"
+  },
+  "classical-bruckner-os-justi-wab30": {
+   "name": "Os justi, WAB 30",
+   "description": "Un graduel serein, aux harmonies modales épurées, pour chœur mixte à quatre voix a cappella. Pour un office, un concert choral ou un moment de contemplation.",
+   "source": "b52210171998"
   },
   "classical-bruckner-pange-lingua": {
    "name": "Pange lingua — Motet, WAB 31",
@@ -3815,6 +4010,16 @@
    "name": "Quatuor à cordes n° 1 en do majeur, op. 19, BV 208, IV Finale : Andante con moto, alla Marcia",
    "description": "Un long finale de quatuor à cordes, marqué Andante con moto, alla Marcia, avance sur une pulsation de marche. À écouter avec attention.",
    "source": "13c7e22d7ef3"
+  },
+  "classical-busoni-quartet-op26-1": {
+   "name": "Quatuor à cordes n° 2 en ré mineur, op. 26, BV 225, I. Allegro energico",
+   "description": "Un long premier mouvement plein d’énergie réunit deux violons, alto et violoncelle. Pour travailler la musique de chambre ou se livrer à une écoute attentive.",
+   "source": "4f1a9a9c96aa"
+  },
+  "classical-busoni-quartet-op26-4": {
+   "name": "Quatuor à cordes n° 2 en ré mineur, op. 26, BV 225, IV. Andantino",
+   "description": "Les deux violons, l’alto et le violoncelle abordent ce dernier mouvement avec douceur, puis le jeu s’anime. Pour le travail en musique de chambre ou une écoute attentive.",
+   "source": "86df1b7839d1"
   },
   "classical-butterworth-bredon-hill-1-bredon-hill": {
    "name": "Bredon Hill — Bredon Hill et autres mélodies, n° 1",
@@ -4010,6 +4215,16 @@
    "name": "Chanson pour Jeanne",
    "description": "Chanson française pour voix et piano sur un poème de Catulle Mendès. Pour le récital ou le travail vocal.",
    "source": "3afeb98a15bc"
+  },
+  "classical-chabrier-villanelle-des-petits-canards": {
+   "name": "Villanelle des petits canards",
+   "description": "Cette chanson pour voix et piano évoque de petits canards, avec une démarche dandinante pleine de malice. Une pièce légère pour un récital, pour les enfants ou pour rire un moment.",
+   "source": "97c3ae502220"
+  },
+  "classical-charpentier-regina-caeli-h32": {
+   "name": "Regina caeli, H. 32",
+   "description": "",
+   "source": "32a573ece42a"
   },
   "classical-chausson-derniere-feuille-op2-4": {
    "name": "La dernière feuille — Sept mélodies, op. 2, n° 4",
@@ -4306,6 +4521,11 @@
    "description": "Courte sonate en un mouvement pour clavier, lumineuse et gracieuse. Pour un fond léger et raffiné.",
    "source": "4a41717116d9"
   },
+  "classical-clara-schumann-die-gute-nacht": {
+   "name": "Die gute Nacht, die ich dir sage — En te souhaitant bonne nuit",
+   "description": "Ce bref chant nocturne pour voix et piano est à la fois tendre, intime et paisible. Pour un récital ou une écoute tranquille en soirée.",
+   "source": "8d2f2482302d"
+  },
   "classical-clara-schumann-lieder-op13-5": {
    "name": "Ich hab’ in Deinem Auge — 6 Lieder, op. 13, n° 5",
    "description": "Lied pour voix et piano sur un poème allemand de Friedrich Rückert. Son chant tendre se prête à l’étude ou à une écoute paisible.",
@@ -4421,6 +4641,11 @@
    "description": "Cette longue et plaintive chanson anglaise pour voix et piano sur un poème de Christina Rossetti clôt un recueil de six chants. Pour l’étude du chant ou une écoute méditative.",
    "source": "5b57e1e64a65"
   },
+  "classical-coleridge-taylor-summer-is-gone": {
+   "name": "Summer Is Gone — L’été s’en est allé",
+   "description": "",
+   "source": "da3d5fbf2606"
+  },
   "classical-concone-50-lessons-op9-1": {
    "name": "50 leçons pour voix moyenne, op. 9, n° 1",
    "description": "Vocalise lyrique pour voix moyenne et piano, à la ligne souple et chantante. Pour le travail de la voix ou un fond doux.",
@@ -4450,6 +4675,11 @@
    "name": "Dein Bildnis — An Bertha, op. 15, n° 4",
    "description": "Le compositeur met son propre poème allemand en musique pour voix et piano. Pour le récital et le travail vocal.",
    "source": "c9f42357e9c4"
+  },
+  "classical-cornelius-grablied-pilger-auf-erden": {
+   "name": "Grablied — Pilger auf Erden",
+   "description": "",
+   "source": "5ad677be2ee0"
   },
   "classical-cornelius-liebeslieder-op4-1-in-lust-und-schmerzen": {
    "name": "In Lust und Schmerzen — Liebeslieder, op. 4, n° 1",
@@ -4500,6 +4730,11 @@
    "name": "Auf ein schlummerndes Kind — 6 Lieder, op. 5, n° 2",
    "description": "Court lied allemand pour voix et piano sur des vers de Friedrich Hebbel, extrait d’un recueil de six chants. Pour travailler le chant ou écouter au calme.",
    "source": "e559b82c1204"
+  },
+  "classical-cornelius-op5-3-auf-eine-unbekannte": {
+   "name": "Auf eine Unbekannte — 6 lieder, op. 5 n° 3",
+   "description": "Ce lied allemand pour voix et piano conserve ses paroles dans la partition. Pour un récital ou le travail du chant.",
+   "source": "dbd0082a6aab"
   },
   "classical-cornelius-op5-4-ode": {
    "name": "Ode — 6 Lieder, op. 5, n° 4",
@@ -4706,6 +4941,11 @@
    "description": "",
    "source": "0ccded67ae85"
   },
+  "classical-de-curtis-voce-e-notte": {
+   "name": "Voce ’e notte",
+   "description": "Dans cette tendre sérénade napolitaine pour voix et piano, on chante à mi-voix dans la nuit. Pour un récital, une soirée italienne ou une scène romantique.",
+   "source": "941282018b46"
+  },
   "classical-debussy-arabesque-1": {
    "name": "Arabesque n° 1",
    "description": "La première des deux arabesques pour piano de Debussy avance à vive allure en mi majeur. Son énergie lumineuse convient à une séquence animée ou à un diaporama.",
@@ -4751,6 +4991,11 @@
    "description": "Mélodie française pour voix et piano sur un poème de Pierre Louÿs, tirée d’un recueil de trois chansons. Pour le récital et le travail vocal.",
    "source": "e4464624d2b8"
   },
+  "classical-debussy-bilitis-3-le-tombeau-des-naiades": {
+   "name": "Le Tombeau des naïades — Trois chansons de Bilitis, n° 3",
+   "description": "Dernière d’un recueil de trois, cette mélodie française pour voix et piano conserve ses paroles dans la partition. Son atmosphère feutrée et hivernale se prête au récital ou à une écoute tranquille.",
+   "source": "174cb171a40f"
+  },
   "classical-debussy-boat": {
    "name": "En bateau — Petite suite, I",
    "description": "Dans cette pièce en sol majeur qui ouvre la suite, quatre mains se partagent le piano. Son balancement lumineux à 6/8 convient à un vlog de voyage ou à une série de diapositives.",
@@ -4770,6 +5015,16 @@
    "name": "Rondel : Pour ce que Plaisance est morte — 3 Chansons de France, n° 3",
    "description": "Mélodie délicate et dépouillée pour voix et piano, sur un rondel médiéval de Charles d’Orléans. Pour le travail du chant.",
    "source": "8ede9a470e97"
+  },
+  "classical-debussy-charles-d-orleans-1": {
+   "name": "Dieu ! qu’il la fait bon regarder ! — Trois chansons de Charles d’Orléans, n° 1",
+   "description": "Dans cette tendre chanson pour chœur mixte à quatre voix a cappella, de douces harmonies modales traduisent l’admiration pour l’être aimé. Pour un concert choral ou un moment de calme et de rêverie.",
+   "source": "e1a7377014e8"
+  },
+  "classical-debussy-charles-d-orleans-3": {
+   "name": "Yver, vous n’estes qu’un villain — Trois chansons de Charles d’Orléans, n° 3",
+   "description": "Cette chanson vive et mordante pour chœur mixte à quatre voix a cappella adresse ses reproches à l’hiver sur des rythmes incisifs. Pour un concert choral plein d’entrain.",
+   "source": "48d56a56148b"
   },
   "classical-debussy-clair-de-lune": {
    "name": "Clair de lune — Suite bergamasque, III",
@@ -4805,6 +5060,11 @@
    "name": "Minstrels — Préludes, livre I, XII",
    "description": "Prélude espiègle pour piano. Les rythmes saccadés, les accords grattés à la manière d’un banjo et les clins d’œil au music-hall accompagnent les moments légers et drôles.",
    "source": "402d97595bc9"
+  },
+  "classical-debussy-quartet-op10-1": {
+   "name": "Quatuor à cordes en sol mineur, op. 10, I. Animé et très décidé",
+   "description": "Un premier mouvement à la fois hardi et rythmé pour deux violons, alto et violoncelle. Sa vivacité et son énergie se prêtent à l’écoute comme au travail en musique de chambre.",
+   "source": "916b97db798d"
   },
   "classical-debussy-quartet-op10-2": {
    "name": "Quatuor à cordes en sol mineur, op. 10, II Assez vif et bien rythmé",
@@ -4946,6 +5206,11 @@
    "description": "Deux violons, un alto et un violoncelle ouvrent ce quatuor en fa majeur par un mouvement lumineux et fluide. Il offre plus de huit minutes de fond sonore pour un vlog ou une séance d’étude.",
    "source": "06e2127fc9ef"
   },
+  "classical-dvorak-gypsy-songs-op55-3": {
+   "name": "Rings ist der Wald so stumm und still — Mélodies tziganes, op. 55 n° 3",
+   "description": "",
+   "source": "e38fc36f21cb"
+  },
   "classical-dvorak-mother-taught": {
    "name": "Les Chansons que ma mère m’a apprises — Mélodies tziganes, op. 55, IV",
    "description": "Un rythme dansant à 6/8 porte cette version pour piano seul de la mélodie en ré majeur de Dvořák. Son caractère lumineux et fluide convient à un générique de fin ou à un diaporama de photos.",
@@ -4961,10 +5226,20 @@
    "description": "Un deuxième mouvement rapide et rythmé pour deux violons, alto et violoncelle. À écouter en musique de chambre et à travailler en quatuor.",
    "source": "648b271cb39e"
   },
+  "classical-dvorak-quartet-op105-3": {
+   "name": "Quatuor à cordes n° 14 en la bémol majeur, op. 105, III. Lento e molto cantabile",
+   "description": "Un chant chaleureux et lyrique traverse ce mouvement lent pour deux violons, alto et violoncelle. Pour travailler la musique de chambre ou écouter au calme.",
+   "source": "599797e379ac"
+  },
   "classical-dvorak-quartet-op34-2": {
    "name": "Quatuor à cordes n° 9 en ré mineur, op. 34, II Alla Polka : Allegretto scherzando",
    "description": "Un scherzo enjoué aux allures de polka pour deux violons, alto et violoncelle. Sa légèreté rythmique convient au travail en quatuor ou à un fond sonore animé.",
    "source": "be59f8ba81ee"
+  },
+  "classical-dvorak-quartet-op34-3": {
+   "name": "Quatuor à cordes n° 9 en ré mineur, op. 34, III. Adagio",
+   "description": "Dans ce mouvement lent, le jeu en sourdine des deux violons, de l’alto et du violoncelle reste chargé d’expression. Pour le travail en musique de chambre ou une écoute au calme.",
+   "source": "11a10c736976"
   },
   "classical-dvorak-quartet-op34-4": {
    "name": "Quatuor à cordes n° 9 en ré mineur, op. 34, IV Finale : Poco allegro",
@@ -4990,6 +5265,11 @@
    "name": "Quatuor à cordes n° 10 en mi bémol majeur, op. 51, IV Finale : Allegro assai",
    "description": "Deux violons, alto et violoncelle concluent le quatuor par un vif Allegro assai. À écouter en musique de chambre ou à choisir pour un fond sonore lumineux.",
    "source": "45e8e9700090"
+  },
+  "classical-dvorak-quartet-op61-1": {
+   "name": "Quatuor à cordes n° 11 en do majeur, op. 61, I. Allegro",
+   "description": "Les deux violons, l’alto et le violoncelle ouvrent ce quatuor dans un mouvement ample et expressif. Pour le travail en musique de chambre ou une écoute attentive.",
+   "source": "d3595f6e42b7"
   },
   "classical-dykes-almsgiving": {
    "name": "Ô Seigneur du ciel, de la terre et de la mer — Air ALMSGIVING",
@@ -5020,6 +5300,11 @@
    "name": "Salut d’amour, op. 12",
    "description": "Cette version pour piano seul de la pièce d’Elgar pour violon et piano se balance doucement à deux temps. Sa sonorité chaleureuse en mi majeur accompagne bien une réception ou un diaporama.",
    "source": "25b6ee0e637e"
+  },
+  "classical-elgar-shepherds-song-op16-1": {
+   "name": "Le Chant du berger, op. 16 n° 1",
+   "description": "Dans cette mélodie anglaise pour voix et piano, un accompagnement pastoral et fluide soutient le chant lyrique. Pour un récital, une scène champêtre ou un fond musical tout en douceur.",
+   "source": "c344a6b3f40b"
   },
   "classical-elvey-crown-him": {
    "name": "À l’Agneau sur son trône (DIADEMATA)",
@@ -5166,6 +5451,11 @@
    "description": "Un chant de voyage pour voix et piano sur un poème allemand de Goethe. Pour le récital et le travail vocal.",
    "source": "bcbc28fc0886"
   },
+  "classical-fanny-mendelssohn-wenn-ich-mir-in-stiller-seele": {
+   "name": "Wenn ich mir in stiller Seele — Quand, dans le silence de mon âme",
+   "description": "",
+   "source": "ffbc9d56fe25"
+  },
   "classical-farrenc-etude-op50-2": {
    "name": "Étude en la mineur, op. 50 n° 2",
    "description": "Courte étude pour piano en la mineur. Une ligne fluide et chantante se détache sur des motifs réguliers. Pour s’exercer ou installer un fond doux et nostalgique.",
@@ -5201,10 +5491,25 @@
    "description": "Brillante danse de style espagnol pour piano à quatre mains. Des rythmes de guitare grattée mènent à une fin festive et tourbillonnante. Enjouée et lumineuse, elle accompagne les scènes animées.",
    "source": "c83b930cc26f"
   },
+  "classical-faure-ecce-fidelis-servus-op54": {
+   "name": "Ecce fidelis servus, op. 54",
+   "description": "",
+   "source": "51a9f56bd1f9"
+  },
+  "classical-faure-maria-mater-gratiae-op47-2": {
+   "name": "Maria, Mater gratiae, op. 47 n° 2",
+   "description": "",
+   "source": "c6560833681c"
+  },
   "classical-faure-op51-3-spleen": {
    "name": "Spleen — 4 Mélodies, op. 51, n° 3",
    "description": "Mélodie française pour voix et piano sur des vers de Paul Verlaine, tirée d’un recueil de quatre chants. Pour l’étude du chant ou une écoute méditative.",
    "source": "05486b69524a"
+  },
+  "classical-faure-op58-3-green": {
+   "name": "Green — Cinq mélodies « de Venise », op. 58 n° 3",
+   "description": "Dans cette tendre mélodie française pour voix et piano, le chant semble flotter au-dessus d’un accompagnement inquiet. Pour un récital, une soirée tranquille ou une scène contemplative.",
+   "source": "b33de14e2cde"
   },
   "classical-faure-op7-2-hymne": {
    "name": "Hymne, op. 7 n° 2",
@@ -5245,6 +5550,11 @@
    "name": "Tantum ergo, op. 65 n° 2",
    "description": "Tendre motet pour voix solistes, chœur de voix aiguës et orgue. Chaleureux et lumineux, il convient aux offices, à la prière intime ou à un fond calme.",
    "source": "68f9ca2d4eec"
+  },
+  "classical-ferrari-le-sommeil": {
+   "name": "Le Sommeil",
+   "description": "La partition de cette mélodie française pour voix et piano conserve les paroles. Douce et berçante, elle convient au travail du chant ou à un fond musical tranquille.",
+   "source": "98994236536a"
   },
   "classical-field-nocturne-1": {
    "name": "Nocturne n° 1 en mi bémol majeur, H. 24",
@@ -5486,6 +5796,11 @@
    "description": "",
    "source": "88ecc80e9306"
   },
+  "classical-gabriel-only": {
+   "name": "Seulement — Only",
+   "description": "Cette mélodie de salon anglaise pour voix et piano se présente ici sans paroles. Son chant plein de douceur convient au travail de la voix ou à un fond musical discret.",
+   "source": "2c209e88df41"
+  },
   "classical-gabriel-skipper-and-his-boy": {
    "name": "Le capitaine et son garçon",
    "description": "Mélodie anglaise pour voix et piano à la ligne chantante, qui raconte l’histoire d’un capitaine et de son garçon. À écouter ou à travailler en vue d’un récital.",
@@ -5505,6 +5820,11 @@
    "name": "Behold, Behold and Listen",
    "description": "Une mélodie anglaise pour voix et clavecin, intitulée Behold, Behold and Listen. À travailler en cours de chant ou à écouter pour retrouver le style de l’époque.",
    "source": "2d521c7364ba"
+  },
+  "classical-gasparini-adoramus-te-christe": {
+   "name": "Adoramus te, Christe",
+   "description": "Ce bref motet de dévotion fait chanter le chœur mixte à quatre voix en accords simples. Pour un office de carême, un échauffement choral ou un moment de recueillement.",
+   "source": "747184f97051"
   },
   "classical-giuliani-allegretto-op30-5": {
    "name": "Allegretto, op. 30 n° 5",
@@ -5541,6 +5861,11 @@
    "description": "Le violoncelle et le piano jouent la méditation de Gounod sur le premier prélude de Jean-Sébastien Bach. Sa pulsation sans hâte et sa sonorité chaleureuse en sol majeur accompagnent une réunion paisible ou une méditation guidée.",
    "source": "dfe2d493553e"
   },
+  "classical-gounod-green-hill-far-away": {
+   "name": "Au loin, une colline verte — There Is a Green Hill Far Away",
+   "description": "",
+   "source": "e3a436213b43"
+  },
   "classical-gounod-le-soir-cg441": {
    "name": "Le soir, CG 441",
    "description": "Ce chant du soir pour voix et piano met en musique un poème français d’Alphonse de Lamartine. Pour le récital et le travail vocal.",
@@ -5570,6 +5895,16 @@
    "name": "Quatuor à cordes n° 3 en la mineur, IV Finale : Allegretto",
    "description": "Des cordes pincées ouvrent le finale de ce quatuor romantique en la mineur, qui se poursuit en un Allegretto léger et fluide.",
    "source": "6844989638ff"
+  },
+  "classical-gounod-regina-coeli-cg106": {
+   "name": "Regina coeli, CG 106",
+   "description": "",
+   "source": "72030325a814"
+  },
+  "classical-gounod-serenade-cg437": {
+   "name": "Sérénade, CG 437",
+   "description": "L’accompagnement de cette sérénade pour voix et piano se balance avec souplesse sous une douce ligne chantante. Pour un récital ou une soirée paisible.",
+   "source": "e11007e065d3"
   },
   "classical-gounod-six-melodies-1-le-premier-jour-de-mai": {
    "name": "Le Premier Jour de Mai — 6 Mélodies, n° 1",
@@ -5661,10 +5996,20 @@
    "description": "Mélodie française pour voix et piano sur des vers de Pierre de Ronsard, parmi les six du recueil. Pour travailler le chant ou écouter au calme.",
    "source": "e9ba6b18b5ce"
   },
+  "classical-grandval-nouvelles-melodies-6-chrysa": {
+   "name": "Chrysa — 6 nouvelles mélodies, n° 6",
+   "description": "Cette pièce française pour voix et piano appartient à un recueil de six mélodies ; la partition en conserve les paroles. Pour travailler le chant ou s’accorder un moment de douceur.",
+   "source": "b8335d7af7f3"
+  },
   "classical-grandval-sacrifice": {
    "name": "Sacrifice",
    "description": "Brève mélodie française pour voix seule et piano, avec ses paroles. Son expression concise et sincère convient au travail du chant ou à une ambiance paisible.",
    "source": "0dfe78e7f84c"
+  },
+  "classical-grandval-villanelle": {
+   "name": "Villanelle",
+   "description": "Dans cette mélodie française pour voix, flûte et piano, la flûte entrelace ses phrases avec le chant ; la partition conserve les paroles. Une pièce lumineuse pour le récital ou une écoute légère.",
+   "source": "55911df8ea77"
   },
   "classical-grieg-aftenstemning": {
    "name": "Aftenstemning — Atmosphère du soir",
@@ -5710,6 +6055,11 @@
    "name": "Dans l’antre du roi de la montagne — Peer Gynt, suite n° 1, op. 46, IV",
    "description": "Grieg adapte pour piano seul le quatrième mouvement de sa première suite de Peer Gynt. Son élan vif à quatre temps et sa sonorité sombre en si mineur conviennent à une séquence de jeu vidéo ou à une bande-annonce.",
    "source": "9163715c5006"
+  },
+  "classical-grieg-op48-1-gruss": {
+   "name": "Gruss — 6 lieder, op. 48 n° 1",
+   "description": "Dans ce lied printanier pour voix et piano, l’accompagnement résonne avec légèreté et gaieté. Pour un récital ou un intermède lumineux.",
+   "source": "9765df40fe65"
   },
   "classical-grieg-sang-til-juletraeet": {
    "name": "Sang til juletræet — Le Sapin de Noël",
@@ -6436,6 +6786,11 @@
    "description": "Un menuet-scherzo rapide et vigoureux, au ton enjoué, pour deux violons, alto et violoncelle. Pour des scènes vives et énergiques.",
    "source": "9e0b27ea0a38"
   },
+  "classical-haydn-quartet-op76-1-4": {
+   "name": "Quatuor à cordes en sol majeur, op. 76 n° 1, Hob. III:75, IV. Allegro ma non troppo",
+   "description": "Les deux violons, l’alto et le violoncelle concluent le quatuor avec vivacité et malice. Ce finale enlevé se prête au travail en musique de chambre ou à un fond musical lumineux.",
+   "source": "9355a9a2721f"
+  },
   "classical-haydn-quartet-op76-2-1": {
    "name": "Les Quintes — Quatuor à cordes en ré mineur, op. 76 n° 2, I Allegro",
    "description": "Un grave Allegro en ré mineur pour deux violons, alto et violoncelle se construit sur un motif de quintes descendantes. Dense et dramatique, il appelle une écoute attentive.",
@@ -6455,6 +6810,11 @@
    "name": "L’Empereur — Quatuor à cordes en do majeur, op. 76 n° 3, III Menuetto : Allegro",
    "description": "Dans ce robuste menuet d’un quatuor en do majeur, deux violons, alto et violoncelle se balancent majestueusement à trois temps. À étudier ou à écouter pour se détendre.",
    "source": "643dc1f1e54d"
+  },
+  "classical-haydn-quartet-op76-4-2": {
+   "name": "Le Lever du soleil — Quatuor à cordes en si bémol majeur, op. 76 n° 4, Hob. III:78, II. Adagio",
+   "description": "Dans ce bref mouvement lent, deux violons, alto et violoncelle prennent la gravité paisible d’un hymne. Pour le travail en musique de chambre ou une écoute tranquille.",
+   "source": "c14c486530f0"
   },
   "classical-haydn-quartet-op76-4-3": {
    "name": "Le Lever du soleil — Quatuor à cordes en si bémol majeur, op. 76 n° 4, Hob. III:78, III Menuetto : Allegro",
@@ -6666,6 +7026,11 @@
    "description": "Mélodie française pour voix et piano au titre floral. Pour étudier le chant ou écouter tranquillement.",
    "source": "584355441faf"
   },
+  "classical-holmes-contes-divins-1-aubepine-de-saint-patrick": {
+   "name": "L’Aubépine de saint Patrick — Contes divins, n° 1",
+   "description": "Tirée d’un recueil de récits sacrés, cette mélodie française pour voix et piano répartit ses couplets sur deux portées vocales ; les paroles ne figurent pas dans la partition. Pour travailler le chant ou écouter au calme.",
+   "source": "c0868b74a092"
+  },
   "classical-holmes-contes-divins-3-le-chemin-du-ciel": {
    "name": "Le chemin du ciel — Contes divins, n° 3",
    "description": "Tirée des Contes divins, cette mélodie française pour voix et piano mêle lyrisme et ferveur. À travailler pour un récital.",
@@ -6795,6 +7160,11 @@
    "name": "Réponse d’Éros — Mélodies pour piano et chant, n° 6",
    "description": "La compositrice signe également les paroles de cette mélodie française pour voix soliste et piano. À écouter comme en récital.",
    "source": "836a26c977d2"
+  },
+  "classical-holmes-melodies-piano-chant-7-chanson-catalane": {
+   "name": "Chanson catalane — Mélodies pour piano et chant, n° 7",
+   "description": "Cette mélodie française pour voix et piano s’inspire du chant populaire catalan ; la partition conserve les paroles. Sa vivacité en fait une pièce de récital ou d’étude pour la voix.",
+   "source": "5467515df055"
   },
   "classical-holmes-moutons-des-anges-contes-divins-6": {
    "name": "Les moutons des anges, Contes divins n° 6",
@@ -6951,6 +7321,11 @@
    "description": "Cette mélodie française dramatique pour voix et piano conserve le texte chanté d’un poème de Victor Hugo. Pour les récitals de chant et le travail vocal.",
    "source": "56d22b6edf57"
   },
+  "classical-jaell-les-orientales-7-le-voile": {
+   "name": "Le Voile — Les Orientales, n° 7",
+   "description": "Cette mélodie française pour voix et piano, dont la partition conserve les paroles, appartient à un recueil sur des thèmes orientaux. Son caractère dramatique se prête au récital et au travail du chant.",
+   "source": "21368989f413"
+  },
   "classical-jaell-melodies-1-a-toi": {
    "name": "À toi — 4 Mélodies, n° 1",
    "description": "Chaleureuse et fluide, cette mélodie française pour voix et piano ouvre un recueil de quatre pièces.",
@@ -6960,6 +7335,11 @@
    "name": "Le bonheur s’effeuille et passe — 4 Mélodies, n° 4",
    "description": "Cette mélodie française pour voix et piano clôt un recueil de quatre pièces. Pour l’étude du chant ou une écoute méditative.",
    "source": "6a8be52d6fba"
+  },
+  "classical-janacek-quartet-1-1": {
+   "name": "La Sonate à Kreutzer — Quatuor à cordes n° 1, I. Adagio – Con moto",
+   "description": "Deux violons, alto et violoncelle ouvrent ce quatuor lentement, en sourdine, avant de laisser éclater leur agitation. Ce mouvement tendu et changeant convient au travail en musique de chambre ou à une écoute intense.",
+   "source": "0fccf98571d2"
   },
   "classical-janacek-quartet-1-2": {
    "name": "La Sonate à Kreutzer — Quatuor à cordes n° 1, II Con moto",
@@ -7060,6 +7440,11 @@
    "name": "Nachtlied — 6 Lieder, op. 7, n° 1",
    "description": "Un chant nocturne pour voix et piano sur un poème allemand d’Emanuel Geibel. À travailler en cours de chant ou à écouter au calme.",
    "source": "8dffedfa3463"
+  },
+  "classical-kinkel-op10-1-nachgefuhl": {
+   "name": "Nachgefühl — 6 lieder, op. 10 n° 1",
+   "description": "La partition de ce très court lied allemand pour voix et piano conserve les paroles. Pour le travail du chant ou une brève pause au calme.",
+   "source": "51f5f171bcdc"
   },
   "classical-kinkel-op10-2-der-kuss": {
    "name": "Der Kuss — Sechs Lieder, op. 10, n° 2",
@@ -7166,6 +7551,11 @@
    "description": "Barcarolle allemande pour voix et piano sur des paroles d’Emanuel Geibel, extraite d’un recueil de six pièces. Pour travailler le chant ou écouter au calme.",
    "source": "3645bc4f88e4"
   },
+  "classical-kinkel-op8-4-abendfeier": {
+   "name": "Abendfeier — 6 poèmes, op. 8 n° 4",
+   "description": "Ce lied allemand pour voix et piano évoque le soir ; la partition en conserve les paroles. Pour travailler le chant ou créer une ambiance paisible.",
+   "source": "e8d0bd92c3d2"
+  },
   "classical-kinkel-op8-5-trennung": {
    "name": "Trennung — 6 Gedichte, op. 8, n° 5",
    "description": "Un chant d’adieu d’une page à peine forme ce très bref lied allemand pour voix seule et piano. À étudier en chant ou à choisir pour un court moment de calme en fond sonore.",
@@ -7200,6 +7590,16 @@
    "name": "Sonatine en do majeur, op. 20 n° 1, I",
    "description": "Un Allegro rapide ouvre cette sonatine pour piano en do majeur. Sa sonorité lumineuse et sa pulsation énergique à quatre temps conviennent à un jeu pour enfants ou à une animation au rythme soutenu.",
    "source": "e1894a06c766"
+  },
+  "classical-lalo-quartet-op19-2": {
+   "name": "Quatuor à cordes en mi bémol majeur, op. 19, II. Adagio non troppo",
+   "description": "Un mouvement lent et chantant pour deux violons, alto et violoncelle. Pour travailler la musique de chambre ou écouter au calme.",
+   "source": "1e05d2ed876b"
+  },
+  "classical-lalo-quartet-op19-4": {
+   "name": "Quatuor à cordes en mi bémol majeur, op. 19, IV. Finale : Allegro vivace",
+   "description": "Deux violons, alto et violoncelle se retrouvent dans ce finale rapide et plein de vie. Pour travailler la musique de chambre ou donner de l’élan à une scène.",
+   "source": "67b5f7cb182f"
   },
   "classical-lang-am-bache-op20": {
    "name": "Am Bache, op. 20",
@@ -7341,6 +7741,11 @@
    "description": "Un lied pour voix et piano sur un poème allemand de Christian Reinhold Köstlin, extrait d’un recueil de six chants. Pour le travail du chant.",
    "source": "cde8966003c9"
   },
+  "classical-lang-op26-6-schilflied": {
+   "name": "Schilflied — 6 lieder, op. 26 n° 6",
+   "description": "Ce lied allemand pour voix et piano conserve ses paroles dans la partition. Pour l’étude du chant ou une écoute paisible.",
+   "source": "02bd170203ef"
+  },
   "classical-lang-op29-1": {
    "name": "Leb’ wohl, leb’ wohl du schöne Welt — Lieder des Leids, op. 29, n° 1",
    "description": "Un poème allemand d’Albert Zeller inspire ce chant d’adieu au monde pour voix et piano. Sombre et lyrique, il invite à la réflexion.",
@@ -7365,6 +7770,11 @@
    "name": "Seid mir gegrüsst — 3 Lieder, op. 36, n° 3",
    "description": "Ce chant de bienvenue pour voix et piano clôt un recueil de trois lieder allemands. Pour l’étude du chant ou une écoute chaleureuse.",
    "source": "e7cffd8e8c5e"
+  },
+  "classical-lang-op8-2-in-die-ferne": {
+   "name": "In die Ferne — 3 lieder, op. 8 n° 2",
+   "description": "Ce lied allemand pour voix et piano conserve ses paroles dans la partition. Pour travailler le chant ou créer une ambiance paisible.",
+   "source": "13a9c003525b"
   },
   "classical-lang-scheideblick-op10-5": {
    "name": "Scheideblick, op. 10 n° 5",
@@ -7446,10 +7856,20 @@
    "description": "Une mélodie française pour voix et piano qui évoque, comme l’annonce son titre, un bouton de rose. Pour étudier le chant ou écouter au calme.",
    "source": "2b5e2a1c7fb3"
   },
+  "classical-lehmann-flapper-songs-1-in-the-garden": {
+   "name": "Dans le jardin — Chansons d’une « garçonne », n° 1",
+   "description": "La partition de cette courte chanson anglaise pour voix et piano, tirée d’un recueil léger, conserve les paroles. Pour travailler le chant ou se divertir à l’écoute.",
+   "source": "eb785be512bd"
+  },
   "classical-lehmann-flapper-songs-2-this-beautiful-world": {
    "name": "Ce monde merveilleux — Chansons d’une « garçonne », n° 2",
    "description": "Courte chanson anglaise pour voix et piano, tirée d’un recueil de chansons de jeune fille. Pour l’étude du chant ou une écoute légère.",
    "source": "348cdcf2845b"
+  },
+  "classical-lehmann-flapper-songs-3-my-sister-nell": {
+   "name": "Ma sœur Nell — Chansons d’une « garçonne », n° 3",
+   "description": "Courte et malicieuse, cette chanson anglaise pour voix et piano appartient à un recueil léger ; la partition conserve les paroles. Pour travailler le chant ou se divertir à l’écoute.",
+   "source": "54a72ce3396c"
   },
   "classical-lehmann-how-delicious-is-the-winning": {
    "name": "Quelle douceur de conquérir — How Delicious Is the Winning",
@@ -7495,6 +7915,11 @@
    "name": "Quand le jeune Amour vient frapper à la porte — Chants d’amour et de printemps, n° 2",
    "description": "Chanson anglaise pour baryton et piano sur des paroles d’Emanuel Geibel, tirée d’un recueil de chants. Pour l’étude du chant ou une écoute légère.",
    "source": "fb0c83fa34fa"
+  },
+  "classical-lehmann-songs-of-love-and-spring-4-dawning-love": {
+   "name": "L’Amour naissant — Chants d’amour et de printemps, n° 4",
+   "description": "Ce duo anglais pour deux voix et piano est extrait d’un recueil de chansons ; la partition en conserve les paroles. Pour un récital ou le travail du chant.",
+   "source": "37a576f3d707"
   },
   "classical-lehmann-songs-of-love-and-spring-5": {
    "name": "Disturb It Not — Chants d’amour et de printemps, n° 5",
@@ -7550,6 +7975,11 @@
    "name": "Bonne nuit, bonne nuit, mon amour — Good night, good night beloved",
    "description": "Chant anglais pour quatre voix (soprano, alto, ténor et basse) et piano sur un poème de Henry Wadsworth Longfellow. À travailler en chœur ou à écouter au calme.",
    "source": "58afd6f2bfca"
+  },
+  "classical-liszt-ave-maris-stella-s34": {
+   "name": "Ave maris stella, S. 34",
+   "description": "",
+   "source": "ec5933012c58"
   },
   "classical-liszt-diabelli-variation-s147": {
    "name": "Variation sur une valse de Diabelli, S. 147",
@@ -7616,6 +8046,11 @@
    "description": "Une courte esquisse pour piano en la majeur ouvre les Woodland Sketches de MacDowell. Sa douce pulsation fluide à deux temps offre un fond sonore lumineux pour la méditation ou un diaporama.",
    "source": "ec62545d7940"
   },
+  "classical-mahler-fahrender-gesell-2-ging-heut-morgen-ubers-feld": {
+   "name": "Ging heut morgen übers Feld — Chants d’un compagnon errant, n° 2",
+   "description": "Extrait d’un cycle, ce lied allemand pour voix et piano conserve ses paroles dans la partition. Sa fraîcheur et son allure de marche conviennent au récital ou à une écoute enjouée.",
+   "source": "9d294635b46a"
+  },
   "classical-mahler-fahrender-gesell-4-zwei-blauen-augen": {
    "name": "Die zwei blauen Augen von meinem Schatz — Lieder eines fahrenden Gesellen, n° 4",
    "description": "Un lied allemand lent et résigné pour voix seule et piano clôt le cycle des Lieder eines fahrenden Gesellen. Pour le travail du chant ou une ambiance sombre.",
@@ -7650,6 +8085,11 @@
    "name": "Rheinlegendchen — Des Knaben Wunderhorn, n° 7",
    "description": "Septième lied pour voix et piano d’un recueil mettant en musique des poèmes populaires allemands. À écouter en récital et à travailler en cours de chant.",
    "source": "b5af31c37979"
+  },
+  "classical-marcello-canon-in-omnem-terram": {
+   "name": "In omnem terram exivit sonus eorum — Triple canon",
+   "description": "",
+   "source": "151221c63cff"
   },
   "classical-marshall-ask-me-no-more": {
    "name": "Ask Me No More",
@@ -7696,6 +8136,11 @@
    "description": "Court lied allemand pour voix et piano tiré d’un recueil de trois pièces. Pour travailler le chant ou écouter au calme.",
    "source": "48f6ef6ca863"
   },
+  "classical-mayer-op7-2-o-lass-mich-dein-gedenken": {
+   "name": "O lass mich dein gedenken — 3 lieder, op. 7 n° 2",
+   "description": "La partition de ce bref lied allemand pour voix et piano ne donne pas les paroles. Pour le travail du chant ou un fond musical paisible.",
+   "source": "85aef5cdf919"
+  },
   "classical-mayer-quartet-a-major-1": {
    "name": "Quatuor à cordes en la majeur, I Un poco adagio",
    "description": "Un début lent introduit ce long premier mouvement en la majeur pour deux violons, alto et violoncelle. Ses amples développements lyriques se prêtent à l’étude de la musique de chambre ou à une ambiance calme.",
@@ -7726,6 +8171,11 @@
    "description": "Un vif Scherzo en ré majeur pour quatuor à cordes, marqué Allegro. À écouter pour se détendre ou à étudier.",
    "source": "c1f0ce24db71"
   },
+  "classical-mayer-quartet-d-major-4": {
+   "name": "Quatuor à cordes en ré majeur, IV. Finale : Allegro",
+   "description": "Les deux violons, l’alto et le violoncelle concluent ce quatuor par un mouvement rapide, lumineux et foisonnant. Pour le travail en musique de chambre ou un fond musical animé.",
+   "source": "089fdd205164"
+  },
   "classical-mayer-quartet-d-minor-3": {
    "name": "Quatuor à cordes en ré mineur, III Presto",
    "description": "Un long Presto pour deux violons, alto et violoncelle, mouvement rapide d’un quatuor en ré mineur. À écouter en musique de chambre et à travailler en quatuor.",
@@ -7750,6 +8200,11 @@
    "name": "Quatuor à cordes en mi mineur, III Scherzo : Allegro vivace",
    "description": "Un scherzo rapide forme le troisième mouvement de ce quatuor pour deux violons, alto et violoncelle. Pour l’écoute et l’étude de la musique de chambre.",
    "source": "0d0b6b94ac8c"
+  },
+  "classical-mayer-quartet-f-major-1": {
+   "name": "Quatuor à cordes en fa majeur, I. Allegro moderato",
+   "description": "Les deux violons, l’alto et le violoncelle ouvrent ce quatuor dans un tempo allant, sans précipitation. Pour travailler la musique de chambre ou accompagner un moment calme.",
+   "source": "968056b77576"
   },
   "classical-mayer-quartet-f-major-3": {
    "name": "Quatuor à cordes en fa majeur, IV Finale : Allegretto",
@@ -7806,6 +8261,11 @@
    "description": "",
    "source": "58f11d7aa837"
   },
+  "classical-mendelssohn-heilig-double-choir": {
+   "name": "Heilig, pour double chœur",
+   "description": "",
+   "source": "1379726adfb0"
+  },
   "classical-mendelssohn-herbstlied-op48-6": {
    "name": "Herbstlied, op. 48 n° 6",
    "description": "Chant d’automne pour chœur mixte à quatre voix (soprano, alto, ténor et basse), aux harmonies romantiques et chaleureuses. Pour un programme méditatif, saisonnier ou choral.",
@@ -7816,10 +8276,40 @@
    "description": "Cette version pour piano seul reprend l’Allegro vivace qui ouvre la Symphonie italienne de Mendelssohn. Son balancement rapide à 6/8 et sa sonorité lumineuse en la majeur peuvent porter une longue séquence de vidéo ou de jeu.",
    "source": "1363142de36a"
   },
+  "classical-mendelssohn-kyrie-double-choir": {
+   "name": "Kyrie eleison, pour double chœur",
+   "description": "",
+   "source": "172653fc41f8"
+  },
   "classical-mendelssohn-liebe-und-wein-op50-5": {
    "name": "Liebe und Wein, op. 50 n° 5",
    "description": "",
    "source": "9e9c10f6e89e"
+  },
+  "classical-mendelssohn-op41-2-entflieh-mit-mir": {
+   "name": "Entflieh mit mir — 6 lieder à chanter en plein air, op. 41 n° 2",
+   "description": "",
+   "source": "d9cafe54636d"
+  },
+  "classical-mendelssohn-op41-3-es-fiel-ein-reif": {
+   "name": "Es fiel ein Reif — Lieder à chanter en plein air, op. 41 n° 3",
+   "description": "",
+   "source": "989063038a12"
+  },
+  "classical-mendelssohn-op41-4-auf-ihrem-grab": {
+   "name": "Auf ihrem Grab — 6 lieder à chanter en plein air, op. 41 n° 4",
+   "description": "",
+   "source": "c76a76a74a64"
+  },
+  "classical-mendelssohn-op59-4-die-nachtigall": {
+   "name": "Die Nachtigall — 6 lieder à chanter en plein air, op. 59 n° 4",
+   "description": "",
+   "source": "26f68bd41085"
+  },
+  "classical-mendelssohn-op79-6-am-karfreitage": {
+   "name": "Am Karfreitage — 6 Sprüche, op. 79 n° 6",
+   "description": "",
+   "source": "513f0a40b08e"
   },
   "classical-mendelssohn-op86-2-morgenlied": {
    "name": "Morgenlied, MWV K 123 — 6 Gesänge, op. 86, n° 2",
@@ -7846,10 +8336,30 @@
    "description": "Une canzonetta gracieuse et chantante pour deux violons, alto et violoncelle, sur un léger Allegretto.",
    "source": "06add9c86ab8"
   },
+  "classical-mendelssohn-quartet-op12-3": {
+   "name": "Quatuor à cordes n° 1 en mi bémol majeur, op. 12, III. Andante espressivo",
+   "description": "Un court mouvement lent et expressif pour deux violons, alto et violoncelle. Pour travailler la musique de chambre ou écouter au calme.",
+   "source": "0593aa1f00b5"
+  },
+  "classical-mendelssohn-quartet-op12-4": {
+   "name": "Quatuor à cordes n° 1 en mi bémol majeur, op. 12, IV. Molto allegro e vivace",
+   "description": "Un élan irrésistible porte les deux violons, l’alto et le violoncelle dans ce finale rapide et lumineux. Pour le travail en musique de chambre ou un fond musical énergique.",
+   "source": "2c68347b4d62"
+  },
+  "classical-mendelssohn-quartet-op13-4": {
+   "name": "Quatuor à cordes n° 2 en la mineur, op. 13, IV. Presto",
+   "description": "Deux violons, alto et violoncelle s’élancent dans un finale rapide et tumultueux. Pour le travail en musique de chambre ou une écoute intense.",
+   "source": "006c87b9a3f6"
+  },
   "classical-mendelssohn-quartet-op44-1-2": {
    "name": "Quatuor à cordes n° 3, op. 44 n° 1, II Menuetto : Un poco allegretto",
    "description": "Un gracieux menuet de tempo modérément vif pour deux violons, alto et violoncelle. Sa légèreté et sa fluidité conviennent au travail en quatuor ou à un fond sonore agréable.",
    "source": "79b61e8d8bcd"
+  },
+  "classical-mendelssohn-quartet-op44-1-3": {
+   "name": "Quatuor à cordes n° 3, op. 44 n° 1, III. Andante espressivo ma con moto",
+   "description": "Une mélodie fluide et expressive parcourt ce mouvement lent pour deux violons, alto et violoncelle. Pour travailler la musique de chambre ou écouter au calme.",
+   "source": "3a9c473506ce"
   },
   "classical-mendelssohn-quartet-op44-1-i": {
    "name": "Quatuor à cordes n° 3, op. 44 n° 1, I Molto allegro vivace",
@@ -7901,6 +8411,16 @@
    "description": "Romance sans paroles pour piano. La mélodie chante sur un accompagnement fluide. Douce et chaleureuse, elle accompagne l’étude détendue ou l’écoute au calme.",
    "source": "f806a992662c"
   },
+  "classical-mendelssohn-sprueche-op79-1-weihnachten": {
+   "name": "Weihnachten — 6 Sprüche, op. 79 n° 1",
+   "description": "",
+   "source": "cabcb23fee55"
+  },
+  "classical-mendelssohn-sprueche-op79-5-im-advent": {
+   "name": "Im Advent — 6 Sprüche, op. 79 n° 5",
+   "description": "",
+   "source": "38778e507fe4"
+  },
   "classical-mendelssohn-venetian-gondola": {
    "name": "Chant de gondolier vénitien — Romances sans paroles, op. 19b n° 6",
    "description": "Ce chant de gondolier vénitien, romance sans paroles pour piano seul, se balance doucement à 6/8. Son rythme méditatif en sol mineur convient à un passage calme dans une vidéo ou à une séance d’étude.",
@@ -7910,6 +8430,11 @@
    "name": "Marche nuptiale — Le Songe d’une nuit d’été, op. 61",
    "description": "Dans cette version pour piano de la marche nuptiale orchestrale, la sonorité lumineuse du do majeur et le pas régulier accompagnent un cortège de mariage ou la fin d’une cérémonie.",
    "source": "4dff76592a5d"
+  },
+  "classical-mendelssohn-zum-abendsegen": {
+   "name": "Zum Abendsegen",
+   "description": "",
+   "source": "9be070929f5f"
   },
   "classical-mills-georgia-camp-meeting": {
    "name": "At a Georgia Camp Meeting — Cake-walk",
@@ -7931,6 +8456,11 @@
    "description": "Madrigal de deuil à cinq voix pour chœur a cappella. Ses harmonies angoissées montent et redescendent. Pour les atmosphères solennelles et méditatives.",
    "source": "25860caf2a2f"
   },
+  "classical-monteverdi-perche-se-modiavi": {
+   "name": "Perché se m’odiavi",
+   "description": "",
+   "source": "8f50f5d857f9"
+  },
   "classical-mounsey-o-the-merry-merry-spring-songs-of-remembrance-5": {
    "name": "O the merry, merry Spring ! — Chants du souvenir, n° 5",
    "description": "Mélodie anglaise pour voix et piano, sur un poème de Charles Mackay consacré au printemps. À travailler en cours de chant ou à écouter comme une mélodie de salon.",
@@ -7950,6 +8480,11 @@
    "name": "Song of the Summer Winds — Chants du souvenir, n° 6",
    "description": "Mélodie pour voix et piano tirée d’un recueil, sur un poème anglais de George Darley. Pour le récital et le travail vocal.",
    "source": "59009d78bc62"
+  },
+  "classical-mozart-abendempfindung-k523": {
+   "name": "Abendempfindung, K. 523",
+   "description": "Dans ce lied du soir pour voix et piano, la mélodie épouse librement le texte, entre calme et questionnement. Pour un récital ou une écoute tranquille.",
+   "source": "a285b39b286a"
   },
   "classical-mozart-alla-turca-variations": {
    "name": "Sonate pour piano n° 11, K. 331, I Andante grazioso et variations",
@@ -8466,6 +9001,16 @@
    "description": "La première des dix mélodies est une courte sérénade française pour voix seule et piano, bercée par un accompagnement léger. Pour l’étude du chant ou un fond sonore tout en douceur.",
    "source": "fe0d4260a0a4"
   },
+  "classical-munktell-10-songs-2-dans-le-lointain-des-bois": {
+   "name": "Dans le lointain des bois — 10 mélodies, n° 2",
+   "description": "Cette mélodie française pour voix et piano appartient à un recueil de dix pièces ; la partition en conserve les paroles. Pour l’étude du chant ou un moment de douceur.",
+   "source": "ba513f5d45e3"
+  },
+  "classical-munktell-10-songs-6-fascination": {
+   "name": "Fascination — 10 mélodies, n° 6",
+   "description": "Tirée d’un recueil de dix mélodies, cette pièce française pour voix et piano met en musique un poème d’Emma Sparre, dont la partition conserve le texte. Pour travailler le chant ou écouter au calme.",
+   "source": "de5de34702d4"
+  },
   "classical-munktell-10-songs-8-exil-d-amour": {
    "name": "Exil d’Amour — 10 Mélodies, n° 8",
    "description": "Mélodie française pour voix et piano tirée d’un recueil de dix chants. Pour travailler le chant ou écouter au calme.",
@@ -8475,6 +9020,11 @@
    "name": "Ce qu’entendent les nuits, 10 mélodies n° 3",
    "description": "Mélodie pour voix et piano, en français, tirée d’un recueil de dix chansons. Pour le récital et le travail vocal.",
    "source": "4a1bbbffceca"
+  },
+  "classical-munktell-fjerran-pa-enslig-stig": {
+   "name": "Fjerran på enslig stig",
+   "description": "La partition de cette mélodie suédoise pour voix et piano conserve les paroles. Sa ligne paisible et chantante se prête à l’étude du chant ou à un fond musical discret.",
+   "source": "e0d755cfd4da"
   },
   "classical-munktell-osterns-natt": {
    "name": "Österns natt",
@@ -8560,6 +9110,11 @@
    "name": "Cancan — Orphée aux enfers, Galop infernal",
    "description": "Dans cette version pour piano du galop orchestral, une introduction mène à un cancan vif qui se termine en octaves. Son élan lumineux à deux temps convient aux jeux vidéo et aux animations.",
    "source": "64eaac835fb4"
+  },
+  "classical-offenbach-chanson-de-fortunio": {
+   "name": "Chanson de Fortunio",
+   "description": "Sur le balancement tendre de cette romance pour voix et piano, un amoureux timide garde le secret de son amour. Pour un récital ou un fond musical tout en douceur.",
+   "source": "422432583e3a"
   },
   "classical-okano-haru-ogawa": {
    "name": "Haru no Ogawa (Le Ruisseau du printemps)",
@@ -9026,6 +9581,11 @@
    "description": "",
    "source": "2fbe5eb4ad65"
   },
+  "classical-r-strauss-cacilie-op27-2": {
+   "name": "Cäcilie, op. 27 n° 2",
+   "description": "Dans cette ardente chanson d’amour pour voix et piano, la ligne vocale s’envole au-dessus des vagues du piano. Pour un récital ou un moment de passion.",
+   "source": "345ba143bca3"
+  },
   "classical-rachmaninoff-moment-musical-3": {
    "name": "Moment musical n° 3 en si mineur, op. 16",
    "description": "Pièce funèbre pour piano en si mineur. De lourds accords soutiennent une mélodie plaintive. Pour les scènes graves, dramatiques ou élégiaques.",
@@ -9076,6 +9636,16 @@
    "description": "",
    "source": "740c7384d894"
   },
+  "classical-ravel-chants-populaires-2-chanson-francaise": {
+   "name": "Chanson française — Chants populaires, n° 2",
+   "description": "Un air populaire arrangé pour voix et piano sur le rythme souple et léger d’une danse rustique. Pour un récital, une soirée française ou une scène pastorale.",
+   "source": "d58b44522d31"
+  },
+  "classical-ravel-melodies-grecques-1-chanson-de-la-mariee": {
+   "name": "Chanson de la mariée — Cinq mélodies populaires grecques, n° 1",
+   "description": "Dans cet air de tradition populaire arrangé pour voix et piano, on appelle la mariée à se réveiller sur un accompagnement dansant. Sa gaieté convient aux récitals, aux mariages et aux scènes de fête.",
+   "source": "857e40391f16"
+  },
   "classical-ravel-pavane": {
    "name": "Pavane pour une infante défunte",
    "description": "Écrite pour piano seul, cette pavane en sol majeur avance d’un pas de danse sans hâte. Son caractère calme et lumineux convient à l’étude au calme ou aux dernières minutes d’une vidéo.",
@@ -9090,6 +9660,16 @@
    "name": "Bethléem, toi la moindre (ST. LOUIS)",
    "description": "Le chœur chante seul ce doux cantique de Noël en fa majeur. Sa pulsation lente et régulière accompagne paisiblement un événement ou un diaporama pour enfants.",
    "source": "c9f5070f67bd"
+  },
+  "classical-reger-maria-wiegenlied-op76-52": {
+   "name": "Mariä Wiegenlied — Berceuse de Marie, op. 76 n° 52",
+   "description": "Une tendre berceuse pour voix et piano au balancement léger. Pour la période de Noël, pour bercer un enfant ou pour une écoute paisible.",
+   "source": "c9db5ad7a260"
+  },
+  "classical-reger-quartet-op109-3": {
+   "name": "Quatuor à cordes n° 4 en mi bémol majeur, op. 109, III. Larghetto",
+   "description": "Un mouvement lent et très expressif pour deux violons, alto et violoncelle. La richesse de sa sonorité et le ton interrogatif de ses phrases invitent au travail en musique de chambre ou à une écoute méditative.",
+   "source": "869c623c51d9"
   },
   "classical-reichardt-12-gesange-1-fruhlingslied": {
    "name": "Frühlingslied — 12 Deutsche und Italiänische Romantische Gesänge, n° 1",
@@ -9305,6 +9885,11 @@
    "name": "Ouverture du Barbier de Séville",
    "description": "Les flûtes, les clarinettes, les cuivres et les cordes prêtent leurs couleurs à cette ouverture orchestrale lumineuse en mi majeur. Son allure rapide convient au début d’un jeu vidéo ou d’une animation pour enfants.",
    "source": "9461227a5ab5"
+  },
+  "classical-rossini-cantemus-domino": {
+   "name": "Cantemus Domino",
+   "description": "",
+   "source": "9d5bfe7eb523"
   },
   "classical-rossini-canzonetta-spagnuola": {
    "name": "Canzonetta spagnuola — Petite chanson espagnole, En medio a mis colores",
@@ -9706,6 +10291,16 @@
    "description": "Dans ce lied en ré majeur, la clarinette reprend la ligne vocale avec l’accompagnement du piano. Sa ligne souple et lumineuse offre un fond sonore tout en douceur pour un diaporama.",
    "source": "4a9b26944662"
   },
+  "classical-schubert-an-die-sonne-d439": {
+   "name": "An die Sonne, D. 439",
+   "description": "Un hymne solennel au soleil pour quatre voix mixtes et piano, aux phrases amples et aux harmonies chaleureuses. Pour un concert choral ou un moment de sérénité et d’élan.",
+   "source": "3fb931f04862"
+  },
+  "classical-schubert-auf-dem-wasser-zu-singen-d774": {
+   "name": "Auf dem Wasser zu singen — À chanter sur l’eau, D. 774",
+   "description": "Dans ce lied pour voix et piano, les figures du piano miroitent comme la lumière sur l’eau et le chant se déroule avec une douce nostalgie. Pour un récital ou une écoute paisible.",
+   "source": "88ce9f8db263"
+  },
   "classical-schubert-aufloesung-d807": {
    "name": "Auflösung, D. 807",
    "description": "La voix et le piano parcourent des climats et des textures très variés dans ce lied sur un poème allemand de Johann Mayrhofer. Pour le travail du chant et l’écoute attentive.",
@@ -9740,6 +10335,11 @@
    "name": "Der Atlas — Le Chant du cygne, D. 957, n° 8",
    "description": "Un lied grave pour voix soliste et piano sur un poème allemand de Heinrich Heine. Pour le récital et le travail vocal.",
    "source": "6f5e7b951a88"
+  },
+  "classical-schubert-der-tanz-d826": {
+   "name": "Der Tanz, D. 826",
+   "description": "",
+   "source": "d14fe515c7b6"
   },
   "classical-schubert-der-zwerg-d771": {
    "name": "Der Zwerg, D. 771",
@@ -9831,6 +10431,11 @@
    "description": "La voix soliste et le piano passent du rire aux larmes dans ce lied fluide sur un poème allemand de Friedrich Rückert. Pour un récital lyrique.",
    "source": "eb1d82279388"
   },
+  "classical-schubert-lebenslust-d609": {
+   "name": "Lebenslust, D. 609",
+   "description": "",
+   "source": "876316798980"
+  },
   "classical-schubert-liebesrausch-d179": {
    "name": "Liebesrausch, D. 179",
    "description": "Bref lied allemand pour voix et piano sur un poème de Theodor Körner. Pour le récital ou le travail vocal.",
@@ -9845,6 +10450,11 @@
    "name": "Le Tilleul — Le Voyage d’hiver, D. 911, V",
    "description": "Dans le cinquième lied du Voyage d’hiver, le chœur et le piano avancent d’un pas souple à trois temps. Leur doux balancement et la sonorité lumineuse du mi majeur offrent un fond sonore paisible pour un diaporama ou pour l’étude.",
    "source": "f3a4dd28c768"
+  },
+  "classical-schubert-majestatsche-sonnenrosse-ttb": {
+   "name": "Majestät’sche Sonnenrosse",
+   "description": "",
+   "source": "4441e6fa6fd6"
   },
   "classical-schubert-meeres-stille-op3-2": {
    "name": "Meeres Stille, op. 3 n° 2",
@@ -9875,6 +10485,21 @@
    "name": "Normans Gesang, D. 846",
    "description": "Long lied allemand pour voix seule et piano sur un texte narratif. Pour le travail du chant ou un fond sonore vigoureux.",
    "source": "b991a06eff61"
+  },
+  "classical-schubert-op17-2-liebe-d983a": {
+   "name": "Liebe — 4 chants, op. 17 n° 2, D. 983A",
+   "description": "Une brève et tendre pièce polyphonique pour quatre voix d’hommes sans accompagnement. Pour le travail choral ou un doux intermède vocal.",
+   "source": "d22175d9c588"
+  },
+  "classical-schubert-op17-3-zum-rundetanz-d983b": {
+   "name": "Zum Rundetanz — 4 chants, op. 17 n° 3, D. 983B",
+   "description": "",
+   "source": "2586ef54efa1"
+  },
+  "classical-schubert-op17-4-die-nacht-d983c": {
+   "name": "Die Nacht — 4 chants, op. 17 n° 4, D. 983C",
+   "description": "Ce chant nocturne pour quatre voix d’hommes sans accompagnement se déroule à mi-voix, dans le recueillement. Pour le travail choral ou une soirée paisible.",
+   "source": "f8641cfa3074"
   },
   "classical-schubert-op96-1-die-sterne-d939": {
    "name": "Die Sterne, D. 939 — Vier Lieder, op. 96, n° 1",
@@ -9996,6 +10621,11 @@
    "description": "Prière mariale en latin pour quatre voix d’hommes sans accompagnement : deux ténors et deux basses. À travailler en chœur ou à écouter dans le recueillement.",
    "source": "3c5f79174810"
   },
+  "classical-schubert-schafers-klagelied-d121": {
+   "name": "Schäfers Klagelied — La Plainte du berger, D. 121",
+   "description": "La plainte d’un berger prend la forme d’un lied mélancolique pour voix et piano, aux phrases doucement balancées. Pour un récital ou une écoute méditative.",
+   "source": "a7d3562224f6"
+  },
   "classical-schubert-schoene-muellerin-12-pause": {
    "name": "Pause — La Belle Meunière, D. 795, n° 12",
    "description": "Le mouvement léger du piano porte un chant nostalgique et méditatif sur un poème allemand de Wilhelm Müller. Pour le travail du chant et l’écoute au calme.",
@@ -10011,6 +10641,11 @@
    "description": "Lied allemand pour voix et piano, sur un texte de Wilhelm Müller. À écouter en récital ou à travailler en cours de chant.",
    "source": "75d136e4573d"
   },
+  "classical-schubert-schone-mullerin-1-das-wandern": {
+   "name": "Das Wandern — La Belle Meunière, D. 795, n° 1",
+   "description": "Dans ce joyeux lied strophique pour voix et piano, le piano tourne comme une roue de moulin sous une mélodie qui marche à grands pas. Pour l’étude ou pour retrouver l’élan d’une promenade.",
+   "source": "a5985d9cc988"
+  },
   "classical-schubert-schone-mullerin-10": {
    "name": "Tränenregen — La Belle Meunière, D. 795, n° 10",
    "description": "Un accompagnement doux et berceur soutient ce tendre lied pour voix soliste et piano sur un poème allemand de Wilhelm Müller. Pour un récital à l’atmosphère paisible et nostalgique.",
@@ -10020,6 +10655,11 @@
    "name": "Mit dem grünen Lautenbande — La Belle Meunière, D. 795, n° 13",
    "description": "Dans ce cycle sur le voyage d’un meunier, le titre de ce lied pour voix et piano évoque le ruban vert d’un luth. Le texte allemand est de Wilhelm Müller. Pour le travail du chant et l’écoute en récital.",
    "source": "cf45891833e9"
+  },
+  "classical-schubert-schone-mullerin-14-der-jager": {
+   "name": "Der Jäger — La Belle Meunière, D. 795, n° 14",
+   "description": "Dans ce bref lied pour voix et piano, un rythme de galop et des appels de cor de chasse suggérés par le piano entretiennent l’agitation. Pour l’étude ou une ambiance vive et fébrile.",
+   "source": "e69ccee1bc61"
   },
   "classical-schubert-schone-mullerin-15-eifersucht-und-stolz": {
    "name": "Eifersucht und Stolz — La Belle Meunière, D. 795, n° 15",
@@ -10110,6 +10750,11 @@
    "name": "Frühlingssehnsucht — Le Chant du cygne, D. 957, n° 3",
    "description": "Un accompagnement impétueux anime ce lied allemand assez long pour voix seule et piano, entre inquiétude et impatience. Pour le travail du chant ou un fond sonore énergique.",
    "source": "341070ec7497"
+  },
+  "classical-schubert-schwanengesang-d957-6-in-der-ferne": {
+   "name": "In der Ferne — Le Chant du cygne, D. 957, n° 6",
+   "description": "La partition de ce lied allemand pour voix et piano, tiré d’un recueil tardif, conserve les paroles. Son caractère sombre et interrogatif se prête au récital ou à une écoute méditative.",
+   "source": "5834db1bf79e"
   },
   "classical-schubert-schwanengesang-d957-9": {
    "name": "Ihr Bild — Le Chant du cygne, D. 957, n° 9",
@@ -10386,10 +11031,20 @@
    "description": "Tiré d’un cycle, ce lied allemand pour voix et piano met en musique un poème d’Adelbert von Chamisso. Pour le récital ou le travail vocal.",
    "source": "1b765e9d606d"
   },
+  "classical-schumann-frauenliebe-op42-5-helft-mir-ihr-schwestern": {
+   "name": "Helft mir, ihr Schwestern — L’Amour et la Vie d’une femme, op. 42 n° 5",
+   "description": "Dans ce lied allemand pour voix et piano, extrait d’un cycle, une mariée chante sa joie le jour de ses noces ; la partition conserve les paroles. Pour un récital ou le travail du chant.",
+   "source": "587de4426159"
+  },
   "classical-schumann-happy-farmer": {
    "name": "Le Gai Laboureur — Album pour la jeunesse, op. 68, X",
    "description": "Cette courte pièce pour piano en fa majeur avance d’un pas joyeux à quatre temps. Elle convient à l’ouverture d’un jeu pour enfants ou d’une vidéo d’animation.",
    "source": "9ecba25793ff"
+  },
+  "classical-schumann-liederkreis-op24-3-ich-wandelte": {
+   "name": "Ich wandelte unter den Bäumen — Liederkreis, op. 24 n° 3",
+   "description": "Dans ce lied pour voix et piano, une promenade sous des arbres qui semblent murmurer prend des accents de douce nostalgie. Pour préparer un récital ou s’offrir un moment de rêverie.",
+   "source": "23bc97a6be69"
   },
   "classical-schumann-liederkreis-op39-1-in-der-fremde-i": {
    "name": "In der Fremde (I) — Liederkreis, op. 39, n° 1",
@@ -10410,6 +11065,11 @@
    "name": "Frühlingsnacht — Liederkreis, op. 39, n° 12",
    "description": "Ce lied pour voix et piano sur un poème allemand de Joseph von Eichendorff clôt un cycle. Pour le récital et le travail vocal.",
    "source": "94526546484a"
+  },
+  "classical-schumann-liederkreis-op39-3-waldesgesprach": {
+   "name": "Waldesgespräch — Liederkreis, op. 39 n° 3",
+   "description": "Ce lied allemand pour voix et piano, tiré d’un cycle, fait entendre un dialogue en forêt ; la partition en conserve les paroles. Pour un récital ou le travail du chant.",
+   "source": "0698132963cc"
   },
   "classical-schumann-liederkreis-op39-4-die-stille": {
    "name": "Die Stille — Liederkreis, op. 39, n° 4",
@@ -10541,6 +11201,21 @@
    "description": "Dernier de cinq chants, ce court lied allemand pour voix seule et piano donne au bouffon le mot de la fin. Pour le travail du chant ou une ambiance espiègle.",
    "source": "8e7434126ea4"
   },
+  "classical-schumann-op29-3-zigeunerleben": {
+   "name": "Zigeunerleben — 3 poèmes, op. 29 n° 3",
+   "description": "",
+   "source": "f4a709992571"
+  },
+  "classical-schumann-op55-2-zahnweh": {
+   "name": "Zahnweh — 5 lieder, op. 55 n° 2",
+   "description": "",
+   "source": "2f7aef61684e"
+  },
+  "classical-schumann-op67-3-heidenroslein": {
+   "name": "Heidenröslein — Romances et ballades, livre I, op. 67 n° 3",
+   "description": "",
+   "source": "fd55d4a3a560"
+  },
   "classical-schumann-op96-3-ihre-stimme": {
    "name": "Ihre Stimme — Lieder und Gesänge, vol. IV, op. 96, n° 3",
    "description": "Lied allemand pour voix et piano sur des vers d’August von Platen, tiré d’un recueil tardif. Pour travailler le chant ou écouter au calme.",
@@ -10550,6 +11225,11 @@
    "name": "Gesungen — Lieder und Gesänge, vol. IV, op. 96, n° 4",
    "description": "Lied allemand pour voix et piano, sur un texte de Wilhelm Schöpff. À écouter en récital ou à travailler en cours de chant.",
    "source": "9a0c3f374fd6"
+  },
+  "classical-schumann-op96-5-himmel-und-erde": {
+   "name": "Himmel und Erde — Lieder und Gesänge, vol. IV, op. 96 n° 5",
+   "description": "Ce court lied allemand pour voix et piano conserve ses paroles dans la partition. Pour travailler le chant ou écouter au calme.",
+   "source": "31d8fc2ee4e0"
   },
   "classical-schumann-paganini-concert-study-op10-3": {
    "name": "Étude de concert d’après Paganini, op. 10 n° 3",
@@ -10626,6 +11306,11 @@
    "description": "Un balancement à 6/8 entretient le mouvement dans cette courte pièce pour piano en la mineur. Son caractère méditatif convient à une scène plus paisible dans un jeu ou une animation pour enfants.",
    "source": "815de7fc5225"
   },
+  "classical-schutz-habe-deine-lust-swv311": {
+   "name": "Trouve ta joie dans le Seigneur — Habe deine Lust an dem Herren, SWV 311",
+   "description": "",
+   "source": "7d53afbf0ad1"
+  },
   "classical-scott-frog-legs": {
    "name": "Frog Legs Rag",
    "description": "Dans ce ragtime classique et lumineux de James Scott, les thèmes syncopés bondissent d’un bout à l’autre du clavier. Il convient à une scène enjouée, rétro ou de cinéma muet.",
@@ -10675,6 +11360,11 @@
    "name": "Danse des comédiens — La Fiancée vendue",
    "description": "Le dizi et la flûte se joignent aux cuivres, aux cordes et à la batterie dans cette danse orchestrale lumineuse de La Fiancée vendue. Son rythme vif à deux temps convient à une animation comique ou à une scène de jeu vidéo animée.",
    "source": "4c959a36ce56"
+  },
+  "classical-smetana-quartet-1-1": {
+   "name": "De ma vie — Quatuor à cordes n° 1 en mi mineur, I. Allegro vivo appassionato",
+   "description": "Deux violons, alto et violoncelle ouvrent ce quatuor par un mouvement rapide et passionné. Son élan impétueux et pressant convient au travail en musique de chambre ou à une écoute intense.",
+   "source": "f99f4b96a42f"
   },
   "classical-smetana-quartet-1-3": {
    "name": "De ma vie — Quatuor à cordes n° 1 en mi mineur, III Largo sostenuto",
@@ -10736,10 +11426,20 @@
    "description": "Ce chant de Noël anglais en mode mineur, harmonisé à quatre voix par Stainer, est à la fois assuré et légèrement mélancolique. Il accompagne les scènes de Noël, les marchés d’hiver et les vœux de fin d’année.",
    "source": "aa6be3a621da"
   },
+  "classical-stainer-god-so-loved-the-world": {
+   "name": "Dieu a tant aimé le monde — La Crucifixion",
+   "description": "Les phrases de ce chœur mixte à quatre voix sans accompagnement s’élèvent avec une douce ferveur. Pour les offices du temps de la Passion, les concerts de musique chorale ou les moments de recueillement.",
+   "source": "e365545e613f"
+  },
   "classical-stainer-three-ships": {
    "name": "I Saw Three Ships — Chant de Noël",
    "description": "Un chœur à quatre voix chante le premier couplet en anglais de ce chant de Noël au rythme dansant de 6/8, d’abord en sol majeur puis dans une harmonisation à trois voix en fa majeur. Lumineux et festif, il convient aux vidéos de fêtes, aux diapositives de vœux et aux fêtes de fin d’année.",
    "source": "5400ee45c454"
+  },
+  "classical-stanford-beati-quorum-via-op38-3": {
+   "name": "Beati quorum via, op. 38 n° 3",
+   "description": "",
+   "source": "9b3be7b82f2a"
   },
   "classical-stanford-bridges-op43-3": {
    "name": "Dis, oh dis ! dit la musique — 3 mélodies sur des poèmes de Robert Bridges, op. 43 n° 3",
@@ -10806,6 +11506,16 @@
    "description": "Un long mouvement rapide ouvre ce quatuor pour deux violons, alto et violoncelle. Énergique et développé, il convient à l’étude de la musique de chambre ou à un fond sonore animé.",
    "source": "4a8fbe998e61"
   },
+  "classical-stanford-quartet-op44-2": {
+   "name": "Quatuor à cordes n° 1 en sol majeur, op. 44, II. Poco allegro e grazioso",
+   "description": "Dans ce mouvement central, deux violons, alto et violoncelle jouent avec grâce et légèreté. Pour le travail en musique de chambre ou un fond musical agréable.",
+   "source": "d8d935749098"
+  },
+  "classical-stanford-quartet-op44-3": {
+   "name": "Quatuor à cordes n° 1 en sol majeur, op. 44, III. Largo con molto espressione",
+   "description": "Deux violons, alto et violoncelle prennent le temps de déployer ce mouvement lent d’une grande intensité expressive. Pour travailler la musique de chambre ou s’absorber dans l’écoute.",
+   "source": "2b6057c58024"
+  },
   "classical-stanford-quartet-op44-4": {
    "name": "Quatuor à cordes n° 1 en sol majeur, op. 44, IV Allegro molto",
    "description": "Un long et rapide Allegro molto conclut ce quatuor pour deux violons, alto et violoncelle. À travailler en musique de chambre ou à écouter pour son énergie.",
@@ -10846,6 +11556,11 @@
    "description": "Premier mouvement d’un quatuor pour deux violons, alto et violoncelle. Pour l’écoute et l’étude de la musique de chambre.",
    "source": "48fe72cd8ee1"
   },
+  "classical-stenhammar-quartet-1-op2-2": {
+   "name": "Quatuor à cordes n° 1 en do majeur, op. 2, II. Mesto",
+   "description": "Un mouvement lent d’une tristesse toute simple pour deux violons, alto et violoncelle. Son intimité et sa sincérité conviennent au travail en musique de chambre ou à une écoute paisible.",
+   "source": "b0edd482dc46"
+  },
   "classical-stenhammar-quartet-1-op2-3": {
    "name": "Quatuor à cordes n° 1 en do majeur, op. 2, III Molto tranquillo e commodo",
    "description": "Un mouvement paisible pour quatuor à cordes, marqué Molto tranquillo e commodo. À écouter au calme ou à étudier.",
@@ -10855,6 +11570,11 @@
    "name": "Quatuor à cordes n° 4 en la mineur, op. 25, I Allegro ma non troppo",
    "description": "Un Allegro ma non troppo ouvre ce quatuor à cordes en la mineur. Pour une écoute de concert ou pour l’étude.",
    "source": "0e7d4f0b0d6f"
+  },
+  "classical-stenhammar-quartet-4-op25-3": {
+   "name": "Quatuor à cordes n° 4 en la mineur, op. 25, III. Scherzo : Allegro",
+   "description": "Ce scherzo pour deux violons, alto et violoncelle avance à vive allure, porté par une pulsation entraînante. Pour le travail en musique de chambre ou un fond musical animé.",
+   "source": "81c6ee3ea3e4"
   },
   "classical-strauss-radetzky": {
    "name": "Marche de Radetzky, op. 228",
@@ -10870,6 +11590,11 @@
    "name": "Non c’è più fede",
    "description": "",
    "source": "0ad3bfe86cb9"
+  },
+  "classical-strozzi-spesso-per-entro-al-petto": {
+   "name": "Spesso per entro al petto — Souvent, au fond de ma poitrine",
+   "description": "",
+   "source": "8f3892e9c445"
   },
   "classical-sullivan-brightly-gleams-our-banner": {
    "name": "Brightly Gleams Our Banner",
@@ -10890,6 +11615,11 @@
    "name": "Ring Forth, Ye Bells",
    "description": "",
    "source": "bb84f8c05aa9"
+  },
+  "classical-sullivan-the-lost-chord": {
+   "name": "The Lost Chord — L’Accord perdu",
+   "description": "Cette mélodie de salon de l’époque victorienne, pour voix et piano, passe d’un début à mi-voix à un point culminant ample et sonore. Pour un récital, une commémoration ou une scène nostalgique.",
+   "source": "a6465aa98e0f"
   },
   "classical-tarrega-lagrima": {
    "name": "Lágrima",
@@ -10930,6 +11660,11 @@
    "name": "Concerto pour piano n° 1, op. 23, I (début)",
    "description": "Deux pianos se partagent le début du premier mouvement du concerto. La fluidité du rythme à trois temps et la sonorité lumineuse du ré bémol majeur ouvrent un diaporama ou un événement sur une note accueillante.",
    "source": "dea3adfa0697"
+  },
+  "classical-tchaikovsky-quartet-1-op11-2": {
+   "name": "Andante cantabile — Quatuor à cordes n° 1 en ré majeur, op. 11, II",
+   "description": "Dans ce mouvement lent, deux violons, alto et violoncelle jouent en sourdine une tendre mélodie aux accents populaires. Son calme invite à l’écoute ou au travail en musique de chambre.",
+   "source": "5801adc1bdeb"
   },
   "classical-tchaikovsky-quartet-1-op11-3": {
    "name": "Quatuor à cordes n° 1 en ré majeur, op. 11, III Scherzo : Allegro non tanto e con fuoco",
@@ -11046,6 +11781,11 @@
    "description": "La deuxième pièce du recueil est une mélodie française pour voix seule et piano, à la ligne soutenue et au ton sincère. Pour le travail du chant ou une ambiance méditative.",
    "source": "8019e839ab31"
   },
+  "classical-viardot-havanaise-melodies-5-gentilles-hirondelles": {
+   "name": "Gentilles hirondelles — 6 mélodies et une havanaise, n° 5",
+   "description": "Cette mélodie française pour voix et piano est tirée d’un recueil de six mélodies et d’une havanaise ; la partition en conserve les paroles. Pour un récital ou le travail du chant.",
+   "source": "d7817c68f94e"
+  },
   "classical-viardot-lamento-vwv1139": {
    "name": "Lamento, VWV 1139",
    "description": "Dans cette mélodie française sur un poème de Théophile Gautier, la voix chante avec tristesse et lyrisme sur un piano fluide.",
@@ -11085,6 +11825,16 @@
    "name": "Madrid, VWV 1136 — 6 Mélodies, n° 5",
    "description": "Mélodie française pour voix et piano sur un poème d’Alfred de Musset. Pour le récital ou le travail vocal.",
    "source": "04b79bb4da56"
+  },
+  "classical-viardot-six-melodies-6-les-filles-de-cadix": {
+   "name": "Les Filles de Cadix — 6 mélodies, n° 6, VWV 1135",
+   "description": "Dans cette mélodie française pour voix et piano, vive et coquette, on retrouve le rythme d’une danse espagnole ; la partition conserve les paroles. Pour un récital ou une écoute pleine d’entrain.",
+   "source": "475067e0720f"
+  },
+  "classical-vieuxtemps-quartet-op44-2": {
+   "name": "Quatuor à cordes n° 1 en mi mineur, op. 44, II. Adagio molto espressivo",
+   "description": "Un mouvement lent et très expressif pour deux violons, alto et violoncelle. Pour le travail en musique de chambre ou une écoute méditative.",
+   "source": "94e88843d2c2"
   },
   "classical-viotti-quartet-e-minor-w2a2-2": {
    "name": "Quatuor à cordes en mi mineur, W 2a.2, II Andante sostenuto",
@@ -11131,6 +11881,11 @@
    "description": "Très courte élégie feutrée pour piano en la bémol. Ses lentes harmonies chromatiques expriment un désir profond. Pour les moments calmes, tristes ou intimes.",
    "source": "b8d9fe946690"
   },
+  "classical-wagner-mignonne-wwv57": {
+   "name": "Mignonne, WWV 57",
+   "description": "",
+   "source": "29948661426c"
+  },
   "classical-wagner-polka-g-wwv84": {
    "name": "Polka en sol majeur, WWV 84",
    "description": "Courte polka en sol majeur pour piano seul, au rythme de danse régulier. Sa vivacité légère et joyeuse en fait un fond sonore agréable.",
@@ -11145,6 +11900,11 @@
    "name": "Der Engel — Wesendonck-Lieder, WWV 91, n° 1",
    "description": "Un lied calme et tendre pour voix soliste et piano sur des paroles allemandes de Mathilde Wesendonck. À écouter ou à travailler en vue d’un récital.",
    "source": "b3b4ac453982"
+  },
+  "classical-wagner-wesendonck-2-stehe-still": {
+   "name": "Stehe still ! — Wesendonck-Lieder, WWV 91, n° 2",
+   "description": "Ce lied allemand pour voix et piano est tiré d’un recueil de cinq mélodies ; la partition en conserve les paroles. D’abord pressant, puis tout en retenue, il convient au récital ou à une écoute intense.",
+   "source": "9fa5c50f9a63"
   },
   "classical-wagner-wesendonck-lieder-4": {
    "name": "Schmerzen — Wesendonck-Lieder, WWV 91, n° 4",
@@ -11245,6 +12005,11 @@
    "name": "Quand le seigle arrive au menton",
    "description": "Un poème anglais de George Peele sur le seigle inspire cette chanson vive, rythmée et mélodieuse pour voix et piano. À travailler en cours de chant ou à écouter pour le plaisir.",
    "source": "8e6fe44add40"
+  },
+  "classical-webbe-salve-regina-e-flat": {
+   "name": "Salve Regina en mi bémol",
+   "description": "Cette antienne mariale pour trois voix et orgue allie grâce et simplicité ; ses lignes se chantent aisément. Pour les offices, les petits chœurs et les moments de prière.",
+   "source": "640c562a9663"
   },
   "classical-weber-ich-sah-ein-roschen": {
    "name": "Ich sah ein Röschen am Wege stehn — J’ai vu une petite rose au bord du chemin",
@@ -11410,6 +12175,11 @@
    "name": "Morgenfreude — 6 Lieder, op. 4, n° 2",
    "description": "Sur un texte allemand de Theodor Körner, la voix et le piano saluent le matin dans un bref lied joyeux. À écouter ou à travailler en vue d’un récital.",
    "source": "7e92ed11bf32"
+  },
+  "classical-zumsteeg-op4-4-an-meine-zither": {
+   "name": "An meine Zither — 6 lieder, op. 4 n° 4",
+   "description": "Ce bref lied allemand pour voix et piano, tout en douceur, conserve ses paroles dans la partition. Pour l’étude du chant ou une écoute tranquille.",
+   "source": "ac13176aabd1"
   },
   "classical-zumsteeg-op4-6-lied-in-der-ferne": {
    "name": "Lied in der Ferne — 6 Lieder, op. 4, n° 6",

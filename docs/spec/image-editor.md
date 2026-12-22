@@ -170,6 +170,13 @@ down as the app does`; test depth, 2026-11-19).
   before it, past 200 %), the playing frame and the onion skin too; at or below 100 % the
   picture is smoothed as before. There is no option: it is display only, for every picture
   (Pixel art, below).
+  The canvas takes the window's size from its size observer's entry, never from a layout
+  read in the callback: WebKit reports the size before the editor's lazy stylesheet has
+  loaded, and a read then forces the layout it held back, which it reports as a
+  ResizeObserver loop error (as Home, shell.md; release suite, WebKit, 2026-12-21).
+  Acceptance: `the canvas takes its size from the size observer's entry`
+  (`packages/image-editor/tests/rail.test.ts`); E2E `image: opens with no console error`
+  (`e2e/web/ui-consistency.spec.ts`).
   **A small picture opens zoomed in** (owner decision, 2026-11-14, #17; usability review
   I-P8): when the picture would fit at twice its size or more, the fit (on open, Fit width
   & height and Ctrl/⌘+0) zooms in by the largest whole factor that fits, at most 800 %, so
@@ -548,7 +555,8 @@ composite only the area they touch`, `above the limits a drag shows only its fra
 before`, `Escape during a drag puts the picture back`, `Enter during a drag applies the
 pixels where they show`, `Copy during a drag takes the pixels where they show`, `Cut
 during a drag takes the pixels where they show`, `Ctrl+J during a drag takes the pixels
-where they show`, `a Move drag moves by whole pixels, live and at the release`; in a real
+where they show`, `Ctrl+J during a drag of a selection takes the selection's pixels where they
+show`, `a Move drag moves by whole pixels, live and at the release`; in a real
   browser `a Move drag shows the pixels at the pointer before the release`
   (`e2e/web/image-editor-move-live.spec.ts`).
   **Auto-select** (owner, 2026-11-23; Photoshop's and Photopea's Auto-Select Layer, always
@@ -3847,7 +3855,8 @@ one chunk on use; the worker side stays out`.
       press ends through the tool's own release, including rendering a Move drag and
       recording a stroke or selection. Undo inside an open polygonal lasso removes one
       corner immediately, even while Copy is pending. Other tool-local undo adjustments
-      also follow the tool. A press while a tool's release or lazy load is running is refused.
+      also follow the tool. A press while a tool's release or lazy load is running is refused;
+      while a tool's code loads the canvas says it is busy (`aria-busy`), as during a long action.
       Fills keep their requested layer or mask, colour, settings and region. A selection
       command includes a pending selection outline in its region. The command checks
       geometry, target existence, lock and editable source when it runs. The existing
@@ -5441,6 +5450,7 @@ Usability review, 2026-11-13 (`tests/open-notices.test.ts` and the files named):
 - `the Quality card of a Save As sits in the middle of the canvas`, `a layered image saved to a flat format says the layers are not in the file` (`tests/save-dialogs.test.ts`)
 - `the Move tool shows move inside its frame and resize cursors over its handles` (`tests/toolbar.test.ts`)
 - `the canvas takes the focus, so a linked tab gets the keys at once` (`tests/toolbar.test.ts`)
+- `while a tool's code loads the canvas is busy and refuses a press; once loaded the tool takes it` (`tests/toolbar.test.ts`)
 - `the notice is a live region that is there before its first message`, `content-aware fill shows its share done`, `Cancel stops a content-aware fill and leaves the layer and history unchanged`, `Escape stops a content-aware fill and records no step`, `Enter while a content-aware fill runs starts no second fill` (`tests/long-actions.test.ts`), `a cancelled spot heal records no step and leaves the layer` (`tests/retouch-tools.test.ts`)
 - `inpaint reports the share done after each pass, up to 1` (`tests/core.test.ts`), `cancelling a fill terminates its worker` (`tests/patch-cancel.test.ts`)
 - `remove background says so before its dialog and after Apply` (`tests/long-actions.test.ts`)

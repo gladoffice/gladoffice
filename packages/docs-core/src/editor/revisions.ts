@@ -21,6 +21,7 @@ import {
   ReplaceAroundStep,
   ReplaceStep,
 } from '@tiptap/pm/transform'
+import { renumberAfterLoss } from '../ai/note-ops'
 import { t } from '../i18n/locale'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import {
@@ -145,14 +146,14 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
     }
   })
 
-  // Second pass: collect run-level text revisions (ins/del marks)
+  // Second pass: collect run-level revisions (ins/del marks), of text and of atoms in it
   doc.descendants((node, pos) => {
-    if (!node.isText) return
+    if (!node.isInline) return
     const ins = node.marks.find((m) => m.type.name === 'ins')
     const del = node.marks.find((m) => m.type.name === 'del')
     if (!ins && !del) {
       const rpr = node.marks.find((m) => m.type.name === 'rprChange')
-      if (!rpr) return
+      if (!rpr || !node.isText) return
       const author = String(rpr.attrs.author ?? '')
       const prev = out[out.length - 1]
       if (prev && prev.to === pos && prev.kind === 'rPrChange' && prev.author === author) {
@@ -298,9 +299,6 @@ export function applyRevisions(
           // the reject branch already rebuilt docTextStyle above; strip the record here only on accept or when nothing was rebuilt
           const cur = mode === 'reject' ? null : ts
           if (cur) tr.addMark(from, to, cur.type.create({ ...cur.attrs, rawRPr: raw }))
-          else if (mode === 'reject') {
-            // reject: drop the old format's rawRPr too (modeled fields restored, unmodeled attrs abandoned)
-          }
         }
       })
       tr.removeMark(r.from, r.to, state.schema.marks.rprChange)
@@ -429,6 +427,7 @@ export function applyRevisions(
     if (node?.attrs.paraMarkIns)
       tr.setNodeMarkup(at, undefined, { ...node.attrs, paraMarkIns: null })
   }
+  renumberAfterLoss(tr)
   if (tr.docChanged) editor.view.dispatch(tr)
 }
 

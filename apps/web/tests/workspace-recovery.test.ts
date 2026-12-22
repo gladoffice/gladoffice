@@ -546,12 +546,11 @@ it('saving a tab restored from a recovery copy removes that copy', async () => {
 })
 
 it("a restored tab whose recovery copy is in another format saves in its own file's format", async () => {
-  // Sheets keeps a CSV's recovery copy as a workbook, so nothing the CSV cannot hold is lost
   await storage.write([
     {
       store: 'files',
       key: 'report',
-      value: { id: 'report', file: officeFile('report', 'Data.csv', 'a,b'), accessedAt: 1 },
+      value: { id: 'report', file: officeFile('report', 'Data.xls', 'a,b'), accessedAt: 1 },
     },
   ])
   await platform.autosave.put(officeFile('report', 'Data.xlsx', 'workbook'))
@@ -563,19 +562,19 @@ it("a restored tab whose recovery copy is in another format saves in its own fil
       // the editor opened the workbook: its own format is the one it is told
       save: async (options) => {
         asked.push(options?.format)
-        return options?.format === 'csv'
-          ? officeFile('report', 'Data.csv', 'a,b,c')
+        return options?.format === 'xls'
+          ? officeFile('report', 'Data.xls', 'a,b,c')
           : officeFile('report', 'Data.xlsx', 'workbook, saved')
       },
       saveFormats: () => [
         { id: 'xlsx', extensions: ['xlsx'], mimeType: 'application/xlsx' },
-        { id: 'csv', extensions: ['csv'], mimeType: 'text/csv' },
+        { id: 'xls', extensions: ['xls'], mimeType: 'application/vnd.ms-excel' },
       ],
       dispose: vi.fn(),
     }),
   }))
   expect(await workspace.saveTab(tab)).toBe(true)
-  expect(asked).toEqual(['csv'])
+  expect(asked).toEqual(['xls'])
   expect(disk).toBe('a,b,c')
 })
 
@@ -652,16 +651,18 @@ it.each([
 )
 
 it.each([
-  ['sheets', 'People.xlsx', true],
-  ['code', 'People.json', false],
+  ['sheets', 'People.json', 'People.xlsx', true],
+  ['code', 'People.json', 'People.json', false],
+  ['sheets', 'People.csv', 'People.xlsx', true],
+  ['sheets', 'People.TSV', 'People.xlsx', true],
 ] as const)(
-  'a JSON file restored from a workbook copy is never saved over unasked (%s)',
-  async (kind, copy, asks) => {
+  'a text file restored from a workbook copy is never saved over unasked (%s, %s from %s)',
+  async (kind, own, copy, asks) => {
     await storage.write([
       {
         store: 'files',
         key: 'people',
-        value: { id: 'people', file: officeFile('people', 'People.json', '[]'), accessedAt: 1 },
+        value: { id: 'people', file: officeFile('people', own, '[]'), accessedAt: 1 },
       },
     ])
     await platform.autosave.put(officeFile('people', copy, 'edited'))

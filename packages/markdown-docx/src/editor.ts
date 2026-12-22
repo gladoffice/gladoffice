@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice. Moved from index.ts, so the Markdown parse worker
 // (markup-worker.ts) loads the editor without the Word exporter.
-import type { Editor as TiptapEditor, JSONContent } from '@tiptap/core'
+import type { Editor as TiptapEditor, JSONContent, MarkdownToken } from '@tiptap/core'
+import type { marked } from 'marked'
+import { writeAddresses } from './markdown-address'
+import {
+  decodeAttr,
+  decodeReferences,
+  escapeLineStarts,
+  writtenAddress,
+  writtenAlt,
+  writtenTitle,
+} from './markdown-escape'
 import {
   blockMathStart,
   containsMathSyntax,
@@ -10,6 +20,8 @@ import {
   strictInlineMathStart,
 } from './math-syntax'
 
+type MarkWriter = (type: string, mark?: { attrs?: JSONContent['attrs'] }, mode?: string) => string
+
 /**
  * Markdown ↔ HTML ↔ Word through a headless Tiptap editor: StarterKit, GFM tables and
  * task lists, inline images and `$…$` / `$$…$$` math, with @tiptap/markdown as the
@@ -17,7 +29,7 @@ import {
  * Markdown into JSON needs none, so it also runs in a worker.
  */
 async function modules() {
-  const [core, starter, table, list, image, math, markdown] = await Promise.all([
+  const [core, starter, table, list, image, math, markdown, { Lexer, Marked }] = await Promise.all([
     import('@tiptap/core'),
     import('@tiptap/starter-kit'),
     import('@tiptap/extension-table'),
@@ -25,13 +37,32 @@ async function modules() {
     import('@tiptap/extension-image'),
     import('@tiptap/extension-mathematics'),
     import('@tiptap/markdown'),
+    import('marked'),
   ])
   const extensions = [
     starter.StarterKit.configure({ link: { openOnClick: false }, underline: false }),
-    table.TableKit,
+    table.TableKit.configure({ table: false }),
+    table.Table.extend({
+      renderMarkdown: (node, helpers) =>
+        table.renderTableToMarkdown(withTableMath(node), {
+          ...helpers,
+          renderChildren: (nodes, separator) =>
+            escapePipes(helpers.renderChildren(nodes, separator)),
+        }),
+    }),
     list.TaskList,
     list.TaskItem.configure({ nested: true }),
-    image.Image.configure({ inline: true, allowBase64: true }),
+    image.Image.extend({
+      parseMarkdown: (token, helpers) =>
+        helpers.createNode('image', {
+          src: decodeAttr(token.href),
+          title: decodeAttr(token.title),
+          alt: decodeAttr(token.text),
+        }),
+      renderMarkdown: ({ attrs }) =>
+        `![${writtenAlt(attrs?.alt ?? '')}](${writtenAddress(attrs?.src ?? '')}` +
+        `${attrs?.title ? ` "${writtenTitle(attrs.title)}"` : ''})`,
+    }).configure({ inline: true, allowBase64: true }),
     math.BlockMath.extend({
       markdownTokenizer: {
         name: 'blockMath',
@@ -51,11 +82,52 @@ async function modules() {
     }),
     markdown.Markdown.extend({
       onBeforeCreate(event) {
+        // upstream reads the first content in here, before the manager is patched below
+        const { options } = this.editor
+        const { content, contentType } = options
+        options.contentType = undefined
         this.parent?.(event)
+        options.contentType = contentType
         // text is escaped inside the manager, before any node handler sees it
         const manager = this.editor.markdown as unknown as {
           escapeMarkdownSyntax(text: string): string
+          encodeTextForMarkdown(text: string, node: JSONContent, parent?: JSONContent): string
           renderNodesWithMarkBoundaries(nodes: JSONContent[], ...rest: unknown[]): string
+          parseInlineTokens(tokens: MarkdownToken[]): JSONContent[]
+          renderNodeToMarkdown(node: JSONContent, parent?: JSONContent, ...rest: unknown[]): string
+          getMarkOpening: MarkWriter
+          getMarkClosing: MarkWriter
+        }
+        // the manager decodes four references and only in 'text' tokens; as 'escape' ones,
+        // which it takes as they are, the text is decoded once
+        const parseInline = manager.parseInlineTokens.bind(manager)
+        manager.parseInlineTokens = (tokens) =>
+          parseInline(
+            tokens.map((token) =>
+              token.type === 'text'
+                ? { ...token, type: 'escape', text: decodeReferences(token.text ?? '') }
+                : token.type === 'link'
+                  ? { ...token, href: decodeAttr(token.href), title: decodeAttr(token.title) }
+                  : token,
+            ),
+          )
+        // a link is written in two halves, each from the mark
+        for (const half of ['getMarkOpening', 'getMarkClosing'] as const) {
+          const write = manager[half].bind(manager)
+          manager[half] = (type, mark, mode) => {
+            const { href, title } = mark?.attrs ?? {}
+            if (type !== 'link' || !href) return write(type, mark, mode)
+            const attrs = { href: writtenAddress(href), title: title && writtenTitle(title) }
+            return write(type, { ...mark, attrs }, mode)
+          }
+        }
+        const renderNode = manager.renderNodeToMarkdown.bind(manager)
+        manager.renderNodeToMarkdown = (node, parent, ...rest) => {
+          const written = renderNode(node, parent, ...rest)
+          // a table cell holds no blocks
+          return node.type === 'paragraph' && !/^table/.test(parent?.type ?? '')
+            ? escapeLineStarts(written)
+            : written
         }
         const escape = manager.escapeMarkdownSyntax.bind(manager)
         const render = manager.renderNodesWithMarkBoundaries.bind(manager)
@@ -65,7 +137,26 @@ async function modules() {
         let escapeAll = false
         const textOf = (node: JSONContent) =>
           node.type === 'text' ? escape(node.text ?? '') : node.type === 'hardBreak' ? '\n' : 'x'
+        // the nodes with more text right after them, not their closing marks or white space
+        const followed = new WeakSet<JSONContent>()
+        const encode = manager.encodeTextForMarkdown.bind(manager)
+        const reader = new Lexer().options.tokenizer!
+        manager.encodeTextForMarkdown = (text, node, parent) => {
+          const marks = node.marks ?? []
+          return parent?.type === 'codeBlock' || marks.some((m) => /^(?:code|link)$/.test(m.type))
+            ? encode(text, node, parent)
+            : writeAddresses(text, reader, (part) => encode(part, node, parent), {
+                marked: marks.length > 0,
+                followed: followed.has(node),
+              })
+        }
         manager.renderNodesWithMarkBoundaries = (nodes, ...rest) => {
+          nodes.forEach((node, i) => {
+            const after = nodes[i + 1]
+            if (!after || after.type === 'hardBreak' || /^\s/.test(after.text ?? '')) return
+            if (after.type !== 'text' || (after.marks?.length ?? 0) > (node.marks?.length ?? 0))
+              followed.add(node)
+          })
           const outer = escapeAll
           escapeAll = containsMathSyntax(nodes.map(textOf).join(''))
           try {
@@ -80,10 +171,34 @@ async function modules() {
             ? escaped.replace(/\$/g, () => '\\$')
             : escaped
         }
+        if (contentType === 'markdown' && typeof content === 'string') {
+          const read = this.editor.markdown!.parse(content)
+          if (read.content?.length) options.content = read
+        }
       },
-    }),
+      // its own marked: the shared one would keep the tokenizers of every editor made
+    }).configure({ marked: new Marked() as unknown as typeof marked }),
   ]
   return { Editor: core.Editor, extensions }
+}
+
+/** a cell's Markdown with each bare `|` escaped, in formulas and code too: any other ends the cell */
+const escapePipes = (markdown: string) =>
+  markdown.replace(/(\\*)\|/g, (pipe, slashes: string) =>
+    slashes.length % 2 ? pipe : `${slashes}\\|`,
+  )
+
+/** a table with the formulas' `\|` written `\Vert`: the row's reader takes `\|` for a plain `|` */
+function withTableMath(node: JSONContent): JSONContent {
+  if (node.type === 'inlineMath') {
+    const latex = String(node.attrs?.latex ?? '').replace(
+      /(\\*)\|(?=([A-Za-z])?)/g,
+      (pipe, slashes: string, letter?: string) =>
+        slashes.length % 2 ? `${slashes.slice(1)}\\Vert${letter ? ' ' : ''}` : pipe,
+    )
+    return { ...node, attrs: { ...node.attrs, latex } }
+  }
+  return node.content ? { ...node, content: node.content.map(withTableMath) } : node
 }
 
 function mathToken(type: string, match: { raw: string; latex: string } | undefined) {

@@ -2,14 +2,15 @@
 /**
  * Univer's own shortcuts (Ctrl+Z, Ctrl+Y, Ctrl+B …) fire only while the grid has focus.
  * After a press on the editor's chrome (a ribbon button or tab, the Quick Access Toolbar,
- * the status bar) focus stays on that control, so a chord pressed there is handed to the
- * grid: it acts on the sheet, as in Excel (docs/spec/editors.md, Sheets chrome). Text
- * fields (the font size box, the name box, the formula bar), menus and dialogs keep their
- * keys.
+ * the status bar) focus stays on that control, or in Safari nothing has focus, so a chord
+ * pressed there is handed to the grid: it acts on the sheet, as in Excel (docs/spec/editors.md,
+ * Sheets chrome). Text fields (the font size box, the name box, the formula bar), menus and
+ * dialogs keep their keys.
  */
 import { ICommandService } from '@univerjs/core'
 import { ILayoutService, IShortcutService } from '@univerjs/ui'
 import type { UniverRuntime } from './univer-state'
+import { isComposing } from '@gladoffice/ui/composing'
 
 const CHROME = '.excel-header, .status-bar'
 /** controls that own their keys, and everything Univer draws itself */
@@ -36,13 +37,15 @@ interface ChromeKeyEvent {
 
 /** a Ctrl/⌘ chord pressed on a chrome control that does not use it */
 export function isChromeShortcut(event: ChromeKeyEvent): boolean {
-  if (!(event.ctrlKey || event.metaKey) || event.defaultPrevented || event.isComposing)
+  if (!(event.ctrlKey || event.metaKey) || event.defaultPrevented || isComposing(event))
     return false
   // a modifier on its own is no chord yet
   if (['Control', 'Meta', 'Shift', 'Alt'].includes(event.key)) return false
   const target = event.target
   if (!target || typeof (target as Element).closest !== 'function') return false
   const element = target as Element
+  // Safari focuses no button on a click: after a press on the chrome nothing has focus
+  if (element === element.ownerDocument.body) return true
   return element.closest(CHROME) !== null && element.closest(KEEPS_KEYS) === null
 }
 
@@ -69,7 +72,11 @@ export function routeChromeShortcut(runtime: UniverRuntime | null, event: Keyboa
         } as unknown as KeyboardEvent)
       : undefined
   if (!candidate) {
-    if (previous instanceof HTMLElement && document.activeElement !== previous) previous.focus()
+    if (previous instanceof HTMLElement && document.activeElement !== previous) {
+      // the body takes no focus: blurring the grid gives it back
+      if (previous === document.body) (document.activeElement as HTMLElement | null)?.blur()
+      else previous.focus()
+    }
     return false
   }
   void injector.get(ICommandService).executeCommand(candidate.id, candidate.staticParameters)

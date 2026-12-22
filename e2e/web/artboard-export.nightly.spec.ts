@@ -238,9 +238,15 @@ test('PowerPoint receives PNG pictures with their filters drawn into the pixels'
   const media = Object.keys(files).filter((n) => /^ppt\/media\/[^/]+\.png$/.test(n))
   expect(media).toHaveLength(1)
   const [middle] = await pixels(page, Buffer.from(files[media[0]!]!), [[0.5, 0.5]])
-  // red through grayscale(100%): one grey, no longer red, and no filter left to apply
-  expect(gray(middle!)).toBe(true)
-  expect(middle![0]).toBeLessThan(200)
+  // a browser without canvas filters (WebKit 26: Safari, Playwright's WebKit) keeps the picture
+  // as it is (docs/spec/pptx-mapping.md, Export)
+  if (!(await page.evaluate(() => 'filter' in CanvasRenderingContext2D.prototype)))
+    expect(middle!.slice(0, 3)).toEqual([255, 0, 0])
+  else {
+    // red through grayscale(100%): one grey, no longer red, and no filter left to apply
+    expect(gray(middle!)).toBe(true)
+    expect(middle![0]).toBeLessThan(200)
+  }
   const slide = strFromU8(files['ppt/slides/slide1.xml']!)
   expect(slide).not.toMatch(/<a:grayscl\b/)
 })

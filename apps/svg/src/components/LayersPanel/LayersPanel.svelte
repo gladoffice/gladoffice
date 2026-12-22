@@ -35,6 +35,7 @@
 
 <script lang="ts">
   import { getEditor } from '../../store/editor.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   const editor = getEditor()
   const { t } = editor
 
@@ -163,6 +164,7 @@
             onclick={(event) => event.stopPropagation()}
             onblur={commitRename}
             onkeydown={(event) => {
+              if (isComposing(event)) return
               if (event.key === 'Enter') event.currentTarget.blur()
               if (event.key === 'Escape') renaming = null
             }}

@@ -6,6 +6,7 @@
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import type { PromptModalProps } from '../renderer/field-prompt-props'
   import Dialog from './Dialog.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
 
   let {
     title,
@@ -67,7 +68,7 @@
     onClose()
   }
   function keydown(event: KeyboardEvent) {
-    if (event.isComposing || event.key !== 'Enter') return
+    if (isComposing(event) || event.key !== 'Enter') return
     if (!multiline || event.ctrlKey || event.metaKey) {
       event.preventDefault()
       event.stopPropagation()

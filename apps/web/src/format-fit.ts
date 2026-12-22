@@ -19,10 +19,10 @@ const lists = new Set<HTMLElement>()
 let fontsWatched = false
 
 /**
- * One shared observer for every bubble. Its callback runs after layout, so the reads
- * normally force none (WebKit can deliver before a lazy stylesheet has loaded: shell.md,
- * Heading first); all reads happen before any write, and a write only sizes the clip
- * box, never the observed list.
+ * One shared observer for every bubble, which measures in the next frame: WebKit can deliver
+ * before a lazy stylesheet has loaded, and a read in the callback then forces the layout it
+ * held back, which it reports as a ResizeObserver loop error (shell.md, Heading first). All
+ * reads happen before any write, and a write only sizes the clip box, never the observed list.
  */
 function fitAll(targets: Element[]) {
   const widths = targets.map((target) => {
@@ -44,7 +44,12 @@ function fitAll(targets: Element[]) {
 /** Svelte action on a bubble's wrapping list (`.card-format-list`). */
 export function fitFormats(list: HTMLElement) {
   if (typeof ResizeObserver === 'undefined') return
-  observer ??= new ResizeObserver((entries) => fitAll(entries.map(({ target }) => target)))
+  observer ??= new ResizeObserver((entries) => {
+    const targets = entries.map(({ target }) => target)
+    requestAnimationFrame(() =>
+      fitAll(targets.filter((target) => lists.has(target as HTMLElement))),
+    )
+  })
   observer.observe(list)
   lists.add(list)
   // a swapped-in web font resizes the extensions but not the list, which the observer

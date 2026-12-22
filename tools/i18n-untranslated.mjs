@@ -30,7 +30,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 
@@ -645,7 +645,8 @@ const HELP_CONTENT = 'apps/styles-site/src/help/content'
 export function untranslatedHelpPages(root = ROOT) {
   const en = join(root, HELP_CONTENT, 'en')
   const pages = readdirSync(en, { recursive: true })
-    .map(String)
+    // repository paths with forward slashes, as everywhere in the listing, on Windows too
+    .map((p) => String(p).split(sep).join('/'))
     .filter((p) => p.endsWith('.json') && p !== 'pages.json')
     .sort()
   return TARGETS.flatMap((lang) =>

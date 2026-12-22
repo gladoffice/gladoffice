@@ -2,6 +2,7 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
   import { format, htmlDir, normalizeLang, platformShortcuts } from '@gladoffice/i18n'
+  import { isComposing } from '@gladoffice/ui/composing'
   import {
     agentFinalSummary,
     agentPanelBusy,
@@ -255,7 +256,7 @@
       previousFocus.focus({ preventScroll: true })
   }
   function keydown(event: KeyboardEvent) {
-    if (event.isComposing || event.keyCode === 229) return
+    if (isComposing(event)) return
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault()
       event.stopPropagation()
@@ -293,7 +294,7 @@
     if (id && !cancel && !queueDisabled) void model.editQueueInstruction(id, text)
   }
   function queueKeydown(event: KeyboardEvent) {
-    if (event.isComposing || event.keyCode === 229) return
+    if (isComposing(event)) return
     if (event.key === 'Enter' || event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()

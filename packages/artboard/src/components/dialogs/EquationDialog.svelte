@@ -4,6 +4,7 @@
   import { untrack } from 'svelte'
   import { useMathFont } from '@gladoffice/fonts'
   import { editor, findElement } from '../../store/editorStore.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { latexErrorText } from '@gladoffice/ui/svelte/latex-error'
   import { t } from '../../i18n'
   import { locale } from '../../i18n/locale.svelte'
@@ -108,7 +109,7 @@
       aria-label={t('LaTeX')}
       placeholder={t('Type LaTeX, e.g. a^2 + b^2 = c^2')}
       class="equation-latex"
-      onkeydown={(e) => e.key === 'Enter' && void apply()}
+      onkeydown={(e) => e.key === 'Enter' && !isComposing(e) && void apply()}
     />
     <div class="equation-preview" data-equation-preview>
       {#if preview === null}

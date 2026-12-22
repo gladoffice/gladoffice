@@ -3,6 +3,7 @@
   import { onMount, tick, untrack } from 'svelte';
   import { t } from '@/app/i18n.svelte';
   import { htmlDir } from '@gladoffice/i18n';
+  import { isComposing } from '@gladoffice/ui/composing';
   import Select from '@gladoffice/ui/svelte/Select.svelte';
   import { PAPER_PRESETS, nupCell, nupSheet, pageGrid } from '@/engine/pdfdoc/page-tools-layout';
   import type { NupOptions } from '@/engine/pdfdoc/page-tools-layout';
@@ -90,7 +91,7 @@
     onClose();
   }
   function keydown(event: KeyboardEvent) {
-    if (event.isComposing) return;
+    if (isComposing(event)) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();

@@ -178,13 +178,12 @@
   $effect(() => {
     if (busy) message = null
   })
-  let chord = $state<{
-    section: string
-    bar: number
-    beat: number
-    at: { x: number; y: number }
-  } | null>(null)
-  let menu = $state<{ section: string; bar: number; at: { x: number; y: number } } | null>(null)
+  let chord = $state<(BarMenuAt & { beat: number }) | null>(null)
+  let menu = $state<BarMenuAt | null>(null)
+  const lateFailed = (error: unknown) => {
+    chord = menu = null
+    message = { key: 'editRefused', error }
+  }
   let looping = $state(false)
 
   /** What a refused edit says, in the user's language. */
@@ -1063,7 +1062,7 @@
 
   // the bar menu focuses its first item as it opens
   $effect(() => {
-    if (!menu || !late.BarMenu) return
+    if (!menu || !late.BarMenu.component) return
     editor.querySelector<HTMLElement>('.music-menu [role="menuitem"]')?.focus()
   })
   /** ↑/↓ (wrapping), Home and End move through the bar menu; Escape closes it. */
@@ -1440,10 +1439,11 @@
           : t('hintSelect')}</span
     >
     <!-- the live region is there before its first message (shell.md, Long actions) -->
+    <!-- eslint-disable svelte/no-useless-mustaches -- {' '} keeps the space before the percentage, which Svelte trims at the start of an {#if} block -->
     <span class="music-live" role="status">
       {#if statusMessage}<span class="music-message" class:music-busy={statusMessage === busy}
           >{t(statusMessage.key, statusMessage.params)}{#if statusMessage.progress !== undefined}
-            <span class="music-percent">{` ${percent(statusMessage.progress)}`}</span
+            {' '}<span class="music-percent">{percent(statusMessage.progress)}</span
             >{/if}{#if statusMessage.error !== undefined && canCopyEditorError(statusMessage.error)}
             {@const failed = statusMessage}<button
               type="button"
@@ -1461,6 +1461,7 @@
         </span>
       {/if}
     </span>
+    <!-- eslint-enable svelte/no-useless-mustaches -->
     {#if busy && onCancel}
       <!-- beside the live region, so the progress it reads is the status alone -->
       <button type="button" class="music-tool music-cancel" onclick={onCancel}>{t('cancel')}</button
@@ -1526,9 +1527,9 @@
     </span>
   </div>
 
-  {#if chord && late.ChordEditor}
+  {#if chord && late.ChordEditor.need(lateFailed)}
     {@const c = chord}
-    <late.ChordEditor
+    <late.ChordEditor.component
       {strings}
       keyName={controller.doc.global.key}
       bar={c.bar}
@@ -1598,7 +1599,8 @@
     {/await}
   {/if}
 
-  {#if menu && late.BarMenu}
-    <late.BarMenu {menu} env={barMenu} {t} onkeydown={menuKeydown} onclose={() => (menu = null)} />
+  {#if menu && late.BarMenu.need(lateFailed)}
+    {@const BarMenu = late.BarMenu.component}
+    <BarMenu {menu} env={barMenu} {t} onkeydown={menuKeydown} onclose={() => (menu = null)} />
   {/if}
 </div>

@@ -20,6 +20,7 @@
   import { createImage } from '../../utils/factory'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { pageShot } from '../../fly-through/shot'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
   import LayoutGrid from '../pickers/LayoutGrid.svelte'
@@ -327,6 +328,7 @@
             aria-label={t('Section name')}
             onkeydown={(e) => {
               e.stopPropagation()
+              if (isComposing(e)) return
               if (e.key === 'Enter') e.currentTarget.blur()
               if (e.key === 'Escape') renaming = null
             }}

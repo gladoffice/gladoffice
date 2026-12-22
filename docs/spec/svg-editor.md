@@ -982,7 +982,16 @@ opening`).
   around the baseline as the drawing sets it, a `dominant-baseline` or `baseline-shift`
   included), so CSS puts the baseline where the drawing has it, and its left edge and
   width are the run's, measured again whenever the drawing changes (a keystroke, a style); a text
-  with a set length (`textLength`) has the box's letters scaled across to the run.
+  with a set length (`textLength`) has the box's letters scaled across to the run, by their
+  laid-out width to the fraction of a pixel (a whole-pixel width, scaled with them, moves the
+  last letter by pixels). Known limit (Windows Chromium, CI 2026-12-21): the box's letters of
+  a text stretched by `textLength` keep their edges' rendering at their own size, so the CSS
+  stretch widens the first letter's anti-aliased edge with it (`AB` stretched 5.35 times:
+  5–6 px at the left edge, the same at 51, 100 and 195 % zoom, so not a placement error); the
+  letter boundaries, where the caret and the selection go, stay within 2 CSS px, and what
+  the screen shows is the canvas's drawing, within 1 px. The test allows that edge 6 px there.
+  This reading comes from the CI runner's screenshots; it is not yet confirmed on a real
+  Windows machine (TODO.md).
   The box follows its layer as drawn while it is open: animated, it is placed again on each
   frame while playing or seeking. The edited layer's
   selection handles are hidden while its box is open, so they cover no letter; a press

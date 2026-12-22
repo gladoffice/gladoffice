@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
+import { posix } from 'node:path'
 import test from 'node:test'
 import {
   CONFIG,
@@ -175,6 +176,20 @@ test('only product files invalidate a record: code, config, data and tests, not 
   for (const path of ['apps/web/src/topbar.ts', 'packages/ui/src/tokens.css', 'wrangler.toml'])
     assert.ok(!isSiteFile(path), path)
   for (const prefix of CONFIG.sitesPaths) assert.ok(isProduct(prefix.replace(/\/$/, '/x.ts')))
+})
+
+test('a Markdown file the app or the CLI ships is product: every ?raw import and the public folder', () => {
+  const hits = execFileSync(
+    'git',
+    ['grep', '-oE', "'\\.[^']+\\.md\\?raw'", '--', 'apps', 'packages'],
+    { cwd: root, encoding: 'utf8' },
+  )
+  const files = [...hits.matchAll(/^([^:]+):'(.+)\?raw'$/gm)].map((m) =>
+    posix.join(posix.dirname(m[1]), m[2]),
+  )
+  assert.ok(files.length > 10)
+  for (const file of files) assert.ok(isProduct(file), `${file} would not invalidate a record`)
+  assert.ok(isProduct('apps/web/public/agents.md'))
 })
 
 test('every tracked file type in the product folders is product unless it is documentation', () => {
@@ -466,7 +481,7 @@ test('the push tier must have passed on the commit itself: pull-request runs and
   for (const [name, runsOf, words] of [
     ['missing', [], 'has no run'],
     ['pull request only', [run({ event: 'pull_request' })], 'has no run'],
-    // a run by hand has no `before`: its changed-file checks compared nothing
+    // a run by hand may be of another branch
     [
       'a run by hand after a failed push',
       [

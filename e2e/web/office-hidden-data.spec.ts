@@ -4,7 +4,14 @@
 // the tab on the cleaned file, unsaved. Chromium.
 import { expect, test, type Page } from '@playwright/test'
 import { join } from 'node:path'
-import { editor, fallbackFileApis, openFile, repoRoot, type IslandKind } from './helpers'
+import {
+  chooseFileCommand,
+  editor,
+  fallbackFileApis,
+  openFile,
+  repoRoot,
+  type IslandKind,
+} from './helpers'
 
 test.beforeEach(async ({ page }) => {
   // Open takes a file chooser, as without the File System Access API
@@ -18,10 +25,8 @@ const activeTab = (page: Page) => page.locator('.tab[aria-selected="true"]')
 
 /** File › Inspect document…; the categories the dialog lists, once it has read the file */
 async function inspect(page: Page, kind: IslandKind): Promise<string[]> {
-  const frame = await editor(page, kind)
-  await frame.locator('.gladoffice-file-menu-trigger').click()
-  await frame.locator('[data-command="file.inspect-document"]').click()
-  await expect(dialog(page)).toBeVisible()
+  // Docs shows its File menu while the body still opens, with the row disabled until then
+  await chooseFileCommand(await editor(page, kind), 'file.inspect-document', dialog(page))
   await expect(dialog(page)).toHaveAttribute('aria-busy', 'false', { timeout: 60_000 })
   return dialog(page)
     .locator('.hidden-data-row')
@@ -33,6 +38,8 @@ async function inspect(page: Page, kind: IslandKind): Promise<string[]> {
  * ticks `extra` besides the defaults, removes them, and inspects the reopened tab again.
  */
 async function inspectAndRemove(page: Page, kind: IslandKind, ext: string, extra: string) {
+  // the editor opens twice (docs/testing/e2e.md, Timing in tests)
+  test.slow()
   await page.goto('/')
   await openFile(page, fixture(ext))
   const found = await inspect(page, kind)
@@ -64,16 +71,13 @@ async function inspectAndRemove(page: Page, kind: IslandKind, ext: string, extra
 }
 
 test('Docs inspects and removes hidden data', async ({ page }) => {
-  test.setTimeout(180_000)
   await inspectAndRemove(page, 'docs', 'docx', 'comments')
 })
 
 test('Sheets inspects and removes hidden data', async ({ page }) => {
-  test.setTimeout(180_000)
   await inspectAndRemove(page, 'sheets', 'xlsx', 'comments')
 })
 
 test('Slides inspects and removes hidden data', async ({ page }) => {
-  test.setTimeout(180_000)
   await inspectAndRemove(page, 'slides', 'pptx', 'notes')
 })

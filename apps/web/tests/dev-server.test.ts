@@ -1,5 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { Server } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -136,7 +144,9 @@ it('bulk library changes leave the dev server responsive and source HMR active',
     { command: 'serve', mode: 'development' },
     resolve(repo, 'apps/web/vite.config.ts'),
   )
-  const base = mkdtempSync(resolve(tmpdir(), 'gladoffice-watch-'))
+  // the long form of the temp folder: on Windows TEMP may hold an 8.3 short name
+  // (C:\Users\RUNNER~1), and Vite refuses to serve any path with a `~` there
+  const base = mkdtempSync(resolve(realpathSync.native(tmpdir()), 'gladoffice-watch-'))
   temporary.push(base)
   const data = [
     'packages/templates/templates',

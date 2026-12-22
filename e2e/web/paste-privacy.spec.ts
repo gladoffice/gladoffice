@@ -10,6 +10,7 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis, withoutHostCsp } from './helpers'
+import { caretKey } from './helpers/keyboard'
 
 test.use({ serviceWorkers: 'block' })
 
@@ -241,7 +242,7 @@ test("pasting into a document's text field requests nothing from another origin"
     true,
   )
   await field.click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(caretKey('End'))
   await paste(page)
   // a text field takes the text only
   await expect(field).toContainText('Inner onePasted')

@@ -5,6 +5,7 @@
   // on a phone it is a magnifier until focused (CSS, site.css), and Esc leaves it.
   import { fold, matches, queryExpansion, type Entry } from '../lib/search-core'
   import type { Expansion } from '@gladoffice/artboard/search/expand'
+  import { isComposing } from '@gladoffice/ui/composing'
 
   interface Props {
     lang: string
@@ -55,6 +56,7 @@
   )
 
   function key(event: KeyboardEvent) {
+    if (isComposing(event)) return
     if (event.key === 'ArrowDown') {
       event.preventDefault()
       active = Math.min(active + 1, results.length - 1)

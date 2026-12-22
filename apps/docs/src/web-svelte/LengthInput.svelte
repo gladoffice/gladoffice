@@ -6,6 +6,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
   import UnitBox from '@gladoffice/ui/svelte/UnitBox.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { parseUnitValue } from '@gladoffice/ui/units'
   import { createLengthMeasurement } from '../renderer/length-measurement.svelte'
   import { UNIT_STEP } from '../renderer/units'
@@ -121,7 +122,7 @@
     }
   }
   function keydown(event: KeyboardEvent) {
-    if (disabled || event.isComposing) return
+    if (disabled || isComposing(event)) return
     if (event.key === 'Enter') {
       event.preventDefault()
       commit()

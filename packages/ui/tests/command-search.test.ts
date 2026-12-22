@@ -279,6 +279,9 @@ it(
       const text = view.row.appendChild(document.createElement('textarea'))
       text.focus()
       keyDown(text, { altKey: true, code: 'KeyQ', key: 'q' })
+      // held down until it repeats, the key itself types nothing
+      keyDown(text, { altKey: true, code: 'KeyQ', key: 'q', repeat: true })
+      keyDown(text, { altKey: true, code: 'KeyQ', key: 'q', repeat: true })
       const typed = [keyDown(text, { key: 'b' }), keyDown(text, { key: 'x' })]
       keyDown(text, { key: 'Backspace' })
       await until(() => expect(view.popover()).not.toBeNull())

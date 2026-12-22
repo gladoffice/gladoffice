@@ -63,5 +63,11 @@ it('Export frames paints its notice before the ZIP is made and clears it after',
   await vi.waitFor(() => expect(exportFile).toHaveBeenCalledOnce())
   await vi.waitFor(() => expect(notice()).toBe('none'))
   expect(steps).toEqual(['paint', 'zip: Exporting frames…', 'export: Exporting frames…'])
+  // a ZIP that cannot be written says why
+  exportFile.mockRejectedValueOnce(new Error('The disk is full'))
+  await fireEvent.click(row)
+  await vi.waitFor(() =>
+    expect(notice()).toBe('The images could not be exported: The disk is full'),
+  )
   handle.dispose()
 })

@@ -26,6 +26,7 @@ import { TextboxParagraph, textboxSubExtensions } from './extensions'
 import { RunPictureExtension } from './extensions/run-picture-plugin'
 import { hfParasOf, hfPictureSize } from './hf-text'
 import { withHtmlInertAttributes } from './html-inert'
+import { isComposing } from '@gladoffice/ui/composing'
 
 export type HfFieldKind = 'PAGE' | 'NUMPAGES'
 
@@ -354,7 +355,7 @@ export function mountHfEditor(
     editorProps: {
       attributes: { class: 'page-hf-editor', spellcheck: opts.spellcheck ? 'true' : 'false' },
       handleKeyDown: (_view, event) => {
-        if (event.key !== 'Escape') return false
+        if (event.key !== 'Escape' || isComposing(event)) return false
         event.preventDefault()
         queueMicrotask(exit)
         return true

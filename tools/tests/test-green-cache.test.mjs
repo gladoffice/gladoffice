@@ -69,7 +69,12 @@ function checkout(t, suite = passing, dir = 'packages/sample', config) {
   write('apps/.gitkeep', '')
   write('e2e/web/.gitkeep', '')
   mkdirSync(join(root, 'tools/corpus'), { recursive: true })
-  for (const file of ['test-affected.mjs', 'test-green-cache.mjs', 'corpus/corpus.mjs']) {
+  for (const file of [
+    'test-affected.mjs',
+    'check-replacements.mjs',
+    'test-green-cache.mjs',
+    'corpus/corpus.mjs',
+  ]) {
     copyFileSync(join(source, 'tools', file), join(root, 'tools', file))
   }
   symlinkSync(join(source, 'node_modules'), join(root, 'node_modules'), 'junction')

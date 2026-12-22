@@ -50,6 +50,9 @@ vi.mock('@gladoffice/music-core/wav', async (original) => {
   return { ...real, encodeWav: wavModule.encodeWav }
 })
 const handles: EditorHandle[] = []
+// a wait covers real work: the score draws in the frames an export waits for, and Vite transforms
+// the importer on first use (4 s at load 30, where vi.waitFor gives up after 1 s by default)
+const settle = <T>(check: () => T | Promise<T>) => vi.waitFor(check, { timeout: 30_000 })
 afterEach(() => {
   handles.splice(0).forEach((handle) => handle.dispose())
   document.body.replaceChildren()
@@ -146,7 +149,7 @@ it('music imports notation into a new gladmusic tab and shows its report', async
   vi.mocked(app.context.platform.files.open).mockResolvedValue([file('Sonata.mxl')])
   await app.click('Import…')
   // the importing step paints first (Editor wiring)
-  await vi.waitFor(() => expect(app.context.openNew).toHaveBeenCalledOnce(), { timeout: 5000 })
+  await settle(() => expect(app.context.openNew).toHaveBeenCalledOnce())
   expect(app.context.platform.files.open).toHaveBeenCalledWith({
     accept: ['.musicxml', '.xml', '.mxl', '.mid', '.midi', '.abc'],
     record: false,
@@ -158,7 +161,7 @@ it('music imports notation into a new gladmusic tab and shows its report', async
   expect(output.name).toBe('Sonata.gladmusic')
   expect(output.id).not.toBe('source')
   expect(parseMusicFile(output.bytes).meta.title).toBe('Imported')
-  await vi.waitFor(() => expect(app.context.platform.dialogs.alert).toHaveBeenCalledOnce())
+  await settle(() => expect(app.context.platform.dialogs.alert).toHaveBeenCalledOnce())
   const text = vi.mocked(app.context.platform.dialogs.alert).mock.calls[0]![0]
   expect(text).toContain('Dropped — Piano, measure 1: trill 1')
   expect(text).toContain('and 3 more')
@@ -302,14 +305,11 @@ it('Cancel before the WAV writer has loaded encodes nothing', async () => {
       return { left: new Float32Array(4), right: new Float32Array(4), sampleRate: 48000 }
     })
     await app.click('WAV (16-bit)…')
-    await vi.waitFor(
-      async () => {
-        await paint()
-        expect(rendered).toBe(true)
-      },
-      { timeout: 5000 },
-    )
-    await vi.waitFor(() => {
+    await settle(async () => {
+      await paint()
+      expect(rendered).toBe(true)
+    })
+    await settle(() => {
       flushSync()
       expect(status()).toBeNull()
     })
@@ -359,9 +359,7 @@ it('music export menu writes every format through the shell', async () => {
   ]) {
     vi.mocked(app.context.exportFile).mockClear()
     await app.click(label!)
-    await vi.waitFor(() => expect(app.context.exportFile).toHaveBeenCalledOnce(), {
-      timeout: 15000,
-    })
+    await settle(() => expect(app.context.exportFile).toHaveBeenCalledOnce())
     const output = vi.mocked(app.context.exportFile).mock.calls[0]![0]
     expect(output).toMatchObject({ name: `song.${ext}`, mimeType: mime })
     if (ext === 'wav')
@@ -475,16 +473,15 @@ it('music import cancellation and failure preserve the current score', async () 
   const app = await editor()
   const before = await app.handle.save()
   await app.click('Import…')
-  await vi.waitFor(() => expect(app.context.platform.files.open).toHaveBeenCalledOnce())
+  await settle(() => expect(app.context.platform.files.open).toHaveBeenCalledOnce())
   expect(app.context.openNew).not.toHaveBeenCalled()
   vi.mocked(app.context.platform.files.open).mockResolvedValue([file('broken.mid')])
   converters.importMidi.mockImplementation(() => {
     throw new Error('Invalid MIDI header')
   })
   await app.click('Import…')
-  await vi.waitFor(
-    () => expect(app.host.querySelector('.music-message')?.textContent).toContain('Try another'),
-    { timeout: 5000 },
+  await settle(() =>
+    expect(app.host.querySelector('.music-message')?.textContent).toContain('Try another'),
   )
   expect((await app.handle.save()).bytes).toEqual(before.bytes)
 })
@@ -502,16 +499,13 @@ it('a failed import shows its error in the status line with Report on GitHub', a
       throw failure
     })
     await app.click('Import…')
-    const copy = await vi.waitFor(
-      () => {
-        const button = [
-          ...app.host.querySelectorAll<HTMLButtonElement>('.music-message button'),
-        ].find((candidate) => candidate.textContent === 'Report on GitHub')
-        expect(button).toBeDefined()
-        return button!
-      },
-      { timeout: 5000 },
-    )
+    const copy = await settle(() => {
+      const button = [
+        ...app.host.querySelectorAll<HTMLButtonElement>('.music-message button'),
+      ].find((candidate) => candidate.textContent === 'Report on GitHub')
+      expect(button).toBeDefined()
+      return button!
+    })
     expect(app.host.querySelector('.music-message')?.textContent).toContain('Invalid MIDI header')
     copy.click()
     expect(handler).toHaveBeenCalledWith({
@@ -534,9 +528,7 @@ it('replaces the score when the host cannot open a new tab and displays export r
   const app = await editor(undefined, false)
   vi.mocked(app.context.platform.files.open).mockResolvedValue([file('Replacement.mid')])
   await app.click('Import…')
-  await vi.waitFor(() => expect(app.context.onTitle).toHaveBeenCalledWith('Replacement'), {
-    timeout: 5000,
-  })
+  await settle(() => expect(app.context.onTitle).toHaveBeenCalledWith('Replacement'))
   expect((await app.handle.save()).id).not.toBe('source')
   await app.handle.exportAs!('mid')
   expect(app.context.platform.dialogs.alert).toHaveBeenCalledWith(
@@ -635,10 +627,10 @@ it('music export shows its status before the render and clears it after', async 
     expect(status()).toBe('Exporting MP3…')
     expect(audio.encodeAudio).not.toHaveBeenCalled()
     await paint()
-    await vi.waitFor(() => expect(app.context.exportFile).toHaveBeenCalledOnce())
+    await settle(() => expect(app.context.exportFile).toHaveBeenCalledOnce())
     expect(statusAtWork).toBe('Encoding MP3…')
     expect(audio.encodeAudio).toHaveBeenCalledOnce()
-    await vi.waitFor(() => {
+    await settle(() => {
       flushSync()
       expect(status()).toBeNull()
     })
@@ -659,7 +651,7 @@ it('music export failure replaces the busy status with the failure', async () =>
     await app.click('PDF score…')
     expect(status()).toBe('Exporting PDF…')
     await paint()
-    await vi.waitFor(() => {
+    await settle(() => {
       flushSync()
       expect(status()).toContain('Could not export this song: no pages.')
     })
@@ -683,9 +675,9 @@ it('music export tells the shell closing would stop it, until it ends', async ()
       'The MP3 export is still running. Closing the tab stops it, and no file is saved.',
     )
     await paint()
-    await vi.waitFor(() => expect(app.context.exportFile).toHaveBeenCalledOnce())
+    await settle(() => expect(app.context.exportFile).toHaveBeenCalledOnce())
     expect(busyAtWork).toContain('The MP3 export is still running.')
-    await vi.waitFor(() => {
+    await settle(() => {
       flushSync()
       expect(app.context.onBusy).toHaveBeenLastCalledWith(null)
     })
@@ -715,7 +707,7 @@ it("music audio export shows the render's progress and then the encoding step", 
       return new Uint8Array([42])
     })
     await app.click('MP3…')
-    await vi.waitFor(async () => {
+    await settle(async () => {
       await paint()
       expect(app.context.exportFile).toHaveBeenCalledOnce()
     })
@@ -745,7 +737,7 @@ it('a second music export joins the running one and says so', async () => {
     })
     await app.click('WAV (16-bit)…')
     await paint()
-    await vi.waitFor(() => expect(finish).toBeDefined())
+    await settle(() => expect(finish).toBeDefined())
     flushSync()
     expect(status()).toBe('Exporting WAV… 25%')
     // the second export starts nothing and says the first one is still running
@@ -754,8 +746,8 @@ it('a second music export joins the running one and says so', async () => {
     expect(status()).toBe('Still exporting WAV… 25%')
     expect(scoreExport.exportScore).not.toHaveBeenCalled()
     finish()
-    await vi.waitFor(() => expect(app.context.exportFile).toHaveBeenCalledOnce())
-    await vi.waitFor(() => {
+    await settle(() => expect(app.context.exportFile).toHaveBeenCalledOnce())
+    await settle(() => {
       flushSync()
       expect(status()).toBeNull()
     })
@@ -782,7 +774,7 @@ it('a music export shows its percentage and Cancel stops it without writing', as
     })
     await app.click('MP3…')
     await paint()
-    await vi.waitFor(() => expect(waiting).toBe(true), { timeout: 5000 })
+    await settle(() => expect(waiting).toBe(true))
     flushSync()
     expect(status()).toBe('Exporting MP3… 40%')
     const cancel = [...app.host.querySelectorAll<HTMLButtonElement>('.music-status button')].find(
@@ -790,7 +782,7 @@ it('a music export shows its percentage and Cancel stops it without writing', as
     )
     expect(cancel).toBeDefined()
     cancel!.click()
-    await vi.waitFor(() => {
+    await settle(() => {
       flushSync()
       expect(status()).toBeNull()
     })
@@ -830,17 +822,14 @@ it('Cancel during a music encode terminates the encoder and writes nothing', asy
       },
     )
     await app.click('FLAC (lossless)…')
-    await vi.waitFor(
-      async () => {
-        await paint()
-        expect(encoding).toBe(true)
-      },
-      { timeout: 5000 },
-    )
+    await settle(async () => {
+      await paint()
+      expect(encoding).toBe(true)
+    })
     flushSync()
     expect(status()).toBe('Encoding FLAC… 40%')
     app.host.querySelector<HTMLButtonElement>('.music-status button.music-cancel')!.click()
-    await vi.waitFor(() => {
+    await settle(() => {
       flushSync()
       expect(status()).toBeNull()
     })
@@ -874,18 +863,15 @@ it('a music score export shows its percentage and Cancel stops it without writin
     }) as never)
     await app.click('PDF score…')
     expect(status()).toBe('Exporting PDF…')
-    await vi.waitFor(
-      async () => {
-        await paint()
-        expect(drawing).toBe(true)
-      },
-      { timeout: 5000 },
-    )
+    await settle(async () => {
+      await paint()
+      expect(drawing).toBe(true)
+    })
     flushSync()
     expect(status()).toBe('Exporting PDF… 40%')
     app.host.querySelector<HTMLButtonElement>('.music-status button.music-cancel')!.click()
     expect(signal?.aborted).toBe(true)
-    await vi.waitFor(() => {
+    await settle(() => {
       flushSync()
       expect(status()).toBeNull()
     })
@@ -910,13 +896,10 @@ it('a music import shows its step and Cancel leaves the score and its history un
     converters.importMidi.mockReturnValueOnce({ doc: score(), report: [], mix: [] })
     vi.mocked(app.context.platform.files.open).mockResolvedValueOnce([file('first.mid')])
     await app.click('Import…')
-    await vi.waitFor(
-      async () => {
-        await paint()
-        expect(replace).toHaveBeenCalledOnce()
-      },
-      { timeout: 5000 },
-    )
+    await settle(async () => {
+      await paint()
+      expect(replace).toHaveBeenCalledOnce()
+    })
     const controller = replace.mock.contexts[0] as MusicController
     expect(controller.apply([{ op: 'setGlobal', bpm: 97 }])).not.toHaveProperty('failure')
     flushSync()
@@ -930,23 +913,20 @@ it('a music import shows its step and Cancel leaves the score and its history un
     })
     vi.mocked(app.context.platform.files.open).mockResolvedValueOnce([file('tune.mid')])
     await app.click('Import…')
-    await vi.waitFor(() => {
+    await settle(() => {
       flushSync()
       expect(status()).toBe('Importing “tune.mid”…')
     })
     // the step paints before the conversion starts
     expect(converting).toBe(false)
-    await vi.waitFor(
-      async () => {
-        await paint()
-        expect(converting).toBe(true)
-      },
-      { timeout: 5000 },
-    )
+    await settle(async () => {
+      await paint()
+      expect(converting).toBe(true)
+    })
     flushSync()
     expect(status()).toBe('Importing “tune.mid”…')
     app.host.querySelector<HTMLButtonElement>('.music-status button.music-cancel')!.click()
-    await vi.waitFor(() => {
+    await settle(() => {
       flushSync()
       expect(status()).toBeNull()
     })
@@ -976,12 +956,10 @@ it('an import failure names every import format and has one full stop', async ()
     throw new Error('MIDI header MThd is missing; choose a Standard MIDI File.')
   })
   await app.click('Import…')
-  await vi.waitFor(
-    () =>
-      expect(app.host.querySelector('.music-message')?.textContent).toContain(
-        'Could not import “corrupt.mid”: MIDI header MThd is missing; choose a Standard MIDI File. Try another MusicXML, MIDI or ABC file.',
-      ),
-    { timeout: 5000 },
+  await settle(() =>
+    expect(app.host.querySelector('.music-message')?.textContent).toContain(
+      'Could not import “corrupt.mid”: MIDI header MThd is missing; choose a Standard MIDI File. Try another MusicXML, MIDI or ABC file.',
+    ),
   )
 })
 
@@ -991,7 +969,7 @@ it('an empty score exports no silent audio', async () => {
   for (const bar of empty.sections[0]!.bars) bar.notes = {}
   const app = await editor({ ...file('empty.gladmusic'), bytes: serialize(empty) })
   await app.click('WAV (16-bit)…')
-  await vi.waitFor(() =>
+  await settle(() =>
     expect(app.host.querySelector('.music-message')?.textContent).toBe(
       'There are no notes to play yet.',
     ),
@@ -1003,7 +981,7 @@ it('an empty score exports no silent audio', async () => {
   const paint = holdFrames()
   try {
     await app.click('PDF score…')
-    await vi.waitFor(async () => {
+    await settle(async () => {
       await paint()
       expect(app.context.exportFile).toHaveBeenCalledOnce()
     })

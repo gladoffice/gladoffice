@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import { inOpenSelect } from '@gladoffice/ui/popover-dismiss'
   import { host } from '../components/host.svelte'
   import { t } from '../i18n'
@@ -274,7 +275,7 @@
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
       // Escape in a filter's open list closes the list first (the next one the picker)
-      if (e.key !== 'Escape' || inOpenSelect(e)) return
+      if (e.key !== 'Escape' || isComposing(e) || inOpenSelect(e)) return
       e.stopPropagation()
       onClose()
     }

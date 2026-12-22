@@ -13,7 +13,8 @@
  * that does not load it otherwise (854 ms of 810, build 24), and which window holds the
  * desktop app's IPC (`desktop-window`, about 0.2 KB), which the platform, the connect policy
  * and the content frame read: a chunk of its own put the desktop build's initial
- * JavaScript over its 150 KB (153,619 B, 2026-12-11). Each has no
+ * JavaScript over its 150 KB (153,619 B, 2026-12-11), and the input method check of the
+ * shell's and every editor's key handlers (`composing`, one line). Each has no
  * imports, so it takes nothing else into that chunk. A file's SHA-256
  * (`@gladoffice/platform/content-digest` with its job, about 0.4 KB) is not one of them: in
  * this chunk it put the image editor's first open over its budget (861 ms of 860). The
@@ -24,7 +25,7 @@
  * does not need at once: that chunk is in the shell's initial JavaScript.
  */
 export const sharedHelpers =
-  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref|same-bytes|desktop-window))\.ts$/
+  /\/packages\/(?:ui\/src\/(?:scroll-into-view|menu-position|composing)|platform\/src\/(?:yield-to-main|trusted-types|worker-task|local-pref|same-bytes|desktop-window))\.ts$/
 
 /**
  * The formats' version rule (`@gladoffice/gladformat/version`) with the newer-file error every
@@ -203,10 +204,12 @@ export function editorControlChunk(path: string): string | undefined {
  * it put Docs' first open over its budget (968,830 B of 946 KiB), and nothing moves before a
  * hover. So does the shell's service worker code (`service-worker.ts`, about 1 KB): it
  * registers after `load` anyway, and in the shell's entry it put the initial JavaScript at
- * 153,576 B of 153,600 (2026-12-16).
+ * 153,576 B of 153,600 (2026-12-16). So do a bug report's text (`report-page.ts`,
+ * `report-text.ts` and the format list it reads, about 3.5 KB) and the theme toggle's circle
+ * (`theme-reveal.ts`, 0.8 KB): only a click needs them, and it must not wait for a request.
  */
 export const middleClick =
-  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/search-lexicon)|apps\/web\/src\/(?:middle-click|library-search|icon-motion|service-worker))\.ts$/
+  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/(?:search-lexicon|report-page|report-text|format-categories))|apps\/web\/src\/(?:middle-click|library-search|icon-motion|service-worker|lib\/theme-reveal))\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard
@@ -336,10 +339,11 @@ export const gitFolder =
  * ONE lazy chunk, `file-lock`, loaded with the session's first file once the tab has opened;
  * in no first open and not in the shell's initial JavaScript (`fileLockErrors` in
  * tools/check-web-build). Without this the strip, which imports the lock code, and the lock
- * code would be two chunks.
+ * code would be two chunks. The strip that says what opening a .pptx found (`ImportStrip`,
+ * about 1.2 KB with its words) joins it: only an opened file has one.
  */
 export const fileLock =
-  /\/apps\/web\/src\/(?:lib\/workspace\/file-lock\.ts|components\/OpenElsewhereStrip\.svelte)(?:\?|$)/
+  /\/apps\/web\/src\/(?:lib\/workspace\/file-lock\.ts|import-report\.ts|components\/(?:OpenElsewhereStrip|ImportStrip)\.svelte)(?:\?|$)/
 
 /**
  * The light field's editing parts (docs/spec/editors/design-objects.md, Light fields): the

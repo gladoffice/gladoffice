@@ -15,9 +15,13 @@ vi.mock('@gladoffice/platform/agent-render', async (original) => ({
 
 const { renderSheet } = await import('../src/renderer/ai/render')
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
 
-it('a grid Univer has not sized yet is rendered once Univer sizes it', async () => {
+/** a canvas shown at 800×600 that Univer has not sized */
+function unsizedGrid() {
   const grid = document.createElement('canvas')
   grid.width = 1
   grid.height = 1
@@ -26,12 +30,10 @@ it('a grid Univer has not sized yet is rendered once Univer sizes it', async () 
     fillRect: () => {},
     drawImage: () => {},
   } as never)
-  // Univer's resize, two frames after the render was asked for
-  let frames = 0
-  vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
-    if (++frames === 2) Object.assign(grid, { width: 800, height: 600 })
-    return setTimeout(run, 0)
-  })
+  return grid
+}
+
+function render(grid: HTMLCanvasElement) {
   const worksheet = { getSheetName: () => 'Sheet1', getVisibleRange: () => null }
   const ctx = {
     workbook: { getActiveSheet: () => worksheet, getId: () => 'wb' },
@@ -44,7 +46,25 @@ it('a grid Univer has not sized yet is rendered once Univer sizes it', async () 
       },
     },
   } as never
-  const result = await renderSheet(ctx, {})
-  vi.unstubAllGlobals()
+  return renderSheet(ctx, {})
+}
+
+it('a grid Univer has not sized yet is rendered once Univer sizes it', async () => {
+  const grid = unsizedGrid()
+  // Univer's resize, two frames after the render was asked for
+  let frames = 0
+  vi.stubGlobal('requestAnimationFrame', (run: () => void) => {
+    if (++frames === 2) Object.assign(grid, { width: 800, height: 600 })
+    return setTimeout(run, 0)
+  })
+  const result = await render(grid)
+  expect(result.output).toBe('Rendered the visible grid of sheet "Sheet1" at 800×600.')
+})
+
+it('a render where the browser draws no frames does not wait for one', async () => {
+  const grid = unsizedGrid()
+  vi.stubGlobal('requestAnimationFrame', () => 0)
+  setTimeout(() => Object.assign(grid, { width: 800, height: 600 }), 50)
+  const result = await render(grid)
   expect(result.output).toBe('Rendered the visible grid of sheet "Sheet1" at 800×600.')
 })

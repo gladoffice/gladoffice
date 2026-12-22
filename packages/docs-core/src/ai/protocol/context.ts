@@ -237,7 +237,7 @@ export function commentAnchors(editor: Editor): Map<string, CommentAnchor> {
   let index = 0
   editor.state.doc.forEach((block) => {
     block.descendants((node) => {
-      if (!node.isText) return
+      if (!node.isInline) return
       const mark = node.marks.find((m) => m.type.name === 'comment')
       if (!mark) return
       for (const id of String(mark.attrs.ids ?? '')

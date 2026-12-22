@@ -145,6 +145,32 @@ describe('JSON as a table', () => {
     ])
   })
 
+  it('a cell whose text is rich text, or that has no value, saves what it shows', () => {
+    const source = [
+      ['a', 'b', 'c', 'd'],
+      ['', 5, 'old', false],
+    ]
+    const cells = [
+      [{ v: 'a' }, { v: 'b' }, { v: 'c' }, { v: 'd' }],
+      [
+        { p: {}, v: null },
+        { p: {}, v: 5, t: 2 },
+        { v: null, f: '=x' },
+        { v: null, t: 3 },
+      ],
+      [{ p: {}, v: null }, {}, {}, {}],
+    ]
+    const display = [
+      ['a', 'b', 'c', 'd'],
+      ['line1\nline2', '5 apples', '', ''],
+      ['new\nrow', '', '', ''],
+    ]
+    expect(JSON.parse(sheetRecordsJson(display, cellModelValues(cells), { source }))).toEqual([
+      { a: 'line1\nline2', b: '5 apples' },
+      { a: 'new\nrow' },
+    ])
+  })
+
   it('a date or time cell saves as ISO text', () => {
     const display = [
       ['Due', 'At', 'Took', 'Amount'],
@@ -223,6 +249,13 @@ describe('JSON as a table', () => {
     expect(save(head, c, b, a)).toEqual([C, B, A])
     const d = ['d', 99999, 4, '', '', '']
     expect(save(head, d, a, b, c)).toEqual([{ n: 'd', zip: 99999, size: 4, none: null }, A, B, C])
+    // a number never takes the text of the code whose row it moved to
+    const codes = jsonTableRows('[{"code":"007"},{"code":7},{"code":"x"}]')!
+    expect(
+      JSON.parse(
+        sheetRecordsJson([['code'], ['7'], ['x']], [[null], [7], [null]], { source: codes }),
+      ),
+    ).toEqual([{ code: 7 }, { code: 'x' }])
     // a cell edited in a row that moved
     expect(save(head, ['b', 12345, 5, 'FALSE', '["y",1]', ''], c)).toEqual([{ ...B, size: 5 }, C])
     // a column deleted, and one inserted: the others are known by their headings
@@ -275,13 +308,5 @@ describe('JSON as a table', () => {
     expect(
       JSON.parse(sheetRecordsJson([['note'], ['one\ntwo']], [[], []], { source: rows })),
     ).toEqual([{ note: 'one\r\ntwo' }])
-  })
-
-  it('a rich-text cell saves its text without the document end', () => {
-    const display = [['Name'], ['Ünïcode 中文\r\n'], ['one\rtwo\r\n']]
-    expect(JSON.parse(sheetRecordsJson(display, [[], [], []]))).toEqual([
-      { Name: 'Ünïcode 中文' },
-      { Name: 'one\ntwo' },
-    ])
   })
 })

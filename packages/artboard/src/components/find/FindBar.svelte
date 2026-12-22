@@ -13,6 +13,7 @@
   } from '../../find/find'
   import { parseCellId } from '../../utils/table'
   import { toast } from '../overlays.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import { ui } from '../uiState.svelte'
@@ -86,6 +87,7 @@
 
   const keys = (e: KeyboardEvent) => {
     e.stopPropagation()
+    if (isComposing(e)) return
     if (e.key === 'Escape') ui.find = null
     else if (e.key === 'Enter') {
       e.preventDefault()

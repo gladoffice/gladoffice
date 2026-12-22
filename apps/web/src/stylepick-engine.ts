@@ -20,13 +20,13 @@ import {
   type OptionFile,
 } from '@gladoffice/stylepick/engine'
 import type { StyleOptionIds } from '@gladoffice/stylepick/engine/blank'
-import { fetchData, type ReadData } from './stylepick-data'
+// Types only: a value import made this chunk import the page's style-service chunk (where
+// Rollup put stylepick-data), and through it the chunk with Vite's modulepreload polyfill,
+// which reads `document` when it loads and so broke the preview worker.
+import type { ReadData } from './stylepick-data'
 
 /** every style item, the design items and texture, ornaments and layout */
 type StyleItem = Parameters<typeof optionPath>[0]
-
-// the preview worker reads the data with the same reader
-export { fetchData, type ReadData }
 
 /**
  * The engine as the design service and the preview worker call it, its data read with

@@ -31,8 +31,14 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   use), search, line numbers, soft wrap and the theme tokens. The Find and Go to Line
   panels' fields and buttons take the tokens too (`apps/code/src/theme.ts`), never
   CodeMirror's stock white fields and grey gradients, so they read in both themes.
+  A panel shows whole while the editor has the room (the text gives way, never the Replace
+  row), and a press on its buttons leaves the focus in its field, so closing it gives the
+  focus back to the text in Safari too.
   Acceptance: `the Find bar's fields and buttons follow the theme in light and dark`
-  (`e2e/web/code.spec.ts`).
+  (`e2e/web/code.spec.ts`), `Code phone Find and Replace changes text and returns to editing`,
+  `Code phone Go to Line moves the caret and closes` (`e2e/web/narrow-code-dialogs.spec.ts`),
+  `a press on a button of the Go to Line and Find panels leaves the focus in their field`
+  (`apps/code/tests/editing-keys.test.ts`).
 - **Toolbar and status bar:** the File row's menus, menus and toolbar buttons are the SVG
   family's (shell.md, Editor families; owner, 2026-11-17). The shared File menu (Open, Save, Save As, Print), then
   quick access, then for a Markdown file an Outline menu of its headings (indented by

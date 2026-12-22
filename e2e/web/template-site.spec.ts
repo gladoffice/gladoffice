@@ -9,13 +9,13 @@
 // the picture site (docs/spec/architecture.md, Pictures site), another origin of the same
 // site in production; without it from the template files' img/ folder. Several picture
 // sites are listed in order, comma-separated, as GLADOFFICE_IMAGES_URL lists them.
-import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { TEMPLATE_FOLDER, templateShardFile } from '@gladoffice/templates/shards'
 import { decodeSummary } from '@gladoffice/templates/summary-core'
-import { fallbackFileApis, repoRoot, useTemplate } from './helpers'
+import { fallbackFileApis, goOffline, repoRoot, useTemplate, watchRefusals } from './helpers'
 
 const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
 let site = templateSite
@@ -38,22 +38,6 @@ const firstPicture = readdirSync(resolve(templates, 'assets/img')).find(
 )!
 // a style picture of the image library, which has a thumbnail (IMAGES.md, Style pictures)
 const styleThumb = readdirSync(resolve(templates, 'assets/img/thumb')).sort()[0]!
-
-/** Console messages that mean a cross-origin load was refused (CORS, CORP/COEP, CSP). */
-function watchRefusals(page: Page): string[] {
-  const refusals: string[] = []
-  const check = (message: ConsoleMessage) => {
-    const text = message.text()
-    // the Trusted Types policy is report-only (architecture.md): the browser's note that it
-    // has nowhere to report is no refusal
-    if (/report-only/i.test(text)) return
-    if (/CORS|Cross-Origin|Content Security Policy|Content-Security-Policy/i.test(text))
-      refusals.push(text)
-  }
-  // the page's console events include its editor frames'
-  page.on('console', check)
-  return refusals
-}
 
 async function designReady(page: Page) {
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
@@ -326,7 +310,7 @@ test('a deck from the template site exports to PowerPoint with its pictures', as
 test('a template opened once opens again offline', async ({ page, context, browserName }) => {
   test.skip(
     browserName === 'webkit',
-    'Offline navigation is not emulable in Playwright WebKit (see offline.spec.ts).',
+    'Offline navigation is not emulable in Playwright WebKit (webkitCannotEmulateOffline).',
   )
   await page.goto('/')
   await serviceWorkerInControl(page)
@@ -349,7 +333,7 @@ test('a template opened once opens again offline', async ({ page, context, brows
       ),
     )
     .toBe(true)
-  await context.setOffline(true)
+  if (!(await goOffline(page, context, browserName))) return
   // Home, not the open tab's route: a reload there would reactivate the tab once the
   // session is restored, hiding Home while the gallery opens
   await page.goto('/')

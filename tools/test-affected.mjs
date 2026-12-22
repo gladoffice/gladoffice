@@ -23,6 +23,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { FILES as REPLACEMENT_FILES } from './check-replacements.mjs'
 import { runCachedSuite } from './test-green-cache.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -264,6 +265,17 @@ export function planChecks({ changed, workspaces, e2eImports, toolTests = [], ba
     )
   )
     commands.push('bun run check:storage-access')
+  // new text given to .replace() as a string (quality.md, Code: Replacement text)
+  if (
+    changed.some(
+      (f) =>
+        REPLACEMENT_FILES.test(f) ||
+        /^tools\/(?:check-replacements\.mjs|replacements-allowlist\.json)$/.test(f),
+    )
+  )
+    commands.push('bun run check:replacements')
+  // a key of an input method is asked through one helper (quality.md, Enter during IME composition)
+  if (changed.some(isOwnCode)) commands.push('bun run check:composing')
   // a test that compares elapsed time with a fixed limit (docs/testing/e2e.md, Timing in tests)
   if (
     changed.some(

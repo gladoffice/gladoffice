@@ -167,8 +167,8 @@ export function attr(el: El, name: string): string | undefined {
 export function setAttr(el: El, name: string, value: string): void {
   const re = new RegExp(`(\\s${name.replace(/[.:]/g, '\\$&')}\\s*=\\s*)("[^"]*"|'[^']*')`)
   el.open = re.test(el.open)
-    ? el.open.replace(re, `$1"${value}"`)
-    : el.open.replace(/\s*(\/?>)$/, ` ${name}="${value}"$1`)
+    ? el.open.replace(re, (_m, before: string) => `${before}"${value}"`)
+    : el.open.replace(/\s*(\/?>)$/, (_m, end: string) => ` ${name}="${value}"${end}`)
   touch(el)
 }
 /** Take attribute `name` off `el`'s open tag, in either quote style. */

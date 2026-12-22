@@ -88,7 +88,7 @@ export default {
   quickbarShowInFolder: 'הצגה בתיקייה',
   quickbarNotConverted: '{name}: {reason}',
   quickbarFailed: 'ההמרה נעצרה: {error}',
-  quickbarMenuOpen: 'Open with GladOffice',
-  quickbarMenuConvert: 'Convert with GladOffice…',
-  quickbarMenuConvertNote: 'Convert the selected files with the GladOffice quick bar',
+  quickbarMenuOpen: 'פתיחה באמצעות GladOffice',
+  quickbarMenuConvert: 'המרה באמצעות GladOffice…',
+  quickbarMenuConvertNote: 'המרת הקבצים שנבחרו באמצעות הסרגל המהיר של GladOffice',
 } satisfies Record<keyof typeof en, string>

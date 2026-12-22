@@ -747,6 +747,9 @@ describe('signature review (docs/spec/pdf-digital-signatures.md)', () => {
     expect(await ltv([delegated, revoked])).not.toBe('verified');
     const exempt = responder('22', true);
     expect(await ltv([await ocspResponse(targets, exempt.cert, exempt.key)])).toBe('verified');
+    // a responder that cannot be revoked itself still does not vouch for another one
+    const cleared = await ocspResponse([{ cert: plain.cert }], exempt.cert, exempt.key);
+    expect(await ltv([delegated, cleared])).not.toBe('verified');
     const leafRevoked = await ocspResponse(
       [{ cert: leaf, status: 'revoked' }, { cert: tsa }],
       plain.cert,

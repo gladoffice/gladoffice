@@ -15,6 +15,7 @@
   import Menu from './PageRibbonMenu.svelte'
   import Palette from './RibbonColorPalette.svelte'
   import Dialog from './Dialog.svelte'
+  import { isComposing } from '@gladoffice/ui/composing'
   let {
     editor,
     hasDoc,
@@ -314,7 +315,7 @@
         placeholder={t('ribbonWatermarkPh')}
         aria-label={t('ribbonWatermarkCustomTitle')}
         onkeydown={(event) => {
-          if (event.key === 'Enter' && !event.isComposing) {
+          if (event.key === 'Enter' && !isComposing(event)) {
             event.preventDefault()
             submitWatermark()
           }

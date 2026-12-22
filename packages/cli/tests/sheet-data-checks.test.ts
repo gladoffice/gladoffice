@@ -17,7 +17,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
  * A minimal workbook, one sheet, inline strings. Style 1 is the Text format (@), style 2 the
  * quote prefix.
  */
-function workbook(rows: Value[][]): string {
+function workbook(rows: Value[][], parts: Record<string, string | Uint8Array> = {}): string {
   const cell = (v: Value, ref: string) => {
     if (v === null) return ''
     if (typeof v === 'number') return `<c r="${ref}"><v>${v}</v></c>`
@@ -60,11 +60,16 @@ function workbook(rows: Value[][]): string {
       '<xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
       '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" quotePrefix="1"/></cellXfs></styleSheet>',
     'xl/worksheets/sheet1.xml': sheet,
+    ...parts,
   }
   const path = join(tempDir(), 'data.xlsx')
   writeFileSync(
     path,
-    zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, strToU8(v)]))),
+    zipSync(
+      Object.fromEntries(
+        Object.entries(files).map(([k, v]) => [k, typeof v === 'string' ? strToU8(v) : v]),
+      ),
+    ),
   )
   return path
 }
@@ -72,6 +77,7 @@ function workbook(rows: Value[][]): string {
 interface Issue {
   code: string
   level: string
+  path?: string
   sheet?: string
   cell?: string
   range?: string
@@ -115,6 +121,23 @@ describe('sheet check data types', () => {
     // the minority under 5 %: one note in a long column
     const long = column('Units', [...Array.from({ length: 30 }, (_, i) => i + 1), 'see note'])
     expect(await issues(workbook(long), 'mixed_types')).toEqual([])
+  })
+
+  it('broken_xml names a table, drawing or chart part that is not well-formed', async () => {
+    const good = '<table><tableColumns><tableColumn name="A"/></tableColumns></table>'
+    const path = workbook([['A']], {
+      'xl/tables/table1.xml': good,
+      'xl/tables/table2.xml': good.replace('"A"/>', '"A</table>'),
+      'xl/drawings/drawing1.xml': '<a><b></a>',
+      // UTF-16, which Office reads
+      'xl/tables/table3.xml': new Uint8Array(Buffer.from(`\ufeff${good}`, 'utf16le')),
+      'xl/tables/table4.xml': new Uint8Array(Buffer.from(`\ufeff${good}`, 'utf16le').swap16()),
+    })
+    const found = await issues(path, 'broken_xml')
+    expect(found.map((i) => [i.level, i.path])).toEqual([
+      ['error', 'xl/tables/table2.xml'],
+      ['error', 'xl/drawings/drawing1.xml'],
+    ])
   })
 
   it('text_numbers lists numbers stored as text but not codes, Text-formatted or quote-prefixed cells', async () => {

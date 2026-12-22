@@ -23,6 +23,8 @@ readers or DSL planner. Ribbon edits load the shared operation executor when nee
 undo batching and structural formula-deletion checks remain available at startup.
 A failed module load reports its error and a later request can retry. Closing the
 editor while loading disposes the eventual controller without launching the dock.
+Until the first workbook is open, requests wait for it: the grid holds a placeholder
+([agent-editors.md](agent-editors.md), A document still opening).
 
 ## Prompt
 
@@ -157,9 +159,14 @@ with "The grid is not on screen" and could not look at its own result;
 `a background tab renders its active sheet as printed instead of refusing`,
 `apps/sheets/tests/ai-render-background.test.ts`). A grid on screen whose canvas Univer has
 not sized yet (1×1, a frame or more after a new sheet shows) is rendered once Univer sizes it,
-waiting at most 120 frames: a render right after a new sheet opened gave the AI a 1×1 picture
-on a busy machine (web.yml burn-in, 2026-12-20; `a grid Univer has not sized yet is rendered
-once Univer sizes it`, `apps/sheets/tests/ai-render-grid-size.test.ts`). See
+waiting at most 5 seconds, then as printed: a render right after a new sheet opened gave the AI
+a 1×1 picture on a busy machine (web.yml burn-in, 2026-12-20; `a grid Univer has not sized yet
+is rendered once Univer sizes it`, `a render where the browser draws no frames does not wait
+for one`, `apps/sheets/tests/ai-render-grid-size.test.ts`). In a hidden window
+(minimised or covered), which paints no frames, such a canvas is not waited for: the sheet is
+laid out as printed, or, while the workbook still loads, the call answers "busy" at once
+(2026-12-22; `a hidden window, which paints no frames, renders the sheet as printed at once`,
+`apps/sheets/tests/ai-render-background.test.ts`). See
 [agent-editors.md](agent-editors.md#render).
 
 ## Editor operations
