@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentSurface } from '@gladoffice/platform'
 import { lazyAgentSurface } from '@gladoffice/platform/lazy-agent-surface'
+import { resolveKind } from '../export/html/kind'
 import { editor } from '../store/editorStore.svelte'
 import type { ArtboardSurfaceOptions } from './surface'
 
@@ -37,8 +38,7 @@ export function createLazyArtboardAgentSurface(
   let flyThroughOps: Promise<FlyThroughOps> | undefined
   /** the fly-through ops while a deck, a video or a website is open (fly-through.md, 6) */
   const syncFlyThroughOps = () => {
-    const kind = store.documentNow.kind
-    const supportsFlyThrough = kind === 'deck' || kind === 'video' || kind === 'site'
+    const supportsFlyThrough = ['deck', 'video', 'site'].includes(resolveKind(store.documentNow))
     if (!supportsFlyThrough && !flyThroughOps) return undefined
     flyThroughOps ??= import('./fly-through-ops').then(
       ({ registerFlyThroughOps, dropFlyThroughOps }) => ({
