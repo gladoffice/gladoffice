@@ -60,12 +60,12 @@ export function slidesCssErrors(preload, sizeOf) {
     : []
 }
 
-// Docs loads picture decoders, extra ribbon tabs, dialogs, side panels, navigation, text-file
-// and chart parts, React, the paste parser, the PPTX writer, the export language detector and
-// the agent surface with its tools and guide on use.
+// Docs loads picture decoders, the engine's save, extra ribbon tabs, dialogs, side panels,
+// navigation, text-file and chart parts, React, the paste parser, the PPTX writer, the export
+// language detector and the agent surface with its tools and guide on use.
 const docsOnUse = new RegExp(
   [
-    /packages\/docx-engine\/src\/(?:metafile|tiff)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\//,
+    /packages\/docx-engine\/src\/(?:metafile|tiff|patch)\.ts$|packages\/docx-engine\/src\/vendor\/emf-converter\/|node_modules\/utif2\//,
     /apps\/docs\/src\/web-svelte\/(?:Insert|Draw|Design|Layout|References|Review|View|HeaderFooterTools|TableDesign|TableLayout|PictureTab|ShapeFormatTab)\.svelte$/,
     /apps\/docs\/src\/web-svelte\/(?:Shortcuts|InsertDialog|FieldDialog|Zoom|InsertEquation|ImageViewer|FontDialog|ParagraphDialog|TablePropertiesDialog|TableCellsDialog|DefineBulletDialog|DefineNumberFormatDialog|DefineMultilevelDialog|SetNumberingValueDialog|AdjustListIndentsDialog)\.svelte$/,
     /apps\/docs\/src\/web-svelte\/(?:PromptModal|PagePreview|Print|WordCount|AutoCorrect|Preferences|ProtectDialog|PasswordDialog|PageNumberFormat|PasteSpecial|StyleDialog|CropDialog|NavigationPane|MarkdownTools|CommentsPanel|StylesPane|ComparePanel|AiAskPopover|ContextMenu)\.svelte$/,

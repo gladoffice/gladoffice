@@ -440,6 +440,7 @@ test('Docs first open holds none of the parts it loads on use', () => {
   for (const module of [
     'packages/docx-engine/src/metafile.ts',
     'packages/docx-engine/src/tiff.ts',
+    'packages/docx-engine/src/patch.ts',
     'apps/docs/src/web-svelte/Insert.svelte',
     'apps/docs/src/web-svelte/FontDialog.svelte',
     'apps/docs/src/web-svelte/NavigationPane.svelte',
