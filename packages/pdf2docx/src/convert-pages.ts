@@ -312,7 +312,7 @@ export function analyzeExtractedPages(
     opts.renderPage?.(i, opts.renderScale ?? 2) ?? undefined
 
   // P6: the source document renders its headers/footers/page numbers onto
-  // every page — detected across pages and dropped (first occurrence kept)
+  // every page — detected across pages and moved to the header and footer,
   // so they do not repeat through the rebuilt body text. Absolute layout
   // (pptx) has no header seat and a slide is its page: every line stays.
   const furniture = detectFurniture(
@@ -322,13 +322,10 @@ export function analyzeExtractedPages(
       chars: p.chars,
       skip: p.scanned || p.degraded || opts.absoluteLayout === true,
     })),
-    // cell-data: repeated lines with no header/footer seat keep every
-    // occurrence — deleting data breaks the xlsx promise
-    { keepUnemitted: opts.cellData === true },
   )
   if (furniture.droppedLines > 0) {
     warnings.push(
-      `headers/footers: ${furniture.droppedLines} repeated line(s) detected across pages and deduplicated`,
+      `headers/footers: ${furniture.droppedLines} repeated line(s) moved from the pages to the header or footer`,
     )
   }
 

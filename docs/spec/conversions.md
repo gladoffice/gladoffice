@@ -624,7 +624,9 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   Word takes such a line as its page header (the number as a PAGE field) and Excel as each
   sheet's print header (`&P`). PowerPoint has no header seat and a slide is its page, so
   every slide keeps its page's lines, running headers included (2026-11-19; before, they
-  were removed from every slide and lost).
+  were removed from every slide and lost). A line leaves the page only when it is written in
+  the header or footer: a third repeated line, or page numbers that do not count from the
+  file's first page, stay in the text of every page (2026-12-22).
 
 Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.test.ts`,
 `packages/pdf2docx/tests/convert-pages.test.ts`):
@@ -635,6 +637,8 @@ Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.t
 - `a text file offers Docs under Open with`
 - `a PDF page’s running header stays on its slide in PowerPoint`
 - `Excel carries the running header as each sheet’s print header, page number as &P`
+- `a two-page letterhead loses only the lines that became the header`
+  (`packages/pdf2docx/tests/furniture.test.ts`)
 
 E2E (`e2e/web/pdf-images.spec.ts`): `a TIFF picture becomes a PDF page`.
 

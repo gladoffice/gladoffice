@@ -161,7 +161,7 @@ describe('detectFurniture: hf re-emission (P17)', () => {
     const pages = [0, 1, 2, 3].map((i) => pageOf(i, footer(String(i + 5)), body(`B ${i}`)))
     const { hf, droppedLines } = detectFurniture(pages)
     expect(hf).toHaveLength(0)
-    expect(droppedLines).toBe(4) // still dropped from the body
+    expect(droppedLines).toBe(0) // no footer carries them, so they stay in the body
   })
 
   it('flags a header that skips the first page (cover) for titlePg handling', () => {
@@ -198,7 +198,7 @@ describe('detectFurniture: page-tracking mixed headers (P30 B)', () => {
   })
 })
 
-describe('detectFurniture: keepUnemitted (cell-data)', () => {
+describe('detectFurniture: lines without a header or footer seat', () => {
   const line = (text: string, y: number) => mkText(text, 72, { y }).chars
   // three repeated top-band slots: the 2-per-band hf cap seats Alpha + Beta,
   // Gamma gets no header line
@@ -212,28 +212,42 @@ describe('detectFurniture: keepUnemitted (cell-data)', () => {
     ),
   )
 
-  it('default: an unseated slot keeps only its first occurrence', () => {
-    const { droppedLines, hf } = detectFurniture(pages)
-    expect(hf).toHaveLength(2)
-    // 2 emitted slots × 4 pages + unseated slot's pages 2-4
-    expect(droppedLines).toBe(11)
-  })
-
-  it('cell-data: an unseated slot keeps every occurrence', () => {
-    const { drop, droppedLines, hf } = detectFurniture(pages, { keepUnemitted: true })
+  it('an unseated slot keeps every occurrence', () => {
+    const { drop, droppedLines, hf } = detectFurniture(pages)
     expect(hf).toHaveLength(2)
     expect(droppedLines).toBe(8)
     const droppedText = drop.flatMap((s) => [...s].map((c) => c.text)).join('')
     expect(droppedText).not.toContain('Gamma')
   })
 
-  it('cell-data: a sporadic page number with no hf seat stays in the cells', () => {
-    // pageno on 2 of 8 pages: over PAGENO_MIN_PAGES, under repeatMin → never
-    // emitted; default drops it, cell-data keeps it
+  it('a two-page letterhead loses only the lines that became the header', () => {
+    const head = [
+      'ACME LTD',
+      '12 High Street',
+      'London N1 1AA',
+      'Tel 020 7946 0000',
+      'VAT 123456789',
+    ]
+    const { drop, hf } = detectFurniture(
+      [0, 1].map((i) =>
+        pageOf(
+          i,
+          ...head.map((text, n) => line(text, HEIGHT - 22 - n * 14)),
+          body(`Receipt ${i + 1}`),
+        ),
+      ),
+    )
+    for (const page of drop) {
+      const dropped = [...page].map((c) => c.text).join('')
+      expect(dropped).toBe(hf.map((h) => h.text).join(''))
+    }
+  })
+
+  it('a sporadic page number with no hf seat stays in the body', () => {
+    // pageno on 2 of 8 pages: over PAGENO_MIN_PAGES, under repeatMin → never emitted
     const eight = [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
       pageOf(i, body(`Body text ${'q'.repeat(i)}`), ...(i < 2 ? [footer(`- ${i + 1} -`)] : [])),
     )
-    expect(detectFurniture(eight).droppedLines).toBe(2)
-    expect(detectFurniture(eight, { keepUnemitted: true }).droppedLines).toBe(0)
+    expect(detectFurniture(eight).droppedLines).toBe(0)
   })
 })

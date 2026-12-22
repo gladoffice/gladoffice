@@ -8,10 +8,11 @@
  *
  * Two rules, both restricted to the page-top/page-bottom bands:
  *  - repeated lines: same normalized text at the same edge distance on
- *    enough pages → header/footer; the FIRST occurrence stays (content is
- *    never fully dropped), the repeats go;
+ *    enough pages → header/footer;
  *  - page numbers: digit/roman-only lines (with decorations, "Page N of M"
- *    style included) at a shared edge distance on ≥2 pages → all go.
+ *    style included) at a shared edge distance on enough pages → a PAGE field.
+ *
+ * A line that gets no place in the header or footer stays in the body on every page.
  *
  * Text appearing at the top of only one or two pages is content, not a
  * header — the repeat threshold scales with the page count; in a two-page
@@ -243,10 +244,7 @@ function textHf(band: 'top' | 'bottom', slot: Slot, firstTextPage: number): Furn
 }
 
 /** Detect repeated headers/footers + page numbers across a document's pages. */
-export function detectFurniture(
-  pages: readonly FurniturePage[],
-  { keepUnemitted = false }: { keepUnemitted?: boolean } = {},
-): FurnitureResult {
+export function detectFurniture(pages: readonly FurniturePage[]): FurnitureResult {
   const drop: Array<Set<PdfChar>> = pages.map(() => new Set())
   const textPages = pages
     .map((page, at) => ({ page, at }))
@@ -285,6 +283,16 @@ export function detectFurniture(
     ['bottom', bottom],
   ] as const) {
     let emitted = 0
+    // only a line that shows again in the header or footer leaves the body, and then on
+    // every page; a slot without a seat there stays where it is
+    const seat = (entry: FurnitureHf, slot: Slot) => {
+      hf.push(entry)
+      emitted++
+      for (const line of slot.lines) {
+        for (const c of line.chars) drop[line.page]!.add(c)
+        droppedLines++
+      }
+    }
     // page-number slots first: all page numbers share one normalized key ('#')
     // only per decoration style, so cluster them together regardless of text
     const numbered = band.filter((l) => l.pageNo)
@@ -296,40 +304,14 @@ export function detectFurniture(
         slot.pages.size >= repeatMin && emitted < HF_MAX_PER_BAND
           ? pageNoHf(bandName, slot, firstTextPage)
           : null
-      if (entry) {
-        hf.push(entry)
-        emitted++
-      }
-      // cell-data promises the data survives somewhere: a slot with no
-      // header/footer seat stays in the cells instead of vanishing
-      if (!entry && keepUnemitted) continue
-      for (const line of slot.lines) {
-        for (const c of line.chars) drop[line.page]!.add(c)
-        droppedLines++
-      }
+      if (entry) seat(entry, slot)
     }
     const consumed = new Set<BandLine>()
     for (const slot of slotsOf(band.filter((l) => !l.pageNo))) {
       if (slot.pages.size < repeatMin) continue
       for (const l of slot.lines) consumed.add(l)
       const entry = emitted < HF_MAX_PER_BAND ? textHf(bandName, slot, firstTextPage) : null
-      const ordered = [...slot.lines].sort((a, b) => a.page - b.page)
-      if (entry) {
-        // the slot re-renders as a real header/footer on EVERY page — the
-        // first occurrence must go too, or its page shows the line twice
-        hf.push(entry)
-        emitted++
-        for (const line of ordered) {
-          for (const c of line.chars) drop[line.page]!.add(c)
-          droppedLines++
-        }
-      } else if (!keepUnemitted) {
-        // keep the first occurrence — headers usually carry real content once
-        for (const line of ordered.slice(1)) {
-          for (const c of line.chars) drop[line.page]!.add(c)
-          droppedLines++
-        }
-      }
+      if (entry) seat(entry, slot)
     }
     // page-tracking mixed headers (P30 B): "Form X (Rev. …) Page N" repeats
     // with a varying page number, so the verbatim pass above never groups it.
@@ -343,13 +325,7 @@ export function detectFurniture(
     for (const slot of slotsOf(masked)) {
       if (slot.pages.size < repeatMin || emitted >= HF_MAX_PER_BAND) continue
       const entry = pageNoHf(bandName, slot, firstTextPage)
-      if (!entry) continue
-      hf.push(entry)
-      emitted++
-      for (const line of slot.lines) {
-        for (const c of line.chars) drop[line.page]!.add(c)
-        droppedLines++
-      }
+      if (entry) seat(entry, slot)
     }
   }
   return { drop, droppedLines, hf }
