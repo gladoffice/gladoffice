@@ -156,8 +156,8 @@ double-struck letters`, `cancel directions and one-way phantoms reach the OMML`,
   `latexToMathML gives the MathML or the error`.
 - `packages/math-latex/tests/omml.test.ts`: `Word's equations read back as LaTeX that
 parses into the same formula`, `Unicode math letters read back as font commands`, `gives
-null for what is not one formula`, `numeric character references are read as their
-characters`, `tracked insertions and content controls keep their content, deletions go`, `cancel directions and one-way phantoms read back as
+null for what is not one formula`, `upright words keep the spaces between them`,
+  `numeric character references are read as their characters`, `tracked insertions and content controls keep their content, deletions go`, `cancel directions and one-way phantoms read back as
 they were written`,
   `capital Greek is upright and a function name is followed by a thin space`, `an equation
 array aligns its rows at the & marks`, `the equation takes the size of its runs`,

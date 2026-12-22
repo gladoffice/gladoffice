@@ -191,6 +191,9 @@ describe('markdown pipeline', () => {
     const splitSaved = await serializeMarkdown(split)
     expect(splitSaved.trim()).toBe('Price \\$**a**\\$ each, and \\$5 later')
     expect(JSON.stringify(await parseMarkdown(splitSaved))).not.toContain('inlineMath')
+    // an escaped dollar inside a formula, as the exports write one, belongs to it
+    const price = JSON.stringify(await parseMarkdown('Total $\\text{5\\$} + x$ now'))
+    expect(price).toContain('"latex":"\\\\text{5\\\\$} + x"')
     // formulas still read as formulas
     const math = JSON.stringify(await parseMarkdown('Inline $x^2$ here\n\n$$\ny^2\n$$\n'))
     expect(math).toContain('"type":"inlineMath","attrs":{"latex":"x^2"}')

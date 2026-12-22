@@ -72,6 +72,13 @@ describe('ommlToLatex', () => {
       expect(ommlToLatex(`<m:oMath>${latexToOmml(latex)}</m:oMath>`)).toBe(latex)
   })
 
+  it('upright words keep the spaces between them', () => {
+    expect(ommlToLatex(`<m:oMath>${r('for all', P)}${r('x')}</m:oMath>`)).toBe(
+      String.raw`\text{for all}x`,
+    )
+    expect(ommlToLatex(`<m:oMath>${r('d', P)}${r('x')}</m:oMath>`)).toBe(String.raw`\mathrm{d}x`)
+  })
+
   it('numeric character references are read as their characters', () => {
     const xml = `<m:oMath>${r('a&#8722;b&#x3C0;')}</m:oMath>`
     expect(ommlToLatex(xml)).toBe(String.raw`a - b\pi`)

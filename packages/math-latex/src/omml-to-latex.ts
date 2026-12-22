@@ -234,6 +234,8 @@ function runLatex(r: El, inEqArr: boolean): string {
     const name = text.replace(/[\u2061\u2062\u2063\u200B]/g, '').trim()
     const fn = lookup().functions.get(name)
     if (fn) return `\\${fn} `
+    // words: math mode would drop the spaces between them
+    if (/\p{L}\s+\p{L}/u.test(text) && /^[\p{L}\d\s.,;:]+$/u.test(text)) return `\\text{${text}}`
   }
   if (!scr && sty === undefined) return chars(text, inArray)
   const command = fontCommand(scr, sty)
