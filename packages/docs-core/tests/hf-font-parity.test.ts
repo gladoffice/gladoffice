@@ -18,6 +18,54 @@ import { applyHfText, hfEditText } from '../src/editor/hf-text'
 
 beforeAll(() => loadMoreOps())
 
+it('set_header_footer leaves a line whose text stays as it was', () => {
+  const name = { align: 'right' as const, runs: [{ text: 'Acme ', bold: true }, { text: 'Ltd' }] }
+  const tel = { runs: [{ text: 'Tel 1', italic: true }] }
+  const { paras } = applyHfText({ text: '', paras: [name, tel] }, 'Acme Ltd\nTel 2')
+  expect(paras).toEqual([name, { runs: [{ text: 'Tel 2', italic: true }] }])
+})
+
+it('set_header_footer keeps the text after a symbol and refuses a locked line', () => {
+  const phone = { text: '\u260E', sym: { font: 'Wingdings', char: 'F028' } }
+  const logo = { source: 1, locked: true as const, runs: [{ text: 'Logo' }] }
+  const blank = { source: 2, locked: true as const, runs: [] }
+  const value = { text: '', paras: [{ runs: [phone, { text: ' 555' }] }, logo, blank] }
+  const next = applyHfText(value, '\u260E 555!\nLogo')
+  expect(next.paras).toEqual([{ runs: [phone, { text: ' 555!' }] }, logo, blank])
+
+  let state = {
+    sections: [
+      {
+        lastBlockIndex: 0,
+        headerRefs: { default: 'rId7' },
+        footerRefs: {},
+      } as unknown as SectionInfo,
+      { lastBlockIndex: 1, headerRefs: {}, footerRefs: {} } as unknown as SectionInfo,
+    ],
+    edits: {},
+    links: {},
+    parsed: { hfParts: { rId7: { ...value, hasPageNumber: false } } },
+  } as unknown as HfSectionState
+  const store: HfStore = {
+    state: () => state,
+    setEdits: (edits) => (state = { ...state, edits }),
+    setLinks: (links) => (state = { ...state, links }),
+    variantOn: () => false,
+    setVariant: () => {},
+  }
+  const req = { kind: 'header', view: 'default' } as const
+  // refused, it changes nothing, the link to the previous section included
+  const untouched = state
+  expect(setHf(store, { ...req, section: 1, linkToPrevious: false, text: 'Only' })).toMatch(
+    /"Logo"/,
+  )
+  expect(state).toBe(untouched)
+  expect(setHf(store, { ...req, text: '\u260E 555\nOther' })).toMatch(/"Logo"/)
+  expect(setHf(store, { ...req, text: 'Only' })).toMatch(/"Logo"/)
+  expect(state.edits).toEqual({})
+  expect(setHf(store, { ...req, text: 'New\nLogo' })).toBeNull()
+})
+
 it('set_header_footer aligns, formats and adds a date field, and reading shows its token', () => {
   const next = applyHfText({ text: '' }, 'Draft {DATE}\n{PAGE}', {
     align: 'right',

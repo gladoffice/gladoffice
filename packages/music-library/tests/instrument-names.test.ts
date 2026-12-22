@@ -18,6 +18,8 @@ const REPLACED_BY = new Set([
   'GPT 6.3 Astra max',
   'Gemini 4 Neon xhigh',
   'Claude Fable 5.2 medium',
+  'Claude Opus 5.6 max',
+  'Claude Opus 5.6 xhigh',
 ])
 
 const score = (tracks: [string, InstrumentPreset][]): MusicDoc => {

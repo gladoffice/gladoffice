@@ -448,6 +448,12 @@ Hearth", `synthwave-12` "Postcards from Saturn" and `upbeat-pop-02` "Apricots by
 replaces the GPT 6.3 Astra max score of MUS5 (below); every metadata field is kept and the length
 is unchanged.
 
+**Three pieces composed again by Claude Opus 5.6** (chosen by listening, 2026-12-22):
+`c-pop-07` "Paper Boat Home" ("Claude Opus 5.6 max"), `suspense-20` "Under the Grating" and
+`irish-folk-08` "Last Paper Lantern" (both "Claude Opus 5.6 xhigh") replace the GPT 6.3 Astra max
+scores of MUS5. Title, description, style, moods, uses, tags, tempo, key, meter and loop are
+kept, so the translations stay valid; the instruments of the last two change.
+
 **Video scores composed again (MUS4, owner request 2026-12-16).** The other GPT 6.2 Astra xhigh
 video scores are composed again by GPT 6.3 Astra max, delivered by Dot one zip per
 batch (`gladoffice-dot-MUS4-lane<N>-b<NNN>[-r<k>]-delivery-<date>.zip`, each piece
@@ -1984,6 +1990,19 @@ Acceptance (`packages/music-library/tests/instrument-names.test.ts`):
 
 - `a track is renamed when its name mentions an instrument its preset is not`
 - `every re-orchestrated library track name fits its instrument, and only names changed (owner, 2026-11-02)`
+
+## Bells in tune
+
+Every `bell` track has `ratio` 3.5, the only value at which the bell is in tune
+([music-classic-keys.md](music-classic-keys.md)). On 2026-12-22, 203 tracks in 201 pieces had
+another value, written as if it were the ratio of an FM bell. They were set to 3.5 with the
+corrected top tube, and each track's `gainDb` was moved so that its notes are, on average, as
+loud as before; notes and every other setting are unchanged. Eight pieces already at 3.5 with
+bell notes above D5 had their gain moved the same way, for the corrected top tube.
+
+Acceptance (`packages/music-library/tests/catalog.test.ts`):
+
+- `every bell in the library is in tune`
 
 ## Re-balance for the compressed master
 

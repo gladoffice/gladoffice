@@ -28,6 +28,18 @@ its settling, `decay` changes modal damping and `release` damps the tube after n
 A tubular bell has a perceived strike pitch and inharmonic modes, so tuning is checked
 from its fitted modal frequencies rather than a periodicity tracker.
 
+**In tune only at `ratio` 3.5.** There the struck partials lie on 2, 3 and 4 times the
+written note; any other `ratio` moves them off it, and the melody sounds wrong. `ratio` is
+not the modulator ratio of an FM bell, although most library pieces with a bell were written as
+if it were; they were retuned on 2026-12-22 (music-library.md, Bells in tune). The parameter
+stays, as saved files use it; `setTrackInstrument` tells agents to leave it at 3.5.
+
+**The top tube.** The recording of the highest tube (MIDI 76), which plays every note from
+there up, rings its minor-third hum (partial 1.24) 7 to 10 dB louder than its octave.
+`correctTopTube` in `tools/analyze/classic-keys.ts`, applied by `fit bell`, gives it the
+balance of the tube below: the octave takes the third's level, the third lies 14 dB under
+it, and the other partials below the octave are 8 dB lower.
+
 Acceptance in `tests/instruments/classic-keys.test.ts`:
 
 - `old classic keyboard parameters still parse and render`
@@ -37,6 +49,7 @@ Acceptance in `tests/instruments/classic-keys.test.ts`:
 - `electric piano velocity adds pickup bark and the tine control adds a bell attack`
 - `organ drawbars select their own ranks and zero drawbars are silent`
 - `tubular bell modes keep their measured frequency ratios`
+- `every bell tube rings a harmonic of its note loudest`
 - `classic keyboard controls remain audible`
 
 References, their individual licence quotations and original file URLs are recorded
