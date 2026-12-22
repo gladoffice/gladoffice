@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * PostScript font name → family name heuristic (P5). PDFs frequently carry
  * only the PS name (`NotoSansSC-Regular`, `Arial-BoldMT`); written into
@@ -121,8 +123,10 @@ export function stripTrailingStyleWords(family: string): string {
 export function familyFromPsName(psName: string): string {
   const name = psName.replace(SUBSET_PREFIX, '').trim()
   if (!name || name.includes(' ')) return name
-  // these names are the family verbatim — no splitting, no suffix surgery
-  if (VERBATIM_FAMILY_PS_NAMES.has(name)) return name
+  // these names are the family verbatim — no splitting, no suffix surgery;
+  // Word writes their bold and italic after a comma (SimSun,Bold)
+  const beforeComma = name.split(',')[0]!
+  if (VERBATIM_FAMILY_PS_NAMES.has(beforeComma)) return beforeComma
   // suffix segments that are pure style modifiers get dropped
   // (NotoSansSC-Regular, Arial-BoldMT, Helvetica,Bold)
   const [base = '', ...suffixes] = name.split(/[-,]/)

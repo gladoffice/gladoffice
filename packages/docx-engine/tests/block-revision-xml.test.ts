@@ -41,6 +41,22 @@ describe('whole-paragraph revisions in Word form', () => {
     expect(readParagraphRevision(revised)?.plainXml).toBe('<w:p><w:r><w:t>new</w:t></w:r></w:p>')
   })
 
+  it('marks the runs of an inline content control, and reads them back', () => {
+    const control = (content: string) =>
+      '<w:sdt><w:sdtPr><w:rPr><w:b/></w:rPr><w:citation/></w:sdtPr><w:sdtEndPr><w:rPr/></w:sdtEndPr>' +
+      `<w:sdtContent>${content}</w:sdtContent></w:sdt>`
+    const plain = `<w:p><w:r><w:t>See </w:t></w:r>${control('<w:r><w:t>(Smith)</w:t></w:r>')}</w:p>`
+    const deleted = paragraphRevisionXml(plain, mark)!
+    expect(deleted).toContain('<w:sdtContent><w:del ')
+    expect(deleted).toContain('<w:delText>(Smith)</w:delText>')
+    expect(deleted).not.toMatch(/<w:t[\s>]/)
+    expect(deleted).toContain('<w:sdtPr><w:rPr><w:b/></w:rPr><w:citation/></w:sdtPr>')
+    expect(readParagraphRevision(deleted)?.plainXml).toBe(plain)
+    const inserted = paragraphRevisionXml(plain, { kind: 'ins', author: 'Bo' })!
+    expect(inserted).toContain('<w:sdtContent><w:ins w:id="0" w:author="Bo"><w:r>')
+    expect(readParagraphRevision(inserted)?.plainXml).toBe(plain)
+  })
+
   it('does not read a paragraph whose live runs remain as a whole-paragraph revision', () => {
     const partly =
       '<w:p><w:pPr><w:rPr><w:del w:id="1" w:author="A"/></w:rPr></w:pPr>' +

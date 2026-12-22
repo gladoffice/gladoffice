@@ -660,6 +660,35 @@ describe('buildChartNode', () => {
     expect(w.innerR).toBeCloseTo(w.outerR / 2, 5)
   })
 
+  it('a doughnut with an empty ring draws its other rings, each with its own labels', () => {
+    const rings = (...values: (number | null)[][]): ChartModel => ({
+      kind: 'pie',
+      holePct: 50,
+      categories: ['x', 'y'],
+      series: values.map((v) => ({ values: v })),
+      dataLabels: true,
+    })
+    const draw = (model: ChartModel) => buildChartNode('r_6', 'el6', model, box, vp, metrics)
+    expect(draw(rings([0, 0], [null, null]))).toBeNull()
+    expect(draw(rings([1, 3], [0, null]))).toEqual(draw(rings([1, 3])))
+    expect(draw(rings([0, 0], [1, 3], [2, 2]))).toEqual(draw(rings([1, 3], [2, 2])))
+
+    const node = draw(rings([1, 3], [2, 2]))!
+    expect(node.labels.map((l) => l.text)).toEqual(['1', '3', '2', '2'])
+    node.wedges!.forEach((w, i) => {
+      const label = node.labels[i]!
+      const width = metrics.measure(label.text, {
+        fontFamily: '',
+        fontSizePx: label.fontSizePx,
+        bold: false,
+        italic: false,
+      })
+      const r = Math.hypot(label.x + width / 2 - w.cx, label.y + label.fontSizePx * 0.55 - w.cy)
+      expect(r).toBeCloseTo((w.innerR + w.outerR) / 2, 5)
+    })
+    expect(node.wedges![2]!.innerR).toBeCloseTo(node.wedges![0]!.outerR, 5)
+  })
+
   it('builds horizontal bar: bars extend along x axis, first category at bottom, larger values give longer bars', () => {
     const model: ChartModel = {
       kind: 'bar',

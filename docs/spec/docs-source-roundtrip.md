@@ -37,7 +37,9 @@ rules those cases hold:
   - `Docs renders model attributes without merging them into HTML attributes`
 - A paragraph revision inside a block content control stays on the paragraph and its
   runs. The control keeps its own wrapping XML. A textbox edit preserves inserted
-  and deleted runs in the box.
+  and deleted runs in the box. A revision of a whole paragraph also marks the runs of its
+  inline content controls.
+  - `marks the runs of an inline content control, and reads them back`
   - `a revised paragraph stays inside its content control after editing and reopening`
   - `editing a text box keeps its tracked insertions and deletions`
   - `resizing a tracked picture inside a content control saves well-formed XML`
@@ -109,6 +111,23 @@ rules those cases hold:
   - `the corpus edits deleted text and preserves an orphan field separator’s empty paragraph`
   - `the corpus distinguishes an empty typing paragraph from added body content`
   - `the corpus counts drawings with content and compares symbol-font text by glyph`
+- A tracked format change (`w:pPrChange`, `w:rPrChange`, `w:tblPrChange`, `w:trPrChange`,
+  `w:sectPrChange`) holds an older copy of its own parent element. A writer takes the outer
+  element whole (`firstElement`, `rawPPrOf`) and edits it beside the older copy, never in it
+  (2026-12-22).
+  - `a text box paragraph keeps its tracked format change when its text is edited`
+  - `a picture paragraph takes a new alignment beside its tracked one`
+  - `a table written again keeps its tracked table and row changes`
+  - `page setup is written into the section, not into its tracked older copy`
+  - `a field whose result has a tracked format change is read whole`
+  - `page setup and a new section break keep a tracked section change whole` (CLI)
+- An edited header or footer writes the text paragraphs of a block content control (Word's
+  page number) once, from the model, without the control; the control's pictures and tables
+  stay, and a control without text stays whole. An unedited part is saved as it was
+  (2026-12-22).
+  - `a footer edit writes the page number of a content control once`
+  - `a footer edit keeps the pictures and tables of a content control, once`
+  - `a footer edit keeps a content control without text as it was`
 - A save without edits rewrites no block. The editor hands back every block the way
   the parser read it: a run that is only a line or page break keeps its own (plain)
   formatting instead of joining the styled run before it, and a hyperlink whose

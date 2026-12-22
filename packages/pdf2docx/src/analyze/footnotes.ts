@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Footnote detection (P6). A rendered footnote block is body text to the
  * naive pipeline, so every page's notes leaked into the rebuilt document
@@ -67,7 +69,7 @@ interface ParsedNote {
 }
 
 /** lowercase roman numeral → value (endnote markers: i, ii, … xxx); null otherwise */
-function romanValue(text: string): number | null {
+export function romanValue(text: string): number | null {
   if (!/^[ivx]{1,6}$/.test(text)) return null
   const one: Record<string, number> = { i: 1, v: 5, x: 10 }
   let total = 0

@@ -9,7 +9,7 @@ import { parseChartPartXml } from './chart'
 import { findInkRuns, stripInkRuns } from './ink'
 import { isMetafileMime, isTiffMime, metafileToDataUrl, tiffToDataUrlAsync } from './image-decoders'
 import { displayMathAlign, ommlFragmentsOf, ommlToMathML } from './math'
-import { modeledField, splitXmlChildren } from './generate'
+import { firstElement, modeledField, splitXmlChildren } from './generate'
 import { NOTE_PART_PATH, noteSeparatorPara, parseNotesXml, type NoteCharStyles } from './notes'
 import { scanBody, type BodyElement } from './scan'
 import {
@@ -3857,9 +3857,9 @@ function foldFieldCodeParagraphs(blocks: Block[], ctx: BuildContext): void {
     const tail = blocks[end]
     const body = blocks
       .slice(i, end + 1)
-      .map((b) => paraInner(b)!.replace(/^<w:pPr>[\s\S]*?<\/w:pPr>/, ''))
+      .map((b) => paraInner(b)!.replace(rawPPrOf(b.originalXml!) ?? '', ''))
       .join('')
-    const pPr = /^<w:pPr>[\s\S]*?<\/w:pPr>/.exec(paraInner(tail)!)?.[0] ?? ''
+    const pPr = rawPPrOf(tail.originalXml!) ?? ''
     const joined = `<w:p>${pPr}${body}</w:p>`
     const fieldDisplay = fieldDisplayOf(joined, ctx.styles)
     if (fieldDisplay?.kind === 'text') {
@@ -6628,9 +6628,7 @@ function hfContentFromXml(
       const resultRun = cached
         ?.match(/<w:r(?:\s[^>]*)?>[\s\S]*?<\/w:r>/g)
         ?.find((run) => run.includes('<w:t'))
-      const rPr =
-        (resultRun && /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(resultRun)?.[0]) ||
-        (/<w:rPr>[\s\S]*?<\/w:rPr>/.exec(span)?.[0] ?? '')
+      const rPr = firstElement(resultRun ?? '', 'w:rPr') || firstElement(span, 'w:rPr')
       // the span starts inside the begin run and ends inside the end run, so
       // the replacement closes/reopens the enclosing w:r to stay balanced
       // (the leftover edge runs end up empty and are dropped later)
@@ -6661,7 +6659,7 @@ function hfContentFromXml(
   cleaned = cleaned.replace(
     /<w:fldSimple[^>]*w:instr\s*=\s*["']([^"']*)["'][^>]*(?:\/>|>([\s\S]*?)<\/w:fldSimple>)/g,
     (whole, instr: string, inner: string | undefined) => {
-      const rPr = inner ? (/<w:rPr>[\s\S]*?<\/w:rPr>/.exec(inner)?.[0] ?? '') : ''
+      const rPr = firstElement(inner ?? '', 'w:rPr')
       if (/\bNUMPAGES\b/.test(instr)) return `<w:r>${rPr}<w:t>${TOTAL_PAGES_MARK}</w:t></w:r>`
       if (/\bPAGE\b/.test(instr)) {
         hasPageNumber = true

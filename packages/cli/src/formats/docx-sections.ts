@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import {
   applySectionStartType,
+  firstElement,
   sectionFromSectPr,
   type SaveBlock,
   type SaveOptions,
@@ -13,7 +14,8 @@ import type { AiPageSetupAccess, AiSectionState } from '@gladoffice/docs-core/ai
 import type { SavePlan } from '@gladoffice/docs-core/editor/convert'
 import type { HfSectionState } from '@gladoffice/docs-core/editor/hf-sections'
 
-const SECT_PR = /<w:sectPr[^>]*\/>|<w:sectPr[\s\S]*?<\/w:sectPr>/
+const sectPrOf = (xml: string) => firstElement(xml, 'w:sectPr')
+const withSectPr = (xml: string, sectPr: string) => xml.replace(sectPrOf(xml), () => sectPr)
 
 /**
  * A section ends at a sectPr: inside an original section-break paragraph, inside
@@ -34,8 +36,7 @@ function boundaries(doc: OpenDocument): Boundary[] {
   const byDocx = new Map<number, string>()
   for (const b of parsed.blocks) {
     if (b.docxIndex !== null && b.originalXml?.includes('<w:sectPr')) {
-      const m = SECT_PR.exec(b.originalXml)
-      if (m) byDocx.set(b.docxIndex, m[0])
+      byDocx.set(b.docxIndex, sectPrOf(b.originalXml))
     }
   }
   const out: Boundary[] = []
@@ -43,8 +44,8 @@ function boundaries(doc: OpenDocument): Boundary[] {
   pm.forEach((node, _offset, index) => {
     const genXml = node.attrs.genXml
     if (node.type.name === 'docProtected' && typeof genXml === 'string') {
-      const m = SECT_PR.exec(genXml)
-      if (m) out.push({ kind: 'generated', pmIndex: index, xml: m[0] })
+      const xml = sectPrOf(genXml)
+      if (xml) out.push({ kind: 'generated', pmIndex: index, xml })
       return
     }
     const di = node.attrs.docxIndex
@@ -59,7 +60,7 @@ function boundaries(doc: OpenDocument): Boundary[] {
   })
   const trailing = parsed.blocks.find((b) => b.hidden && b.originalXml?.includes('<w:sectPr'))
   if (trailing && trailing.docxIndex !== null) {
-    const original = SECT_PR.exec(trailing.originalXml!)?.[0] ?? ''
+    const original = sectPrOf(trailing.originalXml!)
     out.push({
       kind: 'trailing',
       pmIndex: pm.childCount,
@@ -201,11 +202,11 @@ export function applySectionEdits(
     if (fb.kind === 'original') {
       const block = parsed.blocks.find((b) => b.docxIndex === docxIndex)
       if (block?.originalXml)
-        out[at!] = { ...fb, kind: 'xml', xml: block.originalXml.replace(SECT_PR, xml), docxIndex }
-    } else if (fb.kind === 'generated' && fb.block.rawPPr && SECT_PR.test(fb.block.rawPPr)) {
-      out[at!] = { ...fb, block: { ...fb.block, rawPPr: fb.block.rawPPr.replace(SECT_PR, xml) } }
-    } else if (fb.kind === 'xml' && SECT_PR.test(fb.xml)) {
-      out[at!] = { ...fb, xml: fb.xml.replace(SECT_PR, xml) }
+        out[at!] = { ...fb, kind: 'xml', xml: withSectPr(block.originalXml, xml), docxIndex }
+    } else if (fb.kind === 'generated' && fb.block.rawPPr && sectPrOf(fb.block.rawPPr)) {
+      out[at!] = { ...fb, block: { ...fb.block, rawPPr: withSectPr(fb.block.rawPPr, xml) } }
+    } else if (fb.kind === 'xml' && sectPrOf(fb.xml)) {
+      out[at!] = { ...fb, xml: withSectPr(fb.xml, xml) }
     }
   }
   return { saveBlocks: out, options }
