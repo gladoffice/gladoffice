@@ -912,9 +912,7 @@ wait edits nothing. Acceptance:
 Docs: [docs-shared-agent.md](docs-shared-agent.md), Browser adapter mount;
 `apps/sheets/tests/shared-agent-binding.test.ts`:
 `a request while the workbook opens waits for it and never reads the placeholder grid`,
-`a workbook that fails to open, or closes, refuses a waiting request at once`; E2E,
-`sheets-agent-ops.spec.ts`:
-`a message sent while a workbook opens is answered over the workbook`;
+`a workbook that fails to open, or closes, refuses a waiting request at once`;
 `packages/ai-web/tests/agent-session.test.ts`:
 `Stop ends the wait for a document still opening at once, and the wait shows as preparing`.
 
