@@ -1439,6 +1439,7 @@
           : t('hintSelect')}</span
     >
     <!-- the live region is there before its first message (shell.md, Long actions) -->
+    <!-- eslint-disable svelte/no-useless-mustaches -- {' '} keeps the space before the percentage, which Svelte trims at the start of an {#if} block -->
     <span class="music-live" role="status">
       {#if statusMessage}<span class="music-message" class:music-busy={statusMessage === busy}
           >{t(statusMessage.key, statusMessage.params)}{#if statusMessage.progress !== undefined}
@@ -1460,6 +1461,7 @@
         </span>
       {/if}
     </span>
+    <!-- eslint-enable svelte/no-useless-mustaches -->
     {#if busy && onCancel}
       <!-- beside the live region, so the progress it reads is the status alone -->
       <button type="button" class="music-tool music-cancel" onclick={onCancel}>{t('cancel')}</button
