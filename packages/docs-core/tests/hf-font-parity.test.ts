@@ -18,6 +18,13 @@ import { applyHfText, hfEditText } from '../src/editor/hf-text'
 
 beforeAll(() => loadMoreOps())
 
+it('set_header_footer leaves a line whose text stays as it was', () => {
+  const name = { align: 'right' as const, runs: [{ text: 'Acme ', bold: true }, { text: 'Ltd' }] }
+  const tel = { runs: [{ text: 'Tel 1', italic: true }] }
+  const { paras } = applyHfText({ text: '', paras: [name, tel] }, 'Acme Ltd\nTel 2')
+  expect(paras).toEqual([name, { runs: [{ text: 'Tel 2', italic: true }] }])
+})
+
 it('set_header_footer aligns, formats and adds a date field, and reading shows its token', () => {
   const next = applyHfText({ text: '' }, 'Draft {DATE}\n{PAGE}', {
     align: 'right',

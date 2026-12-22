@@ -732,6 +732,9 @@ export interface HfParagraph extends ParaFormat {
   /** floating pictures of a picture-only paragraph, placed from it (parse.ts, isHfPictureLine):
    *  the strip's editor carries them as run pictures, the save writes them before `runs` */
   anchors?: Run[]
+  /** the paragraph has drawings beside its text, which `runs` leaves out: its number among the
+   *  part's paragraphs with drawings. The save takes them from there (hf-picture-text.ts). */
+  drawingPara?: number
   /** the flow line of a paragraph whose only content is a protected drawing
    *  (anchored logo, textbox, picture watermark). Display-only — saving keeps
    *  that paragraph's original bytes, so the writer must not emit it again. */

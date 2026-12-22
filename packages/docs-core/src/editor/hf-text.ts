@@ -144,6 +144,14 @@ export function applyHfText(
     if (tokenOf(run)) had.set(keywordOf(run)!, run)
   const edited: HfParagraph[] = lines.map((line, i) => {
     const template = templates[Math.min(i, templates.length - 1)]
+    // a line left as it was keeps every run's own formatting
+    if (
+      i < textParas.length &&
+      !format.align &&
+      !format.font &&
+      line === textParas[i]!.runs.map((r) => tokenOf(r) ?? r.text).join('')
+    )
+      return template
     const {
       instrField: _,
       image: _image,

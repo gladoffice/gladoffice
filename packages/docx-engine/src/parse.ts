@@ -5587,6 +5587,7 @@ function applyTableStyleDisplay(
 
 const ANCHOR_HOSTS = new Set(['w:drawing', 'w:pict'])
 const TXBX_CONTENT = new Set(['w:txbxContent'])
+const DRAWINGS = new Set(['w:drawing', 'w:pict', 'w:object'])
 const WP_INLINE = new Set(['wp:inline'])
 const WP_ANCHOR = new Set(['wp:anchor'])
 /** wp:docPr ids of the anchored drawings in a layout-table row / on a cell-run image (binds HfImage.anchorPara) */
@@ -6583,7 +6584,7 @@ const STYLEREF_INSTR_RE = /^\s*STYLEREF\b/
 const HF_FIELD_RE = /^\s*(?:STYLEREF|DATE|TIME)\b/
 
 /** header/footer part XML -> display content (PAGE fields shown as PAGE_MARK) */
-function hfContentFromXml(
+export function hfContentFromXml(
   xml: string,
   kind: 'header' | 'footer',
   theme?: ThemeColors | null,
@@ -6923,6 +6924,7 @@ function hfParagraphs(
   // floating tables (w:tblpPr) anchor to the paragraph that follows them in
   // markup; Word draws that paragraph first, so their rows are deferred past it
   const deferred: HfParagraph[] = []
+  let drawingParas = 0
   const appendTableRows = (rows: HfParagraph[]) => {
     let rowIndex = out.length
     for (const para of rows) {
@@ -6963,6 +6965,8 @@ function hfParagraphs(
       flushDeferred()
       continue
     }
+    // counted as headerFooterPartXml counts them (patch.ts)
+    const drawingPara = hasDeepChild(pNode, DRAWINGS) ? drawingParas++ : undefined
     const runs = extractRuns(pNode, ctx)
     const boxed = hasDeepChild(pNode, TXBX_CONTENT) ? textboxParagraphs(pNode, ctx) : []
     if (runs.length === 0 && (findChild(pNode, 'w:r') || findChild(pNode, 'w:pict'))) {
@@ -7037,6 +7041,7 @@ function hfParagraphs(
       ...(sawPtab ? { ptabAligns } : {}),
       ...(frameXAlign ? { frameXAlign } : {}),
       ...(emptySz ? { emptyRunSizeHalfPoints: emptySz } : {}),
+      ...(drawingPara !== undefined ? { drawingPara } : {}),
       runs,
     })
     out.push(...anchoredBoxes)

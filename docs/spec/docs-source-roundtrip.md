@@ -128,6 +128,17 @@ rules those cases hold:
   - `a footer edit writes the page number of a content control once`
   - `a footer edit keeps the pictures and tables of a content control, once`
   - `a footer edit keeps a content control without text as it was`
+- A header or footer paragraph with drawings beside its text (a logo and the company name) is
+  written once. Left alone it keeps its bytes. Edited, it keeps its own properties, bookmarks
+  and drawings, each drawing at its place in the text; split, the first part has them. With
+  its text deleted, a paragraph with the drawings stays, since the text model cannot delete
+  them. Such paragraphs keep their places between the part's tables (2026-12-22).
+  Acceptance in `packages/docx-engine/tests/hf-picture-text.test.ts`:
+  - `left alone keeps its bytes when another line is edited, twice`
+  - `keeps each picture at its place in the edited text`
+  - `a picture in a content control keeps the control, in a line or around it`
+  - `deleted, emptied or split, it keeps its picture once`
+  - `set_header_footer leaves a line whose text stays as it was` (docs-core)
 - A save without edits rewrites no block. The editor hands back every block the way
   the parser read it: a run that is only a line or page break keeps its own (plain)
   formatting instead of joining the styled run before it, and a hyperlink whose
