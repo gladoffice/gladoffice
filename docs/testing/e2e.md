@@ -193,6 +193,32 @@ and WebKit ignore the variable and say so once per worker. Without the variable 
 `e2e/web/cpu-throttle.spec.ts` checks that the rate reaches each kind of page; it runs only with
 the variable set: `the CPU throttle reaches pages, popups, new contexts and out-of-process frames`.
 
+Twenty runs of a test take 10 to 25 minutes here, so more than a few tests go to GitHub's
+Linux runners: `.github/workflows/e2e-throttle.yml`, started by hand on the pushed branch.
+
+```bash
+gh workflow run e2e-throttle.yml --ref <branch> \
+  -f tests='docs-compare.spec.ts; narrow.spec.ts PDF phone ribbon keeps every tab'
+```
+
+- `tests`: entries separated by `;` or new lines, each a spec file, alone for all its tests or
+  followed by a regular expression of the title (its `describe` titles included). An entry that
+  matches nothing fails the run before the build.
+- `rate` (4), `repeats` (20) and `shards` (15): Playwright spreads the repeats over the shards.
+  The account runs 20 Linux jobs at once, whatever workflow they are of, so start it when a
+  release suite's Linux jobs are through, or with fewer shards. It is in no concurrency group.
+- `build-run`: the id of a run that kept a build (`web-dist-full`: a release suite or an earlier
+  slow-CPU run, at most 2 days old) saves building the branch again, when only tests changed
+  since. The summary names the tests' commit and the build's.
+
+The run's summary has a row for each test: passes, timeouts, failures and runs that never
+happened. It is green only when every test passed all its runs; there is no retry. The runners are
+slower than this machine, so 4 there is harder than the rule asks, and a pass counts. A test
+that only ran out of time while it was still getting on is run again at the rate that matches 4
+here: 4 × (this machine's speed ÷ the runner's), both from
+`node tools/ci/e2e-throttle.mjs speed` (the best time of a fixed loop; the summary lists the
+runners'). Any other failure is a finding. Tests: `tools/tests/e2e-throttle.test.mjs`.
+
 A spec that fails only when throttled waits for time somewhere: a test waits for state (a
 locator, `expect.poll`, an event, a response), never for time (`waitForTimeout`, a fixed sleep,
 a short `timeout` standing in for "it should be done by now").

@@ -234,6 +234,8 @@ record new visual-diff baselines after an intended change:
   `template-site.spec.ts` lists and the geo pack (`video-map.spec.ts` skips without it);
   not the 7 GB picture pack, whose served copies are in `dist/`
   (`tools/tests/e2e-ci-specs.test.mjs` checks the list).
+- `.github/actions/web-build` makes and keeps that build; `e2e-throttle.yml` (the slow-CPU runs
+  started by hand, [`e2e.md`](e2e.md) › Slow CPU) uses it too.
 - The jobs take that build through `.github/actions/web-dist`: a download can pass with files
   missing (`dist-usercontent/` on macOS and on Linux, 2026-12-21), so it checks every file the
   build job listed (`tools/ci/web-dist-files.mjs`), downloads once more, and fails by name when

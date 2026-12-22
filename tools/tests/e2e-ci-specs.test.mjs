@@ -449,17 +449,22 @@ test('the font-site mode serves every font site up to the one new families go to
   }
 })
 
-/** the paths a workflow's upload of `artifact` lists */
-const uploadPaths = (name, artifact) =>
-  (workflow(name).split(`name: ${artifact}\n          path: |`)[1] ?? '')
+const action = (name) => readFileSync(new URL(`.github/actions/${name}/action.yml`, repo), 'utf8')
+
+/** the paths the upload of `artifact` in a workflow or an action lists */
+const uploadPaths = (text, artifact) =>
+  (text.split(new RegExp(`name: ${artifact}\n +path: \\|`))[1] ?? '')
     .split('include-hidden-files')[0]
     .split('\n')
     .map((line) => line.trim())
     .filter(Boolean)
 
 test("the full build carries every file the shards' specs read from disk: the push build's, and the template pictures the picture specs open", () => {
-  const full = uploadPaths('release-suite.yml', 'web-dist-full')
-  for (const path of uploadPaths('web.yml', 'web-dist')) assert.ok(full.includes(path), path)
+  assert.match(job(suite(), 'build'), /uses: \.\/\.github\/actions\/web-build$/m)
+  const full = uploadPaths(action('web-build'), 'web-dist-full')
+  const push = uploadPaths(workflow('web.yml'), 'web-dist')
+  assert.ok(push.length > 0)
+  for (const path of push) assert.ok(full.includes(path), path)
   // the shards fetch no packs: the files the NEEDS_PICTURES specs read beside the build, not
   // the 7 GB pack (the build's own copy is in dist/)
   for (const spec of NEEDS_PICTURES) {
@@ -479,7 +484,7 @@ test('every job that takes the full build checks that all of it arrived', () => 
   assert.doesNotMatch(text, /download-artifact@[^\n]*\n\s+with:\n\s+name: web-dist-full/)
   for (const name of ['linux', 'macos-shards', 'load-sensitive', 'render-harness', 'visual-diff'])
     assert.match(job(text, name), /uses: \.\/\.github\/actions\/web-dist$/m, name)
-  const listed = uploadPaths('release-suite.yml', 'web-dist-full')
+  const listed = uploadPaths(action('web-build'), 'web-dist-full')
   for (const path of [LIST, ...FOLDERS]) assert.ok(listed.includes(path), path)
   const root = mkdtempSync(join(tmpdir(), 'web-dist-'))
   try {
@@ -534,25 +539,18 @@ test("the sites job keeps the style site's renders between runs, apart from the 
 
 test('every shared web build carries the content site and the CLI build inputs, and a server the tests wait for fails the step when it never answers', () => {
   // the preview refuses to start without dist-usercontent/_headers (apps/web/config/usercontent-site.ts)
-  for (const [name, artifact] of [
-    ['web.yml', 'web-dist'],
-    ['release-suite.yml', 'web-dist-full'],
-  ]) {
-    const upload = workflow(name).split(`name: ${artifact}\n          path: |`)[1]
-    assert.ok(upload, `${name} uploads ${artifact}`)
-    const paths = upload.split('include-hidden-files')[0]
-    assert.match(paths, /^\s+dist-usercontent$/m, name)
-    // the specs that run the real CLI build its bundle from these (packages/cli/build.mjs)
-    for (const input of [
+  for (const [name, paths] of [
+    ['web-dist', uploadPaths(workflow('web.yml'), 'web-dist')],
+    ['web-dist-full', uploadPaths(action('web-build'), 'web-dist-full')],
+  ])
+    for (const path of [
+      'dist-usercontent',
+      // the specs that run the real CLI build its bundle from these (packages/cli/build.mjs)
       'packages/fonts/hosted/**/*.json',
       'packages/xlsx-wasm/generated',
       'packages/trace-wasm/generated',
     ])
-      assert.ok(
-        paths.split('\n').some((line) => line.trim() === input),
-        `${name}: ${input}`,
-      )
-  }
+      assert.ok(paths.includes(path), `${name}: ${path}`)
   for (const name of readdirSync(new URL('.github/workflows/', repo))) {
     const text = workflow(name)
     // a bare wait loop goes on to the tests when the server never started

@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: Apache-2.0
+# The whole web build as the artifact web-dist-full, for the jobs that test it
+# (./.github/actions/web-dist takes it): the release suite's and the slow-CPU runs'
+# (docs/testing/ci.md). After ./.github/actions/web-setup with build 'true' and packs 'all'.
+name: The whole web build
+description: Builds the web app, checks the bundle and its budgets, and keeps it as web-dist-full
+runs:
+  using: composite
+  steps:
+    - name: Build static distribution
+      shell: bash
+      run: bun run build:web
+    - name: Enforce browser-only graph and initial JS budget
+      shell: bash
+      run: node tools/check-web-build.mjs
+    # the shards fetch no packs and build no WASM: the files their specs read from disk come
+    # with the build. The push build's (web.yml, Keep the build for the shards, which says
+    # what reads each), and for the specs that set push leaves out: the template picture the
+    # image editor specs open and the style thumbnails template-site.spec.ts lists (not the
+    # 7 GB picture pack: the served copies are in dist/), and the geo pack, without which
+    # video-map.spec.ts skips
+    - name: List the build's files, for the check after each download
+      shell: bash
+      run: node tools/ci/web-dist-files.mjs write
+    - name: Keep the build for the other jobs
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: web-dist-full
+        path: |
+          web-dist-files.txt
+          dist
+          dist-usercontent
+          apps/sheets/fixtures/generated
+          packages/fonts/hosted/**/*.json
+          packages/fonts/hosted/pressstart2p
+          packages/fonts/hosted/notosanssc
+          packages/fonts/hosted/inter
+          packages/xlsx-wasm/generated
+          packages/trace-wasm/generated
+          packages/model-library/files
+          apps/svg/library/index.json
+          packages/templates/assets/img/g31243-jar.webp
+          packages/templates/assets/img/thumb
+          packages/geo/files
+        include-hidden-files: true
+        # mostly WebP, WOFF2 and minified code
+        compression-level: 1
+        retention-days: 2
+        if-no-files-found: error
