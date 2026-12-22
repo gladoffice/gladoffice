@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { unzipSync, strFromU8 } from 'fflate'
+import { Lexer, marked } from 'marked'
 import type { JSONContent } from '@tiptap/core'
 import { describe, expect, it, vi } from 'vitest'
 import {
@@ -9,6 +10,8 @@ import {
   parseMarkdown,
   serializeMarkdown,
 } from '../src/index'
+import { withEditor } from '../src/editor'
+import { addressesIn } from '../src/markdown-address'
 
 const documentXml = (bytes: Uint8Array) => strFromU8(unzipSync(bytes)['word/document.xml']!)
 
@@ -199,23 +202,104 @@ describe('markdown pipeline', () => {
     const parts = ['#', '-', '+', '*', '_', '>', '<', '=', '~', '`', '|', ':', '.', ')', '(', '[']
     parts.push(']', '!', '$', '&', ';', '\\', '/', '"', '1', '23', 'a', 'bc', 'é', ' ', ' ', '  ')
     parts.push('~~~', '---', '- ', '# ', '1. ', '&amp;', '\t', '\n')
-    for (let i = 0; i < 1500; i++) {
-      const source = Array.from({ length: 1 + next(8) }, () => parts[next(parts.length)])
-        .join('')
-        // Markdown has no place for white space at a line's end or an empty line
-        .replace(/[ \t]*\n\s*/g, '\n')
-        .replace(/^\n+|\s+$/g, '')
-      if (!source) continue
-      const read = await parseMarkdown(await serializeMarkdown(paragraph([text(source)])))
-      const where = `${JSON.stringify(source)} → ${JSON.stringify(await written([text(source)]))}`
-      expect(
-        read.content!.map((n) => n.type),
-        where,
-      ).toEqual(['paragraph'])
-      expect(read.content![0]!.content!.map((n) => n.text ?? `<${n.type}>`).join(''), where).toBe(
-        source,
-      )
+    await withEditor(paragraph([]), 'html', ({ markdown }) => {
+      for (let i = 0; i < 5000; i++) {
+        const source = Array.from({ length: 1 + next(10) }, () => parts[next(parts.length)])
+          .join('')
+          // Markdown has no place for white space at a line's end or an empty line
+          .replace(/[ \t]*\n\s*/g, '\n')
+          .replace(/^\n+|\s+$/g, '')
+        if (!source) continue
+        const md = markdown!.serialize(paragraph([text(source)]))
+        const read = markdown!
+          .parse(md)
+          .content!.map((n) => [n.type, n.content!.map((c) => c.text ?? `<${c.type}>`).join('')])
+        expect(read, JSON.stringify([source, md])).toEqual([['paragraph', source]])
+      }
+    })
+  }, 120_000)
+
+  it('a read leaves nothing in the shared marked, which would slow each later read', async () => {
+    await parseMarkdown('a $b$')
+    expect(marked.defaults.extensions?.inline ?? []).toEqual([])
+  })
+
+  it('a bare address in text saves without escapes and reads back as the same link', async () => {
+    const reader = new Lexer().options.tokenizer!
+    const text = (t: string, ...marks: string[]): JSONContent => ({
+      type: 'text',
+      text: t,
+      marks: marks.map((type) => ({ type })),
+    })
+    const inParagraph = (content: JSONContent[]) => ({ type: 'paragraph', content })
+    const document = (block: JSONContent) => ({ type: 'doc', content: [block] })
+    const inCell = (content: JSONContent[]) => ({
+      type: 'table',
+      content: ['tableHeader', 'tableCell'].map((type) => ({
+        type: 'tableRow',
+        content: [{ type, content: [inParagraph(content)] }],
+      })),
+    })
+    // the text, and what of it is linked where
+    const read = (node: JSONContent): [string, [string, string][]] => {
+      let all = ''
+      const links: [string, string][] = []
+      const walk = (n: JSONContent) => {
+        all += n.text ?? ''
+        const link = n.marks?.find((m) => m.type === 'link')
+        if (link) links.push([n.text!, link.attrs!.href])
+        n.content?.forEach(walk)
+      }
+      walk(node)
+      return [all, links]
     }
+    const x = 'https://x.y/'
+    for (const [content, md] of [
+      [[text(`see ${x}a_b.`)], `see ${x}a_b.`],
+      [
+        [text(`(${x}a_(b)) and ${x}~c/*d?e=1&f=2, g_h`)],
+        `(${x}a_(b)) and ${x}~c/*d?e=1&f=2, g\\_h`,
+      ],
+      [[text('www.x.y/a_b c_d@x.y ftp://x.y/a_b')], 'www.x.y/a_b c_d@x.y ftp://x.y/a_b'],
+      [[text(`"${x}a" "${x}a_b"`)], `"${x}a" "<${x}a_b>"`],
+      [[text(`${x}a&copy;b ${x}[a]`)], `<${x}a&amp;copy;b> <${x}[a]>`],
+      [[text(`${x}a_ www.x.y/[a]`)], `<${x}a>\\_ [www.x.y/\\[a\\]](http://www.x.y/[a])`],
+      [[text(`${x}a_b`, 'bold')], `**<${x}a_b>**`],
+      [[text(`${x}a`, 'bold'), text('.')], `**${x}a**.`],
+      [[text(`${x}a`), text('b', 'bold')], `<${x}a>**b**`],
+    ] as [JSONContent[], string][])
+      expect((await serializeMarkdown(document(inParagraph(content)))).trim()).toBe(md)
+    expect(await serializeMarkdown(document(inCell([text(`${x}a_b|c`)])))).toContain(
+      `| ${x}a_b\\|c |`,
+    )
+
+    let seed = 20261222
+    const next = (n: number) => (seed = (seed * 48271) % 2147483647) % n
+    const parts =
+      'https://x.y http://x.y/ www.x.y/ a_b@x.y _ * ~ [ ] ( ) & | / ?a=1&b=2 &amp; . , ; \\ ` $ < > " a bc 1 ~~ **'
+        .split(' ')
+        .concat(' ', ' ', ' ')
+    await withEditor(document(inParagraph([])), 'html', ({ markdown }) => {
+      for (let i = 0; i < 5000; i++) {
+        const source = Array.from({ length: 2 + next(10) }, () => parts[next(parts.length)])
+          .join('')
+          // a table cell keeps no run of spaces
+          .replace(/ +/g, ' ')
+          // GFM refuses an e-mail address that ends in _, and may take the part before it
+          .replace(/(?<=@[\w.]*)_/g, '')
+          .trim()
+        if (!source) continue
+        const links = addressesIn(source, reader).map((a) => [a.text, a.href])
+        for (const block of [inParagraph([text(source)]), inCell([text(source)])]) {
+          const md = markdown!.serialize(document(block))
+          const twice = block.type === 'table'
+          expect(read(markdown!.parse(md)), `${source} → ${md}`).toEqual([
+            twice ? source + source : source,
+            twice ? [...links, ...links] : links,
+          ])
+        }
+      }
+    })
   }, 120_000)
 
   it("a table is as wide as the page's text", async () => {

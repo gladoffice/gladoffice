@@ -2,6 +2,8 @@
 // Modified by GladOffice. Moved from index.ts, so the Markdown parse worker
 // (markup-worker.ts) loads the editor without the Word exporter.
 import type { Editor as TiptapEditor, JSONContent, MarkdownToken } from '@tiptap/core'
+import type { marked } from 'marked'
+import { writeAddresses } from './markdown-address'
 import {
   decodeAttr,
   decodeReferences,
@@ -27,7 +29,7 @@ type MarkWriter = (type: string, mark?: { attrs?: JSONContent['attrs'] }, mode?:
  * Markdown into JSON needs none, so it also runs in a worker.
  */
 async function modules() {
-  const [core, starter, table, list, image, math, markdown] = await Promise.all([
+  const [core, starter, table, list, image, math, markdown, { Lexer, Marked }] = await Promise.all([
     import('@tiptap/core'),
     import('@tiptap/starter-kit'),
     import('@tiptap/extension-table'),
@@ -35,6 +37,7 @@ async function modules() {
     import('@tiptap/extension-image'),
     import('@tiptap/extension-mathematics'),
     import('@tiptap/markdown'),
+    import('marked'),
   ])
   const extensions = [
     starter.StarterKit.configure({ link: { openOnClick: false }, underline: false }),
@@ -88,6 +91,7 @@ async function modules() {
         // text is escaped inside the manager, before any node handler sees it
         const manager = this.editor.markdown as unknown as {
           escapeMarkdownSyntax(text: string): string
+          encodeTextForMarkdown(text: string, node: JSONContent, parent?: JSONContent): string
           renderNodesWithMarkBoundaries(nodes: JSONContent[], ...rest: unknown[]): string
           parseInlineTokens(tokens: MarkdownToken[]): JSONContent[]
           renderNodeToMarkdown(node: JSONContent, parent?: JSONContent, ...rest: unknown[]): string
@@ -133,7 +137,26 @@ async function modules() {
         let escapeAll = false
         const textOf = (node: JSONContent) =>
           node.type === 'text' ? escape(node.text ?? '') : node.type === 'hardBreak' ? '\n' : 'x'
+        // the nodes with more text right after them, not their closing marks or white space
+        const followed = new WeakSet<JSONContent>()
+        const encode = manager.encodeTextForMarkdown.bind(manager)
+        const reader = new Lexer().options.tokenizer!
+        manager.encodeTextForMarkdown = (text, node, parent) => {
+          const marks = node.marks ?? []
+          return parent?.type === 'codeBlock' || marks.some((m) => /^(?:code|link)$/.test(m.type))
+            ? encode(text, node, parent)
+            : writeAddresses(text, reader, (part) => encode(part, node, parent), {
+                marked: marks.length > 0,
+                followed: followed.has(node),
+              })
+        }
         manager.renderNodesWithMarkBoundaries = (nodes, ...rest) => {
+          nodes.forEach((node, i) => {
+            const after = nodes[i + 1]
+            if (!after || after.type === 'hardBreak' || /^\s/.test(after.text ?? '')) return
+            if (after.type !== 'text' || (after.marks?.length ?? 0) > (node.marks?.length ?? 0))
+              followed.add(node)
+          })
           const outer = escapeAll
           escapeAll = containsMathSyntax(nodes.map(textOf).join(''))
           try {
@@ -153,7 +176,8 @@ async function modules() {
           if (read.content?.length) options.content = read
         }
       },
-    }),
+      // its own marked: the shared one would keep the tokenizers of every editor made
+    }).configure({ marked: new Marked() as unknown as typeof marked }),
   ]
   return { Editor: core.Editor, extensions }
 }
