@@ -167,10 +167,10 @@ test('the preview goes full screen with its bar and back', async ({ page }) => {
     .toContain('frame')
   await expect(button).toHaveAccessibleName('Exit full screen')
   await expect(frame.locator('.frame-bar')).toBeVisible()
-  // the window starts as large as the room under the bar, 16 px kept on each side (Firefox
-  // names the full-screen element before its window has the size)
-  const size = page.viewportSize()!
+  // the window starts as large as the room under the bar, 16 px kept on each side. The page's
+  // own size: Firefox hides its toolbars in full screen, which makes the page 86 px taller
   await expect(async () => {
+    const size = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
     const bar = (await frame.locator('.frame-bar').boundingBox())!
     const iframe = (await frame.locator('iframe').boundingBox())!
     expect(Math.abs(iframe.width - (size.width - 32))).toBeLessThanOrEqual(1)

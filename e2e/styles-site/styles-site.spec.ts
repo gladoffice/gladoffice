@@ -1058,6 +1058,9 @@ test('Home paints its final layout first: the sidebar in the first frame and no 
   page,
 }) => {
   await guard(page)
+  // one font from the first frame on: a web font that arrives after it wraps names anew, a shift
+  // of its own that depends on the system's fonts (GitHub's Linux falls back to DejaVu)
+  await page.route('**/*.woff2', (route) => route.abort())
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.addInitScript(() => {
     const w = window as unknown as { shift: number }
