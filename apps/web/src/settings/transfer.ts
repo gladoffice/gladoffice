@@ -4,8 +4,8 @@
  * JSON file of the keys `transfer-keys.ts` lists, by category, or a zip with it and the
  * documents stored in this browser. Loaded with the Settings dialog only.
  */
-import { strFromU8, strToU8, zipSync } from 'fflate'
-import type { OfficeFile } from '@gladoffice/platform'
+import { strFromU8, strToU8, Zip, ZipDeflate } from 'fflate'
+import type { OfficeFile, RecentFile } from '@gladoffice/platform'
 import { unzipCapped } from '@gladoffice/platform/unzip-capped'
 import { renamedLocalKey } from './stored-keys'
 import {
@@ -48,7 +48,9 @@ export interface TransferHost {
   }
   /** the desktop app's update setting; none in a browser */
   updates?: { get(): Promise<string>; set(mode: string): Promise<unknown> }
-  recentFiles(): Promise<OfficeFile[]>
+  recentFiles(): Promise<Pick<RecentFile, 'id' | 'size'>[]>
+  /** a recent file with its bytes; undefined once it is removed */
+  readFile(id: string): Promise<OfficeFile | undefined>
   recovery(): Promise<OfficeFile[]>
   /** adds a document to the recent files (under a new id) */
   addFile(file: OfficeFile): Promise<unknown>
@@ -155,27 +157,48 @@ export async function applySettings(
   }
 }
 
-/** the documents a backup carries, and about how many bytes */
-export async function collectDocuments(host: TransferHost): Promise<Documents & { bytes: number }> {
+/** about how many bytes of documents a backup carries */
+export async function documentsSize(host: TransferHost): Promise<number> {
   const [files, recovery] = await Promise.all([host.recentFiles(), host.recovery()])
-  const bytes = [...files, ...recovery].reduce((sum, file) => sum + file.bytes.byteLength, 0)
-  return { files, recovery, bytes }
+  return (
+    files.reduce((sum, file) => sum + file.size, 0) +
+    recovery.reduce((sum, file) => sum + file.bytes.byteLength, 0)
+  )
 }
 
 const FOLDERS = { files: 'documents/files/', recovery: 'documents/recovery/' } as const
 
-/** The backup zip: `settings.json` and each document as its bytes and its metadata. */
-export function backupZip(settings: SettingsFile, documents: Documents): Uint8Array {
-  const entries: Record<string, Uint8Array> = {
-    'settings.json': strToU8(JSON.stringify(settings, null, 2)),
+/**
+ * The backup zip: `settings.json` and each document as its bytes and its metadata. The recent
+ * files are read and packed one at a time.
+ */
+export async function backupZip(settings: SettingsFile, host: TransferHost): Promise<Uint8Array> {
+  const chunks: Uint8Array<ArrayBuffer>[] = []
+  let failed: Error | null = null
+  const zip = new Zip((error, chunk) => {
+    failed ??= error
+    chunks.push(chunk as Uint8Array<ArrayBuffer>)
+  })
+  const add = (path: string, bytes: Uint8Array) => {
+    const entry = new ZipDeflate(path)
+    zip.add(entry)
+    entry.push(bytes, true)
+    if (failed) throw failed
   }
-  for (const part of ['files', 'recovery'] as const)
-    documents[part].forEach((file, index) => {
-      const { bytes, ...meta } = file
-      entries[`${FOLDERS[part]}${index}.json`] = strToU8(JSON.stringify(meta))
-      entries[`${FOLDERS[part]}${index}.bin`] = bytes
-    })
-  return zipSync(entries)
+  const addDocument = (part: keyof typeof FOLDERS, index: number, file: OfficeFile) => {
+    const { bytes, ...meta } = file
+    add(`${FOLDERS[part]}${index}.json`, strToU8(JSON.stringify(meta)))
+    add(`${FOLDERS[part]}${index}.bin`, bytes)
+  }
+  add('settings.json', strToU8(JSON.stringify(settings, null, 2)))
+  for (const [index, { id }] of (await host.recentFiles()).entries()) {
+    const file = await host.readFile(id)
+    if (file) addDocument('files', index, file)
+  }
+  for (const [index, file] of (await host.recovery()).entries())
+    addDocument('recovery', index, file)
+  zip.end()
+  return new Uint8Array(await new Blob(chunks).arrayBuffer())
 }
 
 /** What a backup zip may declare before anything is expanded (as a package folder's zip). */

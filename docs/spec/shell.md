@@ -2187,6 +2187,33 @@ same seed and never repeats a piece`. Component (`apps/web/tests/components/home
 piece in place and opens it in the Music editor`.
 - **Recent files.** A list with search. Each entry shows its type, size and date, the
   size and date in the interface language (`Intl`).
+  - **The list never reads a file's bytes** (2026-12-22). Every opened or saved file is kept
+    whole in browser storage (`gladoffice-browser-v1`, store `files`). Beside it, in the same
+    transaction, goes a small record (store `settings`, key `recent:<id>`): name, type, size,
+    dates, folder form and the file's first 512 bytes, which tell its kind (a design's stored
+    `kind` entry, a `.pub`, text). `files.recent()` reads only the stored files' keys and these
+    records; bytes are read for the one file being opened, and one file at a time for
+    thumbnails and the backup. A design whose package has no `kind` entry is read once, after
+    Home has painted, and its kind is cached with its thumbnail.
+    - **Files stored before the records** get theirs at the first listing, one file at a time,
+      each in a transaction of its own that reads the file and writes only the record. An
+      interruption keeps the records already written, and the next listing goes on from there.
+      The list shows once it is complete: a partial one would drop the missing files' stars.
+      The last session's tabs come back without waiting for it.
+    - **The database version stays 1**, so a tab still on an older app, or an older app started
+      later, keeps working on the same database. The keys decide what is listed: a file such a
+      tab adds or removes is seen at the next listing. One it saves or renames shows its earlier
+      name, size and date until it is opened here, which writes its record again.
+    - **Storage full.** A file still opens and the shell says that browser storage is full
+      (`errorStorageFull`); its copy is not kept, so it is not listed. An older, different copy
+      of the same file on disk makes way for the new one, and goes even when the new one still
+      does not fit: a restart would bring it back as the file.
+      The file's handle is still stored when it fits, so Save writes the file in place.
+      Importing a backup stops with the message instead.
+    - **A file removed meanwhile** in another window opens nothing; the list is refreshed.
+    - Tests: `packages/platform/tests/recent-files.test.ts`, `apps/web/tests/recent-open.test.ts`;
+      acceptance (`e2e/web/recent-files.spec.ts`): `files an older app stored are listed, keep
+their stars and open`, `a file opens though browser storage is full, and the notice says so`.
   - **Empty list** (owner, 2026-11-12). With no recent files the section shows one quiet
     line of secondary text, "Files you have opened will appear here." (`recentEmpty`), with no
     icon, no title and no second line. A search with no match keeps its own message.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { PlatformError, platformError } from './errors'
 import { sameBytes } from './same-bytes'
-import type { OfficeFile, StorageMutation, StoreName, TransactionalStorage } from './types'
+import type { OfficeFile, PlatformStorage, StorageMutation, StoreName } from './types'
 
 /** Compare recovery content, not timestamps: a later identical recovery is still redundant. */
 export function equalFileContent(left: OfficeFile | undefined, right: OfficeFile): boolean {
@@ -13,7 +13,7 @@ export function equalFileContent(left: OfficeFile | undefined, right: OfficeFile
 }
 
 /** Every write resolves after transaction completion, never just after a request succeeds. */
-export class IndexedDbStorage implements TransactionalStorage {
+export class IndexedDbStorage implements PlatformStorage {
   private database: Promise<IDBDatabase> | undefined
   private readonly name: string
   private readonly factory: () => IDBFactory | undefined
@@ -92,9 +92,18 @@ export class IndexedDbStorage implements TransactionalStorage {
     return this.read<T | undefined>(db, store, (objectStore) => objectStore.get(key))
   }
 
-  async all<T>(store: StoreName): Promise<T[]> {
+  async all<T>(store: StoreName, prefix?: string): Promise<T[]> {
     const db = await this.open()
-    return this.read<T[]>(db, store, (objectStore) => objectStore.getAll())
+    return this.read<T[]>(db, store, (objectStore) =>
+      objectStore.getAll(
+        prefix === undefined ? null : IDBKeyRange.bound(prefix, `${prefix}\uffff`),
+      ),
+    )
+  }
+
+  async keys(store: StoreName): Promise<string[]> {
+    const db = await this.open()
+    return this.read<string[]>(db, store, (objectStore) => objectStore.getAllKeys())
   }
 
   private read<T>(

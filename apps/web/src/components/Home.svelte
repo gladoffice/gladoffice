@@ -20,14 +20,12 @@
   import { moveHomeItem } from '../home-motion'
   import { cardMove, expectCardMove } from '../home-card-move'
   import { htmlLang, platformShortcuts } from '@gladoffice/i18n'
-  import type { OfficeFile } from '@gladoffice/platform'
+  import type { DesignBlank, RecentFile } from '@gladoffice/platform'
   import {
     homeCategories,
     editorChoiceFor,
-    kindForFile,
     formatBytes,
-    gladKind,
-    learnGladKind,
+    recentKind,
     tileKind,
     readHashRoute,
     galleryRoute,
@@ -46,7 +44,7 @@
   import catalogueCounts from '@gladoffice/templates/counts'
   import { templateCounts } from '../template-counts'
   import { orderRecent } from '../recent-order'
-  import { designThumbnails, hasThumbnail } from '../thumbnails'
+  import { designThumbnails } from '../thumbnails'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { appSitePath } from '../site-links'
   import {
@@ -56,9 +54,8 @@
     setRecentSort,
     toggleStar,
     workspace,
-    openFile,
-    openFileWith,
     openFiles,
+    openRecent,
   } from '../lib/workspace.svelte'
   import FormatBubble from './FormatBubble.svelte'
   import TabMenu, { type TabMenuItem } from './TabMenu.svelte'
@@ -102,7 +99,7 @@
     ),
   )
   // files an open tab shows, and starred files, stay in the list (docs/spec/shell.md, Recent files)
-  const isOpen = (file: OfficeFile) => workspace.tabs.some((tab) => tab.file?.id === file.id)
+  const isOpen = (file: RecentFile) => workspace.tabs.some((tab) => tab.file?.id === file.id)
   const clearable = $derived(
     recent.files.some((file) => !isOpen(file) && !recent.starred.includes(file.id)),
   )
@@ -117,28 +114,24 @@
     const files = recent.files
     const thumbnails = designThumbnails()
     void thumbnails.prune(files.map((file) => file.id))
-    // a Slides deck keeps its tile: its slides draw from masters only its editor has
-    // a .glad without a `kind` entry: its tile follows its document.json once read
-    for (const file of files.filter((entry) => kindOf(entry) === 'design'))
-      void learnGladKind(file.bytes).then(() => (learnedKinds += 1))
-    for (const file of files.filter((entry) => hasThumbnail(entry) && kindOf(entry) === 'design'))
-      void thumbnails.get(file).then((url) => {
+    for (const file of files.filter((entry) => recentKind(entry).kind === 'design'))
+      void thumbnails.get(file).then(({ url, kind }) => {
         if (url && thumbs[file.id] !== url) thumbs[file.id] = url
+        if (kind && readKinds[file.id] !== kind) readKinds[file.id] = kind
       })
   })
   const dates = $derived(
     new Intl.DateTimeFormat(htmlLang(currentLang()), { month: 'short', day: 'numeric' }),
   )
 
-  // by name and type only: a tile never reads magic bytes or decodes text (opening the
-  // file does, docs/spec/conversions.md, Unknown files)
-  const kindOf = (file: OfficeFile) => kindForFile(file) ?? 'hex'
+  /** the design kinds only a document.json names, once read with the thumbnails */
+  const readKinds = $state<Record<string, DesignBlank['kind']>>({})
+  // from its record only: a tile never reads the file (opening it does, docs/spec/
+  // conversions.md, Unknown files)
+  const kindOf = (file: RecentFile) => recentKind(file, readKinds[file.id]).kind ?? 'hex'
   /** a website or app shows Website & App's tile (docs/spec/shell.md, Kind colours) */
-  let learnedKinds = $state(0)
-  const tileOf = (file: OfficeFile) => {
-    void learnedKinds // a kind read from a document.json redraws the tile
-    return tileKind(kindOf(file), kindOf(file) === 'design' ? gladKind(file.bytes) : undefined)
-  }
+  const tileOf = (file: RecentFile) =>
+    tileKind(kindOf(file), recentKind(file, readKinds[file.id]).docKind)
 
   // The template shelf is a separate chunk, fetched once the page is idle.
   let shelf = $state<Promise<typeof import('./TemplateShelf.svelte')>>()
@@ -394,18 +387,18 @@
   }
   // Open with on a recent file whose format more than one editor opens (docs/spec/shell.md,
   // New and Open with): the tab menu's look, at the pointer or under the focused file
-  let recentMenu = $state<{ file: OfficeFile; at: { x: number; y: number }; from: HTMLElement }>()
-  function openRecentMenu(file: OfficeFile, from: HTMLElement, at?: { x: number; y: number }) {
+  let recentMenu = $state<{ file: RecentFile; at: { x: number; y: number }; from: HTMLElement }>()
+  function openRecentMenu(file: RecentFile, from: HTMLElement, at?: { x: number; y: number }) {
     if (!at) {
       const rect = from.getBoundingClientRect()
       at = { x: document.dir === 'rtl' ? rect.right : rect.left, y: rect.bottom + 4 }
     }
     recentMenu = { file, at, from }
   }
-  function recentMenuItems(file: OfficeFile): TabMenuItem[] {
+  function recentMenuItems(file: RecentFile): TabMenuItem[] {
     return (editorChoiceFor(file.name)?.editors ?? []).map((kind) => ({
       label: t('openWithEditor', { editor: t(`label_${kind}`) }),
-      run: () => void openFileWith(file, kind),
+      run: () => void openRecent(file, kind),
     }))
   }
 
@@ -757,7 +750,7 @@
                   <button
                     class="recent-file {kindOf(file)}"
                     data-opens-document
-                    onclick={() => openFile(file)}
+                    onclick={() => openRecent(file)}
                     oncontextmenu={(event) => {
                       if (!editorChoiceFor(file.name)) return
                       event.preventDefault()
@@ -784,7 +777,7 @@
                       class="recent-file-name">{file.name}</span
                     ><span class="recent-file-meta"
                       >{t(`label_${kindOf(file)}`)} · {formatBytes(
-                        file.bytes.byteLength,
+                        file.size,
                         htmlLang(currentLang()),
                       )}</span
                     ><span class="recent-file-date">{dates.format(file.lastModified)}</span></button

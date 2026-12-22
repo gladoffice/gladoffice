@@ -15,8 +15,8 @@ import {
 import {
   applySettings,
   backupZip,
-  collectDocuments,
   collectSettings,
+  documentsSize,
   exportName,
   readBackup,
   restoreDocuments,
@@ -74,7 +74,8 @@ function host(options: { desktop?: boolean } = {}) {
     updates: options.desktop
       ? { get: async () => mode, set: async (chosen: string) => (mode = chosen) }
       : undefined,
-    recentFiles: async () => [...files],
+    recentFiles: async () => files.map(({ id, bytes }) => ({ id, size: bytes.byteLength })),
+    readFile: async (id) => files.find((file) => file.id === id),
     recovery: async () => [...recovery],
     addFile: async (file) => void files.push(file),
     putRecovery: async (file) => void recovery.push(file),
@@ -386,10 +387,9 @@ describe('settings transfer', () => {
     from.local.setItem('gladoffice.ui.theme', 'dark')
     from.files.push(doc('report', 'report.docx', 'one'), doc('notes', 'notes', 'two'))
     from.recovery.push(doc('draft', 'draft.txt', 'unsaved'))
-    const documents = await collectDocuments(from.host)
-    expect(documents.bytes).toBe(3 + 3 + 7)
+    expect(await documentsSize(from.host)).toBe(3 + 3 + 7)
     const settings = await collectSettings(from.host, { version: '1' })
-    const zip = backupZip(settings, documents)
+    const zip = await backupZip(settings, from.host)
     expect(exportName(new Date('2026-11-20T10:00:00Z'), true)).toBe(
       'gladoffice-backup-2026-11-20.zip',
     )
@@ -412,5 +412,24 @@ describe('settings transfer', () => {
       ['draft', 'unsaved'],
     ])
     expect(restoredName('notes')).toBe('notes (restored)')
+  })
+
+  it('a backup reads the recent files one at a time and skips one removed meanwhile', async () => {
+    const from = host()
+    from.files.push(doc('a', 'a.txt', 'A'), doc('gone', 'gone.txt', 'G'), doc('c', 'c.txt', 'C'))
+    const { readFile } = from.host
+    let reading = 0
+    from.host.readFile = async (id) => {
+      expect(++reading).toBe(1)
+      await new Promise((resolve) => setTimeout(resolve, 1))
+      reading -= 1
+      return id === 'gone' ? undefined : readFile(id)
+    }
+    const zip = await backupZip(await collectSettings(from.host, { version: '1' }), from.host)
+    const { files } = readBackup(zip)!.documents
+    expect(files.map(({ name, bytes }) => [name, new TextDecoder().decode(bytes)])).toEqual([
+      ['a.txt', 'A'],
+      ['c.txt', 'C'],
+    ])
   })
 })

@@ -49,8 +49,20 @@ class MemoryStorage implements PlatformStorage {
   async get<T>(store: StoreName, key: string) {
     return this.store(store).get(key) as T | undefined
   }
-  async all<T>(store: StoreName) {
-    return [...this.store(store).values()] as T[]
+  async all<T>(store: StoreName, prefix = '') {
+    return [...this.store(store)].flatMap(([key, value]) =>
+      key.startsWith(prefix) ? [value as T] : [],
+    )
+  }
+  async keys(store: StoreName) {
+    return [...this.store(store).keys()]
+  }
+  async update<T>(
+    read: { store: StoreName; key: string },
+    keysOf: StoreName,
+    plan: (value: T | undefined, keys: string[]) => StorageMutation[],
+  ) {
+    await this.write(plan(await this.get<T>(read.store, read.key), await this.keys(keysOf)))
   }
   async write(mutations: StorageMutation[]) {
     for (const mutation of mutations) {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The order of Home's recent files (docs/spec/shell.md, Recent files).
-import type { OfficeFile } from '@gladoffice/platform'
+import type { RecentFile } from '@gladoffice/platform'
 
 export type RecentSort = 'date' | 'name'
 
@@ -8,10 +8,10 @@ export type RecentSort = 'date' | 'name'
  * Starred files first, then the rest; each group last opened first (the platform's
  * order) or by name in the interface language's collation.
  */
-export function orderRecent(
-  files: OfficeFile[],
+export function orderRecent<T extends Pick<RecentFile, 'id' | 'name'>>(
+  files: T[],
   { sort, starred, lang }: { sort: RecentSort; starred: string[]; lang: string },
-): OfficeFile[] {
+): T[] {
   const stars = new Set(starred)
   const collator = new Intl.Collator(lang, { numeric: true, sensitivity: 'base' })
   const sorted =
@@ -23,5 +23,5 @@ export function orderRecent(
 }
 
 /** The stars whose file is still in the list. */
-export const keptStars = (starred: string[], files: OfficeFile[]): string[] =>
+export const keptStars = (starred: string[], files: Pick<RecentFile, 'id'>[]): string[] =>
   starred.filter((id) => files.some((file) => file.id === id))

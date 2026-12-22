@@ -18,8 +18,8 @@ import {
   pathHandleStorage,
   tauriMobileSystem,
 } from '../src/desktop'
-import type { PlatformStorage, StorageMutation, StoreName } from '../src/types'
 import { fakeElectron, removeFakeElectron, type FakeElectron } from './fake-electron'
+import { CloningStorage as MemoryStorage } from './memory-storage'
 
 type Handler = (command: string, args: unknown, headers?: Record<string, string>) => unknown
 const calls: {
@@ -471,28 +471,6 @@ describe('the mobile app', () => {
     expect(documentPickers.showOpenFilePicker).toBeUndefined()
   })
 })
-
-class MemoryStorage implements PlatformStorage {
-  stores = new Map<StoreName, Map<string, unknown>>()
-  private store(name: StoreName) {
-    if (!this.stores.has(name)) this.stores.set(name, new Map())
-    return this.stores.get(name)!
-  }
-  async get<T>(store: StoreName, key: string) {
-    const value = this.store(store).get(key)
-    return value === undefined ? undefined : (structuredClone(value) as T)
-  }
-  async all<T>(store: StoreName) {
-    return [...this.store(store).values()].map((value) => structuredClone(value)) as T[]
-  }
-  async write(mutations: StorageMutation[]) {
-    for (const mutation of mutations) {
-      if (mutation.delete) this.store(mutation.store).delete(mutation.key)
-      // structuredClone throws on functions, exactly like IndexedDB
-      else this.store(mutation.store).set(mutation.key, structuredClone(mutation.value))
-    }
-  }
-}
 
 function officeFile(id: string, name: string, text: string) {
   return {

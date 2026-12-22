@@ -15,7 +15,7 @@ import {
   type WorkspaceControlHost,
 } from '../control'
 import { newDocumentTitle } from '../doc-name'
-import { editorChoiceFor, homeCategories, isViewer } from '../file-kind'
+import { editorChoiceFor, homeCategories, isViewer, recentKind } from '../file-kind'
 import { hiddenCategory, shownLibrary } from '../template-counts'
 import { routeFile } from '../route-file'
 import { libraryPieceFile } from './music-library.svelte'
@@ -199,20 +199,18 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     },
     async recent() {
       await refreshRecent()
-      return Promise.all(
-        recent.files.map(async (file) => {
-          const tab = workspace.tabs.find((entry) => entry.file?.id === file.id)
-          return {
-            id: file.id,
-            name: file.name,
-            kind: ((await routeFile(file))?.kind ?? null) as EditorKind | null,
-            modified: file.lastModified,
-            size: file.bytes.byteLength,
-            starred: recent.starred.includes(file.id),
-            ...(tab ? { tabId: tab.id } : {}),
-          }
-        }),
-      )
+      return recent.files.map((file) => {
+        const tab = workspace.tabs.find((entry) => entry.file?.id === file.id)
+        return {
+          id: file.id,
+          name: file.name,
+          kind: recentKind(file).kind ?? null,
+          modified: file.lastModified,
+          size: file.size,
+          starred: recent.starred.includes(file.id),
+          ...(tab ? { tabId: tab.id } : {}),
+        }
+      })
     },
     async musicLibrary(request) {
       const [{ queryLibrary }, files] = await Promise.all([

@@ -16,13 +16,13 @@ import { openFile } from './workspace/open'
 export function startDesktop(prompts: typeof updatePrompts): void {
   // a recent file the quick bar picked opens here (desktop-electron.md, The quick bar window):
   // the one it picked before this page listened, then each later one; listen before asking
-  const openRecent = (id: string | null) =>
+  const openPicked = (id: string | null) =>
     id &&
     void platform.files.get(id).then((file) => {
       if (file) void openFile(file)
     })
-  onQuickBarOpenRecent(openRecent)
-  void appCommand<string | null>('quickbar_recent').then(openRecent, () => undefined)
+  onQuickBarOpenRecent(openPicked)
+  void appCommand<string | null>('quickbar_recent').then(openPicked, () => undefined)
   // the default Region follows the system's regional format (shell.md, Settings › Region)
   void Promise.all([
     appCommand<string | null>('system_region'),

@@ -338,7 +338,10 @@ other form reopens the tab outside a git folder, never in one`
   `@gladoffice/artboard/template-search`): words of the names, descriptions, tags and
   categories in every language the catalog carries, ranked as the gallery ranks them;
   each result's name, description and tags are in the UI language where the template
-  has them. Without a query it lists the catalog's first templates. **`file_open`** opens a file from the recent list (`recentId` from
+  has them. Without a query it lists the catalog's first templates.
+  **`recent_list`** tells a file's `kind` as Home does, by its name, type and record, never by
+  reading the file: `null` when they do not say (opening it looks at its bytes).
+  **`file_open`** opens a file from the recent list (`recentId` from
   `recent_list`; a file that is already open answers its tab) or, for a bridge caller,
   bytes the harness read: `name` (a file name with its extension, no folders) and
   `bytesBase64` (at most 64 MiB of file), exactly one source per call. Bytes carry no

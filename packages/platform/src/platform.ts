@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browser'
-import { IndexedDbStorage } from './storage'
+import { forgetMutations, keepMutations, recentFiles } from './recent-files'
+import { equalFileContent, IndexedDbStorage } from './storage'
 import { isTextFile } from './text'
 import { isDirectoryHandle, type DirectoryHandleLike } from './directory-handle'
 import type { RangeReader } from './write-guard'
@@ -218,6 +219,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   const imported = new WeakMap<File, string>()
   const saveResults = new Map<string, SaveResult>()
   const saves = new Map<string, Promise<OfficeFile>>()
+  /** the files opened in this session whose copy storage had no room for, and why */
+  const unkept = new Map<string, PlatformError>()
+  /** those of them whose handle it had no room for either: `handles` alone knows them */
+  const unstoredHandles = new Set<string>()
+  const recents = recentFiles(storage)
 
   async function visible<T>(operation: string, fn: () => Promise<T>): Promise<T> {
     try {
@@ -237,6 +243,50 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     }
   }
 
+  /**
+   * Store opened files' copies, all or none; when they do not all fit, each that does. A file
+   * whose copy does not is open all the same (docs/spec/shell.md, Recent files, Storage full).
+   */
+  async function keepOpened(opened: { file: OfficeFile; handle?: StoredHandle }[]): Promise<void> {
+    const handleWrite = ({ handle }: { handle?: StoredHandle }): StorageMutation[] =>
+      handle ? [{ store: 'handles', key: handle.id, value: handle }] : []
+    try {
+      await storage.write(
+        opened.flatMap((entry) => [
+          ...keepMutations({ id: entry.file.id, file: entry.file, accessedAt: now() }),
+          ...handleWrite(entry),
+        ]),
+      )
+      for (const { file } of opened) kept(file.id)
+    } catch (cause) {
+      const error = platformError(cause, 'Keep a copy')
+      if (error.code !== 'quota-exceeded') throw error
+      if (opened.length > 1) {
+        for (const entry of opened) await keepOpened([entry])
+        return
+      }
+      const entry = opened[0]!
+      const { file } = entry
+      const previous = await storage.get<StoredFile>('files', file.id)
+      if (equalFileContent(previous?.file, file)) return
+      if (previous) {
+        // left here, an older copy would come back after a restart as the file; without it the
+        // new one may fit
+        await storage.write(forgetMutations(file.id))
+        await keepOpened(opened)
+        return
+      }
+      unkept.set(file.id, error)
+      // small enough to fit as a rule; without it a later session's Save asks where
+      await storage.write(handleWrite(entry)).catch(() => unstoredHandles.add(file.id))
+    }
+  }
+
+  function kept(id: string): void {
+    unkept.delete(id)
+    unstoredHandles.delete(id)
+  }
+
   async function importFile(file: File): Promise<OfficeFile> {
     const handle = options.handleOf?.(file)
     if (handle) return (await importHandles([handle]))[0]!
@@ -246,13 +296,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       if (previous) return copyOfficeFile(previous.file)
     }
     const officeFile = await readInput(file)
-    await storage.write([
-      {
-        store: 'files',
-        key: officeFile.id,
-        value: { id: officeFile.id, file: officeFile, accessedAt: now() } satisfies StoredFile,
-      },
-    ])
+    await keepOpened([{ file: officeFile }])
     imported.set(file, officeFile.id)
     return copyOfficeFile(officeFile)
   }
@@ -268,13 +312,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         files.map(async (source) => ({ source, file: await readInput(source) })),
       )
       const records = imports.map((entry) => entry.file)
-      await storage.write(
-        records.map((file) => ({
-          store: 'files',
-          key: file.id,
-          value: { id: file.id, file, accessedAt: now() } satisfies StoredFile,
-        })),
-      )
+      await keepOpened(records.map((file) => ({ file })))
       imports.forEach(({ source, file }) => imported.set(source, file.id))
       return records.map(copyOfficeFile)
     }
@@ -325,9 +363,12 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   ): Promise<OfficeFile[]> {
     if (!selected.length) return []
     const known = await storage.all<StoredHandle>('handles')
-    const selectedHandles: StoredHandle[] = []
-    const records: OfficeFile[] = []
-    const mutations: StorageMutation[] = []
+    // and the files open here whose handle storage had no room for either
+    for (const id of unstoredHandles) {
+      const handle = handles.get(id)
+      if (handle) known.push({ id, handle })
+    }
+    const opened: { file: OfficeFile; handle: StoredHandle }[] = []
     for (const handle of selected) {
       let id: string | undefined
       if (handle.isSameEntry) {
@@ -340,18 +381,13 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       }
       id ??= createId()
       const file = await readHandle(handle, id)
-      records.push(file)
-      selectedHandles.push({ id, handle })
-      mutations.push(
-        { store: 'files', key: id, value: { id, file, accessedAt: now() } satisfies StoredFile },
-        { store: 'handles', key: id, value: { id, handle } satisfies StoredHandle },
-      )
+      opened.push({ file, handle: { id, handle } })
       // Duplicate handles returned by a picker should still use the same browser-local ID.
       if (!known.some((entry) => entry.id === id)) known.push({ id, handle })
     }
-    await storage.write(mutations)
-    selectedHandles.forEach(({ id, handle }) => handles.set(id, handle))
-    return records.map(copyOfficeFile)
+    await keepOpened(opened)
+    for (const { handle } of opened) handles.set(handle.id, handle.handle)
+    return opened.map(({ file }) => copyOfficeFile(file))
   }
 
   /**
@@ -488,7 +524,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       if (!handles.has(input.id)) handle = stored ?? undefined
       // another window's Save As took this file over and removed its handle here
       // (docs/spec/shell.md, Saving); unreadable storage leaves this window's own
-      else if (stored === null) handle = undefined
+      else if (stored === null && !unstoredHandles.has(input.id)) handle = undefined
       // a plain Save to the document the tab opened or last saved: its version was checked
       // when it was read or written
       own = !!handle
@@ -528,11 +564,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     }
     saveResults.set(file.id, result)
     const mutations: StorageMutation[] = [
-      {
-        store: 'files',
-        key: file.id,
-        value: { id: file.id, file, accessedAt: now() } satisfies StoredFile,
-      },
+      ...keepMutations({ id: file.id, file, accessedAt: now() }),
       { store: 'autosaves', key: file.id, delete: true, ifFileEquals: input },
     ]
     if (handle) {
@@ -553,6 +585,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     try {
       await storage.write(mutations)
       result.persistedLocally = true
+      kept(file.id)
     } catch (error) {
       throw new SavePersistenceError(result, error)
     }
@@ -589,12 +622,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     }
     const stored = await storage.get<StoredFile>('files', id)
     const mutations: StorageMutation[] = []
-    if (stored)
-      mutations.push({
-        store: 'files',
-        key: id,
-        value: { ...stored, file: { ...stored.file, name } } satisfies StoredFile,
-      })
+    if (stored) mutations.push(...keepMutations({ ...stored, file: { ...stored.file, name } }))
     if (outcome === 'moved')
       mutations.push({
         store: 'handles',
@@ -665,20 +693,17 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       get: (id) =>
         visible('Read file', async () => {
           const entry = await storage.get<StoredFile>('files', id)
-          return entry ? copyOfficeFile(entry.file) : undefined
+          if (!entry) return undefined
+          await recents.correct(entry)
+          return copyOfficeFile(entry.file)
         }),
-      recent: () =>
-        visible('Read recent files', async () => {
-          const entries = await storage.all<StoredFile>('files')
-          return entries
-            .sort((a, b) => b.accessedAt - a.accessedAt)
-            .map((entry) => copyOfficeFile(entry.file))
-        }),
+      recent: () => visible('Read recent files', recents.list),
+      notKept: (id) => unkept.get(id),
       forget: (ids) =>
         visible('Clear recent files', () =>
           storage.write(
             ids.flatMap((id) => [
-              { store: 'files', key: id, delete: true } as const,
+              ...forgetMutations(id),
               { store: 'handles', key: id, delete: true } as const,
             ]),
           ),

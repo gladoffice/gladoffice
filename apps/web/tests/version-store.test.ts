@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The version store (docs/spec/version-history.md, What is kept; Storage and retention).
 import { beforeEach, expect, it } from 'vitest'
-import type {
-  OfficeFile,
-  StorageMutation,
-  StoreName,
-  TransactionalStorage,
-} from '@gladoffice/platform'
+import type { OfficeFile, PlatformStorage, StorageMutation, StoreName } from '@gladoffice/platform'
 import { MAX_TOTAL_BYTES, MAX_VERSIONS_PER_FILE, createVersionStore } from '../src/versions/store'
 
 /** an in-memory storage: one Map per store, a write applied whole, an update read and applied at once */
@@ -21,12 +16,15 @@ function memoryStorage() {
       if (entry.delete) store(entry.store).delete(entry.key)
       else store(entry.store).set(entry.key, structuredClone(entry.value))
   }
-  const storage: TransactionalStorage = {
+  const storage: PlatformStorage = {
     async get<T>(name: StoreName, key: string) {
       return structuredClone(store(name).get(key)) as T | undefined
     },
     async all<T>(name: StoreName) {
       return [...store(name).values()].map((value) => structuredClone(value)) as T[]
+    },
+    async keys(name: StoreName) {
+      return [...store(name).keys()]
     },
     async write(mutations: StorageMutation[]) {
       apply(mutations)

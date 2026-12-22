@@ -13,6 +13,7 @@ import {
   type LibraryInsertItem,
   type OfficeFile,
   type PlaybackDetail,
+  type RecentFile,
   type SaveFormat,
   platform,
 } from '@gladoffice/platform'
@@ -355,7 +356,7 @@ export class Tab {
 
 export const workspace = $state<{ tabs: Tab[]; active: string }>({ tabs: [], active: 'home' })
 export const recent = $state<{
-  files: OfficeFile[]
+  files: RecentFile[]
   loaded: boolean
   unavailable: boolean
   /** ids of starred files, which stay on top and survive Clear history */
@@ -680,7 +681,8 @@ function offerRecovery(
 /** Restore the previous session after the home page has painted. */
 export async function restoreSession(startupRoute: string): Promise<void> {
   const navigationAtStart = navigationVersion
-  await refreshRecent()
+  // the tabs do not wait for the list, whose first listing after an update can take seconds
+  void refreshRecent()
   try {
     const session = await platform.settings.get<SavedSession>('shell.session', {
       tabs: [],

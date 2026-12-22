@@ -47,16 +47,15 @@ test('file input, binary download, recents and recovery survive reload', async (
   const recovered = await page.evaluate(async (id) => {
     const { platform } = window.gladofficeTest.state
     return {
-      recent: (await platform.files.recent()).map((file) => ({
-        id: file.id,
-        bytes: Array.from(file.bytes),
-      })),
+      recent: (await platform.files.recent()).map(({ id, size }) => ({ id, size })),
+      bytes: Array.from((await platform.files.get(id))!.bytes),
       autosave: Array.from((await platform.autosave.get(id))!.bytes),
       settings: await platform.settings.get('appearance', null),
     }
   }, imported.id)
   expect(recovered).toEqual({
-    recent: [{ id: imported.id, bytes: [...binary] }],
+    recent: [{ id: imported.id, size: binary.length }],
+    bytes: [...binary],
     autosave: [9, 0, 255],
     settings: { mode: 'dark' },
   })
@@ -162,12 +161,10 @@ test('dropping same-named files preserves both byte streams as separate document
     const second = await platform.files.fromFile(
       new File([new Uint8Array([2, 0, 128])], 'same.pdf'),
     )
-    const recent = await platform.files.recent()
+    const stored = await Promise.all([first.id, second.id].map((id) => platform.files.get(id)))
     return {
       distinct: first.id !== second.id,
-      stored: [first.id, second.id].map((id) =>
-        Array.from(recent.find((file) => file.id === id)?.bytes ?? []),
-      ),
+      stored: stored.map((file) => Array.from(file?.bytes ?? [])),
     }
   })
   expect(result).toEqual({

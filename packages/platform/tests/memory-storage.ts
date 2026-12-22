@@ -13,8 +13,13 @@ export class MemoryStorage implements PlatformStorage {
   async get<T>(store: StoreName, key: string) {
     return this.store(store).get(key) as T | undefined
   }
-  async all<T>(store: StoreName) {
-    return [...this.store(store).values()] as T[]
+  async all<T>(store: StoreName, prefix = '') {
+    return [...this.store(store)].flatMap(([key, value]) =>
+      key.startsWith(prefix) ? [value as T] : [],
+    )
+  }
+  async keys(store: StoreName) {
+    return [...this.store(store).keys()]
   }
   async write(mutations: StorageMutation[]) {
     if (this.fail) throw this.fail
@@ -28,5 +33,26 @@ export class MemoryStorage implements PlatformStorage {
           store.delete(mutation.key)
       } else store.set(mutation.key, mutation.value)
     }
+  }
+  async update<T>(
+    read: { store: StoreName; key: string },
+    keysOf: StoreName,
+    plan: (value: T | undefined, keys: string[]) => StorageMutation[],
+  ) {
+    const value = await this.get<T>(read.store, read.key)
+    await this.write(plan(value, await this.keys(keysOf)))
+  }
+}
+
+/** Every value as IndexedDB hands it back: a structured clone, which throws on functions. */
+export class CloningStorage extends MemoryStorage {
+  override async get<T>(store: StoreName, key: string) {
+    return structuredClone(await super.get<T>(store, key))
+  }
+  override async all<T>(store: StoreName, prefix = '') {
+    return structuredClone(await super.all<T>(store, prefix))
+  }
+  override async write(mutations: StorageMutation[]) {
+    await super.write(structuredClone(mutations))
   }
 }

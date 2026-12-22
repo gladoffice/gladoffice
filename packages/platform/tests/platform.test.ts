@@ -574,7 +574,7 @@ describe('browser platform', () => {
   })
 
   it('does not open storage or invoke permissions during construction', () => {
-    const storage = { get: vi.fn(), all: vi.fn(), write: vi.fn() }
+    const storage = { get: vi.fn(), all: vi.fn(), keys: vi.fn(), write: vi.fn(), update: vi.fn() }
     const pickers = vi.fn(() => ({}))
     createPlatform({ storage, pickers })
     expect(storage.get).not.toHaveBeenCalled()
@@ -602,7 +602,7 @@ describe('browser platform', () => {
     const read = await platform.files.get(imported.id)
     expect(read?.bytes).toEqual(new Uint8Array(bytes))
     read!.bytes[1] = 22
-    expect((await platform.files.recent())[0]!.bytes).toEqual(new Uint8Array(bytes))
+    expect((await platform.files.get(imported.id))?.bytes).toEqual(new Uint8Array(bytes))
   })
 
   it('reuses an imported File object without merging unrelated same-name files', async () => {

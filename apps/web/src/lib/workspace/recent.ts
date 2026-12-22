@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Home's Recent files: the list, stars and order.
-import { type OfficeFile, PlatformError, platform } from '@gladoffice/platform'
+import { PlatformError, type RecentFile, platform } from '@gladoffice/platform'
 import { type RecentSort, keptStars } from '../../recent-order'
 import { askConfirm } from '../dialogs.svelte'
 import { messageForError } from '../error-message'
@@ -31,6 +31,12 @@ export async function refreshRecent(): Promise<void> {
   } finally {
     recent.loaded = true
   }
+}
+
+/** Say that an opened file's copy is not kept: browser storage is full. */
+export function notifyNotKept(id: string): void {
+  const reason = platform.files.notKept?.(id)
+  if (reason) notify(() => messageForError(reason), true)
 }
 
 /**
@@ -81,7 +87,7 @@ function saveStars(starred: string[]): Promise<void> {
 }
 
 /** Star a recent file, or take its star away (docs/spec/shell.md, Recent files). */
-export function toggleStar(file: OfficeFile): Promise<void> {
+export function toggleStar(file: Pick<RecentFile, 'id'>): Promise<void> {
   return saveStars(
     recent.starred.includes(file.id)
       ? recent.starred.filter((id) => id !== file.id)
@@ -90,7 +96,7 @@ export function toggleStar(file: OfficeFile): Promise<void> {
 }
 
 /** Remove one file from Recent files, with the copy kept of it; the file itself stays. */
-export async function forgetRecent(file: OfficeFile): Promise<void> {
+export async function forgetRecent(file: Pick<RecentFile, 'id'>): Promise<void> {
   if (workspace.tabs.some((tab) => tab.file?.id === file.id)) return
   try {
     await forgetVersions([file.id])

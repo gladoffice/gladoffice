@@ -10,7 +10,7 @@ import {
   webShare,
   type ShareNavigator,
 } from '../src/mobile'
-import type { OfficeFile, StorageMutation, TransactionalStorage } from '../src/types'
+import type { OfficeFile, PlatformStorage, StorageMutation } from '../src/types'
 
 const file: OfficeFile = {
   id: 'a',
@@ -115,12 +115,13 @@ describe('persistent storage', () => {
       setItem: (key: string, value: string) => void items.set(key, value),
     }
   }
-  const memory = (): TransactionalStorage & { writes: StorageMutation[][] } => {
+  const memory = (): PlatformStorage & { writes: StorageMutation[][] } => {
     const writes: StorageMutation[][] = []
     return {
       writes,
       get: async () => undefined,
       all: async () => [],
+      keys: async () => [],
       write: async (mutations) => void writes.push(mutations),
       update: async (_read, _keysOf, plan) => void writes.push(plan(undefined, [])),
     }

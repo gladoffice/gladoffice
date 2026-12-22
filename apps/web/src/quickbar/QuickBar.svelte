@@ -16,7 +16,7 @@
   let {
     bridge,
     engine = loadConvertEngine,
-    recentFiles = async () => (await platform.files.recent()) as RecentFile[],
+    recentFiles = () => platform.files.recent(),
     onShown = async () => {},
   }: {
     bridge: QuickBarBridge
@@ -94,9 +94,6 @@
     if (items === next) listed = plans
   }
 
-  // the store hands each file with its bytes: only the names stay in the bar
-  const lighter = (files: RecentFile[]): RecentFile[] => files.map(({ id, name }) => ({ id, name }))
-
   function reset(): void {
     query = ''
     active = 0
@@ -108,14 +105,14 @@
 
   $effect(() => {
     void bridge.call('files').then((files) => show(files as GivenFile[]))
-    void recentFiles().then((files) => (recent = lighter(files)))
+    void recentFiles().then((files) => (recent = files))
     const offFiles = bridge.on('quickbar-files', (files) => {
       if (!progress) reset()
       void show(files as GivenFile[])
     })
     const offShown = bridge.on('quickbar-shown', () => {
       void onShown()
-      void recentFiles().then((files) => (recent = lighter(files)))
+      void recentFiles().then((files) => (recent = files))
       field?.focus()
     })
     field?.focus()

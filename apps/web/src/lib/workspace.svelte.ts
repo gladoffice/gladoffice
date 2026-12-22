@@ -53,6 +53,7 @@ export {
   openFile,
   openFiles,
   openFilesIn,
+  openRecent,
   openFromSystem,
   acceptDroppedFiles,
   acceptDroppedFolders,

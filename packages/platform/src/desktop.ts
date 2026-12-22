@@ -392,9 +392,13 @@ export function pathHandleStorage(inner: PlatformStorage): PlatformStorage {
       const value = await inner.get<T>(store, key)
       return value === undefined ? undefined : restore(store, value)
     },
-    async all<T>(store: StoreName) {
-      return Promise.all((await inner.all<T>(store)).map((value) => restore(store, value)))
+    async all<T>(store: StoreName, prefix?: string) {
+      const values = await inner.all<T>(store, prefix)
+      return Promise.all(values.map((value) => restore(store, value)))
     },
+    keys: (store) => inner.keys(store),
+    // never on `handles`, the one store whose values are restored
+    update: (read, keysOf, plan) => inner.update(read, keysOf, plan),
     write(mutations: StorageMutation[]) {
       return inner.write(
         mutations.map((mutation) => {

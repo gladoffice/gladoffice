@@ -5,14 +5,7 @@
  * Opening and saving stay `Platform.files`. Nothing here runs or asks anything on import.
  */
 import { isPlatformCancellation } from './errors'
-import type {
-  ExportMethod,
-  OfficeFile,
-  Platform,
-  PlatformStorage,
-  StorageMutation,
-  TransactionalStorage,
-} from './types'
+import type { ExportMethod, OfficeFile, Platform, PlatformStorage, StorageMutation } from './types'
 
 /** `'shared'`; `'cancelled'`; or how the fallback export went. */
 export type ShareOutcome = 'shared' | 'cancelled' | ExportMethod
@@ -146,10 +139,7 @@ export function persistentStorageRequest(
 const stores = (mutations: readonly StorageMutation[]) => mutations.some((m) => !m.delete)
 
 /** `storage` that calls `ask` after each write that stored the user's data (not a deletion). */
-export function keepWhenStored<S extends PlatformStorage & Partial<TransactionalStorage>>(
-  storage: S,
-  ask: () => Promise<void>,
-): S {
+export function keepWhenStored<S extends PlatformStorage>(storage: S, ask: () => Promise<void>): S {
   const after = (mutations: readonly StorageMutation[]) => {
     if (stores(mutations)) void ask().catch(() => {})
   }
@@ -158,13 +148,12 @@ export function keepWhenStored<S extends PlatformStorage & Partial<Transactional
     await write(mutations)
     after(mutations)
   }
-  const update = storage.update?.bind(storage)
-  if (update)
-    storage.update = async (read, keysOf, plan) => {
-      let planned: StorageMutation[] = []
-      await update(read, keysOf, (value, keys) => (planned = plan(value as never, keys)))
-      after(planned)
-    }
+  const update = storage.update.bind(storage)
+  storage.update = async (read, keysOf, plan) => {
+    let planned: StorageMutation[] = []
+    await update(read, keysOf, (value, keys) => (planned = plan(value as never, keys)))
+    after(planned)
+  }
   return storage
 }
 

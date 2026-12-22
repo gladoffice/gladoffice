@@ -20,6 +20,7 @@ import {
   type DesignBlank,
   type EditorKind,
   type OfficeFile,
+  type RecentFile,
 } from '@gladoffice/platform'
 
 /** What each editor opens (shell-registry.ts, `KindEntry`). */
@@ -275,9 +276,13 @@ export function gladKind(bytes: Uint8Array): DesignBlank['kind'] {
   return kind && GLAD_KINDS.has(kind) ? (kind as DesignBlank['kind']) : undefined
 }
 
+/** a package whose first bytes do not name its kind: only its `document.json` does */
+export const namesNoKind = (head: Uint8Array): boolean =>
+  isGladPackage(head) && !gladPackageKind(head)
+
 /** Read the kind of a package that has no `kind` entry from its `document.json`, once. */
 export async function learnGladKind(bytes: Uint8Array): Promise<void> {
-  if (!isGladPackage(bytes) || gladPackageKind(bytes) || learned.has(learnedKey(bytes))) return
+  if (!namesNoKind(bytes) || learned.has(learnedKey(bytes))) return
   const kind = await (await import('./unknown-file')).documentKind(bytes)
   learned.set(learnedKey(bytes), kind ?? '')
 }
@@ -320,6 +325,20 @@ export function kindForFile(
   if (kind) return kind
   if (binaryExtensions.has(extension)) return undefined
   return textKind(file)
+}
+
+/**
+ * The editor of a recent file and the kind of design it is, from its record alone (docs/spec/
+ * shell.md, Recent files); `read`: the design kind read from the file earlier (thumbnails.ts).
+ */
+export function recentKind(
+  { name, mimeType, head }: Pick<RecentFile, 'name' | 'mimeType' | 'head'>,
+  read?: DesignBlank['kind'],
+): { kind: EditorKind | undefined; docKind: DesignBlank['kind'] } {
+  const kind = kindForFile({ name, mimeType, bytes: head })
+  if (kind !== 'design') return { kind, docKind: undefined }
+  const docKind = gladKind(head) ?? read
+  return { kind: docKind === 'deck' ? 'slides' : kind, docKind }
 }
 
 /** Code & Text for a file whose declared type allows text and whose bytes are text */

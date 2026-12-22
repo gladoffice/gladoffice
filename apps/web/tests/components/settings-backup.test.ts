@@ -37,15 +37,14 @@ vi.mock('../../src/settings/transfer-app', () => ({
         memory.stored.has(key) ? memory.stored.get(key) : fallback,
       set: async (key: string, value: unknown) => void memory.stored.set(key, value),
     },
-    recentFiles: async () => [
-      {
-        id: 'a',
-        name: 'a.txt',
-        mimeType: 'text/plain',
-        lastModified: 1,
-        bytes: new Uint8Array(1500),
-      },
-    ],
+    recentFiles: async () => [{ id: 'a', size: 1500 }],
+    readFile: async (id: string) => ({
+      id,
+      name: 'a.txt',
+      mimeType: 'text/plain',
+      lastModified: 1,
+      bytes: new Uint8Array(1500),
+    }),
     recovery: async () => [],
     addFile: async () => void f.restored++,
     putRecovery: async () => void f.restored++,
