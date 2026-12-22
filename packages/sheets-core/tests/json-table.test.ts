@@ -162,8 +162,8 @@ describe('JSON as a table', () => {
     ]
     const display = [
       ['a', 'b', 'c', 'd'],
-      ['line1\rline2\r\n', '5 apples\r\n', '', ''],
-      ['new\rrow\r\n', '', '', ''],
+      ['line1\nline2', '5 apples', '', ''],
+      ['new\nrow', '', '', ''],
     ]
     expect(JSON.parse(sheetRecordsJson(display, cellModelValues(cells), { source }))).toEqual([
       { a: 'line1\nline2', b: '5 apples' },
@@ -308,13 +308,5 @@ describe('JSON as a table', () => {
     expect(
       JSON.parse(sheetRecordsJson([['note'], ['one\ntwo']], [[], []], { source: rows })),
     ).toEqual([{ note: 'one\r\ntwo' }])
-  })
-
-  it('a rich-text cell saves its text without the document end', () => {
-    const display = [['Name'], ['Ünïcode 中文\r\n'], ['one\rtwo\r\n']]
-    expect(JSON.parse(sheetRecordsJson(display, [[], [], []]))).toEqual([
-      { Name: 'Ünïcode 中文' },
-      { Name: 'one\ntwo' },
-    ])
   })
 })

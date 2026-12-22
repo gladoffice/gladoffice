@@ -8,6 +8,7 @@ import type { EffectivePageSetup } from './print-settings'
 import { buildSheetPrintPayload, type PrintWorksheet } from './print-html'
 import { withoutFormulaView, type CsvExportContext } from './csv-export'
 import { formulaViewSheets } from './formula-view'
+import { cellText } from './univer-sync/cell-text'
 import { getLang, t } from './i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
@@ -86,11 +87,13 @@ export function activeSheetJsonRequest(
   const range = sheet.getRange(0, 0, rows, columns)
   // calculated values, as CSV: formula view shows the formula text instead; the types
   // come from the cell model, where a formatted number is still a number
-  const [display, values] = withoutFormulaView(formulaViewSheets(state), sheet.getSheetId(), () => [
-    range.getDisplayValues(),
-    cellModelValues(range.getCellDatas()),
-  ])
-  const content = sheetRecordsJson(display, values, {
+  const cells = range.getCellDatas()
+  const display = withoutFormulaView(formulaViewSheets(state), sheet.getSheetId(), () =>
+    range
+      .getDisplayValues()
+      .map((line, row) => line.map((shown, column) => cellText(cells[row]?.[column], () => shown))),
+  )
+  const content = sheetRecordsJson(display, cellModelValues(cells), {
     formats: range.getNumberFormats(),
     date1904: state?.file.date1904 === true,
     ...(source === undefined ? {} : { source: jsonTableRows(source) ?? undefined }),

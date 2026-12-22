@@ -5,7 +5,7 @@
 /// quoting, CRLF rows. The main process runs the loss warning + save dialog
 /// and writes UTF-8 with a BOM so Excel reopens it correctly.
 
-import type { ICellData } from '@univerjs/core'
+import type { ICellData, IStyleData } from '@univerjs/core'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
@@ -17,8 +17,9 @@ import { formulaViewSheets } from './formula-view'
 import { t } from './i18n/locale'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
+import { cellText } from './univer-sync/cell-text'
 
-/// Rows fetched per getDisplayValues call, bounding the facade's allocation.
+/// Rows read at once, bounding the facade's allocation.
 const EXPORT_ROW_BLOCK = 4096
 
 /** The App refs/state the CSV export needs; built fresh per call. */
@@ -43,7 +44,9 @@ interface CsvWorksheet {
   ): {
     getDisplayValues(): string[][]
     getCellDatas(): (ICellData | null | undefined | void)[][]
-    getNumberFormats(): string[][]
+  }
+  getWorkbook(): {
+    getStyles(): { getStyleByCell(cell: ICellData): IStyleData | null | undefined | void }
   }
   getSheet(): {
     getCellMatrix(): {
@@ -76,29 +79,24 @@ export function withoutFormulaView<T>(sheets: Set<string>, sheetId: string, read
   }
 }
 
-/// A cell's text by its number format, never cut to the column: General in full, no ####
-/// and no `*x` fill. Only a number nobody changed takes the text of the opened file; a cell
-/// without a plain value (rich text, a formula without a result) is what it shows.
+/// A cell's text by its number format (`pattern`, '' for General), never cut to the column:
+/// General in full, no #### and no `*x` fill.
 function csvCellText(
-  shown: string,
-  cell: ICellData | null | undefined | void,
-  format: () => string,
+  cell: ICellData,
+  pattern: string,
+  shown: () => string,
   date1904: boolean,
-  source: (value: number, format: string) => string | undefined,
 ): string {
-  const { v, t: type, p } = cell ?? {}
-  if (p || v === undefined || v === null || v === '') return shown
+  const { v, t: type } = cell
+  if (cell.p || v === undefined || v === null || v === '') return cellText(cell, shown)
   // the display values hold a ticked box as 1
   if (type === 3 || typeof v === 'boolean') return Number(v) || v === 'TRUE' ? 'TRUE' : 'FALSE'
-  const hashed = /^#+$/.test(shown)
-  if (!(type === 2 || (!type && typeof v === 'number')) || !Number.isFinite(Number(v)))
-    return hashed ? String(v) : shown
   const value = Number(v)
-  const pattern = format().replace(/^general$/i, '')
-  const own = source(value, pattern)
-  if (own !== undefined) return own
+  if (!(type === 2 || (!type && typeof v === 'number')) || !Number.isFinite(value))
+    return cellText(cell, shown)
   if (!pattern) return valueText(value, undefined, date1904, regionFormats().decimal as '.' | ',')
-  return hashed || pattern.includes('*') ? displayText(value, pattern, date1904) : shown
+  const text = pattern.includes('*') ? '#' : shown()
+  return /^#+$/.test(text) ? displayText(value, pattern, date1904) : text
 }
 
 /// Serializes the active sheet's values (`csvCellText`); 'too-large' when the text
@@ -113,24 +111,26 @@ export function serializeActiveSheetCsv(
   const rowCount = Math.max(sheet.getLastRow(), 0) + 1
   const columnCount = Math.max(sheet.getLastColumn(), 0) + 1
   const parts: string[] = []
+  // a lookup by style id; the range's getNumberFormats composes a style for every cell
+  const styles = sheet.getWorkbook().getStyles()
   let length = 0
   const tooLarge = withoutFormulaView(formulaViewSheets(state), sheet.getSheetId(), () => {
     for (let start = 0; start < rowCount; start += EXPORT_ROW_BLOCK) {
       const blockRows = Math.min(EXPORT_ROW_BLOCK, rowCount - start)
-      const range = sheet.getRange(start, 0, blockRows, columnCount)
-      const cells = range.getCellDatas()
-      // slow to read, and most files have no styled number
-      let formats: string[][] | undefined
-      const rows = range.getDisplayValues().map((shown, row) =>
-        shown.map((text, column) => {
-          const cell = cells[row]?.[column]
-          const format = () =>
-            cell?.s ? ((formats ??= range.getNumberFormats())[row]?.[column] ?? '') : ''
-          return csvCellText(text, cell, format, date1904, (value, pattern) =>
-            source?.(start + row, column, value, pattern),
-          )
-        }),
-      )
+      const block = sheet.getRange(start, 0, blockRows, columnCount).getCellDatas()
+      const rows = block.map((cells, offset) => {
+        const row = start + offset
+        // slow to read, and an untouched row needs none
+        let display: string[] | undefined
+        return cells.map((cell, column) => {
+          if (!cell) return ''
+          const own = styles.getStyleByCell(cell)?.n?.pattern ?? ''
+          const pattern = /^general$/i.test(own) ? '' : own
+          const shown = () =>
+            (display ??= sheet.getRange(row, 0, 1, columnCount).getDisplayValues()[0]!)[column]!
+          return source?.(row, column, cell, pattern) ?? csvCellText(cell, pattern, shown, date1904)
+        })
+      })
       const part = csvFromDisplayRows(rows, delimiter)
       length += part.length
       if (length > MAX_CSV_EXPORT_CHARS) return true

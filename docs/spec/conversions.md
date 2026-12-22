@@ -461,7 +461,7 @@ its JSON`.
   For any other file the first Save is a Save As (`onSaveAsFirst`; shell.md, A file that must
   not be saved over): records inside an object, a list of lists, a number with more digits than
   a double holds, a key given twice in one record, a heading a cell shows otherwise (blank, a
-  line break, a number written another way), blank records at the end, more rows or columns
+  carriage return, a number written another way), blank records at the end, more rows or columns
   than a sheet has, a column with two values that a cell holds alike (`"1.1"` and `"1.10"`,
   `1` and `"1"`: a moved row could not tell which it had). An outside agent's `document_save` of such a tab, whose bytes would go over
   the file, is refused and names `document_save_as` with `json`. A tab restored from its

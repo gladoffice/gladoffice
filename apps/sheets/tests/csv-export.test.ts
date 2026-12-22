@@ -27,16 +27,10 @@ describe('csvField', () => {
     expect(csvField('line1\nline2')).toBe('"line1\nline2"')
   })
 
-  it('normalizes CR/CRLF line breaks before quoting', () => {
-    expect(csvField('a\r\nb')).toBe('"a\nb"')
-    expect(csvField('a\rb')).toBe('"a\nb"')
-  })
-
-  it('drops the end of a rich-text cell, whose text ends in CR LF', () => {
-    // a cell with several runs is a small document: the grid's display text is its
-    // dataStream, paragraphs split by CR and the whole closed by CR LF
-    expect(csvField('Ünïcode 中文\r\n')).toBe('Ünïcode 中文')
-    expect(csvField('one\rtwo\r\n')).toBe('"one\ntwo"')
+  it('quotes every line break and keeps it as it is', () => {
+    for (const delimiter of [',', ';', '\t'])
+      for (const text of ['a\r\nb', 'a\rb', 'a\r\n'])
+        expect(csvField(text, delimiter)).toBe(`"${text}"`)
   })
 
   it('a semicolon in a text is quoted, so the CSV reopens in its columns', () => {
@@ -184,21 +178,20 @@ describe('csvFromDisplayRows', () => {
 
 function fakeCsvSheet(rows: string[][]) {
   const columns = Math.max(1, ...rows.map((row) => row.length))
+  const read = (row: number, column: number, numRows: number, numColumns: number) =>
+    rows
+      .slice(row, row + numRows)
+      .map((cells) => Array.from({ length: numColumns }, (_, at) => cells[column + at] ?? ''))
   return {
     getLastRow: () => rows.length - 1,
     getLastColumn: () => columns - 1,
     getSheetId: () => 's1',
     getSheetName: () => 'Sheet1',
-    getRange: (row: number, column: number, numRows: number, numColumns: number) => ({
-      getDisplayValues: () =>
-        rows
-          .slice(row, row + numRows)
-          .map((cells) =>
-            Array.from({ length: numColumns }, (_, offset) => cells[column + offset] ?? ''),
-          ),
-      getCellDatas: () => [],
-      getNumberFormats: () => [],
+    getRange: (...range: Parameters<typeof read>) => ({
+      getDisplayValues: () => read(...range),
+      getCellDatas: () => read(...range).map((cells) => cells.map((v) => ({ v, t: 1 }))),
     }),
+    getWorkbook: () => ({ getStyles: () => ({ getStyleByCell: () => null }) }),
     getSheet: () => ({ getCellMatrix: () => ({ forValue: () => undefined }) }),
   }
 }

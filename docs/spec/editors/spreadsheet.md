@@ -904,26 +904,28 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     sheet display values, comma for CSV or tab for TSV, UTF-8 BOM, CRLF rows and the
     existing quoting rules. The full-load and text-size limits are those of Export.
     - **Never less than the file had.** A cell nobody changed is written as the file had it
-      (`1.50`, `1e5`, `2024-01-05`): the tab hands its opened text to the writer, which takes a
-      field wherever the cell at that row and column still holds what the open made of it and
-      still has the format it opened with (`csv-source.ts`). A cell with rich text (a line break,
-      partly formatted text) or without a value is written as it shows, never from the file.
-      Not when the file was opened with
-      another decimal than the save writes. After rows or columns are inserted, deleted or
-      sorted, the cells that moved are written as edited ones.
+      (`1.50`, `1e5`, `2024-01-05`, a CR LF inside quotes): the tab hands its opened text to the
+      writer. A cell is untouched exactly when it equals the cell its field opens as (value, type,
+      rich text, number format, no formula), made by the load's own `constantCell`
+      (`csv-source.ts`). Not when the file was opened with another decimal than the save writes.
+      After rows or columns are inserted, deleted or sorted, the cells that moved are written as
+      edited ones.
     - Any other cell, and every cell of an export, is written by its number format, never cut to
       the column's width: a General number in full (15 significant digits, whole numbers whole),
-      no `####` and no `*x` fill.
+      no `####` and no `*x` fill. Text comes from `cellText` (JSON too): a cell that does not wrap
+      only shows its lines joined, so its value is written, line breaks included; other rich text
+      is written as it shows.
+    - What an untouched file does not get back: quotes a field did not need, LF row ends (written
+      as CR LF), a `sep=` line, and rows of unequal length or blank last rows and columns, since
+      the sheet's used range is written as a rectangle.
     - A file with more rows or columns than a sheet holds makes the first Save a Save As
       (shell.md, A file that must not be saved over); an outside agent's `document_save` of it is
       refused, as for JSON (conversions.md, 6). So does a tab restored from its recovery copy, a
       workbook that knows neither the file's own texts nor the rows left out.
-    - Acceptance (`apps/sheets/tests/csv-save-live.test.ts`): `an untouched CSV cell is written
-back as the file had it, at any column width`, `a CSV cell is written by its number format,
-never cut to the column`, `a deleted row never shortens the numbers after it`, `a cell whose
-text is rich text is saved wherever it was typed`, `a cell that lost its value never gets the text
-of the file back`, `a format other than the one a cell opened with is written`, `a decimal-comma
-region's numbers and dates come back as the file had them`; (`web-bridge.test.ts`) `a CSV with
+    - Acceptance (`apps/sheets/tests/csv-save-live.test.ts`): `every cell of a file, untouched or
+edited`, `a file keeps its own delimiter rules: TSV, and a new row and column`, `a cell that moved
+keeps its text, its line breaks and its whole number`, `random files come back byte for byte, and
+one edit changes one field`; (`web-bridge.test.ts`) `a CSV with
 more rows than a sheet holds is never saved over unasked`.
     - A single sheet containing plain values saves without a warning. More than
       one sheet, formulas, cell/row/column styles or number formats, merges, notes,
