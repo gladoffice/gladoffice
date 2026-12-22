@@ -97,9 +97,11 @@ export const CONVERTER_PIECE_BYTES = 20 * 1024 * 1024
  * list names must be there and hold at most 20 MiB (docs/spec/architecture.md, Deploying
  * the converter).
  */
-export function converterErrors(files, parts) {
+export function converterErrors(files, parts, deploy = false) {
   const sizes = new Map(files.map((file) => [file.path, file.size]))
   const errors = []
+  if (deploy && !Object.keys(parts).length)
+    errors.push('The build has no office converter: set GLADOFFICE_CONVERT_DIR and rebuild')
   for (const [list, { wasm = [], data = [] }] of Object.entries(parts)) {
     const folder = list.slice(0, list.lastIndexOf('/') + 1)
     if (!wasm.length || !data.length) errors.push(`dist/${list} lists no wasm or data pieces`)

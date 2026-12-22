@@ -435,7 +435,7 @@ async function main() {
       .filter((file) => /^convert\/[^/]+\/parts\.json$/.test(file.path))
       .map((file) => [file.path, JSON.parse(readFileSync(resolve(dist, file.path), 'utf8'))]),
   )
-  errors.push(...converterErrors(distFiles, converterLists))
+  errors.push(...converterErrors(distFiles, converterLists, deploy))
   if (Object.keys(converterLists).length)
     console.log(
       `Converter: ${Object.keys(converterLists).length} modules, ${distFiles.filter((file) => file.path.startsWith('convert/')).length} files.`,

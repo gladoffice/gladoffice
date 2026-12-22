@@ -62,12 +62,9 @@ jobs:
             BASE=$(tools/ci/last-green-push.sh)
           fi
           echo "FORMAT_BASE_REF=$BASE" >> "$GITHUB_ENV"
-          # the native-controls check compares its pending list with the one at this base; with
-          # none (no green push yet) the previous commit, else none at all
-          if [ -z "$BASE" ]; then
-            BASE=$(git rev-parse -q --verify HEAD^1 || echo none)
-          fi
-          echo "NATIVE_CONTROLS_BASE=$BASE" >> "$GITHUB_ENV"
+          # the native-controls check compares its pending list with the one at this base; a root
+          # commit has none
+          echo "NATIVE_CONTROLS_BASE=${BASE:-none}" >> "$GITHUB_ENV"
 
       - name: Check dependency licenses
         run: bun run licenses
@@ -281,16 +278,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          BASE=""
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE=$(git rev-parse HEAD^1)
+          else
             BASE=$(tools/ci/last-green-push.sh)
           fi
-          if [ -z "$BASE" ]; then
-            BASE=$(git rev-parse --verify --quiet HEAD^1 || true)
-          else
-            git fetch --no-tags --depth=1 origin "$BASE"
-          fi
           if [ -n "$BASE" ]; then
+            git cat-file -e "$BASE" 2> /dev/null || git fetch --no-tags --depth=1 origin "$BASE"
             echo "GLADOFFICE_PARITY_BASE=$BASE" >> "$GITHUB_ENV"
           else
             echo "GLADOFFICE_PARITY_NO_BASE=1" >> "$GITHUB_ENV"

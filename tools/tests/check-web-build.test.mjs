@@ -668,6 +668,10 @@ test('a converter piece that is missing or over 20 MiB fails the build check', (
     { path: 'convert/writer.0123456789ab/data.0.c.gz', size: 10 },
   ]
   assert.deepEqual(converterErrors(files(10), parts), [])
+  // a build may leave the converter out, a deploy may not
+  assert.deepEqual(converterErrors([], {}), [])
+  assert.match(converterErrors([], {}, true).join(), /no office converter/)
+  assert.deepEqual(converterErrors(files(10), parts, true), [])
   assert.match(
     converterErrors(files(20 * 1024 * 1024 + 1), parts).join(),
     /wasm\.1\.b\.gz is over 20 MiB/,
