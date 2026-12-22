@@ -352,16 +352,21 @@ export async function packSnapshot(
     throw new Error(`${group} is not being edited: nothing new to pack`)
   const old = lock.snapshots?.[group]
   if (old?.tag === tag) throw new Error(`Release tag ${tag} is already in packs.json; pick another`)
-  if (repository) requireClean(clone, group)
-  if (script && generate) run(root, script)
-  if (repository) {
-    // after the generator, which also updates assets/library.json, a source
+  const requireSaved = () => {
+    if (!repository) return
     const all = new Set([...listFiles(root, group, sources), ...listFiles(clone, group, sources)])
     const differ = [...all].filter((rel) => !sameContent(join(root, rel), join(clone, rel)))
     if (differ.length)
       throw new Error(
         `${clone} differs from this checkout: ${some(differ)}; assets:save and commit`,
       )
+  }
+  if (repository) requireClean(clone, group)
+  requireSaved()
+  if (script && generate) {
+    run(root, script)
+    // the generator also updates assets/library.json, a source
+    requireSaved()
   }
   const pictures = old && join(storePath(cacheDir, old.pack), PICTURES)
   if (pictures && existsSync(pictures))

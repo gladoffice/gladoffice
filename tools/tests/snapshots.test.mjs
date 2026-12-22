@@ -367,19 +367,22 @@ describe('editing', () => {
 
   test('packing wants the clone committed and equal, and pins its commit', async () => {
     const { root, lock, clone, edit, save, out, options, cacheDir } = await editing()
-    const packing = (tag) =>
+    const packing = (tag, generate = false) =>
       packSnapshot(root, lock, 'templates', {
         tag,
         outDir: out,
         cacheDir,
         clone: clone.root,
-        generate: false,
+        generate,
       })
     await assert.rejects(packing('assets-2'), /not being edited/)
     await edit()
     put(root, { [FERN]: 'mine', [CATALOG]: 'rebuilt' })
     await assert.rejects(packing('assets-1'), /already in packs/)
     await assert.rejects(packing('assets-2'), /differs from this checkout/)
+    // the generator takes an hour: an unsaved edit is refused before it starts
+    put(root, { 'packages/templates/scripts/build-index.mjs': 'process.exit(1)' })
+    await assert.rejects(packing('assets-2', true), /differs from this checkout/)
     save()
     await assert.rejects(packing('assets-2'), /uncommitted changes/)
     const commit = clone.commit()

@@ -25,6 +25,10 @@ bun run assets:pack --snapshot templates  # one new pack, pinned in packs.json
 bun run assets:upload                     # then commit packs.json
 ```
 
+Packing the templates rebuilds their index first. That needs the pictures and fonts
+(`bun run assets:fetch --group img,fonts`), about 6 GB of memory and up to an hour. When the
+rebuild changes `assets/library.json`, it asks for another `assets:save` and commit.
+
 `music` has no clone: `assets:edit music`, change, `assets:pack --snapshot music`.
 
 ## Shared hard links
