@@ -184,13 +184,12 @@ export function routeToBoxes(map, src, goals, fallback) {
       const [ex, ey] = near(cx, cy)
       const len = Math.hypot(ex - cx, ey - cy) || 1
       const k = Math.min(1, fallback / len)
-      return {
-        box,
-        points: [
-          [ex - (ex - cx) * k, ey - (ey - cy) * k],
-          [ex, ey],
-        ],
-      }
+      const points = [
+        [ex - (ex - cx) * k, ey - (ey - cy) * k],
+        [ex, ey],
+      ]
+      // the exact length: rounding must not put it under the caller's minimum, the fallback
+      return { box, d: routePath(points), length: Math.min(len, fallback) }
     }
     const cells = []
     for (let s = found[i]; s >= 0; s = prev[s]) cells.push(centre(s))
