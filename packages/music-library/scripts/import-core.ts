@@ -181,10 +181,16 @@ const TICKS: Record<number, number> = { 1: 16, 2: 8, 4: 4, 8: 2, 16: 1 }
 export interface Fingerprint {
   melody: Set<string>
   chords: Set<string>
+  /** no track is marked as the tune and several could be it: the highest was taken */
+  guessed: boolean
 }
 
+/** the name a score gives the track of its tune */
+const TUNE = /^main melody/i
+
 /**
- * Melody: the notes track with the highest mean pitch, its notes along the form as
+ * Melody: the track marked as the tune, else the notes track with the highest mean pitch
+ * (which may be a bell or a guitar above the lead), its notes along the form as
  * (interval, duration in 16ths), 6-grams. Chords: (root relative to the key, quality)
  * along the form, 4-chord windows.
  */
@@ -214,16 +220,22 @@ export function fingerprint(doc: MusicDoc): Fingerprint {
     }
   }
   const mean = (notes: [number, number][]) => notes.reduce((a, [p]) => a + p, 0) / notes.length
-  let melody: [number, number][] = []
-  for (const notes of tracks.values())
-    if (!melody.length || mean(notes) > mean(melody)) melody = notes
+  const tune = doc.tracks.find((track) => TUNE.test(track.name) && tracks.has(track.id))
+  let melody: [number, number][] = tune ? tracks.get(tune.id)! : []
+  if (!tune)
+    for (const notes of tracks.values())
+      if (!melody.length || mean(notes) > mean(melody)) melody = notes
   const steps = melody.slice(1).map(([pitch, ticks], i) => `${pitch - melody[i]![0]}/${ticks}`)
   const grams = (items: string[], n: number) => {
     const set = new Set<string>()
     for (let i = 0; i + n <= items.length; i++) set.add(items.slice(i, i + n).join(' '))
     return set
   }
-  return { melody: grams(steps, 6), chords: grams(chords, 4) }
+  return {
+    melody: grams(steps, 6),
+    chords: grams(chords, 4),
+    guessed: !tune && tracks.size > 1,
+  }
 }
 
 export function jaccard(a: Set<string>, b: Set<string>): number {
@@ -242,24 +254,32 @@ export interface Dropped {
   like: string
   melody: number
   chords: number
+  /** only the melodies are alike, and one of them is a guess: listed for a look, not dropped */
+  look: boolean
 }
 
-/** The first of `others` the piece is too close to (melody ≥ 0.15 or chords ≥ 0.5). */
+/** The first of `others` the piece is too close to (melody ≥ 0.15 or chords ≥ 0.5), a sure one before a guess. */
 function tooClose(
   piece: { id: string; print: Fingerprint },
   others: readonly { id: string; print: Fingerprint }[],
 ): Dropped | undefined {
+  let guess: Dropped | undefined
   for (const other of others) {
     const melody = jaccard(piece.print.melody, other.print.melody)
     const chords = jaccard(piece.print.chords, other.print.chords)
-    if (melody >= MELODY_SIMILAR || chords >= CHORDS_SIMILAR)
-      return { id: piece.id, like: other.id, melody, chords }
+    if (melody < MELODY_SIMILAR && chords < CHORDS_SIMILAR) continue
+    const look = chords < CHORDS_SIMILAR && (piece.print.guessed || other.print.guessed)
+    const match = { id: piece.id, like: other.id, melody, chords, look }
+    if (!look) return match
+    guess ??= match
   }
+  return guess
 }
 
 /**
  * Within a style, in id order, a piece too close to one already kept is dropped (melody
- * ≥ 0.15 or chords ≥ 0.5). `kept` seeds the pieces already kept, per style.
+ * ≥ 0.15 or chords ≥ 0.5); one marked `look` is listed and kept. `kept` seeds the pieces
+ * already kept, per style.
  */
 export function nearDuplicates(
   pieces: readonly { id: string; style: string; print: Fingerprint }[],
@@ -270,7 +290,7 @@ export function nearDuplicates(
     const same = kept.get(piece.style) ?? []
     const match = tooClose(piece, same)
     if (match) dropped.push(match)
-    else kept.set(piece.style, [...same, piece])
+    if (!match || match.look) kept.set(piece.style, [...same, piece])
   }
   return dropped
 }
@@ -496,7 +516,7 @@ export function addPieces(
     added.map(({ meta, doc }) => ({ id: meta.id, style: meta.style, print: fingerprint(doc) })),
     kept,
   )
-  const gone = new Set(dropped.map((entry) => entry.id))
+  const gone = new Set(dropped.filter((entry) => !entry.look).map((entry) => entry.id))
   const taking = added
     .filter(({ meta }) => !gone.has(meta.id))
     .sort((a, b) => a.meta.id.localeCompare(b.meta.id))

@@ -117,13 +117,13 @@ function add(source: string, jobs: string[]): void {
   const sizes = writeIndex(result.catalog, result.descriptions, library)
   console.log(`Source: ${source}; jobs ${jobs.join(', ')}`)
   console.log(
-    `Added ${result.files.length}: ${result.files.map((f) => f.id).join(', ') || 'none'}; dropped ${failing.length} failing, ${result.dropped.length} near-duplicates.`,
+    `Added ${result.files.length}: ${result.files.map((f) => f.id).join(', ') || 'none'}; dropped ${failing.length} failing, ${result.dropped.filter((entry) => !entry.look).length} near-duplicates.`,
   )
   for (const note of notes) console.log(`  note ${note}`)
   for (const entry of failing) console.log(`  failing ${entry.id}: ${entry.reason}`)
   for (const entry of result.dropped)
     console.log(
-      `  near-duplicate ${entry.id} of ${entry.like}: melody ${entry.melody.toFixed(2)}, chords ${entry.chords.toFixed(2)}`,
+      `  near-duplicate${entry.look ? '? (kept, look at both)' : ''} ${entry.id} of ${entry.like}: melody ${entry.melody.toFixed(2)}, chords ${entry.chords.toFixed(2)}`,
     )
   console.log(
     `Library: ${result.catalog.pieces.length} pieces, ${result.catalog.styles.length} styles; catalog.json ${kib(sizes.catalog.brotli)} Brotli, search.json ${kib(sizes.search.brotli)} Brotli.`,
@@ -156,7 +156,7 @@ function main(): void {
   const dropped = nearDuplicates(
     passed.map(({ meta, doc }) => ({ id: meta.id, style: meta.style, print: fingerprint(doc) })),
   )
-  const droppedIds = new Set(dropped.map((entry) => entry.id))
+  const droppedIds = new Set(dropped.filter((entry) => !entry.look).map((entry) => entry.id))
   const kept = passed.filter(({ meta }) => !droppedIds.has(meta.id))
 
   // the shard's pieces the source does not have stay (Video scores)
@@ -221,14 +221,14 @@ function main(): void {
   // the report
   console.log(`Source: ${source}`)
   console.log(
-    `Imported ${imported}; kept ${shard.length} shard pieces; dropped ${failing.length} failing, ${dropped.length} near-duplicates; renamed ${renames.length}.`,
+    `Imported ${imported}; kept ${shard.length} shard pieces; dropped ${failing.length} failing, ${droppedIds.size} near-duplicates; renamed ${renames.length}.`,
   )
   console.log(`Classical: ${classical.join(', ') || 'none'}`)
   for (const note of notes) console.log(`  note ${note}`)
   for (const entry of failing) console.log(`  failing ${entry.id}: ${entry.reason}`)
   for (const entry of dropped)
     console.log(
-      `  near-duplicate ${entry.id} of ${entry.like}: melody ${entry.melody.toFixed(2)}, chords ${entry.chords.toFixed(2)}`,
+      `  near-duplicate${entry.look ? '? (kept, look at both)' : ''} ${entry.id} of ${entry.like}: melody ${entry.melody.toFixed(2)}, chords ${entry.chords.toFixed(2)}`,
     )
   for (const entry of renames) console.log(`  renamed ${entry.id}: "${entry.from}" → "${entry.to}"`)
   const count = (values: string[]) => {

@@ -57,10 +57,13 @@ xhigh` → "GPT 6.1 Sol xhigh", `opus-5.5 medium` → "Claude Opus 5.5 medium"; 
 import refuses a Claude name without its effort`). The title is the (possibly renamed) name.
 3. **Near-duplicates.** Within a style, in id order, a piece whose melody similarity to
    a piece already kept is at least 0.15, or whose chord similarity is at least 0.5, is
-   dropped. Melody: the notes track with the highest mean pitch, its notes along the form
+   dropped. Melody: the track whose name starts with "Main melody", else the notes track with
+   the highest mean pitch, its notes along the form
    as (interval to the previous note, duration in 16ths), Jaccard of their 6-gram sets.
    Chords: the chord roots relative to the key with their quality, Jaccard of 4-chord
-   windows (the fingerprint of the generator's `tools/collect.py`).
+   windows (the fingerprint of the generator's `tools/collect.py`). The highest track may be a
+   bell or a guitar above the lead: a pair alike in melody alone, where a piece with several
+   notes tracks does not mark its tune, is listed for a look and kept.
 4. **Duplicate names.** Names are compared trimmed and ignoring case, over the whole
    library, in id order. A later piece with a name already taken gets the first free
    name of `<name> <word>` with the words, in order from a start the id's hash gives:
@@ -458,29 +461,11 @@ kept, so the translations stay valid; the instruments of the last two change.
 video scores are composed again by GPT 6.3 Astra max, delivered by Dot one zip per
 batch (`gladoffice-dot-MUS4-lane<N>-b<NNN>[-r<k>]-delivery-<date>.zip`, each piece
 `<id>/<id>.gladmusic`, `<id>/<id>.report.json` and `<id>/REPORT.md`, and `SHA256SUMS`).
-`scripts/video-rescore.ts <zip> [--write]` (`bun run --filter @gladoffice/music-library
-video-rescore -- …`) refuses the whole zip if its name, its files (no WAV, nothing else) or a
-checksum is wrong, and then each piece that is not a video score of GPT 6.2 Astra xhigh (or
-already of GPT 6.3 Astra max, a redelivery): the eight Neon xhigh pieces above, the 24 Fable
-pieces and the two other Claude pieces are never replaced. A piece passes the import gate with its catalogue entry as the
-meta; its `meta` holds only its title, the old name, and the one author "GPT 6.3 Astra max"; it
-has no lyrics; every track is playable and in range (Re-orchestration, never waived); every bar
-keeps its meter, length, section start and start time (within 1 ms), and the master block is
-the old one. `--add`'s own step then runs in memory: a near-duplicate, or a catalogue entry
-that would change anything but its author and byte size, refuses the piece, and no other entry
-may change. Without `--write` nothing is written. With it, the pieces that pass replace the old
-ones (track names renamed by instrument, Track names after re-orchestration) and leave
-`tests/unplayable-video-scores.json`: the old video scores that fail playability, 23 on
-2026-12-17 after Fable's pieces, which the playability test allows by track and failure until their piece is
-replaced; the list only shrinks. `--hold <id,…>` leaves pieces out on the owner's word. The
-accent on each film cut, and that each id belongs to the lane and batch its zip names, are
-checked before, by the package's `prepare-delivery` and `accept`
-(`../tmp/music-dot-mus4/IMPORT-NOTES.md`), which need the package's briefs.
+They were checked and imported by a script for these zips, which Pieces composed again (below)
+replaced.
 Dot delivered 191 in 42 batches (2026-12-17), all of which passed. 154 were imported (jobs
 `dot-mus4-<id>`). 37 were held back: the 24 that Fable composed meanwhile, and 13 that Gemini 4
 Neon xhigh has since composed again (owner decisions, 2026-12-17; imported 2026-12-18, above).
-Of the old unplayable pieces only `video-score-139`, one of the 13, was left on the allowlist;
-Neon's score replaced it, so the allowlist is empty.
 
 **Main-catalogue pieces composed again at reasoning effort max (MUS5, owner decision
 2026-12-17).** Every library piece is to be composed by GPT 6.3 Astra max with reasoning effort
@@ -503,6 +488,23 @@ Every piece passed `check`, the playability rules (`play-check`), the structure 
 near-duplicate test against its style, the old piece included; Dot's render numbers were taken
 from its report, and the pinned pieces and a fixed 10 % sample were rendered and accepted again,
 every line equal to Dot's.
+
+**Pieces composed again.** `scripts/recompose.ts <folder> --author "<name>" --replaces "<name>"
+[--write]` (`bun run --filter @gladoffice/music-library recompose -- …`) puts new scores in the
+place of library pieces under the same ids. The folder holds `<id>.gladmusic` and
+`<id>.report.json` of each piece. A piece is refused unless the library has it by the author
+`--replaces` (or by the new one: a corrected score may come again); it passes the import gate
+with its catalogue entry as the meta; its one author is `--author` and its title the old name;
+a description in the file is the library's; it has no source, licence or lyrics; every track is
+playable and in range (Re-orchestration, never waived); no
+catalogue field changes but the author, the byte size, the instruments, and the length and main
+tempo by 5 % at most. So the name, description and tags stay, and their translations with them. A video score
+also keeps every bar's meter, length, section start and start time (within 1 ms) and its master
+block, as its film is cut to them. The stored file holds the title and the author alone, its
+tracks named by instrument (Track names after re-orchestration). `--add`'s own step then runs in
+memory and refuses a near-duplicate. Without `--write` nothing is written; with it, the pieces
+that pass replace the old ones. The accents on each film cut are not checked here: they need the
+rendered sound.
 
 **Video scores (owner decision, 2026-11-25).** A piece whose meta says `"collection":
 "video-score"` is a video score (Collections, Video scores): the soundtracks composed for the
@@ -2035,6 +2037,7 @@ Import (`packages/music-library/tests/import.test.ts`):
 - `an outside score in the development layout with the old meta reads as the current file`
 - `import names the author from the model and effort as templates do`
 - `import keeps one piece of each near-duplicate pair within a style`
+- `the track marked as the tune is compared, and a guess at the tune drops no piece`
 - `import renames a later duplicate name to a distinct title, the same on every run`
 - `import computes instruments from the score and normalises uses`
 - `import writes files that parse and serialize to the same bytes`
@@ -2113,16 +2116,13 @@ Video scores shard (`packages/music-library/tests/shard.test.ts`):
 - `browsing leaves video scores to their category; a search finds them with the category in the style`
 - `a shard that cannot be read leaves the main library searchable`
 
-Video scores composed again (`packages/music-library/tests/video-rescore.test.ts`):
+Pieces composed again (`packages/music-library/tests/recompose.test.ts`):
 
-- `a delivery replaces old video scores and keeps every catalogue field but the author`
-- `a held piece is left out, not refused`
-- `a piece whose catalogue entry would change, or a near-duplicate, is refused`
-- `the Neon xhigh and Claude video scores and pieces outside the shard are refused`
-- `an unplayable piece is refused, never waived, and the others of the batch go on`
-- `a new bar grid, title, author, outside meta or lyrics is refused`
-- `a zip with another name, a WAV, a missing file or a wrong checksum is refused whole`
-- `an imported piece leaves the playability allowlist`
+- `a new score replaces the old one and keeps every catalogue field but the author`
+- `a near-duplicate is refused, the others of the folder go on`
+- `a piece of another author, or none of the library, is refused`
+- `an unplayable piece is refused, and so is one without a clean report`
+- `a new bar grid, length, key, title, author, outside meta or lyrics is refused`
 
 Translations (`packages/music-library/tests/translations.test.ts`):
 

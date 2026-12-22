@@ -32,11 +32,6 @@ const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8')) as 
 const videoScores = JSON.parse(
   readFileSync(join(root, 'video', 'catalog.json'), 'utf8'),
 ) as LibraryCatalog
-// Old video scores that fail playability, until their MUS4 replacement is imported
-// (scripts/video-rescore.ts removes an entry when it replaces its piece; the list only shrinks).
-const UNPLAYABLE = JSON.parse(
-  readFileSync(join(import.meta.dirname, 'unplayable-video-scores.json'), 'utf8'),
-) as Record<string, Record<string, string>>
 const score = (): MusicDoc => ({
   format: 'gladmusic',
   schema: 2,
@@ -437,12 +432,11 @@ describe('re-orchestration', () => {
       // Classical imports keep their printed instrumentation (double stops included); they are never re-orchestrated.
       if (doc.meta.source) continue
       const arranged = arrange(doc)
-      // an allowed failure must still be the same one, so a stale entry fails too
       for (const track of doc.tracks)
         expect(
           playabilityFailure(doc, track.id, track.instrument.preset, arranged),
           `${piece.id}/${track.id}/${track.instrument.preset}`,
-        ).toBe(UNPLAYABLE[piece.id]?.[`${track.id}/${track.instrument.preset}`])
+        ).toBeUndefined()
       if (['chinese-jiangnan', 'chinese-festive'].includes(piece.style))
         expect(
           doc.tracks.some((t) => ['taiko', 'triangle'].includes(t.instrument.preset)),
@@ -572,18 +566,6 @@ describe('re-orchestration', () => {
     expect(
       preferPassing({ delta: 2, metrics: at(-16.5, -0.4) }, { delta: 0, metrics: at(-21, -6) }),
     ).toBe(undefined)
-  })
-
-  it('only old GPT 6.2 Astra xhigh video scores may fail playability, and the list only shrinks', () => {
-    const byId = new Map(videoScores.pieces.map((piece) => [piece.id, piece]))
-    for (const [id, tracks] of Object.entries(UNPLAYABLE)) {
-      expect(videoScores.authors[byId.get(id)?.author ?? -1], id).toBe('GPT 6.2 Astra xhigh')
-      const doc = parseMusicFile(readFileSync(join(root, `pieces/${id}.gladmusic`)))
-      const names = doc.tracks.map((track) => `${track.id}/${track.instrument.preset}`)
-      for (const track of Object.keys(tracks)) expect(names, id).toContain(track)
-    }
-    // lowered with each import that replaces listed pieces
-    expect(Object.keys(UNPLAYABLE).length).toBeLessThanOrEqual(0)
   })
 
   it('the catalogue matches every score and re-orchestrated tracks fit their ranges', () => {

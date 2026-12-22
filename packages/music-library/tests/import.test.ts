@@ -201,6 +201,39 @@ describe('import', () => {
     expect(dropped[1]!.chords).toBeGreaterThanOrEqual(0.5)
   })
 
+  it('the track marked as the tune is compared, and a guess at the tune drops no piece', () => {
+    const bells = [96, 91, 89, 93, 98, 91, 88, 95, 96, 89, 93, 86, 91, 98, 95, 88]
+    /** the lead below a bell line that every piece shares */
+    const under = (lead: number[], name: string, chords: string[]) => {
+      const doc = score(lead, chords)
+      const melody = doc.tracks.find((track) => track.id === 'melody')!
+      melody.name = name
+      doc.tracks.push({ ...melody, id: 'bells', name: 'Bells' })
+      doc.sections[0]!.bars.forEach((bar, i) => {
+        bar.notes.bells = bells.slice(i * 4, i * 4 + 4).map(quarter)
+      })
+      return fingerprint(doc)
+    }
+    const other = ['Dm', 'G', 'Em', 'A']
+    const pieces = (name: string, second: number[], chords: string[]) => [
+      { id: 'lofi-01', style: 'lofi', print: under(tune, name, ['C', 'Am', 'F', 'G']) },
+      { id: 'lofi-02', style: 'lofi', print: under(second, name, chords) },
+    ]
+    // marked: the leads differ, so the shared bells do not matter; the same lead is still found
+    expect(nearDuplicates(pieces('Main melody (flute)', otherTune, other))).toEqual([])
+    expect(nearDuplicates(pieces('Main melody (flute)', tune, other))).toMatchObject([
+      { id: 'lofi-02', like: 'lofi-01', melody: 1, look: false },
+    ])
+    // not marked: the bells are taken for the tune, so the pair is only listed
+    expect(nearDuplicates(pieces('Flute', otherTune, other))).toMatchObject([
+      { id: 'lofi-02', like: 'lofi-01', melody: 1, look: true },
+    ])
+    // the chords need no tune
+    expect(nearDuplicates(pieces('Flute', otherTune, ['C', 'Am', 'F', 'G']))).toMatchObject([
+      { id: 'lofi-02', look: false },
+    ])
+  })
+
   it('import renames a later duplicate name to a distinct title, the same on every run', () => {
     const pieces = [
       { id: 'tango-03', name: 'Paper Boats' },
