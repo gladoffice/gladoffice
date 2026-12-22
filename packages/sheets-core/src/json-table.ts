@@ -95,11 +95,38 @@ const keepsKey = (key: string) =>
   !key.includes('\r') &&
   (/^(0|[1-9]\d{0,5})$/.test(key) || Number.isNaN(Number(key)))
 
+/** What a cell opened from `value` holds: codes and digits past Excel's 15 stay text. */
+function heldAs(value: unknown): string {
+  const text = cellText(value).replace(/\r\n?/g, '\n')
+  if (/^(true|false)$/i.test(text)) return text.toUpperCase()
+  return /^-?(?!0\d|\d{16,}$)(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(text)
+    ? String(Number(text))
+    : text
+}
+
+/** A column's JSON values by what their cells hold, and whether two of them are held alike. */
+function heldValues(rows: readonly (readonly unknown[])[], column: number) {
+  const values = new Map<string, unknown>()
+  let alike = false
+  for (let row = 1; row < rows.length; row++) {
+    const value = rows[row]![column]
+    const held = heldAs(value)
+    const other = values.get(held)
+    if (!values.has(held)) values.set(held, value)
+    else if (typeof other !== typeof value || cellText(other) !== cellText(value))
+      // null, "" and a missing key are all empty cells: too common to ask about
+      if (held === '') values.set(held, undefined)
+      else alike = true
+  }
+  return { values, alike }
+}
+
 /**
  * Whether Save may write the sheet over `text`, the JSON it opened from (docs/spec/
  * conversions.md, 6): only a list of records that `sheetRecordsJson` writes back whole. An
  * object around the list, a list of lists, digits or keys the parser drops, a heading a cell
- * shows otherwise and what lies past the sheet's used range would be lost.
+ * shows otherwise, what lies past the sheet's used range, and which of two values held alike
+ * a moved row had would be lost.
  */
 export function jsonSavesWhole(text: string): boolean {
   const rows = jsonTableRows(text)
@@ -113,7 +140,8 @@ export function jsonSavesWhole(text: string): boolean {
     (rows[0] as string[]).every(keepsKey) &&
     rows.at(-1)!.some((cell) => cellText(cell) !== '') &&
     // a key given twice leaves one string fewer
-    countStrings(text) === countStrings(JSON.stringify(value))
+    countStrings(text) === countStrings(JSON.stringify(value)) &&
+    !rows[0]!.some((_, column) => heldValues(rows, column).alike)
   )
 }
 
@@ -147,7 +175,7 @@ const shownText = (shown: string) => shown.replace(/\r\n$/, '').replace(/\r\n|\r
  * Numbers and booleans keep their type (the text TRUE or FALSE counts as a boolean, as a
  * CSV file writes one), a date or time as ISO text; other cells are their displayed text;
  * empty cells are left out; a cell still holding what the open made of `source` keeps its
- * source value. Two-space indent.
+ * source value, looked up in its column when its row has moved. Two-space indent.
  */
 export function sheetRecordsJson(
   display: readonly (readonly string[])[],
@@ -164,6 +192,13 @@ export function sheetRecordsJson(
     used.add(key)
     return key
   })
+  // each column's place in the source, by its heading: columns may have moved too
+  const first = source?.[0] ?? []
+  const places = keys.map((key, column) => {
+    const place = first[column] === key ? column : first.indexOf(key)
+    return place < 0 && !used.has(String(first[column])) ? column : place
+  })
+  const columns = new Map<number, Map<string, unknown>>()
   const records = display.slice(1).map((row, offset) => {
     const record: Record<string, unknown> = {}
     keys.forEach((key, column) => {
@@ -176,9 +211,15 @@ export function sheetRecordsJson(
       // a boolean that came in through the CSV path is the text TRUE or FALSE
       else if (text === 'TRUE' || text === 'FALSE') value = text === 'TRUE'
       else if (text !== '') value = text
+      const place = places[column]!
       const original = source?.[offset + 1]
-      if (original && column < original.length && opensAs(original[column], value, text))
-        value = original[column]
+      if (original && place in original && opensAs(original[place], value, text))
+        value = original[place]
+      else if (source && place in first) {
+        const moved = columns.get(place) ?? heldValues(source, place).values
+        columns.set(place, moved)
+        if (moved.has(heldAs(value))) value = moved.get(heldAs(value))
+      }
       if (value !== undefined) record[key] = value
     })
     return record

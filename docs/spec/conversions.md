@@ -451,14 +451,19 @@ its JSON`.
   still holds what the open made of it (the same text shown, or the same number or
   boolean, compared cell by cell at the same row and column); an edited or emptied cell is
   written from the sheet. A number typed
-  over a string `"42"` as 42 again keeps the string.
+  over a string `"42"` as 42 again keeps the string. Where rows or columns were deleted,
+  inserted or sorted, a cell takes the source value its own column (known by its heading) had
+  for what it holds: `"zip": "12345"` stays a string wherever its row goes, and a value typed
+  like one the column already had is written as that one was. An empty cell that moved is
+  `null` or `""` only when every empty cell of its column was.
   **Save never drops what the table does not show.** Only a list of records that comes back
   whole is saved in place (`jsonSavesWhole`, checked in the engine worker as the file opens).
   For any other file the first Save is a Save As (`onSaveAsFirst`; shell.md, A file that must
   not be saved over): records inside an object, a list of lists, a number with more digits than
   a double holds, a key given twice in one record, a heading a cell shows otherwise (blank, a
   line break, a number written another way), blank records at the end, more rows or columns
-  than a sheet has. An outside agent's `document_save` of such a tab, whose bytes would go over
+  than a sheet has, a column with two values that a cell holds alike (`"1.1"` and `"1.10"`,
+  `1` and `"1"`: a moved row could not tell which it had). An outside agent's `document_save` of such a tab, whose bytes would go over
   the file, is refused and names `document_save_as` with `json`. A tab restored from its
   recovery copy, a workbook that no longer holds the JSON's own values, always saves elsewhere
   first (shell.md, Restore). Other JSON (an empty list, a list of plain values, an object
@@ -499,6 +504,7 @@ Acceptance (`packages/sheets-core/tests/json-table.test.ts`, `apps/sheets/tests/
 - `the active sheet saves as an array of typed objects`
 - `a date or time cell saves as ISO text`
 - `a JSON cell nobody edited saves its original value`
+- `a JSON row or column that moved keeps the values nobody edited`
 - `only a list of records that comes back whole is saved in place`; in
   `apps/sheets/tests/web-bridge.test.ts`: `a JSON file with more in it than its table is never
 saved over unasked`; in `apps/web/tests/workspace-recovery.test.ts`: `a JSON file restored from
