@@ -90,7 +90,7 @@ function fetchCommand(groups) {
  * whole and for JSON files. An optional group's folder the build did not write at all is
  * skipped (its pack is not published yet; the build warned). `checked`: files compared;
  * `hashed`: of them, files hashed.
- * @param {{ dist: string, report: Record<string, any>, pins: Record<string, [string, number, string]> }} options
+ * @param {{ dist: string, report: Record<string, any>, pins: Record<string, [string, number, string]>, deploy?: boolean }} options
  */
 export function packedCopyErrors({ dist, report, pins, deploy = false }) {
   const outputs = packedOutputs(dist, report)
