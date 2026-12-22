@@ -25,7 +25,14 @@ formula split by formatting (`$**a**$`) is escaped too. A `$$…$$` block outsid
 saves as the same block. A character reference in text, named or numeric (`&copy;`, `&#124;`,
 `&nbsp;`), is read as its character, once, and saved as that character, escaped where Markdown
 needs it (`\|` in a cell, `&amp;`, `&lt;`); a line break by reference (`&#10;`) is read as a
-space. In code a reference stays as written. Fenced and
+space. In code a reference stays as written. A link's address and title and a picture's address,
+title and alt text are read the same way, before addresses are checked, and saved with what
+Markdown needs escaped. A paragraph's text that starts like a block (`# x`, `- y`, `1. z`,
+`A. z`, `---`, `| a`, an indent; after a line break in it too) saves with an escape and stays a
+paragraph. An address in text that GFM links by itself (http, https, ftp, `www.`, e-mail) saves
+without escapes (`https://x.y/a_b`), so the next reader links the same address; one that would
+not read back bare (`[a]` or `&copy;` in it, inside bold text, more text right after it) saves as
+`<https://…>`, and a `www.` one as a link. Fenced and
 inline code keep the shared converter's monospace run formatting in the canvas.
 External and
 relative image references remain inert and are never fetched. The editor shows
@@ -54,6 +61,9 @@ Acceptance criteria (test names):
 - `Markdown files preserve quotes, code languages, dividers and formulas`
 - `prices stay text with their dollars, and text that would read as math saves with \$`
 - `a character reference in text is read as its character and saves as the same one`
+- `a link address, a title and a picture alt are read without references and saved as the same ones`
+- `text that starts like a block saves with an escape and stays a paragraph`
+- `a bare address in text saves without escapes and reads back as the same link`
 - `Markdown prices open as text and save back unchanged`
 - `Markdown text that would read as a formula saves with escaped dollars`
 - `Markdown with KaTeX blackboard letters opens with its formula`

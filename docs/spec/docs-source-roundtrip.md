@@ -321,7 +321,13 @@ engine.
 - **What stands around an atom stays.** An equation, picture, note reference, index entry,
   phonetic guide or line break in a paragraph keeps the tracked change (a move too), comment,
   content control and link around it, in an unedited paragraph and an edited one. Accept,
-  Reject and the comment commands act on it as on text. Acceptance:
+  Reject and the comment commands act on it as on text. When a tracked note reference goes,
+  the notes left of its kind are numbered again in the same undo step. An equation alone in its
+  paragraph inside one `w:ins` or `w:del` is a tracked block, though its paragraph mark is not
+  tracked; an unedited one keeps its bytes. Acceptance:
+  - `apps/docs/tests/atom-wrappers.test.ts`:
+    `takes its number with it: the notes left are numbered again, in the same undo step`,
+    `an equation alone in its paragraph is accepted and rejected as a block`
   - `apps/docs/tests/atom-wrappers.test.ts`, for each atom: `del stays`, `ins stays`,
     `moved stays`, `comment stays`, `content control stays`, `link stays`,
     `a comment on it is found, answered, extended and deleted`, `Accept and Reject act on it`

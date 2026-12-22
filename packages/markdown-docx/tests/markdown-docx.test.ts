@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { unzipSync, strFromU8 } from 'fflate'
+import { Lexer, marked } from 'marked'
+import type { JSONContent } from '@tiptap/core'
 import { describe, expect, it, vi } from 'vitest'
 import {
   htmlToMarkdown,
@@ -8,6 +10,8 @@ import {
   parseMarkdown,
   serializeMarkdown,
 } from '../src/index'
+import { withEditor } from '../src/editor'
+import { addressesIn } from '../src/markdown-address'
 
 const documentXml = (bytes: Uint8Array) => strFromU8(unzipSync(bytes)['word/document.xml']!)
 
@@ -123,6 +127,180 @@ describe('markdown pipeline', () => {
     const row = await serializeMarkdown(await parseMarkdown('| A |\n|---|\n| x &#124; y |\n'))
     expect(row).toContain('x \\| y')
   })
+
+  it('a link address, a title and a picture alt are read without references and saved as the same ones', async () => {
+    const attrs = async (md: string) => {
+      const found: unknown[] = []
+      const walk = (node: JSONContent) => {
+        if (node.type === 'image') found.push(node.attrs!.src, node.attrs!.alt, node.attrs!.title)
+        for (const mark of node.marks ?? [])
+          if (mark.type === 'link') found.push(mark.attrs!.href, mark.attrs!.title)
+        node.content?.forEach(walk)
+      }
+      walk(await parseMarkdown(md))
+      return found
+    }
+    const base = 'http://x.y/'
+    for (const [source, ...expected] of [
+      [`[a](${base}?a=1&amp;b=2 "t &copy; &quot;q&quot;")`, `${base}?a=1&b=2`, 't © "q"'],
+      // no semicolon, no reference; one level only
+      [`[a](${base}?a=1&copy=2)`, `${base}?a=1&copy=2`, null],
+      [`[a](${base}?a=1&amp;copy;=2 "&amp;lt;")`, `${base}?a=1&copy;=2`, '&lt;'],
+      [`**[a](<${base}a b>)** x`, `${base}a b`, null],
+      [`[a](${base}a&#41;b_(c))`, `${base}a)b_(c)`, null],
+      [`![&copy; \\[a\\]](${base}p&#32;q.png "&#92;")`, `${base}p q.png`, '© [a]', '\\'],
+      [`x ![&amp;amp;](${base}?a&amp;b)`, `${base}?a&b`, '&amp;', null],
+      [`<${base}?a&amp;b>`, `${base}?a&b`, null],
+    ] as const) {
+      expect(
+        (await attrs(source)).map((v) => v ?? null),
+        source,
+      ).toEqual(expected)
+      const written = await serializeMarkdown(await parseMarkdown(source))
+      expect(
+        (await attrs(written)).map((v) => v ?? null),
+        written,
+      ).toEqual(expected)
+    }
+    expect((await serializeMarkdown(await parseMarkdown(`[a](${base}?a=1&b=2_(c))`))).trim()).toBe(
+      `[a](${base}?a=1&b=2_(c))`,
+    )
+  })
+
+  it('text that starts like a block saves with an escape and stays a paragraph', async () => {
+    const paragraph = (content: JSONContent[]) => ({
+      type: 'doc',
+      content: [{ type: 'paragraph', content }],
+    })
+    const written = async (content: JSONContent[]) =>
+      (await serializeMarkdown(paragraph(content))).trimEnd()
+    const text = (t: string) => ({ type: 'text', text: t })
+    for (const [t, md] of [
+      ['# x', '\\# x'],
+      ['- y', '\\- y'],
+      ['1. z', '1\\. z'],
+      ['12) z', '12\\) z'],
+      ['A. Smith', 'A\\. Smith'],
+      ['iii) z', 'iii\\) z'],
+      ['+ a', '\\+ a'],
+      ['---', '\\---'],
+      ['| a |', '\\| a |'],
+      ['    code', '&#32;   code'],
+      ['\tcode', '&#9;code'],
+      // and nothing that Markdown does not read as a block
+      ['#x -y 1.5 a - b', '#x -y 1.5 a - b'],
+      ['-5 | 3', '-5 | 3'],
+    ] as const)
+      expect(await written([text(t)])).toBe(md)
+    expect(await written([text('a'), { type: 'hardBreak' }, text('- b')])).toBe('a  \n\\- b')
+    const cell = '| A |\n| --- |\n| - |\n'
+    expect(await serializeMarkdown(await parseMarkdown(cell))).toMatch(/^\| - +\|$/m)
+
+    // any text of these is the same text in one paragraph after a save and a read
+    let seed = 20261222
+    const next = (n: number) => (seed = (seed * 48271) % 2147483647) % n
+    const parts = ['#', '-', '+', '*', '_', '>', '<', '=', '~', '`', '|', ':', '.', ')', '(', '[']
+    parts.push(']', '!', '$', '&', ';', '\\', '/', '"', '1', '23', 'a', 'bc', 'é', ' ', ' ', '  ')
+    parts.push('~~~', '---', '- ', '# ', '1. ', '&amp;', '\t', '\n')
+    await withEditor(paragraph([]), 'html', ({ markdown }) => {
+      for (let i = 0; i < 5000; i++) {
+        const source = Array.from({ length: 1 + next(10) }, () => parts[next(parts.length)])
+          .join('')
+          // Markdown has no place for white space at a line's end or an empty line
+          .replace(/[ \t]*\n\s*/g, '\n')
+          .replace(/^\n+|\s+$/g, '')
+        if (!source) continue
+        const md = markdown!.serialize(paragraph([text(source)]))
+        const read = markdown!
+          .parse(md)
+          .content!.map((n) => [n.type, n.content!.map((c) => c.text ?? `<${c.type}>`).join('')])
+        expect(read, JSON.stringify([source, md])).toEqual([['paragraph', source]])
+      }
+    })
+  }, 120_000)
+
+  it('a read leaves nothing in the shared marked, which would slow each later read', async () => {
+    await parseMarkdown('a $b$')
+    expect(marked.defaults.extensions?.inline ?? []).toEqual([])
+  })
+
+  it('a bare address in text saves without escapes and reads back as the same link', async () => {
+    const reader = new Lexer().options.tokenizer!
+    const text = (t: string, ...marks: string[]): JSONContent => ({
+      type: 'text',
+      text: t,
+      marks: marks.map((type) => ({ type })),
+    })
+    const inParagraph = (content: JSONContent[]) => ({ type: 'paragraph', content })
+    const document = (block: JSONContent) => ({ type: 'doc', content: [block] })
+    const inCell = (content: JSONContent[]) => ({
+      type: 'table',
+      content: ['tableHeader', 'tableCell'].map((type) => ({
+        type: 'tableRow',
+        content: [{ type, content: [inParagraph(content)] }],
+      })),
+    })
+    // the text, and what of it is linked where
+    const read = (node: JSONContent): [string, [string, string][]] => {
+      let all = ''
+      const links: [string, string][] = []
+      const walk = (n: JSONContent) => {
+        all += n.text ?? ''
+        const link = n.marks?.find((m) => m.type === 'link')
+        if (link) links.push([n.text!, link.attrs!.href])
+        n.content?.forEach(walk)
+      }
+      walk(node)
+      return [all, links]
+    }
+    const x = 'https://x.y/'
+    for (const [content, md] of [
+      [[text(`see ${x}a_b.`)], `see ${x}a_b.`],
+      [
+        [text(`(${x}a_(b)) and ${x}~c/*d?e=1&f=2, g_h`)],
+        `(${x}a_(b)) and ${x}~c/*d?e=1&f=2, g\\_h`,
+      ],
+      [[text('www.x.y/a_b c_d@x.y ftp://x.y/a_b')], 'www.x.y/a_b c_d@x.y ftp://x.y/a_b'],
+      [[text(`"${x}a" "${x}a_b"`)], `"${x}a" "<${x}a_b>"`],
+      [[text(`${x}a&copy;b ${x}[a]`)], `<${x}a&amp;copy;b> <${x}[a]>`],
+      [[text(`${x}a_ www.x.y/[a]`)], `<${x}a>\\_ [www.x.y/\\[a\\]](http://www.x.y/[a])`],
+      [[text(`${x}a_b`, 'bold')], `**<${x}a_b>**`],
+      [[text(`${x}a`, 'bold'), text('.')], `**${x}a**.`],
+      [[text(`${x}a`), text('b', 'bold')], `<${x}a>**b**`],
+    ] as [JSONContent[], string][])
+      expect((await serializeMarkdown(document(inParagraph(content)))).trim()).toBe(md)
+    expect(await serializeMarkdown(document(inCell([text(`${x}a_b|c`)])))).toContain(
+      `| ${x}a_b\\|c |`,
+    )
+
+    let seed = 20261222
+    const next = (n: number) => (seed = (seed * 48271) % 2147483647) % n
+    const parts =
+      'https://x.y http://x.y/ www.x.y/ a_b@x.y _ * ~ [ ] ( ) & | / ?a=1&b=2 &amp; . , ; \\ ` $ < > " a bc 1 ~~ **'
+        .split(' ')
+        .concat(' ', ' ', ' ')
+    await withEditor(document(inParagraph([])), 'html', ({ markdown }) => {
+      for (let i = 0; i < 5000; i++) {
+        const source = Array.from({ length: 2 + next(10) }, () => parts[next(parts.length)])
+          .join('')
+          // a table cell keeps no run of spaces
+          .replace(/ +/g, ' ')
+          // GFM refuses an e-mail address that ends in _, and may take the part before it
+          .replace(/(?<=@[\w.]*)_/g, '')
+          .trim()
+        if (!source) continue
+        const links = addressesIn(source, reader).map((a) => [a.text, a.href])
+        for (const block of [inParagraph([text(source)]), inCell([text(source)])]) {
+          const md = markdown!.serialize(document(block))
+          const twice = block.type === 'table'
+          expect(read(markdown!.parse(md)), `${source} → ${md}`).toEqual([
+            twice ? source + source : source,
+            twice ? [...links, ...links] : links,
+          ])
+        }
+      }
+    })
+  }, 120_000)
 
   it("a table is as wide as the page's text", async () => {
     const xml = documentXml(await markdownToDocx('| A | B | C |\n|---|---|---|\n| 1 | 2 | 3 |\n'))
@@ -263,7 +441,10 @@ describe('untrusted Markdown (security review 2026-11-13)', () => {
       '[ok](https://example.com/) [mail](mailto:a@example.com)',
       '',
       '[r]: javascript:alert(4)',
+      '',
+      '[f](&#106;avascript:alert(5)) [g](java&Tab;script:alert(6)) [h](javascript&colon;alert(7))',
     ].join('\n')
+    expect(await markdownToHtml(md, 'Links')).not.toMatch(/href="(?!https:\/\/example|mailto:|")/)
     const files = unzipSync(await markdownToDocx(md))
     const rels = strFromU8(files['word/_rels/document.xml.rels']!)
     const targets = [
@@ -274,6 +455,6 @@ describe('untrusted Markdown (security review 2026-11-13)', () => {
     expect(targets.sort()).toEqual(['https://example.com/', 'mailto:a@example.com'])
     // the text of the refused links stays
     const xml = strFromU8(files['word/document.xml']!)
-    for (const t of ['a', 'b', 'c', 'd', 'e']) expect(xml).toContain(`>${t}<`)
+    for (const t of ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) expect(xml).toContain(`>${t}<`)
   })
 })

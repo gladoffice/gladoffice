@@ -18,7 +18,11 @@ import {
 } from '@gladoffice/docs-core/editor/comments'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { acceptAllRevisions, rejectAllRevisions } from '@gladoffice/docs-core/editor/revisions'
+import {
+  acceptAllRevisions,
+  collectRevisions,
+  rejectAllRevisions,
+} from '@gladoffice/docs-core/editor/revisions'
 import {
   buildDocx,
   IMAGE_PARAGRAPH_XML,
@@ -54,12 +58,11 @@ afterEach(() => {
   for (const editor of editors.splice(0)) editor.destroy()
 })
 
-async function open(inner: string) {
+const open = (inner: string) => openBody(`<w:p>${text('A ')}${inner}${text(' B')}</w:p>`)
+
+async function openBody(first: string) {
   const parsed = await parseDocx(
-    await buildDocx({
-      withImage: true,
-      bodyXml: `<w:p>${text('A ')}${inner}${text(' B')}</w:p><w:p>${text('second')}</w:p>`,
-    }),
+    await buildDocx({ withImage: true, bodyXml: `${first}<w:p>${text('second')}</w:p>` }),
   )
   const editor = new Editor({
     element: document.createElement('div'),
@@ -75,6 +78,59 @@ async function open(inner: string) {
   }
   return { editor, save }
 }
+
+describe('a tracked atom that goes', () => {
+  it('takes its number with it: the notes left are numbered again, in the same undo step', async () => {
+    for (const kind of ['footnote', 'endnote']) {
+      const ref = (id: number) => `<w:r><w:${kind}Reference w:id="${id}"/></w:r>`
+      const { editor } = await openBody(
+        `<w:p>${WRAPPERS.ins!(ref(2))}${text(' and ')}${ref(3)}${WRAPPERS.del!(text('x'))}</w:p>`,
+      )
+      const setNumbers = editor.state.tr
+      let num = 4 // as read from a document whose notes start at 5
+      const numbers = () => {
+        const out: number[] = []
+        editor.state.doc.descendants((n) => {
+          if (n.type.name === 'docNoteRef') out.push(n.attrs.num)
+        })
+        return out
+      }
+      editor.state.doc.descendants((n, pos) => {
+        if (n.type.name === 'docNoteRef')
+          setNumbers.setNodeMarkup(pos, undefined, { ...n.attrs, num: ++num })
+      })
+      editor.view.dispatch(setNumbers.setMeta('addToHistory', false))
+      const before = editor.getJSON()
+      acceptAllRevisions(editor)
+      expect(numbers(), 'no note went: the numbers stay as read').toEqual([5, 6])
+      editor.commands.undo()
+      rejectAllRevisions(editor)
+      expect(numbers()).toEqual([1])
+      editor.commands.undo()
+      expect(editor.getJSON()).toEqual(before)
+    }
+  })
+
+  it('an equation alone in its paragraph is accepted and rejected as a block', async () => {
+    const pPr = '<w:pPr><w:jc w:val="center"/></w:pPr>'
+    for (const math of [MATH, ATOMS['a display equation'], MATH + MATH]) {
+      for (const kind of ['ins', 'del'] as const) {
+        const first = `<w:p>${pPr}${WRAPPERS[kind]!(math)}</w:p>`
+        for (const mode of ['accept', 'reject'] as const) {
+          const { editor, save } = await openBody(first)
+          expect(collectRevisions(editor.state.doc)).toMatchObject([
+            { kind: kind === 'ins' ? 'blockIns' : 'blockDel', author: 'B' },
+          ])
+          expect(await save(), 'unedited').toBe(first.slice(5, -6))
+          ;(mode === 'accept' ? acceptAllRevisions : rejectAllRevisions)(editor)
+          expect(collectRevisions(editor.state.doc)).toEqual([])
+          const stays = (kind === 'ins') === (mode === 'accept')
+          expect(await save(), `${kind} ${mode}`).toBe(stays ? pPr + math : text('second'))
+        }
+      }
+    }
+  })
+})
 
 describe.each(Object.entries(ATOMS))('around %s', (atomName, atom) => {
   it.each(Object.entries(WRAPPERS))('%s stays', async (name, wrap) => {
