@@ -254,7 +254,15 @@ version and length.
 **Runtime** (`voice.ts`, `noise.ts`, DOM-free and deterministic): the two analysed pitches
 around the note in the two dynamics around its velocity (shifted by `brightness`; below
 pp the timbre stays pp, the caller scales the level) are blended in dB per partial and
-grid point. Partials are rotation-recurrence sines whose level moves in exponential
+grid point. A bowed recording keeps the level of its sustain point after it (the file stores
+silence there), so a pitch between a shorter and a longer recording holds its level, slurred
+or long; a sustain point more than 6 dB under the grid point before it lies in the recording's
+release, and the point before is held instead (`modelOf`). The winds and brass are not
+repaired: a long note, and on `ney` and `quena` a slurred one, still sinks between such
+recordings. A slurred note enters at the held level, without the attack: at default
+parameters and velocity 0.6 it is on every pitch of the solo bowed strings at most 6 dB under
+the same note bowed (`music synth keeps a slurred note within 6 dB of its bowed level on every
+pitch`). Partials are rotation-recurrence sines whose level moves in exponential
 segments between breakpoints (one power per segment), times a rotating beat, rendered two
 at a time per pass; their frequencies are k·f·√(1 + B k²)·deviation, scaled so the
 power-weighted first eight partials sit at the note's pitch (`stretch` 0-1 restores the

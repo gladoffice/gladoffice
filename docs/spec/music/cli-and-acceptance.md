@@ -460,6 +460,8 @@ Decided by the owner, not built yet:
 - `music ops transpose moves ornament auxiliaries`
 - `music synth plays pizzicato short and plucked`
 - `music synth enters slurred string notes without a new attack`
+- `music synth keeps a slurred note within 6 dB of its bowed level on every pitch`
+- `music synth holds a long bowed note between two recordings of different lengths`
 - `music synth lets an accent fall back to the level after it`
 - `musicxml keeps slurs, nested and across bars, and exports them`
 - `musicxml keeps text crescendos with dashes and real wedges apart`
