@@ -180,6 +180,20 @@ export function renumber(tr: Transaction, kind: NoteKind): void {
   })
 }
 
+/** Renumber a kind when `tr` took one of its references away; else its numbers stay as read
+ * (a document can start at another number or anew in each section). */
+export function renumberAfterLoss(tr: Transaction): void {
+  const count = (doc: PmNode, kind: NoteKind) => {
+    let n = 0
+    doc.descendants((node) => {
+      if (node.type.name === 'docNoteRef' && node.attrs.kind === kind) n++
+    })
+    return n
+  }
+  for (const kind of ['footnote', 'endnote'] as const)
+    if (count(tr.doc, kind) < count(tr.before, kind)) renumber(tr, kind)
+}
+
 /** insert the reference mark and renumber the marks of that kind in document order */
 export function insertNoteRef(editor: Editor, kind: NoteKind, id: string, pos: number): void {
   const type = editor.schema.nodes.docNoteRef!

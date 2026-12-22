@@ -347,14 +347,48 @@ function unwrapRuns(innerXml: string, kind: 'ins' | 'del'): string {
     .join('')
 }
 
+interface ParagraphRevision {
+  mark: BlockRevisionMark
+  plainXml: string
+}
+
 /**
- * Recognise a paragraph written by paragraphRevisionXml (or by Word): the
- * paragraph mark carries w:ins / w:del and every run is wrapped in the same
- * kind. Returns the revision and the paragraph without it, else null.
+ * Recognise a tracked paragraph: written by paragraphRevisionXml (or by Word), or one
+ * whose only content is a tracked equation, which the editor holds as a block. Returns
+ * the revision and the paragraph without it, else null.
  */
-export function readParagraphRevision(
-  xml: string,
-): { mark: BlockRevisionMark; plainXml: string } | null {
+export function readParagraphRevision(xml: string): ParagraphRevision | null {
+  return readMarkedParagraph(xml) ?? readEquationRevision(xml)
+}
+
+/** One w:ins or w:del with equations alone in it, and nothing else but properties and range
+ * markers; the paragraph mark is not tracked, and stays so. */
+function readEquationRevision(xml: string): ParagraphRevision | null {
+  if (!xml.includes('<m:oMath') || !/^<w:p[\s>]/.test(xml)) return null
+  const parts = splitElement(xml)
+  if (!parts) return null
+  const children = splitXmlChildren(parts.inner)
+  const content = children.filter((c) => c.name !== 'w:pPr' && !RANGE_MARKERS.has(c.name))
+  const [only] = content
+  if (content.length !== 1 || !only || !/^w:(?:ins|del)$/.test(only.name)) return null
+  const inner = splitElement(only.xml)?.inner ?? ''
+  const held = splitXmlChildren(inner)
+  if (!held.length || held.some((c) => c.name !== 'm:oMath' && c.name !== 'm:oMathPara'))
+    return null
+  const attrs = attrsOfTag(only.xml)
+  return {
+    mark: {
+      kind: only.name === 'w:ins' ? 'ins' : 'del',
+      author: attrs['w:author'] ?? '',
+      ...(attrs['w:date'] ? { date: attrs['w:date'] } : {}),
+      ...(attrs['w:id'] ? { id: attrs['w:id'] } : {}),
+    },
+    plainXml: parts.open + children.map((c) => (c === only ? inner : c.xml)).join('') + parts.close,
+  }
+}
+
+/** The paragraph mark carries w:ins / w:del and every run is wrapped in the same kind. */
+function readMarkedParagraph(xml: string): ParagraphRevision | null {
   if (!/^<w:p[\s>]/.test(xml)) return null
   const parts = splitElement(xml)
   if (!parts) return null
