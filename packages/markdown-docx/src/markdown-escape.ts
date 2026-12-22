@@ -20,7 +20,7 @@ const reference = (char: string) => `&#${char.charCodeAt(0)};`
 export function writtenAddress(address: string): string {
   const escaped = escapeAmp(address)
     .replace(/\\/g, '\\\\')
-    .replace(/[\s<>]/g, reference)
+    .replace(/[\s<>]/g, (char) => reference(char))
   // one level of paired parentheses is part of an address as it stands
   return /^[^()]*(?:\([^()]*\)[^()]*)*$/.test(escaped) ? escaped : escaped.replace(/[()]/g, '\\$&')
 }
@@ -34,7 +34,7 @@ export const writtenTitle = (title: string): string =>
 /** A picture's alt text; readers disagree on `\\` in it, so a backslash there is a reference. */
 export const writtenAlt = (alt: string): string =>
   escapeAmp(alt)
-    .replace(/\\/g, reference)
+    .replace(/\\/g, (char) => reference(char))
     .replace(/[[\]]/g, '\\$&')
     .replace(/\s*\n\s*/g, ' ')
 
@@ -45,7 +45,7 @@ export const writtenAlt = (alt: string): string =>
  */
 export const escapeLineStarts = (markdown: string): string =>
   markdown
-    .replace(/^[ \t](?=.*\S)/, reference)
+    .replace(/^[ \t](?=.*\S)/, (char) => reference(char))
     // Tiptap's list reader takes roman numbers and one or two letters too ("A. Smith")
     .replace(/^([ \t]*(?:\d+|[ivxlcdm]+|[a-z]{1,2}))(?=[.)](?:\s|$))/gim, '$1\\')
     .replace(/^([ \t]*)(?=(?:[-+]|#{1,6})(?:\s|$)|\||[-=:][-=:| \t]*$)/gm, '$1\\')
