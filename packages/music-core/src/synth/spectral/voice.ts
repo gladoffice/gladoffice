@@ -483,7 +483,14 @@ interface SpectralRenderOptions {
   pitchRatios?: Float64Array
   /** Samples per power-weighted harmonic in held wavetables (default 48). */
   tableResolution?: number
+  /** Seconds of a separate bow stroke: a short one plays the recorded attack faster. */
+  stroke?: number
 }
+
+/** s: a stroke this long or longer has the recorded attack */
+const FULL_STROKE_S = 0.4
+const strokePace = (stroke = FULL_STROKE_S) =>
+  Math.max(0.25, Math.min(1, (stroke / FULL_STROKE_S) ** 2))
 
 /** One note of `model` (see the module comment). */
 export function renderSpectral(
@@ -535,8 +542,9 @@ export function renderSpectral(
     )
   }
   const decay = p.decay ?? 1
+  const pace = legato ? 1 : strokePace(options?.stroke)
   const stretch = (ms: number) =>
-    ((ms <= DECAY_FROM_MS ? ms : DECAY_FROM_MS + (ms - DECAY_FROM_MS) * decay) / 1000) * sr
+    ((ms <= DECAY_FROM_MS ? ms : DECAY_FROM_MS + (ms - DECAY_FROM_MS) * decay) / 1000) * sr * pace
   const times = Float64Array.from(model.grid, stretch)
   const releaseTimes = Float64Array.from(model.releaseGrid, (ms) => (ms / 1000) * sr)
   const holdN = Math.round(hold * sr)
@@ -782,7 +790,14 @@ export function spectralVoice(model: string, options: SpectralVoiceOptions): Voi
       Math.min(hold, 30) +
       Math.max(options.ringSeconds ?? 0, 1.5 * (p.release ?? 0.3)) +
       FADE_OUT_S,
-    render: (v: VoiceInput) => renderSpectral(modelOf(model), v, options.undampedFrom),
+    render: (v: VoiceInput) =>
+      renderSpectral(
+        modelOf(model),
+        v,
+        options.undampedFrom,
+        1,
+        pizzicato ? { stroke: v.hold } : undefined,
+      ),
   }
 }
 
@@ -861,6 +876,7 @@ export function sectionVoice(parts: SectionPart[], options: SpectralVoiceOptions
           },
           Infinity,
           k === 0 ? Math.sqrt(rendered) : 0,
+          { stroke: v.hold },
         )
         const source = new Float64Array(length)
         source.set(one, delay)

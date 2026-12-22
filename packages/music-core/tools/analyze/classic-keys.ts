@@ -84,6 +84,24 @@ function corpus() {
   }
 }
 
+/**
+ * The recording's top tube (E5) rings its minor-third hum, partial 1.24, louder than its octave,
+ * so every melody above it sounded out of tune (music-classic-keys.md). As in the tube below:
+ * the octave takes the level the third had, the third lies 14 dB under it and the other partials
+ * below the octave 8 dB lower.
+ */
+export function correctTopTube(note: ClassicModel['notes'][number]): void {
+  if (note.midi !== 76) return
+  const near = (ratio: number, by: number) =>
+    note.modes.find((m) => Math.abs(m.ratio - ratio) < by)!
+  const [octave, third] = [near(2, 0.05), near(1.24, 0.03)]
+  const peak = (m: { env: number[] }) => Math.max(...m.env)
+  const add = (m: { env: number[] }, db: number) => (m.env = m.env.map((v) => v + db))
+  add(octave, Math.max(0, peak(third) - peak(octave)))
+  add(third, peak(octave) - 14 - peak(third))
+  for (const m of note.modes) if (m !== third && m.ratio < 1.95) add(m, -8)
+}
+
 function fit(preset: string) {
   const organ = preset === 'organ'
   const instrument = organ ? 'tonewheel-organ' : 'tubular-bells'
@@ -169,7 +187,9 @@ function fit(preset: string) {
       }
     })
     console.log(preset, note.midi, note.dynamic, modes.length, 'modes')
-    return { midi: note.midi, velocity: VELOCITY[note.dynamic], modes }
+    const fitted = { midi: note.midi, velocity: VELOCITY[note.dynamic], modes }
+    if (!organ) correctTopTube(fitted)
+    return fitted
   })
   if (onlyMidi || onlyDynamic) {
     const previous = JSON.parse(readFileSync(output, 'utf8')) as { notes: typeof notes }
@@ -269,11 +289,13 @@ function selectBell(first: string, second: string) {
   console.log('Selected note fits:', counts, Buffer.byteLength(text), 'bytes')
 }
 
-const [command, preset] = process.argv.slice(2)
-if (command === 'corpus') corpus()
-else if (command === 'select' && preset === 'bell' && process.argv[4] && process.argv[5])
-  selectBell(process.argv[4], process.argv[5])
-else if ((command === 'fit' || command === 'before') && (preset === 'bell' || preset === 'organ')) {
-  if (command === 'fit') fit(preset)
-  else await before(preset)
-} else throw new Error('usage: classic-keys.ts corpus | fit|before bell|organ')
+if (import.meta.main) {
+  const [command, preset] = process.argv.slice(2)
+  const known = preset === 'bell' || preset === 'organ'
+  if (command === 'corpus') corpus()
+  else if (command === 'select' && preset === 'bell' && process.argv[4] && process.argv[5])
+    selectBell(process.argv[4], process.argv[5])
+  else if (command === 'fit' && known) fit(preset)
+  else if (command === 'before' && known) await before(preset)
+  else throw new Error('usage: classic-keys.ts corpus | fit|before bell|organ')
+}

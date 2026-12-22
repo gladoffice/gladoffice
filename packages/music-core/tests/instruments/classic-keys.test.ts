@@ -159,6 +159,15 @@ it('tubular bell modes keep their measured frequency ratios', () => {
   }
 })
 
+it('every bell tube rings a harmonic of its note loudest', () => {
+  for (const { midi, velocity, modes } of classicModel('bell').notes) {
+    const { ratio } = modes.reduce((a, b) => (Math.max(...b.env) > Math.max(...a.env) ? b : a))
+    const cents = 1200 * Math.log2(ratio / Math.max(1, Math.round(ratio)))
+    expect(ratio, `MIDI ${midi}, velocity ${velocity}`).toBeGreaterThan(1.9)
+    expect(Math.abs(cents), `MIDI ${midi}, velocity ${velocity}`).toBeLessThan(50)
+  }
+})
+
 it('classic keyboard controls remain audible', () => {
   for (const preset of ['epiano', 'organ', 'bell'] as const) {
     const defaults = defaultParams(preset)

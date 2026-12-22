@@ -259,7 +259,7 @@ export function readSectionSettings(parsed: ParsedDoc): SectionSettings {
 }
 
 /** the tracked older copy of a section, which holds a w:sectPr of its own */
-const SECT_CHANGE_RE = /<w:sectPrChange\b[\s\S]*?<\/w:sectPrChange>/
+const SECT_CHANGE_RE = /<w:sectPrChange\b(?:[^>]*\/>|[\s\S]*?<\/w:sectPrChange>)/
 
 /** On/off flag element (w:titlePg, w:evenAndOddHeaders, …) present and not switched
  *  off: matches self-closing and paired forms, w:val="0|false|off" counts as off. */
@@ -296,7 +296,10 @@ export function hfReferenceRId(tag: string): string | undefined {
   return /\br:id\s*=\s*["']([^"']+)["']/.exec(tag)?.[1]
 }
 
-function hfRefs(
+/** the header or footer part a section names per variant: the one rule for reading and saving,
+ *  so a line's text and the part it is written to are the same. Any other type, or none, is
+ *  the default one. */
+export function hfRefs(
   xml: string,
   kind: 'header' | 'footer',
 ): Partial<Record<'default' | 'first' | 'even', string>> {
