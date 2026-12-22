@@ -3,7 +3,7 @@
 // and editor-keys.test.ts. Each test file mocks the notation font itself (vi.mock is per file).
 /// <reference types="node" />
 import { afterEach, beforeAll, expect, vi } from 'vitest'
-import { flushSync } from 'svelte'
+import { flushSync, type ComponentProps } from 'svelte'
 import { createClassComponent } from 'svelte/legacy'
 import { newScore, type MusicDoc } from '@gladoffice/music-core'
 import MusicEditor from '../src/MusicEditor.svelte'
@@ -110,7 +110,7 @@ export async function open(doc = score(), suppliedPlayer?: Player, measured = tr
       onImport: async () => {},
       audioFormats: [],
       onOpenExample: async () => {},
-    },
+    } as ComponentProps<typeof MusicEditor>,
   })
   mounted.push(component)
   flushSync()

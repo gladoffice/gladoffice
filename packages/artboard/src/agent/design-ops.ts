@@ -440,7 +440,7 @@ export interface DesignOpGroup {
   summary: string
   schemas: Record<string, z.ZodType>
   /** whether `doc` takes the group's ops (and its read and prompt apply) */
-  accepts(doc: Pick<ArtboardDocument, 'kind'>): boolean
+  accepts(doc: ArtboardDocument): boolean
   /** why another document refuses them */
   refusal: string
   apply(
@@ -477,7 +477,7 @@ export function dropDesignOpGroup(name: string): void {
 }
 
 /** the registered op groups `doc` takes */
-export function loadedGroups(doc: Pick<ArtboardDocument, 'kind'>): DesignOpGroup[] {
+export function loadedGroups(doc: ArtboardDocument): DesignOpGroup[] {
   return loaded.filter((g) => g.accepts(doc))
 }
 
