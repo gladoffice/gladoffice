@@ -76,7 +76,8 @@
     // other cards change what there is to scroll to, in a row of the same size
     void items
     if (!row || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(measure)
+    // measured in the next frame, as Home's other observers (shell.md, Heading first)
+    const observer = new ResizeObserver(() => requestAnimationFrame(measure))
     observer.observe(row)
     return () => observer.disconnect()
   })

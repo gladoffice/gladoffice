@@ -1148,7 +1148,10 @@ of up to seven (6 + 5 for eleven), never a lonely card` (`e2e/web/home-layout.sp
   shared observer (`apps/web/src/format-fit.ts`) and the music row's (`HomeMusic.svelte`)
   measure in the next frame too: the bubbles' observer reported that error in WebKit as
   an editor opened from Home (release suite, 2026-12-21; blocking it alone in a probe
-  removed it). Acceptance: `Home starts without a page error, its
+  removed it), and so does the template strip's (`TemplateStrip.svelte`; its read reported the
+  error in 2 of 75 loads of Home in WebKit, 2026-12-22). Acceptance: `the scroll arrows follow
+the cards, not only the row’s size` (in the next frame;
+  `packages/artboard/src/gallery/TemplateStrip.test.ts`), `Home starts without a page error, its
 stylesheets still loading or not` (`e2e/web/home-layout.spec.ts`), `format bubbles measure
 in the frame after their observer reports` (`apps/web/tests/components/format-fit.test.ts`);
   E2E `<kind>: opens with no console error` (`e2e/web/ui-consistency.spec.ts`).
