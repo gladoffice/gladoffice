@@ -62,8 +62,10 @@ async function pickedFile(path: string): Promise<void> {
 }
 
 test('the app page is cross-origin isolated and starts a module worker', async () => {
+  // not `formats.worker-modules-*.js`, the modules it imports, which answer nothing: Windows
+  // lists that file first
   const worker = readdirSync(join(dist, 'assets')).find((name) =>
-    /^formats\.worker-.*\.js$/.test(name),
+    /^formats\.worker-(?!modules-).*\.js$/.test(name),
   )
   const found = await launched.page.evaluate(async (script) => {
     const started = new Worker(`/assets/${script}`, { type: 'module' })
