@@ -26,7 +26,11 @@ export interface TextOpenOptions {
   decimal?: string | undefined
 }
 /** A text file opened as a workbook: the engine's result and the package's SHA-256. */
-export type TextOpened<T = unknown> = CsvOpenResult<T> & { sha256: string }
+export type TextOpened<T = unknown> = CsvOpenResult<T> & {
+  sha256: string
+  /** a JSON file that a save of its table would write less over (json-table.ts, jsonSavesWhole) */
+  partialJson?: true
+}
 
 /** The archive commands over the engine in this worker: no copy crosses a thread. */
 function archiveClient(context: EngineTaskContext, generated = false) {
@@ -66,8 +70,12 @@ export const sheetsTasks = {
       await import('@gladoffice/sheets-core/region-formats')
     useRegionFormats(options.region)
     let text: string | null = decodeCsvBuffer(raw, options.charset)
-    if (options.kind === 'json')
-      text = (await import('@gladoffice/sheets-core/json-table')).jsonTableCsv(text)
+    let partialJson = false
+    if (options.kind === 'json') {
+      const { jsonSavesWhole, jsonTableCsv } = await import('@gladoffice/sheets-core/json-table')
+      partialJson = !jsonSavesWhole(text)
+      text = jsonTableCsv(text)
+    }
     if (text === null) return null
     // a JSON table's CSV writes its numbers as JavaScript does, whatever the Region
     const marks = options.kind === 'json' ? undefined : regionCsvMarks(options.decimal)
@@ -83,7 +91,11 @@ export const sheetsTasks = {
       regionFormats().shortDate,
       marks,
     )
-    return { ...opened, sha256: await contentDigest(opened.bytes) }
+    return {
+      ...opened,
+      sha256: await contentDigest(opened.bytes),
+      ...(partialJson ? { partialJson } : {}),
+    }
   },
   digest: (_context: EngineTaskContext, bytes: Uint8Array) => contentDigest(bytes),
   /** The root relationships and the Document Properties parts they name (document-info.md). */

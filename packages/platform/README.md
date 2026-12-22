@@ -20,7 +20,7 @@ A browser without File System Access starts a download. The returned `OfficeFile
 - `method: 'download'`: the browser was asked to download the bytes. Show “Download started,” never “Saved in place.”
 - `persistedLocally: true`: the IndexedDB transaction committed.
 
-If the external write/download completes but updating IndexedDB fails, Save rejects `SavePersistenceError`, which carries `result` with `persistedLocally: false`. Report both outcomes accurately. Recovery remains intact if the failed transaction rolled back. Do not mark the document as fully saved solely because an external write was attempted.
+If the external write/download completes but updating IndexedDB fails, Save rejects `SavePersistenceError`, which carries `result` with `persistedLocally: false`. Report both outcomes accurately. Recovery remains intact if the failed transaction rolled back. Do not mark the document as fully saved solely because an external write was attempted. When storage is full and the file was written through its handle, the older snapshot is dropped and the write tried once more; if it still does not fit, only the handle is kept, and `files.get(id)` reads the file itself where that needs no permission prompt.
 
 ## Persistence and recovery
 

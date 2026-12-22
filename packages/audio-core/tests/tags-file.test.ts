@@ -1004,6 +1004,61 @@ describe("a sound file's own tags", () => {
     expect(latin(wavOut.bytes)).toContain('IGNR\x05\0\0\0Folk\0\0ITRK\x02\0\0\x003\0')
   })
 
+  it('an encode whose authors nobody edited writes the artist, composer and lyricist tags as read', () => {
+    const names = [
+      ['Lennon; McCartney', 'Lennon', 'McCartney'],
+      ['Taylor Swift', 'Taylor Swift; Jack Antonoff', 'Taylor Swift'],
+    ] as const
+    for (const [artist, composer, lyricist] of names) {
+      const flac = flacWith([
+        4,
+        comments(
+          'v',
+          enc(`ARTIST=${artist}`),
+          enc(`COMPOSER=${composer}`),
+          enc(`LYRICIST=${lyricist}`),
+        ),
+      ])
+      const read = meta(flac) as ProjectMeta
+      const out = writeSoundInfo(
+        plainFlac,
+        { ...read, title: 'New' },
+        { toSource: true, source: flac },
+      )
+      expect(flacComments(out.bytes)).toEqual([
+        'TITLE=New',
+        `ARTIST=${artist}`,
+        `COMPOSER=${composer}`,
+        `LYRICIST=${lyricist}`,
+      ])
+      // the document's Info stays what it was
+      expect(out.held).toEqual({ ...read, title: 'New' })
+      expect(meta(out.bytes)).toEqual({ ...read, title: 'New' })
+
+      const mp3 = cat(
+        id3v23([
+          ['TPE1', latin1Text(artist)],
+          ['TCOM', latin1Text(composer)],
+        ]),
+        frames,
+      )
+      const mp3Out = writeSoundInfo(frames, meta(mp3) as ProjectMeta, {
+        toSource: true,
+        source: mp3,
+      })
+      expect(id3Frames(mp3Out.bytes)).toEqual([
+        ['TPE1', cat(Uint8Array.of(3), enc(artist))],
+        ['TCOM', cat(Uint8Array.of(3), enc(composer))],
+      ])
+    }
+    // edited authors are written as asked
+    const flac = flacWith([4, comments('v', enc('ARTIST=Lennon'), enc('COMPOSER=Lennon'))])
+    const edited = { authors: [{ name: 'Ono', role: 'artist' }] } as ProjectMeta
+    expect(
+      flacComments(writeSoundInfo(plainFlac, edited, { toSource: true, source: flac }).bytes),
+    ).toEqual(['ARTIST=Ono'])
+  })
+
   it('tags that cannot be carried refuse an encode in place and are named in another file', () => {
     // a second title, and a frame with flags this version does not rewrite
     const twoTitles = flacWith([4, comments('v', enc('TITLE=One'), enc('TITLE=Two'))])

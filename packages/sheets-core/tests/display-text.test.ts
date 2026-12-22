@@ -47,6 +47,13 @@ describe('valueText', () => {
     expect(valueText(1 / 3, 'General', false, ',')).toBe('0,333333333333333')
     expect(valueText(82000, '#,##0', false)).toBe('82000')
   })
+
+  it('writes a whole number of 16 digits in full, never rounded to 15', () => {
+    expect(valueText(4111111111111111, undefined, false)).toBe('4111111111111111')
+    expect(valueText(-1234567890123456, '0', false, ',')).toBe('-1234567890123456')
+    // the grid still shows 15 digits, as Excel does
+    expect(displayText(4111111111111111, '0', false)).toBe('4111111111111110')
+  })
 })
 
 describe('textFunction', () => {

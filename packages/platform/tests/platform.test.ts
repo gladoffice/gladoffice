@@ -14,7 +14,7 @@ import {
 import { equalFileContent } from '../src/storage'
 import { MemoryStorage } from './memory-storage'
 import { mimeTypeForName, pickerTypes, safeDownloadName } from '../src/browser'
-import type { BrowserFileHandle, OfficeFile } from '../src/types'
+import type { BrowserFileHandle, OfficeFile, StoredFile } from '../src/types'
 
 const bytes = [0, 255, 128, 80, 75, 3, 4]
 function file(overrides: Partial<OfficeFile> = {}): OfficeFile {
@@ -840,6 +840,86 @@ describe('browser platform', () => {
     expect(platform.files.lastSaveResult(file().id)?.persistedLocally).toBe(false)
     storage.fail = undefined
     expect(await platform.autosave.get(file().id)).toEqual(file())
+  })
+
+  describe('a save with browser storage full', () => {
+    const text = (value?: OfficeFile) => value && new TextDecoder().decode(value.bytes)
+    /** a file on disk, opened while there was room; `room` is what storage then takes in all */
+    async function opened(room: number) {
+      let disk = new TextEncoder().encode('opened')
+      const handle: BrowserFileHandle = {
+        name: 'notes.txt',
+        getFile: async () => new File([disk], 'notes.txt', { lastModified: 10 }),
+        createWritable: async () => {
+          let pending = disk
+          return {
+            write: async (data: Uint8Array<ArrayBuffer>) => void (pending = data),
+            close: async () => void (disk = pending),
+          }
+        },
+        queryPermission: vi.fn().mockResolvedValue('granted'),
+      }
+      const storage = new MemoryStorage()
+      const start = () => createPlatform({ storage, pickers: () => ({}) })
+      const [first] = await start().files.openHandles([handle])
+      const write = storage.write.bind(storage)
+      storage.write = async (mutations) => {
+        const files = new Map((await storage.all<StoredFile>('files')).map((f) => [f.id, f.file]))
+        for (const { store, key, ...entry } of mutations)
+          if (store === 'files')
+            if ('value' in entry) files.set(key, (entry.value as StoredFile).file)
+            else files.delete(key)
+        const used = [...files.values()].reduce((sum, { bytes }) => sum + bytes.length, 0)
+        if (used > room) throw new DOMException('Full', 'QuotaExceededError')
+        return write(mutations)
+      }
+      const edit = (value: string) => ({ ...first!, bytes: new TextEncoder().encode(value) })
+      return { start, handle, storage, edit, disk: () => new TextDecoder().decode(disk) }
+    }
+
+    it('never brings the older copy back after a restart', async () => {
+      const { start, storage, edit, disk } = await opened(8)
+      const day = edit('opened + a day of work')
+      await expect(start().files.save(day)).rejects.toMatchObject({
+        name: 'SavePersistenceError',
+        code: 'quota-exceeded',
+        result: { method: 'file-system', persistedLocally: false },
+      })
+      expect(disk()).toBe('opened + a day of work')
+      expect(await storage.get('files', day.id)).toBeUndefined()
+      // the restarted app opens the disk's version, and its Save still writes that file
+      const restarted = start()
+      const file = await restarted.files.get(day.id)
+      expect(text(file)).toBe('opened + a day of work')
+      expect(file).toMatchObject({ id: day.id, name: 'notes.txt' })
+      await restarted.files.save(edit('short')).catch(() => {})
+      expect(disk()).toBe('short')
+    })
+
+    it('without leave to read the file, a restart has no copy rather than the older one', async () => {
+      const { start, handle, edit } = await opened(8)
+      const day = edit('opened + a day of work')
+      await start()
+        .files.save(day)
+        .catch(() => {})
+      vi.mocked(handle.queryPermission!).mockResolvedValue('prompt')
+      expect(await start().files.get(day.id)).toBeUndefined()
+    })
+
+    it('keeps the new copy when it fits once the older one is gone', async () => {
+      const { start, storage, edit } = await opened(12)
+      const write = storage.write
+      let calls = 0
+      // a browser counts the bytes a transaction adds before those it frees
+      storage.write = async (mutations) => {
+        if (!calls++) throw new DOMException('Full', 'QuotaExceededError')
+        return write(mutations)
+      }
+      const platform = start()
+      const saved = await platform.files.save(edit('opened twice'))
+      expect(platform.files.lastSaveResult(saved.id)?.persistedLocally).toBe(true)
+      expect(text((await storage.get<StoredFile>('files', saved.id))?.file)).toBe('opened twice')
+    })
   })
 
   it('keeps newer recovery content when an older save completes', async () => {

@@ -230,6 +230,8 @@ export async function createSheetsBridge(
   }
   /** a save wrote the tab's file since it opened: a reopen no longer gives the file's content */
   let savedSinceOpen = false
+  /** the tab's own JSON file holds more than its table (conversions.md, 6) */
+  let partialJson = false
   let savePromise: Promise<EditorCapture> | undefined
   let saveResolve: ((file: OfficeFile) => void) | undefined
   let saveReject: ((error: Error) => void) | undefined
@@ -272,6 +274,7 @@ export async function createSheetsBridge(
       if (!opened) throw new Error(t('appJsonNotTable'))
       file = { ...file, bytes: opened.bytes }
       sha256 = opened.sha256
+      partialJson ||= opened.partialJson === true
       raw = {
         ...opened.metadata,
         ...(opened.truncatedRows > 0 ? { truncatedRows: opened.truncatedRows } : {}),
@@ -690,6 +693,8 @@ export async function createSheetsBridge(
   // nor an xls whose VBA project the converter cannot carry (conversions.md, 11)
   const legacyMacros = !!context.file && hasLegacyMacros(context.file.bytes)
   if (legacyMacros) context.onSaveAsFirst?.()
+  // nor a JSON file with more in it than its table (conversions.md, 6)
+  if (partialJson) context.onSaveAsFirst?.()
   // fonts the cells name that draw in another face, for the shell's notice (fonts.md);
   // a new workbook and a CSV carry the app's own fonts
   if (context.onFontReport && context.file?.bytes.byteLength && !current.csv) {
@@ -703,6 +708,7 @@ export async function createSheetsBridge(
     const detail = (event as CustomEvent<{ file: OfficeFile }>).detail
     const { id, name, mimeType } = detail.file
     savedSinceOpen = true
+    partialJson = false
     current.file = { ...current.file, id, name, mimeType }
     serializedFile = { ...serializedFile, id, name, mimeType }
     // the .gladsheet as written: the next save carries its ids
@@ -780,6 +786,11 @@ export async function createSheetsBridge(
         if (options?.background) target = 'xlsx'
         else {
           if (!delimited) throw new Error(t('appSaveFailed'))
+          // an outside agent writes the tab's own file itself, past the shell's Save As
+          if (partialJson && options?.agent && options.copy && !options.format)
+            throw new Error(
+              'This JSON file holds more than its table shows, which a save would drop. Save the table to a new file: save as, format "json".',
+            )
           const loss = await delimited.prepare()
           // an AI's or a batch's save asks nothing: the text keeps what it can (agent-rpc.md)
           const choice = loss && !options?.agent ? await delimited.choose(target) : 'keep'

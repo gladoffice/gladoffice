@@ -15,6 +15,7 @@ import { AudioDoc, keepSourceMedia, mp3Kbps } from '@gladoffice/audio-core'
 import type { ProjectInfo, ProjectWarning } from '@gladoffice/audio-core/project'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EncodingId } from '@gladoffice/audio-core/sound-write'
+import type { RecoverySource } from '@gladoffice/audio-core/recovery-source'
 import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
 import { createLazyAudioAgentSurface } from './agent/lazy'
@@ -128,6 +129,9 @@ export async function mountEditor(
   // the sound file's actual encoding, sniffed from its bytes (soundEncoding): what a plain
   // Save keeps and encodes into, never the one its name says
   let sourceEncoding: EncodingId | undefined
+  // a tab restored from its recovery copy, a WAV: what its own file held beside the sound,
+  // until a save writes that file (docs/spec/audio.md, Recovery)
+  let restored: RecoverySource | undefined
 
   /**
    * The opened file decoded, with the step "Decoding…" and Cancel in front of the shell's
@@ -186,7 +190,7 @@ export async function mountEditor(
     const file = original
     // the decoder and the tag reader load together, out of the first open (loadTagParts;
     // docs/spec/audio.md, Budgets)
-    const [decoded, { soundInfo, soundEncoding }] = await Promise.all([
+    const [decoded, { soundInfo, soundEncoding, recoverySource }] = await Promise.all([
       opening(file, async (signal, decoding) =>
         (await import('./decode')).decodeAudio(file.bytes, { signal, decoding }),
       ),
@@ -194,12 +198,19 @@ export async function mountEditor(
     ])
     bits = decoded.bits
     codec = decoded.codec
+    const kept = recoverySource(file.bytes)
+    const bytes = kept?.wav ?? file.bytes
+    if (kept) {
+      restored = { head: kept.head, meta: kept.meta }
+      const { keepsTags: _recovery, ...plain } = file
+      original = { ...plain, bytes }
+    }
     // a project saved from this tab keeps the file's own bytes (docs/format/gladaudio.md,
     // Media), never a video's, judged by its bytes; the tab holds them anyway, and the project
     // writer keeps them only when they are no video and its reader takes them back the same
     // (`keepableSource`), so the first open loads none of that code
     keepSourceMedia(decoded.channels, {
-      bytes: file.bytes,
+      bytes,
       rate: decoded.sampleRate,
       channels: decoded.channels.length,
       frames: decoded.channels[0]?.length ?? 0,
@@ -208,10 +219,11 @@ export async function mountEditor(
     doc = AudioDoc.fromChannels(decoded.channels, decoded.sampleRate, base(original.name))
     // the file's tags are the document's meta (docs/format/gladaudio.md, The project's tags);
     // Info is edited only in a WAV or FLAC whose tags read with certainty (Tags)
-    const tags = soundInfo(file.bytes)
-    sourceEncoding = soundEncoding(file.bytes)
-    if (decoded.labels || Object.keys(tags.meta).length)
-      doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels, tags.meta)
+    const tags = soundInfo(restored?.head ?? bytes)
+    const meta = restored?.meta ?? tags.meta
+    sourceEncoding = soundEncoding(bytes)
+    if (decoded.labels || Object.keys(meta ?? {}).length)
+      doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels, meta)
     if (tags.locked) doc.infoLocked = tags.locked
     doc.labelsHeld = holdsLabels(sourceEncoding)
     onDisk = true
@@ -253,7 +265,7 @@ export async function mountEditor(
   // an Info edit of a sound file is refused unless a save into it takes all of it, so a save
   // never writes less than was asked (Tags)
   const checkInfo = (meta: AudioDoc['meta']) =>
-    original ? tags().infoFault(original.bytes, meta) : undefined
+    original ? tags().infoFault(restored?.head ?? original.bytes, meta) : undefined
   if (onDisk && !doc.infoLocked) doc.infoCheck = checkInfo
   /**
    * a sound file written with the document's Info through the one writer every sound file
@@ -484,22 +496,32 @@ export async function mountEditor(
         doc,
         revision: () => rev,
         controller,
-        // the opened file's bytes, when the file on disk holds this document's sound
-        source:
-          original && onDisk && !foreign && !converted && !adoptedUnknown
-            ? original.bytes
-            : undefined,
+        source: ownSource(),
+        tagSource: restored?.head,
         diskMeta,
         tagged,
       },
     )
   }
 
+  /** the opened file's bytes, when the file on disk holds this document's sound */
+  const ownSource = () =>
+    original && onDisk && !foreign && !converted && !adoptedUnknown ? original.bytes : undefined
+
+  /** the WAV of a recovery copy with what the tab's own file holds beside its sound */
+  const recoveryCopy = (wav: Uint8Array, meta: AudioDoc['meta']) =>
+    restored
+      ? tags().recoveryCopy(wav, restored.head, meta)
+      : tags().recoveryCopy(wav, ownSource(), meta, name)
+
   /** the format the opened file's own encoding is written in, or undefined (sound-info.ts) */
   const sourceTarget = () => tags().sourceTarget(sourceEncoding, original?.bytes, formats)
 
   /** the bitrate chosen last in each lossy format: the next Save As preselects it */
   const bitrates: Partial<Record<FormatId, number>> = {}
+  // a restored MP3's own rate, or the next one offered
+  const ownKbps = restored && mp3Kbps(restored.head)
+  if (ownKbps) bitrates.mp3 = BITRATES.mp3!.choices.find((kbps) => kbps >= ownKbps) ?? 320
   const bitrateOf = (id: FormatId) => bitrates[id] ?? BITRATES[id]?.start
   /** a batch's or an agent's chosen rate when the format offers it (conversions.md 10.3) */
   const kbpsFor = (id: FormatId, given: number | undefined) =>
@@ -602,6 +624,7 @@ export async function mountEditor(
         const note = options?.background ? '' : droppedNote(lacking)
         return {
           ...original,
+          ...(restored && options?.background ? recoveryCopy(original.bytes, doc.meta) : {}),
           rev: captured,
           ...(lacking.length ? { infoDropped: lacking, ...(note ? { notices: [note] } : {}) } : {}),
         }
@@ -652,7 +675,7 @@ export async function mountEditor(
       const file = {
         id: original?.id ?? untitledId,
         name: fileName,
-        bytes,
+        ...(recovery ? recoveryCopy(bytes, mixed.meta) : { bytes }),
         mimeType,
         lastModified: Date.now(),
         rev: mixedRev,
@@ -685,6 +708,7 @@ export async function mountEditor(
     saved(file: OfficeFile) {
       const before = original
       original = file
+      restored = undefined
       name = file.name
       // the format of the save the shell adopted (wav and wav24 share a type, so the last
       // save's own id when it matches)

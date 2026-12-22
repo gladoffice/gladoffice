@@ -17,6 +17,7 @@ import {
   splitKeywords,
   splitNames,
   writableText,
+  type Author,
 } from '@gladoffice/gladformat/metadata'
 import { oggCrc } from './encoders/ogg-mux'
 import { LIMITS } from './project-fields'
@@ -46,11 +47,18 @@ export interface KeptTags {
 /**
  * a file's tags as read: its meta, the tags kept to carry and the ids of those `lost`, read
  * but neither mapped nor carried (an encode over the file would drop them); or why they could
- * not be read with certainty
+ * not be read with certainty. `credits`: every name under each role its tags give it, where
+ * `meta` keeps one role a name
  */
 export type SoundTagsRead =
-  | { meta: ProjectMeta; kept: KeptTags; lost: string[]; unreadable?: undefined }
-  | { meta?: undefined; kept?: undefined; lost?: undefined; unreadable: string }
+  | { meta: ProjectMeta; credits: Author[]; kept: KeptTags; lost: string[]; unreadable?: undefined }
+  | {
+      meta?: undefined
+      credits?: undefined
+      kept?: undefined
+      lost?: undefined
+      unreadable: string
+    }
 
 /** what a reader found: the mapped tags, the ones kept to carry, the ones lost */
 interface Read {
@@ -615,6 +623,12 @@ export function readSoundTags(given: Uint8Array): SoundTagsRead {
   const bytes = plainBytes(given)
   const done = (read: Read, kind: Kind): SoundTagsRead => ({
     meta: toMeta(read.found, kind, read.lost),
+    credits: read.found.flatMap(([id, text]) => {
+      const role = FIELDS[TAG_IDS[kind].indexOf(id)]
+      return role && role in RANK
+        ? splitNames(writableText(text)).map((name) => ({ name, role }))
+        : []
+    }),
     kept: { kind, ids: read.ids, items: read.items },
     lost: read.lost,
   })

@@ -3,7 +3,13 @@
 // becomes the CSV the engine's text import opens, and the active sheet becomes records.
 import { describe, expect, it } from 'vitest'
 import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import { cellModelValues, jsonTableCsv, jsonTableRows, sheetRecordsJson } from '../src/json-table'
+import {
+  cellModelValues,
+  jsonSavesWhole,
+  jsonTableCsv,
+  jsonTableRows,
+  sheetRecordsJson,
+} from '../src/json-table'
 
 /** The rows the CSV open path reads from the JSON text. */
 const rowsOf = (json: string) => {
@@ -193,6 +199,89 @@ describe('JSON as a table', () => {
       note: null,
       blank: '',
     })
+  })
+
+  it('a JSON row or column that moved keeps the values nobody edited', () => {
+    const A = { n: 'a', zip: '02134', size: '1.50', ok: 'TRUE', tags: ['x'], none: null }
+    const B = { n: 'b', zip: '12345', size: 2, ok: 'FALSE', tags: ['y', 1], none: null }
+    const C = { n: 'c', zip: '54321', size: 3, ok: 'TRUE', tags: [], none: null }
+    const rows = jsonTableRows(JSON.stringify([A, B, C]))!
+    const head = Object.keys(A)
+    const a = ['a', '02134', 1.5, 'TRUE', '["x"]', '']
+    const b = ['b', 12345, 2, 'FALSE', '["y",1]', '']
+    const c = ['c', 54321, 3, 'TRUE', '[]', '']
+    const save = (...sheet: (string | number)[][]) =>
+      JSON.parse(
+        sheetRecordsJson(
+          sheet.map((row) => row.map(String)),
+          sheet.map((row) => row.map((cell) => (typeof cell === 'number' ? cell : null))),
+          { source: rows },
+        ),
+      )
+    // a row deleted, rows sorted, and a row inserted with a number of its own
+    expect(save(head, b, c)).toEqual([B, C])
+    expect(save(head, c, b, a)).toEqual([C, B, A])
+    const d = ['d', 99999, 4, '', '', '']
+    expect(save(head, d, a, b, c)).toEqual([{ n: 'd', zip: 99999, size: 4, none: null }, A, B, C])
+    // a number never takes the text of the code whose row it moved to
+    const codes = jsonTableRows('[{"code":"007"},{"code":7},{"code":"x"}]')!
+    expect(
+      JSON.parse(
+        sheetRecordsJson([['code'], ['7'], ['x']], [[null], [7], [null]], { source: codes }),
+      ),
+    ).toEqual([{ code: 7 }, { code: 'x' }])
+    // a cell edited in a row that moved
+    expect(save(head, ['b', 12345, 5, 'FALSE', '["y",1]', ''], c)).toEqual([{ ...B, size: 5 }, C])
+    // a column deleted, and one inserted: the others are known by their headings
+    expect(save(head.slice(1), b.slice(1), c.slice(1))).toEqual(
+      [B, C].map(({ n: _n, ...rest }) => rest),
+    )
+    expect(save(['n', 'new', ...head.slice(1)], ['b', 12345, ...b.slice(1)])).toEqual([
+      { ...B, new: 12345 },
+    ])
+  })
+
+  it('only a list of records that comes back whole is saved in place', () => {
+    for (const json of [
+      '[{"name":"Ada","born":1815},{"name":"Grace","navy":true}]',
+      '\uFEFF[ {"id":"0042", "price":1.50, "tags":["a",{"b":1e5}], "note":null, "s":"say \\"1\\\\"} ]',
+      // a blank record between others, and years as keys
+      '[{"2024":1},{},{"2024":0.1}]',
+      // identifiers past 15 digits and codes stay text, so they are never mistaken for each other
+      '[{"id":"1234567890123456789"},{"id":"1234567890123456788"},{"id":"02"},{"id":2},{"id":null},{}, {"id":2}]',
+    ])
+      expect(jsonSavesWhole(json), json).toBe(true)
+    for (const json of [
+      // records inside a structure, and lists of lists
+      '{"version":3,"next":"abc","items":[{"id":1,"n":"x"}]}',
+      '{"rows":[{"a":1}]}',
+      '[["a","b"],[1,2]]',
+      // what the parser drops: digits past a double's, a key given twice
+      '[{"id":12345678901234567890}]',
+      '[{"id":1,"more":{"x":0.12345678901234567891}}]',
+      '[{"a":1,"a":2}]',
+      // blank records at the end are outside the sheet's used range
+      '[{"a":1},{}]',
+      '[{"a":1},{"a":null}]',
+      // two values of a column that a cell holds alike: a moved row could not tell which it had
+      '[{"v":"1.1"},{"v":"1.10"}]',
+      '[{"v":1},{"v":"1"}]',
+      // headings a cell shows in other words
+      '[{"":1}]',
+      '[{"1.0":1}]',
+      '[{"7028015141":1}]',
+      '[{"a\\r\\nb":1}]',
+      '{"a":1}',
+      '[]',
+    ])
+      expect(jsonSavesWhole(json), json).toBe(false)
+  })
+
+  it('a JSON text with a carriage return nobody edited keeps it', () => {
+    const rows = jsonTableRows('[{"note":"one\\r\\ntwo"}]')!
+    expect(
+      JSON.parse(sheetRecordsJson([['note'], ['one\ntwo']], [[], []], { source: rows })),
+    ).toEqual([{ note: 'one\r\ntwo' }])
   })
 
   it('a rich-text cell saves its text without the document end', () => {
