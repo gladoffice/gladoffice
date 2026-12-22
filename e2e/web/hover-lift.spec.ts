@@ -71,6 +71,13 @@ async function present(page: Page): Promise<FrameLocator> {
   await expect(frame.locator('[data-web-present="site"]')).toBeVisible()
   const site = frame.frameLocator('[data-web-present-frame]')
   await expect(site.locator('.artboard-frame')).toBeVisible()
+  // until then the frame is transparent, and WebKit sends no pointer event into it: the one
+  // move a test makes would be lost
+  await expect(frame.locator('[data-web-present-frame]')).toHaveAttribute(
+    'data-web-present-shown',
+    'true',
+    { timeout: 30_000 },
+  )
   return site
 }
 

@@ -2245,8 +2245,10 @@ asking any other site` (`e2e/web/no-third-party-hostile.spec.ts`).
   labelled pill above the cards, absent when nothing is hidden. It shows an eye-slash
   icon and the localized label "Hidden ({count})", with a locale-formatted count and
   visible token-based border and background. Its dropdown opens on
-  pointer hover, keyboard focus, Enter or tap; Escape, outside press, focus leaving or
-  pointer leaving closes it. Every row offers Restore, which returns the item permanently;
+  pointer hover, keyboard focus, Enter or tap; Escape, outside press, focus moving to
+  another control or the mouse leaving closes it. A press that focuses nothing (Safari
+  focuses no button) and a finger that lifts do not (`the hidden items stay open when a press
+focuses nothing or a finger lifts`). Every row offers Restore, which returns the item permanently;
   every row but Recent files also offers Open (owner, 2026-10-31). Open creates the card's
   document or opens the install guide; for Templates and Music it opens their library (the
   template gallery, `#/templates`, and the music library, `#/music-lib`), as links to
