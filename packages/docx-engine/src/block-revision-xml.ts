@@ -25,6 +25,8 @@ const RUN_CONTAINERS = new Set([
   'w:fldSimple',
   'w:dir',
   'w:bdo',
+  'w:sdt',
+  'w:sdtContent',
 ])
 
 function markerXml(mark: BlockRevisionMark): string {
