@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -539,7 +540,7 @@ test('the deploy job verifies the attestation and every file before it uploads a
   assert.match(checkout, /persist-credentials: false/)
   assert.match(
     checkout,
-    /sparse-checkout: \|\s+\/package\.json\s+\/tools\/release-manifest\.mjs\s+\/tools\/deploy\/package\.json\s+\/tools\/deploy\/bun\.lock\s+\/wrangler\.toml\s+\/wrangler\.styles\.toml\s+\/wrangler\.help\.toml\s+\/wrangler\.docs\.toml\s+sparse-checkout-cone-mode: false/,
+    /sparse-checkout: \|\s+\/package\.json\s+\/tools\/release-manifest\.mjs\s+\/tools\/smoke-deploy\.mjs\s+\/packages\/templates\/scripts\/shards\.mjs\s+\/tools\/deploy\/package\.json\s+\/tools\/deploy\/bun\.lock\s+\/wrangler\.toml\s+\/wrangler\.styles\.toml\s+\/wrangler\.help\.toml\s+\/wrangler\.docs\.toml\s+sparse-checkout-cone-mode: false/,
   )
   // no cache, no build, and one install: wrangler from its own lockfile, without package
   // scripts, in a step that has no token
@@ -563,6 +564,7 @@ test('the deploy job verifies the attestation and every file before it uploads a
     'pages deploy',
     '$wrangler deploy',
     'node tools/release-manifest.mjs --check https://',
+    'node tools/smoke-deploy.mjs --only content-site-headers',
   ]
   order.forEach((text, i) => {
     assert.ok(deploy.includes(text), text)
@@ -706,8 +708,26 @@ test('the live sites are checked after the deploy against the manifest, and a mi
   assert.match(step, /for attempt in 1 2 3/)
   assert.match(step, /sleep 30/)
   assert.match(step, /::error::[^\n]*\n\s+exit 1/)
-  // it is the last step: nothing runs after a mismatch
+})
+
+test('the live content pages are checked last, and a page the app cannot frame fails the job', (t) => {
+  const step = stepOf(deploy, 'The app can frame the live content pages')
+  assert.match(step, /for attempt in 1 2 3/)
+  assert.match(step, /::error::[^\n]*\n\s+exit 1/)
+  // no `if:` or `continue-on-error`: it runs only after a match, and its failure is the job's
+  assert.doesNotMatch(step, /\bif: |continue-on-error/)
   assert.ok(deploy.trimEnd().endsWith(step.trimEnd()))
+  // the script starts with only the files this job checks out
+  const listed = /sparse-checkout: \|\n([\s\S]*?)\n\s+sparse-checkout-cone-mode/.exec(deploy)[1]
+  const root = mkdtempSync(join(tmpdir(), 'release-smoke-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  for (const file of listed.split('\n').map((line) => line.trim().slice(1)))
+    cpSync(join(ROOT, file), join(root, file))
+  const run = spawnSync(process.execPath, ['tools/smoke-deploy.mjs', '--help'], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+  assert.equal(run.status, 0, run.stderr)
 })
 
 test('the workflow and the root deploy scripts run the same wrangler, locked with its dependencies', () => {

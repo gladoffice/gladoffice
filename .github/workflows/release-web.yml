@@ -284,6 +284,8 @@ jobs:
           sparse-checkout: |
             /package.json
             /tools/release-manifest.mjs
+            /tools/smoke-deploy.mjs
+            /packages/templates/scripts/shards.mjs
             /tools/deploy/package.json
             /tools/deploy/bun.lock
             /wrangler.toml
@@ -405,6 +407,21 @@ jobs:
             [ "$attempt" = 3 ] || sleep 30
           done
           echo "::error::the live sites do not match the release manifest (the lines above name the files)"
+          exit 1
+      # what the manifest cannot say: each content page, redirects followed, still has a policy
+      # that lets the app frame it, and nothing else there does. A failure turns the job red;
+      # the deploy stays as it is (docs/RELEASE.md)
+      - name: The app can frame the live content pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if node tools/smoke-deploy.mjs --only content-site-headers; then
+              exit 0
+            fi
+            [ "$attempt" = 3 ] || sleep 30
+          done
+          echo "::error::the live content pages cannot be framed as they should (the FAIL line above names the page); the deploy is live and nothing was rolled back"
           exit 1
   # The manifest goes on the release only once its build is live: the next deploy carries pages
   # from the newest release that has one, and a refused or failed deploy (or a rebuild of a
