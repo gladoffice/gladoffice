@@ -2,7 +2,24 @@ diff --git a/lib/es/index.js b/lib/es/index.js
 index f7987c3ec44423e0448033f832c0741b807c51da..79e6421c21a15a92500f8714a5765805d8fa87b6 100644
 --- a/lib/es/index.js
 +++ b/lib/es/index.js
-@@ -21031,6 +21031,9 @@ const EditorContainer = () => {
+@@ -10683,13 +10683,15 @@ let EditingRenderController = class EditingRenderController extends Disposable {
+ 		if (finalCellCleaned === null || finalCellCleaned === void 0 ? void 0 : finalCellCleaned.s) finalCellCleaned.s = workbook.getStyles().get(finalCellCleaned.s);
+ 		const rawCellCleaned = cleanCellDataObject(worksheet.getCellRaw(row, column));
+ 		if (rawCellCleaned === null || rawCellCleaned === void 0 ? void 0 : rawCellCleaned.s) rawCellCleaned.s = workbook.getStyles().get(rawCellCleaned.s);
+-		if (Tools.diffValue(finalCellCleaned, rawCellCleaned)) return true;
+ 		const range = wholeSelection ? (_this$_workbookSelect = this._workbookSelections.getCurrentLastSelection()) === null || _this$_workbookSelect === void 0 ? void 0 : _this$_workbookSelect.range : {
+ 			startRow: row,
+ 			startColumn: column,
+ 			endRow: row,
+ 			endColumn: column
+ 		};
++		// Modified by GladOffice: Ctrl+Enter fills a selection of several cells with an unchanged
++		// value too, as Excel does (spreadsheet.md, Cell writes)
++		if (Tools.diffValue(finalCellCleaned, rawCellCleaned) && (!range || range.startRow === range.endRow && range.startColumn === range.endColumn)) return true;
+ 		const redoUndoId = generateRandomId(6);
+ 		if (this._commandService.syncExecuteCommand(SetRangeValuesCommand.id, {
+ 			subUnitId: sheetId,
+@@ -21031,6 +21033,9 @@ const EditorContainer = () => {
  		let focusRetryFrame = 0;
  		let finalFocusRetryFrame = 0;
  		const focusEditor = () => {
@@ -12,7 +29,7 @@ index f7987c3ec44423e0448033f832c0741b807c51da..79e6421c21a15a92500f8714a5765805
  			const editor = editorService.getEditor(DOCS_NORMAL_EDITOR_UNIT_ID_KEY);
  			const docSelectionRenderService = editor === null || editor === void 0 ? void 0 : editor.render.with(DocSelectionRenderService);
  			if (!(docSelectionRenderService === null || docSelectionRenderService === void 0 ? void 0 : docSelectionRenderService.isFocusing)) docSelectionRenderService === null || docSelectionRenderService === void 0 || docSelectionRenderService.focus();
-@@ -24802,10 +24805,14 @@ let EditorDataSyncController = class EditorDataSyncController extends Disposable
+@@ -24802,10 +24807,14 @@ let EditorDataSyncController = class EditorDataSyncController extends Disposable
  			}
  		}));
  		const needUpdateFormulaEditorContentCommandList = [SetRangeValuesMutation.id, MoveRangeMutation.id];

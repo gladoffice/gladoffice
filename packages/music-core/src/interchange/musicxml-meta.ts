@@ -2,7 +2,8 @@
 /**
  * The song's metadata in MusicXML's `<identification>` (docs/format/README.md, Common
  * metadata › In other formats; interchange.md, Song metadata): one `<creator type="ROLE">`
- * an author, `<rights>` the license or the licence text, `<source>` the source.
+ * an author, `<rights>` the license or the licence text, `<source>` the source, and the
+ * description a `<miscellaneous-field>`.
  */
 import { escapeMarkup as x } from '@gladoffice/platform/escape'
 import {
@@ -23,6 +24,11 @@ export function identificationXml(meta: MusicMeta): string {
     ),
     ...(rights ? [`<rights>${x(rights)}</rights>`] : []),
     ...(meta.source ? [`<source>${x(meta.source)}</source>`] : []),
+    ...(meta.description
+      ? [
+          `<miscellaneous><miscellaneous-field name="description">${x(meta.description)}</miscellaneous-field></miscellaneous>`,
+        ]
+      : []),
   ].join('')
   return body ? `<identification>${body}</identification>` : ''
 }
@@ -43,12 +49,17 @@ export function readIdentification(root: Xml): Metadata {
     .map((r) => value(r).trim())
     .find(Boolean)
   const source = value(id, 'source').trim()
+  const field = children(child(id, 'miscellaneous'), 'miscellaneous-field').find(
+    (f) => f.attrs.name === 'description',
+  )
+  const description = field && value(field).trim()
   // a role that is not a name of the growing list falls back to author (readMetadata)
   return cleanMetadata(
     readMetadata({
       ...(authors.length ? { authors } : {}),
       ...(rights ? (isSpdxExpression(rights) ? { license: rights } : { licenseText: rights }) : {}),
       ...(source ? { source } : {}),
+      ...(description ? { description } : {}),
     }),
   )
 }

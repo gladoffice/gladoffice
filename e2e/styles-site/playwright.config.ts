@@ -2,8 +2,10 @@
 // The style site (docs/spec/styles-site.md), built into dist-styles/ and served on port 4263
 // as Cloudflare Pages serves it, the pages under /styles/ as on the main site.
 import { defineConfig, devices } from '@playwright/test'
+import { installCpuThrottle } from '../web/cpu-throttle'
 
 const port = 4263
+installCpuThrottle()
 
 export default defineConfig({
   testDir: '.',
