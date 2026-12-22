@@ -141,7 +141,12 @@ export function sniffDelimiter(input: string, decimalComma = false): string {
   return sniff(input, decimalComma).delimiter
 }
 
-export function parseCsv(input: string, delimiter = sniffDelimiter(input)): string[][] {
+/// `keepBreaks`: a CR in a quoted field stays, where a cell takes every line break as LF.
+export function parseCsv(
+  input: string,
+  delimiter = sniffDelimiter(input),
+  keepBreaks = false,
+): string[][] {
   const stripped = splitSepDeclaration(input).text
   const text = stripped.startsWith('﻿') ? stripped.slice(1) : stripped
   const rows: string[][] = []
@@ -171,7 +176,7 @@ export function parseCsv(input: string, delimiter = sniffDelimiter(input)): stri
         } else {
           quoted = false
         }
-      } else if (character === '\r') {
+      } else if (character === '\r' && !keepBreaks) {
         if (text[index + 1] === '\n') index += 1
         field += '\n'
       } else {
