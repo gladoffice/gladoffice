@@ -1605,6 +1605,37 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     expect(bad.code).toBe(1)
     expect(bad.json().message).toContain('image not found')
   })
+  it('a watermark leaves the header text of every section as it is', async () => {
+    const dir = tempDir()
+    const copy = join(dir, 'sections.docx')
+    const ops = join(dir, 'ops.json')
+    writeFileSync(copy, readFileSync(join(REPO, 'fixtures/docs/09-sections-orientation.docx')))
+    // each header part's paragraphs, without the watermark's own control
+    const headers = async () => {
+      const zip = await JSZip.loadAsync(readFileSync(copy))
+      const names = Object.keys(zip.files).filter((n) => /^word\/header\d+\.xml$/.test(n))
+      const xmls = await Promise.all(names.sort().map((n) => zip.file(n)!.async('string')))
+      return {
+        lines: xmls.map((xml) =>
+          xml.replace(/<w:sdt>.*?<\/w:sdt>/s, '').replace(/^.*?<w:hdr[^>]*>/s, ''),
+        ),
+        marks: xmls.filter((xml) => xml.includes('<v:textpath')).length,
+      }
+    }
+    const { lines } = await headers()
+    expect(new Set(lines).size).toBeGreaterThan(1)
+    for (const [text, marks] of [
+      ['DRAFT', 1],
+      ['FINAL', 1],
+      [null, 0],
+    ] as const) {
+      writeFileSync(ops, JSON.stringify([{ op: 'set_watermark', text }]))
+      const r = await run(['docs', 'apply', copy, '--ops', ops, '--json'])
+      expect(r.code).toBe(0)
+      expect(await headers()).toEqual({ lines, marks })
+    }
+  })
+
   it('defines and applies styles, sets a watermark, floats a text box and a picture', async () => {
     const dir = tempDir()
     const { TINY_PNG_BASE64 } = await import(HELPERS)

@@ -131,6 +131,12 @@ rules those cases hold:
   tables, content controls (one whose text changed loses its data binding, or Word would put
   the old text back) and paragraphs without a line. Text in a text box, floating or in line,
   is edited in the box.
+- A watermark set, changed or removed without a header edit goes into the header the last
+  section shows, its own or the one it inherits, after the other header edits of the save; no
+  line is touched. Reader and save find a section's part by one rule (`hfRefs`) (2026-12-22).
+  - `sets, changes and removes it in the header the last section shows, its lines untouched`
+  - `joins an edit of the same part made in another section`
+  - `a watermark leaves the header text of every section as it is` (CLI)
 - A line is locked (`canRewriteHfPara`) when its paragraph has a picture inside a field or
   outside a run, or part of a field over several paragraphs; also a text box's lines when the
   box holds a picture. It keeps its bytes:

@@ -40,6 +40,7 @@ it('set_header_footer keeps the text after a symbol and refuses a locked line', 
         headerRefs: { default: 'rId7' },
         footerRefs: {},
       } as unknown as SectionInfo,
+      { lastBlockIndex: 1, headerRefs: {}, footerRefs: {} } as unknown as SectionInfo,
     ],
     edits: {},
     links: {},
@@ -48,11 +49,17 @@ it('set_header_footer keeps the text after a symbol and refuses a locked line', 
   const store: HfStore = {
     state: () => state,
     setEdits: (edits) => (state = { ...state, edits }),
-    setLinks: () => {},
+    setLinks: (links) => (state = { ...state, links }),
     variantOn: () => false,
     setVariant: () => {},
   }
   const req = { kind: 'header', view: 'default' } as const
+  // refused, it changes nothing, the link to the previous section included
+  const untouched = state
+  expect(setHf(store, { ...req, section: 1, linkToPrevious: false, text: 'Only' })).toMatch(
+    /"Logo"/,
+  )
+  expect(state).toBe(untouched)
   expect(setHf(store, { ...req, text: '\u260E 555\nOther' })).toMatch(/"Logo"/)
   expect(setHf(store, { ...req, text: 'Only' })).toMatch(/"Logo"/)
   expect(state.edits).toEqual({})

@@ -68,10 +68,9 @@ import {
   applySectionStartType,
   applyTitlePg,
   DEFAULT_SECTION,
-  hfReferenceRId,
-  hfReferenceTags,
-  hfReferenceType,
+  hfRefs,
   injectIntoSectPr,
+  readSections,
 } from './section'
 import {
   CUSTOM_XML_REL_TYPE,
@@ -1203,15 +1202,7 @@ export async function saveDocx(
     hfType: 'default' | 'first' | 'even' = 'default',
   ) => {
     if (hf === undefined) return
-    const refs = hfReferenceTags(trailingSectPr, kind)
-    // non-schema w:type="odd" and untyped references count as default (mirrors parse)
-    const existing =
-      refs.find((r) => hfReferenceType(r) === hfType) ??
-      (hfType === 'default'
-        ? (refs.find((r) => hfReferenceType(r) === 'odd') ??
-          refs.find((r) => hfReferenceType(r) === undefined))
-        : undefined)
-    const rId = existing ? hfReferenceRId(existing) : undefined
+    const rId = hfRefs(trailingSectPr, kind)[hfType]
     const target = rId ? relTargets.get(rId) : undefined
     if (target && rId && !hf.sourcePart) {
       const path = resolveRelationshipTargetPath(docPath, target)
@@ -1250,13 +1241,8 @@ export async function saveDocx(
       )
     }
   }
-  // A watermark change forces a header-part rewrite even when the header text
-  // itself is untouched; a header rewrite without a watermark change keeps the
-  // part's own watermark bytes.
-  const effectiveHeader =
-    options.header ??
-    (options.watermark !== undefined ? { text: '', paras: parsed.headerParas ?? [] } : undefined)
-  await planHeaderFooter('header', effectiveHeader, options.watermark)
+  // without a watermark change the part keeps its own watermark
+  await planHeaderFooter('header', options.header, options.watermark)
   await planHeaderFooter('footer', options.footer)
   await planHeaderFooter('header', options.headerFirst, undefined, 'first')
   await planHeaderFooter('footer', options.footerFirst, undefined, 'first')
@@ -1280,16 +1266,8 @@ export async function saveDocx(
   for (const edit of options.sectionHf ?? []) {
     const block = parsed.blocks.find((b) => b.docxIndex === edit.lastBlockIndex)
     const sectPr = firstElement(block?.originalXml ?? '', 'w:sectPr')
-    const refs = hfReferenceTags(sectPr, edit.kind)
     const variant = edit.variant ?? 'default'
-    // non-schema w:type="odd" and untyped references count as default (mirrors parse)
-    const existing =
-      refs.find((r) => hfReferenceType(r) === variant) ??
-      (variant === 'default'
-        ? (refs.find((r) => hfReferenceType(r) === 'odd') ??
-          refs.find((r) => hfReferenceType(r) === undefined))
-        : undefined)
-    const rId = existing ? hfReferenceRId(existing) : undefined
+    const rId = hfRefs(sectPr, edit.kind)[variant]
     const target = rId ? relTargets.get(rId) : undefined
     if (target && rId && !edit.hf.sourcePart) {
       const path = resolveRelationshipTargetPath(docPath, target)
@@ -1328,6 +1306,26 @@ export async function saveDocx(
       sectionRefTags.set(edit.lastBlockIndex, tags)
       if (rId) droppedRefs.push({ lastBlockIndex: edit.lastBlockIndex, kind: edit.kind, variant })
     }
+  }
+
+  // A watermark without a header edit goes into the header the last section shows, its own or
+  // the one it inherits, as the edits above leave it. No line of it is touched.
+  if (options.watermark !== undefined && !options.header) {
+    let rId: string | undefined
+    for (const { lastBlockIndex: at, sectPrXml } of readSections(parsed).reverse()) {
+      const own = sectBlock?.docxIndex === at ? savedSectPr : sectPrXml
+      const made = (sectionRefTags.get(at) ?? []).join('')
+      rId ??= hfRefs(unlinkSectionHf(own, at) + made, 'header').default
+    }
+    const target = newRels.find((r) => r.rId === rId)?.target ?? relTargets.get(rId ?? '')
+    const path = target ? resolveRelationshipTargetPath(docPath, target) : null
+    let part = hfParts.find((p) => p.path === path)
+    const file = path ? zip.file(path) : null
+    if (path && file && !part) hfParts.push((part = { path, xml: await file.async('string') }))
+    if (part) {
+      const wmXml = await watermarkXmlFor(options.watermark, part.path, part.xml)
+      part.xml = headerFooterPartXml('header', null, wmXml, part.xml)
+    } else if (options.watermark) await planHeaderFooter('header', { text: '' }, options.watermark)
   }
 
   // ---- numbering: append numbering definitions (create the part from the blank
@@ -2371,24 +2369,25 @@ function hfTextboxPatches(
 const R_NS = ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
 const WP_NS = ' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"'
 
-/** `watermarkXml`: undefined keeps the part's own watermark child, '' drops it, otherwise replaces it */
+/**
+ * `hf`: null leaves every line as it is. `watermarkXml`: undefined keeps the part's own
+ * watermark child, '' drops it, otherwise replaces it
+ */
 function headerFooterPartXml(
   kind: 'header' | 'footer',
-  hf: HeaderFooter,
+  hf: HeaderFooter | null,
   watermarkXml: string | undefined = undefined,
   originalXml: string | null = null,
   originalPart?: HfPartInfo,
 ): string {
   const root = kind === 'header' ? 'w:hdr' : 'w:ftr'
+  const read = originalPart?.paras ?? (originalXml ? hfContentFromXml(originalXml, kind).paras : [])
+  hf ??= { text: '', paras: read }
   // without paragraphs: one centred line, its page number last unless the text places it
   const number = hf.pageNumber && !hf.text.includes(PAGE_MARK) && !hf.text.includes('#')
   const text = hf.text + (number ? (hf.text && ' ') + PAGE_MARK : '')
   const lines: HfParagraph[] = hf.paras ?? [{ align: 'center', runs: text ? [{ text }] : [] }]
-  const models = new Map(
-    (originalPart?.paras ?? (originalXml ? hfContentFromXml(originalXml, kind).paras : []))
-      .filter((p) => p.source !== undefined)
-      .map((p) => [p.source!, p]),
-  )
+  const models = new Map(read.filter((p) => p.source !== undefined).map((p) => [p.source!, p]))
   // rich paragraphs; every PAGE_MARK becomes a PAGE field and every
   // TOTAL_PAGES_MARK a NUMPAGES field. Only when no PAGE_MARK exists does a
   // user-typed '#' stand in (first occurrence only — literal '#' text in a

@@ -296,7 +296,10 @@ export function hfReferenceRId(tag: string): string | undefined {
   return /\br:id\s*=\s*["']([^"']+)["']/.exec(tag)?.[1]
 }
 
-function hfRefs(
+/** the header or footer part a section names per variant: the one rule for reading and saving,
+ *  so a line's text and the part it is written to are the same. Any other type, or none, is
+ *  the default one. */
+export function hfRefs(
   xml: string,
   kind: 'header' | 'footer',
 ): Partial<Record<'default' | 'first' | 'even', string>> {
