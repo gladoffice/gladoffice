@@ -82,10 +82,14 @@ export interface PressHandlers {
  * Runs one press from the button's primary `pointerdown`. The release is read from the point
  * under the pointer, not from the event's target, so a finger (whose pointer the button
  * captures) can slide onto a menu item; the click that follows the release is swallowed, so
- * a button's own `onclick` acts only for the keyboard.
+ * a button's own `onclick` acts only for the keyboard. A caller that starts the press after the
+ * event is over names the button: the event has forgotten it.
  */
-export function startPress(event: PointerEvent, handlers: PressHandlers): void {
-  const trigger = event.currentTarget as Element
+export function startPress(
+  event: PointerEvent,
+  handlers: PressHandlers,
+  trigger = event.currentTarget as Element,
+): void {
   let state = PRESS_IDLE
   const run = (next: PressEvent, item?: Element | null): void => {
     const step = pressStep(state, next)

@@ -5296,7 +5296,10 @@ rail's long press (`@gladoffice/ui/press-menu`), the brush cursor's code
 (`src/editor/brush-cursor.ts`; the plain cursor until it arrives) and the light list's
 thumbnails (`src/thumb.ts`) are fetched right after the first open, and so is the History
 panel's list (`src/HistoryPanelLazy.svelte`); a press on the rail before the long press
-arrives is a plain click. What the open text box asks of the options bar
+arrives is a plain click, or, still held when it arrives, a long press from then on
+(2026-12-22; on a slow computer it did nothing however long it was held; `tests/rail-press.test.ts`:
+`a long press begun before its code arrives opens the flyout while held, and is a click once
+released`). What the open text box asks of the options bar
 (`src/editor/text-box.ts`) is fetched when a text box first opens. The text box itself, its runs
 and its editing (`src/text/TextBox.svelte`, `src/text/runs.ts`, `src/text/editing.svelte.ts`)
 and the Text tool's options (`src/text/TextToolOptions.svelte`) load with the Text tool:
