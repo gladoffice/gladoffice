@@ -35,7 +35,6 @@ export {
   closeTab,
   reopenIn,
   fileMenuState,
-  openFileWith,
   fileMenuNew,
   beginRename,
   renameTab,
