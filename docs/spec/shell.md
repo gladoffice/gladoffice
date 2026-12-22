@@ -3569,6 +3569,16 @@ shared toast` (`packages/artboard/src/components/overlays.test.ts`).
   of cutting it off, and stays inside the window with 16 px to spare on each side (a
   390 px phone included). Test: `a long toast wraps and stays inside the window`
   (`packages/ui/tests/toast-host.test.ts`).
+- **A save while browser storage is full** never leaves the older browser copy behind: a
+  restart would open it as the file, and the next Save would write it over the newer file on
+  disk. When the file was written through its handle, the older copy is dropped and the new
+  one tried once more. If it still does not fit, only the handle is kept: after a restart the
+  tab opens the file from disk where the app may read it without asking (the desktop app, a
+  browser that remembers the permission), and is not restored elsewhere. After a download the
+  older copy stays, as it may be all there is. Tests (`packages/platform/tests/platform.test.ts`,
+  `a save with browser storage full`): `never brings the older copy back after a restart`,
+  `without leave to read the file, a restart has no copy rather than the older one`,
+  `keeps the new copy when it fits once the older one is gone`.
 - **Platform errors in the UI language.** A failure from `@gladoffice/platform` carries a
   stable `code` and the `params` its text needs: a wrong extension carries the
   `extension` to use, a failed read or write the browser's own `detail`. The shell shows

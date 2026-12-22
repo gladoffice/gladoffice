@@ -552,13 +552,38 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         }
     } else if (saveOptions.saveAs) mutations.push({ store: 'handles', key: file.id, delete: true })
     try {
-      await storage.write(mutations)
+      await storage.write(mutations).catch(async (error: unknown) => {
+        // after a download the older copy may be all there is
+        if (!handle || platformError(error, 'Save file').code !== 'quota-exceeded') throw error
+        // a restart would open the older copy as the file, and its Save write over the newer
+        // one on disk; without it the new copy may fit
+        await storage.write([{ store: 'files', key: file.id, delete: true }])
+        await storage.write(mutations).catch(async (full: unknown) => {
+          // the handle alone still leads to the file (`storedFile`)
+          await storage.write(mutations.filter(({ store }) => store !== 'files'))
+          throw full
+        })
+      })
       result.persistedLocally = true
     } catch (error) {
       throw new SavePersistenceError(result, error)
     }
     // the save's own snapshot, which nothing here keeps: no further copy of the bytes
     return file
+  }
+
+  /**
+   * A file's stored copy, or the file itself where storage had no room for one and its handle
+   * may be read without asking.
+   */
+  async function storedFile(id: string): Promise<OfficeFile | undefined> {
+    const entry = await storage.get<StoredFile>('files', id)
+    if (entry) return copyOfficeFile(entry.file)
+    const handle = (await storage.get<StoredHandle>('handles', id))?.handle
+    if (!handle) return undefined
+    const leave = (await handle.queryPermission?.({ mode: 'readwrite' })) ?? 'granted'
+    // moved or deleted since, or on a platform that never reads a document back
+    return leave === 'granted' ? readHandle(handle, id).catch(() => undefined) : undefined
   }
 
   /** Desktop handles hold the path their native picker or launch file gave. */
@@ -663,11 +688,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         return pending
       },
       export: (file) => visible('Export file', () => exportFile(copyOfficeFile(file))),
-      get: (id) =>
-        visible('Read file', async () => {
-          const entry = await storage.get<StoredFile>('files', id)
-          return entry ? copyOfficeFile(entry.file) : undefined
-        }),
+      get: (id) => visible('Read file', () => storedFile(id)),
       recent: () =>
         visible('Read recent files', async () => {
           const entries = await storage.all<StoredFile>('files')
