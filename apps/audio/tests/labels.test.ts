@@ -141,6 +141,10 @@ describe('audio labels', () => {
     expect(Object.keys(files)).toEqual(['01 Label 1.wav', '02 Out ro.wav'])
     expect(readWav(files['02 Out ro.wav']!).channels[0]!.length).toBe(4000)
     await vi.waitFor(() => expect(ui.host.textContent).toContain('2 label ranges exported.'))
+    // a ZIP that cannot be written says why
+    vi.mocked(ctx.exportFile).mockRejectedValueOnce(new Error('The disk is full'))
+    click('toolbar.exportLabels')
+    await vi.waitFor(() => expect(ui.host.textContent).toContain('The disk is full'))
     void RATE
   })
 

@@ -119,7 +119,9 @@ describe('editor errors and uncaught errors', () => {
 
   it('a report names the last uncaught error unless it is the one reported', () => {
     recordUncaughtError(
-      Object.assign(new Error('Render crashed'), { stack: 'Error: Render crashed\n    at r' }),
+      Object.assign(new Error('Render crashed'), {
+        stack: 'Error: Render crashed\n    at r (r.js:1:1)',
+      }),
       new Date('2026-10-25T09:00:00Z'),
     )
     const base = { version: '1', userAgent: 'UA', time: new Date('2026-10-25T10:00:00Z') }
@@ -129,7 +131,7 @@ describe('editor errors and uncaught errors', () => {
       lastUncaught: lastUncaughtError(),
     })
     expect(text).toContain(
-      'Last uncaught error (2026-10-25T09:00:00.000Z): Render crashed\nError: Render crashed\n    at r',
+      'Last uncaught error (2026-10-25T09:00:00.000Z): Render crashed\nError: Render crashed\n    at r (r.js:1:1)',
     )
     const same = formatErrorReport({
       ...base,
@@ -230,7 +232,9 @@ describe('the GitHub issue page', () => {
     // the user's own line comes first, before anything else
     expect(body.indexOf('### What I did')).toBe(0)
     expect(body).toContain('Describe what you were doing')
-    expect(body).toContain('Could not read the workbook\nsecond line')
+    // a parser may show its source in the lines after the first
+    expect(body).toContain('Could not read the workbook')
+    expect(body).not.toContain('second line')
     expect(body).toContain('at open (assets/sheets-1a2b.js:1:2)')
     expect(body).toContain('- Version: 1.0.0-alpha.1 (abc1234)')
     expect(body).toContain('- Browser: Chrome 131 on Windows')

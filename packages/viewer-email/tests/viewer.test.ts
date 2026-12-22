@@ -105,6 +105,21 @@ test('an eml opens with its headers, a sandboxed body and its attachments', asyn
   handle.dispose()
 })
 
+test('an attachment that cannot be saved says why, until the next Save', async () => {
+  container = document.createElement('div')
+  document.body.append(container)
+  const exportFile = vi.fn(async () => true)
+  exportFile.mockRejectedValueOnce(new Error('Write permission was denied.'))
+  const handle = await mountEditor(container, context({ exportFile }))
+  const alert = () => container.querySelector('[role="alert"]')?.textContent
+  const save = container.querySelector<HTMLButtonElement>('[aria-label="Save menu.txt"]')!
+  save.click()
+  await vi.waitFor(() => expect(alert()).toBe('Write permission was denied.'))
+  save.click()
+  await vi.waitFor(() => expect(alert()).toBeUndefined())
+  handle.dispose()
+})
+
 test('an attachment the shell does not open can only be saved', async () => {
   container = document.createElement('div')
   document.body.append(container)

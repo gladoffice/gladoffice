@@ -78,10 +78,11 @@ const worker = createTimedWorker<MarkupRequest, JSONContent | Token[] | null>({
 async function run(
   request: MarkupRequest,
   timeoutMs: number,
+  signal?: AbortSignal,
 ): Promise<JSONContent | Token[] | null> {
   assertMarkdownWithinLimits(request.markdown)
   try {
-    return await worker.run(request, timeoutMs)
+    return await worker.run(request, { timeoutMs, ...(signal ? { signal } : {}) })
   } catch (error) {
     if (error instanceof WorkerTimeoutError)
       throw new MarkupLimitError(
@@ -110,6 +111,8 @@ export interface LexOptions {
   gfm?: boolean
   breaks?: boolean
   timeoutMs?: number
+  /** aborted, the lex is stopped and rejects: a queued one's time limit runs while it waits */
+  signal?: AbortSignal
 }
 
 /**
@@ -118,8 +121,8 @@ export interface LexOptions {
  * what `parse` gave.
  */
 export function lexMarkdownOffThread(markdown: string, options: LexOptions = {}): Promise<Token[]> {
-  const { timeoutMs = MARKUP_LIMITS.timeoutMs, ...rest } = options
-  return run({ op: 'lex', markdown, ...rest }, timeoutMs) as Promise<Token[]>
+  const { timeoutMs = MARKUP_LIMITS.timeoutMs, signal, ...rest } = options
+  return run({ op: 'lex', markdown, ...rest }, timeoutMs, signal) as Promise<Token[]>
 }
 
 /** Elements that never hold content, or that the HTML parser closes by itself. */

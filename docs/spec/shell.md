@@ -3151,7 +3151,8 @@ file is written`, `Save As preselects the format the editor's title names`. Save
     closed the dialog. A cancel is not an error: the editor shows no failure, nothing is
     written and the tab stays clean. A real failure rejects with the reason, in the UI
     language for an editor in the shell page as for an island. Test:
-    `a page editor export under a wrong extension rejects with the shell’s text`.
+    `a page editor export under a wrong extension rejects with the shell’s text`. The
+    editor or viewer that asked always shows that reason, never drops it.
   - Renaming is not converting, as for a save: the picker offers only the export's
     format, and a picked name must end in the export's own extension (any case; `.jpg`
     and `.jpeg`, `.html` and `.htm`, `.md` and `.markdown` are one format each), or the
@@ -3165,6 +3166,10 @@ file is written`, `Save As preselects the format the editor's title names`. Save
     - `rejects an HTML page exported under another extension, though it is plain text`
     - `exports under the format’s own extension in any case, and either spelling of JPEG`
     - `exports plain text under either spelling of its extension`
+  - A name whose last part is no extension a picker takes (an attachment named `Contract
+v2.1 signed`, `x.code-workspace`, `.clang-format`) is offered with no type filter and saved
+    under any name (`a file whose last part is no extension exports with no type filter,
+under any name`).
   - An export never becomes a recent file, never changes the tab's file or name and
     never clears its unsaved state.
   - Exceptions, which are not exports: PDF's "edit image in another app" keeps a live

@@ -139,6 +139,32 @@ test('a vCard in Windows-1252 keeps its accents', async () => {
   expect(await fileText(utf8)).toBe(text)
 })
 
+test('a UTF-8 file folded inside a character reads whole', async () => {
+  const description = '会议议程：预算、招聘与新办公室的搬迁计划。'.repeat(8)
+  const bytes = new TextEncoder().encode(
+    ics(['BEGIN:VEVENT', 'DTSTART:20261110T090000Z', `DESCRIPTION:${description}`, 'END:VEVENT']),
+  )
+  for (const fold of [
+    [13, 10, 32],
+    [10, 9],
+  ]) {
+    const folded: number[] = []
+    let length = 0
+    for (const byte of bytes) {
+      if (length === 75) {
+        folded.push(...fold)
+        length = 1
+      }
+      folded.push(byte)
+      length = byte === 10 ? 0 : length + 1
+    }
+    const file = Uint8Array.from(folded)
+    // the folds do split characters
+    expect(() => new TextDecoder('utf-8', { fatal: true }).decode(file)).toThrow()
+    expect(parseIcs(await fileText(file)).events[0]!.description).toBe(description)
+  }
+})
+
 test('a weekly rule expands inside the visible month', () => {
   const { events } = parseIcs(
     ics([

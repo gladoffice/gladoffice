@@ -267,6 +267,7 @@
         <Icon icon={fullScreen ? Minimize : Maximize} size={16} />
       </button>
     </div>
+    {#if ui.failure}<p class="vv-failure" role="alert">{ui.failure}</p>{/if}
   </div>
 </div>
 
@@ -297,6 +298,11 @@
     color: var(--text);
     text-align: center;
     pointer-events: none;
+  }
+  .vv-failure {
+    margin: 0;
+    color: var(--danger);
+    font-size: var(--text-sm);
   }
   .vv-video {
     flex: 1;

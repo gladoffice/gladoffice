@@ -12,17 +12,36 @@ export interface ContentLine {
   value: string
 }
 
+/** the bytes with their folds (CRLF or LF, then a space or tab) taken out */
+function unfoldBytes(bytes: Uint8Array): Uint8Array {
+  const out = new Uint8Array(bytes.length)
+  let length = 0
+  for (let at = 0; at < bytes.length; at++) {
+    const end = bytes[at] === 13 && bytes[at + 1] === 10 ? at + 1 : at
+    if (bytes[end] === 10 && (bytes[end + 1] === 32 || bytes[end + 1] === 9)) at = end + 1
+    else out[length++] = bytes[at]!
+  }
+  return out.subarray(0, length)
+}
+
+const utf8 = (bytes: Uint8Array) => new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+
 /**
- * The text of a file without its byte-order mark: UTF-8, else the encoding the platform's
+ * The text of a file without its byte-order mark: UTF-8, else UTF-8 whose folds split
+ * characters (RFC 5545, 3.1: some writers fold by bytes), else the encoding the platform's
  * legacy reader finds (vCard 2.1 from older Outlook and phones is in the system code page)
  */
 export async function fileText(bytes: Uint8Array): Promise<string> {
   let text: string
   try {
-    text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+    text = utf8(bytes)
   } catch {
-    const { decodeText } = await import('@gladoffice/platform/text-legacy')
-    text = decodeText(bytes)?.text ?? new TextDecoder('utf-8').decode(bytes)
+    try {
+      text = utf8(unfoldBytes(bytes))
+    } catch {
+      const { decodeText } = await import('@gladoffice/platform/text-legacy')
+      text = decodeText(bytes)?.text ?? new TextDecoder('utf-8').decode(bytes)
+    }
   }
   return text.replace(/^\uFEFF/, '')
 }

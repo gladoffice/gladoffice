@@ -221,9 +221,10 @@
   // Markdown is lexed in a worker with the Markdown limits (docs/spec/quality.md, Malformed
   // files): `marked` is quadratic on some input. The page renders the tokens.
   type Lexed = { text: string; tokens: Token[] } | { text: string; refused: MarkupLimit }
-  const lexPreview = async (text: string, withMath: boolean): Promise<Lexed> => {
+  const lexPreview = async (text: string, math: boolean, signal?: AbortSignal): Promise<Lexed> => {
     try {
-      return { text, tokens: await lexMarkdownOffThread(markdownSource(text), { math: withMath }) }
+      const options = { math, ...(signal ? { signal } : {}) }
+      return { text, tokens: await lexMarkdownOffThread(markdownSource(text), options) }
     } catch (error) {
       return { text, refused: isMarkupLimitError(error) ? error.reason : 'too-complex' }
     }
@@ -231,11 +232,12 @@
   let lexed = $state.raw<Lexed | undefined>()
   $effect(() => {
     if (previewKind !== 'markdown' || !showPreview) return
-    let live = true
-    void lexPreview(current, !!math).then((result) => live && (lexed = result))
-    return () => {
-      live = false
-    }
+    // an edit stops the lex of the text before it, which the new one would wait behind
+    const edited = new AbortController()
+    void lexPreview(current, !!math, edited.signal).then((result) => {
+      if (!edited.signal.aborted) lexed = result
+    })
+    return () => edited.abort()
   })
   // Mermaid and WaveDrom load the first time a Markdown file shows their diagram; renders are
   // kept by kind and source, and dropped once no block uses them.

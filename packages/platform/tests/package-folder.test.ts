@@ -15,6 +15,7 @@ import {
   writePackageFolder,
   type PackageDirectory,
 } from '../src/package-folder'
+import { reportMessage } from '../src/report-text'
 import { fsaHandle } from './fsa-memory'
 import { refusing } from './doc-format'
 
@@ -391,7 +392,13 @@ describe('package folders', () => {
       (await list()).map((entry) =>
         entry.name === 'big.bin' ? { ...entry, size: 3 * 1024 ** 3 } : entry,
       )
-    await expect(readPackageFolder(dir)).rejects.toMatchObject({ code: 'io-error' })
+    const refused: Error = await readPackageFolder(dir).then(
+      () => expect.fail('opened'),
+      (error: Error) => error,
+    )
+    expect(refused).toMatchObject({ code: 'io-error' })
+    // its name in quotes, so a bug report leaves it out (docs/spec/quality.md, Bug reports)
+    expect(reportMessage(refused.message, [])).not.toContain('big')
     expect(reads).not.toContain('big.bin')
 
     const many = new MemoryDirectory()

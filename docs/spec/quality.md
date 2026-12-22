@@ -388,7 +388,9 @@ the one the page parse gave. The limits (`MARKUP_LIMITS`):
 
 Docs shows a refused file on the tab's failure panel ("This file is too large to open
 here…", "This file is too complex to open…"), with Report on GitHub; Code & Text shows
-the same in place of the preview; a paste that hits a limit pastes the text as it is.
+the same in place of the preview, where an edit stops the lex of the text before it, so the
+next one's time limit is not spent waiting behind it (`an aborted lex is stopped, and its time
+is not taken from the next one`); a paste that hits a limit pastes the text as it is.
 Without Worker support (tests, old engines) the same parse runs inline, after the same
 size and nesting checks. Acceptance: `a Markdown file over the size limit is refused
 before parsing`, `a deeply nested list is refused before parsing`, `a parse that runs
@@ -1550,7 +1552,9 @@ parsing, hashing, zipping or base64 of its own:
     more is taken in a worker. The page copies the bytes there in 1 MiB slices, moved, not
     cloned, and yields once 8 ms have passed, so no copy is one long task. A smaller input, a
     page with no Worker, and a call made inside a worker (Sheets' engine) hash on their own
-    thread; the digest is the same. The shell loads it on first use (the image editor's
+    thread; the digest is the same. When the worker fails, the page hashes its own bytes, so a
+    save never fails for it (`contentDigest hashes a large file here when the worker cannot
+load`). The shell loads it on first use (the image editor's
     first open had no room for it), and it is a small chunk of its own in Docs' and Sheets'
     first opens; its worker part loads on use, with the timed worker;
   - byte compares (`sameBytes`, `@gladoffice/platform/same-bytes`: a recovery copy against
@@ -1578,7 +1582,10 @@ errors. A worker's error comes back with its name and message, so the user sees 
 message as before ("Not a valid .glad design file: …", the import's and the save's own
 failures); cancelling an import terminates its worker. The document an open builds is a
 new object, as before, so undo history starts the same way. Where there is no Worker (the
-CLI, Node tests, a worker that fails to load) the same function runs inline. A `.glad`
+CLI, Node tests, a worker that fails to load) the same function runs inline; a call whose
+buffers were moved to a worker that did not load is refused instead, and its caller, who has
+the input, runs it (`a call whose buffers went with a worker that never loaded is refused,
+not run inline`, `packages/platform/tests/timed-worker.test.ts`). A `.glad`
 read under 2 MiB runs on the page: the worker's start would cost more than the read. A
 `.pptx` of any size goes to the worker (a 65 KB deck in a built preview: wall time about
 even, main-thread time 1.7–2.0 s inline, 1.0 s with the worker). The editor starts the
@@ -1911,13 +1918,35 @@ the message>`, at most 80 characters. Body (English Markdown, not a UI string): 
   `encodeURIComponent`, so GitHub and the browsers take it: the stack is cut first, then
   the last uncaught error's stack, then the message (and the last uncaught error's
   message); a cut ends in "…" and never splits a character.
-- **No file names.** The report (copied text, title and body) replaces the names of the
-  files the shell or frame knows (the open tabs' names, the frame's file, its sources and
-  renames, with and without the extension) with `<file>`, any word or quoted name ending
-  in a document, picture or media extension with `<file>`, `blob:` and `data:` URLs with
-  `blob:<url>` and `data:<…>`, `file:` URLs with `file:<path>`, and home-folder or drive
-  paths (`/home/…`, `/Users/…`, `C:\…`) with `<path>`. The known names are registered with
-  `setReportFileNames` (the shell: its tabs' names; an editor frame: its own).
+- **No file names and no document text.** The report (copied text, title and body) clears
+  each message and stack (`packages/platform/src/report-text.ts`), rather too much than too
+  little:
+  - the names of the files the shell or frame knows (the open tabs' names, the frame's file,
+    its sources and renames, with and without the extension) become `<file>`; they are
+    registered with `setReportFileNames` (the shell: its tabs' names; an editor frame: its
+    own);
+  - a name ending in the extension of any format GladOffice knows (`CATEGORY_FORMATS`; every
+    extension the app opens) becomes `<file>` with the words before it back to a colon or a
+    quote, as they may be its own (`a file name with spaces is left out whole`, `every kind
+of file the app opens is a file name in a report`);
+  - a path (`/…`, `~/…`, `C:\…`, `\\server\…`) becomes `<path>` and a `file:` URL
+    `file:<path>`, up to the last file name on the line, else to its end; `blob:` and `data:`
+    URLs become `blob:<url>` and `data:<…>`, any other address outside gladoffice.com
+    `<url>` (`a path or an address outside the app is left out`);
+  - quoted text, a markup tag and a cell's sheet name become `<text>` and `<tag>`, except the
+    words a browser quotes of the program (`reading 'x'`, `Failed to execute 'x' on 'Y'`); a
+    JSON, XML, URL or number parser's quote of its source goes whole, and a message keeps
+    its first line only, as parsers show their source in the next ones (`document text is
+left out`, with the messages Chromium, Firefox and WebKit gave; `what names only the
+program stays`);
+  - a stack keeps the message it starts with, cleared the same way, and the lines that name
+    code and where it is (`a stack keeps the lines that name code and clears the message
+before them`).
+
+  Tests: `packages/platform/tests/report-text.test.ts`. No pattern can tell a bare word of the
+  document, or a bare folder name without an extension, from the message around it: a message
+  of our own puts such a piece in quotes.
+
 - **Who opens the tab.** The page whose button was clicked opens it with `window.open`
   (`noopener,noreferrer`) before anything awaits, so popup blockers let it through: the
   shell for its panels and notices and for Code & Text and Music, the editor frame
