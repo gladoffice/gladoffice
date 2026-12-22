@@ -125,17 +125,18 @@ it('a downloaded file keeps its copy: a browser never says that the download arr
   expect(await copies()).toEqual(['sent'])
 })
 
-it('a handle that would have to ask lets its copy go; a refused one does not', async () => {
+it('a handle that is refused or would have to ask keeps its copy, and nothing asks', async () => {
   await store(['a'])
   const { copies, listed, limit } = tab()
   await listed()
-  permission = 'denied'
-  await limit(1)
-  expect(await copies()).toEqual(['a'])
-  permission = 'prompt'
+  for (permission of ['denied', 'prompt'] as const) {
+    await limit(1)
+    expect(await copies()).toEqual(['a'])
+  }
+  expect(asked).not.toHaveBeenCalled()
+  permission = 'granted'
   await limit(1)
   expect(await copies()).toEqual([])
-  expect(asked).not.toHaveBeenCalled()
 })
 
 it('a file whose copy went opens from disk, asking first, and its copy is kept again', async () => {
@@ -156,7 +157,7 @@ it('a file whose copy went opens from disk, asking first, and its copy is kept a
   expect(await listed()).toEqual(['a', 'b'])
 })
 
-it('a refusal says so and keeps the entry; a file gone from disk takes its entry along', async () => {
+it('a refusal or a file that cannot be reached says so and keeps the entry', async () => {
   await store(['a', 'b'])
   const { platform, listed, limit } = tab()
   await listed()
@@ -169,7 +170,10 @@ it('a refusal says so and keeps the entry; a file gone from disk takes its entry
   permission = 'granted'
   disk.delete('a.txt')
   await expect(platform.files.get('a', { ask: true })).rejects.toThrow()
-  expect(await listed()).toEqual(['b'])
+  expect(await listed()).toEqual(['b', 'a'])
+  // its drive is back
+  disk.set('a.txt', 'back')
+  expect(await platform.files.get('a', { ask: true })).toMatchObject({ name: 'a.txt' })
 })
 
 it('an entry without its copy goes when its handle does, and Clear history forgets it', async () => {

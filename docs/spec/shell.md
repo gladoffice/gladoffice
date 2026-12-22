@@ -2250,17 +2250,21 @@ piece in place and opens it in the Music editor`.
         `gladoffice-open:<id>`; the last session's tabs count too, as they may still be coming
         back. Without Web Locks nothing goes;
       - with a recovery copy (checked in the transaction that drops the copy);
-      - that may be the only copy: no handle (a file opened or downloaded in Firefox or Safari;
-        a browser never says that a download arrived), a handle that is refused or never reads
-        back, or a file that can be looked at without asking and is gone.
+      - that may be the only copy: a copy goes only when its file on disk was just seen through
+        its handle, with the permission already granted; nothing asks for it in the background.
+        So a file with no handle keeps its copy (one opened or downloaded in Firefox or Safari;
+        a browser never says that a download arrived), and so does one whose handle would have
+        to ask first. In a browser the limit therefore works mainly on files opened in this
+        session, which is intended.
 
       If only such copies are left, the total stays over the limit. A copy saved or opened
       again in another window meanwhile stays.
       The file stays in Recent files (its record says `away`), under its star if it gets one,
       and opens from disk through its handle, asking for permission if the browser wants it;
-      then its copy is kept again. If the file is gone from disk, the error shows and the entry
-      goes. An older app's tab does not list such a file. A backup holds it only when it may be
-      read without asking. Nothing in the UI tells of the limit.
+      then its copy is kept again. If the file cannot be reached (moved, deleted, its drive
+      unplugged), the error shows and the entry stays; the user can remove it. An older
+      app's tab does not list such a file. A backup holds it only when it may be read without
+      asking. Nothing in the UI tells of the limit.
       Tests: `packages/platform/tests/copy-limit.test.ts`, `apps/web/tests/copy-limit.test.ts`.
 
     - **A file removed meanwhile** in another window opens nothing; the list is refreshed.

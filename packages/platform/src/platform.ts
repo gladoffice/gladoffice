@@ -640,28 +640,18 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       (await handle.requestPermission?.(mode)) !== 'granted'
     )
       throw new DOMException('Reading the file was not allowed.', 'NotAllowedError')
-    let file: OfficeFile
-    try {
-      file = await readHandle(handle, id)
-    } catch (error) {
-      // the entry of a file that is gone goes with it
-      if (!(await onDisk(id))) await storage.write(forgetMutations(id))
-      throw error
-    }
+    const file = await readHandle(handle, id)
     await keepOpened([{ file, handle: stored }])
     handles.set(id, handle)
     return copyOfficeFile(file)
   }
 
-  /**
-   * Whether a file can be opened by its handle once its copy is gone. Nothing is asked here, so
-   * one that needs permission first counts unseen.
-   */
+  /** Whether a file is there now, seen through its handle without asking for permission. */
   async function onDisk(id: string): Promise<boolean> {
     const handle = (await storage.get<StoredHandle>('handles', id))?.handle
     if (!handle || (!isDirectoryHandle(handle) && handle.writeOnly)) return false
     const leave = (await handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
-    if (leave !== 'granted') return leave === 'prompt'
+    if (leave !== 'granted') return false
     try {
       if (isDirectoryHandle(handle))
         return !(await handle.values()[Symbol.asyncIterator]().next()).done

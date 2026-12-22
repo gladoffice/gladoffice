@@ -181,8 +181,6 @@ export async function openRecent(
     else await openFile(file)
   } catch (error) {
     notify(() => t('openNamedFailed', { name, error: messageForError(error) }), error)
-    // a file gone from disk has left the list
-    void refreshRecent()
   } finally {
     readingRecent.delete(id)
   }
