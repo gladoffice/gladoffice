@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+# The macOS half of the release suites (docs/testing/ci.md, macOS never holds up a release):
+# full.yml's and release-lite.yml's run starts it with its own web build and ends without it.
+# The release gate never reads this workflow; its failures are listed by test in its summary
+# and in the issue "Release suite (macos-<level>) failing", and become TODO lines.
+name: Release suite (macOS)
+run-name: Release suite (macOS, ${{ inputs.level }}) of run ${{ inputs.build-run }}
+on:
+  workflow_dispatch:
+    inputs:
+      level:
+        description: The suite it belongs to
+        type: choice
+        options: [lite, full]
+        default: lite
+      build-run:
+        description: Run id of the suite whose build (web-dist-full, kept 2 days) is tested
+        type: string
+        required: true
+      commit:
+        description: That suite's commit; empty tests with the branch's own
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: release-suite-macos-${{ inputs.level }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  suite:
+    uses: ./.github/workflows/release-suite.yml
+    permissions:
+      contents: read
+      actions: write
+      issues: write
+    with:
+      level: macos-${{ inputs.level }}
+      build-run: ${{ inputs.build-run }}
+      commit: ${{ inputs.commit }}

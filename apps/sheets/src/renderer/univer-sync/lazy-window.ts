@@ -25,7 +25,7 @@ import {
   lazySheetScreenExtent,
 } from '../univer-state'
 import { queueFormulaRecalc, truncatedIndexRetiresEngine, storeFormulaText } from './recalc'
-import { loadRange, loadFrozenColumnStrip } from './range-loading'
+import { loadRange, loadFrozenColumnStrip, wakeRangeWaits } from './range-loading'
 import {
   recordRowStyleKeys,
   recordHiddenFileRows,
@@ -80,6 +80,7 @@ export async function loadVisibleRange(
   worksheet: UniverWorksheet,
   setMessage: (message: string) => void,
   viewportStart?: { row: number; column: number },
+  waitForRunning = false,
 ): Promise<void> {
   const state = lazyWorkbookRef.current
   if (!state) return
@@ -121,7 +122,19 @@ export async function loadVisibleRange(
     screenRowCount,
     screenColumnCount,
   )
-  await loadRange(runtime, lazyWorkbookRef, worksheet, range, setMessage)
+  await loadRange(
+    runtime,
+    lazyWorkbookRef,
+    worksheet,
+    range,
+    setMessage,
+    false,
+    false,
+    0,
+    null,
+    false,
+    waitForRunning,
+  )
   await loadFrozenColumnStrip(lazyWorkbookRef, worksheet, sheet, range)
   await extendWindowPastHiddenRows(
     runtime,
@@ -344,6 +357,7 @@ export function clearLazyState(state: LazyWorkbookState | null): void {
   for (const timer of state.retryTimers.values()) clearTimeout(timer)
   state.retryTimers.clear()
   state.loadingKeys.clear()
+  wakeRangeWaits(state)
   state.loadedRanges.clear()
 }
 

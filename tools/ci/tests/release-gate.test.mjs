@@ -360,7 +360,31 @@ test('a suite run on the commit still going or failed is reported, with what to 
   assert.equal((await gate(github({ runs: both }).fetch)).ok, true)
 })
 
-test('a web release needs no desktop run: the desktop packages are the Desktop suite, apart from the web suites (owner’s release order, 2026-12-14)', async () => {
+test('a macOS run that failed, still runs or never started leaves the gate open, and the gate never asks for one', async () => {
+  for (const [suite, tag] of [
+    ['full.yml', 'v1.0.0-beta.1'],
+    ['release-lite.yml', 'v1.0.0-alpha.0.dev.4'],
+  ])
+    for (const macos of [
+      [run({ conclusion: 'failure' })],
+      [run({ conclusion: 'cancelled' })],
+      [run({ status: 'queued', conclusion: null })],
+      [],
+    ]) {
+      const { fetch, calls } = github({
+        runs: { ...push(), [suite]: [run({})], 'release-macos.yml': macos },
+      })
+      const result = await gate(fetch, { tag })
+      assert.equal(result.ok, true, result.lines.join('\n'))
+      assert.ok(calls.every((call) => !call.url.includes('release-macos.yml')))
+    }
+  // Linux and Windows still block: their suite's failure closes the gate
+  const red = { ...push(), 'release-lite.yml': [run({ conclusion: 'failure' })] }
+  const result = await gate(github({ runs: red }).fetch, { tag: 'v1.0.0-alpha.0.dev.4' })
+  assert.equal(result.ok, false)
+})
+
+test('a web release needs no desktop run:the desktop packages are the Desktop suite, apart from the web suites (owner’s release order, 2026-12-14)', async () => {
   assert.equal(DESKTOP_SUITE.workflow, 'desktop-suite.yml')
   const desktopSuite = readFileSync(new URL('.github/workflows/desktop-suite.yml', root), 'utf8')
   assert.match(desktopSuite, /^on:\n {2}workflow_dispatch:\n/m)

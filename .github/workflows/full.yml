@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-# Release suite (full) (docs/testing/ci.md; docs/RELEASE.md): everything, on Linux, macOS
-# and Windows with the three browser engines, Lighthouse and the axe-core scan included
+# Release suite (full) (docs/testing/ci.md; docs/RELEASE.md): everything, on Linux and
+# Windows (macOS in a run apart, release-macos.yml) with the three browser engines, Lighthouse and the axe-core scan included
 # (release-suite.yml, level full). Started by hand only, early, before a formal release
 # (Beta, 1.0.0 and every later minor or major; an Alpha takes full or lite); the release
 # gate looks its green run up and reruns nothing. No schedule (owner decision, 2026-11-22).
@@ -20,10 +20,11 @@ concurrency:
 jobs:
   suite:
     uses: ./.github/workflows/release-suite.yml
-    # the suite's own jobs read only; its notify job opens the failure issue
+    # the suite's own jobs read only; its notify job opens the failure issue, and start-macos
+    # starts release-macos.yml
     permissions:
       contents: read
-      actions: read
+      actions: write
       issues: write
     with:
       level: full

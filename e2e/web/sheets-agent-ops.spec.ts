@@ -145,6 +145,60 @@ const cellOf = (frame: FrameLocator, sheet: string, a1: string) =>
 
 const dock = (page: Page) => page.locator('#agent-dock')
 
+// docs/spec/agent-editors.md, A document still opening
+test('a message sent while a workbook opens is answered over the workbook', async ({
+  page,
+}, testInfo) => {
+  const path = testInfo.outputPath('opening.xlsx')
+  await writeFile(path, await workbook({ Quarterly: [['Region', 'Sales']] }))
+  await fallbackFileApis(page)
+  // The editor shows once its engine has read the file's outline, and is open once the first
+  // cells are in: the engine is asked for those only when the test says so.
+  await page.addInitScript(() => {
+    let held: (() => void)[] | undefined = []
+    const Native = window.Worker
+    window.Worker = class extends Native {
+      override postMessage(message: unknown, transfer?: unknown) {
+        const send = () => super.postMessage(message, transfer as Transferable[])
+        if (held && (message as { command?: string } | null)?.command === 'readRange')
+          held.push(send)
+        else send()
+      }
+    }
+    Object.assign(window, {
+      __heldReads: () => held?.length ?? 0,
+      __readCells: () => {
+        const sends = held ?? []
+        held = undefined
+        for (const send of sends) send()
+      },
+    })
+  })
+  await page.goto('/')
+  await configureProvider(page)
+  const requests = await mockMessages(page, [textReply('One sheet.')])
+  await openFile(page, path)
+  const frame = page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind="sheets"]')
+  const app = frame.locator('main.app-shell')
+  // the first cells are asked for, and the grid is still a placeholder
+  await expect
+    .poll(() => app.evaluate(() => (window as unknown as { __heldReads(): number }).__heldReads()))
+    .toBeGreaterThan(0)
+  await page.locator('#ai-button').click()
+  const composer = dock(page).getByRole('textbox', { name: 'Your message' })
+  await composer.fill('What is in this file?')
+  await composer.press('Enter')
+  // without the wait the workbook counts as open here, and the message goes out
+  await expect(
+    dock(page).locator('.status').filter({ hasText: 'Preparing your request…' }),
+  ).toBeVisible()
+  await expect(app).toHaveAttribute('aria-busy', 'true')
+  expect(requests).toHaveLength(0)
+  await app.evaluate(() => (window as unknown as { __readCells(): void }).__readCells())
+  await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText('One sheet.')
+  expect(requests[0]).toContain('Quarterly')
+})
+
 test('editor operations an AI run applies survive Save As and reopening', async ({
   page,
 }, testInfo) => {
