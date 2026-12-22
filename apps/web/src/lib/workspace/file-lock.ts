@@ -53,6 +53,39 @@ function ask(locks: LockManager, id: string, claim: Claim, steal: boolean): void
     })
 }
 
+/** the stored files a tab stands for: its document's, its own and the one it was made from */
+export const idsOf = (tab: Tab): string[] =>
+  [tab.docId, tab.file?.id, tab.seed?.id].filter((id) => id !== undefined)
+
+/** the shared locks this window holds, by file id, each with its release */
+const opened = new Map<string, () => void>()
+const OPEN_PREFIX = 'gladoffice-open:'
+
+/** Hold a shared lock for each file a tab shows, so that no window drops its stored copy. */
+function syncOpen(locks: LockManager, ids: ReadonlySet<string>): void {
+  for (const [id, release] of opened)
+    if (!ids.has(id)) {
+      opened.delete(id)
+      release()
+    }
+  for (const id of ids)
+    if (!opened.has(id)) {
+      let release = () => {}
+      const held = new Promise<void>((resolve) => (release = resolve))
+      opened.set(id, release)
+      void locks.request(`${OPEN_PREFIX}${id}`, { mode: 'shared' }, () => held).catch(() => {})
+    }
+}
+
+/** The files open in any window, an older app's included; undefined without Web Locks. */
+export async function openInAnyWindow(): Promise<string[] | undefined> {
+  const snapshot = await lockManager()?.query()
+  return snapshot?.held?.flatMap(({ name }) => {
+    const prefix = [OPEN_PREFIX, LOCK_PREFIX].find((start) => name?.startsWith(start))
+    return prefix ? [name!.slice(prefix.length)] : []
+  })
+}
+
 /**
  * Hold the locks of the files these tabs show, and only those: a closed tab's goes, a tab
  * reopened in place on the same file keeps its window's lock (or its refusal).
@@ -60,6 +93,7 @@ function ask(locks: LockManager, id: string, claim: Claim, steal: boolean): void
 export function syncFileLocks(tabs: readonly Tab[]): void {
   const locks = lockManager()
   if (!locks) return
+  syncOpen(locks, new Set(tabs.filter((tab) => !tab.closed).flatMap(idsOf)))
   const wanted = new Map<string, Tab>()
   for (const tab of tabs) {
     const id = tab.docId

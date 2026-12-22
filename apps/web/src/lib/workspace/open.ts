@@ -25,7 +25,7 @@ import { hasRecoveryChanges } from '../../recovery'
 import { messageForError } from '../error-message'
 import { notify } from '../notices.svelte'
 import { askConfirmAnswer } from '../dialogs.svelte'
-import { refreshRecent } from './recent'
+import { notifyNotKept, refreshRecent } from './recent'
 import { restoredFrom } from './save'
 import { routeFile } from '../../route-file'
 import { t } from '../../i18n/runtime.svelte'
@@ -90,6 +90,7 @@ export async function openFile(
 ): Promise<Tab | undefined> {
   const show = !options.background
   const chosen = options.kind
+  notifyNotKept(opened.id)
   // a template opens as a new, unnamed document; so does a HyperFrames composition, as a
   // new video (docs/spec/video.md, 5, Import)
   let template = !chosen && isTemplate(opened.name)
@@ -162,6 +163,29 @@ export async function openFile(
   }
 }
 
+/** the recent files being read, so a double click opens a file once */
+const readingRecent = new Set<string>()
+
+/** Open a file of the recent list, whose bytes are read only now (shell.md, Recent files). */
+export async function openRecent(
+  { id, name }: { id: string; name: string },
+  /** Open with: this editor, from now on for its format */
+  kind?: EditorKind,
+): Promise<void> {
+  if (readingRecent.has(id)) return
+  readingRecent.add(id)
+  try {
+    const file = await platform.files.get(id, { ask: true })
+    if (!file) await refreshRecent()
+    else if (kind) await openFileWith(file, kind)
+    else await openFile(file)
+  } catch (error) {
+    notify(() => t('openNamedFailed', { name, error: messageForError(error) }), error)
+  } finally {
+    readingRecent.delete(id)
+  }
+}
+
 let opening = false
 
 export async function openFiles(
@@ -195,7 +219,8 @@ export async function openFiles(
         else activate(tab.id)
       })
     }
-    await refreshRecent()
+    // not waited for, so Open works again at once
+    void refreshRecent()
   } catch (error) {
     if (!isPlatformCancellation(error))
       notify(() => t('openFailed', { error: messageForError(error) }), error)
@@ -223,7 +248,7 @@ export async function openFilesIn(kind: ViewerKind): Promise<void> {
       if (any) await openFile(file, { kind })
       else if (editorChoiceFor(file.name)?.editors.includes(kind)) await openFileWith(file, kind)
       else await openFile(file)
-    await refreshRecent()
+    void refreshRecent()
   } catch (error) {
     if (!isPlatformCancellation(error))
       notify(() => t('openFailed', { error: messageForError(error) }), error)
@@ -261,7 +286,7 @@ export async function openFolder(): Promise<void> {
   opening = true
   try {
     for (const file of (await platform.files.openFolder?.()) ?? []) await openFile(file)
-    await refreshRecent()
+    void refreshRecent()
   } catch (error) {
     if (!isPlatformCancellation(error))
       notify(() => t('openFailed', { error: messageForError(error) }), error)

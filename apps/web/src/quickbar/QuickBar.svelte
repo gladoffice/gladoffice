@@ -17,13 +17,13 @@
   let {
     bridge,
     engine = loadConvertEngine,
-    recentFiles = async () => (await platform.files.recent()) as RecentFile[],
+    recentFiles = platform.files.recent,
     onShown = async () => {},
   }: {
     bridge: QuickBarBridge
     /** the Batch convert runner, loaded on the first conversion (tests pass a fake) */
     engine?: () => Promise<ConvertEngine>
-    recentFiles?: () => Promise<RecentFile[]>
+    recentFiles?: (soFar: (files: RecentFile[]) => void) => Promise<RecentFile[]>
     onShown?: () => Promise<void>
   } = $props()
 
@@ -95,9 +95,6 @@
     if (items === next) listed = plans
   }
 
-  // the store hands each file with its bytes: only the names stay in the bar
-  const lighter = (files: RecentFile[]): RecentFile[] => files.map(({ id, name }) => ({ id, name }))
-
   function reset(): void {
     query = ''
     active = 0
@@ -107,16 +104,22 @@
     message = ''
   }
 
+  function listRecent(): void {
+    const list = (files: RecentFile[]) => void (recent = files)
+    // what could be listed shows already; the main window says what could not
+    void recentFiles(list).then(list, () => {})
+  }
+
   $effect(() => {
     void bridge.call('files').then((files) => show(files as GivenFile[]))
-    void recentFiles().then((files) => (recent = lighter(files)))
+    listRecent()
     const offFiles = bridge.on('quickbar-files', (files) => {
       if (!progress) reset()
       void show(files as GivenFile[])
     })
     const offShown = bridge.on('quickbar-shown', () => {
       void onShown()
-      void recentFiles().then((files) => (recent = lighter(files)))
+      listRecent()
       field?.focus()
     })
     // the shortcut, pressed while the bar has the focus: closing the bar may quit the app, and

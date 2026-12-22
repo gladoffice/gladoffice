@@ -340,10 +340,11 @@ export const gitFolder =
  * in no first open and not in the shell's initial JavaScript (`fileLockErrors` in
  * tools/check-web-build). Without this the strip, which imports the lock code, and the lock
  * code would be two chunks. The strip that says what opening a .pptx found (`ImportStrip`,
- * about 1.2 KB with its words) joins it: only an opened file has one.
+ * about 1.2 KB with its words) joins it: only an opened file has one. So does the limit on the
+ * kept copies, which asks the locks what is open.
  */
 export const fileLock =
-  /\/apps\/web\/src\/(?:lib\/workspace\/file-lock\.ts|import-report\.ts|components\/(?:OpenElsewhereStrip|ImportStrip)\.svelte)(?:\?|$)/
+  /\/apps\/web\/src\/(?:lib\/workspace\/(?:file-lock|copy-limit)\.ts|import-report\.ts|components\/(?:OpenElsewhereStrip|ImportStrip)\.svelte)(?:\?|$)/
 
 /**
  * The light field's editing parts (docs/spec/editors/design-objects.md, Light fields): the

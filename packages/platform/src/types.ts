@@ -655,13 +655,32 @@ export interface Platform {
      * file. A picked name must keep the export's extension, plain text included.
      */
     export(file: OfficeFile): Promise<ExportMethod>
-    get(id: string): Promise<OfficeFile | undefined>
+    /**
+     * A stored file. `ask`: the user opens it, so one kept on disk only may ask for permission,
+     * says why it cannot be read, and is stored again.
+     */
+    get(id: string, options?: { ask?: boolean }): Promise<OfficeFile | undefined>
     /**
      * A tab restored from the last session takes its file's stored handle back, so `path`
      * knows it (a git folder's history; docs/spec/git-folder.md).
      */
     recall?(id: string): Promise<void>
-    recent(): Promise<OfficeFile[]>
+    /**
+     * Every stored file, last opened first, without its bytes (docs/spec/shell.md, Recent files).
+     * `soFar` gets the files known already while an older app's still need their record; the
+     * next one is read once it has settled.
+     */
+    recent(soFar?: (files: RecentFile[]) => void | Promise<void>): Promise<RecentFile[]>
+    /**
+     * Why an opened file's copy is not kept: browser storage is full. The file is open all the
+     * same, but is a recent file only if it has a handle (docs/spec/shell.md, Recent files).
+     */
+    notKept?(id: string): Error | undefined
+    /**
+     * Drop the oldest stored copies until `bytes` hold the rest: none of `inUse`, none with
+     * unsaved work, none that may be the only copy (docs/spec/shell.md, Recent files).
+     */
+    limitCopies?(bytes: number, inUse: ReadonlySet<string>): Promise<void>
     /** Drop files from the recent list, with the copies and handles kept for them. */
     forget(ids: string[]): Promise<void>
     /** How the save of `id` went; read once: the result, a full copy of the bytes, is dropped */
@@ -913,6 +932,18 @@ export interface StoredFile {
   file: OfficeFile
   accessedAt: number
 }
+/** A stored file as Recent files list it: all but its bytes (docs/spec/shell.md, Recent files) */
+export interface RecentFile extends Omit<OfficeFile, 'bytes'> {
+  size: number
+  /** when it was last opened or saved */
+  accessedAt: number
+  /** when its copy was stored; opening the copy again leaves it */
+  storedAt?: number
+  /** its first bytes, which tell a design's or an unknown file's kind */
+  head: Uint8Array
+  /** its copy is not stored: it opens from disk, through its handle */
+  away?: true
+}
 export interface StoredHandle {
   id: string
   /** a file's, or a package folder's (docs/spec/gladdoc.md, Folder form) */
@@ -929,19 +960,20 @@ export interface StorageMutation {
 /** Injectable storage contract used by unit tests; browser default is durable IndexedDB. */
 export interface PlatformStorage {
   get<T>(store: StoreName, key: string): Promise<T | undefined>
-  all<T>(store: StoreName): Promise<T[]>
+  /** every value, or those whose key starts with `prefix` */
+  all<T>(store: StoreName, prefix?: string): Promise<T[]>
+  /** every key, without reading a value */
+  keys(store: StoreName): Promise<string[]>
   write(mutations: StorageMutation[]): Promise<void>
-}
-/** A storage that can read, decide and write in one transaction no other write interleaves with. */
-export interface TransactionalStorage extends PlatformStorage {
   /**
-   * Read `read.key` of `read.store` and every key of `keysOf`, then write the mutations `plan`
-   * makes of them (in those two stores only), all in one read-write transaction. `plan` runs
-   * synchronously inside the transaction; if it throws, nothing is written.
+   * Read `read.key` of `read.store` and every key of each store in `keysOf` (one at least), then
+   * write the mutations `plan` makes of them (in those stores only), all in one read-write
+   * transaction. `plan` runs synchronously inside the transaction; if it throws, nothing is
+   * written.
    */
   update<T>(
     read: { store: StoreName; key: string },
-    keysOf: StoreName,
-    plan: (value: T | undefined, keys: string[]) => StorageMutation[],
+    keysOf: StoreName[],
+    plan: (value: T | undefined, ...keys: string[][]) => StorageMutation[],
   ): Promise<void>
 }

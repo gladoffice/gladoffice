@@ -1156,10 +1156,11 @@ it.each(['shell picker', 'shell download', 'shell cancel'])(
       ['autosaves', new Map([[source.id, source]])],
     ])
     const storage: PlatformStorage = {
-      get: async <T>(store: StoreName, key: string) =>
-        records.get(store)?.get(key) as T | undefined,
+      get: async <T>(store: StoreName, key: string) => records.get(store)?.get(key) as T,
       all: async <T>(store: StoreName) => [...(records.get(store)?.values() ?? [])] as T[],
+      keys: async () => [],
       write: vi.fn(async () => {}),
+      update: async () => {},
     }
     const writer = { write: vi.fn(async (_bytes: Uint8Array) => {}), close: vi.fn(async () => {}) }
     // a picker closed at once never opened and downloads instead (docs/spec/shell.md,
@@ -1237,10 +1238,9 @@ it.each(['shell picker', 'shell download', 'shell cancel'])(
     expect(save).not.toHaveBeenCalled()
     expect(recovery).not.toHaveBeenCalled()
     expect(storage.write).not.toHaveBeenCalled()
-    expect(platform.files.lastSaveResult(source.id)).toBeUndefined()
-    expect(platform.files.lastSaveResult(html.id)).toBeUndefined()
-    expect(platform.files.lastSaveResult(image.id)).toBeUndefined()
-    expect(await platform.files.recent()).toEqual([source])
+    for (const { id } of [source, html, image])
+      expect(platform.files.lastSaveResult(id)).toBeUndefined()
+    expect(await platform.files.get(source.id)).toEqual(source)
     expect(await platform.autosave.get(source.id)).toEqual(source)
     // A background capture and derived exports cannot mint a user-save receipt.
     await handle.saved!({ ...captured, name: 'Forged persistence.docx' })

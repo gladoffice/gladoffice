@@ -34,8 +34,8 @@ export interface DirectoryHandleLike {
    * file, or an empty folder), else left */
   removeKind?(name: string, kind: 'file' | 'directory'): Promise<void>
   isSameEntry?(other: unknown): Promise<boolean>
-  queryPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
-  requestPermission?(options: { mode: 'readwrite' }): Promise<PermissionState>
+  queryPermission?(options: { mode: 'read' | 'readwrite' }): Promise<PermissionState>
+  requestPermission?(options: { mode: 'read' | 'readwrite' }): Promise<PermissionState>
 }
 
 /** Whether a stored or picked handle is a folder's. */

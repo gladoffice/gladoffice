@@ -209,21 +209,23 @@ it('File New in a video tab makes a new blank video, and New from template opens
 })
 
 it("Home's Open with opens a recent file in the chosen editor and remembers it", async () => {
-  await workspace.openFileWith(csv, 'code')
+  const { openFileWith } = await import('../src/lib/workspace/tabs')
+  await openFileWith(csv, 'code')
   await vi.waitFor(() => expect(workspace.workspace.tabs).toHaveLength(1))
   expect(workspace.workspace.tabs[0]).toMatchObject({ kind: 'code' })
   expect(localStorage.getItem('gladoffice.shell.openWith:delimited')).toBe('code')
   // already open: it reopens in that tab's place
-  await workspace.openFileWith(csv, 'sheets')
+  await openFileWith(csv, 'sheets')
   await vi.waitFor(() => expect(workspace.workspace.tabs[0]?.kind).toBe('sheets'))
   expect(workspace.workspace.tabs).toHaveLength(1)
   // an editor the format has no place for is never used
-  await workspace.openFileWith(csv, 'docs')
+  await openFileWith(csv, 'docs')
   expect(workspace.workspace.tabs).toHaveLength(1)
   expect(localStorage.getItem('gladoffice.shell.openWith:delimited')).toBe('sheets')
 })
 
 it("Home's Open with on a file open in a tab brings the reopened tab to the front in one step", async () => {
+  const { openFileWith } = await import('../src/lib/workspace/tabs')
   const open = workspace.createTab('code', csv)
   const notes = workspace.createTab('code', { ...csv, id: 'notes', name: 'notes.txt' })
   await mount(open)
@@ -232,11 +234,11 @@ it("Home's Open with on a file open in a tab brings the reopened tab to the fron
   await vi.waitFor(() => expect(location.hash).toBe('#/home'))
   // a cancelled close leaves Home in front and the tab as it was
   f.askClose.mockResolvedValueOnce('cancel')
-  await workspace.openFileWith(csv, 'sheets')
+  await openFileWith(csv, 'sheets')
   expect(open.closed).toBeFalsy()
   expect(workspace.workspace.active).toBe('home')
   const push = vi.spyOn(history, 'pushState')
-  await workspace.openFileWith(csv, 'sheets')
+  await openFileWith(csv, 'sheets')
   const sheets = workspace.workspace.tabs.find((tab) => tab.kind === 'sheets')!
   expect(workspace.workspace.tabs.map((tab) => tab.kind)).toEqual(['sheets', 'code'])
   expect(workspace.workspace.active).toBe(sheets.id)

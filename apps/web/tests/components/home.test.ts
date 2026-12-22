@@ -1374,15 +1374,29 @@ it('an empty Recent files list shows one quiet line', () => {
   expect(list.querySelector('svg, strong')).toBeNull()
 })
 
+const recentText = (name: string) => ({
+  id: name,
+  name,
+  mimeType: 'text/plain',
+  size: name.length,
+  head: new TextEncoder().encode(name),
+  lastModified: 0,
+  accessedAt: 0,
+})
+
+it('Recent files show and open while the rest of the list is still read', () => {
+  recent.files = [recentText('budget.txt')]
+  const target = showHome()
+  expect(target.querySelector('.recent-file-name')?.textContent).toBe('budget.txt')
+  expect(target.querySelector('.loading-recents')?.textContent).toBe(t('loadingFiles'))
+  // it would not forget the files still missing
+  const texts = [...target.querySelectorAll('button')].map((button) => button.textContent?.trim())
+  expect(texts).not.toContain(t('clearHistory'))
+})
+
 it('Home recent search filters as typed with a plain inset magnifier', () => {
   recent.loaded = true
-  recent.files = ['budget.txt', 'meeting.txt'].map((name) => ({
-    id: name,
-    name,
-    mimeType: 'text/plain',
-    bytes: new TextEncoder().encode(name),
-    lastModified: 0,
-  }))
+  recent.files = ['budget.txt', 'meeting.txt'].map(recentText)
   const target = showHome()
   const input = within(target).getByRole('searchbox', { name: 'Find a recent file' })
   expect(target.querySelectorAll('.recent-file')).toHaveLength(2)
@@ -1404,15 +1418,7 @@ it('Home recent search filters as typed with a plain inset magnifier', () => {
 // docs/spec/shell.md, Icon hover motion
 it("Home's arrows, x, magnifiers and play triangle carry their motion", () => {
   recent.loaded = true
-  recent.files = [
-    {
-      id: 'budget.txt',
-      name: 'budget.txt',
-      mimeType: 'text/plain',
-      bytes: new TextEncoder().encode('budget'),
-      lastModified: 0,
-    },
-  ]
+  recent.files = [recentText('budget.txt')]
   const target = showHome()
   const motion = (selector: string) =>
     [...target.querySelectorAll(selector)].map((control) =>

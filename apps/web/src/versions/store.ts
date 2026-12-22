@@ -3,8 +3,8 @@
 import {
   IndexedDbStorage,
   type OfficeFile,
+  type PlatformStorage,
   type StorageMutation,
-  type TransactionalStorage,
 } from '@gladoffice/platform'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 
@@ -40,7 +40,7 @@ export function createVersionStore({
   maxPerFile = MAX_VERSIONS_PER_FILE,
   maxTotalBytes = MAX_TOTAL_BYTES,
 }: {
-  storage?: TransactionalStorage
+  storage?: PlatformStorage
   now?: () => number
   createId?: () => string
   /** the caps, smaller in tests */
@@ -60,7 +60,7 @@ export function createVersionStore({
       added?: { entry: VersionEntry; bytes: Uint8Array }[]
     },
   ) =>
-    storage.update<StoredIndex>({ store: 'settings', key: INDEX }, 'files', (stored, keys) => {
+    storage.update<StoredIndex>({ store: 'settings', key: INDEX }, ['files'], (stored, keys) => {
       const index = entriesOf(stored)
       // a newer version's index is never written over
       if (!index) return []

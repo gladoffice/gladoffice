@@ -2210,6 +2210,75 @@ same seed and never repeats a piece`. Component (`apps/web/tests/components/home
 piece in place and opens it in the Music editor`.
 - **Recent files.** A list with search. Each entry shows its type, size and date, the
   size and date in the interface language (`Intl`).
+  - **The list never reads a file's bytes** (2026-12-22). Every opened or saved file is kept
+    whole in browser storage (`gladoffice-browser-v1`, store `files`). Beside it, in the same
+    transaction, goes a small record (store `settings`, key `recent:<id>`): name, type, size,
+    dates, folder form and the file's first 512 bytes, which tell its kind (a design's stored
+    `kind` entry, a `.pub`, text). `files.recent()` reads only the stored files' keys and these
+    records; bytes are read for the one file being opened, and one file at a time for
+    thumbnails and the backup. A design whose package has no `kind` entry is read once, after
+    Home has painted, and its kind is cached with its thumbnail.
+    - **Files stored before the records** get theirs at the first listing, one file at a time,
+      each in a transaction of its own that reads the file and writes only the record. An
+      interruption keeps the records already written, and the next listing goes on from there.
+      This runs in the background, after the last session's tabs are back; Home and Open work
+      meanwhile, and each file joins the list as its record is written, above the line
+      "Loading files…". Until the list is whole no star is dropped and Clear history does not
+      show, as it could not forget every file. A backup waits for the whole list.
+      A stored file the browser cannot read is passed over and left as it is: the others show,
+      a notice says once that something could not be read, no star is dropped, and a backup
+      fails instead of leaving the file out.
+    - **The database version stays 1**, so a tab still on an older app, or an older app started
+      later, keeps working on the same database. The keys decide what is listed: a file such a
+      tab adds or removes is seen at the next listing. One it saves or renames shows its earlier
+      name, size and date until it is opened here, which writes its record again.
+    - **Storage full.** A file still opens and the shell says that browser storage is full
+      (`errorStorageFull`); its copy is not kept, and until it is edited it gets no recovery
+      copy either. One with a handle is listed all the same, as `away` (below), so an entry and
+      its star stay; one without is not listed. An older, different copy of the same file on
+      disk makes way for the new one, and goes even when the new one still does not fit: a
+      restart would bring it back as the file.
+      The file's handle and record are still stored when they fit, so Save writes the file in
+      place and a restart reads it from disk. A save follows the same rule (Notices, A save while browser
+      storage is full; one function, `replaceCopy`).
+      Importing a backup stops with the message instead.
+    - **A limit on the kept copies** (decision 2026-12-22): about 1 GB in all (`COPY_LIMIT`),
+      counted from the records' sizes, never from the browser's storage estimate, which may
+      say anything. When a new copy takes the total over it, copies go, the least recently
+      opened or saved first, until the rest fits. Never one
+      - of a starred file;
+      - open in a tab of any window: each tab, a viewer's too, holds a shared Web Lock
+        `gladoffice-open:<id>`; the last session's tabs count too, as they may still be coming
+        back. Without Web Locks nothing goes;
+      - with a recovery copy (checked in the transaction that drops the copy);
+      - that may be the only copy: a copy goes only when its file on disk was just seen through
+        its handle, with the permission already granted; nothing asks for it in the background.
+        The file must be what the copy holds: the same size and, in a browser, not changed after
+        the copy was stored (the record's `storedAt`; opening the copy again changes only
+        `accessedAt`). The desktop app compares sizes only, as its handles tell no date. A
+        folder document must still have its `mimetype` file; its size is not comparable.
+        So a file with no handle keeps its copy (one opened or downloaded in Firefox or Safari;
+        a browser never says that a download arrived), and so does one whose handle would have
+        to ask first. In a browser the limit therefore works mainly on files opened in this
+        session, which is intended.
+
+      If only such copies are left, the total stays over the limit. A copy saved or opened
+      again in another window meanwhile stays.
+      The file stays in Recent files (its record says `away`), under its star if it gets one,
+      and opens from disk through its handle, asking for permission if the browser wants it;
+      then its copy is kept again. If the file cannot be reached (moved, deleted, its drive
+      unplugged), the error shows and the entry stays; the user can remove it. An older
+      app's tab does not list such a file. A backup holds it only when it may be read without
+      asking. Nothing in the UI tells of the limit.
+      Tests: `packages/platform/tests/copy-limit.test.ts`, `apps/web/tests/copy-limit.test.ts`;
+      acceptance (`e2e/web/recent-files.spec.ts`): `over 1 GB the oldest copies go, and their
+files open from disk`, `a viewer tells the other windows which file it shows until its tab
+closes`.
+
+    - **A file removed meanwhile** in another window opens nothing; the list is refreshed.
+    - Tests: `packages/platform/tests/recent-files.test.ts`, `apps/web/tests/recent-open.test.ts`;
+      acceptance (`e2e/web/recent-files.spec.ts`): `files an older app stored are listed, keep
+their stars and open`, `a file opens though browser storage is full, and the notice says so`.
   - **Empty list** (owner, 2026-11-12). With no recent files the section shows one quiet
     line of secondary text, "Files you have opened will appear here." (`recentEmpty`), with no
     icon, no title and no second line. A search with no match keeps its own message.
@@ -3367,7 +3436,9 @@ state (Recovery, above).
   (`shell.session`, `fileId`) and its recovery copy are kept under. A file picked again from
   disk keeps that id (`isSameEntry` against the stored handles), so two windows that open the
   same file, or restore the same session, ask for the same lock. A new document holds one too
-  once its first recovery copy gives it an id. Viewers take none: they never write their file.
+  once its first recovery copy gives it an id. Viewers take none: they never write their file
+  (the shared `gladoffice-open:<id>` lock they do take keeps their stored copy; Recent files, A
+  limit on the kept copies).
   The lock goes with the tab (closed, reopened elsewhere or the page unloaded), and follows the
   tab's file when a save gives it another id. A tab reopened in its own place (another editor,
   a cross-format Save As) keeps the lock its window already holds. Within one window a file is
@@ -3602,10 +3673,10 @@ shared toast` (`packages/artboard/src/components/overlays.test.ts`).
 - **A save while browser storage is full** never leaves the older browser copy behind: a
   restart would open it as the file, and the next Save would write it over the newer file on
   disk. When the file was written through its handle, the older copy is dropped and the new
-  one tried once more. If it still does not fit, only the handle is kept: after a restart the
-  tab opens the file from disk where the app may read it without asking (the desktop app, a
-  browser that remembers the permission), and is not restored elsewhere. After a download the
-  older copy stays, as it may be all there is. Tests (`packages/platform/tests/platform.test.ts`,
+  one tried once more. If it still does not fit, only the handle and the record are kept: after a
+  restart the tab opens the file from disk where the app may read it without asking (the desktop
+  app, a browser that remembers the permission), and is not restored elsewhere. After a download
+  the older copy stays, as it may be all there is. Tests (`packages/platform/tests/platform.test.ts`,
   `a save with browser storage full`): `never brings the older copy back after a restart`,
   `without leave to read the file, a restart has no copy rather than the older one`,
   `keeps the new copy when it fits once the older one is gone`.
