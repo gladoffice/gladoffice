@@ -523,6 +523,14 @@ test('with no green push before this commit the changed-file checks warn and com
     assert.equal(stdout, `${parent}\n`)
     assert.match(stderr, /^::warning::/)
   }
+  const fork = { GREEN: green, MERGE_BASE: 'b'.repeat(40) }
+  assert.equal(
+    run({ ...fork, GITHUB_EVENT_NAME: 'workflow_dispatch' }).stdout,
+    `${fork.MERGE_BASE}\n`,
+  )
+  const rewritten = run({ ...fork, GITHUB_EVENT_NAME: 'push' })
+  assert.equal(rewritten.stdout, `${parent}\n`)
+  assert.match(rewritten.stderr, /^::warning::/)
   // any other API error fails the step
   assert.equal(run({ GREEN: green, MERGE_BASE: 'gh: HTTP 502', FAILS: '1' }).status, 1)
 })

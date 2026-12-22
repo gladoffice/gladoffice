@@ -65,7 +65,7 @@ can:
   request's base (`HEAD^1` of its merge commit), else with the last push whose `ci.yml` run was
   green (`tools/ci/last-green-push.sh`; also the headless-parity guard's base): against the
   previous push, a file broken in a red push would pass unseen in the next. With no green push
-  before the commit it warns and takes `HEAD^1`. Locally
+  before the commit, or one that a rewrite took out of `main`, it warns and takes `HEAD^1`. Locally
   `format:check` measures from the merge base with `next`.
 - `ci.yml` › `typecheck`: `typecheck:all`, in a job of its own as it is the longest check
   (one workspace after another): the plain `tsc` checks on TypeScript 7 (`tools/tsgo.mjs`),
