@@ -2,10 +2,15 @@
 // Boxes that run out of their row in the desktop range (docs/spec/auto-layout.md, The desktop
 // range): the template validator names a website element that runs past the window or out of
 // its row at 1024, 1280 or 1366 px further than at the design width.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Template } from '@gladoffice/artboard/types'
 import { rowOverflowLines, rowOverflows } from '../tools/row-overflow'
-import patchwork from '../templates/website-patchwork-gye-busan-g30082.json'
+
+// read, not imported: the type check runs without the template data
+const file = 'templates/website-patchwork-gye-busan-g30082.json'
+const patchwork: Template = JSON.parse(readFileSync(join(import.meta.dirname, '..', file), 'utf8'))
 
 const box = (id: string, x: number, width: number, extra: Record<string, unknown> = {}) => ({
   id,
@@ -92,7 +97,7 @@ describe('row overflow', () => {
   })
 
   it('Patchwork Gye Busan fits its rows below the design width', () => {
-    expect(rowOverflowLines(patchwork as Template)).toEqual([])
+    expect(rowOverflowLines(patchwork)).toEqual([])
   })
 
   it('texts that give way to their longest word keep the row in', () => {

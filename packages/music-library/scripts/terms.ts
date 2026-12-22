@@ -8,6 +8,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { requireEditable } from '../../../tools/packs/snapshots.mjs'
 import { toTraditional } from '../../../tools/zh-tw.mjs'
 import type { LibraryTerms } from '../src/catalog'
 import { TAGS } from '../src/tags'
@@ -75,6 +76,7 @@ export function writeTerms(
   library = join(PACKAGE, 'library'),
   root = PACKAGE,
 ): { lang: string; bytes: number }[] {
+  requireEditable(library)
   const files = termsFiles(root)
   rmSync(join(library, 'terms'), { recursive: true, force: true })
   mkdirSync(join(library, 'terms'))

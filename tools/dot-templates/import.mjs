@@ -47,6 +47,7 @@ import {
   writePendingMeta,
 } from '../../packages/templates/scripts/pending-meta.mjs'
 import { carryCreated } from '../../packages/templates/tools/lib/created.mjs'
+import { requireEditable } from '../packs/snapshots.mjs'
 import { writeComparison } from './compare.mjs'
 import { decideRedo, decisionFile, signalsOf, subjectKept } from './lib/decide.mjs'
 import { pictureFrames, readDelivery, readZip, sha256 } from './lib/delivery.mjs'
@@ -289,6 +290,7 @@ export async function importDelivery(zipPath, options = {}) {
 
 /** Writes the accepted templates and their side files into the checkout (step 5). */
 function apply(r, { d, dir, wired, queue, ledger, ledgerPath, out, now, ours, index }) {
+  requireEditable(TEMPLATES)
   const write = []
   const restore = []
   for (const row of r.rows) {

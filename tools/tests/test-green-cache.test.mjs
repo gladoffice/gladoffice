@@ -68,8 +68,12 @@ function checkout(t, suite = passing, dir = 'packages/sample', config) {
   write('packages/other/input.txt', 'before')
   write('apps/.gitkeep', '')
   write('e2e/web/.gitkeep', '')
-  mkdirSync(join(root, 'tools/corpus'), { recursive: true })
+  for (const folder of ['corpus', 'packs'])
+    mkdirSync(join(root, 'tools', folder), { recursive: true })
   for (const file of [
+    'packs/snapshots.mjs',
+    'packs/packs-lib.mjs',
+    'packs/optional.mjs',
     'test-affected.mjs',
     'check-replacements.mjs',
     'test-green-cache.mjs',
@@ -169,6 +173,24 @@ test('changing the test environment reruns the suite', (t) => {
   const changed = repo.run()
   assert.notEqual(changed.status, 0, changed.output)
   assert.match(changed.output, /expected 'on' to be 'off'/i)
+})
+
+test('the pin of the template data is part of the key, and data being edited has none', (t) => {
+  const repo = checkout(t, passing, 'packages/templates')
+  const pin = (pack) =>
+    repo.write('packs.json', JSON.stringify({ snapshots: { templates: { pack, files: 0 } } }))
+  const stamp = (text) => repo.write('.cache/snapshots/templates', text)
+  const tracked = repo.key()
+  pin('templates-1.tar.zst')
+  assert.equal(repo.key(), null)
+  stamp('templates-1.tar.zst')
+  const first = repo.key()
+  assert.ok(first && first !== tracked)
+  pin('templates-2.tar.zst')
+  stamp('templates-2.tar.zst')
+  assert.notEqual(repo.key(), first)
+  stamp('edit abc')
+  assert.equal(repo.key(), null)
 })
 
 test('a large local file is hashed in chunks and matches its staged content', (t) => {

@@ -77,6 +77,26 @@ test('rejects pictures and font files in new commits, not the ones that stay', (
   assert.match(result.stderr, /hosted\/inter\/a\.woff2: .*assets:pack/)
 })
 
+test('rejects the files of a snapshot group and the PDF fonts once packs.json pins them', () => {
+  const { root, base, commit, check } = repo()
+  const template = 'packages/templates/templates/a.json'
+  const font = 'apps/pdf/assets/fonts/RareHan.ttf.gz'
+  commit([template, font, 'packages/music-library/library/LICENSE-CONTENT'])
+  assert.equal(check('--base', base).status, 0)
+  writeFileSync(
+    join(root, 'packs.json'),
+    JSON.stringify({
+      files: { 'apps/pdf/assets/fonts/Other.ttf.gz': ['0', 1, 'pdf-1-01.tar'] },
+      snapshots: { templates: { pack: 'templates-1.tar.zst' }, music: { pack: 'music-1.tar.zst' } },
+    }),
+  )
+  const result = check('--base', base)
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /templates\/a\.json: .*assets:save/)
+  assert.match(result.stderr, /RareHan\.ttf\.gz: .*assets:pack/)
+  assert.doesNotMatch(result.stderr, /LICENSE-CONTENT/)
+})
+
 test('checks only what changed since the base, and local changes', () => {
   const { root, base, check } = repo()
   // the picture in the base commit was there before

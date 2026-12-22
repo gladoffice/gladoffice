@@ -286,6 +286,21 @@ test('a build records its commit and whether the tree was clean', () => {
     rmSync(join(repo, 'b.txt'))
     writeFileSync(join(repo, 'a.txt'), 'changed')
     assert.deepEqual(buildSource(repo), { commit, clean: false })
+    // template data being edited is ignored by git, so git calls that tree clean
+    writeFileSync(join(repo, '.gitignore'), 'dist/\n.cache/\n')
+    const pin = { pack: 'templates-1.tar.zst', files: 0 }
+    writeFileSync(join(repo, 'packs.json'), JSON.stringify({ snapshots: { templates: pin } }))
+    git('add', '.')
+    git('commit', '-q', '-m', 'pin')
+    const stamp = (text) => {
+      mkdirSync(join(repo, '.cache', 'snapshots'), { recursive: true })
+      writeFileSync(join(repo, '.cache', 'snapshots', 'templates'), text)
+    }
+    assert.equal(buildSource(repo).clean, false)
+    stamp('templates-1.tar.zst\n')
+    assert.equal(buildSource(repo).clean, true)
+    stamp('edit abc\n')
+    assert.equal(buildSource(repo).clean, false)
   } finally {
     rmSync(repo, { recursive: true, force: true })
   }

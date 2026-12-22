@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { TEST_INDEX as TEMPLATE_INDEX } from './test-catalog'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -342,10 +344,10 @@ describe('TemplateGallery on the real catalog', () => {
     { timeout: 60_000 },
     async () => {
       const { setLang } = await import('../../artboard/src/i18n')
-      const names = {
-        ja: (await import('./catalog/poster.ja.json')).default as Record<string, string>,
-        'zh-TW': (await import('./catalog/poster.zh-TW.json')).default as Record<string, string>,
-      }
+      // read, not imported: the type check runs without the template data
+      const namesIn = (lang: string): Record<string, string> =>
+        JSON.parse(readFileSync(join(import.meta.dirname, `catalog/poster.${lang}.json`), 'utf8'))
+      const names = { ja: namesIn('ja'), 'zh-TW': namesIn('zh-TW') }
       // every card with a name in that language shows it (a design written in Japanese
       // has no Japanese name: it keeps its own). The card's text is the template id, which
       // is also the key of the names file. A names file is a lazy module whose first

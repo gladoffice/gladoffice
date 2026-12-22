@@ -3,7 +3,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { expect, it, afterAll } from 'vitest'
+import { expect, it, afterAll, vi } from 'vitest'
 import { assertPackedFiles, sparseBuild } from '../config/packed-files'
 
 const tempDirs: string[] = []
@@ -57,6 +57,25 @@ it('refuses to build without the SVG asset library or the AI fill model', () => 
   expect(() => assertPackedFiles(root, { sparse: true })).toThrow(
     /2 packed file\(s\) .*svg\/library\/index\.json/,
   )
+})
+
+it('refuses to build without the pinned template data, and warns when it is being edited', () => {
+  const root = tempDir('gladoffice-packed-files-')
+  const pin = { pack: 'templates-1.tar.zst', files: 1 }
+  writeFileSync(join(root, 'packs.json'), JSON.stringify({ snapshots: { templates: pin } }))
+  const put = (rel: string, body: string) => {
+    mkdirSync(dirname(join(root, rel)), { recursive: true })
+    writeFileSync(join(root, rel), body)
+  }
+  put('packages/templates/templates/a.json', '{}')
+  expect(() => assertPackedFiles(root, { sparse: true })).toThrow(/templates .*assets:fetch/)
+  put('.cache/snapshots/templates', 'templates-1.tar.zst')
+  expect(() => assertPackedFiles(root)).not.toThrow()
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  put('.cache/snapshots/templates', 'edit abc')
+  expect(() => assertPackedFiles(root)).not.toThrow()
+  expect(warn).toHaveBeenCalledWith(expect.stringMatching(/templates.*edited/))
+  warn.mockRestore()
 })
 
 it('a sparse build skips only the template pictures, never the fonts', () => {

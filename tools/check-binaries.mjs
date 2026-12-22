@@ -6,6 +6,8 @@
 // other checks: files added or changed since --base (or FORMAT_BASE_REF), plus local
 // changes; without a base, local changes only.
 import { spawnSync } from 'node:child_process'
+import { FOLDERS, readLock } from './packs/packs-lib.mjs'
+import { snapshotOf } from './packs/snapshots.mjs'
 
 /** Folders whose files live in release packs, or are not published at all */
 const OUTSIDE_GIT = {
@@ -82,10 +84,18 @@ if (baseRef) {
 add(git(['diff', '--name-only', '--diff-filter=ACMRT', '-z', 'HEAD']).stdout)
 add(git(['ls-files', '--others', '--exclude-standard', '-z']).stdout)
 
+const lock = readLock(process.cwd())
+if (Object.keys(lock.files ?? {}).some((file) => file.startsWith(FOLDERS.pdf)))
+  OUTSIDE_GIT[FOLDERS.pdf] =
+    "the PDF editor's fonts and OCR data live in release packs (`bun run assets:pack`)"
+
 const problems = []
 for (const file of [...files].sort()) {
   const folder = Object.keys(OUTSIDE_GIT).find((prefix) => file.startsWith(prefix))
+  const group = snapshotOf(file)
   if (folder) problems.push(`${file}: ${OUTSIDE_GIT[folder]}`)
+  else if (group && lock.snapshots?.[group])
+    problems.push(`${file}: the ${group} data lives in a snapshot pack (\`bun run assets:save\`)`)
   else if (FONT.test(file) && !FONT_FOLDERS.some((prefix) => file.startsWith(prefix)))
     problems.push(`${file}: a font file outside the editor-bundled font folders`)
   else if (PICTURE.test(file) && !PICTURE_FOLDERS.some((prefix) => file.startsWith(prefix)))

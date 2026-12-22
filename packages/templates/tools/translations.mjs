@@ -27,6 +27,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { cjkSpacing, jaQuotes, zhQuotes } from '../../../tools/cjk-typography.mjs'
+import { requireEditable } from '../../../tools/packs/snapshots.mjs'
 import { detectTemplateLanguage } from '../scripts/detect-lang.mjs'
 import {
   TEMPLATES_ROOT,
@@ -558,6 +559,7 @@ function mergeStale(job, template, families, previous, jobTexts, meta, jobSource
 
 export function writeTranslation(lang, id, translation, root = TEMPLATES_ROOT) {
   const path = translationPath(lang, id, root)
+  requireEditable(path)
   mkdirSync(resolve(path, '..'), { recursive: true })
   writeFileSync(path, JSON.stringify(translation, null, 2) + '\n')
 }

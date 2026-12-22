@@ -17,7 +17,7 @@
  * to the repository) holds the unpacked deliveries, state.json, new-ids.txt,
  * model-work.json and REPORT.md.
  */
-import { execFileSync, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
   copyFileSync,
@@ -31,6 +31,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { hashDeliveryFile, joinDeliveryParts, unpackDelivery } from './lib/unpack-delivery.mjs'
+import { fileAt, requireEditable } from '../../../tools/packs/snapshots.mjs'
 import { serializeExclusions } from '../scripts/picture-records.mjs'
 import { navStateProblems } from '../scripts/validate-rules.mjs'
 import { addMarks, decorationPictureMarks, serializeMarks } from '../scripts/partly-restylable.mjs'
@@ -177,16 +178,6 @@ const writeJson = (path, value, indent = 1) =>
   writeFileSync(path, JSON.stringify(value, null, indent) + '\n')
 const ms = (t) => Math.round(performance.now() - t)
 
-const gitShow = (commit, rel) => {
-  try {
-    return execFileSync('git', ['-C', REPO, 'show', `${commit}:${rel}`], {
-      maxBuffer: 256 * 1024 * 1024,
-      stdio: ['ignore', 'pipe', 'ignore'],
-    })
-  } catch {
-    return null
-  }
-}
 const sha256Of = (buf) => createHash('sha256').update(buf).digest('hex')
 
 /** repository path → SHA-256 of every file below `root` (a delivery's files/, relayout/files/…) */
@@ -395,7 +386,7 @@ const steps = {
         // Dot's rules, checked again against the base the delivery names
         for (const [rel, info] of Object.entries(relayout)) {
           if (!(rel in relaid)) continue
-          const base = summary.baseCommit && gitShow(summary.baseCommit, rel)
+          const base = summary.baseCommit && fileAt(summary.baseCommit, join(REPO, rel))
           if (!base) {
             problems.push(`${rel}: no base version at ${summary.baseCommit ?? '(no baseCommit)'}`)
             continue
@@ -591,7 +582,7 @@ const steps = {
         backupOnce(state, rel)
         copyFileSync(theirsPath, abs)
       } else {
-        const base = gitShow(d.baseCommit, rel)
+        const base = fileAt(d.baseCommit, join(REPO, rel))
         const m = mergeRelayout({
           baseText: /** @type {Buffer} */ (base).toString('utf8'),
           theirsText: readFileSync(theirsPath, 'utf8'),
@@ -1195,6 +1186,7 @@ async function main() {
     state.work = work
   }
   if (opts.status) return printStatus(state)
+  requireEditable(TEMPLATES)
   if (opts.rollback) return rollback(state)
   for (const k of ['redo', 'from', 'until'])
     if (opts[k] && !STEP_NAMES.includes(opts[k]))

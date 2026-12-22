@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Ranking pictures for a slot in a style (docs/spec/editors.md, Library pictures).
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   choosePictures,
@@ -196,10 +198,10 @@ describe('the image library over the package index', () => {
 
 describe('subjects in the package index', () => {
   it('similar subjects come from the index: the other subjects of the group', async () => {
-    const index = (await import('./library/index.json')).default as {
-      subjects: string[]
-      similar: number[][]
-    }
+    // read, not imported: the type check runs without the template data
+    const index: { subjects: string[]; similar: number[][] } = JSON.parse(
+      readFileSync(join(import.meta.dirname, 'library/index.json'), 'utf8'),
+    )
     const at = index.subjects.indexOf('food/drinks')
     expect(at).toBeGreaterThanOrEqual(0)
     const similar = index.similar[at]!.map((i) => index.subjects[i])
@@ -216,7 +218,8 @@ describe('every picture in the package index, Suggested unchanged', () => {
       JSON.parse(readFileSync(join(__dirname, 'library', file), 'utf8')) as unknown
     const index = read('index.json') as { styles: string[]; extra: string[]; kinds: string[] }
     const extra = index.extra.flatMap(
-      (file) => read(`${file}.json`) as [string, number[], number, number, number, number, number][],
+      (file) =>
+        read(`${file}.json`) as [string, number[], number, number, number, number, number][],
     )
     const hidden = new Set(extra.map((row) => row[0]))
     // a texture a style's templates use: in the index, never in that style's Suggested list

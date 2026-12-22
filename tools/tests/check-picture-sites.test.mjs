@@ -82,6 +82,24 @@ test('an unresolvable base compares with HEAD and says so', (t) => {
   assert.doesNotMatch(result.stderr, /fern\.webp/)
 })
 
+test('--previous compares with that manifest, once the data has left git', (t) => {
+  const { git, write, check } = repo(t, { 'fern.webp': {} })
+  const old = join(mkdtempSync(join(tmpdir(), 'gladoffice-picture-sites-')), 'old.json')
+  t.after(() => rmSync(join(old, '..'), { recursive: true, force: true }))
+  writeFileSync(old, JSON.stringify({ version: 1, assets: { 'fern.webp': {} } }))
+  git('rm', '-q', '--cached', 'packages/templates/assets/manifest.json')
+  git('commit', '-qm', 'Data leaves git')
+  git('branch', '-f', 'next')
+  write({ 'fern.webp': {}, 'iris.webp': {} })
+  const plain = check()
+  assert.equal(plain.status, 0, plain.stderr)
+  assert.match(plain.stdout, /not in git.*assets:pack/)
+  const result = check(['--previous', old])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /iris\.webp.*img0/)
+  assert.doesNotMatch(result.stderr, /fern\.webp/)
+})
+
 test('--base and FORMAT_BASE_REF choose the base', (t) => {
   const { git, commit, check } = repo(t)
   commit({ 'fern.webp': {} })

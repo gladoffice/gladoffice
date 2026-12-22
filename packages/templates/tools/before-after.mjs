@@ -17,9 +17,9 @@
  * from 1; `ids` the elements to outline, optional; `title` optional). On a tall page (a
  * website) only the band round the outlined elements is shown.
  */
-import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileAt } from '../../../tools/packs/snapshots.mjs'
 import {
   TEMPLATES_ROOT,
   inlineAssetsForRender,
@@ -55,16 +55,12 @@ const format = opt('--format', 'webp') === 'png' ? 'png' : 'webp'
 const pages = JSON.parse(readFileSync(list, 'utf8'))
 
 /** a template as the revision `ref` (or the folder `--before-dir`) has it */
-const atRef = (id) =>
-  beforeDir
-    ? JSON.parse(readFileSync(join(beforeDir, `${id}.json`), 'utf8'))
-    : JSON.parse(
-        execFileSync('git', ['show', `${ref}:packages/templates/templates/${id}.json`], {
-          cwd: TEMPLATES_ROOT,
-          encoding: 'utf8',
-          maxBuffer: 256 * 1024 * 1024,
-        }),
-      )
+const atRef = (id) => {
+  if (beforeDir) return JSON.parse(readFileSync(join(beforeDir, `${id}.json`), 'utf8'))
+  const bytes = fileAt(ref, join(TEMPLATES_ROOT, 'templates', `${id}.json`))
+  if (!bytes) throw new Error(`no template ${id} at ${ref}`)
+  return JSON.parse(bytes.toString())
+}
 
 /**
  * One page of a website as its web export draws it at 390 px, the outlined texts in view:

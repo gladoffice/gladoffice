@@ -3,6 +3,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import { isOptional } from '../../../tools/packs/optional.mjs'
+import { SNAPSHOT_GROUPS, snapshotState } from '../../../tools/packs/snapshots.mjs'
 
 /** a sparse worktree leaves these out (docs/spec/architecture.md, Sparse worktrees) */
 const TEMPLATE_PICTURES = 'packages/templates/assets/img/'
@@ -27,10 +28,19 @@ export function sparseBuild(env: Record<string, string | undefined>): boolean {
  * A sparse build (`sparse`) skips the template pictures only.
  */
 export function assertPackedFiles(repoRoot: string, { sparse = false } = {}): void {
-  const lock = resolve(repoRoot, 'packs.json')
-  if (!existsSync(lock)) return
-  const pinned: Record<string, [string, number, string]> =
-    JSON.parse(readFileSync(lock, 'utf8')).files ?? {}
+  const path = resolve(repoRoot, 'packs.json')
+  if (!existsSync(path)) return
+  const lock = JSON.parse(readFileSync(path, 'utf8'))
+  for (const group of SNAPSHOT_GROUPS) {
+    const state = snapshotState(repoRoot, lock, group)
+    if (state === 'stale')
+      throw new Error(
+        `The ${group} data is not the pack packs.json pins: run \`bun run assets:fetch\`.`,
+      )
+    if (state === 'edit')
+      console.warn(`The ${group} data is being edited: this build is not of the pinned pack.`)
+  }
+  const pinned: Record<string, [string, number, string]> = lock.files ?? {}
   const stale: string[] = []
   let optional = 0
   for (const [rel, [, size]] of Object.entries(pinned)) {

@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
+import { requireEditable } from '../../../tools/packs/snapshots.mjs'
 import { lexiconBucket } from '../../artboard/src/search/lexicon-shards.mjs'
 import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL, SHELF_VIDEO, shelfPool } from './shelf-core.mjs'
 import { CATALOGUE_NAME_LANGS } from './translations-core.mjs'
@@ -117,6 +118,7 @@ export function readNames(root) {
  */
 export function writeCatalog(root, metas, extras, lexicon, names) {
   const write = (file, value) => writeFileSync(join(root, 'src', file), JSON.stringify(value))
+  requireEditable(join(root, 'src/catalog'))
   mkdirSync(join(root, 'src/catalog'), { recursive: true })
   mkdirSync(join(root, 'src/search'), { recursive: true })
   // what the browser orders by without a category file (template-semantics.md,

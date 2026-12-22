@@ -6,6 +6,8 @@
 import { spawnSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { readLock } from './packs/packs-lib.mjs'
+import { SNAPSHOT_GROUPS, snapshotState } from './packs/snapshots.mjs'
 
 /** git's output in `root`, or null when git fails (no git, no checkout) */
 function git(root, args) {
@@ -20,12 +22,19 @@ function git(root, args) {
 /** The commit checked out in `root`, or null outside a git checkout. */
 export const headCommit = (root) => git(root, ['rev-parse', 'HEAD'])
 
-/** `root`'s commit and whether its tree has no changed or untracked (not ignored) file. */
+/**
+ * `root`'s commit and whether its tree has no changed or untracked (not ignored) file, and the
+ * template and music data packs.json pins.
+ */
 export function buildSource(root) {
   const commit = headCommit(root)
   // --untracked-files=normal: a user's status.showUntrackedFiles=no must not hide new files
   const status = git(root, ['status', '--porcelain', '--untracked-files=normal'])
-  return { commit, clean: commit !== null && status === '' }
+  const lock = readLock(root)
+  const pinned = SNAPSHOT_GROUPS.every((group) =>
+    ['tracked', 'ok'].includes(snapshotState(root, lock, group)),
+  )
+  return { commit, clean: commit !== null && status === '' && pinned }
 }
 
 /** Writes a section's build record, `source` (taken before the build started), into `dir`. */

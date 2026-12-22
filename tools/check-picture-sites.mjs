@@ -3,6 +3,7 @@
 // packages/templates/assets/manifest.json, the tracked record of every template picture (the
 // files are in release packs), gains a name that `pictureSite` puts below `NEW_PICTURE_SITE`.
 // Diff-based like the other checks: --base <ref>, else FORMAT_BASE_REF, else `next` (or `main`).
+// With the data in a snapshot pack, `assets:pack` runs it: --previous <the old pack's manifest>.
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -32,6 +33,11 @@ if (args[0] === '--base') {
   args.shift()
   base = args.shift() || ''
 }
+let previousFile = ''
+if (args[0] === '--previous') {
+  args.shift()
+  previousFile = args.shift() || ''
+}
 if (args.length) {
   console.error(`Unexpected argument: ${args[0]}`)
   process.exit(2)
@@ -57,9 +63,14 @@ if (!existsSync(path)) {
 }
 
 const pictureNames = (json) => Object.keys(JSON.parse(json).assets)
-const previous = new Set(
-  pictureNames(git(['show', '--end-of-options', `${base}:${manifest}`]).stdout),
-)
+const inBase = previousFile
+  ? readFileSync(previousFile, 'utf8')
+  : git(['show', '--end-of-options', `${base}:${manifest}`], true).stdout
+if (!inBase) {
+  console.log(`Picture site check: ${manifest} is not in git at ${base}; assets:pack checks it.`)
+  process.exit(0)
+}
+const previous = new Set(pictureNames(inBase))
 const current = pictureNames(readFileSync(path, 'utf8'))
 const added = current.filter((name) => !previous.has(name))
 const closed = added.filter((name) => pictureSite(name) < NEW_PICTURE_SITE)
@@ -81,5 +92,5 @@ if (closed.length) {
 }
 
 console.log(
-  `Picture site check passed (${added.length} new pictures among ${current.length} names, base ${base}).`,
+  `Picture site check passed (${added.length} new pictures among ${current.length} names, base ${previousFile || base}).`,
 )

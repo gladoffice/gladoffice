@@ -32,6 +32,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { fileAt, historyPath } from '../../../tools/packs/snapshots.mjs'
 import { loadCatalog, validateTemplate } from '../scripts/validate-core.mjs'
 import { translationPath } from '../scripts/build-translations.mjs'
 import { MIN_SCALE, scaledSize } from '../scripts/translations-core.mjs'
@@ -479,18 +480,9 @@ async function apply() {
 
 /** the texts of template `t` grown since git revision `rev` and still under the floor: `<page>#<id>` */
 function grownSince(t, rev) {
-  let was
-  try {
-    was = JSON.parse(
-      execFileSync('git', ['show', `${rev}:./templates/${t.id}.json`], {
-        cwd: TEMPLATES_ROOT,
-        maxBuffer: 1 << 30,
-        stdio: ['ignore', 'pipe', 'ignore'],
-      }).toString(),
-    )
-  } catch {
-    return new Set()
-  }
+  const bytes = fileAt(rev, join(TEMPLATES_ROOT, 'templates', `${t.id}.json`))
+  if (!bytes) return new Set()
+  const was = JSON.parse(bytes.toString())
   const floorPx = Math.round(smallThreshold(t))
   const sizes = (els, out = new Map()) => {
     for (const el of els ?? []) {
@@ -636,7 +628,7 @@ async function floor() {
   const since = opt('--since')
   if (since)
     execFileSync('git', ['rev-parse', '--verify', '--quiet', `${since}^{commit}`], {
-      cwd: TEMPLATES_ROOT,
+      cwd: historyPath(join(TEMPLATES_ROOT, 'templates')),
     })
   const plans = []
   for (const id of opt('--ids')?.split(',') ?? templateIds()) {

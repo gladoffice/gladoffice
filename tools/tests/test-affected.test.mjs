@@ -6,7 +6,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import {
+  PIN_READERS,
   changedFiles,
+  changedPins,
   e2eCoverage,
   planChecks,
   planReport,
@@ -106,6 +108,31 @@ test('planChecks runs tests and typechecks of touched workspaces and their depen
     'bun run check:coverage-map',
   ])
   assert.deepEqual(plan.e2e, ['e2e/web/music.spec.ts', 'e2e/web/score-import.spec.ts'])
+})
+
+test('a changed data pin runs the suites that read the data', () => {
+  const plan = planChecks({ changed: ['packs.json'], pins: ['music'], workspaces, e2eImports })
+  assert.deepEqual(plan.touched, ['apps/music', 'packages/music-core'])
+  assert.ok(plan.commands.includes('bun run --filter @gladoffice/music-core test'))
+  assert.deepEqual(planChecks({ changed: ['packs.json'], workspaces, e2eImports }).touched, [])
+})
+
+test('changedPins names the snapshots and the PDF files whose pins differ', () => {
+  const lock = (templates, font) => ({
+    files: {
+      'apps/pdf/assets/fonts/a.ttf.gz': [font, 1, 'pdf-1-01.tar'],
+      'b.webp': [font, 1, 'x'],
+    },
+    snapshots: { templates: { pack: templates }, music: { pack: 'music-1' } },
+  })
+  assert.deepEqual(changedPins(lock('t-1', '0'), lock('t-1', '0')), [])
+  assert.deepEqual(changedPins(lock('t-1', '0'), lock('t-2', '1')), ['templates', 'pdf'])
+  assert.deepEqual(changedPins({ files: {} }, lock('t-1', '0')), ['templates', 'music', 'pdf'])
+})
+
+test('every workspace a data pin runs exists', () => {
+  const dirs = readWorkspaces().map((w) => w.dir)
+  for (const dir of Object.values(PIN_READERS).flat()) assert.ok(dirs.includes(dir), dir)
 })
 
 test('planChecks adds the theme check for CSS, zh-TW for dictionaries, and skips missing scripts', () => {

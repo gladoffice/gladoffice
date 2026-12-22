@@ -24,6 +24,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { FILES as REPLACEMENT_FILES } from './check-replacements.mjs'
+import { FOLDERS, readLock } from './packs/packs-lib.mjs'
 import { runCachedSuite } from './test-green-cache.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -205,6 +206,34 @@ export const CONTRACT_SOURCES = [
   'apps/web/src/control-catalog.ts',
 ]
 
+/**
+ * The workspaces whose suites read data that is only a pin in packs.json, per group
+ * (docs/spec/architecture.md, Large files outside git); their dependents follow.
+ */
+export const PIN_READERS = {
+  templates: [
+    'packages/ai-web',
+    'packages/model-library',
+    'packages/platform',
+    'packages/pptx-artboard',
+    'packages/stylepick',
+    'packages/templates',
+  ],
+  music: ['apps/music', 'packages/music-core', 'packages/music-library'],
+  pdf: ['apps/pdf', 'packages/ai-web', 'packages/ocr'],
+}
+
+/** The groups of PIN_READERS whose pins differ between two packs.json */
+export function changedPins(before, after) {
+  const pin = (lock, group) =>
+    JSON.stringify(
+      group === 'pdf'
+        ? Object.entries(lock.files ?? {}).filter(([file]) => file.startsWith(FOLDERS.pdf))
+        : (lock.snapshots?.[group] ?? null),
+    )
+  return Object.keys(PIN_READERS).filter((group) => pin(before, group) !== pin(after, group))
+}
+
 /** The most names a command or a report line lists; past it they are summarised. */
 const LIST_MAX = 20
 
@@ -214,10 +243,18 @@ const listed = (items) =>
     : items.join(', ')
 
 /** The plan for a list of changed paths. Pure: everything it reads is passed in. */
-export function planChecks({ changed, workspaces, e2eImports, toolTests = [], base = 'next' }) {
+export function planChecks({
+  changed,
+  pins = [],
+  workspaces,
+  e2eImports,
+  toolTests = [],
+  base = 'next',
+}) {
   // a README or other Markdown file in a workspace needs no unit run
   const code = changed.filter((f) => !f.endsWith('.md'))
-  const touched = [...new Set(code.map((f) => workspaceOf(f, workspaces)).filter(Boolean))].sort()
+  const read = [...code, ...pins.flatMap((group) => PIN_READERS[group])]
+  const touched = [...new Set(read.map((f) => workspaceOf(f, workspaces)).filter(Boolean))].sort()
   const affected = withDependents(touched, workspaces)
   const byDir = new Map(workspaces.map((w) => [w.dir, w]))
   const commands = []
@@ -348,18 +385,21 @@ function git(args, cwd = ROOT) {
     .filter(Boolean)
 }
 
-/** The paths changed since the merge base with `base`, committed, uncommitted and untracked. */
-export function changedFiles(base, root = ROOT) {
-  // from the merge base to the working tree: committed and uncommitted changes in one diff
-  let since
+function mergeBase(base, root) {
   try {
-    ;[since] = git(['merge-base', base, 'HEAD'], root)
+    return git(['merge-base', base, 'HEAD'], root)[0]
   } catch {
     console.error(
       `test:affected: no merge base of ${base} and HEAD: fetch ${base}, or pass --base <ref>`,
     )
     process.exit(2)
   }
+}
+
+/** The paths changed since the merge base with `base`, committed, uncommitted and untracked. */
+export function changedFiles(base, root = ROOT) {
+  // from the merge base to the working tree: committed and uncommitted changes in one diff
+  const since = mergeBase(base, root)
   const files = new Set([
     ...git(['diff', '--name-only', since], root),
     ...git(['ls-files', '--others', '--exclude-standard'], root),
@@ -376,8 +416,10 @@ async function main(argv) {
   const base = baseAt >= 0 ? argv[baseAt + 1] : 'next'
   const changed = changedFiles(base)
   const workspaces = readWorkspaces()
+  const before = () => JSON.parse(git(['show', `${mergeBase(base, ROOT)}:packs.json`]).join('\n'))
   const plan = planChecks({
     changed,
+    pins: changed.includes('packs.json') ? changedPins(before(), readLock(ROOT)) : [],
     workspaces,
     e2eImports: readE2eImports(),
     toolTests: toolTestFiles(),

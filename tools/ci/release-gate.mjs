@@ -144,9 +144,11 @@ export async function releaseGate({
     'x-github-api-version': '2022-11-28',
     ...(token ? { authorization: `Bearer ${token}` } : {}),
   }
-  const get = async (path) => {
+  /** @param {string} path @param {any} [missing] what a 404 means, if it is no error */
+  const get = async (path, missing) => {
     const response = await fetch(`${api}/repos/${repo}${path}`, { headers })
     const text = await response.text()
+    if (response.status === 404 && missing) return missing
     if (!response.ok) throw new Error(`GitHub API GET ${path}: ${response.status} ${text}`)
     return JSON.parse(text)
   }
@@ -203,7 +205,10 @@ export async function releaseGate({
       if (seen.has(candidate.head_sha)) continue
       seen.add(candidate.head_sha)
       if (seen.size > MAX_COMPARES) break
-      const diff = await get(`/compare/${candidate.head_sha}...${sha}`)
+      // 404: a commit from before a history rewrite, no ancestor of `sha`
+      const diff = await get(`/compare/${candidate.head_sha}...${sha}`, {
+        status: 'diverged',
+      })
       // `ahead`: the run's commit is an ancestor of the released one
       if (diff.status !== 'ahead' && diff.status !== 'identical') continue
       // a rename is a change at both paths: a file moved out of the product left the app

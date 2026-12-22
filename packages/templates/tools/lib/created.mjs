@@ -7,6 +7,7 @@
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { historyPath } from '../../../../tools/packs/snapshots.mjs'
 
 const FORMAT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 
@@ -140,8 +141,9 @@ function firstAdded(repo) {
  * never changed. Returns the files changed, by how they were dated.
  */
 export function backfillCreated(dir, { now = new Date() } = {}) {
+  const history = historyPath(dir)
   const repo = execFileSync('git', ['rev-parse', '--show-toplevel'], {
-    cwd: dir,
+    cwd: history,
     encoding: 'utf8',
   }).trim()
   const files = readdirSync(dir)
@@ -156,7 +158,7 @@ export function backfillCreated(dir, { now = new Date() } = {}) {
   const result = { git: [], now: [] }
   if (!missing.length) return result
   const tracked = new Set(
-    execFileSync('git', ['ls-files', '-z', '--', '.'], { cwd: dir, encoding: 'utf8' })
+    execFileSync('git', ['ls-files', '-z', '--', '.'], { cwd: history, encoding: 'utf8' })
       .split('\0')
       .filter(Boolean)
       .map((p) => join(dir, p)),
@@ -164,7 +166,7 @@ export function backfillCreated(dir, { now = new Date() } = {}) {
   const times = firstAdded(repo)
   for (const { file, text } of missing) {
     const abs = join(dir, file)
-    const path = relative(repo, abs).split('\\').join('/')
+    const path = relative(repo, join(history, file)).split('\\').join('/')
     let seconds = tracked.has(abs) ? times.get(path) : undefined
     if (seconds === undefined && tracked.has(abs)) {
       // added in a merge commit: ask git about this file alone

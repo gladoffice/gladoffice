@@ -24,6 +24,7 @@ import {
   withShardSearch,
   withShards,
 } from '../src/catalog'
+import { requireEditable } from '../../../tools/packs/snapshots.mjs'
 import type { ComposerRegistry } from '../src/composers'
 import { moodTags, pieceMoods } from '../src/moods'
 import { pieceTags } from '../src/tags'
@@ -202,6 +203,7 @@ export function writeIndex(
   library = join(PACKAGE, 'library'),
   scores = scoreIds(),
 ): IndexSizes {
+  requireEditable(library)
   const styleOrder = new Map(catalog.styles.map((style, i) => [style.id, i]))
   const category = (piece: LibraryPiece) =>
     piece.collection ? COLLECTIONS.indexOf(piece.collection) : COLLECTIONS.length

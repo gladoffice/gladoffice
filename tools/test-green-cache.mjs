@@ -17,6 +17,8 @@ import { dirname, join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { mainCheckoutParent } from './corpus/corpus.mjs'
+import { readLock } from './packs/packs-lib.mjs'
+import { snapshotState } from './packs/snapshots.mjs'
 
 // These unit suites read corpora, packs, host programs, or repository files outside
 // their dependency graph. A dependency's own tests do not run in a consumer's suite.
@@ -120,6 +122,17 @@ export function workspaceKey(root, workspace, workspaces) {
     files.set(file, mode + ' ' + blob)
     // The zh-TW siblings generated at install time are ignored by Git.
     if (/[-/]zh\.(ts|json)$/.test(file)) dirty.add(file.replace(/zh\.(ts|json)$/, 'zh-TW.$1'))
+  }
+  // Data in a snapshot pack is ignored by Git, so its pin stands for it.
+  for (const [dir, group] of [
+    ['packages/templates', 'templates'],
+    ['packages/music-library', 'music'],
+  ]) {
+    if (!dirs.includes(dir)) continue
+    const lock = readLock(root)
+    const state = snapshotState(root, lock, group)
+    if (state === 'edit' || state === 'stale') return null
+    if (state === 'ok') files.set(`packs.json#${group}`, lock.snapshots[group].pack)
   }
   const blobFormat = git('rev-parse', '--show-object-format').trim()
   const buffer = Buffer.allocUnsafe(64 * 1024)

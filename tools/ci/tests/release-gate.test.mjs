@@ -46,7 +46,7 @@ const run = (fields) => {
 
 /**
  * A fetch that answers the gate's requests: `runs` (workflow file -> runs), `compare`
- * (base commit -> { status, files }), `message` (the commit's message). Records the calls.
+ * (base commit -> { status, files } or an HTTP error status), `message` (the commit's message). Records the calls.
  */
 function github({ runs = {}, compare = {}, message = 'A change' } = {}) {
   const calls = []
@@ -68,6 +68,7 @@ function github({ runs = {}, compare = {}, message = 'A change' } = {}) {
     if ((m = /^\/repos\/[^/]+\/[^/]+\/compare\/([0-9a-f]+)\.\.\.([0-9a-f]+)$/.exec(path))) {
       assert.equal(m[2], sha)
       const diff = compare[m[1]] ?? { status: 'diverged', files: [] }
+      if (typeof diff === 'number') return json({ message: 'No common ancestor' }, diff)
       return json({
         status: diff.status,
         // a rename is `old -> new`, as the API gives `previous_filename` and `filename`
@@ -284,6 +285,14 @@ test('a record on a commit that is not an ancestor does not count', async () => 
   const compare = { [old]: { status: 'diverged', files: [] } }
   const result = await gate(github({ runs, compare }).fetch)
   assert.match(failLine(result), /no green Release suite \(full\) record covers/)
+})
+
+test('a record on a commit GitHub no longer has does not count, and the next one is tried', async () => {
+  const runs = { ...push(), 'full.yml': [run({ head_sha: older }), run({ head_sha: old })] }
+  const compare = { [old]: 404, [older]: { status: 'ahead', files: [] } }
+  const result = await gate(github({ runs, compare }).fetch)
+  assert.equal(result.ok, true, result.lines.join('\n'))
+  await assert.rejects(gate(github({ runs, compare: { [old]: 500 } }).fetch), /compare.*500/)
 })
 
 test('a full diff too long to list counts as a product change', async () => {

@@ -21,6 +21,7 @@ import {
   type MusicDoc,
   type Transcription,
 } from '@gladoffice/music-core'
+import { requireEditable } from '../../../tools/packs/snapshots.mjs'
 import type { LibraryPiece, LibraryStyle } from '../src/catalog'
 import { CLASSICAL_PERIODS, classicalStyleId, pieceFile } from '../src/catalog'
 import {
@@ -249,6 +250,7 @@ export function addClassical(
   library = join(PACKAGE, 'library'),
   only?: readonly string[],
 ): string[] {
+  requireEditable(library)
   const all = classicalMetas()
   const metas = only ? all.filter((meta) => only.includes(meta.id)) : all
   const missing = only?.filter((id) => !metas.some((meta) => meta.id === id)) ?? []

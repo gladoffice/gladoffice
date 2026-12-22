@@ -20,6 +20,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { MEASURE_VERSION } from './picture-measure.mjs'
 import { similarSubjects, subjectOf } from '@gladoffice/stylepick/picker/subjects'
+import { requireEditable } from '../../../tools/packs/snapshots.mjs'
 import { toTraditional } from '../../../tools/zh-tw.mjs'
 import { readStyleNames } from './style-names.mjs'
 import {
@@ -285,6 +286,7 @@ export function writeLibraryIndex(root = TEMPLATES_ROOT, templates = readTemplat
       ),
     )
   }
+  requireEditable(paths.index)
   rmSync(paths.index, { recursive: true, force: true })
   mkdirSync(paths.index, { recursive: true })
   for (const [name, content] of Object.entries(files))

@@ -15,6 +15,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { parseMusicFile } from '@gladoffice/music-core'
+import { requireEditable } from '../../../tools/packs/snapshots.mjs'
 import type { LibraryPiece } from '../src/catalog'
 import { pieceFile } from '../src/catalog'
 import { LIBRARY_BUDGETS } from './budgets.mjs'
@@ -139,6 +140,7 @@ function reportShards(sizes: IndexSizes): void {
 }
 
 function main(): void {
+  requireEditable(join(PACKAGE, 'library'))
   const args = process.argv.slice(2)
   const at = args.indexOf('--source')
   const source = at >= 0 ? args[at + 1]! : DEFAULT_SOURCE

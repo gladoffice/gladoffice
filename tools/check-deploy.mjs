@@ -44,7 +44,7 @@ export function sourceRefusal(dir, head) {
   if (commit !== head)
     return `${dir} was built from ${commit ? `commit ${commit}` : 'an unknown commit'}, not from HEAD (${head}): build again with bun run build:site`
   if (clean !== true)
-    return `${dir} was built from a tree with uncommitted or untracked files: commit or remove them, then build again with bun run build:site`
+    return `${dir} was built from a tree with uncommitted or untracked files, or with other template or music data than packs.json pins (bun run assets:status): commit or remove them, then build again with bun run build:site`
   return null
 }
 
