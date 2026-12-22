@@ -63,6 +63,20 @@ it('an SVG or 3D file of a newer minor shows the newer-file strip', async () => 
   }
 })
 
+it('a deck shows its import strip once the editor reports what it found', async () => {
+  const tab = new Tab('t-deck', 'slides', 'Deck.pptx', undefined, false)
+  tab.mounted = true
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(EditorPanel, { target, props: { tab } })
+  flushSync()
+  expect(target.querySelector('[data-import-strip]')).toBeNull()
+  tab.importSummary = {
+    compat: [],
+    items: [{ code: 'text.bullet', severity: 'approx', slide: 0, count: 1 }],
+  }
+  await vi.waitFor(() => expect(target.querySelector('[data-import-strip]')).not.toBeNull())
+})
+
 it('a file of a newer major opened read-only shows the same strip', async () => {
   const tab = new Tab('t-major', 'svg', 'Future', undefined, false)
   tab.mounted = true

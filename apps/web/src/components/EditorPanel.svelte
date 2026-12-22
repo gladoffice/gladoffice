@@ -4,7 +4,6 @@
   import { t } from '../i18n/runtime.svelte'
   import { editorPageUrl } from '../editor-page-url'
   import { pageEditors } from '../page-editors'
-  import ImportStrip from './ImportStrip.svelte'
   import EditorChoiceStrip from './EditorChoiceStrip.svelte'
   import ErrorReport from './ErrorReport.svelte'
   import {
@@ -93,8 +92,11 @@
       {/if}
     </div>
   {/if}
-  {#if tab.kind === 'slides' || tab.kind === 'design'}
-    <ImportStrip {tab} />
+  {#if tab.importSummary && (tab.kind === 'slides' || tab.kind === 'design')}
+    <!-- in the chunk every session's first file loads (config/shared-helpers.ts, fileLock) -->
+    {#await import('./ImportStrip.svelte') then strip}
+      <strip.default {tab} />
+    {/await}
   {/if}
   <!-- a newer file opened read-only: a newer major (SVG, 3D), or a newer minor an editor
        reports with no strip of its own (SVG, 3D; Slides and Design say it in theirs) -->
