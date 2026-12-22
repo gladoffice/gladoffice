@@ -109,6 +109,16 @@ rules those cases hold:
   - `the corpus edits deleted text and preserves an orphan field separator’s empty paragraph`
   - `the corpus distinguishes an empty typing paragraph from added body content`
   - `the corpus counts drawings with content and compares symbol-font text by glyph`
+- A tracked format change (`w:pPrChange`, `w:rPrChange`, `w:tblPrChange`, `w:trPrChange`,
+  `w:sectPrChange`) holds an older copy of its own parent element. A writer takes the outer
+  element whole (`firstElement`, `rawPPrOf`) and edits it beside the older copy, never in it
+  (2026-12-22).
+  - `a text box paragraph keeps its tracked format change when its text is edited`
+  - `a picture paragraph takes a new alignment beside its tracked one`
+  - `a table written again keeps its tracked table and row changes`
+  - `page setup is written into the section, not into its tracked older copy`
+  - `a field whose result has a tracked format change is read whole`
+  - `page setup and a new section break keep a tracked section change whole` (CLI)
 - A save without edits rewrites no block. The editor hands back every block the way
   the parser read it: a run that is only a line or page break keeps its own (plain)
   formatting instead of joining the styled run before it, and a hyperlink whose

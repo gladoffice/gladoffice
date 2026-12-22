@@ -11,6 +11,7 @@ import {
   generateTableModelXml,
   COMMENT_MARKER_RE,
   commentKeys,
+  firstElement,
   inlineRunsXml,
   lostMarkers,
   mergePPrFormat,
@@ -1290,8 +1291,7 @@ export async function saveDocx(
   }
   for (const edit of options.sectionHf ?? []) {
     const block = parsed.blocks.find((b) => b.docxIndex === edit.lastBlockIndex)
-    const sectPr =
-      block?.originalXml?.match(/<w:sectPr[^>]*\/>|<w:sectPr[\s\S]*?<\/w:sectPr>/)?.[0] ?? ''
+    const sectPr = firstElement(block?.originalXml ?? '', 'w:sectPr')
     const refs = hfReferenceTags(sectPr, edit.kind)
     const variant = edit.variant ?? 'default'
     // non-schema w:type="odd" and untyped references count as default (mirrors parse)

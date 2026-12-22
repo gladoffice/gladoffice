@@ -8,6 +8,7 @@ import type {
   NoteProps,
   LineNumbering,
 } from './types'
+import { firstElement } from './generate'
 import { onOffTagIn } from './parse-xml-text'
 
 /** A section without w:pgSz: A4 portrait unless the parse was given a paper (docs-word-fidelity.md, 4), 1-inch margins */
@@ -130,9 +131,10 @@ function pageBorderPropsOf(xml: string): SectionSettings['pageBorderProps'] {
 
 /** Page setup from one w:sectPr XML slice. */
 export function sectionSettingsFromXml(
-  xml: string,
+  sectPrXml: string,
   opts: Pick<ParsedDoc, 'gutterAtTop' | 'paper'> = {},
 ): SectionSettings {
+  const xml = sectPrXml.replace(SECT_CHANGE_RE, '')
   const pgSz = /<w:pgSz[^>]*\/?>/.exec(xml)?.[0] ?? ''
   const pgMar = /<w:pgMar[^>]*\/?>/.exec(xml)?.[0] ?? ''
 
@@ -256,7 +258,8 @@ export function readSectionSettings(parsed: ParsedDoc): SectionSettings {
   return sectionSettingsFromXml(sectBlock?.originalXml ?? '', parsed)
 }
 
-const SECT_PR_RE = /<w:sectPr[^>]*\/>|<w:sectPr[\s\S]*?<\/w:sectPr>/
+/** the tracked older copy of a section, which holds a w:sectPr of its own */
+const SECT_CHANGE_RE = /<w:sectPrChange\b[\s\S]*?<\/w:sectPrChange>/
 
 /** On/off flag element (w:titlePg, w:evenAndOddHeaders, …) present and not switched
  *  off: matches self-closing and paired forms, w:val="0|false|off" counts as off. */
@@ -313,8 +316,9 @@ export function sectionFromSectPr(
   lastBlockIndex: number,
   opts: Pick<ParsedDoc, 'gutterAtTop' | 'paper'> = {},
 ): SectionInfo {
-  const pgNumTag = /<w:pgNumType[^>]*\/?>/.exec(sectPrXml)?.[0] ?? ''
-  const type = strAttr(/<w:type[^>]*\/?>/.exec(sectPrXml)?.[0] ?? '', 'w:val')
+  const live = sectPrXml.replace(SECT_CHANGE_RE, '')
+  const pgNumTag = /<w:pgNumType[^>]*\/?>/.exec(live)?.[0] ?? ''
+  const type = strAttr(/<w:type[^>]*\/?>/.exec(live)?.[0] ?? '', 'w:val')
   const startType =
     type === 'continuous' ||
     type === 'evenPage' ||
@@ -331,7 +335,7 @@ export function sectionFromSectPr(
     firstBlockIndex,
     lastBlockIndex,
     sectPrXml,
-    titlePg: xmlFlagOn(sectPrXml, 'w:titlePg'),
+    titlePg: xmlFlagOn(live, 'w:titlePg'),
     ...(pgNumStart !== undefined ? { pageNumberStart: parseInt(pgNumStart, 10) } : {}),
     ...(pgNumFmt !== undefined ? { pageNumberFmt: pgNumFmt } : {}),
     headerRefs: hfRefs(sectPrXml, 'header'),
@@ -350,20 +354,30 @@ function stripElement(xml: string, tag: string): string {
 }
 
 /**
+ * `edit` without the tracked older copy of the section (w:sectPrChange), which is put back
+ * last: a first match or first closing tag would otherwise land in that copy.
+ */
+function onLiveSectPr<A extends unknown[]>(edit: (xml: string, ...args: A) => string) {
+  return (sectPrXml: string, ...args: A): string => {
+    const change = SECT_CHANGE_RE.exec(sectPrXml)?.[0]
+    if (!change) return edit(sectPrXml, ...args)
+    return edit(sectPrXml.replace(change, ''), ...args).replace('</w:sectPr>', (c) => change + c)
+  }
+}
+
+/**
  * Rewrite the sectPr page numbering w:pgNumType (fmt = number format, start = starting
  * page number; undefined fields are omitted, and the tag is removed when both are unset).
  * Schema order: pgNumType comes after pgMar/pgBorders and before cols/docGrid.
  */
-export function applyPageNumType(
-  sectPrXml: string,
-  fmt: string | undefined,
-  start: number | undefined,
-): string {
-  const xml = stripElement(sectPrXml, 'w:pgNumType')
-  if (fmt === undefined && start === undefined) return xml
-  const tag = `<w:pgNumType${fmt !== undefined ? ` w:fmt="${fmt}"` : ''}${start !== undefined ? ` w:start="${start}"` : ''}/>`
-  return insertBefore(xml, tag, PG_NUM_TYPE_FOLLOWERS)
-}
+export const applyPageNumType = onLiveSectPr(
+  (sectPrXml: string, fmt: string | undefined, start: number | undefined): string => {
+    const xml = stripElement(sectPrXml, 'w:pgNumType')
+    if (fmt === undefined && start === undefined) return xml
+    const tag = `<w:pgNumType${fmt !== undefined ? ` w:fmt="${fmt}"` : ''}${start !== undefined ? ` w:start="${start}"` : ''}/>`
+    return insertBefore(xml, tag, PG_NUM_TYPE_FOLLOWERS)
+  },
+)
 
 /**
  * Insert tag as the first child of a sectPr. A self-closing <w:sectPr/> is
@@ -399,7 +413,7 @@ export function readSections(parsed: ParsedDoc): SectionInfo[] {
   for (const block of parsed.blocks) {
     const xml = block.originalXml ?? ''
     if (block.docxIndex == null || !xml.includes('<w:sectPr')) continue
-    const sectPrXml = SECT_PR_RE.exec(xml)?.[0]
+    const sectPrXml = firstElement(xml, 'w:sectPr')
     if (!sectPrXml) continue
     sections.push(sectionFromSectPr(sectPrXml, first, block.docxIndex, parsed))
     first = block.docxIndex + 1
@@ -412,7 +426,9 @@ export function readSections(parsed: ParsedDoc): SectionInfo[] {
 }
 
 /** Rewrite pgSz / pgMar inside a w:sectPr XML slice, preserving everything else. */
-export function applySectionSettings(sectPrXml: string, settings: SectionSettings): string {
+export const applySectionSettings = onLiveSectPr(sectionSettingsXml)
+
+function sectionSettingsXml(sectPrXml: string, settings: SectionSettings): string {
   const orient = settings.orientation === 'landscape' ? ' w:orient="landscape"' : ''
   const pgSz = `<w:pgSz w:w="${settings.pageWidth}" w:h="${settings.pageHeight}"${orient}/>`
   let xml = sectPrXml
@@ -552,7 +568,9 @@ export function applySectionSettings(sectPrXml: string, settings: SectionSetting
  * one). nextPage is the default and is written by removing the tag; w:type comes before
  * pgSz in CT_SectPr.
  */
-export function applySectionStartType(
+export const applySectionStartType = onLiveSectPr(sectionStartTypeXml)
+
+function sectionStartTypeXml(
   sectPrXml: string,
   type: 'nextPage' | 'continuous' | 'evenPage' | 'oddPage' | 'nextColumn',
 ): string {
@@ -565,10 +583,10 @@ export function applySectionStartType(
 }
 
 /** set or remove w:titlePg (different first page) at its CT_SectPr position */
-export function applyTitlePg(sectPrXml: string, on: boolean): string {
+export const applyTitlePg = onLiveSectPr((sectPrXml: string, on: boolean): string => {
   const xml = stripElement(sectPrXml, 'w:titlePg')
   return on ? insertBefore(xml, '<w:titlePg/>', TITLE_PG_FOLLOWERS) : xml
-}
+})
 
 /** Read the page color (w:background) from document.xml; null when unset. */
 export function readPageColor(parsed: ParsedDoc): string | null {

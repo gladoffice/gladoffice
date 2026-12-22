@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Fields whose visible result Word computes itself (docs/spec/docs-word-fidelity.md, 2):
 // SET shows nothing, SYMBOL shows one character. Display only: the source XML is untouched.
+import { firstElement } from './generate'
 import { decodeEntities } from './parse-xml-text'
 import { decodeSymbolChar, isSymbolFont } from './symbol-fonts'
 import { escapeXmlAttr, escapeXmlText } from './xml-utils'
@@ -75,7 +76,7 @@ export function inlineComputedFieldResults(xml: string): string {
         '',
       ),
     )
-    const rPr = /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(span)?.[0] ?? ''
+    const rPr = firstElement(span, 'w:rPr')
     const result = computedResult(instr, rPr)
     if (result !== null) {
       out += xml.slice(cursor, spanStart) + result
@@ -85,7 +86,7 @@ export function inlineComputedFieldResults(xml: string): string {
   }
   out += xml.slice(cursor)
   return out.replace(FLD_SIMPLE_RE, (whole, instr: string) => {
-    const rPr = /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(whole)?.[0] ?? ''
+    const rPr = firstElement(whole, 'w:rPr')
     return computedResult(decodeEntities(instr), rPr) ?? whole
   })
 }
