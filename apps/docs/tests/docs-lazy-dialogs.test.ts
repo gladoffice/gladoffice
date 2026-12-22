@@ -264,6 +264,34 @@ it('a right-click on the caret, where Safari selected the word, opens the menu o
   expect(editor.state.selection.eq(controller.ctxMenu!.state!.selection)).toBe(true)
 }, 60_000)
 
+it('a right-click past the end of a line, where Safari selected the paragraph break, opens the menu on that paragraph', async () => {
+  const { target, controller } = await openDocs()
+  const editor = controller.editor
+  editor.commands.insertContent('hello')
+  editor.commands.splitBlock()
+  editor.commands.insertContent('world')
+  editor.commands.setTextSelection(3)
+  editor.view.focus()
+  // past the text the "word" Safari on macOS selects is the break to the next paragraph
+  const [first, second] = editor.view.dom.querySelectorAll('p')
+  editor.view.dom.ownerDocument
+    .getSelection()!
+    .setBaseAndExtent(first.firstChild!, 5, second.firstChild!, 0)
+  vi.spyOn(editor.view, 'posAtCoords').mockReturnValue({ pos: 6, inside: -1 })
+  Object.defineProperty(document, 'elementsFromPoint', { configurable: true, value: () => [] })
+  controller.onDocContextMenu({
+    target: target.querySelector('.doc-page')!,
+    button: 2,
+    clientX: 30,
+    clientY: 30,
+    shiftKey: false,
+    preventDefault() {},
+  } as unknown as Parameters<DocumentController['onDocContextMenu']>[0])
+  flushSync()
+  const { from, to } = controller.ctxMenu!.state!.selection
+  expect([from, to]).toEqual([6, 6])
+}, 60_000)
+
 it('a pending menu is dropped when the editor frame loses focus to the shell', async () => {
   let arrive!: () => void
   const fetched = new Promise<void>((resolve) => (arrive = resolve))

@@ -208,8 +208,12 @@ export function createDocumentEvents(
           const hit = editor.view.posAtCoords({ left: x, top: y })
           if (hit) {
             pos = hit.pos
-            const { from, to } = editor.state.selection
-            if (hit.pos < from || hit.pos > to) {
+            const { selection } = editor.state
+            const { from, to } = selection
+            // past the end of a line the "word" Safari on macOS selects is the paragraph break
+            const onlyBreak =
+              hit.pos === from && to - from === 2 && !selection.$from.sameParent(selection.$to)
+            if (hit.pos < from || hit.pos > to || onlyBreak) {
               editor.commands.setTextSelection(hit.pos)
             }
           }
