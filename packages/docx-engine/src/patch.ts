@@ -591,7 +591,7 @@ function replaceAbstractNumLevel(
   )
   let body = abs[0]
   const existing = lvlRe.exec(body)?.[0]
-  if (existing) body = body.replace(existing, mergeLevelXml(existing, level, ilvl))
+  if (existing) body = body.replace(existing, () => mergeLevelXml(existing, level, ilvl))
   else {
     const lvlXml = customLevelXml(level, ilvl)
     const later = new RegExp(`<w:lvl [^>]*w:ilvl="(\\d)"`, 'g')
@@ -604,7 +604,7 @@ function replaceAbstractNumLevel(
     }
     body = body.slice(0, insertAt) + lvlXml + body.slice(insertAt)
   }
-  return xml.replace(abs[0], body)
+  return xml.replace(abs[0], () => body)
 }
 
 const IMAGE_EXT: Record<NewImage['mime'] | 'image/svg+xml', string> = {
@@ -1428,7 +1428,7 @@ export async function saveDocx(
     if (absXmls.length > 0) {
       xml = /<w:num[\s>]/.test(xml)
         ? xml.replace(/<w:num[\s>]/, (m) => absXmls.join('') + m)
-        : xml.replace('</w:numbering>', `${absXmls.join('')}</w:numbering>`)
+        : xml.replace('</w:numbering>', () => `${absXmls.join('')}</w:numbering>`)
     }
     xml = xml.replace('</w:numbering>', `${numXmls.join('')}</w:numbering>`)
     numberingXmlOut = xml
@@ -1975,7 +1975,7 @@ export async function saveDocx(
           `<Relationship Id="${escapeXmlAttr(r.rId)}" Type="${r.type}" Target="${escapeXmlAttr(r.target)}"${r.external ? ' TargetMode="External"' : ''}/>`,
       )
       .join('')
-    relsXml = relsXml.replace('</Relationships>', `${inserts}</Relationships>`)
+    relsXml = relsXml.replace('</Relationships>', () => `${inserts}</Relationships>`)
     relsChanged = true
   }
 

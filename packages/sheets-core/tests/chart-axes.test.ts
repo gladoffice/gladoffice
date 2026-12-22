@@ -41,6 +41,10 @@ describe('chart axes writers', () => {
     expect(secondary).toMatch(/<c:catAx><c:axId val="900000101"\/>[\s\S]*?<c:delete val="1"\/>/)
     const back = chartAxesPatch(secondary, { seriesAxis: { '1': 'primary' } })
     expect(back).toBe(CHART)
+    // a series name String.replace would expand
+    const named = CHART.replace('>S1<', () => ">Cost $'000 $$<")
+    const moved = chartAxesPatch(named, { seriesAxis: { '1': 'secondary' } })
+    expect(chartAxesPatch(moved, { seriesAxis: { '1': 'primary' } })).toBe(named)
     expect(() =>
       chartAxesPatch(back, { seriesAxis: { '0': 'secondary', '1': 'secondary' } }),
     ).toThrow(/primary axis/)

@@ -610,8 +610,11 @@ function rewriteFontTable(
       })
       .join('')
     out = /<\/w:fonts>\s*$/.test(out)
-      ? out.replace(/<\/w:fonts>\s*$/, `${added}</w:fonts>`)
-      : out.replace(/<w:fonts\b([^>]*?)\/>/, `<w:fonts$1>${added}</w:fonts>`)
+      ? out.replace(/<\/w:fonts>\s*$/, () => `${added}</w:fonts>`)
+      : out.replace(
+          /<w:fonts\b([^>]*?)\/>/,
+          (_m, attrs: string) => `<w:fonts${attrs}>${added}</w:fonts>`,
+        )
   }
   return out
 }

@@ -386,7 +386,7 @@ export function upsertStyleXml(xml: string, up: StyleUpsert): string {
   const styleXml = mergeStyleXml(match?.[0] ?? null, up)
   return match
     ? xml.replace(existing, () => styleXml)
-    : xml.replace('</w:styles>', `${styleXml}</w:styles>`)
+    : xml.replace('</w:styles>', () => `${styleXml}</w:styles>`)
 }
 
 /** Patch only the requested default font slots, preserving all other defaults. */

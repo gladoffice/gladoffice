@@ -1339,7 +1339,7 @@ export function pruneTimingForSpids(slide: Slide, spids: ReadonlySet<number>): b
   }
   slide.bodySuffix =
     /<p:spTgt\b/.test(xml) || /<p:bldDgm\b/.test(xml)
-      ? slide.bodySuffix.replace(timing, xml)
+      ? slide.bodySuffix.replace(timing, () => xml)
       : slide.bodySuffix.replace(timing, '')
   slide.structureDirty = true
   return true

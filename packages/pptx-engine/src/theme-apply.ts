@@ -57,20 +57,13 @@ export function patchThemeXml(xml: string, spec: ThemeSpec): string {
       `<a:${key}><a:srgbClr val="${hex6(color)}"/></a:${key}>`,
     )
   }
-  out = out.replace(/(<a:clrScheme name=")[^"]*(")/, `$1${escapeXmlAttr(spec.name)}$2`)
+  const put = (pattern: RegExp, value: string) => {
+    out = out.replace(pattern, (_m, before: string) => `${before}${escapeXmlAttr(value)}"`)
+  }
+  put(/(<a:clrScheme name=")[^"]*"/, spec.name)
   // Fonts: replace only the major/minor Latin typeface; East Asian / cs kept
-  if (spec.majorFont) {
-    out = out.replace(
-      /(<a:majorFont>[\s\S]*?<a:latin[^>]*typeface=")[^"]*(")/,
-      `$1${escapeXmlAttr(spec.majorFont)}$2`,
-    )
-  }
-  if (spec.minorFont) {
-    out = out.replace(
-      /(<a:minorFont>[\s\S]*?<a:latin[^>]*typeface=")[^"]*(")/,
-      `$1${escapeXmlAttr(spec.minorFont)}$2`,
-    )
-  }
+  if (spec.majorFont) put(/(<a:majorFont>[\s\S]*?<a:latin[^>]*typeface=")[^"]*"/, spec.majorFont)
+  if (spec.minorFont) put(/(<a:minorFont>[\s\S]*?<a:latin[^>]*typeface=")[^"]*"/, spec.minorFont)
   return out
 }
 

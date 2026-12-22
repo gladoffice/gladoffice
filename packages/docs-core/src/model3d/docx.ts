@@ -455,7 +455,7 @@ export function saveModel3dDocx(bytes: Uint8Array, json: JsonNode): Uint8Array {
     )
     const choice = d.replace(
       /<a:graphicData\b[^>]*>[\s\S]*<\/a:graphicData>/,
-      `<a:graphicData uri="${AM3D_NS}">${model3dXml(block, glbRId, rId!)}</a:graphicData>`,
+      () => `<a:graphicData uri="${AM3D_NS}">${model3dXml(block, glbRId, rId!)}</a:graphicData>`,
     )
     out +=
       xml.slice(at, drawing.start) +

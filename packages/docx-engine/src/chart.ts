@@ -1188,7 +1188,7 @@ export async function patchChartWorkbookXlsxBase64(
     if (!/<sheetData\/>|<sheetData[\s>]/.test(sheetXml)) return null
     let updatedSheet = sheetXml.replace(
       /<sheetData\/>|<sheetData[^>]*>[\s\S]*?<\/sheetData>/,
-      newSheetData,
+      () => newSheetData,
     )
     const lastRef = `${series.length > 0 ? colLetter(series.length - 1) : 'A'}${categories.length + 1}`
     updatedSheet = updatedSheet.replace(/<dimension[^>]*\/>/, `<dimension ref="A1:${lastRef}"/>`)
