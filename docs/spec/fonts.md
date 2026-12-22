@@ -615,6 +615,11 @@ script fallbacks).
     once (`FontCache`) and keeps each cell's layout. So whenever a font the grid has
     already measured finishes loading (`document.fonts` `loadingdone`), Sheets drops
     Univer's measurements in that font, resets every sheet's cell layout and redraws.
+    The Chinese, Japanese and Korean face and the Arabic one end every cell's chain, so
+    either arriving drops all measurements.
+  - A read range waits at most 3 seconds for its fonts, so a slow font (the 2.5 MB Chinese,
+    Japanese and Korean face on a slow line) does not hold the opening: the cells show in
+    a fallback face and redraw when it arrives.
   - xlsx stores the name (unchanged).
   - The print frame carries `@font-face` rules for the GladOffice fonts the printed range
     uses, and the grid's aliases for Calibri, Calibri Light (2026-11-29) and Aptos (the
@@ -702,6 +707,12 @@ Acceptance:
 - `the marker font field lists the document's fonts and the Office families with their faces`
 - `the ribbon font box applies an Office font that is not installed`
 - `Sheets redraws cells in a GladOffice font once it has loaded`
+- `a Chinese, Japanese, Korean or Arabic face that arrives late redraws cells in any font`
+  (unit, `apps/sheets/tests/font-load-redraw.test.ts`)
+- `a font that never arrives holds a read range for 3 seconds at most`
+  (unit, `apps/sheets/tests/read-fonts-limit.test.ts`)
+- `a Chinese workbook opens before its slow font, and redraws in it once it arrives`
+  (E2E, `e2e/web/sheets-fonts.spec.ts`)
 - `a cell pasted in a GladOffice font draws in that font`
 - `a workbook naming a GladOffice font prints in that font`
 - `the print frame lays Calibri, Calibri Light and Aptos out in Carlito when they are not installed`

@@ -64,6 +64,20 @@ describe('font load redraw', () => {
     dispose()
   })
 
+  it('a Chinese, Japanese, Korean or Arabic face that arrives late redraws cells in any font', async () => {
+    for (const family of ['"Noto Sans CJK GO"', 'Noto Sans Arabic']) {
+      const fonts = fontSet()
+      const cache = measures('normal normal 11pt Calibri, Noto Sans ')
+      const redraw = vi.fn()
+      const dispose = installFontLoadRedraw(redraw, fonts.set, () => cache)
+      fonts.loaded(family)
+      await new Promise((resolve) => setTimeout(resolve, 40))
+      expect(cache.size).toBe(0)
+      expect(redraw).toHaveBeenCalledTimes(1)
+      dispose()
+    }
+  })
+
   it('a font the grid never measured (a picker preview) redraws nothing', async () => {
     const fonts = fontSet()
     const cache = measures('normal normal 11pt Calibri, Noto Sans ')
