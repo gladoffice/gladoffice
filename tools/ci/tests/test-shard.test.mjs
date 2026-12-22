@@ -1,21 +1,86 @@
 // SPDX-License-Identifier: Apache-2.0
 // The push tier's unit-test shards (tools/ci/test-shard.mjs; docs/testing/ci.md, Push tier).
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { WEIGHTS, rerunFailedFiles, runCommand, shard, testCommands } from '../test-shard.mjs'
+import {
+  rerunFailedFiles,
+  runCommand,
+  shard,
+  testCommands,
+  weightOf,
+  WEIGHTS,
+} from '../test-shard.mjs'
 
 const pkg = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'))
-const commands = testCommands(pkg.scripts['test:all'])
+const commands = testCommands(pkg.scripts['test:all'], pkg.scripts)
 const ci = readFileSync(new URL('../../../.github/workflows/ci.yml', import.meta.url), 'utf8')
+
+test("a root script that is a chain runs as its parts, so a flaky part's retry never stands for the rest", () => {
+  const scripts = {
+    unit: 'node tools/zh-tw.mjs && bun run --filter a test && bun run inner',
+    inner: 'bun run --filter b test && node --test x.test.mjs',
+    single: 'vitest run',
+  }
+  assert.deepEqual(testCommands('bun run unit && bun run single', scripts), [
+    'bun run --filter a test',
+    'bun run --filter b test',
+    'node --test x.test.mjs',
+    'bun run single',
+  ])
+  assert.ok(!commands.includes('bun run test:web:unit'))
+  assert.ok(commands.includes('bun run --filter @gladoffice/web test'))
+  assert.ok(commands.some((command) => command.startsWith('node --test ')))
+})
+
+// a passed retry of vitest's failed files passes the whole command: a step after vitest would
+// then never have run (2026-12-20: 973 tests in two green runs)
+test('in every command of test:all vitest is the last step', () => {
+  const root = fileURLToPath(new URL('../../../', import.meta.url))
+  const workspaces = new Map()
+  for (const parent of ['apps', 'packages'])
+    for (const name of readdirSync(join(root, parent))) {
+      const file = join(root, parent, name, 'package.json')
+      if (!existsSync(file)) continue
+      const { name: id, scripts = {} } = JSON.parse(readFileSync(file, 'utf8'))
+      workspaces.set(id, scripts)
+    }
+  /** a script's steps in order, the scripts it runs (with their pre and post scripts) opened */
+  const steps = (script, scripts) =>
+    script
+      .split(/[;&|\n]+/)
+      .map((step) => step.trim())
+      .filter(Boolean)
+      .flatMap((step) => {
+        if (!/^(bun|npm) run /.test(step)) return [step]
+        const [, workspace, name] = step.match(/^bun run (?:--filter (\S+) )?([\w:-]+)$/) ?? []
+        const own = workspace ? workspaces.get(workspace) : scripts
+        assert.ok(own?.[name], `a step this test cannot open: ${step}`)
+        return [`pre${name}`, name, `post${name}`]
+          .filter((key) => own[key])
+          .flatMap((key) => steps(own[key], own))
+      })
+  for (const command of commands) {
+    const all = steps(command, pkg.scripts)
+    const at = all.findIndex((step) => /\bvitest\b/.test(step))
+    if (at >= 0) assert.equal(at, all.length - 1, `${command}: ${all.join(' && ')}`)
+  }
+})
 
 test('the shards run every command of test:all once, and nothing else', () => {
   assert.ok(commands.length > 40)
   assert.ok(!commands.includes('node tools/zh-tw.mjs'))
-  assert.ok(commands.includes('bun run test:web:unit'))
   for (const total of [1, 2, 4, 7]) {
     const all = []
     for (let index = 1; index <= total; index++) {
@@ -29,9 +94,9 @@ test('the shards run every command of test:all once, and nothing else', () => {
 
 test('the shards are balanced by the measured weights and the same on every run', () => {
   const total = 4
-  const load = (part) => part.reduce((sum, c) => sum + (WEIGHTS[c] ?? 5), 0)
+  const load = (part) => part.reduce((sum, c) => sum + weightOf(c), 0)
   const loads = [1, 2, 3, 4].map((i) => load(shard(commands, i, total)))
-  const heaviest = Math.max(...commands.map((c) => WEIGHTS[c] ?? 5))
+  const heaviest = Math.max(...commands.map(weightOf))
   // no shard carries more than the heaviest command plus the even share
   const even = loads.reduce((a, b) => a + b, 0) / total
   for (const value of loads) assert.ok(value <= Math.max(heaviest, even) + heaviest / 2, loads)
@@ -43,7 +108,8 @@ test('the shards are balanced by the measured weights and the same on every run'
 })
 
 test('every weighed command is still in test:all', () => {
-  for (const command of Object.keys(WEIGHTS)) assert.ok(commands.includes(command), command)
+  const weighed = new Set(commands.map((c) => (c.startsWith('node --test ') ? 'node --test' : c)))
+  for (const command of Object.keys(WEIGHTS)) assert.ok(weighed.has(command), command)
 })
 
 test('a shard index out of range is refused', () => {

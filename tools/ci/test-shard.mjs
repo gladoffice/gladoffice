@@ -23,15 +23,18 @@ const ZH_TW = 'node tools/zh-tw.mjs'
 
 /**
  * Seconds a command took on a 20-thread machine (vitest's Duration, 2026-11-14 and
- * 2026-11-17); a command not listed counts 5. Only the balance depends on them.
+ * 2026-11-17); a command not listed counts 5. Only the balance depends on them. The parts of
+ * test:web:unit (web, `node --test`, ai-web, xlsx-wasm, trace-wasm) share the 170 it took as
+ * their times on GitHub's runner do (run 50917840093).
  */
 export const WEIGHTS = {
   'bun run --filter @gladoffice/templates test': 412,
   'bun run --filter @gladoffice/html2docx test': 196,
   'bun run --filter @gladoffice/docs test': 194,
-  'bun run test:web:unit': 170,
   'bun run --filter @gladoffice/sheets test': 103,
   'bun run --filter gladoffice test': 81,
+  'bun run --filter @gladoffice/web test': 71,
+  'node --test': 68,
   'bun run --filter @gladoffice/docx-engine test': 66,
   'bun run --filter @gladoffice/pptx-engine test': 58,
   'bun run --filter @gladoffice/stylepick test': 58,
@@ -46,29 +49,45 @@ export const WEIGHTS = {
   'bun run --filter @gladoffice/music test': 16,
   'bun run --filter @gladoffice/svg test': 16,
   'bun run --filter @gladoffice/music-core test': 15,
+  'bun run --filter @gladoffice/ai-web test': 11,
   'bun run --filter @gladoffice/image-editor test': 11,
   'bun run --filter @gladoffice/file-parse test': 11,
+  'bun run --filter @gladoffice/xlsx-wasm test': 10,
+  'bun run --filter @gladoffice/trace-wasm test': 9,
 }
 
-/** test:all's commands, without the zh-TW generation the setup runs once */
-export function testCommands(script) {
+/** the tools' tests are one long command, weighed by its start */
+export const weightOf = (command) =>
+  WEIGHTS[command.startsWith('node --test ') ? 'node --test' : command] ?? 5
+
+/**
+ * test:all's commands, without the zh-TW generation the setup runs once. A root script that is
+ * itself a chain gives its parts: a chain stops at its first failure, and a passed retry of
+ * that one (rerunFailedFiles) would pass the parts that never ran.
+ */
+export function testCommands(script, scripts) {
   return script
     .split('&&')
     .map((command) => command.trim())
     .filter((command) => command && command !== ZH_TW)
+    .flatMap((command) => {
+      const own = scripts[command.match(/^bun run (\S+)$/)?.[1]]
+      return own?.includes('&&') ? testCommands(own, scripts) : [command]
+    })
 }
 
 /** The commands of shard `index` (1-based) of `total`, in test:all's order. */
 export function shard(commands, index, total) {
   if (!(Number.isInteger(index) && Number.isInteger(total) && index >= 1 && index <= total))
     throw new Error(`No shard ${index}/${total}`)
-  const weight = (command) => WEIGHTS[command] ?? 5
-  const order = [...new Set(commands)].sort((a, b) => weight(b) - weight(a) || a.localeCompare(b))
+  const order = [...new Set(commands)].sort(
+    (a, b) => weightOf(b) - weightOf(a) || a.localeCompare(b),
+  )
   const loads = Array(total).fill(0)
   const mine = new Set()
   for (const command of order) {
     const lightest = loads.indexOf(Math.min(...loads))
-    loads[lightest] += weight(command)
+    loads[lightest] += weightOf(command)
     if (lightest === index - 1) mine.add(command)
   }
   return commands.filter((command) => mine.has(command))
@@ -81,7 +100,7 @@ async function main(argv) {
     return 2
   }
   const pkg = JSON.parse(readFileSync(new URL('package.json', `file://${root}`), 'utf8'))
-  const mine = shard(testCommands(pkg.scripts['test:all']), index, total)
+  const mine = shard(testCommands(pkg.scripts['test:all'], pkg.scripts), index, total)
   if (argv.includes('--list')) {
     for (const command of mine) console.log(command)
     return 0
