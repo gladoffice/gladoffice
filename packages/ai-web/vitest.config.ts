@@ -6,5 +6,10 @@ export default defineConfig({
   plugins: [svelte()],
   // Svelte's browser runtime: component tests mount, the server build cannot
   resolve: { conditions: ['browser'] },
-  test: { include: ['tests/**/*.test.ts'], environment: 'node' },
+  test: {
+    include: ['tests/**/*.test.ts'],
+    environment: 'node',
+    // the first PDF or office read in a test loads the whole engine, over 5 s on Windows in CI
+    testTimeout: 60_000,
+  },
 })

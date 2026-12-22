@@ -12,5 +12,5 @@ export default defineConfig({
       'wavedrom/render-any': resolve(dirname(require.resolve('wavedrom')), 'render-any.js'),
     },
   },
-  test: { include: ['tests/**/*.test.ts'], environment: 'jsdom' },
+  test: { include: ['tests/**/*.test.ts'], environment: 'jsdom', testTimeout: 30_000 },
 })

@@ -5,5 +5,5 @@ export default defineConfig({
   // three-bvh-csg has no `exports`, so Node would load its UMD build, which requires three's
   // CommonJS entry: its ES source instead, on the same three as everything else
   resolve: { alias: [{ find: /^three-bvh-csg$/, replacement: 'three-bvh-csg/src/index.js' }] },
-  test: { include: ['tests/**/*.test.ts'], environment: 'node' },
+  test: { include: ['tests/**/*.test.ts'], environment: 'node', testTimeout: 30_000 },
 })

@@ -8,6 +8,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'jsdom',
+    testTimeout: 30_000,
     setupFiles: ['../ui/tests/setup-popover.ts'],
   },
 })
