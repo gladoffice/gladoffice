@@ -138,11 +138,16 @@ export async function build(target, folder, { fetchBytes = download, work } = {}
   mkdirSync(prefix, { recursive: true })
   const options = cmakeOptions(target, prefix)
   const jobs = String(Math.max(2, (await import('node:os')).availableParallelism() - 1))
-  for (const [name, source] of [
-    ['leptonica', LEPTONICA],
-    ['tesseract', TESSERACT],
-  ]) {
-    const bytes = await fetchBytes(source.url)
+  // both before the first build: it blocks this process for minutes, so a kept connection the
+  // server closes meanwhile would fail the next download
+  const sources = await Promise.all(
+    Object.entries({ leptonica: LEPTONICA, tesseract: TESSERACT }).map(async ([name, source]) => ({
+      name,
+      source,
+      bytes: await fetchBytes(source.url),
+    })),
+  )
+  for (const { name, source, bytes } of sources) {
     checkHash(bytes, source.sha256, source.url.split('/').pop())
     writeFileSync(join(dir, `${name}.tar.gz`), bytes)
     run('tar', ['-xzf', `${name}.tar.gz`], dir)
