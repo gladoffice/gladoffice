@@ -91,6 +91,11 @@ describe('picture edits', () => {
     expect(entries.has('xl/media/image2.svg')).toBe(false)
   })
 
+  it('replaces a picture whose SVG version names no relationship', async () => {
+    const entries = await replaced(picture(svgExt('rId9')))
+    expect(entries.get(DRAWING)).not.toContain('svgBlip')
+  })
+
   it('keeps the other extensions, and an SVG another picture still shows', async () => {
     const dpi = '<a:ext uri="{28A0092B-C50C-407E-A947-70E740481C1C}"><a14:useLocalDpi/></a:ext>'
     const entries = await replaced(picture(dpi + svgExt('rId2')) + picture(svgExt('rId2')))

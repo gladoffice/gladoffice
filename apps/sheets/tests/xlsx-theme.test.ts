@@ -66,6 +66,12 @@ describe('applyThemeState', () => {
     expect(xml).toContain('<a:accent1><a:srgbClr val="4472C4"/></a:accent1>')
   })
 
+  it('keeps replacement patterns in font names as text', () => {
+    const name = 'Cost $& $$'
+    const fonts = applyThemeState(THEME, { fonts: { name, major: name, minor: name } })
+    expect(fonts.split('"Cost $&amp; $$"')).toHaveLength(4)
+  })
+
   it('rejects malformed palettes and themes without the target scheme', () => {
     expect(() =>
       applyThemeState(THEME, { colors: { name: 'X', values: PALETTE.slice(0, 11) } }),

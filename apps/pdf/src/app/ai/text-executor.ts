@@ -139,7 +139,7 @@ async function replaceText(
           'unsupported',
           'The text target is missing, ambiguous or spans multiple runs',
         );
-      const nextText = run.text.replace(find, replacement);
+      const nextText = run.text.replace(find, () => replacement);
       if (nextText === run.text) continue;
       session.store.dispatch(
         new EditTextCommand({ pageIndex: operation.index, runId: run.id, nextText }),

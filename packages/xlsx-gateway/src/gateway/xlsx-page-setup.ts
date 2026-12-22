@@ -140,16 +140,16 @@ function setFitToPage(xml: string, enabled: boolean): string {
       : enabled
         ? pageSetUpPr[0].replace(/<pageSetUpPr\b/, '<pageSetUpPr fitToPage="1"')
         : pageSetUpPr[0]
-    return xml.replace(pageSetUpPr[0], updated)
+    return xml.replace(pageSetUpPr[0], () => updated)
   }
   if (!enabled) return xml
   const sheetPr = /<sheetPr\b[^>]*?(\/?)>/.exec(xml)
   if (sheetPr) {
     if (sheetPr[1] === '/') {
       const expanded = `${sheetPr[0].slice(0, -2)}><pageSetUpPr fitToPage="1"/></sheetPr>`
-      return xml.replace(sheetPr[0], expanded)
+      return xml.replace(sheetPr[0], () => expanded)
     }
-    const at = sheetPr.index + sheetPr[0].length
+    const at = xml.indexOf('</sheetPr>', sheetPr.index)
     return `${xml.slice(0, at)}<pageSetUpPr fitToPage="1"/>${xml.slice(at)}`
   }
   const worksheetOpen = /<worksheet\b[^>]*>/.exec(xml)
@@ -168,7 +168,7 @@ function setTabColor(xml: string, color: string | null): string {
   const sheetPr = /<sheetPr\b[^>]*?(\/?)>/.exec(xml)
   if (sheetPr) {
     if (sheetPr[1] === '/')
-      return xml.replace(sheetPr[0], `${sheetPr[0].slice(0, -2)}>${element}</sheetPr>`)
+      return xml.replace(sheetPr[0], (open) => `${open.slice(0, -2)}>${element}</sheetPr>`)
     const at = sheetPr.index + sheetPr[0].length
     return `${xml.slice(0, at)}${element}${xml.slice(at)}`
   }
