@@ -37,20 +37,13 @@ tools/ooxml-validate/schemas/
 packages/cli/api/
 
 # Design templates and their data: generated or authored JSON, kept as the tools write it.
-packages/templates/templates/
-packages/templates/lexicon/
 packages/templates/styles/
 packages/templates/looks/
-packages/templates/assets/
 # Pins of the files kept out of git, one per line as tools/packs writes them.
 /packs.json
 # written by tools/svg-assets/import.mjs (docs/spec/svg-asset-library.md, 14)
 apps/svg/library-provenance.json
 packages/templates/src/index.json
-packages/templates/src/catalog/
-packages/templates/src/search/
-packages/templates/src/layout/
-packages/templates/src/library/
 packages/templates/src/shelf.json
 packages/templates/src/featured.json
 # the motion previews' manifest, one-space JSON as tools/motion-previews.mjs writes it
@@ -59,12 +52,10 @@ packages/templates/src/motion-previews.json
 # Instrument models, one line each as packages/music-core/tools/analyze writes them.
 packages/music-core/models/
 
-# The music library's pieces and index, as the import tool writes them.
-packages/music-library/library/
+# The music library's translations, as the import tool writes them.
 packages/music-library/translations/
 # The model library's catalogue, one model per line as tools/model-library writes it.
 packages/model-library/catalogue.json
-packages/templates/translations/
 # Style catalogue data, prompt fragments, stimulus records and profile snapshots: authored or
 # generated, kept as the stylepick tools write them (fragments are prompt text).
 packages/stylepick/data/

@@ -65,10 +65,6 @@ __pycache__/
 # file (or delete) instead of committing them under this name.
 _scratch-*
 
-# The template-site build generates search indexes in its output; never commit source copies.
-/packages/templates/src/search/*.idx
-/packages/templates/src/search/*.cjk
-
 # Template tooling caches (renders, downloaded fonts)
 packages/templates/.cache/
 packages/templates/.render/
@@ -100,6 +96,19 @@ packages/templates/.render/
 /packages/music-library/library/scores/
 # the desktop app's spelling dictionaries, packed the same way (desktop-electron.md, Spelling in the documents editor)
 /packages/fonts/dict/
+# the PDF editor's fonts and OCR data, packed the same way
+/apps/pdf/assets/
+# the template data and the music library, one pack each; the templates' sources are in the git of
+# gladoffice/assets (tools/packs/README.md)
+/packages/templates/templates/
+/packages/templates/translations/
+/packages/templates/lexicon/
+/packages/templates/assets/*.json
+/packages/templates/src/search/
+/packages/templates/src/catalog/
+/packages/templates/src/library/
+/packages/music-library/library/*
+!/packages/music-library/library/LICENSE-CONTENT
 
 # Traditional Chinese dictionaries, generated from the zh ones by tools/zh-tw.mjs
 # (docs/spec/i18n.md → Traditional Chinese)

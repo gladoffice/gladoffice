@@ -6,7 +6,7 @@
 // other checks: files added or changed since --base (or FORMAT_BASE_REF), plus local
 // changes; without a base, local changes only.
 import { spawnSync } from 'node:child_process'
-import { FOLDERS, readLock } from './packs/packs-lib.mjs'
+import { readLock } from './packs/packs-lib.mjs'
 import { snapshotOf } from './packs/snapshots.mjs'
 
 /** Folders whose files live in release packs, or are not published at all */
@@ -21,12 +21,13 @@ const OUTSIDE_GIT = {
   'packages/music-library/library/scores/':
     'the classical MusicXML scores live in release packs (`bun run assets:pack`)',
   'packages/geo/files/': "the maps' data lives in release packs (`bun run assets:pack`)",
+  'apps/pdf/assets/':
+    "the PDF editor's fonts and OCR data live in release packs (`bun run assets:pack`)",
 }
 const FONT = /\.(woff2?|ttf|otf|ttc|eot)(\.gz|\.br)?$/i
 /** The editor-bundled fonts and test fonts that stay in git (owner decision, 2026-10-29) */
 const FONT_FOLDERS = [
   'apps/docs/src/renderer/fonts/',
-  'apps/pdf/assets/fonts/',
   'apps/pdf/tests/fixtures/fonts/',
   'packages/ui/src/fonts/',
 ]
@@ -85,9 +86,6 @@ add(git(['diff', '--name-only', '--diff-filter=ACMRT', '-z', 'HEAD']).stdout)
 add(git(['ls-files', '--others', '--exclude-standard', '-z']).stdout)
 
 const lock = readLock(process.cwd())
-if (Object.keys(lock.files ?? {}).some((file) => file.startsWith(FOLDERS.pdf)))
-  OUTSIDE_GIT[FOLDERS.pdf] =
-    "the PDF editor's fonts and OCR data live in release packs (`bun run assets:pack`)"
 
 const problems = []
 for (const file of [...files].sort()) {
