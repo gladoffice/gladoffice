@@ -82,8 +82,8 @@ the Linux packages take them.
 6. **Web build and deploy**: `release-web.yml` (started by the tag) builds every deployed
    folder on GitHub's runners, attests the build and, once you approve it, deploys that same
    build to Cloudflare, then attaches the file manifest and the third-party notices to the
-   release and, after a second approval (the Environment `npm`), publishes the CLI's six
-   platform packages and then the `gladoffice` npm package that the same run packed
+   release and, after a second approval (the Environment `npm`), publishes the CLI's
+   platform packages (macOS's only if they are ready then) and then the `gladoffice` npm package that the same run packed
    ([The web build's manifest and provenance](#the-web-builds-manifest-and-provenance) and
    [The npm package](#the-npm-package), below). Watch the run in Actions. When `build` and `provenance` are green, `deploy` waits
    for you: open it, check that the tag and commit are the release you meant, and press
@@ -469,19 +469,34 @@ Decision 2026-12-21: from `1.0.0-alpha.0.dev.2` on, the `gladoffice` npm package
   `@gladoffice/cli-darwin-x64`, `@gladoffice/cli-darwin-arm64`, `@gladoffice/cli-win32-x64`
   and `@gladoffice/cli-win32-arm64` (the list: `packages/cli/native/platforms.json`). None is
   a workspace or committed.
-- `cli-native` (the reusable `cli-native.yml`, beside `build`) builds each addon on its
-  platform's runner, loads it, runs the CLI's native tests against it, writes its notices and
-  packs its package with `packages/cli/scripts/native-packages.mjs platform`, kept as the
+- `cli-native` (Linux and Windows) and `cli-native-macos` (the reusable `cli-native.yml` twice,
+  beside `build`) build each addon on its
+  platform's runner, load it, run the CLI's native tests against it, write its notices and
+  pack its package with `packages/cli/scripts/native-packages.mjs platform`, kept as the
   artifact `gladoffice-cli-<os>-<arch>` (`gladoffice-cli-<os>-<arch>.tgz`). Try all six before a
   tag with `gh workflow run cli-native.yml --ref main` (about 15-30 minutes; nothing is
   published).
 - `build` packs the package once (`npm pack` in `packages/cli`; `prepack` builds it), adds the
   six platform packages at its own version, exactly, as `optionalDependencies` to an unpacked
   copy (`native-packages.mjs cli`; never to `packages/cli/package.json`) and packs that copy
-  again, with the same files, as `gladoffice-cli.tgz`, kept as the artifact `gladoffice-cli`;
-  `cli-provenance` attests it and the six platform tarballs, apart from `provenance` (the web
-  tarball and the manifest), so a platform package that fails to build holds back only `npm`,
-  never the web deploy.
+  again, with the same files, as `gladoffice-cli.tgz`; then once more with the four Linux and
+  Windows packages alone, as `gladoffice-no-macos.tgz`, and checks that nothing but
+  `optionalDependencies` differs. Both are kept in the artifact `gladoffice-cli`.
+  `cli-provenance` attests both and the four platform tarballs, `cli-provenance-macos` the two
+  macOS ones, apart from `provenance` (the web tarball and the manifest), so a Linux or
+  Windows package that fails to build holds back only `npm`, never the web deploy, and a
+  macOS one holds back nothing.
+- **Without a Mac** (decision 2026-12-22): GitHub can keep a macOS job queued for hours, so
+  `npm` does not wait for one. When it runs (after your approval) it looks once whether both
+  macOS packages of this run are there and attested. If so, it publishes all six and
+  `gladoffice-cli.tgz`. If not (red, cancelled, still queued, or only one of the two), it
+  publishes the four and `gladoffice-no-macos.tgz`, and says so in a warning and in the run's
+  summary: on macOS that version runs on WASM, which is slower. This stays so
+  for that version: its macOS packages are never published later, by a rerun either, and the
+  next version brings them back. To have them in, look at `cli-provenance-macos` before you
+  approve `npm`. `gladoffice` never names a package that is not on npm: `npm install` skips a
+  missing optional package, but npm 11 writes a lockfile without it that its own `npm ci` then
+  refuses, on every system (tested 2026-12-22 with npm 11.21.3; npm 10 accepts it).
 - `npm` runs only after `deploy` and `cli-provenance` succeeded, in the Environment `npm`, with `id-token: write`
   and nothing else that writes. npm checks only the repository, the workflow file's name and
   the environment, so a tag whose edited `release-web.yml` skipped `production` could
@@ -491,10 +506,11 @@ Decision 2026-12-21: from `1.0.0-alpha.0.dev.2` on, the `gladoffice` npm package
   `gh api -X POST repos/gladoffice/gladoffice/actions/runs/<run id>/pending_deployments -F 'environment_ids[]=<npm environment id>' -f state=approved -f comment=npm`
   (the id from `gh api repos/gladoffice/gladoffice/environments --jq '.environments[] | select(.name == "npm") | .id'`).
   The environment is not `production`, so the job never sees the Cloudflare secrets.
-- It verifies the attestation of all seven tarballs (this workflow, this tag, this commit),
+- It verifies the attestation of every tarball (this workflow, this tag, this commit; one that
+  exists and does not verify is an error for macOS too),
   checks before publishing any that each is the tag's version, that each platform package has
-  its name and that `gladoffice` names exactly the six at that version, installs npm 11.21.3
-  (trusted publishing needs 11.5.1, dist-tags over OIDC 11.21.0) and publishes the six
+  its name and that `gladoffice` names exactly those at that version, installs npm 11.21.3
+  (trusted publishing needs 11.5.1, dist-tags over OIDC 11.21.0) and publishes the
   platform packages in `platforms.json`'s order, then `gladoffice`, so its optional
   dependencies resolve the moment it appears: each with
   `npm publish <tarball> --tag <channel> --access public`, the channel being the prerelease's name
@@ -547,11 +563,14 @@ it, and the first release moves `latest` past it). All steps within the 2 days b
    tokens) for each of the six, and `npm logout`.
 
 A trusted publisher whose first publish does not come within 2 days expires: if the tag waits
-longer, delete the expired entry and add it again.
+longer, delete the expired entry and add it again. The same holds for the two macOS packages
+when their first release goes out without them: delete and add their trusted publishers again
+within the 2 days before the next tag, or that tag's `npm` job fails at the first of them.
 
 Tests in `tools/tests/release-web-workflow.test.mjs`: `the npm job publishes the attested CLI
 package after the deploy, with an OIDC token and no stored one`, `the npm publish runs once
-per version under its channel, and latest moves only forward by semver`, `the CLI's platform
+per version under its channel, and latest moves only forward by semver`, `macOS never holds up
+the npm publish: without both packages, gladoffice goes out naming the other four`, `the CLI's platform
 packages come from cli-native.yml, one runner each, and go out before gladoffice`,
 `cli-native.yml's matrix is platforms.json, or the platforms a caller names`; the packing
 script in `packages/cli/tests/native-packages.test.ts`.
