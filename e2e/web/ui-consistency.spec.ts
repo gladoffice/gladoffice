@@ -75,6 +75,12 @@ const officeColours: Record<string, { light: string; dark: string }> = {
 const libraries = ['music', 'image', 'svg', 'audio']
 
 /**
+ * The kinds whose Save As shows no type dialog (shell.md, Saving): an editor that writes one
+ * format saves at once, and the unknown-file viewer writes none, so its Save As is disabled.
+ */
+const asksNoType = ['pdf', 'svg', 'code', 'music', 'hex']
+
+/**
  * Console errors that are no fault of the page. Each entry says why.
  */
 const benignErrors: RegExp[] = [
@@ -300,37 +306,22 @@ for (const target of [...cards, ...viewers]) {
       expect(focus.colours).toContain(file.kind ?? officeColours[tile]?.light)
     })
 
-    test(`${tile}: Save As's primary button is the kind colour`, async () => {
-      await view('light')
-      const chooser = page.locator('#save-format-dialog')
-      await root.locator('.gladoffice-file-menu-trigger').click()
-      const saveAs = root.getByRole('menuitem', { name: /^Save As…/ })
-      const off = await saveAs.isDisabled()
-      if (off) await page.keyboard.press('Escape')
-      test.skip(off, 'Save As has no format to offer here')
-      // the dialog or the file, with no time limit of its own: a dialog that came after one
-      // stayed open over the page the next tests share
-      const saved = page.waitForEvent('download', { timeout: 0 }).then(
-        () => false,
-        () => false,
-      )
-      await saveAs.click()
-      const asked = await Promise.race([
-        chooser.waitFor({ state: 'visible', timeout: 0 }).then(
-          () => true,
-          () => false,
-        ),
-        saved,
-      ])
-      test.skip(!asked, 'Save As asks no type here')
-      const primary = await measure(page, 'dialogPrimary')
-      const native = await measure(page, 'nativeControls')
-      await chooser.getByRole('button', { name: 'Cancel' }).click()
-      await expect(chooser).toBeHidden()
-      expect(native).toEqual([])
-      const file = await measure(page, 'file', tile)
-      expect(primary?.background).toBe(file.kind ?? officeColours[tile]?.light)
-    })
+    if (!asksNoType.includes(tile))
+      test(`${tile}: Save As's primary button is the kind colour`, async () => {
+        await view('light')
+        const chooser = page.locator('#save-format-dialog')
+        await root.locator('.gladoffice-file-menu-trigger').click()
+        await root.getByRole('menuitem', { name: /^Save As…/ }).click()
+        // no time limit but the test's: a dialog given up on opens later, over the next tests
+        await chooser.waitFor()
+        const primary = await measure(page, 'dialogPrimary')
+        const native = await measure(page, 'nativeControls')
+        await chooser.getByRole('button', { name: 'Cancel' }).click()
+        await expect(chooser).toBeHidden()
+        expect(native).toEqual([])
+        const file = await measure(page, 'file', tile)
+        expect(primary?.background).toBe(file.kind ?? officeColours[tile]?.light)
+      })
 
     contrast('light')
     clipping('light', 1280)
