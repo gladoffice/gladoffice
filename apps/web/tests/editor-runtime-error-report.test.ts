@@ -5,7 +5,7 @@
 // say so.
 import { MessageChannel } from 'node:worker_threads'
 import { expect, it, vi } from 'vitest'
-import { copyEditorError } from '@gladoffice/platform/error-report'
+import { copyEditorError, loadReportPage } from '@gladoffice/platform/error-report'
 
 vi.mock('@gladoffice/sheets/src/web/index.ts', () => ({
   mountEditor: async () => ({ save: async () => ({}), dispose() {} }),
@@ -67,6 +67,8 @@ it('an editor frame opens the issue page and copies a report with its kind and t
     const failed = Object.assign(new Error('The CSV of Payroll 2027 could not be written'), {
       stack: 'Error: The CSV could not be written\n    at exportCsv (sheets.js:2:3)',
     })
+    // the frame fetches it after its first paint, long before a click
+    await loadReportPage()
     copyEditorError(failed)
     // the tab opens in the click, before the copy
     expect(opened).toHaveLength(1)

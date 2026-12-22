@@ -139,6 +139,11 @@ test('static page themes spread from the toggle with Home timing', async ({ page
       await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' })
       for (const path of ['/', '/about', '/privacy', '/licenses', '/404.html']) {
         await page.goto(path)
+        // Home fetches the circle's code after its first paint; a static page has it inline
+        if (path === '/')
+          await page.waitForFunction(() =>
+            performance.getEntriesByType('resource').some(({ name }) => /middle-click/.test(name)),
+          )
         // on a phone the theme switch is a row of the bar's Menu (shell.md, Header › Narrow bar)
         const button = await themeControl(page)
         // the Menu pops open (scale 0.8 to 1, topbar.css .menu-pop): measure its row where it

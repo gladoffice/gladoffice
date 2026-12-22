@@ -76,6 +76,8 @@ import { listenForBridge, listenForDesktopBridge } from './page-bridge-listener'
 import { applyStoredOnReturn, gateAppAi, settingsRefresh, setUsable } from './lib/ai-in-use.svelte'
 import { startTitleBar } from './lib/title-bar.svelte'
 import { updatePrompts } from './lib/update-prompts.svelte'
+import { loadThemeReveal } from './lib/theme.svelte'
+import { loadReportPage } from '@gladoffice/platform/error-report'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { followMotionLevel } from '@gladoffice/platform/motion-level'
 import { migrateStoredAiConfiguration } from './settings/stored-keys'
@@ -160,9 +162,12 @@ else {
   shellUp()
   // after the first paint, in one chunk: the app's rule for middle, Ctrl and ⌘ clicks (shell.md,
   // Links to routes), the libraries' search in any language (libraries.md, 9) and the icons'
-  // hover motion (shell.md, Icon hover motion), and the service worker's registration
+  // hover motion (shell.md, Icon hover motion), the service worker's registration, and what a
+  // later click needs at once: a bug report's text and the theme toggle's circle
   const serviceWorker = () => import('./service-worker')
   setTimeout(() => {
+    void loadReportPage()
+    void loadThemeReveal()
     void import('./middle-click').then((module) => module.followMiddleClicks())
     void import('./library-search').then((module) => module.provideLibrarySearch())
     void import('./icon-motion')

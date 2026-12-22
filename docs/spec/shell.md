@@ -984,11 +984,13 @@ the chosen one` (`apps/web/tests/components/color-scheme.test.ts`).
   - The new theme spreads from the button in a growing circle (a View Transition, as
     on fontpixel.com), open editors included: the shell waits for the editor frames
     to take the theme before the new picture is taken. From the command palette the
-    circle starts at the window's centre. Without View Transitions, or with reduced
-    motion, the theme switches at once. Acceptance: `the theme spreads from the toggle
+    circle starts at the window's centre. Without View Transitions, with reduced
+    motion, or before the circle's code is in (the shell fetches it right after its first
+    paint), the theme switches at once. Acceptance: `the theme spreads from the toggle
 in a circle`, `with reduced motion the theme switches without a transition`
     (`e2e/web/theme.spec.ts`); `the reveal circle reaches the farthest corner`
-    (`apps/web/tests/theme-reveal.test.ts`).
+    (`apps/web/tests/theme-reveal.test.ts`); `the theme switches at once until the circle is
+loaded, then spreads` (`apps/web/tests/components/theme-toggle.test.ts`).
 - **Icon hover motion** (owner decision, 2026-12-05). Some icons inside links and buttons
   move when hovered or focused from the keyboard (`:focus-visible`), the same everywhere
   they appear: the top bar's tools on Home, the static site pages, the style site, the Help

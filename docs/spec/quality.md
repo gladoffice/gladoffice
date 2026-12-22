@@ -1911,7 +1911,7 @@ is one, its stack (at most 4,000 characters). It never holds document content, f
 bytes, file names or AI keys, and the button makes no request of its own: the user sees
 the text on GitHub, edits it and decides whether to submit it.
 
-- **The issue page.** `issueUrl` in `@gladoffice/platform/error-report` builds the
+- **The issue page.** `issueUrl` in `packages/platform/src/report-page.ts` builds the
   address from the same report as `formatErrorReport`. Title: `[<editor>] <first line of
 the message>`, at most 80 characters. Body (English Markdown, not a UI string): a "What
   I did" section with a placeholder line for the user to replace, the error, the stack,
@@ -1955,7 +1955,12 @@ before them`).
   (`noopener,noreferrer`) before anything awaits, so popup blockers let it through: the
   shell for its panels and notices and for Code & Text and Music, the editor frame
   (`apps/web/src/editor-runtime.ts`, same origin, not sandboxed) for its own toasts, and
-  the PDF editor's error dialog for itself. Then the copy runs.
+  the PDF editor's error dialog for itself. Then the copy runs. The report's text is in no
+  first open: the shell and each editor frame fetch it right after their first paint
+  (`loadReportPage`), so the click finds it loaded, offline and after a new deploy too. If
+  that fetch failed, the click tries again, and without it opens the issue list and copies
+  nothing (`without the text of the report, the click opens the issue list and copies
+nothing`, `packages/platform/tests/error-report.test.ts`).
 - **Where.** The tab's failure panel ("Could not open …", shell.md › Opening) shows the
   button and the two addresses under Try again; an error notice (role `alert`) has the
   button beside Dismiss; a part of the shell that fails to render (Home) is
@@ -2005,8 +2010,8 @@ panel's links use the accent colour in both themes` (`e2e/web/shell-basics.spec.
 links to the prefilled issue page in a new tab`
   (`apps/web/tests/components/error-report-ui.test.ts`). When the clipboard
   refuses, it says so and still names both addresses.
-- The builders are `formatErrorReport` and `issueUrl` in `@gladoffice/platform` (shared by
-  the shell and the editors); the shell's wrapper is `apps/web/src/lib/bug-report.ts`.
+- The builders are `formatErrorReport` and `issueUrl`, which the shell and the editors reach
+  through `openErrorReport` in `@gladoffice/platform/error-report`; the shell's wrapper is `apps/web/src/lib/bug-report.ts`.
 - Acceptance (unit): `an error report names version, browser, editor and error, and no
 document content` (`packages/platform/tests/error-report.test.ts`), `a long stack is
 cut`, `an error report reads a thrown string or object`, `copying an error report falls

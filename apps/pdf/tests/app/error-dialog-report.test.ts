@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
+import { loadReportPage } from '@gladoffice/platform/error-report';
 import { changeLanguage, initI18n } from '@/app/i18n.svelte';
 import { uiStore } from '@/app/stores/uiStore';
 import ErrorDialog from '@/app/components/dialogs/ErrorDialog.svelte';
@@ -12,6 +13,8 @@ let clipboard: string[];
 beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');
+  // as the editor frame does after its first paint
+  await loadReportPage();
   clipboard = [];
   Object.defineProperty(navigator, 'clipboard', {
     configurable: true,
