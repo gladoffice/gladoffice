@@ -2,6 +2,7 @@
 // Schema 3: performance marks and expression text (docs/spec/music.md, Schema 3).
 import { describe, expect, it } from 'vitest'
 import {
+  PRESETS,
   applyMusicOps,
   arrange,
   checkScore,
@@ -472,6 +473,43 @@ describe('music schema 3 synth', () => {
     const settled = rms(slurred, sr, 0.4, 0.5)
     expect(rms(slurred, sr, 0.03, 0.06)).toBeGreaterThan(settled * 0.6)
     expect(rms(fresh, sr, 0.03, 0.06)).toBeLessThan(rms(slurred, sr, 0.03, 0.06))
+  })
+
+  it('music synth keeps a slurred note within 6 dB of its bowed level on every pitch', () => {
+    const level = (x: Float64Array, from: number, to: number) =>
+      20 * Math.log10(rms(x, sr, from, to))
+    const weak: string[] = []
+    for (const preset of ['violin', 'viola', 'cello', 'doubleBass', 'fiddle'] as const) {
+      const [low, high] = PRESETS[preset].range!
+      const params = Object.fromEntries(
+        Object.entries(PRESETS[preset].params).map(([id, spec]) => [id, spec.default]),
+      )
+      for (let midi = low; midi <= high; midi++) {
+        const fresh = renderVoice(preset, params, [midi], 0.65, 0.6, sr, mulberry32(1))
+        const slurred = renderVoice(preset, params, [midi], 0.45, 0.6, sr, mulberry32(1), {
+          previousMidi: midi - 2,
+        })
+        const drop = level(slurred, 0.05, 0.45) - level(fresh, 0.25, 0.65)
+        if (drop < -6) weak.push(`${preset} ${midi}: ${drop.toFixed(1)} dB`)
+      }
+    }
+    expect(weak).toEqual([])
+  }, 60_000)
+
+  it('music synth holds a long bowed note between two recordings of different lengths', () => {
+    // F4: the E flat 4 recording holds from 1.6 s, the F sharp 4 one from 2.5 s
+    const long = renderVoice('cello', violin, [65], 4, 0.6, sr, mulberry32(3))
+    expect(rms(long, sr, 3, 3.8)).toBeGreaterThan(rms(long, sr, 0.8, 1.4) * 0.6)
+  })
+
+  it('music synth speaks a short separate stroke faster and starts it without a click', () => {
+    for (const midi of [57, 64, 72, 79]) {
+      const long = renderVoice('fiddle', violin, [midi], 0.7, 0.6, sr, mulberry32(4))
+      const short = renderVoice('fiddle', violin, [midi], 0.2, 0.6, sr, mulberry32(4))
+      const settled = rms(long, sr, 0.3, 0.6)
+      expect(rms(short, sr, 0.1, 0.18), `${midi}`).toBeGreaterThan(settled * 0.6)
+      expect(rms(short, sr, 0, 0.004), `${midi}`).toBeLessThan(settled * 0.3)
+    }
   })
 
   it('music synth lets an accent fall back to the level after it', () => {
