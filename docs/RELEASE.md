@@ -51,15 +51,17 @@ the Linux packages take them.
 3. **Trigger the release suite early**, such as the evening before, so it runs overnight:
    Actions › Release suite (full) › Run workflow on `main`, or
    `gh workflow run full.yml --ref main`. Full for a formal release (Beta, 1.0.0, every
-   minor or major), about 5-8 h; `release-lite.yml` for an Alpha, a patch or a tester build,
+   minor or major), about 3-5 h; `release-lite.yml` for an Alpha, a patch or a tester build,
    about 2-3 h (an Alpha takes either; owner decision, 2026-12-18). Both are estimates
-   until the first real runs. After site-only edits (Help text, style pages) trigger
+   until the first real runs. macOS never holds up a release (decision 2026-12-22): the suite
+   starts Release suite (macOS) as a run of its own, which nothing waits for; write the
+   failures its issue lists into `TODO.md`. After site-only edits (Help text, style pages) trigger
    `release-sites.yml` instead, about 30-60 min. A failed run opens the issue "Release
    suite (<level>) failing"; fix, push and trigger again.
    Before a desktop release also trigger the Desktop suite on the commit you will tag, with
    the systems you will release, such as
    `gh workflow run desktop-suite.yml --ref main -f systems=linux` (the default is
-   `linux,windows,macos`; about 1-2 h). It is apart from the release suites: a desktop
+   `linux,windows`; `macos` is always a run of its own; about 1-2 h). It is apart from the release suites: a desktop
    failure holds up only the desktop release, never the web one.
 4. **The green run is the record.** After it, a change that touches no product file keeps
    it valid (below); anything else needs a new run of the suite.

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Release suite (lite) (docs/testing/ci.md; docs/RELEASE.md): the three browser engines on
-# Linux, WebKit on macOS and Chromium on Windows, without the UI sweep, the app's Lighthouse
-# and the axe-core scan (release-suite.yml, level lite). Started by hand only, early, before
+# Linux and Chromium on Windows (WebKit on macOS in a run apart, release-macos.yml), without
+# the UI sweep, the app's Lighthouse and the axe-core scan (release-suite.yml, level lite). Started by hand only, early, before
 # an Alpha (vX.Y.0-alpha.N), a patch (vX.Y.Z, Z > 0) or a tester build; the release gate
 # looks its green run up.
 name: Release suite (lite)
@@ -22,7 +22,7 @@ jobs:
     uses: ./.github/workflows/release-suite.yml
     permissions:
       contents: read
-      actions: read
+      actions: write # start-macos starts release-macos.yml
       issues: write
     with:
       level: lite

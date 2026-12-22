@@ -17,7 +17,7 @@ jobs:
     uses: ./.github/workflows/release-suite.yml
     permissions:
       contents: read
-      actions: read
+      actions: write # start-macos asks for it, though this level skips it
       issues: write
     with:
       level: sites
