@@ -6,12 +6,8 @@ import { XMLValidator } from 'fast-xml-parser'
 import { describe, expect, it } from 'vitest'
 import { patchImageParagraphXml, patchTextboxParas } from '../src/generate'
 import { generateTableModelXml, parseDocx } from '../src/index'
-import {
-  applyPageNumType,
-  applySectionSettings,
-  applyTitlePg,
-  type SectionSettings,
-} from '../src/section'
+import { applyPageNumType, applySectionSettings, applyTitlePg } from '../src/section'
+import type { SectionSettings } from '../src/types'
 import { buildDocx } from './helpers/build-docx'
 
 const change = (tag: string, old: string) =>
