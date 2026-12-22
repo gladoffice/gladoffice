@@ -502,6 +502,16 @@ describe('music schema 3 synth', () => {
     expect(rms(long, sr, 3, 3.8)).toBeGreaterThan(rms(long, sr, 0.8, 1.4) * 0.6)
   })
 
+  it('music synth speaks a short separate stroke faster and starts it without a click', () => {
+    for (const midi of [57, 64, 72, 79]) {
+      const long = renderVoice('fiddle', violin, [midi], 0.7, 0.6, sr, mulberry32(4))
+      const short = renderVoice('fiddle', violin, [midi], 0.2, 0.6, sr, mulberry32(4))
+      const settled = rms(long, sr, 0.3, 0.6)
+      expect(rms(short, sr, 0.1, 0.18), `${midi}`).toBeGreaterThan(settled * 0.6)
+      expect(rms(short, sr, 0, 0.004), `${midi}`).toBeLessThan(settled * 0.3)
+    }
+  })
+
   it('music synth lets an accent fall back to the level after it', () => {
     const doc = score([[n(69, 1, { dyn: 'fp' })]])
     doc.tracks[0]!.instrument = { preset: 'organ', params: {} }

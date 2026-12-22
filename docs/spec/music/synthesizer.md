@@ -262,7 +262,9 @@ repaired: a long note, and on `ney` and `quena` a slurred one, still sinks betwe
 recordings. A slurred note enters at the held level, without the attack: at default
 parameters and velocity 0.6 it is on every pitch of the solo bowed strings at most 6 dB under
 the same note bowed (`music synth keeps a slurred note within 6 dB of its bowed level on every
-pitch`). Partials are rotation-recurrence sines whose level moves in exponential
+pitch`). A separate stroke of the strings built on the Iowa notes shorter than 0.4 s plays the
+recorded envelope faster, by (length / 0.4 s)² and at most four times, so an eighth note speaks
+within its length; from 0.4 s on the attack is the recorded one. Partials are rotation-recurrence sines whose level moves in exponential
 segments between breakpoints (one power per segment), times a rotating beat, rendered two
 at a time per pass; their frequencies are k·f·√(1 + B k²)·deviation, scaled so the
 power-weighted first eight partials sit at the note's pitch (`stretch` 0-1 restores the
