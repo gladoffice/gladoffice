@@ -58,6 +58,18 @@ export function menuRowsKey(event: KeyboardEvent, close: (refocus: boolean) => v
   }
 }
 
+/**
+ * An opening menu inside `root` takes the keyboard on its first enabled row. Safari gives a
+ * button pressed with the mouse no focus, so it takes this focus for the keyboard's and marks
+ * the row; without a focused menu button before it, the focus is asked to stay unmarked.
+ */
+export function focusFirstRow(root: HTMLElement | null | undefined): void {
+  const byButton = document.activeElement?.hasAttribute('aria-haspopup')
+  root
+    ?.querySelector<HTMLElement>('.gladoffice-menu > button:not(:disabled)')
+    ?.focus(byButton ? undefined : { focusVisible: false })
+}
+
 /** The first enabled option from `start` in direction `step`; -1 if none. */
 export function nextEnabledIndex(
   options: ReadonlyArray<{ readonly value?: string; readonly disabled?: boolean }>,

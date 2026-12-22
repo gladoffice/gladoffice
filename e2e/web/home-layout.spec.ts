@@ -345,10 +345,11 @@ test('Home Open quickly closes its folder then slowly opens once on hover and fo
   const button = page.getByRole('button', { name: /^Open or drop a file/ })
   const flap = button.locator('.folder-front')
   await flap.evaluate((element) => {
-    element.addEventListener('animationstart', () => {
-      element.setAttribute('data-plays', String(Number(element.getAttribute('data-plays')) + 1))
-      element.getAnimations()[0].pause()
-    })
+    // every play starts paused: on a slow machine 0.64 s are over before a handler could pause it
+    ;(element as SVGElement).style.animationPlayState = 'paused'
+    element.addEventListener('animationstart', () =>
+      element.setAttribute('data-plays', String(Number(element.getAttribute('data-plays')) + 1)),
+    )
   })
   const shape = (time?: number) =>
     flap.evaluate((element, time) => {

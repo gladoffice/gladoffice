@@ -43,7 +43,8 @@ describe('encode', () => {
       // a surround sound at a rate MP3 lacks: mixed down and resampled to 48 kHz
       mp3Resampled: sha(await encodeAudio(surround, 22050, 'mp3', { wasm, kbps: 128 })),
     }
-    const mp3 = '5effc458e05dec7b72f79ccf4c7a7f299a53e178291561fd0652b5e6cdecb022'
+    // the MP3s' tag is named Xing since 2026-12-22 (docs/spec/music/interchange.md)
+    const mp3 = '0d7783173da2aac583f1d4e16514228e2eae5a0d443aff32450464a93f57c1b4'
     expect(hashes).toEqual({
       wav16: '229adc300932f533c9d69666a1add1281ffaeb720c54059752a55eb87abfd947',
       wav24: '0fc6ac9eac46e5c67fbcc9df8176d66c605af2a75c351a24037484adeeff8e15',
@@ -51,7 +52,7 @@ describe('encode', () => {
       flac24: '7e2cc49a2ac1ac418c0c873221c5b6273ac3bec7bcd28d9f800ff0172cf3ed31',
       mp3,
       mp3Default: mp3,
-      mp3Resampled: '9ee3a83bbbf6190e7b8c4c3e3ab05c35d2088d0dea7487afe5b16b4bce950cb9',
+      mp3Resampled: 'ba533e92343e6d3f2aa7172679f53051f52477716f8bb84a9985b4101a74b37a',
     })
     // review r7: every FLAC export has a comment block and PADDING, so Info fits in place
     expect(await encodeAudio(pair, 44100, 'flac')).toEqual(

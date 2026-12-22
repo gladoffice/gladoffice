@@ -155,7 +155,7 @@ const MPEG2_KBPS = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160
 
 /**
  * An MP3's bitrate in kbit/s, for an encode back into it (docs/spec/audio.md, Bitrate): a
- * VBR file's average from its Xing tag's frame and byte counts, else its first audio
+ * file's average from its Xing tag's frame and byte counts, else its first audio
  * frame's (the one after an Info tag's frame, which is no audio), snapped to the nearest
  * rate of the file's own MPEG version, which an encode back into it keeps
  */
@@ -175,20 +175,22 @@ function fileKbps(b: Uint8Array): number | undefined {
   const kbpsAt = (i: number) =>
     (version === 3 ? MPEG1_KBPS : MPEG2_KBPS)[(b[i + 2] ?? 0) >> 4] || undefined
   const kbps = kbpsAt(at)
+  if (!rate || !kbps) return kbps
   const kind = text(b, tag, 4)
-  if (kind === 'Xing' && rate && tag + 16 <= b.length) {
+  // the tag's own frame: no audio, and often at another bitrate
+  const length =
+    Math.floor(((version === 3 ? 144 : 72) * kbps * 1000) / rate) + ((b[at + 2]! >> 1) & 1)
+  if (kind === 'Xing' && tag + 16 <= b.length) {
     const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
     const frames = view.getUint32(tag + 8)
     if ((view.getUint32(tag + 4) & 3) === 3 && frames) {
       const seconds = (frames * (version === 3 ? 1152 : 576)) / rate
-      return Math.round((view.getUint32(tag + 12) * 8) / seconds / 1000)
+      // the tag counts its own frame's bytes, but not the frame
+      return Math.round(((view.getUint32(tag + 12) - length) * 8) / seconds / 1000)
     }
   }
-  if (kind === 'Info' && rate && kbps) {
-    const length =
-      Math.floor(((version === 3 ? 144 : 72) * kbps * 1000) / rate) + ((b[at + 2]! >> 1) & 1)
-    if (b[at + length] === 0xff && b[at + length + 1] === b[at + 1]) return kbpsAt(at + length)
-  }
+  if (kind === 'Info' && b[at + length] === 0xff && b[at + length + 1] === b[at + 1])
+    return kbpsAt(at + length)
   return kbps
 }
 

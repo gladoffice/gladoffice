@@ -32,6 +32,7 @@
   import { IS_MAC, platformShortcuts } from '@gladoffice/i18n'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
+  import { focusFirstRow } from '@gladoffice/ui/svelte/menu'
   import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
@@ -280,8 +281,7 @@
 
   // a menu takes the keyboard when it opens (WAI-ARIA menu button)
   $effect(() => {
-    if (!menuOpen) return
-    root?.querySelector<HTMLElement>('.au-menus .gladoffice-menu > button:not(:disabled)')?.focus()
+    if (menuOpen) focusFirstRow(root?.querySelector<HTMLElement>('.au-menus'))
   })
 
   // a long command (an effect, Join, Import) ends with the focus on the page: back in here

@@ -1402,7 +1402,7 @@ Worker ([audio.md](audio.md), Formats). The desktop app compiles the same wrappe
   `packages/audio-core/tests/fixtures/tone-1s-128.mp3` (`mp3-native.test.ts` keeps that the
   WebAssembly's file). The MSVC and Apple libraries were never measured, so on Windows and
   macOS the test checks the length (a constant bitrate makes it independent of the sound),
-  the frame header and the Info tag.
+  the frame header and the Xing tag.
 - **One core:** MP3 frames share the bit reservoir, so a file is one serial encode; a split
   into parts would change the bytes. One call is one thread.
 - **Checked input:** one of the nine MPEG-1, 2 and 2.5 rates, 8 to 48 kHz, which choose
@@ -1639,7 +1639,7 @@ refuses falls back through `withNativeFallback`, which writes its one warning pe
 stderr; load errors print nothing.
 
 **Same result**, each by the desktop's rule: MP3 byte for byte on Linux (elsewhere the
-length, frame header and Info tag); Trace image the same shapes and labels and, on Linux x64
+length, frame header and Xing tag); Trace image the same shapes and labels and, on Linux x64
 alone (measured with glibc on x86-64 only), the on-curve points of every differing outline
 within 2 px and 90% of the outlines identical; elsewhere at most 1% of the outlines more than
 2 px off and none past 8 px (macOS's and Windows' maths libraries moved one photo outline

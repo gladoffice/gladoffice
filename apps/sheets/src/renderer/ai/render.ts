@@ -34,6 +34,9 @@ export const SHEETS_RENDER = renderTool(
   },
 )
 
+/** how long a render waits for Univer to size a grid that is on screen */
+const GRID_WAIT_MS = 5000
+
 const A1_RANGE = /^\$?[A-Z]{1,3}\$?[1-9]\d{0,6}(:\$?[A-Z]{1,3}\$?[1-9]\d{0,6})?$/i
 
 export async function renderSheet(
@@ -112,10 +115,12 @@ async function visibleGrid(ctx: OpExecutorContext): Promise<HTMLCanvasElement | 
   // Univer sizes its canvas a frame or more after the grid shows: a render of a new sheet on
   // a busy machine gave the AI a 1×1 picture (web.yml burn-in, 2026-12-20). A hidden window
   // paints no frames, so Univer would never size it
-  for (
-    let frame = 0;
-    frame < 120 && !document.hidden && grid.width <= 1 && grid.getBoundingClientRect().width > 1;
-    frame++
+  const deadline = performance.now() + GRID_WAIT_MS
+  while (
+    !document.hidden &&
+    grid.width <= 1 &&
+    grid.getBoundingClientRect().width > 1 &&
+    performance.now() < deadline
   )
     await nextPaint()
   if (grid.width <= 1 || grid.height <= 1) return null

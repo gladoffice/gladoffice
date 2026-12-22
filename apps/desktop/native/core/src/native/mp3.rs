@@ -105,7 +105,7 @@ mod tests {
             include_bytes!("../../../../../../packages/audio-core/tests/fixtures/tone-1s-128.mp3");
         assert_eq!(file.len(), fixture.len(), "the same frames");
         assert_eq!(file[..4], fixture[..4], "the same frame header");
-        assert_eq!(file[36..40], fixture[36..40], "the Info tag");
+        assert_eq!(file[36..40], fixture[36..40], "the Xing tag");
         if cfg!(target_os = "linux") {
             assert!(file == fixture.as_slice(), "the same bytes");
         }

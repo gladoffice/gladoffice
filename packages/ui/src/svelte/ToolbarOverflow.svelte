@@ -37,7 +37,7 @@
   import Icon from './Icon.svelte'
   import { menuBarStyles } from '../menu-bar-styles'
   import { onPressOutside } from '../popover-dismiss'
-  import { menuRowsKey } from './menu'
+  import { focusFirstRow, menuRowsKey } from './menu'
 
   let {
     groups,
@@ -100,8 +100,7 @@
 
   $effect(() => {
     if (!open) return
-    // the menu takes the keyboard when it opens (WAI-ARIA menu button)
-    row?.querySelector<HTMLButtonElement>('.gladoffice-menu > button:not(:disabled)')?.focus()
+    focusFirstRow(row)
     return onPressOutside(
       () => moreButton?.parentElement,
       () => (open = false),

@@ -13,6 +13,29 @@ afterEach(async () => {
   document.body.replaceChildren()
 })
 
+it('a menu opened with the mouse marks no row where a press focuses no button (Safari)', () => {
+  host = mount(MenuButton, {
+    target: document.body,
+    props: { label: 'Download', items: [{ label: 'One (.a)', run: () => {} }] },
+  })
+  flushSync()
+  const button = document.querySelector<HTMLButtonElement>('button')!
+  const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+  button.click()
+  flushSync()
+  expect(document.activeElement).toBe(document.querySelector('[role="menuitem"]'))
+  expect(focus).toHaveBeenLastCalledWith({ focusVisible: false })
+  button.click()
+  flushSync()
+  // from the keyboard the button has the focus: the browser marks the row
+  button.focus()
+  button.click()
+  flushSync()
+  expect(document.activeElement).toBe(document.querySelector('[role="menuitem"]'))
+  expect(focus).toHaveBeenLastCalledWith(undefined)
+  focus.mockRestore()
+})
+
 const key = (target: Element, name: string) => {
   const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })
   target.dispatchEvent(event)
