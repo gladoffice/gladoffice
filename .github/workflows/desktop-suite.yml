@@ -15,13 +15,13 @@ on:
       systems:
         description: The systems to build and test (comma-separated)
         type: choice
+        # macos never with another system: a red or missing Mac would hold up their release
         options:
-          - linux,windows,macos
+          - linux,windows
           - linux
           - windows
           - macos
-          - linux,windows
-        default: linux,windows,macos
+        default: linux,windows
 permissions:
   contents: read
 concurrency:

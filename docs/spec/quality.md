@@ -665,7 +665,14 @@ jobs, triggers, timings, caches and the commands that run each tier locally;
   - **sites** (`release-sites.yml`): the style and Help sites and the docs alone, their E2E on three
     browsers and Lighthouse on their pages, after site-only changes.
 
-  A failure opens one issue per level (label `release-suite-<level>`) or comments on it.
+  A failure opens one issue per level (label `release-suite-<level>`) or comments on it, with
+  the failed tests by name.
+
+  macOS never holds up a release (decision 2026-12-22): full and lite start their macOS jobs
+  as a run of their own (`release-macos.yml`, levels `macos-full` and `macos-lite`) on the same
+  build and do not wait for it, and the release gate never asks for it. Linux and Windows
+  block. A macOS failure, or a Mac GitHub did not give, is in that run's own issue and becomes
+  a `TODO.md` line.
 
 - **Desktop suite** (`desktop-suite.yml`, by hand only, input `systems`): the desktop
   packages and tests of each system asked for, apart from the release suites, so a desktop
@@ -701,6 +708,8 @@ run in every level, and the sites level runs nothing else`,
 and runs the axe-core scan when the commit has it`,
   `a failed release suite opens or updates one issue per level, and only that job may write
 issues`,
+  `macOS never holds up a release: its jobs run in a run of their own, which the suite starts
+and does not wait for`,
   `no work runs twice across the push tier, and nothing slow is left in it`
   (`tools/tests/e2e-ci-specs.test.mjs`), `a release passes the release gate first and is
 smoke-tested before it is attached` (`apps/desktop/scripts/release-workflow.test.mjs`),
@@ -709,7 +718,9 @@ smoke-tested before it is attached` (`apps/desktop/scripts/release-workflow.test
   `a green record on an ancestor covers the commit when only documentation changed since`,
   `a product change since the newest record needs a new run`,
   `site-only changes since the full record are covered by a later green sites record`,
-  `the skip keyword passes without a record, loudly, but not without the push tier`
+  `the skip keyword passes without a record, loudly, but not without the push tier`,
+  `a macOS run that failed, still runs or never started leaves the gate open, and the gate
+never asks for one`
   (`tools/ci/tests/release-gate.test.mjs`), `the deploy script runs the release gate and the
 check before wrangler` (`tools/tests/check-deploy.test.mjs`), `each score is the median of
 the runs, and a median under 95 fails the check` (`tools/tests/lighthouse-pages.test.mjs`), `the shards run every command of test:all once, and

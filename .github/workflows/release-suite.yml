@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # The release suites (docs/testing/ci.md; docs/RELEASE.md), one reusable workflow that
 # full.yml, release-lite.yml and release-sites.yml call by hand (never on a schedule, a tag
-# or a deploy): the release gate only looks their runs up (release-gate.yml).
+# or a deploy), and release-macos.yml for the macOS half: the release gate only looks the
+# first three's runs up (release-gate.yml).
 # `level` picks what runs:
 # - full: one build with every pack and its bundle check; every e2e/web spec but those that
 #   need another server or local baselines (e2e/web/ci-specs.ts, set `full`) on Chromium,
@@ -23,7 +24,12 @@
 # failure never holds up a web release (the owner's release order, 2026-12-14).
 # - sites: the style and Help sites and the developer docs alone: their builds, their E2E on three browsers
 #   and Lighthouse on their pages (its accessibility category is axe-core's rules).
-# A failed run opens one issue per level, or comments on the open one (job `notify`).
+# - macos-full, macos-lite: the macOS jobs of full and lite, which never hold up a release
+#   (decision 2026-12-22): a run of their own (release-macos.yml) that `start-macos` starts
+#   with this run's build, so a failure or a Mac GitHub does not give neither turns the suite
+#   red nor delays its result. Nothing in the release gate reads it.
+# A failed run opens one issue per level, or comments on the open one, with the failed tests
+# by name (job `notify`).
 # A job at its time limit counts as cancelled, which skips `!cancelled()` and `failure()`
 # steps: the uploads run on `always()` or `failure() || cancelled()`, and the longest
 # Playwright runs stop themselves first (--global-timeout), so they still write their report.
@@ -34,9 +40,17 @@ on:
   workflow_call:
     inputs:
       level:
-        description: full, lite or sites
+        description: full, lite, sites, macos-full or macos-lite
         type: string
         required: true
+      build-run:
+        description: The run whose web build the macOS levels test
+        type: string
+        default: ''
+      commit:
+        description: The commit of that build, empty for the branch's own
+        type: string
+        default: ''
       record-visual-baselines:
         description: Record new visual-diff baselines instead of comparing (after an intended change)
         type: boolean
@@ -48,7 +62,7 @@ env:
   OS_SHARDS: 8
 jobs:
   build:
-    if: inputs.level != 'sites'
+    if: inputs.level == 'full' || inputs.level == 'lite'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -61,6 +75,29 @@ jobs:
           packs: all
       - name: Build, check and keep it for the other jobs
         uses: ./.github/actions/web-build
+
+  # the macOS half as a run of its own; a start that fails warns and stays green
+  start-macos:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      actions: write
+    steps:
+      - name: Start the macOS run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          LEVEL: ${{ inputs.level }}
+        run: |
+          if run=$(gh workflow run release-macos.yml --ref "$GITHUB_REF" -f level="$LEVEL" \
+            -f build-run="$GITHUB_RUN_ID" -f commit="$GITHUB_SHA"); then
+            echo "macOS runs apart and never blocks a release: ${run:-Actions › Release suite (macOS)}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::macOS was not started: gh workflow run release-macos.yml --ref $GITHUB_REF_NAME -f level=$LEVEL -f build-run=$GITHUB_RUN_ID -f commit=$GITHUB_SHA"
+          fi
 
   linux:
     needs: build
@@ -120,7 +157,10 @@ jobs:
   # the platform's own engines (WebKit on macOS), against the Linux build: the static
   # output is the same everywhere; os-build-macos and os-build-windows build on each system
   macos-shards:
-    needs: build
+    if: startsWith(inputs.level, 'macos-')
+    permissions:
+      contents: read
+      actions: read
     runs-on: ${{ matrix.target.os }}
     # deliberately wide: macOS WebKit shards were cut at 75 to 90 minutes (runs 3 to 5,
     # 2026-12-21)
@@ -135,7 +175,7 @@ jobs:
       matrix:
         # full: three browsers; lite: WebKit
         target: >-
-          ${{ fromJSON(inputs.level == 'full' && '[
+          ${{ fromJSON(inputs.level == 'macos-full' && '[
             {"os": "macos-latest", "name": "macos", "browser": "chromium"},
             {"os": "macos-latest", "name": "macos", "browser": "firefox"},
             {"os": "macos-latest", "name": "macos", "browser": "webkit"}
@@ -144,16 +184,22 @@ jobs:
           ]') }}
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps: &os-shard-steps
-      - name: Checkout
+      - &tested-commit
+        name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit }}
       - name: Setup with ${{ matrix.target.browser }}
         uses: ./.github/actions/web-setup
         with:
           browsers: ${{ matrix.target.browser }}
           # acp-agent and browser-bridge run on Chromium, never on Windows
           cli: ${{ matrix.target.browser == 'chromium' && matrix.target.name != 'windows' }}
-      - name: The build
+      - &the-build
+        name: The build
         uses: ./.github/actions/web-dist
+        with:
+          run-id: ${{ inputs.build-run }}
       - name: Free space
         if: always()
         shell: bash
@@ -219,10 +265,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [linux, macos, windows]
+        group: ${{ fromJSON(startsWith(inputs.level, 'macos-') && '["macos"]' || '["linux", "windows"]') }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *tested-commit
       - name: Setup
         uses: ./.github/actions/web-setup
       - name: Shard reports
@@ -232,12 +277,23 @@ jobs:
           path: all-blob-reports
           merge-multiple: true
       - name: One HTML report
-        run: bunx playwright merge-reports --reporter html all-blob-reports
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: report.json
+        run: bunx playwright merge-reports --reporter html,json all-blob-reports
+      - name: Failed tests by name
+        shell: bash
+        run: node tools/ci/failed-tests.mjs report.json ${{ matrix.group }} | tee failed-tests-${{ matrix.group }}.md >> "$GITHUB_STEP_SUMMARY"
       - name: Keep the report
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: playwright-report-${{ matrix.group }}
           path: playwright-report
+          retention-days: 14
+      - name: Keep the failed tests for the issue
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: failed-tests-${{ matrix.group }}
+          path: failed-tests-${{ matrix.group }}.md
           retention-days: 14
 
   # The load-sensitive specs (e2e/web/ci-specs.ts, LOAD_SENSITIVE; docs/testing/ci.md),
@@ -245,22 +301,26 @@ jobs:
   # with one worker and nothing else running in the job (owner decision, 2026-11-18)
   load-sensitive:
     needs: [linux, macos-shards, windows-shards]
-    if: ${{ !cancelled() && inputs.level != 'sites' }}
+    if: ${{ !cancelled() && inputs.level != 'sites' && inputs.level != 'macos-lite' }}
+    permissions:
+      contents: read
+      actions: read
     runs-on: ${{ matrix.target.os }}
     # deliberately wide: Linux took up to 17 minutes, macOS and Windows (level full) never ran
     timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
-        # full: every system and browser the shards cover; lite: Linux only
+        # full and macos-full: every system and browser their shards cover; lite: Linux only
         target: >-
-          ${{ fromJSON(inputs.level == 'full' && '[
+          ${{ fromJSON(inputs.level == 'macos-full' && '[
+            {"os": "macos-latest", "name": "macos", "browser": "chromium"},
+            {"os": "macos-latest", "name": "macos", "browser": "firefox"},
+            {"os": "macos-latest", "name": "macos", "browser": "webkit"}
+          ]' || inputs.level == 'full' && '[
             {"os": "ubuntu-latest", "name": "linux", "browser": "chromium"},
             {"os": "ubuntu-latest", "name": "linux", "browser": "firefox"},
             {"os": "ubuntu-latest", "name": "linux", "browser": "webkit"},
-            {"os": "macos-latest", "name": "macos", "browser": "chromium"},
-            {"os": "macos-latest", "name": "macos", "browser": "firefox"},
-            {"os": "macos-latest", "name": "macos", "browser": "webkit"},
             {"os": "windows-latest", "name": "windows", "browser": "chromium"},
             {"os": "windows-latest", "name": "windows", "browser": "firefox"},
             {"os": "windows-latest", "name": "windows", "browser": "webkit"}
@@ -270,14 +330,12 @@ jobs:
             {"os": "ubuntu-latest", "name": "linux", "browser": "webkit"}
           ]') }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *tested-commit
       - name: Setup with ${{ matrix.target.browser }}
         uses: ./.github/actions/web-setup
         with:
           browsers: ${{ matrix.target.browser }}
-      - name: The build
-        uses: ./.github/actions/web-dist
+      - *the-build
       - name: Start the preview
         shell: bash
         run: |
@@ -313,7 +371,7 @@ jobs:
 
   # each site mode needs its own build and servers (docs/testing/e2e.md)
   site-modes:
-    if: inputs.level != 'sites'
+    if: inputs.level == 'full' || inputs.level == 'lite'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -632,6 +690,7 @@ jobs:
   # the style site, the Help site and the docs: in every level, as they read the app's data
   # (file kinds, top bar, tokens, strings); Lighthouse on their pages in full and sites
   sites:
+    if: ${{ !startsWith(inputs.level, 'macos-') }}
     runs-on: ubuntu-latest
     # the renders alone took 122 minutes from nothing (run 50803287806); with the cache below
     # they are redone only for templates that changed. Deliberately wide: 143 minutes in all
@@ -741,13 +800,12 @@ jobs:
 
   # the static build and the web unit tests on macOS and Windows
   os-build-windows:
-    if: inputs.level != 'sites'
+    if: inputs.level == 'full' || inputs.level == 'lite'
     runs-on: windows-latest
     # deliberately wide: it took up to 39 minutes (runs 3 to 5, 2026-12-21)
     timeout-minutes: 300
     steps: &os-build-steps
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - *tested-commit
       - name: Setup with every pack
         uses: ./.github/actions/web-setup
         with:
@@ -774,7 +832,7 @@ jobs:
     # after the shards (and level full's load-sensitive macOS jobs): never one more macOS job
     # in GitHub's queue beside them
     needs: [macos-shards, load-sensitive]
-    if: ${{ !cancelled() && inputs.level != 'sites' }}
+    if: ${{ !cancelled() && startsWith(inputs.level, 'macos-') }}
     runs-on: macos-latest
     # the web build needs about 7 GB and GitHub's macOS runner has 7 GB in all, so it swaps:
     # not done after 37 minutes where Windows took 11 (run 50891172062). Deliberately wide: that
@@ -788,6 +846,7 @@ jobs:
     needs:
       [
         build,
+        start-macos,
         linux,
         macos-shards,
         windows-shards,
@@ -803,12 +862,20 @@ jobs:
         os-build-windows,
         os-build-macos,
       ]
-    if: ${{ failure() }}
+    # a job GitHub gave no Mac counts as cancelled, not failed
+    if: ${{ failure() || (startsWith(inputs.level, 'macos-') && contains(needs.*.result, 'cancelled')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      actions: read
       issues: write
     steps:
+      - name: The failed tests by name
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: failed-tests-*
+          path: failed-tests
+          merge-multiple: true
       - name: Open or update the issue
         shell: bash
         env:
@@ -817,10 +884,20 @@ jobs:
           LEVEL: ${{ inputs.level }}
           TITLE: Release suite (${{ inputs.level }}) failing
           LABEL: release-suite-${{ inputs.level }}
+          COMMIT: ${{ inputs.commit || github.sha }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          body="Release suite (${LEVEL}) failed on ${GITHUB_SHA} (${GITHUB_REF_NAME}, ${GITHUB_EVENT_NAME}): ${RUN}"
+          jobs=$(gh api --paginate "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq '.jobs[]
+            | select(.conclusion == "failure" or .conclusion == "cancelled")
+            | "- \(.name): \(if .conclusion == "failure" then "failed" elif (.runner_name // "") == "" then "GitHub gave no runner, not run" else "cut off" end)"')
+          # an issue holds 65,536 characters
+          body=$({
+            echo "Release suite (${LEVEL}) failed on ${COMMIT} (${GITHUB_REF_NAME}, ${GITHUB_EVENT_NAME}): ${RUN}"
+            echo
+            echo "$jobs"
+            cat failed-tests/*.md 2>/dev/null || true
+          } | cut -c1-500 | awk '(size += length($0) + 1) < 60000')
           gh label create "$LABEL" --color B60205 --description "A release suite failed" 2>/dev/null || true
           issue=$(gh issue list --label "$LABEL" --state open --limit 1 --json number --jq '.[0].number // empty')
           if [ -n "$issue" ]; then

@@ -43,8 +43,11 @@ test('desktop CI builds each system with electron-builder, macOS on Apple silico
   // ONNX Runtime publishes no Intel macOS build to stage (onnxruntime.mjs): Intel Macs wait
   // for Beta's macOS decision
   assert.equal((plan.match(/"os":/g) ?? []).length, 3)
-  assert.match(workflow, /^ {10}- linux,windows,macos\n/m)
-  assert.match(workflow, /default: linux,windows,macos\n/)
+  // macOS only ever in a run of its own, which no release waits for
+  assert.match(
+    workflow,
+    /options:\n {10}- linux,windows\n {10}- linux\n {10}- windows\n {10}- macos\n {8}default: linux,windows\n/,
+  )
   // the .rpm and the Flatpak are Beta (owner decision, 2026-12-11)
   assert.doesNotMatch(desktop, /rpm|flatpak|tauri|webkit2gtk|gstreamer/i)
   // macOS builds unsigned until the Apple Developer account
