@@ -414,6 +414,11 @@ wraps onto more. Horizontal bars (and stacked groups) list bottom-up only beside
 legend (left, right, top right); above or below the plot they go in series order.
 Acceptance: `Office scatter lists its trendline in the legend, after the series` and
 `Office horizontal bars list the legend in series order above or below, bottom-up beside`.
+A doughnut series without a positive value has no ring, and each ring's labels sit in that
+ring. A chart whose data breaks the drawing shows as the chart placeholder; the file still
+opens (2026-12-22). Acceptance in `packages/pptx-render/tests`: `a doughnut with an empty ring
+draws its other rings, each with its own labels` and `a chart that cannot be drawn becomes a
+placeholder, the slide stays`.
 Pie and doughnut labels follow `c:dLblPos` (2026-11-07): `outEnd` puts each label just
 outside its slice on the slice's mid-angle, in the chart's text colour, with the edge of the
 label nearest the pie a small gap from the rim; `bestFit` keeps a label inside when it fits
