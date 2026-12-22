@@ -88,7 +88,7 @@ describe('the text of a bug report', () => {
     ['Cannot read \\\\server\\Secret share\\plan.docx', 'Cannot read <path>'],
     ['Cannot read D:/Secret merger/plan.key', 'Cannot read <path>'],
     ['Cannot read ~/Secret/plan.key', 'Cannot read <path>'],
-    ['Cannot read file:///home/anna/Secret plan.pdf now', 'Cannot read file:<path> now'],
+    ['Cannot read file:///home/jane/Secret plan.pdf now', 'Cannot read file:<path> now'],
     ['ENOENT: no such file, open "/srv/Secret plan"', 'ENOENT: no such file, open "<text>"'],
     ['Cannot load https://contoso.example/secret?id=1', 'Cannot load <url>'],
   ])('a path or an address outside the app is left out: %s', (message, expected) => {
@@ -147,7 +147,7 @@ describe('the text of a bug report', () => {
     const others = [
       'parse@[native code]',
       'open@https://gladoffice.com/assets/docs-1a2b.js:4:4',
-      '@file:///home/anna/Secret/x.js:1:1',
+      '@file:///home/jane/Secret/x.js:1:1',
       'anna@contoso.example',
     ].join('\n')
     expect(reportStack(others, []).split('\n')).toEqual([
