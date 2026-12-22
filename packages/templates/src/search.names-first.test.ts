@@ -12,6 +12,7 @@ import {
   getCatalogSearch,
   searchCatalog,
 } from '@gladoffice/artboard/template-search'
+import { expectBudget } from '../../../tools/testing/perf-gate.mjs'
 import { CATEGORY_SYNONYMS } from './category-synonyms'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
@@ -253,10 +254,7 @@ describe('names first, time', () => {
           namesFirst(ids, query, lang)
           each = Math.min(each, performance.now() - started)
         }
-        expect(
-          each,
-          `${query} (${lang}, ${ids.length} results): ${each.toFixed(2)} ms`,
-        ).toBeLessThan(10)
+        expectBudget(expect, `${query} (${lang}, ${ids.length} results), ms`, each, 10)
       }
     }
   })
