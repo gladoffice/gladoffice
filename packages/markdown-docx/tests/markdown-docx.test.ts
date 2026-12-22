@@ -61,6 +61,38 @@ describe('markdown pipeline', () => {
     expect(unknown).toContain('$\\unknowncommand{x}$')
   })
 
+  it('a | in a table cell is written escaped, in text, code and formulas', async () => {
+    const source =
+      '| A | B | C | D | E |\n|---|---|---|---|---|\n| a\\|b | `x \\| y` | $\\|x\\|$ | **p\\|q** | keep |\n'
+    const markdown = await serializeMarkdown(await parseMarkdown(source))
+    expect(markdown).toContain('| a\\|b | `x \\| y` | $\\|x\\|$ | **p\\|q** | keep |')
+    // text that is a backslash and a pipe, and the norm sign of a formula, read back the same
+    const cell = (content: object) => ({
+      type: 'tableCell',
+      content: [{ type: 'paragraph', content: [content] }],
+    })
+    const written = await serializeMarkdown({
+      type: 'doc',
+      content: [
+        {
+          type: 'table',
+          content: [
+            {
+              type: 'tableRow',
+              content: [
+                cell({ type: 'text', text: 'a\\|b' }),
+                cell({ type: 'inlineMath', attrs: { latex: '\\|x\\|' } }),
+              ],
+            },
+          ],
+        },
+      ],
+    })
+    const again = JSON.stringify(await parseMarkdown(written))
+    expect(again).toContain('"text":"a\\\\|b"')
+    expect(again).toContain('"latex":"\\\\Vert x\\\\Vert"')
+  })
+
   it("a table is as wide as the page's text", async () => {
     const xml = documentXml(await markdownToDocx('| A | B | C |\n|---|---|---|\n| 1 | 2 | 3 |\n'))
     const grid = [...xml.matchAll(/<w:gridCol w:w="(\d+)"/g)].map((match) => Number(match[1]))

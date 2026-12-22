@@ -28,7 +28,15 @@ async function modules() {
   ])
   const extensions = [
     starter.StarterKit.configure({ link: { openOnClick: false }, underline: false }),
-    table.TableKit,
+    table.TableKit.configure({ table: false }),
+    table.Table.extend({
+      renderMarkdown: (node, helpers) =>
+        table.renderTableToMarkdown(withTableMath(node), {
+          ...helpers,
+          renderChildren: (nodes, separator) =>
+            escapePipes(helpers.renderChildren(nodes, separator)),
+        }),
+    }),
     list.TaskList,
     list.TaskItem.configure({ nested: true }),
     image.Image.configure({ inline: true, allowBase64: true }),
@@ -84,6 +92,25 @@ async function modules() {
     }),
   ]
   return { Editor: core.Editor, extensions }
+}
+
+/** a cell's Markdown with each bare `|` escaped, in formulas and code too: any other ends the cell */
+const escapePipes = (markdown: string) =>
+  markdown.replace(/(\\*)\|/g, (pipe, slashes: string) =>
+    slashes.length % 2 ? pipe : `${slashes}\\|`,
+  )
+
+/** a table with the formulas' `\|` written `\Vert`: the row's reader takes `\|` for a plain `|` */
+function withTableMath(node: JSONContent): JSONContent {
+  if (node.type === 'inlineMath') {
+    const latex = String(node.attrs?.latex ?? '').replace(
+      /(\\*)\|(?=([A-Za-z])?)/g,
+      (pipe, slashes: string, letter?: string) =>
+        slashes.length % 2 ? `${slashes.slice(1)}\\Vert${letter ? ' ' : ''}` : pipe,
+    )
+    return { ...node, attrs: { ...node.attrs, latex } }
+  }
+  return node.content ? { ...node, content: node.content.map(withTableMath) } : node
 }
 
 function mathToken(type: string, match: { raw: string; latex: string } | undefined) {
