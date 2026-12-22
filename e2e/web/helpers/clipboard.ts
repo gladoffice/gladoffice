@@ -30,7 +30,9 @@ export async function copiedText(page: Page): Promise<string | undefined> {
   // a persistent context (the extension's Chromium profiles) has no browser()
   if (page.context().browser()?.browserType().name() === 'webkit')
     return page.evaluate(() => (window as Window & { __copiedText?: string }).__copiedText)
-  return page.evaluate(() => navigator.clipboard.readText())
+  // the Windows clipboard holds text with CRLF line ends, and reads it back so
+  const text = await page.evaluate(() => navigator.clipboard.readText())
+  return text.replaceAll('\r\n', '\n')
 }
 
 /** Whether this browser build's own clipboard carries HTML from a copy to a paste. */

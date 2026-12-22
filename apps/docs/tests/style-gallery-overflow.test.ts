@@ -3,6 +3,8 @@
 // Regression (feedback row 53): the home-tab style gallery clipped overflowing
 // cards with no way to reach them. The gallery must show a "more styles"
 // expander whenever cards are cut off, and the expander grid must list every style.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { Editor } from '@tiptap/core'
@@ -122,4 +124,30 @@ describe('style gallery overflow', () => {
     expect(editor.isActive('docHeading', { level: 1 })).toBe(true)
     expect(container.querySelector('.style-gallery-menu')).toBeNull()
   })
+})
+
+it('keeps the Styles group as wide without the expander as with it', () => {
+  const css = readFileSync(join(__dirname, '../src/renderer/styles.css'), 'utf8')
+  const rule = (selector: string) =>
+    new RegExp(`(?:^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(
+      css,
+    )?.[1] ?? ''
+  const px = (body: string, property: string) => {
+    const value = new RegExp(`(?:^|;|\\s)${property}:\\s*([^;]+);`).exec(body)?.[1] ?? ''
+    const sum = value.replace(/^calc\((.*)\)$/, '$1')
+    return sum.split('+').reduce((total, term) => {
+      const [a, b] = term.split('*').map((part) => parseFloat(part))
+      return total + (b === undefined ? a : a * b)
+    }, 0)
+  }
+  const gallery = px(rule('.style-gallery'), 'min-width')
+  const alone = px(
+    rule('.style-gallery-wrap:not(:has(> .style-gallery-more)) > .style-gallery'),
+    'min-width',
+  )
+  const expander = px(rule('.style-gallery-more'), 'width')
+  const gap = px(rule('.style-gallery-wrap'), 'gap')
+  expect(gallery).toBe(3 * 74 + 2 * 4)
+  // the expander appears after the ribbon folded its groups; it must not widen the row then
+  expect(alone).toBe(gallery + gap + expander)
 })

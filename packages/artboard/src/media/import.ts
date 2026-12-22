@@ -3,7 +3,7 @@
 // length (docs/spec/video.md, 11).
 import { blobToDataUrl, parseDataUrl } from '@gladoffice/platform/base64'
 import type { MediaElement } from '../types'
-import { createMedia, MEDIA_TYPES } from './media'
+import { createMedia, drawableMediaSrc, MEDIA_TYPES } from './media'
 
 /** a media file's length, ms, from its metadata (undefined when it says none) */
 const lengthOf = (media: HTMLMediaElement) =>
@@ -68,7 +68,7 @@ function videoFrame(src: string, at = 0.1): Promise<Frame | 'broken' | null> {
       })
     }
     video.onerror = () => done('broken')
-    video.src = src
+    video.src = drawableMediaSrc(src)
   })
 }
 

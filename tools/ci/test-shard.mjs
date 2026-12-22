@@ -15,7 +15,7 @@
  */
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { dirname, join, normalize, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -23,15 +23,18 @@ const ZH_TW = 'node tools/zh-tw.mjs'
 
 /**
  * Seconds a command took on a 20-thread machine (vitest's Duration, 2026-11-14 and
- * 2026-11-17); a command not listed counts 5. Only the balance depends on them.
+ * 2026-11-17); a command not listed counts 5. Only the balance depends on them. The parts of
+ * test:web:unit (web, `node --test`, ai-web, xlsx-wasm, trace-wasm) share the 170 it took as
+ * their times on GitHub's runner do (run 50917840093).
  */
 export const WEIGHTS = {
   'bun run --filter @gladoffice/templates test': 412,
   'bun run --filter @gladoffice/html2docx test': 196,
   'bun run --filter @gladoffice/docs test': 194,
-  'bun run test:web:unit': 170,
   'bun run --filter @gladoffice/sheets test': 103,
   'bun run --filter gladoffice test': 81,
+  'bun run --filter @gladoffice/web test': 71,
+  'node --test': 68,
   'bun run --filter @gladoffice/docx-engine test': 66,
   'bun run --filter @gladoffice/pptx-engine test': 58,
   'bun run --filter @gladoffice/stylepick test': 58,
@@ -46,29 +49,45 @@ export const WEIGHTS = {
   'bun run --filter @gladoffice/music test': 16,
   'bun run --filter @gladoffice/svg test': 16,
   'bun run --filter @gladoffice/music-core test': 15,
+  'bun run --filter @gladoffice/ai-web test': 11,
   'bun run --filter @gladoffice/image-editor test': 11,
   'bun run --filter @gladoffice/file-parse test': 11,
+  'bun run --filter @gladoffice/xlsx-wasm test': 10,
+  'bun run --filter @gladoffice/trace-wasm test': 9,
 }
 
-/** test:all's commands, without the zh-TW generation the setup runs once */
-export function testCommands(script) {
+/** the tools' tests are one long command, weighed by its start */
+export const weightOf = (command) =>
+  WEIGHTS[command.startsWith('node --test ') ? 'node --test' : command] ?? 5
+
+/**
+ * test:all's commands, without the zh-TW generation the setup runs once. A root script that is
+ * itself a chain gives its parts: a chain stops at its first failure, and a passed retry of
+ * that one (rerunFailedFiles) would pass the parts that never ran.
+ */
+export function testCommands(script, scripts) {
   return script
     .split('&&')
     .map((command) => command.trim())
     .filter((command) => command && command !== ZH_TW)
+    .flatMap((command) => {
+      const own = scripts[command.match(/^bun run (\S+)$/)?.[1]]
+      return own?.includes('&&') ? testCommands(own, scripts) : [command]
+    })
 }
 
 /** The commands of shard `index` (1-based) of `total`, in test:all's order. */
 export function shard(commands, index, total) {
   if (!(Number.isInteger(index) && Number.isInteger(total) && index >= 1 && index <= total))
     throw new Error(`No shard ${index}/${total}`)
-  const weight = (command) => WEIGHTS[command] ?? 5
-  const order = [...new Set(commands)].sort((a, b) => weight(b) - weight(a) || a.localeCompare(b))
+  const order = [...new Set(commands)].sort(
+    (a, b) => weightOf(b) - weightOf(a) || a.localeCompare(b),
+  )
   const loads = Array(total).fill(0)
   const mine = new Set()
   for (const command of order) {
     const lightest = loads.indexOf(Math.min(...loads))
-    loads[lightest] += weight(command)
+    loads[lightest] += weightOf(command)
     if (lightest === index - 1) mine.add(command)
   }
   return commands.filter((command) => mine.has(command))
@@ -81,7 +100,7 @@ async function main(argv) {
     return 2
   }
   const pkg = JSON.parse(readFileSync(new URL('package.json', `file://${root}`), 'utf8'))
-  const mine = shard(testCommands(pkg.scripts['test:all']), index, total)
+  const mine = shard(testCommands(pkg.scripts['test:all'], pkg.scripts), index, total)
   if (argv.includes('--list')) {
     for (const command of mine) console.log(command)
     return 0
@@ -191,6 +210,11 @@ export async function pausedStack(pid, waitMs = 10_000) {
   }
 }
 
+// GitHub escapes `%`, `:` and `,` in an annotation's properties, and vitest writes the file
+// with forward slashes, so a Windows path starts `C%3A/`
+const annotationPath = (file) =>
+  normalize(file.replace(/%(25|3A|2C)/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16))))
+
 /**
  * Runs `command`, passing its output through; resolves false when it fails or stays quiet
  * for `quietMs`, in which case its processes are listed (a vitest worker names its test
@@ -211,7 +235,7 @@ export function runCommand(command, { quietMs = QUIET_LIMIT_MS, cwd = root, anno
       partial = lines.pop() ?? ''
       for (const line of lines) {
         const file = line.match(/::error file=([^,]+),/)?.[1]
-        if (file) annotated.push(file)
+        if (file) annotated.push(annotationPath(file))
         else if (/Unhandled (Error|Rejection)/.test(line)) annotated.push('(unhandled)')
       }
     }
@@ -240,19 +264,22 @@ export function runCommand(command, { quietMs = QUIET_LIMIT_MS, cwd = root, anno
       annotated?.push('(quiet)')
       console.error(`\n${command}: no output for ${Math.round(quietMs / 1000)} s; its processes:`)
       if (posix && child.pid !== undefined) {
-        const ps = spawnSync(
-          'ps',
-          ['-o', 'pid,stat,pcpu,etime,rss,args', '-s', String(child.pid)],
-          {
-            encoding: 'utf8',
-          },
-        )
-        console.error(ps.stdout || ps.error?.message)
-        // node or a vitest worker (named `vitest <file>`); a shell or bun would end on SIGUSR1
-        const busiest = (ps.stdout ?? '')
+        // every process, filtered by its group (the detached child's pid): `ps -s` lists a
+        // session on Linux only, and macOS's ps has no such option
+        const ps = spawnSync('ps', ['-A', '-o', 'pgid=,pid=,stat=,pcpu=,etime=,rss=,args='], {
+          encoding: 'utf8',
+        })
+        const group = (ps.stdout ?? '')
           .split('\n')
-          .slice(1)
           .map((line) => line.trim().split(/\s+/))
+          .filter(([pgid]) => pgid === String(child.pid))
+          .map((columns) => columns.slice(1))
+        console.error(
+          ps.error?.message ??
+            ['PID STAT %CPU ELAPSED RSS COMMAND', ...group.map((c) => c.join(' '))].join('\n'),
+        )
+        // node or a vitest worker (named `vitest <file>`); a shell or bun would end on SIGUSR1
+        const busiest = group
           .filter(
             ([, , , , , program]) => program === 'vitest' || /(^|\/)node$/.test(program ?? ''),
           )
@@ -262,7 +289,11 @@ export function runCommand(command, { quietMs = QUIET_LIMIT_MS, cwd = root, anno
           console.error(`the JavaScript stack of ${busiest[0]}:\n${stack ?? '  (no answer)'}`)
         }
         process.kill(-child.pid, 'SIGKILL')
-      } else child.kill('SIGKILL')
+      } else if (child.pid !== undefined)
+        // Windows has no process groups: killing the shell alone leaves its child holding the
+        // pipes, and the command never closes (the release suite's os-build hung on it)
+        spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'])
+      else child.kill('SIGKILL')
     }
     child.stdout.on('data', (data) => (process.stdout.write(data), noteOut(data), arm()))
     child.stderr.on('data', (data) => (process.stderr.write(data), noteErr(data), arm()))

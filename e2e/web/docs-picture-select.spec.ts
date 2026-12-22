@@ -196,24 +196,31 @@ test('Docs a run picture resizes with its handles and takes the Image Format tab
 test('Docs a floating picture drags to a new place that saves and reopens there, and undo puts it back', async ({
   page,
 }, testInfo) => {
+  test.slow()
   const root = await open(page, '07-images-floating.docx')
-  const paper = async () => (await root.locator('.page-wrap').first().boundingBox())!
-  // the picture's place on the paper (none while a redraw replaces it, so a poll asks again)
-  const placeOf = async (picture: Locator) => {
-    const [box, sheet] = [await picture.boundingBox(), await paper()]
-    return box ? { x: box.x - sheet.x, y: box.y - sheet.y } : { x: NaN, y: NaN }
-  }
+  // the picture's place on the paper (none while a redraw replaces it, so a poll asks again),
+  // both boxes read at once: the Image Format tab fills in after the click and moves the
+  // paper down, on Windows between two separate reads
+  const placeOf = (selector: string) =>
+    root.locator('body').evaluate((body, selector) => {
+      const img = body.querySelector(selector)?.getBoundingClientRect()
+      const sheet = body.querySelector('.page-wrap')!.getBoundingClientRect()
+      return img?.width ? { x: img.left - sheet.left, y: img.top - sheet.top } : { x: NaN, y: NaN }
+    }, selector)
   const square = root.locator('img.doc-inline-img--wrap-square-right')
   const at = await centre(square)
   await page.mouse.click(at.x, at.y)
-  const start = await placeOf(square)
+  await expect(
+    root.getByTestId('docs-picture-format').locator('[data-command="picture.ribbonRotateRight"]'),
+  ).toBeEnabled()
+  const start = await placeOf('img.doc-inline-img--wrap-square-right')
   await page.mouse.move(at.x, at.y)
   await page.mouse.down()
   await page.mouse.move(at.x - 120, at.y + 30, { steps: 6 })
   await page.mouse.up()
-  const picture = root.locator('img[data-inline-image][src]').first()
+  const picture = 'img[data-inline-image][src]'
   // the drop redraws the picture, which has no box for a moment
-  await expect(picture).toBeVisible()
+  await expect(root.locator(picture).first()).toBeVisible()
   let moved = start
   await expect
     .poll(async () => Math.round((moved = await placeOf(picture)).x))
@@ -229,6 +236,11 @@ test('Docs a floating picture drags to a new place that saves and reopens there,
   await page.keyboard.press('ControlOrMeta+z')
   await expect.poll(async () => Math.round((await placeOf(picture)).x)).toBe(Math.round(start.x))
   await dropFile(page, 'Moved.docx', bytes, DOCX)
+  // until its tab is shown, the first document's editor is the open one (a slow machine)
+  await expect(page.locator('.tab', { hasText: 'Moved.docx' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
   const reopened = await editor(page, 'docs')
   const again = reopened.locator('img[data-inline-image][src]').first()
   await again.scrollIntoViewIfNeeded()

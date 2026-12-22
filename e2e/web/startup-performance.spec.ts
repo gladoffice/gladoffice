@@ -115,16 +115,19 @@ test.describe('Home heading in the HTML', () => {
     const heading = page.locator('h1')
     await expect(heading).toHaveText(enStrings.slogan)
     const fromHtml = await heading.boundingBox()
-    await page.unroute(scripts)
-    await page.reload()
-    await expect(page.locator('#home-panel h1')).toHaveText(enStrings.slogan)
-    await expect(page.locator('.first-paint')).toHaveCount(0)
+    // the app in a page of its own: in Playwright's WebKit the page whose module preloads the
+    // route refused never requests them again, so a reload or a new load there never starts
+    // the app (release suite, 2026-12-21)
+    const app = await page.context().newPage()
+    await app.setViewportSize({ width: 412, height: 823 })
+    await app.goto('/')
+    await expect(app.locator('#home-panel h1')).toHaveText(enStrings.slogan)
+    await expect(app.locator('.first-paint')).toHaveCount(0)
     // once Home has measured its scrollbar's room (--home-scrollbar), which a phone's overlay
     // scrollbar does not take
-    await expect.poll(() => page.locator('#home-panel h1').boundingBox()).toEqual(fromHtml)
+    await expect.poll(() => app.locator('#home-panel h1').boundingBox()).toEqual(fromHtml)
     // in another language the HTML's English heading never shows
-    await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'de'))
-    await page.route(scripts, (route) => route.abort())
+    await app.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'de'))
     await page.goto('/')
     await expect(page.locator('.first-paint h1')).toBeHidden()
   })

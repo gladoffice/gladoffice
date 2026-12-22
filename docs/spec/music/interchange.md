@@ -1163,8 +1163,9 @@ Acceptance (in `packages/music-core/tests/abc.test.ts`):
   `music mp3 produces deterministic bytes`,
   `music mp3 decodes exact lengths and preserves the aligned tail in FFmpeg`,
   `music editor opens the sample, plays, edits a note and exports wav and mp3`.
-  FFmpeg tests skip when it is absent; Chromium checks exported MP3 duration
-  within 1 ms of the WAV render.
+  FFmpeg tests skip when it is absent; the browsers check exported MP3 duration
+  within 1 ms of the WAV render, after the Audio editor's own trim (`mp3Trim`) where the
+  decoder keeps every frame (WebKit on macOS; audio.md, Formats).
   FFmpeg decoding selects the MP3 demuxer explicitly: FFmpeg 8.0.1's automatic
   probe misidentifies the 1,152-sample 44.1 kHz chirp as VVC, although its MP3
   demuxer decodes the file to exactly 1,152 samples.

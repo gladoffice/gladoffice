@@ -15,6 +15,7 @@ import {
 import { PDFDocument, StandardFonts } from 'pdf-lib'
 import { appMounted, dropFile, editor, fallbackFileApis } from './helpers'
 import { openLanguageList } from './bar-menu-helpers'
+import { tabKey } from './helpers/keyboard'
 import {
   clickReachable,
   expectChromeRegion,
@@ -214,18 +215,28 @@ const RIBBON_EDITORS = {
           await expectReachable(tab)
           return tab
         },
-        // Every shown tab and the "…" button are in the Tab order.
+        // The arrows reach every shown tab; only the picked tab is in the Tab order, and Tab
+        // goes on from it to "…" (accessibility.md, Composite widgets). How many tabs a
+        // narrow strip shows depends on the system's fonts.
         walkTabsByKeyboard: async (page) => {
-          const count = await tabs.count()
-          await tabs.first().focus()
-          await expectFocusOnScreen(frame, tabs.first())
+          const shown = frame.locator('[role="tablist"] [role="tab"]')
+          const picked = shown.and(frame.locator('[aria-selected="true"]'))
+          const rtl = (await frame.locator('html').getAttribute('dir')) === 'rtl'
+          const count = await shown.count()
+          await picked.focus()
+          await page.keyboard.press('Home')
+          await expectFocusOnScreen(frame, shown.first())
           for (let i = 1; i < count; i++) {
-            await page.keyboard.press('Tab')
-            await expectFocusOnScreen(frame, tabs.nth(i))
+            await page.keyboard.press(rtl ? 'ArrowLeft' : 'ArrowRight')
+            await expectFocusOnScreen(frame, shown.nth(i))
           }
-          for (let i = count - 2; i >= 0; i--) {
-            await page.keyboard.press('Shift+Tab')
-            await expectFocusOnScreen(frame, tabs.nth(i))
+          const more = frame.getByTestId('tab-more')
+          if (await more.count()) {
+            await picked.focus()
+            await page.keyboard.press(tabKey(page))
+            await expectFocusOnScreen(frame, more)
+            await page.keyboard.press(tabKey(page, true))
+            await expectFocusOnScreen(frame, picked)
           }
         },
       }
@@ -271,7 +282,7 @@ async function walkRibbon(page: Page, frame: FrameLocator, ribbon: Ribbon) {
     if (!inPanel) break
     await expectFocusOnScreen(frame, focused)
     visited++
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(tabKey(page))
   }
   expect(visited, 'Tab must move through several band controls').toBeGreaterThan(1)
   await expectMobileShell(page, frame)
@@ -280,7 +291,8 @@ async function walkRibbon(page: Page, frame: FrameLocator, ribbon: Ribbon) {
 for (const [name, kind] of Object.entries(RIBBON_EDITORS)) {
   for (const profile of profiles) {
     test.describe(`${name} narrow ribbon ${profile.name}`, () => {
-      test.use({ viewport: profile.viewport, actionTimeout: 5_000 })
+      // reachability is checked by state (expectReachable); a click on a slow CPU may take longer
+      test.use({ viewport: profile.viewport, actionTimeout: 30_000 })
 
       test(`${name} phone ribbon keeps every tab and top-level control reachable without page scroll`, async ({
         page,

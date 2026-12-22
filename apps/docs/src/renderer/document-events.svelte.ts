@@ -154,6 +154,11 @@ export function createDocumentEvents(
         x = c.left
         y = c.bottom
       }
+      // Safari on macOS selects the word under a right-click before this event, and
+      // ProseMirror would read it only at the next selectionchange, after the menu captured
+      // the old selection: the menu then greyed out (docs-context-menu-ui.md)
+      if (editor && !fromKeyboard)
+        (editor.view as unknown as { domObserver: { flush(): void } }).domObserver.flush()
       let imageSrc: string | null = null
       // Word behavior: right-clicking outside the selection moves the cursor there first (menu items act on the clicked block)
       if (editor && inBody) {

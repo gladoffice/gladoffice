@@ -231,6 +231,13 @@ its webm clip and comes back`, `a recorder that cannot start stops the shared sc
   "Start automatically in a show" sets a Play with the page. It is on when any of the
   clip's effects is a Play with the page (not only the first), and turning it off
   removes those, keeping the clip's other effects.
+- **Players that are drawn.** The editor's `<video>` players (the canvas's player, the
+  poster grab on insert, the timeline's frame thumbnails, the video export's frames) load
+  a `data:` clip from a `blob:` URL of the same bytes, one per clip for the visit: Safari
+  gives a `data:` video an origin of its own, so drawing its frame taints the canvas and
+  the poster grab threw, which left the clip out. Acceptance: `plays a data clip from one
+blob URL of its bytes, other URLs as they are`, and on macOS WebKit `a video is inserted,
+played and saved as pptx` and `a dropped video becomes a clip the scene's length`.
 - **Editing:** Insert › Video and Insert › Audio take a file (mp4, webm, mov; mp3, m4a,
   wav, ogg). The same files also go in from the Uploads panel (its file picker and drop
   zone take pictures, video and audio; a clip is listed with its poster or a film or note

@@ -4,6 +4,7 @@
 import { expect, test, type Frame, type FrameLocator, type Page } from '@playwright/test'
 import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import { editor } from './helpers'
+import { caretKey } from './helpers/keyboard'
 
 const TEMPLATE = 'website-mermaid-day-bristol-g33799'
 /** the call to action, eleven groups deep (ids are new in every document) */
@@ -56,7 +57,7 @@ test('double-clicks reach a text deep in a website section and edit it in place'
   await text.dblclick()
   const box = frame.locator(`[data-el-id="${TEXT}"] [contenteditable="true"]`)
   await expect(box).toBeVisible()
-  await page.keyboard.press('Control+End')
+  await page.keyboard.press(caretKey('Control+End'))
   await page.keyboard.type(' now')
   await expect(box).toContainText('See the tide table now')
 

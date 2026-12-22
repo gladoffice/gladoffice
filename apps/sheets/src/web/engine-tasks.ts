@@ -32,22 +32,32 @@ export type TextOpened<T = unknown> = CsvOpenResult<T> & {
   partialJson?: true
 }
 
-/** The archive commands over the engine in this worker: no copy crosses a thread. */
+/**
+ * The archive commands over the engine in this worker: no copy crosses a thread. Each call
+ * reports a finished step: at Excel's row limit the array-formula scan took 39 s and the row
+ * read 25 s in Firefox under Playwright, one step together and over the one-minute limit of
+ * a save that stops moving (bridge.ts)
+ */
 function archiveClient(context: EngineTaskContext, generated = false) {
+  const call = <T>(command: Parameters<EngineTaskContext['call']>[0], ...args: unknown[]) => {
+    const result = context.call<T>(command, ...args)
+    context.progress()
+    return result
+  }
   return {
     archiveManifest: async (bytes: Uint8Array) =>
-      context.call<ArchiveEntry[]>('archiveManifest', bytes, generated),
+      call<ArchiveEntry[]>('archiveManifest', bytes, generated),
     readEntries: async (bytes: Uint8Array, names: readonly string[]) =>
-      context.call<BytesEntry[]>('readEntries', bytes, names, generated),
+      call<BytesEntry[]>('readEntries', bytes, names, generated),
     readSheetRows: async (bytes: Uint8Array, name: string, rows: readonly number[]) =>
-      context.call<SheetRows>('readSheetRows', bytes, name, rows, generated),
+      call<SheetRows>('readSheetRows', bytes, name, rows, generated),
     scanEntries: async (bytes: Uint8Array, names: readonly string[], needle: string) =>
-      context.call<string[]>('scanEntries', bytes, names, needle, generated),
+      call<string[]>('scanEntries', bytes, names, needle, generated),
     arrayRanges: async (bytes: Uint8Array, name: string) =>
-      context.call<string[]>('arrayRanges', bytes, name, generated),
+      call<string[]>('arrayRanges', bytes, name, generated),
     saveArchive: async (bytes: Uint8Array, changes: unknown) =>
       // The planner has already read and validated this session archive. Its output can grow.
-      context.call<Uint8Array>('saveArchive', bytes, changes, true),
+      call<Uint8Array>('saveArchive', bytes, changes, true),
   }
 }
 

@@ -185,6 +185,27 @@ it('Docs Svelte root sends shortcuts only to the focused document host', async (
   expect(first.controller.showFind).toBe(false)
 })
 
+it('Docs Svelte root takes a shortcut pressed with nothing focused after a press on its chrome', async () => {
+  // Safari focuses no button on a click: the key then goes to the page's body
+  const first = await ui()
+  const second = await ui()
+  const find = () =>
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'KeyF', key: 'f', ctrlKey: true, bubbles: true }),
+    )
+  const pressed = first.target.querySelector<HTMLButtonElement>('[data-ribbon-tab="view"]')!
+  pressed.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+  ;(document.activeElement as HTMLElement | null)?.blur()
+  find()
+  expect(first.controller.showFind).toBe(true)
+  expect(second.controller.showFind).toBe(false)
+  first.controller.setShowFind(false)
+  // a press beside every document leaves the page's keys alone
+  document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+  find()
+  expect(first.controller.showFind).toBe(false)
+})
+
 it('Docs Svelte root opens the same document again from View New Tab', async () => {
   const { target, openCopy } = await ui()
   target.querySelector<HTMLButtonElement>('[data-ribbon-tab="view"]')!.click()

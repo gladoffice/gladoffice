@@ -342,6 +342,11 @@
       }),
     })
     onView(view)
+    // CodeMirror gives the focus back to the text when a panel closes only while the panel
+    // holds it, and Safari takes it away on a press of a button: it stays in the field
+    host.addEventListener('mousedown', (event) => {
+      if ((event.target as Element).closest('.cm-panel button')) event.preventDefault()
+    })
     return () => {
       clearTimeout(pauseTimer)
       view?.destroy()

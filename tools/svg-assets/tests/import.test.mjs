@@ -14,7 +14,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { test, after } from 'node:test'
 import { TARGETS } from '../../model-library/translate.mjs'
 import { MAX_LIBRARY_FILES, importAssets, readApproved } from '../import.mjs'
@@ -81,6 +81,7 @@ const filesOf = (out) =>
   readdirSync(out, { recursive: true })
     .map(String)
     .filter((rel) => statSync(join(out, rel)).isFile())
+    .map((rel) => rel.split(sep).join('/'))
     .sort()
 
 test('the approval file lists one id per line, blank lines and comments skipped', () => {

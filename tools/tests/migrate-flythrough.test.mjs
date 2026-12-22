@@ -81,11 +81,22 @@ test("the rules rename the fly-through's files, names and words and keep the oth
   )
 })
 
+// core.autocrlf off: GitHub's Windows runner turns it on globally, and its checkouts would
+// write the compared files with CRLF
 const git = (cwd, ...args) =>
-  execFileSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@example.invalid', ...args], {
-    cwd,
-    encoding: 'utf8',
-  })
+  execFileSync(
+    'git',
+    [
+      '-c',
+      'user.name=T',
+      '-c',
+      'user.email=t@example.invalid',
+      '-c',
+      'core.autocrlf=false',
+      ...args,
+    ],
+    { cwd, encoding: 'utf8' },
+  )
 const put = (root, path, text) => {
   mkdirSync(dirname(join(root, path)), { recursive: true })
   writeFileSync(join(root, path), text)

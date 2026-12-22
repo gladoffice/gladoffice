@@ -1199,6 +1199,31 @@ describe('audio editor usability', () => {
     expect(document.activeElement).toBe(effects)
   })
 
+  it('an item pressed with the focus moving to nothing or to the editor around it still runs', async () => {
+    await open(wavFile())
+    const effects = button('Effects')
+    // focus moving to another control outside closes the menu
+    effects.click()
+    flushSync()
+    button('Gain').dispatchEvent(
+      new FocusEvent('focusout', { bubbles: true, relatedTarget: button('Play') }),
+    )
+    flushSync()
+    expect(host.querySelector('[role="menu"]')).toBeNull()
+    effects.click()
+    flushSync()
+    const gain = button('Gain')
+    // Safari's press on a menu item: before the click the focus leaves for the nearest
+    // ancestor that takes it (the editor), or for nothing
+    for (const relatedTarget of [null, host.querySelector('.au-editor')]) {
+      gain.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget }))
+      flushSync()
+      expect(gain.isConnected).toBe(true)
+    }
+    gain.click()
+    await vi.waitFor(() => expect(host.querySelector('[role="dialog"]')).not.toBeNull())
+  })
+
   it('effect values out of range are clamped and an empty one takes its default', async () => {
     const ctx = await open(wavFile())
     // a stale message goes when a dialog opens

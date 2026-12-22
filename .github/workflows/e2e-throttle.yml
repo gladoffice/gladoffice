@@ -45,14 +45,18 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup
+      # font-site.spec.ts and template-site.spec.ts read packed files when they are listed
+      - name: Setup with every pack
         uses: ./.github/actions/web-setup
+        with:
+          packs: all
       - name: The tests and the shards
         id: plan
         shell: bash
         env:
           TESTS: ${{ inputs.tests }}
         run: |
+          node tools/ci/e2e-throttle.mjs inputs "$RATE" "$REPEATS" "$SHARDS"
           tr ';' '\n' <<< "$TESTS" > throttle-entries.txt
           node tools/ci/e2e-throttle.mjs select throttle-entries.txt throttle-tests.txt
           echo "shards=$(node -p 'JSON.stringify(Array.from({ length: Number(process.env.SHARDS) }, (_, n) => n + 1))')" >> "$GITHUB_OUTPUT"
@@ -184,11 +188,10 @@ jobs:
           bunx playwright merge-reports --reporter json throttle/blobs
           status=0
           {
-            echo "Pages ${RATE}x slower, tests of $GITHUB_SHA, build:"
-            echo '```'
-            find throttle -name build.json -print -quit | xargs cat
+            # the commit alone: the whole file is 2 MB, and a step summary holds 1 MB
+            build=$(find throttle -name build.json -print -quit)
+            echo "Pages ${RATE}x slower, tests of $GITHUB_SHA, build of $(jq -r .commit "$build")."
             echo
-            echo '```'
             echo "Runner speed (ms of tools/ci/e2e-throttle.mjs speed, a shard each): $(cat throttle/throttle-info-*/speed-*.txt | sort -n | xargs)"
             echo
           } > throttle/summary.md

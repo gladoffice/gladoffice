@@ -158,10 +158,13 @@
     !!fitted && ed.view.zoom === fitted.zoom && ed.view.x === fitted.x && ed.view.y === fitted.y
   $effect(() => {
     if (!ed.viewport) return
-    const observer = new ResizeObserver(() => {
-      if (!ed.viewport) return
-      ed.vw = ed.viewport.clientWidth
-      ed.vh = ed.viewport.clientHeight
+    // the entry's size (the viewport has no padding, border or scrollbar), never a layout read:
+    // WebKit reports before the lazy stylesheet has loaded, and a read then forces the layout
+    // it held back, which it reports as a ResizeObserver loop error
+    const observer = new ResizeObserver(([entry]) => {
+      if (!ed.viewport || !entry) return
+      ed.vw = Math.round(entry.contentRect.width)
+      ed.vh = Math.round(entry.contentRect.height)
       // untracked: a test's ResizeObserver may call back inside this effect
       if ((!fitted || untrack(untouched)) && ed.vw && ed.vh) {
         fitted = ed.fit(doc.width, doc.height, ed.vw, ed.vh)
@@ -439,6 +442,7 @@
           bind:this={ed.canvas}
           data-pe-canvas
           tabindex="-1"
+          aria-busy={ed.busy || ed.loadingTool ? 'true' : undefined}
           onpointerdown={(e) => {
             if (ed.queue.running) return
             ed.anim?.edited()

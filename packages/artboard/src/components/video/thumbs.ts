@@ -2,6 +2,7 @@
 // Frame thumbnails for a video clip's time bar (docs/spec/video.md, 11, Timeline): decoded
 // on demand with one hidden <video> per source, one frame at a time, kept as small JPEGs
 // by source and moment (to 100 ms) for the rest of the visit.
+import { drawableMediaSrc } from '../../media/media'
 
 /** px tall a thumbnail is drawn at (twice the bar's height, for sharp screens) */
 const HEIGHT = 48
@@ -60,7 +61,7 @@ async function decode(src: string, at: number): Promise<string | null> {
   try {
     if (loaded !== src) {
       const ready = once('loadeddata')
-      v.src = src
+      v.src = drawableMediaSrc(src)
       loaded = src
       if (!(await ready)) throw new Error('not decodable')
     }

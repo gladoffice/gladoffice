@@ -56,6 +56,8 @@ describe('format bubble fit', () => {
       }
       return { lines, list, action: fitFormats(list)! }
     }
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => frames.push(frame))
     const a = bubble('a', [40, 90, 30])
     const b = bubble('b', [50, 110, 60])
     expect(instances).toBe(1)
@@ -64,11 +66,45 @@ describe('format bubble fit', () => {
       [a.list, b.list].map((target) => ({ target }) as unknown as ResizeObserverEntry),
       {} as ResizeObserver,
     )
+    for (const frame of frames.splice(0)) frame(0)
     expect(log.indexOf('write a')).toBeGreaterThan(log.lastIndexOf('read b'))
     expect(a.lines.style.getPropertyValue('--format-line-width')).toBe('90px')
     expect(b.lines.style.getPropertyValue('--format-line-width')).toBe('110px')
     a.action.destroy()
     expect(unobserve).toHaveBeenCalledWith(a.list)
+    vi.unstubAllGlobals()
+  })
+
+  it('format bubbles measure in the frame after their observer reports', async () => {
+    // a fresh module: its one observer is made by the stand-in below
+    vi.resetModules()
+    const fresh = await import('../../src/format-fit')
+    let callback: ResizeObserverCallback | undefined
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(fn: ResizeObserverCallback) {
+          callback = fn
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => frames.push(frame))
+    const lines = document.createElement('span')
+    const list = document.createElement('span')
+    lines.append(list)
+    let reads = 0
+    list.getBoundingClientRect = () => (reads++, { left: 0 }) as DOMRect
+    Object.defineProperty(list, 'clientWidth', { get: () => (reads++, 200) })
+    const action = fresh.fitFormats(list)!
+    callback!([{ target: list } as unknown as ResizeObserverEntry], {} as ResizeObserver)
+    expect(reads).toBe(0)
+    for (const frame of frames.splice(0)) frame(0)
+    expect(reads).toBeGreaterThan(0)
+    action.destroy()
     vi.unstubAllGlobals()
   })
 

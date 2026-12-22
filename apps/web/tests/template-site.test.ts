@@ -12,7 +12,7 @@ import {
 import { gunzipSync } from 'node:zlib'
 import { decodeWords, decodeCjk, idsFingerprint } from '@gladoffice/artboard/search/staged-file.mjs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { describe, expect, it, onTestFinished } from 'vitest'
 import {
   musicLibraryOut,
@@ -46,6 +46,13 @@ function served(out: string, id: string) {
   return JSON.parse(readFileSync(join(out, templateShardFile(id)), 'utf8'))[id]
 }
 
+/** the paths under `dir`, sorted, with `/` on Windows too (readdirSync gives `\` there) */
+function pathsUnder(dir: string) {
+  return readdirSync(dir, { recursive: true })
+    .map((name) => String(name).replaceAll('\\', '/'))
+    .sort()
+}
+
 describe('template site build', () => {
   it('writes the music library beside the template files in either build mode', () => {
     const root = tempDir('gladoffice-music-library-')
@@ -64,7 +71,7 @@ describe('template site build', () => {
       mkdirSync(out, { recursive: true })
       writeFileSync(join(out, 'stale.json'), '{}')
       expect(writeMusicLibrary(library, out)).toBe(4)
-      expect(readdirSync(out, { recursive: true }).map(String).sort()).toEqual([
+      expect(pathsUnder(out)).toEqual([
         'catalog.json',
         'i18n',
         'i18n/fr.json',
@@ -86,11 +93,7 @@ describe('template site build', () => {
       mkdirSync(out, { recursive: true })
       writeFileSync(join(out, 'stale.svg'), '<svg/>')
       expect(writeSvgSamples(files, out)).toBe(2)
-      expect(readdirSync(out, { recursive: true }).map(String).sort()).toEqual([
-        'svg-ball.svg',
-        'thumbs',
-        'thumbs/svg-ball.webp',
-      ])
+      expect(pathsUnder(out)).toEqual(['svg-ball.svg', 'thumbs', 'thumbs/svg-ball.webp'])
     }
     // no samples yet: no folder
     const none = join(root, 'dist', 'templates', 'svg')
@@ -124,7 +127,7 @@ describe('template site build', () => {
         assets: [{ view: 'top' }],
       })
       expect(readFileSync(join(library, 'index.json'), 'utf8')).toBe(packedIndex)
-      expect(readdirSync(svg, { recursive: true }).map(String).sort()).toEqual([
+      expect(pathsUnder(svg)).toEqual([
         'library',
         'library/bundles',
         'library/bundles/objects--flat-cut.json',
@@ -177,19 +180,20 @@ describe('template site build', () => {
   })
 
   it('writes the music library for its own origin into dist-music, else beside the template files', () => {
-    // GLADOFFICE_MUSIC_URL: the folder to upload to the R2 bucket, beside dist/
+    // GLADOFFICE_MUSIC_URL: the folder to upload to the R2 bucket, beside dist/ (resolve, as
+    // the build: on Windows the root takes the current drive)
     expect(musicLibraryOut('/repo', '/repo/dist-tmpl', 'https://music0.gladoffice.com/')).toBe(
-      join('/repo', 'dist-music'),
+      resolve('/repo', 'dist-music'),
     )
     expect(musicLibraryOut('/repo', '/repo/dist/templates', 'https://music0.gladoffice.com/')).toBe(
-      join('/repo', 'dist-music'),
+      resolve('/repo', 'dist-music'),
     )
     // without it, the template files' music/ folder, as before
     expect(musicLibraryOut('/repo', '/repo/dist-tmpl', undefined)).toBe(
-      join('/repo', 'dist-tmpl', 'music'),
+      resolve('/repo', 'dist-tmpl', 'music'),
     )
     expect(musicLibraryOut('/repo', '/repo/dist/templates', undefined)).toBe(
-      join('/repo', 'dist', 'templates', 'music'),
+      resolve('/repo', 'dist', 'templates', 'music'),
     )
   })
 

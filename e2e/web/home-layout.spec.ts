@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { dropFile, editor, fallbackFileApis, feature3d, featureSvgAndVideo } from './helpers'
+import { tabKey } from './helpers/keyboard'
 import { listHomeCards } from '../../apps/web/src/home-layout'
 import { balancedColumns } from '../../apps/web/src/home-rows'
 
@@ -138,8 +139,8 @@ test('Home hiding works by keyboard and touch', async ({ page, browser }) => {
   await expect(page.locator('#home-hidden-items')).toBeVisible()
   await page.keyboard.press('Enter')
   await expect(page.locator('#home-hidden-items')).toBeVisible()
-  await page.keyboard.press('Tab')
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
+  await page.keyboard.press(tabKey(page))
   await expect(page.getByRole('button', { name: 'Restore', exact: true })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(page.locator('#home-hidden-items')).toBeHidden()
@@ -409,7 +410,7 @@ test('Home Open quickly closes its folder then slowly opens once on hover and fo
   await expect(button).toHaveCSS('background-color', initial)
   // keyboard focus from the next control: WebKit restarts Tab at the top after blur()
   await page.locator('.create-card.docs').focus()
-  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press(tabKey(page, true))
   await expect(button).toBeFocused()
   await checkSequence()
   await expect(button).not.toHaveCSS('background-color', initial)

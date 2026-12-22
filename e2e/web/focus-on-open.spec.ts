@@ -20,6 +20,7 @@ import {
   repoRoot,
   type Kind,
 } from './helpers'
+import { tabKey } from './helpers/keyboard'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -109,7 +110,7 @@ async function expectFocusShownAfterTab(page: Page, kind: Kind | undefined) {
       host.focus()
     } else (document.activeElement as HTMLElement | null)?.blur()
   }, kind)
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   expect(await keyboardFocusShows(page)).toMatchObject({ shows: true })
 }
 
@@ -230,9 +231,9 @@ test('PDF Tab back into the page stage shows its ring', async ({ page }) => {
   const stage = root.locator('[data-testid="page-stage"]')
   await expect(stage).toBeFocused()
   await expectNoRingOnOpen(page)
-  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press(tabKey(page, true))
   await expect(stage).not.toBeFocused()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   await expect(stage).toBeFocused()
   expect(await keyboardFocusShows(page)).toEqual({ shows: true, at: 'div.stage' })
 })

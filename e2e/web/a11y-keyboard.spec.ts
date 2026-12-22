@@ -5,6 +5,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { homeCardRegistry, type HomeCardEntry } from '../../apps/web/src/shell-registry'
 import { editor, fallbackFileApis, feature3d, featureSvg, featureVideo } from './helpers'
+import { tabKey } from './helpers/keyboard'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -39,7 +40,7 @@ test('the skip link is the first Tab stop and moves the focus into the open edit
   // the skip link comes before the top bar's first control (the open editor's frame keeps
   // the browser's Tab starting point, so the walk starts from the logo backwards)
   await page.locator('.shell-bar .brand').focus()
-  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press(tabKey(page, true))
   const skip = page.locator('.skip-link')
   await expect(skip).toBeFocused()
   await expect(skip).toHaveText('Skip to editor')
@@ -52,14 +53,14 @@ test('the skip link is the first Tab stop and moves the focus into the open edit
 test("the skip link on Home moves the focus to Home's content", async ({ page }) => {
   await page.goto('./')
   await expect(page.locator('.create-card').first()).toBeVisible()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   const skip = page.locator('.skip-link')
   await expect(skip).toBeFocused()
   await expect(skip).toHaveText('Skip to content')
   await page.keyboard.press('Enter')
   await expect(page.locator('#panels')).toBeFocused()
   // the next Tab lands in Home, past the top bar
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   expect(await page.evaluate(() => !!document.activeElement?.closest('#panels'))).toBe(true)
 })
 

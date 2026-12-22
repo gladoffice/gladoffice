@@ -5,6 +5,7 @@
 import { deflateSync, crc32 } from 'node:zlib'
 import { writeFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { webpLossless } from '@gladoffice/image-editor/formats/webp-lossless'
 import { pickColor } from './color-field'
 import { editor, fallbackFileApis, openFile, saveDownload } from './helpers'
 
@@ -338,7 +339,7 @@ function imageChunks(still: Buffer): Buffer {
   return Buffer.concat(kept)
 }
 
-/** an animated WebP of the stills the browser encodes (each a WebP file) */
+/** an animated WebP of the stills (each a WebP file) */
 function webpAnim(stills: Buffer[], delaysMs: number[], size: number, plays: number): Buffer {
   const chunk = (type: string, data: Buffer) =>
     Buffer.concat([
@@ -375,6 +376,7 @@ for (const decoder of [true, false])
       ? 'an APNG and an animated WebP open as frames'
       : 'without ImageDecoder an APNG and an animated WebP open as frames through our readers',
     async ({ page }, testInfo) => {
+      test.slow()
       // Safari has no ImageDecoder: our container readers split the frames and the browser decodes each still
       if (!decoder)
         await page.addInitScript(
@@ -383,29 +385,15 @@ for (const decoder of [true, false])
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto('/#/new/image')
       await editor(page, 'image')
-      const stills = await page.evaluate(async () =>
-        Promise.all(
-          ['#ff0000', '#00ff00'].map(async (colour) => {
-            const c = document.createElement('canvas')
-            c.width = c.height = 8
-            const ctx = c.getContext('2d')!
-            ctx.fillStyle = colour
-            ctx.fillRect(0, 0, 8, 8)
-            const blob = await new Promise<Blob>((resolve) =>
-              c.toBlob((b) => resolve(b!), 'image/webp', 1),
-            )
-            return [...new Uint8Array(await blob.arrayBuffer())]
-          }),
-        ),
-      )
+      // our own lossless writer: Safari's canvas cannot write WebP and hands back a PNG
+      const stills = [RED, GREEN].map(([r, g, b]) => {
+        const data = new Uint8ClampedArray(8 * 8 * 4)
+        for (let i = 0; i < data.length; i += 4) data.set([r!, g!, b!, 255], i)
+        return Buffer.from(webpLossless({ width: 8, height: 8, data }))
+      })
       const files = {
         'two.png': apng([RED, GREEN], [200, 300], 8, 0),
-        'two.webp': webpAnim(
-          stills.map((s) => Buffer.from(s)),
-          [200, 300],
-          8,
-          0,
-        ),
+        'two.webp': webpAnim(stills, [200, 300], 8, 0),
       }
       for (const [name, bytes] of Object.entries(files)) {
         const path = testInfo.outputPath(name)

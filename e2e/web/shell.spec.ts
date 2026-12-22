@@ -16,6 +16,7 @@ import {
 import { homeCategories } from '../../apps/web/src/file-kind'
 import { expectBudget } from '../../tools/testing/perf-gate.mjs'
 import { gladDocument } from './glad-file'
+import { tabKey } from './helpers/keyboard'
 
 // the cards and counts below have SVG and Video in them; feature-off.spec.ts checks a build
 // without (architecture.md, Feature switches)
@@ -146,7 +147,9 @@ function bubbleProblems(page: Page) {
   })
 }
 
-for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 1920, 2560]) {
+// 682 px: the narrowest three-column cards (199 px, shell.md, Balanced create rows), where
+// Music's two nine-character first extensions are the tightest fit
+for (const width of [320, 390, 650, 651, 682, 1050, 1051, 1100, 1101, 1280, 1366, 1920, 2560]) {
   test(`format bubbles stay centred on card borders in one line at ${width} px`, async ({
     page,
   }) => {
@@ -156,8 +159,8 @@ for (const width of [320, 390, 650, 651, 1050, 1051, 1100, 1101, 1280, 1366, 192
     await expect(page.locator('.card-formats')).toHaveCount(feature3d ? 26 : 24)
     await expect(page.locator('.templates-section')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
-    const problems = await bubbleProblems(page)
-    expect(problems).toEqual([])
+    // WebKit on macOS fits the clips (format-fit.ts) once more after fonts.ready resolves
+    await expect.poll(() => bubbleProblems(page)).toEqual([])
   })
 }
 
@@ -168,7 +171,8 @@ test('format bubble dots follow the last visible extension after resizing and in
   await page.goto('/')
   await expect(page.locator('.card-formats')).toHaveCount(feature3d ? 26 : 24)
   await page.evaluate(() => document.fonts.ready)
-  expect(await bubbleProblems(page)).toEqual([])
+  // the bubbles measure in the frame after their observer reports (docs/spec/shell.md)
+  await expect.poll(() => bubbleProblems(page)).toEqual([])
   for (const width of [700, 1920, 420]) {
     await page.setViewportSize({ width, height: 844 })
     await expect.poll(() => bubbleProblems(page)).toEqual([])
@@ -260,15 +264,15 @@ test('format tooltips open by keyboard and bubble actions work with Enter and Sp
   await page.goto('/')
   const bubble = page.locator('.card-formats.docs[data-formats="opens"]')
   await page.locator('.create-card.docs').focus()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   await expect(bubble).toBeFocused()
   await expect(page.getByRole('tooltip')).toContainText('Opens: .docx .docm .dotx')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('tooltip')).toHaveCount(0)
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   await expect(page.getByRole('tooltip')).toContainText('Exports: .pdf .html .png')
   await expect(page.getByRole('tooltip')).toContainText('Saves: .docx .docm .dotx')
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   await expect(page.getByRole('tooltip')).toHaveCount(0)
 
   let pickers = 0
@@ -518,7 +522,7 @@ test('the Home template search opens the gallery with its results', async ({ pag
   expect(inset!.x).toBeGreaterThan(bounds!.x)
   expect(inset!.x + inset!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width)
   await input.focus()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tabKey(page))
   await expect(button).toBeFocused()
   await button.click()
   await expect(gallery).toBeVisible()
@@ -713,11 +717,17 @@ test("the preview's language list redraws the template and opens it in that lang
   // the value, the rows show while its list is open)
   await expect(list).toHaveAttribute('value', 'en')
   await list.click()
+  // the names are the browser's own (Intl.DisplayNames): macOS's names the scripts as
+  // "Chinese, Simplified"
+  const [simplified, traditional] = await page.evaluate(() => {
+    const names = new Intl.DisplayNames(['en'], { type: 'language' })
+    return [names.of('zh-Hans'), names.of('zh-Hant')]
+  })
   await expect(preview.locator('[role="option"]')).toHaveText([
     'French (original)',
     'English',
-    'Simplified Chinese',
-    'Traditional Chinese',
+    simplified!,
+    traditional!,
     'Spanish',
     'Japanese',
     'Korean',

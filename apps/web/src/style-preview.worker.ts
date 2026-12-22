@@ -10,6 +10,7 @@ import {
   type PreviewPort,
 } from '@gladoffice/artboard/style-previews'
 import type { EngineMessage } from './style-service'
+import { fetchData } from './stylepick-data'
 import type { EngineModule } from './stylepick-entries'
 
 const port = self as unknown as PreviewPort
@@ -26,6 +27,6 @@ const engine = new Promise<EngineMessage>((resolve) => {
 serveStylePreviews(port, async () => {
   const { url, data } = await engine
   const chunk = (await import(/* @vite-ignore */ url)) as Record<string, unknown>
-  const { createEngine, fetchData } = moduleWith<EngineModule>(chunk, 'createEngine')
+  const { createEngine } = moduleWith<EngineModule>(chunk, 'createEngine')
   return createEngine(fetchData(data))
 })

@@ -3,12 +3,12 @@
 // Zoom on open and the status bar (docs/spec/image-editor.md, Document › Zoom and pan;
 // owner decision 2026-11-14, #17; owner request 2026-11-20): a small picture opens zoomed
 // in, Fit width fills the width, the zoom group and the selection's size show.
-import { fireEvent, render } from '@testing-library/svelte'
+import { fireEvent, render, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import ImageEditor from '../src/ImageEditor.svelte'
 import { fit } from '../src/view'
-import { press, solid, stubBrowser } from './harness'
+import { mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -24,6 +24,23 @@ describe('zoom on open', () => {
     const v = fit(100, 100, 400, 300, 24, 8)
     expect(v.zoom).toBe(2)
     expect([v.x, v.y]).toEqual([100, 50])
+  })
+
+  it("the canvas takes its size from the size observer's entry", async () => {
+    // a layout read in the callback answers 400 × 300; the entry says 800 × 600
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private callback: (entries: unknown[]) => void) {}
+        observe(target: Element) {
+          this.callback([{ target, contentRect: { width: 800, height: 600 } }])
+        }
+        disconnect() {}
+      },
+    )
+    const { $ } = mountEditor()
+    const canvas = $<HTMLCanvasElement>('.pe-viewport canvas')!
+    await waitFor(() => expect([canvas.width, canvas.height]).toEqual([800, 600]))
   })
 
   it('a picture that fits at 100 % but not at 200 % opens at 100 %', () => {

@@ -117,6 +117,11 @@ kbit/s at first`; `packages/audio-core/tests/opus-config.test.ts`: `the Opus bit
   encoder then runs on the page. Where the browser has no AAC encoder, M4A is one job in
   the encode Worker: mix, resample, the bundled encoder (with progress; Cancel terminates
   the Worker) and the MP4 writer. Without a Worker (tests) all of it runs on the page.
+  Where the browser's encoder takes the settings and then fails (Windows' fails its flush
+  on the one frame of silence an empty document gives it), the bundled encoder writes the
+  file on the page instead; a cancelled save is not retried. Acceptance
+  (`apps/audio/tests/m4a-empty.test.ts`): `the bundled encoder writes the M4A when the
+browser's encoder fails`, `a stopped save is not retried with the bundled encoder`.
   Acceptance (`apps/audio/tests/m4a-fallback.test.ts`): `Save As offers M4A with the bundled
 AAC encoder where the browser has none`, `Save As M4A without the browser AAC encoder
 encodes in the encode Worker with the bundled one`, `Save As M4A uses the browser AAC
@@ -456,7 +461,14 @@ selection cuts short, the buttons and time never`, `with a selection Play stops 
   Pitch (tempo change then resampling), EQ (low shelf, three peaks, high shelf:
   biquads), Reverse.
   The Effects menu takes the keyboard when it opens (the first effect focused, Up and Down
-  go round, Home and End, Escape closes it and gives the focus back to Effects). An
+  go round, Home and End, Escape closes it and gives the focus back to Effects). Focus
+  moving to another control outside closes it; focus moving to nothing or to the editor around
+  the menu does not, since Safari focuses no button on a press but the nearest ancestor that
+  takes the focus, and the press on an item would close the menu before its click lands
+  (shell.md, Language menu); a press outside closes it. Acceptance:
+  `an item pressed with the focus moving to nothing or to the editor around it still runs`
+  (editor.test.ts) and, on macOS WebKit, `the Limiter from the Effects menu applies and
+undoes` and `Audio: an effect dialog takes the dialog frame`. An
   effect's dialog says "Applies to the selection, or to the whole track when nothing is
   selected", takes the focus (its first field, else Apply), keeps Tab inside, applies on
   Enter in a field and cancels on Escape, giving the focus back to Effects; the editor's

@@ -371,6 +371,33 @@ it('File lists Inspect document after Version history when the shell offers it',
   expect(rows().list).not.toContain('file.inspect-document')
 })
 
+it('Inspect document is disabled while Save As is', () => {
+  // docs/spec/office-hidden-data.md, Editors: it reads the capture Save As would write
+  Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
+  const disabled = (canSaveAs: boolean) => {
+    globalThis.gladofficeFileMenu = {
+      app: false,
+      fromTemplate: false,
+      openWith: [],
+      inspectDocument: 'Inspect document…',
+    }
+    const target = document.body.appendChild(document.createElement('div'))
+    const menu = mount(FileMenu, {
+      target,
+      props: { lang: 'en', canSaveAs, onOpen() {}, onSave() {}, onSaveAs() {} },
+    })
+    flushSync()
+    const row = target.querySelector<HTMLButtonElement>('[data-command="file.inspect-document"]')
+    const result = row?.disabled
+    unmount(menu)
+    target.remove()
+    globalThis.gladofficeFileMenu = undefined
+    return result
+  }
+  expect(disabled(false)).toBe(true)
+  expect(disabled(true)).toBe(false)
+})
+
 it('a File row without its own colour draws its line in the border token', () => {
   // docs/spec/shell.md, The File row: currentColor drew a near-black line (Audio, light)
   const css = read('../src/file-menu.css')

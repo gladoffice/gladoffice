@@ -21,6 +21,7 @@ import {
   saveDownload,
   withoutHostCsp,
 } from './helpers'
+import { caretKey } from './helpers/keyboard'
 
 test.use({ serviceWorkers: 'block' })
 
@@ -447,7 +448,7 @@ test('an opened document requests nothing from another origin and keeps its link
   await controlLoads(page, frame)
   // an edit, then Save As: the links are still links
   await content.getByText('Remote document').click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(caretKey('End'))
   await page.keyboard.type(' edited')
   const saved = await saveDownload(page, testInfo, 'remote-saved.docx')
   const zip = await JSZip.loadAsync(saved.bytes)

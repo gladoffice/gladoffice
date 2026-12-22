@@ -126,3 +126,12 @@
   background: var(--accent);
   box-shadow: inset 0 0 0 3px var(--surface);
 }
+
+/* high contrast drops the shadow and repaints the fill: a dot in a system colour, which it keeps */
+@media (forced-colors: active) {
+  :where(.gladoffice-form) :where(input[type='radio']:checked) {
+    padding: 3px;
+    border-color: Highlight;
+    background: Highlight content-box;
+  }
+}

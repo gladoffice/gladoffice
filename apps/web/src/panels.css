@@ -452,8 +452,11 @@ body:has(.editor-panel:not([hidden]) > .editor-frame[data-editor-modal])::after 
     min-height: 348px;
   }
 }
-/* Home's Music section until its strip loads: its heading row and one row of items */
-.music-placeholder {
+/* Home's Music section until its strip loads: its heading row and one row of items. The
+   section takes the same box from here, not from its chunk's styles, so it holds the place
+   even in a frame before those apply (docs/spec/shell.md, Home › Music › Loading). */
+.music-placeholder,
+.home-music-section {
   margin-top: 28px;
   min-height: 126px;
 }

@@ -38,9 +38,13 @@ it('the shared focus ring is 2px of the accent, offset 2', () => {
   expect(shell).not.toMatch(/button:focus-visible,\s*input:focus-visible/)
 })
 
+/** each rule's selectors, those inside a media query too */
+const selectorsOf = (css: string) =>
+  [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1]!.trim()).filter((s) => !s.startsWith('@media'))
+
 it('the form controls carry zero specificity and inherit the font', () => {
   const css = read('../src/form-controls.css').replace(/\/\*[\s\S]*?\*\//g, '')
-  const selectors = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1]!.trim())
+  const selectors = selectorsOf(css)
   expect(selectors.length).toBeGreaterThan(5)
   for (const selector of selectors)
     for (const part of topLevel(selector))
@@ -204,7 +208,7 @@ it('secondary text tokens reach 4.5:1 on every chrome surface in both themes', (
 
 it('the dialog frame carries zero specificity and the shared values', () => {
   const css = read('../src/dialog-frame.css').replace(/\/\*[\s\S]*?\*\//g, '')
-  const selectors = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1]!.trim())
+  const selectors = selectorsOf(css)
   expect(selectors.length).toBeGreaterThan(8)
   for (const selector of selectors)
     for (const part of topLevel(selector))

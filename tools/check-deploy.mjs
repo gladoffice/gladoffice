@@ -25,9 +25,10 @@ import { siteFiles, workerSiteErrors } from './check-web-build.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
-/** runs the build check on `dist` as `node tools/check-web-build.mjs` does; true when it passes */
+/** runs the build check on `dist` with `--deploy` (every pinned pack is there); true when it passes */
 function checkWebBuild(dist) {
-  const result = spawnSync(process.execPath, [join(ROOT, 'tools/check-web-build.mjs'), dist], {
+  const script = join(ROOT, 'tools/check-web-build.mjs')
+  const result = spawnSync(process.execPath, [script, dist, '--deploy'], {
     cwd: ROOT,
     stdio: 'inherit',
   })

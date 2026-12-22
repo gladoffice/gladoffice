@@ -23,7 +23,19 @@ export const QUARANTINED: Quarantined[] = []
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-/** the listed tests' titles as one Playwright grep, or undefined for an empty list */
+/**
+ * The listed tests as one Playwright grep, or undefined for an empty list. Playwright matches it
+ * against the project, the file, the describe titles, the test's title and its tags, joined by
+ * spaces: the file is part of the match, as another spec may have a test of the same title.
+ */
 export function quarantineGrep(list: Quarantined[] = QUARANTINED): RegExp | undefined {
-  return list.length ? new RegExp(list.map((entry) => escape(entry.title)).join('|')) : undefined
+  return list.length
+    ? new RegExp(
+        list
+          .map(
+            ({ spec, title }) => `(?:^|[ /\\\\])${escape(spec)} (?:.* )?${escape(title)}(?: @|$)`,
+          )
+          .join('|'),
+      )
+    : undefined
 }

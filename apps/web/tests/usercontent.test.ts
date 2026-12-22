@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The content origin (docs/spec/architecture.md, Outside content; config/usercontent.ts).
 import { createHash } from 'node:crypto'
+import { EventEmitter } from 'node:events'
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -20,6 +21,7 @@ import {
   localAppOrigins,
   localContentOrigins,
   previewContentPage,
+  usercontentSite,
 } from '../config/usercontent-site'
 
 const APP = 'https://gladoffice.com'
@@ -505,6 +507,34 @@ describe('the content site', () => {
       )
       expect(desktop[written.pages.show]['Content-Security-Policy']).toContain('sandbox')
     } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+})
+
+describe('the preview content server', () => {
+  it('answers the built pages from their folder, and nothing outside it', async () => {
+    // a resolved folder in the system's own form (`D:\…` on Windows, where a test for `/`
+    // refused every page, and Present showed nothing)
+    const dir = mkdtempSync(join(tmpdir(), 'usercontent-preview-'))
+    const closed = new EventEmitter()
+    try {
+      const written = writeContentSite(dir, `${APP}/`)
+      const port = 41_000 + Math.floor(Math.random() * 1000)
+      const plugin = usercontentSite(dir, `${APP}/`) as unknown as {
+        configurePreviewServer: (server: unknown) => void
+      }
+      plugin.configurePreviewServer({ config: { preview: { port } }, httpServer: closed })
+      const at = (path: string) => fetch(`http://127.0.0.1:${port + 10}${path}`)
+      const page = await at(`/${written.pages.show}`)
+      expect(page.status).toBe(200)
+      expect(page.headers.get('content-security-policy')).toContain(
+        `frame-ancestors http://localhost:${port} http://127.0.0.1:${port}`,
+      )
+      for (const path of ['/_headers', '/missing.html', '/%2e%2e/package.json'])
+        expect((await at(path)).status, path).toBe(404)
+    } finally {
+      closed.emit('close')
       rmSync(dir, { recursive: true, force: true })
     }
   })

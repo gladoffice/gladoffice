@@ -103,7 +103,7 @@ async function stylepickDataUrl(): Promise<string> {
 
 /** stylepick's engine over its data, loaded on first use */
 async function engine() {
-  const [{ createEngine, fetchData }, data] = await Promise.all([loadEngine(), stylepickDataUrl()])
+  const [{ createEngine }, data] = await Promise.all([loadEngine(), stylepickDataUrl()])
   return createEngine(fetchData(data))
 }
 

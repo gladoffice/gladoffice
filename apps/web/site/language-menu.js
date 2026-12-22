@@ -73,9 +73,12 @@
   }
   navigation.addEventListener('keydown', navigationKeys)
   navigationList.addEventListener('keydown', navigationKeys)
+  // Safari focuses no link on a press: focus moving to nothing must not close a menu before
+  // the click lands (docs/spec/shell.md, Language menu); a press outside closes it
+  const leftFor = (event, inside) => event.relatedTarget && !inside(event.relatedTarget)
   for (const part of [navigation, navigationList])
     part.addEventListener('focusout', (event) => {
-      if (!inNavigation(event.relatedTarget)) navigation.open = false
+      if (leftFor(event, inNavigation)) navigation.open = false
     })
   document.addEventListener('pointerdown', (event) => {
     if (!inNavigation(event.target)) navigation.open = false
@@ -111,7 +114,7 @@
     if (pointer === 'keyboard' && !returning) show()
   })
   menu.addEventListener('focusout', (event) => {
-    if (!menu.contains(event.relatedTarget)) hide()
+    if (leftFor(event, (node) => menu.contains(node))) hide()
   })
   document.addEventListener('pointerdown', (event) => {
     pointer = event.pointerType

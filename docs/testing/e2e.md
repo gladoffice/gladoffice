@@ -21,11 +21,14 @@ to run a tier locally, is in [`ci.md`](ci.md).
   ```
 
 - The font-site mode (`docs/spec/architecture.md` → Fonts site) works the same way,
-  with its own server on port 4176:
+  with one server per font site the family slugs use (site 0 up to `NEW_FONT_SITE` in
+  `packages/fonts/src/sites.mjs`; two now, on ports 4176 and 4186; a build that lists fewer
+  fails):
 
   ```bash
-  GLADOFFICE_FONTS_URL=http://127.0.0.1:4176/ bun run build:web
+  GLADOFFICE_FONTS_URL=http://127.0.0.1:4176/,http://127.0.0.1:4186/ bun run build:web
   node tools/serve-static.mjs dist-font 4176 &
+  node tools/serve-static.mjs dist-font1 4186 &
   GLADOFFICE_TEST_FONTS_URL=http://127.0.0.1:4176/ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
     bunx playwright test -c e2e/web/playwright.config.ts e2e/web/font-site.spec.ts
   ```
@@ -186,9 +189,35 @@ every Chromium page the run opens: the fixture's pages, popups, pages of context
 `playwright.config.ts`). Same-site frames, which the editors' frames are, share their page's
 process and so its rate; Playwright's headless Chromium keeps cross-site frames there too.
 A dedicated worker kept full speed (measured 2026-12-21), and so does the preview server; Firefox
-and WebKit ignore the variable and say so once per worker. Without the variable nothing changes.
+and WebKit ignore the variable and say so once per worker. A page or frame whose rate cannot be
+set fails the test, so no pass at full speed counts. Without the variable nothing changes.
 `e2e/web/cpu-throttle.spec.ts` checks that the rate reaches each kind of page; it runs only with
 the variable set: `the CPU throttle reaches pages, popups, new contexts and out-of-process frames`.
+
+Twenty runs of a test take 10 to 25 minutes here, so more than a few tests go to GitHub's
+Linux runners: `.github/workflows/e2e-throttle.yml`, started by hand on the pushed branch.
+
+```bash
+gh workflow run e2e-throttle.yml --ref <branch> \
+  -f tests='docs-compare.spec.ts; narrow.spec.ts PDF phone ribbon keeps every tab'
+```
+
+- `tests`: entries separated by `;` or new lines, each a spec file, alone for all its tests or
+  followed by a regular expression of the title (its `describe` titles included). An entry that
+  matches nothing fails the run before the build.
+- `rate` (4), `repeats` (20) and `shards` (15): Playwright spreads the repeats over the shards.
+  The account runs 20 Linux jobs at once, whatever workflow they are of, so start it when a
+  release suite's Linux jobs are through, or with fewer shards. It is in no concurrency group.
+- `build-run`: the id of a run that kept a build (`web-dist-full`: a release suite or an earlier
+  slow-CPU run, at most 2 days old) saves building the branch again, when only tests changed
+  since. The summary names the tests' commit and the build's.
+
+The run's summary has a row for each test: passes, timeouts, failures and runs that never
+happened. It is green only when every test passed all its runs; there is no retry. It also lists
+each runner's speed, from `node tools/ci/e2e-throttle.mjs speed` (the best time of a fixed loop):
+37 and 43 ms on 2026-12-22, against 335 ms on this machine, whose cores heat had slowed to
+400 MHz of 4,700. So a runner at 4 is no stand-in for 4 on this machine while it is hot. Any
+failure is a finding. Tests: `tools/tests/e2e-throttle.test.mjs`.
 
 A spec that fails only when throttled waits for time somewhere: a test waits for state (a
 locator, `expect.poll`, an event, a response), never for time (`waitForTimeout`, a fixed sleep,
@@ -231,10 +260,39 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   jobs run 5 to 10 times slower than in a plain Firefox. The MP3 encoder takes about 2 s
   per second of audio there against 0.25 s in a plain Firefox of the same build (2026-11-16),
   so a spec that encodes minutes of audio skips Firefox; Chromium and WebKit cover it.
+- Firefox on Linux plays sound only through a PulseAudio server (Playwright's Firefox 1538 has
+  no other output, and `media.cubeb.force_mock_context` does not give it one). On a machine
+  with no sound server, as GitHub's Linux runners, an `AudioContext` stays `suspended` with its
+  clock at 0 and `resume()` never settles, and a media element never starts: Music's Play never
+  turns into Pause or never moves the cursor, and a design's voice clip never shows Stop
+  (`music.spec.ts`, `music-playback.spec.ts`, `linked-tabs.spec.ts`; release suite, 2026-12-21).
+  Chromium and WebKit play to a fake output there. The web setup action starts PulseAudio with a
+  silent null sink on every Linux job whose browsers include Firefox
+  (`.github/actions/web-setup/action.yml`, `tools/tests/e2e-ci-specs.test.mjs`). To reproduce
+  it here, run Playwright with no sound server reachable (an empty `XDG_RUNTIME_DIR`, no
+  `PULSE_SERVER`), or set `media.cubeb.force_null_context`.
 - A spec whose WASM work has a no-progress limit, such as the 40 MB CSV's 60 s save
   (`sheets-large-csv.spec.ts`), can trip it when the machine is busy. It is load-sensitive:
   CI runs it alone after the shards, and locally it runs alone too
   ([`ci.md`](ci.md), Full tier › Load-sensitive specs).
+- Firefox draws WebGL only through the system's GL (Mesa); Chromium brings its own
+  SwiftShader. Without a GPU, headless Firefox needs `webgl.force-enabled` (set in
+  `playwright.config.ts`), Mesa (`libgl1-mesa-dri`, `libegl-mesa0`) and a display: with no
+  render node and no `DISPLAY`, every WebGL context fails
+  (`FEATURE_FAILURE_WEBGL_EXHAUSTED_DRIVERS`) and no 3D model is drawn, in the app or in an
+  exported page. GitHub's runners have neither a GPU nor a display, so the CI setup
+  installs Mesa's EGL and starts Xvfb (`.github/actions/web-setup`); Firefox stays headless
+  and draws on llvmpipe. To reproduce the runner here, hide the GPU and the display:
+  `env -u DISPLAY -u WAYLAND_DISPLAY bwrap --dev-bind / / --tmpfs /dev/dri bunx playwright test …`;
+  with `DISPLAY` pointing at an Xvfb, it draws as on the runner after the setup.
+- Full screen resizes headless Firefox's window to its own screen, 1366 × 768 (its
+  `MOZ_HEADLESS_WIDTH` and `MOZ_HEADLESS_HEIGHT`), whatever the test's viewport, while
+  Playwright's screenshots keep the viewport's size and `screen` reports the viewport. The
+  Firefox projects (`e2e/web` and `e2e/styles-site`) set `full-screen-api.ignore-widgets`, so
+  full screen fills the viewport, as in headless Chromium; without it a page presented at
+  1440 × 900 was laid out at 1366 × 768 and measured wrong (`web-present.spec.ts`, model
+  fly-through stops), and the style site's full-screen preview took 1366 px on a 390 px phone
+  (`e2e/styles-site/preview.spec.ts`).
 - `context.setOffline(true)` does not reach a service worker's own requests in Playwright's
   Firefox (it marks the page's browsing context offline, and a service worker has none): a
   request the service worker passes on still succeeds, while `navigator.onLine` says false
@@ -250,11 +308,13 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   WebKit: a mocked AI provider request went to the real provider (2026-12-14). Every spec
   that mocks the provider has `test.use({ serviceWorkers: 'block' })`, which
   `tools/tests/e2e-ci-specs.test.mjs` checks.
-- Shift+F10 and the Menu key reach the page as keydowns only in Playwright's Firefox: it makes
-  no `contextmenu` event from them, which a plain Firefox and Playwright's Chromium do
-  (2026-12-14, Playwright 1.62, Firefox 153). A spec that opens a menu from the browser's
-  keyboard `contextmenu` skips Firefox (`docs-context-menu.spec.ts`); menus that read the keys
-  themselves (Home's style cards, the tabs) still run there.
+- Shift+F10 and the Menu key reach the page as keydowns only in Playwright's Firefox and
+  WebKit: they make no `contextmenu` event from them, which a plain Firefox and Playwright's
+  Chromium do (2026-12-14, Playwright 1.62, Firefox 153; WebKit 26.5, 2026-12-21: Playwright
+  sends its keys to WebKit past GTK's key bindings, where WebKitGTK makes the keyboard
+  `contextmenu`). A spec that opens a menu from the browser's keyboard `contextmenu` skips
+  Firefox and WebKit (`docs-context-menu.spec.ts`); menus that read the keys themselves (Home's
+  style cards, the tabs) still run there.
 - The app asks for persistent storage after the first save (`persistentStorageRequest`,
   [mobile.md](../spec/mobile.md), Keep local copies). Headless Firefox keeps that permission
   prompt open, unseen, over the top left of the viewport (about x < 1000, y < 40 at 1440 px),
@@ -265,10 +325,77 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   Firefox project answers the prompt by preference (`dom.storageManager.prompt.testing`,
   `playwright.config.ts`); a spec that sets its own `launchOptions` replaces that and must
   add the two preferences if it hovers there.
+- Ctrl+wheel zooms the page in Playwright's Firefox, and Firefox keeps that zoom per site for
+  every context of the browser, so the next test's window opened at 90 % (`devicePixelRatio`
+  0.8955, 1429 CSS px wide in a 1280 px viewport): a click aimed at a button beyond 1280 px
+  reached nothing and the test hung (`present-wheel.spec.ts`, whose first test checks that
+  Ctrl+wheel does not page the show; 2026-12-21, Playwright 1.62, Firefox 153). The Firefox
+  project turns site-specific zoom off (`browser.zoom.siteSpecific`, `playwright.config.ts`).
 - The app's scripts load at low priority after the static first paint (shell.md, Home ›
   Heading first), and Firefox mounts the app late enough for a step right after `page.goto`
   to find only that HTML. The shared helpers (`openFile`, `dropFile`, the bar-menu helpers)
   wait for `appMounted` first; a spec that checks the shell without them does the same.
+
+## WebKit under Playwright
+
+- In a context with `javaScriptEnabled: false`, a click whose stability check starts while
+  the target still moves by a CSS transition can never end in Playwright's WebKit: the check
+  finds the element moving, retries, and is still waiting when the test times out
+  (2026-12-21, Playwright 1.62, WebKit 26.5 on GitHub's Linux runner: the style page's
+  language menu, `e2e/styles-site/styles-site.spec.ts`). A person, who clicks what has
+  appeared, is not affected. A no-JS test that opens the top bar's language menu waits for
+  its entrance with `waitForLanguageMenu` (`e2e/web/bar-menu-helpers.ts`) before it clicks a
+  language.
+
+## WebKit on macOS
+
+The release suite runs WebKit on GitHub's macOS runner (`release-suite.yml`, macos-shards). It
+behaves as Safari does, unlike Playwright's WebKit on Linux:
+
+- Tab moves only between text fields and lists, as in Safari with its default settings;
+  Option+Tab also stops on buttons and links. A test that walks the focus with Tab presses
+  `tabKey(page)` (`e2e/web/helpers/keyboard.ts`), which is Alt+Tab there and Tab elsewhere.
+- A click focuses no button and no link: the focus moves to the nearest ancestor that takes
+  it (an editor's root with a `tabindex`), else to nothing (`focusout` with no
+  `relatedTarget`). The app must not close a menu on either (shell.md, Language menu;
+  audio.md, the Effects menu), and a
+  key pressed after a click on a toolbar button reaches the body, not the button (the Sheets
+  chrome's chords, `chrome-key-route.ts`). A dialog opened by a click therefore has no
+  opener to give the focus back to; a test that checks that hand-back opens the dialog from
+  the keyboard (`docs-view.spec.ts`, Word Count).
+- A right-click selects the word under the pointer before the `contextmenu` event; an editor
+  that captures its selection in that event reads the browser's selection first (Docs).
+- The runner is slow: a 500 ms wait took 1.35 s. A test that checks an exported page's own
+  effects at a moment holds the page's Web Animations from their start (an init script that
+  pauses what `Element.prototype.animate` returns) and shows them at a set `currentTime`
+  (`motion-b1b.spec.ts`), never after a fixed wait.
+- Tab from a dialog's last text field skips its buttons and leaves the editor's frame; the
+  shared modal brings such a focus back to the dialog's other end (`dialog-tab.ts`).
+- The editors' shortcuts are ⌘ ones: a test presses `ControlOrMeta+z`, not `Control+z`,
+  unless it checks a key that is Control on the Mac too.
+- Home and End only scroll a text field; ⌘← and ⌘→ go to the line's ends and ⌘↑ and ⌘↓ to
+  the text's, and Shift+Home and Shift+End select to the text's ends. A test that moves the
+  caret presses `caretKey('Home')`, `caretKey('Control+End')`… (`e2e/web/helpers/keyboard.ts`).
+- The canvas cannot encode WebP (`toBlob` and `toDataURL` give PNG): a test makes WebP
+  bytes with our own writer and asks `browserWritesWebp(page)` (`e2e/web/helpers/webp.ts`)
+  whether saving WebP is offered. Shortcut labels are in Mac notation (⌘, ⌥); a test builds
+  the expected label with `platformShortcuts` from `@gladoffice/i18n`, as the app does.
+- `navigator.storage.getDirectory()` exists, but in Playwright's throwaway context every
+  write to the origin private file system fails with `UnknownError`; a test that needs a
+  stand-in file handle probes a write and skips (`code-diff.spec.ts`).
+- `decodeAudioData` keeps an MP3's encoder delay and padding; a test that compares an MP3's
+  decoded length applies the app's `mp3Trim` (`music.spec.ts`).
+- `Intl.DisplayNames` uses the system's names: `zh-Hans` is "Chinese, Simplified", not
+  "Simplified Chinese". A test that checks a language name the browser gives reads it from
+  the same API.
+- A middle click on a link opened no new page in 3 minutes (2026-12-21; Playwright's own
+  suite checks new pages only from Shift and Ctrl/⌘ clicks); `settings.spec.ts` uses a ⌘
+  click there, which the same setting gives back to the browser.
+- With JavaScript off, a click that waited for a popping menu row to stand still never
+  returned; the no-JavaScript navigation test turns motion off (the pop itself is
+  `topbar-motion.spec.ts`).
+- The runners are few and slow: how many the suite asks for, and the shards' time limits, are
+  in [`ci.md`](ci.md).
 
 ## Chromium service-worker crash
 

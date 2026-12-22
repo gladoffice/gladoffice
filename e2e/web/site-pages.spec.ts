@@ -7,7 +7,12 @@ import { SITE_DICTIONARIES } from '../../apps/web/site'
 import { gladofficeLogo } from '../../apps/web/src/logo'
 import { brandText, WORDMARK_HTML } from '../../apps/web/src/wordmark'
 import { htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
-import { chooseProvider, openBarMenu, openBarSubmenu } from './bar-menu-helpers'
+import {
+  chooseProvider,
+  openBarMenu,
+  openBarSubmenu,
+  waitForLanguageMenu,
+} from './bar-menu-helpers'
 
 // Former and internal project names, built from parts so this file never spells them.
 const INTERNAL_NAMES = new RegExp(
@@ -135,21 +140,6 @@ function record(page: Page): string[] {
   const requests: string[] = []
   page.on('request', (request) => requests.push(request.url()))
   return requests
-}
-
-async function waitForLanguageMenu(page: Page): Promise<void> {
-  const list = page.locator('.language-list')
-  await expect(list).toBeVisible()
-  // Let the real entrance finish before native-link clicks with scripts disabled. Poll:
-  // with scripts disabled, Firefox never settles a page promise such as `finished`.
-  await expect
-    .poll(() =>
-      list.evaluate(
-        (element) =>
-          element.getAnimations().filter((animation) => animation.playState !== 'finished').length,
-      ),
-    )
-    .toBe(0)
 }
 
 const pages = siteLanguages.flatMap((lang) =>
@@ -979,6 +969,11 @@ test('the narrow bar collapses every icon into the Menu, with submenus, in both 
     await expect(rows.nth(10)).toHaveAttribute('data-github', '')
     await expect(rows.nth(10)).toHaveAttribute('target', '_blank')
     await expect(rows.nth(10)).toHaveAttribute('rel', 'noopener noreferrer')
+    // the list pops in from scale(0.8) (.menu-pop), so boxes are only final once it settles;
+    // on a slow runner the transition may not have started when its animations are read
+    await expect
+      .poll(() => list.evaluate((element) => getComputedStyle(element).transform))
+      .toBe('none')
     for (const row of await rows.all())
       expect(Math.round((await box(row)).height)).toBeGreaterThanOrEqual(44)
     // the list stays inside the window
@@ -1050,7 +1045,10 @@ test('static navigation works without JavaScript on desktop and phones', async (
   browser,
   baseURL,
 }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false })
+  // without motion the Menu's rows stand still at once: in Playwright's WebKit on macOS with
+  // JavaScript off, a click waiting for the popping rows to settle never returned (the pop
+  // itself: topbar-motion.spec.ts)
+  const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: 'reduce' })
   const page = await context.newPage()
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 844 })

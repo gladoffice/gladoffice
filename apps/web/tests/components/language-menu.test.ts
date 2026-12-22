@@ -93,3 +93,43 @@ it('choosing a language from the keyboard closes the menu and keeps it closed', 
   expect(document.activeElement).toBe(button)
   expect(expanded()).toBe('false')
 })
+
+it('a press on an item that takes no focus keeps the menu open (Safari)', () => {
+  fireEvent.keyDown(outside, { key: 'Tab' })
+  button.focus()
+  flushSync()
+  expect(expanded()).toBe('true')
+  const item = document.querySelector<HTMLElement>('.language-list [role="menuitemradio"]')!
+  // Safari focuses no button on a press: the focus leaves for nothing
+  fireEvent.pointerDown(item, { pointerType: 'mouse' })
+  button.blur()
+  flushSync()
+  expect(expanded()).toBe('true')
+  // focus moving to an element outside still closes it
+  button.focus()
+  outside.focus()
+  flushSync()
+  expect(expanded()).toBe('false')
+})
+
+it('focus moving into an editor frame closes the menu', async () => {
+  const frame = document.body.appendChild(document.createElement('iframe'))
+  try {
+    fireEvent.keyDown(outside, { key: 'Tab' })
+    button.focus()
+    flushSync()
+    expect(expanded()).toBe('true')
+    // Chromium and WebKit report focus going into a frame as focus moving to nothing, and the
+    // frame is the active element once the move is done (jsdom names the frame, so both are
+    // set by hand)
+    const active = vi.spyOn(document, 'activeElement', 'get').mockReturnValue(frame)
+    try {
+      fireEvent.focusOut(button, { relatedTarget: null })
+      await vi.waitFor(() => expect(expanded()).toBe('false'))
+    } finally {
+      active.mockRestore()
+    }
+  } finally {
+    frame.remove()
+  }
+})

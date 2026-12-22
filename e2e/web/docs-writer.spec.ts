@@ -78,7 +78,7 @@ test('a dock request streams a visible draft and one Undo removes the written te
   await expect(body(frame)).toContainText('Crabs hide under the rocks.')
   // The whole write is one undoable edit in the editor.
   await body(frame).click()
-  await page.keyboard.press('Control+z')
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(body(frame)).not.toContainText('Anemones')
   await expect(body(frame)).not.toContainText('Crabs')
 })

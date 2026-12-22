@@ -40,6 +40,7 @@ import { actionsTable } from './check-web-build/actions.mjs'
 import {
   brotli11,
   engineChecks,
+  engineWorkerLoadErrors,
   measureTemplateData,
   pickerDataErrors,
   pickerErrors,
@@ -145,6 +146,7 @@ export {
   pictureIndexErrors,
   pickerDataErrors,
   engineChecks,
+  engineWorkerLoadErrors,
 } from './check-web-build/templates.mjs'
 export {
   IMAGE_EDITOR_BROTLI,
@@ -215,7 +217,8 @@ async function main() {
   // the packed files the build copied, against their pins (architecture.md, Large files
   // outside git)
   const packedStart = performance.now()
-  const packed = packedCopyErrors({ dist, report, pins: readPins(dist, root) })
+  const deploy = process.argv[3] === '--deploy'
+  const packed = packedCopyErrors({ dist, report, pins: readPins(dist, root), deploy })
   errors.push(...packed.errors)
   console.log(
     `Packed files: ${packed.checked.toLocaleString('en')} built copies checked against packs.json (${packed.hashed.toLocaleString('en')} hashed) in ${Math.round(performance.now() - packedStart)} ms.`,
@@ -224,6 +227,7 @@ async function main() {
   errors.push(...pictureLibraryErrors(report))
   const engine = engineChecks(report)
   errors.push(...engine.errors)
+  errors.push(...engineWorkerLoadErrors(report, dist))
   const picture = imageEditorChecks(report)
   errors.push(...picture.errors)
   // the source's languages, so one left out of the build is named

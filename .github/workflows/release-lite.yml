@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       record-visual-baselines:
-        description: Record new visual-diff baselines instead of comparing (after an intended change)
+        description: Record new visual-diff baselines instead of comparing (the first run, or after an intended change)
         type: boolean
         default: false
 permissions:
@@ -22,6 +22,7 @@ jobs:
     uses: ./.github/workflows/release-suite.yml
     permissions:
       contents: read
+      actions: read
       issues: write
     with:
       level: lite

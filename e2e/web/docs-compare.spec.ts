@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test } from '@playwright/test'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
 const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -22,7 +23,7 @@ test('Docs Compare picks another file without opening a new tab', async ({ page 
   await page.keyboard.press('Enter')
   await page.keyboard.type('Unsaved paragraph')
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
-  await frame.getByText('Review', { exact: true }).first().click()
+  await openRibbonTab(frame, 'review')
   const chooser = page.waitForEvent('filechooser')
   await frame.getByRole('button', { name: 'Compare', exact: true }).click()
   await (

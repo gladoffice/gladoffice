@@ -545,11 +545,15 @@ test('an opened file with code asks before it runs, then draws its poster', asyn
   await expect(bar).toHaveCount(0)
   await expect(state).toHaveAttribute('data-code-state', 'running', { timeout: 30_000 })
 
-  // the poster: the moment at posterTime (2 s: blue), stored without an undo step
+  // the poster: the moment at posterTime (2 s: blue), stored without an undo step; a PNG
+  // where the browser writes no WebP (Safari; docs/spec/code-layer.md, Poster)
+  const webp = await page.evaluate(() =>
+    document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp'),
+  )
   await expect(async () => {
     const saved = await saveDownload(page, info, 'code.glad')
     const [el] = (await gladDocument(saved.bytes)).pages[0]!.elements as CodeElement[]
-    expect(el!.poster).toMatch(/^data:image\/webp;base64,/)
+    expect(el!.poster).toMatch(webp ? /^data:image\/webp;base64,/ : /^data:image\/png;base64,/)
     expect(el!.posterOf).toBeTruthy()
     const rgb = await page.evaluate(async (src) => {
       const img = new Image()

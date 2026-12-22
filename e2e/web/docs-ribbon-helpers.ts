@@ -17,6 +17,19 @@ export async function revealRibbonControl(frame: FrameLocator, control: Locator)
   await expect(control).toBeVisible()
 }
 
+/**
+ * Selects a ribbon tab of a document just opened. A notice strip (the missing fonts') arrives a
+ * moment after the document and moves the ribbon down, so a press aimed before it lands beside
+ * the tab: it is pressed again until the tab is the selected one.
+ */
+export async function openRibbonTab(frame: FrameLocator, tab: string) {
+  const button = frame.locator(`[data-ribbon-tab="${tab}"]`)
+  await expect(async () => {
+    await button.click({ timeout: 3_000 })
+    await expect(button).toHaveAttribute('aria-selected', 'true', { timeout: 2_000 })
+  }).toPass({ timeout: 30_000 })
+}
+
 export async function clickRibbonButton(frame: FrameLocator, name: string) {
   const button = frame.getByRole('button', { name, exact: true, includeHidden: true })
   await revealRibbonControl(frame, button)

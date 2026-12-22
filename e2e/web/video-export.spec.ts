@@ -872,16 +872,19 @@ test.describe(() => {
     await dialog.getByTitle('Export as Video').click()
     await choose(dialog, ['MP4', '720p', '30 fps'])
     const bytes = await exportFile(page, dialog, testInfo)
+    // the notice first, in the editor: it shows for 8 s, less than reading the file back takes
+    if (Buffer.from(bytes).subarray(4, 8).toString('latin1') === 'ftyp')
+      await expect(
+        (await editor(page, 'slides')).getByText(
+          /The sound is Opus because this browser cannot encode AAC/,
+        ),
+      ).toBeVisible()
     // the encoder writes and muxes the Opus sound, and the file reopens with it
     const got = await readAudio(page, bytes)
     expect(got).not.toBeNull()
     expect(got!.codec).toBe('opus')
     expect(Math.abs(got!.duration - 2)).toBeLessThan(0.1)
     expect(got!.peak).toBeGreaterThan(0.01)
-    if (Buffer.from(bytes).subarray(4, 8).toString('latin1') === 'ftyp')
-      await expect(
-        page.getByText(/The sound is Opus because this browser cannot encode AAC/),
-      ).toBeVisible()
   })
 })
 

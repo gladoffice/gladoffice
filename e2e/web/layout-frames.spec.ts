@@ -199,8 +199,8 @@ test("a layout frame's background is edited through the frame", async ({ page })
   await expect.poll(async () => (await bg.innerHTML()) !== before).toBe(true)
   await expect(frame.locator('[data-selection-kind]')).toHaveText('Layout frame')
   await expect(radius).toHaveValue('32')
-  // one undo step
-  await page.keyboard.press('Control+z')
+  // one undo step; the focus is still in the field, where macOS undoes with ⌘Z only
+  await page.keyboard.press('ControlOrMeta+z')
   await expect(radius).toHaveValue('0')
 })
 

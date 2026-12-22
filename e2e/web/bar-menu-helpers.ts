@@ -45,6 +45,25 @@ export async function openLanguageList(page: Page): Promise<Locator> {
   return list
 }
 
+/**
+ * Waits for the open language list's entrance to end before a link in it is clicked with
+ * scripts disabled: Playwright's WebKit never ends the stability check of a click begun while
+ * the list still scales in (docs/testing/e2e.md, WebKit under Playwright). Polled: with scripts
+ * disabled, Firefox never settles a page promise such as `finished`.
+ */
+export async function waitForLanguageMenu(page: Page): Promise<void> {
+  const list = page.locator('.language-list')
+  await expect(list).toBeVisible()
+  await expect
+    .poll(() =>
+      list.evaluate(
+        (element) =>
+          element.getAnimations().filter((animation) => animation.playState !== 'finished').length,
+      ),
+    )
+    .toBe(0)
+}
+
 /** the AI button: the bar's, or on a narrow bar the Menu's row (docs/spec/shell.md, Header) */
 /** The AI button, or its row in the Menu where the bar is narrow. */
 export async function pressAiButton(page: Page): Promise<void> {

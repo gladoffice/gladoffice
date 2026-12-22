@@ -1150,7 +1150,10 @@ when the page finished loading before the call`). The desktop app registers none
     fallback page or an error status is a failure; an aborted signal stops every request. The
     files are written after the build is measured, like the converter; the dev server answers
     `<path>/<any>/<file>` from the sources. Each folder is kept in its own cache,
-    `gladoffice-<path>`, cache first, and activation drops another release's folder.
+    `gladoffice-<path>`, cache first, and activation drops another release's folder. A piece
+    whose size or hash is not the listed one fails the load and is dropped from every cache,
+    so Retry downloads it again for each model (`packages/heavy-files/tests/download.test.ts`:
+    `a damaged stored piece`).
     - `ort/<hash>/`: onnxruntime-web 1.31.1, served once for every model: its two builds,
       each a script, its WebAssembly glue and binary, WebAssembly (`ort.wasm.min.mjs`, 15 MB
       raw, about 2.5 MB compressed on the way) and WebGPU (`ort.webgpu.min.mjs` with the
@@ -2380,15 +2383,16 @@ the picture site`, `a picture's name gives its picture site`).
     linking fails: another volume, a file system without links), so a worktree costs
     directories only instead of 5 GB or more. The files are shared, so they are never edited
     in place; a fetch refuses an existing file with other bytes and `--replace` swaps in a
-    fresh link; `--copy`, and CI's archived `--cache <dir>`, copy. A tool that writes into
+    fresh link; `--copy`, and CI's `--no-cache` (no pack stays on disk), copy. A failed,
+    cut or damaged download is tried three times. A tool that writes into
     these folders (an importer, a thumbnail or translation merge, the font slicer) removes a
     shared link first (`tools/packs/unshared.mjs`), so a re-import replaces the file and never
     reaches the store. `--from <url|dir>` (or
     `GLADOFFICE_ASSET_PACKS`) reads the packs from a mirror: a URL, or a local folder laid
     out like the release downloads (`<dir>/<tag>/<pack>`). `bun install` downloads nothing
     (its postinstall only prints a hint when files are missing, and installs with
-    `--ignore-scripts` skip even that). CI fetches after `bun install` and caches the packs
-    by the hash of `packs.json`.
+    `--ignore-scripts` skip even that). CI fetches after `bun install` and does not cache the
+    packs (docs/testing/ci.md, Caches).
   - `bun run assets:pack` packs new and changed files into new packs and pins them;
     `bun run assets:upload` prints (with `--run`, runs) the `gh` commands that upload
     them to `gladoffice/assets` (a tag not there yet is created on its default branch,
@@ -2423,7 +2427,10 @@ without the SVG asset library or the AI fill model`
     is not fetched, as in the push tier's build for the groups it does not fetch; the build
     warned already), the
     pictures of a sparse build, and the speech files and the AI
-    fill model, which the build renames or gzips into hashed folders. The pins are the
+    fill model, which the build renames or gzips into hashed folders. A deploy skips no
+    optional group: `check-deploy` runs the check with `--deploy`, which fails when any pinned
+    pack, the speech files included, is not in the build (`a deploy refuses a build without a
+pinned pack, an optional one and the speech files too`). The pins are the
     `packs.json` beside the checked `dist`, else the repository's. Tests
     (`tools/tests/check-web-build-packs.test.mjs`): `a built copy of a pinned file that
 differs from its pin fails the build check`, `a pinned file missing from the build fails

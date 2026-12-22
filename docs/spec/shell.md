@@ -950,6 +950,13 @@ title and the tooltip name the kind in English and Chinese` (`apps/web/tests/doc
     reopen it. Tests (`apps/web/tests/components/language-menu.test.ts`):
     - `the language menu opens on keyboard focus and Enter toggles it closed and open`
     - `choosing a language from the keyboard closes the menu and keeps it closed`
+    - `a press on an item that takes no focus keeps the menu open (Safari)`
+  - Focus that moves to another element outside the menu closes it; focus that moves to
+    nothing does not, since Safari focuses no link or button on a click and a press on an
+    item would otherwise close the menu before its click lands. A press outside closes it.
+    The top bar's other menus (`hover-menu.ts`), the static pages' language menu and their
+    links disclosure (`site/language-menu.js`) and the Help pages' menu (`site/site-menu.js`)
+    follow the same rule (`e2e/web/site-pages.spec.ts` on macOS WebKit).
   - Choosing a language switches immediately: the shell, open editors and the AI panel
     all re-render.
   - The page is not reloaded, and the scroll position and unsaved work are kept.
@@ -1135,11 +1142,14 @@ of up to seven (6 + 5 for eleven), never a lonely card` (`e2e/web/home-layout.sp
   Home's panel observer (its scrollbar's room) and the tab strip's observer take the sizes
   from their entries or measure in the next frame, never in the callback: WebKit can report
   sizes before a lazy stylesheet has loaded, and a layout read then forces the layout it held
-  back, which it reports as a ResizeObserver loop error (2026-12-20). Known residual: the
-  format bubbles' shared observer (`apps/web/src/format-fit.ts`) and the music row's
-  (`HomeMusic.svelte`) still read the layout in their callbacks; neither was seen reporting
-  in that first frame. Acceptance: `Home starts without a page error, its
-stylesheets still loading or not` (`e2e/web/home-layout.spec.ts`).
+  back, which it reports as a ResizeObserver loop error (2026-12-20). The format bubbles'
+  shared observer (`apps/web/src/format-fit.ts`) and the music row's (`HomeMusic.svelte`)
+  measure in the next frame too: the bubbles' observer reported that error in WebKit as
+  an editor opened from Home (release suite, 2026-12-21; blocking it alone in a probe
+  removed it). Acceptance: `Home starts without a page error, its
+stylesheets still loading or not` (`e2e/web/home-layout.spec.ts`), `format bubbles measure
+in the frame after their observer reports` (`apps/web/tests/components/format-fit.test.ts`);
+  E2E `<kind>: opens with no console error` (`e2e/web/ui-consistency.spec.ts`).
 - **Balanced create rows** (owner, 2026-11-11; two rows of up to seven, owner,
   2026-11-12). The create cards wrap into rows that differ by at most one card, the
   fuller rows first, never a lonely card on its own row. A row holds at most seven
@@ -1305,10 +1315,14 @@ full card content width below the title row` (`e2e/web/home-layout.spec.ts`).
     appear; the others are available in the tooltip. The dots follow the last visible
     extension at the bubble's normal 5 px gap, with no empty space, in every language, in
     right-to-left and at every width, including after a resize (owner report, 2026-10-26).
+    A bubble sits 10 px from the card's corner with 7 px inline padding; on a card narrower
+    than 212 px (three-column cards go down to 199 px) it sits 8 px in with 4 px padding,
+    so Music's two `.musicxml` bubbles still fit side by side without overlapping.
     CSS wraps whole extensions below a clipped first line at the width left beside the
     dots (the card's surface is a size container); one ResizeObserver shared by all bubbles
-    (`apps/web/src/format-fit.ts`) then reads where that first line ends, after layout,
-    reading every bubble before writing any, and gives the clipped line that width.
+    (`apps/web/src/format-fit.ts`) then reads where that first line ends, in the next frame
+    (Home's size observers, above), reading every bubble before writing any, and gives the
+    clipped line that width.
     Mounting never forces a layout. A web font that finishes loading (the bundled
     JetBrains Mono swaps in after first paint) changes the extensions' widths but not the
     list's box, so the observer would not fire: every bubble is fitted again on the font
@@ -2153,7 +2167,12 @@ search shrinks beside See all on a phone`.
     (`catalog.json`, which Home already reads for the Music card's piece count: one request
     for both) and, when the interface language has a names file (`i18n/<lang>.json`), that
     file too. Until then (or if the catalogue fails) the section keeps a reserved block of
-    the strip's height, so nothing below it moves.
+    the strip's height, so nothing below it moves. The section's own box (its margin and
+    at least the reserved height) comes from Home's stylesheet, not the strip's chunk: on
+    macOS WebKit the section once measured for a frame as if it had none of the chunk's
+    styles (no margin, 80 px short), and the recent files jumped. Acceptance: `the Home music section keeps the
+placeholder's box without its own styles` (`apps/web/tests/components/home-music.test.ts`)
+    and `the template strip arrives without moving the recent files`.
   - **Items.** Each item is 208 px wide at every window width: a round Play button, the
     piece's title (its name in the interface language when the library has one, else as
     stored; at most two lines, then an ellipsis) and its composer in smaller muted text on
@@ -2228,8 +2247,10 @@ asking any other site` (`e2e/web/no-third-party-hostile.spec.ts`).
   labelled pill above the cards, absent when nothing is hidden. It shows an eye-slash
   icon and the localized label "Hidden ({count})", with a locale-formatted count and
   visible token-based border and background. Its dropdown opens on
-  pointer hover, keyboard focus, Enter or tap; Escape, outside press, focus leaving or
-  pointer leaving closes it. Every row offers Restore, which returns the item permanently;
+  pointer hover, keyboard focus, Enter or tap; Escape, outside press, focus moving to
+  another control or the mouse leaving closes it. A press that focuses nothing (Safari
+  focuses no button) and a finger that lifts do not (`the hidden items stay open when a press
+focuses nothing or a finger lifts`). Every row offers Restore, which returns the item permanently;
   every row but Recent files also offers Open (owner, 2026-10-31). Open creates the card's
   document or opens the install guide; for Templates and Music it opens their library (the
   template gallery, `#/templates`, and the music library, `#/music-lib`), as links to
@@ -4074,6 +4095,13 @@ name field a double click on the open tab had just opened, so the typed name wen
 document (ci.yml burn-ins, 2026-12-20). Acceptance: `a frame that says mounted with the focus
 is not handed it again` (`apps/web/tests/workspace-mounted-focus.test.ts`); E2E `a double
 click renames the tab and the page title` (`e2e/web/tab-names.spec.ts`).
+Nor does it hand the focus over while it is in one of the shell's open dialogs: the dialog
+keeps it. A modal dialog makes the frame inert, and WebKit still takes the focus out of the
+dialog for the frame's focus call and leaves it on the page's body: a dropped MIDI file's
+Conversion report no longer answered Enter (release suite, WebKit, 2026-12-21). Acceptance:
+`a focus in an open shell dialog is not handed to the editor`
+(`apps/web/tests/workspace-mounted-focus.test.ts`); E2E `matrix.mid dropped opens without a
+focus ring and Tab shows one` (`e2e/web/focus-on-open.spec.ts`).
 The open tab's editor takes the focus as it mounts; the first key pressed on a shown
 editor reaches it: the shell asks for the focus right after `initialize`, and the editor
 takes it before it reports `mounted`, not a round trip later (`apps/web/src/editor-runtime.ts`;
@@ -4208,8 +4236,9 @@ the Inter Latin slice, once, before their CSS`.
   28 px (`--control-height`), 1 px `--border-strong`, `--radius-md`,
   on `--surface` (a select is the shared Select, which brings the same closed look:
   Selects are our own); number fields show no spin buttons; a range has a CSS track and a thumb in
-  `--accent`; a radio is drawn in CSS; a checkbox stays native with
-  `accent-color: var(--accent)`. Every rule has zero specificity, so a component's own
+  `--accent`; a radio is drawn in CSS, its dot and the dialogs' × in system colours in
+  high contrast (`high contrast shows which radio is chosen and the dialog close button`); a
+  checkbox stays native with `accent-color: var(--accent)`. Every rule has zero specificity, so a component's own
   styles win. Following the owner's native-controls rule (2026-11-17), only controls
   confirmed or very likely to look different across Chromium, WebKit and WebKitGTK are
   restyled; the rest stay native.
@@ -4341,12 +4370,15 @@ list)`); ArrowDown or ArrowUp on the trigger opens the list at the chosen row, t
   field `Select` waits, so the browser's own click (none after a scroll) reaches it.
   Like a native select, a `Select` takes the focus when its list opens (WebKit leaves it
   outside a clicked button) and closes the list when the focus goes elsewhere, also inside a
-  shadow root; ribbon menus (`MenuSelect` without `combobox`) keep the document's focus.
+  shadow root. Focus that moves to an element around the Select (a dialog) is not elsewhere:
+  Safari focuses no clicked option but the nearest focusable element around it, and the list
+  must stay for the click to land. Ribbon menus (`MenuSelect` without `combobox`) keep the document's focus.
   Options may carry `lang` for a label in another language (a language named in its own
   words). Tests: `Select › takes the focus when its list opens (WebKit leaves it outside a
 clicked button), so Escape closes the list and only it`, `Select › closes its list when the
 focus goes elsewhere (a dialog opened by a shortcut), as a native select`, `Select › closes
-its list when the focus moves to another field of its shadow root (AI settings)`,
+its list when the focus moves to another field of its shadow root (AI settings)`, `Select ›
+keeps its list when a press moves the focus to the dialog around it (Safari)`,
   `LazySelect before Select is in › waits for a held press: its click on the drawn field opens
 the Select`, `… › opens nothing for a held press that became a scroll`, `… › leaves letters,
 modified keys and Escape on a closed field to the page, uncancelled`, `… › opens nothing

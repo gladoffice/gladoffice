@@ -935,6 +935,35 @@ it('hidden Templates and Music open their libraries and Recent files has no Open
   ])
 })
 
+it('the hidden items stay open when a press focuses nothing or a finger lifts', () => {
+  vi.useFakeTimers()
+  try {
+    const target = showHome()
+    fireEvent.click(within(target).getByRole('button', { name: 'Hide Document' }))
+    flushSync()
+    const trigger = within(target).getByRole('button', { name: /^Hidden \(/ })
+    const menu = target.querySelector<HTMLElement>('#home-hidden-items')!
+    const root = trigger.parentElement!
+    const leave = (pointerType: string) => {
+      root.dispatchEvent(Object.assign(new Event('pointerleave'), { pointerType }))
+      vi.advanceTimersByTime(300)
+      flushSync()
+    }
+    fireEvent.click(trigger)
+    flushSync()
+    // Safari focuses no button on a press: the focus the trigger had goes nowhere
+    fireEvent.focusOut(trigger, { relatedTarget: null })
+    flushSync()
+    expect(menu.hidden).toBe(false)
+    leave('touch')
+    expect(menu.hidden).toBe(false)
+    leave('mouse')
+    expect(menu.hidden).toBe(true)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 it('Restore all appears with two or more hidden items and restores them all', () => {
   const target = showHome()
   const restoreAll = () => within(target).queryByRole('button', { name: 'Restore all' })

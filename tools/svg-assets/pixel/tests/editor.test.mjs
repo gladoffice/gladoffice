@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
@@ -29,8 +29,8 @@ test('the standalone page carries the format code, the palettes and the editor s
 })
 
 test('the server reads and writes only .px and .pxmap files inside its folder', () => {
-  const root = '/data/assets'
-  assert.equal(safePath(root, 'a/b-pixel.px'), '/data/assets/a/b-pixel.px')
+  const root = resolve('/data/assets')
+  assert.equal(safePath(root, 'a/b-pixel.px'), join(root, 'a', 'b-pixel.px'))
   assert.equal(safePath(root, '../x.px'), null)
   assert.equal(safePath(root, 'a.svg'), null)
   assert.equal(safePath(root, '/etc/passwd.px'), null)

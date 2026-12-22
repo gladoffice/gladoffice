@@ -112,24 +112,13 @@ jobs:
       # gladoffice.com serves the converter under /convert/ (docs/spec/architecture.md,
       # Deploying the converter); without it the build writes an empty module list
       - name: Office converter package
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          tag=$(node -p "require('./apps/desktop/converter.json').tag")
-          asset=$(node -p "require('./apps/desktop/converter.json').asset")
-          sha=$(node -p "require('./apps/desktop/converter.json').sha256")
-          repo=$(node -p "require('./packs.json').repo")
-          mkdir -p .cache/converter
-          gh release download "$tag" --repo "$repo" --pattern "$asset" --dir .cache/converter --clobber
-          echo "$sha  .cache/converter/$asset" | sha256sum -c -
-          tar -xzf ".cache/converter/$asset" -C .cache/converter
-          echo "GLADOFFICE_CONVERT_DIR=$PWD/.cache/converter/convert" >> "$GITHUB_ENV"
+        uses: ./.github/actions/office-converter
       # the addresses of docs/deploy-cloudflare.md step 5 (tools/tests/release-web-workflow.test.mjs
       # compares them): the build writes dist/ and one folder for each other site
       # the style site's renders (apps/styles-site/scripts/render.mjs redoes only templates whose
-      # file changed): 20,376 of them took 102 minutes from nothing on GitHub's runner (2026-12-19)
+      # file changed): 20,376 of them took 102 minutes from nothing on GitHub's runner (2026-12-19).
+      # A tag's run reads only its own tag's caches and main's, never another tag's, so the
+      # entry comes from a run started by hand on main before tagging (docs/RELEASE.md, step 4)
       - name: Style site renders cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

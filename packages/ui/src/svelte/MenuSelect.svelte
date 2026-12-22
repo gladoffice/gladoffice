@@ -172,7 +172,10 @@
       node.getRootNode() as Document | ShadowRoot,
     ])
     const away = (event: Event): void => {
-      if (!event.composedPath().includes(node)) open = false
+      // Safari focuses no clicked option but the nearest focusable element around it (a
+      // dialog): that is no move elsewhere, and the list must stay for the click to land
+      const around = (event.target as Node | null)?.contains?.(node)
+      if (!around && !event.composedPath().includes(node)) open = false
     }
     for (const root of roots) root.addEventListener('focusin', away)
     return () => {

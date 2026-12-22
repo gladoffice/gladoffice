@@ -212,6 +212,8 @@ test('Sheets Ctrl+Shift+V pastes the copied values only', async ({ page, context
     .toBe(20)
   await select(frame, 'B1')
   await page.keyboard.press('Control+C')
+  // the copy reaches the system clipboard asynchronously, and paste values reads it from there
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('20')
   await select(frame, 'D1')
   await page.keyboard.press('Control+Shift+V')
   await expect

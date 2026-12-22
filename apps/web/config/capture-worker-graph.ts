@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { isAbsolute, relative } from 'node:path'
+import { isAbsolute, relative, sep } from 'node:path'
 import type { Plugin } from 'vite'
 import { repoRoot } from './build-env'
 
@@ -27,10 +27,12 @@ export function workerScriptFiles(file: string): string[] {
   return files
 }
 
+/** a module's path from the repository root, with `/` on Windows too (the build report's form) */
 export function moduleProvenance(id: string): string {
   const source = id.split('\0').join('')
-  if (isAbsolute(source)) return relative(repoRoot, source)
-  return id.includes('\0') ? `virtual:${source}` : relative(repoRoot, source)
+  const fromRoot = () => relative(repoRoot, source).split(sep).join('/')
+  if (isAbsolute(source)) return fromRoot()
+  return id.includes('\0') ? `virtual:${source}` : fromRoot()
 }
 
 export function captureWorkerGraph(): Plugin {

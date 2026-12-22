@@ -715,9 +715,12 @@ button`.
   own (a new song, an import, a library piece, the example song) reports its tab name
   without the extension, as a new document in the other editors is named ("Canon in D",
   "tune"); an opened or saved `.gladmusic` file keeps its file name, extension included
-  (shell.md, Tabs › Names). Saving still writes `<name>.gladmusic`. Test
+  (shell.md, Tabs › Names), also when the shell restores it with unsaved edits after a crash
+  (the shell says the tab is `named`; release suite, 2026-12-21: the restored tab lost its
+  extension as the editor mounted). Saving still writes `<name>.gladmusic`. Test
   (`apps/music/tests/mount.test.ts`): `an unsaved song's tab name has no extension, an
-opened file keeps its file name`.
+opened file keeps its file name`; E2E `music: an unsaved edit survives a browser crash`
+  (`e2e/web/data-safety.spec.ts`).
 - **The example song** is Pachelbel's Canon from the music library (owner, 2026-10-25;
   `classical-pachelbel-canon`, fetched through `@gladoffice/music-library/files` from our
   own origin when asked for, never bundled). It opens in its own tab named after its

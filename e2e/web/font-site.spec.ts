@@ -4,13 +4,13 @@
 // site, a same-site subdomain: locally the main site and the font site are two ports of
 // 127.0.0.1, as gladoffice.com and font0.gladoffice.com are. Without it they come from the
 // main site's own fonts/ folder.
-import { expect, test, type ConsoleMessage, type Page } from '@playwright/test'
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
-import { dropFile, fallbackFileApis, goOffline, repoRoot } from './helpers'
+import { dropFile, editor, fallbackFileApis, goOffline, repoRoot, watchRefusals } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
@@ -32,21 +32,6 @@ const loraFaces = JSON.parse(readFileSync(resolve(hosted, lora, 'faces.json'), '
   faces: { file: string }[]
 }
 
-/** Console messages that mean a cross-origin load was refused (CORS, CORP/COEP, CSP). */
-function watchRefusals(page: Page): string[] {
-  const refusals: string[] = []
-  const check = (message: ConsoleMessage) => {
-    const text = message.text()
-    // the Trusted Types policy is report-only (architecture.md): the browser's note that it
-    // has nowhere to report is no refusal
-    if (/report-only/i.test(text)) return
-    if (/CORS|Cross-Origin|Content Security Policy|Content-Security-Policy/i.test(text))
-      refusals.push(text)
-  }
-  page.on('console', check)
-  return refusals
-}
-
 /** Every request for a hosted font file (a slice or a face list), from any frame. */
 function watchFontRequests(page: Page): string[] {
   const urls: string[] = []
@@ -59,14 +44,6 @@ function watchFontRequests(page: Page): string[] {
   return urls
 }
 
-async function designReady(page: Page) {
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  return page.frameLocator('iframe[data-editor-kind="design"]').last()
-}
-
 /** A design whose text elements use these GladOffice families. */
 async function fontDesign(page: Page, texts: [string, string][]) {
   const doc = createDocument({ width: 1080, height: 1080 })
@@ -74,13 +51,13 @@ async function fontDesign(page: Page, texts: [string, string][]) {
     createText({ text, fontFamily, fontSize: 64, x: 80, y: 120 + i * 200, width: 900 }),
   )
   await dropFile(page, 'Fonts.glad', gladBytes(doc), GLAD_MIME)
-  const frame = await designReady(page)
+  const frame = await editor(page, 'design')
   await expect(frame.getByText(texts[0]![1]).first()).toBeVisible()
   return frame
 }
 
 /** Wait until the editor drew `family` in a loaded face. */
-async function fontLoaded(frame: Awaited<ReturnType<typeof designReady>>, family: string) {
+async function fontLoaded(frame: FrameLocator, family: string) {
   await expect
     .poll(
       () =>

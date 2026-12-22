@@ -8,7 +8,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { createServer as createSecureServer, type ServerOptions } from 'node:https'
 import { existsSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { resolve, sep } from 'node:path'
 import type { Plugin } from 'vite'
 import { headersForPath, pagesAddress, staticHeadersFile } from './static-headers'
 import { LOCAL_PORT_OFFSET, contentSite, writeContentSite, type ContentPage } from './usercontent'
@@ -53,7 +53,8 @@ export function previewContentPage(
 ): Answer {
   const address = pagesAddress(path)
   const file = resolve(dir, `.${address}.html`)
-  if (!file.startsWith(dir + '/') || !existsSync(file)) return { status: 404, headers: {} }
+  // the system's separator: a `/` test refused every page on Windows
+  if (!file.startsWith(resolve(dir) + sep) || !existsSync(file)) return { status: 404, headers: {} }
   const headers = headersForPath(rules, path)
   if (address !== path) return { status: 308, headers: { ...headers, Location: address } }
   const csp = headers['Content-Security-Policy']

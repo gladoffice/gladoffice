@@ -5,19 +5,23 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 import { clipboardCarriesHtml } from './helpers/clipboard'
+import { caretKey } from './helpers/keyboard'
 
 async function selectLine(page: Page, paragraph: Locator) {
   await paragraph.click()
-  await page.keyboard.press('Home')
-  await page.keyboard.press('Shift+End')
+  await page.keyboard.press(caretKey('Home'))
+  await page.keyboard.press(caretKey('Shift+End'))
   await expect
     .poll(() => paragraph.evaluate((element) => element.ownerDocument.getSelection()?.toString()))
     .toBe(await paragraph.innerText())
 }
 
-test('Docs native clipboard shortcuts paste formatted and plain text with undo', async ({
-  page,
-}, info) => {
+const mac = process.platform === 'darwin'
+const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+
+/** copies a bold line, pastes it over another with its format, and undoes the paste */
+async function pasteFormatted(page: Page) {
+  test.slow()
   // Playwright's Linux WebKit keeps only plain text on its clipboard, so a formatted
   // paste cannot be observed there; every engine whose clipboard carries HTML runs it.
   test.skip(
@@ -26,7 +30,6 @@ test('Docs native clipboard shortcuts paste formatted and plain text with undo',
   )
   await fallbackFileApis(page)
   await page.goto('/')
-  const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
   const bytes = await buildDocx({
     bodyXml:
       '<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Native clipboard α字</w:t></w:r></w:p>' +
@@ -59,8 +62,25 @@ test('Docs native clipboard shortcuts paste formatted and plain text with undo',
   await page.keyboard.press('ControlOrMeta+z')
   await expect(target).toHaveText('Paste target')
   await expect(source.locator('strong')).toHaveText('Native clipboard α字')
+  return { content, target }
+}
+
+test('Docs native clipboard shortcuts paste formatted text with undo on macOS', async ({
+  page,
+}) => {
+  test.skip(!mac, 'the next test does this, and pastes plain text too')
+  const { content } = await pasteFormatted(page)
+  await expect(content).toHaveAttribute('data-trusted-pastes', '[true]')
+})
+
+test('Docs native clipboard shortcuts paste formatted and plain text with undo', async ({
+  page,
+}, info) => {
+  // ⇧⌘V pastes formatting there (shortcuts.ts); plain text is ⌥⇧⌘V, the browser's own command
+  test.skip(mac, "Playwright's key presses run no Paste and Match Style on macOS")
+  const { content, target } = await pasteFormatted(page)
   await selectLine(page, target)
-  await page.keyboard.press('ControlOrMeta+Shift+v')
+  await page.keyboard.press('Control+Shift+v')
   await expect(target).toHaveText('Native clipboard α字')
   await expect(target.locator('strong')).toHaveCount(0)
   await expect(content).toHaveAttribute('data-trusted-pastes', '[true,true]')
@@ -89,7 +109,6 @@ test('Docs copy and paste within GladOffice keeps inline equations', async ({ pa
   )
   await fallbackFileApis(page)
   await page.goto('/')
-  const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
   const bytes = await buildDocx({
     bodyXml:
       '<w:p><w:r><w:t xml:space="preserve">Energy </w:t></w:r>' +
@@ -107,8 +126,8 @@ test('Docs copy and paste within GladOffice keeps inline equations', async ({ pa
   // only once it has it (right after opening, a key can land before the editor is ready)
   await expect(async () => {
     await content.locator('p').nth(0).click()
-    await page.keyboard.press('Home')
-    await page.keyboard.press('Shift+End')
+    await page.keyboard.press(caretKey('Home'))
+    await page.keyboard.press(caretKey('Shift+End'))
     const selected = await content.evaluate(
       (element) =>
         !(element as HTMLElement & { editor: { state: { selection: { empty: boolean } } } }).editor
@@ -126,7 +145,7 @@ test('Docs copy and paste within GladOffice keeps inline equations', async ({ pa
     )
     .not.toBeNull()
   await content.getByText('Paste target', { exact: true }).click()
-  await page.keyboard.press('End')
+  await page.keyboard.press(caretKey('End'))
   // paste once the editor's caret is at the end of the target line
   await expect
     .poll(() =>

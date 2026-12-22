@@ -444,7 +444,8 @@ export async function settle(page: Page): Promise<void> {
 const stylesBaseline = (info: TestInfo, name: string) => info.snapshotPath(`${name}.styles.json`)
 
 /**
- * A computed value with what never paints taken out: the origin of a URL, custom properties
+ * A computed value with what never paints taken out: the origin of a URL, the instance id in
+ * a reference to an element of the page, custom properties
  * in a transition list, and fully transparent zero-size shadows
  * (`rgba(0, 0, 0, 0) 0px 0px 0px 0px`, the placeholders a shadow list may carry for unset
  * layers) are dropped, and an empty list reads `none`.
@@ -456,8 +457,13 @@ function normalized(prop: string, raw: string): string {
       .split(/,\s*/)
       .filter((name) => !name.startsWith('--'))
       .join(', ')
-  // the two builds are served from different origins
-  if (raw.includes('url(')) return raw.replace(/url\("https?:\/\/[^/]+\//g, 'url("/')
+  // the two builds are served from different origins, and a reference to an element of the
+  // page names it by its component's instance id ($props.id(): `recolor-c214`), a count of
+  // the components mounted before it, which differs between two loads
+  if (raw.includes('url('))
+    return raw
+      .replace(/url\("https?:\/\/[^/]+\//g, 'url("/')
+      .replace(/(url\("#[^"]*?)\bc\d+\b/g, '$1c#')
   if (prop !== 'box-shadow') return raw
   const layers = raw
     .split(/,\s*(?![^()]*\))/)
@@ -509,7 +515,8 @@ function compareDumps(base: StyleDump, now: StyleDump): string[] {
 /**
  * Capture a state: settle, compare the full-viewport screenshot and the computed styles
  * with the baselines (soft, so both are reported), recording them when they are missing or
- * the run updates snapshots. `mask` covers what changes from run to run, in both.
+ * the run updates snapshots, never under --update-snapshots=none. `mask` covers what changes
+ * from run to run, in both.
  */
 export async function capture(
   page: Page,
@@ -553,6 +560,10 @@ export async function capture(
   const update = info.config.updateSnapshots
   if (update === 'all' || update === 'changed' || !existsSync(file)) {
     const missing = !existsSync(file)
+    if (update === 'none') {
+      expect.soft(false, `${file} is missing`).toBe(true)
+      return
+    }
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, json)
     if (missing && update !== 'all' && update !== 'changed')

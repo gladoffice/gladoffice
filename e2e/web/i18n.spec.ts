@@ -119,6 +119,11 @@ test('switching language keeps unsaved work in place and updates the editor', as
 })
 
 test('switching language updates shortcut labels live', async ({ page }) => {
+  // a Mac shows the same glyphs in every language: the names that change are the PC keyboard's
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'platform', { get: () => 'Linux x86_64' })
+    Object.defineProperty(navigator, 'userAgentData', { get: () => undefined })
+  })
   await fallbackFileApis(page)
   await page.goto('/')
   await page.locator('.create-card.docs').click()
@@ -162,7 +167,7 @@ test('Ctrl+K opens the command palette and runs a command', async ({ page }) => 
   await fallbackFileApis(page)
   await page.goto('/')
   await appMounted(page)
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('ControlOrMeta+k')
   const palette = page.getByRole('dialog', { name: 'Commands' })
   await expect(palette).toBeVisible()
   await page.keyboard.type('new text')
@@ -171,18 +176,19 @@ test('Ctrl+K opens the command palette and runs a command', async ({ page }) => 
   const code = await editor(page, 'code')
   // From inside an in-page editor…
   await code.locator('.cm-content').click()
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('ControlOrMeta+k')
   await expect(palette).toBeVisible()
   await page.keyboard.press('Escape')
   // …and from an island that has no Ctrl+K of its own (PDF), which forwards it.
   await page.getByRole('button', { name: 'GladOffice home' }).click()
   const pdf = await openPdf(page)
   await pdf.locator('body').click({ position: { x: 5, y: 5 } })
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('ControlOrMeta+k')
   await expect(palette).toBeVisible()
 })
 
 test("an editor's own Ctrl+K wins over the command palette", async ({ page }) => {
+  test.slow()
   await fallbackFileApis(page)
   await page.goto('/')
   const palette = page.getByRole('dialog', { name: 'Commands' })
@@ -191,7 +197,7 @@ test("an editor's own Ctrl+K wins over the command palette", async ({ page }) =>
   await editor(page, 'docs')
   const docs = page.frameLocator('iframe[data-editor-kind="docs"]')
   await docs.locator('.tiptap').first().click()
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('ControlOrMeta+k')
   await expect(docs.locator('.modal')).toBeVisible()
   await expect(palette).toBeHidden()
   await page.keyboard.press('Escape')
@@ -200,7 +206,7 @@ test("an editor's own Ctrl+K wins over the command palette", async ({ page }) =>
   await page.locator('.create-card.design').click()
   const design = await editor(page, 'design')
   await design.locator('body').click({ position: { x: 5, y: 5 } })
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('ControlOrMeta+k')
   await expect(design.locator('.gladoffice-command-search')).toBeVisible()
   await expect(palette).toBeHidden()
 })

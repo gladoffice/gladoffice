@@ -277,6 +277,28 @@ it('the Home music arrows scroll the row by most of its width, back and forward'
   expect(left).toBe(0)
 })
 
+// docs/spec/shell.md, Home › Music › Loading
+it("the Home music section keeps the placeholder's box without its own styles", async () => {
+  const declarations = (css: string, selector: string) =>
+    [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter(([, head]) => head!.split(',').some((part) => part.trim() === selector))
+      .map(([, , body]) => body)
+      .join(';')
+  const page = declarations(await readFile('src/panels.css', 'utf8'), '.home-music-section')
+  const placeholder = declarations(await readFile('src/panels.css', 'utf8'), '.music-placeholder')
+  for (const property of ['margin-top', 'min-height']) {
+    const value = new RegExp(`${property}:\\s*([^;]+)`)
+    expect(placeholder.match(value)?.[1], property).toBeTruthy()
+    expect(page.match(value)?.[1], property).toBe(placeholder.match(value)?.[1])
+  }
+  // the strip's chunk sets no margin of its own that could differ
+  const own = declarations(
+    await readFile('src/components/HomeMusic.svelte', 'utf8'),
+    '.home-music-section',
+  )
+  expect(own).not.toMatch(/margin/)
+})
+
 // docs/spec/shell.md, Icon hover motion
 it('the Home music play triangle, search and arrows carry their hover motion', async () => {
   const target = show()

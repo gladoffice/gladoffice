@@ -4,7 +4,7 @@
  * Template pictures and hosted fonts outside git (docs/spec/architecture.md, Large
  * files outside git). Run from anywhere; paths are relative to the repository root.
  *
- *   node tools/packs/packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] [--group <g,...>] [--only <g>] [--copy]
+ *   node tools/packs/packs.mjs fetch [--replace] [--from <url|dir>] [--group <g,...>] [--only <g>] [--copy] [--no-cache]
  *       Fetches the files packs.json pins that are not on disk: the template
  *       pictures, the hosted fonts and the model library's files (only the named
  *       groups with --group: img, fonts, models, svg-library, tts, inpaint, colorize, denoise, motion, geo; --only names one). A pack of an optional group
@@ -15,13 +15,14 @@
  *       GLADOFFICE_ASSET_PACKS) names a mirror: a URL or a directory laid out like
  *       the release downloads, <from>/<tag>/<pack>. The packs stay in the machine's
  *       cache (userCacheDir: GLADOFFICE_PACKS_CACHE, or e.g. ~/.cache/gladoffice/packs),
- *       so other clones and worktrees reuse them; delete it freely. --cache keeps them
- *       in <dir> instead and drops packs no longer needed (CI caches that folder).
+ *       so other clones and worktrees reuse them; delete it freely. --no-cache keeps none:
+ *       each pack is deleted once its files are copied out (CI: half the disk space).
+ *       A failed, cut or damaged download is tried three times.
  *       In the machine's cache each pack is also extracted once, read-only, into
  *       <cache>/extracted/<pack>/, and the fetched files are hard links to it (copies
  *       where linking fails, e.g. another volume), so worktrees share their bytes and
  *       cost no disk. The linked files must never be edited in place; --replace swaps a
- *       file for a fresh link. --copy (and --cache) copy instead of linking.
+ *       file for a fresh link. --copy (and --no-cache) copy instead of linking.
  *   node tools/packs/packs.mjs status
  *       Lists files not in packs.json, changed since packed, or not fetched.
  *   node tools/packs/packs.mjs hint
@@ -74,7 +75,7 @@ const lock = command === 'hint' ? null : readLock(root)
 
 if (command === 'fetch') {
   const source = option('--from', process.env.GLADOFFICE_ASSET_PACKS || defaultSource(lock))
-  const cache = option('--cache', '')
+  const noCache = flag('--no-cache')
   const groups = option('--group', '')
     ? option('--group', '').split(',')
     : groupsOption(option('--only', ''))
@@ -84,10 +85,9 @@ if (command === 'fetch') {
     const { packs, files, unpublished } = await fetchPacks(root, lock, {
       source,
       groups,
-      cacheDir: cache ? resolve(cache) : userCacheDir(),
-      keep: true,
-      tidy: Boolean(cache),
-      share: !cache && !flag('--copy'),
+      cacheDir: noCache ? join(root, '.cache', 'packs') : userCacheDir(),
+      keep: !noCache,
+      share: !noCache && !flag('--copy'),
       token: process.env.GITHUB_TOKEN || process.env.GH_TOKEN,
       replace: flag('--replace'),
       log: (line) => console.log(line),
@@ -195,6 +195,6 @@ if (command === 'fetch') {
   }
 } else {
   fail(
-    'Usage: packs.mjs fetch [--replace] [--from <url|dir>] [--cache <dir>] [--group <g,...>] [--only <g>] [--copy] | status | hint | pack | prune <path>... | upload [--run]',
+    'Usage: packs.mjs fetch [--replace] [--from <url|dir>] [--group <g,...>] [--only <g>] [--copy] [--no-cache] | status | hint | pack | prune <path>... | upload [--run]',
   )
 }

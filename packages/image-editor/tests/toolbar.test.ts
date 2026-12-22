@@ -480,6 +480,46 @@ describe('packs', () => {
     await press('b')
     expect(log).toEqual(['commit', 'deactivate'])
   })
+
+  it("while a tool's code loads the canvas is busy and refuses a press; once loaded the tool takes it", async () => {
+    const downs: number[] = []
+    let loaded!: () => void
+    const lazy: Pack = {
+      tools: [
+        defineTool('crop', {
+          load: () =>
+            new Promise((resolve) => {
+              loaded = () =>
+                resolve(() => ({ down: (p) => void downs.push(p.x), move() {}, up() {} }))
+            }),
+        }),
+      ],
+      commands: [],
+      panels: [],
+    }
+    const { root, $ } = mountEditor({ packs: [lazy] })
+    const canvas = $('[data-pe-canvas]')!
+    const click = async () => {
+      await fireEvent.pointerDown(canvas, {
+        clientX: 190,
+        clientY: 140,
+        button: 0,
+        buttons: 1,
+        pointerId: 1,
+      })
+      await fireEvent.pointerUp(canvas, { clientX: 190, clientY: 140, button: 0, pointerId: 1 })
+    }
+    expect(canvas.getAttribute('aria-busy')).toBeNull()
+    await press('c')
+    expect(pressed(root)).toBe('crop')
+    expect(canvas.getAttribute('aria-busy')).toBe('true')
+    await click()
+    expect(downs).toEqual([])
+    loaded()
+    await waitFor(() => expect(canvas.getAttribute('aria-busy')).toBeNull())
+    await click()
+    expect(downs).toEqual([10])
+  })
 })
 
 describe('focus', () => {

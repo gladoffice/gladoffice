@@ -10,11 +10,12 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
   utimesSync,
   writeFileSync,
 } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { tmpdir as systemTmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { zipSync } from 'fflate'
 import { CorpusTimeout, xmllintAvailable } from '../../corpus/corpus.mjs'
@@ -32,6 +33,10 @@ import {
 import { engineBuild, readList, resumeConflict, sample, selectionOf } from '../run.mjs'
 import { compareRuns, readRecords, summarize } from '../report.mjs'
 import { keepSaved, timeoutOf } from '../workers/worker-loop.mjs'
+
+// the real path: macOS's temp folder is a link (/var → /private/var), and the harness
+// records each file by its real path
+const tmpdir = () => realpathSync(systemTmpdir())
 
 const enc = new TextEncoder()
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'

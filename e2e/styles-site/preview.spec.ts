@@ -167,13 +167,16 @@ test('the preview goes full screen with its bar and back', async ({ page }) => {
     .toContain('frame')
   await expect(button).toHaveAccessibleName('Exit full screen')
   await expect(frame.locator('.frame-bar')).toBeVisible()
-  // the window starts as large as the room under the bar, 16 px kept on each side
+  // the window starts as large as the room under the bar, 16 px kept on each side (Firefox
+  // names the full-screen element before its window has the size)
   const size = page.viewportSize()!
-  const bar = (await frame.locator('.frame-bar').boundingBox())!
-  const iframe = (await frame.locator('iframe').boundingBox())!
-  expect(Math.abs(iframe.width - (size.width - 32))).toBeLessThanOrEqual(1)
-  expect(Math.abs(iframe.y - (bar.y + bar.height + 16))).toBeLessThanOrEqual(1)
-  expect(Math.abs(iframe.y + iframe.height - (size.height - 16))).toBeLessThanOrEqual(1)
+  await expect(async () => {
+    const bar = (await frame.locator('.frame-bar').boundingBox())!
+    const iframe = (await frame.locator('iframe').boundingBox())!
+    expect(Math.abs(iframe.width - (size.width - 32))).toBeLessThanOrEqual(1)
+    expect(Math.abs(iframe.y - (bar.y + bar.height + 16))).toBeLessThanOrEqual(1)
+    expect(Math.abs(iframe.y + iframe.height - (size.height - 16))).toBeLessThanOrEqual(1)
+  }).toPass({ timeout: 15_000 })
   // the colour-scheme button keeps working
   const scheme = frame.locator('[data-preview-scheme]')
   const pressed = await scheme.getAttribute('aria-pressed')
@@ -260,7 +263,11 @@ test('the full-screen preview resizes by its right and bottom borders', async ({
   await expect(height).toHaveAttribute('aria-valuenow', String(maxH))
   await page.evaluate(() => document.exitFullscreen())
   await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true)
-  expect(await frame.locator('.frame-box').evaluate((b) => (b as HTMLElement).style.width)).toBe('')
+  // fullscreenElement is null before fullscreenchange fires, at the next rendering step (WebKit
+  // reads the box between the two)
+  await expect
+    .poll(() => frame.locator('.frame-box').evaluate((b) => (b as HTMLElement).style.width))
+    .toBe('')
 })
 
 test('on a phone the full-screen preview has no borders', async ({ page }) => {

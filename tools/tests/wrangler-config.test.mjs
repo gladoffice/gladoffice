@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   misroutedFiles,
   readSiteWorkers,
@@ -12,7 +13,7 @@ import {
   workerFor,
 } from '../../apps/web/config/site-workers.ts'
 
-const ROOT = new URL('../../', import.meta.url).pathname
+const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 const workers = readSiteWorkers(ROOT)
 const site = (name) => workers.find((worker) => worker.site === name)
 const LANGS = [

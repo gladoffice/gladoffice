@@ -42,7 +42,10 @@ test('Version history compares a version with the open text', async ({ page }, t
   await expect(code.locator('.code-body .cm-content')).toContainText('third line')
 })
 
-test('File › Compare with file on disk shows the edits since the save', async ({ page }) => {
+test('File › Compare with file on disk shows the edits since the save', async ({
+  page,
+  browserName,
+}) => {
   // the picker hands a real handle (the origin private file system, which IndexedDB can keep),
   // whose file the test then changes as another program would
   const writeDisk = (text: string) =>
@@ -64,11 +67,24 @@ test('File › Compare with file on disk shows the edits since the save', async 
   })
   await page.goto('/')
   // the item is offered only with a file handle (code-text.md, Compare); a browser without
-  // File System Access has none, and the stand-in handle needs the origin private file system
+  // File System Access has none, and the stand-in handle needs a writable origin private
+  // file system, which Playwright's WebKit lacks: none on Linux, and on macOS its ephemeral
+  // context fails every write with UnknownError (docs/testing/e2e.md, WebKit on macOS)
+  const refused = await page.evaluate(async () => {
+    try {
+      const root = await navigator.storage.getDirectory()
+      await (await (await root.getFileHandle('probe', { create: true })).createWritable()).close()
+      await root.removeEntry('probe')
+      return null
+    } catch (error) {
+      return String(error)
+    }
+  })
   test.skip(
-    await page.evaluate(() => typeof navigator.storage?.getDirectory !== 'function'),
-    'no origin private file system for a stand-in file handle (Playwright WebKit on Linux)',
+    browserName === 'webkit' && refused !== null,
+    'no writable origin private file system for a stand-in file handle (Playwright WebKit)',
   )
+  expect(refused, 'the origin private file system takes a write').toBeNull()
   await writeDisk('alpha\nbeta\n')
   await page.getByRole('button', { name: 'Open or drop a file', exact: false }).click()
   const code = await editor(page, 'code')

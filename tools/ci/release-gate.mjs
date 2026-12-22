@@ -159,7 +159,7 @@ export async function releaseGate({
   const lines = []
   for (const workflow of PUSH_WORKFLOWS) {
     // only the push's own run: a pull request's tested a merge commit, and one started by
-    // hand has no `before`, so its changed-file checks compared nothing (docs/testing/ci.md)
+    // hand may be of another branch (docs/testing/ci.md)
     const runs = (await runsOf(workflow, `head_sha=${sha}`)).filter((r) => r.event === 'push')
     const { state, run } = verdict(runs)
     const at = run ? `: ${run.html_url}` : ''

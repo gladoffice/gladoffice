@@ -15,6 +15,7 @@ import {
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
+import { tabKey } from './helpers/keyboard'
 
 const fx = (effect: ElementAnimation['effect'], extra: Partial<ElementAnimation> = {}) =>
   ({ effect, duration: 800, delay: 0, trigger: 'auto', order: 0, ...extra }) as ElementAnimation
@@ -177,8 +178,8 @@ test.describe('an exported website', () => {
     await web.mouse.move(1300, 850)
     await expect.poll(lifted).toBeGreaterThan(-0.5)
     // the keyboard: past the skip link to the card's link
-    await web.keyboard.press('Tab')
-    await web.keyboard.press('Tab')
+    await web.keyboard.press(tabKey(web))
+    await web.keyboard.press(tabKey(web))
     await expect.poll(lifted).toBeLessThan(-5)
   })
 
