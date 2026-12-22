@@ -33,8 +33,9 @@ import { codeSiteStart } from '../../code/site-text'
  * the live results' own script, constant text (calc/walker.ts); none without a result; and
  * the light field runtime where the markup has a light field (lightfield/runtime-text.ts)
  */
-const calcScript = (markup: string) =>
-  (calcNeeded(markup) ? `\n<script>${CALC_SOURCE}</script>` : '') + lightFieldScript(markup)
+const ownScripts = (markup: string, policy?: MotionPolicy) =>
+  (calcNeeded(markup) ? `\n<script>${CALC_SOURCE}</script>` : '') +
+  lightFieldScript(markup, motionLevelSource(policy))
 
 /** the nav-state hover rules, only when the markup has a nav state (docs/spec/motion.md, 9.30) */
 const navCss = (markup: string) => (markup.includes('data-nav=') ? NAV_CSS : '')
@@ -399,7 +400,7 @@ ${MEDIA_RUNTIME}
 ${linksNeeded(sections) ? LINKS_SOURCE : ''}
 ${loops ? `${PAUSE_RUNTIME}artboardPause(${json(opts.pause)});` : ''}
 ${codeSiteStart(sections)}
-</script>${calcScript(sections)}
+</script>${ownScripts(sections, opts.policy)}
 </body>
 </html>
 `
@@ -755,7 +756,7 @@ ${opts.mode === 'site' && timeline.loops?.length ? LOOPS_RUNTIME : ''}
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}
 ${codeSiteStart(opts.markup)}
-</script>${calcScript(opts.markup)}
+</script>${ownScripts(opts.markup, opts.policy)}
 </body>
 </html>
 `)

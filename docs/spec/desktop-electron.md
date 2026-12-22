@@ -407,7 +407,7 @@ agree:
   only: `window-maximized`, `close-requested`, `open-files`, `bridge-mail`,
   `agent-message`, `agent-permission-answered`, `update-status`, `quickbar-open-recent` (the
   quick bar window has its own channel, `gladoffice:quickbar-event`: `quickbar-files`,
-  `quickbar-shown`).
+  `quickbar-shown`, `quickbar-toggle`: the shortcut while the bar has the focus).
 - **The gate's checks, in order.** The sender is the main window and the calling frame's
   origin is `app://gladoffice` (the top frame or an editor frame; a content frame, and a
   sandboxed frame, whose origin is opaque, are refused); the command is in `COMMANDS`. The

@@ -4,6 +4,7 @@
 // are in no first open.
 import { mount, unmount } from 'svelte'
 import { format, isLang } from '@gladoffice/i18n'
+import { isComposing } from '../composing'
 import { installPopoverDismiss } from '../popover-dismiss'
 import { dropdownOf } from '../menu-position'
 import { scrollIntoViewGently } from '../scroll-into-view'
@@ -89,8 +90,7 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
     inside: () => [panel, button],
   })
   const escape = (event: KeyboardEvent) => {
-    // Esc while composing cancels the input method's conversion
-    if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229) return
+    if (event.key !== 'Escape' || isComposing(event)) return
     event.preventDefault()
     event.stopPropagation()
     close(true)

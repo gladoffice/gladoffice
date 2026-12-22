@@ -560,8 +560,11 @@ file or the Elements panel (below) brings one; the video ops add one too.
   document that has a light field (a `?raw` import, lazy). On the page it starts each field
   when its node comes into view (IntersectionObserver) and stops it when it leaves, so a
   deck's slide starts its light when it is shown and every time it is shown again. Under the
-  export's reduced motion (`MOTION` not full) it draws the still moment once. The website
-  folder carries it in `js/site.js` with the page's other scripts. No third-party code: the
+  export's reduced motion or a policy that keeps it still (the level is not full; the script
+  works it out itself, as a folder and a single file of several pages run each script in a
+  function of its own) it draws the still moment once (`a light field keeps to the motion
+level`, `export/html/runtime.test.ts`: a page, a single file of several pages and a folder, run
+  as exported). The website folder carries it in `js/site.js` with the page's other scripts. No third-party code: the
   runtime is our drawing, about 19 KB gzipped (44 KB minified); the app's font loader is
   left out of it (the export's fonts are its own `@font-face` rules).
 - **Cost.** Templates keep a field light for live drawing: strands `count × points` at most

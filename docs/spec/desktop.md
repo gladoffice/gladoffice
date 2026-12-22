@@ -373,11 +373,13 @@ computer.
   centred on the display under the pointer, that follows the app's theme and language (read
   again each time it shows). Keyboard first: the field has the focus; ↑ and ↓ move through
   the list, Enter runs the highlighted entry, Esc closes the bar (while a conversion runs, Esc
-  cancels it first). The field is a combobox over a listbox of options
+  cancels it first); an input method's Enter and Esc do neither (`Enter and Escape of an input
+method run nothing and close nothing`). The field is a combobox over a listbox of options
   (`aria-activedescendant`); progress and results are announced in a polite live region.
 - **Opening it.**
   - The **shortcut** (below), from anywhere while GladOffice runs; pressed again while the bar
-    has the focus, it closes the bar.
+    has the focus, it closes the bar, except while a conversion runs (`the shortcut pressed
+again closes an idle bar`).
   - **`gladoffice --quickbar [file…]`**: the file manager menus, the Linux launcher's Quick bar
     action, or a system shortcut the user binds to it. If GladOffice is not running, it starts
     with the quick bar alone; the main window opens when an entry needs it (Open, a recent

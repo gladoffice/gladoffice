@@ -152,7 +152,8 @@ export function startQuickBar(options: QuickBarOptions) {
     if (!next) return true
     try {
       registered = globalShortcut.register(next, () =>
-        bar?.isVisible() && bar.isFocused() ? hide() : show(),
+        // the page closes the bar, unless a conversion runs
+        bar?.isVisible() && bar.isFocused() ? send('quickbar-toggle', null) : show(),
       )
     } catch (error) {
       console.warn(`The quick bar's shortcut ${next} was refused`, error)

@@ -104,9 +104,6 @@ describe('light fields in the HTML export', () => {
       .map((s) => s.textContent ?? '')
       .find((s) => s.includes('artboardLightFields='))!
     expect(runtime).toBeDefined()
-    expect(runtime).toContain(
-      "artboardLightFields(typeof MOTION === 'string' && MOTION !== 'full')",
-    )
     // defined (and started on a page with none yet)
     document.body.innerHTML = ''
     new Function(runtime)()
