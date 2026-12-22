@@ -559,9 +559,9 @@ script in `packages/cli/tests/native-packages.test.ts`.
 `tools/ci/release-gate.config.json` decides, and `tools/ci/tests/release-gate.test.mjs`
 tests it. A changed file is a **product file**, which needs a new suite run, when it is:
 
-- in `apps/`, `packages/`, `e2e/`, `tools/`, `fixtures/`, `skills/` or `.github/` and not
-  Markdown: code, styles, config, templates, translations, library data, pictures, fonts,
-  fixtures and tests all count;
+- in `apps/`, `packages/`, `patches/`, `e2e/`, `tools/`, `fixtures/`, `skills/` or `.github/`
+  and not Markdown: code, styles, config, templates, translations, library data, pictures,
+  fonts, fixtures and tests all count;
 - the shipped Markdown of `packages/stylepick/ai/` and `skills/`;
 - at the root, a config file (`.json`, `.lock`, `.ts`, `.js`, `.mjs`, `.toml`, `.yml`, and
   `.nvmrc`): `package.json`, `bun.lock`, `wrangler*.toml` and the like.
