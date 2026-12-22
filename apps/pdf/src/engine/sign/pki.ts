@@ -139,8 +139,8 @@ async function ocspAuthority(
       (await signed(responder))
     ) {
       if (
-        responder.extensions?.some((e) => e.extnID === OCSP_NOCHECK) ||
-        (checkResponder &&
+        checkResponder &&
+        (responder.extensions?.some((e) => e.extnID === OCSP_NOCHECK) ||
           (await revocationStatus(responder, issuer, materials, date, false)) === 'good')
       )
         return 'any';
