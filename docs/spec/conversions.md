@@ -507,7 +507,7 @@ Acceptance (`packages/sheets-core/tests/json-table.test.ts`, `apps/sheets/tests/
 - `a JSON row or column that moved keeps the values nobody edited`
 - `only a list of records that comes back whole is saved in place`; in
   `apps/sheets/tests/web-bridge.test.ts`: `a JSON file with more in it than its table is never
-saved over unasked`; in `apps/web/tests/workspace-recovery.test.ts`: `a JSON file restored from
+saved over unasked`; in `apps/web/tests/workspace-recovery.test.ts`: `a text file restored from
 a workbook copy is never saved over unasked`
 - `a JSON text with a carriage return nobody edited keeps it`
 - `the workbook exports one standalone HTML table per sheet`
