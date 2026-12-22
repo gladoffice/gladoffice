@@ -6,6 +6,7 @@ import { nativeLanguageNames } from '../../apps/web/src/language'
 import { FILE_MENU_LABELS } from '../../packages/ui/src/strings-file-menu'
 import { chooserOrDownload, fallbackFileApis } from './helpers'
 import { openLanguageList } from './bar-menu-helpers'
+import { tabKey } from './helpers/keyboard'
 
 // Geometry/keyboard/mouse profiles only. These are not mobile OS or true-touch contexts.
 export const mobileProfiles = (['en', 'de', 'ar'] as const).flatMap((lang) =>
@@ -243,7 +244,7 @@ export async function inspectDialog(page: Page, dialog: Locator) {
       .toBe(true)
     const focused = dialog.locator(':focus')
     await expectReachable(focused)
-    await page.keyboard.press('Tab')
+    await page.keyboard.press(tabKey(page))
   }
 }
 
