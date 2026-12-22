@@ -145,6 +145,32 @@ describe('JSON as a table', () => {
     ])
   })
 
+  it('a cell whose text is rich text, or that has no value, saves what it shows', () => {
+    const source = [
+      ['a', 'b', 'c', 'd'],
+      ['', 5, 'old', false],
+    ]
+    const cells = [
+      [{ v: 'a' }, { v: 'b' }, { v: 'c' }, { v: 'd' }],
+      [
+        { p: {}, v: null },
+        { p: {}, v: 5, t: 2 },
+        { v: null, f: '=x' },
+        { v: null, t: 3 },
+      ],
+      [{ p: {}, v: null }, {}, {}, {}],
+    ]
+    const display = [
+      ['a', 'b', 'c', 'd'],
+      ['line1\rline2\r\n', '5 apples\r\n', '', ''],
+      ['new\rrow\r\n', '', '', ''],
+    ]
+    expect(JSON.parse(sheetRecordsJson(display, cellModelValues(cells), { source }))).toEqual([
+      { a: 'line1\nline2', b: '5 apples' },
+      { a: 'new\nrow' },
+    ])
+  })
+
   it('a date or time cell saves as ISO text', () => {
     const display = [
       ['Due', 'At', 'Took', 'Amount'],

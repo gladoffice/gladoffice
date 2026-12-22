@@ -76,33 +76,29 @@ export function withoutFormulaView<T>(sheets: Set<string>, sheetId: string, read
   }
 }
 
-/// A cell's value as an opened CSV holds it: a number, else text; '' for an empty cell.
-function csvCellValue(cell: ICellData | null | undefined | void): string | number {
-  const { v, t: type } = cell ?? {}
-  if (v === undefined || v === null || v === '') return ''
-  if (type === 3 || typeof v === 'boolean') return Number(v) || v === 'TRUE' ? 'TRUE' : 'FALSE'
-  return (type === 2 || !type) && (type || typeof v === 'number') && Number.isFinite(Number(v))
-    ? Number(v)
-    : String(v)
-}
-
 /// A cell's text by its number format, never cut to the column: General in full, no ####
-/// and no `*x` fill. A cell of the opened file nobody changed keeps the file's own text.
+/// and no `*x` fill. Only a number nobody changed takes the text of the opened file; a cell
+/// without a plain value (rich text, a formula without a result) is what it shows.
 function csvCellText(
   shown: string,
-  value: string | number,
-  format: string,
+  cell: ICellData | null | undefined | void,
+  format: () => string,
   date1904: boolean,
-  source: () => string | undefined,
+  source: (value: number, format: string) => string | undefined,
 ): string {
-  const general = /^(general)?$/i.test(format)
-  // the open gives a date the Region's short date; another format is the user's
-  const own = general || format === regionFormats().shortDate ? source() : undefined
-  if (own !== undefined) return own
+  const { v, t: type, p } = cell ?? {}
+  if (p || v === undefined || v === null || v === '') return shown
+  // the display values hold a ticked box as 1
+  if (type === 3 || typeof v === 'boolean') return Number(v) || v === 'TRUE' ? 'TRUE' : 'FALSE'
   const hashed = /^#+$/.test(shown)
-  if (typeof value !== 'number') return hashed ? String(value) : shown
-  if (general) return valueText(value, undefined, date1904, regionFormats().decimal as '.' | ',')
-  return hashed || format.includes('*') ? displayText(value, format, date1904) : shown
+  if (!(type === 2 || (!type && typeof v === 'number')) || !Number.isFinite(Number(v)))
+    return hashed ? String(v) : shown
+  const value = Number(v)
+  const pattern = format().replace(/^general$/i, '')
+  const own = source(value, pattern)
+  if (own !== undefined) return own
+  if (!pattern) return valueText(value, undefined, date1904, regionFormats().decimal as '.' | ',')
+  return hashed || pattern.includes('*') ? displayText(value, pattern, date1904) : shown
 }
 
 /// Serializes the active sheet's values (`csvCellText`); 'too-large' when the text
@@ -123,12 +119,15 @@ export function serializeActiveSheetCsv(
       const blockRows = Math.min(EXPORT_ROW_BLOCK, rowCount - start)
       const range = sheet.getRange(start, 0, blockRows, columnCount)
       const cells = range.getCellDatas()
-      const formats = range.getNumberFormats()
+      // slow to read, and most files have no styled number
+      let formats: string[][] | undefined
       const rows = range.getDisplayValues().map((shown, row) =>
         shown.map((text, column) => {
-          const value = csvCellValue(cells[row]?.[column])
-          return csvCellText(text, value, formats[row]?.[column] ?? '', date1904, () =>
-            source?.(start + row, column, value),
+          const cell = cells[row]?.[column]
+          const format = () =>
+            cell?.s ? ((formats ??= range.getNumberFormats())[row]?.[column] ?? '') : ''
+          return csvCellText(text, cell, format, date1904, (value, pattern) =>
+            source?.(start + row, column, value, pattern),
           )
         }),
       )
