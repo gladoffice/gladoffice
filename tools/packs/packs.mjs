@@ -27,9 +27,9 @@
  *       a file of theirs changed here stops the fetch without --replace.
  *   node tools/packs/packs.mjs edit <templates|music> [--replace]
  *       Puts writable copies in place of a snapshot group's read-only links: of the clone of
- *       gladoffice/assets (GLADOFFICE_ASSETS_CLONE, or ../assets beside the main checkout) for
- *       `templates`. --replace starts again and loses the edits here.
- *   node tools/packs/packs.mjs save templates [--replace]
+ *       gladoffice/assets (GLADOFFICE_ASSETS_CLONE, or ../assets beside the main checkout).
+ *       --replace starts again and loses the edits here.
+ *   node tools/packs/packs.mjs save <templates|music> [--replace]
  *       Mirrors the edited files into that clone, to review and commit there. --replace also
  *       overwrites changes made in the clone meanwhile.
  *   node tools/packs/packs.mjs status

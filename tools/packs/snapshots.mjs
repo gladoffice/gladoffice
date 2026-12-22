@@ -41,8 +41,8 @@ const MUSIC = 'packages/music-library/library/'
 const PICTURES = `${TEMPLATES}assets/manifest.json`
 
 /**
- * `sources` are edited, `generated` are written from them by the script `generate`; `keep` is
- * not in the pack. `repository`: the sources' git is a clone of gladoffice/assets.
+ * `sources` are edited, and their git is a clone of gladoffice/assets; `generated` are written
+ * from them by the script `generate`; `keep` is not in the pack.
  */
 const SNAPSHOTS = {
   templates: {
@@ -57,13 +57,11 @@ const SNAPSHOTS = {
     generated: ['search/', 'catalog/', 'library/'].map((path) => `${TEMPLATES}src/${path}`),
     generate: `${TEMPLATES}scripts/build-index.mjs`,
     keep: [],
-    repository: true,
   },
   music: {
     sources: [MUSIC],
     generated: [],
     keep: [`${MUSIC}LICENSE-CONTENT`, `${MUSIC}scores/`],
-    repository: false,
   },
 }
 export const SNAPSHOT_GROUPS = Object.keys(SNAPSHOTS)
@@ -255,18 +253,17 @@ function requireClean(clone, group) {
   if (changed) throw new Error(`${clone} has uncommitted changes:\n${changed.slice(0, 500)}`)
 }
 
-/** `assets:edit`: writable copies, of the clone's sources where the group has a git. */
+/** `assets:edit`: writable copies, of the clone's sources; of the pack's before the first save. */
 export async function editSnapshot(root, lock, group, { clone, ...options }) {
   const state = snapshotState(root, lock, group)
   if (state === 'tracked') throw new Error(`${group} is still in git: edit its files in place`)
   if (state === 'edit' && !options.replace) throw new Error(`${group} is being edited already`)
-  const { repository, sources, generated } = SNAPSHOTS[group]
-  const head = repository ? cloneGit(clone, 'rev-parse', 'HEAD').trim() : ''
+  const { sources, generated } = SNAPSHOTS[group]
+  const head = cloneGit(clone, 'rev-parse', 'HEAD').trim()
   await fetchSnapshot(root, lock, group, options)
   const store = await openStore(lock, group, options)
-  const from = repository ? clone : store
+  const from = listFiles(clone, group, sources).length ? clone : store
   const edits = listFiles(from, group, sources)
-  if (!edits.length) throw new Error(`${from} holds no file of ${group}`)
   // a complete group is not read by the fetch, which only counts its files
   const edited = options.replace ? [] : editedFiles(root, group, options.cacheDir, [store])
   if (edited.length) throw new Error(`${group}: ${some(edited)}, ${NOT_OVERWRITTEN}`)
@@ -308,8 +305,7 @@ function undoneBySaving(root, group, clone) {
 
 /** `assets:save`: mirrors the group's sources into the clone, deletions too. */
 export function saveSnapshot(root, lock, group, { clone, replace = false }) {
-  const { repository, sources } = SNAPSHOTS[group]
-  if (!repository) throw new Error(`${group} has no git yet: assets:pack --snapshot ${group}`)
+  const { sources } = SNAPSHOTS[group]
   if (!['edit', 'tracked'].includes(snapshotState(root, lock, group)))
     throw new Error(`${group} is not being edited: assets:edit ${group} first`)
   const files = listFiles(root, group, sources)
@@ -347,13 +343,12 @@ export async function packSnapshot(
   group,
   { tag, outDir, cacheDir, clone, generate = true },
 ) {
-  const { repository, sources, generate: script } = SNAPSHOTS[group]
+  const { sources, generate: script } = SNAPSHOTS[group]
   if (!['edit', 'tracked'].includes(snapshotState(root, lock, group)))
     throw new Error(`${group} is not being edited: nothing new to pack`)
   const old = lock.snapshots?.[group]
   if (old?.tag === tag) throw new Error(`Release tag ${tag} is already in packs.json; pick another`)
   const requireSaved = () => {
-    if (!repository) return
     const all = new Set([...listFiles(root, group, sources), ...listFiles(clone, group, sources)])
     const differ = [...all].filter((rel) => !sameContent(join(root, rel), join(clone, rel)))
     if (differ.length)
@@ -361,7 +356,7 @@ export async function packSnapshot(
         `${clone} differs from this checkout: ${some(differ)}; assets:save and commit`,
       )
   }
-  if (repository) requireClean(clone, group)
+  requireClean(clone, group)
   requireSaved()
   if (script && generate) {
     run(root, script)
@@ -403,7 +398,7 @@ export async function packSnapshot(
       bytes: statSync(path).size,
       sha256: sha256File(path),
       files: files.length,
-      ...(repository ? { commit: cloneGit(clone, 'rev-parse', 'HEAD').trim() } : {}),
+      commit: cloneGit(clone, 'rev-parse', 'HEAD').trim(),
     },
   }
   return pack
@@ -436,7 +431,7 @@ export function requireEditable(path, root = REPO_ROOT) {
 /** Where git has the history of `path`: the clone for a pinned group with one, else here */
 export function historyPath(path, root = REPO_ROOT, clone = assetsClone) {
   const found = pinnedPath(path, root)
-  return found && SNAPSHOTS[found.group].repository ? join(clone(), found.rel) : path
+  return found ? join(clone(), found.rel) : path
 }
 
 /** The bytes `path` had at the revision `ref`, or null when it was not there */

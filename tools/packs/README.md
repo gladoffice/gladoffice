@@ -29,7 +29,7 @@ Packing the templates rebuilds their index first. That needs the pictures and fo
 (`bun run assets:fetch --group img,fonts`), about 6 GB of memory and up to an hour. When the
 rebuild changes `assets/library.json`, it asks for another `assets:save` and commit.
 
-`music` has no clone: `assets:edit music`, change, `assets:pack --snapshot music`.
+The same for `music`. Until its first save the clone has no file of it, and the edit starts from the pack.
 
 ## Shared hard links
 

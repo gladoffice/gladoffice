@@ -398,16 +398,21 @@ describe('editing', () => {
     present(root, { ...TEMPLATES, [FERN]: 'mine', [CATALOG]: 'rebuilt' })
   })
 
-  test('the music library is edited without a clone', async () => {
+  test('a group the clone does not hold yet is edited from its pack and enters with the first save', async () => {
     const { lock, options, out, cacheDir } = await published('music', MUSIC)
     const root = temp()
     put(root, OTHERS)
-    await editSnapshot(root, lock, 'music', options)
+    const assets = repository({ [FERN]: 'fern' })
+    const clone = assets.root
+    await editSnapshot(root, lock, 'music', { ...options, clone })
+    present(root, MUSIC)
     put(root, { [`${M}pieces/bell.gladmusic`]: 'bell' })
-    assert.throws(() => saveSnapshot(root, lock, 'music', { clone: temp() }), /no git yet/)
-    await packSnapshot(root, lock, 'music', { tag: 'assets-2', outDir: out, cacheDir })
+    assert.deepEqual(saveSnapshot(root, lock, 'music', { clone }), { written: 3, deleted: 0 })
+    const commit = assets.commit()
+    await packSnapshot(root, lock, 'music', { tag: 'assets-2', outDir: out, cacheDir, clone })
     assert.equal(lock.snapshots.music.files, 3)
-    assert.equal(lock.snapshots.music.commit, undefined)
+    assert.equal(lock.snapshots.music.commit, commit)
+    assert.equal(read(clone, FERN), 'fern')
   })
 
   test('older versions are read from the clone once the group left git', async () => {

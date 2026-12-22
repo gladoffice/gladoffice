@@ -2384,7 +2384,7 @@ commit}}` (`files`: how many it holds; `commit`: the commit of `gladoffice/asset
       generates and no git holds. The small summaries the code imports (`src/index.json`,
       `shelf.json`, `lexicon-shards.json` and the like) stay in this repository.
     - `music`: `packages/music-library/library/` without `LICENSE-CONTENT` (in git) and
-      `scores/` (the group `music-scores`). It has no git until the library is finished.
+      `scores/` (the group `music-scores`); its git is `gladoffice/assets` too.
     - `assets:fetch` checks the pack's SHA-256, extracts it once into the shared read-only
       store, links the files and writes the pack's name into `.cache/snapshots/<group>`. A
       group is complete when that stamp is the pinned pack and its folders hold `files` files.
@@ -2400,8 +2400,8 @@ commit}}` (`files`: how many it holds; `commit`: the commit of `gladoffice/asset
       since the edit began), unless `--replace`. After the commit there, `bun run assets:pack
 --snapshot templates` refuses unless the clone is clean and equal, rebuilds the index,
       compares the picture names with those of the pack pinned before (Pictures site), writes
-      the pack, pins it and replaces the copies with links. `music` is the same without a clone:
-      `edit` copies from the store and there is no `save`.
+      the pack, pins it and replaces the copies with links. `music` is the same; until its first
+      `save` the clone holds no file of it, and `edit` copies from the store.
     - The files are read-only links, so a tool that writes one in place fails; the tools that
       add or delete files ask `requireEditable` first, which names `assets:edit`. The template
       tools that read an older version from git read it from the clone (`historyPath`).
