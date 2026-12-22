@@ -63,6 +63,13 @@ the Linux packages take them.
    failure holds up only the desktop release, never the web one.
 4. **The green run is the record.** After it, a change that touches no product file keeps
    it valid (below); anything else needs a new run of the suite.
+   Meanwhile, at most a week before the tag, run
+   `gh workflow run release-web.yml --ref main`: started by hand on `main` it builds the
+   sites and deploys nothing, and it leaves the style site's renders (about 0.4 GB) in
+   `main`'s cache. A tag's build can read that cache but never another tag's, and without it
+   renders all 20,376 again, about 100 minutes. GitHub drops an entry unused for seven days,
+   or sooner when the repository's caches pass 10 GB; `gh cache list --key styles-renders-`
+   shows whether it is there.
 5. **Push the tag** that step 1 made (`git push origin v1.0.0-alpha.1`). The tag
    starts `release-web.yml` only: the owner's order of 2026-12-14 is web first, then Linux,
    then Windows and macOS once signed, so a desktop release is a separate run started by
