@@ -44,13 +44,15 @@ export const forgetMutations = (id: string): StorageMutation[] => [
 export function recentFiles(storage: PlatformStorage) {
   /** records that storage had no room for */
   const unwritten = new Map<string, RecentFile>()
-  let listing: Promise<unknown> = Promise.resolve()
+  /** ids that had no file when it was to be read: removed meanwhile */
+  const empty = new Set<string>()
+  let building: Promise<void> | undefined
 
   /**
    * Write the record of a file stored without one, or with an outdated one (by an older app).
    * One transaction, so a save or a removal in another window is never undone.
    */
-  async function describe(id: string): Promise<RecentFile | undefined> {
+  async function describe(id: string): Promise<void> {
     let record: RecentFile | undefined
     try {
       await storage.update<StoredFile>({ store: 'files', key: id }, 'settings', (stored) => {
@@ -61,33 +63,45 @@ export function recentFiles(storage: PlatformStorage) {
       if (!record) throw error
       unwritten.set(id, record)
     }
-    return record
+    if (!record) empty.add(id)
   }
 
-  async function read(): Promise<RecentFile[]> {
+  /** The files whose record is known, last opened first, and one of those without. */
+  async function known(): Promise<{ files: RecentFile[]; next?: string }> {
     // the keys first: a file stored after them is in the next listing
     const ids = await storage.keys('files')
     const records = new Map(
       (await storage.all<RecentFile>('settings', PREFIX)).map((record) => [record.id, record]),
     )
     const files: RecentFile[] = []
+    let next: string | undefined
     for (const id of ids) {
-      const file = records.get(id) ?? unwritten.get(id) ?? (await describe(id))
+      const file = records.get(id) ?? unwritten.get(id)
       if (file) files.push(file)
+      else if (!empty.has(id)) next ??= id
       records.delete(id)
     }
     // an older app removes a file without its record; the record of a file stored since the
     // keys were read is written again by the next listing
     if (records.size) await storage.write([...records.keys()].map(dropRecord)).catch(() => {})
-    return files.sort((a, b) => b.accessedAt - a.accessedAt)
+    files.sort((a, b) => b.accessedAt - a.accessedAt)
+    return next === undefined ? { files } : { files, next }
   }
 
   return {
-    /** The stored files, last opened first; one listing at a time, so no file is read twice. */
-    list(): Promise<RecentFile[]> {
-      const result = listing.then(read, read)
-      listing = result
-      return result
+    /**
+     * Every stored file, last opened first. While files still need their record, `soFar` gets
+     * those that have one, again after each, and can hold up the next; listings running
+     * together share the reading, so one file is read at a time and none twice.
+     */
+    async list(soFar?: (files: RecentFile[]) => void | Promise<void>): Promise<RecentFile[]> {
+      for (;;) {
+        const { files, next } = await known()
+        if (next === undefined) return files
+        await soFar?.(files)
+        building ??= describe(next).finally(() => (building = undefined))
+        await building
+      }
     },
     /** A file just read in full: its record is written again when it says something else. */
     async correct(stored: StoredFile): Promise<void> {

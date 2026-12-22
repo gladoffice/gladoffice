@@ -8,29 +8,51 @@ import { notify } from '../notices.svelte'
 import { recent, workspace } from './state.svelte'
 import { t } from '../../i18n/runtime.svelte'
 
-let recentPrefsLoaded = false
-export async function refreshRecent(): Promise<void> {
-  try {
-    const files = await platform.files.recent()
-    if (!recentPrefsLoaded) {
-      recentPrefsLoaded = true
-      const [starred, sort] = await Promise.all([
-        platform.settings.get<string[]>('shell.starred', []),
-        platform.settings.get<RecentSort>('shell.recentSort', 'date'),
-      ])
-      recent.starred = starred
-      recent.sort = sort === 'name' ? 'name' : 'date'
+let recentPrefs: Promise<void> | undefined
+async function loadRecentPrefs(): Promise<void> {
+  const [starred, sort] = await Promise.all([
+    platform.settings.get<string[]>('shell.starred', []),
+    platform.settings.get<RecentSort>('shell.recentSort', 'date'),
+  ])
+  recent.starred = starred
+  recent.sort = sort === 'name' ? 'name' : 'date'
+}
+
+/**
+ * Read the list again. Settles once a list shows: after an update the files stored by an older
+ * app join it one by one in the background (docs/spec/shell.md, Recent files), from `ready` on.
+ */
+export function refreshRecent(ready?: Promise<void>): Promise<void> {
+  return new Promise((settled) => {
+    let shown = false
+    const show = (files: RecentFile[]) => {
+      shown = true
+      recent.files = files
+      recent.unavailable = false
     }
-    recent.files = files
-    recent.unavailable = false
-    const kept = keptStars(recent.starred, files)
-    if (kept.length !== recent.starred.length) await saveStars(kept)
-  } catch (error) {
-    recent.unavailable = true
-    notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
-  } finally {
-    recent.loaded = true
-  }
+    const read = async () => {
+      await (recentPrefs ??= loadRecentPrefs())
+      const files = await platform.files.recent((soFar) => {
+        show(soFar)
+        settled()
+        return ready
+      })
+      show(files)
+      // only the whole list tells which stars have lost their file
+      const kept = keptStars(recent.starred, files)
+      if (kept.length !== recent.starred.length) await saveStars(kept)
+    }
+    void read()
+      .catch((error: unknown) => {
+        recentPrefs = undefined
+        recent.unavailable = !shown
+        notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
+      })
+      .finally(() => {
+        recent.loaded = true
+        settled()
+      })
+  })
 }
 
 /** Say that an opened file's copy is not kept: browser storage is full. */

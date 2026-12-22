@@ -2198,8 +2198,10 @@ piece in place and opens it in the Music editor`.
     - **Files stored before the records** get theirs at the first listing, one file at a time,
       each in a transaction of its own that reads the file and writes only the record. An
       interruption keeps the records already written, and the next listing goes on from there.
-      The list shows once it is complete: a partial one would drop the missing files' stars.
-      The last session's tabs come back without waiting for it.
+      This runs in the background, after the last session's tabs are back; Home and Open work
+      meanwhile, and each file joins the list as its record is written, above the line
+      "Loading files…". Until the list is whole no star is dropped and Clear history does not
+      show, as it could not forget every file. A backup waits for the whole list.
     - **The database version stays 1**, so a tab still on an older app, or an older app started
       later, keeps working on the same database. The keys decide what is listed: a file such a
       tab adds or removes is seen at the next listing. One it saves or renames shows its earlier

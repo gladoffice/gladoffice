@@ -111,7 +111,13 @@ it('a restored document that browser storage has no room for fails the import', 
 
 it('neither the last session nor Open waits for a slow first listing', async () => {
   let list: (files: RecentFile[]) => void = () => {}
-  f.files.recent.mockReturnValue(new Promise((resolve) => (list = resolve)))
+  let read = false
+  f.files.recent.mockImplementation(async (soFar: (files: RecentFile[]) => Promise<void>) => {
+    const whole = new Promise((resolve) => (list = resolve))
+    // the listing goes on to read files only once the tabs have read theirs
+    void soFar([record('a')])?.then(() => (read = shell.workspace.tabs.length > 0))
+    return whole
+  })
   f.settings.get.mockImplementation(async (key: string, fallback: unknown) =>
     key === 'shell.session'
       ? {
@@ -124,13 +130,19 @@ it('neither the last session nor Open waits for a slow first listing', async () 
   )
   await shell.restoreSession('home')
   expect(titles()).toEqual(['a.docx'])
+  await vi.waitFor(() => expect(read).toBe(true))
   f.files.open.mockResolvedValueOnce([file('one')]).mockResolvedValueOnce([file('two')])
   await shell.openFiles()
   await shell.openFiles()
   expect(titles()).toEqual(['a.docx', 'one.docx', 'two.docx'])
-  // the list and its stars come whole once it is read
+  // a refresh settles with what is known, and keeps the star of the file still missing
+  await shell.refreshRecent()
   expect(shell.recent.loaded).toBe(false)
-  list([record('a'), record('b')])
-  await vi.waitFor(() => expect(shell.recent.files).toHaveLength(2))
+  expect(shell.recent.files.map(({ id }) => id)).toEqual(['a'])
   expect(shell.recent.starred).toEqual(['b'])
+  list([record('a'), record('b')])
+  await vi.waitFor(() => expect(shell.recent.loaded).toBe(true))
+  expect(shell.recent.files).toHaveLength(2)
+  expect(shell.recent.starred).toEqual(['b'])
+  expect(f.settings.set).not.toHaveBeenCalledWith('shell.starred', expect.anything())
 })

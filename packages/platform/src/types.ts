@@ -649,8 +649,12 @@ export interface Platform {
      * knows it (a git folder's history; docs/spec/git-folder.md).
      */
     recall?(id: string): Promise<void>
-    /** The stored files, last opened first, without their bytes (docs/spec/shell.md, Recent files) */
-    recent(): Promise<RecentFile[]>
+    /**
+     * Every stored file, last opened first, without its bytes (docs/spec/shell.md, Recent files).
+     * `soFar` gets the files known already while an older app's still need their record; the
+     * next one is read once it has settled.
+     */
+    recent(soFar?: (files: RecentFile[]) => void | Promise<void>): Promise<RecentFile[]>
     /**
      * Why an opened file's copy is not kept: browser storage is full. The file is open all the
      * same, but is no recent file (docs/spec/shell.md, Recent files).

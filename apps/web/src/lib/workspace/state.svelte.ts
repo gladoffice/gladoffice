@@ -681,8 +681,10 @@ function offerRecovery(
 /** Restore the previous session after the home page has painted. */
 export async function restoreSession(startupRoute: string): Promise<void> {
   const navigationAtStart = navigationVersion
-  // the tabs do not wait for the list, whose first listing after an update can take seconds
-  void refreshRecent()
+  // the tabs do not wait for the list, and the files an older app stored are read for it only
+  // after the tabs' own: each reading holds up the next (docs/spec/shell.md, Recent files)
+  let restored = () => {}
+  void refreshRecent(new Promise((resolve) => (restored = resolve)))
   try {
     const session = await platform.settings.get<SavedSession>('shell.session', {
       tabs: [],
@@ -738,6 +740,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
   } finally {
     restoreFinished = true
     restoringTabs = []
+    restored()
     scheduleSession()
   }
 }

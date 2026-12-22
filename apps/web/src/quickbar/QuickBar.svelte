@@ -16,13 +16,13 @@
   let {
     bridge,
     engine = loadConvertEngine,
-    recentFiles = () => platform.files.recent(),
+    recentFiles = platform.files.recent,
     onShown = async () => {},
   }: {
     bridge: QuickBarBridge
     /** the Batch convert runner, loaded on the first conversion (tests pass a fake) */
     engine?: () => Promise<ConvertEngine>
-    recentFiles?: () => Promise<RecentFile[]>
+    recentFiles?: (soFar: (files: RecentFile[]) => void) => Promise<RecentFile[]>
     onShown?: () => Promise<void>
   } = $props()
 
@@ -103,16 +103,21 @@
     message = ''
   }
 
+  function listRecent(): void {
+    const list = (files: RecentFile[]) => void (recent = files)
+    void recentFiles(list).then(list)
+  }
+
   $effect(() => {
     void bridge.call('files').then((files) => show(files as GivenFile[]))
-    void recentFiles().then((files) => (recent = files))
+    listRecent()
     const offFiles = bridge.on('quickbar-files', (files) => {
       if (!progress) reset()
       void show(files as GivenFile[])
     })
     const offShown = bridge.on('quickbar-shown', () => {
       void onShown()
-      void recentFiles().then((files) => (recent = files))
+      listRecent()
       field?.focus()
     })
     field?.focus()

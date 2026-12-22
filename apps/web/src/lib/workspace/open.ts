@@ -219,8 +219,7 @@ export async function openFiles(
         else activate(tab.id)
       })
     }
-    // not waited for: the first listing after an update can take seconds (shell.md, Recent
-    // files), and Open must work again at once
+    // not waited for, so Open works again at once
     void refreshRecent()
   } catch (error) {
     if (!isPlatformCancellation(error))

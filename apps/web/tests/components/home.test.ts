@@ -1355,6 +1355,16 @@ const recentText = (name: string) => ({
   accessedAt: 0,
 })
 
+it('Recent files show and open while the rest of the list is still read', () => {
+  recent.files = [recentText('budget.txt')]
+  const target = showHome()
+  expect(target.querySelector('.recent-file-name')?.textContent).toBe('budget.txt')
+  expect(target.querySelector('.loading-recents')?.textContent).toBe(t('loadingFiles'))
+  // it would not forget the files still missing
+  const texts = [...target.querySelectorAll('button')].map((button) => button.textContent?.trim())
+  expect(texts).not.toContain(t('clearHistory'))
+})
+
 it('Home recent search filters as typed with a plain inset magnifier', () => {
   recent.loaded = true
   recent.files = ['budget.txt', 'meeting.txt'].map(recentText)

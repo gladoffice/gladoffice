@@ -124,6 +124,30 @@ describe('recent files', () => {
     expect(next.storage.whole).toHaveLength(1)
   })
 
+  it('the first listing tells the files known so far, one more at a time, and can be held up', async () => {
+    const { storage, platform, names } = tab()
+    await platform.files.save(file('known'))
+    await storage.write([stored('a', 1), stored('b', 2)])
+    storage.whole = []
+    const steps: string[][] = []
+    let goOn = () => {}
+    const listing = platform.files.recent((files) => {
+      steps.push(files.map(({ name }) => name))
+      if (steps.length === 1) return new Promise((resolve) => (goOn = resolve))
+    })
+    await vi.waitFor(() => expect(steps).toEqual([['known.txt']]))
+    // held up, nothing is read, and a file opened meanwhile is there at once
+    await platform.files.fromFile(new File(['1'], 'opened.txt'))
+    expect(storage.whole).toEqual([])
+    goOn()
+    const whole = (await listing).map(({ name }) => name)
+    expect(steps).toHaveLength(2)
+    expect(steps[1]).toHaveLength(3)
+    expect(steps[1]).toContain('opened.txt')
+    expect(whole).toHaveLength(4)
+    expect(await names()).toEqual(whole)
+  })
+
   it('listings asked for together read each file once', async () => {
     const { storage, names } = tab()
     await storage.write([stored('a', 1), stored('b', 2)])

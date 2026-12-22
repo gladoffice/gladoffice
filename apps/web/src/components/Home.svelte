@@ -100,8 +100,10 @@
   )
   // files an open tab shows, and starred files, stay in the list (docs/spec/shell.md, Recent files)
   const isOpen = (file: RecentFile) => workspace.tabs.some((tab) => tab.file?.id === file.id)
+  // only once the list is whole: Clear history promises to forget every file
   const clearable = $derived(
-    recent.files.some((file) => !isOpen(file) && !recent.starred.includes(file.id)),
+    recent.loaded &&
+      recent.files.some((file) => !isOpen(file) && !recent.starred.includes(file.id)),
   )
   const starIcon =
     '<svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>'
@@ -110,10 +112,10 @@
   let thumbs = $state<Record<string, string>>({})
   let idle = $state(false)
   $effect(() => {
-    if (!idle || !recent.loaded || workspace.active !== 'home') return
+    if (!idle || workspace.active !== 'home') return
     const files = recent.files
     const thumbnails = designThumbnails()
-    void thumbnails.prune(files.map((file) => file.id))
+    if (recent.loaded) void thumbnails.prune(files.map((file) => file.id))
     for (const file of files.filter((entry) => recentKind(entry).kind === 'design'))
       void thumbnails.get(file).then(({ url, kind }) => {
         if (url && thumbs[file.id] !== url) thumbs[file.id] = url
@@ -730,7 +732,7 @@
           </div>
         </div>
         <div id="recent-list" aria-live="polite">
-          {#if !recent.loaded}
+          {#if !recent.loaded && !filtered.length}
             <p class="loading-recents">{t('loadingFiles')}</p>
           {:else if recent.unavailable}
             {t('recentUnavailable')}
@@ -803,6 +805,7 @@
                 </li>
               {/each}
             </ul>
+            {#if !recent.loaded}<p class="loading-recents">{t('loadingFiles')}</p>{/if}
           {/if}
         </div>
       </section>

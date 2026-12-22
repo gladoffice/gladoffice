@@ -697,7 +697,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
           await recents.correct(entry)
           return copyOfficeFile(entry.file)
         }),
-      recent: () => visible('Read recent files', recents.list),
+      recent: (soFar) => visible('Read recent files', () => recents.list(soFar)),
       notKept: (id) => unkept.get(id),
       forget: (ids) =>
         visible('Clear recent files', () =>
