@@ -250,17 +250,9 @@ export function constantCell(
 ): ICellData {
   const text = value ?? ''
   if (typeof text !== 'string') return { v: text }
-  const multiline = text.includes('\n')
-  // Excel joins manual breaks only visually — CHAR(10) stays in the stored value. Render the
-  // joined line through the doc model and keep v raw for formulas, edits, copies and saves.
-  if (multiline && !wraps)
-    return {
-      v: text,
-      t: CellValueType.STRING,
-      p: toRichTextDocument(joinManualBreaks(text), [], cellFontTextStyle(style)),
-    }
-  // The document path keeps manual lines and supports justification.
-  if (multiline || style?.horizontalAlignment === 'justify')
+  // The document path keeps manual lines and supports justification. Without wrap Excel joins
+  // the lines only visually, as Univer draws a plain value (multiline-text.ts).
+  if (text.includes('\n') ? wraps : style?.horizontalAlignment === 'justify')
     return { p: toRichTextDocument(text, [], cellFontTextStyle(style)) }
   // Style-only cells (`<c r="B3" s="170"/>`, value null): `v: ''` would make them empty
   // STRINGS, and a formula referencing one then returns '' where Excel returns 0 (a serial-0
@@ -271,9 +263,10 @@ export function constantCell(
   return { v: text, t: CellValueType.STRING }
 }
 
-/// The text a cell holds, for every text save: `v` where `p` only shows its lines joined
-/// (`constantCell`), else its document's text, else what the grid shows (`shown`), but for the
-/// #### of a narrow column.
+/// The text a cell holds, for every text save: `v` where `p` only shows its lines joined (an
+/// .xlsx's partly formatted text in a cell that does not wrap, worksheet-patch.ts), else its
+/// document's text, else what the grid shows (`shown`), but for the #### of a narrow column and
+/// for line breaks, which a wrapped cell shows as a raw document stream (multiline-text.ts).
 export function cellText(cell: ICellData | null | undefined | void, shown: () => string): string {
   const { v, p } = cell ?? {}
   const stream = p?.body?.dataStream
@@ -282,6 +275,7 @@ export function cellText(cell: ICellData | null | undefined | void, shown: () =>
     return typeof v === 'string' && joinManualBreaks(v) === text ? v : text
   }
   if (v === undefined || v === null || v === '') return ''
+  if (typeof v === 'string' && /[\r\n]/.test(v)) return v
   const text = shown()
   return /^#+$/.test(text) ? String(v) : text
 }

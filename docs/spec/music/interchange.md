@@ -405,10 +405,11 @@ written; `transcription` goes into none.
 
 - **MusicXML**: `<work-title>` the title; in `<identification>`, one `<creator type="ROLE">`
   an author, in order (`author` written as `type="author"`), `<rights>` the license, else the
-  licence text, and `<source>` the source. Import reads a creator without `type` as `author`
+  licence text, `<source>` the source, and `<miscellaneous-field name="description">` the
+  description. Import reads a creator without `type` as `author`
   and `poet` as `lyricist` (another type is the role, a name from a growing list), `<rights>`
-  as `license` when it is an SPDX expression and as `licenseText` otherwise, and `<source>`.
-  The other fields (description, keywords, language) are reported as lost.
+  as `license` when it is an SPDX expression and as `licenseText` otherwise, `<source>` and the
+  description. The other fields (keywords, language) are reported as lost.
 - **ABC**: `T:` the title as before, and one `C:` line a `composer` author; import reads
   every `C:` name (a line split at `;`) as a composer. The other authors and fields are
   reported as lost (`musicxml and abc report the metadata they cannot hold as lost`).
