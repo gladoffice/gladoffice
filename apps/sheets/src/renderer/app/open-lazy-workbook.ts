@@ -350,7 +350,15 @@ export function lazyWorkbookOpener(deps: LazyWorkbookOpenerDeps) {
           // QuantityCheckError. The fresh view is already at the origin, so
           // skipping the reset is harmless.
         }
-        void loadVisibleRange(runtime, lazyWorkbookRef, worksheet, setMessage).then(
+        // the scroll above may have asked for these cells already
+        void loadVisibleRange(
+          runtime,
+          lazyWorkbookRef,
+          worksheet,
+          setMessage,
+          undefined,
+          true,
+        ).then(
           () => opts?.onInitialRangeLoaded?.(),
           (error: unknown) => {
             setMessage(error instanceof Error ? error.message : t('appLoadRangeFailed'))
