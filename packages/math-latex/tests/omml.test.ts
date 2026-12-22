@@ -78,6 +78,16 @@ describe('ommlToLatex', () => {
     expect(visible(ommlToMathML(xml))).toBe('a−bπ')
   })
 
+  it('tracked insertions and content controls keep their content, deletions go', () => {
+    const xml =
+      `<m:oMath>${r('a=')}<w:ins w:id="1">${r('b+')}</w:ins><w:del w:id="2">${r('c+')}</w:del>` +
+      `<w:moveFrom w:id="3">${r('m')}</w:moveFrom><w:sdt><w:sdtPr><w:id w:val="4"/></w:sdtPr>` +
+      `<w:sdtContent>${r('d')}</w:sdtContent></w:sdt><m:sSup><m:e>${r('x')}</m:e>` +
+      `<m:sup><w:moveTo w:id="5">${r('2')}</w:moveTo></m:sup></m:sSup></m:oMath>`
+    expect(ommlToLatex(xml)).toBe('a = b + dx^2')
+    expect(visible(ommlToMathML(xml))).toBe('a=b+dx2')
+  })
+
   it('gives null for what is not one formula', () => {
     expect(ommlToLatex('<w:p/>')).toBeNull()
     expect(ommlToLatex(`${WORD.linear}${WORD.linear}`)).toBeNull()

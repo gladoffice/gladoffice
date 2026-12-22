@@ -24,6 +24,16 @@ const parser = new XMLParser({
 
 type Raw = Record<string, unknown>
 
+/** Word's markup around parts of an equation; w:del and w:moveFrom are not current content */
+const WRAPPERS = new Set([
+  'w:ins',
+  'w:moveTo',
+  'w:sdt',
+  'w:sdtContent',
+  'w:smartTag',
+  'w:hyperlink',
+])
+
 function convert(raw: Raw): El | null {
   const name = Object.keys(raw).find((k) => k !== ':@' && k !== '#text')
   if (!name) return null
@@ -34,7 +44,7 @@ function convert(raw: Raw): El | null {
       if ('#text' in child) el.text += String(child['#text'])
       else {
         const kid = convert(child)
-        if (kid) el.kids.push(kid)
+        if (kid) el.kids.push(...(WRAPPERS.has(kid.name) ? kid.kids : [kid]))
       }
     }
   }

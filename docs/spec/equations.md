@@ -67,7 +67,9 @@ Every OMML structure has a LaTeX form that reads back into the same formula: fon
 `\text{…}` (`\textbf` / `\textit` for bold or italic text), skewed and linear fractions
 as `a/b`, unknown n-ary characters through `\mathop`, unknown accents and group
 characters through `\overset` / `\underset`, structures without a LaTeX name (`m:box`,
-unknown elements) as their content. Only a fragment that is not OMML, or more than one
+unknown elements) as their content. Tracked insertions, content controls, smart tags and
+links inside an equation count as their content, in LaTeX and drawn; tracked deletions are
+left out. Only a fragment that is not OMML, or more than one
 formula, gives none. Docs uses it for re-editing a formula from a file, `docs read` for
 `$LaTeX$`, the AI's document text, copying and Markdown export.
 
@@ -149,7 +151,8 @@ double-struck letters`, `cancel directions and one-way phantoms reach the OMML`,
   `latexToMathML gives the MathML or the error`.
 - `packages/math-latex/tests/omml.test.ts`: `Word's equations read back as LaTeX that
 parses into the same formula`, `Unicode math letters read back as font commands`, `gives
-null for what is not one formula`, `cancel directions and one-way phantoms read back as
+null for what is not one formula`, `numeric character references are read as their
+characters`, `tracked insertions and content controls keep their content, deletions go`, `cancel directions and one-way phantoms read back as
 they were written`,
   `capital Greek is upright and a function name is followed by a thin space`, `an equation
 array aligns its rows at the & marks`, `the equation takes the size of its runs`,
