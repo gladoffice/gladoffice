@@ -2,7 +2,14 @@
 // Modified by GladOffice. Moved from index.ts, so the Markdown parse worker
 // (markup-worker.ts) loads the editor without the Word exporter.
 import type { Editor as TiptapEditor, JSONContent, MarkdownToken } from '@tiptap/core'
-import { decodeHTMLStrict } from 'entities/decode'
+import {
+  decodeAttr,
+  decodeReferences,
+  escapeLineStarts,
+  writtenAddress,
+  writtenAlt,
+  writtenTitle,
+} from './markdown-escape'
 import {
   blockMathStart,
   containsMathSyntax,
@@ -10,6 +17,8 @@ import {
   matchInlineMath,
   strictInlineMathStart,
 } from './math-syntax'
+
+type MarkWriter = (type: string, mark?: { attrs?: JSONContent['attrs'] }, mode?: string) => string
 
 /**
  * Markdown ↔ HTML ↔ Word through a headless Tiptap editor: StarterKit, GFM tables and
@@ -40,7 +49,17 @@ async function modules() {
     }),
     list.TaskList,
     list.TaskItem.configure({ nested: true }),
-    image.Image.configure({ inline: true, allowBase64: true }),
+    image.Image.extend({
+      parseMarkdown: (token, helpers) =>
+        helpers.createNode('image', {
+          src: decodeAttr(token.href),
+          title: decodeAttr(token.title),
+          alt: decodeAttr(token.text),
+        }),
+      renderMarkdown: ({ attrs }) =>
+        `![${writtenAlt(attrs?.alt ?? '')}](${writtenAddress(attrs?.src ?? '')}` +
+        `${attrs?.title ? ` "${writtenTitle(attrs.title)}"` : ''})`,
+    }).configure({ inline: true, allowBase64: true }),
     math.BlockMath.extend({
       markdownTokenizer: {
         name: 'blockMath',
@@ -71,6 +90,9 @@ async function modules() {
           escapeMarkdownSyntax(text: string): string
           renderNodesWithMarkBoundaries(nodes: JSONContent[], ...rest: unknown[]): string
           parseInlineTokens(tokens: MarkdownToken[]): JSONContent[]
+          renderNodeToMarkdown(node: JSONContent, parent?: JSONContent, ...rest: unknown[]): string
+          getMarkOpening: MarkWriter
+          getMarkClosing: MarkWriter
         }
         // the manager decodes four references and only in 'text' tokens; as 'escape' ones,
         // which it takes as they are, the text is decoded once
@@ -80,9 +102,29 @@ async function modules() {
             tokens.map((token) =>
               token.type === 'text'
                 ? { ...token, type: 'escape', text: decodeReferences(token.text ?? '') }
-                : token,
+                : token.type === 'link'
+                  ? { ...token, href: decodeAttr(token.href), title: decodeAttr(token.title) }
+                  : token,
             ),
           )
+        // a link is written in two halves, each from the mark
+        for (const half of ['getMarkOpening', 'getMarkClosing'] as const) {
+          const write = manager[half].bind(manager)
+          manager[half] = (type, mark, mode) => {
+            const { href, title } = mark?.attrs ?? {}
+            if (type !== 'link' || !href) return write(type, mark, mode)
+            const attrs = { href: writtenAddress(href), title: title && writtenTitle(title) }
+            return write(type, { ...mark, attrs }, mode)
+          }
+        }
+        const renderNode = manager.renderNodeToMarkdown.bind(manager)
+        manager.renderNodeToMarkdown = (node, parent, ...rest) => {
+          const written = renderNode(node, parent, ...rest)
+          // a table cell holds no blocks
+          return node.type === 'paragraph' && !/^table/.test(parent?.type ?? '')
+            ? escapeLineStarts(written)
+            : written
+        }
         const escape = manager.escapeMarkdownSyntax.bind(manager)
         const render = manager.renderNodesWithMarkBoundaries.bind(manager)
         // a formula split by marks ($**a**$) shows only in the text of the nodes together;
@@ -115,10 +157,6 @@ async function modules() {
   ]
   return { Editor: core.Editor, extensions }
 }
-
-/** a line break by reference is a space: written as itself it would end a heading or a table row */
-const decodeReferences = (text: string) =>
-  decodeHTMLStrict(text.replace(/&(?:NewLine|#0*1[03]|#[xX]0*[aAdD]);/g, ' '))
 
 /** a cell's Markdown with each bare `|` escaped, in formulas and code too: any other ends the cell */
 const escapePipes = (markdown: string) =>
