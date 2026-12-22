@@ -724,7 +724,8 @@ export interface HfParagraph extends ParaFormat {
   /** that textbox's placement; the strip draws the paragraph inside a box at
    *  the anchor position instead of stacking it (absent: stacked) */
   box?: HfTextBox
-  /** Index of the box's w:txbxContent in this part, excluding fallback copies. */
+  /** Text in a box, floating or in line: index of its w:txbxContent in this part, excluding
+   *  fallback copies. */
   txbxIndex?: number
   /** w:ptab alignments indexed by overall tab order (regular w:tab slots are undefined); margin-relative, ignores tab stops */
   ptabAligns?: Array<'left' | 'center' | 'right' | undefined>
@@ -732,6 +733,11 @@ export interface HfParagraph extends ParaFormat {
   /** floating pictures of a picture-only paragraph, placed from it (parse.ts, isHfPictureLine):
    *  the strip's editor carries them as run pictures, the save writes them before `runs` */
   anchors?: Run[]
+  /** number of the part's paragraph this line was read from (hf-paragraphs.ts): the save keeps
+   *  that paragraph's bytes while the line is as read, else takes over what `runs` leaves out */
+  source?: number
+  /** an edit cannot write that paragraph whole (canRewriteHfPara): it keeps its bytes */
+  locked?: true
   /** the flow line of a paragraph whose only content is a protected drawing
    *  (anchored logo, textbox, picture watermark). Display-only — saving keeps
    *  that paragraph's original bytes, so the writer must not emit it again. */
