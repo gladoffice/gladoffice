@@ -4,7 +4,7 @@
  * WC023-Table-4-Row-Image-After-Delete-1-Row).
  */
 import { describe, expect, it } from 'vitest'
-import { parseDocx } from '../src/index'
+import { parseDocx, saveDocx } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
 const OMATH = '<m:oMath><m:r><m:t>A=πr</m:t></m:r></m:oMath>'
@@ -31,6 +31,26 @@ describe('OMML display and inline equations', () => {
     expect(block.type).toBe('paragraph')
     expect(block.formulaDisplay).toBeUndefined()
     expect(block.runs?.find((r) => r.math)?.math?.omml).toBe(OMATH)
+  })
+
+  it('text beside a display equation stays in its paragraph, and an edit keeps both', async () => {
+    const bytes = await buildDocx({
+      bodyXml:
+        '<w:p><w:r><w:t>The area is</w:t><w:br/></w:r>' +
+        `<m:oMathPara>${OMATH}</m:oMathPara><w:r><w:t>as shown.</w:t></w:r></w:p>`,
+    })
+    const parsed = await parseDocx(bytes)
+    const block = parsed.blocks[0]
+    expect(block.type).toBe('paragraph')
+    expect(block.runs!.map((r) => r.text).join('')).toBe('The area is\nA=πras shown.')
+    expect(block.runs!.find((r) => r.math)?.math?.omml).toBe(OMATH)
+    const runs = block.runs!.map((r) => (r.text === 'as shown.' ? { ...r, text: 'as drawn.' } : r))
+    const saved = await saveDocx(parsed, [
+      { kind: 'generated', block: { type: 'paragraph', runs } },
+    ])
+    const again = (await parseDocx(saved)).blocks[0]
+    expect(again.runs!.map((r) => r.text).join('')).toBe('The area is\nA=πras drawn.')
+    expect(again.runs!.find((r) => r.math)?.math?.omml).toBe(OMATH)
   })
 
   it('a display equation inside a table cell is kept', async () => {

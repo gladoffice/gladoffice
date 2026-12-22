@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
-import type { TableModel } from '@gladoffice/docx-engine'
+import type { Run, TableModel } from '@gladoffice/docx-engine'
 import { pmTableToModel, type PmMark, type PmNode } from '../../editor/convert'
 import { safeLinkHref } from '../../editor/link-actions'
 import { blockRangePositions, isTrackedDeleted } from '../doc-utils'
@@ -178,11 +178,19 @@ function tableToHtml(table: TableModel): string {
   const rows = table.rows.map((row, r) => {
     const tag = headerRow && r === 0 ? 'th' : 'td'
     const cells = row
-      .map((cell) => `<${tag}>${cell.paras.map(escapeHtml).join('<br>')}</${tag}>`)
+      .map((cell) => {
+        const paras = cell.richParas?.map((p) => p.runs.map(cellRunToHtml).join(''))
+        return `<${tag}>${(paras ?? cell.paras.map(escapeHtml)).join('<br>')}</${tag}>`
+      })
       .join('')
     return `<tr>${cells}</tr>`
   })
   return `<table>${rows.join('')}</table>`
+}
+
+function cellRunToHtml(run: Run): string {
+  const text = escapeHtml(run.math ? (inlineMathLatex(run.math) ?? run.text) : run.text)
+  return run.math && text ? `<formula>${text}</formula>` : text
 }
 
 /**

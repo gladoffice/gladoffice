@@ -55,6 +55,7 @@ import {
   shapeWrapPatchOf,
   fieldTextPatch,
   formulaTokensPatch,
+  formulaXmlPatch,
 } from './save-patches'
 import { applyRawPPr, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
 import { signatureOfBlock, signatureOfGenerated } from './signatures'
@@ -479,6 +480,7 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           (textboxOffsetX !== original.imageOffsetXEmu ||
             textboxOffsetY !== original.imageOffsetYEmu)
         const fieldText = fieldTextPatch(node, original)
+        const formulaXml = formulaXmlPatch(node, original)
         const formulaTokens = formulaTokensPatch(node, original)
         // chart data edits live in the chart's own part; the body block stays original
         const chartPatch = chartPatchOf(node, original)
@@ -619,6 +621,9 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         } else if (fieldText && original.originalXml) {
           changedCount++
           pushBlock({ kind: 'xml', xml: patchFieldParagraphXml(original.originalXml, fieldText) })
+        } else if (formulaXml) {
+          changedCount++
+          pushBlock({ kind: 'xml', xml: formulaXml })
         } else if (formulaTokens && original.originalXml) {
           changedCount++
           pushBlock({ kind: 'xml', xml: patchMathTokens(original.originalXml, formulaTokens) })
@@ -667,7 +672,8 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
           pushBlock({ kind: 'image', image })
         } else if (original.originalXml) {
           changedCount++
-          pushBlock({ kind: 'xml', xml: stripAnchorMarkers(original.originalXml) })
+          const xml = formulaXmlPatch(node, original) ?? original.originalXml
+          pushBlock({ kind: 'xml', xml: stripAnchorMarkers(xml) })
         } else {
           console.warn('dropping unclonable copy of protected block', node.attrs?.label)
         }

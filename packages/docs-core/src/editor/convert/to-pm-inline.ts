@@ -10,9 +10,14 @@ import { symDisplayText } from './generated-blocks'
 export function runsToInline(runs: Run[]): PmNode[] {
   const nodes: PmNode[] = []
   for (const run of runs) {
+    // an atom keeps what stands around it; its own look is in its attributes
+    const marks = runMarks(run)
+    const wrappers = marks.filter((m) => WRAPPER_MARKS.has(m.type))
+    const around = wrappers.length ? { marks: wrappers } : {}
     if (run.math) {
       nodes.push({
         type: 'docInlineMath',
+        ...around,
         attrs: {
           omml: run.math.omml,
           mathml: inlineMathML(run.math.omml),
@@ -26,16 +31,15 @@ export function runsToInline(runs: Run[]): PmNode[] {
     if (run.ruby) {
       nodes.push({
         type: 'docRuby',
+        ...around,
         attrs: { base: run.text, rt: run.ruby.rt, xml: run.ruby.xml },
       })
       continue
     }
     if (run.noteRef) {
-      // a reference keeps the hyperlink and the tracked change around it, as a picture does
-      const wrappers = runMarks(run).filter((m) => WRAPPER_MARKS.has(m.type))
       nodes.push({
         type: 'docNoteRef',
-        ...(wrappers.length ? { marks: wrappers } : {}),
+        ...around,
         attrs: {
           kind: run.noteRef.kind,
           id: run.noteRef.id,
@@ -45,7 +49,6 @@ export function runsToInline(runs: Run[]): PmNode[] {
       })
       continue
     }
-    const marks = runMarks(run)
     // \n = soft line break, \f = in-paragraph page break, \v = column break, \u001e = text wrapping break
     const breakMarks = marks.length > 0 ? { marks } : {}
     // eslint-disable-next-line no-control-regex
@@ -64,12 +67,9 @@ export function runsToInline(runs: Run[]): PmNode[] {
     // A run can carry both w:t text and a w:drawing; generate.ts writes the
     // text before the drawing, so emit the image after the text segments
     if (run.image) {
-      // a picture keeps the hyperlink and the tracked change around it; its own look
-      // is in rawRPr
-      const wrappers = marks.filter((m) => WRAPPER_MARKS.has(m.type))
       nodes.push({
         type: 'docInlineImage',
-        ...(wrappers.length ? { marks: wrappers } : {}),
+        ...around,
         attrs: {
           dataUrl: run.image.dataUrl,
           widthPx: run.image.widthPx ?? null,
@@ -104,15 +104,15 @@ export function runsToInline(runs: Run[]): PmNode[] {
       })
     }
     if (run.xeTerm !== undefined) {
-      nodes.push({ type: 'docXeMark', attrs: { term: run.xeTerm } })
+      nodes.push({ type: 'docXeMark', ...around, attrs: { term: run.xeTerm } })
     }
   }
   markLeadRule(nodes)
   return nodes
 }
 
-/** what a picture run keeps from the marks around it: its hyperlink and tracked change */
-export const WRAPPER_MARKS = new Set(['link', 'ins', 'del'])
+/** the marks that stand around an atom (equation, picture, note reference…), not its look */
+export const WRAPPER_MARKS = new Set(['link', 'ins', 'del', 'comment', 'inlineSdt'])
 
 const isRuleNode = (n: PmNode): boolean => n.type === 'docInlineImage' && !!n.attrs?.rule
 

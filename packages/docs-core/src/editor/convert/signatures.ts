@@ -8,6 +8,9 @@ import { mergeRuns, charFormatKey, revisionKey } from './generated-blocks'
 /** Navigation filtering does not change a saved hyperlink's identity. */
 const linkKey = (run: Run): string | null => run.link?.href ?? null
 
+const sdtKey = ({ sdt }: Run): unknown =>
+  sdt ? [sdt.key, sdt.pr, sdt.endPr ?? null, sdt.text, sdt.parent ?? null] : null
+
 export function normalizedRuns(runs: Run[]): unknown[] {
   return mergeRuns(runs).map((r) =>
     // a picture/rule run's rPr-derived display fields do not survive the image
@@ -19,7 +22,9 @@ export function normalizedRuns(runs: Run[]): unknown[] {
           r.image.xml,
           r.image.newImage ?? null,
           linkKey(r),
+          r.commentIds?.join(' ') ?? null,
           revisionKey(r),
+          sdtKey(r),
         ]
       : [
           r.text,
@@ -49,9 +54,7 @@ export function normalizedRuns(runs: Run[]): unknown[] {
           r.fldBeginXml ?? null,
           r.fldDirty ?? null,
           r.sdtCheckboxXml ?? null,
-          r.sdt
-            ? [r.sdt.key, r.sdt.pr, r.sdt.endPr ?? null, r.sdt.text, r.sdt.parent ?? null]
-            : null,
+          sdtKey(r),
           r.math?.omml ?? null,
           r.sym ? [r.sym.font, r.sym.char] : null,
           r.ptab ?? null,

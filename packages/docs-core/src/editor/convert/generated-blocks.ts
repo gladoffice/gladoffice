@@ -266,6 +266,13 @@ function nodeBookmarks(
   return Array.isArray(value) && value.length > 0 ? value : undefined
 }
 
+/** An empty run with what stands around an atom: link, tracked change, comment, content control. */
+const wrappersOf = (node: PmNode): Run =>
+  runFromMarks(
+    '',
+    (node.marks ?? []).filter((m) => WRAPPER_MARKS.has(m.type)),
+  )
+
 export function inlineToRuns(content: PmNode[]): Run[] {
   const runs: Run[] = []
   for (const node of content) {
@@ -284,15 +291,9 @@ export function inlineToRuns(content: PmNode[]): Run[] {
       continue
     }
     if (node.type === 'docNoteRef') {
-      const wrapped = runFromMarks(
-        '',
-        (node.marks ?? []).filter((m) => WRAPPER_MARKS.has(m.type)),
-      )
       runs.push({
+        ...wrappersOf(node),
         text: node.attrs?.label != null ? String(node.attrs.label) : String(node.attrs?.num ?? 1),
-        ...(wrapped.link ? { link: wrapped.link } : {}),
-        ...(wrapped.ins ? { ins: wrapped.ins } : {}),
-        ...(wrapped.del ? { del: wrapped.del } : {}),
         noteRef: {
           kind: (node.attrs?.kind as 'footnote' | 'endnote') ?? 'footnote',
           id: String(node.attrs?.id ?? ''),
@@ -301,21 +302,24 @@ export function inlineToRuns(content: PmNode[]): Run[] {
       continue
     }
     if (node.type === 'docXeMark') {
-      runs.push({ text: '', xeTerm: String(node.attrs?.term ?? '') })
+      runs.push({ ...wrappersOf(node), xeTerm: String(node.attrs?.term ?? '') })
       continue
     }
     if (node.type === 'docInlineMath') {
       const omml = String(node.attrs?.omml ?? '')
-      if (omml) runs.push({ text: String(node.attrs?.text ?? ''), math: { omml } })
+      if (omml)
+        runs.push({ ...wrappersOf(node), text: String(node.attrs?.text ?? ''), math: { omml } })
       continue
     }
     if (node.type === 'docRuby') {
       const base = String(node.attrs?.base ?? '')
       const xml = String(node.attrs?.xml ?? '')
       if (base) {
-        runs.push(
-          xml ? { text: base, ruby: { rt: String(node.attrs?.rt ?? ''), xml } } : { text: base },
-        )
+        runs.push({
+          ...wrappersOf(node),
+          text: base,
+          ...(xml ? { ruby: { rt: String(node.attrs?.rt ?? ''), xml } } : {}),
+        })
       }
       continue
     }
@@ -339,15 +343,8 @@ export function inlineToRuns(content: PmNode[]): Run[] {
           : undefined
       // without a picture or rule: a drawing the editor carries unseen (still saved)
       if (xml || newImage) {
-        const wrapped = runFromMarks(
-          '',
-          (node.marks ?? []).filter((m) => WRAPPER_MARKS.has(m.type)),
-        )
         runs.push({
-          text: '',
-          ...(wrapped.link ? { link: wrapped.link } : {}),
-          ...(wrapped.ins ? { ins: wrapped.ins } : {}),
-          ...(wrapped.del ? { del: wrapped.del } : {}),
+          ...wrappersOf(node),
           ...(node.attrs?.rawRPr ? { rawRPr: String(node.attrs.rawRPr) } : {}),
           image: {
             dataUrl,

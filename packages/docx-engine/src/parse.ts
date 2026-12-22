@@ -1131,17 +1131,14 @@ async function buildBlock(
   }
   // display equations (oMathPara / math-only paragraphs) stay protected as a
   // whole; paragraphs mixing math with plain text fall through to
-  // buildTextParagraph, where each m:oMath becomes an atomic inline math run
+  // buildTextParagraph, where each m:oMath becomes an atomic inline math run,
+  // one in an m:oMathPara too: the block model has no place for the text beside it
   // Word: a bare m:oMath next to text (even a space) is inline, not a display block
-  if (
-    detect.includes('<m:oMath') &&
-    (detect.includes('<m:oMathPara') || plainText(detect) === '')
-  ) {
+  const besideMath = detect.includes('<m:oMath') ? plainText(detect) : null
+  if (besideMath === '' || (detect.includes('<m:oMathPara') && besideMath?.trim() === '')) {
     const tokens = mathTokens(detect)
     const omml = ommlFragmentsOf(detect).join('')
-    // 2D MathML only for pure equations; an oMathPara paragraph that also has
-    // plain runs keeps the flat token strip so the surrounding text stays visible
-    const mathml = plainText(detect).trim() === '' ? ommlToMathML(omml) : ''
+    const mathml = ommlToMathML(omml)
     // the LaTeX is read from the OMML on demand, not at open (docs/spec/equations.md, 2);
     // an equation without run sizes is drawn at its paragraph's size, as Word draws it
     const mathStyle = tagAttr(xml, 'w:pStyle', 'w:val')
@@ -4095,7 +4092,7 @@ function extractRuns(
           const xe = XE_INSTR_RE.exec(fieldInstr)
           const ref = REF_INSTR_RE.exec(fieldInstr)
           const hyper = convertibleHyperlink(fieldInstr)
-          if (xe) pushRun({ text: '', xeTerm: xe[1] ?? xe[2] }, rev)
+          if (xe) pushRun({ text: '', xeTerm: xe[1] ?? xe[2], ...(link ? { link } : {}) }, rev)
           else if (ref) {
             const name = ref[1] ?? ref[2]
             pushRun(
@@ -4251,7 +4248,11 @@ function extractRuns(
       const base = rubyPartText(rubyNode, 'w:rubyBase')
       const rt = rubyPartText(rubyNode, 'w:rt')
       // no fragment (textbox paths): degrade to the base characters
-      if (base) pushRun(xml ? { text: base, ruby: { rt, xml } } : { text: base }, rev)
+      if (base)
+        pushRun(
+          { text: base, ...(xml ? { ruby: { rt, xml } } : {}), ...(link ? { link } : {}) },
+          rev,
+        )
       return
     }
     const noteRefNode =
@@ -4261,7 +4262,7 @@ function extractRuns(
       const id = attrsOf(noteRefNode)['w:id']
       if (id) {
         const num = ctx.noteNumbers.get(`${kind}:${id}`)
-        pushRun({ text: String(num ?? '*'), noteRef: { kind, id } }, rev)
+        pushRun({ text: String(num ?? '*'), noteRef: { kind, id }, ...(link ? { link } : {}) }, rev)
         return
       }
     }
@@ -4434,7 +4435,11 @@ function extractRuns(
         // atomic inline formula; the raw fragment saves verbatim on regeneration
         // (callers without the paragraph's source text get the parsed fragment)
         const omml = mathFragments[mathIndex++] ?? serializeXNode(node)
-        if (omml) pushRun({ text: mathTokens(omml).join(''), math: { omml } }, rev)
+        if (omml)
+          pushRun(
+            { text: mathTokens(omml).join(''), math: { omml }, ...(link ? { link } : {}) },
+            rev,
+          )
       } else if (name === 'w:hyperlink') {
         const attrs = attrsOf(node)
         const rId = attrs['r:id']

@@ -318,6 +318,14 @@ engine.
   - `typing into a table cell keeps a bookmark that ends after its paragraph`
   - `typing into a table cell keeps the bookmarks in its row`
   - `a bookmark removed from a paragraph is not written back`
+- **What stands around an atom stays.** An equation, picture, note reference, index entry,
+  phonetic guide or line break in a paragraph keeps the tracked change (a move too), comment,
+  content control and link around it, in an unedited paragraph and an edited one. Accept,
+  Reject and the comment commands act on it as on text. Acceptance:
+  - `apps/docs/tests/atom-wrappers.test.ts`, for each atom: `del stays`, `ins stays`,
+    `moved stays`, `comment stays`, `content control stays`, `link stays`,
+    `a comment on it is found, answered, extended and deleted`, `Accept and Reject act on it`
+  - `packages/cli/tests/docx-atom-wrappers.test.ts`: `a tracked change and a content control stay, and acceptChanges and rejectChanges act on the equation`
 - **Fields and comment ranges stay** (owner decision, 2026-12-08; the round trip found them
   lost, so the field guard refused the save). A field in a table cell or text box that the
   editor does not model (MERGEFIELD, SEQ, a formula, IF with the fields nested in its code,

@@ -145,14 +145,14 @@ export function collectRevisions(doc: PmNode): RevisionRange[] {
     }
   })
 
-  // Second pass: collect run-level text revisions (ins/del marks)
+  // Second pass: collect run-level revisions (ins/del marks), of text and of atoms in it
   doc.descendants((node, pos) => {
-    if (!node.isText) return
+    if (!node.isInline) return
     const ins = node.marks.find((m) => m.type.name === 'ins')
     const del = node.marks.find((m) => m.type.name === 'del')
     if (!ins && !del) {
       const rpr = node.marks.find((m) => m.type.name === 'rprChange')
-      if (!rpr) return
+      if (!rpr || !node.isText) return
       const author = String(rpr.attrs.author ?? '')
       const prev = out[out.length - 1]
       if (prev && prev.to === pos && prev.kind === 'rPrChange' && prev.author === author) {
