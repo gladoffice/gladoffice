@@ -79,19 +79,24 @@ test('a cell keeps its text and line breaks through Enter without typing, Ctrl+E
     await expect.poll(() => selection(frame)).toBe(below)
     expect(await cell(frame, at)).toBe(before)
   }
+  // the grid shows before the file's cells are in it
+  await expect.poll(() => cell(frame, 'B2')).toBe('l1\nl2')
   await closedUntouched('B2', f2, 'B3')
   await closedUntouched('A2', f2, 'A3')
   await closedUntouched('A2', formulaBar, 'A3')
   expect(await cell(frame, 'A2')).toBe('007')
   expect(await cell(frame, 'B2')).toBe('l1\nl2')
-  await expect(page.locator('.tab[aria-selected="true"] .dirty-dot')).toHaveCount(0)
+  await expect(page.locator('.tab[aria-selected="true"] .dirty-dot')).toBeHidden()
 
   await select(frame, 'A2:A3')
   await f2()
   await expect.poll(editing).toBe(true)
   await page.keyboard.press('ControlOrMeta+Enter')
   await expect.poll(() => cell(frame, 'A3')).toBe('007')
+  await expect.poll(editing).toBe(false)
 
+  // Find searches only a selection of several cells, as in Excel
+  await select(frame, 'A1')
   await (await ribbonControl(frame, 'ribbon.replace')).click()
   await frame.locator('[data-command="find.query"]').fill('l1')
   await frame.locator('[data-command="find.replace-with"]').fill('X1')
