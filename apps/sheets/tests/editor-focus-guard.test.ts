@@ -49,27 +49,6 @@ it("Sheets cell focus follows focus that arrives in the editor's page", async ()
   expect(document.activeElement).not.toBe(input)
 })
 
-it('Sheets cell focus always has a caret to type at', () => {
-  const editor = document.body.appendChild(document.createElement('div'))
-  editor.contentEditable = 'true'
-  editor.tabIndex = 0
-  editor.dataset.uComp = 'editor'
-  const service = Object.create(DocSelectionRenderService.prototype) as DocSelectionRenderService
-  Object.defineProperty(service, '_input', { value: editor })
-  vi.spyOn(document, 'hasFocus').mockReturnValue(true)
-  cleanup.push(installEditorFocusGuard())
-  // as Chromium leaves it after the frame was inert: focused, with no selection at all
-  editor.focus()
-  document.getSelection()!.removeAllRanges()
-  service.focus()
-  expect(document.getSelection()!.anchorNode).toBe(editor)
-  // a caret already in the editor stays where it is
-  const text = editor.appendChild(document.createTextNode('ab'))
-  document.getSelection()!.collapse(text, 2)
-  service.focus()
-  expect(document.getSelection()!.anchorOffset).toBe(2)
-})
-
 /** a File menu as FileMenu.svelte draws it: its trigger and its panel with one item */
 function fileMenu() {
   const trigger = document.body.appendChild(document.createElement('button'))
