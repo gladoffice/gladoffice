@@ -254,7 +254,17 @@ version and length.
 **Runtime** (`voice.ts`, `noise.ts`, DOM-free and deterministic): the two analysed pitches
 around the note in the two dynamics around its velocity (shifted by `brightness`; below
 pp the timbre stays pp, the caller scales the level) are blended in dB per partial and
-grid point. Partials are rotation-recurrence sines whose level moves in exponential
+grid point. A bowed recording keeps the level of its sustain point after it (the file stores
+silence there), so a pitch between a shorter and a longer recording holds its level, slurred
+or long; a sustain point more than 6 dB under the grid point before it lies in the recording's
+release, and the point before is held instead (`modelOf`). The winds and brass are not
+repaired: a long note, and on `ney` and `quena` a slurred one, still sinks between such
+recordings. A slurred note enters at the held level, without the attack: at default
+parameters and velocity 0.6 it is on every pitch of the solo bowed strings at most 6 dB under
+the same note bowed (`music synth keeps a slurred note within 6 dB of its bowed level on every
+pitch`). A separate stroke of the strings built on the Iowa notes shorter than 0.4 s plays the
+recorded envelope faster, by (length / 0.4 s)² and at most four times, so an eighth note speaks
+within its length; from 0.4 s on the attack is the recorded one. Partials are rotation-recurrence sines whose level moves in exponential
 segments between breakpoints (one power per segment), times a rotating beat, rendered two
 at a time per pass; their frequencies are k·f·√(1 + B k²)·deviation, scaled so the
 power-weighted first eight partials sit at the note's pitch (`stretch` 0-1 restores the
@@ -343,6 +353,11 @@ versions:
   or a version suffix (`violin2`, `whoosh-v2`), and the old one is kept and stays playable
   (in the file format, the op catalog and the renderer; a menu may hide it). Before this
   rule, presets were rewritten in place (Realism, above); from Alpha on they are not.
+- **Exception of 2026-12-22, chosen by listening:** `violin`, `viola`, `cello`, `doubleBass`,
+  `fiddle` and `stringSection` changed in place, without new ids. Slurred and long notes
+  between two recordings keep their level (up to 48 dB lower before; also `erhu`), and separate
+  strokes under 0.4 s speak faster (Realism, Runtime). An existing score with such notes sounds
+  different from then on. The fingerprints, one separate 0.4 s note per preset, are unchanged.
 - Shared parts of the chain (mixing, reverb, master) follow the same rule: a change that
   would alter how an existing score sounds is a new option or a new default for new
   scores, never a change of an existing one.
