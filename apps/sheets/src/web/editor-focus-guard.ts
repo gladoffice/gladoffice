@@ -35,6 +35,16 @@ export function installEditorFocusGuard(): () => void {
     if (!document.hasFocus() && !arriving) return
     if (pressedFileMenu && document.activeElement?.closest(FILE_MENU)) return
     original.call(this)
+    // Chromium can focus the editor with no caret right after the frame was inert (a file
+    // opening): the keys typed then went nowhere until a click on a cell
+    const editor = document.activeElement
+    const selection = document.getSelection()
+    if (
+      editor instanceof HTMLElement &&
+      editor.dataset.uComp === 'editor' &&
+      !editor.contains(selection?.anchorNode ?? null)
+    )
+      selection?.collapse(editor, 0)
   }
   prototype.focus = focus
   return () => {
