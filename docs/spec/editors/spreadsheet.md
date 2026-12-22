@@ -906,7 +906,9 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     - **Never less than the file had.** A cell nobody changed is written as the file had it
       (`1.50`, `1e5`, `2024-01-05`): the tab hands its opened text to the writer, which takes a
       field wherever the cell at that row and column still holds what the open made of it and
-      still has the format it opened with (`csv-source.ts`). Not when the file was opened with
+      still has the format it opened with (`csv-source.ts`). A cell with rich text (a line break,
+      partly formatted text) or without a value is written as it shows, never from the file.
+      Not when the file was opened with
       another decimal than the save writes. After rows or columns are inserted, deleted or
       sorted, the cells that moved are written as edited ones.
     - Any other cell, and every cell of an export, is written by its number format, never cut to
@@ -918,7 +920,9 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       workbook that knows neither the file's own texts nor the rows left out.
     - Acceptance (`apps/sheets/tests/csv-save-live.test.ts`): `an untouched CSV cell is written
 back as the file had it, at any column width`, `a CSV cell is written by its number format,
-never cut to the column`, `a deleted row never shortens the numbers after it`, `a decimal-comma
+never cut to the column`, `a deleted row never shortens the numbers after it`, `a cell whose
+text is rich text is saved wherever it was typed`, `a cell that lost its value never gets the text
+of the file back`, `a format other than the one a cell opened with is written`, `a decimal-comma
 region's numbers and dates come back as the file had them`; (`web-bridge.test.ts`) `a CSV with
 more rows than a sheet holds is never saved over unasked`.
     - A single sheet containing plain values saves without a warning. More than

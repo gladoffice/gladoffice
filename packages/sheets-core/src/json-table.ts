@@ -229,6 +229,8 @@ export function sheetRecordsJson(
 
 /** A cell of the grid's model, as `getCellDatas()` returns it. */
 interface ModelCell {
+  /** rich text: what the cell shows, whatever `v` says */
+  p?: unknown
   v?: unknown
   t?: number | null | undefined | void
 }
@@ -244,9 +246,10 @@ export function cellModelValues(
 ): unknown[][] {
   return cells.map((row) =>
     (row ?? []).map((cell) => {
-      const { v, t } = cell ?? {}
+      const { v, t, p } = cell ?? {}
+      if (p || v === undefined || v === null) return null
       if (t === 3) return v === true || v === 1 || v === '1' || v === 'TRUE'
-      if (t === 2 && v !== null && v !== '' && Number.isFinite(Number(v))) return Number(v)
+      if (t === 2 && v !== '' && Number.isFinite(Number(v))) return Number(v)
       if ((t === undefined || t === null) && typeof v === 'number') return v
       if ((t === undefined || t === null) && typeof v === 'boolean') return v
       return null
