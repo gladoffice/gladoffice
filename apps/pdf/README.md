@@ -50,6 +50,8 @@ pages stay page images; OCR them first for editable text.
   `python3 scripts/build-cjk-font.py` (fonttools 4.63.0). The CJK fallback is the
   GladOffice Noto Sans SC, TC and JP families from `@gladoffice/fonts` (`docs/spec/fonts.md`).
 - `assets/tessdata`: tessdata_fast models for the 21 GladOffice languages, gzipped.
+- Both folders are the packed group `pdf` (docs/spec/architecture.md, Large files outside git):
+  in git until packs.json pins them, then fetched by `bun run assets:fetch`.
 - tesseract.js worker and its SIMD LSTM core come from `node_modules`.
 
 ## Development

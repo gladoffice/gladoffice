@@ -1269,7 +1269,9 @@ Korea).
 
 ## Served files
 
-`library/` holds what the browser reads; no build turns any of it into a module:
+`library/` holds what the browser reads; no build turns any of it into a module. Once packs.json
+pins the group `music`, it comes from that pack and the scripts that write it need
+`bun run assets:edit music` first (architecture.md, Large files outside git):
 
 - `pieces/<id>.gladmusic`, one per piece;
 - `catalog.json`: for the list and the filters, every piece's id, name, style, author

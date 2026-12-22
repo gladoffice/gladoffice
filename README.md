@@ -190,7 +190,7 @@ page for people who are not developers: <https://gladoffice.com/connector>.
 
 ## Developing
 
-Requirements: Node 22.12+ (24 recommended), Bun 1.4+, and for the spreadsheet engine Rust
+Requirements: Node 22.15+ (24 recommended), Bun 1.4+, and for the spreadsheet engine Rust
 stable with the `wasm32-unknown-unknown` target and `wasm-bindgen-cli` 0.2.114.
 
     git clone --filter=blob:none https://github.com/gladoffice/gladoffice

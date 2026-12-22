@@ -72,6 +72,7 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   `NOTICE.md`.
 - **English** in code, comments, commit messages and tracked `.md` files
   (`bun run check:english-comments`). Chat with the user in their language.
+- Large data stays out of this repository: `bun run check:repo-growth` refuses a change that adds more than 3 MB.
 
 ## Who does what
 
@@ -97,6 +98,7 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   the placeholder rules. Traditional Chinese is never translated: it is generated
   from Simplified Chinese (`tools/zh-tw.mjs`, `docs/spec/i18n.md`).
 
+- Templates, their translations and the lexicon live in `gladoffice/assets`: `bun run assets:edit templates`, change them, `bun run assets:save templates`, commit there, then `bun run assets:pack --snapshot templates`.
 - Coding subagents on Claude Code use Opus 5.5.
 - Every code review is registered in `../reviews/log.jsonl` (its `README.md` explains the
   fields): the commits or paths read, the model, what was found and what was not looked at. A
@@ -132,7 +134,7 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
   --project=chromium --max-failures 3
 ```
 
-- A new worktree has no template pictures, hosted fonts or model files (git does not hold them): run `bun run assets:fetch` in it before a full build or a render (it reuses the packs already downloaded on this machine). Worktrees no longer need a sparse checkout.
+- A new worktree has no templates, music library, PDF fonts, pictures, hosted fonts or model files (git does not hold them): run `bun run assets:fetch` in it before a build or a test. Worktrees no longer need a sparse checkout.
 - Every other test mode: the template, font and picture sites, sparse builds, CI shards, the
   render harness, and WebKit and `xmllint` on this Linux box are in
   [`docs/testing/e2e.md`](docs/testing/e2e.md).

@@ -25,7 +25,9 @@ every copy, changed or not.
 - **Templates** are `packages/templates`: the template library, its validator and search
   index.
 - **Pictures** are the template picture library, the SVG library artwork and the pixel
-  assets; per-picture credits are in `packages/templates/assets/manifest.json`.
+  assets; per-picture credits are in `packages/templates/assets/manifest.json`. Data that
+  `packs.json` pins, that file and the music library among it once pinned, comes from the
+  releases of `gladoffice/assets` (`bun run assets:fetch`) under the same licences.
 - **Website-only text** is the prose that appears only on GladOffice's websites: the style
   descriptions on the Styles site and the articles on the Help site.
 - **Prompts to copy** are the prompts that the Styles site and the app give you to copy,

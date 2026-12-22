@@ -867,7 +867,8 @@ only between equal scores (Importance and the library's order).
 - **Backfill.** `bun run --filter @gladoffice/templates created`
   (`tools/backfill-created.mjs`) fills the field where it is missing: the author time of the
   earliest commit that added the file, following renames (one `git log` pass over the
-  history, a few seconds); a file not committed yet gets the current time. It never changes
+  history, a few seconds; of the `gladoffice/assets` clone once packs.json pins the templates,
+  architecture.md, Large files outside git); a file not committed yet gets the current time. It never changes
   an existing value, so a second run changes nothing, and it adds one line after `id`,
   keeping every other byte. The first backfill (2026-10-29) dated each template by the
   commit that brought it in, so a batch committed together shares one time. **An in-flight

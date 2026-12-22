@@ -70,7 +70,8 @@ to run a tier locally, is in [`ci.md`](ci.md).
 - `bun run assets:fetch` hard-links the pictures, fonts and model files of a worktree to one
   read-only store in the machine's pack cache (`~/.cache/gladoffice/packs/extracted/`), so a
   worktree costs no disk; the files are shared, so never edit them in place (`--copy` copies
-  instead; `tools/packs/README.md`).
+  instead; `tools/packs/README.md`). The same holds for the template data and the music library
+  once packs.json pins them: `bun run assets:edit <group>` makes writable copies.
 
 - A sparse worktree (template pictures under `packages/templates/assets/img/` and `src/`
   not checked out) builds with `GLADOFFICE_SPARSE_BUILD=1 bun run build:web`; the build is

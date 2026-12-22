@@ -57,7 +57,7 @@ can:
 
 - `ci.yml` › `checks`: `bun run licenses`, `check:new-deps`, `cargo deny check licenses` (spreadsheet engine),
   `format:check`, `check:theme-colors`, `check:core-env`, `check:file-size`,
-  `check:duplicates`, `check:native-controls`, `check:storage-access`, `check:replacements`, `check:composing`, `check:timing-asserts`, `check:skill-version`, `check:versions` (every file of the release-check's version table agrees with the root `package.json`), `check:binaries`, `check:picture-sites`, `check:english-comments`,
+  `check:duplicates`, `check:native-controls`, `check:storage-access`, `check:replacements`, `check:composing`, `check:timing-asserts`, `check:skill-version`, `check:versions` (every file of the release-check's version table agrees with the root `package.json`), `check:binaries`, `check:repo-growth`, `check:picture-sites`, `check:english-comments`,
   `check:home-paths`, `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `check:worker-imports`, `lint` (Oxlint for
   TypeScript and JavaScript, then ESLint for every `.svelte` file), the committed docx fixtures
   against their generator, `check:dead-code`. The changed-file checks compare with the pull
@@ -118,11 +118,13 @@ typecheck is in test:all or typecheck:all`, `every test file of the tools is in 
   snapshot).
 - `web.yml` › `build`: one sparse `build:web` (`GLADOFFICE_SPARSE_BUILD=1`; of the packs only
   the hosted fonts, the model and SVG asset libraries, which the 3D model and fly-through
-  layer specs draw, and the AI fill's model, with a step that fails when the build lacks it)
+  layer specs draw, the template data, the music library and the PDF editor's files, once they
+  are pinned, and the AI fill's model, with a step that fails when the build lacks it)
   and `check-web-build`, uploaded with the content site
   (`dist-usercontent/`, which the preview needs to start), the sheets fixtures, the hosted-font
   lists, the model library's files, the SVG asset library's index (the asset specs count
-  the library from it) and the generated WASM for the shards (the specs that run
+  the library from it), the PDF editor's fonts, the templates' search words, the few templates
+  and the one piece the specs open, and the generated WASM for the shards (the specs that run
   the real CLI build its bundle from the checkout, and the shards fetch no packs and build no
   WASM); `web-dist-full` below holds the same folders. The Chromium shards (on Windows none)
   take web-setup's `cli`: Rust 1.94.0 and `cargo fetch --locked` of the two WASM crates,
@@ -690,7 +692,7 @@ bun run test:affected -- --run --cached  # share ../tmp/test-green-cache.json be
 # the push tier's checks and unit tests (ci.yml)
 bun run format:check             # the files changed since the merge base with next, and the working tree's
 bun run licenses && bun run check:theme-colors && bun run check:core-env && bun run check:file-size \
-  && bun run check:skill-version && bun run check:versions && bun run check:binaries && bun run check:picture-sites && bun run check:english-comments \
+  && bun run check:skill-version && bun run check:versions && bun run check:binaries && bun run check:repo-growth && bun run check:picture-sites && bun run check:english-comments \
   && bun run check:shortcut-notation && bun run check:imports && bun run check:layers && bun run check:cycles && bun run check:worker-imports && bun run check:duplicates \
   && bun run check:native-controls && bun run check:storage-access && bun run check:replacements && bun run check:composing && bun run check:timing-asserts
 bun run lint && bun run typecheck:all

@@ -388,6 +388,10 @@ while a site is over or `img0` grew; the build check warns at 90 % of a site.
 
 ### Commit the mechanical import
 
+Once packs.json pins the template data, `bun run assets:edit templates` comes before the import
+and the templates, translations and picture records are committed in the `gladoffice/assets` clone
+after `bun run assets:save templates` (`tools/packs/README.md`); this repository gets the rest.
+
 ```bash
 git add packages/templates/templates packages/templates/assets packages/templates/remakes \
   packages/templates/translations packages/templates/tools/relayout-imported.json
