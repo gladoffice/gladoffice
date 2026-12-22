@@ -68,6 +68,48 @@ describe('editing several layers at once', () => {
     expect(editor.document.canUndo()).toBe(false)
   })
 
+  it('a stepped value applies to its layer before a press selects another', () => {
+    const { editor, view, node } = setup([
+      createRect({ id: 'a', width: 10 }),
+      createRect({ id: 'b', width: 20 }),
+    ])
+    editor.selection.select(['a'])
+    flushSync()
+    const canvas = document.body.appendChild(document.createElement('div'))
+    // the canvas selects as the press starts, before the browser's blur
+    canvas.addEventListener('pointerdown', () => editor.selection.select(['b']))
+    const width = view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
+    width.focus()
+    for (let i = 0; i < 5; i++) fireEvent.keyDown(width, { key: 'ArrowUp' })
+    fireEvent.pointerDown(canvas)
+    flushSync()
+    expect([node('a').width, node('b').width]).toEqual([15, 20])
+    editor.document.undo()
+    expect(node('a').width).toBe(10)
+    expect(editor.document.canUndo()).toBe(false)
+  })
+
+  it('Escape drops a typed or stepped value and keeps the selection', () => {
+    const { editor, view, node } = setup([createRect({ id: 'a', width: 10 })])
+    const width = view.getByRole('spinbutton', { name: 'W' }) as HTMLInputElement
+    width.focus()
+    fireEvent.input(width, { target: { value: '77' } })
+    flushSync()
+    fireEvent.keyDown(width, { key: 'Escape' })
+    flushSync()
+    expect(width.value).toBe('10')
+    fireEvent.keyDown(width, { key: 'ArrowUp' })
+    flushSync()
+    expect(width.value).toBe('11')
+    fireEvent.keyDown(width, { key: 'Escape' })
+    width.blur()
+    flushSync()
+    expect(width.value).toBe('10')
+    expect(node('a').width).toBe(10)
+    expect(editor.selection.selectedIds).toEqual(['a'])
+    expect(editor.document.canUndo()).toBe(false)
+  })
+
   it('typed text is dropped once the document has changed some other way', () => {
     const { editor, view, node } = setup([
       createRect({ id: 'a', width: 10 }),

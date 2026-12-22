@@ -4403,7 +4403,10 @@ tool's font size shows px` (`packages/image-editor/tests/units.test.ts`).
   fire none for a removed field). A press on a part of the control itself (the slider, the
   caret and its list) is no press outside. Escape drops the typed text and does nothing else; the next Escape
   closes the popover or dialog around the field (a slider field, whose value is already live,
-  keeps it). A field that previews its value live (`oninput`) goes back to the value from
+  keeps it). In SVG Vector an arrow step waits in the field like typed text, so several steps
+  are one undo step, applied and dropped in the same ways (`a stepped value applies to its
+layer before a press selects another`, `Escape drops a typed or stepped value and keeps the
+selection`, `PropertiesPanel.multi.test.ts`). A field that previews its value live (`oninput`) goes back to the value from
   before the typing on Escape and when it is left empty or unreadable (`a live field goes back
 to its value from before the typing`); such fields change a dialog's draft or a tool's
   setting, never the document, so typing adds no undo step. When the object changes in another way while text waits (an undo, an AI edit),

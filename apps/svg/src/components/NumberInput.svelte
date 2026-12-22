@@ -143,8 +143,13 @@
     onblur={commit}
     onkeydown={(event) => {
       if (event.key === 'Enter') commit()
-      else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      else if (event.key === 'Escape' && typed !== null && !event.isComposing) {
         event.preventDefault()
+        event.stopPropagation()
+        typed = null
+      } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        event.preventDefault()
+        markTyped(event.currentTarget)
         stepBy(event.key === 'ArrowUp' ? 1 : -1)
       }
     }}
