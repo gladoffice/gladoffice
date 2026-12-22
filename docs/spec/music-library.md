@@ -1006,11 +1006,11 @@ same kind) gets an extra check and a clear label.
   same print and tier 1 or 2; its `verification` is `cross-checked` or `single-source`.
   `classical.ts` refuses a piece where they disagree, and writes the label everywhere the piece
   goes: the catalogue entry's `aiTranscribedFrom`, the library file's `meta.description`
-  ("AI transcription — two independent readings agree; public-domain print: <print>."), and the
-  MusicXML score file's
-  `encoding-description`, which begins with the same sentence (MusicXML pack). Every
-  AI-transcribed piece has a score file (`writePack` refuses otherwise), so its MusicXML download
-  is never the browser's export, which has no label. The library row shows the badge **AI
+  ("AI transcription — two independent readings agree; public-domain print: <print>."), and so
+  the MusicXML download, which the app converts from that file: its description is the same
+  sentence (interchange.md, Song metadata). An AI-transcribed piece never has a score file of
+  its own (it has no source encoding). The
+  library row shows the badge **AI
   transcription** (`ml-ai`) beside the name, its tooltip "AI transcription — two independent
   readings agree; public-domain print: <print>" (keys `aiTranscribedBadge`, `aiTranscribedTitle`; English until the
   translators return them).
@@ -1023,15 +1023,15 @@ only lightly`, `flags parts with different bar counts and a staff left empty`, `
 outside the instrument's standard range`, `flags a minor second against a held note on a strong
 beat, with low weight`, `checks a .gladmusic score through its MusicXML`;
 (`tests/classical.test.ts`) `an AI-transcribed piece names one print in its meta and record, and
-only in tier 1 or 2`, `an AI-transcribed piece's MusicXML score file says it was transcribed by
+only in tier 1 or 2`, `an AI-transcribed piece's MusicXML download says it was transcribed by
 AI from its print`; (`tests/view.test.ts`) `an AI-transcribed piece shows its label and print in
 the library`.
 
 ### MusicXML pack
 
-Owner decisions, 2026-12-11. For every classical piece the library offers the score it was
-made from as compressed MusicXML (`.mxl`), the verified **source** encoding rather than an
-export of the `.gladmusic`:
+Decisions, 2026-12-11 and 2026-12-22. A classical piece made from a MusicXML encoding offers
+that encoding as compressed MusicXML (`.mxl`): the verified **source**, never an export of the
+`.gladmusic`, which the app makes on the spot instead (Download):
 
 - **The file.** The source MusicXML, cut to the measures the piece uses, with the piece's
   recorded repairs and corrections applied (none in a bulk piece), and its `identification`
@@ -1063,20 +1063,27 @@ its library piece`, `tests/classical-bulk.test.ts`; words aside, whose lyric ver
   fetched by `bun run assets:fetch` and copied by the
   build with the rest of the library, so they are served from the library's `scores/` folder
   (beside `pieces/`, on the template site or the library's own origin, an R2 bucket; never a
-  third-party URL), and `check-web-build` checks the copies against their pins. The catalogue
-  marks a piece that has one with `score: 1` (`writeIndex` reads `classical/scores.json`), so
-  nothing asks for a file the pack does not have. Unit tests and the CLI read the package's
+  third-party URL), and `check-web-build` checks the copies against their pins. Unit tests and the CLI read the package's
   own `library/scores/`.
+- **Marks** (decision 2026-12-22). `score: 1` in the catalogue means: the piece's route in
+  `classical/scores.json` is `source`, and a pack of `packs.json` holds its file
+  (`scoreIds`, which `writeIndex` calls). The app, the CLI and MCP ask for a file only where
+  the mark is; they convert every other piece from its `.gladmusic`. A score exported from the
+  `.gladmusic` (route `export`, 148 pieces) is therefore neither stored nor marked. Today 1,954
+  pieces are marked; the 69 `source` files that are in no pack yet are converted too, until the
+  next repack. 57 `export` files are still in the published pack; nothing asks for them, and the
+  next repack leaves them out (`writePack` deletes them from `library/scores/` and from
+  `scores.json`). After a repack is pinned, write the catalogue again so the new files are
+  marked. Acceptance (`tests/catalog.test.ts`): `every piece marked with a score has its source
+score in a published pack`.
 - **Existing pieces** (after the re-import comparison of 2026-12-11;
   `classical-scores.ts --existing <classical source> [--only <id,…>]`, the latter leaving every
   other piece's file and pin as they are): a piece imported from MusicXML (PDMX or
   OpenScore) uses the recorded input, already cut to its recorded measures, when it imports to
   exactly the library piece's notes (route `source`). Every other piece (converted from
-  LilyPond or MIDI, read by OMR or by hand, carrying owner overrides or repairs, or whose
-  source the current importer reads differently) gets a MusicXML exported from its
-  `.gladmusic`, its `encoding-description` saying "generated from the playback version;
-  accidental spelling inferred" (route `export`), again only when it imports to exactly the
-  library piece's notes; a piece neither route gives exactly has no score file and is listed.
+  LilyPond or MIDI, read by OMR or by hand, carrying repairs, or whose source the current
+  importer reads differently) has no score file and is listed; until 2026-12-22 it got one
+  exported from its `.gladmusic` (route `export`).
   Words are not compared: their lyric versions are the library's. `classical/scores.json`
   records each piece's route. The cluster route (route `cluster`: another digital encoding of
   the same work from the survey, PDMX, OpenScore, Hauptstimme or a Mutopia conversion, whole or
@@ -1124,7 +1131,7 @@ its tracks are called, but not with its tracks in another order`.
 **Download** (owner decision, 2026-12-11: both formats on every piece). Every piece's row has a
 **Download** button (`ml-download`) that opens a menu of exactly two formats: **GladOffice music
 (.gladmusic)**, the library file (with the interface language's words, as Open), and **MusicXML
-(.mxl)**: the pack's verified source where the catalogue marks one (`score: 1`), else the
+(.mxl)**: the published pack's verified source where the catalogue marks one (`score: 1`), else the
 piece exported in the browser by the music editor's MusicXML exporter (the same core as `music
 convert`) and compressed; `LibraryFiles.musicXml` is the one place that chooses. The menu is the
 shared menu button of `@gladoffice/ui` (`svelte/MenuButton.svelte`, the `.gladoffice-menu`
