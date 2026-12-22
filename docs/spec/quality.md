@@ -388,7 +388,9 @@ the one the page parse gave. The limits (`MARKUP_LIMITS`):
 
 Docs shows a refused file on the tab's failure panel ("This file is too large to open
 here…", "This file is too complex to open…"), with Report on GitHub; Code & Text shows
-the same in place of the preview; a paste that hits a limit pastes the text as it is.
+the same in place of the preview, where an edit stops the lex of the text before it, so the
+next one's time limit is not spent waiting behind it (`an aborted lex is stopped, and its time
+is not taken from the next one`); a paste that hits a limit pastes the text as it is.
 Without Worker support (tests, old engines) the same parse runs inline, after the same
 size and nesting checks. Acceptance: `a Markdown file over the size limit is refused
 before parsing`, `a deeply nested list is refused before parsing`, `a parse that runs
