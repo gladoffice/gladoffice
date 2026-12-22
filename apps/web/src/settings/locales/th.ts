@@ -87,7 +87,7 @@ export default {
   quickbarShowInFolder: 'แสดงในโฟลเดอร์',
   quickbarNotConverted: '{name}: {reason}',
   quickbarFailed: 'การแปลงหยุดลง: {error}',
-  quickbarMenuOpen: 'Open with GladOffice',
-  quickbarMenuConvert: 'Convert with GladOffice…',
-  quickbarMenuConvertNote: 'Convert the selected files with the GladOffice quick bar',
+  quickbarMenuOpen: 'เปิดด้วย GladOffice',
+  quickbarMenuConvert: 'แปลงด้วย GladOffice…',
+  quickbarMenuConvertNote: 'แปลงไฟล์ที่เลือกด้วยแถบด่วนของ GladOffice',
 } satisfies Record<keyof typeof en, string>

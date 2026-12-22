@@ -16,7 +16,7 @@
     bun install            # dependencies
     bun run assets:fetch   # template pictures and hosted fonts
 
-Git中不包含範本圖片和託管字型（packs.json將它們固定到倉庫`assets-*`釋出版中的資源包），因此只執行`bun install`會缺少這些檔案，構建會報錯並停止。首次獲取會下載約8.5 GB；同一臺機器上的其他克隆和worktree會複用已下載的資源包。之後執行`bun run dev`即可啟動開發伺服器。
+Git中不包含範本圖片和託管字型（packs.json將它們固定到[gladoffice/assets](https://github.com/gladoffice/assets)倉庫`assets-*`釋出版中的資源包），因此只執行`bun install`會缺少這些檔案，構建會報錯並停止。首次獲取會下載約8.5 GB；同一臺機器上的其他克隆和worktree會複用已下載的資源包。之後執行`bun run dev`即可啟動開發伺服器。
 
 ## 在 Ubuntu 上構建
 

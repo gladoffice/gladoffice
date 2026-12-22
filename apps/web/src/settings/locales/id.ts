@@ -87,7 +87,7 @@ export default {
   quickbarShowInFolder: 'Tampilkan di folder',
   quickbarNotConverted: '{name}: {reason}',
   quickbarFailed: 'Konversi terhenti: {error}',
-  quickbarMenuOpen: 'Open with GladOffice',
-  quickbarMenuConvert: 'Convert with GladOffice…',
-  quickbarMenuConvertNote: 'Convert the selected files with the GladOffice quick bar',
+  quickbarMenuOpen: 'Buka dengan GladOffice',
+  quickbarMenuConvert: 'Konversi dengan GladOffice…',
+  quickbarMenuConvertNote: 'Konversi file yang dipilih dengan bilah cepat GladOffice',
 } satisfies Record<keyof typeof en, string>
