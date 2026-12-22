@@ -2270,7 +2270,10 @@ piece in place and opens it in the Music editor`.
       unplugged), the error shows and the entry stays; the user can remove it. An older
       app's tab does not list such a file. A backup holds it only when it may be read without
       asking. Nothing in the UI tells of the limit.
-      Tests: `packages/platform/tests/copy-limit.test.ts`, `apps/web/tests/copy-limit.test.ts`.
+      Tests: `packages/platform/tests/copy-limit.test.ts`, `apps/web/tests/copy-limit.test.ts`;
+      acceptance (`e2e/web/recent-files.spec.ts`): `over 1 GB the oldest copies go, and their
+files open from disk`, `a viewer tells the other windows which file it shows until its tab
+closes`.
 
     - **A file removed meanwhile** in another window opens nothing; the list is refreshed.
     - Tests: `packages/platform/tests/recent-files.test.ts`, `apps/web/tests/recent-open.test.ts`;
