@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { Extension } from '@tiptap/core'
+import { Extension, type Editor } from '@tiptap/core'
 import { IS_MAC } from '@gladoffice/i18n'
 import type { Node as PmNode } from '@tiptap/pm/model'
 import { AllSelection, TextSelection } from '@tiptap/pm/state'
@@ -241,17 +241,30 @@ export const WordEditorShortcuts = Extension.create({
   },
 })
 
+const caretAtEdge = ({ state, view }: Editor, side: 'left' | 'right') =>
+  state.selection instanceof TextSelection &&
+  state.selection.empty &&
+  view.endOfTextblock(side, state)
+
 /**
  * ⌃H is Word for Mac's Replace, and the Docs list shows it (the window's key handler opens
  * Find and Replace): on a Mac the editor must not also take it as the system's Backspace,
  * which TipTap's core keymap binds to Control-H there (quality.md, Shortcut display).
+ *
+ * ⌘← and ⌘→ go to the ends of the line. With the caret already there ProseMirror takes them for
+ * a plain arrow and selects a picture beyond, which the next letter typed then replaces.
  */
-export const MacReplaceKey = Extension.create<{ mac: boolean }>({
-  name: 'macReplaceKey',
+export const MacKeys = Extension.create<{ mac: boolean }>({
+  name: 'macKeys',
   // before TipTap's core keymap
   priority: 1001,
   addOptions: () => ({ mac: IS_MAC }),
   addKeyboardShortcuts() {
-    return { 'Ctrl-h': () => this.options.mac }
+    const { mac } = this.options
+    return {
+      'Ctrl-h': () => mac,
+      'Meta-ArrowLeft': () => mac && caretAtEdge(this.editor, 'left'),
+      'Meta-ArrowRight': () => mac && caretAtEdge(this.editor, 'right'),
+    }
   },
 })

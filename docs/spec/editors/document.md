@@ -142,6 +142,10 @@ declares the language of a Chinese, an Arabic and an English document`.
   mutate a document, and a missing id is rejected rather than silently ignored.
   Commands preserve the selection when opening a control and participate in the
   existing document undo history.
+  On a Mac ⌘← and ⌘→ stay in their line: at its end they no longer select a picture beyond it,
+  which the next letter typed replaced (2026-12-22, every browser there; `mac-line-keys.test.ts`
+  in docs-core, and on macOS WebKit `an opened document requests nothing from another origin
+and keeps its linked pictures`).
   Browser launchers include Print, Export PDF, Export Pages as Images, Export HTML,
   Preferences and Keyboard Shortcuts.
   Their File menu entries use the same command definitions as keyboard dispatch in
