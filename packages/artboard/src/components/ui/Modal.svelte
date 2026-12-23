@@ -130,6 +130,12 @@
   .gladoffice-dialog-close::after {
     transform: translate(-50%, -50%) rotate(-45deg);
   }
+  @media (forced-colors: active) {
+    .gladoffice-dialog-close::before,
+    .gladoffice-dialog-close::after {
+      background: ButtonText;
+    }
+  }
   .gladoffice-dialog-close:hover {
     background: var(--hover);
     color: var(--text);

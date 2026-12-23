@@ -98,6 +98,10 @@ it('the artboard modal title bar: the 15px title at the start, a 28px close at t
   )
   expect(header).toMatch(/class="gladoffice-dialog-close"[^>]*><\/button>/)
   same(modal, '.gladoffice-dialog-close::after', '.gladoffice-dialog-close::after', ['transform'])
+  // in high contrast the × is a system colour, which forced colours keep
+  expect(style(modalSource)).toMatch(
+    /@media \(forced-colors: active\) \{\s*\.gladoffice-dialog-close::before,\s*\.gladoffice-dialog-close::after \{\s*background: ButtonText;/,
+  )
 })
 
 it('the artboard modal actions sit at the end, 32px buttons, the primary in the kind colour', () => {
