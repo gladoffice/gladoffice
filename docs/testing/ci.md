@@ -293,8 +293,8 @@ record new visual-diff baselines after an intended change:
 - `render-harness`: `flow-export`, `video-glyphs`, `video-look` and `video-strokes` with the
   artboard render harness on 4400, on three browsers.
 - `visual-diff`: `e2e/web/visual-diff.spec.ts` against the baselines of the last run
-  whose visual diff passed, on any branch of this repository, never a fork's
-  (`tools/ci/last-artifact.sh`; the step's log names the run, branch and commit): the artifact
+  whose visual diff passed, of this commit or one before it, on any branch, never a fork's, among
+  the newest 20 (`tools/ci/last-artifact.sh`; the log names the run taken and those skipped): the artifact
   `visual-baselines`, kept for 90 days and renewed by every pass. Only a run started with
   `record-visual-baselines` records them; without any, or without one state's, the job fails.
   They are uploaded only when the job passes, so a changed look keeps failing until someone
@@ -327,7 +327,9 @@ record new visual-diff baselines after an intended change:
   the artifact `suite-styles-renders`, 90 days and also when a later step fails, as 20,376
   renders from nothing take about 95 minutes; it starts from the newest one of any branch,
   else from the deploy's cache `styles-renders-`, and the deploy never takes the suite's. Until
-  2026-12-23 they were a cache too: GitHub evicted it, and the deploy's, within hours), then its built-site tests
+  2026-12-23 they were a cache too: GitHub evicted it, and the deploy's, within hours. A render's key
+  holds `RENDER_VERSION`, `apps/styles-site/scripts/preview-jobs.mjs`, raised by hand after a change of
+  the renderer), then its built-site tests
   (`apps/styles-site/tests/build.test.ts` with `GLADOFFICE_STYLES_SITE_BUILT=1`, which
   fails when no full build is there; a plain run without a build skips them), the Help site
   (`build-help.mjs --local-assets`, `GLADOFFICE_HELP_ALLOW_MISSING=1`) and the developer docs
@@ -703,7 +705,8 @@ electron:addon`, never on install. The root package's own `postinstall` (zh-TW
   at once on 2026-12-23, whose 135 jobs held up a release). Such a pull request runs `checks`
   and, in one `test` job, what `test:affected` names for its change; a Cargo one also
   `cli-native`; none runs `web.yml`. The push of its merge runs the whole push tier, or by hand
-  before: `gh workflow run web.yml --ref <its branch>`. Acceptance: `a pull request of
+  before: `gh workflow run web.yml --ref <its branch>`. A change of `bun.lock` alone names very
+  little, so before its merge start `gh workflow run ci.yml --ref <its branch>` too. Acceptance: `a pull request of
 Dependabot's runs the checks its change needs, never the browser suite`
   (`tools/tests/e2e-ci-specs.test.mjs`).
 - **Actions** are pinned by full commit SHA with a `# vX` comment

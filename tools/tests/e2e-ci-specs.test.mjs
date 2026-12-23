@@ -258,12 +258,7 @@ test('the full suite runs set full in its shards and every server spec in the ha
   assert.match(visual, /GLADOFFICE_VISUAL_BASELINES:/)
   // missing baselines fail the job: only a run asked to record writes any, and they are kept
   // as an artifact, since a cache can be evicted between two suites
-  assert.match(visual, /last-artifact\.sh visual-baselines\)"\n/)
-  // from any branch, as a new one has none of its own, never from a fork; the log says which
-  const last = readFileSync(new URL('tools/ci/last-artifact.sh', repo), 'utf8')
-  assert.match(last, /\.head_repository_id == \.workflow_run\.repository_id/)
-  assert.doesNotMatch(last, /select\([^|]*head_branch/)
-  assert.match(last, /run \$run, branch \$branch, commit \$commit" >&2/)
+  assert.match(visual, /last-artifact\.sh visual-baselines "\$GITHUB_SHA"\)"\n/)
   assert.doesNotMatch(visual, /actions\/cache|-d visual-baselines/)
   assert.match(visual, /if \[ -z "\$run" \]; then\s+echo "::error::[^\n]+\s+exit 1/)
   assert.match(visual, /update=none\s+if \[ "\$RECORD" = "true" \]; then update=all; fi/)
@@ -271,6 +266,46 @@ test('the full suite runs set full in its shards and every server spec in the ha
   // a called workflow's job gets no more than its caller grants, even where it is skipped
   for (const name of ['full.yml', 'release-lite.yml', 'release-sites.yml'])
     assert.match(workflow(name), /actions: write/, name)
+})
+
+test('the visual baselines come from the newest run whose commit is in the history of the tested one', (t) => {
+  if (process.platform === 'win32') return t.skip('the job runs on Linux')
+  const script = fileURLToPath(new URL('tools/ci/last-artifact.sh', repo))
+  assert.match(readFileSync(script, 'utf8'), /head_repository_id == \.workflow_run\.repository_id/)
+  const dir = mkdtempSync(join(tmpdir(), 'last-artifact-'))
+  try {
+    // the runs, newest first, then what the compare API answers for each commit
+    const stub = `#!/bin/sh
+case "$2" in
+  *artifacts*) printf '4 dropped d4\\n3 rewritten c3\\n2 old b2\\n1 older a1\\n' ;;
+  *d4...*) echo diverged ;;
+  *c3...*) echo 'gh: Not Found (HTTP 404)' >&2; exit 1 ;;
+  *b2...head) echo ahead ;;
+  *b2...b2) echo identical ;;
+  *b2...down) echo 'HTTP 502' >&2; exit 1 ;;
+  *) echo behind ;;
+esac
+`
+    writeFileSync(join(dir, 'gh'), stub, { mode: 0o755 })
+    const env = { ...process.env, PATH: `${dir}:${process.env.PATH}`, GITHUB_REPOSITORY: 'o/r' }
+    const last = (...args) => spawnSync('bash', [script, 'x', ...args], { env, encoding: 'utf8' })
+    for (const commit of ['head', 'b2']) {
+      const { stdout, stderr } = last(commit)
+      assert.equal(stdout, '2\n')
+      assert.match(
+        stderr,
+        /Skipped x of run 4, branch dropped.*\nSkipped x of run 3.*\nx of run 2, /,
+      )
+    }
+    const none = last('other')
+    assert.deepEqual([none.status, none.stdout], [0, ''])
+    assert.equal(none.stderr.match(/^Skipped/gm)?.length, 4)
+    assert.equal(last('down').status, 1, 'an API error is no answer')
+    // the style renders: the newest, whatever its commit
+    assert.equal(last().stdout, '4\n')
+  } finally {
+    rmSync(dir, { recursive: true })
+  }
 })
 
 test('the full set leaves out the load-sensitive specs, and a serial job runs each alone after the shards', () => {
