@@ -452,7 +452,7 @@ the policy too`, `an old MOBI book page goes through it too`), and so does each 
   the page's address from outside and follows the original link (in the book, or an
   `http(s)`/`mailto` link in a new tab, as in other browsers), then clears the fragment.
   Focus that lands in such a page goes back to the viewer, so the arrow and Page keys turn
-  pages; the selection stays (acceptance `a page where no listener runs gets its links
+  pages, and Tab passes the page by, on to Next page; the selection stays (acceptance `a page where no listener runs gets its links
 relayed from outside`, `the relay hands back the clicked link once`; E2E `an in-book
 link and the arrow keys work from inside the page`).
 - **Appearance**: font size, line spacing, Light, Sepia or Night pages (the page

@@ -271,7 +271,14 @@
       // page's links and focus (frame-relay.ts)
       pages.set(index, doc)
       if (listenersRun(doc)) relays.delete(index)
-      else relays.set(index, relayLinks(doc))
+      else {
+        relays.set(index, relayLinks(doc))
+        // refocus sends the focus back to the start: Tab passes the page by, or it never gets on
+        ;(doc.defaultView?.frameElement as HTMLElement | null | undefined)?.setAttribute(
+          'tabindex',
+          '-1',
+        )
+      }
     })
     const pages = new Map<number, Document>()
     const relays = new Map<number, LinkRelay>()
