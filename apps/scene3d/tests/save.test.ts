@@ -8,8 +8,7 @@ import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
 import { saveModel, triangles } from '@gladoffice/scene3d-core/io'
-import { inlineAsGlb } from '../../../packages/scene3d-core/src/io/gltf'
-import { gltfWith } from '../../../packages/scene3d-core/tests/io-node-helpers'
+import { glbWith } from '../../../packages/scene3d-core/tests/io-node-helpers'
 import { FakeView } from './fake-doc'
 
 /** the document the last mount made */
@@ -112,7 +111,7 @@ describe('saving', () => {
 
   it('a file with parts a save leaves out asks the shell for Save As and names them', async () => {
     const open3d = async (extension: object, linked?: boolean) => {
-      const bytes = gltfWith((g) => {
+      const bytes = glbWith((g) => {
         g.nodes = [{ mesh: 0, name: 'tile', extensions: { ACME_part: extension } }, {}]
         g.scenes = [{ nodes: [0] }, { nodes: [1] }]
         g.accessors.push(
@@ -130,7 +129,7 @@ describe('saving', () => {
       const file = {
         id: 'tile',
         name: 'tile.glb',
-        bytes: inlineAsGlb(bytes)!,
+        bytes,
         mimeType: 'model/gltf-binary',
         lastModified: 1,
       }

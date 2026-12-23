@@ -6,13 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { dracoFiles } from '@gladoffice/scene3d-core/io/decoders'
-import {
-  gltfWith,
-  glbPictures,
-  png2x2,
-  texturedGlb,
-} from '../../scene3d-core/tests/io-node-helpers'
-import { inlineAsGlb } from '../../scene3d-core/src/io/gltf'
+import { glbPictures, glbWith, png2x2, texturedGlb } from '../../scene3d-core/tests/io-node-helpers'
 import { ensureDom } from '../src/dom'
 import { sceneLibrary } from '../src/formats/scene'
 import { dracoDecoderFiles } from '../src/resources'
@@ -72,8 +66,8 @@ describe('model3d with textures', () => {
 
 describe('model3d and what a file holds beside its scene', () => {
   const ops = JSON.stringify([{ op: 'scene', background: '#203040' }])
-  const write = (dir: string, change: Parameters<typeof gltfWith>[0]) => {
-    const glb = inlineAsGlb(gltfWith(change))!
+  const write = (dir: string, change: Parameters<typeof glbWith>[0]) => {
+    const glb = glbWith(change)
     writeFileSync(join(dir, 'tile.glb'), glb)
     writeFileSync(join(dir, 'ops.json'), ops)
     return glb

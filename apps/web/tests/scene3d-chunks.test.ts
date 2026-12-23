@@ -8,6 +8,8 @@ describe('the three.js chunk (scene3d.md, Budgets)', () => {
     expect(scene3dChunk('/r/node_modules/three/examples/jsm/loaders/GLTFLoader.js')).toBe('three')
     expect(scene3dChunk('/r/packages/scene3d-core/src/view/scene-view.ts')).toBe('three')
     expect(scene3dChunk('/r/packages/scene3d-core/src/io/save.ts')).toBe('three')
+    // load.ts and the document import it and it imports three.js: alone it closed a cycle
+    expect(scene3dChunk('/r/packages/scene3d-core/src/io/rest.ts')).toBe('three')
     expect(scene3dChunk('/r/packages/scene3d-core/src/io/decoders.ts')).toBeUndefined()
     expect(
       scene3dChunk('/r/node_modules/three/examples/jsm/loaders/DRACOLoader.js'),

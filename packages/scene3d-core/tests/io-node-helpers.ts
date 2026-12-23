@@ -122,6 +122,10 @@ export function texturedGlb(
   if (!outside) json.bufferViews[2]!.byteLength = picture.length
   const bin = pad4(new Uint8Array([...triangle(), ...(outside ? [] : picture)]))
   json.buffers[0] = { byteLength: bin.length }
+  return glbOf(json, bin)
+}
+
+function glbOf(json: object, bin: Uint8Array): Uint8Array {
   const text = pad4(new TextEncoder().encode(JSON.stringify(json)), 0x20)
   const out = new Uint8Array(28 + text.length + bin.length)
   const view = new DataView(out.buffer)
@@ -153,6 +157,14 @@ export function gltfWith(change: (json: Record<string, any>) => unknown): Uint8A
   const json = JSON.parse(new TextDecoder().decode(texturedGltf()))
   change(json)
   return new TextEncoder().encode(JSON.stringify(json))
+}
+
+/** `texturedGlb` with its JSON changed by `change` */
+export function glbWith(change: (json: Record<string, any>) => unknown): Uint8Array {
+  const glb = texturedGlb()
+  const { json } = glbPictures(glb)
+  change(json)
+  return glbOf(json, glb.slice(-json.buffers[0].byteLength))
 }
 
 interface GlbImage {
