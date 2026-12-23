@@ -338,7 +338,23 @@ export function createArtboardAgentSurface(
   const piece = options.piece
   const runs = new Map<string, RunSteps>()
   /** the document a review round may put back, by run (design_check snapshot and restore) */
-  const snapshots = new Map<string, ArtboardDocument>()
+  const snapshots = new Map<string, () => ArtboardDocument | null>()
+  /**
+   * The document as it is now, given back only while every history step since is the run's
+   * own: a restore must never take away what the person did meanwhile.
+   */
+  const snapshot = (runId: string) => {
+    const doc = store.documentNow
+    const tip = store.past.at(-1)
+    const branches = store.branches
+    const steps = runs.get(runId)?.steps ?? 0
+    return () => {
+      const at = store.past.length - 1 - ((runs.get(runId)?.steps ?? 0) - steps)
+      const own = at >= -1 && store.past[at] === tip && store.branches === branches
+      // words being typed are in no history step yet
+      return own && !store.gestureChanged() ? doc : null
+    }
+  }
   /** the document as the last template taken whole left it: its text is sample text */
   let sampleDoc: ArtboardDocument | undefined
 
@@ -836,7 +852,7 @@ export function createArtboardAgentSurface(
         case 'design_check': {
           // the dock's review inputs (docs/spec/agent-editors.md, Design critic)
           if (input.restore === true) {
-            const saved = snapshots.get(run.id)
+            const saved = snapshots.get(run.id)?.()
             if (!saved) return { output: json({ restored: false }), summary: 'Nothing to restore' }
             if (store.masterView)
               throw new AgentSurfaceError('forbidden', 'Close Slide Master view before restoring.')
@@ -844,7 +860,7 @@ export function createArtboardAgentSurface(
               return { output: json({ restored: false }), summary: 'Nothing to restore' }
             return edited({ restored: true }, 'Kept the version before the review round')
           }
-          if (input.snapshot === true) snapshots.set(run.id, store.documentNow)
+          if (input.snapshot === true) snapshots.set(run.id, snapshot(run.id))
           // the document before the run's first change is the user's too
           const first = runs.get(run.id)?.first ?? store.documentNow
           return designCheck(

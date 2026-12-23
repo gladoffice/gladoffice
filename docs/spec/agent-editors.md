@@ -2248,7 +2248,10 @@ with the GladOffice fonts' own advances`, `packages/cli/tests/font-layouter.test
   within a fifth of the page's short side of a text, at most 8, each 1280 px on its long side
   with its issues boxed and numbered (`views` in the result lists them); `snapshot: true` keeps the document as it
   is now for the run; `restore: true` puts that snapshot back as one step of the run (an
-  edit: refused in Slide Master view; `restored: false` when there is none). Acceptance
+  edit: refused in Slide Master view; `restored: false` when there is none, and when a history
+  step since the snapshot is not the run's own or the person is in the middle of an edit: a
+  restore never takes away what the person did; `a restore never takes back what the person did
+after the snapshot`). Acceptance
   (`packages/artboard/src/agent/render.test.ts`): `design_check with a brief lists the facts
 and draws a contact sheet first`, `design_check views draw pages with findings or lines near
 text`, `design_check restores the run's snapshot as one undoable

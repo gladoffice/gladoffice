@@ -11,7 +11,6 @@ import {
   critiqueDefects,
 } from '../src/agent-review'
 
-
 const png = (fill: string) => ({ base64: fill.repeat(8), mime: 'image/png' })
 const clean = JSON.stringify({
   valid: true,
@@ -238,6 +237,23 @@ describe('design review in the dock', () => {
     expect(names(execute)).toEqual(['design_check', 'design_check', 'restore', 'design_check'])
     expect(second?.text).toMatch(/restored/i)
     expect(steps.some((step) => /restored/i.test(step.execution?.output ?? ''))).toBe(true)
+  })
+
+  it('a restore the editor refuses is said as it is', async () => {
+    const answers = checks(measured(m(1, 1, 0)), measured(m(1, 2, 1)), measured(m(1, 1, 0)))
+    const { review, steps } = setup(
+      {
+        design_check: (call) =>
+          call.input.restore ? { output: '{"restored":false}', summary: '' } : answers(call),
+      },
+      false,
+    )
+    await review(1)
+    const second = await review(2)
+    for (const text of [second?.text, steps.at(-1)?.execution?.output])
+      expect(text).toContain(
+        "Round 1's fixes made it worse (badness 2 before, 5 after), but they stay",
+      )
   })
 
   it('a round whose fixes lower the badness is kept', async () => {

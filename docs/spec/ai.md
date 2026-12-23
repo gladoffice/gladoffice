@@ -1405,7 +1405,9 @@ unchanged`.
     sibling), and only when the round named a defect, the dock shows it the contact sheets before
     and after, as A and B in random order, with the named defects, and keeps the one it prefers;
     without that model, a named defect or its answer the earlier version stays. A restore is said in the Review step's
-    output and, when another round follows, in its message.
+    output and, when another round follows, in its message. When the person edited the document
+    since the snapshot, nothing is restored and the fixes stay, and the same places say so and
+    why (`a restore the editor refuses is said as it is`).
   - **Collisions are defects** (2026-11-10; models named `design_check`'s overlaps in their
     Review line and left them: an FAQ's text overlap, résumé sections twice on the 1080×1080
     canvas). A round whose check lists an `overlap` or `crossing` says each is a defect to fix

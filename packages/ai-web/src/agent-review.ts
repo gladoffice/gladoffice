@@ -255,9 +255,9 @@ export function createDocumentReview(options: DocumentReviewOptions) {
         return `Round ${before.round}'s fixes were kept (${why}).`
       }
       const restored = parsed((await run('design_check', { restore: true }))?.output)?.restored
-      return restored
-        ? `Round ${before.round}'s fixes ${tie ? 'were no better' : 'made it worse'} (${why}), so the app restored the version before them.`
-        : ''
+      const result = `Round ${before.round}'s fixes ${tie ? 'were no better' : 'made it worse'} (${why}),`
+      if (restored) return `${result} so the app restored the version before them.`
+      return `${result} but they stay: ${restored === false ? 'the user edited the document meanwhile, and the version before them does not hold those edits' : 'the version before them could not be restored'}.`
     }
     options.onStep?.(step)
     const settled = pending ? await settle() : ''
