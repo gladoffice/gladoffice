@@ -44,6 +44,13 @@ describe('lossesOf', () => {
     expect(await lossesOf(jpegFile({ icc: icc('p3').subarray(0, 100) }))).toEqual([])
   })
 
+  it('a motion photo and an HDR gain map are named', async () => {
+    const xmp = (body: string) => lossesOf(jpegFile({ xmp: `<rdf:Description ${body}/>` }))
+    expect(await xmp('GCamera:MotionPhoto="1"')).toEqual(['motion'])
+    expect(await xmp('GCamera:MotionPhoto="0"')).toEqual([])
+    expect(await xmp('hdrgm:Version="1.0"')).toEqual(['hdr'])
+  })
+
   it("a TIFF's reduced copy is no page", async () => {
     expect(await lossesOf(tiffBlock([page(4), page(2, 8, [[254, 4, 1]])]))).toEqual([])
   })
@@ -98,6 +105,14 @@ describe('a PSD', () => {
         },
       ),
     ).toEqual(['guides'])
+    expect(psd({}, { imageResources: { alphaChannelNames: ['Alpha 1'] } })).toEqual(['channels'])
+    // the merged picture's own transparency, as Photoshop lists it
+    expect(psd({}, { imageResources: { alphaChannelNames: ['Transparency'] } })).toEqual([])
+    const path = { name: 'Path 1', paths: [] }
+    expect(psd({}, { imageResources: { savedPaths: [path] } })).toEqual(['paths'])
+    const comp = { id: 1, name: 'Comp 1', capturedInfo: 0 }
+    expect(psd({}, { imageResources: { layerComps: { list: [comp] } } })).toEqual(['comps'])
+    expect(psd({}, { imageResources: { layerComps: { list: [] } } })).toEqual([])
     const ours = encodePsd(
       [
         {

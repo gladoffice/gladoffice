@@ -4,7 +4,7 @@
 import { lateTexts, type LateKey } from '../late/strings.svelte'
 import type { Loss } from './losses'
 
-const WORDS: Record<Exclude<Loss, 'colors'>, LateKey> = {
+const WORDS: Record<Exclude<Loss, 'colors' | 'hdr'>, LateKey> = {
   pages: 'lossPages',
   frames: 'lossFrames',
   layers: 'lossLayers',
@@ -17,6 +17,10 @@ const WORDS: Record<Exclude<Loss, 'colors'>, LateKey> = {
   masks: 'lossMasks',
   adjustments: 'lossAdjustments',
   guides: 'lossGuides',
+  channels: 'lossChannels',
+  paths: 'lossPaths',
+  comps: 'lossComps',
+  motion: 'lossMotion',
 }
 
 /** `asks`: the first Save asks where to save (not in a linked tab) */
@@ -26,11 +30,14 @@ export async function lossText(
   asks: boolean,
 ): Promise<string> {
   const t = await lateTexts(lang)
-  const items = loses.flatMap((loss) => (loss === 'colors' ? [] : [t(WORDS[loss])]))
+  const items = loses.flatMap((loss) =>
+    loss === 'colors' || loss === 'hdr' ? [] : [t(WORDS[loss])],
+  )
   const list = new Intl.ListFormat(lang, { type: 'conjunction' }).format(items)
   return [
     ...(items.length ? [t('lossNotKept').replace('{items}', () => list)] : []),
     ...(items.length && asks ? [t('lossAsks')] : []),
+    ...(loses.includes('hdr') ? [t('lossHdr')] : []),
     ...(loses.includes('colors') ? [t('lossColors')] : []),
   ].join(' ')
 }

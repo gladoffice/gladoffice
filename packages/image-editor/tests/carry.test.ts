@@ -1,28 +1,35 @@
 // SPDX-License-Identifier: Apache-2.0
 // The opened file's EXIF, XMP and profile in the saved one (docs/spec/image-editor.md, What a
 // file holds beside the picture).
-import { readPsd } from 'ag-psd'
+import { readPsd, writePsdUint8Array } from 'ag-psd'
+import UTIF from 'utif2'
 import { describe, expect, it } from 'vitest'
-import { concat, encodePng } from '@gladoffice/platform/png'
+import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
 import { jpegMetadata, jpegOrientation } from '@gladoffice/ooxml-repair/jpeg'
 import { webpMetadata } from '@gladoffice/ooxml-repair/webp'
 import { carried } from '../src/formats/carry'
 import { pngParts } from '../src/formats/png-info'
-import { encodePsd } from '../src/formats/psd'
+import { decodePsd, encodePsd } from '../src/formats/psd'
 import { decodeTiff, encodeTiff } from '../src/formats/tiff'
 import { webpLossless } from '../src/formats/webp-lossless'
 import {
+  adobeRgbExif,
   ascii,
   exifBlock,
   icc,
   jpegFile,
   page,
+  resource,
   THUMBNAIL,
   tiffBlock,
   XMP_PACKET,
 } from './file-parts'
 import { solid } from './harness'
 
+const IPTC = concat([[0x1c, 2, 0x78, 0, 4], ascii('Pier')])
+const RDF =
+  '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
+  '<rdf:Description rdf:about="" dc:title="Harbour"/></rdf:RDF></x:xmpmeta>'
 const holds = (b: Uint8Array, part: string | Uint8Array) =>
   Buffer.from(b).includes(Buffer.from(part as string))
 const picture = solid(5, 3, [10, 200, 30, 128])
@@ -99,6 +106,107 @@ describe('carried', () => {
       expect(new Uint8Array(read.imageResources!.iccProfile!)).toEqual(icc('p3'))
       expect(read.children).toHaveLength(1)
     }
+  })
+
+  it("a PSD keeps its resolution, XMP, EXIF and IPTC beside the editor's own XMP", () => {
+    const layers = [{ name: 'a', visible: true, opacity: 1, pixels: picture }]
+    const source = writePsdUint8Array({
+      width: 5,
+      height: 3,
+      imageData: picture,
+      imageResources: {
+        resolutionInfo: {
+          horizontalResolution: 300,
+          horizontalResolutionUnit: 'PPI',
+          widthUnit: 'Inches',
+          verticalResolution: 300,
+          verticalResolutionUnit: 'PPI',
+          heightUnit: 'Inches',
+        },
+        xmpMetadata: RDF,
+        exifData: exifBlock(),
+        iptcData: IPTC,
+      },
+    })
+    const once = carried(encodePsd(layers, 5, 3, picture, 'xuan'), source)
+    // the paper changed: the first one's name must not stay beside it
+    const twice = carried(encodePsd(layers, 5, 3, picture, 'pastel'), once)
+    const plain = carried(encodePsd(layers, 5, 3, picture), once)
+    for (const [file, paper] of [
+      [once, 'xuan'],
+      [twice, 'pastel'],
+      [plain, undefined],
+    ] as const) {
+      const r = readPsd(file, { useImageData: true }).imageResources!
+      expect(r.resolutionInfo!.horizontalResolution).toBe(300)
+      expect(r.xmpMetadata).toContain('Harbour')
+      expect(holds(r.exifData!, 'Kamera')).toBe(true)
+      expect(new Uint8Array(r.iptcData!)).toEqual(IPTC)
+      expect(decodePsd(file).paper).toBe(paper)
+      expect(r.xmpMetadata!.match(/gladoffice:paper>/g) ?? []).toHaveLength(paper ? 2 : 0)
+    }
+  })
+
+  it("a JPEG keeps its IPTC, without Photoshop's other data", () => {
+    const from = jpegFile({
+      photoshop: concat([resource(1036, THUMBNAIL), resource(1028, IPTC)]),
+    })
+    const saved = carried(jpegFile(), from)
+    expect(holds(saved, IPTC)).toBe(true)
+    expect(holds(saved, THUMBNAIL)).toBe(false)
+    expect(carried(jpegFile(), saved)).toEqual(saved)
+  })
+
+  it("a TIFF keeps its resolution in the saved file's byte order", () => {
+    const rational = (n: number) => Uint8Array.of(n & 255, n >> 8, 0, 0, 1, 0, 0, 0)
+    const source = tiffBlock([
+      page(4, 8, [
+        [282, 5, rational(300)],
+        [283, 5, rational(600)],
+        [296, 3, 2],
+      ]),
+    ])
+    // the count of a RATIONAL is of pairs, not of bytes
+    const view = new DataView(source.buffer)
+    view.setUint32(8 + 2 + 3 * 12 + 4, 1, true)
+    view.setUint32(8 + 2 + 4 * 12 + 4, 1, true)
+    const saved = carried(encodeTiff(picture), source)
+    const [read] = UTIF.decode(saved.slice().buffer)
+    expect([read!.t282, read!.t283, read!.t296]).toEqual([[[300, 1]], [[600, 1]], [2]])
+    expect(decodeTiff(saved)).toEqual(picture)
+  })
+
+  it('XMP and EXIF say nothing of parts and colours the saved file has not', () => {
+    const xmp =
+      '<x:xmpmeta><rdf:RDF><rdf:Description dc:title="Harbour" GCamera:MotionPhoto="1" ' +
+      'GCamera:MotionPhotoVersion="1" hdrgm:Version="1.0"><Container:Directory><rdf:Seq>' +
+      '<Item:Semantic>GainMap</Item:Semantic></rdf:Seq></Container:Directory>' +
+      '</rdf:Description></rdf:RDF></x:xmpmeta>'
+    const saved = carried(jpegFile(), jpegFile({ xmp }))
+    expect(holds(saved, 'Harbour')).toBe(true)
+    for (const gone of ['MotionPhoto', 'hdrgm', 'Container', 'GainMap'])
+      expect(holds(saved, gone), gone).toBe(false)
+    // the browser converted the pixels to sRGB by the profile
+    const adobe = carried(jpegFile(), jpegFile({ exif: adobeRgbExif(), icc: icc('p3') }))
+    expect(holds(adobe, 'R03')).toBe(false)
+    expect(holds(adobe, Uint8Array.of(0x01, 0xa0, 3, 0, 1, 0, 0, 0, 1, 0))).toBe(true)
+    // without a profile nothing was converted, and the tag stays true
+    expect(holds(carried(jpegFile(), jpegFile({ exif: adobeRgbExif() })), 'R03')).toBe(true)
+  })
+
+  it("the browser's own sRGB profile gives way to the carried one", () => {
+    const wide = tiffBlock([page(4, 8, [[34675, 7, icc('p3')]])])
+    const count = (b: Uint8Array) => Buffer.from(b).toString('latin1').split('rXYZ').length - 1
+    // Chromium's and Safari's canvases write one into a JPEG and a WebP
+    const jpeg = carried(jpegFile({ icc: icc('srgb') }), wide)
+    expect(count(jpeg)).toBe(1)
+    expect(holds(jpeg, Buffer.from(icc('p3')))).toBe(true)
+    const own = carried(webp, tiffBlock([page(4, 8, [[34675, 7, icc('srgb')]])]))
+    const both = carried(own, wide)
+    expect(count(both)).toBe(1)
+    expect(holds(both, Buffer.from(icc('p3')))).toBe(true)
+    const srgb = concat([png.subarray(0, 33), pngChunk('sRGB', [0]), png.subarray(33)])
+    expect(holds(carried(srgb, wide), 'sRGB')).toBe(false)
   })
 
   it('a source without them, or damaged, leaves the encoded bytes as they are', () => {

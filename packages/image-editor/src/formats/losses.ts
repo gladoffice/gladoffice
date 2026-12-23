@@ -5,9 +5,12 @@
 import { jpegSegments } from '@gladoffice/ooxml-repair/jpeg'
 import { webpChunks } from '@gladoffice/ooxml-repair/webp'
 import { boxes } from './heif-boxes'
-import { Tiff, tiffAt, type Entry } from './ifd'
+import { latin1 as text, Tiff, tiffAt, viewOf, type Entry } from './ifd'
 
-/** `colors`: outside sRGB, converted as the picture opens; the others are content left out */
+/**
+ * `colors`: outside sRGB, converted as the picture opens, and `hdr`, a phone photo's gain map:
+ * said as the file opens, and Save goes in place. The others are content left out.
+ */
 export type Loss =
   | 'pages'
   | 'frames'
@@ -21,11 +24,12 @@ export type Loss =
   | 'masks'
   | 'adjustments'
   | 'guides'
+  | 'channels'
+  | 'paths'
+  | 'comps'
+  | 'motion'
   | 'colors'
-
-const text = (b: Uint8Array, from: number, to: number) =>
-  String.fromCharCode(...b.subarray(from, to))
-const viewOf = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength)
+  | 'hdr'
 
 /** whether an ICC profile describes RGB samples */
 export const isRgbProfile = (icc: Uint8Array) => text(icc, 16, 20) === 'RGB '
@@ -57,10 +61,17 @@ export function profileLoss(icc: Uint8Array): Loss[] {
   return same ? [] : ['colors']
 }
 
+/** a JPEG's segments of `marker` whose body starts with `id` */
+export const jpegParts = (b: Uint8Array, marker: number, id: string) =>
+  (jpegSegments(b)?.list ?? []).filter(
+    (s) => s.marker === marker && text(b, s.start + 4, s.start + 4 + id.length) === id,
+  )
+export const ICC_ID = 'ICC_PROFILE\0'
+export const XMP_ID = 'http://ns.adobe.com/xap/1.0/\0'
+
 /** a JPEG's ICC profile, joined from its APP2 segments */
 function jpegProfile(b: Uint8Array): Uint8Array | null {
-  const parts = (jpegSegments(b)?.list ?? [])
-    .filter((s) => s.marker === 0xe2 && text(b, s.start + 4, s.start + 16) === 'ICC_PROFILE\0')
+  const parts = jpegParts(b, 0xe2, ICC_ID)
     .sort((x, y) => b[x.start + 16]! - b[y.start + 16]!)
     .flatMap((s) => [...b.subarray(s.start + 18, s.end)])
   return parts.length ? Uint8Array.from(parts) : null
@@ -73,7 +84,14 @@ function jpeg(b: Uint8Array): Loss[] {
     (s) => s.marker >= 0xc0 && s.marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(s.marker),
   )
   if (frame && b[frame.start + 9] === 4) return ['cmyk']
-  return profile ? profileLoss(profile) : []
+  const out = profile ? profileLoss(profile) : []
+  // a phone's other files after the picture, told by its XMP
+  const packet = jpegParts(b, 0xe1, XMP_ID)[0]
+  const xmp = packet ? new TextDecoder().decode(b.subarray(packet.start, packet.end)) : ''
+  if (/(?:MotionPhoto|MicroVideo)(?:=["']|>)1/.test(xmp)) out.push('motion')
+  if (/hdrgm:|\bGainMap\b/.test(xmp) || jpegParts(b, 0xe2, 'urn:iso:std:iso:ts:21496').length)
+    out.push('hdr')
+  return out
 }
 
 function webp(b: Uint8Array): Loss[] {

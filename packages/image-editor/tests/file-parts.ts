@@ -95,6 +95,28 @@ export function exifBlock(): Uint8Array {
   return tiffBlock(dirs(at), THUMBNAIL)
 }
 
+/** an EXIF block that says Adobe RGB: ColorSpace 0xFFFF, interoperability R03 */
+export const adobeRgbExif = (): Uint8Array =>
+  // the directories start at 8, 26 and 56
+  tiffBlock([
+    [[0x8769, 4, 26]],
+    [
+      [0xa001, 3, 0xffff],
+      [0xa005, 4, 56],
+    ],
+    [[1, 2, ascii('R03\0')]],
+  ])
+
+/** a Photoshop image resource */
+export const resource = (id: number, data: Uint8Array): Uint8Array =>
+  concat([
+    ascii('8BIM'),
+    [id >> 8, id & 255, 0, 0],
+    be32(data.length),
+    data,
+    data.length & 1 ? [0] : [],
+  ])
+
 export const XMP_PACKET =
   '<x:xmpmeta><rdf:Description tiff:Orientation="6" dc:title="Harbour"><xmp:Thumbnails>AAAA</xmp:Thumbnails></rdf:Description></x:xmpmeta>'
 
@@ -103,7 +125,7 @@ const segment = (marker: number, body: Uint8Array) =>
 
 /** a JPEG's segments round no picture data: JFIF, then the parts given; `components` 4 is CMYK */
 export function jpegFile(
-  parts: { exif?: Uint8Array; xmp?: string; icc?: Uint8Array } = {},
+  parts: { exif?: Uint8Array; xmp?: string; icc?: Uint8Array; photoshop?: Uint8Array } = {},
   components = 3,
 ): Uint8Array {
   return concat([
@@ -112,6 +134,9 @@ export function jpegFile(
     ...(parts.exif ? [segment(0xe1, concat([ascii('Exif\0\0'), parts.exif]))] : []),
     ...(parts.xmp ? [segment(0xe1, ascii(`http://ns.adobe.com/xap/1.0/\0${parts.xmp}`))] : []),
     ...(parts.icc ? [segment(0xe2, concat([ascii('ICC_PROFILE\0'), [1, 1], parts.icc]))] : []),
+    ...(parts.photoshop
+      ? [segment(0xed, concat([ascii('Photoshop 3.0\0'), parts.photoshop]))]
+      : []),
     segment(0xc0, Uint8Array.of(8, 0, 1, 0, 1, components, 1, 0x11, 0)),
     segment(0xda, Uint8Array.of(1, 1, 0, 0, 63, 0)),
     [0xff, 0xd9],

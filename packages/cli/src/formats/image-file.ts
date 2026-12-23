@@ -87,12 +87,12 @@ interface LoadedPicture {
   scaled?: true
   /** an animation, of which only the first frame was opened: what it is ("an animated PNG") */
   animation?: string
-  /** what the file holds that a save drops, in words ("other pages, guides") */
-  notKept?: string
+  /** what the file holds that a save drops or changes */
+  loses: readonly Loss[]
 }
 
 /** what a save drops, as the app's notice names it (image-editor late strings, `loss…`) */
-const LOSSES: Record<Exclude<Loss, 'colors'>, string> = {
+const LOSSES: Record<Exclude<Loss, 'colors' | 'hdr'>, string> = {
   pages: 'other pages',
   frames: 'animation',
   layers: 'Photoshop layers',
@@ -105,6 +105,40 @@ const LOSSES: Record<Exclude<Loss, 'colors'>, string> = {
   masks: 'clipping and vector masks',
   adjustments: 'some adjustment and fill layers',
   guides: 'guides',
+  channels: 'alpha channels',
+  paths: 'saved paths',
+  comps: 'layer comps',
+  motion: 'the video of the motion photo',
+}
+
+/**
+ * What a save drops, in words ("other pages, guides"), or '' for nothing: a file never written
+ * over unasked. An animation has its own refusal, and a gain map goes in place, as in the app
+ */
+export const notKept = (loses: readonly Loss[]): string =>
+  loses
+    .flatMap((loss) =>
+      loss === 'colors' || loss === 'hdr' || loss === 'frames' ? [] : [LOSSES[loss]],
+    )
+    .join(', ')
+
+/** warns of what the file written from the picture at `path` does not hold of it */
+export function warnLosses(ctx: CommandContext, path: string, loses: readonly Loss[]): void {
+  const dropped = [notKept(loses), loses.includes('hdr') ? 'the HDR gain map' : '']
+    .filter(Boolean)
+    .join(', ')
+  if (dropped)
+    ctx.warn({
+      code: 'content_not_kept',
+      message: `${basename(path)}: a file written from it does not keep this: ${dropped}`,
+      suggestion: 'write to another file (--out) and keep the original',
+    })
+  if (loses.includes('colors'))
+    ctx.warn({
+      code: 'colors_converted',
+      message: `${basename(path)}: its colors outside sRGB were converted to sRGB`,
+      suggestion: 'keep the original where the wider colors matter',
+    })
 }
 
 /** the picture at `path` as the editor's document: its layers (PSD) or one layer */
@@ -148,11 +182,18 @@ export async function loadPicture(
     try {
       if (format === 'png') {
         const png = PNG.sync.read(Buffer.from(bytes))
-        pixels = {
-          width: png.width,
-          height: png.height,
-          data: new Uint8ClampedArray(png.data.buffer, png.data.byteOffset, png.data.length),
-        }
+        const [{ orient }, { pngOrientation }] = await Promise.all([
+          import('@gladoffice/image-editor/formats/orient'),
+          import('@gladoffice/image-editor/formats/carry'),
+        ])
+        pixels = orient(
+          {
+            width: png.width,
+            height: png.height,
+            data: new Uint8ClampedArray(png.data.buffer, png.data.byteOffset, png.data.length),
+          },
+          pngOrientation(bytes),
+        )
       } else if (format === 'tiff')
         pixels = (await import('@gladoffice/image-editor/formats/tiff')).decodeTiff(bytes)
       else if (format === 'tga')
@@ -194,23 +235,6 @@ export async function loadPicture(
       message: `${basename(path)} is ${animation}: only one still picture of it was opened (its first frame, or an APNG's default image; the command line opens no animation)`,
       suggestion: 'open the animation in a GladOffice Image tab to edit its frames',
     })
-  // an animation has its own warning
-  const notKept = loses
-    .flatMap((loss) => (loss === 'colors' || loss === 'frames' ? [] : [LOSSES[loss]]))
-    .join(', ')
-  // `fit`: a picture opened to be edited or converted, not one drawn into another document
-  if (fit && notKept)
-    ctx.warn({
-      code: 'content_not_kept',
-      message: `${basename(path)}: a file written from it does not keep this: ${notKept}`,
-      suggestion: 'write to another file (--out) and keep the original',
-    })
-  if (fit && loses.includes('colors'))
-    ctx.warn({
-      code: 'colors_converted',
-      message: `${basename(path)}: its colors outside sRGB were converted to sRGB`,
-      suggestion: 'keep the original where the wider colors matter',
-    })
   // larger than the editor's largest side: scaled down as the app opens it (src/doc.ts)
   const { width, height } = pixels
   if (fit && layers) {
@@ -249,7 +273,7 @@ export async function loadPicture(
     bytes,
     ...(pixels.width !== width ? { scaled: true as const } : {}),
     ...(animation ? { animation } : {}),
-    ...(notKept ? { notKept } : {}),
+    loses,
   }
 }
 

@@ -266,6 +266,12 @@ export default {
   lossMasks: 'le maschere di ritaglio e vettoriali',
   lossAdjustments: 'alcuni livelli di regolazione e di riempimento',
   lossGuides: 'le guide',
+  lossChannels: 'i canali alfa',
+  lossPaths: 'i tracciati salvati',
+  lossComps: 'le composizioni di livelli',
+  lossMotion: 'il video della foto in movimento',
+  lossHdr:
+    'Il salvataggio omette la mappa di guadagno HDR, quindi la foto appare meno luminosa su uno schermo HDR.',
   lossColors:
     'I colori fuori da sRGB sono stati convertiti in sRGB; il salvataggio scrive i colori convertiti.',
 } satisfies Record<keyof typeof en, string>

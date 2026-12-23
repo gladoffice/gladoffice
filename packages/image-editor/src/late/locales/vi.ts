@@ -265,5 +265,10 @@ export default {
   lossMasks: 'mặt nạ xén và mặt nạ vector',
   lossAdjustments: 'một số lớp điều chỉnh và lớp tô',
   lossGuides: 'đường dẫn hướng',
+  lossChannels: 'kênh alpha',
+  lossPaths: 'đường path đã lưu',
+  lossComps: 'tổ hợp lớp',
+  lossMotion: 'video của ảnh động',
+  lossHdr: 'Khi lưu, bản đồ độ lợi HDR bị bỏ đi, nên ảnh trông kém sáng hơn trên màn hình HDR.',
   lossColors: 'Các màu ngoài sRGB đã được chuyển sang sRGB; khi lưu sẽ ghi các màu đã chuyển đổi.',
 } satisfies Record<keyof typeof en, string>

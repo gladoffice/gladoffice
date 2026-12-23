@@ -5114,37 +5114,54 @@ fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
 - **What a file holds beside the picture** (2026-12-23): nothing the opened file holds is lost
   without a word.
   - **Carried** (`src/formats/carry.ts`, loaded by a save of an opened file): the opened
-    file's EXIF and XMP go into a saved JPEG, WebP or PNG, and the text tags, XMP and IPTC of
-    a TIFF into a saved TIFF. The picture is saved upright, so the EXIF and XMP orientation is
-    set to 1; the thumbnails in them are removed, since they show the picture before the edit
-    (a cropped-out face would stay in the file).
+    file's EXIF goes into a saved JPEG, WebP, PNG or PSD, its XMP into those and a TIFF, its
+    IPTC into a JPEG, TIFF or PSD (a PSD's own XMP, our texts and paper, joins the carried
+    one), and the text tags and resolution of a TIFF and the resolution of a PSD into their own
+    format. Every Save of a tab carries from the file the tab opened, not from what its last
+    Save wrote. The picture is saved upright, so the EXIF and XMP orientation is
+    set to 1 (the command line turns a PNG as its EXIF says); the thumbnails in them are
+    removed, since they show the picture before the edit
+    (a cropped-out face would stay in the file), and so is what the XMP says of a motion
+    photo's video and a gain map, which are not in the saved file. Where the browser converted
+    the pixels by a profile, the EXIF says sRGB.
   - **Colour profile:** where our reader hands on the samples as stored (TIFF, PSD, and the
     command line's PNG), an RGB profile goes into the saved JPEG, WebP, PNG, TIFF or PSD. Where
     the browser decodes, the pixels are already sRGB: the file's own profile on them would
-    show wrong colours, so it is never written. A file whose profile reaches outside sRGB (Display P3,
+    show wrong colours, so it is never written. A carried profile takes the place of the sRGB
+    one that Chromium's and Safari's canvases write into a JPEG and a WebP. A file whose profile reaches outside sRGB (Display P3,
     Adobe RGB) says so as it opens. Its Save goes in place: most phone photos and Mac
-    screenshots are such files, and a save dialog on each would teach people to ignore it.
+    screenshots are such files, and a save dialog on each would teach people to ignore it. The
+    same for a photo with an HDR gain map, as most new Android phones take them.
   - **Not kept** (`lossesOf`, `src/formats/losses.ts`; a PSD's from `decodePsd`): the other
     pages of a TIFF (its reduced copies and masks do not count), its Photoshop layers, an
     animated AVIF's frames (it opens as a still), more than 8 bits a channel, CMYK colours,
-    the EXIF and XMP of an AVIF, the EXIF of a TIFF, and a PSD's smart objects, layer effects
-    we do not draw, blend modes we do not have, clipping and vector masks, adjustment and fill
-    layers we do not have, and guides. The Image tab names them in its notice as the file
+    the EXIF and XMP of an AVIF, the EXIF of a TIFF, a motion photo's video, and a PSD's smart
+    objects, layer effects we do not draw, blend modes we do not have, clipping and vector
+    masks, adjustment and fill layers we do not have, guides, alpha channels, saved paths and
+    layer comps. The Image tab names them in its notice as the file
     opens, and its first Save asks where to save (`onSaveAsFirst`, as for a picture scaled
     down), so the original stays as it is until the user chooses to replace it. A linked tab
     says it and saves back into its host. The command line warns (`content_not_kept`, and
     `colors_converted` for the profile), and `image apply` without `--out` refuses such a file,
-    except a batch that only sets a PNG's Info.
+    except a batch that only sets a PNG's Info. It does not warn of that batch, nor of a
+    picture inserted into another.
   - Acceptance (`tests/losses.test.ts`): `a multi-page TIFF, an animated AVIF, 16 bits and
-AVIF metadata are named`, `a TIFF's reduced copy is no page`, `a PSD names what it loses, and
+AVIF metadata are named`, `a motion photo and an HDR gain map are named`, `a TIFF's reduced copy is no page`, `a PSD names what it loses, and
 our own PSD nothing`, `a wide-gamut profile is named, sRGB is not`; (`tests/carry.test.ts`):
     `EXIF and XMP go into JPEG, WebP and PNG upright and without thumbnails`, `a TIFF keeps
 its text tags, XMP and RGB profile`, `a PSD keeps its RGB profile`, `a profile the browser
-already applied is not written`; (`tests/open-notices.test.ts`): `a file with content a save
+already applied is not written`, `a PSD keeps its resolution, XMP, EXIF and IPTC beside the
+editor's own XMP`, `a JPEG keeps its IPTC, without Photoshop's other data`, `a TIFF keeps its
+resolution in the saved file's byte order`, `XMP and EXIF say nothing of parts and colours the
+saved file has not`, `the browser's own sRGB profile gives way to the carried one`;
+    (`tests/open-notices.test.ts`): `every Save of the tab carries what the opened file held,
+not what the last Save wrote`, `a photo with an HDR gain map says so and saves in place, a
+motion photo asks`, `a file with content a save
 drops says so and asks where its first Save goes`, `a linked tab says what a save drops and
 saves back into its host`, `a wide-gamut photo says its colours are converted and saves in
 place`; (`packages/cli/tests/image-losses.test.ts`): `image apply never writes a multi-page
-TIFF or a 16-bit PNG over itself`, `image apply keeps a PNG's colour profile, gamma and EXIF`.
+TIFF or a 16-bit PNG over itself`, `image apply warns of content only where the written file
+lacks it`, `image apply turns a PNG as its EXIF says`, `image apply keeps a PNG's colour profile, gamma and EXIF`.
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
   really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
   WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for

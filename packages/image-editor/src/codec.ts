@@ -183,7 +183,7 @@ async function layered(
   // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
   if (sized.some((l) => l.psd)) {
     const ours = (await import('./layers/psd')).fromPsd(sized)
-    if (ours.length < sized.length) loses.push('adjustments')
+    if (ours.length < sized.length && !loses.includes('adjustments')) loses.push('adjustments')
     sized = ours
   }
   return {

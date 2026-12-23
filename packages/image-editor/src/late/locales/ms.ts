@@ -268,6 +268,12 @@ export default {
   lossMasks: 'topeng keratan dan topeng vektor',
   lossAdjustments: 'sesetengah lapisan pelarasan dan isian',
   lossGuides: 'garis panduan',
+  lossChannels: 'saluran alfa',
+  lossPaths: 'laluan tersimpan',
+  lossComps: 'komposisi lapisan',
+  lossMotion: 'video foto bergerak',
+  lossHdr:
+    'Penyimpanan tidak menyertakan peta gandaan HDR, jadi foto kelihatan kurang terang pada skrin HDR.',
   lossColors:
     'Warna di luar sRGB telah ditukar kepada sRGB; penyimpanan menulis warna yang telah ditukar.',
 } satisfies Record<keyof typeof en, string>

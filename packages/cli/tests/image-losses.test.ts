@@ -82,6 +82,48 @@ it('image apply never writes a multi-page TIFF or a 16-bit PNG over itself', asy
   }
 })
 
+it('image apply warns of content only where the written file lacks it', async () => {
+  const dir = tempDir()
+  const deep = new Uint8Array(
+    PNG.sync.write(new PNG({ width: 4, height: 4 }), { bitDepth: 16 } as never),
+  )
+  writeFileSync(join(dir, 'deep.png'), deep)
+  writeFileSync(join(dir, 'plain.png'), png())
+  const ops = join(dir, 'ops.json')
+  for (const [name, op] of [
+    ['plain.png', { op: 'insertPicture', name: 'deep.png' }],
+    ['deep.png', { op: 'setDocumentInfo', title: 'Pier' }],
+  ] as const) {
+    writeFileSync(ops, JSON.stringify([op]))
+    const r = await cli(['image', 'apply', join(dir, name), '--ops', ops], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    expect(JSON.parse(r.stdout).warnings ?? [], name).toEqual([])
+  }
+})
+
+it('image apply turns a PNG as its EXIF says', async () => {
+  const dir = tempDir()
+  const p = new PNG({ width: 4, height: 2 })
+  // red at the stored top left: orientation 6 shows it at the top right of 2 × 4
+  p.data.fill(255)
+  p.data.set([255, 0, 0, 255], 0)
+  const bytes = new Uint8Array(PNG.sync.write(p))
+  const exif = concat([
+    ascii('II*\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0'),
+    new Uint8Array(4),
+  ])
+  const path = join(dir, 'turned.png')
+  writeFileSync(path, concat([bytes.subarray(0, 33), pngChunk('eXIf', exif), bytes.subarray(33)]))
+  const ops = join(dir, 'ops.json')
+  writeFileSync(ops, '[]')
+  const out = join(dir, 'new.png')
+  const r = await cli(['image', 'apply', path, '--ops', ops, '--out', out], dir)
+  expect(r.code, r.stdout + r.stderr).toBe(0)
+  const saved = PNG.sync.read(readFileSync(out))
+  expect([saved.width, saved.height]).toEqual([2, 4])
+  expect([...saved.data.subarray(4, 8)]).toEqual([255, 0, 0, 255])
+})
+
 it("image apply keeps a PNG's colour profile, gamma and EXIF", async () => {
   const dir = tempDir()
   const exif = concat([

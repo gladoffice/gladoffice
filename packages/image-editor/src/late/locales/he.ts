@@ -263,5 +263,10 @@ export default {
   lossMasks: 'מסכות חיתוך ומסכות וקטוריות',
   lossAdjustments: 'חלק משכבות ההתאמה והמילוי',
   lossGuides: 'קווים מנחים',
+  lossChannels: 'ערוצי אלפא',
+  lossPaths: 'נתיבים שמורים',
+  lossComps: 'קומפוזיציות שכבות',
+  lossMotion: 'הווידאו של התמונה בתנועה',
+  lossHdr: 'השמירה משמיטה את מפת ההגבר של HDR, ולכן התמונה נראית פחות בהירה במסך HDR.',
   lossColors: 'צבעים שמחוץ ל-sRGB הומרו ל-sRGB; השמירה כותבת את הצבעים המומרים.',
 } satisfies Record<keyof typeof en, string>
