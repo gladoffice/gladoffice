@@ -177,6 +177,21 @@ it('Markdown inline formulas outside the subset open as source and save as formu
   expect((await view.save()).markdown).toContain('Water \\\\ce{H2O\\_2}\\$ boils')
 })
 
+it('Markdown export writes each of two display equations in one paragraph', async () => {
+  const equation = (text: string) =>
+    `<m:oMathPara><m:oMath><m:r><m:t>${text}</m:t></m:r></m:oMath></m:oMathPara>`
+  const view = await open('A\n')
+  const node = {
+    type: 'docProtected',
+    attrs: { formulaDisplay: { tokens: ['x', 'y'], omml: equation('x') + equation('y') } },
+  }
+  const saved = await exportMarkdownFile(
+    { type: 'doc', attrs: { markdownId: view.imported.source.id }, content: [node] },
+    view.imported.source,
+  )
+  expect(saved).toMatchObject({ ok: true, markdown: '$$\nx\n$$\n\n$$\ny\n$$\n' })
+})
+
 it('the source of a formula stays one through cut and paste', async () => {
   ;(globalThis as { ClipboardEvent?: unknown }).ClipboardEvent ??= class extends Event {}
   const view = await open('A $\\ce{H2O}$ b\n')

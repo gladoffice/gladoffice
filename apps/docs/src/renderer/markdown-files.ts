@@ -18,6 +18,7 @@ import {
 } from '@gladoffice/markdown-docx/off-thread'
 import { blocksToPmDoc, pmDocOptions, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import {
+  equationsOf,
   formulaLatex,
   inlineEquationNodeJson,
   inlineMathLatex,
@@ -673,7 +674,15 @@ export async function exportMarkdownFile(
   let quoteId: string | undefined
   let previousListLead: string | undefined
   const inferred: MarkdownContainer[] = []
-  for (const [index, node] of (document.content ?? []).entries()) {
+  const blocks = (document.content ?? []).flatMap((node, index) => {
+    const formula = node.attrs?.formulaDisplay
+    if (!formula) return [{ node, index }]
+    return equationsOf(formula).map((formulaDisplay) => ({
+      node: { ...node, attrs: { ...node.attrs, formulaDisplay } },
+      index,
+    }))
+  })
+  for (const { node, index } of blocks) {
     const metadata = node.attrs?.markdown as MarkdownBlockMetadata | undefined
     let containers: MarkdownContainer[] =
       metadata?.containers?.map((item) => ({ ...item, attrs: { ...item.attrs } })) ?? []

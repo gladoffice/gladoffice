@@ -99,12 +99,16 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
     if (doc.mods.protocol.isTrackedDeleted(node)) return
     const formula = node.attrs.formulaDisplay as { tokens?: string[]; latex?: string } | null
     const picture = node.attrs.imageDataUrl as string | null
-    const latex = formulaLatexOf(formula)
-    if (latex) {
-      parts.push(`<div data-type="block-math" data-latex="${escapeMarkup(latex)}"></div>`)
-    } else if (formula?.tokens?.length) {
-      formulasAsText++
-      parts.push(`<p>${escapeMarkup(formula.tokens.join(' '))}</p>`)
+    if (formula?.latex || formula?.tokens?.length) {
+      for (const each of doc.mods.equation.equationsOf(formula)) {
+        const latex = formulaLatexOf(each)
+        if (latex) {
+          parts.push(`<div data-type="block-math" data-latex="${escapeMarkup(latex)}"></div>`)
+        } else {
+          formulasAsText++
+          parts.push(`<p>${escapeMarkup((each.tokens ?? []).join(' '))}</p>`)
+        }
+      }
     } else if (node.attrs.blockType === 'image') {
       if (opts.images && picture?.startsWith('data:image/')) {
         const width = Number(node.attrs.imageWidthPx) || 0

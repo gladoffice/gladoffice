@@ -345,13 +345,9 @@ export function parseHtmlFragment(
       if (node) out.push(node)
     } else if (tag === 'formula') {
       pushFormula(el)
-    } else if (tag === 'p' || tag === 'div') {
+    } else {
       const inline = parseInline(el, [])
       if (inline.length > 0) out.push(blockNode('docParagraph', {}, inline))
-    } else {
-      // unknown block-ish tag: salvage the text
-      const t = (el.textContent ?? '').trim()
-      if (t) out.push(blockNode('docParagraph', {}, [{ type: 'text', text: t }]))
     }
   })
   return out

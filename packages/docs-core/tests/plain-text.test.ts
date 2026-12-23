@@ -48,4 +48,25 @@ describe('plain text', () => {
       formatted: true,
     })
   })
+
+  it('plain text keeps display equations apart, two in a paragraph and one beside text', async () => {
+    await latexParserReady
+    const para = (latex: string) =>
+      `<m:oMathPara>${inlineEquationNodeJson(latex).attrs!.omml}</m:oMathPara>`
+    const two = {
+      type: 'docProtected',
+      attrs: { formulaDisplay: { tokens: ['x', '2', 'y=2'], omml: para('x^2') + para('y=2') } },
+    }
+    const beside = {
+      type: 'docParagraph',
+      content: [
+        { type: 'text', text: 'So' },
+        { type: 'hardBreak' },
+        { type: 'docInlineMath', attrs: { omml: para('z') } },
+      ],
+    }
+    expect(documentPlainText({ type: 'doc', content: [two, beside] }).text).toBe(
+      '$$x^2$$\n$$y = 2$$\nSo\n$$z$$\n',
+    )
+  })
 })
