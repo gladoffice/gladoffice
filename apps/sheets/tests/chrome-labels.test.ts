@@ -126,19 +126,15 @@ describe('ribbon', () => {
   })
 
   it('a font load after the chrome is gone does not refit it', async () => {
-    let loaded!: () => void
-    const ready = new Promise<void>((resolve) => (loaded = resolve))
-    Object.defineProperty(document, 'fonts', {
-      configurable: true,
-      value: Object.assign(new EventTarget(), { ready }),
-    })
+    const fonts = Object.assign(new EventTarget(), { status: 'loading' })
+    Object.defineProperty(document, 'fonts', { configurable: true, value: fonts })
     try {
       mounted = mountChromePart(Chrome, {})
       mounted.destroy()
       mounted = undefined
-      loaded()
-      await ready
-      await new Promise((resolve) => setTimeout(resolve, 0))
+      fonts.status = 'loaded'
+      // past the next look at the faces; a refit would throw on the band that is gone
+      await new Promise((resolve) => setTimeout(resolve, 150))
     } finally {
       delete (document as { fonts?: unknown }).fonts
     }

@@ -8,13 +8,15 @@ type Measures = Map<string, Map<string, unknown>>
 const measures = (...fonts: string[]): Measures =>
   new Map(fonts.map((font) => [font, new Map([['A', { width: 7 }]])]))
 
-/** A `document.fonts` stand-in as WebKit has it: `loading`, then `ready`, never `loadingdone`. */
+/** Past the next look at the faces (100 ms, `onFontsLoaded`) and the redraw after it. */
+const looked = () => new Promise((resolve) => setTimeout(resolve, 200))
+
+/** A `document.fonts` stand-in as WebKit has it: `loading`, never `loadingdone`. */
 function fontSet(...before: string[]) {
   const face = (family: string) => ({ family, status: 'loaded' })
   const faces = before.map(face)
   const set = Object.assign(new EventTarget(), {
     status: 'loaded',
-    ready: Promise.resolve(),
     [Symbol.iterator]: () => faces[Symbol.iterator](),
   })
   return {
@@ -23,7 +25,7 @@ function fontSet(...before: string[]) {
       const added = families.map((family) => ({ family, status: 'loading' }))
       faces.push(...added)
       set.status = 'loading'
-      set.ready = Promise.resolve().then(() => {
+      queueMicrotask(() => {
         for (const one of [set, ...added]) one.status = 'loaded'
       })
       set.dispatchEvent(new Event('loading'))
@@ -56,7 +58,7 @@ describe('font load redraw', () => {
     const dispose = installFontLoadRedraw(redraw, fonts.set, () => cache)
     // the face the grid measured while it was still loading
     fonts.loaded('"Pacifico"')
-    await new Promise((resolve) => setTimeout(resolve, 40))
+    await looked()
     expect(cache.size).toBe(0)
     expect(redraw).toHaveBeenCalledTimes(1)
     dispose()
@@ -68,7 +70,7 @@ describe('font load redraw', () => {
     const redraw = vi.fn()
     fonts.loaded('Pacifico')
     const dispose = installFontLoadRedraw(redraw, fonts.set, () => cache)
-    await new Promise((resolve) => setTimeout(resolve, 40))
+    await looked()
     expect(cache.size).toBe(0)
     expect(redraw).toHaveBeenCalledTimes(1)
     dispose()
@@ -80,7 +82,7 @@ describe('font load redraw', () => {
     const redraw = vi.fn()
     const dispose = installFontLoadRedraw(redraw, fonts.set, () => cache)
     fonts.loaded('Cambria', '"__cell-scope Segoe UI"')
-    await new Promise((resolve) => setTimeout(resolve, 40))
+    await looked()
     expect(cache.size).toBe(0)
     expect(redraw).toHaveBeenCalledTimes(1)
     dispose()
@@ -93,7 +95,7 @@ describe('font load redraw', () => {
       const redraw = vi.fn()
       const dispose = installFontLoadRedraw(redraw, fonts.set, () => cache)
       fonts.loaded(family)
-      await new Promise((resolve) => setTimeout(resolve, 40))
+      await looked()
       expect(cache.size).toBe(0)
       expect(redraw).toHaveBeenCalledTimes(1)
       dispose()
@@ -107,7 +109,7 @@ describe('font load redraw', () => {
     const redraw = vi.fn()
     const dispose = installFontLoadRedraw(redraw, fonts.set, () => cache)
     fonts.loaded('Lobster', 'Inter')
-    await new Promise((resolve) => setTimeout(resolve, 40))
+    await looked()
     expect(cache.size).toBe(1)
     expect(redraw).not.toHaveBeenCalled()
     dispose()
@@ -120,12 +122,12 @@ describe('font load redraw', () => {
     const dispose = installFontLoadRedraw(redraw, fonts.set, () => cache)
     fonts.loaded('Pacifico')
     fonts.loaded('Lobster')
-    await new Promise((resolve) => setTimeout(resolve, 40))
+    await looked()
     expect(redraw).toHaveBeenCalledTimes(1)
     dispose()
     cache.set('normal normal 11pt Pacifico, x', new Map())
     fonts.loaded('Pacifico')
-    await new Promise((resolve) => setTimeout(resolve, 40))
+    await looked()
     expect(redraw).toHaveBeenCalledTimes(1)
   })
 })

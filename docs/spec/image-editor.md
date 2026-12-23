@@ -3882,7 +3882,8 @@ one chunk on use; the worker side stays out`.
       under way gets into the copy (`a recovery copy leaves the controls live while it encodes,
 and an edit made meanwhile is not in it`, `a stroke pressed during a recovery copy, while its
 bytes are made, is kept and is in the next copy only`). The cost is the layers' memory a
-      second time while the copy encodes.
+      second time while the copy encodes, and a pause while they are copied: about 145 ms for
+      one layer of 50 MP and 670 ms for five (Node on a loaded machine, 2026-12-23).
 
       The newer edits follow the same order: a picture the shell's image library inserts
       (its decode before the turn, its layer in one), Pixel art's pencil, pixel eraser and

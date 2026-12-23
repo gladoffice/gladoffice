@@ -581,12 +581,16 @@ and otherwise with the existing fallback rules (metric-compatible Office faces, 
 script fallbacks).
 
 - **Late fonts** (2026-12-23). What an editor or the shell measured in a fallback face it
-  measures again once the font has loaded, however late, in every browser. WebKit (26.5)
-  fires `loading` on `document.fonts` but never `loadingdone`, and drops the listeners of a
-  `document.fonts` nothing refers to. So code never listens to `loadingdone` itself:
-  `onFontsLoaded` (`@gladoffice/platform/font-loads`) waits for `fonts.ready` there and keeps
-  the set. It serves Home's format bubbles (shell.md), the Sheets grid and ribbon, and Docs'
-  ribbon, pagination, tab stops, line shrinks and canvas metrics. Acceptance:
+  measures again once the font has loaded: on `loadingdone` in Chromium and Firefox. WebKit
+  (26.5) fires `loading` on `document.fonts` but never `loadingdone`, drops the listeners of a
+  `document.fonts` nothing refers to, reads a face it is fetching as `error`, and can keep the
+  set "loading" for minutes with nothing to load (docs-pdf-export.md, Pages), so `fonts.ready`
+  comes too late. So code never listens to `loadingdone` itself: `onFontsLoaded`
+  (`@gladoffice/platform/font-loads`) keeps the set and, until it has fired `loadingdone`,
+  looks at its faces every 100 ms while it is "loading"; more loaded faces, and no others
+  since the look before, count as a finished load. It serves Home's format bubbles
+  (shell.md), the Sheets grid and ribbon, and Docs' ribbon, pagination, tab stops, line
+  shrinks and canvas metrics. Acceptance:
   `packages/platform/tests/font-loads.test.ts`, `e2e/web/late-fonts.spec.ts` and
   `sheets-fonts.spec.ts` (`a Chinese workbook opens before its slow font, and redraws in it
 once it arrives`).
