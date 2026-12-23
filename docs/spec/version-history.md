@@ -136,7 +136,8 @@ history**, the × in the header.
     disabled too in a window where the file is read-only because another window edits it
     (shell.md, Same file in several windows): the reopened tab would write its recovery copy
     over that window's (2026-12-16 review); Edit here first, or Preview.
-- The dialog closes on each action. Escape and the × close it.
+- The dialog closes on each action. Escape and the × close it. A list or an action that fails
+  late says so and leaves the history opened since for another document open.
 
 The workspace agent tool `document_version_history` lists the open file's versions with
 their id, name, save time, size and whether Restore is available. Given a listed version
@@ -211,6 +212,7 @@ Dialog (`apps/web/tests/components/version-history-dialog.test.ts`):
 - `a document without versions says so and offers no action`
 - `a version a save is still keeping joins the open list once kept, and the selection stays`
 - `a version git is still committing joins the open list once made` (`version-history-git.test.ts`)
+- `a list or an action that fails late leaves the history opened since for another document open`
 - `Restore is disabled for a version in another format`
 - `Compare shows only for a format the editor compares and hands it the version`
 

@@ -97,7 +97,7 @@
   function reload(open: Tab): void {
     rows = undefined
     selected = undefined
-    load(open).catch((error: unknown) => failed(error))
+    load(open).catch((error: unknown) => failed(open, error))
   }
 
   $effect(() => {
@@ -132,8 +132,9 @@
   function close(): void {
     ui.versionHistory = undefined
   }
-  function failed(error: unknown): void {
-    close()
+  /** closes only the document's own history, never one opened since for another */
+  function failed(open: Tab, error: unknown): void {
+    if (ui.versionHistory === open.id) close()
     notifyFailed(error)
   }
   function notifyFailed(error: unknown): void {
@@ -145,7 +146,7 @@
     const row = chosen
     if (!open || !row) return
     close()
-    run(open, row).catch(failed)
+    run(open, row).catch(notifyFailed)
   }
 
   /** a git version as a file of the tab's name */
@@ -175,7 +176,7 @@
     try {
       if (await (await gitShell()).editGitNote(gitPath, row.git)) reload(open)
     } catch (error) {
-      failed(error)
+      failed(open, error)
     }
   }
 
@@ -186,7 +187,7 @@
     close()
     void gitShell()
       .then((git) => git.disableGitFolder(open))
-      .catch(failed)
+      .catch(notifyFailed)
   }
 
   function turnOn(): void {
@@ -195,7 +196,7 @@
     close()
     void gitShell()
       .then((git) => git.enableGitFolder(open))
-      .catch(failed)
+      .catch(notifyFailed)
   }
 </script>
 
