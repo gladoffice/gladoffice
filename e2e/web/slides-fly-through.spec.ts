@@ -266,20 +266,25 @@ test('a deck without a fly-through gets a 3D model fly-through from its model fi
 })
 
 /**
- * ArrowRight on an exported deck, whose second slide must move on its way in. The flight is
- * stepped on a paused clock, so it shows the same frames however busy the machine is (a slow
- * one drew only the first and last, 2026-12-14 and 2026-12-22).
+ * ArrowRight in `page`, whose next board (probed as `board` in `target`) must move on its way
+ * in. The flight is stepped on a paused clock, so it shows the same frames however busy the
+ * machine is (a slow one drew only the first and last, 2026-12-14 and 2026-12-22).
  */
+async function flyBoardIn(page: Page, target: Page | Frame) {
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5_000))
+  await page.keyboard.press('ArrowRight')
+  for (let i = 0; i < 100 && seen(await probeRows(target), 'board').size <= 2; i++)
+    await page.clock.runFor(50)
+  await page.clock.resume()
+  expect(seen(await probeRows(target), 'board').size).toBeGreaterThan(2)
+}
+
+/** The same on an exported deck, up to its second slide being the current one. */
 async function flyToSecondSlide(shown: Page) {
   await startProbes(shown, {
     board: { selector: '.artboard-slide', index: 1, read: 'style:transform' },
   })
-  await shown.clock.pauseAt(await shown.evaluate(() => Date.now() + 5_000))
-  await shown.locator('body').press('ArrowRight')
-  for (let i = 0; i < 100 && seen(await probeRows(shown), 'board').size <= 2; i++)
-    await shown.clock.runFor(50)
-  await shown.clock.resume()
-  expect(seen(await probeRows(shown), 'board').size).toBeGreaterThan(2)
+  await flyBoardIn(shown, shown)
   await expect(shown.locator('.artboard-slide').nth(1)).toHaveClass(/is-current/)
 }
 
@@ -368,6 +373,7 @@ test('a 3D space deck flies to the next board in Present and exports to HTML', a
   await frame.locator('[data-command="fly-through.done"]').click()
 
   // Present: the move lays the next slide out as a board flying in
+  await page.clock.install()
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   await startProbes(inner, {
     board: { selector: '[data-fly-through-plane="1"]', read: 'style:transform' },
@@ -377,14 +383,10 @@ test('a 3D space deck flies to the next board in Present and exports to HTML', a
   await expect(inner.locator('.fly-through-show .fly-through-backdrop canvas')).toBeAttached({
     timeout: 60_000,
   })
-  await page.keyboard.press('ArrowRight')
-  await expect
-    .poll(async () => seen(await probeRows(inner), 'board').size, { timeout: 15_000 })
-    .toBeGreaterThan(2)
+  await flyBoardIn(page, inner)
   await page.keyboard.press('Escape')
 
   const dir = await exportHtml(page, frame, testInfo, 'space')
-  await page.clock.install()
   const { shown, errors } = await openExport(page, dir, 'fly-through-space.test')
   await shown.setViewportSize({ width: 1280, height: 720 })
   await expect(shown.locator('.artboard-stage.gladoffice-fly-through-live')).toBeAttached({
