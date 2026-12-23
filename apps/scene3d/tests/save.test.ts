@@ -173,6 +173,33 @@ describe('saving', () => {
   })
 })
 
+describe('a save an undo overtakes', () => {
+  it('an undo after a write completes back to the opened scene writes the scene, not the written file', async () => {
+    const scene = new Scene()
+    scene.userData.gladoffice = { format: 'glad-scene3d', schema: 1 }
+    const bytes = await saveModel(scene, 'glb')
+    const file = { id: 's', name: 's.glb', bytes, mimeType: 'model/gltf-binary', lastModified: 1 }
+    for (const during of [false, true]) {
+      const onEdit = vi.fn<(rev: number) => void>()
+      const { host, handle } = await open(file, { onEdit })
+      host.querySelector<HTMLButtonElement>('button[aria-label="Add"]')!.click()
+      flushSync()
+      ;[...host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
+        .find((b) => b.textContent?.trim() === 'Cube')!
+        .click()
+      await vi.waitFor(() => expect(tree(host)).toHaveLength(1))
+      const written = await handle.save()
+      if (during) await handle.undo!()
+      handle.saved!(written, written.rev)
+      if (!during) await handle.undo!()
+      // the undo is a revision of its own, so the shell keeps the tab unsaved
+      expect(onEdit.mock.lastCall![0]).toBeGreaterThan(written.rev!)
+      const next = await handle.save()
+      expect(tree((await open(next)).host)).toEqual([])
+    }
+  })
+})
+
 describe('Save As a model format', () => {
   it('Save As OBJ or STL writes a copy and the tab keeps its GLB scene', async () => {
     const { host, handle } = await open()

@@ -639,6 +639,28 @@ describe('edit mode tools', () => {
     expect(triangles(doc.node('c')!)).toBe(previewed)
   })
 
+  it('a preview opened while a save writes is not in its file', async () => {
+    await open([['c', [0, 0, 0]]])
+    await enter('c')
+    key('3')
+    click(null, { kind: 'face', face: 0 })
+    key('i')
+    key('Enter')
+    await until(() => kindOf('c') === 'model' && !host.querySelector('.s3-edit-panel'))
+    const committed = triangles(doc.node('c')!)
+    // Extrude pressed between the writer's awaits
+    const write = doc.save.bind(doc)
+    vi.spyOn(doc, 'save').mockImplementation(() => {
+      key('e')
+      return write()
+    })
+    const capture = await handle!.save()
+    const saved = await SceneDoc.open(capture.bytes, 'scene.glb')
+    expect(triangles(saved.root)).toBe(committed)
+    // the preview shows once the file is written
+    expect(triangles(doc.node('c')!)).toBeGreaterThan(committed)
+  })
+
   it("a capture waits for an agent's queued operation before it reads the revision", async () => {
     await open([['c', [0, 0, 0]]])
     // an agent's operation, still building when Save is pressed

@@ -445,13 +445,13 @@ export class EditSession {
 
   /**
    * `write` with the committed mesh on the object, never the preview a panel or a drag shows
-   * (the writer reads the live scene); the preview comes back after (shell.md, Save state)
+   * (the writer reads the live scene), one opened meanwhile included; the preview comes back
+   * after (shell.md, Save state)
    */
   async committed<T>(write: () => Promise<T>): Promise<T> {
     const object = this.object
-    const preview = this.preview
-    if (!object || !preview || object.geometry !== preview.shown) return write()
-    object.geometry = preview.geometry
+    if (!object) return write()
+    if (object.geometry === this.preview?.shown) object.geometry = this.preview.geometry
     this.writing = true
     try {
       return await write()
