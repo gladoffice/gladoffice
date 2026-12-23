@@ -113,6 +113,38 @@ it('Sheets cell focus leaves a control of the chrome the focus that the keyboard
   expect(document.activeElement).toBe(input)
 })
 
+it('Sheets cell focus leaves an open ribbon menu the focus until a row is picked', () => {
+  // The start-up sync, a moment after a press opened the Number format list: the list closes
+  // when the focus goes elsewhere, so it flashed and was gone
+  const { service, input } = selectionService()
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+  cleanup.push(installEditorFocusGuard())
+  const header = document.body.appendChild(document.createElement('header'))
+  header.className = 'excel-header'
+  const trigger = header.appendChild(document.createElement('button'))
+  trigger.setAttribute('aria-haspopup', 'listbox')
+  const name = trigger.appendChild(document.createElement('span'))
+  const row = header.appendChild(document.createElement('button'))
+  press(name, 'pointerdown')
+  trigger.focus()
+  service.focus()
+  expect(document.activeElement).toBe(trigger)
+  // Safari focuses no clicked button: nothing has the focus while the list is open
+  trigger.blur()
+  document.documentElement.classList.add('gladoffice-popover-open')
+  service.focus()
+  expect(document.activeElement).toBe(document.body)
+  document.documentElement.classList.remove('gladoffice-popover-open')
+  service.focus()
+  expect(document.activeElement).toBe(input)
+  // the command of the picked row hands the focus to the grid
+  press(name, 'pointerdown')
+  press(row, 'pointerdown')
+  trigger.focus()
+  service.focus()
+  expect(document.activeElement).toBe(input)
+})
+
 it('Sheets hands a chord pressed on File to the grid', () => {
   // chrome-key-route.ts focuses the grid for Ctrl+Z and the like pressed on the chrome
   const { service, input } = selectionService()
