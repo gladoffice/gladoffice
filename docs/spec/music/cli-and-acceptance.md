@@ -465,6 +465,7 @@ Decided by the owner, not built yet:
 - `music synth holds a long wind or brass note on every pitch`
 - `music synth keeps a slurred quena note within 6 dB of the same note blown separately`
 - `music synth speaks a separate double bass note from C4 to G4 within its first half second`
+- `music synth starts a separate cello note from C4 to F5 without a noise tick`
 - `music synth speaks a short separate stroke faster and starts it without a click`
 - `music synth lets an accent fall back to the level after it`
 - `musicxml keeps slurs, nested and across bars, and exports them`

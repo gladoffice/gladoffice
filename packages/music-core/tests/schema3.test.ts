@@ -571,7 +571,7 @@ describe('music schema 3 synth', () => {
     const sunk: string[] = []
     for (const preset of [
       ...(['trumpet', 'brassSection', 'frenchHorn', 'trombone', 'tuba', 'clarinet'] as const),
-      ...(['saxophone', 'harmonica', 'flute', 'quena'] as const),
+      ...(['saxophone', 'harmonica', 'flute', 'quena', 'ney'] as const),
     ]) {
       const [low, high] = PRESETS[preset].range!
       for (let midi = low; midi <= high; midi++) {
@@ -599,6 +599,13 @@ describe('music schema 3 synth', () => {
     for (let midi = 60; midi <= 67; midi++) {
       const x = renderVoice('doubleBass', defaults('doubleBass'), [midi], 3, 0.6, sr, mulberry32(1))
       expect(db(x, 0.25, 0.65) - db(x, 1.5, 2.5), `${midi}`).toBeGreaterThan(-9)
+    }
+  })
+
+  it('music synth starts a separate cello note from C4 to F5 without a noise tick', () => {
+    for (let midi = 60; midi <= 77; midi++) {
+      const x = renderVoice('cello', defaults('cello'), [midi], 1, 0.6, sr, mulberry32(1))
+      expect(db(x, 0, 0.004) - db(x, 0.02, 0.06), `${midi}`).toBeLessThan(2)
     }
   })
 
