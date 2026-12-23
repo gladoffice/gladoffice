@@ -204,19 +204,29 @@ it('PDF Pages panel menu on empty space inserts relative to the current page', a
 });
 
 it('PDF Pages panel menu rows are off only where the document forbids their work', async () => {
+  let gapOff: boolean | undefined;
+  let pagesRefused: boolean | undefined;
+  let filesRefused: boolean | undefined;
   const off = () => {
     const ui = setup();
-    fireEvent.contextMenu(ui.getByTestId('thumb-1'), { clientX: 50, clientY: 50 });
+    const thumb = ui.getByTestId('thumb-1');
+    gapOff = ui.getByTestId<HTMLButtonElement>('insert-gap-1').disabled;
+    // an accepted drag is a cancelled dragover
+    [pagesRefused, filesRefused] = ['application/x-gladoffice-pdf-pages', 'Files'].map((type) =>
+      fireEvent.dragOver(thumb, { dataTransfer: { types: [type] } }),
+    );
+    fireEvent.contextMenu(thumb, { clientX: 50, clientY: 50 });
     flushSync();
     return [...document.querySelectorAll<HTMLButtonElement>('[data-command^="pages-menu."]')]
       .filter((row) => row.disabled)
       .map((row) => row.dataset.command!.slice('pages-menu.'.length));
   };
-  const changes = ['rotateRight', 'rotateLeft', 'rotate180', 'insertBefore', 'insertAfter'];
+  const turns = ['rotateRight', 'rotateLeft', 'rotate180'];
+  const inserts = ['insertBefore', 'insertAfter', 'insertFile'];
   const source = documentStore.getState().file!;
   for (const [denied, rows] of [
     [PERMISSION.ASSEMBLE, []],
-    [PERMISSION.MODIFY, [...changes, 'duplicate', 'delete']],
+    [PERMISSION.MODIFY, [...turns, ...inserts, 'duplicate', 'delete']],
     [PERMISSION.COPY, ['extract']],
   ] as const) {
     await documentStore.getState().openBytes(source);
@@ -225,6 +235,9 @@ it('PDF Pages panel menu rows are off only where the document forbids their work
     const { bytes } = documentStore.getState().file!;
     await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
     expect(off()).toEqual(rows);
+    const locked = denied === PERMISSION.MODIFY;
+    // files dropped there are refused with a message (add-files-build.test.ts)
+    expect([gapOff, pagesRefused, filesRefused]).toEqual([locked, locked, false]);
     for (const item of mounted.splice(0)) await unmount(item);
   }
 });

@@ -105,7 +105,7 @@ with a name, a one-line description, a live preview and its parameters.
 
 - **Picker** (selection): "Starts" picks the trigger first (the current effect's trigger;
   a trigger the effect does not allow only changes the list until an effect is picked, and
-  an edit of the effect keeps that list:
+  an edit of the effect keeps that list, while removing an effect ends it:
   `a trigger being browsed survives an edit, and another effect or an undone trigger shows its own`,
   `AnimatePanel-actions.test.ts`).
   Then a search box and the grouped list: Recently used (the last eight effects picked

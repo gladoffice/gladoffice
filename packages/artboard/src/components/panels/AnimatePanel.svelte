@@ -231,6 +231,8 @@
     changing = false
     editEffects((effects) => effects.splice(i, 1))
     current = Math.max(0, i - 1)
+    // an equal effect in its place leaves the effect above nothing to follow
+    if (!adding && list[at]) trigger = list[at]!.trigger
   }
   /** a trigger: the edited effect takes it when it allows it; the list follows it */
   const setTrigger = (to: Trigger) => {

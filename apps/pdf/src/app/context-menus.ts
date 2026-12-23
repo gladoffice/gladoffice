@@ -26,7 +26,7 @@ export const PAGES_MENU = [
   'separator',
   { command: 'pages-menu.insertBefore', label: 'layout.menu.insertBefore', disabled: locked },
   { command: 'pages-menu.insertAfter', label: 'layout.menu.insertAfter', disabled: locked },
-  { command: 'pages-menu.insertFile', label: 'layout.menu.insertFile' },
+  { command: 'pages-menu.insertFile', label: 'layout.menu.insertFile', disabled: locked },
   { command: 'pages-menu.duplicate', label: 'layout.menu.duplicate', disabled: locked },
   'separator',
   {

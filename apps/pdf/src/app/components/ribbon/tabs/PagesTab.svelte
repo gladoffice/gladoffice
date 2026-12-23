@@ -55,7 +55,7 @@
     label={t('ribbon.layout.insert')}
     command="ribbon.layout.insert"
     hint={t('ribbon.hints.insert')}
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('addFiles', { mode: 'insert' })}
     testId="layout-insert"
   />

@@ -78,6 +78,7 @@ describe('Ribbon', () => {
     await documentStore.getState().openBytes(source);
     const needs = {
       modify: [
+        'ribbon.layout.insert',
         'ribbon.layout.delete',
         'ribbon.layout.replace',
         'ribbon.layout.rotate',
@@ -103,7 +104,7 @@ describe('Ribbon', () => {
     };
     const homeOff = () => {
       flushSync();
-      return ['home-rotate', 'home-delete'].filter(
+      return ['home-insert', 'home-rotate', 'home-delete'].filter(
         (id) => screen.getByTestId<HTMLButtonElement>(id).disabled,
       );
     };
@@ -122,7 +123,7 @@ describe('Ribbon', () => {
     await openWith(0);
     expect(off()).toEqual([...needs.modify, ...needs.copy]);
     viewStore.setState({ tab: 'home' });
-    expect(homeOff()).toEqual(['home-rotate', 'home-delete']);
+    expect(homeOff()).toEqual(['home-insert', 'home-rotate', 'home-delete']);
     documentStore.getState().close();
   });
 

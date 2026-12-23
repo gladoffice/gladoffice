@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { documentStore } from '@/app/stores/documentStore';
+  import { documentAllows, documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { uiStore } from '@/app/stores/uiStore';
   import { pageActions, targetPages } from '@/app/document/pageActions';
@@ -17,6 +17,7 @@
   const document = documentStore;
   const view = viewStore;
   const pages = $derived(document.current.pages);
+  const canModify = $derived(documentAllows('modify'));
   const selectedPages = $derived(view.current.selectedPages);
   const currentPage = $derived(view.current.currentPage);
   let list: HTMLDivElement;
@@ -74,6 +75,7 @@
         data-command="pages-panel.insertHere"
         data-tip={t('addFiles.insertHere')}
         data-testid={`insert-gap-${at}`}
+        disabled={!canModify}
         onclick={() => insertAt(at)}
         class="insert"
       >
@@ -114,7 +116,7 @@
         }}
         ondragover={(event) => {
           const files = isFiles(event);
-          if (!files && !event.dataTransfer!.types.includes(DRAG_MIME)) return;
+          if (!files && !(canModify && event.dataTransfer!.types.includes(DRAG_MIME))) return;
           event.preventDefault();
           event.dataTransfer!.dropEffect = files ? 'copy' : 'move';
           const rect = event.currentTarget.getBoundingClientRect();
@@ -191,6 +193,10 @@
 
   .insert:focus-visible {
     opacity: 100%;
+  }
+
+  .insert:disabled {
+    visibility: hidden;
   }
 
   @media (hover: none) {

@@ -317,11 +317,14 @@ dialog stays open with what the user entered, so a mistyped owner password or ra
 correction away. Closed while the work runs, it ends without closing a dialog opened since
 (`whileMounted`, `@gladoffice/ui/while-mounted`); Watermark, Header & footer and Page numbers
 abort their work instead (`decorationOperation`), and Create ID then opens no Sign dialog either.
-Delete, Replace, Rotate, Crop, Header & footer, Bates numbering, Page numbers, Watermark and
+Insert, Delete, Replace, Rotate, Crop, Header & footer, Bates numbering, Page numbers, Watermark and
 Background are off in a PDF whose permissions forbid changing it, even one that allows assembling
-pages, and Extract and Split in one that forbids copying. Home's Rotate and Delete, the Pages
-panel's menu (Insert blank page and Duplicate too) and command search follow the same condition
-(`documentAllows`):
+pages, and Extract and Split in one that forbids copying. Home's Insert, Rotate and Delete, the Pages
+panel's menu (Insert blank page and Duplicate too), its "+" and dragging of thumbnails, Extract's
+"Delete the pages" option and command search follow the same condition (`documentAllows`); files
+dropped between thumbnails there are refused with a message before any is converted (`PDF Insert
+refuses a document that forbids changes, before any file is converted, and Create still works`,
+`apps/pdf/tests/app/add-files-build.test.ts`):
 `PDF page buttons are off where the permissions of the document forbid their work`
 (`apps/pdf/tests/app/ribbon.test.ts`), `PDF Pages panel menu rows are off only where the
 document forbids their work` (`apps/pdf/tests/app/cov-pages-panel-menu.test.ts`). Print, OCR, Extract images and To images close first: a progress overlay

@@ -161,6 +161,21 @@ it('a trigger being browsed survives an edit, and another effect or an undone tr
   pane.unmount()
 })
 
+it('removing one of two equal effects ends the browsing of a trigger', async () => {
+  shapeWith(anim('fade'), anim('fade'))
+  const pane = render(AnimatePanel)
+  await ready()
+  const pressed = (name: string) =>
+    pane.getByRole('button', { name }).getAttribute('aria-pressed') === 'true'
+  await fireEvent.click(pane.getByRole('button', { name: 'Loop' }))
+  expect(pressed('Loop')).toBe(true)
+  await fireEvent.click(pane.getAllByRole('button', { name: 'Remove animation' })[0]!)
+  flushSync()
+  expect(effects()).toHaveLength(1)
+  expect(pressed('On click')).toBe(true)
+  pane.unmount()
+})
+
 it("Preview plays the edited effect on the element's node with its duration", async () => {
   shapeWith(anim('fade', { duration: 700 }))
   const nodes = canvas(['s'])

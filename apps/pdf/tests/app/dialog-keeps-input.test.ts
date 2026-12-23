@@ -11,6 +11,7 @@ import { setPlatform, type Platform } from '@/platform';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';
+import { ALL_PERMISSIONS, PERMISSION } from '@/engine/pdfium/security';
 import { protectActions, signStore } from '@/app/protect/protectActions';
 import { createSelfSignedId } from '@/engine/sign';
 import AddFilesDialog from '@/app/add-files/AddFilesDialog.svelte';
@@ -205,6 +206,20 @@ it('PDF Extract pages dialog stays open when the save is cancelled, and its page
   await settled();
   expect(close).not.toHaveBeenCalled();
   expect(documentStore.getState().pages).toHaveLength(2);
+});
+
+it('PDF Extract pages dialog offers no removal in a document that forbids changes', async () => {
+  const removal = () =>
+    screen.getByRole<HTMLInputElement>('checkbox', { name: /Delete the pages/ });
+  setup(ExtractPagesDialog);
+  expect(removal().disabled).toBe(false);
+  await unmount(mounted!);
+  const permissions = ALL_PERMISSIONS & ~PERMISSION.MODIFY;
+  await protectActions.protect({ userPassword: '', ownerPassword: 'owner', permissions });
+  const { bytes } = documentStore.getState().file!;
+  await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
+  setup(ExtractPagesDialog);
+  expect(removal().disabled).toBe(true);
 });
 
 it('PDF Remove security dialog stays open for another try after a wrong owner password', async () => {
