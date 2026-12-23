@@ -254,7 +254,9 @@ test('the template gallery keeps live renders near the viewport', async ({ page 
   // the grid grew while scrolling, but only the cards near the screen render their page
   expect(cards).toBeGreaterThan(150)
   await expect.poll(() => live.count()).toBeLessThan(30)
-  expect(result.nodes).toBeLessThan(10_000)
+  // the day's occasions choose the cards, and one page can hold 2,700 elements: 5,667 to 10,567
+  // on 2026-12-22 and 23
+  expect(result.nodes).toBeLessThan(15_000)
   // a scroll step renders a screen of cards, not the grid (at most 1,218 elements with 192
   // cards, 2026-12-14)
   expect(Math.max(...result.stepAdded)).toBeLessThan(3_000)
