@@ -47,12 +47,13 @@ export default defineConfig({
         find: /^@gladoffice\/ui\/([\w-]+)$/,
         replacement: local('../../packages/ui/src/$1.ts'),
       },
+      {
+        find: /^@gladoffice\/i18n\/([\w-]+)$/,
+        replacement: local('../../packages/i18n/src/$1.ts'),
+      },
       ...Object.entries({
         '@gladoffice/docx-engine/lazy-media': local('../../packages/docx-engine/src/lazy-media.ts'),
         '@gladoffice/docx-engine': local('../../packages/docx-engine/src/index.ts'),
-        '@gladoffice/i18n/lazy-strings': local('../../packages/i18n/src/lazy-strings.ts'),
-        '@gladoffice/i18n/numbering': local('../../packages/i18n/src/numbering.ts'),
-        '@gladoffice/i18n/search-rank': local('../../packages/i18n/src/search-rank.ts'),
         '@gladoffice/i18n': local('../../packages/i18n/src/index.ts'),
         '@gladoffice/ooxml-repair/order.json': local('../../packages/ooxml-repair/src/order.json'),
         '@gladoffice/ooxml-repair/doc-info-fields': local(
