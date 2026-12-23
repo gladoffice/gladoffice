@@ -36,6 +36,7 @@ class FakeWorker {
 afterEach(() => {
   workers.length = 0
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 describe('a large OBJ', () => {
@@ -52,8 +53,11 @@ describe('a large OBJ', () => {
   })
 
   it('a large OBJ that cannot be read says so and stops its worker', async () => {
+    // three.js prints the whole line, 1 MB here, which GitHub's log took 35 minutes to take in
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     vi.stubGlobal('Worker', FakeWorker)
     await expect(readForView(large('not a model\n').fill(65), 'bad.obj')).rejects.toThrow()
+    expect(warn).toHaveBeenCalled()
     expect(workers[0]!.terminated).toBe(true)
   })
 
