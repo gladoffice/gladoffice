@@ -87,6 +87,13 @@ describe('ZIP64', () => {
     await expect(assertZipInflatesWithinLimits(moved, LIMITS)).rejects.toThrow(/zip64/i)
   })
 
+  it('refuses an end record whose comment runs past the file, as JSZip does', async () => {
+    const zip = await onePart(300)
+    zip.writeUInt16LE(5, zip.length - 2)
+    await expect(JSZip.loadAsync(zip)).rejects.toThrow()
+    await expect(assertZipInflatesWithinLimits(zip, LIMITS)).rejects.toThrow(/comment/)
+  })
+
   it('caps the entry count from the end record before reading any name', () => {
     const many = Buffer.alloc(22)
     many.writeUInt32LE(0x06054b50, 0)

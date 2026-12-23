@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 use crate::source_file::SourceFile as File;
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
@@ -841,8 +842,9 @@ pub fn read_visual_objects(
     // worksheet dozens of times during the walk below.
     let chart_paths: Vec<String> = archive
         .file_names()
+        .filter_map(Result::ok)
         .filter(|name| is_chart_part(name))
-        .map(ToOwned::to_owned)
+        .map(Cow::into_owned)
         .collect();
     if !chart_paths.is_empty() {
         let references: Vec<String> = chart_paths
@@ -1047,7 +1049,7 @@ pub(crate) fn read_ole_objects(
     worksheet_metadata: &HashMap<String, crate::browser::SheetRows>,
 ) -> Result<Vec<OleObjectRecord>, SidecarError> {
     let entry = crate::zip_entry(archive, worksheet_path)?;
-    let metadata = worksheet_metadata.get(entry.name());
+    let metadata = worksheet_metadata.get(entry.name()?.as_ref());
     drop(entry);
     let xml = match metadata {
         Some(metadata) => metadata.prefix.xml.clone() + &metadata.suffix.xml,

@@ -171,7 +171,7 @@ impl WorkbookSessions {
             let worksheet_path = normalize_worksheet_path(target)?;
             let entry = zip_entry(&mut archive, &worksheet_path)?;
             let source_xml_bytes = entry.size();
-            let metadata = worksheet_metadata.get(entry.name());
+            let metadata = worksheet_metadata.get(entry.name()?.as_ref());
             drop(entry);
             let dimensions =
                 read_sheet_dimensions(&mut archive, &worksheet_path, &color_context, metadata)?;

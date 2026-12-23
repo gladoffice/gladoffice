@@ -6,5 +6,8 @@
   "type": "module",
   "dependencies": {
     "hyperframes": "0.9.39"
+  },
+  "overrides": {
+    "undici": "^7.30.1"
   }
 }

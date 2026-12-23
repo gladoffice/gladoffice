@@ -674,7 +674,7 @@ export const kindBuild = {
   sheets: {
     source: '/apps/sheets/src/web/index.ts',
     mount: 'island',
-    firstOpenMs: 15420,
+    firstOpenMs: 15520, // 15420 → 15520, 2026-12-23: the engine on zip 9.10 (advisories) is 25 KB Brotli larger
     likelyAfterOpen: [
       { module: /\/apps\/sheets\/src\/web\/save-plan\.ts$/, why: 'every Save' },
       {

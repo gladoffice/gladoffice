@@ -6,54 +6,6 @@
 # decision; such an entry says so in its section. Every entry expires, so it comes back to be
 # checked again.
 
-# zip 0.6 (ironcalc) and 4 (the spreadsheet engine); calamine's 9 is fixed: every one is in
-# ZipArchive::extract, the stream reader or AES entries. We only open entries by name through
-# ZipArchive; nothing extracts to disk, and nothing asks for a password.
-[[IgnoredVulns]]
-id = "RUSTSEC-2026-0367"
-effectiveUntil = 2027-03-31
-reason = "zip: SUID bits kept by ZipArchive::extract, which we never call"
-
-[[IgnoredVulns]]
-id = "RUSTSEC-2026-0368"
-effectiveUntil = 2027-03-31
-reason = "zip: symlinks created by ZipArchive::extract, which we never call"
-
-[[IgnoredVulns]]
-id = "RUSTSEC-2026-0369"
-effectiveUntil = 2027-03-31
-reason = "zip: permissions applied through symlinks by extract, which we never call"
-
-[[IgnoredVulns]]
-id = "RUSTSEC-2026-0429"
-effectiveUntil = 2027-03-31
-reason = "zip: symlink target buffer in ZipArchive::extract, which we never call"
-
-[[IgnoredVulns]]
-id = "GHSA-q7v9-x93c-xqv3"
-effectiveUntil = 2027-03-31
-reason = "zip: symlink target buffer in ZipArchive::extract, which we never call (RUSTSEC-2026-0429)"
-
-[[IgnoredVulns]]
-id = "RUSTSEC-2026-0545"
-effectiveUntil = 2027-03-31
-reason = "zip: AES entries are read only by by_name_decrypt, which nothing calls (aes-crypto is on only in the engine's test lockfile, through crates.io ironcalc's default features)"
-
-[[IgnoredVulns]]
-id = "GHSA-8hxf-qr8p-62x4"
-effectiveUntil = 2027-03-31
-reason = "zip: AES entries are read only by by_name_decrypt, which nothing calls (RUSTSEC-2026-0545)"
-
-[[IgnoredVulns]]
-id = "RUSTSEC-2026-0548"
-effectiveUntil = 2027-03-31
-reason = "zip: local-header names in ZipStreamReader; we read only through ZipArchive (central directory)"
-
-[[IgnoredVulns]]
-id = "GHSA-m665-v7pm-7grj"
-effectiveUntil = 2027-03-31
-reason = "zip: local-header names in ZipStreamReader; we read only through ZipArchive (RUSTSEC-2026-0548)"
-
 # heapless 0.8, only through faster-hex (gix's hashes in the desktop's git folders): it writes
 # hex into heapless String and Vec of bytes. The advisories are in IndexMap, Deque, Spsc,
 # SortedLinkedList, the treiber pool, FindMutView and the drop of element types that can panic.
