@@ -56,6 +56,8 @@ function ensureTip(doc: Document): TipState {
   el.className = 'ui-screentip'
   el.id = 'ui-screentip'
   el.setAttribute('role', 'tooltip')
+  // the top layer: a z-index does not reach above a modal dialog
+  el.setAttribute('popover', 'manual')
   const name = doc.createElement('span')
   name.className = 'ui-screentip-name'
   const kbd = doc.createElement('span')
@@ -85,6 +87,7 @@ function hide(): void {
   }
   if (tip && tip.el.style.visibility === 'visible') {
     tip.el.style.visibility = 'hidden'
+    tip.el.hidePopover()
     warmUntil = Date.now() + WARM_WINDOW_MS
   }
   described?.removeAttribute('aria-describedby')
@@ -114,6 +117,7 @@ function show(el: Element, doc: Document, refresh = false): void {
   t.el.style.visibility = 'hidden'
   t.el.style.left = '0px'
   t.el.style.top = '0px'
+  if (!refresh) t.el.showPopover()
   const anchorSel = el.getAttribute('data-tip-anchor')
   const rect = ((anchorSel && el.querySelector(anchorSel)) || el).getBoundingClientRect()
   const tipRect = t.el.getBoundingClientRect()

@@ -37,7 +37,7 @@ export { CARET_SVG } from '../caret'
 export function menuRowsKey(event: KeyboardEvent, close: (refocus: boolean) => void): void {
   const rows = [
     ...(event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>(
-      ':scope > button:not(:disabled)',
+      ':scope > button:not(:disabled), :scope > [role="group"] > button:not(:disabled)',
     ),
   ]
   const at = rows.indexOf(document.activeElement as HTMLButtonElement)

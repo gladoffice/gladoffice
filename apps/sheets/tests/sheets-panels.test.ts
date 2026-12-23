@@ -555,7 +555,7 @@ describe('chart panels', () => {
 
     // a Dropdown picks the legend position
     const legend = pane.querySelector<HTMLButtonElement>(
-      `.gs-dd-btn[aria-label="${en('appLegendPosition')}"]`,
+      `.gs-dd-btn[aria-label^="${en('appLegendPosition')}: "]`,
     )!
     click(legend)
     click(

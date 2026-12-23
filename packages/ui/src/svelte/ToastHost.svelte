@@ -23,11 +23,44 @@
     window.clearTimeout(clearTimer)
     window.cancelAnimationFrame(frame)
   }
+  /** where the focus was before one of the toast's buttons took it */
+  let before: HTMLElement | null = null
   const hide = (): void => {
     cancel()
     visible = false
+    if (pill?.contains(document.activeElement)) before?.focus({ preventScroll: true })
     // keep the node through the fade-out
     clearTimer = window.setTimeout(() => (toast = null), 200)
+  }
+  /** the toast's time is over: it waits on while the pointer or the keyboard focus is on it */
+  const expire = (): void => {
+    if (pill?.matches(':hover') || pill?.querySelector(':focus-visible'))
+      hideTimer = window.setTimeout(expire, 1000)
+    else hide()
+  }
+
+  /**
+   * Everything outside an open modal dialog is inert, the top layer included: the toast sits
+   * inside the dialog while that is open, else its buttons take no press and a screen reader
+   * does not hear it.
+   */
+  let home: Element | null = null
+  const place = (node: HTMLElement): void => {
+    const parent =
+      document.activeElement?.closest('dialog[open]') ??
+      [...document.querySelectorAll('dialog[open]')].at(-1) ??
+      home
+    if (!parent || parent === node.parentElement) return
+    parent.append(node)
+    node.showPopover()
+  }
+  function overDialogs(node: HTMLElement): () => void {
+    home = node.parentElement
+    node.showPopover()
+    place(node)
+    const watch = new MutationObserver(() => place(node))
+    watch.observe(document.body, { subtree: true, childList: true, attributeFilter: ['open'] })
+    return () => watch.disconnect()
   }
 
   // registered as the component starts, not on mount: a toast sent right after `mount()`
@@ -36,8 +69,12 @@
     cancel()
     toast = next
     // shown again: on top of the top layer, over a modal opened since the last one
-    pill?.hidePopover()
-    pill?.showPopover()
+    if (pill) {
+      // first out of a dialog just taken off the page, where a popover cannot show
+      place(pill)
+      pill.hidePopover()
+      pill.showPopover()
+    }
     // Mount hidden first: transitions do not run on insertion, so the show class
     // lands a frame later for the fade and slide to play.
     visible = false
@@ -55,7 +92,7 @@
           : next.kind === 'error' && copyError?.can(next.error)
             ? 8000
             : 4000)
-    hideTimer = window.setTimeout(hide, shownMs)
+    hideTimer = window.setTimeout(expire, shownMs)
   })
   onDestroy(() => {
     cancel()
@@ -71,7 +108,11 @@
     class:show={visible}
     role={toast.kind === 'error' ? 'alert' : 'status'}
     popover="manual"
-    {@attach (node) => node.showPopover()}
+    onfocusin={(event) => {
+      const from = event.relatedTarget
+      if (!pill?.contains(from as Node | null)) before = from as HTMLElement | null
+    }}
+    {@attach overDialogs}
   >
     <svg
       class="app-toast-icon"
