@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import {
+  ommlFragmentsOf,
   parseLazyMediaUrl,
   type CellParaPatch,
   type CellTextsPatch,
@@ -23,6 +24,7 @@ import {
   type TextboxParaPatch,
   type TextboxParasPatchSet,
 } from '@gladoffice/docx-engine'
+import { replaceEquations } from '../equation'
 import { shapeWrapOf } from '../floating-z-order'
 import type { PmNode } from '../convert'
 import { mergeRuns } from './generated-blocks'
@@ -525,18 +527,10 @@ export function fieldTextPatch(node: PmNode, original: Block): FieldTextPatch | 
   return Object.keys(patch).length > 0 ? patch : null
 }
 
-/** the file's paragraph with its equation replaced by the edited one; null when unedited */
+/** the file's paragraph with its equations replaced by the edited ones; null when unedited */
 export function formulaXmlPatch(node: PmNode, original: Block): string | null {
   const omml = (node.attrs?.formulaDisplay as FormulaDisplay | null)?.omml
   const was = original.formulaDisplay?.omml
-  if (!omml || !was || omml === was || !original.originalXml?.includes(was)) return null
-  return original.originalXml.replace(was, () => omml)
-}
-
-/** token edits of a paragraph that holds several equations, which formulaXmlPatch cannot place */
-export function formulaTokensPatch(node: PmNode, original: Block): string[] | null {
-  const current = node.attrs?.formulaDisplay as FormulaDisplay | null
-  const initial = original.formulaDisplay
-  if (!current || !initial || current.tokens.length !== initial.tokens.length) return null
-  return current.tokens.some((token, i) => token !== initial.tokens[i]) ? current.tokens : null
+  if (!omml || !was || omml === was || !original.originalXml) return null
+  return replaceEquations(original.originalXml, ommlFragmentsOf(was), ommlFragmentsOf(omml))
 }

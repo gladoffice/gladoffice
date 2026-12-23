@@ -43,14 +43,29 @@ describe('OMML display and inline equations', () => {
     const block = parsed.blocks[0]
     expect(block.type).toBe('paragraph')
     expect(block.runs!.map((r) => r.text).join('')).toBe('The area is\nA=πras shown.')
-    expect(block.runs!.find((r) => r.math)?.math?.omml).toBe(OMATH)
+    const display = `<m:oMathPara>${OMATH}</m:oMathPara>`
+    expect(block.runs!.find((r) => r.math)?.math?.omml).toBe(display)
     const runs = block.runs!.map((r) => (r.text === 'as shown.' ? { ...r, text: 'as drawn.' } : r))
     const saved = await saveDocx(parsed, [
       { kind: 'generated', block: { type: 'paragraph', runs } },
     ])
     const again = (await parseDocx(saved)).blocks[0]
     expect(again.runs!.map((r) => r.text).join('')).toBe('The area is\nA=πras drawn.')
-    expect(again.runs!.find((r) => r.math)?.math?.omml).toBe(OMATH)
+    expect(again.runs!.find((r) => r.math)?.math?.omml).toBe(display)
+  })
+
+  it('several display equations beside text keep a wrapper each', async () => {
+    const pr = '<m:oMathParaPr><m:jc m:val="left"/></m:oMathParaPr>'
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml:
+          `<w:p><w:r><w:t>Both:</w:t></w:r><m:oMathPara>${pr}${OMATH}${OMATH}</m:oMathPara>` +
+          `<w:r><w:t>and</w:t></w:r>${OMATH}</w:p>`,
+      }),
+    )
+    const math = parsed.blocks[0].runs!.flatMap((r) => (r.math ? [r.math.omml] : []))
+    const display = `<m:oMathPara>${pr}${OMATH}</m:oMathPara>`
+    expect(math).toEqual([display, display, OMATH])
   })
 
   it('a display equation inside a table cell is kept', async () => {
@@ -63,7 +78,7 @@ describe('OMML display and inline equations', () => {
     )
     const cell = parsed.blocks[0].table!.rows[0][0]
     const runs = cell.richParas?.[0]?.runs ?? []
-    expect(runs.find((r) => r.math)?.math?.omml).toBe(OMATH)
+    expect(runs.find((r) => r.math)?.math?.omml).toBe(`<m:oMathPara>${OMATH}</m:oMathPara>`)
     // Word centres a display equation (centerGroup) in its cell
     expect(cell.richParas?.[0]?.align).toBe('center')
   })

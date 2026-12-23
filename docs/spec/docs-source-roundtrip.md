@@ -354,10 +354,18 @@ engine.
   Reject and the comment commands act on it as on text. When a tracked note reference goes,
   the notes left of its kind are numbered again in the same undo step. An equation alone in its
   paragraph inside one `w:ins` or `w:del` is a tracked block, though its paragraph mark is not
-  tracked; an unedited one keeps its bytes. Acceptance:
+  tracked; an unedited one keeps its bytes. A paragraph of equations alone where only some are
+  tracked, or one replaces another (`w:del` and `w:ins` side by side), is a text paragraph with
+  an atom for each equation, so each change is accepted or rejected alone. A deletion of
+  atoms has a balloon like one of text: an equation and a phonetic guide by their text, a line
+  break as `↵`, the others by name (`[Image]`); so has a tracked deleted block that is an
+  equation or a picture. Acceptance:
   - `apps/docs/tests/atom-wrappers.test.ts`:
     `takes its number with it: the notes left are numbered again, in the same undo step`,
-    `an equation alone in its paragraph is accepted and rejected as a block`
+    `an equation alone in its paragraph is accepted and rejected as a block`,
+    `an equation replaced by another in a paragraph of their own is two changes`
+  - `apps/docs/tests/pagination-preview-revision-spots.test.ts`: `a deletion that holds only an
+atom has a balloon`, `a deleted equation or picture block has a balloon`
   - `apps/docs/tests/atom-wrappers.test.ts`, for each atom: `del stays`, `ins stays`,
     `moved stays`, `comment stays`, `content control stays`, `link stays`,
     `a comment on it is found, answered, extended and deleted`, `Accept and Reject act on it`

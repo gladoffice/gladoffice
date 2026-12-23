@@ -99,7 +99,13 @@ export {
   type ChartPatch,
   type ChartSeriesPatch,
 } from './chart'
-export { mathParagraphXml, mathTokensOf, ommlFragmentsOf, ommlToMathML } from './math'
+export {
+  displayMathAlign,
+  mathParagraphXml,
+  mathTokensOf,
+  ommlFragmentsOf,
+  ommlToMathML,
+} from './math'
 export {
   paragraphRevisionXml,
   readParagraphRevision,

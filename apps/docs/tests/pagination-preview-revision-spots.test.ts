@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { revGroupsOf } from '@gladoffice/docs-core/editor/margin-annotations'
+import { t } from '@gladoffice/docs-core/i18n/locale'
 import {
   measureRevisionSpots,
   mergeBalloonLists,
@@ -51,6 +52,60 @@ describe('revGroupsOf', () => {
       ['del', 'whole¶lead'],
     ])
     editor.destroy()
+  })
+
+  const groupsOf = (...content: JsonNode[]) => {
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: { type: 'doc', content },
+    })
+    const groups = revGroupsOf(editor.state.doc).map((g) => [g.kind, g.text])
+    editor.destroy()
+    return groups
+  }
+
+  it('a deletion that holds only an atom has a balloon', () => {
+    const atom = (type: string, attrs: Record<string, unknown> = {}): JsonNode => ({
+      type,
+      attrs,
+      marks: [del],
+    })
+    const deleted: [JsonNode, string][] = [
+      [atom('docInlineMath', { omml: '<m:oMath/>', text: 'E=mc' }), 'E=mc'],
+      [atom('docRuby', { base: '漢', rt: 'kan' }), '漢'],
+      [atom('docInlineImage', { dataUrl: '' }), `[${t('ribbonPicture')}]`],
+      [atom('docNoteRef', { kind: 'footnote', id: '2', num: 1 }), `[${t('editorFootnote')}]`],
+      [atom('docNoteRef', { kind: 'endnote', id: '2', num: 1 }), `[${t('editorEndnote')}]`],
+      [atom('docXeMark', { term: 'Term' }), `[${t('editorIndexEntry', { term: 'Term' })}]`],
+      [atom('hardBreak'), '↵'],
+    ]
+    for (const [node, label] of deleted) {
+      expect(groupsOf(para({}, text('a '), node, text(' b'))), node.type).toEqual([['del', label]])
+      // beside deleted text it is part of that balloon
+      expect(groupsOf(para({}, text('see ', [del]), node, text(' b')))).toEqual([
+        ['del', `see ${label}`],
+      ])
+      expect(groupsOf(para({}, text('a '), { ...node, marks: [] }))).toEqual([])
+    }
+  })
+
+  it('a deleted equation or picture block has a balloon', () => {
+    const block = (attrs: Record<string, unknown>): JsonNode => ({ type: 'docProtected', attrs })
+    const blockRevision = { kind: 'del', author: 'Bob' }
+    const equation = { formulaDisplay: { tokens: ['x', '=1'] }, blockType: 'passthrough' }
+    expect(
+      groupsOf(
+        block({ ...equation, blockRevision }),
+        para({}, text('between')),
+        block({ blockType: 'image', blockRevision }),
+        block({ ...equation, blockRevision: { ...blockRevision, kind: 'ins' } }),
+        block(equation),
+      ),
+    ).toEqual([
+      ['del', 'x=1'],
+      ['del', `[${t('ribbonPicture')}]`],
+    ])
   })
 })
 
