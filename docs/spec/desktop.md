@@ -781,7 +781,10 @@ versions rank alpha < beta < rc < 1.0.0 for dpkg` (tools/ci/tests/release-check.
   `Packages.gz`, the public key as `gladoffice.gpg` and `gladoffice.asc`, and a
   `_redirects` file that sends `pool/main/g/gladoffice/gladoffice_<version>_amd64.deb` to
   the tag's GitHub release asset with a 302, because a Cloudflare Pages file may not exceed
-  25 MiB; apt follows the redirect. The output folder is `dist-apt`, hosted as its own
+  25 MiB; apt follows the redirect. A pre-release's `~` gets a second rule with `%7e`: apt
+  asks for the path in that form, and Pages compares it as sent. Like every Pages site it
+  has a `_headers` file that detaches `NEL` and `Report-To`
+  ([architecture.md](architecture.md), Build and hosting). The output folder is `dist-apt`, hosted as its own
   Cloudflare Pages project at `apt.gladoffice.com` ([architecture.md](architecture.md#desktop-phase-10)).
 - **By hand** (README): command-line users add the repository with
 
@@ -798,7 +801,8 @@ debconf whether to add the signed apt repository, yes by default`, `the postinst
 source and key only with a yes, keeps a source file the user changed, and purge removes
 them` (under `bwrap` with a stand-in debconf), `a release .deb gets the debconf question
 and maintainer scripts`, `the apt repository lists the newest package with its hashes and
-redirects the pool to the release asset`, `latest.json lists the AppImage and the Windows
+redirects the pool to the release asset`, `the pool of a pre-release redirects the path as
+apt asks for it, with %7e for the ~`, `latest.json lists the AppImage and the Windows
 installer with their signatures at the tag`.
 
 ## Packages
@@ -1168,7 +1172,7 @@ update package with it (`<asset>.minisig`) and `SHA256SUMS`. The public halves a
 addon (`keys/updater.key.pub`; `PUBLIC_KEY` in `native/core/src/updates.rs`), the apt key in
 `apps/desktop/apt/gladoffice.{gpg,asc}`. After a release: download the workflow artifact
 `gladoffice-apt-repository` and deploy it to the Cloudflare Pages project for
-`apt.gladoffice.com` (`wrangler pages deploy dist-apt --project-name gladoffice-apt`, a
+`apt.gladoffice.com` (`wrangler pages deploy dist-apt --project-name gladoffice-apt --branch main`, a
 project made once with the custom domain `apt.gladoffice.com`).
 
 ## Owner steps for the Microsoft Store

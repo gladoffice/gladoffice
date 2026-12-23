@@ -233,6 +233,24 @@ test(
 )
 
 test(
+  'the pool of a pre-release redirects the path as apt asks for it, with %7e for the ~',
+  { skip: !hasDpkg },
+  (t) => {
+    const out = join(scratch(t), 'repo')
+    buildRepository(tinyDeb(scratch(t), '1.0.0~alpha.0.dev.4'), 'v1.0.0-alpha.0.dev.4', out)
+    const asset =
+      'https://github.com/gladoffice/gladoffice/releases/download/v1.0.0-alpha.0.dev.4/GladOffice-linux-amd64.deb'
+    assert.equal(
+      readFileSync(join(out, '_redirects'), 'utf8'),
+      `/pool/main/g/gladoffice/gladoffice_1.0.0~alpha.0.dev.4_amd64.deb ${asset} 302\n` +
+        `/pool/main/g/gladoffice/gladoffice_1.0.0%7ealpha.0.dev.4_amd64.deb ${asset} 302\n`,
+    )
+    // no error reports to Cloudflare, as on every Pages site (apps/web/config/static-headers.ts)
+    assert.equal(readFileSync(join(out, '_headers'), 'utf8'), '/*\n  ! NEL\n  ! Report-To\n')
+  },
+)
+
+test(
   "a pre-release .deb is packaged with Debian's ~ and the apt repository takes the tag in that form",
   { skip: !hasDpkg },
   (t) => {
