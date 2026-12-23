@@ -22,7 +22,13 @@ the strict rule of `math-syntax.ts` that the Code & Text preview uses, so `$5 an
 `Save $5 (20% off), now $20` stay text; text that would read as a formula when written
 back saves with `\$`, judged on the whole run of text between other inline nodes, so a
 formula split by formatting (`$**a**$`) is escaped too. A `$$…$$` block outside the LaTeX subset opens as its source and
-saves as the same block. A character reference in text, named or numeric (`&copy;`, `&#124;`,
+saves as the same block. An inline formula outside it (`$\ce{H2O}$`) opens as its source too,
+under a mark (`markdownFormula`) that saves it unescaped, as a formula, for as long as its text
+is still one, whatever formatting or tracked change splits it; a cut and paste keeps the mark. A
+row of a table reads `\|` as a plain `|` in code too, so code in a cell that holds an odd number
+of backslashes before a `|` saves as `<code>…</code>` with its punctuation as references
+(`<code>a&#92;&#124;b</code>`); a `<code>` element in that form, without other punctuation, is
+read as code and is not raw HTML. A character reference in text, named or numeric (`&copy;`, `&#124;`,
 `&nbsp;`), is read as its character, once, and saved as that character, escaped where Markdown
 needs it (`\|` in a cell, `&amp;`, `&lt;`); a line break by reference (`&#10;`) is read as a
 space. In code a reference stays as written. A link's address and title and a picture's address,
@@ -68,6 +74,10 @@ Acceptance criteria (test names):
 - `Markdown text that would read as a formula saves with escaped dollars`
 - `Markdown with KaTeX blackboard letters opens with its formula`
 - `Markdown block formulas outside the subset open as source and save`
+- `Markdown inline formulas outside the subset open as source and save as formulas`
+- `the source of a formula stays one through cut and paste`
+- `code that holds a backslash and a pipe in a table cell is written as <code>`
+- `Markdown code that holds a backslash and a pipe in a table cell saves and opens again`
 - `Markdown files preserve table cells and inline formatting after edits`
 - `Markdown files preserve inert image references without network requests`
 - `Markdown files embed data images and export replacement image bytes`

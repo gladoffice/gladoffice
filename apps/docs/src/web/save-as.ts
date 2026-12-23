@@ -10,6 +10,7 @@ import type { MarkdownDiagnostic } from '../renderer/markdown-files'
 import type { StyleMap } from '../renderer/style-gallery'
 import type { DocsExportFormat } from '../renderer/file-export'
 import type { DocInfo } from '@gladoffice/ooxml-repair/doc-info-fields'
+import { latexParserReady } from '@gladoffice/docs-core/editor/equation'
 import { documentPlainText } from '@gladoffice/docs-core/plain-text'
 import {
   DocsFormatError,
@@ -205,7 +206,8 @@ async function lossyMarkdown(document: JSONContent, styles?: StyleMap): Promise<
   return { bytes: exported.bytes, diagnostics: exported.diagnostics }
 }
 
-function plainText(document: JSONContent): DocsEncoded {
+async function plainText(document: JSONContent): Promise<DocsEncoded> {
+  await latexParserReady
   const { text, formatted } = documentPlainText(document)
   return {
     bytes: new TextEncoder().encode(text),

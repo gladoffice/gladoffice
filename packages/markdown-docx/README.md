@@ -10,7 +10,7 @@ writing are `@gladoffice/docx-engine`'s.
 
 ## API
 
-Exports `.`, `./diagrams`, `./off-thread`, `./math-syntax`, `./math-tokens`:
+Exports `.`, `./diagrams`, `./off-thread`, `./html-code`, `./math-syntax`, `./math-tokens`:
 
 - `markdownToDocx`, `markdownToHtml`, `htmlToMarkdown`, `parseMarkdown`, `serializeMarkdown`.
 - `parseMarkdownOffThread`, `lexMarkdownOffThread`, `MARKUP_LIMITS`, `MarkupLimitError`
