@@ -251,7 +251,12 @@ mid-sound`); a struck or plucked recording that opens loud opens at its attack, 
   noise (`keeps the attack noise of a struck note whose recording opens at its attack`); in
   playing, `a held note starts without the noise of its recording being cut`. In
   `doubleBass.bin` E2 and B flat 2 (pp) and B flat 3 and C sharp 4 (mf) were analysed this way on
-  2026-12-23; the other notes and models still come from the analysis before it. The two soft ones
+  2026-12-23; the other notes and models come from the analysis before it, and only the noise of their
+  first 35 ms was measured again that day, for the bowed strings but the cello, and for the brass, harmonica, flute and saxophone. It
+  was replaced in `violin.bin`, `viola.bin`, `doubleBass.bin`, `tuba.bin` and `winds-harmonica.bin`
+  (but not in the notes the fingerprint plays: F sharp 2 of the tuba, B flat 2 and C sharp 3 of the
+  double bass, mf and ff). In the trumpet, French horn, trombone, flute and saxophone models it would
+  change no note's start by 3 dB or more where it can be heard, so they stay. The two soft ones
   come from the E string, `samples/iowa/bass/split/Bass.arco.pp.sulE.E2.wav` and
   `Bass.arco.pp.sulE.Bb2.wav`, while the corpus index (`samples/notes/bass/index.json`) still
   names the D string's: before analysing the model again, point those two entries at the E string;
@@ -402,6 +407,12 @@ or ends` (`tests/voice-data.test.ts`).
   `cleanGuitar` and `slapBass`: a note over velocity 1 (an accent on a loud note) no longer falls
   silent; its string loss had turned into gain (`an accented electric guitar or bass note is not
 weaker than the same note at velocity 1`). Up to velocity 1 nothing changes.
+  `violin`, `viola` and `fiddle`, so also `stringSection`: soft slurred and long notes are no longer
+  up to 19 dB (viola 6 dB) louder than the same note bowed. `stringSection`: a note's level no longer
+  depends on its players' phases. `harp`: even from string to string. `piano`: F6 to G6 at full
+  velocity up to 8 dB louder. `harmonica`, `tuba`, `doubleBass`: no tick at the start of soft notes.
+  Not faults, measured the same day: `nylonGuitar` and `steelGuitar` are less uneven than the recorded
+  guitar, and fade from E5 up as it does; the `piano`'s soft F6 and G6 are in the recordings.
 - Shared parts of the chain (mixing, reverb, master) follow the same rule: a change that
   would alter how an existing score sounds is a new option or a new default for new
   scores, never a change of an existing one.
