@@ -33,7 +33,7 @@ type Evidence =
 const EVIDENCE: Record<string, Evidence[]> = {
   open: [{ shell: "key === 'o'" }],
   save: [{ shell: "key === 's'" }, { editor: "case 's':" }],
-  'save-as': [{ shell: 'saveTab(tab, event.shiftKey)' }],
+  'save-as': [{ shell: 'requestSave(tab, event.shiftKey)' }],
   print: [{ viewer: "mod && e.key.toLowerCase() === 'p'" }],
   'zoom-in': [{ viewer: "mod && (e.key === '=' || e.key === '+')" }],
   'zoom-out': [{ viewer: "mod && e.key === '-'" }],

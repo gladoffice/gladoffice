@@ -53,7 +53,7 @@ const g = (code: string, mods: Omit<Chord, 'code'> = {}): Evidence => ({
 const EVIDENCE: Record<string, Evidence[]> = {
   open: [{ shell: "key === 'o'" }],
   save: [{ shell: "key === 's'" }],
-  'save-as': [{ shell: 'saveTab(tab, event.shiftKey)' }],
+  'save-as': [{ shell: 'requestSave(tab, event.shiftKey)' }],
   print: [g('KeyP', { mod: true })],
   undo: [{ univer: 'ui', binding: 'binding: 90 | 4096' }],
   redo: [

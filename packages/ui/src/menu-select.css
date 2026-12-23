@@ -94,3 +94,9 @@
     min-height: 44px;
   }
 }
+
+/* an editable one: its field has no ring of its own */
+.menu-select-edit:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
