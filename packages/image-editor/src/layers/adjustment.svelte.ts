@@ -95,7 +95,7 @@ export async function editAdjustment(
       values: structuredClone(layer.adjustment!.values),
       session,
     },
-    { replaced: () => session.cancel() },
+    { previews: true, replaced: () => session.cancel() },
   )
 }
 

@@ -182,14 +182,13 @@ export async function mountEditor(
         await doc.settled()
         const now = { rev, step: doc.stepId }
         const chosen = FORMATS.find((f) => f.id === options?.format)
-        const committed = <T>(write: () => Promise<T>) =>
-          controller.editMode ? controller.editMode.committed(write) : write()
         // an export is written under its own name; the scene's file and name stay
-        if (chosen?.export) return { ...(await committed(() => exported(chosen))), rev: now.rev }
+        if (chosen?.export)
+          return { ...(await controller.committed(() => exported(chosen))), rev: now.rev }
         if (chosen && !name.toLowerCase().endsWith('.glb')) name = `${base(name)}.glb`
         if (!options?.background) captured = now
         if (original && !doc.dirty && !converted && !chosen) return { ...original, rev: now.rev }
-        return { ...file(await committed(() => doc.save()), GLB, name), rev: now.rev }
+        return { ...file(await controller.committed(() => doc.save()), GLB, name), rev: now.rev }
       }),
     saveFormats: () => FORMATS,
     saved(saved: OfficeFile, savedRev?: number) {
@@ -207,8 +206,7 @@ export async function mountEditor(
     async exportAs(id) {
       const as = EXPORTS.find((f) => f.id === id)
       if (!as) throw new Error(`No export ${id}`)
-      await controller.idle()
-      return exported(as)
+      return controller.alone(() => controller.committed(() => exported(as)))
     },
     focus: () => container.querySelector<HTMLElement>('.s3-editor')?.focus(),
     async undo() {

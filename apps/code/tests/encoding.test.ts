@@ -243,6 +243,15 @@ describe('encodings and line endings in Code & Text', () => {
     second.handle.dispose()
   })
 
+  it("choosing the file's own encoding is no change: untouched text keeps its bytes", async () => {
+    const original = file('cities.txt', encodeText(`${chinese}😀`, 'gb18030', false)!)
+    const { handle, choose, ctx } = await open(original)
+    choose('encoding', 'save', 'gb18030')
+    expect(ctx.onDirty).not.toHaveBeenCalled()
+    expect((await handle.save()).bytes).toBe(original.bytes)
+    handle.dispose()
+  })
+
   it('a recovery copy keeps the chosen save encoding after a reload', async () => {
     const first = await open(file('cities.txt', gbk()))
     first.editor.dispatch({ changes: { from: 0, insert: '新' } })

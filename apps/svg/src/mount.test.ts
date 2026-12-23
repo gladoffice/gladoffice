@@ -330,6 +330,18 @@ describe('SVG editor', () => {
     tab.handle.dispose()
   })
 
+  it('an undo back to the opened drawing while a save writes is in the next save', async () => {
+    const tab = await open(svgFile(SOURCE))
+    const before = (await savedProject(tab)).rootIds.length
+    await deleteTopLayer(tab)
+    const writing = await tab.handle.save()
+    undo(tab)
+    expect(tab.context.onEdit).toHaveBeenLastCalledWith(2)
+    tab.handle.saved?.(writing, writing.rev)
+    expect((await savedProject(tab)).rootIds).toHaveLength(before)
+    tab.handle.dispose()
+  })
+
   it('a capture reads the committed document before it awaits', async () => {
     const tab = await open(svgFile(SOURCE))
     await deleteTopLayer(tab)
