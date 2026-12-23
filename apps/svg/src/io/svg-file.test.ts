@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { bone, group, makeProject, rect } from '../bones/testing'
 import { createDefaultProject, createRect } from '../model/factories'
 import type { Project } from '../model/types'
@@ -152,6 +152,23 @@ describe('SVG file format', () => {
     expect(
       readSvgFile(serializeSvgFile(opened.project), 'broken.svg').project.preserved?.head.join(''),
     ).not.toContain(GLADOFFICE_SVG_NAMESPACE)
+  })
+
+  it('the import parses the markup once', () => {
+    const parsed = vi.spyOn(DOMParser.prototype, 'parseFromString')
+    readSvgFile(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><title>Tile</title>' +
+        '<g><rect width="4" height="4"/></g></svg>',
+      'plain.svg',
+    )
+    expect(parsed).toHaveBeenCalledTimes(1)
+    parsed.mockRestore()
+  })
+
+  it('markup that is not well formed is refused', () => {
+    expect(() =>
+      readSvgFile('<svg xmlns="http://www.w3.org/2000/svg"><g></svg>', 'cut.svg'),
+    ).toThrow(/Unable to import SVG/)
   })
 
   it('imports an SVG from elsewhere', () => {

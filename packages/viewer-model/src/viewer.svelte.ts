@@ -7,14 +7,8 @@ import { mount, unmount } from 'svelte'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import type { Converter, Viewer } from '@gladoffice/viewer-kit'
 import { MODEL_FORMATS } from './formats'
-import {
-  ModelError,
-  disposeObject,
-  loadModel,
-  modelStats,
-  saveModel,
-  type ModelFormat,
-} from '@gladoffice/scene3d-core/io'
+import { ModelError, disposeObject, saveModel, type ModelFormat } from '@gladoffice/scene3d-core/io'
+import { readForView } from './read'
 import { SceneView } from '@gladoffice/scene3d-core/view'
 import { stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import ModelActions from './ModelActions.svelte'
@@ -43,9 +37,9 @@ export async function openModel(file: OfficeFile, context: EditorContext): Promi
   } catch (error) {
     throw new Error(t('errorWebgl'), { cause: error })
   }
-  let loaded: Awaited<ReturnType<typeof loadModel>>
+  let loaded: Awaited<ReturnType<typeof readForView>>
   try {
-    loaded = await loadModel(file.bytes, file.name, { renderer: view.renderer })
+    loaded = await readForView(file.bytes, file.name, { renderer: view.renderer })
   } catch (error) {
     view.dispose()
     const code = error instanceof ModelError ? error.code : 'unreadable'
@@ -54,7 +48,7 @@ export async function openModel(file: OfficeFile, context: EditorContext): Promi
   }
   view.root.add(loaded.object)
   view.resetView()
-  const stats = modelStats(loaded.object)
+  const { stats } = loaded
 
   const converters: Converter[] = Object.values(MODEL_FORMATS).map((format) => ({
     ...format,

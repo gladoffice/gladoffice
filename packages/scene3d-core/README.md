@@ -11,7 +11,7 @@ on pages and Office's `am3d:model3d`. The editor is `apps/scene3d`, the catalogu
 
 Subpath exports only (no root), so each user loads what it needs:
 
-- `./io`: `loadModel`, `saveModel`, `modelStats`. `./view`, `./view/rig`: `SceneView`, picking, the light rig.
+- `./io`: `loadModel`, `saveModel`, `modelStats`. `./io/obj`: an OBJ read and packed in a worker. `./view`, `./view/rig`: `SceneView`, picking, the light rig.
 - `./doc`: `SceneDoc`, `SceneOpError`, `LIMITS`. `./recipe`: parametric objects.
 - `./render`: `renderPicture`, `renderFrames`. `./anim`: playback (`Player`), keys and clips.
 - `./agent`: op catalogue, `applyOps`, read, check, guide. `./mesh`: modelling. `./am3d`: Office 3D.

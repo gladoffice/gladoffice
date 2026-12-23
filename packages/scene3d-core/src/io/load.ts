@@ -18,7 +18,6 @@ import {
   type WebGLRenderer,
 } from 'three'
 import { GLTFLoader, type GLTFParser } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js'
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js'
 import {
   ModelError,
@@ -32,6 +31,7 @@ import {
   outsideFiles,
   requires,
 } from './gltf'
+import { MAX_TEXT_TRIANGLES, readObj } from './obj'
 import { filePicture, pictureTexture, readPictures } from './pictures'
 import { leaveOutExtensions, restOf, type ModelRest } from './rest'
 
@@ -82,49 +82,27 @@ export async function loadModel(
         animations: [],
       }
     }
-    if (ext === 'obj') {
-      const text = new TextDecoder().decode(bytes)
-      const object = new OBJLoader().parse(text)
-      // nothing read from bytes with no OBJ statement: not an OBJ (viewers.md, The viewer frame)
-      if (!object.children.length && !OBJ_STATEMENT.test(text)) throw new Error('Not an OBJ')
-      const missing = [...text.matchAll(/^\s*mtllib\s+(.+?)\s*$/gm)].map((m) => m[1]!)
-      return { object, missing, animations: [] }
-    }
+    if (ext === 'obj') return { ...readObj(bytes), animations: [] }
   } catch {
     throw new ModelError('unreadable')
   }
   return loadGltf(bytes, buffer, options)
 }
 
-/** a line an OBJ file may hold: a statement three's reader knows, or a comment */
-const OBJ_STATEMENT = /^[ \t]*(?:#|(?:v|vt|vn|vp|f|l|p|o|g|s|usemtl|mtllib)[ \t])/m
-
-/** triangles a text model (OBJ, ASCII STL) may have: three's readers hold them as plain
- * numbers first, and 3 million took over 2 GB (security review 2026-11-13) */
-const MAX_TEXT_TRIANGLES = 1_000_000
 /** nodes a glTF may have: the scene document's own limit (LIMITS.nodes) */
 const MAX_MODEL_NODES = 10_000
 
 /**
  * Whether a model file is small enough to hand to three.js, judged without reading it: an
- * OBJ's faces and an ASCII STL's facets counted, a glTF's nodes counted from its JSON.
+ * ASCII STL's facets counted, a glTF's nodes counted from its JSON (readObj counts an OBJ's).
  */
 function withinLimits(bytes: Uint8Array, ext: string | undefined): boolean {
-  if (ext === 'obj' || (ext === 'stl' && !binaryStl(bytes))) {
-    const text = new TextDecoder().decode(bytes)
+  if (ext === 'stl' && !binaryStl(bytes)) {
     let triangles = 0
-    if (ext === 'obj') {
-      for (const m of text.matchAll(/^[ \t]*f[ \t]+(.*)$/gm)) {
-        triangles += Math.max(1, m[1]!.trim().split(/\s+/).length - 2)
-        if (triangles > MAX_TEXT_TRIANGLES) return false
-      }
-    } else {
-      for (const _ of text.matchAll(/\bfacet\b/g))
-        if (++triangles > MAX_TEXT_TRIANGLES) return false
-    }
-    return true
+    for (const _ of new TextDecoder().decode(bytes).matchAll(/\bfacet\b/g))
+      if (++triangles > MAX_TEXT_TRIANGLES) return false
   }
-  if (ext === 'stl') return true
+  if (ext === 'stl' || ext === 'obj') return true
   try {
     const nodes = (gltfJson(bytes) as { nodes?: unknown }).nodes
     return !Array.isArray(nodes) || nodes.length <= MAX_MODEL_NODES

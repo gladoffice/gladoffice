@@ -26,7 +26,10 @@ afterEach(() => {
 describe('opening a large picture', () => {
   it("the format worker scales a large picture to the editor's size and transfers it", async () => {
     // a TIFF wider than the editor's largest side
-    const tiff = await answer({ op: 'decode-tiff', bytes: encodeTiff(solid(5000, 4, [200, 10, 10, 255])) })
+    const tiff = await answer({
+      op: 'decode-tiff',
+      bytes: encodeTiff(solid(5000, 4, [200, 10, 10, 255])),
+    })
     if (!('pixels' in tiff) || !tiff.pixels || !('from' in tiff)) throw new Error('no pixels')
     expect([tiff.pixels.width, tiff.pixels.height]).toEqual([MAX_SIDE, 3])
     expect(tiff.from).toEqual({ width: 5000, height: 4 })
@@ -79,7 +82,10 @@ describe('opening a large picture', () => {
     vi.stubGlobal('OffscreenCanvas', FakeCanvas)
     vi.stubGlobal('Worker', class {})
     vi.stubGlobal('createImageBitmap', async () => new FakeBitmap(size[0]!, size[1]!))
-    const png = () => new Blob([Uint8Array.of(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)], { type: 'image/png' })
+    const png = () =>
+      new Blob([Uint8Array.of(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)], {
+        type: 'image/png',
+      })
 
     // 0.8 megapixels: drawn here
     const small = await decode(png())
@@ -98,5 +104,62 @@ describe('opening a large picture', () => {
     expect([request.width, request.height]).toEqual([3000, 2000])
     expect(transfer).toEqual([request.bitmap])
     expect(large.pixels.width).toBe(4)
+  })
+
+  /** opens an SVG of `size` in `brand`'s engine; what was drawn, and where to */
+  async function openSvg(size: [number, number], brand: string, bitmaps = true) {
+    const drawn: [unknown, number, number][] = []
+    class FakeBitmap {
+      width = size[0]
+      height = size[1]
+      close() {}
+    }
+    class FakeImage {
+      src = ''
+      naturalWidth = size[0]
+      naturalHeight = size[1]
+      decode = async () => {}
+    }
+    class FakeCanvas {
+      constructor(
+        readonly width: number,
+        readonly height: number,
+      ) {}
+      getContext = () => ({
+        fillRect: () => {},
+        clearRect: () => {},
+        drawImage: (source: unknown, _x: number, _y: number, w: number, h: number) =>
+          drawn.push([source, w, h]),
+        getImageData: (_x: number, _y: number, w: number, h: number) => ({
+          data: new Uint8ClampedArray(w * h * 4).fill(255),
+        }),
+      })
+    }
+    vi.stubGlobal('navigator', { userAgentData: { brands: [{ brand }] } })
+    vi.stubGlobal('Image', FakeImage)
+    vi.stubGlobal('OffscreenCanvas', FakeCanvas)
+    vi.stubGlobal('createImageBitmap', async (source: unknown) => {
+      if (!bitmaps || source instanceof Blob) throw new DOMException('no', 'InvalidStateError')
+      return new FakeBitmap()
+    })
+    const svg = new Blob(['<svg xmlns="http://www.w3.org/2000/svg"/>'], { type: 'image/svg+xml' })
+    const { pixels, type } = await decode(svg)
+    expect(type).toBe('image/svg+xml')
+    expect(drawn).toHaveLength(1)
+    const [source, w, h] = drawn[0]!
+    expect([pixels.width, pixels.height]).toEqual([w, h])
+    return { bitmap: source instanceof FakeBitmap, w, h }
+  }
+
+  it('an SVG is drawn from a bitmap of its image element', async () => {
+    expect(await openSvg([300, 200], 'Chromium')).toEqual({ bitmap: true, w: 300, h: 200 })
+  })
+
+  it('an SVG larger than the editor or without a bitmap is drawn from its element', async () => {
+    const wide = await openSvg([MAX_SIDE * 2, 100], 'Chromium')
+    expect(wide).toEqual({ bitmap: false, w: MAX_SIDE, h: 50 })
+    expect((await openSvg([0, 0], 'Chromium')).bitmap).toBe(false)
+    expect((await openSvg([300, 200], 'Chromium', false)).bitmap).toBe(false)
+    expect((await openSvg([300, 200], 'Other')).bitmap).toBe(false)
   })
 })
