@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { PictureDoc } from '../src/doc'
+import { makeLayer, PictureDoc } from '../src/doc'
 import { fitLayersToEditor, fitToEditor } from '../src/size/fit-editor'
 import { History, TILE } from '../src/history'
 import { Smoother, dabRadius } from '../src/paint'
@@ -8,7 +8,7 @@ import { Stroke } from '../src/stroke'
 import { patchFrom } from '../src/clone'
 import { fillSelection, patchRegion } from '../src/patch'
 import { inpaint } from '../src/patchmatch'
-import { blank, flatten, type Pixels } from '../src/pixels'
+import { blank, cloneLayer, flatten, type Layer, type Pixels } from '../src/pixels'
 import {
   bounds,
   combine,
@@ -30,6 +30,18 @@ function solid(w: number, h: number, rgba: number[]): Pixels {
 const at = (p: Pixels, x: number, y: number) => [
   ...p.data.subarray((y * p.width + x) * 4, (y * p.width + x) * 4 + 4),
 ]
+
+it('a cloned layer keeps its pixels and its mask when the layer is painted on', () => {
+  const white = [255, 255, 255, 255]
+  const layer: Layer = { ...makeLayer(solid(4, 4, white), 'A'), opacity: 0.5 }
+  layer.mask = makeLayer(solid(4, 4, white), 'Mask')
+  const copy = cloneLayer(layer)
+  layer.pixels.data.fill(0)
+  layer.mask.pixels.data.fill(0)
+  expect(copy).toMatchObject({ id: layer.id, name: 'A', opacity: 0.5 })
+  expect(at(copy.pixels, 3, 3)).toEqual(white)
+  expect(at(copy.mask!.pixels, 3, 3)).toEqual(white)
+})
 
 describe('history', () => {
   it('a step taken after undoing back from the saved one is a change, the same number of steps or not', () => {

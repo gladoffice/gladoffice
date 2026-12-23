@@ -10,6 +10,7 @@ import type { Decoded, DecodeOptions, SaveType } from './codec'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc, type SavePoint } from './doc'
+import { cloneLayer } from './pixels'
 import { canvasWrites, FORMATS, typeFor } from './save-formats'
 import type { SaveOptions } from './formats/save-options'
 import type { Params } from '@gladoffice/i18n'
@@ -331,8 +332,9 @@ export async function mountEditor(
    * The picture encoded as a long action of its own (docs/spec/image-editor.md, Busy): it
    * starts once what is under way has landed and no other holds the editor (after a Save As's
    * options are confirmed), and nothing changes the picture until its bytes are made. A
-   * recovery copy has only its queue turn: it comes unasked, and a hold would lose the click
-   * the person is making
+   * recovery copy comes unasked, and a hold or a long turn would lose the click or the stroke
+   * the person is making: it copies the layers before its first await, so in its queue turn,
+   * and encodes that copy after the turn
    */
   async function capture(
     type: SaveType,
@@ -344,15 +346,20 @@ export async function mountEditor(
     if (!background) editor?.context().hold('save')
     let bytes: Uint8Array
     const captured = rev
+    const from = original
     try {
       const point = doc.savePoint()
+      const { width, height, active, paper, info } = doc
+      const picture = background
+        ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info }
+        : doc
       bytes = await (
         await codec()
       ).saveBytes(
-        doc,
+        picture,
         type,
         options,
-        original?.bytes,
+        from?.bytes,
         editor && ((chunk) => editor.context().t('pngTextDamaged', { chunk })),
       )
       written.set(bytes, point)
@@ -360,7 +367,7 @@ export async function mountEditor(
       if (!background) editor?.context().release('save')
     }
     return {
-      id: original?.id ?? untitledId,
+      id: from?.id ?? untitledId,
       name: fileName,
       bytes,
       mimeType: type,
@@ -442,14 +449,17 @@ export async function mountEditor(
         // in another format (an export, shell.md › Save as type) never calls
         if (original && !doc.dirty && !converted && !format) {
           written.set(original.bytes, doc.savePoint())
-          return { ...original, rev }
+          return { file: { ...original, rev } }
         }
-        return capture(type, named(name), picked, options?.background)
+        // in an object, so that the promise does not hold a recovery copy's turn
+        return { file: capture(type, named(name), picked, options?.background) }
       }
       if (options?.background && props.editor) {
-        return props.editor.context().enqueue(perform, { check: checkRecovery, finish: true })
+        const context = props.editor.context()
+        return (await context.enqueue(perform, { check: checkRecovery, finish: true })).file
       }
-      return props.editor ? props.editor.enqueue(perform) : perform()
+      const finished = async () => (await perform()).file
+      return props.editor ? props.editor.enqueue(finished) : finished()
     },
     saveFormats: () => formats,
     saved(file) {

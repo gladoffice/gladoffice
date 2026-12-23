@@ -100,7 +100,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
-- [ ] Image editor: a press on the canvas during a background recovery copy (100 to 200 ms, after 15 s of input at the latest) is still ignored, so a brush stroke started then is lost (found 2026-12-23; docs/spec/image-editor.md, Busy). Let the copy give way to the stroke, or start the stroke once the copy has its pixels
+- [x] Image editor: a brush stroke pressed while a background recovery copy encodes is no longer lost (2026-12-23; alpha/image-stroke-1223): the copy takes the layers' pixels in its queue turn and encodes them after it — spec: docs/spec/image-editor.md, Busy
 - [ ] Safari never fires `loadingdone` on `document.fonts`: Docs, the web shell and the Sheets ribbon rely on it too and may miss a font that arrives late, as the Sheets grid did (fixed 2026-12-23; not measured there). Measure in WebKit first, then share the grid's way
 - [ ] With the next docs text change: the author examples "GPT 6.2 Astra" of the music library search (`packages/cli/src/commands/music.ts`, `packages/cli/src/mcp/tools-media.ts`, `apps/web/src/control-catalog.ts`) name an author no piece has; say "Claude Opus 5.6", with the translated docs pages `cli` and `mcp`.
 - [ ] Until the first `assets:save music` is committed in gladoffice/assets, one worktree at a time edits the music library: `undoneBySaving` (`tools/packs/snapshots.mjs`) cannot see old songs put back by a second one whose edit began before that commit, as the clone held no version of them then. From that commit on a new edit is safe; delete this line then.

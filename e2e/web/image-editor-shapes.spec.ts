@@ -60,7 +60,7 @@ test("two rectangles make two shape layers; one's fill changes, it moves and is 
   expect(await colourAt(canvas, 0.275, 0.4)).toEqual([0, 0, 0])
 
   // the Move tool drags it down: its pixels are at the new place (a press while the tool's
-  // code loads, or while a recovery copy holds the editor, is refused: Busy)
+  // code loads is refused: Busy)
   await root.locator('[data-pe-group="move"]').click()
   await imageToolReady(root, 'move')
   await drag(page, canvas, [0.625, 0.4], [0.625, 0.7])

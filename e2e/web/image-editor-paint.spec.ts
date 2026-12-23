@@ -3,7 +3,7 @@
 // a shape drawn on a new picture, each taken away by one undo; a brush drag paints from the
 // press point to the release point (Tools › Smoothing).
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { chooseImageTool, editor, fallbackFileApis } from './helpers'
+import { chooseImageTool, editor, fallbackFileApis, imageToolReady } from './helpers'
 
 test.setTimeout(120_000)
 
@@ -60,6 +60,50 @@ test('a gradient and a shape are drawn and each undoes in one step', async ({ pa
   await undo.click()
   await expect.poll(() => centre(canvas)).toEqual([255, 255, 255])
   await expect(undo).toBeDisabled()
+})
+
+test('a stroke drawn while a recovery copy encodes is kept', async ({ page }) => {
+  // the copy's encoder waits until the test lets it go
+  await page.addInitScript(() => {
+    const encoder = { held: false, waiting: 0, release: () => {} }
+    const gate = new Promise<void>((resolve) => (encoder.release = resolve))
+    const real = OffscreenCanvas.prototype.convertToBlob
+    OffscreenCanvas.prototype.convertToBlob = async function (options) {
+      if (encoder.held) {
+        encoder.waiting++
+        await gate
+      }
+      return real.call(this, options)
+    }
+    Object.assign(window, { __encoder: encoder })
+  })
+  type Held = { __encoder: { held: boolean; waiting: number; release(): void } }
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect.poll(() => centre(canvas)).toEqual([255, 255, 255])
+  await imageToolReady(root, 'brush')
+  const undo = root.getByRole('button', { name: 'Undo', exact: true })
+  await drag(page, canvas, [-150, -100], [150, -100])
+  await expect(undo).toBeEnabled()
+
+  // the page is hidden, which asks for a copy at once (quality.md, Recovery copies)
+  await page.evaluate(() => {
+    ;(window as unknown as Held).__encoder.held = true
+    Object.defineProperty(document, 'hidden', { value: true, configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    Reflect.deleteProperty(document, 'hidden')
+  })
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as Held).__encoder.waiting))
+    .toBeGreaterThan(0)
+  await drag(page, canvas, [-150, 0], [150, 0])
+  await expect.poll(() => centre(canvas)).toEqual([0, 0, 0])
+  await page.evaluate(() => (window as unknown as Held).__encoder.release())
+  // a step of its own: one undo takes it and leaves the first stroke
+  await undo.click()
+  await expect.poll(() => centre(canvas)).toEqual([255, 255, 255])
+  await expect(undo).toBeEnabled()
 })
 
 test('a mouse drag paints from the press point to the release point', async ({ page }) => {
