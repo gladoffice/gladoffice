@@ -82,8 +82,8 @@ test('a picked shape is drawn by dragging on the slide; Shift keeps it square; E
   // polled: the two boxes are read one after the other, and a refit may fall between them
   await expect
     .poll(async () => {
-      const drawn = (await shapes.first().boundingBox())!
-      const box = await slideBox()
+      const [drawn, box] = [await shapes.first().boundingBox(), await slide.boundingBox()]
+      if (!drawn || !box) return NaN
       return Math.max(
         Math.abs(drawn.width / box.width - 0.3),
         Math.abs(drawn.height / box.height - 0.2),

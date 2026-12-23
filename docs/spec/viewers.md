@@ -414,7 +414,11 @@ inflates to at most 32 MB, a real font in full`).
   it has no identifier) are the FB2's. An FBZ without an FB2 is unreadable.
 
 - Paginated or scrolled reading; previous and next page by buttons, arrow keys, Page Up
-  and Down, and swipes; a progress slider with the chapter's name.
+  and Down, and swipes; a progress slider with the chapter's name. A button or key pressed
+  while the last turn still runs (it loads the next chapter, and the paginator takes no other
+  turn for 100 ms) turns the page after it, so paging quickly loses no press; a held key adds
+  no turn meanwhile, so it stops when released (`reader-ui.test.ts`: `a page turn asked for
+while the last one settles follows it; a held key adds none`).
 - A side panel with **Contents** (the book's table of contents, the current chapter
   marked), **Bookmarks** and **Notes** (highlights, each with an optional note). On a
   phone (600 px or narrower) the panel lies over the page; its button (a disclosure:
@@ -452,8 +456,10 @@ link and the arrow keys work from inside the page`).
 - The position, bookmarks, highlights and notes are remembered per book (keyed by the
   book's identifier, else a hash of its bytes) in `localStorage['gladoffice.ebook.readerState']`,
   at most 200 books, the oldest dropped first. The position is written half a second after the
-  last turn, or when the viewer closes before that (`reader-ui.test.ts`: `a book closed right
-after a page turn keeps that place`).
+  last turn, or before that when the viewer closes or the browser tab is hidden, closed or
+  reloaded: the storage is synchronous, so the write ends before the page does
+  (`reader-ui.test.ts`: `a book closed right after a page turn keeps that place`, `a browser
+tab closed, reloaded or hidden right after a page turn keeps that place`).
 - **Edit as a document**: one button in the File row converts the book to DOCX and opens
   it in a new Docs tab (`EditorContext.openNew`).
 - A DRM-protected book (an EPUB with `META-INF/encryption.xml` naming anything but font

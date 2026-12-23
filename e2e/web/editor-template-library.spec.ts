@@ -64,7 +64,8 @@ async function expectOverWholeWindow(page: Page, library: Locator): Promise<void
   const frameBox = (await page.locator('.editor-panel:not([hidden]) iframe').boundingBox())!
   await expect
     .poll(async () => {
-      const box = (await library.boundingBox())!
+      const box = await library.boundingBox()
+      if (!box) return null
       return [
         Math.round(box.x + box.width / 2 - (frameBox.x + frameBox.width / 2)),
         Math.round(box.y + box.height / 2 - (frameBox.y + frameBox.height / 2)),

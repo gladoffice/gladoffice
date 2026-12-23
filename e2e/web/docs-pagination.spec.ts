@@ -155,7 +155,7 @@ test('a page ending in balanced columns keeps the paper height, and its foot str
   const scale = async () => (await paper.boundingBox())!.width / ((11906 / 1440) * 96)
   // the canvas ends at the A4 paper bottom, not at the stacked flow's end
   await expect
-    .poll(async () => Math.round((await paper.boundingBox())!.height / (await scale())))
+    .poll(async () => Math.round(((await paper.boundingBox())?.height ?? NaN) / (await scale())))
     .toBe(Math.round((16838 / 1440) * 96))
   // the strip sits at the paper foot (Word), not its page offset below the anchor
   const box = frame.locator('.doc-textbox', { hasText: 'Contact strip' })
@@ -208,7 +208,7 @@ test('a foot strip anchored on page 1 stays at that page foot and opens no page'
   const sheet = (16838 / 1440) * 96
   await expect
     .poll(async () =>
-      Math.abs((await paper.boundingBox())!.height / (await scale()) - (2 * sheet + 28)),
+      Math.abs(((await paper.boundingBox())?.height ?? NaN) / (await scale()) - (2 * sheet + 28)),
     )
     .toBeLessThan(2)
 })

@@ -51,7 +51,7 @@ test('a table is inserted, edited, saved as pptx and reopened', async ({ page },
   await page.mouse.move(border.x + border.width / 2 + 60, y, { steps: 5 })
   await page.mouse.up()
   await expect
-    .poll(async () => (await table.locator('[data-cell="0:0"]').boundingBox())!.width)
+    .poll(async () => (await table.locator('[data-cell="0:0"]').boundingBox())?.width ?? NaN)
     .toBeGreaterThan(first.width + 40)
 
   // a table style colours the header row; it saves as the cells' fills

@@ -1388,7 +1388,7 @@ test('the top bar names the style site and holds its search, folding to an icon 
   await expect(page.locator('div.bar')).toHaveCount(0)
   // the bar stays at the top as the page scrolls
   await page.mouse.wheel(0, 1500)
-  await expect.poll(async () => (await bar.boundingBox())!.y).toBe(0)
+  await expect.poll(async () => (await bar.boundingBox())?.y).toBe(0)
   // Home: "/ Styles" is the current page; the browser keeps its own search box
   await page.goto('/styles/')
   await expect(bar.locator('a.brand')).toHaveAttribute('aria-current', 'page')
@@ -1410,12 +1410,13 @@ test('the top bar names the style site and holds its search, folding to an icon 
     )
     expect(overflow, `${width}`).toBeLessThanOrEqual(0)
     await field.click()
-    await expect.poll(async () => (await field.boundingBox())!.width).toBeGreaterThan(width - 120)
+    const fieldWidth = async () => (await field.boundingBox())?.width ?? NaN
+    await expect.poll(fieldWidth).toBeGreaterThan(width - 120)
     await field.fill('woodcut')
     await expect(page.getByRole('option').first()).toBeVisible()
     await page.keyboard.press('Escape')
     await page.keyboard.press('Escape')
-    await expect.poll(async () => (await field.boundingBox())!.width).toBeLessThanOrEqual(40)
+    await expect.poll(fieldWidth).toBeLessThanOrEqual(40)
   }
   expect(foreign).toEqual([])
 })
@@ -1738,7 +1739,9 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   await page.mouse.move(400, 400)
   await page.mouse.wheel(0, 200)
   const bar = (await page.locator('header.shell-bar').boundingBox())!
-  await expect.poll(async () => Math.round((await block.boundingBox())!.y - bar.height)).toBe(12)
+  await expect
+    .poll(async () => Math.round(((await block.boundingBox())?.y ?? NaN) - bar.height))
+    .toBe(12)
   await page.mouse.wheel(0, -200)
   await page.setViewportSize({ width: 1280, height: 900 })
   // a year far from the vocabulary's 2026-2030: Chinese New Year 1950 on 17 February

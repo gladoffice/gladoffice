@@ -172,10 +172,11 @@ test('Sheets Ctrl+Alt+1 resets the zoom and Ctrl+Shift+U unfolds the formula bar
 
   const bar = frame.locator('[data-u-comp="formula-bar"]')
   const before = (await bar.boundingBox())!.height
+  const height = async () => (await bar.boundingBox())?.height ?? NaN
   await page.keyboard.press('Control+Shift+KeyU')
-  await expect.poll(async () => (await bar.boundingBox())!.height).toBeGreaterThan(before)
+  await expect.poll(height).toBeGreaterThan(before)
   await page.keyboard.press('Control+Shift+KeyU')
-  await expect.poll(async () => (await bar.boundingBox())!.height).toBe(before)
+  await expect.poll(height).toBe(before)
 })
 
 test('Sheets Shift+F2 opens the note editor on the active cell', async ({ page }) => {

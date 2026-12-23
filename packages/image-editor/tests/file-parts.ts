@@ -37,7 +37,7 @@ export function icc(primaries: keyof typeof PRIMARIES, space = 'RGB '): Uint8Arr
 }
 
 /** a tag, its field type (2 text, 3 SHORT, 4 LONG, 7 bytes) and its value */
-export type Tag = [number, number, number | Uint8Array]
+type Tag = [number, number, number | Uint8Array]
 
 /** a little-endian TIFF block of the directories in `dirs`, one after another, then `tail` */
 export function tiffBlock(dirs: Tag[][], tail: Uint8Array = new Uint8Array()): Uint8Array {

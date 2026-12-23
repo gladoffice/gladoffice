@@ -85,8 +85,8 @@ test('Shell phone AI settings apply and forget a custom provider', async ({ page
   await page.setViewportSize({ width: 320, height: size.height })
   await expect
     .poll(async () => {
-      const narrow = (await list.boundingBox())!
-      return narrow.x >= 0 && narrow.x + narrow.width <= 320
+      const narrow = await list.boundingBox()
+      return !!narrow && narrow.x >= 0 && narrow.x + narrow.width <= 320
     })
     .toBe(true)
   await page.setViewportSize(size)
