@@ -278,8 +278,7 @@ test('a filter narrows the styles and Back restores them', async ({ page }) => {
   // a sub-category opens its page, where another filter narrows it in place
   await page.locator('.browse-side .subs .sub-tab', { hasText: 'East Asian painting' }).click()
   await expect(page).toHaveURL(/\/styles\/c\/painting\/east-asian-painting$/)
-  // the page's own markup shows before the browser runs, and a filter pressed then is lost
-  await expect(page.locator('body.browse-live')).toBeVisible()
+  await expect(page.locator('.browse')).toBeVisible()
   const sub = await cards(page).count()
   expect(sub).toBeLessThan(painting)
   await choose(page.locator('[data-filter="complexity"]'), '1')
@@ -344,8 +343,6 @@ test('the pager moves through the pages', async ({ page }) => {
   await page.locator('.browse .pager').getByRole('link', { name: 'Page 2', exact: true }).click()
   await expect(page).toHaveURL(/\/c\/crafts-folk\/page\/2$/)
   await expect(cards(page)).toHaveCount(48)
-  // the cards are in the page's own markup: a filter pressed before the browser runs is lost
-  await expect(page.locator('body.browse-live')).toBeVisible()
   // changing a filter goes back to page 1
   await choose(page.locator('[data-filter="complexity"]'), '5')
   await expect(page).toHaveURL(/\/c\/crafts-folk\?complexity=5$/)

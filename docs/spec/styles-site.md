@@ -757,8 +757,11 @@ at once with high priority and the rest lazily`.
   list used to show first, the sidebar appearing once the index had loaded): the sidebar
   from the page's own counts, and the page's static list and pager as the results while the
   view is the page's own, so the first paint is the final layout and the browser's start
-  moves nothing (no layout shift); it draws the results itself for any other view. The top
-  bar's theme switch is shown before the first paint for the same reason.
+  moves nothing (no layout shift); it draws the results itself for any other view. Until the
+  island runs, the filter panel and the Filters button are `inert`: they look the same, but
+  take no choice that would be lost (`tests/browse-start.test.ts`: `the filters take no input
+until the browser runs`). The top bar's theme switch is shown before the first paint for
+  the same reason as the layout.
   The families moved into the sidebar because, as a row of tabs, eleven families overflow
   even a wide results column, and as a list they sit right above the sub-category they
   narrow.
