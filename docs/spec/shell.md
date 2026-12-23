@@ -2258,6 +2258,10 @@ piece in place and opens it in the Music editor`.
       place and a restart reads it from disk. A save follows the same rule (Notices, A save while browser
       storage is full; one function, `replaceCopy`).
       Importing a backup stops with the message instead.
+    - **Storage refused.** A browser that gives no storage at all (site data blocked, a private
+      window, a damaged profile) opens files the same way, with its own reason in the notice
+      (`a browser that refuses its storage still opens files`,
+      `packages/platform/tests/recent-files.test.ts`; `e2e/web/halfway.spec.ts`).
     - **A limit on the kept copies** (decision 2026-12-22): about 1 GB in all (`COPY_LIMIT`),
       counted from the records' sizes, never from the browser's storage estimate, which may
       say anything. When a new copy takes the total over it, copies go, the least recently
@@ -3587,7 +3591,11 @@ is cancelled. A click never seems to do nothing. In every editor and in the shel
   keeps the tab and the action. Reloading or closing the page asks too, as for unsaved
   changes (`beforeunload`), as do the update's Reload, with that sentence, and the desktop
   window's close, with the tab's own question (`a recording under way asks before the page or
-the window closes`, `apps/web/tests/close-window.test.ts`). A close an AI asked for with `discard` does not ask. A
+the window closes`, `apps/web/tests/close-window.test.ts`). Reported, in the words the
+  editor already shows: a recording (Audio, a design's screen recording, a video's Voice lane)
+  and an export from the design editors' and SVG Vector's Export dialogs, Docs' PDF and page
+  images, Sheets' PDF, a PDF's page operations and conversions, a 3D model's video, Music's
+  exports. A close an AI asked for with `discard` does not ask. A
   reloaded editor starts with nothing running.
 - **One more click, made plain.** When the work outlasted the browser's user activation
   and the browser needs a fresh click to choose where a file goes, the shell's "Your file

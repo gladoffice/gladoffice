@@ -15,6 +15,7 @@ const mic = vi.hoisted(() => ({
   stop: vi.fn(),
   released: vi.fn(),
   blob: null as Blob | null,
+  size: 0,
   /** the recorder stops by itself: its microphone is gone */
   lost: () => {},
 }))
@@ -29,6 +30,7 @@ vi.mock('./record', () => ({
     mic.lost = () => finish(mic.blob)
     return {
       level: () => 0.5,
+      size: () => mic.size,
       stop: () => {
         mic.stop()
         finish(mic.blob)
@@ -137,12 +139,14 @@ it('Record counts in 3-2-1, records, and Stop puts a Voice recording of its leng
 })
 
 /** the Voice menu at 3000 ms, recording past its count-in */
-async function recording() {
+async function recording(
+  extra: { onRefused?: (take: Blob, name: string) => Promise<boolean> } = {},
+) {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
   mic.stop.mockClear()
   mic.blob = new Blob([new Uint8Array([1, 2, 3])], { type: 'audio/webm' })
   const props = { add: vi.fn(), onclose: vi.fn(), onRecordStart: vi.fn(), onRecordStop: vi.fn() }
-  const menu = render(AddClipMenu, { lane: 'voice', at: 3000, ...props })
+  const menu = render(AddClipMenu, { lane: 'voice', at: 3000, ...props, ...extra })
   flushSync()
   await fireEvent.click(menu.container.querySelector('[data-voice-record]')!)
   await vi.waitFor(() => expect(menu.container.querySelector('[data-voice-count]')).not.toBeNull())
@@ -164,6 +168,27 @@ it('Esc while recording stops the take and adds it at the playhead', async () =>
     start: 3000,
   })
   menu.unmount()
+})
+
+it('a recording over 50 MB says so while it records and is offered as a file', async () => {
+  const onRefused = vi.fn(async (_take: Blob, _name: string) => true)
+  const { menu, add, onclose } = await recording({ onRefused })
+  mic.size = 50 * 1024 * 1024 + 1
+  mic.blob = new Blob([new Uint8Array(mic.size)], { type: 'audio/webm' })
+  try {
+    await vi.waitFor(() =>
+      expect(menu.getByRole('alert').textContent).toBe('An audio clip can be at most 50 MB.'),
+    )
+    await fireEvent.click(menu.container.querySelector('[data-voice-stop]')!)
+    await vi.waitFor(() => expect(onRefused).toHaveBeenCalledOnce())
+    expect(onRefused).toHaveBeenCalledWith(mic.blob, 'Voice recording.webm')
+    expect(add).not.toHaveBeenCalled()
+    expect(onclose).not.toHaveBeenCalled()
+    expect(menu.getByRole('alert').textContent).toBe('An audio clip can be at most 50 MB.')
+  } finally {
+    mic.size = 0
+    menu.unmount()
+  }
 })
 
 it('a microphone that disappears ends the recording and adds the take', async () => {

@@ -772,7 +772,7 @@ function setup(fileName = 'Quarterly Report.docx') {
   })
   const pending: { current: PendingPdfExport | false } = { current: false }
   const ctx = {
-    host: { exportFile },
+    host: { exportFile, onBusy: vi.fn() },
     doc: { fileName, filePath: null, hash: '' },
     editor: null,
     setStatus: vi.fn(),
@@ -938,6 +938,8 @@ describe('Docs export progress', () => {
     // feedback before any wait: the status and the busy mark are set in the click
     expect(ui.ctx.setStatus).toHaveBeenCalledWith(t('appExportingPdf'))
     expect(ui.ctx.setExportBusy).toHaveBeenLastCalledWith(true)
+    // closing the tab asks first
+    expect(ui.ctx.host.onBusy).toHaveBeenLastCalledWith(t('appExportingPdf'))
     await vi.waitFor(() => expect(rendering.render).toHaveBeenCalledOnce())
     // the preview's Export PDF, and File › Export Pages as Images, join it
     const fromPreview = runUserExport(ui.ctx, 'pdf')
@@ -949,6 +951,7 @@ describe('Docs export progress', () => {
     expect(rendering.render).toHaveBeenCalledOnce()
     expect(ui.exported).toHaveLength(1)
     expect(ui.ctx.setExportBusy).toHaveBeenLastCalledWith(false)
+    expect(ui.ctx.host.onBusy).toHaveBeenLastCalledWith(null)
     // once settled, the next request starts a new export
     expect(await runUserExport(ui.ctx, 'pdf')).toBe(true)
     expect(ui.exported).toHaveLength(2)

@@ -63,6 +63,8 @@
     onRecordStart?: (at: number) => void
     /** the recording stopped */
     onRecordStop?: () => void
+    /** a recording the video cannot take, offered as a file */
+    onRefused?: (take: Blob, name: string) => Promise<boolean>
     /** Sound effects: open the host's sound effects library to insert (none without it) */
     onlibrary?: () => void
     onclose: () => void
@@ -218,6 +220,7 @@
     const tick = () => {
       if (!takeNow) return
       level = takeNow.level()
+      if (takeNow.size() > CLIP_MAX_BYTES) error = t(CLIP_REFUSALS['too-big'])
       elapsed = performance.now() - since
       frame = requestAnimationFrame(tick)
     }
@@ -246,19 +249,21 @@
       error = t('Nothing was recorded.')
       return
     }
-    const bytes = new Uint8Array(await blob.arrayBuffer())
-    // a recorder's WebM carries no length: the decoded audio's, else the time it ran
-    const length = await seconds(bytes).catch(() => wall)
+    const name = t('Voice recording')
+    let made: ClipResult = { ok: false, reason: 'too-big' }
+    if (blob.size <= CLIP_MAX_BYTES) {
+      const bytes = new Uint8Array(await blob.arrayBuffer())
+      // a recorder's WebM carries no length: the decoded audio's, else the time it ran
+      const length = await seconds(bytes).catch(() => wall)
+      const src = audioDataUrl(bytes, blob.type)
+      made = clipFromAudio(editor.doc, { lane, name, src, seconds: length || wall, at })
+    }
     rec = { state: 'idle' }
-    take(
-      clipFromAudio(editor.doc, {
-        lane,
-        name: t('Voice recording'),
-        src: audioDataUrl(bytes, blob.type),
-        seconds: length || wall,
-        at,
-      }),
-    )
+    if (take(made)) return
+    const ext = /mp4/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm'
+    await onRefused?.(blob, `${name}.${ext}`).catch((e: unknown) => {
+      error = t('Export failed: {error}', { error: e instanceof Error ? e.message : String(e) })
+    })
   }
 
   /** end everything without keeping a take */

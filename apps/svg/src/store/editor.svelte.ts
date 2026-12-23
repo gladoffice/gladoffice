@@ -52,6 +52,8 @@ export interface EditorHost {
   request(command: 'save' | 'save-as' | 'open'): void
   /** Save an export where the user picks; false when they closed the dialog. */
   exportFile(file: { name: string; bytes: Uint8Array; mimeType: string }): Promise<boolean>
+  /** An export runs, in words, or ended (null): closing the tab would stop it. */
+  onBusy?(message: string | null): void
   /** A file the user picks to read (Import Lottie); null when cancelled. */
   pickFile(accept: string[]): Promise<{ name: string; bytes: Uint8Array } | null>
   /** Opens a derived, unsaved document in a new tab; absent when the host cannot. */

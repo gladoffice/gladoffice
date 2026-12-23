@@ -66,6 +66,8 @@ export interface EditorConfig {
    * the user closed the dialog
    */
   saveExport: (blob: Blob, name: string) => Promise<boolean>
+  /** an export or a recording runs, in words, until the function given back: closing the tab would stop it */
+  onBusy?: (message: string) => () => void
   /**
    * a deck as PowerPoint (`@gladoffice/pptx-artboard`, loaded by the host on demand);
    * `skipped` counts the elements the file could not hold, `effects` names those whose

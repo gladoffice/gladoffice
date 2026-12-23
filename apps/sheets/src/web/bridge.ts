@@ -623,7 +623,8 @@ export async function createSheetsBridge(
     },
     captureScreenSource: captureDisplayFrame,
     exportPdf: async (request: WorkbookExportPdfRequest) => {
-      const { bytes, substituted } = await renderPdf(request)
+      context.onBusy?.(t('appPdfRendering'))
+      const { bytes, substituted } = await renderPdf(request).finally(() => context.onBusy?.(null))
       return (await saveExport(request.fileName, bytes, 'application/pdf'))
         ? {
             canceled: false as const,

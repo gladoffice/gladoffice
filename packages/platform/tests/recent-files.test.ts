@@ -296,6 +296,40 @@ describe('browser storage is full', () => {
     expect(showSaveFilePicker).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['no indexedDB', () => undefined, 'storage-unavailable'],
+    [
+      'site data blocked',
+      () => {
+        throw new DOMException('denied', 'SecurityError')
+      },
+      'permission-denied',
+    ],
+  ])('a browser that refuses its storage still opens files (%s)', async (_, refuse, code) => {
+    const { state, handle } = disk('12345')
+    const platform = createPlatform({
+      storage: new IndexedDbStorage('refused', refuse),
+      pickers: () => ({ showOpenFilePicker: async () => [handle], showSaveFilePicker: vi.fn() }),
+    })
+    const dropped = new File(['hello'], 'letter.txt')
+    const letter = await platform.files.fromFile(dropped)
+    expect(text(letter)).toBe('hello')
+    expect(platform.files.notKept!(letter.id)).toMatchObject({ code })
+    // dropped once more in the same visit
+    expect(text(await platform.files.fromFile(dropped))).toBe('hello')
+    const [first] = await platform.files.open()
+    expect(text(first)).toBe('12345')
+    expect(platform.files.notKept!(first!.id)).toMatchObject({ code })
+    expect((await platform.files.open())[0]!.id).toBe(first!.id)
+    // Save still writes the file in place
+    await platform.files
+      .save({ ...first!, bytes: new TextEncoder().encode('edited') })
+      .catch((error: { result: { method: string } }) =>
+        expect(error.result.method).toBe('file-system'),
+      )
+    expect(state.written).toEqual(['edited'])
+  })
+
   it('an older copy of the file never stays to come back as the file', async () => {
     const storage = new SmallStorage(5)
     const { state, handle } = disk('12345')

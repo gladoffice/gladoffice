@@ -447,7 +447,18 @@ export async function mountEditor(
   let rev = 0
   // this document's packed media: a capture re-packs only the media that changed
   const gladMedia: GladMediaCache = new Map()
+  /** the exports and recordings running: one that ends leaves the others reported */
+  const running: string[] = []
+  const tellBusy = () => context.onBusy?.(running.at(-1) ?? null)
   const config: EditorConfig = {
+    onBusy: (message) => {
+      running.push(message)
+      tellBusy()
+      return () => {
+        running.splice(running.indexOf(message), 1)
+        tellBusy()
+      }
+    },
     templates: context.templates,
     request: context.request ? (command) => context.request?.(command) : undefined,
     openLibrary: context.openLibrary

@@ -519,6 +519,7 @@ export async function mountEditor(
           context.openNew!({ ...file, id: crypto.randomUUID(), bytes: file.bytes.slice() })
         })
       },
+      onBusy: (message) => context.onBusy?.(message),
       async exportFile(file) {
         const exported = { ...file, id: crypto.randomUUID(), lastModified: Date.now() }
         return context.exportFile(exported)

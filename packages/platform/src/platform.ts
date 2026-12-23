@@ -276,16 +276,18 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       await storage.write(mutations)
       for (const { file } of opened) kept(file.id)
     } catch (cause) {
-      if (platformError(cause, 'Keep a copy').code !== 'quota-exceeded') throw cause
       if (opened.length > 1) {
         for (const entry of opened) await keepOpened([entry])
         return
       }
       const { file } = opened[0]!
-      const previous = await storage.get<StoredFile>('files', file.id)
+      const previous = await storage.get<StoredFile>('files', file.id).catch(() => undefined)
       if (equalFileContent(previous?.file, file)) return
-      await replaceCopy(file.id, mutations).catch((error: unknown) => {
-        if (platformError(error, 'Keep a copy').code !== 'quota-exceeded') throw error
+      await replaceCopy(file.id, mutations).catch(() => {
+        if (unkept.has(file.id)) return
+        // storage that refuses everything (blocked by the browser): the reason the open met
+        unkept.set(file.id, platformError(cause, 'Keep a copy'))
+        unstoredHandles.add(file.id)
       })
     }
   }
@@ -321,7 +323,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (handle) return (await importHandles([handle]))[0]!
     const id = imported.get(file)
     if (id) {
-      const previous = await storage.get<StoredFile>('files', id)
+      const previous = await storage.get<StoredFile>('files', id).catch(() => undefined)
       if (previous) return copyOfficeFile(previous.file)
     }
     const officeFile = await readInput(file)
@@ -391,7 +393,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     selected: (BrowserFileHandle | DirectoryHandleLike)[],
   ): Promise<OfficeFile[]> {
     if (!selected.length) return []
-    const known = await storage.all<StoredHandle>('handles')
+    const known = await storage.all<StoredHandle>('handles').catch(() => [])
     // and the files open here whose handle storage had no room for either
     for (const id of unstoredHandles) {
       const handle = handles.get(id)

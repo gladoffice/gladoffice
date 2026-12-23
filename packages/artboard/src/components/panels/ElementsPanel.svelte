@@ -18,7 +18,7 @@
   import { resolveKind } from '../../export/html/kind'
   import { isVideo } from '../../video/model'
   import { ui } from '../uiState.svelte'
-  import { toast } from '../overlays.svelte'
+  import { errorToast, toast } from '../overlays.svelte'
   import IconsSection from './IconsSection.svelte'
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import InsertTableDialog from './InsertTableDialog.svelte'
@@ -48,7 +48,7 @@
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
 
   /** the host's libraries, opened to insert here (docs/spec/libraries.md, 5); none without it */
-  const { openLibrary } = getEditorConfig()
+  const { openLibrary, saveExport } = getEditorConfig()
 
   /** Shape + line library. Click to insert, drag onto the canvas to place. */
   interface LinePreset {
@@ -155,11 +155,19 @@
     // the editor closed meanwhile (ui.reset): the recording is dropped
     if (ui.recording !== recording) return
     ui.recording = null
-    if (file) await addMedia(file)
+    // one the design cannot take (too large, as a rule) is offered as a file
+    if (file && !(await addMedia(file)))
+      await saveExport(file, file.name).catch((err: unknown) =>
+        errorToast(
+          t('Export failed: {error}', { error: err instanceof Error ? err.message : String(err) }),
+          err,
+        ),
+      )
   }
   const addMedia = async (file: File) => {
     const el = await importMedia(file, editor.doc.width)
     if (el) insertElements([el])
+    return !!el
   }
 
   /** Insert › Embed: the checked code as an embed element (docs/spec/editors.md, Embeds) */

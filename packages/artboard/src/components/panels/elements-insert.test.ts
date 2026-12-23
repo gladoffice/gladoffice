@@ -6,6 +6,7 @@
 // leaves the page as it was.
 import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
+import type { OfficeFile } from '@gladoffice/platform'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { createMedia } from '../../media/media'
 import { editor } from '../../store/editorStore.svelte'
@@ -39,13 +40,15 @@ vi.mock('../../media/screenRecording', () => ({
 // jsdom cannot read a clip: the recorded file becomes this video
 vi.mock('../../media/import', async (original) => ({
   ...(await original<object>()),
-  mediaFromFile: async (file: File) =>
-    createMedia({
+  mediaFromFile: async (file: File) => {
+    if (file.name.startsWith('Huge')) throw new Error('The file is too large to read')
+    return createMedia({
       kind: 'video',
       src: 'data:video/webm;base64,AAAA',
       mimeType: file.type,
       name: 'Recording',
-    }),
+    })
+  },
 }))
 
 beforeAll(() => {
@@ -104,13 +107,17 @@ const settle = async () => {
   flushSync()
 }
 
-async function open(doc: ArtboardDocument = sectionedDeck()) {
+async function open(
+  doc: ArtboardDocument = sectionedDeck(),
+  extra: Partial<ArtboardEditorContext> = {},
+) {
   const host = document.body.appendChild(document.createElement('div'))
   const handle = await mountEditor(host, {
     lang: 'en',
     onDirty: vi.fn(),
     onTitle: vi.fn(),
     request: vi.fn(),
+    ...extra,
   } as unknown as ArtboardEditorContext)
   dispose = () => handle.dispose()
   editor.loadDoc(doc)
@@ -254,6 +261,23 @@ it("the recording bar's Stop recording stops it and inserts the video", async ()
   await settle()
   expect(ui.recording).toBe(null)
   expect(document.querySelector('[data-recording]')).toBeNull()
+})
+
+it('a recording too large for the design is offered as a file, and the tab is busy until it stops', async () => {
+  const exportFile = vi.fn(async (_file: OfficeFile) => true)
+  const onBusy = vi.fn()
+  const { button } = await open(createDocument({ width: 1920, height: 1080 }), {
+    exportFile,
+    onBusy,
+  })
+  button('panel.elements.Screen recording')!.click()
+  await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith('Recording'))
+  recording.finish(new File(['webm'], 'Huge.webm', { type: 'video/webm' }))
+  await vi.waitFor(() => expect(exportFile).toHaveBeenCalledOnce())
+  expect(exportFile.mock.calls[0]![0]).toMatchObject({ name: 'Huge.webm', mimeType: 'video/webm' })
+  await settle()
+  expect(onBusy).toHaveBeenLastCalledWith(null)
+  expect(elements()).toHaveLength(0)
 })
 
 it('a recording that stops with nothing recorded inserts nothing', async () => {
