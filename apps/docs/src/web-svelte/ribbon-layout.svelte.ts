@@ -52,6 +52,8 @@ export function createRibbonLayout(context: LayoutContext) {
   let sequence = 0
   const identities = new WeakMap<HTMLElement, string>()
   let launcher: HTMLButtonElement | null = null
+  // a fit takes every fold button out of the page: the key of the one that gets the focus back
+  let refocus: string | null = null
 
   function bounds() {
     const rect = context.root().getBoundingClientRect()
@@ -131,10 +133,14 @@ export function createRibbonLayout(context: LayoutContext) {
         return { node, key, label }
       })
   }
+  const foldButton = (key: string) =>
+    context.root().querySelector<HTMLButtonElement>(`[data-ribbon-fold="${key}"]`)
   async function fit() {
     if (!mounted) return
     const current = ++generation
     const focused = document.activeElement
+    if (focused !== document.body)
+      refocus = (focused instanceof HTMLElement && focused.dataset.ribbonFold) || null
     const previousOpen =
       open?.node ?? groups.find((group) => focused && group.node.contains(focused))?.node
     const previousLauncher = launcher
@@ -146,6 +152,7 @@ export function createRibbonLayout(context: LayoutContext) {
     if (generation !== current) return
     const body = context.body()
     if (!body.clientWidth || context.density() === 'collapsed') {
+      refocus = null
       return
     }
     const overflow = () => body.scrollWidth > body.clientWidth + 1
@@ -170,12 +177,15 @@ export function createRibbonLayout(context: LayoutContext) {
     launcher = open
       ? previousLauncher?.isConnected && previousLauncher.dataset.ribbonFold === open.key
         ? previousLauncher
-        : context.root().querySelector<HTMLButtonElement>(`[data-ribbon-fold="${open.key}"]`)
+        : foldButton(open.key)
       : null
     if (open && launcher?.isConnected) {
       open.node.classList.add('docs-ribbon-group-open')
       position(open.node, launcher)
     }
+    if (refocus && document.activeElement === document.body)
+      foldButton(refocus)?.focus({ preventScroll: true })
+    refocus = null
     positionPanels()
   }
   $effect(() => {

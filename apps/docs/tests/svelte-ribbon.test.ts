@@ -507,6 +507,45 @@ it('compacts before folding and restores original group nodes and keyboard focus
   expect([...view.target.querySelectorAll('.ribbon-group')]).toEqual(groups)
 })
 
+it('keeps the focus on a fold button when the ribbon is measured again', async () => {
+  const view = ui()
+  const body = view.target.querySelector<HTMLElement>('.ribbon-body')!
+  const groups = [...view.target.querySelectorAll<HTMLElement>('.ribbon-group')]
+  Object.defineProperty(body, 'clientWidth', { configurable: true, value: 220 })
+  Object.defineProperty(body, 'scrollWidth', {
+    configurable: true,
+    get: () =>
+      groups.filter((group) => !group.classList.contains('docs-ribbon-group-folded')).length * 100,
+  })
+  const measureAgain = () => window.dispatchEvent(new Event('resize'))
+  measureAgain()
+  await settle()
+  const group = view.target.querySelector<HTMLElement>('.ribbon-group-styles')!
+  const launcher = () =>
+    view.target.querySelector<HTMLButtonElement>(`[data-ribbon-fold][aria-controls="${group.id}"]`)
+  launcher()!.click()
+  await settle()
+  press('Escape')
+  await settle()
+  const before = launcher()!
+  expect(document.activeElement).toBe(before)
+  // a second one starts before the first has ended
+  measureAgain()
+  await tick()
+  measureAgain()
+  await settle()
+  expect(launcher()).not.toBe(before)
+  expect(document.activeElement).toBe(launcher())
+
+  // the focus is never taken from where the user has put it since
+  const elsewhere = document.body.appendChild(document.createElement('input'))
+  measureAgain()
+  await tick()
+  elsewhere.focus()
+  await settle()
+  expect(document.activeElement).toBe(elsewhere)
+})
+
 it('keeps the folded Styles toggle usable until Escape returns focus to its launcher', async () => {
   const onShowStylesPane = vi.fn()
   const view = ui({ onShowStylesPane })
