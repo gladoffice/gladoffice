@@ -530,6 +530,7 @@ describe('music schema 3 synth', () => {
     // the first 10 ms against the held level, in dB: at most `limit`
     for (const [preset, midi, velocity, limit] of [
       ['harmonica', 67, 0.3, 1], // 4 before
+      ['tuba', 24, 0.3, -23], // -18 before
     ] as const) {
       const x = renderVoice(preset, defaults(preset), [midi], 0.4, velocity, 44_100, mulberry32(1))
       const at = (from: number, to: number) => 20 * Math.log10(rms(x, 44_100, from, to))
