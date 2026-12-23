@@ -1334,6 +1334,8 @@ nor offers a reload`.
     Pages site's `_headers` detaches both (`! NEL`, `! Report-To`; `NO_ERROR_REPORTS` and
     `PUBLIC_SITE_HEADERS`, `apps/web/config/static-headers.ts`;
     [Pages headers, Detach a header](https://developers.cloudflare.com/pages/configuration/headers/)).
+    Pages does not honour that (measured 2026-12-23), so the zone's Response Header Transform
+    Rule `Remove NEL` removes them.
     The release's live check fails while any deployed site still sends either header
     (`tools/release-manifest.mjs --check`; docs/deploy-cloudflare.md, step 6). Tests:
     `apps/styles-site/tests/pages-headers.test.ts` (`every Pages site is listed here: each

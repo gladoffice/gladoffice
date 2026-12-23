@@ -192,15 +192,15 @@ No site may send `NEL` or `Report-To` (decision 2026-12-21): with them, browsers
 reports to `a.nel.cloudflare.com` and `b.nel.cloudflare.com`, a third-party request
 (docs/spec/architecture.md, Build and hosting). Network Error Logging is off for the zone
 (its `nel` setting, since 2026-12-21), so the Workers on gladoffice.com send
-neither header. Pages adds them anyway, so every Pages site's `_headers` detaches both in its
-`/*` rule (`! NEL`, `! Report-To`;
-[Detach a header](https://developers.cloudflare.com/pages/configuration/headers/)), written by
-the build (`apps/web/config/static-headers.ts`). The release's "The live sites match the
-manifest" step (`tools/release-manifest.mjs --check`) fails while any site still sends
-either header, one `ERROR REPORTS` line per site. If Pages ever stops honouring the detach,
-the fallbacks are Cloudflare support's permanent opt-out (the `nel___enable` feature flag;
-[Network Error Logging](https://developers.cloudflare.com/network-error-logging/)) or serving
-those sites from static-assets Workers like gladoffice.com.
+neither header. Pages adds them anyway, after the site's own `_headers`: the detach there (`! NEL`,
+`! Report-To`; `apps/web/config/static-headers.ts`) did not remove them (measured
+2026-12-23, on the custom domains and on pages.dev). What removes them is a **Response Header
+Transform Rule** on the zone gladoffice.com, named `Remove NEL`: all incoming requests, remove
+`NEL` and remove `Report-To` (since 2026-12-23; it took a minute or two to reach every site).
+Keep that rule; a new zone needs its own. The `pages.dev` addresses still send both, and
+nothing of ours uses them. The release's "The live sites match the manifest" step
+(`tools/release-manifest.mjs --check`) fails while any site still sends either header, one
+`ERROR REPORTS` line per site.
 
 `usercontent.gladoffice.com` (docs/spec/architecture.md, Outside content) holds only the
 pages of `dist-usercontent/` (`show.<hash>.html` and the others) and its `_headers`; never
