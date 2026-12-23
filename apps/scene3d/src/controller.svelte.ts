@@ -381,6 +381,23 @@ export class SceneController {
     return this.chain
   }
 
+  /** a file is being written: edit mode keeps its preview off the object */
+  writing = false
+  /**
+   * `write` with the committed meshes, never edit mode's preview (the writer reads the live
+   * scene), one opened meanwhile included; the preview comes back after (shell.md, Save state)
+   */
+  async committed<T>(write: () => Promise<T>): Promise<T> {
+    this.writing = true
+    this.editMode?.place()
+    try {
+      return await write()
+    } finally {
+      this.writing = false
+      this.editMode?.place()
+    }
+  }
+
   /** `task` after every queued edit, and before any edit asked while it runs (a save's capture) */
   alone<T>(task: () => Promise<T>): Promise<T> {
     const result = this.chain.then(task)

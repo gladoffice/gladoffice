@@ -215,8 +215,6 @@ export class EditSession {
   /** a tool's live result on the mesh: the geometry it replaced */
   private preview: { geometry: Geometry; shown: Geometry; selection: MeshSelection } | null = null
   private closed = false
-  /** a save writes the committed mesh: the preview waits off the object */
-  private writing = false
 
   constructor(
     readonly c: SceneController,
@@ -302,7 +300,7 @@ export class EditSession {
     const object = this.object
     if (this.preview) {
       // our own preview is still on the mesh: nothing to read again
-      if (object?.geometry === this.preview.shown || this.writing) return
+      if (object?.geometry === this.preview.shown || this.c.writing) return
       // the document put another geometry there (an undo): the preview goes
       this.preview = null
       this.shown = null
@@ -435,7 +433,7 @@ export class EditSession {
       return
     }
     if (this.preview && this.preview.shown !== original) this.preview.shown.dispose()
-    if (!this.writing) object.geometry = result.geometry
+    if (!this.c.writing) object.geometry = result.geometry
     this.preview = { geometry: original, shown: result.geometry, selection: result.selection }
     this.shown = { mesh: result.mesh, selection: result.selection }
     this.panel = { ...panel, error: '' }
@@ -443,24 +441,13 @@ export class EditSession {
     this.c.view?.render()
   }
 
-  /**
-   * `write` with the committed mesh on the object, never the preview a panel or a drag shows
-   * (the writer reads the live scene), one opened meanwhile included; the preview comes back
-   * after (shell.md, Save state)
-   */
-  async committed<T>(write: () => Promise<T>): Promise<T> {
-    const object = this.object
-    if (!object) return write()
-    if (object.geometry === this.preview?.shown) object.geometry = this.preview.geometry
-    this.writing = true
-    try {
-      return await write()
-    } finally {
-      this.writing = false
-      if (this.preview && object.geometry === this.preview.geometry)
-        object.geometry = this.preview.shown
-      this.c.view?.render()
-    }
+  /** puts the preview on its object, or the committed mesh back while a file is written */
+  place() {
+    const { object, preview } = this
+    if (!object || !preview) return
+    if (object.geometry !== preview.geometry && object.geometry !== preview.shown) return
+    object.geometry = this.c.writing ? preview.geometry : preview.shown
+    this.c.view?.render()
   }
 
   /** the mesh as it was before the preview */
@@ -528,7 +515,7 @@ export class EditSession {
     try {
       const result = applyMeshEdit(original, edit)
       if (this.preview && this.preview.shown !== original) this.preview.shown.dispose()
-      if (!this.writing) object.geometry = result.geometry
+      if (!this.c.writing) object.geometry = result.geometry
       this.preview = { geometry: original, shown: result.geometry, selection: this.selection }
       this.show(result.mesh)
     } catch {

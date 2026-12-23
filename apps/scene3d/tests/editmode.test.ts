@@ -661,6 +661,77 @@ describe('edit mode tools', () => {
     expect(triangles(doc.node('c')!)).toBeGreaterThan(committed)
   })
 
+  /** during the next save: `act` between the writer's awaits */
+  function whileSaving(act: () => void | Promise<void>) {
+    const write = doc.save.bind(doc)
+    vi.spyOn(doc, 'save').mockImplementationOnce(async () => {
+      await act()
+      return write()
+    })
+  }
+  /** Extrude's panel open on face 0: a preview on the mesh */
+  function extrudeFace() {
+    key('3')
+    click(null, { kind: 'face', face: 0 })
+    key('e')
+    expect(host.querySelector('.s3-edit-panel')).not.toBeNull()
+  }
+  /** a model of two boxes, `m` */
+  async function openTwoParts() {
+    const two = SceneDoc.create()
+    for (const x of [0, 3])
+      await two.apply([
+        { op: 'add', node: { kind: 'primitive', shape: 'box', position: [x, 0, 0] } },
+      ])
+    const bytes = await two.save()
+    await open([])
+    const asset = await doc.addAsset(bytes, 'two.glb')
+    await doc.apply([{ op: 'add', id: 'm', node: { kind: 'model', asset } }])
+    flushSync()
+  }
+  async function editModel() {
+    click('m')
+    key('Tab')
+    await until(() => status().includes('Faces'))
+  }
+
+  it('edit mode entered while a save writes keeps its preview out of the file', async () => {
+    await openTwoParts()
+    const committed = triangles(doc.node('m')!)
+    whileSaving(async () => {
+      await editModel()
+      extrudeFace()
+    })
+    const saved = await SceneDoc.open((await handle!.save()).bytes, 'scene.glb')
+    expect(triangles(saved.root)).toBe(committed)
+    expect(triangles(doc.node('m')!)).toBeGreaterThan(committed)
+  })
+
+  it('a preview on another part chosen while a save writes shows once the file is written', async () => {
+    await openTwoParts()
+    await editModel()
+    const committed = triangles(doc.node('m')!)
+    whileSaving(() => {
+      host.querySelector<HTMLElement>('[role="combobox"][aria-labelledby*="-part"]')!.click()
+      flushSync()
+      host.querySelector<HTMLElement>('[role="option"][data-value="1"]')!.click()
+      flushSync()
+      extrudeFace()
+    })
+    const saved = await SceneDoc.open((await handle!.save()).bytes, 'scene.glb')
+    expect(triangles(saved.root)).toBe(committed)
+    expect(triangles(doc.node('m')!)).toBeGreaterThan(committed)
+  })
+
+  it('an export takes the committed mesh, never a live preview', async () => {
+    await openTwoParts()
+    await editModel()
+    const committed = await handle!.exportAs!('stl')
+    extrudeFace()
+    expect((await handle!.exportAs!('stl')).bytes).toEqual(committed.bytes)
+    expect(host.querySelector('.s3-edit-panel')).not.toBeNull()
+  })
+
   it("a capture waits for an agent's queued operation before it reads the revision", async () => {
     await open([['c', [0, 0, 0]]])
     // an agent's operation, still building when Save is pressed
