@@ -67,6 +67,21 @@ export function withoutFrames(page: string, type: string): string {
   return renamed.replace(html[0], `${html[0]}<${p}head>${framePolicy(p)}</${p}head>`)
 }
 
+const STYLESHEET_REL = /^["']?\s*(alternate\s+)?stylesheet\s*["']?$/i
+
+/**
+ * A book page whose `<link>`s are stylesheets only: `dns-prefetch` looks a host up and
+ * `preconnect` connects to it, which no policy and no request guard stops (docs/spec/viewers.md,
+ * E-book).
+ */
+export const withoutHints = (page: string): string =>
+  page.replace(/<([^\s<>/:]+:)?link\b[^>]*>/gi, (tag) => {
+    const rels = [...tag.matchAll(/\brel\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi)]
+    return rels.every(([, rel]) => STYLESHEET_REL.test(rel!))
+      ? tag
+      : tag.replace(/\brel(?=\s*=)/gi, 'data-rel')
+  })
+
 /** foliate-js's `makeBook`, loaded on use; `BOOK.CBZ` is a comic as `book.cbz` is */
 export async function makeBook(file: File): Promise<FoliateBook> {
   const { makeBook } = (await import('./vendor/foliate-js/view.js')) as unknown as {
@@ -81,7 +96,7 @@ export async function makeBook(file: File): Promise<FoliateBook> {
     const data = detail.data
     detail.data = Promise.all([data, detail.type]).then(([text, kind]) =>
       typeof text === 'string' && PAGE_TYPES.has(String(kind))
-        ? withoutFrames(text, String(kind))
+        ? withoutHints(withoutFrames(text, String(kind)))
         : text,
     )
   })

@@ -437,8 +437,13 @@ closes the side panel and the appearance, so a phone gets its page back`).
   too and gets the policy in its own prefix; an old MOBI (version 6), whose pages foliate-js
   writes without a `data` event, sends each page through the same event (a vendored change;
   area review 2026-12-17; acceptance `a namespace-prefixed XHTML page gets the renaming and
-the policy too`, `an old MOBI book page goes through it too`). The app's `frame-src` keeps
+the policy too`, `an old MOBI book page goes through it too`), and so does each chapter of an
+  AZW3 (2026-12-23; `an AZW3 book page goes through it too`). The app's `frame-src` keeps
   `https:`: the embeds the user previews in the editors are framed from their own sites.
+  In the same step a `<link>` whose `rel` is anything but a stylesheet's loses its `rel`
+  (`withoutHints`): `dns-prefetch` looks its host up and `preconnect` connects to it, and
+  neither is a request, so no policy, nor the desktop app's request guard, sees them (seen in
+  Electron 45, 2026-12-23; `a page keeps its stylesheet links and loses every other one`).
 - In-book links and the page keys work in WebKit too, with the sandbox, CSP and Trusted
   Types unchanged. When no listener runs inside a page (the viewer dispatches a test event
   into it), every link in it points at a fragment of the page itself

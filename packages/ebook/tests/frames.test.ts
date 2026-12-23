@@ -2,8 +2,9 @@
 // A book page loads no frame (docs/spec/viewers.md, E-book; docs/spec/architecture.md,
 // Outside content): a chapter's remote iframe would otherwise load when the page opens.
 import { describe, expect, it } from 'vitest'
-import { makeBook, withoutFrames } from '../src/foliate'
+import { makeBook, withoutFrames, withoutHints } from '../src/foliate'
 import { writeEpub } from '../src/epub-write'
+import { writeKf8 } from '../src/kf8-write'
 import { sampleBook } from './fixtures'
 
 const CHAPTER =
@@ -99,6 +100,34 @@ describe('a book page loads no frame', () => {
     expect(page).toContain('Text')
     expect(page).not.toMatch(/<iframe\b/i)
     expect(page).toContain("frame-src 'none'")
+  })
+
+  it('an AZW3 book page goes through it too', async () => {
+    const sample = sampleBook()
+    const chapter = sample.chapters[0]!
+    chapter.xhtml = chapter.xhtml
+      .replace('</head>', '<link rel="preconnect" href="https://tracker.example/"/></head>')
+      .replace('</body>', '<iframe src="https://tracker.example/"></iframe></body>')
+    const book = await makeBook(new File([writeKf8(sample).slice()], 'book.azw3'))
+    const page = await (await fetch(await book.sections![0]!.load!())).text()
+    expect(page).toContain('It begins')
+    expect(page).not.toMatch(/<iframe\b/i)
+    expect(page).toContain("frame-src 'none'")
+    expect(page).not.toMatch(/\srel="preconnect"/)
+  })
+
+  it('a page keeps its stylesheet links and loses every other one', () => {
+    const kept =
+      '<link rel="stylesheet" href="blob:a"/><link href="blob:b" rel="Alternate StyleSheet" title="Night"/>'
+    expect(withoutHints(kept)).toBe(kept)
+    for (const link of [
+      '<link rel="dns-prefetch" href="https://tracker.example/"/>',
+      '<LINK HREF=https://tracker.example/ REL=preconnect>',
+      '<link rel="stylesheet preconnect" href="https://tracker.example/"/>',
+      `<link title=" rel='stylesheet'" rel="dns-prefetch" href="https://tracker.example/"/>`,
+      '<é:link rel="dns-prefetch" href="https://tracker.example/"></é:link>',
+    ])
+      expect(withoutHints(link)).not.toMatch(/(?<!data-)\brel\s*=/i)
   })
 
   it('every page of an opened book goes through it', async () => {
