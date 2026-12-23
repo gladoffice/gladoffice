@@ -213,6 +213,18 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         description: "without end: keep the release and reverb tail after the score's end",
       },
       {
+        key: 'stems',
+        kind: 'boolean',
+        description:
+          'audio: every track as its own file beside out, "<stem> 01 <track>.<ext>" (detail.files), all from the first bar and of one length, at its level in the mix with its own reverb, without the master compressor and limiter; not with start, end, reference or mix',
+      },
+      {
+        key: 'include_muted',
+        option: 'include-muted',
+        kind: 'boolean',
+        description: 'with stems: also the muted tracks',
+      },
+      {
         key: 'reference',
         description:
           "audio: path of the song's reference recording (WAV or FLAC), at its offset and volume",

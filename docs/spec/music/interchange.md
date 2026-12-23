@@ -96,6 +96,29 @@ export. Acceptance (unit, `apps/music/tests/import-export.test.ts`):
 stops it without a download`; (E2E, `e2e/web/music-long-actions.spec.ts`) `a music score
 export shows a percentage and Cancel stops it without a download`.
 
+### Stems
+
+File › Export › **Stems, one file per track…** (`exportStems`; decision 2026-12-23) opens a small
+dialog, loaded on use (`StemsDialog.svelte`): the format, the audio export's own (WAV 16 or
+24-bit, and MP3, Ogg, M4A and FLAC where the browser writes them); **Include muted tracks**, off;
+and a line that says what is written: one file per track, all of the same length, without the
+master compressor and limiter, so that they can be mixed again (synthesizer.md, Stems).
+Export writes `<song>-stems.zip` with `01 Piano.wav`, `02 Bass.wav`, … (`numberedName`: the
+place keeps two tracks of one name apart; the names are the editor's own, translated where the
+tracks panel translates them), each with the song's tags. The reference recording and the
+metronome are never in it.
+
+Each track is rendered in a render Worker of its own, encoded and let go before the next, so
+what stays in memory is the encoded files. The status, its percentage over all tracks, Cancel
+(which ends the Worker), the refusal to start a second export and the question before the tab
+closes are those of every export. When a track was too loud for its file, a toast says by how
+many dB all stems were lowered; the percentage then runs a second time. A song in which no track
+sounds says so. Acceptance (`apps/music/tests/stems.test.ts`): `Export › Stems asks for the
+format and writes a ZIP of a file per track`, `Cancel during the stems ends the Worker and writes
+nothing`, `stems lowered to fit their files say so`; (`apps/music/tests/render-worker-stem.test.ts`)
+`the render Worker renders one stem with its progress`; (E2E, `e2e/web/music-stems.spec.ts`)
+`the Music editor exports its tracks as stems of one length`.
+
 ### Classical and public-domain imports
 
 Owner policy (2026-10-24), binding on every agent and contributor:
@@ -1355,8 +1378,8 @@ the bars' natural widths as on screen.
   **Export submenu** (File › Export ▸; owner decision #38, 2026-11-14: the shared File
   menu has one level of submenus, `FileMenuItem.children`, as Docs' File › Export and
   Open with use, so the eleven formats leave the main list): MusicXML…, MIDI…, ABC…,
-  WAV (16-bit)…, WAV (24-bit)…, MP3…, Ogg (Opus)…, M4A (AAC)…, FLAC (lossless)…, PDF
-  score…, Score image (SVG)…, Score image (PNG)…, and last the check item **Score
+  WAV (16-bit)…, WAV (24-bit)…, MP3…, Ogg (Opus)…, M4A (AAC)…, FLAC (lossless)…, Stems,
+  one file per track… (Stems), PDF score…, Score image (SVG)…, Score image (PNG)…, and last the check item **Score
   exports include accompaniment** (it applies to the three score formats only; the
   shared File menu's `checked` items are `menuitemcheckbox`). No disabled "Export" row
   serves as a heading any more, and a link item of the File menu (Music library…) is

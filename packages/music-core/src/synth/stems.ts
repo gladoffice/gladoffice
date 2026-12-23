@@ -6,6 +6,7 @@
 import { arrange } from '../arrange'
 import type { MusicDoc, Track } from '../model'
 import { playedScore } from '../played-track'
+import { truePeak } from '../true-peak'
 import { CutReverb, tailCuts } from './cuts'
 import { outputStage } from './master'
 import {
@@ -34,6 +35,14 @@ export interface Stems {
   sampleRate: number
   /** `tracks[index]` alone; `progress` hears the share of it rendered */
   render(index: number, progress?: (share: number) => void): StereoBuffer
+}
+
+/** A stem's loudest sample; its true peak for a lossy format, which has no room above it. */
+export function stemPeak({ left, right }: StereoBuffer, lossy: boolean): number {
+  if (lossy) return truePeak([left, right])
+  let peak = 0
+  for (const side of [left, right]) for (const x of side) peak = Math.max(peak, Math.abs(x))
+  return peak
 }
 
 export function scoreStems(score: MusicDoc, options: StemOptions = {}): Stems {

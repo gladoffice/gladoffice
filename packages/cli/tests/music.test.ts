@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The music domain of the CLI (docs/spec/music.md, Command line and MCP).
 import { existsSync, linkSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { ALL_FORMATS, BufferSource, Input } from 'mediabunny'
 import {
   PDFArray,
@@ -20,6 +20,7 @@ import {
   parseMusicFile,
   serializeText,
 } from '@gladoffice/music-core'
+import { readWav } from '@gladoffice/audio-core/wav'
 import { scoreText } from '@gladoffice/music-core/score-text'
 import { renderMusic } from '../src/formats/music'
 import { run, tempDir } from './helpers'
@@ -493,6 +494,63 @@ describe('music command', () => {
     expect(r.json().message).toMatch(/WebCodecs/)
     expect(existsSync(join(dir, 'x.ogg'))).toBe(false)
   })
+
+  it('music render --stems writes a file per track, and together they are the mix', async () => {
+    const dir = tempDir()
+    const path = join(dir, 'song.gladmusic')
+    const doc = newScore()
+    Object.assign(doc.master, { compression: 0, limiter: false })
+    doc.sections[0]!.bars = doc.sections[0]!.bars.slice(0, 2)
+    writeFileSync(path, serializeText(doc))
+    const render = async (out: string, ...more: string[]) => {
+      const r = await cli(['music', 'render', path, '--out', out, '--bits', '24', ...more], dir)
+      expect(r.code, r.stdout).toBe(0)
+      return r.json().detail
+    }
+    const { files, seconds, gainDb } = await render('stems/song.wav', '--stems')
+    const mix = await render('mix.wav')
+    expect([seconds, gainDb]).toEqual([mix.seconds, 0])
+    expect(files.length).toBeGreaterThan(2)
+    expect(basename(files[0])).toMatch(/^song 01 .+\.wav$/)
+    const samples = (file: string) => readWav(readFileSync(file)).channels
+    const whole = samples(join(dir, 'mix.wav'))
+    const sum = whole.map((channel) => new Float32Array(channel.length))
+    for (const file of files)
+      samples(file).forEach((channel, c) => {
+        expect(channel.length).toBe(sum[c]!.length)
+        channel.forEach((x, i) => (sum[c]![i] = sum[c]![i]! + x))
+      })
+    let most = 0
+    whole.forEach((channel, c) =>
+      channel.forEach((x, i) => (most = Math.max(most, Math.abs(x - sum[c]![i]!)))),
+    )
+    // each file is rounded to 24 bits: half a step a stem
+    expect(most).toBeLessThan((files.length + 1) / 2 ** 23)
+  }, 120_000)
+
+  it('music render --stems leaves muted tracks out, or not, and refuses a part of the song', async () => {
+    const dir = tempDir()
+    const path = join(dir, 'song.gladmusic')
+    const doc = newScore()
+    doc.sections[0]!.bars = doc.sections[0]!.bars.slice(0, 1)
+    doc.tracks[1]!.mix.mute = true
+    writeFileSync(path, serializeText(doc))
+    const render = (...more: string[]) =>
+      cli(['music', 'render', path, '--out', 'a.flac', '--stems', '--force', ...more], dir)
+    const without = await render()
+    expect(without.code, without.stdout).toBe(0)
+    expect(without.json().detail.leftOut).toContain(doc.tracks[1]!.name)
+    const all = await render('--include-muted')
+    expect(all.json().detail.files.length).toBe(without.json().detail.files.length + 1)
+    for (const more of [
+      ['--end', '1'],
+      ['--format', 'pdf'],
+    ]) {
+      const refused = await render(...more)
+      expect(refused.code).toBe(1)
+      expect(refused.json().code).toBe('invalid_argument')
+    }
+  }, 120_000)
 
   it('review r11: music render never writes over its own score, however the path is spelt', async () => {
     const dir = tempDir()

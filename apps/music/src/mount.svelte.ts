@@ -27,6 +27,7 @@ import {
   type OfficeFile,
 } from '@gladoffice/platform'
 import { LibraryFiles } from '@gladoffice/music-library/files'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { playbackReporter } from '@gladoffice/platform/playback'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
@@ -231,21 +232,39 @@ export async function mountEditor(
   /**
    * The export as a file. `step` hears an audio export's steps for the status line: the
    * share rendered so far, then encoding and the share encoded where the encoder counts it;
-   * aborting `signal` stops it (docs/spec/music.md, Interchange).
+   * aborting `signal` stops it (docs/spec/music.md, Interchange). `stems`: a ZIP of a file
+   * per track in this sound format instead (music/interchange.md, Stems).
    */
   async function exportAs(
     format: string,
     bits: 16 | 24 = 16,
     step?: (next: { progress: number } | 'encoding' | { encoded: number }) => void,
     signal?: AbortSignal,
-  ): Promise<OfficeFile & { infoDropped?: string[]; notices?: string[] }> {
+    stems?: { muted: boolean },
+  ): Promise<OfficeFile & { infoDropped?: string[]; notices?: string[]; lowered?: string }> {
     const descriptor = exportFormats.find((entry) => entry.id === format)
     if (!descriptor) throw new Error(`Unsupported export format ${format}`)
     // the song fields an audio export leaves out: its format cannot hold them
     let dropped: string[] = []
     let bytes: Uint8Array
     let zipped = false
-    if (format === 'musicxml' || format === 'abc' || format === 'mid' || format === 'midi') {
+    let lowered: string | undefined
+    if (stems) {
+      const { stemsZip } = await untilAborted(import('./stems'), signal)
+      const doc = $state.snapshot(controller.doc) as MusicDoc
+      const zip = await stemsZip(doc, {
+        format: format as AudioFormat,
+        bits,
+        ...stems,
+        lang: props.lang,
+        strings: props.strings,
+        progress: wholePercents((share) => step?.({ progress: share })),
+        ...(signal ? { signal } : {}),
+      })
+      if (!zip) throw new Error(translate(props.strings, 'nothingToPlay'))
+      ;({ bytes, dropped, lowered } = zip)
+      zipped = true
+    } else if (format === 'musicxml' || format === 'abc' || format === 'mid' || format === 'midi') {
       // the score as it is now: the converters load on first use, off the first open
       const doc = $state.snapshot(controller.doc) as MusicDoc
       const { exportNotation } = await untilAborted(import('./import-score'), signal)
@@ -325,10 +344,11 @@ export async function mountEditor(
     signal?.throwIfAborted()
     return {
       id: crypto.randomUUID(),
-      name: `${sourceBase(name)}.${zipped ? 'zip' : format === 'mid' ? midiExtension : format}`,
+      name: `${sourceBase(name)}${stems ? '-stems' : ''}.${zipped ? 'zip' : format === 'mid' ? midiExtension : format}`,
       bytes,
       mimeType: zipped ? 'application/zip' : descriptor.mimeType,
       lastModified: Date.now(),
+      ...(lowered ? { lowered } : {}),
       // returned to every caller: the toolbar's note, a live export's `infoDropped`
       ...(dropped.length
         ? {
@@ -432,7 +452,7 @@ export async function mountEditor(
         }
       }
     },
-    async onExport(format: string, bits?: 16 | 24) {
+    async onExport(format: string, bits?: 16 | 24, stems?: { muted: boolean }) {
       // an import running: the export starts nothing (Editor wiring)
       if (props.busy?.key === 'importing') return
       // a second export while one runs joins it: it starts nothing and says so
@@ -440,7 +460,7 @@ export async function mountEditor(
         props.busy = { ...props.busy, key: 'exportStill' }
         return
       }
-      if ((format === 'wav' || AUDIO_EXPORTS.has(format)) && silentAudio()) {
+      if (!stems && (format === 'wav' || AUDIO_EXPORTS.has(format)) && silentAudio()) {
         props.failure = { key: 'nothingToPlay' }
         return
       }
@@ -467,12 +487,15 @@ export async function mountEditor(
                   : { ...props.busy, progress: next.progress }
           },
           abort.signal,
+          stems,
         )
-        const { infoDropped, notices: _notices, ...written } = file
+        const { infoDropped, notices: _notices, lowered, ...written } = file
         // the song's fields this format cannot hold, named in the status line once the file
         // is written (a cancelled save writes nothing, so says nothing)
-        if ((await context.exportFile(written)) && infoDropped?.length)
+        if (!(await context.exportFile(written))) return
+        if (infoDropped?.length)
           props.failure = { key: 'infoDropped', params: { fields: infoDropped.join(', ') } }
+        if (lowered) showToast(lowered, 'info')
       } catch (error) {
         if (!isPlatformCancellation(error))
           props.failure = {

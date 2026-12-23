@@ -47,6 +47,7 @@
     "./css-loads": "./src/css-loads.ts",
     "./font-loads": "./src/font-loads.ts",
     "./file-stem": "./src/file-stem.ts",
+    "./numbered-name": "./src/numbered-name.ts",
     "./author-model": "./src/author-model.ts",
     "./expression": "./src/expression.ts",
     "./text": "./src/text.ts",

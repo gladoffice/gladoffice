@@ -64,3 +64,14 @@ export const en = {
   refRemove: 'Remove',
   refFailed: 'The reference audio could not be used: {reason}',
 }
+
+/** English strings still waiting for their translations; each moves to `en` with them. */
+export const pendingEn = {
+  // File › Export › Stems (docs/spec/music/interchange.md, Stems)
+  stemsTitle: 'Export stems',
+  stemsFormat: 'Format',
+  stemsMuted: 'Include muted tracks',
+  stemsNote:
+    'A ZIP with one file per track, all of the same length. The master compressor and limiter are left out, so the stems can be mixed again.',
+  stemsLowered: 'A track was too loud for its file, so all stems are {db} dB quieter.',
+}

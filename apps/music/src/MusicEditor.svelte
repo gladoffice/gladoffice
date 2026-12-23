@@ -119,7 +119,7 @@
     onSaveAs: () => void
     /** a score no save holds yet: quick access's Save is enabled (docs/spec/shell.md) */
     unsaved?: boolean
-    onExport: (format: string, bits?: 16 | 24) => Promise<void>
+    onExport: (format: string, bits?: 16 | 24, stems?: { muted: boolean }) => Promise<void>
     /** stops the running export or import: no file, no change, no error (music.md, Interchange) */
     onCancel?: () => void
     onImport: () => Promise<void>

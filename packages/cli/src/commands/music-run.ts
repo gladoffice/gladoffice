@@ -556,6 +556,12 @@ async function render(
     throw new CliError(EXIT.usage, '--page applies to a PNG render only', undefined, {
       reason: 'invalid_argument',
     })
+  const stems = flagBool(args, 'stems')
+  if (stems && (format === 'pdf' || format === 'svg' || format === 'png'))
+    throw new CliError(EXIT.usage, '--stems applies to a sound file only', undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'use --format wav, flac, mp3 or m4a',
+    })
   if (format === 'pdf' || format === 'svg' || format === 'png') {
     const page = format === 'png' ? intFlag(args, 'page', 1, 10_000) : undefined
     // a PNG of several pages is written beside --out, so --out is checked once it is known
@@ -589,6 +595,11 @@ async function render(
     throw new CliError(EXIT.usage, '--bits must be 16 or 24', undefined, {
       reason: 'invalid_argument',
     })
+  if (stems) {
+    const { renderStems } = await import('./music-stems')
+    const sound = format as 'wav' | 'mp3' | 'm4a' | 'flac'
+    return renderStems(path, doc, sound, bitsRaw, args, ctx, destination)
+  }
   const start = flagSeconds(args, 'start')
   const end = flagSeconds(args, 'end')
   if (start !== undefined && end !== undefined && end <= start)
@@ -855,4 +866,5 @@ export const MUSIC_WARNING_CODES = [
   'reference_mismatch',
   'silent_render',
   'stale_pages',
+  'stems_lowered',
 ] as const

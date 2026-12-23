@@ -803,8 +803,9 @@ export const kindBuild = {
     ],
     onUseAfterOpen: [
       {
-        module: /\/apps\/music\/src\/(hum\/HumRecord|Transpose|reference\/ReferenceStrip)\.svelte$/,
-        why: "Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md), the Transpose dialog with Note values (music/editor.md) and the reference recording's strip (music/reference.md), so a first offline use finds them",
+        module:
+          /\/apps\/music\/src\/(hum\/HumRecord|Transpose|StemsDialog|reference\/ReferenceStrip)\.svelte$/,
+        why: "Record melody (its dialog, capture and analysis, with the Worker its code names; music/hum.md), the Transpose dialog with Note values (music/editor.md), the dialog and ZIP of Export › Stems (music/interchange.md) and the reference recording's strip (music/reference.md), so a first offline use finds them",
       },
       {
         module: /\/apps\/music\/src\/import-score\.ts$/,
@@ -835,6 +836,10 @@ export const kindBuild = {
       {
         module: /\/packages\/zip-gate\/src\/|\/packages\/platform\/src\/zip-parts\.ts$/,
         why: 'the ZIP checks the import Worker loads with the first compressed MusicXML (.mxl), so a first offline .mxl import finds them',
+      },
+      {
+        module: /\/packages\/music-core\/src\/synth\/stems\.ts$/,
+        why: 'the renderer of one track alone, which the render Worker loads with the first Export › Stems (music/interchange.md), so a first offline one finds it',
       },
       {
         module:

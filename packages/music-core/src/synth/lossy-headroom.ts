@@ -4,7 +4,8 @@
 import { truePeak } from '../true-peak'
 
 const LOSSY_CEILING = 10 ** (-1.5 / 20)
-const LOSSY_KNEE = 10 ** (-3.5 / 20)
+/** a lossy export changes no sample under this */
+export const LOSSY_KNEE = 10 ** (-3.5 / 20)
 // The MP3 encoder's coding noise lifts a dense, hard-driven mix up to about 1.4 dB above
 // the true peak of its input (a pop starter at +12 dB, limiter off, 128 to 320 kbit/s), so
 // the input stays under −2.5 dBTP for the decoded file to stay under −1 dBTP. The file

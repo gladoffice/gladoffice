@@ -54,6 +54,17 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
   `stale_pages` warning instead (not with `--page`, which writes `--out` alone). Names
   match without case, as on Windows and macOS; a folder that may be written but not listed
   names none, and the render still succeeds.
+- **Stems.** `music render --stems` (`music_render` with `stems`) writes every track that
+  sounds as its own sound file beside `--out`: `--out stems/song.wav` gives `song 01 Piano.wav`,
+  `song 02 Bass.wav`, … in the score's order, as `audio render --labels` names its files. What a
+  stem holds is in synthesizer.md, Stems. All are as long as the same render of the mix: to the
+  score's end with its 20 ms fade, or with `--tail` to the end of the last sound. WAV, FLAC, MP3
+  and M4A with `--bits` as for the mix; `--start`, `--end`, `--reference` and `--mix` are
+  refused. `--include-muted` renders muted tracks and those another solo silences too. Each is
+  rendered, encoded and written before the next starts; every destination is checked before the
+  first is written. `detail` has `files`, `seconds`, `gainDb` and `leftOut` (the tracks without
+  a file); a `stems_lowered` warning says that a track was too loud for its file, so all
+  were written quieter (decision 2026-12-23).
 - **Library search, words.** The query is every word after `search`, quoted or not
   (`music search bach minuet` asks for both words, as `"bach minuet"` does).
 - **Library search, human mode.** Without `--json`, `music search` prints the pieces as a
@@ -95,6 +106,8 @@ Acceptance (`packages/cli/tests/music.test.ts` unless named):
 - `music render MP3 takes the given bitrate` (`renderMusic(doc, 'mp3', { kbps: 128 })` writes 128 kbit/s frames)
 - `music render writes M4A (AAC-LC) with the bundled encoder, without a browser`
 - `music render refuses ogg with the reason`
+- `music render --stems writes a file per track, and together they are the mix`
+- `music render --stems leaves muted tracks out, or not, and refuses a part of the song`
 - `music render writes FLAC, a PDF score and an SVG score`
 - `convert turns gladmusic into MusicXML and MIDI and back`
 - `convert takes ABC notation both ways`
