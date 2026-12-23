@@ -496,6 +496,24 @@ describe('music schema 3 synth', () => {
     expect(weak).toEqual([])
   }, 60_000)
 
+  it('music synth keeps a soft slurred string note at most 6 dB over its bowed level', () => {
+    const loud: string[] = []
+    for (const preset of ['violin'] as const) {
+      const [low, high] = PRESETS[preset].range!
+      for (const velocity of [0.3, 0.6])
+        for (let midi = low; midi <= high; midi++) {
+          const p = defaults(preset)
+          const fresh = renderVoice(preset, p, [midi], 0.65, velocity, sr, mulberry32(1))
+          const slurred = renderVoice(preset, p, [midi], 0.45, velocity, sr, mulberry32(1), {
+            previousMidi: midi - 2,
+          })
+          const rise = db(slurred, 0.05, 0.45) - db(fresh, 0.25, 0.65)
+          if (rise > 6) loud.push(`${preset} ${midi} at ${velocity}: ${rise.toFixed(1)} dB`)
+        }
+    }
+    expect(loud).toEqual([])
+  }, 60_000)
+
   it('music synth holds a long bowed note between two recordings of different lengths', () => {
     // F4: the E flat 4 recording holds from 1.6 s, the F sharp 4 one from 2.5 s
     const long = renderVoice('cello', violin, [65], 4, 0.6, sr, mulberry32(3))
