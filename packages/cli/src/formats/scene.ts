@@ -24,6 +24,7 @@ import {
 } from '@gladoffice/scene3d-core/agent'
 import { dracoFiles } from '@gladoffice/scene3d-core/io/decoders'
 import type { IssueDraft } from '../check'
+import { realizedPath } from '../fs'
 import { withFingerprint, type OpCatalog } from '../op-catalog'
 import { dracoDecoderFiles, modelLibraryDir } from '../resources'
 import { NewerFormatError } from '@gladoffice/platform/newer-format'
@@ -96,6 +97,25 @@ export async function openScene(bytes: Uint8Array, path: string): Promise<SceneD
       { reason: 'invalid_file' },
     )
   }
+}
+
+/**
+ * A scene is never written over its own file when the file has parts a save leaves out
+ * (docs/spec/scene3d.md, Saving and opening): the editor's first Save asks where, the command
+ * line needs `--out`.
+ */
+export function assertKeepsScene(doc: SceneDoc, input: string, output: string): void {
+  const { notKept } = doc.rest
+  if (!notKept.length || realizedPath(output) !== realizedPath(input)) return
+  throw new CliError(
+    EXIT.usage,
+    `${basename(input)} has parts that saving leaves out: ${notKept.join(', ')}; it is not written over`,
+    { not_kept: notKept },
+    {
+      reason: 'unsupported',
+      suggestion: 'write the result to another path (--out); the file itself stays as it is',
+    },
+  )
 }
 
 export function newScene(): SceneDoc {

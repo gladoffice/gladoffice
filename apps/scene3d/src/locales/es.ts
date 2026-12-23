@@ -5,6 +5,9 @@ export default {
   editor: 'Editor 3D',
   cannotOpen: 'No se pudo abrir {name}: {error}',
   cannotOpenModel: 'No se pudo agregar {name}: {error}',
+  notKept:
+    '{name} tiene partes que se pierden al guardar aquí: {list}. La primera vez, Guardar pregunta dónde guardar, para no sobrescribir tu archivo.',
+  otherAnimations: 'las animaciones de sus otras escenas',
   notAModel: 'Suelta un archivo GLB, glTF, OBJ o STL para agregarlo a la escena.',
   noWebgl: 'Este navegador no puede mostrar 3D: WebGL está desactivado o no está disponible.',
   noCamera: 'La escena no tiene cámara. Agrega una desde Agregar › Cámara.',

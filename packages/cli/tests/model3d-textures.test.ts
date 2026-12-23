@@ -6,7 +6,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { dracoFiles } from '@gladoffice/scene3d-core/io/decoders'
-import { glbPictures, png2x2, texturedGlb } from '../../scene3d-core/tests/io-node-helpers'
+import {
+  gltfWith,
+  glbPictures,
+  png2x2,
+  texturedGlb,
+} from '../../scene3d-core/tests/io-node-helpers'
+import { inlineAsGlb } from '../../scene3d-core/src/io/gltf'
 import { ensureDom } from '../src/dom'
 import { sceneLibrary } from '../src/formats/scene'
 import { dracoDecoderFiles } from '../src/resources'
@@ -61,6 +67,49 @@ describe('model3d with textures', () => {
     const read = await cli(['model3d', 'read', 'out.glb'], dir)
     expect(read.code, read.stdout).toBe(0)
     expect(read.json().detail.nodes).toBe(2)
+  })
+})
+
+describe('model3d and what a file holds beside its scene', () => {
+  const ops = JSON.stringify([{ op: 'scene', background: '#203040' }])
+  const write = (dir: string, change: Parameters<typeof gltfWith>[0]) => {
+    const glb = inlineAsGlb(gltfWith(change))!
+    writeFileSync(join(dir, 'tile.glb'), glb)
+    writeFileSync(join(dir, 'ops.json'), ops)
+    return glb
+  }
+
+  it('model3d apply in place keeps the copyright, the other scenes and outside pictures', async () => {
+    const dir = tempDir()
+    write(dir, (g) => {
+      g.asset.copyright = 'A. Maker'
+      g.scenes.push({ name: 'Second', nodes: [0] })
+      g.images = [{ uri: 'tile.png' }]
+    })
+    const applied = await cli(['model3d', 'apply', 'tile.glb', '--ops', 'ops.json'], dir)
+    expect(applied.code, applied.stdout).toBe(0)
+    expect(applied.json().detail).not.toHaveProperty('not_kept')
+    const { json } = glbPictures(new Uint8Array(readFileSync(join(dir, 'tile.glb'))))
+    expect(json.asset.copyright).toBe('A. Maker')
+    expect(json.scenes.map((s: { name?: string }) => s.name)).toEqual([undefined, 'Second'])
+    expect(json.images).toEqual([{ uri: 'tile.png' }])
+  })
+
+  it('model3d apply never writes over a file with parts a save leaves out', async () => {
+    const dir = tempDir()
+    const before = write(dir, (g) => (g.nodes[0].extensions = { MSFT_lod: { ids: [0] } }))
+    for (const more of [[], ['--out', 'tile.glb', '--force']]) {
+      const over = await cli(['model3d', 'apply', 'tile.glb', '--ops', 'ops.json', ...more], dir)
+      expect(over.code).not.toBe(0)
+      expect(over.stdout + over.stderr).toContain('MSFT_lod')
+      expect(new Uint8Array(readFileSync(join(dir, 'tile.glb')))).toEqual(before)
+    }
+    const beside = await cli(
+      ['model3d', 'apply', 'tile.glb', '--ops', 'ops.json', '--out', 'out.glb'],
+      dir,
+    )
+    expect(beside.code, beside.stdout).toBe(0)
+    expect(beside.json().detail.not_kept).toEqual(['MSFT_lod'])
   })
 })
 

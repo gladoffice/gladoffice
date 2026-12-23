@@ -5,6 +5,9 @@ export default {
   editor: 'Editor 3D',
   cannotOpen: '{name} tidak dapat dibuka: {error}',
   cannotOpenModel: '{name} tidak dapat ditambah: {error}',
+  notKept:
+    '{name} mempunyai bahagian yang akan tertinggal jika disimpan di sini: {list}. Kali pertama menyimpan, anda akan ditanya tempat untuk menyimpan, supaya fail anda tidak ditulis ganti.',
+  otherAnimations: 'animasi babaknya yang lain',
   notAModel: 'Seret fail GLB, glTF, OBJ atau STL untuk menambahnya ke babak.',
   noWebgl: 'Pelayar ini tidak dapat memaparkan 3D: WebGL dimatikan atau tiada.',
   noCamera: 'Babak tiada kamera. Tambah satu daripada Tambah › Kamera.',
