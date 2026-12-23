@@ -22,33 +22,39 @@ async function stubDirectoryPicker(page: Page): Promise<void> {
 
 /** the names in `repo/photo.glad` and in its `pages` and `media` folders, and its mimetype's text */
 function folderContents(page: Page) {
-  return page.evaluate(async () => {
-    const names = async (dir: FileSystemDirectoryHandle) => {
-      const out: string[] = []
-      for await (const name of (dir as unknown as { keys(): AsyncIterable<string> }).keys())
-        out.push(name)
-      return out.sort()
-    }
-    // undefined until the save has written them: the poll waits (a save that embeds fonts
-    // takes a few seconds), where a thrown NotFoundError would end it at once
-    const root = await navigator.storage.getDirectory()
-    const repo = await root.getDirectoryHandle('repo').catch(() => undefined)
-    const folder = await repo?.getDirectoryHandle('photo.glad').catch(() => undefined)
-    if (!folder) return undefined
-    const media = await folder.getDirectoryHandle('media').catch(() => undefined)
-    const pages = await folder.getDirectoryHandle('pages').catch(() => undefined)
-    const handle = await folder.getFileHandle('mimetype').catch(() => undefined)
-    if (!handle) return undefined
-    const mimetype = await handle.getFile()
-    const pageFile = await pages?.getFileHandle('t5umzGhhuh.json').catch(() => undefined)
-    return {
-      top: await names(folder),
-      pages: pages ? await names(pages) : [],
-      media: media ? await names(media) : [],
-      mimetype: await mimetype.text(),
-      page: pageFile ? await (await pageFile.getFile()).text() : '',
-    }
-  })
+  return page
+    .evaluate(async () => {
+      const names = async (dir: FileSystemDirectoryHandle) => {
+        const out: string[] = []
+        for await (const name of (dir as unknown as { keys(): AsyncIterable<string> }).keys())
+          out.push(name)
+        return out.sort()
+      }
+      // undefined until the save has written them: the poll waits (a save that embeds fonts
+      // takes a few seconds), where a thrown NotFoundError would end it at once
+      const root = await navigator.storage.getDirectory()
+      const repo = await root.getDirectoryHandle('repo').catch(() => undefined)
+      const folder = await repo?.getDirectoryHandle('photo.glad').catch(() => undefined)
+      if (!folder) return undefined
+      const media = await folder.getDirectoryHandle('media').catch(() => undefined)
+      const pages = await folder.getDirectoryHandle('pages').catch(() => undefined)
+      const handle = await folder.getFileHandle('mimetype').catch(() => undefined)
+      if (!handle) return undefined
+      const mimetype = await handle.getFile()
+      const pageFile = await pages?.getFileHandle('t5umzGhhuh.json').catch(() => undefined)
+      return {
+        top: await names(folder),
+        pages: pages ? await names(pages) : [],
+        media: media ? await names(media) : [],
+        mimetype: await mimetype.text(),
+        page: pageFile ? await (await pageFile.getFile()).text() : '',
+      }
+    })
+    .catch((error: Error) => {
+      // a file the save replaces between its handle and its read: the poll looks again
+      if (/NotFoundError|NotReadableError/.test(error.message)) return undefined
+      throw error
+    })
 }
 
 /** the save is over: its last file written, a close asks nothing */
