@@ -47,6 +47,19 @@ async function convert(app: ElectronApplication, name: string, path: string): Pr
   await expect(bar.locator('[data-quickbar-results] li').first()).toContainText('.pdf', {
     timeout: 120_000,
   })
+  // closed, the bar forgets the file: one given within two seconds of it would join it
+  await expect(bar.locator('.quickbar-progress')).toHaveCount(0)
+  await bar.keyboard.press('Escape')
+  // it hides last, once the files are gone
+  await expect
+    .poll(() =>
+      app.evaluate(({ BrowserWindow }) =>
+        BrowserWindow.getAllWindows().some(
+          (window) => window.webContents.getURL().endsWith('?quickbar') && window.isVisible(),
+        ),
+      ),
+    )
+    .toBe(false)
 }
 
 test('a file’s references to other sites make no connection and no name lookup', async () => {
