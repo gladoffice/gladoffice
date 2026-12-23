@@ -2461,6 +2461,12 @@ saves its drawing and undoes`.
   the ones it was made for; otherwise each key does what it does without a list. Before, after
   `=A` and a pause, `1` and Enter put a function in place of `A1` (2026-12-22; `Enter and Tab
 leave a formula typed on past its suggestions as it is`).
+  Until the list has followed the last key, Tab after a typed function name puts in the first
+  row the list would show for it (`function-completion.ts`), as Excel does; before, `=SUM` and a
+  quick Tab gave #NAME?. A constant (`TRUE`), a name the workbook defines and a reference stay
+  as typed, and after Escape Tab enters the text. Enter is not changed: it enters the formula
+  until the list shows (2026-12-23; `Tab completes the function just typed, before the list has
+followed the last key`).
 - **Language and theme.** The chrome reads the language from its store; the island
   runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
   dictionaries. Colours come from the tokens, so the theme switch needs no code.

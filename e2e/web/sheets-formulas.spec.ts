@@ -183,6 +183,38 @@ test('Enter and Tab leave a formula typed on past its suggestions as it is', asy
   }
 })
 
+test('Tab completes the function just typed, before the list has followed the last key', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  await frame.locator('#univer-container [contenteditable="true"]').first().focus()
+  const row = frame.locator('ul[data-u-comp="sheets-formula-editor"] li').first()
+  // the last letter and Tab go out together: the open list is still the one made before it
+  const typedOn = async (start: string, last: string) => {
+    await page.keyboard.type(start)
+    await expect(row).toBeVisible()
+    await Promise.all([page.keyboard.press(last), page.keyboard.press('Tab')])
+  }
+  await typedOn('=1+su', 'm')
+  await expect(frame.getByText('SUM(', { exact: false }).first()).toBeVisible()
+  await page.keyboard.type('1,2)')
+  await page.keyboard.press('Enter')
+  await expect.poll(() => cell(frame, 'A1')).toBe(4)
+  // a constant is whole as it stands: Tab enters it
+  await typedOn('=TRU', 'E')
+  await expect.poll(() => cell(frame, 'A2')).toBe(1)
+  // Escape closed the list: Tab enters the text as typed
+  await page.keyboard.type('=SUM')
+  await expect(row).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(row).toBeHidden()
+  await page.keyboard.press('Tab')
+  await expect.poll(() => cell(frame, 'B2')).toBe('#NAME?')
+})
+
 /** Opens A1's formula in the formula bar with the caret before its closing bracket. */
 async function editA1InFormulaBar(page: Page, frame: FrameLocator) {
   // a press on the formula bar before the grid has drawn and selected A1 opens no edit
