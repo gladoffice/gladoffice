@@ -19,6 +19,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] SVG Vector's stretched text on a real Windows machine (2026-12-21) — spec: docs/spec/svg-editor.md, Text (Known limit): in Chrome or Edge open an SVG with `<text x="40" y="60" textLength="100" lengthAdjust="spacingAndGlyphs" font-family="sans-serif" font-size="14">AB</text>`, double-click the text at 51, 100 and 195 %: the letters should not jump, and the caret and the selection should sit on the letters. Only CI screenshots back the 6 px the test allows at the left edge there
 - [ ] Review the Word fidelity comparison page (2026-12-01) — detail: ../tmp/docs-fidelity/review; spec: docs/spec/docs-word-fidelity.md
 - [x] Listen to the audio review samples, real versus synth (2026-12-01) — done (owner, 2026-12-05: the sounds are OK for Alpha)
+- [ ] Style site pictures: raise `RENDER_VERSION` (`apps/styles-site/scripts/preview-jobs.mjs`) once, since the cached pictures are keyed by template and translation only and the artboard renderer has changed much since version 1 (review 2026-12-23); after the faster suite is proven on GitHub, as the first run renders everything again (about 100 minutes) — spec: docs/spec/styles-site.md
 - [ ] The owner writes README.md (2026-12-01) — detail: ../tmp/readme-outline/OUTLINE.md. Left: the owner reviews the English `README.md`; then only the approved English is translated (Sonnet), Vietnamese included (owner, 2026-11-15)
 - [ ] Decide: which AI settings improvements to make, after the owner reviews the AI panel (2026-12-01)
 
