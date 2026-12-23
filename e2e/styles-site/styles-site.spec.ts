@@ -1139,15 +1139,21 @@ test('Home does not move when its web font arrives after the first paint', async
         .filter((box) => box.top < innerHeight)
         .map((box) => [Math.round(box.top), Math.round(box.height)]),
     )
-  const interLoaded = () =>
-    page.evaluate(() =>
-      [...document.fonts].some((f) => /^"?Inter"?$/.test(f.family) && f.status === 'loaded'),
+  const loaded = (family: string) =>
+    page.evaluate(
+      (name) =>
+        [...document.fonts].some(
+          (f) => f.family.replace(/["']/g, '') === name && f.status === 'loaded',
+        ),
+      family,
     )
+  // Firefox reads a local face a moment after the first layout
+  await expect.poll(() => loaded('Inter fallback')).toBe(true)
   const fallback = await rows()
   expect(fallback.length).toBeGreaterThan(10)
-  expect(await interLoaded()).toBe(false)
+  expect(await loaded('Inter')).toBe(false)
   release()
-  await expect.poll(interLoaded).toBe(true)
+  await expect.poll(() => loaded('Inter')).toBe(true)
   await page.evaluate(() => document.fonts.ready)
   expect(await rows()).toEqual(fallback)
 })

@@ -10,6 +10,7 @@ import {
   buildTimingXml,
   patchSlideTimingXml,
   readSlideTimingXml,
+  setSlideAnimations,
   type SlideAnimation,
 } from '../src/animation'
 
@@ -84,6 +85,42 @@ describe('chart builds from other files', () => {
     const out = patchSlideTimingXml(imported('category'), [fade({}), box])
     expect(builds(out)).toEqual([])
     expect(out).toContain(`<p:bldP spid="${CHART}" grpId="0"/>`)
+  })
+
+  it('a chart animated as one object keeps its one entry', () => {
+    const asOne = `<p:bldGraphic spid="${CHART}" grpId="0"><p:bldAsOne/></p:bldGraphic>`
+    const xml = body(
+      buildTimingXml([fade({}), box]).replace(`<p:bldP spid="${CHART}" grpId="0"/>`, asOne),
+    )
+    const out = patchSlideTimingXml(xml, [fade({}), { ...box, trigger: 'afterPrev' }])
+    expect(builds(out)).toEqual([asOne])
+    expect(out).not.toContain(`<p:bldP spid="${CHART}"`)
+    expect(out).toContain(`<p:bldP spid="${BOX}" grpId="0"/>`)
+  })
+
+  it('a build by series stays one when another shape plays after its background', () => {
+    expect(builds(buildTimingXml([background, box, ...steps('series')]))).toEqual([
+      bld(0, 'bld="series"'),
+    ])
+  })
+
+  it('two entrance builds of one chart without a background stay two', () => {
+    const xml = buildTimingXml([...steps('category'), ...steps('category')])
+    expect(groupsOf(xml)).toEqual([0, 0, 1, 1])
+    expect(builds(xml)).toEqual([
+      bld(0, 'bld="category" animBg="0"'),
+      bld(1, 'bld="category" animBg="0"'),
+    ])
+  })
+
+  it('a build of one step edited into an effect on the whole chart rewrites the build list', () => {
+    const slide = {
+      bodySuffix: body(buildTimingXml([steps('series')[0]!, box])),
+      structureDirty: false,
+    } as unknown as Slide
+    setSlideAnimations(slide, [fade({}), box])
+    expect(builds(slide.bodySuffix)).toEqual([])
+    expect(slide.bodySuffix).toContain(`<p:bldP spid="${CHART}" grpId="0"/>`)
   })
 
   it('the bldGraphic of a chart that a trigger still builds stays', () => {
