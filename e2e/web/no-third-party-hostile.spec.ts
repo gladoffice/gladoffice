@@ -24,6 +24,7 @@ import { appendFile, writeFile } from 'node:fs/promises'
 import { allowClipboard, fallbackFileApis, menuEntries, openFile, pickMenu } from './helpers'
 import {
   EMBED_CASE,
+  hostileAzw3,
   hostileDocx,
   hostileEml,
   hostileEpub,
@@ -533,6 +534,7 @@ const cases: Case[] = [
       },
     },
   },
+  { title: 'AZW3', file: hostileAzw3 },
   { title: 'Email (.eml)', file: hostileEml },
   { title: 'Notebook (.ipynb)', file: hostileIpynb },
   { title: 'Calendar (.ics)', file: hostileIcs },

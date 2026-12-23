@@ -17,6 +17,8 @@ import {
 import { gladJsonEntries } from '../../packages/artboard/src/export/glad-codec'
 import { createMedia } from '../../packages/artboard/src/media/media'
 import type { ArtboardDocument, CanvasElement } from '../../packages/artboard/src/types'
+import { xhtmlDocument } from '../../packages/ebook/src/book'
+import { writeKf8 } from '../../packages/ebook/src/kf8-write'
 import { GLAD_MIME } from './glad-file'
 import { repoRoot } from './helpers'
 
@@ -27,6 +29,14 @@ const ext = (c: string, what: string) => ({
 })
 const sentinel = (c: string, what: string, secure = false) =>
   secure ? ext(c, what).https : ext(c, what).http
+
+/**
+ * Connection hints. No request is made for one, so neither a policy nor a request guard sees
+ * it: only the name lookup it starts, and in a browser the connection.
+ */
+const hints = (c: string) =>
+  `<link rel="dns-prefetch" href="${sentinel(c, 'dns-prefetch')}"/>` +
+  `<link rel="preconnect" href="${sentinel(c, 'preconnect', true)}"/>`
 
 export type HostileFile = { name: string; bytes: Buffer; mime: string }
 
@@ -121,7 +131,7 @@ export async function hostileDocx(): Promise<HostileFile> {
       path: 'word/afchunk.htm',
       contentType: 'text/html',
       xml:
-        `<html><head><link rel="stylesheet" href="${u('altchunk-link.css')}"><style>@import url("${u('altchunk-import.css', true)}"); p { background:url(${u('altchunk-bg.png')}) }</style>` +
+        `<html><head>${hints(c)}<link rel="stylesheet" href="${u('altchunk-link.css')}"><style>@import url("${u('altchunk-import.css', true)}"); p { background:url(${u('altchunk-bg.png')}) }</style>` +
         `<script src="${u('altchunk-script.js', true)}"></script></head><body><p>Alt chunk text</p><img src="${u('altchunk-img.png')}" alt="alt chunk picture">` +
         `<iframe src="${u('altchunk-iframe', true)}"></iframe></body></html>`,
     },
@@ -384,6 +394,7 @@ export function hostileHtml(c = 'html'): string {
   return `<!doctype html><html><head>
 <meta http-equiv="refresh" content="3;url=${u('meta-refresh', true)}">
 <base href="${u('base/')}">
+${hints(c)}
 <link rel="stylesheet" href="${u('link-stylesheet.css', true)}">
 <link rel="icon" href="${u('link-icon.png')}">
 <link rel="preload" as="image" href="${u('link-preload.png', true)}">
@@ -422,7 +433,7 @@ export function hostileMarkdown(): string {
     `![reference picture][pic]\n\n[pic]: ${u('md-reference.png', true)}\n\n` +
     `<${u('md-autolink', true)}>\n\n[a link](${u('md-anchor')})\n\n` +
     `<img src="${u('md-html-img.png', true)}" alt="html picture"> <iframe src="${u('md-iframe')}"></iframe>\n\n` +
-    `<script src="${u('md-script.js', true)}"></script>\n\n` +
+    `<script src="${u('md-script.js', true)}"></script>\n\n${hints(c)}\n\n` +
     `<div style="background:url(${u('md-style.png')})">x</div>\n\n` +
     Array.from({ length: 60 }, (_, i) => `Line ${i}\n`).join('\n')
   )
@@ -444,7 +455,7 @@ export function hostileSvg(): string {
 <use xlink:href="${u('use-xlink.svg')}#x" x="190" y="10"/>
 <filter id="f"><feImage href="${u('fe-image.png', true)}"/></filter>
 <rect x="250" y="10" width="40" height="40" filter="url(#f)" fill="url(${u('paint-attr.svg')}#p)"/>
-<foreignObject x="10" y="100" width="200" height="100"><div xmlns="http://www.w3.org/1999/xhtml"><img src="${u('foreign-img.png')}" alt="f"/><iframe src="${u('foreign-iframe', true)}"></iframe></div></foreignObject>
+<foreignObject x="10" y="100" width="200" height="100"><div xmlns="http://www.w3.org/1999/xhtml">${hints(c)}<img src="${u('foreign-img.png')}" alt="f"/><iframe src="${u('foreign-iframe', true)}"></iframe></div></foreignObject>
 <a href="${u('anchor', true)}"><text x="10" y="250">Hostile link</text></a>
 <image href="data:image/png;base64,${TINY_PNG_BASE64}" x="300" y="200" width="20" height="20" onload="fetch('${u('image-onload', true)}')"/>
 </svg>`
@@ -570,6 +581,7 @@ export function hostileEpub(): HostileFile {
     ),
     'OEBPS/chapter.xhtml': strToU8(
       `<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml" xmlns:xlink="http://www.w3.org/1999/xlink"><head><title>Chapter</title>` +
+        hints(c) +
         `<link rel="stylesheet" href="${u('chapter-link.css')}"/>` +
         `<style>@import url("${u('chapter-import.css', true)}"); @font-face { font-family: r; src: url(${u('chapter-font.woff')}); } body { background: url(${u('chapter-bg.png', true)}); font-family: r; }</style>` +
         `<script src="${u('chapter-script.js')}"></script><script>fetch("${u('chapter-fetch', true)}")</script></head><body>` +
@@ -593,13 +605,33 @@ export function hostileEpub(): HostileFile {
   }
 }
 
+/** foliate-js reads an AZW3's chapters another way than an EPUB's (`mobi.js`, KF8) */
+export function hostileAzw3(): HostileFile {
+  const c = 'azw3'
+  const u = (what: string, secure = false) => sentinel(c, what, secure)
+  const body =
+    `${hints(c)}<h1>Hostile Kindle chapter</h1><img src="${u('chapter-img.png')}" alt="remote picture"/>` +
+    `<iframe src="${u('chapter-iframe', true)}"></iframe><object data="${u('chapter-object')}"></object>`
+  const book = writeKf8({
+    metadata: { title: 'Hostile book', authors: [], language: 'en', identifier: 'urn:hostile' },
+    chapters: [{ href: 'ch1.xhtml', title: 'Chapter', xhtml: xhtmlDocument('Chapter', body) }],
+    files: [],
+    toc: [{ label: 'Chapter', href: 'ch1.xhtml' }],
+  })
+  return {
+    name: 'Hostile.azw3',
+    bytes: Buffer.from(book),
+    mime: 'application/x-mobipocket-ebook',
+  }
+}
+
 // ---------------------------------------------------------------- Email
 
 export function hostileEml(): HostileFile {
   const c = 'eml'
   const u = (what: string, secure = false) => sentinel(c, what, secure)
   const html =
-    `<html><head><link rel="stylesheet" href="${u('link.css', true)}"><style>@import url(${u('import.css')}); ` +
+    `<html><head>${hints(c)}<link rel="stylesheet" href="${u('link.css', true)}"><style>@import url(${u('import.css')}); ` +
     `body { background: url('${u('css-background.png', true)}'); } .x { background-image: url(${u('class-bg.png')}) }</style></head>` +
     `<body background="${u('body-background.png')}"><h1>Hostile mail</h1>` +
     `<img src="${u('tracking-pixel.gif')}" width="1" height="1" alt="">` +
@@ -705,7 +737,7 @@ export function hostileIpynb(): HostileFile {
             metadata: {},
             data: {
               'text/html': lines(
-                `<img src="${u('output-img.png')}" alt="output picture">\n<script src="${u('output-script.js', true)}"></script>\n` +
+                `${hints(c)}<img src="${u('output-img.png')}" alt="output picture">\n<script src="${u('output-script.js', true)}"></script>\n` +
                   `<script>fetch("${u('output-inline-fetch')}")</script>\n<iframe src="${u('output-iframe', true)}"></iframe>\n` +
                   `<link rel="stylesheet" href="${u('output-link.css')}">\n<style>@import url(${u('output-import.css', true)}); div { background: url(${u('output-bg.png')}) }</style>\n` +
                   `<video poster="${u('output-poster.png', true)}"></video>\n`,
@@ -968,13 +1000,103 @@ export function hostileMusicXml(): HostileFile {
   }
 }
 
+// ---------------------------------------------------------------- Small formats
+
+/** Formats whose references are few: each opens in the desktop app's test only */
+export function hostileSmallFiles(): HostileFile[] {
+  type Url = (what: string, secure?: boolean) => string
+  const text = (name: string, mime: string, body: (u: Url) => string): HostileFile => {
+    const c = name.split('.').pop()!
+    return { name, mime, bytes: Buffer.from(body((what, secure) => sentinel(c, what, secure))) }
+  }
+  return [
+    text(
+      'Hostile.fb2',
+      'application/x-fictionbook+xml',
+      (u) =>
+        `<?xml version="1.0"?><?xml-stylesheet type="text/css" href="${u('sheet.css')}"?>` +
+        '<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0" xmlns:l="http://www.w3.org/1999/xlink">' +
+        `<stylesheet type="text/css">@import url(${u('import.css', true)}); p { background: url(${u('bg.png')}) }</stylesheet>` +
+        '<description><title-info><book-title>Hostile</book-title><lang>en</lang></title-info></description>' +
+        `<body><section><p>Text</p><image l:href="${u('image.png')}"/></section></body></FictionBook>`,
+    ),
+    text('Hostile.gltf', 'model/gltf+json', (u) =>
+      JSON.stringify({
+        asset: { version: '2.0' },
+        scene: 0,
+        scenes: [{ nodes: [0] }],
+        nodes: [{ mesh: 0 }],
+        meshes: [{ primitives: [{ attributes: { POSITION: 0 }, material: 0 }] }],
+        materials: [{ pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }],
+        textures: [{ source: 0 }],
+        images: [{ uri: u('texture.png', true) }],
+        buffers: [{ uri: u('buffer.bin'), byteLength: 36 }],
+        bufferViews: [{ buffer: 0, byteLength: 36 }],
+        accessors: [
+          {
+            bufferView: 0,
+            componentType: 5126,
+            count: 3,
+            type: 'VEC3',
+            min: [0, 0, 0],
+            max: [1, 1, 0],
+          },
+        ],
+      }),
+    ),
+    text(
+      'Hostile.obj',
+      'model/obj',
+      (u) =>
+        `mtllib ${u('material.mtl')}\nv 0 0 0\nv 1 0 0\nv 0 1 0\nusemtl m\nmap_Kd ${u('map.png', true)}\nf 1 2 3\n`,
+    ),
+    // Chromium plays HLS by itself: a playlist under a film's name names its segments
+    text(
+      'Hostile.mp4',
+      'video/mp4',
+      (u) =>
+        `#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:4\n#EXT-X-MAP:URI="${u('init.mp4')}"\n` +
+        `#EXTINF:4,\n${u('segment.ts', true)}\n#EXT-X-ENDLIST\n`,
+    ),
+    text(
+      'Hostile.vtt',
+      'text/vtt',
+      (u) =>
+        `WEBVTT\n\nSTYLE\n::cue { background-image: url(${u('cue.png')}) }\n\n00:00.000 --> 00:02.000\n<img src="${u('img.png', true)}">Text\n`,
+    ),
+    text(
+      'Hostile.csv',
+      'text/csv',
+      (u) => `=IMAGE("${u('image.png', true)}"),"=WEBSERVICE(""${u('webservice')}"")"\n1,2\n`,
+    ),
+    text(
+      'Hostile.dxf',
+      'image/vnd.dxf',
+      (u) =>
+        `0\nSECTION\n2\nBLOCKS\n0\nBLOCK\n2\nX\n70\n4\n1\n${u('xref.dxf')}\n0\nENDBLK\n0\nENDSEC\n` +
+        '0\nSECTION\n2\nENTITIES\n0\nLINE\n8\n0\n10\n0\n20\n0\n11\n5\n21\n5\n0\nINSERT\n2\nX\n10\n0\n20\n0\n0\nENDSEC\n' +
+        `0\nSECTION\n2\nOBJECTS\n0\nIMAGEDEF\n1\n${u('imagedef.png', true)}\n0\nENDSEC\n0\nEOF\n`,
+    ),
+    {
+      name: 'Hostile.zip',
+      mime: 'application/zip',
+      bytes: Buffer.from(
+        zipSync({
+          'page.html': strToU8(`${hints('zip')}<img src="${sentinel('zip', 'img.png')}">`),
+          'link.url': strToU8(`[InternetShortcut]\nURL=${sentinel('zip', 'shortcut')}\n`),
+        }),
+      ),
+    },
+  ]
+}
+
 // ---------------------------------------------------------------- Paste
 
 /** HTML a web page puts on the clipboard */
 export function hostilePasteHtml(c: string): string {
   const u = (what: string, secure = false) => sentinel(c, what, secure)
   return (
-    `<html><head><link rel="stylesheet" href="${u('paste-link.css')}"><style>@import url(${u('paste-import.css', true)}); p { background:url(${u('paste-bg.png')}) }</style></head><body><!--StartFragment-->` +
+    `<html><head>${hints(c)}<link rel="stylesheet" href="${u('paste-link.css')}"><style>@import url(${u('paste-import.css', true)}); p { background:url(${u('paste-bg.png')}) }</style></head><body><!--StartFragment-->` +
     `<p>Pasted before <img src="${u('paste-img.png', true)}" alt="remote picture"> after</p>` +
     `<p><img srcset="${u('paste-srcset.png')} 1x" alt="srcset"></p>` +
     `<table background="${u('paste-table.png', true)}"><tr><td style="background:url(${u('paste-td.png')})">cell</td></tr></table>` +
