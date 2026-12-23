@@ -59,7 +59,7 @@ export async function reorderPages(bytes: Uint8Array, order: number[]): Promise<
     for (const key of INHERITABLE) {
       if (pdf.valueSpan(next, key)) continue;
       const inherited = inheritedValue(pdf, num, key, pagesNum);
-      if (inherited) next = next.replace(/>>\s*$/, ` /${key} ${inherited} >>`);
+      if (inherited) next = next.replace(/>>\s*$/, () => ` /${key} ${inherited} >>`);
     }
     objects.push({ num, body: fromLatin1(next) });
   }

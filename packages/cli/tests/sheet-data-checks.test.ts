@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/ai.md, Checks for scripts and CI: `sheet check` reports columns that mix numbers and
 // text (mixed_types) and numbers stored as text (text_numbers), and leaves deliberate text alone.
-import { writeFileSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { strToU8, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
@@ -129,15 +129,53 @@ describe('sheet check data types', () => {
       'xl/tables/table1.xml': good,
       'xl/tables/table2.xml': good.replace('"A"/>', '"A</table>'),
       'xl/drawings/drawing1.xml': '<a><b></a>',
-      // UTF-16, which Office reads
-      'xl/tables/table3.xml': new Uint8Array(Buffer.from(`\ufeff${good}`, 'utf16le')),
-      'xl/tables/table4.xml': new Uint8Array(Buffer.from(`\ufeff${good}`, 'utf16le').swap16()),
     })
     const found = await issues(path, 'broken_xml')
     expect(found.map((i) => [i.level, i.path])).toEqual([
       ['error', 'xl/tables/table2.xml'],
       ['error', 'xl/drawings/drawing1.xml'],
     ])
+  })
+
+  it('broken_xml names an empty part, a raw &, a second root and text after the root, and reads UTF-16', async () => {
+    const utf16 = (xml: string) => Buffer.from(`\ufeff${xml}`, 'utf16le')
+    const parts: Record<string, string | Uint8Array> = {
+      good: '\ufeff<?xml version="1.0"?>\n<!-- a & b --><t a="1 &amp; 2">&lt;&#38;&#x26;<![CDATA[R&D <x>]]></t>\n',
+      goodLittleEndian: new Uint8Array(utf16('<t>é &amp; 1</t>')),
+      goodBigEndian: new Uint8Array(utf16('<t>é &amp; 1</t>').swap16()),
+      badEmpty: '',
+      badDeclarationOnly: '<?xml version="1.0"?>',
+      badAmpersand: '<t>R&D</t>',
+      badTwoRoots: '<t/><t/>',
+      badTextAfter: '<t/>x',
+      badTextBefore: 'x<t/>',
+      badLittleEndian: new Uint8Array(utf16('<t>R&D</t>')),
+      badBigEndian: new Uint8Array(utf16('<t><u></t>').swap16()),
+    }
+    const path = workbook(
+      [['A']],
+      Object.fromEntries(
+        Object.entries(parts).map(([name, xml]) => [`xl/tables/${name}.xml`, xml]),
+      ),
+    )
+    expect((await issues(path, 'broken_xml')).map((i) => i.path)).toEqual(
+      Object.keys(parts)
+        .filter((name) => name.startsWith('bad'))
+        .map((name) => `xl/tables/${name}.xml`),
+    )
+  })
+
+  it('sheet read and sheet check refuse --out, which they would not write', async () => {
+    const path = workbook([['A']])
+    const out = join(tempDir(), 'out.json')
+    for (const verb of ['read', 'check'])
+      for (const flag of ['--out', '-o']) {
+        const r = await run(['sheet', verb, path, flag, out, '--json'])
+        expect(r.code, `${verb} ${flag}`).toBe(1)
+        expect(r.json()).toMatchObject({ status: 'error', code: 'invalid_argument' })
+        expect(r.json().message).toContain(`sheet ${verb}`)
+        expect(existsSync(out)).toBe(false)
+      }
   })
 
   it('text_numbers lists numbers stored as text but not codes, Text-formatted or quote-prefixed cells', async () => {

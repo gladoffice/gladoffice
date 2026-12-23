@@ -170,7 +170,7 @@ export function appendRelationship(
   const rid = `rId${maxRid + 1}`
   xml = xml.replace(
     '</Relationships>',
-    `<Relationship Id="${rid}" Type="${type}" Target="${target}"/></Relationships>`,
+    () => `<Relationship Id="${rid}" Type="${type}" Target="${target}"/></Relationships>`,
   )
   setEntry(archive, relsPath, xml)
   return rid

@@ -65,7 +65,7 @@ export function patchPendingSectPr(
       editor.view.dispatch(
         editor.state.tr.setNodeMarkup(pos, undefined, {
           ...node.attrs,
-          genXml: genXml.replace(sec.sectPrXml, nextXml),
+          genXml: genXml.replace(sec.sectPrXml, () => nextXml),
         }),
       )
       markDocSeen(editor)

@@ -7,6 +7,7 @@
 ### Breaking
 
 - An argument that starts with one dash (`-f`) is a usage error (`unknown_option`, exit 1); it was ignored, so a command could write over its input. `-h`, a lone `-`, a negative number as an option's value and everything after `--` work as before.
+- `sheet read` and `sheet check` refuse `--out` (`invalid_argument`, exit 1); they ignored it and wrote no file.
 - Map ops (`design apply`, MCP `design_apply`) take only what a saved map keeps and `design apply` accepts: `addMapRoute` and `setMapRoute` `delay` at most 10,000 ms (was 20,000); `addMapCameraMove` `at` and `duration` at most 20,000 ms (were 600,000 and 60,000), a move that would end after 20,000 ms refused, and no `on-twos` or `on-threes` easing; `setMapCamera` and `addMapCameraMove` `zoom` at most 100 (was 1,000); `setMapValues` numbers between −10¹⁵ and 10¹⁵.
 - `docs read` (MCP `docs_read`): a block's text marks tracked changes, `[+inserted+]` and `[-deleted-]`; it ran the deleted and inserted text together.
 - `music render --out x.png` writes the PDF's pages, one PNG a page at 2× the paper in points (1190 × 1682 px on A4, 1224 × 1584 px on Letter), instead of one tall image: a score of one page writes `x.png`, a longer one `x-1.png`, `x-2.png`, … beside it, `output_path` names `x-1.png`, and `detail.files` lists every file written (`detail.pages` the score's pages). Files of an earlier, longer render are not removed.

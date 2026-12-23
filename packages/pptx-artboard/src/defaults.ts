@@ -85,7 +85,7 @@ export function writeDefaultShape(opened: OpenedPptx, look: ShapeDefaults | unde
         : ''
   if (open && old) next = theme.replace(open[0], () => open[0].replace(old, () => spDef))
   else if (open)
-    next = theme.replace(open[0], `<a:objectDefaults>${spDef}${open[1]!}</a:objectDefaults>`)
+    next = theme.replace(open[0], () => `<a:objectDefaults>${spDef}${open[1]!}</a:objectDefaults>`)
   else if (/<a:objectDefaults\/>/.test(theme))
     next = theme.replace('<a:objectDefaults/>', `<a:objectDefaults>${spDef}</a:objectDefaults>`)
   else
