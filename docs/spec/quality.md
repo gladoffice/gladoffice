@@ -1814,7 +1814,7 @@ trigger without anchor positioning`, `Docs ribbon palettes in Page and Table men
 their trigger and close on Escape` (`e2e/web/docs-ribbon-menus.spec.ts`).
 - **Long tasks yield** between chunks (a page, a batch of rows, a frame) with `yieldToMain`
   (`@gladoffice/platform/yield-to-main`): `scheduler.yield()` where the browser has it, else
-  `setTimeout(0)`. Waits that must let a message from a worker or the shell in first (the
+  a `MessageChannel` task, which a hidden tab does not hold back as it does timers. Waits that must let a message from a worker or the shell in first (the
   music render worker, the PDF page tools' checkpoint) and waits for an encoder queue or an
   asynchronous commit keep their own timer. Acceptance: `yieldToMain uses scheduler.yield
 where the browser has it`, `yieldToMain falls back to a new task without scheduler.yield`

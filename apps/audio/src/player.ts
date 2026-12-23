@@ -29,12 +29,17 @@ export class Player {
     return this.#context
   }
 
+  /** `play` starts these without a copy */
+  holds(channels: Channels, rate: number): boolean {
+    return this.#buffer?.channels === channels && this.#buffer.buffer.sampleRate === rate
+  }
+
   /** copies `channels` into the buffer `play` starts from, unless it is there: a step at a time */
   *load(channels: Channels, rate: number): Generator<void, void> {
     const length = channels[0]?.length ?? 0
     if (!length) return
     // the same sound again (a seek, a resume): its buffer, not another copy
-    if (this.#buffer?.channels === channels && this.#buffer.buffer.sampleRate === rate) return
+    if (this.holds(channels, rate)) return
     const buffer = this.wake().createBuffer(channels.length, length, rate)
     for (const [i, channel] of channels.entries())
       for (let at = 0; at < length; at += STEP) {
@@ -84,7 +89,7 @@ export class Player {
     else source.start(0, from / rate)
   }
 
-  /** the frame playing now */
+  /** the frame playing now, or where it stopped */
   position(): number {
     if (!this.#source || !this.#context) return this.#from
     const at = this.#from + (this.#context.currentTime - this.#startedAt) * this.#rate
@@ -94,6 +99,7 @@ export class Player {
   }
 
   stop(): void {
+    this.#from = this.position()
     const source = this.#source
     this.#source = undefined
     if (!source) return

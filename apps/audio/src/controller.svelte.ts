@@ -7,9 +7,7 @@
  */
 import {
   type AudioDoc,
-  mixSteps,
   MixTooLongError,
-  remap,
   type Channels,
   type Label,
   type Clipboard,
@@ -35,7 +33,7 @@ import type { Recording } from './recorder'
 
 import {
   cancelled,
-  ownSamples,
+  HeardMix,
   PREVIEW,
   type Heard,
   type Selection,
@@ -105,9 +103,9 @@ export class AudioController {
   #starting = false
   #clock: ReturnType<typeof setInterval> | undefined
   #frame = 0
-  #mixed: { tracks: unknown; channels: Channels } | undefined
-  /** counts Play and Stop: a Play still mixing gives way to a later one */
-  #request = 0
+  #mix = new HeardMix()
+  /** the Play still mixing, and the frame it will start from; Pause, Stop or a later Play ends it */
+  #pending: { from: number } | undefined
   #heard: Heard | undefined
 
   constructor(
@@ -690,31 +688,19 @@ export class AudioController {
       this.noiseProfile = this.doc.renderTrack(this.selection.track, ...this.range())
   }
 
-  /** the mix when it needs no work: the one made since the last edit, or `ownSamples` */
-  #ready(): Channels | undefined {
-    if (this.#mixed?.tracks === this.doc.tracks) return this.#mixed.channels
-    return ownSamples(this.doc)
-  }
-
-  /** makes the mix `#ready` gives, and the player's copy of it */
+  /** makes the mix, and the player's copy of it */
   *#prepare(): Generator<void, void> {
-    if (!this.#ready()) {
-      const { tracks } = this.doc
-      const channels = yield* mixSteps(this.doc)
-      // surround is heard mixed down to stereo, as MP3 and Opus save it
-      this.#mixed = { tracks, channels: channels.length > 2 ? remap(channels, 2) : channels }
-    }
-    yield* this.player.load(this.#ready()!, this.rate)
+    yield* this.player.load(yield* this.#mix.make(this.doc), this.rate)
   }
 
-  /** `#prepare`, again after an edit in between, until `request` gives way to another */
-  *#prepareFor(request: number): Generator<void, void> {
+  /** `#prepare`, again after an edit in between, while `pending` is the Play to come */
+  *#prepareFor(pending: object): Generator<void, void> {
     for (let tracks; tracks !== this.doc.tracks;) {
       tracks = this.doc.tracks
       const steps = this.#prepare()
       while (tracks === this.doc.tracks && !steps.next().done) {
         yield
-        if (request !== this.#request) return
+        if (pending !== this.#pending) return
       }
     }
   }
@@ -732,6 +718,7 @@ export class AudioController {
   ): void {
     // one animation loop at a time, whatever starts the next playback
     cancelAnimationFrame(this.#frame)
+    this.#pending = undefined
     this.#playEnd = until !== undefined && until > from ? until : (channels[0]?.length ?? 0)
     this.player.play(channels, this.rate, from, loop, until)
     if (!this.player.playing) return
@@ -774,16 +761,17 @@ export class AudioController {
   async play(at?: number): Promise<void> {
     const range = this.hasRange ? this.range() : undefined
     const loop = this.loop ? range : undefined
-    let from = at ?? (this.playing ? this.player.position() : this.playhead)
+    let from = at ?? this.#pending?.from ?? (this.playing ? this.player.position() : this.playhead)
     // a selection plays from its start unless the playhead is inside it
-    if (range && !loop && (from < range[0] || from >= range[1])) from = range[0]
+    const inside = (frame: number) =>
+      range && !loop && (frame < range[0] || frame >= range[1]) ? range[0] : frame
+    from = inside(from)
     // a paused playback goes on where it paused, in its loop too, with the same sound
     // (docs/spec/shell.md, Playback control on the tab)
     const resume = this.paused && at === undefined
     const heard = this.#heard
     const same = resume && heard?.tracks === this.doc.tracks ? heard.channels : undefined
     this.player.stop()
-    const request = ++this.#request
     if (same) {
       this.#play(
         same,
@@ -796,26 +784,30 @@ export class AudioController {
       return
     }
     try {
-      if (!this.#ready() || this.doc.length > LONG) {
+      const ready = this.#mix.ready(this.doc)
+      if (!ready || (this.doc.length > LONG && !this.player.holds(ready, this.rate))) {
+        const pending = (this.#pending = { from })
         this.player.wake()
         this.busy = true
         try {
           await nextPaint()
-          if (request !== this.#request) return
-          await inSlices(this.#prepareFor(request))
+          if (pending !== this.#pending) return
+          await inSlices(this.#prepareFor(pending))
         } finally {
           this.busy = false
         }
-        if (request !== this.#request) return
+        if (pending !== this.#pending) return
+        from = inside(pending.from)
       }
     } catch (error) {
+      this.pause()
       // a timeline longer than memory mixes: said, and the project stays open to edit
       if (!(error instanceof MixTooLongError)) throw error
       this.message = this.t('mixTooLong')
       return
     }
     this.#play(
-      this.#ready()!,
+      this.#mix.ready(this.doc)!,
       loop && !resume ? loop[0] : from >= this.doc.length ? 0 : from,
       loop,
       loop ? undefined : range?.[1],
@@ -825,9 +817,10 @@ export class AudioController {
   }
 
   pause(): void {
-    this.#request++
+    const from = this.#pending?.from
+    this.#pending = undefined
     if (!this.playing) return
-    this.playhead = this.player.position()
+    this.playhead = from ?? this.player.position()
     this.player.stop()
     // an effect's preview does not resume: Play plays the document
     this.paused = !this.previewing
@@ -841,6 +834,10 @@ export class AudioController {
    */
   seekTo(frame: number): void {
     let at = Math.max(0, Math.min(Math.round(frame), this.doc.length))
+    if (this.#pending) {
+      this.#pending.from = this.playhead = at
+      return
+    }
     const heard = this.#heard
     if (!heard || this.previewing || (!this.playing && !this.paused)) {
       this.playhead = at
@@ -857,13 +854,12 @@ export class AudioController {
       this.playhead = at
       return
     }
-    this.#request++
     this.#play(heard.channels, at, heard.loop, heard.until, false, heard.start)
   }
 
   /** Playback is over (its end, or a seek past it): nothing resumes, its buffer goes. */
   #ended(at?: number): void {
-    this.#request++
+    this.#pending = undefined
     this.player.stop()
     this.player.release()
     this.#heard = undefined
@@ -879,13 +875,13 @@ export class AudioController {
   }
 
   togglePlay(): void {
-    if (this.playing) this.pause()
+    if (this.playing || this.#pending) this.pause()
     else void this.play()
   }
 
   /** stop and go back to the cursor */
   stop(): void {
-    this.#request++
+    this.#pending = undefined
     this.player.stop()
     // a stopped sound is not resumed: its buffer goes, and so does the kept sound
     this.player.release()

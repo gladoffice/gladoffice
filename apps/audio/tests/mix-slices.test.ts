@@ -4,6 +4,7 @@
 import type { AudioDoc, Channels } from '@gladoffice/audio-core'
 import { readWav } from '@gladoffice/audio-core'
 import { atOnce } from '@gladoffice/platform/slices'
+import { flushSync } from 'svelte'
 import { expect, it, vi } from 'vitest'
 import { Player } from '../src/player'
 import { click, open, ramp, RATE, setup, soundFile, sources, ui } from './harness'
@@ -29,12 +30,17 @@ vi.mock('@gladoffice/audio-core', async (original) => {
 setup()
 
 /** a sound with a second, empty track, so that Play and a save must mix */
-async function openMixed() {
+async function openMixed(sound = [ramp(2), ramp(2)], mixed = true) {
   const copied: Float32Array[] = []
+  const contexts: { currentTime: number }[] = []
   const Base = globalThis.AudioContext
   vi.stubGlobal(
     'AudioContext',
     class extends Base {
+      constructor() {
+        super()
+        contexts.push(this)
+      }
       override createBuffer(channels: number, length: number, rate: number) {
         const buffer = super.createBuffer(channels, length, rate)
         buffer.copyToChannel = (samples: Float32Array) => void copied.push(samples)
@@ -42,11 +48,68 @@ async function openMixed() {
       }
     },
   )
-  const ctx = await open(soundFile([ramp(2), ramp(2)]))
-  click('toolbar.addTrack')
-  return { ctx, copied }
+  const ctx = await open(soundFile(sound))
+  if (mixed) click('toolbar.addTrack')
+  return { ctx, copied, contexts }
 }
 const status = () => ui.host.querySelector('.au-status')
+
+/** Play, and a second of it heard */
+async function openPlaying(sound?: Float32Array<ArrayBuffer>[], mixed?: boolean) {
+  const opened = await openMixed(sound, mixed)
+  click('transport.play')
+  await vi.waitFor(() => expect(sources).toHaveLength(1))
+  opened.contexts[0]!.currentTime = 1
+  return opened
+}
+
+it('two changes while playing go on from where the sound was, not from its start', async () => {
+  await openPlaying()
+  click('track.mute')
+  click('track.mute')
+  await vi.waitFor(() => expect(sources).toHaveLength(2))
+  expect(sources[1]!.started).toEqual([0, 1])
+})
+
+it('a seek in the middle of a new mix plays that mix from there', async () => {
+  const { copied } = await openPlaying()
+  midway = () => ui.handle!.playback!({ action: 'seek', position: 0.5 })
+  click('track.mute')
+  await vi.waitFor(() => expect(sources).toHaveLength(2))
+  expect(sources[1]!.started).toEqual([0, 0.5])
+  expect(copied.at(-1)!.every((v) => v === 0)).toBe(true)
+})
+
+it.each([true, false])(
+  'a long sound already in the player starts again at once (mixed: %s)',
+  async (mixed) => {
+    const { copied } = await openPlaying([new Float32Array(5_100_000)], mixed)
+    const copies = copied.length
+    click('transport.loop')
+    expect(status()).toBeNull()
+    expect(sources).toHaveLength(2)
+    expect(sources[1]!.started).toEqual([0, 1])
+    // one copy in the player, made in steps: none at the start, none again
+    expect(copies).toBe(5)
+    expect(copied).toHaveLength(copies)
+  },
+)
+
+it('Play again before the sound starts takes the Play back', async () => {
+  await openMixed()
+  const again = vi.fn(() => click('transport.play'))
+  midway = again
+  click('transport.play')
+  await vi.waitFor(() => expect(again).toHaveBeenCalled())
+  await vi.waitFor(() => {
+    flushSync()
+    expect(status()).toBeNull()
+  })
+  expect(sources).toHaveLength(0)
+  // the next one plays
+  click('transport.play')
+  await vi.waitFor(() => expect(sources).toHaveLength(1))
+})
 
 it('a Stop in the middle of the mix wins: nothing plays', async () => {
   await openMixed()
