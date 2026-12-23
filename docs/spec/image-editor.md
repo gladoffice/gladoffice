@@ -3843,8 +3843,8 @@ one chunk on use; the worker side stays out`.
       turn of an earlier command (a PDF page chooser) replaces that dialog. Menu commands
       that open a dialog (Recognize Text) and the Move options' Rotate by angle settle and
       change the document only in a queue turn. A command requested over a pending crop or
-      other pending operation acts on the document that operation leaves, Repeat Filter
-      included. Repeat Filter
+      other pending operation acts on the document that operation leaves, Repeat Filter,
+      Alt+Backspace, Delete and Layer via Copy included. Repeat Filter
       closes an open polygon before capturing its mask. Cancelling a new adjustment layer
       removes only that layer, also when a step came after its creation. Undo run
       refuses before settling anything when the run's steps are not the latest. A run

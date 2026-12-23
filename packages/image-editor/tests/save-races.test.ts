@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 // What a Save, a recovery copy or bytes for elsewhere holds when it meets a dialog's preview
 // or an agent's batch (docs/spec/image-editor.md, Busy; docs/spec/shell.md, Save state).
+import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { fireEvent } from '@testing-library/svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { EditorHandle } from '@gladoffice/platform'
@@ -156,10 +157,58 @@ it("a recovery copy waits while a dialog's preview is on the picture", async () 
   expect(at(decodeTga(copy.bytes), 20, 15)).toEqual(black)
 })
 
-// the crop is applied and the key does nothing: the command's target is lost with the crop
-it.todo('Alt+Backspace after a pending crop fills the cropped canvas')
-it.todo('Delete after a pending crop clears the cropped canvas')
-it.todo('Layer via Copy after a pending crop copies the cropped canvas')
+/** a crop to 25 × 20 pending on the 40 × 30 picture, which shows at 800 % in the 400 × 300 viewport */
+async function crop({ $ }: Tab) {
+  await press('c')
+  await found($, '[data-pe-crop-apply]')
+  for (const [type, x, y] of [
+    ['pointerdown', 40, 30],
+    ['pointermove', 25, 20],
+    ['pointerup', 25, 20],
+  ] as const)
+    $('[data-pe-canvas]')!.dispatchEvent(
+      new PointerEvent(type, {
+        clientX: 200 + 8 * (x - 20),
+        clientY: 150 + 8 * (y - 15),
+        button: 0,
+        buttons: type === 'pointerup' ? 0 : 1,
+        pointerId: 1,
+        pointerType: 'mouse',
+        bubbles: true,
+      }),
+    )
+  await nextPaint()
+}
+
+it('Alt+Backspace after a pending crop fills the cropped canvas', async () => {
+  const tab = await openTab()
+  await crop(tab)
+  await press('Backspace', { altKey: true })
+  const picture = await saved(tab)
+  expect([picture.width, picture.height]).toEqual([25, 20])
+  expect(at(picture, 24, 19)).toEqual(black)
+})
+
+it('Delete after a pending crop clears the cropped canvas', async () => {
+  const tab = await openTab()
+  await press('a', { ctrlKey: true })
+  await crop(tab)
+  await press('Delete')
+  const picture = await saved(tab)
+  expect([picture.width, picture.height]).toEqual([25, 20])
+  expect([at(picture, 0, 0)[3], at(picture, 24, 19)[3]]).toEqual([0, 0])
+})
+
+it('Layer via Copy after a pending crop copies the cropped canvas', async () => {
+  const tab = await openTab()
+  await crop(tab)
+  await press('j', { ctrlKey: true })
+  const picture = await saved(tab)
+  expect([picture.width, picture.height]).toEqual([25, 20])
+  // the crop, then the copy
+  expect(tab.$('[data-pe-history-step="2"]')).not.toBeNull()
+})
+
 // the Save waits until the dialog, which holds the turn, is answered
 it.todo("a Save asked for over Remove Background's open dialog cancels it and saves")
 it.todo('a Save waiting behind an import cancels the page chooser it opens')
