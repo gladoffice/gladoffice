@@ -196,7 +196,6 @@ export default {
   saveFormatTitle: 'Сохранить как',
   saveFormatLabel: 'Тип файла',
   saveFormatNoticeMacros: 'В этом формате макросы не сохраняются.',
-  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'Этот формат сохраняет только текст и базовую структуру. Остальное форматирование, макет и некоторые объекты теряются.',
   saveFormatNoticeConverter:

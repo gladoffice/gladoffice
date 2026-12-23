@@ -196,7 +196,6 @@ export default {
   saveFormatTitle: '다른 이름으로 저장',
   saveFormatLabel: '파일 형식',
   saveFormatNoticeMacros: '이 형식에서는 매크로가 저장되지 않습니다.',
-  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     '이 형식은 텍스트와 기본 구조만 유지합니다. 그 밖의 서식, 레이아웃 및 일부 개체는 손실됩니다.',
   saveFormatNoticeConverter:

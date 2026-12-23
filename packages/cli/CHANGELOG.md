@@ -291,6 +291,8 @@
 
 ### Changed
 
+- `convert` of an `.xls` or `.ods` with macros says `macros_removed`; it dropped them without a word.
+- A digitally signed `.docx`, `.xlsx` or `.pptx` is written without its signature, which the change ends, with a line on stderr; the broken signature stayed in the file.
 - `docs apply` `replacePicture` takes the same `url` as `insertImage`: a local path, a data: URL or an http(s) URL.
 - `image apply` `bucket`: `x` and `y` are at least 0 (a point inside the picture), now in the schema too.
 - `svg apply` `traceImage`: `colors` lists at most 254 colours, as Trace image's palette holds.

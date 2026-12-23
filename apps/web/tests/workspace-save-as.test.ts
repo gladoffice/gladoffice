@@ -880,7 +880,7 @@ it('a signed file nobody edited is saved as its own bytes, its signature kept', 
   expect(await workspace.saveTab(tab)).toBe(true)
   expect(f.askSaveFormat).not.toHaveBeenCalled()
   const [written, options] = f.files.save.mock.calls[0] as unknown as [OfficeFile, object]
-  expect(written.bytes).toBe(file.bytes)
+  expect(written.bytes).toEqual(file.bytes)
   expect(options).toMatchObject({ saveAs: false })
 })
 

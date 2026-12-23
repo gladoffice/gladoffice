@@ -197,7 +197,6 @@ export default {
   saveFormatTitle: 'Lưu dưới dạng',
   saveFormatLabel: 'Loại tệp',
   saveFormatNoticeMacros: 'Định dạng này không lưu macro.',
-  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'Định dạng này chỉ giữ lại văn bản và cấu trúc cơ bản. Các định dạng khác, bố cục và một số đối tượng sẽ bị mất.',
   saveFormatNoticeConverter:

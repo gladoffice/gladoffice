@@ -1300,7 +1300,9 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
 Acceptance: `the first Save of an edited signed file says its signature ends and asks where`,
 `a signed file nobody edited is saved as its own bytes, its signature kept`
 (`apps/web/tests/workspace-save-as.test.ts`), `an edited signed file says that editing ends its
-signature` (`apps/web/tests/components/save-format-labels.test.ts`).
+signature` (`apps/web/tests/components/save-format-labels.test.ts`); `an edited signed deck says its
+signature ends, saves elsewhere without it and stays as it was`
+(`e2e/web/save-over-original.spec.ts`).
 
 Acceptance: `hasLegacyMacros finds the VBA project of an xls, a doc and a ppt`, `a legacy
 file without macros has none`, `hasLegacyMacros finds a Basic module and a script of an

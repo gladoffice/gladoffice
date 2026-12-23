@@ -196,7 +196,6 @@ export default {
   saveFormatTitle: 'Zapisz jako',
   saveFormatLabel: 'Zapisz jako typ',
   saveFormatNoticeMacros: 'Makra nie są zapisywane w tym formacie.',
-  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'Ten format zachowuje tylko tekst i podstawową strukturę. Pozostałe formatowanie, układ oraz niektóre obiekty zostaną utracone.',
   saveFormatNoticeConverter:

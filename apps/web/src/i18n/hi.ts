@@ -196,7 +196,6 @@ export default {
   saveFormatTitle: 'इस रूप में सहेजें',
   saveFormatLabel: 'इस प्रकार सहेजें',
   saveFormatNoticeMacros: 'इस फ़ॉर्मेट में मैक्रो नहीं सहेजे जाते।',
-  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'यह फ़ॉर्मेट केवल टेक्स्ट और मूल संरचना को रखता है। अन्य फ़ॉर्मेटिंग, लेआउट और कुछ ऑब्जेक्ट खो जाते हैं।',
   saveFormatNoticeConverter: 'यह फ़ॉर्मेट दस्तावेज़ कनवर्टर लिखता है। कुछ फ़ॉर्मेटिंग बदल सकती है।',

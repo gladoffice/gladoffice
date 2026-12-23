@@ -198,7 +198,6 @@ export default {
   saveFormatTitle: 'Speichern unter',
   saveFormatLabel: 'Dateityp',
   saveFormatNoticeMacros: 'Makros werden in diesem Format nicht gespeichert.',
-  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'Dieses Format behält nur den Text und die Grundstruktur. Andere Formatierungen, das Layout und einige Objekte gehen verloren.',
   saveFormatNoticeConverter:

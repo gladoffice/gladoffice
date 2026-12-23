@@ -196,7 +196,6 @@ export default {
   saveFormatTitle: '名前を付けて保存',
   saveFormatLabel: 'ファイルの種類',
   saveFormatNoticeMacros: 'この形式ではマクロは保存されません。',
-  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'この形式ではテキストと基本構造のみが保持されます。その他の書式、レイアウト、一部のオブジェクトは失われます。',
   saveFormatNoticeConverter:
