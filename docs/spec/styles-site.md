@@ -759,6 +759,11 @@ at once with high priority and the rest lazily`.
   view is the page's own, so the first paint is the final layout and the browser's start
   moves nothing (no layout shift); it draws the results itself for any other view. The top
   bar's theme switch is shown before the first paint for the same reason.
+  Until Inter arrives the text is drawn in the visitor's own Arial (Liberation Sans or Arimo on
+  Linux) scaled to Inter's widths and line (`font-fallback.css`: `size-adjust`,
+  `ascent-override`), so names wrap as they will in Inter and nothing is fetched for it; the
+  scripts Inter does not cover, and a device with none of the three (Android), start in the
+  system's font as before.
   The families moved into the sidebar because, as a row of tabs, eleven families overflow
   even a wide results column, and as a list they sit right above the sub-category they
   narrow.
@@ -1458,6 +1463,7 @@ contents' in `contents.spec.ts`, Chromium, against the built site served on port
 - `the lightbox zooms with the wheel, pans by dragging and fits again`
 - `on a wide screen the filters sit in a sidebar beside the results`
 - `Home paints its final layout first: the sidebar in the first frame and no layout shift`
+- `Home does not move when its web font arrives after the first paint`
 - `the search box keeps its width beside the longest occasion status`
 - `the sticky sidebar and day card show their last item when scrolled to their end`
 - `the day card's sheet shows all four sides in every shape language`

@@ -4692,7 +4692,8 @@ time or colour field in its chrome`). Offline, the shared `Select` and the edito
   every artboard dialog and OverlayHost's choice dialog, whose close is the editor's 28 px
   icon button so the first-open CSS does not grow (`the artboard modal states the shared
 dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
-  `e2e/web/dialog-frame-artboard.spec.ts`). The shell's dialogs (Close, Save,
+  `e2e/web/dialog-frame-artboard.spec.ts`), the × in a system colour in high contrast included.
+  The shell's dialogs (Close, Save,
   confirm, the bridge question, Save as type, Install, App updates) take
   the whole frame; the command palette, the template gallery, SVG assets and the music
   library take its box and close button and keep their own size and edge-to-edge body;
