@@ -248,12 +248,27 @@ beside the checkout); every `samples/...` folder in the music specs is relative 
   measured partials would sound as a tick (`starts a held note at its attack, not at the rumble its
 recording opens with`, `finds no noise at the start of a held note whose recording opens in
 mid-sound`); a struck or plucked recording that opens loud opens at its attack, and keeps its
-  noise (`keeps the attack noise of a struck note whose recording opens at its attack`). In
+  noise (`keeps the attack noise of a struck note whose recording opens at its attack`); in
+  playing, `a held note starts without the noise of its recording being cut`. In
   `doubleBass.bin` E2 and B flat 2 (pp) and B flat 3 and C sharp 4 (mf) were analysed this way on
-  2026-12-23; the other notes and models still come from the analysis before it. The two soft ones
+  2026-12-23; the other notes and models come from the analysis before it, and only the noise of their
+  first 35 ms was measured again that day, for the bowed strings but the cello, and for the brass, harmonica, flute and saxophone. It
+  was replaced in `violin.bin`, `viola.bin`, `doubleBass.bin`, `tuba.bin` and `winds-harmonica.bin`
+  (but not in the notes the fingerprint plays: F sharp 2 of the tuba, B flat 2 and C sharp 3 of the
+  double bass, mf and ff). In the trumpet, French horn, trombone, flute and saxophone models it would
+  change no note's start by 3 dB or more where it can be heard, so they stay. The two soft ones
   come from the E string, `samples/iowa/bass/split/Bass.arco.pp.sulE.E2.wav` and
   `Bass.arco.pp.sulE.Bb2.wav`, while the corpus index (`samples/notes/bass/index.json`) still
-  names the D string's: before analysing the model again, point those two entries at the E string.
+  names the D string's: before analysing the model again, point those two entries at the E string;
+- a note is levelled on its first half second, so a held note whose player swells later would come
+  out too loud when it is slurred or long: from 0.5 s on, and at the sustain point, it is lowered,
+  timbre kept, to at most 4 dB over that level (`keeps a held note whose recording swells within
+4 dB of its first half second`). On 2026-12-23 this limit was applied to the notes already stored in
+  `violin.bin`, `viola.bin` and `doubleBass.bin`; the other held models have not had it.
+
+So the `.bin` files mix analyses: stored levels, noise and limits come from different days, and the
+piano's ff F sharp 6 was corrected by hand (Piano, below). Running the tool again does not rebuild
+these files; compare a new model with the stored one note by note before replacing it.
 
 **Model format** (`format.ts`, little-endian, version 5): the grid, release grid and band
 centres once, then per note its MIDI pitch, velocity (pp 0.3, mf 0.6, ff 1), tuning, B,
@@ -294,7 +309,10 @@ and the Chebyshev recurrence sin((k+1)ψ) = 2 cos ψ sin(kψ) − sin((k−1)ψ)
 `sectionVoice` plays a section from several models (by the note's range): a third of its
 `players` rendered, each detuned within ±`spread` cents, entering up to `timing` late,
 with its own vibrato, noise and phases, the rest copies of those through slowly swinging
-8-30 ms delays.
+8-30 ms delays; a note's overall level is brought to the power the players have together (within a long note
+the phases still move it: its first 0.4 s vary by up to 10.5 dB), or one note would come
+out up to 5 dB louder than the next by how their phases fall (`string section notes do not differ in
+level by how their players fall in phase`).
 
 **Loading.** Data files (spectral models, body responses) live in
 `packages/music-core/models/`, are hashed static assets fetched on demand and never sit
@@ -332,7 +350,10 @@ notes analysed (every third semitone, pp/mf/ff), 48 KB. Scores against the corpu
 Pitches between the analysed ones are interpolated; analysing every sixth semitone instead
 (25 KB) and scoring the left-out ones measures that: 3.7 dB / 17 on held-out notes (1.8 /
 7.3 on analysed ones; piano spectra vary from key to key), so every third semitone is
-kept. A modal/commuted variant (each partial a two-stage exponential decay, initial levels
+kept. The ff F sharp 6 has no beating: the analysis took the bend of its decay for a 22 dB beat of
+0.8 Hz, which made F6 to G6 up to 12 dB too soft at full velocity (2026-12-23; `a loud F sharp 6
+on the piano is not lost between its neighbours`). What is left of the unevenness there, F6 about 6 dB
+under its neighbours, is in the recordings. A modal/commuted variant (each partial a two-stage exponential decay, initial levels
 from a fitted hammer spectrum times one shared soundboard response) measured 3.98 dB /
 18.1 and was not kept. Render cost (best of five, a loaded machine): about 20 ms per
 note-second in the middle, 30 in the low bass, 6 in the treble.
@@ -392,6 +413,13 @@ or ends` (`tests/voice-data.test.ts`).
   `cleanGuitar` and `slapBass`: a note over velocity 1 (an accent on a loud note) no longer falls
   silent; its string loss had turned into gain (`an accented electric guitar or bass note is not
 weaker than the same note at velocity 1`). Up to velocity 1 nothing changes.
+  `violin`, `viola` and `fiddle`, so also `stringSection`: soft slurred and long notes are no longer
+  up to 19 dB (viola 6 dB) louder than the same note bowed. The same limit lowers soft
+  held `doubleBass` notes around E3, C sharp 4, E4 and G4 by 2.5 to 4 dB. `stringSection`: a note's
+  overall level no longer depends on its players' phases. `harp`: even from string to string. `piano`: F6 to G6 at full
+  velocity up to 8 dB louder. `harmonica`, `tuba`, `doubleBass`: no tick at the start of soft notes.
+  Not faults, measured the same day: `nylonGuitar` and `steelGuitar` are less uneven than the recorded
+  guitar, and fade from E5 up as it does; the `piano`'s soft F6 and G6 are in the recordings.
 - Shared parts of the chain (mixing, reverb, master) follow the same rule: a change that
   would alter how an existing score sounds is a new option or a new default for new
   scores, never a change of an existing one.

@@ -496,6 +496,24 @@ describe('music schema 3 synth', () => {
     expect(weak).toEqual([])
   }, 60_000)
 
+  it('music synth keeps a soft slurred string note at most 6 dB over its bowed level', () => {
+    const loud: string[] = []
+    for (const preset of ['violin', 'viola'] as const) {
+      const [low, high] = PRESETS[preset].range!
+      for (const velocity of [0.3, 0.6])
+        for (let midi = low; midi <= high; midi++) {
+          const p = defaults(preset)
+          const fresh = renderVoice(preset, p, [midi], 0.65, velocity, sr, mulberry32(1))
+          const slurred = renderVoice(preset, p, [midi], 0.45, velocity, sr, mulberry32(1), {
+            previousMidi: midi - 2,
+          })
+          const rise = db(slurred, 0.05, 0.45) - db(fresh, 0.25, 0.65)
+          if (rise > 6) loud.push(`${preset} ${midi} at ${velocity}: ${rise.toFixed(1)} dB`)
+        }
+    }
+    expect(loud).toEqual([])
+  }, 60_000)
+
   it('music synth holds a long bowed note between two recordings of different lengths', () => {
     // F4: the E flat 4 recording holds from 1.6 s, the F sharp 4 one from 2.5 s
     const long = renderVoice('cello', violin, [65], 4, 0.6, sr, mulberry32(3))
@@ -507,6 +525,47 @@ describe('music schema 3 synth', () => {
       Object.entries(PRESETS[preset].params).map(([id, spec]) => [id, spec.default]),
     )
   const db = (x: Float64Array, from: number, to: number) => 20 * Math.log10(rms(x, sr, from, to))
+
+  it('a held note starts without the noise of its recording being cut', () => {
+    // the first 10 ms against the held level, in dB: at most `limit`
+    for (const [preset, midi, velocity, limit] of [
+      ['harmonica', 67, 0.3, 1], // 4 before
+      ['tuba', 24, 0.3, -23], // -18 before
+      ['doubleBass', 64, 0.3, -8], // -3 before
+    ] as const) {
+      const x = renderVoice(preset, defaults(preset), [midi], 0.4, velocity, 44_100, mulberry32(1))
+      const at = (from: number, to: number) => 20 * Math.log10(rms(x, 44_100, from, to))
+      expect(at(0, 0.01) - at(0.1, 0.4), `${preset} ${midi}`).toBeLessThan(limit)
+    }
+  })
+
+  it('string section notes do not differ in level by how their players fall in phase', () => {
+    for (const midi of [30, 33, 37, 69]) {
+      const levels = [1, 2, 3, 4, 5, 6].map((seed) =>
+        db(
+          renderVoice(
+            'stringSection',
+            defaults('stringSection'),
+            [midi],
+            0.6,
+            0.7,
+            sr,
+            mulberry32(seed),
+          ),
+          0.1,
+          0.6,
+        ),
+      )
+      expect(Math.max(...levels) - Math.min(...levels), `${midi}`).toBeLessThan(5)
+    }
+  })
+
+  it('a loud F sharp 6 on the piano is not lost between its neighbours', () => {
+    const level = (midi: number) =>
+      db(renderVoice('piano', defaults('piano'), [midi], 0.4, 1, sr, mulberry32(1)), 0, 0.4)
+    // 12 dB under them before
+    expect(level(90) - (level(87) + level(93)) / 2).toBeGreaterThan(-5)
+  })
 
   it('music synth holds a long wind or brass note on every pitch', () => {
     const sunk: string[] = []

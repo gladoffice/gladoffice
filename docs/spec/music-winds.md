@@ -17,7 +17,7 @@ URLs, authors, quoted licences and dates stay with the external reference corpus
 | ----------- | ------------------------------------------------------------------ | -------------: | --------------: |
 | `clarinet`  | Iowa MIS, Christine Bellomy, Buffet R13 Bb clarinet                |             47 |          29,873 |
 | `saxophone` | Iowa MIS, Michael Giles, alto saxophone, vibrato and straight tone |        31 + 31 | 23,325 + 23,636 |
-| `harmonica` | VCSL, Versilian Studios LLC, Hohner Special 20 C                   |             19 |          17,428 |
+| `harmonica` | VCSL, Versilian Studios LLC, Hohner Special 20 C                   |             19 |          17,020 |
 
 Iowa's [MIS licence](https://theremin.music.uiowa.edu/MIS.html) says the recordings
 "may be downloaded and used for any projects, without restrictions". VCSL's

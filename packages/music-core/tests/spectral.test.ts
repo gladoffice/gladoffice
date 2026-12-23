@@ -194,6 +194,21 @@ describe('spectral analysis', () => {
     expect(level(note.sustain)).toBeLessThan(level(grid.indexOf(100)) + 3)
   })
 
+  it('keeps a held note whose recording swells within 4 dB of its first half second', () => {
+    // 14 dB louder from 0.9 s on than in the first half second
+    const x = held(0).map((v, i) => v * 5 ** Math.max(0, Math.min(1, (i / SR - 0.5) / 0.4)))
+    const note = analyseNote(x, 57, 0.6, { kind: 'sustained' })
+    const level = (j: number) =>
+      10 * Math.log10(note.partials.reduce((sum, { env }) => sum + 10 ** (env[j]! / 10), 0))
+    expect(level(note.sustain) - level(ms(250))).toBeLessThan(4.5)
+    // every partial comes down alike
+    const [first, last] = [note.partials[0]!.env, note.partials.at(-1)!.env]
+    expect(first[note.sustain]! - last[note.sustain]!).toBeCloseTo(
+      first[ms(250)]! - last[ms(250)]!,
+      0,
+    )
+  })
+
   it('measures the vibrato, sustain and release of a held tone', () => {
     const f0 = 440
     const n = Math.round(2.6 * SR)

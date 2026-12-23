@@ -157,6 +157,60 @@ function string(
   return out
 }
 
+/** `[midi, dB]`: how far a harp note's peak lies over the RMS of its first 0.2 s, by register. */
+const HARP_CREST = [
+  [24, 17],
+  [34, 14],
+  [40, 13.5],
+  [52, 12],
+  [58, 8.5],
+  [74, 8.5],
+  [92, 18],
+  [103, 20],
+]
+
+/**
+ * The excitation is one pulse whose height varies from string to string and with the velocity, and
+ * the peak is the pulse: levelled on it, neighbouring notes and loud ones come out uneven. The
+ * harp is levelled on its first 0.2 s, and what the pulse then has over `level` is rounded off.
+ */
+function harp(v: VoiceInput) {
+  const out = string(v, body('harp'))
+  // a pitch outside the range is levelled as the last one in it
+  const at = Math.max(24, Math.min(103, v.midi))
+  const upper = Math.max(
+    1,
+    HARP_CREST.findIndex(([midi]) => midi! >= at),
+  )
+  const [a, b] = [HARP_CREST[upper - 1]!, HARP_CREST[upper]!]
+  const crest = a[1]! + ((b[1]! - a[1]!) * (at - a[0]!)) / (b[0]! - a[0]!)
+  const n = Math.round(0.2 * v.sr)
+  // a shorter note is a held one that ends early: it takes the held one's gain
+  const short = v.hold < 0.2
+  const long = short ? string({ ...v, hold: 0.2, n }, body('harp')) : out
+  const top = v.p.level!
+  const knee = 0.7 * top
+  const round = (y: number) => {
+    const over = Math.abs(y) - knee
+    return over > 0 ? Math.sign(y) * (knee + (top - knee) * Math.tanh(over / (top - knee))) : y
+  }
+  let gain = 1
+  // rounding takes some of the level away again, so the gain settles over a few passes
+  for (let pass = 0; pass < 3; pass++) {
+    let power = 0
+    for (const y of long.subarray(0, n)) power += round(y * gain) ** 2
+    if (!power) return out
+    gain *= (top * 10 ** (-crest / 20)) / Math.sqrt(power / n)
+  }
+  if (short) {
+    // both are scaled to their own peak, which a short note may end before
+    const energy = (x: Float64Array) =>
+      x.subarray(0, Math.ceil(Math.max(0.001, v.hold) * v.sr)).reduce((sum, y) => sum + y * y, 0)
+    gain *= Math.sqrt(energy(long) / (energy(out) || 1))
+  }
+  return out.map((y) => round(y * gain))
+}
+
 /** Two strings per course; a new pick damps the preceding stroke. */
 function mandolin(v: VoiceInput) {
   const { f, sr, n, p, hold } = v
@@ -218,7 +272,7 @@ export const FOLK = {
     range: [24, 103],
     params: PARAMS,
     seconds,
-    render: (v) => string(v, body('harp')),
+    render: harp,
   },
   banjo: {
     group: 'plucked',
