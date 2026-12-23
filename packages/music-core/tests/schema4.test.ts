@@ -134,6 +134,24 @@ describe('music schema 4 arrange', () => {
     ])
   })
 
+  it('a rolled chord whose first note is tied on leaves its short notes half their length', () => {
+    const doc = score([
+      [
+        n(60, 32, { chord: [64, 67], arp: 'up', tie: true }),
+        n(60, 32),
+        n(null, 16),
+        n(null, 8),
+        n(null, 4),
+        n(null, 2),
+      ],
+    ])
+    expect(rows(melody(doc))).toEqual([
+      [60, 0, 0.25, 1],
+      [64, 0.03125, 0.09375, 1],
+      [67, 0.0625, 0.0625, 1],
+    ])
+  })
+
   it('music arrange plays chord velocities and pedal marks inside an event', () => {
     const doc = score([
       [

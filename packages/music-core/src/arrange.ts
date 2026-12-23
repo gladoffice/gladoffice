@@ -728,7 +728,9 @@ function roll(events: Pending[], tempo: TempoSegment[]): void {
       )
       const first = chord[0]!
       const spb = secondsFor({ tempo }, first.start, 1)
-      const step = Math.min(ARPEGGIO_SECONDS / spb, first.note.dur / 2 / (chord.length - 1))
+      // the chord's notes may differ in length: a tie or the pedal holds some of them on
+      const shortest = Math.min(first.note.dur, ...chord.map((n) => n.dur))
+      const step = Math.min(ARPEGGIO_SECONDS / spb, shortest / 2 / (chord.length - 1))
       chord.forEach((n, k) => {
         n.start += k * step
         n.dur -= k * step
