@@ -4406,6 +4406,13 @@ rows I1–I4 and W1). Every new worker and module loads on use, never in the fir
   or animated GIF is scaled to the editor's size in the format worker (`fitToEditor`,
   `fitLayersToEditor`), which also flattens Normal layers; the file's bytes go in and every
   pixel buffer comes back transferred, never copied.
+- **Opening an SVG** (2026-12-23). An SVG decodes through an image element only, and drawing
+  that element on a canvas renders the whole drawing on the page (4 s for 17,000 paths). It is
+  turned into a bitmap first (`createImageBitmap` of the element), which a Chromium engine
+  renders off the page's thread with the same pixels. The element is drawn as before for a
+  drawing larger than the editor's size (it must be rendered at the smaller size to stay
+  sharp) or without a size of its own, and in WebKit (its bitmap has other pixels) and Firefox
+  (it renders the bitmap on the page too).
 - **Reading and writing a file's bytes** (2026-12-23): the format worker also reads and writes
   a TGA, finds a camera RAW's preview, reads a PNG's Info, paper and profile, and finishes a
   Save (`src/formats/finish.ts`: what the opened file gives, a PNG's Info and paper). What a
@@ -4429,7 +4436,9 @@ Acceptance:
   `OK runs the filter in its worker with its share done; Cancel records no step`,
   `a filter without a worker runs on the page` (`tests/filter-worker.test.ts`)
 - `the format worker scales a large picture to the editor's size and transfers it`,
-  `a small picture is drawn on the page` (`tests/open-worker.test.ts`)
+  `a small picture is drawn on the page`, `an SVG is drawn from a bitmap of its image element`,
+  `an SVG larger than the editor or without a bitmap is drawn from its element`
+  (`tests/open-worker.test.ts`)
 - `the AI fill reuses its worker for a fill within the idle time and lets it go after`,
   `cancelling an AI fill terminates the kept worker` (`tests/ai-fill.test.ts`)
 - `the AI fill worker opens the model once for several fills` (`tests/ai-fill-worker.test.ts`)

@@ -3,7 +3,7 @@
 // codecs; TIFF, PSD, animated GIF in and out and AVIF out in a worker started the first time
 // such a file opens or saves; HEIC on the page (it needs the browser's video decoder).
 import { sniffMagic } from '@gladoffice/platform/magic'
-import { fitScale, type PictureDoc } from './doc'
+import { fitScale, isChromium, type PictureDoc } from './doc'
 import { animated } from './formats/animated'
 import { canvasEncode, drawnPixels } from './formats/canvas-codec'
 import type { SaveOptions } from './formats/save-options'
@@ -253,6 +253,17 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   return decoded
 }
 
+/**
+ * an SVG's image element as a bitmap, which a Chromium engine renders off the page's thread
+ * with the pixels the page would draw; WebKit's differ, and Firefox renders it on the page
+ * either way. None for a picture that opens scaled down: it is rendered at that size (Off the page)
+ */
+async function bitmapOffPage(img: HTMLImageElement): Promise<ImageBitmap | undefined> {
+  const { naturalWidth: width, naturalHeight: height } = img
+  if (!isChromium() || !width || !height || fitScale(width, height) < 1) return undefined
+  return createImageBitmap(img).catch(() => undefined)
+}
+
 /** whether a PNG has a text chunk or a colour profile (the chunks' heads only) */
 function pngParts(b: Uint8Array): boolean {
   if (b[0] !== 0x89 || b[1] !== 0x50 || b[2] !== 0x4e || b[3] !== 0x47) return false
@@ -344,10 +355,12 @@ async function decodeFile(src: Blob, all: Uint8Array, options: DecodeOptions): P
         const img = new Image()
         img.src = url
         await img.decode()
-        source = Object.assign(img, {
-          width: img.naturalWidth || 512,
-          height: img.naturalHeight || 512,
-        })
+        source =
+          (await bitmapOffPage(img)) ??
+          Object.assign(img, {
+            width: img.naturalWidth || 512,
+            height: img.naturalHeight || 512,
+          })
       } finally {
         URL.revokeObjectURL(url)
       }
