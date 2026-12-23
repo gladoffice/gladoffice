@@ -16,8 +16,12 @@
   let tags = $state(post?.tags?.join(', ') ?? '')
   let draft = $state(!!post?.draft)
 
+  let saving = false
+
   function save(event: SubmitEvent) {
     event.preventDefault()
+    if (saving) return
+    saving = true
     const tagList = tags
       .split(',')
       .map((tag) => tag.trim())
@@ -31,8 +35,8 @@
         excerpt: post?.excerpt,
         draft: draft || undefined,
       })
-      .catch((error) => errorToast(t('The design could not be changed.'), error))
-    onClose()
+      .then(onClose, (error) => errorToast(t('The design could not be changed.'), error))
+      .finally(() => (saving = false))
   }
 </script>
 

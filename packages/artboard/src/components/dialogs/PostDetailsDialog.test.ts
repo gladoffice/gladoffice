@@ -55,18 +55,16 @@ it('post details are saved as one step', async () => {
   await fireEvent.click(dialog.getByLabelText('Draft'))
   await fireEvent.click(dialog.getByRole('button', { name: 'Save' }))
 
-  await vi.waitFor(
-    () =>
-      expect(editor.doc.pages[1]!.post).toEqual({
-        date: '2026-11-28',
-        author: 'Jo',
-        category: 'Shows',
-        tags: ['fair', 'workshop'],
-        draft: true,
-        excerpt: 'About the fair',
-      }),
-    lazyLoad,
-  )
+  // closed only once saved: opened again at once, it shows the new details
+  await vi.waitFor(() => expect(document.querySelector('dialog[open]')).toBeNull(), lazyLoad)
+  expect(editor.doc.pages[1]!.post).toEqual({
+    date: '2026-11-28',
+    author: 'Jo',
+    category: 'Shows',
+    tags: ['fair', 'workshop'],
+    draft: true,
+    excerpt: 'About the fair',
+  })
   expect(editor.doc.pages[0]!.post).toBeUndefined()
   expect(editor.past.length).toBe(steps + 1)
   flushSync(() => editor.undo())
