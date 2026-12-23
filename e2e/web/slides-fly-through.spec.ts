@@ -265,6 +265,24 @@ test('a deck without a fly-through gets a 3D model fly-through from its model fi
   await expect(frame.locator('[data-fly-through-model-name]')).toHaveCount(0)
 })
 
+/**
+ * ArrowRight on an exported deck, whose second slide must move on its way in. The flight is
+ * stepped on a paused clock, so it shows the same frames however busy the machine is (a slow
+ * one drew only the first and last, 2026-12-14 and 2026-12-22).
+ */
+async function flyToSecondSlide(shown: Page) {
+  await startProbes(shown, {
+    board: { selector: '.artboard-slide', index: 1, read: 'style:transform' },
+  })
+  await shown.clock.pauseAt(await shown.evaluate(() => Date.now() + 5_000))
+  await shown.locator('body').press('ArrowRight')
+  for (let i = 0; i < 100 && seen(await probeRows(shown), 'board').size <= 2; i++)
+    await shown.clock.runFor(50)
+  await shown.clock.resume()
+  expect(seen(await probeRows(shown), 'board').size).toBeGreaterThan(2)
+  await expect(shown.locator('.artboard-slide').nth(1)).toHaveClass(/is-current/)
+}
+
 test('a depth road deck exports to HTML and the next slide flies in', async ({
   page,
 }, testInfo) => {
@@ -280,20 +298,9 @@ test('a depth road deck exports to HTML and the next slide flies in', async ({
   await expect(shown.locator('.artboard-stage .gladoffice-fly-through-layer')).toBeAttached()
   await expect(shown.locator('.artboard-slide').first()).toHaveClass(/is-current/)
 
-  await startProbes(shown, {
-    billboard: { selector: '.artboard-slide', index: 1, read: 'style:transform' },
-  })
-  // The flight is stepped on a paused clock, so it shows the same frames however busy the
-  // machine is (a loaded one drew only its first and last, 2026-12-14).
-  await shown.clock.pauseAt(await shown.evaluate(() => Date.now() + 5_000))
-  await shown.locator('body').press('ArrowRight')
-  for (let i = 0; i < 100 && seen(await probeRows(shown), 'billboard').size <= 2; i++)
-    await shown.clock.runFor(50)
-  await shown.clock.resume()
   // the next slide is a billboard down the road: its transform changes as the camera flies
-  expect(seen(await probeRows(shown), 'billboard').size).toBeGreaterThan(2)
-  // arrived: the slide is current and stands flat again
-  await expect(shown.locator('.artboard-slide').nth(1)).toHaveClass(/is-current/)
+  await flyToSecondSlide(shown)
+  // arrived: the slide stands flat again
   await expect
     .poll(
       () =>
@@ -377,20 +384,14 @@ test('a 3D space deck flies to the next board in Present and exports to HTML', a
   await page.keyboard.press('Escape')
 
   const dir = await exportHtml(page, frame, testInfo, 'space')
+  await page.clock.install()
   const { shown, errors } = await openExport(page, dir, 'fly-through-space.test')
   await shown.setViewportSize({ width: 1280, height: 720 })
   await expect(shown.locator('.artboard-stage.gladoffice-fly-through-live')).toBeAttached({
     timeout: 30_000,
   })
-  await startProbes(shown, {
-    board: { selector: '.artboard-slide', index: 1, read: 'style:transform' },
-  })
-  await shown.locator('body').press('ArrowRight')
   // the next board comes towards the camera: its transform changes on the way
-  await expect
-    .poll(async () => seen(await probeRows(shown), 'board').size, { timeout: 15_000 })
-    .toBeGreaterThan(2)
-  await expect(shown.locator('.artboard-slide').nth(1)).toHaveClass(/is-current/)
+  await flyToSecondSlide(shown)
   expect(errors).toEqual([])
 })
 
