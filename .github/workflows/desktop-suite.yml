@@ -54,6 +54,36 @@ jobs:
           if [ ${#include[@]} -eq 0 ]; then echo "::error::No system to build"; exit 1; fi
           echo "matrix={\"include\":[$(IFS=,; echo "${include[*]}")]}" >> "$GITHUB_OUTPUT"
 
+  # the web build the macOS package carries, built on Linux (it is the same everywhere): it
+  # needs about 7 GB of memory, which is all GitHub's macOS runner has (release-suite.yml,
+  # os-build-macos)
+  web:
+    if: inputs.systems == 'macos'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with every pack
+        uses: ./.github/actions/web-setup
+        with:
+          build: 'true'
+          packs: all
+      - name: Web build for the app
+        env:
+          GLADOFFICE_CONVERT_DIR: ''
+        run: node apps/desktop/scripts/app-web.mjs --desktop
+      # one file: a download of many can pass with some missing (./.github/actions/web-dist)
+      - name: One archive of it
+        run: tar -cf web-dist.tar dist dist-usercontent
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: desktop-web-dist
+          path: web-dist.tar
+          compression-level: 1
+          retention-days: 2
+          if-no-files-found: error
+
   # the desktop packages for each system, built with electron-builder as desktop-release.yml
   # builds the released ones (docs/spec/desktop-electron.md, Packaging and signing): Linux
   # .deb and AppImage, Windows NSIS and the Store's MSIX, macOS .dmg and .zip for Apple
@@ -63,7 +93,9 @@ jobs:
   # with Openbox, a smoke with the OS checks on Windows and macOS, and the installer's install and
   # uninstall on Windows.
   desktop:
-    needs: plan
+    needs: [plan, web]
+    # `web` runs for macOS only
+    if: ${{ !failure() && !cancelled() }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
@@ -88,7 +120,8 @@ jobs:
       - name: Setup with every pack
         uses: ./.github/actions/web-setup
         with:
-          packs: all
+          # the macOS job builds no web app: only the model its specs serve
+          packs: ${{ runner.os == 'macOS' && 'denoise' || 'all' }}
       # the setup installs without lifecycle scripts, so Electron's own download runs here
       - name: Electron
         run: node node_modules/electron/install.js
@@ -155,7 +188,16 @@ jobs:
           set -euo pipefail
           node apps/desktop/scripts/onnxruntime.mjs stage ${{ matrix.target }} .cache/desktop-libraries/onnxruntime
           node apps/desktop/scripts/tesseract.mjs build ${{ matrix.target }} .cache/desktop-libraries/tesseract
+      - name: The web build made on Linux
+        if: runner.os == 'macOS'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: desktop-web-dist
+      - name: Unpack the web build
+        if: runner.os == 'macOS'
+        run: tar -xf web-dist.tar
       - name: Web build for the app
+        if: runner.os != 'macOS'
         env:
           # a check build: the converter package is a release asset only the release
           # workflow downloads (docs/spec/desktop.md, Release workflow)
@@ -170,6 +212,11 @@ jobs:
       - name: Verify the Linux package
         if: runner.os == 'Linux'
         run: node apps/desktop/scripts/verify-deb.mjs .cache/desktop-out/GladOffice-linux-amd64.deb --native-licenses .cache/desktop-out/stage/resources/licenses
+      # the unsigned app itself starts, its page runs and reaches the addon (package.mjs checks
+      # the Linux package so)
+      - name: Start the macOS app
+        if: runner.os == 'macOS'
+        run: node apps/desktop/scripts/launch-check.mjs .cache/desktop-out/mac-arm64/GladOffice.app/Contents/MacOS/GladOffice
       # the release's own collection: the named packages and the feeds, which may name only
       # them; the macOS packages are not release assets until the Install dialog links them
       - name: Release asset names
@@ -185,6 +232,9 @@ jobs:
       - name: Desktop E2E
         if: runner.os == 'Linux'
         shell: bash
+        env:
+          # native.spec.ts loads the addon and the native libraries the package carries
+          GLADOFFICE_PACKAGED_RESOURCES: .cache/desktop-out/linux-unpacked/resources
         run: |
           set -euo pipefail
           sudo apt-get install -y xvfb openbox x11-utils
@@ -201,16 +251,18 @@ jobs:
             [[ $(xprop -root _NET_SUPPORTING_WM_CHECK) == *"window id"* ]]
             GLADOFFICE_E2E_DISPLAY="$DISPLAY" bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron'
       # start, the page's isolation and worker, codecs, the drop path, the window buttons and
-      # the system's fonts and GPU on this system, and a deck and a video exported to MP4
-      # (Tests, Test matrix by system); the log ends with what this system's Chromium encodes
+      # the system's fonts and GPU on this system, a deck and a video exported to MP4, and the
+      # package's native libraries at work (Tests, Test matrix by system; native-compute.md, In
+      # the packaged app); the log ends with what this system's Chromium encodes
       - name: Desktop smoke and OS checks
         if: runner.os != 'Linux'
         shell: bash
         env:
           GLADOFFICE_PROBE_OUT: .cache/desktop-probe.json
+          GLADOFFICE_PACKAGED_RESOURCES: .cache/desktop-out/${{ runner.os == 'Windows' && 'win-unpacked/resources' || 'mac-arm64/GladOffice.app/Contents/Resources' }}
         run: |
           trap 'cat "$GLADOFFICE_PROBE_OUT"' EXIT
-          bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron probe.spec.ts mp4.spec.ts
+          bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron probe.spec.ts mp4.spec.ts native.spec.ts
       # electron-builder's per-user installer, silent, then its uninstaller, which copies
       # itself away and returns before it has finished; between them the file associations in
       # the real registry and a file opened as a double-click opens it
@@ -292,7 +344,7 @@ jobs:
   # One issue for a failing desktop suite: opened by the first failure, commented on by the
   # next ones while it stays open (as release-suite.yml's notify does for the web suites).
   notify:
-    needs: [plan, desktop]
+    needs: [plan, web, desktop]
     if: ${{ failure() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
