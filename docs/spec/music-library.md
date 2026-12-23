@@ -459,9 +459,9 @@ scores of MUS5. Title, description, style, moods, uses, tags, tempo, key, meter 
 kept, so the translations stay valid; the instruments of the last two change.
 
 **Astra pieces composed again by Claude Opus 5.6** (owner decision, 2026-12-22). Every piece that
-was still by "GPT 6.3 Astra max", but `light-electronic-06` (kept, as before), is replaced by a new
-one by "Claude Opus 5.6 xhigh" under the same id (Pieces composed again, below): 1,118 of the main
-catalogue and 152 video scores. Name, description, tags, key, meter and loop stay.
+was still by "GPT 6.3 Astra max", 1,119 of the main catalogue and 152 video scores, is replaced by
+a new one by "Claude Opus 5.6 xhigh" under the same id (Pieces composed again, below), so none by
+Astra is left, `light-electronic-06` included. Name, description, tags, key, meter and loop stay.
 The description decides the instruments; the few descriptions whose instrument the new piece does
 not have name the new one, with their translations. The pieces a film is cut to keep every bar,
 section start and accent on a cut.
@@ -481,7 +481,7 @@ Neon xhigh has since composed again (owner decisions, 2026-12-17; imported 2026-
 max, and the earlier reports could not prove the effort of each piece. So every main-catalogue
 piece of the author "GPT 6.3 Astra max" was composed again by GPT 6.3 Astra max at max: 1,203 of
 the 1,220, all but the eight that Gemini 4 Neon xhigh composed, the eight the owner gave to Claude
-and `light-electronic-06`, which the owner keeps. Dot delivered them in six lanes of batches of
+and `light-electronic-06`, which the owner kept then. Dot delivered them in six lanes of batches of
 five (243 zips, 2026-12-17). Each piece's REPORT.md holds exactly one worker line,
 `worker: GPT 6.3 Astra max`; a piece with any other line is refused. 1,126 were imported (jobs
 `dot-mus5-<id>`, one `--add` run and one commit per lane). 77 were held back because another
