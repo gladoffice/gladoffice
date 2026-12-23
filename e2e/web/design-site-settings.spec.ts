@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { strFromU8, unzipSync } from 'fflate'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
-import { dropFile, fallbackFileApis, fileMenuItem, saveDownload } from './helpers'
+import { dropFile, editor, fallbackFileApis, fileMenuItem, saveDownload } from './helpers'
 import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
 
 test.beforeEach(async ({ page }) => {
@@ -18,9 +18,8 @@ test('Website settings are saved with the website and written into its export', 
   const doc = { ...createDocument({ width: 1440, height: 900, name: 'Bakery' }), kind: 'site' }
   doc.pages[0]!.elements = [createText({ id: 'hello', text: 'Fresh bread', x: 80, y: 120 })]
   await dropFile(page, 'Bakery.glad', gladBytes(doc), GLAD_MIME)
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
-  await expect(frame.locator('[data-el-id="hello"]').first()).toBeVisible({ timeout: 30_000 })
+  const frame = await editor(page, 'design')
+  await expect(frame.locator('[data-el-id="hello"]').first()).toBeVisible()
   await fileMenuItem(page, /^Website settings…/)
   const dialog = frame.locator('[data-site-settings]')
   await expect(dialog).toBeVisible()

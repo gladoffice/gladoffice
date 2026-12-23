@@ -5,6 +5,8 @@ import JSZip from 'jszip'
 import { buildKitchenSinkDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { closeActive, dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
+test.slow()
+
 const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 async function documentText(bytes: Uint8Array): Promise<string> {

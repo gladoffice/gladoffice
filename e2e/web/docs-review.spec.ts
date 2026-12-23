@@ -4,7 +4,10 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
 import { DOMParser } from '@xmldom/xmldom'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import { closeActive, dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+
+test.slow()
 
 const MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
@@ -20,7 +23,7 @@ test('Docs Review comments and tracked changes persist through save and reopen',
   await content.click()
   await page.keyboard.press('ControlOrMeta+Home')
   await page.keyboard.press('ControlOrMeta+Shift+End')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Review', exact: true }).click()
+  await openRibbonTab(frame, 'review')
   await frame.getByRole('button', { name: 'New Comment', exact: true }).click()
   const panel = frame.locator('.comments-pane')
   await panel.locator('.comment-compose textarea').fill('Review this wording')
@@ -68,7 +71,7 @@ test('Docs Review comments and tracked changes persist through save and reopen',
   await dropFile(page, 'reviewed.docx', saved.bytes, MIME)
   frame = await editor(page, 'docs')
   content = frame.locator('.editor-scroll .tiptap')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Review', exact: true }).click()
+  await openRibbonTab(frame, 'review')
   await frame.getByRole('button', { name: 'Show Comments', exact: true }).click()
   await expect(frame.locator('.comment-text')).toHaveText([
     'Wording reviewed',
@@ -106,7 +109,7 @@ test('a deleted comment comes back with Undo, and stays through save and reopen'
   await content.click()
   await page.keyboard.press('ControlOrMeta+Home')
   await page.keyboard.press('ControlOrMeta+Shift+End')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Review', exact: true }).click()
+  await openRibbonTab(frame, 'review')
   await frame.getByRole('button', { name: 'New Comment', exact: true }).click()
   let panel = frame.locator('.comments-pane')
   await panel.locator('.comment-compose textarea').fill('KEEP COMMENT')
@@ -119,7 +122,7 @@ test('a deleted comment comes back with Undo, and stays through save and reopen'
   await dropFile(page, 'commented.docx', first.bytes, MIME)
   frame = await editor(page, 'docs')
   content = frame.locator('.editor-scroll .tiptap')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Review', exact: true }).click()
+  await openRibbonTab(frame, 'review')
   await frame.getByRole('button', { name: 'Show Comments', exact: true }).click()
   panel = frame.locator('.comments-pane')
   await expect(panel.locator('.comment-text')).toHaveText('KEEP COMMENT')

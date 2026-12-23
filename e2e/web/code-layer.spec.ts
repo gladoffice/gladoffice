@@ -244,12 +244,7 @@ async function newDesign(page: Page) {
   await fallbackFileApis(page)
   await page.goto('/')
   await page.locator('.create-card.design').click()
-  const iframe = page.locator('iframe[data-editor-kind="design"]').last()
-  await expect(iframe).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  return page.frameLocator('iframe[data-editor-kind="design"]').last()
+  return editor(page, 'design')
 }
 
 /** the code page's frame now showing (a new script starts a new one) */
@@ -352,7 +347,7 @@ test('a code element plays and seeks on the canvas, with no network and no acces
 
   // Play runs the clock on from there; Pause holds it
   await frame.locator('[data-code-play]').click()
-  await expect.poll(async () => (await drawn(worker)).t, { timeout: 10_000 }).toBeGreaterThan(1.2)
+  await expect.poll(async () => (await drawn(worker)).t).toBeGreaterThan(1.2)
   expect((await drawn(worker)).rgb).toEqual([0, 0, 255])
   await frame.locator('[data-code-play]').click()
   // a frame already on its way when Pause lands may still draw (Chromium under load)
@@ -565,11 +560,12 @@ test('an opened file with code asks before it runs, then draws its poster', asyn
       return [...ctx.getImageData(img.width >> 1, img.height >> 1, 1, 1).data.slice(0, 3)]
     }, el!.poster!)
     expect(rgb).toEqual([0, 0, 255])
-  }).toPass({ timeout: 30_000 })
+  }).toPass({ timeout: 90_000 })
   await expect(frame.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()
 })
 
 test('a code element runs in Slides, Website & App and Video', async ({ page }) => {
+  test.slow()
   await fallbackFileApis(page)
   for (const [route, kind] of [
     ['/new/pptx', 'slides'],

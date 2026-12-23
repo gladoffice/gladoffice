@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
 import { DOMParser } from '@xmldom/xmldom'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
 async function openView(page: Page) {
@@ -24,7 +25,7 @@ async function openView(page: Page) {
   )
   const frame = await editor(page, 'docs')
   await expect(frame.locator('.editor-scroll .tiptap')).toContainText('Body on page 3')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'View', exact: true }).click()
+  await openRibbonTab(frame, 'view')
   const button = (name: string) =>
     frame.locator('.ribbon-body').getByRole('button', { name, exact: true })
   return { frame, button, bytes }

@@ -192,6 +192,8 @@ for (const theme of ['light', 'dark'] as const) {
           exact: true,
         })
         if ((await tab.getAttribute('aria-current')) !== 'true') await tab.click()
+        // the ribbon folds its groups again when a web font arrives
+        await frame.locator('body').evaluate(() => document.fonts.ready.then(() => undefined))
         const group = frame.locator('.ribbon-group[aria-label="Function Library"]')
         const folded = group.locator('.ribbon-group-fold')
         if (await folded.count()) await folded.click()

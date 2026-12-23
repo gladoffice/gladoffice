@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test'
 import { colourPdf } from '../../packages/image-editor/tests/pdf-fixture'
 import { editor, fallbackFileApis, openFile, saveDownload } from './helpers'
 
-test.setTimeout(120_000)
+test.slow()
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -21,7 +21,9 @@ function tga(): Buffer {
   return Buffer.from([...header, ...pixels, ...footer])
 }
 
-test('a TGA and a page of a PDF open in the Image tab and the picture saves as TGA', async ({ page }, testInfo) => {
+test('a TGA and a page of a PDF open in the Image tab and the picture saves as TGA', async ({
+  page,
+}, testInfo) => {
   await page.goto('/#/new/image')
   await editor(page, 'image')
   const tgaPath = testInfo.outputPath('small.tga')
@@ -53,5 +55,7 @@ test('a TGA and a page of a PDF open in the Image tab and the picture saves as T
   // Save writes a TGA again (run-length encoded true colour)
   const saved = await saveDownload(page, testInfo, 'small.tga', 'tga')
   expect(saved.bytes[2]).toBe(10)
-  expect(saved.bytes.subarray(saved.bytes.length - 18).toString('latin1')).toBe('TRUEVISION-XFILE.\0')
+  expect(saved.bytes.subarray(saved.bytes.length - 18).toString('latin1')).toBe(
+    'TRUEVISION-XFILE.\0',
+  )
 })

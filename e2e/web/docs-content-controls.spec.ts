@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
+import type { Editor } from '@tiptap/core'
 import { DOMParser, type Element as XmlElement } from '@xmldom/xmldom'
 import { strFromU8, unzipSync } from 'fflate'
 import { dropFile, editor, fallbackFileApis, repoRoot, saveDownload } from './helpers'
@@ -11,6 +12,9 @@ import { dropFile, editor, fallbackFileApis, repoRoot, saveDownload } from './he
 // Word content controls (w:sdt) through edits, a save and a reopen (docs-source-roundtrip.md):
 // the fixture in git runs everywhere; the corpus files the round-trip branches were checked
 // on (fixtures/corpus/README.md) run where the local corpus is fetched, and skip elsewhere.
+// every test opens its saved file again
+test.slow()
+
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 // next to the main checkout, shared by its worktrees (tools/corpus/corpus.mjs, which Playwright
@@ -44,9 +48,24 @@ async function caretIn(page: Page, at: Locator, offset: number) {
     const node = walker.nextNode()!
     el.ownerDocument.getSelection()!.collapse(node, Math.min(n, node.textContent!.length))
   }, offset)
-  // ProseMirror reads the DOM selection on selectionchange
-  await page.waitForTimeout(50)
+  await selectionRead(at)
 }
+
+/** ProseMirror takes the DOM selection over on selectionchange; a key before that uses the old one */
+const selectionRead = (at: Locator) =>
+  expect
+    .poll(() =>
+      at.evaluate((el) => {
+        const { view } = (el.closest('.ProseMirror') as HTMLElement & { editor: Editor }).editor
+        const dom = el.ownerDocument.getSelection()!
+        const { anchor, head } = view.state.selection
+        return (
+          anchor === view.posAtDOM(dom.anchorNode!, dom.anchorOffset) &&
+          head === view.posAtDOM(dom.focusNode!, dom.focusOffset)
+        )
+      }),
+    )
+    .toBe(true)
 
 type Control = { alias: string; inCell: boolean; paras: string[] }
 
@@ -154,7 +173,7 @@ test('Docs content controls in a cell: removing the paragraphs between them and 
     ;(el.closest('.ProseMirror') as HTMLElement).focus()
     el.ownerDocument.getSelection()!.collapse(el, 0)
   })
-  await page.waitForTimeout(50)
+  await selectionRead(after)
   await page.keyboard.press('Backspace')
   await expect(paras).toHaveCount(count - 2)
   // Enter at the very start of the second control's paragraph
@@ -198,7 +217,7 @@ test('Docs a control’s paragraphs in a cell join and go one by one, and the co
     sel.removeAllRanges()
     sel.addRange(range)
   })
-  await page.waitForTimeout(50)
+  await selectionRead(third)
   await page.keyboard.press('Delete')
   await page.keyboard.press('Backspace')
   await expect(content.locator('td p', { hasText: 'To try out a different set' })).toHaveCount(0)

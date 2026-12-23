@@ -10,7 +10,7 @@ import { createDocument, createImage } from '../../packages/artboard/src/utils/f
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
-test.setTimeout(120_000)
+test.slow()
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -90,7 +90,6 @@ test('Edit picture opens in a new tab, Save updates the picture in the design, a
 test('background music edited in a linked Music tab plays the new piece on the page', async ({
   page,
 }) => {
-  test.setTimeout(300_000)
   await page.goto('/')
   await page.locator('.create-card.web').click()
   const frame = await editor(page, 'design')

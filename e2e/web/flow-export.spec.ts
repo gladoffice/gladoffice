@@ -370,7 +370,9 @@ for (const [policy, reduce] of [
         .locator(over ?? selector)
         .first()
         .hover({ force: true })
-      expect(await lookOf(shown, selector), `hovering ${name} changes its look`).not.toBe(rest)
+      await expect
+        .poll(() => lookOf(shown, selector), { message: `hovering ${name} changes its look` })
+        .not.toBe(rest)
       await shown.mouse.move(1, 1)
     }
     // the card's own hover is its picture's zoom, which does not play: it brightens through

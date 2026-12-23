@@ -3,6 +3,7 @@
 // flies from board to board). The decks are the catalogue's own canvas templates.
 import { expect, test } from '@playwright/test'
 import { openTemplate, probeRows, seen, startProbes } from './fly-through-helpers'
+import { stillBox } from './helpers'
 
 const DECK = 'presentation-spare-cuff-repair-tag'
 
@@ -73,7 +74,8 @@ test('a canvas camera stop shows the overview and a click flies to a board', asy
   // a click on one flies there
   const target = planes.nth(0)
   const index = await target.getAttribute('data-fly-through-plane')
-  const box = (await target.boundingBox())!
+  // the count changes as the camera sets out; the board holds still once it is there
+  const box = await stillBox(target)
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
   await expect(frame.locator('.page-count')).toContainText(`${Number(index) + 1} /`, {
     timeout: 15_000,

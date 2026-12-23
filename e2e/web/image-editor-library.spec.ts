@@ -10,8 +10,6 @@ import { browserWritesWebp } from './helpers/webp'
 const tabName = async (page: Page, file: string) =>
   (await browserWritesWebp(page)) ? file : file.replace(/\.webp$/i, '.png')
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })

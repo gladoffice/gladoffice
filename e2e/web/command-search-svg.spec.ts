@@ -7,8 +7,6 @@ import { expectPulse, recordPulses } from './helpers/command-search'
 
 test.skip(!featureSvg, featureSvgOff)
 
-test.setTimeout(120_000)
-
 async function open(page: Page): Promise<Locator> {
   await page.goto('/')
   await page.locator('.create-card[data-kind="svg"]').click()
@@ -128,12 +126,16 @@ test('svg: Run executes a command and Undo reverts it; a value picker has no Run
   await expect(shapes).toHaveCount(1)
 })
 
-test("svg: Zoom's modes are the commands, and Run on Zoom out leaves its menu closed", async ({ page }) => {
+test("svg: Zoom's modes are the commands, and Run on Zoom out leaves its menu closed", async ({
+  page,
+}) => {
   const root = await open(page)
   const zoom = root.locator('[data-view-tool="zoom"]')
   await expect(zoom).toHaveAttribute('aria-haspopup', 'menu')
   await root.locator('[data-command="quick.search"]').click()
-  const field = root.locator('.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field')
+  const field = root.locator(
+    '.gladoffice-command-search:not([aria-busy]) .gladoffice-command-search-field',
+  )
   await expect(field).toBeFocused()
   await field.fill('zoom out')
   const rows = root.locator('.gladoffice-command-search-list [role="option"]')

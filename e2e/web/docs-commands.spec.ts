@@ -105,7 +105,7 @@ test.describe('during document hydration', () => {
     })
     try {
       const frame = await openDocument(page)
-      await expect.poll(() => blocked, { timeout: 5000 }).toBe(true)
+      await expect.poll(() => blocked).toBe(true)
       await frame.locator('.gladoffice-file-menu-trigger').click()
       await frame.getByRole('menuitem', { name: 'Preferences', exact: true }).click()
       const preferences = frame.getByRole('dialog', { name: 'Preferences' })
@@ -154,7 +154,7 @@ test.describe('during document hydration', () => {
       )
       // the editor is shown while the body parses
       const frame = await editor(page, 'docs')
-      await expect.poll(() => blocked, { timeout: 5000 }).toBe(true)
+      await expect.poll(() => blocked).toBe(true)
       release()
       const panel = page.locator('.editor-panel:not([hidden]) .editor-error')
       await expect(panel).toContainText('This Word file is damaged or is not a Word file.')
@@ -227,9 +227,9 @@ test('Docs print shortcut reaches browser printing from the editor and the page 
   const updateNotice = page
     .locator('#notices .notice')
     .filter({ hasText: 'A new version of GladOffice is available. Reload to use it.' })
-  if (await updateNotice.isVisible()) {
-    await updateNotice.getByRole('button', { name: 'Dismiss notification' }).click()
-  }
+  await page.addLocatorHandler(updateNotice, () =>
+    updateNotice.getByRole('button', { name: 'Dismiss notification' }).click(),
+  )
   await dialog.getByRole('button', { name: 'Print', exact: true }).click()
   await expect(frame.locator('body')).toHaveAttribute('data-printed', '2')
   await expect(dialog).toHaveCount(0)

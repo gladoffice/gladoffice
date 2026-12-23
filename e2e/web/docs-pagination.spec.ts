@@ -92,14 +92,14 @@ test('a full-page picture behind the text covers each paper, after continuous se
   await expect
     .poll(async () => {
       // the paper: the page column's box; page 2 starts its top margin above the flow after the gap
-      const paper = (await frame.locator('.page-wrap').boundingBox())!
-      const gap = (await frame.locator('.page-gap:not(.page-gap-carry)').first().boundingBox())!
+      const paper = await frame.locator('.page-wrap').boundingBox()
+      const gap = await frame.locator('.page-gap:not(.page-gap-carry)').first().boundingBox()
+      const one = await pictures.nth(0).boundingBox()
+      const two = await pictures.nth(1).boundingBox()
+      // drawn anew while the pages settle, an element has no box for a moment
+      if (!paper || !gap || !one || !two) return null
       const scale = paper.width / ((11906 / 1440) * 96)
       const page2Top = gap.y + gap.height - 96 * scale
-      const [one, two] = [
-        (await pictures.nth(0).boundingBox())!,
-        (await pictures.nth(1).boundingBox())!,
-      ]
       const want = [paper.x, paper.y, paper.width, paper.x, page2Top]
       return [one.x, one.y, one.width, two.x, two.y].map(
         (v, i) => Math.round(v) - Math.round(want[i]!),
@@ -161,7 +161,8 @@ test('a page ending in balanced columns keeps the paper height, and its foot str
   const box = frame.locator('.doc-textbox', { hasText: 'Contact strip' })
   await expect
     .poll(async () => {
-      const [p, b] = [(await paper.boundingBox())!, (await box.boundingBox())!]
+      const [p, b] = [await paper.boundingBox(), await box.boundingBox()]
+      if (!p || !b) return NaN
       return Math.abs(p.y + p.height - (b.y + b.height)) / (await scale())
     })
     .toBeLessThan(1.5)
@@ -196,7 +197,8 @@ test('a foot strip anchored on page 1 stays at that page foot and opens no page'
   const box = frame.locator('.doc-textbox', { hasText: 'Contact strip' })
   await expect
     .poll(async () => {
-      const [g, b] = [(await gap.boundingBox())!, (await box.boundingBox())!]
+      const [g, b] = [await gap.boundingBox(), await box.boundingBox()]
+      if (!g || !b) return NaN
       const paperFoot = g.y + g.height - (96 + 28) * (await scale())
       return Math.abs(paperFoot - (b.y + b.height)) / (await scale())
     })

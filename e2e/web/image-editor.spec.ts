@@ -10,6 +10,7 @@ import {
   dropFile,
   editor,
   fallbackFileApis,
+  nextFrame,
   openFile,
   repoRoot,
   saveDownload,
@@ -17,7 +18,8 @@ import {
 import { GLAD_MIME, gladBytes } from './glad-file'
 import { expectWellColor } from './color-field'
 
-test.setTimeout(120_000)
+test.slow()
+
 const PICTURE = resolve(repoRoot, 'packages/templates/assets/img/g31243-jar.webp')
 const FIXTURES = resolve(repoRoot, 'packages/image-editor/tests/fixtures')
 
@@ -85,6 +87,7 @@ async function undoRedoKeys(page: Page, root: Locator) {
   await page.mouse.move(box.x + box.width / 2 + 60, box.y + box.height / 2, { steps: 10 })
   await page.mouse.up()
   await expect.poll(() => pixel(canvas)).not.toEqual(before)
+  await nextFrame(canvas)
   const drawn = await pixel(canvas)
   await page.keyboard.press('Control+z')
   await expect.poll(() => pixel(canvas)).toEqual(before)
@@ -125,11 +128,7 @@ test('Ctrl+Z undoes and Ctrl+Y redoes in Edit picture from a design', async ({ p
   const picture = createImage({ src, x: 100, y: 100, width: 400, height: 300 })
   doc.pages[0]!.elements.push(picture)
   await dropFile(page, 'Picture.glad', gladBytes(doc), GLAD_MIME)
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const frame = await editor(page, 'design')
   const element = frame.locator(`.artboard-page-shell [data-el-id="${picture.id}"]`)
   await element.click()
   await element.click({ button: 'right' })

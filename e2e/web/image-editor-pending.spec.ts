@@ -8,8 +8,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { cpuThrottleRate } from './cpu-throttle'
 import { chooseImageTool, editor, fallbackFileApis } from './helpers'
-
-test.setTimeout(120_000)
+import { cancelAtPercentage } from './helpers/long-action'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -329,6 +328,7 @@ test('image content-aware fill shows a percentage and Cancel leaves the picture 
     [-300, 120],
     [-300, -195],
   ]
+  const events = await cancelAtPercentage(page, root)
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 })
   try {
@@ -337,10 +337,10 @@ test('image content-aware fill shows a percentage and Cancel leaves the picture 
     for (const corner of corners.slice(1))
       await page.mouse.move(...(await at(...corner)), { steps: 6 })
     await page.mouse.up()
-    const notice = root.locator('.pe-notice')
-    await expect(notice).toHaveText(/^Filling… \d+\s?%$/, { timeout: 30_000 })
-    await root.locator('[data-pe-long-cancel]').click()
-    await expect(notice).toBeHidden()
+    await expect
+      .poll(events, { timeout: 60_000 })
+      .toEqual([expect.stringMatching(/^Filling… \d+\s?%$/), 'cancel'])
+    await expect(root.locator('.pe-notice')).toBeHidden()
     await expect(root.locator('[data-pe-long-cancel]')).toHaveCount(0)
   } finally {
     // back to the run's own rate; a detach would drop that too (measured 2026-12-22)

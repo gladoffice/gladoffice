@@ -5,7 +5,7 @@
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, featureSvg, featureSvgOff } from './helpers'
 
-test.setTimeout(180_000)
+test.slow()
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)

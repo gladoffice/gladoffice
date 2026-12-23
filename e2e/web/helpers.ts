@@ -350,6 +350,32 @@ export async function useTemplate(card: Locator, options: { timeout?: number } =
     .click(options)
 }
 
+/**
+ * The element's box once two reads in a row agree. `mouse.click` and `mouse.move` go to a point
+ * and wait for nothing: aimed at a box that still moves (a zoom's last steps, a flight, a notice
+ * strip that pushes the page down), they land beside it.
+ */
+export async function stillBox(
+  target: Locator,
+): Promise<{ x: number; y: number; width: number; height: number }> {
+  let box: Awaited<ReturnType<Locator['boundingBox']>> = null
+  await expect
+    .poll(async () => {
+      const last = JSON.stringify(box)
+      box = await target.boundingBox()
+      return box !== null && JSON.stringify(box) === last
+    })
+    .toBe(true)
+  return box!
+}
+
+/**
+ * One animation frame of the element's page. The image editor's history and layers show a change
+ * at once and its canvas draws it on the next frame, so pixels read once wait for that frame.
+ */
+export const nextFrame = (target: Locator): Promise<void> =>
+  target.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => done())))
+
 export type IslandKind = Exclude<Kind, PageKind>
 /**
  * A Home create card's accessible name by its action ("New Doc"): the name starts with what the

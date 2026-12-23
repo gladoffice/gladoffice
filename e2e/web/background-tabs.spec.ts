@@ -61,6 +61,29 @@ async function rates(page: Page, seconds = 3) {
   }
 }
 const frameRate = async (page: Page, seconds = 3) => (await rates(page, seconds)).frames
+/** The rate falls to `limit`: work left from opening or switching a tab ends first. */
+const expectRest = (page: Page, limit: number, rate: 'frames' | 'timers' = 'frames') =>
+  expect.poll(async () => (await rates(page))[rate], { timeout: 60_000 }).toBeLessThanOrEqual(limit)
+/** Frames per second this machine gives the page now: at most 60, a few when it is busy. */
+const machineRate = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<number>((done) => {
+        let frames = 0
+        const start = performance.now()
+        const tick = (now: number) => {
+          if (now - start > 2000) return done((frames * 1000) / (now - start))
+          frames += 1
+          requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      }),
+  )
+/** What plays in front draws at least a third of the frames the machine gives. */
+const expectPlaying = async (page: Page, home: number) => {
+  const most = await machineRate(page)
+  expect(await frameRate(page, 2)).toBeGreaterThan(home + most / 3)
+}
 
 /** the tab in front, to come back to */
 const frontTab = async (page: Page) =>
@@ -77,7 +100,7 @@ const goTo = async (page: Page, tab: string) => {
 
 test("a hidden tab's editor runs almost no animation frames", async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'frame counts are measured in Chromium')
-  test.setTimeout(180_000)
+  test.slow()
   await fallbackFileApis(page)
   await countFrames(page)
   await page.goto('/')
@@ -90,8 +113,7 @@ test("a hidden tab's editor runs almost no animation frames", async ({ page, bro
   const workbook = await frontTab(page)
   // in front and idle, the grid draws on change only, and a change is drawn
   // (about 4 frames/s remain, against 180 before; docs/testing/background-tabs.md)
-  await page.waitForTimeout(2000)
-  expect(await frameRate(page)).toBeLessThan(home + 10)
+  await expectRest(page, home + 10)
   // the worksheet's own canvas: the formula bar's comes first and redraws on the same change
   const grid = sheets.locator('canvas[id^="univer-sheet-main-canvas"]')
   const pixels = () => grid.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())
@@ -125,7 +147,7 @@ test("a hidden tab's editor runs almost no animation frames", async ({ page, bro
 
   // Home in front: both rest, and the score keeps sounding
   await goHome(page)
-  expect(await frameRate(page)).toBeLessThanOrEqual(home + 2)
+  await expectRest(page, home + 2)
   await expect(playing).toHaveCount(1)
 
   // back in front, each comes back: the score's cursor follows the music again, and the grid
@@ -148,7 +170,7 @@ test('a playing video, a looping drawing and a playing GIF rest behind Home and 
 }) => {
   test.skip(browserName !== 'chromium', 'frame counts are measured in Chromium')
   test.skip(!featureSvgAndVideo, 'SVG or Video is off')
-  test.setTimeout(240_000)
+  test.slow()
   await fallbackFileApis(page)
   await countFrames(page)
 
@@ -178,11 +200,11 @@ test('a playing video, a looping drawing and a playing GIF rest behind Home and 
   await expect.poll(seconds).toBeGreaterThan(0)
   await goHome(page)
   const left = await seconds()
-  expect(await frameRate(page)).toBeLessThanOrEqual(home.frames + 2)
+  await expectRest(page, home.frames + 2)
   // read while still behind: the clock moved on there
   expect(await seconds()).toBeGreaterThan(left + 2)
   await goTo(page, movie)
-  expect(await frameRate(page, 2)).toBeGreaterThan(home.frames + 20)
+  await expectPlaying(page, home.frames)
   await video
     .locator('[data-video-timeline]')
     .getByRole('button', { name: 'Pause', exact: true })
@@ -196,9 +218,9 @@ test('a playing video, a looping drawing and a playing GIF rest behind Home and 
   const loop = svg.getByRole('button', { name: 'Loop playback' })
   if ((await loop.getAttribute('aria-pressed')) !== 'true') await loop.click()
   await svg.getByRole('button', { name: 'Play animation' }).click()
-  expect(await frameRate(page, 2)).toBeGreaterThan(home.frames + 20)
+  await expectPlaying(page, home.frames)
   await goHome(page)
-  expect(await frameRate(page)).toBeLessThanOrEqual(home.frames + 2)
+  await expectRest(page, home.frames + 2)
   await goTo(page, drawing)
   const timecode = svg.locator('.timeline-timecode')
   const time = await timecode.textContent()
@@ -212,7 +234,7 @@ test('a playing video, a looping drawing and a playing GIF rest behind Home and 
   const shown = image.locator('.pe-frame-thumb[aria-current="true"]')
   await expect(shown).toHaveCount(1)
   await goHome(page)
-  expect((await rates(page)).timers).toBeLessThanOrEqual(home.timers + 1)
+  await expectRest(page, home.timers + 1, 'timers')
   await goTo(page, picture)
   const first = await shown.getAttribute('aria-label')
   await expect.poll(() => shown.getAttribute('aria-label')).not.toBe(first)

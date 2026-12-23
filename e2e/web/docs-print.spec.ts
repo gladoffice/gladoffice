@@ -102,6 +102,7 @@ test('Docs print browser preserves ranges and cancellation without changing cont
 test('Docs preview browser keeps rich page content, exports a PDF and prints', async ({
   page,
 }, testInfo) => {
+  test.slow()
   const { frame } = await openDocument(page)
   await frame.locator('.app').evaluate((app) => {
     window.print = () => {

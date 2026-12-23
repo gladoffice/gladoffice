@@ -5,13 +5,13 @@
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis, saveDownload } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
 
-test('an Image Save As JPEG writes a copy and the tab keeps its layers and history', async ({ page }, testInfo) => {
+test('an Image Save As JPEG writes a copy and the tab keeps its layers and history', async ({
+  page,
+}, testInfo) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   await expect(root.locator('[data-pe-canvas]')).toBeVisible()
@@ -31,7 +31,9 @@ test('an Image Save As JPEG writes a copy and the tab keeps its layers and histo
   const look = (data: number[], type: string) =>
     page.evaluate(
       async ([data, type]) => {
-        const bitmap = await createImageBitmap(new Blob([new Uint8Array(data as number[])], { type: type as string }))
+        const bitmap = await createImageBitmap(
+          new Blob([new Uint8Array(data as number[])], { type: type as string }),
+        )
         const c = new OffscreenCanvas(bitmap.width, bitmap.height)
         const g = c.getContext('2d')!
         g.drawImage(bitmap, 0, 0)
@@ -43,7 +45,9 @@ test('an Image Save As JPEG writes a copy and the tab keeps its layers and histo
   const original = await look([...png.bytes], 'image/png')
   const copied = await look([...bytes], 'image/jpeg')
   expect([copied.width, copied.height]).toEqual([original.width, original.height])
-  copied.centre.forEach((v, i) => expect(Math.abs(v - original.centre[i]!), `channel ${i}`).toBeLessThanOrEqual(3))
+  copied.centre.forEach((v, i) =>
+    expect(Math.abs(v - original.centre[i]!), `channel ${i}`).toBeLessThanOrEqual(3),
+  )
 
   // the same tab: still the PNG, both layers, unsaved, and Undo takes the layer back
   await expect(tab).toContainText(own)

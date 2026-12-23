@@ -4,7 +4,7 @@
 // saves the dialog in the light and the dark theme at 1280 × 720 and 1366 × 650.
 import { expect, test, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
-import { fallbackFileApis } from './helpers'
+import { editor, fallbackFileApis } from './helpers'
 
 const shots = process.env.GLADOFFICE_SHOTS
 
@@ -12,11 +12,7 @@ async function newWebsite(page: Page) {
   await fallbackFileApis(page)
   await page.goto('/')
   await page.locator('.create-card.web').click()
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  return page.frameLocator('iframe[data-editor-kind="design"]').last()
+  return editor(page, 'design')
 }
 
 test('a library piece is trimmed and applied as background music, and undo removes it', async ({

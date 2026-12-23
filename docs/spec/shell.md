@@ -4926,7 +4926,10 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   - **Which tab opens.** Without a usable configuration the AI button opens the key tab,
     even while a kept conversation still shows the assistant tab after Forget (`the AI
 button opens the key tab until a usable configuration exists, history or not`,
-    `header-open.test.ts`); with one it always opens the assistant tab. The user can switch to the
+    `header-open.test.ts`); with one it always opens the assistant tab. The settings are read
+    after the first paint: a dock the button opened before that moves to the assistant tab once
+    they prove usable (`the AI button pressed before the settings are read moves to the
+assistant once they prove usable`, `header-open.test.ts`). The user can switch to the
     key tab while the dock is open; the next open is on the assistant again. The
     `#/ai-settings` address opens the dock on the key tab. An explicit open focuses the
     provider menu on the key tab and the composer on the assistant tab; Escape on the key

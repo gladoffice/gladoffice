@@ -29,13 +29,7 @@ import { configureProvider } from './agent-helpers'
 import { listHomeCards } from '../../apps/web/src/home-layout'
 import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
 
-async function designReady(page: Page) {
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  return page.frameLocator('iframe[data-editor-kind="design"]').last()
-}
+const designReady = (page: Page) => editor(page, 'design')
 
 async function saveDesign(page: Page, testInfo: import('@playwright/test').TestInfo) {
   const next = page.waitForEvent('download')
@@ -54,7 +48,7 @@ test.beforeEach(async ({ page }) => {
 
 test('a template opens as a design and saves as .glad', async ({ page }, testInfo) => {
   const strip = page.locator('.templates-section')
-  await expect(strip).toBeVisible({ timeout: 15_000 })
+  await expect(strip).toBeVisible()
   await useTemplate(strip.getByTestId('template-card').first())
   const frame = await designReady(page)
   await expect(page.locator('.tab.design[aria-selected="true"]')).toHaveCount(1)
@@ -79,6 +73,7 @@ test('a new deck saves as Untitled presentation.glad', async ({ page }, testInfo
 })
 
 test('a .glad file reopens in the editor its kind names', async ({ page }, testInfo) => {
+  test.slow()
   for (const [button, kind, name] of [
     ['New Slides', 'slides', 'Talk.glad'],
     ['New Design', 'design', 'Poster.glad'],
@@ -135,15 +130,14 @@ test.describe('with a dark system theme', () => {
 
 test('a new document keeps the shell name until it is saved', async ({ page }) => {
   await page.locator('.create-card.docs').click()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
+  await editor(page, 'docs')
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(
     'Untitled document',
   )
 })
 
 test('resized copies open as new unsaved designs', async ({ page }, testInfo) => {
+  test.slow()
   await page.locator('.create-card.design').click()
   const frame = await designReady(page)
   await frame.getByRole('button', { name: 'Resize', exact: true }).click()
@@ -166,7 +160,7 @@ test('Home shows templates in one even row, and category chips open the gallery 
 }) => {
   const strip = page.locator('.templates-section')
   const row = strip.locator('[data-strip-row]')
-  await expect(row.getByTestId('template-card').first()).toBeVisible({ timeout: 15_000 })
+  await expect(row.getByTestId('template-card').first()).toBeVisible()
   const heights = await row
     .locator('[data-card-frame]')
     .evaluateAll((frames) =>
@@ -322,6 +316,8 @@ test('a PDF export writes GladOffice-font text as real text in that font', async
 }, testInfo) => {
   const frame = await fontDesign(page, [['Lora', 'Quarterly results']])
   const bytes = await exportDesign(page, frame, 'PDF', testInfo)
+  // read before the PDF, as the notice closes by itself
+  await expect(frame.getByText('Exported', { exact: true })).toBeVisible()
   expect(await independentlyReadPdfText(bytes)).toContain('Quarterly results')
   const pdf = await PDFDocument.load(bytes)
   const fonts = pdf.context
@@ -332,7 +328,6 @@ test('a PDF export writes GladOffice-font text as real text in that font', async
         : [],
     )
   expect(fonts.join(' ')).toMatch(/Lora/)
-  await expect(frame.getByText('Exported', { exact: true })).toBeVisible()
 })
 
 test("an export without a font's bytes names the font in its notice", async ({
@@ -545,7 +540,7 @@ test.describe('the mocked provider', () => {
     await frame.getByRole('dialog', { name: 'Export' }).getByTitle('Export as HTML').click()
     await frame.getByRole('button', { name: 'Generate semantic code' }).click()
     const code = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="code"]')
-    await expect(code.locator('.cm-content')).toContainText('Generated page', { timeout: 20_000 })
+    await expect(code.locator('.cm-content')).toContainText('Generated page', { timeout: 120_000 })
     await expect(page.locator('.tab[aria-selected="true"]')).toContainText('.html')
     // the request carried the design's description and a render of its first page
     expect(requests).toHaveLength(1)

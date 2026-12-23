@@ -9,7 +9,7 @@ import { gifDelays, timedGif } from '../../packages/image-editor/tests/gif-fixtu
 import { editor, fallbackFileApis, fileMenuItem, menuEntries, openFile, pickMenu } from './helpers'
 import { browserWritesWebp } from './helpers/webp'
 
-test.setTimeout(120_000)
+test.slow()
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)

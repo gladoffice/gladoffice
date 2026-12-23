@@ -4,6 +4,8 @@ import { buildShapeParagraphXml, parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
+test.slow()
+
 const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 async function openShape(page: Page) {
   await fallbackFileApis(page)

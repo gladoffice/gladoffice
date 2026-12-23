@@ -5,8 +5,6 @@ import { expect, test } from '@playwright/test'
 import { platformShortcuts } from '@gladoffice/i18n'
 import { editor, fallbackFileApis, imageToolReady } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })

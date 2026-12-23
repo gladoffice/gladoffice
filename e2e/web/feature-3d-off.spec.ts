@@ -43,6 +43,7 @@ test('the 3D new links fall back to Home like an unknown type', async ({ page })
 })
 
 test('Design and Docs offer no 3D model to insert, Slides still does', async ({ page }) => {
+  test.slow()
   // Slides keeps Insert › 3D model without the switch, Design has no 3D models section
   // (scene3d.md, Feature switch; scene3d-embed.md, Without the 3D switch)
   await page.goto('/new/pptx')

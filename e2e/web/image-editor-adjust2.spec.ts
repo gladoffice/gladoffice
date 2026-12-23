@@ -5,8 +5,6 @@
 import { expect, test, type Locator } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
@@ -15,7 +13,9 @@ test.beforeEach(async ({ page }) => {
 async function centre(canvas: Locator): Promise<number[]> {
   return canvas.evaluate((node) => {
     const c = node as HTMLCanvasElement
-    const d = c.getContext('2d')!.getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data
+    const d = c
+      .getContext('2d')!
+      .getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data
     return [d[0]!, d[1]!, d[2]!]
   })
 }

@@ -25,7 +25,8 @@ test.beforeEach(async ({ page }) => {
 test("every blend mode's name fits the Layers header's blend field in every language", async ({
   page,
 }) => {
-  test.setTimeout(600_000)
+  // over 1,100 clicks (21 languages, each blend mode)
+  test.setTimeout(1_800_000)
   // a wide window: the bar shows its own language button
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/#/new/image')

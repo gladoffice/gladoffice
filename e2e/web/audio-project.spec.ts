@@ -7,7 +7,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { writeWav } from '../../packages/audio-core/src/wav'
 import { fallbackFileApis, openFile, saveDownload } from './helpers'
 
-test.setTimeout(120_000)
+test.slow()
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)

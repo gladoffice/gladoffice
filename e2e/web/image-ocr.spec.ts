@@ -6,7 +6,6 @@ import { expect, test } from '@playwright/test'
 import { dropTextPicture, editor } from './helpers'
 
 test('image editor recognizes the text of a generated PNG', async ({ page }) => {
-  test.setTimeout(90_000)
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const external: string[] = []

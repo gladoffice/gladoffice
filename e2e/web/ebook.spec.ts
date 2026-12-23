@@ -10,7 +10,7 @@ import { sampleBook } from '../../packages/ebook/tests/fixtures'
 import { closeActive, dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 
-test.setTimeout(120_000)
+test.slow()
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
 /** the open book's viewer, once its first page is shown */
 async function viewer(page: Page): Promise<Locator> {
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="ebook"]')
-  await expect(root.locator('.gladoffice-file-menu-trigger')).toBeVisible({ timeout: 30_000 })
+  await expect(root.locator('.gladoffice-file-menu-trigger')).toBeVisible({ timeout: 120_000 })
   await expect(root.locator('foliate-view')).toBeAttached()
   await expect(root.getByRole('slider', { name: 'Reading progress' })).toBeVisible()
   return root
@@ -46,17 +46,30 @@ test('an EPUB opens, turns pages and remembers its place', async ({ page }) => {
   await page.mouse.dblclick(word.x + 20, word.y + word.height / 2)
   await expect(root.getByRole('button', { name: 'Highlight', exact: true })).toBeVisible()
   await expect(root.getByRole('button', { name: 'Add note', exact: true })).toBeVisible()
+  // one turn at a time: a turn asked for while the last one still settles is not taken
+  const turns = (act: () => Promise<void>) =>
+    expect.poll(async () => {
+      await act()
+      return progress(root)
+    })
   const start = await progress(root)
-  const next = root.getByRole('button', { name: 'Next page' })
-  for (let i = 0; i < 4; i++) await next.click()
-  await expect.poll(() => progress(root)).toBeGreaterThan(start)
+  await turns(() => root.getByRole('button', { name: 'Next page' }).click()).toBeGreaterThan(start)
   // the arrow keys turn pages too
   await root.locator('.eb').focus()
-  await page.keyboard.press('ArrowLeft')
-  await page.keyboard.press('ArrowRight')
+  const right = await progress(root)
+  await turns(() => page.keyboard.press('ArrowLeft')).toBeLessThan(right)
+  const left = await progress(root)
+  await turns(() => page.keyboard.press('ArrowRight')).toBeGreaterThan(left)
+  // the place is kept a moment after the last turn: at the page shown now
+  const kept = () =>
+    page.evaluate(() => {
+      const stored = localStorage.getItem('gladoffice.ebook.readerState')
+      const books = stored ? (JSON.parse(stored) as { books: object }).books : {}
+      const [book] = Object.values(books) as { fraction?: number }[]
+      return Math.round((book?.fraction ?? NaN) * 1000)
+    })
+  await expect.poll(async () => (await kept()) - (await progress(root))).toBe(0)
   const place = await progress(root)
-  // the place is kept a moment after the last turn
-  await page.waitForTimeout(800)
   await closeActive(page)
   await dropFile(page, 'test-book.epub', epub, 'application/epub+zip')
   root = await viewer(page)

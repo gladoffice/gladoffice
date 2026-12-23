@@ -27,6 +27,7 @@ async function exportFile(page: Page, kind: 'design' | 'slides', format: string,
 test('Simplified Chinese fonts apply from the picker and export subset PDF text and PPTX names', async ({
   page,
 }, info) => {
+  test.slow()
   await fallbackFileApis(page)
   await page.goto('/')
   const samples = [

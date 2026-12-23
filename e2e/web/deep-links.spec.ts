@@ -44,7 +44,6 @@ test('an unknown template opens Home with a notice', async ({ page }) => {
 })
 
 test('/new?format=poster&style= opens a blank poster in the style', async ({ page }, testInfo) => {
-  test.setTimeout(120_000)
   await fallbackFileApis(page)
   await page.goto('/new?format=poster&style=ukiyo-e&lang=en')
   const frame = await editor(page, 'design')
@@ -78,7 +77,6 @@ test('/new?format=poster&style= opens a blank poster in the style', async ({ pag
 test('/new?format=business-card&style= opens a blank business card in the style', async ({
   page,
 }, testInfo) => {
-  test.setTimeout(120_000)
   await fallbackFileApis(page)
   await page.goto('/new?format=business-card&style=bauhaus&lang=en')
   const frame = await editor(page, 'design')

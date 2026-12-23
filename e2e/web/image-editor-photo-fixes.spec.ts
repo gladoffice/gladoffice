@@ -13,7 +13,7 @@ import {
   shipsAiFill,
 } from './helpers'
 
-test.setTimeout(180_000)
+test.slow()
 const SLOW = 120_000
 
 test.beforeEach(async ({ page }) => {
@@ -61,6 +61,7 @@ test('blur background finds the subject, previews, applies as one undo step', as
   await expect(root.locator('.pe-status')).toContainText('512 × 512')
   const history = root.locator('[data-pe-panel="history"]')
   await expect(history.getByRole('button')).toHaveText(['Open'])
+  await expect.poll(() => signature(canvas)).toBeGreaterThan(0)
   const before = await signature(canvas)
 
   // the cut-out model finds the jar (downloading on first use), then the dialog opens
@@ -135,8 +136,9 @@ test('remove scratches previews, shows the mask in the preview only and applies 
     ['Open', 'Brush', 'Remove Scratches & Dust'],
     { timeout: SLOW },
   )
+  // the preview's red stays until the step is drawn, and its red channel is over 200 too
+  await expect.poll(() => hasRed(canvas)).toBe(false)
   await expect.poll(() => darkest(canvas)).toBeGreaterThan(200)
-  expect(await hasRed(canvas)).toBe(false)
   expect(model.length > 0).toBe(shipsAiFill())
   expect(model.every((url) => url.startsWith(`${new URL(page.url()).origin}/cutout/`))).toBe(true)
 

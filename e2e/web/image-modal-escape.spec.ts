@@ -3,10 +3,8 @@
 // edits it asks before discarding them; Keep editing keeps the modal and the edit.
 import { expect, test } from '@playwright/test'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
-import { dropFile, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
-
-test.setTimeout(120_000)
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -28,11 +26,7 @@ test('Escape with edits in the Edit image modal asks before discarding', async (
   const picture = createImage({ src, x: 100, y: 100, width: 400, height: 300 })
   doc.pages[0]!.elements.push(picture)
   await dropFile(page, 'Picture.glad', gladBytes(doc), GLAD_MIME)
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const frame = await editor(page, 'design')
   const element = frame.locator(`.artboard-page-shell [data-el-id="${picture.id}"]`)
   const shown = () => element.locator('img').first().getAttribute('src')
   const before = await shown()

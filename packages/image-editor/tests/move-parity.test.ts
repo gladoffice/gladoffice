@@ -152,31 +152,44 @@ describe('Move: drags', () => {
   })
 })
 
+/** a white 40 × 30 picture, active, with the text Hello at 10–30 × 10–20 on the layer above */
+function textPicture() {
+  const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
+  const layer = doc.addLayer(solid(40, 30, CLEAR), 'Hello', 'text')
+  layer.text = {
+    spec: {
+      x: 10,
+      y: 10,
+      value: 'Hello',
+      font: 'Georgia',
+      size: 8,
+      bold: false,
+      color: '#00ff00',
+      box: { extra: {}, css: '' },
+    },
+    box: [10, 10, 30, 20],
+  }
+  doc.active = 0
+  return doc
+}
+
+/** a click on the text whose press happened at `time` (ms), however late a busy machine sends it */
+async function clickAt(canvas: HTMLElement, time: number) {
+  const down = new MouseEvent('pointerdown', { ...pt(15, 15), button: 0, bubbles: true })
+  Object.defineProperties(down, { timeStamp: { value: time }, pointerId: { value: 1 } })
+  await fireEvent(canvas, down)
+  await fireEvent.pointerUp(canvas, { ...pt(15, 15), button: 0, pointerId: 1 })
+}
+
 describe('Move: double-click on a text', () => {
   it('a double-click on a text with the Move tool opens its text box and Move comes back when it closes', async () => {
-    const doc = new PictureDoc(40, 30, solid(40, 30, [255, 255, 255, 255]))
-    const layer = doc.addLayer(solid(40, 30, CLEAR), 'Hello', 'text')
-    layer.text = {
-      spec: {
-        x: 10,
-        y: 10,
-        value: 'Hello',
-        font: 'Georgia',
-        size: 8,
-        bold: false,
-        color: '#00ff00',
-        box: { extra: {}, css: '' },
-      },
-      box: [10, 10, 30, 20],
-    }
-    doc.active = 0
+    const doc = textPicture()
+    const layer = doc.layers[1]!
     const { $ } = mountEditor({ doc })
     await press('v')
     const canvas = $('[data-pe-canvas]')!
-    for (let i = 0; i < 2; i++) {
-      await fireEvent.pointerDown(canvas, { ...pt(15, 15), button: 0, buttons: 1, pointerId: 1 })
-      await fireEvent.pointerUp(canvas, { ...pt(15, 15), button: 0, pointerId: 1 })
-    }
+    await clickAt(canvas, 10_000)
+    await clickAt(canvas, 10_100)
     const box = await found($, '[data-pe-text]', 3000)
     expect((box.textContent ?? '').replaceAll('​', '')).toBe('Hello')
     expect(doc.active).toBe(1)
@@ -190,10 +203,28 @@ describe('Move: double-click on a text', () => {
       $('[data-pe-tool="move"][aria-pressed="true"], [data-tool="move"][aria-pressed="true"]'),
     ).not.toBeNull()
     // a double-click right after the box closed opens it again: its clicks count anew
-    for (let i = 0; i < 2; i++) {
-      await fireEvent.pointerDown(canvas, { ...pt(15, 15), button: 0, buttons: 1, pointerId: 1 })
-      await fireEvent.pointerUp(canvas, { ...pt(15, 15), button: 0, pointerId: 1 })
+    await clickAt(canvas, 10_200)
+    await clickAt(canvas, 10_300)
+    expect(await found($, '[data-pe-text]', 3000)).not.toBeNull()
+  })
+
+  it('the time between the clicks counts, not when a slow device handles them', async () => {
+    const { $ } = mountEditor({ doc: textPicture() })
+    await press('v')
+    const canvas = $('[data-pe-canvas]')!
+    const handled = vi.spyOn(performance, 'now')
+    const click = (time: number, handledAt: number) => {
+      handled.mockReturnValue(handledAt)
+      return clickAt(canvas, time)
     }
+    // 900 ms apart, handled 200 ms apart: two single clicks
+    await click(10_000, 10_000)
+    await click(10_900, 10_200)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect($('[data-pe-text]')).toBeNull()
+    // 200 ms apart, handled 900 ms apart: a double-click
+    await click(20_000, 20_000)
+    await click(20_200, 20_900)
     expect(await found($, '[data-pe-text]', 3000)).not.toBeNull()
   })
 })

@@ -3,7 +3,10 @@ import { expect, test } from '@playwright/test'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import { closeActive, dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+
+test.slow()
 
 const MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
@@ -21,7 +24,7 @@ test('Docs References fields sources and notes persist through save and reopen',
   const content = frame.locator('.editor-scroll .tiptap')
   await content.click()
   await page.keyboard.press('ControlOrMeta+End')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'References', exact: true }).click()
+  await openRibbonTab(frame, 'references')
   await frame.getByRole('button', { name: 'Insert Citation', exact: true }).click()
   await frame.getByRole('button', { name: 'Add New Source…', exact: true }).click()
   let dialog = frame.getByRole('dialog', { name: 'Create Source', exact: true })
@@ -104,7 +107,7 @@ test('Docs References fields sources and notes persist through save and reopen',
   frame = await editor(page, 'docs')
   await expect(frame.locator('.editor-scroll .tiptap')).toContainText('Reference results')
   await expect(frame.locator('.editor-scroll .tiptap')).toContainText('Reference entry')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'References', exact: true }).click()
+  await openRibbonTab(frame, 'references')
   await frame.getByRole('button', { name: 'Insert Citation', exact: true }).click()
   await expect(frame.locator('[data-source-tag]')).toContainText('Reference Author')
 })
@@ -124,7 +127,7 @@ test('Docs References commands stay disabled in a protected document', async ({ 
   )
   await dropFile(page, 'Protected references.docx', Buffer.from(bytes), MIME)
   const frame = await editor(page, 'docs')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'References', exact: true }).click()
+  await openRibbonTab(frame, 'references')
   for (const name of [
     'Table of Contents',
     'Update Table',

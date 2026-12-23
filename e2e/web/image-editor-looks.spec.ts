@@ -5,7 +5,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, JAR_PHOTO, openFile } from './helpers'
 
-test.setTimeout(120_000)
+test.slow()
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -29,6 +29,8 @@ async function openPicture(page: Page) {
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('jar')
   const root = await editor(page, 'image')
   await expect(root.locator('.pe-status')).toContainText('512 × 512')
+  // drawn, not only named
+  await expect.poll(() => signature(root.locator('[data-pe-canvas]'))).toBeGreaterThan(0)
   return root
 }
 

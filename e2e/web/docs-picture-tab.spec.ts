@@ -4,6 +4,8 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx, IMAGE_PARAGRAPH_XML } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
+test.slow()
+
 // The parser smoke-test fixture omits the geometry needed for rotation and flips.
 const PICTURE_PARAGRAPH_XML = IMAGE_PARAGRAPH_XML.replace(
   '<a:graphic ',

@@ -17,7 +17,7 @@ const viewports = [
   { name: 'phone', width: 390, height: 844 },
 ] as const
 const tabs = ['home', 'insert', 'draw', 'design', 'layout', 'references', 'review', 'view'] as const
-const actionTimeout = 5_000
+const actionTimeout = 30_000
 const check = expect.configure({ timeout: actionTimeout })
 type DocsWindow = Window & { __gladofficeDocs?: { editor: Editor } }
 
@@ -273,19 +273,14 @@ for (const viewport of viewports) {
   test.describe(`Docs ${viewport.name} responsive ribbon`, () => {
     // Every case owns its browser context and document. Locale geometry checks
     // can share workers without serializing the complete language matrix.
-    test.describe.configure({ timeout: 55_000, mode: 'parallel' })
+    test.describe.configure({ mode: 'parallel' })
     test.use({ viewport: { width: viewport.width, height: viewport.height }, actionTimeout })
     for (const lang of LANGS) {
-      test(`Docs ribbon fits every tab and reaches folded groups in ${lang}`, async ({
-        page,
-        browserName,
-      }) => {
+      test(`Docs ribbon fits every tab and reaches folded groups in ${lang}`, async ({ page }) => {
         // The phone walk opens every folded group of eight tabs and checks each command:
-        // 21-46 s per language with one worker, up to 66 s when workers share the machine.
+        // 21-46 s per language with one worker, over 165 s in Firefox, whose frame round
+        // trips are slower (cs and ms, whose long words fold more groups; 2026-11-16).
         test.slow(viewport.name === 'phone', 'phone ribbon walks every folded group')
-        // Firefox's frame round trips are slower: cs and ms, whose long words fold more groups,
-        // ran out of the tripled 165 s alone with every layout check passing (2026-11-16).
-        if (viewport.name === 'phone' && browserName === 'firefox') test.setTimeout(240_000)
         const { frame, ribbon } = await openDocs(page, lang)
         for (const tab of tabs) {
           await test.step(`${tab} layout and folded controls`, async () => {
@@ -384,7 +379,6 @@ for (const lang of ['en', 'de', 'ar'] as const) {
   test(`Docs ribbon compacts folds and restores the original controls as width changes in ${lang}`, async ({
     page,
   }) => {
-    test.setTimeout(55_000)
     page.setDefaultTimeout(actionTimeout)
     await page.setViewportSize({ width: 1600, height: 900 })
     const { frame, content, ribbon } = await openDocs(page, lang)

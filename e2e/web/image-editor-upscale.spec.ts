@@ -6,7 +6,7 @@ import { writeFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis, openFile } from './helpers'
 
-test.setTimeout(180_000)
+test.slow()
 const SLOW = 120_000
 
 test.beforeEach(async ({ page }) => {

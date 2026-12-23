@@ -6,8 +6,6 @@ import { expect, test, type Locator, type Page, type TestInfo } from '@playwrigh
 import { readWav, writeWav } from '../../packages/audio-core/src/wav'
 import { fallbackFileApis, openFile, saveDownload } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })

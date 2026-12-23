@@ -6,7 +6,7 @@
 import { expect, test, type Frame, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { fallbackFileApis, repoRoot } from './helpers'
+import { editor, fallbackFileApis, repoRoot } from './helpers'
 
 const HOST = 'player.embed-test.example'
 const CODE = `<div><iframe width="560" height="315" src="https://${HOST}/embed/abc" title="Test player" allow="autoplay; fullscreen" allowfullscreen></iframe><script src="https://${HOST}/tracker.js"></script></div>`
@@ -17,13 +17,10 @@ async function newWebsite(page: Page) {
   await fallbackFileApis(page)
   await page.goto('/')
   await page.locator('.create-card.web').click()
+  const frame = await editor(page, 'design')
   const iframe = page.locator('iframe[data-editor-kind="design"]').last()
-  await expect(iframe).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
   return {
-    frame: page.frameLocator('iframe[data-editor-kind="design"]').last(),
+    frame,
     inner: (await (await iframe.elementHandle())!.contentFrame())!,
   }
 }

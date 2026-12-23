@@ -176,6 +176,8 @@ test('a picture reaches the provider as an image, with its recognized text only 
     await expect(
       dock(page).getByRole('log', { name: 'Conversation' }).getByText('The attachments are read.'),
     ).toHaveCount(answers, { timeout: 120_000 })
+    // the answer shows before the run has ended, and Enter sends nothing until then
+    await expect(dock(page).getByRole('button', { name: 'Send', exact: true })).toBeVisible()
   }
   /** The image blocks of the request's last tool result. */
   const toolImages = (body: string) => {

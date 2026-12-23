@@ -2,7 +2,7 @@
 // Text glow (docs/spec/editors/design-styles.md, Text glow).
 import { expect, test } from '@playwright/test'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
-import { dropFile, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.beforeEach(async ({ page }) => {
@@ -16,8 +16,7 @@ test('the Effects popover puts a glow on text', async ({ page }) => {
     createText({ id: 'neon', text: 'Neon', fontSize: 120, x: 80, y: 200, width: 900 }),
   ]
   await dropFile(page, 'Neon.glad', gladBytes(doc), GLAD_MIME)
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const frame = await editor(page, 'design')
   const text = frame.locator('[data-artboard-page]:not([data-page-thumb] *) [data-el-id="neon"]')
   await expect(text).toBeVisible({ timeout: 30_000 })
   await text.click()

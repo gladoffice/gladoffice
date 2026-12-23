@@ -3,17 +3,24 @@ import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { decodeInkPayload } from '@gladoffice/docs-core/editor/ink'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import { closeActive, dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+
+test.slow()
 
 const MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 async function openDraw(page: Page) {
   await fallbackFileApis(page)
   await page.goto('/')
-  const bytes = await buildDocx({ bodyXml: '<w:p><w:r><w:t>Drawing anchor</w:t></w:r></w:p>' })
+  const bytes = await buildDocx({
+    bodyXml: '<w:p><w:r><w:t>Drawing anchor</w:t></w:r></w:p>',
+    // no default font, so no missing-font strip arrives late and moves the page under the pen
+    extraStylesXml: '<w:docDefaults><w:rPrDefault><w:rPr/></w:rPrDefault></w:docDefaults>',
+  })
   await dropFile(page, 'Drawing.docx', Buffer.from(bytes), MIME)
   const frame = await editor(page, 'docs')
   await expect(frame.locator('.editor-scroll .tiptap')).toHaveText('Drawing anchor')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Draw', exact: true }).click()
+  await openRibbonTab(frame, 'draw')
   return frame
 }
 async function draw(page: Page, frame: FrameLocator, row = 0) {

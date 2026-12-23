@@ -5,8 +5,6 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { pickColor } from './color-field'
 import { editor, fallbackFileApis } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
@@ -55,6 +53,13 @@ test('a drag of a corner handle scales the layer', async ({ page }) => {
   const { root, canvas } = await openWithBox(page, [0.4, 0.4], [0.5, 0.5])
   await page.keyboard.press('v')
   expect(await colourAt(canvas, 0.55, 0.55)).toEqual([255, 255, 255])
+  // the handles' code loads with the tool's first paint; until then the corner moves the layer
+  await expect(async () => {
+    const box = (await canvas.boundingBox())!
+    await page.mouse.move(box.x + box.width * 0.5 + 1, box.y + box.height * 0.5)
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5)
+    await expect(canvas).toHaveCSS('cursor', 'nwse-resize', { timeout: 500 })
+  }).toPass({ timeout: 60_000 })
   // the bottom-right corner's handle, dragged out: twice the size about the top-left corner
   await drag(page, canvas, [0.5, 0.5], [0.6, 0.6])
   const apply = root.locator('[data-pe-transform-apply]')
@@ -87,8 +92,14 @@ test('the hover outline follows the pointer', async ({ page }) => {
     ).some(([r, g, b]) => r! < 250 || b! !== g!)
   expect(await outlined()).toBe(false)
   const box = (await canvas.boundingBox())!
-  await page.mouse.move(box.x + box.width * 0.45, box.y + box.height * 0.45, { steps: 4 })
-  await expect.poll(outlined).toBe(true)
+  // the outline is drawn by a move, once its code has loaded: the pointer keeps moving
+  await expect
+    .poll(async () => {
+      await page.mouse.move(box.x + box.width * 0.44, box.y + box.height * 0.45)
+      await page.mouse.move(box.x + box.width * 0.45, box.y + box.height * 0.45)
+      return outlined()
+    })
+    .toBe(true)
   // away from every layer: none
   await page.mouse.move(box.x + 4, box.y + 4, { steps: 4 })
   await expect.poll(outlined).toBe(false)

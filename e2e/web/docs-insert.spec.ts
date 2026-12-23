@@ -6,6 +6,7 @@ import {
   buildDocx,
   type BuildDocxOptions,
 } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 async function openInsert(page: Page, extra: Partial<BuildDocxOptions> = {}) {
   await fallbackFileApis(page)
@@ -24,7 +25,7 @@ async function openInsert(page: Page, extra: Partial<BuildDocxOptions> = {}) {
     content = frame.locator('.editor-scroll .tiptap').first()
   await expect(content).toContainText('Insert target paragraph')
   await content.click()
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Insert', exact: true }).click()
+  await openRibbonTab(frame, 'insert')
   const button = (name: string) =>
     frame.locator('.ribbon-body').getByRole('button', { name, exact: true })
   return { frame, content, button }

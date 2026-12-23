@@ -402,6 +402,7 @@ export const OVERRIDES = [
   ['条形图', '橫條圖', UI],
   ['面积图', '區域圖', UI],
   ['散点图', '散佈圖', UI],
+  ['获准', '獲准'], // allowed; OpenCC writes the character for accurate
   // OpenCC's phrase table picks a computing sense the interface does not mean
   ['类型', '類型', UI], // a kind (chart, file, line type); OpenCC writes the data-type word
   ['扩展', '擴展', UI], // OpenCC writes the word for extension package, even for widening a range

@@ -96,7 +96,7 @@ test('a category gallery searches and opens a template without other categories'
     '/search/poster.idx',
   ])
   await useTemplate(gallery(page).getByTestId('template-card').first())
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const frame = await editor(page, 'design')
   await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
   // a template never names the document (shell.md, Names never come from a template)
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText('Untitled design')
@@ -117,13 +117,8 @@ test('Thai gallery search loads only the required numbered shards', async ({ pag
     ['/catalog/invitation.json', ...needed, ...uiPaths('วันเกิด'), '/search/invitation.idx'].sort(),
   )
   await useTemplate(gallery(page).getByTestId('template-card').first())
-  await expect(
-    page
-      .frameLocator('iframe[data-editor-kind="design"]')
-      .last()
-      .locator('.artboard-page-shell')
-      .first(),
-  ).toBeVisible()
+  const frame = await editor(page, 'design')
+  await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
 })
 
 test("a search in All fetches each category's own index file and no combined file", async ({
@@ -145,13 +140,8 @@ test("a search in All fetches each category's own index file and no combined fil
   const han = new Set([...latin, ...hanPaths, ...categories.map((c) => `/search/${c}.cjk`)])
   await expect.poll(() => [...paths].sort()).toEqual([...han].sort())
   await useTemplate(gallery(page).getByTestId('template-card').first())
-  await expect(
-    page
-      .frameLocator('iframe[data-editor-kind="design"]')
-      .last()
-      .locator('.artboard-page-shell')
-      .first(),
-  ).toBeVisible()
+  const frame = await editor(page, 'design')
+  await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
 })
 
 test('editor template libraries load only their category scope', async ({ page }) => {

@@ -3,9 +3,7 @@
 // filters): a Gaussian blur previews on the canvas, OK makes one step, and undo takes it back.
 import { expect, test, type Locator } from '@playwright/test'
 import { expectWellColor } from './color-field'
-import { editor, fallbackFileApis } from './helpers'
-
-test.setTimeout(120_000)
+import { editor, fallbackFileApis, nextFrame } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -172,6 +170,7 @@ test('film grain and vignette apply from the Filter menu', async ({ page }) => {
   expect(await centre(canvas)).toBe(255)
 
   // Film grain…, coarse and strong: the grey turns grainy; the white centre has no grain
+  await nextFrame(canvas)
   const flat = await corner(canvas)
   await root.locator('[data-pe-filter-menu]').click()
   await root.locator('[data-pe-command-filmGrain]').click()

@@ -13,16 +13,10 @@ import {
   createText,
 } from '../../packages/artboard/src/utils/factory'
 import { NEUTRAL_FILTERS, type ImageElement } from '../../packages/artboard/src/types'
-import { dropFile, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
-async function designReady(page: Page) {
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  return page.frameLocator('iframe[data-editor-kind="design"]').last()
-}
+const designReady = (page: Page) => editor(page, 'design')
 
 /** a two-page 400 × 400 design: page 1 red with a blue square and text, page 2 green */
 async function openDesign(page: Page) {

@@ -7,8 +7,6 @@
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
@@ -84,14 +82,18 @@ test('a rail group is one button and the keyboard opens its flyout from it', asy
   await expect(marquee).toBeFocused()
 })
 
-test('Hand and Zoom sit in the status bar before Zoom out and H and Z still choose them', async ({ page }) => {
+test('Hand and Zoom sit in the status bar before Zoom out and H and Z still choose them', async ({
+  page,
+}) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const status = root.locator('.pe-status')
   const hand = status.locator('[data-view-tool="hand"]')
   const zoom = status.locator('[data-view-tool="zoom"]')
   await expect(zoom).toBeVisible()
-  await expect(root.locator('.pe-rail [data-pe-group="hand"], .pe-rail [data-pe-group="zoom"]')).toHaveCount(0)
+  await expect(
+    root.locator('.pe-rail [data-pe-group="hand"], .pe-rail [data-pe-group="zoom"]'),
+  ).toHaveCount(0)
   // Zoom is a menu button (editors.md, View tools)
   await expect(zoom).toHaveAttribute('aria-haspopup', 'menu')
   // the order: keyboard shortcuts, Hand, Zoom, Zoom out

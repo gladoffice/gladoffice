@@ -136,14 +136,26 @@ test.describe('downloads', () => {
       const frame = await newDocument(page)
       await throttle(page)
       const next = page.waitForEvent('download', { timeout: 300_000 })
+      // at once: before the preview has even mounted, the status bar says so. What the page
+      // shows is noted there, as a read from here can come after the preview on a slow machine
+      const app = frame.locator('.app')
+      await app.evaluate((root) => {
+        new MutationObserver((_records, observer) => {
+          const preview = !!root.ownerDocument.querySelector('.pagination-preview')
+          const said = root.ownerDocument
+            .querySelector('.status-msg')
+            ?.textContent?.includes('Exporting PDF')
+          if (!preview && !said) return
+          root.setAttribute('data-first-shown', said ? 'progress' : 'preview')
+          observer.disconnect()
+        }).observe(root.ownerDocument.body, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+        })
+      })
       await fileMenu(frame, 'Export PDF')
-      // at once: before the preview has even mounted, the status bar says so
-      await expect(
-        frame
-          .locator('.status-msg, .pv-toolbar [role="status"]')
-          .filter({ hasText: 'Exporting PDF' })
-          .first(),
-      ).toBeVisible({ timeout: 1500 })
+      await expect(app).toHaveAttribute('data-first-shown', 'progress', { timeout: 120_000 })
       const download = await progressUntilDownload(page, frame, /Exporting PDF/, next)
       expect(download.suggestedFilename()).toBe('Untitled.pdf')
     })

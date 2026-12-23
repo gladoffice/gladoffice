@@ -6,8 +6,6 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { expectWellColor, pickColor } from './color-field'
 import { chooseImageTool, editor, fallbackFileApis, imageToolReady } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   test.skip(test.info().project.name !== 'chromium', 'checked on Chromium')
   await fallbackFileApis(page)

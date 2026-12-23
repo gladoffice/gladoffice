@@ -115,8 +115,9 @@ test('Play shows the frames in turn and Pause stops', async ({ page }) => {
   }
   await command(root, 'play').click()
   await expect(command(root, 'pause')).toBeVisible()
-  const seen = (await sequence(canvas, 2000)).join(' ')
-  expect(seen).toContain(`${RED} ${GREEN} ${BLUE}`)
+  await expect
+    .poll(async () => (await sequence(canvas, 2000)).join(' '))
+    .toContain(`${RED} ${GREEN} ${BLUE}`)
   await expect(root.locator('.pe-frame-thumb[aria-current="true"]')).toHaveCount(1)
   await command(root, 'pause').click()
   await expect(command(root, 'play')).toBeVisible()

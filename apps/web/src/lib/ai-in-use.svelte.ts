@@ -4,6 +4,7 @@
 import { platform } from '@gladoffice/platform'
 import { untrack } from 'svelte'
 import { extensionSaidReady } from '../page-bridge-listener'
+import { agentSettingsRead } from './agent-dock.svelte'
 import { pageBridge } from './page-bridge.svelte'
 import { ai } from './workspace/state.svelte'
 
@@ -96,7 +97,9 @@ export function applyStoredOnReturn(read: () => Promise<boolean>): void {
 export function setUsable(usable: boolean): void {
   state.usable = usable
   // a change heard while returning applies with the choice read after it
-  if (!returning) settle()
+  if (returning) return
+  settle()
+  agentSettingsRead(ai.available)
 }
 
 let refreshed: Promise<unknown> = Promise.resolve()

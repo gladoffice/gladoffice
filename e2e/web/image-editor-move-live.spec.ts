@@ -6,8 +6,6 @@ import { expect, test, type Locator } from '@playwright/test'
 import { pickColor } from './color-field'
 import { editor, fallbackFileApis } from './helpers'
 
-test.setTimeout(120_000)
-
 /** the colour on the editor's canvas at a share of its width and height */
 async function colourAt(canvas: Locator, fx: number, fy: number): Promise<number[]> {
   return canvas.evaluate(
@@ -46,6 +44,12 @@ test('a Move drag shows the pixels at the pointer before the release', async ({ 
   await expect.poll(() => colourAt(canvas, 0.5, 0.5)).toEqual([255, 0, 0])
   // the Move tool: a drag to the right, sampled while the button is still down
   await page.keyboard.press('v')
+  // (its code loads with the tool's first paint, and shows by the corner handle's cursor)
+  await expect(async () => {
+    await page.mouse.move(...at(0.61, 0.6))
+    await page.mouse.move(...at(0.6, 0.6))
+    await expect(canvas).toHaveCSS('cursor', 'nwse-resize', { timeout: 500 })
+  }).toPass({ timeout: 60_000 })
   await page.mouse.move(...at(0.5, 0.5))
   await page.mouse.down()
   await page.mouse.move(...at(0.75, 0.5), { steps: 10 })

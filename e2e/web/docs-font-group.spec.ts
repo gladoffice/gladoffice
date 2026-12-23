@@ -5,6 +5,8 @@ import JSZip from 'jszip'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { closeActive, dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
+test.slow()
+
 const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 async function openDocument(page: Page) {
   await fallbackFileApis(page)
@@ -100,6 +102,6 @@ test('Docs protected documents disable every Font control', async ({ page }) => 
   await dropFile(page, 'Protected font.docx', Buffer.from(bytes), mime)
   const frame = await editor(page, 'docs')
   const controls = frame.locator('[data-font-group]').locator('button, input')
-  expect(await controls.count()).toBeGreaterThan(10)
+  await expect.poll(() => controls.count()).toBeGreaterThan(10)
   for (const control of await controls.all()) await expect(control).toBeDisabled()
 })

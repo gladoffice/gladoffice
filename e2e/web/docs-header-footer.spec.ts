@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { parseDocx, readSectionSettings } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
 import { TINY_PNG_BASE64, buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
 async function openDocument(page: Page, withNote = false) {
@@ -204,11 +205,12 @@ test('edits and deletes footnotes through the Svelte note list', async ({ page }
 test('inserts a picture into the open header, edits its text, undoes and keeps it after a reopen', async ({
   page,
 }, testInfo) => {
+  test.slow()
   const { frame, header } = await openDocument(page)
   await header.dblclick()
   const stripEditor = header.locator('.page-hf-editor')
   await stripEditor.press('End')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Insert', exact: true }).click()
+  await openRibbonTab(frame, 'insert')
   await frame.locator('[data-command="insert.Picture"]').click()
   const chooser = page.waitForEvent('filechooser')
   await frame.locator('[data-command="insert.Picture.upload"]').click()

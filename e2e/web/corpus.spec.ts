@@ -221,6 +221,7 @@ test('docs: an untouched document closes without asking to save', async ({ page 
 })
 
 test('docs: unsaved edits survive a reload and still ask to save on close', async ({ page }) => {
+  test.slow()
   await openFile(
     page,
     resolve(repoRoot, 'apps/docs/tests/pagination-corpus/docx/kitchen-sink.docx'),
@@ -262,7 +263,7 @@ test('docs: unsaved edits survive a reload and still ask to save on close', asyn
   await page.keyboard.type(' recovered edit')
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
   // A record count can see the old snapshot. Wait for the edited bytes to commit.
-  await expect.poll(recoveryText, { timeout: 15_000 }).toContain('recovered edit')
+  await expect.poll(recoveryText, { timeout: 60_000 }).toContain('recovered edit')
   await page.reload()
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
   await page.locator('.tab.is-dirty').click()

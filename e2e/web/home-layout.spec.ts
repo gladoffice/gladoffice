@@ -14,6 +14,9 @@ test.skip(!featureSvgAndVideo, 'SVG or Video is off')
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
+  // the cards are there and in their fonts before a test lists or measures them
+  await expect(page.locator('.create-card').first()).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
 })
 
 const hiddenKey = 'gladoffice.home.layout'
@@ -164,6 +167,7 @@ test('Home hiding works by keyboard and touch', async ({ page, browser }) => {
 })
 
 test('Home keeps file picking and whole-page drops without the old drop box', async ({ page }) => {
+  test.slow()
   await expect(page.locator('.drop-hint')).toHaveCount(0)
   const chooser = page.waitForEvent('filechooser')
   await page.getByRole('button', { name: /^Open or drop a file/ }).click()
@@ -187,7 +191,6 @@ test('Home keeps file picking and whole-page drops without the old drop box', as
 test('Home card hover keeps a stable bottom edge and respects reduced motion', async ({ page }) => {
   const slot = page.locator('.create-slot').first()
   const card = slot.locator('.create-surface')
-  await page.evaluate(() => document.fonts.ready)
   const shadow = await slot
     .locator('.create-card')
     .evaluate((element) => getComputedStyle(element).boxShadow)
@@ -427,6 +430,7 @@ test('Home Open quickly closes its folder then slowly opens once on hover and fo
 })
 
 test('Home recent search filters as typed with a plain inset magnifier', async ({ page }) => {
+  test.slow()
   for (const name of ['budget.txt', 'meeting.txt']) {
     await dropFile(page, name, Buffer.from(name), 'text/plain')
     await editor(page, 'code')
@@ -476,24 +480,26 @@ test('Home cards reorder by keyboard and retain hidden positions after reload', 
   await page.locator('.create-card.music').hover()
   await page.getByRole('button', { name: 'Move Music & Scores left' }).click()
   await page.reload()
-  expect(await order()).toEqual(
-    without3d([
-      'docs',
-      'sheets',
-      'slides',
-      'design',
-      'web',
-      'movie',
-      'pdf',
-      'image',
-      'music',
-      'svg',
-      'audio',
-      'scene3d',
-      'viewers',
-      'convert',
-    ]),
-  )
+  await expect
+    .poll(order)
+    .toEqual(
+      without3d([
+        'docs',
+        'sheets',
+        'slides',
+        'design',
+        'web',
+        'movie',
+        'pdf',
+        'image',
+        'music',
+        'svg',
+        'audio',
+        'scene3d',
+        'viewers',
+        'convert',
+      ]),
+    )
   await page.getByRole('button', { name: 'Hidden (1)' }).hover()
   await page.getByRole('button', { name: 'Restore', exact: true }).click()
   await expect

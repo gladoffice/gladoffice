@@ -7,8 +7,6 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { pickColor } from './color-field'
 import { editor, fallbackFileApis } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'clipboard permissions are granted in Chromium only')
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])

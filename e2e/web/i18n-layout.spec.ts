@@ -16,6 +16,7 @@ async function switchToRussian(page: Page) {
 test('artboard shortcuts wrap translated labels and key caps without horizontal scrolling', async ({
   page,
 }) => {
+  test.slow()
   await startLanguage(page, 'ru')
   for (const viewport of [
     { width: 1280, height: 800 },

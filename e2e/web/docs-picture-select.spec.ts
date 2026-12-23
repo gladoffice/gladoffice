@@ -10,6 +10,8 @@ import { resolve } from 'node:path'
 import { dropFile, editor, fallbackFileApis, repoRoot, saveDownload } from './helpers'
 import { subEditorPicturesDocx } from '../../apps/docs/tests/helpers/sub-editor-pictures'
 
+test.slow()
+
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 async function open(
@@ -96,6 +98,10 @@ test('Docs run pictures show a selection frame and a behind-text picture selects
   await page.mouse.click(at.x, at.y)
   await expectSelected(square)
   await expect(square).toHaveCSS('outline-style', 'solid')
+  // the first selection brings the picture tab, whose ribbon can move the page
+  await expect(
+    root.getByTestId('docs-picture-format').locator('[data-command="picture.ribbonRotateRight"]'),
+  ).toBeEnabled()
 
   const behind = root.locator('img.doc-inline-img--behind')
   await behind.scrollIntoViewIfNeeded()
@@ -139,6 +145,12 @@ for (const fixture of ['06-images-inline.docx', '07-images-floating.docx'])
       })
       await page.keyboard.press('Escape')
       await expect(root.locator('.ctx-menu')).toHaveCount(0)
+      // the first selection brings the picture tab, whose ribbon can move the page
+      await expect(
+        root
+          .getByTestId('docs-picture-format')
+          .locator('[data-command="picture.ribbonRotateRight"]'),
+      ).toBeEnabled()
     }
   })
 
@@ -179,7 +191,7 @@ test('Docs a run picture resizes with its handles and takes the Image Format tab
   await page.mouse.move(corner.x - 60, corner.y + 40, { steps: 5 })
   await page.mouse.up()
   await expect
-    .poll(async () => (await square.boundingBox())!.width)
+    .poll(async () => (await square.boundingBox())?.width ?? NaN)
     .toBeGreaterThan(before.width + 20)
   await expectSelected(square)
   await tab.locator('[data-command="picture.ribbonRotateRight"]').click()
@@ -189,14 +201,13 @@ test('Docs a run picture resizes with its handles and takes the Image Format tab
   await expect(square).not.toHaveAttribute('style', /rotate/)
   await page.keyboard.press('ControlOrMeta+z')
   await expect
-    .poll(async () => Math.round((await square.boundingBox())!.width))
+    .poll(async () => Math.round((await square.boundingBox())?.width ?? NaN))
     .toBe(Math.round(before.width))
 })
 
 test('Docs a floating picture drags to a new place that saves and reopens there, and undo puts it back', async ({
   page,
 }, testInfo) => {
-  test.slow()
   const root = await open(page, '07-images-floating.docx')
   // the picture's place on the paper (none while a redraw replaces it, so a poll asks again),
   // both boxes read at once: the Image Format tab fills in after the click and moves the
@@ -244,10 +255,17 @@ test('Docs a floating picture drags to a new place that saves and reopens there,
   const reopened = await editor(page, 'docs')
   const again = reopened.locator('img[data-inline-image][src]').first()
   await again.scrollIntoViewIfNeeded()
-  const sheet = (await reopened.locator('.page-wrap').first().boundingBox())!
-  const box = (await again.boundingBox())!
-  expect(Math.abs(box.x - sheet.x - (moved.x + 1))).toBeLessThan(2)
-  expect(Math.abs(box.y - sheet.y - moved.y)).toBeLessThan(3)
+  // the pages settle after the open: the picture against its sheet, both read at once
+  const from = (side: 'x' | 'y', at: number) => () =>
+    again.evaluate(
+      (el, [axis, want]) => {
+        const sheet = el.ownerDocument.querySelector('.page-wrap')!.getBoundingClientRect()
+        return Math.abs(el.getBoundingClientRect()[axis] - sheet[axis] - want)
+      },
+      [side, at] as const,
+    )
+  await expect.poll(from('x', moved.x + 1)).toBeLessThan(2)
+  await expect.poll(from('y', moved.y)).toBeLessThan(3)
 })
 
 test('Docs Align Left and Center place a floating run picture in its paragraph, and it saves and reopens there', async ({
@@ -283,7 +301,7 @@ test('Docs Align Left and Center place a floating run picture in its paragraph, 
   const reopened = await editor(page, 'docs')
   const again = reopened.locator('img[data-inline-image][src]').first()
   await again.scrollIntoViewIfNeeded()
-  expect(Math.abs((await inset(again)).centre)).toBeLessThan(2)
+  await expect.poll(async () => Math.abs((await inset(again)).centre)).toBeLessThan(2)
 })
 
 test('a top-and-bottom picture at the start of a paragraph sits where Word puts it', async ({
@@ -293,19 +311,20 @@ test('a top-and-bottom picture at the start of a paragraph sits where Word puts 
   const chart = root.locator('img.doc-inline-img--wrap-topBottom')
   await chart.scrollIntoViewIfNeeded()
   // Word's PDF (Word LTSC): the chart's top is 20.8 pt below the top of the heading's glyphs
-  const gap = await chart.evaluate((el) => {
-    const heading = [...document.querySelectorAll('.tiptap p')].find((p) =>
-      p.textContent?.startsWith('Top and bottom wrap'),
-    )!
-    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT)
-    const range = document.createRange()
-    range.setStart(walker.nextNode()!, 0)
-    range.setEnd(range.startContainer, 1)
-    const ptPerPx = 595.3 / document.querySelector('.page-wrap')!.getBoundingClientRect().width
-    return (el.getBoundingClientRect().top - range.getBoundingClientRect().top) * ptPerPx
-  })
-  expect(gap).toBeGreaterThan(18.8)
-  expect(gap).toBeLessThan(22.8)
+  const offBy = () =>
+    chart.evaluate((el) => {
+      const heading = [...document.querySelectorAll('.tiptap p')].find((p) =>
+        p.textContent?.startsWith('Top and bottom wrap'),
+      )!
+      const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT)
+      const range = document.createRange()
+      range.setStart(walker.nextNode()!, 0)
+      range.setEnd(range.startContainer, 1)
+      const ptPerPx = 595.3 / document.querySelector('.page-wrap')!.getBoundingClientRect().width
+      const gap = (el.getBoundingClientRect().top - range.getBoundingClientRect().top) * ptPerPx
+      return Math.abs(gap - 20.8)
+    })
+  await expect.poll(offBy).toBeLessThan(2)
 })
 
 // Word's own ranks: the block picture at base + 1 under the run picture at base + 2
@@ -391,10 +410,11 @@ async function resizeIn(page: Page, root: FrameLocator, scope: Locator) {
   await page.mouse.down()
   await page.mouse.move(handle.x + 60, handle.y + 30, { steps: 5 })
   await page.mouse.up()
+  let width = NaN
   await expect
-    .poll(async () => (await picture.boundingBox())!.width)
+    .poll(async () => (width = (await picture.boundingBox())?.width ?? NaN))
     .toBeGreaterThan(before.width + 20)
-  return (await picture.boundingBox())!.width
+  return width
 }
 
 test('Docs a picture in a header and in a text box resizes with its handles, saves and reopens at its new size', async ({

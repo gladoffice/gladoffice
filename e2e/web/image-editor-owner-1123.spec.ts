@@ -6,8 +6,6 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { pickColor } from './color-field'
 import { editor, fallbackFileApis } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })

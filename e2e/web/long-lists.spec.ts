@@ -106,6 +106,14 @@ test('PDF page thumbnails keep live renders near the viewport on a 320-page docu
   await expect.poll(() => painted(first)).toBe(true)
   const height = await panel.evaluate((el) => el.scrollHeight)
   const result = await scrollAndTime(panel, Number(process.env.GLADOFFICE_LONG_LIST_SCREENS ?? 20))
+  // thumbnails out of range are released at once, and the ones now shown wait for their render
+  await expect
+    .poll(() =>
+      panel.evaluate((el) =>
+        [...el.querySelectorAll('canvas')].some((c) => c.width > 0 && c.width !== 300),
+      ),
+    )
+    .toBe(true)
   const thumbs = await panel.evaluate((el) => {
     const live = [...el.querySelectorAll('canvas')].filter((c) => c.width > 0 && c.width !== 300)
     return {
@@ -239,7 +247,6 @@ test('Docs Font dialog font list previews only the rows near the viewport', asyn
 })
 
 test('the template gallery keeps live renders near the viewport', async ({ page }) => {
-  test.setTimeout(120_000)
   await page.goto('/')
   await page
     .locator('.templates-section')

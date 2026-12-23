@@ -11,9 +11,7 @@ import { openPdf } from './pdf-helpers'
 
 async function newDocFile(page: Page, action: string) {
   await page.getByRole('link', { name: homeCardName(action) }).click()
-  const frame = page.frameLocator('iframe[data-editor-kind="docs"]').last()
-  await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible()
-  return frame
+  return editor(page, 'docs')
 }
 
 async function chooseLanguage(page: Page, name: string): Promise<void> {
@@ -188,6 +186,7 @@ test('Ctrl+K opens the command palette and runs a command', async ({ page }) => 
 })
 
 test("an editor's own Ctrl+K wins over the command palette", async ({ page }) => {
+  test.slow()
   test.slow()
   await fallbackFileApis(page)
   await page.goto('/')
