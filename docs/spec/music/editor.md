@@ -332,7 +332,9 @@ whole piece before the first sample played. Now:
   the context's sample clock (the `AudioContext` runs at the render's 44.1 kHz, so they
   join sample for sample). A finished render plays from one buffer. A new render takes
   over from the old audio at the same place once it covers the playhead; until then the
-  old audio plays on.
+  old audio plays on. The place is the same second after an edit, and the same bar and beat
+  when the dock switches between Before and After a run (ai.md, Hear an AI edit before it is
+  kept).
 - **Feedback.** While Play is on and there is no audio at the play position yet (the
   first render, an instrument change, a seek far ahead, a render that falls behind),
   the Play button shows a busy state: a spinner in place of its icon, in the same square

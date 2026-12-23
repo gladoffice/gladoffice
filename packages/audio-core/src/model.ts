@@ -368,6 +368,16 @@ export class AudioDoc {
     return [...this.#undo.slice(Math.max(0, this.#undo.length - count + 1)), this.state]
   }
 
+  /** the state a redo would bring back */
+  get next(): Snapshot | undefined {
+    return this.#redo.at(-1)
+  }
+
+  /** the latest `count` steps become one (docs/spec/ai.md, Hear an AI edit before it is kept) */
+  join(count: number): void {
+    this.#undo.splice(this.#undo.length - count + 1)
+  }
+
   undo(): boolean {
     const previous = this.#undo.pop()
     if (!previous) return false

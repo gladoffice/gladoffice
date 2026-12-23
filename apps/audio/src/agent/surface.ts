@@ -11,6 +11,7 @@ import {
   isSilent,
   resample,
   type Channels,
+  type Clip,
   type Track,
 } from '@gladoffice/audio-core'
 import { checkAudio, describeAudio } from '@gladoffice/audio-core/inspect'
@@ -31,7 +32,6 @@ import type {
   AgentToolCapability,
   DestructiveNotice,
   ToolExecution,
-  UndoStatus,
 } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
@@ -42,6 +42,7 @@ import {
 } from '@gladoffice/platform/agent-surface'
 import { readRunAttachment } from '@gladoffice/platform/agent-attachment'
 import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
+import { createRunEdits } from '@gladoffice/platform/run-edits'
 import type { AudioController } from '../controller.svelte'
 import { decodeAudio } from '../decode'
 import { text, uiLang } from '../i18n'
@@ -175,6 +176,50 @@ function deletedSeconds(
     : null
 }
 
+/** a track's clips as they sound: no silence, the two parts of a split taken as one */
+function heardClips(track: Track): Clip[] {
+  const out: Clip[] = []
+  for (const clip of [...track.clips].sort((a, b) => a.at - b.at)) {
+    if (isSilent(clip.source)) continue
+    const last = out.at(-1)
+    const joins =
+      last?.source === clip.source &&
+      last.at + last.length === clip.at &&
+      last.offset + last.length === clip.offset &&
+      (last.volume ?? 1) === (clip.volume ?? 1) &&
+      !last.fadeOut &&
+      !clip.fadeIn
+    if (joins)
+      out[out.length - 1] = {
+        ...last,
+        length: last.length + clip.length,
+        ...(clip.fadeOut ? { fadeOut: clip.fadeOut } : {}),
+      }
+    else out.push(clip)
+  }
+  return out
+}
+
+/** Whether the mix differs, told by what goes into it (docs/spec/ai.md, Hear an AI edit). */
+function soundsDifferent(a: readonly Track[], b: readonly Track[]): boolean {
+  const sources = new Map<Channels, number>()
+  const [before, after] = [a, b].map((tracks) => {
+    const solo = tracks.some((t) => t.solo)
+    return JSON.stringify(
+      tracks.flatMap((track) => {
+        const clips = track.mute || (solo && !track.solo) ? [] : heardClips(track)
+        if (!clips.length) return []
+        const parts = clips.map(({ source, offset, length, at, volume, fadeIn, fadeOut }) => {
+          if (!sources.has(source)) sources.set(source, sources.size)
+          return [sources.get(source), offset, length, at, volume ?? 1, fadeIn, fadeOut]
+        })
+        return [[track.volume, track.pan ?? 0, track.ducking, parts]]
+      }),
+    )
+  })
+  return before !== after
+}
+
 const SOUND_TYPES = ['wav', 'mp3', 'flac', 'ogg', 'opus', 'm4a', 'aac', 'mp4', 'webm']
 
 /** A file of the run's attachments, decoded at the document's rate and channel count. */
@@ -209,10 +254,19 @@ export function createAudioAgentSurface(
   controller: AudioController,
   readAttachment?: AgentHostPort['readAttachment'],
 ): HostedAgentSurface<AudioSelection> {
-  /** the document's state (tracks, labels and tags) after each step of each run */
-  const runs = new Map<string, AudioDoc['state'][]>()
-  const same = (a: AudioDoc['state'], b: AudioDoc['state'] | undefined) =>
-    a.tracks === b?.tracks && a.labels === b.labels && a.meta === b.meta
+  const { doc } = controller
+  /** a step is told by the state it left: tracks, labels and tags */
+  const edits = createRunEdits<AudioDoc['state']>({
+    latest: (count) => doc.recent(count),
+    next: () => doc.next,
+    same: (a, b) => a.tracks === b.tracks && a.labels === b.labels && a.meta === b.meta,
+    join: (count) => doc.join(count),
+    step: (to) => controller.switchSide(to),
+    heard() {
+      const [before, after] = doc.recent(2)
+      return soundsDifferent(before!.tracks, after!.tracks)
+    },
+  })
   const topics = opGroupTopics(audioOpCatalogBody(SFX_IDS, VOICE_IDS, SOUND_GUIDE))
   const t = (key: 'aiEdited' | 'aiEditRejected', params?: Record<string, number>) =>
     text(controller.strings, uiLang(controller.lang), key, params)
@@ -236,7 +290,7 @@ export function createAudioAgentSurface(
         isError: true,
         summary: t('aiEditRejected'),
       }
-    if (result.changed) runs.set(run.id, [...(runs.get(run.id) ?? []), controller.doc.state])
+    if (result.changed) edits.add(run.id)
     return {
       ...(result.changed ? { mutated: true } : {}),
       output: JSON.stringify({
@@ -285,15 +339,8 @@ export function createAudioAgentSurface(
       if (call.name === 'audio_apply') return apply(call.input.ops, run)
       throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
     },
-    undoRun(runId): UndoStatus {
-      const steps = runs.get(runId)
-      if (!steps) return 'gone'
-      const latest = controller.doc.recent(steps.length)
-      if (latest.length !== steps.length || latest.some((state, i) => !same(state, steps[i])))
-        return 'not-latest'
-      for (let i = 0; i < steps.length; i++) controller.undo()
-      runs.delete(runId)
-      return 'undone'
-    },
+    endRun: edits.end,
+    undoRun: edits.undoRun,
+    listen: edits.listen,
   })
 }
