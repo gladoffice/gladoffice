@@ -139,6 +139,23 @@ describe('a file changed on disk', () => {
     expect(disk).toBe('four')
   })
 
+  it('is what Recent files opens, unless reading it would ask', async () => {
+    const { id } = await open()
+    disk = 'friday'
+    const read = async (options?: { ask?: boolean; disk?: boolean }) =>
+      new TextDecoder().decode((await start().files.get(id, options))!.bytes)
+    expect(await read()).toBe('monday')
+    handle.queryPermission = async () => 'prompt'
+    expect(await read({ ask: true })).toBe('monday')
+    handle.queryPermission = async () => 'granted'
+    expect(await read({ ask: true })).toBe('friday')
+    // its copy follows it
+    expect(await read()).toBe('friday')
+    // moved or deleted: the copy is what there is
+    disk = undefined
+    expect(await read({ disk: true })).toBe('friday')
+  })
+
   it('a file deleted meanwhile is written again', async () => {
     const opened = await open()
     disk = undefined

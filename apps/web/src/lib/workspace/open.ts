@@ -7,6 +7,7 @@ import {
   type OfficeFile,
   isPlatformCancellation,
   platform,
+  sameFileContent,
 } from '@gladoffice/platform'
 import { Tab, activate, workspace } from './state.svelte'
 import {
@@ -17,7 +18,7 @@ import {
   supportedExtensions,
 } from '../../file-kind'
 import { contentDigest } from './editor'
-import { createTab, openFileWith, replaceTab } from './tabs'
+import { createTab, openFileWith, reopenTab, replaceTab } from './tabs'
 import { historyStep } from '../history-queue'
 import { settingsClosed, ui } from '../ui.svelte'
 import { fromTemplate, isTemplate } from '../../templates'
@@ -49,6 +50,22 @@ async function findOpenTab(file: OfficeFile): Promise<Tab | undefined> {
   const digest = await contentDigest(file.bytes)
   for (const tab of alike) if ((await tab.openedAs!.digest) === digest) return tab
   return undefined
+}
+
+/**
+ * The open tab's file as another program left it since the tab read or wrote it, when `file`,
+ * just read, says so (docs/spec/shell.md, A file changed on disk). Only a file with a handle: a
+ * stored copy may be older than the tab's own.
+ */
+async function changedUnder(tab: Tab, file: OfficeFile): Promise<OfficeFile | undefined> {
+  const own = tab.file
+  if (own?.id !== file.id || tab.saveRunning || !(await platform.files.recall?.(file.id))) return
+  const bytes = await (tab.base ?? own.bytes)
+  const same = (now: OfficeFile) => !!bytes && sameFileContent({ ...own, bytes }, now)
+  if (await same(file)) return
+  // read again: a save may have ended since
+  const now = (await platform.files.get(file.id, { disk: true })) ?? file
+  return (await same(now)) || tab.saveRunning ? undefined : now
 }
 
 /** what a composition's import left out, in a notice (docs/spec/video.md, 5, Import) */
@@ -113,6 +130,16 @@ export async function openFile(
   }
   const existing = await findOpenTab(file)
   if (existing && (!chosen || existing.kind === chosen)) {
+    const changed = await changedUnder(existing, file)
+    if (changed && !existing.dirty) {
+      const { kind, chosen: asChosen } = existing
+      const fresh = await reopenTab(existing, kind, changed, false, { front: show })
+      if (fresh) {
+        fresh.chosen = asChosen
+        return fresh
+      }
+    } else if (changed)
+      notify(() => t('changedOnDiskOpen', { name: existing.title }), false, [], { stay: true })
     if (show) activate(existing.id)
     return existing
   }

@@ -408,6 +408,9 @@ export const en = {
   errorChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
   changedOnDiskAsk: 'Replace it with your version, or save your version under another name?',
   changedOnDiskReplace: 'Replace',
+  // the file was opened again while its tab has unsaved changes
+  changedOnDiskOpen:
+    '“{name}” was changed on disk by another program. This tab keeps your unsaved changes, and Save asks before it replaces the file.',
   // a desktop save on Windows refused: a rename would drop the file's own permissions
   // (docs/spec/desktop-atomic-save.md)
   errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",

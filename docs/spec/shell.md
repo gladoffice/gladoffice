@@ -2989,6 +2989,12 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
       ahead, as the file opens (which a second pick needs anyway) and after each save, in a
       worker from 1 MB on, so no recovery copy waits for it; a copy written before it is
       counted goes without, and the stored copy then counts as the file.
+    - What a tab opens is the file as it is on disk now, where it can be read without a
+      prompt: from Recent files, and as a tab without unsaved work comes back after a restart;
+      the stored copy follows it. Where reading it would ask, the stored copy opens and the
+      check above protects the file. Opening a changed file that a tab already shows (a double
+      click, a pick, Recent files) opens it again in that tab's place when the tab has no
+      unsaved changes, and else keeps them and says so (`changedOnDiskOpen`).
     - Tests: `packages/platform/tests/disk-changes.test.ts` (`a file changed on disk`, `a package
 folder changed on disk`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
 file changed on disk answers Replace, Save As or nothing`
@@ -3405,7 +3411,8 @@ to restore or discard`.
   - Declining a newer recovery copy when opening a file removes that copy (unless
     another window replaced it meanwhile), so a reload opens the saved file. Test:
     `a declined recovery copy is not restored after a reload`.
-  - Opening a file that a tab already shows switches to that tab: the same platform
+  - Opening a file that a tab already shows switches to that tab (one changed on disk since:
+    Saving, A file changed on disk): the same platform
     file, or, when the browser gives no file handle, the same name, time, size and
     content. Name, time and size alone never make two files one. A save that asked where
     (Save As, or a Save the picker placed) and an outside tool's save drop that

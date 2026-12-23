@@ -364,7 +364,7 @@ export async function openFileWith(file: OfficeFile, kind: EditorKind): Promise<
   if (!choice?.editors.includes(kind)) return
   const open = workspace.tabs.find((tab) => tab.file?.id === file.id)
   if (open) {
-    if (open.kind === kind) activate(open.id)
+    if (open.kind === kind) await openFile(file, { kind })
     else await openWith(open, kind, true)
     return
   }

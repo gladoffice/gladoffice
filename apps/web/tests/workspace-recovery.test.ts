@@ -211,12 +211,12 @@ it.each([
   let resume!: () => void
   const waiting = new Promise<void>((resolve) => (resume = resolve))
   const getFile = platform.files.get.bind(platform.files)
-  const read = vi.spyOn(platform.files, 'get').mockImplementation(async (id) => {
+  const read = vi.spyOn(platform.files, 'get').mockImplementation(async (id, options) => {
     await waiting
-    return getFile(id)
+    return getFile(id, options)
   })
   const restoring = workspace.restoreSession('report-tab')
-  await vi.waitFor(() => expect(read).toHaveBeenCalledWith('report'))
+  await vi.waitFor(() => expect(read).toHaveBeenCalledWith('report', expect.anything()))
   // Home is already visible while the file is loading; choosing it still counts.
   expect(workspace.workspace.active).toBe('home')
   workspace.activate('home', updateRoute)
@@ -239,13 +239,13 @@ it("open_check finds a tab still restoring by its saved session's path", async (
   let resume!: () => void
   const waiting = new Promise<void>((resolve) => (resume = resolve))
   const getFile = platform.files.get.bind(platform.files)
-  const read = vi.spyOn(platform.files, 'get').mockImplementation(async (id) => {
+  const read = vi.spyOn(platform.files, 'get').mockImplementation(async (id, options) => {
     await waiting
-    return getFile(id)
+    return getFile(id, options)
   })
   const { openTabPaths } = await import('../src/lib/workspace/state.svelte')
   const restoring = workspace.restoreSession('report-tab')
-  await vi.waitFor(() => expect(read).toHaveBeenCalledWith('report'))
+  await vi.waitFor(() => expect(read).toHaveBeenCalledWith('report', expect.anything()))
   expect(workspace.workspace.tabs).toEqual([])
   const report = { tabId: 'report-tab', title: 'Report.docx', path: '/home/u/Report.docx' }
   expect(openTabPaths()).toEqual([{ ...report, dirty: true }])

@@ -723,8 +723,9 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       const saved = { ...stored, kind: currentKind(stored.kind) }
       if (!editorKinds.includes(saved.kind)) continue
       const ownId = saved.ownId ?? saved.fileId
-      const original = await platform.files.get(ownId)
       const recovery = await platform.autosave.get(saved.fileId)
+      // without unsaved work, as it is on disk now (shell.md, A file changed on disk)
+      const original = await platform.files.get(ownId, { disk: !recovery && !saved.dirty })
       const file = recovery ?? original
       if (!file) {
         // still on disk, where only the user's click may read it (shell.md, Notices)

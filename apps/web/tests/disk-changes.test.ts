@@ -183,6 +183,39 @@ it('an AI that saves over a file changed on disk gets the reason, and no questio
   expect(disk['report.txt']).toBe('tuesday')
 })
 
+it('a clean tab restored, opened from Recent files or picked again shows the file as it is now', async () => {
+  let tab = await pick()
+  disk['report.txt'] = 'tuesday'
+  tab = await restart(tab)
+  expect(textOf(tab.file)).toBe('tuesday')
+  disk['report.txt'] = 'wednesday'
+  const id = tab.file!.id
+  await shell.openRecent({ id, name: 'report.txt' })
+  expect(shell.workspace.tabs.map((open) => textOf(open.file))).toEqual(['wednesday'])
+  disk['report.txt'] = 'thursday'
+  tab = await pick()
+  expect(shell.workspace.tabs).toEqual([tab])
+  expect(textOf(tab.file)).toBe('thursday')
+  // unchanged: the same tab, with its undo history
+  expect(await pick()).toBe(tab)
+  await edit(tab, 'mine')
+  expect(await shell.saveTab(tab)).toBe(true)
+  expect(f.ask).not.toHaveBeenCalled()
+})
+
+it('a tab with unsaved changes keeps them when its changed file is picked again, and Save asks', async () => {
+  const tab = await pick()
+  await edit(tab, 'mine')
+  disk['report.txt'] = 'tuesday'
+  expect(await pick()).toBe(tab)
+  expect(textOf(tab.file)).toBe('monday')
+  expect(f.notify.mock.calls.map(([text]) => (text as () => string)())).toEqual([
+    'changedOnDiskOpen',
+  ])
+  expect(await shell.saveTab(tab)).toBe(false)
+  expect(f.ask).toHaveBeenCalledTimes(1)
+})
+
 it('unsaved work restored after a restart still asks, also when the stored copy is the changed file', async () => {
   let tab = await pick()
   await edit(tab, 'mine')
