@@ -3,6 +3,7 @@
      height in pixels, or a percent, with Keep proportions on; OK resizes every layer as one
      undo step. Loaded when the command is first chosen. -->
 <script lang="ts">
+  import '../late/words'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { MAX_SIDE } from '../doc'

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import '../late/words'
   import { platformShortcuts } from '@gladoffice/i18n'
   import { menuAt } from '@gladoffice/ui/menu-position'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'

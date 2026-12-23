@@ -2,6 +2,7 @@
 <!-- The retouch tools' options (docs/spec/image-editor.md, Retouch tools): Size; Opacity
      (clone stamp); Hardness, Aligned and Sample (clone stamp, healing brush); AI (spot healing). -->
 <script lang="ts">
+  import '../../late/words'
   import AiFillOption from '../ai-fill/AiFillOption.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
