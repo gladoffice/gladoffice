@@ -215,3 +215,25 @@ it('a save that ends while the dialog is open keeps the list and the chosen vers
   flushSync()
   expect(rows().map((row) => row.checked)).toEqual([false, true])
 })
+
+it('a save made while the dialog is open joins the list, and a Save As lists the new file', async () => {
+  const dialog = await open([])
+  const ids = () =>
+    [...dialog.querySelectorAll<HTMLInputElement>('input[type=radio]')].map((row) => row.value)
+  const listed = (expected: string[]) =>
+    vi.waitFor(() => {
+      flushSync()
+      expect(ids()).toEqual(expected)
+    })
+  // the first load is through, its second read included
+  await vi.waitFor(() => expect(f.list).toHaveBeenCalledTimes(2))
+  f.list.mockResolvedValue([version('first', 1)])
+  f.tabs[0]!.file = { id: 'report', name: 'Report.docx' }
+  await listed(['first'])
+  f.list.mockClear()
+  f.list.mockResolvedValue([version('copy', 2, 'Copy.docm')])
+  f.tabs[0]!.file = { id: 'copy', name: 'Copy.docm' }
+  await listed(['copy'])
+  expect(f.list).toHaveBeenCalledWith('copy')
+  expect(button(dialog, 'restore')!.disabled).toBe(false)
+})
