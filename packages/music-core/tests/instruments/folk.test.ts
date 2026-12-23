@@ -141,6 +141,12 @@ it('harp notes are even from string to string and louder with the velocity', () 
   expect(uneven).toEqual([])
 })
 
+it('a harp note above the range is no louder than the highest one', () => {
+  const level = (midi: number) => rmsAt(render(FOLK.harp, midi, 0.4, 0.7), 0, 0.2)
+  expect(level(104)).toBeLessThan(level(103) * 1.1)
+  expect(level(110)).toBeLessThan(level(103) * 1.3)
+})
+
 it('folk strings stay in tune between the range checkpoints', () => {
   for (const [name, voice] of Object.entries(FOLK)) {
     let worst = 0

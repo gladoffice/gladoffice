@@ -175,12 +175,14 @@ const HARP_CREST = [
  */
 function harp(v: VoiceInput) {
   const out = string(v, body('harp'))
+  // a pitch outside the range is levelled as the last one in it
+  const at = Math.max(24, Math.min(103, v.midi))
   const upper = Math.max(
     1,
-    HARP_CREST.findIndex(([midi]) => midi! >= v.midi),
+    HARP_CREST.findIndex(([midi]) => midi! >= at),
   )
   const [a, b] = [HARP_CREST[upper - 1]!, HARP_CREST[upper]!]
-  const crest = a[1]! + ((b[1]! - a[1]!) * (v.midi - a[0]!)) / (b[0]! - a[0]!)
+  const crest = a[1]! + ((b[1]! - a[1]!) * (at - a[0]!)) / (b[0]! - a[0]!)
   const n = Math.min(out.length, Math.round(0.2 * v.sr))
   const top = v.p.level!
   const knee = 0.7 * top
