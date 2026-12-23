@@ -377,9 +377,10 @@ below). A failed run opens or comments on the issue "Desktop suite failing" (lab
   (`electron:build`, `electron:addon`) runs the `electron` E2E project on Linux under Xvfb
   (`GLADOFFICE_E2E_DISPLAY` set to Xvfb's display; Openbox runs in it, since a bare X server
   maximises no window), and on Windows and macOS the smoke and
-  OS checks (`probe.spec.ts` today: start, isolation and the module worker, codecs, the drop
-  path, the window buttons, fonts and GPU; the OS-integration specs join it as they are
-  written); on Windows the file commands' folder hold is tested on a FAT32 and an exFAT volume (a
+  OS checks (`probe.spec.ts`: start, isolation and the module worker, codecs, the drop
+  path, the window buttons, fonts and GPU; `mp4.spec.ts`: a deck and a video exported to MP4;
+  the OS-integration specs join them as they are written; the step's log ends with the probe's
+  record, which names the encoders the system has); on Windows the file commands' folder hold is tested on a FAT32 and an exFAT volume (a
   virtual disk) and a network share made for it, and the NSIS installer is installed silently
   and uninstalled, with the registry read in between: another program's `.docx` default
   stays, GladOffice is under Open with and has its own formats, the Convert entry is there, a

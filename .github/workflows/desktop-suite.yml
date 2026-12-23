@@ -201,10 +201,16 @@ jobs:
             [[ $(xprop -root _NET_SUPPORTING_WM_CHECK) == *"window id"* ]]
             GLADOFFICE_E2E_DISPLAY="$DISPLAY" bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron'
       # start, the page's isolation and worker, codecs, the drop path, the window buttons and
-      # the system's fonts and GPU on this system (Tests, Test matrix by system)
+      # the system's fonts and GPU on this system, and a deck and a video exported to MP4
+      # (Tests, Test matrix by system); the log ends with what this system's Chromium encodes
       - name: Desktop smoke and OS checks
         if: runner.os != 'Linux'
-        run: bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron probe.spec.ts
+        shell: bash
+        env:
+          GLADOFFICE_PROBE_OUT: .cache/desktop-probe.json
+        run: |
+          trap 'cat "$GLADOFFICE_PROBE_OUT"' EXIT
+          bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron probe.spec.ts mp4.spec.ts
       # electron-builder's per-user installer, silent, then its uninstaller, which copies
       # itself away and returns before it has finished; between them the file associations in
       # the real registry and a file opened as a double-click opens it
