@@ -244,5 +244,16 @@ it('a Save captured before Start drawing never marks the new canvas saved', asyn
   expect((await saved(tab)).width).toBe(30)
 })
 
-// the refused run's id replaces the running one's, whose next call is answered as ended
-it.todo('a second run the surface refuses leaves the first one running')
+it('a second run the surface refuses leaves the first one running', async () => {
+  const tab = await openTab()
+  const agent = tab.handle.agent!
+  const [first, second] = ['first', 'second'].map((runId) => ({ runId, attachmentIds: [] }))
+  const call = { id: 'f', name: 'image_apply', input: { ops: [{ op: 'fill', color: '#000000' }] } }
+  expect(await agent.beginRun(first!)).toMatchObject({ ok: true })
+  expect(await agent.beginRun(second!)).toMatchObject({ ok: false, code: 'busy' })
+  expect(await agent.execute({ ...second!, call })).toMatchObject({ ok: false, code: 'stale' })
+  expect(await agent.execute({ ...first!, call })).toMatchObject({ ok: true })
+  expect(at(await saved(tab), 20, 15)).toEqual(black)
+  await agent.endRun(first!)
+  expect(await agent.execute({ ...first!, call })).toMatchObject({ ok: false, code: 'stale' })
+})

@@ -3850,7 +3850,8 @@ one chunk on use; the worker side stays out`.
       closes an open polygon before capturing its mask. Cancelling a new adjustment layer
       removes only that layer, also when a step came after its creation. Undo run
       refuses before settling anything when the run's steps are not the latest. A run
-      ended while the agent surface loads stays ended. A picture search touches no
+      ended while the agent surface loads stays ended. A second run the surface refuses leaves
+      the first one running. A picture search touches no
       document and takes no turn. Opening a layered file starts loading its type layers'
       fonts and waits for them at most 1.5 s, so a transform redraws them in their own
       face; a slow or failing font site never holds the open.
