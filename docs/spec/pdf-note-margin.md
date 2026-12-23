@@ -119,8 +119,11 @@ component identity stays stable across `PdfDocument` replacement, page rotation,
 facing view and locale changes. Only a new source generation resets draft state.
 The wrapper captures the native source at render time and supplies mutation-time
 permission/document guards to both preparation and annotation mutations.
-Reading a page's comments releases a PDFium page it had to load, so a long document
-does not keep every page loaded. Computing thread anchors also releases pages
+A page is loaded for its comments only when its annotation list names one that is not a
+link, a form field or a popup window: loading parses the whole page, and doing it for every
+page held the window for 13 s after each change to a 5,000-page document. Reading a page's
+comments releases a PDFium page it had to load, so a long document does not keep every page
+loaded. Computing thread anchors also releases pages
 loaded only for coordinate conversion, including documents with comments on every
 page, and retains pages already in use by the viewport. The margin geometry it
 passes to `PageStage` keeps its identity until threads, facing view or measured
@@ -130,5 +133,6 @@ heights change; selection, zoom and locale changes do not relay out the rows.
 - `PDF mounted page comments save through the current annotation pipeline and reject revoked permission`
 - `PDF mounted margins reserve outward spread slots without dirtying document bytes`
 - `PDF comment margins read every page without keeping its pages loaded`
+- `a page with only links and fields is not loaded for its comments`
 - `PDF comment anchors on every page release offscreen pages and preserve visible comments`
 - `PDF comment margins keep their layout when an unrelated selection changes`
