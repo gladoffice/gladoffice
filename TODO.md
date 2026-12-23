@@ -1447,6 +1447,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] Sheets ribbon lists, two ways left to lose an open one (read in the code 2026-12-23, not tested): the arrow keys in a list while the sheet still starts (the focus guard protects the button's press only), and a window resize while a folded group is open (it draws the groups anew) — spec: docs/spec/shell.md, File menu; docs/spec/fonts.md
 - [ ] Docs: a paragraph that holds only equations takes the document's line height and spacing, not its own style's or its direct `w:spacing` (a double-spaced or 24 pt style gives lines that are too low); the equation block carries no paragraph style. Compare with Word (found 2026-12-23) — spec: docs/spec/equations.md
 - [ ] E-book: an EPUB chapter with a remote `<script src>` shows a blank page on the web, as Trusted Types throws while it loads; drop the scripts before the page is made, and have the web audit check that the chapter shows (found 2026-12-23) — spec: docs/spec/viewers.md, E-book
 - [ ] Script previews and WebRTC: a file's own script, run only after a click (SVG "Run script preview", Lottie "Preview original animation"), can reach other hosts through WebRTC, which no CSP stops (seen in a standalone Electron test, 2026-12-23). On the desktop `setWebRTCIPHandlingPolicy('disable_non_proxied_udp')` stops part of it, not TURN over TCP; decide for web and desktop — spec: docs/spec/desktop-electron.md
