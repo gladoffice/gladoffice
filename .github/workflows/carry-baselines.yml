@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# Temporary, on this check branch only: the visual baselines of the last green visual diff
+# (branch suite-2, commit 9a2ac39968) under this branch's name, unchanged.
+name: Carry visual baselines
+on:
+  push:
+    branches: [rel-dev5]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  carry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 51378535232 --repo "$GITHUB_REPOSITORY" --name visual-baselines --dir visual-baselines
+          find visual-baselines -type f | wc -l
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: visual-baselines
+          path: visual-baselines
+          retention-days: 14
+          if-no-files-found: error
