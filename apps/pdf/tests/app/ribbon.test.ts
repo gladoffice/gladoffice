@@ -9,6 +9,7 @@ import { protectActions } from '@/app/protect/protectActions';
 import { command, pickColor } from './helpers/commands';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import { RotateCw } from 'lucide';
+import { uiStore } from '@/app/stores/uiStore';
 import RibbonMenuButton from '@/app/components/ribbon/RibbonMenuButton.svelte';
 import ColorButton from '@/app/components/ribbon/ColorButton.svelte';
 import ribbonSource from '@/app/components/ribbon/Ribbon.svelte?raw';
@@ -77,7 +78,7 @@ describe('Ribbon', () => {
       .openBytes({ name: 'source.pdf', bytes: await makeFixture('two-pages') });
     const buttons = () => {
       flushSync();
-      return ['delete', 'extract', 'crop', 'background'].map(
+      return ['delete', 'extract', 'replace', 'crop', 'background'].map(
         (name) => command(`ribbon.layout.${name}`).disabled,
       );
     };
@@ -89,11 +90,14 @@ describe('Ribbon', () => {
     renderSvelte(Ribbon, {});
     expect(homeDelete()).toBe(false);
     viewStore.setState({ tab: 'pages' });
-    expect(buttons()).toEqual([false, false, false, false]);
+    expect(buttons()).toEqual([false, false, false, false, false]);
+    uiStore.setState({ busy: 'Working' });
+    expect(buttons()).toEqual([false, false, false, false, false]);
+    uiStore.setState({ busy: null });
     await protectActions.protect({ userPassword: '', ownerPassword: 'owner', permissions: 0 });
     const { bytes } = documentStore.getState().file!;
     await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
-    expect(buttons()).toEqual([true, true, true, true]);
+    expect(buttons()).toEqual([true, true, true, true, true]);
     viewStore.setState({ tab: 'home' });
     expect(homeDelete()).toBe(true);
     documentStore.getState().close();

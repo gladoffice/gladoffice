@@ -47,8 +47,9 @@
   const busy = $derived(ui.current.busy !== null);
   const permissions = $derived(doc && !doc.isDisposed ? readPermissions(doc) : null);
   const owner = $derived(!!doc && !doc.isDisposed && isOwnerUnlocked(doc));
-  const canModify = $derived(!!permissions && (owner || permissions.modify) && !busy);
-  const canCopy = $derived(!!permissions && (owner || permissions.copy) && !busy);
+  // running work does not turn off a dialog's button: closing the dialog returns the focus to it
+  const canModify = $derived(!!permissions && (owner || permissions.modify));
+  const canCopy = $derived(!!permissions && (owner || permissions.copy));
   const d = $derived(!hasDoc);
 </script>
 
@@ -84,7 +85,7 @@
     label={t('ribbon.layout.replace')}
     command="ribbon.layout.replace"
     hint={t('ribbon.hints.replace')}
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('replacePages')}
   />
 </RibbonGroup>
@@ -120,7 +121,7 @@
     label={t('ribbon.layout.reverse')}
     command="ribbon.layout.reverse"
     hint={t('ribbon.hints.reverse')}
-    disabled={!canModify || pageCount < 2}
+    disabled={!canModify || busy || pageCount < 2}
     onclick={() => void pageActions.reverse()}
     testId="layout-reverse"
   />
