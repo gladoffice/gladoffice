@@ -1188,8 +1188,9 @@ class KF8 {
             for (const el of doc.querySelectorAll(`img[src="${url}"]`))
                 el.replaceWith(node)
         }
-        const url = URL.createObjectURL(
-            new Blob([this.serializer.serializeToString(doc)], { type: this.#type }))
+        const detail = { data: this.serializer.serializeToString(doc), type: this.#type }
+        this.transformTarget.dispatchEvent(new CustomEvent('data', { detail }))
+        const url = URL.createObjectURL(new Blob([await detail.data], { type: this.#type }))
         this.#cache.set(section, url)
         return url
     }

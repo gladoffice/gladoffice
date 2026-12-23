@@ -360,6 +360,12 @@ that site`; (`policy.test.ts`) `without a Preview no frame reaches another site`
 previewed iframe embed loads from its own site: its frame and what that frame asks for`,
   `a previewed snippet's page loads what it needs, but the app page frames no site`, `a
 Preview starts only right after a press, and its end or a new page load refuses again`.
+  - The filter sees requests only. A page's `<link rel="dns-prefetch">` has Chromium look the
+    host up, which tells its name server that the file was opened (Electron 45; it connects
+    for no `preconnect`), so whatever shows a file's own markup takes such links out
+    (editors/code-text.md, Preview; viewers.md, E-book). Acceptance
+    (`e2e/desktop/remote-references.spec.ts`): `a file’s references to other sites make no
+connection and no name lookup`.
   - The page reports every Preview before its frame exists: `embed_previewed { frame }`
     (`frame`: the iframe embed's address; `null` for a snippet, which runs in the content
     origin's `embed` page), which answers the Preview's number; `embed_preview_ended { id }`

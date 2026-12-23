@@ -24,6 +24,7 @@ import { appendFile, writeFile } from 'node:fs/promises'
 import { allowClipboard, fallbackFileApis, menuEntries, openFile, pickMenu } from './helpers'
 import {
   EMBED_CASE,
+  hostileAzw3,
   hostileDocx,
   hostileEml,
   hostileEpub,
@@ -342,6 +343,8 @@ type Case = {
   exportWith?: (c: Ctx) => Promise<string>
   /** steps after the export (another editor, a presentation) */
   after?: Record<string, (c: Ctx) => Promise<string | void>>
+  /** what the file's page still asks for and only the page's policy stops */
+  refused?: string[]
 }
 
 const settle = (page: Page, ms = 3000) => page.waitForTimeout(ms)
@@ -387,12 +390,18 @@ async function auditFile(page: Page, testInfo: TestInfo, c: Case) {
 }
 
 /** every step ran or does not apply here; nothing reached another site */
-async function expectClean(testInfo: TestInfo, steps: Record<string, string>) {
+async function expectClean(
+  testInfo: TestInfo,
+  steps: Record<string, string>,
+  refused: string[] = [],
+) {
   const seen = await report(testInfo, steps)
   for (const [name, outcome] of Object.entries(steps))
     expect.soft(outcome, `step ${name}`).not.toMatch(/^failed/)
   expect(
-    seen.map((s) => `${s.outcome} ${s.type} ${s.url} (from ${s.from})`),
+    seen
+      .filter((s) => s.outcome !== 'refused' || !refused.includes(s.url))
+      .map((s) => `${s.outcome} ${s.type} ${s.url} (from ${s.from})`),
     'requests to other sites',
   ).toEqual([])
 }
@@ -533,6 +542,7 @@ const cases: Case[] = [
       },
     },
   },
+  { title: 'AZW3', file: hostileAzw3, refused: ['http://ext-azw3.invalid/chapter-img.png'] },
   { title: 'Email (.eml)', file: hostileEml },
   { title: 'Notebook (.ipynb)', file: hostileIpynb },
   { title: 'Calendar (.ics)', file: hostileIcs },
@@ -569,7 +579,7 @@ const cases: Case[] = [
 for (const c of cases)
   test(`${c.title}: a hostile file asks no other site for anything`, async ({ page }, testInfo) => {
     const steps = await auditFile(page, testInfo, c)
-    await expectClean(testInfo, steps)
+    await expectClean(testInfo, steps, c.refused)
   })
 
 test('.glad with remote video and sound: the file is refused and asks no other site for anything', async ({
