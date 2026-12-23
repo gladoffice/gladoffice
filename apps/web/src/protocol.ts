@@ -44,6 +44,8 @@ export type ShellToEditor =
       type: 'initialize'
       kind: EditorKind
       file?: OfficeFile
+      /** `file` is not what the tab's own file holds (`EditorContext.unsaved`) */
+      unsaved?: boolean
       /** the theme in effect: a frame cannot be trusted to see the system setting */
       theme: 'light' | 'dark'
       lang: Lang

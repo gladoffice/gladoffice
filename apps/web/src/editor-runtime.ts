@@ -414,6 +414,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       agentHost: agentHost.host,
       agentWriter: agentWriter.port,
       file: message.file,
+      unsaved: message.unsaved,
       platform,
       lang: currentLang,
       front: front.signal,

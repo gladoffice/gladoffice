@@ -428,6 +428,10 @@ export function connect(tab: Tab): void {
   })
 }
 
+/** `EditorContext.unsaved`: the file the editor opens is not what the tab's own file holds */
+const opensUnsaved = (tab: Tab): boolean =>
+  !!tab.opens && (!tab.file || tab.saveAsFirst || tab.dirty)
+
 function initialize(tab: Tab, port: MessagePort): void {
   stopLoading(tab)
   if (tab.failure === true) tab.failure = undefined
@@ -438,6 +442,7 @@ function initialize(tab: Tab, port: MessagePort): void {
       agentSessionId: tab.agentSessionId,
       kind: tab.kind,
       file: tab.opens,
+      unsaved: opensUnsaved(tab),
       theme: theme.effective,
       lang: currentLang(),
       ...(tab.template && !tab.opens ? { template: tab.template } : {}),
@@ -594,7 +599,7 @@ export async function mountInPage(
       agentHost: agentMount.host,
       file: tab.opens,
       ...(tab.template && !tab.opens ? { template: tab.template } : {}),
-      ...(tab.opens && (!tab.file || tab.saveAsFirst || tab.dirty) ? { unsaved: true } : {}),
+      unsaved: opensUnsaved(tab),
       ...(tab.named ? { named: true } : {}),
       ...(tab.chosen ? { chosen: true } : {}),
       ...(tab.link ? { linked: true } : {}),
