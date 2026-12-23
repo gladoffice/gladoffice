@@ -78,6 +78,19 @@ export interface Layer {
   locked?: boolean
 }
 
+/**
+ * a layer to read while the picture is edited on: its own pixels and mask. The rest is shared,
+ * as an edit replaces a layer's source, style or adjustment and never writes into it
+ */
+export function cloneLayer(layer: Layer): Layer {
+  const { mask } = layer
+  return {
+    ...layer,
+    pixels: clone(layer.pixels),
+    ...(mask ? { mask: { ...mask, pixels: clone(mask.pixels) } } : {}),
+  }
+}
+
 /** the layer style's effects (docs/spec/image-editor.md, Layer styles): opacity in %, sizes in px, colours #rrggbb */
 export interface LayerStyle {
   dropShadow?: { color: string; opacity: number; angle: number; distance: number; size: number }

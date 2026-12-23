@@ -3876,11 +3876,15 @@ one chunk on use; the worker side stays out`.
       read the settled picture. Save waits for earlier edits even on an apparently unchanged
       document. Encoding holds the editor after format options are confirmed. The saved
       history place is the one read for encoding, so an edit during the subsequent write
-      stays unsaved. A recovery copy is declined while busy and never ends a held press. Its
-      encoding takes its queue turn but no hold, so no control turns inert under the person's
-      click and what they do meanwhile runs after it (`a recovery copy leaves the controls live
-while it encodes, and an edit waits for it`); only a canvas press is ignored, as during
-      any running command.
+      stays unsaved. A recovery copy is declined while busy and never ends a held press. It
+      copies the layers (pixels and masks) in its queue turn, in one go, and encodes that copy
+      after the turn, with no hold. So no control turns inert under the person's click, a
+      canvas press meanwhile is taken as always, and no part of a later edit or of a stroke
+      under way gets into the copy (`a recovery copy leaves the controls live while it encodes,
+and an edit made meanwhile is not in it`, `a stroke pressed during a recovery copy, while its
+bytes are made, is kept and is in the next copy only`). The cost is the layers' memory a
+      second time while the copy encodes, and a pause while they are copied: about 145 ms for
+      one layer of 50 MP and 670 ms for five (Node on a loaded machine, 2026-12-23).
 
       The newer edits follow the same order: a picture the shell's image library inserts
       (its decode before the turn, its layer in one), Pixel art's pencil, pixel eraser and

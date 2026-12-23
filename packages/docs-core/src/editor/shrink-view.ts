@@ -11,6 +11,7 @@
 import { Plugin, type EditorState, type PluginKey, type PluginView } from '@tiptap/pm/state'
 import { type Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { onFontsLoaded } from '@gladoffice/platform/font-loads'
 import { SettledParagraphCache, noteFloatTransaction } from './settled-measure'
 import { PHASED_CONTENT_SETTLED_EVENT, isPhasedContentPending } from '../phased-content'
 
@@ -78,6 +79,7 @@ export abstract class ShrinkView<T> implements PluginView {
   private retries = 0
   private resizeObserver?: ResizeObserver
   private lastDomWidth = -1
+  private stopFonts?: () => void
   private onFontsLoaded = () => {
     this.options.fontsLoaded?.()
     this.invalidate()
@@ -113,7 +115,7 @@ export abstract class ShrinkView<T> implements PluginView {
   protected start() {
     const { view } = this
     this.measure()
-    document.fonts?.addEventListener('loadingdone', this.onFontsLoaded)
+    this.stopFonts = onFontsLoaded(this.onFontsLoaded)
     document.addEventListener(DOC_CSS_COMMITTED_EVENT, this.onDocCss)
     document.addEventListener(PHASED_CONTENT_SETTLED_EVENT, this.onPhasedSettled)
     if (typeof ResizeObserver !== 'undefined') {
@@ -154,7 +156,7 @@ export abstract class ShrinkView<T> implements PluginView {
   }
 
   destroy() {
-    document.fonts?.removeEventListener('loadingdone', this.onFontsLoaded)
+    this.stopFonts?.()
     document.removeEventListener(DOC_CSS_COMMITTED_EVENT, this.onDocCss)
     document.removeEventListener(PHASED_CONTENT_SETTLED_EVENT, this.onPhasedSettled)
     this.resizeObserver?.disconnect()

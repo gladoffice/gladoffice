@@ -6,6 +6,7 @@ import { Decoration, DecorationSet, type EditorView } from '@tiptap/pm/view'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { isInTable } from '@tiptap/pm/tables'
 import type { TabStop } from '@gladoffice/docx-engine'
+import { onFontsLoaded } from '@gladoffice/platform/font-loads'
 import { rangeSlot } from '../../dom-range'
 import { PHASED_CONTENT_SETTLED_EVENT, isPhasedContentPending } from '../../phased-content'
 
@@ -253,6 +254,7 @@ class TabLayoutView {
   private retries = 0
   private resizeObserver?: ResizeObserver
   private lastDomWidth = -1
+  private stopFonts: () => void
   // font swaps change text metrics, which shifts every tab's start x
   private onFontsLoaded = () => {
     this.invalidate()
@@ -268,7 +270,7 @@ class TabLayoutView {
     private storage: TabStopStorage,
   ) {
     this.measure()
-    document.fonts?.addEventListener('loadingdone', this.onFontsLoaded)
+    this.stopFonts = onFontsLoaded(this.onFontsLoaded)
     document.addEventListener(PHASED_CONTENT_SETTLED_EVENT, this.onPhasedSettled)
     if (typeof ResizeObserver !== 'undefined') {
       // width-only trigger: height changes on every keystroke
@@ -303,7 +305,7 @@ class TabLayoutView {
   }
 
   destroy() {
-    document.fonts?.removeEventListener('loadingdone', this.onFontsLoaded)
+    this.stopFonts()
     document.removeEventListener(PHASED_CONTENT_SETTLED_EVENT, this.onPhasedSettled)
     this.resizeObserver?.disconnect()
     if (this.retryRaf) cancelAnimationFrame(this.retryRaf)

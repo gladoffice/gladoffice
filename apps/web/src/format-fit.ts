@@ -5,6 +5,8 @@
  * takes the first line's width, so the dots follow the last visible extension.
  */
 
+import { onFontsLoaded } from '@gladoffice/platform/font-loads'
+
 /** Where the first line of a left-to-right wrapped list ends, from its start edge. */
 export function firstLineWidth(start: number, items: { top: number; right: number }[]): number {
   if (!items.length) return 0
@@ -16,7 +18,7 @@ export function firstLineWidth(start: number, items: { top: number; right: numbe
 
 let observer: ResizeObserver | undefined
 const lists = new Set<HTMLElement>()
-let fontsWatched = false
+let fontsWatch: (() => void) | undefined
 
 /**
  * One shared observer for every bubble, which measures in the next frame: WebKit can deliver
@@ -54,10 +56,7 @@ export function fitFormats(list: HTMLElement) {
   lists.add(list)
   // a swapped-in web font resizes the extensions but not the list, which the observer
   // never sees (docs/spec/shell.md, Format bubbles)
-  if (!fontsWatched && document.fonts) {
-    fontsWatched = true
-    document.fonts.addEventListener('loadingdone', () => fitAll([...lists]))
-  }
+  fontsWatch ??= onFontsLoaded(() => fitAll([...lists]))
   return {
     destroy: () => {
       observer?.unobserve(list)

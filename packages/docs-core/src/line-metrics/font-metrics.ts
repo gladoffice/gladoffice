@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { DocGrid } from '@gladoffice/docx-engine'
+import { onFontsLoaded } from '@gladoffice/platform/font-loads'
 import {
   krBatangAltNamed,
   krNameLineFactor,
@@ -116,9 +117,7 @@ export class CanvasMetrics implements FontMetricsProvider {
     // document text renders unkerned by default (Word semantics, styles.css)
     if ('fontKerning' in ctx) ctx.fontKerning = 'none'
     // advances measured before a @font-face resolved are the fallback face's
-    if (typeof document !== 'undefined' && document.fonts?.addEventListener) {
-      document.fonts.addEventListener('loadingdone', () => this.cache.clear())
-    }
+    onFontsLoaded(() => this.cache.clear())
   }
 
   metrics(style: RunStyle): FontMetrics {

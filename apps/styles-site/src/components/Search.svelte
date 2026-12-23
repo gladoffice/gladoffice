@@ -3,6 +3,7 @@
   // The style search (docs/spec/styles-site.md, Search): an index of names and other names,
   // and its synonyms, fetched once on first focus; the results are links to the style pages. In the top bar;
   // on a phone it is a magnifier until focused (CSS, site.css), and Esc leaves it.
+  import { untrack } from 'svelte'
   import { fold, matches, queryExpansion, type Entry } from '../lib/search-core'
   import type { Expansion } from '@gladoffice/artboard/search/expand'
   import { isComposing } from '@gladoffice/ui/composing'
@@ -60,9 +61,10 @@
     open = true
   }
 
-  // the field is there before this script: what was typed until now has had no event
+  // the field is there before this script: what was typed until now has had no event. Once only:
+  // the synonyms' arrival must not open a list that Esc closed
   function started(input: HTMLInputElement) {
-    if (document.activeElement === input) start()
+    if (document.activeElement === input) untrack(start)
   }
 
   function key(event: KeyboardEvent) {
