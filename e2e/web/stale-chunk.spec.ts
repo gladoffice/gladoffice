@@ -14,7 +14,16 @@ import { createServer, type Server } from 'node:http'
 import { extname, join, resolve, sep } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { headersForPath, parseStaticHeaders } from '../../apps/web/config/static-headers'
-import { dropFile, editor, fallbackFileApis, lanePort, repoRoot } from './helpers'
+import {
+  dropFile,
+  editor,
+  fallbackFileApis,
+  lanePort,
+  recoveryBytes,
+  repoRoot,
+  savedSession,
+  saveDownload,
+} from './helpers'
 
 const port = Number(process.env.GLADOFFICE_TEST_STALE_PORT ?? lanePort(20))
 const origin = `http://127.0.0.1:${port}`
@@ -34,6 +43,9 @@ const types: Record<string, string> = {
   '.woff2': 'font/woff2',
 }
 const textual = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanifest'])
+
+/** a file of the build the host does not answer, as when a visit ends before it was fetched */
+let unreachable: RegExp | undefined
 
 /** what the host serves: the build as built, or after a release */
 type Release =
@@ -110,6 +122,7 @@ test.beforeAll(async () => {
   const rules = parseStaticHeaders(readFileSync(join(root, '_headers'), 'utf8'))
   server = createServer((request, response) => {
     const { pathname } = new URL(request.url ?? '/', origin)
+    if (unreachable?.test(pathname)) return void response.writeHead(503).end()
     const { body, type } = serve(pathname)
     for (const [name, value] of Object.entries(headersForPath(rules, pathname)))
       response.setHeader(name, value)
@@ -127,6 +140,7 @@ test.afterAll(async () => {
 
 test.beforeEach(async ({ page }) => {
   release = { kind: 'built' }
+  unreachable = undefined
   await fallbackFileApis(page)
 })
 
@@ -253,4 +267,63 @@ test('a lazy chunk that throws while it runs neither reloads nor offers a reload
   expect(
     await page.evaluate(() => sessionStorage.getItem('gladoffice-stale-build-reload')),
   ).toBeNull()
+})
+
+/** a new picture with a second layer: an edit whose code does not load the encoder */
+async function newPicture(page: Page) {
+  await page.locator('.create-card.image').click()
+  const root = await editor(page, 'image')
+  await root.locator('[data-pe-new-layer]').click()
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(2)
+}
+
+/**
+ * A visitor who used the Image editor before comes back after a release. The last visit
+ * ended before the picture encoder was fetched, so the host no longer has it and no cache
+ * does; the old worker still answers with the old shell. An unsaved note from that visit keeps
+ * the shell from reloading by itself at the first missing chunk.
+ */
+async function pictureAfterRelease(page: Page) {
+  page.on('dialog', (dialog) => void dialog.accept())
+  unreachable = /\/assets\/codec-[^/]+\.js$/
+  await controlledShell(page)
+  await dropFile(page, 'draft.md', Buffer.from('# Draft\n'), 'text/markdown')
+  const code = await editor(page, 'code')
+  await code.locator('.cm-line').last().click()
+  await page.keyboard.type(' unsaved')
+  await expect.poll(async () => (await savedSession(page)).tabs.length).toBe(1)
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await newPicture(page)
+  release = { kind: 'renamed' }
+  unreachable = undefined
+  await page.goto('about:blank')
+  await page.goto('/')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await newPicture(page)
+}
+
+test('a picture made in a window of the previous release comes back after Reload', async ({
+  page,
+}) => {
+  test.slow()
+  await pictureAfterRelease(page)
+  const loads = reloads(page)
+  await expect(notice(page)).toBeVisible()
+  await page.locator('#notices').getByRole('button', { name: 'Reload', exact: true }).click()
+  await page.locator('#confirm-dialog button[value="confirm"]').click()
+  await expect.poll(() => loads.count).toBe(0)
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(2)
+  expect(await recoveryBytes(page, 'Untitled.png')).not.toBeNull()
+})
+
+test('a picture made in a window of the previous release can be saved', async ({
+  page,
+}, testInfo) => {
+  test.slow()
+  await pictureAfterRelease(page)
+  // a save that fails starts no download
+  page.setDefaultTimeout(20_000)
+  const { bytes } = await saveDownload(page, testInfo, 'drawing.png', 'png')
+  expect(bytes.subarray(1, 4).toString('latin1')).toBe('PNG')
 })
