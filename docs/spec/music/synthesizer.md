@@ -336,7 +336,10 @@ notes analysed (every third semitone, pp/mf/ff), 48 KB. Scores against the corpu
 Pitches between the analysed ones are interpolated; analysing every sixth semitone instead
 (25 KB) and scoring the left-out ones measures that: 3.7 dB / 17 on held-out notes (1.8 /
 7.3 on analysed ones; piano spectra vary from key to key), so every third semitone is
-kept. A modal/commuted variant (each partial a two-stage exponential decay, initial levels
+kept. The ff F sharp 6 has no beating: the analysis took the bend of its decay for a 22 dB beat of
+0.8 Hz, which made F6 to G6 up to 12 dB too soft at full velocity (2026-12-23; `a loud F sharp 6
+on the piano is not lost between its neighbours`). What is left of the unevenness there, F6 about 6 dB
+under its neighbours, is in the recordings. A modal/commuted variant (each partial a two-stage exponential decay, initial levels
 from a fitted hammer spectrum times one shared soundboard response) measured 3.98 dB /
 18.1 and was not kept. Render cost (best of five, a loaded machine): about 20 ms per
 note-second in the middle, 30 in the low bass, 6 in the treble.

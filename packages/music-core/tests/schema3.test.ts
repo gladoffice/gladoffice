@@ -526,6 +526,13 @@ describe('music schema 3 synth', () => {
     )
   const db = (x: Float64Array, from: number, to: number) => 20 * Math.log10(rms(x, sr, from, to))
 
+  it('a loud F sharp 6 on the piano is not lost between its neighbours', () => {
+    const level = (midi: number) =>
+      db(renderVoice('piano', defaults('piano'), [midi], 0.4, 1, sr, mulberry32(1)), 0, 0.4)
+    // 12 dB under them before
+    expect(level(90) - (level(87) + level(93)) / 2).toBeGreaterThan(-5)
+  })
+
   it('music synth holds a long wind or brass note on every pitch', () => {
     const sunk: string[] = []
     for (const preset of [
