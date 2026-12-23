@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** @vitest-environment jsdom */
 import { act, createElement, useState } from 'react'
 import { createRoot } from 'react-dom/client'
