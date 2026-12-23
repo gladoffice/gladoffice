@@ -54,9 +54,11 @@ keeps its behaviour and its spec.
   quick bar (desktop.md, Quick bar) is the only other window, with a preload and a channel of
   its own (The quick bar window, below). No
   `window.open`: `setWindowOpenHandler` denies every request and hands an `http:` or `https:`
-  URL to `shell.openExternal` (the external-link rule in AGENTS.md), one per click or key
-  press within a second of it: Electron has no popup blocker, and a script in a previewed
-  embed could otherwise open tabs without end.
+  URL to `shell.openExternal` (the external-link rule in AGENTS.md), one per click, tap,
+  Enter or Space within a second of it (no other key: typing in a document opens nothing):
+  Electron has no popup blocker, and a script in a previewed embed could otherwise open tabs
+  without end. Electron does not say which frame asks, so an embed can still use a click made
+  elsewhere in the app.
 
 ## Rust layout
 
@@ -554,10 +556,9 @@ before, and when the app runs for the bar alone, closing the bar quits it.
   extensions or to none; the picked files replace the list), `write { index, name }` with the
   result's bytes (beside given file `index`, or in Downloads for `null`; `name` a conversion's
   kind of name: at most 255 characters with an extension, no separator, no `:` (a Windows
-  stream), not hidden, no Windows device name, no trailing dot or space, and no extension that
-  runs or is followed on a click (`exe`, `bat`, `lnk`, `msc`, `chm`, `desktop`, `sh`, `run`,
-  macOS's `terminal`, `webloc` and `workflow`, …; an extension with a hyphen, as Windows'
-  `library-ms`, is refused too); written with `wx` under the
+  stream), not hidden, no Windows device name, no trailing dot or space, and an extension
+  some target of the conversion table has, so never a program or a link that a click runs or
+  follows; written with `wx` under the
   first free name, answered with the result's number), `open_source { index }`,
   `open_result { id }`, `reveal_result { id }`, `open_recent { id }` (sent to the main page as
   `quickbar-open-recent`, which opens it as Home does; a page still loading asks for it once with

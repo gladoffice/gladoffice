@@ -4,7 +4,8 @@
 // holds, its shortcut setting, where a result is written and what its page may call.
 import { readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { open, readFile, rm } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { extname, join, resolve } from 'node:path'
+import { conversions } from '@gladoffice/platform/conversions'
 import {
   type Check,
   type Command,
@@ -194,33 +195,19 @@ async function writeFree(folder: string, name: string, bytes: Uint8Array): Promi
   throw new Error(`No free name for ${name}`)
 }
 
-/**
- * what no conversion writes and a click on would run or follow (Windows, macOS, Linux); a
- * name with a hyphen in its extension (`library-ms`, `settingcontent-ms`) has none here and
- * is refused already
- */
-const RUNS = new Set(
-  [
-    'app application appx bat chm cmd com command cpl desktop dll exe fileloc gadget hta inetloc',
-    'ins isp jar jnlp js jse lnk msc msi msix msp pif ps1 psm1 reg run scf scr sh sys terminal',
-    'url vbe vbs webloc workflow ws wsf wsh',
-  ]
-    .join(' ')
-    .split(' '),
-)
+const WRITTEN = new Set(conversions.flatMap((kind) => kind.targets.map((target) => target.ext)))
 // Windows: the device names in any case, with or without an extension
 const DEVICE = /^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i
 
 /**
  * A result's name as the runner gives it (`<name>.<ext>`): no folder, no hidden file, no
- * Windows stream (`:`) or device name, no trailing dot or space, and no extension that runs.
+ * Windows stream (`:`) or device name, no trailing dot or space, and an extension a conversion
+ * writes, so never a program or a link a click would run or follow.
  */
 const resultName: Check = (value, name) => {
   if (typeof value !== 'string' || value.length > 255) return refuse(name)
-  const ext = /\.([a-z0-9]{1,16})$/i.exec(value)?.[1]?.toLowerCase()
   const plain =
-    !!ext &&
-    !RUNS.has(ext) &&
+    WRITTEN.has(extname(value).slice(1)) &&
     !value.startsWith('.') &&
     !/[ .]$/.test(value) &&
     !DEVICE.test(value) &&
