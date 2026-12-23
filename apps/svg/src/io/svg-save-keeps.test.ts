@@ -4,9 +4,13 @@
 import { describe, expect, it } from 'vitest'
 import type { Project } from '../model/types'
 import { SetArtboardCommand } from '../store/project-commands'
+import { exportAnimatedSvg } from './animated-svg-export'
 import { frameSvg } from './png-export'
 import { exportStaticSvg } from './svg-export'
 import { drawingFromMarkup, readSvgFile, serializeSvgFile } from './svg-file'
+import { optimizedSvg } from './svg-optimize'
+import { DEFAULT_OPTIMIZE_OPTIONS } from './svg-optimize-options'
+import { withWebAddresses } from './svg-serialization'
 
 const open = (root: string, content = '<rect width="10" height="10"/>') =>
   readSvgFile(`<svg xmlns="http://www.w3.org/2000/svg" ${root}>${content}</svg>`, 'a.svg')
@@ -76,5 +80,58 @@ describe("a Save keeps the root's own size", () => {
     expect(saved(drawingFromMarkup(typed, 'a').project)).toBe(
       'width="20cm" height="50" viewBox="0 0 100 50"',
     )
+  })
+})
+
+describe("a Save keeps a web picture's address", () => {
+  const web = 'https://x.example/a.png?b=1&amp;c=2'
+  const loads = (svg: string) => / (?:xlink:)?href="[^"]*x\.example/.test(svg)
+  const image = (address: string) =>
+    `<image xmlns:xlink="http://www.w3.org/1999/xlink" ${address} width="5" height="5"/>`
+
+  it.each([
+    [`href="${web}"`, web],
+    ['xlink:href="//x.example/a.png"', '//x.example/a.png'],
+    ['href="file:///home/me/x.example/a.png"', 'file:///home/me/x.example/a.png'],
+  ])('%s', (attribute, address) => {
+    const { project, warnings } = open('viewBox="0 0 9 9"', image(attribute))
+    // nothing was removed, so nothing says so
+    expect(warnings).toEqual([])
+    const file = serializeSvgFile(project)
+    expect(file).toContain(` href="${address}"`)
+    const again = readSvgFile(file, 'a.svg')
+    expect(again.markupDiffers).toBe(false)
+    expect(again.warnings).toEqual([])
+    expect(serializeSvgFile(again.project)).toBe(file)
+    expect(serializeSvgFile(again.importMarkup().project)).toContain(` href="${address}"`)
+  })
+
+  it('what the editor draws, previews and renders never has it as an address', async () => {
+    const { project } = open('viewBox="0 0 9 9"', image(`href="${web}"`))
+    const drawn = Object.values(project.nodes)[0]!
+    expect(drawn).toMatchObject({ type: 'image', href: '' })
+    for (const svg of [
+      exportStaticSvg(project),
+      exportAnimatedSvg(project),
+      frameSvg(project, 0, null),
+      await optimizedSvg(project, DEFAULT_OPTIMIZE_OPTIONS),
+    ])
+      expect(loads(svg)).toBe(false)
+    // the file an export writes has it
+    const optimized = await optimizedSvg(project, DEFAULT_OPTIMIZE_OPTIONS)
+    expect(loads(withWebAddresses(optimized))).toBe(true)
+  })
+
+  it('a picture put in its place takes over, and an address that runs is still removed', () => {
+    const { project } = open('viewBox="0 0 9 9"', image(`href="${web}"`))
+    const [id, node] = Object.entries(project.nodes)[0]!
+    const png = 'data:image/png;base64,iVBORw0KGgo='
+    const replaced = { ...project, nodes: { [id]: { ...node, href: png } as typeof node } }
+    const artwork = exportStaticSvg(replaced)
+    expect(artwork).toContain(png)
+    expect(artwork).not.toContain('x.example')
+    const unsafe = open('viewBox="0 0 9 9"', image('href="javascript:alert(1)//x.example"'))
+    expect(unsafe.warnings).toEqual([{ key: 'io.svg.scriptStripped' }])
+    expect(serializeSvgFile(unsafe.project)).not.toContain('x.example')
   })
 })

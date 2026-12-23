@@ -7,6 +7,7 @@ import { drawnMarkers, markerColor, markerMarkup } from '../model/markers'
 import { isIdentityTransform } from '../model/geometry'
 import {
   SWATCH_ATTR,
+  WEB_ADDRESS,
   isGradient,
   type GradientPaint,
   type Paint,
@@ -502,6 +503,8 @@ function mergeAttributes(
   const merged: Attributes = { ...mapped }
   for (const [name, value] of Object.entries(node.attrs ?? {})) {
     if (name === 'id' || name === 'class' || merged[name] !== undefined) continue
+    // a picture put in the web picture's place
+    if (name === WEB_ADDRESS && merged.href) continue
     merged[name] = value
   }
   const id = context.elementIds.get(node.id)
@@ -509,6 +512,13 @@ function mergeAttributes(
   if (options.hidden) merged.display = 'none'
   return serializeAttributes(merged)
 }
+
+/**
+ * SVG text to write to a file, with each web picture's address as its `href`. Everything else
+ * (previews, frames) keeps the address under its inert name: what is drawn requests nothing.
+ */
+export const withWebAddresses = (svg: string): string =>
+  svg.replaceAll(` ${WEB_ADDRESS}="`, ' href="')
 
 function element(tag: string, attributes: string, inner: string): string {
   return inner === '' ? `<${tag}${attributes}/>` : `<${tag}${attributes}>${inner}</${tag}>`
@@ -732,7 +742,7 @@ export function serializeNodeElement(
           context,
           {
             ...common,
-            href: node.href,
+            href: node.href || (node.attrs?.[WEB_ADDRESS] ? undefined : ''),
             x: coordinate(offsetX),
             y: coordinate(offsetY),
             width: formatSvgNumber(node.width),

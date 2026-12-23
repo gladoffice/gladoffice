@@ -19,6 +19,7 @@ import {
 } from '../model/geometry'
 import {
   SWATCH_ATTR,
+  WEB_ADDRESS,
   type Paint,
   type Project,
   type SceneNode,
@@ -49,6 +50,7 @@ import {
   createPreservationContext,
   foreignNodeFromElement,
   isSafeImageHref,
+  isWebAddress,
   sanitizeCss,
   isDefinitionElement,
   isNonRenderingChild,
@@ -717,9 +719,11 @@ function importElement(
     // a picture from another site is not loaded (docs/spec/svg-editor.md, Import safety)
     const source = element.getAttribute('href') ?? element.getAttribute('xlink:href') ?? ''
     const href = isSafeImageHref(source) ? source : ''
-    if (href !== source) context.preservation.scriptStripped = true
+    const web = href !== source && isWebAddress(source)
+    if (href !== source && !web) context.preservation.scriptStripped = true
     node = createImage({
       ...common,
+      ...(web ? { attrs: { ...attrs, [WEB_ADDRESS]: source } } : {}),
       width,
       height,
       href,

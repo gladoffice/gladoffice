@@ -13,7 +13,7 @@
 
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { createForeign } from '../model/factories'
-import type { ForeignNode, SvgRect } from '../model/types'
+import { WEB_ADDRESS, type ForeignNode, type SvgRect } from '../model/types'
 
 export const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 const XMLNS_NAMESPACE = 'http://www.w3.org/2000/xmlns/'
@@ -179,6 +179,10 @@ export function isSafeImageHref(value: string): boolean {
   const url = compact(value)
   return url === '' || url.startsWith('#') || SAFE_IMAGE_URL.test(url) || RELATIVE_PATH.test(url)
 }
+
+/** The address of a picture on another site or on this computer, kept as `WEB_ADDRESS`. */
+export const isWebAddress = (value: string): boolean =>
+  /^(https?:|file:|[a-z]:|[/\\])/.test(compact(value)) && !isUnsafeAttribute(WEB_ADDRESS, value)
 
 /** The address an attribute `name` of element `tag` may hold. */
 function isSafeUrl(value: string, tag: string | undefined): boolean {

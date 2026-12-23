@@ -327,8 +327,13 @@ frame onto the page`). Dropping them is no stripping: no notice;
     fragment (`#id`), on `<image>`/`<feImage>`/`<img>` also an embedded picture
     (`data:image/…`, `blob:`) or a path next to the file, on `<a>` also an `http(s):` or
     `mailto:` link (it loads nothing until clicked); a `url(…)` in any value only a
-    fragment or an embedded picture. A modelled `<image>` from another site loses its
-    address;
+    fragment or an embedded picture. A modelled `<image>` from another
+    site (or with a `file:` or root path) shows nothing and keeps its address as inert data
+    (`data-gladoffice-href` in the layer's `attrs`), which the canvas, previews and rendered
+    frames never have as an `href`; a saved file, an exported SVG and Code mode's text do
+    (2026-12-24, `io/svg-save-keeps.test.ts`: `a Save keeps a web picture's address`). An
+    `<image>` in a `<pattern>`, a `<symbol>` or other kept markup still loses it, with the
+    notice below;
   - SMIL stays (`<animate>`, `<animateTransform>`, `<animateMotion>`, `<mpath>`,
     `<set>`), except an animation of `href`, `xlink:href`, `src`, `style` or an event
     attribute, or one whose `values`/`to`/`from`/`by` hold `javascript:` or a remote
