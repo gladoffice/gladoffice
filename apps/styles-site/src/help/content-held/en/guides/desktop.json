@@ -80,6 +80,13 @@
           ]
         },
         {
+          "text": "In **Version history…**, **Keep history in a folder…** records a document's saves as git commits; they are not signed, also with git's `commit.gpgsign` on, since GladOffice runs no outside program.",
+          "src": [
+            "docs/spec/git-folder.md › Saving in a git folder (Versions are not signed)",
+            "apps/web/src/i18n/en.ts gitFolderEnable"
+          ]
+        },
+        {
           "text": "Starting GladOffice while it already runs hands the files to the open window.",
           "src": ["docs/spec/desktop.md › Native integration (One instance)"]
         },
