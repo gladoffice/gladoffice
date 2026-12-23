@@ -5,6 +5,7 @@
 import type { LayerData } from '../codec'
 import { flatten, isAdvanced, type Layer, type Pixels } from '../pixels'
 import { drawnPixels } from './canvas-codec'
+import type { Loss } from './losses'
 import type { SaveOptions, TiffCompression } from './save-options'
 import type { PaperId } from '../brush/ids'
 
@@ -47,6 +48,8 @@ export type LayeredReply = {
   plays?: number
   pixels?: Pixels
   paper?: PaperId
+  /** what a PSD holds that a save drops */
+  loses?: Loss[]
 } & From
 
 export type FormatReply =

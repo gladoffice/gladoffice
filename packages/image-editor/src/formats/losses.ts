@@ -1,0 +1,185 @@
+// SPDX-License-Identifier: Apache-2.0
+// What an opened picture file holds that a save in its own format drops (docs/spec/
+// image-editor.md, What a file holds beside the picture), told by its bytes. A PSD's layers
+// are checked where they are read (psd.ts).
+import { jpegSegments } from '@gladoffice/ooxml-repair/jpeg'
+import { webpChunks } from '@gladoffice/ooxml-repair/webp'
+import { boxes } from './heif-boxes'
+import { Tiff, tiffAt, type Entry } from './ifd'
+
+/** `colors`: outside sRGB, converted as the picture opens; the others are content left out */
+export type Loss =
+  | 'pages'
+  | 'frames'
+  | 'layers'
+  | 'bits'
+  | 'cmyk'
+  | 'metadata'
+  | 'smartObjects'
+  | 'effects'
+  | 'blends'
+  | 'masks'
+  | 'adjustments'
+  | 'guides'
+  | 'colors'
+
+const text = (b: Uint8Array, from: number, to: number) =>
+  String.fromCharCode(...b.subarray(from, to))
+const viewOf = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength)
+
+/** whether an ICC profile describes RGB samples */
+export const isRgbProfile = (icc: Uint8Array) => text(icc, 16, 20) === 'RGB '
+
+/** the red, green and blue of sRGB as every profile stores them (XYZ, D50) */
+const SRGB = {
+  rXYZ: [0.436, 0.222, 0.014],
+  gXYZ: [0.385, 0.717, 0.097],
+  bXYZ: [0.143, 0.061, 0.714],
+}
+
+/** what converting an ICC profile's colours to sRGB loses */
+export function profileLoss(icc: Uint8Array): Loss[] {
+  const space = text(icc, 16, 20)
+  if (space === 'GRAY') return []
+  if (space === 'CMYK') return ['cmyk']
+  const view = viewOf(icc)
+  const seen: Record<string, number[]> = {}
+  for (let i = 0, n = Math.min(100, view.getUint32(128)); i < n; i++) {
+    const at = 132 + i * 12
+    const tag = text(icc, at, at + 4)
+    if (!(tag in SRGB)) continue
+    const value = view.getUint32(at + 4) + 8
+    seen[tag] = [0, 4, 8].map((o) => view.getInt32(value + o) / 65536)
+  }
+  const same = Object.entries(SRGB).every(([tag, xyz]) =>
+    xyz.every((v, i) => Math.abs((seen[tag]?.[i] ?? 9) - v) < 0.02),
+  )
+  return same ? [] : ['colors']
+}
+
+/** a JPEG's ICC profile, joined from its APP2 segments */
+function jpegProfile(b: Uint8Array): Uint8Array | null {
+  const parts = (jpegSegments(b)?.list ?? [])
+    .filter((s) => s.marker === 0xe2 && text(b, s.start + 4, s.start + 16) === 'ICC_PROFILE\0')
+    .sort((x, y) => b[x.start + 16]! - b[y.start + 16]!)
+    .flatMap((s) => [...b.subarray(s.start + 18, s.end)])
+  return parts.length ? Uint8Array.from(parts) : null
+}
+
+function jpeg(b: Uint8Array): Loss[] {
+  const profile = jpegProfile(b)
+  // the frame header (SOF0 to SOF15, without DHT, JPG and DAC): four components are CMYK
+  const frame = jpegSegments(b)?.list.find(
+    (s) => s.marker >= 0xc0 && s.marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(s.marker),
+  )
+  if (frame && b[frame.start + 9] === 4) return ['cmyk']
+  return profile ? profileLoss(profile) : []
+}
+
+function webp(b: Uint8Array): Loss[] {
+  const icc = webpChunks(b)?.list.find((c) => c.type === 'ICCP')
+  return icc ? profileLoss(b.subarray(icc.start + 8, icc.end)) : []
+}
+
+/** `raw`: the samples are used as stored and keep the profile (the command line) */
+async function png(b: Uint8Array, raw: boolean): Promise<Loss[]> {
+  const out: Loss[] = b[24] === 16 ? ['bits'] : []
+  if (raw) return out
+  // the profile comes before the picture data: the reader loads for a PNG with one only
+  if (!text(b, 8, Math.min(b.length, 4096)).includes('iCCP')) return out
+  const { pngProfile } = await import('./png-info')
+  const profile = pngProfile(b)
+  return profile ? [...out, ...profileLoss(profile)] : out
+}
+
+/** the pages of a TIFF: its directories, without the reduced copies and masks of another page */
+function pages(tiff: Tiff, first: number): Map<number, Entry>[] {
+  const out: Map<number, Entry>[] = []
+  const seen = new Set<number>()
+  for (let at = first; at && !seen.has(at) && seen.size < 64;) {
+    seen.add(at)
+    const ifd = tiff.ifd(at)
+    if (!ifd) break
+    // NewSubfileType: 1 a reduced copy, 4 a transparency mask
+    if (!((tiff.nums(ifd.entries.get(254))[0] ?? 0) & 5)) out.push(ifd.entries)
+    at = ifd.next
+  }
+  return out
+}
+
+/** the TIFF page the editor opens (the largest: decodeTiff) and how many there are */
+export function tiffPage(b: Uint8Array) {
+  const head = tiffAt(b, 0)
+  if (!head || head.tiff.u16(2) !== 42) return null
+  const { tiff } = head
+  const area = (e: Map<number, Entry>) =>
+    (tiff.nums(e.get(256))[0] ?? 0) * (tiff.nums(e.get(257))[0] ?? 0)
+  const all = pages(tiff, head.first)
+  const page = all.reduce<Map<number, Entry> | undefined>(
+    (best, next) => (!best || area(next) > area(best) ? next : best),
+    undefined,
+  )
+  return page ? { tiff, page, count: all.length } : null
+}
+
+function tiff(b: Uint8Array): Loss[] {
+  const read = tiffPage(b)
+  if (!read) return []
+  const { page, count } = read
+  const out: Loss[] = count > 1 ? ['pages'] : []
+  // Photoshop's ImageSourceData: the layers of a flattened page
+  if (page.has(37724)) out.push('layers')
+  if (read.tiff.nums(page.get(258)).some((bits) => bits > 8)) out.push('bits')
+  if (read.tiff.nums(page.get(262))[0] === 5) out.push('cmyk')
+  if (page.has(34665) || page.has(34853)) out.push('metadata')
+  return out
+}
+
+function avif(b: Uint8Array): Loss[] {
+  const view = viewOf(b)
+  const file = boxes(view, 0, b.length)
+  const out: Loss[] = []
+  if (text(b, 8, 12) === 'avis' || file.some((x) => x.type === 'moov')) out.push('frames')
+  const meta = file.find((x) => x.type === 'meta')
+  if (!meta) return out
+  const parts = boxes(view, meta.start + 4, meta.end)
+  const inside = (list: typeof parts, type: string, skip = 0) => {
+    const box = list.find((x) => x.type === type)
+    return box ? boxes(view, box.start + skip, box.end) : []
+  }
+  for (const p of inside(inside(parts, 'iprp'), 'ipco')) {
+    // AV1CodecConfigurationRecord: high_bitdepth
+    if (p.type === 'av1C' && b[p.start + 2]! & 0x40) out.push('bits')
+    if (p.type !== 'colr') continue
+    const kind = text(b, p.start, p.start + 4)
+    if (kind === 'prof' || kind === 'rICC') out.push(...profileLoss(b.subarray(p.start + 4, p.end)))
+    // nclx primaries wider than sRGB's: BT.2020, XYZ, DCI-P3 and Display P3
+    else if (kind === 'nclx' && [9, 10, 11, 12].includes(view.getUint16(p.start + 4)))
+      out.push('colors')
+  }
+  // the items' types: Exif, and XMP as a MIME item
+  const items = parts.find((x) => x.type === 'iinf')
+  if (items && /Exif|mime/.test(text(b, items.start, Math.min(items.end, items.start + 4096))))
+    out.push('metadata')
+  return out
+}
+
+/** what saving over `b` drops; `raw` for a reader that hands on a PNG's samples as stored */
+export async function lossesOf(b: Uint8Array, raw = false): Promise<Loss[]> {
+  try {
+    const found =
+      b[0] === 0xff && b[1] === 0xd8
+        ? jpeg(b)
+        : text(b, 1, 4) === 'PNG'
+          ? await png(b, raw)
+          : text(b, 8, 12) === 'WEBP'
+            ? webp(b)
+            : /^ftypavi[fs]$/.test(text(b, 4, 12))
+              ? avif(b)
+              : tiff(b)
+    return [...new Set(found)]
+  } catch {
+    // a damaged part this cannot read: the picture still opens
+    return []
+  }
+}

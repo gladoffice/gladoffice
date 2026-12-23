@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: Apache-2.0
+// What a picture file holds beside its picture, on the command line (docs/spec/
+// image-editor.md, What a file holds beside the picture): never dropped in place without a
+// word, and carried where the format has room.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { PNG } from 'pngjs'
+import { zlibSync } from 'fflate'
+import { expect, it } from 'vitest'
+import { concat, pngChunk } from '@gladoffice/platform/png'
+import { pngProfile } from '@gladoffice/image-editor/formats/png-info'
+import { encodeTiff } from '@gladoffice/image-editor/formats/tiff'
+import { run, tempDir } from './helpers'
+
+const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+const cli = (argv: string[], cwd: string) => run([...argv, '--json'], { cwd, env })
+const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0))
+
+/** a TIFF of two pages: ours of one, its directory once more at the end as the next page's */
+function twoPages(): Uint8Array {
+  const data = new Uint8ClampedArray(64).fill(200)
+  const one = encodeTiff({ width: 4, height: 4, data })
+  const le = one[0] === 0x49
+  const read = new DataView(one.buffer, one.byteOffset)
+  const first = read.getUint32(4, le)
+  const next = first + 2 + read.getUint16(first, le) * 12
+  const out = concat([one, one.subarray(first, next + 4)])
+  new DataView(out.buffer).setUint32(next, one.length, le)
+  return out
+}
+
+/** a 4 × 4 PNG with `chunks` after its header */
+function png(...chunks: Uint8Array[]): Uint8Array {
+  const p = new PNG({ width: 4, height: 4 })
+  p.data.fill(120)
+  const bytes = new Uint8Array(PNG.sync.write(p))
+  return concat([bytes.subarray(0, 33), ...chunks, bytes.subarray(33)])
+}
+
+/** an RGB profile whose primaries are not told: not sRGB */
+const profile = (() => {
+  const icc = new Uint8Array(140)
+  icc.set(ascii('RGB '), 16)
+  return icc
+})()
+
+function flip(dir: string): string {
+  const ops = join(dir, 'ops.json')
+  writeFileSync(ops, JSON.stringify([{ op: 'flip', direction: 'horizontal' }]))
+  return ops
+}
+
+it('image apply never writes a multi-page TIFF or a 16-bit PNG over itself', async () => {
+  const dir = tempDir()
+  const ops = flip(dir)
+  const deep = new Uint8Array(
+    PNG.sync.write(new PNG({ width: 4, height: 4 }), { bitDepth: 16 } as never),
+  )
+  for (const [name, bytes, what] of [
+    ['scan.tif', twoPages(), 'other pages'],
+    ['deep.png', deep, 'more than 8 bits per channel'],
+  ] as const) {
+    const path = join(dir, name)
+    writeFileSync(path, bytes)
+    const refused = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(refused.code, refused.stdout + refused.stderr).toBe(1)
+    const error = JSON.parse(refused.stdout || refused.stderr)
+    expect(error.code).toBe('invalid_argument')
+    expect(error.message).toContain(what)
+    expect(error.suggestion).toMatch(/--out/)
+    expect(readFileSync(path).equals(Buffer.from(bytes))).toBe(true)
+    // to another file it is written, with the warning
+    const out = await cli(['image', 'apply', path, '--ops', ops, '--out', `new-${name}`], dir)
+    expect(out.code, out.stdout + out.stderr).toBe(0)
+    expect(JSON.parse(out.stdout).warnings).toEqual([
+      expect.objectContaining({ code: 'content_not_kept', message: expect.stringContaining(what) }),
+    ])
+    // the user's own choice to replace it
+    const forced = await cli(['image', 'apply', path, '--ops', ops, '--out', path, '--force'], dir)
+    expect(forced.code, forced.stdout + forced.stderr).toBe(0)
+    expect(readFileSync(path).equals(Buffer.from(bytes))).toBe(false)
+  }
+})
+
+it("image apply keeps a PNG's colour profile, gamma and EXIF", async () => {
+  const dir = tempDir()
+  const exif = concat([
+    ascii('II*\0\x08\0\0\0\x01\0\x0f\x01\x02\0\x04\0\0\0Cam\0'),
+    new Uint8Array(4),
+  ])
+  const source = png(
+    pngChunk('iCCP', concat([ascii('P\0\0'), zlibSync(profile)])),
+    pngChunk('gAMA', [0, 0, 0xb1, 0x8f]),
+    pngChunk('eXIf', exif),
+  )
+  const path = join(dir, 'shot.png')
+  writeFileSync(path, source)
+  const r = await cli(['image', 'apply', path, '--ops', flip(dir)], dir)
+  expect(r.code, r.stdout + r.stderr).toBe(0)
+  expect(JSON.parse(r.stdout).warnings ?? []).toEqual([])
+  const saved = readFileSync(path)
+  expect(pngProfile(saved)).toEqual(profile)
+  expect(saved.includes('gAMA')).toBe(true)
+  expect(saved.includes(Buffer.from(exif))).toBe(true)
+  expect(PNG.sync.read(saved).width).toBe(4)
+})

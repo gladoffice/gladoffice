@@ -16,7 +16,8 @@ import {
 import type { LayerData } from '../codec'
 import { maskValue } from '../layers/mask-value'
 import { blank, type BlendMode, type Pixels } from '../pixels'
-import { styleFromPsd, styleToPsd } from './psd-effects'
+import type { Loss } from './losses'
+import { effectsLost, styleFromPsd, styleToPsd } from './psd-effects'
 import {
   paperFromXmp,
   textFromPsd,
@@ -118,6 +119,8 @@ export function decodePsd(file: Uint8Array): {
   height: number
   layers: LayerData[]
   paper?: PaperId
+  /** what the file holds that encodePsd cannot write back */
+  loses: Loss[]
 } {
   const psd = readPsd(file, { useImageData: true, skipThumbnail: true, skipLinkedFilesData: true })
   const { width, height } = psd
@@ -125,9 +128,18 @@ export function decodePsd(file: Uint8Array): {
   const selected = new Set(psd.imageResources?.layerSelectionIds?.slice(0, 1) ?? [])
   const textRecords = textsFromXmp(psd.imageResources?.xmpMetadata)
   const layers: LayerData[] = []
+  const loses = new Set<Loss>()
+  if ((psd.bitsPerChannel ?? 8) > 8) loses.add('bits')
+  // CMYK, the one colour mode ag-psd reads whose colours RGB cannot hold
+  if (psd.colorMode === 4) loses.add('cmyk')
+  if (psd.imageResources?.gridAndGuidesInformation?.guides?.length) loses.add('guides')
   let ids = 0
   const walk = (list: PsdLayer[], parent: number | undefined) => {
     for (const layer of list) {
+      if (layer.placedLayer) loses.add('smartObjects')
+      if (effectsLost(layer.effects, !layer.children && !layer.adjustment)) loses.add('effects')
+      if (layer.blendMode && !FROM_PSD.has(layer.blendMode)) loses.add('blends')
+      if (layer.clipping) loses.add('masks')
       const data: LayerData = {
         name: layer.name ?? '',
         visible: !layer.hidden,
@@ -165,8 +177,13 @@ export function decodePsd(file: Uint8Array): {
         if (text) data.text = text
         // a vector shape layer (Layer model › Shape layers); without pixels it is drawn
         shapeFromPsd(layer, data, width, height)
+        if (layer.vectorMask && !data.shape) loses.add('masks')
         if (!data.pixels.width) continue
-      } else continue
+      } else {
+        // a fill layer (a colour, gradient or pattern over the whole picture) has no pixels
+        if (layer.vectorFill) loses.add('adjustments')
+        continue
+      }
       layers.push(data)
     }
   }
@@ -180,7 +197,7 @@ export function decodePsd(file: Uint8Array): {
     })
   if (!layers.some((l) => !l.kind)) throw new Error('the PSD has no pictures')
   const paper = paperFromXmp(psd.imageResources?.xmpMetadata)
-  return { width, height, layers, ...(paper ? { paper } : {}) }
+  return { width, height, layers, loses: [...loses], ...(paper ? { paper } : {}) }
 }
 
 // ag-psd writes only a mask's red channel, while the editor reads grey times alpha (an eraser
