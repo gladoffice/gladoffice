@@ -815,6 +815,32 @@ it('an editor that reports save-as-first makes the first Save a Save As', async 
   expect(tab.saveAsFirst).toBe(false)
 })
 
+it("a first Save whose own type drops the macros says so before it asks where; an AI's save does not", async () => {
+  const dropping = formats.map((format) => ({ ...format, macros: true as const }))
+  const losing = () => async () => ({
+    mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+      context.onSaveAsFirst?.()
+      return { save, saveFormats: () => dropping, dispose: vi.fn() }
+    },
+  })
+  const tab = workspace.createTab('docs', source)
+  await workspace.mountInPage(tab, document.createElement('div'), losing())
+  f.askSaveFormat.mockResolvedValueOnce(dropping[0])
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.askSaveFormat).toHaveBeenCalledOnce()
+  expect(f.files.save).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.objectContaining({ saveAs: true }),
+  )
+  // the user chose where: the next Save asks nothing
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.askSaveFormat).toHaveBeenCalledOnce()
+  const other = workspace.createTab('docs', { ...source, id: 'other' })
+  await workspace.mountInPage(other, document.createElement('div'), losing())
+  expect(await workspace.saveTab(other, false, { agent: true })).toBe(true)
+  expect(f.askSaveFormat).toHaveBeenCalledOnce()
+})
+
 it('a tab reopened after a cross-format Save As ignores save-as-first', async () => {
   const tab = workspace.createTab('docs', source)
   tab.reopenedOnSave = true

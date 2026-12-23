@@ -1276,14 +1276,24 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
   `.ppt` keeps its VBA project in the compound file (a `_VBA_PROJECT` stream in an `.xls` or
   `.doc`; in a `.ppt`, a VBAInfoAtom whose `fHasMacros` is 1). The converter's OOXML filters
   write no VBA project, so the editors never hold it, and saving the file over itself would
-  drop it without a word. `hasLegacyMacros` (`@gladoffice/platform/compound-file`, kept out of the magic-byte table so it adds nothing to an editor's first open) reads the
-  original bytes as Sheets, Docs or Slides opens the file. When it finds a VBA project, the
+  drop it without a word. The same holds for an `.odt`, `.ods` or `.odp` with a Basic module
+  or a script (2026-12-23): a file under `Basic/` or `Scripts/` other than the library lists
+  (`script-lc.xml`, `script-lb.xml`, `parcel-descriptor.xml`), as LibreOffice writes empty
+  libraries into some files. `hasLegacyMacros` (`@gladoffice/platform/compound-file`, kept out of the magic-byte table so it adds nothing to an editor's first open) reads the
+  original bytes as Sheets, Docs or Slides opens the file. When it finds macros, the
   editor calls `onSaveAsFirst()`, so the first Save is a Save As and the original stays as it
   was, and every Save as type shows the macros caution (`withMacrosCaution`), the file's own
-  type too.
+  type too. That first plain Save shows the Save as type dialog with the caution, then the
+  picker; an AI's save shows only the picker. The CLI's `convert` of an `.xls` or `.ods` with
+  macros says `macros_removed` (no command writes over an `.ods`).
 
 Acceptance: `hasLegacyMacros finds the VBA project of an xls, a doc and a ppt`, `a legacy
-file without macros has none` (`packages/platform/tests/legacy-macros.test.ts`); `a legacy
+file without macros has none`, `hasLegacyMacros finds a Basic module and a script of an
+OpenDocument file`, `an OpenDocument file without a module, or with an empty library only, has
+none` (`packages/platform/tests/legacy-macros.test.ts`); `a first Save whose own type drops
+the macros says so before it asks where; an AI's save does not`
+(`apps/web/tests/workspace-save-as.test.ts`); `convert ods to xlsx says a Basic macro is not
+kept, and nothing without one` (`packages/cli/tests/macros.test.ts`); `a legacy
 file with macros never saves over itself without the macros caution`
 (`apps/sheets/tests/gladsheet-bridge.test.ts`, `apps/docs/tests/docs-save-as.test.ts`,
 `packages/artboard/src/mount.test.ts`); `an xls with macros says on its own type that the

@@ -9,6 +9,7 @@ import { blocksToPmDoc, pmDocOptions } from '@gladoffice/docs-core/editor/conver
 import type { JSONContent } from '@tiptap/core'
 import { buildKitchenSinkDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { validateDocsFamily } from '../src/web/docs-formats'
+import { zipSync } from 'fflate'
 import { docsSaveFormats, encodeDocsAs, legacyMacrosFirst, savedName } from '../src/web/save-as'
 
 const mainType = {
@@ -156,6 +157,14 @@ it('a legacy file with macros never saves over itself without the macros caution
   const plain = doc(['WordDocument'])
   expect(legacyMacrosFirst(plain as never, 'doc')).toBe(false)
   expect(plain.onSaveAsFirst).not.toHaveBeenCalled()
+  // an .odt with a Basic module goes the same way
+  const odt = doc([])
+  odt.file.bytes = zipSync({
+    'Basic/Standard/Module1.xml': new Uint8Array([1]),
+    'META-INF/manifest.xml': new Uint8Array([1]),
+  })
+  expect(legacyMacrosFirst(odt as never, 'odt')).toBe(true)
+  expect(odt.onSaveAsFirst).toHaveBeenCalledOnce()
   // only a legacy format: a Word package says its own macros (vbaProject.bin)
   expect(legacyMacrosFirst(doc(['_VBA_PROJECT']) as never, 'docx')).toBe(false)
 })

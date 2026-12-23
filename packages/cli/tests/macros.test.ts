@@ -331,4 +331,16 @@ describe('macro-enabled files in the apply commands', () => {
     expect(p.code, p.stdout).toBe(0)
     kept(pptm, deckParts, false)
   }, 120_000)
+
+  it('convert ods to xlsx says a Basic macro is not kept, and nothing without one', async () => {
+    const dir = tempDir()
+    const plain = join(REPO, 'fixtures/generated/styled-workbook.ods')
+    const source = join(dir, 'macro.ods')
+    writeFileSync(
+      source,
+      zipSync({ ...parts(plain), 'Basic/Standard/Module1.xml': strToU8('<script:module/>') }),
+    )
+    saysRemoved(await convert(source, join(dir, 'macro.xlsx')))
+    saysNothing(await convert(plain, join(dir, 'plain.xlsx')))
+  })
 })

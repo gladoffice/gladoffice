@@ -513,9 +513,11 @@ export async function saveTab(
       !options.agent && tab.saveFormats?.some((entry) => entry.fonts)
         ? { state: () => askFontEmbedding(tab), choose: (setting) => (fonts = setting) }
         : undefined
+    // a first Save whose own type loses the macros says so, as Save As does (conversions.md, 11)
+    const warns = !options.agent && tab.saveAsFirst && !!current?.macros
     const format = options.format
       ? tab.saveFormats?.find((entry) => entry.id === options.format)
-      : viewer || needsSaveFormatChoice(saveAs, tab.saveFormats, options.agent)
+      : viewer || needsSaveFormatChoice(saveAs || warns, tab.saveFormats, options.agent)
         ? await askSaveFormat(
             tab.title,
             tab.saveFormats!,
