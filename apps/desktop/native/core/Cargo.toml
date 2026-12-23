@@ -47,7 +47,7 @@ png = "0.18"
 flate2 = "1"
 # looking into a zipped document before the installed LibreOffice gets it (native-compute.md,
 # LibreOffice); the spreadsheet engine's own version and features
-zip = { version = "4", default-features = false, features = ["deflate"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
 
 # The desktop only (docs/spec/mobile.md): the mobile app keeps the WASM paths and has no
 # agent host or git folders.
