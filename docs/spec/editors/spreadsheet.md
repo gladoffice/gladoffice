@@ -2475,7 +2475,8 @@ followed the last key`).
   keyboard moved it to: a new sheet's first selection, set up to a third of a second after
   the sheet could be used, took it from File, and the next Enter went to the cell
   (2026-12-23; `editor-focus-guard.test.ts`: `Sheets cell focus leaves a control of the
-chrome the focus that the keyboard moved there`; E2E, `a11y-keyboard.spec.ts`: `sheets:
+chrome the focus that the keyboard moved there`, `Sheets cell focus leaves a ribbon tab the focus
+that an arrow key moved there`; E2E, `a11y-keyboard.spec.ts`: `sheets:
 Escape closes the File menu and the focus returns to File`). Explicitly returning to the grid still permits
   normal cell editing. A focused grid takes typing at once, also right after its file opened
   (E2E: `text typed right after the frame was inert reaches the cell`).
