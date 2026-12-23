@@ -447,10 +447,7 @@ export function readAnnotation(doc: PdfDocument, pageIndex: number, index: numbe
 /** the kinds `readAnnotations` leaves out: fields, links and the windows of other marks */
 const NOT_LISTED: ReadonlySet<number> = new Set([ANNOT.WIDGET, ANNOT.POPUP, ANNOT.LINK]);
 
-/**
- * Whether `readAnnotations` may find something on a page, told without loading it: a page's
- * whole content is parsed to load it, seconds in all for a document of thousands of pages.
- */
+/** Whether `readAnnotations` may find something, told without the slow load of the page. */
 export function mayHaveAnnotations({ m, handle }: PdfDocument, pageIndex: number): boolean {
   for (let i = m.EPDFPage_GetAnnotCountRaw(handle, pageIndex) - 1; i >= 0; i--) {
     const annot = m.EPDFPage_GetAnnotRaw(handle, pageIndex, i);

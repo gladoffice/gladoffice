@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createHash } from 'node:crypto'
+import { strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { packPackage, unpackPackage } from '@gladoffice/platform/package-folder'
 import {
@@ -299,4 +300,71 @@ it('a worker that cannot start uses the caller’s media cache', async () => {
   expect(cache.size).toBe(1)
   expect(await writeGlad(doc, cache)).toEqual(first)
   expect(digest).toHaveBeenCalledTimes(1)
+})
+
+/** a deck PowerPoint offers to repair: two shapes of a slide with one id */
+function deckToRepair() {
+  const text = (value: string) => strToU8(value)
+  return zipSync(
+    {
+      '[Content_Types].xml': text(
+        '<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="webp" ContentType="image/webp"/></Types>',
+      ),
+      'ppt/presentation.xml': text('<p:presentation/>'),
+      'ppt/slides/slide1.xml': text(
+        '<p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:sp><p:nvSpPr><p:cNvPr id="2" name="A"/></p:nvSpPr></p:sp><p:sp><p:nvSpPr><p:cNvPr id="2" name="B"/></p:nvSpPr></p:sp></p:spTree></p:cSld></p:sld>',
+      ),
+      'ppt/media/image1.png': new Uint8Array(5000).fill(7),
+    },
+    { mtime: new Date(2026, 0, 2) },
+  )
+}
+
+it("an export's zip and the Office repair run in the .glad worker, byte for byte as on the page", async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  try {
+    const { repairOffPage, zipOffPage } = await import('./glad-package')
+    const { repairPackage } = await import('@gladoffice/ooxml-repair')
+    const { posted } = page(await gladJob())
+    const files = {
+      '01-home.svg': strToU8('<svg/>'.repeat(9000)),
+      'a/b.bin': Uint8Array.from({ length: 70_000 }, (_, i) => (i * i) % 251),
+    }
+    const zip = await zipOffPage(files)
+    expect(zip.type).toBe('application/zip')
+    expect(new Uint8Array(await zip.arrayBuffer())).toEqual(zipSync(files))
+    // the page keeps its own bytes: a font or a picture is used again by the next export
+    expect(files['a/b.bin']).toHaveLength(70_000)
+
+    const deck = deckToRepair()
+    const repaired = await repairOffPage(deck)
+    expect(repaired).toEqual(await repairPackage(deck, 'pptx'))
+    expect(repaired).not.toEqual(deck)
+    expect(posted.mock.calls.map(([call]) => call.request.op)).toEqual(['zip', 'repair'])
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+it('an export whose worker stops is refused, one whose worker cannot load is made on the page', async () => {
+  const { zipOffPage } = await import('./glad-package')
+  const { started } = page(() => new Promise(() => {}))
+  const stopped = zipOffPage({ 'a.txt': strToU8('a') })
+  await Promise.resolve()
+  await Promise.resolve()
+  started.mock.calls[0]![0].onerror!({ preventDefault() {} } as ErrorEvent)
+  await expect(stopped).rejects.toThrow('The worker stopped before it finished.')
+
+  vi.stubGlobal(
+    'Worker',
+    class {
+      onerror: ((event: ErrorEvent) => void) | null = null
+      postMessage() {
+        this.onerror?.({ preventDefault() {} } as ErrorEvent)
+      }
+      terminate() {}
+    },
+  )
+  const made = await zipOffPage({ 'a.txt': strToU8('a') })
+  expect(unzipSync(new Uint8Array(await made.arrayBuffer()))).toEqual({ 'a.txt': strToU8('a') })
 })
