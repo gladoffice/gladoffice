@@ -86,8 +86,6 @@ test('PDF paper size undoes to the original page size after Save As', async ({ p
   for (const page of await size(resized.bytes))
     expect(page).toMatchObject({ width: 420, height: 595 })
   await undo(page, frame)
-  // Undo reopens the document without a busy overlay; Redo is offered once it is through
-  await expect(frame.locator('[data-command="quick.redo"]')).toBeEnabled()
   const undone = await saveDownload(page, info, 'a5-undone.pdf')
   for (const page of await size(undone.bytes))
     expect(page).toMatchObject({ width: 595, height: 842 })

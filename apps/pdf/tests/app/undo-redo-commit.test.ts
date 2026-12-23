@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { documentStore } from '@/app/stores/documentStore';
@@ -7,6 +7,7 @@ import { historyStore } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { pageActions } from '@/app/document/pageActions';
 import { redoDocumentOp, runDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
+import { PdfDocument } from '@/engine/pdfium/document';
 import { rotatePages } from '@/engine/pdfium/pages';
 
 const rotations = () => documentStore.getState().pages.map((page) => page.rotation);
@@ -68,6 +69,24 @@ describe('undo and redo', () => {
     uiStore.getState().setBusy(null);
     expect(rotations()).toEqual([1, 1]);
     expect(historyStore.getState().past).toHaveLength(2);
+  });
+
+  it('undo and redo pressed during a running undo run after it, in order', async () => {
+    const open = PdfDocument.open.bind(PdfDocument);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const held = vi.spyOn(PdfDocument, 'open').mockImplementationOnce(async (...args) => {
+      await gate;
+      return open(...args);
+    });
+    const first = undoDocumentOp();
+    await vi.waitFor(() => expect(held).toHaveBeenCalled());
+    const rest = [undoDocumentOp(), redoDocumentOp(), undoDocumentOp()];
+    release();
+    expect(await Promise.all([first, ...rest])).toEqual([true, true, true, true]);
+    expect(rotations()).toEqual([0, 0]);
+    expect(historyStore.getState().future).toHaveLength(2);
+    held.mockRestore();
   });
 
   it('undo and redo still restore and mark the document dirty', async () => {

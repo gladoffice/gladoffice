@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // One history for text edits and document operations (docs/spec/pdf-source-lifetime.md,
 // "Undo and redo").
+import { Blob as NodeBlob } from 'node:buffer';
+import { readFileSync } from 'node:fs';
 import { flushSync } from 'svelte';
 import { fireEvent, waitFor } from '@testing-library/dom';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { documentStore } from '@/app/stores/documentStore';
@@ -15,7 +17,7 @@ import {
   editorStore,
   exitEditMode,
 } from '@/app/editor/editorSession';
-import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
+import { blocked, redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
 import { pageActions } from '@/app/document/pageActions';
 import { listenKeyboardShortcuts } from '@/app/hooks/keyboardShortcuts';
 import { readPage } from '@/engine/text/session';
@@ -24,6 +26,7 @@ import { extractPageText } from '@/engine/pdfium/text';
 
 const stops: (() => void)[] = [];
 afterEach(() => {
+  vi.unstubAllGlobals();
   for (const stop of stops.splice(0)) stop();
   detachEditor();
   viewStore.getState().setTool('hand');
@@ -39,10 +42,10 @@ async function open() {
     .openBytes({ name: 'source.pdf', bytes: await makeFixture('text') });
 }
 
-async function typeText(next: string) {
+async function typeText(next: string, from = 'One True') {
   await attachToCurrentDocument();
   viewStore.getState().setTool('edit');
-  const target = readPage(editorStore, 0).runs.find((run) => run.text.includes('One True'))!;
+  const target = readPage(editorStore, 0).runs.find((run) => run.text.includes(from))!;
   flushSync(() =>
     editorStore.dispatch(new EditTextCommand({ pageIndex: 0, runId: target.id, nextText: next })),
   );
@@ -82,6 +85,27 @@ it('PDF text edits made before a page operation stay their own undo step', async
   expect(await redoEditorOp()).toBe(true);
   expect(text()).toContain('Hello TYPED Doc');
   expect(rotation()).toBe(1);
+});
+
+it('PDF undo keys pressed one task apart after a text edit all count', async () => {
+  // The restore after a text edit reads the page's compressed streams through the
+  // browser's Blob streams, across many tasks: a key can arrive then. jsdom's Blob has none.
+  vi.stubGlobal('Blob', NodeBlob);
+  const bytes = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'));
+  await documentStore.getState().openBytes({ name: 'source.pdf', bytes });
+  // back upright, so the text reads in order
+  expect(await pageActions.rotate([0], 1)).toBe(true);
+  expect(await pageActions.rotate([0], -1)).toBe(true);
+  await typeText('lazy cat', 'lazy dog');
+  const nextTask = () => new Promise((resolve) => setTimeout(resolve));
+  // the text, then the second rotation
+  const undos = [undoEditorOp(), undoEditorOp()];
+  await nextTask();
+  expect(blocked()).toBe(true);
+  undos.push(undoEditorOp());
+  expect(await Promise.all(undos)).toEqual([true, true, true]);
+  expect(historyStore.getState().past).toHaveLength(0);
+  expect(text()).toContain('lazy dog');
 });
 
 it('PDF redo after undoing past text edits into a page operation restores the text edits', async () => {

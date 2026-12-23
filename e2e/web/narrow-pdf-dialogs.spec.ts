@@ -125,8 +125,7 @@ test('PDF phone decoration dialogs apply and undo changes', async ({ page }, inf
   expect(await independentlyReadPdfText(saved.bytes)).toContain('PHONE HEADER')
   await frame.getByTestId('page-stage').focus()
   await page.keyboard.press('ControlOrMeta+z')
-  // Undo reopens the document without a busy overlay; Redo is offered once it is through
-  await expect(frame.locator('[data-command="quick.redo"]')).toBeEnabled()
+  await expect(frame.getByTestId('busy')).toHaveCount(0)
   const undone = await saveDownload(page, info, 'phone-decorations-undone.pdf')
   expect(await independentlyReadPdfText(undone.bytes)).not.toContain('PHONE HEADER')
 })

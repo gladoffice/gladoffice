@@ -54,10 +54,18 @@ restoring, so no operation starts halfway through. The history step moves and th
 document becomes dirty only after `replaceBytes` installs the snapshot. A refused
 or failed replacement leaves history, redo and dirty state unchanged.
 
+An undo or redo pressed while another one is restoring runs after it, in the order
+pressed, and a save waits for them, so the file has what they restored. After a text
+edit a restore takes many tasks (the edited page's streams are read again), enough for
+the next key to arrive.
+
 - `undo whose replacement is refused keeps the history step and the clean state`
 - `redo whose replacement is refused keeps the redo step and the clean state`
 - `undo during a running document operation is ignored and the operation commits`
 - `undo while the busy overlay is shown is ignored`
+- `undo and redo pressed during a running undo run after it, in order`
+- `PDF undo keys pressed one task apart after a text edit all count`
+- `PDF Save during a running Undo waits for it and writes the undone document`
 
 ### One history (audit 2026-11-10)
 

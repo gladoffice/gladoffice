@@ -27,7 +27,7 @@ import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/c
 import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/editor/editorSession';
 import { isSigned } from '@/app/document/saveDocument';
 import { isFocusInContentEditable } from '@/engine/text/util/dom';
-import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
+import { redoEditorOp, settleRestores, undoEditorOp } from '@/app/document/runDocumentOp';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { getPlatform, setPlatform } from '@/platform';
@@ -323,6 +323,9 @@ export async function mountEditor(
         // replaces the document; save what it leaves.
         const settled = settleFieldCommits();
         if (settled !== true && !(await settled)) throw cancelled();
+        // an Undo pressed before the save is in the saved file
+        const restored = settleRestores();
+        if (restored) await restored;
       }
       const before = documentStore.getState();
       if (
