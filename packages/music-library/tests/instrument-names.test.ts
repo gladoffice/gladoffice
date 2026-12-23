@@ -136,8 +136,9 @@ describe('track names after re-orchestration', () => {
     for (const [id, renamed] of byPiece) {
       const text = readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`), 'utf8')
       // M1 (2026-11-19), the Neon xhigh replacements (2026-12-10), the GPT 6.3 Astra max ones
-      // (2026-12-11) and the Fable 5.2 ones (2026-12-17) replaced these pieces with new ones
-      // written at their final instruments: the record describes the pieces they replaced
+      // (2026-12-11), the Fable 5.2 ones (2026-12-17) and the Opus 5.6 ones (2026-12-23) replaced
+      // these pieces with new ones written at their final instruments: the record describes the
+      // pieces they replaced
       if (REPLACED_BY.has(composersText(parseMusicFile(text).meta))) continue
       const old = renameInFile(
         text,

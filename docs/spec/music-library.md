@@ -159,7 +159,8 @@ piece replace `corporate-01` was reverted.
 `corporate-o1` "Front Step Morning", `lofi-o1` "Window Fog Sketches" and `cinematic-o1`
 "Glasshouse Ascent" stay in the library. There is **no bulk re-composition of the library with
 Opus**: Opus 5.5 is only slightly better than GPT 6.2 Astra max. A weak Astra piece may be
-composed again with Opus, **one at a time, when it is found**.
+composed again with Opus, **one at a time, when it is found**. Superseded for Claude Opus 5.6
+on 2026-12-22 (Astra pieces composed again by Claude Opus 5.6, below).
 
 **All-purpose corporate loop (owner request, 2026-12-10).** One new piece by Fable 5.2 for
 slides, product and explainer videos and a website's background: `corporate-f2` "Clear Runway"
@@ -457,6 +458,14 @@ is unchanged.
 scores of MUS5. Title, description, style, moods, uses, tags, tempo, key, meter and loop are
 kept, so the translations stay valid; the instruments of the last two change.
 
+**Astra pieces composed again by Claude Opus 5.6** (owner decision, 2026-12-22). Every piece that
+was still by "GPT 6.3 Astra max", but `light-electronic-06` (kept, as before), is replaced by a new
+one by "Claude Opus 5.6 xhigh" under the same id (Pieces composed again, below): 1,118 of the main
+catalogue and 152 video scores. Name, description, tags, key, meter and loop stay.
+The description decides the instruments; the few descriptions whose instrument the new piece does
+not have name the new one, with their translations. The pieces a film is cut to keep every bar,
+section start and accent on a cut.
+
 **Video scores composed again (MUS4, owner request 2026-12-16).** The other GPT 6.2 Astra xhigh
 video scores are composed again by GPT 6.3 Astra max, delivered by Dot one zip per
 batch (`gladoffice-dot-MUS4-lane<N>-b<NNN>[-r<k>]-delivery-<date>.zip`, each piece
@@ -468,7 +477,7 @@ Dot delivered 191 in 42 batches (2026-12-17), all of which passed. 154 were impo
 Neon xhigh has since composed again (owner decisions, 2026-12-17; imported 2026-12-18, above).
 
 **Main-catalogue pieces composed again at reasoning effort max (MUS5, owner decision
-2026-12-17).** Every library piece is to be composed by GPT 6.3 Astra max with reasoning effort
+2026-12-17).** Every library piece was to be composed by GPT 6.3 Astra max with reasoning effort
 max, and the earlier reports could not prove the effort of each piece. So every main-catalogue
 piece of the author "GPT 6.3 Astra max" was composed again by GPT 6.3 Astra max at max: 1,203 of
 the 1,220, all but the eight that Gemini 4 Neon xhigh composed, the eight the owner gave to Claude
@@ -1955,7 +1964,6 @@ Acceptance (`packages/music-library/tests/reorchestrate.test.ts`):
 - `every re-orchestrated library track satisfies polyphony and idiom rules`
 - `re-orchestration renders a library piece with real data and adjusts only mix gain`
 - `re-orchestration balances transient-heavy solo piano using only track gains`
-- `only old GPT 6.2 Astra xhigh video scores may fail playability, and the list only shrinks`
 - `the catalogue matches every score and re-orchestrated tracks fit their ranges`
 
 The two library-wide tests cover the main library and the video scores' shard.
