@@ -505,12 +505,12 @@ fn the_folder_libreoffice_may_open_is_never_a_network_share() {
     );
     // cut where LibreOffice may spell the path differently: an escape, a short 8.3 name
     assert_eq!(
-        own_files(Path::new(r"C:\Users\Zoë\AppData\Local\Temp\g")),
-        "file:///C:/Users/Zo"
+        own_files(Path::new(r"C:\Accounts\Zoë\Temp\g")),
+        "file:///C:/Accounts/Zo"
     );
     assert_eq!(
-        own_files(Path::new(r"C:\Users\RUNNER~1\Temp\g")),
-        "file:///C:/Users/RUNNER"
+        own_files(Path::new(r"C:\Accounts\RUNNER~1\Temp\g")),
+        "file:///C:/Accounts/RUNNER"
     );
 }
 
