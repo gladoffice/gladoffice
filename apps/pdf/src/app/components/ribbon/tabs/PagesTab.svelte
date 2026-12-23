@@ -27,10 +27,9 @@
   import RibbonGroup from '../RibbonGroup.svelte';
   import RibbonButton from '../RibbonButton.svelte';
   import RibbonMenuButton from '../RibbonMenuButton.svelte';
-  import { documentStore } from '@/app/stores/documentStore';
+  import { documentAllows, documentStore } from '@/app/stores/documentStore';
   import { uiStore } from '@/app/stores/uiStore';
   import { viewStore } from '@/app/stores/viewStore';
-  import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
   import { pageActions, rotateEntries } from '@/app/document/pageActions';
 
   const document = documentStore;
@@ -43,13 +42,10 @@
   const setLeftPanel = viewStore.getState().setLeftPanel;
   const tool = $derived(view.current.tool);
   const setTool = viewStore.getState().setTool;
-  const doc = $derived(document.current.doc);
   const busy = $derived(ui.current.busy !== null);
-  const permissions = $derived(doc && !doc.isDisposed ? readPermissions(doc) : null);
-  const owner = $derived(!!doc && !doc.isDisposed && isOwnerUnlocked(doc));
   // running work does not turn off a dialog's button: closing the dialog returns the focus to it
-  const canModify = $derived(!!permissions && (owner || permissions.modify));
-  const canCopy = $derived(!!permissions && (owner || permissions.copy));
+  const canModify = $derived(documentAllows('modify'));
+  const canCopy = $derived(documentAllows('copy'));
   const d = $derived(!hasDoc);
 </script>
 
@@ -95,7 +91,7 @@
     label={t('ribbon.layout.rotate')}
     command="ribbon.layout.rotate"
     hint={t('ribbon.hints.rotate')}
-    disabled={d}
+    disabled={!canModify}
     testId="layout-rotate"
     entries={rotateEntries()}
   />

@@ -2,9 +2,8 @@
 // The rows of the page thumbnail menu and the picture menu, read by their ActionMenus and by
 // command search (docs/spec/command-search.md, Known gaps closed 2026-12-07), so the search
 // lists what the menus draw.
-import { documentStore } from '@/app/stores/documentStore';
+import { documentAllows, documentStore } from '@/app/stores/documentStore';
 import { linkHost } from '@/app/editor/link-host';
-import { userPermissions } from '@/engine/pdfium/security';
 import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
 
 export interface ContextMenuRow<C extends string = string> {
@@ -18,28 +17,27 @@ export interface ContextMenuRow<C extends string = string> {
   destructive?: true;
 }
 
+const locked = () => !documentAllows('modify');
+
 export const PAGES_MENU = [
-  { command: 'pages-menu.rotateRight', label: 'layout.menu.rotateRight' },
-  { command: 'pages-menu.rotateLeft', label: 'layout.menu.rotateLeft' },
-  { command: 'pages-menu.rotate180', label: 'layout.menu.rotate180' },
+  { command: 'pages-menu.rotateRight', label: 'layout.menu.rotateRight', disabled: locked },
+  { command: 'pages-menu.rotateLeft', label: 'layout.menu.rotateLeft', disabled: locked },
+  { command: 'pages-menu.rotate180', label: 'layout.menu.rotate180', disabled: locked },
   'separator',
-  { command: 'pages-menu.insertBefore', label: 'layout.menu.insertBefore' },
-  { command: 'pages-menu.insertAfter', label: 'layout.menu.insertAfter' },
+  { command: 'pages-menu.insertBefore', label: 'layout.menu.insertBefore', disabled: locked },
+  { command: 'pages-menu.insertAfter', label: 'layout.menu.insertAfter', disabled: locked },
   { command: 'pages-menu.insertFile', label: 'layout.menu.insertFile' },
-  { command: 'pages-menu.duplicate', label: 'layout.menu.duplicate' },
+  { command: 'pages-menu.duplicate', label: 'layout.menu.duplicate', disabled: locked },
   'separator',
   {
     command: 'pages-menu.extract',
     label: 'layout.menu.extract',
-    disabled: () => {
-      const { doc } = documentStore.current;
-      return !doc || doc.isDisposed || !userPermissions(doc).copy;
-    },
+    disabled: () => !documentAllows('copy'),
   },
   {
     command: 'pages-menu.delete',
     label: 'layout.menu.delete',
-    disabled: () => documentStore.current.pages.length <= 1,
+    disabled: () => locked() || documentStore.current.pages.length <= 1,
     destructive: true,
   },
 ] as const satisfies readonly (ContextMenuRow | 'separator')[];

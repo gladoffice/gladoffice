@@ -80,6 +80,7 @@ describe('Ribbon', () => {
       modify: [
         'ribbon.layout.delete',
         'ribbon.layout.replace',
+        'ribbon.layout.rotate',
         'ribbon.layout.crop',
         'ribbon.layout.headerFooter',
         'ribbon.bates.title',
@@ -100,13 +101,15 @@ describe('Ribbon', () => {
       const { bytes } = documentStore.getState().file!;
       await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
     };
-    const homeDelete = () => {
+    const homeOff = () => {
       flushSync();
-      return screen.getByTestId<HTMLButtonElement>('home-delete').disabled;
+      return ['home-rotate', 'home-delete'].filter(
+        (id) => screen.getByTestId<HTMLButtonElement>(id).disabled,
+      );
     };
     viewStore.setState({ tab: 'home', tool: 'hand', ribbonCollapsed: false });
     renderSvelte(Ribbon, {});
-    expect(homeDelete()).toBe(false);
+    expect(homeOff()).toEqual([]);
     viewStore.setState({ tab: 'pages' });
     expect(off()).toEqual([]);
     uiStore.setState({ busy: 'Working' });
@@ -119,7 +122,7 @@ describe('Ribbon', () => {
     await openWith(0);
     expect(off()).toEqual([...needs.modify, ...needs.copy]);
     viewStore.setState({ tab: 'home' });
-    expect(homeDelete()).toBe(true);
+    expect(homeOff()).toEqual(['home-rotate', 'home-delete']);
     documentStore.getState().close();
   });
 

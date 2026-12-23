@@ -188,7 +188,8 @@ it.each([...cases, createId])(
     // Escape: `close` would now act on whichever dialog is open
     await unmount(mounted!);
     mounted = undefined;
-    await waitFor(() => expect(uiStore.getState().busy).toBeNull());
+    // making a digital ID's key takes seconds on a loaded machine
+    await waitFor(() => expect(uiStore.getState().busy).toBeNull(), { timeout: 15_000 });
     await settled();
     expect(close).not.toHaveBeenCalled();
     expect(uiStore.getState().dialog).toBeNull();

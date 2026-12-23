@@ -203,24 +203,28 @@ it('PDF Pages panel menu on empty space inserts relative to the current page', a
   await waitFor(() => expect(ui.getAllByTestId(/^thumb-\d+$/)).toHaveLength(4));
 });
 
-it('PDF Pages panel menu has Extract off only where the document forbids copying', async () => {
-  const extractOff = () => {
+it('PDF Pages panel menu rows are off only where the document forbids their work', async () => {
+  const off = () => {
     const ui = setup();
     fireEvent.contextMenu(ui.getByTestId('thumb-1'), { clientX: 50, clientY: 50 });
     flushSync();
-    return command('pages-menu.extract').disabled;
+    return [...document.querySelectorAll<HTMLButtonElement>('[data-command^="pages-menu."]')]
+      .filter((row) => row.disabled)
+      .map((row) => row.dataset.command!.slice('pages-menu.'.length));
   };
+  const changes = ['rotateRight', 'rotateLeft', 'rotate180', 'insertBefore', 'insertAfter'];
   const source = documentStore.getState().file!;
-  for (const [denied, off] of [
-    [PERMISSION.MODIFY, false],
-    [PERMISSION.COPY, true],
+  for (const [denied, rows] of [
+    [PERMISSION.ASSEMBLE, []],
+    [PERMISSION.MODIFY, [...changes, 'duplicate', 'delete']],
+    [PERMISSION.COPY, ['extract']],
   ] as const) {
     await documentStore.getState().openBytes(source);
     const permissions = ALL_PERMISSIONS & ~denied;
     await protectActions.protect({ userPassword: '', ownerPassword: 'owner', permissions });
     const { bytes } = documentStore.getState().file!;
     await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
-    expect(extractOff()).toBe(off);
+    expect(off()).toEqual(rows);
     for (const item of mounted.splice(0)) await unmount(item);
   }
 });
