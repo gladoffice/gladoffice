@@ -1991,6 +1991,7 @@ dependencies = [
  "tokio",
  "windows",
  "xlsx-sidecar",
+ "zip 4.6.1",
 ]
 
 [[package]]

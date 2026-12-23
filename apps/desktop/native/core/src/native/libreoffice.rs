@@ -3,7 +3,7 @@
 // LibreOffice): found on the system, never bundled or downloaded. Each call runs one
 // headless soffice with a profile of our own, so the user's LibreOffice settings, recent
 // files and running instance are never touched.
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -162,23 +162,88 @@ const PROFILE_SETTINGS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 </oor:items>
 "#;
 
+/// What a profile starts with: the settings above, and a content broker that knows no address
+/// but a file in the pool's own folder. The settings alone do not cover the other schemes: a
+/// linked picture's `smb:` or `ftp:` address went to the desktop's network mounts (GIO), and on
+/// Windows a share (`file://server/`, `\\server\`) would be sent the user's sign-in hash. The
+/// list replaces LibreOffice's whole one, so a provider another version adds is not in it
+/// either; `vnd.sun.star.expand` is needed to start and leads back to this list.
+fn profile_settings(base: &Path) -> String {
+    let provider = |scheme: &str, service: &str| {
+        format!(
+            r#"<node oor:name="{service}" oor:op="replace"><prop oor:name="ServiceName"><value>com.sun.star.ucb.{service}</value></prop><prop oor:name="URLTemplate"><value>{scheme}</value></prop><prop oor:name="Arguments"><value></value></prop></node>"#
+        )
+    };
+    let providers = format!(
+        r#"<item oor:path="/org.openoffice.ucb.Configuration/ContentProviders/Local/SecondaryKeys"><node oor:name="Office" oor:op="replace"><node oor:name="ProviderData">{}{}</node></node></item>"#,
+        provider("vnd.sun.star.expand", "ExpandContentProvider"),
+        provider(&format!("\"{}\".*", own_files(base)), "FileContentProvider"),
+    );
+    PROFILE_SETTINGS.replace("</oor:items>", &format!("{providers}\n</oor:items>"))
+}
+
+/// How the address of every file in the pool's folder starts. Cut at the first character
+/// LibreOffice may write another way (an escape, a short 8.3 name): on Windows that is after
+/// the drive letter at the earliest, so a share never matches.
+fn own_files(base: &Path) -> String {
+    let url = file_url(base);
+    url.split(['%', '~']).next().unwrap_or(&url).to_string()
+}
+
+/// What leads LibreOffice to a file it opens itself, past the content broker: a field of an RTF
+/// (INCLUDEPICTURE, whose letters may be written as escapes, so any field) and a linked sound or
+/// film (ODF's `plugin` element, PowerPoint's `videoFile` and `audioFile`).
+const OPENED_DIRECTLY: &[&str] = &["fldinst", ":plugin", "<plugin", "videoFile", "audioFile"];
+
+/// Whether the document may name such a file. Its content decides, as it does for LibreOffice,
+/// not its extension; a zip that cannot be read in full may.
+fn may_open_files_itself(bytes: &[u8], depth: u8) -> bool {
+    // UTF-16 without its zero bytes reads as its letters
+    let letters: Vec<u8> = bytes.iter().copied().filter(|b| *b != 0).collect();
+    let text = String::from_utf8_lossy(&letters);
+    if OPENED_DIRECTLY.iter().any(|name| text.contains(name)) {
+        return true;
+    }
+    drop(text);
+    drop(letters);
+    if !bytes.starts_with(b"PK") {
+        return false;
+    }
+    let Ok(mut zip) = zip::ZipArchive::new(std::io::Cursor::new(bytes)) else {
+        return true;
+    };
+    (0..zip.len()).any(|at| {
+        let mut part = Vec::new();
+        let read = zip.by_index(at).map(|file| {
+            file.take(MAX_PART + 1)
+                .read_to_end(&mut part)
+                .is_ok_and(|size| size as u64 <= MAX_PART)
+        });
+        // an encrypted, damaged or huge part, or documents packed in documents without end
+        !read.unwrap_or(false) || depth == 0 || may_open_files_itself(&part, depth - 1)
+    })
+}
+const MAX_PART: u64 = 512 * 1024 * 1024;
+
 /// A profile slot's folder, named by the seed it was made with: the seed is written only into
 /// a new profile, so a slot seeded by an older build (whose Calc link update said "always")
 /// is never taken again.
-fn slot_name(slot: usize) -> String {
-    format!("{}{slot}", seed_prefix())
+fn slot_name(base: &Path, slot: usize) -> String {
+    format!("{}{slot}", seed_prefix(base))
 }
 
-fn seed_prefix() -> String {
-    let seed = PROFILE_SETTINGS.bytes().fold(0x811c_9dc5_u32, |hash, byte| {
-        (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193)
-    });
+fn seed_prefix(base: &Path) -> String {
+    let seed = profile_settings(base)
+        .bytes()
+        .fold(0x811c_9dc5_u32, |hash, byte| {
+            (hash ^ u32::from(byte)).wrapping_mul(0x0100_0193)
+        });
     format!("profile-{seed:08x}-")
 }
 
 /// Removes the slots older builds seeded, which are never taken again (`slot_name`).
 fn remove_older_slots(base: &Path) {
-    let prefix = seed_prefix();
+    let prefix = seed_prefix(base);
     for entry in std::fs::read_dir(base).into_iter().flatten().flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
         // a lock: an older build still running (an update with its window open) uses it
@@ -257,6 +322,13 @@ fn file_url(path: &Path) -> String {
 
 impl Pool {
     pub fn new(base: PathBuf) -> Self {
+        // LibreOffice resolves links in some paths, and macOS's temporary folder is behind one
+        // (/var): every path it is given, and the one it may open, is the resolved one
+        #[cfg(unix)]
+        let base = match (base.parent().map(Path::canonicalize), base.file_name()) {
+            (Some(Ok(parent)), Some(name)) => parent.join(name),
+            _ => base,
+        };
         Pool {
             base,
             idle: Mutex::new(Vec::new()),
@@ -274,14 +346,14 @@ impl Pool {
         if slot == 0 {
             remove_older_slots(&self.base);
         }
-        let profile = self.base.join(slot_name(slot));
+        let profile = self.base.join(slot_name(&self.base, slot));
         // a lock left by a LibreOffice that was killed would stop the next start
         let _ = std::fs::remove_file(profile.join(".lock"));
         let settings = profile.join("user");
         private_dir(&settings)?;
         let xcu = settings.join("registrymodifications.xcu");
         if !xcu.exists() {
-            std::fs::write(&xcu, PROFILE_SETTINGS)?;
+            std::fs::write(&xcu, profile_settings(&self.base))?;
         }
         Ok(profile)
     }
@@ -294,6 +366,9 @@ impl Pool {
         timeout: Duration,
     ) -> Result<Vec<u8>, String> {
         let to = target(meta)?;
+        if may_open_files_itself(bytes, 3) {
+            return Err("This document may name files LibreOffice would open.".into());
+        }
         private_base(&self.base)?;
         static JOBS: AtomicUsize = AtomicUsize::new(0);
         let job = self.base.join(format!(
@@ -329,6 +404,10 @@ impl Pool {
             .arg("--outdir")
             .arg(&out)
             .arg(&input)
+            // its temporary files (a zipped document's parts) must be where it may open them
+            .env("TMPDIR", &job)
+            .env("TMP", &job)
+            .env("TEMP", &job)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
@@ -368,7 +447,7 @@ fn wait_output(mut child: Child, timeout: Duration) -> Option<Vec<u8>> {
     let reader = child.stdout.take().map(|mut stdout| {
         std::thread::spawn(move || {
             let mut text = Vec::new();
-            let _ = std::io::Read::read_to_end(&mut stdout, &mut text);
+            let _ = stdout.read_to_end(&mut text);
             text
         })
     });
