@@ -330,15 +330,18 @@ export async function mountEditor(
   /**
    * The picture encoded as a long action of its own (docs/spec/image-editor.md, Busy): it
    * starts once what is under way has landed and no other holds the editor (after a Save As's
-   * options are confirmed), and nothing changes the picture until its bytes are made
+   * options are confirmed), and nothing changes the picture until its bytes are made. A
+   * recovery copy has only its queue turn: it comes unasked, and a hold would lose the click
+   * the person is making
    */
   async function capture(
     type: SaveType,
     fileName: string,
     options?: SaveOptions,
+    background = false,
   ): Promise<EditorCapture> {
     const editor = props.editor
-    editor?.context().hold('save')
+    if (!background) editor?.context().hold('save')
     let bytes: Uint8Array
     const captured = rev
     try {
@@ -354,7 +357,7 @@ export async function mountEditor(
       )
       written.set(bytes, point)
     } finally {
-      editor?.context().release('save')
+      if (!background) editor?.context().release('save')
     }
     return {
       id: original?.id ?? untitledId,
@@ -441,7 +444,7 @@ export async function mountEditor(
           written.set(original.bytes, doc.savePoint())
           return { ...original, rev }
         }
-        return capture(type, named(name), picked)
+        return capture(type, named(name), picked, options?.background)
       }
       if (options?.background && props.editor) {
         return props.editor.context().enqueue(perform, { check: checkRecovery, finish: true })

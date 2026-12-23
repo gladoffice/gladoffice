@@ -268,8 +268,8 @@
   $effect(() => {
     const root = ed.busy && ed.root
     if (!root) return
-    // what turns inert loses the focus; it goes back there when the hold ends (a background
-    // recovery copy holds the editor while the person types in the command search)
+    // what turns inert loses the focus; it goes back there when the hold ends (a Save
+    // holds the editor while it encodes, whatever field has the focus)
     const focused = root.ownerDocument.activeElement
     let undo: (() => void) | undefined
     let over = false

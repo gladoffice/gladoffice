@@ -40,8 +40,7 @@ it('a hold makes the editor inert in the same frame, before the walk that frees 
 it('a hold gives the focus back where it was when it ends', () => {
   const { root, component } = mountEditor()
   const ctx = (component as unknown as { context(): Held }).context()
-  // a field the person types in (the command search's, opened as the editor starts) when a
-  // background recovery copy takes the hold
+  // a field the person types in (the command search's) when a Save takes the hold
   const field = root.querySelector<HTMLInputElement>('input')!
   field.focus()
   ctx.hold('save')

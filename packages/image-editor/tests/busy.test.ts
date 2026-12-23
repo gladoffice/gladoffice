@@ -1076,6 +1076,55 @@ it('queued recovery declines a Move drag started after the request', async () =>
   expect(at(decodeTga((await handle.save()).bytes), 28, 15)).toEqual(red)
 })
 
+it('a recovery copy leaves the controls live while it encodes, and an edit waits for it', async () => {
+  const { handle, $, canvas } = await openTab()
+  clickPixel(canvas, 3, 5)
+  await nextPaint()
+  const held = vi.fn()
+  const watch = new MutationObserver(() => held())
+  onTestFinished(() => watch.disconnect())
+  watch.observe($('[data-image-editor]')!, {
+    subtree: true,
+    attributeFilter: ['inert', 'aria-busy'],
+  })
+  const copy = handle.save({ background: true })
+  await press('Backspace', { altKey: true })
+  expect(at(decodeTga((await copy).bytes), 30, 20)).toEqual(white)
+  expect(held).not.toHaveBeenCalled()
+  // a Save the person asked for still holds the editor
+  expect(at(decodeTga((await handle.save()).bytes), 30, 20)).toEqual(black)
+  expect(held).toHaveBeenCalled()
+})
+
+type Methods = Record<string, (...args: unknown[]) => unknown>
+it.each<[when: string, target: unknown, step: string]>([
+  ['before its pixels are read', PictureDoc.prototype, 'savePoint'],
+  ['while its bytes are made', Blob.prototype, 'arrayBuffer'],
+])('an edit during a recovery copy, %s, is in the next copy only', async (_when, target, step) => {
+  const onEdit = vi.fn()
+  const { handle, canvas } = await openTab(undefined, undefined, { onEdit })
+  clickPixel(canvas, 3, 5)
+  await nextPaint()
+  const real = (target as Methods)[step]!
+  let edited: Promise<unknown> | undefined
+  vi.spyOn(target as Methods, step).mockImplementation(function (this: unknown, ...args) {
+    edited ??= press('Backspace', { altKey: true })
+    return real.apply(this, args)
+  })
+  const copy = await handle.save({ background: true })
+  expect(edited).toBeDefined()
+  const held = decodeTga(copy.bytes)
+  expect(at(held, 3, 5)).toEqual(black)
+  // both ends of the picture: no part of the fill
+  expect(at(held, 39, 0)).toEqual(white)
+  expect(at(held, 39, 29)).toEqual(white)
+  // the shell compares these two: the tab still needs a copy (workspace/save.ts, unsavedEdit)
+  await vi.waitFor(() => expect(onEdit.mock.lastCall![0]).toBeGreaterThan(copy.rev!))
+  const next = await handle.save({ background: true })
+  expect(next.rev).toBe(onEdit.mock.lastCall![0])
+  expect(at(decodeTga(next.bytes), 39, 29)).toEqual(black)
+})
+
 it('agent Read sees the preceding Apply while Paste is decoding', async () => {
   const { handle, canvas } = await openTab()
   const agent = handle.agent!

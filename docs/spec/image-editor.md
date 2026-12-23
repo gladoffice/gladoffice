@@ -3875,7 +3875,11 @@ one chunk on use; the worker side stays out`.
       read the settled picture. Save waits for earlier edits even on an apparently unchanged
       document. Encoding holds the editor after format options are confirmed. The saved
       history place is the one read for encoding, so an edit during the subsequent write
-      stays unsaved. A recovery copy is declined while busy and never ends a held press.
+      stays unsaved. A recovery copy is declined while busy and never ends a held press. Its
+      encoding takes its queue turn but no hold, so no control turns inert under the person's
+      click and what they do meanwhile runs after it (`a recovery copy leaves the controls live
+while it encodes, and an edit waits for it`); only a canvas press is ignored, as during
+      any running command.
 
       The newer edits follow the same order: a picture the shell's image library inserts
       (its decode before the turn, its layer in one), Pixel art's pencil, pixel eraser and
@@ -3892,10 +3896,8 @@ one chunk on use; the worker side stays out`.
       dialog whose Apply took it (review 2026-12-16; `tests/busy-inert.test.ts`:
       `a hold makes the editor inert in the same frame, before the walk that frees the notice has loaded`).
       What turns inert loses the focus, so when the hold ends the focus goes back where it
-      was, unless the person moved it meanwhile: the first recovery copy of a new image
-      holds the editor (Save's encoding) a few seconds after it opens, and took the focus
-      from the command search's field opened meanwhile (`e2e/web/command-search-image.spec.ts`,
-      2026-12-18; `a hold gives the focus back where it was when it ends`).
+      was, unless the person moved it meanwhile (Save's encoding while a field has the focus;
+      `a hold gives the focus back where it was when it ends`).
       _While held:_
       the whole editor is inert but what is marked `data-busy-exempt` (the job's notice with its
       Cancel, Smart Upscale & Enhance's and Remove Background's dialogs; `inertExcept`), which
