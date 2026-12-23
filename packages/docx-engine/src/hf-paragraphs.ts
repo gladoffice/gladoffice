@@ -8,10 +8,13 @@ import { isWatermarkChild } from './watermark'
 
 type Range = { start: number; end: number }
 
+/** what makes Word put a content control's old text back */
+const BINDINGS = /<w(?:15)?:(?:dataBinding|showingPlcHdr)\b[^>]*\/>/g
+
 /**
  * The part's own paragraphs, also those in content controls: the reader (parse.ts) and the
  * save (patch.ts) both number them here, on the part's XML as it is (`HfParagraph.source`).
- * `bindings`: what makes Word refill the controls around the paragraph.
+ * `bindings`: the BINDINGS of the controls around the paragraph.
  */
 export function hfPartParagraphs(partXml: string) {
   const out: (Range & { watermark: boolean; bindings: Range[] })[] = []
@@ -25,9 +28,7 @@ export function hfPartParagraphs(partXml: string) {
       const content = child.name === 'w:sdt' ? firstElement(child.xml, 'w:sdtContent') : ''
       if (content.endsWith('</w:sdtContent>')) {
         const from = partXml.indexOf(content, at)
-        const own = partXml
-          .slice(at, from)
-          .matchAll(/<w(?:15)?:(?:dataBinding|showingPlcHdr)\b[^>]*\/>/g)
+        const own = partXml.slice(at, from).matchAll(BINDINGS)
         const bindings = [...own].map((m) => ({
           start: at + m.index,
           end: at + m.index + m[0].length,
@@ -146,4 +147,23 @@ export function withHiddenRuns(
       run.sdt && (runs.find((r) => r.sdt?.pr === run.sdt!.pr)?.sdt ?? withOwnKeys(run.sdt))
     return withRunAt(out, movedOffset(at, hidden!.text, textOf(runs)), { ...run, sdt })
   }, runs)
+}
+
+/** a line's `runs`, each content control in them unbound once its text is not the one it was read with */
+export function withoutStaleBindings(runs: Run[]): Run[] {
+  const unbind = (sdt: InlineSdt): InlineSdt => {
+    const within = runs.map((run) => {
+      let at = run.sdt
+      while (at && at.key !== sdt.key) at = at.parent
+      return !!at
+    })
+    // from its first run to its last: a field put between two halves of its text is a change too
+    const held = textOf(runs.slice(within.indexOf(true), within.lastIndexOf(true) + 1))
+    return {
+      ...sdt,
+      ...(held !== sdt.text ? { pr: sdt.pr.replace(BINDINGS, '') } : {}),
+      ...(sdt.parent ? { parent: unbind(sdt.parent) } : {}),
+    }
+  }
+  return runs.map((run) => (run.sdt ? { ...run, sdt: unbind(run.sdt) } : run))
 }

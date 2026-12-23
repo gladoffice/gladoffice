@@ -3,7 +3,7 @@
 // the text is in the model, the picture is not.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
-import { PAGE_MARK, parseDocx, saveDocx, type HfParagraph } from '../src/index'
+import { PAGE_MARK, parseDocx, saveDocx, type HfParagraph, type Run } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
 
 type ParsedDoc = Awaited<ReturnType<typeof parseDocx>>
@@ -245,6 +245,36 @@ describe('a header paragraph with a picture and text', () => {
     expect((await save(parsed, type(1, 'Beta'))).inner.startsWith(bound)).toBe(true)
     const { inner } = await save(parsed, type(0, 'Tel 2'))
     expect(inner).toMatch(/^<w:sdt><w:sdtPr><w:id w:val="9"\/><\/w:sdtPr>.*Tel 2/)
+  })
+
+  it('a bound control in a line loses the binding when its own text changes, not the text beside it', async () => {
+    const binding = '<w:dataBinding w:xpath="/a"/>'
+    const bound = control(text('Title')).replace('<w:picture/>', binding)
+    const parsed = await open(paragraph(bound + text(' v1')) + TEL)
+    const edit = (change: (title: Run, rest: Run) => Run[]) =>
+      save(parsed, ([line, tel]) => [
+        { ...line!, runs: change(line!.runs[0]!, line!.runs[1]!) },
+        tel!,
+      ])
+
+    const beside = await edit((title, rest) => [title, { ...rest, text: ' v2' }])
+    expect(beside.inner).toContain(binding)
+    expect(lines(beside.doc)).toEqual(['Title v2', 'Tel 1'])
+
+    // set_header_footer writes the whole line with its first run's formatting and control
+    const whole = await save(parsed, type(0, 'Title v1!'))
+    // a field put in the middle leaves the control's own characters as they were
+    const cut = await edit((title, rest) => [
+      { ...title, text: 'Ti' },
+      { text: PAGE_MARK },
+      { ...title, text: 'tle' },
+      rest,
+    ])
+    for (const { inner } of [whole, cut]) {
+      expect(inner).toContain('<w:sdtPr><w:id w:val="9"/></w:sdtPr>')
+      expect(inner).not.toContain('<w:dataBinding')
+    }
+    expect(lines(whole.doc)).toEqual(['Title v1!', 'Tel 1'])
   })
 
   it('moved and new lines go in the order of the model', async () => {

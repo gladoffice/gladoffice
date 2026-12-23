@@ -128,8 +128,8 @@ rules those cases hold:
   its properties, its bookmarks and the run children the model does not show (drawings, an
   emoji's `mc:AlternateContent`), each at its place in the text; split, the first part has
   them; deleted, a paragraph with them stays. Everything else in the part keeps its bytes:
-  tables, content controls (one whose text changed loses its data binding, or Word would put
-  the old text back) and paragraphs without a line. Text in a text box, floating or in line,
+  tables, content controls (one whose text changed, around the line or in it, loses its data
+  binding, or Word would put the old text back) and paragraphs without a line. Text in a text box, floating or in line,
   is edited in the box.
 - A watermark set, changed or removed without a header edit goes into the header the last
   section shows, its own or the one it inherits, after the other header edits of the save; no
@@ -154,6 +154,7 @@ rules those cases hold:
   - `header text beside the watermark of a gallery control is written once`
   - `text in an inline shape is edited in the shape`
   - `a line in a bound content control loses the binding when edited, not before`
+  - `a bound control in a line loses the binding when its own text changes, not the text beside it`
   - `a footer edit keeps the pictures and tables of a content control, once`
   - `set_header_footer keeps the text after a symbol and refuses a locked line` (docs-core)
   - `set_header_footer leaves a line whose text stays as it was` (docs-core)

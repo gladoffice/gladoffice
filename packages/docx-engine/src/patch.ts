@@ -50,7 +50,7 @@ import {
   type DocumentPass,
   type ParseExtras,
 } from './parse'
-import { hfPartParagraphs, withHiddenRuns } from './hf-paragraphs'
+import { hfPartParagraphs, withHiddenRuns, withoutStaleBindings } from './hf-paragraphs'
 import { rawPPrOf } from './parse-props'
 import { cleanupDocxOwnedResources } from './resource-cleanup'
 import { loadDocxZip } from './zip-load'
@@ -2418,7 +2418,7 @@ function headerFooterPartXml(
       const runs: Run[] = [...(para.anchors ?? [])]
       // a page-number field takes its run's format, as Word formats the result
       const field = (run: Run, instr: string): Run => ({ ...run, text: '1', instrField: instr })
-      for (const run of written) {
+      for (const run of withoutStaleBindings(written)) {
         if (
           run.text.includes(TOTAL_PAGES_MARK) ||
           run.text.includes(PAGE_MARK) ||
