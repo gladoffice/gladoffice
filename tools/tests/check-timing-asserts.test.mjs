@@ -133,6 +133,11 @@ test('a budget is checked in CI or on an idle machine, and only printed otherwis
   assert.match(perfSkipReason({}, 19, 20), /load is 19\.0, over 5/)
   assert.equal(perfSkipReason({ GLADOFFICE_PERF_MAX_LOAD: '25' }, 19, 20), '')
   assert.equal(perfSkipReason({ GLADOFFICE_PERF: '1' }, 40, 20), '')
+  assert.match(
+    perfSkipReason({ CI: 'true', GLADOFFICE_E2E_CPU_THROTTLE: '4' }, 1, 20),
+    /slowed 4 times/,
+  )
+  assert.equal(perfSkipReason({ CI: 'true', GLADOFFICE_E2E_CPU_THROTTLE: '1' }, 1, 20), '')
   const checked = []
   const expect = (value, label) => ({
     toBeLessThan: (limit) => checked.push([label, value, limit]),

@@ -166,7 +166,8 @@ load 17, and editors took over the 30 s expect default to open and opened at onc
   `tools/testing/perf-gate.mjs`, in E2E specs and unit tests alike, which always prints the
   measure and checks it only in CI (a runner does one job) or when the machine's 1-minute load
   is at most `GLADOFFICE_PERF_MAX_LOAD` (default a quarter of the cores, at least 2);
-  `GLADOFFICE_PERF=1` checks it at any load. A budget measured over several runs takes the
+  `GLADOFFICE_PERF=1` checks it at any load. A run with a slowed CPU
+  (`GLADOFFICE_E2E_CPU_THROTTLE`) only prints it. A budget measured over several runs takes the
   median (`median`, the same module) or the best of them; a first open or a first use is
   measured once, so its limit has a wider margin (several times what an idle machine takes,
   written beside it). A test whose point is a budget carries the `@perf` tag
