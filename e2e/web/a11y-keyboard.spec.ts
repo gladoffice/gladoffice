@@ -112,14 +112,33 @@ test('a ScreenTip shows above a modal dialog', async ({ page }) => {
   await dialog.locator('.bookmark-del').hover()
   const tip = frame.locator('.ui-screentip')
   await expect(tip).toBeVisible()
-  // the tip lets the pointer through; with the pointer on, what is drawn on top answers
-  const onTop = await tip.evaluate((el: HTMLElement) => {
-    el.style.pointerEvents = 'auto'
-    const box = el.getBoundingClientRect()
-    const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
-    return el.contains(hit)
-  })
-  expect(onTop).toBe(true)
+  // in the top layer, which draws the last one opened on top; a hit test cannot tell, as the
+  // tip, outside the modal dialog, is inert
+  expect(await tip.evaluate((el) => el.matches(':popover-open'))).toBe(true)
+})
+
+test('SVG Export: Tab goes from the close button to Download, past the preview', async ({
+  page,
+}) => {
+  test.skip(!featureSvg, 'this build has no SVG editor')
+  await page.goto('./')
+  await page.locator('.create-card.svg').click()
+  const root = await editor(page, 'svg')
+  await root.locator('.gladoffice-file-menu-trigger').press('Enter')
+  await root
+    .getByRole('menuitem', { name: /^Export/ })
+    .first()
+    .press('Enter')
+  const dialog = page.locator('.export-dialog')
+  const close = dialog.locator('[data-close]')
+  await expect(close).toBeFocused()
+  const download = dialog.locator('.gladoffice-dialog-primary')
+  const at = (el: Element) => el === document.activeElement
+  for (let i = 0; i < 40 && !(await download.evaluate(at)); i++) {
+    await page.keyboard.press(tabKey(page))
+    await expect(close).not.toBeFocused()
+  }
+  await expect(download).toBeFocused()
 })
 
 test("a toast's Undo works while a modal dialog is open", async ({ page }) => {
@@ -177,7 +196,8 @@ for (const card of cards) {
     // Sheets' grid takes Shift+Tab (the previous cell) once it has the focus: F6 is its way out
     if (card.id === 'sheets' && (await focusPlace(page)) === 'editor')
       await page.keyboard.press('F6')
-    expect(await focusPlace(page)).not.toBe('editor')
+    // the editor's frame asks the shell to take the focus with a message
+    await expect.poll(() => focusPlace(page)).not.toBe('editor')
     // deep in the editor (a surface that keeps Tab for itself included), F6 is the way out
     await file.focus()
     for (let i = 0; i < 25; i++) await page.keyboard.press('Tab')

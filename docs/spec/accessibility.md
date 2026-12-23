@@ -213,6 +213,7 @@ Acceptance:
 - `docs: Escape in Version history gives the focus back to the editor`, and `sheets: …` (the
   shell's dialogs close onto the editor; the grid takes the focus)
 - `a ScreenTip shows above a modal dialog`
+- `SVG Export: Tab goes from the close button to Download, past the preview`
 - `a toast's Undo works while a modal dialog is open`
 
 The scan leaves out, by name, buttons whose letters are a picture of what they do (Bold's B,

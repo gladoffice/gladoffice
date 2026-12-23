@@ -24,6 +24,8 @@ afterEach(async () => {
   host = undefined
   setEditorErrorHandler(undefined)
   vi.useRealTimers()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   document.body.replaceChildren()
 })
 
@@ -203,6 +205,25 @@ it('a toast waits while the keyboard focus is on it, then gives the focus back',
   before.focus()
   wait(1300)
   expect(toast()).toBeNull()
+})
+
+it('a toast waits under a mouse, not after a tap, which a touch browser keeps as :hover', () => {
+  open()
+  const matches = HTMLElement.prototype.matches
+  vi.spyOn(HTMLElement.prototype, 'matches').mockImplementation(function (
+    this: HTMLElement,
+    selector: string,
+  ) {
+    return selector === ':hover' || matches.call(this, selector)
+  })
+  for (const mouse of [true, false]) {
+    vi.stubGlobal('matchMedia', () => ({ matches: mouse }))
+    showToast('Slides deleted', 'info')
+    flushSync()
+    vi.advanceTimersByTime(20_000)
+    flushSync()
+    expect(toast() !== null).toBe(mouse)
+  }
 })
 
 it("a toast's action button runs its action and closes the toast", () => {

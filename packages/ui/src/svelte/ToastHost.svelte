@@ -34,7 +34,9 @@
   }
   /** the toast's time is over: it waits on while the pointer or the keyboard focus is on it */
   const expire = (): void => {
-    if (pill?.matches(':hover') || pill?.querySelector(':focus-visible'))
+    // a touch browser keeps :hover on the last element tapped
+    const hovered = pill?.matches(':hover') && matchMedia('(hover: hover)').matches
+    if (hovered || pill?.querySelector(':focus-visible'))
       hideTimer = window.setTimeout(expire, 1000)
     else hide()
   }
@@ -46,6 +48,7 @@
    */
   let home: Element | null = null
   const place = (node: HTMLElement): void => {
+    const document = node.ownerDocument
     const parent =
       document.activeElement?.closest('dialog[open]') ??
       [...document.querySelectorAll('dialog[open]')].at(-1) ??

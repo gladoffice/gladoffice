@@ -77,6 +77,8 @@
     open = true
   }
   async function caretKey(event: KeyboardEvent): Promise<void> {
+    // with the list closed too, Escape drops what was typed
+    if (event.key === 'Escape') draft = null
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
     event.preventDefault()
     if (!open) show()

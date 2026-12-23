@@ -776,7 +776,13 @@
           <strong>{t('export.preview')}</strong>
           <span>{t(lottieFormat ? 'export.source' : 'export.live')}</span>
         </div>
-        <iframe title={t('export.previewAria')} sandbox="" srcdoc={trustedHtml(preview)}></iframe>
+        <!-- a still picture, no Tab stop: wrapTab cannot follow the focus into a frame -->
+        <iframe
+          title={t('export.previewAria')}
+          tabindex="-1"
+          sandbox=""
+          srcdoc={trustedHtml(preview)}
+        ></iframe>
       </div>
     </div>
 

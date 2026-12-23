@@ -72,6 +72,19 @@ describe('EditableMenuSelect', () => {
     expect(box.commits).toEqual(['Georgia'])
   })
 
+  it('Escape on the caret of a closed list drops the typed text', () => {
+    const box = setup()
+    box.focus()
+    box.type('Georgia')
+    const caret = box.target.querySelector<HTMLElement>('.menu-select-caret')!
+    box.blurTo(caret)
+    keydown(caret, { key: 'Escape' })
+    flushSync()
+    expect(box.input.value).toBe('Aptos')
+    box.blurTo(box.outside)
+    expect(box.commits).toEqual([])
+  })
+
   it('Enter commits and Escape reverts', () => {
     const box = setup()
     box.focus()
