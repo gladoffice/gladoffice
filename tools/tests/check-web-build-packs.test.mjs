@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { packedCopyErrors } from '../check-web-build/packs.mjs'
 import { unbundledUrlErrors } from '../check-web-build/sites.mjs'
+import { OPTIONAL_GROUPS } from '../packs/packs-lib.mjs'
 
 const sha = (text) => createHash('sha256').update(text).digest('hex')
 /** a pin for `text`, as packs.json writes it */
@@ -98,13 +99,13 @@ test('a large file is compared by size only, a size change still fails', (t) => 
 })
 
 test('an optional packed folder the build left out is not checked', (t) => {
-  const withMaps = { ...pins, 'packages/geo/files/countries.json': pin('{"countries":[]}') }
+  const withMotion = { ...pins, 'packages/templates/assets/motion/film.webp': pin('poster') }
   const root = folder(t, builtFiles)
   assert.deepEqual(
-    packedCopyErrors({ dist: join(root, 'dist'), report: {}, pins: withMaps }).errors,
+    packedCopyErrors({ dist: join(root, 'dist'), report: {}, pins: withMotion }).errors,
     [],
   )
-  // a required folder left out fails, the SVG asset library and the fonts among them
+  // a required folder left out fails: the SVG asset library, the fonts and the maps' data
   const files = { ...builtFiles }
   delete files['dist/templates/svg/library/index.json']
   delete files['dist/templates/svg/library/bundles/animals.json']
@@ -114,31 +115,47 @@ test('an optional packed folder the build left out is not checked', (t) => {
   const errors = packedCopyErrors({
     dist: join(noFonts, 'dist'),
     report: {},
-    pins: withMaps,
+    pins: { ...withMotion, 'packages/geo/files/countries.json': pin('{"countries":[]}') },
   }).errors.join('\n')
   assert.match(errors, /fonts\/manifest\.json/)
   assert.match(errors, /templates\/svg\/library\/index\.json/)
-  assert.doesNotMatch(errors, /geo/)
+  assert.match(errors, /templates\/geo\/countries\.json/)
+  assert.doesNotMatch(errors, /motion/)
 })
 
-test('a deploy refuses a build without a pinned pack, an optional one and the speech files too', (t) => {
-  const all = {
-    ...pins,
-    'packages/geo/files/countries.json': pin('{"countries":[]}'),
-    'packages/tts/files/model.onnx': pin('model'),
+test('a deploy refuses a build without any one optional pack', (t) => {
+  // where a deploy's build, with font sites, puts each optional group's files; Smart Denoise's
+  // model is check-deploy's own refusal and Colorize has no pack (tools/packs/optional.mjs)
+  const built = {
+    models: ['packages/model-library/files/models/a.glb', 'dist/templates/models/models/a.glb'],
+    tts: ['packages/tts/files/model.onnx', 'dist/tts/0a1b/files.json'],
+    motion: ['packages/templates/assets/motion/film.webp', 'dist/templates/motion/film.webp'],
+    'music-scores': [
+      'packages/music-library/library/scores/air.mxl',
+      'dist/templates/music/scores/air.mxl',
+    ],
+    dict: ['packages/fonts/dict/en-us-10-2.bdic', 'dist-font/dict/en-us-10-2.bdic'],
   }
-  const root = folder(t, builtFiles)
-  const check = (dir) =>
-    packedCopyErrors({ dist: join(dir, 'dist'), report: {}, pins: all, deploy: true }).errors
-  const errors = check(root).join('\n')
-  assert.match(errors, /templates\/geo\/countries\.json/)
-  assert.match(errors, /no speech files \(dist\/tts\/\)/)
-  const whole = folder(t, {
-    ...builtFiles,
-    'dist/templates/geo/countries.json': '{"countries":[]}',
-    'dist/tts/0a1b/files.json': '{}',
-  })
-  assert.deepEqual(check(whole), [])
+  assert.deepEqual(
+    OPTIONAL_GROUPS.filter((group) => !built[group]),
+    ['colorize', 'denoise'],
+  )
+  const all = Object.fromEntries(Object.values(built).map(([source]) => [source, pin('bytes')]))
+  const check = (files, deploy) =>
+    packedCopyErrors({
+      dist: join(folder(t, files), 'dist'),
+      report: { fontSites: ['https://font0.example/'] },
+      pins: all,
+      deploy,
+    }).errors
+  const whole = Object.fromEntries(Object.values(built).map(([, copy]) => [copy, 'bytes']))
+  assert.deepEqual(check(whole, true), [])
+  for (const [group, [, copy]] of Object.entries(built)) {
+    const files = { ...whole }
+    delete files[copy]
+    assert.match(check(files, true).join('\n'), new RegExp(`--group ${group}\\b`), group)
+    assert.deepEqual(check(files, false), [], group)
+  }
 })
 
 test('a sparse build skips the pinned pictures', (t) => {

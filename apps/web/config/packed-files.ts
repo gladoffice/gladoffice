@@ -22,9 +22,9 @@ export function sparseBuild(env: Record<string, string | undefined>): boolean {
  * (docs/spec/architecture.md, Large files outside git). A build without them would
  * ship empty frames and fail on the font manifest; one with other bytes under a
  * pinned name ships old files. Names and sizes only: hashing 5 GB on every build
- * costs more than the rare same-size change it would catch. Files of a pack not
- * published yet (tools/packs/optional.mjs, the model library) may be missing: one line
- * warns and the build goes on without them.
+ * costs more than the rare same-size change it would catch. Files of an optional pack
+ * (tools/packs/optional.mjs) may be missing: one line warns and the build goes on
+ * without them.
  * A sparse build (`sparse`) skips the template pictures only.
  */
 export function assertPackedFiles(repoRoot: string, { sparse = false } = {}): void {
@@ -53,7 +53,7 @@ export function assertPackedFiles(repoRoot: string, { sparse = false } = {}): vo
   }
   if (optional)
     console.warn(
-      `${optional} packed file(s) of a pack not published yet (the model library) are missing; building without them.`,
+      `${optional} packed file(s) of optional packs (tools/packs/optional.mjs) are missing; building without them.`,
     )
   if (stale.length)
     throw new Error(

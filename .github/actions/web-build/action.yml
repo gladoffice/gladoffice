@@ -20,8 +20,7 @@ runs:
     # with the build. The push build's (web.yml, Keep the build for the shards, which says
     # what reads each), and for the specs that set push leaves out: the template picture the
     # image editor specs open and the style thumbnails template-site.spec.ts lists (not the
-    # 7 GB picture pack: the served copies are in dist/), and the geo pack, without which
-    # video-map.spec.ts skips
+    # 7 GB picture pack: the served copies are in dist/)
     - name: List the build's files, for the check after each download
       shell: bash
       run: node tools/ci/web-dist-files.mjs write

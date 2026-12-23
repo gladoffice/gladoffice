@@ -31,6 +31,7 @@ import { MAX_QUARANTINED, QUARANTINED, quarantineGrep } from '../../e2e/web/quar
 import { NEW_FONT_SITE } from '../../packages/fonts/src/sites.mjs'
 import { NEW_PICTURE_SITE } from '../../packages/templates/scripts/picture-sites.mjs'
 import { FOLDERS, LIST } from '../ci/web-dist-files.mjs'
+import { GROUP_NAMES, OPTIONAL_GROUPS } from '../packs/packs-lib.mjs'
 
 const repo = new URL('../../', import.meta.url)
 const workflow = (name) => readFileSync(new URL(`.github/workflows/${name}`, repo), 'utf8')
@@ -619,8 +620,16 @@ test("the full build carries every file the shards' specs read from disk: the pu
   }
   // template-site.spec.ts lists the style pictures' thumbnails
   assert.ok(full.includes('packages/templates/assets/img/thumb'))
-  // video-map.spec.ts skips without the geo pack, which the full build ships
-  assert.ok(full.includes('packages/geo/files'))
+  // video-map.spec.ts skips without the geo pack, which both builds ship
+  assert.ok(push.includes('packages/geo/files'))
+})
+
+test('the push build fetches every pack group a build refuses to go without, but the template pictures', () => {
+  const packs = /build: 'true'\n\s+packs: (\S+)/.exec(job(workflow('web.yml'), 'build'))[1]
+  const fetched = packs.split(',')
+  for (const group of GROUP_NAMES)
+    if (group !== 'img' && !OPTIONAL_GROUPS.includes(group))
+      assert.ok(fetched.includes(group), `web.yml's build fetches ${group}`)
 })
 
 test('every job that takes the full build checks that all of it arrived', () => {

@@ -289,7 +289,7 @@ describe('fetching', () => {
       'fonts-1-01.tar',
       'models-1-01.tar',
     ])
-    // the groups the push tier's web build fetches (web.yml) leave the list once published
+    // optional.mjs gives the reason of each
     assert.deepEqual(OPTIONAL_GROUPS, [
       'models',
       'tts',
@@ -297,7 +297,6 @@ describe('fetching', () => {
       'denoise',
       'motion',
       'music-scores',
-      'geo',
       'dict',
     ])
     const clone = tree({})

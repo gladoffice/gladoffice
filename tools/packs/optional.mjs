@@ -2,29 +2,25 @@
 /**
  * Packed folders whose files may be missing (docs/spec/architecture.md, Large files outside
  * git): `assets:fetch` says so in one line and goes on, and the build warns instead of
- * refusing. A folder leaves this list once its pack is published and every job that builds
- * the web app fetches it. The push tier's sparse build (.github/workflows/web.yml) fetches
- * the fonts, the model and SVG asset libraries and the AI fill's model only, so a folder it
- * does not fetch stays here, or that build would refuse without it: add the group to web.yml's
- * `packs:` first, then remove the folder here.
- *
- * Published, not fetched by that build: the speech files (docs/spec/tts.md, 6), Smart Denoise's
- * model (docs/spec/image-editor.md, Smart Denoise), the video templates' motion previews
- * (docs/spec/architecture.md, Templates, Motion previews), the classical MusicXML scores
- * (docs/spec/music-library.md, MusicXML pack), the maps' data (docs/spec/map-element.md, 1) and
- * the desktop app's spelling dictionaries (docs/spec/desktop-electron.md, Spelling in the
- * documents editor). No pack yet: Colorize's model (docs/spec/image-editor.md, Colorize).
- * The model library stays until its packs' upload is confirmed (TODO.md, 3D, before Beta
- * release; docs/spec/scene3d.md, Model library).
+ * refusing, so a checkout or the push tier's build (.github/workflows/web.yml) can do without
+ * them. A deploy cannot: tools/check-deploy.mjs refuses a build without any pinned pack.
+ * A new group stays off this list, and web.yml's build fetches it, unless it is large and the
+ * app says or hides what is missing. Each line gives its reason.
  */
 export const OPTIONAL_FOLDERS = [
+  // 67 MB; the library browser says that the library is not available
   'packages/model-library/files/',
+  // 56 MB; offline speech says that it is not available
   'packages/tts/files/',
+  // no pack yet (Beta, docs/spec/image-editor.md, Colorize)
   'packages/cutout/colorize/',
+  // 57 MB; the image editor hides Smart Denoise
   'packages/cutout/denoise/',
+  // 13 MB; a video card draws its live render instead, and the build asks for no poster
   'packages/templates/assets/motion/',
-  'packages/geo/files/',
+  // 46 MB, for the library's Download › MusicXML only
   'packages/music-library/library/scores/',
+  // 258 MB, for the font site only: the desktop app downloads its spelling dictionaries there
   'packages/fonts/dict/',
 ]
 

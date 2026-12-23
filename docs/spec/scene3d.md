@@ -991,15 +991,14 @@ language now` (`apps/scene3d/tests/agent.test.ts`).
     tool):** run `bun run assets:upload --run` to attach the new `models-*.tar` pack to
     its `assets-YYYYMMDD` release (until then `bun run assets:fetch --from <dir>` reads
     the packs from a local folder laid out `<dir>/<tag>/<pack>`), then deploy the
-    template site as usual: its `models/` folder comes with it. Then remove the model
-    library's line from `tools/packs/optional.mjs`.
-  - **Optional until published:** the `models` pack is not uploaded until the owner does
-    it, so its group is optional (`tools/packs/optional.mjs`, one list): a build, a dev
+    template site as usual: its `models/` folder comes with it.
+  - **Optional** (`tools/packs/optional.mjs`; 67 MB): a build, a dev
     server, the tests, `check:binaries` and the postinstall hint never refuse or fail
     because model files are missing (the build warns in one line, writes no `models/`
-    folder, and the library browser shows that the library is not available);
-    `bun run assets:fetch` fetches pictures and fonts as before and says in one line that
-    the models pack is not published yet and that `--from <dir>` takes a local copy, with
+    folder, and the library browser shows that the library is not available; a deploy
+    refuses such a build). While a new models pack is not uploaded, `bun run assets:fetch`
+    fetches the other packs and says in one line that
+    it is not published yet and that `--from <dir>` takes a local copy, with
     exit code 0; `assets:status` counts the missing model files in one line apart.
     `bun run assets:fetch --group models --from <dir>` fetches the models alone (a
     checkout without the pictures). Tests: `a pack not published yet is left out in one
@@ -1134,7 +1133,7 @@ recipe/gallery/<id>.json`, listed in `gallery.ts`, its name a `recipe…` key of
 - **(g) Limits and hosting.** A sample GLB is at most 3,000,000 bytes (it may embed
   library models, which are at most 2,000,000 each), at most 300,000 triangles, textures
   at most 1024 px, no Draco, meshopt or Basis (no decoder needed). The files travel in
-  the `models` pack (optional until published, as the model library's) and are served
+  the `models` pack (optional, as the model library's) and are served
   beside them under the template files' `models/` folder (`models/scenes/`,
   `models/scene-thumbs/`; the template site's file limit counts them).
 - **The list in the editor** (built in step 2, lazily as the library browser): File ›

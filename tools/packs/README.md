@@ -5,7 +5,7 @@
 The packs of files kept out of git (template pictures, hosted fonts, the model library, the SVG
 asset library): `packs.mjs` (the CLI: `fetch`, `status`, `hint`, `pack`, `prune`, `upload`; its
 header lists every flag), `packs-lib.mjs` (the library), `optional.mjs` (groups whose files may be
-missing: a pack not published yet, or one the push tier's web build does not fetch),
+missing, each with its reason; a deploy refuses a build without them),
 `snapshots.mjs` (the template data and the music library, each pinned as one pack). The packs are releases of the separate repository `gladoffice/assets`
 (`packs.json` `"repo"`; owner decision, 2026-12-18), so this repository's Releases hold only app
 releases. Spec: `docs/spec/architecture.md` › Large files outside git. Tests:

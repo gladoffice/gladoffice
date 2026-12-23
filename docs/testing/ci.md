@@ -119,12 +119,12 @@ typecheck is in test:all or typecheck:all`, `every test file of the tools is in 
   snapshot).
 - `web.yml` › `build`: one sparse `build:web` (`GLADOFFICE_SPARSE_BUILD=1`; of the packs only
   the hosted fonts, the model and SVG asset libraries, which the 3D model and fly-through
-  layer specs draw, the template data, the music library and the PDF editor's files, once they
-  are pinned, and the AI fill's model, with a step that fails when the build lacks it)
+  layer specs draw, the maps' data, the template data, the music library and the PDF editor's
+  files, and the AI fill's model, with a step that fails when the build lacks it)
   and `check-web-build`, uploaded with the content site
   (`dist-usercontent/`, which the preview needs to start), the sheets fixtures, the hosted-font
-  lists, the model library's files, the SVG asset library's index (the asset specs count
-  the library from it), the PDF editor's fonts, the templates' search words, the few templates
+  lists, the model library's files, the maps' data (`video-map.spec.ts` skips without it), the
+  SVG asset library's index (the asset specs count the library from it), the PDF editor's fonts, the templates' search words, the few templates
   and the one piece the specs open, and the generated WASM for the shards (the specs that run
   the real CLI build its bundle from the checkout, and the shards fetch no packs and build no
   WASM); `web-dist-full` below holds the same folders. The Chromium shards (on Windows none)
@@ -245,9 +245,8 @@ record new visual-diff baselines after an intended change:
   E2E shards, the render harness, the visual diff, the UI sweep, Lighthouse and the
   accessibility scan. The shards fetch no packs, so it carries every folder of the push
   tier's `web-dist` and the pack files the specs that set `push` leaves out read from disk:
-  the template picture the image editor specs open, the style thumbnails
-  `template-site.spec.ts` lists and the geo pack (`video-map.spec.ts` skips without it);
-  not the 7 GB picture pack, whose served copies are in `dist/`
+  the template picture the image editor specs open and the style thumbnails
+  `template-site.spec.ts` lists; not the 7 GB picture pack, whose served copies are in `dist/`
   (`tools/tests/e2e-ci-specs.test.mjs` checks the list). Like the deployed build it carries
   the pinned office converter (`.github/actions/office-converter`, which the releases use
   too): in these suites a converter spec fails instead of skipping when the build has none
