@@ -267,6 +267,11 @@ export default {
   lossMasks: 'maski przycinające i wektorowe',
   lossAdjustments: 'niektóre warstwy dopasowania i wypełnienia',
   lossGuides: 'linie pomocnicze',
+  lossChannels: 'kanały alfa',
+  lossPaths: 'zapisane ścieżki',
+  lossComps: 'kompozycje warstw',
+  lossMotion: 'film ze zdjęcia ruchomego',
+  lossHdr: 'Zapis pomija mapę wzmocnienia HDR, więc na ekranie HDR zdjęcie wygląda na mniej jasne.',
   lossColors:
     'Kolory spoza sRGB zostały przekonwertowane na sRGB; przy zapisie zapisywane są przekonwertowane kolory.',
 } satisfies Record<keyof typeof en, string>

@@ -257,5 +257,10 @@ export default {
   lossMasks: '剪贴蒙版和矢量蒙版',
   lossAdjustments: '部分调整图层和填充图层',
   lossGuides: '参考线',
+  lossChannels: 'Alpha 通道',
+  lossPaths: '已存储的路径',
+  lossComps: '图层复合',
+  lossMotion: '动态照片中的视频',
+  lossHdr: '保存时不会保留 HDR 增益图，因此照片在 HDR 屏幕上看起来没有那么亮。',
   lossColors: 'sRGB 以外的颜色已转换为 sRGB；保存时写入的是转换后的颜色。',
 } satisfies Record<keyof typeof en, string>

@@ -267,6 +267,12 @@ export default {
   lossMasks: 'masker kliping dan masker vektor',
   lossAdjustments: 'beberapa lapisan penyesuaian dan isian',
   lossGuides: 'garis panduan',
+  lossChannels: 'saluran alfa',
+  lossPaths: 'path tersimpan',
+  lossComps: 'komposisi lapisan',
+  lossMotion: 'video dari foto bergerak',
+  lossHdr:
+    'Penyimpanan tidak menyertakan peta gain HDR, sehingga foto tampak kurang terang di layar HDR.',
   lossColors:
     'Warna di luar sRGB telah dikonversi ke sRGB; penyimpanan menulis warna hasil konversi.',
 } satisfies Record<keyof typeof en, string>

@@ -267,6 +267,12 @@ export default {
   lossMasks: 'uitknipmaskers en vectormaskers',
   lossAdjustments: 'sommige aanpassings- en opvullagen',
   lossGuides: 'hulplijnen',
+  lossChannels: 'alfakanalen',
+  lossPaths: 'opgeslagen paden',
+  lossComps: 'laagcomposities',
+  lossMotion: 'de video van de bewegende foto',
+  lossHdr:
+    'Bij het opslaan wordt de HDR-gainmap weggelaten, waardoor de foto op een HDR-scherm minder helder lijkt.',
   lossColors:
     'Kleuren buiten sRGB zijn geconverteerd naar sRGB; bij het opslaan worden de geconverteerde kleuren weggeschreven.',
 } satisfies Record<keyof typeof en, string>

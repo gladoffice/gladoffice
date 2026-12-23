@@ -8,8 +8,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
 import { encodePng } from '@gladoffice/platform/png'
 import { mountEditor } from '../src/shell.svelte'
-import { icc, jpegFile } from './file-parts'
+import { exifBlock, icc, jpegFile } from './file-parts'
 import { stubBrowser } from './harness'
+
+// the format worker's answers, without a worker
+vi.mock('../src/formats/run', async () => ({
+  runFormat: (await import('../src/formats/formats.worker')).answer,
+}))
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -151,6 +156,36 @@ describe('opening notices', () => {
     expect(notice()).not.toMatch(/first save asks/)
     expect(context.onSaveAsFirst).not.toHaveBeenCalled()
     handle.dispose()
+  })
+
+  it('every Save of the tab carries what the opened file held, not what the last Save wrote', async () => {
+    const photo = jpegFile({ exif: exifBlock() })
+    const { handle } = await opened('photo.jpg', photo, 'image/jpeg')
+    OffscreenCanvas.prototype.convertToBlob = async () =>
+      new Blob([encodePng(1, 1, new Uint8Array(4)).slice()], { type: 'image/png' })
+    // a BMP has no room for the EXIF
+    const bmp = await handle.save({ format: 'bmp' })
+    handle.saved!(bmp)
+    // an AI's save, which opens no options card
+    const png = await handle.save({ format: 'png', agent: true })
+    expect(Buffer.from(bmp.bytes).includes('Kamera')).toBe(false)
+    expect(Buffer.from(png.bytes).includes('Kamera')).toBe(true)
+    handle.dispose()
+  })
+
+  it('a photo with an HDR gain map says so and saves in place, a motion photo asks', async () => {
+    const hdr = await opened('a.jpg', jpegFile({ xmp: '<a hdrgm:Version="1.0"/>' }), 'image/jpeg')
+    await vi.waitFor(() => expect(hdr.notice()).toMatch(/gain map/))
+    expect(hdr.context.onSaveAsFirst).not.toHaveBeenCalled()
+    hdr.handle.dispose()
+    const motion = await opened(
+      'b.jpg',
+      jpegFile({ xmp: '<a GCamera:MotionPhoto="1"/>' }),
+      'image/jpeg',
+    )
+    await vi.waitFor(() => expect(motion.notice()).toMatch(/motion photo.*first save asks/))
+    expect(motion.context.onSaveAsFirst).toHaveBeenCalledTimes(1)
+    motion.handle.dispose()
   })
 
   it('a wide-gamut photo says its colours are converted and saves in place', async () => {

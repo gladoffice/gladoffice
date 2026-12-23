@@ -3,6 +3,10 @@
 // (docs/spec/image-editor.md, Full image editor → Formats). Every read is bounds-checked:
 // these files come from anywhere.
 
+export const latin1 = (b: Uint8Array, from: number, to: number) =>
+  String.fromCharCode(...b.subarray(from, to))
+export const viewOf = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength)
+
 /** a tag's value: its type, count and where its bytes start in the file */
 export interface Entry {
   type: number

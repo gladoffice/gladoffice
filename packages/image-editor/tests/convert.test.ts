@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // The codecs without the editor (`@gladoffice/image-editor/codec`; docs/spec/conversions.md,
 // Batch images): imported by the package's name, as the batch tool and the PDF editor do.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import * as codec from '@gladoffice/image-editor/codec'
+
+// the format worker's answers, without a worker
+vi.mock('../src/formats/run', async () => ({
+  runFormat: (await import('../src/formats/formats.worker')).answer,
+}))
 
 describe('the codec entry', () => {
   it('opens, resizes and writes pictures in a named format without the editor', async () => {

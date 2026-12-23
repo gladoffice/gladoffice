@@ -5,35 +5,55 @@ import { concat, pngChunk } from '@gladoffice/platform/png'
 import { jpegSegments } from '@gladoffice/ooxml-repair/jpeg'
 import { webpChunks } from '@gladoffice/ooxml-repair/webp'
 import { zlibSync } from 'fflate'
-import { tiffAt } from './ifd'
-import { isRgbProfile, tiffPage } from './losses'
-import { pngParts, withChunksAfterHead } from './png-info'
+import { latin1 as text, tiffAt, viewOf } from './ifd'
+import { ICC_ID, isRgbProfile, jpegParts, tiffPage, XMP_ID } from './losses'
+import { pngParts, withChunksAfterHead, withPngChunks } from './png-info'
+
+/** a TIFF tag: its number, its field type and its bytes, or its numbers (SHORT and RATIONAL) */
+type Tag = [number, number, Uint8Array | number[]]
 
 interface Parts {
   /** a TIFF block, as every container holds EXIF */
   exif?: Uint8Array | undefined
   xmp?: Uint8Array | undefined
+  iptc?: Uint8Array | undefined
   icc?: Uint8Array | undefined
-  /** a TIFF's own tags: tag, field type, bytes */
-  tags?: [number, number, Uint8Array][]
+  /** the browser converted the samples to sRGB from the file's profile */
+  converted?: boolean
+  /** a TIFF's own tags */
+  tags?: Tag[]
+  /** a PSD's resolution resource */
+  resolution?: Uint8Array | undefined
 }
 
 const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0))
-const text = (b: Uint8Array, from: number, to: number) =>
-  String.fromCharCode(...b.subarray(from, to))
-const viewOf = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength)
 const isPng = (b: Uint8Array) => text(b, 1, 4) === 'PNG'
 const isPsd = (b: Uint8Array) => text(b, 0, 4) === '8BPS'
 
 const EXIF = 'Exif\0\0'
-const XMP = 'http://ns.adobe.com/xap/1.0/\0'
+const PHOTOSHOP = 'Photoshop 3.0\0'
 
-/** the TIFF tags copied: description, make, model, software, date, artist, XMP, copyright, IPTC */
-const TIFF_TAGS = [270, 271, 272, 305, 306, 315, 700, 33432, 33723]
-const ICC_TAG = 34675
+/** the TIFF tags copied: description, make, model, software, date, artist, copyright */
+const TIFF_TAGS = [270, 271, 272, 305, 306, 315, 33432]
+/** and its resolution: across, down and the unit */
+const TIFF_SIZES = [282, 283, 296]
+const [XMP_TAG, IPTC_TAG, ICC_TAG] = [700, 33723, 34675]
 
-/** the EXIF block for an upright picture, without its thumbnail (the picture before the edit) */
-function uprightExif(block: Uint8Array): Uint8Array | undefined {
+/** Photoshop's image resources, in a PSD and in a JPEG's APP13 */
+const [RESOLUTION, IPTC, ICC, PSD_EXIF, PSD_XMP] = [1005, 1028, 1039, 1058, 1060]
+
+/** how a PNG's EXIF turns it, for a reader that hands on the samples as stored */
+export function pngOrientation(png: Uint8Array): number {
+  const { exif } = pngParts(png)
+  const head = exif && tiffAt(exif, 0)
+  return head?.tiff.nums(head.tiff.ifd(head.first)?.entries.get(0x112))[0] ?? 1
+}
+
+/**
+ * the EXIF block for an upright picture, without its thumbnail (the picture before the edit);
+ * `converted` samples are sRGB, whatever the camera wrote
+ */
+function uprightExif(block: Uint8Array, converted: boolean): Uint8Array | undefined {
   const b = block.slice()
   const head = tiffAt(b, 0)
   const main = head?.tiff.ifd(head.first)
@@ -53,47 +73,94 @@ function uprightExif(block: Uint8Array): Uint8Array | undefined {
   }
   const next = first + 2 + tiff.u16(first) * 12
   b.fill(0, next, next + 4)
+  if (!converted) return b
+  const sub = (entries: typeof main.entries | undefined, tag: number) => {
+    const at = tiff.nums(entries?.get(tag))[0]
+    return at ? tiff.ifd(at)?.entries : undefined
+  }
+  const exif = sub(main.entries, 0x8769)
+  const space = exif?.get(0xa001)
+  if (space) viewOf(b).setUint16(space.at, 1, tiff.le)
+  // the interoperability index: R03 is Adobe RGB, R98 sRGB
+  const index = sub(exif, 0xa005)?.get(1)
+  if (index && tiff.text(index) === 'R03') b.set(ascii('R98'), index.at)
   return b
 }
 
-/** the XMP packet for an upright picture, without thumbnails and the pointer to an extended part */
+/**
+ * the XMP packet for an upright picture, without what the saved file has not: thumbnails, an
+ * extended part, a motion photo's video, a gain map, and our own PSD's texts and paper (psd-text.ts)
+ */
 function uprightXmp(packet: Uint8Array): Uint8Array {
   const xml = new TextDecoder().decode(packet)
   const out = xml
     .replace(/(tiff:Orientation(?:=["']|>))\d/g, (_, name: string) => `${name}1`)
-    .replace(/<(xmp|xap):Thumbnails>[\s\S]*?<\/\1:Thumbnails>/g, '')
-    .replace(/\s+xmpNote:HasExtendedXMP="[^"]*"/g, '')
+    .replace(/<((?:xmp|xap):Thumbnails|Container:Directory)\b[^>]*>[\s\S]*?<\/\1>/g, '')
+    .replace(/<((?:hdrgm|gladoffice):\w+|\w+:(?:MotionPhoto|MicroVideo)\w*)>[^<]*<\/\1>/g, '')
+    .replace(
+      /\s+(?:xmpNote:HasExtendedXMP|hdrgm:\w+|\w+:(?:MotionPhoto|MicroVideo)\w*)=(["'])[^"']*\1/g,
+      '',
+    )
+    .replace(/<rdf:Description rdf:about="" xmlns:gladoffice="[^"]*"><\/rdf:Description>/g, '')
   return out === xml ? packet : new TextEncoder().encode(out)
 }
 
-function psdProfile(b: Uint8Array): Uint8Array | undefined {
+/** the image resources in `b` from `at` to `end`: the data of each by its number */
+function resourcesIn(b: Uint8Array, at: number, end: number): Map<number, Uint8Array> {
   const view = viewOf(b)
-  let at = 30 + view.getUint32(26)
-  const end = at + 4 + view.getUint32(at)
-  for (at += 4; at + 12 <= end;) {
-    const id = view.getUint16(at + 4)
+  const out = new Map<number, Uint8Array>()
+  while (at + 12 <= end) {
     // the name is a Pascal string padded to an even length
     const size = at + 6 + ((b[at + 6]! + 2) & ~1)
     const length = view.getUint32(size)
-    if (id === 1039) return b.subarray(size + 4, size + 4 + length)
+    out.set(view.getUint16(at + 4), b.subarray(size + 4, size + 4 + length))
     at = size + 4 + length + (length & 1)
   }
-  return undefined
+  return out
+}
+
+function resource(id: number, data: Uint8Array): Uint8Array {
+  const block = new Uint8Array(12 + data.length + (data.length & 1))
+  block.set(ascii('8BIM'))
+  viewOf(block).setUint16(4, id)
+  viewOf(block).setUint32(8, data.length)
+  block.set(data, 12)
+  return block
+}
+
+/** where a PSD's image resources are, and what they are */
+function psdResources(b: Uint8Array) {
+  const start = 34 + viewOf(b).getUint32(26)
+  const end = start + viewOf(b).getUint32(start - 4)
+  return { start, end, all: resourcesIn(b, start, end) }
 }
 
 function partsOf(b: Uint8Array, raw: boolean): Parts {
   if (isPng(b)) {
     const { icc, ...parts } = pngParts(b)
-    return raw ? { ...parts, icc } : parts
+    return raw ? { ...parts, icc } : { ...parts, converted: !!icc }
   }
-  if (isPsd(b)) return { icc: psdProfile(b) }
-  const segments = jpegSegments(b)?.list.filter((s) => s.marker === 0xe1)
-  if (segments) {
-    const body = (id: string) => {
-      const s = segments.find((x) => text(b, x.start + 4, x.start + 4 + id.length) === id)
-      return s && b.subarray(s.start + 4 + id.length, s.end)
+  if (isPsd(b)) {
+    const { all } = psdResources(b)
+    return {
+      exif: all.get(PSD_EXIF),
+      xmp: all.get(PSD_XMP),
+      iptc: all.get(IPTC),
+      icc: all.get(ICC),
+      resolution: all.get(RESOLUTION),
     }
-    return { exif: body(EXIF), xmp: body(XMP) }
+  }
+  if (jpegSegments(b)) {
+    const bodies = (marker: number, id: string) =>
+      jpegParts(b, marker, id).map((s) => b.subarray(s.start + 4 + id.length, s.end))
+    // resources longer than one segment go on in the next
+    const photoshop = concat(bodies(0xed, PHOTOSHOP))
+    return {
+      exif: bodies(0xe1, EXIF)[0],
+      xmp: bodies(0xe1, XMP_ID)[0],
+      iptc: resourcesIn(photoshop, 0, photoshop.length).get(IPTC),
+      converted: jpegParts(b, 0xe2, ICC_ID).length > 0,
+    }
   }
   const chunks = webpChunks(b)?.list
   if (chunks) {
@@ -103,7 +170,11 @@ function partsOf(b: Uint8Array, raw: boolean): Parts {
     }
     const exif = body('EXIF')
     // some writers keep JPEG's prefix
-    return { exif: exif && text(exif, 0, 6) === EXIF ? exif.subarray(6) : exif, xmp: body('XMP ') }
+    return {
+      exif: exif && text(exif, 0, 6) === EXIF ? exif.subarray(6) : exif,
+      xmp: body('XMP '),
+      converted: !!body('ICCP'),
+    }
   }
   const read = tiffPage(b)
   if (!read) return {}
@@ -114,20 +185,26 @@ function partsOf(b: Uint8Array, raw: boolean): Parts {
   }
   return {
     icc: value(ICC_TAG),
-    xmp: value(700),
-    tags: TIFF_TAGS.flatMap((tag) => {
-      const e = read.page.get(tag)
-      if (!e || ![1, 2, 4, 7].includes(e.type)) return []
-      const bytes = value(tag)!
-      return [[tag, e.type === 4 ? 7 : e.type, tag === 700 ? uprightXmp(bytes) : bytes]]
-    }),
+    xmp: value(XMP_TAG),
+    iptc: value(IPTC_TAG),
+    tags: [
+      ...TIFF_TAGS.flatMap((tag): Tag[] => {
+        const e = read.page.get(tag)
+        return e?.type === 2 ? [[tag, 2, value(tag)!]] : []
+      }),
+      ...TIFF_SIZES.flatMap((tag): Tag[] => {
+        const e = read.page.get(tag)
+        if (e?.type === 5) return [[tag, 5, [read.tiff.u32(e.at), read.tiff.u32(e.at + 4)]]]
+        return e?.type === 3 ? [[tag, 3, [read.tiff.u16(e.at)]]] : []
+      }),
+    ],
   }
 }
 
-function jpegWith(b: Uint8Array, { exif, xmp, icc }: Parts): Uint8Array {
+function jpegWith(b: Uint8Array, { exif, xmp, iptc, icc }: Parts): Uint8Array {
   const list = jpegSegments(b)?.list
   if (!list) return b
-  // a segment holds at most 65,533 bytes; a longer EXIF or XMP does not fit a JPEG
+  // a segment holds at most 65,533 bytes; a longer EXIF, XMP or IPTC does not fit a JPEG
   const segment = (marker: number, ...body: Uint8Array[]) => {
     const length = body.reduce((n, p) => n + p.length, 2)
     return length > 0xffff
@@ -137,21 +214,27 @@ function jpegWith(b: Uint8Array, { exif, xmp, icc }: Parts): Uint8Array {
   const piece = 65_000
   const count = Math.ceil((icc?.length ?? 0) / piece)
   // after JFIF's APP0, which readers want first
-  const at = list[0]?.marker === 0xe0 ? list[0].end : 2
-  return concat([
+  let at = list[0]?.marker === 0xe0 ? list[0].end : 2
+  const out = [
     b.subarray(0, at),
     ...(exif ? [segment(0xe1, ascii(EXIF), exif)] : []),
-    ...(xmp ? [segment(0xe1, ascii(XMP), xmp)] : []),
+    ...(xmp ? [segment(0xe1, ascii(XMP_ID), xmp)] : []),
+    ...(iptc ? [segment(0xed, ascii(PHOTOSHOP), resource(IPTC, iptc))] : []),
     ...Array.from({ length: count }, (_, i) =>
       segment(
         0xe2,
-        ascii('ICC_PROFILE\0'),
+        ascii(ICC_ID),
         Uint8Array.of(i + 1, count),
         icc!.subarray(i * piece, (i + 1) * piece),
       ),
     ),
-    b.subarray(at),
-  ])
+  ]
+  // Chromium's and Safari's canvases write an sRGB profile of their own (a WebP's too)
+  for (const own of icc ? jpegParts(b, 0xe2, ICC_ID) : []) {
+    out.push(b.subarray(at, own.start))
+    at = own.end
+  }
+  return concat([...out, b.subarray(at)])
 }
 
 function webpWith(b: Uint8Array, { exif, xmp, icc }: Parts): Uint8Array {
@@ -183,7 +266,9 @@ function webpWith(b: Uint8Array, { exif, xmp, icc }: Parts): Uint8Array {
     ascii('WEBP'),
     chunk('VP8X', header),
     ...(icc ? [chunk('ICCP', icc)] : []),
-    ...list.filter((c) => c !== extended).map((c) => b.subarray(c.start, c.end)),
+    ...list
+      .filter((c) => c !== extended && !(icc && c.type === 'ICCP'))
+      .map((c) => b.subarray(c.start, c.end)),
     ...(exif ? [chunk('EXIF', exif)] : []),
     ...(xmp ? [chunk('XMP ', xmp)] : []),
   ])
@@ -191,19 +276,29 @@ function webpWith(b: Uint8Array, { exif, xmp, icc }: Parts): Uint8Array {
 }
 
 /** our own one-page TIFF with more tags: their values and a new directory after its end */
-function tiffWith(b: Uint8Array, tags: [number, number, Uint8Array][]): Uint8Array {
+function tiffWith(b: Uint8Array, tags: Tag[]): Uint8Array {
   const { tiff, first } = tiffAt(b, 0)!
   const entries = new Map<number, Uint8Array>()
   for (let i = 0, at = first + 2; i < tiff.u16(first); i++, at += 12)
     entries.set(tiff.u16(at), b.slice(at, at + 12))
   const parts: Uint8Array[] = [b, new Uint8Array(b.length & 1)]
   let end = b.length + (b.length & 1)
-  for (const [tag, type, value] of tags) {
+  for (const [tag, type, given] of tags) {
     const entry = new Uint8Array(12)
     const view = viewOf(entry)
     view.setUint16(0, tag, tiff.le)
     view.setUint16(2, type, tiff.le)
-    view.setUint32(4, value.length, tiff.le)
+    let value: Uint8Array
+    if (given instanceof Uint8Array) value = given
+    else {
+      value = new Uint8Array(given.length * (type === 5 ? 4 : 2))
+      const numbers = viewOf(value)
+      given.forEach((n, i) =>
+        type === 5 ? numbers.setUint32(i * 4, n, tiff.le) : numbers.setUint16(i * 2, n, tiff.le),
+      )
+    }
+    // one number is one SHORT, or one RATIONAL of two
+    view.setUint32(4, value === given ? value.length : 1, tiff.le)
     if (value.length <= 4) entry.set(value, 8)
     else {
       view.setUint32(8, end, tiff.le)
@@ -220,22 +315,36 @@ function tiffWith(b: Uint8Array, tags: [number, number, Uint8Array][]): Uint8Arr
   return out
 }
 
-/** our own PSD with an ICC profile, the first of its image resources */
-function psdWith(b: Uint8Array, icc: Uint8Array): Uint8Array {
-  const at = 30 + viewOf(b).getUint32(26)
-  const block = new Uint8Array(12 + icc.length + (icc.length & 1))
-  block.set(ascii('8BIM'))
-  viewOf(block).setUint16(4, 1039)
-  viewOf(block).setUint32(8, icc.length)
-  block.set(icc, 12)
-  const out = concat([b.subarray(0, at + 4), block, b.subarray(at + 4)])
-  viewOf(out).setUint32(at, viewOf(b).getUint32(at) + block.length)
+/** our own PSD with the parts among its image resources; its own XMP (psd-text.ts) goes into the carried */
+function psdWith(b: Uint8Array, { exif, xmp, iptc, icc, resolution }: Parts): Uint8Array {
+  const { start, end, all } = psdResources(b)
+  const own = all.get(PSD_XMP)
+  const [ours] =
+    /<rdf:Description[\s\S]*<\/rdf:Description>/.exec(own ? new TextDecoder().decode(own) : '') ??
+    []
+  let packet = xmp ?? own
+  if (xmp && ours) {
+    const xml = new TextDecoder().decode(xmp)
+    const joined = xml.replace(/<rdf:RDF\b[^>]*>/, (open) => open + ours)
+    packet = joined === xml ? own : new TextEncoder().encode(joined)
+  }
+  for (const [id, data] of [
+    [RESOLUTION, resolution],
+    [IPTC, iptc],
+    [ICC, icc],
+    [PSD_EXIF, exif],
+    [PSD_XMP, packet],
+  ] as const)
+    if (data) all.set(id, data)
+  const blocks = concat([...all].map(([id, data]) => resource(id, data)))
+  const out = concat([b.subarray(0, start), blocks, b.subarray(end)])
+  viewOf(out).setUint32(start - 4, blocks.length)
   return out
 }
 
 /**
  * `bytes`, a file just encoded, with what `source`, the file the picture was opened from,
- * holds beside it: EXIF and XMP for an upright picture, and an RGB profile where the samples
+ * holds beside it: EXIF, XMP and IPTC for an upright picture, and an RGB profile where the samples
  * are still the source's (`raw`: a PNG's too, as the command line reads it). The bytes
  * themselves when there is nothing to carry, the format has no room for it, or the source's
  * parts are damaged: a picture that opened always saves.
@@ -251,20 +360,28 @@ export function carried(bytes: Uint8Array, source: Uint8Array, raw = false): Uin
 
 function withParts(bytes: Uint8Array, parts: Parts, fromPng: boolean): Uint8Array {
   const icc = parts.icc && isRgbProfile(parts.icc) ? parts.icc : undefined
+  const exif = parts.exif && uprightExif(parts.exif, !!parts.converted)
+  const xmp = parts.xmp && uprightXmp(parts.xmp)
+  const { iptc, resolution, tags = [] } = parts
   if (tiffAt(bytes, 0)) {
-    const tags = parts.tags ?? []
+    if (xmp) tags.push([XMP_TAG, 1, xmp])
+    if (iptc) tags.push([IPTC_TAG, 7, iptc])
     if (icc) tags.push([ICC_TAG, 7, icc])
     return tags.length ? tiffWith(bytes, tags) : bytes
   }
-  if (isPsd(bytes)) return icc ? psdWith(bytes, icc) : bytes
-  const exif = parts.exif && uprightExif(parts.exif)
-  const xmp = parts.xmp && uprightXmp(parts.xmp)
+  if (isPsd(bytes))
+    return exif || xmp || iptc || icc || resolution
+      ? psdWith(bytes, { exif, xmp, iptc, icc, resolution })
+      : bytes
+  if (!isPng(bytes)) {
+    if (!webpChunks(bytes))
+      return exif || xmp || iptc || icc ? jpegWith(bytes, { exif, xmp, iptc, icc }) : bytes
+    return exif || xmp || icc ? webpWith(bytes, { exif, xmp, icc }) : bytes
+  }
   if (!exif && !xmp && !icc) return bytes
-  if (!isPng(bytes))
-    return webpChunks(bytes)
-      ? webpWith(bytes, { exif, xmp, icc })
-      : jpegWith(bytes, { exif, xmp, icc })
-  return withChunksAfterHead(bytes, [
+  // an encoder's own sRGB chunk would contradict the profile
+  const plain = icc ? withPngChunks(bytes, new Uint8Array(), new Set(['sRGB'])) : bytes
+  return withChunksAfterHead(plain, [
     ...(icc ? [pngChunk('iCCP', concat([ascii('ICC\0\0'), zlibSync(icc)]))] : []),
     ...(exif ? [pngChunk('eXIf', exif)] : []),
     // a PNG's own text chunks are carried whole already (withPngInfo)

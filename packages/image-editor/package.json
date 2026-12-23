@@ -31,6 +31,7 @@
     "./formats/png-info": "./src/formats/png-info.ts",
     "./formats/losses": "./src/formats/losses.ts",
     "./formats/carry": "./src/formats/carry.ts",
+    "./formats/orient": "./src/formats/orient.ts",
     "./formats/webp-lossless": "./src/formats/webp-lossless.ts",
     "./formats/avif-encode": "./src/formats/avif-encode.ts",
     "./formats/avif-native": "./src/formats/avif-native.ts",

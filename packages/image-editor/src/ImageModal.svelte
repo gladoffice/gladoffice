@@ -88,9 +88,14 @@
     let blob = await encode(flat, jpeg ? 'image/jpeg' : 'image/png')
     // the picture's paper goes with it, as Save writes it (Paper grain)
     if (!jpeg && doc.paper !== 'smooth') {
-      const { withPngPaper } = await import('./formats/png-info')
-      const bytes = withPngPaper(new Uint8Array(await blob.arrayBuffer()), doc.paper)
-      blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' })
+      const { runFormat } = await import('./formats/run')
+      const bytes = new Uint8Array(await blob.arrayBuffer())
+      const done = await runFormat<{ bytes: Uint8Array<ArrayBuffer> }>({
+        op: 'finish',
+        bytes,
+        paper: doc.paper,
+      })
+      blob = new Blob([done.bytes], { type: 'image/png' })
     }
     finish({
       blob,

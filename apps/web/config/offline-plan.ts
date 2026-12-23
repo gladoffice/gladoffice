@@ -60,11 +60,10 @@ export const MODEL_ENTRIES = [
   '/packages/image-editor/src/agent/upscale.ts',
   // the Crop flyout's press gesture, which opens the flyout with the command
   '/packages/ui/src/press-menu.ts',
-  // a PNG or JPEG's decode: the format sniff, the format worker that draws a large one and a
-  // PNG's Info (its text chunks)
+  // a PNG or JPEG's decode: the format sniff and the format worker that draws a large one and
+  // reads a PNG's Info (that part is in the image editor's own list, imageWorkerParts)
   '/packages/image-editor/src/formats/sniff.ts',
   '/packages/image-editor/src/formats/run.ts',
-  '/packages/image-editor/src/formats/png-info.ts',
   // an animated PNG's (and WebP's) frames
   '/packages/image-editor/src/animation/decode.ts',
   // the agent's surface, which opens the picture for the AI's Smart Upscale & Enhance
