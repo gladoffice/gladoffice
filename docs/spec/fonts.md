@@ -590,7 +590,9 @@ script fallbacks).
   looks at its faces every 100 ms while it is "loading"; more loaded faces, and no others
   since the look before, count as a finished load. It serves Home's format bubbles
   (shell.md), the Sheets grid and ribbon, and Docs' ribbon, pagination, tab stops, line
-  shrinks and canvas metrics. Acceptance:
+  shrinks and canvas metrics. The Sheets ribbon waits while a folded group is open: measuring
+  draws the groups anew, which closed a list open in one (`ribbon-fold.test.ts`: `keeps the list
+open in it when a font arrives, and is measured again once it closes`). Acceptance:
   `packages/platform/tests/font-loads.test.ts`, `e2e/web/late-fonts.spec.ts` and
   `sheets-fonts.spec.ts` (`a Chinese workbook opens before its slow font, and redraws in it
 once it arrives`).

@@ -180,6 +180,41 @@ describe('an open folded group', () => {
     await settle()
     expect(mounted.target.querySelector('.ribbon-group-pop')).not.toBeNull()
   })
+
+  it('keeps the list open in it when a font arrives, and is measured again once it closes', async () => {
+    const fonts = Object.assign(new EventTarget(), {
+      status: 'loaded',
+      [Symbol.iterator]: () => [][Symbol.iterator](),
+    })
+    Object.defineProperty(document, 'fonts', { configurable: true, value: fonts })
+    try {
+      mounted = mountChromePart(Chrome, {})
+      const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
+      layOut(ribbon)
+      available = 80 * groups(mounted.target).length
+      resize!()
+      await settle()
+      const number = mounted.target.querySelector<HTMLElement>(
+        '.ribbon-group[aria-label="Number"] .ribbon-group-fold',
+      )!
+      click(number)
+      click(
+        mounted.target.querySelector<HTMLElement>('.ribbon-group-pop [aria-haspopup="listbox"]')!,
+      )
+      const list = mounted.target.querySelector('[role="listbox"]')
+      expect(list).not.toBeNull()
+      // the font makes every group fit
+      available = 200 * groups(mounted.target).length
+      fonts.dispatchEvent(new Event('loadingdone'))
+      await settle()
+      expect(mounted.target.querySelector('[role="listbox"]')).toBe(list)
+      click(number)
+      await settle()
+      expect(mounted.target.querySelector('.ribbon-group.folded')).toBeNull()
+    } finally {
+      Reflect.deleteProperty(document, 'fonts')
+    }
+  })
 })
 
 describe('a folded group wider than the window', () => {

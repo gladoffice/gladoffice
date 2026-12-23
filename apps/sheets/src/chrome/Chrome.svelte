@@ -83,8 +83,15 @@
       void fit()
     })
   })
-  // Web fonts change the band's width without resizing it.
-  $effect(() => onFontsLoaded(() => void fit()))
+  // Web fonts change the band's width without resizing it. A fit draws the folded groups anew,
+  // which closes a list open in one, so it waits until the group closes.
+  let fontsArrived = $state(false)
+  $effect(() => onFontsLoaded(() => (fontsArrived = true)))
+  $effect(() => {
+    if (!fontsArrived || openGroup !== null) return
+    fontsArrived = false
+    void untrack(fit)
+  })
   $effect(() => {
     if (typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(() => void fit())
