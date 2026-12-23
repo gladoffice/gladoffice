@@ -1763,7 +1763,8 @@ max-age=31536000, immutable`; the JSON, CSS and zip files `no-cache` (revalidate
     weight range and `-italic` for an italic face (`faceKey`, `face-rule.ts`: `400`,
     `100-900`, `400-italic`), holding that face's WOFF2 slices, the licence and a
     `font-<face>.css` with relative URLs (stored, not compressed: WOFF2 is compressed
-    already; fixed dates, so a zip is the same every build). The zips of one family unzip
+    already; fixed dates, so a zip is the same every build in every time zone: the desktop
+    app's pinned list has its own build's zips). The zips of one family unzip
     into the same folder: each face's stylesheet has its own name, and the licence is the
     same file in each. Until 2026-11-03 a family had one `<slug>.zip`; GladOffice WenKai GB
     (2 weights × 608 slices) made 25,470,419 bytes, 0.7 MB under the 25 MiB file limit,
@@ -1776,8 +1777,8 @@ max-age=31536000, immutable`; the JSON, CSS and zip files `no-cache` (revalidate
 font.css and face zips are on the font site, with URLs under it`). Unit:
     `apps/web/tests/font-site.test.ts` (`writes a family's font.css from its faces,
 absolute on the font site or relative`, `zips each face's files, licence and a relative
-font-<face>.css, the same every time`, `names a face by its weight or weight range and
-style`). Chromium (`e2e/web/font-css.spec.ts`, its own servers on
+font-<face>.css, the same every time`, `a zip carries the same date in every time zone`,
+    `names a face by its weight or weight range and style`). Chromium (`e2e/web/font-css.spec.ts`, its own servers on
     4651 and 4652, no app): `a page linking the font site's font.css draws in the font`,
     `a page serving a family's unzipped face downloads draws in the font`.
   - Further sites (owner decision, 2026-11-19; `font0` then had 17,156 files, 85.8 %, and one

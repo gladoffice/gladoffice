@@ -187,6 +187,14 @@ describe('font site build', () => {
     expect(faceZips(dir, 'Inter', FACES as never)).toEqual(zips)
   })
 
+  it('a zip carries the same date in every time zone', () => {
+    // the desktop app pins the zips of its own build, and the site serves another machine's
+    const dir = join(hosted(tempDir('gladoffice-font-site-')), 'inter')
+    const zip = faceZips(dir, 'Inter', FACES as never).get('100-900')!
+    // the first entry's DOS time and date: 00:00 on 2026-01-01
+    expect([...zip.slice(10, 14)]).toEqual([0, 0, 0x21, 0x5c])
+  })
+
   // docs/spec/fonts.md, The math font: the real hosted folder, through the same pipeline
   it('the font site carries the math font with its stylesheet and download', () => {
     const real = fileURLToPath(new URL('../../../packages/fonts/hosted/', import.meta.url))
