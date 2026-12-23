@@ -268,7 +268,16 @@ export async function combine(
   const before = await panel(page).getAttribute('id')
   await dialog.getByTestId('add-files-submit').click()
   // the new PDF opens in a tab of its own; until it shows, everything below is true of this one
-  await expect(panel(page)).not.toHaveAttribute('id', before!, { timeout: SLOW })
+  // (a picture the browser cannot decode may say so only now)
+  await expect
+    .poll(
+      async () => (await failed.isVisible()) || (await panel(page).getAttribute('id')) !== before,
+      {
+        timeout: SLOW,
+      },
+    )
+    .toBe(true)
+  if (await failed.isVisible()) throw new Error(`error: ${await failed.innerText()}`)
   await expect(panel(page).locator('.editor-loading')).toHaveCount(0, { timeout: SLOW })
   const made = page.frameLocator('.editor-panel:not([hidden]) iframe').last()
   const madeFailed = made.getByTestId('error-dialog')
