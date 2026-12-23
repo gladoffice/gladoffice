@@ -47,7 +47,7 @@ export default {
   settingsOffline: 'Penggunaan luar talian',
   settingsOfflineNote:
     'Templat, gambar dan fon yang anda gunakan disimpan pada komputer ini. Muat turun selebihnya untuk bekerja tanpa rangkaian.',
-  settingsOfflineEssentials: 'Fail penting: semuanya kecuali gambar bersaiz penuh',
+  settingsOfflineEssentials: 'Fail penting: semuanya kecuali gambar dalam templat dan pustaka imej',
   settingsOfflineEverything: 'Semuanya',
   settingsOfflineSize: '{kept} daripada {size} pada komputer ini',
   settingsOfflineDownload: 'Muat turun',

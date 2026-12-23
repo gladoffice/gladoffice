@@ -47,7 +47,8 @@ export default {
   settingsOffline: 'Offline-Nutzung',
   settingsOfflineNote:
     'Verwendete Vorlagen, Bilder und Schriftarten bleiben auf diesem Computer gespeichert. Laden Sie den Rest herunter, um ohne Netzwerk zu arbeiten.',
-  settingsOfflineEssentials: 'Grundausstattung: alles außer Bildern in voller Größe',
+  settingsOfflineEssentials:
+    'Grundausstattung: alles außer den Bildern in Vorlagen und in der Bildbibliothek',
   settingsOfflineEverything: 'Alles',
   settingsOfflineSize: '{kept} von {size} auf diesem Computer',
   settingsOfflineDownload: 'Herunterladen',

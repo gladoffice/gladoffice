@@ -47,7 +47,7 @@ export default {
   settingsOffline: '오프라인 사용',
   settingsOfflineNote:
     '사용하는 템플릿, 이미지, 글꼴은 이 컴퓨터에 보관됩니다. 네트워크 없이 작업하려면 나머지도 다운로드하세요.',
-  settingsOfflineEssentials: '필수 항목: 원본 크기 이미지를 제외한 모든 파일',
+  settingsOfflineEssentials: '필수 항목: 템플릿과 이미지 라이브러리의 이미지를 제외한 모든 파일',
   settingsOfflineEverything: '전체',
   settingsOfflineSize: '이 컴퓨터에 {size} 중 {kept} 저장됨',
   settingsOfflineDownload: '다운로드',

@@ -47,7 +47,7 @@ export default {
   settingsOffline: 'الاستخدام دون اتصال',
   settingsOfflineNote:
     'تُحفظ القوالب والصور والخطوط التي تستخدمها على هذا الكمبيوتر. نزّل الباقي للعمل دون شبكة.',
-  settingsOfflineEssentials: 'الأساسيات: كل شيء باستثناء الصور بحجمها الكامل',
+  settingsOfflineEssentials: 'الأساسيات: كل شيء باستثناء الصور في القوالب وفي مكتبة الصور',
   settingsOfflineEverything: 'كل شيء',
   settingsOfflineSize: '{kept} من أصل {size} على هذا الكمبيوتر',
   settingsOfflineDownload: 'تنزيل',

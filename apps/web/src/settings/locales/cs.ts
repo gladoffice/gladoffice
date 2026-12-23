@@ -47,7 +47,7 @@ export default {
   settingsOffline: 'Používání offline',
   settingsOfflineNote:
     'Šablony, obrázky a písma, které používáte, se uchovávají v tomto počítači. Stáhněte si zbývající soubory, abyste mohli pracovat bez sítě.',
-  settingsOfflineEssentials: 'Základní soubory: vše kromě obrázků v plné velikosti',
+  settingsOfflineEssentials: 'Základní soubory: vše kromě obrázků v šablonách a v knihovně obrázků',
   settingsOfflineEverything: 'Vše',
   settingsOfflineSize: 'V tomto počítači: {kept} z {size}',
   settingsOfflineDownload: 'Stáhnout',

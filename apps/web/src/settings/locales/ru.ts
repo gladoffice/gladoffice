@@ -47,7 +47,8 @@ export default {
   settingsOffline: 'Автономная работа',
   settingsOfflineNote:
     'Шаблоны, изображения и шрифты, которыми вы пользуетесь, хранятся на этом компьютере. Скачайте остальные файлы, чтобы работать без сети.',
-  settingsOfflineEssentials: 'Основные файлы: всё, кроме полноразмерных изображений',
+  settingsOfflineEssentials:
+    'Основные файлы: всё, кроме изображений из шаблонов и библиотеки изображений',
   settingsOfflineEverything: 'Всё',
   settingsOfflineSize: 'На этом компьютере: {kept} из {size}',
   settingsOfflineDownload: 'Скачать',

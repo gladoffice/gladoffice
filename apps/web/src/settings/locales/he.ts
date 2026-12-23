@@ -47,7 +47,7 @@ export default {
   settingsOffline: 'שימוש לא מקוון',
   settingsOfflineNote:
     'התבניות, התמונות והגופנים שבשימוש נשמרים במחשב הזה. כדי לעבוד בלי רשת, יש להוריד את שאר הקבצים.',
-  settingsOfflineEssentials: 'קבצים חיוניים: הכול מלבד תמונות בגודל מלא',
+  settingsOfflineEssentials: 'קבצים חיוניים: הכול מלבד התמונות שבתבניות ובספריית התמונות',
   settingsOfflineEverything: 'הכול',
   settingsOfflineSize: '{kept} מתוך {size} במחשב הזה',
   settingsOfflineDownload: 'הורדה',

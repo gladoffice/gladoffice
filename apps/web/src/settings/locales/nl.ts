@@ -47,7 +47,8 @@ export default {
   settingsOffline: 'Offlinegebruik',
   settingsOfflineNote:
     'De sjablonen, afbeeldingen en lettertypen die je gebruikt, blijven op deze computer staan. Download de rest om zonder netwerk te werken.',
-  settingsOfflineEssentials: 'Basisbestanden: alles behalve afbeeldingen op ware grootte',
+  settingsOfflineEssentials:
+    'Basisbestanden: alles behalve de afbeeldingen in sjablonen en in de afbeeldingenbibliotheek',
   settingsOfflineEverything: 'Alles',
   settingsOfflineSize: '{kept} van {size} op deze computer',
   settingsOfflineDownload: 'Downloaden',

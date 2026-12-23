@@ -47,7 +47,8 @@ export default {
   settingsOffline: 'Uso offline',
   settingsOfflineNote:
     'Os modelos, as imagens e as fontes que você usa ficam salvos neste computador. Baixe o restante para trabalhar sem rede.',
-  settingsOfflineEssentials: 'Essencial: tudo, exceto imagens em tamanho original',
+  settingsOfflineEssentials:
+    'Essencial: tudo, exceto as imagens dos modelos e da biblioteca de imagens',
   settingsOfflineEverything: 'Tudo',
   settingsOfflineSize: '{kept} de {size} neste computador',
   settingsOfflineDownload: 'Baixar',

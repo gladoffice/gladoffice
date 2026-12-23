@@ -47,7 +47,8 @@ export default {
   settingsOffline: 'Uso sin conexión',
   settingsOfflineNote:
     'Las plantillas, imágenes y fuentes que usas se guardan en este equipo. Descarga el resto para trabajar sin conexión a la red.',
-  settingsOfflineEssentials: 'Archivos esenciales: todo excepto las imágenes a tamaño completo',
+  settingsOfflineEssentials:
+    'Archivos esenciales: todo excepto las imágenes de las plantillas y de la biblioteca de imágenes',
   settingsOfflineEverything: 'Todo',
   settingsOfflineSize: '{kept} de {size} en este equipo',
   settingsOfflineDownload: 'Descargar',

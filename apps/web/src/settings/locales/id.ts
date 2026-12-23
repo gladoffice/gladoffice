@@ -47,7 +47,8 @@ export default {
   settingsOffline: 'Penggunaan luring',
   settingsOfflineNote:
     'Templat, gambar, dan fon yang Anda gunakan disimpan di komputer ini. Unduh sisanya agar Anda dapat bekerja tanpa jaringan.',
-  settingsOfflineEssentials: 'Berkas penting: semua kecuali gambar ukuran penuh',
+  settingsOfflineEssentials:
+    'Berkas penting: semua kecuali gambar dalam templat dan pustaka gambar',
   settingsOfflineEverything: 'Semua',
   settingsOfflineSize: '{kept} dari {size} tersimpan di komputer ini',
   settingsOfflineDownload: 'Unduh',

@@ -47,7 +47,8 @@ export default {
   settingsOffline: 'Uso offline',
   settingsOfflineNote:
     'I modelli, le immagini e i caratteri che usi vengono salvati su questo computer. Scarica il resto per lavorare senza rete.',
-  settingsOfflineEssentials: 'File essenziali: tutto tranne le immagini a grandezza naturale',
+  settingsOfflineEssentials:
+    'File essenziali: tutto tranne le immagini dei modelli e della libreria di immagini',
   settingsOfflineEverything: 'Tutto',
   settingsOfflineSize: 'Su questo computer: {kept} su {size}',
   settingsOfflineDownload: 'Scarica',

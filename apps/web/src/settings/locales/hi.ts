@@ -47,7 +47,8 @@ export default {
   settingsOffline: 'ऑफ़लाइन उपयोग',
   settingsOfflineNote:
     'आप जिन टेम्पलेटों, चित्रों और फ़ॉन्ट का उपयोग करते हैं, वे इस कंप्यूटर पर सहेजे जाते हैं। बिना नेटवर्क के काम करने के लिए बाक़ी फ़ाइलें डाउनलोड करें।',
-  settingsOfflineEssentials: 'ज़रूरी फ़ाइलें: पूरे आकार के चित्रों को छोड़कर सब कुछ',
+  settingsOfflineEssentials:
+    'ज़रूरी फ़ाइलें: टेम्पलेटों और इमेज लाइब्रेरी के चित्रों को छोड़कर सब कुछ',
   settingsOfflineEverything: 'सब कुछ',
   settingsOfflineSize: 'इस कंप्यूटर पर {size} में से {kept}',
   settingsOfflineDownload: 'डाउनलोड करें',

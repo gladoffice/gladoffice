@@ -47,7 +47,7 @@ export default {
   settingsOffline: 'Sử dụng ngoại tuyến',
   settingsOfflineNote:
     'Các mẫu, ảnh và phông chữ bạn sử dụng được lưu trên máy tính này. Hãy tải phần còn lại xuống để làm việc khi không có mạng.',
-  settingsOfflineEssentials: 'Tệp thiết yếu: tất cả trừ ảnh kích thước đầy đủ',
+  settingsOfflineEssentials: 'Tệp thiết yếu: tất cả trừ ảnh trong các mẫu và thư viện ảnh',
   settingsOfflineEverything: 'Tất cả',
   settingsOfflineSize: 'Đã lưu {kept} trên tổng số {size} trên máy tính này',
   settingsOfflineDownload: 'Tải xuống',

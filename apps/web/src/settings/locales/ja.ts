@@ -47,7 +47,7 @@ export default {
   settingsOffline: 'オフライン利用',
   settingsOfflineNote:
     '使用したテンプレート、画像、フォントはこのコンピューターに保存されます。残りもダウンロードすると、ネットワークに接続せずに作業できます。',
-  settingsOfflineEssentials: '基本ファイル：原寸大の画像を除くすべて',
+  settingsOfflineEssentials: '基本ファイル：テンプレートと画像ライブラリの画像を除くすべて',
   settingsOfflineEverything: 'すべて',
   settingsOfflineSize: '{size}のうち{kept}をこのコンピューターに保存済み',
   settingsOfflineDownload: 'ダウンロード',

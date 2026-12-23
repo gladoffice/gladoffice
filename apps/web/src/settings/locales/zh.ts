@@ -47,7 +47,7 @@ export default {
   settingsOffline: '离线使用',
   settingsOfflineNote:
     '你使用的模板、图片和字体都会保存在此电脑上。下载其余内容，即可在没有网络时工作。',
-  settingsOfflineEssentials: '基本内容：除原尺寸图片外的全部内容',
+  settingsOfflineEssentials: '基本内容：除模板和图片库中的图片外的全部内容',
   settingsOfflineEverything: '全部内容',
   settingsOfflineSize: '此电脑已保存{kept}，共{size}',
   settingsOfflineDownload: '下载',

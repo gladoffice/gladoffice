@@ -47,7 +47,8 @@ export default {
   settingsOffline: 'Utilisation hors ligne',
   settingsOfflineNote:
     'Les modèles, images et polices que vous utilisez sont conservés sur cet ordinateur. Téléchargez le reste pour travailler sans réseau.',
-  settingsOfflineEssentials: 'Fichiers essentiels : tout sauf les images en taille réelle',
+  settingsOfflineEssentials:
+    'Fichiers essentiels : tout sauf les images des modèles et de la bibliothèque d’images',
   settingsOfflineEverything: 'Tout',
   settingsOfflineSize: 'Sur cet ordinateur : {kept} sur {size}',
   settingsOfflineDownload: 'Télécharger',

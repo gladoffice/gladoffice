@@ -47,7 +47,8 @@ export default {
   settingsOffline: 'Korzystanie offline',
   settingsOfflineNote:
     'Szablony, obrazy i czcionki, których używasz, są przechowywane na tym komputerze. Pobierz pozostałe pliki, aby pracować bez sieci.',
-  settingsOfflineEssentials: 'Pliki podstawowe: wszystko oprócz obrazów w pełnym rozmiarze',
+  settingsOfflineEssentials:
+    'Pliki podstawowe: wszystko oprócz obrazów w szablonach i w bibliotece obrazów',
   settingsOfflineEverything: 'Wszystko',
   settingsOfflineSize: 'Na tym komputerze: {kept} z {size}',
   settingsOfflineDownload: 'Pobierz',

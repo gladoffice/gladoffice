@@ -45,7 +45,8 @@ export const en = {
   settingsOffline: 'Offline use',
   settingsOfflineNote:
     'Templates, pictures and fonts you use are kept on this computer. Download the rest to work without a network.',
-  settingsOfflineEssentials: 'Essentials: everything but full-size pictures',
+  settingsOfflineEssentials:
+    'Essentials: everything but the pictures in templates and the picture library',
   settingsOfflineEverything: 'Everything',
   settingsOfflineSize: '{kept} of {size} on this computer',
   settingsOfflineDownload: 'Download',

@@ -47,7 +47,7 @@ export default {
   settingsOffline: 'การใช้งานออฟไลน์',
   settingsOfflineNote:
     'เทมเพลต รูปภาพ และแบบอักษรที่คุณใช้จะเก็บไว้ในคอมพิวเตอร์เครื่องนี้ ดาวน์โหลดไฟล์ที่เหลือเพื่อทำงานโดยไม่ใช้เครือข่าย',
-  settingsOfflineEssentials: 'ไฟล์จำเป็น: ทุกอย่างยกเว้นรูปภาพขนาดเต็ม',
+  settingsOfflineEssentials: 'ไฟล์จำเป็น: ทุกอย่างยกเว้นรูปภาพในเทมเพลตและคลังรูปภาพ',
   settingsOfflineEverything: 'ทั้งหมด',
   settingsOfflineSize: 'มี {kept} จาก {size} ในคอมพิวเตอร์เครื่องนี้',
   settingsOfflineDownload: 'ดาวน์โหลด',
