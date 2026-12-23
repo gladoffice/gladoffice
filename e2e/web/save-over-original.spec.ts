@@ -19,7 +19,7 @@ test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium has th
 
 const enc = (text: string) => new TextEncoder().encode(text)
 const mp3Wasm = readFileSync(
-  join(import.meta.dirname, '../../packages/audio-core/src/encoders/rusty_mp3.wasm'),
+  join(__dirname, '../../packages/audio-core/src/encoders/rusty_mp3.wasm'),
 )
 
 /** Opens `name`, holding `bytes`, through the picker; a save picker answers `picked-<name>`. */
