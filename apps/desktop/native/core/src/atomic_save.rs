@@ -700,7 +700,8 @@ mod tests {
         assert_eq!(scratch.entries(), ["document.txt"]);
     }
 
-    #[cfg(unix)]
+    // APFS refuses such a name
+    #[cfg(all(unix, not(target_os = "macos")))]
     #[test]
     fn non_utf8_destination_names_are_preserved() {
         use std::os::unix::ffi::OsStringExt;

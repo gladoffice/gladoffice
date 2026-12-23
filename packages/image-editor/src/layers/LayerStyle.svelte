@@ -3,6 +3,7 @@
      outer glow and colour overlay, each a checkbox with its fields, previewed on the canvas;
      OK is one undo step. -->
 <script lang="ts">
+  import '../late/words'
   import Buttons from '../adjust/Buttons.svelte'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'

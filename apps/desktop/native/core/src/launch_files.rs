@@ -392,7 +392,8 @@ mod tests {
         );
     }
 
-    #[cfg(unix)]
+    // APFS refuses such a name
+    #[cfg(all(unix, not(target_os = "macos")))]
     #[test]
     fn a_launch_argument_that_is_not_utf8_is_skipped_without_a_panic() {
         use std::os::unix::ffi::OsStringExt;

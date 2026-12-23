@@ -3,6 +3,7 @@
      channel; a click adds a point (up to 14), a drag moves it, a drag off the graph removes it
      (docs/spec/image-editor.md, Adjustments). -->
 <script lang="ts">
+  import '../late/words'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { Key } from '../i18n'
   import Buttons from './Buttons.svelte'
