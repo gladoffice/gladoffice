@@ -278,6 +278,29 @@ it("a dialog's close button never takes the dialog's first focus", async () => {
   expect(missing).toEqual([])
 })
 
+// docs/spec/accessibility.md, Keyboard › No trap: aria-modal says the page behind is out of
+// reach, so Tab must not go there
+it('every modal dialog keeps Tab inside', () => {
+  const root = new URL('../../../', import.meta.url)
+  const files = execFileSync('git', ['ls-files', 'apps/**/*.svelte', 'packages/**/*.svelte'], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+  const loose = files
+    .trim()
+    .split('\n')
+    .filter((file) => {
+      const source = readFileSync(new URL(file, root), 'utf8')
+      return (
+        /^\s*aria-modal=("true"|\{)/m.test(source) &&
+        // the modal contract, or its Tab handling alone on a hand-made dialog
+        !/use:modal|wrapTab\(/.test(source)
+      )
+    })
+  // presenter views fill a window of their own
+  expect(loose.filter((file) => !/dialogs\/Presenter(Panel|View)\.svelte$/.test(file))).toEqual([])
+})
+
 it("a chip's label and count are not dimmed", () => {
   const css = read('../src/svelte/GalleryFrame.svelte')
   const rule = (selector: string) =>

@@ -16,6 +16,7 @@
     type TraceSettings,
   } from '@gladoffice/trace-wasm'
   import { TraceClient } from '@gladoffice/trace-wasm/client'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { onDestroy, untrack } from 'svelte'
   import { fillTemplate, type TranslationVars } from '../i18n'
@@ -281,6 +282,7 @@
     aria-modal="true"
     aria-labelledby={headingId}
     tabindex="-1"
+    onkeydown={(e) => wrapTab(e.currentTarget, e)}
     class="gladoffice-dialog trace-panel"
     data-trace-dialog
   >

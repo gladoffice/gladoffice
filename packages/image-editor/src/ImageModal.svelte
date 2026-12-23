@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte'
   import { Redo2, Undo2 } from './vendor/lucide/late-icons'
   import Question from './Question.svelte'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { decode, encode } from './codec'
   import { docFrom, type PictureDoc } from './doc'
@@ -153,6 +154,7 @@
   aria-modal="true"
   aria-labelledby={headingId}
   tabindex="-1"
+  onkeydown={(e) => wrapTab(e.currentTarget, e)}
   data-image-editor-modal
 >
   {#snippet head(menus?: Snippet)}

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { escapeIsInner } from '@gladoffice/ui/popover-dismiss'
   import { host } from '../components/host.svelte'
   import { t } from '../i18n'
@@ -306,6 +307,7 @@
       aria-modal="true"
       aria-labelledby={headingId}
       tabindex="-1"
+      onkeydown={(e) => wrapTab(e.currentTarget, e)}
       data-style-picker
       class="artboard-pop picker"
     >

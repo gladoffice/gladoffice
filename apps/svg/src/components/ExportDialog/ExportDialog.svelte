@@ -3,6 +3,7 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { untrack } from 'svelte'
   import { on } from 'svelte/events'
@@ -578,6 +579,8 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="export-dialog-title"
+    tabindex="-1"
+    onkeydown={(event) => wrapTab(event.currentTarget, event)}
   >
     <header class="gladoffice-dialog-header">
       <div class="export-dialog-heading">
@@ -590,7 +593,11 @@
         type="button"
         aria-label={t('export.close')}
         onclick={onClose}
-        {@attach (button) => button.focus()}
+        {@attach (button) => {
+          const opener = document.activeElement
+          button.focus()
+          return () => opener instanceof HTMLElement && opener.focus({ preventScroll: true })
+        }}
       ></button>
     </header>
 

@@ -39,6 +39,21 @@ it('Tab wraps at the edges of a modal dialog in an editor frame instead of leavi
   expect(document.activeElement).toBe(last)
 })
 
+it('controls Tab does not stop on are no edge: hidden ones and the unpicked radios', () => {
+  const node = dialog(
+    '<button>a</button><button class="gone">b</button><input type="radio" name="r" checked><input type="radio" name="r"><button class="gone">c</button>',
+  )
+  // jsdom lays nothing out: the hidden ones say so themselves
+  for (const el of node.querySelectorAll<HTMLElement>('.gone')) el.checkVisibility = () => false
+  const [first] = [...node.querySelectorAll<HTMLElement>('button')]
+  const picked = node.querySelector<HTMLElement>('input[checked]')!
+  picked.focus()
+  wrapTab(node, tab())
+  expect(document.activeElement).toBe(first)
+  wrapTab(node, tab(true))
+  expect(document.activeElement).toBe(picked)
+})
+
 it('Tab that leaves a dialog from a text field before its buttons comes back to its other end', async () => {
   const outside = document.body.appendChild(document.createElement('input'))
   const node = dialog('<button>close</button><input aria-label="a"><button>ok</button>')

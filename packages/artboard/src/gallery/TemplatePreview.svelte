@@ -6,6 +6,7 @@
   import { docKindFor, pageHeight } from '../utils/pages'
   import type { FlyThroughShot } from '../fly-through/shot'
   import type { Snippet } from 'svelte'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { galleryHref, type GalleryFilters } from './galleryUrl'
@@ -185,6 +186,7 @@
     tabindex="-1"
     aria-modal="true"
     aria-label={loc.name}
+    onkeydown={(e) => wrapTab(e.currentTarget, e)}
     class="template-preview"
   >
     <div class="template-preview-stage">
