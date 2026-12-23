@@ -304,7 +304,8 @@ GLADOFFICE_HARNESS_CHECK=1 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
   exported page. GitHub's runners have neither a GPU nor a display, so the CI setup
   installs Mesa's EGL and starts Xvfb (`.github/actions/web-setup`); Firefox stays headless
   and draws on llvmpipe. To reproduce the runner here, hide the GPU and the display:
-  `env -u DISPLAY -u WAYLAND_DISPLAY bwrap --dev-bind / / --tmpfs /dev/dri bunx playwright test …`;
+  `env -u DISPLAY -u XDG_SESSION_TYPE WAYLAND_DISPLAY=gladoffice-e2e-none DBUS_SESSION_BUS_ADDRESS=unix:path=/nonexistent bwrap --dev-bind / / --tmpfs /dev/dri bunx playwright test …`
+  (without a `WAYLAND_DISPLAY`, GTK takes `wayland-0`, the real desktop);
   with `DISPLAY` pointing at an Xvfb, it draws as on the runner after the setup.
 - Full screen resizes headless Firefox's window to its own screen, 1366 × 768 (its
   `MOZ_HEADLESS_WIDTH` and `MOZ_HEADLESS_HEIGHT`), whatever the test's viewport, while

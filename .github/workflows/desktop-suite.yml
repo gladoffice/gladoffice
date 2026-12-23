@@ -120,8 +120,9 @@ jobs:
       - name: Setup with every pack
         uses: ./.github/actions/web-setup
         with:
-          # the macOS job builds no web app: only the model its specs serve
-          packs: ${{ runner.os == 'macOS' && 'denoise' || 'all' }}
+          # the macOS job builds no web app: only what its native tests and specs read, the
+          # denoise model and the text recognition's language data
+          packs: ${{ runner.os == 'macOS' && 'denoise,pdf' || 'all' }}
       # the setup installs without lifecycle scripts, so Electron's own download runs here
       - name: Electron
         run: node node_modules/electron/install.js
@@ -216,7 +217,7 @@ jobs:
       # the Linux package so)
       - name: Start the macOS app
         if: runner.os == 'macOS'
-        run: node apps/desktop/scripts/launch-check.mjs .cache/desktop-out/mac-arm64/GladOffice.app/Contents/MacOS/GladOffice
+        run: node apps/desktop/scripts/launch-check.mjs .cache/desktop-out/mac-arm64/gladoffice.app/Contents/MacOS/gladoffice
       # the release's own collection: the named packages and the feeds, which may name only
       # them; the macOS packages are not release assets until the Install dialog links them
       - name: Release asset names
@@ -259,7 +260,7 @@ jobs:
         shell: bash
         env:
           GLADOFFICE_PROBE_OUT: .cache/desktop-probe.json
-          GLADOFFICE_PACKAGED_RESOURCES: .cache/desktop-out/${{ runner.os == 'Windows' && 'win-unpacked/resources' || 'mac-arm64/GladOffice.app/Contents/Resources' }}
+          GLADOFFICE_PACKAGED_RESOURCES: .cache/desktop-out/${{ runner.os == 'Windows' && 'win-unpacked/resources' || 'mac-arm64/gladoffice.app/Contents/Resources' }}
         run: |
           trap 'cat "$GLADOFFICE_PROBE_OUT"' EXIT
           bunx playwright test -c e2e/desktop/playwright.config.ts --project=electron probe.spec.ts mp4.spec.ts native.spec.ts

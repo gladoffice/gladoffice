@@ -103,13 +103,26 @@ test('the macOS job takes its web build from Linux and starts the unsigned app',
   assert.match(web, /node apps\/desktop\/scripts\/app-web\.mjs --desktop/)
   assert.match(step('The web build made on Linux'), /if: runner\.os == 'macOS'/)
   assert.match(step('Web build for the app'), /if: runner\.os != 'macOS'/)
+  // Smart Denoise's model and the text recognition's language data, which the native tests read
+  assert.match(
+    step('Setup with every pack'),
+    /packs: \$\{\{ runner\.os == 'macOS' && 'denoise,pdf' \|\| 'all' \}\}/,
+  )
   // the web job is skipped for the other systems, whose desktop jobs still run
   assert.match(
     desktop,
     /needs: \[plan, web\]\n[^\n]*\n {4}if: \$\{\{ !failure\(\) && !cancelled\(\) \}\}/,
   )
   assert.ok(position('scripts/package.mjs') < position('name: Start the macOS app'))
-  assert.match(step('Start the macOS app'), /launch-check\.mjs .*\/mac-arm64\/GladOffice\.app\//)
+  // the bundle is named after electron-builder.json's executableName, not its productName
+  assert.match(
+    step('Start the macOS app'),
+    /launch-check\.mjs .*\/mac-arm64\/gladoffice\.app\/Contents\/MacOS\/gladoffice$/m,
+  )
+  assert.match(
+    step('Desktop smoke and OS checks'),
+    /mac-arm64\/gladoffice\.app\/Contents\/Resources/,
+  )
 })
 
 test('desktop CI rejects native Clippy warnings on all targets before packaging', () => {

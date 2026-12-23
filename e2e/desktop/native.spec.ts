@@ -104,6 +104,8 @@ async function launchNative(
   userData?: string,
 ): Promise<Launched> {
   const addon = join(resources, ...PACKED_ADDON)
+  if (existsSync(join(resources, 'app.asar')) && !existsSync(addon))
+    throw new Error(`the package has no addon at ${addon}`)
   const launched = await launchApp([], [], userData, {
     GLADOFFICE_NATIVE_RESOURCES: resources,
     ...(existsSync(addon) && { GLADOFFICE_ADDON: addon }),
@@ -156,7 +158,20 @@ function discTga(width: number, height: number): Buffer {
 const history = (root: Locator) => root.locator('[data-pe-panel="history"]').getByRole('button')
 
 /**
- * The picture as the canvas shows it, at any zoom (around it the canvas is transparent): the
+ * The picture at 100 %: a small one opens zoomed in as far as the window has room, with the
+ * pixel grid drawn over it at 800 %, so its colours on the canvas depended on the screen.
+ */
+async function actualSize(page: Page, root: Locator): Promise<void> {
+  const percent = root.locator('.pe-status [data-zoom-percent]')
+  // pressed again if the update question, which takes the keys, had just opened
+  await expect(async () => {
+    await page.keyboard.press('ControlOrMeta+Alt+Digit1')
+    await expect(percent).toHaveText('100%', { timeout: 2000 })
+  }).toPass({ timeout: 60_000 })
+}
+
+/**
+ * The picture as the canvas shows it (around it the canvas is transparent): the
  * darkest value in a square at its left edge (255 on white; where the picture is transparent
  * the canvas draws a white and grey checkerboard) and how blue its middle is.
  */
@@ -207,11 +222,11 @@ const FEATURES: Record<string, Feature> = {
   'Smart Denoise': {
     picture: noisyTga(),
     async run(root) {
+      const canvas = root.locator('[data-pe-canvas]')
+      await expect.poll(() => roughness(canvas)).toBeGreaterThan(0)
+      const noisy = await roughness(canvas)
       const dialog = await openSmartDenoise(root)
       expect(dialog, 'the desktop build has the denoise pack').not.toBeNull()
-      const canvas = root.locator('[data-pe-canvas]')
-      await expect.poll(() => roughness(canvas)).toBeGreaterThan(10)
-      const noisy = await roughness(canvas)
       const apply = dialog!.locator('[data-upscale-apply]')
       await expect(apply).toBeEnabled({ timeout: SLOW })
       await apply.click()
@@ -221,10 +236,19 @@ const FEATURES: Record<string, Feature> = {
   },
 }
 
-/** `name` on its picture in a new app; answers the native loads and runs it made */
-async function runFeature(name: string, mode: Mode): Promise<{ loads: Call[]; runs: Call[] }> {
+/**
+ * `name` on its picture in a new app; answers the native loads and runs it made, and the
+ * WebAssembly runtimes the page asked for: it falls back without a word when it rejects an answer
+ */
+async function runFeature(
+  name: string,
+  mode: Mode,
+): Promise<{ loads: Call[]; runs: Call[]; wasm: string[] }> {
   const site = name === 'Smart Denoise' ? await serveDenoise() : null
-  if (typeof site === 'string') test.skip(true, site)
+  if (typeof site === 'string') {
+    if (process.env.CI) throw new Error(site)
+    test.skip(true, site)
+  }
   const env = site && typeof site === 'object' ? site.env : {}
   const folder = await realpath(await mkdtemp(join(tmpdir(), 'gladoffice-native-')))
   let launched: Launched | undefined
@@ -238,6 +262,10 @@ async function runFeature(name: string, mode: Mode): Promise<{ loads: Call[]; ru
         `ONNX Runtime lists only ${providers.join(', ') || 'nothing'}: the page never calls it`,
       )
     }
+    const wasm: string[] = []
+    page.on('request', (request) => {
+      if (/ort-wasm-simd-threaded[^/]*\.wasm/.test(request.url())) wasm.push(request.url())
+    })
     const path = join(folder, 'picture.tga')
     await writeFile(path, FEATURES[name]!.picture)
     // as the system hands a file to the running app
@@ -249,10 +277,12 @@ async function runFeature(name: string, mode: Mode): Promise<{ loads: Call[]; ru
     await expect(page.locator('.tab[aria-selected="true"]')).toContainText('picture')
     const root = await editor(page, 'image')
     await expect(history(root)).toHaveText(['Open'])
+    await actualSize(page, root)
     await FEATURES[name]!.run(root)
     return {
       loads: await callsOf(page, 'native_onnx_load'),
       runs: await callsOf(page, 'native_onnx_run'),
+      wasm,
     }
   } finally {
     await launched?.close()
@@ -282,17 +312,20 @@ test('the probe lists what the package’s libraries give on this system', async
 
 for (const name of Object.keys(FEATURES)) {
   test(`${name} runs in the native ONNX Runtime`, async () => {
-    const { loads, runs } = await runFeature(name, 'cpu as gpu')
+    const { loads, runs, wasm } = await runFeature(name, 'cpu as gpu')
     expect(loads).toEqual([{ command: 'native_onnx_load', provider: 'cpu' }])
     expect(runs.length).toBeGreaterThan(0)
     expect(runs.filter((run) => run.error)).toEqual([])
+    expect(wasm).toEqual([])
   })
 
   test(`${name} finishes on WebAssembly when a native run fails`, async () => {
-    const { loads, runs } = await runFeature(name, 'run fails')
+    const { loads, runs, wasm } = await runFeature(name, 'run fails')
     expect(loads).toEqual([{ command: 'native_onnx_load', provider: 'cpu' }])
     // one refusal, then the web path for good
     expect(runs).toEqual([{ command: 'native_onnx_run', error: expect.any(String) }])
+    // the control: the page's request for the runtime is seen
+    expect(wasm.length).toBeGreaterThan(0)
   })
 
   test(`${name} runs on WebAssembly when no provider opens the model`, async () => {
@@ -304,7 +337,7 @@ for (const name of Object.keys(FEATURES)) {
   // on a machine with a GPU the model runs on it; without one DirectML may refuse to open it,
   // which is the failing provider itself. The picture is right either way, and the log says which
   test(`${name} gives its result with this system's own GPU provider`, async () => {
-    const { loads, runs } = await runFeature(name, 'real')
+    const { loads, runs, wasm } = await runFeature(name, 'real')
     expect(loads).toHaveLength(1)
     const [failed] = [...loads, ...runs].filter((call) => call.error)
     console.log(
@@ -313,6 +346,7 @@ for (const name of Object.keys(FEATURES)) {
     if (failed) return
     expect(GPUS).toContain(loads[0]!.provider)
     expect(runs.length).toBeGreaterThan(0)
+    expect(wasm).toEqual([])
   })
 }
 
