@@ -580,9 +580,17 @@ height; a click on the ruler seeks; Zoom to fit shows it all`.
 - Playing reports `EditorContext.onPlaying` so the tab shows its speaker.
 - Long work (an effect's preview, the mix before Play, an agent's batch) shows
   "Working…" in the toolbar and waits for that frame to paint before it starts (shell.md,
-  Long actions). The mix is made again only after an edit; a single track at volume 1 with
+  Long actions). The mix is made in slices (quality.md, Long tasks
+  yield; `a long mix is made in steps, its ducking going on over them sample for sample`), so
+  half an hour of cut sound leaves the page free; so is the player's copy of a sound over about
+  100 s (`a long sound is copied to the player in steps`); and an edit made meanwhile is heard: it is
+  mixed again (`an edit in the middle of the mix is heard`). It is made again only after an edit; a single track at volume 1 with
   one clip from the start plays its own samples, with no mix. A Stop while the mix is made
-  wins.
+  wins (`a Stop in the middle of the mix wins: nothing plays`), and so does Play pressed again
+  (`Play again before the sound starts takes the Play back`). A change while playing goes on from
+  the same place (`two changes while playing go on from where the sound was, not from its start`,
+  `a seek in the middle of a new mix plays that mix from there`), and a sound the player already
+  holds starts at once (`a long sound already in the player starts again at once`).
 - **Long actions with Cancel** (shell.md, Long actions; round 2, 2026-11-13). Applying an
   effect, Import audio, Join, Save and Save As, and opening a file the browser decodes each
   show their step in the toolbar's status at once and let it paint before the work; the
@@ -592,7 +600,9 @@ height; a click on the ruler seeks; Zoom to fit shows it all`.
   nothing. A save marks clean the state it mixed, not the state when the shell adopts the
   file: an edit made while the encoder ran stays unsaved, and the next Save writes it
   (`an edit made while a save encodes stays unsaved after the shell adopts that save`). This
-  holds for an unchanged file handed back as it is (`an edit made while an unchanged file is
+  holds for an edit in the middle of the save's own mix, which is made in slices too (`a save
+has the sound as it was when its mix began; an edit made meanwhile stays unsaved`, `Cancel in
+the middle of the mix stops the save`), for an unchanged file handed back as it is (`an edit made while an unchanged file is
 saved stays unsaved`) and for a file the shell adopts as a copy of its bytes, matched by
   content (`a save the shell adopts as a copy of its bytes (an outside agent) still marks
 only what it mixed`); a file no recent save handed out marks nothing clean, and unless it
@@ -633,7 +643,7 @@ samples over, and a sound past its memory says so`.
   - **Opening** (`decoding`): a WAV our own reader takes opens at once, read in slices
     (quality.md, Long tasks yield; `a long WAV is read a step at a time`, `a long WAV opens a
 step at a time: other tasks run meanwhile`, `a cancelled WAV stops, and is not given to the
-browser's decoder`). A file the browser
+browser's decoder`), and so is the summary its waveform is first drawn from. A file the browser
     decodes (MP3, FLAC, M4A, Ogg, a WAV in another encoding) shows "Decoding…" with Cancel
     in the tab while it decodes, in front of the shell's loading screen
     (`EditorContext.onOpeningProgress`). Cancel drops the decoded sound when it arrives and

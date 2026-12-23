@@ -16,13 +16,14 @@ it('yieldToMain uses scheduler.yield where the browser has it', async () => {
 
 it('yieldToMain falls back to a new task without scheduler.yield', async () => {
   vi.stubGlobal('scheduler', undefined)
+  // a hidden tab holds timers back to about one a second: it needs none
   vi.useFakeTimers()
   let done = false
-  void yieldToMain().then(() => (done = true))
+  const yielded = yieldToMain().then(() => (done = true))
   await Promise.resolve()
   expect(done).toBe(false)
-  await vi.advanceTimersByTimeAsync(0)
-  expect(done).toBe(true)
+  await yielded
+  expect(vi.getTimerCount()).toBe(0)
 })
 
 it('nextPaint resolves in a task after the next animation frame', async () => {

@@ -6,8 +6,8 @@
  */
 export * from './model'
 export * from './effects'
-export { mix } from './mix'
-export { peaks } from './peaks'
+export { mix, mixSteps } from './mix'
+export { peaks, summarySteps } from './peaks'
 export { remap, resample, resampleTo } from './resample'
 export { mp3Gapless, mp3Kbps, mp3Trim, sniffBits, sniffCodec, sniffRate } from './sniff'
 export { isWav, readWav, readWavSteps, writeWav, type WavAudio } from './wav'

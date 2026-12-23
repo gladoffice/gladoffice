@@ -4,6 +4,20 @@
 type Scheduler = { yield?: () => Promise<void> }
 
 /**
+ * Resolves in a new task. A timer would do, but browsers hold nested timers back 4 ms
+ * each, and a hidden tab's to about one a second; long work yields hundreds of times.
+ */
+export const nextTask = () =>
+  new Promise<void>((resolve) => {
+    const { port1, port2 } = new MessageChannel()
+    port1.onmessage = () => {
+      port1.close()
+      resolve()
+    }
+    port2.postMessage(null)
+  })
+
+/**
  * Give the main thread back between chunks of long work, so input and painting run in
  * between: `scheduler.yield()` where the browser has it (the work then resumes ahead of
  * other queued tasks), else a new task. Not for waits on messages from a worker or another
@@ -12,7 +26,7 @@ type Scheduler = { yield?: () => Promise<void> }
 export function yieldToMain(): Promise<void> {
   const scheduler = (globalThis as { scheduler?: Scheduler }).scheduler
   if (typeof scheduler?.yield === 'function') return scheduler.yield()
-  return new Promise((resolve) => setTimeout(resolve, 0))
+  return nextTask()
 }
 
 /**

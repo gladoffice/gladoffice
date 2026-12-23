@@ -4,7 +4,7 @@ import type { PackageFiles } from '@gladoffice/platform/package-folder'
 import type { ArtboardDocument } from '../types'
 import { readGlad as readInline, writeGlad as writeInline, type GladMediaCache } from './glad-codec'
 import type { GladReadNotes } from './glad-files'
-import type { GladJob, GladReadReply, GladReply } from './glad-jobs'
+import { runExportJob, type GladJob, type GladReadReply, type GladReply } from './glad-jobs'
 import { gladDocumentForWorker, gladDocumentFromWorker } from './glad-unknown'
 import { canUseGladWorker, createGladWorker } from './glad-worker'
 
@@ -40,6 +40,22 @@ const worker = createTimedWorker<GladJob, GladReply>({
 function run<R extends GladReply>(request: GladJob, fallback: () => Promise<R>): Promise<R> {
   fallbacks.set(request, fallback)
   return worker.run(request, {}) as Promise<R>
+}
+
+/** An export's files as one zip, made off the page (docs/spec/quality.md, Long tasks yield). */
+export async function zipOffPage(
+  files: Record<string, Uint8Array>,
+  level: 0 | 6 = 6,
+): Promise<Blob> {
+  const job = { op: 'zip', files, level } as const
+  const zip = await run(job, () => runExportJob(job))
+  return new Blob([zip as BlobPart], { type: 'application/zip' })
+}
+
+/** The Office repair of a PowerPoint file (`officeRepaired`), made off the page. */
+export function repairOffPage(bytes: Uint8Array): Promise<Uint8Array> {
+  const job = { op: 'repair', bytes } as const
+  return run(job, () => runExportJob(job))
 }
 
 /** The document as a `.glad` package. Reusing a cache spares unchanged media. */

@@ -14,6 +14,7 @@ export type { FeatureSwitch }
 // extension, because Node reads this file directly)
 import {
   artboardOnUse,
+  artboardWorkerParts,
   artboardWorkers,
   audioLikely,
   audioOnUse,
@@ -727,6 +728,7 @@ export const kindBuild = {
     ],
     onUseAfterOpen: artboardOnUse,
     workersOnUse: artboardWorkers,
+    workerPartsOnUse: artboardWorkerParts,
   },
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
@@ -771,6 +773,7 @@ export const kindBuild = {
     ],
     onUseAfterOpen: [...artboardOnUse, websiteOnUse],
     workersOnUse: artboardWorkers,
+    workerPartsOnUse: artboardWorkerParts,
   },
   // Code & Text saves plain text, which needs nothing more
   code: {

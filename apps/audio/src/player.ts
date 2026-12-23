@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Playback through Web Audio (docs/spec/audio.md, Editor › transport). */
 import type { Channels } from '@gladoffice/audio-core'
+import { atOnce } from '@gladoffice/platform/slices'
+
+/** frames copied between two yields: about a millisecond */
+const STEP = 0x100000
 
 export class Player {
   #context: AudioContext | undefined
@@ -18,6 +22,34 @@ export class Player {
     return !!this.#source
   }
 
+  /** the audio output, asked for in the click itself: a browser may refuse it later */
+  wake(): AudioContext {
+    this.#context ??= new AudioContext()
+    void this.#context.resume?.()
+    return this.#context
+  }
+
+  /** `play` starts these without a copy */
+  holds(channels: Channels, rate: number): boolean {
+    return this.#buffer?.channels === channels && this.#buffer.buffer.sampleRate === rate
+  }
+
+  /** copies `channels` into the buffer `play` starts from, unless it is there: a step at a time */
+  *load(channels: Channels, rate: number): Generator<void, void> {
+    const length = channels[0]?.length ?? 0
+    if (!length) return
+    // the same sound again (a seek, a resume): its buffer, not another copy
+    if (this.holds(channels, rate)) return
+    const buffer = this.wake().createBuffer(channels.length, length, rate)
+    for (const [i, channel] of channels.entries())
+      for (let at = 0; at < length; at += STEP) {
+        const part = channel.subarray(at, at + STEP) as Float32Array<ArrayBuffer>
+        buffer.copyToChannel(part, i, at)
+        yield
+      }
+    this.#buffer = { channels, buffer }
+  }
+
   /**
    * `channels` from frame `from`; with `loop`, round [start, end) again and again; else,
    * with `until`, it stops there (a selection played once)
@@ -30,21 +62,11 @@ export class Player {
     until?: number,
   ): void {
     this.stop()
-    this.#context ??= new AudioContext()
-    const context = this.#context
-    void context.resume?.()
-    const length = channels[0]?.length ?? 0
-    if (!length) return
-    // the same sound again (a seek, a resume): its buffer, not another copy
-    let buffer = this.#buffer?.channels === channels ? this.#buffer.buffer : undefined
-    if (!buffer || buffer.sampleRate !== rate) {
-      buffer = context.createBuffer(channels.length, length, rate)
-      const fresh = buffer
-      channels.forEach((c, i) => fresh.copyToChannel(c as Float32Array<ArrayBuffer>, i))
-      this.#buffer = { channels, buffer }
-    }
+    const context = this.wake()
+    if (!channels[0]?.length) return
+    atOnce(this.load(channels, rate))
     const source = context.createBufferSource()
-    source.buffer = buffer
+    source.buffer = this.#buffer!.buffer
     if (loop && loop[1] > loop[0]) {
       source.loop = true
       source.loopStart = loop[0] / rate
@@ -67,7 +89,7 @@ export class Player {
     else source.start(0, from / rate)
   }
 
-  /** the frame playing now */
+  /** the frame playing now, or where it stopped */
   position(): number {
     if (!this.#source || !this.#context) return this.#from
     const at = this.#from + (this.#context.currentTime - this.#startedAt) * this.#rate
@@ -77,6 +99,7 @@ export class Player {
   }
 
   stop(): void {
+    this.#from = this.position()
     const source = this.#source
     this.#source = undefined
     if (!source) return

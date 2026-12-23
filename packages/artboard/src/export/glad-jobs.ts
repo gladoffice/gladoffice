@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { zipSync } from 'fflate'
 import type { ServeHandle } from '@gladoffice/platform/timed-worker'
 import { readGlad, writeGlad, type GladMediaCache } from './glad-codec'
 import type { GladReadNotes } from './glad-files'
@@ -11,6 +12,12 @@ import {
 export type GladJob =
   | { op: 'write'; doc: GladWireDocument; cacheId?: number }
   | { op: 'read'; bytes: Uint8Array; notes?: GladReadNotes }
+  | ExportJob
+
+/** the last step of an export, long on a large one and the same for any document */
+export type ExportJob =
+  | { op: 'zip'; files: Record<string, Uint8Array>; level: 0 | 6 }
+  | { op: 'repair'; bytes: Uint8Array }
 
 export interface GladReadReply {
   doc: GladWireDocument
@@ -18,6 +25,12 @@ export interface GladReadReply {
 }
 
 export type GladReply = Uint8Array | GladReadReply
+
+export async function runExportJob(job: ExportJob): Promise<Uint8Array> {
+  if (job.op === 'zip') return zipSync(job.files, { level: job.level })
+  const { repairPackage } = await import('@gladoffice/ooxml-repair')
+  return repairPackage(job.bytes, 'pptx')
+}
 
 export function createGladJob(): ServeHandle<GladJob, GladReply> {
   const caches = new Map<number, GladMediaCache>()
@@ -34,6 +47,11 @@ export function createGladJob(): ServeHandle<GladJob, GladReply> {
   return async (request, call) => {
     if (request.op === 'write') {
       const bytes = await writeGlad(gladDocumentFromWorker(request.doc), cacheFor(request.cacheId))
+      call.transfer([bytes.buffer as ArrayBuffer])
+      return bytes
+    }
+    if (request.op !== 'read') {
+      const bytes = await runExportJob(request)
       call.transfer([bytes.buffer as ArrayBuffer])
       return bytes
     }

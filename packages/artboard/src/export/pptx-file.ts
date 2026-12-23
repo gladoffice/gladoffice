@@ -88,8 +88,7 @@ export async function withStills(doc: ArtboardDocument): Promise<ArtboardDocumen
 
 /** The last step of every PowerPoint save (docs/spec/architecture.md, Office compatibility on save). */
 export async function officeRepaired(bytes: Uint8Array): Promise<Uint8Array> {
-  const { repairPackage } = await import('@gladoffice/ooxml-repair')
-  return repairPackage(bytes, 'pptx')
+  return (await import('./glad-package')).repairOffPage(bytes)
 }
 
 /** PowerPoint before Microsoft 365 cannot show webp, nor before 2016 SVG: both become PNG
