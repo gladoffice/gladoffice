@@ -204,7 +204,7 @@
       "files": [
         "apps/sheets/src/chrome/panels/*.svelte"
       ],
-      "pattern": "onclick=\\{\\(\\) =>\\s*chrome\\.actions\\.(?!close)(\\w+)\\(",
+      "pattern": "onclick=\\{\\(\\) =>\\s*(?:\\{\\s*)?chrome\\.actions\\.(?!close)(\\w+)\\(",
       "prefix": "panel.",
       "min": 5
     },

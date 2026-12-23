@@ -123,8 +123,7 @@
       "files": [
         "packages/ebook/src/EbookViewer.svelte"
       ],
-      "pattern": "^\\s+(\\w+): \\(\\) => view!\\.",
-      "flags": "m",
+      "pattern": "\\b((?:Arrow|Page)\\w+): '(?:goLeft|goRight|prev|next)'",
       "prefix": "ebook.key.",
       "min": 4
     },
