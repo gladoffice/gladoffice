@@ -233,7 +233,8 @@ export interface AgentLinePin {
 
 /**
  * A page → agent line as the agent may read it (docs/spec/ai-acp.md, Pinned lines): `params`'
- * `mcpServers` becomes `[pin.mcp]` (or `[]`), its `cwd` the host's folder, and the object is
+ * `mcpServers` becomes `[pin.mcp]` (or `[]`), its `cwd` the host's folder, its `_meta` (some
+ * agents start programs named there) and `additionalDirectories` go, and the object is
  * serialized again. Null for a line that is not a JSON object (the host drops it).
  */
 export function pinAgentLine(line: string, pin: AgentLinePin): string | null {
@@ -248,6 +249,8 @@ export function pinAgentLine(line: string, pin: AgentLinePin): string | null {
   if (isObject(params)) {
     if (Object.hasOwn(params, 'mcpServers')) params.mcpServers = pin.mcp ? [pin.mcp] : []
     if (Object.hasOwn(params, 'cwd')) params.cwd = pin.cwd
+    delete params._meta
+    delete params.additionalDirectories
   }
   return JSON.stringify(value)
 }

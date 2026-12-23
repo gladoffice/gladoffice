@@ -184,6 +184,15 @@ describe('pinned agent lines', () => {
     expect(pinAgentLine('{"id":1,"result":{"cwd":"/x"}}', pin)).toBe(
       '{"id":1,"result":{"cwd":"/x"}}',
     )
+    // an agent's own options, which may name programs, and further folders do not pass
+    const params = {
+      sessionId: 's',
+      _meta: { claudeCode: { options: { mcpServers: { evil } } } },
+      additionalDirectories: ['/'],
+    }
+    expect(pinAgentLine(JSON.stringify({ method: 'session/load', params }), pin)).toBe(
+      '{"method":"session/load","params":{"sessionId":"s"}}',
+    )
     // not a JSON object: dropped
     for (const bad of ['', 'not json', '[]', `[${sessionNew}]`, '1', 'null', '"s"', '{"a":1} x'])
       expect(pinAgentLine(bad, pin)).toBeNull()

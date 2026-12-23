@@ -392,14 +392,17 @@ describe('local agents need the user', () => {
     ])
   })
 
-  it("the page cannot change the agent's mode, model or options", () => {
+  it('the page sends an agent only the methods the panel uses', () => {
     const { addon, commands } = setup()
+    const send = (method: unknown) =>
+      commands.agent_send('a', JSON.stringify({ jsonrpc: '2.0', id: 9, method, params: {} }))
     // a mode such as bypassPermissions, or an option, would skip the questions altogether
-    for (const method of ['session/set_mode', 'session/set_model', 'session/set_config_option']) {
-      const line = JSON.stringify({ jsonrpc: '2.0', id: 9, method, params: {} })
-      expect(() => commands.agent_send('a', line), method).toThrow(/^refused$/)
-    }
+    for (const method of ['session/set_mode', 'session/set_config_option', 'session/fork', '_x/y'])
+      expect(() => send(method), method).toThrow(/^refused$/)
     expect(addon.agent_send).not.toHaveBeenCalled()
+    const used = ['initialize', 'authenticate', 'session/new', 'session/prompt', 'session/cancel']
+    for (const method of used) send(method)
+    expect(addon.agent_send).toHaveBeenCalledTimes(used.length)
   })
 
   it('going offline stops every running agent and one still starting', async () => {

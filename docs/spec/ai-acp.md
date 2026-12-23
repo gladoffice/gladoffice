@@ -227,9 +227,10 @@ switch and the list of programs live outside the page.
   of the web, and the owner chose one notice for both (2026-11-22). The panel shows no Allow or Deny in the desktop app, only that the
   agent waits for the user's answer in the dialog (`AgentHost.asksPermissions`; The
   session, Permission). On the web the panel asks as before.
-- **No setting changes from the page (desktop).** `session/set_mode`,
-  `session/set_model` and `session/set_config_option` lines are refused (a mode or an
-  option can skip the questions; the panel sends none of them).
+- **Only the panel's methods (desktop).** The main process passes on the methods the panel
+  sends (`initialize`, `authenticate`, `session/new`, `session/prompt`, `session/cancel`)
+  and refuses every other, such as `session/set_mode` and `session/set_config_option`: a
+  mode or an option can skip the questions.
 - **Work fully offline stops agents (desktop).** Turning the switch on stops every running
   agent, and one whose start was under way when it came is stopped as it starts
   (desktop.md, Offline mode). They stop before the setting is saved, so a save that fails
@@ -336,7 +337,8 @@ back by it.
   the same rule in Rust). A line that is not a JSON object is dropped. When `params` is an
   object with a `mcpServers` key (any method), its value becomes `[mcp]`, the host's own
   entry for this agent, or `[]` when the host has none; when it has a `cwd` key, its value
-  becomes the host's working folder. The agent gets the object serialized again, so a
+  becomes the host's working folder; its `_meta` and `additionalDirectories` are removed
+  (Security). The agent gets the object serialized again, so a
   duplicate key or a parser difference cannot reach it. The MCP entry is fixed when the
   agent starts and is the one `agent_started.mcp` reports. The extension does the same
   before it sends a line to the native host, with the `mcp` and `cwd` of the
@@ -388,9 +390,12 @@ is given would start whatever program a page put there, outside the ticked list 
 desktop confirmation. So the host, not the page, owns those fields (Pinned lines): a
 page's own servers never reach the agent, and the agent's folder is always `agent-work`.
 The agent's own tool permissions are a separate matter (`session/request_permission`).
-No other client → agent field of ACP v1 names a program or a folder (prompt content such
-as a `resource_link` is data the agent reads, not something it starts); a field that does
-in a later ACP version joins Pinned lines on every host.
+Two more fields go for the same reason: `params._meta`, ACP's place for an agent's own
+extensions, where an adapter may take its SDK's options (MCP servers to start, a permission
+mode, tools allowed unasked), and `additionalDirectories`, which widens the folder. The
+panel sends neither. No other client → agent field of ACP v1 names a program or a folder
+(prompt content such as a `resource_link` is data the agent reads, not something it
+starts); a field that does in a later ACP version joins Pinned lines on every host.
 
 ## The client (`packages/ai-web/src/acp-client.ts`)
 
@@ -590,7 +595,7 @@ Desktop main process (`apps/desktop/electron/agent-guard.test.ts`):
 - `a permission question and a request to this computer never open two dialogs at once`
 - `only clicks, taps, Enter and Space count as the user's input`
 - `other events and lines ask nothing, and other lines pass as they are`
-- `the page cannot change the agent's mode, model or options`
+- `the page sends an agent only the methods the panel uses`
 - `going offline stops every running agent and one still starting`
 - `the_login_shell_path_is_read_between_markers_and_falls_back` (extended: a background
   job holding the output)
