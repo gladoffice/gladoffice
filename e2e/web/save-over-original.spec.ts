@@ -17,8 +17,11 @@ import { cell } from './sheets-helpers'
 test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium has the file pickers')
 
 const enc = (text: string) => new TextEncoder().encode(text)
-const mp3Wasm = readFileSync(
-  join(__dirname, '../../packages/audio-core/src/encoders/rusty_mp3.wasm'),
+// our encoder's file (packages/audio-core/tests/mp3-native.test.ts), not made here: its import.meta
+// rules out a static import, and import() fails in a run where another spec imports its
+// `../model` statically, as Playwright compiles a file once per run, to CommonJS or ES module
+const monoMp3 = readFileSync(
+  join(__dirname, '../../packages/audio-core/tests/fixtures/tone-1s-mono-22050-64.mp3'),
 )
 
 /** Opens `name`, holding `bytes`, through the picker; a save picker answers `picked-<name>`. */
@@ -125,11 +128,7 @@ for (const reloaded of [false, true])
   test(`a mono 22.05 kHz MP3 saves over its file as one, unasked, ${reloaded ? 'after a reload' : 'once it has a recovery copy'}`, async ({
     page,
   }) => {
-    const tone = Float32Array.from({ length: 22_050 }, (_, i) => Math.sin(i / 20) / 3)
-    // an ES module with import.meta: a static import would be compiled to require
-    const { encodeMp3 } = await import('../../packages/audio-core/src/encoders/mp3')
-    const mp3 = await encodeMp3({ left: tone, sampleRate: 22_050 }, mp3Wasm, 64)
-    await openOnDisk(page, 'memo.mp3', mp3)
+    await openOnDisk(page, 'memo.mp3', monoMp3)
     await reverse(page, 'memo.wav')
     if (reloaded) {
       await page.reload()
@@ -137,9 +136,7 @@ for (const reloaded of [false, true])
       await expect(dirty(page)).toBeVisible()
     }
     await fileMenuItem(page, /^Save(?! As)/)
-    await expect
-      .poll(async () => (await onDisk(page, 'memo.mp3'))!.equals(Buffer.from(mp3)))
-      .toBe(false)
+    await expect.poll(async () => (await onDisk(page, 'memo.mp3'))!.equals(monoMp3)).toBe(false)
     const saved = (await onDisk(page, 'memo.mp3'))!
     // the first frame's header: MPEG 2, 22.05 kHz, one channel
     expect([saved[1]! & 0x18, saved[2]! & 0x0c, saved[3]! >> 6]).toEqual([0x10, 0, 3])

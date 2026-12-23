@@ -27,6 +27,14 @@ describe('native MP3', () => {
     expect(Buffer.from(encoded).equals(readFileSync(file))).toBe(true)
   })
 
+  it('the mono fixture is the encoder’s file for one channel at 22.05 kHz', async () => {
+    // e2e/web/save-over-original.spec.ts opens it: Playwright cannot import the encoder
+    const file = new URL('./fixtures/tone-1s-mono-22050-64.mp3', import.meta.url)
+    const encoded = await encodeMp3({ left: tone(22050)[0], sampleRate: 22050 }, wasm, 64)
+    if (process.env.UPDATE_FIXTURES) writeFileSync(file, encoded)
+    expect(Buffer.from(encoded).equals(readFileSync(file))).toBe(true)
+  })
+
   it('the call carries the stereo samples interleaved, the rate and the bitrate', async () => {
     const mono = new Float32Array([0.5, -0.25])
     const [command, pcm, meta] = (await nativeMp3([mono], 48000, 128))!
