@@ -91,11 +91,24 @@ fn probe(path: &Path) -> Option<Installed> {
     })
 }
 
-/// The installed LibreOffice, looked for once per run of the app.
+/// Whether the app uses an installed LibreOffice on this system: only where a conversion is
+/// proven to work and to reach no other machine (docs/spec/native-compute.md, LibreOffice).
+/// On Windows LibreOffice converts nothing with our profile; on macOS nothing was run.
+fn used_on(system: &str) -> bool {
+    system == "linux"
+}
+
+/// The installed LibreOffice, looked for once per run of the app; none on a system where it is
+/// not used, which leaves every conversion to the WebAssembly converter.
 pub fn installed() -> Option<&'static Installed> {
     static FOUND: OnceLock<Option<Installed>> = OnceLock::new();
     FOUND
-        .get_or_init(|| find().and_then(|path| probe(&path)))
+        .get_or_init(|| {
+            used_on(std::env::consts::OS)
+                .then(find)
+                .flatten()
+                .and_then(|path| probe(&path))
+        })
         .as_ref()
 }
 

@@ -18,7 +18,7 @@ at start to own the shared runner; the runner itself loads on the first conversi
   `resetConverter`, `FILTERS`, the `ConvertFormat` types.
 - `available`, `canConvert`, `moduleFor`, `isOpenOnly`: what the build can do (`convert/manifest.json`).
 - `ConverterUnavailableError` (`not-deployed`, `not-isolated`): shown as a message, not a failure.
-- In the desktop app with an installed LibreOffice, `convert` runs it natively and falls back
+- In the desktop app on Linux with an installed LibreOffice, `convert` runs it natively and falls back
   to the WebAssembly modules on any failure (`NativeConverter`; docs/spec/native-compute.md,
   LibreOffice), through `@gladoffice/platform/native-compute`.
 

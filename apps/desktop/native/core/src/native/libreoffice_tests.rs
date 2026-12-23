@@ -83,6 +83,15 @@ fn a_profile_path_becomes_a_file_url() {
 }
 
 #[test]
+fn an_installed_libreoffice_is_used_only_where_that_is_proven() {
+    assert!(used_on("linux"));
+    assert!(!used_on("windows") && !used_on("macos"));
+    if !used_on(std::env::consts::OS) {
+        assert!(installed().is_none() && caps().is_null());
+    }
+}
+
+#[test]
 fn caps_answers_the_installed_libreoffice_or_null() {
     let caps = caps();
     match installed() {
