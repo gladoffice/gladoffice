@@ -621,6 +621,8 @@ export const fr = {
   appJsonExportNeedsFullLoad:
     'L’export JSON nécessite un classeur entièrement chargé — attendez la fin du chargement.',
   appJsonExportTooLarge: 'La feuille est trop grande pour être enregistrée en JSON.',
+  appSaveMoreThanShown:
+    'Ce fichier contient plus que ce qu’affiche la feuille\u00a0: Enregistrer demande donc un nouveau fichier.',
   appHtmlExportNeedsFullLoad:
     'L’export HTML nécessite un classeur entièrement chargé — attendez la fin du chargement.',
   appHtmlExportTooLarge: 'Une feuille est trop grande pour être exportée en HTML.',

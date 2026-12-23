@@ -510,6 +510,7 @@ export const zh = {
   appJsonNotTable: '此JSON不是表格。',
   appJsonExportNeedsFullLoad: 'JSON导出需要工作簿完整加载——请等待加载完成。',
   appJsonExportTooLarge: '工作表太大，无法保存为JSON。',
+  appSaveMoreThanShown: '此文件的内容多于工作表中显示的内容，因此“保存”会要求指定新文件。',
   appHtmlExportNeedsFullLoad: 'HTML导出需要工作簿完整加载——请等待加载完成。',
   appHtmlExportTooLarge: '工作表太大，无法导出HTML。',
   appHtmlExportCanceled: 'HTML导出已取消。',

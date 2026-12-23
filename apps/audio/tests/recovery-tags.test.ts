@@ -52,6 +52,27 @@ async function restore(copy: OfficeFile) {
 }
 const recovery = () => ui.handle!.save({ background: true })
 
+it('a plain Save after a recovery copy was taken is the same as before it', async () => {
+  // the shell names the tab's own format once its copy, a WAV, is in another one
+  const save = { format: 'mp3', ownFormat: true } as const
+  await open(mp3File())
+  click('toolbar.addTrack')
+  await recovery()
+  // the file's own 128 kbit/s, and no bitrate dialog to answer
+  await expect(ui.handle!.save(save)).resolves.toMatchObject({ name: 'talk.mp3' })
+  expect(encodeMp3.mock.calls.at(-1)).toContain(128)
+  ui.handle!.dispose()
+  // an ID3v1 tag, which an encode would lose: Save is Save As
+  const old = new Uint8Array(1000)
+  old.set(mpeg)
+  old.set(enc('TAG'), 1000 - 128)
+  const ctx = await open(mp3File(old))
+  click('toolbar.addTrack')
+  await recovery()
+  await expect(ui.handle!.save(save)).rejects.toMatchObject({ name: 'AbortError' })
+  await vi.waitFor(() => expect(ctx.request).toHaveBeenCalledWith('save-as'))
+})
+
 describe('a restored sound tab', () => {
   it('saves an MP3 with the tags, the cover and the track number it had', async () => {
     const file = mp3File()
@@ -66,6 +87,27 @@ describe('a restored sound tab', () => {
     // the file's own 128 kbit/s, not Save As's 192
     expect(encodeMp3.mock.calls.at(-1)).toContain(128)
     expect(saved.infoDropped).toBeUndefined()
+  })
+
+  it('saves a mono 22.05 kHz MP3 as one, at its own bitrate, and asks nothing', async () => {
+    // MPEG 2, 64 kbit/s, mono: a rate the bitrate dialog does not offer
+    const bytes = new Uint8Array(209)
+    bytes.set([0xff, 0xf3, 0x80, 0xc0])
+    const file = { ...mp3File(withTags(bytes, meta)), name: 'memo.mp3' }
+    stubDecoder([ramp(1)], 22050)
+    await open(file)
+    click('toolbar.addTrack')
+    await restore(await recovery())
+    const saved = await ui.handle!.save({ format: 'mp3', ownFormat: true })
+    expect(saved.name).toBe('memo.mp3')
+    expect(readSoundTags(saved.bytes)).toEqual(readSoundTags(file.bytes))
+    const [buffer, , kbps] = encodeMp3.mock.calls.at(-1)!
+    expect([buffer.sampleRate, buffer.right, kbps]).toEqual([22050, undefined, 64])
+    // Save As MP3 is another file: stereo at an MPEG-1 rate
+    await ui.handle!.save({ format: 'mp3', agent: true })
+    const [copy] = encodeMp3.mock.calls.at(-1)!
+    expect(copy.sampleRate).toBe(48000)
+    expect(copy.right).toBeDefined()
   })
 
   it('saves a FLAC with its picture and comments, also from the copy of a copy', async () => {

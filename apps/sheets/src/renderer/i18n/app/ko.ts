@@ -570,6 +570,8 @@ export const ko = {
   appJsonExportNeedsFullLoad:
     'JSON 내보내기에는 통합 문서 전체 로드가 필요합니다 — 로드가 완료될 때까지 기다리십시오.',
   appJsonExportTooLarge: '시트가 너무 커서 JSON으로 저장할 수 없습니다.',
+  appSaveMoreThanShown:
+    '이 파일에는 시트에 표시된 것보다 많은 내용이 있어 “저장”을 누르면 새 파일을 지정해야 합니다.',
   appHtmlExportNeedsFullLoad:
     'HTML 내보내기에는 통합 문서 전체 로드가 필요합니다 — 로드가 완료될 때까지 기다리십시오.',
   appHtmlExportTooLarge: '시트가 너무 커서 HTML로 내보낼 수 없습니다.',

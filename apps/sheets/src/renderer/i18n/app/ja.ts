@@ -591,6 +591,8 @@ export const ja = {
   appJsonExportNeedsFullLoad:
     'JSONエクスポートにはブックの完全読み込みが必要です — 読み込みの完了をお待ちください。',
   appJsonExportTooLarge: 'シートが大きすぎるため、JSONとして保存できません。',
+  appSaveMoreThanShown:
+    'このファイルにはシートに表示されている以上の内容があるため、「保存」では新しいファイルを指定します。',
   appHtmlExportNeedsFullLoad:
     'HTMLエクスポートにはブックの完全読み込みが必要です — 読み込みの完了をお待ちください。',
   appHtmlExportTooLarge: 'シートが大きすぎるため、HTMLをエクスポートできません。',

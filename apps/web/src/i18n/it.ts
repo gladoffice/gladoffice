@@ -342,6 +342,8 @@ export default {
   safariKeepsCopies:
     'Safari conserva le copie non salvate per 7 giorni; installa l’app per conservarle più a lungo.',
   restoreTabsFailed: 'Impossibile ripristinare le schede aperte: {error}',
+  tabsNotReopened:
+    'Non riaperti: {names}. Apri da «File recenti»; il browser potrebbe chiedere l’autorizzazione.',
   updateReady: 'È disponibile una nuova versione di GladOffice. Ricarica per usarla.',
   newVersionReload: 'È disponibile una nuova versione di GladOffice. Ricarica per continuare.',
   reload: 'Ricarica',

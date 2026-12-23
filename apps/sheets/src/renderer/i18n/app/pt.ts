@@ -603,6 +603,8 @@ export const pt = {
   appJsonExportNeedsFullLoad:
     'A exportação de JSON requer a pasta de trabalho totalmente carregada — aguarde o carregamento terminar.',
   appJsonExportTooLarge: 'A planilha é grande demais para salvar como JSON.',
+  appSaveMoreThanShown:
+    'Este arquivo contém mais do que a planilha mostra, então Salvar pede um novo arquivo.',
   appHtmlExportNeedsFullLoad:
     'A exportação de HTML requer a pasta de trabalho totalmente carregada — aguarde o carregamento terminar.',
   appHtmlExportTooLarge: 'Uma planilha é grande demais para exportar como HTML.',

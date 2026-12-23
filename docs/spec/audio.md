@@ -348,14 +348,19 @@ last one`.
   start of that file, up to its sound, and the document's Info in one private chunk (`gSrc`,
   `@gladoffice/audio-core/recovery-source`), and is marked `keepsTags`. The restored editor
   takes the chunk out, shows that Info, and every encode carries those tags as an encode of the
-  file itself does (One save rule), whatever has happened to the file on disk since; Save
-  preselects an MP3's own bitrate. Where a Save of the file itself would be a Save As (a coding
+  file itself does (One save rule), whatever has happened to the file on disk since. Its
+  Save is a plain one, though the shell names the format (`ownFormat`; shell.md, Restore): it asks
+  no bitrate, and an MP3 keeps its own bitrate, channels and sample rate (Bitrate); Save As
+  preselects that bitrate. In a tab that was not restored, a Save after a recovery copy was
+  taken is the same as before it, a Save As for a coding with no writer here included. Where a Save of the file itself would be a Save As (a coding
   with no writer here, tags that do not read, a name of another format), the copy is marked
   `saveAsFirst`. A WAV copy of another format's file with no `keepsTags`, as earlier versions
   wrote them, makes the restored tab's first Save a Save As too (shell.md, Restore).
   Acceptance (`packages/audio-core/tests/recovery-source.test.ts`): `keeps every tag of an %s,
 and is still a WAV of the sound`; (`apps/audio/tests/recovery-tags.test.ts`): `saves an MP3
-with the tags, the cover and the track number it had`, `saves a FLAC with its picture and
+with the tags, the cover and the track number it had`, `saves a mono 22.05 kHz MP3 as one, at its
+own bitrate, and asks nothing`, `a plain Save after a recovery copy was taken is the same as
+before it`, `saves a FLAC with its picture and
 comments, also from the copy of a copy`, `asks where first when a Save of the file itself
 would: tags or a coding not written here`.
 - **CLI and MCP**: `audio read`, `apply`, `check`, `render`, `pack` and `unpack` (CLI and

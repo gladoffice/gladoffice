@@ -34,7 +34,10 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askSaveFormat: vi.fn(),
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
-vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+vi.mock('../src/i18n/runtime.svelte', () => ({
+  t: (key: string, params?: { names?: string }) => (params?.names ? `${key} ${params.names}` : key),
+  currentLang: () => 'en',
+}))
 vi.mock('../src/prefetch', () => ({
   prefetchEditor: vi.fn(),
   downloadEditor: vi.fn(async () => {}),
@@ -568,15 +571,15 @@ it.each([
       offer[2][0].run()
     }
     const tab = workspace.workspace.tabs[0]!
-    const asked: (string | undefined)[] = []
+    const asked: unknown[] = []
     await workspace.mountInPage(tab, document.createElement('div'), async () => ({
       mountEditor: async (_container, context): Promise<EditorHandle> => {
         // every editor names what it opened: here the copy
         context.onTitle('Data.xlsx')
         return {
-          // the editor opened the workbook: its own format is the one it is told
+          // the editor opened the workbook: its own format is the one it is told, as its own
           save: async (options) => {
-            asked.push(options?.format)
+            asked.push([options?.format, options?.ownFormat])
             return options?.format === 'xls'
               ? officeFile('report', 'Data.xls', 'a,b,c')
               : officeFile('report', 'Data.xlsx', 'workbook, saved')
@@ -591,8 +594,11 @@ it.each([
     }))
     expect(tab.title).toBe('Data.xls')
     expect(await workspace.saveTab(tab)).toBe(true)
-    expect(asked).toEqual(['xls'])
+    expect(asked).toEqual([['xls', true]])
     expect(disk).toBe('a,b,c')
+    // a format chosen in Save As is not the tab's own by that
+    expect(await workspace.saveTab(tab, true, { format: 'xls' })).toBe(true)
+    expect(asked.at(-1)).toEqual(['xls', undefined])
   },
 )
 
@@ -1299,6 +1305,23 @@ it('in Safari the restore notices say copies last 7 days unless installed', asyn
     await workspace.restoreSession('home')
     expect(notified()).toContain(safari ? 'restored safariKeepsCopies' : 'restored')
   }
+})
+
+it('a tab whose file is only on disk and may not be read is named, not dropped in silence', async () => {
+  // a save with browser storage full keeps the handle and the record, not the copy
+  const handle = { name: 'Report.docx', kind: 'file', queryPermission: async () => 'prompt' }
+  await storage.write([
+    { store: 'files', key: 'report', delete: true },
+    { store: 'handles', key: 'report', value: { id: 'report', handle } },
+  ])
+  const saved = (id: string, title: string) =>
+    ({ id: `${id}-tab`, kind: 'docs', fileId: id, title, dirty: false }) as const
+  // the other one was removed from Recent files: nothing to say
+  await reload([saved('report', 'Report.docx'), saved('gone', 'Gone.docx')])
+  expect(workspace.workspace.tabs).toHaveLength(0)
+  expect(notified()).toEqual(['tabsNotReopened Report.docx'])
+  // it stays until it is dismissed
+  expect(f.notify.mock.calls[0]!.at(-1)).toEqual({ stay: true })
 })
 
 /** Reload on the session the shell saved, edit its one restored tab and Save: where it goes. */

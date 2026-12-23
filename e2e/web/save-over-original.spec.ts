@@ -2,9 +2,13 @@
 // Save over the opened file never writes less than it held (docs/spec/audio.md, Recovery;
 // docs/spec/conversions.md, 6): the pickers answer with real handles of the origin private
 // file system, so the tests read what Save left on the disk.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
+import { encodeMp3 } from '../../packages/audio-core/src/encoders/mp3'
 import { encodeFlacFile } from '../../packages/audio-core/src/flac'
 import { readFlac } from '../../packages/audio-core/src/flac-decode'
+import { mp3Kbps } from '../../packages/audio-core/src/sniff'
 import { withTags } from '../../packages/audio-core/src/tags'
 import { editor, fileMenuItem, recoveryBytes } from './helpers'
 import { cell } from './sheets-helpers'
@@ -12,6 +16,9 @@ import { cell } from './sheets-helpers'
 test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium has the file pickers')
 
 const enc = (text: string) => new TextEncoder().encode(text)
+const mp3Wasm = readFileSync(
+  join(import.meta.dirname, '../../packages/audio-core/src/encoders/rusty_mp3.wasm'),
+)
 
 /** Opens `name`, holding `bytes`, through the picker; a save picker answers `picked-<name>`. */
 async function openOnDisk(page: Page, name: string, bytes: Uint8Array) {
@@ -49,6 +56,16 @@ async function onDisk(page: Page, name: string): Promise<Buffer | null> {
 
 const dirty = (page: Page) => page.locator('.tab[aria-selected="true"] .dirty-dot')
 
+/** Reverses the open sound and waits for its recovery copy, a WAV whatever the file is. */
+async function reverse(page: Page, copy: string) {
+  const opened = await editor(page, 'audio')
+  await opened.locator('[data-au-effects]').click()
+  await opened.getByRole('menuitem', { name: 'Reverse', exact: true }).click()
+  await opened.getByRole('button', { name: 'Apply', exact: true }).click()
+  await expect(dirty(page)).toBeVisible()
+  await expect.poll(() => recoveryBytes(page, copy)).not.toBeNull()
+}
+
 /** A FLAC PICTURE block (RFC 9639, 8.8): a browser refuses a file whose picture does not parse. */
 function pictureBlock(png: Buffer): Uint8Array {
   const u32 = (...values: number[]) => {
@@ -84,13 +101,7 @@ test('a FLAC tab restored after a reload saves over the file with its cover and 
     },
   )
   await openOnDisk(page, 'talk.flac', flac)
-  const opened = await editor(page, 'audio')
-  await opened.locator('[data-au-effects]').click()
-  await opened.getByRole('menuitem', { name: 'Reverse', exact: true }).click()
-  await opened.getByRole('button', { name: 'Apply', exact: true }).click()
-  await expect(dirty(page)).toBeVisible()
-  // the copy is a WAV, whatever the file is (audio.md, Recovery)
-  await expect.poll(() => recoveryBytes(page, 'talk.wav')).not.toBeNull()
+  await reverse(page, 'talk.wav')
 
   await page.reload()
   await editor(page, 'audio')
@@ -108,6 +119,30 @@ test('a FLAC tab restored after a reload saves over the file with its cover and 
   expect(saved.includes(png), 'the cover').toBe(true)
   expect(await onDisk(page, 'picked-talk.flac'), 'no save picker').toBeNull()
 })
+
+for (const reloaded of [false, true])
+  test(`a mono 22.05 kHz MP3 saves over its file as one, unasked, ${reloaded ? 'after a reload' : 'once it has a recovery copy'}`, async ({
+    page,
+  }) => {
+    const tone = Float32Array.from({ length: 22_050 }, (_, i) => Math.sin(i / 20) / 3)
+    const mp3 = await encodeMp3({ left: tone, sampleRate: 22_050 }, mp3Wasm, 64)
+    await openOnDisk(page, 'memo.mp3', mp3)
+    await reverse(page, 'memo.wav')
+    if (reloaded) {
+      await page.reload()
+      await editor(page, 'audio')
+      await expect(dirty(page)).toBeVisible()
+    }
+    await fileMenuItem(page, /^Save(?! As)/)
+    await expect
+      .poll(async () => (await onDisk(page, 'memo.mp3'))!.equals(Buffer.from(mp3)))
+      .toBe(false)
+    const saved = (await onDisk(page, 'memo.mp3'))!
+    // the first frame's header: MPEG 2, 22.05 kHz, one channel
+    expect([saved[1]! & 0x18, saved[2]! & 0x0c, saved[3]! >> 6]).toEqual([0x10, 0, 3])
+    expect(mp3Kbps(saved)).toBe(64)
+    expect(await onDisk(page, 'picked-memo.mp3'), 'no save picker').toBeNull()
+  })
 
 async function editAndSave(page: Page, name: string, json: string) {
   await page.addInitScript(() => localStorage.setItem('gladoffice.shell.openWith:json', 'sheets'))
@@ -135,6 +170,8 @@ test('a JSON file with more in it than its table saves elsewhere and stays as it
 }) => {
   const json = '{"version":3,"items":[{"id":1,"n":"x"}]}'
   await editAndSave(page, 'Page.json', json)
+  const why = 'This file holds more than the sheet shows, so Save asks for a new file.'
+  await expect((await editor(page, 'sheets')).getByText(why)).toBeVisible()
   await expect.poll(async () => String(await onDisk(page, 'picked-Page.json'))).toContain('"key"')
   expect(String(await onDisk(page, 'Page.json'))).toBe(json)
 })

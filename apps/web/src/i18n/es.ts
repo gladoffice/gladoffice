@@ -344,6 +344,8 @@ export default {
   safariKeepsCopies:
     'Safari guarda las copias sin guardar durante 7 días; instala la app para conservarlas.',
   restoreTabsFailed: 'No se pudieron restaurar las pestañas abiertas: {error}',
+  tabsNotReopened:
+    'Sin reabrir: {names}. Abre desde «Archivos recientes»; es posible que el navegador pida permiso.',
   updateReady: 'Hay una nueva versión de GladOffice disponible. Recarga para usarla.',
   newVersionReload: 'Hay una nueva versión de GladOffice disponible. Recarga para continuar.',
   reload: 'Recargar',

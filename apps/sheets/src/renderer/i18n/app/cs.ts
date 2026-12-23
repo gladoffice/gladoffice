@@ -571,6 +571,8 @@ export const cs = {
   appJsonExportNeedsFullLoad:
     'Export do JSON vyžaduje plně načtený sešit — počkejte na dokončení načítání.',
   appJsonExportTooLarge: 'List je příliš velký na uložení jako JSON.',
+  appSaveMoreThanShown:
+    'Soubor obsahuje víc, než list zobrazuje, proto Uložit požádá o nový soubor.',
   appHtmlExportNeedsFullLoad:
     'Export do HTML vyžaduje plně načtený sešit — počkejte na dokončení načítání.',
   appHtmlExportTooLarge: 'List je příliš velký na export do HTML.',

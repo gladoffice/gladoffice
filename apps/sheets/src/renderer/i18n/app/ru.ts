@@ -580,6 +580,8 @@ export const ru = {
   appJsonExportNeedsFullLoad:
     'Для экспорта в JSON нужна полностью загруженная книга — дождитесь окончания загрузки.',
   appJsonExportTooLarge: 'Лист слишком большой, чтобы сохранить его как JSON.',
+  appSaveMoreThanShown:
+    'В файле больше данных, чем показывает лист, поэтому «Сохранить» запрашивает новый файл.',
   appHtmlExportNeedsFullLoad:
     'Для экспорта в HTML нужна полностью загруженная книга — дождитесь окончания загрузки.',
   appHtmlExportTooLarge: 'Лист слишком большой для экспорта в HTML.',

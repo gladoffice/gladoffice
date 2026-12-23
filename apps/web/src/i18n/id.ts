@@ -341,6 +341,8 @@ export default {
   safariKeepsCopies:
     'Safari menyimpan salinan yang belum disimpan selama 7 hari; instal aplikasi agar salinan tetap tersimpan.',
   restoreTabsFailed: 'Tab yang terbuka tidak dapat dipulihkan: {error}',
+  tabsNotReopened:
+    'Tidak dibuka kembali: {names}. Buka dari “File terbaru”; browser mungkin meminta izin.',
   updateReady: 'Versi baru GladOffice tersedia. Muat ulang untuk menggunakannya.',
   newVersionReload: 'Versi baru GladOffice tersedia. Muat ulang untuk melanjutkan.',
   reload: 'Muat ulang',

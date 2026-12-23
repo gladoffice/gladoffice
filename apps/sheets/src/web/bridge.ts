@@ -22,6 +22,7 @@ import { markRefused, saveFailure } from './save-refused'
 import { csvBytes } from './csv-bytes'
 import { captureDisplayFrame } from './screen-capture'
 import { showConversionProgress } from './convert-progress'
+import { showToast } from '@gladoffice/ui/toast-bus'
 import { t } from '../renderer/i18n/locale'
 import { GLADSHEET_MIMETYPE, isGladsheetPackage } from '@gladoffice/platform/zip-head'
 import { hasMacros } from '@gladoffice/ooxml-repair/has-macros'
@@ -821,6 +822,9 @@ export async function createSheetsBridge(
             // no sheet yet (the controller or Univer still starting): not ready, so a
             // batch's hidden host asks again (spreadsheet.md, Formats and output)
             if (!request) throw new EditorNotReadyError('The workbook is still opening.')
+            // why the shell now asks where, in a Save that nobody chose a format for
+            if (partial && !options?.agent && (!options?.format || options.ownFormat))
+              showToast(t('appSaveMoreThanShown'), 'info', undefined, { duration: 10_000 })
             return {
               ...current.file,
               name: options?.format

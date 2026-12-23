@@ -600,6 +600,8 @@ export const es = {
   appJsonExportNeedsFullLoad:
     'La exportación a JSON requiere el libro completamente cargado — espera a que termine la carga.',
   appJsonExportTooLarge: 'La hoja es demasiado grande para guardarla como JSON.',
+  appSaveMoreThanShown:
+    'Este archivo contiene más de lo que muestra la hoja, así que Guardar pide un archivo nuevo.',
   appHtmlExportNeedsFullLoad:
     'La exportación a HTML requiere el libro completamente cargado — espera a que termine la carga.',
   appHtmlExportTooLarge: 'Una hoja es demasiado grande para exportarla como HTML.',

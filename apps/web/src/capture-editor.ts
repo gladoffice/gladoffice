@@ -10,7 +10,7 @@ export function captureEditor(
   handle: Pick<EditorHandle, 'save'>,
   request: Pick<
     Extract<ShellToEditor, { type: 'serialize' }>,
-    'background' | 'format' | 'agent' | 'settings' | 'fonts' | 'copy'
+    'background' | 'format' | 'ownFormat' | 'agent' | 'settings' | 'fonts' | 'copy'
   >,
   onProgress?: () => void,
 ) {
@@ -18,6 +18,7 @@ export function captureEditor(
     background: request.background,
     ...(request.copy ? { copy: true } : {}),
     ...(request.format ? { format: request.format } : {}),
+    ...(request.ownFormat ? { ownFormat: true } : {}),
     ...(request.agent ? { agent: true } : {}),
     ...(request.settings ? { settings: request.settings } : {}),
     ...(request.fonts ? { fonts: request.fonts } : {}),

@@ -342,6 +342,8 @@ export default {
   safariKeepsCopies:
     'O Safari mantém cópias não salvas por 7 dias; instale o aplicativo para mantê-las.',
   restoreTabsFailed: 'Não foi possível restaurar as abas abertas: {error}',
+  tabsNotReopened:
+    'Não reabertos: {names}. Abra em “Arquivos recentes”; o navegador pode pedir permissão.',
   updateReady:
     'Uma nova versão do GladOffice está disponível. Recarregue a página para usar a nova versão.',
   newVersionReload:

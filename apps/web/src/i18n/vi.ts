@@ -339,6 +339,8 @@ export default {
     'Số tệp đã khôi phục từ bản cục bộ: {n}. Hãy lưu một bản sao để giữ công việc bên ngoài trình duyệt này.',
   safariKeepsCopies: 'Safari giữ bản sao chưa lưu trong 7 ngày; hãy cài ứng dụng để giữ lâu hơn.',
   restoreTabsFailed: 'Không khôi phục được các thẻ đang mở: {error}',
+  tabsNotReopened:
+    'Chưa mở lại: {names}. Hãy mở từ “Tệp gần đây”; trình duyệt có thể yêu cầu quyền.',
   updateReady: 'Đã có phiên bản mới của GladOffice. Hãy tải lại để dùng phiên bản mới.',
   newVersionReload: 'Đã có phiên bản mới của GladOffice. Hãy tải lại để tiếp tục.',
   reload: 'Tải lại',

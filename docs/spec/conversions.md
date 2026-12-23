@@ -463,7 +463,10 @@ its JSON`.
   a double holds, a key given twice in one record, a heading a cell shows otherwise (blank, a
   carriage return, a number written another way), blank records at the end, more rows or columns
   than a sheet has, a column with two values that a cell holds alike (`"1.1"` and `"1.10"`,
-  `1` and `"1"`: a moved row could not tell which it had). An outside agent's `document_save` of such a tab, whose bytes would go over
+  `1` and `"1"`: a moved row could not tell which it had). As the
+  save dialog opens, a toast in the editor says why, for 10 s ("This file holds more than the sheet
+  shows, so Save asks for a new file."; also for a CSV or TSV that a sheet cuts), not in a Save As
+  or an AI's save. An outside agent's `document_save` of such a tab, whose bytes would go over
   the file, is refused and names `document_save_as` with `json`. A tab restored from its
   recovery copy, a workbook that no longer holds the JSON's own values, always saves elsewhere
   first (shell.md, Restore). Other JSON (an empty list, a list of plain values, an object

@@ -346,6 +346,8 @@ export default {
   safariKeepsCopies:
     'Safari garde les copies non enregistrées 7 jours ; installez l’app pour les conserver.',
   restoreTabsFailed: 'Impossible de restaurer les onglets ouverts : {error}',
+  tabsNotReopened:
+    'Non rouvert\u00a0: {names}. Ouvrez depuis «\u00a0Fichiers récents\u00a0»\u00a0; le navigateur peut demander une autorisation.',
   updateReady: 'Une nouvelle version de GladOffice est disponible. Rechargez pour l’utiliser.',
   newVersionReload: 'Une nouvelle version de GladOffice est disponible. Rechargez pour continuer.',
   reload: 'Recharger',

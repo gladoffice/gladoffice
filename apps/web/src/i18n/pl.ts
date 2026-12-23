@@ -340,6 +340,8 @@ export default {
   safariKeepsCopies:
     'Safari przechowuje niezapisane kopie przez 7 dni; zainstaluj aplikację, aby je zachować.',
   restoreTabsFailed: 'Nie udało się przywrócić otwartych kart: {error}',
+  tabsNotReopened:
+    'Nie otwarto ponownie: {names}. Otwórz z sekcji „Ostatnie pliki”; przeglądarka może poprosić o uprawnienia.',
   updateReady: 'Dostępna jest nowa wersja GladOffice. Wczytaj ponownie, aby z niej korzystać.',
   newVersionReload: 'Dostępna jest nowa wersja GladOffice. Wczytaj ponownie, aby kontynuować.',
   reload: 'Wczytaj ponownie',

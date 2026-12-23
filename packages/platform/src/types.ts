@@ -325,6 +325,11 @@ export interface EditorSaveOptions {
   /** A user Save As in this format (a `SaveFormat.id`); omission keeps the current one. */
   format?: string
   /**
+   * `format` was not chosen: a plain Save names the tab's own format, as its recovery copy is
+   * in another one, which the editor may have opened (docs/spec/shell.md, Restore).
+   */
+  ownFormat?: true
+  /**
    * An AI's save or export (docs/spec/agent-rpc.md, No editor dialog on an AI save): the
    * editor asks nothing and takes the values used last, or its defaults.
    */
@@ -662,9 +667,9 @@ export interface Platform {
     get(id: string, options?: { ask?: boolean }): Promise<OfficeFile | undefined>
     /**
      * A tab restored from the last session takes its file's stored handle back, so `path`
-     * knows it (a git folder's history; docs/spec/git-folder.md).
+     * knows it (a git folder's history; docs/spec/git-folder.md). Whether it has one.
      */
-    recall?(id: string): Promise<void>
+    recall?(id: string): Promise<boolean>
     /**
      * Every stored file, last opened first, without its bytes (docs/spec/shell.md, Recent files).
      * `soFar` gets the files known already while an older app's still need their record; the
