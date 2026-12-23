@@ -379,6 +379,9 @@ it('Close voids a choice still loading at once, before the dialog’s close even
   expect(calls.opened).toEqual([])
   await new Promise((done) => setTimeout(done, 40))
   expect(calls.opened).toEqual([])
+  // as in the app, one dialog: two would both import the picture browser at the switch, and
+  // Vitest 4 hands the second import() of a mocked module the real one
+  view.unmount()
   // a slow SVG asset, then the switch to Pictures: the picture is chosen at once
   openLibrary('svg-assets')
   flushSync()

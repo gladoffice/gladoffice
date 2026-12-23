@@ -673,6 +673,7 @@ Dialog (`apps/web/tests/components/version-history-git.test.ts`):
 - `Stop keeping history turns the folder off and keeps its versions`
 - `a history folder with no version yet still offers Stop keeping history`
 - `a history that cannot be read says so and still offers Stop keeping history`
+- `a note kept late leaves the list of the history opened since for another document`
 - `a file on disk outside a git folder offers Keep history in a folder`
 
 File menu (`packages/ui/tests/file-menu.test.ts`):

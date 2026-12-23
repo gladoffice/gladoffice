@@ -64,7 +64,12 @@ vi.mock('../../src/git-folder/shell', () => ({
     if (f.failure) throw new Error(f.failure)
     return f.versions
   },
-  versionsSettled: () => f.settled,
+  // the second read starts in a turn of its own: Vitest 4 hands the real shell to an import()
+  // made while the dialog's other one (the summary's) still awaits this mock
+  versionsSettled: async () => {
+    await f.settled
+    await new Promise((done) => setTimeout(done))
+  },
   gitVersionSummary: f.summary,
   restoreGitVersion: f.restore,
   editGitNote: f.note,
@@ -209,6 +214,29 @@ it('a second read that fails keeps the versions already listed and says nothing'
   f.settled = Promise.resolve()
   expect(dialog.querySelector('.version-message')?.textContent).toBe('first')
   expect(notify).not.toHaveBeenCalled()
+})
+
+it('a note kept late leaves the list of the history opened since for another document', async () => {
+  f.path = '/work/Report.gladdoc'
+  f.versions = [{ id: 'a1', time: 1_000, message: 'first' }]
+  const dialog = await open()
+  let kept!: (changed: boolean) => void
+  const note = new Promise<boolean>((resolve) => (kept = resolve))
+  f.note.mockReturnValueOnce(note)
+  button(dialog, 'note')!.click()
+  await vi.waitFor(() => expect(f.note).toHaveBeenCalled())
+  f.tabs.push({ ...f.tabs[0]!, id: 't2' })
+  ui.versionHistory = 't2'
+  flushSync()
+  await vi.waitFor(() => {
+    flushSync()
+    expect(dialog.querySelector('.version-row')).not.toBeNull()
+  })
+  kept(true)
+  await note
+  await new Promise((done) => setTimeout(done))
+  flushSync()
+  expect(dialog.querySelector('.version-row')).not.toBeNull()
 })
 
 it('a file on disk outside a git folder offers Keep history in a folder', async () => {

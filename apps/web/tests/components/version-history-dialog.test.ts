@@ -46,6 +46,7 @@ vi.mock('../../src/versions/actions', () => ({
 }))
 
 const { ui } = await import('../../src/lib/ui.svelte')
+const { notify } = await import('../../src/lib/notices.svelte')
 const { default: VersionHistoryDialog } =
   await import('../../src/components/VersionHistoryDialog.svelte')
 
@@ -142,6 +143,34 @@ it('a version a save is still keeping joins the open list once kept, and the sel
   })
   // Restore must not move to another version under the pointer
   expect(dialog.querySelector<HTMLInputElement>('input[value=old]')!.checked).toBe(true)
+})
+
+it('a list or an action that fails late leaves the history opened since for another document open', async () => {
+  let failList!: (error: Error) => void
+  let failPreview!: (error: Error) => void
+  f.list.mockReturnValueOnce(new Promise((_, reject) => (failList = reject)))
+  const dialog = await open([version('v', 1)])
+  const openHistory = async (id: string) => {
+    ui.versionHistory = id
+    await vi.waitFor(() => {
+      flushSync()
+      expect(dialog.querySelector('.version-row')).not.toBeNull()
+    })
+  }
+  const file = { id: 'notes', name: 'Notes.docx' }
+  f.tabs.push({ id: 't2', kind: 'docs', title: 'Notes.docx', file })
+  await openHistory('t2')
+  failList(new Error('gone'))
+  await vi.waitFor(() => expect(notify).toHaveBeenCalledTimes(1))
+  expect(ui.versionHistory).toBe('t2')
+
+  f.preview.mockReturnValueOnce(new Promise((_, reject) => (failPreview = reject)))
+  button(dialog, 'preview')!.click()
+  flushSync()
+  await openHistory('t1')
+  failPreview(new Error('gone'))
+  await vi.waitFor(() => expect(notify).toHaveBeenCalledTimes(2))
+  expect(ui.versionHistory).toBe('t1')
 })
 
 it('Restore is disabled for a version in another format', async () => {
