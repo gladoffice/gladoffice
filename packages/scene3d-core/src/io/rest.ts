@@ -3,12 +3,20 @@
  * What a glTF holds beside the scene that is shown, so that saving it again loses nothing
  * unasked (docs/spec/scene3d.md, Saving and opening › What a file holds beside its scene).
  */
-import { Scene, type Object3D } from 'three'
+import { Scene, type DirectionalLight, type Light, type Object3D } from 'three'
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import type { GltfJson } from './gltf'
 
-export interface ModelRest {
+/** who made the model, as a glTF's `asset` says it; `extras` often has author, license and source */
+export interface Credit {
   copyright?: string
+  extras?: unknown
+}
+
+export interface ModelRest {
+  credit: Credit
+  /** the shown scene's name */
+  name: string
   /** the file's other scenes, written back after the shown one */
   scenes: Scene[]
   /** what a save leaves out: extension names, and `OTHER_ANIMATIONS` */
@@ -45,6 +53,8 @@ const WRITTEN = new Set([
 ])
 /** three's reader draws it, its writer does not know it */
 const READ_ONLY = 'KHR_materials_diffuse_roughness'
+/** a second version of the material, which programs that know it draw in place of an edited one */
+const OVERRIDES = 'KHR_materials_pbrSpecularGlossiness'
 
 /**
  * Whether extension data can be written back as it is: glTF refers to its other parts by
@@ -78,8 +88,8 @@ export function leaveOutExtensions(json: GltfJson): string[] {
     for (const [name, data] of Object.entries(extensions ?? {})) {
       if (WRITTEN.has(name)) continue
       if (name !== READ_ONLY) {
-        const required = json.extensionsRequired?.includes(name)
-        if (carriers.has(part) && !required && standsAlone(data)) continue
+        const never = name === OVERRIDES || json.extensionsRequired?.includes(name)
+        if (carriers.has(part) && !never && standsAlone(data)) continue
         delete extensions![name]
       }
       lost.add(name)
@@ -108,22 +118,43 @@ export function takeOwnName(o: Object3D): void {
   delete o.userData.name
 }
 
+/**
+ * the writer writes a light's target as an empty node and the reader adds its own: without
+ * this a light would gain a child on every save
+ */
+export function dropOldTargets(o: Object3D): void {
+  if (!(o as Light).isLight) return
+  const { target } = o as DirectionalLight
+  for (const child of [...o.children])
+    if (child !== target && child.type === 'Object3D' && !child.name && !child.children.length)
+      child.removeFromParent()
+}
+
 /** what `gltf` holds beside its shown scene; `notKept` is what `leaveOutExtensions` gave */
 export function restOf(gltf: GLTF, json: GltfJson, notKept: string[]): ModelRest {
+  const nameOf = (scene: number) => String(json.scenes?.[scene]?.name ?? '')
+  const shown = json.scene ?? 0
   const scenes = gltf.scenes.flatMap((group, i) => {
     if (group === gltf.scene) return []
     // the writer takes a Scene as a scene, the reader's groups as nodes of one
     const scene = new Scene()
     for (const child of [...group.children]) scene.add(child)
-    scene.traverse(takeOwnName)
-    scene.name = json.scenes?.[i]?.name ?? ''
+    scene.traverse((o) => {
+      takeOwnName(o)
+      dropOldTargets(o)
+    })
+    scene.name = nameOf(i)
     scene.userData = group.userData
     return [scene]
   })
-  const { copyright } = json.asset ?? {}
+  const { copyright, extras } = json.asset ?? {}
   return {
-    ...(typeof copyright === 'string' ? { copyright } : {}),
+    credit: {
+      ...(typeof copyright === 'string' ? { copyright } : {}),
+      ...(extras === undefined ? {} : { extras }),
+    },
+    name: nameOf(shown),
     scenes,
-    notKept: animatesOthers(json, json.scene ?? 0) ? [...notKept, OTHER_ANIMATIONS] : notKept,
+    notKept: animatesOthers(json, shown) ? [...notKept, OTHER_ANIMATIONS] : notKept,
   }
 }

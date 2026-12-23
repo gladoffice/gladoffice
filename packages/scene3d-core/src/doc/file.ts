@@ -9,7 +9,7 @@ import type { NewerFormat } from '@gladoffice/platform/newer-format'
 import { bindToUuids, type AnimExtras } from '../anim/model'
 import { disposeObject } from '../io/dispose'
 import { loadModel, type LoadOptions } from '../io/load'
-import { takeOwnName } from '../io/rest'
+import { dropOldTargets, takeOwnName } from '../io/rest'
 import { writeGlb } from '../io/save'
 import type { SceneDoc } from './doc'
 import { carryMaterials, toStandard } from './material'
@@ -71,7 +71,7 @@ export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
       ...extras,
     },
   })
-  const { scenes, copyright } = doc.rest
+  const { scenes, credit } = doc.rest
   // the ambient light is a scene setting; glTF has no ambient light
   const ambient = doc.ambientLight
   // the writer reads these in place of the scene's own: a frame drawn or a click between
@@ -91,7 +91,7 @@ export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
     onlyVisible: false,
     // with several scenes the writer takes a list of clips for each
     animations: scenes.length ? [animations] : animations,
-    copyright,
+    credit,
   }
   return writeGlb([root, ...scenes], options, sceneParts as never)
 }
@@ -117,6 +117,7 @@ export async function openInto(
     keepOutside: true,
   })
   if (rest) doc.rest = rest
+  doc.root.name = doc.rest.name
   // before `adopt` gives nodes the file's names, which the clips do not use
   const clips = bindToUuids(animations, object)
   let extras: AnimExtras | undefined
@@ -204,14 +205,7 @@ async function adopt(o: Object3D, parent: Object3D, build: RecipeBuilder) {
   if (data?.kind === 'primitive' && (await asPrimitive(o as Mesh, data))) return
   if (data?.kind === 'recipe' && (await asRecipe(o, data, build))) return
   if (light) {
-    // the exporter writes a light's target as an empty child; the reader adds its own
-    for (const child of [...o.children])
-      if (
-        child !== (o as Light & { target?: Object3D }).target &&
-        !child.children.length &&
-        !dataOf(child)
-      )
-        child.removeFromParent()
+    dropOldTargets(o)
     if (data?.castShadow) o.castShadow = true
     set({ kind: 'light' })
     return

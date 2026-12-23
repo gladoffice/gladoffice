@@ -19,7 +19,7 @@ export async function readModelFile(
     // names an outside file, and an exported site would fetch it. Not on `missing`: that
     // also names the KTX2 pictures inside the file when nothing transcodes them.
     const keep = /\.glb$/i.test(file.name) && !outsideFiles(gltfJson(bytes)).length
-    const glb = keep ? bytes : await saveModel(object, 'glb', rest?.copyright)
+    const glb = keep ? bytes : await saveModel(object, 'glb', rest?.credit)
     const box = new Box3().setFromObject(object)
     const sphere = box.isEmpty() ? null : box.getBoundingSphere(new Sphere())
     return {

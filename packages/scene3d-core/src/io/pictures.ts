@@ -15,6 +15,7 @@
 import { Texture } from 'three'
 import type { GLTFParser } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { inside } from './gltf'
+import type { Credit } from './rest'
 
 interface Picture {
   /** the encoded picture, as in the file */
@@ -162,9 +163,9 @@ export const readPictures = (keepOutside: boolean) => (parser: GLTFParser) => {
 
 /** the parts of three's GLTFWriter this file replaces or uses */
 interface WriterParts {
-  options: { binary?: boolean; animations?: unknown[]; trs?: boolean; copyright?: string | null }
+  options: { binary?: boolean; animations?: unknown[]; trs?: boolean; credit?: Credit }
   json: {
-    asset: { copyright?: string }
+    asset: Credit
     images?: ImageDef[]
     bufferViews?: { buffer: number; byteOffset: number; byteLength: number }[]
     buffers?: { byteLength: number }[]
@@ -210,7 +211,7 @@ function glb(w: WriterParts): ArrayBuffer {
   if (required.length) json.extensionsRequired = required
   const binLength = w.buffers.reduce((n, b) => n + b.byteLength, 0)
   if (json.buffers?.length) json.buffers[0]!.byteLength = binLength
-  if (w.options.copyright) json.asset.copyright = w.options.copyright
+  Object.assign(json.asset, w.options.credit)
   const text = new TextEncoder().encode(JSON.stringify(json))
   const jsonLength = pad4(text.length)
   const binPadded = pad4(binLength)
@@ -265,7 +266,6 @@ export function writePictures(writer: unknown) {
       maxTextureSize: Infinity,
       animations: [],
       includeCustomExtensions: false,
-      copyright: null,
       ...options,
     } as WriterParts['options']
     if (w.options.animations?.length) w.options.trs = true
