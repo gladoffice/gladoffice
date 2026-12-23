@@ -8,8 +8,6 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx, IMAGE_PARAGRAPH_XML } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
-test.setTimeout(120_000)
-
 const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 /** a 2×1 red PNG: the replacement picture */
 const RED_PNG =

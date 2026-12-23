@@ -41,7 +41,7 @@ async function expectShown(page: Page, root: EditorRoot, id: string) {
   await expect(target).toBeFocused()
   await expectSpotlight(target)
   // it goes after about 2 s and a fade
-  await expect(page.locator('.gladoffice-spotlight')).toHaveCount(0, { timeout: 4_000 })
+  await expect(page.locator('.gladoffice-spotlight')).toHaveCount(0)
 }
 
 /** the look of the popover's parts: what differs when an editor's CSS wins over it */

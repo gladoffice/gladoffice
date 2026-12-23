@@ -148,35 +148,47 @@ test("the panel asks for the agent's permission and the user's Deny reaches the 
 
 /**
  * Post agent messages to the extension as page script could (hop D), and collect the
- * extension's answers for those agents.
+ * extension's answers for those agents: `expected` of them, or more.
  */
-async function postAgentMessages(page: Page, messages: Record<string, unknown>[]) {
-  return page.evaluate(async (list) => {
-    const answers: Record<string, unknown>[] = []
-    const ids = new Set(list.map((m) => m.agent))
-    window.addEventListener('message', (event) => {
-      const data = event.data as {
-        gladofficeBridge?: number
-        dir?: string
-        msg?: { agent?: string }
-      }
-      if (data?.gladofficeBridge === 1 && data.dir === 'to-page' && ids.has(data.msg?.agent))
-        answers.push(data.msg as Record<string, unknown>)
-    })
-    for (const msg of list)
-      window.postMessage(
-        { gladofficeBridge: 1, dir: 'to-ext', msg: { v: 1, ...msg } },
-        location.origin,
-      )
-    await new Promise((resolve) => setTimeout(resolve, 3000))
-    return answers
-  }, messages)
+async function postAgentMessages(
+  page: Page,
+  messages: Record<string, unknown>[],
+  expected: number,
+) {
+  return page.evaluate(
+    async ({ list, expected }) => {
+      const answers: Record<string, unknown>[] = []
+      const ids = new Set(list.map((m) => m.agent))
+      window.addEventListener('message', (event) => {
+        const data = event.data as {
+          gladofficeBridge?: number
+          dir?: string
+          msg?: { agent?: string }
+        }
+        if (data?.gladofficeBridge === 1 && data.dir === 'to-page' && ids.has(data.msg?.agent))
+          answers.push(data.msg as Record<string, unknown>)
+      })
+      for (const msg of list)
+        window.postMessage(
+          { gladofficeBridge: 1, dir: 'to-ext', msg: { v: 1, ...msg } },
+          location.origin,
+        )
+      const until = Date.now() + 60_000
+      const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+      // the refusals (the extension's service worker may still have to start), then 3 s for an
+      // answer that must not come
+      while (answers.length < expected && Date.now() < until) await wait(100)
+      await wait(3000)
+      return answers
+    },
+    { list: messages, expected },
+  )
 }
 
 test('with local agents off the extension refuses every agent and the settings say where to turn them on', async ({
   baseURL,
 }) => {
-  test.setTimeout(120_000)
+  test.slow()
   const context = await launchWithConnector('acp-off')
   try {
     const page = await context.newPage()
@@ -190,24 +202,27 @@ test('with local agents off the extension refuses every agent and the settings s
     const opened = context.waitForEvent('page')
     await status.getByRole('button', { name: 'Open extension settings' }).click()
     const options = await opened
-    await options.waitForLoadState()
-    expect(options.url()).toBe(OPTIONS_URL)
+    await expect(options).toHaveURL(OPTIONS_URL)
     await expect(options.locator('#agents-on')).not.toBeChecked()
     await options.close()
 
     // page script cannot start anything: not the custom agent, not a program of its own
     const marker = join(profiles.root(), 'acp-off-ran')
     const touch = ['-e', `require('fs').writeFileSync(${JSON.stringify(marker)}, '')`]
-    const answers = await postAgentMessages(page, [
-      { type: 'agent_start', agent: 'off-custom', entry: 'custom' },
-      {
-        type: 'agent_start',
-        agent: 'off-run',
-        entry: 'custom',
-        run: { command: process.execPath, args: touch },
-      },
-      { type: 'agent_start', agent: 'off-old', command: process.execPath, args: touch },
-    ])
+    const answers = await postAgentMessages(
+      page,
+      [
+        { type: 'agent_start', agent: 'off-custom', entry: 'custom' },
+        {
+          type: 'agent_start',
+          agent: 'off-run',
+          entry: 'custom',
+          run: { command: process.execPath, args: touch },
+        },
+        { type: 'agent_start', agent: 'off-old', command: process.execPath, args: touch },
+      ],
+      2,
+    )
     expect(answers).toEqual([
       { v: 1, type: 'agent_exit', agent: 'off-custom', code: null, reason: 'refused' },
       { v: 1, type: 'agent_exit', agent: 'off-run', code: null, reason: 'refused' },
@@ -221,7 +236,7 @@ test('with local agents off the extension refuses every agent and the settings s
 test('the extension refuses an agent that is not ticked and a program sent by the page', async ({
   baseURL,
 }) => {
-  test.setTimeout(120_000)
+  test.slow()
   const context = await launchWithConnector('acp-ticked')
   try {
     await turnAgentsOn(context)
@@ -238,16 +253,20 @@ test('the extension refuses an agent that is not ticked and a program sent by th
     await panel.locator('#acp-agent').click()
     const marker = join(profiles.root(), 'acp-ticked-ran')
     const touch = ['-e', `require('fs').writeFileSync(${JSON.stringify(marker)}, '')`]
-    const answers = await postAgentMessages(page, [
-      { type: 'agent_start', agent: 'not-ticked', entry: 'opencode' },
-      {
-        type: 'agent_start',
-        agent: 'own-run',
-        entry: 'custom',
-        run: { command: process.execPath, args: touch },
-      },
-      { type: 'agent_start', agent: 'old-form', command: process.execPath, args: touch },
-    ])
+    const answers = await postAgentMessages(
+      page,
+      [
+        { type: 'agent_start', agent: 'not-ticked', entry: 'opencode' },
+        {
+          type: 'agent_start',
+          agent: 'own-run',
+          entry: 'custom',
+          run: { command: process.execPath, args: touch },
+        },
+        { type: 'agent_start', agent: 'old-form', command: process.execPath, args: touch },
+      ],
+      2,
+    )
     expect(answers).toEqual([
       { v: 1, type: 'agent_exit', agent: 'not-ticked', code: null, reason: 'refused' },
       { v: 1, type: 'agent_exit', agent: 'own-run', code: null, reason: 'refused' },

@@ -157,6 +157,7 @@ for (const kind of KINDS) {
     })
 
     test('a dismissed notice does not come back when the file reopens', async ({ page }) => {
+      test.slow()
       const name = `dismissed.${kind.ext}`
       await open(page, kind, name, await kind.file(MISSING))
       await notice(page).getByRole('button', { name: 'Dismiss notification' }).click()

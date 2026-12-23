@@ -18,10 +18,10 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { unzipSync } from 'fflate'
 import { writeFontSites } from '../../apps/web/config/font-site'
-import { repoRoot } from './helpers'
+import { lanePort, repoRoot } from './helpers'
 
-const FONT_PORT = 4651
-const PAGE_PORT = 4652
+const FONT_PORT = lanePort(60)
+const PAGE_PORT = lanePort(80)
 const fontSite = `http://127.0.0.1:${FONT_PORT}/`
 const pageSite = `http://127.0.0.1:${PAGE_PORT}/`
 /**

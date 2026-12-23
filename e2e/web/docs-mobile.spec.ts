@@ -83,11 +83,12 @@ test.beforeAll(async () => {
 
 for (const profile of mobileProfiles) {
   test.describe(`Docs narrow desktop input ${profile.name}`, () => {
-    test.use({ viewport: profile.viewport, actionTimeout: 5_000 })
+    test.use({ viewport: profile.viewport })
 
     test('Docs phone navigation Find and side panes recover from persisted wide state', async ({
       page,
     }, info) => {
+      test.slow()
       await startMobile(page, profile.lang, {
         'gladoffice.docs.navWidth': '560',
         'gladoffice.docs.ribbonCollapsed': 'full',

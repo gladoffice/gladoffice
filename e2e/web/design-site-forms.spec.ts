@@ -3,7 +3,7 @@
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { createDocument, createFormControl } from '../../packages/artboard/src/utils/factory'
-import { dropFile, fallbackFileApis, fileMenuItem, saveDownload } from './helpers'
+import { dropFile, editor, fallbackFileApis, fileMenuItem, saveDownload } from './helpers'
 import { GLAD_MIME, gladBytes, gladDocument } from './glad-file'
 
 test.beforeEach(async ({ page }) => {
@@ -15,8 +15,8 @@ test('Website settings set where the forms send', async ({ page }, testInfo) => 
   const doc = { ...createDocument({ width: 1440, height: 900, name: 'Contact' }), kind: 'site' }
   doc.pages[0]!.elements = [createFormControl('button', { id: 'send', label: 'Send' })]
   await dropFile(page, 'Contact.glad', gladBytes(doc), GLAD_MIME)
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
-  await expect(frame.locator('[data-el-id="send"]').first()).toBeVisible({ timeout: 30_000 })
+  const frame = await editor(page, 'design')
+  await expect(frame.locator('[data-el-id="send"]').first()).toBeVisible()
   await fileMenuItem(page, /^Website settings…/)
   const dialog = frame.locator('[data-site-settings]')
   const method = dialog.locator('[data-site-form-method]')

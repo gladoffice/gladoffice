@@ -7,8 +7,6 @@ import { writeWav } from '../../packages/audio-core/src/wav'
 import { SFX } from '@gladoffice/music-core/sfx-ids'
 import { fallbackFileApis, openFile, saveDownload } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })

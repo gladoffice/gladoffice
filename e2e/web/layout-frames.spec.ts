@@ -12,7 +12,7 @@ import type {
   GroupElement,
   Page as DocPage,
 } from '../../packages/artboard/src/types'
-import { dropFile, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.use({ viewport: { width: 1600, height: 1000 } })
@@ -133,11 +133,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openSite(page: Page): Promise<FrameLocator> {
   await dropFile(page, 'Frames.glad', gladBytes(site()), GLAD_MIME)
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const frame = await editor(page, 'design')
   await frame.locator('[data-el-id="hero-title"]').first().waitFor()
   return frame
 }
@@ -149,7 +145,6 @@ const rectOf = async (frame: FrameLocator, id: string) => (await el(frame, id).b
 test('dragging a card to the first place in a row shows the insertion line and reorders', async ({
   page,
 }) => {
-  test.setTimeout(120_000)
   const frame = await openSite(page)
   const c1 = await rectOf(frame, 'card-1')
   const c3 = await rectOf(frame, 'card-3')
@@ -183,7 +178,6 @@ test('dragging a card to the first place in a row shows the insertion line and r
 })
 
 test("a layout frame's background is edited through the frame", async ({ page }) => {
-  test.setTimeout(120_000)
   const frame = await openSite(page)
   const hero = await rectOf(frame, 'hero')
   await page.mouse.click(hero.x + 20, hero.y + 20)
@@ -205,7 +199,6 @@ test("a layout frame's background is edited through the frame", async ({ page })
 })
 
 test('remove auto layout keeps every child in place', async ({ page }) => {
-  test.setTimeout(120_000)
   const frame = await openSite(page)
   const ids = ['card-1', 'card-2', 'card-3', 'card-2-title']
   const before = await Promise.all(ids.map((id) => rectOf(frame, id)))
@@ -225,7 +218,6 @@ test('remove auto layout keeps every child in place', async ({ page }) => {
 })
 
 test('editing text in a layout frame grows the frame as you type', async ({ page }) => {
-  test.setTimeout(120_000)
   const frame = await openSite(page)
   // page px, whatever the zoom (the canvas fits a taller page again): the hero's height and
   // where the cards start below it

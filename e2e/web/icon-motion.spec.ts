@@ -47,6 +47,15 @@ for (const { place, path, controls } of [
     ] as const) {
       await open(page, path, setting, reduce)
       for (const control of controls) {
+        // held at its start: the info icon's motion plays once, for 0.7 s, and a slow machine
+        // looks after it is over
+        await page
+          .locator(`${control} svg`)
+          .first()
+          .evaluate((svg: SVGElement) => {
+            for (const part of [svg, ...svg.querySelectorAll<SVGElement>('*')])
+              part.style.animationPlayState = 'paused'
+          })
         await page.locator(control).hover()
         await expect.poll(() => animations(page, control), control).toBeGreaterThan(0)
         await page.mouse.move(0, 400)

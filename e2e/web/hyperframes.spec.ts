@@ -27,8 +27,6 @@ import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.skip(!featureVideo, featureVideoOff)
 
-test.setTimeout(120_000)
-
 /** a two-scene video: a title rising in, a timed shape, a fade between the scenes */
 function videoDoc(): ArtboardDocument {
   const doc = createDocument({ width: 1280, height: 720, name: 'Harbour' })

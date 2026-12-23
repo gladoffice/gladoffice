@@ -7,6 +7,9 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await fallbackFileApis(page)
   await page.goto('/')
+  // the cards are there and in their fonts before a test measures them
+  await expect(page.locator('.create-card').first()).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
 })
 
 /** a card's slot and its first format bubble, where the browser draws them now */

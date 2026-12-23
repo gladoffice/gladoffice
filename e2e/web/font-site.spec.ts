@@ -126,6 +126,7 @@ test('a GladOffice font loads from the font site', async ({ page }) => {
 })
 
 test('a font used once draws again offline', async ({ page, context, browserName }) => {
+  test.slow()
   test.skip(
     browserName === 'webkit',
     'Offline navigation is not emulable in Playwright WebKit (webkitCannotEmulateOffline).',

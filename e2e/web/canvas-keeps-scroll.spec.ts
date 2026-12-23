@@ -3,7 +3,7 @@
 // resizing, moving or typing in an element leaves the page where it is, in Website,
 // Design and Slides.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, homeCardName } from './helpers'
+import { editor, fallbackFileApis, homeCardName, stillBox } from './helpers'
 
 test.use({ viewport: { width: 1400, height: 900 } })
 
@@ -20,6 +20,8 @@ async function scrollDown(page: Page, frame: FrameLocator, by: number) {
   const before = await pageTop(frame)
   for (let i = 0; i < 4; i++) await page.mouse.wheel(0, by / 4)
   await expect.poll(() => pageTop(frame)).toBeLessThan(before - by / 2)
+  // the last wheel steps can still be on their way
+  await stillBox(frame.locator('.artboard-world'))
 }
 
 /** a text box drawn well inside the canvas viewport */
@@ -137,16 +139,7 @@ async function addText(page: Page, frame: FrameLocator) {
   await frame.getByRole('button', { name: 'Text', exact: true }).first().click()
   await expect(frame.getByRole('button', { name: 'Add a little body text' })).toHaveCount(0)
   // a canvas nobody zoomed fits its new width: wait until the text box stays put
-  const box = frame.locator(`${canvas} [data-el-type="text"]`).last()
-  let last = ''
-  await expect
-    .poll(async () => {
-      const now = JSON.stringify(await box.boundingBox())
-      const settled = now === last
-      last = now
-      return settled
-    })
-    .toBe(true)
+  await stillBox(frame.locator(`${canvas} [data-el-type="text"]`).last())
 }
 
 for (const kind of ['design', 'slides'] as const) {
@@ -169,6 +162,7 @@ for (const kind of ['design', 'slides'] as const) {
     // prompt leaves the window
     for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -100)
     await page.keyboard.up('Control')
+    await stillBox(frame.locator('.artboard-world'))
     await scrollDown(page, frame, 200)
     await editsKeepTheScroll(page, frame)
   })

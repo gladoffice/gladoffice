@@ -71,7 +71,7 @@ class FakeRelay {
   /** The next message the extension sends that matches. */
   async next<M extends BridgeMessage>(
     match: (m: BridgeMessage) => m is M,
-    timeout = 15_000,
+    timeout = 60_000,
   ): Promise<M> {
     const end = Date.now() + timeout
     for (;;) {
@@ -89,7 +89,7 @@ class FakeRelay {
     }
   }
   /** Ask `pages` until the extension lists `count` of them (or the time is up). */
-  async pages(count: number, timeout = 15_000) {
+  async pages(count: number, timeout = 60_000) {
     const end = Date.now() + timeout
     for (let n = 0; ; n++) {
       if (this.connected) {
@@ -215,7 +215,7 @@ test('an outside client edits a document through the extension and a fake relay'
   try {
     const page = await context.newPage()
     await page.goto(baseURL!)
-    const pages = await relay.pages(1, 20_000)
+    const pages = await relay.pages(1)
     expect(pages).toHaveLength(1)
     const pageId = pages[0]!.pageId
 

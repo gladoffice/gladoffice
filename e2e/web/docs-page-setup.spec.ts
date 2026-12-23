@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { parseDocx, readSectionSettings } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
 async function openDocument(page: Page) {
@@ -28,7 +29,7 @@ test('Docs page setup applies margins and paper sizes from the Layout ribbon', a
   page,
 }, testInfo) => {
   const { frame } = await openDocument(page)
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Layout', exact: true }).click()
+  await openRibbonTab(frame, 'layout')
   await frame.getByRole('button', { name: 'Margins', exact: true }).click()
   await frame.getByRole('button', { name: 'Custom Margins…', exact: true }).click()
   const margins = frame.getByRole('dialog', { name: 'Custom Page Margins' })
@@ -74,7 +75,7 @@ test('Docs page setup applies margins and paper sizes from the Layout ribbon', a
 
 test('Docs ruler preserves tab and indent edits through undo', async ({ page }, testInfo) => {
   const { frame } = await openDocument(page)
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'View', exact: true }).click()
+  await openRibbonTab(frame, 'view')
   await frame.getByRole('button', { name: 'Ruler', exact: true }).click()
   const ruler = frame.getByRole('group', { name: 'Ruler', exact: true })
   await expect(ruler).toBeVisible()

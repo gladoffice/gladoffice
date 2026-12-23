@@ -373,7 +373,8 @@ test.describe('a download cut half-way', () => {
     await cachedWhole(page, (url) => fontFile(new URL(url)))
     net.up()
     await closeActive(page)
-    await expect.poll(async () => loraLoaded(await loraDesign(page, 'Second.glad'))).toBe(true)
+    const second = await loraDesign(page, 'Second.glad')
+    await expect.poll(() => loraLoaded(second)).toBe(true)
   })
 
   test('the converter cut mid-download says the file could not open, keeps no partial piece, and Try again converts it', async ({

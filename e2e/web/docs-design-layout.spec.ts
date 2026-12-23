@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { parseDocx, readPageColor, readSections } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
 async function openDocument(page: Page, sections = false) {
@@ -28,7 +29,7 @@ async function openDocument(page: Page, sections = false) {
 test('Docs Design saves themes and page backgrounds', async ({ page }, testInfo) => {
   const { frame, content } = await openDocument(page)
   await content.getByText('First section', { exact: true }).click()
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Design', exact: true }).click()
+  await openRibbonTab(frame, 'design')
   await frame.getByRole('button', { name: 'Themes', exact: true }).click()
   await frame.getByRole('button', { name: 'Facet', exact: true }).click()
   await frame.getByRole('button', { name: 'Page Color', exact: true }).click()
@@ -58,7 +59,7 @@ test('Docs Layout saves scoped setup and undoable paragraph formatting', async (
 }, testInfo) => {
   const { frame, content } = await openDocument(page, true)
   await content.getByText('Second section', { exact: true }).click()
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Layout', exact: true }).click()
+  await openRibbonTab(frame, 'layout')
   await frame.getByRole('button', { name: 'Columns', exact: true }).click()
   await frame.getByRole('button', { name: 'Two', exact: true }).click()
   await frame.getByRole('button', { name: 'Orientation', exact: true }).click()
@@ -101,7 +102,7 @@ test('a page orientation change is undone and redone in order with typing', asyn
       .join('')
 
   // the layout change alone
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Layout', exact: true }).click()
+  await openRibbonTab(frame, 'layout')
   await frame.getByRole('button', { name: 'Orientation', exact: true }).click()
   await frame.getByRole('button', { name: 'Landscape', exact: true }).click()
   await expect(undo).toBeEnabled()
@@ -133,7 +134,7 @@ test('theme, watermark and page border changes are each one undo step', async ({
   const redo = frame.getByRole('button', { name: 'Redo', exact: true })
   const saved = async (file: string) => parseDocx((await saveDownload(page, testInfo, file)).bytes)
   await content.getByText('First section', { exact: true }).click()
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Design', exact: true }).click()
+  await openRibbonTab(frame, 'design')
 
   // a theme sets fonts and colors together: one step
   await frame.getByRole('button', { name: 'Themes', exact: true }).click()

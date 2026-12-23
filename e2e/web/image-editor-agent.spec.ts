@@ -4,9 +4,8 @@
 // leaves the machine); each image_apply is one undo step named "AI: <first op>".
 import { expect, test, type Locator } from '@playwright/test'
 import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'
-import { editor, fallbackFileApis } from './helpers'
+import { editor, fallbackFileApis, nextFrame } from './helpers'
 
-test.setTimeout(120_000)
 // provider requests must reach the route mock instead of the service worker
 test.use({ serviceWorkers: 'block' })
 
@@ -113,6 +112,7 @@ test('the assistant clones and dodges a picture as undoable steps', async ({ pag
     'AI: Dodge',
   ])
   // dodged: lighter than the stamped colour, still blue
+  await nextFrame(canvas)
   const lit = await centre(canvas)
   expect(lit[2]!).toBeGreaterThan(lit[0]!)
   expect(lit[0]!).toBeGreaterThan(0x20)

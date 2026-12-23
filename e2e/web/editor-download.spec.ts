@@ -13,20 +13,25 @@ const valueOf = async (page: Page) =>
  * Throttle before Home loads (Chromium's DevTools protocol). On a first visit Home in a
  * browser tab never fetches Sheets code before Sheets opens (shell.md, No editor before the
  * first open: the idle preload adds Sheets only once used), so however long a loaded machine
- * keeps the test on Home, opening Sheets still downloads all its files. At 1 MB/s Sheets' opening files
- * (7.5 MB compressed on 2026-11-10) take about 7 s, long enough to watch the bar move.
+ * keeps the test on Home, opening Sheets still downloads all its files. At 100 KB/s Sheets' opening
+ * files (7.5 MB compressed on 2026-11-10) take over a minute, so the bar is there until the test
+ * has watched it and calls the returned function, which lets the rest come fast.
  */
-async function slowNetwork(page: Page, context: BrowserContext): Promise<void> {
+async function slowNetwork(page: Page, context: BrowserContext): Promise<() => Promise<void>> {
   const cdp = await context.newCDPSession(page)
   await cdp.send('Network.enable')
-  await cdp.send('Network.emulateNetworkConditions', {
-    offline: false,
-    latency: 20,
-    downloadThroughput: 1_000_000,
-    uploadThroughput: 1_000_000,
-  })
+  const limit = async (bytesPerSecond: number) => {
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 20,
+      downloadThroughput: bytesPerSecond,
+      uploadThroughput: bytesPerSecond,
+    })
+  }
   await page.goto('/')
   await expect(page.locator('.create-card.sheets')).toBeVisible()
+  await limit(100_000)
+  return () => limit(10_000_000)
 }
 
 test.describe('a first open over a slow connection', () => {
@@ -41,7 +46,7 @@ test.describe('a first open over a slow connection', () => {
     page,
     context,
   }) => {
-    await slowNetwork(page, context)
+    const speedUp = await slowNetwork(page, context)
     await page.locator('.create-card.sheets').click()
     const bar = panelBar(page)
     await expect(bar).toBeVisible()
@@ -62,6 +67,7 @@ test.describe('a first open over a slow connection', () => {
       'title',
       /— Downloading the Spreadsheet editor… \d+% — Spreadsheet$/,
     )
+    await speedUp()
     await editor(page, 'sheets')
     await expect(panelBar(page)).toHaveCount(0)
     // each file came over the network once: the editor read the shell's download from
@@ -84,7 +90,7 @@ test.describe('a first open over a slow connection', () => {
   })
 
   test("the tab's own download line advances while Home is shown", async ({ page, context }) => {
-    await slowNetwork(page, context)
+    const speedUp = await slowNetwork(page, context)
     await page.locator('.create-card.sheets').click()
     await expect(panelBar(page)).toBeVisible()
     const tab = page.locator('.tab.sheets')
@@ -106,12 +112,14 @@ test.describe('a first open over a slow connection', () => {
     expect(Math.abs(lineBox!.x - tabBox!.x)).toBeLessThan(1)
     expect(await page.locator('.tab-strip').boundingBox()).toEqual(strip)
     await tab.click()
+    await speedUp()
     await editor(page, 'sheets')
     await expect(line).toHaveCount(0)
   })
 })
 
 test('an editor opened from a warm cache never shows a download bar', async ({ page }) => {
+  test.slow()
   await fallbackFileApis(page)
   // counts every download bar or tab line the page ever inserts
   await page.addInitScript(() => {

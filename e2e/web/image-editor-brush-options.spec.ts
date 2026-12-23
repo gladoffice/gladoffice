@@ -5,8 +5,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, imageToolReady, openFile, saveDownload } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
@@ -92,6 +90,7 @@ test('the preset picker opens from the bar, moves with the arrow keys and choose
   await expect(button).toBeFocused()
   // typing a name's first letters moves to it; Escape closes back to the button
   await button.click()
+  await expect(picker.locator('[data-pe-preset="soft-round"]')).toBeFocused()
   await page.keyboard.type('fly')
   await expect(picker.locator('[data-pe-preset="flying-white"]')).toBeFocused()
   await page.keyboard.press('Escape')

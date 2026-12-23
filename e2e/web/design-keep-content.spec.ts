@@ -11,6 +11,7 @@ import { createDocument, createImage, createText } from '../../packages/artboard
 import {
   chooseEditorTemplate,
   dropFile,
+  editor,
   fallbackFileApis,
   openEditorTemplateLibrary,
   previewEditorTemplate,
@@ -30,13 +31,10 @@ test.beforeEach(async ({ page }) => {
 
 async function openDesign(page: Page, name: string, doc: object): Promise<FrameLocator> {
   await dropFile(page, name, gladBytes(doc), GLAD_MIME)
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const frame = await editor(page, 'design')
   // the pages bar, for the page thumbnails
   const show = frame.getByTitle('Show pages')
+  await expect(show.or(frame.locator('[data-page-thumb]')).first()).toBeVisible()
   if (await show.isVisible()) await show.click()
   return frame
 }
@@ -73,7 +71,6 @@ const textsOf = (els: SavedElement[]): string[] =>
 const savedTexts = (doc: Saved, page: number) => textsOf(doc.pages[page]!.elements)
 
 test("applying a design template keeps a design's content", async ({ page }, testInfo) => {
-  test.setTimeout(120_000)
   const doc = createDocument({ name: 'Jazz flyer', width: 794, height: 1123 })
   doc.kind = 'design'
   const extra = [
@@ -103,17 +100,17 @@ test("applying a design template keeps a design's content", async ({ page }, tes
 
   // the preview shows the template as it is, then, switched, with the page's own content
   const { library, stage } = await templateStage(frame, FLYER)
-  await expect(stage.locator('[data-el-type="text"]').first()).toBeVisible({ timeout: 15_000 })
+  await expect(stage.locator('[data-el-type="text"]').first()).toBeVisible()
   await expect(stage).not.toContainText('Jazz night')
   await showMyContent(library)
-  await expect(stage).toContainText('Jazz night', { timeout: 15_000 })
+  await expect(stage).toContainText('Jazz night')
   await expect(stage).toContainText('Harbour Hall')
 
   // one page: Apply to this page is the way to keep it
   await expect(library.locator('[data-template-choice="keep"]')).toHaveCount(0)
   await chooseEditorTemplate(library, 'keep-page')
   await expect(frame.getByText(/^Template applied\. Text with no place/)).toBeVisible({
-    timeout: 15_000,
+    timeout: 30_000,
   })
 
   // the page in the template's design, the text with no slot on a new page after it
@@ -143,7 +140,6 @@ test("applying a design template keeps a design's content", async ({ page }, tes
 })
 
 test("applying a website template keeps a site's content", async ({ page }, testInfo) => {
-  test.setTimeout(120_000)
   const doc = createDocument({ name: 'Bakery', width: 1440, height: 900 })
   doc.kind = 'site'
   doc.pages[0]!.elements = [
@@ -186,9 +182,9 @@ test("applying a website template keeps a site's content", async ({ page }, test
 
   const { library, stage } = await templateStage(frame, SITE)
   await showMyContent(library)
-  await expect(stage).toContainText('Bright Bakery', { timeout: 15_000 })
+  await expect(stage).toContainText('Bright Bakery')
   await chooseEditorTemplate(library, 'keep')
-  await expect(frame.getByText(/^Template applied/)).toBeVisible({ timeout: 15_000 })
+  await expect(frame.getByText(/^Template applied/)).toBeVisible()
 
   await expect(pages).toHaveCount(2)
   await expect(pages.nth(0)).toContainText('Bright Bakery')

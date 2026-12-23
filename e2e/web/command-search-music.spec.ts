@@ -5,8 +5,6 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 import { expectPulse, recordPulses } from './helpers/command-search'
 
-test.setTimeout(120_000)
-
 async function open(page: Page): Promise<Locator> {
   await page.goto('/')
   await page.locator('.create-card[data-kind="music"]').click()

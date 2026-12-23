@@ -4,6 +4,7 @@ import { parseDocx } from '@gladoffice/docx-engine'
 import { DOMParser } from '@xmldom/xmldom'
 import { strFromU8, unzipSync } from 'fflate'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
 async function openDocument(page: Page) {
@@ -93,7 +94,7 @@ test('Docs note prompts keep multiline drafts and cancel without inserting notes
 }, info) => {
   const { frame, content } = await openDocument(page)
   await content.getByText('Note anchor', { exact: true }).click()
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'References', exact: true }).click()
+  await openRibbonTab(frame, 'references')
   await frame.getByRole('button', { name: 'Insert Footnote', exact: true }).click()
   const prompt = frame.getByRole('dialog', { name: 'Insert Footnote', exact: true })
   await prompt.getByRole('textbox').fill('Cancelled note')

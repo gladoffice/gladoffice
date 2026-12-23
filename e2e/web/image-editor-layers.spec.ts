@@ -6,7 +6,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { pickColor } from './color-field'
 import { editor, fallbackFileApis, openFile, pickMenu, saveDownload } from './helpers'
 
-test.setTimeout(180_000)
+test.slow()
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -71,10 +71,10 @@ test('a masked layer in a group with a blend mode saves as PSD and opens again t
   await root.locator('[data-pe-layer="0"] .pe-layer-name').click()
   await foreground(root, '#808080')
   await page.keyboard.press('Alt+Backspace')
-  const inside = await colourAt(canvas, 0.38, 0.5)
-  const outside = await colourAt(canvas, 0.62, 0.5)
-  expect(inside).toEqual([128, 64, 64])
-  expect(outside).toEqual([128, 128, 128])
+  const inside = [128, 64, 64]
+  const outside = [128, 128, 128]
+  await expect.poll(() => colourAt(canvas, 0.38, 0.5)).toEqual(inside)
+  await expect.poll(() => colourAt(canvas, 0.62, 0.5)).toEqual(outside)
 
   const { path } = await saveDownload(page, testInfo, 'layered.psd', 'psd')
   await openFile(page, path)

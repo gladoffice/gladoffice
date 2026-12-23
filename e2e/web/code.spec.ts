@@ -130,7 +130,7 @@ test('mermaid diagrams render as images; a broken one shows its error', async ({
   await editor(page, 'code')
   const preview = page.frameLocator('.editor-panel:not([hidden]) .code-preview iframe')
   const image = preview.locator('img.diagram')
-  await expect(image).toHaveCount(1, { timeout: 20_000 })
+  await expect(image).toHaveCount(1)
   await expect(image).toHaveAttribute('alt', 'Diagram')
   // The image actually decoded: a real drawing, not a broken icon.
   await expect
@@ -152,7 +152,7 @@ test('wavedrom timing diagrams render as images', async ({ page }) => {
   await editor(page, 'code')
   const preview = page.frameLocator('.editor-panel:not([hidden]) .code-preview iframe')
   const image = preview.locator('img.diagram')
-  await expect(image).toHaveCount(1, { timeout: 20_000 })
+  await expect(image).toHaveCount(1)
   await expect
     .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
     .toBeGreaterThan(50)

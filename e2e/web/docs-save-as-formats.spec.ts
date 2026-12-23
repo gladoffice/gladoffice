@@ -7,6 +7,7 @@ import JSZip from 'jszip'
 import { strFromU8, unzipSync } from 'fflate'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import {
   converterAvailable,
   dropFile,
@@ -98,7 +99,7 @@ test('a docx with a header and a comment saved as Markdown keeps its tab, header
   await expect(content).toContainText('Reviewed body text')
   const header = frame.locator('.page-wrap .page-hf-header').first()
   await expect(header).toContainText('Kept header')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Review', exact: true }).click()
+  await openRibbonTab(frame, 'review')
   await frame.getByRole('button', { name: 'Show Comments', exact: true }).click()
   await expect(frame.locator('.comment-text')).toHaveText(['Kept comment'])
 
@@ -145,6 +146,7 @@ test('docx saves as dotx with the template content type and keeps its tab', asyn
 test('docx saves as a .gladdoc copy; a .gladdoc opens and saves with its ids', async ({
   page,
 }, info) => {
+  test.slow()
   // the package read with a plain ZIP reader: `mimetype` first, the body as text lines
   const body = (bytes: Uint8Array) => {
     const entries = unzipSync(bytes)

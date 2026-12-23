@@ -73,6 +73,7 @@ test('the weight and width popover styles the box and has no width without an ax
     return range.getBoundingClientRect().width
   })
   await width.fill('100')
+  await expect.poll(drawn).toMatchObject({ stretch: '100%' })
   const normal = await box.evaluate(async (element) => {
     await document.fonts.ready
     const text = element.querySelector('[style*="font-family"]') ?? element

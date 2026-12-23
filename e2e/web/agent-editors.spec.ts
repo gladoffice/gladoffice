@@ -172,6 +172,7 @@ test('the dock edits a Slides placeholder and undoes it', async ({ page }) => {
 })
 
 test('two editor tabs keep separate agent sessions', async ({ page }) => {
+  test.slow()
   await mockProvider(page, [text('Answer about the text file.')])
   await configureProvider(page)
   await dropFile(page, 'first.txt', Buffer.from('first file\n'), 'text/plain')

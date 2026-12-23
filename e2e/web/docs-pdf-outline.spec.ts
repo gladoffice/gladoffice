@@ -7,7 +7,7 @@ import { resolve } from 'node:path'
 import { editor, fallbackFileApis, openFile, repoRoot } from './helpers'
 
 test('Export PDF writes bookmarks from the headings', async ({ page }) => {
-  test.setTimeout(180_000)
+  test.slow()
   await fallbackFileApis(page)
   await page.goto('/')
   await openFile(page, resolve(repoRoot, 'fixtures/docs/01-styles-headings.docx'))

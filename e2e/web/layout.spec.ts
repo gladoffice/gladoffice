@@ -6,7 +6,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { LANGS, htmlDir } from '../../packages/i18n/src/index'
 import { listHomeCards } from '../../apps/web/src/home-layout'
-import { fallbackFileApis, feature3d, featureSvg, featureVideo } from './helpers'
+import { editor, fallbackFileApis, feature3d, featureSvg, featureVideo } from './helpers'
 
 const viewports = [
   { name: 'desktop', width: 1280, height: 800 },
@@ -188,8 +188,7 @@ test.describe('editor chrome in long languages', () => {
       await page.setViewportSize({ width: 1280, height: 800 })
       await page.goto('/')
       await page.locator('.create-card.sheets').click()
-      const sheets = page.frameLocator('iframe[data-editor-kind="sheets"]').last()
-      await expect(sheets.locator('.gladoffice-file-menu-trigger')).toBeVisible({ timeout: 30_000 })
+      const sheets = await editor(page, 'sheets')
       // ribbon tabs, not the quick-access buttons; pressing the open tab would fold the ribbon
       for (const tab of await sheets.locator('.ribbon-tabs > button').all()) {
         if (!(await tab.evaluate((el) => el.classList.contains('active')))) await tab.click()

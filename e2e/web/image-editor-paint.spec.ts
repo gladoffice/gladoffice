@@ -3,9 +3,7 @@
 // a shape drawn on a new picture, each taken away by one undo; a brush drag paints from the
 // press point to the release point (Tools › Smoothing).
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { chooseImageTool, editor, fallbackFileApis } from './helpers'
-
-test.setTimeout(120_000)
+import { chooseImageTool, editor, fallbackFileApis, nextFrame } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -45,6 +43,8 @@ test('a gradient and a shape are drawn and each undoes in one step', async ({ pa
   await chooseImageTool(root, 'fill', 'gradient')
   await expect(root.locator('[data-pe-gradient-type]')).toHaveAttribute('value', 'linear')
   await drag(page, canvas, [-150, 0], [150, 0])
+  // the drag's dashed line crosses the middle until the next frame
+  await nextFrame(canvas)
   await expect.poll(async () => (await centre(canvas))[0]).toBeGreaterThan(90)
   await expect.poll(async () => (await centre(canvas))[0]).toBeLessThan(165)
   const grey = await centre(canvas)

@@ -6,8 +6,6 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 import { expectPulse, recordPulses } from './helpers/command-search'
 
-test.setTimeout(120_000)
-
 async function open(page: Page, kind: 'code' | 'audio'): Promise<Locator> {
   await page.setViewportSize({ width: 1440, height: 900 })
   await fallbackFileApis(page)

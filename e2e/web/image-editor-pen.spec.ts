@@ -4,8 +4,6 @@
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
@@ -27,7 +25,9 @@ test('a pen path selects a part of a picture', async ({ page }) => {
       (node, [x, y]) => {
         const c = node as HTMLCanvasElement
         const k = c.width / c.getBoundingClientRect().width
-        const d = c.getContext('2d')!.getImageData(Math.floor(x! * k), Math.floor(y! * k), 1, 1).data
+        const d = c
+          .getContext('2d')!
+          .getImageData(Math.floor(x! * k), Math.floor(y! * k), 1, 1).data
         return [d[0]!, d[1]!, d[2]!]
       },
       [ox + dx, oy + dy],
@@ -37,7 +37,10 @@ test('a pen path selects a part of a picture', async ({ page }) => {
 
   // the Pen is the only tool of its group: a click on the rail chooses it
   await root.locator('[data-pe-group="pen"]').click()
-  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute('data-pe-tool', 'pen')
+  await expect(root.locator('[data-pe-group][aria-pressed="true"]')).toHaveAttribute(
+    'data-pe-tool',
+    'pen',
+  )
   const makeSelection = root.locator('[data-pe-pen-select]')
   await expect(makeSelection).toBeDisabled()
 

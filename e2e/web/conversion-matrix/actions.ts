@@ -265,7 +265,10 @@ export async function combine(
     timeout: SLOW,
   })
   if (await failed.isVisible()) throw new Error(`error: ${await failed.innerText()}`)
+  const before = await panel(page).getAttribute('id')
   await dialog.getByTestId('add-files-submit').click()
+  // the new PDF opens in a tab of its own; until it shows, everything below is true of this one
+  await expect(panel(page)).not.toHaveAttribute('id', before!, { timeout: SLOW })
   await expect(panel(page).locator('.editor-loading')).toHaveCount(0, { timeout: SLOW })
   const made = page.frameLocator('.editor-panel:not([hidden]) iframe').last()
   const madeFailed = made.getByTestId('error-dialog')

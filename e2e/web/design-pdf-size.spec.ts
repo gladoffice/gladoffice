@@ -12,9 +12,6 @@ import type { ArtboardDocument, DocKind } from '../../packages/artboard/src/type
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
-// opening a design and exporting a PDF take 30-40 s on a shared machine
-test.describe.configure({ timeout: 120_000 })
-
 function paper(kind: DocKind, width: number, height: number): ArtboardDocument {
   const doc = { ...createDocument({ width, height, name: `${kind} ${width}x${height}` }), kind }
   doc.pages[0]!.elements = [
@@ -95,6 +92,7 @@ async function rulerLabels(page: Page, doc: ArtboardDocument, name: string) {
 }
 
 test("a design's ruler is in real inches, a deck's in PowerPoint's", async ({ page }) => {
+  test.slow()
   // A4 is 8.27 × 11.69 in: 4 in to each side of the centre across, 5 down
   const a4 = await rulerLabels(page, paper('design', 794, 1123), 'ruler-a4')
   expect(Math.max(...a4.top.map(Number))).toBe(4)

@@ -7,8 +7,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { cpuThrottleRate } from './cpu-throttle'
 import { chooseImageTool, editor, fallbackFileApis } from './helpers'
+import { cancelAtPercentage } from './helpers/long-action'
 
-test.setTimeout(120_000)
 // the cut-out's files are held back by a route, which a service worker would answer first
 test.use({ serviceWorkers: 'block' })
 
@@ -101,20 +101,7 @@ test('image Patch shows a percentage and Cancel leaves the picture and its undo 
   // the whole picture selected, so the blend takes a while
   await root.locator('[data-pe-canvas]').focus()
   await page.keyboard.press('Control+a')
-  // the blend in its worker is quick: Cancel is pressed in the page the moment a percentage
-  // shows, and what happened is kept in order
-  await root.locator('.pe-notice').evaluate((notice) => {
-    const events: string[] = ((window as { longEvents?: string[] }).longEvents = [])
-    new MutationObserver(() => {
-      const text = notice.textContent ?? ''
-      if (events.length || !/^Filling… \d+\s?%$/.test(text)) return
-      events.push(text)
-      const cancel = notice.parentElement!.querySelector<HTMLButtonElement>('[data-pe-long-cancel]')
-      events.push(cancel ? 'cancel' : 'no cancel')
-      cancel?.click()
-    }).observe(notice, { childList: true, characterData: true, subtree: true })
-  })
-  const events = () => page.evaluate(() => (window as { longEvents?: string[] }).longEvents)
+  const events = await cancelAtPercentage(page, root)
   // dragged inside the selection: the source is to the right; the slowdown starts once the
   // drag is done, so it slows the fill, not the pointer (coordinator decision, 2026-11-21)
   await drag([-160, -70], [40, -70], [140, -70])

@@ -46,6 +46,7 @@ test('Docs Ctrl+O opens the chosen Word file in a new tab', async ({ page }) => 
 })
 
 test('Docs File › Open… opens the chosen Word file in a new tab', async ({ page }) => {
+  test.slow()
   await typedDocument(page, ' before open')
   const frame = await editor(page, 'docs')
   await opened(page, async () => {

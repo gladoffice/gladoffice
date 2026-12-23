@@ -51,12 +51,16 @@ function folderContents(page: Page) {
   })
 }
 
+/** the save is over: its last file written, a close asks nothing */
+const saved = (page: Page) =>
+  expect(page.locator('.tab.is-dirty, .tab:has(.tab-saving)')).toHaveCount(0)
+
 test('a design saved as a folder in Chromium holds mimetype, kind, document.json and media and reopens from Recent', async ({
   page,
   browserName,
 }) => {
   test.skip(browserName !== 'chromium', 'only Chromium has showDirectoryPicker')
-  test.setTimeout(180_000)
+  test.slow()
   await stubDirectoryPicker(page)
   await page.goto('/')
   await dropFile(page, 'photo.glad', readFileSync(fixture), 'application/vnd.gladoffice.design+zip')
@@ -76,6 +80,7 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
       mimetype: 'application/vnd.gladoffice.design+zip',
       page: expect.stringContaining(PICTURE),
     })
+  await saved(page)
   // the folder document comes back from Recent files: the folder form is written under its own
   // id, so the dropped file keeps its entry too, and the folder, last opened, comes first
   // (shell.md, Save As: "the source keeps its Recent entry and the written file gets its own")
@@ -114,6 +119,7 @@ test('a design saved as a folder in Chromium holds mimetype, kind, document.json
       mimetype: 'application/vnd.gladoffice.design+zip',
       page: expect.not.stringContaining(PICTURE),
     })
+  await saved(page)
   // reopened, the edit is there
   await closeActive(page)
   await page.getByRole('button', { name: 'GladOffice home' }).click()

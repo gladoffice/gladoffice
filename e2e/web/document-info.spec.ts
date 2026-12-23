@@ -29,11 +29,13 @@ async function properties(page: Page, kind: IslandKind) {
   const frame = await editor(page, kind)
   // the File menu, once the editor has finished opening (a notice strip arriving while it
   // opens can close the menu again)
-  await expect(async () => {
-    await frame.locator('.gladoffice-file-menu-trigger').click()
-    await frame.getByRole('menuitem', { name: /^Document properties…/ }).click({ timeout: 3000 })
-  }).toPass({ timeout: 60_000 })
   const dialog = frame.locator('[data-document-properties]')
+  await expect(async () => {
+    // a slow click can open the dialog and still time out; its backdrop then covers the menu
+    if (await dialog.isVisible()) return
+    await frame.locator('.gladoffice-file-menu-trigger').click({ timeout: 5000 })
+    await frame.getByRole('menuitem', { name: /^Document properties…/ }).click({ timeout: 5000 })
+  }).toPass({ timeout: 60_000 })
   await expect(dialog.locator('[data-section="info"] [data-field="title"]')).toBeVisible({
     timeout: 30_000,
   })
@@ -72,22 +74,22 @@ async function editSaveReopen(page: Page, kind: IslandKind, ext: string) {
 }
 
 test('Docs keeps edited Info through save and reopen', async ({ page }) => {
-  test.setTimeout(180_000)
+  test.slow()
   await editSaveReopen(page, 'docs', 'docx')
 })
 
 test('Sheets keeps edited Info through save and reopen', async ({ page }) => {
-  test.setTimeout(180_000)
+  test.slow()
   await editSaveReopen(page, 'sheets', 'xlsx')
 })
 
 test('Slides keeps edited Info through save and reopen', async ({ page }) => {
-  test.setTimeout(180_000)
+  test.slow()
   await editSaveReopen(page, 'slides', 'pptx')
 })
 
 test("Inspect document's Edit opens Document properties", async ({ page }) => {
-  test.setTimeout(180_000)
+  test.slow()
   await page.goto('/')
   await openFile(page, fixture('docx'))
   // Inspect document… stays disabled while the document still opens

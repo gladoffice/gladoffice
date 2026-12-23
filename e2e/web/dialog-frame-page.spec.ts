@@ -34,7 +34,11 @@ interface Frame {
 }
 
 /** the frame's measures; `kind` names the editor's colour token (`--kind-<kind>-accent`) */
-async function measure(page: Page, dialog: Locator, kind: string): Promise<Frame & { hover: string }> {
+async function measure(
+  page: Page,
+  dialog: Locator,
+  kind: string,
+): Promise<Frame & { hover: string }> {
   const read = () =>
     dialog.evaluate((node, kindName) => {
       const colour = (token: string) => {
@@ -81,29 +85,28 @@ async function measure(page: Page, dialog: Locator, kind: string): Promise<Frame
     }, kind)
   // the pointer rests in the corner, so no earlier click leaves it over a button
   await page.mouse.move(0, 0)
-  // an editor may ease its colours in after a theme switch: read once the primary holds still
-  const settle = async () => {
-    const primary = dialog.locator('.gladoffice-dialog-actions .gladoffice-dialog-primary')
-    let last = ''
-    for (let tries = 0; tries < 30; tries++) {
-      const now = await primary.evaluate((node) => getComputedStyle(node).backgroundColor)
-      if (now === last) return
-      last = now
-      await page.waitForTimeout(60)
-    }
-  }
-  await settle()
-  const frame = await read()
-  await dialog.locator('.gladoffice-dialog-actions .gladoffice-dialog-primary').hover()
-  // an editor may ease the colour in: read it once it holds still
   const primary = dialog.locator('.gladoffice-dialog-actions .gladoffice-dialog-primary')
-  let hover = ''
-  for (let tries = 0; tries < 30; tries++) {
-    const now = await primary.evaluate((node) => getComputedStyle(node).backgroundColor)
-    if (now === hover) break
-    hover = now
-    await page.waitForTimeout(60)
+  // an editor may ease its colours in after a theme switch or under the pointer: read once no
+  // transition runs and the primary holds still
+  const settledColour = async () => {
+    let colour = ''
+    await expect
+      .poll(async () => {
+        const last = colour
+        const now = await primary.evaluate((node) => ({
+          colour: getComputedStyle(node).backgroundColor,
+          moving: node.getAnimations().length > 0,
+        }))
+        colour = now.colour
+        return !now.moving && colour === last
+      })
+      .toBe(true)
+    return colour
   }
+  await settledColour()
+  const frame = await read()
+  await primary.hover()
+  const hover = await settledColour()
   await page.mouse.move(0, 0)
   return { ...frame, hover }
 }
@@ -174,7 +177,10 @@ test('Image: Image size takes the dialog frame', async ({ page }) => {
 
 test('Audio: an effect dialog takes the dialog frame', async ({ page }, testInfo) => {
   const path = testInfo.outputPath('tone.wav')
-  const tone = Float32Array.from({ length: 44100 }, (_, i) => 0.4 * Math.sin((i * 2 * Math.PI * 440) / 44100))
+  const tone = Float32Array.from(
+    { length: 44100 },
+    (_, i) => 0.4 * Math.sin((i * 2 * Math.PI * 440) / 44100),
+  )
   await writeFile(path, writeWav([tone], 44100))
   await page.goto('/')
   await openFile(page, path)

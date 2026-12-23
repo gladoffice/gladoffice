@@ -28,6 +28,7 @@ for (const [platform, open, saveAs] of [
   ['MacIntel', '⌘O', '⇧⌘S'],
 ] as const) {
   test(`every editor has a File menu on ${platform}`, async ({ page }, testInfo) => {
+    test.slow()
     await emulatePlatform(page, platform)
     await fallbackFileApis(page)
     await page.goto('/')
@@ -397,6 +398,7 @@ for (const [width, height] of [
 for (const theme of ['light', 'dark'])
   for (const language of ['en', 'ar'])
     test(`Sheets and PDF ribbon tabs look like Docs' in ${theme} ${language}`, async ({ page }) => {
+      test.slow()
       // docs/spec/shell.md, Ribbon tabs: Docs is the reference; only the accent differs
       await page.setViewportSize({ width: 1280, height: 800 })
       await page.addInitScript(
@@ -468,6 +470,7 @@ for (const theme of ['light', 'dark'])
 // shell.md, New and Open with): opening another tab sends the first frame nothing more, as an
 // App-wide resend to every frame would.
 test('opening a second editor sends the first one no second File menu offer', async ({ page }) => {
+  test.slow()
   await page.addInitScript(() => {
     if (window !== window.top) return
     const offers = new Map<MessagePort, number>()

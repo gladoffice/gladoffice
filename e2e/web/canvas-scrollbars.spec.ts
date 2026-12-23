@@ -3,7 +3,7 @@
 // (docs/spec/editors.md, Canvas scrollbars): none at a fit, both when zoomed in, a thumb
 // drag pans, and Fit width & height hides them again.
 import { expect, test, type Page } from '@playwright/test'
-import { editor, fallbackFileApis, homeCardName, type EditorRoot } from './helpers'
+import { editor, fallbackFileApis, homeCardName, stillBox, type EditorRoot } from './helpers'
 
 test.use({ viewport: { width: 1400, height: 900 } })
 
@@ -96,6 +96,9 @@ for (const c of cases) {
     await page.keyboard.up(MOD)
     await expect(bar('x')).toBeVisible()
     await expect(bar('y')).toBeVisible()
+    // the thumb stays put once all eight zoom steps are applied
+    const thumb = bar('x').locator('[data-canvas-scroll-thumb]')
+    const before = await stillBox(thumb)
     const x = (await bar('x').boundingBox())!
     const y = (await bar('y').boundingBox())!
     expect(x.y + x.height).toBeLessThanOrEqual(box.y + box.height + 1)
@@ -103,8 +106,6 @@ for (const c of cases) {
     expect(y.x + y.width).toBeLessThanOrEqual(box.x + box.width + 1)
 
     // a drag on the horizontal thumb moves it and pans the page the other way
-    const thumb = bar('x').locator('[data-canvas-scroll-thumb]')
-    const before = (await thumb.boundingBox())!
     const pageBefore = c.page ? (await root.locator(c.page).first().boundingBox())! : null
     const from = { x: before.x + before.width / 2, y: before.y + before.height / 2 }
     const by = before.x > box.x + box.width / 2 ? -60 : 60
@@ -113,7 +114,9 @@ for (const c of cases) {
     await page.mouse.move(from.x + by / 2, from.y, { steps: 3 })
     await page.mouse.move(from.x + by, from.y, { steps: 3 })
     await page.mouse.up()
-    await expect.poll(async () => (await thumb.boundingBox())!.x - before.x).toBeCloseTo(by, -1)
+    await expect
+      .poll(async () => ((await thumb.boundingBox())?.x ?? NaN) - before.x)
+      .toBeCloseTo(by, -1)
     if (pageBefore) {
       const moved = (await root.locator(c.page!).first().boundingBox())!.x - pageBefore.x
       expect(Math.sign(moved)).toBe(-Math.sign(by))

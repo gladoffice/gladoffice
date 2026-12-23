@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { caretKey } from './helpers/keyboard'
 
 const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
@@ -19,7 +20,7 @@ test('Docs Compare picks another file without opening a new tab', async ({ page 
   const frame = await editor(page, 'docs')
   const content = frame.locator('.tiptap').first()
   await content.click()
-  await page.keyboard.press('Control+End')
+  await page.keyboard.press(caretKey('Control+End'))
   await page.keyboard.press('Enter')
   await page.keyboard.type('Unsaved paragraph')
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)

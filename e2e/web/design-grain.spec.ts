@@ -2,7 +2,7 @@
 // Grain and halftone (docs/spec/editors/design-styles.md, Grain and halftone).
 import { expect, test } from '@playwright/test'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
-import { dropFile, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.beforeEach(async ({ page }) => {
@@ -14,8 +14,7 @@ test('Format Background puts film grain over the page', async ({ page }) => {
   const doc = createDocument({ width: 1080, height: 1080 })
   doc.pages[0]!.elements = [createText({ id: 'title', text: 'Riso', fontSize: 120, x: 80, y: 200 })]
   await dropFile(page, 'Riso.glad', gladBytes(doc), GLAD_MIME)
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const frame = await editor(page, 'design')
   // the editing canvas's page: page thumbnails and template previews are pages too
   const canvas = frame.locator('.artboard-viewport [data-artboard-page]').first()
   await expect(canvas.locator('[data-el-id="title"]')).toBeVisible({ timeout: 30_000 })

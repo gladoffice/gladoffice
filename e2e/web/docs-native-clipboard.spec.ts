@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import type { Editor } from '@tiptap/core'
 import { strFromU8, unzipSync } from 'fflate'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
@@ -7,13 +8,23 @@ import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 import { clipboardCarriesHtml } from './helpers/clipboard'
 import { caretKey } from './helpers/keyboard'
 
+type DocsWindow = Window & { __gladofficeDocs?: { editor: Editor } }
+
 async function selectLine(page: Page, paragraph: Locator) {
   await paragraph.click()
   await page.keyboard.press(caretKey('Home'))
   await page.keyboard.press(caretKey('Shift+End'))
+  // the browser's selection, and the editor's own, which follows it a moment later and is what
+  // copy and paste act on
   await expect
-    .poll(() => paragraph.evaluate((element) => element.ownerDocument.getSelection()?.toString()))
-    .toBe(await paragraph.innerText())
+    .poll(() =>
+      paragraph.evaluate((element) => {
+        const { state } = (window as DocsWindow).__gladofficeDocs!.editor
+        const { from, to } = state.selection
+        return [element.ownerDocument.getSelection()?.toString(), state.doc.textBetween(from, to)]
+      }),
+    )
+    .toEqual([await paragraph.innerText(), await paragraph.innerText()])
 }
 
 const mac = process.platform === 'darwin'

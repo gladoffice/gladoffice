@@ -44,6 +44,8 @@ test('the dock asks before a destructive call and runs it only when allowed', as
   // a document created here shows no hint about instructions inside files
   await expect(dock.getByText('This document was opened from a file.')).toHaveCount(0)
 
+  // the answer shows before the run has ended, and Enter sends nothing until then
+  await expect(dock.getByRole('button', { name: 'Send', exact: true })).toBeVisible()
   await composer.fill('Delete them now.')
   await composer.press('Enter')
   await expect(dock.getByText('Allow this action?')).toBeVisible()

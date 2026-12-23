@@ -11,8 +11,6 @@ import { withoutNativeAac } from './helpers/without-native-aac'
 // the routes that refuse AAC in Workers see each Worker script (helpers/without-native-aac.ts)
 test.use({ serviceWorkers: 'block' })
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })

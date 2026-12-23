@@ -92,9 +92,11 @@ test('Docs Paste Special inserts a picture and undoes', async ({ page }) => {
   await expect(dialog).toHaveCount(0)
   const picture = content.locator('img[src^="data:image/png"]')
   await expect(picture).toHaveCount(1)
-  expect(
-    await picture.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight]),
-  ).toEqual([24, 12])
+  await expect
+    .poll(() =>
+      picture.evaluate((image: HTMLImageElement) => [image.naturalWidth, image.naturalHeight]),
+    )
+    .toEqual([24, 12])
   await frame.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(content).toHaveText('Original clipboard target')
   await expect(content.locator('img')).toHaveCount(0)

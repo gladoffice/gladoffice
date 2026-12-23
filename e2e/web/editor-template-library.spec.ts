@@ -14,8 +14,6 @@ import {
   previewEditorTemplate,
 } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -132,7 +130,7 @@ test("the rail's Templates button opens the library over the editor", async ({ p
 
   // Apply to every slide: the template's design, the title kept, the library closed
   await chooseEditorTemplate(library, 'keep')
-  await expect(frame.getByText(/^Template applied/)).toBeVisible({ timeout: 15_000 })
+  await expect(frame.getByText(/^Template applied/)).toBeVisible()
   await expect(title).toHaveCount(1)
   await expect.poll(() => elementIds(frame)).not.toBe(before)
 

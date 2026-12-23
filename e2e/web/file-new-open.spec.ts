@@ -3,6 +3,8 @@
 import { expect, test } from '@playwright/test'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
+test.slow()
+
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')

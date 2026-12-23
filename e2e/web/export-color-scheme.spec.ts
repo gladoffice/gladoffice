@@ -9,7 +9,7 @@ import { createDocument, createText } from '../../packages/artboard/src/utils/fa
 import { textureFill } from '../../packages/artboard/src/textures/procedural'
 import { useScheme } from '../../packages/artboard/src/utils/scheme'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
-import { dropFile, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 const SCHEME: NonNullable<ArtboardDocument['colorScheme']> = {
@@ -42,11 +42,7 @@ async function exportSite(
   outputPath: (name: string) => string,
 ): Promise<string> {
   await dropFile(page, 'Night.glad', gladBytes(doc), GLAD_MIME)
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const frame = await editor(page, 'design')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Export design/ }).click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })
@@ -72,7 +68,6 @@ test('an exported website follows the system scheme and its toggle switches and 
   page,
   context,
 }, testInfo) => {
-  test.setTimeout(120_000)
   await fallbackFileApis(page)
   await page.goto('/')
   const doc = createDocument({ name: 'Night Market', width: 1200, height: 800 })
@@ -146,7 +141,6 @@ test("an exported website's page texture switches with the scheme", async ({
   page,
   context,
 }, testInfo) => {
-  test.setTimeout(120_000)
   await fallbackFileApis(page)
   await page.goto('/')
   const doc = createDocument({ name: 'Paper Room', width: 1200, height: 800 })

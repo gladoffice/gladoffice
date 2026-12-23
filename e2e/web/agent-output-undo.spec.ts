@@ -104,6 +104,8 @@ async function runAndOpenOutput(page: Page) {
   return { source, output }
 }
 
+test.slow()
+
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')

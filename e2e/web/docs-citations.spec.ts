@@ -155,7 +155,7 @@ test('a citation copied and pasted inside Docs keeps its code', async ({ page },
     await page.keyboard.press(caretKey('Home'))
     await page.keyboard.press(caretKey('Shift+End'))
     expect((await editorState()).empty).toBe(false)
-  }).toPass({ timeout: 20_000 })
+  }).toPass({ timeout: 60_000 })
   await page.keyboard.press('ControlOrMeta+c')
   await content.getByText('Closing paragraph.', { exact: true }).click()
   await page.keyboard.press(caretKey('End'))

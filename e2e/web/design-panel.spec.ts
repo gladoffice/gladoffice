@@ -19,7 +19,7 @@ import type {
   TextElement,
 } from '../../packages/artboard/src/types'
 import { gladDocument } from './glad-file'
-import { fallbackFileApis, useTemplate } from './helpers'
+import { editor, fallbackFileApis, useTemplate } from './helpers'
 
 const DECK = 'Abuja Three Day Bird Sketch Itinerary'
 const DESIGN = 'Aikawa Indigo Wrap'
@@ -28,11 +28,12 @@ const canvas = '.artboard-viewport [data-artboard-page]'
 /** the editor of the active tab (a template opens in Design or Slides) */
 async function artboard(page: Page): Promise<FrameLocator> {
   const iframe = page.locator('.editor-panel:not([hidden]) iframe[data-editor-kind]')
-  await expect(iframe).toBeVisible({ timeout: 30_000 })
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  const frame = page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind]')
+  // a wait for the first open, as long as editor()'s
+  await expect(iframe).toBeVisible({ timeout: 120_000 })
+  const frame = await editor(
+    page,
+    (await iframe.getAttribute('data-editor-kind')) as 'design' | 'slides',
+  )
   await expect(frame.locator(canvas).first()).toBeVisible()
   return frame
 }

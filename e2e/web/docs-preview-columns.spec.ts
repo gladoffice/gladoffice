@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type FrameLocator } from '@playwright/test'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
 const WPS = 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape'
@@ -51,7 +52,7 @@ async function openPreview(page: import('@playwright/test').Page, bodyXml: strin
   )
   const frame = await editor(page, 'docs')
   await expect(frame.locator('.editor-scroll .tiptap.doc-page')).toContainText('Right column line')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'View', exact: true }).click()
+  await openRibbonTab(frame, 'view')
   await frame
     .locator('.ribbon-body')
     .getByRole('button', { name: 'Page Preview', exact: true })

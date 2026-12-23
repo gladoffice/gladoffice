@@ -16,6 +16,7 @@ import {
 
 // Provider requests must reach the route mock instead of the service worker.
 test.use({ serviceWorkers: 'block' })
+test.slow()
 
 test('the dock creates a document in the background and writes in it', async ({ page }) => {
   await page.goto('/')

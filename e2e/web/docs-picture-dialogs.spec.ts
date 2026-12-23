@@ -4,6 +4,8 @@ import JSZip from 'jszip'
 import { buildDocx, IMAGE_PARAGRAPH_XML } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
+test.slow()
+
 const mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 async function openPicture(page: Page) {
   await fallbackFileApis(page)

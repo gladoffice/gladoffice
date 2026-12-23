@@ -2,9 +2,7 @@
 // The image editor's warps (docs/spec/image-editor.md, Full image editor › Warps): a mesh
 // warp and a liquify push on a gradient, each changing the picture and taken away by one undo.
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { chooseImageTool, editor, fallbackFileApis } from './helpers'
-
-test.setTimeout(120_000)
+import { chooseImageTool, editor, fallbackFileApis, nextFrame } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -41,6 +39,8 @@ test('mesh warp and liquify change the picture and each undoes in one step', asy
   // a gradient from black (left) to white (right) to bend
   await chooseImageTool(root, 'fill', 'gradient')
   await drag(page, canvas, [-200, 0], [200, 0])
+  // the drag's dashed line crosses the middle until the next frame
+  await nextFrame(canvas)
   await expect.poll(() => centre(canvas)).toBeLessThan(165)
   const grey = await centre(canvas)
 

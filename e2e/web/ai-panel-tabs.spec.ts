@@ -255,7 +255,7 @@ test('a passing key: check marks, the ready modal and the assistant tab by defau
 test('the assistant is there on Home, Docs, Sheets, Design, PDF, Music and a viewer', async ({
   page,
 }) => {
-  test.setTimeout(180_000)
+  test.slow()
   await passConnectionTest(page)
   await page.goto('/')
   await aiButton(page).click()

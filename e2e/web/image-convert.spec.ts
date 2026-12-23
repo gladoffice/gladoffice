@@ -4,8 +4,6 @@
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis, saveDownload } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
@@ -26,7 +24,11 @@ test('a picture saves as ICO and BMP', async ({ page }, testInfo) => {
   const bmp = await saveDownload(page, testInfo, 'Untitled.bmp', 'bmp')
   expect(bmp.bytes.subarray(0, 2).toString('latin1')).toBe('BM')
   // 32 bits a pixel, 1200 × 800
-  expect([bmp.bytes.readInt32LE(18), Math.abs(bmp.bytes.readInt32LE(22)), bmp.bytes.readUInt16LE(28)]).toEqual([1200, 800, 32])
+  expect([
+    bmp.bytes.readInt32LE(18),
+    Math.abs(bmp.bytes.readInt32LE(22)),
+    bmp.bytes.readUInt16LE(28),
+  ]).toEqual([1200, 800, 32])
 })
 
 test('Image size halves a picture', async ({ page }) => {

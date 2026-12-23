@@ -16,7 +16,7 @@ import {
 } from './helpers'
 
 // the first conversion on a page downloads the Writer module (about 25 MB compressed)
-test.setTimeout(180_000)
+test.slow()
 const SLOW = 170_000
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'

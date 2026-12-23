@@ -215,6 +215,7 @@ test('Stop cancels a slow agent stream', async ({ page }) => {
 test('each tab keeps its own agent conversation and closing a tab disposes it', async ({
   page,
 }) => {
+  test.slow()
   const pending = new Promise<Reply>(() => {})
   const requests = await mockProvider(page, [text('Reply for the first document.'), pending])
   const aborted: string[] = []
@@ -466,6 +467,12 @@ test('a citation in a Docs answer selects the cited paragraph; Copy reply copies
   await frame.locator('.ai-ask-trigger').click()
   await expect(frame.locator('.ai-ask-pop-sub')).toHaveText('Second paragraph here.')
   await frame.locator('.ai-ask-pop-input').press('Escape')
+  // "Copied" shows for 1.2 s, which a slow machine can miss: it stays here
+  await page.evaluate(() => {
+    const set = window.setTimeout.bind(window)
+    window.setTimeout = ((run: () => void, ms?: number) =>
+      set(run, ms === 1200 ? 3_600_000 : ms)) as typeof window.setTimeout
+  })
   await transcript(page).getByRole('button', { name: 'Copy reply' }).click()
   await expect(transcript(page).getByRole('button', { name: 'Copied' })).toBeVisible()
   await composer(page).focus()

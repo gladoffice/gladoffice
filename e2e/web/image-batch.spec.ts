@@ -7,8 +7,6 @@ import { expect, test } from '@playwright/test'
 import { unzipSync } from 'fflate'
 import { editor, fallbackFileApis, fileMenuItem } from './helpers'
 
-test.setTimeout(120_000)
-
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })

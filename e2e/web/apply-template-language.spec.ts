@@ -7,6 +7,7 @@ import { createDocument, createText } from '../../packages/artboard/src/utils/fa
 import {
   chooseEditorTemplate,
   dropFile,
+  editor,
   fallbackFileApis,
   openEditorTemplateLibrary,
   previewEditorTemplate,
@@ -23,17 +24,13 @@ test.beforeEach(async ({ page }) => {
 test("Replace the whole design brings the template's text in the chosen language", async ({
   page,
 }) => {
-  test.setTimeout(120_000)
   const doc = createDocument({ name: 'Ride', width: 794, height: 1123 })
   doc.kind = 'design'
   doc.pages[0]!.elements = [createText({ text: 'Bike day', x: 40, y: 40, width: 700, height: 120 })]
   await dropFile(page, 'Ride.glad', gladBytes(doc), GLAD_MIME)
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const frame = await editor(page, 'design')
   const show = frame.getByTitle('Show pages')
+  await expect(show.or(frame.locator('[data-page-thumb]')).first()).toBeVisible()
   if (await show.isVisible()) await show.click()
 
   const library = await openEditorTemplateLibrary(frame)

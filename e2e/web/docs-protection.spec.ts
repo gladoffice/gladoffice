@@ -3,7 +3,10 @@ import { expect, test } from '@playwright/test'
 import { hashProtectionPassword, parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import { closeActive, dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+
+test.slow()
 
 const MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
@@ -24,7 +27,7 @@ test('Docs protection restrictions and privacy persist through save and reopen',
   })
   await dropFile(page, 'Protection.docx', Buffer.from(bytes), MIME)
   let frame = await editor(page, 'docs')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Review', exact: true }).click()
+  await openRibbonTab(frame, 'review')
   await frame.getByRole('button', { name: 'Protect Document', exact: true }).click()
   let dialog = frame.getByRole('dialog', { name: 'Protect Document', exact: true })
   await dialog
@@ -52,7 +55,7 @@ test('Docs protection restrictions and privacy persist through save and reopen',
   await dropFile(page, 'protected.docx', saved.bytes, MIME)
   frame = await editor(page, 'docs')
   await expect(frame.locator('.editor-scroll .tiptap')).toHaveAttribute('contenteditable', 'false')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Review', exact: true }).click()
+  await openRibbonTab(frame, 'review')
   await frame.getByRole('button', { name: 'Protect Document', exact: true }).click()
   dialog = frame.getByRole('dialog', { name: 'Protect Document', exact: true })
   await expect(dialog.getByRole('radio', { name: 'Read only', exact: true })).toBeChecked()

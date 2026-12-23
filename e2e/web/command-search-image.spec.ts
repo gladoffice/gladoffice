@@ -6,8 +6,6 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 import { expectPulse, recordPulses } from './helpers/command-search'
 
-test.setTimeout(120_000)
-
 const KEY = process.platform === 'darwin' ? 'Control+Meta+KeyU' : 'Alt+KeyQ'
 
 async function open(page: Page): Promise<Locator> {
@@ -126,7 +124,10 @@ test("image: a rail group's tools and Zoom's modes are the commands, and Run lea
   await expect(rows.first()).toContainText('Ellipse select')
   await page.keyboard.press('Shift+Enter')
   await expect(pressed).toHaveAttribute('data-pe-tool', 'selectEllipse')
-  await expect(root.locator('[data-pe-group="marquee"]')).toHaveAttribute('data-pe-tool', 'selectEllipse')
+  await expect(root.locator('[data-pe-group="marquee"]')).toHaveAttribute(
+    'data-pe-tool',
+    'selectEllipse',
+  )
   await expect(root.locator('[role="menu"]')).toHaveCount(0)
   // Zoom tool › Zoom out: Run chooses the Zoom tool in its zoom-out mode, its menu closed
   await page.keyboard.press(KEY)

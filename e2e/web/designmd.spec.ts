@@ -2,7 +2,7 @@
 // Importing a DESIGN.md (docs/spec/stylepick.md 8.1): the Design panel's Import DESIGN.md…
 // applies the file's colours in one undo step, shows the result line and From DESIGN.md.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { useTemplate } from './helpers'
+import { editor, useTemplate } from './helpers'
 
 const DESIGN = 'Aikawa Indigo Wrap'
 const canvas = '.artboard-viewport [data-artboard-page]'
@@ -19,8 +19,12 @@ const MD = [
 
 async function artboard(page: Page): Promise<FrameLocator> {
   const iframe = page.locator('.editor-panel:not([hidden]) iframe[data-editor-kind]')
-  await expect(iframe).toBeVisible({ timeout: 30_000 })
-  const frame = page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind]')
+  // a wait for the first open, as long as editor()'s
+  await expect(iframe).toBeVisible({ timeout: 120_000 })
+  const frame = await editor(
+    page,
+    (await iframe.getAttribute('data-editor-kind')) as 'design' | 'slides',
+  )
   await expect(frame.locator(canvas).first()).toBeVisible()
   return frame
 }

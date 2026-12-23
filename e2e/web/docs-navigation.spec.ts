@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Page } from '@playwright/test'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { openRibbonTab } from './docs-ribbon-helpers'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
 async function openNavigation(page: Page) {
@@ -26,7 +27,7 @@ async function openNavigation(page: Page) {
   const frame = await editor(page, 'docs')
   const content = frame.locator('.editor-scroll .tiptap')
   await expect(content).toContainText('omega last')
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'View', exact: true }).click()
+  await openRibbonTab(frame, 'view')
   await frame.getByRole('button', { name: 'Navigation Pane', exact: true }).click()
   const pane = frame.locator('.nav-pane')
   await expect(pane).toBeVisible()

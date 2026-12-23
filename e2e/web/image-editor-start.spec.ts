@@ -10,7 +10,7 @@ test('a new image starts at a chosen size from the start card and Canvas size ex
   // not the shared `editor` helper: it starts drawing at once
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="image"]')
   const card = root.locator('[data-pe-start]')
-  await expect(card).toBeVisible()
+  await expect(card).toBeVisible({ timeout: 120_000 })
   await expect(card.locator('[data-pe-start-open]')).toBeVisible()
   await expect(card.locator('[data-pe-start-library]')).toBeVisible()
   await expect(card.locator('[data-pe-start-paste]')).toHaveCount(0)

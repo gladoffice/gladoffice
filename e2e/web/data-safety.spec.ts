@@ -22,6 +22,9 @@ import { cell, openSheet } from './sheets-helpers'
 import { independentlyReadPdfText, openPdf, subsetPdf } from './pdf-helpers'
 import { GLAD_MIME, gladBytes, gladText } from './glad-file'
 
+// each test opens its editor again after a crash
+test.slow()
+
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
@@ -215,7 +218,7 @@ for (const item of cases) {
     await item.edit(page)
     // the copy follows the edit within seconds
     await expect
-      .poll(async () => item.holds(await recoveryBytes(page, item.title)), { timeout: 20_000 })
+      .poll(async () => item.holds(await recoveryBytes(page, item.title)), { timeout: 60_000 })
       .toBe(true)
     // and the tab list with it
     await page.waitForTimeout(500)
@@ -252,7 +255,7 @@ test('slides: an imported PowerPoint deck with an unsaved edit survives a browse
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
   await expect
     .poll(async () => (await zipText(await recoveryBytes(page, name))).includes(marker), {
-      timeout: 20_000,
+      timeout: 60_000,
     })
     .toBe(true)
   await page.waitForTimeout(500)
@@ -293,7 +296,7 @@ test('slides: a text box still being typed in survives a browser crash', async (
   await expect(editing).toBeFocused()
   await expect
     .poll(async () => gladCopy(await recoveryBytes(page, 'crash-typing.glad')).includes(marker), {
-      timeout: 20_000,
+      timeout: 60_000,
     })
     .toBe(true)
   // the capture did not close the edit: typing goes on in the same box

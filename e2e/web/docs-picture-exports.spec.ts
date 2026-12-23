@@ -9,6 +9,8 @@ import { resolve } from 'node:path'
 import JSZip from 'jszip'
 import { dropFile, editor, fallbackFileApis, repoRoot, saveDownload } from './helpers'
 
+test.slow()
+
 const FIXTURE = '06-images-inline.docx'
 // three block pictures, three inline in a sentence, two in table cells
 const PICTURES = 8

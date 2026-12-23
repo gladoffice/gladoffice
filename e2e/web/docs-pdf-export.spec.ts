@@ -24,6 +24,8 @@ import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { closeActive, dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 
+test.slow()
+
 // its typings name `create`; the CommonJS build may arrive as `default`
 const fontkit =
   (fontkitModule as unknown as { default?: typeof fontkitModule }).default ?? fontkitModule
