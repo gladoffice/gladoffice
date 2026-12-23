@@ -100,7 +100,7 @@ for (const file of git.stdout.trim().split('\n')) {
     const prose = quotable ? text?.replace(QUOTED, '') : text
     if (
       prose !== undefined &&
-      (HAN.test(prose) || OTHER_PROSE.test(text.replace(QUOTED_OR_SINGLE, ''))) &&
+      (HAN.test(prose) || OTHER_PROSE.test(text?.replace(QUOTED_OR_SINGLE, '') ?? '')) &&
       !line.includes('lang-switcher') &&
       !languageTable
     ) {
