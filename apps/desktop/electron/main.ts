@@ -20,6 +20,7 @@ import {
   type IpcMainInvokeEvent,
 } from 'electron'
 import { autoUpdater } from 'electron-updater'
+import { getAppCacheDir } from 'electron-updater/out/AppAdapter'
 import { loadAddon, nativeFiles, type Addon } from './addon'
 import type { ComputeStart } from './compute'
 import { ComputeHost } from './compute-host'
@@ -406,6 +407,9 @@ function startAddon(): Addon {
 
 const { feed, key: updateKey } = updateTrust(app.isPackaged, process.env)
 
+/** electron-updater's folder in the system's cache folder (app-update.yml, in a package) */
+const UPDATER_CACHE = 'gladoffice-updater'
+
 function electronUpdater(fetch: Fetch): Updater {
   autoUpdater.autoDownload = false
   autoUpdater.autoInstallOnAppQuit = false
@@ -413,7 +417,7 @@ function electronUpdater(fetch: Fetch): Updater {
     // a development run has no app-update.yml, where electron-updater reads its cache
     // folder's name
     const config = join(app.getPath('userData'), 'dev-app-update.yml')
-    writeFileSync(config, 'updaterCacheDirName: gladoffice-updater\n')
+    writeFileSync(config, `updaterCacheDirName: ${UPDATER_CACHE}\n`)
     autoUpdater.updateConfigPath = config
     autoUpdater.forceDevUpdateConfig = true
   }
@@ -573,6 +577,7 @@ function serveCommands(
       await offline?.remove()
       await offline?.setNoNetwork(false)
       spellingNetwork(session.defaultSession, true)
+      updating.forget(join(getAppCacheDir(), UPDATER_CACHE))
     },
     quickbar_settings: () => quickbar?.settings(),
     quickbar_set_shortcut: (shortcut: string | null) => quickbar?.setShortcut(shortcut),

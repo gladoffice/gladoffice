@@ -275,6 +275,7 @@ jobs:
           Start-Process (Join-Path $app.DirectoryName 'Uninstall GladOffice.exe') -ArgumentList '/S' -Wait
           for ($i = 0; $i -lt 60 -and (Test-Path $exe); $i++) { Start-Sleep -Seconds 1 }
           if (Test-Path $exe) { throw 'The uninstaller left gladoffice.exe' }
+          if (Test-Path "$env:LOCALAPPDATA\gladoffice-updater") { throw "The uninstaller left the updater's folder" }
           Assert-Equal '.docx after the uninstall' (Read-Class '.docx') 'Other.Document'
           Assert-Equal '.gladdoc after the uninstall' (Read-Class '.gladdoc') 'Other.Document'
           Assert-Equal '.gladmusic after the uninstall' (Read-Class '.gladmusic') $null

@@ -186,6 +186,22 @@ export class Updates {
     return !!this.ready && this.ready.version === version && existsSync(this.ready.file)
   }
 
+  /** Clear all data: an update waiting to install goes, and `cache`, where they download. */
+  forget(cache: string): void {
+    // a running download ends as it would have
+    if (this.downloading) return
+    this.ready = undefined
+    this.installAtQuit = undefined
+    if (this.options.appImage) dropStaged(this.options.appImage)
+    this.set({ state: 'idle' })
+    try {
+      rmSync(cache, { recursive: true, force: true })
+    } catch (error) {
+      // the rest is cleared: a file in use must not keep the page from starting anew
+      console.error("GladOffice: the updater's cache could not be deleted", error)
+    }
+  }
+
   /** The app quits normally (Electron's `quit`): a verified update installs now. */
   quitting(): void {
     if (this.installAtQuit === undefined) return

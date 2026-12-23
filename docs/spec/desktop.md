@@ -694,14 +694,16 @@ comparison table:
   service worker (`clear_web_cache`: `session.defaultSession.clearCache()`; the size is the
   cache folder, `<userData>/Cache`);
   **Clear all data…** asks the same confirmation, then the page clears its storage and the
-  app turns local agents off and stops them (their settings back to the defaults,
+  app deletes an update waiting to install with the updater's cache folder,
+  turns local agents off and stops them (their settings back to the defaults,
   docs/spec/ai-acp.md), deletes the keychain's AI entry, the update setting and any downloaded installer,
   the granted paths, the dialogs' last folder ([Dialog start folder](#dialog-start-folder))
   and every bit of Chromium's web data (`clear_app_data`, with `clearStorageData()`), and Home
   reloads.
 - **How to uninstall**, for the running package: Windows, Settings › Apps › Installed apps
   › GladOffice › Uninstall; `.deb`, `sudo apt remove gladoffice`; AppImage, delete the
-  file (all three for a build of unknown kind).
+  file (all three for a build of unknown kind). The Windows uninstaller also deletes the
+  updater's folder (`%LOCALAPPDATA%\gladoffice-updater`).
 
 Acceptance (`apps/web/tests/components/app-updates-dialog.test.ts`): `Updates and
 storage shows the version, the update setting and how to uninstall this package`, `a

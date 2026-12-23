@@ -143,6 +143,17 @@ describe('updates in the main process', () => {
     }
   })
 
+  it('Clear all data forgets an update waiting to install and deletes its cache', async () => {
+    const { updates, updater, settled, status, file } = setup('install', [true])
+    await updates.check(true)
+    await settled()
+    updates.forget(join(file, '..'))
+    expect(existsSync(file)).toBe(false)
+    expect(status()).toEqual({ state: 'idle' })
+    updates.quitting()
+    expect(updater.install).not.toHaveBeenCalled()
+  })
+
   it("a check the user asked for answers in the dialog; a failed one counts as the day's", async () => {
     const { updates, updater, options } = setup('download', [])
     expect(await updates.check(false)).toMatchObject({ state: 'available', action: 'download' })

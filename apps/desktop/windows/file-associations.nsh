@@ -258,6 +258,8 @@
     !insertmacro GLADOFFICE_OTHER_TYPES GLADOFFICE_CLOSE_WITH
     !insertmacro GLADOFFICE_OWN_TYPES GLADOFFICE_CLOSE_WITH
     !insertmacro GLADOFFICE_MENU_TYPES GLADOFFICE_NO_MENU
+    ; the installer's copy of itself and electron-updater's downloads
+    RMDir /r "$LOCALAPPDATA\gladoffice-updater"
     System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   ${EndIf}
 !macroend

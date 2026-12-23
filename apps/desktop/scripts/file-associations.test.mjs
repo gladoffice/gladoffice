@@ -175,6 +175,7 @@ function windowsMachine({
   let installed = false
   let updated = false
   let forceRun = false
+  const removed = []
   let quit = false
   let errors = false
   const macros = new Map()
@@ -269,6 +270,7 @@ function windowsMachine({
       else if (op === 'DeleteRegValue') deleteValue(rest[1], rest[2])
       else if (op === 'DeleteRegKey' && rest[0] === '/ifempty') deleteKey(rest[2], true)
       else if (op === 'DeleteRegKey') deleteKey(rest[1], false)
+      else if (op === 'RMDir' && rest[0] === '/r') removed.push(rest[1])
       else if (op !== 'System::Call') assert.fail(`the model does not run: ${line}`)
     }
   }
@@ -287,6 +289,7 @@ function windowsMachine({
   }
   return {
     read: readValue,
+    removed,
     keyExists: (key) => Boolean(values(key)),
     write,
     install() {
@@ -324,6 +327,15 @@ test('the installer opens the app after a first install and Update now, not afte
   assert.equal(machine.opensAfter([]), true)
   assert.equal(machine.opensAfter(['--updated', '--force-run']), true)
   assert.equal(machine.opensAfter(['--updated']), false)
+})
+
+test("uninstalling takes the updater's cache along, an update leaves it", () => {
+  const machine = windowsMachine()
+  machine.install()
+  machine.install()
+  assert.deepEqual(machine.removed, [])
+  machine.uninstall()
+  assert.deepEqual(machine.removed, ['$LOCALAPPDATA\\gladoffice-updater'])
 })
 
 test('installing keeps the earlier default and adds GladOffice to Open with', () => {
