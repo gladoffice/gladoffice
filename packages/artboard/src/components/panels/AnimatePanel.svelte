@@ -154,9 +154,14 @@
     void adding
     changing = false
   })
-  // the picker lists the edited effect's trigger
+  // the picker lists the edited effect's trigger; an edit, which makes the effect anew, keeps
+  // the one being browsed
+  const editedTrigger = $derived(anim?.trigger)
   $effect(() => {
-    if (anim && !adding) trigger = anim.trigger
+    void selected
+    void at
+    void editedEffect
+    if (editedTrigger && !adding) trigger = editedTrigger
   })
   /** the triggers offered: the category's, and the edited effect's own */
   const offered = $derived<Trigger[]>([
