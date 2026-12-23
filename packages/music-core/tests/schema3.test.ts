@@ -498,7 +498,7 @@ describe('music schema 3 synth', () => {
 
   it('music synth keeps a soft slurred string note at most 6 dB over its bowed level', () => {
     const loud: string[] = []
-    for (const preset of ['violin'] as const) {
+    for (const preset of ['violin', 'viola'] as const) {
       const [low, high] = PRESETS[preset].range!
       for (const velocity of [0.3, 0.6])
         for (let midi = low; midi <= high; midi++) {
