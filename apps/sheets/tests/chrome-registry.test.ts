@@ -52,7 +52,7 @@ function context(selectedChart: SelectedChartRibbon | null): RibbonContext {
 }
 
 const tabButtons = (): HTMLButtonElement[] => [
-  ...document.querySelectorAll<HTMLButtonElement>('.ribbon-tabs > button'),
+  ...document.querySelectorAll<HTMLButtonElement>('.ribbon-tab-list > button'),
 ]
 
 describe('the ribbon renders every tab from the command registry', () => {

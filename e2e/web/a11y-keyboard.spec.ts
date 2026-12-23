@@ -160,6 +160,40 @@ test("a toast's Undo works while a modal dialog is open", async ({ page }) => {
   await expect(slides).toHaveCount(2)
 })
 
+test('Sheets: the ribbon tabs take the arrow keys, and the Watch Window takes the focus and gives it back', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  const tab = (name: string) => frame.getByRole('tab', { name, exact: true })
+  await tab('Home').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(tab('Insert')).toBeFocused()
+  await expect(tab('Home')).toHaveAttribute('aria-selected', 'true')
+  await tab('Formulas').press('Enter')
+  await expect(tab('Formulas')).toHaveAttribute('aria-selected', 'true')
+  const watch = frame.locator('.ribbon').getByRole('button', { name: /^Watch Window/ })
+  await watch.press('Enter')
+  const panel = frame.locator('.watch-window')
+  await expect(panel.locator('.watch-add')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await expect(watch).toBeFocused()
+})
+
+test('Sheets: the Gridlines button of the sheet bar shows the focus ring', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('.create-card.sheets').click()
+  const frame = await editor(page, 'sheets')
+  const button = frame.locator('button[data-u-command="sheet.command.toggle-gridlines"]')
+  // a key press makes the browser show the ring of a focus set by script
+  await frame.locator('.gladoffice-file-menu-trigger').press('Shift')
+  await button.focus()
+  await expect(button).toHaveCSS('outline-style', 'solid')
+  await expect(button).toHaveCSS('outline-width', '2px')
+})
+
 const on = { svg: featureSvg, video: featureVideo, '3d': feature3d }
 const cards = (homeCardRegistry as readonly HomeCardEntry[]).filter(
   (card) => !card.feature || on[card.feature],

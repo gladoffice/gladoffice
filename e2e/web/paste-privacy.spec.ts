@@ -337,7 +337,7 @@ test("pasting HTML into a sheet's text box requests nothing from another origin"
   const { frame, grid } = await newSheet(page)
   await copyHtml(page, remoteHtml(remote), 'Before after', true)
   await grid.click({ position: { x: 200, y: 120 } })
-  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Insert', exact: true }).click()
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Insert', exact: true }).click()
   await frame.getByRole('button', { name: 'Text Box', exact: true }).click()
   await frame.locator('.shape-editable').last().dblclick()
   const box = frame.locator('.shape-text-editor')

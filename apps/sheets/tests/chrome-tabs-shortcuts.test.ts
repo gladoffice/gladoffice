@@ -24,14 +24,14 @@ it('a ribbon tab shows its groups; the selected tab collapses the band and any t
   const { target } = mounted
   const home = tab(target, 'Home')
   const insert = tab(target, 'Insert')
-  expect(home.getAttribute('aria-current')).toBe('true')
+  expect(home.getAttribute('aria-selected')).toBe('true')
   const homeGroups = [...band(target).querySelectorAll('.ribbon-group')].map((g) =>
     g.getAttribute('aria-label'),
   )
 
   click(insert)
-  expect(insert.getAttribute('aria-current')).toBe('true')
-  expect(home.getAttribute('aria-current')).toBeNull()
+  expect(insert.getAttribute('aria-selected')).toBe('true')
+  expect(home.getAttribute('aria-selected')).toBe('false')
   expect(band(target).getAttribute('aria-label')).toBe(insert.textContent)
   const insertGroups = [...band(target).querySelectorAll('.ribbon-group')].map((g) =>
     g.getAttribute('aria-label'),
@@ -39,14 +39,14 @@ it('a ribbon tab shows its groups; the selected tab collapses the band and any t
   expect(insertGroups.length).toBeGreaterThan(0)
   expect(insertGroups).not.toEqual(homeGroups)
 
-  // the selected tab collapses the band: no tab is current
+  // the selected tab collapses the band: no tab is marked as showing
   click(insert)
   expect(target.querySelector('.ribbon-collapsed')).not.toBeNull()
-  expect(insert.getAttribute('aria-current')).toBeNull()
+  expect(insert.classList.contains('active')).toBe(false)
   // another tab expands it on that tab
   click(home)
   expect(target.querySelector('.ribbon-collapsed')).toBeNull()
-  expect(home.getAttribute('aria-current')).toBe('true')
+  expect(home.getAttribute('aria-selected')).toBe('true')
 })
 
 it('the status bar Keyboard shortcuts button opens the shortcuts list', async () => {

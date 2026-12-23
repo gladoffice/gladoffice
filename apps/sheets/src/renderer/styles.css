@@ -391,13 +391,19 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
 }
 
 /* the tabs' look: .gladoffice-ribbon-tab (@gladoffice/ui file-menu.css) */
+.ribbon-tab-list {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2px;
+}
+
 .ribbon-tabs-spacer {
   flex: 1;
 }
 
 /* Contextual tabs (Chart Design) stand out even while inactive, with a
    colored caption. */
-.ribbon-tabs > button.contextual {
+.ribbon-tab-list > button.contextual {
   color: var(--accent-dark);
 }
 
@@ -1131,6 +1137,8 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
   outline: none;
 }
 
+/* Univer's own button drops the browser's ring */
+button[data-u-command='sheet.command.toggle-gridlines']:focus-visible,
 .menu-select-edit:has(input:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: -1px;

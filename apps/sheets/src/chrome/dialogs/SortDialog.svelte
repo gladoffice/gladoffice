@@ -49,6 +49,7 @@
           onPick={(value) => (level.colIndex = Number(value))}
         />
         <Dropdown
+          ariaLabel={t(index === 0 ? 'appSortBy' : 'appThenBy')}
           value={level.order}
           options={[
             { value: 'a', label: t('appSortAsc') },

@@ -78,7 +78,7 @@ test('an editor never pulls focus out of an open shell menu', async ({ page }) =
   await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   // A ribbon tab press makes the grid re-select its cell a moment later.
-  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Data', exact: true }).click()
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Data', exact: true }).click()
   await page.locator('#language-button').click()
   await page.waitForTimeout(800)
   await expect(page.getByRole('menuitemradio', { name: 'Français', exact: true })).toBeVisible()
@@ -134,7 +134,7 @@ test('the floating panels open over the grid and act on the workbook', async ({ 
   )
 
   // Watch Window (Formulas): adds the selection and shows the values
-  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Formulas', exact: true }).click()
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Formulas', exact: true }).click()
   await frame.getByRole('button', { name: 'Watch Window', exact: true }).click()
   const watch = frame.getByRole('dialog', { name: 'Watch Window' })
   await expect(watch).toBeVisible()
@@ -164,10 +164,10 @@ test('the floating panels open over the grid and act on the workbook', async ({ 
 
   // a chart's Format pane and Select Data (Chart Design)
   await withWorkbook(frame, `api.getActiveWorkbook().getActiveSheet().getRange('A1:B3').activate()`)
-  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Insert', exact: true }).click()
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Insert', exact: true }).click()
   await frame.getByRole('button', { name: 'Column chart — from selection' }).click()
   await frame.locator('.xlsx-chart').first().click()
-  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Chart Design' }).click()
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Chart Design' }).click()
   await frame.getByRole('button', { name: 'Format Pane', exact: true }).click()
   const pane = frame.locator('.chart-format-pane')
   await expect(pane).toBeVisible()

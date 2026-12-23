@@ -181,7 +181,7 @@ test('Insert › Screenshot inserts the captured screen as a picture', async ({
       return stream
     }
   })
-  await frame.getByRole('button', { name: 'Insert', exact: true }).click()
+  await frame.getByRole('tab', { name: 'Insert', exact: true }).click()
   await frame.getByRole('button', { name: 'Screenshot' }).click()
   await expect(frame.locator('.status-msg')).toContainText('Image inserted')
   const saved = await saveDownload(page, testInfo, 'shot.xlsx', 'xlsx')
@@ -203,7 +203,7 @@ test('Insert › Screenshot does nothing when the picker is closed', async ({ pa
       throw new DOMException('Permission denied', 'NotAllowedError')
     }
   })
-  await frame.getByRole('button', { name: 'Insert', exact: true }).click()
+  await frame.getByRole('tab', { name: 'Insert', exact: true }).click()
   await frame.getByRole('button', { name: 'Screenshot' }).click()
   await expect
     .poll(() => page.evaluate(() => (window as Window & { __asked?: number }).__asked))
