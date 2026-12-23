@@ -627,6 +627,8 @@ export const en = {
   appUpdatesCurrent: 'GladOffice is up to date.',
   appUpdatesFailed: 'Could not check for updates. Check the connection and try again.',
   appUpdatesAvailable: 'GladOffice {version} is available.',
+  appUpdatesCannotReplace:
+    'GladOffice {version} is available. GladOffice cannot replace its own file here, so download the new version.',
   appUpdatesInstall: 'Download and install',
   appUpdatesDownload: 'Download',
   appUpdatesSystemUpdater:

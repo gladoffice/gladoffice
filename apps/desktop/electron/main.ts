@@ -427,6 +427,7 @@ function startUpdates(native: Addon): Updates {
     quit: () => app.quit(),
     feed,
     key: updateKey,
+    appImage: process.platform === 'linux' ? process.env.APPIMAGE : undefined,
   })
   network.webRequest.onBeforeRequest((details, callback) => {
     const allowed = updaterMayReach(details.url, started, offline, feed)

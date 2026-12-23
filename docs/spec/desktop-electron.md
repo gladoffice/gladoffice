@@ -820,6 +820,21 @@ domain" for this request, and AGENTS.md says so.
   install with a window; the hook at the end of `customInstall`
   (`windows/file-associations.nsh`) ends an update installed at closing before that, so only
   Update now (`--force-run`) opens it.
+- **Linux: one rename replaces the AppImage.** electron-updater deletes the installed file,
+  then moves the new one out of the cache, often from another disk: a full disk or a power cut
+  in between leaves no app. So for an AppImage electron-updater only downloads, and
+  `electron/appimage.ts` installs. The download is copied beside the installed file
+  (`.<its name>.update`), written to the disk, given the installed file's mode, and deleted
+  from the cache; the signature check reads that copy, the file that is installed. When the app
+  quits, one rename puts it in the installed file's place, under the name the user gave it, and
+  Update now starts it (the old version, if the rename failed). A copy left by a run that did
+  not quit normally is deleted at the next start; a package cleaned away while it waited, on
+  Windows too, is downloaded again by Update now.
+- **An AppImage that cannot be replaced.** When its folder takes no new file (looked at before
+  the download), or the copy fails (a full disk), nothing quits and nothing is installed: the
+  status becomes `available` with the action `download`, and the notice and the dialog say
+  "GladOffice {version} is available. GladOffice cannot replace its own file here, so download
+  the new version." with **Download**, the release page.
 - **Policy kept in Rust.** `updates.rs`'s setting file, which package does what, semver and
   the daily cadence (ten seconds after start when a day has passed, then hourly looking
   whether one has) stay; `tauri-plugin-updater` goes. The main process asks the addon
@@ -915,7 +930,13 @@ Acceptance. Native (`cargo test`, `updates.rs`): `no_check_runs_before_the_first
 system's feed, passing over web-only releases`, `no release with this system's feed is no
 update, and a failed request fails the check`, `a copy takes only releases of its own
 channel or a steadier one, as the GitHub provider did`, `the Windows installer shows its
-window, and opens the app only after Update now` (over electron-updater's own class).
+window, and opens the app only after Update now` (over electron-updater's own class), `the
+installed AppImage stays whole until the verified new one, beside it, takes its place at
+quit`, `Update now starts the new AppImage, or the old one when it could not be replaced`,
+`an AppImage in a folder it cannot write offers the download page, before anything is
+downloaded`, `a new AppImage that cannot be put beside the installed one offers the download
+page and quits nothing`, `a verified package cleaned away meanwhile is downloaded again, and
+one a crash left is deleted at start`.
 Installer (`scripts/file-associations.test.mjs`): `the installer opens the app after a first
 install and Update now, not after an update at closing`; on Windows the desktop suite runs the
 real installer both ways (`.github/workflows/desktop-suite.yml`, Windows install and

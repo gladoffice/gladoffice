@@ -2,8 +2,9 @@
 // Updates in the main process (docs/spec/desktop-electron.md, Updates): electron-updater
 // checks and downloads, the addon keeps the policy and checks each package's signature, and
 // only a verified package installs, when the app quits.
-import { readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
+import { dropStaged, replaceable, stage, swapIn } from './appimage'
 
 export interface Status {
   state: 'idle' | 'checking' | 'current' | 'available' | 'downloading' | 'ready' | 'failed'
@@ -39,6 +40,8 @@ interface Options {
   feed?: string
   /** another public key, a development run's only */
   key: string | null
+  /** the running AppImage's own file, which this module replaces itself (appimage.ts) */
+  appImage?: string
 }
 
 const REPOSITORY = 'https://github.com/gladoffice/gladoffice/releases'
@@ -131,8 +134,8 @@ export class Updates {
   private checking?: Promise<Status>
   private downloading = false
   private requests = 0
-  /** the version downloaded and verified */
-  private ready?: string
+  /** the version downloaded and verified, and its file */
+  private ready?: { version: string; file: string }
   /** a verified update installs when the app quits; true starts the new version */
   private installAtQuit?: boolean
 
@@ -145,6 +148,9 @@ export class Updates {
 
   /** Ten seconds after start, then hourly: a check when the policy says one is due. */
   start(): void {
+    const { appImage } = this.options
+    // a run that ended without quitting normally left it; the check downloads it again
+    if (appImage) dropStaged(appImage)
     const tick = () => {
       if (this.options.addon.updatesDue()) void this.check(true)
     }
@@ -163,7 +169,9 @@ export class Updates {
   /** Update now: download and verify, then quit, install and start the new version. */
   install(current: Status): Status {
     if (this.downloading || !current.version) return current
-    if (current.state === 'ready' && this.ready === current.version) {
+    if (current.state === 'ready') {
+      // a package cleaned away meanwhile is downloaded again
+      if (!this.waiting(current.version)) return this.download(current.version, true)
       this.installAtQuit = true
       this.options.quit()
       return current
@@ -173,9 +181,16 @@ export class Updates {
     return this.download(current.version, true)
   }
 
+  /** This version is downloaded and verified, and its file is still there. */
+  private waiting(version?: string): boolean {
+    return !!this.ready && this.ready.version === version && existsSync(this.ready.file)
+  }
+
   /** The app quits normally (Electron's `quit`): a verified update installs now. */
   quitting(): void {
     if (this.installAtQuit === undefined) return
+    const { appImage } = this.options
+    if (appImage) return swapIn(appImage, this.installAtQuit)
     try {
       // never silent: electron-builder's installer removes the old version before it unpacks the
       // new one, and only with its window does it hold Windows back from shutting down meanwhile
@@ -213,9 +228,13 @@ export class Updates {
       addon.updatesFound(null, automatic)
       return this.set({ state: 'failed' })
     }
-    const status = addon.updatesFound(latest, automatic)
-    if (status.state === 'available' && status.version === this.ready)
-      return this.set({ state: 'ready', version: this.ready })
+    let status = addon.updatesFound(latest, automatic)
+    if (status.state === 'available' && this.waiting(status.version))
+      return this.set({ state: 'ready', version: status.version })
+    const { appImage } = this.options
+    // looked at before hundreds of megabytes are downloaded for nothing
+    if (status.state === 'available' && appImage && !replaceable(appImage))
+      status = this.set({ ...status, action: 'download' })
     if (status.state === 'available' && status.action === 'install')
       return this.download(status.version!, false)
     if (automatic) this.options.send(status)
@@ -231,26 +250,33 @@ export class Updates {
   }
 
   private async fetchAndVerify(version: string, restart: boolean): Promise<void> {
-    const { addon, feed } = this.options
+    const { addon, appImage, feed } = this.options
     let status: Status = { state: 'failed' }
     // electron-updater replaces the file a verified version left: until the new one is
     // verified, nothing installs at quit
     this.ready = undefined
     this.installAtQuit = undefined
     try {
-      const [file] = await this.request(() => this.options.updater().downloadUpdate())
-      if (!file) throw new Error('nothing was downloaded')
-      const signature = `${file}.minisig`
+      const [download] = await this.request(() => this.options.updater().downloadUpdate())
+      if (!download) throw new Error('nothing was downloaded')
+      let file = download
+      if (appImage) {
+        // a full disk or a folder that refuses the file: the user gets the download page
+        status = { state: 'available', version, action: 'download' }
+        file = await stage(download, appImage)
+        status = { state: 'failed' }
+      }
+      const signature = `${download}.minisig`
       // one left by an earlier run must not stand in for a signature that cannot be fetched
       rmSync(signature, { force: true })
-      const url = signatureUrl(file, version, feed)
+      const url = signatureUrl(download, version, feed)
       const signed = await this.request(() => this.options.fetchSignature(url)).catch(
         (error: unknown) => console.error(`GladOffice: no update signature at ${url}`, error),
       )
       // without one the addon's check fails and deletes the download
       if (signed) writeFileSync(signature, signed)
       await addon.updatesVerify(file, signature, version, this.options.key)
-      this.ready = version
+      this.ready = { version, file }
       this.installAtQuit = restart
       status = { state: 'ready', version }
     } catch (error) {

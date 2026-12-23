@@ -33,7 +33,7 @@ interface UpdateLine {
   button?: { key: ShellKey; command: 'updates_install' | 'updates_open_download' }
 }
 
-export function updateLine(status: UpdateStatus): UpdateLine | undefined {
+export function updateLine(status: UpdateStatus, pkg?: UpdatePackage): UpdateLine | undefined {
   switch (status.state) {
     case 'idle':
       return undefined
@@ -52,7 +52,8 @@ export function updateLine(status: UpdateStatus): UpdateLine | undefined {
       if (action === 'system-updater') return { key: 'appUpdatesSystemUpdater', version }
       if (action === 'download')
         return {
-          key: 'appUpdatesAvailable',
+          // an AppImage updates itself unless its folder or disk refuses the new file
+          key: pkg === 'appimage' ? 'appUpdatesCannotReplace' : 'appUpdatesAvailable',
           version,
           button: { key: 'appUpdatesDownload', command: 'updates_open_download' },
         }
@@ -69,8 +70,10 @@ export function updateLine(status: UpdateStatus): UpdateLine | undefined {
  * A check or download the app ran by itself is shown as a notice: an update found, or one
  * ready to install. Nothing for a check that found nothing or failed.
  */
-export function updateNotice(status: UpdateStatus): UpdateLine | undefined {
-  return status.state === 'available' || status.state === 'ready' ? updateLine(status) : undefined
+export function updateNotice(status: UpdateStatus, pkg?: UpdatePackage): UpdateLine | undefined {
+  return status.state === 'available' || status.state === 'ready'
+    ? updateLine(status, pkg)
+    : undefined
 }
 
 export const updateInfo = () => appCommand<UpdateInfo>('updates_get')
@@ -97,14 +100,15 @@ function listenForUpdates(
   show: (line: UpdateLine) => void,
   ask: (version: string) => void,
 ): Promise<void> {
-  return onUpdateStatus((payload) => {
+  return onUpdateStatus(async (payload) => {
     const status = payload as UpdateStatus
     watcher?.(status)
     if (status.state === 'available' && status.action === 'offer') {
       ask(status.version)
       return
     }
-    const line = updateNotice(status)
+    const download = status.state === 'available' && status.action === 'download'
+    const line = updateNotice(status, download ? (await updateInfo()).package : undefined)
     if (line) show(line)
   })
 }
