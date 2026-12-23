@@ -8,8 +8,8 @@ import { decodeModel, type SpectralModel } from './format'
 
 const decoded = new WeakMap<Uint8Array, SpectralModel>()
 
-/** The held models `holdSustain` repairs; the winds' released sounds still have the fault. */
-const BOWED = new Set(['violin', 'viola', 'cello', 'doubleBass', 'erhu'])
+/** Its repair would change a released fingerprint (docs/spec/music/synthesizer.md, Frozen sounds). */
+const UNREPAIRED = 'flutes-ney'
 
 /** dB: a sustain point this far under the point before it lies in the recording's release */
 const RELEASED_DB = 6
@@ -38,7 +38,7 @@ export function modelOf(name: string): SpectralModel {
   let model = decoded.get(bytes)
   if (!model) {
     model = decodeModel(bytes)
-    if (BOWED.has(name)) holdSustain(model)
+    if (name !== UNREPAIRED) holdSustain(model)
     decoded.set(bytes, model)
   }
   return model
