@@ -531,6 +531,7 @@ describe('music schema 3 synth', () => {
     for (const [preset, midi, velocity, limit] of [
       ['harmonica', 67, 0.3, 1], // 4 before
       ['tuba', 24, 0.3, -23], // -18 before
+      ['doubleBass', 64, 0.3, -8], // -3 before
     ] as const) {
       const x = renderVoice(preset, defaults(preset), [midi], 0.4, velocity, 44_100, mulberry32(1))
       const at = (from: number, to: number) => 20 * Math.log10(rms(x, 44_100, from, to))
