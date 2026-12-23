@@ -7,8 +7,9 @@
 //
 //   node scripts/msix.mjs <win-unpacked dir> <layout dir> [<out dir>] [--check]
 //
-// With <out dir> (Windows only) it also packs <out dir>/<store.json asset>. --check (the
-// Desktop suite) takes a version the Store has no number for; a release refuses it.
+// With <out dir> (Windows only) it also packs <out dir>/<store.json asset>. A version the Store
+// has no number for (a tester build) makes no package and says so; --check (the Desktop suite)
+// packs it with a stand-in.
 import { execFileSync } from 'node:child_process'
 import {
   copyFileSync,
@@ -68,19 +69,24 @@ export function storeIdentity({ identityName, publisher, publisherDisplayName })
   return { name: identityName, publisher, publisherDisplayName, check: false }
 }
 
+/** Why the Store cannot carry `version` (a tester build, docs/RELEASE.md); undefined when it can. */
+function storeProblem(version) {
+  try {
+    msixVersion(version)
+  } catch (error) {
+    return error.message
+  }
+}
+
 /**
- * What a check build packs (`--check`): a version with no Store number (a tester build,
- * docs/RELEASE.md) gets a stand-in, with the check identity so that Partner Center refuses it.
+ * What a check build packs (`--check`): a version with no Store number gets a stand-in, with
+ * the check identity so that Partner Center refuses it.
  */
 export function checkPackage(config, store) {
-  try {
-    msixVersion(config.version)
-    return { config, store }
-  } catch {
-    return {
-      config: { ...config, version: '1.0.0-alpha.1' },
-      store: { ...store, identityName: '', publisher: '', publisherDisplayName: '' },
-    }
+  if (!storeProblem(config.version)) return { config, store }
+  return {
+    config: { ...config, version: '1.0.0-alpha.1' },
+    store: { ...store, identityName: '', publisher: '', publisherDisplayName: '' },
   }
 }
 
@@ -205,7 +211,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(2)
   }
   const own = { config: appConfig(), store: JSON.parse(read('../store.json')) }
-  const made = args.includes('--check') ? checkPackage(own.config, own.store) : own
+  const check = args.includes('--check')
+  const problem = check ? undefined : storeProblem(own.config.version)
+  // the installer of the same release does not wait for the Store
+  if (problem) {
+    console.log(`::warning::No Microsoft Store package: ${problem}`)
+    process.exit(0)
+  }
+  const made = check ? checkPackage(own.config, own.store) : own
   const identity = msixLayout(app, dir, made)
   console.log(`${dir}: ${identity.name} ${msixVersion(made.config.version)}`)
   if (identity.check)

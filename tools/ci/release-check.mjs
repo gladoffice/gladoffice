@@ -4,11 +4,10 @@
  * The release smoke's file checks (docs/testing/ci.md, Release gate): the tag names the
  * version the desktop app carries, and electron-updater's feeds are valid for that release.
  *
- *   node tools/ci/release-check.mjs <tag> [--previous <tag>] [--store] [--feeds <dir> [--systems linux,windows]]
+ *   node tools/ci/release-check.mjs <tag> [--previous <tag>] [--feeds <dir> [--systems linux,windows]]
  *
  * Without --feeds only the versions are checked; --previous is the newest published release,
- * which must be older than <tag>; --store, for a run that makes the Microsoft Store package,
- * also needs a version the Store can carry. --feeds is the folder with the release assets, their
+ * which must be older than <tag>. --feeds is the folder with the release assets, their
  * .minisig files and the latest*.yml feeds; --systems the systems released, whose feeds it
  * must hold (default Linux and Windows). Prints one PASS or FAIL line per problem set;
  * exits 1 on any.
@@ -19,7 +18,6 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { compareDebianVersions, debianVersion } from '../../apps/desktop/scripts/deb-version.mjs'
-import { msixVersion } from '../../apps/desktop/scripts/msix.mjs'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const read = (path) => readFileSync(join(root, path), 'utf8')
@@ -105,14 +103,12 @@ export function compareVersions(a, b) {
 /**
  * What is wrong with releasing `tag` from this checkout's versions; empty when nothing.
  * `previous` is the newest release already published (its tag), which the updater must see
- * as older. `store`: the run makes the Microsoft Store package, whose four-part version takes
- * fewer forms than a tag (no tester build). `readFile` reads a repository path (tests pass
- * their own).
+ * as older. `readFile` reads a repository path (tests pass their own).
  * @param {string} tag
- * @param {{ previous?: string, store?: boolean, readFile?: (path: string) => string }} [options]
+ * @param {{ previous?: string, readFile?: (path: string) => string }} [options]
  * @returns {string[]}
  */
-export function versionProblems(tag, { previous, store = false, readFile = read } = {}) {
+export function versionProblems(tag, { previous, readFile = read } = {}) {
   const version = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(tag)?.[1]
   if (!version) return [`${tag} is not a version tag (v1.2.3 or v1.2.3-beta.1)`]
   const problems = []
@@ -120,13 +116,6 @@ export function versionProblems(tag, { previous, store = false, readFile = read 
     const found = pattern.exec(readFile(file))?.[2]
     if (found !== version) problems.push(`${label} says ${found}, the tag ${version}`)
   }
-  // the Microsoft Store's four-part version (docs/spec/desktop.md, Microsoft Store package)
-  if (store)
-    try {
-      msixVersion(version)
-    } catch (error) {
-      problems.push(/** @type {Error} */ (error).message)
-    }
   const before = previous?.replace(/^v/, '')
   if (before && SEMVER.test(before) && compareVersions(version, before) <= 0)
     problems.push(`${version} is not newer than the published ${before}: no updater offers it`)
@@ -209,14 +198,13 @@ function main() {
     options: {
       feeds: { type: 'string' },
       previous: { type: 'string' },
-      store: { type: 'boolean', default: false },
       systems: { type: 'string', default: 'linux,windows' },
     },
   })
   const [tag] = positionals
   if (!tag) {
     console.error(
-      'Usage: node tools/ci/release-check.mjs <tag> [--previous <tag>] [--store] [--feeds <dir> [--systems linux,windows]]',
+      'Usage: node tools/ci/release-check.mjs <tag> [--previous <tag>] [--feeds <dir> [--systems linux,windows]]',
     )
     return 2
   }
@@ -224,10 +212,7 @@ function main() {
     console.log(problems.length ? `FAIL ${name}: ${problems.join('; ')}` : `PASS ${name}`)
     return problems.length === 0
   }
-  let ok = report(
-    `versions match ${tag}`,
-    versionProblems(tag, { previous: values.previous, store: values.store }),
-  )
+  let ok = report(`versions match ${tag}`, versionProblems(tag, { previous: values.previous }))
   const dir = values.feeds
   if (dir) {
     const files = new Set(readdirSync(dir))

@@ -508,13 +508,13 @@ by the owner for a local `bun run deploy`. The gate's output `skipped` is then `
 `desktop-release.yml` warns and writes "Release suite skipped by owner (the
 skip-release-suite input of this run)." into the release notes.
 
-`desktop-release.yml` is never started by a tag (the owner's release order, 2026-12-14: web
-first, then Linux, then Windows and macOS once signed): the owner runs it by hand on a tag
-with the input `systems` (`linux`, the default; `windows`; `linux,windows`; a tag refuses
-`windows` until the installer is signed, a branch run builds it as a check). `plan` turns
-`systems` into the package matrix; `gate` (the reusable workflow); then `package` builds the
-chosen systems' packages, Linux (`.deb`, AppImage) and Windows (NSIS, and the Store's MSIX
-as a workflow artifact), once with electron-builder, as the Desktop suite's `desktop` job
+`desktop-release.yml` is never started by a tag (the release order, decision 2026-12-23: web
+first, then Linux and the unsigned Windows installer, then macOS once signed): the owner runs
+it by hand on a tag with the input `systems` (`linux`, the default; `windows`;
+`linux,windows`). `plan` turns `systems` into the package matrix; `gate` (the reusable
+workflow); then `package` builds the chosen systems' packages, Linux (`.deb`, AppImage) and
+Windows (NSIS, unsigned, and the Store's MSIX as a workflow artifact, none for a tester
+version), once with electron-builder, as the Desktop suite's `desktop` job
 does but with the converter, and smoke-tests that output; it only reads the repository and
 keeps the packages as artifacts (macOS, the `.rpm` and a Flatpak are Beta):
 
@@ -525,10 +525,7 @@ keeps the packages as artifacts (macOS, the `.rpm` and a Flatpak are Beta):
    package's Debian form (`1.0.0~alpha.1`, `apps/desktop/scripts/deb-version.mjs`) as newer
    (semantic-version order: `1.0.0-alpha.1` < `1.0.0-alpha.2` < `1.0.0`), and no MSI is built
    from a pre-release without a numeric `bundle.windows.wix.version` (NSIS takes a
-   pre-release; `verify-deb.mjs` then checks the `.deb`); on Windows, which makes the Store's
-   MSIX, `--store` also needs a version the Store can carry (`X.Y.Z` or `-alpha|beta|rc.N`), so
-   a tester tag (`v1.0.0-alpha.1.test.2`) is refused there and only there: the web release and
-   the Linux packages take it;
+   pre-release; `verify-deb.mjs` then checks the `.deb`);
 2. on Linux, the web build inside the packages, served by `vite preview` on 4174, opens Home
    and one file of each family (`node tools/smoke-deploy.mjs --main http://127.0.0.1:4174/
 --only app-loads,files-open`);

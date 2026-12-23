@@ -822,25 +822,35 @@ in Beta.
 
 The Linux packages carry no third-party code signature: the update packages carry the
 updater's own minisign signature ([Updates](#updates)) and the apt repository is signed with
-our apt key. Windows and macOS ship only signed (owner decision, 2026-12-14): the MSIX is
-signed by Microsoft when the Store publishes it, the Windows installer as below, the macOS
-app with Developer ID and notarized. The release order (web, then Linux, then Windows and
-macOS) is in [desktop-electron.md](desktop-electron.md).
+our apt key. The Windows installer is released unsigned as a test build until its signing is
+set up (decision 2026-12-23, below); the MSIX is signed by Microsoft when the Store publishes
+it. macOS ships only signed (owner decision, 2026-12-14), with Developer ID and notarized.
+The release order (web, then Linux and Windows, then macOS) is in
+[desktop-electron.md](desktop-electron.md).
 
 ### Unsigned Windows installer
 
 Windows SmartScreen warns about an unsigned installer it has not seen often: "Windows
 protected your PC". To install: click **More info**, check that the app is GladOffice,
 then **Run anyway**. The installer installs for the current user only and needs no
-administrator rights. The download page and README say this next to the Windows link.
+administrator rights. The Install dialog says this under its Windows button
+(`installWindowsNote`; [shell.md](shell.md), Install).
+
+Decision 2026-12-23: the desktop release may publish this installer unsigned, as a test build,
+until signing is set up (it replaces the Windows half of the decision of 2026-12-14, "Windows
+is released only once signed"). The app updates itself without Authenticode: electron-builder
+writes a `publisherName` into `app-update.yml` only when it signs, and without one
+electron-updater asks for no Windows signature; the updater's minisign check stays
+([desktop-electron.md](desktop-electron.md), Our own signature check). So a later signed
+release updates an unsigned install. A copy electron-builder signed takes only updates signed
+under the same publisher name.
+
 Windows signing (owner decision, 2026-11-25; not set up yet, TODO.md › Alpha): the app is
 published as an MSIX through the Microsoft Store, which Microsoft signs at no cost, and the
-exe and msi downloaded outside the Store are signed through SignPath Foundation (free for
-open source, from GitHub Actions). Their publisher shows as "SignPath Foundation", and the
-attribution line SignPath requires goes into README and NOTICE.md when it is set up. Since the
-owner decision of 2026-12-14 the Windows app is released only once it is signed, so the
-SmartScreen steps above apply only to test builds; the installer is electron-builder's NSIS
-`.exe` (there is no `.msi`).
+installer downloaded outside the Store, electron-builder's NSIS `.exe` (there is no `.msi`),
+is signed through SignPath Foundation (free for open source, from GitHub Actions). Its
+publisher shows as "SignPath Foundation", and the attribution line SignPath requires goes into
+README and NOTICE.md when it is set up. The note under the Windows button goes then.
 
 ### Microsoft Store package (MSIX)
 
@@ -872,10 +882,10 @@ to Partner Center ([Owner steps for the Microsoft Store](#owner-steps-for-the-mi
   `X.Y.Z[-pre]` to `X.Y.(Z × 1000 + rank).0`, where rank is `N` for `alpha.N`, `300 + N` for
   `beta.N`, `600 + N` for `rc.N` and 999 for a release (N from 1 to 299, Z up to 64): so
   1.0.0-alpha.1 is 1.0.1.0, 1.0.0-beta.2 is 1.0.302.0, 1.0.0 is 1.0.999.0 and 1.0.1 is
-  1.0.1999.0. Any other version fails the build and the release check
-  (`tools/ci/release-check.mjs`) before anything is built. The Desktop suite also runs on
-  tester versions (`1.0.0-alpha.0.dev.N`), which have none: `msix.mjs --check` packs those as
-  1.0.1.0 with the check identity.
+  1.0.1999.0. Any other version, such as a tester build's (`1.0.0-alpha.0.dev.N`), has no
+  Store number: `msix.mjs` makes no package and warns, and the release goes on with the NSIS
+  installer alone (decision 2026-12-23). The Desktop suite's `msix.mjs --check` packs such a
+  version as 1.0.1.0 with the check identity.
 - **Manifest**: `ProcessorArchitecture="x64"`; display name `productName`, description
   `shortDescription`; `TargetDeviceFamily` `Windows.Desktop`, `MinVersion` 10.0.17763.0,
   `MaxVersionTested` 10.0.26100.0. One application, `Id="GladOffice"`,
@@ -950,16 +960,17 @@ compare with the file's line in `SHA256SUMS`.
 
 ## Release workflow
 
-Owner's release order, 2026-12-14: the web app goes live first and waits for no desktop
-work, then the Linux desktop, then Windows and macOS once signed. So a `v*` tag starts only
+Release order (decisions 2026-12-14 and 2026-12-23): the web app goes live first and waits for
+no desktop work, then the Linux desktop and the unsigned Windows installer, then macOS once
+signed. So a `v*` tag starts only
 `release-web.yml`, whose release is never marked "latest" (`--latest=false`), and
 `.github/workflows/desktop-release.yml` is run **by hand on a tag that already exists**
 (`gh workflow run desktop-release.yml --ref v1.0.0-alpha.N -f systems=linux`). Its input
 `systems` (`linux`, the default; `windows`; `linux,windows`) picks the package jobs, and
 the `updates` job signs and publishes what those built, so Linux releases alone and a later
 run adds another system to the same release or a newer one; each system is published once
-per tag (a fix is a new tag). A tag refuses `windows` until the workflow signs the Windows
-installer (TODO.md, Windows code signing). A dispatch on a branch builds check packages,
+per tag (a fix is a new tag). The plan refuses any other system: macOS has no job before it is
+signed. A dispatch on a branch builds check packages,
 Windows included, and publishes nothing. The run's
 `plan` job turns `systems` into the matrix: a Linux job
 (Ubuntu 22.04, so the AppImage and `.deb` run on older glibc), a Windows job and, once
@@ -1087,7 +1098,8 @@ Scripts (`node --test apps/desktop/scripts/*.test.mjs`):
 `the Store package takes its identity from Partner Center or a check identity`,
 `the Store layout holds the app, its logos and the manifest`,
 `the release workflow packs the Store package on Windows and keeps it off the release`,
-(`tools/ci/tests/release-check.test.mjs`) `a version the Store package cannot carry is refused before anything is built`,
+`a release whose version has no Store number goes on without the Store package`,
+(`tools/ci/tests/release-check.test.mjs`) `a tester version is released on every system, though the Store has no number for it`,
 `a build copies its packages, their signatures and the update feeds`,
 `a feed naming another file, or no package at all, fails`,
 `the release checksum file is signed with the updater key too`,
@@ -1182,9 +1194,9 @@ in the manifest are case-sensitive: paste them exactly.
    Nothing goes into GitHub secrets: the Store signs the package, so there is no key or
    certificate to keep.
 
-4. **Build**: run the desktop release with Windows on a branch at the release's commit
-   (`gh workflow run desktop-release.yml --ref next -f systems=windows`; a tag refuses
-   Windows until the installer is signed). When the run is done, download its workflow
+4. **Build**: run the desktop release with Windows on the release's tag, or on a branch at its
+   commit to build without publishing (`gh workflow run desktop-release.yml --ref next -f
+systems=windows`). When the run is done, download its workflow
    artifact `gladoffice-store-msix` (run page › Artifacts); it holds
    `GladOffice-windows-x64.msix`.
 5. **First submission** (product › **Start your submission**):

@@ -27,7 +27,7 @@ const stepOf = (job, name) => {
 }
 
 test('a web tag starts no desktop job: the owner runs the desktop release by hand on a tag, Linux by default', () => {
-  // the owner's release order, 2026-12-14: web first, then Linux, then Windows and macOS
+  // the release order: web first, then Linux and the unsigned Windows installer, then macOS
   assert.doesNotMatch(workflow, /^\s+push:/m)
   assert.doesNotMatch(workflow, /tags: \['v\*'\]/)
   assert.match(
@@ -57,11 +57,11 @@ test("the plan turns the systems input into the package jobs' matrix", (t) => {
   if (spawnSync('bash', ['-c', 'true']).status !== 0) return t.skip('no bash here')
   const dir = mkdtempSync(join(tmpdir(), 'gladoffice-desktop-plan-'))
   try {
-    const run = (systems, ref = 'refs/tags/v1.0.0-alpha.1') => {
-      const output = join(dir, `output-${systems.replace(/\W/g, '_')}-${ref.length}`)
+    const run = (systems) => {
+      const output = join(dir, `output-${systems.replace(/\W/g, '_')}`)
       const result = spawnSync('bash', ['-c', script.replace(/^ {10}/gm, '')], {
         encoding: 'utf8',
-        env: { ...process.env, SYSTEMS: systems, REF: ref, GITHUB_OUTPUT: output },
+        env: { ...process.env, SYSTEMS: systems, GITHUB_OUTPUT: output },
       })
       if (result.status !== 0) return null
       const line = readFileSync(output, 'utf8').trim()
@@ -71,20 +71,19 @@ test("the plan turns the systems input into the package jobs' matrix", (t) => {
     assert.deepEqual(run('linux'), [
       { system: 'linux', os: 'ubuntu-22.04', package: '--linux deb,AppImage' },
     ])
-    // Windows is released only signed, and the workflow has no Authenticode step yet: a tag
-    // refuses it, a branch run builds a check package (Codex review, 2026-12-14)
-    assert.equal(run('windows'), null)
-    assert.equal(run('linux,windows'), null)
-    const branch = 'refs/heads/next'
+    // Windows is released unsigned, as a test build (decision 2026-12-23): the plan is the
+    // same on a tag and on a branch
+    assert.doesNotMatch(plan, /github\.ref/)
+    assert.deepEqual(run('windows'), [
+      { system: 'windows', os: 'windows-latest', package: '--win' },
+    ])
     assert.deepEqual(
-      run('windows', branch).map(({ system, os, package: p }) => [system, os, p]),
-      [['windows', 'windows-latest', '--win']],
-    )
-    assert.deepEqual(
-      run('linux,windows', branch).map(({ system }) => system),
+      run('linux,windows').map(({ system }) => system),
       ['linux', 'windows'],
     )
-    assert.equal(run('macos'), null, 'no macOS job yet')
+    // macOS waits for Apple's signing, alone or beside another system
+    assert.equal(run('macos'), null)
+    assert.equal(run('linux,macos'), null)
     assert.equal(run(''), null)
   } finally {
     rmSync(dir, { recursive: true, force: true })
@@ -121,7 +120,7 @@ test('the release workflow builds Linux and Windows with electron-builder', () =
   before(pkg, 'release-assets.mjs', 'name: gladoffice-desktop-${{ runner.os }}')
   // latest/download links skip prereleases
   assert.doesNotMatch(workflow, /--prerelease/)
-  // no code signing step yet: Windows is released only once it has one
+  // no code signing step yet: the Windows installer is released unsigned
   assert.doesNotMatch(workflow, /APPLE_CERTIFICATE|CSC_LINK|signtool/)
   assert.match(converter.tag, /^assets-\d{8}$/)
   assert.match(converter.asset, /^convert-\d{8}\.tar\.gz$/)
@@ -390,14 +389,6 @@ test('a release passes the release gate first and is smoke-tested before it is a
   assert.doesNotMatch(workflow, /node --test|cargo test|playwright test/)
   // the tag names the app's version before anything is built
   before(pkg, 'release-check.mjs "$GITHUB_REF_NAME"', 'scripts/package.mjs')
-  // the Store's version forms only where the Store package is made: a tester tag still
-  // releases the web build and the Linux packages
-  assert.match(pkg, /if \[ "\$RUNNER_OS" = "Windows" \]; then store=\(--store\); fi/)
-  assert.equal(
-    pkg.match(/release-check\.mjs "\$GITHUB_REF_NAME"[^\n]*"\$\{store\[@\]\}"/g)?.length,
-    2,
-  )
-  assert.doesNotMatch(read('../../../.github/workflows/release-web.yml'), /--store/)
   // the built web distribution opens Home and a file of each family, and the installed
   // Linux package starts and its page reaches the addon, before the assets leave the job
   assert.match(
@@ -419,9 +410,10 @@ test('the release workflow packs the Store package on Windows and keeps it off t
     /if: runner\.os == 'Windows'\s+run: node apps\/desktop\/scripts\/msix\.mjs \.cache\/desktop-out\/win-unpacked msix-layout store-assets/,
   )
   before(pkg, 'scripts/package.mjs', 'scripts/msix.mjs')
+  // a tester version has no Store package (msix.mjs), and its installer is released all the same
   assert.match(
     pkg,
-    /name: gladoffice-store-msix\s+path: store-assets\/\*\.msix\s+if-no-files-found: error/,
+    /name: gladoffice-store-msix\s+path: store-assets\/\*\.msix\s+if-no-files-found: ignore/,
   )
   // the unsigned MSIX never reaches the GitHub Release: its artifact is not the one the
   // updates job downloads (gladoffice-desktop-*), and only release-assets/ is uploaded

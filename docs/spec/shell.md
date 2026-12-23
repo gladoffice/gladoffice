@@ -3985,9 +3985,10 @@ null, "macos": null }`; null = not yet). The web app goes live before any deskto
   version:
   - Linux AppImage: `GladOffice-linux-x86_64.AppImage`;
   - Linux deb: `GladOffice-linux-amd64.deb`;
-  - Windows (NSIS): `GladOffice-windows-x64-setup.exe`. The Alpha installer is not
-    signed, so a short note under the Windows button says what to do when Windows warns
-    (SmartScreen: More info › Run anyway).
+  - Windows (NSIS): `GladOffice-windows-x64-setup.exe`. The installer is not
+    signed yet (decision 2026-12-23), so a short note under the Windows button says what to do
+    when Windows warns (SmartScreen: More info › Run anyway); it goes once the installer is
+    signed.
 
   The names match `apps/desktop/release-assets.json` (the desktop release's own list).
 

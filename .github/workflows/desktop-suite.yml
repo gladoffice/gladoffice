@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Desktop suite (docs/testing/ci.md; docs/RELEASE.md): the desktop packages and the desktop's
 # tests, apart from the web release suites so that a desktop failure never holds up a web
-# release (the owner's release order, 2026-12-14: the web app first, then Linux, then Windows
-# and macOS once signed). Started by hand only, early, on main at the commit a desktop
+# release (the release order, decision 2026-12-23: the web app first, then Linux and Windows,
+# then macOS once signed). Started by hand only, early, on main at the commit a desktop
 # release will tag, with the systems that release will publish (input `systems`); the run's
 # name carries them. desktop-release.yml's gate (release-gate.yml, input desktop-systems)
 # then needs a green run of this workflow on that commit whose systems include the release's.

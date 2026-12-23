@@ -93,10 +93,10 @@ Context that `TODO.md` no longer spells out (its old detailed ledger is in the t
 - **First release.** `v1.0.0-alpha.1` is the web app and PWA at <https://gladoffice.com>,
   with the style site, `/help` and `/docs`, and the `gladoffice` CLI and MCP server
   (`packages/cli`). Releasing: [`docs/RELEASE.md`](RELEASE.md).
-- **Desktop order** (owner decisions, 2026-12-14; `TODO.md`, "Desktop release in the
-  owner's order"): the web app first; the Linux desktop (`.deb` and AppImage) next; Windows
-  and macOS once their code signing and CI are ready. The browser extension is not in the
-  stores yet.
+- **Desktop order** (decisions 2026-12-14 and 2026-12-23; `TODO.md`, "Desktop release in the
+  owner's order"): the web app first; the Linux desktop (`.deb` and AppImage) and the Windows
+  installer, unsigned, as a test build next; macOS once its code signing and CI are ready. The
+  browser extension is not in the stores yet.
 - **After the push:** the first CI runs on GitHub (macOS and Windows included) and the
   other "after the first push" lines are in `TODO.md`.
 

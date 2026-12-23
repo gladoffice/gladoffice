@@ -15,9 +15,11 @@ macOS together with the web app, if code signing is available** (Windows: the Mi
 Store's MSIX and a signed installer; macOS: Developer ID and notarization; the owner
 provides the accounts). The releases come in this order: (1) the web app goes live first and
 waits for no desktop work; (2) the Linux desktop (`.deb` and AppImage) next, signed only
-with our own keys (the updater's minisign key and the apt key); (3) Windows and macOS when
-their signing and CI are ready. What each step still needs is in TODO.md (Alpha release
-checklist, "Desktop release in the owner's order").
+with our own keys (the updater's minisign key and the apt key), and with it, since the
+decision 2026-12-23, the Windows installer, unsigned, as a test build until its signing is set
+up ([desktop.md](desktop.md), Unsigned Windows installer); (3) macOS when its signing and CI
+are ready. What each step still needs is in TODO.md (Alpha release checklist, "Desktop release
+in the owner's order").
 
 This page is the design. It replaces the Tauri parts of [desktop.md](desktop.md),
 [native-compute.md](native-compute.md), [desktop-file-access.md](desktop-file-access.md),
@@ -760,8 +762,8 @@ domain" for this request, and AGENTS.md says so.
   package the app does not install itself, so electron-updater's own `autoDownload` stays
   off, as does `autoInstallOnAppQuit`: nothing installs without the check below.
 - **Which release.** A `v*` release may carry only the web app, and one system's packages
-  may come in a later release than another's (the owner's release order, 2026-12-14: web
-  first, then Linux, then Windows and macOS). So the app takes neither GitHub's newest
+  may come in a later release than another's (the release order: web
+  first, then Linux and Windows, then macOS). So the app takes neither GitHub's newest
   entry (electron-updater's GitHub provider takes the newest `alpha` entry for an Alpha
   app, whatever it holds) nor GitHub's "latest": it reads the releases feed
   (`https://github.com/gladoffice/gladoffice/releases.atom`, newest first, the last ten
@@ -915,11 +917,11 @@ Built with electron-builder, at build time only (owner decision, 2026-12-10). Th
 `fileAssociations` list and the descriptions move from `tauri.conf.json` to
 `apps/desktop/electron-builder.json` unchanged.
 
-| System  | Packages                                                   | Signing                                                                                                                                                 |
-| ------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Linux   | `.deb`, AppImage (x64; arm64 later); Beta: `.rpm`, Flatpak | update packages minisign-signed (`.minisig` assets); `.deb` through our signed apt repository, as today (debconf post-processing kept)                  |
-| Windows | NSIS per-user installer (x64); MSIX for the Store          | ships signed (2026-12-14): the installer through SignPath or the owner's certificate; MSIX signed by the Store; `msix.mjs` copies the Electron build    |
-| macOS   | `.dmg` (arm64; x64 Beta)                                   | ships signed (2026-12-14), once the Apple Developer account exists: Developer ID signing, hardened runtime with the JIT entitlement, notarization in CI |
+| System  | Packages                                                   | Signing                                                                                                                                                                     |
+| ------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Linux   | `.deb`, AppImage (x64; arm64 later); Beta: `.rpm`, Flatpak | update packages minisign-signed (`.minisig` assets); `.deb` through our signed apt repository, as today (debconf post-processing kept)                                      |
+| Windows | NSIS per-user installer (x64); MSIX for the Store          | the installer ships unsigned as a test build until SignPath or a certificate signs it (decision 2026-12-23); MSIX signed by the Store; `msix.mjs` copies the Electron build |
+| macOS   | `.dmg` (arm64; x64 Beta)                                   | ships signed (2026-12-14), once the Apple Developer account exists: Developer ID signing, hardened runtime with the JIT entitlement, notarization in CI                     |
 
 - File associations keep their two groups. On Windows the NSIS hook
   (`windows/file-associations.nsh`) is ported to electron-builder's `customInstall` /

@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -15,8 +25,7 @@ import {
 } from './msix.mjs'
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
-// a version the Store takes, not the checkout's: a tester tag (1.0.0-alpha.1.test.2) has none,
-// and only the Windows release that makes the package refuses it (release-check.mjs --store)
+// a version the Store takes, not the checkout's: a tester build (1.0.0-alpha.0.dev.4) has none
 const config = { ...appConfig(), version: '1.0.0-alpha.1' }
 const store = JSON.parse(read('../store.json'))
 const manifest = appxManifest(config, store)
@@ -169,6 +178,22 @@ test('a check build of a tester version gets a stand-in version and never the St
   assert.equal(storeIdentity(tester.store).check, true)
   // a version the Store takes is checked as the release packs it
   assert.deepEqual(checkPackage(config, filled), { config, store: filled })
+})
+
+test('a release whose version has no Store number goes on without the Store package', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-msix-none-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  // the script in an app folder of a tester version, run as desktop-release.yml runs it
+  mkdirSync(join(root, 'scripts'))
+  for (const file of ['scripts/msix.mjs', 'electron-builder.json', 'store.json'])
+    copyFileSync(new URL(`../${file}`, import.meta.url), join(root, file))
+  writeFileSync(join(root, 'package.json'), '{"version":"1.0.0-alpha.0.dev.4"}')
+  const args = ['scripts/msix.mjs', 'win-unpacked', 'layout', 'store-assets']
+  const run = spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8' })
+  assert.equal(run.status, 0, run.stderr)
+  assert.match(run.stdout, /^::warning::No Microsoft Store package: 1\.0\.0-alpha\.0\.dev\.4 /)
+  assert.equal(existsSync(join(root, 'layout')), false)
+  assert.equal(existsSync(join(root, 'store-assets')), false)
 })
 
 test('the Store layout holds the app, its logos and the manifest', (t) => {

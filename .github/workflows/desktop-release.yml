@@ -3,16 +3,17 @@
 # built with electron-builder: Linux .deb and AppImage, Windows NSIS installer, with the
 # office converter, attached to the tag's GitHub Release under the names in
 # apps/desktop/release-assets.json; the Microsoft Store's MSIX is kept as the workflow
-# artifact gladoffice-store-msix for Partner Center, which signs it. Windows and macOS are
-# released only once signed (owner decision, 2026-12-14); macOS, the .rpm and a Flatpak have
-# no job yet, and a tag refuses Windows until its installer is signed. The updater key
+# artifact gladoffice-store-msix for Partner Center, which signs it (none for a tester
+# version, which the Store has no number for). The Windows installer is not code-signed yet
+# and is released as a test build (decision 2026-12-23); macOS waits for Apple's signing, and
+# it, the .rpm and a Flatpak have no job yet. The updater key
 # (DESKTOP_UPDATE_KEY and DESKTOP_UPDATE_KEY_PASSWORD, a minisign key; a tag run fails
 # without it) signs each package electron-updater's feeds (latest*.yml) name, and the feeds
 # go up after the packages and their .minisig; with the apt key (APT_GPG_PRIVATE_KEY) the apt repository
 # for apt.gladoffice.com is built, signed and kept as a workflow artifact
 # (docs/spec/desktop.md, Apt repository). The keys are secrets of the Environment
 # desktop-release, which only the updates job enters, after the owner approves it.
-# The owner's release order (2026-12-14) is the web app first, then Linux, then Windows and
+# The release order (decision 2026-12-23) is the web app first, then Linux and Windows, then
 # macOS, so a v* tag never starts this workflow: the owner runs it by hand on a tag that
 # exists, naming the systems (gh workflow run desktop-release.yml --ref <tag> -f
 # systems=linux), and it publishes those systems alone. A tag is released only through the
@@ -26,7 +27,7 @@ on:
   workflow_dispatch:
     inputs:
       systems:
-        description: 'The systems to build and release on this tag (Windows and macOS only once signed)'
+        description: 'The systems to build and release on this tag (the Windows installer is not signed yet; no macOS before Apple signing)'
         type: choice
         options: [linux, windows, 'linux,windows']
         default: linux
@@ -52,21 +53,13 @@ jobs:
         shell: bash
         env:
           SYSTEMS: ${{ inputs.systems }}
-          REF: ${{ github.ref }}
         run: |
           set -euo pipefail
           include=()
           for system in ${SYSTEMS//,/ }; do
             case "$system" in
               linux) include+=('{"system":"linux","os":"ubuntu-22.04","package":"--linux deb,AppImage"}') ;;
-              windows)
-                # Windows is released only signed (owner decision, 2026-12-14) and the
-                # workflow has no Authenticode step yet: a branch run builds a check package
-                if [[ "$REF" == refs/tags/v* ]]; then
-                  echo "::error::Windows is not released before its installer is signed (TODO.md, Windows code signing)"
-                  exit 1
-                fi
-                include+=('{"system":"windows","os":"windows-latest","package":"--win"}') ;;
+              windows) include+=('{"system":"windows","os":"windows-latest","package":"--win"}') ;;
               *) echo "::error::Unknown system: $system"; exit 1 ;;
             esac
           done
@@ -95,8 +88,7 @@ jobs:
     permissions:
       contents: read
     env:
-      # no signing step yet: Windows is released only once it has one (TODO.md, Windows code
-      # signing)
+      # no signing step yet (TODO.md, Windows code signing)
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -113,14 +105,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          # the Store package is made on Windows only, and its version takes fewer forms
-          store=()
-          if [ "$RUNNER_OS" = "Windows" ]; then store=(--store); fi
           previous=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
           if [ -n "$previous" ] && [ "$previous" != "$GITHUB_REF_NAME" ]; then
-            node tools/ci/release-check.mjs "$GITHUB_REF_NAME" --previous "$previous" "${store[@]}"
+            node tools/ci/release-check.mjs "$GITHUB_REF_NAME" --previous "$previous"
           else
-            node tools/ci/release-check.mjs "$GITHUB_REF_NAME" "${store[@]}"
+            node tools/ci/release-check.mjs "$GITHUB_REF_NAME"
           fi
       # rav1e's x86-64 assembly (docs/spec/native-compute.md, Image encoding)
       - name: NASM
@@ -169,7 +158,7 @@ jobs:
       # The Microsoft Store's MSIX (docs/spec/desktop.md, Microsoft Store package): the
       # unpacked app in the Store layout, packed by the Windows SDK's makeappx. The Store
       # signs it; unsigned nobody can install it, so it is a workflow artifact for Partner
-      # Center and never a release asset.
+      # Center and never a release asset. A tester version (1.0.0-alpha.0.dev.N) has none.
       - name: Microsoft Store package
         if: runner.os == 'Windows'
         run: node apps/desktop/scripts/msix.mjs .cache/desktop-out/win-unpacked msix-layout store-assets
@@ -178,7 +167,7 @@ jobs:
         with:
           name: gladoffice-store-msix
           path: store-assets/*.msix
-          if-no-files-found: error
+          if-no-files-found: ignore
       # The release smoke (docs/testing/ci.md, Release gate), on the built output only.
       # The web build the packages carry opens Home and a file of each family in Chromium.
       - name: Smoke the web build in the packages

@@ -121,21 +121,10 @@ test('a release the updater would not see as newer than the published one is ref
   )
 })
 
-test('a version the Store package cannot carry is refused before anything is built', () => {
+test('a tester version is released on every system, though the Store has no number for it', () => {
   const at = (v) => (file) => read(file).replaceAll(version, v)
-  const store = (v) => versionProblems(`v${v}`, { readFile: at(v), store: true }).join()
-  assert.equal(store('1.0.0-rc.2'), '')
-  assert.match(store('1.0.0-preview.1'), /Store version/)
-  assert.match(store('0.9.0'), /Store version/)
-  // only a run that makes the Store package asks: the web release and a Linux package take a
-  // tester tag (docs/RELEASE.md, Tags)
-  assert.match(store('1.0.0-alpha.1.test.2'), /Store version/)
-  assert.match(store('1.0.0-alpha.0.dev.1'), /Store version/)
-  assert.match(store('1.0.0-alpha.0'), /Store version/)
-  assert.deepEqual(
-    versionProblems('v1.0.0-alpha.1.test.2', { readFile: at('1.0.0-alpha.1.test.2') }),
-    [],
-  )
+  for (const v of ['1.0.0-alpha.1.test.2', '1.0.0-alpha.0.dev.4'])
+    assert.deepEqual(versionProblems(`v${v}`, { readFile: at(v) }), [])
 })
 
 test('valid update feeds name the tag version and each signed asset of that release', () => {

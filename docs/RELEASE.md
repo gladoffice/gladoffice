@@ -33,8 +33,7 @@ so the release gate takes a full or lite record for them. The formal Alpha relea
 `1.0.0-alpha.0` < `1.0.0-alpha.0.dev.1` < `1.0.0-alpha.0.dev.2` < … < `1.0.0-alpha.1`.
 None of them can be a Microsoft Store package: the Store's four-part version
 (`apps/desktop/scripts/msix.mjs`) takes only `-alpha|beta|rc.N` with N from 1, so
-`release-check.mjs --store` refuses `alpha.0` and every `alpha.0.dev.N`; the web release and
-the Linux packages take them.
+a Windows release of `alpha.0` or an `alpha.0.dev.N` has the installer and no Store package.
 
 ## The runbook
 
@@ -73,8 +72,8 @@ the Linux packages take them.
    or sooner when the repository's caches pass 10 GB; `gh cache list --key styles-renders-`
    shows whether it is there.
 5. **Push the tag** that step 1 made (`git push origin v1.0.0-alpha.1`). The tag
-   starts `release-web.yml` only: the owner's order of 2026-12-14 is web first, then Linux,
-   then Windows and macOS once signed, so a desktop release is a separate run started by
+   starts `release-web.yml` only: the order (decision 2026-12-23) is web first, then Linux and
+   the unsigned Windows installer, then macOS once signed, so a desktop release is a separate run started by
    hand on a tag (step 7). Its first job is the release gate: it
    looks the record up and fails, saying what to trigger, when none covers the commit.
    Nothing reruns. Check it yourself first with the command
@@ -128,9 +127,8 @@ the Linux packages take them.
    gh workflow run desktop-release.yml -R gladoffice/gladoffice --ref v1.0.0-alpha.1 -f systems=linux
    ```
 
-   (`systems`: `linux`, the default; a tag refuses `windows` until the installer is signed,
-   and there is no macOS job before it is signed either; each system once per tag, a fix is
-   a new tag). The run passes the release gate (which here also needs a green Desktop suite
+   (`systems`: `linux`, the default; `windows`, the unsigned installer; `linux,windows` for
+   both; no macOS job before it is signed; each system once per tag, a fix is a new tag). The run passes the release gate (which here also needs a green Desktop suite
    run on the tag's commit that built those systems, step 3), builds the chosen systems'
    packages once and smoke-tests them; its `updates` job then waits for your approval (the
    Environment `desktop-release`, [spec/desktop.md](spec/desktop.md), Owner steps for
