@@ -20,7 +20,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 - [ ] Review the Word fidelity comparison page (2026-12-01) — detail: ../tmp/docs-fidelity/review; spec: docs/spec/docs-word-fidelity.md
 - [x] Listen to the audio review samples, real versus synth (2026-12-01) — done (owner, 2026-12-05: the sounds are OK for Alpha)
 - [ ] CI: prove the lite suite's new time on GitHub (estimated 105 minutes, was 148; merged 2026-12-23, alpha/ci-speed-1224), and that the uncompressed build artifact of about 9.8 GB uploads; then correct the Release suite times in docs/testing/ci.md
-- [ ] Style site pictures: raise `RENDER_VERSION` (`apps/styles-site/scripts/preview-jobs.mjs`) once, since the cached pictures are keyed by template and translation only and the artboard renderer has changed much since version 1 (review 2026-12-23); after the faster suite is proven on GitHub, as the first run renders everything again (about 100 minutes) — spec: docs/spec/styles-site.md
+- [x] Style site pictures: `RENDER_VERSION` stays 1. Of 150 pictures drawn with the current renderer on 2026-12-23, 149 equal the live ones byte for byte and one differs in a few pixels of one glyph — spec: docs/spec/styles-site.md
 - [ ] The owner writes README.md (2026-12-01) — detail: ../tmp/readme-outline/OUTLINE.md. Left: the owner reviews the English `README.md`; then only the approved English is translated (Sonnet), Vietnamese included (owner, 2026-11-15)
 - [ ] Decide: which AI settings improvements to make, after the owner reviews the AI panel (2026-12-01)
 
