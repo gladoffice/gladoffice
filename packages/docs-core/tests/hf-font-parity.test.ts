@@ -25,6 +25,12 @@ it('set_header_footer leaves a line whose text stays as it was', () => {
   expect(paras).toEqual([name, { runs: [{ text: 'Tel 2', italic: true }] }])
 })
 
+it('set_header_footer has a page number only where its text has one', () => {
+  const value = { text: '', pageNumber: true, paras: [{ runs: [{ text: `First ${PAGE_MARK}` }] }] }
+  expect(applyHfText(value, 'First page').pageNumber).toBe(false)
+  expect(applyHfText(value, 'Page {PAGE}').pageNumber).toBe(true)
+})
+
 it('set_header_footer keeps the text after a symbol and refuses a locked line', () => {
   const phone = { text: '\u260E', sym: { font: 'Wingdings', char: 'F028' } }
   const logo = { source: 1, locked: true as const, runs: [{ text: 'Logo' }] }

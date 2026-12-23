@@ -1183,6 +1183,20 @@ describe('gladoffice docs: comments, revisions, header/footer, images, charts', 
     })
   })
 
+  it('a page number taken out of the footer text is gone after the save', async () => {
+    const dir = tempDir()
+    const copy = join(dir, 'hf-page.docx')
+    writeFileSync(copy, readFileSync(DOCX))
+    const ops = join(dir, 'ops.json')
+    for (const text of ['First {PAGE}', 'First page']) {
+      writeFileSync(ops, JSON.stringify([{ op: 'set_header_footer', kind: 'footer', text }]))
+      const r = await run(['docs', 'apply', copy, '--ops', ops, '--json'])
+      expect(r.code, r.stdout).toBe(0)
+      const read = await run(['docs', 'read', copy, '--header-footer', '--json'])
+      expect(read.json().detail.headerFooter.footer).toBe(text)
+    }
+  })
+
   it('formats a footer with a date field and sets the Font dialog fields', async () => {
     const dir = tempDir()
     const copy = join(dir, 'hf-font.docx')

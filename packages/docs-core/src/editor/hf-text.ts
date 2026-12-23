@@ -190,5 +190,7 @@ export function applyHfText(
   }
   nextParas.push(...edited.slice(ei))
   const nextText = edited.map((p) => p.runs.map((r) => r.text).join('')).join('')
-  return { ...base, text: nextText, paras: nextParas }
+  // the save adds a page number line when the flag is set and no line has one
+  const pageNumber = nextParas.some((p) => p.runs.some((r) => r.text.includes(PAGE_MARK)))
+  return { ...base, text: nextText, paras: nextParas, pageNumber }
 }

@@ -669,7 +669,8 @@ the same code.
   the tokens `{DATE}` and `{TIME}` become Insert › Date & Time fields (the result is the
   date when the call runs; Word refreshes it). Reading shows a date or time field as its
   token again, so a header with a date field keeps it when its other text changes
-  (`hf-text.ts`).
+  (`hf-text.ts`). A text without `{PAGE}` leaves the header without a page number
+  (`a page number taken out of the footer text is gone after the save`, CLI).
 - **Sections** (2026-12-09, second step). `set_header_footer` takes `section` (0-based,
   as `set_page_setup`); without it a header goes to the first section and a footer to the
   last, as before. An edit on a linked section writes the part it shows, as Word does.
