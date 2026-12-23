@@ -6,7 +6,7 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 
 const f = vi.hoisted(() => ({
-  tab: undefined as undefined | { id: string; send: ReturnType<typeof vi.fn> },
+  tab: undefined as undefined | { id: string; mounted: boolean; send: ReturnType<typeof vi.fn> },
   platform: { app: undefined as string | undefined },
   ui: { paletteOpen: false },
 }))
@@ -30,7 +30,7 @@ const press = (key: string, init: KeyboardEventInit = {}) => {
 
 beforeEach(() => {
   vi.clearAllMocks()
-  f.tab = { id: 'report', send: vi.fn() }
+  f.tab = { id: 'report', mounted: true, send: vi.fn() }
   f.platform.app = undefined
   f.ui.paletteOpen = false
 })
@@ -52,6 +52,15 @@ it('Ctrl+S saves the active tab and Ctrl+Shift+S saves it as', () => {
   f.tab = undefined
   expect(press('s').defaultPrevented).toBe(false)
   expect(saveTab).toHaveBeenCalledTimes(2)
+})
+
+it('Ctrl+S on a tab still loading is kept for when its editor has mounted', () => {
+  const loading = (f.tab = { id: 'report', mounted: false, send: vi.fn() })
+  expect(press('s').defaultPrevented).toBe(true)
+  expect(loading).toMatchObject({ saveOnMount: false })
+  press('S', { shiftKey: true })
+  expect(loading).toMatchObject({ saveOnMount: true })
+  expect(saveTab).not.toHaveBeenCalled()
 })
 
 it('Ctrl+P asks the active editor to print', () => {

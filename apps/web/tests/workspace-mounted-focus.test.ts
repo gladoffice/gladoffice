@@ -73,6 +73,28 @@ it('a focus in an open shell dialog is not handed to the editor', async () => {
   expect(posted).toEqual([{ type: 'focus' }])
 })
 
+it('a save asked for while the editor loads runs once it has mounted, in the front tab only', async () => {
+  const { connect } = await import('../src/lib/workspace/editor')
+  const load = () => {
+    const tab = workspace.createTab('docs')
+    workspace.activate(tab.id)
+    tab.frame = document.body.appendChild(document.createElement('iframe'))
+    connect(tab)
+    const sent: { type: string }[] = []
+    tab.send = (message) => void sent.push(message)
+    tab.saveOnMount = false
+    const say = (data: EditorToShell) =>
+      tab.channel!.onmessage!(new MessageEvent('message', { data }))
+    return { sent, say }
+  }
+  const left = load()
+  const front = load()
+  left.say({ type: 'mounted' })
+  front.say({ type: 'mounted' })
+  await vi.waitFor(() => expect(front.sent.map((m) => m.type)).toContain('serialize'))
+  expect(left.sent.map((m) => m.type)).not.toContain('serialize')
+})
+
 it('a frame that says mounted without the focus is handed it', async () => {
   const sent = await mountedFrame(() => (document.activeElement as HTMLElement | null)?.blur())
   expect(sent).toContainEqual({ type: 'focus' })

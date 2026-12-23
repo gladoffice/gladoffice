@@ -450,8 +450,9 @@ test('settings stay local and AI settings require explicit intent', async ({ pag
 
 /** Save the active design by download and read its size. */
 async function savedDesignSize(page: Page, testInfo: TestInfo): Promise<[number, number]> {
-  // the shell ignores Ctrl+S on a tab whose editor has not mounted yet
-  await editor(page, 'design')
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
+    timeout: 60_000,
+  })
   await expect(page.locator('.tab.design[aria-selected="true"]')).toHaveCount(1)
   const next = page.waitForEvent('download')
   await page.keyboard.press('Control+s')

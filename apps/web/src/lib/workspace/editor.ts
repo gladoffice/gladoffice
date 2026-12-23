@@ -104,6 +104,9 @@ function receive(tab: Tab, data: EditorToShell): void {
     // a busy frame took it late from the tab's name field (ci.yml burn-ins, 2026-12-20)
     if (workspace.active === tab.id && !(tab.frame && document.activeElement === tab.frame))
       tab.send({ type: 'focus' })
+    if (workspace.active === tab.id && tab.saveOnMount !== undefined)
+      void saveTab(tab, tab.saveOnMount)
+    tab.saveOnMount = undefined
   } else if (data.type === 'capture-progress') {
     if (requests.get(data.requestId)?.tabId === tab.id) armCaptureTimeout(data.requestId)
   } else if (data.type === 'capture-deferred') {
@@ -183,6 +186,7 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.failureLimit = data.limit === true
       tab.newerFormat = data.newer
       tab.mounted = false
+      tab.saveOnMount = undefined
       clearTimeout(tab.autosaveTimer)
     }
   } else if (data.type === 'font-embedding') {
