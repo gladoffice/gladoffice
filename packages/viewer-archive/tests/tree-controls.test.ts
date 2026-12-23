@@ -163,7 +163,7 @@ describe('archive tree', () => {
     expect(selected()).toEqual(['readme.txt', 'b.txt'])
     // without a folder picker the chosen files come as one zip, x.txt and c.txt left out
     button('Extract').click()
-    await settle()
+    await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalledTimes(1))
     const saved = vi.mocked(ctx.exportFile).mock.calls[0]![0]
     expect(saved.name).toBe('pack.zip')
     expect(Object.keys(unzipSync(saved.bytes)).sort()).toEqual(['b.txt', 'docs/readme.txt'])
@@ -172,7 +172,7 @@ describe('archive tree', () => {
     await settle()
     expect(selected()).toEqual(['x.txt'])
     button('Extract').click()
-    await settle()
+    await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalledTimes(2))
     const one = vi.mocked(ctx.exportFile).mock.calls[1]![0]
     expect(one.name).toBe('x.txt')
     expect(new TextDecoder().decode(one.bytes)).toBe('X')
@@ -180,7 +180,7 @@ describe('archive tree', () => {
     row('docs').click()
     await settle()
     button('Extract').click()
-    await settle()
+    await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalledTimes(3))
     const folder = vi.mocked(ctx.exportFile).mock.calls[2]![0]
     expect(Object.keys(unzipSync(folder.bytes)).sort()).toEqual(['docs/readme.txt', 'docs/x.txt'])
   })

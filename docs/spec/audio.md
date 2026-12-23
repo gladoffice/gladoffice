@@ -630,7 +630,10 @@ and a beat every 20 seconds`. An MP3 too long for the encoder's 4 GiB WebAssembl
     is given without a second copy (`encode_owned`). Acceptance
     (`packages/audio-core/tests/mp3-native.test.ts`): `the WebAssembly encoder takes the
 samples over, and a sound past its memory says so`.
-  - **Opening** (`decoding`): a WAV our own reader takes opens at once. A file the browser
+  - **Opening** (`decoding`): a WAV our own reader takes opens at once, read in slices
+    (quality.md, Long tasks yield; `a long WAV is read a step at a time`, `a long WAV opens a
+step at a time: other tasks run meanwhile`, `a cancelled WAV stops, and is not given to the
+browser's decoder`). A file the browser
     decodes (MP3, FLAC, M4A, Ogg, a WAV in another encoding) shows "Decoding…" with Cancel
     in the tab while it decodes, in front of the shell's loading screen
     (`EditorContext.onOpeningProgress`). Cancel drops the decoded sound when it arrives and

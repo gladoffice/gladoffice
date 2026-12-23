@@ -10,6 +10,7 @@ import { hmac } from '@noble/hashes/hmac.js'
 import { sha1 } from '@noble/hashes/legacy.js'
 import { sha256, sha384, sha512 } from '@noble/hashes/sha2.js'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
+import { inSlices } from '@gladoffice/platform/slices'
 
 type DocxCryptoFailure = 'wrong-password' | 'unsupported' | 'damaged'
 export class DocxCryptoError extends Error {
@@ -113,12 +114,13 @@ function hashOf(name: string | null): (data: Uint8Array) => Uint8Array {
   throw new DocxCryptoError('unsupported', `Unsupported hash ${name}.`)
 }
 /** H0 = H(salt + password), Hn = H(LE32(n - 1) + Hn-1) (MS-OFFCRYPTO 2.3.4.11). */
-function iterate(
+const iterate = (...from: Parameters<typeof rounds>) => inSlices(rounds(...from))
+function* rounds(
   hash: (data: Uint8Array) => Uint8Array,
   salt: Uint8Array,
   password: string,
   spin: number,
-) {
+): Generator<void, Uint8Array> {
   let h = hash(concat(salt, utf16(password)))
   const input = new Uint8Array(4 + h.length)
   const view = new DataView(input.buffer)
@@ -126,6 +128,7 @@ function iterate(
     view.setUint32(0, i, true)
     input.set(h, 4)
     h = hash(input)
+    if (i % 100 === 99) yield
   }
   return h
 }
@@ -211,7 +214,7 @@ async function decryptAgile(streams: Streams, password: string) {
   const hash = hashOf(pw.hashAlgorithm)
   const salt = fromBase64(attr(passwordNode, 'saltValue') ?? '')
   const iv = resize(salt, pw.blockSize)
-  const h = iterate(hash, salt, password, num(passwordNode, 'spinCount'))
+  const h = await iterate(hash, salt, password, num(passwordNode, 'spinCount'))
   const input = await cbcDecrypt(
     await passwordKey(pw, h, BLOCK.verifierInput),
     iv,
@@ -293,7 +296,7 @@ async function decryptStandard(streams: Streams, password: string) {
   const salt = info.slice(verifier + 4, verifier + 4 + saltSize)
   const encryptedVerifier = info.slice(verifier + 4 + saltSize, verifier + 20 + saltSize)
   const encryptedHash = info.slice(verifier + 24 + saltSize, verifier + 56 + saltSize)
-  const h = sha1(concat(iterate(sha1, salt, password, 50000), le32(0)))
+  const h = sha1(concat(await iterate(sha1, salt, password, 50000), le32(0)))
   const derive = (fill: number) =>
     sha1(
       concat(
@@ -326,7 +329,7 @@ async function newProfile(password: string): Promise<AgileProfile> {
   }
   const salt = random(16)
   const spinCount = 100000
-  const h = iterate(sha512, salt, password, spinCount)
+  const h = await iterate(sha512, salt, password, spinCount)
   const verifier = random(16)
   const secretKey = random(32)
   const field = async (block: number[], data: Uint8Array) =>

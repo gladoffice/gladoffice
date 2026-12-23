@@ -4,6 +4,7 @@
  * IEEE float (32 and 64-bit) and WAVE_FORMAT_EXTENSIBLE, in RIFF or in RF64/BW64 (the >4 GB
  * form: its 0xFFFFFFFF data size reads as the bytes there are); writes 16 or 24-bit PCM.
  */
+import { atOnce } from '@gladoffice/platform/slices'
 import type { Channels } from './model'
 
 export interface WavAudio {
@@ -33,6 +34,14 @@ export interface WavHeader {
 
 /** `check` hears the header before the samples are held, and may throw to refuse them. */
 export function readWav(bytes: Uint8Array, check?: (header: WavHeader) => void): WavAudio {
+  return atOnce(readWavSteps(bytes, check))
+}
+
+/** `readWav`, a step at a time: an hour of sound is seconds of work on a page */
+export function* readWavSteps(
+  bytes: Uint8Array,
+  check?: (header: WavHeader) => void,
+): Generator<void, WavAudio> {
   if (!isWav(bytes)) throw new Error('Not a WAV file.')
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   let format = 0,
@@ -63,7 +72,8 @@ export function readWav(bytes: Uint8Array, check?: (header: WavHeader) => void):
       const frames = Math.floor(Math.min(size, bytes.length - body) / align)
       check?.({ sampleRate, count, frames })
       const channels = Array.from({ length: count }, () => new Float32Array(frames))
-      for (let i = 0; i < frames; i++)
+      for (let i = 0; i < frames; i++) {
+        if (i % 0x4000 === 0x3fff) yield
         for (let c = 0; c < count; c++) {
           const p = body + i * align + c * width
           channels[c]![i] = float
@@ -79,6 +89,7 @@ export function readWav(bytes: Uint8Array, check?: (header: WavHeader) => void):
                     8388608
                   : view.getInt32(p, true) / 2147483648
         }
+      }
       return { sampleRate, channels, bits: float ? 32 : Math.max(16, bits) }
     }
     at = body + size + (size % 2)

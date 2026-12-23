@@ -2,6 +2,7 @@
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
 import MiniSearch from 'minisearch'
+import { atOnce, inSlices } from '@gladoffice/platform/slices'
 import type { TemplateMeta } from '../types'
 import { CJK_RE, foldDiacritics } from './lexicon-shards.mjs'
 import { QUERY_STOPWORDS, queryExpansion, type Lexicon, type Slot } from './expand'
@@ -456,43 +457,6 @@ export function buildTemplateSearch(
     async () => {},
     styleWords(metas, resources),
   )
-}
-
-/** milliseconds of indexing between two yields to the event loop: below a frame */
-const SLICE_MS = 12
-
-/**
- * Resolves in a new task. A timer would do, but browsers hold nested timers back 4 ms
- * each, and a first search's index yields about a hundred times.
- */
-const nextTask = () =>
-  new Promise<void>((resolve) => {
-    const { port1, port2 } = new MessageChannel()
-    port1.onmessage = () => {
-      port1.close()
-      resolve()
-    }
-    port2.postMessage(null)
-  })
-
-/** runs `steps` to the end in slices of `SLICE_MS`, each in a new task */
-async function inSlices<T>(steps: Generator<void, T>): Promise<T> {
-  for (;;) {
-    await nextTask()
-    const end = performance.now() + SLICE_MS
-    for (let step = steps.next(); ; step = steps.next()) {
-      if (step.done) return step.value
-      if (performance.now() >= end) break
-    }
-  }
-}
-
-/** runs `steps` to the end at once */
-function atOnce<T>(steps: Generator<void, T>): T {
-  for (;;) {
-    const step = steps.next()
-    if (step.done) return step.value
-  }
 }
 
 /** A category's data, with its text available on demand if a prebuilt file fails. */

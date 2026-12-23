@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { OfficeFile } from '@gladoffice/platform'
+import { sameBytes } from '@gladoffice/platform/same-bytes'
 
 /** Coalesces snapshots and orders saves/discards after in-flight local writes. */
 export class RecoveryQueue {
@@ -72,8 +73,7 @@ function sameContent(first: OfficeFile, second: OfficeFile): boolean {
   return (
     first.name === second.name &&
     first.mimeType === second.mimeType &&
-    first.bytes.byteLength === second.bytes.byteLength &&
-    first.bytes.every((byte, index) => byte === second.bytes[index])
+    sameBytes(first.bytes, second.bytes)
   )
 }
 

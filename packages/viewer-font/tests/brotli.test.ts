@@ -2,11 +2,12 @@
 // Our Brotli compressor (Save As WOFF2) against Node's own Brotli decoder.
 import { randomBytes } from 'node:crypto'
 import { brotliDecompressSync } from 'node:zlib'
+import { atOnce } from '@gladoffice/platform/slices'
 import { expect, test } from 'vitest'
 import { brotliCompress, huffmanLengths } from '../src/brotli'
 
 const roundTrip = (input: Uint8Array) => {
-  const packed = brotliCompress(input)
+  const packed = atOnce(brotliCompress(input))
   expect(Buffer.compare(brotliDecompressSync(packed), Buffer.from(input))).toBe(0)
   return packed
 }
@@ -26,6 +27,14 @@ test('Brotli streams decode back to their input', () => {
   const big = new Uint8Array(5_000_000)
   for (let i = 0; i < big.length; i++) big[i] = (i * 7 + (i >> 10)) & 0xff
   roundTrip(big)
+})
+
+test('the compressor pauses often, with progress on the way', () => {
+  const done: number[] = []
+  const steps = [...brotliCompress(new Uint8Array(randomBytes(1_000_000)), (at) => done.push(at))]
+  expect(steps.length).toBeGreaterThan(500)
+  expect(done.length).toBeGreaterThan(3)
+  expect(done.at(-1)).toBe(1_000_000)
 })
 
 test('Huffman code lengths respect the limit', () => {

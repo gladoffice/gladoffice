@@ -42,7 +42,9 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
   async function open(entry: Entry) {
     try {
       const name = safePath(entry.path).pop() ?? entry.path
-      context.openNew?.(officeFile(name, await entry.read(), entry.modified?.getTime()))
+      const bytes = await entry.read()
+      // the archive can be closed while a large entry unpacks
+      if (host) context.openNew?.(officeFile(name, bytes, entry.modified?.getTime()))
     } catch (error) {
       props.status = say(error)
     }
@@ -110,7 +112,10 @@ export async function openArchive(file: OfficeFile, context: EditorContext): Pro
     mount(target) {
       host = target
       const view = mount(ArchiveView, { target, props })
-      return () => void unmount(view)
+      return () => {
+        host = undefined
+        void unmount(view)
+      }
     },
     converters: [
       {

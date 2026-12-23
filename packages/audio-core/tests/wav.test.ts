@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { isWav, readWav, writeWav } from '../src/wav'
+import { isWav, readWav, readWavSteps, writeWav } from '../src/wav'
+
+it('a long WAV is read a step at a time', () => {
+  const wav = writeWav([new Float32Array(48000 * 60).fill(0.5)], 48000)
+  expect([...readWavSteps(wav)].length).toBeGreaterThan(100)
+  expect(readWav(wav).channels[0]!.every((sample) => sample === 0.5)).toBe(true)
+})
 
 function header(
   format: number,
