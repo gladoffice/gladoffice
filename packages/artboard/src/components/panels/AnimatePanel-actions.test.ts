@@ -133,6 +133,49 @@ it('Starts sets the trigger of the edited effect', async () => {
   pane.unmount()
 })
 
+it('a trigger being browsed survives an edit, and another effect or an undone trigger shows its own', async () => {
+  shapeWith(anim('fade'), anim('zoom'))
+  const pane = render(AnimatePanel)
+  await ready()
+  const shown = () =>
+    document
+      .querySelector('[data-trigger] [aria-pressed="true"], [data-trigger] [aria-checked="true"]')
+      ?.textContent?.trim()
+  const editDuration = async (value: string) => {
+    await fireEvent.input(field('Duration'), { target: { value } })
+    await fireEvent.blur(field('Duration'))
+    flushSync()
+  }
+  expect(shown()).toBe('On click')
+  // Fade does not loop: only the list follows
+  await fireEvent.click(pane.getByRole('button', { name: 'Loop' }))
+  await editDuration('1500')
+  expect(effects()[0]).toMatchObject({ duration: 1500, trigger: 'click' })
+  expect(shown()).toBe('Loop')
+  await fireEvent.click(document.querySelectorAll('[data-effect]')[1]!)
+  expect(shown()).toBe('On click')
+  await fireEvent.click(pane.getByRole('button', { name: 'With the page' }))
+  editor.undo()
+  flushSync()
+  expect(shown()).toBe('On click')
+  pane.unmount()
+})
+
+it('removing one of two equal effects ends the browsing of a trigger', async () => {
+  shapeWith(anim('fade'), anim('fade'))
+  const pane = render(AnimatePanel)
+  await ready()
+  const pressed = (name: string) =>
+    pane.getByRole('button', { name }).getAttribute('aria-pressed') === 'true'
+  await fireEvent.click(pane.getByRole('button', { name: 'Loop' }))
+  expect(pressed('Loop')).toBe(true)
+  await fireEvent.click(pane.getAllByRole('button', { name: 'Remove animation' })[0]!)
+  flushSync()
+  expect(effects()).toHaveLength(1)
+  expect(pressed('On click')).toBe(true)
+  pane.unmount()
+})
+
 it("Preview plays the edited effect on the element's node with its duration", async () => {
   shapeWith(anim('fade', { duration: 700 }))
   const nodes = canvas(['s'])

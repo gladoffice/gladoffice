@@ -8,7 +8,7 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { pageActions } from '@/app/document/pageActions';
-  import { documentStore } from '@/app/stores/documentStore';
+  import { documentAllows, documentStore } from '@/app/stores/documentStore';
   let {
     onClose,
     payload,
@@ -45,7 +45,12 @@
       {t('dialogs.extract.separate')}
     </label>
     <label class="option">
-      <input type="checkbox" bind:checked={remove} class="checkbox" />
+      <input
+        type="checkbox"
+        bind:checked={remove}
+        disabled={!documentAllows('modify')}
+        class="checkbox"
+      />
       {t('dialogs.extract.remove')}
     </label>
   </div>

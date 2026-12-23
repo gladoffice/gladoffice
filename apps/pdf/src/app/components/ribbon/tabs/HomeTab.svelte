@@ -23,13 +23,12 @@
   import RibbonButton from '../RibbonButton.svelte';
   import RibbonMenuButton from '../RibbonMenuButton.svelte';
   import { viewStore, ZOOM_STEPS, type Tool } from '@/app/stores/viewStore';
-  import { documentStore } from '@/app/stores/documentStore';
+  import { documentAllows, documentStore } from '@/app/stores/documentStore';
   import { annotationStore } from '@/app/stores/annotationStore';
   import { uiStore } from '@/app/stores/uiStore';
   import { convertActions } from '@/app/convert/convertActions';
   import { formActions } from '@/app/forms/formActions';
   import { rotateEntries } from '@/app/document/pageActions';
-  import { canModifyDocument } from '@/engine/pdfium/security';
   import { openEditTab } from '@/app/editor/editorSession';
 
   const view = viewStore;
@@ -42,10 +41,7 @@
   const hasDoc = $derived(document.current.doc !== null);
   const pageCount = $derived(document.current.pages.length);
   const d = $derived(!hasDoc);
-  const canModify = $derived.by(() => {
-    const { doc } = document.current;
-    return !!doc && !doc.isDisposed && canModifyDocument(doc);
-  });
+  const canModify = $derived(documentAllows('modify'));
   const setFindOpen = annotationStore.getState().setFindOpen;
   const findOpen = $derived(annotation.current.findOpen);
   const openDialog = uiStore.getState().openDialog;
@@ -125,7 +121,7 @@
     label={t('ribbon.layout.insert')}
     command="ribbon.layout.insert"
     hint={t('ribbon.hints.insert')}
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('addFiles', { mode: 'insert' })}
     testId="home-insert"
   />
@@ -134,7 +130,7 @@
     label={t('ribbon.layout.rotate')}
     command="ribbon.layout.rotate"
     hint={t('ribbon.hints.rotate')}
-    disabled={d}
+    disabled={!canModify}
     testId="home-rotate"
     entries={rotateEntries()}
   />

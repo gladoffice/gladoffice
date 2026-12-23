@@ -11,19 +11,30 @@ import { setPlatform, type Platform } from '@/platform';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';
-import { protectActions } from '@/app/protect/protectActions';
+import { ALL_PERMISSIONS, PERMISSION } from '@/engine/pdfium/security';
+import { protectActions, signStore } from '@/app/protect/protectActions';
+import { createSelfSignedId } from '@/engine/sign';
+import AddFilesDialog from '@/app/add-files/AddFilesDialog.svelte';
 import ApplyRedactionsDialog from '@/app/components/dialogs/ApplyRedactionsDialog.svelte';
 import BackgroundDialog from '@/app/components/dialogs/BackgroundDialog.svelte';
+import BatesDialog from '@/app/components/dialogs/BatesDialog.svelte';
 import CompressDialog from '@/app/components/dialogs/CompressDialog.svelte';
+import CreateIdDialog from '@/app/components/dialogs/CreateIdDialog.svelte';
 import CropDialog from '@/app/components/dialogs/CropDialog.svelte';
 import DeletePagesDialog from '@/app/components/dialogs/DeletePagesDialog.svelte';
 import ExtractPagesDialog from '@/app/components/dialogs/ExtractPagesDialog.svelte';
+import HeaderFooterDialog from '@/app/components/dialogs/HeaderFooterDialog.svelte';
 import LinkDialog from '@/app/components/dialogs/LinkDialog.svelte';
+import MeasureDialog from '@/app/components/dialogs/MeasureDialog.svelte';
+import PageNumbersDialog from '@/app/components/dialogs/PageNumbersDialog.svelte';
 import PropertiesDialog from '@/app/components/dialogs/PropertiesDialog.svelte';
 import ProtectDialog from '@/app/components/dialogs/ProtectDialog.svelte';
 import RemoveMetadataDialog from '@/app/components/dialogs/RemoveMetadataDialog.svelte';
 import RemoveSecurityDialog from '@/app/components/dialogs/RemoveSecurityDialog.svelte';
 import ReplacePagesDialog from '@/app/components/dialogs/ReplacePagesDialog.svelte';
+import SignDialog from '@/app/components/dialogs/SignDialog.svelte';
+import SplitDialog from '@/app/components/dialogs/SplitDialog.svelte';
+import WatermarkDialog from '@/app/components/dialogs/WatermarkDialog.svelte';
 
 type Dialog = Component<{ onClose: () => void; payload?: Record<string, unknown> }>;
 
@@ -37,7 +48,7 @@ beforeEach(async () => {
   saveAs.mockReset().mockResolvedValue({ ok: true });
   openFiles.mockReset().mockResolvedValue([{ name: 'text.pdf', bytes: await makeFixture('text') }]);
   setPlatform({ saveAs, openFiles, openExternal: vi.fn() });
-  uiStore.setState({ errorDialog: null, busy: null });
+  uiStore.setState({ errorDialog: null, busy: null, dialog: null });
   await documentStore
     .getState()
     .openBytes({ name: 'source.pdf', bytes: await makeFixture('two-pages') });
@@ -103,6 +114,52 @@ const cases: [string, Dialog, (() => void | Promise<void>)?, Record<string, unkn
     // the dialog counts the marked areas as it opens
     { marked: true },
   ],
+  [
+    'Measure',
+    MeasureDialog,
+    async () => {
+      const canvas = await screen.findByTestId('measure-canvas');
+      const box = { left: 0, top: 0, width: 595, height: 842 } as DOMRect;
+      vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue(box);
+      for (const clientX of [100, 200]) fireEvent.pointerDown(canvas, { clientX, clientY: 100 });
+      flushSync();
+    },
+  ],
+  ['Bates', BatesDialog],
+  ['Split', SplitDialog],
+  [
+    'Sign',
+    SignDialog,
+    async () => {
+      const { id } = await createSelfSignedId({ name: 'Signer', password: 'secret' });
+      signStore.getState().setId(id, id.subject);
+      flushSync();
+    },
+  ],
+  ['Add files', AddFilesDialog, () => click(screen.getByTestId('add-files-blank'))],
+  ['Watermark', WatermarkDialog],
+  [
+    'Header & footer',
+    HeaderFooterDialog,
+    () => {
+      fireEvent.input(document.querySelector('.gladoffice-dialog input')!, {
+        target: { value: 'Header' },
+      });
+      flushSync();
+    },
+  ],
+  ['Page numbers', PageNumbersDialog],
+];
+// it changes no document, so no other operation refuses it; from Sign, its end opens Sign again
+const createId: (typeof cases)[number] = [
+  'Create ID',
+  CreateIdDialog,
+  () => {
+    input('create-id-name', 'Signer');
+    input('create-id-password', 'secret');
+    input('create-id-confirm', 'secret');
+  },
+  { then: 'sign' },
 ];
 it.each(cases)(
   'PDF %s dialog stays open when its work is refused and closes once it is done',
@@ -121,7 +178,7 @@ it.each(cases)(
   },
 );
 
-it.each(cases)(
+it.each([...cases, createId])(
   'PDF %s dialog closed while its work runs leaves the dialog opened since',
   async (_name, dialog, fill, payload) => {
     if (payload?.marked) await protectActions.markArea(0, rect);
@@ -132,9 +189,11 @@ it.each(cases)(
     // Escape: `close` would now act on whichever dialog is open
     await unmount(mounted!);
     mounted = undefined;
-    await waitFor(() => expect(uiStore.getState().busy).toBeNull());
+    // making a digital ID's key takes seconds on a loaded machine
+    await waitFor(() => expect(uiStore.getState().busy).toBeNull(), { timeout: 15_000 });
     await settled();
     expect(close).not.toHaveBeenCalled();
+    expect(uiStore.getState().dialog).toBeNull();
   },
 );
 
@@ -147,6 +206,20 @@ it('PDF Extract pages dialog stays open when the save is cancelled, and its page
   await settled();
   expect(close).not.toHaveBeenCalled();
   expect(documentStore.getState().pages).toHaveLength(2);
+});
+
+it('PDF Extract pages dialog offers no removal in a document that forbids changes', async () => {
+  const removal = () =>
+    screen.getByRole<HTMLInputElement>('checkbox', { name: /Delete the pages/ });
+  setup(ExtractPagesDialog);
+  expect(removal().disabled).toBe(false);
+  await unmount(mounted!);
+  const permissions = ALL_PERMISSIONS & ~PERMISSION.MODIFY;
+  await protectActions.protect({ userPassword: '', ownerPassword: 'owner', permissions });
+  const { bytes } = documentStore.getState().file!;
+  await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
+  setup(ExtractPagesDialog);
+  expect(removal().disabled).toBe(true);
 });
 
 it('PDF Remove security dialog stays open for another try after a wrong owner password', async () => {

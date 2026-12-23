@@ -14,6 +14,8 @@ import { historyStore } from '@/app/stores/historyStore';
 import { pageActions, rotateEntries } from '@/app/document/pageActions';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { ALL_PERMISSIONS, PERMISSION } from '@/engine/pdfium/security';
+import { protectActions } from '@/app/protect/protectActions';
 import { extractPageText } from '@/engine/pdfium/text';
 import { numberedPages } from '../engine/helpers/page-tools';
 import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
@@ -199,6 +201,45 @@ it('PDF Pages panel menu on empty space inserts relative to the current page', a
   expect(await undoDocumentOp()).toBe(true);
   expect(await savedLabels()).toEqual(['P01', 'P02', 'P03', 'P04']);
   await waitFor(() => expect(ui.getAllByTestId(/^thumb-\d+$/)).toHaveLength(4));
+});
+
+it('PDF Pages panel menu rows are off only where the document forbids their work', async () => {
+  let gapOff: boolean | undefined;
+  let pagesRefused: boolean | undefined;
+  let filesRefused: boolean | undefined;
+  const off = () => {
+    const ui = setup();
+    const thumb = ui.getByTestId('thumb-1');
+    gapOff = ui.getByTestId<HTMLButtonElement>('insert-gap-1').disabled;
+    // an accepted drag is a cancelled dragover
+    [pagesRefused, filesRefused] = ['application/x-gladoffice-pdf-pages', 'Files'].map((type) =>
+      fireEvent.dragOver(thumb, { dataTransfer: { types: [type] } }),
+    );
+    fireEvent.contextMenu(thumb, { clientX: 50, clientY: 50 });
+    flushSync();
+    return [...document.querySelectorAll<HTMLButtonElement>('[data-command^="pages-menu."]')]
+      .filter((row) => row.disabled)
+      .map((row) => row.dataset.command!.slice('pages-menu.'.length));
+  };
+  const turns = ['rotateRight', 'rotateLeft', 'rotate180'];
+  const inserts = ['insertBefore', 'insertAfter', 'insertFile'];
+  const source = documentStore.getState().file!;
+  for (const [denied, rows] of [
+    [PERMISSION.ASSEMBLE, []],
+    [PERMISSION.MODIFY, [...turns, ...inserts, 'duplicate', 'delete']],
+    [PERMISSION.COPY, ['extract']],
+  ] as const) {
+    await documentStore.getState().openBytes(source);
+    const permissions = ALL_PERMISSIONS & ~denied;
+    await protectActions.protect({ userPassword: '', ownerPassword: 'owner', permissions });
+    const { bytes } = documentStore.getState().file!;
+    await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
+    expect(off()).toEqual(rows);
+    const locked = denied === PERMISSION.MODIFY;
+    // files dropped there are refused with a message (add-files-build.test.ts)
+    expect([gapOff, pagesRefused, filesRefused]).toEqual([locked, locked, false]);
+    for (const item of mounted.splice(0)) await unmount(item);
+  }
 });
 
 it('PDF page duplicate with no pages leaves the document and history unchanged', async () => {
