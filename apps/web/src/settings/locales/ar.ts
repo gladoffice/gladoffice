@@ -22,6 +22,8 @@ export default {
   settingsExport: 'تصدير الإعدادات',
   settingsExportDocuments: 'نسخ المستندات المحفوظة في هذا المتصفح احتياطيا أيضا',
   settingsExportSize: 'نحو {size}',
+  settingsExportLeftOut:
+    'المستندات غير المضمَّنة في النسخة الاحتياطية: {n}. لا يُسمح للمتصفح بقراءتها من القرص دون طلب الإذن. افتحها من «الملفات الأخيرة»، ثم صدِّر مرة أخرى.',
   settingsExportKeys: 'لا تُصدَّر مفاتيح مزودي الذكاء الاصطناعي أبدا.',
   settingsImport: 'استيراد الإعدادات…',
   settingsImportInvalid: 'هذا ليس ملف إعدادات GladOffice.',

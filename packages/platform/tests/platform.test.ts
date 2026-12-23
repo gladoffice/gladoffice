@@ -493,6 +493,46 @@ describe('browser platform', () => {
     },
   )
 
+  it('a name refused for its extension leaves no empty file behind', async () => {
+    const { storage } = fixture()
+    /** what the picker gave: `data` is what the file holds, none in what Chromium made */
+    const picked = (data: number[]) => {
+      const { handle } = mockHandle('report.txt')
+      const remove = vi.fn(async () => {})
+      handle.getFile = async () => browserFile('report.txt', data)
+      return { handle: Object.assign(handle, { remove }), remove }
+    }
+    const refused = { code: 'wrong-extension' }
+    const made = picked([])
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => made.handle }),
+    })
+    await expect(platform.files.export(file())).rejects.toMatchObject(refused)
+    expect(made.remove).toHaveBeenCalledTimes(1)
+    await expect(platform.files.save(file(), { saveAs: true })).rejects.toMatchObject(refused)
+    expect(made.remove).toHaveBeenCalledTimes(2)
+    // the reason still shows when the file cannot be removed
+    made.remove.mockRejectedValueOnce(new DOMException('no', 'NotAllowedError'))
+    await expect(platform.files.export(file())).rejects.toMatchObject(refused)
+
+    // a file with content stays, and so does an empty one the tab itself was opened from
+    const full = picked([1])
+    const own = picked([])
+    const other = createPlatform({
+      storage,
+      pickers: () => ({
+        showSaveFilePicker: async () => full.handle,
+        showOpenFilePicker: async () => [own.handle],
+      }),
+    })
+    await expect(other.files.export(file())).rejects.toMatchObject(refused)
+    expect(full.remove).not.toHaveBeenCalled()
+    const [opened] = await other.files.open()
+    await expect(other.files.save({ ...file(), id: opened!.id })).rejects.toMatchObject(refused)
+    expect(own.remove).not.toHaveBeenCalled()
+  })
+
   it('exports under the format’s own extension in any case, and either spelling of JPEG', async () => {
     const { storage } = fixture()
     for (const [from, to] of [
@@ -1124,30 +1164,21 @@ it('ABC is a music text format that cannot be renamed as text', async () => {
 
 // docs/spec/shell.md, Header › Tabs › Names
 describe('renaming a file', () => {
-  it('a file with a handle is moved where the browser can and otherwise saved anew', async () => {
+  it('a file with a handle is saved anew, never moved over a file that has the name', async () => {
     const { storage } = fixture()
-    const moved = mockHandle('original.docx')
-    const move = vi.fn(async (name: string) => {
-      ;(moved.handle as { name: string }).name = name
-    })
-    Object.assign(moved.handle, { move })
+    const { handle } = mockHandle('original.docx')
+    const move = vi.fn(async () => {})
+    Object.assign(handle, { move })
     const platform = createPlatform({
       storage,
-      pickers: () => ({ showOpenFilePicker: async () => [moved.handle] }),
+      pickers: () => ({ showOpenFilePicker: async () => [handle] }),
       createId: () => 'disk-1',
     })
     const [opened] = await platform.files.open()
-    expect(await platform.files.rename!(opened!.id, 'renamed.docx')).toBe('moved')
-    expect(move).toHaveBeenCalledWith('renamed.docx')
+    expect(await platform.files.rename!(opened!.id, 'renamed.docx')).toBe('save-as')
+    expect(move).not.toHaveBeenCalled()
     expect((await platform.files.recent()).map((entry) => entry.name)).toEqual(['renamed.docx'])
-
-    // a move that fails: the handle is forgotten and the next save asks where
-    move.mockRejectedValueOnce(new DOMException('no', 'NotAllowedError'))
-    expect(await platform.files.rename!(opened!.id, 'again.docx')).toBe('save-as')
-    expect(moved.handle.name).toBe('renamed.docx')
-    expect((await platform.files.recent()).map((entry) => entry.name)).toEqual(['again.docx'])
     expect(await platform.files.rename!(opened!.id, 'third.docx')).toBe('none')
-    expect(move).toHaveBeenCalledTimes(2)
   })
 
   it('a file renamed without a move is never saved over its old name, also after a reload', async () => {

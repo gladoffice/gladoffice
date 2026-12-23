@@ -3,7 +3,7 @@
 // chosen order; stars of files no longer in the list are dropped.
 import { expect, it } from 'vitest'
 import type { OfficeFile } from '@gladoffice/platform'
-import { orderRecent, keptStars } from '../src/recent-order'
+import { keepPlaces, keptStars, orderRecent } from '../src/recent-order'
 
 const file = (id: string, name: string): OfficeFile => ({
   id,
@@ -47,6 +47,11 @@ it('sorting by name follows the interface language', () => {
     'b',
     'c',
   ])
+})
+
+it('files that join keep the rows in place: new ones go to the end, in their order', () => {
+  expect(ids(keepPlaces(files, ['c', 'gone']))).toEqual(['c', 'a', 'b'])
+  expect(ids(keepPlaces(files, []))).toEqual(['a', 'b', 'c'])
 })
 
 it('stars of forgotten files are dropped', () => {

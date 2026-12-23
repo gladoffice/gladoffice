@@ -477,7 +477,6 @@ export default {
   closeTabsRight: 'إغلاق علامات التبويب على اليسار',
   closeAllTabs: 'إغلاق جميع علامات التبويب',
   copyName: '{name} (نسخة)',
-  renamedOnDisk: 'تمت إعادة تسمية الملف على القرص إلى {name}.',
   renameSavesAnew:
     'تمت إعادة التسمية إلى {name}. لا يمكن لهذا المتصفح إعادة تسمية الملف على القرص: سيؤدي الحفظ التالي إلى كتابة ملف جديد بهذا الاسم مع ترك الملف القديم كما هو.',
   renameSavesAnewDesktop:

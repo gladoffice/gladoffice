@@ -483,7 +483,6 @@ export default {
   closeTabsRight: 'दाईं ओर के टैब बंद करें',
   closeAllTabs: 'सभी टैब बंद करें',
   copyName: '{name} (प्रतिलिपि)',
-  renamedOnDisk: 'डिस्क पर फ़ाइल का नाम बदलकर {name} कर दिया गया।',
   renameSavesAnew:
     'नाम बदलकर {name} कर दिया गया। यह ब्राउज़र डिस्क पर फ़ाइल का नाम नहीं बदल सकता: अगली बार सहेजने पर इस नाम की नई फ़ाइल लिखी जाएगी और पुरानी फ़ाइल जैसी है वैसी ही रहेगी।',
   renameSavesAnewDesktop:

@@ -463,7 +463,6 @@ export default {
   closeTabsRight: '关闭右侧标签页',
   closeAllTabs: '关闭所有标签页',
   copyName: '{name}（副本）',
-  renamedOnDisk: '已将磁盘上的文件重命名为{name}。',
   renameSavesAnew:
     '已重命名为{name}。此浏览器无法重命名磁盘上的文件：下次保存时将写入一个使用此名称的新文件，旧文件保持不变。',
   renameSavesAnewDesktop:

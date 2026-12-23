@@ -199,7 +199,10 @@ function createWorkspaceControlHost(): WorkspaceControlHost {
     },
     async recent() {
       await refreshRecent()
-      return recent.files.map((file) => {
+      // Home's list may still be growing after an update; the whole one fails over a stored
+      // file the browser cannot read
+      const files = await platform.files.recent().catch(() => recent.files)
+      return files.map((file) => {
         const tab = workspace.tabs.find((entry) => entry.file?.id === file.id)
         return {
           id: file.id,

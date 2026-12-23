@@ -488,7 +488,6 @@ export default {
   closeTabsRight: '右側のタブを閉じる',
   closeAllTabs: 'すべてのタブを閉じる',
   copyName: '{name}（コピー）',
-  renamedOnDisk: 'ディスク上のファイル名を{name}に変更しました。',
   renameSavesAnew:
     '名前を{name}に変更しました。このブラウザーではディスク上のファイル名を変更できません。次に保存すると、この名前の新しいファイルが書き込まれ、元のファイルはそのまま残ります。',
   renameSavesAnewDesktop:

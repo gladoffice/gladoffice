@@ -487,7 +487,6 @@ export default {
   closeTabsRight: 'Tutup tab di sebelah kanan',
   closeAllTabs: 'Tutup semua tab',
   copyName: '{name} (salinan)',
-  renamedOnDisk: 'Fail pada cakera dinamakan semula kepada {name}.',
   renameSavesAnew:
     'Dinamakan semula kepada {name}. Pelayar ini tidak boleh menamakan semula fail pada cakera: Simpan seterusnya akan menulis fail baharu dengan nama ini dan membiarkan fail lama seperti sedia ada.',
   renameSavesAnewDesktop:

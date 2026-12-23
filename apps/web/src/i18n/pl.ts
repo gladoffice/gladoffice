@@ -487,7 +487,6 @@ export default {
   closeTabsRight: 'Zamknij karty po prawej',
   closeAllTabs: 'Zamknij wszystkie karty',
   copyName: '{name} (kopia)',
-  renamedOnDisk: 'Zmieniono nazwę pliku na dysku na {name}.',
   renameSavesAnew:
     'Zmieniono nazwę na {name}. Ta przeglądarka nie może zmienić nazwy pliku na dysku: następny zapis utworzy nowy plik o tej nazwie, a stary pozostawi bez zmian.',
   renameSavesAnewDesktop:

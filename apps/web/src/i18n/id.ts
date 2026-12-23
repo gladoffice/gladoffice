@@ -487,7 +487,6 @@ export default {
   closeTabsRight: 'Tutup tab di sebelah kanan',
   closeAllTabs: 'Tutup semua tab',
   copyName: '{name} (salinan)',
-  renamedOnDisk: 'Nama file di disk diubah menjadi {name}.',
   renameSavesAnew:
     'Nama diubah menjadi {name}. Browser ini tidak dapat mengubah nama file di disk: Simpan berikutnya akan menulis file baru dengan nama ini dan membiarkan file lama apa adanya.',
   renameSavesAnewDesktop:

@@ -6,10 +6,10 @@ import { flushSync, mount, unmount } from 'svelte'
 import { workspace } from './fake-shell.svelte'
 
 vi.mock('../../src/lib/workspace.svelte', async () => {
-  const { workspace } = await import('./fake-shell.svelte')
+  const { recent, workspace } = await import('./fake-shell.svelte')
   return {
     workspace,
-    recent: { files: [], loaded: false, sort: 'date', starred: [] },
+    recent,
     clearRecent: vi.fn(),
     forgetRecent: vi.fn(),
     setRecentSort: vi.fn(),
@@ -1392,6 +1392,38 @@ it('Recent files show and open while the rest of the list is still read', () => 
   // it would not forget the files still missing
   const texts = [...target.querySelectorAll('button')].map((button) => button.textContent?.trim())
   expect(texts).not.toContain(t('clearHistory'))
+})
+
+it('files that join while the list builds never move the row under the pointer', () => {
+  recent.files = ['b.txt', 'd.txt'].map(recentText)
+  const target = showHome()
+  const list = target.querySelector<HTMLElement>('#recent-list')!
+  const names = () =>
+    [...list.querySelectorAll('.recent-file-name')].map((name) => name.textContent)
+  const show = (...files: string[]) => {
+    recent.files = files.map(recentText)
+    flushSync()
+  }
+  // not announced again for every file
+  expect(list.getAttribute('aria-live')).toBe('off')
+  show('a.txt', 'b.txt', 'd.txt')
+  expect(names()).toEqual(['a.txt', 'b.txt', 'd.txt'])
+  fireEvent.pointerEnter(list)
+  show('a.txt', 'b.txt', 'c.txt', 'd.txt')
+  show('0.txt', 'a.txt', 'b.txt', 'c.txt', 'd.txt')
+  expect(names()).toEqual(['a.txt', 'b.txt', 'd.txt', 'c.txt', '0.txt'])
+  // still while the pointer rests on the whole list; in order once it leaves
+  recent.loaded = true
+  flushSync()
+  expect(list.getAttribute('aria-live')).toBe('polite')
+  expect(names()).toEqual(['a.txt', 'b.txt', 'd.txt', 'c.txt', '0.txt'])
+  fireEvent.pointerLeave(list)
+  flushSync()
+  expect(names()).toEqual(['0.txt', 'a.txt', 'b.txt', 'c.txt', 'd.txt'])
+  // a whole list follows every change at once
+  fireEvent.pointerEnter(list)
+  show('d.txt', '0.txt')
+  expect(names()).toEqual(['d.txt', '0.txt'])
 })
 
 it('Home recent search filters as typed with a plain inset magnifier', () => {

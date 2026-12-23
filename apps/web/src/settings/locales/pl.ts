@@ -22,6 +22,8 @@ export default {
   settingsExport: 'Eksportuj ustawienia',
   settingsExportDocuments: 'Uwzględnij też dokumenty zapisane w tej przeglądarce',
   settingsExportSize: 'około {size}',
+  settingsExportLeftOut:
+    'Dokumenty pominięte w kopii zapasowej: {n}. Przeglądarka nie może odczytać ich z dysku bez pytania o zgodę. Otwórz je z sekcji Ostatnie pliki, a następnie wyeksportuj ponownie.',
   settingsExportKeys: 'Klucze dostawców AI nigdy nie są eksportowane.',
   settingsImport: 'Importuj ustawienia…',
   settingsImportInvalid: 'To nie jest plik ustawień GladOffice.',

@@ -482,7 +482,6 @@ export default {
   closeTabsRight: '오른쪽 탭 닫기',
   closeAllTabs: '모든 탭 닫기',
   copyName: '{name} (복사본)',
-  renamedOnDisk: '디스크의 파일 이름을 {name}(으)로 변경했습니다.',
   renameSavesAnew:
     '이름을 {name}(으)로 변경했습니다. 이 브라우저는 디스크의 파일 이름을 변경할 수 없습니다. 다음에 저장하면 이 이름으로 새 파일이 만들어지고 이전 파일은 그대로 유지됩니다.',
   renameSavesAnewDesktop:

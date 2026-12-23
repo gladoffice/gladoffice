@@ -493,7 +493,6 @@ export default {
   closeTabsRight: 'Tabbladen rechts sluiten',
   closeAllTabs: 'Alle tabbladen sluiten',
   copyName: '{name} (kopie)',
-  renamedOnDisk: 'Bestand op schijf hernoemd naar {name}.',
   renameSavesAnew:
     'Hernoemd naar {name}. Deze browser kan het bestand op schijf niet hernoemen: bij de volgende keer opslaan wordt een nieuw bestand met deze naam geschreven en blijft het oude ongewijzigd.',
   renameSavesAnewDesktop:

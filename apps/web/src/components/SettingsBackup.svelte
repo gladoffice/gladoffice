@@ -48,9 +48,9 @@
     const now = new Date()
     const settings = await collectSettings(host, { version, now })
     const zip = browserDocuments && withDocuments
-    const bytes = zip
+    const { bytes, leftOut } = zip
       ? await backupZip(settings, host)
-      : new TextEncoder().encode(JSON.stringify(settings, null, 2))
+      : { bytes: new TextEncoder().encode(JSON.stringify(settings, null, 2)), leftOut: 0 }
     await platform.files.export({
       id: 'gladoffice-settings-export',
       name: exportName(now, zip),
@@ -58,6 +58,8 @@
       lastModified: now.getTime(),
       bytes,
     })
+    if (leftOut)
+      notify(() => s('settingsExportLeftOut', { n: leftOut }), false, undefined, { stay: true })
   }
 
   async function choose(file: File | undefined): Promise<void> {

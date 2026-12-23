@@ -526,7 +526,6 @@ export const en = {
   closeTabsRight: 'Close tabs to the right',
   closeAllTabs: 'Close all tabs',
   copyName: '{name} (copy)',
-  renamedOnDisk: 'Renamed the file on disk to {name}.',
   renameSavesAnew:
     'Renamed to {name}. This browser cannot rename the file on disk: the next Save writes a new file with this name and leaves the old one as it is.',
   renameSavesAnewDesktop:

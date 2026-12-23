@@ -22,6 +22,8 @@ export default {
   settingsExport: 'ייצוא הגדרות',
   settingsExportDocuments: 'גיבוי גם של מסמכים המאוחסנים בדפדפן זה',
   settingsExportSize: 'כ-{size}',
+  settingsExportLeftOut:
+    'מסמכים שלא נכללו בגיבוי: {n}. הדפדפן אינו רשאי לקרוא אותם מהדיסק בלי לבקש רשות. פתחו אותם מתוך „קבצים אחרונים” ולאחר מכן ייצאו שוב.',
   settingsExportKeys: 'מפתחות לספקי AI אינם מיוצאים לעולם.',
   settingsImport: 'ייבוא הגדרות…',
   settingsImportInvalid: 'זה אינו קובץ הגדרות של GladOffice.',

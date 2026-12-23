@@ -22,6 +22,8 @@ export default {
   settingsExport: '設定を書き出す',
   settingsExportDocuments: 'このブラウザーに保存した文書もバックアップする',
   settingsExportSize: '約{size}',
+  settingsExportLeftOut:
+    'バックアップに含まれなかった文書: {n}。ブラウザーは確認なしにこれらをディスクから読み取ることができません。「最近のファイル」から開いてから、もう一度書き出してください。',
   settingsExportKeys: 'AIプロバイダーのキーは書き出されません。',
   settingsImport: '設定を読み込む…',
   settingsImportInvalid: 'これはGladOfficeの設定ファイルではありません。',

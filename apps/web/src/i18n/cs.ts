@@ -487,7 +487,6 @@ export default {
   closeTabsRight: 'Zavřít karty vpravo',
   closeAllTabs: 'Zavřít všechny karty',
   copyName: '{name} (kopie)',
-  renamedOnDisk: 'Soubor na disku byl přejmenován na {name}.',
   renameSavesAnew:
     'Přejmenováno na {name}. Tento prohlížeč nemůže přejmenovat soubor na disku: při dalším uložení se zapíše nový soubor s tímto názvem a starý zůstane beze změny.',
   renameSavesAnewDesktop:

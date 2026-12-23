@@ -22,6 +22,8 @@ export default {
   settingsExport: 'Instellingen exporteren',
   settingsExportDocuments: 'Ook een back-up maken van documenten in deze browser',
   settingsExportSize: 'circa {size}',
+  settingsExportLeftOut:
+    'Documenten die niet in de back-up zijn opgenomen: {n}. De browser mag ze niet zonder te vragen van de schijf lezen. Open ze via Recente bestanden en exporteer daarna opnieuw.',
   settingsExportKeys: 'Sleutels van AI-aanbieders worden nooit geëxporteerd.',
   settingsImport: 'Instellingen importeren…',
   settingsImportInvalid: 'Dit is geen GladOffice-instellingenbestand.',

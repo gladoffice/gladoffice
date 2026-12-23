@@ -22,6 +22,8 @@ export default {
   settingsExport: 'Exportovat nastavení',
   settingsExportDocuments: 'Zálohovat i dokumenty uložené v tomto prohlížeči',
   settingsExportSize: 'přibližně {size}',
+  settingsExportLeftOut:
+    'Dokumenty vynechané ze zálohy: {n}. Prohlížeč je nesmí bez zeptání číst z disku. Otevřete je z části Nedávné soubory a potom exportujte znovu.',
   settingsExportKeys: 'Klíče poskytovatelů AI se nikdy neexportují.',
   settingsImport: 'Importovat nastavení…',
   settingsImportInvalid: 'Tento soubor neobsahuje nastavení GladOffice.',

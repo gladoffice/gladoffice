@@ -23,7 +23,7 @@ const f = vi.hoisted(() => ({
     recent: vi.fn(async () => []),
     lastSaveResult: vi.fn(),
     get: vi.fn(async () => undefined),
-    rename: vi.fn(async (): Promise<'moved' | 'save-as' | 'none'> => 'none'),
+    rename: vi.fn(async (): Promise<'save-as' | 'none'> => 'none'),
   },
   askClose: vi.fn(async (): Promise<string> => 'discard'),
   app: undefined as 'desktop' | undefined,
@@ -129,9 +129,6 @@ it('a rename the browser cannot do on disk makes the next save ask where', async
   await workspace.renameTab(tab, 'Q3 plan')
   expect(tab.saveAsFirst).toBe(true)
   expect(f.notify).toHaveBeenLastCalledWith(expect.any(Function))
-  f.files.rename.mockResolvedValueOnce('moved')
-  await workspace.renameTab(tab, 'Q4 plan')
-  expect(f.notify.mock.lastCall![0]()).toBe('renamedOnDisk')
 })
 
 it("the desktop app's notice for a rename it cannot do on disk names no browser", async () => {

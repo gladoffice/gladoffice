@@ -807,10 +807,11 @@ drawing and a playing GIF rest behind Home and play on in front`.
 keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`).
     The name is kept with the session.
     On disk (`platform.files.rename`):
-    - a file the browser holds a handle to is renamed in place with
-      `FileSystemFileHandle.move()` where the browser has it (Chromium); the notice says
-      "Renamed the file on disk to …";
-    - elsewhere, or when the move fails, the handle is forgotten and the next Save, also
+    - a file with a handle is never renamed in place. `FileSystemFileHandle.move()` replaces a
+      file that already has the name (Chromium 151 with its web platform experiments on, and
+      in the private file system of Chromium and Firefox), a handle cannot tell whether there
+      is one, and Chrome 158 refuses every move of a file on disk (tried 2026-12-23). So the
+      handle is forgotten and the next Save, also
       after the file is reopened from Recent, writes a new file under the new name, with
       the save picker suggesting it (as Save As); the old file stays as it was, and the
       notice says so: "This browser cannot rename the file on disk…" on the web, "The file
@@ -829,8 +830,8 @@ browser`, `an unsaved document is named on its first save`, `an editor's
 title report does not undo a rename`, `Duplicate opens an unsaved copy named as a copy
 beside the tab`, `Close tabs to the right closes only those and stops at a Cancel`,
     `Close all tabs closes every tab, stops at a Cancel and then shows Home`
-    (`apps/web/tests/workspace-rename.test.ts`); `a file with a handle is moved where the
-browser can and otherwise saved anew`, `a file without a handle only changes its recent
+    (`apps/web/tests/workspace-rename.test.ts`); `a file with a handle is saved anew, never
+moved over a file that has the name`, `a file without a handle only changes its recent
 name` (`packages/platform/tests/platform.test.ts`). Acceptance (Chromium,
     `e2e/web/tab-names.spec.ts`): `a double click renames the tab and the page title`,
     `Escape and an empty name keep the old name`, `the tab menu renames, duplicates and
@@ -2231,7 +2232,10 @@ piece in place and opens it in the Music editor`.
       interruption keeps the records already written, and the next listing goes on from there.
       This runs in the background, after the last session's tabs are back; Home and Open work
       meanwhile, and each file joins the list as its record is written, above the line
-      "Loading files…". Until the list is whole no star is dropped and Clear history does not
+      "Loading files…". While the pointer is on the list no row moves under it: a file that
+      joins goes to the end, and the order is right again once the pointer leaves. The list is
+      announced (`aria-live`) only once it is whole. An agent's `recent_list` waits for the
+      whole list. Until the list is whole no star is dropped and Clear history does not
       show, as it could not forget every file. A backup waits for the whole list.
       A stored file the browser cannot read is passed over and left as it is: the others show,
       a notice says once that something could not be read, no star is dropped, and a backup
@@ -2277,7 +2281,8 @@ piece in place and opens it in the Music editor`.
       then its copy is kept again. If the file cannot be reached (moved, deleted, its drive
       unplugged), the error shows and the entry stays; the user can remove it. An older
       app's tab does not list such a file. A backup holds it only when it may be read without
-      asking. Nothing in the UI tells of the limit.
+      asking, and says how many it left out (Settings › Back up). Nothing else in the UI tells
+      of the limit.
       Tests: `packages/platform/tests/copy-limit.test.ts`, `apps/web/tests/copy-limit.test.ts`;
       acceptance (`e2e/web/recent-files.spec.ts`): `over 1 GB the oldest copies go, and their
 files open from disk`, `a viewer tells the other windows which file it shows until its tab
@@ -2285,6 +2290,9 @@ closes`.
 
     - **A file removed meanwhile** in another window opens nothing; the list is refreshed.
     - Tests: `packages/platform/tests/recent-files.test.ts`, `apps/web/tests/recent-open.test.ts`;
+      `files that join while the list builds never move the row under the pointer`
+      (`apps/web/tests/components/home.test.ts`), `recent_list answers the whole list while Home
+still builds it, or what can be read` (`apps/web/tests/control-host.test.ts`);
       acceptance (`e2e/web/recent-files.spec.ts`): `files an older app stored are listed, keep
 their stars and open`, `a file opens though browser storage is full, and the notice says so`.
   - **Empty list** (owner, 2026-11-12). With no recent files the section shows one quiet
@@ -3263,6 +3271,10 @@ file is written`, `Save As preselects the format the editor's title names`. Save
     format, and a picked name must end in the export's own extension (any case; `.jpg`
     and `.jpeg`, `.html` and `.htm`, `.md` and `.markdown` are one format each), or the
     export fails with the save's `wrong-extension` error before anything is written.
+    Chromium's save picker has by then made the file, or emptied the one that had the name
+    (after its own question): the empty file is removed, for a save and an export alike. The
+    page cannot tell the two apart, so the message speaks of the name only. Test: `a name
+refused for its extension leaves no empty file behind`.
     An export is a format the user chose, so this holds for plain text too (CSV, HTML,
     Markdown, SVG…): only Save lets plain text take any name. A download keeps the
     export's own name. Tests:
@@ -3834,7 +3846,12 @@ Region choice storage refused`.
     `settings.json` and the documents of the browser's storage, each as its bytes and a
     small JSON of its metadata: the recent files' copies (`documents/files/`) and the
     recovery copies of unsaved documents (`documents/recovery/`); never the file handles.
-    Its estimated size shows beside the checkbox. The zip is written with fflate, which the
+    Its estimated size, of the stored copies only, shows beside the checkbox. A recent file
+    kept on disk only (`away`) is read from there when the browser may do so without asking;
+    after the export a notice that stays says how many were left out (`settingsExportLeftOut`)
+    and how to get them in. Tests: `a backup counts the files it leaves out, whose copy went and
+whose read has to ask`, `a backup without some files says how many, and a whole one says
+nothing` (`apps/web/tests/components/settings-backup.test.ts`). The zip is written with fflate, which the
     repository already uses.
   - **Import** takes the `.json` or the `.zip`. A file that is not one (not JSON, not a zip
     with `settings.json`, another version, a wrong shape, a zip over the limits: more than
