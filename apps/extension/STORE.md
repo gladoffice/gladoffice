@@ -106,7 +106,7 @@ policy URL and a "Notes for certification":
   (`https://github.com/gladoffice/gladoffice/tree/<commit>`).
 - **Build instructions for reviewers:**
 
-  > Requirements: Bun 1.4 or later (https://bun.sh) and Node.js 22.12 or later, on Linux,
+  > Requirements: Bun 1.4 or later (https://bun.sh) and Node.js 22.15 or later, on Linux,
   > macOS or Windows.
   >
   > 1. `bun install --frozen-lockfile` in the repository root.

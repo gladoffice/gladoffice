@@ -170,7 +170,7 @@ export const musicCommand: CommandDef = {
       name: 'author',
       value: 'list',
       description:
-        'search: composer ids (bach, chopin…), other-classical, models (Claude Fable 5.2, GPT 6.2 Astra…, each at every effort), human or ai; comma-separated',
+        'search: composer ids (bach, chopin…), other-classical, models (Claude Fable 5.2, Claude Opus 5.6…, each at every effort), human or ai; comma-separated',
     },
     {
       name: 'tempo',

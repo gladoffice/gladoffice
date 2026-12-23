@@ -19,7 +19,7 @@ Git tidak menyimpan gambar template dan font yang di-host (packs.json menyematka
 
 ## Membangun di Ubuntu
 
-Gunakan Node 22.12+ (24 disarankan), Bun 1.4+, Rust stabil, target wasm32, dan wasm-bindgen-cli 0.2.114:
+Gunakan Node 22.15+ (24 disarankan), Bun 1.4+, Rust stabil, target wasm32, dan wasm-bindgen-cli 0.2.114:
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

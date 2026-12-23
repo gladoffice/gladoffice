@@ -19,7 +19,7 @@ Mainfunc, Inc. の GenOffice を基にしており、ライセンスは Apache-2
 
 ## Ubuntu でのビルド
 
-Node 22.12+（24 推奨）、Bun 1.4+、Rust stable、wasm32 ターゲット、wasm-bindgen-cli 0.2.114 を使用してください。
+Node 22.15+（24 推奨）、Bun 1.4+、Rust stable、wasm32 ターゲット、wasm-bindgen-cli 0.2.114 を使用してください。
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

@@ -19,7 +19,7 @@ Git bevat de sjabloonafbeeldingen en gehoste lettertypen niet (packs.json koppel
 
 ## Bouwen op Ubuntu
 
-Gebruik Node 22.12+ (24 aanbevolen), Bun 1.4+, Rust stable, het wasm32-doelplatform en wasm-bindgen-cli 0.2.114:
+Gebruik Node 22.15+ (24 aanbevolen), Bun 1.4+, Rust stable, het wasm32-doelplatform en wasm-bindgen-cli 0.2.114:
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

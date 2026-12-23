@@ -19,7 +19,7 @@ Git nie przechowuje obrazów szablonów ani hostowanych czcionek (packs.json prz
 
 ## Budowanie na Ubuntu
 
-Użyj Node 22.12+ (zalecany 24), Bun 1.4+, stabilnego Rust, celu wasm32 i wasm-bindgen-cli 0.2.114:
+Użyj Node 22.15+ (zalecany 24), Bun 1.4+, stabilnego Rust, celu wasm32 i wasm-bindgen-cli 0.2.114:
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

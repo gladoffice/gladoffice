@@ -19,7 +19,7 @@ Git ne contient pas les images des modèles ni les polices hébergées (packs.js
 
 ## Compilation sur Ubuntu
 
-Utilisez Node 22.12+ (24 recommandé), Bun 1.4+, Rust stable, la cible wasm32 et wasm-bindgen-cli 0.2.114 :
+Utilisez Node 22.15+ (24 recommandé), Bun 1.4+, Rust stable, la cible wasm32 et wasm-bindgen-cli 0.2.114 :
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

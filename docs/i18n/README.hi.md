@@ -19,7 +19,7 @@ Git में टेम्पलेट की तस्वीरें और �
 
 ## Ubuntu पर बिल्ड करें
 
-Node 22.12+ (24 की अनुशंसा), Bun 1.4+, Rust का स्थिर संस्करण, wasm32 टारगेट और wasm-bindgen-cli 0.2.114 का उपयोग करें:
+Node 22.15+ (24 की अनुशंसा), Bun 1.4+, Rust का स्थिर संस्करण, wasm32 टारगेट और wasm-bindgen-cli 0.2.114 का उपयोग करें:
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

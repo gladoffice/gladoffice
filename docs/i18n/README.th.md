@@ -19,7 +19,7 @@ Git ไม่ได้เก็บรูปภาพเทมเพลตแล�
 
 ## บิลด์บน Ubuntu
 
-ใช้ Node 22.12+ (แนะนำ 24), Bun 1.4+, Rust รุ่นเสถียร, เป้าหมาย wasm32 และ wasm-bindgen-cli 0.2.114:
+ใช้ Node 22.15+ (แนะนำ 24), Bun 1.4+, Rust รุ่นเสถียร, เป้าหมาย wasm32 และ wasm-bindgen-cli 0.2.114:
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
