@@ -64,7 +64,12 @@ vi.mock('../../src/git-folder/shell', () => ({
     if (f.failure) throw new Error(f.failure)
     return f.versions
   },
-  versionsSettled: () => f.settled,
+  // the second read starts in a turn of its own: Vitest 4 hands the real shell to an import()
+  // made while the dialog's other one (the summary's) still awaits this mock
+  versionsSettled: async () => {
+    await f.settled
+    await new Promise((done) => setTimeout(done))
+  },
   gitVersionSummary: f.summary,
   restoreGitVersion: f.restore,
   editGitNote: f.note,
