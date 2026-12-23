@@ -120,7 +120,7 @@ test('CSV Save keeps the text of cells whose row was sorted or whose neighbour w
   await expect.poll(() => cell(frame, 'A4')).toBe(2)
   await api(frame, 'api.getActiveWorkbook().getActiveSheet().deleteRow(0)')
   await select(frame, 'A1:B3')
-  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Data', exact: true }).click()
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Data', exact: true }).click()
   await (await ribbonControl(frame, 'ribbon.menu:appSort')).click()
   await frame.getByRole('option', { name: 'Sort A → Z' }).click()
   await expect.poll(() => cell(frame, 'A1')).toBe(1.5)
