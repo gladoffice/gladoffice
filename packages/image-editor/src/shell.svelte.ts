@@ -11,6 +11,7 @@ import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc, type SavePoint } from './doc'
 import { canvasWrites, FORMATS, typeFor } from './save-formats'
+import type { Loss } from './formats/losses'
 import type { SaveOptions } from './formats/save-options'
 import type { Params } from '@gladoffice/i18n'
 import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
@@ -292,8 +293,11 @@ export async function mountEditor(
   context.onTitle(name)
   if (converted) tell()
   // the smaller picture never goes over the larger file unasked; a linked tab's picture is part
-  // of its host's document, which takes it back as before (image-editor.md, Document)
-  if (decoded?.scaled && !context.linked) context.onSaveAsFirst?.()
+  // of its host's document, which takes it back as before (image-editor.md, Document). Nor does
+  // a file go over one that holds more than a save keeps (What a file holds beside the picture)
+  const loses = original && saves(original.name) ? (decoded?.loses ?? []) : []
+  if ((decoded?.scaled || loses.some((loss) => loss !== 'colors')) && !context.linked)
+    context.onSaveAsFirst?.()
   // a camera RAW opened as its preview, an image scaled down and a file cut short: said once
   // (docs/spec/image-editor.md, Document and Formats)
   const notes: [Key, Params?][] = []
@@ -304,12 +308,17 @@ export async function mountEditor(
       { ...decoded.scaled, scaledWidth: decoded.pixels.width, scaledHeight: decoded.pixels.height },
     ])
   if (decoded?.truncated) notes.push(['truncated'])
-  if (notes.length) void sayOnce(notes)
-  async function sayOnce(notes: [Key, Params?][]) {
+  if (notes.length || loses.length) void sayOnce(notes, loses)
+  async function sayOnce(notes: [Key, Params?][], loses: readonly Loss[] = []) {
     await new Promise((resolve) => setTimeout(resolve, 0))
     const code = uiLang(props.lang)
     const strings = await stringsFor(code)
-    const message = notes.map(([key, params]) => text(strings, code, key, params)).join(' ')
+    const parts = notes.map(([key, params]) => text(strings, code, key, params))
+    if (loses.length) {
+      const { lossText } = await import('./formats/loss-text')
+      parts.push(await lossText(loses, code, !context.linked))
+    }
+    const message = parts.join(' ')
     const { default: Notice } = await import('./formats/Notice.svelte')
     props.editor?.openDialog(Notice, { message })
   }

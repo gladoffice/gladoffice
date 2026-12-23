@@ -251,4 +251,21 @@ export default {
   lookSilver: 'Серебро',
   lookNight: 'Ночь',
   lookDreamy: 'Как во сне',
+  lossNotKept: 'При сохранении здесь из файла не сохранится следующее: {items}.',
+  lossAsks:
+    'При первом сохранении будет запрошено место, поэтому оригинал можно оставить без изменений.',
+  lossPages: 'другие страницы',
+  lossFrames: 'анимация',
+  lossLayers: 'слои Photoshop',
+  lossBits: 'глубина цвета свыше 8 бит на канал',
+  lossCmyk: 'цвета CMYK',
+  lossMetadata: 'метаданные EXIF или XMP',
+  lossSmartObjects: 'смарт-объекты',
+  lossEffects: 'некоторые эффекты слоя',
+  lossBlends: 'некоторые режимы наложения',
+  lossMasks: 'обтравочные и векторные маски',
+  lossAdjustments: 'некоторые корректирующие слои и слои-заливки',
+  lossGuides: 'направляющие',
+  lossColors:
+    'Цвета вне sRGB преобразованы в sRGB; при сохранении записываются преобразованные цвета.',
 } satisfies Record<keyof typeof en, string>

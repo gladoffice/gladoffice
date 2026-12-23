@@ -254,4 +254,21 @@ export default {
   lookSilver: 'Silber',
   lookNight: 'Nacht',
   lookDreamy: 'Verträumt',
+  lossNotKept: 'Beim Speichern hier bleibt Folgendes aus der Datei nicht erhalten: {items}.',
+  lossAsks:
+    'Beim ersten Speichern wird nach dem Speicherort gefragt, sodass das Original unverändert bleiben kann.',
+  lossPages: 'weitere Seiten',
+  lossFrames: 'Animation',
+  lossLayers: 'Photoshop-Ebenen',
+  lossBits: 'mehr als 8 Bit pro Kanal',
+  lossCmyk: 'CMYK-Farben',
+  lossMetadata: 'EXIF- oder XMP-Metadaten',
+  lossSmartObjects: 'Smartobjekte',
+  lossEffects: 'einige Ebeneneffekte',
+  lossBlends: 'einige Füllmethoden',
+  lossMasks: 'Schnitt- und Vektormasken',
+  lossAdjustments: 'einige Einstellungs- und Füllebenen',
+  lossGuides: 'Hilfslinien',
+  lossColors:
+    'Farben außerhalb von sRGB wurden in sRGB konvertiert; beim Speichern werden die konvertierten Farben geschrieben.',
 } satisfies Record<keyof typeof en, string>

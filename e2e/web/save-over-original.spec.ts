@@ -6,6 +6,8 @@ import { expect, test, type Page } from '@playwright/test'
 import { encodeFlacFile } from '../../packages/audio-core/src/flac'
 import { readFlac } from '../../packages/audio-core/src/flac-decode'
 import { withTags } from '../../packages/audio-core/src/tags'
+import { encodeTiff } from '../../packages/image-editor/src/formats/tiff'
+import { exifBlock, THUMBNAIL } from '../../packages/image-editor/tests/file-parts'
 import { editor, fileMenuItem, recoveryBytes } from './helpers'
 import { cell } from './sheets-helpers'
 
@@ -107,6 +109,66 @@ test('a FLAC tab restored after a reload saves over the file with its cover and 
     expect(saved.includes(tag), tag).toBe(true)
   expect(saved.includes(png), 'the cover').toBe(true)
   expect(await onDisk(page, 'picked-talk.flac'), 'no save picker').toBeNull()
+})
+
+async function rotateAndSave(page: Page) {
+  const image = await editor(page, 'image')
+  await image.locator('[data-pe-image-menu]').click()
+  await image.locator('[data-pe-image-rotation]').hover()
+  await image.getByRole('menuitem', { name: 'Rotate 90° right' }).click()
+  await expect(dirty(page)).toBeVisible()
+  await fileMenuItem(page, /^Save(?! As)/)
+}
+
+test('a two-page TIFF saves elsewhere and stays as it was', async ({ page }) => {
+  const one = encodeTiff({ width: 4, height: 2, data: new Uint8ClampedArray(32).fill(200) })
+  // its directory once more at the end, as the next page's
+  const read = new DataView(one.buffer, one.byteOffset)
+  const first = read.getUint32(4, true)
+  const next = first + 2 + read.getUint16(first, true) * 12
+  const tiff = Buffer.concat([one, one.subarray(first, next + 4)])
+  tiff.writeUInt32LE(one.length, next)
+  await openOnDisk(page, 'scan.tif', tiff)
+  await rotateAndSave(page)
+  await expect.poll(async () => (await onDisk(page, 'picked-scan.tif'))?.length ?? 0).not.toBe(0)
+  expect((await onDisk(page, 'scan.tif'))!.equals(tiff)).toBe(true)
+})
+
+test('a photo saves over its file with its EXIF, upright', async ({ page }) => {
+  await page.goto('/')
+  const plain = await page.evaluate(async () => {
+    const canvas = new OffscreenCanvas(40, 20)
+    canvas.getContext('2d')!.fillRect(0, 0, 40, 20)
+    const blob = await canvas.convertToBlob({ type: 'image/jpeg' })
+    return [...new Uint8Array(await blob.arrayBuffer())]
+  })
+  const exif = Buffer.concat([Buffer.from('Exif\0\0'), exifBlock()])
+  const length = Buffer.from([0xff, 0xe1, (exif.length + 2) >> 8, (exif.length + 2) & 255])
+  const photo = Buffer.concat([
+    Buffer.from(plain.slice(0, 2)),
+    length,
+    exif,
+    Buffer.from(plain.slice(2)),
+  ])
+  await openOnDisk(page, 'photo.jpg', photo)
+  await rotateAndSave(page)
+  await expect.poll(async () => (await onDisk(page, 'photo.jpg'))!.equals(photo)).toBe(false)
+  await expect(dirty(page)).toHaveCount(0)
+  const saved = (await onDisk(page, 'photo.jpg'))!
+  expect(saved.includes('Kamera')).toBe(true)
+  expect(saved.includes(Buffer.from(THUMBNAIL)), 'the old thumbnail').toBe(false)
+  expect(await onDisk(page, 'picked-photo.jpg'), 'no save picker').toBeNull()
+  // orientation 6 shows the 40 × 20 picture as 20 × 40, and the turn as 40 × 20
+  const size = await page.evaluate(
+    async (bytes) => {
+      const shown = await createImageBitmap(
+        new Blob([new Uint8Array(bytes)], { type: 'image/jpeg' }),
+      )
+      return [shown.width, shown.height]
+    },
+    [...saved],
+  )
+  expect(size).toEqual([40, 20])
 })
 
 async function editAndSave(page: Page, name: string, json: string) {

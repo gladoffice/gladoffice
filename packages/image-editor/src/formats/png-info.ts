@@ -153,10 +153,14 @@ const MAX_INFLATED = 8 * MAX_TEXT
  * zlib data inflated, or undefined when it is malformed or longer than MAX_TEXT or what is
  * `left` of the picture's budget; every byte inflated, kept or not, is taken from the budget
  */
-function inflated(data: Uint8Array, left: { bytes: number }): Uint8Array | undefined {
+function inflated(
+  data: Uint8Array,
+  left: { bytes: number },
+  max = MAX_TEXT,
+): Uint8Array | undefined {
   const parts: Uint8Array[] = []
   let size = 0
-  const limit = Math.min(MAX_TEXT, left.bytes)
+  const limit = Math.min(max, left.bytes)
   try {
     const stream = new Unzlib((chunk) => {
       size += chunk.length
@@ -278,6 +282,35 @@ function pngTexts(b: Uint8Array): { texts: Map<string, string>; unread: Set<stri
 /** the Info a PNG's text chunks hold, or undefined */
 export function readPngInfo(png: Uint8Array): ImageInfo | undefined {
   return infoOf(pngTexts(png).texts)
+}
+
+/** the most a colour profile is inflated to (a printer's is about 2 MB) */
+const MAX_PROFILE = 4 * 1024 * 1024
+
+/** a PNG's ICC profile (iCCP: a name, NUL, compression method 0, zlib data) */
+export function pngProfile(png: Uint8Array): Uint8Array | undefined {
+  const data = chunksOf(png).find((c) => c.type === 'iCCP')?.data
+  return data && inflated(data.subarray(data.indexOf(0) + 2), { bytes: MAX_PROFILE }, MAX_PROFILE)
+}
+
+/** what a PNG holds beside its picture and Info: EXIF, XMP (uncompressed, as it is specified) and profile */
+export function pngParts(png: Uint8Array) {
+  const chunks = chunksOf(png)
+  const xmp = chunks.find((c) => c.type === 'iTXt' && keywordOf(c) === 'XML:com.adobe.xmp')?.data
+  // after the keyword: NUL, two compression bytes, an empty language tag and translated keyword
+  const text =
+    xmp?.[18] === 0 ? xmp.subarray(xmp.indexOf(0, xmp.indexOf(0, 20) + 1) + 1) : undefined
+  return {
+    exif: chunks.find((c) => c.type === 'eXIf')?.data,
+    xmp: text,
+    icc: pngProfile(png),
+  }
+}
+
+/** `png` with whole `added` chunks right after its header, before every chunk they must precede */
+export function withChunksAfterHead(png: Uint8Array, added: Uint8Array[]): Uint8Array {
+  const head = chunksOf(png)[0]?.end ?? 8
+  return concat([png.subarray(0, head), ...added, png.subarray(head)])
 }
 
 /** the keyword of the picture's paper (docs/spec/image-editor.md, Brush options UI › Paper is the picture's) */

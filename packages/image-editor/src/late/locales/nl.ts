@@ -252,4 +252,21 @@ export default {
   lookSilver: 'Zilver',
   lookNight: 'Nacht',
   lookDreamy: 'Dromerig',
+  lossNotKept: 'Bij hier opslaan blijft dit uit het bestand niet behouden: {items}.',
+  lossAsks:
+    'Bij de eerste keer opslaan wordt gevraagd waar, zodat het origineel kan blijven zoals het is.',
+  lossPages: 'andere pagina’s',
+  lossFrames: 'animatie',
+  lossLayers: 'Photoshop-lagen',
+  lossBits: 'meer dan 8 bits per kanaal',
+  lossCmyk: 'CMYK-kleuren',
+  lossMetadata: 'EXIF- of XMP-metadata',
+  lossSmartObjects: 'slimme objecten',
+  lossEffects: 'sommige laageffecten',
+  lossBlends: 'sommige overvloeimodi',
+  lossMasks: 'uitknipmaskers en vectormaskers',
+  lossAdjustments: 'sommige aanpassings- en opvullagen',
+  lossGuides: 'hulplijnen',
+  lossColors:
+    'Kleuren buiten sRGB zijn geconverteerd naar sRGB; bij het opslaan worden de geconverteerde kleuren weggeschreven.',
 } satisfies Record<keyof typeof en, string>

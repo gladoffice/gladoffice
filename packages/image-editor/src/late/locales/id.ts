@@ -252,4 +252,21 @@ export default {
   lookSilver: 'Perak',
   lookNight: 'Malam',
   lookDreamy: 'Bak mimpi',
+  lossNotKept: 'Menyimpan di sini tidak mempertahankan hal berikut dari file: {items}.',
+  lossAsks:
+    'Penyimpanan pertama akan menanyakan lokasi simpan, sehingga file asli bisa tetap seperti semula.',
+  lossPages: 'halaman lainnya',
+  lossFrames: 'animasi',
+  lossLayers: 'lapisan Photoshop',
+  lossBits: 'lebih dari 8 bit per saluran',
+  lossCmyk: 'warna CMYK',
+  lossMetadata: 'metadata EXIF atau XMP',
+  lossSmartObjects: 'objek pintar',
+  lossEffects: 'beberapa efek lapisan',
+  lossBlends: 'beberapa mode pencampuran',
+  lossMasks: 'masker kliping dan masker vektor',
+  lossAdjustments: 'beberapa lapisan penyesuaian dan isian',
+  lossGuides: 'garis panduan',
+  lossColors:
+    'Warna di luar sRGB telah dikonversi ke sRGB; penyimpanan menulis warna hasil konversi.',
 } satisfies Record<keyof typeof en, string>

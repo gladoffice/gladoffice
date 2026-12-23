@@ -996,6 +996,7 @@
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/ocr": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",

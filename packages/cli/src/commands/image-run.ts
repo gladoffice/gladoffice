@@ -203,7 +203,7 @@ async function apply(
     return { doc: new PictureDoc(1, 1, blank(1, 1)), format: wanted!, bytes: new Uint8Array() }
   }
   const source = creating ? new Uint8Array() : readInput(path)
-  const { doc, format, scaled, animation } = await load()
+  const { doc, format, scaled, animation, notKept } = await load()
   const target = wanted ?? format
   const flags = saveFlags(args, target)
   // the Info is written into a PNG only (image-editor.md, Formats › Info): refused before
@@ -352,6 +352,18 @@ async function apply(
         reason: 'invalid_argument',
         suggestion:
           'add --out <other file> for the edited still picture, or edit the frames in a GladOffice Image tab',
+      },
+    )
+  // nor over a file that holds more than a save keeps (image-editor.md, What a file holds
+  // beside the picture)
+  if (notKept && out === undefined && !infoOnly)
+    throw new CliError(
+      EXIT.usage,
+      `${basename(path)} holds content a save does not keep: ${notKept}. Give --out, so the file stays as it is`,
+      undefined,
+      {
+        reason: 'invalid_argument',
+        suggestion: 'add --out <file> (--out with the same file and --force replaces it)',
       },
     )
   // the smaller picture never goes over the larger file (image-editor.md, Document)

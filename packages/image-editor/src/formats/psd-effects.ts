@@ -6,11 +6,16 @@ import type { Color, LayerEffectsInfo, UnitsValue } from 'ag-psd'
 import type { LayerStyle } from '../pixels'
 
 export const px = (value: number): UnitsValue => ({ units: 'Pixels', value })
-const num = (v: UnitsValue | undefined, fallback: number) => (v && Number.isFinite(v.value) ? v.value : fallback)
+const num = (v: UnitsValue | undefined, fallback: number) =>
+  v && Number.isFinite(v.value) ? v.value : fallback
 const pct = (v: number | undefined, fallback: number) => Math.round((v ?? fallback / 100) * 100)
 
 export function toColor(hex: string): Color {
-  return { r: parseInt(hex.slice(1, 3), 16), g: parseInt(hex.slice(3, 5), 16), b: parseInt(hex.slice(5, 7), 16) }
+  return {
+    r: parseInt(hex.slice(1, 3), 16),
+    g: parseInt(hex.slice(3, 5), 16),
+    b: parseInt(hex.slice(5, 7), 16),
+  }
 }
 export function fromColor(c: Color | undefined, fallback: string): string {
   if (!c) return fallback
@@ -48,11 +53,33 @@ export function styleFromPsd(effects: LayerEffectsInfo | undefined): LayerStyle 
     }
   if (on(effects.outerGlow)) {
     const glow = effects.outerGlow!
-    style.outerGlow = { color: fromColor(glow.color, '#ffffbe'), opacity: pct(glow.opacity, 75), size: Math.max(1, num(glow.size, 10)) }
+    style.outerGlow = {
+      color: fromColor(glow.color, '#ffffbe'),
+      opacity: pct(glow.opacity, 75),
+      size: Math.max(1, num(glow.size, 10)),
+    }
   }
   const fill = effects.solidFill?.find(on)
-  if (fill) style.colorOverlay = { color: fromColor(fill.color, '#ff0000'), opacity: pct(fill.opacity, 100) }
+  if (fill)
+    style.colorOverlay = {
+      color: fromColor(fill.color, '#ff0000'),
+      opacity: pct(fill.opacity, 100),
+    }
   return Object.keys(style).length ? style : undefined
+}
+
+/** whether a layer has a shown effect our style leaves out: one we do not draw, a second one of a kind */
+export function effectsLost(effects: LayerEffectsInfo | undefined, pixelLayer: boolean): boolean {
+  if (!effects) return false
+  const ours =
+    effects.disabled || !pixelLayer ? [] : ['dropShadow', 'stroke', 'outerGlow', 'solidFill']
+  return (
+    !!effects.stroke?.some((s) => on(s) && s.fillType && s.fillType !== 'color') ||
+    Object.entries(effects).some(([kind, value]) => {
+      const shown = [value].flat().filter((e) => typeof e === 'object' && on(e))
+      return shown.length > (ours.includes(kind) ? 1 : 0)
+    })
+  )
 }
 
 /** our style as Photoshop's layer effects */
@@ -91,8 +118,26 @@ export function styleToPsd(style: LayerStyle): LayerEffectsInfo {
     ]
   const g = style.outerGlow
   if (g)
-    effects.outerGlow = { enabled: true, present: true, showInDialog: true, color: toColor(g.color), opacity: g.opacity / 100, size: px(g.size), blendMode: 'normal' }
+    effects.outerGlow = {
+      enabled: true,
+      present: true,
+      showInDialog: true,
+      color: toColor(g.color),
+      opacity: g.opacity / 100,
+      size: px(g.size),
+      blendMode: 'normal',
+    }
   const o = style.colorOverlay
-  if (o) effects.solidFill = [{ enabled: true, present: true, showInDialog: true, color: toColor(o.color), opacity: o.opacity / 100, blendMode: 'normal' }]
+  if (o)
+    effects.solidFill = [
+      {
+        enabled: true,
+        present: true,
+        showInDialog: true,
+        color: toColor(o.color),
+        opacity: o.opacity / 100,
+        blendMode: 'normal',
+      },
+    ]
   return effects
 }
