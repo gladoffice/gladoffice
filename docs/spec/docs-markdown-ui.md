@@ -25,6 +25,8 @@ formula split by formatting (`$**a**$`) is escaped too. A `$$…$$` block outsid
 saves as the same block. An inline formula outside it (`$\ce{H2O}$`) opens as its source too,
 under a mark (`markdownFormula`) that saves it unescaped, as a formula, for as long as its text
 is still one, whatever formatting or tracked change splits it; a cut and paste keeps the mark. A
+formula right before another one or a digit saves with a space after it, since its closing `$`
+would close nothing there. Code that contains backquotes saves between a longer run of them. A
 row of a table reads `\|` as a plain `|` in code too, so code in a cell that holds an odd number
 of backslashes before a `|` saves as `<code>…</code>` with its punctuation as references
 (`<code>a&#92;&#124;b</code>`); a `<code>` element in that form, without other punctuation, is
@@ -76,6 +78,8 @@ Acceptance criteria (test names):
 - `Markdown block formulas outside the subset open as source and save`
 - `Markdown inline formulas outside the subset open as source and save as formulas`
 - `the source of a formula stays one through cut and paste`
+- `neighbouring formulas, and a digit after one, are kept apart`
+- `code that contains backquotes is written between longer fences`
 - `code that holds a backslash and a pipe in a table cell is written as <code>`
 - `Markdown code that holds a backslash and a pipe in a table cell saves and opens again`
 - `Markdown files preserve table cells and inline formatting after edits`

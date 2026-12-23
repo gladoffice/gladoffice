@@ -53,6 +53,18 @@ export const formulaLatex = (
 export const inlineMathLatex = (attrs: Record<string, unknown> | null | undefined): string | null =>
   latexOf(attrs?.latex, attrs?.omml)
 
+interface EquationSource {
+  latex?: string | null
+  omml?: string | null
+  tokens?: string[]
+}
+
+/** each equation of a formula: a Word paragraph can hold several, which have no LaTeX together */
+export function equationsOf(formula: EquationSource): EquationSource[] {
+  const each = formula.latex ? [] : ommlFragmentsOf(formula.omml ?? '')
+  return each.length > 1 ? each.map((omml) => ({ omml, tokens: mathTokensOf(omml) })) : [formula]
+}
+
 /** MathML of an equation in a paragraph: inline, unless its m:oMathPara makes it a display one */
 export function inlineMathML(omml: string): string {
   const mathml = ommlToMathML(omml)

@@ -700,6 +700,32 @@ describe('gladoffice convert docx → md', () => {
     expect(text).toMatch(/^\$\\sqrt\{y\}\$$/m)
   })
 
+  it('exports each of two display equations in one paragraph', async () => {
+    const dir = tempDir()
+    const html = join(dir, 'in.html')
+    writeFileSync(html, '<formula>x^2</formula><p>Done.</p>')
+    const docx = join(dir, 'in.docx')
+    expect((await run(['create', '--type', 'docx', '--from', html, '--out', docx])).code).toBe(0)
+    const zip = await JSZip.loadAsync(readFileSync(docx))
+    const second = '<m:oMathPara><m:oMath><m:r><m:t>y=2</m:t></m:r></m:oMath></m:oMathPara>'
+    zip.file(
+      'word/document.xml',
+      (await documentXml(docx)).replace('</m:oMathPara>', `</m:oMathPara>${second}`),
+    )
+    writeFileSync(docx, await zip.generateAsync({ type: 'nodebuffer' }))
+    const out = async (to: string) => {
+      const path = join(dir, `out.${to}`)
+      expect((await run(['convert', docx, '--to', to, '--out', path])).code).toBe(0)
+      return readFileSync(path, 'utf-8')
+    }
+    expect(await out('txt')).toMatch(/^\$\$x\^2\$\$\n\$\$y = 2\$\$\n/)
+    expect(await out('md')).toMatch(/\$\$\s*x\^2\s*\$\$\s*\$\$\s*y = 2\s*\$\$/)
+    expect((await out('html')).match(/data-latex="[^"]*"/g)).toEqual([
+      'data-latex="x^2"',
+      'data-latex="y = 2"',
+    ])
+  })
+
   it('reads the LaTeX that MathML carries, and warns about MathML without it', async () => {
     const dir = tempDir()
     const html = join(dir, 'in.html')

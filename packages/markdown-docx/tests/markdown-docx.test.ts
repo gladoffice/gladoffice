@@ -131,6 +131,35 @@ describe('markdown pipeline', () => {
     expect(read).toEqual([code, 'x|y', 'x\\\\|y'])
   })
 
+  it('neighbouring formulas, and a digit after one, are kept apart', async () => {
+    const math = (latex: string) => ({ type: 'inlineMath', attrs: { latex } })
+    const written = await serializeMarkdown({
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          content: [math('x^2'), math('y = 2'), { type: 'text', text: '3, ' }, math('z')],
+        },
+      ],
+    })
+    expect(written.trim()).toBe('$x^2$ $y = 2$ 3, $z$')
+  })
+
+  it('code that contains backquotes is written between longer fences', async () => {
+    const codes = ['a`b', '`a`', 'a``b`c', 'plain']
+    const written = await serializeMarkdown({
+      type: 'doc',
+      content: codes.map((text) => ({
+        type: 'paragraph',
+        content: [{ type: 'text', text, marks: [{ type: 'code' }] }],
+      })),
+    })
+    expect(written.trim().split(/\n+/)).toEqual(['``a`b``', '`` `a` ``', '```a``b`c```', '`plain`'])
+    const read = (await parseMarkdown(written)).content!.map((node) => node.content![0])
+    expect(read.map((node) => node.text)).toEqual(codes)
+    expect(read.every((node) => node.marks?.[0].type === 'code')).toBe(true)
+  })
+
   it('a character reference in text is read as its character and saves as the same one', async () => {
     const read = async (md: string) =>
       [...JSON.stringify(await parseMarkdown(md)).matchAll(/"text":"((?:[^"\\]|\\.)*)"/g)]

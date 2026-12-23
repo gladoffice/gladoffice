@@ -74,13 +74,17 @@ formula, gives none. Docs uses it for re-editing a formula from a file, `docs re
 `$LaTeX$`, the AI's document text, copying and Markdown and HTML export, in table cells too
 (`formulas in cells are seen as LaTeX and stay equations in the rewritten table`, `keeps the
 formulas and | characters of table cells`). Plain text (Docs' Save As and `convert --to txt`)
-writes `$LaTeX$`, and `$$LaTeX$$` for a display equation (`plain text writes an equation as its
-LaTeX`).
+writes `$LaTeX$`, and `$$LaTeX$$` for a display equation, beside text too (`plain text writes an
+equation as its LaTeX`). Of several display equations in one paragraph, plain text, Markdown and
+HTML write each on its own (`equationsOf`; `plain text keeps display equations apart, two in a
+paragraph and one beside text`, `exports each of two display equations in one paragraph`,
+`Markdown export writes each of two display equations in one paragraph`).
 
 HTML read as a document's content (`create --type docx --from x.html`, the AI's and `docs
 apply`'s HTML) takes `<formula>LaTeX</formula>`, the `data-latex` nodes our HTML exports write,
 and MathML that carries its LaTeX (`<annotation encoding="application/x-tex">`, as KaTeX and
-Wikipedia write it). LaTeX outside the subset in the last two stays as its `$…$` source, and
+Wikipedia write it), inside a wrapper such as `<section>` too (`formulas inside a section or
+another wrapper of an HTML file are equations`). LaTeX outside the subset in the last two stays as its `$…$` source, and
 MathML without LaTeX as its letters; `create` warns with their number (`formulas_as_text`). In
 `<formula>`, which its writer can correct, it stays an error
 (`reads the formulas of an exported HTML file back as equations, and writes them to .txt`,
