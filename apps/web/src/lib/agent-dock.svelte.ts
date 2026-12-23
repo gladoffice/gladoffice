@@ -16,6 +16,9 @@ export const agentDock = $state<{ open: boolean; focusRequest: number; tab: Agen
   focusRequest: 0,
   tab: 'key',
 })
+let settingsRead = false
+/** The AI button opened the dock before the settings were read. */
+let awaiting = false
 
 /**
  * Opens the dock: on the assistant (the AI button), which the dock turns into the key tab
@@ -23,6 +26,7 @@ export const agentDock = $state<{ open: boolean; focusRequest: number; tab: Agen
  * the key tab).
  */
 export function openAgentDock(tab: AgentDockTab = 'assistant'): void {
+  awaiting = false
   agentDock.tab = tab
   agentDock.open = true
   agentDock.focusRequest += 1
@@ -35,8 +39,18 @@ export function closeAgentDock(): void {
  * configuration), else on the key tab even while an old conversation is kept.
  */
 export function toggleAgentDock(ready: boolean): void {
-  if (agentDock.open) closeAgentDock()
-  else openAgentDock(ready ? 'assistant' : 'key')
+  if (agentDock.open) return closeAgentDock()
+  openAgentDock(ready ? 'assistant' : 'key')
+  awaiting = !settingsRead
+}
+/**
+ * The AI settings are read (after the first paint, so the AI button can come before them): a
+ * press that came first and still shows the key tab goes to the assistant when `ready`.
+ */
+export function agentSettingsRead(ready: boolean): void {
+  settingsRead = true
+  if (awaiting && ready && agentDock.open) showAgentDockTab('assistant')
+  awaiting = false
 }
 /** A dock tab chosen by the user (or Go to AI assistant): it shows and takes the focus. */
 export function showAgentDockTab(tab: AgentDockTab): void {

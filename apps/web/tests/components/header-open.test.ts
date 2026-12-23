@@ -252,6 +252,30 @@ it('the AI button opens the key tab until a usable configuration exists, history
   ai.available = false
 })
 
+it('the AI button pressed before the settings are read moves to the assistant once they prove usable', async () => {
+  vi.resetModules()
+  const { default: FreshHeader } = await import('../../src/components/Header.svelte')
+  const { agentDock } = await import('../../src/lib/agent-dock.svelte')
+  const { setUsable } = await import('../../src/lib/ai-in-use.svelte')
+  const { flushSync: flush, mount: add, unmount: remove } = await import('svelte')
+  const header = add(FreshHeader, { target: document.body })
+  flush()
+  const button = document.getElementById('ai-button')!
+  fireEvent.click(button)
+  expect(agentDock).toMatchObject({ open: true, tab: 'key' })
+  const { focusRequest } = agentDock
+  setUsable(true)
+  expect(agentDock).toMatchObject({ open: true, tab: 'assistant', focusRequest: focusRequest + 1 })
+  // later settings changes move nothing: the user, or the ready offer, chooses the tab
+  setUsable(false)
+  fireEvent.click(button)
+  fireEvent.click(button)
+  expect(agentDock).toMatchObject({ open: true, tab: 'key' })
+  setUsable(true)
+  expect(agentDock.tab).toBe('key')
+  await remove(header)
+})
+
 it('the active tab comes into view from its inline start, in either direction', () => {
   // the strip's box is 100 to 200, with 8 px padding; the tab's box, then the scroll step
   const area = { left: 100, right: 200 }

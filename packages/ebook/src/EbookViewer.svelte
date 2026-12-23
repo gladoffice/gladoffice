@@ -217,6 +217,12 @@
     element.style.cssText = 'display:block;width:100%;height:100%'
     let closed = false
     let timer: ReturnType<typeof setTimeout> | undefined
+    const keepPlace = () => {
+      timer = undefined
+      saved.position = cfi
+      saved.fraction = fraction
+      keep()
+    }
     element.addEventListener('relocate', (event) => {
       const detail = (event as CustomEvent).detail
       fraction = detail.fraction ?? 0
@@ -224,11 +230,7 @@
       chapterHref = detail.tocItem?.href ?? ''
       cfi = detail.cfi ?? ''
       clearTimeout(timer)
-      timer = setTimeout(() => {
-        saved.position = cfi
-        saved.fraction = fraction
-        keep()
-      }, 500)
+      timer = setTimeout(keepPlace, 500)
     })
     element.addEventListener('load', (event) => {
       const { doc, index } = (event as CustomEvent).detail as { doc: Document; index: number }
@@ -312,7 +314,10 @@
       closed = true
       stopPoll()
       window.removeEventListener('blur', blur)
-      clearTimeout(timer)
+      if (timer) {
+        clearTimeout(timer)
+        keepPlace()
+      }
       observer.disconnect()
       media.removeEventListener('change', theme)
       element.close?.()

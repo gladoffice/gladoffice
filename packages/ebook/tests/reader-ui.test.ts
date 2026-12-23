@@ -340,6 +340,14 @@ test('a selection is highlighted or noted; notes are listed, edited, followed an
   frame.remove()
 })
 
+test('a book closed right after a page turn keeps that place', async () => {
+  const { relocate } = await open('book-3')
+  await relocate('epubcfi(/6/4!/4/2)', 'Chapter Two', 0.5)
+  await unmount(app!)
+  app = undefined
+  expect(loadBook('book-3')).toMatchObject({ position: 'epubcfi(/6/4!/4/2)', fraction: 0.5 })
+})
+
 test('a book opens again at its place with its highlights drawn', async () => {
   const { relocate, view } = await open('book-2')
   expect(seen.calls.find((c) => c[0] === 'init')).toEqual(['init', { showTextStart: true }])

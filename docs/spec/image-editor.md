@@ -652,7 +652,8 @@ centers centres the layer`.
 is the layer's content box`, `a flip turns a small layer about its own centre`, `the
 active layer's bounds show with the Move tool and follow the layer`, `an empty layer does
 not move`, `a double-click on a text with the Move tool opens its text box and Move comes
-back when it closes`, `Shift keeps a drag horizontal, vertical or at 45°`, `Alt-drag moves a
+back when it closes`, `the time between the clicks counts, not when a slow device handles
+them`, `Shift keeps a drag horizontal, vertical or at 45°`, `Alt-drag moves a
 duplicate of the layer in one undo step`, `Alt-drag with a selection copies its pixels`;
   E2E (`e2e/web/image-editor-text.spec.ts`): `a double-click with the Move tool edits a text`.
 - **Transform** (selection or, without one, the whole layer): Flip horizontally, Flip

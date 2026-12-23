@@ -225,7 +225,8 @@ export function onPointerDown(ed: EditorState, e: PointerEvent) {
     }
   }
   const [px, py] = toPicture(ed.view, sx, sy)
-  const now = performance.now()
+  // when the press happened: on a slow device it is handled later
+  const now = e.timeStamp
   const { lastDown } = ed
   const clicks =
     now - lastDown.time < 400 && Math.hypot(sx - lastDown.x, sy - lastDown.y) < 6
