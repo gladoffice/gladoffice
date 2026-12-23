@@ -257,8 +257,13 @@ test('the full suite runs set full in its shards and every server spec in the ha
   for (const spec of NEEDS_BASELINES) assert.match(visual, new RegExp(`e2e/web/${spec}`))
   assert.match(visual, /GLADOFFICE_VISUAL_BASELINES:/)
   // missing baselines fail the job: only a run asked to record writes any, and they are kept
-  // as an artifact, since a cache can be evicted between two suites; from this branch or main
-  assert.match(visual, /last-artifact\.sh visual-baselines main "\$GITHUB_REF_NAME"\)"/)
+  // as an artifact, since a cache can be evicted between two suites
+  assert.match(visual, /last-artifact\.sh visual-baselines\)"\n/)
+  // from any branch, as a new one has none of its own, never from a fork; the log says which
+  const last = readFileSync(new URL('tools/ci/last-artifact.sh', repo), 'utf8')
+  assert.match(last, /\.head_repository_id == \.workflow_run\.repository_id/)
+  assert.doesNotMatch(last, /select\([^|]*head_branch/)
+  assert.match(last, /run \$run, branch \$branch, commit \$commit" >&2/)
   assert.doesNotMatch(visual, /actions\/cache|-d visual-baselines/)
   assert.match(visual, /if \[ -z "\$run" \]; then\s+echo "::error::[^\n]+\s+exit 1/)
   assert.match(visual, /update=none\s+if \[ "\$RECORD" = "true" \]; then update=all; fi/)

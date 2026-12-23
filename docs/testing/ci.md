@@ -293,8 +293,9 @@ record new visual-diff baselines after an intended change:
 - `render-harness`: `flow-export`, `video-glyphs`, `video-look` and `video-strokes` with the
   artboard render harness on 4400, on three browsers.
 - `visual-diff`: `e2e/web/visual-diff.spec.ts` against the baselines of the last run
-  whose visual diff passed, on `main` or the same branch: the artifact `visual-baselines`,
-  kept for 90 days and renewed by every pass. Only a run started with
+  whose visual diff passed, on any branch of this repository, never a fork's
+  (`tools/ci/last-artifact.sh`; the step's log names the run, branch and commit): the artifact
+  `visual-baselines`, kept for 90 days and renewed by every pass. Only a run started with
   `record-visual-baselines` records them; without any, or without one state's, the job fails.
   They are uploaded only when the job passes, so a changed look keeps failing until someone
   records it.

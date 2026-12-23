@@ -517,7 +517,8 @@ jobs:
           if-no-files-found: ignore
 
   # The visual diff (e2e/web/visual-diff.spec.ts) against the baselines of the last run
-  # whose visual diff passed. Only a run started with record-visual-baselines records them;
+  # whose visual diff passed, on any branch of this repository: a release candidate's new branch
+  # has none of its own (rel-dev5, 2026-12-23). Only a run started with record-visual-baselines records them;
   # without any the job fails, so it never passes without a comparison. An artifact, not a
   # cache: GitHub evicts a cache early, and every pass renews the artifact's 90 days.
   visual-diff:
@@ -547,12 +548,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run="$(tools/ci/last-artifact.sh visual-baselines main "$GITHUB_REF_NAME")"
+          run="$(tools/ci/last-artifact.sh visual-baselines)"
           if [ -z "$run" ]; then
             echo "::error::There are no visual-diff baselines to compare with. Start the suite with record-visual-baselines to record them."
             exit 1
           fi
-          echo "Baselines of run $run"
           gh run download "$run" --repo "$GITHUB_REPOSITORY" --name visual-baselines --dir visual-baselines
       - name: Compare with the baselines, or record them
         shell: bash
