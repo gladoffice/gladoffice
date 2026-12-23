@@ -149,7 +149,7 @@
     "tts-20261118tts-01.tar": {"tag":"assets-20261118tts","bytes":58052608,"sha256":"eed899a5637e3e86fe1aca2bfa61b20ac0b0a7b3dce527294d37cfefa9919735"}
   },
   "snapshots": {
-    "music": {"pack":"music-20261222-music.tar.zst","tag":"assets-20261222-music","bytes":11332497,"sha256":"21661d70d796303a4b8a5c00381189dabec5ad4dca55d83c650f907ce8a329b6","files":3712},
+    "music": {"pack":"music-20261223-songs.tar.zst","tag":"assets-20261223-songs","bytes":11724837,"sha256":"980a02f081a70251cc60d1af03a3489b222540180ab928ea1cf1c9b9b18b2bd4","files":3712,"commit":"048ecd024cfcb65d31b474ab62f91c894379aba8"},
     "templates": {"pack":"templates-20261222-templates.tar.zst","tag":"assets-20261222-templates","bytes":178493185,"sha256":"87a5227aa4c3735b1f9fe6ec889687e55030dc0d171ee312e1a5b957083bfec3","files":77137,"commit":"12d393d7e91bdf6790d0409552dcf4f5547602a4"}
   },
   "files": {
