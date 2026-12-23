@@ -589,7 +589,11 @@ export async function mountEditor(
       // the revision of the state handed back unencoded; an encoded save answers with the one
       // it mixed (docs/spec/shell.md, Save state)
       const captured = rev
-      const chosen = FORMATS.find((f) => f.id === options?.format)
+      // a plain Save that names the format the document is in already chooses nothing
+      const plain = options?.ownFormat && options.format === format
+      const chosen = plain ? undefined : FORMATS.find((f) => f.id === options?.format)
+      // a restored tab's plain Save, into the file its copy was taken of
+      const intoOwn = !!options?.ownFormat && !!chosen && !!restored
       // a sound edit of a file whose encoding this editor does not write: never another
       // encoding under its name, so Save is Save As (One save rule)
       const unwritable = onDisk && !converted && doc.soundEdited && !sourceTarget()
@@ -636,16 +640,17 @@ export async function mountEditor(
       if (original && info?.newer && options?.background) return { ...original, rev: captured }
       // Save As MP3 or Opus asks the bitrate; Save, a recovery copy and an AI's save take
       // the last one (docs/spec/agent-rpc.md, No editor dialog on an AI save)
-      if (chosen && BITRATES[chosen.id] && !options?.background && !options?.agent) {
+      if (chosen && BITRATES[chosen.id] && !intoOwn && !options?.background && !options?.agent) {
         const kbps = await askBitrate(chosen.id, options?.onProgress)
         if (kbps === null) throw new DOMException('Save canceled', 'AbortError')
         bitrates[chosen.id] = kbps
       }
       // into the opened file itself; a new tab, a recovery copy or a renamed file is another
-      const inPlace = !chosen && !options?.background && onDisk && !converted && !!original
+      const inPlace =
+        intoOwn || (!chosen && !options?.background && onDisk && !converted && !!original)
       // an MP3 encoded back into itself keeps its own bitrate (docs/spec/audio.md, Bitrate)
       const kbps =
-        (inPlace && writing === 'mp3' && original && mp3Kbps(original.bytes)) ||
+        (inPlace && writing === 'mp3' && original && mp3Kbps(restored?.head ?? original.bytes)) ||
         kbpsFor(writing, options?.settings?.bitrate)
       // a recovery copy is written quietly, with no status, and stops for a newer one or a
       // save (stopRecoveryCopy), so a long sound's encodes never pile up

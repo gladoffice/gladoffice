@@ -3056,11 +3056,13 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       when it shows its recovery copy, `copiedRev = editRev`, so the copy is taken again only
       after an edit. A recovery copy may be in another format than the tab's own file (an
       `.xls` file's `.xlsx`): the editor opened
-      that format, so a plain Save of such a tab names the own file's format to the editor
-      (`a restored tab whose recovery copy is in another format saves in its own file's
+      that format, so a plain Save of such a tab names the own file's format to the editor,
+      marked `ownFormat`, as nobody chose it (so does a Save of a tab that was not restored, once
+      it has such a copy; `a restored tab whose recovery copy is in another format saves in its own file's
 format`), and the tab keeps its file's name when that editor reports the copy's. In the
       browser: `a FLAC tab restored after a reload saves over the file with its cover and
-comments` (`e2e/web/save-over-original.spec.ts`). A copy that lacks what the file holds makes that first Save a Save As
+comments`, `a mono 22.05 kHz MP3 saves over its file as one, unasked, after a reload` and `… once it
+has a recovery copy` (`e2e/web/save-over-original.spec.ts`). A copy that lacks what the file holds makes that first Save a Save As
       (`saveAsFirst`): a sound's WAV copy without the tags of its MP3, FLAC or Opus (audio.md,
       Recovery; `a restored sound saves over its file only when its copy kept the tags`), or
       the workbook of a JSON, CSV or TSV file (conversions.md, 6; spreadsheet.md, CSV and TSV

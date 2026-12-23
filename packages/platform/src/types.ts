@@ -325,6 +325,11 @@ export interface EditorSaveOptions {
   /** A user Save As in this format (a `SaveFormat.id`); omission keeps the current one. */
   format?: string
   /**
+   * `format` was not chosen: a plain Save names the tab's own format, as its recovery copy is
+   * in another one, which the editor may have opened (docs/spec/shell.md, Restore).
+   */
+  ownFormat?: true
+  /**
    * An AI's save or export (docs/spec/agent-rpc.md, No editor dialog on an AI save): the
    * editor asks nothing and takes the values used last, or its defaults.
    */

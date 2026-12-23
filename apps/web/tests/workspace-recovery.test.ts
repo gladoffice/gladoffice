@@ -568,15 +568,15 @@ it.each([
       offer[2][0].run()
     }
     const tab = workspace.workspace.tabs[0]!
-    const asked: (string | undefined)[] = []
+    const asked: unknown[] = []
     await workspace.mountInPage(tab, document.createElement('div'), async () => ({
       mountEditor: async (_container, context): Promise<EditorHandle> => {
         // every editor names what it opened: here the copy
         context.onTitle('Data.xlsx')
         return {
-          // the editor opened the workbook: its own format is the one it is told
+          // the editor opened the workbook: its own format is the one it is told, as its own
           save: async (options) => {
-            asked.push(options?.format)
+            asked.push([options?.format, options?.ownFormat])
             return options?.format === 'xls'
               ? officeFile('report', 'Data.xls', 'a,b,c')
               : officeFile('report', 'Data.xlsx', 'workbook, saved')
@@ -591,8 +591,11 @@ it.each([
     }))
     expect(tab.title).toBe('Data.xls')
     expect(await workspace.saveTab(tab)).toBe(true)
-    expect(asked).toEqual(['xls'])
+    expect(asked).toEqual([['xls', true]])
     expect(disk).toBe('a,b,c')
+    // a format chosen in Save As is not the tab's own by that
+    expect(await workspace.saveTab(tab, true, { format: 'xls' })).toBe(true)
+    expect(asked.at(-1)).toEqual(['xls', undefined])
   },
 )
 
