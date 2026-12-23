@@ -244,8 +244,7 @@ export function measureCommentSpots(
  * left the text flow) → print spots. Marked text comes from the editor
  * document, anchored where the hidden run sat; protected blocks (TOC entries,
  * field results) carry no marks, so their deleted runs come from the XML,
- * anchored at the block's last line. A collapsed (fully deleted) block has no
- * box and prints no balloon — Word shows nothing for those either.
+ * anchored at the block's last line.
  */
 export function measureRevisionSpots(
   view: EditorView | null,
