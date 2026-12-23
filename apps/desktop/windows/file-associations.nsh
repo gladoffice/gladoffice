@@ -87,6 +87,18 @@
   Pop $R0
 !macroend
 
+; Deletes a key with no value and no subkey: /ifempty alone looks only at subkeys, and would
+; take another program's default and Open with entries along.
+!macro GLADOFFICE_DELETE_EMPTY KEY
+  Push $R0
+  ClearErrors
+  EnumRegValue $R0 SHCTX "${KEY}" 0
+  ${If} ${Errors}
+    DeleteRegKey /ifempty SHCTX "${KEY}"
+  ${EndIf}
+  Pop $R0
+!macroend
+
 ; Uninstalling, for every type: a default another program (or the user) set since the
 ; install stays; GladOffice's own class as the default gives way to the default kept at
 ; install. Then nothing of GladOffice's is left: no Open with entry, no kept value, no empty
@@ -103,9 +115,9 @@
     WriteRegStr SHCTX "Software\Classes\.${EXT}" "" "$R0"
   ${EndIf}
   DeleteRegValue SHCTX "Software\Classes\.${EXT}\OpenWithProgids" "${CLASS}"
-  DeleteRegKey /ifempty SHCTX "Software\Classes\.${EXT}\OpenWithProgids"
+  !insertmacro GLADOFFICE_DELETE_EMPTY "Software\Classes\.${EXT}\OpenWithProgids"
   DeleteRegValue SHCTX "Software\Classes\.${EXT}" "${CLASS}_backup"
-  DeleteRegKey /ifempty SHCTX "Software\Classes\.${EXT}"
+  !insertmacro GLADOFFICE_DELETE_EMPTY "Software\Classes\.${EXT}"
   Pop $R0
 !macroend
 
@@ -210,8 +222,8 @@
 
 !macro GLADOFFICE_NO_MENU EXT
   DeleteRegKey SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell\GladOffice"
-  DeleteRegKey /ifempty SHCTX "Software\Classes\SystemFileAssociations\.${EXT}\shell"
-  DeleteRegKey /ifempty SHCTX "Software\Classes\SystemFileAssociations\.${EXT}"
+  !insertmacro GLADOFFICE_DELETE_EMPTY "Software\Classes\SystemFileAssociations\.${EXT}\shell"
+  !insertmacro GLADOFFICE_DELETE_EMPTY "Software\Classes\SystemFileAssociations\.${EXT}"
 !macroend
 
 !macro customInit

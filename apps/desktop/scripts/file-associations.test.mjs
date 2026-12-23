@@ -174,6 +174,7 @@ function windowsMachine({
 } = {}) {
   let installed = false
   let updated = false
+  let errors = false
   const macros = new Map()
   for (const [, name, params, body] of nsh.matchAll(
     /^!macro (\S+)([^\n]*)\n([\s\S]*?)^!macroend/gm,
@@ -193,8 +194,9 @@ function windowsMachine({
   const deleteValue = (key, name) => void values(key)?.delete(name)
   const hasSubkeys = (key) =>
     [...keys.keys()].some((other) => other.startsWith(`${key.toLowerCase()}\\`))
+  // NSIS 3.0.4 (electron-builder's): /ifempty looks at subkeys alone, a key with values goes
   const deleteKey = (key, ifEmpty) => {
-    if (ifEmpty && (values(key)?.size || hasSubkeys(key))) return
+    if (ifEmpty && hasSubkeys(key)) return
     for (const other of [...keys.keys()])
       if (other === key.toLowerCase() || other.startsWith(`${key.toLowerCase()}\\`))
         keys.delete(other)
@@ -216,6 +218,10 @@ function windowsMachine({
       const [op, ...rest] = words
       if (op === '${IfNot}' && rest[0] === '${isUpdated}') {
         skipping.push(skipping.at(-1) || updated)
+        continue
+      }
+      if (op === '${If}' && rest[0] === '${Errors}') {
+        skipping.push(skipping.at(-1) || !errors)
         continue
       }
       if (op === '${If}') {
@@ -246,6 +252,8 @@ function windowsMachine({
       else if (op === 'System::Call' && rest[0].includes('GetUserDefaultUILanguage()'))
         vars[`$${/\.(R\d)$/.exec(rest[0])[1]}`] = String(uiLanguage)
       else if (op === 'ReadRegStr') vars[target] = readValue(rest[2], rest[3])
+      else if (op === 'ClearErrors') errors = false
+      else if (op === 'EnumRegValue') errors = !values(rest[2])?.size
       else if (op === 'WriteRegStr') write(rest[1], rest[2], rest[3])
       else if (op === 'DeleteRegValue') deleteValue(rest[1], rest[2])
       else if (op === 'DeleteRegKey' && rest[0] === '/ifempty') deleteKey(rest[2], true)

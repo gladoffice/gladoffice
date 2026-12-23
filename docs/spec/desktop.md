@@ -337,7 +337,9 @@ All of this already exists and is unchanged by the Alpha work:
     GladOffice gives way to the one kept at install. Uninstalling removes GladOffice's
     `OpenWithProgids` entry, the kept `<class>_backup` value, an empty default or one naming
     GladOffice's removed class, and an `OpenWithProgids` key or extension key left empty, for
-    the other formats and for GladOffice's own. Linux has no rank: the desktop file
+    the other formats and for GladOffice's own. Empty means no value and no subkey: NSIS's
+    `DeleteRegKey /ifempty` looks at subkeys alone, and until 2026-12-23 it took other
+    programs' defaults and Open with entries along (`GLADOFFICE_DELETE_EMPTY`). Linux has no rank: the desktop file
     lists every MIME type and the desktop environment keeps the user's defaults.
     `com.gladoffice.GladOffice.xml` holds GladOffice's own types, with one exception (owner
     decision, 2026-12-16): it also defines MusicXML's two registered types,
