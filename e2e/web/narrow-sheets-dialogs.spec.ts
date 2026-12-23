@@ -49,12 +49,17 @@ async function ribbon(frame: FrameLocator, tab: string, group: string, name: str
   if ((await tabButton.getAttribute('aria-selected')) !== 'true') await clickReachable(tabButton)
   const section = frame.locator(`.ribbon-group[aria-label="${group}"]`)
   const folded = section.locator('.ribbon-group-fold')
-  if (await folded.count()) await clickReachable(folded)
-  await clickReachable(
-    section
-      .getByRole('button', { name, exact: typeof name === 'string' })
-      .and(frame.locator('button:not(.ribbon-group-fold)')),
-  )
+  const command = section
+    .getByRole('button', { name, exact: typeof name === 'string' })
+    .and(frame.locator('button:not(.ribbon-group-fold)'))
+  // A tab just opened is fitted, and fitted again when its web fonts arrive: each fit draws the
+  // folded groups anew, so a press on one can be lost until its list is open.
+  await expect(async () => {
+    if ((await folded.count()) && (await folded.getAttribute('aria-expanded')) !== 'true')
+      await clickReachable(folded)
+    await expect(command).toBeVisible({ timeout: 1000 })
+  }).toPass({ timeout: 30000 })
+  await clickReachable(command)
 }
 async function fileMenu(frame: FrameLocator, item: RegExp) {
   await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))

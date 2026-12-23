@@ -2,6 +2,7 @@
 // Spot healing brush (docs/spec/image-editor.md, Retouch tools): painting marks an area,
 // shown as a tint; on release the content-aware fill (the patch worker) fills it from the
 // pixels round it, searching only near the stroke. One undo step.
+import '../late/words'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { capturePaintTarget } from '../editor/lock'
 import { fillMode } from '../fill-mode'
