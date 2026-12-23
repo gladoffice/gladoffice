@@ -22,6 +22,10 @@ export interface Launched {
 function runOf(userData: string, extraSwitches: string[], extraEnv: Record<string, string> = {}) {
   const env: Record<string, string> = { ...(process.env as Record<string, string>) }
   env.GLADOFFICE_USER_DATA = userData
+  // no session bus: the shortcut portal's question about the quick bar's shortcut and Show in
+  // folder's file manager would appear on the desktop of the person at the machine. A spec that
+  // needs a bus starts its own (dbus-run-session) and names it in extraEnv
+  if (process.platform === 'linux') env.DBUS_SESSION_BUS_ADDRESS = 'unix:path=/nonexistent'
   Object.assign(env, extraEnv)
   const switches = [...extraSwitches]
   if (process.platform === 'linux') {
