@@ -5,6 +5,7 @@ import type { EditorCapture, EditorContext, EditorHandle, OfficeFile } from '@gl
 // does not need (apps/web/config/shared-helpers.ts, platformBasics)
 import { isPlatformCancellation } from '@gladoffice/platform/errors'
 import { decodeText } from '@gladoffice/platform/text'
+import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { setToastLoader } from '@gladoffice/ui/toast-bus'
 import App from './App.svelte'
 import { createLazySvgAgentSurface } from './agent/lazy'
@@ -102,6 +103,8 @@ export async function mountEditor(
     const decoded = decodeText(original.bytes)
     if (!decoded) throw new Error(editor.t('toast.openFailed'))
     openSvgText(editor, decoded.text, name, context)
+    // reading and drawing a large file are a long task each: the page gets a turn between them
+    await yieldToMain()
   } else {
     // A new document: a blank artboard, ready to draw on.
     editor.document.replaceProject(createBlankProject(), true)

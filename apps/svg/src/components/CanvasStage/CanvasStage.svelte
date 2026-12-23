@@ -22,6 +22,7 @@
   import { adjustHandles, handleKit, layerMenu, textEditBox } from '../../lazy-parts'
   import BoneOverlay from './BoneOverlay.svelte'
   import CanvasNode from './CanvasNode.svelte'
+  import { FIRST_DRAW, FirstDraw } from './first-draw.svelte'
   import SceneDefs from './SceneDefs.svelte'
   import { RENDER_ID_PREFIX, TEXT_DRAFT, type TextDraftView } from './scene'
   import SelectionOverlay from './SelectionOverlay.svelte'
@@ -42,6 +43,7 @@
   setContext(RENDER_ID_PREFIX, idScope.prefix)
 
   const project = $derived(editor.document.project)
+  const firstDraw = setContext(FIRST_DRAW, new FirstDraw(() => project))
   const artboardWidth = $derived(project.width)
   const artboardHeight = $derived(project.height)
   const displayProject = $derived(editor.displayProject)
@@ -323,7 +325,7 @@
             <!-- offline without the overlay: nothing to draw -->
           {/await}
         {/if}
-        {#each project.rootIds as id (id)}
+        {#each firstDraw.of(project.rootIds) as id (id)}
           <CanvasNode nodes={renderProject.nodes} {id} />
         {/each}
       </g>

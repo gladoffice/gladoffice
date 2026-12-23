@@ -9,6 +9,7 @@
   import { arcPathData, isPartialEllipse } from '../../model/arc'
   import { clipShapeOf, drawnChildren } from '../../model/clip'
   import { canvasMarkup } from '../../io/svg-preserve'
+  import { FIRST_DRAW, type FirstDraw } from './first-draw.svelte'
   import {
     clipId,
     effectAttributes,
@@ -35,6 +36,7 @@
   const idPrefix = getContext<string | undefined>(RENDER_ID_PREFIX) ?? ''
   // an onion-skin ghost: no node ids, so nothing finds it as the node (scene.ts)
   const ghost = getContext<boolean | undefined>(GHOST_RENDER) === true
+  const firstDraw = getContext<FirstDraw | undefined>(FIRST_DRAW)
   const textDraft = getContext<TextDraftView | undefined>(TEXT_DRAFT)
   const node = $derived(nodes[id])
   // a text being edited in place is drawn with what is typed (scene.ts, TEXT_DRAFT)
@@ -50,6 +52,7 @@
 
 {#if node && node.visible && !ancestors.has(id)}
   {#if node.type === 'group'}
+    {@const children = drawnChildren({ nodes }, node)}
     <g
       {...preservedAttributes(node)}
       {...effectAttributes(node, idPrefix)}
@@ -60,7 +63,7 @@
       style:pointer-events={node.locked ? 'none' : undefined}
       opacity={node.opacity}
     >
-      {#each drawnChildren({ nodes }, node) as childId (childId)}
+      {#each firstDraw ? firstDraw.of(children) : children as childId (childId)}
         <CanvasNode {nodes} id={childId} ancestors={nextAncestors} />
       {/each}
     </g>

@@ -115,6 +115,17 @@ right-click`.
   `EditorContext`, serialises for Save and recovery through the handle, asks for Save with
   `request('save')` on Mod+S, exports through `context.exportFile`, and opens a derived
   document (an imported Lottie file) through `context.openNew`.
+- **A large drawing opens in steps** (2026-12-23), so the window answers between them: the
+  markup is parsed once and imported in one task (about 1 s of work for 17,000 paths, still
+  to be split), the page gets a turn before the editor mounts, and the canvas first
+  draws at most 100 layers of each list (the drawing's, a group's), then half as many more a
+  turn until every list is whole (`CanvasStage/first-draw.svelte.ts`). From then on, and in a
+  drawing without a longer list, every change draws at once. The model, the Layers panel,
+  saving and exports have every layer from the start; the drawing ends the same. Acceptance:
+  `a long layer list is drawn in steps, in order, then whole`, `a layer added after the first
+draw shows at once` (`CanvasStage.first-draw.test.ts`), `the import parses the markup once`
+  (`io/svg-file.test.ts`); E2E (`e2e/web/large-open.spec.ts`): `a large SVG opens whole in the
+SVG Vector editor and as a picture`.
 - **State:** all editor state is per instance (several SVG tabs at once), created by
   `mountEditor` and released by `dispose()`: no module-level stores, window listeners or
   timers outlive a tab.

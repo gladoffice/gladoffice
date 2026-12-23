@@ -161,7 +161,7 @@ function parse(text: string): Document | null {
 }
 
 /** The SVG without this editor's metadata, so a fresh import does not keep a stale copy. */
-function withoutMetadata(document: Document, element: Element): string {
+function withoutMetadata(document: Document, element: Element): Document {
   const parent = element.parentElement
   element.remove()
   if (
@@ -171,15 +171,16 @@ function withoutMetadata(document: Document, element: Element): string {
   ) {
     parent.remove()
   }
-  return new XMLSerializer().serializeToString(document)
+  return document
 }
 
-function importedProject(markup: string, fileName: string, boneGroups = false): OpenedSvg {
+/** The import of a parsed SVG, which it uses up; text that did not parse throws. */
+function importedProject(svg: Document | string, fileName: string, boneGroups = false): OpenedSvg {
   // the Dublin Core becomes the project's info, not a kept copy beside it (svg-info.ts)
-  const { text, info } = takeDublinCore(markup)
+  const info = typeof svg === 'string' ? undefined : takeDublinCore(svg)
   const result = (() => {
     try {
-      return importSvg(text, { measureBBox: measureMarkupBBox, boneGroups })
+      return importSvg(svg, { measureBBox: measureMarkupBBox, boneGroups })
     } finally {
       // The measurer mounts the imported document off-screen; drop it once done.
       releaseMarkupMeasurements()
@@ -205,9 +206,9 @@ function importedProject(markup: string, fileName: string, boneGroups = false): 
  * A library asset (docs/spec/svg-asset-library.md, 11) opens rigged: its bone groups become
  * groups attached to the bones of its metadata, which is not kept in the drawing.
  */
-function openedAsset(document: Document, element: Element, text: string, fileName: string) {
+function openedAsset(document: Document, element: Element, fileName: string) {
   const meta = readAssetMetadata(element.textContent ?? '')
-  if (!meta) return importedProject(text, fileName)
+  if (!meta) return importedProject(document, fileName)
   const [x = 0, y = 0] = (document.documentElement.getAttribute('viewBox') ?? '')
     .trim()
     .split(/[\s,]+/)
@@ -238,7 +239,7 @@ function newerMinorOf(json: string): FormatVersion | undefined {
 function markupOnly(text: string, fileName: string): OpenedSvg {
   const document = parse(text)
   const element = document?.getElementsByTagNameNS(GLADOFFICE_SVG_NAMESPACE, 'svg')[0]
-  if (!document || !element) return importedProject(text, fileName)
+  if (!document || !element) return importedProject(document ?? text, fileName)
   return importedProject(withoutMetadata(document, element), fileName)
 }
 
@@ -267,8 +268,8 @@ export function readSvgFile(text: string, fileName: string): OpenedSvg {
   const document = parse(text)
   const element = document?.getElementsByTagNameNS(GLADOFFICE_SVG_NAMESPACE, 'svg')[0]
   const asset = document?.getElementsByTagNameNS(ASSET_NAMESPACE, 'asset')[0]
-  if (document && !element && asset) return openedAsset(document, asset, text, fileName)
-  if (!document || !element) return importedProject(text, fileName)
+  if (document && !element && asset) return openedAsset(document, asset, fileName)
+  if (!document || !element) return importedProject(document ?? text, fileName)
   let result: ReturnType<typeof deserializeProject>
   try {
     result = deserializeProject(element.textContent ?? '', element.getAttribute('version') === '1')

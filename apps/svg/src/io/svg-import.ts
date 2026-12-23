@@ -807,16 +807,19 @@ function selectorList(unsupported: string[]): string {
   return unsupported.map((rule) => rule.split('{')[0].trim() || rule).join(', ')
 }
 
-/** Parse a static SVG document into the editor's scene graph. */
+/** A static SVG, as markup or parsed (the import uses it up), as the editor's scene graph. */
 export function importSvg(
-  svgText: string,
+  svg: string | Document,
   options: SvgImportOptions = {},
 ): {
   project: Project
   warnings: string[]
   warningMessages: TranslationMessage[]
 } {
-  const document = new DOMParser().parseFromString(trustedHtml(svgText), 'image/svg+xml')
+  const document =
+    typeof svg === 'string'
+      ? new DOMParser().parseFromString(trustedHtml(svg), 'image/svg+xml')
+      : svg
   const parseError = document.querySelector('parsererror')
   const root = document.documentElement
   if (parseError || root.localName.toLowerCase() !== 'svg') {
