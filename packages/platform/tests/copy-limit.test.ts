@@ -241,6 +241,34 @@ it('a file whose copy went opens from disk, asking first, and its copy is kept a
   expect(await listed()).toEqual(['a', 'b'])
 })
 
+it('a file that may be read but not written is read without asking', async () => {
+  await store(['a', 'b'])
+  const { storage, platform, listed, limit } = tab()
+  await listed()
+  await limit(10)
+  const get = storage.get.bind(storage)
+  storage.get = async <T>(name: StoreName, key: string) => {
+    if (name !== 'handles') return get<T>(name, key)
+    const queryPermission = async ({ mode }: { mode: string }) =>
+      mode === 'read' ? 'granted' : 'prompt'
+    return { id: key, handle: { ...handleOf('a.txt'), queryPermission } } as T
+  }
+  expect(await platform.files.get('a')).toMatchObject({ name: 'a.txt' })
+  expect(asked).not.toHaveBeenCalled()
+})
+
+it('a renamed file whose copy went stays listed, and this session asks where to save it', async () => {
+  await store(['a', 'b'])
+  const { storage, platform, listed, limit } = tab()
+  await listed()
+  await limit(10)
+  expect(await platform.files.rename!('a', 'renamed.txt')).toBe('save-as')
+  expect(await listed()).toEqual(['b', 'a'])
+  expect(await storage.get('handles', 'a')).toBeDefined()
+  await platform.files.save({ ...file('a'), name: 'renamed.txt', bytes: new Uint8Array(3) })
+  expect(disk.get('a.txt')).toBe('0123456789')
+})
+
 it('a refusal or a file that cannot be reached says so and keeps the entry', async () => {
   await store(['a', 'b'])
   const { platform, listed, limit } = tab()
@@ -248,7 +276,7 @@ it('a refusal or a file that cannot be reached says so and keeps the entry', asy
   await limit(10)
   permission = 'denied'
   await expect(platform.files.get('a', { ask: true })).rejects.toMatchObject({
-    code: 'permission-denied',
+    code: 'read-denied',
   })
   expect(await listed()).toEqual(['b', 'a'])
   permission = 'granted'

@@ -438,6 +438,7 @@ export default {
   bridgeConnected: '外部AI已连接：{name}',
   bridgeDisconnect: '断开连接',
   errorPermissionDenied: '浏览器拒绝了权限。文档仍处于打开状态，请允许访问或使用“另存为”。',
+  errorReadDenied: '未获准读取文件。请重新打开并允许访问。',
   errorStorageFull: '浏览器存储空间已满。请先下载文档，再清除存储或关闭此标签页。',
   errorStorageUnavailable: '此浏览器无法打开本地存储，因此标签页关闭后将无法恢复文档。',
   errorStorageBlocked: '另一个GladOffice标签页正在阻止存储更新。请关闭该标签页后重试。',

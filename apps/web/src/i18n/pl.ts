@@ -458,6 +458,7 @@ export default {
   bridgeDisconnect: 'Rozłącz',
   errorPermissionDenied:
     'Przeglądarka odmówiła uprawnień. Dokument jest nadal otwarty; zezwól na dostęp lub użyj opcji Zapisz jako.',
+  errorReadDenied: 'Nie zezwolono na odczyt pliku. Otwórz go ponownie i zezwól na dostęp.',
   errorStorageFull:
     'Pamięć przeglądarki jest pełna. Pobierz dokument, zanim wyczyścisz pamięć lub zamkniesz tę kartę.',
   errorStorageUnavailable:

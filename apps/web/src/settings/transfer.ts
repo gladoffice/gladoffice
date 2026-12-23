@@ -171,7 +171,7 @@ const FOLDERS = { files: 'documents/files/', recovery: 'documents/recovery/' } a
 /**
  * The backup zip: `settings.json` and each document as its bytes and its metadata. The recent
  * files are read and packed one at a time. `leftOut` counts those on disk only (`away`) that
- * the browser may not read without asking.
+ * were moved or deleted, or that the browser may not read without asking.
  */
 export async function backupZip(
   settings: SettingsFile,

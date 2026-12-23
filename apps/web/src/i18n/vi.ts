@@ -455,6 +455,7 @@ export default {
   bridgeDisconnect: 'Ngắt kết nối',
   errorPermissionDenied:
     'Trình duyệt đã từ chối cấp quyền. Tài liệu của bạn vẫn đang mở; hãy cho phép truy cập hoặc dùng Lưu dưới dạng.',
+  errorReadDenied: 'Việc đọc tệp không được cho phép. Hãy mở lại tệp và cho phép truy cập.',
   errorStorageFull:
     'Bộ nhớ của trình duyệt đã đầy. Hãy tải tài liệu xuống trước khi xóa bộ nhớ hoặc đóng thẻ này.',
   errorStorageUnavailable:

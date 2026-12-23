@@ -459,6 +459,8 @@ export default {
   bridgeDisconnect: 'Disconnetti',
   errorPermissionDenied:
     'Il browser ha negato l’autorizzazione. Il documento è ancora aperto: consenti l’accesso o usa Salva con nome.',
+  errorReadDenied:
+    'La lettura del file non è stata consentita. Aprilo di nuovo e consenti l’accesso.',
   errorStorageFull:
     'L’archiviazione del browser è piena. Scarica il documento prima di svuotare l’archiviazione o chiudere questa scheda.',
   errorStorageUnavailable:

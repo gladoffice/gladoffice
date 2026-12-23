@@ -459,6 +459,8 @@ export default {
   bridgeDisconnect: '切断',
   errorPermissionDenied:
     'ブラウザーがアクセス許可を拒否しました。ドキュメントは開いたままです。アクセスを許可するか、名前を付けて保存を使用してください。',
+  errorReadDenied:
+    'ファイルの読み取りが許可されませんでした。もう一度開いて、アクセスを許可してください。',
   errorStorageFull:
     'ブラウザーのストレージがいっぱいです。ストレージを消去するかこのタブを閉じる前に、ドキュメントをダウンロードしてください。',
   errorStorageUnavailable:

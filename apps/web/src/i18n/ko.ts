@@ -453,6 +453,7 @@ export default {
   bridgeDisconnect: '연결 끊기',
   errorPermissionDenied:
     '브라우저에서 권한을 거부했습니다. 문서는 계속 열려 있습니다. 액세스를 허용하거나 다른 이름으로 저장을 사용하세요.',
+  errorReadDenied: '파일 읽기가 허용되지 않았습니다. 파일을 다시 열고 액세스를 허용하세요.',
   errorStorageFull:
     '브라우저 저장소가 가득 찼습니다. 저장소를 비우거나 이 탭을 닫기 전에 문서를 다운로드하세요.',
   errorStorageUnavailable:

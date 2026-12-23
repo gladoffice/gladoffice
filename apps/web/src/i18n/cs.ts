@@ -458,6 +458,7 @@ export default {
   bridgeDisconnect: 'Odpojit',
   errorPermissionDenied:
     'Prohlížeč odepřel oprávnění. Dokument zůstává otevřený; povolte přístup nebo použijte Uložit jako.',
+  errorReadDenied: 'Čtení souboru nebylo povoleno. Otevřete ho znovu a povolte přístup.',
   errorStorageFull:
     'Úložiště prohlížeče je plné. Než úložiště vymažete nebo tuto kartu zavřete, stáhněte si dokument.',
   errorStorageUnavailable:

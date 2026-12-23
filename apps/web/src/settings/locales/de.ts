@@ -23,7 +23,7 @@ export default {
   settingsExportDocuments: 'Auch die in diesem Browser gespeicherten Dokumente sichern',
   settingsExportSize: 'ca. {size}',
   settingsExportLeftOut:
-    'Nicht in die Sicherung aufgenommene Dokumente: {n}. Der Browser darf sie nicht ohne Nachfrage vom Datenträger lesen. Öffnen Sie sie unter „Zuletzt verwendet“ und exportieren Sie dann erneut.',
+    'Nicht in die Sicherung aufgenommene Dokumente: {n}. Sie sind nur auf dem Datenträger gespeichert und wurden verschoben oder gelöscht, oder zum Lesen ist Ihre Berechtigung erforderlich. Öffnen Sie sie unter „Zuletzt verwendet“ oder, falls sie verschoben wurden, vom Datenträger und exportieren Sie dann erneut.',
   settingsExportKeys: 'Schlüssel für KI-Anbieter werden nie exportiert.',
   settingsImport: 'Einstellungen importieren…',
   settingsImportInvalid: 'Dies ist keine Einstellungsdatei von GladOffice.',

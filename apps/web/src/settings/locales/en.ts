@@ -24,7 +24,7 @@ export const en = {
   settingsExportDocuments: 'Also back up documents stored in this browser',
   settingsExportSize: 'about {size}',
   settingsExportLeftOut:
-    'Documents left out of the backup: {n}. The browser may not read them from disk without asking. Open them from Recent files, then export again.',
+    'Documents left out of the backup: {n}. They are kept only on disk, and were moved or deleted, or need your permission to be read. Open them from Recent files or, if they were moved, from disk, then export again.',
   settingsExportKeys: 'AI provider keys are never exported.',
   settingsImport: 'Import settings…',
   settingsImportInvalid: 'This is not a GladOffice settings file.',

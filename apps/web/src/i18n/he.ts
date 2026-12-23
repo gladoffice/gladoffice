@@ -446,6 +446,7 @@ export default {
   bridgeDisconnect: 'ניתוק',
   errorPermissionDenied:
     'הדפדפן דחה את ההרשאה. המסמך שלך עדיין פתוח; אפשר גישה או השתמש ב״שמירה בשם״.',
+  errorReadDenied: 'קריאת הקובץ לא אושרה. פתח אותו שוב ואפשר גישה.',
   errorStorageFull:
     'אחסון הדפדפן מלא. יש להוריד את המסמך לפני ניקוי האחסון או סגירת הכרטיסייה הזו.',
   errorStorageUnavailable:

@@ -463,6 +463,8 @@ export default {
   bridgeDisconnect: 'Loskoppelen',
   errorPermissionDenied:
     'De browser heeft de toestemming geweigerd. Je document is nog geopend; sta toegang toe of gebruik Opslaan als.',
+  errorReadDenied:
+    'Er is geen toestemming gegeven om het bestand te lezen. Open het opnieuw en sta toegang toe.',
   errorStorageFull:
     'De opslag van de browser is vol. Download je document voordat je de opslag wist of dit tabblad sluit.',
   errorStorageUnavailable:

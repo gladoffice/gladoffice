@@ -23,7 +23,7 @@ export default {
   settingsExportDocuments: 'Incluir también los documentos guardados en este navegador',
   settingsExportSize: 'aprox. {size}',
   settingsExportLeftOut:
-    'Documentos que quedaron fuera de la copia de seguridad: {n}. El navegador no puede leerlos del disco sin pedir permiso. Ábrelos desde Archivos recientes y vuelve a exportar.',
+    'Documentos que quedaron fuera de la copia de seguridad: {n}. Solo están guardados en el disco y se han movido o eliminado, o se necesita tu permiso para leerlos. Ábrelos desde Archivos recientes o, si se han movido, desde el disco, y vuelve a exportar.',
   settingsExportKeys: 'Las claves de los proveedores de IA nunca se exportan.',
   settingsImport: 'Importar configuración…',
   settingsImportInvalid: 'Este archivo no contiene una configuración de GladOffice.',

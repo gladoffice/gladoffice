@@ -2015,7 +2015,8 @@ nothing`, `packages/platform/tests/error-report.test.ts`).
 - **Only for unexpected failures.** A refusal about the user's own input is told, never
   offered for a report: a file name with another extension (`wrong-extension`), a folder
   that is not a GladOffice document (`not-a-package`), a document made by a newer GladOffice
-  (`newer-package`, `newer-file`) or of another kind (`other-kind`), and a folder picked for
+  (`newer-package`, `newer-file`) or of another kind (`other-kind`), a recent file the user did not
+  let the browser read (`read-denied`), and a folder picked for
   Keep history in a folder… that does not hold the document. `isInputError` in
   `@gladoffice/platform/error-report` decides it once, following an error's `cause`:
   `canCopyEditorError(error)` is false for such an error (the editors' error toasts, the

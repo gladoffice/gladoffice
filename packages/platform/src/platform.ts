@@ -642,7 +642,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     const handle = (await storage.get<StoredHandle>('handles', id))?.handle
     if (!handle) return undefined
     if (ask) return openAway({ id, handle })
-    const leave = (await handle.queryPermission?.({ mode: 'readwrite' })) ?? 'granted'
+    const leave = (await handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
     // moved or deleted since, or on a platform that never reads a document back
     return leave === 'granted' ? readHandle(handle, id).catch(() => undefined) : undefined
   }
@@ -656,7 +656,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       (await handle.queryPermission(mode)) !== 'granted' &&
       (await handle.requestPermission?.(mode)) !== 'granted'
     )
-      throw new DOMException('Reading the file was not allowed.', 'NotAllowedError')
+      throw new PlatformError('Reading the file was not allowed.', 'read-denied', 'Read file')
     const file = await readHandle(handle, id)
     await keepOpened([{ file, handle: stored }])
     handles.set(id, handle)
@@ -703,7 +703,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     if (stored) mutations.push(...keepMutations({ ...stored, file: { ...stored.file, name } }))
     // The handle still names the old file: a tab reopened from Recent has no Save As
     // promise, so without the handle its next Save asks where instead of overwriting.
-    if (handle) mutations.push({ store: 'handles', key: id, delete: true })
+    // A file with no stored copy keeps it: only the handle leads to it, under its old name.
+    if (stored && handle) mutations.push({ store: 'handles', key: id, delete: true })
     if (mutations.length) await storage.write(mutations)
     if (!handle) return 'none'
     handles.set(id, null)

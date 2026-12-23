@@ -463,6 +463,8 @@ export default {
   bridgeDisconnect: 'Déconnecter',
   errorPermissionDenied:
     'Le navigateur a refusé l’autorisation. Votre document reste ouvert ; autorisez l’accès ou utilisez Enregistrer sous.',
+  errorReadDenied:
+    'La lecture du fichier n’a pas été autorisée. Ouvrez-le à nouveau et autorisez l’accès.',
   errorStorageFull:
     'Le stockage du navigateur est plein. Téléchargez votre document avant de vider le stockage ou de fermer cet onglet.',
   errorStorageUnavailable:

@@ -817,7 +817,11 @@ keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`).
       notice says so: "This browser cannot rename the file on disk…" on the web, "The file
       on disk keeps its old name…" in the desktop app, which has no browser to blame and
       does not rename on disk yet (`renameSavesAnewDesktop`; renaming there is a Beta line
-      in TODO.md; owner decision, 2026-12-17);
+      in TODO.md; owner decision, 2026-12-17). A file kept on disk only (`away`) keeps its
+      stored handle, or Recent files would lose it: this session's next Save asks where, and
+      opened again in a later session it is the old file under its old name (`a renamed file
+whose copy went stays listed, and this session asks where to save it`,
+      `packages/platform/tests/copy-limit.test.ts`);
     - a document never saved, or saved by download, has no file to rename: its next save
       or download takes the new name.
 
@@ -2278,7 +2282,8 @@ piece in place and opens it in the Music editor`.
       again in another window meanwhile stays.
       The file stays in Recent files (its record says `away`), under its star if it gets one,
       and opens from disk through its handle, asking for permission if the browser wants it;
-      then its copy is kept again. If the file cannot be reached (moved, deleted, its drive
+      then its copy is kept again. A refusal (`read-denied`) says to open it again and allow
+      access, and offers no report. If the file cannot be reached (moved, deleted, its drive
       unplugged), the error shows and the entry stays; the user can remove it. An older
       app's tab does not list such a file. A backup holds it only when it may be read without
       asking, and says how many it left out (Settings › Back up). Nothing else in the UI tells
@@ -3849,7 +3854,9 @@ Region choice storage refused`.
     Its estimated size, of the stored copies only, shows beside the checkbox. A recent file
     kept on disk only (`away`) is read from there when the browser may do so without asking;
     after the export a notice that stays says how many were left out (`settingsExportLeftOut`)
-    and how to get them in. Tests: `a backup counts the files it leaves out, whose copy went and
+    (moved, deleted, or not to be read without asking) and how to get them in. Only leave to
+    read is needed, not to write (`a file that may be read but not written is read without
+asking`, `packages/platform/tests/copy-limit.test.ts`). Tests: `a backup counts the files it leaves out, whose copy went and
 whose read has to ask`, `a backup without some files says how many, and a whole one says
 nothing` (`apps/web/tests/components/settings-backup.test.ts`). The zip is written with fflate, which the
     repository already uses.

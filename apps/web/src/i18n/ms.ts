@@ -458,6 +458,7 @@ export default {
   bridgeDisconnect: 'Putuskan sambungan',
   errorPermissionDenied:
     'Pelayar menolak kebenaran. Dokumen anda masih terbuka; benarkan akses atau gunakan Simpan Sebagai.',
+  errorReadDenied: 'Pembacaan fail tidak dibenarkan. Buka semula fail itu dan benarkan akses.',
   errorStorageFull:
     'Storan pelayar penuh. Muat turun dokumen anda sebelum mengosongkan storan atau menutup tab ini.',
   errorStorageUnavailable:

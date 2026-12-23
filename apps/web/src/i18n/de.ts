@@ -464,6 +464,8 @@ export default {
   bridgeDisconnect: 'Trennen',
   errorPermissionDenied:
     'Der Browser hat die Berechtigung verweigert. Ihr Dokument ist weiterhin geöffnet; erlauben Sie den Zugriff oder verwenden Sie „Speichern unter“.',
+  errorReadDenied:
+    'Das Lesen der Datei wurde nicht erlaubt. Öffnen Sie sie erneut und erlauben Sie den Zugriff.',
   errorStorageFull:
     'Der Browser-Speicher ist voll. Laden Sie Ihr Dokument herunter, bevor Sie den Speicher leeren oder diesen Tab schließen.',
   errorStorageUnavailable:
