@@ -59,10 +59,9 @@ async function openAlignment(
     await selectCell(page, frame, ref)
     await page.keyboard.press('ControlOrMeta+1')
     await dialog.getByRole('tab', { name: 'Alignment', exact: true }).click({ timeout: 5000 })
-    await expect(dialog.getByRole('button', { name: 'Horizontal', exact: true })).toHaveText(
-      horizontal,
-      { timeout: 1000 },
-    )
+    await expect(dialog.getByRole('combobox', { name: 'Horizontal' })).toHaveText(horizontal, {
+      timeout: 1000,
+    })
   }).toPass({ timeout: 60_000 })
 }
 
@@ -95,7 +94,7 @@ test('the distributed fixture opens and Format Cells sets distributed alignment'
   const justify = dialog.getByRole('checkbox', { name: 'Justify distributed' })
   await expect(justify).toBeEnabled()
   await expect(justify).not.toBeChecked()
-  await dialog.getByRole('button', { name: 'Vertical', exact: true }).click()
+  await dialog.getByRole('combobox', { name: 'Vertical' }).click()
   await frame.getByRole('option', { name: 'Distributed', exact: true }).click()
   await justify.check()
   // a non-zero indent turns it off, as in Excel
