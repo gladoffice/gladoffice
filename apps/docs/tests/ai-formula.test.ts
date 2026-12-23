@@ -216,6 +216,56 @@ describe('AI formula generation: <formula> tag', () => {
     expect(runs.find((r) => r.math)!.math!.omml).toBe(display)
   })
 
+  it('an AI rewrite keeps the same equation inline and on a line of its own apart', async () => {
+    const { editorExtensions } = await import('@gladoffice/docs-core/editor/extensions')
+    const inline = '<m:oMath><m:r><m:t>x=1</m:t></m:r></m:oMath>'
+    const display = `<m:oMathPara>${inline}</m:oMathPara>`
+    const words = (text: string) => `<w:r><w:t xml:space="preserve">${text}</w:t></w:r>`
+    const rewrite = async (equations: string[], edit: (html: string) => string) => {
+      const [first, second] = equations
+      const parsed = await parseDocx(
+        await buildDocx({
+          bodyXml: `<w:p>${words('Let ')}${first}${words(' so ')}${second}${words(' end')}</w:p>`,
+        }),
+      )
+      const editor = new Editor({
+        element: document.createElement('div'),
+        extensions: editorExtensions,
+        content: blocksToPmDoc(parsed.blocks) as never,
+      })
+      const range = { startBlockIndex: 0, endBlockIndex: 0 }
+      const read = await executeTool(
+        editor,
+        { id: 'r', name: 'read_blocks', input: range },
+        NUM_IDS,
+      )
+      const html = edit(read.output)
+      await executeTool(
+        editor,
+        { id: 'w', name: 'replace_blocks', input: { ...range, html } },
+        NUM_IDS,
+      )
+      const kept: string[] = []
+      editor.state.doc.descendants((node) => {
+        if (node.type.name === 'docInlineMath') kept.push(String(node.attrs.omml))
+      })
+      const blocks = editor.state.doc.childCount
+      editor.destroy()
+      return { kept, blocks }
+    }
+    for (const equations of [
+      [inline, display],
+      [display, inline],
+    ]) {
+      expect(await rewrite(equations, (html) => html)).toEqual({ kept: equations, blocks: 1 })
+      // one paragraph made into two
+      expect(await rewrite(equations, (html) => html.replace(' so ', '</p><p>so '))).toEqual({
+        kept: equations,
+        blocks: 2,
+      })
+    }
+  })
+
   it('invalid LaTeX fails the whole call and leaves the document unchanged', async () => {
     const { editor } = await createBlankEditor()
     const before = JSON.stringify(editor.getJSON())

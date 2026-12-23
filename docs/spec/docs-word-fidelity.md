@@ -369,7 +369,9 @@ footnotes in its fill`
   paragraph, so the text is shown, read, exported and kept by an edit. The atom is drawn on a
   line of its own, in display size, and keeps its `m:oMathPara` when the paragraph, the
   equation or an AI rewrite around it is saved; an edited paragraph writes one `m:oMathPara`
-  for each equation of a wrapper that held several. What stands around an equation (a tracked
+  for each equation of a wrapper that held several. An AI rewrite matches equations by their
+  LaTeX, each old one once and in order, so the same equation inline and on a line of its own
+  stays both. What stands around an equation (a tracked
   change, a comment, a content control, a link) stays: docs-source-roundtrip.md, Writer hygiene.
 - **Alignment.** A display equation is placed by `m:oMathParaPr/m:jc`: `left` and
   `right` as given, `center` and `centerGroup` (the default) centred; the paragraph's own
@@ -392,7 +394,7 @@ Tests:
 - `apps/docs/tests/svelte-insert.test.ts`: `re-editing a display equation beside text keeps its
 m:oMathPara`
 - `apps/docs/tests/ai-formula.test.ts`: `an AI rewrite of the text beside a display equation keeps
-its m:oMathPara`
+its m:oMathPara`, `an AI rewrite keeps the same equation inline and on a line of its own apart`
 - `e2e/web/docs-display-equations.spec.ts`: `a display equation beside text takes a line of its own`
 
 ## 7. Drawing shapes
