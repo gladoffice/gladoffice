@@ -5,6 +5,7 @@ import { describe, expect, it, beforeAll, afterEach, vi } from 'vitest';
 import { screen, fireEvent } from '@testing-library/dom';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
+import { PERMISSION } from '@/engine/pdfium/security';
 import { protectActions } from '@/app/protect/protectActions';
 import { command, pickColor } from './helpers/commands';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
@@ -73,14 +74,31 @@ describe('Ribbon', () => {
 
   // docs/spec/editors/pdf.md, Dialogs that change or export the document
   it('PDF page buttons are off where the permissions of the document forbid their work', async () => {
-    await documentStore
-      .getState()
-      .openBytes({ name: 'source.pdf', bytes: await makeFixture('two-pages') });
-    const buttons = () => {
+    const source = { name: 'source.pdf', bytes: await makeFixture('two-pages') };
+    await documentStore.getState().openBytes(source);
+    const needs = {
+      modify: [
+        'ribbon.layout.delete',
+        'ribbon.layout.replace',
+        'ribbon.layout.crop',
+        'ribbon.layout.headerFooter',
+        'ribbon.bates.title',
+        'ribbon.layout.pageNumbers',
+        'ribbon.layout.watermark',
+        'ribbon.layout.background',
+      ],
+      copy: ['ribbon.layout.extract', 'ribbon.layout.split'],
+    };
+    /** the buttons that are off */
+    const off = () => {
       flushSync();
-      return ['delete', 'extract', 'replace', 'crop', 'background'].map(
-        (name) => command(`ribbon.layout.${name}`).disabled,
-      );
+      return [...needs.modify, ...needs.copy].filter((id) => command(id).disabled);
+    };
+    const openWith = async (permissions: number) => {
+      await documentStore.getState().openBytes(source);
+      await protectActions.protect({ userPassword: '', ownerPassword: 'owner', permissions });
+      const { bytes } = documentStore.getState().file!;
+      await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
     };
     const homeDelete = () => {
       flushSync();
@@ -90,14 +108,16 @@ describe('Ribbon', () => {
     renderSvelte(Ribbon, {});
     expect(homeDelete()).toBe(false);
     viewStore.setState({ tab: 'pages' });
-    expect(buttons()).toEqual([false, false, false, false, false]);
+    expect(off()).toEqual([]);
     uiStore.setState({ busy: 'Working' });
-    expect(buttons()).toEqual([false, false, false, false, false]);
+    expect(off()).toEqual([]);
     uiStore.setState({ busy: null });
-    await protectActions.protect({ userPassword: '', ownerPassword: 'owner', permissions: 0 });
-    const { bytes } = documentStore.getState().file!;
-    await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
-    expect(buttons()).toEqual([true, true, true, true, true]);
+    await openWith(PERMISSION.COPY);
+    expect(off()).toEqual(needs.modify);
+    await openWith(PERMISSION.MODIFY);
+    expect(off()).toEqual(needs.copy);
+    await openWith(0);
+    expect(off()).toEqual([...needs.modify, ...needs.copy]);
     viewStore.setState({ tab: 'home' });
     expect(homeDelete()).toBe(true);
     documentStore.getState().close();

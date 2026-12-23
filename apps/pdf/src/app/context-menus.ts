@@ -4,6 +4,7 @@
 // lists what the menus draw.
 import { documentStore } from '@/app/stores/documentStore';
 import { linkHost } from '@/app/editor/link-host';
+import { userPermissions } from '@/engine/pdfium/security';
 import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
 
 export interface ContextMenuRow<C extends string = string> {
@@ -27,7 +28,14 @@ export const PAGES_MENU = [
   { command: 'pages-menu.insertFile', label: 'layout.menu.insertFile' },
   { command: 'pages-menu.duplicate', label: 'layout.menu.duplicate' },
   'separator',
-  { command: 'pages-menu.extract', label: 'layout.menu.extract' },
+  {
+    command: 'pages-menu.extract',
+    label: 'layout.menu.extract',
+    disabled: () => {
+      const { doc } = documentStore.current;
+      return !doc || doc.isDisposed || !userPermissions(doc).copy;
+    },
+  },
   {
     command: 'pages-menu.delete',
     label: 'layout.menu.delete',

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { showToast } from '@gladoffice/ui/toast-bus';
   import { t } from '@/web-svelte/reactive';
   import { input, field } from './form';
@@ -15,6 +16,15 @@
     onClose: () => void;
     payload?: Record<string, unknown>;
   } = $props();
+  const done = whileMounted(() => {
+    const next = payload;
+    onClose();
+    // Return to the Sign dialog when we came from there.
+    if (next?.then === 'sign')
+      uiStore
+        .getState()
+        .openDialog('sign', next.signPayload as Record<string, unknown> | undefined);
+  });
   let name = $state('');
   let email = $state('');
   let org = $state('');
@@ -23,7 +33,6 @@
   let years = $state(5);
   const ready = $derived(name.trim().length > 0 && password.length > 0 && password === confirm);
   const submit = async () => {
-    const next = payload;
     const id = await protectActions.createId({
       name: name.trim(),
       email: email.trim() || undefined,
@@ -33,12 +42,7 @@
     });
     if (id) {
       showToast(t('dialogs.createId.done', { name: id.subject }), 'success');
-      onClose();
-      // Return to the Sign dialog when we came from there.
-      if (next?.then === 'sign')
-        uiStore
-          .getState()
-          .openDialog('sign', next.signPayload as Record<string, unknown> | undefined);
+      done();
     }
   };
 </script>

@@ -14,6 +14,8 @@ import { historyStore } from '@/app/stores/historyStore';
 import { pageActions, rotateEntries } from '@/app/document/pageActions';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { ALL_PERMISSIONS, PERMISSION } from '@/engine/pdfium/security';
+import { protectActions } from '@/app/protect/protectActions';
 import { extractPageText } from '@/engine/pdfium/text';
 import { numberedPages } from '../engine/helpers/page-tools';
 import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
@@ -199,6 +201,28 @@ it('PDF Pages panel menu on empty space inserts relative to the current page', a
   expect(await undoDocumentOp()).toBe(true);
   expect(await savedLabels()).toEqual(['P01', 'P02', 'P03', 'P04']);
   await waitFor(() => expect(ui.getAllByTestId(/^thumb-\d+$/)).toHaveLength(4));
+});
+
+it('PDF Pages panel menu has Extract off only where the document forbids copying', async () => {
+  const extractOff = () => {
+    const ui = setup();
+    fireEvent.contextMenu(ui.getByTestId('thumb-1'), { clientX: 50, clientY: 50 });
+    flushSync();
+    return command('pages-menu.extract').disabled;
+  };
+  const source = documentStore.getState().file!;
+  for (const [denied, off] of [
+    [PERMISSION.MODIFY, false],
+    [PERMISSION.COPY, true],
+  ] as const) {
+    await documentStore.getState().openBytes(source);
+    const permissions = ALL_PERMISSIONS & ~denied;
+    await protectActions.protect({ userPassword: '', ownerPassword: 'owner', permissions });
+    const { bytes } = documentStore.getState().file!;
+    await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
+    expect(extractOff()).toBe(off);
+    for (const item of mounted.splice(0)) await unmount(item);
+  }
 });
 
 it('PDF page duplicate with no pages leaves the document and history unchanged', async () => {

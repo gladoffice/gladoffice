@@ -1429,8 +1429,8 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
-- [ ] PDF dialogs, the rest of the check of 2026-12-23: Measure, Bates, Split, Sign, Create ID, Add files, Watermark, Header & footer and Page numbers close through `whileMounted`, so late work closes no newer dialog; the Pages panel's Extract and the decoration and Split buttons check the document's permissions (docs/spec/editors/pdf.md)
-- [ ] Artboard Animate panel: an edit resets the trigger that was being browsed (2026-12-23)
+- [x] PDF dialogs, the rest of the check of 2026-12-23: Measure, Bates, Split, Sign, Create ID, Add files, Watermark, Header & footer and Page numbers close through `whileMounted`, so late work closes no newer dialog; the Pages panel's Extract and the decoration and Split buttons check the document's permissions (docs/spec/editors/pdf.md) — done 2026-12-23 (alpha/pdf-dialogs-1224); Watermark, Header & footer and Page numbers already aborted their work on closing (`decorationOperation`) and needed no change
+- [x] Artboard Animate panel: an edit resets the trigger that was being browsed (2026-12-23) — done 2026-12-23 (alpha/pdf-dialogs-1224); spec: docs/spec/editors/design-animation.md
 - [ ] Decide: Homebrew, `Casks/gladoffice.rb` in the tap shared with GladTerm (`gladoffice/homebrew-tap`, which GladTerm's release creates; never a second one, never its files). Linux could come first, from the AppImage (`app_image`, `depends_on :linux`); macOS once its package is signed. Not checked yet: `brew style`, `brew audit`, and that the app's own updater and Homebrew do not both update it
 - [ ] Desktop, installed LibreOffice: a file whose zip headers differ only in the modification time (100 of 12,435 real Office files) goes to the WebAssembly converter instead; compare what matters (names, sizes, method) and leave the time out (`libreoffice.rs`, `validate_header_consistency`; review 2026-12-23)
 - [ ] glib 0.20 (Dependabot): waits for Tauri to leave GTK3; the mobile shell on Linux only

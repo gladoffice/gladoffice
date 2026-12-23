@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { t } from '@/web-svelte/reactive';
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
@@ -23,6 +24,7 @@
   import { field, selectField } from './form';
 
   let { onClose }: { onClose: () => void } = $props();
+  const done = whileMounted(() => onClose());
   const id = $props.id();
   const document = documentStore;
   let page = $state(viewStore.getState().currentPage);
@@ -77,7 +79,7 @@
   const apply = async () => {
     const index = page,
       spec = measurement;
-    if (await runDocumentOp('measure', (doc) => addMeasurement(doc, index, spec))) onClose();
+    if (await runDocumentOp('measure', (doc) => addMeasurement(doc, index, spec))) done();
   };
 </script>
 

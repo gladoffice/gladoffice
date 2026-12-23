@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { untrack } from 'svelte';
   import {
     File as FileIcon,
@@ -59,6 +60,7 @@
     onClose: () => void;
     payload?: { mode?: 'create' | 'insert'; position?: InsertPosition; files?: OpenedFile[] };
   } = $props();
+  const close = whileMounted(() => onClose());
   const uid = $props.id();
 
   const KIND_ICONS: Record<SourceKind, IconNode> = {
@@ -181,7 +183,7 @@
         mode === 'create'
           ? await addFilesActions.create(entries, options)
           : await addFilesActions.insert(entries, options, position);
-      if (done) onClose();
+      if (done) close();
     } finally {
       working = false;
     }

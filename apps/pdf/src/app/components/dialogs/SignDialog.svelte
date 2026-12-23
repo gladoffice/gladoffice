@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { showToast } from '@gladoffice/ui/toast-bus';
   import Select from '@gladoffice/ui/svelte/Select.svelte';
   import { onDestroy, untrack } from 'svelte';
@@ -21,6 +22,7 @@
   import type { ValidationFiles } from '@/engine/sign/ltv';
 
   let { onClose, payload }: { onClose: () => void; payload?: Record<string, unknown> } = $props();
+  const done = whileMounted(() => onClose());
   const sign = signStore;
   const view = viewStore;
   const document = documentStore;
@@ -88,7 +90,7 @@
       });
       if (ok) {
         showToast(t('dialogs.sign.done'), 'success');
-        onClose();
+        done();
       }
     } finally {
       submitting = false;

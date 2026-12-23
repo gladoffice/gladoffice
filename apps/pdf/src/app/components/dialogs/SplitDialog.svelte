@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { t } from '@/web-svelte/reactive';
   import { input, field } from './form';
   import NumberInput from './NumberInput.svelte';
@@ -9,6 +10,7 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { pageActions } from '@/app/document/pageActions';
   let { onClose }: { onClose: () => void } = $props();
+  const done = whileMounted(() => onClose());
   const document = documentStore;
   const pageCount = $derived(document.current.pages.length);
   let mode: 'every' | 'ranges' = $state('every');
@@ -26,7 +28,7 @@
     const ok = await pageActions.split(
       mode === 'every' ? { every } : { ranges: parsed as number[][] },
     );
-    if (ok) onClose();
+    if (ok) done();
   };
 </script>
 

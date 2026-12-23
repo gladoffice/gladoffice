@@ -113,7 +113,7 @@
     label={t('ribbon.layout.split')}
     command="ribbon.layout.split"
     hint={t('ribbon.hints.split')}
-    disabled={d || pageCount <= 1}
+    disabled={!canCopy || pageCount <= 1}
     onclick={() => openDialog('split')}
   />
   <RibbonButton
@@ -160,14 +160,14 @@
     icon={Heading}
     label={t('ribbon.layout.headerFooter')}
     command="ribbon.layout.headerFooter"
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('headerFooter')}
   />
   <RibbonButton
     icon={Stamp}
     label={t('bates.title')}
     command="ribbon.bates.title"
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('bates')}
     testId="layout-bates"
   />
@@ -175,14 +175,14 @@
     icon={ListOrdered}
     label={t('ribbon.layout.pageNumbers')}
     command="ribbon.layout.pageNumbers"
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('pageNumbers')}
   />
   <RibbonButton
     icon={Droplets}
     label={t('ribbon.layout.watermark')}
     command="ribbon.layout.watermark"
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('watermark')}
   />
   <RibbonButton
