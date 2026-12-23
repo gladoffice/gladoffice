@@ -748,7 +748,8 @@ two panels become drawers opened from the toolbar.
   redo; arrow keys nudge the selection by the snap step on the ground plane, Shift+arrow
   by 1 m; `Ctrl/⌘+A` selects every node (not the page's text); Escape closes a drawer,
   or else leaves a camera's view (Look through), or else clears the selection. When the
-  focused element goes away (a deleted row, timeline key or menu entry) the editor takes
+  focused element goes away or is turned off (a deleted row, timeline key or menu entry, Undo
+  at the last step) the editor takes
   the focus back, so these keys keep working. A model file
   dropped on the viewport is added to the scene; when files cannot be added, each one's
   message shows (joined with `·`), naming the file once. A gizmo drag is one undo step;
@@ -764,7 +765,9 @@ two panels become drawers opened from the toolbar.
   the last selected row scrolls into view; double click renames; the
   eye shows and hides; drag changes order and parent; a context menu with Duplicate,
   Delete, Group, Rename, opened by a right click, Shift+F10 or the Menu key, or a touch
-  held still for 500 ms (a phone has no right click; iOS sends no `contextmenu`).
+  held still for 500 ms (a phone has no right click; iOS sends no `contextmenu`). Up, Down,
+  Home and End move between rows; Right unfolds a group, then goes to its first child, and
+  Left folds it, or goes from a child to its parent.
 - **Menus:** a context menu (the outliner's, the timeline's key menu) opens at the pointer
   and stays inside the window, scrolling when the window is shorter than it (shell.md,
   Menus stay in the window; `packages/ui/src/menu-position.ts`).

@@ -345,13 +345,17 @@ describe('the outliner', () => {
     await settle()
     expect(doc.log.at(-1)!.ops).toEqual([{ op: 'rename', id: 'a', name: 'Shelf' }])
     expect(row('a')!.textContent).toContain('Shelf')
+    expect(document.activeElement).toBe(row('a'))
     // Rename is for one row only
     row('a')!.click()
     row('b')!.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))
+    row('b')!.focus()
     flushSync()
     contextMenu('b')
     expect(menuItem('Rename')!.disabled).toBe(true)
     key('Escape', { target: host.querySelector<HTMLElement>('[role="menu"]')! })
+    // a context menu has no button: the row it is for gets the focus back
+    expect(document.activeElement).toBe(row('b'))
     // F2 on a focused row; Escape leaves the name as it was
     row('b')!.click()
     flushSync()
@@ -362,6 +366,7 @@ describe('the outliner', () => {
     flushSync()
     expect(row('b')!.querySelector('input')).toBeNull()
     expect(row('b')!.textContent).toContain('Box B')
+    expect(document.activeElement).toBe(row('b'))
     expect(doc.steps).toBe(1)
   })
 
@@ -384,6 +389,15 @@ describe('the outliner', () => {
     key('ArrowUp', { target: row('b')! })
     key('ArrowRight', { target: row('g')! })
     expect(ids()).toEqual(['a', 'g', 'c', 'b'])
+    // right again goes to the first child, left on a child to its parent
+    key('ArrowRight', { target: row('g')! })
+    expect(document.activeElement).toBe(row('c'))
+    key('ArrowLeft', { target: row('c')! })
+    expect(document.activeElement).toBe(row('g'))
+    key('End', { target: row('g')! })
+    expect(document.activeElement).toBe(row('b'))
+    key('Home', { target: row('b')! })
+    expect(document.activeElement).toBe(row('a'))
     // Enter selects, Shift+Enter adds
     key('Enter', { target: row('g')! })
     expect(row('g')!.getAttribute('aria-selected')).toBe('true')

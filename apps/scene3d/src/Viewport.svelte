@@ -50,6 +50,9 @@
     })
   })
 
+  // the canvas takes the focus and the keys, so it has the name too
+  $effect(() => c.view?.canvas.setAttribute('aria-label', c.t('viewport')))
+
   /**
    * a press on the 3D view itself: not on the panels over it (edit mode's tool strip and
    * panel), whose clicks must not pick in the view behind them

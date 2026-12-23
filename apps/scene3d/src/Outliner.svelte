@@ -127,7 +127,18 @@
     } else if (event.key === 'ArrowLeft' && node.children.length && !collapsed.has(node.id)) {
       event.preventDefault()
       toggle(node.id)
-    } else if (event.key === 'Enter' || event.key === ' ') {
+    } else if (event.key === 'ArrowRight' && node.children.length) go(at + 1)
+    else if (event.key === 'ArrowLeft') {
+      const level = (row: HTMLElement) => Number(row.getAttribute('aria-level'))
+      event.preventDefault()
+      rows
+        .slice(0, at)
+        .reverse()
+        .find((row) => level(row) < level(rows[at]!))
+        ?.focus()
+    } else if (event.key === 'Home') go(0)
+    else if (event.key === 'End') go(rows.length - 1)
+    else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       c.click(node.id, event.shiftKey)
     } else if (event.key === 'F2') {
@@ -194,14 +205,17 @@
 
   function renameKey(event: KeyboardEvent, id: string) {
     const input = event.currentTarget as HTMLInputElement
+    const row = input.closest<HTMLElement>('[role="treeitem"]')
     if (event.key === 'Enter') {
       event.preventDefault()
       c.renaming = null
+      row?.focus()
       void c.rename(id, input.value)
     } else if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()
       c.renaming = null
+      row?.focus()
     }
   }
 

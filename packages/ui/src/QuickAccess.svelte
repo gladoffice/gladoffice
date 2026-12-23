@@ -72,6 +72,12 @@
             icon: CommandSearchIcon,
             enabled: true,
             run: () => openSearch(true),
+            more: {
+              'aria-haspopup': 'dialog' as const,
+              'aria-expanded': searchOpen,
+              onpointerenter: nameIt,
+              onfocus: nameIt,
+            },
           },
         ]
       : []),
@@ -145,12 +151,14 @@
       aria-label={button.label}
       title={screenTips ? undefined : tip}
       data-tip={screenTips ? tip : undefined}
-      aria-haspopup={button.id == 'search' ? 'dialog' : undefined}
-      aria-expanded={button.id == 'search' ? searchOpen : undefined}
+      {...button.more}
       disabled={!button.enabled}
       onmousedown={(event) => event.preventDefault()}
-      onpointerenter={button.id == 'search' ? nameIt : undefined}
-      onfocus={button.id == 'search' ? nameIt : undefined}
+      {@attach (el) => {
+        // Undo at the last step: the focus would drop on the page's body (accessibility.md)
+        if (!button.enabled && el === document.activeElement)
+          (el.nextElementSibling as HTMLElement | null)?.focus()
+      }}
       onclick={() => button.run()}><Icon icon={button.icon} size={16} /></button
     >
   {/each}

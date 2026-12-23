@@ -423,7 +423,8 @@ while the last one settles follows it; a held key adds none`).
   marked), **Bookmarks** and **Notes** (highlights, each with an optional note). On a
   phone (600 px or narrower) the panel lies over the page; its button (a disclosure:
   `aria-expanded`, `aria-controls` the panel) or Escape closes it,
-  and Escape closes the Appearance too, leaving the focus in the reader (acceptance `Escape
+  and Escape closes the Appearance too, giving the focus back to the button that opened it,
+  where the arrow and Page keys turn pages too (acceptance `Escape
 closes the side panel and the appearance, so a phone gets its page back`).
   Selecting text offers Highlight and Add note (in the footer row, so the page never
   reflows under a selection; the viewer also reads the selection from outside the page,
@@ -632,7 +633,10 @@ and lists the faces`.
   font, a slider per axis.
 - **Glyphs**: every mapped character in a grid, grouped by Unicode block (our own compact
   block table, `blocks.ts`, which also names the scripts Info lists), with the code point
-  on hover; clicking copies the character. Only the rows in sight are drawn.
+  on hover; clicking copies the character. Only the rows in sight are drawn. The grid is one
+  Tab stop: the arrow keys, Home and End (of the row) and Page Up and Down move through the
+  glyphs, Enter copies (acceptance `the section tabs and the glyphs take the arrow keys, each
+one Tab stop`).
 - **Save As** TTF (or OTF for CFF outlines: the sfnt unwrapped) and WOFF2, which compresses
   in slices so that its progress shows (`the compressor pauses often, with progress on the
 way`, `Save As WOFF2 runs a step at a time: other tasks run meanwhile`).
@@ -1114,9 +1118,10 @@ stays unknown.
   ground. These are document content, not chrome, so they do not follow the theme. Line
   weights are one hairline (`vector-effect: non-scaling-stroke`).
 - **View.** The drawing fitted to the tab; wheel and pinch zoom about the pointer, drag to
-  pan, **Fit** button and the `0` key, zoom in/out buttons. A **Layers** button opens a
+  pan (the arrow keys too, 40 px a press), **Fit** button and the `0` key, zoom in/out buttons. A **Layers** button opens a
   menu listing the layers as checkbox rows (`menuitemcheckbox`; frozen and off layers start
-  unticked); a row toggles its layer and the menu stays open for the next one. Escape, on
+  unticked); a row toggles its layer and the menu stays open for the next one. The menu takes the focus
+  on its first row, and the arrow keys move through it. Escape, on
   the button or in the menu, closes it and gives the button the focus back; the menu opens
   under its button and stays in the window (shell.md, Menus stay in the window; acceptance
   `Escape on the Layers button or in its menu closes the menu and focuses the button`,
