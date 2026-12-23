@@ -5,6 +5,6 @@
   "license": "Apache-2.0",
   "type": "module",
   "dependencies": {
-    "hyperframes": "0.9.39"
+    "hyperframes": "0.9.107"
   }
 }
