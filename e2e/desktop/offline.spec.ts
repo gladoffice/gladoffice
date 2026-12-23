@@ -67,6 +67,26 @@ test.afterAll(async () => {
   if (base) rmSync(base, { recursive: true, force: true })
 })
 
+test('started with the network switched off, the app asks no site for anything, a spelling dictionary included', async () => {
+  const userData = join(base, 'switched-off')
+  mkdirSync(join(userData, 'offline'), { recursive: true })
+  writeFileSync(join(userData, 'offline', 'settings.json'), '{"noNetwork":true}')
+  // the net log, as the dictionary's download passes no webRequest guard that could tell of it
+  const log = join(base, 'net.json')
+  const off = await launchApp([`--log-net-log=${log}`], [], userData, {
+    GLADOFFICE_DIST: join(base, 'dist'),
+    GLADOFFICE_OFFLINE_LIST: join(base, 'list.json'),
+  })
+  try {
+    // Linux downloads a dictionary; the other systems have their own checker
+    if (process.platform === 'linux')
+      await expect.poll(() => readFileSync(log, 'utf8')).toMatch(/"url":"[^"]*\/dict\/[^"]*\.bdic"/)
+  } finally {
+    await off.close()
+  }
+  expect(readFileSync(log, 'utf8').match(/"url":"(https?|wss?):[^"]*/g) ?? []).toEqual([])
+})
+
 type Desktop = { invoke(command: string, args?: unknown): Promise<unknown> }
 
 test('after a download a font, a template picture and an SVG load with the network switched off', async () => {

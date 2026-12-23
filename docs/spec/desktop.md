@@ -158,7 +158,10 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   ([Updates and storage](#updates-and-storage)) deletes them and turns the switch off.
 - **Work fully offline (no network)**, a switch beside them, kept in
   `<userData>/offline/settings.json`: no request leaves the app (the guard cancels every http(s)
-  and ws request that is not answered from disk), update checks included. A full-size picture
+  and ws request that is not answered from disk), update checks included. Chromium's download of
+  a spelling dictionary passes no request guard (seen with Electron 45.7.0, 2026-12-23), so while
+  the switch is on its address names no site (`spellingNetwork`): a dictionary already in the
+  profile still works, another waits for the network. A full-size picture
   that is not on disk is answered with its thumbnail when that is kept, scaled up by the page as
   any picture; otherwise the request fails and the editor shows its usual missing picture.
   The addon's own requests stop too (security review, 2026-12-11): the main process refuses
@@ -211,7 +214,8 @@ only for the switch`;
 process gets only byte arrays`, `a list the worker cannot read is refused`, `every pinned URL
 is found by binary search and no other`;
 (`apps/desktop/electron/policy.test.ts`) `Work fully offline: no request leaves the app, update
-checks included`; (`apps/web/tests/components/offline-settings.test.ts`) `a stopped download says why in the
+checks included`; (`apps/desktop/electron/spell.test.ts`) `with no network a dictionary is asked
+for at no site, by any session`; (`apps/web/tests/components/offline-settings.test.ts`) `a stopped download says why in the
 page's words`, `each choice shows what is kept of its size and downloads its own tier`, `a
 running download shows its progress and Pause, and no second download starts`, `the no-network
 switch shows the kept state, is sent as it changes and stops downloads`, `Remove offline copy
@@ -221,7 +225,8 @@ AI request is refused, except to this computer`, `with no network no local agent
 (`apps/desktop/scripts/offline-list.test.mjs`) `the offline list pins
 every served file of the sites and the models with size and SHA-256`; end to end
 (`e2e/desktop/offline.spec.ts`) `after a download a font, a template picture and an SVG load
-with the network switched off`.
+with the network switched off`, `started with the network switched off, the app asks no site for
+anything, a spelling dictionary included`.
 
 ## Video and sound
 

@@ -16,13 +16,27 @@ type SpellSession = Pick<
 // language the system has no proofing for, even with `spellcheck: false` (seen 2026-12-10):
 // they come from our own site (tools/spell-dicts.mjs), under lower-case names
 const DICTIONARIES = 'https://font0.gladoffice.com/dict/'
+// a scheme Chromium's download cannot use: it fails without a request
+const NO_SITE = 'gladoffice-offline://font0.gladoffice.com/dict/'
+
+// one address for every session, as Chromium keeps it
+let address = DICTIONARIES
+
+/**
+ * Work fully offline: the download passes no webRequest guard, so the switch has to take its
+ * address away (docs/spec/desktop.md, Offline mode).
+ */
+export function spellingNetwork(session: SpellSession, on: boolean): void {
+  address = on ? DICTIONARIES : NO_SITE
+  session.setSpellCheckerDictionaryDownloadURL(address)
+}
 
 /**
  * For a session that shows no page. Each session starts loading the app language's
  * dictionary as it is made, so call this in the same tick (seen 2026-12-13).
  */
 export function withoutSpelling<S extends SpellSession>(session: S): S {
-  session.setSpellCheckerDictionaryDownloadURL(DICTIONARIES)
+  session.setSpellCheckerDictionaryDownloadURL(address)
   session.setSpellCheckerLanguages([])
   return session
 }
@@ -37,7 +51,7 @@ export function spellCommands(
   platform: NodeJS.Platform,
   changed: () => void = () => {},
 ) {
-  session.setSpellCheckerDictionaryDownloadURL(DICTIONARIES)
+  session.setSpellCheckerDictionaryDownloadURL(address)
   const held = platform === 'linux' ? session.getSpellCheckerLanguages() : []
   if (held.length) session.setSpellCheckerLanguages([])
   // macOS ignores the setter and picks the language itself

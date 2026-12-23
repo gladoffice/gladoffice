@@ -44,7 +44,7 @@ import {
 } from './policy'
 import { OFFLINE_SCHEME, OfflineStore, offlineUrl, type Tier } from './offline'
 import { NO_PINS, readPins, type Pins } from './offline-pins'
-import { spellCommands, withoutSpelling } from './spell'
+import { spellCommands, spellingNetwork, withoutSpelling } from './spell'
 import { Updates, packageKind, releaseWithFeed, type Fetch, type Updater } from './updates'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 import { words } from './words'
@@ -518,6 +518,7 @@ function serveCommands(
       // before the save, which can fail (a full disk) while the switch is on in memory; one
       // still starting is stopped by agent_start's own check
       if (on) guarded.stopAgents()
+      spellingNetwork(session.defaultSession, !on)
       await offline?.setNoNetwork(on).catch((error: unknown) => {
         console.error('GladOffice: the offline setting was not saved', error)
         throw error
@@ -536,6 +537,7 @@ function serveCommands(
       await session.defaultSession.clearCache()
       await offline?.remove()
       await offline?.setNoNetwork(false)
+      spellingNetwork(session.defaultSession, true)
     },
     quickbar_settings: () => quickbar?.settings(),
     quickbar_set_shortcut: (shortcut: string | null) => quickbar?.setShortcut(shortcut),
@@ -620,6 +622,7 @@ if (!app.requestSingleInstanceLock()) {
       protocol.handle(OFFLINE_SCHEME, (request) => kept.store.serve(request))
       // the no-network switch holds from the first request
       await kept.store.switchRead
+      spellingNetwork(session.defaultSession, !kept.store.noNetwork)
       protect(kept)
       // a dictionary that arrives after the tabs asked: their answers were "accepted"
       session.defaultSession.on('spellcheck-dictionary-initialized', () =>
