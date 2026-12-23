@@ -23,10 +23,7 @@ fn resolve(path: &Path) -> Option<PathBuf> {
     if !path.is_absolute() {
         return None;
     }
-    std::fs::canonicalize(path).ok().or_else(|| {
-        let name = path.file_name()?;
-        Some(std::fs::canonicalize(path.parent()?).ok()?.join(name))
-    })
+    std::fs::canonicalize(path).ok().or_else(|| resolve_folder(path))
 }
 
 /// The path with its folder resolved and its own name kept, a link not followed.
@@ -34,7 +31,10 @@ fn resolve_folder(path: &Path) -> Option<PathBuf> {
     if !path.is_absolute() {
         return None;
     }
-    Some(std::fs::canonicalize(path.parent()?).ok()?.join(path.file_name()?))
+    // after Windows' `\\?\` a name may hold a `/` or a drive, which joining would read as more
+    // folders: names the system never resolved (an 8.3 short one for `.envrc`)
+    let name = path.file_name().filter(|name| Path::new(name).components().count() == 1)?;
+    Some(std::fs::canonicalize(path.parent()?).ok()?.join(name))
 }
 
 /// The path a command checks and then uses, from one resolution (desktop-file-access.md,
@@ -427,6 +427,24 @@ mod tests {
         for hidden in [".git/hooks/pre-commit", ".git", ".envrc", "site/.vscode/x.json", "site/../.envrc"] {
             let path = folder.join(hidden).to_string_lossy().into_owned();
             assert!(!granted.allows(&path) && granted.granted_in_folder(&path).is_none(), "{hidden}");
+        }
+    }
+
+    /// `site/ENVRC~1` after `\\?\` is one name no file has, so it would be judged as written,
+    /// not as the `.envrc` it opens once the two are joined to the resolved folder.
+    #[cfg(windows)]
+    #[test]
+    fn a_verbatim_path_with_a_slash_is_not_granted() {
+        let scratch = Scratch::new();
+        std::fs::create_dir(scratch.0.join("site")).unwrap();
+        let folder = std::fs::canonicalize(&scratch.0).unwrap().to_string_lossy().into_owned();
+        assert!(folder.starts_with(r"\\?\"), "{folder}");
+        let mut granted = GrantedPaths::default();
+        granted.grant_folder(&folder);
+        assert!(granted.allows(&format!(r"{folder}\site\new.txt")));
+        for path in [format!(r"{folder}\site/ENVRC~1"), format!("{folder}/site"), format!(r"{folder}\C:new.txt")] {
+            assert!(!granted.allows(&path), "{path}");
+            assert!(granted.granted_in_folder(&path).is_none() && granted.entry_in_folder(&path).is_none(), "{path}");
         }
     }
 
