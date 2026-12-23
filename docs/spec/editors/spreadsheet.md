@@ -929,8 +929,12 @@ typing, Ctrl+Enter and Replace All`.
       writer. A cell is untouched exactly when it equals the cell its field opens as (value, type,
       rich text, number format, no formula), made by the load's own `constantCell`
       (`csv-source.ts`). Not when the file was opened with another decimal than the save writes.
-      After rows or columns are inserted, deleted or sorted, the cells that moved are written as
-      edited ones.
+      A cell keeps its text where it goes: the edit journal lists the rows and columns inserted,
+      deleted and moved and the rows sorted since the file opened (`cell-moves.ts`), which gives
+      the field to compare with. The list only chooses that field, so an entry it lacks costs the
+      spelling (`1.50` becomes `1.5`), never the value. It lacks cells moved as values: a drag, a
+      cut and paste, Insert or Delete Cells, and the assistant's sort; those are written as edited
+      ones.
     - Any other cell, and every cell of an export, is written by its number format, never cut to
       the column's width: a General number in full (15 significant digits, whole numbers whole),
       no `####` and no `*x` fill. Text comes from `cellText` (JSON too): the value, line breaks
@@ -944,9 +948,11 @@ typing, Ctrl+Enter and Replace All`.
       workbook that knows neither the file's own texts nor the rows left out.
     - Acceptance (`apps/sheets/tests/csv-save-live.test.ts`): `every cell of a file, untouched or
 edited`, `a file keeps its own delimiter rules: TSV, and a new row and column`, `a cell that moved
-keeps its text, its line breaks and its whole number`, `a wrapped cell with line breaks saves its
+keeps its text, its line breaks and its whole number`, `any mix of inserts, deletes, moves, sorts
+and edits writes each cell as its own field`, `a wrapped cell with line breaks saves its
 text: moved, edited, or a formula result`, `random files come back byte for byte, and
-one edit changes one field`; (`web-bridge.test.ts`) `a CSV with
+one edit changes one field`; (E2E, `sheets-csv-save.spec.ts`) `CSV Save keeps the text of cells
+whose row was sorted or whose neighbour was deleted`; (`web-bridge.test.ts`) `a CSV with
 more rows than a sheet holds is never saved over unasked`.
     - A single sheet containing plain values saves without a warning. More than
       one sheet, formulas, cell/row/column styles or number formats, merges, notes,

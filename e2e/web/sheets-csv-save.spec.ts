@@ -108,6 +108,23 @@ test('a cell keeps its text and line breaks through Enter without typing, Ctrl+E
   expect(saved.bytes.toString('utf8')).toBe('\ufeffid,note\r\n007,"X1\nl2"\r\n007,\r\n')
 })
 
+test('CSV Save keeps the text of cells whose row was sorted or whose neighbour was deleted', async ({
+  page,
+}, info) => {
+  const path = info.outputPath('Prices.csv')
+  await writeFile(path, 'gone,2\n3.0,c\n1.50,a\n2.00,b\n')
+  const frame = await openSheet(page, path)
+  await expect.poll(() => cell(frame, 'A4')).toBe(2)
+  await api(frame, 'api.getActiveWorkbook().getActiveSheet().deleteRow(0)')
+  await select(frame, 'A1:B3')
+  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Data', exact: true }).click()
+  await (await ribbonControl(frame, 'ribbon.menu:appSort')).click()
+  await frame.getByRole('option', { name: 'Sort A → Z' }).click()
+  await expect.poll(() => cell(frame, 'A1')).toBe(1.5)
+  const saved = await downloadBytes(page, info, () => fileMenuItem(page, /^Save(?! As)/))
+  expect(saved.bytes.toString('utf8')).toBe('\ufeff1.50,a\r\n2.00,b\r\n3.0,c\r\n')
+})
+
 test('CSV Save warns, cancels and saves formula results', async ({ page }, info) => {
   const frame = await openText(page, info, 'csv')
   await editA1(page, frame, '=1+2')

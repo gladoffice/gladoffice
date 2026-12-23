@@ -14,6 +14,8 @@ import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { regionCsvMarks, regionFormats } from '@gladoffice/sheets-core/region-formats'
 import type { WorkbookCellStyle, WorkbookRangeResult } from '../../src/shared/desktop-api'
 import { installCellWriteRule } from '../../src/renderer/cell-write-rule'
+import { cellMoveOf, recordCellMove, type CellMoveParams } from '../../src/renderer/cell-moves'
+import type { CellMove } from '../../src/renderer/edit-journal'
 import { activeSheetCsvRequest, type DelimitedFormat } from '../../src/renderer/csv-export'
 import { csvSourceField } from '../../src/renderer/csv-source'
 import { installMultilineText } from '../../src/renderer/multiline-text'
@@ -95,13 +97,20 @@ export async function openedCsv(
   ) as { delimiter: string; metadata: EngineWorkbook }
   const { runtime, sheet } = liveGrid(engine, file.metadata, width)
 
+  // as sheet-listeners.ts records it
+  const moves = new Map<string, CellMove[]>()
+  runtime.univerAPI.addEvent(runtime.univerAPI.Event.CommandExecuted, ({ id, params }) => {
+    const move = cellMoveOf(id, (params ?? {}) as CellMoveParams)
+    if (move) recordCellMove(moves, sheet.getSheetId(), move)
+  })
+  const field = () => csvSourceField(text, file.delimiter, moves.get(sheet.getSheetId()))
+
   const ctx = { univerRef: { current: runtime }, lazyWorkbookRef: { current: null } }
   const content = (request: unknown) => (request as { content: string }).content
   return {
     runtime,
     sheet,
-    save: (format: DelimitedFormat = 'csv') =>
-      content(activeSheetCsvRequest(ctx, format, csvSourceField(text, file.delimiter))),
+    save: (format: DelimitedFormat = 'csv') => content(activeSheetCsvRequest(ctx, format, field())),
     /** the sheet's own text without the file's: Export, or another file's Save As */
     exported: () => content(activeSheetCsvRequest(ctx)),
     json: (source: string) => JSON.parse(content(activeSheetJsonRequest(ctx, source))),

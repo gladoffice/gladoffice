@@ -104,6 +104,15 @@ export function fileToScreen(
   return position
 }
 
+/// Where a line stood before one operation on its axis, or null when the
+/// operation inserted it.
+export function positionBefore(op: RowColumnOp, position: number): number | null {
+  if ('before' in op) return swapMap(position, op, false)
+  if (position < op.index) return position
+  if (!isInsert(op)) return position + op.count
+  return position < op.index + op.count ? null : position - op.count
+}
+
 /// Which file line backs a screen position, or null when the line was
 /// inserted this session (journal-owned, nothing to stream).
 export function screenToFile(
@@ -112,18 +121,10 @@ export function screenToFile(
   index: number,
 ): number | null {
   let position = index
-  const relevant = rowColumnOps(ops, axis)
-  for (let step = relevant.length - 1; step >= 0; step -= 1) {
-    const op = relevant[step]
-    if (!op) continue
-    if ('before' in op) {
-      position = swapMap(position, op, false)
-    } else if (isInsert(op)) {
-      if (position >= op.index && position < op.index + op.count) return null
-      if (position >= op.index + op.count) position -= op.count
-    } else if (position >= op.index) {
-      position += op.count
-    }
+  for (const op of rowColumnOps(ops, axis).reverse()) {
+    const before = positionBefore(op, position)
+    if (before === null) return null
+    position = before
   }
   return position
 }
