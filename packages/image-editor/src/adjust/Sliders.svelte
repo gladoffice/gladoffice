@@ -5,6 +5,7 @@
      It also shows a choice of part with that part's sliders (`parts`: an output channel or a
      colour range), colour pickers (`colors`) and on/off boxes (`toggles`). -->
 <script lang="ts">
+  import '../late/words'
   import AutoRow from './AutoRow.svelte'
   import Buttons from './Buttons.svelte'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'

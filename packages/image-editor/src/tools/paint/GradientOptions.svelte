@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Gradient: Type, Colors, Reverse, Opacity. -->
 <script lang="ts">
+  import '../../late/words'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { ToolOptionsProps } from '../context'

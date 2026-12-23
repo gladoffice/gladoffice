@@ -2,6 +2,7 @@
 <!-- Colour balance: the tone range (shadows, midtones, highlights), its three sliders, and
      Preserve luminosity (docs/spec/image-editor.md, More adjustments). -->
 <script lang="ts">
+  import '../late/words'
   import type { Key } from '../i18n'
   import Buttons from './Buttons.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
@@ -41,13 +42,33 @@
 >
   <span class="pe-balance-tones">
     {#each TONES as t (t)}
-      <label><input type="radio" name="pe-balance-tone" value={t} bind:group={tone} data-pe-balance-tone={t} /> {ctx.t(t)}</label>
+      <label
+        ><input
+          type="radio"
+          name="pe-balance-tone"
+          value={t}
+          bind:group={tone}
+          data-pe-balance-tone={t}
+        />
+        {ctx.t(t)}</label
+      >
     {/each}
   </span>
   {#each AXES as key, k (key)}
-    <SliderField class="pe-adjust-slider" label={ctx.t(key)} min={-100} max={100} bind:value={() => values[tone][k]!, (v) => (values[tone][k] = v)} fieldClass="pe-number" fieldAttrs={{ 'data-pe-slider': key }} />
+    <SliderField
+      class="pe-adjust-slider"
+      label={ctx.t(key)}
+      min={-100}
+      max={100}
+      bind:value={() => values[tone][k]!, (v) => (values[tone][k] = v)}
+      fieldClass="pe-number"
+      fieldAttrs={{ 'data-pe-slider': key }}
+    />
   {/each}
-  <label><input type="checkbox" bind:checked={values.preserveLuminosity} data-pe-preserve-luminosity /> {ctx.t('preserveLuminosity')}</label>
+  <label
+    ><input type="checkbox" bind:checked={values.preserveLuminosity} data-pe-preserve-luminosity />
+    {ctx.t('preserveLuminosity')}</label
+  >
 </Buttons>
 
 <style>
