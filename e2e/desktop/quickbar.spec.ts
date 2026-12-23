@@ -9,9 +9,6 @@ import { expect, test } from '@playwright/test'
 import { launchApp } from './electron'
 
 const fixtures = resolve(__dirname, '../fixtures/conversion-matrix')
-// no session bus: the shortcut portal's question and Show in folder's file manager would
-// appear on the desktop of the person at the machine
-const NO_SESSION_BUS = { DBUS_SESSION_BUS_ADDRESS: 'unix:path=/nonexistent' }
 
 for (const [source, entry, result, magic] of [
   ['matrix.docx', 'convert:pdf', 'matrix.pdf', '%PDF-'],
@@ -20,12 +17,7 @@ for (const [source, entry, result, magic] of [
   test(`a quick bar launch converts ${source} beside its source and lists Open and Show in folder`, async () => {
     const folder = await realpath(await mkdtemp(join(tmpdir(), 'gladoffice-quickbar-')))
     await copyFile(join(fixtures, source), join(folder, source))
-    const launched = await launchApp(
-      [],
-      ['--quickbar', join(folder, source)],
-      undefined,
-      NO_SESSION_BUS,
-    )
+    const launched = await launchApp([], ['--quickbar', join(folder, source)])
     try {
       const { app, page: bar } = launched
       await expect(bar).toHaveURL(/\/\?quickbar$/)
