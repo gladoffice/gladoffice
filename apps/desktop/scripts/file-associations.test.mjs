@@ -174,6 +174,8 @@ function windowsMachine({
 } = {}) {
   let installed = false
   let updated = false
+  let forceRun = false
+  let quit = false
   let errors = false
   const macros = new Map()
   for (const [, name, params, body] of nsh.matchAll(
@@ -220,6 +222,14 @@ function windowsMachine({
         skipping.push(skipping.at(-1) || updated)
         continue
       }
+      if (op === '${If}' && rest[0] === '${isUpdated}') {
+        skipping.push(skipping.at(-1) || !updated)
+        continue
+      }
+      if (op === '${AndIfNot}' && rest[0] === '${isForceRun}') {
+        skipping.push(skipping.pop() || forceRun)
+        continue
+      }
       if (op === '${If}' && rest[0] === '${Errors}') {
         skipping.push(skipping.at(-1) || !errors)
         continue
@@ -243,7 +253,8 @@ function windowsMachine({
       if (skipping.at(-1)) continue
       // the destination variable is the raw word, not its value
       const target = line.split(/\s+/)[1]
-      if (op === '!insertmacro') run(rest[0], rest.slice(1))
+      if (op === '!insertmacro' && rest[0] === 'quitSuccess') quit = true
+      else if (op === '!insertmacro') run(rest[0], rest.slice(1))
       else if (op === 'Push') stack.push(vars[target] ?? '')
       else if (op === 'Pop') vars[target] = stack.pop()
       else if (op === 'StrCpy') vars[target] = rest[1]
@@ -295,8 +306,25 @@ function windowsMachine({
       installed = true
     },
     uninstall,
+    /** the update electron-updater starts: whether the installer opens the app when it ends */
+    opensAfter(flags) {
+      updated = flags.includes('--updated')
+      forceRun = flags.includes('--force-run')
+      quit = false
+      run('customInstall')
+      return !quit
+    },
   }
 }
+
+test('the installer opens the app after a first install and Update now, not after an update at closing', () => {
+  // electron-builder opens the app after every install with a window
+  assert.equal(config.nsis.runAfterFinish, undefined)
+  const machine = windowsMachine()
+  assert.equal(machine.opensAfter([]), true)
+  assert.equal(machine.opensAfter(['--updated', '--force-run']), true)
+  assert.equal(machine.opensAfter(['--updated']), false)
+})
 
 test('installing keeps the earlier default and adds GladOffice to Open with', () => {
   const machine = windowsMachine()

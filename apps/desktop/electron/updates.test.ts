@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -84,7 +85,7 @@ describe('updates in the main process', () => {
     expect(status()).toEqual({ state: 'ready', version: '1.1.0' })
     expect(options.quit).toHaveBeenCalledOnce()
     updates.quitting()
-    expect(updater.install).toHaveBeenCalledWith(true, true)
+    expect(updater.install).toHaveBeenCalledWith(false, true)
     expect(seen).toEqual([true, true, true])
     expect(updates.requesting).toBe(false)
   })
@@ -100,7 +101,31 @@ describe('updates in the main process', () => {
     expect(await updates.check(true)).toEqual({ state: 'ready', version: '1.1.0' })
     expect(updater.downloadUpdate).toHaveBeenCalledOnce()
     updates.quitting()
-    expect(updater.install).toHaveBeenCalledWith(true, false)
+    expect(updater.install).toHaveBeenCalledWith(false, false)
+  })
+
+  it('the Windows installer shows its window, and opens the app only after Update now', async () => {
+    // electron-updater's own class: what it starts the downloaded installer with
+    const { NsisUpdater } = createRequire(import.meta.url)('electron-updater/out/NsisUpdater.js')
+    for (const now of [true, false]) {
+      const { updates, updater, settled } = setup(now ? 'offer' : 'install', [true])
+      const started = vi.fn(async () => true)
+      const nsis = Object.assign(Object.create(NsisUpdater.prototype), {
+        downloadedUpdateHelper: { file: 'C:\\setup.exe', downloadedFileInfo: {} },
+        _logger: { info() {} },
+        spawnLog: started,
+      })
+      updater.install.mockImplementation((...args: unknown[]) => nsis.install(...args))
+      const found = await updates.check(true)
+      if (now) updates.install(found)
+      await settled()
+      updates.quitting()
+      // no /S: a silent installer lets Windows shut down while no version is installed
+      expect(started).toHaveBeenCalledWith(
+        'C:\\setup.exe',
+        now ? ['--updated', '--force-run'] : ['--updated'],
+      )
+    }
   })
 
   it("a check the user asked for answers in the dialog; a failed one counts as the day's", async () => {

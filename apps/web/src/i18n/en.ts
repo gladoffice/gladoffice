@@ -632,7 +632,7 @@ export const en = {
   appUpdatesSystemUpdater:
     "GladOffice {version} is available. Update it with your system's software updater.",
   appUpdatesDownloading: 'Downloading GladOffice {version}…',
-  appUpdatesReady: 'GladOffice {version} installs the next time you start GladOffice.',
+  appUpdatesReady: 'GladOffice {version} installs when you close GladOffice.',
   appUpdatesSetting: 'Updates',
   appUpdatesMode_auto: 'Check and install automatically',
   appUpdatesMode_notify: 'Check and tell me',

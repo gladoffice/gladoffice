@@ -177,7 +177,9 @@ export class Updates {
   quitting(): void {
     if (this.installAtQuit === undefined) return
     try {
-      this.options.updater().install(true, this.installAtQuit)
+      // never silent: electron-builder's installer removes the old version before it unpacks the
+      // new one, and only with its window does it hold Windows back from shutting down meanwhile
+      this.options.updater().install(false, this.installAtQuit)
     } catch (error) {
       console.error('GladOffice: the update could not be installed', error)
     }
