@@ -393,9 +393,9 @@ pub fn git_folders() -> Result<Vec<String>> {
 }
 
 #[napi(js_name = "git_folder_enable")]
-pub async fn git_folder_enable(folder: String, document: String) -> Result<String> {
+pub async fn git_folder_enable(folder: String, document: String, entries: Option<Vec<String>>) -> Result<String> {
     let app = app()?;
-    js(git_folder::git_folder_enable(&app.git, &app.grants, folder, document).await)
+    js(git_folder::git_folder_enable(&app.git, &app.grants, folder, document, entries).await)
 }
 
 #[napi(js_name = "git_folder_disable")]

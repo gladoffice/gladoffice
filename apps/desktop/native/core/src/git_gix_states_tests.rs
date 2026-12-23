@@ -156,7 +156,7 @@ fn a_folder_that_is_a_repository_of_its_own_never_joins_the_one_around_it() {
     git(&outer, &["submodule", "add", "-q", inner.to_str().unwrap(), "deck.gladdoc"]);
     git(&outer, &["commit", "-q", "-m", "Parts"]);
     // the document is the submodule
-    assert!(Gix.usable(&outer.join("deck.gladdoc")).is_err());
+    assert!(usable(&outer.join("deck.gladdoc")).is_err());
     refused(&outer, &outer.join("deck.gladdoc"), "repository of its own");
     // a submodule that is not checked out: only its entry is there
     git(&outer, &["submodule", "deinit", "-q", "-f", "part"]);
@@ -294,7 +294,7 @@ fn as_git_ignores(dir: &Path, paths: &[&str]) -> Vec<bool> {
         let file = dir.join(path);
         write(&file, &format!("the text of {path}\n"));
         let (ignores, _) = try_git(dir, &["check-ignore", "-q", "--", path]);
-        assert_eq!(Gix.usable(&file).is_err(), ignores, "{path}: turning on");
+        assert_eq!(usable(&file).is_err(), ignores, "{path}: turning on");
         let given = saved(&file);
         assert_eq!(Gix.changes(&file, &given).is_err(), ignores, "{path}: changes");
         match Gix.commit(&file, "Save", Some(&given)) {
@@ -339,6 +339,85 @@ fn a_file_git_ignores_is_never_committed_by_gits_own_rules() {
     }
 }
 
+/// A document folder in `dir`, with the files macOS and Windows leave in it and in its folders.
+fn strays(dir: &Path) -> PathBuf {
+    let document = dir.join("report.gladdoc");
+    write(&document.join("mimetype"), "application/vnd.gladoffice.document+zip");
+    write(&document.join("text/document.gdt"), "first\n");
+    for name in [".DS_Store", "Thumbs.db", "text/.DS_Store", "text/Thumbs.db"] {
+        write(&document.join(name), "the system's\n");
+    }
+    document
+}
+
+/// History turned on as the app does; `own`: the files the document's format lists.
+fn enable(folder: &Path, document: &Path, own: Option<&[&str]>) -> Result<String, String> {
+    let own: Option<Vec<String>> = own.map(|own| own.iter().map(|name| name.to_string()).collect());
+    let folders = crate::git_folder::GitFolders::new(None, Box::new(Gix));
+    folders.enable(folder.to_str().unwrap(), document.to_str().unwrap(), own.as_deref())
+}
+
+#[test]
+fn an_ignored_file_that_is_not_the_documents_is_left_out_of_the_version() {
+    let (dir, _) = repository("ignored-stray");
+    git(&dir, &["rm", "-r", "-q", "--cached", "."]);
+    git(&dir, &["commit", "-q", "-m", "None"]);
+    write(&dir.join(".gitignore"), "Thumbs.db\n.DS_Store\n*.bak\n");
+    let document = strays(&dir);
+    write(&document.join("old.bak"), "a copy\n");
+    write(&document.join("media/photo.png"), "a photo\n");
+    let own = ["mimetype", "text/document.gdt", "media/photo.png"];
+    enable(&dir, &document, Some(&own)).unwrap();
+    Gix.commit(&document, "Save", None).unwrap().unwrap();
+    let kept = "report.gladdoc/media/photo.png\nreport.gladdoc/mimetype\nreport.gladdoc/text/document.gdt";
+    assert_eq!(git(&dir, &["ls-files"]), kept);
+    let id = git(&dir, &["hash-object", "--", "report.gladdoc/Thumbs.db"]);
+    assert!(!try_git(&dir, &["cat-file", "-e", &id]).0, "nor in git's data");
+    // a save hands over the document's files alone: a version each time
+    let given = |text: &str| -> Files {
+        own.iter().map(|name| (name.to_string(), if *name == own[1] { text.into() } else { std::fs::read(document.join(name)).unwrap() })).collect()
+    };
+    for text in ["second\n", "third\n"] {
+        assert_eq!(Gix.changes(&document, &given(text)).unwrap(), [own[1]]);
+        assert!(Gix.commit(&document, "Save", Some(&given(text))).unwrap().is_some());
+    }
+    assert_eq!(git(&dir, &["ls-files"]), kept);
+    // one of its own files ignored: refused, in a folder with a version or not
+    let other = dir.join("other");
+    let document = strays(&other);
+    write(&document.join("media/photo.png"), "a photo\n");
+    write(&other.join(".gitignore"), "media/\n");
+    let error = enable(&dir, &document, Some(&own)).unwrap_err();
+    assert!(error.contains("git ignores other/report.gladdoc/media/photo.png"), "{error}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_refusal_to_turn_on_makes_nothing() {
+    let dir = temp("refused-new");
+    let document = strays(&dir);
+    let names = || {
+        let mut names: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|entry| entry.unwrap().file_name()).collect();
+        names.sort();
+        names
+    };
+    for (file, text, reason) in [
+        (".gitignore", "/report.gladdoc/\n", "git ignores report.gladdoc/mimetype"),
+        (".gitattributes", "*.gdt filter=mark\n", FILTERS),
+    ] {
+        write(&dir.join(file), text);
+        let before = names();
+        let error = enable(&dir, &document, Some(&["mimetype", "text/document.gdt"])).unwrap_err();
+        assert!(error.contains(reason), "{error}");
+        assert_eq!(names(), before, "nothing is made");
+        assert_eq!(std::fs::read_to_string(dir.join(file)).unwrap(), text);
+        std::fs::remove_file(dir.join(file)).unwrap();
+    }
+    enable(&dir, &document, Some(&["mimetype", "text/document.gdt"])).unwrap();
+    assert!(dir.join(".git").is_dir() && dir.join(".gitattributes").is_file());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 #[test]
 fn the_default_global_ignore_file_is_read() {
     const CHILD: &str = "GLADOFFICE_TEST_GLOBAL_IGNORE";
@@ -350,14 +429,24 @@ fn the_default_global_ignore_file_is_read() {
         Gix.open_or_init(&fresh).unwrap();
         assert_eq!(as_git_ignores(&fresh, &["secret.svg", "open.svg"]), [true, false]);
         assert_eq!(git(&fresh, &["ls-files"]), "open.svg");
-        for folder in [&dir, &fresh] {
+        // turned on in a folder without a repository: what macOS and Windows leave stops nothing,
+        // and a document the global file ignores leaves none behind
+        let new = temp("global-ignore-enable");
+        let document = strays(&new);
+        write(&new.join("secret.svg"), "<svg/>");
+        assert!(enable(&new, &new.join("secret.svg"), None).unwrap_err().contains("git ignores secret.svg"));
+        assert!(!new.join(".git").exists() && !new.join(".gitattributes").exists());
+        enable(&new, &document, Some(&["mimetype", "text/document.gdt"])).unwrap();
+        Gix.commit(&document, "Save", None).unwrap().unwrap();
+        assert_eq!(git(&new, &["ls-files"]), "report.gladdoc/mimetype\nreport.gladdoc/text/document.gdt");
+        for folder in [&dir, &fresh, &new] {
             std::fs::remove_dir_all(folder).unwrap();
         }
         return;
     }
     // this test again in a process of its own: the home folder is the whole process's
     let home = temp("global-home");
-    write(&home.join(".config/git/ignore"), "secret.svg\n.gitattributes\n");
+    write(&home.join(".config/git/ignore"), "secret.svg\n.gitattributes\n.DS_Store\nThumbs.db\n");
     for config in [None, Some(home.join(".config"))] {
         let mut child = std::process::Command::new(std::env::current_exe().unwrap());
         child.args(["--exact", "git_gix::tests::states::the_default_global_ignore_file_is_read"]);
@@ -382,7 +471,7 @@ fn a_tracked_file_stays_tracked_when_git_would_ignore_it() {
     git(&dir, &["add", "-f", "deck.svg"]);
     assert!(Gix.commit(&deck, "Save", None).unwrap().is_some());
     write(&deck, "two\n");
-    assert!(Gix.usable(&deck).is_ok());
+    assert!(usable(&deck).is_ok());
     assert!(Gix.commit(&deck, "Save", None).unwrap().is_some());
     // taken out of the index it is untracked for git, though the last version still has it
     git(&dir, &["rm", "-q", "--cached", "deck.svg"]);

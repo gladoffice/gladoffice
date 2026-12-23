@@ -208,9 +208,17 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   Git's own rules hold (gitoxide's `excludes`): `.gitignore` in every folder up to the root,
   `.git/info/exclude`, and `core.excludesFile` or git's default global file. A file git
   tracks (it is in the index) stays tracked, whatever the rules say. When git ignores a file
-  the save would add, the save has written the document, no version is made (one without that
+  of the document, the save has written the document, no version is made (one without that
   file would restore a broken document) and the notice names the file, once per tab, not at
-  every save. Turning history on for such a document is refused with the same reason.
+  every save. Turning history on for such a document is refused with the same reason. The
+  files of a package folder are those its format lists ([gladdoc.md](gladdoc.md), Ownership),
+  which are what a save hands over; any other ignored file in it (`Thumbs.db`, `.DS_Store`, a
+  note) stops nothing and is left out of the version. A folder whose format lists nothing (a
+  package it cannot read) has every file counted.
+- **A refusal to turn on makes nothing.** Every check (the ignore rules, filters, the
+  repository itself) comes before `.git` and `.gitattributes` are made. In a folder without a
+  repository, git's rules are asked through an empty repository in the system's temporary
+  folder with this folder as its working folder, removed at once.
 - **Versions are not signed**, also with `commit.gpgsign` on: signing runs an outside program
   (gpg or ssh), and GladOffice runs none (decision 2026-12-23).
 - **Errors** give git's reason with its causes (the lock file that is in the way, a permission).
@@ -426,7 +434,8 @@ that much each time." once per file and session. The save and the commit go ahea
   real repositories in temporary folders with real files; `git_gix_states_tests.rs` has the
   git program make them and leave them in the states a user's can be in, and read them back.
 - **Commands** (every one confined to a folder turned on, inside a granted folder):
-  `git_folder_enable(folder, document)`, `git_folder_disable(path)`, `git_folder_of(path)`,
+  `git_folder_enable(folder, document, entries?)` (the files a package folder's format lists,
+  read by `packageFolderNames`), `git_folder_disable(path)`, `git_folder_of(path)`,
   `git_changes` and `git_commit` (the path, and the commit's message, as arguments; the
   save's files as the raw body, framed as `git_read` frames them; an empty
   commit body for the disk), `git_log(path)`, `git_read(path, version, entries?)` (a version
@@ -578,6 +587,9 @@ Native, on repositories the git program made (`git_gix_states_tests.rs`):
 - `the_default_global_ignore_file_is_read`
 - `a_tracked_file_stays_tracked_when_git_would_ignore_it`
 - `a_document_folder_with_an_ignored_file_makes_no_version`
+- `an_ignored_file_that_is_not_the_documents_is_left_out_of_the_version`
+- `a_refusal_to_turn_on_makes_nothing`
+- `turning on names the files a package folder's format lists` (`packages/platform/tests/desktop-git.test.ts`)
 - `the_format_lines_never_take_an_edit_of_the_users_along`
 
 Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):

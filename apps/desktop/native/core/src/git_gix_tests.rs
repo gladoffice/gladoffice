@@ -6,6 +6,11 @@ use super::*;
 #[path = "git_gix_states_tests.rs"]
 mod states;
 
+/// Whether history can be turned on for the document in its own folder, every file its own.
+fn usable(document: &Path) -> Result<(), String> {
+    Gix.usable(document.parent().unwrap(), document, None)
+}
+
 fn head(repo: &gix::Repository) -> Option<ObjectId> {
     tip(repo).unwrap()
 }
@@ -405,23 +410,23 @@ fn a_repository_that_filters_the_documents_files_is_refused_and_runs_nothing() {
     text.push_str(&format!("[filter \"mark\"]\n\tclean = touch {touched}\n\tsmudge = cat\n"));
     std::fs::write(&config, text).unwrap();
     // with no filter mentioned, history is kept
-    assert!(Gix.usable(&document).is_ok());
+    assert!(usable(&document).is_ok());
     Gix.commit(&document, "Save", None).unwrap();
     // any mention of a filter refuses, even for other files (no pattern is matched)
     write(&dir.join(".gitattributes"), "*.psd filter=mark\n");
-    assert_eq!(Gix.usable(&document).unwrap_err(), FILTERS);
+    assert_eq!(usable(&document).unwrap_err(), FILTERS);
     write(&document.join("text/document.gdt"), "second\n");
     assert_eq!(Gix.commit(&document, "Save", Some(&saved(&document))).unwrap_err(), FILTERS);
     // a quoted pattern too
     write(&dir.join(".gitattributes"), "\"my report.gladdoc/**\" working-tree-encoding=UTF-16\n");
-    assert_eq!(Gix.usable(&document).unwrap_err(), FILTERS);
+    assert_eq!(usable(&document).unwrap_err(), FILTERS);
     // after a line that is not UTF-8 (a Latin-1 comment), as git reads it
     std::fs::write(dir.join(".gitattributes"), b"# caf\xe9\n*.gdt working-tree-encoding=UTF-16LE\n").unwrap();
-    assert_eq!(Gix.usable(&document).unwrap_err(), FILTERS);
+    assert_eq!(usable(&document).unwrap_err(), FILTERS);
     // and so does an encoding in a package's own attributes
     write(&dir.join(".gitattributes"), "");
     write(&document.join("text/.gitattributes"), "*.gdt working-tree-encoding=UTF-16\n");
-    assert_eq!(Gix.usable(&document).unwrap_err(), FILTERS);
+    assert_eq!(usable(&document).unwrap_err(), FILTERS);
     assert!(!trace.exists(), "no program ran");
     std::fs::remove_dir_all(&dir).unwrap();
 }
@@ -440,10 +445,10 @@ fn a_linked_worktree_reads_the_shared_info_attributes() {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", admin.display())).unwrap();
     let document = tree.join("notes.txt");
     write(&document, "text\n");
-    assert!(Gix.usable(&document).is_ok());
+    assert!(usable(&document).is_ok());
     // the rule is in the shared folder, not the worktree's own
     write(&dir.join(".git/info/attributes"), "*.txt working-tree-encoding=UTF-16LE\n");
-    assert_eq!(Gix.usable(&document).unwrap_err(), FILTERS);
+    assert_eq!(usable(&document).unwrap_err(), FILTERS);
     std::fs::remove_dir_all(&dir).unwrap();
     std::fs::remove_dir_all(&tree).unwrap();
 }
@@ -457,7 +462,7 @@ fn a_document_reached_through_a_link_is_refused_and_its_target_kept() {
     Gix.commit(&drawing, "Save: drawing.svg", None).unwrap().unwrap();
     let alias = dir.join("alias.svg");
     std::os::unix::fs::symlink(&drawing, &alias).unwrap();
-    assert!(Gix.usable(&alias).unwrap_err().contains("link"));
+    assert!(usable(&alias).unwrap_err().contains("link"));
     assert!(Gix.commit(&alias, "Save", None).is_err());
     assert!(index_paths(&dir).contains(&"drawing.svg".to_string()), "the target stays tracked");
     std::fs::remove_dir_all(&dir).unwrap();
@@ -788,8 +793,8 @@ fn a_copied_worktree_is_never_taken_for_the_one_it_was_copied_from() {
     std::fs::copy(tree.join(".git"), copy.join(".git")).unwrap();
     write(&tree.join("notes.txt"), "text\n");
     write(&copy.join("notes.txt"), "copy\n");
-    assert!(Gix.usable(&tree.join("notes.txt")).is_ok());
-    assert!(Gix.usable(&copy.join("notes.txt")).unwrap_err().contains("worktree"));
+    assert!(usable(&tree.join("notes.txt")).is_ok());
+    assert!(usable(&copy.join("notes.txt")).unwrap_err().contains("worktree"));
     assert!(Gix.open_or_init(&copy).unwrap_err().contains("worktree"));
     assert!(Gix.commit(&copy.join("notes.txt"), "Save", None).is_err());
     assert_eq!(std::fs::read_to_string(admin.join("HEAD")).unwrap(), format!("{head}\n"), "its branch stays");
@@ -815,7 +820,7 @@ fn a_worktree_with_a_relative_backlink_is_its_own() {
     std::fs::write(tree.join(".git"), format!("gitdir: ../{main}/.git/worktrees/linked\n")).unwrap();
     write(&tree.join("notes.txt"), "text\n");
     assert!(std::fs::canonicalize(admin.join(std::fs::read_to_string(admin.join("gitdir")).unwrap().trim())).is_ok());
-    assert!(Gix.usable(&tree.join("notes.txt")).is_ok());
+    assert!(usable(&tree.join("notes.txt")).is_ok());
     for folder in [&dir, &tree] {
         std::fs::remove_dir_all(folder).unwrap();
     }
@@ -829,7 +834,7 @@ fn a_copied_folder_whose_git_data_is_kept_elsewhere_makes_no_version() {
     let work = temp("separate-work");
     std::fs::write(work.join(".git"), format!("gitdir: {}\n", dir.join(".git").display())).unwrap();
     write(&work.join("notes.txt"), "copy\n");
-    assert!(Gix.usable(&work.join("notes.txt")).unwrap_err().contains("elsewhere"));
+    assert!(usable(&work.join("notes.txt")).unwrap_err().contains("elsewhere"));
     assert!(Gix.commit(&work.join("notes.txt"), "Save", None).is_err());
     assert_eq!(head(&gix::open(&dir).unwrap()), Some(head_id), "the other folder's branch stays");
     for folder in [&dir, &work] {
@@ -885,7 +890,7 @@ fn an_attributes_file_that_is_not_a_file_is_refused_without_waiting() {
     let made = std::process::Command::new("mkfifo").arg(&fifo).status().unwrap();
     assert!(made.success());
     // opening a named pipe to read would wait for a writer forever
-    assert!(Gix.usable(&document).is_err());
+    assert!(usable(&document).is_err());
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
@@ -1022,7 +1027,7 @@ fn a_folder_whose_git_is_a_link_makes_no_version() {
     let document = copy.join("report.gladdoc");
     write(&document.join("mimetype"), "application/vnd.gladoffice.document+zip");
     write(&document.join("text/document.gdt"), "the copy's\n");
-    assert!(Gix.usable(&document).unwrap_err().contains("elsewhere"));
+    assert!(usable(&document).unwrap_err().contains("elsewhere"));
     assert!(Gix.commit(&document, "Save", Some(&saved(&document))).is_err());
     assert_eq!(head(&gix::open(&dir).unwrap()), Some(head_id), "the original's branch stays");
     std::fs::remove_dir_all(&copy).unwrap();
@@ -1131,7 +1136,7 @@ fn a_copy_whose_git_is_a_link_above_an_empty_git_folder_makes_no_version() {
     let document = copy.join("drafts/report.gladdoc");
     write(&document.join("mimetype"), "application/vnd.gladoffice.document+zip");
     write(&document.join("text/document.gdt"), "the copy's\n");
-    assert!(Gix.usable(&document).is_err());
+    assert!(usable(&document).is_err());
     assert!(Gix.commit(&document, "Save", Some(&saved(&document))).is_err());
     assert_eq!(head(&gix::open(&dir).unwrap()), Some(head_id), "the original's branch stays");
     std::fs::remove_dir_all(&copy).unwrap();
