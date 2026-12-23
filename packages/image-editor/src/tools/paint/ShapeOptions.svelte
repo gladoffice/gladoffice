@@ -3,6 +3,7 @@
      Polygon: Sides; Star: Points; Line and Arrow: Fill and Width. With a shape layer active the
      fields show its values and change it (docs/spec/image-editor.md, Layer model › Shape layers). -->
 <script lang="ts">
+  import '../../late/words'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'

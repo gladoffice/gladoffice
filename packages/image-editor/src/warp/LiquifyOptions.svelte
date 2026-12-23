@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Liquify's options: the tool (Push, Twirl, Pucker, Bloat, Reconstruct), Size, Strength, Cancel and OK. -->
 <script lang="ts">
+  import '../late/words'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { ToolOptionsProps } from '../tools/context'
   import { LIQUIFY_TOOLS, type LiquifyHandler } from './liquify.svelte'

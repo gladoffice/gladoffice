@@ -4345,6 +4345,15 @@ with a permissive licence); load everything on use.
   open, the paste, Remove Background's merge (`src/cutout.ts`), the PDF page picker and
   `src/editor/modal-answer.ts` are in the `long-actions` chunk with the long actions, and each
   late-strings language but English is a chunk of its own (2026-12-12).
+- **English of the parts loaded on use** (2026-12-23): of the editor's own dictionary, the first
+  open carries only the English it can show itself (`firstOpen`, `src/locales/en.ts`). The words
+  only later parts show (tool options, dialog fields, the frame strip, hints) are in
+  `src/late/on-use.ts`; each such part, and the command search, imports `src/late/words.ts`,
+  which adds them before the part draws. The other languages keep these words in their one file
+  in `src/locales/`, checked against the full key set: moved to the late files, a part opened
+  before its late file arrived would show English in another language. History step names stay
+  in `firstOpen`, as do the save options card's words, so a Save As needs no further file for
+  them. First open 102,866 → about 101,690 B, cap 102,106 B. Tests: `tests/words.test.ts`.
 - **Release-candidate tier move** (2026-12-16, after a refused workbook's Save As and the lazy
   dictionaries' retry grew shared chunks): a Save's encoding with a PNG's Info, carried text
   chunks and paper leaves the tab for `src/codec.ts` (`saveBytes`, which the capture already
