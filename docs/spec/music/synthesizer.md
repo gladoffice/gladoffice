@@ -253,7 +253,11 @@ mid-sound`); a struck or plucked recording that opens loud opens at its attack, 
   2026-12-23; the other notes and models still come from the analysis before it. The two soft ones
   come from the E string, `samples/iowa/bass/split/Bass.arco.pp.sulE.E2.wav` and
   `Bass.arco.pp.sulE.Bb2.wav`, while the corpus index (`samples/notes/bass/index.json`) still
-  names the D string's: before analysing the model again, point those two entries at the E string.
+  names the D string's: before analysing the model again, point those two entries at the E string;
+- a note is levelled on its first half second, so a held note whose player swells later would come
+  out too loud when it is slurred or long: from 0.5 s on, and at the sustain point, it is lowered,
+  timbre kept, to at most 4 dB over that level (`keeps a held note whose recording swells within
+4 dB of its first half second`).
 
 **Model format** (`format.ts`, little-endian, version 5): the grid, release grid and band
 centres once, then per note its MIDI pitch, velocity (pp 0.3, mf 0.6, ff 1), tuning, B,

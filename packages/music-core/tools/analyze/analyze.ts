@@ -29,6 +29,7 @@ import {
   type SpectralNote,
   type SpectralPartial,
 } from '../../src/synth/spectral/format'
+import { NOISE_SIZE, bandWeights } from '../../src/synth/spectral/noise'
 import { biquad, mtof } from '../../src/synth/instruments/voice'
 import { SR, VELOCITY, corpusIndex, type CorpusNote } from './audio'
 import { noiseBands } from './spectral-noise'
@@ -48,6 +49,8 @@ import {
 
 /** Each note's RMS over its first half second at unit velocity. */
 export const TARGET_RMS = 0.1
+/** How far a held note may rise over that level later on: a slurred note enters at the held level. */
+const SWELL_DB = 4
 /** Partials that never come within this many dB of the note's loudest partial are dropped. */
 const KEEP_DB = 55
 const BANDS = bandCentres()
@@ -330,7 +333,27 @@ export function analyseNote(
     }
     return env
   })
+  if (sustained) limitSwell(note, grid)
   return note
+}
+
+/** Lowers a held note, timbre kept, where it rises more than SWELL_DB over its first half second. */
+export function limitSwell(note: SpectralNote, grid: number[]) {
+  const widths = bandWeights(BANDS, NOISE_SIZE, SR).map(
+    (w) => w.reduce((sum, v) => sum + v, 0) / (NOISE_SIZE / 2),
+  )
+  const top = 20 * Math.log10(TARGET_RMS) + SWELL_DB
+  const envelopes = [...note.partials.map((p) => p.env), ...note.noise]
+  for (let j = 0; j <= note.sustain; j++) {
+    if (grid[j]! < 500 && j < note.sustain) continue
+    let power = 0
+    for (const { env } of note.partials) power += 10 ** (env[j]! / 10) / 2
+    for (const [b, env] of note.noise.entries()) power += 10 ** (env[j]! / 10) * widths[b]!
+    const over = 10 * Math.log10(power) - top
+    if (over > 0)
+      for (const env of envelopes)
+        if (env[j]! > SILENT_DB) env[j] = Math.max(SILENT_DB, env[j]! - over)
+  }
 }
 
 /** A model from corpus notes. */
