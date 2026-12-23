@@ -130,6 +130,27 @@ describe('a tracked atom that goes', () => {
       }
     }
   })
+
+  it('an equation replaced by another in a paragraph of their own is two changes', async () => {
+    const pPr = '<w:pPr><w:jc w:val="center"/></w:pPr>'
+    const NEW = MATH.replace('E=mc', 'F=ma')
+    for (const display of [true, false]) {
+      const [old, next] = [MATH, NEW].map((m) => (display ? `<m:oMathPara>${m}</m:oMathPara>` : m))
+      const both = `${pPr}${WRAPPERS.del!(old!)}${WRAPPERS.ins!(next!).replace('w:id="5"', 'w:id="6"')}`
+      for (const mode of ['accept', 'reject'] as const) {
+        const { editor, save } = await openBody(`<w:p>${both}</w:p>`)
+        expect(collectRevisions(editor.state.doc).map((r) => r.kind)).toEqual(['del', 'ins'])
+        expect(await save(), 'unedited').toBe(both)
+        ;(mode === 'accept' ? acceptAllRevisions : rejectAllRevisions)(editor)
+        expect(collectRevisions(editor.state.doc)).toEqual([])
+        expect(await save(), mode).toBe(pPr + (mode === 'accept' ? next : old))
+      }
+    }
+    // one of two equations is tracked
+    const { editor, save } = await openBody(`<w:p>${MATH}${WRAPPERS.del!(NEW)}</w:p>`)
+    acceptAllRevisions(editor)
+    expect(await save()).toBe(MATH)
+  })
 })
 
 describe.each(Object.entries(ATOMS))('around %s', (atomName, atom) => {
@@ -155,7 +176,7 @@ describe.each(Object.entries(ATOMS))('around %s', (atomName, atom) => {
       expect(xml).toContain(/<w:(?:del|ins|moveTo|sdtPr|hyperlink)\b[^>]*>/.exec(open!)![0])
       expect(xml).toMatch(new RegExp(`${/<\/w:\w+>/.exec(close!)![0]}[\\s\\S]* B<`))
     }
-    if (atomName.includes('equation')) expect(xml).toContain(MATH)
+    if (atomName.includes('equation')) expect(xml).toContain(atom)
   })
 
   it('a comment on it is found, answered, extended and deleted', async () => {

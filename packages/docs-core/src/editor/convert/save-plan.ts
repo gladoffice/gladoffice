@@ -7,7 +7,6 @@ import {
   applyShapeZOrderAt,
   onPicture,
   patchImageParagraphXml,
-  patchMathTokens,
   patchTableCellTexts,
   patchDrawingExtent,
   patchTextboxSizes,
@@ -54,7 +53,6 @@ import {
   textboxStylesPatch,
   shapeWrapPatchOf,
   fieldTextPatch,
-  formulaTokensPatch,
   formulaXmlPatch,
 } from './save-patches'
 import { applyRawPPr, pmNodeToGeneratedBlock, mergeRuns } from './generated-blocks'
@@ -481,7 +479,6 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
             textboxOffsetY !== original.imageOffsetYEmu)
         const fieldText = fieldTextPatch(node, original)
         const formulaXml = formulaXmlPatch(node, original)
-        const formulaTokens = formulaTokensPatch(node, original)
         // chart data edits live in the chart's own part; the body block stays original
         const chartPatch = chartPatchOf(node, original)
         if (chartPatch) {
@@ -624,9 +621,6 @@ function* planSave(inputDoc: PmNode, originalBlocks: Block[]): Generator<void, S
         } else if (formulaXml) {
           changedCount++
           pushBlock({ kind: 'xml', xml: formulaXml })
-        } else if (formulaTokens && original.originalXml) {
-          changedCount++
-          pushBlock({ kind: 'xml', xml: patchMathTokens(original.originalXml, formulaTokens) })
         } else if (chartSize && original.originalXml) {
           changedCount++
           pushBlock({
