@@ -452,7 +452,11 @@ mod tests {
 
         impl Scratch {
             fn new(name: &str) -> Self {
-                let root = std::env::temp_dir().join(format!("gladoffice-held-{name}-{}", std::process::id()));
+                Self::on(&std::env::temp_dir(), name)
+            }
+
+            fn on(volume: &Path, name: &str) -> Self {
+                let root = volume.join(format!("gladoffice-held-{name}-{}", std::process::id()));
                 let _ = std::fs::remove_dir_all(&root);
                 std::fs::create_dir_all(&root).unwrap();
                 Self(std::fs::canonicalize(&root).unwrap())
@@ -475,7 +479,22 @@ mod tests {
 
         #[test]
         fn a_folder_above_a_held_one_cannot_be_renamed() {
-            let scratch = Scratch::new("rename");
+            holds_the_folders_above(Scratch::new("rename"));
+        }
+
+        /// The desktop suite makes a FAT32 and an exFAT volume and a network share, and names
+        /// them in GLADOFFICE_TEST_VOLUMES (`;` between them).
+        #[test]
+        #[ignore = "needs GLADOFFICE_TEST_VOLUMES"]
+        fn a_folder_above_a_held_one_cannot_be_renamed_on_other_volumes() {
+            let volumes = std::env::var("GLADOFFICE_TEST_VOLUMES").unwrap();
+            for volume in volumes.split(';') {
+                println!("{volume}");
+                holds_the_folders_above(Scratch::on(Path::new(volume), "rename"));
+            }
+        }
+
+        fn holds_the_folders_above(scratch: Scratch) {
             std::fs::create_dir_all(scratch.0.join("above").join("held")).unwrap();
             let folder = Folder::open_checked(&scratch.0.join("above").join("held")).unwrap();
             assert!(std::fs::rename(scratch.0.join("above"), scratch.0.join("moved")).is_err());
@@ -483,7 +502,14 @@ mod tests {
             // the steps inside it still work
             folder.create_new(OsStr::new("a.txt"), 0o666).unwrap();
             folder.rename(OsStr::new("a.txt"), OsStr::new("b.txt")).unwrap();
+            assert!(folder.open_read(OsStr::new("b.txt")).is_ok());
             folder.remove(OsStr::new("b.txt"), false).unwrap();
+            // a save there: a new file, then one replaced
+            let saved = scratch.0.join("above").join("held").join("c.txt");
+            for bytes in [b"first".as_slice(), b"second"] {
+                crate::atomic_save::write_checked(&saved, bytes).unwrap();
+                assert_eq!(std::fs::read(&saved).unwrap(), bytes);
+            }
             drop(folder);
             std::fs::rename(scratch.0.join("above"), scratch.0.join("moved")).unwrap();
         }
