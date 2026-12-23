@@ -1090,12 +1090,20 @@ code {
   /* above the name: a huge name's glyph boxes (line-height under 1) reach up over the trail */
   position: relative;
   z-index: 1;
-  margin: 0 0 14px;
+  margin: -3px 0 11px;
   font-size: 15px;
   color: var(--m);
 }
+/* small text: a style's own colour is only sure of 3:1, so it draws the line under the link */
+.top-family a,
+.template-all {
+  color: var(--t);
+  text-decoration-color: var(--a);
+}
 .top-family a {
-  color: var(--a);
+  /* 24 px high (WCAG 2.5.8) */
+  display: inline-block;
+  padding-block: 3px;
   font-weight: 650;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
@@ -1670,7 +1678,6 @@ code {
 .template-all {
   display: inline-block;
   margin-top: 14px;
-  color: var(--a);
   font-weight: 650;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
