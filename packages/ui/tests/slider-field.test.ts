@@ -102,6 +102,20 @@ it('leaving the field reports a typed value once, also without a change event (W
   expect(onchange.mock.calls).toEqual([[2.5], [3]])
 })
 
+it('a value typed back to what it was reports nothing when the field is left', () => {
+  const { field, onchange } = render({ value: 50 })
+  type(field, '5')
+  type(field, '50')
+  // the browser fires no change either: the text is the one the field got the focus with
+  field.dispatchEvent(new FocusEvent('blur'))
+  expect(onchange).not.toHaveBeenCalled()
+  // the next typed value has its own start: an unreadable one goes back to it
+  type(field, '60')
+  type(field, '40em')
+  commit(field)
+  expect(field.value).toBe('50')
+})
+
 it('the slider shows while the focus is in the field and Escape hides it', () => {
   const escapes = vi.fn()
   const outer = (event: KeyboardEvent) => event.key === 'Escape' && escapes()
