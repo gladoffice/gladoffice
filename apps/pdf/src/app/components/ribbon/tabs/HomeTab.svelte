@@ -29,6 +29,7 @@
   import { convertActions } from '@/app/convert/convertActions';
   import { formActions } from '@/app/forms/formActions';
   import { rotateEntries } from '@/app/document/pageActions';
+  import { canModifyDocument } from '@/engine/pdfium/security';
   import { openEditTab } from '@/app/editor/editorSession';
 
   const view = viewStore;
@@ -41,6 +42,10 @@
   const hasDoc = $derived(document.current.doc !== null);
   const pageCount = $derived(document.current.pages.length);
   const d = $derived(!hasDoc);
+  const canModify = $derived.by(() => {
+    const { doc } = document.current;
+    return !!doc && !doc.isDisposed && canModifyDocument(doc);
+  });
   const setFindOpen = annotationStore.getState().setFindOpen;
   const findOpen = $derived(annotation.current.findOpen);
   const openDialog = uiStore.getState().openDialog;
@@ -138,7 +143,7 @@
     label={t('ribbon.layout.delete')}
     command="ribbon.layout.delete"
     hint={t('ribbon.hints.delete')}
-    disabled={d || pageCount <= 1}
+    disabled={!canModify || pageCount <= 1}
     onclick={() => openDialog('deletePages')}
     testId="home-delete"
   />
