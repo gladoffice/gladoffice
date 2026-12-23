@@ -9,6 +9,7 @@ type SpellSession = Pick<
   | 'getSpellCheckerLanguages'
   | 'setSpellCheckerLanguages'
   | 'addWordToSpellCheckerDictionary'
+  | 'listWordsInSpellCheckerDictionary'
   | 'setSpellCheckerDictionaryDownloadURL'
 >
 
@@ -68,7 +69,12 @@ export function spellCommands(
       if (held.length && !session.getSpellCheckerLanguages().length)
         session.setSpellCheckerLanguages(held)
     },
-    spell_languages: languages,
+    // the added words go with them, as `webFrame.isWordMisspelled` refuses those still (seen
+    // 2026-12-23, Electron 45.7.0): the page accepts them itself
+    spell_languages: async () => ({
+      ...languages(),
+      words: await session.listWordsInSpellCheckerDictionary(),
+    }),
     spell_set_languages(wanted: string[]) {
       const kept = fixed
         ? []

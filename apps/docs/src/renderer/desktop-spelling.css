@@ -1,0 +1,10 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* the desktop app's own spelling lines (desktop-electron.md, Spelling in the documents editor) */
+::highlight(docs-spelling) {
+  text-decoration: underline wavy var(--danger);
+  text-decoration-skip-ink: none;
+}
+/* Chromium's own line under the same words, seen once the editor has the focus */
+[data-own-spelling] ::spelling-error {
+  text-decoration: none;
+}

@@ -9,21 +9,23 @@ function fakeSession(active: string[] = ['en-US']) {
     getSpellCheckerLanguages: vi.fn(() => active),
     setSpellCheckerLanguages: vi.fn((languages: string[]) => void (active = languages)),
     addWordToSpellCheckerDictionary: vi.fn(() => true),
+    listWordsInSpellCheckerDictionary: vi.fn(async () => ['gladwerk']),
     setSpellCheckerDictionaryDownloadURL: vi.fn(),
   }
 }
 
 describe('spelling in the documents editor', () => {
-  it('Linux offers and sets the languages our own dictionaries serve, keeping the one in use', () => {
+  it('Linux offers and sets the languages our own dictionaries serve, keeping the one in use', async () => {
     const session = fakeSession(['en-US'])
     const commands = spellCommands(session, 'linux')
     // nothing downloads before the no-network switch is read
     expect(session.setSpellCheckerLanguages).toHaveBeenCalledWith([])
-    expect(commands.spell_languages().active).toEqual([])
+    expect((await commands.spell_languages()).active).toEqual([])
     commands.resume()
-    expect(commands.spell_languages()).toEqual({
+    expect(await commands.spell_languages()).toEqual({
       active: ['en-US'],
       available: ['de-DE', 'en-GB', 'en-US'],
+      words: ['gladwerk'],
     })
     expect(commands.spell_set_languages(['de-DE']).active).toEqual(['de-DE'])
   })
@@ -71,15 +73,19 @@ describe('spelling in the documents editor', () => {
     expect(changed).toHaveBeenCalledTimes(2)
   })
 
-  it('macOS offers no language menu, as its checker picks the language itself', () => {
+  it('macOS offers no language menu, as its checker picks the language itself', async () => {
     const commands = spellCommands(fakeSession(), 'darwin')
-    expect(commands.spell_languages()).toEqual({ active: [], available: [] })
+    expect(await commands.spell_languages()).toEqual({
+      active: [],
+      available: [],
+      words: ['gladwerk'],
+    })
   })
 
-  it('only available spelling languages are set', () => {
+  it('only available spelling languages are set', async () => {
     const session = fakeSession()
     const commands = spellCommands(session, 'win32')
-    expect(commands.spell_languages()).toEqual({
+    expect(await commands.spell_languages()).toMatchObject({
       active: ['en-US'],
       available: ['de-DE', 'en-GB', 'en-US'],
     })

@@ -15,6 +15,8 @@ interface SpellingApp {
 interface SpellLanguages {
   active: string[]
   available: string[]
+  /** the user's own words, which the checker's answers leave out */
+  words?: string[]
 }
 
 /** A misspelled word an open editor holds, as a right-click found it. */
@@ -43,8 +45,10 @@ const verdicts = new Map<string, string[] | null>()
 const redraws = new Set<() => void>()
 let stopHearing: (() => void) | undefined
 let languages: SpellLanguages | null = null
+let added = new Set<string>()
 
 function verdict(word: string): string[] | null {
+  if (added.has(word)) return null
   if (!verdicts.has(word)) verdicts.set(word, app()?.spelling(word) ?? null)
   return verdicts.get(word)!
 }
@@ -190,9 +194,11 @@ export function startSpellMarks(root: HTMLElement): () => void {
   redraws.add(later)
   // a word added or a language set in another tab: this tab's answers are stale too
   if (redraws.size === 1) stopHearing = app()?.on?.('spelling-changed', respell)
-  void hearLanguages()
-  draw()
+  // Chromium marks an editor's words itself once it has the focus: desktop-spelling.css hides that line
+  root.dataset.ownSpelling = ''
+  void respell()
   return () => {
+    delete root.dataset.ownSpelling
     clearTimeout(timer)
     observer.disconnect()
     view.removeEventListener('scroll', later, { capture: true })
@@ -207,7 +213,11 @@ export function startSpellMarks(root: HTMLElement): () => void {
   }
 }
 
-function respell(): void {
+async function respell(): Promise<void> {
+  languages = ((await app()
+    ?.invoke('spell_languages')
+    .catch(() => null)) ?? null) as SpellLanguages | null
+  added = new Set(languages?.words)
   verdicts.clear()
   for (const redraw of redraws) redraw()
 }
@@ -258,13 +268,7 @@ export function replaceSpelling(target: SpellTarget, suggestion: string): void {
 
 export async function addToDictionary(word: string): Promise<void> {
   await app()?.invoke('spell_add_word', { word })
-  respell()
-}
-
-async function hearLanguages(): Promise<void> {
-  languages = ((await app()
-    ?.invoke('spell_languages')
-    .catch(() => null)) ?? null) as SpellLanguages | null
+  await respell()
 }
 
 /** The checker's languages, as heard when the lines started or a language changed. */
@@ -273,6 +277,6 @@ export const spellLanguages = (): SpellLanguages | null => languages
 export async function toggleSpellLanguage(code: string): Promise<void> {
   const active = languages?.active ?? []
   const wanted = active.includes(code) ? active.filter((c) => c !== code) : [...active, code]
-  languages = (await app()?.invoke('spell_set_languages', { languages: wanted })) as SpellLanguages
-  respell()
+  await app()?.invoke('spell_set_languages', { languages: wanted })
+  await respell()
 }

@@ -5,6 +5,7 @@ import { TextSelection } from '@tiptap/pm/state'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   SPELL_HIGHLIGHT,
+  addToDictionary,
   misspelledRanges,
   replaceSpelling,
   spellTargetAt,
@@ -13,9 +14,13 @@ import {
 import { contextMenuItems } from '../src/renderer/context-menu-model'
 import type { EditorContextMenuProps } from '../src/renderer/context-menu-props'
 
-const invoke = vi.fn(async (command: string, _args?: unknown) =>
-  command === 'spell_languages' ? { active: ['en-US'], available: ['de-DE', 'en-US'] } : true,
-)
+let words: string[]
+const invoke = vi.fn(async (command: string, args?: unknown) => {
+  if (command === 'spell_languages')
+    return { active: ['en-US'], available: ['de-DE', 'en-US'], words }
+  if (command === 'spell_add_word') words = [...words, (args as { word: string }).word]
+  return true
+})
 const desktop = {
   spelling: (word: string) => (word === 'wrng' ? ['wrong', 'wring'] : null),
   invoke,
@@ -67,6 +72,7 @@ function bodyText(editor: Editor): Text {
 }
 
 beforeEach(() => {
+  words = []
   vi.stubGlobal('gladofficeDesktop', desktop)
 })
 
@@ -76,26 +82,36 @@ afterEach(() => {
   document.getSelection()?.removeAllRanges()
 })
 
+/** what the red lines are drawn in, as jsdom has no highlights */
+function stubHighlights() {
+  const highlights = new Map<string, { ranges: Range[] }>()
+  vi.stubGlobal('CSS', { highlights })
+  vi.stubGlobal(
+    'Highlight',
+    class {
+      ranges: Range[]
+      constructor(...ranges: Range[]) {
+        this.ranges = ranges
+      }
+    },
+  )
+  return highlights
+}
+
 describe('desktop spelling in the documents editor', () => {
   it('misspelled words in body, header and text box text get the spelling highlight', async () => {
     const { wrap, editor } = page()
-    const highlights = new Map<string, { ranges: Range[] }>()
-    vi.stubGlobal('CSS', { highlights })
-    vi.stubGlobal(
-      'Highlight',
-      class {
-        ranges: Range[]
-        constructor(...ranges: Range[]) {
-          this.ranges = ranges
-        }
-      },
-    )
+    const highlights = stubHighlights()
     const stop = startSpellMarks(wrap)
+    await vi.waitFor(() => expect(highlights.has(SPELL_HIGHLIGHT)).toBe(true))
     const drawn = highlights.get(SPELL_HIGHLIGHT)!.ranges
     // a word split by formatting is one word
     expect(owners(drawn)).toEqual(['page-hf', 'body', 'body', 'doc-textbox-editor'])
+    // desktop-spelling.css takes Chromium's own line away there: a word never gets two
+    expect(wrap.hasAttribute('data-own-spelling')).toBe(true)
     stop()
     expect(highlights.has(SPELL_HIGHLIGHT)).toBe(false)
+    expect(wrap.hasAttribute('data-own-spelling')).toBe(false)
     editor.destroy()
   })
 
@@ -197,6 +213,18 @@ describe('desktop spelling in the documents editor', () => {
       true,
     )
     expect(none[0]).toMatchObject({ label: 'No Suggestions', disabled: true })
+    editor.destroy()
+  })
+
+  it('a word added to the dictionary loses its line, though the checker still refuses it', async () => {
+    const { wrap, editor } = page()
+    const highlights = stubHighlights()
+    const stop = startSpellMarks(wrap)
+    await vi.waitFor(() => expect(highlights.get(SPELL_HIGHLIGHT)?.ranges).toHaveLength(4))
+    await addToDictionary('wrng')
+    await vi.waitFor(() => expect(highlights.get(SPELL_HIGHLIGHT)!.ranges).toHaveLength(0))
+    expect(spellTargetAt(bodyText(editor), 3)).toBeNull()
+    stop()
     editor.destroy()
   })
 })
