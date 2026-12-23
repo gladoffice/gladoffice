@@ -107,10 +107,10 @@ it('the bare equation left after Accept or Reject is a display equation at once'
   ] as const) {
     const { editor, drawn, save } = await open(replaced)
     const both = [
-      ['x', 'center', 'block'],
-      ['y', 'center', 'block'],
+      ['x', undefined, 'inline'],
+      ['y', undefined, 'inline'],
     ]
-    expect(drawn(), 'only equations in the paragraph').toEqual(both)
+    expect(drawn(), 'side by side on one line').toEqual(both)
     expect(await save(), 'unedited').toContain(replaced)
     const before = editor.getJSON()
     act(editor)
@@ -129,9 +129,13 @@ it('a bare equation is inline while text stands beside it, and a display one wit
   )
   const inline = [['x', undefined, 'inline']]
   const display = [['x', 'center', 'block']]
+  // the class takes the paragraph's first-line indent off the full-width equation
+  const alone = () => editor.view.dom.querySelectorAll('p.doc-math-alone').length
   expect(drawn()).toEqual(inline)
+  expect(alone()).toBe(0)
   editor.commands.deleteRange({ from: 2, to: 3 })
   expect(drawn()).toEqual(display)
+  expect(alone()).toBe(1)
   expect(await save()).toMatch(paragraphOf('x'))
   // the equation itself changes and is still alone
   const { attrs } = editor.state.doc.nodeAt(1)!
@@ -141,6 +145,19 @@ it('a bare equation is inline while text stands beside it, and a display one wit
   expect(drawn()).toEqual([['z', 'center', 'block']])
   editor.commands.insertContentAt(1, 'So ')
   expect(drawn()).toEqual([['z', undefined, 'inline']])
+  expect(alone()).toBe(0)
+  editor.destroy()
+})
+
+it('a bare equation left alone in a list item stays inline, beside its marker', async () => {
+  const { editor, drawn } = await open(
+    '<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr>' +
+      `${bare('x')}<w:r><w:t>Q</w:t></w:r></w:p>`,
+  )
+  expect(editor.state.doc.child(0).type.name).toBe('docListItem')
+  editor.commands.deleteRange({ from: 2, to: 3 })
+  expect(editor.state.doc.child(0).childCount).toBe(1)
+  expect(drawn()).toEqual([['x', undefined, 'inline']])
   editor.destroy()
 })
 

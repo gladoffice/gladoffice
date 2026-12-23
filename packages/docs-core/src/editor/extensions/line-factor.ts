@@ -209,13 +209,17 @@ function leadingSizedBreaks(node: PmNode): number[] {
   return offsets
 }
 
-/** Word: equations with no text beside them are display ones (docs-word-fidelity.md, 6) */
+/**
+ * Word: an equation alone in its paragraph is a display one (docs-word-fidelity.md, 6). Not in
+ * a list item, whose marker could wrap onto a line of its own
+ */
 function pushDisplayMath(node: PmNode, pos: number, decos: Decoration[]): void {
-  if (node.children.some((child) => child.type.name !== 'docInlineMath')) return
-  node.forEach((child, offset) => {
-    const from = pos + 1 + offset
-    decos.push(Decoration.node(from, from + child.nodeSize, {}, { displayMath: true }))
-  })
+  if (node.childCount !== 1 || node.firstChild!.type.name !== 'docInlineMath') return
+  if (node.type.name === 'docListItem') return
+  decos.push(
+    Decoration.node(pos, pos + node.nodeSize, { class: 'doc-math-alone' }),
+    Decoration.node(pos + 1, pos + 2, {}, { displayMath: true }),
+  )
 }
 
 /** decorations of one node; returns whether to descend into its children */
