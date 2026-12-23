@@ -25,7 +25,9 @@ it('style text colours meet contrast in both schemes', () => {
 })
 
 it("a style page's small links are in the text colour, not the style's own, which is only sure of 3:1", () => {
-  const css = readFileSync(new URL('../src/styles/site.css', import.meta.url), 'utf8')
+  const read = (name: string) =>
+    readFileSync(new URL(`../src/styles/${name}`, import.meta.url), 'utf8')
+  const css = read('site.css') + read('crumbs.css')
   const rules = [...css.matchAll(/([^{}]*)\{([^}]*)\}/g)].filter((m) =>
     /\.top-family a\b|\.template-all\b/.test(m[1]!),
   )
