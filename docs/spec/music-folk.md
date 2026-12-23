@@ -56,6 +56,7 @@ Acceptance in `packages/music-core/tests/instruments/folk.test.ts`:
 - `folk strings stay in tune between the range checkpoints`
 - `harp notes are even from string to string and louder with the velocity`
 - `a harp note above the range is no louder than the highest one`
+- `a short harp note starts as loud as a held one`
 
 The banjo, ukulele and mandolin are levelled on their peak. The harp is not: its peak is the
 excitation's pulse, whose height varies from string to string and with the velocity, so notes were

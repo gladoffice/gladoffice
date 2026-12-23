@@ -141,6 +141,17 @@ it('harp notes are even from string to string and louder with the velocity', () 
   expect(uneven).toEqual([])
 })
 
+it('a short harp note starts as loud as a held one', () => {
+  const off: string[] = []
+  for (const vel of [0.4, 0.7, 1])
+    for (let midi = 24; midi <= 103; midi++) {
+      const level = (hold: number) => rmsAt(render(FOLK.harp, midi, hold, vel), 0, 0.045)
+      const db = 20 * Math.log10(level(0.05) / level(0.4))
+      if (Math.abs(db) > 0.5) off.push(`${midi} at ${vel}: ${db.toFixed(1)} dB`)
+    }
+  expect(off).toEqual([])
+})
+
 it('a harp note above the range is no louder than the highest one', () => {
   const level = (midi: number) => rmsAt(render(FOLK.harp, midi, 0.4, 0.7), 0, 0.2)
   expect(level(104)).toBeLessThan(level(103) * 1.1)

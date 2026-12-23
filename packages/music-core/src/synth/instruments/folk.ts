@@ -183,7 +183,10 @@ function harp(v: VoiceInput) {
   )
   const [a, b] = [HARP_CREST[upper - 1]!, HARP_CREST[upper]!]
   const crest = a[1]! + ((b[1]! - a[1]!) * (at - a[0]!)) / (b[0]! - a[0]!)
-  const n = Math.min(out.length, Math.round(0.2 * v.sr))
+  const n = Math.round(0.2 * v.sr)
+  // a shorter note is a held one that ends early: it takes the held one's gain
+  const short = v.hold < 0.2
+  const long = short ? string({ ...v, hold: 0.2, n }, body('harp')) : out
   const top = v.p.level!
   const knee = 0.7 * top
   const round = (y: number) => {
@@ -194,9 +197,15 @@ function harp(v: VoiceInput) {
   // rounding takes some of the level away again, so the gain settles over a few passes
   for (let pass = 0; pass < 3; pass++) {
     let power = 0
-    for (let i = 0; i < n; i++) power += round(out[i]! * gain) ** 2
+    for (const y of long.subarray(0, n)) power += round(y * gain) ** 2
     if (!power) return out
     gain *= (top * 10 ** (-crest / 20)) / Math.sqrt(power / n)
+  }
+  if (short) {
+    // both are scaled to their own peak, which a short note may end before
+    const energy = (x: Float64Array) =>
+      x.subarray(0, Math.ceil(Math.max(0.001, v.hold) * v.sr)).reduce((sum, y) => sum + y * y, 0)
+    gain *= Math.sqrt(energy(long) / (energy(out) || 1))
   }
   return out.map((y) => round(y * gain))
 }
