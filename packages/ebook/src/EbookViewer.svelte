@@ -126,7 +126,8 @@
   }
 
   function onKey(event: KeyboardEvent) {
-    if (!view || event.altKey || event.ctrlKey || event.metaKey) return
+    // the panel's tab list took the arrow keys
+    if (!view || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
     // Escape closes the side panel and the appearance: on a phone they lie over the page
     if (event.key === 'Escape' && !isComposing(event) && (panel || appearanceOpen)) {
       event.preventDefault()

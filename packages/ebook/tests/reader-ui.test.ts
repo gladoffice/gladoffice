@@ -222,7 +222,7 @@ test('the Contents tab lists the chapters, marks the current one and goes to the
 })
 
 test('Escape closes the side panel and the appearance, so a phone gets its page back', async () => {
-  const { named } = await open()
+  const { named, called } = await open()
   const escape = (on: Element) => {
     const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
     on.dispatchEvent(event)
@@ -239,8 +239,13 @@ test('Escape closes the side panel and the appearance, so a phone gets its page 
   const tab = target.querySelector<HTMLButtonElement>('[role="tab"]')!
   tab.focus()
   // the tab list takes the arrow keys, and Tab enters it once
-  tab.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+  tab.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+  )
   expect(document.activeElement?.textContent).toBe('Bookmarks')
+  // and the page stays
+  await settle()
+  expect(called('goRight')).toHaveLength(0)
   expect(
     [...target.querySelectorAll('[role="tab"]')].map((el) => (el as HTMLElement).tabIndex),
   ).toEqual([0, -1, -1])

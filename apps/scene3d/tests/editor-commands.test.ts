@@ -394,6 +394,17 @@ describe('the outliner', () => {
     expect(document.activeElement).toBe(row('c'))
     key('ArrowLeft', { target: row('c')! })
     expect(document.activeElement).toBe(row('g'))
+    row('g')!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'End', altKey: true, bubbles: true }),
+    )
+    expect(document.activeElement).toBe(row('g'))
+    // right to left, the two swap
+    row('g')!.style.direction = row('c')!.style.direction = 'rtl'
+    key('ArrowLeft', { target: row('g')! })
+    expect(document.activeElement).toBe(row('c'))
+    key('ArrowRight', { target: row('c')! })
+    expect(document.activeElement).toBe(row('g'))
+    row('g')!.style.direction = row('c')!.style.direction = ''
     key('End', { target: row('g')! })
     expect(document.activeElement).toBe(row('b'))
     key('Home', { target: row('b')! })

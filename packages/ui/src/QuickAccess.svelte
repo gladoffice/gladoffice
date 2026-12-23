@@ -83,6 +83,14 @@
       : []),
   ])
 
+  /** the next button on, else the one before, else File; after Save, File: never Undo */
+  function offToNext(id: string) {
+    const on = (after = '') => [...group!.querySelectorAll<HTMLElement>(`${after}:enabled`)]
+    const next = id != 'save' && (on(`[data-command="quick.${id}"] ~ `)[0] ?? on().at(-1))
+    const file = '.gladoffice-file-menu-trigger'
+    ;(next || group!.closest(`:has(${file})`)?.querySelector<HTMLElement>(file))?.focus()
+  }
+
   const load = () => import('./command-search/open')
   function nameIt() {
     const want = language
@@ -154,10 +162,10 @@
       {...button.more}
       disabled={!button.enabled}
       onmousedown={(event) => event.preventDefault()}
+      onkeydown={(event) => event.repeat && event.key == 'Enter' && event.preventDefault()}
       {@attach (el) => {
         // Undo at the last step: the focus would drop on the page's body (accessibility.md)
-        if (!button.enabled && el === document.activeElement)
-          (el.nextElementSibling as HTMLElement | null)?.focus()
+        if (!button.enabled && el === document.activeElement) offToNext(button.id)
       }}
       onclick={() => button.run()}><Icon icon={button.icon} size={16} /></button
     >

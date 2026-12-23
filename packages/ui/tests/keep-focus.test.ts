@@ -58,6 +58,26 @@ it("leaves the focus alone when it went elsewhere, after a mouse press and on an
   expect(document.activeElement).toBe(document.body)
 })
 
+it('Tab out of a menu that closes on it is left to the browser, a Tab the menu took is not', async () => {
+  const tab = (id: string) =>
+    button(id).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }),
+    )
+  button('b').addEventListener('keydown', () => button('b').remove())
+  button('b').focus()
+  tab('b')
+  await settled()
+  expect(document.activeElement).toBe(document.body)
+  button('a').addEventListener('keydown', (event) => {
+    event.preventDefault()
+    button('a').remove()
+  })
+  button('a').focus()
+  tab('a')
+  await settled()
+  expect(document.activeElement).toBe(button('c'))
+})
+
 it('a modal dialog keeps the focus of its own controls, and home takes the rest', async () => {
   const main = document.querySelector('main')!
   stop?.()

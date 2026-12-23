@@ -29,11 +29,13 @@ export function keepFocus(root: HTMLElement, home?: HTMLElement): () => void {
   let last: HTMLElement | null = null
   let scope = root
   let order: HTMLElement[] = []
+  let key: KeyboardEvent | null = null
   const usable = (el: HTMLElement) =>
     // jsdom has no checkVisibility
     el.isConnected && !el.matches(':disabled') && el.checkVisibility?.() !== false
   const into = (event: Event): void => {
     const target = event.target as HTMLElement
+    key = event.type === 'keydown' ? (event as KeyboardEvent) : null
     if (target === last) return
     last = home || event.type === 'keydown' || target.matches(':focus-visible') ? target : null
     if (!last) return
@@ -54,6 +56,11 @@ export function keepFocus(root: HTMLElement, home?: HTMLElement): () => void {
       (active === lost && usable(lost))
     )
       return
+    // a menu that closes on Tab: the browser moves the focus on from where the menu was
+    if (key?.key === 'Tab' && !key.defaultPrevented) {
+      last = null
+      return
+    }
     const at = order.indexOf(lost)
     const near = [...order.slice(at + 1), ...order.slice(0, Math.max(0, at)).reverse()]
     const next = [lost, ...(home && scope === root ? [home] : near), scope].find(usable)

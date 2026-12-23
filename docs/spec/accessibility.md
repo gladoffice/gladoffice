@@ -84,8 +84,10 @@ button gives it back`, `apps/sheets/tests/keyboard-focus.test.ts`).
   every viewer (`ViewerTab`) and the 3D editor, which takes the
   focus itself, for its keys (scene3d.md, Viewport), except from a control of an open dialog.
   Only the keyboard's focus is handed on: after a mouse press a later Space must run nothing.
-  The Save, Undo and Redo buttons beside File give it to the next one (`Undo at the last
-step hands the focus to Redo`, `packages/ui/tests/quick-access-focus.svelte.test.ts`).
+  Tab out of a menu that closes on it stays the browser's.
+  The Undo and Redo buttons beside File give it to the next of the group still on, else the one
+  before, else File; Save gives it to File, so a second Enter never undoes, and Enter held on
+  any of them presses once (`packages/ui/tests/quick-access-focus.svelte.test.ts`).
   Acceptance: `a control that its own press turns off or removes hands the focus to the next
 one, else the one before`, `a control that its own press moves keeps the focus`, `a modal
 dialog keeps the focus of its own controls, and home takes the rest`

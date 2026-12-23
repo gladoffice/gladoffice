@@ -113,6 +113,9 @@
   function rowKey(event: KeyboardEvent, node: SceneNode) {
     // keys typed in the row's rename field are the field's (Space, arrows)
     if (event.target !== event.currentTarget) return
+    if (event.altKey || event.ctrlKey || event.metaKey) return
+    const rtl = getComputedStyle(event.currentTarget as HTMLElement).direction === 'rtl'
+    const [inward, outward] = rtl ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft']
     const rows = [...(tree?.querySelectorAll<HTMLElement>('[role="treeitem"]') ?? [])]
     const at = rows.indexOf(event.currentTarget as HTMLElement)
     const go = (index: number) => {
@@ -121,14 +124,14 @@
     }
     if (event.key === 'ArrowDown') go(at + 1)
     else if (event.key === 'ArrowUp') go(at - 1)
-    else if (event.key === 'ArrowRight' && node.children.length && collapsed.has(node.id)) {
+    else if (event.key === inward && node.children.length && collapsed.has(node.id)) {
       event.preventDefault()
       toggle(node.id)
-    } else if (event.key === 'ArrowLeft' && node.children.length && !collapsed.has(node.id)) {
+    } else if (event.key === outward && node.children.length && !collapsed.has(node.id)) {
       event.preventDefault()
       toggle(node.id)
-    } else if (event.key === 'ArrowRight' && node.children.length) go(at + 1)
-    else if (event.key === 'ArrowLeft') {
+    } else if (event.key === inward && node.children.length) go(at + 1)
+    else if (event.key === outward) {
       const level = (row: HTMLElement) => Number(row.getAttribute('aria-level'))
       event.preventDefault()
       rows
