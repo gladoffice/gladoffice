@@ -40,7 +40,10 @@ vi.mock('../../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
 vi.mock('../../src/lib/workspace/state.svelte', () => ({
   findTab: (id: string) => f.tabs.find((tab) => tab.id === id),
 }))
-vi.mock('../../src/lib/workspace/save', () => ({ localVersionsSettled: async () => {} }))
+vi.mock('../../src/lib/workspace/save', () => ({
+  localVersionsSettled: async () => {},
+  returnFocus: vi.fn(),
+}))
 vi.mock('../../src/versions/store', () => ({
   versionStore: () => ({ list: async () => [] }),
 }))

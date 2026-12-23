@@ -21,6 +21,7 @@ const f = vi.hoisted(() => ({
   compare: vi.fn(async () => {}),
   compares: false,
   settled: Promise.resolve(),
+  returnFocus: vi.fn(),
 }))
 vi.mock('../../src/i18n/runtime.svelte', () => ({
   t: (key: string) => key,
@@ -30,7 +31,10 @@ vi.mock('../../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
 vi.mock('../../src/lib/workspace/state.svelte', () => ({
   findTab: (id: string) => f.tabs.find((tab) => tab.id === id),
 }))
-vi.mock('../../src/lib/workspace/save', () => ({ localVersionsSettled: () => f.settled }))
+vi.mock('../../src/lib/workspace/save', () => ({
+  localVersionsSettled: () => f.settled,
+  returnFocus: f.returnFocus,
+}))
 vi.mock('../../src/versions/store', () => ({ versionStore: () => ({ list: f.list }) }))
 vi.mock('../../src/versions/actions', () => ({
   canRestore: (tab: { file?: { name: string } }, entry: VersionEntry) =>
@@ -103,6 +107,13 @@ it('shell: the version history dialog uses the shared dialog frame and lists ver
   flushSync()
   expect(ui.versionHistory).toBeUndefined()
   expect(dialog.open).toBe(false)
+})
+
+it('its close hands the focus back to the editor of the tab it opened for', async () => {
+  const dialog = await open([version('v', 1)])
+  expect(f.returnFocus).not.toHaveBeenCalled()
+  dialog.close()
+  expect(f.returnFocus).toHaveBeenCalledWith(f.tabs[0])
 })
 
 it('a document without versions says so and offers no action', async () => {

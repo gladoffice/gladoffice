@@ -20,7 +20,7 @@
   import { notify } from '../lib/notices.svelte'
   import { ui } from '../lib/ui.svelte'
   import { type Tab, findTab } from '../lib/workspace/state.svelte'
-  import { captureRev, captureTab } from '../lib/workspace/save'
+  import { captureRev, captureTab, returnFocus } from '../lib/workspace/save'
   import { hiddenDataKind, reopenUnsaved } from '../lib/workspace/tabs'
 
   const LABELS: Record<HiddenCategory, ShellKey> = {
@@ -64,6 +64,8 @@
   }
 
   let dialog = $state<HTMLDialogElement>()
+  /** the tab the dialog opened for: its editor gets the focus back */
+  let shown: Tab | undefined
   /** undefined while the document is read */
   let findings = $state.raw<HiddenFinding[]>()
   let chosen = $state<HiddenCategory[]>([])
@@ -74,6 +76,7 @@
     const open = tab
     if (!open || !dialog) return
     if (!dialog.open) dialog.showModal()
+    shown = open
     findings = undefined
     inspect(open)
       .then((found) => {
@@ -133,7 +136,10 @@
   aria-labelledby="hidden-data-title"
   aria-busy={!findings}
   bind:this={dialog}
-  onclose={close}
+  onclose={() => {
+    close()
+    if (shown) returnFocus(shown)
+  }}
 >
   <div class="gladoffice-dialog-header">
     <h2 id="hidden-data-title" class="gladoffice-dialog-title">{t('inspectDocument')}</h2>

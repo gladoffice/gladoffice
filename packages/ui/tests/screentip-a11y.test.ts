@@ -3,6 +3,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { installScreenTips } from '../src/screentip'
+import './setup-popover'
 
 let uninstall: () => void
 let button: HTMLButtonElement
@@ -74,6 +75,20 @@ describe('screentip keyboard and ARIA', () => {
     button.setAttribute('data-tip', 'Uses your AI provider')
     await vi.advanceTimersByTimeAsync(0)
     expect(tip()?.style.visibility ?? 'hidden').toBe('hidden')
+  })
+
+  it('shows in the top layer, above a modal dialog', () => {
+    const shown = vi.spyOn(HTMLElement.prototype, 'showPopover')
+    const hidden = vi.spyOn(HTMLElement.prototype, 'hidePopover')
+    button.focus()
+    vi.advanceTimersByTime(500)
+    expect(tip()?.getAttribute('popover')).toBe('manual')
+    expect(shown.mock.contexts).toEqual([tip()])
+    // hidden again, so the next show is above a dialog opened since
+    button.blur()
+    expect(hidden.mock.contexts).toEqual([tip()])
+    shown.mockRestore()
+    hidden.mockRestore()
   })
 
   it('still shows on hover', () => {

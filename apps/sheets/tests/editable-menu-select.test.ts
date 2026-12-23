@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // The shared font name / size box (@gladoffice/ui/svelte/EditableMenuSelect.svelte):
 // Enter or clicking away commits the draft (Excel), Escape reverts it.
-import { flushSync, mount, unmount } from 'svelte'
+import { flushSync, mount, tick, unmount } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 import EditableMenuSelect from '@gladoffice/ui/svelte/EditableMenuSelect.svelte'
 import { click, keydown } from './chrome-harness'
@@ -161,6 +161,43 @@ describe('EditableMenuSelect', () => {
     expect(box.commits).toHaveLength(2)
     box.blurTo(box.outside)
     expect(box.commits).toEqual(['Georgia', 'Verdana', 'Tahoma'])
+  })
+
+  it('the caret opens the list on the chosen row and the arrows move through it', async () => {
+    const box = setup({ value: 'Arial' })
+    const caret = box.target.querySelector<HTMLButtonElement>('.menu-select-caret')!
+    const focused = () => document.activeElement?.textContent?.trim()
+    const list = () => box.target.querySelector('[role="listbox"]')
+    const key = (name: string) => {
+      keydown(document.activeElement as HTMLElement, { key: name })
+      flushSync()
+    }
+    const open = async (): Promise<void> => {
+      caret.focus()
+      key('ArrowDown')
+      await tick()
+    }
+    await open()
+    expect(focused()).toBe('Arial')
+    key('ArrowDown')
+    expect(focused()).toBe('Calibri')
+    key('Home')
+    expect(focused()).toBe('Aptos')
+    // the rows are one Tab stop with the caret
+    expect(box.target.querySelectorAll('[role="option"]:not([tabindex="-1"])')).toHaveLength(0)
+    key('Escape')
+    expect(list()).toBeNull()
+    expect(document.activeElement).toBe(caret)
+    await open()
+    click(document.activeElement as HTMLElement)
+    flushSync()
+    expect(box.picks).toEqual(['Arial'])
+    expect(document.activeElement).toBe(caret)
+    // Tab closes the list and leaves from the caret
+    await open()
+    key('Tab')
+    expect(list()).toBeNull()
+    expect(document.activeElement).toBe(caret)
   })
 })
 

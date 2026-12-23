@@ -5,7 +5,10 @@
 
 .ui-screentip {
   position: fixed;
-  z-index: 100000;
+  /* the browser's own popover box (inset 0, margin auto, a scrolling overflow) */
+  inset: auto;
+  margin: 0;
+  overflow: visible;
   max-width: var(--tooltip-max-width);
   padding: 5px 10px;
   border-radius: var(--tooltip-radius);

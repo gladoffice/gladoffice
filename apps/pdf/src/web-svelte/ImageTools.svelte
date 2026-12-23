@@ -6,6 +6,7 @@
   import type { PixelCrop } from '@/app/editor/image-tools-pixels';
   import type { ImagePixels } from '@/engine/text/util/imagePixels';
   import { isComposing } from '@gladoffice/ui/composing';
+  import { wrapTab } from '@gladoffice/ui/dialog-tab';
 
   interface Labels {
     title: string;
@@ -143,20 +144,7 @@
     ) {
       event.preventDefault();
       apply();
-    } else if (event.key === 'Tab') {
-      const controls = focusables();
-      const first = controls[0],
-        last = controls.at(-1),
-        active = dialog.ownerDocument.activeElement;
-      if (!first) event.preventDefault();
-      else if (event.shiftKey && (active === first || active === dialog)) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && (active === last || active === dialog)) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
+    } else wrapTab(dialog, event);
   }
   function change(rect: PixelCrop, handle: Handle, dx: number, dy: number) {
     if (!source) return;

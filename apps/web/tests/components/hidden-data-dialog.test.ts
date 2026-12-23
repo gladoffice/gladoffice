@@ -48,7 +48,12 @@ vi.mock('../../src/lib/notices.svelte', () => ({ notify: f.notify }))
 vi.mock('../../src/lib/workspace/state.svelte', () => ({
   findTab: (id: string) => f.tabs.find((tab) => tab.id === id),
 }))
-vi.mock('../../src/lib/workspace/save', () => ({ captureTab: f.capture, captureRev: () => 3 }))
+const returnFocus = vi.hoisted(() => vi.fn())
+vi.mock('../../src/lib/workspace/save', () => ({
+  captureTab: f.capture,
+  captureRev: () => 3,
+  returnFocus,
+}))
 vi.mock('../../src/lib/workspace/tabs', () => ({
   hiddenDataKind: () => 'docx',
   reopenUnsaved: f.reopen,
@@ -84,6 +89,12 @@ const button = (dialog: HTMLElement, command: string) =>
 const boxes = (dialog: HTMLElement) => [
   ...dialog.querySelectorAll<HTMLInputElement>('input[type=checkbox]'),
 ]
+
+it('its close hands the focus back to the editor of the tab it opened for', async () => {
+  const dialog = await open([])
+  dialog.close()
+  expect(returnFocus).toHaveBeenCalledWith(f.tabs[0])
+})
 
 it('lists the categories found with their counts, ticked by default, and warns where content goes', async () => {
   const dialog = await open([

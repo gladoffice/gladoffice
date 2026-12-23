@@ -4,6 +4,7 @@
   import { t } from '@/app/i18n.svelte';
   import { htmlDir } from '@gladoffice/i18n';
   import { isComposing } from '@gladoffice/ui/composing';
+  import { wrapTab } from '@gladoffice/ui/dialog-tab';
   import Select from '@gladoffice/ui/svelte/Select.svelte';
   import { PAPER_PRESETS, nupCell, nupSheet, pageGrid } from '@/engine/pdfdoc/page-tools-layout';
   import type { NupOptions } from '@/engine/pdfdoc/page-tools-layout';
@@ -58,15 +59,11 @@
   $effect(() => {
     if (!allowed) controller?.abort();
   });
-  function controls() {
-    return [
-      ...dialog.querySelectorAll<HTMLElement>(
-        ':is(button,input,select,[tabindex="0"]):not(:disabled)',
-      ),
-    ];
-  }
   // the first focus goes to the form, not to the title bar's close button
-  const firstField = () => controls().find((item) => !item.matches('[data-close]'));
+  const firstField = () =>
+    dialog.querySelector<HTMLElement>(
+      ':is(button,input,select,[tabindex="0"]):not(:disabled, [data-close])',
+    );
   onMount(() => {
     const previous = document.activeElement;
     void tick().then(() => {
@@ -99,16 +96,7 @@
     }
     if (event.key !== 'Tab') return;
     event.stopPropagation();
-    const items = controls();
-    const first = items[0],
-      last = items[items.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last?.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first?.focus();
-    }
+    wrapTab(dialog, event);
   }
   async function submit(event: SubmitEvent) {
     event.preventDefault();

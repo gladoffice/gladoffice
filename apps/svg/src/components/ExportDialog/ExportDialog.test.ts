@@ -141,6 +141,24 @@ function open(project: Project, documentName: string | null = 'Logo') {
 const WAIT = { timeout: 20_000 }
 const SLOW = 30_000
 
+it('Tab stays in the dialog and its close gives the focus back to the opener', async () => {
+  const opener = document.body.appendChild(document.createElement('button'))
+  opener.focus()
+  const { container, unmount } = open(createDefaultProject())
+  // `*`: jsdom lists a selector list's matches group by group, not in document order
+  const controls = [...container.querySelectorAll<HTMLElement>('*')].filter(
+    (el) => el.matches(':is(button, input):not(:disabled)') && el.tabIndex >= 0,
+  )
+  controls.at(-1)!.focus()
+  await fireEvent.keyDown(controls.at(-1)!, { key: 'Tab' })
+  expect(document.activeElement).toBe(controls[0])
+  await fireEvent.keyDown(controls[0]!, { key: 'Tab', shiftKey: true })
+  expect(document.activeElement).toBe(controls.at(-1))
+  unmount()
+  expect(document.activeElement).toBe(opener)
+  opener.remove()
+})
+
 beforeEach(() => {
   fakes.calls = []
   fakes.settle = null

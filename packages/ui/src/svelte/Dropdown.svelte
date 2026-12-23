@@ -28,7 +28,7 @@
     onPick: (value: K) => void
     /** extra wrapper classes (dialogs set the width there) */
     className?: string
-    /** control name for assistive tech; defaults to the current option's label */
+    /** control name for assistive tech, before the current option's label */
     ariaLabel?: string | undefined
     disabled?: boolean
     tip?: string | undefined
@@ -99,9 +99,9 @@
 </script>
 
 <span bind:this={wrap} class="gs-dd {className}">
-  <!-- svelte-ignore a11y_role_supports_aria_props_implicit -->
   <button
     type="button"
+    role="combobox"
     class="gs-dd-btn"
     {disabled}
     data-value={value}
@@ -110,7 +110,7 @@
     aria-expanded={open}
     aria-controls={open ? listId : undefined}
     aria-activedescendant={activeOption === null ? undefined : `${listId}-${activeOption}`}
-    aria-label={ariaLabel ?? current?.label ?? value}
+    aria-label={[ariaLabel, current?.label ?? value].filter(Boolean).join(': ')}
     onclick={() => (open ? (open = false) : openList())}
     onkeydown={keydown}
     onblur={(event) => {
@@ -131,7 +131,7 @@
     </span>
   </button>
   {#if open}
-    <div bind:this={pop} class="gs-dd-pop" role="listbox" id={listId}>
+    <div bind:this={pop} class="gs-dd-pop" role="listbox" id={listId} aria-label={ariaLabel}>
       {#each options as option, index (option.value)}
         <button
           id="{listId}-{index}"

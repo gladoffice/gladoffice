@@ -604,6 +604,20 @@ describe('mountEditor', () => {
     handle.dispose()
   })
 
+  it('the end of a show gives the keyboard focus to the canvas', async () => {
+    const el = container()
+    const handle = await mountEditor(el, context({ blank: { width: 1920, height: 1080 } }))
+    ui.presenting = true
+    flushSync()
+    await vi.waitFor(() => expect(document.querySelector('.present-mode')).not.toBeNull())
+    ui.presenting = false
+    flushSync()
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(el.querySelector('.artboard-viewport')),
+    )
+    handle.dispose()
+  })
+
   it('double-clicking a chart opens Edit data', async () => {
     const handle = await mountEditor(container(), context({ blank: { width: 1920, height: 1080 } }))
     const chart = { ...createChart({ type: 'column' }), id: 'sales' }

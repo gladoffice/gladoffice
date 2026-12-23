@@ -13,7 +13,7 @@
   import { notify } from '../lib/notices.svelte'
   import { ui } from '../lib/ui.svelte'
   import { type Tab, findTab } from '../lib/workspace/state.svelte'
-  import { localVersionsSettled } from '../lib/workspace/save'
+  import { localVersionsSettled, returnFocus } from '../lib/workspace/save'
   import { type VersionEntry, versionStore } from '../versions/store'
   import {
     canCompare,
@@ -31,6 +31,8 @@
     | { id: string; time: number; git: GitVersion }
 
   let dialog = $state<HTMLDialogElement>()
+  /** the tab the dialog opened for: its editor gets the focus back */
+  let shown: Tab | undefined
   let rows = $state.raw<Row[]>()
   let selected = $state<string>()
   /** the document's path in its git folder, when it is in one */
@@ -100,6 +102,7 @@
     const open = tab
     if (!open || !dialog) return
     if (!dialog.open) dialog.showModal()
+    shown = open
     gitPath = undefined
     reload(open)
   })
@@ -199,7 +202,10 @@
   class="shell-dialog gladoffice-dialog kind-dialog {tab?.kind ?? ''}"
   aria-labelledby="version-history-title"
   bind:this={dialog}
-  onclose={close}
+  onclose={() => {
+    close()
+    if (shown) returnFocus(shown)
+  }}
 >
   <div class="gladoffice-dialog-header">
     <h2 id="version-history-title" class="gladoffice-dialog-title">{t('versionHistory')}</h2>

@@ -8888,6 +8888,11 @@ ruby.doc-ruby rt {
   outline-offset: 1px;
 }
 
+/* the chosen swatch wears the ring's look already: the focus doubles it */
+.ink-swatch.active:focus-visible {
+  outline: 4px double var(--accent);
+}
+
 .ink-widths {
   display: flex;
   gap: 3px;

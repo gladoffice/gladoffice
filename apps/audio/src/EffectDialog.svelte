@@ -3,6 +3,7 @@
   import { onMount, untrack } from 'svelte'
   import type { AudioController } from './controller.svelte'
   import type { Effect } from './effects'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
 
   /** An effect's settings with Preview, Apply and Cancel (docs/spec/audio.md, Effects). */
@@ -65,19 +66,7 @@
     } else if (event.key === 'Enter' && (event.target as HTMLElement).tagName === 'INPUT') {
       event.preventDefault()
       void apply()
-    } else if (event.key === 'Tab' && !modeless) {
-      // Tab goes round the dialog's own controls
-      // in document order, the × first (a selector list's own order is not guaranteed)
-      const controls = [...box.querySelectorAll<HTMLElement>('*')].filter((el) =>
-        el.matches('input, button:not(:disabled):not([tabindex="-1"])'),
-      )
-      const at = controls.indexOf(document.activeElement as HTMLElement)
-      const next = event.shiftKey ? at - 1 : at + 1
-      if (at < 0 || next < 0 || next >= controls.length) {
-        event.preventDefault()
-        controls.at(event.shiftKey ? -1 : 0)?.focus()
-      }
-    }
+    } else if (!modeless) wrapTab(box, event)
   }
 </script>
 
