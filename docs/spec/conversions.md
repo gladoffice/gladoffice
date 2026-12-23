@@ -1286,6 +1286,21 @@ opens as a `.pptx` or `.xlsx`), the CLI and MCP:
   type too. That first plain Save shows the Save as type dialog with the caution, then the
   picker; an AI's save shows only the picker. The CLI's `convert` of an `.xls` or `.ods` with
   macros says `macros_removed` (no command writes over an `.ods`).
+- **A signed file** (2026-12-24). An edit ends the digital signature of a Word, Excel or
+  PowerPoint package, and Office calls one kept over changed content broken. So the repair, the
+  last step of every such save, leaves the signature out ([architecture.md](architecture.md),
+  Office compatibility on save), and the shell, in one place for Docs, Sheets and Slides
+  (`saveTab`), looks for a signature in the tab's file (`hasSignature`,
+  `@gladoffice/ooxml-repair/has-signature`): the first Save of an edited one shows Save as type
+  with "Editing this file ends its digital signature.", then the picker, and the original stays
+  as it was unless the user picks it. A signed file nobody edited is written as its own bytes,
+  its signature kept. An AI's save shows only the picker; the CLI and MCP write the file
+  without the signature and say so on stderr.
+
+Acceptance: `the first Save of an edited signed file says its signature ends and asks where`,
+`a signed file nobody edited is saved as its own bytes, its signature kept`
+(`apps/web/tests/workspace-save-as.test.ts`), `an edited signed file says that editing ends its
+signature` (`apps/web/tests/components/save-format-labels.test.ts`).
 
 Acceptance: `hasLegacyMacros finds the VBA project of an xls, a doc and a ppt`, `a legacy
 file without macros has none`, `hasLegacyMacros finds a Basic module and a script of an

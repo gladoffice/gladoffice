@@ -240,6 +240,8 @@ async function officeRepaired(abs: string, bytes: Uint8Array | string) {
   const { officeKind, repairPackage } = await import('@gladoffice/ooxml-repair')
   const kind = officeKind(abs)
   if (!kind) return bytes
+  if ((await import('@gladoffice/ooxml-repair/has-signature')).hasSignature(bytes))
+    process.stderr.write(`gladoffice: ${abs} is written without its digital signature\n`)
   const { pictureConverter } = await import('./formats/picture-convert')
   const pictures = pictureConverter()
   try {

@@ -3,6 +3,7 @@
 // Save As › Save as type in the shell (docs/spec/shell.md): the type is chosen before
 // the editor serializes, travels in the capture and restricts the picker; a save in another
 // format writes a copy, or is adopted by a tab with no file of its own (Save state).
+import { zipSync } from 'fflate'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type {
   EditorCapture,
@@ -839,6 +840,48 @@ it("a first Save whose own type drops the macros says so before it asks where; a
   await workspace.mountInPage(other, document.createElement('div'), losing())
   expect(await workspace.saveTab(other, false, { agent: true })).toBe(true)
   expect(f.askSaveFormat).toHaveBeenCalledOnce()
+})
+
+// docs/spec/conversions.md, 11, A signed file
+const signedFile = (): OfficeFile => ({
+  ...source,
+  bytes: zipSync({ '_xmlsignatures/origin.sigs': new Uint8Array() }),
+})
+
+it.each(['docs', 'sheets', 'slides'] as const)(
+  'the first Save of an edited signed file says its signature ends and asks where (%s)',
+  async (kind) => {
+    const tab = await mounted(signedFile(), kind)
+    tab.dirty = true
+    f.askSaveFormat.mockImplementationOnce(async (_name, list: SaveFormat[]) => list[0])
+    expect(await workspace.saveTab(tab)).toBe(true)
+    expect(f.askSaveFormat).toHaveBeenCalledOnce()
+    expect(f.askSaveFormat.mock.calls[0]![1]).toEqual(
+      formats.map((format) => ({ ...format, signed: true })),
+    )
+    expect(f.files.save).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ saveAs: true }),
+    )
+    // what was written holds no signature: the next Save is an ordinary one
+    tab.dirty = true
+    expect(await workspace.saveTab(tab)).toBe(true)
+    expect(f.askSaveFormat).toHaveBeenCalledOnce()
+    expect(f.files.save).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ saveAs: false }),
+    )
+  },
+)
+
+it('a signed file nobody edited is saved as its own bytes, its signature kept', async () => {
+  const file = signedFile()
+  const tab = await mounted(file)
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.askSaveFormat).not.toHaveBeenCalled()
+  const [written, options] = f.files.save.mock.calls[0] as unknown as [OfficeFile, object]
+  expect(written.bytes).toBe(file.bytes)
+  expect(options).toMatchObject({ saveAs: false })
 })
 
 it('a tab reopened after a cross-format Save As ignores save-as-first', async () => {

@@ -194,6 +194,7 @@ export default {
   saveFormatTitle: '另存为',
   saveFormatLabel: '保存类型',
   saveFormatNoticeMacros: '此格式不会保存宏。',
+  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy: '此格式仅保留文本和基本结构，其他格式、版式和部分对象会丢失。',
   saveFormatNoticeConverter: '此格式由文档转换器写入，部分格式可能会发生变化。',
   saveFormatNoticeLossyPicture: '此格式会损失部分图片质量。',

@@ -197,6 +197,7 @@ export default {
   saveFormatTitle: 'Simpan Sebagai',
   saveFormatLabel: 'Simpan sebagai jenis',
   saveFormatNoticeMacros: 'Makro tidak disimpan dalam format ini.',
+  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'Format ini hanya mengekalkan teks dan struktur asas. Pemformatan lain, susun atur dan sesetengah objek akan hilang.',
   saveFormatNoticeConverter:

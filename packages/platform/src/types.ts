@@ -401,6 +401,8 @@ export interface SaveFormat {
    * own notice (a `.docm` as `.odt`; docs/spec/conversions.md, 11)
    */
   macros?: true
+  /** set by the shell on every type of an edited signed file: its caution comes last */
+  signed?: true
   /** written as a copy: the tab keeps its file, name, format and saved state (an icon too small for the picture) */
   export?: true
   /**

@@ -197,6 +197,7 @@ export default {
   saveFormatTitle: 'Uložit jako',
   saveFormatLabel: 'Uložit jako typ',
   saveFormatNoticeMacros: 'Makra se v tomto formátu neukládají.',
+  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'Tento formát zachovává pouze text a základní strukturu. Ostatní formátování, rozložení a některé objekty se ztratí.',
   saveFormatNoticeConverter:

@@ -198,6 +198,7 @@ export default {
   saveFormatTitle: 'Opslaan als',
   saveFormatLabel: 'Opslaan als type',
   saveFormatNoticeMacros: 'Macro’s worden in deze indeling niet opgeslagen.',
+  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'Deze indeling bewaart alleen de tekst en de basisstructuur. Overige opmaak, lay-out en sommige objecten gaan verloren.',
   saveFormatNoticeConverter:

@@ -68,6 +68,10 @@
     !!chosenFormat?.macros && chosenFormat.notice !== 'macros' ? notices.macros : undefined,
   )
 
+  const chosenSigned = $derived(
+    chosenFormat?.signed ? ('saveFormatNoticeSigned' as const) : undefined,
+  )
+
   // the Embed fonts row (docs/spec/font-embedding.md, 2): the list and the editor's fonts
   // load when a format that embeds fonts is first chosen, never with the shell
   let FontEmbedList = $state.raw<typeof FontEmbedListComponent>()
@@ -282,7 +286,7 @@
         >
       </div>
       <p class="save-format-notice" role="status">
-        {[chosenNotice, chosenMacros]
+        {[chosenNotice, chosenMacros, chosenSigned]
           .filter((key) => key !== undefined)
           .map((key) => t(key))
           .join(' ')}

@@ -198,6 +198,7 @@ export default {
   saveFormatTitle: 'Guardar como',
   saveFormatLabel: 'Guardar como tipo',
   saveFormatNoticeMacros: 'Las macros no se guardan en este formato.',
+  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'Este formato conserva solo el texto y la estructura básica. Se pierden el resto del formato, el diseño y algunos objetos.',
   saveFormatNoticeConverter:

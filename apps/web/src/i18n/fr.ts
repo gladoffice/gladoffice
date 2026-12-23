@@ -199,6 +199,7 @@ export default {
   saveFormatTitle: 'Enregistrer sous',
   saveFormatLabel: 'Type de fichier',
   saveFormatNoticeMacros: 'Les macros ne sont pas enregistrées dans ce format.',
+  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'Ce format conserve uniquement le texte et la structure de base. Les autres mises en forme, la mise en page et certains objets sont perdus.',
   saveFormatNoticeConverter:

@@ -199,6 +199,7 @@ export const en = {
   saveFormatTitle: 'Save As',
   saveFormatLabel: 'Save as type',
   saveFormatNoticeMacros: 'Macros are not saved in this format.',
+  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.',
   saveFormatNoticeConverter:

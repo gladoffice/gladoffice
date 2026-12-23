@@ -18,6 +18,7 @@ import {
 import { Tab, findTab, linkedTabs, requests, scheduleSession, workspace } from './state.svelte'
 import type { FontEmbedSetting, FontEmbedState } from '@gladoffice/platform/font-embed'
 import { storedMimetype } from '@gladoffice/platform/zip-head'
+import { hasSignature } from '@gladoffice/ooxml-repair/has-signature'
 import { type SaveFontsChoice, askGesture, askSaveFormat, askSaveGesture } from '../dialogs.svelte'
 import {
   currentSaveFormat,
@@ -514,13 +515,18 @@ export async function saveTab(
         ? { state: () => askFontEmbedding(tab), choose: (setting) => (fonts = setting) }
         : undefined
     // a first Save whose own type loses the macros says so, as Save As does (conversions.md, 11)
-    const warns = !options.agent && tab.saveAsFirst && !!current?.macros
+    // and an edited signed file that its signature ends (A signed file)
+    const signed = !viewer && !!tab.file && hasSignature(tab.file.bytes)
+    const ends = signed && tab.dirty
+    const warns = !options.agent && (ends || (tab.saveAsFirst && !!current?.macros))
     const format = options.format
       ? tab.saveFormats?.find((entry) => entry.id === options.format)
       : viewer || needsSaveFormatChoice(saveAs || warns, tab.saveFormats, options.agent)
         ? await askSaveFormat(
             tab.title,
-            tab.saveFormats!,
+            ends
+              ? tab.saveFormats!.map((entry) => ({ ...entry, signed: true as const }))
+              : tab.saveFormats!,
             preselected,
             tab.kind,
             fontsChoice,
@@ -592,7 +598,13 @@ export async function saveTab(
     const reopens = !copy && changedFormat && !KEEPS_DOCUMENT.has(tab.kind)
     // a copy, and a file the tab reopens on, is stored under its own id, never over the tab's
     // file: an adopt left for an edit keeps both reachable from Recent (docs/spec/shell.md)
-    const written = copy || reopens ? { ...file, id: crypto.randomUUID() } : file
+    // a signed file with no edit in this capture keeps its own bytes: Slides writes it anew
+    const untouched = signed && !changedFormat && (captureRev(file) ?? tab.editRev) <= tab.savedRev
+    const written = {
+      ...file,
+      ...(copy || reopens ? { id: crypto.randomUUID() } : {}),
+      ...(untouched ? { bytes: tab.file!.bytes } : {}),
+    }
     // a package folder's entries as its writer left them: this save's version holds them
     let entries: ReadonlyMap<string, Uint8Array> | undefined
     // closing the window waits from the write until this save's version is queued: the tab
@@ -605,7 +617,12 @@ export async function saveTab(
     }
     // written to disk though its record was not stored: the write decides the tab's file
     let unrecorded: SavePersistenceError | undefined
-    const asksWhere = saveAs || (!tab.file && !!tab.seed) || tab.saveAsFirst || !!changedFormat
+    const asksWhere =
+      saveAs ||
+      (!tab.file && !!tab.seed) ||
+      tab.saveAsFirst ||
+      !!changedFormat ||
+      (signed && !untouched)
     const saved = await saveWithUserGesture(
       // a tab the user named saves under its name (docs/spec/shell.md, Tabs › Names); one
       // still on its default name suggests its first page's title (First save suggests…)

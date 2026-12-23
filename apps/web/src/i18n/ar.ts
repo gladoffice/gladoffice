@@ -196,6 +196,7 @@ export default {
   saveFormatTitle: 'حفظ باسم',
   saveFormatLabel: 'حفظ بنوع',
   saveFormatNoticeMacros: 'لا تُحفظ وحدات الماكرو بهذا التنسيق.',
+  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'يحتفظ هذا التنسيق بالنص والبنية الأساسية فقط. يُفقد التنسيق الآخر والتخطيط وبعض العناصر.',
   saveFormatNoticeConverter: 'يكتب محوّل المستندات هذا التنسيق. قد يتغيّر بعض التنسيق.',

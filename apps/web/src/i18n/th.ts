@@ -195,6 +195,7 @@ export default {
   saveFormatTitle: 'บันทึกเป็น',
   saveFormatLabel: 'บันทึกเป็นชนิด',
   saveFormatNoticeMacros: 'รูปแบบนี้ไม่บันทึกแมโคร',
+  saveFormatNoticeSigned: 'Editing this file ends its digital signature.',
   saveFormatNoticeLossy:
     'รูปแบบนี้เก็บเฉพาะข้อความและโครงสร้างพื้นฐาน การจัดรูปแบบอื่น เค้าโครง และวัตถุบางอย่างจะสูญหาย',
   saveFormatNoticeConverter:
