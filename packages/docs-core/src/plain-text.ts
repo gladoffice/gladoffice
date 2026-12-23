@@ -2,6 +2,7 @@
 // Save As › Plain text (docs/spec/docs-format-entry.md), shared by Docs and the CLI's
 // `convert x.docx --to txt` (docs/spec/conversions.md, CLI matrix).
 import type { JSONContent } from '@tiptap/core'
+import { formulaLatex, inlineMathLatex } from './editor/equation'
 
 // the paragraph attributes a reader sees; the others are bookkeeping for the save (block-attrs.ts)
 const SEEN = [
@@ -23,8 +24,9 @@ const styled = (attrs: Record<string, unknown> = {}) =>
   SEEN.some((key) => attrs[key] != null && attrs[key] !== false)
 
 /**
- * The text of each block, table cells separated by tabs, without tracked deletions;
- * `formatted` says the document had something plain text cannot keep.
+ * The text of each block, table cells separated by tabs, equations as `$LaTeX$`, without
+ * tracked deletions; `formatted` says the document had something plain text cannot keep.
+ * Await `latexParserReady` first: it reads the LaTeX of a file's equations.
  */
 export function documentPlainText(document: JSONContent): { text: string; formatted: boolean } {
   let formatted = false
@@ -35,6 +37,11 @@ export function documentPlainText(document: JSONContent): { text: string; format
     }
     if (node.type === 'hardBreak') return '\n'
     formatted = true
+    if (node.type === 'docInlineMath') {
+      if (node.marks?.some((mark) => mark.type === 'del')) return ''
+      const latex = inlineMathLatex(node.attrs)
+      return latex ? `$${latex}$` : String(node.attrs?.text ?? '')
+    }
     return inline(node)
   }
   const inline = (node: JSONContent) => (node.content ?? []).map(text).join('')
@@ -48,6 +55,12 @@ export function documentPlainText(document: JSONContent): { text: string; format
       return (block.content ?? []).map((row) =>
         (row.content ?? []).map((cell) => (cell.content ?? []).map(inline).join(' ')).join('\t'),
       )
+    const equation = block.attrs?.formulaDisplay
+    if (equation) {
+      if (block.attrs?.blockRevision?.kind === 'del') return []
+      const latex = formulaLatex(equation)
+      return [latex ? `$$${latex}$$` : (equation.tokens ?? []).join(' ')]
+    }
     return [inline(block)]
   })
   return { text: lines.join('\n') + '\n', formatted }

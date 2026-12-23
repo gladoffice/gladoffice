@@ -43,6 +43,14 @@ const MarkdownImage = Mark.create({
   // References that cannot be embedded are deliberately rendered as inert text.
   renderHTML: () => ['span', 0],
 })
+/** The `$…$` source of a formula no equation can be made from: saved as the formula it is. */
+const MarkdownFormula = Mark.create({
+  name: 'markdownFormula',
+  inclusive: false,
+  // read back, so the source stays a formula through cut and paste
+  parseHTML: () => [{ tag: 'span[data-markdown-formula]' }],
+  renderHTML: () => ['span', { 'data-markdown-formula': '' }, 0],
+})
 
 /** Register alongside editorExtensions; metadata stays off the DOM and in the undoable model. */
 export const MarkdownMetadata = Extension.create({
@@ -65,5 +73,5 @@ export const MarkdownMetadata = Extension.create({
       attributes: htmlInert({ markdown: { default: null, rendered: false } }),
     },
   ],
-  addExtensions: () => [MarkdownCode, MarkdownImage],
+  addExtensions: () => [MarkdownCode, MarkdownImage, MarkdownFormula],
 })

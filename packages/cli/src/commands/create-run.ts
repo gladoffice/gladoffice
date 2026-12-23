@@ -356,7 +356,7 @@ async function createDocx(
   if (ext === '.html' || ext === '.htm') {
     const doc = await blankDocument()
     try {
-      const blocks = fillFromHtml(doc, text)
+      const blocks = fillFromHtml(doc, text, ctx.warn)
       return { bytes: await saveDocument(doc), detail: { source: 'html', blocks } }
     } finally {
       closeDocument(doc)
@@ -409,5 +409,6 @@ function errorMessage(err: unknown): string {
 export const CREATE_WARNING_CODES = [
   'audit_failed',
   'formula_error',
+  'formulas_as_text',
   'formulas_not_cached',
 ] as const

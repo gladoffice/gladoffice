@@ -3,7 +3,7 @@
 // The Word document as HTML and Markdown for export and preview, and filling it from HTML (docx.ts).
 import { romanNumeral } from '@gladoffice/artboard/utils/roman'
 import type { NoteKind } from '@gladoffice/docs-core/ai/note-ops'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, type Warning } from '../result'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { OpenDocument } from './docx'
 import { formulaLatexOf } from './formula-latex'
@@ -173,8 +173,18 @@ export function notesMarkdown(markdown: string, notes: ExportHtml['notes']): str
 }
 
 /** Replaces the whole body with a restricted-HTML fragment (the create_document contract). */
-export function fillFromHtml(doc: OpenDocument, html: string): number {
-  const nodes = doc.mods.protocol.parseHtmlFragment(html, doc.numIds)
+export function fillFromHtml(
+  doc: OpenDocument,
+  html: string,
+  warn: (warning: Warning) => void,
+): number {
+  const nodes = doc.mods.protocol.parseHtmlFragment(html, doc.numIds, (count) =>
+    warn({
+      code: 'formulas_as_text',
+      message: `${count} formula(s) stay text: MathML without its LaTeX, or LaTeX no equation can be made from`,
+      suggestion: 'write each as <formula>LaTeX</formula> to get a Word equation',
+    }),
+  )
   if (nodes.length === 0) {
     throw new CliError(EXIT.usage, 'no content could be parsed from the HTML', undefined, {
       reason: 'invalid_argument',

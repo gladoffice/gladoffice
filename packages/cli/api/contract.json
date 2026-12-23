@@ -35319,6 +35319,7 @@
     "formatting_dropped",
     "formula_error",
     "formula_values_kept",
+    "formulas_as_text",
     "formulas_not_cached",
     "html_folder",
     "images_missing",

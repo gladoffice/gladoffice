@@ -3,6 +3,7 @@
 // (markup-worker.ts) loads the editor without the Word exporter.
 import type { Editor as TiptapEditor, JSONContent, MarkdownToken } from '@tiptap/core'
 import type { marked } from 'marked'
+import { holdsEscapedPipe, matchHtmlCode, writtenHtmlCode } from './html-code'
 import { writeAddresses } from './markdown-address'
 import {
   decodeAttr,
@@ -44,7 +45,7 @@ async function modules() {
     table.TableKit.configure({ table: false }),
     table.Table.extend({
       renderMarkdown: (node, helpers) =>
-        table.renderTableToMarkdown(withTableMath(node), {
+        table.renderTableToMarkdown(forTableRows(node), {
           ...helpers,
           renderChildren: (nodes, separator) =>
             escapePipes(helpers.renderChildren(nodes, separator)),
@@ -78,6 +79,18 @@ async function modules() {
         level: 'inline',
         start: strictInlineMathStart,
         tokenize: (src: string) => mathToken('inlineMath', matchInlineMath(src)),
+      },
+    }),
+    core.Extension.create({
+      name: 'htmlCode',
+      markdownTokenizer: {
+        name: 'htmlCode',
+        level: 'inline',
+        start: '<code>',
+        tokenize: (src: string) => {
+          const match = matchHtmlCode(src)
+          return match && { type: 'codespan', raw: match.raw, text: decodeReferences(match.code) }
+        },
       },
     }),
     markdown.Markdown.extend({
@@ -115,7 +128,8 @@ async function modules() {
         for (const half of ['getMarkOpening', 'getMarkClosing'] as const) {
           const write = manager[half].bind(manager)
           manager[half] = (type, mark, mode) => {
-            const { href, title } = mark?.attrs ?? {}
+            const { href, title, html } = mark?.attrs ?? {}
+            if (type === 'code' && html) return half === 'getMarkOpening' ? '<code>' : '</code>'
             if (type !== 'link' || !href) return write(type, mark, mode)
             const attrs = { href: writtenAddress(href), title: title && writtenTitle(title) }
             return write(type, { ...mark, attrs }, mode)
@@ -188,8 +202,19 @@ const escapePipes = (markdown: string) =>
     slashes.length % 2 ? pipe : `${slashes}\\|`,
   )
 
-/** a table with the formulas' `\|` written `\Vert`: the row's reader takes `\|` for a plain `|` */
-function withTableMath(node: JSONContent): JSONContent {
+const isCode = (mark: { type: string }) => mark.type === 'code'
+
+/**
+ * A table without the `\|` its row's reader takes for a plain `|`: a formula's is written
+ * `\Vert`, and code with one as `<code>` HTML (html-code.ts).
+ */
+function forTableRows(node: JSONContent): JSONContent {
+  if (node.type === 'text' && node.marks?.some(isCode) && holdsEscapedPipe(node.text ?? ''))
+    return {
+      ...node,
+      text: writtenHtmlCode(node.text!),
+      marks: node.marks.map((mark) => (isCode(mark) ? { ...mark, attrs: { html: true } } : mark)),
+    }
   if (node.type === 'inlineMath') {
     const latex = String(node.attrs?.latex ?? '').replace(
       /(\\*)\|(?=([A-Za-z])?)/g,
@@ -198,7 +223,7 @@ function withTableMath(node: JSONContent): JSONContent {
     )
     return { ...node, attrs: { ...node.attrs, latex } }
   }
-  return node.content ? { ...node, content: node.content.map(withTableMath) } : node
+  return node.content ? { ...node, content: node.content.map(forTableRows) } : node
 }
 
 function mathToken(type: string, match: { raw: string; latex: string } | undefined) {

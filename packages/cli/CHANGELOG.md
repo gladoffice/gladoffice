@@ -48,6 +48,8 @@
 
 ### Added
 
+- `create --type docx --from x.html` reads the formulas of our own HTML exports (`data-latex`) and MathML that carries its LaTeX as Word equations; the new warning `formulas_as_text` counts the formulas that stay text.
+- `convert x.docx --to txt` writes equations as `$LaTeX$` (`$$LaTeX$$` for a display equation); it dropped them.
 - `-o <path>` is `--out <path>` in every command that has `--out`.
 - `sheet check` (MCP `sheet_check`) reports the new issue code `broken_xml` (error): a table, drawing or chart part that is not well-formed XML, which Excel would offer to repair.
 - Native code for AVIF out, Trace image and MP3 out, in the optional platform packages `@gladoffice/cli-<os>-<arch>` (Linux glibc, macOS and Windows; x64 and arm64), which npm installs with `gladoffice`. MP3 files are byte for byte the WebAssembly encoder's (Linux), traces have the same shapes, AVIF files the same size for a quality. A missing, unloadable or other-version addon falls back to WebAssembly silently; `GLADOFFICE_WASM_ONLY=1` turns native off.
