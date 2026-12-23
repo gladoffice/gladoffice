@@ -791,6 +791,8 @@ export default {
   gitFolderPickHolder: 'Escolha a pasta que contém {name} ou uma pasta acima dela.',
   gitFolderLarge:
     '{name} contém um arquivo grande ({size}). O histórico guarda uma cópia completa a cada alteração, então a pasta aumenta esse tanto a cada vez.',
+  gitIgnoresDocument:
+    'O Git ignora “{path}”, por isso as versões de “{name}” ficam armazenadas neste dispositivo, não no histórico da pasta.',
   saveWithNoteMenu: 'Salvar com observação…',
   saveWithNote: 'Salvar com observação',
   saveNote: 'Observação',

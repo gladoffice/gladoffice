@@ -211,7 +211,8 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   `core.excludesFile` is read from the repository's working folder, as git does. When git
   ignores a file of the document, the save has written the document, no commit is made (one
   without that file would restore a broken document), a local version is kept as for any file
-  outside a history folder, and the notice names the file, once per tab until a version is
+  outside a history folder, and the notice ("Git ignores {path}, so versions of {name} are
+  kept on this device, not in the folder's history.") comes once per tab until a version is
   committed again, not at every save. Turning history on for such a document is refused with
   the same reason, and so is its first version. One known difference, on the safe side: rules
   that ignore everything at the root but take a folder back (`/*`, then `!/build/`) in the
@@ -471,10 +472,10 @@ that much each time." once per file and session. The save and the commit go ahea
 
 ## Strings
 
-English in every dictionary for now (owner decision, 2026-12-01; the translations follow
-through the usual process, `tools/i18n-untranslated.mjs` lists them): `gitFolderEnable`,
-`gitFolderPickHolder`, `gitFolderLarge`, `saveWithNoteMenu`, `saveWithNote`, `saveNote`,
-`versionEditNote`, `versionNote`, `settingsAskNote`, `gitFolderDisable`, `gitRestoreConfirm`.
+In every dictionary, translated ([i18n.md](i18n.md), Translation process): `gitFolderEnable`,
+`gitFolderPickHolder`, `gitFolderLarge`, `gitIgnoresDocument`, `saveWithNoteMenu`,
+`saveWithNote`, `saveNote`, `versionEditNote`, `versionNote`, `settingsAskNote`,
+`gitFolderDisable`, `gitRestoreConfirm`.
 The messages themselves are always English, as git's own are; so are the native errors.
 
 ## Reviews (Codex, 2026-12-01)

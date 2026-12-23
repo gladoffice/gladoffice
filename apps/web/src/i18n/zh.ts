@@ -736,6 +736,8 @@ export default {
   gitFolderPickHolder: '请选择包含“{name}”的文件夹，或其任意上级文件夹。',
   gitFolderLarge:
     '“{name}”中有一个大文件（{size}）。历史记录会为每次更改保留完整副本，因此文件夹每次都会增加这么多空间。',
+  gitIgnoresDocument:
+    'Git忽略了“{path}”，因此“{name}”的版本保留在此设备上，而不在文件夹的历史记录中。',
   saveWithNoteMenu: '保存并添加备注…',
   saveWithNote: '保存并添加备注',
   saveNote: '备注',

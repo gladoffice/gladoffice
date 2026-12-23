@@ -767,6 +767,8 @@ export default {
   gitFolderPickHolder: 'اختر المجلد الذي يحتوي على {name}، أو أحد المجلدات الأعلى منه.',
   gitFolderLarge:
     'يحتوي «{name}» على ملف كبير ({size}). تحتفظ المحفوظات بنسخة كاملة عند كل تغيير، فيزداد حجم المجلد بهذا القدر كل مرة.',
+  gitIgnoresDocument:
+    'يتجاهل Git الملف «{path}»، لذا يُحتفظ بإصدارات «{name}» على هذا الجهاز وليس في محفوظات المجلد.',
   saveWithNoteMenu: 'حفظ مع ملاحظة…',
   saveWithNote: 'حفظ مع ملاحظة',
   saveNote: 'ملاحظة',

@@ -60,6 +60,7 @@ const f = vi.hoisted(() => {
     askClose: vi.fn(async () => 'discard'),
     askConfirm: vi.fn(async () => true),
     notify: vi.fn(),
+    t: vi.fn((key: string, _values?: Record<string, string>) => key),
     ui: {} as { versionHistory?: string },
   }
 })
@@ -94,7 +95,7 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askBridgeApproval: vi.fn(),
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: f.ui }))
-vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+vi.mock('../src/i18n/runtime.svelte', () => ({ t: f.t, currentLang: () => 'en' }))
 vi.mock('../src/prefetch', () => ({
   prefetchEditor: vi.fn(),
   downloadEditor: vi.fn(async () => {}),
@@ -184,11 +185,11 @@ it('a save in a git folder commits the bytes it produced and keeps no local vers
 it('a document git ignores keeps local versions and says why once per tab', async () => {
   // the native reason (`not_ignored`, git_repo.rs)
   const ignored = new Error(
-    'git ignores private/a.svg, so GladOffice keeps no history of the document.',
+    'git ignores private/a, so.svg, so GladOffice keeps no history of the document.',
   )
   f.git.changes.mockRejectedValue(ignored)
-  const failed = ([text]: unknown[]) => typeof text === 'function' && text() === 'versionKeepFailed'
-  const told = () => f.notify.mock.calls.filter(failed)
+  const told = (key = 'gitIgnoresDocument') =>
+    f.notify.mock.calls.filter(([text]) => typeof text === 'function' && text() === key)
   const tab = await mounted()
   const other = await mounted('svg', { ...source, id: 'other' })
   for (const saved of [tab, tab, other]) {
@@ -197,6 +198,10 @@ it('a document git ignores keeps local versions and says why once per tab', asyn
   }
   expect(f.git.commit).not.toHaveBeenCalled()
   expect(told()).toHaveLength(2)
+  expect(f.t).toHaveBeenCalledWith('gitIgnoresDocument', {
+    path: 'private/a, so.svg',
+    name: 'Report.svg',
+  })
   expect(f.store.record).toHaveBeenCalledTimes(3)
   // any other failure is told at every save, and keeps none
   f.git.changes.mockRejectedValue(new Error('in the middle of a git merge'))
@@ -204,7 +209,7 @@ it('a document git ignores keeps local versions and says why once per tab', asyn
   await settle()
   await workspace.saveTab(tab)
   await settle()
-  expect(told()).toHaveLength(4)
+  expect(told('versionKeepFailed')).toHaveLength(2)
   expect(f.store.record).toHaveBeenCalledTimes(3)
   // git takes it again, then ignores it anew: told anew
   f.git.changes.mockResolvedValue([''])
@@ -214,7 +219,7 @@ it('a document git ignores keeps local versions and says why once per tab', asyn
   f.git.changes.mockRejectedValue(ignored)
   await workspace.saveTab(tab)
   await settle()
-  expect(told()).toHaveLength(5)
+  expect(told()).toHaveLength(3)
 })
 
 it('closing the window waits for the local version of a document git ignores', async () => {

@@ -96,8 +96,8 @@ export async function planGitSave(tab: Tab): Promise<GitSave | undefined> {
 export const askSaveNote = (value = ''): Promise<string | undefined> =>
   askText({ title: t('saveWithNote'), label: t('saveNote'), value, confirm: t('save') })
 
-/** The native side's reason for a document git ignores (`not_ignored`, git_repo.rs). */
-const gitIgnores = (reason: string) => reason.includes('git ignores ')
+/** The file the native side says git ignores (`not_ignored`, git_repo.rs), when that is why. */
+const gitIgnores = (reason: string) => /git ignores (.+), so GladOffice keeps/s.exec(reason)?.[1]
 
 /** The ignored document each tab was told of: it stays so, and a notice at every save nags. */
 const toldIgnored = new WeakMap<Tab, string>()
@@ -137,15 +137,18 @@ export function commitTabSave(
     toldIgnored.delete(tab)
     return version
   }).catch((error: unknown) => {
+    const { name } = saved
     const ignored = gitIgnores(messageForError(error))
-    if (ignored) keepLocal?.()
-    if (ignored && toldIgnored.get(tab) === plan.path) return undefined
-    if (ignored) toldIgnored.set(tab, plan.path)
-    notify(
-      () => t('versionKeepFailed', { name: saved.name, error: messageForError(error) }),
+    if (ignored === undefined) {
+      notify(() => t('versionKeepFailed', { name, error: messageForError(error) }), true)
+      return undefined
+    }
+    keepLocal?.()
+    if (toldIgnored.get(tab) !== plan.path) {
+      toldIgnored.set(tab, plan.path)
       // the user's own git settings: nothing to report
-      ignored ? { input: true } : true,
-    )
+      notify(() => t('gitIgnoresDocument', { path: ignored, name }), { input: true })
+    }
     return undefined
   })
 }
