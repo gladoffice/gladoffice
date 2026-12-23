@@ -75,7 +75,8 @@ const STYLESHEET_REL = /^["']?\s*(alternate\s+)?stylesheet\s*["']?$/i
  * E-book).
  */
 export const withoutHints = (page: string): string =>
-  page.replace(/<([^\s<>/:]+:)?link\b[^>]*>/gi, (tag) => {
+  // a quoted value may hold a `>`; the second form is for a tag with a stray quote
+  page.replace(/<([^\s<>/:]+:)?link\b(?:(?:[^>"']|"[^"]*"|'[^']*')*|[^>]*)>/gi, (tag) => {
     const rels = [...tag.matchAll(/\brel\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi)]
     return rels.every(([, rel]) => STYLESHEET_REL.test(rel!))
       ? tag

@@ -126,6 +126,8 @@ describe('a book page loads no frame', () => {
       '<link rel="stylesheet preconnect" href="https://tracker.example/"/>',
       `<link title=" rel='stylesheet'" rel="dns-prefetch" href="https://tracker.example/"/>`,
       '<é:link rel="dns-prefetch" href="https://tracker.example/"></é:link>',
+      '<link title="a > b" rel="dns-prefetch" href="https://tracker.example/"/>',
+      '<link " rel=dns-prefetch href=https://tracker.example/>',
     ])
       expect(withoutHints(link)).not.toMatch(/(?<!data-)\brel\s*=/i)
   })
