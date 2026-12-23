@@ -571,7 +571,9 @@ build every deployed folder comes from, with every pack and the production addre
 `docs/deploy-cloudflare.md` step 5 (`bun run build:site`), `check-deploy` (which runs
 `check-web-build`), `node tools/release-manifest.mjs --out gladoffice-web-manifest.txt` and a
 tarball of the deployed folders, both kept as the artifact `gladoffice-web` (90 days; the
-build job only reads the repository), and the CLI package twice: `gladoffice-cli.tgz` with the
+build job only reads the repository; measured on run 50646559371, 2026-12-20: 2 h 7 min, a
+tarball of 10.7 GB, and 53 GB of the runner's 145 GB disk free at its end, 19 of them from
+its `Free disk space` step), and the CLI package twice: `gladoffice-cli.tgz` with the
 six platform packages as exact `optionalDependencies`, `gladoffice-no-macos.tgz` with the four
 Linux and Windows ones; beside it `cli-native` and `cli-native-macos` (`cli-native.yml`,
 one job per platform of `packages/cli/native/platforms.json` on its own runner) build, test

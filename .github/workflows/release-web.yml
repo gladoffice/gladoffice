@@ -79,8 +79,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # the packs, the build and the tarball need more than the runner's free disk (not yet
-      # measured: a precaution; the sizes are in the log)
+      # a margin, not a need: with it 53 GB of the runner's 145 were free at the job's end, the
+      # tarball (10.7 GB) included; it frees 19 GB (docs/testing/ci.md, Release gate)
       - name: Free disk space
         shell: bash
         run: |
