@@ -64,6 +64,29 @@ The saved file keeps its password, as in Word:
   fields were dropped, owner decision 2026-10-12). Saving in another format, then
   back as docx, removes it.
 
+## Sheets and Slides
+
+An encrypted workbook or presentation is the same container, so it opens and saves with the
+same code and the same dialog. The editor frame (`apps/web/src/editor-runtime.ts`) asks
+through `apps/docs/src/web/protected-file.ts` before Sheets or Slides mounts, and the editor
+then opens the package inside, knowing nothing of the password. The prompt, the wrong
+password, Cancel, the untouched file's exact bytes and the encrypted saves and recovery
+captures are as in Docs. Any Excel or PowerPoint package type keeps the password; another
+format (`.ods`, `.gladsheet`, `.csv`, …) is written without it, with a notice that says so.
+Nobody sees a hidden editor (Batch convert, Office files to PDF), so there every encrypted
+file, a Word one too, fails at once and says that it is protected with a password.
+
+## Old formats
+
+A `.doc`, `.xls` or `.ppt` with a password goes to LibreOffice, which cannot open it here.
+The file then says "This file is protected with a password. Save it without the password in
+Office first, then open it here." `needsPassword` (`@gladoffice/platform/compound-file`)
+reads it from the FilePass record after an xls's BOF, a doc's `fEncrypted` and the
+encrypted headerToken of a ppt's CurrentUserAtom. It is asked only once the conversion has
+failed: Excel writes FilePass with a built-in password for some workbooks that open without
+asking, and LibreOffice opens those. The words of this section and the last are
+`@gladoffice/ui/open-errors`, one lazy dictionary.
+
 ## CLI and MCP
 
 The code is store-free in `@gladoffice/docs-core/docx-crypto`; the Docs app and the CLI
@@ -107,6 +130,21 @@ Acceptance criteria:
 - `Docs browser entry saves an untouched encrypted docx byte-identical`
 - `Docs browser entry warns when Save As writes an encrypted document unencrypted`
 - `Docs browser entry rejects the open when the password dialog is cancelled`
+- `a protected workbook opens after its password, the wrong one asks again`,
+  `a protected workbook keeps its password on save, and its bytes when untouched`,
+  `cancelling the password leaves the workbook closed, with the reason`
+  (`apps/docs/tests/protected-file.test.ts`)
+- `a file with a password fails with that reason instead of an unseen prompt`
+  (`apps/web/tests/hidden-editor.test.ts`)
+- `a FilePass record after the BOF of an xls needs a password`,
+  `an encrypted doc and an encrypted ppt need a password`,
+  `never calls an ordinary file protected` (`packages/platform/tests/needs-password.test.ts`)
+- `a file with a password is named when the conversion fails, an ordinary one never`
+  (`packages/office-convert/tests/refused.test.ts`)
+- `a protected xlsx opens after its password and saves protected`,
+  `a protected pptx opens after its password and saves protected`,
+  `cancelling the password names the reason in the tab`,
+  `an old file with a password says so` (`e2e/web/protected-office-files.spec.ts`)
 - Chromium `an encrypted docx opens after its password and saves encrypted`
 
 Fixtures are made by `packages/docs-core/tests/fixtures/encrypted/make-fixtures.py`, which

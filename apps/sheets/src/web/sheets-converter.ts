@@ -4,6 +4,7 @@
 // Save As writes them back. The converter loads only when a file or a save needs it.
 import type { SaveFormat } from '@gladoffice/platform'
 import { GLADSHEET_MIMETYPE } from '@gladoffice/platform/zip-head'
+import { getLang } from '../renderer/i18n/locale'
 
 export type SheetsConvertApi = Pick<
   typeof import('@gladoffice/office-convert'),
@@ -133,7 +134,8 @@ export type Phase = 'download' | 'start' | 'convert'
 /**
  * `bytes` from one format to another through the converter, or null where it cannot run
  * (not deployed, the page not cross-origin isolated). Numbers has no other way in, so
- * there that failure is the opening's own (docs/spec/viewers.md, More formats).
+ * there that failure is the opening's own (docs/spec/viewers.md, More formats). A converter
+ * that did not arrive always fails the opening: values alone would lose the formatting unsaid.
  */
 export async function convertThrough(
   load: LoadConverter,
@@ -142,19 +144,14 @@ export async function convertThrough(
   to: 'xlsx' | ConvertedFormat,
   options: { signal?: AbortSignal; onProgress?(phase: Phase, fraction?: number): void },
 ): Promise<Uint8Array | null> {
-  let api: SheetsConvertApi
-  try {
-    api = await load()
-  } catch (error) {
-    if (from === 'numbers') throw error
-    return null
-  }
+  const api = await load()
   try {
     const result = await api.convert(bytes.slice(), from, to, options)
     if (result.format !== to) throw new Error(`The converter returned ${result.format}.`)
     return result.bytes
   } catch (error) {
     if (error instanceof api.ConverterUnavailableError && from !== 'numbers') return null
-    throw error
+    const { refusalIn } = await import('@gladoffice/office-convert')
+    throw await refusalIn(getLang(), error)
   }
 }

@@ -8,6 +8,7 @@ import { setToastEmitter, type ToastData } from '@gladoffice/ui/toast-bus'
 import { createSheetsBridge } from '../src/web/bridge'
 import { setModuleLang } from '../src/renderer/i18n/locale'
 import type { OfficeFile } from '@gladoffice/platform'
+import { ConvertRefusedError } from '@gladoffice/office-convert'
 import type { SheetsConvertApi } from '../src/web/sheets-converter'
 import { repairPackage } from '@gladoffice/ooxml-repair'
 
@@ -1014,6 +1015,16 @@ describe('the office converter', () => {
     expect(next.bytes).toEqual(new Uint8Array([9, 9]))
     // only the opening went through the converter
     expect(converter.convert).toHaveBeenCalledTimes(1)
+  })
+
+  it('an xls whose converter cannot download says so and never opens as bare values', async () => {
+    const converter = fakeConverter({
+      run: () => Promise.reject(new ConvertRefusedError('converterOffline')),
+    })
+    await expect(mount({ file: book('Old.xls'), converter })).rejects.toThrow(
+      /Connect to the internet once/,
+    )
+    expect(worker.calamine).toEqual([])
   })
 
   it('a recovery capture of an xls is an xls that reopens as itself', async () => {

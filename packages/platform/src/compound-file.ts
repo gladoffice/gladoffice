@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Old Office files (Compound File Binary) by their bytes, apart from the magic-byte table
 // (`./magic`), so an editor's first open can ask about macros without loading that table.
-import { at, u32 } from './zip-names'
+import { at, u16, u32 } from './zip-names'
 
 /** a compound file's first 8 bytes */
 export const CFB = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
@@ -17,6 +17,13 @@ export function hasStream(bytes: Uint8Array, text: string): boolean {
 
 /** An OLE compound file by its first 8 bytes: what an encrypted package is, never a ZIP. */
 export const isCompoundFile = (bytes: Uint8Array): boolean => at(bytes, 0, CFB)
+
+/** The stream a password-encrypted Office package (MS-OFFCRYPTO) keeps its bytes in. */
+export const ENCRYPTED_PACKAGE = 'EncryptedPackage'
+
+/** A compound file with an EncryptedPackage stream: a password-encrypted Office package. */
+export const isEncryptedPackage = (bytes: Uint8Array): boolean =>
+  isCompoundFile(bytes) && hasStream(bytes, ENCRYPTED_PACKAGE)
 
 /**
  * A ppt's VBAInfoContainer and the header of its VBAInfoAtom (MS-PPT 2.4.10, 2.10.27); the
@@ -34,6 +41,31 @@ export function hasLegacyMacros(bytes: Uint8Array): boolean {
   if (hasStream(bytes, '_VBA_PROJECT')) return true
   for (let index = bytes.indexOf(0xff); index >= 0; index = bytes.indexOf(0xff, index + 1))
     if (at(bytes, index, VBA_INFO) && u32(bytes, index + 18) === 1) return true
+  return false
+}
+
+/** The CurrentUserAtom's size and the headerToken of an encrypted deck (MS-PPT 2.3.2) */
+const PPT_ENCRYPTED = [0x14, 0, 0, 0, 0xdf, 0xc4, 0xd1, 0xf3]
+
+/**
+ * Whether an Office file has a password to open: an encrypted package, an xls with a FilePass
+ * record after its BOF (MS-XLS 2.4.117), a doc whose Fib says fEncrypted (MS-DOC 2.5.2) or an
+ * encrypted ppt. Streams start at multiples of 64 bytes. Ask it only of a file that failed to
+ * open: Excel also writes FilePass with a built-in password, which opens without asking.
+ */
+export function needsPassword(bytes: Uint8Array): boolean {
+  if (!isCompoundFile(bytes)) return false
+  if (isEncryptedPackage(bytes)) return true
+  for (let i = 512; i < bytes.length; i += 64) {
+    // the BOF of BIFF5 or BIFF8 workbook globals, then an optional WriteProtect
+    if (at(bytes, i, [0x09, 0x08]) && at(bytes, i + 6, [0x05, 0])) {
+      const next = i + 4 + bytes[i + 2]!
+      if (at(bytes, at(bytes, next, [0x86, 0, 0, 0]) ? next + 4 : next, [0x2f, 0])) return true
+    } else if (at(bytes, i, [0xec, 0xa5])) {
+      const nFibBack = u16(bytes, i + 12)
+      if ((nFibBack === 0xbf || nFibBack === 0xc1) && bytes[i + 11]! & 1) return true
+    } else if (at(bytes, i, [0, 0, 0xf6, 0x0f]) && at(bytes, i + 8, PPT_ENCRYPTED)) return true
+  }
   return false
 }
 

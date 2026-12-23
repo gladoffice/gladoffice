@@ -2,6 +2,8 @@
 // The password to open an encrypted Word file, asked over the editor area before
 // the editor mounts (docs/spec/docs-encrypted-files.md).
 import { flushSync, mount, unmount } from 'svelte'
+import type { OfficeFile } from '@gladoffice/platform'
+import { decryptDocx, DocxCryptoError, type DecryptedDocx } from '@gladoffice/docs-core/docx-crypto'
 import type { Lang } from '@gladoffice/i18n'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
@@ -23,7 +25,7 @@ interface OpenPasswordPrompt<T> {
  * `wrongPassword` token it is given to ask again; any error it throws ends the
  * prompt with it.
  */
-export function askOpenPassword<T>(
+function askOpenPassword<T>(
   container: HTMLElement,
   name: string,
   lang: () => Lang,
@@ -95,3 +97,20 @@ export function askOpenPassword<T>(
     },
   }
 }
+
+/** Ask for `file`'s password and decrypt it; `failure` says why it cannot be decrypted at all. */
+export const decryptAsked = (
+  container: HTMLElement,
+  file: OfficeFile,
+  lang: () => Lang,
+  failure: (error: unknown, unsupported: boolean) => Error | Promise<Error>,
+): OpenPasswordPrompt<DecryptedDocx> =>
+  askOpenPassword(container, file.name, lang, async (password, wrongPassword) => {
+    try {
+      return await decryptDocx(file.bytes, password)
+    } catch (error) {
+      const reason = error instanceof DocxCryptoError ? error.reason : undefined
+      if (reason === 'wrong-password') return wrongPassword
+      throw await failure(error, reason === 'unsupported')
+    }
+  })

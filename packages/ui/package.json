@@ -107,6 +107,7 @@
     "./svelte/lazy-select": "./src/svelte/lazy-select.svelte.ts",
     "./svelte/reactive-strings": "./src/svelte/reactive-strings.svelte.ts",
     "./svelte/latex-error": "./src/svelte/latex-error.svelte.ts",
+    "./open-errors": "./src/open-errors.ts",
     "./svelte/listbox-grid": "./src/svelte/listbox-grid.svelte.ts",
     "./svelte/menu": "./src/svelte/menu.ts",
     "./symbol-fonts": "./src/symbol-fonts.ts",

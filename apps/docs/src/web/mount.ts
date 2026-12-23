@@ -69,15 +69,13 @@ import { FILE_TOO_COMPLEX, FILE_TOO_LARGE } from '../renderer/markdown-metadata'
 import { MARKUP_LIMITS } from '@gladoffice/markdown-docx/off-thread'
 import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { setDocsAltChunkHtmlConverter } from '../renderer/parse-off-thread'
+import { isCompoundFile, isEncryptedPackage } from '@gladoffice/platform/compound-file'
+import { refusalIn } from '@gladoffice/office-convert'
 import { createDocsConverter } from './docs-converter'
 import { showConversionProgress, type ConversionProgress } from './convert-progress'
 import { DOCS_EXPORT_FORMATS, GLADDOC_FOLDER, docsSaveFormats, legacyMacrosFirst } from './save-as'
 import type { CaptureAsMount } from './capture-as'
 import type { DecryptedDocx } from '@gladoffice/docs-core/docx-crypto'
-
-/** An OLE compound file: for a Word name, an encrypted package (or a misnamed .doc). */
-const isCompoundFile = (bytes: Uint8Array) =>
-  [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((value, index) => bytes[index] === value)
 
 interface DocsFormatOptions {
   converter?: DocsLegacyConverter
@@ -234,7 +232,7 @@ export async function mountEditor(
             translate(currentLanguage, 'appDocsConverterCancelled'),
             'AbortError',
           )
-        throw localized(error)
+        throw localized(await refusalIn(currentLanguage, error))
       } finally {
         conversion.signal.removeEventListener('abort', stop)
         progress?.close()
@@ -264,41 +262,27 @@ export async function mountEditor(
     // A password-encrypted Word file (docs/spec/docs-encrypted-files.md): every
     // save of the Word family encrypts again with the key from opening.
     let encryption: DecryptedDocx | null = null
+    // a compound file under a Word name is an encrypted package, or a misnamed .doc
     if (context.file && isDocsFamily(sourceFormat) && isCompoundFile(context.file.bytes)) {
       // the password prompt loads with the decryption, only for an encrypted file; a named
       // binding lets the dead-code check (knip) see the export in use
-      const [docxCrypto, { askOpenPassword }] = await Promise.all([
-        import('@gladoffice/docs-core/docx-crypto'),
-        import('./open-password'),
-      ])
-      const source = context.file.bytes
-      if (!docxCrypto.isEncryptedPackage(source))
+      const { decryptAsked } = await import('./open-password')
+      if (!isEncryptedPackage(context.file.bytes))
         throw new Error(translate(currentLanguage, 'appDocsEncryptionUnsupported'))
-      const failure = (error: unknown) =>
-        new Error(
-          translate(
-            currentLanguage,
-            error instanceof docxCrypto.DocxCryptoError && error.reason === 'unsupported'
-              ? 'appDocsEncryptionUnsupported'
-              : 'appDocsInvalidPackage',
-          ),
-          { cause: error },
-        )
       context.onOpeningProgress?.(true)
       try {
-        const prompt = askOpenPassword(
+        const prompt = decryptAsked(
           container,
-          context.file.name,
+          context.file,
           () => currentLanguage,
-          async (password, wrongPassword) => {
-            try {
-              return await docxCrypto.decryptDocx(source, password)
-            } catch (error) {
-              if (error instanceof docxCrypto.DocxCryptoError && error.reason === 'wrong-password')
-                return wrongPassword
-              throw failure(error)
-            }
-          },
+          (error, unsupported) =>
+            new Error(
+              translate(
+                currentLanguage,
+                unsupported ? 'appDocsEncryptionUnsupported' : 'appDocsInvalidPackage',
+              ),
+              { cause: error },
+            ),
         )
         passwordPrompt = prompt
         cleanups.push(() => prompt.close())

@@ -1,0 +1,9 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Password-protected fixtures
+
+`book.xlsx` and `deck.pptx` are `packages/xlsx-wasm/tests/fixture.xlsx` and
+`fixtures/generated/chart-deck.pptx`, encrypted by GladOffice's own code: the `encrypt` of
+`decryptDocx` on `packages/docs-core/tests/fixtures/encrypted/agile.docx`
+(`@gladoffice/docs-core/docx-crypto`), so all three have the same password. Used by
+`e2e/web/protected-office-files.spec.ts`.

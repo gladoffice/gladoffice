@@ -127,6 +127,19 @@ it("Docs office converter adapter reports an unavailable converter in the user's
   expect(runner.run).not.toHaveBeenCalled()
 })
 
+it('Docs office converter adapter passes on why a file is refused', async () => {
+  const refused = fakeApi({
+    convert: vi.fn(async () => {
+      throw new officeConvert.ConvertRefusedError('needsPassword')
+    }),
+  })
+  const request = { direction: 'import' as const, format: 'doc' as const, bytes: new Uint8Array(1) }
+  const error = await convertLegacyDocs(request, createDocsConverter(refused)).catch((e) => e)
+  expect(await officeConvert.refusalIn('en', error)).toMatchObject({
+    message: expect.stringMatching(/protected with a password/),
+  })
+})
+
 it('Docs office converter adapter is ready once it knows which formats it writes', async () => {
   let answer!: (yes: boolean) => void
   const probe = new Promise<boolean>((resolve) => (answer = resolve))
