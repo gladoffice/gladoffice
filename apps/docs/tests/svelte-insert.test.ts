@@ -12,6 +12,8 @@ import { editorExtensions, textboxSubExtensions } from '@gladoffice/docs-core/ed
 import { translate, setModuleLang, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { COVER_PRESETS } from '@gladoffice/docs-core/editor/cover-pages'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
+import { latexParserReady } from '@gladoffice/docs-core/editor/equation'
+import type { MathEditTarget } from '../src/renderer/insert-equation'
 import Insert from '../src/web-svelte/Insert.svelte'
 import InsertDialog from '../src/web-svelte/InsertDialog.svelte'
 import Equation from '../src/web-svelte/InsertEquation.svelte'
@@ -640,6 +642,83 @@ it("re-editing a file's display equation replaces the equation and keeps its par
   expect(first).toContain('w:name="eq1"')
   expect(first).toMatch(/<m:sSup>.*>y<.*>3</)
   expect(copy).toMatch(/<m:sSub>.*>z<.*>1</)
+})
+/** opens `bodyXml`, runs `open` to ask for an equation's dialog, types `latex` in it and saves */
+async function editEquation(bodyXml: string, open: (dom: HTMLElement) => void, latex: string) {
+  await latexParserReady
+  const parsed = await parseDocx(await buildDocx({ bodyXml }))
+  const owner = editor('')
+  owner.commands.setContent(blocksToPmDoc(parsed.blocks) as never)
+  let editTarget: MathEditTarget | undefined
+  const listen = (event: Event) => (editTarget = (event as CustomEvent<MathEditTarget>).detail)
+  window.addEventListener('ai-docs-edit-inline-math', listen)
+  open(owner.view.dom)
+  window.removeEventListener('ai-docs-edit-inline-math', listen)
+  const target = document.body.appendChild(document.createElement('div'))
+  const props = createComponentProps({
+    editor: owner,
+    lang: 'en' as const,
+    onClose: vi.fn(),
+    editTarget: editTarget!,
+  })
+  const component = mount(Equation, { target, props })
+  flushSync()
+  input(target.querySelector<HTMLInputElement>('input:not([type])')!, latex)
+  target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click()
+  await tick()
+  await unmount(component)
+  const plan = pmDocToSavePlan(owner.getJSON() as PmNode, parsed.blocks)
+  const saved = unzipSync(await saveDocx(parsed, plan.saveBlocks))['word/document.xml']!
+  const xml = /<w:p[ >][\s\S]*?<\/w:p>/.exec(strFromU8(saved))![0]
+  return {
+    editTarget,
+    owner,
+    xml: xml.replace(/^<w:p [^>]*>/, '<w:p>').replaceAll(' xml:space="preserve"', ''),
+  }
+}
+const run = (inner: string) => `<m:r>${inner}</m:r>`
+const oMath = (inner: string) => `<m:oMath>${inner}</m:oMath>`
+it('each of two display equations in a paragraph has its own Edit, which replaces it alone', async () => {
+  const br = run('<w:br/>')
+  const [x, y] = [run('<m:t>x</m:t>'), run('<m:t>y</m:t>')]
+  for (const [first, second] of [
+    [`<m:oMathPara>${oMath(x)}</m:oMathPara>`, `<m:oMathPara>${oMath(y)}</m:oMathPara>`],
+    // one wrapper; the break that ends the first equation puts the second on its own line
+    [`<m:oMathPara>${oMath(x + br)}`, `${oMath(y)}</m:oMathPara>`],
+    // twice the same equation
+    [`<m:oMathPara>${oMath(x)}</m:oMathPara>`, `<m:oMathPara>${oMath(x)}</m:oMathPara>`],
+  ] as const) {
+    for (const index of [0, 1]) {
+      const { editTarget, owner, xml } = await editEquation(
+        `<w:p>${first}${second}</w:p>`,
+        (dom) => {
+          const buttons = dom.querySelectorAll<HTMLButtonElement>('.doc-formula-edit')
+          expect(buttons).toHaveLength(2)
+          buttons[index]!.click()
+        },
+        'z+1',
+      )
+      expect(editTarget?.latex).toBe(index && second.includes('>y<') ? 'y' : 'x')
+      const edited = [first, second].map((part, i) =>
+        i === index ? part.replace(/<m:r><m:t>[xy]<\/m:t><\/m:r>/, run('<m:t>z+1</m:t>')) : part,
+      )
+      expect(xml).toBe(`<w:p>${edited.join('')}</w:p>`)
+      expect(owner.state.doc.child(0).attrs.formulaDisplay.tokens).toContain('z+1')
+      expect(owner.view.dom.querySelectorAll('math')).toHaveLength(2)
+    }
+  }
+})
+it('re-editing a display equation beside text keeps its m:oMathPara', async () => {
+  const pr = '<m:oMathParaPr><m:jc m:val="left"/></m:oMathParaPr>'
+  const { xml } = await editEquation(
+    `<w:p><w:r><w:t>So</w:t><w:br/></w:r><m:oMathPara>${pr}${oMath(run('<m:t>x</m:t>'))}</m:oMathPara></w:p>`,
+    (dom) =>
+      dom
+        .querySelector('.doc-inline-math')!
+        .dispatchEvent(new MouseEvent('dblclick', { bubbles: true })),
+    'z+1',
+  )
+  expect(xml).toContain(`<m:oMathPara>${pr}${oMath(run('<m:t>z+1</m:t>'))}</m:oMathPara>`)
 })
 it('Docs Svelte Insert navigates the table grid by keyboard and returns from menus', async () => {
   const view = ui()

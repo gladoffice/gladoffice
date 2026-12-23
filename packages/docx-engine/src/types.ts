@@ -203,7 +203,8 @@ export interface Run {
   /**
    * The run is an atomic inline formula. `text` holds the flat OMML token
    * strip (previews / word count); `omml` is the exact <m:oMath> fragment,
-   * emitted verbatim when the paragraph regenerates.
+   * in its <m:oMathPara> when it is a display equation, emitted verbatim when the
+   * paragraph regenerates.
    */
   math?: { omml: string }
   /**

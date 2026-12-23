@@ -135,23 +135,31 @@ export function inheritFrom(
   attrs.aiChanged = true
 
   const inherited = dominantTextStyle(old)
-  const content = inherited
-    ? next.content?.map((child) => {
-        if (child.type !== 'text') return child
-        const marks = child.marks ?? []
-        const ownStyle = marks.find((m) => m.type === 'docTextStyle')?.attrs ?? {}
-        const merged: Record<string, unknown> = { ...inherited }
-        for (const [key, value] of Object.entries(ownStyle)) if (value != null) merged[key] = value
-        return {
-          ...child,
-          marks: [
-            ...marks.filter((m) => m.type !== 'docTextStyle'),
-            { type: 'docTextStyle', attrs: merged },
-          ],
-        }
-      })
-    : next.content
+  const content = next.content?.map((child) => {
+    if (child.type === 'docInlineMath') return keptEquation(old, child)
+    if (child.type !== 'text' || !inherited) return child
+    const marks = child.marks ?? []
+    const ownStyle = marks.find((m) => m.type === 'docTextStyle')?.attrs ?? {}
+    const merged: Record<string, unknown> = { ...inherited }
+    for (const [key, value] of Object.entries(ownStyle)) if (value != null) merged[key] = value
+    return {
+      ...child,
+      marks: [
+        ...marks.filter((m) => m.type !== 'docTextStyle'),
+        { type: 'docTextStyle', attrs: merged },
+      ],
+    }
+  })
   return { ...next, attrs, ...(content ? { content } : {}) }
+}
+
+/** An equation the rewrite left as it was keeps its OMML: its m:oMathPara, fonts and sizes. */
+function keptEquation(old: ProseMirrorNode, next: PmNode): PmNode {
+  const latex = inlineMathLatex(next.attrs)
+  const kept = old.children.find(
+    (node) => node.type.name === 'docInlineMath' && inlineMathLatex(node.attrs) === latex,
+  )
+  return kept ? { ...next, attrs: { ...kept.attrs } } : next
 }
 
 // ---- tables ----

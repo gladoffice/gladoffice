@@ -19,7 +19,7 @@ import { withHtmlInertAttributes } from '../html-inert'
 import { hexColor } from '../text-color'
 import { noteMarkText } from '../../note-format'
 import { t } from '../../i18n/locale'
-import type { TextboxListMarker } from '@gladoffice/docx-engine'
+import { displayMathAlign, type TextboxListMarker } from '@gladoffice/docx-engine'
 import {
   INLINE_RULE_CLASS,
   inlineRuleDecls,
@@ -496,7 +496,8 @@ export const DocInlineImage = Node.create({
 
 /**
  * Atomic inline formula flowing with the text. `omml` is the exact <m:oMath>
- * fragment that saves verbatim; `mathml` renders natively in Chromium;
+ * fragment that saves verbatim, in its <m:oMathPara> for a display equation, which
+ * takes a line of its own; `mathml` renders natively in Chromium;
  * `latex` is kept for editor-created formulas so double-click can re-edit.
  */
 export const DocInlineMath = Node.create({
@@ -533,6 +534,8 @@ export const DocInlineMath = Node.create({
       let currentNode = node
       const dom = document.createElement('span')
       const render = () => {
+        // the view may be updated to another equation, which is not a display one
+        dom.removeAttribute('data-display')
         for (const [key, value] of Object.entries(inlineMathDomAttrs(currentNode))) {
           dom.setAttribute(key, value)
         }
@@ -569,8 +572,10 @@ export const DocInlineMath = Node.create({
 })
 
 function inlineMathDomAttrs(node: { attrs: Record<string, unknown> }): Record<string, string> {
+  const display = displayMathAlign(String(node.attrs.omml ?? ''))
   return {
     'data-inline-math': '1',
+    ...(display ? { 'data-display': display } : {}),
     ...(node.attrs.clip ? { 'data-math-clip': String(node.attrs.clip) } : {}),
     class: 'doc-inline-math',
     title: inlineMathLatex(node.attrs)

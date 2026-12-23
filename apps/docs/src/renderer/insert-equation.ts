@@ -56,6 +56,8 @@ export interface MathEditTarget {
   pos: number
   latex: string
   kind: 'inline' | 'block'
+  /** which equation of a block that holds several */
+  index?: number
 }
 
 /** the preview's MathML, or the error that stops it (said with latexErrorText); null for nothing typed */

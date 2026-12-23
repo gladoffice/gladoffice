@@ -93,8 +93,12 @@ from the OMML when something asks for it (`formulaLatex`, `inlineMathLatex` in
 CLI awaits it. Re-editing a file's display equation replaces the equation alone: the
 paragraph's alignment, style, spacing and bookmarks stay (`apps/docs/tests/svelte-insert.test.ts`:
 `re-editing a file's display equation replaces the equation and keeps its paragraph`); the
-equation's own run formatting (colour, size) is written new. Until the reader has arrived, a double-click on a file's formula and its tooltip
-wait for it.
+equation's own run formatting (colour, size) is written new, and a line break that ends it stays.
+A paragraph with several display equations has an Edit button beside each, which opens and
+replaces that one alone (`apps/docs/tests/svelte-insert.test.ts`: `each of two display equations
+in a paragraph has its own Edit, which replaces it alone`; `e2e/web/docs-display-equations.spec.ts`:
+`two display equations in a paragraph each show Edit on their own line`). Until the reader has
+arrived, a double-click on a file's formula and its tooltip wait for it.
 
 ## 3. Drawing equations (OMML → MathML)
 

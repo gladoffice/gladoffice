@@ -8,7 +8,7 @@
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import {
     editedEquationBlockJson,
-    inlineEquationNodeJson,
+    editedInlineEquationAttrs,
   } from '@gladoffice/docs-core/editor/equation'
   import { createInsertSession, type InsertDialogProps } from '../renderer/insert-session.svelte'
   import {
@@ -53,7 +53,7 @@
           target.state.tr.setNodeMarkup(
             original.pos,
             undefined,
-            inlineEquationNodeJson(latex).attrs,
+            editedInlineEquationAttrs(node.attrs, latex),
           ),
         )
       } else if (
@@ -65,7 +65,7 @@
           target.state.tr.replaceWith(
             original.pos,
             original.pos + node.nodeSize,
-            target.schema.nodeFromJSON(editedEquationBlockJson(node.attrs, latex)),
+            target.schema.nodeFromJSON(editedEquationBlockJson(node.attrs, latex, original.index)),
           ),
         )
       } else return
