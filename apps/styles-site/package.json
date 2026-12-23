@@ -35,7 +35,7 @@
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@testing-library/svelte": "^5.4.2",
     "@types/node": "^24.10.1",
-    "astro": "7.4.2",
+    "astro": "7.4.7",
     "fflate": "^0.8.3",
     "jsdom": "^28.1.0",
     "lucide": "^1.48.0",
