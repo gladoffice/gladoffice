@@ -157,7 +157,7 @@ fn converts_legacy_and_open_formats_to_ooxml() {
         .unwrap()
         .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
         .collect();
-    assert_eq!(left, [slot_name(0)]);
+    assert_eq!(left, [slot_name(&pool.base, 0)]);
     let _ = std::fs::remove_dir_all(&base);
 }
 
@@ -198,9 +198,8 @@ fn profiles_never_run_document_macros() {
     )
     .unwrap();
     // LibreOffice rewrites the settings file on exit; ours must survive it
-    let settings =
-        std::fs::read_to_string(base.join(slot_name(0)).join("user/registrymodifications.xcu"))
-            .unwrap();
+    let profile = base.join(slot_name(&pool.base, 0));
+    let settings = std::fs::read_to_string(profile.join("user/registrymodifications.xcu")).unwrap();
     for (path, name, value) in [
         ("Security/Scripting", "DisableMacrosExecution", "true"),
         ("Security/Scripting", "MacroSecurityLevel", "3"),
@@ -285,8 +284,16 @@ fn open_runs_macro(soffice: &Path, profile: &Path, wait: Duration) -> bool {
 #[test]
 fn the_seeded_profile_stops_an_open_macro_that_runs_without_it() {
     let Some(soffice) = soffice() else { return };
-    let (pool, base) = test_pool("macro-open");
-    let ours = pool.take_profile().unwrap();
+    let (_, base) = test_pool("macro-open");
+    // the settings without the content broker's list: with it LibreOffice converts, but opens
+    // no document as a person would, which would pass for a macro that was stopped
+    let ours = base.join("profile-ours");
+    std::fs::create_dir_all(ours.join("user")).unwrap();
+    std::fs::write(
+        ours.join("user/registrymodifications.xcu"),
+        PROFILE_SETTINGS,
+    )
+    .unwrap();
     let low = base.join("profile-low");
     std::fs::create_dir_all(low.join("user")).unwrap();
     std::fs::write(
@@ -361,22 +368,150 @@ fn a_documents_linked_picture_is_never_fetched() {
             seen.fetch_add(1, Ordering::SeqCst);
         }
     });
-    let converted = pool
-        .convert(
-            &soffice,
-            workbook_with_a_linked_picture(&format!("http://127.0.0.1:{port}/picture.png"))
-                .as_bytes(),
-            &meta("ods", "xlsx", None),
-            TIMEOUT,
-        )
-        .unwrap();
-    assert!(is_ooxml_with(&converted, "xl/workbook.xml"));
-    assert_eq!(
-        requests.load(Ordering::SeqCst),
-        0,
-        "the picture was asked for"
-    );
+    // http and https go through LibreOffice's own client, the others through the desktop's (GIO)
+    for scheme in ["http", "https", "webdav", "ftp", "smb"] {
+        let url = format!("{scheme}://127.0.0.1:{port}/share/picture.png");
+        let converted = pool
+            .convert(
+                &soffice,
+                workbook_with_a_linked_picture(&url).as_bytes(),
+                &meta("ods", "xlsx", None),
+                TIMEOUT,
+            )
+            .unwrap();
+        assert!(is_ooxml_with(&converted, "xl/workbook.xml"));
+        assert_eq!(requests.load(Ordering::SeqCst), 0, "{url} was asked for");
+    }
     let _ = std::fs::remove_dir_all(&base);
+}
+
+/// Whether `path` was opened while `run` ran.
+#[cfg(target_os = "linux")]
+fn opened_during(path: &Path, run: impl FnOnce()) -> bool {
+    use std::os::fd::FromRawFd;
+    let name = std::ffi::CString::new(path.to_str().unwrap()).unwrap();
+    // SAFETY: the descriptor is a new one that only `events` owns; `name` ends in a zero
+    let mut events = unsafe {
+        let fd = libc::inotify_init1(libc::IN_NONBLOCK);
+        assert!(fd >= 0 && libc::inotify_add_watch(fd, name.as_ptr(), libc::IN_OPEN) >= 0);
+        std::fs::File::from_raw_fd(fd)
+    };
+    run();
+    events.read(&mut [0; 4096]).is_ok()
+}
+
+// Also what keeps a Windows share (`file://server/`, `\\server\`) from being asked for, which
+// only Windows would do: LibreOffice is given no file outside the pool's folder.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_documents_linked_picture_elsewhere_on_this_computer_is_never_opened() {
+    let Some(soffice) = soffice() else { return };
+    let (pool, base) = test_pool("linked-file");
+    let (_, outside) = test_pool("outside");
+    std::fs::create_dir_all(&outside).unwrap();
+    let picture = outside.join("picture.png");
+    std::fs::write(&picture, fixture("apps/web/public/apple-touch-icon.png")).unwrap();
+    assert!(opened_during(&picture, || drop(std::fs::File::open(
+        &picture
+    ))));
+    let opened = opened_during(&picture, || {
+        let converted = pool
+            .convert(
+                &soffice,
+                workbook_with_a_linked_picture(&file_url(&picture)).as_bytes(),
+                &meta("ods", "xlsx", None),
+                TIMEOUT,
+            )
+            .unwrap();
+        assert!(is_ooxml_with(&converted, "xl/workbook.xml"));
+    });
+    assert!(!opened, "the picture was opened");
+    for path in [&base, &outside] {
+        let _ = std::fs::remove_dir_all(path);
+    }
+}
+
+fn zipped(parts: &[(&str, &[u8])]) -> Vec<u8> {
+    let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    for (name, bytes) in parts {
+        zip.start_file(*name, zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(bytes).unwrap();
+    }
+    zip.finish().unwrap().into_inner()
+}
+
+#[test]
+fn a_document_libreoffice_opens_files_for_itself_never_reaches_it() {
+    let (pool, base) = test_pool("opens-itself");
+    let refused = |from: &str, to: &str, bytes: &[u8]| {
+        // no LibreOffice is needed: the document is looked at before anything starts
+        let error = pool
+            .convert(
+                Path::new("/nonexistent/soffice"),
+                bytes,
+                &meta(from, to, None),
+                TIMEOUT,
+            )
+            .unwrap_err();
+        if !error.contains("may name files") {
+            assert!(error.contains("could not be started"), "{error}");
+            return false;
+        }
+        true
+    };
+    let field = br#"{\rtf1 {\field{\*\fldinst { \'49NCLUDEPICTURE "file://server/a/b.png" }}}}"#;
+    // LibreOffice goes by the content, and an RTF may be named .doc
+    assert!(refused("rtf", "docx", field) && refused("doc", "docx", field));
+    let film = br#"<draw:frame><draw:plugin xlink:href="file://server/a/b.mp4"/></draw:frame>"#;
+    assert!(refused("odp", "pptx", &zipped(&[("content.xml", film)])));
+    assert!(refused("odp", "pptx", film));
+    let wide: Vec<u8> = film.iter().flat_map(|byte| [*byte, 0]).collect();
+    assert!(refused("odp", "pptx", &zipped(&[("content.xml", &wide)])));
+    let slide = zipped(&[(
+        "ppt/slides/slide1.xml",
+        br#"<p:nvPr><a:videoFile r:link="rId1"/></p:nvPr>"#,
+    )]);
+    assert!(refused("pptx", "odp", &slide));
+    let embedded = zipped(&[("word/embeddings/deck.pptx", &slide)]);
+    assert!(refused("docx", "odt", &embedded));
+    assert!(refused("odp", "pptx", b"PK\x03\x04 cut short"));
+
+    assert!(!refused("rtf", "docx", br"{\rtf1 Hello\par}"));
+    for (path, from, to) in [
+        (
+            "packages/file-parse/tests/fixtures/legacy-sample.doc",
+            "doc",
+            "docx",
+        ),
+        (
+            "packages/file-parse/tests/fixtures/legacy-sample.ppt",
+            "ppt",
+            "pptx",
+        ),
+        ("fixtures/generated/legacy-workbook.ods", "ods", "xlsx"),
+        ("fixtures/generated/chart-deck.pptx", "pptx", "odp"),
+    ] {
+        assert!(!refused(from, to, &fixture(path)), "{path}");
+    }
+    let _ = std::fs::remove_dir_all(&base);
+}
+
+#[test]
+fn the_folder_libreoffice_may_open_is_never_a_network_share() {
+    assert_eq!(
+        own_files(Path::new("/run/user/1000/gladoffice-libreoffice")),
+        "file:///run/user/1000/gladoffice-libreoffice"
+    );
+    // cut where LibreOffice may spell the path differently: an escape, a short 8.3 name
+    assert_eq!(
+        own_files(Path::new(r"C:\Users\Zoë\AppData\Local\Temp\g")),
+        "file:///C:/Users/Zo"
+    );
+    assert_eq!(
+        own_files(Path::new(r"C:\Users\RUNNER~1\Temp\g")),
+        "file:///C:/Users/RUNNER"
+    );
 }
 
 #[test]
@@ -450,9 +585,8 @@ fn an_existing_profile_gets_the_current_seed() {
     std::fs::create_dir_all(&running).unwrap();
     std::fs::write(running.join(".lock"), "").unwrap();
     let profile = pool.take_profile().unwrap();
-    let settings =
-        std::fs::read_to_string(profile.join("user/registrymodifications.xcu")).unwrap();
-    assert_eq!(settings, PROFILE_SETTINGS);
+    let settings = std::fs::read_to_string(profile.join("user/registrymodifications.xcu")).unwrap();
+    assert_eq!(settings, profile_settings(&pool.base));
     // the older slot is removed when this run makes its first one; this seed's stay
     assert!(!base.join("profile-0").exists());
     assert!(running.exists());

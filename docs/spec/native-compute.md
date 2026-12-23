@@ -720,6 +720,22 @@ is a later decision); the web build and the mobile app keep the WebAssembly conv
   requests for each), so the seed also sets a manual HTTP and HTTPS proxy that is not there
   (127.0.0.1, port 9) with no exceptions: **no HTTP or HTTPS request leaves the machine**. A
   stale `.lock` from a killed run is removed before a new slot starts.
+- **No other machine is contacted, whatever the scheme.** Those pictures (and a `.pptx`'s or
+  `.xlsx`'s linked one) were also asked for over `smb:`, `ftp:`, `sftp:` and `dav:` through the
+  desktop's network mounts (GIO), and a Windows share (`file://server/`, `\\server\`) would
+  be sent the user's sign-in hash. Two rules stop it on every system (2026-12-23):
+  - the desktop's profile replaces LibreOffice's list of content providers (`profile_settings`)
+    with two: files whose address starts with the pool's own folder, and
+    `vnd.sun.star.expand`, which LibreOffice needs to start. Every other scheme, share and
+    local file has no provider. LibreOffice's temporary files go into the job's folder
+    (`TMPDIR`, `TMP`, `TEMP`), as it may open no other. The WebAssembly converter has no
+    such item: its files are its own and the page's policy stops its requests;
+  - LibreOffice opens two kinds of file without its content broker: the picture an RTF field
+    names, and a linked sound or film in a presentation or ODF text. A document that may hold one (any RTF field,
+    as its name can be written in escapes; ODF's `plugin`, PowerPoint's `videoFile` and
+    `audioFile`; found by content, also in a document inside a zipped one) or a zip that
+    cannot be read is refused before LibreOffice starts (`may_open_files_itself`), and the
+    WebAssembly converter takes it.
 - **Timeout:** 180 s. Past it the whole process group is killed (the `soffice` launcher
   starts `soffice.bin` as its child; on Windows `taskkill /T`), the profile is deleted
   (it may be half written) and the call fails.
@@ -741,6 +757,9 @@ Acceptance criteria: native (`cargo test --lib native::libreoffice`):
 `converts_legacy_and_open_formats_to_ooxml`, `writes_legacy_formats_too`,
 `profiles_never_run_document_macros`, `a_documents_open_macro_never_runs_in_a_conversion`,
 `a_documents_linked_picture_is_never_fetched`,
+`a_documents_linked_picture_elsewhere_on_this_computer_is_never_opened`,
+`a_document_libreoffice_opens_files_for_itself_never_reaches_it`,
+`the_folder_libreoffice_may_open_is_never_a_network_share`,
 `the_seeded_profile_stops_an_open_macro_that_runs_without_it`,
 `a_document_libreoffice_cannot_read_never_answers_empty_bytes`,
 `a_pool_folder_another_user_could_reach_is_refused`,
