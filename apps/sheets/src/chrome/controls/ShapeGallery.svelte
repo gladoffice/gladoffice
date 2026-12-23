@@ -4,7 +4,7 @@
      draws shapes as filled paths and cannot show stroke-only connectors). The
      trigger is an invisible cover over its row. -->
 <script lang="ts">
-  import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
+  import { closeOnEscape, dismissPopover } from '@gladoffice/ui/popover-dismiss'
   import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
   import { getChrome } from '../context'
   import { isSheetsKey } from '../i18n'
@@ -43,6 +43,13 @@
       () => (open = false),
       () => [wrap],
     )
+  })
+  $effect(() => {
+    if (!open || !wrap) return
+    return closeOnEscape(wrap, () => {
+      open = false
+      wrap?.querySelector('button')?.focus()
+    })
   })
 </script>
 

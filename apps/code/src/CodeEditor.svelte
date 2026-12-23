@@ -32,6 +32,7 @@
   import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
+  import { menuRowsKey } from '@gladoffice/ui/svelte/menu'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { contentFrame } from '@gladoffice/ui/content-frame'
   import MenuBar, { type MenuBarMenu } from '@gladoffice/ui/svelte/MenuBar.svelte'
@@ -413,7 +414,7 @@
    * separator decides how the text is joined, so this is the edit Save writes.
    */
   function setLineEnding(ending: LineEnding): void {
-    statusMenu = null
+    closeStatusMenu()
     if (!view || ending === lineEnding) return
     lineEnding = ending
     view.dispatch({ effects: separator.reconfigure(lineEndingExtension(ending)) })
@@ -422,7 +423,7 @@
   }
 
   function reopenWith(next: TextEncodingName): void {
-    statusMenu = null
+    closeStatusMenu()
     const reread = onReopenEncoding(next)
     if (reread === null || !view) return
     lineEnding = endingOf(reread)
@@ -439,26 +440,28 @@
   }
 
   function saveWith(next: TextEncodingName): void {
-    statusMenu = null
+    closeStatusMenu()
     onSaveEncoding(next)
   }
 
-  // the status menus close on Escape or a press elsewhere; the first item takes focus
+  // the status menus close on Escape, Tab, a pick (the focus back on their button) or a press
+  // elsewhere; the first item takes focus
+  let picker: HTMLElement | null = null
+  function toggleStatusMenu(menu: 'encoding' | 'eol', event: MouseEvent): void {
+    picker = event.currentTarget as HTMLElement
+    statusMenu = statusMenu === menu ? null : menu
+  }
+  function closeStatusMenu(): void {
+    statusMenu = null
+    picker?.focus()
+  }
   $effect(() => {
     if (!statusMenu) return
-    const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') statusMenu = null
-    }
-    window.addEventListener('keydown', close, true)
-    const offPress = onPressOutside(
+    return onPressOutside(
       () => null,
       () => (statusMenu = null),
       { selector: '.code-status-menu, .code-status-picker' },
     )
-    return () => {
-      window.removeEventListener('keydown', close, true)
-      offPress()
-    }
   })
   const focusFirst = (menu: HTMLElement) => {
     menu.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
@@ -705,8 +708,7 @@
         title={t('encodingPicker')}
         aria-haspopup="menu"
         aria-expanded={statusMenu === 'encoding'}
-        onclick={() => (statusMenu = statusMenu === 'encoding' ? null : 'encoding')}
-        >{encodingName}</button
+        onclick={(event) => toggleStatusMenu('encoding', event)}>{encodingName}</button
       >
       <button
         type="button"
@@ -715,7 +717,7 @@
         title={t('lineEndingPicker')}
         aria-haspopup="menu"
         aria-expanded={statusMenu === 'eol'}
-        onclick={() => (statusMenu = statusMenu === 'eol' ? null : 'eol')}>{lineEnding}</button
+        onclick={(event) => toggleStatusMenu('eol', event)}>{lineEnding}</button
       >
       <!-- the bar's last control, as there is no zoom (docs/spec/editors.md, Keyboard shortcuts
            button); `?` is typed text here, so no key opens the list -->
@@ -727,7 +729,14 @@
       />
     </span>
     {#if statusMenu === 'encoding'}
-      <div class="code-status-menu" role="menu" aria-label={t('encodingPicker')} use:focusFirst>
+      <div
+        class="code-status-menu"
+        role="menu"
+        tabindex="-1"
+        aria-label={t('encodingPicker')}
+        onkeydown={(event) => menuRowsKey(event, closeStatusMenu)}
+        use:focusFirst
+      >
         {#each [['reopen', t('reopenWithEncoding')], ['save', t('saveWithEncoding')]] as [group, label] (group)}
           <div role="group" aria-label={label} data-group={group}>
             <span class="code-status-menu-heading" aria-hidden="true">{label}</span>
@@ -746,7 +755,14 @@
         {/each}
       </div>
     {:else if statusMenu === 'eol'}
-      <div class="code-status-menu" role="menu" aria-label={t('lineEndingPicker')} use:focusFirst>
+      <div
+        class="code-status-menu"
+        role="menu"
+        tabindex="-1"
+        aria-label={t('lineEndingPicker')}
+        onkeydown={(event) => menuRowsKey(event, closeStatusMenu)}
+        use:focusFirst
+      >
         <div role="group" aria-label={t('lineEndingPicker')} data-group="eol">
           {#each ['LF', 'CRLF'] as const as ending (ending)}
             <button

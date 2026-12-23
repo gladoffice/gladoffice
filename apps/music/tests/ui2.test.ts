@@ -715,6 +715,18 @@ describe('music transpose, piano and song settings', () => {
     ui.handle.dispose()
   })
 
+  it('the Transpose dialog takes the keyboard focus and Cancel gives it back to the button', async () => {
+    const ui = await open(twinkle())
+    ui.button(en.transpose).focus()
+    const dialog = await transposeDialog(ui)
+    expect(document.activeElement).toBe(dialog.querySelector('input:checked'))
+    const cancel = dialog.querySelector<HTMLButtonElement>('.gladoffice-dialog-actions button')!
+    cancel.focus()
+    flushSync(() => cancel.click())
+    expect(document.activeElement).toBe(ui.button(en.transpose))
+    ui.handle.dispose()
+  })
+
   it('music popovers are auto popovers that close through their toggle event', async () => {
     const ui = await open(twinkle())
     const show = vi.spyOn(HTMLElement.prototype, 'showPopover')

@@ -722,7 +722,7 @@ export async function saveTab(
  * frame with the body of the page inside it focused: it goes back to the saved tab's editor,
  * as a tab switch hands it over (docs/spec/shell.md, Focus). A focus anywhere else stays.
  */
-function returnFocus(tab: Tab): void {
+export function returnFocus(tab: Tab): void {
   const focused = document.activeElement
   if (tab.closed || workspace.active !== tab.id) return
   if (

@@ -251,6 +251,7 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
       if (!state.flags.preloadRunning) loadEntireWorkbook()
       await afterFullLoad({ lazyWorkbookRef, setMessage }, t('appFullLoadRunning'), async () => {})
     },
+    focusGrid: () => univerRef.current?.univer.__getInjector().get(ILayoutService).focus(),
     findWorkbook: () =>
       univerRef.current?.univer
         .__getInjector()

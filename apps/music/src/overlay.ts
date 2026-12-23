@@ -38,6 +38,17 @@ export function showPopover(node: HTMLElement) {
   node.showPopover()
 }
 
+/** A popover far from its button in the page: the keyboard goes in, and back when it goes. */
+export function holdFocus(node: HTMLElement) {
+  const opener = document.activeElement
+  node.querySelector<HTMLElement>('input:checked')?.focus()
+  return {
+    destroy() {
+      if (document.activeElement === document.body) (opener as HTMLElement | null)?.focus()
+    },
+  }
+}
+
 /**
  * For a manual popover holding the user's work (a chord being typed, a take): Escape and a
  * press elsewhere in the music editor close it. The shell's own controls (Home, another

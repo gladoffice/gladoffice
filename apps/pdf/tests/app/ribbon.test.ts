@@ -159,6 +159,28 @@ describe('Ribbon', () => {
     expect(viewStore.getState().ribbonCollapsed).toBe(false);
   });
 
+  it('PDF Home › Edit from the keyboard hands the focus to the Edit tab it opens', async () => {
+    // jsdom has no input modality: the pressed command has the keyboard focus
+    const original = Element.prototype.matches;
+    const matches = vi.spyOn(Element.prototype, 'matches').mockImplementation(function (
+      this: Element,
+      selector: string,
+    ) {
+      return original.call(this, selector === ':focus-visible' ? '*' : selector);
+    });
+    try {
+      viewStore.setState({ tab: 'home', tool: 'hand', ribbonCollapsed: false });
+      renderSvelte(Ribbon, {});
+      screen.getByRole('button', { name: 'Hand' }).focus();
+      viewStore.getState().setTab('edit');
+      await vi.waitFor(() =>
+        expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Edit' })),
+      );
+    } finally {
+      matches.mockRestore();
+    }
+  });
+
   it('PDF ribbon scrolls a keyboard-focused tab or command fully into view', () => {
     const scrolled: [string | null, unknown][] = [];
     Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {

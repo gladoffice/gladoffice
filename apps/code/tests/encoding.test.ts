@@ -63,6 +63,42 @@ describe('encodings and line endings in Code & Text', () => {
     handle.dispose()
   })
 
+  it('the status menus move with the arrows and give the focus back to their button', async () => {
+    const { host, handle, picker } = await open(file('cities.txt', gbk()))
+    const press = (key: string) => {
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+      )
+      flushSync()
+    }
+    const focused = () => (document.activeElement as HTMLElement).dataset.value
+    const menu = () => host.querySelector('.code-status-menu')
+    picker('eol').focus()
+    picker('eol').click()
+    flushSync()
+    expect(focused()).toBe('LF')
+    press('ArrowDown')
+    expect(focused()).toBe('CRLF')
+    press('Escape')
+    expect(menu()).toBeNull()
+    expect(document.activeElement).toBe(picker('eol'))
+    // the arrows go on from one group of encodings to the next
+    picker('encoding').click()
+    flushSync()
+    press('End')
+    expect(document.activeElement!.closest('[data-group]')).toHaveProperty('dataset.group', 'save')
+    press('Tab')
+    expect(menu()).toBeNull()
+    expect(document.activeElement).toBe(picker('encoding'))
+    // a pick, too
+    picker('eol').click()
+    flushSync()
+    ;(document.activeElement as HTMLElement).click()
+    flushSync()
+    expect(document.activeElement).toBe(picker('eol'))
+    handle.dispose()
+  })
+
   it('Save with encoding keeps the original encoding on request', async () => {
     const { handle, editor, choose, picker, host } = await open(file('cities.txt', gbk()))
     editor.dispatch({ changes: { from: 0, insert: '新' } })

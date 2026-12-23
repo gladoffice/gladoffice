@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md. -->
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { tick, untrack } from 'svelte'
   import { MediaQuery } from 'svelte/reactivity'
   import type { ArtboardDocument } from './types'
   import { editor } from './store/editorStore.svelte'
@@ -118,6 +118,16 @@
   $effect(() => {
     const leaving = ui.presenting || ui.presenter || ui.dialog === 'export' || ui.dialog === 'print'
     if (leaving && editor.masterView) untrack(() => editor.closeMasterView())
+  })
+
+  // a show held the keys: at its end they go to the canvas, not to the page's body
+  $effect(() => {
+    if (!ui.presenting && !ui.presenter) return
+    return () =>
+      void tick().then(() => {
+        if (document.activeElement === document.body && !ui.presenting && !ui.presenter)
+          root?.querySelector<HTMLElement>('.artboard-viewport')?.focus({ preventScroll: true })
+      })
   })
 
   // Ctrl/⌘+P from the host (the shell, or a key outside the editor): our Print dialog

@@ -34,6 +34,7 @@ vi.mock('../../src/i18n/runtime.svelte', () => ({
   currentLang: () => 'en',
 }))
 vi.mock('../../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
+vi.mock('../../src/lib/workspace/save', () => ({ returnFocus: vi.fn() }))
 vi.mock('../../src/lib/workspace/state.svelte', () => ({
   findTab: (id: string) => f.tabs.find((tab) => tab.id === id),
 }))

@@ -4,7 +4,7 @@
      listed in full only from the picker's own "Show all fonts on this device" row. -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
-  import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
+  import { closeOnEscape, dismissPopover } from '@gladoffice/ui/popover-dismiss'
   import { CARET_SVG } from '@gladoffice/ui/svelte/menu'
   import { getChrome } from '../context'
   import { applyFontFamily, loadFontPicker, pickerTranslate } from '../font-family'
@@ -31,6 +31,15 @@
       () => [wrap],
     )
   })
+  $effect(() => {
+    if (open && wrap) return closeOnEscape(wrap, close)
+  })
+
+  /** closed from inside the list: its focus goes back to the box */
+  function close(): void {
+    open = false
+    wrap?.querySelector('button')?.focus()
+  }
 
   function toggle(): void {
     picker ??= loadFontPicker()
@@ -60,7 +69,7 @@
           lang={chrome.lang}
           height={300}
           onPick={(family) => {
-            open = false
+            close()
             void applyFontFamily(chrome, family)
           }}
         />

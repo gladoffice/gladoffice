@@ -57,6 +57,28 @@ focus`, `on Home with no editor open F6 is left to the browser` (`apps/web/tests
   focus goes back to the control that opened it (shell.md, Menus; quality.md, Web platform,
   Modal dialogs). The artboard's toolbar popovers do too: `Escape inside the panel closes it and
 gives the focus back to its trigger` (`packages/artboard/src/components/ui/Popover.test.ts`).
+  Docs' Find panel gives it back to the text (`Escape in the panel gives the focus back to the
+text`, `apps/docs/tests/svelte-find.test.ts`). Version history and Inspect document, which the
+  shell shows over an editor, hand it to the editor (`its close hands the focus back to the
+editor of the tab it opened for`, `apps/web/tests/components/version-history-dialog.test.ts`,
+  `hidden-data-dialog.test.ts`), and Sheets puts it on the grid. Sheets' font box takes it back
+  (`Escape and a pick give the focus back to the font box`,
+  `apps/sheets/tests/font-picker.test.ts`). The Code editor's encoding and
+  line-ending menus move with the arrows and give it back to their button (`the status menus
+move with the arrows and give the focus back to their button`,
+  `apps/code/tests/encoding.test.ts`); Music's Transpose takes it and gives it back (`the
+Transpose dialog takes the keyboard focus and Cancel gives it back to the button`,
+  `apps/music/tests/ui2.test.ts`). A control that goes away or gets disabled by its own press
+  never drops it on the page's body: `PDF Home › Edit from the keyboard hands the focus to the
+Edit tab it opens` (`apps/pdf/tests/app/ribbon.test.ts`), `PDF Forms buttons keep the keyboard
+focus after their work` (`apps/pdf/tests/app/form-fill-host.test.ts`).
+- **Modal dialogs keep Tab.** What says `aria-modal="true"` wraps Tab at its first and last
+  control, a hand-made overlay too (`wrapTab`, `@gladoffice/ui/dialog-tab`; hidden controls and
+  a group's unpicked radios are no edge). Acceptance: `every modal dialog keeps Tab inside`
+  (`packages/ui/tests/ui-consistency.test.ts`, over every component), `controls Tab does not
+stop on are no edge: hidden ones and the unpicked radios`
+  (`packages/ui/tests/dialog-tab.test.ts`), `Tab stays in the dialog and its close gives the
+focus back to the opener` (`apps/svg/src/components/ExportDialog/ExportDialog.test.ts`).
 - **Composite widgets** follow their ARIA pattern: menus and menu bars move with the arrow keys
   (shell.md, Menus); a tab list moves with Right and Left (mirrored right to left, wrapping),
   Home and End, and Enter or Space picks the tab; only the picked tab is in the Tab order
@@ -128,6 +150,16 @@ and use Chinese and Japanese punctuation` covers the localized names.
   (`apps/sheets/src/chrome/univer-names.ts`). Acceptance: `get names and roles, and the sheet
 list menu ARIA moves to its button`, `names them again when Univer remounts or opens the
 menu` (`apps/sheets/tests/univer-names.test.ts`).
+- The shared Dropdown (Sheets' dialogs and panels) is a `combobox` named "<label>: <chosen
+  value>"; the focus stays on it and `aria-activedescendant` names the row the arrows are on.
+  The font size box's caret opens its list with Up or Down, on the chosen row, and the arrows,
+  Home and End move through it; Escape and a pick give the focus back to the caret.
+  Acceptance: `the React trigger is a combobox named "label: value"`, `the Svelte trigger is a
+combobox named "label: value"` (`packages/ui/tests/dropdown-a11y.test.ts`), `the caret opens the
+list on the chosen row and the arrows move through it`
+  (`apps/sheets/tests/editable-menu-select.test.ts`).
+- A ScreenTip is a manual popover, so it shows above a modal dialog too. Acceptance: `shows in
+the top layer, above a modal dialog` (`packages/ui/tests/screentip-a11y.test.ts`).
 - Dialogs are `<dialog>` with an accessible name (`aria-labelledby` its heading, or
   `aria-label`); menus are `role="menu"` with `menuitem`, `menuitemcheckbox` or
   `menuitemradio` rows.
@@ -178,6 +210,10 @@ Acceptance:
 - `the tab close icon is not a nested control and Delete closes the tab`
 - `<card>: Shift+Tab leaves the editor, and F6 goes to the top bar and back` (no keyboard trap)
 - `<card>: Escape closes the File menu and the focus returns to File`
+- `docs: Escape in Version history gives the focus back to the editor`, and `sheets: …` (the
+  shell's dialogs close onto the editor; the grid takes the focus)
+- `a ScreenTip shows above a modal dialog`
+- `a toast's Undo works while a modal dialog is open`
 
 The scan leaves out, by name, buttons whose letters are a picture of what they do (Bold's B,
 Strikethrough's ab, Numbering's 1 2 3, Triplet's 3, the image editor's Layer style fx: WCAG

@@ -46,5 +46,16 @@ it('PDF Forms ribbon offers annotation-based check marks for flat documents', as
     labelKey: 'forms.fill.check',
   });
 });
+it('PDF Forms buttons keep the keyboard focus after their work', async () => {
+  renderSvelte(FormsTab, {});
+  const check = screen.getByTestId('forms-check');
+  check.focus();
+  fireEvent.click(check);
+  flushSync();
+  expect(check).toBeDisabled();
+  // a browser blurs a button that gets disabled; jsdom does not
+  check.blur();
+  await waitFor(() => expect(document.activeElement).toBe(check));
+});
 
 afterEach(cleanupSvelte);
