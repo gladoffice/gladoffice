@@ -165,11 +165,11 @@ export async function source(chrome: SheetsChrome, header: () => HTMLElement | u
     if (!root || !place) return null
     const tab = byCommand(root, `tab.${place.tab}`)
     if (!tab) return null
-    // a press on the shown tab would collapse the band; any press on a collapsed one expands it
-    if (root.classList.contains('ribbon-collapsed') || tab.getAttribute('aria-current') !== 'true')
-      tab.click()
+    // `active` while the band shows the tab: a press on it would collapse the band, any press
+    // on a collapsed one expands it
+    const shown = () => (tab.classList.contains('active') ? tab : null)
+    if (!shown()) tab.click()
     const band = root.querySelector<HTMLElement>('.ribbon')
-    const shown = () => (tab.getAttribute('aria-current') === 'true' ? tab : null)
     if (!band || !(await waitForElement(shown))) return null
     // the band refits to the tab's groups (Chrome.svelte, `fit`) before a group is looked at
     await settled()

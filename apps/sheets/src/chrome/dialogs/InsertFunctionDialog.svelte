@@ -73,6 +73,7 @@
   <div class="fn-filter-row">
     <input data-autofocus placeholder={t('dlgFnSearchPlaceholder')} bind:value={query} />
     <Dropdown
+      ariaLabel={t('dlgFcCategory')}
       value={activeCategory}
       options={categories.map((name) => ({
         value: name,

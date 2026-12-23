@@ -187,11 +187,8 @@ for (const theme of ['light', 'dark'] as const) {
       const frame = await editor(page, 'sheets')
       await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
       const open = async () => {
-        const tab = frame.locator('.ribbon-tabs').getByRole('button', {
-          name: 'Formulas',
-          exact: true,
-        })
-        if ((await tab.getAttribute('aria-current')) !== 'true') await tab.click()
+        const tab = frame.getByRole('tab', { name: 'Formulas', exact: true })
+        if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click()
         // the ribbon folds its groups again when a web font arrives
         await frame.locator('body').evaluate(() => document.fonts.ready.then(() => undefined))
         const group = frame.locator('.ribbon-group[aria-label="Function Library"]')

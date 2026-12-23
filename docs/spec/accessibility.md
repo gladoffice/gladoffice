@@ -71,7 +71,12 @@ Transpose dialog takes the keyboard focus and Cancel gives it back to the button
   `apps/music/tests/ui2.test.ts`). A control that goes away or gets disabled by its own press
   never drops it on the page's body: `PDF Home › Edit from the keyboard hands the focus to the
 Edit tab it opens` (`apps/pdf/tests/app/ribbon.test.ts`), `PDF Forms buttons keep the keyboard
-focus after their work` (`apps/pdf/tests/app/form-fill-host.test.ts`).
+focus after their work` (`apps/pdf/tests/app/form-fill-host.test.ts`), and the image editor's
+  Add mask, off once the layer has its mask, hands it to the next button
+  (`packages/image-editor/tests/frame2.test.ts`). Sheets' Watch Window takes the focus as it
+  opens and gives it back on Escape or its close button, to the ribbon button or, when a folded
+  group took that away, to the grid (`the Watch Window takes the focus, and Escape or its close
+button gives it back`, `apps/sheets/tests/keyboard-focus.test.ts`).
 - **Modal dialogs keep Tab.** What says `aria-modal="true"` wraps Tab at its first and last
   control, a hand-made overlay too (`wrapTab`, `@gladoffice/ui/dialog-tab`; hidden controls and
   a group's unpicked radios are no edge). Acceptance: `every modal dialog keeps Tab inside`
@@ -82,13 +87,14 @@ focus back to the opener` (`apps/svg/src/components/ExportDialog/ExportDialog.te
 - **Composite widgets** follow their ARIA pattern: menus and menu bars move with the arrow keys
   (shell.md, Menus); a tab list moves with Right and Left (mirrored right to left, wrapping),
   Home and End, and Enter or Space picks the tab; only the picked tab is in the Tab order
-  (`tabListKeydown`, `@gladoffice/ui/tab-keys`): the Docs and PDF ribbons, SVG Vector's
+  (`tabListKeydown`, `@gladoffice/ui/tab-keys`): the Docs, Sheets and PDF ribbons, SVG Vector's
   inspector and Music's panel. A toolbar keeps plain Tab between its controls (an editor's
   toolbar has many groups, and Tab through it is what the owner tested). Acceptance:
   `arrows move the focus to the next and previous tab and wrap at the ends`, `Home and End go
 to the ends; right-to-left mirrors the arrows` (`packages/ui/tests/tab-keys.test.ts`), `PDF
 ribbon tabs take the arrow keys and Tab enters the tab list once`
-  (`apps/pdf/tests/app/ribbon.test.ts`), `the panel tabs take the arrow keys and Tab enters the
+  (`apps/pdf/tests/app/ribbon.test.ts`), `Sheets ribbon tabs …`
+  (`apps/sheets/tests/keyboard-focus.test.ts`), `the panel tabs take the arrow keys and Tab enters the
 tab list once` (`apps/svg/src/components/SidePanel/SidePanel.test.ts`, `apps/music/tests/editor.test.ts`).
 - **Focus shows.** Every keyboard focus has a visible ring: `:focus-visible` with the shared
   outline (`packages/ui/src/tokens.css`, 2 px `--accent`, offset 2 px) or a component's own
@@ -151,7 +157,9 @@ and use Chinese and Japanese punctuation` covers the localized names.
 list menu ARIA moves to its button`, `names them again when Univer remounts or opens the
 menu` (`apps/sheets/tests/univer-names.test.ts`).
 - The shared Dropdown (Sheets' dialogs and panels) is a `combobox` named "<label>: <chosen
-  value>"; the focus stays on it and `aria-activedescendant` names the row the arrows are on.
+  value>" (the label is the text the dialog shows for it, if any; `the dropdowns of Insert Function,
+Sort and PivotTable say what they are for`, `apps/sheets/tests/keyboard-focus.test.ts`);
+  the focus stays on it and `aria-activedescendant` names the row the arrows are on.
   The font size box's caret opens its list with Up or Down, on the chosen row, and the arrows,
   Home and End move through it; Escape and a pick give the focus back to the caret.
   Acceptance: `the React trigger is a combobox named "label: value"`, `the Svelte trigger is a
@@ -215,6 +223,9 @@ Acceptance:
 - `a ScreenTip shows above a modal dialog`
 - `SVG Export: Tab goes from the close button to Download, past the preview`
 - `a toast's Undo works while a modal dialog is open`
+- `Sheets: the ribbon tabs take the arrow keys, and the Watch Window takes the focus and gives
+it back`
+- `Sheets: the Gridlines button of the sheet bar shows the focus ring`
 
 The scan leaves out, by name, buttons whose letters are a picture of what they do (Bold's B,
 Strikethrough's ab, Numbering's 1 2 3, Triplet's 3, the image editor's Layer style fx: WCAG

@@ -19,6 +19,11 @@ it('the Sheets chrome draws no focus ring of its own', () => {
     .filter((m) => /outline|box-shadow/.test(m[2]!))
     .map((m) => m[1]!.trim())
   expect(own).toEqual([])
+  // only the shared ring, moved onto a drawn control
+  const fields = read('../src/renderer/unit-fields.css')
+  expect(fields).toMatch(
+    /\.menu-select-edit:has\(input:focus-visible\) \{\s*outline: 2px solid var\(--accent\);/,
+  )
 })
 
 it('the Sheets dialogs take the shared dialog frame and no local rule fights it', () => {

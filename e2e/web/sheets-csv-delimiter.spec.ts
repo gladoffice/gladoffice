@@ -38,7 +38,7 @@ test('an ambiguous CSV reopens the other way from its notice', async ({ page }, 
   await expect.poll(() => cell(frame, 'B2')).toBe(25)
   expect(await cell(frame, 'A2')).toBe(2)
   // Reopen as… offers the delimiter by hand, starting at the one the tab opened with
-  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Data', exact: true }).click()
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Data', exact: true }).click()
   await frame.locator('[data-command="ribbon.csv-reopen-open"]').click()
   const dialog = frame.locator('[data-command="dialog.csv-delimiter"]')
   const delimiter = dialog.getByRole('combobox', { name: 'Delimiter' })

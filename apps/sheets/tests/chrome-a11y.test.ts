@@ -49,11 +49,11 @@ describe('ribbon toggles', () => {
     expect(button('Wrap text').getAttribute('aria-pressed')).toBe('true')
   })
 
-  it('the selected ribbon tab is marked current', () => {
+  it('one ribbon tab is marked selected', () => {
     mounted = mountChromePart(Chrome, {})
-    const tabs = [...document.querySelectorAll<HTMLButtonElement>('.ribbon-tabs > button')]
-    expect(tabs.filter((tab) => tab.getAttribute('aria-current') === 'true')).toHaveLength(1)
-    expect(tabs.find((tab) => tab.getAttribute('aria-current') === 'true')?.textContent).toBe(
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('.ribbon-tab-list > button')]
+    expect(tabs.filter((tab) => tab.getAttribute('aria-selected') === 'true')).toHaveLength(1)
+    expect(tabs.find((tab) => tab.getAttribute('aria-selected') === 'true')?.textContent).toBe(
       'Home',
     )
   })
@@ -68,7 +68,9 @@ describe('ribbon toggles', () => {
         },
       },
     )
-    const pageLayout = [...document.querySelectorAll<HTMLButtonElement>('.ribbon-tabs > button')]
+    const pageLayout = [
+      ...document.querySelectorAll<HTMLButtonElement>('.ribbon-tab-list > button'),
+    ]
       .filter((tab) => tab.textContent === 'Page Layout')
       .at(0)!
     click(pageLayout)

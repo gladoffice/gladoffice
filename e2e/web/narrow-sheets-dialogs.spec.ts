@@ -45,8 +45,8 @@ async function select(frame: FrameLocator, range: string) {
   await workbook(frame, `api.getActiveWorkbook().getActiveSheet().getRange('${range}').activate()`)
 }
 async function ribbon(frame: FrameLocator, tab: string, group: string, name: string | RegExp) {
-  const tabButton = frame.locator('.ribbon-tabs').getByRole('button', { name: tab, exact: true })
-  if ((await tabButton.getAttribute('aria-current')) !== 'true') await clickReachable(tabButton)
+  const tabButton = frame.locator('.ribbon-tabs').getByRole('tab', { name: tab, exact: true })
+  if ((await tabButton.getAttribute('aria-selected')) !== 'true') await clickReachable(tabButton)
   const section = frame.locator(`.ribbon-group[aria-label="${group}"]`)
   const folded = section.locator('.ribbon-group-fold')
   if (await folded.count()) await clickReachable(folded)

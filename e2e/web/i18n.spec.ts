@@ -232,14 +232,14 @@ test('Sheets chrome follows language and theme live', async ({ page }) => {
   await page.locator('.create-card.sheets').click()
   const frame = await editor(page, 'sheets')
   const tabs = frame.locator('.ribbon-tabs')
-  await expect(tabs.getByRole('button', { name: 'Home', exact: true })).toBeVisible()
-  await tabs.getByRole('button', { name: 'Data', exact: true }).click()
+  await expect(tabs.getByRole('tab', { name: 'Home', exact: true })).toBeVisible()
+  await tabs.getByRole('tab', { name: 'Data', exact: true }).click()
   await expect(frame.locator('[data-ribbon-body] [aria-label="Sort & Filter"]')).toBeVisible()
   await chooseLanguage(page, 'Français')
   await expect(frame.locator('.gladoffice-file-menu-trigger')).toHaveText('Fichier')
-  await expect(tabs.getByRole('button', { name: 'Accueil', exact: true })).toBeVisible()
+  await expect(tabs.getByRole('tab', { name: 'Accueil', exact: true })).toBeVisible()
   // The open tab and its band stay where they were, now in French.
-  await expect(tabs.getByRole('button', { name: 'Données', exact: true })).toHaveClass(/active/)
+  await expect(tabs.getByRole('tab', { name: 'Données', exact: true })).toHaveClass(/active/)
   await expect(frame.locator('[data-ribbon-body] [aria-label="Trier et filtrer"]')).toBeVisible()
   await expect(frame.locator('html')).toHaveAttribute('lang', 'fr-FR')
   expect(

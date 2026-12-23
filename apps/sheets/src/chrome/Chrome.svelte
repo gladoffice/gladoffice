@@ -11,6 +11,7 @@
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
+  import { tabListKeydown } from '@gladoffice/ui/tab-keys'
   import { sheetContextMenuAction } from '../renderer/sheet-context-menu'
   import { RIBBON, type RibbonTabId } from './commands'
   import { getChrome } from './context'
@@ -245,24 +246,38 @@
         onRedo={() => void chrome.actions.redo()}
         search={() => import('./command-search').then((m) => m.source(chrome, () => header))}
       />
-      {#each tabs as tab (tab.id)}
-        <button
-          class="gladoffice-ribbon-tab"
-          data-command={`tab.${tab.id}`}
-          class:active={collapse.tabActive(tab.id === current.id)}
-          aria-current={collapse.tabActive(tab.id === current.id) ? 'true' : undefined}
-          class:contextual={tab.contextual !== undefined}
-          data-tip={collapse.tabTip(
-            tab.id === current.id,
-            { collapse: t('appRibbonCollapse'), expand: t('appRibbonExpand') },
-            chrome.lang,
+      <div
+        class="ribbon-tab-list"
+        role="tablist"
+        tabindex="-1"
+        onkeydown={(event) =>
+          tabListKeydown(
+            event,
+            [...event.currentTarget.querySelectorAll('button')],
+            getComputedStyle(event.currentTarget).direction === 'rtl',
           )}
-          onclick={() => {
-            collapse.onTabPress(tab.id === current.id)
-            activeTab = tab.id
-          }}>{t(tab.label)}</button
-        >
-      {/each}
+      >
+        {#each tabs as tab (tab.id)}
+          <button
+            role="tab"
+            class="gladoffice-ribbon-tab"
+            data-command={`tab.${tab.id}`}
+            class:active={collapse.tabActive(tab.id === current.id)}
+            aria-selected={tab.id === current.id}
+            tabindex={tab.id === current.id ? 0 : -1}
+            class:contextual={tab.contextual !== undefined}
+            data-tip={collapse.tabTip(
+              tab.id === current.id,
+              { collapse: t('appRibbonCollapse'), expand: t('appRibbonExpand') },
+              chrome.lang,
+            )}
+            onclick={() => {
+              collapse.onTabPress(tab.id === current.id)
+              activeTab = tab.id
+            }}>{t(tab.label)}</button
+          >
+        {/each}
+      </div>
       <span class="ribbon-tabs-spacer"></span>
     </nav>
     <div
