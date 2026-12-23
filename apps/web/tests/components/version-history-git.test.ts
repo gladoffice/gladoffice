@@ -17,6 +17,7 @@ const f = vi.hoisted(() => ({
   tabs: [] as { id: string; kind: string; title: string; file?: { id: string; name: string } }[],
   path: '/work/Report.gladdoc' as string | undefined,
   versions: [] as GitVersion[],
+  local: [] as { id: string; name: string; size: number; savedAt: number }[],
   failure: undefined as string | undefined,
   reads: 0,
   settled: Promise.resolve(),
@@ -45,7 +46,7 @@ vi.mock('../../src/lib/workspace/save', () => ({
   returnFocus: vi.fn(),
 }))
 vi.mock('../../src/versions/store', () => ({
-  versionStore: () => ({ list: async () => [] }),
+  versionStore: () => ({ list: async () => f.local }),
 }))
 vi.mock('../../src/versions/actions', () => ({
   canRestore: () => true,
@@ -159,6 +160,27 @@ it('a history folder with no version yet still offers Stop keeping history', asy
   expect(dialog.querySelector('.version-none')).not.toBeNull()
   button(dialog, 'git-folder-stop')!.click()
   await vi.waitFor(() => expect(f.disable).toHaveBeenCalled(), { timeout: 10_000 })
+})
+
+it('local versions git has none of or are newer than its last are listed (git ignores the document)', async () => {
+  const local = (id: string, savedAt: number) => ({ id, name: 'Report.gladdoc', size: 3, savedAt })
+  const listed = async () => {
+    const dialog = await open()
+    const values = [...dialog.querySelectorAll<HTMLInputElement>('.version-row input')]
+    expect(button(dialog, 'git-folder-stop')).not.toBeNull()
+    return values.map((input) => input.value)
+  }
+  f.path = '/work/Report.gladdoc'
+  f.local = [local('l3', 3_000), local('l1', 1_000)]
+  f.versions = []
+  expect(await listed()).toEqual(['l3', 'l1'])
+  ui.versionHistory = undefined
+  flushSync()
+  await unmount(component!)
+  // committed at 2 s, ignored since: what the folder's history replaced stays out
+  f.versions = [{ id: 'g2', time: 2_000, message: 'Save: Report.gladdoc' }]
+  expect(await listed()).toEqual(['l3', 'g2'])
+  f.local = []
 })
 
 it('a history that cannot be read says so and still offers Stop keeping history', async () => {

@@ -455,7 +455,7 @@ async function survey(
  * A folder listed once, nothing read: its tree, its files by path, a bounded reader of one
  * file, and a file's size from the listing, else from its metadata (its bytes are not read).
  */
-async function listFolder(
+export async function listFolder(
   dir: PackageDirectory,
   operation: string,
   incoming: Iterable<string> = [],
@@ -797,7 +797,7 @@ export function packageMimetype(files: PackageFiles): string | undefined {
  * The media type the folder's `mimetype` file names, if it has one. `refuse`: a `mimetype`
  * too large to be any package's is refused (not-a-package) rather than taken for none.
  */
-async function folderMimetype(
+export async function folderMimetype(
   dir: PackageDirectory,
   listed?: PackageEntry[],
   refuse = false,

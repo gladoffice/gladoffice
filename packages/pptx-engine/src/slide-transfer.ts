@@ -374,7 +374,7 @@ function ensureContentTypes(
     } else if (!hasContentTypeDefault(ct, key)) {
       ct = ct.replace(
         '</Types>',
-        `<Default Extension="${key}" ContentType="${contentType}"/></Types>`,
+        () => `<Default Extension="${key}" ContentType="${contentType}"/></Types>`,
       )
     }
   }
@@ -432,7 +432,8 @@ function registerMaster(archive: PackageArchive, masterPath: string): boolean {
     Buffer.from(
       presRels.replace(
         '</Relationships>',
-        `<Relationship Id="${rid}" Type="${MASTER_REL_TYPE}" Target="${escapeAttr(relative(PRES_PATH, masterPath))}"/></Relationships>`,
+        () =>
+          `<Relationship Id="${rid}" Type="${MASTER_REL_TYPE}" Target="${escapeAttr(relative(PRES_PATH, masterPath))}"/></Relationships>`,
       ),
       'utf8',
     ),

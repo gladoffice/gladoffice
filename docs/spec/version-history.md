@@ -8,7 +8,8 @@ where an editor already compares documents, compare one with the current documen
 
 In the desktop app a document in a **git folder** keeps its versions in the folder's git
 history instead, and this dialog lists those, with their messages, notes and what each
-changed ([git-folder.md](git-folder.md), Version history in a git folder).
+changed ([git-folder.md](git-folder.md), Version history in a git folder). A document git
+ignores there keeps the local versions below.
 
 ## Where it lives
 

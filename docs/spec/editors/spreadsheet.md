@@ -929,8 +929,12 @@ typing, Ctrl+Enter and Replace All`.
       writer. A cell is untouched exactly when it equals the cell its field opens as (value, type,
       rich text, number format, no formula), made by the load's own `constantCell`
       (`csv-source.ts`). Not when the file was opened with another decimal than the save writes.
-      After rows or columns are inserted, deleted or sorted, the cells that moved are written as
-      edited ones.
+      A cell keeps its text where it goes: the edit journal lists the rows and columns inserted,
+      deleted and moved and the rows sorted since the file opened (`cell-moves.ts`), which gives
+      the field to compare with. The list only chooses that field, so an entry it lacks costs the
+      spelling (`1.50` becomes `1.5`), never the value. It lacks cells moved as values: a drag, a
+      cut and paste, Insert or Delete Cells, and the assistant's sort; those are written as edited
+      ones.
     - Any other cell, and every cell of an export, is written by its number format, never cut to
       the column's width: a General number in full (15 significant digits, whole numbers whole),
       no `####` and no `*x` fill. Text comes from `cellText` (JSON too): the value, line breaks
@@ -944,9 +948,11 @@ typing, Ctrl+Enter and Replace All`.
       workbook that knows neither the file's own texts nor the rows left out.
     - Acceptance (`apps/sheets/tests/csv-save-live.test.ts`): `every cell of a file, untouched or
 edited`, `a file keeps its own delimiter rules: TSV, and a new row and column`, `a cell that moved
-keeps its text, its line breaks and its whole number`, `a wrapped cell with line breaks saves its
+keeps its text, its line breaks and its whole number`, `any mix of inserts, deletes, moves, sorts
+and edits writes each cell as its own field`, `a wrapped cell with line breaks saves its
 text: moved, edited, or a formula result`, `random files come back byte for byte, and
-one edit changes one field`; (`web-bridge.test.ts`) `a CSV with
+one edit changes one field`; (E2E, `sheets-csv-save.spec.ts`) `CSV Save keeps the text of cells
+whose row was sorted or whose neighbour was deleted`; (`web-bridge.test.ts`) `a CSV with
 more rows than a sheet holds is never saved over unasked`.
     - A single sheet containing plain values saves without a warning. More than
       one sheet, formulas, cell/row/column styles or number formats, merges, notes,
@@ -2455,6 +2461,12 @@ saves its drawing and undoes`.
   the ones it was made for; otherwise each key does what it does without a list. Before, after
   `=A` and a pause, `1` and Enter put a function in place of `A1` (2026-12-22; `Enter and Tab
 leave a formula typed on past its suggestions as it is`).
+  Until the list has followed the last key, Tab after a typed function name puts in the first
+  row the list would show for it (`function-completion.ts`), as Excel does; before, `=SUM` and a
+  quick Tab gave #NAME?. A constant (`TRUE`), a name the workbook defines and a reference stay
+  as typed, and after Escape Tab enters the text. Enter is not changed: it enters the formula
+  until the list shows (2026-12-23; `Tab completes the function just typed, before the list has
+followed the last key`).
 - **Language and theme.** The chrome reads the language from its store; the island
   runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
   dictionaries. Colours come from the tokens, so the theme switch needs no code.

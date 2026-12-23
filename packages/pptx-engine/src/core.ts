@@ -2579,7 +2579,7 @@ export function setSlideLayout(
     if (!m[0].includes('slideLayout')) continue
     next =
       rels.slice(0, m.index) +
-      m[0].replace(attrRe('Target'), ` Target="${escapeXmlAttr(relTarget)}"`) +
+      m[0].replace(attrRe('Target'), () => ` Target="${escapeXmlAttr(relTarget)}"`) +
       rels.slice(m.index! + m[0].length)
     break
   }
@@ -2587,7 +2587,8 @@ export function setSlideLayout(
     const maxRid = maxRelationshipIdNumber(rels)
     next = rels.replace(
       '</Relationships>',
-      `<Relationship Id="rId${maxRid + 1}" Type="${LAYOUT_REL_TYPE}" Target="${escapeXmlAttr(relTarget)}"/></Relationships>`,
+      () =>
+        `<Relationship Id="rId${maxRid + 1}" Type="${LAYOUT_REL_TYPE}" Target="${escapeXmlAttr(relTarget)}"/></Relationships>`,
     )
   }
   opened.archive.entries.set(relsPath, Buffer.from(next, 'utf8'))

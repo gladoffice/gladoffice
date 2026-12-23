@@ -6,7 +6,7 @@ interface JpegMetadata {
   /** what the picture carries: Exif, GPS, XMP, IPTC, comment, C2PA */
   kinds: string[]
   /** the Exif orientation, when there is one */
-  orientation?: number
+  orientation?: number | undefined
 }
 
 interface Segment {
@@ -84,8 +84,8 @@ function readExif(
   b: Uint8Array,
   s: Segment,
 ): {
-  orientation?: number
-  orientationAt?: number
+  orientation?: number | undefined
+  orientationAt?: number | undefined
   little?: boolean
   gps: boolean
   onlyOrientation: boolean

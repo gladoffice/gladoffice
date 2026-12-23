@@ -10,8 +10,8 @@ import { PngTextError, withPngInfo, withPngPaper } from './png-info'
 export interface Finish {
   bytes: Uint8Array
   /** the file the picture was opened from */
-  source?: Uint8Array
-  info?: ImageInfo
+  source?: Uint8Array | undefined
+  info?: ImageInfo | undefined
   paper: PaperId
 }
 

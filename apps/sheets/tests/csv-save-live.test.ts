@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { jsonSavesWhole, jsonTableCsv } from '@gladoffice/sheets-core/json-table'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
 import { regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
+import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { csvFromDisplayRows } from '../src/renderer/csv-export'
 import { disposeGrids, openedCsv as opened } from './helpers/live-grid'
 
@@ -121,8 +122,87 @@ it('a cell that moved keeps its text, its line breaks and its whole number', asy
     'id,note\r\n1,x\r\n7028015141,"l1\nl2"\r\n1.50,"a\r\nb"\r\n',
   )
   sheet.deleteRow(1)
-  expect(save()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n1.5,"a\nb"\r\n')
-  expect(exported()).toBe(save())
+  expect(save()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n1.50,"a\r\nb"\r\n')
+  expect(exported()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n1.5,"a\nb"\r\n')
+  // edited where it moved to
+  sheet.getRange('A3').setValue(2.5)
+  expect(save()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n2.5,"a\r\nb"\r\n')
+})
+
+it('any mix of inserts, deletes, moves, sorts and edits writes each cell as its own field', async () => {
+  let seed = 20261223
+  const random = (below: number) => {
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0
+    return (seed >>> 8) % below
+  }
+  // several spellings of one value, so a field taken from another cell shows
+  const FIELDS = ['1.5', '1.50', '1.500', '2', '2.0', '1e5', '100000', '007', 'x', 'a\r\nb']
+  // without the blank last rows and columns a sort can leave in the used range
+  const filled = (rows: string[][]) =>
+    rows
+      .map((row) => row.join('|').replace(/\|+$/, ''))
+      .join('\n')
+      .trimEnd()
+  for (let run = 0; run < 40; run++) {
+    const columns = 2 + random(3)
+    const rows = Array.from({ length: 4 + random(5) }, () =>
+      Array.from({ length: columns }, () => FIELDS[random(FIELDS.length)]!),
+    )
+    const file = csvFromDisplayRows(rows)
+    const { runtime, sheet, save } = await opened(file)
+    const steps: string[] = []
+    for (let step = 0; step < 6; step++) {
+      const [width, height] = [rows[0]!.length, rows.length]
+      const [row, column, count] = [random(height), random(width), 1 + random(2)]
+      const action = random(7)
+      steps.push(`${action}:${row}:${column}:${count}`)
+      if (action === 0) {
+        sheet.insertRowsBefore(row, count)
+        rows.splice(row, 0, ...Array.from({ length: count }, () => Array(width).fill('')))
+      } else if (action === 1 && height > 3) {
+        sheet.deleteRow(row)
+        rows.splice(row, 1)
+      } else if (action === 2) {
+        sheet.insertColumnBefore(column)
+        for (const cells of rows) cells.splice(column, 0, '')
+      } else if (action === 3 && width > 1) {
+        sheet.deleteColumn(column)
+        for (const cells of rows) cells.splice(column, 1)
+      } else if (action === 4 && row > 0) {
+        sheet.moveRows(sheet.getRange(row, 0), 0)
+        rows.unshift(...rows.splice(row, 1))
+      } else if (action === 5) {
+        // the columns up to this one sorted, the rest left where they are
+        const from = rows.map((_, at) => at)
+        for (let at = height - 1; at > 0; at--) {
+          const other = random(at + 1)
+          ;[from[at], from[other]] = [from[other]!, from[at]!]
+        }
+        const range = { startRow: 0, endRow: height - 1, startColumn: 0, endColumn: column }
+        const done = runtime.univerAPI.syncExecuteCommand('sheet.command.reorder-range', {
+          unitId: 'book',
+          subUnitId: sheet.getSheetId(),
+          range,
+          order: Object.fromEntries(from.entries()),
+        })
+        expect(done).toBe(true)
+        const before = rows.map((cells) => [...cells])
+        for (const [at, cells] of rows.entries())
+          for (let c = 0; c <= column; c++) cells[c] = before[from[at]!]![c]!
+      } else {
+        const value = `edit ${step}`
+        sheet.getRange(row, column).setValue(value)
+        rows[row]![column] = value
+      }
+      expect(filled(parseCsv(save(), ',', true)), JSON.stringify([file, steps])).toEqual(
+        filled(rows),
+      )
+    }
+    // the load itself is an undo step too
+    for (const _ of steps) await runtime.univerAPI.undo()
+    expect(save(), JSON.stringify([file, steps, 'undone'])).toBe(file)
+    disposeGrids()
+  }
 })
 
 it('a wrapped cell with line breaks saves its text: moved, edited, or a formula result', async () => {

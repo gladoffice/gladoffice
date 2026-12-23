@@ -695,11 +695,16 @@ export async function saveTab(
     git?.savedOutsideEdits(tab, outsideSeen)
     if (git && landed) {
       const message = options.message ?? restored
-      void git.commitTabSave(landed, saved, {
-        ...(entries ? { entries } : {}),
-        ...(message !== undefined ? { message } : {}),
-        ...(note ? { note } : {}),
-      })
+      // closing waits for the local version a document git ignores keeps instead
+      const release = holdLocalVersions()
+      void git
+        .commitTabSave(tab, landed, saved, {
+          ...(entries ? { entries } : {}),
+          ...(message !== undefined ? { message } : {}),
+          ...(note ? { note } : {}),
+          keepLocal: () => keepVersion(tab, saved, replaced, from),
+        })
+        .finally(release)
     } else keepVersion(tab, saved, replaced, from)
     scheduleSession()
     void refreshRecent()

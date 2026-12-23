@@ -16,7 +16,7 @@ use gix::objs::tree::{EntryKind, EntryMode};
 use gix::ObjectId;
 
 use crate::git_folder::{Comparison, Files, GitStore, Version};
-use crate::git_repo::{around, err, ready, tip};
+use crate::git_repo::{around, err, future, ignored, not_ignored, ready, tip};
 
 /// Who commits when git's configuration names nobody.
 const FALLBACK_NAME: &str = "GladOffice";
@@ -96,9 +96,8 @@ pub struct Gix;
 /// A blob's id and its tree entry kind (a file, or an executable one).
 type Blob = (ObjectId, EntryKind);
 
-/// The repository that holds `document`, found from the document's folder (never from inside
-/// a package folder), and the document's `/` path in it.
-fn open(document: &Path) -> Result<(gix::Repository, String), String> {
+/// The folder a document's repository is looked for from: never from inside a package folder.
+fn start(document: &Path) -> Result<&Path, String> {
     // a link names another path in git than the one read from disk: refused
     if std::fs::symlink_metadata(document).is_ok_and(|meta| meta.file_type().is_symlink()) {
         return Err("The document is a link to another file; open that file to keep its history.".into());
@@ -108,8 +107,12 @@ fn open(document: &Path) -> Result<(gix::Repository, String), String> {
     if document.join(".git").exists() {
         return Err("The document's folder is a git repository of its own: GladOffice keeps no history of it.".into());
     }
-    let start = document.parent().ok_or("The document has no folder.")?;
-    let repo = around(start)?.ok_or("The history of this folder is gone: its .git folder was moved or removed.")?;
+    document.parent().ok_or_else(|| "The document has no folder.".into())
+}
+
+/// The repository that holds `document`, and the document's `/` path in it.
+fn open(document: &Path) -> Result<(gix::Repository, String), String> {
+    let repo = around(start(document)?)?.ok_or("The history of this folder is gone: its .git folder was moved or removed.")?;
     let rel = relative(&repo, document)?;
     Ok((repo, rel))
 }
@@ -272,13 +275,27 @@ fn scan(
             if files.len() > MAX_ENTRIES {
                 return Err(TOO_LARGE.into());
             }
-            for (name, bytes) in files.iter().filter(|(name, _)| !hidden_name(name) && (!audio || audio_owned(name))) {
-                let path = if name.is_empty() { rel.to_owned() } else { format!("{rel}/{name}") };
+            let files: Vec<(String, &Vec<u8>)> = files
+                .iter()
+                .filter(|(name, _)| !hidden_name(name) && (!audio || audio_owned(name)))
+                .map(|(name, bytes)| (if name.is_empty() { rel.to_owned() } else { format!("{rel}/{name}") }, bytes))
+                .collect();
+            // before any is written into git's data
+            not_ignored(repo, index, files.iter().map(|(path, _)| path.as_str()))?;
+            for (path, bytes) in files {
                 add(path, bytes, false)?;
             }
         }
         None => {
-            for (path, file, executable) in working_files(document, rel, audio)? {
+            // turning on: `usable` refused an ignored file of the document's; any other (a
+            // `Thumbs.db`) is left out, as git would leave it
+            let mut files = working_files(document, rel, audio)?;
+            let out = ignored(repo, index, files.iter().map(|(path, ..)| path.as_str()))?;
+            if out.contains(rel) {
+                not_ignored(repo, index, [rel])?;
+            }
+            files.retain(|(path, ..)| !out.contains(path));
+            for (path, file, executable) in files {
                 add(path, &read_bounded(&file, MAX_BYTES)?, executable)?;
             }
         }
@@ -801,13 +818,30 @@ impl GitStore for Gix {
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
             Err(error) => return Err(err(error)),
         }
-        commit_path(&repo, &attributes, ".gitattributes", "Start history", None)?;
+        // git reads the lines from the file also when the user's global rules ignore it (`.*`):
+        // the history then starts with the document's first version
+        let index = repo.index_or_empty().map_err(err)?;
+        if not_ignored(&repo, &index, [".gitattributes"]).is_ok() {
+            commit_path(&repo, &attributes, ".gitattributes", "Start history", None)?;
+        }
         Ok(folder.to_path_buf())
     }
 
-    fn usable(&self, document: &Path) -> Result<(), String> {
-        let (repo, rel) = open(document)?;
-        no_filters(&repo, document, &rel, audio_folder(document, None))
+    fn usable(&self, folder: &Path, document: &Path, own: Option<&[String]>) -> Result<Option<PathBuf>, String> {
+        let (repo, scratch) = match around(start(document)?)? {
+            Some(repo) => (repo, None),
+            None => future(folder).map(|(repo, scratch)| (repo, Some(scratch)))?,
+        };
+        let rel = relative(&repo, document)?;
+        let audio = audio_folder(document, None);
+        no_filters(&repo, document, &rel, audio)?;
+        let files: Vec<String> = match own {
+            Some(own) => own.iter().filter(|name| !hidden_name(name)).map(|name| format!("{rel}/{name}")).collect(),
+            None => working_files(document, &rel, audio)?.into_iter().map(|(path, ..)| path).collect(),
+        };
+        let index = repo.index_or_empty().map_err(err)?;
+        not_ignored(&repo, &index, files.iter().map(String::as_str))?;
+        Ok(repo.workdir().filter(|_| scratch.is_none()).map(Path::to_path_buf))
     }
 
     fn changes(&self, document: &Path, given: &Files) -> Result<Vec<String>, String> {

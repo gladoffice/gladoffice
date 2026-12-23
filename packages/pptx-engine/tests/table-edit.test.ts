@@ -255,6 +255,14 @@ describe('ensureTableStyleXml', () => {
     expect(out).toContain('def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"')
   })
 
+  it('keeps a $ pattern in a style name from the file as written', () => {
+    const def = `<a:tblStyle styleId="{X}" styleName="Cost $&amp; $' $$"/>`
+    const list = '<a:tblStyleLst xmlns:a="a" def="{Y}"/>'
+    expect(ensureTableStyleXml(list, '{X}', def)).toBe(
+      `<a:tblStyleLst xmlns:a="a" def="{Y}">${def}</a:tblStyleLst>`,
+    )
+  })
+
   it('idempotent when the definition already exists', () => {
     const once = ensureTableStyleXml(null, ID, DEF)
     expect(ensureTableStyleXml(once, ID, DEF)).toBe(once)

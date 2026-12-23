@@ -769,6 +769,8 @@ export default {
   gitFolderPickHolder: '“{name}”이 들어 있는 폴더나 그 상위 폴더를 선택하세요.',
   gitFolderLarge:
     '“{name}”에는 큰 파일({size})이 있습니다. 기록은 변경할 때마다 파일 전체의 사본을 보관하므로 폴더가 그만큼 커집니다.',
+  gitIgnoresDocument:
+    'Git이 “{path}” 파일을 무시하므로 “{name}”의 버전은 폴더의 기록이 아닌 이 기기에 보관됩니다.',
   saveWithNoteMenu: '메모를 남기고 저장…',
   saveWithNote: '메모를 남기고 저장',
   saveNote: '메모',

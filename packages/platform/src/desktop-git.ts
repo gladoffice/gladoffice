@@ -3,6 +3,7 @@
  * The desktop app's git folders (docs/spec/git-folder.md, Code): thin calls of the native
  * commands, which keep every path inside a folder the user turned on.
  */
+import type { DirectoryHandleLike } from './directory-handle'
 import type { GitComparison, GitFolderHost, GitVersion } from './types'
 
 type Invoke = <T>(command: string, args?: Record<string, unknown>, body?: Uint8Array) => Promise<T>
@@ -56,20 +57,59 @@ export function unframeFiles(buffer: ArrayBuffer | Uint8Array): Map<string, Uint
   return files
 }
 
-export function desktopGitFolder(invoke: Invoke): GitFolderHost {
+/**
+ * The names of a folder's files its package owns, as its format says, no medium read; undefined
+ * when no format reads a package there (nor an audio project's, whose names say it themselves).
+ */
+async function packageFolderNames(handle: DirectoryHandleLike): Promise<string[] | undefined> {
+  const [{ folderMimetype, fsaDirectory, listFolder }, { packageFormat }] = await Promise.all([
+    import('./package-folder'),
+    import('./package-formats'),
+  ])
+  const dir = fsaDirectory(handle)
+  const format = await packageFormat((await folderMimetype(dir)) ?? '')
+  if (!format) return undefined
+  const { listed, readListed, sizeOf } = await listFolder(dir, 'Open file')
+  const owned = await format.listedEntries({
+    names: [...listed.keys()],
+    read: (path) => readListed(path),
+    size: async (path) => {
+      const found = listed.get(path)
+      return found && sizeOf(path, found)
+    },
+  })
+  return owned ? [...listed.keys()].filter((p) => p === 'mimetype' || owned.has(p)) : undefined
+}
+
+export function desktopGitFolder(
+  invoke: Invoke,
+  directory: (path: string) => Promise<DirectoryHandleLike>,
+): GitFolderHost {
+  // a file, or a folder that cannot be listed, names none: the native side then takes every
+  // file for the document's
+  const entriesOf = (document: string) =>
+    directory(document)
+      .then(packageFolderNames)
+      .catch(() => undefined)
   return {
     folders: () => invoke<string[]>('git_folders'),
     pickFolder: (document) => invoke<string | null>('pick_folder', { currentPath: document }),
-    enable: (folder, document) => invoke<string>('git_folder_enable', { folder, document }),
+    enable: async (folder, document) =>
+      invoke<string>('git_folder_enable', {
+        folder,
+        document,
+        entries: (await entriesOf(document)) ?? null,
+      }),
     disable: (path) => invoke<string | null>('git_folder_disable', { path }),
     folderOf: (path) => invoke<string | null>('git_folder_of', { path }),
     // the bytes a save produced go as the raw body
     changes: (path, files) => invoke<string[]>('git_changes', { path }, frameFiles(files)),
-    // no files: the native side reads the disk (turning on)
-    commit: (path, message, files) =>
+    // no files: the native side reads the disk (turning on), where the document's own files
+    // must be told from others
+    commit: async (path, message, files) =>
       invoke<string | null>(
         'git_commit',
-        { path, message },
+        files ? { path, message } : { path, message, entries: (await entriesOf(path)) ?? null },
         files ? frameFiles(files) : new Uint8Array(),
       ),
     log: (path) => invoke<GitVersion[]>('git_log', { path }),

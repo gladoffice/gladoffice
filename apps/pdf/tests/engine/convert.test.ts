@@ -10,6 +10,7 @@ import {
   imagesToPdf,
   jpegSize,
   pictureToImage,
+  renderPages,
   renderPagesToPng,
   type PictureDecoder,
 } from '@/engine/convert';
@@ -117,6 +118,21 @@ describe('PDF → images / text', () => {
     const w = new DataView(files[0]!.bytes.buffer, files[0]!.bytes.byteOffset).getUint32(16);
     expect(w).toBe(Math.round((595 * 36) / 72));
     doc.dispose();
+  });
+
+  it('pages drawn to print or export give the thread back between pages', async () => {
+    const doc = await PdfDocument.open(await makeFixture('two-pages'));
+    try {
+      let tasks = 0;
+      const seen: number[] = [];
+      await renderPages(doc, [0, 1, 0], 36, () => {
+        seen.push(tasks);
+        setTimeout(() => tasks++, 0);
+      });
+      expect(seen).toEqual([0, 1, 2]);
+    } finally {
+      doc.dispose();
+    }
   });
 
   it('PDF to images writes every page as a PNG of its own content, in page order', async () => {

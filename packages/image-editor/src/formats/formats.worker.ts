@@ -33,7 +33,7 @@ export type FormatRequest =
       width: number
       height: number
       pixels: Pixels
-      paper?: PaperId
+      paper?: PaperId | undefined
     }
   | { op: 'encode-gif'; layers: LayerData[]; width: number; height: number; options: SaveOptions }
   | {
@@ -62,7 +62,11 @@ export type LayeredReply = {
 
 /** a camera RAW's embedded JPEG and how it is turned; no `bytes` for a RAW without one */
 export type RawReply = { bytes?: Uint8Array; orientation: number }
-export type PngReply = { info?: ImageInfo; paper?: PaperId; loses: Loss[] }
+export type PngReply = {
+  info?: ImageInfo | undefined
+  paper?: PaperId | undefined
+  loses: Loss[]
+}
 
 export type FormatReply =
   | { bytes: Uint8Array }

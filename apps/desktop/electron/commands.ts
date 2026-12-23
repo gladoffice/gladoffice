@@ -123,11 +123,16 @@ export const COMMANDS: Readonly<Record<string, Command>> = {
   },
   // git folders
   git_folders: {},
-  git_folder_enable: { args: { folder: path, document: path } },
+  git_folder_enable: {
+    args: { folder: path, document: path, entries: optional(list(path, 100_000)) },
+  },
   git_folder_disable: { args: { path } },
   git_folder_of: { args: { path } },
   git_changes: { args: { path }, body: true },
-  git_commit: { args: { path, message: text(65_536) }, body: true },
+  git_commit: {
+    args: { path, message: text(65_536), entries: optional(list(path, 100_000)) },
+    body: true,
+  },
   git_log: { args: { path } },
   git_read: { args: { path, version: text(256), entries: optional(list(path, 100_000)) } },
   git_compare: { args: { path, version: text(256) } },

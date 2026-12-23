@@ -67,11 +67,13 @@
       if (!rows) notifyFailed(error)
     })
     if (!versions) return rows ?? []
-    return versions.map((version) => ({
-      id: version.id,
-      time: version.time,
-      git: version,
-    }))
+    // a document git ignores (since its last version there, or always) keeps local ones
+    const last = versions[0]?.time ?? -Infinity
+    const local = (await localVersions(open)).filter((entry) => entry.savedAt > last)
+    return [
+      ...localRows(local),
+      ...versions.map((version) => ({ id: version.id, time: version.time, git: version })),
+    ]
   }
 
   function show(open: Tab, list: Row[]): void {

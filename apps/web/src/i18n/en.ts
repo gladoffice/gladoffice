@@ -809,6 +809,8 @@ export const en = {
   gitFolderPickHolder: 'Pick the folder that holds {name}, or a folder above it.',
   gitFolderLarge:
     '{name} has a large file ({size}). Its history keeps a full copy of each change, so the folder grows by that much each time.',
+  gitIgnoresDocument:
+    "Git ignores {path}, so versions of {name} are kept on this device, not in the folder's history.",
   saveWithNoteMenu: 'Save with note…',
   saveWithNote: 'Save with note',
   saveNote: 'Note',

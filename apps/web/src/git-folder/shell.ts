@@ -96,17 +96,35 @@ export async function planGitSave(tab: Tab): Promise<GitSave | undefined> {
 export const askSaveNote = (value = ''): Promise<string | undefined> =>
   askText({ title: t('saveWithNote'), label: t('saveNote'), value, confirm: t('save') })
 
-/** After a save: its version, with a notice when it failed; the save has succeeded anyway. */
+/** The file the native side says git ignores (`not_ignored`, git_repo.rs), when that is why. */
+const gitIgnores = (reason: string) => /git ignores (.+), so GladOffice keeps/s.exec(reason)?.[1]
+
+/** The ignored document each tab was told of: it stays so, and a notice at every save nags. */
+const toldIgnored = new WeakMap<Tab, string>()
+
+/**
+ * After a save: its version, with a notice when it failed; the save has succeeded anyway.
+ * `keepLocal` keeps a local version, called when git ignores the document.
+ */
 export function commitTabSave(
+  tab: Tab,
   plan: GitSave,
   saved: OfficeFile,
-  options: { entries?: ReadonlyMap<string, Uint8Array>; message?: string; note?: string } = {},
+  {
+    keepLocal,
+    ...options
+  }: {
+    entries?: ReadonlyMap<string, Uint8Array>
+    message?: string
+    note?: string
+    keepLocal?: () => void
+  } = {},
 ): Promise<string | null | undefined> {
   const git = host()
   if (!git) return Promise.resolve(undefined)
   const lang = htmlLang(currentLang())
-  return queued(plan.path, () =>
-    commitSaved(git, plan.path, saved, {
+  return queued(plan.path, async () => {
+    const version = await commitSaved(git, plan.path, saved, {
       ...options,
       large: (name, size) =>
         notify(
@@ -115,9 +133,22 @@ export function commitTabSave(
           undefined,
           { stay: true },
         ),
-    }),
-  ).catch((error: unknown) => {
-    notify(() => t('versionKeepFailed', { name: saved.name, error: messageForError(error) }), true)
+    })
+    toldIgnored.delete(tab)
+    return version
+  }).catch((error: unknown) => {
+    const { name } = saved
+    const ignored = gitIgnores(messageForError(error))
+    if (ignored === undefined) {
+      notify(() => t('versionKeepFailed', { name, error: messageForError(error) }), true)
+      return undefined
+    }
+    keepLocal?.()
+    if (toldIgnored.get(tab) !== plan.path) {
+      toldIgnored.set(tab, plan.path)
+      // the user's own git settings: nothing to report
+      notify(() => t('gitIgnoresDocument', { path: ignored, name }), { input: true })
+    }
     return undefined
   })
 }
@@ -212,7 +243,7 @@ export async function commitOutsideSave(
     if (!plan) return
     // not knowing what the bytes cover, every pending edit keeps its own version
     if (seen !== undefined) outside.cancel(tab, seen)
-    await commitTabSave(plan, file, { message: outsideAiMessage(agentName(), ['save']) })
+    await commitTabSave(tab, plan, file, { message: outsideAiMessage(agentName(), ['save']) })
   } finally {
     release()
   }
@@ -340,7 +371,7 @@ export async function enableGitFolder(tab: Tab): Promise<boolean> {
     const picked = reason.includes('does not hold')
     notify(
       () => (picked ? t('gitFolderPickHolder', { name: tab.title }) : reason),
-      picked ? { input: true } : error,
+      picked || gitIgnores(reason) ? { input: true } : error,
     )
     return false
   }

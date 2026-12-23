@@ -786,6 +786,8 @@ export default {
   gitFolderPickHolder: 'Wybierz folder zawierający {name} lub folder nadrzędny.',
   gitFolderLarge:
     '„{name}” zawiera duży plik ({size}). Historia zachowuje pełną kopię przy każdej zmianie, więc folder za każdym razem powiększa się o tyle samo.',
+  gitIgnoresDocument:
+    'Git ignoruje „{path}”, dlatego wersje dokumentu „{name}” są przechowywane na tym urządzeniu, a nie w historii folderu.',
   saveWithNoteMenu: 'Zapisz z notatką…',
   saveWithNote: 'Zapisz z notatką',
   saveNote: 'Notatka',

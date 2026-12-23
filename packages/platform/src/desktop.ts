@@ -615,9 +615,9 @@ const lazyGitFolder = Object.fromEntries(
     .map((name) => [
       name,
       (...args: unknown[]) =>
-        (gitHost ??= import('./desktop-git').then((m) => m.desktopGitFolder(invoke))).then((host) =>
-          (host[name as keyof GitFolderHost] as GitCall)(...args),
-        ),
+        (gitHost ??= import('./desktop-git').then((m) =>
+          m.desktopGitFolder(invoke, pathDirectoryHandle),
+        )).then((host) => (host[name as keyof GitFolderHost] as GitCall)(...args)),
     ]),
 ) as unknown as GitFolderHost
 

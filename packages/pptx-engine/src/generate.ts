@@ -731,10 +731,10 @@ function setBoolAttr(tag: string, name: string, val: boolean | undefined): strin
 function setAttr(tag: string, name: string, value: string | undefined, existingRe: RegExp): string {
   if (value === undefined) return tag
   if (existingRe.test(tag)) {
-    return tag.replace(existingRe, ` ${name}="${escapeXmlAttr(value)}"`)
+    return tag.replace(existingRe, () => ` ${name}="${escapeXmlAttr(value)}"`)
   }
   // Inject after the tag name (after <a:rPr)
-  return tag.replace(/^<a:rPr/, `<a:rPr ${name}="${escapeXmlAttr(value)}"`)
+  return tag.replace(/^<a:rPr/, () => `<a:rPr ${name}="${escapeXmlAttr(value)}"`)
 }
 
 /**

@@ -60,6 +60,7 @@ const f = vi.hoisted(() => {
     askClose: vi.fn(async () => 'discard'),
     askConfirm: vi.fn(async () => true),
     notify: vi.fn(),
+    t: vi.fn((key: string, _values?: Record<string, string>) => key),
     ui: {} as { versionHistory?: string },
   }
 })
@@ -94,7 +95,7 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askBridgeApproval: vi.fn(),
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: f.ui }))
-vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+vi.mock('../src/i18n/runtime.svelte', () => ({ t: f.t, currentLang: () => 'en' }))
 vi.mock('../src/prefetch', () => ({
   prefetchEditor: vi.fn(),
   downloadEditor: vi.fn(async () => {}),
@@ -151,6 +152,7 @@ beforeEach(async () => {
   f.files.path.mockImplementation((id: string) => `/work/${id}`)
   f.files.save.mockImplementation(async (file: unknown) => file)
   f.files.lastSaveResult.mockImplementation(() => undefined)
+  f.git.changes.mockImplementation(async () => [''])
   f.git.commit.mockImplementation(async () => 'c1')
   f.git.pickFolder.mockImplementation(async () => null)
   f.askConfirm.mockImplementation(async () => true)
@@ -178,6 +180,60 @@ it('a save in a git folder commits the bytes it produced and keeps no local vers
   expect(f.git.commit).toHaveBeenCalledWith('/work/report', 'Save: Report.svg', svgFile([2]))
   expect(f.store.record).not.toHaveBeenCalled()
   expect(tab.inGitFolder).toBe(true)
+})
+
+it('a document git ignores keeps local versions and says why once per tab', async () => {
+  // the native reason (`not_ignored`, git_repo.rs)
+  const ignored = new Error(
+    'git ignores private/a, so.svg, so GladOffice keeps no history of the document.',
+  )
+  f.git.changes.mockRejectedValue(ignored)
+  const told = (key = 'gitIgnoresDocument') =>
+    f.notify.mock.calls.filter(([text]) => typeof text === 'function' && text() === key)
+  const tab = await mounted()
+  const other = await mounted('svg', { ...source, id: 'other' })
+  for (const saved of [tab, tab, other]) {
+    expect(await workspace.saveTab(saved)).toBe(true)
+    await settle()
+  }
+  expect(f.git.commit).not.toHaveBeenCalled()
+  expect(told()).toHaveLength(2)
+  expect(f.t).toHaveBeenCalledWith('gitIgnoresDocument', {
+    path: 'private/a, so.svg',
+    name: 'Report.svg',
+  })
+  expect(f.store.record).toHaveBeenCalledTimes(3)
+  // any other failure is told at every save, and keeps none
+  f.git.changes.mockRejectedValue(new Error('in the middle of a git merge'))
+  await workspace.saveTab(tab)
+  await settle()
+  await workspace.saveTab(tab)
+  await settle()
+  expect(told('versionKeepFailed')).toHaveLength(2)
+  expect(f.store.record).toHaveBeenCalledTimes(3)
+  // git takes it again, then ignores it anew: told anew
+  f.git.changes.mockResolvedValue([''])
+  await workspace.saveTab(tab)
+  await settle()
+  expect(f.git.commit).toHaveBeenCalledOnce()
+  f.git.changes.mockRejectedValue(ignored)
+  await workspace.saveTab(tab)
+  await settle()
+  expect(told()).toHaveLength(3)
+})
+
+it('closing the window waits for the local version of a document git ignores', async () => {
+  let refuse!: (error: Error) => void
+  f.git.changes.mockImplementationOnce(() => new Promise((_, reject) => (refuse = reject)))
+  const tab = await mounted()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await vi.waitFor(() => expect(f.git.changes).toHaveBeenCalled())
+  const { localVersionsSettled } = await import('../src/lib/workspace/save')
+  // as the close waits (main.ts)
+  const closing = Promise.all([localVersionsSettled(), shell.versionsSettled()])
+  refuse(new Error('git ignores report, so GladOffice keeps no history of the document.'))
+  await closing
+  expect(f.store.record).toHaveBeenCalledOnce()
 })
 
 it("a package folder's version holds its entries as the folder writer left them", async () => {

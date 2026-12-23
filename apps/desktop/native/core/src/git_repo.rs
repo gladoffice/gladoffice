@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Which repository a document's history is in, and whether a version may be added to it now
 //! (docs/spec/git-folder.md, Repositories a save leaves alone).
-use std::path::Path;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use gix::ObjectId;
 
@@ -80,6 +83,75 @@ pub fn tip(repo: &gix::Repository) -> Result<Option<ObjectId>, String> {
 
 fn current(repo: &gix::Repository) -> Result<gix::Head<'_>, String> {
     repo.head().map_err(|error| format!("Cannot read git's current branch of the history folder: {}", err(error)))
+}
+
+/// Those of `paths` (files) git ignores, by its own rules: one it tracks (the index has it)
+/// stays tracked whatever they say.
+pub fn ignored<'a>(
+    repo: &gix::Repository,
+    index: &gix::index::State,
+    paths: impl IntoIterator<Item = &'a str>,
+) -> Result<BTreeSet<String>, String> {
+    let cannot = |error: String| format!("Cannot read git's ignore rules of the history folder: {error}");
+    let mut repo = repo.clone();
+    // git reads a relative path from the working folder, gitoxide from the app's current one
+    let rules = repo.config_snapshot().string("core.excludesFile").map(|rules| rules.to_string());
+    let rules = rules.filter(|rules| !rules.is_empty() && !rules.starts_with(['~', '%']) && Path::new(rules).is_relative());
+    if let Some(rules) = rules.and_then(|rules| repo.workdir().map(|root| root.join(rules))) {
+        let mut config = repo.config_snapshot_mut();
+        config.set_raw_value("core.excludesFile", rules.to_string_lossy().as_ref()).map_err(|error| cannot(err(error)))?;
+        config.commit().map_err(|error| cannot(err(error)))?;
+    }
+    let mut rules = repo.excludes(index, None, Default::default()).map_err(|error| cannot(err(error)))?;
+    let mut ignored = BTreeSet::new();
+    for path in paths {
+        let file = Some(gix::index::entry::Mode::FILE);
+        if index.entry_by_path(path.into()).is_none()
+            && rules.at_path(Path::new(path), file).map_err(|error| cannot(format!("{path}: {}", err(error))))?.is_excluded()
+        {
+            ignored.insert(path.to_owned());
+        }
+    }
+    Ok(ignored)
+}
+
+/// Refused when git ignores one of the document's own files: a version without it would restore
+/// a broken document. The shell knows this reason by its words (`gitIgnores`, git-folder/shell.ts).
+pub fn not_ignored<'a>(
+    repo: &gix::Repository,
+    index: &gix::index::State,
+    paths: impl IntoIterator<Item = &'a str>,
+) -> Result<(), String> {
+    match ignored(repo, index, paths)?.first() {
+        Some(path) => Err(format!("git ignores {path}, so GladOffice keeps no history of the document.")),
+        None => Ok(()),
+    }
+}
+
+/// A folder of ours in the temporary folder, gone when dropped.
+pub struct Scratch(PathBuf);
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// The repository `folder` would become, before anything is made in it: an empty one elsewhere
+/// with `folder` as its working folder, so git's own rules (the user's global file, the
+/// `.gitignore`s already there) answer as they will.
+pub fn future(folder: &Path) -> Result<(gix::Repository, Scratch), String> {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let time = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_nanos();
+    let name = format!("gladoffice-git-check-{}-{}-{time}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
+    let dir = std::env::temp_dir().join(name);
+    // never one that is there: another user could have put it in a shared temporary folder
+    let cannot = |error: String| format!("GladOffice cannot use the system's temporary folder to check git's settings: {error}");
+    std::fs::create_dir(&dir).map_err(|error| cannot(err(error)))?;
+    let scratch = Scratch(dir);
+    let mut repo = gix::init(&scratch.0).map_err(|error| cannot(err(error)))?;
+    repo.set_workdir(folder.to_path_buf()).map_err(err)?;
+    Ok((repo, scratch))
 }
 
 /// Refused while a version would come in the way of git's own work, or be lost with it. Asked
