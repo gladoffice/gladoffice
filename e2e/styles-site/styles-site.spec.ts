@@ -1147,7 +1147,7 @@ test('Home does not move when its web font arrives after the first paint', async
         ),
       family,
     )
-  // Firefox reads a local face a moment after the first layout
+  // Firefox uses the scaled face only once something has loaded it (font-fallback.css)
   await expect.poll(() => loaded('Inter fallback')).toBe(true)
   const fallback = await rows()
   expect(fallback.length).toBeGreaterThan(10)
