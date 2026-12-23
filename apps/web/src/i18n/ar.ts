@@ -447,6 +447,7 @@ export default {
   bridgeDisconnect: 'قطع الاتصال',
   errorPermissionDenied:
     'رفض المتصفح الإذن. لا يزال مستندك مفتوحًا؛ اسمح بالوصول أو استخدم «حفظ باسم».',
+  errorReadDenied: 'لم يُسمح بقراءة الملف. افتحه مرة أخرى واسمح بالوصول.',
   errorStorageFull:
     'مساحة تخزين المتصفح ممتلئة. نزّل مستندك قبل مسح التخزين أو إغلاق علامة التبويب هذه.',
   errorStorageUnavailable:

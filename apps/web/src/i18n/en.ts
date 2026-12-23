@@ -387,6 +387,7 @@ export const en = {
   storageUnavailable: 'Browser storage is unavailable: {error}',
   errorPermissionDenied:
     'The browser denied permission. Your document is still open; allow access or use Save As.',
+  errorReadDenied: 'Reading the file was not allowed. Open it again and allow access.',
   errorStorageFull:
     'Browser storage is full. Download your document before clearing storage or closing this tab.',
   errorStorageUnavailable:

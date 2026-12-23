@@ -456,6 +456,7 @@ export default {
   bridgeDisconnect: 'Putuskan',
   errorPermissionDenied:
     'Browser menolak izin. Dokumen Anda masih terbuka; izinkan akses atau gunakan Simpan Sebagai.',
+  errorReadDenied: 'Pembacaan file tidak diizinkan. Buka lagi file tersebut dan izinkan akses.',
   errorStorageFull:
     'Penyimpanan browser penuh. Unduh dokumen Anda sebelum mengosongkan penyimpanan atau menutup tab ini.',
   errorStorageUnavailable:

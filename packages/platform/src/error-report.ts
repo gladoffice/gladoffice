@@ -193,6 +193,7 @@ export function setEditorErrorHandler(handler: ((error: EditorError) => void) | 
 
 // PlatformError codes (errors.ts) that refuse what the user chose, not a fault of the app
 const INPUT_CODES = new Set<string>([
+  'read-denied',
   'wrong-extension',
   'not-a-package',
   'newer-package',

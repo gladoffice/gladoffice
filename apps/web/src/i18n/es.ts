@@ -460,6 +460,7 @@ export default {
   bridgeDisconnect: 'Desconectar',
   errorPermissionDenied:
     'El navegador denegó el permiso. Tu documento sigue abierto; permite el acceso o usa Guardar como.',
+  errorReadDenied: 'No se permitió leer el archivo. Ábrelo de nuevo y permite el acceso.',
   errorStorageFull:
     'El almacenamiento del navegador está lleno. Descarga tu documento antes de borrar el almacenamiento o cerrar esta pestaña.',
   errorStorageUnavailable:

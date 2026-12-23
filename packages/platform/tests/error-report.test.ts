@@ -194,6 +194,7 @@ describe('editor errors and uncaught errors', () => {
     setEditorErrorHandler(vi.fn())
     const named = new PlatformError('Choose a file name ending in .webm.', 'wrong-extension', 'x')
     expect(isInputError(named)).toBe(true)
+    expect(isInputError(new PlatformError('Not allowed.', 'read-denied', 'x'))).toBe(true)
     // the shell's export rewords it in the UI language, the cause still says what it was
     expect(isInputError(new Error('Wählen Sie .webm', { cause: named }))).toBe(true)
     // the frame's error, from the shell's `exported` answer

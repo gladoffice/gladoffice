@@ -16,6 +16,7 @@ const failure = (code: PlatformErrorCode, params?: Record<string, string>) =>
 describe('platform errors are shown in the shell language', () => {
   it.each([
     ['permission-denied', 'errorPermissionDenied'],
+    ['read-denied', 'errorReadDenied'],
     ['quota-exceeded', 'errorStorageFull'],
     ['storage-unavailable', 'errorStorageUnavailable'],
     ['storage-blocked', 'errorStorageBlocked'],
