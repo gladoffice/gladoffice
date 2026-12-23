@@ -335,6 +335,50 @@ fn a_documents_open_macro_never_runs_in_a_conversion() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
+/// A workbook whose drawing holds a picture linked to `url`. LibreOffice loads such a picture
+/// (and a `.doc`'s) without asking `BlockUntrustedRefererLinks`.
+fn workbook_with_a_linked_picture(url: &str) -> String {
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.spreadsheet">
+<office:body><office:spreadsheet><table:table table:name="Sheet1"><table:table-row><table:table-cell><text:p>Hello</text:p><draw:frame svg:width="3cm" svg:height="3cm"><draw:image xlink:href="{url}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame></table:table-cell></table:table-row></table:table></office:spreadsheet></office:body>
+</office:document>
+"#
+    )
+}
+
+#[test]
+fn a_documents_linked_picture_is_never_fetched() {
+    let Some(soffice) = soffice() else { return };
+    let (pool, base) = test_pool("linked-picture");
+    let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = server.local_addr().unwrap().port();
+    let requests = std::sync::Arc::new(AtomicUsize::new(0));
+    let seen = requests.clone();
+    // each connection is counted and closed at once, so a LibreOffice that asks fails fast
+    std::thread::spawn(move || {
+        for _ in server.incoming() {
+            seen.fetch_add(1, Ordering::SeqCst);
+        }
+    });
+    let converted = pool
+        .convert(
+            &soffice,
+            workbook_with_a_linked_picture(&format!("http://127.0.0.1:{port}/picture.png"))
+                .as_bytes(),
+            &meta("ods", "xlsx", None),
+            TIMEOUT,
+        )
+        .unwrap();
+    assert!(is_ooxml_with(&converted, "xl/workbook.xml"));
+    assert_eq!(
+        requests.load(Ordering::SeqCst),
+        0,
+        "the picture was asked for"
+    );
+    let _ = std::fs::remove_dir_all(&base);
+}
+
 #[test]
 fn a_document_libreoffice_cannot_read_never_answers_empty_bytes() {
     let Some(soffice) = soffice() else { return };
