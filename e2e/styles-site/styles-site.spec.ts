@@ -62,6 +62,33 @@ test('what is typed before the search has loaded shows its results once it has',
   await expect(page.getByRole('option').first()).toContainText(/Ukiyo/i)
 })
 
+test('a list closed with Esc stays closed when the synonyms arrive', async ({ page }) => {
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  let script = () => {}
+  const scriptHeld = new Promise<void>((resolve) => (script = resolve))
+  await page.route(/\/Search[^/]*\.js$/, async (route) => {
+    await scriptHeld
+    await route.fallback()
+  })
+  await page.route(/\/synonyms-[^/]*\.json$/, async (route) => {
+    await held
+    await route.fallback()
+  })
+  await page.goto('/styles/bauhaus', { waitUntil: 'commit' })
+  const field = page.locator('header.shell-bar').getByRole('combobox')
+  await field.pressSequentially('ukiyo')
+  script()
+  await expect(page.getByRole('option').first()).toBeVisible()
+  await field.press('Escape')
+  await expect(field).toHaveAttribute('aria-expanded', 'false')
+  const arrived = page.waitForResponse(/\/synonyms-[^/]*\.json$/)
+  release()
+  await (await arrived).finished()
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))))
+  await expect(field).toHaveAttribute('aria-expanded', 'false')
+})
+
 test('a template card links to its preview and its Use link opens the template', async ({
   page,
 }) => {
