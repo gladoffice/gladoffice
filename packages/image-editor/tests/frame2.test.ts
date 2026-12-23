@@ -205,9 +205,12 @@ describe('frame additions', () => {
     expect(root.querySelectorAll('[data-pe-full-layers] li').length).toBe(3)
     // the Blue layer, a mask: the mask becomes the target and the brush paints it grey
     await fireEvent.click(root.querySelector('[data-pe-layer="1"] .pe-layer-name')!)
+    $('[data-pe-add-mask]')!.focus()
     await fireEvent.click($('[data-pe-add-mask]')!)
     await waitFor(() => expect(doc.layers[1]!.mask).toBeDefined(), { timeout: 10_000 })
     expect(doc.target).toBe('mask')
+    // the button turns itself off: the focus goes on to the next one
+    await waitFor(() => expect(document.activeElement).toBe($('[data-pe-layer-style]')))
     await waitFor(() =>
       expect($('[data-pe-mask-thumb]')!.classList.contains('pe-target')).toBe(true),
     )
