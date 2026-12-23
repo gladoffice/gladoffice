@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { untrack } from 'svelte';
   import { t, lang } from '@/web-svelte/reactive';
   import { input, field } from './form';
@@ -9,6 +10,7 @@
   import { runDocumentOp } from '@/app/document/runDocumentOp';
   import { documentStore } from '@/app/stores/documentStore';
   let { onClose }: { onClose: () => void } = $props();
+  const done = whileMounted(() => onClose());
   function fmtSize(n: number, lang: string): string {
     return n > 1024 * 1024
       ? `${(n / 1024 / 1024).toLocaleString(lang, { maximumFractionDigits: 2 })} MB`
@@ -29,7 +31,7 @@
   });
   const submit = async () => {
     const metadata = { ...meta! };
-    await runDocumentOp('properties', (d) =>
+    const written = await runDocumentOp('properties', (d) =>
       writeMetadata(d, {
         title: metadata.title,
         author: metadata.author,
@@ -39,7 +41,7 @@
         // the dates stay as they were (docs/format/README.md, Common metadata)
       }),
     );
-    onClose();
+    if (written) done();
   };
   const created = $derived(fromPdfDate(meta?.creationDate ?? ''));
   const modified = $derived(fromPdfDate(meta?.modDate ?? ''));

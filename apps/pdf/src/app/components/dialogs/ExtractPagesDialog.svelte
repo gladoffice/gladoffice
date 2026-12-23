@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { untrack } from 'svelte';
   import { t } from '@/web-svelte/reactive';
   import { defaultScope, resolveScope, type PageScopeValue } from './form';
@@ -15,6 +16,7 @@
     onClose: () => void;
     payload?: Record<string, unknown>;
   } = $props();
+  const done = whileMounted(() => onClose());
   const document = documentStore;
   const pageCount = $derived(document.current.pages.length);
   const preset = untrack(() => payload?.pages as number[] | undefined);
@@ -29,9 +31,9 @@
       removeAfter = remove,
       count = pageCount;
     if (!selected?.length) return;
-    const ok = await pageActions.extract(selected, separate);
-    if (ok && removeAfter && selected.length < count) await pageActions.delete(selected);
-    onClose();
+    if (!(await pageActions.extract(selected, separate))) return;
+    if (removeAfter && selected.length < count) await pageActions.delete(selected);
+    done();
   };
 </script>
 

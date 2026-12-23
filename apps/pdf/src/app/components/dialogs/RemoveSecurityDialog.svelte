@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { showToast } from '@gladoffice/ui/toast-bus';
   import { documentStore } from '@/app/stores/documentStore';
   import { t } from '@/web-svelte/reactive';
@@ -8,6 +9,7 @@
   import Modal from './Modal.svelte';
   import { protectActions } from '@/app/protect/protectActions';
   let { onClose }: { onClose: () => void } = $props();
+  const done = whileMounted(() => onClose());
   const document = documentStore;
   const needsOwner = $derived.by(() => {
     void document.current;
@@ -16,8 +18,9 @@
   let password = $state('');
   const submit = async () => {
     const ok = await protectActions.removeSecurity(needsOwner ? password : undefined);
-    if (ok) showToast(t('dialogs.removeSecurity.done'), 'success');
-    onClose();
+    if (!ok) return;
+    showToast(t('dialogs.removeSecurity.done'), 'success');
+    done();
   };
 </script>
 

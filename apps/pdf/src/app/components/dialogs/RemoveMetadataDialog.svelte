@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   // Remove metadata on a signed PDF asks first: the full rewrite breaks the signatures
   // (docs/spec/editors/pdf.md, What redaction and Remove metadata take out).
   import { showToast } from '@gladoffice/ui/toast-bus';
@@ -8,10 +9,12 @@
   import Modal from './Modal.svelte';
   import { protectActions } from '@/app/protect/protectActions';
   let { onClose }: { onClose: () => void } = $props();
+  const done = whileMounted(() => onClose());
   const submit = async () => {
     const ok = await protectActions.removeMetadata();
-    if (ok) showToast(t('protect.metadataRemoved'), 'success');
-    onClose();
+    if (!ok) return;
+    showToast(t('protect.metadataRemoved'), 'success');
+    done();
   };
 </script>
 

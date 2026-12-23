@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { t } from '@/web-svelte/reactive';
   import { defaultScope, resolveScope } from './form';
   import PageScopeField from './PageScopeField.svelte';
@@ -8,6 +9,7 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { pageActions } from '@/app/document/pageActions';
   let { onClose }: { onClose: () => void } = $props();
+  const done = whileMounted(() => onClose());
   const document = documentStore;
   const pageCount = $derived(document.current.pages.length);
   let scope = $state(defaultScope());
@@ -27,7 +29,7 @@
       disabled={invalid}
       testId="delete-submit"
       onclick={() => {
-        if (pages) void pageActions.delete(pages).then(onClose);
+        if (pages) void pageActions.delete(pages).then((deleted) => deleted && done());
       }}
     >
       {t('dialogs.delete.submit', { count: pages?.length ?? 0 })}

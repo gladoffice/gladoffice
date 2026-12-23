@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { whileMounted } from '@gladoffice/ui/while-mounted'
   import DateField from '@gladoffice/ui/svelte/DateField.svelte'
   import { locale, t } from '../../i18n'
   import { today } from '../../site/standard'
@@ -9,6 +10,7 @@
   import Modal from '../ui/Modal.svelte'
 
   let { index, onClose }: { index: number; onClose: () => void } = $props()
+  const done = whileMounted(() => onClose())
   const post = untrack(() => editor.doc.pages[index]!.post)
   let date = $state(post?.date ?? today())
   let author = $state(post?.author ?? '')
@@ -35,7 +37,7 @@
         excerpt: post?.excerpt,
         draft: draft || undefined,
       })
-      .then(onClose, (error) => errorToast(t('The design could not be changed.'), error))
+      .then(done, (error) => errorToast(t('The design could not be changed.'), error))
       .finally(() => (saving = false))
   }
 </script>
