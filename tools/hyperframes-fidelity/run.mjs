@@ -257,6 +257,18 @@ async function main() {
   ]
   writeFileSync(join(OUT, 'report.md'), lines.join('\n') + '\n')
   console.log(lines.join('\n'))
+  for (const r of rows) {
+    const { ours, hf, oursAudio, hfAudio } = r.duration
+    const why = [
+      r.failures.length && `${r.failures.length} frame(s) under SSIM ${SSIM_MIN}`,
+      r.frameCount.ours !== r.frameCount.hf &&
+        `${r.frameCount.ours} frames (${ours} s) against ${r.frameCount.hf} (${hf} s)`,
+      !oursAudio !== !hfAudio && `no sound in ${oursAudio ? 'the HyperFrames video' : 'ours'}`,
+    ].filter(Boolean)
+    if (!why.length) continue
+    process.exitCode = 1
+    console.error(`✗ ${r.name}: ${why.join('; ')}`)
+  }
 }
 
 await main()

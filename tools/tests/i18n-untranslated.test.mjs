@@ -43,6 +43,12 @@ test('every dictionary has every English key with the same placeholders', () => 
   assert.deepEqual(scan().problems, [])
 })
 
+test('a missing language file is a problem, except where a language may lack one', () => {
+  const { problems, untranslated } = scan((file) => !/[-/]de\.(?:ts|json)$/.test(file))
+  assert.ok(problems.includes('apps/web/src/i18n/de.ts: the file is missing'), problems.join('\n'))
+  assert.ok(untranslated.some(({ lang, set }) => lang === 'de' && set.newFile))
+})
+
 test('the untranslated listing names every English Help page without a translation', () => {
   const root = mkdtempSync(join(tmpdir(), 'help-pages-'))
   const content = join(root, 'apps/styles-site/src/help/content')

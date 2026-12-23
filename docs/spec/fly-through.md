@@ -40,13 +40,6 @@ The `model` kind is named **3D model** in the interface, the guides and these do
 object" (owner decision, 2026-12-16; the glossary in docs/spec/i18n.md); its id, the ops and
 the files are unchanged. "3D objects" in the 3D space kind (9) are that kind's generic objects.
 
-`node tools/migrate-flythrough.mjs json <paths>` migrates a template or `.glad` file written with
-the old field; `node tools/migrate-flythrough.mjs patches --base <commit> --out <dir> <series>`
-rewrites a `git format-patch` series made against the old names (a delivery built before the
-rename) so that `git am -3` applies it (tools/tests/migrate-flythrough.test.mjs:
-`a template's stage becomes flyThrough and a second run changes nothing`,
-`an old-name patch series applies with git am -3 after the rename`).
-
 ## 1. The model
 
 ```ts

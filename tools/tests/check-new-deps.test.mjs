@@ -29,6 +29,18 @@ test('our own workspaces need no entry, and listed dependencies with a reason pa
   )
 })
 
+test('an allowed name that points at another package or an address counts as that', () => {
+  const errors = (spec) =>
+    checkDeps([{ name: 'r', dependencies: { fflate: '0.8.3', zip: spec } }], {
+      fflate: 'reads zip containers',
+      zip: 'writes zip containers',
+    })
+  assert.deepEqual(errors('^1.2.0'), [])
+  assert.match(errors('npm:@other/zip@1.0.0')[0], /^@other\/zip \(r\) is a new third-party/)
+  assert.match(errors('github:someone/zip')[0], /^github:someone\/zip \(r\) is a new third-party/)
+  assert.match(errors('https://example.org/zip.tgz')[0], /^https:/)
+})
+
 test('an entry without a real reason fails, and so does one nothing uses any more', () => {
   const needs = 'its allowlist entry needs a reason of 15 characters or more'
   const errors = checkDeps([app, lib], {

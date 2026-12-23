@@ -53,7 +53,32 @@ test('a test file or test name that does not exist fails', () => {
     entry('menu.paste', { tests: ['tests/menu.test.ts › no such test'] }),
   ]).problems.join('\n')
   assert.match(p, /test file tests\/gone\.test\.ts does not exist/)
-  assert.match(p, /no test named "no such test"/)
+  assert.match(p, /no test that runs is named "no such test"/)
+})
+
+test('a name counts only as the title of a test that runs', () => {
+  const problems = (text) =>
+    run([entry('menu.copy', { tests: ['t.ts › copies it'] }), entry('menu.paste')], {
+      read: (root, file) => (file === 't.ts' ? text : read(root, file)),
+    }).problems.length
+  for (const text of [
+    "test('copies it to the clipboard', () => {})",
+    "  it.each([['a', f(1)]])(\n    'copies it: %s', () => {})",
+    "it.each<Kind>(['a'])('copies it: %s', () => {})",
+    "it.skipIf(!tool)('copies it', () => {})",
+    "test.describe('copies it', () => {})",
+    "for (const [id, title] of [\n  ['a', 'copies it'],\n])\n  test(title, () => {})",
+  ])
+    assert.equal(problems(text), 0, text)
+  for (const text of [
+    "test.skip('copies it', () => {})",
+    "test.fixme('copies it', () => {})",
+    "it.todo('copies it')",
+    "// copies it\ntest('pastes it', () => {})",
+    "// test('copies it', () => {})",
+    "test.skip('copies it', () => {})\nfor (const title of ['b'])\n  test(title, () => {})",
+  ])
+    assert.equal(problems(text), 1, text)
 })
 
 test('covered needs a test, partial and exempt need a note, statuses are known', () => {

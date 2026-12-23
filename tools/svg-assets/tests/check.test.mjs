@@ -543,6 +543,43 @@ test('posing helpers use only the poses an asset declares for its view', () => {
   assert.deepEqual(posesFor({ ...side, poses: undefined }), [])
 })
 
+test('what a strict XML parser refuses fails, and so does an outside style sheet', () => {
+  const named = (name) => PERSON.replace(/"name":"[^"]*"/, () => `"name":"${name}"`)
+  const inRoot = (text) => PERSON.replace('</svg>', () => `${text}</svg>`)
+  for (const svg of [
+    `<?xml version="1.0" encoding="UTF-8"?>\n${PERSON}\n`,
+    named('Salt &amp; pepper &#38; &#x26; salt'),
+  ])
+    assert.deepEqual(checkAsset(svg, PERSON_FILE).errors, [])
+  for (const svg of [
+    named('Salt & pepper'),
+    named('Salt&nbsp;pepper'),
+    named('Salt &#0; pepper'),
+    named('Salt \u0001 pepper'),
+    named('Salt ]]> pepper'),
+    PERSON.replace('viewBox="', 'viewBox="&'),
+    PERSON.replace('viewBox="', 'viewBox="<'),
+    PERSON.replace(/" (viewBox|width|height)=/, '"$1='),
+    `${PERSON}text`,
+    `${PERSON}<![CDATA[text]]>`,
+    ` <?xml version="1.0"?>${PERSON}`,
+    inRoot('<!-- a -- b -->'),
+    inRoot('<a:b/>'),
+    inRoot('</ g>'),
+    `<?xml-stylesheet href="https://example.com/a.css"?>${PERSON}`,
+    inRoot('<?php a ?>'),
+  ])
+    assert.deepEqual(rules(checkAsset(svg, PERSON_FILE)), ['xml'], svg.slice(0, 60))
+})
+
+test('the checkers exit with an error when they find no asset', () => {
+  const empty = tempDir('svg-check-empty-')
+  for (const tool of ['check.mjs', 'pixel/validate.mjs', 'pixel/seams.mjs']) {
+    const path = fileURLToPath(new URL(`../${tool}`, import.meta.url))
+    assert.equal(spawnSync(process.execPath, [path, empty]).status, 2, tool)
+  }
+})
+
 test('a folder report lists every asset with its verdict', () => {
   const results = [checkAsset(PERSON, PERSON_FILE), checkAsset('<svg', 'broken.svg')]
   const report = formatReport(results)

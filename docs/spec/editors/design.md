@@ -751,9 +751,7 @@ recording behind for the next document`. Its CSS is scoped under `.gladoffice-ar
 
 Owner decisions, 2026-11-23 and 2026-11-25, before the first public release. Nothing was
 released with an earlier `.glad` (the plain JSON of schema 3, the single `document.json` of
-schemas 4 and 5), so the reader reads schema 6 only: one format, everywhere. Our own
-leftover files and old-layout deliveries are converted once with
-`node tools/migrate-glad6.mjs <file or folder>` (never part of the app). `.glad` is the file of the four artboard kinds (Design, Slides, Website & App,
+schemas 4 and 5), so the reader reads schema 6 only: one format, everywhere. `.glad` is the file of the four artboard kinds (Design, Slides, Website & App,
 Video).
 
 - **Element types added later** (docs/format/glad.md, Element types added later). A new

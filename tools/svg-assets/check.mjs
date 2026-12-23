@@ -125,6 +125,7 @@ function main(argv) {
     return 2
   }
   const assets = collectAssets(args)
+  if (!assets.length) throw new Error(`no SVG asset in ${args.join(', ')}`)
   const results = addTileSeams(
     assets.map(({ file, text }) => checkAsset(text, file, { partPosition, moved })),
   )

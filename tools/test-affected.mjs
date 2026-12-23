@@ -15,9 +15,10 @@
  * E2E is printed, never run (it needs a preview on 4174; AGENTS.md › Commands). The E2E
  * mapping is best effort: a spec covers a workspace when it imports from it (directly or
  * through a local helper), when a word of its file name names it (ALIASES below), or when
- * the spec or one of its helpers changed. Markdown files never touch a workspace. Only directly touched workspaces get E2E specs,
- * not their dependents; a change to a shared package (ui, i18n, platform, artboard) needs
- * judgement about which flows to run.
+ * the spec or one of its helpers changed. A README or a CHANGELOG never touches a workspace.
+ * Only directly touched workspaces get E2E specs, not their dependents; a change to a shared
+ * package (ui, i18n, platform, artboard) needs judgement about which flows to run. A root file
+ * needs a full run, which --run leaves to you: it runs the rest and says so at the end.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -251,8 +252,8 @@ export function planChecks({
   toolTests = [],
   base = 'next',
 }) {
-  // a README or other Markdown file in a workspace needs no unit run
-  const code = changed.filter((f) => !f.endsWith('.md'))
+  // other Markdown in a workspace is code: prompt guides are imported and tested
+  const code = changed.filter((f) => !/(?:^docs\/.*|(?:^|\/)(?:README|CHANGELOG))\.md$/.test(f))
   const read = [...code, ...pins.flatMap((group) => PIN_READERS[group])]
   const touched = [...new Set(read.map((f) => workspaceOf(f, workspaces)).filter(Boolean))].sort()
   const affected = withDependents(touched, workspaces)
@@ -287,6 +288,10 @@ export function planChecks({
   // any tracked text file can name a home folder (quality.md, Code: Home-folder paths)
   if (changed.length) commands.push('bun run check:home-paths')
   if (changed.some(isLicensed)) commands.push('bun run check:licence-headers')
+  if (changed.some(isOwnCode))
+    for (const gate of ['file-size', 'imports', 'layers', 'cycles', 'worker-imports', 'core-env'])
+      commands.push(`bun run check:${gate}`)
+  if (changed.some((f) => /(?:^|\/)package\.json$/.test(f))) commands.push('bun run check:new-deps')
   if (changed.some(isOwnCode)) commands.push('bun run check:duplicates')
   // UI code and English strings write shortcuts in Mac notation (quality.md, Shortcut display)
   if (changed.some(isOwnCode) || changed.some((f) => /^(?:apps|packages)\/.*\/en\.json$/.test(f)))
@@ -338,7 +343,7 @@ export function planChecks({
     )
     .map(([spec]) => spec)
     .sort()
-  const rootWide = changed.filter((f) => ROOT_WIDE.has(f))
+  const rootWide = changed.filter((f) => ROOT_WIDE.has(f) || f.startsWith('patches/'))
   return { touched, affected, commands, e2e, rootWide }
 }
 
@@ -401,7 +406,8 @@ export function changedFiles(base, root = ROOT) {
   // from the merge base to the working tree: committed and uncommitted changes in one diff
   const since = mergeBase(base, root)
   const files = new Set([
-    ...git(['diff', '--name-only', since], root),
+    // both paths of a moved file: the workspace it left changed too
+    ...git(['diff', '--name-only', '--no-renames', since], root),
     ...git(['ls-files', '--others', '--exclude-standard'], root),
   ])
   return [...files].sort()
@@ -451,6 +457,10 @@ async function main(argv) {
       return status ?? 1
     }
   }
+  if (plan.rootWide.length)
+    console.log(
+      `\nThe checks above passed. Root files changed (${listed(plan.rootWide)}), so the full suite is still needed: bun run test:all and bun run typecheck:all.`,
+    )
   return 0
 }
 

@@ -9,8 +9,8 @@ export const CLAUDE_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max']
 const FULL = new RegExp(
   `^Claude (Fable|Opus|Sonnet|Haiku) \\d+(\\.\\d+)? (${CLAUDE_EFFORTS.join('|')})$`,
 )
-/** a part that names a Claude model: a family word, or `Claude` alone (not Claude Debussy) */
-const NAMES_CLAUDE = /\b(fable|opus|sonnet|haiku)\b|^claude$/i
+/** a part that names a Claude model: a family word, or `Claude` with no name after it (not Claude Debussy) */
+const NAMES_CLAUDE = /\b(fable|opus|sonnet|haiku)\b|^claude( code\b.*| \d.*)?$/i
 
 /**
  * Why `author` names a Claude model in a form other than the full one, or null. Each part of

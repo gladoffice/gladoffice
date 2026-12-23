@@ -17,6 +17,9 @@
   the same inputs. When a suite gains an external input, include it in the key or run
   that suite every time. Acceptance in
   `tools/tests/test-green-cache.test.mjs` includes `a transitive dependency edit changes the key`,
+  `a tracked file a suite reads outside its workspace invalidates it`,
+  `a dependency patch, a test helper or a shared fixture invalidates every suite`,
+  `partial, retried and external-input suites never record a green`,
   `an unrelated workspace edit preserves the key`, `a failed suite leaves no green record`
   and `--no-cache runs a suite with a matching green record`. Review cases include
   `an ignored locale entry reaches the extension suite`,
@@ -1320,8 +1323,13 @@ preview worker, within its gzip budget`.
   `apps/` and `packages/` except the engine packages (`check-theme-colors`, with a short
   list of intended exceptions in the script). The artboard editor's components take the
   tokens of `packages/artboard/src/theme.css` (`on-brand`, `scrim`/`on-scrim`,
-  `danger`/`danger-strong`, `warning`, `success`, `note`, `show`).
-- **English** in code and tracked docs (`check-english-comments`).
+  `danger`/`danger-strong`, `warning`, `success`, `note`, `show`). A raw colour is a hex value,
+  a colour function or a named colour in any declaration but a custom property's. Acceptance
+  (`tools/tests/check-theme-colors.test.mjs`):
+  `a raw colour in a declaration is refused in every notation CSS has`,
+  `tokens, their definitions, comments, names and selectors are no raw colour`.
+- **English** in code and tracked docs (`check-english-comments`): no Chinese in a comment, and
+  no Japanese or Russian prose; a quoted name or a single glyph of those two is fine.
 - **Typed tools** (architecture refactor K2, 2026-11-15). Our own Node tools stay plain
   JavaScript (`.mjs`) and are type-checked with JSDoc: `tsc` with `allowJs` and `checkJs`
   under the strict base settings, except `noImplicitAny` (an untyped parameter stays

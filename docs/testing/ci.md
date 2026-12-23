@@ -633,7 +633,8 @@ electron:addon`, never on install. The root package's own `postinstall` (zh-TW
   `checks`; test `tools/tests/check-new-deps.test.mjs`) fails when a tracked `package.json`
   names a third-party package, in any of the four dependency fields, that
   `tools/dependency-allowlist.json` lacks or lists without a reason, and when the list keeps
-  a package nothing names. Adding a dependency is a deliberate entry with the reason we need
+  a package nothing names. An alias (`npm:other@1`) counts as the package it installs, a URL
+  or a GitHub address as itself. Adding a dependency is a deliberate entry with the reason we need
   it, reviewed with the change. The list was seeded with the dependencies of 2026-12-11.
 - **Wrangler** deploys with the Cloudflare token, so it is locked with its whole tree in
   `tools/deploy/bun.lock`, its own lockfile, and run as `bun run wrangler` or, in
@@ -696,6 +697,14 @@ its unit suites from the same plan,
 (`commands`), never from a list of workspaces picked by hand: a hand-picked gate left out
 `packages/gladdoc` on 2026-12-08 and its round-trip test stayed red
 (`tools/tests/test-affected.test.mjs`: `a docx-engine change runs every workspace that depends on it, a leaf change only itself`).
+
+A moved file counts at both its paths, and Markdown inside a workspace counts as code (prompt
+guides are imported and tested), except a README or a CHANGELOG. When a root file or a patch in
+`patches/` changed, a passing `--run` exits 0 and its last line says that the full suite,
+`test:all` and `typecheck:all`, is still needed (`changedFiles names both paths of a moved file`,
+`a prompt guide counts as code of its workspace, a README does not`,
+`a changed dependency patch needs a full run`,
+`a passing run with a changed root file succeeds and says the full suite is still needed`).
 
 `test:affected` stays readable on a large diff: it runs only the tool tests the change
 names, in `node --test` commands of at most 20 files each (never a glob, which would take

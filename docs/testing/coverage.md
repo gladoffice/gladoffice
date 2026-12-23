@@ -95,7 +95,8 @@ The style site, the Help site and the developer docs (`apps/styles-site`) are no
 `bun run check:coverage-map` (`tools/check-coverage-map.mjs`) fails when a source matches
 nothing, an id found in the code has no entry, an entry is no longer found by a source (and is
 not `manual`), an id is listed twice, a `covered` or `partial` entry lists no test, a `partial`
-or `exempt` entry has no note, a listed test file or test name does not exist, or the counts
+or `exempt` entry has no note, a listed test file does not exist, no test in it that runs
+(not `.skip`, `.fixme` or `.todo`) has the listed name in its title, or the counts
 below are out of date (`node tools/check-coverage-map.mjs --summary` rewrites them). A
 `missing` entry fails: every area is `strict`, and `MISSING_FAILS` is on since 2026-11-17, when the
 last area was filled.
