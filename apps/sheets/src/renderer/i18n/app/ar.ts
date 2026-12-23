@@ -539,6 +539,7 @@ export const ar = {
   appJsonNotTable: 'هذا الملف JSON ليس جدولًا.',
   appJsonExportNeedsFullLoad: 'يتطلب تصدير JSON مصنفًا محمّلاً بالكامل — انتظر حتى ينتهي التحميل.',
   appJsonExportTooLarge: 'الورقة كبيرة جدًا ولا يمكن حفظها بتنسيق JSON.',
+  appSaveMoreThanShown: 'يحتوي هذا الملف على أكثر مما تعرضه الورقة، لذا يطلب «حفظ» ملفًا جديدًا.',
   appHtmlExportNeedsFullLoad: 'يتطلب تصدير HTML مصنفًا محمّلاً بالكامل — انتظر حتى ينتهي التحميل.',
   appHtmlExportTooLarge: 'الورقة كبيرة جدًا ولا يمكن تصديرها بتنسيق HTML.',
   appHtmlExportCanceled: 'أُلغي تصدير HTML.',

@@ -596,6 +596,8 @@ export const nl = {
   appJsonExportNeedsFullLoad:
     'JSON-export vereist de volledig geladen werkmap: wacht tot het laden klaar is.',
   appJsonExportTooLarge: 'Het blad is te groot om als JSON op te slaan.',
+  appSaveMoreThanShown:
+    'Dit bestand bevat meer dan het blad toont, dus Opslaan vraagt om een nieuw bestand.',
   appHtmlExportNeedsFullLoad:
     'HTML-export vereist de volledig geladen werkmap: wacht tot het laden klaar is.',
   appHtmlExportTooLarge: 'Een blad is te groot om als HTML te exporteren.',

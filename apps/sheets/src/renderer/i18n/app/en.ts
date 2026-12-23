@@ -576,6 +576,8 @@ export const en = {
   appJsonExportNeedsFullLoad:
     'JSON export needs the fully loaded workbook — wait for loading to finish.',
   appJsonExportTooLarge: 'The sheet is too large to save as JSON.',
+  // Save on a JSON, CSV or TSV file that its sheet does not hold whole; a save dialog follows
+  appSaveMoreThanShown: 'This file holds more than the sheet shows, so Save asks for a new file.',
   appHtmlExportNeedsFullLoad:
     'HTML export needs the fully loaded workbook — wait for loading to finish.',
   appHtmlExportTooLarge: 'A sheet is too large to export as HTML.',

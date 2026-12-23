@@ -599,6 +599,8 @@ export const it = {
   appJsonExportNeedsFullLoad:
     "L'esportazione in JSON richiede la cartella di lavoro completamente caricata — attendi la fine del caricamento.",
   appJsonExportTooLarge: 'Il foglio è troppo grande per essere salvato come JSON.',
+  appSaveMoreThanShown:
+    'Questo file contiene più di quanto mostra il foglio, quindi Salva chiede un nuovo file.',
   appHtmlExportNeedsFullLoad:
     "L'esportazione in HTML richiede la cartella di lavoro completamente caricata — attendi la fine del caricamento.",
   appHtmlExportTooLarge: 'Un foglio è troppo grande per essere esportato come HTML.',

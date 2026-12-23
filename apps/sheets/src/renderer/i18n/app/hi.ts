@@ -568,6 +568,8 @@ export const hi = {
   appJsonExportNeedsFullLoad:
     'JSON निर्यात के लिए पूरी तरह लोड की गई वर्कबुक चाहिए — लोडिंग पूरी होने तक प्रतीक्षा करें।',
   appJsonExportTooLarge: 'शीट बहुत बड़ी है, JSON के रूप में सहेजी नहीं जा सकती।',
+  appSaveMoreThanShown:
+    'इस फ़ाइल में शीट में दिख रही सामग्री से ज़्यादा है, इसलिए “सहेजें” नई फ़ाइल माँगता है।',
   appHtmlExportNeedsFullLoad:
     'HTML निर्यात के लिए पूरी तरह लोड की गई वर्कबुक चाहिए — लोडिंग पूरी होने तक प्रतीक्षा करें।',
   appHtmlExportTooLarge: 'शीट बहुत बड़ी है, HTML के रूप में निर्यात नहीं की जा सकती।',

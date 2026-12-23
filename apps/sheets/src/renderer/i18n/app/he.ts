@@ -519,6 +519,7 @@ export const he = {
   appJsonNotTable: 'קובץ ה-JSON הזה אינו טבלה.',
   appJsonExportNeedsFullLoad: 'ייצוא JSON דורש חוברת עבודה טעונה במלואה — המתן לסיום הטעינה.',
   appJsonExportTooLarge: 'הגיליון גדול מדי לשמירה כ-JSON.',
+  appSaveMoreThanShown: 'הקובץ הזה מכיל יותר ממה שמוצג בגיליון, ולכן ״שמור״ מבקש קובץ חדש.',
   appHtmlExportNeedsFullLoad: 'ייצוא HTML דורש חוברת עבודה טעונה במלואה — המתן לסיום הטעינה.',
   appHtmlExportTooLarge: 'הגיליון גדול מדי לייצוא כ-HTML.',
   appHtmlExportCanceled: 'ייצוא ה-HTML בוטל.',
