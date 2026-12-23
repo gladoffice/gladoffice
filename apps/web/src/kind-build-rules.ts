@@ -190,22 +190,22 @@ export const imageOnUse: AfterOpenRule[] = [
   },
   {
     module:
-      /\/packages\/image-editor\/src\/(?:size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:png-info|carry|loss-text|save-options|ask-options|avif-native))\.ts$/,
-    why: "a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), a PNG's text Info, the EXIF, XMP and profile a save of an opened file carries, the notice of what it does not keep, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD or a PNG opens and a JPEG, WebP or AVIF saves for the first time offline",
+      /\/packages\/image-editor\/src\/(?:size\/fit-editor|text\/commit|layers\/(?:psd|composite)|formats\/(?:loss-text|save-options|ask-options|avif-native))\.ts$/,
+    why: "a layered picture's fit to the editor's size, its text layers' fonts, a PSD's adjustment layers and their flattening (codec.ts, layered), the notice of what it does not keep, Save As' options card and AVIF's page side (the desktop's native encoder or the formats Worker's), so a PSD opens and a JPEG, WebP or AVIF saves for the first time offline",
   },
   colorField,
 ]
 
 /**
  * the image editor's formats Worker's lazy parts (`workerPartsOnUse`): a GIF's frames in and
- * out, a PSD's and a TIFF's reader and writer, and Save As' indexed PNG, lossless WebP and
- * AVIF encoders (the AVIF one with its WebAssembly)
+ * out, a PSD's and a TIFF's reader and writer, a PNG's Info, what a save carries, and Save As'
+ * indexed PNG, lossless WebP and AVIF encoders (the AVIF one with its WebAssembly)
  */
 export const imageWorkerParts: AfterOpenRule[] = [
   {
     module:
-      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|tiff|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
-    why: "the formats Worker's GIF, PSD and TIFF readers and writers, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
+      /\/packages\/image-editor\/src\/(?:formats\/(?:gif-frames|gif|psd|tiff|png-info|finish|carry|losses|png-indexed|webp-lossless|avif-encode)|animation\/gif-out|size\/fit-editor)\.ts$/,
+    why: "the formats Worker's GIF, PSD and TIFF readers and writers, a PNG's Info and profile, the EXIF, XMP and profile a save of an opened file carries, its indexed PNG, lossless WebP and AVIF encoders and the fit of a decoded picture to the editor's size, so these open and save offline",
   },
 ]
 

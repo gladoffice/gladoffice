@@ -57,7 +57,7 @@ export function encodeAs(p: Pixels, format: PictureFormat, quality?: number): Pr
 
 /** a TGA file of `p`: 32-bit run-length encoded (24-bit when opaque) */
 export async function tgaBytes(p: Pixels): Promise<Uint8Array> {
-  return (await import('./formats/tga')).encodeTga(withoutHiddenColour(p))
+  return new Uint8Array(await (await encodeAs(p, 'tga')).arrayBuffer())
 }
 
 /** a 32-bit BGRA BMP of `p` */

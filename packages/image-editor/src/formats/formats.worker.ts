@@ -5,6 +5,8 @@
 import type { LayerData } from '../codec'
 import { flatten, isAdvanced, type Layer, type Pixels } from '../pixels'
 import { drawnPixels } from './canvas-codec'
+import type { ImageInfo } from '../agent/info'
+import type { Finish, finish } from './finish'
 import type { Loss } from './losses'
 import type { SaveOptions, TiffCompression } from './save-options'
 import type { PaperId } from '../brush/ids'
@@ -13,6 +15,12 @@ export type FormatRequest =
   | { op: 'decode-tiff'; bytes: Uint8Array }
   | { op: 'decode-psd'; bytes: Uint8Array }
   | { op: 'decode-gif'; bytes: Uint8Array }
+  | { op: 'decode-tga'; bytes: Uint8Array }
+  | { op: 'encode-tga'; pixels: Pixels }
+  | { op: 'raw-preview'; bytes: Uint8Array }
+  /** a PNG's Info, paper and losses */
+  | { op: 'read-png'; bytes: Uint8Array }
+  | ({ op: 'finish' } & Finish)
   /** a large picture the page decoded: drawn here at the editor's size (Off the page) */
   | { op: 'draw-bitmap'; bitmap: ImageBitmap; width: number; height: number }
   | { op: 'encode-tiff'; pixels: Pixels; compression: TiffCompression }
@@ -52,8 +60,18 @@ export type LayeredReply = {
   loses?: Loss[]
 } & From
 
+/** a camera RAW's embedded JPEG and how it is turned; no `bytes` for a RAW without one */
+export type RawReply = { bytes?: Uint8Array; orientation: number }
+export type PngReply = { info?: ImageInfo; paper?: PaperId; loses: Loss[] }
+
 export type FormatReply =
-  { bytes: Uint8Array } | ({ pixels: Pixels } & Partial<From>) | LayeredReply | { still: true }
+  | { bytes: Uint8Array }
+  | ({ pixels: Pixels } & Partial<From>)
+  | LayeredReply
+  | { still: true }
+  | RawReply
+  | PngReply
+  | ReturnType<typeof finish>
 
 /** a decoded picture scaled down to the editor's size (Off the page: here, not on the page) */
 async function fitted(pixels: Pixels): Promise<{ pixels: Pixels } & From> {
@@ -110,6 +128,28 @@ export async function answer(request: FormatRequest): Promise<FormatReply> {
       const frames = (await import('./gif-frames')).gifFrames(request.bytes)
       return frames ? fittedLayers(frames) : { still: true }
     }
+    case 'decode-tga':
+      return fitted((await import('./tga')).decodeTga(request.bytes))
+    case 'encode-tga':
+      return { bytes: (await import('./tga')).encodeTga(request.pixels) }
+    case 'raw-preview': {
+      const found = (await import('./raw-preview')).rawPreview(request.bytes)
+      // its own copy: the reply's buffer is transferred, and the preview is a part of the file
+      return found
+        ? { bytes: found.jpeg.slice(), orientation: found.orientation }
+        : { orientation: 1 }
+    }
+    case 'read-png': {
+      const { pngLosses, readPngInfo, readPngPaper } = await import('./png-info')
+      const { bytes } = request
+      return {
+        info: readPngInfo(bytes),
+        paper: readPngPaper(bytes),
+        loses: pngLosses(bytes),
+      }
+    }
+    case 'finish':
+      return (await import('./finish')).finish(request)
     case 'draw-bitmap': {
       const { bitmap, width, height } = request
       const pixels = drawnPixels(bitmap, width, height)

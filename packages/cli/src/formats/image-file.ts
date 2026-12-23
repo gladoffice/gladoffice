@@ -167,9 +167,9 @@ export async function loadPicture(
   let pixels: Pixels
   /** the paper a PSD was painted on (a PNG's is read with its Info below) */
   let paper: Decoded['paper']
-  // PNG's samples are used as stored and keep its profile; what is told by the bytes
+  // what is told by the bytes; a PNG's samples are used as stored here and keep its profile
   const { lossesOf } = await import('@gladoffice/image-editor/formats/losses')
-  const loses: Loss[] = await lossesOf(bytes, true)
+  const loses: Loss[] = lossesOf(bytes)
   const moving = animated(bytes)
   // an AVIF image sequence's brand is `avis`; the browser decodes its first frame
   let animation =

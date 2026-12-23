@@ -8,6 +8,11 @@ import { decode, encodeLayers, readSource, sniff, typeFor, type LayerData } from
 import { en } from '../src/i18n'
 import { blank, type Pixels } from '../src/pixels'
 
+// the format worker's answers, without a worker
+vi.mock('../src/formats/run', async () => ({
+  runFormat: (await import('../src/formats/formats.worker')).answer,
+}))
+
 function pattern(w: number, h: number, alpha = 255): Pixels {
   const p = blank(w, h)
   for (let y = 0; y < h; y++)

@@ -4401,6 +4401,11 @@ rows I1–I4 and W1). Every new worker and module loads on use, never in the fir
   or animated GIF is scaled to the editor's size in the format worker (`fitToEditor`,
   `fitLayersToEditor`), which also flattens Normal layers; the file's bytes go in and every
   pixel buffer comes back transferred, never copied.
+- **Reading and writing a file's bytes** (2026-12-23): the format worker also reads and writes
+  a TGA, finds a camera RAW's preview, reads a PNG's Info, paper and profile, and finishes a
+  Save (`src/formats/finish.ts`: what the opened file gives, a PNG's Info and paper). What a
+  JPEG, WebP, AVIF or TIFF loses is read on the page, so a photo opens without waiting for a
+  worker to start.
 - **AI fill keeps its model.** The AI fill's worker (`src/ai-fill.worker.ts`) keeps its
   onnxruntime session; the page keeps the worker for 60 s after a fill (the cut-out's pattern,
   `packages/cutout/src/client.ts`), so the Spot healing brush's strokes after the first do
@@ -5113,7 +5118,8 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
 fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
 - **What a file holds beside the picture** (2026-12-23): nothing the opened file holds is lost
   without a word.
-  - **Carried** (`src/formats/carry.ts`, loaded by a save of an opened file): the opened
+  - **Carried** (`src/formats/carry.ts`, in the format worker; where that cannot load or
+    fails, the save fails, never without the parts): the opened
     file's EXIF goes into a saved JPEG, WebP, PNG or PSD, its XMP into those and a TIFF, its
     IPTC into a JPEG, TIFF or PSD (a PSD's own XMP, our texts and paper, joins the carried
     one), and the text tags and resolution of a TIFF and the resolution of a PSD into their own
@@ -5155,7 +5161,7 @@ editor's own XMP`, `a JPEG keeps its IPTC, without Photoshop's other data`, `a T
 resolution in the saved file's byte order`, `XMP and EXIF say nothing of parts and colours the
 saved file has not`, `the browser's own sRGB profile gives way to the carried one`;
     (`tests/open-notices.test.ts`): `every Save of the tab carries what the opened file held,
-not what the last Save wrote`, `a photo with an HDR gain map says so and saves in place, a
+not what the last Save wrote` (and `tests/save-bytes.test.ts`: `a save fails where the opened file's EXIF and profile cannot be carried`), `a photo with an HDR gain map says so and saves in place, a
 motion photo asks`, `a file with content a save
 drops says so and asks where its first Save goes`, `a linked tab says what a save drops and
 saves back into its host`, `a wide-gamut photo says its colours are converted and saves in

@@ -6,6 +6,7 @@ import { zlibSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
 import { lossesOf } from '../src/formats/losses'
+import { pngLosses } from '../src/formats/png-info'
 import { decodePsd, encodePsd } from '../src/formats/psd'
 import { ascii, avifFile, box, icc, jpegFile, page, tiffBlock } from './file-parts'
 import { solid } from './harness'
@@ -60,10 +61,10 @@ describe('lossesOf', () => {
     expect(await lossesOf(jpegFile({ icc: icc('srgb') }))).toEqual([])
     expect(await lossesOf(jpegFile({ icc: icc('srgb', 'GRAY') }))).toEqual([])
     expect(await lossesOf(jpegFile({}, 4))).toEqual(['cmyk'])
-    expect(await lossesOf(pngOf(8, iccp(icc('p3'))))).toEqual(['colors'])
-    expect(await lossesOf(pngOf(8, iccp(icc('srgb'))))).toEqual([])
+    expect(pngLosses(pngOf(16, iccp(icc('p3'))))).toEqual(['bits', 'colors'])
+    expect(pngLosses(pngOf(8, iccp(icc('srgb'))))).toEqual([])
     // the command line keeps the samples, and the profile with them
-    expect(await lossesOf(pngOf(8, iccp(icc('p3'))), true)).toEqual([])
+    expect(lossesOf(pngOf(8, iccp(icc('p3'))))).toEqual([])
     const colr = box('colr', ascii('nclx'), Uint8Array.of(0, 12, 0, 13, 0, 0, 0))
     expect(await lossesOf(avifFile('avif', [colr], ['av01']))).toEqual(['colors'])
   })

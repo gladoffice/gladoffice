@@ -11,6 +11,11 @@ import { mountEditor } from '../src/shell.svelte'
 import { exifBlock, icc, jpegFile } from './file-parts'
 import { stubBrowser } from './harness'
 
+// the format worker's answers, without a worker
+vi.mock('../src/formats/run', async () => ({
+  runFormat: (await import('../src/formats/formats.worker')).answer,
+}))
+
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()

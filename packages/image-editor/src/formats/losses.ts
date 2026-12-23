@@ -99,17 +99,6 @@ function webp(b: Uint8Array): Loss[] {
   return icc ? profileLoss(b.subarray(icc.start + 8, icc.end)) : []
 }
 
-/** `raw`: the samples are used as stored and keep the profile (the command line) */
-async function png(b: Uint8Array, raw: boolean): Promise<Loss[]> {
-  const out: Loss[] = b[24] === 16 ? ['bits'] : []
-  if (raw) return out
-  // the profile comes before the picture data: the reader loads for a PNG with one only
-  if (!text(b, 8, Math.min(b.length, 4096)).includes('iCCP')) return out
-  const { pngProfile } = await import('./png-info')
-  const profile = pngProfile(b)
-  return profile ? [...out, ...profileLoss(profile)] : out
-}
-
 /** the pages of a TIFF: its directories, without the reduced copies and masks of another page */
 function pages(tiff: Tiff, first: number): Map<number, Entry>[] {
   const out: Map<number, Entry>[] = []
@@ -182,14 +171,19 @@ function avif(b: Uint8Array): Loss[] {
   return out
 }
 
-/** what saving over `b` drops; `raw` for a reader that hands on a PNG's samples as stored */
-export async function lossesOf(b: Uint8Array, raw = false): Promise<Loss[]> {
+/**
+ * what saving over `b` drops; a PNG's colours, which only a browser converts, are told by its
+ * profile (png-info.ts, pngLosses)
+ */
+export function lossesOf(b: Uint8Array): Loss[] {
   try {
     const found =
       b[0] === 0xff && b[1] === 0xd8
         ? jpeg(b)
         : text(b, 1, 4) === 'PNG'
-          ? await png(b, raw)
+          ? b[24] === 16
+            ? (['bits'] as const)
+            : []
           : text(b, 8, 12) === 'WEBP'
             ? webp(b)
             : /^ftypavi[fs]$/.test(text(b, 4, 12))
