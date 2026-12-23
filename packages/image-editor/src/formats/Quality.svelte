@@ -3,7 +3,6 @@
      Save options): the chosen format's options with the file size they make, shown before
      the file is written. Loaded on the first such Save As. -->
 <script lang="ts">
-  import '../late/words'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import DialogHeader from '../DialogHeader.svelte'

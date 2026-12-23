@@ -248,6 +248,18 @@ export const firstOpen = {
   // formats and size
   imageSize: 'Image size',
   percent: 'Percent',
+  quality: 'Quality',
+  fileSize: 'File size: {size}',
+  // the save options card (docs/spec/image-editor.md, Save options); {format}: PNG, JPEG, WebP, AVIF, GIF or TIFF
+  saveOptions: '{format} options',
+  saveColors: 'Colors',
+  fullColor: 'Full color',
+  dithering: 'Dithering',
+  lossless: 'Lossless',
+  originalTiming: 'Use original timing',
+  frameDelay: 'Frame delay',
+  compression: 'Compression',
+  compressionNone: 'None',
   exportLayers: 'Export layers as images',
   exportingFrames: 'Exporting frames…',
   jxlUnsupported:

@@ -4,9 +4,13 @@
 import { waitFor } from '@testing-library/svelte'
 import type { CommandSearchSource } from '@gladoffice/ui/command-search'
 import { beforeEach, expect, it, vi } from 'vitest'
+import { ADJUSTMENTS } from '../src/adjust/registry'
+import { FILTERS, imageOps } from '../src/agent/catalog'
 import { onUse } from '../src/late/on-use'
 import german from '../src/locales/de'
+import { PACKS } from '../src/packs'
 import { select } from '../src/packs/select'
+import { BUILTIN } from '../src/tools/registry'
 import { found, mountEditor, press, stubBrowser } from './harness'
 
 const french = vi.hoisted(() => ({ arrive: () => {} }))
@@ -43,13 +47,40 @@ it('command search knows the English of an on-use word on its first opening', as
   expect(commands.find((c) => c.id === 'image.test')?.nameEn).toBe('Swap width and height')
 })
 
+const sources = Object.entries(
+  import.meta.glob<string>(['../src/**/*.{ts,svelte}', '!../src/**/locales/*'], {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+)
+const ON_USE = `['"](?:${Object.keys(onUse).join('|')})['"]`
+
+it('names the first open, the history or the agent reads are not on-use words', () => {
+  const names = [
+    ...BUILTIN,
+    ...PACKS.flatMap((p) => [...p.tools, ...p.commands, ...p.panels, ...(p.modes ?? [])]),
+    ...ADJUSTMENTS,
+    ...FILTERS,
+    ...imageOps(true),
+  ].map((def) => def.name)
+  expect(names.length).toBeGreaterThan(200)
+  expect(names.filter((name) => name in onUse)).toEqual([])
+  const step = `\\b(?:begin|edit|structural|selectionStep|name)\\(\\s*${ON_USE}`
+  // the agent also picks a step's name with a return or a ternary (labelOf, agent/apply.ts)
+  const picked = `(?:return|\\s[?:]) ${ON_USE}`
+  const wrong = sources.flatMap(([path, text]) => [
+    ...(text.match(new RegExp(step, 'g')) ?? []),
+    ...(path.includes('/agent/') ? (text.match(new RegExp(picked, 'g')) ?? []) : []),
+  ])
+  expect(wrong).toEqual([])
+})
+
 it('every module that shows an on-use word imports late/words.ts', () => {
-  const sources = import.meta.glob<string>(
-    ['../src/**/*.{ts,svelte}', '!../src/**/locales/*', '!../src/agent/*'],
-    { query: '?raw', import: 'default', eager: true },
+  const word = new RegExp(ON_USE)
+  const shows = sources.filter(
+    ([path, text]) => !path.includes('/agent/') && word.test(text) && /\bt\(/.test(text),
   )
-  const word = new RegExp(`['"](?:${Object.keys(onUse).join('|')})['"]`)
-  const shows = Object.entries(sources).filter(([, text]) => word.test(text) && /\bt\(/.test(text))
   expect(shows.length).toBeGreaterThan(30)
   expect(shows.filter(([, text]) => !text.includes("late/words'")).map(([path]) => path)).toEqual(
     [],
