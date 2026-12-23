@@ -160,7 +160,8 @@ function string(
 /** `[midi, dB]`: how far a harp note's peak lies over the RMS of its first 0.2 s, by register. */
 const HARP_CREST = [
   [24, 17],
-  [34, 12],
+  [34, 14],
+  [40, 13.5],
   [52, 12],
   [58, 8.5],
   [74, 8.5],
