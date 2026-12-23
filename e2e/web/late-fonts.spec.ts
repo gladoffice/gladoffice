@@ -25,26 +25,24 @@ async function hold(page: Page, pattern: RegExp): Promise<() => void> {
   return release
 }
 
-/**
- * The UI font variable `variable` as `font`, then a fallback three times as wide, on any
- * system: what is measured in the one never fits the other.
- */
-async function wideFallback(page: Page, variable: string, font: string) {
-  await page.route('**/wide-fallback.ttf', (route) =>
+const routeWide = (page: Page) =>
+  page.route('**/wide-fallback.ttf', (route) =>
     route.fulfill({ path: resolve(repoRoot, 'packages/ui/src/fonts/Carlito-Regular.ttf') }),
   )
-  await page.addInitScript(
-    ([name, value]) =>
-      document.addEventListener('DOMContentLoaded', () => {
-        const style = document.createElement('style')
-        style.textContent =
-          "@font-face { font-family: 'Wide'; src: url('/wide-fallback.ttf'); size-adjust: 300%; }"
-        document.head.append(style)
-        void document.fonts.load("16px 'Wide'", 'aж')
-        document.documentElement.style.setProperty(name, value)
-      }),
-    [variable, `'${font}', 'Wide'`] as const,
-  )
+
+/**
+ * Runs in the page: the UI font variable as `font`, then a fallback three times as wide, on
+ * any system: what is measured in the one never fits the other.
+ */
+const wideFallback = async ([variable, font]: readonly [string, string]) => {
+  if (document.readyState === 'loading')
+    await new Promise((parsed) => document.addEventListener('DOMContentLoaded', parsed))
+  const style = document.createElement('style')
+  style.textContent =
+    "@font-face { font-family: 'Wide'; src: url('/wide-fallback.ttf'); size-adjust: 300%; }"
+  document.head.append(style)
+  document.documentElement.style.setProperty(variable, `'${font}', 'Wide'`)
+  await document.fonts.load("16px 'Wide'", 'aж')
 }
 
 /** Whether the page or frame `root` is in has loaded a face of `family` that covers `char`. */
@@ -65,7 +63,8 @@ const hasFace = (root: Locator, family: string, char: string) =>
 
 test("Home's format bubbles fit the UI font that arrives late", async ({ page }) => {
   const release = await hold(page, /JetBrainsMono-latin/)
-  await wideFallback(page, '--font-mono', 'JetBrains Mono')
+  await routeWide(page)
+  await page.addInitScript(wideFallback, ['--font-mono', 'JetBrains Mono'] as const)
   // the page's load event can wait for the held font
   await page.goto('/', { waitUntil: 'commit' })
   const lists = page.locator('.card-format-list')
@@ -101,11 +100,14 @@ for (const { kind, foldedGroups, most } of [
     page,
   }) => {
     const release = await hold(page, /Inter-cyrillic/)
-    await wideFallback(page, '--font-ui', 'Inter')
+    await routeWide(page)
     await page.goto(`/#/new/${kind}`)
     const frame: FrameLocator = await editor(page, kind)
     const html = frame.locator('html')
     const folded = frame.locator(foldedGroups)
+    // not an init script: Firefox runs none in the editor's frame
+    const inside = await (await html.elementHandle())!.ownerFrame()
+    await inside!.evaluate(wideFallback, ['--font-ui', 'Inter'] as const)
     await page.locator('#language-button').click()
     await page.locator('.language-menu [role="menuitemradio"][lang="ru-RU"]').click()
     await expect(html).toHaveAttribute('lang', 'ru-RU')
