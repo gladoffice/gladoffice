@@ -25,7 +25,10 @@ function runOf(userData: string, extraSwitches: string[], extraEnv: Record<strin
   Object.assign(env, extraEnv)
   const switches = [...extraSwitches]
   if (process.platform === 'linux') {
-    delete env.WAYLAND_DISPLAY
+    // GTK draws the system dialogs, and without a name it takes `wayland-0`, the desktop of the
+    // person at the machine: only a name nobody serves keeps it away
+    env.WAYLAND_DISPLAY = 'gladoffice-e2e-none'
+    delete env.XDG_SESSION_TYPE
     if (process.env.GLADOFFICE_E2E_DISPLAY) env.DISPLAY = process.env.GLADOFFICE_E2E_DISPLAY
     else {
       delete env.DISPLAY

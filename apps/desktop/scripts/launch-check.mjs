@@ -35,7 +35,9 @@ export function launchCheck(executable, { timeoutMs = 60_000, args = [] } = {}) 
   // store none
   const env = { ...process.env, GLADOFFICE_USER_DATA: userData, LC_ALL: 'en_US.UTF-8' }
   delete env.DISPLAY
-  delete env.WAYLAND_DISPLAY
+  // without a name GTK takes `wayland-0`, the desktop of the person at the machine
+  env.WAYLAND_DISPLAY = 'gladoffice-check-none'
+  delete env.XDG_SESSION_TYPE
   const child = spawn(
     executable,
     ['--ozone-platform=headless', '--use-angle=swiftshader', ...args],
