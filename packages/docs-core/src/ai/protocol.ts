@@ -4,7 +4,12 @@ import type { Editor } from '@tiptap/core'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'
 import type { PmNode } from '../editor/convert'
-import { inheritFrom, inheritTableFormatting, sameBlockRole } from './inherit-formatting'
+import {
+  currentEquations,
+  inheritFrom,
+  inheritTableFormatting,
+  sameBlockRole,
+} from './inherit-formatting'
 import { withHeadingStyles } from './heading-style'
 import { TRACK_IGNORE } from '../editor/revisions'
 import { countWords } from '../word-count'
@@ -293,12 +298,13 @@ export function inheritBlockFormatting(
   anchors: boolean,
 ): PmNode[] {
   const doc = editor.state.doc
-  const templates: Array<{ node: ProseMirrorNode; at: number }> = []
+  const templates: Array<{ node: ProseMirrorNode; at: number; equations: ProseMirrorNode[] }> = []
   const tables: Array<{ node: ProseMirrorNode; at: number }> = []
   for (let i = startIndex; i <= Math.min(endIndex, doc.childCount - 1); i++) {
     const node = doc.child(i)
     if (isTrackedDeleted(node)) continue
-    if (TRACKABLE_TYPES.has(node.type.name)) templates.push({ node, at: i })
+    if (TRACKABLE_TYPES.has(node.type.name))
+      templates.push({ node, at: i, equations: currentEquations(node) })
     else if (node.type.name === 'docTable') tables.push({ node, at: i })
   }
   if (templates.length === 0 && tables.length === 0) return nodes
@@ -334,7 +340,11 @@ export function inheritBlockFormatting(
     // order lends its formatting but not its docxIndex
     const anchor = anchors && templates[j].at > lastAnchored
     if (anchor) lastAnchored = templates[j].at
-    return inheritFrom(templates[j].node, next, { anchor, first })
+    return inheritFrom(templates[j].node, next, {
+      anchor,
+      first,
+      equations: templates[j].equations,
+    })
   })
 }
 
