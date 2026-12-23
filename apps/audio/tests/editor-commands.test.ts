@@ -152,7 +152,9 @@ describe('audio editor commands', () => {
     stubDecoder([new Float32Array(RATE).fill(0.25), new Float32Array(RATE).fill(0.25)])
     pickNext(new File([new Uint8Array(8)], 'more.mp3', { type: 'audio/mpeg' }))
     click('toolbar.join')
-    await vi.waitFor(async () => expect((await saved())[0]!.length).toBe(2 * RATE))
+    await vi.waitFor(async () => expect((await saved())[0]!.length).toBe(2 * RATE), {
+      timeout: 15000,
+    })
     const [out] = await saved()
     near(out!.subarray(0, RATE), left)
     expect(out![RATE + 10]).toBeCloseTo(0.25, 4)

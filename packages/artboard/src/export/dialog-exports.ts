@@ -237,7 +237,10 @@ export async function astroExport(
     blog = astroBlog(doc, folder, htmlPageFiles(doc, kind), await standardStrings(lang), lang)
   }
   const title = doc.site?.title || doc.name || name
-  return { blob: zipFiles(astroProject(folder, name, blog, title)), file: `${name}-astro.zip` }
+  return {
+    blob: await zipFiles(astroProject(folder, name, blog, title)),
+    file: `${name}-astro.zip`,
+  }
 }
 
 /** the Export dialog's Seconds per page at its start (5 s) */

@@ -789,10 +789,10 @@ fn write_package(
     let mut sheet_bytes = 0;
     for position in 0..source.len() {
         let entry = source.by_index_raw(position)?;
-        if entry.name() == SHARED_STRINGS {
+        if entry.name()? == SHARED_STRINGS {
             continue;
         }
-        if entry.name() == sheet_path {
+        if entry.name()? == sheet_path {
             drop(entry);
             writer.start_file(sheet_path, options)?;
             sheet_bytes = write_sheet(&mut writer, sheet, &mut texts)?;

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import '../late/words'
   import { RotateCcw } from '../vendor/lucide/icons'
   import { FlipHorizontal2, FlipVertical2, RotateCw } from '../vendor/lucide/late-icons'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'

@@ -6,6 +6,7 @@ import {
   createAnnotation,
   deleteAnnotation,
   ensureAnnotationThreadNames,
+  mayHaveAnnotations,
   readAnnotations,
   updateAnnotation,
   type AnnotationInfo,
@@ -36,7 +37,7 @@ export function pageAnnotations(
     // Reading every page's comments must not keep every page loaded in PDFium.
     const loaded = doc.hasLoadedPage(pageIndex);
     try {
-      list = readAnnotations(doc, pageIndex);
+      list = mayHaveAnnotations(doc, pageIndex) ? readAnnotations(doc, pageIndex) : [];
     } catch {
       list = [];
     } finally {

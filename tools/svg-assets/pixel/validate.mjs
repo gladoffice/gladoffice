@@ -130,6 +130,7 @@ function main(argv) {
   }
   const list = listFile ? JSON.parse(readFileSync(listFile, 'utf8')) : null
   const files = collectPx(args)
+  if (!files.length) throw new Error(`no .px file in ${args.join(', ')}`)
   const results = validate(files, { palettes: loadPalettes(paletteDir), list, requireSvg })
   const seen = new Set(results.map((r) => r.id))
   const missing = list ? list.map((r) => r.id).filter((id) => !seen.has(id)) : []

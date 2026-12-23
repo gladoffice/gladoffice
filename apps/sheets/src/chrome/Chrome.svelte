@@ -10,6 +10,7 @@
   import { tick, untrack } from 'svelte'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
+  import { createFocusKeeper } from '@gladoffice/ui/keep-focus'
   import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
   import { tabListKeydown } from '@gladoffice/ui/tab-keys'
   import { sheetContextMenuAction } from '../renderer/sheet-context-menu'
@@ -49,24 +50,28 @@
   let groupPop = $state<HTMLDivElement | null>(null)
   let popAt = $state({ left: 0, top: 0 })
   let fitting = 0
+  const focus = createFocusKeeper(() => [...ribbon.children])
   // Shrinks in Excel's order: labels under large buttons first, then whole groups from the
   // right.
   async function fit(): Promise<void> {
     const run = ++fitting
     const overflows = () => ribbon.scrollWidth > ribbon.clientWidth + 1
+    focus.hold()
     folded = 0
     compact = false
     await tick()
-    if (run !== fitting || !overflows()) return
+    if (run !== fitting) return
+    if (!overflows()) return focus.release()
     compact = true
     await tick()
     while (run === fitting && folded < groups.length && overflows()) {
       folded++
       await tick()
     }
+    if (run !== fitting) return
     // a group that no longer folds has no menu to keep open
-    if (run === fitting && openGroup !== null && openGroup < groups.length - folded)
-      openGroup = null
+    if (openGroup !== null && openGroup < groups.length - folded) openGroup = null
+    focus.release()
   }
   // A fit still awaiting a tick when the chrome goes away stops there.
   $effect(() => () => {

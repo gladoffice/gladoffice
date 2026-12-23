@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   PIN_READERS,
   changedFiles,
@@ -100,6 +101,12 @@ test('planChecks runs tests and typechecks of touched workspaces and their depen
     'bun run check:english-comments',
     'bun run check:home-paths',
     'bun run check:licence-headers',
+    'bun run check:file-size',
+    'bun run check:imports',
+    'bun run check:layers',
+    'bun run check:cycles',
+    'bun run check:worker-imports',
+    'bun run check:core-env',
     'bun run check:duplicates',
     'bun run check:shortcut-notation',
     'bun run check:native-controls',
@@ -192,6 +199,28 @@ test('planChecks maps tools to their tests, changed specs and helpers to their s
   assert.deepEqual(plan.rootWide, ['package.json'])
 })
 
+test('a changed dependency patch needs a full run', () => {
+  const plan = planChecks({ changed: ['patches/a@1.patch'], workspaces, e2eImports })
+  assert.deepEqual(plan.rootWide, ['patches/a@1.patch'])
+})
+
+test('a prompt guide counts as code of its workspace, a README does not', () => {
+  const touched = (file) => planChecks({ changed: [file], workspaces, e2eImports }).touched
+  assert.deepEqual(touched('packages/music-core/src/ai/prompts/base.md'), ['packages/music-core'])
+  assert.deepEqual(touched('packages/music-core/README.md'), [])
+  assert.deepEqual(touched('packages/music-core/CHANGELOG.md'), [])
+})
+
+test('planChecks names the source gates for own code, the dependency gate for a package.json', () => {
+  const commands = (file) => planChecks({ changed: [file], workspaces, e2eImports }).commands
+  const gates = ['file-size', 'imports', 'layers', 'cycles', 'worker-imports', 'core-env']
+  const source = commands('packages/music-core/src/score.ts')
+  for (const gate of gates) assert.ok(source.includes(`bun run check:${gate}`), gate)
+  assert.ok(!source.includes('bun run check:new-deps'))
+  assert.ok(commands('packages/music-core/package.json').includes('bun run check:new-deps'))
+  assert.ok(commands('package.json').includes('bun run check:new-deps'))
+})
+
 test('planChecks runs every test file of a tool split by topic (name-topic.test.mjs)', () => {
   const plan = planChecks({
     changed: ['tools/check-web-build.mjs'],
@@ -281,6 +310,58 @@ test('a large diff gives short commands and a summarised report', () => {
   assert.match(wide, /30 spec files: run the whole suite/)
   assert.doesNotMatch(wide, /s29\.spec/)
   assert.match(wide, /^ {2}… and 5 more checks \(--json lists them\)$/m)
+})
+
+test('changedFiles names both paths of a moved file', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-test-affected-'))
+  try {
+    const git = (...args) =>
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: root })
+    git('init', '-q', '-b', 'next')
+    writeFileSync(join(root, 'old.ts'), 'export const a = 1\n'.repeat(40))
+    git('add', '.')
+    git('commit', '-q', '-m', 'seed')
+    git('mv', 'old.ts', 'new.ts')
+    assert.deepEqual(changedFiles('next', root), ['new.ts', 'old.ts'])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('a passing run with a changed root file succeeds and says the full suite is still needed', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-test-affected-'))
+  try {
+    const source = fileURLToPath(new URL('../..', import.meta.url))
+    for (const dir of ['apps', 'packages', 'e2e/web', 'tools'])
+      mkdirSync(join(root, dir), { recursive: true })
+    for (const path of [
+      'corpus/corpus.mjs',
+      'packs',
+      'check-replacements.mjs',
+      'test-affected.mjs',
+    ])
+      cpSync(join(source, 'tools', path), join(root, 'tools', path), { recursive: true })
+    symlinkSync(join(source, 'node_modules'), join(root, 'node_modules'), 'junction')
+    writeFileSync(join(root, '.gitignore'), 'node_modules\n')
+    writeFileSync(join(root, 'bun.lock'), 'lock')
+    const scripts = { 'check:home-paths': 'echo ran-home-paths' }
+    writeFileSync(join(root, 'package.json'), JSON.stringify({ private: true, scripts }))
+    const git = (...args) =>
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: root })
+    git('init', '-q', '-b', 'next')
+    git('add', '.')
+    git('commit', '-q', '-m', 'seed')
+    writeFileSync(join(root, 'bun.lock'), 'changed')
+    const run = spawnSync(process.execPath, ['tools/test-affected.mjs', '--run'], {
+      cwd: root,
+      encoding: 'utf8',
+    })
+    assert.equal(run.status, 0, run.stderr)
+    assert.match(run.stdout, /ran-home-paths/)
+    assert.match(run.stdout, /bun\.lock.*the full suite is still needed.*\n$/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
 test("changedFiles reads a diff past git's 1 MB default output", () => {

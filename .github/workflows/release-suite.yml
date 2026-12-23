@@ -58,7 +58,6 @@ on:
 permissions:
   contents: read
 env:
-  LINUX_SHARDS: 8
   OS_SHARDS: 8
 jobs:
   build:
@@ -108,7 +107,20 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        # as many as make every shard about as long, about 30 minutes of tests: GitHub starts
+        # waiting jobs in no fixed order, so a long one may be the last
+        include:
+          - { browser: chromium, shards: 6 }
+          - { browser: firefox, shards: 8 }
+          - { browser: webkit, shards: 10 }
+        exclude:
+          - { browser: chromium, shard: 7 }
+          - { browser: chromium, shard: 8 }
+          - { browser: chromium, shard: 9 }
+          - { browser: chromium, shard: 10 }
+          - { browser: firefox, shard: 9 }
+          - { browser: firefox, shard: 10 }
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -125,18 +137,20 @@ jobs:
         uses: ./.github/actions/test-tools
       - name: The build
         uses: ./.github/actions/web-dist
-      - name: Round trips, shard ${{ matrix.shard }} of ${{ env.LINUX_SHARDS }}
+      - name: Round trips, shard ${{ matrix.shard }} of ${{ matrix.shards }}
         shell: bash
         env:
           GLADOFFICE_E2E_SET: full
           GLADOFFICE_TEST_URL: http://127.0.0.1:4174
           PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-report
+          # the report job puts every shard's file in one folder
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: ${{ matrix.browser }}-${{ matrix.shard }}.zip
         run: |
+          specs=$(node tools/ci/e2e-shard.mjs linux ${{ matrix.browser }} ${{ matrix.shard }}/${{ matrix.shards }})
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
           tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           bunx playwright test -c e2e/web/playwright.config.ts --project=${{ matrix.browser }} \
-            --shard=${{ matrix.shard }}/${{ env.LINUX_SHARDS }} --reporter=list,blob \
-            --global-timeout=9000000
+            $specs --reporter=list,blob --global-timeout=9000000
       - name: Shard report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -213,14 +227,16 @@ jobs:
           GLADOFFICE_E2E_SET: full
           GLADOFFICE_TEST_URL: http://127.0.0.1:4174
           PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-report
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: ${{ matrix.target.browser }}-${{ matrix.shard }}.zip
         run: |
+          specs=$(node tools/ci/e2e-shard.mjs ${{ matrix.target.name }} ${{ matrix.target.browser }} \
+            ${{ matrix.shard }}/${{ env.OS_SHARDS }})
           bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
           tools/ci/wait-for-url.sh preview.log http://127.0.0.1:4174/
           # Playwright stops half an hour before the job does, so a slow shard still lists its
           # failures and writes its report (macOS WebKit's shard 1, 2026-12-21)
           bunx playwright test -c e2e/web/playwright.config.ts --project=${{ matrix.target.browser }} \
-            --shard=${{ matrix.shard }}/${{ env.OS_SHARDS }} --reporter=list,blob \
-            --global-timeout=16200000
+            $specs --reporter=list,blob --global-timeout=16200000
       - name: Shard report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -501,7 +517,9 @@ jobs:
           if-no-files-found: ignore
 
   # The visual diff (e2e/web/visual-diff.spec.ts) against the baselines of the last run
-  # whose visual diff passed. Only a run started with record-visual-baselines records them;
+  # whose visual diff passed, of this commit or one before it, on any branch: a release
+  # candidate's new branch has none of its own (rel-dev5, 2026-12-23), and a look recorded on a
+  # dropped branch is no measure. Only a run started with record-visual-baselines records them;
   # without any the job fails, so it never passes without a comparison. An artifact, not a
   # cache: GitHub evicts a cache early, and every pass renews the artifact's 90 days.
   visual-diff:
@@ -531,17 +549,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # from this branch or main, and never from a fork's run
-          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=visual-baselines&per_page=100" \
-            --jq '[.artifacts[] | select((.expired | not)
-              and .workflow_run.head_repository_id == .workflow_run.repository_id
-              and (.workflow_run.head_branch | IN("main", env.GITHUB_REF_NAME)))]
-              | sort_by(.created_at) | last | .workflow_run.id // empty')"
+          run="$(tools/ci/last-artifact.sh visual-baselines "$GITHUB_SHA")"
           if [ -z "$run" ]; then
             echo "::error::There are no visual-diff baselines to compare with. Start the suite with record-visual-baselines to record them."
             exit 1
           fi
-          echo "Baselines of run $run"
           gh run download "$run" --repo "$GITHUB_REPOSITORY" --name visual-baselines --dir visual-baselines
       - name: Compare with the baselines, or record them
         shell: bash
@@ -696,10 +708,13 @@ jobs:
   # (file kinds, top bar, tokens, strings); Lighthouse on their pages in full and sites
   sites:
     if: ${{ !startsWith(inputs.level, 'macos-') }}
+    permissions:
+      contents: read
+      # the renders are an earlier run's artifact
+      actions: read
     runs-on: ubuntu-latest
-    # the renders alone took 122 minutes from nothing (run 50803287806); with the cache below
-    # they are redone only for templates that changed. Deliberately wide: 143 minutes in all
-    # that day
+    # the renders alone take about 95 minutes from nothing; with the last run's they are redone
+    # only for templates that changed. Deliberately wide: 143 minutes in all on 2026-12-21
     timeout-minutes: 300
     steps:
       - name: Checkout
@@ -714,27 +729,46 @@ jobs:
           build: 'true'
           packs: all
           browsers: chromium firefox webkit
-      # its own renders, else the deploy's (release-web.yml; the renders hold placeholders for
-      # the picture and font sites, so every build of the site can start from them). It saves
-      # under a prefix the deploy's `styles-renders-` restore never matches: a suite run with a
-      # bad pack fetch must not hand its renders to a deploy
-      - name: Style site renders cache
+      # the last suite's renders, whatever its branch (render.mjs keeps only those whose template
+      # is unchanged), else the deploy's (release-web.yml; the renders hold placeholders for the
+      # picture and font sites, so every build of the site can start from them). An artifact, not
+      # a cache: a branch's cache is no other branch's, and GitHub evicted all of them within
+      # hours (run 51378535232 rendered everything again). The deploy never reads it: a suite run
+      # with a bad pack fetch must not hand its renders to a deploy
+      - name: Style site renders of the last run
+        id: renders
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run="$(tools/ci/last-artifact.sh suite-styles-renders)"
+          if [ -z "$run" ]; then exit 0; fi
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name suite-styles-renders
+          tar --zstd -xf styles-renders.tar.zst
+          echo "found=true" >> "$GITHUB_OUTPUT"
+      - name: Style site renders of the last deploy
+        if: steps.renders.outputs.found != 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/styles-site/.cache
-          key: suite-styles-renders-${{ github.run_id }}
-          restore-keys: |
-            suite-styles-renders-
-            styles-renders-
+          key: styles-renders-none
+          restore-keys: styles-renders-
       - name: Build the style site
         run: bun run build:styles-site
       # kept even when a later step fails, so the next run renders only what changed
+      - name: Pack the style site renders
+        if: ${{ !cancelled() }}
+        run: tar --zstd -cf styles-renders.tar.zst apps/styles-site/.cache
       - name: Keep the style site renders
         if: ${{ !cancelled() }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          path: apps/styles-site/.cache
-          key: suite-styles-renders-${{ github.run_id }}
+          name: suite-styles-renders
+          path: styles-renders.tar.zst
+          compression-level: 0
+          retention-days: 90
+          if-no-files-found: error
+          overwrite: true
       # the built-site tests skip without a build; here they must run (docs/testing/ci.md)
       - name: Built style site tests
         env:

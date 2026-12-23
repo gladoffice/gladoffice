@@ -5,6 +5,7 @@
   // In a git folder the versions are the folder's history, with their messages, notes and
   // what each changed (docs/spec/git-folder.md, Version history in a git folder).
   // Loaded the first time it opens, with the store (one chunk, `version-history`).
+  import { untrack } from 'svelte'
   import { htmlLang } from '@gladoffice/i18n'
   import { type GitVersion, type OfficeFile, platform } from '@gladoffice/platform'
   import { currentLang, t } from '../i18n/runtime.svelte'
@@ -33,6 +34,8 @@
   let dialog = $state<HTMLDialogElement>()
   /** the tab the dialog opened for: its editor gets the focus back */
   let shown: Tab | undefined
+  /** the file whose versions were asked for last */
+  let listed: OfficeFile | undefined
   let rows = $state.raw<Row[]>()
   let selected = $state<string>()
   /** the document's path in its git folder, when it is in one */
@@ -106,7 +109,18 @@
     if (!dialog.open) dialog.showModal()
     shown = open
     gitPath = undefined
-    reload(open)
+    // a save replaces the tab's file: the effect below lists its version, with no reset
+    untrack(() => {
+      listed = open.file
+      reload(open)
+    })
+  })
+  $effect(() => {
+    const open = tab
+    const file = open?.file
+    if (!open || file === listed) return
+    listed = file
+    untrack(() => load(open)).catch((error: unknown) => failed(open, error))
   })
   $effect(() => {
     if (!tab && dialog?.open) dialog.close()

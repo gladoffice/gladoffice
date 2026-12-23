@@ -12,6 +12,7 @@ import {
   sniffBits,
   sniffCodec,
   sniffRate,
+  summarySteps,
   type Channels,
   type Label,
 } from '@gladoffice/audio-core'
@@ -87,6 +88,11 @@ export function decodeFailure(
   return sniffCodec(bytes) ? 'cannotDecode' : 'damaged'
 }
 
+/** makes what the waveform's first drawing needs of a sound, which else holds the page for it */
+async function summarise(channels: Channels, signal: AbortSignal | undefined): Promise<void> {
+  for (const channel of channels) await inSlices(summarySteps(channel), signal)
+}
+
 /**
  * The file's samples. The browser's decoder cannot be stopped: an aborted `signal` drops
  * its answer (docs/spec/audio.md, Long actions). `decoding` runs just before that decoder
@@ -107,6 +113,7 @@ export async function decodeAudio(
     try {
       const wav = await inSlices(readWavSteps(bytes), signal)
       const labels = await wavLabels(bytes)
+      await summarise(wav.channels, signal)
       return {
         channels: wav.channels,
         sampleRate: wav.sampleRate,
@@ -131,6 +138,7 @@ export async function decodeAudio(
   const gapless = buffer.sampleRate === sampleRate ? mp3Gapless(bytes) : undefined
   const range = gapless && mp3Trim(channels[0]?.length ?? 0, gapless)
   if (range) channels = channels.map((c) => c.subarray(...range))
+  await summarise(channels, signal)
   const codec = sniffCodec(bytes)
   return {
     channels,

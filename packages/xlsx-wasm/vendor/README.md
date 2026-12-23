@@ -6,7 +6,7 @@ Source: crates.io `ironcalc` 0.7.1 and `ironcalc_base` 0.7.1; original repositor
 
 ## ironcalc
 
-The source is retained unchanged except for two edits, each marked Modified by GladOffice. `ironcalc/Cargo.toml` changes only the ZIP dependency to `default-features = false, features = ["deflate"]`. OOXML ZIPs use DEFLATE/STORED. This excludes unused bzip2/zstd C build dependencies and AES encryption from the browser module; password-encrypted/other-codec files are not supported.
+The source is retained unchanged except for three edits, each marked Modified by GladOffice. `ironcalc/Cargo.toml` changes only the ZIP dependency to `default-features = false, features = ["deflate"]`. OOXML ZIPs use DEFLATE/STORED. This excludes unused bzip2/zstd C build dependencies and AES encryption from the browser module; password-encrypted/other-codec files are not supported. Since 2026-12-23 it is `zip` 9.1 or later instead of 0.6 (advisories GHSA-m665-v7pm-7grj, GHSA-q7v9-x93c-xqv3 and GHSA-8hxf-qr8p-62x4), the version calamine and our own reader use, so every reader of a workbook in the engine resolves an archive the same way; `ironcalc/src/export/mod.rs` names the options type `SimpleFileOptions` for it.
 
 `ironcalc/src/import/worksheets.rs` (2026-11-19, owner-approved): the worksheet relationships loop skips non-element children (`.filter(|node| node.is_element())`). Upstream reads every child of `<Relationships>`, so the whitespace text LibreOffice writes between the elements failed the import with `Missing "Type" XML attribute` for any LibreOffice workbook with a table, comments or a drawing. Reported for upstream (IronCalc `xlsx/src/import/worksheets.rs`, `load_sheet_rels`); drop this edit when a release carries the fix.
 
@@ -44,4 +44,4 @@ To compare with upstream: `diff -r` against `~/.cargo/registry/src/*/ironcalc_ba
 
 ## Both
 
-Upstream dual license is MIT OR Apache-2.0. Both original license texts are retained. This vendor tree is third-party source, not new GladOffice-authored code, apart from the two new files above. The native sidecar crate (`apps/sheets/native/xlsx-engine`, built natively only for its own `cargo test`) still resolves the unmodified registry crates; only the WASM crate, which the browser, the desktop app and the CLI all use, applies these patches.
+Upstream dual license is MIT OR Apache-2.0. Both original license texts are retained. This vendor tree is third-party source, not new GladOffice-authored code, apart from the two new files above. Every crate that builds the engine applies these patches: the WASM crate, the desktop and mobile workspaces, and since 2026-12-23 the engine's own crate (`apps/sheets/native/xlsx-engine`), so its `cargo test` runs the code that ships.

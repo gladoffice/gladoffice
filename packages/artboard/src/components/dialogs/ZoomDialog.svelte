@@ -5,6 +5,7 @@
   import { sectionRanges } from '../../sections/sections'
   import { pageHeight } from '../../utils/pages'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
+  import { errorToast } from '../overlays.svelte'
   import Modal from '../ui/Modal.svelte'
   import { ui } from '../uiState.svelte'
   import { insertSectionZooms, insertSlideZooms } from './zoom'
@@ -14,7 +15,10 @@
   const sections = $derived(ui.dialog === 'zoom-section')
   let picked = $state<string[]>([])
   let busy = $state(false)
+  /** the pictures of an opening closed meanwhile never close the next one */
+  let opening = 0
   const close = () => {
+    opening++
     picked = []
     ui.dialog = null
   }
@@ -35,14 +39,17 @@
 
   async function insert() {
     busy = true
+    const mine = opening
     try {
       // in the deck's order
       const ids = items.map((i) => i.id).filter((id) => picked.includes(id))
       if (sections) await insertSectionZooms(ids)
       else await insertSlideZooms(ids)
+      if (opening === mine) close()
+    } catch (error) {
+      errorToast(t('The design could not be changed.'), error)
     } finally {
       busy = false
-      close()
     }
   }
 </script>

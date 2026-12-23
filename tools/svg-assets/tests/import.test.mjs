@@ -119,6 +119,21 @@ test('import puts approved assets into their bundles and rebuilds the index', as
   assert.deepEqual(pending.pending, [...TARGETS].sort())
 })
 
+test('an import into a library that is not all there is refused and changes nothing', async () => {
+  const from = [delivery({ [CAT]: fixture(CAT) })]
+  for (const missing of ['bundles/people--flat-cut.json', 'bundles', 'index.json']) {
+    const out = newOut()
+    const files = { [PERSON]: fixture(PERSON), [DOG]: fixture(DOG) }
+    await run({ approved: [PERSON, DOG], from: [delivery(files)], out })
+    rmSync(join(out, missing), { recursive: true })
+    const read = () => filesOf(out).map((rel) => [rel, readFileSync(join(out, rel), 'utf8')])
+    const before = read()
+    for (const dryRun of [true, false])
+      await assert.rejects(run({ approved: [CAT], from, out, dryRun }), /nothing written/, missing)
+    assert.deepEqual(read(), before)
+  }
+})
+
 test('import refuses an index without its format and schema', async () => {
   const out = newOut()
   mkdirSync(out, { recursive: true })

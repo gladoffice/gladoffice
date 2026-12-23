@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The Pen's options: Make selection (Shift adds, Alt subtracts), Fill path, Stroke path and Make shape. -->
 <script lang="ts">
+  import '../../late/words'
   import { selectMode } from '../../selection'
   import type { ToolOptionsProps } from '../context'
   import type { PenHandler } from '../pen'

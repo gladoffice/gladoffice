@@ -101,6 +101,9 @@ function locateCentralDirectory(
   const eocd = last(EOCD_SIG)
   if (eocd < 0) return null
   if (eocd + 22 > bytes.length) throw corrupt('truncated end of central directory')
+  // JSZip refuses it too; the spreadsheet engine's reader would take an earlier end record
+  if (eocd + 22 + u16(eocd + 20) > bytes.length)
+    throw corrupt("the end record's comment runs past the file")
   let disk = u16(eocd + 4)
   let cdDisk = u16(eocd + 6)
   let onDisk = u16(eocd + 8)

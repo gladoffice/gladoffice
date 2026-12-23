@@ -4,7 +4,7 @@
  * library), as the import tool writes them.
  */
 import { writeFileUnshared } from '../../packs/unshared.mjs'
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { measureGlb } from './glb.mjs'
@@ -135,8 +135,13 @@ export function putModel(catalogue, glb, fields) {
   if (other) throw new Error(`id ${id} is already ${other.pack}/${other.sourceId}`)
   if (!CATEGORIES.includes(fields.category)) throw new Error(`unknown category ${fields.category}`)
   const file = `models/${id}.glb`
+  const thumb = `thumbs/${id}.webp`
+  const path = join(FILES, file)
+  // `thumbs` renders only what is missing
+  if (existsSync(path) && !readFileSync(path).equals(glb))
+    rmSync(join(FILES, thumb), { force: true })
   mkdirSync(join(FILES, 'models'), { recursive: true })
-  writeFileUnshared(join(FILES, file), glb)
+  writeFileUnshared(path, glb)
   const tags = [...new Set(fields.tags.map((tag) => tag.toLowerCase().trim()).filter(Boolean))]
   const entry = {
     id,
@@ -153,7 +158,7 @@ export function putModel(catalogue, glb, fields) {
     bytes: glb.length,
     triangles,
     size,
-    thumb: `thumbs/${id}.webp`,
+    thumb,
   }
   catalogue.models = catalogue.models.filter((m) => m.id !== id).concat(entry)
   return entry

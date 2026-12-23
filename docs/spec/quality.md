@@ -13,17 +13,6 @@
 
 - **Test-driven.** A behaviour change starts with a failing test named after the spec's
   acceptance line.
-- **Local unit cache.** An affected workspace suite can reuse its last complete pass on
-  the same inputs. When a suite gains an external input, include it in the key or run
-  that suite every time. Acceptance in
-  `tools/tests/test-green-cache.test.mjs` includes `a transitive dependency edit changes the key`,
-  `an unrelated workspace edit preserves the key`, `a failed suite leaves no green record`
-  and `--no-cache runs a suite with a matching green record`. Review cases include
-  `an ignored locale entry reaches the extension suite`,
-  `changing the test environment reruns the suite`,
-  `a large local file is hashed in chunks and matches its staged content`,
-  `an invalid or unreadable cache warns once and runs the checks` and
-  `a linked worktree reuses the main checkout's default cache`.
 - **Shared-package gates.** Root test and typecheck commands include extracted
   shared packages, including `@gladoffice/markdown-docx`; moving code out of an app
   must not remove its checks from the workspace validation path.
@@ -171,8 +160,10 @@ records than the ones checked: an end record or locator that is not the last of 
 signature in the file, a locator not just before the end record, a ZIP64 record not where it
 points or with extensible data, a classic field without its marker that differs from the
 ZIP64 one, another disk, a per-disk count that differs from the total, a directory that does
-not end where the end records start or holds bytes past its counted records, and a ZIP64
-value from 2^31 up. fflate's `unzipSync`, which reads templates and compressed MusicXML
+not end where the end records start or holds bytes past its counted records, an end record
+whose comment runs past the file (the spreadsheet engine's reader would fall back to an
+earlier end record: another archive; `refuses an end record whose comment runs past the file,
+as JSZip does`), and a ZIP64 value from 2^31 up. fflate's `unzipSync`, which reads templates and compressed MusicXML
 after the gate, follows a locator whatever the end record says and reads an entry's ZIP64
 field only in a ZIP64 archive, so inconsistency is refused rather than reconciled (r3,
 2026-12-03): a locator before an end record without a marker, an entry ZIP64 field in an
@@ -193,6 +184,12 @@ gate caps the part count, directory entries included, from the end record before
 any record (`packages/zip-gate/tests/zip64.test.ts`; `packages/platform/tests/unzip-capped.test.ts`:
 `a small zip written as ZIP64 opens within the same caps`, `a directory with records past
 its count, or another count on this disk, is refused`).
+
+The spreadsheet engine reads the same bytes in Rust: its own readers, calamine and IronCalc
+share one `zip` crate (9.1 or later since 2026-12-23; before, three versions of it), which goes
+by the central directory and never extracts to disk. A workbook the page and the engine could
+read as two is refused by the gate, or both read the same parts
+(`apps/sheets/tests/zip-readers.test.ts`).
 
 | Kind                                    | Parser (where it runs)                                                                                                                                                                                     | Protections                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -801,7 +798,9 @@ sizes of the build report`; the whole `editor-preload.json` is not on the path).
   from its build, where that lowered them: Docs 5,560 (measured 5,401 ms), Slides and Design
   6,970 (6,771 ms), Audio 810 (796 ms); every other kind kept its budget, as its measured value
   plus 3 % would have raised it. Image 867 (coordinator, 2026-12-07): the owner-mandated shared
-  Select (LazySelect, 2.6 KB) for the Layers blend mode, which is on the open screen. A change that pushes an editor over its time budget is trimmed, merged or
+  Select (LazySelect, 2.6 KB) for the Layers blend mode, which is on the open screen. Sheets
+  15,520 (measured 15,516, 2026-12-23): `zip` 9.10, which fixes three advisories, makes the
+  engine 25 KB Brotli larger (its writer inlines the zopfli encoder calamine turns on). A change that pushes an editor over its time budget is trimmed, merged or
   deferred, never budgeted in. The byte caps stay as a second guard: Docs' and Sheets'
   first-open Brotli (below), Slides' first-open CSS, the image editor's first open
   (image-editor.md, Budgets) and each viewer's own code (viewers.md, Budgets). The number of
@@ -1320,8 +1319,13 @@ preview worker, within its gzip budget`.
   `apps/` and `packages/` except the engine packages (`check-theme-colors`, with a short
   list of intended exceptions in the script). The artboard editor's components take the
   tokens of `packages/artboard/src/theme.css` (`on-brand`, `scrim`/`on-scrim`,
-  `danger`/`danger-strong`, `warning`, `success`, `note`, `show`).
-- **English** in code and tracked docs (`check-english-comments`).
+  `danger`/`danger-strong`, `warning`, `success`, `note`, `show`). A raw colour is a hex value,
+  a colour function or a named colour in any declaration but a custom property's. Acceptance
+  (`tools/tests/check-theme-colors.test.mjs`):
+  `a raw colour in a declaration is refused in every notation CSS has`,
+  `tokens, their definitions, comments, names and selectors are no raw colour`.
+- **English** in code and tracked docs (`check-english-comments`): no Chinese in a comment, and
+  no Japanese or Russian prose; a quoted name or a single glyph of those two is fine.
 - **Typed tools** (architecture refactor K2, 2026-11-15). Our own Node tools stay plain
   JavaScript (`.mjs`) and are type-checked with JSDoc: `tsc` with `allowJs` and `checkJs`
   under the strict base settings, except `noImplicitAny` (an untyped parameter stays
@@ -1814,7 +1818,7 @@ trigger without anchor positioning`, `Docs ribbon palettes in Page and Table men
 their trigger and close on Escape` (`e2e/web/docs-ribbon-menus.spec.ts`).
 - **Long tasks yield** between chunks (a page, a batch of rows, a frame) with `yieldToMain`
   (`@gladoffice/platform/yield-to-main`): `scheduler.yield()` where the browser has it, else
-  `setTimeout(0)`. Waits that must let a message from a worker or the shell in first (the
+  a `MessageChannel` task, which a hidden tab does not hold back as it does timers. Waits that must let a message from a worker or the shell in first (the
   music render worker, the PDF page tools' checkpoint) and waits for an encoder queue or an
   asynchronous commit keep their own timer. Acceptance: `yieldToMain uses scheduler.yield
 where the browser has it`, `yieldToMain falls back to a new task without scheduler.yield`
@@ -1822,7 +1826,16 @@ where the browser has it`, `yieldToMain falls back to a new task without schedul
   that yields between small steps: `inSlices` (`@gladoffice/platform/slices`) runs it on a page
   in 12 ms slices, each a task of its own, and `atOnce` where nothing waits (the CLI, a
   worker). Users: the first template search, 7z, zip and WOFF2 in the viewers, the WAV reader,
-  the password hash of encrypted Word files. Acceptance: `inSlices lets other tasks run
+  the audio mix and the first waveform, the password hash of encrypted Word files, the pages of
+  an HTML export. The last step of a design's export is one long call, so it runs in the
+  `.glad` worker, or on the page where there is none: the zip of an HTML, Astro or SVG export
+  and the Office repair of a PowerPoint file (`packages/artboard/src/export/glad-package.ts`);
+  a PowerPoint export yields after each slide. Acceptance: `an export's zip and the Office
+repair run in the .glad worker, byte for byte as on the page`, `an export whose worker stops is
+refused, one whose worker cannot load is made on the page`
+  (`packages/artboard/src/export/glad-off-thread.test.ts`), `an HTML export leaves the page
+free between its pages` (`packages/artboard/src/export/html/bundle-slices.test.ts`), `a
+PowerPoint export yields after each slide` (`packages/pptx-artboard/tests/export-yields.test.ts`). Acceptance: `inSlices lets other tasks run
 between slices and returns the result`, `inSlices stops at the next slice once aborted`
   (`packages/platform/tests/slices.test.ts`).
 - **Feedback paints before heavy work.** A long action sets its busy state or progress,
@@ -2166,7 +2179,11 @@ drafts of its own.
   Mesh warp, Liquify, a Move frame or a text box is open (a capture would apply it; acceptance:
   `a background capture waits while a picture warp is open`) or a press is held (a stroke, a
   drag: the capture never cuts it, however long it lasts; `a press held is a reason for a
-recovery copy to wait: held() until its release`), or while a long action holds the editor
+recovery copy to wait: held() until its release`), while the dialog of Layer Style or an
+  adjustment layer is open (its preview is in the document, and Cancel is no edit that would
+  replace the copy; `a recovery copy waits while a dialog's preview is on the picture`; any other
+  dialog holds up no copy: `a recovery copy is made while a dialog without a preview on the
+picture is open`), or while a long action holds the editor
   (an agent's batch, Smart Upscale & Enhance's dialog: the copy would hold what may roll back).
   Design never
   waits. A text box being typed in on a slide or a design is captured as typed and stays

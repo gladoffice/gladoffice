@@ -23,6 +23,7 @@ import {
   PERMISSION,
 } from '@/engine/pdfium/security';
 import { setPlatform, type Platform } from '@/platform';
+import { recordToasts } from './toasts';
 
 beforeAll(() => initI18n());
 afterEach(() => documentStore.getState().close());
@@ -119,13 +120,13 @@ it("PDF Insert adds other files' pages to a password-protected document and keep
   expect(uiStore.getState().busy).toBeNull();
 });
 
-async function noCopyPdf(): Promise<Uint8Array> {
+async function noCopyPdf(denied: number = PERMISSION.COPY): Promise<Uint8Array> {
   const doc = await PdfDocument.open(await makeFixture('text'));
   try {
     encryptDocument(doc, {
       userPassword: '',
       ownerPassword: 'owner',
-      permissions: ALL_PERMISSIONS & ~PERMISSION.COPY,
+      permissions: ALL_PERMISSIONS & ~denied,
     });
     return doc.save();
   } finally {
@@ -155,4 +156,21 @@ it('PDF Insert refuses pages of a PDF that does not allow copying and leaves the
   expect(documentStore.getState().file!.bytes).toBe(before);
   expect(historyStore.getState().past).toHaveLength(0);
   uiStore.getState().clearError();
+});
+
+it('PDF Insert refuses a document that forbids changes, before any file is converted, and Create still works', async () => {
+  const convertToPdf = vi.fn(async () => makeFixture('two-pages'));
+  const openNew = vi.fn(() => true);
+  setPlatform(platform({ convertToPdf, openNew }));
+  const bytes = await noCopyPdf(PERMISSION.MODIFY);
+  await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
+  const before = documentStore.getState().file!.bytes;
+  const toasts = recordToasts();
+  const files = [{ name: 'report.docx', bytes: new Uint8Array([1, 2]) }];
+  expect(await addFilesActions.insertDropped(files, { at: 'end' })).toBe(false);
+  expect(convertToPdf).not.toHaveBeenCalled();
+  expect(documentStore.getState().file!.bytes).toBe(before);
+  expect(toasts.map((toast) => toast.text)).toEqual([t('protect.alreadyEncrypted')]);
+  expect(await addFilesActions.create(addFiles([], files).entries, DEFAULT_OPTIONS)).toBe(true);
+  expect(openNew).toHaveBeenCalledOnce();
 });

@@ -31,7 +31,10 @@ afterEach(async () => {
   vi.restoreAllMocks()
 })
 
-async function ui(markdown = 'First\n\nSecond\n\nThird\n') {
+async function ui(
+  markdown = 'First\n\nSecond\n\nThird\n',
+  given = (props: MarkdownToolsProps) => props,
+) {
   const source = await importMarkdownFile(encodeText(markdown, 'utf-8', false))
   if (!source.ok) throw new Error(JSON.stringify(source.diagnostics))
   const editor = new Editor({
@@ -47,7 +50,7 @@ async function ui(markdown = 'First\n\nSecond\n\nThird\n') {
     canEdit: true,
   })
   const target = document.body.appendChild(document.createElement('div'))
-  const component = mount(MarkdownTools, { target, props })
+  const component = mount(MarkdownTools, { target, props: given(props) })
   let disposed = false
   const dispose = async () => {
     if (!disposed) {
@@ -581,4 +584,24 @@ it('Markdown host guards reject content selection permission and disposal change
     if (invalidate === 'dispose') await v.dispose()
     expect(request?.isCurrent()).toBe(false)
   }
+})
+
+it('Markdown slash menu stays open while a save under another name ends', async () => {
+  // the shell reads the document's key from its file record, made anew by each such save
+  const file = createComponentProps({ record: {} })
+  const v = await ui(
+    '',
+    (props) =>
+      new Proxy(props, {
+        get(target, key, receiver) {
+          if (key === 'documentKey') void file.record
+          return Reflect.get(target, key, receiver)
+        },
+      }),
+  )
+  await v.type('/')
+  expect(v.target.querySelector('[data-md-slash]')).not.toBeNull()
+  file.record = {}
+  await tick()
+  expect(v.target.querySelector('[data-md-slash]')).not.toBeNull()
 })

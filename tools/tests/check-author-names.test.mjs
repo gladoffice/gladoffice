@@ -18,6 +18,8 @@ test('a Claude name needs the family, the version and the effort', () => {
     'Fable 5.2 medium',
     'Opus 5.5',
     'Claude',
+    'Claude 5.5',
+    'Claude Code',
     'Claude Opus medium',
     'Claude Opus 5.5 minimal',
     'Claude Opus 5.5 unknown',

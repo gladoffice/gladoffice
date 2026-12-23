@@ -14,6 +14,7 @@ export type { FeatureSwitch }
 // extension, because Node reads this file directly)
 import {
   artboardOnUse,
+  artboardWorkerParts,
   artboardWorkers,
   audioLikely,
   audioOnUse,
@@ -674,7 +675,7 @@ export const kindBuild = {
   sheets: {
     source: '/apps/sheets/src/web/index.ts',
     mount: 'island',
-    firstOpenMs: 15420,
+    firstOpenMs: 15520, // 15420 → 15520, 2026-12-23: the engine on zip 9.10 (advisories) is 25 KB Brotli larger
     likelyAfterOpen: [
       { module: /\/apps\/sheets\/src\/web\/save-plan\.ts$/, why: 'every Save' },
       {
@@ -727,6 +728,7 @@ export const kindBuild = {
     ],
     onUseAfterOpen: artboardOnUse,
     workersOnUse: artboardWorkers,
+    workerPartsOnUse: artboardWorkerParts,
   },
   pdf: {
     source: '/apps/pdf/src/web/index.ts',
@@ -771,6 +773,7 @@ export const kindBuild = {
     ],
     onUseAfterOpen: [...artboardOnUse, websiteOnUse],
     workersOnUse: artboardWorkers,
+    workerPartsOnUse: artboardWorkerParts,
   },
   // Code & Text saves plain text, which needs nothing more
   code: {

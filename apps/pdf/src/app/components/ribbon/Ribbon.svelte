@@ -12,6 +12,7 @@
   import { historyStore } from '@/app/stores/historyStore';
   import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte';
+  import { createFocusKeeper } from '@gladoffice/ui/keep-focus';
   import { tabListKeydown } from '@gladoffice/ui/tab-keys';
   import { getCjkPreferences } from '@/app/preferences/cjk-region';
   import PdfFileMenu from '@/web-svelte/PdfFileMenu.svelte';
@@ -109,14 +110,18 @@
   /** Group widths measured expanded, for the current tab and language. */
   let groupWidths: number[] | null = null;
   let groupLabels: string[] = [];
+  const focus = createFocusKeeper(() => [...(panel?.children ?? [])]);
   function layoutGroups() {
     if (!panel || !groupWidths) return;
+    focus.hold();
     const flags = collapseGroups(groupWidths, COLLAPSED_GROUP, panel.clientWidth - 8);
     const next = new Set(groupLabels.filter((_, i) => flags[i]));
     for (const label of [...folded]) if (!next.has(label)) folded.delete(label);
     for (const label of next) folded.add(label);
+    void tick().then(focus.release);
   }
   async function measureGroups() {
+    focus.hold();
     folded.clear();
     groupWidths = null;
     await tick();

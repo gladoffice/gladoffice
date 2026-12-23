@@ -78,9 +78,12 @@
     }
     dragging = true
   }
+  // a save under another name makes the host's file record anew with the same key
+  const src = $derived(props.src)
+  const documentKey = $derived(props.documentKey)
   $effect(() => {
-    void props.src
-    void props.documentKey
+    void src
+    void documentKey
     const element = image
     untrack(() => {
       stopDrag()

@@ -59,12 +59,15 @@ const PART_SCHEMA = [
   [/^ppt\/tableStyles\.xml$/, 'dml-main.xsd'],
   // WordprocessingML and SpreadsheetML (GladOffice, 2026-11-03: Office compatibility on save)
   [
-    /^word\/(document|styles|settings|numbering|footnotes|endnotes|comments|fontTable|webSettings|header\d*|footer\d*)\.xml$/,
+    /^word\/(?:glossary\/)?(document|styles|settings|numbering|footnotes|endnotes|comments|fontTable|webSettings|header\d*|footer\d*)\.xml$/,
     'wml.xsd',
   ],
   [/^(word|xl)\/charts\/chart[^/]*\.xml$/, 'dml-chart.xsd'],
   [/^(word|xl)\/theme\/theme[^/]*\.xml$/, 'dml-main.xsd'],
-  [/^xl\/(workbook|styles|sharedStrings|worksheets\/[^/]+)\.xml$/, 'sml.xsd'],
+  [
+    /^xl\/(workbook|styles|sharedStrings|(?:worksheets|tables|comments|pivotTables)\/[^/]+|comments\d*)\.xml$/,
+    'sml.xsd',
+  ],
   [/^xl\/drawings\/drawing[^/]*\.xml$/, 'dml-spreadsheetDrawing.xsd'],
 ]
 

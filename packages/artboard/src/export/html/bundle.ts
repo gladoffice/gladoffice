@@ -5,7 +5,8 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { isFontFamilyName, isPlainColor } from '../../text/runs'
 import { tableTexts } from '../../utils/table'
 import { hasChart, loadChartRenderer } from '../../chart/render'
-import { strToU8, zipSync } from 'fflate'
+import { strToU8 } from 'fflate'
+import { atOnce, inSlices } from '@gladoffice/platform/slices'
 import { transitionAnimation } from '../../animation/keyframes'
 import { arrivalQuery } from '../../animation/arrive'
 import { buildTimeline, pageContext } from '../../animation/timeline'
@@ -175,7 +176,11 @@ function shownSomewhere(page: Page): Page {
   return changed ? { ...page, elements } : page
 }
 
-export function buildHtmlFiles(
+export const buildHtmlFiles = (...args: Parameters<typeof htmlFilesSteps>) =>
+  atOnce(htmlFilesSteps(...args))
+
+/** `buildHtmlFiles`, a page at a time */
+function* htmlFilesSteps(
   source: ArtboardDocument,
   kind = resolveKind(source),
   embedded: ExportFonts = { fonts: [], licenses: [], missing: [] },
@@ -195,7 +200,7 @@ export function buildHtmlFiles(
   semanticLabels?: SemanticLabels,
   /** the code that runs: each element's `data-code-run` by id (`codeToRun`) */
   code?: ReadonlyMap<string, string>,
-): Map<string, string | Uint8Array> {
+): Generator<void, Map<string, string | Uint8Array>> {
   source = drawableDocument(source, t('Needs a newer GladOffice'), t('Code'))
   const { doc, files: assets, fileFor } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
@@ -244,6 +249,12 @@ export function buildHtmlFiles(
       files.set(path, typeof sound === 'string' ? sfxWav(sound) : dataUrlBytes(sound.src))
       sounds[key] = path
     }
+    const markups: string[] = []
+    for (const [n, i] of shown.entries()) {
+      const still = stillShot(stills?.get(doc.pages[i].id), n, files)
+      markups.push(renderPageMarkup(source, i, (id) => index.get(id) ?? null, fileFor, still, code))
+      yield
+    }
     files.set(
       'index.html',
       deckHtml({
@@ -259,14 +270,7 @@ export function buildHtmlFiles(
         slides: shown.map((i, n) => {
           const p = doc.pages[i]
           return {
-            markup: renderPageMarkup(
-              source,
-              i,
-              (id) => index.get(id) ?? null,
-              fileFor,
-              stillShot(stills?.get(p.id), n, files),
-              code,
-            ),
+            markup: markups[n]!,
             height: pageHeight(doc, p),
             ...(p.transitionSound ? { sound: soundKey(p.transitionSound) } : {}),
             // a fly-through's move replaces the slides' transitions (fly-through.md, 2.4)
@@ -303,24 +307,21 @@ export function buildHtmlFiles(
     const drawn = source.pages.some(flowing)
       ? { ...source, pages: source.pages.map((p) => (flowing(p) ? shownSomewhere(p) : p)) }
       : source
-    const markups = doc.pages.map((_, i) =>
-      renderPageMarkup(
-        drawn,
-        i,
-        (id, via) => {
-          const file = fileOf.get(id)
-          if (!file || kind !== 'app') return file ?? null
-          const query = arrivalQuery(doc, i, indexOf.get(id)!, via)
-          const form = /^\?tr=([a-z0-9-]+)/.exec(query)?.[1]
-          if (form) arrivals[indexOf.get(id)!]!.add(form)
-          return file + query
-        },
-        fileFor,
-        // a video's scene: its stop's still behind it (fly-through.md, 2.7)
-        stillShot(stills?.get(doc.pages[i]!.id), i, files),
-        code,
-      ),
-    )
+    const markups: string[] = []
+    for (const i of doc.pages.keys()) {
+      const linkTo: Parameters<typeof renderPageMarkup>[2] = (id, via) => {
+        const file = fileOf.get(id)
+        if (!file || kind !== 'app') return file ?? null
+        const query = arrivalQuery(doc, i, indexOf.get(id)!, via)
+        const form = /^\?tr=([a-z0-9-]+)/.exec(query)?.[1]
+        if (form) arrivals[indexOf.get(id)!]!.add(form)
+        return file + query
+      }
+      // a video's scene: its stop's still behind it (fly-through.md, 2.7)
+      const still = stillShot(stills?.get(doc.pages[i]!.id), i, files)
+      markups.push(renderPageMarkup(drawn, i, linkTo, fileFor, still, code))
+      yield
+    }
     const flow = kind === 'site' && responsive
     const css: string[] = doc.pages.map(() => '')
     doc.pages.forEach((p, i) => {
@@ -610,19 +611,21 @@ export async function exportHtmlFiles(
           textIn(lang, 'Footer'),
         ]).then(([skip, main, footer]) => ({ skip, main, footer }))
       : undefined
-  return buildHtmlFiles(
-    ready,
-    kind,
-    embedded,
-    uiLang,
-    pause,
-    flow,
-    exact,
-    menu,
-    schemes,
-    stills,
-    labels,
-    code,
+  return inSlices(
+    htmlFilesSteps(
+      ready,
+      kind,
+      embedded,
+      uiLang,
+      pause,
+      flow,
+      exact,
+      menu,
+      schemes,
+      stills,
+      labels,
+      code,
+    ),
   )
 }
 
@@ -741,11 +744,10 @@ export async function htmlFolder(
   )
 }
 
-export function zipFiles(files: Map<string, string | Uint8Array>): Blob {
+export async function zipFiles(files: Map<string, string | Uint8Array>): Promise<Blob> {
   const entries: Record<string, Uint8Array> = {}
   for (const [path, data] of files) entries[path] = typeof data === 'string' ? strToU8(data) : data
-  const zip = zipSync(entries, { level: 6 })
-  return new Blob([zip as BlobPart], { type: 'application/zip' })
+  return (await import('../glad-package')).zipOffPage(entries)
 }
 
 /**

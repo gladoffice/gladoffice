@@ -49,6 +49,7 @@ import {
   type OpenedPptx,
   type Slide,
 } from '@gladoffice/pptx-engine'
+import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { drawnOutlineFreeform, sketchFillFreeform } from './drawn'
 import { isNumberField, numberInputGroup } from './form'
 import { tableXml } from './table'
@@ -475,7 +476,10 @@ async function exportDeck(
     // the package's blank slide is the first page's, the others follow on their layouts
     if (opened.deck.slides[0]!.layoutPath !== path(deck.pages[0]!))
       setSlideLayout(opened, 0, path(deck.pages[0]!))
-    deck.pages.slice(1).forEach((page, k) => insertSlideWithLayout(opened, k, path(page)))
+    for (const [k, page] of deck.pages.slice(1).entries()) {
+      insertSlideWithLayout(opened, k, path(page))
+      await yieldToMain()
+    }
     // the empty placeholders a new slide brings: the page has its own
     for (const slide of opened.deck.slides)
       for (const el of [...slide.elements]) deleteElement(opened, slide, el.id)
@@ -517,6 +521,7 @@ async function exportDeck(
       if (Object.keys(refs).length) entry.comments = refs
     }
     source.pages[page.id] = entry
+    await yieldToMain()
   }
   writeSections(opened, doc)
   // (with masters the theme is already written)

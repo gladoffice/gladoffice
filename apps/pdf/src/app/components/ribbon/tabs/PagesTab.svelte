@@ -27,10 +27,9 @@
   import RibbonGroup from '../RibbonGroup.svelte';
   import RibbonButton from '../RibbonButton.svelte';
   import RibbonMenuButton from '../RibbonMenuButton.svelte';
-  import { documentStore } from '@/app/stores/documentStore';
+  import { documentAllows, documentStore } from '@/app/stores/documentStore';
   import { uiStore } from '@/app/stores/uiStore';
   import { viewStore } from '@/app/stores/viewStore';
-  import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
   import { pageActions, rotateEntries } from '@/app/document/pageActions';
 
   const document = documentStore;
@@ -43,12 +42,10 @@
   const setLeftPanel = viewStore.getState().setLeftPanel;
   const tool = $derived(view.current.tool);
   const setTool = viewStore.getState().setTool;
-  const doc = $derived(document.current.doc);
   const busy = $derived(ui.current.busy !== null);
-  const permissions = $derived(doc && !doc.isDisposed ? readPermissions(doc) : null);
-  const owner = $derived(!!doc && !doc.isDisposed && isOwnerUnlocked(doc));
-  const canModify = $derived(!!permissions && (owner || permissions.modify) && !busy);
-  const canCopy = $derived(!!permissions && (owner || permissions.copy) && !busy);
+  // running work does not turn off a dialog's button: closing the dialog returns the focus to it
+  const canModify = $derived(documentAllows('modify'));
+  const canCopy = $derived(documentAllows('copy'));
   const d = $derived(!hasDoc);
 </script>
 
@@ -58,7 +55,7 @@
     label={t('ribbon.layout.insert')}
     command="ribbon.layout.insert"
     hint={t('ribbon.hints.insert')}
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('addFiles', { mode: 'insert' })}
     testId="layout-insert"
   />
@@ -67,7 +64,7 @@
     label={t('ribbon.layout.delete')}
     command="ribbon.layout.delete"
     hint={t('ribbon.hints.delete')}
-    disabled={d || pageCount <= 1}
+    disabled={!canModify || pageCount <= 1}
     onclick={() => openDialog('deletePages')}
     testId="layout-delete"
   />
@@ -76,7 +73,7 @@
     label={t('ribbon.layout.extract')}
     command="ribbon.layout.extract"
     hint={t('ribbon.hints.extract')}
-    disabled={d}
+    disabled={!canCopy}
     onclick={() => openDialog('extractPages')}
   />
   <RibbonButton
@@ -84,7 +81,7 @@
     label={t('ribbon.layout.replace')}
     command="ribbon.layout.replace"
     hint={t('ribbon.hints.replace')}
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('replacePages')}
   />
 </RibbonGroup>
@@ -94,7 +91,7 @@
     label={t('ribbon.layout.rotate')}
     command="ribbon.layout.rotate"
     hint={t('ribbon.hints.rotate')}
-    disabled={d}
+    disabled={!canModify}
     testId="layout-rotate"
     entries={rotateEntries()}
   />
@@ -103,7 +100,7 @@
     label={t('ribbon.layout.crop')}
     command="ribbon.layout.crop"
     hint={t('ribbon.hints.crop')}
-    disabled={d}
+    disabled={!canModify}
     active={tool === 'crop'}
     onclick={() => openDialog('crop')}
   />
@@ -112,7 +109,7 @@
     label={t('ribbon.layout.split')}
     command="ribbon.layout.split"
     hint={t('ribbon.hints.split')}
-    disabled={d || pageCount <= 1}
+    disabled={!canCopy || pageCount <= 1}
     onclick={() => openDialog('split')}
   />
   <RibbonButton
@@ -120,7 +117,7 @@
     label={t('ribbon.layout.reverse')}
     command="ribbon.layout.reverse"
     hint={t('ribbon.hints.reverse')}
-    disabled={!canModify || pageCount < 2}
+    disabled={!canModify || busy || pageCount < 2}
     onclick={() => void pageActions.reverse()}
     testId="layout-reverse"
   />
@@ -159,14 +156,14 @@
     icon={Heading}
     label={t('ribbon.layout.headerFooter')}
     command="ribbon.layout.headerFooter"
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('headerFooter')}
   />
   <RibbonButton
     icon={Stamp}
     label={t('bates.title')}
     command="ribbon.bates.title"
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('bates')}
     testId="layout-bates"
   />
@@ -174,21 +171,21 @@
     icon={ListOrdered}
     label={t('ribbon.layout.pageNumbers')}
     command="ribbon.layout.pageNumbers"
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('pageNumbers')}
   />
   <RibbonButton
     icon={Droplets}
     label={t('ribbon.layout.watermark')}
     command="ribbon.layout.watermark"
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('watermark')}
   />
   <RibbonButton
     icon={PaintBucket}
     label={t('ribbon.layout.background')}
     command="ribbon.layout.background"
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('background')}
   />
 </RibbonGroup>

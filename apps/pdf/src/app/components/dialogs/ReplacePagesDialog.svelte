@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { t } from '@/web-svelte/reactive';
   import { input, field, defaultScope, resolveScope } from './form';
   import PageScopeField from './PageScopeField.svelte';
@@ -9,6 +10,7 @@
   import { pageActions } from '@/app/document/pageActions';
   import { getPlatform, PDF_FILTER, type OpenedFile } from '@/platform';
   let { onClose }: { onClose: () => void } = $props();
+  const done = whileMounted(() => onClose());
   let scope = $state(defaultScope());
   let file: OpenedFile | null = $state.raw(null);
   let range = $state('');
@@ -20,8 +22,7 @@
       : undefined;
     const selected = pages,
       bytes = file.bytes;
-    await pageActions.replace(selected, bytes, source);
-    onClose();
+    if (await pageActions.replace(selected, bytes, source)) done();
   };
 </script>
 

@@ -19,7 +19,12 @@ roxmltree = "0.21.1"
 # rc: cell text and runs are shared (Arc) between the cells that name one shared string
 serde = { version = "1", features = ["derive", "rc"] }
 uuid = { version = "1", features = ["v4", "js"] }
-zip = { version = "4", default-features = false, features = ["deflate"] }
+zip = { version = "9.1", default-features = false, features = ["deflate"] }
+
+# the vendored IronCalc every build uses, so these tests run what ships and one zip crate
+[patch.crates-io]
+ironcalc = { path = "../../../../packages/xlsx-wasm/vendor/ironcalc" }
+ironcalc_base = { path = "../../../../packages/xlsx-wasm/vendor/ironcalc_base" }
 
 [dev-dependencies]
 serde_json = "1"

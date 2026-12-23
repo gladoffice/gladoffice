@@ -106,11 +106,12 @@ export function sameBlockRole(old: ProseMirrorNode, next: PmNode): boolean {
  * over inherited values. `first` = this is the first new block formatted from
  * `old`: the page break before the old paragraph belongs to that one block
  * only, or an expansion into several paragraphs would start a page per paragraph.
+ * `equations` = those of `old` that no new block has kept yet; the kept ones are taken out.
  */
 export function inheritFrom(
   old: ProseMirrorNode,
   next: PmNode,
-  opts: { anchor: boolean; first: boolean },
+  opts: { anchor: boolean; first: boolean; equations: ProseMirrorNode[] },
 ): PmNode {
   const attrs: Record<string, unknown> = {}
   for (const key of INHERITED_PARA_ATTRS) {
@@ -136,7 +137,7 @@ export function inheritFrom(
 
   const inherited = dominantTextStyle(old)
   const content = next.content?.map((child) => {
-    if (child.type === 'docInlineMath') return keptEquation(old, child)
+    if (child.type === 'docInlineMath') return keptEquation(opts.equations, child)
     if (child.type !== 'text' || !inherited) return child
     const marks = child.marks ?? []
     const ownStyle = marks.find((m) => m.type === 'docTextStyle')?.attrs ?? {}
@@ -153,13 +154,18 @@ export function inheritFrom(
   return { ...next, attrs, ...(content ? { content } : {}) }
 }
 
-/** An equation the rewrite left as it was keeps its OMML: its m:oMathPara, fonts and sizes. */
-function keptEquation(old: ProseMirrorNode, next: PmNode): PmNode {
+/** The equations of a paragraph that a rewrite can keep. */
+export const currentEquations = (old: ProseMirrorNode): ProseMirrorNode[] =>
+  old.children.filter((node) => node.type.name === 'docInlineMath' && !hasDelMark(node))
+
+/**
+ * An equation the rewrite left as it was keeps its OMML: its m:oMathPara, fonts and sizes.
+ * It is taken from `equations`, as the same LaTeX may stand inline and on a line of its own.
+ */
+function keptEquation(equations: ProseMirrorNode[], next: PmNode): PmNode {
   const latex = inlineMathLatex(next.attrs)
-  const kept = old.children.find(
-    (node) => node.type.name === 'docInlineMath' && inlineMathLatex(node.attrs) === latex,
-  )
-  return kept ? { ...next, attrs: { ...kept.attrs } } : next
+  const at = equations.findIndex((node) => inlineMathLatex(node.attrs) === latex)
+  return at < 0 ? next : { ...next, attrs: { ...equations.splice(at, 1)[0]!.attrs } }
 }
 
 // ---- tables ----
@@ -262,7 +268,7 @@ function inheritCellParagraph(old: ProseMirrorNode, next: PmNode, first: boolean
     ),
   }
   // paragraph attrs only: the text already carries the complete run marks
-  const styled = inheritFrom(old, plain, { anchor: false, first })
+  const styled = inheritFrom(old, plain, { anchor: false, first, equations: [] })
   return { ...styled, content: plain.content }
 }
 

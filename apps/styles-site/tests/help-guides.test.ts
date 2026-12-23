@@ -16,7 +16,8 @@ import { shortcutList as svgList } from '@gladoffice/svg/shortcut-list'
 import { shortcutList as musicList } from '@gladoffice/music/shortcut-list'
 import { shortcutList as textList } from '@gladoffice/code/shortcut-list'
 import { shortcutList as audioList } from '@gladoffice/audio/shortcut-list'
-import { makeContent, pagesOf } from '../src/help/lib/content'
+import { GLYPHS } from '../src/help/lib/format-icon-data'
+import { LANGS, makeContent, pagesOf } from '../src/help/lib/content'
 import { CONTENT } from '../src/help/lib/content-files'
 import { NOT_GUIDE_IDS, pathOf } from '../src/help/lib/links'
 import {
@@ -28,6 +29,8 @@ import {
 import { GUIDE_ORDER, SHORTCUT_APPS, joinLists, type ListGroup } from '../src/help/lib/shortcuts'
 
 const REPO = fileURLToPath(new URL('../../../', import.meta.url))
+/** true once the first desktop release moved the held guide into content/ */
+const DESKTOP_LIVE = CONTENT.byId.has('guides/desktop')
 const rowsOf = (groups: readonly ListGroup[]) => groups.flatMap((g) => g.rows)
 
 describe('help guides', () => {
@@ -49,7 +52,7 @@ describe('help guides', () => {
   it('every guide matches its schema and every English fact and step names a source', () => {
     const guides = pagesOf(CONTENT, 'guides')
     expect(guides.map((p) => p.key).sort()).toEqual(
-      GUIDE_ORDER.filter((id) => id !== 'desktop')
+      GUIDE_ORDER.filter((id) => id !== 'desktop' || DESKTOP_LIVE)
         .slice()
         .sort(),
     )
@@ -64,16 +67,40 @@ describe('help guides', () => {
     expect(
       validatePage('guides', empty, { file: 'f', english: true }).map((i) => i.reason),
     ).toContain('a guide needs sections, questions or both')
-    // the held desktop guide matches the shape too, ready to move in
-    const held = JSON.parse(
-      readFileSync(
-        join(REPO, 'apps/styles-site/src/help/content-held/en/guides/desktop.json'),
-        'utf8',
-      ),
-    )
-    expect(
-      validatePage('guides', held, { file: 'desktop', english: true }).map(formatIssue),
-    ).toEqual([])
+  })
+
+  it('the desktop guide, held or live, is there in every language with the English shape, and its glyph is drawn', () => {
+    const dir = DESKTOP_LIVE ? 'content' : 'content-held'
+    const read = (lang: string) =>
+      JSON.parse(
+        readFileSync(
+          join(REPO, `apps/styles-site/src/help/${dir}/${lang}/guides/desktop.json`),
+          'utf8',
+        ),
+      )
+    // the same structure, links and code; only the words differ, and only English names sources
+    const shape = (value: unknown, key = ''): unknown => {
+      if (typeof value === 'string')
+        return key === 'glyph' || key === 'related'
+          ? value
+          : [value.match(/`[^`]+`|\]\([^)]+\)/g)?.sort(), value.split('**').length]
+      if (Array.isArray(value)) return value.map((item) => shape(item, key))
+      return Object.fromEntries(
+        Object.entries(value as object)
+          .filter(([name]) => name !== 'src')
+          .map(([name, item]) => [name, shape(item, name)]),
+      )
+    }
+    const english = read('en')
+    // zh-TW is generated from zh (tools/zh-tw.mjs)
+    for (const lang of LANGS.filter((l) => l !== 'zh-TW')) {
+      const page = read(lang)
+      expect(
+        validatePage('guides', page, { file: lang, english: lang === 'en' }).map(formatIssue),
+      ).toEqual([])
+      expect(shape(page), lang).toEqual(shape(english))
+    }
+    expect(GLYPHS[english.glyph as string]).toBeTruthy()
   })
 
   it("a guide's Opens and Saves rows are its apps' Home card formats", () => {

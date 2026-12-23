@@ -20,8 +20,10 @@ export function checkDeps(manifests, allowlist) {
   const used = new Map()
   for (const manifest of manifests)
     for (const field of FIELDS)
-      for (const [name, spec] of Object.entries(manifest[field] ?? {})) {
-        if (own.has(name) || String(spec).startsWith('workspace:')) continue
+      for (const [key, spec] of Object.entries(manifest[field] ?? {})) {
+        if (own.has(key) || String(spec).startsWith('workspace:')) continue
+        // `npm:other@1` installs `other`; an address stands for itself
+        const name = /^npm:(@?[^@]+)/.exec(spec)?.[1] ?? (/[:/]/.test(spec) ? spec : key)
         if (!used.has(name)) used.set(name, [])
         used.get(name).push(manifest.__path ?? manifest.name)
       }

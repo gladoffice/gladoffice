@@ -33,6 +33,7 @@
 </script>
 
 <script lang="ts">
+  import { tick } from 'svelte'
   import { Ellipsis } from 'lucide'
   import Icon from './Icon.svelte'
   import { menuBarStyles } from '../menu-bar-styles'
@@ -79,6 +80,13 @@
       moreWidth,
     )
     if (shown >= groups.length) open = false
+    // a control that hides drops the focus: More takes it from a group that folds, the last
+    // group from More
+    const focused = document.activeElement
+    if ([...elements].findIndex((element) => element.contains(focused)) >= shown)
+      void tick().then(() => moreButton?.focus())
+    else if (shown >= groups.length && moreButton?.parentElement?.contains(focused))
+      elements[groups.length - 1]?.querySelector<HTMLElement>('button:enabled')?.focus()
   }
 
   // the row and every group are watched: a resized window or a group that grows (a meter

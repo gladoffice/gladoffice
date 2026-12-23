@@ -2,6 +2,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Play, Plus, Trash2 } from 'lucide'
+  import { refocusMoved } from '@gladoffice/ui/keep-focus'
   import { ANIMATION_CSS } from '../../animation/keyframes'
   import { isVideo } from '../../video/model'
   import {
@@ -153,9 +154,14 @@
     void adding
     changing = false
   })
-  // the picker lists the edited effect's trigger
+  // the picker lists the edited effect's trigger; an edit, which makes the effect anew, keeps
+  // the one being browsed
+  const editedTrigger = $derived(anim?.trigger)
   $effect(() => {
-    if (anim && !adding) trigger = anim.trigger
+    void selected
+    void at
+    void editedEffect
+    if (editedTrigger && !adding) trigger = editedTrigger
   })
   /** the triggers offered: the category's, and the edited effect's own */
   const offered = $derived<Trigger[]>([
@@ -225,6 +231,8 @@
     changing = false
     editEffects((effects) => effects.splice(i, 1))
     current = Math.max(0, i - 1)
+    // an equal effect in its place leaves the effect above nothing to follow
+    if (!adding && list[at]) trigger = list[at]!.trigger
   }
   /** a trigger: the edited effect takes it when it allows it; the list follows it */
   const setTrigger = (to: Trigger) => {
@@ -265,7 +273,10 @@
     editor.mapDocument((d) => fn(d.pages[editor.pageIndex]))
 
   /** move a step, with the steps it plays with, one place in the play order */
-  const move = (i: number, dir: -1 | 1) => editPage((p) => moveStep(p, i, dir))
+  const move = (button: HTMLButtonElement, i: number, dir: -1 | 1) => {
+    editPage((p) => moveStep(p, i, dir))
+    void refocusMoved(button, dir < 0)
+  }
 
   /** sounds are for presentations, and stay editable wherever one is set */
   const sounds = $derived(category === 'presentation')
@@ -461,7 +472,7 @@
               <button
                 type="button"
                 aria-label={t('Move up')}
-                onclick={() => move(i, -1)}
+                onclick={(event) => move(event.currentTarget, i, -1)}
                 disabled={i === 0}
                 class="move"
               >
@@ -470,7 +481,7 @@
               <button
                 type="button"
                 aria-label={t('Move down')}
-                onclick={() => move(i, 1)}
+                onclick={(event) => move(event.currentTarget, i, 1)}
                 disabled={i === steps.length - 1}
                 class="move"
               >

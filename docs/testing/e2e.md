@@ -176,10 +176,11 @@ load 17, and editors took over the 30 s expect default to open and opened at onc
 
 `bun run check:timing-asserts` (`tools/check-timing-asserts.mjs`, in CI and
 `test:affected`) refuses any other `expect(<time>).toBeLessThan(…)` (and a node:test
-`assert(<time> < …)`) in the tests outside the upstream engines: a time is `performance.now()`
+`assert(<time> < …)`, or `expect(<time> < …).toBe(true)`), on one line or several, in the tests outside the upstream engines: a time is `performance.now()`
 or `Date.now()` minus something, a name given one in the same file, or a bare name such as
 `ms` or `openMs`. Acceptance (`tools/tests/check-timing-asserts.test.mjs`): `an elapsed time
-compared with a fixed upper limit is refused`, `a hang guard, a ratio, a lower limit, a budget
+compared with a fixed upper limit is refused`, `an assertion over several lines, or of a
+comparison, is refused too`, `a hang guard, a ratio, a lower limit, a budget
 or a media time is fine`, `only test files outside the upstream engines are read`, `a budget is
 checked in CI or on an idle machine, and only printed otherwise`.
 

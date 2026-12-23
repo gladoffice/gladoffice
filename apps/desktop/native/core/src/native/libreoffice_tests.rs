@@ -450,6 +450,17 @@ fn zipped(parts: &[(&str, &[u8])]) -> Vec<u8> {
     zip.finish().unwrap().into_inner()
 }
 
+/// Names the first `headers` headers that say `content.xmk` `content.xml`: the local ones first.
+fn renamed(mut zip: Vec<u8>, headers: usize) -> Vec<u8> {
+    let at: Vec<usize> = (0..zip.len() - 11)
+        .filter(|at| zip[*at..].starts_with(b"content.xmk"))
+        .take(headers)
+        .collect();
+    assert_eq!(at.len(), headers);
+    at.iter().for_each(|at| zip[at + 10] = b'l');
+    zip
+}
+
 #[test]
 fn a_document_libreoffice_opens_files_for_itself_never_reaches_it() {
     let (pool, base) = test_pool("opens-itself");
@@ -485,6 +496,29 @@ fn a_document_libreoffice_opens_files_for_itself_never_reaches_it() {
     let embedded = zipped(&[("word/embeddings/deck.pptx", &slide)]);
     assert!(refused("docx", "odt", &embedded));
     assert!(refused("odp", "pptx", b"PK\x03\x04 cut short"));
+    // a part the central directory leaves out, or lists twice, may be the one LibreOffice reads
+    let plain: &[u8] = b"<office:body/>";
+    let two = zipped(&[("content.xml", film), ("content.xmk", plain)]);
+    assert!(refused("odp", "pptx", &renamed(two, 2)));
+    let one = zipped(&[("content.xml", plain)]);
+    let mut hidden = zipped(&[("content.xml", film)]);
+    hidden.truncate(hidden.windows(4).position(|w| w == b"PK\x01\x02").unwrap());
+    let end = one.len() - 22;
+    let mut listed = hidden.clone();
+    listed.extend(&one[..end]);
+    let directory = one.windows(4).position(|w| w == b"PK\x01\x02").unwrap();
+    listed[hidden.len() + directory + 42..][..4]
+        .copy_from_slice(&(hidden.len() as u32).to_le_bytes());
+    let mut record = one[end..].to_vec();
+    record[16..20].copy_from_slice(&((hidden.len() + directory) as u32).to_le_bytes());
+    listed.extend(record);
+    assert!(refused("odp", "pptx", &listed));
+    // and one whose local header has another name than the directory gives
+    assert!(refused(
+        "odp",
+        "pptx",
+        &renamed(zipped(&[("content.xmk", plain)]), 1)
+    ));
 
     assert!(!refused("rtf", "docx", br"{\rtf1 Hello\par}"));
     for (path, from, to) in [

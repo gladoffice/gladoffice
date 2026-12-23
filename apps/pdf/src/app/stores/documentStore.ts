@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createStore } from '@/app/stores/store.svelte';
 import { PdfDocument, type PageInfo } from '@/engine/pdfium/document';
+import { userPermissions } from '@/engine/pdfium/security';
 import { resetFallbackFonts } from '@/engine/fonts/fallback';
 import type { OpenedFile } from '@/platform/types';
 import { historyStore } from './historyStore';
@@ -219,3 +220,9 @@ export const documentStore = createStore<DocumentState>((set, get) => ({
     set({ formScripts, formScriptsHinted: true });
   },
 }));
+
+/** Whether a control whose action needs `permission` is on: an open document that allows it. */
+export function documentAllows(permission: 'modify' | 'copy'): boolean {
+  const { doc } = documentStore.current;
+  return !!doc && !doc.isDisposed && userPermissions(doc)[permission];
+}

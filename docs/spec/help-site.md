@@ -690,9 +690,14 @@ repeats an app, format or conversion page and links to them instead.
   it; the privacy page `/privacy` stays the policy), Word, Excel and PowerPoint files
   (`office-files`: fonts that are missing, embedding fonts, macros, older formats), Keyboard
   shortcuts (`shortcuts`), Troubleshooting (`troubleshooting`), and Desktop app and browser
-  extension (`desktop`). The desktop guide waits in `content-held/` until the release has
-  the desktop downloads (owner decision, 2026-12-01); its extension part describes what the
-  extension does and links no store until the listings exist.
+  extension (`desktop`). The desktop guide waits in `content-held/`, in every language but the
+  generated zh-TW, until the release has the desktop downloads (owner decision, 2026-12-01);
+  its extension part describes what the extension does and links no store until the listings
+  exist.
+- **The desktop guide goes live**, after the first desktop release (RELEASE.md, step 7):
+  1. Name the released systems' tags in `apps/web/src/desktop-releases.json`; upload `dist-apt`.
+  2. In `apps/styles-site/src/help`: `for f in content-held/*/guides/desktop.json; do git mv "$f" "content${f#content-held}"; done`
+  3. Run `node tools/zh-tw.mjs` and the styles site's tests; commit and deploy the web.
 - **The promises.** The guides about files and data (Getting started, What GladOffice sends
   and keeps) may explain how the suite's promises work: where copies are kept, which request
   goes where, which button removes what. They never restate the GladOffice intro's four
@@ -747,6 +752,8 @@ Acceptance (`apps/styles-site/tests/help-guides.test.ts`):
 
 - `a guide lives at /help/<id>, the language first, and no guide id is an index or kind name`
 - `every guide matches its schema and every English fact and step names a source`
+- `the desktop guide, held or live, is there in every language with the English shape, and its
+glyph is drawn`
 - `a guide's Opens and Saves rows are its apps' Home card formats`
 - `the hub's moved sections are said only in their guides`
 - `the hub and the Help menu list every guide`

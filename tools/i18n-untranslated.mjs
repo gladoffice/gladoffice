@@ -129,7 +129,11 @@ export const SETS = [
     en: 'apps/sheets/src/renderer/i18n/dialogs/en.ts',
     dir: 'apps/sheets/src/renderer/i18n/dialogs',
   },
-  { en: 'packages/image-editor/src/locales/en.ts', dir: 'packages/image-editor/src/locales' },
+  {
+    en: 'packages/image-editor/src/locales/en.ts',
+    moreEn: ['packages/image-editor/src/late/on-use.ts'],
+    dir: 'packages/image-editor/src/locales',
+  },
   {
     en: 'packages/ui/src/command-search/locales/en.ts',
     dir: 'packages/ui/src/command-search/locales',
@@ -401,7 +405,7 @@ function allowed(allow, dir, key, english, lang) {
 const fileOf = (set, lang) => `${set.dir}/${lang}.${set.en.endsWith('.json') ? 'json' : 'ts'}`
 
 /** Untranslated values and structural problems (missing or extra keys, placeholders, `|`). */
-export function scan() {
+export function scan(exists = (file) => existsSync(join(ROOT, file))) {
   const allow = readAllow()
   const untranslated = []
   const problems = []
@@ -409,8 +413,9 @@ export function scan() {
     const english = englishOf(set)
     for (const lang of TARGETS) {
       const file = fileOf(set, lang)
-      if (!existsSync(join(ROOT, file))) {
-        if (set.newFile)
+      if (!exists(file)) {
+        if (!set.newFile) problems.push(`${file}: the file is missing`)
+        else
           for (const [key, { value: en }] of english)
             if (hasWords(en) && !allowed(allow, set.dir, key, en, lang))
               untranslated.push({ set, file, lang, key, en })

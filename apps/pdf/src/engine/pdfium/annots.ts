@@ -444,7 +444,22 @@ export function readAnnotation(doc: PdfDocument, pageIndex: number, index: numbe
   });
 }
 
-/** Every annotation on the page except widgets and popups (those have their own tools). */
+/** the kinds `readAnnotations` leaves out: fields, links and the windows of other marks */
+const NOT_LISTED: ReadonlySet<number> = new Set([ANNOT.WIDGET, ANNOT.POPUP, ANNOT.LINK]);
+
+/** Whether `readAnnotations` may find something, told without the slow load of the page. */
+export function mayHaveAnnotations({ m, handle }: PdfDocument, pageIndex: number): boolean {
+  for (let i = m.EPDFPage_GetAnnotCountRaw(handle, pageIndex) - 1; i >= 0; i--) {
+    const annot = m.EPDFPage_GetAnnotRaw(handle, pageIndex, i);
+    if (!annot) return true;
+    const subtype = m.FPDFAnnot_GetSubtype(annot);
+    m.FPDFPage_CloseAnnot(annot);
+    if (!NOT_LISTED.has(subtype)) return true;
+  }
+  return false;
+}
+
+/** Every annotation on the page except widgets, popups and links (they have their own tools). */
 export function readAnnotations(
   doc: PdfDocument,
   pageIndex: number,
@@ -460,11 +475,7 @@ export function readAnnotations(
     if (!probe) continue;
     doc.m.FPDFPage_CloseAnnot(probe);
     const info = readAnnotation(doc, pageIndex, i);
-    if (
-      !includeAll &&
-      (info.subtype === ANNOT.WIDGET || info.subtype === ANNOT.POPUP || info.subtype === ANNOT.LINK)
-    )
-      continue;
+    if (!includeAll && NOT_LISTED.has(info.subtype)) continue;
     out.push(info);
   }
   return out;

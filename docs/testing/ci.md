@@ -16,14 +16,14 @@ release commit to the published release, is [`docs/RELEASE.md`](../RELEASE.md). 
 | --------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Push                  | every push to `main`, every pull request to `main`, by hand                                                        | `ci.yml` (`checks`, `typecheck`, `cli-native`, `test` ×4), `web.yml` (`build`, `e2e` ×16, `e2e-quarantine`, `report`)                                                                                                                                                  | formatting, licences (npm and Rust), every `check:*` guard (`check:coverage-map` among them), lint, `typecheck:all`, committed fixtures, dead code; the CLI's Linux x64 native addon and its native tests; the MP3 wrapper's Rust tests, `test:all`, the sheets compatibility gate; one sparse `build:web` and `check-web-build`; the `push` E2E set on Chromium, `e2e/web/ui-consistency.spec.ts` among it                                                                                                                                                          | ≤ 25 min; estimated 21-30 min, about 25: setup, build, one E2E shard and the report in a row (see Push tier budget) |
 | Release suite (full)  | by hand only, before a formal release (Beta, 1.0.0, every later minor or major), or an Alpha; an evening before    | `full.yml` → `release-suite.yml` level `full` (`build`, `start-macos`, `linux` ×24, `windows-shards` ×24, `report` ×2, `load-sensitive` ×6, `site-modes` ×3, `render-harness`, `visual-diff`, `ui-sweep`, `lighthouse`, `a11y`, `sites`, `os-build-windows`, `notify`) | the `full` E2E set on Chromium, Firefox and WebKit on Linux and Windows, then the load-sensitive specs alone on each; the template-, picture- (img0-img2) and font-site modes; the render harness; the visual diff; the UI sweep; Lighthouse on Home and every editor's first open (mobile and desktop, four categories, median of three runs; accessibility, best practices and SEO ≥ 95; Alpha: performance report-only; Beta: restore ≥ 95); the axe-core scan; the style and the Help sites, with Lighthouse on their pages; build and web unit tests on Windows | about 3-5 h (estimate: never run without its Macs)                                                                  |
-| Release suite (lite)  | by hand only, before an Alpha (`vX.Y.0-alpha.N`), a patch (`vX.Y.Z`, Z > 0) or a tester build                      | `release-lite.yml` → `release-suite.yml` level `lite` (`build`, `start-macos`, `linux` ×24, `windows-shards` ×8, `report` ×2, `load-sensitive` ×3, `site-modes` ×3, `render-harness`, `visual-diff`, `sites`, `os-build-windows`, `notify`)                            | the `full` set on three browsers on Linux, Chromium on Windows; the load-sensitive specs on Linux; the site modes; the render harness; the visual diff; the style and Help sites (no Lighthouse); os-build. No UI sweep, app Lighthouse or axe-core scan                                                                                                                                                                                                                                                                                                             | about 2-3 h                                                                                                         |
+| Release suite (lite)  | by hand only, before an Alpha (`vX.Y.0-alpha.N`), a patch (`vX.Y.Z`, Z > 0) or a tester build                      | `release-lite.yml` → `release-suite.yml` level `lite` (`build`, `start-macos`, `linux` ×24, `windows-shards` ×8, `report` ×2, `load-sensitive` ×3, `site-modes` ×3, `render-harness`, `visual-diff`, `sites`, `os-build-windows`, `notify`)                            | the `full` set on three browsers on Linux, Chromium on Windows; the load-sensitive specs on Linux; the site modes; the render harness; the visual diff; the style and Help sites (no Lighthouse); os-build. No UI sweep, app Lighthouse or axe-core scan                                                                                                                                                                                                                                                                                                             | about 1 h 45 min with every runner free, 2 h 30 min beside other runs (Release suite times)                         |
 | Release suite (macOS) | started by a full or lite run once its build is done; blocks nothing                                               | `release-macos.yml` → `release-suite.yml` level `macos-full` or `macos-lite` (`macos-shards` ×24 or ×8, `report`, `load-sensitive` ×3 in full, `os-build-macos`, `notify`)                                                                                             | the macOS half of that suite on its build: WebKit (lite) or three browsers (full), the build and web unit tests                                                                                                                                                                                                                                                                                                                                                                                                                                                      | hours, three Macs at a time                                                                                         |
 | Release suite (sites) | by hand only, after site-only changes (Help text, style pages)                                                     | `release-sites.yml` → `release-suite.yml` level `sites` (`sites`, `notify`)                                                                                                                                                                                            | `build:styles-site`, the Help and docs builds, their E2E on Chromium, Firefox and WebKit (Linux), Lighthouse on their pages (median of three runs; its accessibility category is axe-core's rules)                                                                                                                                                                                                                                                                                                                                                                   | about 30-60 min                                                                                                     |
 | Desktop suite         | by hand only, before a desktop release, with the systems it will publish                                           | `desktop-suite.yml` (`plan`, `desktop` per system, `notify`)                                                                                                                                                                                                           | the desktop script, native and Electron unit tests, the packages from electron-builder (check builds without the converter), the `electron` E2E project on Linux, the smoke and OS checks on Windows and macOS, the Windows installer and MSIX                                                                                                                                                                                                                                                                                                                       | about 1-2 h per system, in parallel                                                                                 |
 | Release gate          | a tag `v*` (`release-web.yml`); `desktop-release.yml` by hand on a tag; `bun run deploy` and `deploy:app`; by hand | `release-gate.yml` (`gate`), then `desktop-release.yml` (`plan`, `package` per system, `updates`) and `release-web.yml` (`cli-native` ×6, `build`, `provenance`, `cli-provenance`, `on-main`, `deploy`, `publish`, `npm`)                                              | the push tier passed on the commit and a release-suite record covers it, and for a desktop release a green Desktop suite run on the commit with its systems (GitHub API; nothing started or rerun); then one build of the packages and a short smoke of that output                                                                                                                                                                                                                                                                                                  | gate under 1 min; smoke ≤ 10 min (estimated 5-8) on top of the package build                                        |
 
-The suite estimates are estimates until the first real runs: re-measure them from those
-runs and correct this table.
+The lite estimate is calculated from a run (Release suite times, below); the full, macOS and
+Desktop ones are guesses until a run measures them.
 
 ## Test matrix by system
 
@@ -153,17 +153,17 @@ The push tier's wall clock is `web.yml`: setup, build, one E2E shard, the report
 
 `ci.yml` in parallel (each guard measured locally on 2026-11-17 at load 20-50, one at a time):
 
-| Step                                                                                                                           | Local         | Runner estimate          |
-| ------------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------ |
-| the guards (licenses, format, theme, core-env, file-size, skill-version, binaries, english, imports, layers, cycles, fixtures) | 41 s in all   | about 1 min              |
-| `check:duplicates`                                                                                                             | 148 s         | 3-4 min                  |
-| `lint` (Oxlint 3-5 s, then ESLint on the `.svelte` files) with no cache / with a warm cache                                    | 140 s / 30 s  | 1-5 min                  |
-| `typecheck:all`                                                                                                                | 750 s         | 13-17 min                |
-| `check:dead-code`                                                                                                              | 178 s         | 4-6 min                  |
-| MP3 `cargo test`                                                                                                               | 15 s (built)  | 1-2 min                  |
-| `test:all`, all cores (sum of vitest durations, 2026-11-14 logs)                                                               | 1,115-1,256 s | 4 shards, 12-16 min each |
-| `test:all`, `VITEST_MAX_WORKERS=4`: its first 12 of 59 commands                                                                | 658 s         |                          |
-| sheets compatibility gate                                                                                                      | 0.7 s         | under 1 min              |
+| Step                                                                                                                           | Local         | Runner estimate       |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------- | --------------------- |
+| the guards (licenses, format, theme, core-env, file-size, skill-version, binaries, english, imports, layers, cycles, fixtures) | 41 s in all   | about 1 min           |
+| `check:duplicates`                                                                                                             | 148 s         | 3-4 min               |
+| `lint` (Oxlint 3-5 s, then ESLint on the `.svelte` files) with no cache / with a warm cache                                    | 140 s / 30 s  | 1-5 min               |
+| `typecheck:all`                                                                                                                | 750 s         | 13-17 min             |
+| `check:dead-code`                                                                                                              | 178 s         | 4-6 min               |
+| MP3 `cargo test`                                                                                                               | 15 s (built)  | 1-2 min               |
+| `test:all`, all cores (sum of vitest durations, 2026-11-14 logs)                                                               | 1,115-1,256 s | 4 shards, 23 min each |
+| `test:all`, `VITEST_MAX_WORKERS=4`: its first 12 of 59 commands                                                                | 658 s         |                       |
+| sheets compatibility gate                                                                                                      | 0.7 s         | under 1 min           |
 
 `typecheck:all` after the move to TypeScript 7 for the plain `tsc` checks (2026-11-26, nice 10): the
 45 plain checks took 229 s wall and 459 s CPU on TypeScript 7 against 1,091 s and 1,181 s on
@@ -203,6 +203,12 @@ Then move files into or out of `SLOW` (a file split below a minute may come back
 `SHARDS` in `web.yml` (and its test) so a shard stays near five minutes of tests. The
 release suites still run every `SLOW` file on three browsers, and the release gate requires
 one of them green.
+
+Measured on GitHub on 2026-12-23 (runs 51391665462 and 51391665428): `checks` 11 min,
+`typecheck` 7, `cli-native` 7, `build` 11, the `e2e` shards 2-16, `report` 1. The `test` shards
+took 58, 15, 26 and 40: shard 1 lost 36 minutes to a test that printed a 1 MB line, which
+GitHub's log took that long over (gone since), and the weights were an old local machine's;
+with that run's own times each has 23 minutes of tests, about 27 in all.
 
 ### Quarantine
 
@@ -259,7 +265,7 @@ record new visual-diff baselines after an intended change:
   build job listed (`tools/ci/web-dist-files.mjs`), downloads once more, and fails by name when
   one is still missing.
 - `linux`: the `full` set (everything but the server and baseline specs) on Chromium,
-  Firefox and WebKit, eight shards each; `windows-shards`: the same three browsers on Windows
+  Firefox and WebKit, in 6, 8 and 10 shards (Release suite times, below); `windows-shards`: the same three browsers on Windows
   against the Linux build; `report`: one HTML report per system, and its failed and flaky
   tests by name in the run's summary (`tools/ci/failed-tests.mjs`). The `full` set leaves out
   the load-sensitive specs (below).
@@ -287,8 +293,9 @@ record new visual-diff baselines after an intended change:
 - `render-harness`: `flow-export`, `video-glyphs`, `video-look` and `video-strokes` with the
   artboard render harness on 4400, on three browsers.
 - `visual-diff`: `e2e/web/visual-diff.spec.ts` against the baselines of the last run
-  whose visual diff passed, on `main` or the same branch: the artifact `visual-baselines`,
-  kept for 90 days and renewed by every pass. Only a run started with
+  whose visual diff passed, of this commit or one before it, on any branch, never a fork's, among
+  the newest 20 (`tools/ci/last-artifact.sh`; the log names the run taken and those skipped): the artifact
+  `visual-baselines`, kept for 90 days and renewed by every pass. Only a run started with
   `record-visual-baselines` records them; without any, or without one state's, the job fails.
   They are uploaded only when the job passes, so a changed look keeps failing until someone
   records it.
@@ -316,10 +323,13 @@ record new visual-diff baselines after an intended change:
   with `GLADOFFICE_A11Y_REPORT`; the artifact `a11y` holds its findings. A commit without
   that script (it lands from `feat/a11y-app`) passes the job with the warning
   `This commit has no check:a11y script yet: the axe-core scan was skipped`.
-- `sites`: with every pack, the style site (`build:styles-site`; its renders are kept in the
-  Actions cache `suite-styles-renders-<run id>`, saved even when a later step fails, as 20,376
-  renders from nothing take about 100 minutes; it starts from its own, else from the deploy's
-  `styles-renders-`, and the deploy never restores the suite's), then its built-site tests
+- `sites`: with every pack, the style site (`build:styles-site`; its renders are kept as
+  the artifact `suite-styles-renders`, 90 days and also when a later step fails, as 20,376
+  renders from nothing take about 95 minutes; it starts from the newest one of any branch,
+  else from the deploy's cache `styles-renders-`, and the deploy never takes the suite's. Until
+  2026-12-23 they were a cache too: GitHub evicted it, and the deploy's, within hours. A render's key
+  holds `RENDER_VERSION`, `apps/styles-site/scripts/preview-jobs.mjs`, raised by hand after a change of
+  the renderer), then its built-site tests
   (`apps/styles-site/tests/build.test.ts` with `GLADOFFICE_STYLES_SITE_BUILT=1`, which
   fails when no full build is there; a plain run without a build skips them), the Help site
   (`build-help.mjs --local-assets`, `GLADOFFICE_HELP_ALLOW_MISSING=1`) and the developer docs
@@ -401,7 +411,7 @@ failed one fails the step on Windows too`.
 `release-lite.yml`, level `lite`: the jobs above with fewer systems and browsers, for a
 patch or a tester build:
 
-- `linux` as in full (three browsers, eight shards each); `windows-shards` on Chromium,
+- `linux` as in full (three browsers, 24 shards); `windows-shards` on Chromium,
   eight shards; `load-sensitive` on Linux only (three jobs); `start-macos` as in full, its
   shards on WebKit only (Playwright's WebKit there is the closest to Safari);
 - `site-modes`, `render-harness`, `visual-diff` (with `record-visual-baselines`), `sites`
@@ -416,6 +426,42 @@ the sites' own paths (`sitesPaths` in `tools/ci/release-gate.config.json`:
 `apps/styles-site/`, `e2e/styles-site/`, the three sites' Wrangler configs), such as Help
 text or style pages: the gate then takes it for those changes on top of the last green full
 or lite record. A product change outside those paths needs full or lite again.
+
+### Release suite times
+
+Playwright's `--shard` deals spec files out by their number of tests. `tools/ci/e2e-shard.mjs`
+deals them out by the seconds each took per system and browser (`tools/ci/e2e-times.json`; a
+file not in it counts 30 s, macOS counts as Linux), so every shard of a browser lasts about as
+long, and the shards per browser are chosen so that the browsers' last about as long too.
+GitHub starts waiting jobs in no fixed order (run 51378535232), so equal jobs are the only way
+to keep a long one from being the last. After a change that moves the times, while the run's
+reports exist (7 days):
+
+```bash
+node tools/ci/e2e-shard.mjs --measure <run id>   # rewrites tools/ci/e2e-times.json
+```
+
+Release suite (lite), run 51378535232 of 2026-12-23 (148 min), in minutes a job, and what the
+changes of that day should make of it:
+
+| Job                                                      | Measured                 | Now (calculated) |
+| -------------------------------------------------------- | ------------------------ | ---------------- |
+| `build`, before every job that tests it                  | 21, 6 of them the upload | 16-21            |
+| `sites`, renders from nothing / kept                     | 120 / 27                 | 27               |
+| `linux` Chromium: 165 min of tests                       | 21-35 in 8 shards        | 34 in 6          |
+| `linux` Firefox: 249 min                                 | 29-52 in 8               | 37 in 8          |
+| `linux` WebKit: 317 min                                  | 26-72 in 8               | 38 in 10         |
+| `windows-shards` Chromium: 184 min                       | 25-48 in 8               | 35 in 8          |
+| of which setup and the build's download, Linux / Windows | 6 / 12                   | the same         |
+| `visual-diff`, `render-harness`, `os-build-windows`      | 39, 30, 39               | the same         |
+| `load-sensitive`, after the shards                       | 5-7                      | the same         |
+
+The jobs after the build take about 1,240 minutes together: two waves on 20 runners, longer
+beside other runs (the push tier, the Desktop suite and the web release build share the 20).
+
+Acceptance (`tools/ci/tests/test-shard.test.mjs`): `the browser shards run every spec file of
+their set once, also one without a measured time`, `the measured times are each file's last
+attempts, a Windows path among them`.
 
 ### Load-sensitive specs
 
@@ -633,7 +679,8 @@ electron:addon`, never on install. The root package's own `postinstall` (zh-TW
   `checks`; test `tools/tests/check-new-deps.test.mjs`) fails when a tracked `package.json`
   names a third-party package, in any of the four dependency fields, that
   `tools/dependency-allowlist.json` lacks or lists without a reason, and when the list keeps
-  a package nothing names. Adding a dependency is a deliberate entry with the reason we need
+  a package nothing names. An alias (`npm:other@1`) counts as the package it installs, a URL
+  or a GitHub address as itself. Adding a dependency is a deliberate entry with the reason we need
   it, reviewed with the change. The list was seeded with the dependencies of 2026-12-11.
 - **Wrangler** deploys with the Cloudflare token, so it is locked with its whole tree in
   `tools/deploy/bun.lock`, its own lockfile, and run as `bun run wrangler` or, in
@@ -652,8 +699,16 @@ electron:addon`, never on install. The root package's own `postinstall` (zh-TW
   `--config`, since the scanner looks for a config only beside each lockfile
   (`tools/tests/release-web-workflow.test.mjs`). `tools/web-notices/*-Cargo.lock` is a record
   of a third-party build, read for licence notices only, so its findings are only reported.
-- **Dependabot** (`.github/dependabot.yml`) covers GitHub Actions only, with security updates
-  only (no routine version pull requests); npm and Cargo advisories come from the OSV scan.
+- **Dependabot** (`.github/dependabot.yml`) is configured for GitHub Actions only, with
+  security updates only (no routine version pull requests); npm and Cargo advisories come from
+  the OSV scan. GitHub's own setting still opens security pull requests for every lockfile (five
+  at once on 2026-12-23, whose 135 jobs held up a release). Such a pull request runs `checks`
+  and, in one `test` job, what `test:affected` names for its change; a Cargo one also
+  `cli-native`; none runs `web.yml`. The push of its merge runs the whole push tier, or by hand
+  before: `gh workflow run web.yml --ref <its branch>`. A change of `bun.lock` alone names very
+  little, so before its merge start `gh workflow run ci.yml --ref <its branch>` too. Acceptance: `a pull request of
+Dependabot's runs the checks its change needs, never the browser suite`
+  (`tools/tests/e2e-ci-specs.test.mjs`).
 - **Actions** are pinned by full commit SHA with a `# vX` comment
   (`tools/tests/release-web-workflow.test.mjs`, "every action is pinned by commit"), and every
   workflow defaults to `permissions: contents: read`; a job asks for more only where it
@@ -697,6 +752,14 @@ its unit suites from the same plan,
 `packages/gladdoc` on 2026-12-08 and its round-trip test stayed red
 (`tools/tests/test-affected.test.mjs`: `a docx-engine change runs every workspace that depends on it, a leaf change only itself`).
 
+A moved file counts at both its paths, and Markdown inside a workspace counts as code (prompt
+guides are imported and tested), except a README or a CHANGELOG. When a root file or a patch in
+`patches/` changed, a passing `--run` exits 0 and its last line says that the full suite,
+`test:all` and `typecheck:all`, is still needed (`changedFiles names both paths of a moved file`,
+`a prompt guide counts as code of its workspace, a README does not`,
+`a changed dependency patch needs a full run`,
+`a passing run with a changed root file succeeds and says the full suite is still needed`).
+
 `test:affected` stays readable on a large diff: it runs only the tool tests the change
 names, in `node --test` commands of at most 20 files each (never a glob, which would take
 untracked files and the slow tool tests `test:web:unit` leaves out), and its report lists at
@@ -708,7 +771,6 @@ most 20 names per line and 20 checks (`--json` gives them all; `tools/tests/test
 # before every commit
 bun run test:affected            # prints the checks and the E2E specs the change needs
 bun run test:affected -- --run   # runs the unit checks
-bun run test:affected -- --run --cached  # share ../tmp/test-green-cache.json beside the main checkout (GLADOFFICE_TEST_CACHE overrides the path, --no-cache forces a run)
 
 # the push tier's checks and unit tests (ci.yml)
 bun run format:check             # the files changed since the merge base with next, and the working tree's

@@ -930,7 +930,7 @@ into bay"`, `"translateY -40..0 (take-off)"`. No new field: the hint is the decl
 [--pose <pose id> --out <file.svg>]` — Node 20 or later, no dependencies, no network. It
 checks each asset against sections 1–6 and prints one short report per asset: `PASS`,
 `PASS with warnings` or `FAIL`, then the problems, each with the rule and where. The exit
-code is 1 when any asset fails. `--pose` writes the asset in a standard pose (its
+code is 1 when any asset fails and 2 when there is no asset to check. `--pose` writes the asset in a standard pose (its
 overrides applied) for review in a browser; a pose that is not for the asset's view
 (section 6, Poses) is refused with exit code 2 and no file written.
 
@@ -964,7 +964,9 @@ Part positions (section 2) of a `parts` asset:
   `translateY` or `rotate` range (section 6, A root that moves itself), `ground` is
   skipped; for any other bone nothing changes.
 
-Errors: the root and viewBox, the metadata and every field of section 2, unknown or
+Errors: whatever a browser's strict XML parser refuses, and any `<?…?>` but the XML
+declaration (`xml`; an `<?xml-stylesheet?>` loads an outside file; `check.test.mjs`,
+`what a strict XML parser refuses fails, and so does an outside style sheet`); the root and viewBox, the metadata and every field of section 2, unknown or
 forbidden elements and attributes, transforms, text and external references, colour
 formats, a colour without its swatch or not equal to it, the swatch count and ids, bone
 groups (unknown bone, nested bone groups, painted shapes outside a bone group in a
@@ -1626,8 +1628,11 @@ refuses other arguments`, `a reindex adds the colours and keeps every batch`.
 [ … ] }`, languages, as the samples' list; `translate.mjs merge` takes a language off
   once it is complete). Files it would not change are not written, so running it twice changes
   nothing. Exit code 1 when an approved id was refused, else 0. A dry run (`--dry-run`)
-  prints what it would do and writes nothing. Delivered files are data: the tool parses
-  them and never runs anything from their folders.
+  prints what it would do and writes nothing. Like `--reindex`, it refuses, and writes
+  nothing, unless `index.json` and `bundles/` are both there and hold the same assets; only a
+  new `--out` folder may start with neither. Delivered files are data: the tool parses
+  them and never runs anything from their folders. Acceptance (`import.test.mjs`):
+  `an import into a library that is not all there is refused and changes nothing`.
 - **Provenance of the set styles** (owner, 2026-11-21). An asset of a set style (section 4)
   is re-cut from another artist's CC0 drawing, so the import records where it came from.
   `--provenance <file>` (may be given several times; the last record of an id wins) reads a

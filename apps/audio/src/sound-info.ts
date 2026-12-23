@@ -6,7 +6,7 @@
  * them (`sound-tags`) out of the first open. mount.svelte.ts loads it beside an opened sound
  * file's decoding and before a save or export of a sound (loadTagParts).
  */
-import { mix, MixTooLongError, MP3_TOO_LONG, type AudioDoc } from '@gladoffice/audio-core'
+import { mixSteps, MixTooLongError, MP3_TOO_LONG, type AudioDoc } from '@gladoffice/audio-core'
 import {
   infoFault,
   inPlaceWriterOf,
@@ -25,6 +25,7 @@ import {
   type RecoverySource,
 } from '@gladoffice/audio-core/recovery-source'
 import { soundInfo, tagLoss } from '@gladoffice/audio-core/tags-file'
+import { inSlices } from '@gladoffice/platform/slices'
 import { withBeat } from './alive'
 import type { AudioController } from './controller.svelte'
 import { encode } from './encode/save'
@@ -152,9 +153,9 @@ async function soundBytes(
         : undefined
   let sound: Uint8Array
   try {
-    sound = await withBeat(onProgress, () =>
+    sound = await withBeat(onProgress, async () =>
       quiet
-        ? encode(id, mix(doc), doc.sampleRate, {
+        ? encode(id, await inSlices(mixSteps(doc), signal), doc.sampleRate, {
             signal,
             progress: onProgress,
             kbps,
@@ -166,10 +167,10 @@ async function soundBytes(
           // the page, and an edit made meanwhile stays unsaved: the state is the one mixed
           controller.runTask(
             () => controller.t('saving'),
-            (cancel, progress) => {
+            async (cancel, progress) => {
               state = doc.state
               rev = revision()
-              return encode(id, mix(doc), doc.sampleRate, {
+              return encode(id, await inSlices(mixSteps(doc), cancel), doc.sampleRate, {
                 signal: cancel,
                 progress: (share) => {
                   progress(share)

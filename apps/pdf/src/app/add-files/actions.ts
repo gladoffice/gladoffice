@@ -7,7 +7,7 @@
 import { showToast } from '@gladoffice/ui/toast-bus';
 import { t } from '@/app/i18n.svelte';
 import type { OpenedFile } from '@/platform';
-import { documentStore } from '@/app/stores/documentStore';
+import { documentAllows, documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { openGeneratedFile } from '@/app/hooks/fileActions';
@@ -93,6 +93,10 @@ export const addFilesActions = {
     options: AddFilesOptions,
     position: InsertPosition,
   ): Promise<boolean> {
+    if (!documentAllows('modify')) {
+      showToast(t('protect.alreadyEncrypted'), 'error');
+      return false;
+    }
     const pieces = await prepare(entries, options);
     if (!pieces) return false;
     return runDocumentOp('insert', async (doc) => {

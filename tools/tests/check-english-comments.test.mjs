@@ -51,6 +51,19 @@ test('TODO.md and markup, style and workflow comments keep Chinese only inside q
     assert.equal(status('a.css', `/*\n  ${zh}\n*/\n`), 1)
     assert.equal(status('a.yml', `name: ${zh} # fine\n`), 0)
     assert.equal(status('a.yml', `name: x # ${zh}\n`), 1)
+    assert.equal(status('a.toml', `name = "${zh}" # fine\n`), 0)
+    assert.equal(status('a.toml', `# ${zh}\n`), 1)
+    // a block comment without stars, and the code after it
+    assert.equal(status('a.ts', `/*\n  ${zh}\n*/\n`), 1)
+    assert.equal(status('a.ts', `/*\n  a\n*/ // ${zh}\n`), 1)
+    assert.equal(status('a.ts', `/*\n  a\n*/ const a = '${zh}'\n`), 0)
+    assert.equal(status('a.ts', `/* a */\nconst a = '${zh}'\n/* b */\n`), 0)
+    assert.equal(status('a.ts', `const a = 'x/*'\nconst b = '${zh}'\n`), 0)
+    // Japanese and Russian prose; a glyph or a quoted name is the subject
+    const [ja, ru] = ['これはコメント', 'Это комментарий']
+    assert.equal(status('a.ts', `// ${ja}\n`), 1)
+    assert.equal(status('a.ts', `// ${ru}\n`), 1)
+    assert.equal(status('a.ts', `// あ and Қ, "${ja}", '${ru}'\n`), 0)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

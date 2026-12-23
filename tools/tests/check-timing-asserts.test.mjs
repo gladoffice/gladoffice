@@ -39,6 +39,25 @@ test('an elapsed time compared with a fixed upper limit is refused', () => {
   assert.deepEqual(refused('const x = performance.now() - a\nexpect(openMs).toBeLessThan(5)'), [2])
 })
 
+test('an assertion over several lines, or of a comparison, is refused too', () => {
+  const ms = 'const t0 = performance.now()\nrun()\nconst ms = performance.now() - t0\n'
+  for (const assertion of [
+    'expect(\n  ms,\n  `took ${ms} ms (limit 500)`,\n).toBeLessThan(500)',
+    'expect(ms).toBeLessThan(\n  500,\n)',
+    'expect(ms, "too slow").toBeLessThan(500)',
+    'expect(ms < 500).toBe(true)',
+    'assert.ok(\n  ms < 500,\n  "too slow",\n)',
+  ])
+    assert.deepEqual(refused(ms + assertion), [4], assertion)
+  assert.deepEqual(
+    refused(`${ms}// Hang guard: minutes before\nexpect(\n  ms,\n  'x',\n).toBeLessThan(9000)`),
+    [],
+  )
+  // the time in the message only
+  assert.deepEqual(refused(`${ms}expect(count, \`\${ms} ms\`).toBeLessThan(500)`), [])
+  assert.deepEqual(refused(`${ms}expect(ms < 500).toBe(false)`), [])
+})
+
 test('a hang guard, a ratio, a lower limit, a budget or a media time is fine', () => {
   const now = 'const t0 = performance.now()\n'
   assert.deepEqual(

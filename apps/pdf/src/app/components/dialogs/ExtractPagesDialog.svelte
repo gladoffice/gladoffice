@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { untrack } from 'svelte';
   import { t } from '@/web-svelte/reactive';
   import { defaultScope, resolveScope, type PageScopeValue } from './form';
@@ -7,7 +8,7 @@
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { pageActions } from '@/app/document/pageActions';
-  import { documentStore } from '@/app/stores/documentStore';
+  import { documentAllows, documentStore } from '@/app/stores/documentStore';
   let {
     onClose,
     payload,
@@ -15,6 +16,7 @@
     onClose: () => void;
     payload?: Record<string, unknown>;
   } = $props();
+  const done = whileMounted(() => onClose());
   const document = documentStore;
   const pageCount = $derived(document.current.pages.length);
   const preset = untrack(() => payload?.pages as number[] | undefined);
@@ -29,9 +31,9 @@
       removeAfter = remove,
       count = pageCount;
     if (!selected?.length) return;
-    const ok = await pageActions.extract(selected, separate);
-    if (ok && removeAfter && selected.length < count) await pageActions.delete(selected);
-    onClose();
+    if (!(await pageActions.extract(selected, separate))) return;
+    if (removeAfter && selected.length < count) await pageActions.delete(selected);
+    done();
   };
 </script>
 
@@ -43,7 +45,12 @@
       {t('dialogs.extract.separate')}
     </label>
     <label class="option">
-      <input type="checkbox" bind:checked={remove} class="checkbox" />
+      <input
+        type="checkbox"
+        bind:checked={remove}
+        disabled={!documentAllows('modify')}
+        class="checkbox"
+      />
       {t('dialogs.extract.remove')}
     </label>
   </div>

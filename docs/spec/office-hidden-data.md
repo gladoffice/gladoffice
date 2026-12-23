@@ -82,7 +82,8 @@ their code.
   (ticked by `HIDDEN_DATA_DEFAULTS`), and under each category of
   `HIDDEN_DATA_DELETES_CONTENT` a short warning that removing it deletes content; then
   **Cancel** and **Remove** (disabled with nothing ticked). With nothing found it says so and
-  has only **Close**. While it reads the document it says so. The Document properties row has
+  has only **Close**. While it reads the document it says so. A save that ends while it is open
+  keeps the list and the ticks: Remove captures the tab again. The Document properties row has
   **Edit…**, which opens the editor's File › Document properties on its Info section
   ([document-info.md](document-info.md)).
 - **Result:** the same in all three editors, because none of their models can take a changed
@@ -114,7 +115,8 @@ in every editor that offers it` (a new tab holds the shell's background copy of 
 in its place without asking`, `an edit that lands while the recovery copy is removed keeps the
 tab open` (`apps/web/tests/workspace-versions.test.ts`); the dialog's
   (`apps/web/tests/components/hidden-data-dialog.test.ts`), including `reports a failed ZIP check in the dialog notice`
-  and `an edit made while Remove runs keeps the tab and removes nothing`.
+  `an edit made while Remove runs keeps the tab and removes nothing` and `a save that ends
+while the dialog is open keeps the categories as the user ticked them`.
 
 ## CLI and MCP
 

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { t } from '@/web-svelte/reactive';
   import Select from '@gladoffice/ui/svelte/Select.svelte';
   import { input, field, selectField, defaultScope, resolveScope } from './form';
@@ -11,6 +12,7 @@
   import type { PageNumberPosition } from '@/engine/pdfium/decorations';
   import { decorationActions } from '@/app/document/decoration-actions';
   let { onClose }: { onClose: () => void } = $props();
+  const done = whileMounted(() => onClose());
   const id = $props.id();
   let start = $state(1);
   let digits = $state(6);
@@ -46,7 +48,7 @@
         pages,
       })
     )
-      onClose();
+      done();
   };
 </script>
 

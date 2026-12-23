@@ -3,6 +3,7 @@
      the output range, and the same as numbers (docs/spec/image-editor.md, More
      adjustments). The grey point sits where the input that turns mid grey is. -->
 <script lang="ts">
+  import '../late/words'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { Key } from '../i18n'
   import AutoRow from './AutoRow.svelte'

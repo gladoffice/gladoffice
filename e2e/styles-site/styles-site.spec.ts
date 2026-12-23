@@ -392,6 +392,8 @@ test('a shared address opens with its filters selected', async ({ page }) => {
 })
 
 test('without JavaScript the static pages link every style', async ({ browser: b }) => {
+  // it loads every page of the list in turn: most of the 60 s on a slow machine
+  test.slow()
   const context = await b.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
   const all = await total(page)

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { untrack } from 'svelte';
   import { t } from '@/web-svelte/reactive';
   import { input, field } from './form';
@@ -16,6 +17,7 @@
     onClose: () => void;
     payload?: Record<string, unknown>;
   } = $props();
+  const done = whileMounted(() => onClose());
   const document = documentStore;
   const pageCount = $derived(document.current.pages.length);
   const pageIndex = $derived((payload?.pageIndex as number | undefined) ?? 0);
@@ -31,10 +33,10 @@
     const index = pageIndex,
       bounds = rect;
     const target = kind === 'uri' ? { uri: uri.trim() } : { pageIndex: page - 1 };
-    await runDocumentOp('link', (doc) => {
+    const added = await runDocumentOp('link', (doc) => {
       addLink(doc, index, bounds, target);
     });
-    onClose();
+    if (added) done();
   };
 </script>
 

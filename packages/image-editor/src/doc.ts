@@ -155,6 +155,8 @@ export class PictureDoc {
   /** bumps on every change; the view redraws when it moves */
   version = 0
   private savedRevision = 0
+  /** a Save has read the picture: starting it again is a change from that file (`restart`) */
+  filed = false
   /** Headless documents have one caller. A mounted editor supplies its queue's ownership check. */
   inTurn?: () => boolean
   mayWrite(): boolean {
@@ -317,6 +319,7 @@ export class PictureDoc {
       return
     }
     start()
+    if (this.filed) this.history.rebase()
     this.recordedSelection = null
     this.changed()
   }

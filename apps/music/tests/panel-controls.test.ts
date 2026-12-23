@@ -294,3 +294,19 @@ describe('music panel: song', () => {
     expect((await ui.saved()).form).toEqual(['b'])
   })
 })
+
+it('Move track down keeps the focus on the button of the track it moved', async () => {
+  const ui = await open()
+  const before = (await ui.saved()).tracks.map((t) => t.id)
+  const id = before[0]!
+  const down = () =>
+    ui.row(id).querySelector<HTMLButtonElement>('[data-command="music.track.moveDown"]')
+  if (!down())
+    flushSync(() => ui.row(id).querySelector<HTMLButtonElement>('[aria-expanded]')!.click())
+  const button = down()!
+  button.focus()
+  flushSync(() => button.click())
+  await Promise.resolve()
+  expect((await ui.saved()).tracks.map((t) => t.id).indexOf(id)).toBe(1)
+  expect(document.activeElement).toBe(down())
+})

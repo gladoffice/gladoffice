@@ -79,6 +79,10 @@ export class History {
   get savedRevision(): number {
     return this.revisionOf(this.savedTop)
   }
+  /** the opening state is another picture now: a new revision without a step */
+  rebase(): void {
+    if (this.mayWrite()) this.baseRevision = ++this.nextRevision
+  }
   /** puts `step` in the place of the last done step */
   replaceLast(step: Step): void {
     if (!this.mayWrite()) return

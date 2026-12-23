@@ -224,6 +224,7 @@ export async function renderThumbs({
         writeFileUnshared(join(FILES, entry.thumb), bytes)
         done++
       } catch (error) {
+        process.exitCode = 1
         console.warn(`  ${entry.id}: ${error.message}`)
       }
     }

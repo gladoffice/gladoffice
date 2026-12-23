@@ -77,7 +77,9 @@ hint and no way to choose its size.
   (1200 × 800, 1920 × 1080, 1080 × 1080, 1080 × 1920, 800 × 600) that fills them, and
   **Background** (White or Transparent), with **Start drawing**. Start drawing makes the
   blank picture that size and background and hides the card; it is the creation of the
-  picture, not an edit, so it records no undo step and the tab stays clean. The card goes
+  picture, not an edit, so it records no undo step and the tab stays clean, unless a Save has already read the
+  blank picture: then the new one is a change from that file (`tests/save-races.test.ts`:
+  `a Save after Start drawing writes the new canvas, not the one saved before`). The card goes
   for good at the first edit of any kind (a stroke, a paste, a library picture, an AI op),
   at the first press on the canvas, and when Open image is chosen; Image library only asks
   the shell, so leaving the library without a choice leaves the card (a choice replaces the
@@ -3835,18 +3837,22 @@ one chunk on use; the worker side stays out`.
       nothing saved. The shell names the capture in every `saved` message it can (a Save,
       a linked tab's Save, `document_mark_saved`).
       A Save or Save As that writes the tab's file first cancels an open dialog, so no
-      preview (Layer Style, an adjustment) is ever written. A capture of bytes for elsewhere
+      preview (Layer Style, an adjustment) is ever written; one still open at the Save's turn
+      (kept by an agent's batch it waited for, or opened by the command before it) is
+      cancelled there, and the Save takes the next turn. A capture of bytes for elsewhere
       (an agent's delivery or export, Duplicate, Hidden data) leaves the user's dialog alone
-      and answers "not ready" while one is open; a recovery copy waits as before. A command requested while a dialog holds the
+      and answers "not ready" while one is open, or once its turn comes while the preview of
+      Layer Style or an adjustment layer is in the document; a recovery copy waits as before. A command requested while a dialog holds the
       turn of an earlier command (a PDF page chooser) replaces that dialog. Menu commands
       that open a dialog (Recognize Text) and the Move options' Rotate by angle settle and
       change the document only in a queue turn. A command requested over a pending crop or
-      other pending operation acts on the document that operation leaves, Repeat Filter
-      included. Repeat Filter
+      other pending operation acts on the document that operation leaves, Repeat Filter,
+      Alt+Backspace, Delete and Layer via Copy included. Repeat Filter
       closes an open polygon before capturing its mask. Cancelling a new adjustment layer
       removes only that layer, also when a step came after its creation. Undo run
       refuses before settling anything when the run's steps are not the latest. A run
-      ended while the agent surface loads stays ended. A picture search touches no
+      ended while the agent surface loads stays ended. A second run the surface refuses leaves
+      the first one running. A picture search touches no
       document and takes no turn. Opening a layered file starts loading its type layers'
       fonts and waits for them at most 1.5 s, so a transform redraws them in their own
       face; a slow or failing font site never holds the open.
@@ -3941,6 +3947,7 @@ bytes are made, is kept and is in the next copy only`). The cost is the layers' 
       - `two queued Move arrows move the selection twice`
       - `a saved file the editor did not capture marks nothing saved`
       - `Save never writes the preview of an open Layer Style`
+      - in `tests/save-races.test.ts`: `a Save requested while an agent batch holds the editor never writes the Layer Style preview`, `a Save asked for while a new adjustment layer's dialog loads never writes its preview`, `a recovery copy waits while a dialog's preview is on the picture`
       - `Save As never writes the preview of the Layer Style its options dismiss`
       - `Recognize Text applies a visible Free Transform as its own step first`
       - `cancelling a new adjustment layer after another step removes only that layer`
@@ -4330,6 +4337,15 @@ with a permissive licence); load everything on use.
   open, the paste, Remove Background's merge (`src/cutout.ts`), the PDF page picker and
   `src/editor/modal-answer.ts` are in the `long-actions` chunk with the long actions, and each
   late-strings language but English is a chunk of its own (2026-12-12).
+- **English of the parts loaded on use** (2026-12-23): of the editor's own dictionary, the first
+  open carries only the English it can show itself (`firstOpen`, `src/locales/en.ts`). The words
+  only later parts show (tool options, dialog fields, the frame strip, hints) are in
+  `src/late/on-use.ts`; each such part, and the command search, imports `src/late/words.ts`,
+  which adds them before the part draws. The other languages keep these words in their one file
+  in `src/locales/`, checked against the full key set: moved to the late files, a part opened
+  before its late file arrived would show English in another language. History step names stay
+  in `firstOpen`, as do the save options card's words, so a Save As needs no further file for
+  them. First open 102,866 → about 101,690 B, cap 102,106 B. Tests: `tests/words.test.ts`.
 - **Release-candidate tier move** (2026-12-16, after a refused workbook's Save As and the lazy
   dictionaries' retry grew shared chunks): a Save's encoding with a PNG's Info, carried text
   chunks and paper leaves the tab for `src/codec.ts` (`saveBytes`, which the capture already

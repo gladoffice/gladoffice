@@ -30,7 +30,8 @@ Many subpath exports (see `package.json`); the ones that matter:
   to the user's AI provider and on no on-device feature.
 - Helpers: `./plain-click`, `./popover-dismiss` (`onPressOutside`, the one "a press outside
   closes it" listener), `./show-modal` (`showModalWhen`, a `<dialog>` open while wanted),
-  `./menu-position`, `./screentip`, `./safe-external-url`, `./wheel-zoom`, `./font-list`,
+  `./menu-position`, `./keep-focus` (the focus over a ribbon's refit and a row's Move buttons),
+  `./while-mounted` (a dialog's close after its save), `./screentip`, `./safe-external-url`, `./wheel-zoom`, `./font-list`,
   `./shape-library`, `./color-palette`.
 - `./css-baseline`: where CSS sets a line's baseline (`baselineInLine`: half the leading plus
   the ascent; `fontExtents`, a canvas font's ascent and descent), so a text drawn on a canvas or

@@ -2,7 +2,6 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { getEditor } from '../../store/editor.svelte'
-  import { untrack } from 'svelte'
   import { msg } from '../../i18n'
   import { sanitizeMarkup } from '../../io/svg-preserve'
   import type { ForeignNode } from '../../model/types'
@@ -13,9 +12,13 @@
 
   let { node }: { node: ForeignNode } = $props()
 
-  // The parent remounts this section whenever the stored markup changes.
-  let markup = $state(untrack(() => node.markup))
-  let invalid = $state(false)
+  // the draft, until the stored markup changes
+  const stored = $derived(node.markup)
+  let markup = $derived(stored)
+  let invalid = $derived.by(() => {
+    void stored
+    return false
+  })
 
   /** Parse errors never reach the document. */
   function apply() {

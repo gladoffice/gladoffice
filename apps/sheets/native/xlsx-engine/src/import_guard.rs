@@ -9,6 +9,7 @@
 //! the error an unwinding build reports. Panics elsewhere in IronCalc are not
 //! covered; the worker client then restarts the worker (see the spec).
 
+use std::borrow::Cow;
 use std::io::{BufReader, Cursor, Read, Seek};
 
 use quick_xml::Reader;
@@ -40,7 +41,10 @@ pub(crate) fn check(bytes: &[u8]) -> Result<(), SidecarError> {
     if !styles_are_importable(&mut zip)? {
         return Err(refused());
     }
-    let names: Vec<String> = zip.file_names().map(str::to_owned).collect();
+    let names = zip
+        .file_names()
+        .map(|name| name.map(Cow::into_owned))
+        .collect::<Result<Vec<String>, _>>()?;
     for name in names {
         let importable = if name.starts_with("xl/worksheets/") && name.ends_with(".xml") {
             sheet_properties_are_importable(&mut zip, &name)?
@@ -205,12 +209,15 @@ mod tests {
         let options = SimpleFileOptions::default();
         for index in 0..source.len() {
             let mut entry = source.by_index(index).unwrap();
-            if replaced.iter().any(|(name, _)| *name == entry.name()) {
+            if replaced
+                .iter()
+                .any(|(name, _)| *name == entry.name().unwrap())
+            {
                 continue;
             }
             let mut content = Vec::new();
             entry.read_to_end(&mut content).unwrap();
-            writer.start_file(entry.name(), options).unwrap();
+            writer.start_file(entry.name().unwrap(), options).unwrap();
             writer.write_all(&content).unwrap();
         }
         for (name, content) in replaced {

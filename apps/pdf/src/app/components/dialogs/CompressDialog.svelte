@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { showToast } from '@gladoffice/ui/toast-bus';
   import './form.css';
   import { t } from '@/web-svelte/reactive';
@@ -10,6 +11,7 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { isSigned } from '@/app/document/saveDocument';
   let { onClose }: { onClose: () => void } = $props();
+  const done = whileMounted(() => onClose());
   function fmtSize(n: number): string {
     return n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)} MB` : `${Math.round(n / 1024)} KB`;
   }
@@ -26,11 +28,10 @@
       removeMetadata: removeMeta,
       flattenAnnotations: flatten,
     });
-    if (ok) {
-      const after = documentStore.getState().file?.bytes.length ?? 0;
-      showToast(t('dialogs.compress.result', { before: fmtSize(before), after: fmtSize(after) }), 'success');
-    }
-    onClose();
+    if (!ok) return;
+    const after = documentStore.getState().file?.bytes.length ?? 0;
+    showToast(t('dialogs.compress.result', { before: fmtSize(before), after: fmtSize(after) }), 'success');
+    done();
   };
 </script>
 

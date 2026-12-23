@@ -81,7 +81,17 @@ export interface AfterOpenRule {
 export const artboardWorkers: WorkerOnUseRule[] = [
   { worker: /(?:^|\/)pptxSave\.worker-[^/]+\.js$/, why: 'saves a deck onto its .pptx' },
   { worker: /(?:^|\/)pptxImport\.worker-[^/]+\.js$/, why: 'opens a .pptx' },
-  { worker: /(?:^|\/)glad\.worker-[^/]+\.js$/, why: 'reads and writes a .glad file' },
+  {
+    worker: /(?:^|\/)glad\.worker-[^/]+\.js$/,
+    why: 'reads and writes a .glad file, zips and repairs exports',
+  },
+]
+/** the .glad worker's own lazy part (`workerPartsOnUse`) */
+export const artboardWorkerParts: AfterOpenRule[] = [
+  {
+    module: /\/packages\/ooxml-repair\/src\//,
+    why: 'the Office repair of every .pptx save (glad-jobs.ts), so a first offline save finds it',
+  },
 ]
 export const docsWorkers: WorkerOnUseRule[] = [
   { worker: /(?:^|\/)docx-build\.worker-[^/]+\.js$/, why: 'builds the .docx of a Save' },
@@ -142,6 +152,10 @@ export const artboardOnUse: AfterOpenRule[] = [
     module:
       /\/packages\/artboard\/src\/components\/(?:dialogs\/(?:Export|HeaderFooter|CustomShows|Zoom|Equation|RemoveBackground|Resize|BulkCreate|Shortcuts)Dialog|dialogs\/(?:RecordingBar|CommandPalette|PresentMode|WebPresent|PresenterView)|print\/PrintDialog|canvas\/(?:SlideSorter|OutlineView)|toolbar\/(?:ChartDataDialog|ChartControls|ShowMenu)|panels\/(?:Design|Elements|Text|Uploads|Draw|Layers|Comments|Animate)Panel|library\/TemplateLibrary|canvas\/(?:MasterViewBar|PenChip)|find\/FindBar|pickers\/ColorPicker)\.svelte$|\/packages\/ui\/src\/wheel-zoom\.ts$/,
     why: 'the dialogs, the show, the sorter and outline views, the side panels, the template library, the mode bars except Annotate for AI, the colour picker and the wheel pager',
+  },
+  {
+    module: /\/packages\/artboard\/src\/export\/glad-package\.ts$/,
+    why: 'the .glad worker every .glad and .pptx save goes through',
   },
   colorField,
 ]

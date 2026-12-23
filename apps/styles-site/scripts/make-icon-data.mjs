@@ -63,6 +63,8 @@ const BASE = [
   'shield-check',
   'download',
   'sparkles',
+  // the desktop guide, held until the first desktop release (help-site.md, Guide pages)
+  'monitor-down',
 ]
 
 /** every `glyph` the content of any language names, with the files that name it */

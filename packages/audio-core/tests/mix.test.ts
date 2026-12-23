@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
 import { AudioDoc, renderClips } from '../src/model'
-import { mix } from '../src/mix'
+import { mix, mixSteps } from '../src/mix'
 
 // a track rendered whole is a buffer the length of the mix: only ducking voices may be
 vi.mock('../src/model', async (original) => {
@@ -67,5 +67,44 @@ describe('mix', () => {
     // a muted voice ducks nothing
     doc.setTrack(voice.id, { mute: true })
     expect(tone(mix(doc)[0]!, 220, RATE, RATE * 1.2, RATE * 1.9)).toBeCloseTo(0.5, 2)
+  })
+
+  it('a long mix is made in steps, its ducking going on over them sample for sample', () => {
+    // 30 s at 8 kHz: a few steps, the voice on and off over each border
+    const length = RATE * 30
+    const doc = AudioDoc.fromChannels([constant(0.5, length)], RATE, 'Music')
+    const voice = doc.addTrack('Voice')
+    const spoken = Float32Array.from({ length }, (_, i) => (i % 13000 < 7000 ? 0.25 : 0))
+    doc.insert(voice.id, 0, [spoken])
+    doc.setTrack(voice.id, { ducking: { amount: 12, attack: 0.05, release: 0.6 } })
+    const steps = mixSteps(doc)
+    let yields = 0
+    let step = steps.next()
+    for (; !step.done; step = steps.next()) yields++
+    expect(yields).toBeGreaterThan(2)
+
+    const window = RATE / 100
+    const [down, up] = [0.05, 0.6].map((s) => 1 - Math.exp(-1 / (s * RATE)))
+    const expected = new Float32Array(length)
+    let level = 1
+    let sounding = false
+    for (let i = 0; i < length; i++) {
+      // each window of 80 frames is all voice, all silence, or half of each: all but silence sounds
+      if (i % window === 0) sounding = spoken.subarray(i, i + window).some((v) => v > 0)
+      level += ((sounding ? 10 ** (-12 / 20) : 1) - level) * (sounding ? down! : up!)
+      expected[i] = 0.5 * Math.fround(Math.min(1, level))
+      expected[i]! += spoken[i]!
+    }
+    expect(Buffer.compare(Buffer.from(step.value[0]!.buffer), Buffer.from(expected.buffer))).toBe(0)
+  })
+
+  it('an edit made between two steps is not in the mix', () => {
+    const doc = AudioDoc.fromChannels([constant(0.1, RATE * 30)], RATE, 'A')
+    const steps = mixSteps(doc)
+    steps.next()
+    doc.setTrack(doc.tracks[0]!.id, { mute: true })
+    let step = steps.next()
+    while (!step.done) step = steps.next()
+    expect(step.value[0]!.at(-1)).toBeCloseTo(0.1, 6)
   })
 })

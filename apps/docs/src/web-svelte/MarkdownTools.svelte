@@ -187,8 +187,10 @@
     void props.onInsertEquation
     untrack(() => refresh(false))
   })
+  // a save under another name makes the host's file record anew with the same key
+  const documentKey = $derived(props.documentKey)
   $effect(() => {
-    void props.documentKey
+    void documentKey
     void props.canEdit
     untrack(() => {
       closeAll()

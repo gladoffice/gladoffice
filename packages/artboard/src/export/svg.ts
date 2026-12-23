@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (Apache-2.0, same author as GladOffice); see NOTICE.md.
 // Modified by GladOffice.
-import { strToU8, zipSync } from 'fflate'
+import { strToU8 } from 'fflate'
 import { fontStack } from '@gladoffice/fonts/fallback'
 import { artworkStill } from '../media/artwork'
 import { cropGeometry } from '../utils/crop'
@@ -959,7 +959,7 @@ export async function exportSvg(
     const files: Record<string, Uint8Array> = {}
     for (const i of pageIndexes)
       files[`${String(i + 1).padStart(2, '0')}-${slugs[i]}.svg`] = strToU8(await page(i))
-    blob = new Blob([zipSync(files) as BlobPart], { type: 'application/zip' })
+    blob = await (await import('./glad-package')).zipOffPage(files)
   }
   onMissingFonts?.([...missing].sort((a, b) => a.localeCompare(b)))
   return blob

@@ -319,6 +319,8 @@ export class EditorState {
   dialogCentred = $state(false)
   /** the dialog is its own modal `<dialog>` (DialogOptions.modal) */
   dialogModal = $state(false)
+  /** the dialog's preview is in the document (DialogOptions.previews) */
+  dialogPreviews = false
   /** set by the component right after the state is made (`makeContext`) */
   ctx!: ToolContext
 
