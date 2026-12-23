@@ -54,6 +54,14 @@ Acceptance in `packages/music-core/tests/instruments/folk.test.ts`:
 - `banjo has a brighter attack than the nylon ukulele`
 - `banjo upper strings keep decaying during a long hold`
 - `folk strings stay in tune between the range checkpoints`
+- `harp notes are even from string to string and louder with the velocity`
+
+The banjo, ukulele and mandolin are levelled on their peak. The harp is not: its peak is the
+excitation's pulse, whose height varies from string to string and with the velocity, so notes were
+up to 10 dB uneven, and B4 and C5 no louder at velocity 1 than at 0.6. Since 2026-12-23 it is
+levelled on its first 0.2 s, at a distance from the peak that follows the register (`HARP_CREST`,
+which keeps the former balance between the registers), and what the pulse has over `level` is
+rounded off.
 
 The existing family tests also enforce output level, release, determinism and
 the 30 ms per rendered note-second budget. Compare old and new voices on the

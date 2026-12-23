@@ -122,6 +122,25 @@ it('banjo has a brighter attack than the nylon ukulele', () => {
   )
 })
 
+it('harp notes are even from string to string and louder with the velocity', () => {
+  const levels = [0.4, 0.6, 0.8, 1].map((vel) =>
+    Array.from(
+      { length: 80 },
+      (_, i) => 20 * Math.log10(rmsAt(render(FOLK.harp, 24 + i, 0.4, vel), 0, 0.4)),
+    ),
+  )
+  const uneven: string[] = []
+  levels.forEach((row, v) =>
+    row.forEach((db, i) => {
+      const near = row.slice(Math.max(0, i - 4), i + 5).sort((a, b) => a - b)
+      const off = db - near[near.length >> 1]!
+      if (Math.abs(off) > 3.5) uneven.push(`${24 + i} ${v}: ${off.toFixed(1)} dB`)
+      if (v && db < levels[v - 1]![i]! + 0.5) uneven.push(`${24 + i} ${v}: no louder`)
+    }),
+  )
+  expect(uneven).toEqual([])
+})
+
 it('folk strings stay in tune between the range checkpoints', () => {
   for (const [name, voice] of Object.entries(FOLK)) {
     let worst = 0
