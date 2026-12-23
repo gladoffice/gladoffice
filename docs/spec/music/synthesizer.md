@@ -263,7 +263,12 @@ mid-sound`); a struck or plucked recording that opens loud opens at its attack, 
 - a note is levelled on its first half second, so a held note whose player swells later would come
   out too loud when it is slurred or long: from 0.5 s on, and at the sustain point, it is lowered,
   timbre kept, to at most 4 dB over that level (`keeps a held note whose recording swells within
-4 dB of its first half second`).
+4 dB of its first half second`). On 2026-12-23 this limit was applied to the notes already stored in
+  `violin.bin`, `viola.bin` and `doubleBass.bin`; the other held models have not had it.
+
+So the `.bin` files mix analyses: stored levels, noise and limits come from different days, and the
+piano's ff F sharp 6 was corrected by hand (Piano, below). Running the tool again does not rebuild
+these files; compare a new model with the stored one note by note before replacing it.
 
 **Model format** (`format.ts`, little-endian, version 5): the grid, release grid and band
 centres once, then per note its MIDI pitch, velocity (pp 0.3, mf 0.6, ff 1), tuning, B,
@@ -304,7 +309,8 @@ and the Chebyshev recurrence sin((k+1)ψ) = 2 cos ψ sin(kψ) − sin((k−1)ψ)
 `sectionVoice` plays a section from several models (by the note's range): a third of its
 `players` rendered, each detuned within ±`spread` cents, entering up to `timing` late,
 with its own vibrato, noise and phases, the rest copies of those through slowly swinging
-8-30 ms delays; the sum is brought to the power the players have together, or one note would come
+8-30 ms delays; a note's overall level is brought to the power the players have together (within a long note
+the phases still move it: its first 0.4 s vary by up to 10.5 dB), or one note would come
 out up to 5 dB louder than the next by how their phases fall (`string section notes do not differ in
 level by how their players fall in phase`).
 
@@ -408,8 +414,9 @@ or ends` (`tests/voice-data.test.ts`).
   silent; its string loss had turned into gain (`an accented electric guitar or bass note is not
 weaker than the same note at velocity 1`). Up to velocity 1 nothing changes.
   `violin`, `viola` and `fiddle`, so also `stringSection`: soft slurred and long notes are no longer
-  up to 19 dB (viola 6 dB) louder than the same note bowed. `stringSection`: a note's level no longer
-  depends on its players' phases. `harp`: even from string to string. `piano`: F6 to G6 at full
+  up to 19 dB (viola 6 dB) louder than the same note bowed. The same limit lowers soft
+  held `doubleBass` notes around E3, C sharp 4, E4 and G4 by 2.5 to 4 dB. `stringSection`: a note's
+  overall level no longer depends on its players' phases. `harp`: even from string to string. `piano`: F6 to G6 at full
   velocity up to 8 dB louder. `harmonica`, `tuba`, `doubleBass`: no tick at the start of soft notes.
   Not faults, measured the same day: `nylonGuitar` and `steelGuitar` are less uneven than the recorded
   guitar, and fade from E5 up as it does; the `piano`'s soft F6 and G6 are in the recordings.
