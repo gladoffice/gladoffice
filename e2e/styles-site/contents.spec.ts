@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // A style page's contents and the narrow top bar (docs/spec/styles-site.md, Style page,
 // Contents; Top bar, Narrow screens).
-import { expect, test, type Page } from '@playwright/test'
-
-/** our picture, font and thumbnail sites are answered empty, as in styles-site.spec.ts */
-async function quiet(page: Page) {
-  await page.route(/^https:\/\//, (route) => route.fulfill({ status: 204, body: '' }))
-}
+import { expect } from '@playwright/test'
+import { test } from './guard'
 
 test('the contents sit beside a style page on a wide screen: Intro goes to the top and the section in view is current', async ({
   page,
 }) => {
-  await quiet(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/styles/gouache-flat')
   const toc = page.getByRole('navigation', { name: 'On this page' })
@@ -64,7 +59,6 @@ test('the contents sit beside a style page on a wide screen: Intro goes to the t
 test('on a phone the contents button sits between the menu and the language button and opens the list', async ({
   page,
 }) => {
-  await quiet(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/styles/gouache-flat')
   const bar = page.locator('header.shell-bar')
@@ -116,7 +110,6 @@ test("the bar's icons are in the Menu on a phone and in the bar on a wide screen
   // the Menu's rows are 44 px targets on a touch screen only (shell.md, Header; owner, 2026-11-20)
   const context = await browser.newContext({ hasTouch: true })
   const page = await context.newPage()
-  await quiet(page)
   const bar = page.locator('header.shell-bar')
   const icons = ['#language-button', '#theme-button', '#download-button', '#github-link']
   await page.setViewportSize({ width: 1440, height: 900 })

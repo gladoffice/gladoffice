@@ -1,20 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Help site in a browser (docs/spec/help-site.md, Acceptance), against
-// dist-help (help.config.ts). Any request to another origin fails the test.
+// dist-help (help.config.ts).
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, test, type Locator, type Page } from '@playwright/test'
-
-async function guard(page: Page): Promise<string[]> {
-  const foreign: string[] = []
-  await page.route('**/*', (route) => {
-    const url = route.request().url()
-    if (url.startsWith('http://127.0.0.1:') || url.startsWith('data:')) return route.continue()
-    foreign.push(url)
-    return route.abort()
-  })
-  return foreign
-}
+import { expect, type Locator } from '@playwright/test'
+import { outsideRequests, test } from './guard'
 
 test('an app page shows its hero, features, conversions and FAQ', async ({ page }) => {
   await page.goto('/help/apps/pdf')
@@ -878,7 +868,7 @@ test("every top-bar dropdown is a solid panel, in both themes, with or without t
 })
 
 test('a Help page makes no request to another origin', async ({ page }) => {
-  const foreign = await guard(page)
+  const foreign = outsideRequests(page, { ours: true })
   for (const path of [
     '/help',
     '/help/apps/pdf',

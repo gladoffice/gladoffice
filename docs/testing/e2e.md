@@ -53,9 +53,16 @@ to run a tier locally, is in [`ci.md`](ci.md).
   ```
 
 - The style site and the Help site have their own configs in `e2e/styles-site/`. The style
-  site's tests run on a production or a `--local-assets` build (their guard answers our
-  picture and font sites empty), but a full one: `--no-render` leaves out the live previews
-  that `preview.spec.ts` and the style page's notes test open. The Help tests need the
+  site's tests run on a production or a `--local-assets` build, but a full one: `--no-render`
+  leaves out the live previews that `preview.spec.ts` and the style page's notes test open.
+  No test there waits for a live site: every spec takes `test` from
+  `e2e/styles-site/guard.ts`, never from `@playwright/test`
+  (`tools/tests/e2e-ci-specs.test.mjs` refuses it). It answers our picture and font sites empty
+  and refuses every other site in every context, those from `browser.newContext()` included. A
+  test that needs a real picture or font serves it with its own `page.route` from `dist-img`,
+  `dist-font` or a small fixture. A spec in `e2e/web` that opens the style site beside the app
+  takes the same `test`. A test that holds a script back opens its page with
+  `waitUntil: 'commit'`, because WebKit's `load` waits for the script. The Help tests need the
   `--local-assets` Help build, because "a Help page makes no request to another origin"
   allows only the page's own origin and the production build loads its fonts from font0.
   Never point `GLADOFFICE_HELP_TEST_URL` at a production build (the :4179 preview):

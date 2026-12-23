@@ -4,7 +4,9 @@
 // docs/spec/styles-site.md, Favourites). Needs the app and the style site served together,
 // as a deploy merges them (`bun run build:site`, then
 // `node tools/serve-static.mjs dist <port> --pages`); skipped where /styles/ is not served.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+// the style site's pictures and fonts are on live sites (docs/testing/e2e.md, Site modes)
+import { test } from '../styles-site/guard'
 import { fallbackFileApis } from './helpers'
 
 const KEY = 'gladoffice.styles.favourites'

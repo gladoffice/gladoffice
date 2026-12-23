@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Made for Video on a style page (docs/spec/styles-site.md, Prompt, Video motion guide).
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test } from './guard'
 
 test('Made for Video ends the prompt with the tool-neutral motion guide and the review request', async ({
   page,
