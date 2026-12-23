@@ -174,7 +174,8 @@
     const row = chosen
     if (!open || !row || !('git' in row) || !gitPath) return
     try {
-      if (await (await gitShell()).editGitNote(gitPath, row.git)) reload(open)
+      const changed = await (await gitShell()).editGitNote(gitPath, row.git)
+      if (changed && ui.versionHistory === open.id) reload(open)
     } catch (error) {
       failed(open, error)
     }
