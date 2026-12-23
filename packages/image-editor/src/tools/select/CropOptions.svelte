@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Crop's options: Aspect (with Custom's two numbers and the swap button), Straighten, Cancel and Apply. -->
 <script lang="ts">
+  import '../../late/words'
   import { untrack } from 'svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
