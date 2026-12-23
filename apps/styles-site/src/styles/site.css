@@ -4,6 +4,7 @@
    the chrome keep the neutral look. No raw colours below. */
 @import '@gladoffice/ui/tokens.css';
 @import '@gladoffice/ui/fonts/ui.css';
+@import './font-fallback.css';
 
 :root {
   --g: var(--s-ground, var(--surface));

@@ -1120,6 +1120,38 @@ test('Home paints its final layout first: the sidebar in the first frame and no 
   )
 })
 
+test('Home does not move when its web font arrives after the first paint', async ({ page }) => {
+  await guard(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/Inter-*.woff2', async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('/styles/', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('body.browse-live')).toBeVisible()
+  // the first screen's rows: the sidebar's families and the cards
+  const rows = () =>
+    page.locator('.browse-side .family-tab, .browse-results .style-card').evaluateAll((list) =>
+      list
+        .map((el) => el.getBoundingClientRect())
+        .filter((box) => box.top < innerHeight)
+        .map((box) => [Math.round(box.top), Math.round(box.height)]),
+    )
+  const interLoaded = () =>
+    page.evaluate(() =>
+      [...document.fonts].some((f) => /^"?Inter"?$/.test(f.family) && f.status === 'loaded'),
+    )
+  const fallback = await rows()
+  expect(fallback.length).toBeGreaterThan(10)
+  expect(await interLoaded()).toBe(false)
+  release()
+  await expect.poll(interLoaded).toBe(true)
+  await page.evaluate(() => document.fonts.ready)
+  expect(await rows()).toEqual(fallback)
+})
+
 test('the search box keeps its width beside the longest occasion status', async ({ page }) => {
   await guard(page)
   const longest = {
