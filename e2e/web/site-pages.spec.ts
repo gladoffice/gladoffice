@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The static site pages (docs/spec/site-pages.md) on the production build.
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
+// the style site's pictures and fonts are on live sites (docs/testing/e2e.md, Site modes)
+import { test } from '../styles-site/guard'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { SITE_DICTIONARIES } from '../../apps/web/site'

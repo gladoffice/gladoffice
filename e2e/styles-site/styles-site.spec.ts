@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The style site in a browser (docs/spec/styles-site.md, Acceptance). Our picture, font and
-// thumbnail sites are other origins: their requests are answered empty here, and any request
-// to an origin that is not ours fails the test.
-import { expect, test, type Locator, type Page } from '@playwright/test'
+// thumbnail sites are other origins: guard.ts answers their requests empty and refuses any
+// other site; the tests that read `outsideRequests` fail on a request to one.
+import { expect, type Locator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { LANGS } from '../../packages/i18n/src/index'
 import { allowClipboard, clipboardTestOptions } from '../web/helpers'
@@ -14,7 +14,7 @@ import zhStyles from '../../apps/styles-site/src/i18n/zh'
 import zhSite from '../../apps/web/site/zh'
 import { brandText } from '../../apps/web/src/wordmark'
 import { CATEGORY_ORDER } from '../../apps/styles-site/src/lib/template-groups'
-import { guard } from './guard'
+import { outsideRequests, test } from './guard'
 
 /** the shared Select: its list opened and the row picked (the trigger carries the value) */
 async function choose(trigger: Locator, value: string): Promise<void> {
@@ -26,7 +26,7 @@ async function choose(trigger: Locator, value: string): Promise<void> {
 test.use(clipboardTestOptions)
 
 test('search finds a style and opens its page', async ({ page }) => {
-  const foreign = await guard(page)
+  const foreign = outsideRequests(page)
   // the header's search, on a style page (on Home the browser's own search takes its place)
   await page.goto('/styles/bauhaus')
   const box = page.getByRole('combobox', { name: 'Search styles' })
@@ -47,7 +47,6 @@ test('search finds a style and opens its page', async ({ page }) => {
 test('what is typed before the search has loaded shows its results once it has', async ({
   page,
 }) => {
-  await guard(page)
   let release = () => {}
   const held = new Promise<void>((resolve) => (release = resolve))
   await page.route(/\/Search[^/]*\.js$/, async (route) => {
@@ -55,7 +54,8 @@ test('what is typed before the search has loaded shows its results once it has',
     await route.fallback()
   })
   const asked = page.waitForRequest(/\/Search[^/]*\.js$/)
-  await page.goto('/styles/bauhaus')
+  // WebKit's load event waits for the held script
+  await page.goto('/styles/bauhaus', { waitUntil: 'commit' })
   await asked
   await page.locator('header.shell-bar').getByRole('combobox').pressSequentially('ukiyo')
   release()
@@ -65,7 +65,7 @@ test('what is typed before the search has loaded shows its results once it has',
 test('a template card links to its preview and its Use link opens the template', async ({
   page,
 }) => {
-  const foreign = await guard(page)
+  const foreign = outsideRequests(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/styles/woodcut')
   const item = page.locator('.template-cards > li').first()
@@ -132,7 +132,6 @@ test('a template card links to its preview and its Use link opens the template',
 test('a style page reads without JavaScript and switches language', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
-  await guard(page)
   await page.goto('/styles/bauhaus')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Bauhaus/)
   await expect(page.locator('.template-use').first()).toBeVisible()
@@ -146,7 +145,6 @@ test('a style page reads without JavaScript and switches language', async ({ bro
 })
 
 test("the theme toggle switches the style's light and dark colours", async ({ page }) => {
-  await guard(page)
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/styles/vaporwave')
   const ground = () =>
@@ -168,7 +166,6 @@ test.describe('narrow site pages', () => {
   test.use({ hasTouch: true, contextOptions: { reducedMotion: 'reduce' } })
   for (const width of [320, 280]) {
     test(`pages have no sideways scrolling at ${width} px`, async ({ page }) => {
-      await guard(page)
       await page.setViewportSize({ width, height: 640 })
       const expectFits = async (path: string) => {
         await page.evaluate(() => document.fonts.ready)
@@ -224,7 +221,6 @@ test.describe('narrow site pages', () => {
 test('long words never widen a page, in any language, from 390 to 1440 px', async ({ page }) => {
   // 21 page loads at six widths: WebKit takes about 2 min on a busy machine
   test.setTimeout(240_000)
-  await guard(page)
   // gaussian-splat's narrow facts column (the screen composition) and prof-law's long
   // German labels overflowed once
   const paths = ['/styles/gaussian-splat', '/styles/prof-law', '/styles/bauhaus']
@@ -256,7 +252,7 @@ const total = async (page: Page) =>
   ((await (await page.request.get('/styles/browse-en.json')).json()) as unknown[]).length
 
 test('a filter narrows the styles and Back restores them', async ({ page }) => {
-  const foreign = await guard(page)
+  const foreign = outsideRequests(page)
   await browser(page)
   const all = await total(page)
   await expect(page.locator('.browse-count')).toHaveText(`${all.toLocaleString('en')} styles`)
@@ -306,7 +302,6 @@ test('a filter narrows the styles and Back restores them', async ({ page }) => {
 })
 
 test('the home search box finds styles by name', async ({ page }) => {
-  await guard(page)
   await browser(page)
   const box = page.getByRole('searchbox', { name: 'Search styles' })
   await box.fill('ukiyo')
@@ -325,7 +320,6 @@ test('the home search box finds styles by name', async ({ page }) => {
 })
 
 test('the pager moves through the pages', async ({ page }) => {
-  await guard(page)
   await browser(page)
   const first = await cards(page).first().getAttribute('href')
   await page.locator('.browse .pager').getByRole('link', { name: 'Next page' }).click()
@@ -349,7 +343,6 @@ test('the pager moves through the pages', async ({ page }) => {
 })
 
 test('a shared address opens with its filters selected', async ({ page }) => {
-  await guard(page)
   await browser(page, '/zh/styles/c/art-movements?era=1920s-1930s&complexity=4&mood=boldness:1')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
   await expect(page.locator('.browse .family-tab[aria-current="true"]')).toContainText('艺术流派')
@@ -374,7 +367,6 @@ test('a shared address opens with its filters selected', async ({ page }) => {
 test('without JavaScript the static pages link every style', async ({ browser: b }) => {
   const context = await b.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
-  await guard(page)
   const all = await total(page)
   const seen = new Set<string>()
   let path: string | null = '/zh/styles/'
@@ -405,7 +397,6 @@ test('without JavaScript the static pages link every style', async ({ browser: b
 })
 
 test('on a phone the filters fold behind a button', async ({ page }) => {
-  await guard(page)
   await page.setViewportSize({ width: 320, height: 640 })
   await browser(page)
   const panel = page.locator('.browse-panel')
@@ -436,7 +427,6 @@ test('on a phone the filters fold behind a button', async ({ page }) => {
 // --- style pages: facts, notes, prompt, similar styles -------------------------------------
 
 test("a style page's facts link to Home with their filter", async ({ page }) => {
-  await guard(page)
   await page.goto('/zh/styles/bauhaus')
   const facts = page.locator('.facts a.fact')
   const hrefs = await facts.evaluateAll((list) => list.map((a) => a.getAttribute('href')))
@@ -463,7 +453,7 @@ test("a style page's facts link to Home with their filter", async ({ page }) => 
 test("the sidebar opens the chosen family's sub-categories and highlights the current one", async ({
   page,
 }) => {
-  const foreign = await guard(page)
+  const foreign = outsideRequests(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   await browser(page)
   const side = page.locator('.browse-side')
@@ -507,7 +497,7 @@ test("the sidebar opens the chosen family's sub-categories and highlights the cu
 })
 
 test("a family's chevron shows its sub-categories without choosing it", async ({ page }) => {
-  const foreign = await guard(page)
+  const foreign = outsideRequests(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   await browser(page, '/styles/c/painting')
   const side = page.locator('.browse-side')
@@ -554,7 +544,6 @@ test("a family's chevron shows its sub-categories without choosing it", async ({
 test('the chevron opens and closes a family from the keyboard, and the choice holds across pages', async ({
   page,
 }) => {
-  await guard(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   await browser(page)
   const side = page.locator('.browse-side')
@@ -590,7 +579,6 @@ test('the chevron opens and closes a family from the keyboard, and the choice ho
 })
 
 test("on a phone the chosen family's sub-categories are a row of chips", async ({ page }) => {
-  await guard(page)
   for (const width of [390, 320, 280]) {
     await page.setViewportSize({ width, height: 740 })
     await browser(page, '/styles/c/crafts-folk/toys-play')
@@ -627,7 +615,6 @@ test('a sub-category page lists its styles under its breadcrumb and heading', as
   // read without JavaScript: the static page
   const context = await b.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
-  await guard(page)
   await page.goto('/zh/styles/c/painting/east-asian-painting')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('东方绘画')
   await expect(page).toHaveTitle(/^东方绘画 · /)
@@ -648,7 +635,6 @@ test("a family page lists its styles without JavaScript, and the style page's fa
 }) => {
   const context = await b.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
-  await guard(page)
   await page.goto('/zh/styles/ukiyo-e')
   await page.locator('nav.top-family a').first().click()
   await expect(page).toHaveURL(/\/zh\/styles\/c\/printmaking$/)
@@ -682,7 +668,6 @@ test("a family page lists its styles without JavaScript, and the style page's fa
 test("the crumbs over a style page's hero are on top at their centre and read at 4.5:1", async ({
   page,
 }) => {
-  await guard(page)
   // ukiyo-e: the poster composition, a huge name over the landscape
   for (const scheme of ['light', 'dark'] as const)
     for (const width of [1280, 390]) {
@@ -732,7 +717,6 @@ test("the crumbs over a style page's hero are on top at their centre and read at
 })
 
 test('a style page has a breadcrumb and names its family and sub-category', async ({ page }) => {
-  await guard(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/zh/styles/ethiopian-modernism')
   const crumbs = page.locator('nav.crumbs')
@@ -854,7 +838,6 @@ test('Start blank → business card opens a blank business card in the style', a
 test('templates come by category in a fixed order, ten or five at most each, singles under Other, with See all in the gallery', async ({
   page,
 }) => {
-  await guard(page)
   await page.goto('/styles/swiss')
   const groups = page.locator('section.templates .template-group')
   expect(await groups.count()).toBeGreaterThan(5)
@@ -915,7 +898,6 @@ test('templates come by category in a fixed order, ten or five at most each, sin
 })
 
 test('a style page notes that its defaults and its templates can be changed', async ({ page }) => {
-  await guard(page)
   await page.goto('/styles/vaporwave')
   await expect(page.locator('.defaults-note')).toHaveText(
     'These are the style’s default fonts and colours; you can change them in the GladOffice editor.',
@@ -949,7 +931,6 @@ test('a style page shows its prompt, copies it, and links similar styles', async
   page,
   context,
 }) => {
-  await guard(page)
   await allowClipboard(context)
   await recordClipboardWrites(page)
   await page.goto('/styles/woodcut')
@@ -988,7 +969,7 @@ test('the prompt can be edited, restored, and shown in another language or for a
   page,
   context,
 }) => {
-  const foreign = await guard(page)
+  const foreign = outsideRequests(page)
   await allowClipboard(context)
   await recordClipboardWrites(page)
   await page.goto('/styles/rubberhose')
@@ -1057,7 +1038,6 @@ test('the prompt can be edited, restored, and shown in another language or for a
 test('the template, prompt and similar-styles sections come in order with headings of one size', async ({
   page,
 }) => {
-  await guard(page)
   await page.goto('/styles/rubberhose')
   const order = await page
     .locator('main > .style-body > section')
@@ -1074,7 +1054,6 @@ test('the template, prompt and similar-styles sections come in order with headin
 test('Home paints its final layout first: the sidebar in the first frame and no layout shift', async ({
   page,
 }) => {
-  await guard(page)
   // one font from the first frame on: a web font that arrives after it wraps names anew, a shift
   // of its own that depends on the system's fonts (GitHub's Linux falls back to DejaVu)
   await page.route('**/*.woff2', (route) => route.abort())
@@ -1120,7 +1099,6 @@ test('Home paints its final layout first: the sidebar in the first frame and no 
 })
 
 test('Home does not move when its web font arrives after the first paint', async ({ page }) => {
-  await guard(page)
   await page.setViewportSize({ width: 1440, height: 900 })
   let release = () => {}
   const held = new Promise<void>((resolve) => (release = resolve))
@@ -1158,7 +1136,6 @@ test('Home does not move when its web font arrives after the first paint', async
 })
 
 test('the search box keeps its width beside the longest occasion status', async ({ page }) => {
-  await guard(page)
   const longest = {
     en: 'engagement-in-science-for-sustainable-development-day',
     fr: 'engagement-in-science-for-sustainable-development-day',
@@ -1203,7 +1180,6 @@ test('the search box keeps its width beside the longest occasion status', async 
 test('the sticky sidebar and day card show their last item when scrolled to their end', async ({
   page,
 }) => {
-  await guard(page)
   for (const [width, height] of [
     [1440, 800],
     [1280, 700],
@@ -1230,7 +1206,6 @@ test('the sticky sidebar and day card show their last item when scrolled to thei
 })
 
 test("the day card's sheet shows all four sides in every shape language", async ({ page }) => {
-  await guard(page)
   await page.setViewportSize({ width: 1280, height: 900 })
   // pill (borderless controls), sketchy, paper and the default look
   for (const id of ['all-saints-day', 'chinese-new-year', 'bloomsday', 'none']) {
@@ -1257,7 +1232,6 @@ test("the day card's sheet shows all four sides in every shape language", async 
 })
 
 test('the home page opens with the browser, without a hero', async ({ page }) => {
-  await guard(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/styles/')
   await expect(page.locator('.wall, .home-intro, .home-count')).toHaveCount(0)
@@ -1285,7 +1259,6 @@ test('the home page opens with the browser, without a hero', async ({ page }) =>
 test("the top bar is the main site's: language menu, theme switch, Download & storage into the app", async ({
   page,
 }) => {
-  await guard(page)
   await page.emulateMedia({ colorScheme: 'light' })
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/zh/styles/woodcut')
@@ -1329,7 +1302,6 @@ test("the top bar is the main site's: language menu, theme switch, Download & st
 })
 
 test('on a wide screen the filters sit in a sidebar beside the results', async ({ page }) => {
-  await guard(page)
   for (const width of [1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/styles/')
@@ -1367,7 +1339,7 @@ test('on a wide screen the filters sit in a sidebar beside the results', async (
 test('the top bar names the style site and holds its search, folding to an icon on a phone', async ({
   page,
 }) => {
-  const foreign = await guard(page)
+  const foreign = outsideRequests(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/zh/styles/rubberhose')
   const bar = page.locator('header.shell-bar')
@@ -1422,7 +1394,7 @@ test('the top bar names the style site and holds its search, folding to an icon 
 })
 
 test("the brand link goes to the style site's home in the page language", async ({ page }) => {
-  const foreign = await guard(page)
+  const foreign = outsideRequests(page)
   for (const [width, path, home, name] of [
     [1280, '/zh/styles/rubberhose', '/zh/styles/', zhStyles.siteName],
     [1280, '/styles/bauhaus', '/styles/', 'GladOffice Styles'],
@@ -1464,7 +1436,6 @@ test("the brand link goes to the style site's home in the page language", async 
 })
 
 test("a style page's top bar wears the style's colours in both schemes", async ({ page }) => {
-  await guard(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   const colour = (selector: string, prop: 'backgroundColor' | 'color') =>
     page
@@ -1503,7 +1474,6 @@ test("a style page's top bar wears the style's colours in both schemes", async (
 test("Home wears today's style before the first paint, with the occasion status and its menu", async ({
   page,
 }) => {
-  await guard(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   // what the page wears in the first frame: the first animation frame comes before the first paint
   await page.addInitScript(() => {
@@ -1626,7 +1596,6 @@ test("Home wears today's style before the first paint, with the occasion status 
 })
 
 test('a choice in the menu holds on every page but a style page', async ({ page }) => {
-  await guard(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/styles/?occasion=halloween&today=2027-01-14')
   const root = page.locator('html')
@@ -1652,7 +1621,6 @@ test('without JavaScript Home and the calendar keep the default look and no occa
 }) => {
   const context = await b.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
-  await guard(page)
   for (const path of ['/styles/', '/styles/calendar']) {
     await page.goto(path)
     expect(await page.locator('html').getAttribute('data-today')).toBeNull()
@@ -1670,7 +1638,6 @@ test('without JavaScript Home and the calendar keep the default look and no occa
 test("the calendar lists the occasions of a month and makes one the site's choice; the day card shows its day; This month only moves the month", async ({
   page,
 }) => {
-  await guard(page)
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/styles/calendar?month=2026-04&today=2026-04-05')
   await expect(page.locator('.calendar-live')).toHaveText('April 2026')
@@ -1824,7 +1791,7 @@ test("the calendar lists the occasions of a month and makes one the site's choic
 })
 
 test('a star on a card and on the style page keeps the style in Favourites', async ({ page }) => {
-  const foreign = await guard(page)
+  const foreign = outsideRequests(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/styles/')
   // the sidebar's Favourites entry, above All styles, with its count

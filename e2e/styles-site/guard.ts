@@ -1,20 +1,41 @@
 // SPDX-License-Identifier: Apache-2.0
-// The style site's request guard for its browser tests (docs/spec/styles-site.md, Acceptance):
-// our picture, font and thumbnail sites are other origins, so their requests are answered
-// empty, and a request to an origin that is not ours is aborted and reported.
-import type { Page } from '@playwright/test'
+// `test` for every spec of the style and Help sites: no page waits for a live site
+// (docs/testing/e2e.md, Site modes).
+import { test as base, type Browser, type Page } from '@playwright/test'
 
+const OUTSIDE = /^https?:\/\/(?!127\.0\.0\.1[:/])/
 const OURS = /^https:\/\/(?:[a-z0-9-]+\.)?gladoffice\.com\//
 
-/** routes the page's requests; returns the foreign URLs it was refused */
-export async function guard(page: Page): Promise<string[]> {
-  const foreign: string[] = []
-  await page.route('**/*', (route) => {
-    const url = route.request().url()
-    if (url.startsWith('http://127.0.0.1:') || url.startsWith('data:')) return route.continue()
-    if (OURS.test(url)) return route.fulfill({ status: 204, body: '' })
-    foreign.push(url)
-    return route.abort()
+/**
+ * In every context, those a test opens with `browser.newContext()` included, our picture, font
+ * and thumbnail sites are answered empty and any other site is refused. A test's own
+ * `page.route` comes first.
+ */
+export const test = base.extend<object, { browser: Browser }>({
+  browser: [
+    async ({ browser }, use) => {
+      const open = browser.newContext.bind(browser)
+      browser.newContext = async (options) => {
+        const context = await open(options)
+        await context.route(OUTSIDE, (route) =>
+          OURS.test(route.request().url())
+            ? route.fulfill({ status: 204, body: '' })
+            : route.abort(),
+        )
+        return context
+      }
+      await use(browser)
+    },
+    { scope: 'worker' },
+  ],
+})
+
+/** the URLs the page asks of other origins from now on; `ours` counts our own sites too */
+export function outsideRequests(page: Page, { ours = false } = {}): string[] {
+  const urls: string[] = []
+  page.on('request', (request) => {
+    const url = request.url()
+    if (OUTSIDE.test(url) && (ours || !OURS.test(url))) urls.push(url)
   })
-  return foreign
+  return urls
 }

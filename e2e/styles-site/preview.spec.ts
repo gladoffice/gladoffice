@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // A style page's top preview in a browser (docs/spec/styles-site.md, Acceptance): the live
 // website preview's bar, language and full screen, and the top pictures' lightbox. Split
-// from styles-site.spec.ts; any request to an origin that is not ours fails the test.
-import { expect, test, type Page } from '@playwright/test'
-import { guard } from './guard'
+// from styles-site.spec.ts.
+import { expect, type Page } from '@playwright/test'
+import { test } from './guard'
 
 /** a style page with a live website preview, and its frame's document */
 async function livePreview(page: Page, path = '/styles/vaporwave') {
@@ -16,7 +16,6 @@ async function livePreview(page: Page, path = '/styles/vaporwave') {
 }
 
 test("the preview bar switches the preview's colour scheme", async ({ page }) => {
-  await guard(page)
   await page.emulateMedia({ colorScheme: 'light' })
   const { frame, content } = await livePreview(page)
   // the export's own toggle is hidden; the bar's button takes its place
@@ -59,7 +58,6 @@ test("the preview bar switches the preview's colour scheme", async ({ page }) =>
 })
 
 test('the preview language selector swaps the preview and keeps its scheme', async ({ page }) => {
-  await guard(page)
   await page.emulateMedia({ colorScheme: 'light' })
   // a French template on a German page: its own French is shown first, as Use opens it
   const { frame, content } = await livePreview(page, '/de/styles/art-nouveau')
@@ -156,7 +154,6 @@ test('the preview language selector swaps the preview and keeps its scheme', asy
 })
 
 test('the preview goes full screen with its bar and back', async ({ page }) => {
-  await guard(page)
   const { frame } = await livePreview(page)
   const button = frame.locator('[data-preview-full]')
   await expect(button).toBeVisible()
@@ -194,7 +191,6 @@ test('the preview goes full screen with its bar and back', async ({ page }) => {
 })
 
 test('the full-screen preview resizes by its right and bottom borders', async ({ page }) => {
-  await guard(page)
   const { frame } = await livePreview(page)
   await frame.locator('[data-preview-full]').click()
   await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true)
@@ -271,7 +267,6 @@ test('the full-screen preview resizes by its right and bottom borders', async ({
 })
 
 test('on a phone the full-screen preview has no borders', async ({ page }) => {
-  await guard(page)
   await page.setViewportSize({ width: 390, height: 844 })
   const { frame } = await livePreview(page)
   await frame.locator('[data-preview-full]').click()
@@ -288,7 +283,6 @@ test('on a phone the full-screen preview has no borders', async ({ page }) => {
 test('a top picture opens the lightbox; next, previous, Esc, ✕ and a click outside work', async ({
   page,
 }) => {
-  await guard(page)
   await page.goto('/styles/woodcut')
   const links = page.locator('.top-pictures a.pic-open')
   const count = await links.count()
@@ -352,7 +346,6 @@ test('a top picture opens the lightbox; next, previous, Esc, ✕ and a click out
 })
 
 test('the preview bar shows icons with their words as tooltips', async ({ page }) => {
-  await guard(page)
   const { frame } = await livePreview(page, '/styles/art-nouveau')
   const full = frame.locator('[data-preview-full]')
   await expect(full).toHaveAttribute('title', 'Full screen (resizable)')
@@ -375,7 +368,6 @@ test('the preview bar shows icons with their words as tooltips', async ({ page }
 })
 
 test('the lightbox zooms with the wheel, pans by dragging and fits again', async ({ page }) => {
-  await guard(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/styles/woodcut')
   const links = page.locator('.top-pictures a.pic-open')

@@ -65,6 +65,18 @@ test('every spec that loads the render harness is a server spec', () => {
   for (const spec of harness) assert.ok(NEEDS_SERVERS.includes(spec), spec)
 })
 
+test('no spec of the style and Help sites waits for a live site: each takes `test` from guard.ts', () => {
+  const dir = new URL('e2e/styles-site/', repo)
+  for (const name of readdirSync(dir).filter((file) => file.endsWith('.spec.ts'))) {
+    const text = readFileSync(new URL(name, dir), 'utf8')
+    const taken = (from) =>
+      [...text.matchAll(/import\s*\{([^}]*)\}\s*from\s*'([^']*)'/g)].some(
+        ([, names, source]) => source === from && /(?:^|,)\s*test\b/.test(names),
+      )
+    assert.ok(!taken('@playwright/test') && taken('./guard'), name)
+  }
+})
+
 test('every spec that mocks the AI provider blocks the service worker', () => {
   // WebKit routes no request of a page the app's service worker controls through page.route,
   // so a mocked provider request would go to the real provider (docs/testing/e2e.md)
