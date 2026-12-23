@@ -462,6 +462,9 @@ Decided by the owner, not built yet:
 - `music synth enters slurred string notes without a new attack`
 - `music synth keeps a slurred note within 6 dB of its bowed level on every pitch`
 - `music synth holds a long bowed note between two recordings of different lengths`
+- `music synth holds a long wind or brass note on every pitch`
+- `music synth keeps a slurred quena note within 6 dB of the same note blown separately`
+- `music synth speaks a separate double bass note from C4 to G4 within its first half second`
 - `music synth speaks a short separate stroke faster and starts it without a click`
 - `music synth lets an accent fall back to the level after it`
 - `musicxml keeps slurs, nested and across bars, and exports them`
