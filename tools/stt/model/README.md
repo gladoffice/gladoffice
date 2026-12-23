@@ -69,8 +69,8 @@ committed.
 | base  | 26.3 MB        | 75.8 MB        | 67.7 MB    | 70.0 MB                               |
 | small | 106.4 MB       | 180.1 MB       | 189.0 MB   | 191.3 MB                              |
 
-A first use in a browser also downloads the WebAssembly runtime when nothing else has (about
-2.6 MB on the way).
+A first use in a browser also downloads the WebAssembly runtime when nothing else has (14.8 MB,
+3.8 MB with gzip).
 
 The decoder holds the token embedding twice (int8 Gather for the input, int8 MatMul for the
 logits, 26.6 M weights each in base); one shared copy would save about 26 MB (batch 2).
