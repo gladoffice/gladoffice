@@ -18,7 +18,17 @@ async function open(page: Page, bodyXml: string) {
   return (await editor(page, 'docs')).locator('.editor-scroll .tiptap')
 }
 
-const box = async (locator: Locator) => (await locator.boundingBox())!
+type Box = { x: number; y: number; width: number; height: number }
+/** the boxes of what `root` holds, read at one moment: the pages still move while a file opens */
+const boxes = (root: Locator, selector: string) =>
+  root.evaluate(
+    (el, selector) =>
+      [el, ...el.querySelectorAll(selector)].map((node) => {
+        const { x, y, width, height } = node.getBoundingClientRect()
+        return { x, y, width, height }
+      }),
+    selector,
+  )
 
 test('a display equation beside text takes a line of its own', async ({ page }) => {
   const br = '<w:br/>'
@@ -36,12 +46,12 @@ test('a display equation beside text takes a line of its own', async ({ page }) 
   ]
   await expect(mixed.locator('math')).toBeVisible()
   // centred, on the second of three lines: the breaks around it add no empty line
-  const [p, x] = [await box(mixed), await box(mixed.locator('math'))]
+  const [p, x] = (await boxes(mixed, 'math')) as [Box, Box]
   expect(Math.abs(x.x + x.width / 2 - (p.x + p.width / 2))).toBeLessThan(2)
   expect(Math.abs(x.y + x.height / 2 - (p.y + p.height / 2))).toBeLessThan(p.height / 6)
-  expect(p.height).toBeLessThan((await box(plain)).height * 1.3)
+  expect(p.height).toBeLessThan((await boxes(plain, 'math'))[0]!.height * 1.3)
   // m:jc left
-  const [q, y] = [await box(left), await box(left.locator('math'))]
+  const [q, y] = (await boxes(left, 'math')) as [Box, Box]
   expect(y.x - q.x).toBeLessThan(4)
 })
 
@@ -51,9 +61,12 @@ test('two display equations in a paragraph each show Edit on their own line', as
   const buttons = doc.locator('.doc-formula-edit')
   await expect(maths).toHaveCount(2)
   await expect(buttons).toHaveCount(2)
-  const tops = [await box(buttons.nth(0)), await box(buttons.nth(1))].map((b) => b.y)
-  const mathTops = [await box(maths.nth(0)), await box(maths.nth(1))].map((b) => b.y)
-  expect(Math.abs(tops[1]! - tops[0]! - (mathTops[1]! - mathTops[0]!))).toBeLessThan(2)
+  const [tops, mathTops] = await doc.evaluate((el) =>
+    ['.doc-formula-edit', '.doc-formula-math math'].map((selector) =>
+      [...el.querySelectorAll(selector)].map((node) => node.getBoundingClientRect().y),
+    ),
+  )
+  expect(Math.abs(tops![1]! - tops![0]! - (mathTops![1]! - mathTops![0]!))).toBeLessThan(2)
   await maths.nth(1).hover()
   await expect(buttons.nth(1)).toHaveCSS('opacity', '1')
   const dialog = (await editor(page, 'docs')).locator('.equation-modal')

@@ -15,6 +15,9 @@ export default defineConfig({
   outputDir: '../../test-results/styles-site',
   timeout: 60_000,
   expect: { timeout: 15_000 },
+  // Firefox on GitHub once never reported a page's load though every file had arrived
+  // (2026-12-23); the report still names a test that needed its second try
+  retries: process.env.CI ? 1 : 0,
   workers: 1,
   reporter: [['list']],
   use: {
