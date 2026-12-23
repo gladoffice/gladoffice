@@ -52,12 +52,12 @@ pub fn open_archive(
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i)?;
         let declared = entry.size();
+        let name = entry.name()?.into_owned();
         if declared > MAX_ENTRY_BYTES
-            && entry.name().rsplit('.').next().is_some_and(|extension| {
+            && name.rsplit('.').next().is_some_and(|extension| {
                 extension.eq_ignore_ascii_case("xml") || extension.eq_ignore_ascii_case("rels")
             })
         {
-            let name = entry.name().to_owned();
             let worksheet = crate::archive::canonical_entry_name(&name).is_some_and(|path| {
                 let path = path.to_ascii_lowercase();
                 path.starts_with("xl/worksheets/") && path.ends_with(".xml")

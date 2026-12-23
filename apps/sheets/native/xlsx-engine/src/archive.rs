@@ -363,7 +363,7 @@ pub(crate) fn validate_entries<R: Read + Seek>(
         ));
     }
     for index in 0..archive.len() {
-        if canonical_entry_name(archive.by_index_raw(index)?.name()).is_none() {
+        if canonical_entry_name(&archive.by_index_raw(index)?.name()?).is_none() {
             return Err(SidecarError::Workbook(
                 "Workbook contains an unsafe ZIP path.".into(),
             ));
@@ -378,7 +378,7 @@ pub(crate) fn canonical_names<R: Read + Seek>(archive: &ZipArchive<R>) -> Vec<Op
     let mut seen = HashSet::new();
     (0..archive.len())
         .map(|index| {
-            let name = canonical_entry_name(archive.name_for_index(index)?)?;
+            let name = canonical_entry_name(&archive.name_for_index(index)?.ok()?)?;
             (!name.is_empty() && seen.insert(name.clone())).then_some(name)
         })
         .collect()

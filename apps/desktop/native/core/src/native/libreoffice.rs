@@ -209,7 +209,7 @@ fn own_files(base: &Path) -> String {
 const OPENED_DIRECTLY: &[&str] = &["fldinst", ":plugin", "<plugin", "videoFile", "audioFile"];
 
 /// Whether the document may name such a file. Its content decides, as it does for LibreOffice,
-/// not its extension; a zip that cannot be read in full may.
+/// not its extension; a zip that cannot be read in full, or whose headers disagree, may.
 fn may_open_files_itself(bytes: &[u8], depth: u8) -> bool {
     // UTF-16 without its zero bytes reads as its letters
     let letters: Vec<u8> = bytes.iter().copied().filter(|b| *b != 0).collect();
@@ -225,6 +225,10 @@ fn may_open_files_itself(bytes: &[u8], depth: u8) -> bool {
     let Ok(mut zip) = zip::ZipArchive::new(std::io::Cursor::new(bytes)) else {
         return true;
     };
+    // LibreOffice may read a part this directory leaves out, lists twice or names otherwise
+    if zip.validate_header_consistency().is_err() {
+        return true;
+    }
     (0..zip.len()).any(|at| {
         let mut part = Vec::new();
         let read = zip.by_index(at).map(|file| {

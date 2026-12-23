@@ -120,7 +120,7 @@ fn without_layout_whitespace(zip: &mut ZipArchive<Cursor<&[u8]>>) -> Option<Vec<
     let mut out = ZipWriter::new(Cursor::new(Vec::new()));
     for index in 0..zip.len() {
         let entry = zip.by_index_raw(index).ok()?;
-        if entry.name() == "content.xml" {
+        if entry.name().ok()? == "content.xml" {
             drop(entry);
             out.start_file("content.xml", SimpleFileOptions::default())
                 .ok()?;
