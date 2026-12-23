@@ -5,6 +5,9 @@ export default {
   editor: '3D-Editor',
   cannotOpen: '{name} konnte nicht geöffnet werden: {error}',
   cannotOpenModel: '{name} konnte nicht hinzugefügt werden: {error}',
+  notKept:
+    '{name} enthält Teile, die beim Speichern hier wegfallen: {list}. Beim ersten Speichern wird nach dem Speicherort gefragt, damit Ihre Datei nicht überschrieben wird.',
+  otherAnimations: 'die Animationen der anderen Szenen der Datei',
   notAModel:
     'Ziehen Sie eine GLB-, glTF-, OBJ- oder STL-Datei hierher, um sie zur Szene hinzuzufügen.',
   noWebgl: 'Dieser Browser kann kein 3D anzeigen: WebGL ist deaktiviert oder nicht vorhanden.',

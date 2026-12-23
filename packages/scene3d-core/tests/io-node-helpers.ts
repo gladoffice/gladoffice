@@ -148,6 +148,13 @@ export function texturedGltf(): Uint8Array {
   return new TextEncoder().encode(JSON.stringify(json))
 }
 
+/** `texturedGltf` with its JSON changed by `change` */
+export function gltfWith(change: (json: Record<string, any>) => unknown): Uint8Array {
+  const json = JSON.parse(new TextDecoder().decode(texturedGltf()))
+  change(json)
+  return new TextEncoder().encode(JSON.stringify(json))
+}
+
 interface GlbImage {
   mimeType?: string
   bytes: Uint8Array
@@ -159,11 +166,12 @@ export function glbPictures(glb: Uint8Array): { json: any; images: GlbImage[] } 
   const jsonLength = view.getUint32(12, true)
   const json = JSON.parse(new TextDecoder().decode(glb.subarray(20, 20 + jsonLength)))
   const bin = glb.subarray(28 + jsonLength)
-  const images = ((json.images ?? []) as { bufferView: number; mimeType?: string }[]).map(
+  const images = ((json.images ?? []) as { bufferView?: number; mimeType?: string }[]).flatMap(
     (image) => {
+      if (image.bufferView === undefined) return []
       const bv = json.bufferViews[image.bufferView]
       const at = bv.byteOffset ?? 0
-      return { mimeType: image.mimeType, bytes: bin.slice(at, at + bv.byteLength) }
+      return [{ mimeType: image.mimeType, bytes: bin.slice(at, at + bv.byteLength) }]
     },
   )
   return { json, images }

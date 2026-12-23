@@ -5,6 +5,9 @@ export default {
   editor: '3D编辑器',
   cannotOpen: '无法打开{name}：{error}',
   cannotOpenModel: '无法添加{name}：{error}',
+  notKept:
+    '{name}中有些内容在此处保存时无法保留：{list}。首次保存时会询问保存位置，以免覆盖原文件。',
+  otherAnimations: '其他场景的动画',
   notAModel: '拖入GLB、glTF、OBJ或STL文件即可添加到场景。',
   noWebgl: '此浏览器无法显示3D：WebGL已关闭或不可用。',
   noCamera: '场景中没有相机。请从“添加 › 相机”中添加一个。',

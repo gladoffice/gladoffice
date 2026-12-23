@@ -20,7 +20,13 @@ import type {
   SceneSettings,
 } from '@gladoffice/scene3d-core/doc'
 import type { RecipeSource } from '@gladoffice/scene3d-core/agent'
-import { gltfJson, neededDecoders, saveModel, type LoadOptions } from '@gladoffice/scene3d-core/io'
+import {
+  OTHER_ANIMATIONS,
+  gltfJson,
+  neededDecoders,
+  saveModel,
+  type LoadOptions,
+} from '@gladoffice/scene3d-core/io'
 import { SceneView, transcoder } from '@gladoffice/scene3d-core/view'
 import type { GizmoMode, OnTransform, Shading, ViewDirection } from '@gladoffice/scene3d-core/view'
 
@@ -47,6 +53,7 @@ export type {
   ViewDirection,
 } from '@gladoffice/scene3d-core/view'
 
+export { OTHER_ANIMATIONS }
 export const PRIMITIVE_SHAPES = Object.keys(defaults) as PrimitiveShape[]
 
 /** what the editor needs of `SceneDoc` */
@@ -54,6 +61,8 @@ export interface SceneDocLike {
   /** the scene graph the view draws (a three.js `Scene`) */
   readonly root: unknown
   readonly scene: Readonly<SceneSettings>
+  /** `notKept`: what the opened file holds that a save leaves out */
+  readonly rest?: { notKept: readonly string[] }
   describe(): SceneNode[]
   /** `options.autoKey`: Auto key's playhead (scene3d.md, Phase 2: animation) */
   apply(ops: SceneOp[], label?: string, options?: ApplyOptions): Promise<void>

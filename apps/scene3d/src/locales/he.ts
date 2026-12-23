@@ -5,6 +5,9 @@ export default {
   editor: 'עורך 3D',
   cannotOpen: 'לא ניתן היה לפתוח את {name}: {error}',
   cannotOpenModel: 'לא ניתן היה להוסיף את {name}: {error}',
+  notKept:
+    'ב-{name} יש חלקים ששמירה מכאן לא תכלול: {list}. בשמירה הראשונה תתבקשו לבחור היכן לשמור, כדי שהקובץ שלכם לא יוחלף.',
+  otherAnimations: 'האנימציות של הסצנות האחרות שלו',
   notAModel: 'גררו קובץ GLB, glTF, OBJ או STL כדי להוסיף אותו לסצנה.',
   noWebgl: 'הדפדפן הזה אינו יכול להציג 3D: WebGL כבוי או חסר.',
   noCamera: 'אין מצלמה בסצנה. הוסיפו אחת דרך הוספה › מצלמה.',

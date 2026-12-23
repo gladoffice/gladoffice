@@ -127,6 +127,8 @@ export async function mountEditor(
     const editor = editorStore.getState();
     return `${state.revision}:${state.pageRevisions.join(',')}:${editor.pages.map((page) => page.revision).join(',')}:${editor.dirty}`;
   };
+  // a recovery copy is already rewritten, though nothing in it is dirty (pdf-xfa-warning.md)
+  let openedUnsaved = !!context.file && !!context.unsaved;
   const snapshot = () => {
     const state = documentStore.getState();
     const live =
@@ -138,7 +140,8 @@ export async function mountEditor(
       canSave: live && ((!!state.doc && !!state.file) || (!state.doc && !!context.file)),
       willRewrite:
         !!state.doc &&
-        (state.dirty ||
+        (openedUnsaved ||
+          state.dirty ||
           !state.synced ||
           (editorStore.document?.hostDocument === state.doc && editorStore.getState().dirty)),
     };
@@ -209,6 +212,7 @@ export async function mountEditor(
     )
       return;
     lastSaved = undefined;
+    openedUnsaved = false;
     flushReadingPositions();
     if (identity.id !== file.id) {
       copyReadingPosition(identity.id, file.id);

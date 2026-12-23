@@ -15,6 +15,11 @@ document without the unsupported packets. The initial notice appears once per ke
 
 `beforeSave('user')` resolves only after explicit confirmation when XFA is present
 and the host will rewrite bytes. Untouched byte-for-byte saves need no loss warning.
+A tab restored from its recovery copy opens bytes PDFium already wrote: the form's XFA
+data in them does not hold the values filled in, and nothing in the document says so. The
+shell tells the editor that its file opened unsaved (`EditorContext.unsaved`, sent to the
+frame with `initialize`), and `willRewrite` stays true until a save completes, so the first
+user save asks as it would have before the reload.
 The host awaits it **before** serializing/flushing edits or changing dirty state,
 and aborts the save when it returns false. It must recheck its own save target after
 any subsequent asynchronous serialization. `beforeSave('recovery')` never opens or
@@ -43,6 +48,11 @@ Acceptance criteria:
 - `PDF user save requires a current explicit confirmation and cancellation preserves bytes and dirty state`
 - `PDF background recovery never opens or waits for an XFA confirmation`
 - `PDF stale XFA confirmations cannot approve saving`
+- `PDF restored with unsaved edits asks before an XFA save, and no more once it is saved`
+  (`apps/pdf/tests/app/pdf-host-lifecycle.test.ts`)
+- `an editor frame is told that its file opened unsaved`
+  (`apps/web/tests/editor-runtime-unsaved.test.ts`)
+- `PDF restored after a reload asks before it saves an edited XFA form` (E2E)
 - `superseded and detached responses cannot approve the current save`
 - `disposal, closed documents and revoked permission cannot approve saving`
 - `PDF XFA dialog keeps focus across live labels and cancels on Escape`

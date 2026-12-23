@@ -16,6 +16,9 @@ import { captureReadingPosition, readReadingPosition } from '@/app/view/reading-
 import * as session from '@/app/editor/editorSession';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { setFieldValue } from '@/engine/pdfium/forms';
+import { saveDocument } from '@/app/document/saveDocument';
+import { xfaFixture } from '../engine/helpers/xfa';
 import { buildClassicPdf, streamBody } from '../engine/text/pdfFixtures';
 import { editDuringSave } from '../../../../tools/testing/edit-during-save.mjs';
 
@@ -44,7 +47,7 @@ const xfaBytes = () =>
     ],
     1,
   );
-async function open(bytes?: Uint8Array) {
+async function open(bytes?: Uint8Array, more: Partial<EditorContext> = {}) {
   const file: OfficeFile = {
     id: 'source-id',
     name: 'source.pdf',
@@ -60,6 +63,7 @@ async function open(bytes?: Uint8Array) {
     lang: 'en',
     onDirty: vi.fn(),
     onTitle: vi.fn(),
+    ...more,
   };
   handle = await mountEditor(document.createElement('div'), context);
   return context;
@@ -118,6 +122,30 @@ it('PDF user save cancellation occurs before XFA serialization and preserves dir
   expect(documentStore.getState().file?.bytes).toBe(before.file!.bytes);
   expect(documentStore.getState().dirty).toBe(true);
   expect(context.platform.files.save).not.toHaveBeenCalled();
+});
+it('PDF restored with unsaved edits asks before an XFA save, and no more once it is saved', async () => {
+  // the recovery copy: PDFium wrote the filled value, the form's XFA data does not have it
+  const edited = await PdfDocument.open(xfaFixture('foreground', true));
+  setFieldValue(edited, 0, 0, 'Ada');
+  const copy = saveDocument(edited);
+  edited.dispose();
+  await open(copy, { unsaved: true });
+  expect(xfaWarningStore.getState().state?.kind).toBe('open');
+  respond(false);
+  const cancelled = expect(handle!.save()).rejects.toMatchObject({ name: 'AbortError' });
+  expect(xfaWarningStore.getState().state?.kind).toBe('save');
+  respond(false);
+  await cancelled;
+  // a recovery copy never asks
+  expect((await handle!.save({ background: true })).bytes).toEqual(copy);
+  const pending = handle!.save();
+  respond(true);
+  const file = await pending;
+  expect(file.bytes).toEqual(copy);
+  saved(file);
+  await waitFor(() => expect(documentStore.getState().loading).toBe(false));
+  expect((await handle!.save()).bytes).toEqual(copy);
+  expect(xfaWarningStore.getState().state).toBeNull();
 });
 it('PDF background capture does not disturb a pending user XFA confirmation', async () => {
   await open(xfaBytes());

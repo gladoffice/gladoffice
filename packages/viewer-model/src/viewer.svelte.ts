@@ -60,7 +60,7 @@ export async function openModel(file: OfficeFile, context: EditorContext): Promi
     ...format,
     async convert() {
       try {
-        return await saveModel(loaded.object, format.id as ModelFormat)
+        return await saveModel(loaded.object, format.id as ModelFormat, loaded.rest?.copyright)
       } catch (error) {
         throw new Error(t('saveFailed'), { cause: error })
       }

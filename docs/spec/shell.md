@@ -3383,7 +3383,8 @@ the other editor after Discard opens the saved file, not the discarded edit`.
   itself) asks where on its first save, suggesting its own name, unless the tab was
   just reopened on it after a cross-format Save As (Save as type).
 - **A file that must not be saved over** (a `.gladdoc`, `.gladsheet` or `.gladmusic` made by
-  a newer GladOffice: same `schema`, higher `minor`; docs/format) opens read-only until Save As:
+  a newer GladOffice: same `schema`, higher `minor`; docs/format; a 3D model with parts a save
+  leaves out, which stays editable: scene3d.md, Saving and opening) opens read-only until Save As:
   the editor shows its own notice and calls `EditorContext.onSaveAsFirst()` once as it
   opens; a frame sends `{ type: 'save-as-first' }`. The shell then makes the tab's first
   Save a Save As (`saveAsFirst`), under the same condition as a PowerPoint import report:
