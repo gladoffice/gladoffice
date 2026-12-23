@@ -1426,6 +1426,9 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] Desktop, installed LibreOffice: a file whose zip headers differ only in the modification time (100 of 12,435 real Office files) goes to the WebAssembly converter instead; compare what matters (names, sizes, method) and leave the time out (`libreoffice.rs`, `validate_header_consistency`; review 2026-12-23)
+- [ ] glib 0.20 (Dependabot): waits for Tauri to leave GTK3; the mobile shell on Linux only
+- [ ] Sheets engine: drop zopfli from the zip writer once calamine allows it
 - [ ] Image editor, two small leftovers of the save check of 2026-12-23 (every other item of the "Editor save bytes" list below the Alpha line is checked or fixed; `packages/image-editor/tests/save-races.test.ts`): a Save asked for over Remove Background's dialog or the PDF page chooser waits until that is answered (two `it.todo`); after an agent copied a blank picture that no file holds, Start drawing marks the tab changed (`shell.svelte.ts`, `doc.filed`)
 - [ ] Music: at 22,050 Hz many notes of `celesta`, `glockenspiel`, `musicBox`, `vibraphone` and `marimba` are not finite numbers (44,100 Hz is right). The fix, ready on branch alpha/music-keys-nan-1223, waits (decision 2026-12-23: not merged now, since normal playback at 44,100 Hz is right): the released `glockenspiel` fingerprint, taken at 22,050 Hz, recorded the fault as silence and must be written again (2026-12-23)
 - [ ] Music: a better organ as a new voice (`organ2`), so that pieces made with the present organ keep their sound (decision 2026-12-23)
