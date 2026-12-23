@@ -15,6 +15,8 @@ const mic = vi.hoisted(() => ({
   stop: vi.fn(),
   released: vi.fn(),
   blob: null as Blob | null,
+  /** the recorder stops by itself: its microphone is gone */
+  lost: () => {},
 }))
 vi.mock('./record', () => ({
   canRecordVoice: () => true,
@@ -24,6 +26,7 @@ vi.mock('./record', () => ({
   recordVoice: () => {
     let finish: (b: Blob | null) => void = () => {}
     const done = new Promise<Blob | null>((resolve) => (finish = resolve))
+    mic.lost = () => finish(mic.blob)
     return {
       level: () => 0.5,
       stop: () => {
@@ -160,6 +163,14 @@ it('Esc while recording stops the take and adds it at the playhead', async () =>
     name: 'Voice recording',
     start: 3000,
   })
+  menu.unmount()
+})
+
+it('a microphone that disappears ends the recording and adds the take', async () => {
+  const { menu, add, onRecordStop } = await recording()
+  mic.lost()
+  await vi.waitFor(() => expect(add).toHaveBeenCalledOnce())
+  expect(onRecordStop).toHaveBeenCalledOnce()
   menu.unmount()
 })
 

@@ -6,6 +6,8 @@
 import { openMicrophone, releaseMicrophone } from '@gladoffice/platform/microphone'
 
 export interface Recording {
+  /** what was recorded, once Stop or the loss of the microphone ended it */
+  done: Promise<Blob>
   /** stop and hand back what was recorded */
   stop(): Promise<Blob>
   /** the level meter runs, or rests behind another tab while recording goes on */
@@ -40,24 +42,28 @@ export async function startRecording(
     onLevel(peak)
     frame = requestAnimationFrame(meter)
   }
+  // before start: a microphone that disappears stops the recorder itself, once
+  const done = new Promise<Blob>((resolve) => {
+    recorder.onstop = () => {
+      cancelAnimationFrame(frame)
+      releaseMicrophone(stream)
+      void context.close()
+      onLevel(0)
+      resolve(new Blob(chunks, { type: recorder.mimeType }))
+    }
+  })
   meter()
   recorder.start()
   return {
+    done,
     meter(on) {
       cancelAnimationFrame(frame)
       frame = 0
       if (on) meter()
     },
-    stop: () =>
-      new Promise<Blob>((resolve) => {
-        recorder.onstop = () => {
-          cancelAnimationFrame(frame)
-          releaseMicrophone(stream)
-          void context.close()
-          onLevel(0)
-          resolve(new Blob(chunks, { type: recorder.mimeType }))
-        }
-        recorder.stop()
-      }),
+    stop: () => {
+      if (recorder.state !== 'inactive') recorder.stop()
+      return done
+    },
   }
 }

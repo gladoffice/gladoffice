@@ -715,7 +715,8 @@ dimmed`.
     the take and the muted preview start together at the playhead) and `onRecordStop()`;
     the timeline then plays the preview from there with `timeline.play({ muted: true })`
     (no clips, effect sounds or media sound) and pauses it.
-    Stop (or Esc) adds the take at the playhead, named "Voice recording"; a denied
+    Stop (or Esc, or the microphone disappearing: `a microphone that disappears ends the
+recording and adds the take`) adds the take at the playhead, named "Voice recording"; a denied
     permission, no microphone or an empty take is said inline. While recording, a click
     outside does not close the popover.
   - Voice: **Generate narration from text…** (below Upload audio, `data-voice-narration`;

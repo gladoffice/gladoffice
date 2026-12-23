@@ -3584,7 +3584,10 @@ is cancelled. A click never seems to do nothing. In every editor and in the shel
   tab reports it while it runs (`EditorContext.onBusy`, a sentence in the user's language
   saying what closing stops; null when it ends); closing that tab first asks in the shell's
   confirm dialog: title "Close {name}", that sentence, **Close anyway** and Cancel, which
-  keeps the tab and the action. A close an AI asked for with `discard` does not ask. A
+  keeps the tab and the action. Reloading or closing the page asks too, as for unsaved
+  changes (`beforeunload`), as do the update's Reload, with that sentence, and the desktop
+  window's close, with the tab's own question (`a recording under way asks before the page or
+the window closes`, `apps/web/tests/close-window.test.ts`). A close an AI asked for with `discard` does not ask. A
   reloaded editor starts with nothing running.
 - **One more click, made plain.** When the work outlasted the browser's user activation
   and the browser needs a fresh click to choose where a file goes, the shell's "Your file

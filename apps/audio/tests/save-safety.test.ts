@@ -171,6 +171,24 @@ describe('saves that must not be lost', () => {
     expect(ui.ctx.exportFile).not.toHaveBeenCalled()
   })
 
+  it('a microphone that disappears ends the recording and keeps the take', async () => {
+    stubMicrophone()
+    const onBusy = vi.fn()
+    await open(soundFile([ramp(1), ramp(1)]), { onBusy })
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenCalledWith('Recording…'))
+    // the headset disconnects: the browser stops the recorder itself
+    ui.recorder!.stop()
+    await vi.waitFor(() => expect(ui.host.querySelectorAll('.au-track')).toHaveLength(2))
+    expect(ui.host.querySelector('meter')).toBeNull()
+    expect(onBusy).toHaveBeenLastCalledWith(null)
+    // Record starts a new take
+    click('toolbar.record')
+    await vi.waitFor(() => expect(onBusy).toHaveBeenLastCalledWith('Recording…'))
+    click('toolbar.record')
+    await vi.waitFor(() => expect(ui.host.querySelectorAll('.au-track')).toHaveLength(3))
+  })
+
   it('a take that does not decode is offered as a download', async () => {
     const take = Uint8Array.of(1, 2, 3, 4, 5)
     stubMicrophone(take)

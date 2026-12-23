@@ -203,6 +203,11 @@
       return
     }
     rec = { state: 'recording', since: performance.now() }
+    // a microphone that disappears ends the recording as Stop does
+    const recording = takeNow
+    void recording.done.then(() => {
+      if (recording === takeNow) return stop()
+    })
     onRecordStart?.(at)
   }
   // the meter and the clock run while recording in front; behind, the take records on

@@ -963,13 +963,19 @@ export class AudioController {
     }
     try {
       const { startRecording } = await import('./recorder')
-      this.#recording = await startRecording((level) => (this.level = level), this.#closed.signal)
+      const recording = await startRecording((level) => (this.level = level), this.#closed.signal)
+      this.#recording = recording
+      // a microphone that disappears ends the recording as Stop does
+      void recording.done.then(() => {
+        if (this.#recording === recording && !this.#closed.signal.aborted)
+          return this.toggleRecord()
+      })
       this.#starting = false
       this.recording = true
       this.onTake?.(true)
       this.#recordStart = performance.now()
       this.elapsed = 0
-      this.#recording.meter(this.#front)
+      recording.meter(this.#front)
       this.#tickClock()
     } catch (error) {
       this.#starting = false

@@ -483,7 +483,9 @@ maximized, fullScreen }`, the normal bounds, written whenever the window is aske
   window) asks first, like Word: each tab with unsaved changes, one after another, asks the
   question its own close asks ("Save your changes?", "“{name}” has changes that haven’t
   been saved to a file.", Save, Discard changes, Cancel, as shell.md has a tab's close ask;
-  no new strings). Save runs the tab's normal save (Save As for a document without a file);
+  no new strings). A tab with a running action (a recording, an export) asks the question its
+  own close asks too (shell.md, Long actions). Save runs the tab's normal save (Save As for a
+  document without a file);
   Discard changes closes the tab and drops its recovery copy, so it does not come back at
   the next start; Cancel, or a save that fails or is cancelled, keeps the window open
   (tabs already handled stay closed). Once every unsaved tab is closed the session is

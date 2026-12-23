@@ -400,7 +400,8 @@ export const linkedTabs = () => import('../linked-tabs.svelte')
 
 export const findTab = (id: string) => workspace.tabs.find((tab) => tab.id === id)
 export const activeTab = () => findTab(workspace.active)
-export const hasUnsavedWork = () => workspace.tabs.some((tab) => tab.dirty)
+/** a tab with unsaved changes, or whose running action (a recording) leaving would stop */
+export const hasUnsavedWork = () => workspace.tabs.some((tab) => tab.dirty || !!tab.busy)
 
 /** the saved session's tabs while `restoreSession` runs */
 let restoringTabs: SessionTab[] = []
@@ -545,10 +546,10 @@ export async function prepareReload(): Promise<void> {
 }
 
 export async function confirmReload(): Promise<boolean> {
-  return (
-    !hasUnsavedWork() ||
-    askConfirm({ title: t('reload'), message: t('reloadConfirm'), confirm: t('reload') })
-  )
+  if (!hasUnsavedWork()) return true
+  const message = workspace.tabs.flatMap((tab) => tab.busy ?? [])
+  if (workspace.tabs.some((tab) => tab.dirty)) message.push(t('reloadConfirm'))
+  return askConfirm({ title: t('reload'), message: message.join(' '), confirm: t('reload') })
 }
 
 /** Window-level listeners: editor handshakes, autosave cadence and leave-page protection. */
