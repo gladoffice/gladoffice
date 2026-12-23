@@ -1427,6 +1427,7 @@ Everything left before the Alpha launch, in order (owner-approved 2026-12-01). O
 
 ### Not started
 
+- [ ] Decide: Homebrew, `Casks/gladoffice.rb` in the tap shared with GladTerm (`gladoffice/homebrew-tap`, which GladTerm's release creates; never a second one, never its files). Linux could come first, from the AppImage (`app_image`, `depends_on :linux`); macOS once its package is signed. Not checked yet: `brew style`, `brew audit`, and that the app's own updater and Homebrew do not both update it
 - [ ] Desktop, installed LibreOffice: a file whose zip headers differ only in the modification time (100 of 12,435 real Office files) goes to the WebAssembly converter instead; compare what matters (names, sizes, method) and leave the time out (`libreoffice.rs`, `validate_header_consistency`; review 2026-12-23)
 - [ ] glib 0.20 (Dependabot): waits for Tauri to leave GTK3; the mobile shell on Linux only
 - [ ] Sheets engine: drop zopfli from the zip writer once calamine allows it
