@@ -36,6 +36,7 @@ import {
   exportFromEditor,
   fontEmbeddingAnswer,
   markSaved,
+  requestSave,
   saveTab,
   unsavedEdit,
 } from './save'
@@ -283,7 +284,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (data.command === 'new' || data.command === 'new-from-template')
       void fileMenuNew(tab, data.command === 'new-from-template')
     else if (data.command === 'save' || data.command === 'save-as')
-      void saveTab(tab, data.command === 'save-as', data.format ? { preselect: data.format } : {})
+      requestSave(tab, data.command === 'save-as', data.format ? { preselect: data.format } : {})
     // File › Save with note… in a git folder (docs/spec/git-folder.md)
     else if (data.command === 'save-with-note') void saveTab(tab, false, { askNote: true })
     else if (data.command === 'open') void openFiles()

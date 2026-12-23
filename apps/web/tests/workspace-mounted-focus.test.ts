@@ -75,24 +75,45 @@ it('a focus in an open shell dialog is not handed to the editor', async () => {
 
 it('a save asked for while the editor loads runs once it has mounted, in the front tab only', async () => {
   const { connect } = await import('../src/lib/workspace/editor')
-  const load = () => {
+  const load = (save: 'shell' | 'frame') => {
     const tab = workspace.createTab('docs')
     workspace.activate(tab.id)
     tab.frame = document.body.appendChild(document.createElement('iframe'))
     connect(tab)
     const sent: { type: string }[] = []
     tab.send = (message) => void sent.push(message)
-    tab.saveOnMount = false
     const say = (data: EditorToShell) =>
       tab.channel!.onmessage!(new MessageEvent('message', { data }))
+    if (save === 'shell') workspace.requestSave(tab)
+    // the key pressed inside the loading editor's frame (a password prompt)
+    else say({ type: 'command', command: 'save' })
     return { sent, say }
   }
-  const left = load()
-  const front = load()
-  left.say({ type: 'mounted' })
-  front.say({ type: 'mounted' })
-  await vi.waitFor(() => expect(front.sent.map((m) => m.type)).toContain('serialize'))
-  expect(left.sent.map((m) => m.type)).not.toContain('serialize')
+  for (const save of ['shell', 'frame'] as const) {
+    const left = load(save)
+    const front = load(save)
+    left.say({ type: 'mounted' })
+    front.say({ type: 'mounted' })
+    await vi.waitFor(() => expect(front.sent.map((m) => m.type)).toContain('serialize'))
+    expect(left.sent.map((m) => m.type)).not.toContain('serialize')
+  }
+})
+
+it('a kept save is dropped when the editor could not open in time', () => {
+  vi.useFakeTimers()
+  try {
+    const tab = workspace.createTab('docs')
+    workspace.requestSave(tab, true)
+    expect(tab.saveOnMount).toBe(true)
+    vi.advanceTimersByTime(15_000)
+    expect(tab.failure).toBe(true)
+    expect(tab.saveOnMount).toBeUndefined()
+    // nor is one asked for on the failure panel
+    workspace.requestSave(tab)
+    expect(tab.saveOnMount).toBeUndefined()
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 it('a frame that says mounted without the focus is handed it', async () => {

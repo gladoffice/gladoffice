@@ -23,7 +23,7 @@ vi.mock('../../src/lib/workspace.svelte', async () => {
     createTab: vi.fn(),
     openFiles: vi.fn(),
     openFilesIn: vi.fn(),
-    saveTab: vi.fn(),
+    requestSave: vi.fn(),
   }
 })
 vi.mock('../../src/lib/theme.svelte', async () => ({
@@ -42,7 +42,7 @@ vi.mock('../../src/lib/install.svelte', () => ({
 import PaletteHarness from './PaletteHarness.svelte'
 import { FakeTab, ai, workspace, theme } from './fake-shell.svelte'
 import { agentDock } from '../../src/lib/agent-dock.svelte'
-import { activate, openFiles, saveTab } from '../../src/lib/workspace.svelte'
+import { activate, openFiles, requestSave } from '../../src/lib/workspace.svelte'
 import { toggleTheme } from '../../src/lib/theme.svelte'
 import { homeCategories } from '../../src/file-kind'
 
@@ -118,10 +118,10 @@ it('palette Open PDF asks for PDF files only', () => {
 
 it('palette Save and Save As save the active tab, Save As asking where', () => {
   run('save')
-  expect(saveTab).toHaveBeenLastCalledWith(report)
+  expect(requestSave).toHaveBeenLastCalledWith(report)
   run('save-as')
-  expect(saveTab).toHaveBeenLastCalledWith(report, true)
-  expect(saveTab).toHaveBeenCalledTimes(2)
+  expect(requestSave).toHaveBeenLastCalledWith(report, true)
+  expect(requestSave).toHaveBeenCalledTimes(2)
 })
 
 it('palette offers no Save without a tab in front', () => {
@@ -220,7 +220,7 @@ it('palette arrow keys move the choice and Enter runs the chosen command', () =>
   expect(search.getAttribute('aria-activedescendant')).toBe('command-save-as')
   fireEvent.keyDown(search, { key: 'Enter' })
   flushSync()
-  expect(saveTab).toHaveBeenCalledWith(report, true)
+  expect(requestSave).toHaveBeenCalledWith(report, true)
 })
 
 it('palette New <card> makes a new document of each Home card', async () => {
