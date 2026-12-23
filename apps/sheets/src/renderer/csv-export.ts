@@ -5,7 +5,8 @@
 /// quoting, CRLF rows. The main process runs the loss warning + save dialog
 /// and writes UTF-8 with a BOM so Excel reopens it correctly.
 
-import type { ICellData, IStyleData } from '@univerjs/core'
+import { CommandType, ICommandService, type ICellData, type IStyleData } from '@univerjs/core'
+import { atOnce, inSlices } from '@gladoffice/platform/slices'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { csvField, regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { displayText, valueText } from '@gladoffice/sheets-core/display-text'
@@ -19,8 +20,8 @@ import { showToast } from '@gladoffice/ui/toast-bus'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { cellText } from './univer-sync/cell-text'
 
-/// Rows read at once, bounding the facade's allocation.
-const EXPORT_ROW_BLOCK = 4096
+/// Rows read between two pauses: a few ms of work.
+export const EXPORT_ROW_BLOCK = 16
 
 /** The App refs/state the CSV export needs; built fresh per call. */
 export interface CsvExportContext {
@@ -99,14 +100,43 @@ function csvCellText(
   return /^#+$/.test(text) ? displayText(value, pattern, date1904) : text
 }
 
+/// Runs `read` in slices, so a long sheet leaves the page free. A change to the workbook
+/// meanwhile starts it again, then in one go: the text never holds half an edit.
+export async function readInSlices<T>(
+  runtime: UniverRuntime,
+  read: () => Generator<void, T>,
+): Promise<T> {
+  let changed = false
+  const commands = runtime.univer.__getInjector().get(ICommandService)
+  const watch = commands.onCommandExecuted(({ type }) => {
+    if (type === CommandType.MUTATION) changed = true
+  })
+  function* steps(): Generator<void, T> {
+    const reading = read()
+    for (let step = reading.next(); ; step = reading.next()) {
+      if (step.done) return step.value
+      yield
+      if (changed) return atOnce(read())
+    }
+  }
+  try {
+    return await inSlices(steps())
+  } finally {
+    watch.dispose()
+  }
+}
+
 /// Serializes the active sheet's values (`csvCellText`); 'too-large' when the text
 /// exceeds the IPC cap. Callers gate on preloadComplete first.
-export function serializeActiveSheetCsv(
+export const serializeActiveSheetCsv = (...from: Parameters<typeof csvSteps>) =>
+  atOnce(csvSteps(...from))
+
+function* csvSteps(
   sheet: CsvWorksheet,
   state: LazyWorkbookState | null,
   delimiter: string = regionCsvDelimiter(),
   source?: CsvSourceField,
-): string | 'too-large' {
+): Generator<void, string | 'too-large'> {
   const date1904 = state?.file?.date1904 === true
   const rowCount = Math.max(sheet.getLastRow(), 0) + 1
   const columnCount = Math.max(sheet.getLastColumn(), 0) + 1
@@ -114,9 +144,9 @@ export function serializeActiveSheetCsv(
   // a lookup by style id; the range's getNumberFormats composes a style for every cell
   const styles = sheet.getWorkbook().getStyles()
   let length = 0
-  const tooLarge = withoutFormulaView(formulaViewSheets(state), sheet.getSheetId(), () => {
-    for (let start = 0; start < rowCount; start += EXPORT_ROW_BLOCK) {
-      const blockRows = Math.min(EXPORT_ROW_BLOCK, rowCount - start)
+  for (let start = 0; start < rowCount; start += EXPORT_ROW_BLOCK) {
+    const blockRows = Math.min(EXPORT_ROW_BLOCK, rowCount - start)
+    const part = withoutFormulaView(formulaViewSheets(state), sheet.getSheetId(), () => {
       const block = sheet.getRange(start, 0, blockRows, columnCount).getCellDatas()
       const rows = block.map((cells, offset) => {
         const row = start + offset
@@ -131,14 +161,14 @@ export function serializeActiveSheetCsv(
           return source?.(row, column, cell, pattern) ?? csvCellText(cell, pattern, shown, date1904)
         })
       })
-      const part = csvFromDisplayRows(rows, delimiter)
-      length += part.length
-      if (length > MAX_CSV_EXPORT_CHARS) return true
-      parts.push(part)
-    }
-    return false
-  })
-  return tooLarge ? 'too-large' : parts.join('')
+      return csvFromDisplayRows(rows, delimiter)
+    })
+    length += part.length
+    if (length > MAX_CSV_EXPORT_CHARS) return 'too-large'
+    parts.push(part)
+    yield
+  }
+  return parts.join('')
 }
 
 /// The active FWorksheet through the structural CsvWorksheet slice, plus the
@@ -187,23 +217,19 @@ const MESSAGES = {
 /// Export CSV's (or Export TSV's) request for the active sheet (the File menu's and the
 /// workspace control's export), the reason it cannot be made, or null without an active
 /// sheet. `source`: the opened file's own text (csv-source.ts).
-export function activeSheetCsvRequest(
+export async function activeSheetCsvRequest(
   ctx: Pick<CsvExportContext, 'univerRef' | 'lazyWorkbookRef'>,
   format: DelimitedFormat = 'csv',
   source?: CsvSourceField,
-): WorkbookExportCsvRequest | string | null {
+): Promise<WorkbookExportCsvRequest | string | null> {
   const runtime = ctx.univerRef.current
   const active = activeCsvSheet(runtime)
   if (!runtime || !active) return null
   const { sheet, sheetCount } = active
   const state = ctx.lazyWorkbookRef.current
   if (state && !state.flags.preloadComplete) return t(MESSAGES[format].needsFullLoad)
-  const content = serializeActiveSheetCsv(
-    sheet,
-    state,
-    format === 'tsv' ? '\t' : regionCsvDelimiter(),
-    source,
-  )
+  const delimiter = format === 'tsv' ? '\t' : regionCsvDelimiter()
+  const content = await readInSlices(runtime, () => csvSteps(sheet, state, delimiter, source))
   if (content === 'too-large') return t(MESSAGES[format].tooLarge)
   const baseName = (state?.file.name ?? 'Book1').replace(/\.[^.]+$/, '')
   return {
@@ -239,7 +265,7 @@ export async function handleExportCsv(
     // visible progress); every outcome below replaces it
     ctx.setMessage(t(messages.exporting))
     await nextPaint()
-    const request = activeSheetCsvRequest(ctx, format)
+    const request = await activeSheetCsvRequest(ctx, format)
     if (request === null) {
       ctx.setMessage('')
       return

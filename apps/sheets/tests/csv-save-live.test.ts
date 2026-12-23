@@ -10,6 +10,7 @@ import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-
 import { regionCsvDelimiter } from '@gladoffice/sheets-core/csv-field'
 import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { csvFromDisplayRows } from '../src/renderer/csv-export'
+import { nextTask } from '@gladoffice/platform/yield-to-main'
 import { disposeGrids, openedCsv as opened } from './helpers/live-grid'
 
 afterEach(() => {
@@ -99,12 +100,14 @@ describe('every cell of a file, untouched or edited', () => {
         delimiter,
         width,
       })
-      expect(save()).toBe(file(cases.map(([field]) => field)))
+      expect(await save()).toBe(file(cases.map(([field]) => field)))
       cases.forEach(([, edit], row) => {
         if (edit === SHORT_DATE) sheet.getRange(row, 0).setNumberFormat(regionFormats().shortDate)
         else if (edit !== undefined) sheet.getRange(row, 0).setValue(edit)
       })
-      expect(save().replace(/\u00a0/g, ' ')).toBe(file(cases.map(([field, , out]) => out ?? field)))
+      expect((await save()).replace(/\u00a0/g, ' ')).toBe(
+        file(cases.map(([field, , out]) => out ?? field)),
+      )
     })
 })
 
@@ -112,7 +115,7 @@ it('a file keeps its own delimiter rules: TSV, and a new row and column', async 
   const tsv = await opened('a\tb\r\n1.50\t"l1\nl2"\r\nx,y\t2\r\n', { delimiter: '\t' })
   tsv.sheet.getRange('C1').setValue(richText('new column'))
   tsv.sheet.getRange('A4').setValue(richText('new\nrow'))
-  expect(tsv.save('tsv')).toBe(
+  expect(await tsv.save('tsv')).toBe(
     'a\tb\tnew column\r\n1.50\t"l1\nl2"\t\r\nx,y\t2\t\r\n"new\nrow"\t\t\r\n',
   )
 })
@@ -122,11 +125,11 @@ it('a cell that moved keeps its text, its line breaks and its whole number', asy
     'id,note\r\n1,x\r\n7028015141,"l1\nl2"\r\n1.50,"a\r\nb"\r\n',
   )
   sheet.deleteRow(1)
-  expect(save()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n1.50,"a\r\nb"\r\n')
-  expect(exported()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n1.5,"a\nb"\r\n')
+  expect(await save()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n1.50,"a\r\nb"\r\n')
+  expect(await exported()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n1.5,"a\nb"\r\n')
   // edited where it moved to
   sheet.getRange('A3').setValue(2.5)
-  expect(save()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n2.5,"a\r\nb"\r\n')
+  expect(await save()).toBe('id,note\r\n7028015141,"l1\nl2"\r\n2.5,"a\r\nb"\r\n')
 })
 
 it('any mix of inserts, deletes, moves, sorts and edits writes each cell as its own field', async () => {
@@ -194,13 +197,13 @@ it('any mix of inserts, deletes, moves, sorts and edits writes each cell as its 
         sheet.getRange(row, column).setValue(value)
         rows[row]![column] = value
       }
-      expect(filled(parseCsv(save(), ',', true)), JSON.stringify([file, steps])).toEqual(
+      expect(filled(parseCsv(await save(), ',', true)), JSON.stringify([file, steps])).toEqual(
         filled(rows),
       )
     }
     // the load itself is an undo step too
     for (const _ of steps) await runtime.univerAPI.undo()
-    expect(save(), JSON.stringify([file, steps, 'undone'])).toBe(file)
+    expect(await save(), JSON.stringify([file, steps, 'undone'])).toBe(file)
     disposeGrids()
   }
 })
@@ -213,18 +216,18 @@ it('a wrapped cell with line breaks saves its text: moved, edited, or a formula 
   const { sheet, save, exported, json } = await opened(jsonTableCsv(source)!, { delimiter: ',' })
   sheet.getRange('B1:B3').setWrap(true)
   sheet.deleteRow(1)
-  const saved = () => [save(), save('tsv'), exported(), json(source)]
+  const saved = async () => [await save(), await save('tsv'), await exported(), await json(source)]
   const all = (note: string) => [
     `n,note\r\n2,"${note}"\r\n`,
     `n\tnote\r\n2\t"${note}"\r\n`,
     `n,note\r\n2,"${note}"\r\n`,
     [{ n: 2, note }],
   ]
-  expect(saved()).toEqual(all('l1\nl2'))
+  expect(await saved()).toEqual(all('l1\nl2'))
   sheet.getRange('B2').setValue({ v: 'm1\n\nm2', t: 1 })
-  expect(saved()).toEqual(all('m1\n\nm2'))
+  expect(await saved()).toEqual(all('m1\n\nm2'))
   sheet.getRange('B2').setValue({ f: '="r1"&CHAR(10)&"r2"', v: 'r1\nr2', t: 1 })
-  expect(saved()).toEqual(all('r1\nr2'))
+  expect(await saved()).toEqual(all('r1\nr2'))
 })
 
 it('a JSON list saves back whole, line breaks included, wherever its rows go', async () => {
@@ -236,12 +239,53 @@ it('a JSON list saves back whole, line breaks included, wherever its rows go', a
   const source = JSON.stringify(records)
   expect(jsonSavesWhole(source)).toBe(true)
   const { sheet, json } = await opened(jsonTableCsv(source)!, { delimiter: ',' })
-  expect(json(source)).toEqual(records)
+  expect(await json(source)).toEqual(records)
   sheet.getRange('B3').setValue(richText('5\napples'))
-  expect(json(source)[1]).toEqual({ ...records[1], n: '5\napples' })
+  expect((await json(source))[1]).toEqual({ ...records[1], n: '5\napples' })
   sheet.deleteRow(1)
-  expect(json(source)[0]).toEqual({ ...records[1], n: '5\napples' })
-  expect(json(source)[1]).toMatchObject({ 'a\nb': 'end\r\n', t: 'z\n' })
+  expect((await json(source))[0]).toEqual({ ...records[1], n: '5\napples' })
+  expect((await json(source))[1]).toMatchObject({ 'a\nb': 'end\r\n', t: 'z\n' })
+})
+
+it('a long sheet is read in slices, and an edit made meanwhile is in the text whole', async () => {
+  const rows = Array.from({ length: 600 }, (_, row) => [`r${row}`, `${row}.5`, 'x'])
+  const source = csvFromDisplayRows([['name', 'n', 'z'], ...rows])
+  const { runtime, sheet, exported, json } = await opened(source)
+  const records = rows.map(([name, n, z]) => ({ name, n: Number(n), z }))
+  // each clock reading ends a slice
+  let now = 0
+  vi.spyOn(performance, 'now').mockImplementation(() => (now += 100))
+  for (const [read, before, after] of [
+    [exported, source, source.replaceAll('x', 'y')],
+    [() => json('[]'), records, records.map((record) => ({ ...record, z: 'y' }))],
+  ] as const) {
+    let turns = 0
+    let reading = true
+    const others = (async () => {
+      for (; reading; turns++) await nextTask()
+    })()
+    expect(await read()).toEqual(before)
+    expect(turns).toBeGreaterThan(20)
+    // the whole last column, once the first rows are read
+    const text = read()
+    for (let turn = 0; turn < 10; turn++) await nextTask()
+    sheet.getRange(1, 2, rows.length, 1).setValues(rows.map(() => ['y']))
+    expect(await text).toEqual(after)
+    reading = false
+    await others
+    await runtime.univerAPI.undo()
+  }
+})
+
+it('a row inserted while a save reads leaves every other field as the file has it', async () => {
+  const lines = Array.from({ length: 600 }, (_, row) => `${row}.50,end\r\n`)
+  const { sheet, save } = await opened(lines.join(''))
+  let now = 0
+  vi.spyOn(performance, 'now').mockImplementation(() => (now += 100))
+  const text = save()
+  for (let turn = 0; turn < 10; turn++) await nextTask()
+  sheet.insertRowBefore(2)
+  expect(await text).toBe([...lines.slice(0, 2), ',\r\n', ...lines.slice(2)].join(''))
 })
 
 it('random files come back byte for byte, and one edit changes one field', async () => {
@@ -278,12 +322,12 @@ it('random files come back byte for byte, and one edit changes one field', async
     // a field quoted without need loses only the quotes
     const file = text.replace(/end/g, () => pick(['end', '"end"']))
     const { sheet, save } = await opened(file, { delimiter })
-    expect(save(), JSON.stringify(file)).toBe(text)
+    expect(await save(), JSON.stringify(file)).toBe(text)
     const [row, column] = [random(rows.length - 1), random(columns)]
     const [edit, out] = pick(EDITS)
     sheet.getRange(row, column).setValue(edit)
     rows[row]![column] = out(regionFormats().decimal)
-    expect(save(), JSON.stringify([file, row, column, edit])).toBe(
+    expect(await save(), JSON.stringify([file, row, column, edit])).toBe(
       csvFromDisplayRows(rows, delimiter),
     )
     disposeGrids()

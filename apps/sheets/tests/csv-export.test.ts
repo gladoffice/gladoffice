@@ -72,7 +72,7 @@ describe('a decimal-comma region', () => {
     expect(regionCsvDelimiter()).toBe(',')
   })
 
-  it("Save as CSV and the agent's CSV take the Region's delimiter; TSV keeps the tab", () => {
+  it("Save as CSV and the agent's CSV take the Region's delimiter; TSV keeps the tab", async () => {
     const sheet = fakeCsvSheet([['x', '1,5']])
     const ctx = {
       univerRef: {
@@ -80,19 +80,26 @@ describe('a decimal-comma region', () => {
           univerAPI: {
             getActiveWorkbook: () => ({ getActiveSheet: () => sheet, getSheets: () => [sheet] }),
           },
+          univer: quietUniver,
         },
       },
       lazyWorkbookRef: { current: null },
     }
     useRegionFormats('DE')
     try {
-      expect(activeSheetCsvRequest(ctx as never, 'csv')).toMatchObject({ content: 'x;1,5\r\n' })
+      expect(await activeSheetCsvRequest(ctx as never, 'csv')).toMatchObject({
+        content: 'x;1,5\r\n',
+      })
       expect(serializeActiveSheetCsv(sheet as never, null)).toBe('x;1,5\r\n')
-      expect(activeSheetCsvRequest(ctx as never, 'tsv')).toMatchObject({ content: 'x\t1,5\r\n' })
+      expect(await activeSheetCsvRequest(ctx as never, 'tsv')).toMatchObject({
+        content: 'x\t1,5\r\n',
+      })
     } finally {
       useRegionFormats(undefined)
     }
-    expect(activeSheetCsvRequest(ctx as never, 'csv')).toMatchObject({ content: 'x,"1,5"\r\n' })
+    expect(await activeSheetCsvRequest(ctx as never, 'csv')).toMatchObject({
+      content: 'x,"1,5"\r\n',
+    })
   })
 })
 
@@ -121,6 +128,7 @@ describe('TSV', () => {
       univerAPI: {
         getActiveWorkbook: () => ({ getActiveSheet: () => sheet, getSheets: () => [sheet] }),
       },
+      univer: quietUniver,
     }
     const exportCsv = vi.fn(async () => ({ canceled: false, path: 'Book1.tsv' }))
     vi.stubGlobal('window', { desktopApi: { exportCsv } })
@@ -130,7 +138,7 @@ describe('TSV', () => {
         lazyWorkbookRef: { current: null },
         setMessage: vi.fn(),
       }
-      expect(activeSheetCsvRequest(ctx as never, 'tsv')).toEqual({
+      expect(await activeSheetCsvRequest(ctx as never, 'tsv')).toEqual({
         fileName: 'Book1.tsv',
         content: 'name\tnote\r\n"a\tb"\tx,y\r\n',
       })
@@ -175,6 +183,11 @@ describe('csvFromDisplayRows', () => {
     expect(parseCsv(csvFromDisplayRows(rows), ',')).toEqual(rows)
   })
 })
+
+/** a Univer in which nothing runs while a sheet is read */
+const quietUniver = {
+  __getInjector: () => ({ get: () => ({ onCommandExecuted: () => ({ dispose() {} }) }) }),
+}
 
 function fakeCsvSheet(rows: string[][]) {
   const columns = Math.max(1, ...rows.map((row) => row.length))

@@ -1358,6 +1358,14 @@ passes the strict metadata check`.
       `File › Export TSV shows its status and paints it before the sheet is read`,
       `File › Export HTML shows its status and paints it before the sheet is read`,
       `Save As CSV, TSV or JSON shows its status and paints it before the sheet is read`.
+    - The sheet is read for CSV, TSV and JSON in slices (quality.md, Long tasks yield), so the
+      window answers meanwhile: nearly all the time is the grid's own reading of each shown
+      cell, which only the page can do. A change to the workbook between two slices (an edit,
+      a formula's result) starts the read again, then in one go, so the file holds the edit
+      whole; the tab stays unsaved, as the edit came after the save began. Acceptance (unit,
+      `apps/sheets/tests/csv-save-live.test.ts`): `a long sheet is read in slices, and an
+edit made meanwhile is in the text whole`, `a row inserted while a save reads leaves every
+other field as the file has it`.
     - Export PDF, Print, Export CSV, Export TSV and Export HTML asked for while the
       workbook is still loading in full (the full load a small workbook starts at open,
       or Load entire workbook) wait for that load and then run; meanwhile the status says

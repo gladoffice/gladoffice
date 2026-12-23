@@ -103,16 +103,17 @@ export async function openedCsv(
     const move = cellMoveOf(id, (params ?? {}) as CellMoveParams)
     if (move) recordCellMove(moves, sheet.getSheetId(), move)
   })
-  const field = () => csvSourceField(text, file.delimiter, moves.get(sheet.getSheetId()))
+  const field = () => csvSourceField(text, file.delimiter, () => moves.get(sheet.getSheetId()))
 
   const ctx = { univerRef: { current: runtime }, lazyWorkbookRef: { current: null } }
   const content = (request: unknown) => (request as { content: string }).content
   return {
     runtime,
     sheet,
-    save: (format: DelimitedFormat = 'csv') => content(activeSheetCsvRequest(ctx, format, field())),
+    save: async (format: DelimitedFormat = 'csv') =>
+      content(await activeSheetCsvRequest(ctx, format, field())),
     /** the sheet's own text without the file's: Export, or another file's Save As */
-    exported: () => content(activeSheetCsvRequest(ctx)),
-    json: (source: string) => JSON.parse(content(activeSheetJsonRequest(ctx, source))),
+    exported: async () => content(await activeSheetCsvRequest(ctx)),
+    json: async (source: string) => JSON.parse(content(await activeSheetJsonRequest(ctx, source))),
   }
 }

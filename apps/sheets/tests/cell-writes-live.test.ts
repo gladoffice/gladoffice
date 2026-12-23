@@ -39,13 +39,13 @@ async function thereAndBack(
   write: () => unknown,
   after: unknown,
 ) {
-  const before = out()
+  const before = await out()
   await write()
-  expect(out()).toEqual(after)
+  expect(await out()).toEqual(after)
   expect(await run(runtime, 'undo')).toBe(true)
-  expect(out()).toEqual(before)
+  expect(await out()).toEqual(before)
   expect(await run(runtime, 'redo')).toBe(true)
-  expect(out()).toEqual(after)
+  expect(await out()).toEqual(after)
 }
 
 /** What the op executor hands an op on a workbook that is fully loaded. */
@@ -86,11 +86,11 @@ describe('a write that names no value changes neither value nor type', () => {
   }
   it.each(Object.keys(FORMATS))('%s', async (name) => {
     const grid = await openedCsv(TYPED_CSV)
-    const cells = () => [
+    const cells = async () => [
       TYPED.map((_, row) => grid.sheet.getRange(row, 0).getCellData()).map((c) => [c?.v, c?.t]),
-      grid.exported(),
+      await grid.exported(),
     ]
-    await thereAndBack(grid, cells, () => FORMATS[name]!(grid.sheet), cells())
+    await thereAndBack(grid, cells, () => FORMATS[name]!(grid.sheet), await cells())
   })
 
   it('one style object for a range of text and numbers stays one', async () => {
@@ -103,7 +103,7 @@ describe('a write that names no value changes neither value nor type', () => {
       .get(ICommandService)
       .syncExecuteCommand(SetRangeValuesMutation.id, params)
     expect(bold).toEqual({ s: { bl: BooleanNumber.TRUE } })
-    expect(save()).toBe(TYPED_CSV)
+    expect(await save()).toBe(TYPED_CSV)
   })
 
   // as Unmerge writes the cells an .xlsx hides under a merge
@@ -249,7 +249,7 @@ describe('a plain value replaces rich text', () => {
     const range = { startRow: 0, endRow: 1, startColumn: 0, endColumn: 0 }
     recordBulkConstantFill(journal, { sheetId: sheet.getSheetId(), ...range, value: 'new' })
     applyJournalOverlay(sheet, journal, range)
-    expect(save()).toBe('new,end\r\nnew,end\r\n')
+    expect(await save()).toBe('new,end\r\nnew,end\r\n')
   })
 })
 
