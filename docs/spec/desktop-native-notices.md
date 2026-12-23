@@ -88,6 +88,17 @@ Every crate's licence expression must offer a licence of the reviewed set
 (`tools/web-notices/README.md`, Licences the Rust graphs may carry); another fails the
 generation. Acceptance: `native notices refuse a crate licence outside the reviewed set`.
 
+## The AppImage's runtime and libraries
+
+electron-builder's AppImage toolset puts a runtime in front of the AppImage (type2-runtime
+20251108, MIT, with libfuse, LGPL-2.1, squashfuse, musl, zstd, zlib and mimalloc linked in) and
+six Ubuntu 18.04 libraries in its `usr/lib` (libXss, libXtst, libnotify, GConf,
+libappindicator, libindicator). `apps/desktop/licenses/APPIMAGE-NOTICES.txt` holds their
+licences and where their source is; `package.mjs` copies it to `resources/licenses/` on Linux
+and the deb inspector requires it. The texts come from the toolset's 1.2.1 release, whose x64
+runtime and libraries are byte for byte those of 1.0.3, which carries no licence files. A new
+`toolsets.appimage` needs the file made again.
+
 ## ONNX Runtime and ort
 
 Native AI inference ([native-compute.md](native-compute.md), ONNX Runtime; owner,

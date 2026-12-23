@@ -1000,6 +1000,22 @@ com.gladoffice.GladOffice.desktop`, the Linux app id: desktop.md, The Linux app 
   `<class>_backup`, `customInstall` puts it back and adds the Open with entry, and
   `customUnInstall` restores and cleans up, except when the old version's uninstaller runs
   for an update (`--updated`), which leaves them to the new install.
+- **The AppImage's runtime** is static (`toolsets.appimage: "1.0.3"`, the AppImage project's
+  type2-runtime 20251108). electron-builder 26's default is a legacy runtime that loads
+  `libfuse.so.2`, which Ubuntu since 22.04, Fedora and others do not install, so the app did
+  not start there. The static one needs only `/dev/fuse` and a `fusermount` or `fusermount3`
+  on the `PATH`; without them it says how to extract the file, and
+  `--appimage-extract-and-run` starts it. electron-builder downloads the toolset from
+  `electron-userland/electron-builder-binaries` at build time and checks the SHA-256 it pins,
+  as it does its other tools. The payload is compressed with zstd. The launcher (`AppRun`), the
+  desktop file, the embedded blockmap and the feed keep their form, so electron-updater
+  updates it as before. `verify-appimage.mjs`, which `package.mjs` runs, fails a build whose
+  runtime is not static. The licences of the runtime and of the libraries the toolset puts in
+  `usr/lib` are in `resources/licenses/APPIMAGE-NOTICES.txt` (in the `.deb` too, as both hold
+  the same app). Acceptance (`verify-appimage.test.mjs`): `an AppImage with a static runtime
+passes`, `an AppImage whose runtime loads system libraries is refused`, `a file that is no
+type 2 AppImage is refused`, `the AppImage is built with the static runtime its notices
+describe`.
 - **Update feeds.** With `publish` set to this repository's GitHub releases, a build writes
   `latest-linux.yml` (AppImage), `latest.yml` (NSIS) and `latest-mac.yml` (the `.zip`
   electron-updater installs on macOS) naming the versionless assets. The release workflow
