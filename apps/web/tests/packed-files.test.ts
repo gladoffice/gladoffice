@@ -40,22 +40,23 @@ it('refuses to build without the packed files fetched', () => {
   expect(() => assertPackedFiles(root)).not.toThrow()
 })
 
-it('builds without the files of a pack not published yet', () => {
+it('builds without the files of an optional pack', () => {
   const root = tempDir('gladoffice-packed-files-')
-  const files = { 'packages/model-library/files/models/kenney-a.glb': ['0', 3, 'models-1-01.tar'] }
+  const files = { 'packages/tts/files/model.onnx': ['0', 3, 'tts-1-01.tar'] }
   writeFileSync(join(root, 'packs.json'), JSON.stringify({ files }))
   expect(() => assertPackedFiles(root)).not.toThrow()
 })
 
-it('refuses to build without the SVG asset library or the AI fill model', () => {
+it('refuses to build without the SVG asset library, the model library or the AI fill model', () => {
   const root = tempDir('gladoffice-packed-files-')
   const files = {
+    'packages/model-library/files/models/kenney-a.glb': ['0', 3, 'models-1-01.tar'],
     'apps/svg/library/index.json': ['0', 2, 'svg-library-1-01.tar'],
     'packages/cutout/inpaint/model.onnx': ['0', 5, 'inpaint-1-01.tar'],
   }
   writeFileSync(join(root, 'packs.json'), JSON.stringify({ files }))
   expect(() => assertPackedFiles(root, { sparse: true })).toThrow(
-    /2 packed file\(s\) .*svg\/library\/index\.json/,
+    /3 packed file\(s\) .*model-library\/files\/models\/kenney-a\.glb/,
   )
 })
 

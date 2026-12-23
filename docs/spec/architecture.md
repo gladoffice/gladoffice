@@ -2331,16 +2331,16 @@ the picture site`, `a picture's name gives its picture site`).
   lost before upload is rebuilt byte for byte from the files it pins.
   - The model library's GLBs and thumbnails (`packages/model-library/files/`, the Beta 3D
     editor; scene3d.md, Model library) are a third packed folder, group `models`, kept and
-    fetched the same way, and served beside the template files in their `models/` folder.
-    A group in `tools/packs/optional.mjs` is **optional**:
+    fetched the same way, and served beside the template files in their `models/` folder,
+    required. A group in `tools/packs/optional.mjs` is **optional**:
     `assets:fetch` skips its pack with one line (exit code 0; `--from <dir>` takes a local
     copy, `--group <g>` fetches only the named groups), `assets:status` lists its missing
     files apart, and the build warns instead of refusing. Only a pack its source does not
     have (404, no release asset, no local file) is skipped so; a failed or damaged download
     stops the fetch. A group is optional when it is large and the app says or hides what is
-    missing (`models`, `tts`, `denoise`, `motion`, `music-scores`, `dict`; the list gives each
+    missing (`tts`, `denoise`, `motion`, `music-scores`, `dict`; the list gives each
     reason), or has no pack yet (`colorize`): a checkout and the push tier's build
-    (`.github/workflows/web.yml`, which fetches only `models` of them) can do without it, a
+    (`.github/workflows/web.yml`, which fetches none of them) can do without it, a
     deploy never (`a deploy refuses a build without any one optional pack`, below). Every other
     group is required: a build without its files refuses (`assertPackedFiles`), and the push
     tier fetches it (`the push build fetches every pack group a build refuses to go without, but

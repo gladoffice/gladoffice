@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # The push tier's web build and browser round trips (docs/testing/ci.md), on every push to
 # main and every pull request: one sparse build without the template pictures (with the
-# packs every build needs and the model library, `packs:` below) and its
+# packs every build needs, `packs:` below) and its
 # bundle check, then Chromium E2E in sixteen shards against that build and one merged HTML
 # report. The specs that need the pictures, other servers or local baselines, and the slow
 # ones, are left out
@@ -30,8 +30,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # the model and SVG asset libraries (0.2 GB): the 3D models and fly-through layers the
-      # shards draw. A skipped model library would 404 and fail their specs, not the build; the
-      # other packs here are not optional (tools/packs/optional.mjs), so the build refuses
+      # shards draw. No pack here is optional (tools/packs/optional.mjs): the build refuses
       # without them. The AI fill's model (14 MB), so Remove Scratches & Dust and the
       # Content-aware fill specs run the real model. The maps' data (2 MB). The template data,
       # the music library and the PDF editor's fonts and OCR data (0.3 GB), which every build

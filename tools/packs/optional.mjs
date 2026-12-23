@@ -8,8 +8,6 @@
  * app says or hides what is missing. Each line gives its reason.
  */
 export const OPTIONAL_FOLDERS = [
-  // 67 MB; the library browser says that the library is not available
-  'packages/model-library/files/',
   // 56 MB; offline speech says that it is not available
   'packages/tts/files/',
   // no pack yet (Beta, docs/spec/image-editor.md, Colorize)
