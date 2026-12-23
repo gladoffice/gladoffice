@@ -647,7 +647,7 @@ test('a page that differs from the previous manifest or cannot be read is not ca
     assert.deepEqual(readdirSync(join(root, 'dist-usercontent')), ['show.a.html'])
     // a folder the previous manifest does not list has nothing to carry
     const none = await carryOver(previousEntries(), 'dist-img', root, options({}))
-    assert.deepEqual(none, { carried: [], absent: [] })
+    assert.deepEqual(none, { carried: [], absent: [], clashes: [] })
   })
 })
 

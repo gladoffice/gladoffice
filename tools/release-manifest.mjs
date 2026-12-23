@@ -17,12 +17,13 @@
  *       --folder the target serves that folder's files at its root instead. --sample N
  *       checks about N files spread over the sorted list. A site that sends NEL or Report-To
  *       is a problem too. Prints one line per problem and a summary; exits 1 on any problem.
- *   node tools/release-manifest.mjs --carry-over PREVIOUS_MANIFEST --folder NAME [--from URL] [--root DIR]
+ *   node tools/release-manifest.mjs --carry-over PREVIOUS_MANIFEST --folder NAME [--under PATH] [--from URL|DIR] [--root DIR]
  *       Fetch the files of folder NAME that the previous release's manifest lists and the
  *       folder under DIR (the repository root) lacks, from the live site (URL, default the
  *       folder's site of SITES), check each against that manifest's hash and write it into
  *       the folder, so a deploy of the folder keeps them. All or none; exits 1 on a page that
- *       differs or cannot be read.
+ *       differs or cannot be read. --under PATH takes only the files under that path of the
+ *       folder; --from DIR reads them from a copy on disk (DIR/NAME/…), which must hold them all.
  */
 import { createHash } from 'node:crypto'
 import { mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs'
@@ -262,10 +263,11 @@ function placeOnSite(base, entry) {
   return { url: new URL(escapePath(served), base).href }
 }
 
-/** the hash of a local file (or why not) */
+/** the hash of a local file and its body (or why not) */
 async function readLocal(path) {
   try {
-    return { state: 'ok', hash: sha256(await readFile(path)) }
+    const body = await readFile(path)
+    return { state: 'ok', hash: sha256(body), body }
   } catch (error) {
     return why(error) === 'ENOENT' ? { state: 'missing' } : { state: 'error', detail: why(error) }
   }
@@ -413,30 +415,42 @@ export async function checkManifest(entries, target, options = {}) {
  * (docs/deploy-cloudflare.md, step 6). A file the host never serves (`_headers`) or the new
  * build writes is left alone; one that is not on the site is reported in `absent`; a file
  * that differs from its hash or cannot be read throws, and then nothing is written. Options:
- * `from`, `concurrency` (16), `fetch`, `retryDelayMs` (500). Gives `{ carried, absent }`.
+ * `from`, `under` (only the files under this path of the folder), `concurrency` (16), `fetch`,
+ * `retryDelayMs` (500). With a directory as `from` (an unpacked archive of that release) a file
+ * it lacks throws too: the archive is not that release's. Gives `{ carried, absent, clashes }`;
+ * a clash is a file both builds have under one name with other content, where the new one stays.
  */
 export async function carryOver(previous, folder, root, options = {}) {
   const { concurrency = 16, fetch: fetchSite = fetch, retryDelayMs = 500 } = options
   const from = options.from ?? SITES[folder]
   if (!from) throw new Error(`${folder} has no site to fetch from: name one with --from`)
-  const base = siteBase(from)
-  const wanted = previous.filter(
+  const base = isAddress(from) ? siteBase(from) : undefined
+  const listed = previous.filter(
     (entry) =>
-      folderOf(entry.path) === folder &&
-      !NOT_SERVED.has(restOf(entry.path)) &&
-      !isFile(join(root, entry.path)),
+      entry.path.startsWith(`${folder}/${options.under ?? ''}`) &&
+      !NOT_SERVED.has(restOf(entry.path)),
   )
+  const wanted = listed.filter((entry) => !isFile(join(root, entry.path)))
+  const clashes = []
+  for (const { path, hash } of options.under ? listed : [])
+    if (isFile(join(root, path)) && sha256(await readFile(join(root, path))) !== hash)
+      clashes.push(path)
   const answers = await inParallel(wanted, concurrency, (entry) =>
-    readSite(fetchSite, siteUrl(base, entry), retryDelayMs, true),
+    base
+      ? readSite(fetchSite, siteUrl(base, entry), retryDelayMs, true)
+      : readLocal(join(from, entry.path)),
   )
   const kept = []
   const absent = []
   wanted.forEach((entry, i) => {
     const answer = answers[i]
-    if (answer.state === 'missing') absent.push(entry.path)
+    if (answer.state === 'missing' && !base) throw new Error(`${entry.path} is not in ${from}`)
+    else if (answer.state === 'missing') absent.push(entry.path)
     else if (answer.state === 'error') throw new Error(`${entry.path}: ${answer.detail}`)
     else if (answer.hash !== entry.hash)
-      throw new Error(`${siteUrl(base, entry)} is not the file the previous manifest lists`)
+      throw new Error(
+        `${base ? siteUrl(base, entry) : join(from, entry.path)} is not the file the previous manifest lists`,
+      )
     else kept.push({ path: entry.path, body: answer.body })
   })
   const rules = kept.length ? await pageRules(previous, folder, root, kept) : {}
@@ -458,7 +472,7 @@ export async function carryOver(previous, folder, root, options = {}) {
       `${text}${text && !text.endsWith('\n') ? '\n' : ''}${added.join('\n')}\n`,
     )
   }
-  return { carried: kept.map((file) => file.path), absent }
+  return { carried: kept.map((file) => file.path), absent, clashes }
 }
 
 /**
@@ -531,7 +545,7 @@ function reportLines(report) {
 const USAGE = `usage: node tools/release-manifest.mjs [--root DIR] [--out FILE] [FOLDER ...]
        node tools/release-manifest.mjs --check <url-or-dir> ... [--manifest FILE] [--folder NAME ...]
                                        [--concurrency N] [--sample N]
-       node tools/release-manifest.mjs --carry-over PREVIOUS_MANIFEST --folder NAME [--from URL] [--root DIR]
+       node tools/release-manifest.mjs --carry-over PREVIOUS_MANIFEST --folder NAME [--under PATH] [--from URL|DIR] [--root DIR]
 `
 
 /** The command line; gives the exit code (0 ok, 1 a difference or an error). */
@@ -545,6 +559,7 @@ export async function main(argv, io = { out: process.stdout, err: process.stderr
         check: { type: 'boolean' },
         'carry-over': { type: 'string' },
         from: { type: 'string' },
+        under: { type: 'string' },
         manifest: { type: 'string' },
         folder: { type: 'string', multiple: true },
         concurrency: { type: 'string' },
@@ -575,7 +590,13 @@ export async function main(argv, io = { out: process.stdout, err: process.stderr
       const previous = parseManifest(await readFile(args.values['carry-over'], 'utf8'))
       const root = resolve(args.values.root ?? ROOT)
       const from = args.values.from ?? SITES[folder]
-      const { carried, absent } = await carryOver(previous, folder, root, { from, concurrency })
+      const { carried, absent, clashes } = await carryOver(previous, folder, root, {
+        from,
+        under: args.values.under,
+        concurrency,
+      })
+      for (const path of clashes)
+        io.out.write(`OTHER CONTENT ${path} (this build's file stays under that name)\n`)
       for (const path of absent) io.out.write(`NOT ON THE SITE ${path} (not carried over)\n`)
       io.out.write(`carried over ${plural(carried.length, 'file')} of ${folder} from ${from}\n`)
       return 0
