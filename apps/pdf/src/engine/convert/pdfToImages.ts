@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** PDF pages → PNG files. */
+import { yieldToMain } from '@gladoffice/platform/yield-to-main';
 import type { PdfDocument } from '../pdfium/document';
 import { renderPage } from '../pdfium/render';
 import { encodeRgbaAsPng } from '../text/util/externalImageEdit';
@@ -26,6 +27,7 @@ export async function renderPages(
 ): Promise<void> {
   const scale = dpi / 72;
   for (let k = 0; k < pages.length; k++) {
+    if (k) await yieldToMain();
     const i = pages[k]!;
     const bmp = renderPage(doc, i, { scale, annotations: true, forms: true, printing: true });
     await onPage({ pageIndex: i, width: bmp.width, height: bmp.height, rgba: bmp.data });

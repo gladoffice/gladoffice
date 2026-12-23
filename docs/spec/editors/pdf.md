@@ -84,6 +84,10 @@ else the UI language, and remembers a choice` (`tests/app/svelte-dialogs.test.ts
   `searchDocument stops at the next page once aborted`, `searchPage reads a page's text
 once for all its hits` (`tests/engine/search-document.test.ts`), `PDF Find shows no
 count while a search has found nothing yet` (`tests/app/pdf-find-mobile.test.ts`).
+- **Print and export as pictures show their progress.** Both draw the pages on the page
+  thread, which they give back between pages (`yieldToMain`), so the "n / total" count
+  paints. Acceptance: `pages drawn to print or export give the thread back between pages`
+  (`tests/engine/convert.test.ts`).
 - **PDFium off the page thread** (worker audit 2026-11-24, P1 to P5). The PDF editor runs
   in a same-origin frame, so a long PDFium call froze the whole window: a page render took
   30 to 300 ms, and every operation re-rendered the visible pages and thumbnails.
