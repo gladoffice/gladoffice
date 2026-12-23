@@ -77,7 +77,9 @@ hint and no way to choose its size.
   (1200 × 800, 1920 × 1080, 1080 × 1080, 1080 × 1920, 800 × 600) that fills them, and
   **Background** (White or Transparent), with **Start drawing**. Start drawing makes the
   blank picture that size and background and hides the card; it is the creation of the
-  picture, not an edit, so it records no undo step and the tab stays clean. The card goes
+  picture, not an edit, so it records no undo step and the tab stays clean, unless a Save has already read the
+  blank picture: then the new one is a change from that file (`tests/save-races.test.ts`:
+  `a Save after Start drawing writes the new canvas, not the one saved before`). The card goes
   for good at the first edit of any kind (a stroke, a paste, a library picture, an AI op),
   at the first press on the canvas, and when Open image is chosen; Image library only asks
   the shell, so leaving the library without a choice leaves the card (a choice replaces the

@@ -361,6 +361,7 @@ export async function mountEditor(
     const from = original
     try {
       const point = doc.savePoint()
+      if (!background) doc.filed = true
       const { width, height, active, paper, info } = doc
       const picture = background
         ? { layers: doc.layers.map(cloneLayer), width, height, active, paper, info }

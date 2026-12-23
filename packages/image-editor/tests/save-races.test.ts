@@ -36,11 +36,11 @@ afterEach(async () => {
   document.body.innerHTML = ''
 })
 
-async function openTab(agentHost?: unknown) {
+async function openTab(agentHost?: unknown, opened = true) {
   const container = document.body.appendChild(document.createElement('div'))
   const onEdit = vi.fn<(rev: number) => void>()
   const handle = await mountEditor(container, {
-    file: {
+    file: opened && {
       id: 'picture',
       name: 'picture.tga',
       mimeType: 'image/x-tga',
@@ -212,8 +212,37 @@ it('Layer via Copy after a pending crop copies the cropped canvas', async () => 
 // the Save waits until the dialog, which holds the turn, is answered
 it.todo("a Save asked for over Remove Background's open dialog cancels it and saves")
 it.todo('a Save waiting behind an import cancels the page chooser it opens')
-// a blank picture saved, then started at another size: the next Save gives the first file back
-it.todo('a Save after Start drawing writes the new canvas, not the one saved before')
-it.todo('a Save captured before Start drawing never marks the new canvas saved')
+/** the start card's Start drawing at 30 × 20 */
+async function startDrawing({ $ }: Tab) {
+  await fireEvent.input(await found($, '[data-pe-start-width]'), { target: { value: '30' } })
+  await fireEvent.input($('[data-pe-start-height]')!, { target: { value: '20' } })
+  await fireEvent.click($('[data-pe-start-draw]')!)
+}
+
+it('Start drawing on a picture no file holds is no change', async () => {
+  const tab = await openTab(undefined, false)
+  await startDrawing(tab)
+  await nextPaint()
+  expect(tab.onEdit).not.toHaveBeenCalled()
+})
+
+it('a Save after Start drawing writes the new canvas, not the one saved before', async () => {
+  const tab = await openTab(undefined, false)
+  const first = await tab.handle.save({ format: 'tga' })
+  tab.handle.saved!(first, first.rev)
+  await startDrawing(tab)
+  await vi.waitFor(() => expect(tab.onEdit.mock.lastCall![0]).toBeGreaterThan(first.rev!))
+  expect((await saved(tab)).width).toBe(30)
+})
+
+it('a Save captured before Start drawing never marks the new canvas saved', async () => {
+  const tab = await openTab(undefined, false)
+  const first = await tab.handle.save({ format: 'tga' })
+  await startDrawing(tab)
+  await vi.waitFor(() => expect(tab.onEdit.mock.lastCall![0]).toBeGreaterThan(first.rev!))
+  tab.handle.saved!(first, first.rev)
+  expect((await saved(tab)).width).toBe(30)
+})
+
 // the refused run's id replaces the running one's, whose next call is answered as ended
 it.todo('a second run the surface refuses leaves the first one running')
