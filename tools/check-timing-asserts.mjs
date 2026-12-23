@@ -13,11 +13,15 @@
 // name assigned or pushed one in the same file. A ratchet, not a proof: a time measured in
 // the page and handed back under another name is not seen. The upstream engine packages
 // keep their tests as GenOffice has them and are not read.
+// It also refuses `(await x.boundingBox())!` inside `expect.poll(…)`: an element drawn anew has
+// no box for a moment, and a poll whose function throws fails at once instead of trying again.
+// A box read by a helper function the poll calls is not seen.
 //   node tools/check-timing-asserts.mjs    exit 1 and a list when an assertion is refused
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import ts from 'typescript'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const ENGINES =
@@ -89,13 +93,36 @@ export function refused(text) {
   return out
 }
 
+const calls = (node, method) =>
+  ts.isCallExpression(node) &&
+  ts.isPropertyAccessExpression(node.expression) &&
+  node.expression.name.text === method
+
+/** the lines (1-based) of `text` that take a box as given (`!`) inside `expect.poll(…)` */
+export function boxesInPolls(text) {
+  if (!text.includes('.boundingBox(') || !text.includes('.poll(')) return []
+  const source = ts.createSourceFile('test.ts', text, ts.ScriptTarget.Latest)
+  const out = []
+  const visit = (node, polled) => {
+    if (polled && ts.isNonNullExpression(node)) {
+      let box = node.expression
+      while (ts.isParenthesizedExpression(box) || ts.isAwaitExpression(box)) box = box.expression
+      if (calls(box, 'boundingBox'))
+        out.push(source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1)
+    }
+    ts.forEachChild(node, (child) => visit(child, polled || calls(node, 'poll')))
+  }
+  visit(source, false)
+  return out
+}
+
 export function check(files, read = (file) => readFileSync(join(ROOT, file), 'utf8')) {
   const problems = []
   for (const file of files) {
     if (!TEST_FILE.test(file) || SKIP.test(file)) continue
     const text = read(file)
-    if (!CLOCK.test(text)) continue
-    for (const line of refused(text)) problems.push(`${file}:${line}`)
+    const lines = [...(CLOCK.test(text) ? refused(text) : []), ...boxesInPolls(text)]
+    for (const line of lines) problems.push(`${file}:${line}`)
   }
   return problems
 }
@@ -113,9 +140,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error(
       'Wall-clock assertions in tests (docs/testing/e2e.md, Timing in tests): use expectBudget\n' +
         '(tools/testing/perf-gate.mjs), a count or a ratio within the run, or say "hang guard"\n' +
-        'in a comment when the limit is far above what a busy machine takes:',
+        'in a comment when the limit is far above what a busy machine takes. A box read inside\n' +
+        'expect.poll may be null: `?.y ?? NaN`, or `if (!box) return false`, never `!`:',
     )
     for (const problem of problems) console.error(`  ${problem}`)
     process.exitCode = 1
-  } else console.log('check:timing-asserts: no unexplained wall-clock assertion in the tests')
+  } else
+    console.log('check:timing-asserts: no unexplained wall-clock assertion or box taken as given')
 }

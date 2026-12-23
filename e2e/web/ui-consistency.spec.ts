@@ -420,8 +420,9 @@ test.describe('Living Photo panel', () => {
       if (await sheet.count()) {
         await expect
           .poll(async () => {
-            const box = (await root.locator('[data-living-overlay]').boundingBox())!
-            return box.y + box.height <= (await sheet.boundingBox())!.y
+            const box = await root.locator('[data-living-overlay]').boundingBox()
+            const under = await sheet.boundingBox()
+            return !!box && !!under && box.y + box.height <= under.y
           })
           .toBe(true)
       }

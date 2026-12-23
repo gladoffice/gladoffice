@@ -139,8 +139,8 @@ test('presenting a website shows its exported HTML full screen and Esc leaves', 
   // Present opens, not waited for)
   await expect
     .poll(async () => {
-      const [frameBox, all] = [(await shown.boundingBox())!, await windowOf(page, present)]
-      return frameBox.width >= all.width - 1 && frameBox.height >= all.height - 1
+      const [frameBox, all] = [await shown.boundingBox(), await windowOf(page, present)]
+      return !!frameBox && frameBox.width >= all.width - 1 && frameBox.height >= all.height - 1
     })
     .toBe(true)
   const viewport = await windowOf(page, present)
@@ -219,8 +219,8 @@ test('presenting a website shows its exported HTML full screen and Esc leaves', 
   const controls = frame.locator('[data-web-present-controls]')
   await expect
     .poll(async () => {
-      const [b, c] = [await box(), (await controls.boundingBox())!]
-      return b.y + b.height <= c.y
+      const [b, c] = [await shown.boundingBox(), await controls.boundingBox()]
+      return !!b && !!c && b.y + b.height <= c.y
     })
     .toBe(true)
   const first = await box()

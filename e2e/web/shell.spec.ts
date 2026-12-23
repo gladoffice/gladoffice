@@ -236,8 +236,8 @@ test('format tooltips flip and shift inside the viewport', async ({ page }) => {
   // the bubble moves its tooltip when the resize event reaches the page
   await expect
     .poll(async () => {
-      const shifted = (await tip.boundingBox())!
-      return shifted.x >= 8 && shifted.x + shifted.width <= 312
+      const shifted = await tip.boundingBox()
+      return !!shifted && shifted.x >= 8 && shifted.x + shifted.width <= 312
     })
     .toBe(true)
 

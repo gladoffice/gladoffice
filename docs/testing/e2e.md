@@ -175,6 +175,11 @@ compared with a fixed upper limit is refused`, `a hang guard, a ratio, a lower l
 or a media time is fine`, `only test files outside the upstream engines are read`, `a budget is
 checked in CI or on an idle machine, and only printed otherwise`.
 
+It also refuses `(await x.boundingBox())!` inside `expect.poll(…)`: an element drawn anew has no
+box for a moment, and a poll whose function throws fails at once instead of trying again. Return
+`?.width ?? NaN`, or false or null without a box. A box a helper function reads is not seen
+(`a box taken as given inside expect.poll is refused`).
+
 ### Slow CPU
 
 A CI runner is several times slower than this box when it is idle, so a new spec that passes
