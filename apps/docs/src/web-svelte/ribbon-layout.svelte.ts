@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { onMount, tick, untrack } from 'svelte'
+import { onFontsLoaded } from '@gladoffice/platform/font-loads'
 import { isComposing } from '@gladoffice/ui/composing'
 import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
 import type { RibbonDensity } from '../renderer/ribbon-density'
@@ -242,10 +243,7 @@ export function createRibbonLayout(context: LayoutContext) {
     window.addEventListener('keydown', onKey)
     window.addEventListener('blur', onBlur)
     window.addEventListener('resize', onResize)
-    document.fonts?.addEventListener('loadingdone', onResize)
-    void document.fonts?.ready.then(() => {
-      if (mounted) void fit()
-    })
+    const stopFonts = onFontsLoaded(onResize)
     void fit()
     return () => {
       mounted = false
@@ -258,7 +256,7 @@ export function createRibbonLayout(context: LayoutContext) {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('blur', onBlur)
       window.removeEventListener('resize', onResize)
-      document.fonts?.removeEventListener('loadingdone', onResize)
+      stopFonts()
     }
   })
   return {

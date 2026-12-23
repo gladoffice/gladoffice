@@ -5,6 +5,7 @@
      into #univer-container; the AI assistant is the shell's agent dock. The floating
      panels follow the frame. -->
 <script lang="ts">
+  import { onFontsLoaded } from '@gladoffice/platform/font-loads'
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { tick, untrack } from 'svelte'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
@@ -82,20 +83,7 @@
     })
   })
   // Web fonts change the band's width without resizing it.
-  $effect(() => {
-    const fonts = document.fonts
-    if (!fonts) return
-    let mounted = true
-    const refit = () => {
-      if (mounted) void fit()
-    }
-    void fonts.ready.then(refit)
-    fonts.addEventListener('loadingdone', refit)
-    return () => {
-      mounted = false
-      fonts.removeEventListener('loadingdone', refit)
-    }
-  })
+  $effect(() => onFontsLoaded(() => void fit()))
   $effect(() => {
     if (typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(() => void fit())

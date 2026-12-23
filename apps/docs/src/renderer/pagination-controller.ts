@@ -3,6 +3,7 @@
 import { justifyShrinkPluginKey } from '@gladoffice/docs-core/editor/justify-shrink'
 import { type Transaction } from '@tiptap/pm/state'
 import { type SectionSettings } from '@gladoffice/docx-engine'
+import { onFontsLoaded } from '@gladoffice/platform/font-loads'
 import {
   appendEndnotesBlock,
   appendFloatSpillBlock,
@@ -920,8 +921,7 @@ export function mountPagination(context: PaginationContext): () => void {
   // the epoch bump re-runs this effect; an already-settled ready promise must not re-probe
   const fontsLoading = document.fonts.status === 'loading'
   document.fonts.ready.then(() => onFontsChanged(fontsLoading)).catch(() => {})
-  const onLoadingDone = () => onFontsChanged(true)
-  document.fonts.addEventListener('loadingdone', onLoadingDone)
+  const stopFonts = onFontsLoaded(() => onFontsChanged(true))
   scroller.addEventListener('scroll', locate, { passive: true })
   const onDocUpdate = ({ transaction }: { transaction: Transaction }) => {
     resetWidthPassHistory(colWidthPass)
@@ -976,7 +976,7 @@ export function mountPagination(context: PaginationContext): () => void {
     frames.clear()
     if (timer) window.clearTimeout(timer)
     if (hfTimer) window.clearTimeout(hfTimer)
-    document.fonts.removeEventListener('loadingdone', onLoadingDone)
+    stopFonts()
     scroller.removeEventListener('scroll', locate)
     editor?.off('update', onDocUpdate)
     editor?.off('transaction', onShrinkTr)

@@ -109,6 +109,8 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/platform/sha256',
   // a CSS tokenizer over strings (markdown-docx refuses Mermaid sources that would load)
   '@gladoffice/platform/css-loads',
+  // when the page's fonts have loaded: nothing without `document.fonts`
+  '@gladoffice/platform/font-loads',
   // the byte comparison of the Word field guard (docs-core field-check): byte code only
   '@gladoffice/platform/same-bytes',
   '@gladoffice/platform/unzip-capped',

@@ -108,7 +108,10 @@ describe('format bubble fit', () => {
     vi.unstubAllGlobals()
   })
 
-  it('format bubbles fit again when a web font finishes loading', () => {
+  it('format bubbles fit again when a web font finishes loading', async () => {
+    // a fresh module: it listens to the font set once, the stand-in below
+    vi.resetModules()
+    const fresh = await import('../../src/format-fit')
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -128,7 +131,7 @@ describe('format bubble fit', () => {
     const item = document.createElement('span')
     item.getBoundingClientRect = () => ({ top: 0, right }) as DOMRect
     list.append(item)
-    const action = fitFormats(list)!
+    const action = fresh.fitFormats(list)!
     right = 72
     fonts.dispatchEvent(new Event('loadingdone'))
     expect(lines.style.getPropertyValue('--format-line-width')).toBe('72px')

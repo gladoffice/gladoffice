@@ -40,8 +40,8 @@ The picker previews each family in its own face only for the rows on screen once
 the list rests (fonts.md); it renders only the rows near the viewport.
 
 GladOffice fonts (fonts.md, Docs) load when picked anywhere in Docs and when a
-document that names them opens; the text redraws and pagination re-measures on the
-browser's `loadingdone`. Opening does not wait for the files. Docs treats a loaded
+document that names them opens; the text redraws and pagination re-measures once they
+have loaded (fonts.md, Late fonts). Opening does not wait for the files. Docs treats a loaded
 GladOffice font as drawing only: whether a family counts as installed, and so its
 substitution chain and line height, is decided before its faces are declared, so a
 document paginates the same however its fonts arrived. Families Docs maps to a

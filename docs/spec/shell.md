@@ -1335,8 +1335,8 @@ full card content width below the title row` (`e2e/web/home-layout.spec.ts`).
     clipped line that width.
     Mounting never forces a layout. A web font that finishes loading (the bundled
     JetBrains Mono swaps in after first paint) changes the extensions' widths but not the
-    list's box, so the observer would not fire: every bubble is fitted again on the font
-    set's `loadingdone`.
+    list's box, so the observer would not fire: every bubble is fitted again once the font
+    has loaded (fonts.md, Late fonts).
     - **Opens, Saves, Exports** (owner decision, 2026-11-24, replacing 2026-10-26's "opens
       and saves" and "exports only"). Every editor has three lists, read from one place:
       `homeCategories` in `apps/web/src/file-kind.ts`, built from `kindRegistry` and

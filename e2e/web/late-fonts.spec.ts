@@ -1,0 +1,194 @@
+// SPDX-License-Identifier: Apache-2.0
+// What was measured in a fallback face is measured again once the font arrives, in Safari
+// too, which fires no `loadingdone` (docs/spec/fonts.md, Late fonts). Each test holds one font
+// file until the fallback has been measured. The Sheets grid's is in sheets-fonts.spec.ts.
+import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
+import { resolve } from 'node:path'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
+
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+
+// a request the service worker makes would pass the route by
+test.use({ serviceWorkers: 'block' })
+
+test.beforeEach(({ page }) => fallbackFileApis(page))
+
+/** Holds the font files whose address `pattern` matches until the returned call. */
+async function hold(page: Page, pattern: RegExp): Promise<() => void> {
+  let release!: () => void
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route(pattern, async (route) => {
+    await held
+    await route.continue()
+  })
+  return release
+}
+
+/**
+ * The UI font variable `variable` as `font`, then a fallback three times as wide, on any
+ * system: what is measured in the one never fits the other.
+ */
+async function wideFallback(page: Page, variable: string, font: string) {
+  await page.route('**/wide-fallback.ttf', (route) =>
+    route.fulfill({ path: resolve(repoRoot, 'packages/ui/src/fonts/Carlito-Regular.ttf') }),
+  )
+  await page.addInitScript(
+    ([name, value]) =>
+      document.addEventListener('DOMContentLoaded', () => {
+        const style = document.createElement('style')
+        style.textContent =
+          "@font-face { font-family: 'Wide'; src: url('/wide-fallback.ttf'); size-adjust: 300%; }"
+        document.head.append(style)
+        void document.fonts.load("16px 'Wide'", 'aж')
+        document.documentElement.style.setProperty(name, value)
+      }),
+    [variable, `'${font}', 'Wide'`] as const,
+  )
+}
+
+/** Whether the page or frame `root` is in has loaded a face of `family` that covers `char`. */
+const hasFace = (root: Locator, family: string, char: string) =>
+  root.evaluate(
+    (_, [name, code]) =>
+      [...document.fonts].some(
+        (face) =>
+          face.family.replace(/["']/g, '') === name &&
+          face.status === 'loaded' &&
+          face.unicodeRange.split(',').some((range) => {
+            const [from, to = from] = range.trim().slice(2).split('-')
+            return parseInt(from!, 16) <= code && code <= parseInt(to!, 16)
+          }),
+      ),
+    [family, char.codePointAt(0)!] as const,
+  )
+
+test("Home's format bubbles fit the UI font that arrives late", async ({ page }) => {
+  const release = await hold(page, /JetBrainsMono-latin/)
+  await wideFallback(page, '--font-mono', 'JetBrains Mono')
+  // the page's load event can wait for the held font
+  await page.goto('/', { waitUntil: 'commit' })
+  const lists = page.locator('.card-format-list')
+  await expect.poll(() => hasFace(lists.first(), 'Wide', 'a')).toBe(true)
+  /** each bubble's line: the width given to it, and where its first line of extensions ends */
+  const lines = () =>
+    lists.evaluateAll((all) =>
+      all.map((list) => {
+        const items = [...list.children].map((item) => item.getBoundingClientRect())
+        const first = items.filter((item) => Math.abs(item.top - items[0]!.top) < 1)
+        const end = Math.max(...first.map((item) => item.right)) - list.getBoundingClientRect().left
+        return [parseFloat(getComputedStyle(list.parentElement!).inlineSize), end] as const
+      }),
+    )
+  const misfit = async () => {
+    const all = await lines()
+    return all.length ? Math.max(...all.map(([width, end]) => Math.abs(width - end))) : Infinity
+  }
+  await expect.poll(misfit).toBeLessThan(0.5)
+  const before = await lines()
+  release()
+  await expect.poll(() => hasFace(lists.first(), 'JetBrains Mono', 'a')).toBe(true)
+  await expect.poll(misfit).toBeLessThan(0.5)
+  expect(await lines()).not.toEqual(before)
+})
+
+// `most`: Inter leaves no more groups folded at this window's width, the wide fallback does
+for (const { kind, foldedGroups, most } of [
+  { kind: 'sheets', foldedGroups: 'main.app-shell .ribbon-group.folded', most: 4 },
+  { kind: 'docs', foldedGroups: '.docs-ribbon .docs-ribbon-group-folded', most: 1 },
+] as const)
+  test(`the ${kind} ribbon opens its groups again once the UI font of a new language arrives`, async ({
+    page,
+  }) => {
+    const release = await hold(page, /Inter-cyrillic/)
+    await wideFallback(page, '--font-ui', 'Inter')
+    await page.goto(`/#/new/${kind}`)
+    const frame: FrameLocator = await editor(page, kind)
+    const html = frame.locator('html')
+    const folded = frame.locator(foldedGroups)
+    await page.locator('#language-button').click()
+    await page.locator('.language-menu [role="menuitemradio"][lang="ru-RU"]').click()
+    await expect(html).toHaveAttribute('lang', 'ru-RU')
+    await expect.poll(() => folded.count()).toBeGreaterThan(most)
+    release()
+    await expect.poll(() => hasFace(html, 'Inter', 'ж')).toBe(true)
+    await expect.poll(() => folded.count()).toBeLessThanOrEqual(most)
+  })
+
+test('a font picked in Docs breaks the pages by its own lines once its file arrives', async ({
+  page,
+}) => {
+  const release = await hold(page, /pacifico\/.*\.woff2/)
+  const words =
+    'Paragraph of a text that wraps over a few lines so that the width of its letters decides where every line ends, and with it how many pages the whole document takes to be shown in full here, whatever else there is to say about it at length.'.split(
+      ' ',
+    )
+  const text = (i: number) => [i, ...words.slice(i % 11), ...words.slice(0, i % 17)].join(' ')
+  const bytes = await buildDocx({
+    bodyXml: Array.from(
+      { length: 40 },
+      (_, i) => `<w:p><w:r><w:rPr><w:sz w:val="28"/></w:rPr><w:t>${text(i)}</w:t></w:r></w:p>`,
+    ).join(''),
+  })
+  await page.goto('/')
+  await dropFile(page, 'picked.docx', Buffer.from(bytes), DOCX)
+  const frame = await editor(page, 'docs')
+  const root = frame.locator('.editor-scroll .tiptap')
+  const gaps = root.locator('.page-gap')
+  const tops = () => gaps.evaluateAll((all) => all.map((gap) => (gap as HTMLElement).offsetTop))
+  await expect(gaps).not.toHaveCount(0)
+  await root.locator('p').first().click()
+  await page.keyboard.press('ControlOrMeta+a')
+  const font = frame.locator('input.rb-font-family')
+  await font.fill('Pacifico')
+  const asked = page.waitForRequest(/pacifico\/.*\.woff2/)
+  await font.press('Enter')
+  await asked
+  // the pages are broken in the fallback face, and stay so from one look to the next
+  let last = ''
+  const settled = async () => {
+    const [before, now] = [last, String(await tops())]
+    last = now
+    return now === before
+  }
+  await expect.poll(settled, { intervals: [1000] }).toBe(true)
+  release()
+  await expect.poll(() => hasFace(root, 'Pacifico', 'a')).toBe(true)
+  // the fallback face takes a page more in WebKit on Linux
+  await expect(gaps).toHaveCount(4)
+})
+
+test('text at a centre tab stands at its stop once its font arrives in Docs', async ({ page }) => {
+  const release = await hold(page, /pacifico\/.*\.woff2/)
+  const rPr = '<w:rPr><w:rFonts w:ascii="Pacifico" w:hAnsi="Pacifico"/><w:sz w:val="48"/></w:rPr>'
+  const run = (inner: string) => `<w:r>${rPr}${inner}</w:r>`
+  const bytes = await buildDocx({
+    bodyXml: `<w:p><w:pPr><w:tabs><w:tab w:val="center" w:pos="4500"/></w:tabs></w:pPr>${run('<w:t>Left</w:t>')}${run('<w:tab/>')}${run('<w:t>A middle word</w:t>')}</w:p>`,
+  })
+  await page.goto('/')
+  await dropFile(page, 'late.docx', Buffer.from(bytes), DOCX)
+  const frame = await editor(page, 'docs')
+  const paragraph = frame.locator('.editor-scroll .tiptap p', { hasText: 'A middle word' })
+  /** the word's width, and how far its middle is from the stop, 300 px into the paragraph */
+  const word = () =>
+    paragraph.evaluate((p) => {
+      const walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT)
+      while (walk.nextNode()) {
+        const at = walk.currentNode.textContent!.indexOf('A middle word')
+        if (at < 0) continue
+        const range = document.createRange()
+        range.setStart(walk.currentNode, at)
+        range.setEnd(walk.currentNode, at + 'A middle word'.length)
+        const box = range.getBoundingClientRect()
+        const left = p.getBoundingClientRect().left
+        return { width: box.width, off: Math.abs(box.left + box.width / 2 - left - 300) }
+      }
+      throw new Error('no word at the tab')
+    })
+  await expect.poll(async () => (await word()).off).toBeLessThan(1)
+  const { width } = await word()
+  release()
+  await expect.poll(() => hasFace(paragraph, 'Pacifico', 'A')).toBe(true)
+  await expect.poll(async () => Math.abs((await word()).width - width)).toBeGreaterThan(5)
+  await expect.poll(async () => (await word()).off).toBeLessThan(1)
+})

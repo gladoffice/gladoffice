@@ -580,6 +580,16 @@ GladOffice face when the name is a GladOffice family, with the device face when 
 and otherwise with the existing fallback rules (metric-compatible Office faces, then
 script fallbacks).
 
+- **Late fonts** (2026-12-23). What an editor or the shell measured in a fallback face it
+  measures again once the font has loaded, however late, in every browser. WebKit (26.5)
+  fires `loading` on `document.fonts` but never `loadingdone`, and drops the listeners of a
+  `document.fonts` nothing refers to. So code never listens to `loadingdone` itself:
+  `onFontsLoaded` (`@gladoffice/platform/font-loads`) waits for `fonts.ready` there and keeps
+  the set. It serves Home's format bubbles (shell.md), the Sheets grid and ribbon, and Docs'
+  ribbon, pagination, tab stops, line shrinks and canvas metrics. Acceptance:
+  `packages/platform/tests/font-loads.test.ts`, `e2e/web/late-fonts.spec.ts` and
+  `sheets-fonts.spec.ts` (`a Chinese workbook opens before its slow font, and redraws in it
+once it arrives`).
 - **Docs.**
   - Picking a GladOffice font loads it and redraws the affected text. A document that
     names one loads it on open. A document with an equation declares the math font
@@ -613,8 +623,7 @@ script fallbacks).
     loads, as below.
   - Canvas text never starts a font download, and Univer measures each font string
     once (`FontCache`) and keeps each cell's layout. So whenever a font the grid has
-    already measured finishes loading (`document.fonts` fires `loading`, then its `ready`
-    resolves; WebKit 26.5 never fires `loadingdone`, 2026-12-23), Sheets drops
+    already measured finishes loading (Late fonts, above), Sheets drops
     Univer's measurements in that font, resets every sheet's cell layout and redraws.
     The Chinese, Japanese and Korean face and the Arabic one end every cell's chain, so
     either arriving drops all measurements.

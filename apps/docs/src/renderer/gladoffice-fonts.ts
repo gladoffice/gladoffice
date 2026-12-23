@@ -56,7 +56,7 @@ export function gladofficeFontLoads(name: string): boolean {
 /**
  * Declare the GladOffice fonts named by the document or needed as fallbacks.
  * The browser fetches their files as text needs them, then redraws, and
- * pagination re-measures on `loadingdone`.
+ * pagination re-measures once they have loaded.
  */
 export function loadGladOfficeFonts(names: Iterable<string>): void {
   for (const name of names) {

@@ -34,6 +34,10 @@ Browser storage is origin-local, quota-limited and can be evicted or cleared. Pr
 `@import`, however escaped). The Code & Text preview's inert HTML and the Mermaid check in
 `@gladoffice/markdown-docx/diagrams` use it (docs/spec/editors/code-text.md, Remote content).
 
+`./font-loads` (`onFontsLoaded`) calls back each time the page's fonts have finished loading, in
+every browser; listen through it, never to `loadingdone`, which WebKit does not fire
+(docs/spec/fonts.md, Late fonts).
+
 `./json-lines` (`formatJsonLines`) writes JSON laid out for git's line diffs: keys in a fixed
 order, a small object on one line, a larger one a field per line, chosen lists always an item
 per line. The SVG editor's saved file uses it (docs/spec/svg-editor.md, Git-friendly layout).
