@@ -526,11 +526,13 @@ describe('re-orchestration', () => {
   }, 120_000)
 
   it('re-orchestration balances transient-heavy solo piano using only track gains', async () => {
-    const doc = parseMusicFile(readFileSync(join(root, 'pieces/solo-keys-18.gladmusic')))
-    const sourceGains = [-5.8, -11.5, -13.8, -15.5, -17]
-    const mapped = reorchestrate(doc, 'solo-keys-18', 'solo-keys').doc
+    const doc = parseMusicFile(readFileSync(join(root, 'pieces/solo-keys-f1.gladmusic')))
+    // the hands this far apart, one common gain cannot meet both limits
+    const sourceGains = [-5.8, -17]
+    const mapped = reorchestrate(doc, 'solo-keys-f1', 'solo-keys').doc
     mapped.tracks.forEach((track, i) => (track.mix.gainDb = sourceGains[i]!))
     const result = await renderAndBalance(mapped)
+    expect(new Set(result.gains.map(({ db }) => db)).size).toBe(2)
     expect(result.metrics.peakDb).toBeLessThan(-0.5)
     expect(result.metrics.rmsDb).toBeGreaterThanOrEqual(-20)
     expect(result.metrics.rmsDb).toBeLessThanOrEqual(-13)
@@ -542,7 +544,7 @@ describe('re-orchestration', () => {
   }, 240_000)
 
   it('re-balancing brings a piece to the library level under the compressed master using only track gains', async () => {
-    const doc = parseMusicFile(readFileSync(join(root, 'pieces/game-jingles-08.gladmusic')))
+    const doc = parseMusicFile(readFileSync(join(root, 'pieces/video-score-020.gladmusic')))
     doc.tracks.forEach((track) => (track.mix.gainDb -= 5))
     expect(doc.master.compression ?? 1).toBe(1)
     const result = await renderAndBalance(doc, { target: true })

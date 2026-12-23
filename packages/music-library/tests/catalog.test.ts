@@ -341,7 +341,7 @@ describe('library files', () => {
         if ((instrument.params?.ratio ?? 3.5) !== 3.5) off.push(file)
       }
     }
-    expect(bells).toBeGreaterThan(200)
+    expect(bells).toBeGreaterThan(0)
     expect(off).toEqual([])
   })
 

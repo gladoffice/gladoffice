@@ -81,11 +81,18 @@ describe('pieces composed again', () => {
     const songs = delivery(IDS, (doc) => {
       const track = doc.tracks[0]!
       track.instrument = { preset: 'flute', params: {} }
-      // every note in the flute's range, so only the chord makes the track unplayable
-      const notes = doc.sections[0]!.bars.flatMap((bar) => bar.notes[track.id] ?? [])
-      for (const note of notes)
-        if (note.pitch !== null) Object.assign(note, { pitch: 72, chord: undefined })
-      notes.find((note) => note.pitch !== null)!.chord = [76]
+      // plain notes in the flute's range, so only the chord makes the track unplayable
+      for (const { bars } of doc.sections)
+        for (const { notes } of bars)
+          if (notes[track.id])
+            notes[track.id] = notes[track.id]!.map(({ pitch, dur, voice, tuplet, grace }) => ({
+              pitch: pitch && 72,
+              ...(pitch ? { chord: [76] } : {}),
+              dur,
+              ...(voice ? { voice } : {}),
+              ...(tuplet ? { tuplet } : {}),
+              ...(grace ? { grace } : {}),
+            }))
     })
     songs[1]!.report = 'null'
     const checked = checkSongs(songs, library, AUTHORS)
