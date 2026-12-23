@@ -146,7 +146,7 @@ test('desktop CI runs the electron E2E project on Linux under Xvfb and the smoke
   assert.match(smoke, /if: runner\.os != 'Linux'/)
   assert.match(
     smoke,
-    /bunx playwright test -c e2e\/desktop\/playwright\.config\.ts --project=electron probe\.spec\.ts/,
+    /bunx playwright test -c e2e\/desktop\/playwright\.config\.ts --project=electron probe\.spec\.ts mp4\.spec\.ts\n/,
   )
   // the development build both drive: the bundle, the addon and the web build
   for (const run of ['Desktop E2E', 'Desktop smoke and OS checks'])

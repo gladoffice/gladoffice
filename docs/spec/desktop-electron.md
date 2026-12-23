@@ -1191,7 +1191,15 @@ Beta looks at downloading the models on demand instead of shipping them.
     app carries; the stand-in serves the `denoise` pack cut as the build lists its pieces, and
     the test checks each piece was asked for once, is in Cache Storage, and that the preview and
     Apply run)
-  - `an MP4 export is H.264` (and AAC where the system encodes it)
+  - `an MP4 export is H.264` and `a video document with sound exports to MP4` (`mp4.spec.ts`,
+    on every system): a deck of two slides and a video of two scenes, 720p at 30 fps, each
+    with a sound. Checked against the document's plan: H.264, 1280 × 720, the frame count and
+    the length; AAC, 48 kHz stereo, as long as the video; and the app's own Chromium decodes
+    the file, each scene in its colour and the sound not silent. Mediabunny reads the
+    container, as the Windows runner has no ffmpeg (`tools/verify-mp4.mjs` needs it).
+    No fallback passes: Electron brings a software H.264 encoder and the app an AAC encoder,
+    so WebM or Opus is a fault even on a Windows without Media Foundation (Windows Server, the
+    N editions). WebM shows in the name the save dialog is given, and the test says so
   - `Recognize text reads a generated image from the app origin` (`ocr.spec.ts`: the OCR
     guard takes only files from the page's origin, and `app://` is one only while the scheme
     is registered as standard)
@@ -1207,7 +1215,8 @@ Beta looks at downloading the models on demand instead of shipping them.
   edits, saves and exports once, plus the OS-integration items.
   - Desktop: the full desktop E2E above runs on Linux only. Windows and macOS run a short
     smoke plus OS-integration checks in CI: start, open and save, system dialogs, drop,
-    Ctrl and ⌘ shortcuts, IME, system fonts, codecs, GPU, update, install and uninstall.
+    Ctrl and ⌘ shortcuts, IME, system fonts, codecs, MP4 export, GPU, update, install and
+    uninstall.
   - Web: the full E2E runs on Linux in Chromium, Firefox and Playwright's WebKit (per change
     Chromium only; all three before a release, as now). macOS CI runs a smoke in real Safari
     (the only real Safari); Windows CI runs a smoke in Chrome or Edge for OS integration
