@@ -15,7 +15,7 @@ import {
 import { editor } from './store/editorStore.svelte'
 import { ui } from './components/uiState.svelte'
 import { overlays } from './components/overlays.svelte'
-import type { Template } from './types'
+import type { ArtboardDocument, Template } from './types'
 import { createDocument, createText } from './utils/factory'
 import { exportPdf } from './export/pdf'
 import { createChart } from './chart/data'
@@ -845,6 +845,34 @@ describe('saving and the unsaved state', () => {
     expect(capture.rev).toBe(1)
     expect(editor.dirty).toBe(true)
     expect(ctx.onDirty).not.toHaveBeenCalled()
+    handle.dispose()
+  })
+
+  it('a Slides open and save copy the deck without writing it as JSON', async () => {
+    const save = vi.fn(async (_doc: ArtboardDocument) => ({ bytes: pptxStub('saved'), skipped: 0 }))
+    const loaded = vi.fn()
+    const doc = { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const }
+    const ctx = context({
+      file: {
+        id: 'deck',
+        name: 'Deck.pptx',
+        bytes: new Uint8Array([80, 75]),
+        mimeType: 'application/pptx',
+        lastModified: 1,
+      } as OfficeFile,
+      fromPptx: async () => ({ doc, report: { compat: [], items: [] }, loaded, save }),
+    })
+    // a deck's pictures are data URLs: as JSON text, 65 MB held the page for over a second
+    const stringify = vi.spyOn(JSON, 'stringify')
+    const handle = await mountEditor(container(), ctx)
+    await handle.save()
+    const wholeDecks = stringify.mock.calls.filter(([value]) => Array.isArray(value?.pages))
+    stringify.mockRestore()
+    expect(wholeDecks).toEqual([])
+    const saved = save.mock.calls[0]![0]
+    expect(saved).toEqual(JSON.parse(JSON.stringify(editor.documentNow)))
+    expect(saved).not.toBe(editor.documentNow)
+    expect(loaded.mock.calls[0]![0]).toEqual(saved)
     handle.dispose()
   })
 
