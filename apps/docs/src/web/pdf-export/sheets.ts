@@ -138,18 +138,23 @@ const FACES_WAIT_MS = 10_000
  * `limit` ms. Not `document.fonts.ready`: WebKit keeps the editor frame's font set
  * "loading" with no face loading, for 30 s to minutes, which held a one-page render
  * past the AI step's deadline (docs/spec/docs-pdf-export.md, Pages). The faces' status
- * is polled as well: there a face's `loaded` can stay pending after it has loaded.
+ * is polled as well: there a face's `loaded` can stay pending after it has loaded. And
+ * WebKit reads a face it is still fetching as "error" (at once with `font-display: swap`,
+ * after 3 s with `block`): only a rejected `loaded` tells that it failed.
  */
 export async function facesLoaded(doc: Document, limit = FACES_WAIT_MS): Promise<void> {
   const faces = doc.fonts as (FontFaceSet & Iterable<FontFace>) | undefined
   if (!faces) return
   const deadline = Date.now() + limit
+  const failed = new Set<FontFace>()
   for (;;) {
-    const loading = Array.from(faces).filter((face) => face.status === 'loading')
+    const loading = Array.from(faces).filter(
+      (face) => face.status === 'loading' || (face.status === 'error' && !failed.has(face)),
+    )
     const left = deadline - Date.now()
     if (loading.length === 0 || left <= 0) return
     await Promise.race([
-      Promise.all(loading.map((face) => face.loaded.catch(() => undefined))),
+      Promise.all(loading.map((face) => face.loaded.catch(() => failed.add(face)))),
       new Promise((resolve) => setTimeout(resolve, Math.min(50, left))),
     ])
   }

@@ -2,7 +2,15 @@
 // What was measured in a fallback face is measured again once the font arrives, in Safari
 // too, which fires no `loadingdone` (docs/spec/fonts.md, Late fonts). Each test holds one font
 // file until the fallback has been measured. The Sheets grid's is in sheets-fonts.spec.ts.
-import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
+import {
+  expect,
+  test,
+  type Download,
+  type FrameLocator,
+  type Locator,
+  type Page,
+} from '@playwright/test'
+import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
@@ -14,12 +22,15 @@ test.use({ serviceWorkers: 'block' })
 
 test.beforeEach(({ page }) => fallbackFileApis(page))
 
-/** Holds the font files whose address `pattern` matches until the returned call. */
-async function hold(page: Page, pattern: RegExp): Promise<() => void> {
+/**
+ * Holds the font files whose address `pattern` matches until the returned call; with
+ * `facesOnly`, those a script fetches pass.
+ */
+async function hold(page: Page, pattern: RegExp, facesOnly = false): Promise<() => void> {
   let release!: () => void
   const held = new Promise<void>((resolve) => (release = resolve))
   await page.route(pattern, async (route) => {
-    await held
+    if (!facesOnly || route.request().resourceType() === 'font') await held
     await route.continue()
   })
   return release
@@ -193,4 +204,51 @@ test('text at a centre tab stands at its stop once its font arrives in Docs', as
   await expect.poll(() => hasFace(paragraph, 'Pacifico', 'A')).toBe(true)
   await expect.poll(async () => Math.abs((await word()).width - width)).toBeGreaterThan(5)
   await expect.poll(async () => (await word()).off).toBeLessThan(1)
+})
+
+/** The width of a one-page PDF's text, in points. */
+async function pdfTextWidth(download: Download): Promise<number> {
+  const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
+  const data = new Uint8Array(await readFile(await download.path()))
+  const task = getDocument({ data, verbosity: 0 })
+  try {
+    const { items } = await (await (await task.promise).getPage(1)).getTextContent()
+    return items.reduce((sum, item) => sum + ('width' in item ? item.width : 0), 0)
+  } finally {
+    await task.destroy()
+  }
+}
+
+test("a Docs PDF made while a font is on its way draws its text at that font's widths", async ({
+  page,
+}) => {
+  // the export fetches the file it embeds itself: only the page's own face is late
+  const release = await hold(page, /pacifico\/.*\.woff2/, true)
+  const rPr = '<w:rPr><w:rFonts w:ascii="Pacifico" w:hAnsi="Pacifico"/><w:sz w:val="48"/></w:rPr>'
+  const bytes = await buildDocx({
+    bodyXml: `<w:p><w:r>${rPr}<w:t>Wide words in a late font</w:t></w:r></w:p>`,
+  })
+  await page.goto('/')
+  const asked = page.waitForRequest(
+    (request) => /pacifico\/.*\.woff2/.test(request.url()) && request.resourceType() === 'font',
+  )
+  await dropFile(page, 'late.docx', Buffer.from(bytes), DOCX)
+  const frame = await editor(page, 'docs')
+  const root = frame.locator('.editor-scroll .tiptap')
+  await expect(root).toContainText('late font')
+  await asked
+  const exportPdf = async () => {
+    const download = page.waitForEvent('download')
+    await frame.locator('.gladoffice-file-menu-trigger').click()
+    await frame.getByRole('menuitem', { name: 'Export PDF', exact: true }).click()
+    return download
+  }
+  const first = exportPdf()
+  // the page is copied, and its text read next, while the font is still held
+  await frame.locator('.docs-pdf-copy .pv-page').waitFor({ state: 'attached' })
+  release()
+  const late = await pdfTextWidth(await first)
+  await expect.poll(() => hasFace(root, 'Pacifico', 'a')).toBe(true)
+  await expect(frame.locator('.pagination-preview')).toHaveCount(0)
+  expect(late).toBeCloseTo(await pdfTextWidth(await exportPdf()), 1)
 })
