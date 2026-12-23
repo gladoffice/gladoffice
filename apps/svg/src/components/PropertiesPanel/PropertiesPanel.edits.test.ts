@@ -265,3 +265,19 @@ describe('Properties edits', () => {
     expect(track?.keyframes.map((key) => [key.time, key.value])).toContainEqual([500, 10])
   })
 })
+
+it('Apply keeps the focus once the markup of a kept element is stored, and undo brings the old text back', () => {
+  const { view, type, node, undo } = setup(
+    createForeign({ id: 'kept', tag: 'text', markup: '<text>Old</text>' }),
+  )
+  const field = () => view.getByRole('textbox', { name: /markup/i }) as HTMLTextAreaElement
+  type(field(), '<text>New</text>')
+  const apply = view.getByRole('button', { name: /apply/i })
+  apply.focus()
+  fireEvent.click(apply)
+  flushSync()
+  expect(node()).toMatchObject({ markup: '<text>New</text>' })
+  expect(document.activeElement).toBe(apply)
+  undo()
+  expect(field().value).toBe('<text>Old</text>')
+})

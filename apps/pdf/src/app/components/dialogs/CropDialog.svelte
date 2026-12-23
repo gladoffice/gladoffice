@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { t } from '@/web-svelte/reactive';
   import Select from '@gladoffice/ui/svelte/Select.svelte';
   import { field, selectField, defaultScope, resolveScope } from './form';
@@ -11,6 +12,7 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { viewStore } from '@/app/stores/viewStore';
   let { onClose }: { onClose: () => void } = $props();
+  const done = whileMounted(() => onClose());
   type Unit = 'pt' | 'mm' | 'in';
   const id = $props.id();
   const view = viewStore;
@@ -28,18 +30,17 @@
   const valid = $derived(!!pages?.length && w > 10 && h > 10);
   const apply = async () => {
     if (!pages) return;
-    await pageActions.crop(pages, {
+    const cropped = await pageActions.crop(pages, {
       top: m.top * f,
       right: m.right * f,
       bottom: m.bottom * f,
       left: m.left * f,
     });
-    onClose();
+    if (cropped) done();
   };
   const reset = async () => {
     if (!pages) return;
-    await pageActions.clearCrop(pages);
-    onClose();
+    if (await pageActions.clearCrop(pages)) done();
   };
 </script>
 

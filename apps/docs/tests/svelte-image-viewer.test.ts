@@ -34,7 +34,7 @@ function labels(lang: Lang = 'en') {
     close: translate(lang, 'appCloseEsc'),
   }
 }
-function render(extra: Partial<ImageViewerProps> = {}) {
+function render(extra: Partial<ImageViewerProps> = {}, given = (props: ImageViewerProps) => props) {
   vi.stubGlobal('innerWidth', 1096)
   vi.stubGlobal('innerHeight', 952)
   const opener = document.body.appendChild(document.createElement('button'))
@@ -49,7 +49,7 @@ function render(extra: Partial<ImageViewerProps> = {}) {
     documentKey: 'first',
     ...extra,
   })
-  const component = flushSync(() => mount(ImageViewer, { target: host, props }))
+  const component = flushSync(() => mount(ImageViewer, { target: host, props: given(props) }))
   let mounted = true
   const dispose = async () => {
     if (mounted) {
@@ -310,4 +310,29 @@ it('fit geometry stays positive in tiny viewports and rejects invalid dimensions
   expect(fitImageScale({ w: 100, h: 100 }, 1, 1)).toBeGreaterThan(0)
   expect(fitImageScale(null, 1096, 952)).toBe(1)
   expect(fitImageScale({ w: 0, h: 0 }, 1096, 952)).toBe(1)
+})
+it('zoom and pan survive a save under another name, which leaves the picture and document as they were', () => {
+  // the shell reads the document's key from its file record, made anew by each such save
+  const file = createComponentProps({ record: {} })
+  const { host, props } = render(
+    {},
+    (props) =>
+      new Proxy(props, {
+        get(target, key, receiver) {
+          if (key === 'documentKey') void file.record
+          return Reflect.get(target, key, receiver)
+        },
+      }),
+  )
+  load(img(host))
+  click(button(host, props.labels.actualSize))
+  flushSync(() => {
+    file.record = {}
+  })
+  expect(zoom(host)).toBe('100%')
+  flushSync(() => {
+    props.documentKey = 'second'
+  })
+  load(img(host))
+  expect(zoom(host)).toBe('50%')
 })

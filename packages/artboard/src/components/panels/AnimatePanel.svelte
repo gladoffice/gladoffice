@@ -2,6 +2,7 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Play, Plus, Trash2 } from 'lucide'
+  import { refocusMoved } from '@gladoffice/ui/keep-focus'
   import { ANIMATION_CSS } from '../../animation/keyframes'
   import { isVideo } from '../../video/model'
   import {
@@ -265,7 +266,10 @@
     editor.mapDocument((d) => fn(d.pages[editor.pageIndex]))
 
   /** move a step, with the steps it plays with, one place in the play order */
-  const move = (i: number, dir: -1 | 1) => editPage((p) => moveStep(p, i, dir))
+  const move = (button: HTMLButtonElement, i: number, dir: -1 | 1) => {
+    editPage((p) => moveStep(p, i, dir))
+    void refocusMoved(button, dir < 0)
+  }
 
   /** sounds are for presentations, and stay editable wherever one is set */
   const sounds = $derived(category === 'presentation')
@@ -461,7 +465,7 @@
               <button
                 type="button"
                 aria-label={t('Move up')}
-                onclick={() => move(i, -1)}
+                onclick={(event) => move(event.currentTarget, i, -1)}
                 disabled={i === 0}
                 class="move"
               >
@@ -470,7 +474,7 @@
               <button
                 type="button"
                 aria-label={t('Move down')}
-                onclick={() => move(i, 1)}
+                onclick={(event) => move(event.currentTarget, i, 1)}
                 disabled={i === steps.length - 1}
                 class="move"
               >

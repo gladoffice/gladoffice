@@ -309,3 +309,27 @@ it('a print design shows its note until Show effects anyway offers the effects',
   expect(effects().map((a) => a.effect)).toEqual(['rise'])
   pane.unmount()
 })
+
+it('Move down and Move up keep the focus on the step they move', async () => {
+  const doc = deck()
+  doc.pages[0]!.elements = ['a', 'b', 'c'].map((id, order) =>
+    createShape({ id, animation: anim('fade', { order }) }),
+  )
+  load(doc)
+  render(AnimatePanel)
+  await ready()
+  const step = (name: string, i: number) =>
+    [...document.querySelectorAll<HTMLButtonElement>(`[aria-label="${name}"]`)][i]!
+  const press = async (button: HTMLButtonElement) => {
+    button.focus()
+    await fireEvent.click(button)
+    await tick()
+  }
+  await press(step('Move down', 0))
+  expect(document.activeElement).toBe(step('Move down', 1))
+  await press(step('Move up', 2))
+  expect(document.activeElement).toBe(step('Move up', 1))
+  // the first step has no Move up: its other button takes the focus
+  await press(step('Move up', 1))
+  expect(document.activeElement).toBe(step('Move down', 0))
+})

@@ -295,3 +295,41 @@ describe('the AI gate', () => {
       expect(group.matches(selector), group.getAttribute('aria-label')!).toBe(false)
   })
 })
+
+describe('the focus when the ribbon is measured again', () => {
+  it('stays on a folded group, and goes into the group once it unfolds', async () => {
+    mounted = mountChromePart(Chrome, {})
+    const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
+    layOut(ribbon)
+    const count = groups(mounted.target).length
+    available = 160 * count - 200
+    resize!()
+    await settle()
+    const last = () => groups(mounted!.target).at(-1)!
+    const fold = last().querySelector<HTMLButtonElement>('.ribbon-group-fold')!
+    fold.focus()
+    // a second fit starts before the first has ended
+    resize!()
+    await tick()
+    resize!()
+    await settle()
+    expect(fold.isConnected).toBe(false)
+    expect(document.activeElement).toBe(last().querySelector('.ribbon-group-fold'))
+
+    available = 200 * count
+    resize!()
+    await settle()
+    expect(last().classList.contains('folded')).toBe(false)
+    expect(last().contains(document.activeElement)).toBe(true)
+
+    // the focus is never taken from where the user has put it since
+    available = 160 * count - 200
+    const elsewhere = document.body.appendChild(document.createElement('input'))
+    resize!()
+    await tick()
+    elsewhere.focus()
+    await settle()
+    expect(document.activeElement).toBe(elsewhere)
+    elsewhere.remove()
+  })
+})

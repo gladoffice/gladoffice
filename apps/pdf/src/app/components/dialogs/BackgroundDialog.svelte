@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { t } from '@/web-svelte/reactive';
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte';
   import Select from '@gladoffice/ui/svelte/Select.svelte';
@@ -12,6 +13,7 @@
   import type { ImageSource } from '@/engine/pdfium/objects';
   import { decorationActions } from '@/app/document/decoration-actions';
   let { onClose }: { onClose: () => void } = $props();
+  const done = whileMounted(() => onClose());
   const id = $props.id();
   let useColor = $state(true);
   let color = $state('#fff7e0');
@@ -23,14 +25,14 @@
   const ready = $derived(!!pages?.length && (useColor || !!image));
   const submit = async () => {
     if (!pages) return;
-    await decorationActions.background({
+    const added = await decorationActions.background({
       color: useColor ? hexToRgba(color) : undefined,
       image: image ?? undefined,
       imageFit: fit,
       opacity: opacity / 100,
       pages,
     });
-    onClose();
+    if (added) done();
   };
 </script>
 

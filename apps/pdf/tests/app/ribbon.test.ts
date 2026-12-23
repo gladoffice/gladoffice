@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { renderSvelte, cleanupSvelte } from './svelte-render';
-import { flushSync } from 'svelte';
+import { flushSync, tick } from 'svelte';
 import { describe, expect, it, beforeAll, afterEach, vi } from 'vitest';
 import { screen, fireEvent } from '@testing-library/dom';
-import { pickColor } from './helpers/commands';
+import '../engine/helpers/pdfium';
+import { makeFixture } from '../engine/helpers/fixtures';
+import { protectActions } from '@/app/protect/protectActions';
+import { command, pickColor } from './helpers/commands';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
 import { RotateCw } from 'lucide';
 import RibbonMenuButton from '@/app/components/ribbon/RibbonMenuButton.svelte';
@@ -14,6 +17,7 @@ import colorButtonSource from '@/app/components/ribbon/ColorButton.svelte?raw';
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import { initI18n } from '@/app/i18n.svelte';
 import { viewStore } from '@/app/stores/viewStore';
+import { documentStore } from '@/app/stores/documentStore';
 
 describe('Ribbon', () => {
   beforeAll(() => initI18n());
@@ -40,6 +44,59 @@ describe('Ribbon', () => {
     // the panel never scrolls vertically; groups collapse instead
     expect(screen.getByTestId('ribbon-panel')).toHaveClass('ribbon-panel');
     expect(rule(ribbonSource, 'ribbon-panel')).toContain('overflow-y: hidden;');
+  });
+
+  // docs/spec/accessibility.md, Keyboard
+  it('PDF ribbon keeps the focus on a folded group when a command changes the document', async () => {
+    // jsdom has no layout: every group is wider than the panel, so all fold
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(100);
+    viewStore.setState({ tab: 'home', tool: 'hand', ribbonCollapsed: false });
+    renderSvelte(Ribbon, {});
+    const settle = async () => {
+      for (let i = 0; i < 10; i++) await tick();
+    };
+    await settle();
+    const fold = () => screen.getByTestId('group-menu-Pages');
+    const before = fold();
+    before.focus();
+    expect(document.activeElement).toBe(before);
+    // each document operation installs a new document
+    documentStore.setState({ doc: { isDisposed: true } as never });
+    await settle();
+    expect(fold()).not.toBe(before);
+    expect(document.activeElement).toBe(fold());
+    documentStore.setState({ doc: null });
+    vi.restoreAllMocks();
+  });
+
+  // docs/spec/editors/pdf.md, Dialogs that change or export the document
+  it('PDF page buttons are off where the permissions of the document forbid their work', async () => {
+    await documentStore
+      .getState()
+      .openBytes({ name: 'source.pdf', bytes: await makeFixture('two-pages') });
+    const buttons = () => {
+      flushSync();
+      return ['delete', 'extract', 'crop', 'background'].map(
+        (name) => command(`ribbon.layout.${name}`).disabled,
+      );
+    };
+    const homeDelete = () => {
+      flushSync();
+      return screen.getByTestId<HTMLButtonElement>('home-delete').disabled;
+    };
+    viewStore.setState({ tab: 'home', tool: 'hand', ribbonCollapsed: false });
+    renderSvelte(Ribbon, {});
+    expect(homeDelete()).toBe(false);
+    viewStore.setState({ tab: 'pages' });
+    expect(buttons()).toEqual([false, false, false, false]);
+    await protectActions.protect({ userPassword: '', ownerPassword: 'owner', permissions: 0 });
+    const { bytes } = documentStore.getState().file!;
+    await documentStore.getState().openBytes({ name: 'locked.pdf', bytes });
+    expect(buttons()).toEqual([true, true, true, true]);
+    viewStore.setState({ tab: 'home' });
+    expect(homeDelete()).toBe(true);
+    documentStore.getState().close();
   });
 
   // docs/spec/accessibility.md, Keyboard › Composite widgets

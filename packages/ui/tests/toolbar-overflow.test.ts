@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @vitest-environment jsdom */
 import { afterEach, expect, it, vi } from 'vitest'
-import { createRawSnippet, flushSync, mount, unmount } from 'svelte'
+import { createRawSnippet, flushSync, mount, tick, unmount } from 'svelte'
 import ToolbarOverflow, { fitGroups, type ToolbarGroup } from '../src/svelte/ToolbarOverflow.svelte'
 
 // docs/spec/shell.md, Editor families: a row that never wraps folds its trailing groups
@@ -169,4 +169,22 @@ it('a folded command that is disabled is a disabled row', () => {
   target.querySelector<HTMLButtonElement>('.gladoffice-toolbar-more')!.click()
   flushSync()
   expect(target.querySelector<HTMLButtonElement>('.gladoffice-menu button')!.disabled).toBe(true)
+})
+
+it('the focus goes to More with the group it is in, and back into the row once More goes', async () => {
+  const { target, resize } = render([group('edit', 'Cut'), group('zoom', 'Zoom in')], 100, 400)
+  const button = (name: string) =>
+    target.querySelector<HTMLButtonElement>(`[aria-label="${name}"]`)!
+  button('Zoom in').focus()
+  resize(150)
+  await tick()
+  expect(document.activeElement).toBe(button('More'))
+  resize(400)
+  await tick()
+  expect(document.activeElement).toBe(button('Zoom in'))
+  // a group that stays keeps it
+  button('Cut').focus()
+  resize(150)
+  await tick()
+  expect(document.activeElement).toBe(button('Cut'))
 })

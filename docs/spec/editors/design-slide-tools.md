@@ -218,6 +218,9 @@ keeps the dialog open`.
 - **Playing:** clicking a zoom in the show zooms into its target. A slide zoom then
   goes on from that slide; with Return to Zoom (and always for a section) the show comes
   back to the zoom's slide after the target slide or the section's last slide.
+- A zoom whose picture cannot be drawn says so and keeps the dialog with its choice: `a zoom
+that cannot be drawn keeps the dialog and its choice, and says so` and `a zoom drawn after the dialog closed
+leaves the one opened since, with its choice` (`ZoomDialog.test.ts`).
 - **PowerPoint:** a zoom saves as its picture linked to the slide, named Slide Zoom or
   Section Zoom (Section Zoom returns). PowerPoint's own slide, section and summary zooms
   (`pslz:sldZm`, `psez:sectionZm`, `psuz:summaryZm`) import from their fallback

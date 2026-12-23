@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { showToast } from '@gladoffice/ui/toast-bus';
   import { t } from '@/web-svelte/reactive';
   import { input, field } from './form';
@@ -8,6 +9,7 @@
   import { PERMISSION } from '@/engine/pdfium/security';
   import { protectActions } from '@/app/protect/protectActions';
   let { onClose }: { onClose: () => void } = $props();
+  const done = whileMounted(() => onClose());
   const PERMS: { key: keyof typeof PERMISSION; label: string }[] = [
     { key: 'PRINT', label: 'print' },
     { key: 'PRINT_HIGH_QUALITY', label: 'printHighQuality' },
@@ -32,8 +34,9 @@
       ownerPassword: owner,
       permissions,
     });
-    if (ok) showToast(t('dialogs.protect.done'), 'success');
-    onClose();
+    if (!ok) return;
+    showToast(t('dialogs.protect.done'), 'success');
+    done();
   };
 </script>
 

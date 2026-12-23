@@ -311,6 +311,20 @@ Attachments), Optimize (Compress, Batch). **Convert** keeps only PDF to other fo
 (Word, Excel, PowerPoint, Images, Text), OCR and Extract (images, text); making a PDF
 from other files is the Add files dialog.
 
+**Dialogs that change or export the document** close once the work is done. When it fails (the
+error dialog says why), is refused because another operation runs, or its save is cancelled, the
+dialog stays open with what the user entered, so a mistyped owner password or range is one
+correction away. Closed while the work runs, it ends without closing a dialog opened since
+(`whileMounted`, `@gladoffice/ui/while-mounted`). Delete, Crop and Background (Home's Delete too)
+are off in a PDF whose permissions forbid changing it, and Extract in one that forbids copying:
+`PDF page buttons are off where the permissions of the document forbid their work`
+(`apps/pdf/tests/app/ribbon.test.ts`). Print, OCR, Extract images and To images close first: a progress overlay
+follows them. Acceptance: `PDF <name> dialog stays open when its work is refused and closes once
+it is done` and `PDF <name> dialog closed while its work runs
+leaves the dialog opened since` (one per dialog), `PDF Extract pages dialog stays open when the save is cancelled, and
+its pages stay`, `PDF Remove security dialog stays open for another try after a wrong owner
+password` (`apps/pdf/tests/app/dialog-keeps-input.test.ts`).
+
 **Extract images** (Convert › Extract) opens a dialog like Extract text: the pages (All
 (N), Current page, Selected when pages are selected, Range), then Skip tiny images (on
 by default: images under 64 px on both sides, such as icons and decorations), Keep only

@@ -67,7 +67,7 @@
     label={t('ribbon.layout.delete')}
     command="ribbon.layout.delete"
     hint={t('ribbon.hints.delete')}
-    disabled={d || pageCount <= 1}
+    disabled={!canModify || pageCount <= 1}
     onclick={() => openDialog('deletePages')}
     testId="layout-delete"
   />
@@ -76,7 +76,7 @@
     label={t('ribbon.layout.extract')}
     command="ribbon.layout.extract"
     hint={t('ribbon.hints.extract')}
-    disabled={d}
+    disabled={!canCopy}
     onclick={() => openDialog('extractPages')}
   />
   <RibbonButton
@@ -103,7 +103,7 @@
     label={t('ribbon.layout.crop')}
     command="ribbon.layout.crop"
     hint={t('ribbon.hints.crop')}
-    disabled={d}
+    disabled={!canModify}
     active={tool === 'crop'}
     onclick={() => openDialog('crop')}
   />
@@ -188,7 +188,7 @@
     icon={PaintBucket}
     label={t('ribbon.layout.background')}
     command="ribbon.layout.background"
-    disabled={d}
+    disabled={!canModify}
     onclick={() => openDialog('background')}
   />
 </RibbonGroup>

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { whileMounted } from '@gladoffice/ui/while-mounted';
   import { showToast } from '@gladoffice/ui/toast-bus';
   import './form.css';
   import { t } from '@/web-svelte/reactive';
@@ -7,12 +8,14 @@
   import Modal from './Modal.svelte';
   import { protectActions } from '@/app/protect/protectActions';
   let { onClose }: { onClose: () => void } = $props();
+  const done = whileMounted(() => onClose());
   const count = protectActions.redactionCount();
   let rasterize = $state(false);
   const submit = async () => {
     const ok = await protectActions.applyRedactions(rasterize);
-    if (ok) showToast(t('dialogs.applyRedactions.done', { count }), 'success');
-    onClose();
+    if (!ok) return;
+    showToast(t('dialogs.applyRedactions.done', { count }), 'success');
+    done();
   };
 </script>
 

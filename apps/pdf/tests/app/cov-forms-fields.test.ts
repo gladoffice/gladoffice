@@ -273,3 +273,20 @@ it('field properties replace a choice field options list, one per line, with und
   expect(await undoDocumentOp()).toBe(true);
   expect(labels(live()[1]!)).toEqual(['France', 'Spain']);
 });
+
+it('renaming a field keeps the next property field, its focus and what is typed in it', async () => {
+  await openTextAndCombo();
+  selectField(0);
+  const name = command<HTMLInputElement>('field-props.name');
+  name.focus();
+  fireEvent.input(name, { target: { value: 'town' } });
+  // Tab: the rename is saved while the user types on
+  const tooltip = command<HTMLInputElement>('field-props.tooltip');
+  tooltip.focus();
+  fireEvent.input(tooltip, { target: { value: 'Your to' } });
+  await committed(1);
+  expect(live()[0]!.name).toBe('town');
+  expect(command('field-props.tooltip')).toBe(tooltip);
+  expect(document.activeElement).toBe(tooltip);
+  expect(tooltip).toHaveValue('Your to');
+});

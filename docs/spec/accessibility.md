@@ -73,7 +73,22 @@ Transpose dialog takes the keyboard focus and Cancel gives it back to the button
 Edit tab it opens` (`apps/pdf/tests/app/ribbon.test.ts`), `PDF Forms buttons keep the keyboard
 focus after their work` (`apps/pdf/tests/app/form-fill-host.test.ts`), and the image editor's
   Add mask, off once the layer has its mask, hands it to the next button
-  (`packages/image-editor/tests/frame2.test.ts`). Sheets' Watch Window takes the focus as it
+  (`packages/image-editor/tests/frame2.test.ts`). A control that is drawn anew or folded away
+  under the focus keeps it too, or hands it to what replaced it, unless the user has put it
+  elsewhere since (`@gladoffice/ui/keep-focus`): a ribbon group folded or unfolded to fit
+  (`stays on a folded group, and goes into the group once it unfolds`,
+  `apps/sheets/tests/ribbon-fold.test.ts`; `PDF ribbon keeps the focus on a folded group when a
+command changes the document`, `apps/pdf/tests/app/ribbon.test.ts`), a toolbar's More menu (`the
+focus goes to More with the group it is in, and back into the row once More goes`,
+  `packages/ui/tests/toolbar-overflow.test.ts`), a list row's Move up and Move down (`Move down
+and Move up keep the focus on the step they move`,
+  `packages/artboard/src/components/panels/AnimatePanel-actions.test.ts`; `Move track down keeps
+the focus on the button of the track it moved`, `apps/music/tests/panel-controls.test.ts`), the
+  PDF field properties during a rename (`renaming a field keeps the next property field, its
+focus and what is typed in it`, `apps/pdf/tests/app/cov-forms-fields.test.ts`), and SVG Vector's
+  Apply under a kept element's markup (`Apply keeps the focus once the markup of a kept element is
+stored, and undo brings the old text back`,
+  `apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts`). Sheets' Watch Window takes the focus as it
   opens and gives it back on Escape or its close button, to the ribbon button or, when a folded
   group took that away, to the grid (`the Watch Window takes the focus, and Escape or its close
 button gives it back`, `apps/sheets/tests/keyboard-focus.test.ts`).

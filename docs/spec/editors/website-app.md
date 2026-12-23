@@ -975,7 +975,8 @@ with post metadata, newest first, no drafts` (`packages/artboard/src/site/role-s
 - **Post details** (the context menu of an `article` page): Date, Author, Category, Tags
   (comma separated) and Draft; Save is one undo step and rewrites the page's category, date,
   author and tag texts (the article band's `eyebrow`, `date`, `author` and `tag` roles; one chip
-  per tag).
+  per tag). The dialog closes once they are saved: `a save that ends after the dialog closed
+leaves the one opened since, with what is typed` (`PostDetailsDialog.test.ts`).
 - **Exports.** PNG, PDF, PPTX, SVG and `.glad` leave generated pages out. The website HTML
   export and Present (`exportedSite`, `site/standard-export.ts`) write, besides the designed
   pages: with Article & text pages on, `404.html`; with List pages on **and** at least one post

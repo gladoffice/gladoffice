@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   // Inspect document (docs/spec/office-hidden-data.md, Editors): the hidden data and personal
   // information in the bytes the tab's next save would write, each category with a checkbox;
   // Remove reopens the tab in its place on the cleaned file, unsaved. Loaded the first time it
@@ -78,7 +79,8 @@
     if (!dialog.open) dialog.showModal()
     shown = open
     findings = undefined
-    inspect(open)
+    // the capture reads the tab's file and save state, which a save changes meanwhile
+    untrack(() => inspect(open))
       .then((found) => {
         if (ui.inspectDocument !== open.id) return
         findings = found

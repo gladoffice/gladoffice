@@ -17,7 +17,8 @@
           document.current.doc,
           selected.pageIndex,
           document.current.pageRevisions[selected.pageIndex] ?? 0,
-        ).find((x) => x.index === selected.index && x.name === selected.name)
+          // the selection has a new name before the document does (formActions.update)
+        ).find((x) => x.index === selected.index)
       : undefined,
   );
   const update = (patch: Parameters<typeof formActions.update>[2]) =>
@@ -26,6 +27,8 @@
     update({ flags: on ? f!.flags | bit : f!.flags & ~bit });
   const isText = $derived(f?.type === FIELD.TEXTFIELD);
   const isChoice = $derived(f?.type === FIELD.COMBOBOX || f?.type === FIELD.LISTBOX);
+  /** not its name: a rename would draw the field being typed in anew */
+  const fieldKey = $derived(selected && `${selected.pageIndex}:${selected.index}:`);
   const typeLabel = $derived(
     f &&
       {
@@ -81,7 +84,7 @@
     </label>
     <label class="prop">
       <span class="key">{t('forms.tooltip')}</span>
-      {#key `t${f.name}${f.alternateName}`}
+      {#key `t${fieldKey}${f.alternateName}`}
         <input
           class="text-input"
           defaultValue={f.alternateName}
@@ -95,7 +98,7 @@
     {#if isText || isChoice}
       <label class="prop">
         <span class="key">{t('forms.value')}</span>
-        {#key `v${f.name}${f.value}`}
+        {#key `v${fieldKey}${f.value}`}
           <input
             class="text-input"
             defaultValue={f.value}
@@ -112,7 +115,7 @@
         <div class="key">
           {t('forms.options')}
         </div>
-        {#key `o${f.name}${f.options?.length}`}
+        {#key `o${fieldKey}${f.options?.length}`}
           <textarea
             class="options-input"
             data-command="field-props.options"
@@ -149,7 +152,7 @@
     {#if isText}
       <label class="prop">
         <span class="key">{t('forms.maxLen')}</span>
-        {#key `m${f.name}${f.maxLen}`}
+        {#key `m${fieldKey}${f.maxLen}`}
           <input
             type="number"
             min={0}

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { ClipboardPaste, Plus, X } from 'lucide'
   import { platformShortcuts } from '@gladoffice/i18n'
   import { locale } from '../../i18n/locale.svelte'
@@ -33,7 +34,7 @@
   let pointColors = $state(false)
   $effect(() => {
     if (!open) return
-    const chart = structuredClone($state.snapshot(el.chart))
+    const chart = structuredClone(untrack(() => $state.snapshot(el.chart)))
     draft = chart
     pointColors = !isPie(chart.type) && chart.series.some((s) => s.pointColors?.some(Boolean))
   })

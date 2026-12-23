@@ -39,8 +39,10 @@
     return metas.find((m) => m.id === id)?.styles ?? []
   }
 
+  // an edit of the picture is a new object with the same id
+  const id = $derived(img.id)
   $effect(() => {
-    const id = img.id
+    void id
     let alive = true
     list = null
     failed = false

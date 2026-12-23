@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 import { fireEvent, within } from '@testing-library/svelte'
 import { formatDate } from '@gladoffice/i18n/calendar'
-import { flushSync } from 'svelte'
+import { flushSync, tick } from 'svelte'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { today } from '../../site/standard'
 import { editor } from '../../store/editorStore.svelte'
@@ -94,4 +94,28 @@ it('Post details defaults to today and requires a date before saving', async () 
   expect(editor.doc.pages[1]!.post).toBeUndefined()
   await fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }))
   expect(document.querySelector('dialog[open]')).toBeNull()
+})
+
+it('a save that ends after the dialog closed leaves the one opened since, with what is typed', async () => {
+  await openEditor([], { kind: 'site' })
+  editor.addPage()
+  editor.mapDocument((doc) => (doc.pages[1]!.role = 'article'))
+  flushSync()
+  let end!: () => void
+  const saved = new Promise<void>((resolve) => (end = resolve))
+  const setPost = vi.spyOn(editor.standard, 'setPost').mockReturnValueOnce(saved as never)
+  const first = await openPostDetails()
+  await fireEvent.click(first.getByRole('button', { name: 'Save' }))
+  await fireEvent.keyDown(first.getByLabelText('Author'), { key: 'Escape' })
+  expect(document.querySelector('dialog[open]')).toBeNull()
+  const second = await openPostDetails()
+  const author = second.getByLabelText<HTMLInputElement>('Author')
+  await fireEvent.input(author, { target: { value: 'Jo' } })
+  end()
+  await saved
+  await tick()
+  flushSync()
+  expect(author.isConnected).toBe(true)
+  expect(author.value).toBe('Jo')
+  setPost.mockRestore()
 })
