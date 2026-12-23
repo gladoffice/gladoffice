@@ -478,6 +478,14 @@ maximized, fullScreen }`, the normal bounds, written whenever the window is aske
   desktop run. On `close-requested` the page first calls `close_guard_answered` (it is
   alive: the fallback stops, and a later close request is sent again), then asks about
   unsaved changes.
+- **A page whose process died** (a crash, or the system ending it for want of memory). The
+  page draws the window's title bar and buttons, so its window could neither be used nor
+  closed. The main process makes the resets of a navigation at once, so files opened meanwhile
+  wait for the next page (`LaunchQueue`), drops the fallback of a close the dead page was
+  asked about, and loads the page again, which brings the tabs back with their recovery
+  copies. After two such restarts within ten minutes (`page-restarts.ts`) the app's own
+  dialog asks: Try again (also Escape) loads it once more and counts anew, Close ends the
+  window, which holds nothing back.
 - **Unsaved changes on close** (owner decision, 2026-12-11). Closing the window however it is
   asked for (its Close button, Alt+F4, the system's button, quitting the app, the last
   window) asks first, like Word: each tab with unsaved changes, one after another, asks the
@@ -1217,6 +1225,9 @@ Beta looks at downloading the models on demand instead of shipping them.
     and dialogs)
   - `closing with unsaved changes asks: Save writes the file and closes, Discard changes closes without bringing the tab back`
   - `Cancel in the unsaved-changes question keeps the window and its changes`
+  - `a page whose process died opens again with its unsaved tab, and a file opened meanwhile
+opens too` and `a page that dies again and again asks: Try again opens it, Close ends the
+app` (`page-gone.spec.ts`, the limit in `window.test.ts`)
   - `a frame of the content origin cannot call the app`
   - `the page has no ipcRenderer, require or process`
   - `a native call, GPU included, gives the WASM path's result`

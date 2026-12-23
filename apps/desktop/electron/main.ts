@@ -46,6 +46,7 @@ import { OFFLINE_SCHEME, OfflineStore, offlineUrl, type Tier } from './offline'
 import { NO_PINS, readPins, type Pins } from './offline-pins'
 import { spellCommands, spellingNetwork, withoutSpelling } from './spell'
 import { Updates, packageKind, releaseWithFeed, type Fetch, type Updater } from './updates'
+import { PageRestarts } from './page-restarts'
 import { placeOn, readWindowState, writeWindowState } from './window-state'
 import { words } from './words'
 
@@ -262,20 +263,53 @@ function createWindow(): void {
     // a hidden quick bar would keep the app running with no window to show
     quickbar?.destroy()
   })
-  current.webContents.on('did-start-navigation', (details) => {
-    if (!details.isMainFrame || details.isSameDocument) return
+  // files opened from now on wait until the new page asks for them
+  const pageLoading = () => {
     recent.heard = false
     guard.pageLoading()
     embeds.end()
     addon?.pageLoading()
     agents?.pageLoading()
     compute.pageLoading()
+  }
+  current.webContents.on('did-start-navigation', (details) => {
+    if (details.isMainFrame && !details.isSameDocument) pageLoading()
   })
   // a first page that cannot load would leave a hidden window holding the single-instance
-  // lock; ERR_ABORTED is only the page moving on to another address
-  current.loadURL(`${APP_ORIGIN}/`).catch((error: { code?: string }) => {
-    if (error.code !== 'ERR_ABORTED' && !current.isVisible()) failedStart(error)
+  // lock; ERR_ABORTED is only the page moving on to another address, and a page whose
+  // process died opens again below
+  const load = () =>
+    current.loadURL(`${APP_ORIGIN}/`).catch((error: { code?: string }) => {
+      if (error.code === 'ERR_ABORTED' || current.isDestroyed()) return
+      if (!current.webContents.isCrashed() && !current.isVisible()) failedStart(error)
+    })
+  const restarts = new PageRestarts()
+  // the page draws the window's buttons: without it the window can neither be used nor closed
+  current.webContents.on('render-process-gone', (_, { reason }) => {
+    console.error(`GladOffice: the page's process ended (${reason})`)
+    pageLoading()
+    // the close the dead page was asked about goes with it
+    clearTimeout(closeFallback)
+    // not inside the event: Chromium is still taking the dead page down
+    setImmediate(() => void reopen())
   })
+  async function reopen(): Promise<void> {
+    if (current.isDestroyed()) return
+    if (!restarts.unasked(Date.now())) {
+      const word = words(app.getLocale())
+      current.show()
+      const answer = await choose(dialog, current, {
+        title: 'GladOffice',
+        message: word('pageStopped'),
+        buttons: [word('tryAgain'), word('close')],
+        cancelId: 0,
+      })
+      if (current.isDestroyed()) return
+      if (answer === 1) return current.destroy()
+    }
+    void load()
+  }
+  void load()
 }
 
 function protect({ list, store }: ReturnType<typeof startOffline>): void {
