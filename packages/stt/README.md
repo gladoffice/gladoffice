@@ -5,7 +5,7 @@
 Speech to text on the device: OpenAI Whisper (base or small, int8) with Silero VAD in
 onnxruntime-web (in a Worker in the browser, its WebAssembly build in Node). Our own log-mel,
 tokenizer, greedy decoder with Whisper's timestamp rules, DTW word times, and caption cues
-through `@gladoffice/platform/subtitles`. No UI. Spec: [docs/spec/stt.md](../../docs/spec/stt.md).
+through `@gladoffice/subtitles-core`. No UI. Spec: [docs/spec/stt.md](../../docs/spec/stt.md).
 
 ## Public API
 

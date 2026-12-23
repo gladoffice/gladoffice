@@ -1345,7 +1345,7 @@
       "status": "covered",
       "tests": [
         "e2e/web/video-captions.spec.ts › an imported SRT shows in the preview at its times",
-        "packages/platform/tests/subtitles.test.ts › SRT and VTT read and write the same cues"
+        "packages/subtitles-core/tests/cues.test.ts › SRT and VTT read and write the same cues"
       ],
       "label": "Import subtitles…",
       "surface": "menu",

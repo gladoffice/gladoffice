@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // A video document's captions as a subtitle file (docs/spec/video.md, 10; .ass with karaoke
-// word times, docs/spec/tts.md, 5). Reading and writing SRT, WebVTT and ASS is platform's
-// (`@gladoffice/platform/subtitles`).
-import { writeAss, writeSrt, writeVtt, type SubtitleCue } from '@gladoffice/platform/subtitles'
+// word times, docs/spec/tts.md, 5). Reading and writing SRT, WebVTT and ASS is subtitles-core's
+// (`@gladoffice/subtitles-core`).
+import { writeAss, writeSrt, writeVtt, type SubtitleCue } from '@gladoffice/subtitles-core'
 
 export type SubtitleFormat = 'srt' | 'vtt' | 'ass'
 

@@ -21,6 +21,7 @@
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-artboard": "*",
         "@gladoffice/sheets-core": "*",
+        "@gladoffice/subtitles-core": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/viewer-archive": "*",
         "@gladoffice/viewer-calendar": "*",
@@ -116,6 +117,7 @@
         "@gladoffice/markdown-docx": "*",
         "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/subtitles-core": "*",
         "@gladoffice/ui": "*",
         "@lezer/highlight": "^1.2.5",
         "dompurify": "^3.5.2",
@@ -597,6 +599,7 @@
         "@gladoffice/scene3d": "*",
         "@gladoffice/scene3d-core": "*",
         "@gladoffice/stt": "*",
+        "@gladoffice/subtitles-core": "*",
         "@gladoffice/tts-ui": "*",
         "@gladoffice/ui": "*",
         "@gladoffice/zip-gate": "*",
@@ -705,6 +708,7 @@
         "@gladoffice/sheets-core": "*",
         "@gladoffice/stt": "*",
         "@gladoffice/stylepick": "*",
+        "@gladoffice/subtitles-core": "*",
         "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/trace-wasm": "*",
@@ -1348,7 +1352,7 @@
         "@gladoffice/audio-core": "*",
         "@gladoffice/cutout": "*",
         "@gladoffice/heavy-files": "*",
-        "@gladoffice/platform": "*",
+        "@gladoffice/subtitles-core": "*",
         "onnxruntime-web": "1.31.1",
       },
       "devDependencies": {
@@ -1374,6 +1378,19 @@
         "esbuild": "^0.25.12",
         "lucide": "^1.48.0",
         "typescript": "~6.0.3",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/subtitles-core": {
+      "name": "@gladoffice/subtitles-core",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/platform": "*",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "~6.0.3",
+        "vite": "^7.3.7",
         "vitest": "^4.1.12",
       },
     },
@@ -2204,6 +2221,8 @@
     "@gladoffice/stylepick": ["@gladoffice/stylepick@workspace:packages/stylepick"],
 
     "@gladoffice/styles-site": ["@gladoffice/styles-site@workspace:apps/styles-site"],
+
+    "@gladoffice/subtitles-core": ["@gladoffice/subtitles-core@workspace:packages/subtitles-core"],
 
     "@gladoffice/svg": ["@gladoffice/svg@workspace:apps/svg"],
 

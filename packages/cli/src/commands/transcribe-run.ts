@@ -2,7 +2,7 @@
 // `gladoffice transcribe` (docs/spec/stt.md, 5): the speech in a sound or video file as
 // subtitles with word timing, text or the transcript's JSON.
 import { basename, extname } from 'node:path'
-import { writeAss, writeSrt, writeVtt } from '@gladoffice/platform/subtitles'
+import { writeAss, writeSrt, writeVtt } from '@gladoffice/subtitles-core'
 import {
   LANGUAGES,
   STT_MODELS,

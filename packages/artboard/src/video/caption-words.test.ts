@@ -8,7 +8,7 @@ import { createDocument } from '../utils/factory'
 import type { LineMeasurer } from '../keep/fit'
 import { captionLayout, replaceCues, sanitizeCaptions, setCaptionStyle, setCue } from './captions'
 import { readChars, wordsProblem, wordsRead } from './caption-words'
-import { writeSrt, writeVtt } from '@gladoffice/platform/subtitles'
+import { writeSrt, writeVtt } from '@gladoffice/subtitles-core'
 
 const w = (text: string, t0: number, t1: number): CaptionWord => ({ text, t0, t1 })
 const hello: CaptionCue = {
@@ -29,9 +29,9 @@ const fixed: LineMeasurer = {
   width: (runs) => runs.reduce((n, r) => n + [...r.text].length * 10, 0),
 }
 const runsAt = (doc: ArtboardDocument, t: number) =>
-  (captionLayout(doc, t, { width: 1920, height: 1080 }, fixed)!.element as TextElement).paragraphs?.map(
-    (p) => p.runs.map((r) => [r.text, r.color]),
-  )
+  (
+    captionLayout(doc, t, { width: 1920, height: 1080 }, fixed)!.element as TextElement
+  ).paragraphs?.map((p) => p.runs.map((r) => [r.text, r.color]))
 
 describe('word-timed captions', () => {
   it('words must sit inside the cue, sorted and spell its text', () => {

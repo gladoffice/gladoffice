@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A transcript as caption cues and plain text (docs/spec/stt.md, 2), through the subtitle
 // module's word rules, so transcribed and spoken captions are cut the same way.
-import { wordsToCues, type CueWord, type SubtitleCue } from '@gladoffice/platform/subtitles'
+import { wordsToCues, type CueWord, type SubtitleCue } from '@gladoffice/subtitles-core'
 import type { Transcript } from './api'
 import { UNSPACED } from './tokenizer'
 

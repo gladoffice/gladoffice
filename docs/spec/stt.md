@@ -59,7 +59,7 @@ Node for the CLI and MCP). No other third-party code.
   word.
 - **Result:** `Transcript { language, duration, segments: [{ start, end, text, words }] }`,
   ms; words `{ t0, t1, text, p }`. `transcriptCues(transcript)` makes caption cues through
-  `wordsToCues` (`@gladoffice/platform/subtitles`), cut at pauses of 1 s and more.
+  `wordsToCues` (`@gladoffice/subtitles-core`), cut at pauses of 1 s and more.
 - **Entries:** `.` (pure parts and types), `./client` (the browser's worker, the models from
   `models/<sha>/` and the shared `ort/<hash>/` runtime), `./node` (`nodeTranscriber(dir?)`).
 

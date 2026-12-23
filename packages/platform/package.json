@@ -79,7 +79,6 @@
     "./agent-rpc": "./src/agent-rpc.ts",
     "./animated-image": "./src/animated-image.ts",
     "./png": "./src/png.ts",
-    "./subtitles": "./src/subtitles.ts",
     "./search-lexicon": "./src/search-lexicon.ts",
     "./picture-mediums.mjs": "./src/picture-mediums.mjs",
     "./picture-colours.mjs": "./src/picture-colours.mjs",

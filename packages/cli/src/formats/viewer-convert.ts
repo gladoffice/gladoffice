@@ -127,12 +127,9 @@ async function produce(
   if (FONT_FILES.includes(from)) return saveFont(bytes, to, ctx)
   if (from === 'srt' || from === 'vtt') {
     // the same writer as Code & Text's Save As, so both give the same file
-    const { readSubtitles, srtToVtt, vttToSrt } = await import('@gladoffice/platform/subtitles')
-    const text = new TextDecoder().decode(bytes)
-    return {
-      bytes: utf8(from === 'srt' ? srtToVtt(text) : vttToSrt(text)),
-      detail: { cues: readSubtitles(text).length },
-    }
+    const { convertText } = await import('@gladoffice/subtitles-core/document')
+    const { text, cues } = convertText(new TextDecoder().decode(bytes), from, to as 'srt' | 'vtt')
+    return { bytes: utf8(text), detail: { cues } }
   }
   if (from === 'dxf') {
     const { parseDxf } = await import('@gladoffice/viewer-cad/parse')

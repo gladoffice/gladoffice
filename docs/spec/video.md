@@ -2372,7 +2372,7 @@ background?, position? }`: the font family (absent: the document's body font), t
   `Spoken words and Words to come set readColor and unreadColor`,
   `components/video/CaptionRow-menu.test.ts`), Remove all captions. Every change is one
   undo step.
-- **Subtitle files** (`@gladoffice/platform/subtitles`, pure; `video/subtitles.ts` keeps
+- **Subtitle files** (`@gladoffice/subtitles-core`, pure; `video/subtitles.ts` keeps
   only the document's captions as a file): reads and writes SubRip (`.srt`) and
   WebVTT (`.vtt`), and writes ASS (`.ass`, karaoke tags from word times; docs/spec/tts.md, 5): times, text, line breaks; inline tags and cue settings are dropped on
   reading; a byte-order mark, CRLF and comma or dot decimals are accepted. Code & Text's
@@ -2494,7 +2494,7 @@ words and refuse a broken word table`.
   the user's own AI provider), several caption tracks or languages, per-cue styles, a word
   pop or scale (only the colour changes).
 
-Acceptance (`video/captions.test.ts`, `packages/platform/tests/subtitles.test.ts`, `export/video/captions.test.ts`,
+Acceptance (`video/captions.test.ts`, `packages/subtitles-core/tests/cues.test.ts`, `export/video/captions.test.ts`,
 `export/hyperframes/write.test.ts`, `agent/video-ops.test.ts`, `components/video/
 CaptionRow.test.ts`, `video/ops.test.ts`, `packages/cli/tests/design-video.test.ts`, E2E
 `e2e/web/video-captions.spec.ts`): `cues stay sorted and never overlap`, `a cue added at a
