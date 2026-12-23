@@ -348,6 +348,20 @@ test('a book closed right after a page turn keeps that place', async () => {
   expect(loadBook('book-3')).toMatchObject({ position: 'epubcfi(/6/4!/4/2)', fraction: 0.5 })
 })
 
+test('a browser tab closed, reloaded or hidden right after a page turn keeps that place', async () => {
+  const { relocate } = await open('book-4')
+  const kept = () => loadBook('book-4').position
+  await relocate('epubcfi(/6/4!/4/2)', 'Chapter Two', 0.5)
+  expect(kept()).toBeUndefined()
+  window.dispatchEvent(new Event('pagehide'))
+  expect(kept()).toBe('epubcfi(/6/4!/4/2)')
+  await relocate('epubcfi(/6/4!/4/6)', 'Chapter Two', 0.6)
+  const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+  document.dispatchEvent(new Event('visibilitychange'))
+  visibility.mockRestore()
+  expect(kept()).toBe('epubcfi(/6/4!/4/6)')
+})
+
 test('a book opens again at its place with its highlights drawn', async () => {
   const { relocate, view } = await open('book-2')
   expect(seen.calls.find((c) => c[0] === 'init')).toEqual(['init', { showTextStart: true }])

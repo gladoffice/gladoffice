@@ -452,8 +452,10 @@ link and the arrow keys work from inside the page`).
 - The position, bookmarks, highlights and notes are remembered per book (keyed by the
   book's identifier, else a hash of its bytes) in `localStorage['gladoffice.ebook.readerState']`,
   at most 200 books, the oldest dropped first. The position is written half a second after the
-  last turn, or when the viewer closes before that (`reader-ui.test.ts`: `a book closed right
-after a page turn keeps that place`).
+  last turn, or before that when the viewer closes or the browser tab is hidden, closed or
+  reloaded: the storage is synchronous, so the write ends before the page does
+  (`reader-ui.test.ts`: `a book closed right after a page turn keeps that place`, `a browser
+tab closed, reloaded or hidden right after a page turn keeps that place`).
 - **Edit as a document**: one button in the File row converts the book to DOCX and opens
   it in a new Docs tab (`EditorContext.openNew`).
 - A DRM-protected book (an EPUB with `META-INF/encryption.xml` naming anything but font

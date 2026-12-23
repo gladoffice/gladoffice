@@ -217,12 +217,21 @@
     element.style.cssText = 'display:block;width:100%;height:100%'
     let closed = false
     let timer: ReturnType<typeof setTimeout> | undefined
+    /** Writes a place not yet kept: half a second after a turn, or at once when the reader leaves. */
     const keepPlace = () => {
+      if (!timer) return
+      clearTimeout(timer)
       timer = undefined
       saved.position = cfi
       saved.fraction = fraction
       keep()
     }
+    const hidden = () => {
+      if (document.visibilityState === 'hidden') keepPlace()
+    }
+    // a phone may end a hidden page with no pagehide
+    document.addEventListener('visibilitychange', hidden)
+    window.addEventListener('pagehide', keepPlace)
     element.addEventListener('relocate', (event) => {
       const detail = (event as CustomEvent).detail
       fraction = detail.fraction ?? 0
@@ -314,10 +323,9 @@
       closed = true
       stopPoll()
       window.removeEventListener('blur', blur)
-      if (timer) {
-        clearTimeout(timer)
-        keepPlace()
-      }
+      document.removeEventListener('visibilitychange', hidden)
+      window.removeEventListener('pagehide', keepPlace)
+      keepPlace()
       observer.disconnect()
       media.removeEventListener('change', theme)
       element.close?.()
