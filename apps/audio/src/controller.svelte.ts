@@ -7,7 +7,7 @@
  */
 import {
   type AudioDoc,
-  mix,
+  mixSteps,
   MixTooLongError,
   remap,
   type Channels,
@@ -25,6 +25,7 @@ import {
 } from '@gladoffice/audio-core/ops'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { EditorContext, LibraryApply } from '@gladoffice/platform'
+import { inSlices } from '@gladoffice/platform/slices'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { effectOp, type Effect } from './effects'
@@ -692,17 +693,24 @@ export class AudioController {
     return ownSamples(this.doc)
   }
 
-  /** the mix, made again only after an edit */
-  #mix(): Channels {
-    const ready = this.#ready()
-    if (ready) return ready
-    // surround is heard mixed down to stereo, as MP3 and Opus save it
-    const channels = mix(this.doc)
-    this.#mixed = {
-      tracks: this.doc.tracks,
-      channels: channels.length > 2 ? remap(channels, 2) : channels,
+  /**
+   * Makes the mix `#ready` gives, a step at a time, again when an edit comes in between; a
+   * later Play or a Stop (another `#request`) ends it.
+   */
+  *#mix(request: number): Generator<void, void> {
+    while (!this.#ready()) {
+      const { tracks } = this.doc
+      const steps = mixSteps(this.doc)
+      let step = steps.next()
+      for (; !step.done && tracks === this.doc.tracks; step = steps.next()) {
+        yield
+        if (request !== this.#request) return
+      }
+      if (!step.done || tracks !== this.doc.tracks) continue
+      const channels = step.value
+      // surround is heard mixed down to stereo, as MP3 and Opus save it
+      this.#mixed = { tracks, channels: channels.length > 2 ? remap(channels, 2) : channels }
     }
-    return this.#mixed.channels
   }
 
   /** the frame a playing sound stops at by itself: the selection's end, else the sound's */
@@ -787,7 +795,7 @@ export class AudioController {
         try {
           await nextPaint()
           if (request !== this.#request) return
-          this.#mix()
+          await inSlices(this.#mix(request))
         } finally {
           this.busy = false
         }
@@ -800,7 +808,7 @@ export class AudioController {
       return
     }
     this.#play(
-      this.#mix(),
+      this.#ready()!,
       loop && !resume ? loop[0] : from >= this.doc.length ? 0 : from,
       loop,
       loop ? undefined : range?.[1],

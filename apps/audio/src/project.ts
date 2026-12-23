@@ -5,7 +5,8 @@
  * the rest by the browser's decoder), and its bytes for a save. Loaded only when a project is
  * opened, imported or saved, never in the first open of a sound file.
  */
-import { mix, type AudioDoc } from '@gladoffice/audio-core'
+import { mixSteps, type AudioDoc } from '@gladoffice/audio-core'
+import { inSlices } from '@gladoffice/platform/slices'
 import {
   decodeProject,
   projectBytes,
@@ -49,7 +50,11 @@ export async function openProject(
 /** a project as a sound (Import audio, Join): its mix, at its own rate and depth */
 export async function projectMix(bytes: Uint8Array, signal?: AbortSignal) {
   const { doc, info } = await openProject(bytes, signal ? { signal } : {})
-  return { channels: mix(doc), sampleRate: doc.sampleRate, bits: info.bits }
+  return {
+    channels: await inSlices(mixSteps(doc), signal),
+    sampleRate: doc.sampleRate,
+    bits: info.bits,
+  }
 }
 
 /** the project's ZIP bytes (Save, Save As, a recovery copy) */

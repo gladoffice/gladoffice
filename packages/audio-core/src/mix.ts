@@ -4,6 +4,7 @@
  * like): the sum of the tracks with each one's volume, pan, mute and solo; a track with
  * ducking lowers the others while it sounds. The editor, the CLI and MCP all render with it.
  */
+import { atOnce } from '@gladoffice/platform/slices'
 import {
   addClips,
   assertMixable,
@@ -18,67 +19,93 @@ const THRESHOLD = 0.01
 /** the level detector's window, seconds */
 const WINDOW = 0.01
 
-/** the gain the ducking tracks put on the others, per frame */
-function duckGain(
-  voices: { track: Track; samples: Channels }[],
+/** frames mixed between two yields: a few milliseconds of work a track */
+const STEP = 0x10000
+
+/**
+ * lowers `gain` by what a ducking track, sounding as `samples`, puts on the others; takes
+ * the level it left off at and returns the new one
+ */
+function duck(
+  gain: Float32Array,
+  samples: Channels,
+  { amount, attack, release }: NonNullable<Track['ducking']>,
   rate: number,
-  length: number,
-): Float32Array {
-  const gain = new Float32Array(length).fill(1)
-  const window = Math.max(1, Math.round(WINDOW * rate))
-  for (const { track, samples } of voices) {
-    const { amount, attack, release } = track.ducking!
-    const floor = 10 ** (-Math.abs(amount) / 20)
-    const down = 1 - Math.exp(-1 / Math.max(1, attack * rate))
-    const up = 1 - Math.exp(-1 / Math.max(1, release * rate))
-    let level = 1
-    for (let start = 0; start < length; start += window) {
-      const stop = Math.min(length, start + window)
-      let sum = 0
-      for (const channel of samples)
-        for (let i = start; i < stop; i++) sum += channel[i]! * channel[i]!
-      const sounding = Math.sqrt(sum / ((stop - start) * samples.length)) > THRESHOLD
-      const target = sounding ? floor : 1
-      const k = sounding ? down : up
-      for (let i = start; i < stop; i++) {
-        level += (target - level) * k
-        gain[i] = Math.min(gain[i]!, level)
-      }
+  window: number,
+  level: number,
+): number {
+  const floor = 10 ** (-Math.abs(amount) / 20)
+  const down = 1 - Math.exp(-1 / Math.max(1, attack * rate))
+  const up = 1 - Math.exp(-1 / Math.max(1, release * rate))
+  for (let start = 0; start < gain.length; start += window) {
+    const stop = Math.min(gain.length, start + window)
+    let sum = 0
+    for (const channel of samples)
+      for (let i = start; i < stop; i++) sum += channel[i]! * channel[i]!
+    const sounding = Math.sqrt(sum / ((stop - start) * samples.length)) > THRESHOLD
+    const target = sounding ? floor : 1
+    const k = sounding ? down : up
+    for (let i = start; i < stop; i++) {
+      level += (target - level) * k
+      gain[i] = Math.min(gain[i]!, level)
     }
   }
-  return gain
+  return level
 }
 
 /** the document's mix over [from, to) */
 export function mix(doc: AudioDoc, from = 0, to = doc.length): Channels {
+  return atOnce(mixSteps(doc, from, to))
+}
+
+/**
+ * `mix`, a step at a time: half an hour of sound is seconds of work on a page. It mixes the
+ * tracks as they are at the call; an edit made between two steps is not in it.
+ */
+export function mixSteps(doc: AudioDoc, from = 0, to = doc.length): Generator<void, Channels> {
+  const { channelCount, sampleRate, tracks } = doc
   const length = Math.max(0, to - from)
-  assertMixable(length, doc.channelCount)
-  const out = Array.from({ length: doc.channelCount }, () => new Float32Array(length))
-  const solo = doc.tracks.some((t) => t.solo)
-  const heard = doc.tracks.filter((t) => !t.mute && (!solo || t.solo))
-  // only a ducking track is rendered whole (its level drives the others); every other track
-  // adds its clips straight into the mix, so a long mix holds no buffer per track
-  const voices = heard
-    .filter((t) => t.ducking && t.ducking.amount)
-    .map((track) => ({ track, samples: renderClips(track.clips, doc.channelCount, from, to) }))
-  const duck = voices.length ? duckGain(voices, doc.sampleRate, length) : undefined
-  const rendered = new Map(voices.map((v) => [v.track, v.samples]))
-  for (const track of heard) {
-    const gain = (c: number) => track.volume * panGain(track.pan, c, out.length)
-    const samples = rendered.get(track)
-    if (samples) {
-      for (let c = 0; c < out.length; c++) {
-        const target = out[c]!
-        const source = samples[c]!
-        const g = gain(c)
-        for (let i = 0; i < length; i++) target[i]! += source[i]! * g
+  assertMixable(length, channelCount)
+  const solo = tracks.some((t) => t.solo)
+  const heard = tracks.filter((t) => !t.mute && (!solo || t.solo))
+  // the level of each ducking track goes on from step to step, in whole windows
+  const levels = new Map(heard.filter((t) => t.ducking?.amount).map((t) => [t, 1]))
+  const window = Math.max(1, Math.round(WINDOW * sampleRate))
+  const step = window * Math.ceil(STEP / window)
+  return (function* () {
+    const out = Array.from({ length: channelCount }, () => new Float32Array(length))
+    for (let start = 0; start < length; start += step) {
+      const part = out.map((c) => c.subarray(start, start + step))
+      const frames = part[0]!.length
+      const [a, b] = [from + start, from + start + frames]
+      // only a ducking track is rendered on its own (its level drives the others); every
+      // other track adds its clips straight into the mix
+      const rendered = new Map<Track, Channels>()
+      const gains = levels.size ? new Float32Array(frames).fill(1) : undefined
+      for (const [track, level] of levels) {
+        const samples = renderClips(track.clips, channelCount, a, b)
+        rendered.set(track, samples)
+        levels.set(track, duck(gains!, samples, track.ducking!, sampleRate, window, level))
       }
-      continue
+      for (const track of heard) {
+        const gain = (c: number) => track.volume * panGain(track.pan, c, channelCount)
+        const samples = rendered.get(track)
+        if (samples) {
+          for (let c = 0; c < channelCount; c++) {
+            const target = part[c]!
+            const source = samples[c]!
+            const g = gain(c)
+            for (let i = 0; i < frames; i++) target[i]! += source[i]! * g
+          }
+          continue
+        }
+        // each clip with its gain and fades, the track's volume and pan, and the ducking
+        addClips(part, track.clips, a, b, gain, track.ducking ? undefined : gains)
+      }
+      yield
     }
-    // each clip with its gain and fades, the track's volume and pan, and the ducking
-    addClips(out, track.clips, from, to, gain, duck && !track.ducking ? duck : undefined)
-  }
-  return out
+    return out
+  })()
 }
 
 /**

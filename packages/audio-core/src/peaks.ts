@@ -4,16 +4,23 @@
  * every channel in each pixel column. A buffer's 256-sample summary is computed once, so a
  * whole long file draws quickly.
  */
+import { atOnce } from '@gladoffice/platform/slices'
 import { isSilent, type Clip } from './model'
 
 const BLOCK = 256
 const summaries = new WeakMap<Float32Array, Float32Array>()
 
 function summary(x: Float32Array): Float32Array {
+  return summaries.get(x) ?? atOnce(summarySteps(x))
+}
+
+/** a channel's summary made ahead, a step at a time: the first drawing of a long sound needs it */
+export function* summarySteps(x: Float32Array): Generator<void, Float32Array> {
   let s = summaries.get(x)
   if (!s) {
     s = new Float32Array(Math.ceil(x.length / BLOCK) * 2)
     for (let b = 0; b * BLOCK < x.length; b++) {
+      if (b % 0x100 === 0xff) yield
       let lo = Infinity,
         hi = -Infinity
       for (let i = b * BLOCK, end = Math.min(x.length, i + BLOCK); i < end; i++) {
