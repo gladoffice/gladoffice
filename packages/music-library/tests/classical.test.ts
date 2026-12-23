@@ -2,11 +2,13 @@
 // Classical pieces (docs/spec/music-library.md, Classical pieces; music.md, Classical and
 // public-domain imports).
 import {
+  chmodSync,
   copyFileSync,
   cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
 } from 'node:fs'
@@ -467,6 +469,9 @@ describe('classical pieces', () => {
         recursive: true,
         filter: (path) => !path.includes(`${sep}pieces${sep}`),
       })
+      // files placed from a pack are read-only, and a copy keeps the mode
+      for (const entry of readdirSync(library, { recursive: true, withFileTypes: true }))
+        if (entry.isFile()) chmodSync(join(entry.parentPath, entry.name), 0o644)
       const meta = classicalMetas().find((m) => m.id === id)!
       const source = join(dir, 'source')
       mkdirSync(dirname(join(source, meta.from)), { recursive: true })
