@@ -8,6 +8,7 @@
   "exports": {
     "./io": "./src/io/index.ts",
     "./io/dispose": "./src/io/dispose.ts",
+    "./io/obj": "./src/io/obj.ts",
     "./view": "./src/view/index.ts",
     "./view/rig": "./src/view/rig.ts",
     "./doc": "./src/doc/index.ts",

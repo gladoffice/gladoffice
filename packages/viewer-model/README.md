@@ -19,6 +19,7 @@ One entry, `.` (`src/index.ts`): `mountEditor(container, context)` and `EXTENSIO
   `src/i18n.ts`, `src/locales/`: dictionaries.
 - `src/ModelActions.svelte`: the File-row buttons (Edit in 3D editor, Reset view,
   wireframe, grid, axes).
+- `src/read.ts`, `src/obj.worker.ts`: the opened file's model, a large OBJ read in a worker.
 - `src/reader.ts`: what the agent reads (format, size, meshes, materials, files left out).
 - `tests/`: viewer, actions and reader tests.
 
