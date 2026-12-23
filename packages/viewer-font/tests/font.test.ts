@@ -129,7 +129,7 @@ test('a WOFF unwraps to the same tables', async () => {
 
 test('Save As WOFF2 decodes back to the same sfnt', async () => {
   for (const sfnt of [mono, variable]) {
-    const woff2 = sfntToWoff2(sfnt)
+    const woff2 = await sfntToWoff2(sfnt)
     expect(woff2.length).toBeLessThan(sfnt.length)
     // Google's decoder, and the repository's own, as the viewer opens a WOFF2
     expectSameTables(new Uint8Array(await decompress(woff2)), sfnt)

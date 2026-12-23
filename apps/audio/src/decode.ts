@@ -8,13 +8,14 @@ import {
   isWav,
   mp3Gapless,
   mp3Trim,
-  readWav,
+  readWavSteps,
   sniffBits,
   sniffCodec,
   sniffRate,
   type Channels,
   type Label,
 } from '@gladoffice/audio-core'
+import { inSlices } from '@gladoffice/platform/slices'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import { isProject } from './formats'
 
@@ -104,7 +105,7 @@ export async function decodeAudio(
   }
   if (isWav(bytes)) {
     try {
-      const wav = readWav(bytes)
+      const wav = await inSlices(readWavSteps(bytes), signal)
       const labels = await wavLabels(bytes)
       return {
         channels: wav.channels,
@@ -113,6 +114,7 @@ export async function decodeAudio(
         ...(labels.length ? { labels } : {}),
       }
     } catch (error) {
+      signal?.throwIfAborted()
       // a sound too long for memory fails in the browser's decoder too
       if (outOfMemory(error)) throw error
       // an encoding our reader does not know (ADPCM, µ-law): the browser may

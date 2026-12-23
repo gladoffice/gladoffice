@@ -245,16 +245,17 @@ interface Command {
 
 const WINDOW_BITS = 22
 const MAX_DISTANCE = (1 << WINDOW_BITS) - 16
-const META_BLOCK = 1 << 21
+/** a meta-block is written in one step, so it stays short */
+const META_BLOCK = 1 << 18
 const MIN_MATCH = 4
 const MAX_MATCH = 1 << 16
 const CHAIN = 24
 const HASH_BITS = 16
 
-export function brotliCompress(
+export function* brotliCompress(
   input: Uint8Array,
   onProgress?: (done: number, total: number) => void,
-): Uint8Array {
+): Generator<void, Uint8Array> {
   const w = new BitWriter(input.length / 2 + 1024)
   // WBITS 22: a 1, then 22 - 17 in three bits
   w.write(1, 1)
@@ -280,7 +281,9 @@ export function brotliCompress(
     const commands: Command[] = []
     let literalStart = start
     let pos = start
+    let steps = 0
     while (pos < end) {
+      if (++steps % 1024 === 0) yield
       let bestLength = 0
       let bestDistance = 0
       if (pos + MIN_MATCH <= end) {
@@ -315,6 +318,7 @@ export function brotliCompress(
     if (literalStart < end) commands.push({ insert: end - literalStart, copy: 0, distance: 0 })
     writeMetaBlock(w, input, start, end, commands)
     onProgress?.(end, input.length)
+    yield
   }
   // the last, empty meta-block
   w.write(1, 1)

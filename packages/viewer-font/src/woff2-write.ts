@@ -4,6 +4,7 @@
  * tables untransformed (the null transform, which the format allows for `glyf` and
  * `loca` too) in one stream compressed with our own Brotli compressor.
  */
+import { inSlices } from '@gladoffice/platform/slices'
 import { brotliCompress } from './brotli'
 import { tables as tablesOf } from './sfnt'
 
@@ -23,10 +24,10 @@ function base128(value: number): number[] {
   return out
 }
 
-export function sfntToWoff2(
+export async function sfntToWoff2(
   sfnt: Uint8Array,
   onProgress?: (done: number, total: number) => void,
-): Uint8Array {
+): Promise<Uint8Array> {
   const flavor = new DataView(sfnt.buffer, sfnt.byteOffset, sfnt.byteLength).getUint32(0)
   const tables = tablesOf(sfnt)
   const tags = [...tables.keys()].sort()
@@ -50,7 +51,7 @@ export function sfntToWoff2(
     stream.set(tables.get(tag)!, at)
     at += tables.get(tag)!.length
   }
-  const compressed = brotliCompress(stream, onProgress)
+  const compressed = await inSlices(brotliCompress(stream, onProgress))
   const length = (48 + directory.length + compressed.length + 3) & ~3
   const out = new Uint8Array(length)
   const view = new DataView(out.buffer)

@@ -101,6 +101,8 @@ function decodeLength(rc: RangeDecoder, probs: Uint16Array, posState: number): n
 }
 
 const END_MARKER = 0xffffffff
+/** bytes decoded between two yields: a few milliseconds */
+const STEP = 0x8000
 
 class LzmaDecoder {
   private lc = 0
@@ -170,13 +172,21 @@ class LzmaDecoder {
     return dist + rc.reverse(this.align, 0, 4)
   }
 
-  /** decode until `limit` bytes are out (or the end marker, where allowed) */
-  decode(rc: RangeDecoder, limit: number, endMarker: boolean) {
+  /** decode until `limit` bytes are out (or the end marker, where allowed), a step at a time */
+  *decode(rc: RangeDecoder, limit: number, endMarker: boolean): Generator<void, void> {
+    if (limit > this.out.length) throw new CorruptError()
+    while (this.pos < limit) {
+      if (this.step(rc, limit, endMarker, Math.min(limit, this.pos + STEP))) return
+      yield
+    }
+  }
+
+  /** decode up to `limit`, stopping at the first symbol past `until`; true at the end marker */
+  private step(rc: RangeDecoder, limit: number, endMarker: boolean, until: number): boolean {
     const out = this.out
     const pbMask = (1 << this.pb) - 1
     const lpMask = (1 << this.lp) - 1
-    if (limit > out.length) throw new CorruptError()
-    while (this.pos < limit) {
+    while (this.pos < until) {
       const posState = (this.pos - this.posBase) & pbMask
       const state = this.state
       if (rc.bit(this.isMatch, (state << 4) + posState) === 0) {
@@ -234,7 +244,7 @@ class LzmaDecoder {
         this.rep0 = this.distance(rc, len)
         if (this.rep0 === END_MARKER) {
           if (!endMarker || !rc.finished) throw new CorruptError()
-          return
+          return true
         }
         if (this.rep0 >= this.pos - this.dictStart) throw new CorruptError()
       }
@@ -244,20 +254,25 @@ class LzmaDecoder {
       for (let i = 0; i < len; i++) out[this.pos + i] = out[from + i]!
       this.pos += len
     }
+    return false
   }
 }
 
 /** an LZMA stream (7z's coder `030101`, 5 property bytes) into `size` bytes */
-export function lzma(input: Uint8Array, props: Uint8Array, size: number): Uint8Array {
+export function* lzma(
+  input: Uint8Array,
+  props: Uint8Array,
+  size: number,
+): Generator<void, Uint8Array> {
   const decoder = new LzmaDecoder(new Uint8Array(size))
   decoder.setProps(props[0] ?? 0)
   decoder.resetState()
-  decoder.decode(new RangeDecoder(input, 0), size, true)
+  yield* decoder.decode(new RangeDecoder(input, 0), size, true)
   return decoder.out
 }
 
 /** an LZMA2 stream (7z's coder `21`) into `size` bytes */
-export function lzma2(input: Uint8Array, size: number): Uint8Array {
+export function* lzma2(input: Uint8Array, size: number): Generator<void, Uint8Array> {
   const decoder = new LzmaDecoder(new Uint8Array(size))
   let at = 0
   let hasProps = false
@@ -287,7 +302,7 @@ export function lzma2(input: Uint8Array, size: number): Uint8Array {
     }
     if (!hasProps) throw new CorruptError()
     if (mode >= 1) decoder.resetState()
-    decoder.decode(new RangeDecoder(input, at), decoder.pos + unpacked, false)
+    yield* decoder.decode(new RangeDecoder(input, at), decoder.pos + unpacked, false)
     at += packed
   }
   if (decoder.pos !== size) throw new CorruptError()

@@ -8,6 +8,11 @@ import { tick } from 'svelte'
 import { afterEach, expect, test, vi } from 'vitest'
 import { mountEditor } from '../src/index'
 
+vi.mock('@gladoffice/platform/slices', async (original) => {
+  const real = await original<typeof import('@gladoffice/platform/slices')>()
+  return { ...real, inSlices: vi.fn(real.inSlices) }
+})
+
 // jsdom has no popovers; the File menu hides its panels on mount
 HTMLElement.prototype.showPopover ??= () => {}
 HTMLElement.prototype.hidePopover ??= () => {}
@@ -64,8 +69,7 @@ test('the tree lists entries; double click and Enter open a file as an unsaved c
   expect(labels).toEqual(['docs', 'readme.txt', 'b.txt'])
   const readme = root.querySelector<HTMLElement>('[data-path="docs/readme.txt"]')!
   readme.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
-  await settle()
-  expect(ctx.openNew).toHaveBeenCalledTimes(1)
+  await vi.waitFor(() => expect(ctx.openNew).toHaveBeenCalledTimes(1))
   const opened = vi.mocked(ctx.openNew!).mock.calls[0]![0]
   expect(opened.name).toBe('readme.txt')
   expect(new TextDecoder().decode(opened.bytes)).toBe('Hello')
@@ -73,10 +77,26 @@ test('the tree lists entries; double click and Enter open a file as an unsaved c
   const list = root.querySelector<HTMLElement>('[role="tree"]')!
   list.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
   list.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-  await settle()
+  await vi.waitFor(() => expect(ctx.openNew).toHaveBeenCalledTimes(2))
   expect(vi.mocked(ctx.openNew!).mock.calls[1]![0].name).toBe('b.txt')
   expect(handle.saveFormats!().map((f) => f.id)).toEqual(['zip'])
   handle.dispose()
+})
+
+test('an entry still unpacking when its archive closes opens nothing', async () => {
+  const { inSlices } = await import('@gladoffice/platform/slices')
+  const ctx = context(file('pack.zip', zip))
+  const root = host()
+  const handle = await mountEditor(root, ctx)
+  await settle()
+  vi.mocked(inSlices).mockClear()
+  root
+    .querySelector<HTMLElement>('[data-path="b.txt"]')!
+    .dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+  handle.dispose()
+  await vi.mocked(inSlices).mock.results[0]!.value
+  await settle()
+  expect(ctx.openNew).not.toHaveBeenCalled()
 })
 
 test('an entry the shell does not open offers only Extract', async () => {
@@ -93,7 +113,7 @@ test('an entry the shell does not open offers only Extract', async () => {
   root
     .querySelector<HTMLElement>('[data-path="b.txt"]')!
     .dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
-  await settle()
+  await vi.waitFor(() => expect(ctx.openNew).toHaveBeenCalled())
   expect(vi.mocked(ctx.openNew!).mock.calls[0]![0].name).toBe('b.txt')
   handle.dispose()
 })
@@ -111,7 +131,7 @@ test('Extract unpacks the chosen entries in archive order, whatever the tree sho
       .dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true }))
   await settle()
   ;[...root.querySelectorAll('button')].find((b) => b.textContent === 'Extract')!.click()
-  await settle()
+  await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalled())
   const saved = vi.mocked(ctx.exportFile).mock.calls[0]![0]
   expect(Object.keys(unzipSync(saved.bytes))).toEqual(['z.txt', 'a.txt'])
 })
@@ -123,7 +143,7 @@ test('without a folder picker, Extract all downloads one zip', async () => {
   await settle()
   const button = [...root.querySelectorAll('button')].find((b) => b.textContent === 'Extract all')!
   button.click()
-  await settle()
+  await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalled())
   const saved = vi.mocked(ctx.exportFile).mock.calls[0]![0]
   expect(saved.name).toBe('pack.zip')
   expect(Object.keys(unzipSync(saved.bytes)).sort()).toEqual(['b.txt', 'docs/readme.txt'])
@@ -160,7 +180,7 @@ test('Extract all downloads the entries it can unpack and names the others', asy
   await settle()
   const button = [...root.querySelectorAll('button')].find((b) => b.textContent === 'Extract all')!
   button.click()
-  await settle()
+  await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalled())
   const saved = vi.mocked(ctx.exportFile).mock.calls[0]![0]
   expect(saved.name).toBe('mixed.zip')
   expect(Object.keys(unzipSync(saved.bytes))).toEqual(['docs/readme.txt'])

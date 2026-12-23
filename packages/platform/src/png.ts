@@ -16,9 +16,9 @@ const CRC = new Uint32Array(256).map((_, n) => {
   return c >>> 0
 })
 
-/** CRC-32 (ISO 3309), as PNG chunks carry it */
-export function crc32(bytes: Uint8Array): number {
-  let c = 0xffffffff
+/** CRC-32 (ISO 3309), as PNG chunks carry it; `before` is the CRC of the bytes in front */
+export function crc32(bytes: Uint8Array, before = 0): number {
+  let c = ~before
   for (let i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]!) & 0xff]! ^ (c >>> 8)
   return (c ^ 0xffffffff) >>> 0
 }

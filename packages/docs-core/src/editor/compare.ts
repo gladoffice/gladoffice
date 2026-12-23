@@ -49,13 +49,25 @@ export function editorBlockTexts(doc: PmNode, originalBlocks: Block[]): string[]
 export function compareParagraphs(left: string[], right: string[]): CompareEntry[] {
   const n = left.length
   const m = right.length
+  // a number per text and typed rows: the table has a cell per pair of paragraphs, 16 million
+  // for two documents of 4,000, and comparing texts in it froze the window
+  const ids = new Map<string, number>()
+  const numbered = (texts: string[]) =>
+    Int32Array.from(texts, (text) => {
+      if (!ids.has(text)) ids.set(text, ids.size)
+      return ids.get(text)!
+    })
+  const a = numbered(left)
+  const b = numbered(right)
+  const Row = Math.min(n, m) < 0x10000 ? Uint16Array : Uint32Array
   // lcs[i][j] = LCS length of left[i:], right[j:]
-  const lcs: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0))
+  const lcs = Array.from({ length: n + 1 }, () => new Row(m + 1))
   for (let i = n - 1; i >= 0; i--) {
-    for (let j = m - 1; j >= 0; j--) {
-      lcs[i][j] =
-        left[i] === right[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1])
-    }
+    const row = lcs[i]
+    const below = lcs[i + 1]
+    const id = a[i]
+    for (let j = m - 1; j >= 0; j--)
+      row[j] = id === b[j] ? below[j + 1] + 1 : Math.max(below[j], row[j + 1])
   }
   const raw: CompareEntry[] = []
   let i = 0
