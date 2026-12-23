@@ -138,8 +138,14 @@ temporary file is made new (`CREATE_NEW` follows nothing), and `ReplaceFileW`, t
 `make_dir`, `list_dir` and `remove_path` work on names in the held folder. The tests run on
 Windows CI only (desktop-ci.md; `folder.rs`): `a folder above a held one cannot be renamed`,
 `a junction above a checked folder is refused` and `a read does not follow a junction or link
-in the held folder`; the real-path comparison runs everywhere (`a handle's real path must be
-the checked one`). A network share is not covered by them. The cost of holding: while one
+in the held folder` (all three passed there, 2026-12-22); the real-path comparison runs
+everywhere (`a handle's real path must be
+the checked one`). The Desktop suite runs the first one again on a FAT32 and an exFAT volume
+and on a network share, which it makes for that (`a folder above a held one cannot be renamed
+on other volumes`, `GLADOFFICE_TEST_VOLUMES`). After `\\?\` a `/` is a letter of the name to
+Windows but a separator once the name is joined to its resolved folder, so such a name, never
+resolved by the system, is not granted (`a verbatim path with a slash is not granted`: it could
+be the 8.3 short name of a hidden file). The cost of holding: while one
 command holds a folder, another program (or another command) cannot remove or rename that
 folder, which only fails that other step for the moment. If Windows CI shows that holding does
 not keep the folders above in place, the steps move to `NtCreateFile` relative to the held
