@@ -564,6 +564,7 @@ it.each([
         value: { id: 'report', file: officeFile('report', 'Data.xls', 'a,b'), accessedAt: 1 },
       },
     ])
+    disk = 'a,b'
     await platform.autosave.put(officeFile('report', 'Data.xlsx', 'workbook'))
     await reload([...session])
     if (from === 'the notice') {

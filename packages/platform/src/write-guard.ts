@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The one check before any write over a file or folder (docs/format/gladaudio.md, Versions
+ * The checks before any write over a file or folder. First (docs/format/gladaudio.md, Versions
  * and extensions): an audio project of a newer version is never written over, in any format
  * (a project, a WAV, a FLAC), by any path (Save, Save As, a folder's Save, the CLI and MCP).
  * Only the target's `project.json` is read: in a ZIP by its central directory, never the
  * whole file. A target that is not there passes; one that is there but cannot be read back
- * to learn its version is refused, never passed in silence.
+ * to learn its version is refused, never passed in silence. Then, for a Save, whether the
+ * file is still as last read or written (docs/spec/shell.md, A file changed on disk).
  */
 import {
   AUDIO_DIRECTORY_CAPS,
@@ -14,6 +15,7 @@ import {
   versionOf,
 } from './audio-package'
 import { PlatformError } from './errors'
+import { sameBytes } from './same-bytes'
 import { centralDirectoryOf, centralRecords, inflateWithin } from './unzip-capped'
 import { GLADAUDIO_MIMETYPE, storedMimetype } from './zip-head'
 
@@ -37,7 +39,13 @@ export const blobReader = (blob: Blob): RangeReader => ({
 
 export type WriteTarget =
   /** `open` gives undefined when the file is not there (a new file) */
-  | { kind: 'file'; name: string; open(): Promise<RangeReader | undefined> }
+  | {
+      kind: 'file'
+      name: string
+      open(): Promise<RangeReader | undefined>
+      /** a Save's: the only contents it may replace */
+      expected?: readonly Uint8Array[] | undefined
+    }
   | { kind: 'folder'; name: string; dir: GuardedFolder }
 
 const newer = (target: WriteTarget) =>
@@ -55,6 +63,30 @@ const unchecked = (target: WriteTarget, cause?: unknown) =>
     'Save file',
     { params: { name: target.name }, ...(cause === undefined ? {} : { cause }) },
   )
+
+export const changedOnDisk = (name: string) =>
+  new PlatformError(
+    `${name} was changed on disk by another program since it was opened here. Nothing was written; save it under another name.`,
+    'changed-on-disk',
+    'Save file',
+    { params: { name } },
+  )
+
+const COMPARED_BYTES = 4 << 20
+
+/**
+ * Whether the file holds these bytes: by its size, then its content in pieces, so a large file
+ * is neither held twice nor compared in one long task. Never by its date, which a sync changes,
+ * a copy keeps and the desktop app's handles do not tell.
+ */
+async function holds(file: RangeReader, bytes: Uint8Array): Promise<boolean> {
+  if (file.size !== bytes.byteLength) return false
+  for (let at = 0; at < file.size; at += COMPARED_BYTES) {
+    const to = Math.min(at + COMPARED_BYTES, file.size)
+    if (!sameBytes(await file.read(at, to), bytes.subarray(at, to))) return false
+  }
+  return true
+}
 
 /** what the version of `json` says about writing over it */
 function judge(target: WriteTarget, json: Uint8Array | undefined): void {
@@ -83,8 +115,11 @@ export async function assertWritableTarget(target: WriteTarget): Promise<void> {
   } catch (error) {
     throw unchecked(target, error)
   }
-  if (storedMimetype(head) !== GLADAUDIO_MIMETYPE) return
-  judge(target, await zipEntryOf(file, 'project.json', AUDIO_PACKAGE_LIMITS.jsonBytes))
+  if (storedMimetype(head) === GLADAUDIO_MIMETYPE)
+    judge(target, await zipEntryOf(file, 'project.json', AUDIO_PACKAGE_LIMITS.jsonBytes))
+  if (!target.expected) return
+  for (const bytes of target.expected) if (await holds(file, bytes)) return
+  throw changedOnDisk(target.name)
 }
 
 async function folderTarget(target: WriteTarget & { kind: 'folder' }): Promise<void> {

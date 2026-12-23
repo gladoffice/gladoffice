@@ -28,6 +28,7 @@ export {
   isEditorNotReady,
   SaveRefusedError,
   isSaveRefused,
+  isChangedOnDisk,
   isPlatformCancellation,
 } from './errors'
 export type { PlatformErrorCode } from './errors'

@@ -179,7 +179,10 @@
   aria-labelledby={dialogs.confirm?.title ? 'confirm-title' : 'confirm-message'}
   aria-describedby="confirm-message"
   bind:this={confirmDialog}
-  onclose={() => dialogs.confirm?.answer(confirmDialog!.returnValue === 'confirm')}
+  onclose={() => {
+    if (confirmDialog!.returnValue === 'other') dialogs.confirm?.other?.pick()
+    dialogs.confirm?.answer(confirmDialog!.returnValue === 'confirm')
+  }}
 >
   <form method="dialog">
     <div class="gladoffice-dialog-header">
@@ -215,6 +218,7 @@
     {/if}
     <div class="gladoffice-dialog-actions">
       {#if !dialogs.confirm?.alone}<button value="cancel">{t('cancel')}</button>{/if}
+      {#if dialogs.confirm?.other}<button value="other">{dialogs.confirm.other.label}</button>{/if}
       <button value="confirm" class="gladoffice-dialog-primary" bind:this={confirmPrimary}
         >{dialogs.confirm?.confirm ?? ''}</button
       >

@@ -1,0 +1,221 @@
+// @vitest-environment jsdom
+// SPDX-License-Identifier: Apache-2.0
+// A file another program changed (docs/spec/shell.md, A file changed on disk): the shell and
+// the platform as they are; only the disk, the editor and the dialogs are played.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { OfficeFile, Platform } from '@gladoffice/platform'
+
+const f = vi.hoisted(() => ({
+  notify: vi.fn(),
+  ask: vi.fn(),
+  record: vi.fn(),
+  platform: {} as Record<string, unknown>,
+}))
+vi.mock('@gladoffice/platform', async (original) => ({
+  ...(await original<object>()),
+  platform: f.platform,
+}))
+vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
+vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
+vi.mock('../src/lib/dialogs.svelte', () => ({
+  askChangedOnDisk: f.ask,
+  askClose: vi.fn(async () => 'discard'),
+  askConfirm: vi.fn(async () => true),
+  // a newer recovery copy is restored
+  askConfirmAnswer: vi.fn(async () => true),
+  askGesture: vi.fn(),
+  askSaveGesture: vi.fn(),
+  askSaveFormat: vi.fn(),
+}))
+vi.mock('../src/lib/ui.svelte', () => ({ ui: {}, settingsClosed: vi.fn() }))
+vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+vi.mock('../src/prefetch', () => ({
+  prefetchEditor: vi.fn(),
+  downloadEditor: vi.fn(async () => {}),
+}))
+vi.mock('../src/versions/store', () => ({ versionStore: () => ({ record: f.record }) }))
+import { MemoryStorage } from '../../../packages/platform/tests/memory-storage'
+
+type Shell = typeof import('../src/lib/workspace.svelte')
+type Tab = import('../src/lib/workspace.svelte').Tab
+const bytesOf = (value: string) => new Uint8Array(new TextEncoder().encode(value))
+const textOf = (file: OfficeFile | undefined) => file && new TextDecoder().decode(file.bytes)
+
+let disk: Record<string, string>
+let storage: MemoryStorage
+let shell: Shell
+let files: Platform['files']
+
+function handleOf(name: string) {
+  const handle = {
+    name,
+    queryPermission: async () => 'granted',
+    isSameEntry: async (other: { name?: string }) => other.name === name,
+    getFile: async () => new File([disk[name] ?? ''], name, { lastModified: 1 }),
+    createWritable: async () => {
+      let pending: Uint8Array = new Uint8Array()
+      return {
+        write: async (bytes: Uint8Array) => void (pending = bytes),
+        close: async () => void (disk[name] = new TextDecoder().decode(pending)),
+      }
+    },
+  }
+  return handle
+}
+
+/** the app started afresh on the same browser storage */
+async function start() {
+  for (const tab of shell?.workspace.tabs ?? []) {
+    tab.closed = true
+    clearTimeout(tab.autosaveTimer)
+  }
+  vi.resetModules()
+  for (const key of Object.keys(f.platform)) delete f.platform[key]
+  // of the shell's own module graph, so that both know one PlatformError
+  const { createPlatform } = await import('@gladoffice/platform/platform')
+  const platform = createPlatform({
+    storage,
+    pickers: () =>
+      ({
+        showOpenFilePicker: async () => [handleOf('report.txt')],
+        showSaveFilePicker: async () => handleOf('mine.txt'),
+      }) as never,
+  })
+  Object.assign(f.platform, platform)
+  files = platform.files
+  shell = await import('../src/lib/workspace.svelte')
+}
+
+const pick = async () => (await shell.openFile((await files.open())[0]!))!
+
+/** the person types: the editor then holds `content` */
+async function edit(tab: Tab, content: string) {
+  if (!tab.mounted)
+    await shell.mountInPage(tab, document.createElement('div'), async () => ({
+      mountEditor: async () => ({
+        save: async () => ({ ...tab.file!, bytes: bytesOf(content) }),
+        dispose() {},
+      }),
+    }))
+  tab.dirty = true
+}
+
+/** the app closed with the tab open, then started */
+async function restart(tab: Tab) {
+  const { id, kind, title, dirty } = tab
+  const session = { tabs: [{ id, kind, fileId: tab.file!.id, title, dirty }], active: id }
+  await start()
+  await (f.platform as unknown as Platform).settings.set('shell.session', session)
+  await shell.restoreSession('home')
+  return shell.workspace.tabs[0]!
+}
+
+beforeEach(async () => {
+  vi.clearAllMocks()
+  f.ask.mockReset()
+  f.record.mockResolvedValue(undefined)
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
+  vi.stubGlobal('requestAnimationFrame', (run: () => void) => setTimeout(run, 0))
+  storage = new MemoryStorage()
+  disk = { 'report.txt': 'monday' }
+  await start()
+  // the shell's modules, on a busy machine
+}, 60_000)
+afterEach(() => {
+  for (const tab of shell.workspace.tabs) {
+    tab.closed = true
+    clearTimeout(tab.autosaveTimer)
+  }
+  vi.unstubAllGlobals()
+})
+
+it('Save asks before it replaces a file changed on disk, and Cancel leaves both as they are', async () => {
+  const tab = await pick()
+  disk['report.txt'] = 'tuesday'
+  await edit(tab, 'mine')
+  f.ask.mockResolvedValue(undefined)
+  expect(await shell.saveTab(tab)).toBe(false)
+  expect(f.ask).toHaveBeenCalledWith('report.txt')
+  expect(disk).toEqual({ 'report.txt': 'tuesday' })
+  expect(tab.dirty).toBe(true)
+  expect(f.notify).not.toHaveBeenCalled()
+})
+
+it('Replace writes the file, and the version history keeps what it replaced', async () => {
+  const tab = await pick()
+  await edit(tab, 'mine')
+  expect(await shell.saveTab(tab)).toBe(true)
+  await vi.waitFor(() => expect(tab.versionKept).toBeDefined())
+  disk['report.txt'] = 'tuesday'
+  tab.dirty = true
+  f.ask.mockResolvedValue('replace')
+  expect(await shell.saveTab(tab)).toBe(true)
+  expect(disk).toEqual({ 'report.txt': 'mine' })
+  await vi.waitFor(() => expect(f.record).toHaveBeenCalledTimes(2))
+  expect(textOf(await f.record.mock.calls[1]![1])).toBe('tuesday')
+  // its own write raises no question
+  tab.dirty = true
+  expect(await shell.saveTab(tab)).toBe(true)
+  expect(f.ask).toHaveBeenCalledTimes(1)
+})
+
+it('Save As in the question writes another file, which the tab then keeps', async () => {
+  const tab = await pick()
+  disk['report.txt'] = 'tuesday'
+  await edit(tab, 'mine')
+  f.ask.mockResolvedValue('save-as')
+  expect(await shell.saveTab(tab)).toBe(true)
+  expect(disk).toEqual({ 'report.txt': 'tuesday', 'mine.txt': 'mine' })
+  expect(tab.title).toBe('mine.txt')
+})
+
+it('an AI that saves over a file changed on disk gets the reason, and no question', async () => {
+  const tab = await pick()
+  disk['report.txt'] = 'tuesday'
+  await edit(tab, 'mine')
+  const onError = vi.fn()
+  expect(await shell.saveTab(tab, false, { agent: true, onError })).toBe(false)
+  expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'changed-on-disk' }))
+  expect(f.ask).not.toHaveBeenCalled()
+  expect(disk['report.txt']).toBe('tuesday')
+})
+
+it('unsaved work restored after a restart still asks, also when the stored copy is the changed file', async () => {
+  let tab = await pick()
+  await edit(tab, 'mine')
+  disk['report.txt'] = 'tuesday'
+  // stores the file as it is now
+  await pick()
+  await vi.waitFor(() => expect(tab.baseDigest).toBeDefined())
+  await shell.autosave(tab)
+  tab = await restart(tab)
+  expect([textOf(tab.recoveryFile), tab.dirty]).toEqual(['mine', true])
+  await edit(tab, 'mine too')
+  expect(await shell.saveTab(tab)).toBe(false)
+  expect(f.ask).toHaveBeenCalledTimes(1)
+  expect(disk['report.txt']).toBe('tuesday')
+})
+
+it('unsaved work restored on an unchanged file saves without a question', async () => {
+  let tab = await pick()
+  await edit(tab, 'mine')
+  await shell.autosave(tab)
+  tab = await restart(tab)
+  await edit(tab, 'mine too')
+  expect(await shell.saveTab(tab)).toBe(true)
+  expect(f.ask).not.toHaveBeenCalled()
+  expect(disk['report.txt']).toBe('mine too')
+})
+
+it('a tab reopened unsaved on a version saves over the file it was read from without a question', async () => {
+  const tab = await pick()
+  const { reopenUnsaved } = await import('../src/lib/workspace/tabs')
+  const next = (await reopenUnsaved(tab, { ...tab.file!, bytes: bytesOf('older') }))!
+  await edit(next, 'older')
+  expect(await shell.saveTab(next)).toBe(true)
+  expect(f.ask).not.toHaveBeenCalled()
+  expect(disk['report.txt']).toBe('older')
+})

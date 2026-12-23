@@ -288,7 +288,8 @@ describe('browser storage is full', () => {
     const [first] = await platform.files.open()
     const [again] = await platform.files.open()
     expect(again!.id).toBe(first!.id)
-    await platform.files.save({ ...first!, bytes: new TextEncoder().encode('edited') }).catch(
+    const edited = { ...first!, bytes: new TextEncoder().encode('edited') }
+    await platform.files.save(edited, { base: first!.bytes }).catch(
       // written to disk; only the browser copy could not be
       (error: { result: { method: string } }) => expect(error.result.method).toBe('file-system'),
     )

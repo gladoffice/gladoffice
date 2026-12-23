@@ -193,6 +193,14 @@ export class Tab {
    * report): it has no own `file`, so its first Save asks where, starting from this one.
    */
   seed?: OfficeFile
+  /**
+   * The bytes on disk its unsaved work was made on, where they are not `file`'s (a version
+   * Restore opened, a recovery copy of an earlier file: null); a Save may replace only these
+   * unasked (docs/spec/shell.md, A file changed on disk).
+   */
+  base?: Promise<Uint8Array | null> | undefined
+  /** those bytes' digest once counted, for its recovery copies (`OfficeFile.base`) */
+  baseDigest?: string | undefined
   /** the seed is a restored recovery copy: the start it was made from is gone (shell.md, Restore) */
   seedIsRecovery = false
   frame?: HTMLIFrameElement

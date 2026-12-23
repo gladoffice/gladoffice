@@ -65,6 +65,11 @@ export interface OfficeFile {
    * copy without it (an older version's) never does so unasked.
    */
   keepsTags?: true
+  /**
+   * A recovery copy's: the digest of the file its edits were made on, so that a file changed on
+   * disk is not taken for it after a restart (docs/spec/shell.md, A file changed on disk).
+   */
+  base?: string
 }
 
 /** What a linked tab writes back to (docs/spec/shell.md, Linked tabs). */
@@ -624,6 +629,14 @@ export interface SaveOptions {
    * Dialog start folder).
    */
   startFrom?: string
+  /**
+   * The file as the tab last read or wrote it, null when that is not known: a plain Save over
+   * any other content fails with `changed-on-disk` (docs/spec/shell.md, A file changed on
+   * disk). Without it the stored copy counts.
+   */
+  base?: Uint8Array | null
+  /** the user chose to replace the file as it is on disk now */
+  replace?: true
 }
 export type RenameOutcome = 'save-as' | 'none'
 export interface SaveResult {
@@ -662,9 +675,10 @@ export interface Platform {
     export(file: OfficeFile): Promise<ExportMethod>
     /**
      * A stored file. `ask`: the user opens it, so one kept on disk only may ask for permission,
-     * says why it cannot be read, and is stored again.
+     * says why it cannot be read, and is stored again. That and `disk` give the file as it is
+     * on disk now, where it may be read without asking, else the stored copy.
      */
-    get(id: string, options?: { ask?: boolean }): Promise<OfficeFile | undefined>
+    get(id: string, options?: { ask?: boolean; disk?: boolean }): Promise<OfficeFile | undefined>
     /**
      * A tab restored from the last session takes its file's stored handle back, so `path`
      * knows it (a git folder's history; docs/spec/git-folder.md). Whether it has one.

@@ -2965,6 +2965,34 @@ front tab only`, `a kept save is dropped when the editor could not open in time`
     the tab unsaved. Test in Docs, Design, Image, Audio, Music, Code & Text, SVG Vector and
     3D: `an edit made while a save writes keeps the tab unsaved`
   - With the File System Access API, the file is written in place.
+  - **A file changed on disk** (2026-12-24). No Save replaces a file that is not as this tab last
+    read or wrote it, unless the person says so: Ctrl/⌘S, the save in a close question, an
+    agent's, a package folder's, on the web and in the desktop app.
+    - The check is one place, `packages/platform/src/write-guard.ts` (`folder-changes.ts` for a
+      package folder), once the write permission is granted and right before the write. It
+      compares the size, then the bytes in pieces of 4 MB up to the first that differs, with
+      `SaveOptions.base`: the bytes the tab last read or wrote. Never a date: a sync changes it,
+      a copy keeps it, and the desktop app's handles tell none. Opening a file costs
+      nothing more, and no further copy of it is held in memory. An unchanged file is read once per Save,
+      however large; one of another size is not read at all.
+    - Its own writes never raise the question: a file that already holds the bytes being saved
+      passes (a save written though it was reported as failed), and so does one a sync wrote
+      again unchanged. A file no longer there is written anew. A folder's text entries that
+      differ only in their line ends are the same.
+    - The question names the file, with **Replace**, **Save As** (the primary button, so Enter
+      never replaces) and **Cancel**. Save As opens the picker on that button's own click; if
+      the browser no longer counts it, "ready to save" asks for another (above). After Replace
+      the version history also keeps what was replaced (version-history.md). An agent gets the
+      error `stale` with the reason instead of a question, and nothing is written.
+    - A recovery copy carries the digest of the file its edits were made on (`OfficeFile.base`).
+      A tab restored from it on any other file asks at its next Save. The digest is counted
+      ahead, as the file opens (which a second pick needs anyway) and after each save, in a
+      worker from 1 MB on, so no recovery copy waits for it; a copy written before it is
+      counted goes without, and the stored copy then counts as the file.
+    - Tests: `packages/platform/tests/disk-changes.test.ts` (`a file changed on disk`, `a package
+folder changed on disk`), `apps/web/tests/disk-changes.test.ts`, `shell: the question about a
+file changed on disk answers Replace, Save As or nothing`
+      (`apps/web/tests/components/dialog-frame.test.ts`), `e2e/web/disk-changes.spec.ts`.
   - A save whose destination the user picked (Save As, or a Save the picker had to place: a
     file with no handle) onto a file already known under another id (another tab shows it,
     or a recent file) makes the saving tab's id the one that writes that file: the other id

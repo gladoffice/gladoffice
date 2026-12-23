@@ -403,6 +403,11 @@ export const en = {
   errorOtherKind: '{name} holds another kind of GladOffice document; choose another name.',
   errorUncheckedTarget:
     '{name} could not be read to check that it is not a newer GladOffice project; save it under another name.',
+  // another program changed the file since it was opened here (docs/spec/shell.md, A file
+  // changed on disk); the question follows this sentence, with Replace, Save As and Cancel
+  errorChangedOnDisk: '“{name}” was changed on disk by another program since it was opened here.',
+  changedOnDiskAsk: 'Replace it with your version, or save your version under another name?',
+  changedOnDiskReplace: 'Replace',
   // a desktop save on Windows refused: a rename would drop the file's own permissions
   // (docs/spec/desktop-atomic-save.md)
   errorPermissionsNotKept: "This file's permissions can't be kept — save under another name.",
