@@ -52,6 +52,24 @@ export interface AgentSurfaceRun<S> {
    * item (page, image), not per percent; outside a tool call it does nothing.
    */
   progress(progress: AgentProgress): void
+  /** Refuses the call as `stale` when its places moved: again after a wait, before it commits. */
+  assertPlaces(): void
+}
+
+/**
+ * What a call's line numbers, cell addresses or page numbers count on (docs/spec/agent-rpc.md,
+ * Places): once the person moved them, an edit by them is refused until the model reads again.
+ */
+export interface AgentPlaces {
+  /** An identity that differs after each change of the person that may move a place. */
+  now(): unknown
+  /** Whether an edit tool's call names a place. */
+  used(call: AgentToolCall): boolean
+  /** The tools whose result shows the places as they are. */
+  shown: RegExp
+  /** The words for the refusal: what moved, and the tool to read with. */
+  words: string
+  read: string
 }
 
 export interface AgentSurfaceHost<S> {
@@ -65,6 +83,7 @@ export interface AgentSurfaceHost<S> {
   tools(selection: S | null): AgentToolCapability[]
   /** Whether the document can be edited now; true when omitted. */
   editable?(): boolean
+  places?: AgentPlaces
   /** The live selection, captured by value; null when nothing is selected. */
   selection(): S | null
   summarize(selection: S): string
@@ -139,6 +158,10 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
     return result
   }
   const closed = () => fail<never>('disposed', 'The editor was closed.')
+  const places = host.places
+  /** The places as the model last saw them: its context, a read or its own edit. */
+  let seen: { at: unknown } | undefined
+  const moved = () => !!places && !!seen && !Object.is(places.now(), seen.at)
 
   return {
     captureSelection(selection) {
@@ -175,6 +198,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           id = capture(selection)
         }
         const entries = catalog(selection)
+        const at = places?.now()
         const context: AgentContext = {
           manifest: {
             domain: host.domain,
@@ -187,6 +211,8 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           document: await host.document(selection),
           selection: id && selection !== null ? { id, summary: host.summarize(selection) } : null,
         }
+        // during a run the dock may look for itself: the model sees only its own reads
+        if (!active) seen = { at }
         return ok(context)
       } catch (error) {
         return failure(error)
@@ -212,6 +238,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
             /* Reporting progress is best effort. */
           }
         },
+        assertPlaces() {},
       }
       active = run
       return ok(null)
@@ -238,7 +265,23 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
             })
           // calls are serialized: the run's reports belong to this call until it settles
           run.reporter = options?.onProgress
-          return ok(bounded(await host.execute(structuredClone(call), run)))
+          const at = places?.now()
+          let fresh = true
+          run.assertPlaces = () => {
+            fresh = !moved()
+            if (!fresh && entry.effect === 'edit' && places!.used(call))
+              throw new AgentSurfaceError(
+                'stale',
+                `The user edited the document since you last read it, so its ${places!.words} may have moved. Nothing was changed; read it again (${places!.read}), then edit.${run.selection === null ? '' : ' The selection of the request may have moved too: find it by its content.'}`,
+              )
+          }
+          run.assertPlaces()
+          const result = await host.execute(structuredClone(call), run)
+          // an edit of the run's own moves the places it knows; one made over the person's
+          // unseen change does not show that change
+          if (result.mutated ? fresh : !result.isError && places?.shown.test(call.name))
+            seen = { at: result.mutated ? places?.now() : at }
+          return ok(bounded(result))
         } catch (error) {
           return failure(error)
         } finally {
@@ -281,6 +324,8 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           .find((candidate) => candidate.tool.name === call.name)
         if (!entry?.destructive || call.inputError || (entry.effect === 'edit' && !editable()))
           return ok(null)
+        // execute refuses it: nothing to ask about
+        if (moved() && places!.used(call)) return ok(null)
         return ok(await entry.destructive(structuredClone(call.input), runId))
       } catch {
         // an edit the predicate cannot judge fails closed: the dock asks the user

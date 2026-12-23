@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { AgentSurfaceError, createAgentSurface, SAVE_THROUGH_WORKSPACE } from '../src/agent-surface'
 import type { AgentToolCapability, UndoStatus } from '../src/agent'
 
@@ -240,6 +240,74 @@ describe('agent surface helper', () => {
       ok: true,
       value: null,
     })
+  })
+})
+
+describe('places', () => {
+  it('an edit by a place the person moved is refused until the model reads, also after a wait', async () => {
+    let lines = ['a', 'b']
+    let loaded: (() => void) | undefined
+    const tool = (name: string, effect: 'read' | 'edit'): AgentToolCapability => ({
+      tool: { name, description: name, inputSchema: {} },
+      effect,
+      destructive: () => ({ kind: 'delete-content', count: 1 }),
+    })
+    const surface = createAgentSurface<string>({
+      domain: 'text',
+      systemPrompt: () => '',
+      tools: () => [tool('read', 'read'), tool('guide', 'read'), tool('set', 'edit')],
+      places: {
+        now: () => lines,
+        used: (call) => call.input.line !== undefined,
+        shown: /^read$/,
+        words: 'line numbers',
+        read: 'read',
+      },
+      selection: () => 'b',
+      summarize: (s) => s,
+      document: () => lines.join('\n'),
+      async execute({ name, input }, run) {
+        if (name !== 'set') return { output: '', summary: '' }
+        if (input.slow) await new Promise<void>((resolve) => (loaded = resolve))
+        run.assertPlaces()
+        lines = [...lines, 'mine']
+        return { output: '', summary: '', mutated: true }
+      },
+      undoRun: () => 'gone',
+    })
+    const context = await surface.inspect({})
+    const selectionId = context.ok ? context.value.selection!.id : ''
+    await surface.beginRun({ runId: 'r', selectionId, attachmentIds: [] })
+    const run = (name: string, input = {}) =>
+      surface.execute({ runId: 'r', call: call(name, input) })
+    const assess = () => surface.assess!({ runId: 'r', call: call('set', { line: 1 }) })
+    const typed = () => (lines = ['typed', ...lines])
+    expect(await run('set', { line: 1 })).toMatchObject({ ok: true })
+    expect(await run('set', { line: 1 })).toMatchObject({ ok: true })
+    expect(await assess()).toMatchObject({ value: { kind: 'delete-content' } })
+
+    typed()
+    const refused = await run('set', { line: 1 })
+    expect(refused).toMatchObject({ ok: false, code: 'stale' })
+    expect(!refused.ok && refused.message).toContain('selection of the request may have moved')
+    // execute refuses it: the dock has nothing to ask
+    expect(await assess()).toEqual({ ok: true, value: null })
+    // a guide, the dock looking for itself and an edit without a place show the model nothing
+    await run('guide')
+    await surface.inspect({})
+    expect(await run('set')).toMatchObject({ ok: true })
+    expect(await run('set', { line: 1 })).toMatchObject({ ok: false, code: 'stale' })
+    await run('read')
+    expect(await run('set', { line: 1 })).toMatchObject({ ok: true })
+
+    // the person types while the call waits for a picture
+    const slow = run('set', { line: 1, slow: true })
+    await vi.waitFor(() => expect(loaded).toBeDefined())
+    typed()
+    const now = lines
+    loaded!()
+    expect(await slow).toMatchObject({ ok: false, code: 'stale' })
+    expect(lines).toBe(now)
   })
 })
 

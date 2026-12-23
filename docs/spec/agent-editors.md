@@ -939,7 +939,9 @@ Docs: [docs-shared-agent.md](docs-shared-agent.md), Browser adapter mount;
   stay with the mount's save path. Its step summary, which the dock shows as given, is
   in the interface language and says what changed where ("Inserted 3 lines at line 12",
   "Deleted …", "Changed …"), as are the read and render summaries (`text step summaries
-say which lines changed, in the interface language`).
+say which lines changed, in the interface language`). Ops by line number are refused once the
+  user typed, until the agent reads again ([agent-rpc.md](agent-rpc.md), Places; the artboard's
+  page indexes, Sheets' addresses and PDF's page numbers alike).
 - `text_diff {}` returns the unified diff from the file as it is on disk now to the open
   text (the shared `textDiff`; editors/code-text.md, Compare), or says the file has none on
   disk. The MCP `text_diff {file, from}` diffs two files with the same function.

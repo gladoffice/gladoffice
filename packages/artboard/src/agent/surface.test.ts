@@ -518,6 +518,42 @@ describe('artboard agent surface', () => {
     await run.end()
   })
 
+  it('ops by page index after the user moved the pages are refused until the agent reads again', async () => {
+    const slides = deck()
+    slides.pages.push(createPage())
+    const { begin } = open(slides)
+    const run = await begin('pages')
+    const second = editor.doc.pages[1]!.id
+    editor.mapDocument((d) => void d.pages.unshift(createPage()))
+    const now = editor.doc
+    for (const [name, input] of [
+      ['design_apply', { ops: [{ op: 'deleteSlide', page: 1 }] }],
+      ['design_apply', { ops: [{ op: 'addPage', after: 1 }] }],
+      ['design_apply', { ops: [{ op: 'movePage', page: second, to: 0 }] }],
+      ['set_slide_notes', { page: 1, text: 'Wrong slide' }],
+      ['add_slide', { after: 1 }],
+      // a rewrite of every page would take the new one away
+      ['write_design', { document: {} }],
+    ] as const) {
+      const refused = await run.call(name, input)
+      expect(refused).toMatchObject({ ok: false, code: 'stale' })
+      expect(!refused.ok && refused.message).toContain('design_read')
+    }
+    expect(editor.doc).toBe(now)
+    // an id still names its page
+    expect(
+      await run.call('design_apply', { ops: [{ op: 'setFill', page: second, fill: '#00aa88' }] }),
+    ).toMatchObject({ ok: true, value: { mutated: true } })
+    expect(await run.call('set_slide_notes', { page: 2, text: 'x' })).toMatchObject({ ok: false })
+    await run.call('design_read', {})
+    expect(await run.call('set_slide_notes', { page: 2, text: 'Second' })).toMatchObject({
+      ok: true,
+      value: { mutated: true },
+    })
+    expect(editor.doc.pages.find((p) => p.id === second)!.notes).toBe('Second')
+    await run.end()
+  })
+
   it('marks removing slides or pages and replacing a design with content for the dock to confirm', async () => {
     const slides = deck()
     slides.pages.push(createPage(), createPage())

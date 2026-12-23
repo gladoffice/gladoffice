@@ -140,6 +140,44 @@ execution and `undoRun`. A tool reports progress with `run.progress({ done, tota
 the helper hands each report to the running call's `onProgress`. Every editor uses it: Code & Text, the artboard editors,
 Docs, Sheets and PDF ([pdf-agent.md](pdf-agent.md)).
 
+## Places
+
+A model names lines, cells and pages by number, as it last saw them: in its context, in a
+read or after its own edit. An edit the person makes moves them, and the person's edit always
+wins: an edit tool's call that names such a place is then refused as `stale`, nothing changes,
+and the message says what may have moved and which tool to read with. A read clears it, so the
+run goes on. The host's `places` (`AgentPlaces`) says what to compare, which calls name a place
+and which tools show them; the helper does the rest:
+
+- An edit that names no place (text found by its words, an element by its id) still runs,
+  but it does not show the model what the person changed: places stay refused.
+- The dock's `inspect` during a run (its own look at the context) does not clear it.
+- A tool that waits (a picture, a template) asks again with `run.assertPlaces()` as it commits.
+- A call that will be refused is not asked about (`assess` answers null).
+
+| Editor      | Changes when                           | Calls that name a place                                                         |
+| ----------- | -------------------------------------- | ------------------------------------------------------------------------------- |
+| Code & Text | the text changes                       | `text_apply` with any op but `replaceText`                                      |
+| Artboard    | pages are added, removed or moved      | ops with a page index, `movePage`; `write_…` and `apply_template` (whole pages) |
+| Sheets      | the person makes any undoable step     | `propose_operations`, except the workbook's Info                                |
+| PDF         | the person makes a step of the history | edits with page numbers                                                         |
+
+Docs has its own check of block indexes ([docs-shared-agent.md](docs-shared-agent.md), Edits by
+block index).
+
+- `an edit by a place the person moved is refused until the model reads, also after a wait`
+  (`packages/platform/tests/agent-surface.test.ts`)
+- `a run refused after the user typed reads again and goes on`
+  (`packages/ai-web/tests/agent-skill.test.ts`)
+- `ops by line number after the user typed are refused until the agent reads again`
+  (`apps/code/tests/agent-surface.test.ts`)
+- `ops by page index after the user moved the pages are refused until the agent reads again`
+  (`packages/artboard/src/agent/surface.test.ts`)
+- `cell addresses after a manual edit are refused until the agent reads again`
+  (`apps/sheets/tests/shared-agent.test.ts`)
+- `page numbers after a manual edit are refused until the agent reads again`
+  (`apps/pdf/tests/app/pdf-agent-document.test.ts`)
+
 ## RPC
 
 `createAgentRpcClient({ sessionId, send, timeoutMs, maxMs })` returns a surface

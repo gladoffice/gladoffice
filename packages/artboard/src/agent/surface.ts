@@ -337,6 +337,8 @@ export function createArtboardAgentSurface(
   const marks = options.annotate ?? annotations
   const piece = options.piece
   const runs = new Map<string, RunSteps>()
+  /** the running call's: asked again as it commits, a picture or a template may have loaded */
+  let assertPlaces = () => {}
   /** the document a review round may put back, by run (design_check snapshot and restore) */
   const snapshots = new Map<string, () => ArtboardDocument | null>()
   /**
@@ -405,6 +407,7 @@ export function createArtboardAgentSurface(
     const past = store.past
     const branches = store.branches
     const previous = runs.get(runId)
+    assertPlaces()
     if (!change()) return false
     if (whole) store.opened++
     // the AI's change landed: sent annotations are done (docs/spec/ai.md, Annotate for AI)
@@ -526,6 +529,18 @@ export function createArtboardAgentSurface(
           : []),
       ].join('\n'),
     editable: () => !store.masterView,
+    places: {
+      now: () => (store.masterView?.slides ?? store.doc.pages).map((page) => page.id).join(),
+      // a template or a rewrite takes the place of pages the agent has not seen
+      used: (call) =>
+        /^(write_\w+|apply_template)$/.test(call.name) ||
+        /"(?:page|after|duplicate)":"?\d+"?[,}]|"page:\d|"op":"movePage"/.test(
+          JSON.stringify(canonicalDesignInput(call.name, call.input)),
+        ),
+      shown: /^(design_read|design_check|render)$/,
+      words: 'page numbers',
+      read: 'design_read',
+    },
     selection: () => {
       const page = store.page
       if (!page || store.masterView) return null
@@ -603,6 +618,7 @@ export function createArtboardAgentSurface(
       )
     },
     async execute(call, run) {
+      assertPlaces = run.assertPlaces
       const input = canonicalDesignInput(call.name, call.input)
       const edited = (output: unknown, summary: string): ToolExecution => ({
         output: json(withEmptyPages(output)),

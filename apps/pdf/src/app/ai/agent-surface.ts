@@ -553,6 +553,14 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     domain: 'pdf',
     systemPrompt: () => SYSTEM_PROMPT,
     tools: (selection) => advertised(catalog(selection)),
+    // the history's last step: the document also counts repairs the editor makes by itself
+    places: {
+      now: () => historyStore.getState().past.at(-1),
+      used: (call) => /"(?:pages?|after|beforePage|order)":/.test(JSON.stringify(call.input)),
+      shown: /^(pdf_read_pages|pdf_text_search|pdf_\w+_list|render)$/,
+      words: 'page numbers',
+      read: 'pdf_pages_list or pdf_read_pages',
+    },
     // A selection comes from the PDF's own Ask AI capture, never the dock's inspect.
     selection: () => null,
     summarize: (selection) => {

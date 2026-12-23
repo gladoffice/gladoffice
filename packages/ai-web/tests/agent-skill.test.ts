@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
+import { AgentLoop, type AgentTransport } from '@gladoffice/agent-core'
 import type { AgentContext, AgentSurface, Reply, ToolExecution } from '@gladoffice/platform'
+import { createAgentSurface } from '@gladoffice/platform/agent-surface'
 import { EDITOR_TIMEOUT_OUTPUT, createSurfaceAgentSkill } from '../src/agent-skill'
 const context: AgentContext = {
   document: 'untrusted document',
@@ -102,5 +104,74 @@ describe('surface-backed agent skill', () => {
     expect((await skill.executeTool({ id: 'b', name: 'edit', input: {} })).isError).toBe(true)
     expect(confirm).toHaveBeenCalledOnce()
     expect(confirm.mock.calls[0]![1]).toBeNull()
+  })
+
+  it('a run refused after the user typed reads again and goes on', async () => {
+    let lines = ['one', 'two']
+    const tool = (name: string) => ({ name, description: name, inputSchema: { type: 'object' } })
+    const surface = createAgentSurface<string>({
+      domain: 'text',
+      systemPrompt: () => '',
+      tools: () => [
+        { tool: tool('read'), effect: 'read' },
+        { tool: tool('edit'), effect: 'edit' },
+      ],
+      places: {
+        now: () => lines,
+        used: () => true,
+        shown: /^read$/,
+        words: 'line numbers',
+        read: 'read',
+      },
+      selection: () => null,
+      summarize: () => '',
+      document: () => lines.join('\n'),
+      execute(call) {
+        if (call.name === 'read') return { output: lines.join('\n'), summary: 'Read' }
+        lines = lines.with(Number(call.input.line), 'TWO')
+        return { output: 'ok', summary: 'Edited', mutated: true }
+      },
+      undoRun: () => 'gone',
+    })
+    const inspected = await surface.inspect({})
+    await surface.beginRun({ runId: 'run', attachmentIds: [] })
+    const results: string[] = []
+    const transport: AgentTransport = {
+      stream(request, cb) {
+        // a model that does as the last tool result says; at first it edits what it saw
+        const last = JSON.stringify(request.messages.at(-1))
+        const call = (name: string, input = {}) =>
+          cb.onToolCall({ id: `c${results.length}`, name, input })
+        results.push(last)
+        queueMicrotask(() => {
+          if (results.length === 1) {
+            lines = ['MINE', ...lines]
+            call('edit', { line: 1 })
+          } else if (last.includes('read it again (read)')) call('read')
+          else if (last.includes('MINE')) call('edit', { line: 2 })
+          else cb.onDelta('Done.')
+          cb.onDone()
+        })
+        return { cancel() {} }
+      },
+    }
+    const done = await new Promise((resolve, reject) => {
+      const loop = new AgentLoop({
+        transport,
+        compaction: false,
+        skill: createSurfaceAgentSkill({
+          surface,
+          context: inspected.ok ? inspected.value : context,
+          runId: 'run',
+          isCurrent: () => true,
+        }),
+        events: { onDone: resolve, onError: reject },
+      })
+      loop.run('Write line two in capitals')
+    })
+    expect(done).toBeDefined()
+    expect(results).toHaveLength(4)
+    expect(results[1]).toContain('(stale)')
+    expect(lines).toEqual(['MINE', 'one', 'TWO'])
   })
 })

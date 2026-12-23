@@ -244,6 +244,40 @@ describe('Code & Text agent surface', () => {
     expect(await undo('edit')).toBe('gone')
   })
 
+  it('ops by line number after the user typed are refused until the agent reads again', async () => {
+    const { view, agent, value } = await open(file('list.txt', utf8('one\ntwo\nthree\n')))
+    value(await agent.inspect({}))
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const call = (name: string, input: Record<string, unknown>) =>
+      agent.execute({ runId: 'r', call: { id: name, name, input } })
+    const typed = (insert: string) =>
+      view.dispatch({ changes: { from: 0, insert }, userEvent: 'input.type' })
+    const text = () => view.state.doc.toString()
+    const line2 = { op: 'replaceLines', from: 2, to: 2, text: 'TWO' }
+    typed('MINE\n')
+    for (const op of [
+      line2,
+      { op: 'insert', line: 2, text: 'x' },
+      { op: 'replace_lines', from: 2, to: 2, text: 'TWO' },
+      { op: 'applyDiff', diff: '@@ -1,0 +2 @@\n+x\n' },
+    ]) {
+      const refused = await call('text_apply', { ops: [op] })
+      expect(refused).toMatchObject({ ok: false, code: 'stale' })
+      expect(!refused.ok && refused.message).toContain('text_read')
+    }
+    // text found by its words is where it is; it does not count as reading
+    value(
+      await call('text_apply', { ops: [{ op: 'replaceText', find: 'three', replace: 'THREE' }] }),
+    )
+    expect(await call('text_apply', { ops: [line2] })).toMatchObject({ code: 'stale' })
+    expect(text()).toBe('MINE\none\ntwo\nTHREE\n')
+    // after a read, and then after the agent's own edits, line numbers count again
+    value(await call('text_read', {}))
+    value(await call('text_apply', { ops: [{ ...line2, from: 3, to: 3 }] }))
+    value(await call('text_apply', { ops: [{ op: 'insert', line: 4, text: 'more' }] }))
+    expect(text()).toBe('MINE\none\nTWO\nmore\nTHREE\n')
+  })
+
   it('text surface keeps UTF-16 encoding through an agent edit', async () => {
     const bytes = new Uint8Array([0xff, 0xfe, 0x48, 0x00, 0x69, 0x00, 0x0d, 0x00, 0x0a, 0x00])
     const { handle, run } = await open(file('utf16.txt', bytes))
