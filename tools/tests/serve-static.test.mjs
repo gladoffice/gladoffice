@@ -40,6 +40,7 @@ test('serve-static answers 404 and keeps running when a file or _headers is miss
     assert.equal((await get('/apps/pdf.html')).headers.get('x-a'), 'clean')
     assert.equal(new URL((await get('/apps/index.html')).url).pathname, '/apps/')
     assert.equal((await get('/apps/none.html')).status, 404)
+    for (const malformed of ['/%zz', '//']) assert.equal((await get(malformed)).status, 400)
     rmSync(join(root, '_headers'))
     rmSync(join(root, 'apps', 'gone.html'))
     assert.equal((await get('/apps/gone')).status, 404)

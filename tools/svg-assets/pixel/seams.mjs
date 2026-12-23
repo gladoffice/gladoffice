@@ -123,13 +123,17 @@ function main(argv) {
   }
   const palettes = loadPalettes()
   const tiles = []
-  for (const file of collectPx(args)) {
+  const broken = []
+  const files = collectPx(args)
+  if (!files.length) throw new Error(`no .px file in ${args.join(', ')}`)
+  for (const file of files) {
     const { asset } = compilePx(readFileSync(file, 'utf8'), palettes)
+    if (!asset) broken.push(`- error px: ${file} does not compile (validate.mjs says why)`)
     if (asset?.tile) tiles.push({ id: asset.id, tile: asset.tile, frames: asset.frames })
   }
   const found = checkTileSeams(tiles)
-  let errors = 0
-  const lines = ['# Tile seams', '', `${tiles.length} tiles checked.`, '']
+  let errors = broken.length
+  const lines = ['# Tile seams', '', `${tiles.length} tiles checked.`, '', ...broken]
   for (const [id, { errors: e, warnings: w }] of [...found].sort()) {
     errors += e.length
     lines.push(`## ${id}`, '')

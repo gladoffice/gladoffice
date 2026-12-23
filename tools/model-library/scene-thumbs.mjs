@@ -145,6 +145,7 @@ export async function renderSceneThumbs({ force = false, port = 4890, maxLoad = 
         writeFileUnshared(join(FILES, entry.thumb), bytes)
         done++
       } catch (error) {
+        process.exitCode = 1
         console.warn(`  ${entry.id}: ${error.message}`)
       }
     }

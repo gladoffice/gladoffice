@@ -355,6 +355,9 @@ function apply(r, { d, dir, wired, queue, ledger, ledgerPath, out, now, ours, in
       `$ bun tools/store-schemes.ts (${schemes.length})`,
       ...`${res.stdout}${res.stderr}`.trim().split('\n').slice(-6),
     )
+    // it rewrote the files: `ours` knows a template by the hash of what is in the catalogue
+    for (const id of schemes) ledger[id].sha = sha256(readFileSync(join(TEMPLATES, `${id}.json`)))
+    writeJson(ledgerPath, ledger)
     if (res.status !== 0) r.problems.push(`store-schemes failed (exit ${res.status})`)
     else r.steps.push(`schemes stored for ${schemes.length}`)
   }

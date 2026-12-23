@@ -112,11 +112,10 @@ const bundleName = ({ category, style }) => `${category}--${style}.json`
 /** Every asset's text in the bundles of `bundlesDir`, by id */
 function readBundles(bundlesDir) {
   const texts = new Map()
-  if (existsSync(bundlesDir))
-    for (const name of readdirSync(bundlesDir).sort())
-      if (name.endsWith('.json'))
-        for (const [id, text] of Object.entries(readJson(join(bundlesDir, name), {}).assets ?? {}))
-          texts.set(id, text)
+  for (const name of readdirSync(bundlesDir).sort())
+    if (name.endsWith('.json'))
+      for (const [id, text] of Object.entries(readJson(join(bundlesDir, name), {}).assets ?? {}))
+        texts.set(id, text)
   return texts
 }
 
@@ -344,11 +343,13 @@ export async function importAssets({
     for (const file of collectFiles([folder])) found.set(basename(file, '.svg'), file)
 
   const indexPath = join(out, 'index.json')
-  const previous = readLibraryIndex(readJson(indexPath, writeLibraryIndex([], LICENSE)))
-  if (!previous) throw new Error(`${indexPath}: unsupported SVG library index`)
+  // only a folder of one's own may start empty
+  const isNew = out !== DEFAULT_OUT && !existsSync(indexPath) && !existsSync(bundlesDir)
+  const { previous, texts } = isNew
+    ? { previous: writeLibraryIndex([], LICENSE), texts: new Map() }
+    : readWholeLibrary(out)
   const batches = new Map(previous.assets.map((entry) => [entry.id, entry.batch]))
   const result = { added: [], replaced: [], unchanged: [], refused: [], pending: [] }
-  const texts = readBundles(bundlesDir)
   const pixelSources = new Map()
   const records = readProvenance(provenance)
   const recorded = new Map()
@@ -536,15 +537,10 @@ export async function importAssets({
 }
 
 /**
- * Rebuilds `index.json` from the bundles alone (svg-asset-library.md, 14, `--reindex`): every
- * entry read again from its file (so a new field such as `colours` fills in), every asset
- * keeping the batch the index had for it (`null` for one it did not know).
+ * The index (`previous`) and the assets' texts of the library in `out`. Throws unless both are
+ * there and hold the same assets: an index written from half a library drops the other half.
  */
-export async function reindexLibrary({
-  out = DEFAULT_OUT,
-  dryRun = false,
-  log = console.log,
-} = {}) {
+function readWholeLibrary(out) {
   const indexPath = join(out, 'index.json')
   const bundlesPath = join(out, 'bundles')
   // an unfetched folder would write an empty index that a later fetch keeps (packs.mjs skips a
@@ -555,9 +551,9 @@ export async function reindexLibrary({
     )
   }
   if (!existsSync(indexPath)) refuse('no index.json')
-  if (!existsSync(bundlesPath)) refuse('no bundles folder')
   const previous = readLibraryIndex(readJson(indexPath))
   if (!previous) throw new Error(`${indexPath}: unsupported SVG library index`)
+  if (!existsSync(bundlesPath)) refuse('no bundles folder')
   const texts = readBundles(bundlesPath)
   // the files are there but do not agree: the index is stale (an older fetch, an edit) and a
   // plain fetch keeps it; the pinned one comes back with --replace
@@ -582,6 +578,21 @@ export async function reindexLibrary({
     )
   if (texts.size !== ids.length)
     stale(`the bundles hold ${texts.size} assets, the index ${ids.length}`)
+  return { previous, texts }
+}
+
+/**
+ * Rebuilds `index.json` from the bundles alone (svg-asset-library.md, 14, `--reindex`): every
+ * entry read again from its file (so a new field such as `colours` fills in), every asset
+ * keeping the batch the index had for it (`null` for one it did not know).
+ */
+export async function reindexLibrary({
+  out = DEFAULT_OUT,
+  dryRun = false,
+  log = console.log,
+} = {}) {
+  const indexPath = join(out, 'index.json')
+  const { previous, texts } = readWholeLibrary(out)
   const batches = new Map(previous.assets.map((entry) => [entry.id, entry.batch ?? null]))
   const index = buildIndex(texts, batches)
   if (dryRun) log(`would write index.json: ${index.assets.length} assets`)

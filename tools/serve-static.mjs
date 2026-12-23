@@ -70,13 +70,20 @@ function pageFile(pathname) {
 }
 
 const server = createServer((request, response) => {
-  const url = new URL(request.url ?? '/', 'http://localhost')
+  let url, pathname
+  try {
+    url = new URL(request.url ?? '/', 'http://localhost')
+    pathname = decodeURIComponent(url.pathname)
+  } catch {
+    // `//` or a malformed `%`
+    response.writeHead(400).end()
+    return
+  }
   const moved = redirected(url)
   if (moved) {
     response.writeHead(moved.status, { Location: moved.location }).end()
     return
   }
-  const pathname = decodeURIComponent(url.pathname)
   const found = pages ? pageFile(pathname) : { file: resolve(root, `.${pathname}`), status: 200 }
   const file = found.file
   for (const [name, value] of Object.entries(headersForPath(rules(), pathname)))
