@@ -144,7 +144,9 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   the SVG library, music, search, 3D models, motion, fonts, the two on-use models and picture
   thumbnails; speech is in the app) and **Everything** (Essentials and every full-size picture).
   Download shows progress and can be paused; downloading again resumes, as each kept file is
-  skipped. Before it starts the app checks the free disk space against what is missing. Files go
+  skipped. Before it starts the app checks the free disk space against what is missing; a disk
+  (or a user's quota) that fills up while it runs stops it with the same message instead of
+  asking the sites for every file left. Files go
   one by one from the sites, six at a time, through a session of their own that reaches only the
   list's sites. A file that cannot be downloaded or does not match its pin is discarded and the
   count is shown. A stop says why in the page's own words (`settingsOfflineStopped`, and
@@ -171,7 +173,10 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   that comes before it is read waits for it; the stale-file prune runs after the window opened, and
   every kept-file answer and download waits for it. Only files named by a SHA-256 count as
   kept, and a kept file whose size no longer matches its pin is dropped and fetched again
-  when asked for.
+  when asked for. Every kept file's size is also checked one by one once the list is read, so
+  one cut short (a crash, a full disk) counts as missing in Settings and Download takes it
+  again. A changed byte that leaves the size alone is not looked for: Remove offline copy and a
+  new download replace it.
 - **The list off the main process.** A worker thread (`offline-worker.ts`, bundled as
   `out/offline-worker.cjs`) reads and parses the list, lists the offline folder, and hands the
   main process typed arrays alone (`offline-pins.ts`, transferred, not copied): the URLs sorted
@@ -199,7 +204,9 @@ long as its pin, so only the SHA-256 refuses it),
 paused`, `files no longer pinned are stale`, `without network a missing picture is answered
 with its kept thumbnail`, `Remove offline copy deletes only files named by a SHA-256`, `a kept
 file cut short is fetched again`, `a request for a file a paused download was fetching still
-gets it`, `the list is taken without blocking and the start waits only for the switch`;
+gets it`, `a download takes a kept file cut short again`, `a disk that fills up stops the
+download and says how much is missing`, `the list is taken without blocking and the start waits
+only for the switch`;
 (`apps/desktop/electron/offline-pins.test.ts`) `a worker thread reads the list and the main
 process gets only byte arrays`, `a list the worker cannot read is refused`, `every pinned URL
 is found by binary search and no other`;

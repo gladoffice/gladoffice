@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it, vi } from 'vitest'
@@ -163,6 +171,22 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
     expect(asked).toEqual(['https://tmpl0.gladoffice.com/svg/library/star.svg'])
   })
 
+  it('a download takes a kept file cut short again', async () => {
+    const dir = join(base, 'short-download')
+    mkdirSync(dir)
+    writeFileSync(join(dir, sha('<svg/>')), '<sv')
+    writeFileSync(join(dir, sha('thumb')), 'thumb')
+    const { asked, offline } = store('short-download')
+    // the size on Settings too, or Download would stay off as if nothing were missing
+    await vi.waitFor(() => expect(offline.status().essentials.kept).toBe('thumb'.length))
+    await offline.download('essentials')
+    expect(asked.sort()).toEqual([
+      'https://font0.gladoffice.com/bangers/font.css',
+      'https://tmpl0.gladoffice.com/svg/library/star.svg',
+    ])
+    expect(readFileSync(join(dir, sha('<svg/>')), 'utf8')).toBe('<svg/>')
+  })
+
   it('a request for a file a paused download was fetching still gets it', async () => {
     const asked: string[] = []
     const slow = 'https://img0.gladoffice.com/cat.webp'
@@ -181,6 +205,29 @@ describe('offline mode (docs/spec/desktop.md, Offline mode)', () => {
     offline.pause()
     expect((await run).paused).toBe(true)
     expect(await (await answer).text()).toBe('full picture')
+  })
+
+  it('a disk that fills up stops the download and says how much is missing', async () => {
+    // ten files, one kept before the disk is full
+    const files = Object.fromEntries(
+      Array.from({ length: 10 }, (_, i) => [`https://tmpl0.gladoffice.com/${i}`, [1, sha(`${i}`)]]),
+    ) as OfflineList['files']
+    const asked: string[] = []
+    const fetcher = (async (url: string) => {
+      asked.push(url)
+      if (url.endsWith('/0')) return new Response('0')
+      await vi.waitFor(() => expect(offline.status().essentials.kept).toBe(1))
+      throw Object.assign(new Error('write'), { code: 'EDQUOT' })
+    }) as typeof fetch
+    const offline = new OfflineStore({
+      dir: join(base, 'full'),
+      list: new Pins(pinBytes({ version: 1, pictures: [], files })),
+      fetcher,
+    })
+    await expect(offline.download('essentials')).rejects.toThrow(/^no-space:9$/)
+    // the six at once and the one after the kept file, not every file left
+    expect(asked.length).toBeLessThanOrEqual(7)
+    expect(offline.status()).toMatchObject({ running: null, failed: 0 })
   })
 
   it('the list is taken without blocking and the start waits only for the switch', async () => {
