@@ -406,7 +406,7 @@ interface Bar {
   (`up`) or the highest (`down`), each 30 ms (at the note's tempo) after the one before,
   the whole spread at most half of the event's sounding length, or of its shortest pitch's
   when a tie or the pedal holds others on (`a rolled chord whose first note is tied on leaves
-  its short notes half their length`); each pitch still ends at the event's end. A chord of one pitch is not rolled. The score draws a wavy line
+its short notes half their length`); each pitch still ends at the event's end. A chord of one pitch is not rolled. The score draws a wavy line
   before the chord (ending in a downward arrowhead at the bottom for `down`).
 - **Chord velocities** (`chordVel`): the velocity of each pitch in `chord`, in the same
   order and of the same length; `vel` stays the velocity of `pitch`. A MIDI chord whose
