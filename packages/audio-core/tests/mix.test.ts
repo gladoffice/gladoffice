@@ -87,15 +87,15 @@ describe('mix', () => {
     const [down, up] = [0.05, 0.6].map((s) => 1 - Math.exp(-1 / (s * RATE)))
     const expected = new Float32Array(length)
     let level = 1
+    let sounding = false
     for (let i = 0; i < length; i++) {
       // each window of 80 frames is all voice, all silence, or half of each: all but silence sounds
-      const start = i - (i % window)
-      const sounding = spoken.subarray(start, start + window).some((v) => v > 0)
+      if (i % window === 0) sounding = spoken.subarray(i, i + window).some((v) => v > 0)
       level += ((sounding ? 10 ** (-12 / 20) : 1) - level) * (sounding ? down! : up!)
       expected[i] = 0.5 * Math.fround(Math.min(1, level))
       expected[i]! += spoken[i]!
     }
-    expect(step.value[0]).toEqual(expected)
+    expect(Buffer.compare(Buffer.from(step.value[0]!.buffer), Buffer.from(expected.buffer))).toBe(0)
   })
 
   it('an edit made between two steps is not in the mix', () => {
