@@ -863,6 +863,8 @@ export function sectionVoice(parts: SectionPart[], options: SpectralVoiceOptions
       // the rendered players end early enough for every delayed copy to end in time
       const length = Math.max(1, v.n - Math.round((ENSEMBLE_MS / 1000) * sr))
       const sources: Float64Array[] = []
+      const energy = (x: Float64Array) => x.reduce((sum, y) => sum + y * y, 0)
+      let expected = 0
       for (let k = 0; k < rendered; k++) {
         const delay = Math.min(length - 1, Math.round(rng.next() * (v.p.timing ?? 0.02) * sr))
         const cents = (2 * rng.next() - 1) * (v.p.spread ?? 6)
@@ -882,6 +884,7 @@ export function sectionVoice(parts: SectionPart[], options: SpectralVoiceOptions
         source.set(one, delay)
         sources.push(source)
         const gain = (0.85 + 0.3 * rng.next()) * scale
+        expected += gain ** 2 * energy(source)
         for (let i = 0; i < length; i++) out[i] = out[i]! + gain * source[i]!
       }
       for (let k = rendered; k < players; k++) {
@@ -890,6 +893,7 @@ export function sectionVoice(parts: SectionPart[], options: SpectralVoiceOptions
         const swing = (0.0005 + 0.0015 * rng.next()) * sr
         const w = (2 * Math.PI * (0.15 + 0.5 * rng.next())) / sr
         const gain = (0.75 + 0.2 * rng.next()) * scale
+        expected += gain ** 2 * energy(source)
         for (let from = 0; from < v.n; from += 256) {
           const to = Math.min(v.n, from + 256)
           let at = from - base - swing * Math.sin(w * from)
@@ -908,7 +912,9 @@ export function sectionVoice(parts: SectionPart[], options: SpectralVoiceOptions
           }
         }
       }
-      return out
+      // players in and out of phase would make one note up to 5 dB louder than the next
+      const level = Math.sqrt(expected / (energy(out) || 1))
+      return out.map((y) => y * level)
     },
   }
 }

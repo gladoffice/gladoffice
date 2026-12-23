@@ -526,6 +526,27 @@ describe('music schema 3 synth', () => {
     )
   const db = (x: Float64Array, from: number, to: number) => 20 * Math.log10(rms(x, sr, from, to))
 
+  it('string section notes do not differ in level by how their players fall in phase', () => {
+    for (const midi of [30, 33, 37, 69]) {
+      const levels = [1, 2, 3, 4, 5, 6].map((seed) =>
+        db(
+          renderVoice(
+            'stringSection',
+            defaults('stringSection'),
+            [midi],
+            0.6,
+            0.7,
+            sr,
+            mulberry32(seed),
+          ),
+          0.1,
+          0.6,
+        ),
+      )
+      expect(Math.max(...levels) - Math.min(...levels), `${midi}`).toBeLessThan(5)
+    }
+  })
+
   it('a loud F sharp 6 on the piano is not lost between its neighbours', () => {
     const level = (midi: number) =>
       db(renderVoice('piano', defaults('piano'), [midi], 0.4, 1, sr, mulberry32(1)), 0, 0.4)

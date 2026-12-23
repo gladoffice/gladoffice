@@ -298,7 +298,9 @@ and the Chebyshev recurrence sin((k+1)ψ) = 2 cos ψ sin(kψ) − sin((k−1)ψ)
 `sectionVoice` plays a section from several models (by the note's range): a third of its
 `players` rendered, each detuned within ±`spread` cents, entering up to `timing` late,
 with its own vibrato, noise and phases, the rest copies of those through slowly swinging
-8-30 ms delays.
+8-30 ms delays; the sum is brought to the power the players have together, or one note would come
+out up to 5 dB louder than the next by how their phases fall (`string section notes do not differ in
+level by how their players fall in phase`).
 
 **Loading.** Data files (spectral models, body responses) live in
 `packages/music-core/models/`, are hashed static assets fetched on demand and never sit
