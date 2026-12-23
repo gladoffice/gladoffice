@@ -681,7 +681,7 @@ comparison table:
   version with what this package does about it ([Updates](#updates)): **Download and
   install** (AppImage, Windows; macOS once signed), **Download** (a `.deb` without our apt source), or "update
   it with your system's software updater" (a `.deb` with it); then downloading, and ready
-  ("installs the next time you start GladOffice").
+  ("installs when you close GladOffice").
 - **Updates**, three choices kept by the app (`updates.json` in its config folder):
   **Check and install automatically** (the default), **Check and tell me**, **Don't
   check**. For a `.deb` a note says that it never updates itself. For the Microsoft Store
@@ -738,14 +738,14 @@ the main process, with our own minisign check before anything installs (owner de
   ([desktop-network.md](desktop-network.md)).
 - **What a new version leads to** (`action`, by the package the app was built as):
 
-  | Package                    | Check and install automatically                                                                            | Ask me            |
-  | -------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------------- |
-  | AppImage                   | downloads in the background, checks the signature and replaces the AppImage file at the next restart       | the Ask me prompt |
-  | Windows (NSIS)             | downloads the installer in the background, checks the signature, and installs it when the user restarts it | the Ask me prompt |
-  | macOS (once signed)        | as Windows                                                                                                 | the Ask me prompt |
-  | `.deb` with our apt source | no check of its own: the system's software updater updates it                                              | the same          |
-  | `.deb` without it          | a notice with **Download** (the release page in the browser)                                               | the same          |
-  | Microsoft Store (MSIX)     | no check of its own: the Store updates it                                                                  | the same          |
+  | Package                    | Check and install automatically                                                                      | Ask me            |
+  | -------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------- |
+  | AppImage                   | downloads in the background, checks the signature and replaces the AppImage file when the app closes | the Ask me prompt |
+  | Windows (NSIS)             | downloads the installer in the background, checks the signature, and installs it when the app closes | the Ask me prompt |
+  | macOS (once signed)        | as Windows                                                                                           | the Ask me prompt |
+  | `.deb` with our apt source | no check of its own: the system's software updater updates it                                        | the same          |
+  | `.deb` without it          | a notice with **Download** (the release page in the browser)                                         | the same          |
+  | Microsoft Store (MSIX)     | no check of its own: the Store updates it                                                            | the same          |
 
   A `.deb` never updates itself: apt owns its files. The `.rpm` (Beta) is treated as a
   `.deb` without our apt source until a dnf repository exists.

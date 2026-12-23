@@ -809,7 +809,17 @@ domain" for this request, and AGENTS.md says so.
   Ready) and installs when the app quits normally. **Update now**: the app quits at once,
   through the close guard (unsaved changes are asked about), installs and starts the new
   version; a quit the user cancels installs nothing until the app does quit. A new download
-  takes back the install an earlier verified one had, until it is verified itself.
+  takes back the install an earlier verified one had, until it is verified itself. The
+  installed version performs the next update, so a fix here first helps the update after it.
+- **Windows: the installer shows its window.** electron-builder's installer removes the old
+  version before it unpacks the new one, so for a while no version is installed. Run
+  silently (`/S`) at quit, nothing says so and Windows shuts down in the middle, which leaves
+  a person without the app. So the app starts it with `--updated` and never `/S`: the small
+  "Installing, please wait..." window of a first install shows, and it holds Windows back from
+  shutting down until the new version is in place. electron-builder opens the app after every
+  install with a window; the hook at the end of `customInstall`
+  (`windows/file-associations.nsh`) ends an update installed at closing before that, so only
+  Update now (`--force-run`) opens it.
 - **Policy kept in Rust.** `updates.rs`'s setting file, which package does what, semver and
   the daily cadence (ten seconds after start when a day has passed, then hourly looking
   whether one has) stay; `tauri-plugin-updater` goes. The main process asks the addon
@@ -904,7 +914,12 @@ Acceptance. Native (`cargo test`, `updates.rs`): `no_check_runs_before_the_first
 (`electron/updates.test.ts`): `the check takes the newest release that carries this
 system's feed, passing over web-only releases`, `no release with this system's feed is no
 update, and a failed request fails the check`, `a copy takes only releases of its own
-channel or a steadier one, as the GitHub provider did`. Page
+channel or a steadier one, as the GitHub provider did`, `the Windows installer shows its
+window, and opens the app only after Update now` (over electron-updater's own class).
+Installer (`scripts/file-associations.test.mjs`): `the installer opens the app after a first
+install and Update now, not after an update at closing`; on Windows the desktop suite runs the
+real installer both ways (`.github/workflows/desktop-suite.yml`, Windows install and
+uninstall). Page
 (`apps/web/tests/components/update-prompts.test.ts`): `the first run asks how to update after
 Home shows, with automatic install preselected`, `closing the first-run question leaves it
 unanswered and it asks again at the next start`, `the first-run question is not shown for a

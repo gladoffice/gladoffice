@@ -67,7 +67,7 @@ export function updateLine(status: UpdateStatus): UpdateLine | undefined {
 
 /**
  * A check or download the app ran by itself is shown as a notice: an update found, or one
- * ready for the next start. Nothing for a check that found nothing or failed.
+ * ready to install. Nothing for a check that found nothing or failed.
  */
 export function updateNotice(status: UpdateStatus): UpdateLine | undefined {
   return status.state === 'available' || status.state === 'ready' ? updateLine(status) : undefined
