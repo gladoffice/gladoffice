@@ -55,7 +55,8 @@ document becomes dirty only after `replaceBytes` installs the snapshot. A refuse
 or failed replacement leaves history, redo and dirty state unchanged.
 
 An undo or redo pressed while another one is restoring runs after it, in the order
-pressed, and a save waits for them, so the file has what they restored. After a text
+pressed; a form field committed meanwhile lands after them, and a save waits for both, so
+the file has what they restored and the field's value. After a text
 edit a restore takes many tasks (the edited page's streams are read again), enough for
 the next key to arrive.
 
@@ -66,6 +67,7 @@ the next key to arrive.
 - `undo and redo pressed during a running undo run after it, in order`
 - `PDF undo keys pressed one task apart after a text edit all count`
 - `PDF Save during a running Undo waits for it and writes the undone document`
+- `PDF a field committed during running Undos lands after them, and the save has it`
 
 ### One history (audit 2026-11-10)
 

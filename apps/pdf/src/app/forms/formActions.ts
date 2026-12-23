@@ -25,6 +25,7 @@ import {
   readDocument,
   runBytesOp,
   runDocumentOp,
+  settleRestores,
   type DocumentOpGuard,
 } from '@/app/document/runDocumentOp';
 import {
@@ -343,6 +344,8 @@ export const formActions = {
     const previous = pendingFieldCommit;
     const work = (async () => {
       if (previous) await previous.catch(() => false);
+      // asked again after each wait: an Undo queued meanwhile may have taken the document
+      for (let restores; (restores = settleRestores());) await restores;
       if (documentStore.getState().sourceGeneration !== sourceGeneration) return false;
       return applyFieldValue(pageIndex, index, value, guard);
     })();

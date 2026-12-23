@@ -319,13 +319,13 @@ export async function mountEditor(
         // The shell takes Ctrl+S before the editor's own handler: end the text edit in
         // progress first, as that handler does, so what the edit commits on blur is saved.
         if (isFocusInContentEditable()) (document.activeElement as HTMLElement | null)?.blur();
+        // an Undo pressed before the save is in the saved file
+        const restored = settleRestores();
+        if (restored) await restored;
         // A form field commits on blur through the async document pipeline, which
         // replaces the document; save what it leaves.
         const settled = settleFieldCommits();
         if (settled !== true && !(await settled)) throw cancelled();
-        // an Undo pressed before the save is in the saved file
-        const restored = settleRestores();
-        if (restored) await restored;
       }
       const before = documentStore.getState();
       if (
