@@ -16,6 +16,7 @@ use gix::objs::tree::{EntryKind, EntryMode};
 use gix::ObjectId;
 
 use crate::git_folder::{Comparison, Files, GitStore, Version};
+use crate::git_repo::{around, err, ready, tip};
 
 /// Who commits when git's configuration names nobody.
 const FALLBACK_NAME: &str = "GladOffice";
@@ -57,7 +58,9 @@ pub const ATTRIBUTES_UPDATED: &str = "Update file settings";
 
 /// The lines of `GITATTRIBUTES` a repository's own `.gitattributes` lacks, added and committed
 /// alone before a save's commit (docs/spec/git-folder.md): only when GladOffice wrote that file
-/// (it holds the first line of `GITATTRIBUTES`), so a user's own settings are never changed.
+/// (it holds the first line of `GITATTRIBUTES`), so a user's own settings are never changed, and
+/// only while the file is as the last version and the index have it, so no edit of the user's
+/// is committed with them. The commit comes first: one refused leaves the file as it was.
 fn update_attributes(repo: &gix::Repository) -> Result<(), String> {
     let Some(root) = repo.workdir() else { return Ok(()) };
     let path = root.join(".gitattributes");
@@ -72,24 +75,23 @@ fn update_attributes(repo: &gix::Repository) -> Result<(), String> {
     if !ours || missing.is_empty() {
         return Ok(());
     }
-    let mut updated = text.clone();
-    if !updated.is_empty() && !updated.ends_with('\n') {
-        updated.push('\n');
+    let name = ".gitattributes";
+    let Some((id, _)) = at_commit(repo, tip(repo)?, name, false)?.remove(name) else { return Ok(()) };
+    let kept = repo.find_blob(id).map_err(err)?.data.to_str_lossy().into_owned();
+    let staged = repo.index_or_empty().map_err(err)?.entry_by_path(name.into()).map(|entry| entry.id);
+    // by line: a checkout may have given the file other line ends
+    if staged != Some(id) || !text.lines().eq(kept.lines()) {
+        return Ok(());
     }
-    for line in missing {
-        updated.push_str(line);
-        updated.push('\n');
-    }
-    std::fs::write(&path, updated).map_err(err)?;
-    commit_path(repo, &path, ".gitattributes", ATTRIBUTES_UPDATED, None)?;
-    Ok(())
+    let add = |text: &str| {
+        let gap = if text.is_empty() || text.ends_with('\n') { "" } else { "\n" };
+        format!("{text}{gap}{}\n", missing.join("\n")).into_bytes()
+    };
+    commit_path(repo, &path, name, ATTRIBUTES_UPDATED, Some(&vec![(String::new(), add(&kept))]))?;
+    crate::write_atomically(&path, &add(&text))
 }
 
 pub struct Gix;
-
-fn err(error: impl std::fmt::Display) -> String {
-    error.to_string()
-}
 
 /// A blob's id and its tree entry kind (a file, or an executable one).
 type Blob = (ObjectId, EntryKind);
@@ -101,47 +103,16 @@ fn open(document: &Path) -> Result<(gix::Repository, String), String> {
     if std::fs::symlink_metadata(document).is_ok_and(|meta| meta.file_type().is_symlink()) {
         return Err("The document is a link to another file; open that file to keep its history.".into());
     }
+    // a submodule, or a folder the user made a repository: the folder around it would take over
+    // its files
+    if document.join(".git").exists() {
+        return Err("The document's folder is a git repository of its own: GladOffice keeps no history of it.".into());
+    }
     let start = document.parent().ok_or("The document has no folder.")?;
-    let repo = discover(start)?;
+    let repo = around(start)?.ok_or("The history of this folder is gone: its .git folder was moved or removed.")?;
     let rel = relative(&repo, document)?;
     Ok((repo, rel))
 }
-
-/// The repository around `start`. A linked worktree counts only when its administrative
-/// folder names this worktree's own `.git` file: a copy of a worktree's folder carries the
-/// same pointer, and would move the original worktree's branch and index.
-fn discover(start: &Path) -> Result<gix::Repository, String> {
-    // a `.git` that is a link (to a folder or a file) is git data kept elsewhere: a copy that
-    // links the original's would move its branch
-    let found = start.ancestors().find_map(|dir| std::fs::symlink_metadata(dir.join(".git")).ok());
-    if found.is_some_and(|meta| meta.file_type().is_symlink()) {
-        return Err(ELSEWHERE.into());
-    }
-    let repo = gix::discover(start).map_err(err)?;
-    // the `.git` of the worktree git opened, which may lie above one the walk stopped at
-    let own = repo.workdir().map(|dir| dir.join(".git"));
-    if own.as_deref().is_some_and(|own| std::fs::symlink_metadata(own).is_ok_and(|meta| meta.file_type().is_symlink())) {
-        return Err(ELSEWHERE.into());
-    }
-    let pointer = own.filter(|pointer| pointer.is_file());
-    if repo.git_dir().join("commondir").is_file() {
-        // the backlink may be relative to the administrative folder (worktree.useRelativePaths)
-        let named = std::fs::read_to_string(repo.git_dir().join("gitdir")).ok();
-        let named = named.and_then(|named| std::fs::canonicalize(repo.git_dir().join(named.trim())).ok());
-        let own = pointer.and_then(|pointer| std::fs::canonicalize(pointer).ok());
-        if named.is_none() || named != own {
-            return Err("This folder is a copy of another git worktree: GladOffice keeps no history in it.".into());
-        }
-    } else if pointer.is_some() && repo.config_snapshot().string("core.worktree").is_none() {
-        // a `.git` file to a repository kept elsewhere (`git init --separate-git-dir`) names
-        // no folder back, so a copy of the folder cannot be told from it; a submodule's
-        // repository names its folder (`core.worktree`), which a copy is not
-        return Err(ELSEWHERE.into());
-    }
-    Ok(repo)
-}
-
-const ELSEWHERE: &str = "This folder's git data is kept elsewhere: GladOffice keeps no history in it.";
 
 fn relative(repo: &gix::Repository, path: &Path) -> Result<String, String> {
     let root = repo.workdir().ok_or("The history folder has no working folder.")?;
@@ -455,10 +426,6 @@ fn path_id(repo: &gix::Repository, commit: ObjectId, rel: &str) -> Result<Option
     Ok(entry_at(repo, root_tree(repo, commit)?, rel)?.map(|(id, mode)| (id, mode.kind())))
 }
 
-fn head(repo: &gix::Repository) -> Option<ObjectId> {
-    repo.head_id().ok().map(|id| id.detach())
-}
-
 fn now() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -528,10 +495,10 @@ fn locked_index(repo: &gix::Repository) -> Result<(gix::lock::File, gix::index::
         None,
         0,
     )
-    .map_err(|error| format!("The history folder is busy (git's index is locked): {error}"))?;
+    .map_err(|error| format!("Cannot lock git's index of the history folder: {}", err(error)))?;
     let index = if path.exists() {
         gix::index::File::at(&path, repo.object_hash(), false, Default::default())
-            .map_err(|error| format!("Cannot read git's index of the history folder: {error}"))?
+            .map_err(|error| format!("Cannot read git's index of the history folder: {}", err(error)))?
     } else {
         gix::index::File::from_state(gix::index::State::new(repo.object_hash()), path)
     };
@@ -624,12 +591,8 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
     // the index lock first, held until HEAD has moved: no other writer of the index between
     // our read and our write, and nothing to put back when HEAD cannot move
     let (mut lock, mut index) = locked_index(repo)?;
-    // a merge (rebase, cherry-pick…) under way, or the document's own conflicts, are git's to
-    // finish: a save's single-parent commit would mark them resolved. Asked with the lock
-    // held: a merge that started while we waited for it has written its state by then.
-    if repo.state().is_some() {
-        return Err("The history folder is in the middle of a git merge or rebase: finish it in git first.".into());
-    }
+    ready(repo, &index, rel)?;
+    // the document's own conflicts are git's to finish too
     let folder = format!("{rel}/");
     // only the document's entries: a range found by its prefix, never the whole index
     let mine = index.prefixed_entries_range(rel.as_bytes().as_bstr()).unwrap_or(0..0);
@@ -640,7 +603,7 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
     if conflicted {
         return Err("The document has unresolved git conflicts: resolve them in git first.".into());
     }
-    let parent = head(repo);
+    let parent = tip(repo)?;
     let before = visible(rel, at_commit(repo, parent, rel, audio)?);
     let after = scan(repo, document, rel, &before, &index, true, given, audio)?;
     // only the paths the save owns are compared: a kept note beside them is no change, and an
@@ -677,6 +640,10 @@ fn commit_path(repo: &gix::Repository, document: &Path, rel: &str, message: &str
     let taken = |path: &str| after.contains_key(path) || folders.contains(path);
     let mine = index.prefixed_entries_range(rel.as_bytes().as_bstr()).unwrap_or(0..0);
     index.remove_entries(|at, path, entry| {
+        // a tracked file that is now a folder of the document's path
+        if rel.as_bytes().strip_prefix(path.as_bytes()).is_some_and(|rest| rest.starts_with(b"/")) {
+            return true;
+        }
         if !mine.contains(&at) {
             return false;
         }
@@ -784,7 +751,7 @@ fn parse_id(repo: &gix::Repository, version: &str) -> Result<ObjectId, String> {
         return parent.ok_or_else(|| "That version is the first one.".into());
     }
     if version == "HEAD" {
-        return head(repo).ok_or_else(|| "The history has no version yet.".into());
+        return tip(repo)?.ok_or_else(|| "The history has no version yet.".into());
     }
     let id = ObjectId::from_hex(version.as_bytes()).map_err(err)?;
     repo.find_commit(id).map_err(err)?;
@@ -823,8 +790,7 @@ fn frame(repo: &gix::Repository, blobs: &[(String, ObjectId)]) -> Result<Vec<u8>
 
 impl GitStore for Gix {
     fn open_or_init(&self, folder: &Path) -> Result<PathBuf, String> {
-        if gix::discover(folder).is_ok() {
-            let repo = discover(folder)?;
+        if let Some(repo) = around(folder)? {
             return repo.workdir().map(Path::to_path_buf).ok_or_else(|| "That folder's history has no working folder.".into());
         }
         let repo = gix::init(folder).map_err(err)?;
@@ -847,7 +813,7 @@ impl GitStore for Gix {
     fn changes(&self, document: &Path, given: &Files) -> Result<Vec<String>, String> {
         let (repo, rel) = open(document)?;
         let audio = audio_folder(document, Some(given));
-        let before = visible(&rel, at_commit(&repo, head(&repo), &rel, audio)?);
+        let before = visible(&rel, at_commit(&repo, tip(&repo)?, &rel, audio)?);
         let index = repo.index_or_empty().map_err(err)?;
         let after = scan(&repo, document, &rel, &before, &index, false, Some(given), audio)?;
         // the paths the save owns, as its commit compares them: a kept note is no change
@@ -868,7 +834,7 @@ impl GitStore for Gix {
 
     fn log(&self, document: &Path, limit: usize) -> Result<Vec<Version>, String> {
         let (repo, rel) = open(document)?;
-        let Some(tip) = head(&repo) else { return Ok(Vec::new()) };
+        let Some(tip) = tip(&repo)? else { return Ok(Vec::new()) };
         let notes = notes_tree(&repo)?;
         let mut versions = Vec::new();
         // newest first by commit time, also across a merged branch

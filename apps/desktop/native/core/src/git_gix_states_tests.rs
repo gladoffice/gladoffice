@@ -1,0 +1,317 @@
+// SPDX-License-Identifier: Apache-2.0
+//! The git layer on repositories the git program made and left in the states a user's can be in
+//! (docs/spec/git-folder.md, Repositories a save leaves alone). Each one is in a temporary
+//! folder, and git reads no configuration of the machine.
+use super::*;
+
+/// Run git in `dir`: whether it succeeded, and what it printed.
+fn try_git(dir: &Path, args: &[&str]) -> (bool, String) {
+    let out = std::process::Command::new("git")
+        .args(["-c", "protocol.file.allow=always", "-c", "core.autocrlf=false"])
+        // a hint is no change of the user's
+        .args(["-c", "advice.sparseIndexExpanded=false"])
+        .args(args)
+        .current_dir(dir)
+        .env("GIT_CEILING_DIRECTORIES", std::env::temp_dir())
+        .env("GIT_CONFIG_GLOBAL", if cfg!(windows) { "NUL" } else { "/dev/null" })
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_EDITOR", "true")
+        .env("GIT_AUTHOR_NAME", "Test")
+        .env("GIT_AUTHOR_EMAIL", "t@example.com")
+        .env("GIT_COMMITTER_NAME", "Test")
+        .env("GIT_COMMITTER_EMAIL", "t@example.com")
+        .output()
+        .expect("git is installed");
+    (out.status.success(), format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)))
+}
+
+fn git(dir: &Path, args: &[&str]) -> String {
+    let (done, text) = try_git(dir, args);
+    assert!(done, "git {args:?}: {text}");
+    text.trim_end().to_owned()
+}
+
+/// A repository of the git program with a package folder and a note committed on `main`.
+fn repository(name: &str) -> (PathBuf, PathBuf) {
+    let dir = temp(name);
+    git(&dir, &["init", "-q", "-b", "main"]);
+    let document = dir.join("report.gladdoc");
+    write(&document.join("mimetype"), "application/vnd.gladoffice.document+zip");
+    write(&document.join("text/document.gdt"), "first\n");
+    write(&dir.join("notes.txt"), "notes\n");
+    git(&dir, &["add", "."]);
+    git(&dir, &["commit", "-q", "-m", "First"]);
+    (dir, document)
+}
+
+/// The document saved with `text`: written to disk, then its version.
+fn save(document: &Path, text: &str) -> Result<Option<String>, String> {
+    write(&document.join("text/document.gdt"), text);
+    Gix.commit(document, "Save: report.gladdoc", Some(&saved(document)))
+}
+
+/// A save now is refused with `reason`, and git sees exactly what it saw before it, but for the
+/// file the save wrote.
+fn refused(dir: &Path, document: &Path, reason: &str) {
+    let seen = || {
+        let index = std::fs::read(dir.join(git(dir, &["rev-parse", "--git-path", "index"]))).unwrap();
+        (try_git(dir, &["rev-parse", "HEAD"]), git(dir, &["for-each-ref"]), index)
+    };
+    let before = seen();
+    let error = save(document, "refused\n").unwrap_err();
+    assert!(error.contains(reason), "{error}");
+    assert!(seen() == before, "HEAD, the branches and the index stay");
+    assert_eq!(std::fs::read_to_string(document.join("text/document.gdt")).unwrap(), "refused\n", "the save stays");
+}
+
+#[test]
+fn a_version_git_reads_back_leaves_the_users_own_changes_alone() {
+    for config in ["index.version=4", "core.splitIndex=true", "index.skipHash=true", "core.untrackedCache=true"] {
+        let (dir, document) = repository(&format!("forms-{}", config.replace(['.', '='], "-")));
+        let (key, value) = config.split_once('=').unwrap();
+        git(&dir, &["config", key, value]);
+        write(&dir.join("staged.txt"), "staged\n");
+        write(&dir.join("intent.txt"), "intent\n");
+        git(&dir, &["add", "staged.txt"]);
+        git(&dir, &["add", "-N", "intent.txt"]);
+        git(&dir, &["update-index", "--skip-worktree", "notes.txt"]);
+        git(&dir, &["update-index", "--force-write-index"]);
+        let id = save(&document, "second\n").unwrap().unwrap();
+        assert_eq!(git(&dir, &["rev-parse", "main"]), id, "{config}");
+        assert_eq!(git(&dir, &["show", "--format=", "--name-only", "HEAD"]), "report.gladdoc/text/document.gdt", "{config}");
+        assert_eq!(git(&dir, &["status", "--porcelain"]), " A intent.txt\nA  staged.txt", "{config}");
+        assert!(git(&dir, &["ls-files", "-v"]).contains("S notes.txt"), "{config}");
+        assert_eq!(git(&dir, &["fsck", "--strict"]), "", "{config}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+#[test]
+fn a_save_on_no_branch_makes_no_version_and_its_history_is_still_read() {
+    let (dir, document) = repository("detached");
+    git(&dir, &["checkout", "-q", "--detach"]);
+    refused(&dir, &document, "detached HEAD");
+    assert_eq!(messages(&document), ["First"]);
+    git(&dir, &["checkout", "-q", "main"]);
+    assert!(save(&document, "second\n").unwrap().is_some());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_save_makes_no_version_while_git_is_in_the_middle_of_its_work() {
+    let (dir, document) = repository("under-way");
+    // another branch changes the note too, so each of these stops at a conflict in it
+    git(&dir, &["checkout", "-q", "-b", "other"]);
+    write(&dir.join("notes.txt"), "theirs\n");
+    git(&dir, &["commit", "-q", "-am", "Theirs"]);
+    git(&dir, &["checkout", "-q", "main"]);
+    write(&dir.join("notes.txt"), "ours\n");
+    git(&dir, &["commit", "-q", "-am", "Ours"]);
+    write(&dir.join("notes.txt"), "ours again\n");
+    git(&dir, &["commit", "-q", "-am", "Again"]);
+    for (begin, end) in [
+        (vec!["merge", "other"], vec!["merge", "--abort"]),
+        (vec!["rebase", "other"], vec!["rebase", "--abort"]),
+        (vec!["cherry-pick", "other"], vec!["cherry-pick", "--abort"]),
+        (vec!["revert", "--no-edit", "HEAD~1"], vec!["revert", "--abort"]),
+    ] {
+        assert!(!try_git(&dir, &begin).0, "{begin:?} stops at a conflict");
+        refused(&dir, &document, "merge or rebase");
+        git(&dir, &["checkout", "-q", "--", "report.gladdoc"]);
+        git(&dir, &end);
+    }
+    git(&dir, &["bisect", "start", "HEAD", "HEAD~2"]);
+    refused(&dir, &document, "merge or rebase");
+    git(&dir, &["checkout", "-q", "--", "report.gladdoc"]);
+    git(&dir, &["bisect", "reset"]);
+    assert!(save(&document, "second\n").unwrap().is_some());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_document_in_a_submodule_keeps_its_history_there_once_on_a_branch() {
+    let (inner, _) = repository("submodule-inner");
+    let outer = temp("submodule-outer");
+    git(&outer, &["init", "-q", "-b", "main"]);
+    git(&outer, &["submodule", "add", "-q", inner.to_str().unwrap(), "part"]);
+    git(&outer, &["commit", "-q", "-m", "Part"]);
+    let (part, document) = (outer.join("part"), outer.join("part/report.gladdoc"));
+    let id = save(&document, "second\n").unwrap().unwrap();
+    assert_eq!(git(&part, &["rev-parse", "main"]), id);
+    assert_eq!(git(&outer, &["diff", "--cached", "--name-only"]), "", "nothing is staged around it");
+    // as a fresh clone has it: `submodule update` checks out a commit, on no branch
+    git(&outer, &["submodule", "update", "-q"]);
+    refused(&part, &document, "detached HEAD");
+    for folder in [&inner, &outer] {
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+}
+
+#[test]
+fn a_folder_that_is_a_repository_of_its_own_never_joins_the_one_around_it() {
+    let (inner, _) = repository("own-inner");
+    let outer = temp("own-outer");
+    git(&outer, &["init", "-q", "-b", "main"]);
+    git(&outer, &["submodule", "add", "-q", inner.to_str().unwrap(), "part"]);
+    git(&outer, &["submodule", "add", "-q", inner.to_str().unwrap(), "deck.gladdoc"]);
+    git(&outer, &["commit", "-q", "-m", "Parts"]);
+    // the document is the submodule
+    assert!(Gix.usable(&outer.join("deck.gladdoc")).is_err());
+    refused(&outer, &outer.join("deck.gladdoc"), "repository of its own");
+    // a submodule that is not checked out: only its entry is there
+    git(&outer, &["submodule", "deinit", "-q", "-f", "part"]);
+    let document = outer.join("part/report.gladdoc");
+    write(&document.join("mimetype"), "application/vnd.gladoffice.document+zip");
+    refused(&outer, &document, "part is a git submodule");
+    for folder in [&inner, &outer] {
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+}
+
+#[test]
+fn a_document_left_out_of_a_sparse_checkout_makes_no_version() {
+    let (dir, document) = repository("sparse");
+    write(&dir.join("kept/file.txt"), "kept\n");
+    write(&dir.join("away/deck.svg"), "<svg/>");
+    git(&dir, &["add", "."]);
+    git(&dir, &["commit", "-q", "-m", "More"]);
+    git(&dir, &["sparse-checkout", "set", "--cone", "--sparse-index", "kept"]);
+    // one in the checkout keeps history, and the folded folders stay folded
+    let kept = dir.join("kept/file.txt");
+    write(&kept, "second\n");
+    assert!(Gix.commit(&kept, "Save", None).unwrap().is_some());
+    assert_eq!(git(&dir, &["ls-files", "--sparse"]), "away/\nkept/file.txt\nnotes.txt\nreport.gladdoc/");
+    assert_eq!(git(&dir, &["status", "--porcelain"]), "");
+    assert_eq!(git(&dir, &["fsck", "--strict"]), "");
+    write(&document.join("mimetype"), "application/vnd.gladoffice.document+zip");
+    refused(&dir, &document, "sparse-checkout");
+    let deck = dir.join("away/deck.svg");
+    write(&deck, "<svg></svg>");
+    assert!(Gix.commit(&deck, "Save", None).unwrap_err().contains("away is left out"));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_tracked_file_that_became_a_folder_above_the_document_leaves_the_index() {
+    let (dir, _) = repository("above");
+    std::fs::remove_file(dir.join("notes.txt")).unwrap();
+    let deck = dir.join("notes.txt/deck.svg");
+    write(&deck, "<svg/>");
+    assert!(Gix.commit(&deck, "Save", None).unwrap().is_some());
+    assert!(git(&dir, &["ls-files"]).starts_with("notes.txt/deck.svg\n"));
+    assert_eq!(git(&dir, &["status", "--porcelain"]), "");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_repository_that_cannot_be_read_never_gets_another_inside_it() {
+    let sha256 = temp("unread-sha256");
+    git(&sha256, &["init", "-q", "--object-format=sha256"]);
+    let config = temp("unread-config");
+    git(&config, &["init", "-q"]);
+    write(&config.join(".git/config"), "[core\n");
+    let mut folders = vec![(sha256, "cannot read"), (config, "cannot read")];
+    let reftable = temp("unread-reftable");
+    // git before 2.45 has no such form
+    if try_git(&reftable, &["init", "-q", "--ref-format=reftable"]).0 {
+        folders.push((reftable, "reftable"));
+    }
+    for (dir, reason) in folders {
+        let inner = dir.join("inner");
+        write(&inner.join("a.svg"), "<svg/>");
+        for folder in [&dir, &inner] {
+            let error = Gix.open_or_init(folder).unwrap_err();
+            assert!(error.contains(reason), "{error}");
+        }
+        assert!(!inner.join(".git").exists() && !inner.join(".gitattributes").exists());
+        assert!(Gix.commit(&inner.join("a.svg"), "Save", None).is_err());
+        assert!(!dir.join(".git/index").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+#[test]
+fn a_branch_that_cannot_be_read_never_starts_a_new_history() {
+    let (dir, document) = repository("branch");
+    let branch = dir.join(".git/refs/heads/main");
+    // a power cut can leave the file empty
+    for damaged in ["", "garbage\n"] {
+        std::fs::write(&branch, damaged).unwrap();
+        assert!(save(&document, "second\n").unwrap_err().contains("current branch"));
+        assert!(Gix.log(&document, 5).unwrap_err().contains("current branch"), "never shown as no history");
+        assert_eq!(std::fs::read_to_string(&branch).unwrap(), damaged, "left for git to repair");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_refused_version_says_why() {
+    let (dir, document) = repository("why");
+    std::fs::write(dir.join(".git/index.lock"), "").unwrap();
+    refused(&dir, &document, "index.lock");
+    std::fs::remove_file(dir.join(".git/index.lock")).unwrap();
+    std::fs::write(dir.join(".git/refs/heads/main.lock"), "").unwrap();
+    refused(&dir, &document, "main.lock");
+    std::fs::remove_file(dir.join(".git/refs/heads/main.lock")).unwrap();
+    std::fs::rename(dir.join(".git"), dir.join("moved")).unwrap();
+    assert!(save(&document, "second\n").unwrap_err().contains("history of this folder is gone"));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_packed_repository_and_a_real_worktree_take_versions() {
+    let (dir, document) = repository("packed");
+    git(&dir, &["gc", "-q"]);
+    let id = save(&document, "second\n").unwrap().unwrap();
+    let tree = temp("packed-tree");
+    git(&dir, &["worktree", "add", "-q", "-b", "side", tree.to_str().unwrap()]);
+    let side = save(&tree.join("report.gladdoc"), "side\n").unwrap().unwrap();
+    assert_eq!(git(&dir, &["rev-parse", "main", "side", "side^"]), format!("{id}\n{side}\n{id}"));
+    assert_eq!(git(&tree, &["status", "--porcelain"]), "");
+    assert_eq!(git(&dir, &["fsck", "--strict"]), "");
+    for folder in [&dir, &tree] {
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+}
+
+#[test]
+fn a_large_file_is_kept_whole() {
+    let (dir, _) = repository("large");
+    let sound = dir.join("take.wav");
+    let bytes: Vec<u8> = (0..12u32 << 20).map(|at| (at.wrapping_mul(2_654_435_761) >> 24) as u8).collect();
+    std::fs::write(&sound, &bytes).unwrap();
+    let id = Gix.commit(&sound, "Save: take.wav", Some(&vec![(String::new(), bytes.clone())])).unwrap().unwrap();
+    assert!(read(&sound, &id) == [(String::new(), bytes)]);
+    assert_eq!(git(&dir, &["status", "--porcelain"]), "");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn the_format_lines_never_take_an_edit_of_the_users_along() {
+    let (dir, document) = project("lines");
+    let attributes = dir.join(".gitattributes");
+    let old: String = GITATTRIBUTES.lines().filter(|line| !line.contains("gladaudio")).map(|line| format!("{line}\n")).collect();
+    write(&attributes, &old);
+    Gix.commit(&attributes, "Old settings", None).unwrap();
+    // an edit of the user's, on disk or staged, waits for the user's own commit
+    let edited = format!("{old}*.psd binary\n");
+    write(&attributes, &edited);
+    save(&document, "one\n").unwrap();
+    git(&dir, &["add", ".gitattributes"]);
+    write(&attributes, &old);
+    save(&document, "two\n").unwrap();
+    assert_eq!(std::fs::read_to_string(&attributes).unwrap(), old);
+    assert_eq!(messages(&attributes), ["Old settings", "Start history"]);
+    assert_eq!(git(&dir, &["show", ":.gitattributes"]), edited.trim_end(), "still staged");
+    // a save refused in a merge leaves the file as it was
+    git(&dir, &["reset", "-q", "--hard"]);
+    write(&dir.join(".git/MERGE_HEAD"), &format!("{}\n", git(&dir, &["rev-parse", "HEAD"])));
+    refused(&dir, &document, "merge");
+    assert_eq!(std::fs::read_to_string(&attributes).unwrap(), old);
+    std::fs::remove_file(dir.join(".git/MERGE_HEAD")).unwrap();
+    // then the lines come, in a version of their own
+    save(&document, "three\n").unwrap();
+    assert_eq!(messages(&attributes)[0], ATTRIBUTES_UPDATED);
+    assert_eq!(git(&dir, &["status", "--porcelain"]), "");
+    std::fs::remove_dir_all(&dir).unwrap();
+}

@@ -17,6 +17,7 @@ const f = vi.hoisted(() => ({
   tabs: [] as { id: string; kind: string; title: string; file?: { id: string; name: string } }[],
   path: '/work/Report.gladdoc' as string | undefined,
   versions: [] as GitVersion[],
+  failure: undefined as string | undefined,
   summary: vi.fn(async () => 'text, comments'),
   restore: vi.fn(async () => {}),
   note: vi.fn(async () => true),
@@ -51,7 +52,10 @@ vi.mock('../../src/versions/actions', () => ({
 }))
 vi.mock('../../src/git-folder/shell', () => ({
   gitHistoryPath: async () => f.path,
-  gitVersions: async () => f.versions,
+  gitVersions: async () => {
+    if (f.failure) throw new Error(f.failure)
+    return f.versions
+  },
   gitVersionSummary: f.summary,
   restoreGitVersion: f.restore,
   editGitNote: f.note,
@@ -60,6 +64,7 @@ vi.mock('../../src/git-folder/shell', () => ({
 }))
 
 const { ui } = await import('../../src/lib/ui.svelte')
+const { notify } = await import('../../src/lib/notices.svelte')
 const { default: VersionHistoryDialog } =
   await import('../../src/components/VersionHistoryDialog.svelte')
 
@@ -129,6 +134,16 @@ it('a history folder with no version yet still offers Stop keeping history', asy
   f.versions = []
   const dialog = await open()
   expect(dialog.querySelector('.version-none')).not.toBeNull()
+  button(dialog, 'git-folder-stop')!.click()
+  await vi.waitFor(() => expect(f.disable).toHaveBeenCalled())
+})
+
+it('a history that cannot be read says so and still offers Stop keeping history', async () => {
+  f.path = '/work/Report.gladdoc'
+  f.failure = 'The history of this folder is gone'
+  const dialog = await open()
+  f.failure = undefined
+  expect(notify).toHaveBeenCalledOnce()
   button(dialog, 'git-folder-stop')!.click()
   await vi.waitFor(() => expect(f.disable).toHaveBeenCalled())
 })

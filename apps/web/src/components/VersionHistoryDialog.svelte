@@ -58,7 +58,13 @@
     if (ui.versionHistory !== open.id) return []
     gitPath = path
     if (!path) return localRows(await localVersions(open))
-    return (await git.gitVersions(path)).map((version) => ({
+    // a history that cannot be read (moved, damaged) leaves the dialog open: Stop keeping
+    // history is only here
+    const versions = await git.gitVersions(path).catch((error: unknown) => {
+      notifyFailed(error)
+      return []
+    })
+    return versions.map((version) => ({
       id: version.id,
       time: version.time,
       git: version,
@@ -112,6 +118,9 @@
   }
   function failed(error: unknown): void {
     close()
+    notifyFailed(error)
+  }
+  function notifyFailed(error: unknown): void {
     notify(() => t('versionsLoadFailed', { error: messageForError(error) }), true)
   }
   /** each action closes the dialog first */

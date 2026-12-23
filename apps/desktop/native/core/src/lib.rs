@@ -51,6 +51,8 @@ pub mod package_folders;
 pub mod git_folder;
 #[cfg(all(desktop, feature = "shell"))]
 pub mod git_gix;
+#[cfg(all(desktop, feature = "shell"))]
+mod git_repo;
 #[cfg(feature = "shell")]
 pub use granted_paths::GrantedPaths;
 

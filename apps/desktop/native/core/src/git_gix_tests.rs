@@ -3,6 +3,13 @@
 //! (docs/spec/git-folder.md, Acceptance).
 use super::*;
 
+#[path = "git_gix_states_tests.rs"]
+mod states;
+
+fn head(repo: &gix::Repository) -> Option<ObjectId> {
+    tip(repo).unwrap()
+}
+
 fn temp(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("gladoffice-git-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
