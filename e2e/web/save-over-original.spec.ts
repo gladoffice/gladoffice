@@ -5,7 +5,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { encodeMp3 } from '../../packages/audio-core/src/encoders/mp3'
 import { encodeFlacFile } from '../../packages/audio-core/src/flac'
 import { readFlac } from '../../packages/audio-core/src/flac-decode'
 import { mp3Kbps } from '../../packages/audio-core/src/sniff'
@@ -127,6 +126,8 @@ for (const reloaded of [false, true])
     page,
   }) => {
     const tone = Float32Array.from({ length: 22_050 }, (_, i) => Math.sin(i / 20) / 3)
+    // an ES module with import.meta: a static import would be compiled to require
+    const { encodeMp3 } = await import('../../packages/audio-core/src/encoders/mp3')
     const mp3 = await encodeMp3({ left: tone, sampleRate: 22_050 }, mp3Wasm, 64)
     await openOnDisk(page, 'memo.mp3', mp3)
     await reverse(page, 'memo.wav')
