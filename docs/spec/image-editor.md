@@ -3540,7 +3540,10 @@ the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
     file of about 300 KB; so lossless WebP is our own small VP8L writer (the WebP lossless
     bitstream: subtract-green and predictor transforms, LZ77 back references, one set of
     prefix codes; `src/formats/webp-lossless.ts`) in the format worker. On Lossless the
-    quality slider is disabled.
+    quality slider is disabled. A picture opened from a lossless WebP (a `VP8L` chunk, a
+    frame's included) starts with Lossless on, for its Save too, so a Save never makes it lossy
+    unasked (2026-12-24; `tests/open-notices.test.ts`: `a lossless WebP saves lossless, a lossy
+one as the canvas writes it`).
   - **PNG: Colors**, Full color (the default: lossless, as before), 256, 128, 64, 32 or 16,
     and **Dithering** (off; Floyd–Steinberg). A palette is gifenc's quantizer (already used
     for GIF), written by our own indexed PNG writer (`src/formats/png-indexed.ts`: PLTE, tRNS

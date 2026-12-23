@@ -99,6 +99,13 @@ function webp(b: Uint8Array): Loss[] {
   return icc ? profileLoss(b.subarray(icc.start + 8, icc.end)) : []
 }
 
+/** whether a WebP is lossless, a frame of an animation too: its Save starts lossless (Save options) */
+export const losslessWebp = (b: Uint8Array): boolean =>
+  (webpChunks(b)?.list ?? []).some(
+    // a frame's own chunks start after its 16 bytes of place and time
+    (c) => c.type === 'VP8L' || (c.type === 'ANMF' && text(b, c.start + 24, c.start + 28) === 'VP8L'),
+  )
+
 /** the pages of a TIFF: its directories, without the reduced copies and masks of another page */
 function pages(tiff: Tiff, first: number): Map<number, Entry>[] {
   const out: Map<number, Entry>[] = []

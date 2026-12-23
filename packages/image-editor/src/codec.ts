@@ -74,6 +74,8 @@ export interface Decoded {
   info?: ImageInfo
   /** the paper a PNG or PSD was painted on (Brush options UI › Paper is the picture's) */
   paper?: PaperId
+  /** a lossless WebP: its save options start lossless */
+  lossless?: true
   /** what the file holds that a save in its format drops (formats/losses.ts) */
   loses?: Loss[]
 }
@@ -248,7 +250,11 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
     if (read.info) decoded.info = read.info
     if (read.paper) decoded.paper = read.paper
     loses = read.loses
-  } else loses = (await import('./formats/sniff')).lossesOf(all)
+  } else {
+    const { lossesOf, losslessWebp } = await import('./formats/sniff')
+    loses = lossesOf(all)
+    if (losslessWebp(all)) decoded.lossless = true
+  }
   if (loses.length) decoded.loses = loses
   return decoded
 }

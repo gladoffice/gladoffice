@@ -5,7 +5,7 @@
 // `src/codec.ts`, which takes every TIFF-based RAW for a TIFF.
 import { tiffAt } from './ifd'
 // what a save drops is told by the bytes too: with this module, so an open loads one file for both
-export { lossesOf } from './losses'
+export { lossesOf, losslessWebp } from './losses'
 
 // makers of cameras whose RAW files are TIFFs
 const CAMERA =

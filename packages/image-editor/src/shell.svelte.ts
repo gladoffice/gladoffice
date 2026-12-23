@@ -332,7 +332,9 @@ export async function mountEditor(
 
   // the save options chosen last on Save As for this file, by type, kept for Save and an
   // AI's save (docs/spec/image-editor.md, Full image editor → Formats, Save options)
-  const chosen = new Map<SaveType, SaveOptions>()
+  const chosen = new Map<SaveType, SaveOptions>(
+    decoded?.lossless ? [['image/webp', { lossless: true }]] : [],
+  )
   // where the card starts loads with the save options (formats/save-options.ts), the card
   // with its asking (formats/ask-options.ts)
   const saveOptions = () => import('./formats/save-options')
