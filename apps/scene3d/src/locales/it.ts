@@ -7,6 +7,7 @@ export default {
   cannotOpenModel: 'Impossibile aggiungere {name}: {error}',
   notKept:
     '{name} contiene parti che il salvataggio da qui non include: {list}. Al primo salvataggio ti viene chiesto dove salvare, così il tuo file non viene sovrascritto.',
+  notKeptLinked: '{name} contiene parti che il salvataggio da qui non include: {list}.',
   otherAnimations: 'le animazioni delle sue altre scene',
   notAModel: 'Trascina un file GLB, glTF, OBJ o STL per aggiungerlo alla scena.',
   noWebgl: 'Questo browser non può mostrare il 3D: WebGL è disattivato o assente.',

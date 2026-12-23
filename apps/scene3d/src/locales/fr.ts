@@ -7,6 +7,7 @@ export default {
   cannotOpenModel: 'Impossible d’ajouter {name} : {error}',
   notKept:
     '{name} contient des éléments que l’enregistrement ici laisse de côté : {list}. Au premier enregistrement, l’emplacement vous est demandé, pour que votre fichier ne soit pas écrasé.',
+  notKeptLinked: '{name} contient des éléments que l’enregistrement ici laisse de côté : {list}.',
   otherAnimations: 'les animations de ses autres scènes',
   notAModel: 'Déposez un fichier GLB, glTF, OBJ ou STL pour l’ajouter à la scène.',
   noWebgl: 'Ce navigateur ne peut pas afficher la 3D : WebGL est désactivé ou absent.',

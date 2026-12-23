@@ -7,6 +7,7 @@ export default {
   cannotOpenModel: 'No se pudo agregar {name}: {error}',
   notKept:
     '{name} tiene partes que se pierden al guardar aquí: {list}. La primera vez, Guardar pregunta dónde guardar, para no sobrescribir tu archivo.',
+  notKeptLinked: '{name} tiene partes que se pierden al guardar aquí: {list}.',
   otherAnimations: 'las animaciones de sus otras escenas',
   notAModel: 'Suelta un archivo GLB, glTF, OBJ o STL para agregarlo a la escena.',
   noWebgl: 'Este navegador no puede mostrar 3D: WebGL está desactivado o no está disponible.',

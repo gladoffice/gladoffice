@@ -7,6 +7,7 @@ export default {
   cannotOpenModel: '{name} konnte nicht hinzugefügt werden: {error}',
   notKept:
     '{name} enthält Teile, die beim Speichern hier wegfallen: {list}. Beim ersten Speichern wird nach dem Speicherort gefragt, damit Ihre Datei nicht überschrieben wird.',
+  notKeptLinked: '{name} enthält Teile, die beim Speichern hier wegfallen: {list}.',
   otherAnimations: 'die Animationen der anderen Szenen der Datei',
   notAModel:
     'Ziehen Sie eine GLB-, glTF-, OBJ- oder STL-Datei hierher, um sie zur Szene hinzuzufügen.',
