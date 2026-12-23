@@ -501,7 +501,33 @@ describe('Docs PDF copy fonts', () => {
     await wait
     expect(done).toBe(true)
     // nothing loading: no wait for the font set's ready
-    await facesLoaded(stuckDocument([{ status: 'loaded' }, { status: 'error' }]))
+    await facesLoaded(stuckDocument([{ status: 'loaded' }, { status: 'unloaded' }]))
+  })
+
+  it('the PDF copy waits for a face that reads as an error until it has failed', async () => {
+    // WebKit's status for a face it is still fetching
+    let finish!: () => void
+    const late: { status: FontFaceLoadStatus; loaded?: Promise<unknown> } = { status: 'error' }
+    late.loaded = new Promise((resolve) => {
+      finish = () => {
+        late.status = 'loaded'
+        resolve(late)
+      }
+    })
+    const failed = { status: 'error' as const, loaded: Promise.reject(new Error('404')) }
+    let done = false
+    const wait = facesLoaded(stuckDocument([late as FontFace, failed])).then(() => (done = true))
+    await new Promise((resolve) => setTimeout(resolve, 120))
+    expect(done).toBe(false)
+    finish()
+    await wait
+    // a face that failed holds nothing, not even one 50 ms look
+    vi.useFakeTimers()
+    try {
+      await facesLoaded(stuckDocument([failed]))
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('the PDF copy stops waiting for a face that never settles', async () => {

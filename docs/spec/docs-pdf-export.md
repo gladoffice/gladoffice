@@ -95,6 +95,11 @@ export waits or renders hides it until the export ends (Progress above).
   never for `document.fonts.ready`: WebKit keeps that font set "loading" with no face
   loading, which held one page 30 s to several minutes (`the PDF copy waits only for
 faces that are loading`, `the PDF copy stops waiting for a face that never settles`).
+  WebKit (26.5) also gives a face it is still fetching the status "error" (at once with
+  `font-display: swap`, after 3 s with `block`), so an "error" face counts as loading until
+  its `loaded` rejects, which a face that failed does at once (2026-12-23; `the PDF copy
+waits for a face that reads as an error until it has failed`; `e2e/web/late-fonts.spec.ts`:
+  `a Docs PDF made while a font is on its way draws its text at that font's widths`).
 - The page is a picture of everything but its text (a foreignObject SVG of the copy,
   drawn at 192 dpi into a JPEG, on white in either theme, by `@gladoffice/pdf-text`'s
   `pagePicture`, shared with Sheets: the SVG is decoded in the app's own document and
@@ -353,6 +358,7 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `the PDF copy hides the display equation's Edit button`
 - `the PDF copy waits only for faces that are loading`
 - `the PDF copy stops waiting for a face that never settles`
+- `the PDF copy waits for a face that reads as an error until it has failed`
 - `a page picture reads no computed style per element: the stylesheets go in once`
 - `a page picture carries only the rules that can match its page`
 - `a page picture decides @media rules in the editor's window`
