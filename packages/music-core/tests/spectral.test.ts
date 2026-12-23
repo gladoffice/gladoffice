@@ -154,6 +154,33 @@ describe('spectral analysis', () => {
     }
   })
 
+  /** Six harmonics of 220 Hz held from `from` seconds on, 2 s long. */
+  const held = (from: number) =>
+    Float64Array.from({ length: 2 * SR }, (_, i) => {
+      let y = 0
+      for (let k = 1; k <= 6; k++)
+        y += (0.2 / k) * Math.sin((2 * Math.PI * 220 * k * i) / SR + k) * (i < 1.8 * SR ? 1 : 0)
+      return y * Math.max(0, Math.min(1, (i / SR - from) / 0.03 + (from ? 0 : 1)))
+    })
+
+  it('finds no noise at the start of a held note whose recording opens in mid-sound', () => {
+    const note = analyseNote(held(0), 57, 0.6, { kind: 'sustained' })
+    const level = (j: number) =>
+      10 * Math.log10(note.noise.reduce((sum, env) => sum + 10 ** (env[j]! / 10), 0))
+    expect(level(0)).toBeLessThan(level(4) + 3)
+  })
+
+  it('starts a held note at its attack, not at the rumble its recording opens with', () => {
+    // digital silence, then an offset with a 7 Hz rumble, and the note after 0.7 s
+    const x = held(0.7).map((v, i) =>
+      i < 0.006 * SR ? 0 : v + 0.05 + 0.02 * Math.sin((2 * Math.PI * 7 * i) / SR),
+    )
+    const note = analyseNote(x, 57, 0.6, { kind: 'sustained' })
+    const level = (j: number) =>
+      10 * Math.log10(note.partials.reduce((sum, { env }) => sum + 10 ** (env[j]! / 10), 0))
+    expect(level(note.sustain)).toBeLessThan(level(grid.indexOf(100)) + 3)
+  })
+
   it('measures the vibrato, sustain and release of a held tone', () => {
     const f0 = 440
     const n = Math.round(2.6 * SR)

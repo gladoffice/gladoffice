@@ -93,13 +93,31 @@ export function attackStart(x: Float64Array): number {
   return Math.max(0, t * w)
 }
 
-/** Forward and backward second-order Butterworth highpass at `hz`: fourth order, no phase. */
+/**
+ * Forward and backward second-order Butterworth highpass at `hz`: fourth order, no phase.
+ * The start is extended by its point reflection, or an offset or rumble that the file opens
+ * with would become a click there, which attackStart takes for the note.
+ */
 function highpass(x: Float64Array, hz: number): Float64Array {
-  const y = Float64Array.from(x)
+  const lead = Math.min(x.length - 1, Math.round((3 * SR) / hz))
+  const y = new Float64Array(lead + x.length)
+  for (let i = 0; i < lead; i++) y[i] = 2 * x[0]! - x[lead - i]!
+  y.set(x, lead)
   biquad(y, 'highpass', hz, Math.SQRT1_2, SR)
   y.reverse()
   biquad(y, 'highpass', hz, Math.SQRT1_2, SR)
-  return y.reverse()
+  return y.reverse().slice(lead)
+}
+
+/** The recording without the digital silence (80 dB under its peak) some of them open with. */
+function withoutLeadingSilence(x: Float64Array): Float64Array {
+  const peak = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0)
+  return x.subarray(
+    Math.max(
+      0,
+      x.findIndex((v) => Math.abs(v) > peak * 1e-4),
+    ),
+  )
 }
 
 /** Where the window of `length` samples from `start` on holds the most energy. */
@@ -147,7 +165,7 @@ export function analyseNote(
   const grid = options.grid ?? GRID_MS
   // subsonic drift (some recordings carry more of it than of the note) would leak into the
   // lowest noise band and skew the level: a zero-phase highpass below the fundamental
-  const x = highpass(recording, Math.min(20, 0.6 * mtof(midi)))
+  const x = highpass(withoutLeadingSilence(recording), Math.min(20, 0.6 * mtof(midi)))
   const start = attackStart(x)
   let sum = 0
   const half = Math.min(x.length, start + SR / 2)
@@ -293,8 +311,15 @@ export function analyseNote(
   const top = notePeak(note)
   note.partials = partials.filter((p) => Math.max(...p.env) >= top - (options.keepDb ?? KEEP_DB))
   const noise = noiseBands(residual, start, SR, BANDS)
+  // a note cut out of a run opens in mid-sound: within the lowpass's reach of that cut the
+  // partials are measured wrong and what is left of them would count as noise
+  const opening = x.subarray(0, Math.round(0.005 * SR))
+  const openingRms = Math.sqrt(opening.reduce((s, v) => s + v * v, 0) / opening.length)
+  const cut = 20 * Math.log10(openingRms / TARGET_RMS + 1e-30) + gainDb > -25
+  const clean = cut ? Math.ceil(resolution + noise.resolution - (start * 1000) / SR) : 0
   note.noise = noise.db.map((db) => {
     const resolution = noise.resolution
+    if (clean > 0 && clean < db.length) db.fill(db[clean]!, 0, clean)
     const env = sampleGrid(db, grid, resolution)
     extendPastEnd(env, grid, db)
     for (let j = 0; j < env.length; j++) env[j] = env[j]! + gainDb
