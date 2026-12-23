@@ -127,7 +127,9 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
   `dist/desktop-offline.json` from the sites it built beside `dist` (`dist-tmpl`, `dist-img*`,
   `dist-font*`, each with the URL it is deployed at) and the models' `downloads.json`: every
   served file's URL but the spelling dictionaries' (desktop-electron.md, Linux dictionaries:
-  Chromium keeps its own copy) with its size and SHA-256 (`offlineList`, `apps/desktop/scripts/offline-list.mjs`).
+  Chromium keeps its own copy) and the font sites' zips (architecture.md, Stylesheets and
+  downloads: a style prompt names them for other tools, and no code of the app fetches one),
+  with its size and SHA-256 (`offlineList`, `apps/desktop/scripts/offline-list.mjs`).
   The list travels inside the app and is never read from a site. The asset packs are not the
   unit: the picture sites serve exactly their packs' files, but the font site adds each
   family's `font.css` and `.zip` and the template site serves built templates, translations
@@ -143,7 +145,8 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
 - **Download for offline use**, in Settings (desktop only), two choices with their sizes from the
   list: **Essentials** (everything but full-size pictures: templates, translations, style data,
   the SVG library, music, search, 3D models, motion, fonts, the two on-use models and picture
-  thumbnails; speech is in the app) and **Everything** (Essentials and every full-size picture).
+  thumbnails, which only the 2,640 style pictures have, so most pictures in templates are missing
+  offline until they were used once; speech is in the app) and **Everything** (Essentials and every full-size picture).
   Download shows progress and can be paused; downloading again resumes, as each kept file is
   skipped. Before it starts the app checks the free disk space against what is missing; a disk
   (or a user's quota) that fills up while it runs stops it with the same message instead of

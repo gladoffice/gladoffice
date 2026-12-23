@@ -35,6 +35,8 @@ export function offlineList({ dist, sites }) {
       // the host's own rules, not a file it serves; and the spelling dictionaries, which
       // Chromium downloads past the offline store and keeps itself
       if (name === '_headers' || name.startsWith('dict/')) continue
+      // a family's zip, which only a style prompt names, for tools outside the app
+      if (/^([^/]+)\/\1-[^/]+\.zip$/.test(name)) continue
       const bytes = readFileSync(path)
       files[new URL(name, site).href] = [
         bytes.length,
