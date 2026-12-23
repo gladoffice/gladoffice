@@ -30,6 +30,8 @@ test('reserves the total before extracting a delivery or model kit', async (t) =
 })
 
 test('checks and extracts an on-disk delivery without reading the whole ZIP', async (t) => {
+  // the import runs Info-ZIP's unzip, which Windows does not have
+  if (process.platform === 'win32' && spawnSync('unzip', ['-v']).error) return t.skip('no unzip')
   const dir = mkdtempSync(join(tmpdir(), 'delivery-gate-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const file = join(dir, 'input.zip')

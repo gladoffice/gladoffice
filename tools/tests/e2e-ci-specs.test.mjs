@@ -504,7 +504,11 @@ test('with no green push before this commit the changed-file checks warn and com
     { mode: 0o755 },
   )
   const rev = (name) =>
-    spawnSync('git', ['rev-parse', name], { cwd: repo, encoding: 'utf8' }).stdout.trim()
+    // a shallow checkout has no HEAD^1: empty then, as in the script
+    spawnSync('git', ['rev-parse', '-q', '--verify', name], {
+      cwd: repo,
+      encoding: 'utf8',
+    }).stdout.trim()
   const [head, parent, green] = [rev('HEAD'), rev('HEAD^1'), 'a'.repeat(40)]
   const run = (env) =>
     spawnSync('bash', ['tools/ci/last-green-push.sh'], {
