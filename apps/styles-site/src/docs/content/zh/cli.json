@@ -342,7 +342,7 @@
   "20c6489df5f2745b": "文件夹：将所有附件存入其中；也可用attachment:<n>（从1起）将指定附件保存为此文件",
   "9df7fa110b01c213": "允许写入非空文件夹或覆盖已有文件",
   "71280016ac2204a8": "extract：将所有文件解压到此文件夹，或用entry:<path>将该条目（任意类型）保存为此文件",
-  "ce30787f1438917a": "search：以逗号分隔的作曲家ID（bach、chopin等）、other-classical、模型名（Claude Fable 5.2、GPT 6.2 Astra等，每个模型均包含所有推理强度）、human或ai",
+  "aedce48d717fa1b6": "search：以逗号分隔的作曲家ID（bach、chopin等）、other-classical、模型名（Claude Fable 5.2、Claude Opus 5.6等，每个模型均包含所有推理强度）、human或ai",
   "d3e9bd8d68d86dac": "使用图像编辑器的AI操作读取和编辑图像文件：以文本查看尺寸、图层、选区和颜色，同时查看PNG预览；将image_apply的操作作为一批执行，并按应用的保存选项写入。支持读写PNG、JPEG、WebP、GIF、TIFF、PSD、TGA、BMP和AVIF。读取JPEG、有损WebP、BMP和AVIF以及写入JPEG和有损WebP时，需要本机的Chrome、Chromium或Edge。`image read --ocr`返回图片中的文字及每个词的边界框（直接在此处执行OCR，无需应用）。这里可运行抠图模型，安装降噪模型后也可运行smartDenoise，还可用text操作以GladOffice字体绘制文字。不支持editText、recognizeText、upscale和动画操作，也不支持图像指南注明须在应用内执行的其他操作。",
   "68f8779f58bd69d7": "xlsx→csv/tsv/json：导出网格中显示的单元格文本，而非其底层值",
   "197ed2ffd86e9d62": "docx→pdf：在页边显示批注并标出修订（all，默认），或仅显示不含批注的最终文本（none）",

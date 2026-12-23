@@ -342,7 +342,7 @@
   "20c6489df5f2745b": "フォルダーを指定するとすべての添付ファイルをそこに保存。attachment:<n>（1始まり）も指定すると、その添付ファイルだけを指定ファイルに保存",
   "9df7fa110b01c213": "空でないフォルダーへの書き出しや既存ファイルの上書きを許可",
   "71280016ac2204a8": "extract：すべてのファイルを指定フォルダーに展開。entry:<path>を併用すると、その項目だけを種類を問わず指定ファイルに書き出す",
-  "ce30787f1438917a": "search：作曲家ID（bach、chopinなど）、other-classical、モデル名（Claude Fable 5.2、GPT 6.2 Astraなど。各モデルの推論強度はすべて対象）、human、aiの中から選んでカンマ区切りで指定",
+  "aedce48d717fa1b6": "search：作曲家ID（bach、chopinなど）、other-classical、モデル名（Claude Fable 5.2、Claude Opus 5.6など。各モデルの推論強度はすべて対象）、human、aiの中から選んでカンマ区切りで指定",
   "d3e9bd8d68d86dac": "画像エディターのAI操作で画像ファイルを読み取り、編集します。サイズ、レイヤー、選択範囲、色をテキストで確認し、プレビューPNGで見た目を確認できます。image_applyの各操作を一括実行し、アプリの保存オプションで保存します。PNG、JPEG、WebP、GIF、TIFF、PSD、TGA、BMP、AVIFの読み書きに対応します。JPEG、非可逆WebP、BMP、AVIFの読み込み、およびJPEG、非可逆WebPの書き出しにはローカルのChrome、ChromiumまたはEdgeが必要です。`image read --ocr`は画像内のテキストを単語ごとの境界ボックスとともに返します（ここでOCRを実行するためアプリは不要）。切り抜きモデルはここで動作し、ノイズ除去モデルがインストール済みならsmartDenoiseも動作します。text操作でGladOfficeのフォントを使ってテキストを描画することもできます。editText、recognizeText、upscale、アニメーションの操作、および画像ガイドでアプリ専用とされるその他の操作は拒否されます。",
   "68f8779f58bd69d7": "xlsx→csv/tsv/json：セルの値ではなく、グリッド上の表示どおりのテキスト",
   "197ed2ffd86e9d62": "docx→pdf：余白のコメントと変更履歴を表示（all、既定）、またはコメントなしの最終テキスト（none）",

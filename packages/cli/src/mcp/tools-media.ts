@@ -267,7 +267,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
       {
         key: 'author',
         description:
-          'composer ids (bach, chopin…), other-classical, models (Claude Fable 5.2, GPT 6.2 Astra…, each at every effort), or the groups human and ai',
+          'composer ids (bach, chopin…), other-classical, models (Claude Fable 5.2, Claude Opus 5.6…, each at every effort), or the groups human and ai',
       },
       { key: 'tempo', description: 'slow, medium, fast' },
       { key: 'length', description: 'short, medium, long, extended' },
