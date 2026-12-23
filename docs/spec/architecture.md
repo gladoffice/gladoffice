@@ -2472,8 +2472,10 @@ without the SVG asset library or the AI fill model`
     fill model, which the build renames or gzips into hashed folders. A deploy skips no
     optional group: `check-deploy` runs the check with `--deploy`, which fails when any pinned
     pack, the speech files included, or the office converter is not in the build (`a deploy refuses a build without any
-one optional pack`; Smart Denoise's model by the build record's `denoise`). The pins are the
-    `packs.json` beside the checked `dist`, else the repository's. Tests
+one optional pack`; Smart Denoise's model by the build's `downloads.json`, and its pieces on the
+    site by the build record's `denoise`). The desktop release runs the same check on its own
+    build (`node tools/check-web-build/packs.mjs dist`; desktop.md, What the app carries). The
+    pins are the `packs.json` beside the checked `dist`, else the repository's. Tests
     (`tools/tests/check-web-build-packs.test.mjs`): `a built copy of a pinned file that
 differs from its pin fails the build check`, `a pinned file missing from the build fails
 the build check`, `an optional packed folder the build left out is not checked`, `a

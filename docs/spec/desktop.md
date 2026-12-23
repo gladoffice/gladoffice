@@ -34,6 +34,16 @@ script the mobile app builds with:
 | Templates, their pictures, the image library                                                                                   | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
 | GladOffice fonts                                                                                                               | on use, from `font0` and `font1.gladoffice.com`, as on the web                |
 
+- **A release holds every pack** (decision 2026-12-23): after the app's web build,
+  `desktop-release.yml` runs `node tools/check-web-build/packs.mjs dist`, the web release's pack
+  check (architecture.md, Large files outside git), and packages nothing when a pinned pack is
+  missing. No group is excepted: what the app does not carry (templates, pictures, fonts, 3D
+  models, motion previews, scores, spelling dictionaries, Smart Denoise's model) is in its pinned
+  offline list, which the same build writes, so a missing pack would leave it out of offline
+  mode. Colorize has no pack yet. Tests: `the desktop release runs the deploy check on its own
+build and stops at a missing pack` (`tools/tests/check-web-build-packs.test.mjs`), `the release
+workflow builds Linux and Windows with electron-builder`
+  (`apps/desktop/scripts/release-workflow.test.mjs`).
 - **Bundled, not downloaded on first launch** (decided 2026-11-10 by size; speech and
   the AI fill model, added to the web build's heavy files on 2026-11-18 and 2026-11-20,
   come with the same build): the

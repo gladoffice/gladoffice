@@ -2,8 +2,9 @@
 // The built copies of the packed files against their pins in packs.json
 // (docs/spec/architecture.md, Large files outside git), split out of tools/check-web-build.mjs.
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, statSync } from 'node:fs'
-import { relative, resolve } from 'node:path'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
+import { dirname, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { groupOf } from '../packs/packs-lib.mjs'
 import { isOptional } from '../packs/optional.mjs'
 import { pictureSite } from '../../packages/templates/scripts/picture-sites.mjs'
@@ -84,6 +85,15 @@ function fetchCommand(groups) {
     : `\`${command}\` (with \`--from <dir>\` for a local copy of the release packs)`
 }
 
+/** the names of the models the build lists as downloaded on their own */
+function downloadedModels(dist) {
+  const cutout = resolve(dist, 'cutout')
+  const lists = (existsSync(cutout) ? readdirSync(cutout) : [])
+    .map((hash) => resolve(cutout, hash, 'downloads.json'))
+    .filter((path) => existsSync(path))
+  return new Set(lists.flatMap((path) => Object.keys(JSON.parse(readFileSync(path, 'utf8')))))
+}
+
 /**
  * Errors for the build's copies of pinned files (`pins`: packs.json's `files`) that are
  * missing or differ from their pin: size for every file, SHA-256 for the folders hashed
@@ -139,11 +149,21 @@ export function packedCopyErrors({ dist, report, pins, deploy = false }) {
     }
   }
   const errors = []
+  const pinnedIn = (folder) => Object.keys(pins).filter((rel) => rel.startsWith(folder))
   // gzipped into a folder named by its content, so only its presence is checked
-  const speech = Object.keys(pins).some((rel) => rel.startsWith('packages/tts/files/'))
-  if (deploy && speech && !existsSync(resolve(dist, 'tts')))
+  if (deploy && pinnedIn('packages/tts/files/').length && !existsSync(resolve(dist, 'tts')))
     errors.push(
       `The build has no speech files (dist/tts/), which packs.json pins. Run ${fetchCommand(['tts'])} and rebuild.`,
+    )
+  // cut into pieces, which the desktop app downloads from the web app's own site: every build
+  // lists them
+  const downloads = deploy ? downloadedModels(dist) : new Set()
+  if (
+    deploy &&
+    pinnedIn('packages/cutout/denoise/').some((rel) => !downloads.has(rel.split('/').pop()))
+  )
+    errors.push(
+      `The build lacks Smart Denoise's model (dist/cutout/<hash>/downloads.json), which packs.json pins. Run ${fetchCommand(['denoise'])} and rebuild.`,
     )
   const fix = () => `Run ${fetchCommand([...groups].filter(Boolean))} and rebuild.`
   if (differ.length)
@@ -162,4 +182,21 @@ export function readPins(dist, root) {
   for (const path of [resolve(dist, '..', 'packs.json'), resolve(root, 'packs.json')])
     if (existsSync(path)) return JSON.parse(readFileSync(path, 'utf8')).files ?? {}
   return {}
+}
+
+// The deploy's pack check alone, for the desktop release (docs/spec/desktop.md, What the app
+// carries): `node tools/check-web-build/packs.mjs dist`
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
+  const dist = resolve(process.argv[2] ?? resolve(root, 'dist'))
+  const report = JSON.parse(readFileSync(resolve(dist, 'gladoffice-build.json'), 'utf8'))
+  const { errors, checked } = packedCopyErrors({
+    dist,
+    report,
+    pins: readPins(dist, root),
+    deploy: true,
+  })
+  for (const error of errors) console.error(error)
+  if (errors.length) process.exitCode = 1
+  else console.log(`${checked.toLocaleString('en')} built copies of packed files match packs.json.`)
 }

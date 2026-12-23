@@ -3,11 +3,13 @@
 // (docs/spec/architecture.md, Large files outside git), and the files the bundled code loads
 // by address (Generated build inputs).
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { packedCopyErrors } from '../check-web-build/packs.mjs'
 import { unbundledUrlErrors } from '../check-web-build/sites.mjs'
 import { OPTIONAL_GROUPS } from '../packs/packs-lib.mjs'
@@ -124,10 +126,10 @@ test('an optional packed folder the build left out is not checked', (t) => {
 })
 
 test('a deploy refuses a build without any one optional pack', (t) => {
-  // where a deploy's build, with font sites, puts each optional group's files; Smart Denoise's
-  // model is check-deploy's own refusal and Colorize has no pack (tools/packs/optional.mjs)
+  // where a deploy's build, with font sites, puts each optional group's files; Colorize has no
+  // pack (tools/packs/optional.mjs)
   const built = {
-    models: ['packages/model-library/files/models/a.glb', 'dist/templates/models/models/a.glb'],
+    denoise: ['packages/cutout/denoise/nafnet.onnx', 'dist/cutout/0a1b/downloads.json'],
     tts: ['packages/tts/files/model.onnx', 'dist/tts/0a1b/files.json'],
     motion: ['packages/templates/assets/motion/film.webp', 'dist/templates/motion/film.webp'],
     'music-scores': [
@@ -138,7 +140,7 @@ test('a deploy refuses a build without any one optional pack', (t) => {
   }
   assert.deepEqual(
     OPTIONAL_GROUPS.filter((group) => !built[group]),
-    ['colorize', 'denoise'],
+    ['colorize'],
   )
   const all = Object.fromEntries(Object.values(built).map(([source]) => [source, pin('bytes')]))
   const check = (files, deploy) =>
@@ -149,12 +151,46 @@ test('a deploy refuses a build without any one optional pack', (t) => {
       deploy,
     }).errors
   const whole = Object.fromEntries(Object.values(built).map(([, copy]) => [copy, 'bytes']))
+  whole[built.denoise[1]] = '{"nafnet.onnx":[]}'
   assert.deepEqual(check(whole, true), [])
+  // a build without the denoise pack still writes the list, without its model
+  assert.match(check({ ...whole, [built.denoise[1]]: '{}' }, true).join('\n'), /--group denoise\b/)
   for (const [group, [, copy]] of Object.entries(built)) {
     const files = { ...whole }
     delete files[copy]
     assert.match(check(files, true).join('\n'), new RegExp(`--group ${group}\\b`), group)
     assert.deepEqual(check(files, false), [], group)
+  }
+})
+
+test('the desktop release runs the deploy check on its own build and stops at a missing pack', (t) => {
+  // the app's build names every site, so their files are beside dist (docs/spec/desktop.md)
+  const files = {
+    'packs.json': JSON.stringify({
+      files: {
+        'packages/tts/files/model.onnx': pin('bytes'),
+        'packages/templates/assets/motion/film.webp': pin('poster'),
+      },
+    }),
+    'dist/gladoffice-build.json': '{"templateSite":"https://tmpl0.example/"}',
+    'dist/tts/0a1b/files.json': '{}',
+    'dist-tmpl/motion/film.webp': 'poster',
+  }
+  const script = fileURLToPath(new URL('../check-web-build/packs.mjs', import.meta.url))
+  const run = (built) =>
+    spawnSync(process.execPath, [script, join(folder(t, built), 'dist')], { encoding: 'utf8' })
+  const whole = run(files)
+  assert.equal(whole.status, 0, whole.stderr)
+  assert.match(whole.stdout, /1 built copies of packed files match packs\.json/)
+  const { 'dist-tmpl/motion/film.webp': _motion, ...withoutMotion } = files
+  const { 'dist/tts/0a1b/files.json': _speech, ...withoutSpeech } = files
+  for (const [built, group] of [
+    [withoutMotion, 'motion'],
+    [withoutSpeech, 'tts'],
+  ]) {
+    const refused = run(built)
+    assert.equal(refused.status, 1)
+    assert.match(refused.stderr, new RegExp(`--group ${group}\\b`))
   }
 })
 

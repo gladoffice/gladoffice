@@ -370,7 +370,10 @@ below). A failed run opens or comments on the issue "Desktop suite failing" (lab
   `verify-deb.mjs`) and AppImage, Windows NSIS and the Store's MSIX (registered in developer
   mode, then removed), macOS `.dmg` and `.zip` for Apple silicon (`--arch arm64`; unsigned, a
   build-only check until Beta; ONNX Runtime publishes no Intel macOS build). `release-assets.mjs` collects the Linux and Windows assets
-  and refuses a feed naming anything else. Then the development build
+  and refuses a feed naming anything else. The job fetches every pack (`packs: all`), but an
+  optional one that its release lacks is only skipped with a line, so a green suite does not
+  prove a complete package; the release's own pack check does (docs/spec/desktop.md, What the
+  app carries). Then the development build
   (`electron:build`, `electron:addon`) runs the `electron` E2E project on Linux under Xvfb
   (`GLADOFFICE_E2E_DISPLAY` set to Xvfb's display; Openbox runs in it, since a bare X server
   maximises no window), and on Windows and macOS the smoke and
