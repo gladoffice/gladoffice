@@ -5,7 +5,7 @@ import {
   type MessagePort as NodeMessagePort,
 } from 'node:worker_threads'
 import { createEditorAgentEndpoint } from '../src/agent-endpoint'
-import { createAgentHostClient } from '../src/agent-host-rpc'
+import { createAgentHostClient } from '../src/agent-host-client'
 import type { ShellToEditor } from '../src/protocol'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { AgentSurface, EditorContext, EditorHandle } from '@gladoffice/platform'

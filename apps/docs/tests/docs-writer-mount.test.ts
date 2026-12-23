@@ -6,7 +6,7 @@ import type { AgentStreamCallbacks, AgentTransport } from '@gladoffice/agent-cor
 import type { AgentSession, AgentSessionSnapshot } from '@gladoffice/ai-web/agent-session'
 import type { EditorContext, Reply } from '@gladoffice/platform'
 import { createAgentWriterHost } from '@gladoffice/web/src/agent-writer-host'
-import { createAgentWriterClient } from '@gladoffice/web/src/agent-writer-rpc'
+import { createAgentWriterClient } from '@gladoffice/web/src/agent-writer-client'
 import { runtimeRoot } from './document-runtime-harness.svelte'
 import { createDocumentController } from '../src/renderer/document-controller.svelte'
 import { createDocsAgentMount } from '../src/renderer/ai/mount-controller.svelte'

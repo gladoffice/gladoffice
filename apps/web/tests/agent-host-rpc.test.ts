@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
 import type { AgentAttachmentRequest, AgentHostPort } from '@gladoffice/platform'
-import {
-  createAgentHostClient,
-  createAgentHostServer,
-  type AgentHostResponse,
-} from '../src/agent-host-rpc'
+import { createAgentHostClient } from '../src/agent-host-client'
+import { createAgentHostServer, type AgentHostResponse } from '../src/agent-host-rpc'
 function fixture(drop = false) {
   const replies: AgentHostResponse[] = []
   const bytes = new Uint8Array([1, 2, 3])

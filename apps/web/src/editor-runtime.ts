@@ -30,8 +30,8 @@ import {
   type ShellToEditor,
 } from './protocol'
 import { applyDocumentLanguage } from './language'
-import { createAgentHostClient } from './agent-host-rpc'
-import { createAgentWriterClient } from './agent-writer-rpc'
+import { createAgentHostClient } from './agent-host-client'
+import { createAgentWriterClient } from './agent-writer-client'
 import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
 import { designService, stylePickerService } from './style-service'

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The editor's `AgentHostPort` across the tab's MessagePort (docs/spec/agent-rpc.md):
- * editor launches (fire and forget) and run attachment reads (request and response).
+ * editor launches (fire and forget) and run attachment reads (request and response). The
+ * checks both ends make and the shell's end; the editor frame's is agent-host-client.ts.
  */
 import type {
   AgentLaunchAnnotation,
@@ -31,7 +32,10 @@ export type AgentHostLaunch = {
   request: AgentLaunchRequest
 }
 const MAX_BYTES = 64 * 1024 * 1024
-const failure = (code: 'invalid' | 'disposed' | 'timeout', message: string): Reply<never> => ({
+export const failure = (
+  code: 'invalid' | 'disposed' | 'timeout',
+  message: string,
+): Reply<never> => ({
   ok: false,
   code,
   message,
@@ -71,7 +75,7 @@ function validLaunchAnnotation(value: unknown): value is AgentLaunchAnnotation {
     )
   )
 }
-function launch(value: unknown): value is AgentLaunchRequest {
+export function launch(value: unknown): value is AgentLaunchRequest {
   return (
     record(value) &&
     keys(value, [
@@ -93,7 +97,7 @@ function launch(value: unknown): value is AgentLaunchRequest {
     (value.instruction === undefined || validLaunchInstruction(value.instruction))
   )
 }
-function attachmentRequest(value: unknown): value is AgentAttachmentRequest {
+export function attachmentRequest(value: unknown): value is AgentAttachmentRequest {
   return (
     record(value) &&
     keys(value, ['runId', 'attachmentId', 'accept']) &&
@@ -105,7 +109,7 @@ function attachmentRequest(value: unknown): value is AgentAttachmentRequest {
     value.accept.every((entry) => typeof entry === 'string' && /^[a-z0-9]{1,8}$/.test(entry))
   )
 }
-function attachmentReply(reply: unknown): reply is Reply<AgentAttachmentFile> {
+export function attachmentReply(reply: unknown): reply is Reply<AgentAttachmentFile> {
   if (!record(reply)) return false
   if (reply.ok === false) return typeof reply.code === 'string' && typeof reply.message === 'string'
   const value = reply.value
@@ -119,79 +123,6 @@ function attachmentReply(reply: unknown): reply is Reply<AgentAttachmentFile> {
     value.bytes instanceof Uint8Array &&
     value.bytes.byteLength <= MAX_BYTES
   )
-}
-
-/** The editor side: an `AgentHostPort` that posts to the shell. */
-export function createAgentHostClient(options: {
-  sessionId: string
-  send(message: AgentHostRequest | AgentHostLaunch): void
-  timeoutMs?: number
-}) {
-  let disposed = false
-  let sequence = 0
-  const pending = new Map<
-    string,
-    { finish(reply: Reply<AgentAttachmentFile>): void; timer: ReturnType<typeof setTimeout> }
-  >()
-  const settle = (requestId: string, reply: Reply<AgentAttachmentFile>) => {
-    const entry = pending.get(requestId)
-    if (!entry) return
-    pending.delete(requestId)
-    clearTimeout(entry.timer)
-    entry.finish(reply)
-  }
-  const host: AgentHostPort = {
-    requestAgent(value) {
-      if (!disposed && launch(value) && value.sessionId === options.sessionId)
-        options.send({
-          type: 'agent-host-launch',
-          sessionId: options.sessionId,
-          request: structuredClone(value),
-        })
-    },
-    readAttachment(args) {
-      if (disposed) return Promise.resolve(failure('disposed', 'The editor was closed.'))
-      if (!attachmentRequest(args))
-        return Promise.resolve(failure('invalid', 'Invalid attachment request.'))
-      const requestId = `${options.sessionId}:attachment:${++sequence}`
-      return new Promise((finish) => {
-        pending.set(requestId, {
-          finish,
-          timer: setTimeout(
-            () => settle(requestId, failure('timeout', 'The shell did not respond.')),
-            options.timeoutMs ?? 30_000,
-          ),
-        })
-        try {
-          options.send({
-            type: 'agent-host-request',
-            sessionId: options.sessionId,
-            requestId,
-            args: structuredClone(args),
-          })
-        } catch {
-          settle(requestId, failure('disposed', 'The editor was closed.'))
-        }
-      })
-    },
-  }
-  return {
-    host,
-    receive(value: unknown): boolean {
-      if (!record(value) || value.type !== 'agent-host-response') return false
-      if (value.sessionId !== options.sessionId || !id(value.requestId)) return true
-      settle(
-        value.requestId,
-        attachmentReply(value.reply) ? value.reply : failure('invalid', 'Invalid shell reply.'),
-      )
-      return true
-    },
-    dispose() {
-      disposed = true
-      for (const requestId of [...pending.keys()])
-        settle(requestId, failure('disposed', 'The editor was closed.'))
-    },
-  }
 }
 
 /** The shell side: routes editor launches and attachment reads to the mount's host. */

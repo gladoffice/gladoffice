@@ -11,11 +11,8 @@ import type { Lang } from '@gladoffice/i18n'
 import type { AgentSession, AgentSessionSnapshot } from '@gladoffice/ai-web/agent-session'
 import { aiLangDirectiveFor } from '@gladoffice/docs-core/ai/lang-directive'
 import { createAgentWriterHost } from '../src/agent-writer-host'
-import {
-  createAgentWriterClient,
-  type AgentWriterEvent,
-  type AgentWriterRequest,
-} from '../src/agent-writer-rpc'
+import { createAgentWriterClient } from '../src/agent-writer-client'
+import type { AgentWriterEvent, AgentWriterRequest } from '../src/agent-writer-rpc'
 
 const SESSION = 'writer-session'
 const flush = async () => {
