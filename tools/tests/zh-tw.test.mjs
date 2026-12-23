@@ -83,6 +83,7 @@ test('s2twp converts vocabulary', () => {
 test("overrides replace OpenCC's phrase", () => {
   assert.equal(toTraditional('“单元格”'), '「儲存格」')
   assert.equal(toTraditional('插入行'), '插入列')
+  assert.equal(toTraditional('未获准读取文件'), '未獲准讀取檔案')
   assert.equal(toTraditional('插入列'), '插入欄')
   // all at once: one override's output is never rewritten by another
   assert.equal(toTraditional('行和列'), '列和欄')
