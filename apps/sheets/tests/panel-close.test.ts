@@ -35,7 +35,7 @@ function host(snapshot: Partial<ChromeSnapshot>, actions: Record<string, unknown
   mounted = mountChromePart(
     Panels,
     {},
-    { snapshot, actions: { resolveWatch: () => null, ...spies, ...actions } },
+    { snapshot, actions: { resolveWatch: () => null, focusGrid: () => {}, ...spies, ...actions } },
   )
   return spies
 }

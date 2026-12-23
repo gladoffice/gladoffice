@@ -85,6 +85,34 @@ it('Sheets cell focus leaves the File menu the focus the user gave it', () => {
   expect(document.activeElement).toBe(trigger)
 })
 
+it('Sheets cell focus leaves a control of the chrome the focus that the keyboard moved there', () => {
+  // The start-up sync, after the shell handed the focus to File or Tab moved it on
+  const { service, input } = selectionService()
+  vi.spyOn(document, 'hasFocus').mockReturnValue(true)
+  cleanup.push(installEditorFocusGuard())
+  const header = document.body.appendChild(document.createElement('header'))
+  header.className = 'excel-header'
+  const { trigger } = fileMenu()
+  const undo = document.createElement('button')
+  header.append(trigger, undo)
+  trigger.focus()
+  service.focus()
+  expect(document.activeElement).toBe(trigger)
+  press(trigger, 'keydown', { key: 'Tab' })
+  undo.focus()
+  service.focus()
+  expect(document.activeElement).toBe(undo)
+  // the command that Enter runs on it hands the focus to the grid
+  press(undo, 'keydown', { key: 'Enter' })
+  service.focus()
+  expect(document.activeElement).toBe(input)
+  // so does a dialog's Enter, after the closing dialog gave its opener the focus
+  press(document.body, 'keydown', { key: 'Enter' })
+  undo.focus()
+  service.focus()
+  expect(document.activeElement).toBe(input)
+})
+
 it('Sheets hands a chord pressed on File to the grid', () => {
   // chrome-key-route.ts focuses the grid for Ctrl+Z and the like pressed on the chrome
   const { service, input } = selectionService()

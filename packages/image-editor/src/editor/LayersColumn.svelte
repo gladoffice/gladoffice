@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { tick } from 'svelte'
   import SliderField from './SliderFieldLazy.svelte'
   import LazySelect from '@gladoffice/ui/svelte/LazySelect.svelte'
   import {
@@ -37,6 +38,17 @@
   async function animation() {
     if (ed.animated) ed.framesClosed = !ed.framesClosed
     else await ed.enqueue(async () => (await ed.loadAnimation()).make())
+  }
+
+  async function addMask({ currentTarget }: { currentTarget: HTMLButtonElement }) {
+    const focused = document.activeElement === currentTarget
+    await enqueueLayer(ed.ctx, async (i) => (await layersModel(ed)).addMask(ed.doc, i))
+    await tick()
+    // a layer has one mask, so the button is off now and would drop the focus
+    if (focused && currentTarget.disabled)
+      currentTarget.parentElement
+        ?.querySelector<HTMLElement>('[data-pe-add-mask] ~ button:not(:disabled)')
+        ?.focus()
   }
 
   /** a row's thumbnail, drawn by `../thumb` (fetched after the first open, Budgets), again when the picture changes */
@@ -184,7 +196,7 @@
       type="button"
       aria-label={ed.t('addMask')}
       title={ed.t('addMask')}
-      onclick={() => enqueueLayer(ed.ctx, async (i) => (await layersModel(ed)).addMask(ed.doc, i))}
+      onclick={addMask}
       disabled={ed.activeLayer.mask}
       data-pe-add-mask
       data-command="image.layers.mask"><Icon icon={RectangleCircle} size={14} /></button

@@ -190,7 +190,7 @@ test.describe('editor chrome in long languages', () => {
       await page.locator('.create-card.sheets').click()
       const sheets = await editor(page, 'sheets')
       // ribbon tabs, not the quick-access buttons; pressing the open tab would fold the ribbon
-      for (const tab of await sheets.locator('.ribbon-tabs > button').all()) {
+      for (const tab of await sheets.locator('.ribbon-tab-list > button').all()) {
         if (!(await tab.evaluate((el) => el.classList.contains('active')))) await tab.click()
         // groups fold a moment after the tab opens
         await expect

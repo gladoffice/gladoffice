@@ -5127,7 +5127,8 @@ changes have no added motion. The original Docs font stack, natural line heights
 While open, the menu keeps its navigation keys even if the editor controller
 programmatically refocuses its own input. In Sheets, a selection the grid sets on its own
 (Univer's start-up sync, which can land after the menu opened or closed) leaves the focus on
-the File menu or its trigger while the user's last press was there; a press anywhere else, a
+the File menu or its trigger while the user's last press was there, and on any control of the
+ribbon or status bar that Tab, F6 or the shell's hand-over gave it; a press anywhere else, a
 cell included, and a Ctrl/⌘ chord on File (handed to the grid, editors.md, Sheets chrome) give
 the grid its focus back (`apps/sheets/src/web/editor-focus-guard.ts`; editor-focus-guard.test.ts).
 The grid never takes the focus from another window or the shell, but it takes it for the rest

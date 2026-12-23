@@ -12,7 +12,7 @@ import { ILayoutService, IShortcutService } from '@univerjs/ui'
 import type { UniverRuntime } from './univer-state'
 import { isComposing } from '@gladoffice/ui/composing'
 
-const CHROME = '.excel-header, .status-bar'
+export const CHROME = '.excel-header, .status-bar'
 /** controls that own their keys, and everything Univer draws itself */
 const KEEPS_KEYS = [
   'input',

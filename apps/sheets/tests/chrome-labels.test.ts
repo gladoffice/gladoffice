@@ -142,7 +142,7 @@ describe('ribbon', () => {
 
   it('a folded Home group still opens after a click', () => {
     mounted = mountChromePart(Chrome, {})
-    click(document.querySelector<HTMLButtonElement>('.ribbon-tabs > button')!)
+    click(document.querySelector<HTMLButtonElement>('.ribbon-tab-list > button')!)
     expect(document.querySelector('.ribbon')).not.toBeNull()
   })
 })

@@ -178,6 +178,7 @@
       <span class="pivot-level">{t('dlgPivotLevel', { n: i + 1 })}</span>
       <Dropdown
         className="pivot-dd-grow"
+        ariaLabel={t('dlgPivotLevel', { n: i + 1 })}
         value={String(fieldIndex)}
         options={fieldOptions}
         onPick={(value) => (axes[axis][i] = Number(value))}
@@ -322,11 +323,13 @@
             {:else}
               <Dropdown
                 className="pivot-dd-grow"
+                ariaLabel={t('dlgPivotValues')}
                 value={String(spec.fieldIndex)}
                 options={fieldOptions}
                 onPick={(value) => updateValue(i, { fieldIndex: Number(value) })}
               />
               <Dropdown
+                ariaLabel={t('dlgSubtotalFunction')}
                 value={spec.agg}
                 options={AGG_LABELS.map(([agg, label]) => ({ value: agg, label: t(label) }))}
                 onPick={(value) => updateValue(i, { agg: value })}

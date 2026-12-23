@@ -12,7 +12,7 @@ test("Enter while composing in a sheet's text box keeps editing; a plain Enter c
   const frame = await editor(page, 'sheets')
   const grid = frame.locator('canvas[id^="univer-sheet-main-canvas"]')
   await grid.click({ position: { x: 200, y: 120 } })
-  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Insert', exact: true }).click()
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Insert', exact: true }).click()
   await frame.getByRole('button', { name: 'Text Box', exact: true }).click()
   await frame.locator('.shape-editable').last().dblclick()
   const box = frame.locator('.shape-text-editor')

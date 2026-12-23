@@ -32,7 +32,10 @@ it('the Docs chrome draws no focus ring of its own', () => {
   const own: string[] = []
   for (const [path, css] of chrome())
     for (const m of css.matchAll(/([^{}]*:focus-visible[^{}]*)\{([^}]*)\}/g))
-      if (/outline|box-shadow/.test(m[2]!)) {
+      if (m[1]!.trim() === '.ink-swatch.active:focus-visible') {
+        // the chosen swatch wears the shared ring already, so its focus doubles it
+        expect(m[2]).toContain('double var(--accent)')
+      } else if (/outline|box-shadow/.test(m[2]!)) {
         // only the shared ring, moved onto a drawn control or inset on a full-width row
         expect(m[2], m[1]).toContain('outline: 2px solid var(--accent)')
         expect(m[2], m[1]).not.toContain('box-shadow')

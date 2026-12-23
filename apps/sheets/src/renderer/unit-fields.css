@@ -59,3 +59,12 @@
 .gladoffice-dialog .gladoffice-unit-box-on > input:not([type='checkbox']):not([type='radio']) {
   padding-inline-end: calc(var(--unit-room, 1em) + 10px);
 }
+
+/* The shared ring, inset: the editable box draws it for its input, and Univer's own Gridlines
+   button drops the browser's. Here, as this sheet is always loaded and menu-select.css only
+   with the first shared Select. */
+button[data-u-command='sheet.command.toggle-gridlines']:focus-visible,
+.menu-select-edit:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}

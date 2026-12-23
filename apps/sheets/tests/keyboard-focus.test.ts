@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Keyboard and names in the Sheets chrome (docs/spec/accessibility.md): the ribbon's tab
+// list, the Watch Window's focus, and the dialogs' dropdowns.
+import { flushSync } from 'svelte'
+import { afterEach, expect, it, vi } from 'vitest'
+import Chrome from '../src/chrome/Chrome.svelte'
+import InsertFunctionDialog from '../src/chrome/dialogs/InsertFunctionDialog.svelte'
+import PivotDialog from '../src/chrome/dialogs/PivotDialog.svelte'
+import SortDialog from '../src/chrome/dialogs/SortDialog.svelte'
+import WatchWindow from '../src/chrome/panels/WatchWindow.svelte'
+import { click, keydown, mountChromePart, type Mounted } from './chrome-harness'
+
+let mounted: Mounted | undefined
+afterEach(() => {
+  mounted?.destroy()
+  mounted = undefined
+  localStorage.clear()
+  document.body.replaceChildren()
+})
+
+const names = (root: ParentNode): (string | null)[] =>
+  [...root.querySelectorAll('[role="combobox"]')].map((el) => el.getAttribute('aria-label'))
+
+it('Sheets ribbon tabs take the arrow keys and Tab enters the tab list once', () => {
+  mounted = mountChromePart(Chrome, {})
+  const list = mounted.target.querySelector('.ribbon-tabs [role="tablist"]')!
+  const tabs = [...list.querySelectorAll<HTMLElement>('[role="tab"]')]
+  expect(tabs.length).toBeGreaterThan(5)
+  const stops = () => tabs.filter((tab) => tab.tabIndex === 0).map((tab) => tab.textContent)
+  expect(stops()).toEqual(['Home'])
+  tabs[0]!.focus()
+  keydown(tabs[0]!, { key: 'ArrowRight' })
+  expect(document.activeElement).toBe(tabs[1])
+  // the focus moves, the picked tab stays until Enter or Space
+  expect(tabs[0]!.getAttribute('aria-selected')).toBe('true')
+  keydown(tabs[1]!, { key: 'End' })
+  expect(document.activeElement).toBe(tabs.at(-1))
+  click(tabs[1]!)
+  expect(tabs[1]!.getAttribute('aria-selected')).toBe('true')
+  expect(stops()).toEqual(['Insert'])
+})
+
+it('the Watch Window takes the focus, and Escape or its close button gives it back', () => {
+  const opener = document.body.appendChild(document.createElement('button'))
+  const closeWatch = vi.fn()
+  const focusGrid = vi.fn()
+  const open = (): HTMLElement => {
+    mounted?.destroy()
+    mounted = mountChromePart(
+      WatchWindow,
+      { cells: [] },
+      { actions: { resolveWatch: () => null, closeWatch, focusGrid } },
+    )
+    return mounted.target.querySelector<HTMLElement>('.watch-window')!
+  }
+  opener.focus()
+  let panel = open()
+  expect(document.activeElement).toBe(panel.querySelector('.watch-add'))
+  keydown(document.activeElement!, { key: 'Escape' })
+  expect(closeWatch).toHaveBeenCalledTimes(1)
+  expect(document.activeElement).toBe(opener)
+
+  panel = open()
+  click(panel.querySelector('.watch-close')!)
+  expect(closeWatch).toHaveBeenCalledTimes(2)
+  expect(document.activeElement).toBe(opener)
+  expect(focusGrid).not.toHaveBeenCalled()
+
+  // a folded ribbon group takes its button away: the grid gets the focus
+  panel = open()
+  opener.remove()
+  keydown(panel.querySelector('.watch-add')!, { key: 'Escape' })
+  expect(focusGrid).toHaveBeenCalledTimes(1)
+})
+
+it('the dropdowns of Insert Function, Sort and PivotTable say what they are for', () => {
+  mounted = mountChromePart(
+    InsertFunctionDialog,
+    { initialCategory: 'All' },
+    { actions: { activeCell: () => 'A1', listFunctions: () => [] } },
+  )
+  expect(names(mounted.target)).toEqual(['Category: All'])
+  mounted.destroy()
+
+  mounted = mountChromePart(
+    SortDialog,
+    {},
+    { actions: { sortColumns: () => [{ colIndex: 0, label: 'Region' }] } },
+  )
+  const sort = names(mounted.target)
+  expect(sort).toHaveLength(6)
+  for (const [at, name] of sort.entries())
+    expect(name).toMatch(at < 2 ? /^Sort by: / : /^Then by: /)
+  mounted.destroy()
+
+  mounted = mountChromePart(
+    PivotDialog,
+    {},
+    {
+      actions: {
+        sourceRange: () => 'A1:B5',
+        pivotFields: () => [{ label: 'Region', colIndex: 0 }],
+      },
+    },
+  )
+  flushSync()
+  const pivot = names(mounted.target)
+  expect(pivot).toContain('Level 1: Region')
+  expect(pivot).toContain('Values: Region')
+  expect(pivot).toContain('Use function: Sum')
+  expect(pivot.filter((name) => !name?.includes(': '))).toEqual([])
+})

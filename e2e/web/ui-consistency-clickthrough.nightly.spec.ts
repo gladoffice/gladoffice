@@ -135,7 +135,7 @@ test.describe('ui consistency: click-through findings', () => {
     const frame = await editor(page, 'sheets')
     await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
     const ribbon = async (tab: string, group: string, name: RegExp) => {
-      await frame.locator('.ribbon-tabs').getByRole('button', { name: tab, exact: true }).click()
+      await frame.locator('.ribbon-tabs').getByRole('tab', { name: tab, exact: true }).click()
       const section = frame.locator(`.ribbon-group[aria-label="${group}"]`)
       const folded = section.locator('.ribbon-group-fold')
       if ((await folded.count()) && (await folded.isVisible())) await folded.click()
@@ -146,7 +146,7 @@ test.describe('ui consistency: click-through findings', () => {
         .click()
     }
     // the Review tab has no folded AI group either without a provider
-    await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Review', exact: true }).click()
+    await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Review', exact: true }).click()
     await expect(frame.locator('.ribbon-group-fold', { hasText: 'AI' })).toHaveCount(0)
     await ribbon('Data', 'Data Tools', /^Data Validation/)
     const sidebar = frame.locator('[data-u-comp="sidebar"][aria-expanded="true"]')

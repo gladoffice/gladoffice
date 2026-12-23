@@ -310,6 +310,7 @@ describe('Watch Window', () => {
       addWatchSelection: vi.fn(),
       removeWatch: vi.fn(),
       closeWatch: vi.fn(),
+      focusGrid: vi.fn(),
     }
     mounted = mountChromePart(
       WatchWindow,

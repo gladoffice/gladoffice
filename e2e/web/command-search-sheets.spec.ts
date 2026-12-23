@@ -34,7 +34,7 @@ test('sheets: search, Enter and the target is highlighted', async ({ page }) => 
   await expect(target).toBeVisible()
   await expect(target).toBeFocused()
   await expectPulse(target)
-  await expect(root.locator('[data-command="tab.View"]')).toHaveAttribute('aria-current', 'true')
+  await expect(root.locator('[data-command="tab.View"]')).toHaveAttribute('aria-selected', 'true')
   await page.keyboard.press('Escape')
   // the key opens it too
   await page.keyboard.press(SEARCH_KEY)
