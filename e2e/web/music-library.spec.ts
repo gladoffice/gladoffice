@@ -244,7 +244,8 @@ test('the music library searches, filters, previews and opens a piece', async ({
   expect(styles.length).toBeGreaterThanOrEqual(20)
   for (const style of styles.slice(0, 20))
     expect(['Irish folk', 'Celtic (Irish and Scottish)']).toContain(style)
-  expect(fetched.some((path) => path.endsWith('/music/search.json'))).toBe(true)
+  // the names answer at once, so the rows can be there before the request is seen
+  await expect.poll(() => fetched.some((path) => path.endsWith('/music/search.json'))).toBe(true)
   const irish = Number((await count.textContent())!.split(' ')[0])
 
   // a filter chip narrows it; its chip removes it again
