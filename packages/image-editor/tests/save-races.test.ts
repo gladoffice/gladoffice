@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// What a Save, a recovery copy or bytes for elsewhere holds when it meets a dialog's preview
+// or an agent's batch (docs/spec/image-editor.md, Busy; docs/spec/shell.md, Save state).
+import { fireEvent } from '@testing-library/svelte'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { EditorHandle } from '@gladoffice/platform'
+import { decodeTga, encodeTga } from '../src/formats/tga'
+import { mountEditor } from '../src/shell.svelte'
+import { at, found, press, solid, stubBrowser } from './harness'
+
+vi.mock('@gladoffice/fonts', () => ({ ensureFont: vi.fn() }))
+// the default tools, not Pixel art's, on a small picture
+vi.mock('../src/pixel/mode', async (actual) => ({
+  ...(await actual<typeof import('../src/pixel/mode')>()),
+  opened: async () => {},
+}))
+// the format worker's answers, on the page (jsdom has no Worker)
+vi.mock('../src/formats/run', () => ({
+  runFormat: async (request: never) =>
+    (await import('../src/formats/formats.worker')).answer(request),
+}))
+
+const white = [255, 255, 255, 255]
+const black = [0, 0, 0, 255]
+
+/** the tabs close before the browser's stand-ins go: a closing dialog draws once more */
+const tabs: EditorHandle[] = []
+beforeEach(stubBrowser)
+afterEach(async () => {
+  for (const handle of tabs.splice(0)) handle.dispose()
+  await new Promise((resolve) => setTimeout(resolve))
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  document.body.innerHTML = ''
+})
+
+async function openTab(agentHost?: unknown) {
+  const container = document.body.appendChild(document.createElement('div'))
+  const onEdit = vi.fn<(rev: number) => void>()
+  const handle = await mountEditor(container, {
+    file: {
+      id: 'picture',
+      name: 'picture.tga',
+      mimeType: 'image/x-tga',
+      bytes: encodeTga(solid(40, 30, white)),
+      lastModified: 1,
+    },
+    lang: 'en',
+    agentSessionId: 'session',
+    platform: {},
+    agentHost,
+    onEdit,
+    onDirty() {},
+    onTitle() {},
+  } as never)
+  tabs.push(handle)
+  const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
+  await found($, '[data-pe-canvas]')
+  await vi.dynamicImportSettled()
+  $('[data-image-editor]')!.focus()
+  return { handle, $, onEdit }
+}
+type Tab = Awaited<ReturnType<typeof openTab>>
+
+/**
+ * A picture filled black (an unedited one is handed back as it came, whatever shows), then
+ * Layer Style open with Color Overlay on: its preview covers the picture in red
+ */
+async function styled({ $, onEdit }: Tab) {
+  await press('Backspace', { altKey: true })
+  await vi.waitFor(() => expect(onEdit).toHaveBeenCalled())
+  await fireEvent.click(await found($, '[data-pe-layer-style]'))
+  await fireEvent.click(await found($, '[data-pe-style-on="colorOverlay"]'))
+}
+const saved = async (tab: Tab) => decodeTga((await tab.handle.save()).bytes)
+
+it('an undo back to the opened picture while a save writes is in the next save', async () => {
+  const tab = await openTab()
+  await press('Backspace', { altKey: true })
+  const writing = await tab.handle.save()
+  expect(at(decodeTga(writing.bytes), 20, 15)).toEqual(black)
+  expect(tab.handle.undo!()).toBe(true)
+  await vi.waitFor(() => expect(tab.onEdit.mock.lastCall![0]).toBeGreaterThan(writing.rev!))
+  tab.handle.saved!(writing, writing.rev)
+  expect(at(await saved(tab), 20, 15)).toEqual(white)
+})
+
+it('a Save requested while an agent batch holds the editor never writes the Layer Style preview', async () => {
+  let answer!: () => void
+  const readAttachment = () =>
+    new Promise((resolve) => (answer = () => resolve({ ok: false, code: 'x', message: 'gone' })))
+  const tab = await openTab({ readAttachment, requestAgent() {} })
+  const agent = tab.handle.agent!
+  const run = { runId: 'r', attachmentIds: ['a'] }
+  await agent.beginRun(run)
+  await styled(tab)
+  // the batch waits for the attached file, holding the editor, when the Save comes
+  const batch = agent.execute({
+    ...run,
+    call: {
+      id: 'c',
+      name: 'image_apply',
+      input: { ops: [{ op: 'insertPicture', name: 'attachment:0' }] },
+    },
+  })
+  await vi.waitFor(() => expect(answer).toBeDefined())
+  const saving = saved(tab)
+  answer()
+  await batch
+  expect(at(await saving, 20, 15)).toEqual(black)
+})
+
+it('a command queued behind Save never copies the preview Save cancels', async () => {
+  const tab = await openTab()
+  await styled(tab)
+  const saving = saved(tab)
+  await press('j', { ctrlKey: true })
+  expect(at(await saving, 20, 15)).toEqual(black)
+  expect(at(await saved(tab), 20, 15)).toEqual(black)
+})
+
+it("a Save asked for while a new adjustment layer's dialog loads never writes its preview", async () => {
+  const tab = await openTab()
+  await fireEvent.click(await found(tab.$, '[data-pe-new-adjustment]'))
+  // a photo filter tints white at its defaults
+  ;(await found(tab.$, '[data-pe-adjustment-photoFilter]')).click()
+  const capture = await tab.handle.save()
+  expect(at(decodeTga(capture.bytes), 20, 15)).toEqual(white)
+})
+
+it('bytes for elsewhere requested behind a command still refuse the dialog it opens', async () => {
+  const tab = await openTab()
+  await press('Backspace', { altKey: true })
+  await fireEvent.click(await found(tab.$, '[data-pe-layer-style]'))
+  const copy = tab.handle.save({ copy: true, agent: true }).then(
+    (file) => at(decodeTga(file.bytes), 20, 15),
+    (error: Error) => error.name,
+  )
+  await fireEvent.click(await found(tab.$, '[data-pe-style-on="colorOverlay"]'))
+  expect([black, 'EditorNotReadyError']).toContainEqual(await copy)
+})
+
+it("a recovery copy waits while a dialog's preview is on the picture", async () => {
+  const tab = await openTab()
+  await styled(tab)
+  await tab.handle.save({ background: true }).then(
+    (file) => expect(at(decodeTga(file.bytes), 20, 15)).toEqual(black),
+    (error: Error) => expect(error.name).toBe('EditorNotReadyError'),
+  )
+  // Cancel: the shell is asked again, and the copy holds the committed picture
+  tab.onEdit.mockClear()
+  await press('Escape')
+  await vi.waitFor(() => expect(tab.onEdit).toHaveBeenCalled(), { timeout: 3000 })
+  const copy = await tab.handle.save({ background: true })
+  expect(at(decodeTga(copy.bytes), 20, 15)).toEqual(black)
+})
+
+// the crop is applied and the key does nothing: the command's target is lost with the crop
+it.todo('Alt+Backspace after a pending crop fills the cropped canvas')
+it.todo('Delete after a pending crop clears the cropped canvas')
+it.todo('Layer via Copy after a pending crop copies the cropped canvas')
+// the Save waits until the dialog, which holds the turn, is answered
+it.todo("a Save asked for over Remove Background's open dialog cancels it and saves")
+it.todo('a Save waiting behind an import cancels the page chooser it opens')
+// a blank picture saved, then started at another size: the next Save gives the first file back
+it.todo('a Save after Start drawing writes the new canvas, not the one saved before')
+it.todo('a Save captured before Start drawing never marks the new canvas saved')
+// the refused run's id replaces the running one's, whose next call is answered as ended
+it.todo('a second run the surface refuses leaves the first one running')

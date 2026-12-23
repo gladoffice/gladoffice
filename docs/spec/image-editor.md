@@ -3835,7 +3835,9 @@ one chunk on use; the worker side stays out`.
       nothing saved. The shell names the capture in every `saved` message it can (a Save,
       a linked tab's Save, `document_mark_saved`).
       A Save or Save As that writes the tab's file first cancels an open dialog, so no
-      preview (Layer Style, an adjustment) is ever written. A capture of bytes for elsewhere
+      preview (Layer Style, an adjustment) is ever written; one still open at the Save's turn
+      (kept by an agent's batch it waited for, or opened by the command before it) is
+      cancelled there, and the Save takes the next turn. A capture of bytes for elsewhere
       (an agent's delivery or export, Duplicate, Hidden data) leaves the user's dialog alone
       and answers "not ready" while one is open; a recovery copy waits as before. A command requested while a dialog holds the
       turn of an earlier command (a PDF page chooser) replaces that dialog. Menu commands
@@ -3941,6 +3943,7 @@ bytes are made, is kept and is in the next copy only`). The cost is the layers' 
       - `two queued Move arrows move the selection twice`
       - `a saved file the editor did not capture marks nothing saved`
       - `Save never writes the preview of an open Layer Style`
+      - in `tests/save-races.test.ts`: `a Save requested while an agent batch holds the editor never writes the Layer Style preview`, `a Save asked for while a new adjustment layer's dialog loads never writes its preview`, `a recovery copy waits while a dialog's preview is on the picture`
       - `Save As never writes the preview of the Layer Style its options dismiss`
       - `Recognize Text applies a visible Free Transform as its own step first`
       - `cancelling a new adjustment layer after another step removes only that layer`
