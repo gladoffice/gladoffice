@@ -9,8 +9,44 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { readArchive } from '../src/archive'
 import { zipOf } from '../src/extract'
 
+const streams = vi.hoisted(() => ({ made: 0 }))
+vi.mock('fflate', async (original) => {
+  const real = await original<typeof import('fflate')>()
+  return {
+    ...real,
+    Inflate: class extends real.Inflate {
+      constructor(...from: ConstructorParameters<typeof real.Inflate>) {
+        super(...from)
+        streams.made++
+      }
+    },
+    ZipDeflate: class extends real.ZipDeflate {
+      constructor(...from: ConstructorParameters<typeof real.ZipDeflate>) {
+        super(...from)
+        streams.made++
+      }
+    },
+  }
+})
+
 afterEach(() => {
   vi.restoreAllMocks()
+})
+
+test('small entries are unpacked and packed without a stream each', async () => {
+  const text = new TextEncoder().encode('a small file, a small file')
+  const zip = zipSync({ 'a.txt': text, 'b/c.txt': text, 'empty.txt': new Uint8Array(0) })
+  const { entries } = await readArchive('small.zip', zip)
+  streams.made = 0
+  const { bytes, skipped } = await zipOf(entries)
+  expect(skipped).toEqual([])
+  expect(streams.made).toBe(0)
+  const back = await readArchive('again.zip', bytes)
+  expect(back.entries.map((entry) => [entry.path, entry.size])).toEqual(
+    entries.map((entry) => [entry.path, entry.size]),
+  )
+  expect(back.entries[0]!.packed).toBeLessThan(text.length)
+  expect([...(await back.entries[0]!.read())]).toEqual([...text])
 })
 
 /** the result of `work`, and how many other tasks ran before it came */

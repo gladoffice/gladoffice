@@ -425,7 +425,14 @@ export function read7z(bytes: Uint8Array): Entry[] {
             ),
           }
         }
-        return (await last.data).slice(at.offset, at.offset + size)
+        const held = last
+        try {
+          return (await held.data).slice(at.offset, at.offset + size)
+        } catch (error) {
+          // memory may be free at the next try
+          if (last === held) last = undefined
+          throw error
+        }
       },
     }
     entries.push(entry)

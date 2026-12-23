@@ -559,7 +559,11 @@ shows`).
   while a large entry opens or a zip is written: `a large LZMA 7z entry unpacks a step at a
 time, once for two readers`, `a large zip entry unpacks a step at a time`, `Save As ZIP packs
 a step at a time and keeps the dates` (`slices.test.ts`). An archive closed meanwhile opens
-  nothing: `an entry still unpacking when its archive closes opens nothing`.
+  nothing: `an entry still unpacking when its archive closes opens nothing`. Small entries,
+  which an archive can hold by the thousand, go in one step without a stream of their own
+  (`small entries are unpacked and packed without a stream each`), and a 7z folder that
+  failed is tried again at the next read, as memory may be free then (`a folder that failed to
+unpack once is tried again`).
 - Crafted archives fail safely, as damaged (area review 2026-12-17; acceptance in
   `crafted.test.ts`): 7z file sizes past their folder, a count (files, folders, coders,
   streams) larger than the header could hold, a packed header packed more than twice
@@ -618,7 +622,7 @@ and lists the faces`.
   on hover; clicking copies the character. Only the rows in sight are drawn.
 - **Save As** TTF (or OTF for CFF outlines: the sfnt unwrapped) and WOFF2, which compresses
   in slices so that its progress shows (`the compressor pauses often, with progress on the
-way`).
+way`, `Save As WOFF2 runs a step at a time: other tasks run meanwhile`).
 
 Acceptance (`packages/viewer-font/tests/`): `the name table gives family, style and
 version`, `the cmap lists every mapped character`, `a variable font lists its axes`, `a

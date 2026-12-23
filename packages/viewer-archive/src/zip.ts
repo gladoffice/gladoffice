@@ -3,7 +3,7 @@
  * A zip's entries from its central directory (sizes, dates and the encryption flag that
  * fflate's own reader does not give), each unpacked with fflate on demand.
  */
-import { Inflate } from 'fflate'
+import { Inflate, inflateSync } from 'fflate'
 import { crc32 } from '@gladoffice/platform/png'
 import { inSlices } from '@gladoffice/platform/slices'
 import { ArchiveError, type Entry } from './archive'
@@ -138,13 +138,14 @@ function* unpack(
     end += part.length
     crc = crc32(part, crc)
   }
-  const inflate = method === 8 ? new Inflate(add) : null
+  // a stream costs far more than a small entry's own work, and an archive can hold thousands
+  const inflate = method === 8 && packed > STEP ? new Inflate(add) : null
   for (let from = 0; ; from += STEP) {
     const last = from + STEP >= packed
     const part = data.subarray(from, from + STEP)
     try {
       if (inflate) inflate.push(part, last)
-      else add(part)
+      else add(method === 8 ? inflateSync(data, { out }) : part)
     } catch {
       throw new ArchiveError('corrupt')
     }

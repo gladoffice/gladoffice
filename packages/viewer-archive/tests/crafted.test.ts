@@ -144,6 +144,22 @@ describe('a crafted or very large 7z fails safely', () => {
   })
 })
 
+test('a folder that failed to unpack once is tried again', async () => {
+  const { delta } = await import('../src/lzma')
+  const header = [
+    1,
+    ...streams([{ id: [3], props: [0], size: 3 }]),
+    ...[5, 1, ...names(['a']), 0],
+    0,
+  ]
+  const archive = await readArchive('one.7z', sevenZip(header, [1, 1, 1]))
+  vi.mocked(delta).mockImplementationOnce(() => {
+    throw new RangeError('Array buffer allocation failed')
+  })
+  expect(await reason(archive.entries[0]!.read())).toBe('corrupt')
+  expect([...(await archive.entries[0]!.read())]).toEqual([1, 2, 3])
+})
+
 /** a tar of one file whose size field says `size` */
 function tarWithSize(size: string): Uint8Array {
   const out = new Uint8Array(512 * 4)
