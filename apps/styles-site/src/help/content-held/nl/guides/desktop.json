@@ -10,15 +10,15 @@
       "steps": [
         {
           "title": "Downloaden",
-          "text": "Klik op **Downloads en opslag** in de bovenste balk. De desktopkolom biedt een installatieprogramma voor Windows en twee downloads voor Linux, een AppImage en een `.deb`, met je eigen systeem eerst."
+          "text": "Klik op **Downloads en opslag** in de bovenste balk. De desktopkolom biedt een installatieprogramma voor Windows en twee downloads voor Linux, een AppImage en een `.deb`, waarbij je eigen systeem vooraan staat."
         },
         {
           "title": "Op Windows",
-          "text": "Voer het installatieprogramma uit. Het installeert alleen voor jouw gebruikersaccount en heeft geen beheerdersrechten nodig. De Windows-app is een testversie en het installatieprogramma is nog niet ondertekend. Windows kan daarom **Uw pc is beveiligd door Windows** tonen en een onbekende uitgever noemen. Heb je het bij GladOffice gedownload, kies dan **Meer informatie**, controleer of de app GladOffice is en kies daarna **Toch uitvoeren**."
+          "text": "Voer het installatieprogramma uit. Het installeert alleen voor jouw gebruikersaccount en heeft geen beheerdersrechten nodig. De Windows-app is een testversie en het installatieprogramma is nog niet ondertekend. Windows kan daarom **Windows heeft uw pc beveiligd** tonen en een onbekende uitgever noemen. Heb je het bij GladOffice gedownload, kies dan **Meer informatie**, controleer of de app GladOffice is en kies daarna **Toch uitvoeren**."
         },
         {
           "title": "Op Linux",
-          "text": "Installeer de `.deb` met je softwarebeheer, of voer `sudo apt install ./GladOffice-linux-amd64.deb` uit in de map waarnaar je het hebt gedownload. Het voegt de pakketbron van GladOffice toe, zodat de updater van je systeem de app bijwerkt; wordt het eerst gevraagd, dan kun je nee zeggen. Een AppImage hoef je niet te installeren: maak het bestand uitvoerbaar en start het."
+          "text": "Installeer de `.deb` met je softwarebeheer, of voer `sudo apt install ./GladOffice-linux-amd64.deb` uit in de map waarnaar je het hebt gedownload. Het pakket voegt de pakketbron van GladOffice toe, zodat de updater van je systeem de app bijwerkt; wordt het eerst gevraagd, dan kun je nee zeggen. Een AppImage hoef je niet te installeren: maak het bestand uitvoerbaar en start het."
         }
       ],
       "list": [
@@ -67,7 +67,7 @@
       "h2": "Updates",
       "list": [
         {
-          "text": "De eerste keer dat je de AppImage of de Windows-app start, vraagt de app hoe GladOffice moet updaten: automatisch installeren (standaard), je melden dat er een nieuwe versie is, of niet controleren. Vóór je antwoord zoekt de app niet naar updates."
+          "text": "De eerste keer dat je de AppImage of de Windows-app start, vraagt de app hoe GladOffice moet updaten: automatisch installeren (standaard), het je vragen wanneer er een nieuwe versie is, of niet controleren. Vóór je antwoord zoekt de app niet naar updates."
         },
         {
           "text": "In de app opent de knop **Downloads en opslag** in de bovenste balk **Updates en opslag**, met de versie en **Controleren op updates**."

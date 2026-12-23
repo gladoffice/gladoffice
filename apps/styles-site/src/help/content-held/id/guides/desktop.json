@@ -14,7 +14,7 @@
         },
         {
           "title": "Di Windows",
-          "text": "Jalankan penginstal. Aplikasi dipasang hanya untuk akun pengguna Anda dan tidak memerlukan hak administrator. Aplikasi Windows masih berupa versi uji coba dan penginstalnya belum ditandatangani, sehingga Windows mungkin menampilkan **Windows melindungi PC Anda** dan menyebut penerbit tidak dikenal. Jika Anda mengunduhnya dari GladOffice, pilih **Info selengkapnya**, pastikan aplikasinya GladOffice, lalu **Tetap jalankan**."
+          "text": "Jalankan penginstal. Aplikasi dipasang hanya untuk akun pengguna Anda dan tidak memerlukan hak administrator. Aplikasi Windows masih berupa versi untuk pengujian dan penginstalnya belum ditandatangani, sehingga Windows mungkin menampilkan **Windows melindungi PC Anda** dan menyebut penerbit tidak dikenal. Jika Anda mengunduhnya dari GladOffice, pilih **Info selengkapnya**, pastikan aplikasinya GladOffice, lalu **Tetap jalankan**."
         },
         {
           "title": "Di Linux",
@@ -87,7 +87,7 @@
       "h2": "Menghapus instalasi",
       "list": [
         {
-          "text": "Di Windows, buka Pengaturan › Aplikasi › Aplikasi terinstal › GladOffice › Uninstal. Untuk `.deb`, jalankan `sudo apt remove gladoffice`. AppImage dihapus dengan menghapus filenya."
+          "text": "Di Windows, buka Pengaturan › Aplikasi › Aplikasi terinstal › GladOffice › Hapus instalan. Untuk `.deb`, jalankan `sudo apt remove gladoffice`. AppImage dihapus dengan menghapus filenya."
         }
       ]
     },

@@ -79,7 +79,7 @@
           "text": "Aktualizacje pochodzą z wydań GladOffice w serwisie GitHub. Przy instalacji automatycznej aplikacja pobiera nową wersję w tle i instaluje ją, gdy zamkniesz aplikację. Każda aktualizacja jest przed instalacją sprawdzana z własnym podpisem GladOffice; ta, która nie przejdzie kontroli, zostaje usunięta."
         },
         {
-          "text": "Pakiet `.deb` nigdy nie aktualizuje się sam. Jeśli dodano repozytorium GladOffice (`apt.gladoffice.com`), nowe wersje przynosi aktualizator systemu; bez niego aplikacja informuje o nowej wersji i oferuje **Pobierz**."
+          "text": "Pakiet `.deb` nigdy nie aktualizuje się sam. Jeśli dodano repozytorium GladOffice (`apt.gladoffice.com`), nowe wersje przynosi aktualizator systemu; bez niego aplikacja informuje o nowej wersji i proponuje przycisk **Pobierz**."
         }
       ]
     },
@@ -101,7 +101,7 @@
           "text": "Działa tylko na gladoffice.com i prosi o dwa uprawnienia: komunikację z programem na Twoim komputerze oraz przechowywanie własnych ustawień. Nic się nie połączy, dopóki nie zezwolisz na to na stronie."
         },
         {
-          "text": "Wymaga modułu połączenia GladOffice, małego programu instalowanego jeden raz; gdy go brakuje, okno rozszerzenia prowadzi do [strony modułu połączenia](/connector). Aplikacja komputerowa nie potrzebuje rozszerzenia: narzędzia AI łączą się z nią przez ten sam moduł."
+          "text": "Wymaga konektora GladOffice, małego programu instalowanego jeden raz; gdy go brakuje, okno rozszerzenia prowadzi do [strony konektora](/connector). Aplikacja komputerowa nie potrzebuje rozszerzenia: narzędzia AI łączą się z nią przez ten sam konektor."
         },
         {
           "text": "Na stronie ustawień rozszerzenia znajduje się przełącznik lokalnych agentów ([Konfigurowanie AI](guides/ai)). Wersja dla Firefoksa wymaga Firefoksa 140 lub nowszego."

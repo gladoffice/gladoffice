@@ -67,7 +67,7 @@
       "h2": "Aktualizace",
       "list": [
         {
-          "text": "Při prvním spuštění AppImage nebo aplikace pro Windows se vás aplikace zeptá, jak se má GladOffice aktualizovat: instalovat automaticky (výchozí), upozornit na novou verzi, nebo nevyhledávat. Dokud neodpovíte, aktualizace nehledá."
+          "text": "Při prvním spuštění AppImage nebo aplikace pro Windows se vás aplikace zeptá, jak se má GladOffice aktualizovat: instalovat automaticky (výchozí), zeptat se, když vyjde nová verze, nebo nevyhledávat. Dokud neodpovíte, aktualizace nehledá."
         },
         {
           "text": "V aplikaci otevře tlačítko **Stažení a úložiště** v horní liště okno **Aktualizace a úložiště**, které ukazuje verzi a nabízí **Vyhledat aktualizace**."

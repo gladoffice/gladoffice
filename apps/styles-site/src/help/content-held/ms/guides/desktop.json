@@ -44,7 +44,7 @@
           "text": "Templat, imej pustaka dan fon GladOffice masih diambil dari tapak GladOffice semasa penggunaan pertama, lalu kekal dalam cache apl. Dokumen yang hanya menggunakan fon sistem anda dan tiada imej pustaka berfungsi sepenuhnya tanpa sambungan."
         },
         {
-          "text": "Dalam **Tetapan**, **Penggunaan luar talian** memuat turun templat, gambar dan fon lebih awal. **Bekerja sepenuhnya di luar talian (tanpa rangkaian)** menghentikan setiap permintaan ke internet, termasuk semakan kemas kini."
+          "text": "Dalam **Tetapan**, **Penggunaan luar talian** memuat turun templat, imej dan fon lebih awal. **Bekerja sepenuhnya di luar talian (tanpa rangkaian)** menghentikan setiap permintaan ke internet, termasuk semakan kemas kini."
         },
         {
           "text": "Buka dan Simpan menggunakan dialog sistem anda, dan Simpan menulis ke fail yang anda buka. Apl hanya membaca dan menulis fail serta folder yang anda pilih."

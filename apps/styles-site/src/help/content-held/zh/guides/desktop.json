@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "下载",
-          "text": "点击顶部栏的**下载与存储**。桌面应用一栏提供Windows安装程序，以及Linux的两种下载：AppImage和`.deb`，你所用的系统排在最前面。"
+          "text": "点击顶部栏的**下载与存储**。“桌面App”一栏提供Windows安装程序，以及Linux的两种下载：AppImage和`.deb`，你所用的系统排在最前面。"
         },
         {
           "title": "在Windows上",
@@ -56,7 +56,7 @@
           "text": "在**版本历史记录…**中，**在文件夹中保留历史记录…**会把文档的每次保存记录为git提交；即使git开启了`commit.gpgsign`，这些提交也不签名，因为GladOffice不运行任何外部程序。"
         },
         {
-          "text": "GladOffice已在运行时再次启动，文件会交给已打开的窗口。"
+          "text": "GladOffice运行时再次启动它，文件会交给已打开的窗口。"
         },
         {
           "text": "标签页所在的一行就是窗口的标题栏，带有自己的最小化、最大化和关闭按钮。"
@@ -87,7 +87,7 @@
       "h2": "卸载",
       "list": [
         {
-          "text": "在Windows上，打开设置 › 应用 › 已安装的应用 › GladOffice › 卸载。`.deb`版请运行`sudo apt remove gladoffice`。AppImage删除其文件即可卸载。"
+          "text": "在Windows上，打开设置 › 应用 › 已安装的应用 › GladOffice › 卸载。`.deb`版请运行`sudo apt remove gladoffice`。卸载AppImage只需删除其文件。"
         }
       ]
     },
@@ -98,7 +98,7 @@
           "text": "GladOffice扩展让你电脑上运行的AI工具（如Claude Code或Codex）能够处理浏览器中GladOffice打开的文档。它没有自己的编辑器，只有一个显示连接状态的小窗口和一个设置页面。它尚未在浏览器扩展商店上架。"
         },
         {
-          "text": "它只在gladoffice.com上工作，并请求两项权限：与电脑上的程序通信，以及保存自己的设置。在你于页面上允许之前，不会建立任何连接。"
+          "text": "它只在gladoffice.com上工作，并请求两项权限：与电脑上的程序通信，以及保存自己的设置。在页面上经你允许之前，不会建立任何连接。"
         },
         {
           "text": "它需要GladOffice连接器，这是一个只需安装一次的小程序；缺少连接器时，扩展的窗口会链接到[连接器页面](/connector)。桌面应用不需要扩展：AI工具通过同一个连接器访问它。"

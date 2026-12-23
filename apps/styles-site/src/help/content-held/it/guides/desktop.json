@@ -14,11 +14,11 @@
         },
         {
           "title": "Su Windows",
-          "text": "Esegui il programma di installazione. Installa l’app solo per il tuo utente e non richiede diritti di amministratore. L’app per Windows è una versione di prova e il suo programma di installazione non è ancora firmato, quindi Windows può mostrare **Windows ha protetto il PC** e indicare un autore sconosciuto. Se l’hai scaricato da GladOffice, scegli **Ulteriori informazioni**, controlla che l’app sia GladOffice e poi **Esegui comunque**."
+          "text": "Esegui il programma di installazione. Installa l’app solo per il tuo utente e non richiede diritti di amministratore. L’app per Windows è una versione di test e il suo programma di installazione non è ancora firmato, quindi Windows può mostrare **Windows ha protetto il PC** e indicare un autore sconosciuto. Se l’hai scaricato da GladOffice, scegli **Ulteriori informazioni**, controlla che l’app sia GladOffice e poi **Esegui comunque**."
         },
         {
           "title": "Su Linux",
-          "text": "Installa il `.deb` con il gestore del software, oppure esegui `sudo apt install ./GladOffice-linux-amd64.deb` nella cartella in cui l’hai scaricato. Aggiunge il repository di pacchetti di GladOffice, così l’aggiornamento del sistema mantiene l’app aggiornata; se prima viene chiesto, puoi rifiutare. Un AppImage non va installato: rendi eseguibile il file e avvialo."
+          "text": "Installa il `.deb` con il gestore del software, oppure esegui `sudo apt install ./GladOffice-linux-amd64.deb` nella cartella in cui l’hai scaricato. Il pacchetto aggiunge il repository di pacchetti di GladOffice, così l’aggiornamento del sistema mantiene l’app aggiornata; se prima viene chiesto, puoi rifiutare. Un AppImage non va installato: rendi eseguibile il file e avvialo."
         }
       ],
       "list": [
@@ -67,7 +67,7 @@
       "h2": "Aggiornamenti",
       "list": [
         {
-          "text": "Al primo avvio dell’AppImage o dell’app per Windows, ti viene chiesto come deve aggiornarsi GladOffice: installare automaticamente (predefinito), avvisarti quando c’è una nuova versione o non verificare. Prima della tua risposta non cerca aggiornamenti."
+          "text": "Al primo avvio dell’AppImage o dell’app per Windows, ti viene chiesto come deve aggiornarsi GladOffice: installare automaticamente (predefinito), chiedertelo quando c’è una nuova versione o non verificare. Prima della tua risposta non cerca aggiornamenti."
         },
         {
           "text": "Nell’app, il pulsante **Download e archiviazione** nella barra in alto apre **Aggiornamenti e archiviazione**, che mostra la versione e ha **Verifica aggiornamenti**."
@@ -104,7 +104,7 @@
           "text": "Ha bisogno del connettore di GladOffice, un piccolo programma da installare una volta; se manca, la sua finestra rimanda alla [pagina del connettore](/connector). L’app desktop non ha bisogno di estensioni: gli strumenti di IA la raggiungono tramite lo stesso connettore."
         },
         {
-          "text": "Nella pagina delle impostazioni si trova l’interruttore degli agenti locali ([Configurare l’IA](guides/ai)). La versione per Firefox richiede Firefox 140 o successivo."
+          "text": "Nella pagina delle impostazioni dell’estensione si trova l’interruttore degli agenti locali ([Configurare l’IA](guides/ai)). La versione per Firefox richiede Firefox 140 o successivo."
         }
       ]
     }

@@ -10,11 +10,11 @@
       "steps": [
         {
           "title": "Herunterladen",
-          "text": "Klicken Sie in der oberen Leiste auf **Download und Speicher**. Die Desktop-Spalte bietet ein Installationsprogramm für Windows und zwei Downloads für Linux, ein AppImage und ein `.deb`, Ihr eigenes System zuerst."
+          "text": "Klicken Sie in der oberen Leiste auf **Download und Speicher**. Die Desktop-Spalte bietet ein Installationsprogramm für Windows und zwei Downloads für Linux, ein AppImage und ein `.deb`, wobei Ihr eigenes System zuerst steht."
         },
         {
           "title": "Unter Windows",
-          "text": "Führen Sie das Installationsprogramm aus. Es installiert nur für Ihr Benutzerkonto und braucht keine Administratorrechte. Die Windows-App ist eine Testversion, und ihr Installationsprogramm ist noch nicht signiert. Deshalb meldet Windows möglicherweise **Der Computer wurde durch Windows geschützt** und nennt einen unbekannten Herausgeber. Wenn Sie die Datei von GladOffice heruntergeladen haben, wählen Sie **Weitere Informationen**, prüfen Sie, dass es sich um GladOffice handelt, und wählen Sie dann **Trotzdem ausführen**."
+          "text": "Führen Sie das Installationsprogramm aus. Es installiert nur für Ihr Benutzerkonto und braucht keine Administratorrechte. Die Windows-App ist vorerst eine Vorabversion zum Testen, und ihr Installationsprogramm ist noch nicht signiert. Deshalb meldet Windows möglicherweise **Der Computer wurde durch Windows geschützt** und nennt einen unbekannten Herausgeber. Wenn Sie die Datei von GladOffice heruntergeladen haben, wählen Sie **Weitere Informationen**, prüfen Sie, dass es sich um GladOffice handelt, und wählen Sie dann **Trotzdem ausführen**."
         },
         {
           "title": "Unter Linux",
@@ -101,7 +101,7 @@
           "text": "Sie funktioniert nur auf gladoffice.com und verlangt zwei Berechtigungen: mit einem Programm auf Ihrem Computer zu kommunizieren und ihre eigenen Einstellungen zu speichern. Es wird nichts verbunden, bevor Sie es auf der Seite erlauben."
         },
         {
-          "text": "Sie braucht den Konnektor von GladOffice, ein kleines Programm, das Sie einmal installieren. Fehlt er, verlinkt ihr Fenster zur [Seite des Konnektors](/connector). Die Desktop-App braucht keine Erweiterung: KI-Werkzeuge erreichen sie über denselben Konnektor."
+          "text": "Sie braucht den Konnektor von GladOffice, ein kleines Programm, das Sie einmal installieren. Fehlt er, verlinkt ihr Fenster auf die [Seite des Konnektors](/connector). Die Desktop-App braucht keine Erweiterung: KI-Werkzeuge erreichen sie über denselben Konnektor."
         },
         {
           "text": "Auf ihrer Einstellungsseite befindet sich der Schalter für lokale Agenten ([KI einrichten](guides/ai)). Die Firefox-Version benötigt Firefox 140 oder neuer."

@@ -14,7 +14,7 @@
         },
         {
           "title": "No Windows",
-          "text": "Execute o instalador. Ele instala o aplicativo só para o seu usuário e não precisa de permissão de administrador. O aplicativo para Windows é uma versão de teste, e o instalador ainda não é assinado, por isso o Windows pode mostrar **O Windows protegeu o computador** e indicar um fornecedor desconhecido. Se você o baixou do GladOffice, escolha **Mais informações**, confira se o aplicativo é o GladOffice e depois **Executar assim mesmo**."
+          "text": "Execute o instalador. Ele instala o aplicativo só para o seu usuário e não precisa de permissão de administrador. O aplicativo para Windows é uma versão em fase de testes, e o instalador ainda não é assinado, por isso o Windows pode mostrar **O Windows protegeu o computador** e indicar um fornecedor desconhecido. Se você o baixou do GladOffice, escolha **Mais informações**, confira se o aplicativo é o GladOffice e depois **Executar assim mesmo**."
         },
         {
           "title": "No Linux",
@@ -67,7 +67,7 @@
       "h2": "Atualizações",
       "list": [
         {
-          "text": "Na primeira vez que você inicia o AppImage ou o aplicativo para Windows, ele pergunta como o GladOffice deve se atualizar: instalar automaticamente (padrão), avisar quando houver uma versão nova ou não verificar. Ele não procura atualizações antes da sua resposta."
+          "text": "Na primeira vez que você inicia o AppImage ou o aplicativo para Windows, ele pergunta como o GladOffice deve se atualizar: instalar automaticamente (padrão), perguntar a você quando houver uma versão nova ou não verificar. Ele não procura atualizações antes da sua resposta."
         },
         {
           "text": "No aplicativo, o botão **Download e armazenamento** da barra superior abre **Atualizações e armazenamento**, que mostra a versão e tem **Verificar se há atualizações**."

@@ -10,7 +10,7 @@
       "steps": [
         {
           "title": "La télécharger",
-          "text": "Cliquez sur **Téléchargement et stockage** dans la barre supérieure. La colonne de bureau propose un programme d’installation pour Windows et deux téléchargements pour Linux, une AppImage et un `.deb`, votre système en premier."
+          "text": "Cliquez sur **Téléchargement et stockage** dans la barre supérieure. La colonne « Application de bureau » propose un programme d’installation pour Windows et deux téléchargements pour Linux, une AppImage et un `.deb`, votre système en premier."
         },
         {
           "title": "Sous Windows",
@@ -67,7 +67,7 @@
       "h2": "Mises à jour",
       "list": [
         {
-          "text": "Au premier lancement de l’AppImage ou de l’application Windows, elle vous demande comment GladOffice doit se mettre à jour : installer automatiquement (par défaut), vous prévenir quand une nouvelle version existe, ou ne pas chercher. Elle ne cherche aucune mise à jour avant votre réponse."
+          "text": "Au premier lancement de l’AppImage ou de l’application Windows, elle vous demande comment GladOffice doit se mettre à jour : installer automatiquement (par défaut), vous le demander quand une nouvelle version existe, ou ne pas chercher. Elle ne cherche aucune mise à jour avant votre réponse."
         },
         {
           "text": "Dans l’application, le bouton **Téléchargement et stockage** de la barre supérieure ouvre **Mises à jour et stockage**, qui indique la version et propose **Rechercher des mises à jour**."
