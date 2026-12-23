@@ -431,7 +431,7 @@ may be left out. A whole JSON voice is at most 64 KiB. The node types of engine 
 | `partials` | source | `count` (1 to 64 harmonics, rounded), `slope` (0 to 100: harmonic k fades as e^(−slope·k·t)), `rolloff` (0 to 8, default 1: harmonic k's level is k^−rolloff) |
 | `table` | source | `count`, `rolloff` (as `partials`, without fading), `unison` (1 to 16 copies, rounded), `detune` (0 to 100 cents: the copies spread evenly over ±detune); each copy starts at a random phase |
 | `saw` | source | `unison`, `detune` (as `table`): band-limited sawtooth copies, each at 1/unison, at random phases |
-| `pulse` | source | `width` (0.01 to 0.99), `vibratoDepth` (0 to 1200 cents), `vibratoRate` (0 to 50 Hz): a band-limited pulse |
+| `pulse` | source | `width` (0.01 to 0.99), `vibratoDepth` (0 to 1200 cents), `vibratoRate` (0 to 50 Hz): a band-limited pulse, 2 from low to high, without its mean |
 | `sine` | source | `ratio` (0.125 to 32 times the pitch), `gain` (0 to 16, default 1), `fall` (0 to 1000, default 0: the gain fades as e^(−fall·t)); silent at or above half the sample rate |
 | `sweep` | source | `freq`, `sweep` (0 to 20000 Hz), `sweepDecay` (0 to 1000): a sine at freq + sweep·e^(−sweepDecay·t), whatever the pitch |
 | `partial` | source | `freq` (0 to 20000 Hz), `gain` (0 to 16), `decay` (0 to 1000): a sine at a fixed frequency fading as e^(−decay·t) |

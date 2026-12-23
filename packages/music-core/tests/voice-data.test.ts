@@ -9,6 +9,7 @@ import {
   PRESET_NAMES,
   applyMusicOps,
   checkScore,
+  defaultParams,
   isMusicPackage,
   newScore,
   parseMusicFile,
@@ -25,10 +26,10 @@ import { gladmusicSchema } from '../src/file-schema'
 import { instrumentSpecs } from '../src/played-track'
 import { CORE_VOICES } from '../src/synth/core-voices'
 import { mulberry32 } from '../src/synth/prng'
-import { ENGINE_VERSION, presetVoice } from '../src/synth/voice-data'
+import { ENGINE_VERSION, presetVoice, type VoiceData } from '../src/synth/voice-data'
 // the strict check of kept voices loads on use (voice-check-lazy.test.ts); here it is loaded
 import { validateVoice } from '../src/synth/voice-check'
-import { renderVoiceData, voiceDataSamples } from '../src/synth/voice-render'
+import { renderVoice, renderVoiceData, voiceDataSamples } from '../src/synth/voice-render'
 
 const kept = (doc: MusicDoc): MusicDoc => {
   const result = applyMusicOps(doc, [{ op: 'setMaster', keepSounds: true }])
@@ -360,6 +361,37 @@ describe('instrument sounds as data', () => {
     expect(() => parseMusicFile(withVoice((v) => (v.nodes = [...sources, ...mixes])))).toThrow(
       "at most 8 nodes' samples are needed at once",
     )
+  })
+
+  it('a thin pulse has no constant offset and makes no step where a note starts or ends', () => {
+    const sr = 44_100
+    const midi = 57 // 220 Hz: a period is 200.45 samples
+    const period = Math.round(sr / 220)
+    for (const width of [0.05, 0.12, 0.88]) {
+      const params = { ...defaultParams('squareLead'), width, vibratoDepth: 0 }
+      const note = renderVoice('squareLead', params, [midi], 0.5, 1, sr, mulberry32(1))
+      // the average over one period: what is left of the note without its pitch and overtones
+      let sum = 0
+      let largest = 0
+      for (let i = 0; i < note.length + period; i++) {
+        sum += (note[i] ?? 0) - (note[i - period] ?? 0)
+        largest = Math.max(largest, Math.abs(sum / period))
+      }
+      expect(largest, `width ${width}`).toBeLessThan(0.05)
+      const held = note.subarray(period * 10, period * 100)
+      const mean = held.reduce((s, x) => s + x, 0) / held.length
+      expect(Math.abs(mean), `width ${width}`).toBeLessThan(0.002)
+      // the pulse itself is as high as before: 1 from its low to its high level
+      expect(Math.max(...held) - Math.min(...held), `width ${width}`).toBeGreaterThan(0.85)
+    }
+    const declared: VoiceData = {
+      params: {},
+      pitches: 'each',
+      seconds: { hold: 1 },
+      nodes: [{ id: 'out', type: 'pulse', width: 0.1, vibratoDepth: 30, vibratoRate: 5 }],
+    }
+    const x = renderVoiceData(declared, {}, [midi], 1, 1, sr, mulberry32(1))
+    expect(Math.abs(x.reduce((s, v) => s + v, 0) / x.length)).toBeLessThan(0.002)
   })
 
   it('a package reads its one score and never past its declared size', () => {

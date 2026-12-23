@@ -361,6 +361,13 @@ versions:
   separate 0.4 s note per preset, are unchanged. `bell`: its top tube no longer plays the
   notes above D5 out of tune ([music-classic-keys.md](../music-classic-keys.md)); its
   fingerprint was written again.
+- **Correction of 2026-12-23, in place:** the `pulse` node (`squareLead`, and kept voices that
+  use it) subtracts its mean, `2 × width − 1`. The waveform, and so the audible sound, stays;
+  the constant offset, which stepped at every note's start and end and drove the compressor and
+  limiter, is gone. A score with a width other than 0.5 can therefore come out of the master at
+  a slightly different level. At the default width (0.5) nothing changes, nor does its
+  fingerprint. Test: `a thin pulse has no constant offset and makes no step where a note starts
+or ends` (`tests/voice-data.test.ts`).
 - Shared parts of the chain (mixing, reverb, master) follow the same rule: a change that
   would alter how an existing score sounds is a new option or a new default for new
   scores, never a change of an existing one.

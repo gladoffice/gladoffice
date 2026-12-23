@@ -264,6 +264,8 @@ function runGraph(voice: VoiceData, run: Run): Float64Array {
       case 'pulse': {
         out = new Float64Array(n)
         const width = v('width')
+        // the mean of a ±1 pulse: left in, it is silent but steps at every note's start and end
+        const offset = 2 * width - 1
         const depth = v('vibratoDepth')
         const vibrato = (2 * Math.PI * v('vibratoRate')) / sr
         for (const m of pitches) {
@@ -274,7 +276,7 @@ function runGraph(voice: VoiceData, run: Run): Float64Array {
             let x = phase < width ? 1 : -1
             x += blep(phase, dt)
             x -= blep((phase - width + 1) % 1, dt)
-            out[i] = out[i]! + x
+            out[i] = out[i]! + x - offset
             phase += dt
             if (phase >= 1) phase -= 1
           }
