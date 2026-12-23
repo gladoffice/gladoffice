@@ -138,6 +138,7 @@ export async function mountEditor(
           held(): boolean
           cancelDialog(): void
           dialogOpen(): boolean
+          previewing(): boolean
           finishPending(): void | Promise<void>
           enqueue<T>(
             command: () => T | Promise<T>,
@@ -390,14 +391,14 @@ export async function mountEditor(
   }
 
   // a recovery capture would apply an open warp, Move frame or text box, cut a held stroke, or
-  // hold an open dialog's preview: it waits while one is open or held (an edit only in the
+  // hold the preview of Layer Style or an adjustment layer: it waits while one is open or held (an edit only in the
   // focused window), and the end of the edit asks for it again (docs/spec/quality.md, Deferred
   // captures)
   let waiting: ReturnType<typeof setInterval> | undefined
   const busy = () =>
     !!props.editor?.context().busy ||
     !!props.editor?.held() ||
-    !!props.editor?.dialogOpen() ||
+    !!props.editor?.previewing() ||
     (!!props.editor?.editing() && document.hasFocus())
   function captureAfterEdit() {
     waiting ??= setInterval(() => {
@@ -480,9 +481,10 @@ export async function mountEditor(
         // a dialog still open at the Save's turn (kept by the long action it waited for, or
         // opened by the command before it) is cancelled too, its restoring step ahead of the
         // next turn
-        const file = await editor.enqueue(async () =>
-          !options?.copy && editor.dialogOpen() ? null : finished(),
-        )
+        const file = await editor.enqueue(async () => {
+          if (options?.copy && editor.previewing()) throw new EditorNotReadyError()
+          return !options?.copy && editor.dialogOpen() ? null : finished()
+        })
         if (file) return file
         editor.cancelDialog()
       }

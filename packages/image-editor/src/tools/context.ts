@@ -73,6 +73,8 @@ export interface DialogOptions {
   signal?: AbortSignal | undefined
   centred?: boolean
   modal?: boolean
+  /** its preview is written into the document, not only drawn: no copy is taken while it is open */
+  previews?: boolean
   /**
    * called when the editor closes or replaces this request, mounted or not, so an
    * unanswered dialog can resolve as cancelled

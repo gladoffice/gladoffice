@@ -5,10 +5,10 @@
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { fireEvent } from '@testing-library/svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { EditorHandle } from '@gladoffice/platform'
+import { EditorNotReadyError, type EditorHandle } from '@gladoffice/platform'
 import { decodeTga, encodeTga } from '../src/formats/tga'
 import { mountEditor } from '../src/shell.svelte'
-import { at, found, press, solid, stubBrowser } from './harness'
+import { at, clickMenu, found, press, solid, stubBrowser } from './harness'
 
 vi.mock('@gladoffice/fonts', () => ({ ensureFont: vi.fn() }))
 // the default tools, not Pixel art's, on a small picture
@@ -155,6 +155,24 @@ it("a recovery copy waits while a dialog's preview is on the picture", async () 
   await vi.waitFor(() => expect(tab.onEdit).toHaveBeenCalled(), { timeout: 3000 })
   const copy = await tab.handle.save({ background: true })
   expect(at(decodeTga(copy.bytes), 20, 15)).toEqual(black)
+})
+
+it('a recovery copy is made while a dialog without a preview on the picture is open', async () => {
+  const tab = await openTab()
+  await press('Backspace', { altKey: true })
+  await clickMenu(tab.$, 'image')
+  await fireEvent.click(await found(tab.$, '[data-pe-command-imageSize]'))
+  await found(tab.$, '[data-pe-size-width]')
+  const copy = await tab.handle.save({ background: true })
+  expect(at(decodeTga(copy.bytes), 20, 15)).toEqual(black)
+  expect(tab.$('[data-pe-size-width]')).not.toBeNull()
+})
+
+it("bytes for elsewhere behind a new adjustment layer are not ready while its dialog's preview shows", async () => {
+  const tab = await openTab()
+  await fireEvent.click(await found(tab.$, '[data-pe-new-adjustment]'))
+  ;(await found(tab.$, '[data-pe-adjustment-photoFilter]')).click()
+  await expect(tab.handle.save({ copy: true, agent: true })).rejects.toThrow(EditorNotReadyError)
 })
 
 /** a crop to 25 × 20 pending on the 40 × 30 picture, which shows at 800 % in the 400 × 300 viewport */

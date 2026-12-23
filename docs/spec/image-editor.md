@@ -3841,7 +3841,8 @@ one chunk on use; the worker side stays out`.
       (kept by an agent's batch it waited for, or opened by the command before it) is
       cancelled there, and the Save takes the next turn. A capture of bytes for elsewhere
       (an agent's delivery or export, Duplicate, Hidden data) leaves the user's dialog alone
-      and answers "not ready" while one is open; a recovery copy waits as before. A command requested while a dialog holds the
+      and answers "not ready" while one is open, or once its turn comes while the preview of
+      Layer Style or an adjustment layer is in the document; a recovery copy waits as before. A command requested while a dialog holds the
       turn of an earlier command (a PDF page chooser) replaces that dialog. Menu commands
       that open a dialog (Recognize Text) and the Move options' Rotate by angle settle and
       change the document only in a queue turn. A command requested over a pending crop or

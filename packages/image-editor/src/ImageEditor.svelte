@@ -246,6 +246,10 @@
   export function dialogOpen() {
     return !!ed.dialog
   }
+  /** the open dialog's preview is in the document (Layer Style, an adjustment layer) */
+  export function previewing() {
+    return !!ed.dialog && ed.dialogPreviews
+  }
   /** a press on the canvas is held (a stroke, a drag): a recovery capture waits for its release */
   export function held() {
     return heldNow(ed)

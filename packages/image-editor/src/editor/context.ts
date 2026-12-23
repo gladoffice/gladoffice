@@ -78,6 +78,7 @@ export function makeContext(ed: EditorState): ToolContext {
       signal?.addEventListener('abort', cancel, { once: true })
       ed.dialogCentred = options?.centred ?? false
       ed.dialogModal = options?.modal ?? false
+      ed.dialogPreviews = options?.previews ?? false
       // on a phone the Layers sheet would cover a dialog opened from it (Layer style, adjustment layers)
       ed.layersOpen = false
     },
