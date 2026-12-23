@@ -5,6 +5,10 @@ export default {
   editor: '3D-editor',
   cannotOpen: '{name} kan niet worden geopend: {error}',
   cannotOpenModel: '{name} kan niet worden toegevoegd: {error}',
+  notKept:
+    '{name} bevat onderdelen die bij het opslaan hier verloren gaan: {list}. De eerste keer dat u opslaat, wordt gevraagd waar u het bestand wilt opslaan, zodat uw bestand niet wordt overschreven.',
+  notKeptLinked: '{name} bevat onderdelen die bij het opslaan hier verloren gaan: {list}.',
+  otherAnimations: 'de animaties van de andere scènes',
   notAModel:
     'Sleep een GLB-, glTF-, OBJ- of STL-bestand hierheen om het aan de scène toe te voegen.',
   noWebgl: 'Deze browser kan geen 3D weergeven: WebGL is uitgeschakeld of ontbreekt.',

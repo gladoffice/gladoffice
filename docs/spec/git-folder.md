@@ -48,9 +48,11 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   history"). The file is made only when nothing is there (`create_new`): never written
   through a link, even one that leads nowhere. A `.gitattributes` GladOffice wrote (it holds
   the first of those lines) that lacks lines a later format added gets them at the next save,
-  committed alone ("Update file settings") before the save's commit; its other lines stay, and a `.gitattributes` of the
-  user's own, or one that is a link (to a shared file outside the repository, say, or a
-  dangling one when history is turned on), is never changed, and its target never made.
+  committed alone ("Update file settings") before the save's commit, and only while the file
+  is as the last version and the index have it: an edit of the user's, on disk or staged,
+  waits for the user's own commit. Its other lines stay, and a `.gitattributes` of the user's
+  own, or one that is a link (to a shared file outside the repository, say, or a dangling one
+  when history is turned on), is never changed, and its target never made.
 - **What a save commits of an audio project folder.** GladOffice owns only `mimetype`,
   `project.json` and `media/<16 hex>.<ext>` of a `.gladaudio` folder (gladaudio.md, The
   package): a commit stages additions, changes and deletions of those paths only, and every
@@ -99,10 +101,11 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
 - **Stop keeping history** (owner decision, 2026-12-01): in the same dialog, for a document
   in a git folder, also when it has no version yet (its first one failed)
   (`data-command="dialog.version-history.git-folder-stop"`). The app forgets
-  the folder that holds the document (`git_folder_disable`): saves there no longer commit and
-  keep local versions again, as anywhere else. The repository and its history stay as they
-  are; turning on again picks them up. Clear all data (desktop.md, Updates and storage)
-  forgets every folder the same way and never touches a repository.
+  every folder turned on that holds the document (`git_folder_disable`; one can be inside
+  another), and the dialog offers it also when the history cannot be read (moved, damaged),
+  with the reason in a notice: saves there no longer commit and keep local versions again, as
+  anywhere else. The repository and its history stay as they are; turning on again picks them
+  up. Clear all data (desktop.md, Updates and storage) forgets every folder the same way and never touches a repository.
 
 ## Saving in a git folder
 
@@ -183,6 +186,25 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   makes no version and says so: a single-parent commit would mark the conflict resolved.
   The save itself has written; the user finishes git's work in git. Both are checked with
   the index lock held, so a merge that began while the save waited for it is seen.
+- **Repositories a save leaves alone** (`git_repo.rs`; 2026-12-23). In each of these the save
+  has written the document, no version is made, HEAD, the branches and the index stay as they
+  were, and the notice says why:
+  - **No branch** (a detached HEAD): no branch would hold the version, so the next checkout, or
+    `git submodule update`, would drop it. A submodule is in this state after a clone. Its
+    history is still listed and read. On a branch, a document in a submodule keeps its history
+    in the submodule's repository, and nothing around it is staged.
+  - **A document folder that is a repository of its own** (it has a `.git`, as a submodule
+    does), or one in a submodule that is not checked out: the repository around it would
+    replace the submodule with the document's files.
+  - **A folder a sparse checkout leaves out**, folded in a sparse index: the folded entry and
+    the document's files would be in the index side by side, which git takes for damage.
+  - **A branch that cannot be read** (a power cut can leave its file empty): an error, in the
+    version list too, never taken for a repository with no version, whose next version would
+    start a new history over the old one.
+  - **Git data GladOffice cannot read** (damaged, SHA-256 objects, branches kept as a
+    reftable): refused at turning on too, and never taken for no repository, so no second one
+    is made inside it.
+- **Errors** give git's reason with its causes (the lock file that is in the way, a permission).
 - **Limits.** A document over the package limits (20,000 entries, folders included, 2 GiB, 64
   folder levels) is refused for history, counted while the folder is walked, not after; a
   file is read from disk no further than the limit; a version's tree objects are checked by
@@ -387,10 +409,12 @@ that much each time." once per file and session. The save and the commit go ahea
   compare a version with its parent, set a note), the list of folders turned on, and the
   commands. `git_gix.rs` implements the trait with gitoxide (`gix`, MIT or Apache-2.0, pure
   Rust: nothing for the user to install; owner decision, 2026-12-01). It writes nothing in
-  the working folder but a new repository's `.gitattributes`. The pinned version and its
+  the working folder but a repository's `.gitattributes`. `git_repo.rs` finds the repository
+  and says whether a version may be added to it now. The pinned version and its
   features are in `Cargo.toml`: `sha1` and `index` only, no network, transport or
   `attributes` feature (desktop.md, Sizes). Its integration tests (`git_gix_tests.rs`) run on
-  real repositories in temporary folders with real files.
+  real repositories in temporary folders with real files; `git_gix_states_tests.rs` has the
+  git program make them and leave them in the states a user's can be in, and read them back.
 - **Commands** (every one confined to a folder turned on, inside a granted folder):
   `git_folder_enable(folder, document)`, `git_folder_disable(path)`, `git_folder_of(path)`,
   `git_changes` and `git_commit` (the path, and the commit's message, as arguments; the
@@ -523,6 +547,24 @@ Native, on real repositories in temporary folders (`cargo test`; `git_folder.rs`
 - `a_file_the_save_keeps_keeps_its_staged_version`
 - `a_link_the_save_keeps_keeps_its_staged_version`
 - `an_unchanged_save_beside_a_kept_file_keeps_the_staged_edits`
+- `stopping_reaches_every_folder_turned_on_around_the_document` (`git_folder.rs`)
+- `a_list_that_cannot_be_written_turns_nothing_on_or_off` (`git_folder.rs`)
+
+Native, on repositories the git program made (`git_gix_states_tests.rs`):
+
+- `a_version_git_reads_back_leaves_the_users_own_changes_alone`
+- `a_save_on_no_branch_makes_no_version_and_its_history_is_still_read`
+- `a_save_makes_no_version_while_git_is_in_the_middle_of_its_work`
+- `a_document_in_a_submodule_keeps_its_history_there_once_on_a_branch`
+- `a_folder_that_is_a_repository_of_its_own_never_joins_the_one_around_it`
+- `a_document_left_out_of_a_sparse_checkout_makes_no_version`
+- `a_tracked_file_that_became_a_folder_above_the_document_leaves_the_index`
+- `a_repository_that_cannot_be_read_never_gets_another_inside_it`
+- `a_branch_that_cannot_be_read_never_starts_a_new_history`
+- `a_refused_version_says_why`
+- `a_packed_repository_and_a_real_worktree_take_versions`
+- `a_large_file_is_kept_whole`
+- `the_format_lines_never_take_an_edit_of_the_users_along`
 
 Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 
@@ -583,6 +625,7 @@ Dialog (`apps/web/tests/components/version-history-git.test.ts`):
 - `in a git folder the dialog lists the versions with their messages, notes and what changed`
 - `Stop keeping history turns the folder off and keeps its versions`
 - `a history folder with no version yet still offers Stop keeping history`
+- `a history that cannot be read says so and still offers Stop keeping history`
 - `a file on disk outside a git folder offers Keep history in a folder`
 
 File menu (`packages/ui/tests/file-menu.test.ts`):

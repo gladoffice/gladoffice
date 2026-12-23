@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { unzipSync } from 'fflate'
 import { createDocument, createPage, createText } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, GroupElement } from '../../packages/artboard/src/types'
-import { dropFile, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 test.beforeEach(async ({ page }) => {
@@ -62,9 +62,8 @@ function site(extra: (d: ArtboardDocument) => void = () => {}): ArtboardDocument
 
 async function open(page: PwPage, doc: ArtboardDocument): Promise<FrameLocator> {
   await dropFile(page, 'Pottery.glad', gladBytes(doc), GLAD_MIME)
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
-  await expect(frame.locator('[data-el-id="hero-t"]').first()).toBeVisible({ timeout: 30_000 })
+  const frame = await editor(page, 'design')
+  await expect(frame.locator('[data-el-id="hero-t"]').first()).toBeVisible()
   return frame
 }
 

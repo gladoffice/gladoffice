@@ -320,7 +320,8 @@ test('the home search box finds styles by name', async ({ page }) => {
   // in French, by the English name; the header form's ?q= opens with the query
   await browser(page, '/fr/styles/?q=woodcut')
   await expect(page.getByRole('searchbox')).toHaveValue('woodcut')
-  expect(await cards(page).count()).toBeGreaterThan(0)
+  // the list is empty until the language's search index has loaded
+  await expect.poll(() => cards(page).count()).toBeGreaterThan(0)
 })
 
 test('the pager moves through the pages', async ({ page }) => {
@@ -389,10 +390,8 @@ test('without JavaScript the static pages link every style', async ({ browser: b
       .locator('.browse-static .style-card')
       .evaluateAll((list) => list.map((a) => a.getAttribute('href'))))
       seen.add(href!)
-    path = await page
-      .locator('link[rel="next"]')
-      .getAttribute('href', { timeout: 1000 })
-      .catch(() => null)
+    const next = page.locator('link[rel="next"]')
+    path = (await next.count()) ? await next.getAttribute('href') : null
     if (path) path = new URL(path).pathname
   }
   expect(pages).toBe(Math.ceil(all / 48))
@@ -1120,6 +1119,44 @@ test('Home paints its final layout first: the sidebar in the first frame and no 
   )
 })
 
+test('Home does not move when its web font arrives after the first paint', async ({ page }) => {
+  await guard(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/Inter-*.woff2', async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('/styles/', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('body.browse-live')).toBeVisible()
+  // the first screen's rows: the sidebar's families and the cards
+  const rows = () =>
+    page.locator('.browse-side .family-tab, .browse-results .style-card').evaluateAll((list) =>
+      list
+        .map((el) => el.getBoundingClientRect())
+        .filter((box) => box.top < innerHeight)
+        .map((box) => [Math.round(box.top), Math.round(box.height)]),
+    )
+  const loaded = (family: string) =>
+    page.evaluate(
+      (name) =>
+        [...document.fonts].some(
+          (f) => f.family.replace(/["']/g, '') === name && f.status === 'loaded',
+        ),
+      family,
+    )
+  // Firefox uses the scaled face only once something has loaded it (font-fallback.css)
+  await expect.poll(() => loaded('Inter fallback')).toBe(true)
+  const fallback = await rows()
+  expect(fallback.length).toBeGreaterThan(10)
+  expect(await loaded('Inter')).toBe(false)
+  release()
+  await expect.poll(() => loaded('Inter')).toBe(true)
+  await page.evaluate(() => document.fonts.ready)
+  expect(await rows()).toEqual(fallback)
+})
+
 test('the search box keeps its width beside the longest occasion status', async ({ page }) => {
   await guard(page)
   const longest = {
@@ -1230,13 +1267,14 @@ test('the home page opens with the browser, without a hero', async ({ page }) =>
   expect((await h1.boundingBox())!.width).toBeLessThanOrEqual(1)
   // the search box and the filters start right under the top bar, no occasion band
   await expect(page.locator('.day-card')).toHaveCount(0)
+  // the day's status comes after its sheet and, when long, narrows the box: measure after it
+  const calendar = page.getByRole('link', { name: /Occasion templates — open the calendar$/ })
+  await expect(calendar).toBeVisible()
   const bar = (await page.locator('header.shell-bar').boundingBox())!
   const search = (await page.locator('#browse-q').boundingBox())!
   expect(search.y).toBeLessThan(bar.y + bar.height + 40)
   // not the full width: the occasion status and its calendar icon to its right
-  const gear = (await page
-    .getByRole('link', { name: /Occasion templates — open the calendar$/ })
-    .boundingBox())!
+  const gear = (await calendar.boundingBox())!
   expect(gear.x).toBeGreaterThan(search.x + search.width)
   expect(Math.abs(gear.y + gear.height / 2 - (search.y + search.height / 2))).toBeLessThan(6)
   // the further pages keep their compact heading
@@ -1480,10 +1518,10 @@ test("Home wears today's style before the first paint, with the occasion status 
     })
   })
   await page.goto('/styles/?today=2027-01-14')
-  // the day's sheet (by its date) is in place in the first frame
-  expect(await page.evaluate(() => (window as unknown as { atBody?: string }).atBody)).toMatch(
-    /^(0114|world-logic-day)$/,
-  )
+  // the day's sheet (by its date) is in place in the first frame, which may come after `load`
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { atBody?: string }).atBody ?? ''))
+    .toMatch(/^(0114|world-logic-day)$/)
   const root = page.locator('html')
   await expect(root).toHaveAttribute('data-today', 'world-logic-day')
   expect(
@@ -1713,11 +1751,12 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   ).toBeVisible()
   await page.goto('/styles/calendar?month=2026-04&today=2026-04-05')
   // choosing one shows its template's style here and says so, with its day
-  const before = await page.locator('html').getAttribute('data-today')
+  // the day's sheet is named by its date first, then by the occasion
+  await expect(page.locator('html')).toHaveAttribute('data-today', 'easter')
   const first = page.locator('.calendar-day').nth(0).locator('.calendar-occasion').first()
   const name = (await first.textContent())!.trim()
   await first.click()
-  await expect(page.locator('html')).not.toHaveAttribute('data-today', before!)
+  await expect(page.locator('html')).not.toHaveAttribute('data-today', 'easter')
   const chosen = await page.locator('html').getAttribute('data-today')
   expect(chosen).not.toBeNull()
   await expect(first).toHaveAttribute('aria-pressed', 'true')

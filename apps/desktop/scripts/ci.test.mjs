@@ -155,6 +155,14 @@ test('desktop CI runs the electron E2E project on Linux under Xvfb and the smoke
   assert.match(install, /if: runner\.os == 'Windows'/)
   assert.match(install, /GladOffice-windows-x64-setup\.exe/)
   assert.match(install, /Uninstall GladOffice\.exe/)
+  // another program's defaults outlive the uninstall, in the real registry
+  for (const check of ['.docx after the uninstall', '.gladdoc after the uninstall'])
+    assert.ok(install.includes(`Assert-Equal '${check}'`), check)
+  // the ignored test needs the volumes this step makes
+  const volumes = step('File commands on FAT32, exFAT and a network share')
+  assert.match(volumes, /if: runner\.os == 'Windows'/)
+  assert.match(volumes, /GLADOFFICE_TEST_VOLUMES = /)
+  assert.match(volumes, /--lib on_other_volumes -- --ignored/)
 })
 
 test('desktop CI preserves browser engines and does not add release or signing actions', () => {

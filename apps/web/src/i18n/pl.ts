@@ -340,6 +340,8 @@ export default {
   safariKeepsCopies:
     'Safari przechowuje niezapisane kopie przez 7 dni; zainstaluj aplikację, aby je zachować.',
   restoreTabsFailed: 'Nie udało się przywrócić otwartych kart: {error}',
+  tabsNotReopened:
+    'Nie otwarto ponownie: {names}. Otwórz z sekcji „Ostatnie pliki”; przeglądarka może poprosić o uprawnienia.',
   updateReady: 'Dostępna jest nowa wersja GladOffice. Wczytaj ponownie, aby z niej korzystać.',
   newVersionReload: 'Dostępna jest nowa wersja GladOffice. Wczytaj ponownie, aby kontynuować.',
   reload: 'Wczytaj ponownie',
@@ -456,6 +458,7 @@ export default {
   bridgeDisconnect: 'Rozłącz',
   errorPermissionDenied:
     'Przeglądarka odmówiła uprawnień. Dokument jest nadal otwarty; zezwól na dostęp lub użyj opcji Zapisz jako.',
+  errorReadDenied: 'Nie zezwolono na odczyt pliku. Otwórz go ponownie i zezwól na dostęp.',
   errorStorageFull:
     'Pamięć przeglądarki jest pełna. Pobierz dokument, zanim wyczyścisz pamięć lub zamkniesz tę kartę.',
   errorStorageUnavailable:
@@ -485,7 +488,6 @@ export default {
   closeTabsRight: 'Zamknij karty po prawej',
   closeAllTabs: 'Zamknij wszystkie karty',
   copyName: '{name} (kopia)',
-  renamedOnDisk: 'Zmieniono nazwę pliku na dysku na {name}.',
   renameSavesAnew:
     'Zmieniono nazwę na {name}. Ta przeglądarka nie może zmienić nazwy pliku na dysku: następny zapis utworzy nowy plik o tej nazwie, a stary pozostawi bez zmian.',
   renameSavesAnewDesktop:

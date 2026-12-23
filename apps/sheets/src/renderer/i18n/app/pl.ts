@@ -589,6 +589,8 @@ export const pl = {
   appJsonExportNeedsFullLoad:
     'Eksport do JSON wymaga w pełni wczytanego skoroszytu — poczekaj na zakończenie wczytywania.',
   appJsonExportTooLarge: 'Arkusz jest zbyt duży, aby zapisać go jako JSON.',
+  appSaveMoreThanShown:
+    'Ten plik zawiera więcej, niż pokazuje arkusz, dlatego Zapisz prosi o nowy plik.',
   appHtmlExportNeedsFullLoad:
     'Eksport do HTML wymaga w pełni wczytanego skoroszytu — poczekaj na zakończenie wczytywania.',
   appHtmlExportTooLarge: 'Arkusz jest zbyt duży, aby wyeksportować go do HTML.',

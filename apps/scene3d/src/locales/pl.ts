@@ -5,6 +5,10 @@ export default {
   editor: 'Edytor 3D',
   cannotOpen: 'Nie można otworzyć {name}: {error}',
   cannotOpenModel: 'Nie można dodać {name}: {error}',
+  notKept:
+    'Plik {name} zawiera elementy, które zapis w tym miejscu pomija: {list}. Przy pierwszym użyciu polecenia Zapisz pojawi się pytanie, gdzie zapisać, aby nie nadpisać Twojego pliku.',
+  notKeptLinked: 'Plik {name} zawiera elementy, które zapis w tym miejscu pomija: {list}.',
+  otherAnimations: 'animacje jego pozostałych scen',
   notAModel: 'Upuść plik GLB, glTF, OBJ lub STL, aby dodać go do sceny.',
   noWebgl: 'Ta przeglądarka nie może wyświetlać 3D: WebGL jest wyłączony lub niedostępny.',
   noCamera: 'Scena nie ma kamery. Dodaj ją z menu Dodaj › Kamera.',

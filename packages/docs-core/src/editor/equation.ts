@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { mathParagraphXml, mathTokensOf, ommlToMathML } from '@gladoffice/docx-engine'
+import {
+  displayMathAlign,
+  mathParagraphXml,
+  mathTokensOf,
+  ommlFragmentsOf,
+  ommlToMathML,
+  type FormulaDisplay,
+} from '@gladoffice/docx-engine'
 import { t } from '../i18n/locale'
 import type { PmNode } from './convert'
 
@@ -46,14 +53,48 @@ export const formulaLatex = (
 export const inlineMathLatex = (attrs: Record<string, unknown> | null | undefined): string | null =>
   latexOf(attrs?.latex, attrs?.omml)
 
-/**
- * Protected display-equation block built from LaTeX (throws on syntax outside
- * the supported subset). Shared by the insert dialog/gallery and the AI
- * <formula> tag; genXml carries the OMML through the save path.
- */
-/** MathML for inline flow (ommlToMathML emits display="block" for equations) */
+interface EquationSource {
+  latex?: string | null
+  omml?: string | null
+  tokens?: string[]
+}
+
+/** each equation of a formula: a Word paragraph can hold several, which have no LaTeX together */
+export function equationsOf(formula: EquationSource): EquationSource[] {
+  const each = formula.latex ? [] : ommlFragmentsOf(formula.omml ?? '')
+  return each.length > 1 ? each.map((omml) => ({ omml, tokens: mathTokensOf(omml) })) : [formula]
+}
+
+/** MathML of an equation in a paragraph: inline, unless its m:oMathPara makes it a display one */
 export function inlineMathML(omml: string): string {
-  return ommlToMathML(omml).replace(/ display="block"/g, ' display="inline"')
+  const mathml = ommlToMathML(omml)
+  return displayMathAlign(omml) ? mathml : mathml.replace(/ display="block"/g, ' display="inline"')
+}
+
+/** `xml` with its equations `was` (in order) replaced by `now`; null when one is not in it */
+export function replaceEquations(xml: string, was: string[], now: string[]): string | null {
+  let out = ''
+  let at = 0
+  for (const [i, equation] of was.entries()) {
+    const found = xml.indexOf(equation, at)
+    if (found < 0) return null
+    out += xml.slice(at, found) + now[i]
+    at = found + equation.length
+  }
+  return out + xml.slice(at)
+}
+
+/** `omml` with one of its equations replaced by `made`, what stands around it kept */
+function withEquation(omml: string, index: number, made: string): string {
+  const was = ommlFragmentsOf(omml)
+  const now = was.map((equation, i) => {
+    if (i !== index) return equation
+    // Word puts the break between two equations of an m:oMathPara in the last run of the first
+    const lineEnd =
+      /<m:r(?=[\s>])(?:(?!<\/m:r>|<m:t[\s>])[\s\S])*<w:br\b[^>]*\/><\/m:r>(?=<\/m:oMath>$)/
+    return made.replace(/(?=<\/m:oMath>$)/, () => lineEnd.exec(equation)?.[0] ?? '')
+  })
+  return replaceEquations(omml, was, now) ?? made
 }
 
 /**
@@ -74,25 +115,54 @@ export function inlineEquationNodeJson(latex: string): PmNode {
   }
 }
 
+/** `docInlineMath` attributes with new LaTeX; a display equation keeps its m:oMathPara */
+export function editedInlineEquationAttrs(
+  attrs: Record<string, unknown>,
+  latex: string,
+): Record<string, unknown> {
+  const made = inlineEquationNodeJson(latex).attrs!
+  const omml = withEquation(String(attrs.omml), 0, String(made.omml))
+  return { ...made, omml, mathml: inlineMathML(omml) }
+}
+
 /**
- * The display equation `attrs` belongs to, with new LaTeX. One from the file keeps its place
- * in it, so the save replaces the equation alone (formulaXmlPatch) and the paragraph's
- * alignment, style and bookmarks stay.
+ * The display equation block `attrs` belongs to, with new LaTeX for one of its equations. One
+ * from the file keeps its place in it, so the save replaces the equation alone
+ * (formulaXmlPatch) and the paragraph's alignment, style and bookmarks stay.
  */
-export function editedEquationBlockJson(attrs: Record<string, unknown>, latex: string): PmNode {
+export function editedEquationBlockJson(
+  attrs: Record<string, unknown>,
+  latex: string,
+  index = 0,
+): PmNode {
   const made = equationBlockJson(latex)
   if (attrs.docxIndex == null) return made
-  const { previewText, formulaDisplay } = made.attrs!
+  const formula = attrs.formulaDisplay as FormulaDisplay
+  const { omml: equation, latex: source } = made.attrs!.formulaDisplay as FormulaDisplay
+  const omml = withEquation(formula.omml ?? '', index, equation!)
+  const alone = ommlFragmentsOf(omml).length === 1
+  const tokens = mathTokensOf(omml)
   return {
     type: made.type,
     attrs: {
       ...attrs,
-      previewText,
-      formulaDisplay: { ...(attrs.formulaDisplay as object), ...(formulaDisplay as object) },
+      previewText: alone ? source : tokens.join(''),
+      formulaDisplay: {
+        ...formula,
+        tokens,
+        mathml: ommlToMathML(omml),
+        omml,
+        latex: alone ? source : undefined,
+      },
     },
   }
 }
 
+/**
+ * Protected display-equation block built from LaTeX (throws on syntax outside
+ * the supported subset). Shared by the insert dialog/gallery and the AI
+ * <formula> tag; genXml carries the OMML through the save path.
+ */
 export function equationBlockJson(latex: string): PmNode {
   const omml = latexToOmml(latex)
   return {

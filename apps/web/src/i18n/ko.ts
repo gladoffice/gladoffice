@@ -338,6 +338,8 @@ export default {
   safariKeepsCopies:
     'Safari는 저장하지 않은 사본을 7일간 보관합니다. 계속 보관하려면 앱을 설치하세요.',
   restoreTabsFailed: '열린 탭을 복원할 수 없습니다: {error}',
+  tabsNotReopened:
+    '다시 열지 못함: {names}. “최근 파일”에서 여세요. 브라우저에서 권한을 요청할 수 있습니다.',
   updateReady: 'GladOffice 새 버전을 사용할 수 있습니다. 새 버전을 사용하려면 새로고침하세요.',
   newVersionReload: 'GladOffice 새 버전을 사용할 수 있습니다. 계속하려면 새로고침하세요.',
   reload: '새로고침',
@@ -451,6 +453,7 @@ export default {
   bridgeDisconnect: '연결 끊기',
   errorPermissionDenied:
     '브라우저에서 권한을 거부했습니다. 문서는 계속 열려 있습니다. 액세스를 허용하거나 다른 이름으로 저장을 사용하세요.',
+  errorReadDenied: '파일 읽기가 허용되지 않았습니다. 파일을 다시 열고 액세스를 허용하세요.',
   errorStorageFull:
     '브라우저 저장소가 가득 찼습니다. 저장소를 비우거나 이 탭을 닫기 전에 문서를 다운로드하세요.',
   errorStorageUnavailable:
@@ -480,7 +483,6 @@ export default {
   closeTabsRight: '오른쪽 탭 닫기',
   closeAllTabs: '모든 탭 닫기',
   copyName: '{name} (복사본)',
-  renamedOnDisk: '디스크의 파일 이름을 {name}(으)로 변경했습니다.',
   renameSavesAnew:
     '이름을 {name}(으)로 변경했습니다. 이 브라우저는 디스크의 파일 이름을 변경할 수 없습니다. 다음에 저장하면 이 이름으로 새 파일이 만들어지고 이전 파일은 그대로 유지됩니다.',
   renameSavesAnewDesktop:

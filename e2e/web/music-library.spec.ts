@@ -262,12 +262,11 @@ test('the music library searches, filters, previews and opens a piece', async ({
   await library.getByRole('button', { name: 'Clear filters' }).click()
   await expect(count).toHaveText(new RegExp(`^${total} of`))
 
-  // a style on the left
-  await library
-    .locator('nav')
-    .getByRole('link', { name: /^K-pop/ })
-    .click()
-  await expect(rows).toHaveCount(10)
+  // a style on the left, with its number of pieces (all on the first page of 60)
+  const kpopLink = library.locator('nav').getByRole('link', { name: /^K-pop/ })
+  const kpop = Number((await kpopLink.textContent())!.match(/(\d+)\s*$/)![1])
+  await kpopLink.click()
+  await expect(rows).toHaveCount(kpop)
   await expect(rows.locator('.ml-col-style').first()).toHaveText('K-pop')
 
   // ▶ plays; another row's ▶ switches to it
@@ -343,13 +342,15 @@ test('the music library filters, previews and opens re-orchestrated regional ins
   const name = (await row.locator('.ml-name-text').textContent())!
   await row.getByRole('button', { name: `Play ${name}` }).click()
   await expect.poll(async () => (await starts(page)).length, { timeout: 60_000 }).toBeGreaterThan(0)
-  expect(modelFiles.length).toBeGreaterThan(0)
+  await expect.poll(() => modelFiles.length).toBeGreaterThan(0)
   await row.getByRole('button', { name: `Open a copy of ${name} in the music editor` }).click()
   const music = await editor(page, 'music')
   await expect(music.locator('.music-title')).toHaveText(name)
-  expect(
-    await music
-      .locator('.music-track [role="combobox"]')
-      .evaluateAll((triggers) => triggers.map((trigger) => trigger.getAttribute('value'))),
-  ).toContain('guzheng')
+  await expect
+    .poll(() =>
+      music
+        .locator('.music-track [role="combobox"]')
+        .evaluateAll((triggers) => triggers.map((trigger) => trigger.getAttribute('value'))),
+    )
+    .toContain('guzheng')
 })

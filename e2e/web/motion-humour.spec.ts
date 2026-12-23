@@ -207,26 +207,37 @@ test('humour effects play in an exported website, and not under reduced motion',
     })
     const site = await context.newPage()
     await site.goto(url)
-    await site.waitForTimeout(300)
-    const blink = await site.evaluate(() => {
-      const el = [...document.querySelectorAll<HTMLElement>('[data-el-id]')][1]!
-      return el.getAnimations().map((a) => a.effect!.getTiming().iterations)
-    })
+    const blink = () =>
+      site.evaluate(() => {
+        const el = [...document.querySelectorAll<HTMLElement>('[data-el-id]')][1]!
+        return el.getAnimations().map((a) => a.effect!.getTiming().iterations)
+      })
     // a humour loop that stops after 5 s: five periods of one second
-    expect(blink).toEqual(reduced ? [] : [5])
-    // stars follow the pointer over the band, then fade away
+    if (reduced) {
+      await site.waitForTimeout(300)
+      expect(await blink()).toEqual([])
+    } else await expect.poll(blink).toEqual([5])
+    // stars follow the pointer over the band, then fade away; the most at once is kept, as a
+    // star lives 600 ms, less than a loaded machine may take to look
+    await site.evaluate(() => {
+      const seen = window as unknown as { mostStars: number }
+      seen.mostStars = 0
+      new MutationObserver(() => {
+        const stars = document.querySelectorAll('body > i').length
+        seen.mostStars = Math.max(seen.mostStars, stars)
+      }).observe(document.body, { childList: true })
+    })
     await site.mouse.move(300, 600)
     for (let i = 1; i <= 10; i++) {
       await site.mouse.move(300 + i * 40, 600 + i * 10)
       await site.waitForTimeout(60)
     }
-    const stars = await site.evaluate(() => document.querySelectorAll('body > i').length)
-    if (reduced) expect(stars).toBe(0)
+    const most = () => site.evaluate(() => (window as unknown as { mostStars: number }).mostStars)
+    if (reduced) expect(await most()).toBe(0)
     else {
-      expect(stars).toBeGreaterThan(0)
-      expect(stars).toBeLessThanOrEqual(12)
-      await site.waitForTimeout(900)
-      expect(await site.evaluate(() => document.querySelectorAll('body > i').length)).toBe(0)
+      await expect.poll(most).toBeGreaterThan(0)
+      await expect(site.locator('body > i')).toHaveCount(0)
+      expect(await most()).toBeLessThanOrEqual(12)
     }
     // the title has landed: at rest and shown
     await site.waitForTimeout(600)

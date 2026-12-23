@@ -331,6 +331,8 @@ export default {
   safariKeepsCopies:
     'Safari שומר עותקים שלא נשמרו למשך 7 ימים; יש להתקין את האפליקציה כדי לשמור אותם לאורך זמן.',
   restoreTabsFailed: 'לא ניתן לשחזר את הכרטיסיות הפתוחות: {error}',
+  tabsNotReopened:
+    'לא נפתחו מחדש: {names}. אפשר לפתוח מתוך ״קבצים אחרונים״; ייתכן שהדפדפן יבקש הרשאה.',
   updateReady: 'גרסה חדשה של GladOffice זמינה. יש לטעון מחדש כדי להשתמש בה.',
   newVersionReload: 'גרסה חדשה של GladOffice זמינה. יש לטעון מחדש כדי להמשיך.',
   reload: 'טעינה מחדש',
@@ -444,6 +446,7 @@ export default {
   bridgeDisconnect: 'ניתוק',
   errorPermissionDenied:
     'הדפדפן דחה את ההרשאה. המסמך שלך עדיין פתוח; אפשר גישה או השתמש ב״שמירה בשם״.',
+  errorReadDenied: 'קריאת הקובץ לא אושרה. פתח אותו שוב ואפשר גישה.',
   errorStorageFull:
     'אחסון הדפדפן מלא. יש להוריד את המסמך לפני ניקוי האחסון או סגירת הכרטיסייה הזו.',
   errorStorageUnavailable:
@@ -472,7 +475,6 @@ export default {
   closeTabsRight: 'סגירת הכרטיסיות שמשמאל',
   closeAllTabs: 'סגירת כל הכרטיסיות',
   copyName: '{name} (עותק)',
-  renamedOnDisk: 'שם הקובץ בדיסק שונה ל-{name}.',
   renameSavesAnew:
     'השם שונה ל-{name}. דפדפן זה אינו יכול לשנות את שם הקובץ בדיסק: השמירה הבאה תכתוב קובץ חדש בשם זה ותשאיר את הישן כפי שהוא.',
   renameSavesAnewDesktop:

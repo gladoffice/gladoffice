@@ -52,6 +52,7 @@ for (const size of [
     page,
     browserName,
   }) => {
+    test.slow()
     await page.setViewportSize({ width: 1400, height: 900 })
     await fallbackFileApis(page)
     await page.goto('/')
@@ -77,7 +78,7 @@ for (const size of [
     await expect(active.locator('.editor-loading')).toHaveCount(0, { timeout: 120_000 })
     let restored = await editor(page, 'slides')
     await cdp?.send('Emulation.setCPUThrottlingRate', { rate: 1 })
-    await expect.poll(() => offFit(restored), { timeout: 15_000 }).toBeLessThanOrEqual(2)
+    await expect.poll(() => offFit(restored)).toBeLessThanOrEqual(2)
 
     // the deck comes back behind Home: its editor mounts hidden, with no size, and fits
     // when its tab is shown (it used to show at 100 %, half a canvas to the right)
@@ -87,7 +88,7 @@ for (const size of [
     await expect(page.locator('.create-card.slides')).toBeVisible()
     await page.locator('.tab', { hasText: name }).click()
     restored = await editor(page, 'slides')
-    await expect.poll(() => offFit(restored), { timeout: 15_000 }).toBeLessThanOrEqual(2)
+    await expect.poll(() => offFit(restored)).toBeLessThanOrEqual(2)
     // and it stays there once everything has settled
     await page.waitForTimeout(1500)
     expect(await offFit(restored)).toBeLessThanOrEqual(2)

@@ -606,6 +606,8 @@ export const de = {
   appJsonExportNeedsFullLoad:
     'Der JSON-Export erfordert die vollständig geladene Arbeitsmappe — warten Sie, bis das Laden abgeschlossen ist.',
   appJsonExportTooLarge: 'Das Blatt ist zu groß, um es als JSON zu speichern.',
+  appSaveMoreThanShown:
+    'Diese Datei enthält mehr, als das Blatt anzeigt. Daher fragt „Speichern“ nach einer neuen Datei.',
   appHtmlExportNeedsFullLoad:
     'Der HTML-Export erfordert die vollständig geladene Arbeitsmappe — warten Sie, bis das Laden abgeschlossen ist.',
   appHtmlExportTooLarge: 'Ein Blatt ist zu groß für den HTML-Export.',

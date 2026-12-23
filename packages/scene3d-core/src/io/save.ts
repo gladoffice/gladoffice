@@ -6,6 +6,7 @@
  * model, and the wireframe is the view's (it would make the GLB exporter write lines).
  */
 import type { Material, Mesh, Object3D } from 'three'
+import type { Credit } from './rest'
 
 export type ModelFormat = 'glb' | 'obj' | 'stl'
 
@@ -43,8 +44,13 @@ async function asLoaded<T>(object: Object3D, write: () => Promise<T> | T): Promi
   }
 }
 
-export async function saveModel(object: Object3D, format: ModelFormat): Promise<Uint8Array> {
-  if (format === 'glb') return asLoaded(object, () => writeGlb(object))
+/** `credit`: that of the file `object` was read from, which a GLB keeps */
+export async function saveModel(
+  object: Object3D,
+  format: ModelFormat,
+  credit?: Credit,
+): Promise<Uint8Array> {
+  if (format === 'glb') return asLoaded(object, () => writeGlb(object, { credit }))
   if (format === 'obj') {
     const { OBJExporter } = await import('three/examples/jsm/exporters/OBJExporter.js')
     const obj = await asLoaded(object, () =>
@@ -96,6 +102,11 @@ export async function writeGlb(
   // canvas or FileReader, so this runs in Node too (pictures.ts)
   const exporter = new GLTFExporter().register(writePictures as never)
   if (plugin) exporter.register(plugin as never)
-  const glb = await exporter.parseAsync(object, { ...options, binary: true })
+  // the unknown extensions the reader left in userData go back where they were (rest.ts)
+  const glb = await exporter.parseAsync(object, {
+    ...options,
+    includeCustomExtensions: true,
+    binary: true,
+  })
   return new Uint8Array(glb as ArrayBuffer)
 }

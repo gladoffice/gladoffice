@@ -392,7 +392,8 @@ describe('settings transfer', () => {
     from.recovery.push(doc('draft', 'draft.txt', 'unsaved'))
     expect(await documentsSize(from.host)).toBe(3 + 3 + 7)
     const settings = await collectSettings(from.host, { version: '1' })
-    const zip = await backupZip(settings, from.host)
+    const { bytes: zip, leftOut } = await backupZip(settings, from.host)
+    expect(leftOut).toBe(0)
     expect(exportName(new Date('2026-11-20T10:00:00Z'), true)).toBe(
       'gladoffice-backup-2026-11-20.zip',
     )
@@ -428,11 +429,34 @@ describe('settings transfer', () => {
       reading -= 1
       return id === 'gone' ? undefined : readFile(id)
     }
-    const zip = await backupZip(await collectSettings(from.host, { version: '1' }), from.host)
+    const settings = await collectSettings(from.host, { version: '1' })
+    const { bytes: zip, leftOut } = await backupZip(settings, from.host)
     const { files } = readBackup(zip)!.documents
     expect(files.map(({ name, bytes }) => [name, new TextDecoder().decode(bytes)])).toEqual([
       ['a.txt', 'A'],
       ['c.txt', 'C'],
     ])
+    expect(leftOut).toBe(0)
+  })
+
+  it('a backup counts the files it leaves out, whose copy went and whose read has to ask', async () => {
+    const from = host()
+    from.files.push(doc('kept', 'kept.txt', 'K'), doc('away', 'away.txt', 'on disk only'))
+    from.files.push(doc('open', 'open.txt', 'read from disk'))
+    const { recentFiles, readFile } = from.host
+    from.host.recentFiles = async () =>
+      (await recentFiles()).map((file) =>
+        file.id === 'kept' ? file : { ...file, away: true as const },
+      )
+    from.host.readFile = async (id) => (id === 'away' ? undefined : readFile(id))
+    // the browser keeps none of the others' bytes
+    expect(await documentsSize(from.host)).toBe(1)
+    const settings = await collectSettings(from.host, { version: '1' })
+    const { bytes: zip, leftOut } = await backupZip(settings, from.host)
+    expect(readBackup(zip)!.documents.files.map(({ name }) => name)).toEqual([
+      'kept.txt',
+      'open.txt',
+    ])
+    expect(leftOut).toBe(1)
   })
 })

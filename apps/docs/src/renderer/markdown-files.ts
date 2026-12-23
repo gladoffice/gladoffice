@@ -9,6 +9,8 @@ import {
   type TextEncodingName,
 } from '@gladoffice/platform'
 import { buildBlankDocx, parseDocx, saveDocx, type NewImage } from '@gladoffice/docx-engine'
+import { withoutHtmlCode } from '@gladoffice/markdown-docx/html-code'
+import { matchInlineMath } from '@gladoffice/markdown-docx/math-syntax'
 import {
   MARKUP_LIMITS,
   isMarkupLimitError,
@@ -16,6 +18,7 @@ import {
 } from '@gladoffice/markdown-docx/off-thread'
 import { blocksToPmDoc, pmDocOptions, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import {
+  equationsOf,
   formulaLatex,
   inlineEquationNodeJson,
   inlineMathLatex,
@@ -110,7 +113,7 @@ function containsRawHtml(markdown: string): boolean {
     if (!fence && !/^(?: {4}|\t)/.test(line)) prose.push(line)
   }
   return /<!--|<![A-Z]|<\/?[a-z][\w-]*(?:\s|\/?>)/i.test(
-    prose.join('\n').replace(/(`+)[\s\S]*?\1/g, ''),
+    withoutHtmlCode(prose.join('\n').replace(/(`+)[\s\S]*?\1/g, '')),
   )
 }
 
@@ -258,11 +261,13 @@ function importInline(
     }
     if (node.type === 'hardBreak') return [{ type: 'hardBreak' }]
     if (node.type === 'inlineMath') {
+      const latex = String(node.attrs?.latex ?? '')
       try {
-        return [inlineEquationNodeJson(String(node.attrs?.latex ?? ''))]
+        return [inlineEquationNodeJson(latex)]
       } catch {
-        diagnostics.push(diagnostic('unsupported-formula', path))
-        return []
+        // its source, in the font of a refused block formula (markdown-docx docx.ts)
+        const font = { type: 'docTextStyle', attrs: { font: 'Consolas', fontAscii: 'Consolas' } }
+        return [{ type: 'text', text: `$${latex}$`, marks: [{ type: 'markdownFormula' }, font] }]
       }
     }
     if (node.type === 'image') {
@@ -441,14 +446,29 @@ const CHAR_STYLE_MARKS: Record<string, string> = {
 }
 const QUOTE_STYLES = new Set(['Quote', 'IntenseQuote'])
 
+const isFormulaSource = (node: JSONContent) =>
+  node.marks?.some((mark) => mark.type === 'markdownFormula')
+
+/** The nodes without tracked deletions, a formula's source in one node however marks split it. */
+function liveNodes(nodes: JSONContent[] = []): JSONContent[] {
+  const live: JSONContent[] = []
+  for (const node of nodes) {
+    if (node.marks?.some((mark) => mark.type === 'del')) continue
+    const last = live.at(-1)
+    if (last && isFormulaSource(last) && isFormulaSource(node))
+      live[live.length - 1] = { ...last, text: `${last.text}${node.text}` }
+    else live.push(node)
+  }
+  return live
+}
+
 function exportInline(
   nodes: JSONContent[] | undefined,
   diagnostics: MarkdownDiagnostic[],
   path: string,
   styles?: StyleMap,
 ): JSONContent[] {
-  return (nodes ?? []).flatMap((node): JSONContent[] => {
-    if (node.marks?.some((mark) => mark.type === 'del')) return []
+  return liveNodes(nodes).flatMap((node): JSONContent[] => {
     if (node.type === 'hardBreak') return [{ type: 'hardBreak' }]
     if (node.type === 'docInlineMath') {
       const latex = inlineMathLatex(node.attrs)
@@ -476,6 +496,11 @@ function exportInline(
         diagnostics.push(diagnostic('edited-image-placeholder', path))
       return [{ type: 'image', attrs: image.attrs?.source }]
     }
+    if (isFormulaSource(node)) {
+      const formula = matchInlineMath(node.text ?? '')
+      if (formula && formula.raw === node.text)
+        return [{ type: 'inlineMath', attrs: { latex: formula.latex } }]
+    }
     const marks = (node.marks ?? []).flatMap((mark) => {
       if (mark.type === 'markdownCode') return [{ type: 'code' }]
       if (mark.type === 'link') {
@@ -492,7 +517,7 @@ function exportInline(
         const kind = CHAR_STYLE_MARKS[builtInStyleId(mark.attrs?.styleId, styles) ?? '']
         return kind ? [{ type: kind }] : []
       }
-      if (mark.type === 'ins') return []
+      if (mark.type === 'ins' || mark.type === 'markdownFormula') return []
       diagnostics.push(diagnostic('unsupported-mark', path))
       return []
     })
@@ -649,7 +674,15 @@ export async function exportMarkdownFile(
   let quoteId: string | undefined
   let previousListLead: string | undefined
   const inferred: MarkdownContainer[] = []
-  for (const [index, node] of (document.content ?? []).entries()) {
+  const blocks = (document.content ?? []).flatMap((node, index) => {
+    const formula = node.attrs?.formulaDisplay
+    if (!formula) return [{ node, index }]
+    return equationsOf(formula).map((formulaDisplay) => ({
+      node: { ...node, attrs: { ...node.attrs, formulaDisplay } },
+      index,
+    }))
+  })
+  for (const { node, index } of blocks) {
     const metadata = node.attrs?.markdown as MarkdownBlockMetadata | undefined
     let containers: MarkdownContainer[] =
       metadata?.containers?.map((item) => ({ ...item, attrs: { ...item.attrs } })) ?? []

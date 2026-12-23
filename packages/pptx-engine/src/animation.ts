@@ -532,7 +532,7 @@ function placeAnims(
   const grpCount = new Map<number, number>(grpBase ?? [])
   let prevStart = 0
   let prevEnd = 0
-  for (const a of anims) {
+  for (const [i, a] of anims.entries()) {
     if (a.trigger === 'onClick' || groups.length === 0) {
       groups.push({ auto: a.trigger !== 'onClick', items: [] })
       prevStart = 0
@@ -542,7 +542,7 @@ function placeAnims(
     const start = base + Math.max(0, Math.round(a.delayMs))
     // Media steps carry no bldP, so they do not consume a build group id (bldPsXml counts the
     // same way); a chart build's later steps share its group
-    const later = isChartStep(a)
+    const later = continuesChartBuild(anims, i)
     const grpId = later ? Math.max(0, (grpCount.get(a.spid) ?? 1) - 1) : (grpCount.get(a.spid) ?? 0)
     if (!isMediaEffect(a.effect) && !later) grpCount.set(a.spid, grpId + 1)
     groups[groups.length - 1]!.items.push({ a, startMs: start, grpId })
@@ -597,15 +597,33 @@ function groupParXml(gen: IdGen, g: { auto: boolean; items: Placed[] }): string 
   )
 }
 
-/** a chart build's step after its background (it belongs to the build's group) */
-const isChartStep = (a: SlideAnimation) => !!a.chart && a.chart.step !== 'gridLegend'
+/**
+ * Whether anims[i] continues a chart build begun before it. A build begins with its
+ * background step or, when the file animates none (animBg="0"), with its first category or
+ * series; an exit build after an entrance build is a build of its own, and so are steps that
+ * start over at an earlier category or series.
+ */
+function continuesChartBuild(anims: SlideAnimation[], i: number): boolean {
+  const a = anims[i]!
+  if (!a.chart || a.chart.step === 'gridLegend') return false
+  for (let j = i - 1; j >= 0; j--) {
+    const b = anims[j]!
+    if (b.spid !== a.spid || !b.chart) continue
+    return (
+      animClassOf(b.effect) === animClassOf(a.effect) &&
+      (b.chart.step === 'gridLegend' ||
+        (b.chart.step === a.chart.step && (a.chart.index ?? 0) > (b.chart.index ?? 0)))
+    )
+  }
+  return false
+}
 
 /**
  * bldP list for a full rebuild (shapes with paragraph animation get a single
  * summarizing build="p" bldP instead of one plain bldP per grpId).
  */
 function bldPsXml(all: SlideAnimation[]): string {
-  const anims = all.filter((a) => !isMediaEffect(a.effect) && !isChartStep(a))
+  const anims = all.filter((a, i) => !isMediaEffect(a.effect) && !continuesChartBuild(all, i))
   const paraSpids = new Set(anims.filter((a) => a.paragraph != null).map((a) => a.spid))
   const bldSeen = new Set<string>()
   return anims
@@ -624,9 +642,12 @@ function bldPsXml(all: SlideAnimation[]): string {
       bldSeen.add(key)
       if (a.chart) {
         // the build's steps follow its background: by category or by series
-        const next = all[all.indexOf(a) + 1]
-        const bld = next?.spid === a.spid && next.chart?.step === 'series' ? 'series' : 'category'
-        return `<p:bldGraphic spid="${a.spid}" grpId="${before}"><p:bldSub><a:bldChart bld="${bld}"/></p:bldSub></p:bldGraphic>`
+        const noBg = a.chart.step !== 'gridLegend'
+        const next = noBg
+          ? a
+          : all.slice(all.indexOf(a) + 1).find((x) => x.spid === a.spid && x.chart)
+        const bld = next?.chart?.step === 'series' ? 'series' : 'category'
+        return `<p:bldGraphic spid="${a.spid}" grpId="${before}"><p:bldSub><a:bldChart bld="${bld}"${noBg ? ' animBg="0"' : ''}/></p:bldSub></p:bldGraphic>`
       }
       return `<p:bldP spid="${a.spid}" grpId="${before}"/>`
     })
@@ -755,7 +776,10 @@ function rootChildTnLstEmpty(timing: string): boolean {
   return !timing.slice(childOpen + '<p:childTnLst>'.length, childClose).trim()
 }
 
-/** Strip all <p:bldP> from bldLst and write ours; bldDgm/bldOleChart/bldGraphic etc. are kept. */
+/**
+ * Strip all <p:bldP> from bldLst and write ours; bldDgm/bldOleChart etc. are kept, a
+ * bldGraphic while the timing still animates its shape.
+ */
 function rebuildBldLst(timing: string, anims: SlideAnimation[]): string {
   const ours = bldPsXml(anims)
   const bldOpen = /<p:bldLst\b[^>]*>/.exec(timing)
@@ -768,15 +792,25 @@ function rebuildBldLst(timing: string, anims: SlideAnimation[]): string {
   const close = findBalancedClose(timing, bldOpen.index, 'p:bldLst')
   if (close < 0) return timing
   const inner = timing.slice(bldOpen.index + bldOpen[0].length, close)
-  // a chart's bldGraphic is ours to write when we write its build
+  // a chart's bldGraphic is ours to write when we write its build, and goes with its last
+  // target (a build by parts: its last part)
   const charts = new Set(anims.filter((a) => a.chart).map((a) => a.spid))
+  const targeted = (spid: string, parts: boolean) =>
+    new RegExp(`<p:spTgt\\s[^>]*\\bspid="${spid}"${parts ? '[^>]*>\\s*<p:graphicEl\\b' : ''}`).test(
+      timing,
+    )
   const kept = inner
     .replace(/<p:bldP\b[^>]*\/>|<p:bldP\b[^>]*>[\s\S]*?<\/p:bldP>/g, '')
     .replace(
       /<p:bldGraphic\b[^>]*\bspid="(\d+)"[^>]*>[\s\S]*?<\/p:bldGraphic>/g,
-      (m, spid: string) => (charts.has(Number(spid)) ? '' : m),
+      (m, spid: string) =>
+        !charts.has(Number(spid)) && targeted(spid, m.includes('<p:bldSub')) ? m : '',
     )
-  const newInner = ours + kept
+  // a chart animated as one object has its entry already
+  const newInner =
+    ours.replace(/<p:bldP (spid="\d+" grpId="\d+")\/>/g, (m, key: string) =>
+      kept.includes(`<p:bldGraphic ${key}><p:bldAsOne`) ? '' : m,
+    ) + kept
   const replacement = newInner ? `<p:bldLst>${newInner}</p:bldLst>` : ''
   return timing.slice(0, bldOpen.index) + replacement + timing.slice(close + '</p:bldLst>'.length)
 }
@@ -1170,6 +1204,8 @@ export function patchSlideTimingIncrementalXml(
     // Trigger/target unchanged (a paragraph change affects the bldP form); no later withPrev/afterPrev chain depends on this item's start/end
     if (o.trigger !== a.trigger || o.spid !== a.spid) return null
     if ((o.paragraph ?? null) !== (a.paragraph ?? null)) return null
+    // so does a chart step's change
+    if (JSON.stringify(o.chart) !== JSON.stringify(a.chart)) return null
     const next = anims[i + 1]
     if (next && next.trigger !== 'onClick') return null
     const span = nthEffectParSpan(timing, i)
@@ -1264,7 +1300,7 @@ const MAX_TIMING_COLLAPSE_PASSES = 64
  * - an effect/media target removes the narrowest wrapper (video/audio/par)
  *   that does not contain surviving shapes' targets — when no such wrapper
  *   exists the ref is left in place rather than destroying other animations;
- * - matching <p:bldP> build refs go too; a timing left with no targets and
+ * - matching <p:bldP> and <p:bldGraphic> build refs go too; a timing left with no targets and
  *   no diagram builds is dropped entirely.
  */
 export function pruneTimingForSpids(slide: Slide, spids: ReadonlySet<number>): boolean {
@@ -1318,7 +1354,7 @@ export function pruneTimingForSpids(slide: Slide, spids: ReadonlySet<number>): b
   }
   for (const id of spids) {
     const re = new RegExp(
-      `<p:bldP spid="${id}"[^>]*/>|<p:bldP spid="${id}"[^>]*>[\\s\\S]*?</p:bldP>`,
+      `<p:bldP spid="${id}"[^>]*/>|<p:(bldP|bldGraphic) spid="${id}"[^>]*>[\\s\\S]*?</p:\\1>`,
       'g',
     )
     if (re.test(xml)) {

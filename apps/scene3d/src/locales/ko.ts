@@ -5,6 +5,10 @@ export default {
   editor: '3D 편집기',
   cannotOpen: '{name}을(를) 열 수 없습니다: {error}',
   cannotOpenModel: '{name}을(를) 추가할 수 없습니다: {error}',
+  notKept:
+    '{name}에는 여기서 저장하면 빠지는 부분이 있습니다: {list}. 파일을 덮어쓰지 않도록 처음 저장할 때 저장 위치를 묻습니다.',
+  notKeptLinked: '{name}에는 여기서 저장하면 빠지는 부분이 있습니다: {list}.',
+  otherAnimations: '다른 장면의 애니메이션',
   notAModel: 'GLB, glTF, OBJ 또는 STL 파일을 끌어다 놓으면 장면에 추가됩니다.',
   noWebgl: '이 브라우저에서 3D를 표시할 수 없습니다. WebGL이 꺼져 있거나 없습니다.',
   noCamera: '장면에 카메라가 없습니다. 추가 › 카메라에서 추가하세요.',

@@ -162,7 +162,8 @@ export function renderElectric(
 ): Float64Array {
   const { f, hold, vel, p, sr, n, rng } = input
   const out = new Float64Array(n)
-  const brightness = p.brightness! * (0.25 + 0.75 * vel)
+  // an accent lifts the velocity over 1: brighter than 1 the string's loss turns into gain
+  const brightness = Math.min(1, p.brightness! * (0.25 + 0.75 * vel))
   const pick = excitation(f, sr, p.pluckPosition!, brightness, harmonics)
   if (style === 'distorted') normalize(pick, 0.7)
   const w = (2 * Math.PI * f) / sr

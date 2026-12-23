@@ -49,9 +49,10 @@ test('a text file with a binary extension opens in Code & Text', async ({ page }
 test('a PNG named .dat opens in Image with a notice', async ({ page }) => {
   await page.goto('./')
   await dropFile(page, 'photo.dat', png, '')
-  await editor(page, 'image')
+  // before the editor is ready: the notice comes as the file opens and leaves after 7 s
   await expect(page.getByRole('status').filter({ hasText: 'looks like' })).toContainText(
     'photo.dat looks like a PNG file; opened with Image',
   )
+  await editor(page, 'image')
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('photo')
 })

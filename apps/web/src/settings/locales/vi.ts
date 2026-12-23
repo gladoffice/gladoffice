@@ -22,6 +22,8 @@ export default {
   settingsExport: 'Xuất cài đặt',
   settingsExportDocuments: 'Sao lưu cả tài liệu được lưu trong trình duyệt này',
   settingsExportSize: 'khoảng {size}',
+  settingsExportLeftOut:
+    'Số tài liệu không có trong bản sao lưu: {n}. Chúng chỉ được lưu trên ổ đĩa, và đã bị di chuyển hoặc xóa, hoặc cần bạn cho phép mới đọc được. Hãy mở chúng từ Tệp gần đây hoặc, nếu chúng đã bị di chuyển, từ ổ đĩa, rồi xuất lại.',
   settingsExportKeys: 'Khóa của nhà cung cấp AI không bao giờ được xuất.',
   settingsImport: 'Nhập cài đặt…',
   settingsImportInvalid: 'Đây không phải là tệp cài đặt GladOffice.',

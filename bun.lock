@@ -142,6 +142,7 @@
       "version": "1.0.0-alpha.0.dev.2",
       "dependencies": {
         "@gladoffice/bridge-protocol": "*",
+        "@gladoffice/platform": "*",
         "@gladoffice/web": "*",
         "electron-updater": "6.8.11",
       },
@@ -996,6 +997,7 @@
         "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/ocr": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/templates": "*",
         "@gladoffice/ui": "*",

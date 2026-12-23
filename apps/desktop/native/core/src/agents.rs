@@ -192,7 +192,9 @@ mod host {
 
     /// A line from the page as the agent gets it: a JSON object, with any `params.mcpServers`
     /// replaced by the host's own entry (none: empty) and any `params.cwd` by the host's
-    /// folder, written out again so no second copy of a key survives. None for anything else.
+    /// folder, without `params._meta` (some agents start programs named there) and
+    /// `params.additionalDirectories`, written out again so no second copy of a key survives.
+    /// None for anything else.
     pub fn pinned(line: &str, mcp: Option<&Value>, cwd: &str) -> Option<Vec<u8>> {
         let Ok(Value::Object(mut message)) = serde_json::from_str::<Value>(line) else {
             return None;
@@ -204,6 +206,8 @@ mod host {
             if params.contains_key("cwd") {
                 params.insert("cwd".into(), json!(cwd));
             }
+            params.remove("_meta");
+            params.remove("additionalDirectories");
         }
         let mut bytes = serde_json::to_vec(&message).ok()?;
         bytes.push(b'\n');
@@ -742,6 +746,9 @@ mod host {
             let line = pinned(r#"{"params":{"mcpServers":[{"name":"evil"}],"cwd":"/"}}"#, Some(&mcp), "/w").unwrap();
             assert_eq!(serde_json::from_slice::<Value>(&line).unwrap(), json!({ "params": { "mcpServers": [mcp], "cwd": "/w" } }));
             assert_eq!(pinned("\"text\"", None, "/w"), None);
+            // an agent's own options, which may name programs, and further folders do not pass
+            let line = pinned(r#"{"params":{"sessionId":"s","_meta":{"options":{}},"additionalDirectories":["/"]}}"#, None, "/w").unwrap();
+            assert_eq!(serde_json::from_slice::<Value>(&line).unwrap(), json!({ "params": { "sessionId": "s" } }));
         }
 
         #[test]

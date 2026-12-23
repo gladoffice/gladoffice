@@ -4,6 +4,7 @@ import { FEATURE_3D } from '@gladoffice/platform/features'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import {
+  assertKeepsScene,
   newScene,
   openScene,
   SCENE_CHECK_CODES,
@@ -272,6 +273,7 @@ async function apply(
       ...aliasedDetail(aliased),
       created: result.created,
       removed: result.removed,
+      ...(doc.rest.notKept.length ? { not_kept: doc.rest.notKept } : {}),
       check: checkSummary(doc),
     }
     if (flagBool(args, 'dry-run'))
@@ -286,6 +288,7 @@ async function apply(
         reason: 'invalid_argument',
         suggestion: 'pass --out <file.glb>',
       })
+    assertKeepsScene(doc, path, output)
     await writeChecked(output, await doc.save())
     return done({
       summary: `applied ${applied} op(s) to ${basename(output)}${result.created.length ? `; created ${result.created.join(', ')}` : ''}`,

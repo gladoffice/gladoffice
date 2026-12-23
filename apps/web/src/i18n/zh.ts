@@ -327,6 +327,7 @@ export default {
   restored: '已从本地恢复{n}个文件。请另存副本，以便在此浏览器之外保留你的工作。',
   safariKeepsCopies: 'Safari仅保留未保存的副本7天；安装App可长期保留。',
   restoreTabsFailed: '无法恢复已打开的标签页：{error}',
+  tabsNotReopened: '未重新打开：{names}。请从“最近的文件”打开；浏览器可能会请求权限。',
   updateReady: 'GladOffice有新版本可用。请重新加载以使用新版。',
   newVersionReload: 'GladOffice有新版本可用。请重新加载以继续。',
   reload: '重新加载',
@@ -437,6 +438,7 @@ export default {
   bridgeConnected: '外部AI已连接：{name}',
   bridgeDisconnect: '断开连接',
   errorPermissionDenied: '浏览器拒绝了权限。文档仍处于打开状态，请允许访问或使用“另存为”。',
+  errorReadDenied: '未获准读取文件。请重新打开并允许访问。',
   errorStorageFull: '浏览器存储空间已满。请先下载文档，再清除存储或关闭此标签页。',
   errorStorageUnavailable: '此浏览器无法打开本地存储，因此标签页关闭后将无法恢复文档。',
   errorStorageBlocked: '另一个GladOffice标签页正在阻止存储更新。请关闭该标签页后重试。',
@@ -462,7 +464,6 @@ export default {
   closeTabsRight: '关闭右侧标签页',
   closeAllTabs: '关闭所有标签页',
   copyName: '{name}（副本）',
-  renamedOnDisk: '已将磁盘上的文件重命名为{name}。',
   renameSavesAnew:
     '已重命名为{name}。此浏览器无法重命名磁盘上的文件：下次保存时将写入一个使用此名称的新文件，旧文件保持不变。',
   renameSavesAnewDesktop:

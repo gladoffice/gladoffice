@@ -6,7 +6,9 @@
 // short says so once.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
+import { encodePng } from '@gladoffice/platform/png'
 import { mountEditor } from '../src/shell.svelte'
+import { icc, jpegFile } from './file-parts'
 import { stubBrowser } from './harness'
 
 afterEach(() => {
@@ -107,6 +109,55 @@ describe('opening notices', () => {
     stubDecoder(9000, 7000)
     const context = { ...contextFor('huge.jpg', JPEG, 'image/jpeg'), linked: true }
     const handle = await mountEditor(document.createElement('div'), context)
+    expect(context.onSaveAsFirst).not.toHaveBeenCalled()
+    handle.dispose()
+  })
+
+  /** opens `bytes` with a 40 × 30 decode and gives its notice and context */
+  async function opened(name: string, bytes: Uint8Array, mimeType: string, more: object = {}) {
+    stubBrowser()
+    stubDecoder(40, 30)
+    const container = document.createElement('div')
+    document.body.append(container)
+    const context = { ...contextFor(name, bytes, mimeType), ...more }
+    const handle = await mountEditor(container, context)
+    const notice = () => container.querySelector('.pe-notice')?.textContent ?? ''
+    return { handle, context, notice }
+  }
+
+  it('a file with content a save drops says so and asks where its first Save goes', async () => {
+    const deep = encodePng(40, 30, new Uint8Array(4800))
+    deep[24] = 16
+    const { handle, context, notice } = await opened('deep.png', deep, 'image/png')
+    await vi.waitFor(() =>
+      expect(notice()).toMatch(
+        /does not keep .*more than 8 bits per channel\. The first save asks/,
+      ),
+    )
+    expect(context.onSaveAsFirst).toHaveBeenCalledTimes(1)
+    // not a change of the picture: an untouched Save still hands back the file itself
+    expect(context.onDirty).not.toHaveBeenCalledWith(true)
+    expect((await handle.save()).bytes).toBe(context.file!.bytes)
+    handle.dispose()
+  })
+
+  it('a linked tab says what a save drops and saves back into its host', async () => {
+    const deep = encodePng(40, 30, new Uint8Array(4800))
+    deep[24] = 16
+    const { handle, context, notice } = await opened('deep.png', deep, 'image/png', {
+      linked: true,
+    })
+    await vi.waitFor(() => expect(notice()).toMatch(/more than 8 bits/))
+    expect(notice()).not.toMatch(/first save asks/)
+    expect(context.onSaveAsFirst).not.toHaveBeenCalled()
+    handle.dispose()
+  })
+
+  it('a wide-gamut photo says its colours are converted and saves in place', async () => {
+    const photo = jpegFile({ icc: icc('p3') })
+    const { handle, context, notice } = await opened('photo.jpg', photo, 'image/jpeg')
+    await vi.waitFor(() => expect(notice()).toMatch(/converted to sRGB/))
+    expect(notice()).not.toMatch(/does not keep/)
     expect(context.onSaveAsFirst).not.toHaveBeenCalled()
     handle.dispose()
   })

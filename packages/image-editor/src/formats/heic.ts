@@ -3,6 +3,7 @@
 // (ISO/IEC 23008-12) hands the picture's HEVC tiles to the browser's own video decoder
 // (WebCodecs), so no HEVC decoder ships with GladOffice. Safari opens HEIC as an image and
 // never comes here; where the browser has no HEVC decoder, `HeicUnsupported` is thrown.
+import { boxes, type Box } from './heif-boxes'
 
 class HeicUnsupported extends Error {
   constructor() {
@@ -28,31 +29,6 @@ interface HeifImage {
   turns: number
   /** mirror axis (imir): 0 flips left and right, 1 top and bottom */
   mirror: 0 | 1 | null
-}
-
-interface Box {
-  type: string
-  /** the payload: after the header */
-  start: number
-  end: number
-}
-
-function boxes(view: DataView, start: number, end: number): Box[] {
-  const out: Box[] = []
-  let at = start
-  while (at + 8 <= end) {
-    let size = view.getUint32(at)
-    const type = String.fromCharCode(...new Uint8Array(view.buffer, view.byteOffset + at + 4, 4))
-    let header = 8
-    if (size === 1) {
-      size = Number(view.getBigUint64(at + 8))
-      header = 16
-    } else if (size === 0) size = end - at
-    if (size < header || at + size > end) throw new Error('broken HEIF box')
-    out.push({ type, start: at + header, end: at + size })
-    at += size
-  }
-  return out
 }
 
 const child = (list: Box[], type: string) => list.find((b) => b.type === type)
@@ -86,7 +62,9 @@ export function readHeif(bytes: Uint8Array): HeifImage {
   // the primary item
   const pitm = child(parts, 'pitm')
   if (!pitm) throw new Error('HEIF without a primary picture')
-  const primary = fullVersion(pitm) ? view.getUint32(pitm.start + 4) : view.getUint16(pitm.start + 4)
+  const primary = fullVersion(pitm)
+    ? view.getUint32(pitm.start + 4)
+    : view.getUint16(pitm.start + 4)
   // item types
   const types = new Map<number, string>()
   const iinf = child(parts, 'iinf')!
@@ -111,7 +89,14 @@ export function readHeif(bytes: Uint8Array): HeifImage {
     const baseSize = (sizes >> 4) & 15
     const indexSize = version ? sizes & 15 : 0
     const read = (n: number) => {
-      const value = n === 8 ? Number(view.getBigUint64(at)) : n === 4 ? view.getUint32(at) : n === 2 ? view.getUint16(at) : 0
+      const value =
+        n === 8
+          ? Number(view.getBigUint64(at))
+          : n === 4
+            ? view.getUint32(at)
+            : n === 2
+              ? view.getUint16(at)
+              : 0
       at += n
       return value
     }
@@ -200,7 +185,8 @@ export function readHeif(bytes: Uint8Array): HeifImage {
   let top = 0
   const clap = property(primary, 'clap')
   if (clap) {
-    const ratio = (at: number) => view.getInt32(clap.start + at) / (view.getInt32(clap.start + at + 4) || 1)
+    const ratio = (at: number) =>
+      view.getInt32(clap.start + at) / (view.getInt32(clap.start + at + 4) || 1)
     const w = Math.round(ratio(0))
     const h = Math.round(ratio(8))
     left = Math.max(0, Math.round(ratio(16) + (width - 1) / 2 - (w - 1) / 2))
@@ -246,10 +232,15 @@ export function heifOrientation(turns: number, mirror: 0 | 1 | null): number {
  * A HEIC picture drawn on a canvas, its tiles put together and cropped (clap), with the EXIF
  * orientation its irot and imir make, for the caller to turn the pixels once
  */
-export async function decodeHeic(bytes: Uint8Array): Promise<{ canvas: OffscreenCanvas; orientation: number }> {
+export async function decodeHeic(
+  bytes: Uint8Array,
+): Promise<{ canvas: OffscreenCanvas; orientation: number }> {
   const image = readHeif(bytes)
   const config = { codec: image.codec, description: image.description, optimizeForLatency: true }
-  if (typeof VideoDecoder === 'undefined' || !(await VideoDecoder.isConfigSupported(config)).supported)
+  if (
+    typeof VideoDecoder === 'undefined' ||
+    !(await VideoDecoder.isConfigSupported(config)).supported
+  )
     throw new HeicUnsupported()
   const frames: VideoFrame[] = []
   let failure: unknown = null

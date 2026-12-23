@@ -345,6 +345,8 @@ export default {
   safariKeepsCopies:
     'Safari behält ungespeicherte Kopien 7 Tage. Installieren Sie die App, um sie dauerhaft zu behalten.',
   restoreTabsFailed: 'Geöffnete Tabs konnten nicht wiederhergestellt werden: {error}',
+  tabsNotReopened:
+    'Nicht erneut geöffnet: {names}. Öffnen Sie über „Zuletzt verwendet“; der Browser fragt eventuell nach der Berechtigung.',
   updateReady:
     'Eine neue Version von GladOffice ist verfügbar. Laden Sie neu, um sie zu verwenden.',
   newVersionReload:
@@ -462,6 +464,8 @@ export default {
   bridgeDisconnect: 'Trennen',
   errorPermissionDenied:
     'Der Browser hat die Berechtigung verweigert. Ihr Dokument ist weiterhin geöffnet; erlauben Sie den Zugriff oder verwenden Sie „Speichern unter“.',
+  errorReadDenied:
+    'Das Lesen der Datei wurde nicht erlaubt. Öffnen Sie sie erneut und erlauben Sie den Zugriff.',
   errorStorageFull:
     'Der Browser-Speicher ist voll. Laden Sie Ihr Dokument herunter, bevor Sie den Speicher leeren oder diesen Tab schließen.',
   errorStorageUnavailable:
@@ -492,7 +496,6 @@ export default {
   closeTabsRight: 'Tabs rechts schließen',
   closeAllTabs: 'Alle Tabs schließen',
   copyName: '{name} (Kopie)',
-  renamedOnDisk: 'Datei auf dem Datenträger in {name} umbenannt.',
   renameSavesAnew:
     'In {name} umbenannt. Dieser Browser kann die Datei auf dem Datenträger nicht umbenennen: Beim nächsten Speichern wird eine neue Datei mit diesem Namen geschrieben, die alte bleibt unverändert.',
   renameSavesAnewDesktop:

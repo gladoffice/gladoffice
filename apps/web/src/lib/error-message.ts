@@ -6,6 +6,7 @@ import { t } from '../i18n/runtime.svelte'
 
 const keys: Partial<Record<PlatformErrorCode, ShellKey>> = {
   'permission-denied': 'errorPermissionDenied',
+  'read-denied': 'errorReadDenied',
   'quota-exceeded': 'errorStorageFull',
   'storage-unavailable': 'errorStorageUnavailable',
   'storage-blocked': 'errorStorageBlocked',

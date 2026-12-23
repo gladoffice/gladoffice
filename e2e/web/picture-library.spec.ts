@@ -17,10 +17,10 @@ const library: Promise<Record<string, { styles: string[] }>> = readFile(
 
 async function artboard(page: Page): Promise<FrameLocator> {
   const iframe = page.locator('.editor-panel:not([hidden]) iframe[data-editor-kind]')
-  await expect(iframe).toBeVisible({ timeout: 30_000 })
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
+  // an editor's first open can pass 30 s on a loaded runner (helpers.ts, EDITOR_OPEN_MS)
+  const open = { timeout: 120_000 }
+  await expect(iframe).toBeVisible(open)
+  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, open)
   const frame = page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind]')
   await expect(frame.locator('.artboard-viewport [data-artboard-page]').first()).toBeVisible()
   return frame

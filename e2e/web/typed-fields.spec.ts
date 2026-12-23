@@ -8,6 +8,7 @@ import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 import { GLAD_MIME, gladBytes } from './glad-file'
 import { dropFile, editor, fallbackFileApis, featureSvg, featureSvgOff } from './helpers'
+import { caretKey } from './helpers/keyboard'
 import { api, gridPoint, newSheet, selection } from './sheets-nightly-helpers'
 
 test.setTimeout(180_000)
@@ -181,7 +182,7 @@ test('docs: a paragraph spacing emptied or escaped goes back to its value', asyn
   const before = dialog.getByRole('textbox', { name: 'Space before', exact: true })
   await expect(before).toHaveValue('12')
   await before.click()
-  await before.press('End')
+  await before.press(caretKey('End'))
   await before.press('Backspace')
   await before.press('Backspace')
   await expect(before).toHaveValue('')

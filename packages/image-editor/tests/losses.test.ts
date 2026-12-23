@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: Apache-2.0
+// What an opened file holds that a save drops (docs/spec/image-editor.md, What a file holds
+// beside the picture): told by its bytes, and a PSD's by its layers.
+import { writePsdUint8Array, type Layer as PsdLayer, type Psd } from 'ag-psd'
+import { zlibSync } from 'fflate'
+import { describe, expect, it } from 'vitest'
+import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
+import { lossesOf } from '../src/formats/losses'
+import { decodePsd, encodePsd } from '../src/formats/psd'
+import { ascii, avifFile, box, icc, jpegFile, page, tiffBlock } from './file-parts'
+import { solid } from './harness'
+
+const still = encodePng(1, 1, new Uint8Array([1, 2, 3, 255]))
+/** a PNG of `depth` bits a channel by its header, with more chunks after it */
+const pngOf = (depth: number, ...chunks: Uint8Array[]) => {
+  const png = concat([still.subarray(0, 33), ...chunks, still.subarray(33)])
+  png[24] = depth
+  return png
+}
+const iccp = (profile: Uint8Array) => pngChunk('iCCP', concat([ascii('P\0\0'), zlibSync(profile)]))
+
+describe('lossesOf', () => {
+  it('a multi-page TIFF, an animated AVIF, 16 bits and AVIF metadata are named', async () => {
+    expect(await lossesOf(tiffBlock([page(4), page(2)]))).toEqual(['pages'])
+    expect(await lossesOf(tiffBlock([page(4, 16)]))).toEqual(['bits'])
+    expect(await lossesOf(tiffBlock([page(4, 8, [[34665, 4, 0]])]))).toEqual(['metadata'])
+    expect(await lossesOf(tiffBlock([page(4, 8, [[262, 3, 5]])]))).toEqual(['cmyk'])
+    expect(await lossesOf(pngOf(16))).toEqual(['bits'])
+    const deep = box('av1C', Uint8Array.of(0x81, 0, 0x40, 0))
+    expect(await lossesOf(avifFile('avis', [deep], ['av01', 'Exif', 'mime']))).toEqual([
+      'frames',
+      'bits',
+      'metadata',
+    ])
+  })
+
+  it('a plain file loses nothing, and a damaged one still opens', async () => {
+    expect(await lossesOf(still)).toEqual([])
+    expect(await lossesOf(jpegFile())).toEqual([])
+    expect(await lossesOf(tiffBlock([page(4)]))).toEqual([])
+    expect(await lossesOf(avifFile('avif', [], ['av01']))).toEqual([])
+    const cut = avifFile('avif', [], ['av01'])
+    expect(await lossesOf(cut.subarray(0, cut.length - 3))).toEqual([])
+    expect(await lossesOf(jpegFile({ icc: icc('p3').subarray(0, 100) }))).toEqual([])
+  })
+
+  it("a TIFF's reduced copy is no page", async () => {
+    expect(await lossesOf(tiffBlock([page(4), page(2, 8, [[254, 4, 1]])]))).toEqual([])
+  })
+
+  it('a wide-gamut profile is named, sRGB is not', async () => {
+    expect(await lossesOf(jpegFile({ icc: icc('p3') }))).toEqual(['colors'])
+    expect(await lossesOf(jpegFile({ icc: icc('srgb') }))).toEqual([])
+    expect(await lossesOf(jpegFile({ icc: icc('srgb', 'GRAY') }))).toEqual([])
+    expect(await lossesOf(jpegFile({}, 4))).toEqual(['cmyk'])
+    expect(await lossesOf(pngOf(8, iccp(icc('p3'))))).toEqual(['colors'])
+    expect(await lossesOf(pngOf(8, iccp(icc('srgb'))))).toEqual([])
+    // the command line keeps the samples, and the profile with them
+    expect(await lossesOf(pngOf(8, iccp(icc('p3'))), true)).toEqual([])
+    const colr = box('colr', ascii('nclx'), Uint8Array.of(0, 12, 0, 13, 0, 0, 0))
+    expect(await lossesOf(avifFile('avif', [colr], ['av01']))).toEqual(['colors'])
+  })
+})
+
+describe('a PSD', () => {
+  const pixels = solid(4, 4, [10, 20, 30, 255])
+  const psd = (layer: Partial<PsdLayer>, more: Partial<Psd> = {}) =>
+    decodePsd(
+      writePsdUint8Array({
+        width: 4,
+        height: 4,
+        imageData: pixels,
+        children: [{ name: 'a', top: 0, left: 0, imageData: pixels, ...layer }],
+        ...more,
+      }),
+    ).loses
+
+  it('a PSD names what it loses, and our own PSD nothing', () => {
+    expect(psd({})).toEqual([])
+    expect(psd({ blendMode: 'linear burn' })).toEqual(['blends'])
+    expect(psd({ clipping: true })).toEqual(['masks'])
+    const satin = {
+      enabled: true,
+      present: true,
+      showInDialog: true,
+      size: { units: 'Pixels' as const, value: 3 },
+    }
+    expect(psd({ effects: { satin } })).toEqual(['effects'])
+    // an effect that is switched off shows nothing
+    expect(psd({ effects: { satin: { ...satin, enabled: false } } })).toEqual([])
+    expect(
+      psd(
+        {},
+        {
+          imageResources: {
+            gridAndGuidesInformation: { guides: [{ location: 2, direction: 'vertical' }] },
+          },
+        },
+      ),
+    ).toEqual(['guides'])
+    const ours = encodePsd(
+      [
+        {
+          name: 'styled',
+          visible: true,
+          opacity: 1,
+          pixels,
+          blend: 'multiply',
+          style: {
+            dropShadow: { color: '#000000', opacity: 75, angle: 120, distance: 5, size: 5 },
+            stroke: { color: '#ff0000', size: 3, position: 'outside', opacity: 100 },
+            outerGlow: { color: '#ffffbe', opacity: 75, size: 10 },
+            colorOverlay: { color: '#00ff00', opacity: 50 },
+          },
+        },
+        {
+          name: 'shape',
+          visible: true,
+          opacity: 1,
+          pixels,
+          shape: { geometry: { kind: 'rect', box: [0, 0, 4, 4] }, fill: '#ff0000', stroke: null },
+        },
+      ],
+      4,
+      4,
+      pixels,
+    )
+    expect(decodePsd(ours).loses).toEqual([])
+  })
+
+  it('a 16-bit PSD is named', () => {
+    // a flat 1 × 1 picture: header, no colour data, resources or layers, raw samples
+    const flat = concat([
+      ascii('8BPS\0\x01\0\0\0\0\0\0\0\x03\0\0\0\x01\0\0\0\x01\0\x10\0\x03'),
+      new Uint8Array(12),
+      [0, 0, 255, 255, 128, 0, 0, 0],
+    ])
+    expect(decodePsd(flat).loses).toEqual(['bits'])
+  })
+})

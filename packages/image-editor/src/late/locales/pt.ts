@@ -252,4 +252,21 @@ export default {
   lookSilver: 'Prata',
   lookNight: 'Noite',
   lookDreamy: 'Onírico',
+  lossNotKept: 'Salvar aqui não mantém isto do arquivo: {items}.',
+  lossAsks:
+    'O primeiro salvamento pergunta onde salvar, para que o original possa continuar como está.',
+  lossPages: 'outras páginas',
+  lossFrames: 'animação',
+  lossLayers: 'camadas do Photoshop',
+  lossBits: 'mais de 8 bits por canal',
+  lossCmyk: 'cores CMYK',
+  lossMetadata: 'metadados EXIF ou XMP',
+  lossSmartObjects: 'objetos inteligentes',
+  lossEffects: 'alguns efeitos de camada',
+  lossBlends: 'alguns modos de mesclagem',
+  lossMasks: 'máscaras de corte e vetoriais',
+  lossAdjustments: 'algumas camadas de ajuste e de preenchimento',
+  lossGuides: 'guias',
+  lossColors:
+    'As cores fora do sRGB foram convertidas para sRGB; ao salvar, as cores convertidas são gravadas.',
 } satisfies Record<keyof typeof en, string>

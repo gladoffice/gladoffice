@@ -498,6 +498,15 @@ Sounds: an effect's `p:subTnLst` sound (`p:sndTgt`) and a transition's `p:sndAc`
 `ElementAnimation.sound` and `Page.transitionSound` and export the same way
 ([sound-effects.md](sound-effects.md), PowerPoint).
 
+Chart builds: a slide's timing written again holds one `p:bldGraphic` per build of a chart by
+category or series. A build whose chart background is not animated starts at its first category
+or series and says `animBg="0"`. A `p:bldGraphic` goes when nothing in the timing animates its
+chart any more, whether the build was removed, replaced by one effect on the whole chart, or the
+chart deleted. Acceptance (pptx-engine `animation-chart-build.test.ts`): `a build by category
+without its background step keeps its bldGraphic when another animation changes`, `a removed chart
+build takes its bldGraphic along when other animations stay`, `the written build lists follow the
+schema`.
+
 ### Hyperlinks
 
 Element links come from `getElementLink(opened, slideIndex, elementId)`

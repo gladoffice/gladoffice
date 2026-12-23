@@ -5,6 +5,10 @@ export default {
   editor: '3Dエディター',
   cannotOpen: '{name}を開けませんでした: {error}',
   cannotOpenModel: '{name}を追加できませんでした: {error}',
+  notKept:
+    '{name}には、ここで保存すると失われる要素があります: {list}。ファイルが上書きされないように、最初の保存では保存先を確認します。',
+  notKeptLinked: '{name}には、ここで保存すると失われる要素があります: {list}。',
+  otherAnimations: 'ほかのシーンのアニメーション',
   notAModel: 'GLB、glTF、OBJ、STLファイルをドロップすると、シーンに追加されます。',
   noWebgl: 'このブラウザーでは3Dを表示できません。WebGLがオフか、利用できません。',
   noCamera: 'シーンにカメラがありません。「追加」›「カメラ」から追加してください。',

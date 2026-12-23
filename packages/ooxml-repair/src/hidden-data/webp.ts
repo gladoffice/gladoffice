@@ -31,6 +31,8 @@ function chunks(
   return { list, end: riffEnd }
 }
 
+export { chunks as webpChunks }
+
 /** What metadata the WebP carries (Exif, XMP), or null when none. */
 export function webpMetadata(b: Uint8Array): { kinds: string[] } | null {
   const kinds = [...new Set((chunks(b)?.list ?? []).flatMap((c) => KINDS[c.type] ?? []))]

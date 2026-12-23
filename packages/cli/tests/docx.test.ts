@@ -672,6 +672,84 @@ describe('gladoffice convert docx → md', () => {
     expect(r.json().detail).toMatchObject({ skipped: { images: 0, fields: 0 } })
   })
 
+  it('reads the formulas of an exported HTML file back as equations, and writes them to .txt', async () => {
+    const dir = tempDir()
+    const md = join(dir, 'in.md')
+    writeFileSync(
+      md,
+      'Inline $\\frac{a}{b}$ here, water $\\ce{H2O}$.\n\n$$\nx^2\n$$\n\n| A |\n| --- |\n| $\\sqrt{y}$ |\n',
+    )
+    const html = join(dir, 'in.html')
+    expect((await run(['convert', md, '--to', 'html', '--out', html])).code).toBe(0)
+    const docx = join(dir, 'in.docx')
+    const r = await run(['create', '--type', 'docx', '--from', html, '--out', docx, '--json'])
+    expect(r.code).toBe(0)
+    const xml = await documentXml(docx)
+    expect(xml.match(/<m:oMath>/g)).toHaveLength(3)
+    expect(xml).toContain('<m:oMathPara')
+    // LaTeX no equation can be made from stays readable, and is counted
+    expect(xml).toContain('water $\\ce{H2O}$.')
+    expect(r.json().warnings).toContainEqual(
+      expect.objectContaining({ code: 'formulas_as_text', message: expect.stringMatching(/^1 /) }),
+    )
+    const txt = join(dir, 'out.txt')
+    expect((await run(['convert', docx, '--to', 'txt', '--out', txt])).code).toBe(0)
+    const text = readFileSync(txt, 'utf-8')
+    expect(text).toContain('Inline $\\frac{a}{b}$ here, water $\\ce{H2O}$.')
+    expect(text).toMatch(/^\$\$x\^\{?2\}?\$\$$/m)
+    expect(text).toMatch(/^\$\\sqrt\{y\}\$$/m)
+  })
+
+  it('exports each of two display equations in one paragraph', async () => {
+    const dir = tempDir()
+    const html = join(dir, 'in.html')
+    writeFileSync(html, '<formula>x^2</formula><p>Done.</p>')
+    const docx = join(dir, 'in.docx')
+    expect((await run(['create', '--type', 'docx', '--from', html, '--out', docx])).code).toBe(0)
+    const zip = await JSZip.loadAsync(readFileSync(docx))
+    const second = '<m:oMathPara><m:oMath><m:r><m:t>y=2</m:t></m:r></m:oMath></m:oMathPara>'
+    zip.file(
+      'word/document.xml',
+      (await documentXml(docx)).replace('</m:oMathPara>', `</m:oMathPara>${second}`),
+    )
+    writeFileSync(docx, await zip.generateAsync({ type: 'nodebuffer' }))
+    const out = async (to: string) => {
+      const path = join(dir, `out.${to}`)
+      expect((await run(['convert', docx, '--to', to, '--out', path])).code).toBe(0)
+      return readFileSync(path, 'utf-8')
+    }
+    expect(await out('txt')).toMatch(/^\$\$x\^2\$\$\n\$\$y = 2\$\$\n/)
+    expect(await out('md')).toMatch(/\$\$\s*x\^2\s*\$\$\s*\$\$\s*y = 2\s*\$\$/)
+    expect((await out('html')).match(/data-latex="[^"]*"/g)).toEqual([
+      'data-latex="x^2"',
+      'data-latex="y = 2"',
+    ])
+  })
+
+  it('reads the LaTeX that MathML carries, and warns about MathML without it', async () => {
+    const dir = tempDir()
+    const html = join(dir, 'in.html')
+    const frac = '<mfrac><mi>a</mi><mi>b</mi></mfrac>'
+    const noted = (encoding: string, note: string) =>
+      `<math><semantics>${frac}<annotation encoding="${encoding}">${note}</annotation></semantics></math>`
+    writeFileSync(
+      html,
+      // KaTeX draws the formula a second time beside its MathML
+      `<p>K <span class="katex"><span class="katex-mathml">${noted('application/x-tex', '\\frac{a}{b}')}</span><span class="katex-html" aria-hidden="true">drawn</span></span>.</p>` +
+        `<p>Plain ${noted('StarMath 5.0', '{a} over {b}')}.</p>`,
+    )
+    const docx = join(dir, 'in.docx')
+    const r = await run(['create', '--type', 'docx', '--from', html, '--out', docx, '--json'])
+    expect(r.code).toBe(0)
+    const xml = await documentXml(docx)
+    expect(xml.match(/<m:oMath>/g)).toHaveLength(1)
+    expect(xml).not.toContain('drawn')
+    expect(xml).toContain('Plain ab.')
+    expect(r.json().warnings).toContainEqual(
+      expect.objectContaining({ code: 'formulas_as_text', message: expect.stringMatching(/^1 /) }),
+    )
+  })
+
   it('keeps nested list levels, footnotes and math when converting to Markdown and HTML', async () => {
     const dir = tempDir()
     const md = join(dir, 'in.md')

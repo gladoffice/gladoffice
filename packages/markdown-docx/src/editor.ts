@@ -3,6 +3,7 @@
 // (markup-worker.ts) loads the editor without the Word exporter.
 import type { Editor as TiptapEditor, JSONContent, MarkdownToken } from '@tiptap/core'
 import type { marked } from 'marked'
+import { holdsEscapedPipe, matchHtmlCode, writtenHtmlCode } from './html-code'
 import { writeAddresses } from './markdown-address'
 import {
   decodeAttr,
@@ -44,7 +45,7 @@ async function modules() {
     table.TableKit.configure({ table: false }),
     table.Table.extend({
       renderMarkdown: (node, helpers) =>
-        table.renderTableToMarkdown(withTableMath(node), {
+        table.renderTableToMarkdown(forTableRows(node), {
           ...helpers,
           renderChildren: (nodes, separator) =>
             escapePipes(helpers.renderChildren(nodes, separator)),
@@ -78,6 +79,18 @@ async function modules() {
         level: 'inline',
         start: strictInlineMathStart,
         tokenize: (src: string) => mathToken('inlineMath', matchInlineMath(src)),
+      },
+    }),
+    core.Extension.create({
+      name: 'htmlCode',
+      markdownTokenizer: {
+        name: 'htmlCode',
+        level: 'inline',
+        start: '<code>',
+        tokenize: (src: string) => {
+          const match = matchHtmlCode(src)
+          return match && { type: 'codespan', raw: match.raw, text: decodeReferences(match.code) }
+        },
       },
     }),
     markdown.Markdown.extend({
@@ -115,7 +128,8 @@ async function modules() {
         for (const half of ['getMarkOpening', 'getMarkClosing'] as const) {
           const write = manager[half].bind(manager)
           manager[half] = (type, mark, mode) => {
-            const { href, title } = mark?.attrs ?? {}
+            const { href, title, open, close } = mark?.attrs ?? {}
+            if (type === 'code' && open) return half === 'getMarkOpening' ? open : close
             if (type !== 'link' || !href) return write(type, mark, mode)
             const attrs = { href: writtenAddress(href), title: title && writtenTitle(title) }
             return write(type, { ...mark, attrs }, mode)
@@ -150,7 +164,15 @@ async function modules() {
                 followed: followed.has(node),
               })
         }
-        manager.renderNodesWithMarkBoundaries = (nodes, ...rest) => {
+        manager.renderNodesWithMarkBoundaries = (content, ...rest) => {
+          const nodes = content.flatMap((node, i) => {
+            // a closing $ right before another $ or a digit closes nothing
+            const after = content[i + 1]
+            const apart =
+              node.type === 'inlineMath' &&
+              (after?.type === 'inlineMath' || /^\d/.test(after?.text ?? ''))
+            return apart ? [node, { type: 'text', text: ' ' }] : [withCodeFence(node)]
+          })
           nodes.forEach((node, i) => {
             const after = nodes[i + 1]
             if (!after || after.type === 'hardBreak' || /^\s/.test(after.text ?? '')) return
@@ -188,8 +210,31 @@ const escapePipes = (markdown: string) =>
     slashes.length % 2 ? pipe : `${slashes}\\|`,
   )
 
-/** a table with the formulas' `\|` written `\Vert`: the row's reader takes `\|` for a plain `|` */
-function withTableMath(node: JSONContent): JSONContent {
+const isCode = (mark: { type: string }) => mark.type === 'code'
+
+/** the node with its code between `open` and `close` instead of single backquotes */
+const codeBetween = (node: JSONContent, open: string, close: string): JSONContent => ({
+  ...node,
+  marks: node.marks?.map((mark) => (isCode(mark) ? { ...mark, attrs: { open, close } } : mark)),
+})
+
+/** code that holds backquotes between a longer run of them than any inside */
+function withCodeFence(node: JSONContent): JSONContent {
+  const runs = node.marks?.some(isCode) ? (node.text?.match(/`+/g) ?? []) : []
+  if (!runs.length) return node
+  const fence = '`'.repeat(Math.max(...runs.map((run) => run.length)) + 1)
+  // a reader takes the space at both ends off again
+  const space = /^`|`$/.test(node.text!) ? ' ' : ''
+  return codeBetween(node, fence + space, space + fence)
+}
+
+/**
+ * A table without the `\|` its row's reader takes for a plain `|`: a formula's is written
+ * `\Vert`, and code with one as `<code>` HTML (html-code.ts).
+ */
+function forTableRows(node: JSONContent): JSONContent {
+  if (node.type === 'text' && node.marks?.some(isCode) && holdsEscapedPipe(node.text ?? ''))
+    return codeBetween({ ...node, text: writtenHtmlCode(node.text!) }, '<code>', '</code>')
   if (node.type === 'inlineMath') {
     const latex = String(node.attrs?.latex ?? '').replace(
       /(\\*)\|(?=([A-Za-z])?)/g,
@@ -198,7 +243,7 @@ function withTableMath(node: JSONContent): JSONContent {
     )
     return { ...node, attrs: { ...node.attrs, latex } }
   }
-  return node.content ? { ...node, content: node.content.map(withTableMath) } : node
+  return node.content ? { ...node, content: node.content.map(forTableRows) } : node
 }
 
 function mathToken(type: string, match: { raw: string; latex: string } | undefined) {

@@ -9,6 +9,7 @@ import type { NewerFormat } from '@gladoffice/platform/newer-format'
 import { bindToUuids, type AnimExtras } from '../anim/model'
 import { disposeObject } from '../io/dispose'
 import { loadModel, type LoadOptions } from '../io/load'
+import { dropOldTargets, takeOwnName } from '../io/rest'
 import { writeGlb } from '../io/save'
 import type { SceneDoc } from './doc'
 import { carryMaterials, toStandard } from './material'
@@ -61,6 +62,7 @@ export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
     written.set(o, { ...rest, gladoffice: data })
   })
   written.set(root, {
+    ...root.userData,
     gladoffice: {
       format: SCENE_FORMAT,
       schema: SCENE_VERSION.schema,
@@ -69,6 +71,7 @@ export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
       ...extras,
     },
   })
+  const { scenes, credit } = doc.rest
   // the ambient light is a scene setting; glTF has no ambient light
   const ambient = doc.ambientLight
   // the writer reads these in place of the scene's own: a frame drawn or a click between
@@ -83,7 +86,14 @@ export async function saveDoc(doc: SceneDoc): Promise<Uint8Array> {
     writer.processNodeAsync = (o) => (o === ambient ? Promise.resolve(null) : processNode(o))
     return { name: 'gladoffice_scene' }
   }
-  return writeGlb(root, { trs: true, onlyVisible: false, animations }, sceneParts as never)
+  const options = {
+    trs: true,
+    onlyVisible: false,
+    // with several scenes the writer takes a list of clips for each
+    animations: scenes.length ? [animations] : animations,
+    credit,
+  }
+  return writeGlb([root, ...scenes], options, sceneParts as never)
 }
 
 /** the parts of three's GLTFWriter `saveDoc` replaces */
@@ -102,7 +112,12 @@ export async function openInto(
   const ext = /\.([^.]+)$/.exec(name)?.[1]?.toLowerCase() ?? ''
   if (!['glb', 'gltf', 'obj', 'stl'].includes(ext))
     throw new Error(`${name}: not a 3D file (glb, gltf, obj or stl)`)
-  const { object, animations } = await loadModel(bytes, name, { renderer: options?.renderer })
+  const { object, animations, rest } = await loadModel(bytes, name, {
+    renderer: options?.renderer,
+    keepOutside: true,
+  })
+  if (rest) doc.rest = rest
+  doc.root.name = doc.rest.name
   // before `adopt` gives nodes the file's names, which the clips do not use
   const clips = bindToUuids(animations, object)
   let extras: AnimExtras | undefined
@@ -136,6 +151,8 @@ export async function openInto(
         })
       object.traverse((node) => delete node.userData.gladoffice)
     }
+    const { gladoffice: _, ...own } = object.userData
+    doc.root.userData = own
     for (const child of [...object.children]) await adopt(child, doc.root, build)
   }
   // the file's ids when unique and well formed; new ones for the rest
@@ -172,9 +189,7 @@ function checkedSettings(s: Partial<SceneSettings>): Partial<SceneSettings> {
 async function adopt(o: Object3D, parent: Object3D, build: RecipeBuilder) {
   const data = o.userData.gladoffice as Partial<NodeData> | undefined
   delete o.userData.gladoffice
-  // the reader makes names unique and safe for animation paths; the node keeps the file's
-  if (typeof o.userData.name === 'string') o.name = o.userData.name
-  delete o.userData.name
+  takeOwnName(o)
   parent.add(o)
   const id = typeof data?.id === 'string' ? data.id : ''
   const set = (gd: Omit<NodeData, 'id'>) => (o.userData.gd = { id, ...gd })
@@ -190,14 +205,7 @@ async function adopt(o: Object3D, parent: Object3D, build: RecipeBuilder) {
   if (data?.kind === 'primitive' && (await asPrimitive(o as Mesh, data))) return
   if (data?.kind === 'recipe' && (await asRecipe(o, data, build))) return
   if (light) {
-    // the exporter writes a light's target as an empty child; the reader adds its own
-    for (const child of [...o.children])
-      if (
-        child !== (o as Light & { target?: Object3D }).target &&
-        !child.children.length &&
-        !dataOf(child)
-      )
-        child.removeFromParent()
+    dropOldTargets(o)
     if (data?.castShadow) o.castShadow = true
     set({ kind: 'light' })
     return

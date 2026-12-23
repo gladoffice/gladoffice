@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./diagrams": "./src/diagrams.ts",
     "./off-thread": "./src/off-thread.ts",
+    "./html-code": "./src/html-code.ts",
     "./math-syntax": "./src/math-syntax.ts",
     "./math-tokens": "./src/math-tokens.ts"
   },

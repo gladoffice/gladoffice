@@ -117,11 +117,12 @@ own port + 10). A spec that runs a server of its own takes a port from its lane,
 one, so two lanes never meet on it (`EADDRINUSE`): `lanePort(offset)` in `e2e/web/helpers.ts`
 gives `P + offset`. Offsets step by 20, as each such server's page also counts on `+ 10`:
 
-| Spec                           | Default port       | Override                     |
-| ------------------------------ | ------------------ | ---------------------------- |
-| `e2e/web/stale-chunk.spec.ts`  | `P + 20`           | `GLADOFFICE_TEST_STALE_PORT` |
-| `e2e/web/bad-networks.spec.ts` | `P + 40`           | `GLADOFFICE_TEST_NET_PORT`   |
-| `e2e/web/font-css.spec.ts`     | `P + 60`, `P + 80` |                              |
+| Spec                                 | Default port       | Override                     |
+| ------------------------------------ | ------------------ | ---------------------------- |
+| `e2e/web/stale-chunk.spec.ts`        | `P + 20`           | `GLADOFFICE_TEST_STALE_PORT` |
+| `e2e/web/bad-networks.spec.ts`       | `P + 40`           | `GLADOFFICE_TEST_NET_PORT`   |
+| `e2e/web/font-css.spec.ts`           | `P + 60`, `P + 80` | none                         |
+| `e2e/web/video-model3d-html.spec.ts` | `P + 60`           | none                         |
 
 With a lane on 4704 the first two serve on 4724 and 4744. Lanes stay at least 100 apart (4174,
 …, 4704), which uses up their offsets: a new spec with a server of its own shares one of these

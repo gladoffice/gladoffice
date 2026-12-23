@@ -346,6 +346,8 @@ export default {
   safariKeepsCopies:
     'Safari garde les copies non enregistrées 7 jours ; installez l’app pour les conserver.',
   restoreTabsFailed: 'Impossible de restaurer les onglets ouverts : {error}',
+  tabsNotReopened:
+    'Non rouvert\u00a0: {names}. Ouvrez depuis «\u00a0Fichiers récents\u00a0»\u00a0; le navigateur peut demander une autorisation.',
   updateReady: 'Une nouvelle version de GladOffice est disponible. Rechargez pour l’utiliser.',
   newVersionReload: 'Une nouvelle version de GladOffice est disponible. Rechargez pour continuer.',
   reload: 'Recharger',
@@ -461,6 +463,8 @@ export default {
   bridgeDisconnect: 'Déconnecter',
   errorPermissionDenied:
     'Le navigateur a refusé l’autorisation. Votre document reste ouvert ; autorisez l’accès ou utilisez Enregistrer sous.',
+  errorReadDenied:
+    'La lecture du fichier n’a pas été autorisée. Ouvrez-le à nouveau et autorisez l’accès.',
   errorStorageFull:
     'Le stockage du navigateur est plein. Téléchargez votre document avant de vider le stockage ou de fermer cet onglet.',
   errorStorageUnavailable:
@@ -491,7 +495,6 @@ export default {
   closeTabsRight: 'Fermer les onglets à droite',
   closeAllTabs: 'Fermer tous les onglets',
   copyName: '{name} (copie)',
-  renamedOnDisk: 'Le fichier a été renommé en {name} sur le disque.',
   renameSavesAnew:
     'Renommé en {name}. Ce navigateur ne peut pas renommer le fichier sur le disque : le prochain enregistrement écrira un nouveau fichier portant ce nom et laissera l’ancien tel quel.',
   duplicateFailed: 'Impossible de dupliquer {name} : {error}',

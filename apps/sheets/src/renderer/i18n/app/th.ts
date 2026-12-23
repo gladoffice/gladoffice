@@ -536,6 +536,7 @@ export const th = {
   appJsonNotTable: 'JSON นี้ไม่ใช่ตาราง',
   appJsonExportNeedsFullLoad: 'การส่งออก JSON ต้องรอให้สมุดงานโหลดเต็มก่อน — รอให้โหลดเสร็จ',
   appJsonExportTooLarge: 'ชีตใหญ่เกินไป บันทึกเป็น JSON ไม่ได้',
+  appSaveMoreThanShown: 'ไฟล์นี้มีข้อมูลมากกว่าที่ชีตแสดง “บันทึก” จึงขอให้เลือกไฟล์ใหม่',
   appHtmlExportNeedsFullLoad: 'การส่งออก HTML ต้องรอให้สมุดงานโหลดเต็มก่อน — รอให้โหลดเสร็จ',
   appHtmlExportTooLarge: 'ชีตใหญ่เกินไป ส่งออกเป็น HTML ไม่ได้',
   appHtmlExportCanceled: 'ยกเลิกการส่งออก HTML แล้ว',

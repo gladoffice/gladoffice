@@ -22,6 +22,7 @@ import { CliError, EXIT } from '../result'
 import { avifWasmPath } from '../resources'
 import type { Decoded, LayerData } from '@gladoffice/image-editor/codec'
 import { animated } from '@gladoffice/image-editor/formats/animated'
+import type { Loss } from '@gladoffice/image-editor/formats/losses'
 import { startOptions } from '@gladoffice/image-editor/formats/save-options'
 import type { PictureDoc } from '@gladoffice/image-editor/doc'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
@@ -86,6 +87,24 @@ interface LoadedPicture {
   scaled?: true
   /** an animation, of which only the first frame was opened: what it is ("an animated PNG") */
   animation?: string
+  /** what the file holds that a save drops, in words ("other pages, guides") */
+  notKept?: string
+}
+
+/** what a save drops, as the app's notice names it (image-editor late strings, `loss…`) */
+const LOSSES: Record<Exclude<Loss, 'colors'>, string> = {
+  pages: 'other pages',
+  frames: 'animation',
+  layers: 'Photoshop layers',
+  bits: 'more than 8 bits per channel',
+  cmyk: 'CMYK colors',
+  metadata: 'EXIF or XMP metadata',
+  smartObjects: 'smart objects',
+  effects: 'some layer effects',
+  blends: 'some blend modes',
+  masks: 'clipping and vector masks',
+  adjustments: 'some adjustment and fill layers',
+  guides: 'guides',
 }
 
 /** the picture at `path` as the editor's document: its layers (PSD) or one layer */
@@ -114,10 +133,13 @@ export async function loadPicture(
   let pixels: Pixels
   /** the paper a PSD was painted on (a PNG's is read with its Info below) */
   let paper: Decoded['paper']
+  // PNG's samples are used as stored and keep its profile; what is told by the bytes
+  const { lossesOf } = await import('@gladoffice/image-editor/formats/losses')
+  const loses: Loss[] = await lossesOf(bytes, true)
   const moving = animated(bytes)
   // an AVIF image sequence's brand is `avis`; the browser decodes its first frame
   let animation =
-    format === 'avif' && text(bytes, 8, 12) === 'avis'
+    format === 'avif' && (text(bytes, 8, 12) === 'avis' || loses.includes('frames'))
       ? 'an animated AVIF'
       : moving && `an animated ${moving === 'image/png' ? 'PNG' : 'WebP'}`
   if (!PLAIN.has(format))
@@ -147,9 +169,12 @@ export async function loadPicture(
         const psd = (await import('@gladoffice/image-editor/formats/psd')).decodePsd(bytes)
         layers = psd.layers
         paper = psd.paper
+        loses.push(...psd.loses)
         // PSD's adjustment layers as the editor's
         if (layers.some((l) => l.psd))
           layers = (await import('@gladoffice/image-editor/layers/psd')).fromPsd(layers)
+        if (layers.length < psd.layers.length && !loses.includes('adjustments'))
+          loses.push('adjustments')
         pixels = blank(psd.width, psd.height)
       }
     } catch (err) {
@@ -168,6 +193,23 @@ export async function loadPicture(
       // an APNG's default image may be a cover outside its frames: that is the one opened
       message: `${basename(path)} is ${animation}: only one still picture of it was opened (its first frame, or an APNG's default image; the command line opens no animation)`,
       suggestion: 'open the animation in a GladOffice Image tab to edit its frames',
+    })
+  // an animation has its own warning
+  const notKept = loses
+    .flatMap((loss) => (loss === 'colors' || loss === 'frames' ? [] : [LOSSES[loss]]))
+    .join(', ')
+  // `fit`: a picture opened to be edited or converted, not one drawn into another document
+  if (fit && notKept)
+    ctx.warn({
+      code: 'content_not_kept',
+      message: `${basename(path)}: a file written from it does not keep this: ${notKept}`,
+      suggestion: 'write to another file (--out) and keep the original',
+    })
+  if (fit && loses.includes('colors'))
+    ctx.warn({
+      code: 'colors_converted',
+      message: `${basename(path)}: its colors outside sRGB were converted to sRGB`,
+      suggestion: 'keep the original where the wider colors matter',
     })
   // larger than the editor's largest side: scaled down as the app opens it (src/doc.ts)
   const { width, height } = pixels
@@ -207,6 +249,7 @@ export async function loadPicture(
     bytes,
     ...(pixels.width !== width ? { scaled: true as const } : {}),
     ...(animation ? { animation } : {}),
+    ...(notKept ? { notKept } : {}),
   }
 }
 
@@ -272,7 +315,11 @@ export function savedAs(
   return { format: NAMES[target] }
 }
 
-/** the picture's bytes in `target` (PSD keeps the layers; the others are flattened) */
+/**
+ * the picture's bytes in `target` (PSD keeps the layers; the others are flattened), with the
+ * EXIF, XMP and colour profile of the file it was opened from (image-editor.md, What a file
+ * holds beside the picture)
+ */
 export async function encodePicture(
   doc: PictureDoc,
   target: Writable,
@@ -282,6 +329,18 @@ export async function encodePicture(
    * the file the picture was opened from (`loadPicture`'s bytes): a PNG's text chunks are
    * kept, byte for byte; required, so no caller writes a PNG without them
    */
+  source: Uint8Array,
+): Promise<Uint8Array> {
+  const bytes = await encoded(doc, target, flags, browser, source)
+  if (target === 'gif' || target === 'tga' || target === 'bmp' || target === 'avif') return bytes
+  return (await import('@gladoffice/image-editor/formats/carry')).carried(bytes, source, true)
+}
+
+async function encoded(
+  doc: PictureDoc,
+  target: Writable,
+  flags: SaveFlags,
+  browser: PictureBrowser,
   source: Uint8Array,
 ): Promise<Uint8Array> {
   const flat = (await import('@gladoffice/cutout/colour')).withoutHiddenColour(doc.flatten())
@@ -296,10 +355,13 @@ export async function encodePicture(
         : pngBytes(flat)
       // the picture's Info as iTXt chunks, the source PNG's text kept (image-editor.md,
       // Formats › Info)
-      const { withPngInfo, withPngPaper, PngTextError } =
+      const { withPngChunks, withPngInfo, withPngPaper, PngTextError } =
         await import('@gladoffice/image-editor/formats/png-info')
+      // the samples are the source PNG's, so what says how they map to colour stays (its iCCP
+      // goes with `carried`, which drops a grey profile: this PNG is RGB)
+      const coloured = withPngChunks(png, source, new Set(['gAMA', 'cHRM', 'sRGB']))
       try {
-        return withPngPaper(withPngInfo(png, doc.info, source), doc.paper)
+        return withPngPaper(withPngInfo(coloured, doc.info, source), doc.paper)
       } catch (err) {
         // a damaged text chunk of the source is never carried into a new file
         if (!(err instanceof PngTextError)) throw err
@@ -433,4 +495,9 @@ export async function writePreview(doc: PictureDoc, path: string): Promise<Previ
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const IMAGE_FILE_WARNING_CODES = ['animation_not_opened', 'scaled_down'] as const
+export const IMAGE_FILE_WARNING_CODES = [
+  'animation_not_opened',
+  'colors_converted',
+  'content_not_kept',
+  'scaled_down',
+] as const

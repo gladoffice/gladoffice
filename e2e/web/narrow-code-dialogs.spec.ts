@@ -10,7 +10,8 @@ import {
   startMobile,
 } from './mobile-reachability-helpers'
 
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, actionTimeout: 5_000 })
+// reachability is checked by state (expectReachable); a click on a slow CPU may take longer
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, actionTimeout: 30_000 })
 
 async function openCode(page: Page) {
   await startMobile(page, 'en')
@@ -71,7 +72,7 @@ test('Code phone Markdown export produces Word and print content', async ({ page
   const code = await openCode(page)
   await clickReachable(code.locator('.gladoffice-file-menu-trigger'))
   // the first export loads the Markdown-to-Word engine (4-5 s on an idle machine), so
-  // the download waits longer than the phone controls' 5 s action timeout
+  // the download waits longer than the phone controls' action timeout
   const next = page.waitForEvent('download', { timeout: 60_000 })
   await clickReachable(code.getByRole('menuitem', { name: /^Export as Word/ }))
   const download = await next

@@ -84,7 +84,8 @@ test.describe('ui consistency: click-through findings', () => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('./')
     await dropFile(page, 'wide.csv', Buffer.from(`${'1,'.repeat(16_400)}1\n`), 'text/csv')
-    const frame = await editor(page, 'sheets')
+    // not after editor(): the toast leaves by itself within seconds of the file opening
+    const frame = page.frameLocator('iframe[data-editor-kind="sheets"]')
     const toast = frame.locator('.app-toast.error')
     await expect(toast).toContainText('Only part of this file was opened', { timeout: 60_000 })
     const box = await toast.evaluate((el) => {

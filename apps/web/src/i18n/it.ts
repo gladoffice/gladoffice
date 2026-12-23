@@ -342,6 +342,8 @@ export default {
   safariKeepsCopies:
     'Safari conserva le copie non salvate per 7 giorni; installa l’app per conservarle più a lungo.',
   restoreTabsFailed: 'Impossibile ripristinare le schede aperte: {error}',
+  tabsNotReopened:
+    'Non riaperti: {names}. Apri da «File recenti»; il browser potrebbe chiedere l’autorizzazione.',
   updateReady: 'È disponibile una nuova versione di GladOffice. Ricarica per usarla.',
   newVersionReload: 'È disponibile una nuova versione di GladOffice. Ricarica per continuare.',
   reload: 'Ricarica',
@@ -457,6 +459,8 @@ export default {
   bridgeDisconnect: 'Disconnetti',
   errorPermissionDenied:
     'Il browser ha negato l’autorizzazione. Il documento è ancora aperto: consenti l’accesso o usa Salva con nome.',
+  errorReadDenied:
+    'La lettura del file non è stata consentita. Aprilo di nuovo e consenti l’accesso.',
   errorStorageFull:
     'L’archiviazione del browser è piena. Scarica il documento prima di svuotare l’archiviazione o chiudere questa scheda.',
   errorStorageUnavailable:
@@ -487,7 +491,6 @@ export default {
   closeTabsRight: 'Chiudi le schede a destra',
   closeAllTabs: 'Chiudi tutte le schede',
   copyName: '{name} (copia)',
-  renamedOnDisk: 'File rinominato su disco in {name}.',
   renameSavesAnew:
     'Rinominato in {name}. Questo browser non può rinominare il file su disco: il prossimo Salva scriverà un nuovo file con questo nome e lascerà invariato quello vecchio.',
   renameSavesAnewDesktop:

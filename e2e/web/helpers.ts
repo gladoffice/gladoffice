@@ -470,6 +470,21 @@ export async function chooseImageTool(root: Locator, group: string, tool: string
 }
 
 /**
+ * An element's box in a music score. The status line follows an edit at once, but the score
+ * redraws its systems in the frames after it (ScoreView: one per frame), and a redraw can detach
+ * the element between Playwright finding it and measuring it, which gives no box: measure the
+ * redrawn one then.
+ */
+export async function measure(target: Locator) {
+  let box: Awaited<ReturnType<Locator['boundingBox']>> = null
+  await expect(async () => {
+    box = await target.boundingBox()
+    expect(box).not.toBeNull()
+  }).toPass()
+  return box!
+}
+
+/**
  * A long list is the shared menu (MenuSelect; docs/spec/shell.md, UI consistency): the
  * first menu inside `root` picks the entry whose value is `value`.
  */

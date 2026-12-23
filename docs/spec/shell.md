@@ -807,16 +807,21 @@ drawing and a playing GIF rest behind Home and play on in front`.
 keeps its own otherwise` (`apps/web/tests/workspace-rename.test.ts`).
     The name is kept with the session.
     On disk (`platform.files.rename`):
-    - a file the browser holds a handle to is renamed in place with
-      `FileSystemFileHandle.move()` where the browser has it (Chromium); the notice says
-      "Renamed the file on disk to …";
-    - elsewhere, or when the move fails, the handle is forgotten and the next Save, also
+    - a file with a handle is never renamed in place. `FileSystemFileHandle.move()` replaces a
+      file that already has the name (Chromium 151 with its web platform experiments on, and
+      in the private file system of Chromium and Firefox), a handle cannot tell whether there
+      is one, and Chrome 158 refuses every move of a file on disk (tried 2026-12-23). So the
+      handle is forgotten and the next Save, also
       after the file is reopened from Recent, writes a new file under the new name, with
       the save picker suggesting it (as Save As); the old file stays as it was, and the
       notice says so: "This browser cannot rename the file on disk…" on the web, "The file
       on disk keeps its old name…" in the desktop app, which has no browser to blame and
       does not rename on disk yet (`renameSavesAnewDesktop`; renaming there is a Beta line
-      in TODO.md; owner decision, 2026-12-17);
+      in TODO.md; owner decision, 2026-12-17). A file kept on disk only (`away`) keeps its
+      stored handle, or Recent files would lose it: this session's next Save asks where, and
+      opened again in a later session it is the old file under its old name (`a renamed file
+whose copy went stays listed, and this session asks where to save it`,
+      `packages/platform/tests/copy-limit.test.ts`);
     - a document never saved, or saved by download, has no file to rename: its next save
       or download takes the new name.
 
@@ -829,8 +834,8 @@ browser`, `an unsaved document is named on its first save`, `an editor's
 title report does not undo a rename`, `Duplicate opens an unsaved copy named as a copy
 beside the tab`, `Close tabs to the right closes only those and stops at a Cancel`,
     `Close all tabs closes every tab, stops at a Cancel and then shows Home`
-    (`apps/web/tests/workspace-rename.test.ts`); `a file with a handle is moved where the
-browser can and otherwise saved anew`, `a file without a handle only changes its recent
+    (`apps/web/tests/workspace-rename.test.ts`); `a file with a handle is saved anew, never
+moved over a file that has the name`, `a file without a handle only changes its recent
 name` (`packages/platform/tests/platform.test.ts`). Acceptance (Chromium,
     `e2e/web/tab-names.spec.ts`): `a double click renames the tab and the page title`,
     `Escape and an empty name keep the old name`, `the tab menu renames, duplicates and
@@ -2231,7 +2236,10 @@ piece in place and opens it in the Music editor`.
       interruption keeps the records already written, and the next listing goes on from there.
       This runs in the background, after the last session's tabs are back; Home and Open work
       meanwhile, and each file joins the list as its record is written, above the line
-      "Loading files…". Until the list is whole no star is dropped and Clear history does not
+      "Loading files…". While the pointer is on the list no row moves under it: a file that
+      joins goes to the end, and the order is right again once the pointer leaves. The list is
+      announced (`aria-live`) only once it is whole. An agent's `recent_list` waits for the
+      whole list. Until the list is whole no star is dropped and Clear history does not
       show, as it could not forget every file. A backup waits for the whole list.
       A stored file the browser cannot read is passed over and left as it is: the others show,
       a notice says once that something could not be read, no star is dropped, and a backup
@@ -2274,10 +2282,12 @@ piece in place and opens it in the Music editor`.
       again in another window meanwhile stays.
       The file stays in Recent files (its record says `away`), under its star if it gets one,
       and opens from disk through its handle, asking for permission if the browser wants it;
-      then its copy is kept again. If the file cannot be reached (moved, deleted, its drive
+      then its copy is kept again. A refusal (`read-denied`) says to open it again and allow
+      access, and offers no report. If the file cannot be reached (moved, deleted, its drive
       unplugged), the error shows and the entry stays; the user can remove it. An older
       app's tab does not list such a file. A backup holds it only when it may be read without
-      asking. Nothing in the UI tells of the limit.
+      asking, and says how many it left out (Settings › Back up). Nothing else in the UI tells
+      of the limit.
       Tests: `packages/platform/tests/copy-limit.test.ts`, `apps/web/tests/copy-limit.test.ts`;
       acceptance (`e2e/web/recent-files.spec.ts`): `over 1 GB the oldest copies go, and their
 files open from disk`, `a viewer tells the other windows which file it shows until its tab
@@ -2285,6 +2295,9 @@ closes`.
 
     - **A file removed meanwhile** in another window opens nothing; the list is refreshed.
     - Tests: `packages/platform/tests/recent-files.test.ts`, `apps/web/tests/recent-open.test.ts`;
+      `files that join while the list builds never move the row under the pointer`
+      (`apps/web/tests/components/home.test.ts`), `recent_list answers the whole list while Home
+still builds it, or what can be read` (`apps/web/tests/control-host.test.ts`);
       acceptance (`e2e/web/recent-files.spec.ts`): `files an older app stored are listed, keep
 their stars and open`, `a file opens though browser storage is full, and the notice says so`.
   - **Empty list** (owner, 2026-11-12). With no recent files the section shows one quiet
@@ -2940,6 +2953,11 @@ never shows a download bar`.
   it never appears in Recent files and leaves nothing in browser storage. Test:
   `a file picked with record false never becomes a recent file`.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
+  - Either one asked for while the tab's editor still loads (the key, in the shell or inside
+    the editor's frame, or the command palette; `requestSave`) is kept (the last one), and runs
+    once the editor has mounted, if the tab is still in front; an editor that cannot open
+    drops it. Tests: `a save asked for while the editor loads runs once it has mounted, in the
+front tab only`, `a kept save is dropped when the editor could not open in time`
   - Every editor tells the shell of every edit (`onEdit(rev)`, Save state), also one made while the
     document is already unsaved, never only when its unsaved state turns: a Save clears
     the tab only if no edit was told while it wrote, so an edit made during the write keeps
@@ -3056,11 +3074,13 @@ marks the tab saved, but not a document in no file` (`apps/web/tests/save-state.
       when it shows its recovery copy, `copiedRev = editRev`, so the copy is taken again only
       after an edit. A recovery copy may be in another format than the tab's own file (an
       `.xls` file's `.xlsx`): the editor opened
-      that format, so a plain Save of such a tab names the own file's format to the editor
-      (`a restored tab whose recovery copy is in another format saves in its own file's
+      that format, so a plain Save of such a tab names the own file's format to the editor,
+      marked `ownFormat`, as nobody chose it (so does a Save of a tab that was not restored, once
+      it has such a copy; `a restored tab whose recovery copy is in another format saves in its own file's
 format`), and the tab keeps its file's name when that editor reports the copy's. In the
       browser: `a FLAC tab restored after a reload saves over the file with its cover and
-comments` (`e2e/web/save-over-original.spec.ts`). A copy that lacks what the file holds makes that first Save a Save As
+comments`, `a mono 22.05 kHz MP3 saves over its file as one, unasked, after a reload` and `… once it
+has a recovery copy` (`e2e/web/save-over-original.spec.ts`). A copy that lacks what the file holds makes that first Save a Save As
       (`saveAsFirst`): a sound's WAV copy without the tags of its MP3, FLAC or Opus (audio.md,
       Recovery; `a restored sound saves over its file only when its copy kept the tags`), or
       the workbook of a JSON, CSV or TSV file (conversions.md, 6; spreadsheet.md, CSV and TSV
@@ -3261,6 +3281,10 @@ file is written`, `Save As preselects the format the editor's title names`. Save
     format, and a picked name must end in the export's own extension (any case; `.jpg`
     and `.jpeg`, `.html` and `.htm`, `.md` and `.markdown` are one format each), or the
     export fails with the save's `wrong-extension` error before anything is written.
+    Chromium's save picker has by then made the file, or emptied the one that had the name
+    (after its own question): the empty file is removed, for a save and an export alike. The
+    page cannot tell the two apart, so the message speaks of the name only. Test: `a name
+refused for its extension leaves no empty file behind`.
     An export is a format the user chose, so this holds for plain text too (CSV, HTML,
     Markdown, SVG…): only Save lets plain text take any name. A download keeps the
     export's own name. Tests:
@@ -3381,7 +3405,8 @@ the other editor after Discard opens the saved file, not the discarded edit`.
   itself) asks where on its first save, suggesting its own name, unless the tab was
   just reopened on it after a cross-format Save As (Save as type).
 - **A file that must not be saved over** (a `.gladdoc`, `.gladsheet` or `.gladmusic` made by
-  a newer GladOffice: same `schema`, higher `minor`; docs/format) opens read-only until Save As:
+  a newer GladOffice: same `schema`, higher `minor`; docs/format; a 3D model with parts a save
+  leaves out, which stays editable: scene3d.md, Saving and opening) opens read-only until Save As:
   the editor shows its own notice and calls `EditorContext.onSaveAsFirst()` once as it
   opens; a frame sends `{ type: 'save-as-first' }`. The shell then makes the tab's first
   Save a Save As (`saveAsFirst`), under the same condition as a PowerPoint import report:
@@ -3685,8 +3710,11 @@ shared toast` (`packages/artboard/src/components/overlays.test.ts`).
   disk. When the file was written through its handle, the older copy is dropped and the new
   one tried once more. If it still does not fit, only the handle and the record are kept: after a
   restart the tab opens the file from disk where the app may read it without asking (the desktop
-  app, a browser that remembers the permission), and is not restored elsewhere. After a download
-  the older copy stays, as it may be all there is. Tests (`packages/platform/tests/platform.test.ts`,
+  app, a browser that remembers the permission). Elsewhere the tab does not come back, and one notice that
+  stays names every such file and points to Recent files, where a click may ask for the permission
+  (`a tab whose file is only on disk and may not be read is named, not dropped in silence`,
+  `apps/web/tests/workspace-recovery.test.ts`); a file without a handle, removed from Recent files,
+  is not named. After a download the older copy stays, as it may be all there is. Tests (`packages/platform/tests/platform.test.ts`,
   `a save with browser storage full`): `never brings the older copy back after a restart`,
   `without leave to read the file, a restart has no copy rather than the older one`,
   `keeps the new copy when it fits once the older one is gone`.
@@ -3828,7 +3856,14 @@ Region choice storage refused`.
     `settings.json` and the documents of the browser's storage, each as its bytes and a
     small JSON of its metadata: the recent files' copies (`documents/files/`) and the
     recovery copies of unsaved documents (`documents/recovery/`); never the file handles.
-    Its estimated size shows beside the checkbox. The zip is written with fflate, which the
+    Its estimated size, of the stored copies only, shows beside the checkbox. A recent file
+    kept on disk only (`away`) is read from there when the browser may do so without asking;
+    after the export a notice that stays says how many were left out (`settingsExportLeftOut`)
+    (moved, deleted, or not to be read without asking) and how to get them in. Only leave to
+    read is needed, not to write (`a file that may be read but not written is read without
+asking`, `packages/platform/tests/copy-limit.test.ts`). Tests: `a backup counts the files it leaves out, whose copy went and
+whose read has to ask`, `a backup without some files says how many, and a whole one says
+nothing` (`apps/web/tests/components/settings-backup.test.ts`). The zip is written with fflate, which the
     repository already uses.
   - **Import** takes the `.json` or the `.zip`. A file that is not one (not JSON, not a zip
     with `settings.json`, another version, a wrong shape, a zip over the limits: more than
@@ -4669,7 +4704,8 @@ time or colour field in its chrome`). Offline, the shared `Select` and the edito
   every artboard dialog and OverlayHost's choice dialog, whose close is the editor's 28 px
   icon button so the first-open CSS does not grow (`the artboard modal states the shared
 dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
-  `e2e/web/dialog-frame-artboard.spec.ts`). The shell's dialogs (Close, Save,
+  `e2e/web/dialog-frame-artboard.spec.ts`), the × in a system colour in high contrast included.
+  The shell's dialogs (Close, Save,
   confirm, the bridge question, Save as type, Install, App updates) take
   the whole frame; the command palette, the template gallery, SVG assets and the music
   library take its box and close button and keep their own size and edge-to-edge body;
@@ -5419,7 +5455,8 @@ shell library's insert address` (`apps/svg/src/components/MenuBar/MenuBar.svelte
   slider shows hides it. The value follows the slider live (`oninput`), and `onchange` comes
   once when a drag ends, so an undoable value is one step a drag; a typed value reports it
   once too, when the field is left (`leaving the field reports a typed value once, also
-without a change event (WebKit)`). Props: value (bindable),
+without a change event (WebKit)`), and one typed back to what it was reports nothing
+  (`a value typed back to what it was reports nothing when the field is left`). Props: value (bindable),
   min, max, step, unit, label (shown, or only the accessible name with `hideLabel`),
   oninput, onchange, disabled and data attributes for the field and the slider. The image
   editor uses it for every slider it has (image-editor.md, Look). Acceptance

@@ -418,8 +418,8 @@ export function beginRename(tab: Tab): void {
 
 /**
  * Give the tab the name the user typed (docs/spec/shell.md, Header › Tabs › Names): the
- * tab, the editor, the session and the next save take it at once, and a stored file takes
- * it too, on disk where the browser can rename the file.
+ * tab, the editor, the session and the next save take it at once, and so does the stored
+ * copy; a file on disk keeps its name.
  */
 export async function renameTab(tab: Tab, input: string): Promise<void> {
   const title = renamedTitle(tab.title, input, tab.named)
@@ -434,8 +434,7 @@ export async function renameTab(tab: Tab, input: string): Promise<void> {
   tab.file = { ...file, name }
   try {
     const outcome = (await platform.files.rename?.(file.id, name)) ?? 'none'
-    if (outcome === 'moved') notify(() => t('renamedOnDisk', { name }))
-    else if (outcome === 'save-as') {
+    if (outcome === 'save-as') {
       tab.saveAsFirst = true
       const notice = platform.app === 'desktop' ? 'renameSavesAnewDesktop' : 'renameSavesAnew'
       notify(() => t(notice, { name }))
@@ -613,6 +612,7 @@ function armLoading(tab: Tab): void {
   tab.loadingTimer = window.setTimeout(() => {
     if (tab.closed) return
     tab.failure = true
+    tab.saveOnMount = undefined
     tab.failureLimit = false
     tab.failureStack = undefined
     tab.failureMessage = undefined

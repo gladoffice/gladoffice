@@ -22,6 +22,8 @@ export default {
   settingsExport: 'Exportar configurações',
   settingsExportDocuments: 'Incluir no backup os documentos salvos neste navegador',
   settingsExportSize: 'cerca de {size}',
+  settingsExportLeftOut:
+    'Documentos que ficaram fora do backup: {n}. Eles são mantidos somente no disco e foram movidos ou excluídos, ou precisam da sua permissão para serem lidos. Abra-os em Arquivos recentes ou, se tiverem sido movidos, diretamente do disco e exporte novamente.',
   settingsExportKeys: 'As chaves dos provedores de IA nunca são exportadas.',
   settingsImport: 'Importar configurações…',
   settingsImportInvalid: 'Este não é um arquivo de configurações do GladOffice.',

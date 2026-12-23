@@ -146,29 +146,35 @@ impl GitFolders {
         let root = self.store.open_or_init(Path::new(folder))?;
         // a repository that would run a filter or re-encode the document is refused here
         self.store.usable(Path::new(document))?;
-        let mut folders = self.folders.lock().unwrap();
+        let mut folders = self.folders();
         if !folders.iter().any(|known| known == folder) {
             folders.push(folder.to_owned());
-            if let Some(file) = &self.file {
-                let bytes = serde_json::to_vec(&*folders).map_err(|error| error.to_string())?;
-                let _ = file.parent().map(std::fs::create_dir_all);
-                write_atomically(file, &bytes)?;
-            }
+            self.remember(folders)?;
         }
         Ok(root.to_string_lossy().into_owned())
     }
 
-    /// Stop keeping history for the folder that holds `path`: saves there no longer commit;
-    /// the repository and its history stay. The folder stopped, if there was one.
+    /// Stop keeping history for the folder that holds `path`, and any turned on above or below
+    /// it that holds it too: saves there no longer commit; the repository and its history stay.
+    /// The folder stopped, if there was one.
     pub fn disable(&self, path: &str) -> Result<Option<String>, String> {
         let Some(folder) = self.folder_of(path) else { return Ok(None) };
-        let mut folders = self.folders.lock().unwrap();
-        folders.retain(|known| *known != folder);
+        let mut folders = self.folders();
+        folders.retain(|known| !granted_paths::inside_resolved(path, Path::new(known)));
+        self.remember(folders)?;
+        Ok(Some(folder))
+    }
+
+    /// The folders turned on from now on, once the list is on disk: a list that cannot be
+    /// written changes nothing.
+    fn remember(&self, folders: Vec<String>) -> Result<(), String> {
         if let Some(file) = &self.file {
-            let bytes = serde_json::to_vec(&*folders).map_err(|error| error.to_string())?;
+            let bytes = serde_json::to_vec(&folders).map_err(|error| error.to_string())?;
+            let _ = file.parent().map(std::fs::create_dir_all);
             write_atomically(file, &bytes)?;
         }
-        Ok(Some(folder))
+        *self.folders.lock().unwrap() = folders;
+        Ok(())
     }
 
     /// The document's path when it is in a folder turned on.
@@ -586,6 +592,33 @@ mod tests {
         assert_eq!(GitFolders::new(Some(list.clone()), Box::new(NoGit)).folders(), vec![project.to_owned()]);
         folders.forget();
         assert!(GitFolders::new(Some(list.clone()), Box::new(NoGit)).folders().is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn stopping_reaches_every_folder_turned_on_around_the_document() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-git-nested-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("project/drafts")).unwrap();
+        let folders = GitFolders::new(None, Box::new(NoGit));
+        let path = |name: &str| dir.join(name).to_string_lossy().into_owned();
+        // a document in the inner folder first, then one beside it
+        folders.enable(&path("project/drafts"), &path("project/drafts/a.svg")).unwrap();
+        folders.enable(&path("project"), &path("project/b.svg")).unwrap();
+        folders.disable(&path("project/drafts/a.svg")).unwrap();
+        assert!(folders.document(&path("project/drafts/a.svg")).is_err(), "saves there no longer commit");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_list_that_cannot_be_written_turns_nothing_on_or_off() {
+        let dir = std::env::temp_dir().join(format!("gladoffice-git-list-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("project")).unwrap();
+        // a file where the config folder goes
+        std::fs::write(dir.join("config"), "").unwrap();
+        let folders = GitFolders::new(Some(dir.join("config/git-folders.json")), Box::new(NoGit));
+        let path = |name: &str| dir.join(name).to_string_lossy().into_owned();
+        assert!(folders.enable(&path("project"), &path("project/a.svg")).is_err());
+        assert!(folders.folders().is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

@@ -341,6 +341,8 @@ export default {
   safariKeepsCopies:
     'Safari menyimpan salinan yang belum disimpan selama 7 hari; instal aplikasi agar salinan tetap tersimpan.',
   restoreTabsFailed: 'Tab yang terbuka tidak dapat dipulihkan: {error}',
+  tabsNotReopened:
+    'Tidak dibuka kembali: {names}. Buka dari “File terbaru”; browser mungkin meminta izin.',
   updateReady: 'Versi baru GladOffice tersedia. Muat ulang untuk menggunakannya.',
   newVersionReload: 'Versi baru GladOffice tersedia. Muat ulang untuk melanjutkan.',
   reload: 'Muat ulang',
@@ -456,6 +458,7 @@ export default {
   bridgeDisconnect: 'Putuskan',
   errorPermissionDenied:
     'Browser menolak izin. Dokumen Anda masih terbuka; izinkan akses atau gunakan Simpan Sebagai.',
+  errorReadDenied: 'Pembacaan file tidak diizinkan. Buka lagi file tersebut dan izinkan akses.',
   errorStorageFull:
     'Penyimpanan browser penuh. Unduh dokumen Anda sebelum mengosongkan penyimpanan atau menutup tab ini.',
   errorStorageUnavailable:
@@ -485,7 +488,6 @@ export default {
   closeTabsRight: 'Tutup tab di sebelah kanan',
   closeAllTabs: 'Tutup semua tab',
   copyName: '{name} (salinan)',
-  renamedOnDisk: 'Nama file di disk diubah menjadi {name}.',
   renameSavesAnew:
     'Nama diubah menjadi {name}. Browser ini tidak dapat mengubah nama file di disk: Simpan berikutnya akan menulis file baru dengan nama ini dan membiarkan file lama apa adanya.',
   renameSavesAnewDesktop:

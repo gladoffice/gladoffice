@@ -17,6 +17,9 @@ const f = vi.hoisted(() => ({
   tabs: [] as { id: string; kind: string; title: string; file?: { id: string; name: string } }[],
   path: '/work/Report.gladdoc' as string | undefined,
   versions: [] as GitVersion[],
+  failure: undefined as string | undefined,
+  reads: 0,
+  settled: Promise.resolve(),
   summary: vi.fn(async () => 'text, comments'),
   restore: vi.fn(async () => {}),
   note: vi.fn(async () => true),
@@ -37,6 +40,7 @@ vi.mock('../../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
 vi.mock('../../src/lib/workspace/state.svelte', () => ({
   findTab: (id: string) => f.tabs.find((tab) => tab.id === id),
 }))
+vi.mock('../../src/lib/workspace/save', () => ({ localVersionsSettled: async () => {} }))
 vi.mock('../../src/versions/store', () => ({
   versionStore: () => ({ list: async () => [] }),
 }))
@@ -51,7 +55,12 @@ vi.mock('../../src/versions/actions', () => ({
 }))
 vi.mock('../../src/git-folder/shell', () => ({
   gitHistoryPath: async () => f.path,
-  gitVersions: async () => f.versions,
+  gitVersions: async () => {
+    f.reads++
+    if (f.failure) throw new Error(f.failure)
+    return f.versions
+  },
+  versionsSettled: () => f.settled,
   gitVersionSummary: f.summary,
   restoreGitVersion: f.restore,
   editGitNote: f.note,
@@ -60,6 +69,7 @@ vi.mock('../../src/git-folder/shell', () => ({
 }))
 
 const { ui } = await import('../../src/lib/ui.svelte')
+const { notify } = await import('../../src/lib/notices.svelte')
 const { default: VersionHistoryDialog } =
   await import('../../src/components/VersionHistoryDialog.svelte')
 
@@ -115,6 +125,21 @@ it('in a git folder the dialog lists the versions with their messages, notes and
   await vi.waitFor(() => expect(f.restore).toHaveBeenCalled())
 })
 
+it('a version git is still committing joins the open list once made', async () => {
+  let made!: () => void
+  f.settled = new Promise((resolve) => (made = resolve))
+  f.path = '/work/Report.gladdoc'
+  f.versions = [{ id: 'a1', time: 1_000, message: 'first' }]
+  const dialog = await open()
+  f.versions = [{ id: 'b2', time: 2_000, message: 'second' }, ...f.versions]
+  made()
+  await vi.waitFor(() => {
+    flushSync()
+    expect(dialog.querySelectorAll('.version-row')).toHaveLength(2)
+  })
+  expect(dialog.querySelector('.version-row')!.textContent).toContain('second')
+})
+
 it('Stop keeping history turns the folder off and keeps its versions', async () => {
   f.path = '/work/Report.gladdoc'
   f.versions = [{ id: 'a1', time: 1_000, message: 'Save: Report.gladdoc' }]
@@ -131,6 +156,34 @@ it('a history folder with no version yet still offers Stop keeping history', asy
   expect(dialog.querySelector('.version-none')).not.toBeNull()
   button(dialog, 'git-folder-stop')!.click()
   await vi.waitFor(() => expect(f.disable).toHaveBeenCalled())
+})
+
+it('a history that cannot be read says so and still offers Stop keeping history', async () => {
+  f.path = '/work/Report.gladdoc'
+  f.failure = 'The history of this folder is gone'
+  const dialog = await open()
+  f.failure = undefined
+  expect(notify).toHaveBeenCalledOnce()
+  button(dialog, 'git-folder-stop')!.click()
+  await vi.waitFor(() => expect(f.disable).toHaveBeenCalled())
+})
+
+it('a second read that fails keeps the versions already listed and says nothing', async () => {
+  let settle!: () => void
+  f.settled = new Promise((resolve) => (settle = resolve))
+  f.path = '/work/Report.gladdoc'
+  f.versions = [{ id: 'a1', time: 1_000, message: 'first' }]
+  const dialog = await open()
+  const reads = f.reads
+  f.failure = 'The history of this folder is gone'
+  settle()
+  await vi.waitFor(() => expect(f.reads).toBe(reads + 1))
+  await new Promise((done) => setTimeout(done))
+  flushSync()
+  f.failure = undefined
+  f.settled = Promise.resolve()
+  expect(dialog.querySelector('.version-message')?.textContent).toBe('first')
+  expect(notify).not.toHaveBeenCalled()
 })
 
 it('a file on disk outside a git folder offers Keep history in a folder', async () => {

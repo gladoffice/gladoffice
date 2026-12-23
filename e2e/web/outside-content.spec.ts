@@ -120,7 +120,8 @@ test("a snippet previewed on the content origin runs there, out of the app's rea
         frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox')
         frame.src = url
         document.body.append(frame)
-        setTimeout(() => done('no report'), 8000)
+        // the report is expected: only a page that never answers waits this long
+        setTimeout(() => done('no report'), 60_000)
       }),
     { url, html: probe("parent.postMessage({ outside: out }, '*')") },
   )

@@ -13,7 +13,7 @@ vi.mock('../../src/lib/workspace.svelte', async () => {
     createTab: vi.fn(),
     openFiles: vi.fn(),
     openFilesIn: vi.fn(),
-    saveTab: vi.fn(),
+    requestSave: vi.fn(),
   }
 })
 vi.mock('../../src/lib/theme.svelte', async () => ({

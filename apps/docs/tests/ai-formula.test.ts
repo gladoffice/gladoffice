@@ -12,6 +12,7 @@ import {
 } from '@gladoffice/docx-engine'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 
 /**
  * Guard tests for the AI <formula> tag: restricted HTML with LaTeX formulas
@@ -186,6 +187,33 @@ describe('AI formula generation: <formula> tag', () => {
     const block = final.blocks.find((b) => b.runs?.some((r) => r.math))!
     expect(block.runs!.map((r) => r.text).join('')).toContain('Rewritten text')
     expect(block.runs!.find((r) => r.math)!.math!.omml).toContain('<m:sSup>')
+  })
+
+  it('an AI rewrite of the text beside a display equation keeps its m:oMathPara', async () => {
+    const { editorExtensions } = await import('@gladoffice/docs-core/editor/extensions')
+    const display =
+      '<m:oMathPara><m:oMath><m:r><m:rPr><m:sty m:val="bi"/></m:rPr><m:t>x</m:t></m:r></m:oMath></m:oMathPara>'
+    const parsed = await parseDocx(
+      await buildDocx({ bodyXml: `<w:p><w:r><w:t>So</w:t><w:br/></w:r>${display}</w:p>` }),
+    )
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    const range = { startBlockIndex: 0, endBlockIndex: 0 }
+    const read = await executeTool(editor, { id: 'r', name: 'read_blocks', input: range }, NUM_IDS)
+    const html = read.output.replace('So', 'Therefore')
+    await executeTool(
+      editor,
+      { id: 'w', name: 'replace_blocks', input: { ...range, html } },
+      NUM_IDS,
+    )
+    const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+    editor.destroy()
+    const runs = (await parseDocx(await saveDocx(parsed, plan.saveBlocks))).blocks[0]!.runs!
+    expect(runs.map((r) => r.text).join('')).toContain('Therefore')
+    expect(runs.find((r) => r.math)!.math!.omml).toBe(display)
   })
 
   it('invalid LaTeX fails the whole call and leaves the document unchanged', async () => {

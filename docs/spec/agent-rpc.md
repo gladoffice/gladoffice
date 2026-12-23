@@ -340,7 +340,9 @@ other form reopens the tab outside a git folder, never in one`
   each result's name, description and tags are in the UI language where the template
   has them. Without a query it lists the catalog's first templates.
   **`recent_list`** tells a file's `kind` as Home does, by its name, type and record, never by
-  reading the file: `null` when they do not say (opening it looks at its bytes).
+  reading the file: `null` when they do not say (opening it looks at its bytes). It answers the
+  whole list: right after an update it waits until every stored file has its record (shell.md,
+  Recent files); a file the browser cannot read is left out.
   **`file_open`** opens a file from the recent list (`recentId` from
   `recent_list`; a file that is already open answers its tab) or, for a bridge caller,
   bytes the harness read: `name` (a file name with its extension, no folders) and

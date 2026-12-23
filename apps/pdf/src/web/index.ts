@@ -27,7 +27,7 @@ import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/c
 import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/editor/editorSession';
 import { isSigned } from '@/app/document/saveDocument';
 import { isFocusInContentEditable } from '@/engine/text/util/dom';
-import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
+import { redoEditorOp, settleRestores, undoEditorOp } from '@/app/document/runDocumentOp';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { getPlatform, setPlatform } from '@/platform';
@@ -127,6 +127,8 @@ export async function mountEditor(
     const editor = editorStore.getState();
     return `${state.revision}:${state.pageRevisions.join(',')}:${editor.pages.map((page) => page.revision).join(',')}:${editor.dirty}`;
   };
+  // a recovery copy is already rewritten, though nothing in it is dirty (pdf-xfa-warning.md)
+  let openedUnsaved = !!context.file && !!context.unsaved;
   const snapshot = () => {
     const state = documentStore.getState();
     const live =
@@ -138,7 +140,8 @@ export async function mountEditor(
       canSave: live && ((!!state.doc && !!state.file) || (!state.doc && !!context.file)),
       willRewrite:
         !!state.doc &&
-        (state.dirty ||
+        (openedUnsaved ||
+          state.dirty ||
           !state.synced ||
           (editorStore.document?.hostDocument === state.doc && editorStore.getState().dirty)),
     };
@@ -209,6 +212,7 @@ export async function mountEditor(
     )
       return;
     lastSaved = undefined;
+    openedUnsaved = false;
     flushReadingPositions();
     if (identity.id !== file.id) {
       copyReadingPosition(identity.id, file.id);
@@ -319,6 +323,9 @@ export async function mountEditor(
         // The shell takes Ctrl+S before the editor's own handler: end the text edit in
         // progress first, as that handler does, so what the edit commits on blur is saved.
         if (isFocusInContentEditable()) (document.activeElement as HTMLElement | null)?.blur();
+        // an Undo pressed before the save is in the saved file
+        const restored = settleRestores();
+        if (restored) await restored;
         // A form field commits on blur through the async document pipeline, which
         // replaces the document; save what it leaves.
         const settled = settleFieldCommits();

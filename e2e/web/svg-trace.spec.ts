@@ -143,8 +143,11 @@ test('Trace image turns the picture into one group per colour, as one undo step'
     before = loaded.length
   })
   await traced(dialog)
+  // a response is listed once its size is read, which can be after the trace has used it
+  await expect
+    .poll(() => loaded.slice(before).some((r) => isTrace(r.url) && /\.wasm/.test(r.url)))
+    .toBe(true)
   const opened = loaded.slice(before)
-  expect(opened.some((r) => isTrace(r.url) && /\.wasm/.test(r.url))).toBe(true)
   const bytes = opened.reduce((sum, r) => sum + r.bytes, 0)
   testInfo.annotations.push({ type: 'trace bytes', description: String(bytes) })
   // the dev server serves every module on its own: the budget is the build's

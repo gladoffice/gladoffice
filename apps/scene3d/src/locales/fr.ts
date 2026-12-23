@@ -5,6 +5,10 @@ export default {
   editor: 'Éditeur 3D',
   cannotOpen: 'Impossible d’ouvrir {name} : {error}',
   cannotOpenModel: 'Impossible d’ajouter {name} : {error}',
+  notKept:
+    '{name} contient des éléments que l’enregistrement ici laisse de côté : {list}. Au premier enregistrement, l’emplacement vous est demandé, pour que votre fichier ne soit pas écrasé.',
+  notKeptLinked: '{name} contient des éléments que l’enregistrement ici laisse de côté : {list}.',
+  otherAnimations: 'les animations de ses autres scènes',
   notAModel: 'Déposez un fichier GLB, glTF, OBJ ou STL pour l’ajouter à la scène.',
   noWebgl: 'Ce navigateur ne peut pas afficher la 3D : WebGL est désactivé ou absent.',
   noCamera: 'La scène n’a pas de caméra. Ajoutez-en une depuis Ajouter › Caméra.',

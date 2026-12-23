@@ -18,7 +18,7 @@ async function galleryPicker(page: Page) {
   const gallery = page.getByRole('dialog', { name: 'Template library' })
   await gallery.getByRole('button', { name: 'Style', exact: true }).click()
   const picker = gallery.locator('[data-style-picker]')
-  await expect(picker.locator('[data-style-card]').first()).toBeVisible({ timeout: 20_000 })
+  await expect(picker.locator('[data-style-card]').first()).toBeVisible()
   return { gallery, picker }
 }
 
@@ -35,11 +35,11 @@ test("clicking a style card's body chooses the style", async ({ page }) => {
     listed = !/^0 /.test((await picker.locator('[data-style-count]').textContent()) ?? '0 ')
   }
   expect(listed).toBe(true)
-  await expect(picker.locator('[data-style-card]').first()).toBeVisible({ timeout: 20_000 })
+  await expect(picker.locator('[data-style-card]').first()).toBeVisible()
   await tree.locator('button[aria-pressed]').first().click()
   await picker.getByRole('searchbox', { name: 'Search styles' }).fill('woodcut')
   const card = picker.locator('[data-style-card="woodcut"]')
-  await expect(card).toBeVisible({ timeout: 15_000 })
+  await expect(card).toBeVisible()
   // pictures, the name, and the row of count, More like this, favourite and Details; no
   // magnifier, Copy prompt or description bar
   await expect(card.locator('[data-picture]').first()).toBeVisible()
@@ -70,7 +70,7 @@ test('the style card chooses from the keyboard', async ({ page }) => {
   const { gallery, picker } = await galleryPicker(page)
   await picker.getByRole('searchbox', { name: 'Search styles' }).fill('woodcut')
   const card = picker.locator('[data-style-card="woodcut"]')
-  await expect(card).toBeVisible({ timeout: 15_000 })
+  await expect(card).toBeVisible()
   const choose = card.locator('[data-style-choose]')
   await choose.focus()
   // Tab moves to the card's own controls, each a stop

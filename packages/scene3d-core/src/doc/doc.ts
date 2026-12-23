@@ -27,6 +27,7 @@ import { keyable } from '../anim/tracks'
 import type { AnimProperty, AnimationInfo } from '../anim/types'
 import { disposeObject } from '../io/dispose'
 import { loadModel, type LoadOptions } from '../io/load'
+import type { ModelRest } from '../io/rest'
 import { triangles } from '../io/stats'
 import { openInto, saveDoc, type SceneDocOptions } from './file'
 import { carryMaterials, COLOR, defaultMaterial, materialError, specOf, withSpec } from './material'
@@ -144,6 +145,8 @@ const place = (o: Object3D, p: Placement) => {
 
 export class SceneDoc {
   readonly root = new Scene()
+  /** what the opened file holds beside this scene; a save leaves out its `notKept` */
+  rest: ModelRest = { credit: {}, name: '', scenes: [], notKept: [] }
   private readonly ambient = new AmbientLight(0xffffff, 0.4)
   private settings: SceneSettings = {
     background: null,
@@ -371,7 +374,7 @@ export class SceneDoc {
 
   dispose() {
     this.listeners.clear()
-    disposeObject(this.root)
+    for (const scene of [this.root, ...this.rest.scenes]) disposeObject(scene)
     for (const asset of this.assets.values())
       if (asset.kind === 'model') disposeObject(asset.object)
       else asset.texture.dispose()

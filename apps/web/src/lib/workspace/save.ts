@@ -89,6 +89,8 @@ export function serialize(
   fonts?: FontEmbedSetting,
   /** bytes for elsewhere, not the tab's file: the editor leaves an open dialog alone */
   copy = false,
+  /** `format` is the tab's own, for a plain Save */
+  ownFormat = false,
 ): Promise<OfficeFile> {
   if (!tab.mounted || !tab.channel || tab.closed)
     return Promise.reject(new Error(t('editorNotReady')))
@@ -113,6 +115,7 @@ export function serialize(
       ...(agent ? { agent } : {}),
       ...(fonts ? { fonts } : {}),
       ...(copy ? { copy } : {}),
+      ...(ownFormat ? { ownFormat } : {}),
     })
   })
 }
@@ -443,6 +446,12 @@ export function currentTabFormat(tab: Tab): SaveFormat | undefined {
   )
 }
 
+/** The user's Save or Save As: kept for when the editor has mounted while it still loads. */
+export function requestSave(tab: Tab, saveAs = false, options?: { preselect?: string }): void {
+  if (tab.mounted) void saveTab(tab, saveAs, options)
+  else if (!tab.failure) tab.saveOnMount = saveAs
+}
+
 /**
  * Save the tab. `format` (a Save As format id) is chosen without the type dialog and
  * `signal` closes a "ready to save" prompt: both for the workspace control
@@ -540,7 +549,8 @@ export async function saveTab(
     // the target is decided before the editor is asked (docs/spec/shell.md, Save state)
     const decided = isCopy(tab, format, current, !!here)
     // a restored tab's editor opened its recovery copy, which may be in another format
-    // (Sheets keeps a CSV's as a workbook): a plain Save names the tab's own (Restore)
+    // (Sheets keeps a CSV's as a workbook): a plain Save names the tab's own (Restore), also in
+    // a tab that only wrote such a copy, so the editor is told that nobody chose it
     const recovered =
       tab.recoveryFile &&
       tab.saveFormats &&
@@ -565,6 +575,7 @@ export async function saveTab(
       options.agent,
       fonts,
       decided,
+      !!own,
     )) as EditorCapture
     // the Info fields this save left out, for a live caller (control-host.svelte.ts)
     tab.infoDropped = infoDropped

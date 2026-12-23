@@ -266,4 +266,21 @@ export const en = {
   lookSilver: 'Silver',
   lookNight: 'Night',
   lookDreamy: 'Dreamy',
+  // the notice as a file opens that holds more than a save keeps; {items}: a list of the
+  // lines below, joined as the language joins a list ("other pages, guides, and smart objects")
+  lossNotKept: 'Saving here does not keep this from the file: {items}.',
+  lossAsks: 'The first save asks where to save, so the original can stay as it is.',
+  lossPages: 'other pages',
+  lossFrames: 'animation',
+  lossLayers: 'Photoshop layers',
+  lossBits: 'more than 8 bits per channel',
+  lossCmyk: 'CMYK colors',
+  lossMetadata: 'EXIF or XMP metadata',
+  lossSmartObjects: 'smart objects',
+  lossEffects: 'some layer effects',
+  lossBlends: 'some blend modes',
+  lossMasks: 'clipping and vector masks',
+  lossAdjustments: 'some adjustment and fill layers',
+  lossGuides: 'guides',
+  lossColors: 'Colors outside sRGB were converted to sRGB; saving writes the converted colors.',
 }

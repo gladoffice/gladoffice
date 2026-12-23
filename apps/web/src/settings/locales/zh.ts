@@ -22,6 +22,8 @@ export default {
   settingsExport: '导出设置',
   settingsExportDocuments: '同时备份存储在此浏览器中的文档',
   settingsExportSize: '约{size}',
+  settingsExportLeftOut:
+    '未包含在备份中的文档：{n}。这些文档只保存在磁盘上，并且已被移动或删除，或者需要你的许可才能读取。请从“最近的文件”中打开它们；如果文档已被移动，请从磁盘打开，然后重新导出。',
   settingsExportKeys: '绝不会导出AI服务商的密钥。',
   settingsImport: '导入设置…',
   settingsImportInvalid: '这不是GladOffice设置文件。',

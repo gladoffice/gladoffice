@@ -636,10 +636,10 @@ test('an exported compare can be dragged', async ({ page, context }, testInfo) =
   const site = await context.newPage()
   await site.setViewportSize({ width: 1440, height: 900 })
   await site.goto(url)
-  // the reveal has played: the picture is whole
-  await site.waitForTimeout(1200)
+  // the reveal has started (it shows the picture) and played: the picture is whole
   const node = site.locator('[data-el-id="after"]')
-  expect(await node.evaluate((n) => getComputedStyle(n).clipPath)).toBe('none')
+  await expect(node).toBeVisible()
+  await expect(node).toHaveCSS('clip-path', 'none')
   expect(await node.getAttribute('role')).toBe('slider')
   const box = (await node.boundingBox())!
   await site.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2)

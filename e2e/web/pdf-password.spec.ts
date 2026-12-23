@@ -28,7 +28,8 @@ test('pdf password protection survives save and rejects a wrong password', async
   await expect(reopened.getByTestId('password-dialog')).toBeVisible()
   await reopened.getByTestId('password-input').fill('wrong')
   await reopened.getByTestId('password-submit').click()
-  await expect(reopened.getByTestId('password-dialog')).toBeVisible()
+  // the refusal draws the dialog anew, with an empty field
+  await expect(reopened.getByTestId('password-dialog')).toContainText('The password is incorrect')
   await expect(reopened.getByTestId('page-0')).toHaveCount(0)
   await reopened.getByTestId('password-input').fill('reader-password')
   await reopened.getByTestId('password-submit').click()

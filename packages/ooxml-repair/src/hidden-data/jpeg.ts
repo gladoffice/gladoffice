@@ -45,6 +45,8 @@ function segments(b: Uint8Array): { list: Segment[]; scan: number } | null {
   return null
 }
 
+export { segments as jpegSegments }
+
 const isJumbf = (b: Uint8Array, s: Segment) => s.marker === 0xeb && ascii(b, s.start + 4, 'JP')
 /** the JUMBF box instance an APP11 segment carries, the same in each segment of one box */
 const boxOf = (b: Uint8Array, s: Segment) => (b[s.start + 6]! << 8) | b[s.start + 7]!

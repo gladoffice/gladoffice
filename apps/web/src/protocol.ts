@@ -44,6 +44,8 @@ export type ShellToEditor =
       type: 'initialize'
       kind: EditorKind
       file?: OfficeFile
+      /** `file` is not what the tab's own file holds (`EditorContext.unsaved`) */
+      unsaved?: boolean
       /** the theme in effect: a frame cannot be trusted to see the system setting */
       theme: 'light' | 'dark'
       lang: Lang
@@ -78,6 +80,8 @@ export type ShellToEditor =
       requestId: string
       background?: boolean
       format?: string
+      /** `format` is the tab's own, for a plain Save (`EditorSaveOptions.ownFormat`) */
+      ownFormat?: true
       /** an AI's save or export: the editor asks nothing (agent-rpc.md) */
       agent?: boolean
       /** what a Save As dialog would ask, chosen beforehand (Batch convert; conversions.md 10.3) */

@@ -118,8 +118,15 @@ export function buildRepository(deb, tag, out, { key, debUrl, copyDeb = false } 
     const target =
       debUrl ??
       `https://github.com/gladoffice/gladoffice/releases/download/${tag}/${RELEASE_ASSETS['linux-deb']}`
-    writeFileSync(join(out, '_redirects'), `/${filename} ${target} 302\n`)
+    // apt asks for a pre-release's ~ as %7e, and Cloudflare Pages compares the path as sent
+    const paths = new Set([filename, filename.replaceAll('~', '%7e')])
+    writeFileSync(
+      join(out, '_redirects'),
+      [...paths].map((path) => `/${path} ${target} 302\n`).join(''),
+    )
   }
+  // as on every Pages site (NO_ERROR_REPORTS in apps/web/config/static-headers.ts)
+  writeFileSync(join(out, '_headers'), '/*\n  ! NEL\n  ! Report-To\n')
   return { filename, version, size: statSync(deb).size }
 }
 

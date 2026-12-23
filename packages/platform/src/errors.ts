@@ -15,6 +15,8 @@ export {
 export type PlatformErrorCode =
   | 'cancelled'
   | 'permission-denied'
+  /** the user did not let the browser read a recent file */
+  | 'read-denied'
   | 'quota-exceeded'
   | 'storage-unavailable'
   | 'storage-blocked'

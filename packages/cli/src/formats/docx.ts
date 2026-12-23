@@ -108,9 +108,8 @@ export async function docsModules() {
     import('@gladoffice/docs-core/editor/image-actions'),
   ])
   // <formula> and $LaTeX$ build equations with the LaTeX parser, which loads on its own
-  await (
-    await import('@gladoffice/docs-core/editor/equation')
-  ).latexParserReady
+  const equation = await import('@gladoffice/docs-core/editor/equation')
+  await equation.latexParserReady
   // the list, tab-stop and row-height ops' signatures and code, which the app loads on use
   await (await import('@gladoffice/docs-core/ai/more-op-catalog')).loadMoreOps()
   locale.setModuleLang('en')
@@ -118,6 +117,7 @@ export async function docsModules() {
     Editor,
     extensions,
     convert,
+    equation,
     protocol,
     ops,
     tools,

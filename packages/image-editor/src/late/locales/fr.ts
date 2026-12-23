@@ -253,4 +253,21 @@ export default {
   lookSilver: 'Argent',
   lookNight: 'Nuit',
   lookDreamy: 'Onirique',
+  lossNotKept: 'L’enregistrement ici ne conserve pas ces éléments du fichier : {items}.',
+  lossAsks:
+    'Au premier enregistrement, l’emplacement vous est demandé, pour que l’original puisse rester tel quel.',
+  lossPages: 'les autres pages',
+  lossFrames: 'l’animation',
+  lossLayers: 'les calques Photoshop',
+  lossBits: 'la profondeur de plus de 8 bits par couche',
+  lossCmyk: 'les couleurs CMYK',
+  lossMetadata: 'les métadonnées EXIF ou XMP',
+  lossSmartObjects: 'les objets dynamiques',
+  lossEffects: 'certains effets de calque',
+  lossBlends: 'certains modes de fusion',
+  lossMasks: 'les masques d’écrêtage et vectoriels',
+  lossAdjustments: 'certains calques de réglage et de remplissage',
+  lossGuides: 'les repères',
+  lossColors:
+    'Les couleurs hors sRGB ont été converties en sRGB ; l’enregistrement écrit les couleurs converties.',
 } satisfies Record<keyof typeof en, string>

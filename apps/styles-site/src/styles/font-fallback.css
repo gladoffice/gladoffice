@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The visitor's own Arial (or Liberation Sans or Arimo, drawn to the same widths) scaled to
+   Inter's widths and line, so the page does not move when Inter arrives
+   (docs/spec/styles-site.md, Browsing the styles, Layout). The ranges are Inter's: every other
+   script keeps the system's font. A bold face of its own, since Arial Bold needs less scaling. */
+@font-face {
+  font-family: 'Inter fallback';
+  font-weight: 100 599;
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
+  size-adjust: 106.5%;
+  ascent-override: 91%;
+  descent-override: 22.6%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-052F, U+1D00-1FFF, U+2000-206F, U+20A0-20CF, U+2113, U+2122;
+}
+@font-face {
+  font-family: 'Inter fallback';
+  font-weight: 600 900;
+  src: local('Arial Bold'), local('Liberation Sans Bold'), local('Arimo Bold');
+  size-adjust: 101.3%;
+  ascent-override: 95.6%;
+  descent-override: 23.8%;
+  line-gap-override: 0%;
+  unicode-range: U+0000-052F, U+1D00-1FFF, U+2000-206F, U+20A0-20CF, U+2113, U+2122;
+}
+
+/* Firefox passes over a second @font-face family while the first still loads, unless the
+   second is in use already: a hidden letter in each weight loads both faces */
+body::before,
+body::after {
+  content: 'a';
+  position: absolute;
+  visibility: hidden;
+  font-family: 'Inter fallback';
+}
+body::after {
+  font-weight: 700;
+}
+
+:root {
+  /* tokens.css's stack with the scaled face after Inter (tests/font-fallback.test.ts) */
+  --font-ui:
+    'Inter', 'Inter fallback', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans',
+    'Helvetica Neue', Arial, sans-serif;
+}

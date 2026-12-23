@@ -2929,7 +2929,7 @@ release versions and keep their own numbers.
   Packages, the public key, `_redirects` for the package itself, which stays on GitHub
   Releases); its own Cloudflare Pages project (`gladoffice-apt`, custom domain
   `apt.gladoffice.com`), deployed by the owner after each release with
-  `wrangler pages deploy dist-apt --project-name gladoffice-apt`; a handful of small
+  `wrangler pages deploy dist-apt --project-name gladoffice-apt --branch main`; a handful of small
   files, far under the Pages limits ([desktop.md](desktop.md#apt-repository)).
 - The agent connector ships inside as the sidecar `gladoffice-connector` from Beta;
   `--connector` and `--mcp` forward to it, and the AI settings dialog's Connect AI agents

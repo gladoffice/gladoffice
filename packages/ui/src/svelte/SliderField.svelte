@@ -200,7 +200,8 @@
           onchange={committed}
           onblur={(event) => {
             // WebKit fires no change for a typed value the field rewrote live (`2,5` as 2.5)
-            if (before !== undefined) committed(event)
+            if (before !== undefined && before !== value) committed(event)
+            before = undefined
           }}
           onkeydown={fieldKey}
           onpointerdown={show}

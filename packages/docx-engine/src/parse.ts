@@ -868,6 +868,13 @@ async function expandAltChunk(
   }
 }
 
+/** a tracked change around content of the paragraph; one inside an equation is the equation's own */
+function tracksEquations(xml: string): boolean {
+  const around = xml.replace(/<m:oMath(?=[\s>])[\s\S]*?<\/m:oMath>/g, '')
+  // a paragraph mark's own w:ins or w:del is empty
+  return /<w:(?:ins|del|moveFrom|moveTo)\s(?:[^>]*[^/>])?>/.test(around)
+}
+
 async function buildBlock(
   el: BodyElement,
   index: number,
@@ -1133,10 +1140,14 @@ async function buildBlock(
   // display equations (oMathPara / math-only paragraphs) stay protected as a
   // whole; paragraphs mixing math with plain text fall through to
   // buildTextParagraph, where each m:oMath becomes an atomic inline math run,
-  // one in an m:oMathPara too: the block model has no place for the text beside it
+  // one in an m:oMathPara too: the block model has no place for the text beside it,
+  // nor for tracked changes around some of its equations (docs-source-roundtrip.md)
   // Word: a bare m:oMath next to text (even a space) is inline, not a display block
   const besideMath = detect.includes('<m:oMath') ? plainText(detect) : null
-  if (besideMath === '' || (detect.includes('<m:oMathPara') && besideMath?.trim() === '')) {
+  if (
+    (besideMath === '' || (detect.includes('<m:oMathPara') && besideMath?.trim() === '')) &&
+    !tracksEquations(detect)
+  ) {
     const tokens = mathTokens(detect)
     const omml = ommlFragmentsOf(detect).join('')
     const mathml = ommlToMathML(omml)
@@ -4391,6 +4402,7 @@ function extractRuns(
   // end goes to the last move of its kind before it
   const moveRangeStart: { from?: string; to?: string } = {}
   const lastMove: { from?: RevisionInfo; to?: RevisionInfo } = {}
+  let mathPara = ['', '']
   const walk = (nodes: XNode[], link?: Run['link'], rev?: RevCtx) => {
     for (const node of nodes) {
       const name = nameOf(node)
@@ -4430,12 +4442,16 @@ function extractRuns(
       } else if (name === 'w:r') {
         handleRun(node, link, rev)
       } else if (name === 'm:oMathPara') {
-        // a display equation in a cell, textbox or mixed paragraph: its m:oMath zones
+        // a display equation in a cell, textbox or mixed paragraph: its m:oMath zones,
+        // each with the wrapper that makes it one
+        const pr = findChild(node, 'm:oMathParaPr')
+        mathPara = ['<m:oMathPara>' + (pr ? serializeXNode(pr) : ''), '</m:oMathPara>']
         walk(childrenOf(node), link, rev)
+        mathPara = ['', '']
       } else if (name === 'm:oMath') {
         // atomic inline formula; the raw fragment saves verbatim on regeneration
         // (callers without the paragraph's source text get the parsed fragment)
-        const omml = mathFragments[mathIndex++] ?? serializeXNode(node)
+        const omml = mathPara.join(mathFragments[mathIndex++] ?? serializeXNode(node))
         if (omml)
           pushRun(
             { text: mathTokens(omml).join(''), math: { omml }, ...(link ? { link } : {}) },

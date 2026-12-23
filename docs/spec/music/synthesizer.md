@@ -240,7 +240,20 @@ beside the checkout); every `samples/...` folder in the music specs is relative 
 - the noise residual: the recording minus the demodulated partials, as 20 band levels
   (100 Hz-16 kHz, log-spaced at least 250 Hz apart) from a 512-point Hann STFT, the
   median of the second half (room, hiss) subtracted;
-- partials that never come within 55 dB of the note's loudest are dropped.
+- partials that never come within 55 dB of the note's loudest are dropped;
+- a recording's own cut is not part of the note: leading digital silence is left out and the
+  highpass starts on the signal's reflection, so an offset or rumble after the silence is not
+  taken for the attack; and where a held note's recording opens in mid-sound (cut out of a run), the
+  noise within the lowpass's reach of the cut takes the first level after it, or the wrongly
+  measured partials would sound as a tick (`starts a held note at its attack, not at the rumble its
+recording opens with`, `finds no noise at the start of a held note whose recording opens in
+mid-sound`); a struck or plucked recording that opens loud opens at its attack, and keeps its
+  noise (`keeps the attack noise of a struck note whose recording opens at its attack`). In
+  `doubleBass.bin` E2 and B flat 2 (pp) and B flat 3 and C sharp 4 (mf) were analysed this way on
+  2026-12-23; the other notes and models still come from the analysis before it. The two soft ones
+  come from the E string, `samples/iowa/bass/split/Bass.arco.pp.sulE.E2.wav` and
+  `Bass.arco.pp.sulE.Bb2.wav`, while the corpus index (`samples/notes/bass/index.json`) still
+  names the D string's: before analysing the model again, point those two entries at the E string.
 
 **Model format** (`format.ts`, little-endian, version 5): the grid, release grid and band
 centres once, then per note its MIDI pitch, velocity (pp 0.3, mf 0.6, ff 1), tuning, B,
@@ -254,12 +267,12 @@ version and length.
 **Runtime** (`voice.ts`, `noise.ts`, DOM-free and deterministic): the two analysed pitches
 around the note in the two dynamics around its velocity (shifted by `brightness`; below
 pp the timbre stays pp, the caller scales the level) are blended in dB per partial and
-grid point. A bowed recording keeps the level of its sustain point after it (the file stores
+grid point. A held instrument's recording keeps the level of its sustain point after it (the file stores
 silence there), so a pitch between a shorter and a longer recording holds its level, slurred
 or long; a sustain point more than 6 dB under the grid point before it lies in the recording's
-release, and the point before is held instead (`modelOf`). The winds and brass are not
-repaired: a long note, and on `ney` and `quena` a slurred one, still sinks between such
-recordings. A slurred note enters at the held level, without the attack: at default
+release, and the point before is held instead (`modelOf`; `music synth holds a long wind or
+brass note on every pitch`). Only `ney` is not repaired: a long or slurred note of its still sinks
+between such recordings, as the repair would change its released fingerprint. A slurred note enters at the held level, without the attack: at default
 parameters and velocity 0.6 it is on every pitch of the solo bowed strings at most 6 dB under
 the same note bowed (`music synth keeps a slurred note within 6 dB of its bowed level on every
 pitch`). A separate stroke of the strings built on the Iowa notes shorter than 0.4 s plays the
@@ -368,6 +381,17 @@ versions:
   a slightly different level. At the default width (0.5) nothing changes, nor does its
   fingerprint. Test: `a thin pulse has no constant offset and makes no step where a note starts
 or ends` (`tests/voice-data.test.ts`).
+- **Corrections of 2026-12-23, in place, fingerprints unchanged:** faults, not changes of
+  timbre, so no new ids.
+  Held winds and brass (`trumpet`, `brassSection`, `frenchHorn`, `trombone`, `tuba`, `clarinet`,
+  `saxophone`, `harmonica`, `flute`, `quena`): long notes, and slurred ones on `quena`, no longer
+  sink by up to 44 dB between two recordings of different lengths.
+  `doubleBass`: from C4 to G4, and softly around E2 and B flat 2, a
+  separate note was nearly silent for its first second, then, like a slurred one, up to 24 dB too
+  loud; three recordings opened with a rumble that was measured as the note.
+  `cleanGuitar` and `slapBass`: a note over velocity 1 (an accent on a loud note) no longer falls
+  silent; its string loss had turned into gain (`an accented electric guitar or bass note is not
+weaker than the same note at velocity 1`). Up to velocity 1 nothing changes.
 - Shared parts of the chain (mixing, reverb, master) follow the same rule: a change that
   would alter how an existing score sounds is a new option or a new default for new
   scores, never a change of an existing one.

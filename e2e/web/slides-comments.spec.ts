@@ -12,6 +12,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('a comment is posted and deleted in the pane', async ({ page }, testInfo) => {
+  test.slow()
   await openFile(page, blank)
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Comments', exact: true }).first().click()

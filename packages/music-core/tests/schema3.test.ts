@@ -502,6 +502,47 @@ describe('music schema 3 synth', () => {
     expect(rms(long, sr, 3, 3.8)).toBeGreaterThan(rms(long, sr, 0.8, 1.4) * 0.6)
   })
 
+  const defaults = (preset: keyof typeof PRESETS) =>
+    Object.fromEntries(
+      Object.entries(PRESETS[preset].params).map(([id, spec]) => [id, spec.default]),
+    )
+  const db = (x: Float64Array, from: number, to: number) => 20 * Math.log10(rms(x, sr, from, to))
+
+  it('music synth holds a long wind or brass note on every pitch', () => {
+    const sunk: string[] = []
+    for (const preset of [
+      ...(['trumpet', 'brassSection', 'frenchHorn', 'trombone', 'tuba', 'clarinet'] as const),
+      ...(['saxophone', 'harmonica', 'flute', 'quena'] as const),
+    ]) {
+      const [low, high] = PRESETS[preset].range!
+      for (let midi = low; midi <= high; midi++) {
+        const x = renderVoice(preset, defaults(preset), [midi], 3.2, 0.6, sr, mulberry32(1))
+        const drop = db(x, 2.8, 3.2) - db(x, 0.8, 1.3)
+        if (drop < -6) sunk.push(`${preset} ${midi}: ${drop.toFixed(1)} dB`)
+      }
+    }
+    expect(sunk).toEqual([])
+  }, 60_000)
+
+  it('music synth keeps a slurred quena note within 6 dB of the same note blown separately', () => {
+    // B flat 4, E flat 5, G sharp 5, E flat 6: up to 32 dB before
+    for (const midi of [70, 75, 80, 87]) {
+      const p = defaults('quena')
+      const fresh = renderVoice('quena', p, [midi], 0.65, 0.6, sr, mulberry32(1))
+      const slurred = renderVoice('quena', p, [midi], 0.45, 0.6, sr, mulberry32(1), {
+        previousMidi: midi - 2,
+      })
+      expect(db(slurred, 0.05, 0.45) - db(fresh, 0.25, 0.65), `${midi}`).toBeGreaterThan(-6)
+    }
+  })
+
+  it('music synth speaks a separate double bass note from C4 to G4 within its first half second', () => {
+    for (let midi = 60; midi <= 67; midi++) {
+      const x = renderVoice('doubleBass', defaults('doubleBass'), [midi], 3, 0.6, sr, mulberry32(1))
+      expect(db(x, 0.25, 0.65) - db(x, 1.5, 2.5), `${midi}`).toBeGreaterThan(-9)
+    }
+  })
+
   it('music synth speaks a short separate stroke faster and starts it without a click', () => {
     for (const midi of [57, 64, 72, 79]) {
       const long = renderVoice('fiddle', violin, [midi], 0.7, 0.6, sr, mulberry32(4))

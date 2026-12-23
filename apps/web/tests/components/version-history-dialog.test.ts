@@ -20,6 +20,7 @@ const f = vi.hoisted(() => ({
   restore: vi.fn(async () => {}),
   compare: vi.fn(async () => {}),
   compares: false,
+  settled: Promise.resolve(),
 }))
 vi.mock('../../src/i18n/runtime.svelte', () => ({
   t: (key: string) => key,
@@ -29,6 +30,7 @@ vi.mock('../../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
 vi.mock('../../src/lib/workspace/state.svelte', () => ({
   findTab: (id: string) => f.tabs.find((tab) => tab.id === id),
 }))
+vi.mock('../../src/lib/workspace/save', () => ({ localVersionsSettled: () => f.settled }))
 vi.mock('../../src/versions/store', () => ({ versionStore: () => ({ list: f.list }) }))
 vi.mock('../../src/versions/actions', () => ({
   canRestore: (tab: { file?: { name: string } }, entry: VersionEntry) =>
@@ -62,6 +64,7 @@ afterEach(async () => {
   document.body.replaceChildren()
   f.tabs = []
   f.compares = false
+  f.settled = Promise.resolve()
   vi.clearAllMocks()
 })
 
@@ -106,6 +109,28 @@ it('a document without versions says so and offers no action', async () => {
   const dialog = await open([])
   expect(dialog.querySelector('.version-none')!.textContent).toBe('versionsNone')
   expect(dialog.querySelector('.gladoffice-dialog-actions')).toBeNull()
+})
+
+it('a version a save is still keeping joins the open list once kept, and the selection stays', async () => {
+  let kept!: () => void
+  f.settled = new Promise((resolve) => (kept = resolve))
+  // the list opens at once, without waiting
+  const dialog = await open([version('old', 1_000_000), version('older', 500_000)])
+  const ids = () =>
+    [...dialog.querySelectorAll<HTMLInputElement>('input[type=radio]')].map((row) => row.value)
+  expect(ids()).toEqual(['old', 'older'])
+  f.list.mockResolvedValue([
+    version('new', 2_000_000),
+    version('old', 1_000_000),
+    version('older', 500_000),
+  ])
+  kept()
+  await vi.waitFor(() => {
+    flushSync()
+    expect(ids()).toEqual(['new', 'old', 'older'])
+  })
+  // Restore must not move to another version under the pointer
+  expect(dialog.querySelector<HTMLInputElement>('input[value=old]')!.checked).toBe(true)
 })
 
 it('Restore is disabled for a version in another format', async () => {

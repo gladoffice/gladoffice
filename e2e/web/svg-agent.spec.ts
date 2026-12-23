@@ -9,7 +9,6 @@ test.skip(!featureSvg, featureSvgOff)
 
 // Provider requests must reach the route mock instead of the service worker.
 test.use({ serviceWorkers: 'block' })
-test.setTimeout(120_000)
 
 const dock = (page: Page) => page.locator('#agent-dock')
 const composer = (page: Page) => dock(page).getByRole('textbox', { name: 'Your message' })

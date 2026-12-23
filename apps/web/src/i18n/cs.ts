@@ -341,6 +341,8 @@ export default {
   safariKeepsCopies:
     'Safari uchovává neuložené kopie 7 dní; nainstalujte aplikaci, aby zůstaly uložené.',
   restoreTabsFailed: 'Otevřené karty se nepodařilo obnovit: {error}',
+  tabsNotReopened:
+    'Znovu neotevřeno: {names}. Otevřete z oblasti „Nedávné soubory“; prohlížeč může požádat o oprávnění.',
   updateReady:
     'Je k dispozici nová verze GladOffice. Načtěte stránku znovu, abyste mohli novou verzi používat.',
   newVersionReload:
@@ -456,6 +458,7 @@ export default {
   bridgeDisconnect: 'Odpojit',
   errorPermissionDenied:
     'Prohlížeč odepřel oprávnění. Dokument zůstává otevřený; povolte přístup nebo použijte Uložit jako.',
+  errorReadDenied: 'Čtení souboru nebylo povoleno. Otevřete ho znovu a povolte přístup.',
   errorStorageFull:
     'Úložiště prohlížeče je plné. Než úložiště vymažete nebo tuto kartu zavřete, stáhněte si dokument.',
   errorStorageUnavailable:
@@ -485,7 +488,6 @@ export default {
   closeTabsRight: 'Zavřít karty vpravo',
   closeAllTabs: 'Zavřít všechny karty',
   copyName: '{name} (kopie)',
-  renamedOnDisk: 'Soubor na disku byl přejmenován na {name}.',
   renameSavesAnew:
     'Přejmenováno na {name}. Tento prohlížeč nemůže přejmenovat soubor na disku: při dalším uložení se zapíše nový soubor s tímto názvem a starý zůstane beze změny.',
   renameSavesAnewDesktop:

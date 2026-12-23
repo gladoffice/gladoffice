@@ -344,6 +344,8 @@ export default {
   safariKeepsCopies:
     'Safari guarda las copias sin guardar durante 7 días; instala la app para conservarlas.',
   restoreTabsFailed: 'No se pudieron restaurar las pestañas abiertas: {error}',
+  tabsNotReopened:
+    'Sin reabrir: {names}. Abre desde «Archivos recientes»; es posible que el navegador pida permiso.',
   updateReady: 'Hay una nueva versión de GladOffice disponible. Recarga para usarla.',
   newVersionReload: 'Hay una nueva versión de GladOffice disponible. Recarga para continuar.',
   reload: 'Recargar',
@@ -460,6 +462,7 @@ export default {
   bridgeDisconnect: 'Desconectar',
   errorPermissionDenied:
     'El navegador denegó el permiso. Tu documento sigue abierto; permite el acceso o usa Guardar como.',
+  errorReadDenied: 'No se permitió leer el archivo. Ábrelo de nuevo y permite el acceso.',
   errorStorageFull:
     'El almacenamiento del navegador está lleno. Descarga tu documento antes de borrar el almacenamiento o cerrar esta pestaña.',
   errorStorageUnavailable:
@@ -490,7 +493,6 @@ export default {
   closeTabsRight: 'Cerrar pestañas a la derecha',
   closeAllTabs: 'Cerrar todas las pestañas',
   copyName: '{name} (copia)',
-  renamedOnDisk: 'Se ha cambiado el nombre del archivo en el disco a {name}.',
   renameSavesAnew:
     'Nombre cambiado a {name}. Este navegador no puede cambiar el nombre del archivo en el disco: al guardar la próxima vez se escribirá un archivo nuevo con este nombre y el antiguo se dejará tal como está.',
   renameSavesAnewDesktop:

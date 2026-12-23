@@ -2,7 +2,7 @@
 // Shell behaviours the parity audit found without a test (docs/spec/parity/shell-design.md).
 import { expect, test, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
-import { closeActive, dropFile, editor, fallbackFileApis } from './helpers'
+import { closeActive, dropFile, editor, fallbackFileApis, savedSession } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -203,7 +203,10 @@ test('Ctrl+Shift+Arrow moves the focused tab and the order survives a reload', a
   await expect(page.getByRole('status').filter({ hasText: 'first.txt: tab 2 of 3' })).toHaveCount(1)
   await page.keyboard.press('Control+Shift+End')
   expect(await tabTitles(page)).toEqual(['second.txt', 'third.txt', 'first.txt'])
-  await page.waitForTimeout(500)
+  // the session is written a moment after the move
+  await expect
+    .poll(async () => (await savedSession(page)).tabs.map((tab) => tab.title))
+    .toEqual(['second.txt', 'third.txt', 'first.txt'])
   await page.reload()
   await expect(page.locator('.tab')).toHaveCount(3)
   expect(await tabTitles(page)).toEqual(['second.txt', 'third.txt', 'first.txt'])

@@ -341,6 +341,8 @@ export default {
   safariKeepsCopies:
     'Safari menyimpan salinan yang belum disimpan selama 7 hari; pasang aplikasi untuk mengekalkannya.',
   restoreTabsFailed: 'Tab yang dibuka tidak dapat dipulihkan: {error}',
+  tabsNotReopened:
+    'Tidak dibuka semula: {names}. Buka daripada “Fail terkini”; pelayar mungkin meminta kebenaran.',
   updateReady: 'Versi baharu GladOffice tersedia. Muat semula untuk menggunakannya.',
   newVersionReload: 'Versi baharu GladOffice tersedia. Muat semula untuk meneruskan.',
   reload: 'Muat semula',
@@ -456,6 +458,7 @@ export default {
   bridgeDisconnect: 'Putuskan sambungan',
   errorPermissionDenied:
     'Pelayar menolak kebenaran. Dokumen anda masih terbuka; benarkan akses atau gunakan Simpan Sebagai.',
+  errorReadDenied: 'Pembacaan fail tidak dibenarkan. Buka semula fail itu dan benarkan akses.',
   errorStorageFull:
     'Storan pelayar penuh. Muat turun dokumen anda sebelum mengosongkan storan atau menutup tab ini.',
   errorStorageUnavailable:
@@ -485,7 +488,6 @@ export default {
   closeTabsRight: 'Tutup tab di sebelah kanan',
   closeAllTabs: 'Tutup semua tab',
   copyName: '{name} (salinan)',
-  renamedOnDisk: 'Fail pada cakera dinamakan semula kepada {name}.',
   renameSavesAnew:
     'Dinamakan semula kepada {name}. Pelayar ini tidak boleh menamakan semula fail pada cakera: Simpan seterusnya akan menulis fail baharu dengan nama ini dan membiarkan fail lama seperti sedia ada.',
   renameSavesAnewDesktop:

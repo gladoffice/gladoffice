@@ -387,6 +387,7 @@ export const en = {
   storageUnavailable: 'Browser storage is unavailable: {error}',
   errorPermissionDenied:
     'The browser denied permission. Your document is still open; allow access or use Save As.',
+  errorReadDenied: 'Reading the file was not allowed. Open it again and allow access.',
   errorStorageFull:
     'Browser storage is full. Download your document before clearing storage or closing this tab.',
   errorStorageUnavailable:
@@ -416,6 +417,9 @@ export const en = {
     'Files restored from local recovery: {n}. Save a copy to keep your work outside this browser.',
   safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: 'Open tabs could not be restored: {error}',
+  // {names}: file names, separated by commas; the browser's own question about reading a file
+  tabsNotReopened:
+    'Not reopened: {names}. Open from Recent files; the browser may ask for permission.',
   updateReady: 'A new version of GladOffice is available. Reload to use it.',
   newVersionReload: 'A new version of GladOffice is available. Reload to continue.',
   reload: 'Reload',
@@ -523,7 +527,6 @@ export const en = {
   closeTabsRight: 'Close tabs to the right',
   closeAllTabs: 'Close all tabs',
   copyName: '{name} (copy)',
-  renamedOnDisk: 'Renamed the file on disk to {name}.',
   renameSavesAnew:
     'Renamed to {name}. This browser cannot rename the file on disk: the next Save writes a new file with this name and leaves the old one as it is.',
   renameSavesAnewDesktop:

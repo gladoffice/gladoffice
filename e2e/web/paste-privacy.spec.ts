@@ -11,6 +11,7 @@ import type { AddressInfo } from 'node:net'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis, withoutHostCsp } from './helpers'
 import { caretKey } from './helpers/keyboard'
+import { api } from './sheets-nightly-helpers'
 
 test.use({ serviceWorkers: 'block' })
 
@@ -188,6 +189,10 @@ test('pasting HTML into a document requests nothing from another origin', async 
   await copyHtml(page, remoteHtml(remote), 'Before after')
   await emptyParagraph(content)
   await paste(page, frame)
+  // first: the notice closes itself after 4 s
+  await expect(frame.locator('.app-toast')).toHaveText(
+    'Images from other sites were pasted as links.',
+  )
   await expect(content.getByText('cell')).toBeVisible()
   // a remote picture is a link to it, named by its alternative text or file name
   await expect(content.getByRole('link', { name: 'remote picture' })).toHaveAttribute(
@@ -201,9 +206,6 @@ test('pasting HTML into a document requests nothing from another origin', async 
   await expect(content.getByRole('link', { name: 'srcset picture' })).toBeVisible()
   await expect(content.locator('a[href$="/decorative.png"]')).toHaveCount(0)
   await expect(content.locator(`img[src="${GIF}"]`)).toHaveCount(1)
-  await expect(frame.locator('.app-toast')).toHaveText(
-    'Images from other sites were pasted as links.',
-  )
   await settle(page)
   nothingLeft()
 })
@@ -314,6 +316,7 @@ test('pasting HTML into a sheet requests nothing from another origin', async ({ 
   // range still selected, and the paste goes to the grid instead
   await grid.click({ position: { x: 200, y: 280 } })
   await grid.dblclick({ position: { x: 200, y: 280 } })
+  await expect.poll(() => api(frame, 'return api.getActiveWorkbook().isCellEditing()')).toBe(true)
   await page.keyboard.type('Cell ')
   await paste(page)
   await page.keyboard.press('Enter')

@@ -377,7 +377,12 @@ below). A failed run opens or comments on the issue "Desktop suite failing" (lab
   maximises no window), and on Windows and macOS the smoke and
   OS checks (`probe.spec.ts` today: start, isolation and the module worker, codecs, the drop
   path, the window buttons, fonts and GPU; the OS-integration specs join it as they are
-  written); on Windows the NSIS installer is installed silently and uninstalled. A packaged
+  written); on Windows the file commands' folder hold is tested on a FAT32 and an exFAT volume (a
+  virtual disk) and a network share made for it, and the NSIS installer is installed silently
+  and uninstalled, with the registry read in between: another program's `.docx` default
+  stays, GladOffice is under Open with and has its own formats, the Convert entry is there, a
+  `.gladmusic` file opened as a double-click opens it starts the app with that file, and the
+  uninstall leaves other programs' defaults, one set after the install included. A packaged
   app quits on Playwright's debugging switches, so the specs drive the development build.
   A step of several commands names its shell (`bash`, or `pwsh` that starts with
   `$ErrorActionPreference = 'Stop'` and checks the exit codes that matter):

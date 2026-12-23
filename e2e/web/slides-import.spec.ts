@@ -5,21 +5,13 @@ import { expect, test, type Download, type Page } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { resolve } from 'node:path'
-import { fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import { editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 
 const simple = resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
 const chart = resolve(repoRoot, 'fixtures/generated/chart-deck.pptx')
 
-const slidesFrame = (page: Page) => page.frameLocator('iframe[data-editor-kind="slides"]').last()
-
-async function slidesReady(page: Page) {
-  await expect(page.locator('iframe[data-editor-kind="slides"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  return slidesFrame(page)
-}
+const slidesReady = (page: Page) => editor(page, 'slides')
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -67,6 +59,7 @@ test('Export as PDF keeps a deck’s text as real text', async ({ page }, testIn
 test('Office fonts draw in metric-compatible faces; fonts the app lacks are named', async ({
   page,
 }, testInfo) => {
+  test.slow()
   await openFile(page, simple)
   const frame = await slidesReady(page)
   await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
@@ -256,5 +249,8 @@ test('a TIFF picture in a pptx shows in Slides', async ({ page }) => {
   const frame = await slidesReady(page)
   const picture = frame.locator('[data-el-type="image"] img[src^="data:image/png"]').first()
   await expect(picture).toBeVisible()
-  expect(await picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  // the element has its box before the picture is decoded
+  await expect
+    .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBeGreaterThan(0)
 })

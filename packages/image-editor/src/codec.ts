@@ -8,6 +8,7 @@ import { animated } from './formats/animated'
 import { canvasEncode, drawnPixels } from './formats/canvas-codec'
 import type { SaveOptions } from './formats/save-options'
 import type { LayeredReply } from './formats/formats.worker'
+import type { Loss } from './formats/losses'
 import type { ImageInfo } from './agent/info'
 import type { PaperId } from './brush/ids'
 import { withoutHiddenColour } from '@gladoffice/cutout/colour'
@@ -72,6 +73,8 @@ export interface Decoded {
   info?: ImageInfo
   /** the paper a PNG or PSD was painted on (Brush options UI › Paper is the picture's) */
   paper?: PaperId
+  /** what the file holds that a save in its format drops (formats/losses.ts) */
+  loses?: Loss[]
 }
 
 /** the file's own size, when `width` × `height` is larger than the editor's limits */
@@ -176,9 +179,15 @@ async function layered(
         new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS)),
       ])
   }
+  const loses = [...(file.loses ?? [])]
   // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
-  if (sized.some((l) => l.psd)) sized = (await import('./layers/psd')).fromPsd(sized)
+  if (sized.some((l) => l.psd)) {
+    const ours = (await import('./layers/psd')).fromPsd(sized)
+    if (ours.length < sized.length) loses.push('adjustments')
+    sized = ours
+  }
   return {
+    ...(loses.length ? { loses } : {}),
     pixels: file.pixels ?? (await flatLayers(sized, w, h)),
     type,
     layers: sized,
@@ -228,6 +237,11 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   const blob = typeof src === 'string' ? await readSource(src) : src
   const all = options.bytes ?? new Uint8Array(await blob.arrayBuffer())
   const decoded = await decodeFile(blob, all, options)
+  // a camera RAW is a TIFF that is never saved over
+  if (!decoded.rawPreview) {
+    const loses = await (await import('./formats/sniff')).lossesOf(all)
+    if (loses.length) decoded.loses = loses
+  }
   // a PNG's Info (docs/spec/image-editor.md, Formats › Info): the reader loads for a PNG with text only
   if (pngText(all)) {
     const { readPngInfo, readPngPaper } = await import('./formats/png-info')
@@ -545,8 +559,18 @@ export async function encodeLayers(
   return new Blob([bytes.slice()], { type })
 }
 
+/** the formats with room for the opened file's EXIF, XMP or profile (formats/carry.ts) */
+const CARRIES: ReadonlySet<SaveType> = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/tiff',
+  'image/vnd.adobe.photoshop',
+])
+
 /**
- * A Save's bytes (docs/spec/image-editor.md, Formats › Info): a PNG takes the picture's Info,
+ * A Save's bytes (docs/spec/image-editor.md, Formats › Info): the opened file's EXIF, XMP and
+ * profile go with the picture where the format has room for them, and a PNG takes the picture's Info,
  * the text chunks of the file it was opened from (`source`, a PNG by its bytes, whatever its
  * type says) and its paper. A damaged text chunk in `source` refuses the save, said with
  * `damaged`'s words when given. Here rather than in the tab, so its first open does not carry it.
@@ -568,6 +592,7 @@ export async function saveBytes(
     doc.paper,
   )
   let bytes: Uint8Array = new Uint8Array(await blob.arrayBuffer())
+  if (source && CARRIES.has(type)) bytes = (await import('./formats/carry')).carried(bytes, source)
   if (type !== 'image/png') return bytes
   if (doc.info || source) {
     const { withPngInfo, PngTextError } = await import('./formats/png-info')

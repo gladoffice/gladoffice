@@ -13,6 +13,7 @@
   import { notify } from '../lib/notices.svelte'
   import { ui } from '../lib/ui.svelte'
   import { type Tab, findTab } from '../lib/workspace/state.svelte'
+  import { localVersionsSettled } from '../lib/workspace/save'
   import { type VersionEntry, versionStore } from '../versions/store'
   import {
     canCompare,
@@ -58,7 +59,13 @@
     if (ui.versionHistory !== open.id) return []
     gitPath = path
     if (!path) return localRows(await localVersions(open))
-    return (await git.gitVersions(path)).map((version) => ({
+    // a history that cannot be read (moved, damaged) leaves the dialog open: Stop keeping
+    // history is only here; the second read (load) keeps what the first one listed or said
+    const versions = await git.gitVersions(path).catch((error: unknown) => {
+      if (!rows) notifyFailed(error)
+    })
+    if (!versions) return rows ?? []
+    return versions.map((version) => ({
       id: version.id,
       time: version.time,
       git: version,
@@ -68,15 +75,25 @@
   function show(open: Tab, list: Row[]): void {
     if (ui.versionHistory !== open.id) return
     rows = list
-    selected = list[0]?.id
+    if (!list.some((row) => row.id === selected)) selected = list[0]?.id
+  }
+
+  async function read(open: Tab): Promise<void> {
+    show(open, platform.gitFolder ? await gitRows(open) : localRows(await localVersions(open)))
+  }
+
+  /** Listed at once, then again with the versions saves were still keeping. */
+  async function load(open: Tab): Promise<void> {
+    const git = platform.gitFolder && (await gitShell())
+    await read(open)
+    await Promise.all([localVersionsSettled(), git?.versionsSettled()])
+    if (ui.versionHistory === open.id) await read(open)
   }
 
   function reload(open: Tab): void {
     rows = undefined
-    ;(platform.gitFolder
-      ? gitRows(open).then((list) => show(open, list))
-      : localVersions(open).then((list) => show(open, localRows(list)))
-    ).catch((error: unknown) => failed(error))
+    selected = undefined
+    load(open).catch((error: unknown) => failed(error))
   }
 
   $effect(() => {
@@ -112,6 +129,9 @@
   }
   function failed(error: unknown): void {
     close()
+    notifyFailed(error)
+  }
+  function notifyFailed(error: unknown): void {
     notify(() => t('versionsLoadFailed', { error: messageForError(error) }), true)
   }
   /** each action closes the dialog first */

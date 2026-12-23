@@ -218,18 +218,37 @@ export function runBytesOp(
   return commitOp(label, opts, (before) => op(before));
 }
 
+/** The running undo or redo, until it is through. */
+let restoring: Promise<void> | null = null;
+
+/**
+ * Waits for the running undo or redo and those queued behind it. After a text edit one
+ * takes many tasks (the page's streams are read again), so the next key or a save can
+ * arrive meanwhile. Synchronous `null` with nothing to wait for, as `settleFieldCommits`.
+ */
+export function settleRestores(): Promise<void> | null {
+  if (!restoring) return null;
+  return (async () => {
+    while (restoring) await restoring;
+  })();
+}
+
 /**
  * Restore the state before the newest `steps` undo (or redo) snapshots in one
- * replacement, when `matches` accepts them. Ignored while an operation or the busy
- * overlay is running; history and dirty state change only once the bytes are installed.
+ * replacement, when `matches` accepts them. Runs after a running restore; ignored while
+ * an operation or the busy overlay is running; history and dirty state change only once
+ * the bytes are installed.
  */
 async function restoreSnapshot(
   direction: 'undo' | 'redo',
   steps = 1,
   matches: (entries: readonly Snapshot[]) => boolean = () => true,
 ): Promise<boolean> {
+  while (restoring) await restoring;
   if (running || uiStore.getState().busy) return false;
   running = true;
+  let through!: () => void;
+  restoring = new Promise((resolve) => (through = resolve));
   try {
     const stack = () => {
       const history = historyStore.getState();
@@ -277,6 +296,8 @@ async function restoreSnapshot(
     throw error;
   } finally {
     running = false;
+    restoring = null;
+    through();
   }
 }
 
@@ -295,6 +316,7 @@ export function redoDocumentOp(): Promise<boolean> {
 
 /** Edit mode consumes its current command stack before the older document entries. */
 export async function undoEditorOp(): Promise<boolean> {
+  while (restoring) await restoring;
   if (running || uiStore.getState().busy) return false;
   if (isEditorAttached() && editorStore.history.canUndo) {
     editorStore.undo();
@@ -304,6 +326,7 @@ export async function undoEditorOp(): Promise<boolean> {
 }
 
 export async function redoEditorOp(): Promise<boolean> {
+  while (restoring) await restoring;
   if (running || uiStore.getState().busy) return false;
   if (isEditorAttached() && editorStore.history.canRedo) {
     editorStore.redo();

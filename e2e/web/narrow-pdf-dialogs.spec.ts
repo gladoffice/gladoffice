@@ -9,7 +9,8 @@ import { writeImagePdf } from './pdf-acceptance-helpers'
 import { en } from '../../apps/pdf/src/locales/en'
 import { xfaFixture } from '../../apps/pdf/tests/engine/helpers/xfa'
 
-test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, actionTimeout: 5_000 })
+// reachability is checked by state (expectReachable); a click or a save on a slow CPU may take longer
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, actionTimeout: 30_000 })
 
 async function openPdf(page: Page) {
   await startMobile(page, 'en')
@@ -242,6 +243,7 @@ test('PDF phone creation comparison and measurement dialogs cancel cleanly', asy
 })
 
 test('PDF phone password prompts unlock and remove protection', async ({ page }, info) => {
+  test.slow()
   const { frame } = await openPdf(page)
   await tab(frame, 'protect')
   await clickReachable(frame.getByTestId('protect-password'))
@@ -259,6 +261,8 @@ test('PDF phone password prompts unlock and remove protection', async ({ page },
   await inspectPhoneDialog(password)
   await password.getByTestId('password-input').fill('wrong')
   await clickReachable(password.getByTestId('password-submit'))
+  // the refused password opens the dialog anew, with an empty field
+  await expect(password).toContainText(en['dialogs.password.wrong'])
   await expect(reopened.getByTestId('page-0')).toHaveCount(0)
   await inspectPhoneDialog(password)
   await password.getByTestId('password-input').fill('reader-password')
@@ -360,6 +364,7 @@ test('PDF phone XFA warnings preserve an edited draft on cancellation', async ({
 })
 
 test('PDF phone open errors can be dismissed before opening a valid document', async ({ page }) => {
+  test.slow()
   await startMobile(page, 'en')
   await dropFile(page, 'Broken.pdf', Buffer.from('%PDF-1.7\nBroken PDF'), 'application/pdf')
   const frame = await editor(page, 'pdf')

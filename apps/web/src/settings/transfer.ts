@@ -48,8 +48,8 @@ export interface TransferHost {
   }
   /** the desktop app's update setting; none in a browser */
   updates?: { get(): Promise<string>; set(mode: string): Promise<unknown> }
-  recentFiles(): Promise<Pick<RecentFile, 'id' | 'size'>[]>
-  /** a recent file with its bytes; undefined once it is removed */
+  recentFiles(): Promise<Pick<RecentFile, 'id' | 'size' | 'away'>[]>
+  /** a recent file with its bytes; undefined once it is removed, or when its read must ask */
   readFile(id: string): Promise<OfficeFile | undefined>
   recovery(): Promise<OfficeFile[]>
   /** adds a document to the recent files (under a new id) */
@@ -157,11 +157,11 @@ export async function applySettings(
   }
 }
 
-/** about how many bytes of documents a backup carries */
+/** about how many bytes of documents a backup carries: those this browser stores */
 export async function documentsSize(host: TransferHost): Promise<number> {
   const [files, recovery] = await Promise.all([host.recentFiles(), host.recovery()])
   return (
-    files.reduce((sum, file) => sum + file.size, 0) +
+    files.reduce((sum, file) => sum + (file.away ? 0 : file.size), 0) +
     recovery.reduce((sum, file) => sum + file.bytes.byteLength, 0)
   )
 }
@@ -170,9 +170,13 @@ const FOLDERS = { files: 'documents/files/', recovery: 'documents/recovery/' } a
 
 /**
  * The backup zip: `settings.json` and each document as its bytes and its metadata. The recent
- * files are read and packed one at a time.
+ * files are read and packed one at a time. `leftOut` counts those on disk only (`away`) that
+ * were moved or deleted, or that the browser may not read without asking.
  */
-export async function backupZip(settings: SettingsFile, host: TransferHost): Promise<Uint8Array> {
+export async function backupZip(
+  settings: SettingsFile,
+  host: TransferHost,
+): Promise<{ bytes: Uint8Array; leftOut: number }> {
   const chunks: Uint8Array<ArrayBuffer>[] = []
   let failed: Error | null = null
   const zip = new Zip((error, chunk) => {
@@ -191,14 +195,16 @@ export async function backupZip(settings: SettingsFile, host: TransferHost): Pro
     add(`${FOLDERS[part]}${index}.bin`, bytes)
   }
   add('settings.json', strToU8(JSON.stringify(settings, null, 2)))
-  for (const [index, { id }] of (await host.recentFiles()).entries()) {
+  let leftOut = 0
+  for (const [index, { id, away }] of (await host.recentFiles()).entries()) {
     const file = await host.readFile(id)
     if (file) addDocument('files', index, file)
+    else if (away) leftOut += 1
   }
   for (const [index, file] of (await host.recovery()).entries())
     addDocument('recovery', index, file)
   zip.end()
-  return new Uint8Array(await new Blob(chunks).arrayBuffer())
+  return { bytes: new Uint8Array(await new Blob(chunks).arrayBuffer()), leftOut }
 }
 
 /** What a backup zip may declare before anything is expanded (as a package folder's zip). */

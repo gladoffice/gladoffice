@@ -94,12 +94,15 @@ test('a WebM plays, grabs a frame as a PNG and saves a cut', async ({ page }, te
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="video"]')
   await expect(root.locator('video')).toBeVisible()
 
-  // plays: the clock moves
+  // plays: the clock moves; slowly, as the button pressed after the clip's end plays it again
+  const video = root.locator('video')
+  await video.evaluate((v: HTMLVideoElement) => (v.playbackRate = 0.25))
   await root.locator('[data-vv-play]').click()
   await expect
-    .poll(() => root.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime))
+    .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
     .toBeGreaterThan(0.3)
   await root.locator('[data-vv-play]').click()
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
 
   // the frame as a PNG through the shell's export
   const download = page.waitForEvent('download')

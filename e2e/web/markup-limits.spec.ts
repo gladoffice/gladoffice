@@ -30,7 +30,6 @@ async function responsive(page: Page): Promise<void> {
 test('a Markdown preview past the time limit says so and the window keeps responding', async ({
   page,
 }) => {
-  test.setTimeout(90_000)
   await page.goto('/')
   await dropFile(page, 'emphasis.md', EMPHASIS, 'text/markdown')
   const code = await editor(page, 'code')
@@ -42,7 +41,6 @@ test('a Markdown preview past the time limit says so and the window keeps respon
 test('a Markdown file past the time limit fails its Docs open with Report on GitHub', async ({
   page,
 }) => {
-  test.setTimeout(90_000)
   await page.goto('/')
   await dropFile(page, 'emphasis.md', EMPHASIS, 'text/markdown')
   await editor(page, 'code')

@@ -342,6 +342,8 @@ export default {
   safariKeepsCopies:
     'O Safari mantém cópias não salvas por 7 dias; instale o aplicativo para mantê-las.',
   restoreTabsFailed: 'Não foi possível restaurar as abas abertas: {error}',
+  tabsNotReopened:
+    'Não reabertos: {names}. Abra em “Arquivos recentes”; o navegador pode pedir permissão.',
   updateReady:
     'Uma nova versão do GladOffice está disponível. Recarregue a página para usar a nova versão.',
   newVersionReload:
@@ -460,6 +462,7 @@ export default {
   bridgeDisconnect: 'Desconectar',
   errorPermissionDenied:
     'O navegador negou a permissão. Seu documento continua aberto; permita o acesso ou use Salvar Como.',
+  errorReadDenied: 'A leitura do arquivo não foi permitida. Abra-o novamente e permita o acesso.',
   errorStorageFull:
     'O armazenamento do navegador está cheio. Baixe seu documento antes de limpar o armazenamento ou fechar esta aba.',
   errorStorageUnavailable:
@@ -490,7 +493,6 @@ export default {
   closeTabsRight: 'Fechar abas à direita',
   closeAllTabs: 'Fechar todas as abas',
   copyName: '{name} (cópia)',
-  renamedOnDisk: 'Arquivo renomeado no disco para {name}.',
   renameSavesAnew:
     'Renomeado para {name}. Este navegador não consegue renomear o arquivo no disco: o próximo Salvar grava um novo arquivo com este nome e mantém o antigo como está.',
   renameSavesAnewDesktop:

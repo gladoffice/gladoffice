@@ -566,6 +566,8 @@ export const id = {
   appJsonExportNeedsFullLoad:
     'Ekspor JSON memerlukan buku kerja yang dimuat penuh — tunggu hingga pemuatan selesai.',
   appJsonExportTooLarge: 'Lembar terlalu besar untuk disimpan sebagai JSON.',
+  appSaveMoreThanShown:
+    'File ini berisi lebih banyak daripada yang ditampilkan lembar, jadi Simpan meminta file baru.',
   appHtmlExportNeedsFullLoad:
     'Ekspor HTML memerlukan buku kerja yang dimuat penuh — tunggu hingga pemuatan selesai.',
   appHtmlExportTooLarge: 'Lembar terlalu besar untuk diekspor sebagai HTML.',

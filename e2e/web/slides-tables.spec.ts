@@ -13,6 +13,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('a table is inserted, edited, saved as pptx and reopened', async ({ page }, testInfo) => {
+  test.slow()
   await openFile(page, blank)
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()

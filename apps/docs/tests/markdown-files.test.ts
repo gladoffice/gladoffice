@@ -153,6 +153,72 @@ it('Markdown block formulas outside the subset open as source and save', async (
   })
 })
 
+it('Markdown inline formulas outside the subset open as source and save as formulas', async () => {
+  const text =
+    'Water $\\ce{H2O}$ boils, \\$x\\$ is text.\n\n- Item $\\ce{CO2}$\n\n\n| A         |\n| --------- |\n| $\\ce{O2}$ |\n'
+  const view = await open(text)
+  expect(view.editor.state.doc.textContent).toContain('Water $\\ce{H2O}$ boils, $x$ is text.')
+  view.editor.commands.insertContentAt(1, 'Pure ')
+  expect((await view.save()).markdown).toBe(`Pure ${text}`)
+  // formatting on a part of the source, and an edit inside it, leave it a formula
+  const at = 'Pure Water $\\ce{H'.length + 1
+  view.editor
+    .chain()
+    .setTextSelection({ from: at, to: at + 1 })
+    .setMark('bold')
+    .run()
+  view.editor.view.dispatch(view.editor.state.tr.insertText('_2', at + 2))
+  expect((await view.save()).markdown).toContain('Water $\\ce{H2O_2}$ boils')
+  // an edit that leaves no formula is text
+  view.editor.commands.deleteRange({
+    from: 'Pure Water '.length + 1,
+    to: 'Pure Water $'.length + 1,
+  })
+  expect((await view.save()).markdown).toContain('Water \\\\ce{H2O\\_2}\\$ boils')
+})
+
+it('Markdown export writes each of two display equations in one paragraph', async () => {
+  const equation = (text: string) =>
+    `<m:oMathPara><m:oMath><m:r><m:t>${text}</m:t></m:r></m:oMath></m:oMathPara>`
+  const view = await open('A\n')
+  const node = {
+    type: 'docProtected',
+    attrs: { formulaDisplay: { tokens: ['x', 'y'], omml: equation('x') + equation('y') } },
+  }
+  const saved = await exportMarkdownFile(
+    { type: 'doc', attrs: { markdownId: view.imported.source.id }, content: [node] },
+    view.imported.source,
+  )
+  expect(saved).toMatchObject({ ok: true, markdown: '$$\nx\n$$\n\n$$\ny\n$$\n' })
+})
+
+it('the source of a formula stays one through cut and paste', async () => {
+  ;(globalThis as { ClipboardEvent?: unknown }).ClipboardEvent ??= class extends Event {}
+  const view = await open('A $\\ce{H2O}$ b\n')
+  const { dom } = view.editor.view.serializeForClipboard(view.editor.state.doc.slice(3, 13))
+  view.editor.commands.setContent('<p></p>')
+  view.editor.view.pasteHTML(dom.innerHTML)
+  const saved = await exportMarkdownFile(
+    { ...view.editor.getJSON(), attrs: { markdownId: view.imported.source.id } },
+    view.imported.source,
+  )
+  expect(saved).toMatchObject({ ok: true, markdown: '$\\ce{H2O}$\n' })
+})
+
+it('Markdown code that holds a backslash and a pipe in a table cell saves and opens again', async () => {
+  const view = await open('| A |\n| --- |\n| `x` |\n')
+  let at = 0
+  view.editor.state.doc.descendants((node, pos) => {
+    if (node.text === 'x') at = pos + 1
+  })
+  view.editor.view.dispatch(view.editor.state.tr.insertText('\\|y', at))
+  const saved = await view.save()
+  expect(saved.markdown).toContain('| <code>x&#92;&#124;y</code> |')
+  const again = await open(saved.markdown)
+  expect(JSON.stringify(again.editor.getJSON())).toContain('x\\\\|y')
+  expect((await again.save()).markdown).toBe(saved.markdown)
+})
+
 it('Markdown files preserve table cells and inline formatting after edits', async () => {
   const view = await open('| A | B |\n|---|---|\n| **bold** | [link](https://example.com) |\n')
   expect(view.editor.state.doc.firstChild?.type.name).toBe('docTable')

@@ -9,6 +9,8 @@ const f = vi.hoisted(() => ({
   exported: [] as { name: string; mimeType: string; bytes: Uint8Array }[],
   applied: [] as string[][],
   restored: 0,
+  /** ids of files the browser would have to ask for before it reads them */
+  away: [] as string[],
 }))
 vi.mock('@gladoffice/platform', async (original) => {
   const real = await original<typeof import('@gladoffice/platform')>()
@@ -37,14 +39,20 @@ vi.mock('../../src/settings/transfer-app', () => ({
         memory.stored.has(key) ? memory.stored.get(key) : fallback,
       set: async (key: string, value: unknown) => void memory.stored.set(key, value),
     },
-    recentFiles: async () => [{ id: 'a', size: 1500 }],
-    readFile: async (id: string) => ({
-      id,
-      name: 'a.txt',
-      mimeType: 'text/plain',
-      lastModified: 1,
-      bytes: new Uint8Array(1500),
-    }),
+    recentFiles: async () => [
+      { id: 'a', size: 1500 },
+      ...f.away.map((id) => ({ id, size: 9000, away: true })),
+    ],
+    readFile: async (id: string) =>
+      f.away.includes(id)
+        ? undefined
+        : {
+            id,
+            name: 'a.txt',
+            mimeType: 'text/plain',
+            lastModified: 1,
+            bytes: new Uint8Array(1500),
+          },
     recovery: async () => [],
     addFile: async () => void f.restored++,
     putRecovery: async () => void f.restored++,
@@ -139,6 +147,29 @@ it('exporting shows the size and importing lists the categories with the warning
   expect(f.applied).toEqual([['appearance']])
   expect(f.restored).toBe(1)
   expect(byId('settings-import-panel')).toBeNull()
+})
+
+it('a backup without some files says how many, and a whole one says nothing', async () => {
+  notices.splice(0)
+  component = mount(SettingsBackup, { target: document.body })
+  flushSync()
+  fireEvent.click(byId('settings-export-documents'))
+  await settle()
+  fireEvent.click(byId('settings-export'))
+  await vi.waitFor(() => expect(f.exported).toHaveLength(1))
+  await settle()
+  expect(notices).toHaveLength(0)
+  f.away = ['b', 'c']
+  try {
+    fireEvent.click(byId('settings-export'))
+    await vi.waitFor(() => expect(notices).toHaveLength(1))
+    expect(f.exported).toHaveLength(2)
+    expect(notices[0]!.error).toBe(false)
+    expect(noticeText(notices[0]!.message)).toMatch(/^Documents left out of the backup: 2\. /)
+  } finally {
+    f.away = []
+    notices.splice(0)
+  }
 })
 
 it('export says so when the browser refuses its storage', async () => {

@@ -11,6 +11,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { conversions } from '@gladoffice/platform/conversions'
 import { afterAll, describe, expect, it } from 'vitest'
 import {
   GivenFiles,
@@ -162,6 +163,10 @@ describe("the quick bar's calls", () => {
       'a.pdf',
       new Uint8Array(),
     ])
+    for (const { ext } of conversions.flatMap((kind) => kind.targets))
+      expect(() =>
+        checkQuickBarCall('write', { index: 0, name: `a.${ext}` }, new Uint8Array()),
+      ).not.toThrow()
     expect(checkQuickBarCall('pick', { extensions: ['pdf'] }, undefined)).toEqual([['pdf']])
     expect(checkQuickBarCall('open_recent', { id: 'abc' }, undefined)).toEqual(['abc'])
     const refused: [string, unknown, unknown][] = [
@@ -187,6 +192,8 @@ describe("the quick bar's calls", () => {
       ['write', { index: 0, name: 'help.chm' }, new Uint8Array()],
       ['write', { index: 0, name: 'tool.msc' }, new Uint8Array()],
       ['write', { index: 0, name: 'install.run' }, new Uint8Array()],
+      ['write', { index: 0, name: 'setup.tool' }, new Uint8Array()],
+      ['write', { index: 0, name: 'budget.xll' }, new Uint8Array()],
       ['write', { index: 0, name: 'search.searchConnector-ms' }, new Uint8Array()],
       ['write', { index: 0, name: 'noextension' }, new Uint8Array()],
       ['write', { index: 0, name: 'a.pdf.' }, new Uint8Array()],

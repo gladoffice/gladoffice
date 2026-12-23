@@ -5,6 +5,10 @@ export default {
   editor: 'Trình chỉnh sửa 3D',
   cannotOpen: 'Không thể mở {name}: {error}',
   cannotOpenModel: 'Không thể thêm {name}: {error}',
+  notKept:
+    '{name} có những phần sẽ bị bỏ khi lưu tại đây: {list}. Lần Lưu đầu tiên sẽ hỏi nơi lưu, để tệp của bạn không bị ghi đè.',
+  notKeptLinked: '{name} có những phần sẽ bị bỏ khi lưu tại đây: {list}.',
+  otherAnimations: 'hoạt ảnh của các cảnh khác trong tệp',
   notAModel: 'Thả tệp GLB, glTF, OBJ hoặc STL để thêm vào cảnh.',
   noWebgl: 'Trình duyệt này không thể hiển thị 3D: WebGL đang tắt hoặc không có.',
   noCamera: 'Cảnh chưa có camera. Hãy thêm một camera từ Thêm › Camera.',

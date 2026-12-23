@@ -343,6 +343,8 @@ export default {
   safariKeepsCopies:
     'Safari bewaart niet-opgeslagen kopieën 7 dagen; installeer de app om ze te behouden.',
   restoreTabsFailed: 'Geopende tabbladen konden niet worden hersteld: {error}',
+  tabsNotReopened:
+    'Niet opnieuw geopend: {names}. Open via “Recente bestanden”; de browser kan om toestemming vragen.',
   updateReady:
     'Er is een nieuwe versie van GladOffice beschikbaar. Laad opnieuw om de nieuwe versie te gebruiken.',
   newVersionReload:
@@ -461,6 +463,8 @@ export default {
   bridgeDisconnect: 'Loskoppelen',
   errorPermissionDenied:
     'De browser heeft de toestemming geweigerd. Je document is nog geopend; sta toegang toe of gebruik Opslaan als.',
+  errorReadDenied:
+    'Er is geen toestemming gegeven om het bestand te lezen. Open het opnieuw en sta toegang toe.',
   errorStorageFull:
     'De opslag van de browser is vol. Download je document voordat je de opslag wist of dit tabblad sluit.',
   errorStorageUnavailable:
@@ -491,7 +495,6 @@ export default {
   closeTabsRight: 'Tabbladen rechts sluiten',
   closeAllTabs: 'Alle tabbladen sluiten',
   copyName: '{name} (kopie)',
-  renamedOnDisk: 'Bestand op schijf hernoemd naar {name}.',
   renameSavesAnew:
     'Hernoemd naar {name}. Deze browser kan het bestand op schijf niet hernoemen: bij de volgende keer opslaan wordt een nieuw bestand met deze naam geschreven en blijft het oude ongewijzigd.',
   renameSavesAnewDesktop:

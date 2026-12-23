@@ -2,8 +2,9 @@
 // @vitest-environment jsdom
 // The browser bridge between the Sheets controller and the shell: saves go through
 // the shell's EditorHandle.save, and worker sessions are opened only when needed.
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import JSZip from 'jszip'
+import { setToastEmitter, type ToastData } from '@gladoffice/ui/toast-bus'
 import { createSheetsBridge } from '../src/web/bridge'
 import { setModuleLang } from '../src/renderer/i18n/locale'
 import type { OfficeFile } from '@gladoffice/platform'
@@ -1254,6 +1255,9 @@ describe('delimited saves', () => {
       ...delimited(),
       request: vi.fn(async () => ({ fileName: 'Page.json', content: '[{"id":1}]\n' })),
     }
+    const toast = vi.fn<(toast: ToastData) => void>()
+    setToastEmitter(toast)
+    onTestFinished(() => setToastEmitter(null))
     const whole = await mount({ file: json('[{"id":1}]'), delimited: hooks })
     expect(whole.onSaveAsFirst).not.toHaveBeenCalled()
     whole.bridge.dispose()
@@ -1266,11 +1270,23 @@ describe('delimited saves', () => {
     expect(text(copy.bytes)).toBe('[{"id":1}]\n')
     // the shell's own save asks where, so the editor writes
     await expect(bridge.save({ agent: true })).resolves.toMatchObject({ name: 'Page.json' })
+    // a format somebody chose needs no reason; a plain Save does, also once the shell names the
+    // tab's own format
+    await bridge.save({ format: 'json' })
+    expect(toast).not.toHaveBeenCalled()
+    await bridge.save()
+    await bridge.save({ format: 'json', ownFormat: true })
+    expect(toast.mock.calls.map(([shown]) => shown.text)).toEqual([
+      'This file holds more than the sheet shows, so Save asks for a new file.',
+      'This file holds more than the sheet shows, so Save asks for a new file.',
+    ])
     // the file it was saved to holds the table alone
     window.dispatchEvent(
       new CustomEvent('gladoffice-save-complete', { detail: { file: { ...copy } } }),
     )
     await expect(bridge.save({ agent: true, copy: true })).resolves.toBeDefined()
+    await bridge.save()
+    expect(toast).toHaveBeenCalledTimes(2)
     bridge.dispose()
   })
 

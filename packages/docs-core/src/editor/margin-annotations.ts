@@ -24,7 +24,7 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
  *   the right page margin instead of the bubble column; click focuses the
  *   thread in the Comments panel.
  */
-import type { CommentInfo } from '@gladoffice/docx-engine'
+import type { CommentInfo, FormulaDisplay } from '@gladoffice/docx-engine'
 import type { EditorView } from '@tiptap/pm/view'
 import type { Mark as PmMark, Node as PmNode } from '@tiptap/pm/model'
 import { t } from '../i18n/locale'
@@ -156,6 +156,32 @@ function fmtDesc(old: Record<string, unknown>, marks: readonly PmMark[]): string
 
 export type RevItem = { kind: 'del' | 'fmt'; from: number; to: number; text: string }
 
+/** What a "Deleted:" balloon says of a deleted node: its text, or its name in brackets. */
+function deletedText(node: PmNode): string {
+  const { attrs } = node
+  switch (node.type.name) {
+    case 'docInlineMath':
+      return String(attrs.text)
+    case 'docRuby':
+      return String(attrs.base)
+    case 'docInlineImage':
+      return `[${t('ribbonPicture')}]`
+    case 'docNoteRef':
+      return `[${t(attrs.kind === 'endnote' ? 'editorEndnote' : 'editorFootnote')}]`
+    case 'docXeMark':
+      return `[${t('editorIndexEntry', { term: String(attrs.term) })}]`
+    case 'hardBreak':
+      return '↵'
+    // the page preview reads the other protected blocks' deleted runs from their XML
+    case 'docProtected':
+      return attrs.blockType === 'image'
+        ? `[${t('ribbonPicture')}]`
+        : ((attrs.formulaDisplay as FormulaDisplay | null)?.tokens.join('') ?? '')
+    default:
+      return node.text ?? ''
+  }
+}
+
 /**
  * Tracked revisions that live in balloons, in document order, merged over
  * contiguous positions. A deleted paragraph mark bridges [end-1, end+1], so a
@@ -175,11 +201,13 @@ export function revGroupsOf(doc: PmNode): RevItem[] {
       }
       return true
     }
-    if (!node.isText) return true
-    if (node.marks.some((m) => m.type.name === 'del')) {
-      items.push({ kind: 'del', from: pos, to: pos + node.nodeSize, text: node.text ?? '' })
+    const blockDel = node.type.name === 'docProtected' && node.attrs.blockRevision?.kind === 'del'
+    if (blockDel || node.marks.some((m) => m.type.name === 'del')) {
+      const text = deletedText(node)
+      if (text) items.push({ kind: 'del', from: pos, to: pos + node.nodeSize, text })
       return true
     }
+    if (!node.isText) return true
     const rpr = node.marks.find((m) => m.type.name === 'rprChange')
     if (rpr) {
       items.push({

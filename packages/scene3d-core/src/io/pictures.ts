@@ -14,11 +14,15 @@
  */
 import { Texture } from 'three'
 import type { GLTFParser } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { inside } from './gltf'
+import type { Credit } from './rest'
 
 interface Picture {
   /** the encoded picture, as in the file */
   bytes: Uint8Array
   mimeType: string
+  /** the file's own entry of a picture outside it, which has no bytes here */
+  outside?: ImageDef
 }
 
 /** the encoded picture behind a texture's `image`, by that image */
@@ -81,19 +85,32 @@ interface ImageDef {
 /** the parts of three's GLTFParser this file replaces */
 interface ParserParts {
   json: { buffers?: { uri?: string }[]; images?: ImageDef[] }
+  /** three's own picture loader */
+  textureLoader: { isKTX2Loader?: boolean }
   loadBuffer(index: number): Promise<ArrayBuffer>
   loadImageSource(index: number, loader: { isKTX2Loader?: boolean }): Promise<Texture>
 }
 
-/** the encoded picture `index` of the file: from a buffer view or a `data:` URI */
-export async function filePicture(parser: GLTFParser, index: number): Promise<Picture | undefined> {
+/**
+ * the encoded picture `index` of the file: from a buffer view or a `data:` URI; with
+ * `keepOutside`, one outside the file too, as its address
+ */
+export async function filePicture(
+  parser: GLTFParser,
+  index: number,
+  keepOutside: boolean,
+): Promise<Picture | undefined> {
   const def = (parser.json as ParserParts['json']).images?.[index]
   if (def?.bufferView !== undefined) {
     const view = (await parser.getDependency('bufferView', def.bufferView)) as ArrayBuffer
     return { bytes: new Uint8Array(view), mimeType: def.mimeType ?? 'image/png' }
   }
   const data = def?.uri ? dataBytes(def.uri) : undefined
-  return data && { bytes: data.bytes, mimeType: def?.mimeType ?? data.mimeType }
+  if (data) return { bytes: data.bytes, mimeType: def?.mimeType ?? data.mimeType }
+  if (!keepOutside || !def?.uri || inside(def.uri)) return undefined
+  // the type decides which extension its texture needs (WebP, KTX2)
+  const ext = /\.(webp|ktx2)$/i.exec(def.uri)?.[1]?.toLowerCase() ?? 'png'
+  return { bytes: new Uint8Array(), mimeType: def.mimeType ?? `image/${ext}`, outside: def }
 }
 
 /** a texture of `picture` that is only its size: nothing decodes it */
@@ -105,8 +122,11 @@ export function pictureTexture(picture: Picture): Texture {
   return texture
 }
 
-/** GLTFLoader plugin: `data:` buffers read here; pictures kept as bytes (see the header) */
-export function readPictures(parser: GLTFParser) {
+/**
+ * GLTFLoader plugin: `data:` buffers read here; pictures kept as bytes (see the header),
+ * those outside the file as their addresses with `keepOutside` (load.ts, LoadOptions)
+ */
+export const readPictures = (keepOutside: boolean) => (parser: GLTFParser) => {
   const p = parser as unknown as ParserParts
   const loadBuffer = p.loadBuffer.bind(p)
   const loadImageSource = p.loadImageSource.bind(p)
@@ -118,8 +138,9 @@ export function readPictures(parser: GLTFParser) {
   // a browser decodes the picture (KTX2 transcoded) and keeps its bytes beside it
   if (typeof createImageBitmap === 'function') {
     p.loadImageSource = async (index, loader) => {
-      const texture = await loadImageSource(index, loader)
-      const picture = await filePicture(parser, index)
+      const picture = await filePicture(parser, index, keepOutside)
+      // the blank picture in its place is a PNG, whatever the file's own would be
+      const texture = await loadImageSource(index, picture?.outside ? p.textureLoader : loader)
       if (picture && texture.image) pictures.set(texture.image as object, picture)
       return texture
     }
@@ -130,7 +151,7 @@ export function readPictures(parser: GLTFParser) {
   p.loadImageSource = (index) => {
     const known = sources.get(index)
     if (known) return known.then((texture) => texture.clone())
-    const source = filePicture(parser, index).then((picture) => {
+    const source = filePicture(parser, index, keepOutside).then((picture) => {
       if (!picture) throw new Error(`picture ${index} is outside the file`)
       return pictureTexture(picture)
     })
@@ -142,9 +163,9 @@ export function readPictures(parser: GLTFParser) {
 
 /** the parts of three's GLTFWriter this file replaces or uses */
 interface WriterParts {
-  options: { binary?: boolean; animations?: unknown[]; trs?: boolean; copyright?: string | null }
+  options: { binary?: boolean; animations?: unknown[]; trs?: boolean; credit?: Credit }
   json: {
-    asset: { copyright?: string }
+    asset: Credit
     images?: ImageDef[]
     bufferViews?: { buffer: number; byteOffset: number; byteLength: number }[]
     buffers?: { byteLength: number }[]
@@ -190,7 +211,7 @@ function glb(w: WriterParts): ArrayBuffer {
   if (required.length) json.extensionsRequired = required
   const binLength = w.buffers.reduce((n, b) => n + b.byteLength, 0)
   if (json.buffers?.length) json.buffers[0]!.byteLength = binLength
-  if (w.options.copyright) json.asset.copyright = w.options.copyright
+  Object.assign(json.asset, w.options.credit)
   const text = new TextEncoder().encode(JSON.stringify(json))
   const jsonLength = pad4(text.length)
   const binPadded = pad4(binLength)
@@ -227,7 +248,10 @@ export function writePictures(writer: unknown) {
     w.cache.images.set(image, cached)
     if (cached.bytes === undefined) {
       w.json.images ??= []
-      const def = { mimeType: picture.mimeType, bufferView: addView(w, picture.bytes) }
+      const def = picture.outside ?? {
+        mimeType: picture.mimeType,
+        bufferView: addView(w, picture.bytes),
+      }
       cached.bytes = w.json.images.push(def) - 1
     }
     return cached.bytes
@@ -242,7 +266,6 @@ export function writePictures(writer: unknown) {
       maxTextureSize: Infinity,
       animations: [],
       includeCustomExtensions: false,
-      copyright: null,
       ...options,
     } as WriterParts['options']
     if (w.options.animations?.length) w.options.trs = true

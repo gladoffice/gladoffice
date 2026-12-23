@@ -52,6 +52,38 @@ function readFormula(latex: string, build: (latex: string) => PmNode): PmNode {
   }
 }
 
+/**
+ * The formulas of an HTML file as <formula> elements: the `data-latex` nodes our own exports
+ * write, and MathML that carries its LaTeX (KaTeX's, Wikipedia's). Returns how many stay text:
+ * LaTeX outside the parser's subset as its source, MathML without LaTeX as its letters.
+ */
+function readHtmlMath(root: Element): number {
+  let asText = 0
+  // KaTeX draws each formula again beside its MathML
+  root.querySelectorAll('.katex-mathml + .katex-html').forEach((el) => el.remove())
+  for (const el of root.querySelectorAll('[data-type$="-math"][data-latex], math')) {
+    if (!root.contains(el)) continue // the MathML inside a data-latex node
+    const annotation = el.querySelector('annotation[encoding="application/x-tex"]')
+    const latex = (el.getAttribute('data-latex') ?? annotation?.textContent ?? '').trim()
+    if (!latex) {
+      el.querySelectorAll('annotation, annotation-xml').forEach((note) => note.remove())
+      if (el.textContent?.trim()) asText++
+      continue
+    }
+    try {
+      inlineEquationNodeJson(latex)
+      const formula = root.ownerDocument.createElement('formula')
+      formula.textContent = latex
+      el.replaceWith(formula)
+    } catch {
+      asText++
+      const block = el.matches('[data-type="block-math"], [display="block"]')
+      el.replaceWith(block ? `$$${latex}$$` : `$${latex}$`)
+    }
+  }
+  return asText
+}
+
 const INLINE_MARK_TAGS: Record<string, string> = {
   strong: 'bold',
   b: 'bold',
@@ -257,9 +289,14 @@ function parseBlockquote(el: Element): PmNode | null {
 
 /**
  * Parse a restricted HTML fragment returned by the model into top-level PmNodes.
- * Tolerates markdown code fences and plain-text responses.
+ * Tolerates markdown code fences and plain-text responses. `onMathAsText` hears how many
+ * formulas of an HTML file stay text.
  */
-export function parseHtmlFragment(raw: string, numIds: NumIds): PmNode[] {
+export function parseHtmlFragment(
+  raw: string,
+  numIds: NumIds,
+  onMathAsText?: (count: number) => void,
+): PmNode[] {
   let text = raw.trim()
   const fence = /```(?:html)?\s*([\s\S]*?)```/.exec(text)
   if (fence) text = fence[1].trim()
@@ -276,6 +313,8 @@ export function parseHtmlFragment(raw: string, numIds: NumIds): PmNode[] {
   }
 
   const parsed = new DOMParser().parseFromString(trustedHtml(text), 'text/html')
+  const mathAsText = readHtmlMath(parsed.body)
+  if (mathAsText) onMathAsText?.(mathAsText)
   const out: PmNode[] = []
   const pushFormula = (el: Element) => {
     const latex = (el.textContent ?? '').trim()
@@ -306,13 +345,9 @@ export function parseHtmlFragment(raw: string, numIds: NumIds): PmNode[] {
       if (node) out.push(node)
     } else if (tag === 'formula') {
       pushFormula(el)
-    } else if (tag === 'p' || tag === 'div') {
+    } else {
       const inline = parseInline(el, [])
       if (inline.length > 0) out.push(blockNode('docParagraph', {}, inline))
-    } else {
-      // unknown block-ish tag: salvage the text
-      const t = (el.textContent ?? '').trim()
-      if (t) out.push(blockNode('docParagraph', {}, [{ type: 'text', text: t }]))
     }
   })
   return out
@@ -338,6 +373,7 @@ export function parseInlineFragment(raw: string): PmNode[] {
     )
   }
   const parsed = new DOMParser().parseFromString(trustedHtml(`<p>${text}</p>`), 'text/html')
+  readHtmlMath(parsed.body)
   const p = parsed.body.firstElementChild
   return p ? parseInline(p, []) : []
 }

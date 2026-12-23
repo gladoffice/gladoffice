@@ -9,6 +9,7 @@ import { NodeSelection } from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
 import { t } from '../../i18n/locale'
 import {
+  ommlFragmentsOf,
   ommlToMathML,
   patchMathTokens,
   type FieldDisplay,
@@ -315,16 +316,39 @@ export function wireFieldEditing(
   })
 }
 
-/** hover button on display formulas whose LaTeX was recovered: full re-edit */
+/** hover button beside each display formula of the block: full re-edit of its LaTeX */
 export function wireFormulaLatexEdit(
   dom: HTMLElement,
   getNode: () => PmNode,
   getPos: () => number | undefined,
 ): (() => void) | null {
-  // a file's formula has its LaTeX read on click (docs/spec/equations.md, 2)
   const formula = getNode().attrs.formulaDisplay as FormulaDisplay | null
   if (!formula?.latex && !formula?.omml) return null
-  const host = dom.querySelector('.doc-formula-wrap') ?? dom
+  // an equation without content is not drawn, so it has no button
+  const drawn = ommlFragmentsOf(formula.omml ?? '').flatMap((omml, i) =>
+    ommlToMathML(omml) ? [i] : [],
+  )
+  const maths = dom.querySelectorAll('.doc-formula-math > math')
+  if (maths.length < 2) {
+    const button = formulaEditButton(getNode, getPos, drawn[0] ?? 0)
+    ;(dom.querySelector('.doc-formula-wrap') ?? dom).appendChild(button)
+    return () => button.remove()
+  }
+  const buttons = [...maths].map((math, i) => {
+    const button = formulaEditButton(getNode, getPos, drawn[i]!)
+    button.classList.add('doc-formula-edit-line')
+    math.before(button)
+    return button
+  })
+  return () => buttons.forEach((button) => button.remove())
+}
+
+/** opens the block's equation number `index` in the equation dialog */
+function formulaEditButton(
+  getNode: () => PmNode,
+  getPos: () => number | undefined,
+  index: number,
+): HTMLButtonElement {
   const button = document.createElement('button')
   button.className = 'doc-formula-edit'
   button.title = t('editorEditFormulaLatex')
@@ -338,17 +362,18 @@ export function wireFormulaLatexEdit(
     e.preventDefault()
     e.stopPropagation()
     const pos = getPos()
-    const latex = formulaLatex(getNode().attrs.formulaDisplay as FormulaDisplay | null)
+    // a file's formula has its LaTeX read on click (docs/spec/equations.md, 2)
+    const { latex: source, omml } = getNode().attrs.formulaDisplay as FormulaDisplay
+    const latex = formulaLatex({ latex: source, omml: ommlFragmentsOf(omml ?? '')[index] })
     if (typeof pos === 'number' && latex) {
       window.dispatchEvent(
         new CustomEvent('ai-docs-edit-inline-math', {
-          detail: { pos, latex, kind: 'block' },
+          detail: { pos, latex, kind: 'block', index },
         }),
       )
     }
   })
-  host.appendChild(button)
-  return () => button.remove()
+  return button
 }
 
 /** Edit OMML leaf tokens while keeping formula structure outside the editor. */

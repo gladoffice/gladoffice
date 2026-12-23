@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@gladoffice/bridge-protocol": "*",
+    "@gladoffice/platform": "*",
     "@gladoffice/web": "*",
     "electron-updater": "6.8.11"
   },

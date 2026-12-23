@@ -122,6 +122,10 @@ export function texturedGlb(
   if (!outside) json.bufferViews[2]!.byteLength = picture.length
   const bin = pad4(new Uint8Array([...triangle(), ...(outside ? [] : picture)]))
   json.buffers[0] = { byteLength: bin.length }
+  return glbOf(json, bin)
+}
+
+function glbOf(json: object, bin: Uint8Array): Uint8Array {
   const text = pad4(new TextEncoder().encode(JSON.stringify(json)), 0x20)
   const out = new Uint8Array(28 + text.length + bin.length)
   const view = new DataView(out.buffer)
@@ -148,6 +152,21 @@ export function texturedGltf(): Uint8Array {
   return new TextEncoder().encode(JSON.stringify(json))
 }
 
+/** `texturedGltf` with its JSON changed by `change` */
+export function gltfWith(change: (json: Record<string, any>) => unknown): Uint8Array {
+  const json = JSON.parse(new TextDecoder().decode(texturedGltf()))
+  change(json)
+  return new TextEncoder().encode(JSON.stringify(json))
+}
+
+/** `texturedGlb` with its JSON changed by `change` */
+export function glbWith(change: (json: Record<string, any>) => unknown): Uint8Array {
+  const glb = texturedGlb()
+  const { json } = glbPictures(glb)
+  change(json)
+  return glbOf(json, glb.slice(-json.buffers[0].byteLength))
+}
+
 interface GlbImage {
   mimeType?: string
   bytes: Uint8Array
@@ -159,11 +178,12 @@ export function glbPictures(glb: Uint8Array): { json: any; images: GlbImage[] } 
   const jsonLength = view.getUint32(12, true)
   const json = JSON.parse(new TextDecoder().decode(glb.subarray(20, 20 + jsonLength)))
   const bin = glb.subarray(28 + jsonLength)
-  const images = ((json.images ?? []) as { bufferView: number; mimeType?: string }[]).map(
+  const images = ((json.images ?? []) as { bufferView?: number; mimeType?: string }[]).flatMap(
     (image) => {
+      if (image.bufferView === undefined) return []
       const bv = json.bufferViews[image.bufferView]
       const at = bv.byteOffset ?? 0
-      return { mimeType: image.mimeType, bytes: bin.slice(at, at + bv.byteLength) }
+      return [{ mimeType: image.mimeType, bytes: bin.slice(at, at + bv.byteLength) }]
     },
   )
   return { json, images }

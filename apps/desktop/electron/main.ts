@@ -316,9 +316,9 @@ function protect({ list, store }: ReturnType<typeof startOffline>): void {
     keepOnTheApp(contents)
     const links = new ExternalLinks()
     contents.on('input-event', (_, input) => {
-      if (!/^(mouseDown|rawKeyDown|keyDown|gestureTap|touchStart)$/.test(input.type)) return
+      if (!answersPermission(input)) return
       links.input(Date.now())
-      if (contents === window?.webContents && answersPermission(input)) lastInput = Date.now()
+      if (contents === window?.webContents) lastInput = Date.now()
     })
     contents.setWindowOpenHandler(({ url }) => {
       if (links.mayOpen(url, Date.now()))

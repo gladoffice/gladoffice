@@ -22,6 +22,8 @@ export default {
   settingsExport: 'Ekspor pengaturan',
   settingsExportDocuments: 'Cadangkan juga dokumen yang tersimpan di browser ini',
   settingsExportSize: 'sekitar {size}',
+  settingsExportLeftOut:
+    'Dokumen yang tidak disertakan dalam cadangan: {n}. Dokumen tersebut hanya disimpan di disk, dan telah dipindahkan atau dihapus, atau memerlukan izin Anda untuk dibaca. Buka dokumen tersebut dari File terbaru atau, jika telah dipindahkan, dari disk, lalu ekspor lagi.',
   settingsExportKeys: 'Kunci penyedia AI tidak pernah diekspor.',
   settingsImport: 'Impor pengaturan…',
   settingsImportInvalid: 'Ini bukan file pengaturan GladOffice.',

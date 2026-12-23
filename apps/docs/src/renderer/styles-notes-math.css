@@ -43,3 +43,29 @@
   top: 0;
   left: 100%;
 }
+
+/* A display equation beside text takes a line of its own (docs-word-fidelity.md, 6). Full
+   width in line, not a block: the line breaks around it in the file then add no empty lines */
+.doc-inline-math[data-display] {
+  display: inline-flex;
+  box-sizing: border-box;
+  width: 100%;
+  text-indent: 0;
+}
+
+.doc-inline-math[data-display] math {
+  margin: 0 auto;
+}
+
+.doc-inline-math[data-display='left'] math {
+  margin-left: 0;
+}
+
+.doc-inline-math[data-display='right'] math {
+  margin-right: 0;
+}
+
+/* one of several equations: at the height of its own, which follows it in the block */
+.doc-formula-edit.doc-formula-edit-line {
+  top: auto;
+}

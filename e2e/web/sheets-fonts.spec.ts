@@ -160,7 +160,7 @@ test.describe('a slow font', () => {
       app.evaluate(() => (window as unknown as { __drawnInFace?: boolean }).__drawnInFace)
     await expect(app).toHaveAttribute('aria-busy', 'false')
     await expect.poll(drawnInFace).toBe(false)
-    expect(asked).toBeGreaterThan(0)
+    await expect.poll(() => asked).toBeGreaterThan(0)
     release()
     await expect.poll(drawnInFace).toBe(true)
   })
@@ -242,18 +242,21 @@ test('a workbook naming a GladOffice font prints in that font', async ({ page })
   await expect.poll(() => printed.locator('.sheet-page').count()).toBeGreaterThan(0)
   const cell = printed.locator('.sheet-page td', { hasText: 'GladOffice' }).first()
   expect(await cell.evaluate((td) => getComputedStyle(td).fontFamily)).toMatch(/^"?Pacifico/)
-  expect(await printed.evaluate(() => document.fonts.check('16px Pacifico', 'GladOffice'))).toBe(
-    true,
-  )
+  // the frame loads its fonts after its pages are in
+  await expect
+    .poll(() => printed.evaluate(() => document.fonts.check('16px Pacifico', 'GladOffice')))
+    .toBe(true)
   // the face that drew it is our own file, declared in the frame
-  expect(
-    await printed.evaluate(() =>
-      [...document.fonts].some(
-        (face) =>
-          face.family.replace(/^["']|["']$/g, '') === 'Pacifico' && face.status === 'loaded',
+  await expect
+    .poll(() =>
+      printed.evaluate(() =>
+        [...document.fonts].some(
+          (face) =>
+            face.family.replace(/^["']|["']$/g, '') === 'Pacifico' && face.status === 'loaded',
+        ),
       ),
-    ),
-  ).toBe(true)
+    )
+    .toBe(true)
 })
 
 /** The base names of the fonts a PDF embeds. */

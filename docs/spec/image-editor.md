@@ -5112,6 +5112,40 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   (`tests/convert.test.ts`), `image apply writes no colour under fully transparent pixels`
   (`packages/cli/tests/image-trial-fixes.test.ts`), `a picture's page keeps no colour under
 fully transparent pixels` (`apps/pdf/tests/engine/convert.test.ts`).
+- **What a file holds beside the picture** (2026-12-23): nothing the opened file holds is lost
+  without a word.
+  - **Carried** (`src/formats/carry.ts`, loaded by a save of an opened file): the opened
+    file's EXIF and XMP go into a saved JPEG, WebP or PNG, and the text tags, XMP and IPTC of
+    a TIFF into a saved TIFF. The picture is saved upright, so the EXIF and XMP orientation is
+    set to 1; the thumbnails in them are removed, since they show the picture before the edit
+    (a cropped-out face would stay in the file).
+  - **Colour profile:** where our reader hands on the samples as stored (TIFF, PSD, and the
+    command line's PNG), an RGB profile goes into the saved JPEG, WebP, PNG, TIFF or PSD. Where
+    the browser decodes, the pixels are already sRGB: the file's own profile on them would
+    show wrong colours, so it is never written. A file whose profile reaches outside sRGB (Display P3,
+    Adobe RGB) says so as it opens. Its Save goes in place: most phone photos and Mac
+    screenshots are such files, and a save dialog on each would teach people to ignore it.
+  - **Not kept** (`lossesOf`, `src/formats/losses.ts`; a PSD's from `decodePsd`): the other
+    pages of a TIFF (its reduced copies and masks do not count), its Photoshop layers, an
+    animated AVIF's frames (it opens as a still), more than 8 bits a channel, CMYK colours,
+    the EXIF and XMP of an AVIF, the EXIF of a TIFF, and a PSD's smart objects, layer effects
+    we do not draw, blend modes we do not have, clipping and vector masks, adjustment and fill
+    layers we do not have, and guides. The Image tab names them in its notice as the file
+    opens, and its first Save asks where to save (`onSaveAsFirst`, as for a picture scaled
+    down), so the original stays as it is until the user chooses to replace it. A linked tab
+    says it and saves back into its host. The command line warns (`content_not_kept`, and
+    `colors_converted` for the profile), and `image apply` without `--out` refuses such a file,
+    except a batch that only sets a PNG's Info.
+  - Acceptance (`tests/losses.test.ts`): `a multi-page TIFF, an animated AVIF, 16 bits and
+AVIF metadata are named`, `a TIFF's reduced copy is no page`, `a PSD names what it loses, and
+our own PSD nothing`, `a wide-gamut profile is named, sRGB is not`; (`tests/carry.test.ts`):
+    `EXIF and XMP go into JPEG, WebP and PNG upright and without thumbnails`, `a TIFF keeps
+its text tags, XMP and RGB profile`, `a PSD keeps its RGB profile`, `a profile the browser
+already applied is not written`; (`tests/open-notices.test.ts`): `a file with content a save
+drops says so and asks where its first Save goes`, `a linked tab says what a save drops and
+saves back into its host`, `a wide-gamut photo says its colours are converted and saves in
+place`; (`packages/cli/tests/image-losses.test.ts`): `image apply never writes a multi-page
+TIFF or a 16-bit PNG over itself`, `image apply keeps a PNG's colour profile, gamma and EXIF`.
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
   really be written. Safari's canvas cannot encode WebP (it hands back PNG data), so there
   WebP is not offered and a .webp file saves as PNG beside it, counted as unsaved, as for
@@ -5129,7 +5163,8 @@ mirrored as its irot and imir say, once`.
   blend modes, layer masks, groups (nested, with their opacity and blend mode) and the
   adjustment layers PSD has (brightness/contrast, hue/saturation, curves, levels, colour
   balance, black and white, threshold, gradient map, invert) are kept both ways; layer
-  effects, smart objects and vector masks are not (the layer's pixels are). It saves every
+  effects other than ours (Layer styles), smart objects and vector masks are not (the layer's
+  pixels are), and the tab says so (What a file holds beside the picture, above). It saves every
   layer the same way, with the flattened picture for programs that read only that.
 - **GIF out** (gifenc, MIT): one visible layer makes a still picture; more make an
   animation, a frame for each visible layer from the bottom, each drawn over the frames

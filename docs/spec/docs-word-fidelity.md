@@ -365,10 +365,12 @@ footnotes in its fill`
 - **Display or inline.** An `m:oMathPara` is a display equation, and so is a paragraph
   whose only content is a bare `m:oMath`. A bare `m:oMath` next to any text of its
   paragraph, even a space, is inline: it flows with that text. An `m:oMathPara` in a
-  paragraph with text of its own is an inline equation of that paragraph too, so the text
-  is shown, read, exported and kept by an edit; the unedited paragraph saves unchanged, an
-  edited one writes the equation inline. What stands around an equation (a tracked change, a
-  comment, a content control, a link) stays: docs-source-roundtrip.md, Writer hygiene.
+  paragraph with text of its own (sentence, Shift+Enter, equation) is an atom of that
+  paragraph, so the text is shown, read, exported and kept by an edit. The atom is drawn on a
+  line of its own, in display size, and keeps its `m:oMathPara` when the paragraph, the
+  equation or an AI rewrite around it is saved; an edited paragraph writes one `m:oMathPara`
+  for each equation of a wrapper that held several. What stands around an equation (a tracked
+  change, a comment, a content control, a link) stays: docs-source-roundtrip.md, Writer hygiene.
 - **Alignment.** A display equation is placed by `m:oMathParaPr/m:jc`: `left` and
   `right` as given, `center` and `centerGroup` (the default) centred; the paragraph's own
   `w:jc` does not move it.
@@ -381,10 +383,17 @@ Tests:
   `oMathPara jc sets the display equation's alignment`,
   `a bare oMath next to text in its paragraph is an inline run`,
   `text beside a display equation stays in its paragraph, and an edit keeps both`,
+  `several display equations beside text keep a wrapper each`,
   `a display equation inside a table cell is kept`
 - `apps/docs/tests/math-display-align.test.ts`:
   `a display equation is drawn at its m:jc alignment`,
+  `a display equation beside text is drawn as display math at its m:jc alignment`,
   `a display equation inside a table cell is drawn as math`
+- `apps/docs/tests/svelte-insert.test.ts`: `re-editing a display equation beside text keeps its
+m:oMathPara`
+- `apps/docs/tests/ai-formula.test.ts`: `an AI rewrite of the text beside a display equation keeps
+its m:oMathPara`
+- `e2e/web/docs-display-equations.spec.ts`: `a display equation beside text takes a line of its own`
 
 ## 7. Drawing shapes
 

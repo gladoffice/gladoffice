@@ -15,7 +15,14 @@ import type {
 } from '@gladoffice/platform'
 import { agentRender, editorAgent, ownLibrary } from './agent'
 import { SceneController } from './controller.svelte'
-import { agentRecipes, createDoc, exportModel, openDoc, type SceneDocLike } from './core'
+import {
+  OTHER_ANIMATIONS,
+  agentRecipes,
+  createDoc,
+  exportModel,
+  openDoc,
+  type SceneDocLike,
+} from './core'
 import { stringsFor, text, uiLang } from './i18n'
 import Scene3dEditor from './Scene3dEditor.svelte'
 import { EXPORTS, FORMATS, GLB } from './formats'
@@ -109,6 +116,17 @@ export async function mountEditor(
   controller.lang = context.lang
   controller.title = base(name)
   controller.exportFile = (file) => context.exportFile(file)
+  // a file with parts a save leaves out is never saved over unasked; a linked tab's model goes
+  // back into its design, which asking where would cut it from (scene3d.md, Saving and opening)
+  const notKept = original ? (doc.rest?.notKept ?? []) : []
+  if (notKept.length) {
+    if (!context.linked) context.onSaveAsFirst?.()
+    const names = notKept.map((n) => (n === OTHER_ANIMATIONS ? controller.t('otherAnimations') : n))
+    controller.message = controller.t(context.linked ? 'notKeptLinked' : 'notKept', {
+      name: original!.name,
+      list: new Intl.ListFormat(lang).format(names),
+    })
+  }
   props.controller = controller
   const app = mount(Scene3dEditor, { target: container, props })
   context.onTitle(name)

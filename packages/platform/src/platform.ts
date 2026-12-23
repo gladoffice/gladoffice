@@ -165,10 +165,25 @@ function requiredExtensions(file: OfficeFile, extensions?: string[]): string[] |
   return ownExtensions(file.name)
 }
 
-/** Renaming encoded bytes is not a conversion: refused before any writer is opened. */
-function checkExtension(name: string, required: string[] | undefined, operation: string): void {
-  if (!required || required.some((extension) => extension.toLowerCase() === extensionOf(name)))
-    return
+/**
+ * Renaming encoded bytes is not a conversion: refused before any writer is opened. Chromium's
+ * save picker has by then made the `picked` file, or emptied the one that had the name: the
+ * empty file goes.
+ */
+async function checkExtension(
+  handle: BrowserFileHandle,
+  required: string[] | undefined,
+  operation: string,
+  picked: boolean,
+): Promise<void> {
+  const own = extensionOf(handle.name)
+  if (!required || required.some((extension) => extension.toLowerCase() === own)) return
+  if (picked && handle.remove)
+    try {
+      if (!(await handle.getFile()).size) await handle.remove()
+    } catch {
+      // the refusal below is what the user must read
+    }
   const extension = required[0]!
   throw new PlatformError(
     `Choose a filename ending in .${extension}. Changing the extension does not convert this file.`,
@@ -477,7 +492,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       const required = ownExtensions(file.name)
       const handle = await chooseTarget(file.name, 'Export file', required)
       if (handle) {
-        checkExtension(handle.name, required, 'Export file')
+        await checkExtension(handle, required, 'Export file', true)
         await writeTarget(handle, file.bytes)
         return 'file-system'
       }
@@ -546,8 +561,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     }
     // the target must carry the format's extension, in every editor (a folder is named by
     // the user or after the file)
-    if (handle && !isDirectoryHandle(handle))
-      checkExtension(handle.name, requiredExtensions(input, saveOptions.extensions), 'Save file')
+    if (handle && !isDirectoryHandle(handle)) {
+      const required = requiredExtensions(input, saveOptions.extensions)
+      await checkExtension(handle, required, 'Save file', picked)
+    }
     // a file written into a folder is marked so; a file written as a file is not
     const { form: _form, ...plain } = input
     const file: OfficeFile = {
@@ -625,7 +642,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     const handle = (await storage.get<StoredHandle>('handles', id))?.handle
     if (!handle) return undefined
     if (ask) return openAway({ id, handle })
-    const leave = (await handle.queryPermission?.({ mode: 'readwrite' })) ?? 'granted'
+    const leave = (await handle.queryPermission?.({ mode: 'read' })) ?? 'granted'
     // moved or deleted since, or on a platform that never reads a document back
     return leave === 'granted' ? readHandle(handle, id).catch(() => undefined) : undefined
   }
@@ -639,7 +656,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       (await handle.queryPermission(mode)) !== 'granted' &&
       (await handle.requestPermission?.(mode)) !== 'granted'
     )
-      throw new DOMException('Reading the file was not allowed.', 'NotAllowedError')
+      throw new PlatformError('Reading the file was not allowed.', 'read-denied', 'Read file')
     const file = await readHandle(handle, id)
     await keepOpened([{ file, handle: stored }])
     handles.set(id, handle)
@@ -672,42 +689,26 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
     return typeof path === 'string' ? path : undefined
   }
 
-  /** The file's handle and stored copy take the new name (docs/spec/shell.md, Tabs › Names). */
+  /**
+   * The file's stored copy takes the new name (docs/spec/shell.md, Tabs › Names). The file on
+   * disk is not renamed: `FileSystemFileHandle.move()` may replace a file that has the name,
+   * and a handle cannot tell whether there is one.
+   */
   async function renameFile(id: string, name: string): Promise<RenameOutcome> {
     const handle = handles.has(id)
-      ? (handles.get(id) ?? undefined)
+      ? handles.get(id)
       : (await storage.get<StoredHandle>('handles', id))?.handle
-    let outcome: RenameOutcome = handle ? 'save-as' : 'none'
-    // a package folder is not renamed: its next save asks where
-    if (handle && !isDirectoryHandle(handle) && handle.move) {
-      try {
-        if (
-          handle.queryPermission &&
-          (await handle.queryPermission({ mode: 'readwrite' })) !== 'granted' &&
-          (await handle.requestPermission?.({ mode: 'readwrite' })) !== 'granted'
-        )
-          throw new Error('Write permission was denied.')
-        await handle.move(name)
-        outcome = 'moved'
-      } catch {
-        // the handle still names the old file: the next save writes a new one
-      }
-    }
     const stored = await storage.get<StoredFile>('files', id)
     const mutations: StorageMutation[] = []
     if (stored) mutations.push(...keepMutations({ ...stored, file: { ...stored.file, name } }))
-    if (outcome === 'moved')
-      mutations.push({
-        store: 'handles',
-        key: id,
-        value: { id, handle: handle! } satisfies StoredHandle,
-      })
     // The handle still names the old file: a tab reopened from Recent has no Save As
     // promise, so without the handle its next Save asks where instead of overwriting.
-    else if (outcome === 'save-as') mutations.push({ store: 'handles', key: id, delete: true })
+    // A file with no stored copy keeps it: only the handle leads to it, under its old name.
+    if (stored && handle) mutations.push({ store: 'handles', key: id, delete: true })
     if (mutations.length) await storage.write(mutations)
-    if (outcome === 'save-as') handles.set(id, null)
-    return outcome
+    if (!handle) return 'none'
+    handles.set(id, null)
+    return 'save-as'
   }
 
   return {
@@ -730,9 +731,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         }),
       async recall(id) {
         // a tab restored from the last session: its file's handle, so `path` knows it again
-        if (handles.has(id)) return
-        const stored = await storage.get<StoredHandle>('handles', id)
-        if (stored) handles.set(id, stored.handle)
+        if (!handles.has(id)) {
+          const stored = await storage.get<StoredHandle>('handles', id)
+          if (stored) handles.set(id, stored.handle)
+        }
+        return !!handles.get(id)
       },
       path: pathOf,
       diskReader(id) {

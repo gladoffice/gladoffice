@@ -33,6 +33,7 @@ import {
   requires,
 } from './gltf'
 import { filePicture, pictureTexture, readPictures } from './pictures'
+import { leaveOutExtensions, restOf, type ModelRest } from './rest'
 
 export interface LoadedModel {
   object: Object3D
@@ -40,6 +41,8 @@ export interface LoadedModel {
   missing: string[]
   /** the file's animations (glTF; none for OBJ and STL), tracks naming nodes by name */
   animations: AnimationClip[]
+  /** what a glTF holds beside `object` */
+  rest?: ModelRest
 }
 
 /** a transparent 1 × 1 PNG, in place of a picture the model names outside itself */
@@ -53,6 +56,11 @@ const plain = () =>
 export interface LoadOptions {
   /** the view's renderer, for KTX2 textures; without it they are left blank and named */
   renderer?: WebGLRenderer
+  /**
+   * the model is saved as the file it was read from: its outside pictures, blank here, are
+   * written as the addresses the file has. A model that goes elsewhere never carries them.
+   */
+  keepOutside?: boolean
 }
 
 export async function loadModel(
@@ -136,13 +144,13 @@ const binaryStl = (bytes: Uint8Array) =>
  * in place of three's KTX2 reader where nothing transcodes: each KTX2 texture blank, its
  * picture kept as bytes when it is inside the file (written back unchanged, pictures.ts)
  */
-const blankKtx2 = (parser: GLTFParser) => ({
+const blankKtx2 = (keepOutside: boolean) => (parser: GLTFParser) => ({
   name: 'KHR_texture_basisu',
   loadTexture(index: number) {
     const json = parser.json as GltfJson
     const source = json.textures?.[index]?.extensions?.KHR_texture_basisu?.source
     if (source === undefined) return null
-    return filePicture(parser, source).then((picture) => {
+    return filePicture(parser, source, keepOutside).then((picture) => {
       const texture = picture
         ? pictureTexture({ ...picture, mimeType: 'image/ktx2' })
         : new Texture()
@@ -175,12 +183,16 @@ async function loadGltf(
     blobs.push(blob)
     return blob
   })
-  const loader = new GLTFLoader(manager).register(readPictures)
-  const { renderer } = options
+  const { renderer, keepOutside = false } = options
+  let notKept: string[] = []
+  const loader = new GLTFLoader(manager).register(readPictures(keepOutside)).register((parser) => {
+    notKept = leaveOutExtensions(parser.json as GltfJson)
+    return { name: 'gladoffice_rest' }
+  })
   // KTX2 is transcoded for a renderer; without one its pictures are left blank and named
   const names = neededDecoders(json).filter((decoder) => decoder !== 'KTX2' || renderer)
   if (!renderer && requires(json, 'KTX2')) {
-    loader.register(blankKtx2)
+    loader.register(blankKtx2(keepOutside))
     missing.push(...ktx2Pictures(json))
   }
   const dispose = names.length
@@ -194,6 +206,7 @@ async function loadGltf(
       object: gltf.scene,
       missing: outside.length ? outside : missing,
       animations: gltf.animations,
+      rest: restOf(gltf, json, notKept),
     }
   } catch {
     throw new ModelError('unreadable')

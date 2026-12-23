@@ -556,6 +556,8 @@ export const vi = {
   appJsonNotTable: 'JSON này không phải là bảng.',
   appJsonExportNeedsFullLoad: 'Xuất JSON cần sổ làm việc được tải đầy đủ — vui lòng đợi tải xong.',
   appJsonExportTooLarge: 'Trang tính quá lớn để lưu dưới dạng JSON.',
+  appSaveMoreThanShown:
+    'Tệp này chứa nhiều hơn những gì trang tính hiển thị, nên lệnh Lưu yêu cầu một tệp mới.',
   appHtmlExportNeedsFullLoad: 'Xuất HTML cần sổ làm việc được tải đầy đủ — vui lòng đợi tải xong.',
   appHtmlExportTooLarge: 'Trang tính quá lớn để xuất dưới dạng HTML.',
   appHtmlExportCanceled: 'Đã hủy xuất HTML.',

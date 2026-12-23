@@ -5,6 +5,10 @@ export default {
   editor: '3D editor',
   cannotOpen: 'Soubor {name} se nepodařilo otevřít: {error}',
   cannotOpenModel: 'Soubor {name} se nepodařilo přidat: {error}',
+  notKept:
+    'Soubor {name} obsahuje části, které se při uložení odsud vynechají: {list}. Při prvním uložení se zobrazí dotaz, kam soubor uložit, aby se váš soubor nepřepsal.',
+  notKeptLinked: 'Soubor {name} obsahuje části, které se při uložení odsud vynechají: {list}.',
+  otherAnimations: 'animace jeho ostatních scén',
   notAModel: 'Přetažením souboru GLB, glTF, OBJ nebo STL ho přidáte do scény.',
   noWebgl: 'Tento prohlížeč nemůže zobrazit 3D: WebGL je vypnuté nebo chybí.',
   noCamera: 'Scéna nemá kameru. Přidejte ji přes Přidat › Kamera.',

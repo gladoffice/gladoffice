@@ -6,6 +6,7 @@ import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
 import { saveBytes } from '../src/codec'
 import { PictureDoc } from '../src/doc'
 import { PngTextError, readPngInfo, readPngPaper } from '../src/formats/png-info'
+import { exifBlock, jpegFile } from './file-parts'
 import { solid } from './harness'
 
 const encoded = encodePng(2, 2, new Uint8Array(16).fill(0))
@@ -72,6 +73,14 @@ describe('saveBytes', () => {
     expect(error?.cause).toBeInstanceOf(PngTextError)
     // without words, the reader's own error
     await expect(saveBytes(picture(), 'image/png', undefined, opened)).rejects.toThrow(PngTextError)
+  })
+
+  it("a PNG takes the opened JPEG's EXIF, and a BMP has no room for it", async () => {
+    const photo = jpegFile({ exif: exifBlock() })
+    const bytes = await saveBytes(picture(), 'image/png', undefined, photo)
+    expect(Buffer.from(bytes).includes('Kamera')).toBe(true)
+    const bmp = await saveBytes(picture(), 'image/bmp', undefined, photo)
+    expect(Buffer.from(bmp).includes('Kamera')).toBe(false)
   })
 
   it('a plain PNG and a JPEG are the bytes the encoder wrote', async () => {

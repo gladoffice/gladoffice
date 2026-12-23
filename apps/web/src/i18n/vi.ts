@@ -339,6 +339,8 @@ export default {
     'Số tệp đã khôi phục từ bản cục bộ: {n}. Hãy lưu một bản sao để giữ công việc bên ngoài trình duyệt này.',
   safariKeepsCopies: 'Safari giữ bản sao chưa lưu trong 7 ngày; hãy cài ứng dụng để giữ lâu hơn.',
   restoreTabsFailed: 'Không khôi phục được các thẻ đang mở: {error}',
+  tabsNotReopened:
+    'Chưa mở lại: {names}. Hãy mở từ “Tệp gần đây”; trình duyệt có thể yêu cầu quyền.',
   updateReady: 'Đã có phiên bản mới của GladOffice. Hãy tải lại để dùng phiên bản mới.',
   newVersionReload: 'Đã có phiên bản mới của GladOffice. Hãy tải lại để tiếp tục.',
   reload: 'Tải lại',
@@ -453,6 +455,7 @@ export default {
   bridgeDisconnect: 'Ngắt kết nối',
   errorPermissionDenied:
     'Trình duyệt đã từ chối cấp quyền. Tài liệu của bạn vẫn đang mở; hãy cho phép truy cập hoặc dùng Lưu dưới dạng.',
+  errorReadDenied: 'Việc đọc tệp không được cho phép. Hãy mở lại tệp và cho phép truy cập.',
   errorStorageFull:
     'Bộ nhớ của trình duyệt đã đầy. Hãy tải tài liệu xuống trước khi xóa bộ nhớ hoặc đóng thẻ này.',
   errorStorageUnavailable:
@@ -482,7 +485,6 @@ export default {
   closeTabsRight: 'Đóng các thẻ bên phải',
   closeAllTabs: 'Đóng tất cả các thẻ',
   copyName: '{name} (bản sao)',
-  renamedOnDisk: 'Đã đổi tên tệp trên ổ đĩa thành {name}.',
   renameSavesAnew:
     'Đã đổi tên thành {name}. Trình duyệt này không thể đổi tên tệp trên ổ đĩa: lần Lưu tiếp theo sẽ ghi một tệp mới với tên này và giữ nguyên tệp cũ.',
   renameSavesAnewDesktop:

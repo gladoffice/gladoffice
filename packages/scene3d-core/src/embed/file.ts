@@ -13,13 +13,13 @@ export async function readModelFile(
   file: File,
 ): Promise<{ glb: Uint8Array; bounds: Model3dBounds }> {
   const bytes = new Uint8Array(await file.arrayBuffer())
-  const { object } = await loadModel(bytes, file.name)
+  const { object, rest } = await loadModel(bytes, file.name)
   try {
     // written again without its outside pictures: the .glad reader refuses a model that
     // names an outside file, and an exported site would fetch it. Not on `missing`: that
     // also names the KTX2 pictures inside the file when nothing transcodes them.
     const keep = /\.glb$/i.test(file.name) && !outsideFiles(gltfJson(bytes)).length
-    const glb = keep ? bytes : await saveModel(object, 'glb')
+    const glb = keep ? bytes : await saveModel(object, 'glb', rest?.credit)
     const box = new Box3().setFromObject(object)
     const sphere = box.isEmpty() ? null : box.getBoundingSphere(new Sphere())
     return {

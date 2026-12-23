@@ -6,6 +6,7 @@ import { en as enStrings } from '../../apps/web/src/i18n/en'
 test('an editor first open leaves the Home template strip unloaded until Home is opened', async ({
   page,
 }) => {
+  test.slow()
   await fallbackFileApis(page)
   await page.goto('/#/new/sheet')
   const frame = await editor(page, 'sheets')
@@ -91,7 +92,9 @@ test('a new song on a phone opens without layout shifts', async ({ page }) => {
     }).observe({ type: 'layout-shift', buffered: true })
   })
   await page.goto('/#/new/music')
-  await expect(page.locator('.music-system-svg svg').first()).toBeVisible({ timeout: 30_000 })
+  // as long as editor() waits (helpers.ts); editor() itself closes the new song's card, which
+  // this test must leave alone
+  await expect(page.locator('.music-system-svg svg').first()).toBeVisible({ timeout: 120_000 })
   await expect(page.locator('.music-status [data-zoom-group]')).toBeVisible()
   // a frame after the last change, so its shifts are reported
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done))))

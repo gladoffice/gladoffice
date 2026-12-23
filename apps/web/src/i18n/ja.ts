@@ -341,6 +341,8 @@ export default {
   safariKeepsCopies:
     'Safariは未保存のコピーを7日間保持します。長期保存にはアプリをインストールしてください。',
   restoreTabsFailed: '開いていたタブを復元できませんでした: {error}',
+  tabsNotReopened:
+    '再び開けませんでした: {names}。「最近のファイル」から開いてください。ブラウザーがアクセス許可を求める場合があります。',
   updateReady:
     'GladOfficeの新しいバージョンが利用できます。新しいバージョンを使うには再読み込みしてください。',
   newVersionReload:
@@ -457,6 +459,8 @@ export default {
   bridgeDisconnect: '切断',
   errorPermissionDenied:
     'ブラウザーがアクセス許可を拒否しました。ドキュメントは開いたままです。アクセスを許可するか、名前を付けて保存を使用してください。',
+  errorReadDenied:
+    'ファイルの読み取りが許可されませんでした。もう一度開いて、アクセスを許可してください。',
   errorStorageFull:
     'ブラウザーのストレージがいっぱいです。ストレージを消去するかこのタブを閉じる前に、ドキュメントをダウンロードしてください。',
   errorStorageUnavailable:
@@ -486,7 +490,6 @@ export default {
   closeTabsRight: '右側のタブを閉じる',
   closeAllTabs: 'すべてのタブを閉じる',
   copyName: '{name}（コピー）',
-  renamedOnDisk: 'ディスク上のファイル名を{name}に変更しました。',
   renameSavesAnew:
     '名前を{name}に変更しました。このブラウザーではディスク上のファイル名を変更できません。次に保存すると、この名前の新しいファイルが書き込まれ、元のファイルはそのまま残ります。',
   renameSavesAnewDesktop:

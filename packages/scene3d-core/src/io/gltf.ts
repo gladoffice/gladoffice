@@ -23,6 +23,12 @@ export interface GltfJson {
   textures?: { extensions?: { KHR_texture_basisu?: { source?: number } } }[]
   extensionsRequired?: string[]
   extensionsUsed?: string[]
+  asset?: { version?: string; copyright?: unknown; extras?: unknown }
+  scene?: number
+  scenes?: { name?: string; nodes?: number[] }[]
+  nodes?: { children?: number[] }[]
+  materials?: unknown[]
+  animations?: { channels: { target: { node?: number } }[] }[]
 }
 
 /** a URI the viewer reads itself (inside the file); anything else would be a request */

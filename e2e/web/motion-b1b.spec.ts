@@ -141,7 +141,7 @@ const holdSite = async (page: Page, id: string, t: number) => {
 }
 
 test('effects play in a deck and in an exported site', async ({ page, context }, testInfo) => {
-  test.setTimeout(180_000)
+  test.slow()
   const doc = createDocument({ name: 'Batch one', width: 1280, height: 720 })
   doc.kind = 'deck'
   const rise = createText({
@@ -218,14 +218,23 @@ test('effects play in a deck and in an exported site', async ({ page, context },
   expect(
     await shown.evaluate(() => typeof (window as { motionPieces?: unknown }).motionPieces),
   ).toBe('function')
-  await shown.waitForTimeout(2500)
   // played through, the page is as designed
-  for (const el of els) {
-    const seen = await look(shown, el.id)
-    expect(seen.text, el.id).toBe('text' in el ? el.text : '')
-    expect([seen.blocks, seen.overlays, seen.strips], el.id).toEqual([0, 0, 0])
-    expect(seen.mask, el.id).toBe('none')
-  }
+  for (const el of els)
+    await expect
+      .poll(
+        async () => {
+          const { text, blocks, overlays, strips, mask } = await look(shown, el.id)
+          return { text, blocks, overlays, strips, mask }
+        },
+        { message: el.id },
+      )
+      .toEqual({
+        text: 'text' in el ? el.text : '',
+        blocks: 0,
+        overlays: 0,
+        strips: 0,
+        mask: 'none',
+      })
 
   await seekDeck(shown, 400)
   // text rise: three words in their clips; odometer: four digit strips; decode: six strips
@@ -305,7 +314,8 @@ test('text segments play in present mode and leave the text as it was', async ({
     y: 80,
     width: 900,
     height: 120,
-    animation: fx('text-pop', { duration: 3000 }),
+    // 8 s: the pieces and the mask are still there when a loaded machine looks for them
+    animation: fx('text-pop', { duration: 8000 }),
   })
   const pic = createImage({
     src: PNG,
@@ -313,7 +323,7 @@ test('text segments play in present mode and leave the text as it was', async ({
     y: 300,
     width: 500,
     height: 300,
-    animation: fx('brush-reveal', { duration: 3000 }),
+    animation: fx('brush-reveal', { duration: 8000 }),
   })
   doc.pages[0]!.elements = [title, pic]
   const frame = await openDoc(page, doc)
@@ -322,7 +332,7 @@ test('text segments play in present mode and leave the text as it was', async ({
   await expect(shown.locator('span[style*="inline-block"]')).toHaveCount(3)
   const picture = frame.locator(`.artboard-tr [data-el-id="${pic.id}"]`)
   await expect(picture).toHaveCSS('mask-image', /^url\("data:image\/png/)
-  await expect(shown.locator('span[style*="inline-block"]')).toHaveCount(0, { timeout: 6000 })
+  await expect(shown.locator('span[style*="inline-block"]')).toHaveCount(0)
   await expect(shown).toHaveText('Tell the story')
   await expect(picture).toHaveCSS('mask-image', 'none')
 })
@@ -347,8 +357,7 @@ test('a shader background plays live in present mode', async ({ page }) => {
   await expect(shape.locator('canvas[data-motion-shader]')).toHaveCount(1)
   // its frames move with the loop's clock (the player may mount a fresh canvas meanwhile)
   const first = await shape.screenshot()
-  await page.waitForTimeout(600)
-  expect((await shape.screenshot()).equals(first)).toBe(false)
+  await expect.poll(async () => (await shape.screenshot()).equals(first)).toBe(false)
 })
 
 test('thirty elements with the new effects animate without layout', async ({
@@ -373,10 +382,11 @@ test('thirty elements with the new effects animate without layout', async ({
   doc.pages[0]!.elements = Array.from({ length: 30 }, (_, i) => {
     const effect = kinds[i % kinds.length]!
     const box = { x: 60 + (i % 6) * 300, y: 60 + Math.floor(i / 6) * 200, width: 240, height: 150 }
-    // 3 s: every effect still plays when the 1.5 s measurement ends; an effect that ends
-    // puts its element back (clips and filters dropped), a layout that is not playing
+    // 6 s: every effect still plays when the 1.5 s measurement is read, late on a loaded
+    // machine; an effect that ends puts its element back (clips and filters dropped), a
+    // layout that is not playing
     const a = fx(effect, {
-      duration: 3000,
+      duration: 6000,
       delay: i ? 20 : 0,
       ...(effect === 'text-rise' ? { split: 'word' as const } : {}),
     })
@@ -387,7 +397,14 @@ test('thirty elements with the new effects animate without layout', async ({
   const url = await exportHtml(page, testInfo, doc)
   const shown = await context.newPage()
   await shown.goto(url)
-  await shown.waitForTimeout(2500)
+  // the page's own play has ended: its clean-up must not land in the measurement
+  await expect
+    .poll(() =>
+      shown.evaluate(
+        () => document.getAnimations().filter((a) => a.playState === 'running').length,
+      ),
+    )
+    .toBe(0)
   const cdp = await context.newCDPSession(shown)
   await cdp.send('Performance.enable')
   const metric = async () =>

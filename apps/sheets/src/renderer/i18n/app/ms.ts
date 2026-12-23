@@ -567,6 +567,8 @@ export const ms = {
   appJsonExportNeedsFullLoad:
     'Eksport JSON memerlukan buku kerja yang dimuatkan sepenuhnya — tunggu sehingga pemuatan selesai.',
   appJsonExportTooLarge: 'Helaian terlalu besar untuk disimpan sebagai JSON.',
+  appSaveMoreThanShown:
+    'Fail ini mengandungi lebih daripada yang dipaparkan helaian, jadi Simpan meminta fail baharu.',
   appHtmlExportNeedsFullLoad:
     'Eksport HTML memerlukan buku kerja yang dimuatkan sepenuhnya — tunggu sehingga pemuatan selesai.',
   appHtmlExportTooLarge: 'Helaian terlalu besar untuk dieksport sebagai HTML.',
