@@ -252,7 +252,8 @@ mid-sound`); a struck or plucked recording that opens loud opens at its attack, 
   playing, `a held note starts without the noise of its recording being cut`. In
   `doubleBass.bin` E2 and B flat 2 (pp) and B flat 3 and C sharp 4 (mf) were analysed this way on
   2026-12-23; the other notes and models come from the analysis before it, and only the noise of their
-  first 35 ms was measured again that day, for the bowed strings but the cello, and for the brass, harmonica, flute and saxophone. It
+  first 35 ms was measured again that day, for the bowed strings but the cello (`cello.bin` was analysed
+  again whole), and for the brass, harmonica, flute and saxophone. It
   was replaced in `violin.bin`, `viola.bin`, `doubleBass.bin`, `tuba.bin` and `winds-harmonica.bin`
   (but not in the notes the fingerprint plays: F sharp 2 of the tuba, B flat 2 and C sharp 3 of the
   double bass, mf and ff). In the trumpet, French horn, trombone, flute and saxophone models it would
@@ -286,8 +287,7 @@ grid point. A held instrument's recording keeps the level of its sustain point a
 silence there), so a pitch between a shorter and a longer recording holds its level, slurred
 or long; a sustain point more than 6 dB under the grid point before it lies in the recording's
 release, and the point before is held instead (`modelOf`; `music synth holds a long wind or
-brass note on every pitch`). Only `ney` is not repaired: a long or slurred note of its still sinks
-between such recordings, as the repair would change its released fingerprint. A slurred note enters at the held level, without the attack: at default
+brass note on every pitch`). A slurred note enters at the held level, without the attack: at default
 parameters and velocity 0.6 it is on every pitch of the solo bowed strings at most 6 dB under
 the same note bowed (`music synth keeps a slurred note within 6 dB of its bowed level on every
 pitch`). A separate stroke of the strings built on the Iowa notes shorter than 0.4 s plays the
@@ -420,6 +420,10 @@ weaker than the same note at velocity 1`). Up to velocity 1 nothing changes.
   velocity up to 8 dB louder. `harmonica`, `tuba`, `doubleBass`: no tick at the start of soft notes.
   Not faults, measured the same day: `nylonGuitar` and `steelGuitar` are less uneven than the recorded
   guitar, and fade from E5 up as it does; the `piano`'s soft F6 and G6 are in the recordings.
+- **Corrections of 2026-12-23, in place, two fingerprints written again:** `ney` holds long and
+  slurred notes like the other winds (up to 18 dB too soft before); a separate `cello` note from
+  C4 to F5 no longer starts with a noise tick (`music synth starts a separate cello note from C4
+to F5 without a noise tick`).
 - Shared parts of the chain (mixing, reverb, master) follow the same rule: a change that
   would alter how an existing score sounds is a new option or a new default for new
   scores, never a change of an existing one.
