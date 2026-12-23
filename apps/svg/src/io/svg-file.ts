@@ -189,7 +189,7 @@ function* importedProject(
     result = yield* importSvgSteps(svg, { measureBBox: measureMarkupBBox, boneGroups })
   } finally {
     // The measurer mounts the imported document off-screen; drop it once done.
-    releaseMarkupMeasurements()
+    if (typeof svg !== 'string') releaseMarkupMeasurements(svg)
   }
   const stem = fileName.replace(/\.svg$/i, '')
   const project = {
@@ -280,9 +280,12 @@ export function drawingFromMarkup(text: string, name: string) {
 export const readSvgFile = (text: string, fileName: string): OpenedSvg =>
   atOnce(readSvgSteps(text, fileName))
 
-/** `readSvgFile` with the page answering in between; nothing is half read when it ends. */
-export const readSvgFileInSlices = (text: string, fileName: string): Promise<OpenedSvg> =>
-  inSlices(readSvgSteps(text, fileName))
+/** `readSvgFile` with the page answering in between; an aborted `signal` stops and rejects it. */
+export const readSvgFileInSlices = (
+  text: string,
+  fileName: string,
+  signal?: AbortSignal,
+): Promise<OpenedSvg> => inSlices(readSvgSteps(text, fileName), signal)
 
 function* readSvgSteps(text: string, fileName: string): Generator<void, OpenedSvg> {
   const document = parse(text)

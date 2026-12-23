@@ -120,8 +120,10 @@ right-click`.
   in 12 ms slices (`readSvgFileInSlices`: one generator, which the CLI, the agent and Code mode
   run at once as `readSvgFile`, so the model is the same; it needs the DOM and measures text and
   kept markup in the page, so it cannot run in a worker). The editor mounts once the whole
-  drawing is read: until then the tab is loading, with nothing to edit, undo or save, and a tab
-  closed meanwhile never shows one. The canvas then first draws 500 layers of the whole drawing,
+  drawing is read: until then the tab is loading, with nothing to edit, undo or save. A tab
+  closed meanwhile stops the reading (`EditorContext.closed`) and shows no notice. Kept markup is
+  measured in one hidden, unanimated copy per file, so two files opened together do not disturb each
+  other. The canvas then first draws 500 layers of the whole drawing,
   whatever groups they are in, then half as many more a turn, in drawing order, until it is whole
   (`CanvasStage/first-draw.svelte.ts`). A layer added meanwhile, and every change after it or
   in a smaller drawing, draws at once. The model, the Layers panel, undo, saving and exports have
@@ -132,7 +134,9 @@ in order, then whole`, `an edit and its undo during the first draw show at once,
 still comes`, `a layer added after the first draw shows at once`
   (`CanvasStage.first-draw.test.ts`), `the import parses the markup once`, `a file read in slices
 is the same drawing, two at once too, and the page gets turns` (`io/svg-file.test.ts`), `a file
-still being read has no editor yet, and none that shows a part of it` (`mount.test.ts`); E2E
+still being read has no editor yet, and none that shows a part of it`, `a tab closed while its file is read stops the
+reading and shows no notice` (`mount.test.ts`), `two drawings imported in turn are each mounted once,
+still, and one stopped leaves none` (`utils/svg-measure.test.ts`); E2E
   (`e2e/web/large-open.spec.ts`): `a large SVG opens whole in the SVG Vector editor and as a
 picture`, `large SVGs opened together, one closed while it loads, open whole`.
 - **State:** all editor state is per instance (several SVG tabs at once), created by

@@ -1823,7 +1823,7 @@ where the browser has it`, `yieldToMain falls back to a new task without schedul
   in 12 ms slices, each a task of its own, and `atOnce` where nothing waits (the CLI, a
   worker). Users: the first template search, the SVG import, 7z, zip and WOFF2 in the viewers, the WAV reader,
   the password hash of encrypted Word files. Acceptance: `inSlices lets other tasks run
-between slices and returns the result`, `inSlices stops at the next slice once aborted`
+between slices and returns the result`, `inSlices stops at the next slice once aborted, and the steps clean up`
   (`packages/platform/tests/slices.test.ts`).
 - **Feedback paints before heavy work.** A long action sets its busy state or progress,
   then awaits `nextPaint()` (same module: a task after the next animation frame, or 100 ms

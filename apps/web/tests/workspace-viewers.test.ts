@@ -114,6 +114,24 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
+it('closing a tab while its editor mounts tells the editor, whose refusal is no failure', async () => {
+  const tab = workspace.createTab('ebook', book)
+  let mounting = () => {}
+  const started = new Promise<void>((resolve) => (mounting = resolve))
+  const opening = workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: (_container: HTMLElement, { closed }: EditorContext) =>
+      new Promise<EditorHandle>((_, reject) => {
+        closed!.addEventListener('abort', () => reject(closed!.reason))
+        mounting()
+      }),
+  }))
+  await started
+  await workspace.closeTab(tab)
+  await opening
+  expect(tab.failure).toBeUndefined()
+  expect(tab.mounted).toBe(false)
+})
+
 it("a viewer's Save As keeps the tab on the original file", async () => {
   const tab = await mounted()
   f.askSaveFormat.mockResolvedValueOnce(formats[1])

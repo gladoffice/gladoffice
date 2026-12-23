@@ -29,9 +29,9 @@ export async function openSvgText(
   editor: Editor,
   text: string,
   fileName: string,
-  context: Pick<EditorContext, 'onSaveAsFirst' | 'onImportReport' | 'onNewerFormat'>,
+  context: Pick<EditorContext, 'onSaveAsFirst' | 'onImportReport' | 'onNewerFormat' | 'closed'>,
 ): Promise<void> {
-  const opened = await readSvgFileInSlices(text, fileName)
+  const opened = await readSvgFileInSlices(text, fileName, context.closed)
   editor.document.replaceProject(opened.project, true)
   resetView(editor, opened.fromMetadata ? defaultModeForProject(opened.project) : 'design')
   // a newer GladOffice's drawing is never saved over (svg-editor.md, Model version)

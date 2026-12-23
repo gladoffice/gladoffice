@@ -5,6 +5,7 @@ import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platfo
 import { serializeSvgFile, readSvgFile } from './io/svg-file'
 import { createDefaultProject, createRect } from './model/factories'
 import type { Project } from './model/types'
+import { Editor as SvgEditor } from './store/editor.svelte'
 import { mountEditor } from './index'
 
 const SOURCE =
@@ -75,6 +76,21 @@ describe('opening', () => {
     // unedited, it saves as the bytes it was opened from
     expect((await handle!.save())!.bytes).toBe(ctx.file!.bytes)
     handle!.dispose()
+    host.remove()
+  })
+
+  it('a tab closed while its file is read stops the reading and shows no notice', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const closed = new AbortController()
+    const toasts = vi.spyOn(SvgEditor.prototype, 'showToasts')
+    // a script is left out, which a notice says
+    const file = svgFile(SOURCE.replace('</svg>', '<g><script>1</script></g></svg>'))
+    const mounting = mountEditor(host, { ...context(file), closed: closed.signal })
+    closed.abort()
+    await expect(mounting).rejects.toMatchObject({ name: 'AbortError' })
+    expect(toasts).not.toHaveBeenCalled()
+    expect(host.childElementCount).toBe(0)
+    toasts.mockRestore()
     host.remove()
   })
 })
