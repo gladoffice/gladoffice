@@ -364,7 +364,14 @@ footnotes in its fill`
 
 - **Display or inline.** An `m:oMathPara` is a display equation, and so is a paragraph
   whose only content is a bare `m:oMath`. A bare `m:oMath` next to any text of its
-  paragraph, even a space, is inline: it flows with that text. An `m:oMathPara` in a
+  paragraph, even a space, is inline: it flows with that text. This follows every edit, as in
+  Word (a math zone that fills its paragraph is a display one: Murray Sargent, "The Math
+  Paragraph"): the equation left after Accept or Reject, or once the text beside it is
+  deleted, is drawn as a display equation at once, and text typed beside it makes it inline
+  again. A tracked equation counts as an equation, so one that replaces another is a display
+  one before Accept too; how Word draws those two is not verified. A display equation in a
+  paragraph has the font of a display equation block. Only the drawing
+  changes (a decoration of the line-factor plugin): the file keeps its bare `m:oMath`. An `m:oMathPara` in a
   paragraph with text of its own (sentence, Shift+Enter, equation) is an atom of that
   paragraph, so the text is shown, read, exported and kept by an edit. The atom is drawn on a
   line of its own, in display size, and keeps its `m:oMathPara` when the paragraph, the
@@ -390,7 +397,11 @@ Tests:
 - `apps/docs/tests/math-display-align.test.ts`:
   `a display equation is drawn at its m:jc alignment`,
   `a display equation beside text is drawn as display math at its m:jc alignment`,
-  `a display equation inside a table cell is drawn as math`
+  `a display equation inside a table cell is drawn as math`,
+  `the bare equation left after Accept or Reject is a display equation at once`,
+  `a bare equation is inline while text stands beside it, and a display one without`,
+  `a bare equation alone in a table cell is a display equation`,
+  `a display equation in a paragraph has the font of a display equation block`
 - `apps/docs/tests/svelte-insert.test.ts`: `re-editing a display equation beside text keeps its
 m:oMathPara`
 - `apps/docs/tests/ai-formula.test.ts`: `an AI rewrite of the text beside a display equation keeps

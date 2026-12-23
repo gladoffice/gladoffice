@@ -6,6 +6,7 @@ import { PressSelectionSync } from '../press-selection'
 import { Node } from '@tiptap/core'
 import { UndoRedo } from '@tiptap/extensions'
 import type { Node as PmNode } from '@tiptap/pm/model'
+import type { Decoration } from '@tiptap/pm/view'
 import {
   cssAutoLineMult,
   cssLeadTop,
@@ -530,22 +531,24 @@ export const DocInlineMath = Node.create({
     return ['span', inlineMathDomAttrs(node), String(node.attrs.text ?? '')]
   },
   addNodeView() {
-    return ({ node, getPos }) => {
+    return ({ node, getPos, decorations }) => {
       let currentNode = node
       const dom = document.createElement('span')
-      const render = () => {
+      const render = (decos: readonly Decoration[]) => {
+        // set by the line-factor plugin, which sees what stands beside the equation
+        const alone = decos.some((deco) => deco.spec.displayMath)
         // the view may be updated to another equation, which is not a display one
         dom.removeAttribute('data-display')
-        for (const [key, value] of Object.entries(inlineMathDomAttrs(currentNode))) {
+        for (const [key, value] of Object.entries(inlineMathDomAttrs(currentNode, alone))) {
           dom.setAttribute(key, value)
         }
         // rebuilt from the OMML by the escaping converter, never a stored markup string
         const omml = String(currentNode.attrs.omml ?? '')
-        const mathml = omml ? inlineMathML(omml) : ''
+        const mathml = omml ? inlineMathML(omml, alone) : ''
         if (mathml) dom.innerHTML = trustedHtml(mathml)
         else dom.textContent = String(currentNode.attrs.text ?? '')
       }
-      render()
+      render(decorations as readonly Decoration[])
       dom.addEventListener('dblclick', () => {
         // the LaTeX it was typed with, or read from a file's OMML (docs/spec/equations.md, 2)
         const latex = inlineMathLatex(currentNode.attrs)
@@ -560,10 +563,10 @@ export const DocInlineMath = Node.create({
       })
       return {
         dom,
-        update: (n: PmNode) => {
+        update: (n: PmNode, decos: readonly Decoration[]) => {
           if (n.type.name !== 'docInlineMath') return false
           currentNode = n
-          render()
+          render(decos)
           return true
         },
       }
@@ -571,8 +574,11 @@ export const DocInlineMath = Node.create({
   },
 })
 
-function inlineMathDomAttrs(node: { attrs: Record<string, unknown> }): Record<string, string> {
-  const display = displayMathAlign(String(node.attrs.omml ?? ''))
+function inlineMathDomAttrs(
+  node: { attrs: Record<string, unknown> },
+  alone = false,
+): Record<string, string> {
+  const display = displayMathAlign(String(node.attrs.omml ?? '')) ?? (alone && 'center')
   return {
     'data-inline-math': '1',
     ...(display ? { 'data-display': display } : {}),
