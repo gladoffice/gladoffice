@@ -139,7 +139,10 @@ test('Tab accepts a function from the moment the list shows it', async ({ page }
   // slow computer leaves that much time between the list and what React runs after it
   await frame.locator('body').evaluate((body) => {
     const watch = new MutationObserver(() => {
-      if (!body.querySelector('ul[data-u-comp="sheets-formula-editor"] li')) return
+      // the letters typed so far, marked in the first row: on a slow computer a list for S or SU
+      // shows before the whole name is typed
+      const typed = body.querySelector('ul[data-u-comp="sheets-formula-editor"] li span span')
+      if (typed?.textContent !== 'SUM') return
       watch.disconnect()
       const init = {
         key: 'Tab',
@@ -151,7 +154,7 @@ test('Tab accepts a function from the moment the list shows it', async ({ page }
       }
       body.ownerDocument.activeElement!.dispatchEvent(new KeyboardEvent('keydown', init))
     })
-    watch.observe(body, { childList: true, subtree: true })
+    watch.observe(body, { childList: true, characterData: true, subtree: true })
   })
   await page.keyboard.type('=SUM')
   await expect(frame.getByText('SUM(', { exact: false }).first()).toBeVisible()
