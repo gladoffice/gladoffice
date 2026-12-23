@@ -84,9 +84,9 @@ const GROUPS = Object.keys(FOLDERS)
 /** The groups packs.json speaks for: `pdf` is in git until its first files are pinned */
 const pinnedGroups = (lock) =>
   GROUPS.filter((g) => g !== 'pdf' || Object.keys(lock.files).some((rel) => groupOf(rel) === g))
-/** Groups whose pack is not published yet (optional.mjs): their files may be missing */
 /** Every group, in pack order */
 export const GROUP_NAMES = GROUPS
+/** Groups whose files may be missing (optional.mjs) */
 export const OPTIONAL_GROUPS = GROUPS.filter((group) => isOptional(FOLDERS[group]))
 
 /**

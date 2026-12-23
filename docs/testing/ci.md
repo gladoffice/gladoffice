@@ -119,12 +119,12 @@ typecheck is in test:all or typecheck:all`, `every test file of the tools is in 
   snapshot).
 - `web.yml` › `build`: one sparse `build:web` (`GLADOFFICE_SPARSE_BUILD=1`; of the packs only
   the hosted fonts, the model and SVG asset libraries, which the 3D model and fly-through
-  layer specs draw, the template data, the music library and the PDF editor's files, once they
-  are pinned, and the AI fill's model, with a step that fails when the build lacks it)
+  layer specs draw, the maps' data, the template data, the music library and the PDF editor's
+  files, and the AI fill's model, with a step that fails when the build lacks it)
   and `check-web-build`, uploaded with the content site
   (`dist-usercontent/`, which the preview needs to start), the sheets fixtures, the hosted-font
-  lists, the model library's files, the SVG asset library's index (the asset specs count
-  the library from it), the PDF editor's fonts, the templates' search words, the few templates
+  lists, the model library's files, the maps' data (`video-map.spec.ts` skips without it), the
+  SVG asset library's index (the asset specs count the library from it), the PDF editor's fonts, the templates' search words, the few templates
   and the one piece the specs open, and the generated WASM for the shards (the specs that run
   the real CLI build its bundle from the checkout, and the shards fetch no packs and build no
   WASM); `web-dist-full` below holds the same folders. The Chromium shards (on Windows none)
@@ -245,9 +245,8 @@ record new visual-diff baselines after an intended change:
   E2E shards, the render harness, the visual diff, the UI sweep, Lighthouse and the
   accessibility scan. The shards fetch no packs, so it carries every folder of the push
   tier's `web-dist` and the pack files the specs that set `push` leaves out read from disk:
-  the template picture the image editor specs open, the style thumbnails
-  `template-site.spec.ts` lists and the geo pack (`video-map.spec.ts` skips without it);
-  not the 7 GB picture pack, whose served copies are in `dist/`
+  the template picture the image editor specs open and the style thumbnails
+  `template-site.spec.ts` lists; not the 7 GB picture pack, whose served copies are in `dist/`
   (`tools/tests/e2e-ci-specs.test.mjs` checks the list). Like the deployed build it carries
   the pinned office converter (`.github/actions/office-converter`, which the releases use
   too): in these suites a converter spec fails instead of skipping when the build has none
@@ -371,7 +370,10 @@ below). A failed run opens or comments on the issue "Desktop suite failing" (lab
   `verify-deb.mjs`) and AppImage, Windows NSIS and the Store's MSIX (registered in developer
   mode, then removed), macOS `.dmg` and `.zip` for Apple silicon (`--arch arm64`; unsigned, a
   build-only check until Beta; ONNX Runtime publishes no Intel macOS build). `release-assets.mjs` collects the Linux and Windows assets
-  and refuses a feed naming anything else. Then the development build
+  and refuses a feed naming anything else. The job fetches every pack (`packs: all`), but an
+  optional one that its release lacks is only skipped with a line, so a green suite does not
+  prove a complete package; the release's own pack check does (docs/spec/desktop.md, What the
+  app carries). Then the development build
   (`electron:build`, `electron:addon`) runs the `electron` E2E project on Linux under Xvfb
   (`GLADOFFICE_E2E_DISPLAY` set to Xvfb's display; Openbox runs in it, since a bare X server
   maximises no window), and on Windows and macOS the smoke and
@@ -572,7 +574,9 @@ build every deployed folder comes from, with every pack and the production addre
 `docs/deploy-cloudflare.md` step 5 (`bun run build:site`), `check-deploy` (which runs
 `check-web-build`), `node tools/release-manifest.mjs --out gladoffice-web-manifest.txt` and a
 tarball of the deployed folders, both kept as the artifact `gladoffice-web` (90 days; the
-build job only reads the repository), and the CLI package twice: `gladoffice-cli.tgz` with the
+build job only reads the repository; measured on run 50646559371, 2026-12-20: 2 h 7 min, a
+tarball of 10.7 GB, and 53 GB of the runner's 145 GB disk free at its end, 19 of them from
+its `Free disk space` step), and the CLI package twice: `gladoffice-cli.tgz` with the
 six platform packages as exact `optionalDependencies`, `gladoffice-no-macos.tgz` with the four
 Linux and Windows ones; beside it `cli-native` and `cli-native-macos` (`cli-native.yml`,
 one job per platform of `packages/cli/native/platforms.json` on its own runner) build, test

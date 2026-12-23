@@ -325,15 +325,12 @@ function fetchOnce<T>(url: string, fetcher: typeof fetch): Promise<T | null> {
 
 /** The library's entries, or none when its index is missing or broken */
 async function loadLibrary(library: string, fetcher: typeof fetch): Promise<SvgLibraryEntry[]> {
-  const index = await fetchOnce<{
-    format?: unknown
-    schema?: unknown
-    version?: unknown
-    assets?: unknown
-  }>(`${library}index.json`, fetcher)
+  const index = await fetchOnce<{ format?: unknown; schema?: unknown; assets?: unknown }>(
+    `${library}index.json`,
+    fetcher,
+  )
   if (!index || !Array.isArray(index.assets)) return []
-  const legacy = index.format === undefined && index.schema === undefined && index.version === 1
-  if (!legacy && (index.format !== 'glad-svg-library' || index.schema !== 1)) return []
+  if (index.format !== 'glad-svg-library' || index.schema !== 1) return []
   const assets = index.assets as SvgLibraryEntry[]
   return assets.filter(
     (entry) =>

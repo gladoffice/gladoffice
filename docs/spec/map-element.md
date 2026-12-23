@@ -37,8 +37,8 @@ place names, an interactive (slippy) map.
     most populous first; `ascii` is `0` when it equals the name.
   - The pack stays small: about 2 MB uncompressed (0.7 MB gzipped), the three files together.
 - **Pack.** A packed folder like the model library (architecture.md, Large files outside
-  git): group `geo`, folder `packages/geo/files/`, optional (`tools/packs/optional.mjs`:
-  published, but the push tier's web build does not fetch it). The build copies it beside the template files, in
+  git): group `geo`, folder `packages/geo/files/`, required: a build without it refuses.
+  The build copies it beside the template files, in
   their `geo/` folder (the template site, or the build's own `templates/geo/`), and
   `tools/check-web-build` checks the copy against the pins. The app loads a file on first
   use from there (`geoFileUrl`, `@gladoffice/geo/files`: the one place a build names the

@@ -2331,44 +2331,40 @@ the picture site`, `a picture's name gives its picture site`).
   lost before upload is rebuilt byte for byte from the files it pins.
   - The model library's GLBs and thumbnails (`packages/model-library/files/`, the Beta 3D
     editor; scene3d.md, Model library) are a third packed folder, group `models`, kept and
-    fetched the same way, and served beside the template files in their `models/` folder.
-    A group in `tools/packs/optional.mjs` is **optional**:
+    fetched the same way, and served beside the template files in their `models/` folder,
+    required. A group in `tools/packs/optional.mjs` is **optional**:
     `assets:fetch` skips its pack with one line (exit code 0; `--from <dir>` takes a local
     copy, `--group <g>` fetches only the named groups), `assets:status` lists its missing
     files apart, and the build warns instead of refusing. Only a pack its source does not
     have (404, no release asset, no local file) is skipped so; a failed or damaged download
-    stops the fetch, so a release build never ships without a pack it pins. A group is
-    optional while its pack is not published (`colorize`: none yet; `models` until its
-    upload is confirmed), and while any job that builds the web app does not fetch it: the
-    push tier's sparse build (`.github/workflows/web.yml`) fetches `fonts`, `models`,
-    `svg-library` and `inpaint` only, so a published group outside that list (`tts`, `geo`,
-    `motion`, `music-scores`, `dict`, `denoise`) stays optional until that job fetches it
-    too (add the group to its `packs:`, then take its folder off the list). Every other
-    group is required: a build without its files refuses (`assertPackedFiles`).
+    stops the fetch. A group is optional when it is large and the app says or hides what is
+    missing (`tts`, `denoise`, `motion`, `music-scores`, `dict`; the list gives each
+    reason), or has no pack yet (`colorize`): a checkout and the push tier's build
+    (`.github/workflows/web.yml`, which fetches none of them) can do without it, a
+    deploy never (`a deploy refuses a build without any one optional pack`, below). Every other
+    group is required: a build without its files refuses (`assertPackedFiles`), and the push
+    tier fetches it (`the push build fetches every pack group a build refuses to go without, but
+the template pictures`, `tools/tests/e2e-ci-specs.test.mjs`).
   - The SVG asset library (`apps/svg/library/`, written by `tools/svg-assets/import.mjs`;
     svg-asset-library.md, 14) is a fourth packed folder, group `svg-library`, served in the
-    template files' `svg/library/`. Its packs are published and the push tier fetches them,
-    so it is required.
+    template files' `svg/library/`, required.
   - The offline speech files (`packages/tts/files/`: the model, its voices and the G2P data;
-    tts.md, 6) are a fifth packed folder, group `tts`, optional (published; the push tier
-    does not fetch it).
+    tts.md, 6) are a fifth packed folder, group `tts`, optional.
   - The maps' Natural Earth data (`packages/geo/files/`; map-element.md, 1) is a packed
-    folder, group `geo`, served in the template files' `geo/`, optional (published; the
-    push tier does not fetch it).
+    folder, group `geo`, served in the template files' `geo/`, required (2 MB:
+    without it Insert › Map fails when it is used).
   - The video templates' motion previews (`packages/templates/assets/motion/`: posters and
     clips; Templates, Motion previews, above) are a packed folder, group `motion`, optional
-    (published; the push tier does not fetch it, and a build that has them turns the motion
-    previews on).
+    (a build that has them turns the motion previews on).
   - The classical MusicXML scores (`packages/music-library/library/scores/`: a `.mxl` per
     piece and the whole pack's zip; music-library.md, MusicXML pack) are a packed folder,
-    group `music-scores`, optional (published; the push tier does not fetch it). The build
+    group `music-scores`, optional. The build
     copies them with the rest of the music library, so `check-web-build` finds them in the
     library's `scores/` folder (`dist-music/scores/` or the template files' `music/scores/`).
   - The desktop app's spelling dictionaries (`packages/fonts/dict/`, written by
     `tools/spell-dicts.mjs`: Chromium's `.bdic` files and their sources; desktop-electron.md,
-    Spelling in the documents editor) are a packed folder, group `dict`, optional
-    (published; the push tier does not fetch its 270 MB). A build with font sites copies them
-    into the first one's `dict/`, where `check-web-build` checks them against their pins.
+    Spelling in the documents editor) are a packed folder, group `dict`, optional.
+    A build with font sites copies them into the first one's `dict/`, where `check-web-build` checks them against their pins.
   - The PDF editor's fonts, their licences and the OCR data (`apps/pdf/assets/`, 45 MB) are
     the packed folder `pdf`, required. Until packs.json pins its files they are in git, and
     `assets:pack` leaves them alone unless `--group pdf` names them.
@@ -2475,9 +2471,11 @@ without the SVG asset library or the AI fill model`
     pictures of a sparse build, and the speech files and the AI
     fill model, which the build renames or gzips into hashed folders. A deploy skips no
     optional group: `check-deploy` runs the check with `--deploy`, which fails when any pinned
-    pack, the speech files included, or the office converter is not in the build (`a deploy refuses a build without a
-pinned pack, an optional one and the speech files too`). The pins are the
-    `packs.json` beside the checked `dist`, else the repository's. Tests
+    pack, the speech files included, or the office converter is not in the build (`a deploy refuses a build without any
+one optional pack`; Smart Denoise's model by the build's `downloads.json`, and its pieces on the
+    site by the build record's `denoise`). The desktop release runs the same check on its own
+    build (`node tools/check-web-build/packs.mjs dist`; desktop.md, What the app carries). The
+    pins are the `packs.json` beside the checked `dist`, else the repository's. Tests
     (`tools/tests/check-web-build-packs.test.mjs`): `a built copy of a pinned file that
 differs from its pin fails the build check`, `a pinned file missing from the build fails
 the build check`, `an optional packed folder the build left out is not checked`, `a

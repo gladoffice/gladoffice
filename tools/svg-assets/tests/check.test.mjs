@@ -64,7 +64,8 @@ function asset({
   h = 1000,
 }) {
   const meta = {
-    format: 1,
+    format: 'glad-svg-asset',
+    schema: 1,
     id,
     name: 'Test asset',
     tags: ['test', 'asset', 'sample'],
@@ -130,6 +131,18 @@ test('a file without metadata fails with the rule name', () => {
   const r = checkAsset(PERSON.replace(/<metadata>.*?<\/metadata>/s, ''), PERSON_FILE)
   assert.ok(rules(r).includes('metadata'))
   assert.equal(verdict(r), 'FAIL')
+})
+
+test('metadata without the format name and schema 1 fails, and so does the old top-down view', () => {
+  const old = withMeta((m) => {
+    m.format = 1
+    delete m.schema
+  })
+  assert.ok(rules(checkAsset(old, PERSON_FILE)).includes('metadata'))
+  const topDown = withMeta((m) => {
+    m.view = 'top-down'
+  })
+  assert.ok(rules(checkAsset(topDown, PERSON_FILE)).includes('view'))
 })
 
 test('forbidden elements, attributes, transforms and external references fail', () => {

@@ -127,7 +127,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
 ```
 
 - `format`: `"glad-svg-asset"`. `schema`: `1`. The optional `minor` is 0 when absent.
-  Assets from existing packs may carry the legacy `format: 1` instead.
+  Templates and documents saved from them hold assets with the older `"format": 1` without a
+  `schema`: opening one (section 11) still reads it, the checker and the import refuse it.
 - `id`: `<category>-<subject>-<style>`, lower-case letters, digits and single `-`, at most
   64 characters, unique in the library, never changed; the file is `<id>.svg`.
 - `name`: English, sentence case, at most 40 characters. `tags`: 3–8 English search words,
@@ -141,8 +142,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   `pixel` (section 15).
 - `view`: `side` (side elevation; a character faces right, toward +x), `front` (faces
   the viewer), `three-quarter`, `top` (plan view, symbols and maps), `icon` (no
-  perspective: symbols and badges). Readers normalise the `top-down` spelling found in
-  existing packs to `top`. A left-facing variant is never drawn: hosts mirror.
+  perspective: symbols and badges). The SVG Vector editor reads the older spelling
+  `top-down` in a saved file as `top`. A left-facing variant is never drawn: hosts mirror.
 - `rig`: `humanoid-v1`, `quadruped-v1` (section 6), `parts` (the asset's own bones:
   doors, wheels, leaves, wings) or `none` (a still with no moving parts).
 - `ground`: the y of the ground line for a subject that stands (the lowest painted point
@@ -1569,8 +1570,6 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   assets by id.
 - **`index.json`**: `{ "format": "glad-svg-library", "schema": 1, "license": "CC0-1.0", "assets": [ … ] }`.
   The gallery uses a schema 1 index and falls back to the samples when it cannot read the index.
-  Until the pack is rebuilt, readers also accept the packed `version: 1` index. The
-  template-site writer converts this index to the new envelope and view spelling when it copies it.
   The assets are sorted by category, then style, then id (each in code-point order).
   An entry is read from the file's metadata, in this order:
   `id`, `name`, `tags`, `category`, `style`, `view`, `rig`, `author`, `size`, `width`,
@@ -1611,7 +1610,7 @@ refuses other arguments`, `a reindex adds the colours and keeps every batch`.
   The forest trail snow lip carries the tag "cross-country" in its SVG metadata and index.
   Acceptance (`samples.test.ts`): `search finds the forest trail snow lip by cross-country`.
   Acceptance (`apps/web/tests/template-site.test.ts`):
-  `writes the svg library beside the svg samples with a schema 1 index`.
+  `writes the svg library beside the svg samples`.
 - **The import tool** `node tools/svg-assets/import.mjs --approved <file> --from <folder>…
 --batch <P2> [--out apps/svg/library] [--dry-run]`: the approval file holds one id per line
   (blank lines and lines starting with `#` are skipped); `--from` may be given several
@@ -1695,28 +1694,6 @@ GladOffice. ``, with `, coloured with its official palette` before the full stop
   converter).
 - **Parts libraries** (RG2-D04's `parts/`, 86 atoms of the Kenney Shape mascots): not imported;
   the import takes complete assets only, and a parts library waits for a spec decision.
-- **The Alpha pack rebuild** (push day; owner decision, 2026-11-27, format freeze): the
-  packs hold most assets with the pre-Alpha metadata (`"format":1`, no `schema`, and the
-  pixel style's `"view":"top-down"`); readers accept both forms until the rebuild. The
-  command `node tools/svg-assets/upgrade-metadata.mjs [--out apps/svg/library] [--dry-run]`
-  rewrites every bundle asset's metadata to `"format":"glad-svg-asset","schema":1` and `top`
-  for `top-down`, in place and nothing else (the metadata may be stored with `&quot;`, and
-  `format` may sit anywhere in it; the rewritten metadata is parsed again and must equal the
-  old one but for those two changes, else the command stops), and a `version: 1` index as a
-  schema 1 index (`writeLibraryIndex`); an asset or index already in the current form is not
-  touched, so a second run changes nothing. Then `assets:pack` packs the changed bundles into
-  a new tag (the tar is deterministic, so the pack's SHA-256 follows from the library's
-  bytes alone) and `assets:upload` publishes it (docs/RELEASE.md, Push day: the SVG library
-  pack). The checker accepts the result (`node tools/svg-assets/check.mjs
-apps/svg/library/bundles`: pixel assets must equal what their `.px` builds). After the
-  new pack is pinned, this command and the legacy branches of the readers (`legacy` in
-  `rules.mjs`, `pixel.mjs`, `library-index.mjs` and `asset-import.ts`) are deleted. Acceptance (`tools/svg-assets/tests/upgrade-metadata.test.mjs`):
-  `upgradeAsset moves format 1 to glad-svg-asset and schema 1 and top-down to top, nothing else`,
-  `upgradeAsset handles metadata stored with &quot; and format anywhere in it`,
-  `upgradeAsset leaves current assets alone and refuses metadata it cannot read`,
-  `upgradeLibrary rewrites bundles and a version 1 index, and a second run changes nothing`,
-  `upgradeLibrary --dry-run writes nothing`, and
-  `upgradeLibrary stops at a bundle that is not laid out as the import writes it`.
 - **Credits** (owner, 2026-11-21): the sets are credited on the Licences & credits page
   (site-pages.md, Licences page), in `ASSET-MODIFICATIONS.md` (above) and in
   `apps/svg/library-provenance.json`, with the words "re-cut and rigged for GladOffice" (and,

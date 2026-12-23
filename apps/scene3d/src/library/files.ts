@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The library's files for the browser (docs/spec/scene3d.md, Model library): a model's GLB
- * fetched with its progress, and whether the files are there at all (the models pack is
- * optional until the owner publishes it). Every URL comes from `modelUrl` and `thumbUrl`,
- * our own host.
+ * fetched with its progress, and whether the files are there at all (a dev server may run
+ * without the models pack). Every URL comes from `modelUrl` and `thumbUrl`, our own host.
  */
 import { modelFilesBase, modelUrl, thumbUrl, type ModelEntry } from '@gladoffice/model-library'
 

@@ -276,33 +276,31 @@ describe('fetching', () => {
   })
 
   test('a pack not published yet is left out in one line, and fetched alone from a local copy', async () => {
-    const MODELS = 'packages/model-library/files/'
+    const SPEECH = 'packages/tts/files/'
     const root = tree({
       ...FILES,
-      [`${MODELS}models/a.glb`]: 'glb',
-      [`${MODELS}thumbs/a.webp`]: 'w',
+      [`${SPEECH}a.onnx`]: 'onnx',
+      [`${SPEECH}voices/a.bin`]: 'w',
     })
     const lock = readLock(root)
     const release = temp()
     assert.deepEqual(pack(root, lock, { outDir: release, tag: 'assets-1' }), [
       'img-1-01.tar',
       'fonts-1-01.tar',
-      'models-1-01.tar',
+      'tts-1-01.tar',
     ])
-    // the groups the push tier's web build fetches (web.yml) leave the list once published
+    // optional.mjs gives the reason of each
     assert.deepEqual(OPTIONAL_GROUPS, [
-      'models',
       'tts',
       'colorize',
       'denoise',
       'motion',
       'music-scores',
-      'geo',
       'dict',
     ])
     const clone = tree({})
     writeLock(clone, lock)
-    // the models pack is missing at the source: pictures and fonts come, models wait
+    // the speech pack is missing at the source: pictures and fonts come, speech waits
     const published = temp()
     mkdirSync(join(published, 'assets-1'), { recursive: true })
     for (const name of ['img-1-01.tar', 'fonts-1-01.tar'])
@@ -313,27 +311,24 @@ describe('fetching', () => {
       cacheDir: temp(),
       log: (line) => lines.push(line),
     })
-    assert.deepEqual(got, { packs: 2, files: 5, unpublished: ['models-1-01.tar'] })
-    assert.ok(lines.some((line) => /models-1-01\.tar: not published yet.*--from/.test(line)))
+    assert.deepEqual(got, { packs: 2, files: 5, unpublished: ['tts-1-01.tar'] })
+    assert.ok(lines.some((line) => /tts-1-01\.tar: not published yet.*--from/.test(line)))
     const left = status(clone, lock, { hash: false })
     assert.deepEqual(left.missing, [])
-    assert.deepEqual(left.optionalMissing, [`${MODELS}models/a.glb`, `${MODELS}thumbs/a.webp`])
-    // a checkout without the pictures fetches the models alone from a folder that has only them
+    assert.deepEqual(left.optionalMissing, [`${SPEECH}a.onnx`, `${SPEECH}voices/a.bin`])
+    // a checkout without the pictures fetches speech alone from a folder that has only it
     const sparse = tree({})
     writeLock(sparse, lock)
     const only = temp()
     mkdirSync(join(only, 'assets-1'), { recursive: true })
-    copyFileSync(
-      join(release, 'assets-1', 'models-1-01.tar'),
-      join(only, 'assets-1', 'models-1-01.tar'),
-    )
-    const models = await fetchPacks(sparse, lock, {
+    copyFileSync(join(release, 'assets-1', 'tts-1-01.tar'), join(only, 'assets-1', 'tts-1-01.tar'))
+    const speech = await fetchPacks(sparse, lock, {
       source: only,
-      groups: ['models'],
+      groups: ['tts'],
       cacheDir: temp(),
     })
-    assert.deepEqual(models, { packs: 1, files: 2, unpublished: [] })
-    assert.equal(readFileSync(join(sparse, `${MODELS}models/a.glb`), 'utf8'), 'glb')
+    assert.deepEqual(speech, { packs: 1, files: 2, unpublished: [] })
+    assert.equal(readFileSync(join(sparse, `${SPEECH}a.onnx`), 'utf8'), 'onnx')
 
     // a published optional pack that fails to arrive is an error, never "not published yet":
     // a release build would ship without its feature
@@ -341,26 +336,26 @@ describe('fetching', () => {
     mkdirSync(join(broken, 'assets-1'), { recursive: true })
     for (const name of ['img-1-01.tar', 'fonts-1-01.tar'])
       copyFileSync(join(release, 'assets-1', name), join(broken, 'assets-1', name))
-    writeFileSync(join(broken, 'assets-1', 'models-1-01.tar'), 'cut short')
+    writeFileSync(join(broken, 'assets-1', 'tts-1-01.tar'), 'cut short')
     const again = tree({})
     writeLock(again, lock)
     await assert.rejects(
       fetchPacks(again, lock, { source: broken, cacheDir: temp() }),
-      /models-1-01\.tar does not match packs\.json/,
+      /tts-1-01\.tar does not match packs\.json/,
     )
   })
 
   test('over HTTP only a 404 means not published yet; a server error or a dropped download fails', async () => {
-    const MODELS = 'packages/model-library/files/'
-    const root = tree({ ...FILES, [`${MODELS}models/a.glb`]: 'glb' })
+    const SPEECH = 'packages/tts/files/'
+    const root = tree({ ...FILES, [`${SPEECH}a.onnx`]: 'onnx' })
     const lock = readLock(root)
     const release = temp()
     pack(root, lock, { outDir: release, tag: 'assets-1' })
-    const serve = (models) =>
+    const serve = (speech) =>
       createServer((request, response) => {
         const name = request.url.split('/').at(-1)
-        if (name === 'models-1-01.tar') {
-          response.writeHead(models)
+        if (name === 'tts-1-01.tar') {
+          response.writeHead(speech)
           return response.end()
         }
         response.end(readFileSync(join(release, 'assets-1', name)))
@@ -379,7 +374,7 @@ describe('fetching', () => {
           source: `http://127.0.0.1:${server.address().port}`,
           cacheDir: temp(),
         })
-        if (unpublished) assert.deepEqual((await run).unpublished, ['models-1-01.tar'])
+        if (unpublished) assert.deepEqual((await run).unpublished, ['tts-1-01.tar'])
         else await assert.rejects(run, /HTTP 503/)
       } finally {
         server.close()
@@ -388,19 +383,19 @@ describe('fetching', () => {
   })
 
   test('an optional pack the release API lists is published: a 404 on its download fails', async () => {
-    const MODELS = 'packages/model-library/files/'
-    const root = tree({ ...FILES, [`${MODELS}models/a.glb`]: 'glb' })
+    const SPEECH = 'packages/tts/files/'
+    const root = tree({ ...FILES, [`${SPEECH}a.onnx`]: 'onnx' })
     const lock = readLock(root)
     const release = temp()
     pack(root, lock, { outDir: release, tag: 'assets-1' })
-    const assets = ['img-1-01.tar', 'fonts-1-01.tar', 'models-1-01.tar']
+    const assets = ['img-1-01.tar', 'fonts-1-01.tar', 'tts-1-01.tar']
     const fetchMock = mock.method(globalThis, 'fetch', async (url) => {
       if (String(url).startsWith('https://api.github.com/'))
         return Response.json({
           assets: assets.map((name) => ({ name, url: `https://api.example/assets/${name}` })),
         })
       const name = String(url).split('/').at(-1)
-      if (name === 'models-1-01.tar') return new Response('Not Found', { status: 404 })
+      if (name === 'tts-1-01.tar') return new Response('Not Found', { status: 404 })
       return new Response(readFileSync(join(release, 'assets-1', name)))
     })
     try {
@@ -413,7 +408,7 @@ describe('fetching', () => {
           retryMs: 1,
           cacheDir: temp(),
         }),
-        /models-1-01\.tar: HTTP 404/,
+        /tts-1-01\.tar: HTTP 404/,
       )
     } finally {
       fetchMock.mock.restore()
@@ -737,8 +732,8 @@ describe('sharing the files between checkouts', () => {
     assert.ok(!existsSync(join(store, 'stray.txt')))
     assert.deepEqual(readdirSync(join(cacheDir, 'extracted')).sort(), ['fonts-1-01', 'img-1-01'])
     // a pack that is not at the source, with no store: an optional one is left out
-    const MODELS = 'packages/model-library/files/'
-    const root = tree({ [`${MODELS}models/a.glb`]: 'glb' })
+    const SPEECH = 'packages/tts/files/'
+    const root = tree({ [`${SPEECH}a.onnx`]: 'onnx' })
     const modelLock = readLock(root)
     pack(root, modelLock, { outDir: temp(), tag: 'assets-2' })
     const sparse = tree({})
@@ -749,7 +744,7 @@ describe('sharing the files between checkouts', () => {
       keep: true,
       share: true,
     })
-    assert.deepEqual(got, { packs: 0, files: 0, unpublished: ['models-2-01.tar'] })
+    assert.deepEqual(got, { packs: 0, files: 0, unpublished: ['tts-2-01.tar'] })
   })
 
   test('without share the files are plain copies, as in CI', async () => {

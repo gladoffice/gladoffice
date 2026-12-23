@@ -107,6 +107,11 @@ test('the release workflow builds Linux and Windows with electron-builder', () =
   // the pinned converter, handed to the web build (tools/tests/release-web-workflow.test.mjs)
   before(pkg, './.github/actions/office-converter', 'scripts/app-web.mjs --desktop')
   before(pkg, 'scripts/app-web.mjs --desktop', 'scripts/package.mjs')
+  // every pack is fetched, and one its release lacks, which the build only warns about, stops
+  // the job before anything is packaged
+  assert.match(stepOf(pkg, 'Setup with every pack'), /packs: all/)
+  before(pkg, 'scripts/app-web.mjs --desktop', 'node tools/check-web-build/packs.mjs dist')
+  before(pkg, 'node tools/check-web-build/packs.mjs dist', 'scripts/package.mjs')
   // the addon and the engine, and the libraries the packages carry
   before(pkg, '-p gladoffice-desktop-node -p gladoffice-desktop-core', 'scripts/package.mjs')
   for (const library of ['onnxruntime', 'tesseract'])

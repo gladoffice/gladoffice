@@ -144,6 +144,10 @@ jobs:
       # the web build the app carries, with the converter (scripts/app-web.mjs)
       - name: Web build for the app
         run: node apps/desktop/scripts/app-web.mjs --desktop
+      # the web release's own pack check (tools/check-deploy.mjs): a pack its release lacks is
+      # skipped by the fetch and only warned about by the build
+      - name: Every pinned pack is in the build
+        run: node tools/check-web-build/packs.mjs dist
       - name: Addon and engine
         run: cargo build --release --locked --manifest-path apps/desktop/native/Cargo.toml -p gladoffice-desktop-node -p gladoffice-desktop-core
       # electron-builder (docs/spec/desktop-electron.md, Building the packages); the .deb gets
