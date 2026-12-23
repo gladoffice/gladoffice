@@ -171,8 +171,10 @@ records than the ones checked: an end record or locator that is not the last of 
 signature in the file, a locator not just before the end record, a ZIP64 record not where it
 points or with extensible data, a classic field without its marker that differs from the
 ZIP64 one, another disk, a per-disk count that differs from the total, a directory that does
-not end where the end records start or holds bytes past its counted records, and a ZIP64
-value from 2^31 up. fflate's `unzipSync`, which reads templates and compressed MusicXML
+not end where the end records start or holds bytes past its counted records, an end record
+whose comment runs past the file (the spreadsheet engine's reader would fall back to an
+earlier end record: another archive; `refuses an end record whose comment runs past the file,
+as JSZip does`), and a ZIP64 value from 2^31 up. fflate's `unzipSync`, which reads templates and compressed MusicXML
 after the gate, follows a locator whatever the end record says and reads an entry's ZIP64
 field only in a ZIP64 archive, so inconsistency is refused rather than reconciled (r3,
 2026-12-03): a locator before an end record without a marker, an entry ZIP64 field in an
@@ -193,6 +195,12 @@ gate caps the part count, directory entries included, from the end record before
 any record (`packages/zip-gate/tests/zip64.test.ts`; `packages/platform/tests/unzip-capped.test.ts`:
 `a small zip written as ZIP64 opens within the same caps`, `a directory with records past
 its count, or another count on this disk, is refused`).
+
+The spreadsheet engine reads the same bytes in Rust: its own readers, calamine and IronCalc
+share one `zip` crate (9.1 or later since 2026-12-23; before, three versions of it), which goes
+by the central directory and never extracts to disk. A workbook the page and the engine could
+read as two is refused by the gate, or both read the same parts
+(`apps/sheets/tests/zip-readers.test.ts`).
 
 | Kind                                    | Parser (where it runs)                                                                                                                                                                                     | Protections                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
