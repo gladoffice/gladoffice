@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Paint bucket: Tolerance, Contiguous, Opacity, All layers. -->
 <script lang="ts">
+  import '../../late/words'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { BucketHandler } from '../bucket.svelte'
   import type { ToolOptionsProps } from '../context'

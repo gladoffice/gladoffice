@@ -4,6 +4,7 @@
      click undoes or redoes up to that state. While an operation is pending the rows wait
      (disabled) until it is applied or cancelled (Pending operations). -->
 <script lang="ts">
+  import './late/words'
   import { tick } from 'svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { jump } from './history-jump'

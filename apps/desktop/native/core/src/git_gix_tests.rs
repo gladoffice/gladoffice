@@ -1291,7 +1291,8 @@ fn a_link_the_save_keeps_keeps_its_staged_version() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
-#[cfg(unix)]
+// APFS refuses such a name
+#[cfg(all(unix, not(target_os = "macos")))]
 #[test]
 fn a_name_that_is_not_utf8_is_never_committed() {
     use std::os::unix::ffi::OsStrExt;

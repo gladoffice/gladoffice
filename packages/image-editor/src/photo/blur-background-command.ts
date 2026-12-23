@@ -3,6 +3,7 @@
 // Dust): the cut-out model finds the subject on the active layer, as Select subject does
 // (its notice, download share, Cancel and Escape), then the filter's dialog opens for that
 // mask. Cancelled or without a subject, nothing changes and no dialog opens.
+import '../late/words'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import type { FilterDef, FilterValues } from '../filters/def'
 import { applyFilter, hasPixels, openFilter } from '../filters/filter'
