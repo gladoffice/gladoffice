@@ -20,8 +20,9 @@ test('a packaged app passes once its page has stored the region the addon gave',
   const app = fakeApp(
     t,
     [
-      // no display reaches the app, and the locale names a country
-      'test -z "$DISPLAY" && test -z "$WAYLAND_DISPLAY" || exit 3',
+      // no display reaches the app (an empty WAYLAND_DISPLAY would mean `wayland-0`), and the
+      // locale names a country
+      'test -z "$DISPLAY$XDG_SESSION_TYPE" && test "$WAYLAND_DISPLAY" = gladoffice-check-none || exit 3',
       'test "$LC_ALL" = en_US.UTF-8 || exit 4',
       'mkdir -p "$GLADOFFICE_USER_DATA/Local Storage/leveldb"',
       'sleep 1',
