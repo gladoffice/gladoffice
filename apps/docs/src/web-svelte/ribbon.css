@@ -149,3 +149,8 @@
     padding-inline: 6px;
   }
 }
+
+/* the chosen swatch wears the ring's look already: the focus doubles it */
+.ink-swatch.active:focus-visible {
+  outline: 4px double var(--accent);
+}

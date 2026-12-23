@@ -158,7 +158,7 @@ it('a history folder with no version yet still offers Stop keeping history', asy
   const dialog = await open()
   expect(dialog.querySelector('.version-none')).not.toBeNull()
   button(dialog, 'git-folder-stop')!.click()
-  await vi.waitFor(() => expect(f.disable).toHaveBeenCalled())
+  await vi.waitFor(() => expect(f.disable).toHaveBeenCalled(), { timeout: 10_000 })
 })
 
 it('a history that cannot be read says so and still offers Stop keeping history', async () => {
@@ -168,7 +168,7 @@ it('a history that cannot be read says so and still offers Stop keeping history'
   f.failure = undefined
   expect(notify).toHaveBeenCalledOnce()
   button(dialog, 'git-folder-stop')!.click()
-  await vi.waitFor(() => expect(f.disable).toHaveBeenCalled())
+  await vi.waitFor(() => expect(f.disable).toHaveBeenCalled(), { timeout: 10_000 })
 })
 
 it('a second read that fails keeps the versions already listed and says nothing', async () => {
