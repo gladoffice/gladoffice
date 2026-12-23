@@ -2,6 +2,7 @@
 <!-- Black and white: six colour sliders (−200 to 300 %) and Tint with its colour
      (docs/spec/image-editor.md, More adjustments). -->
 <script lang="ts">
+  import '../late/words'
   import type { Key } from '../i18n'
   import Buttons from './Buttons.svelte'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'

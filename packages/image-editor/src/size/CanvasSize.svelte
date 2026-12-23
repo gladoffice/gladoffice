@@ -3,6 +3,7 @@
      the anchor; OK cuts or extends the canvas about the anchor as one undo step. Loaded when
      the command is first chosen. -->
 <script lang="ts">
+  import '../late/words'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'
   import { MAX_SIDE } from '../doc'
   import type { Key } from '../i18n'

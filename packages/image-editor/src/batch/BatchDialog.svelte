@@ -4,6 +4,7 @@
      Opened beside the canvas from the Image tab's File menu; loaded on use with
      ./batch.ts, which the shell's Batch convert runs too (conversions.md 10). -->
 <script lang="ts">
+  import '../late/words'
   import type { OfficeFile } from '@gladoffice/platform'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import UnitField from '@gladoffice/ui/svelte/UnitField.svelte'

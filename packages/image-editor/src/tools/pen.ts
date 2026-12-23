@@ -6,6 +6,7 @@
 // drawn (Ctrl/⌘+Shift+Z puts it back); Escape ends the path open.
 // The work path becomes a selection (Enter), a fill or a stroke in the foreground colour, or a
 // shape layer (Make shape; Layer model › Shape layers).
+import '../late/words'
 import { capturePaintTarget } from '../editor/lock'
 import { lateText } from '../late/strings.svelte'
 import { Stroke } from '../stroke'

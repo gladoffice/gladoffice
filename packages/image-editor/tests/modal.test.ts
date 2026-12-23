@@ -213,7 +213,9 @@ it('the cut-out limits the layer alpha at full size', () => {
 })
 
 it('every dictionary has every key', async () => {
-  const { en } = await import('../src/locales/en')
+  const { firstOpen } = await import('../src/locales/en')
+  const { onUse } = await import('../src/late/on-use')
+  const en = { ...firstOpen, ...onUse }
   const files = import.meta.glob<{ default: Record<string, string> }>('../src/locales/*.ts', {
     eager: true,
   })
