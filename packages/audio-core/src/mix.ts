@@ -22,10 +22,7 @@ const WINDOW = 0.01
 /** frames mixed between two yields: a few milliseconds of work a track */
 const STEP = 0x10000
 
-/**
- * lowers `gain` by what a ducking track, sounding as `samples`, puts on the others; takes
- * the level it left off at and returns the new one
- */
+/** lowers `gain` under a ducking track's `samples`, from the level it left off at to the new one */
 function duck(
   gain: Float32Array,
   samples: Channels,
@@ -58,10 +55,7 @@ export function mix(doc: AudioDoc, from = 0, to = doc.length): Channels {
   return atOnce(mixSteps(doc, from, to))
 }
 
-/**
- * `mix`, a step at a time: half an hour of sound is seconds of work on a page. It mixes the
- * tracks as they are at the call; an edit made between two steps is not in it.
- */
+/** `mix`, a step at a time, of the tracks as they are at the call: no later edit is in it */
 export function mixSteps(doc: AudioDoc, from = 0, to = doc.length): Generator<void, Channels> {
   const { channelCount, sampleRate, tracks } = doc
   const length = Math.max(0, to - from)
