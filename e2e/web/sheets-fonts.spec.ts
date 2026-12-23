@@ -136,13 +136,16 @@ test.describe('a slow font', () => {
       await held
       await route.continue()
     })
-    // whether the face was there when the grid last drew the cell's text
+    // whether the face was there when the grid last drew the cell's text: its status, since
+    // WebKit's `fonts.check` says yes to a face still loading after its 3 s block period
     await page.addInitScript(() => {
       const draw = CanvasRenderingContext2D.prototype.fillText
       CanvasRenderingContext2D.prototype.fillText = function (...args) {
         if (args[0].includes('销'))
           Object.assign(window, {
-            __drawnInFace: document.fonts.check('16px "Noto Sans CJK GO"', '销'),
+            __drawnInFace: [...document.fonts].some(
+              (face) => face.family.includes('Noto Sans CJK GO') && face.status === 'loaded',
+            ),
           })
         return draw.apply(this, args)
       }

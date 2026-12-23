@@ -613,7 +613,8 @@ script fallbacks).
     loads, as below.
   - Canvas text never starts a font download, and Univer measures each font string
     once (`FontCache`) and keeps each cell's layout. So whenever a font the grid has
-    already measured finishes loading (`document.fonts` `loadingdone`), Sheets drops
+    already measured finishes loading (`document.fonts` fires `loading`, then its `ready`
+    resolves; WebKit 26.5 never fires `loadingdone`, 2026-12-23), Sheets drops
     Univer's measurements in that font, resets every sheet's cell layout and redraws.
     The Chinese, Japanese and Korean face and the Arabic one end every cell's chain, so
     either arriving drops all measurements.

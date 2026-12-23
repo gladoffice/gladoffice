@@ -8,15 +8,21 @@ type Measures = Map<string, Map<string, unknown>>
 const measures = (...fonts: string[]): Measures =>
   new Map(fonts.map((font) => [font, new Map([['A', { width: 7 }]])]))
 
-/** A `document.fonts` stand-in: `loadingdone` carries the faces that loaded. */
-function fontSet() {
-  const target = new EventTarget()
+/** A `document.fonts` stand-in as WebKit has it: `loading`, then `ready`, never `loadingdone`. */
+function fontSet(...before: string[]) {
+  const face = (family: string) => ({ family, status: 'loaded' })
+  const faces = before.map(face)
+  const set = Object.assign(new EventTarget(), {
+    ready: Promise.resolve(),
+    [Symbol.iterator]: () => faces[Symbol.iterator](),
+  })
   return {
-    set: target as unknown as FontFaceSet,
+    set: set as unknown as FontFaceSet,
     loaded(...families: string[]) {
-      const event = new Event('loadingdone') as Event & { fontfaces: { family: string }[] }
-      event.fontfaces = families.map((family) => ({ family }))
-      target.dispatchEvent(event)
+      const added = families.map((family) => ({ family, status: 'loading' }))
+      faces.push(...added)
+      set.ready = Promise.resolve().then(() => added.forEach((one) => (one.status = 'loaded')))
+      set.dispatchEvent(new Event('loading'))
     },
   }
 }
@@ -79,7 +85,8 @@ describe('font load redraw', () => {
   })
 
   it('a font the grid never measured (a picker preview) redraws nothing', async () => {
-    const fonts = fontSet()
+    // Calibri was there from the start: a later load does not count it again
+    const fonts = fontSet('Calibri')
     const cache = measures('normal normal 11pt Calibri, Noto Sans ')
     const redraw = vi.fn()
     const dispose = installFontLoadRedraw(redraw, fonts.set, () => cache)

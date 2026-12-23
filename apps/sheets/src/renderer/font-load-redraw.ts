@@ -58,6 +58,7 @@ export function redrawGrid(runtime: UniverRuntime): void {
 /**
  * Listens for finished font loads and redraws when the grid measured one of those
  * fonts. Loads that finish together redraw once. Returns the disposer.
+ * WebKit (26.5) fires `loading` but never `loadingdone`, so the end is `fonts.ready`.
  */
 export function installFontLoadRedraw(
   redraw: () => void,
@@ -73,14 +74,23 @@ export function installFontLoadRedraw(
     loaded.clear()
     if (forgetMeasurements(families, measures())) redraw()
   }
-  const onLoaded = (event: Event) => {
-    for (const face of (event as FontFaceSetLoadEvent).fontfaces ?? [])
+  const isLoaded = (face: FontFace) => face.status === 'loaded'
+  const known = new WeakSet([...fonts].filter(isLoaded))
+  let disposed = false
+  const onLoading = async () => {
+    await fonts.ready
+    if (disposed) return
+    for (const face of fonts) {
+      if (!isLoaded(face) || known.has(face)) continue
+      known.add(face)
       loaded.add(face.family.replace(/^["']|["']$/g, '').replace(CANVAS_SCOPE_PREFIX, ''))
+    }
     timer ??= setTimeout(flush, 16)
   }
-  fonts.addEventListener('loadingdone', onLoaded)
+  fonts.addEventListener('loading', onLoading)
   return () => {
-    fonts.removeEventListener('loadingdone', onLoaded)
+    disposed = true
+    fonts.removeEventListener('loading', onLoading)
     if (timer) clearTimeout(timer)
   }
 }
