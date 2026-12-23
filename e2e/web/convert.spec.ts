@@ -240,10 +240,12 @@ test.describe('security settings', () => {
       // never tried: not one attempt for the policy to refuse
       expect(await text.seen()).toEqual({ sockets: [], refused: [] })
 
-      // a picture LibreOffice asks for all the same goes nowhere, and the policy refuses that
+      // a picture LibreOffice asks for all the same goes nowhere; the policy's refusal is not
+      // asked for, as WebKit turns port 9 away before it looks at the policy
       const workbook = await convertFresh(calc!, linkingWorkbook(origin), 'xlsx')
-      await expect.poll(async () => (await workbook.seen()).refused).not.toEqual([])
-      expect(new Set((await workbook.seen()).sockets)).toEqual(new Set([nowhere]))
+      await expect
+        .poll(async () => [...new Set((await workbook.seen()).sockets)])
+        .toEqual([nowhere])
 
       // The control: the same text without our settings, and one LibreOffice does not know.
       // It follows the links, so it was the settings that stopped it; the policy refuses it.
