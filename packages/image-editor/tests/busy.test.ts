@@ -1076,7 +1076,7 @@ it('queued recovery declines a Move drag started after the request', async () =>
   expect(at(decodeTga((await handle.save()).bytes), 28, 15)).toEqual(red)
 })
 
-it('a recovery copy leaves the controls live while it encodes, and an edit waits for it', async () => {
+it('a recovery copy leaves the controls live while it encodes, and an edit made meanwhile is not in it', async () => {
   const { handle, $, canvas } = await openTab()
   clickPixel(canvas, 3, 5)
   await nextPaint()
@@ -1124,6 +1124,51 @@ it.each<[when: string, target: unknown, step: string]>([
   expect(next.rev).toBe(onEdit.mock.lastCall![0])
   expect(at(decodeTga(next.bytes), 39, 29)).toEqual(black)
 })
+
+it.each<[when: string, target: unknown, step: string]>([
+  ['once its turn has ended', PictureDoc.prototype, 'savePoint'],
+  ['while its bytes are made', Blob.prototype, 'arrayBuffer'],
+])(
+  'a stroke pressed during a recovery copy, %s, is kept and is in the next copy only',
+  async (_when, target, step) => {
+    const { handle, canvas } = await openTab()
+    clickPixel(canvas, 3, 5)
+    await nextPaint()
+    const doc = await new Promise<PictureDoc>((resolve) => {
+      const { savePoint } = PictureDoc.prototype
+      const spy = vi.spyOn(PictureDoc.prototype, 'savePoint').mockImplementation(function (
+        this: PictureDoc,
+      ) {
+        resolve(this)
+        return savePoint.call(this)
+      })
+      void handle.save().then(() => spy.mockRestore())
+    })
+    await vi.waitFor(() => expect(doc.inTurn!()).toBe(false))
+    const real = (target as Methods)[step]!
+    let pressed = 0
+    const stroke = () => {
+      // the first microtask after the turn, before the copy's encoder has run
+      if (step === 'savePoint' && doc.inTurn!()) return queueMicrotask(stroke)
+      pointer(canvas, 'pointerdown', 30, 20)
+      pointer(canvas, 'pointermove', 34, 24)
+    }
+    vi.spyOn(target as Methods, step).mockImplementation(function (this: unknown, ...args) {
+      if (!pressed++) stroke()
+      return real.apply(this, args)
+    })
+    const copy = await handle.save({ background: true })
+    expect(pressed).toBeGreaterThan(0)
+    const held = decodeTga(copy.bytes)
+    expect(at(held, 3, 5)).toEqual(black)
+    // no part of the stroke, which is still held
+    expect(at(held, 30, 20)).toEqual(white)
+    pointer(canvas, 'pointerup', 34, 24)
+    const next = decodeTga((await handle.save()).bytes)
+    expect(at(next, 30, 20)).toEqual(black)
+    expect(at(next, 34, 24)).toEqual(black)
+  },
+)
 
 it('agent Read sees the preceding Apply while Paste is decoding', async () => {
   const { handle, canvas } = await openTab()

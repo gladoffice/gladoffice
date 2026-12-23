@@ -6,6 +6,7 @@
  * loading keeps the fallback face's widths until both are dropped. Canvas text never
  * starts a font download itself: the font's loads come from `gladoffice-fonts.ts`.
  */
+import { onFontsLoaded } from '@gladoffice/platform/font-loads'
 import { FontCache, IRenderManagerService } from '@univerjs/engine-render'
 import { SheetSkeletonService } from '@univerjs/sheets'
 import type { UniverRuntime } from './univer-state'
@@ -58,7 +59,6 @@ export function redrawGrid(runtime: UniverRuntime): void {
 /**
  * Listens for finished font loads and redraws when the grid measured one of those
  * fonts. Loads that finish together redraw once. Returns the disposer.
- * WebKit (26.5) fires `loading` but never `loadingdone`, so the end is `fonts.ready`.
  */
 export function installFontLoadRedraw(
   redraw: () => void,
@@ -76,23 +76,16 @@ export function installFontLoadRedraw(
   }
   const isLoaded = (face: FontFace) => face.status === 'loaded'
   const known = new WeakSet([...fonts].filter(isLoaded))
-  let disposed = false
-  const onLoading = async () => {
-    await fonts.ready
-    if (disposed) return
+  const stop = onFontsLoaded(() => {
     for (const face of fonts) {
       if (!isLoaded(face) || known.has(face)) continue
       known.add(face)
       loaded.add(face.family.replace(/^["']|["']$/g, '').replace(CANVAS_SCOPE_PREFIX, ''))
     }
     timer ??= setTimeout(flush, 16)
-  }
-  fonts.addEventListener('loading', onLoading)
-  // no event comes for a load that began before: at a cold start the fonts are on their way
-  if (fonts.status === 'loading') void onLoading()
+  }, fonts)
   return () => {
-    disposed = true
-    fonts.removeEventListener('loading', onLoading)
+    stop()
     if (timer) clearTimeout(timer)
   }
 }
