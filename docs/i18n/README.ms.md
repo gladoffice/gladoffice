@@ -19,7 +19,7 @@ Git tidak menyimpan imej templat dan fon yang dihoskan (packs.json mengikatnya p
 
 ## Membina pada Ubuntu
 
-Gunakan Node 22.12+ (24 disyorkan), Bun 1.4+, Rust stabil, sasaran wasm32 dan wasm-bindgen-cli 0.2.114:
+Gunakan Node 22.15+ (24 disyorkan), Bun 1.4+, Rust stabil, sasaran wasm32 dan wasm-bindgen-cli 0.2.114:
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

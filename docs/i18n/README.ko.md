@@ -19,7 +19,7 @@ Mainfunc, Inc.의 GenOffice를 기반으로 하며 Apache-2.0 라이선스를 �
 
 ## Ubuntu에서 빌드하기
 
-Node 22.12+(24 권장), Bun 1.4+, Rust 안정 버전, wasm32 타깃, wasm-bindgen-cli 0.2.114를 사용하세요.
+Node 22.15+(24 권장), Bun 1.4+, Rust 안정 버전, wasm32 타깃, wasm-bindgen-cli 0.2.114를 사용하세요.
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

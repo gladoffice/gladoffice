@@ -19,7 +19,7 @@ O Git não guarda as imagens dos modelos nem as fontes hospedadas (o packs.json 
 
 ## Compilar no Ubuntu
 
-Use Node 22.12+ (24 recomendado), Bun 1.4+, Rust estável, o destino wasm32 e wasm-bindgen-cli 0.2.114:
+Use Node 22.15+ (24 recomendado), Bun 1.4+, Rust estável, o destino wasm32 e wasm-bindgen-cli 0.2.114:
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

@@ -20,7 +20,7 @@ Git中不包含範本圖片和託管字型（packs.json將它們固定到[gladof
 
 ## 在 Ubuntu 上構建
 
-使用 Node 22.12+（推薦 24）、Bun 1.4+、Rust 穩定版、wasm32 目標平臺以及 wasm-bindgen-cli 0.2.114：
+使用 Node 22.15+（推薦 24）、Bun 1.4+、Rust 穩定版、wasm32 目標平臺以及 wasm-bindgen-cli 0.2.114：
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

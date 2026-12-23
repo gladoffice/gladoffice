@@ -19,7 +19,7 @@ Git neobsahuje obrázky šablon ani hostovaná písma (packs.json je připíná 
 
 ## Sestavení na Ubuntu
 
-Použijte Node 22.12+ (doporučeno 24), Bun 1.4+, stabilní Rust, cíl wasm32 a wasm-bindgen-cli 0.2.114:
+Použijte Node 22.15+ (doporučeno 24), Bun 1.4+, stabilní Rust, cíl wasm32 a wasm-bindgen-cli 0.2.114:
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

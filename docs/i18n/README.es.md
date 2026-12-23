@@ -19,7 +19,7 @@ Git no contiene las imágenes de las plantillas ni las fuentes alojadas (packs.j
 
 ## Compilar en Ubuntu
 
-Usa Node 22.12+ (se recomienda 24), Bun 1.4+, Rust estable, el destino wasm32 y wasm-bindgen-cli 0.2.114:
+Usa Node 22.15+ (se recomienda 24), Bun 1.4+, Rust estable, el destino wasm32 y wasm-bindgen-cli 0.2.114:
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

@@ -19,7 +19,7 @@ Git не хранит изображения шаблонов и размещё�
 
 ## Сборка на Ubuntu
 
-Используйте Node 22.12+ (рекомендуется 24), Bun 1.4+, стабильный Rust, целевую платформу wasm32 и wasm-bindgen-cli 0.2.114:
+Используйте Node 22.15+ (рекомендуется 24), Bun 1.4+, стабильный Rust, целевую платформу wasm32 и wasm-bindgen-cli 0.2.114:
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

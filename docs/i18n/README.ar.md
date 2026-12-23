@@ -19,7 +19,7 @@
 
 ## البناء على Ubuntu
 
-استخدم Node 22.12+ (يُوصى بالإصدار 24)، وBun 1.4+، وRust المستقر، والهدف wasm32، وwasm-bindgen-cli 0.2.114:
+استخدم Node 22.15+ (يُوصى بالإصدار 24)، وBun 1.4+، وRust المستقر، والهدف wasm32، وwasm-bindgen-cli 0.2.114:
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

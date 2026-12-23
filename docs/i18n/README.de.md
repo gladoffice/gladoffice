@@ -19,7 +19,7 @@ Git enthält die Vorlagenbilder und die gehosteten Schriften nicht (packs.json b
 
 ## Unter Ubuntu bauen
 
-Verwenden Sie Node 22.12+ (24 empfohlen), Bun 1.4+, Rust stable, das wasm32-Ziel und wasm-bindgen-cli 0.2.114:
+Verwenden Sie Node 22.15+ (24 empfohlen), Bun 1.4+, Rust stable, das wasm32-Ziel und wasm-bindgen-cli 0.2.114:
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown

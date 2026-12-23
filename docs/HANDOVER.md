@@ -279,7 +279,7 @@ app return `unsupported`.
 ## 4. Environment and checks
 
 Commands, ports and the E2E setup are in `AGENTS.md`; machine quirks are at the end of
-`TODO.md`. Setup: Node ≥22.12 (Vite, Vitest and Playwright run on Node), Bun ≥1.4,
+`TODO.md`. Setup: Node ≥22.15 (Vite, Vitest and Playwright run on Node), Bun ≥1.4,
 Rust stable with the wasm32 target and wasm-bindgen-cli 0.2.114 for
 `bun run build:wasm`. `bun run build:web` runs Vite with an 8 GiB heap
 (`GLADOFFICE_BUILD_HEAP_MB` changes it); wait for the process to exit (Vite's timing line

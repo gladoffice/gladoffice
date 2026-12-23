@@ -19,7 +19,7 @@ Git אינו מכיל את תמונות התבניות ואת הגופנים ה�
 
 ## בנייה על Ubuntu
 
-השתמשו ב-Node 22.12+ (מומלץ 24), ב-Bun 1.4+, ב-Rust יציב, ביעד wasm32 וב-wasm-bindgen-cli 0.2.114:
+השתמשו ב-Node 22.15+ (מומלץ 24), ב-Bun 1.4+, ב-Rust יציב, ביעד wasm32 וב-wasm-bindgen-cli 0.2.114:
 
     bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
