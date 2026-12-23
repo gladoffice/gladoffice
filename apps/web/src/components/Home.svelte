@@ -43,7 +43,7 @@
   // itself never loads on Home (docs/spec/shell.md, Library count buttons)
   import catalogueCounts from '@gladoffice/templates/counts'
   import { templateCounts } from '../template-counts'
-  import { orderRecent } from '../recent-order'
+  import { keepPlaces, orderRecent } from '../recent-order'
   import { designThumbnails } from '../thumbnails'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { appSitePath } from '../site-links'
@@ -92,12 +92,18 @@
   const openShortcut = $derived(platformShortcuts('⌘O', currentLang()))
 
   let query = $state('')
-  const filtered = $derived(
-    orderRecent(
+  // the pointer came onto the list while it builds: until it leaves, no row moves under it
+  let held = $state(false)
+  let places: string[] = []
+  const filtered = $derived.by(() => {
+    const ordered = orderRecent(
       recent.files.filter((file) => file.name.toLowerCase().includes(query.trim().toLowerCase())),
       { sort: recent.sort, starred: recent.starred, lang: htmlLang(currentLang()) },
-    ),
-  )
+    )
+    const files = held ? keepPlaces(ordered, places) : ordered
+    places = files.map((file) => file.id)
+    return files
+  })
   // files an open tab shows, and starred files, stay in the list (docs/spec/shell.md, Recent files)
   const isOpen = (file: RecentFile) => workspace.tabs.some((tab) => tab.file?.id === file.id)
   // only once the list is whole: Clear history promises to forget every file
@@ -731,7 +737,13 @@
             {/if}
           </div>
         </div>
-        <div id="recent-list" aria-live="polite">
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <div
+          id="recent-list"
+          aria-live={recent.loaded ? 'polite' : 'off'}
+          onpointerenter={() => (held = !recent.loaded)}
+          onpointerleave={() => (held = false)}
+        >
           {#if !recent.loaded && !filtered.length}
             <p class="loading-recents">{t('loadingFiles')}</p>
           {:else if recent.unavailable}

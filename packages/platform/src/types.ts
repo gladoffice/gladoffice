@@ -620,7 +620,7 @@ export interface SaveOptions {
    */
   startFrom?: string
 }
-export type RenameOutcome = 'moved' | 'save-as' | 'none'
+export type RenameOutcome = 'save-as' | 'none'
 export interface SaveResult {
   file: OfficeFile
   /** Download means the browser download was requested, not that disk persistence was verified. */
@@ -686,10 +686,9 @@ export interface Platform {
     /** How the save of `id` went; read once: the result, a full copy of the bytes, is dropped */
     lastSaveResult(id: string): SaveResult | undefined
     /**
-     * Rename a stored file (docs/spec/shell.md, Header › Tabs › Names): `moved` when its
-     * file on disk was renamed in place, `save-as` when it has one the browser cannot
-     * rename (its next save should ask where), `none` when it has no file on disk.
-     * Recent files show the new name in every case.
+     * Rename a stored file (docs/spec/shell.md, Header › Tabs › Names): `save-as` when it
+     * has a file on disk, which keeps its name (the next save should ask where), `none`
+     * when it has none. Recent files show the new name in either case.
      */
     rename?(id: string, name: string): Promise<RenameOutcome>
     /**
@@ -887,8 +886,8 @@ export interface PlatformKeychain {
 export interface BrowserFileHandle {
   readonly name: string
   getFile(): Promise<File>
-  /** Chromium: rename the file in its folder */
-  move?(name: string): Promise<void>
+  /** Chromium: delete the file */
+  remove?(): Promise<void>
   /**
    * the desktop app: the file read by ranges without transferring it whole, undefined when
    * it is not there (what a save checks before writing over it)

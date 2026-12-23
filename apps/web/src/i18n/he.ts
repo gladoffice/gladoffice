@@ -472,7 +472,6 @@ export default {
   closeTabsRight: 'סגירת הכרטיסיות שמשמאל',
   closeAllTabs: 'סגירת כל הכרטיסיות',
   copyName: '{name} (עותק)',
-  renamedOnDisk: 'שם הקובץ בדיסק שונה ל-{name}.',
   renameSavesAnew:
     'השם שונה ל-{name}. דפדפן זה אינו יכול לשנות את שם הקובץ בדיסק: השמירה הבאה תכתוב קובץ חדש בשם זה ותשאיר את הישן כפי שהוא.',
   renameSavesAnewDesktop:

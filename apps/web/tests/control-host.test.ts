@@ -580,6 +580,33 @@ it('two concurrent opens of one closed file in different editors refuse the seco
   expect(workspace.workspace.tabs.filter((tab) => tab.file?.id === 'notes')).toHaveLength(1)
 })
 
+it('recent_list answers the whole list while Home still builds it, or what can be read', async () => {
+  const control = host.createShellControl({ caller: 'bridge' })
+  const listed = (...names: string[]) =>
+    names.map((name) => ({ id: name, name, mimeType: '', lastModified: 1, accessedAt: 1, size: 1 }))
+  const names = async (reply: ReturnType<typeof control.call>) =>
+    ((await reply) as unknown as { value: { files: { name: string }[] } }).value.files.map(
+      ({ name }) => name,
+    )
+  let built!: () => void
+  const building = new Promise<void>((resolve) => (built = resolve))
+  let readable = true
+  f.files.recent.mockImplementation((async (soFar?: (files: unknown[]) => void) => {
+    soFar?.(listed('one.txt'))
+    await building
+    if (!readable) throw new Error('unreadable')
+    return listed('one.txt', 'two.txt')
+  }) as never)
+  const answer = names(control.call('recent_list', {}))
+  await vi.waitFor(() => expect(workspace.recent.files).toHaveLength(1))
+  built()
+  expect(await answer).toEqual(['one.txt', 'two.txt'])
+  // a stored file the browser cannot read fails the whole list: the others are answered
+  readable = false
+  expect(await names(control.call('recent_list', {}))).toEqual(['one.txt'])
+  f.files.recent.mockImplementation(async () => [])
+})
+
 it("a local agent's own run does not hold its tab against the agent's live tools", async () => {
   handle = { undo: vi.fn(() => true) }
   const tab = await mounted()

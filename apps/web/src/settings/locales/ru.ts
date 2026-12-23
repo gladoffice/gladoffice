@@ -22,6 +22,8 @@ export default {
   settingsExport: 'Экспортировать настройки',
   settingsExportDocuments: 'Включить в копию документы из этого браузера',
   settingsExportSize: 'около {size}',
+  settingsExportLeftOut:
+    'Документы, не вошедшие в резервную копию: {n}. Браузеру не разрешено читать их с диска без запроса. Откройте их из раздела «Недавние файлы» и выполните экспорт ещё раз.',
   settingsExportKeys: 'Ключи провайдеров ИИ не экспортируются.',
   settingsImport: 'Импортировать настройки…',
   settingsImportInvalid: 'Это не файл настроек GladOffice.',

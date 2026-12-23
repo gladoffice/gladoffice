@@ -482,7 +482,6 @@ export default {
   closeTabsRight: 'Đóng các thẻ bên phải',
   closeAllTabs: 'Đóng tất cả các thẻ',
   copyName: '{name} (bản sao)',
-  renamedOnDisk: 'Đã đổi tên tệp trên ổ đĩa thành {name}.',
   renameSavesAnew:
     'Đã đổi tên thành {name}. Trình duyệt này không thể đổi tên tệp trên ổ đĩa: lần Lưu tiếp theo sẽ ghi một tệp mới với tên này và giữ nguyên tệp cũ.',
   renameSavesAnewDesktop:

@@ -22,6 +22,8 @@ export default {
   settingsExport: 'Eksport tetapan',
   settingsExportDocuments: 'Sandarkan juga dokumen yang disimpan dalam pelayar ini',
   settingsExportSize: 'kira-kira {size}',
+  settingsExportLeftOut:
+    'Dokumen yang tidak disertakan dalam sandaran: {n}. Pelayar tidak dibenarkan membacanya dari cakera tanpa meminta kebenaran. Buka dokumen itu daripada Fail terkini, kemudian eksport semula.',
   settingsExportKeys: 'Kunci penyedia AI tidak sekali-kali dieksport.',
   settingsImport: 'Import tetapan…',
   settingsImportInvalid: 'Ini bukan fail tetapan GladOffice.',

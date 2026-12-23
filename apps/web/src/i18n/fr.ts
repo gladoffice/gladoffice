@@ -491,7 +491,6 @@ export default {
   closeTabsRight: 'Fermer les onglets à droite',
   closeAllTabs: 'Fermer tous les onglets',
   copyName: '{name} (copie)',
-  renamedOnDisk: 'Le fichier a été renommé en {name} sur le disque.',
   renameSavesAnew:
     'Renommé en {name}. Ce navigateur ne peut pas renommer le fichier sur le disque : le prochain enregistrement écrira un nouveau fichier portant ce nom et laissera l’ancien tel quel.',
   duplicateFailed: 'Impossible de dupliquer {name} : {error}',

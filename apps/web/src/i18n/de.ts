@@ -492,7 +492,6 @@ export default {
   closeTabsRight: 'Tabs rechts schließen',
   closeAllTabs: 'Alle Tabs schließen',
   copyName: '{name} (Kopie)',
-  renamedOnDisk: 'Datei auf dem Datenträger in {name} umbenannt.',
   renameSavesAnew:
     'In {name} umbenannt. Dieser Browser kann die Datei auf dem Datenträger nicht umbenennen: Beim nächsten Speichern wird eine neue Datei mit diesem Namen geschrieben, die alte bleibt unverändert.',
   renameSavesAnewDesktop:

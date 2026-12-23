@@ -487,7 +487,6 @@ export default {
   closeTabsRight: 'Chiudi le schede a destra',
   closeAllTabs: 'Chiudi tutte le schede',
   copyName: '{name} (copia)',
-  renamedOnDisk: 'File rinominato su disco in {name}.',
   renameSavesAnew:
     'Rinominato in {name}. Questo browser non può rinominare il file su disco: il prossimo Salva scriverà un nuovo file con questo nome e lascerà invariato quello vecchio.',
   renameSavesAnewDesktop:

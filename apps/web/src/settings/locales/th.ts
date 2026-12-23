@@ -22,6 +22,8 @@ export default {
   settingsExport: 'ส่งออกการตั้งค่า',
   settingsExportDocuments: 'สำรองเอกสารที่เก็บในเบราว์เซอร์นี้ด้วย',
   settingsExportSize: 'ประมาณ {size}',
+  settingsExportLeftOut:
+    'เอกสารที่ไม่ได้รวมในข้อมูลสำรอง: {n} เบราว์เซอร์ไม่ได้รับอนุญาตให้อ่านเอกสารเหล่านี้จากดิสก์โดยไม่ขออนุญาตก่อน ให้เปิดจากไฟล์ล่าสุด แล้วส่งออกอีกครั้ง',
   settingsExportKeys: 'ระบบจะไม่ส่งออกคีย์ของผู้ให้บริการ AI',
   settingsImport: 'นำเข้าการตั้งค่า…',
   settingsImportInvalid: 'นี่ไม่ใช่ไฟล์การตั้งค่าของ GladOffice',

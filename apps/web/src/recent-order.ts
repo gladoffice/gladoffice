@@ -22,6 +22,12 @@ export function orderRecent<T extends Pick<RecentFile, 'id' | 'name'>>(
   ]
 }
 
+/** The files in the order of `places` (ids); those not in it at the end, in their own order. */
+export function keepPlaces<T extends Pick<RecentFile, 'id'>>(files: T[], places: string[]): T[] {
+  const place = ({ id }: T) => (places.includes(id) ? places.indexOf(id) : places.length)
+  return [...files].sort((a, b) => place(a) - place(b))
+}
+
 /** The stars whose file is still in the list. */
 export const keptStars = (starred: string[], files: Pick<RecentFile, 'id'>[]): string[] =>
   starred.filter((id) => files.some((file) => file.id === id))

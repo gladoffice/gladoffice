@@ -22,6 +22,8 @@ export default {
   settingsExport: 'सेटिंग एक्सपोर्ट करें',
   settingsExportDocuments: 'इस ब्राउज़र में सहेजे गए दस्तावेज़ों का भी बैकअप लें',
   settingsExportSize: 'लगभग {size}',
+  settingsExportLeftOut:
+    'बैकअप से बाहर रह गए दस्तावेज़: {n}। ब्राउज़र पूछे बिना उन्हें डिस्क से नहीं पढ़ सकता। उन्हें “हाल की फ़ाइलें” से खोलें, फिर दोबारा एक्सपोर्ट करें।',
   settingsExportKeys: 'AI प्रोवाइडर की कुंजियाँ कभी एक्सपोर्ट नहीं होतीं।',
   settingsImport: 'सेटिंग इंपोर्ट करें…',
   settingsImportInvalid: 'यह GladOffice की सेटिंग फ़ाइल नहीं है।',

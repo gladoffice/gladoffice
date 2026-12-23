@@ -22,6 +22,8 @@ export default {
   settingsExport: 'Exporter les paramètres',
   settingsExportDocuments: 'Sauvegarder aussi les documents stockés dans ce navigateur',
   settingsExportSize: 'environ {size}',
+  settingsExportLeftOut:
+    'Documents non inclus dans la sauvegarde : {n}. Le navigateur n’est pas autorisé à les lire sur le disque sans le demander. Ouvrez-les depuis « Fichiers récents », puis exportez à nouveau.',
   settingsExportKeys: 'Les clés des fournisseurs d’IA ne sont jamais exportées.',
   settingsImport: 'Importer les paramètres…',
   settingsImportInvalid: 'Ce fichier ne contient pas de paramètres GladOffice.',

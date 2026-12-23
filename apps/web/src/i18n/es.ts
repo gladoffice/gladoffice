@@ -490,7 +490,6 @@ export default {
   closeTabsRight: 'Cerrar pestañas a la derecha',
   closeAllTabs: 'Cerrar todas las pestañas',
   copyName: '{name} (copia)',
-  renamedOnDisk: 'Se ha cambiado el nombre del archivo en el disco a {name}.',
   renameSavesAnew:
     'Nombre cambiado a {name}. Este navegador no puede cambiar el nombre del archivo en el disco: al guardar la próxima vez se escribirá un archivo nuevo con este nombre y el antiguo se dejará tal como está.',
   renameSavesAnewDesktop:

@@ -477,7 +477,6 @@ export default {
   closeTabsRight: 'ปิดแท็บทางขวา',
   closeAllTabs: 'ปิดแท็บทั้งหมด',
   copyName: '{name} (สำเนา)',
-  renamedOnDisk: 'เปลี่ยนชื่อไฟล์บนดิสก์เป็น {name} แล้ว',
   renameSavesAnew:
     'เปลี่ยนชื่อเป็น {name} แล้ว เบราว์เซอร์นี้ไม่สามารถเปลี่ยนชื่อไฟล์บนดิสก์ได้ การบันทึกครั้งถัดไปจะเขียนไฟล์ใหม่ด้วยชื่อนี้ และจะไม่แตะต้องไฟล์เดิม',
   renameSavesAnewDesktop:

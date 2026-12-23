@@ -490,7 +490,6 @@ export default {
   closeTabsRight: 'Fechar abas à direita',
   closeAllTabs: 'Fechar todas as abas',
   copyName: '{name} (cópia)',
-  renamedOnDisk: 'Arquivo renomeado no disco para {name}.',
   renameSavesAnew:
     'Renomeado para {name}. Este navegador não consegue renomear o arquivo no disco: o próximo Salvar grava um novo arquivo com este nome e mantém o antigo como está.',
   renameSavesAnewDesktop:

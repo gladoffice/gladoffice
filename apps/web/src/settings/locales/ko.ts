@@ -22,6 +22,8 @@ export default {
   settingsExport: '설정 내보내기',
   settingsExportDocuments: '이 브라우저에 저장된 문서도 백업',
   settingsExportSize: '약 {size}',
+  settingsExportLeftOut:
+    '백업에서 제외된 문서: {n}. 브라우저는 사용자에게 묻지 않고 디스크에서 이 문서를 읽을 수 없습니다. 최근 파일에서 문서를 연 다음 다시 내보내세요.',
   settingsExportKeys: 'AI 제공업체 키는 내보내지 않습니다.',
   settingsImport: '설정 가져오기…',
   settingsImportInvalid: 'GladOffice 설정 파일이 아닙니다.',
