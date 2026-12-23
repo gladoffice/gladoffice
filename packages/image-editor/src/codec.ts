@@ -292,8 +292,8 @@ async function decodeFile(src: Blob, all: Uint8Array, options: DecodeOptions): P
   const kind = extra === 'raw' ? null : sniff(all.subarray(0, 64))
   if (extra === 'tga' || kind === 'tiff') {
     const { runFormat } = await import('./formats/run')
-    // the file's bytes go in and the pixels come back transferred; the worker scales them
-    const bytes = new Uint8Array(await blob.arrayBuffer())
+    // a copy of the bytes goes in and the pixels come back transferred; the worker scales them
+    const bytes = all.slice()
     const { pixels, from } = await runFormat<{
       pixels: Pixels
       from: { width: number; height: number }

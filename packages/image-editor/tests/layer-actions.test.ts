@@ -10,6 +10,11 @@ import { PictureDoc } from '../src/doc'
 import * as model from '../src/layers/model'
 import { at, boxMask, mountEditor, press, solid, stubBrowser } from './harness'
 
+// the format worker's answers, on the page (jsdom has no Worker)
+vi.mock('../src/formats/run', async () => ({
+  runFormat: (await import('../src/formats/formats.worker')).answer,
+}))
+
 beforeEach(stubBrowser)
 afterEach(() => {
   document.body.innerHTML = ''
