@@ -17,6 +17,7 @@ const f = vi.hoisted(() => ({
   tabs: [] as { id: string; kind: string; title: string; file?: { id: string; name: string } }[],
   path: '/work/Report.gladdoc' as string | undefined,
   versions: [] as GitVersion[],
+  settled: Promise.resolve(),
   summary: vi.fn(async () => 'text, comments'),
   restore: vi.fn(async () => {}),
   note: vi.fn(async () => true),
@@ -37,6 +38,7 @@ vi.mock('../../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
 vi.mock('../../src/lib/workspace/state.svelte', () => ({
   findTab: (id: string) => f.tabs.find((tab) => tab.id === id),
 }))
+vi.mock('../../src/lib/workspace/save', () => ({ localVersionsSettled: async () => {} }))
 vi.mock('../../src/versions/store', () => ({
   versionStore: () => ({ list: async () => [] }),
 }))
@@ -52,6 +54,7 @@ vi.mock('../../src/versions/actions', () => ({
 vi.mock('../../src/git-folder/shell', () => ({
   gitHistoryPath: async () => f.path,
   gitVersions: async () => f.versions,
+  versionsSettled: () => f.settled,
   gitVersionSummary: f.summary,
   restoreGitVersion: f.restore,
   editGitNote: f.note,
@@ -113,6 +116,21 @@ it('in a git folder the dialog lists the versions with their messages, notes and
   // Restore commits at once
   button(dialog, 'restore')!.click()
   await vi.waitFor(() => expect(f.restore).toHaveBeenCalled())
+})
+
+it('a version git is still committing joins the open list once made', async () => {
+  let made!: () => void
+  f.settled = new Promise((resolve) => (made = resolve))
+  f.path = '/work/Report.gladdoc'
+  f.versions = [{ id: 'a1', time: 1_000, message: 'first' }]
+  const dialog = await open()
+  f.versions = [{ id: 'b2', time: 2_000, message: 'second' }, ...f.versions]
+  made()
+  await vi.waitFor(() => {
+    flushSync()
+    expect(dialog.querySelectorAll('.version-row')).toHaveLength(2)
+  })
+  expect(dialog.querySelector('.version-row')!.textContent).toContain('second')
 })
 
 it('Stop keeping history turns the folder off and keeps its versions', async () => {
