@@ -243,13 +243,17 @@ beside the checkout); every `samples/...` folder in the music specs is relative 
 - partials that never come within 55 dB of the note's loudest are dropped;
 - a recording's own cut is not part of the note: leading digital silence is left out and the
   highpass starts on the signal's reflection, so an offset or rumble after the silence is not
-  taken for the attack; and where a recording opens in mid-sound (a note cut out of a run), the
+  taken for the attack; and where a held note's recording opens in mid-sound (cut out of a run), the
   noise within the lowpass's reach of the cut takes the first level after it, or the wrongly
   measured partials would sound as a tick (`starts a held note at its attack, not at the rumble its
 recording opens with`, `finds no noise at the start of a held note whose recording opens in
-mid-sound`). In `doubleBass.bin` E2 and B flat 2 (pp) and B flat 3 and C sharp 4 (mf) were analysed
-  this way on 2026-12-23, the two soft ones from the E string's recordings; the other notes and
-  models still come from the analysis before it.
+mid-sound`); a struck or plucked recording that opens loud opens at its attack, and keeps its
+  noise (`keeps the attack noise of a struck note whose recording opens at its attack`). In
+  `doubleBass.bin` E2 and B flat 2 (pp) and B flat 3 and C sharp 4 (mf) were analysed this way on
+  2026-12-23; the other notes and models still come from the analysis before it. The two soft ones
+  come from the E string, `samples/iowa/bass/split/Bass.arco.pp.sulE.E2.wav` and
+  `Bass.arco.pp.sulE.Bb2.wav`, while the corpus index (`samples/notes/bass/index.json`) still
+  names the D string's: before analysing the model again, point those two entries at the E string.
 
 **Model format** (`format.ts`, little-endian, version 5): the grid, release grid and band
 centres once, then per note its MIDI pitch, velocity (pp 0.3, mf 0.6, ff 1), tuning, B,
@@ -381,7 +385,7 @@ or ends` (`tests/voice-data.test.ts`).
   timbre, so no new ids.
   Held winds and brass (`trumpet`, `brassSection`, `frenchHorn`, `trombone`, `tuba`, `clarinet`,
   `saxophone`, `harmonica`, `flute`, `quena`): long notes, and slurred ones on `quena`, no longer
-  sink by up to 34 dB between two recordings of different lengths.
+  sink by up to 44 dB between two recordings of different lengths.
   `doubleBass`: from C4 to G4, and softly around E2 and B flat 2, a
   separate note was nearly silent for its first second, then, like a slurred one, up to 24 dB too
   loud; three recordings opened with a rumble that was measured as the note.

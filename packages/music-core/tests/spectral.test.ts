@@ -170,6 +170,19 @@ describe('spectral analysis', () => {
     expect(level(0)).toBeLessThan(level(4) + 3)
   })
 
+  it('keeps the attack noise of a struck note whose recording opens at its attack', () => {
+    const rng = mulberry32(3)
+    const x = Float64Array.from({ length: 2 * SR }, (_, i) => {
+      const t = i / SR
+      const tone = 0.3 * Math.sin(2 * Math.PI * 220 * t) * Math.exp(-3 * t)
+      return tone + 0.3 * (2 * rng.next() - 1) * Math.exp(-t / 0.003)
+    })
+    const note = analyseNote(x, 57, 0.6, { kind: 'decaying' })
+    const level = (j: number) =>
+      10 * Math.log10(note.noise.reduce((sum, env) => sum + 10 ** (env[j]! / 10), 0))
+    expect(level(0)).toBeGreaterThan(level(grid.indexOf(20)) + 15)
+  })
+
   it('starts a held note at its attack, not at the rumble its recording opens with', () => {
     // digital silence, then an offset with a 7 Hz rumble, and the note after 0.7 s
     const x = held(0.7).map((v, i) =>

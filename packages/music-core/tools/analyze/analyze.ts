@@ -311,11 +311,12 @@ export function analyseNote(
   const top = notePeak(note)
   note.partials = partials.filter((p) => Math.max(...p.env) >= top - (options.keepDb ?? KEEP_DB))
   const noise = noiseBands(residual, start, SR, BANDS)
-  // a note cut out of a run opens in mid-sound: within the lowpass's reach of that cut the
-  // partials are measured wrong and what is left of them would count as noise
+  // a held note cut out of a run opens in mid-sound: within the lowpass's reach of that cut the
+  // partials are measured wrong and what is left of them would count as noise (a struck or
+  // plucked recording that opens loud opens at its attack, whose noise is real)
   const opening = x.subarray(0, Math.round(0.005 * SR))
   const openingRms = Math.sqrt(opening.reduce((s, v) => s + v * v, 0) / opening.length)
-  const cut = 20 * Math.log10(openingRms / TARGET_RMS + 1e-30) + gainDb > -25
+  const cut = sustained && 20 * Math.log10(openingRms / TARGET_RMS + 1e-30) + gainDb > -25
   const clean = cut ? Math.ceil(resolution + noise.resolution - (start * 1000) / SR) : 0
   note.noise = noise.db.map((db) => {
     const resolution = noise.resolution
