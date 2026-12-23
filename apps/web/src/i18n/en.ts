@@ -567,6 +567,7 @@ export const en = {
   installMarkOffline: 'Works offline after install',
   installMarkOnUse: 'Downloads on first use, then works offline',
   installWithSize: 'Install (about {size})',
+  installAppImageNote: 'AppImage: allow it to run as a program in its file properties first.',
   installWindowsNote: 'Not signed yet: if Windows warns, choose More info › Run anyway.',
   installCurrent: 'Installed',
   installSwitchFull: 'Switch to full',
