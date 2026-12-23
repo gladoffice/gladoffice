@@ -20,6 +20,8 @@ test('the offline list pins every served file of the sites and the models with s
     write('dist-img/thumb/cat.webp', 'c')
     write('dist-img/_headers', '/*')
     write('dist-font/bangers/font.css', 'css')
+    // Chromium fetches these itself and keeps them in the profile
+    write('dist-font/dict/en-us-10-2.bdic', 'bdic')
     write('dist-tmpl/svg/library/star.svg', '<svg/>')
     const model = { url: 'models/0123456789abcdef/colorize.onnx', size: 9, sha256: 'f'.repeat(64) }
     write('dist/cutout/abc/downloads.json', JSON.stringify({ 'colorize.onnx': [model] }))

@@ -126,7 +126,8 @@ file the app takes from our sites (`tmpl0`, `img0`–`img2`, `font0`, `font1` an
 - **The pinned list.** The desktop build (`node scripts/app-web.mjs --desktop`) writes
   `dist/desktop-offline.json` from the sites it built beside `dist` (`dist-tmpl`, `dist-img*`,
   `dist-font*`, each with the URL it is deployed at) and the models' `downloads.json`: every
-  served file's URL with its size and SHA-256 (`offlineList`, `apps/desktop/scripts/offline-list.mjs`).
+  served file's URL but the spelling dictionaries' (desktop-electron.md, Linux dictionaries:
+  Chromium keeps its own copy) with its size and SHA-256 (`offlineList`, `apps/desktop/scripts/offline-list.mjs`).
   The list travels inside the app and is never read from a site. The asset packs are not the
   unit: the picture sites serve exactly their packs' files, but the font site adds each
   family's `font.css` and `.zip` and the template site serves built templates, translations
