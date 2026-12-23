@@ -379,10 +379,16 @@ its last progress, so a save waiting on it stays alive` (`convert.test.ts`).
   **What the converter can reach.** Before LibreOffice starts, the frame writes the desktop
   app's profile seed (docs/spec/native-compute.md, LibreOffice, Profiles) into its profile
   (`/instdir/user/registrymodifications.xcu`): macros never run, links from a document to
-  other places are not followed (`BlockUntrustedRefererLinks`) and linked content is never
-  updated. Acceptance: `LibreOffice starts with the desktop app's profile seed: no macros,
-no outside links` (`runner.test.ts`). The modules are still built with curl and WebDAV
-  (dropping them needs a LibreOffice rebuild, Beta line "Converter isolation").
+  other places are not followed (`BlockUntrustedRefererLinks`), linked content is never
+  updated, and a request LibreOffice makes all the same (a `.doc`'s or a workbook's linked
+  picture) goes to a proxy that is not there, where the policy below refuses it. The modules
+  hold no Basic at all, so a document's macro cannot run whatever the settings say.
+  Acceptance: `LibreOffice starts with the desktop app's profile seed: no macros,
+no outside links` (`runner.test.ts`); in the real converter, `LibreOffice reads the security
+settings the converter writes, and a document reaches no address`
+  (`e2e/web/convert.spec.ts`, on a build with the converter). The modules are still built
+  with curl and WebDAV (dropping them needs a LibreOffice rebuild, Beta line "Converter
+  isolation").
   The converter's frames get a second
   `Content-Security-Policy: connect-src 'self'` beside the site's (`/convert/*` in
   `_headers`; both apply), so an exploited importer reaches no other host, the loopback
