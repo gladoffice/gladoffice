@@ -776,6 +776,8 @@ export default {
   gitFolderPickHolder: 'Chọn thư mục chứa {name} hoặc một thư mục cấp trên.',
   gitFolderLarge:
     '{name} có tệp lớn ({size}). Lịch sử lưu một bản sao đầy đủ mỗi khi có thay đổi, nên dung lượng thư mục tăng thêm một lượng như vậy mỗi lần.',
+  gitIgnoresDocument:
+    'Git bỏ qua “{path}”, nên các phiên bản của “{name}” được giữ lại trên thiết bị này, không phải trong lịch sử của thư mục.',
   saveWithNoteMenu: 'Lưu kèm ghi chú…',
   saveWithNote: 'Lưu kèm ghi chú',
   saveNote: 'Ghi chú',

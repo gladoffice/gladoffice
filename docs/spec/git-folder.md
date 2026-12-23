@@ -37,7 +37,7 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   folder itself or a folder in it (a package is never its own history), is refused before
   anything is made, with "Pick the folder that holds {name}, or a folder above it." The
   repository is always found from the document's folder, never from inside a package. Any
-  other refusal (filters, below) shows the native reason.
+  other refusal (filters, a document git ignores: below) shows the native reason.
 - **One repository.** When the folder is inside a git repository already (`.git` in it or
   in a folder above it, as git finds it), that repository is used and nothing in it is
   changed by turning on. Otherwise the folder becomes a new repository: `.git` in it, and a
@@ -204,6 +204,33 @@ The interface never says git, repository, commit, branch or HEAD. It says **hist
   - **Git data GladOffice cannot read** (damaged, SHA-256 objects, branches kept as a
     reftable): refused at turning on too, and never taken for no repository, so no second one
     is made inside it.
+- **Files git ignores** (decision 2026-12-23) are never committed, nor written into git's data.
+  Git's own rules hold (gitoxide's `excludes`): `.gitignore` in every folder up to the root,
+  `.git/info/exclude`, and `core.excludesFile` or git's default global file. A file git
+  tracks (it is in the index) stays tracked, whatever the rules say. A relative
+  `core.excludesFile` is read from the repository's working folder, as git does. When git
+  ignores a file of the document, the save has written the document, no commit is made (one
+  without that file would restore a broken document), a local version is kept as for any file
+  outside a history folder, and the notice ("Git ignores {path}, so versions of {name} are
+  kept on this device, not in the folder's history.") comes once per tab until a version is
+  committed again, not at every save. Turning history on for such a document is refused with
+  the same reason, and so is its first version. One known difference, on the safe side: rules
+  that ignore everything at the root but take a folder back (`/*`, then `!/build/`) in the
+  user's global file make gitoxide ignore that folder's files too, which git would take. The
+  files of a package folder are those its format lists ([gladdoc.md](gladdoc.md), Ownership),
+  which are what a save hands over; any other ignored file in it (`Thumbs.db`, `.DS_Store`, a
+  note) stops nothing and is left out of the version. A folder whose format lists nothing (a
+  package it cannot read) has every file counted.
+- **A refusal to turn on makes nothing.** Every check (the ignore rules, filters, the
+  repository itself) comes before `.git` and `.gitattributes` are made. In a folder without a
+  repository, git's rules are asked through an empty repository in the system's temporary
+  folder with this folder as its working folder, removed at once. Git settings for
+  repositories in one place (`includeIf "gitdir:…"`) hold only for the real one, so the rules
+  are asked again once it is made, before the folder is remembered: a refusal then leaves the
+  new `.git` there, the one exception. When the document is in a repository already (one
+  inside the picked folder), that one is used and the picked folder gets none.
+- **Versions are not signed**, also with `commit.gpgsign` on: signing runs an outside program
+  (gpg or ssh), and GladOffice runs none (decision 2026-12-23).
 - **Errors** give git's reason with its causes (the lock file that is in the way, a permission).
 - **Limits.** A document over the package limits (20,000 entries, folders included, 2 GiB, 64
   folder levels) is refused for history, counted while the folder is walked, not after; a
@@ -242,7 +269,8 @@ version`; `an edit between the capture and the mark keeps its own version`). A
   git configuration has them; otherwise `GladOffice` with an empty e-mail address, for the
   commit and for its reflog alike (a machine with no git identity at all can turn history on).
 - **Not in the local store.** A document in a git folder keeps no IndexedDB version: its
-  history is the repository's.
+  history is the repository's. The exception is a document git ignores (below, Files git
+  ignores): its saves keep local versions, and closing the window waits for them too.
 - **Save As** commits where the save went: into a folder with history it is a version there
   (the destination decides), out of one it keeps a local version. Export and copies make no
   commit, as they keep no version.
@@ -339,6 +367,9 @@ The dialog of version-history.md, with its versions read from git:
   its first 500 characters (then `…`); a note over 64 KiB, which only another program can
   write, is not loaded and shows as `…`. Such a note is marked cut (`noteCut`) and **Edit
   note…** is off for it, so the shortened text never replaces the whole note.
+- **Local versions** newer than the last commit of the document, or all of them when it has
+  none, are listed above the commits, as rows of version-history.md: a document git ignores
+  keeps its versions there. Older ones stay out, as the folder's history took their place.
 - **What changed** (the "summary of what changed" of the owner's decision): the selected
   version's row shows one more line, the summary of what that version changed against the
   version before it, worded as the messages are (`commitSummary`), reading only the entries
@@ -411,15 +442,17 @@ that much each time." once per file and session. The save and the commit go ahea
   Rust: nothing for the user to install; owner decision, 2026-12-01). It writes nothing in
   the working folder but a repository's `.gitattributes`. `git_repo.rs` finds the repository
   and says whether a version may be added to it now. The pinned version and its
-  features are in `Cargo.toml`: `sha1` and `index` only, no network, transport or
+  features are in `Cargo.toml`: `sha1`, `index` and `excludes` (the ignore rules: 24 KB, the
+  crates `gix-ignore` and `gix-worktree`) only, no network, transport or
   `attributes` feature (desktop.md, Sizes). Its integration tests (`git_gix_tests.rs`) run on
   real repositories in temporary folders with real files; `git_gix_states_tests.rs` has the
   git program make them and leave them in the states a user's can be in, and read them back.
 - **Commands** (every one confined to a folder turned on, inside a granted folder):
-  `git_folder_enable(folder, document)`, `git_folder_disable(path)`, `git_folder_of(path)`,
+  `git_folder_enable(folder, document, entries?)` (the files a package folder's format lists,
+  read by `packageFolderNames`), `git_folder_disable(path)`, `git_folder_of(path)`,
   `git_changes` and `git_commit` (the path, and the commit's message, as arguments; the
   save's files as the raw body, framed as `git_read` frames them; an empty
-  commit body for the disk), `git_log(path)`, `git_read(path, version, entries?)` (a version
+  commit body for the disk, with `entries` as `git_folder_enable` takes them), `git_log(path)`, `git_read(path, version, entries?)` (a version
   is an id, `HEAD` or `<id>^`; the files, framed as `u32` name length, name, `u32` size,
   bytes, little-endian), `git_compare(path, version)`, `git_set_note(path, version, note)`,
   `git_folders()`.
@@ -439,10 +472,10 @@ that much each time." once per file and session. The save and the commit go ahea
 
 ## Strings
 
-English in every dictionary for now (owner decision, 2026-12-01; the translations follow
-through the usual process, `tools/i18n-untranslated.mjs` lists them): `gitFolderEnable`,
-`gitFolderPickHolder`, `gitFolderLarge`, `saveWithNoteMenu`, `saveWithNote`, `saveNote`,
-`versionEditNote`, `versionNote`, `settingsAskNote`, `gitFolderDisable`, `gitRestoreConfirm`.
+In every dictionary, translated ([i18n.md](i18n.md), Translation process): `gitFolderEnable`,
+`gitFolderPickHolder`, `gitFolderLarge`, `gitIgnoresDocument`, `saveWithNoteMenu`,
+`saveWithNote`, `saveNote`, `versionEditNote`, `versionNote`, `settingsAskNote`,
+`gitFolderDisable`, `gitRestoreConfirm`.
 The messages themselves are always English, as git's own are; so are the native errors.
 
 ## Reviews (Codex, 2026-12-01)
@@ -564,6 +597,16 @@ Native, on repositories the git program made (`git_gix_states_tests.rs`):
 - `a_refused_version_says_why`
 - `a_packed_repository_and_a_real_worktree_take_versions`
 - `a_large_file_is_kept_whole`
+- `a_file_git_ignores_is_never_committed_by_gits_own_rules`
+- `the_default_global_ignore_file_is_read`
+- `a_tracked_file_stays_tracked_when_git_would_ignore_it`
+- `a_document_folder_with_an_ignored_file_makes_no_version`
+- `an_ignored_file_that_is_not_the_documents_is_left_out_of_the_version`
+- `a_refusal_to_turn_on_makes_nothing`
+- `settings_for_the_folders_place_count_when_history_is_turned_on`
+- `a_relative_ignore_file_is_read_from_the_working_folder`
+- `turning_on_around_a_repository_that_holds_the_document_makes_no_other`
+- `turning on names the files a package folder's format lists` (`packages/platform/tests/desktop-git.test.ts`)
 - `the_format_lines_never_take_an_edit_of_the_users_along`
 
 Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
@@ -591,6 +634,10 @@ Shell, through the real save (`apps/web/tests/workspace-git-folder.test.ts`):
 - `a tab opened from Recent files after a restart recalls its path before the git lookup`
 - `closing the window waits for the version a save is still making`
 - `closing right after Saved waits for the git lookup and the version it starts`
+- `a document git ignores keeps local versions and says why once per tab`
+- `closing the window waits for the local version of a document git ignores`
+- `local versions git has none of or are newer than its last are listed (git ignores the document)`
+  (`apps/web/tests/components/version-history-git.test.ts`)
 
 Shell (`apps/web/tests/git-folder-messages.test.ts`):
 

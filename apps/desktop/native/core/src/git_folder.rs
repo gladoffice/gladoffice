@@ -41,9 +41,11 @@ pub trait GitStore: Send + Sync {
     /// The working folder of the repository that holds `folder`; one is made (with
     /// `.gitattributes`, committed alone) when there is none.
     fn open_or_init(&self, folder: &Path) -> Result<PathBuf, String>;
-    /// Refused when the repository's attributes give the document a filter or an encoding:
-    /// the app commits raw bytes and runs no program.
-    fn usable(&self, document: &Path) -> Result<(), String>;
+    /// Refused when `folder` cannot keep the document's history, before anything is made in it:
+    /// attributes give the document a filter or an encoding (the app commits raw bytes and runs
+    /// no program), or git ignores one of its files (`own`, by name below it; None: every file).
+    /// The working folder of the repository the document is in already, None when it is in none.
+    fn usable(&self, folder: &Path, document: &Path, own: Option<&[String]>) -> Result<Option<PathBuf>, String>;
     /// The entries of the bytes a save produced that differ from the last version (no disk read).
     fn changes(&self, document: &Path, given: &Files) -> Result<Vec<String>, String>;
     /// Commit the document's path alone, and git's index for it: the bytes a save produced
@@ -72,7 +74,7 @@ impl GitStore for Unavailable {
     fn open_or_init(&self, _: &Path) -> Result<PathBuf, String> {
         Err(UNAVAILABLE.into())
     }
-    fn usable(&self, _: &Path) -> Result<(), String> {
+    fn usable(&self, _: &Path, _: &Path, _: Option<&[String]>) -> Result<Option<PathBuf>, String> {
         Err(UNAVAILABLE.into())
     }
     fn changes(&self, _: &Path, _: &Files) -> Result<Vec<String>, String> {
@@ -135,7 +137,8 @@ impl GitFolders {
     }
 
     /// Turn on `folder` for `document`, which must be in it; the repository's working folder.
-    pub fn enable(&self, folder: &str, document: &str) -> Result<String, String> {
+    /// `own`: the files a package folder's format lists, by name below it.
+    pub fn enable(&self, folder: &str, document: &str, own: Option<&[String]>) -> Result<String, String> {
         // the folder holds the document, and is never the document folder itself (or in it),
         // which cannot be its own history: refused before anything is made
         if !granted_paths::inside_resolved(document, Path::new(folder))
@@ -143,9 +146,17 @@ impl GitFolders {
         {
             return Err("The folder does not hold the document.".into());
         }
-        let root = self.store.open_or_init(Path::new(folder))?;
-        // a repository that would run a filter or re-encode the document is refused here
-        self.store.usable(Path::new(document))?;
+        // first: a refusal leaves no new repository behind
+        let usable = || self.store.usable(Path::new(folder), Path::new(document), own);
+        let root = match usable()? {
+            Some(root) => root,
+            None => {
+                let root = self.store.open_or_init(Path::new(folder))?;
+                // settings for repositories in this place (`includeIf "gitdir:…"`) hold only now
+                usable()?;
+                root
+            }
+        };
         let mut folders = self.folders();
         if !folders.iter().any(|known| known == folder) {
             folders.push(folder.to_owned());
@@ -216,16 +227,18 @@ pub fn git_folders(git: &GitFolders) -> Vec<String> {
     git.folders()
 }
 
-/// Turn history on for `folder`, picked with the folder dialog, which must hold `document`.
+/// Turn history on for `folder`, picked with the folder dialog, which must hold `document`;
+/// `entries`: the files its format lists in a package folder.
 pub async fn git_folder_enable(
     git: &Arc<GitFolders>,
     grants: &Grants,
     folder: String,
     document: String,
+    entries: Option<Vec<String>>,
 ) -> Result<String, String> {
     grants.check_folder(&folder)?;
     document_granted(grants, &document)?;
-    with_git(git, move |git| git.enable(&folder, &document)).await
+    with_git(git, move |git| git.enable(&folder, &document, entries.as_deref())).await
 }
 
 /// Stop keeping history for the folder that holds `path` (the repository stays).
@@ -332,19 +345,27 @@ pub async fn git_changes(
 }
 
 /// Commit the document: the bytes its save produced (the body, framed), or what is on disk
-/// (an empty body: turning on).
+/// (an empty body: turning on, refused when git ignores one of the document's own files,
+/// `entries` as `git_folder_enable` takes them).
 pub async fn git_commit(
     git: &Arc<GitFolders>,
     grants: &Grants,
     path: String,
     message: String,
+    entries: Option<Vec<String>>,
     body: &[u8],
 ) -> Result<Option<String>, String> {
     document_granted(grants, &path)?;
     with_git_taking(
         git,
         || files_of(body),
-        move |git, files| git.store().commit(&git.document(&path)?, &message, files?.as_ref()),
+        move |git, files| {
+            let (document, files) = (git.document(&path)?, files?);
+            if files.is_none() {
+                git.store().usable(&document, &document, entries.as_deref())?;
+            }
+            git.store().commit(&document, &message, files.as_ref())
+        },
     )
     .await
 }
@@ -475,8 +496,8 @@ mod tests {
         fn open_or_init(&self, folder: &Path) -> Result<PathBuf, String> {
             Ok(folder.to_path_buf())
         }
-        fn usable(&self, _: &Path) -> Result<(), String> {
-            Ok(())
+        fn usable(&self, _: &Path, _: &Path, _: Option<&[String]>) -> Result<Option<PathBuf>, String> {
+            Ok(None)
         }
         fn changes(&self, _: &Path, _: &Files) -> Result<Vec<String>, String> {
             Ok(vec![])
@@ -560,11 +581,11 @@ mod tests {
         let folders = GitFolders::new(None, Box::new(NoGit));
         let project = dir.join("project").to_string_lossy().into_owned();
         let own = dir.join("project/report.gladdoc").to_string_lossy().into_owned();
-        folders.enable(&project, &own).unwrap();
+        folders.enable(&project, &own, None).unwrap();
         let through = dir.join("project/other/report.gladdoc").to_string_lossy().into_owned();
         assert_eq!(folders.folder_of(&own).as_deref(), Some(project.as_str()));
         assert_eq!(folders.folder_of(&through), None, "it is in `other`, which keeps no history");
-        assert!(folders.enable(&project, &through).is_err());
+        assert!(folders.enable(&project, &through, None).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
@@ -579,13 +600,13 @@ mod tests {
         let elsewhere = dir.join("other.gladdoc");
         let (project, document, elsewhere) =
             (project.to_str().unwrap(), document.to_str().unwrap(), elsewhere.to_str().unwrap());
-        assert!(folders.enable(project, elsewhere).is_err(), "the folder must hold the document");
+        assert!(folders.enable(project, elsewhere, None).is_err(), "the folder must hold the document");
         // the document folder itself, or a folder in it, is never its own history folder
-        assert!(folders.enable(document, document).is_err());
-        assert!(folders.enable(&format!("{document}/text"), document).is_err());
+        assert!(folders.enable(document, document, None).is_err());
+        assert!(folders.enable(&format!("{document}/text"), document, None).is_err());
         assert!(folders.folders().is_empty());
         assert!(folders.document(document).is_err());
-        folders.enable(project, document).unwrap();
+        folders.enable(project, document, None).unwrap();
         assert_eq!(folders.folder_of(document).as_deref(), Some(project));
         assert!(folders.document(elsewhere).is_err());
         // remembered across restarts, and forgotten by Clear all data
@@ -602,8 +623,8 @@ mod tests {
         let folders = GitFolders::new(None, Box::new(NoGit));
         let path = |name: &str| dir.join(name).to_string_lossy().into_owned();
         // a document in the inner folder first, then one beside it
-        folders.enable(&path("project/drafts"), &path("project/drafts/a.svg")).unwrap();
-        folders.enable(&path("project"), &path("project/b.svg")).unwrap();
+        folders.enable(&path("project/drafts"), &path("project/drafts/a.svg"), None).unwrap();
+        folders.enable(&path("project"), &path("project/b.svg"), None).unwrap();
         folders.disable(&path("project/drafts/a.svg")).unwrap();
         assert!(folders.document(&path("project/drafts/a.svg")).is_err(), "saves there no longer commit");
         std::fs::remove_dir_all(&dir).unwrap();
@@ -617,7 +638,7 @@ mod tests {
         std::fs::write(dir.join("config"), "").unwrap();
         let folders = GitFolders::new(Some(dir.join("config/git-folders.json")), Box::new(NoGit));
         let path = |name: &str| dir.join(name).to_string_lossy().into_owned();
-        assert!(folders.enable(&path("project"), &path("project/a.svg")).is_err());
+        assert!(folders.enable(&path("project"), &path("project/a.svg"), None).is_err());
         assert!(folders.folders().is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
     }
@@ -631,7 +652,7 @@ mod tests {
         let project = dir.join("project");
         let document = project.join("deck.glad");
         let (project, document) = (project.to_str().unwrap(), document.to_str().unwrap());
-        folders.enable(project, document).unwrap();
+        folders.enable(project, document, None).unwrap();
         std::fs::create_dir_all(dir.join("project/.git")).unwrap();
         assert_eq!(folders.disable(document).unwrap().as_deref(), Some(project));
         assert!(folders.document(document).is_err(), "saves there no longer commit");

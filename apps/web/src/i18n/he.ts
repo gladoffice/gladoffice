@@ -755,6 +755,8 @@ export default {
   gitFolderPickHolder: 'יש לבחור בתיקייה שמכילה את {name} או בתיקייה שמעליה.',
   gitFolderLarge:
     'ב-{name} יש קובץ גדול ({size}). ההיסטוריה שומרת עותק מלא בכל שינוי, ולכן התיקייה גדלה בנפח הזה בכל פעם.',
+  gitIgnoresDocument:
+    'Git מתעלם מהקובץ “{path}”, ולכן הגרסאות של “{name}” נשמרות במכשיר הזה ולא בהיסטוריה של התיקייה.',
   saveWithNoteMenu: 'שמירה עם הערה…',
   saveWithNote: 'שמירה עם הערה',
   saveNote: 'הערה',

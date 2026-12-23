@@ -797,6 +797,8 @@ export default {
   gitFolderPickHolder: 'Kies de map waarin {name} staat, of een bovenliggende map.',
   gitFolderLarge:
     '{name} bevat een groot bestand ({size}). De geschiedenis bewaart bij elke wijziging een volledige kopie. De map groeit dus telkens met die bestandsgrootte.',
+  gitIgnoresDocument:
+    'Git negeert ‘{path}’, dus versies van ‘{name}’ worden op dit apparaat bewaard, niet in de geschiedenis van de map.',
   saveWithNoteMenu: 'Opslaan met notitie…',
   saveWithNote: 'Opslaan met notitie',
   saveNote: 'Notitie',

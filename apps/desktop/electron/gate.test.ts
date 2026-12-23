@@ -82,6 +82,7 @@ describe('the IPC gate', () => {
       'git_commit',
       '/a',
       'm',
+      null,
       bytes,
     ])
   })

@@ -793,6 +793,8 @@ export default {
   gitFolderPickHolder: 'Scegli la cartella che contiene {name} o una cartella superiore.',
   gitFolderLarge:
     '{name} contiene un file di grandi dimensioni ({size}). La cronologia conserva una copia completa a ogni modifica, quindi ogni volta la cartella aumenta di quelle dimensioni.',
+  gitIgnoresDocument:
+    'Git ignora «{path}», quindi le versioni di «{name}» vengono conservate su questo dispositivo, non nella cronologia della cartella.',
   saveWithNoteMenu: 'Salva con nota…',
   saveWithNote: 'Salva con nota',
   saveNote: 'Nota',

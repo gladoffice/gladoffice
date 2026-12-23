@@ -1057,7 +1057,8 @@ Linux, 2026-11-10 (`next` at `ebb9f55367`):
 
 Git folders' `gix` (2026-12-01, [git-folder.md](git-folder.md)) adds about 1.6 MB to the
 native code: a release build of the same profile (`opt-level = "s"`, LTO, stripped) with the
-git layer's calls is 1,914,560 B against 296,688 B without, on Linux.
+git layer's calls is 1,914,560 B against 296,688 B without, on Linux. Its `excludes` feature
+(git's ignore rules, 2026-12-23) adds 24,768 B.
 
 Without the converter, OCR and Remove Background the packages would be about 170 MB
 smaller; downloading them on first launch was rejected (What the app carries).

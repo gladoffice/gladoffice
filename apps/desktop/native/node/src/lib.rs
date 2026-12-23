@@ -393,9 +393,9 @@ pub fn git_folders() -> Result<Vec<String>> {
 }
 
 #[napi(js_name = "git_folder_enable")]
-pub async fn git_folder_enable(folder: String, document: String) -> Result<String> {
+pub async fn git_folder_enable(folder: String, document: String, entries: Option<Vec<String>>) -> Result<String> {
     let app = app()?;
-    js(git_folder::git_folder_enable(&app.git, &app.grants, folder, document).await)
+    js(git_folder::git_folder_enable(&app.git, &app.grants, folder, document, entries).await)
 }
 
 #[napi(js_name = "git_folder_disable")]
@@ -416,11 +416,17 @@ pub async fn git_changes(path: String, files: Uint8Array) -> Result<Vec<String>>
     js(git_folder::git_changes(&app.git, &app.grants, path, &files).await)
 }
 
-/// The save's files, framed; empty when turning history on (what is on disk).
+/// The save's files, framed; empty when turning history on (what is on disk, `entries` of it
+/// the document's own).
 #[napi(js_name = "git_commit")]
-pub async fn git_commit(path: String, message: String, files: Uint8Array) -> Result<Option<String>> {
+pub async fn git_commit(
+    path: String,
+    message: String,
+    entries: Option<Vec<String>>,
+    files: Uint8Array,
+) -> Result<Option<String>> {
     let app = app()?;
-    js(git_folder::git_commit(&app.git, &app.grants, path, message, &files).await)
+    js(git_folder::git_commit(&app.git, &app.grants, path, message, entries, &files).await)
 }
 
 #[napi(js_name = "git_log")]

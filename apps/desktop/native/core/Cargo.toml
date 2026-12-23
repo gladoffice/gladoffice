@@ -52,12 +52,13 @@ flate2 = "1"
 # the per-run token of the agent's MCP entry (src/agents.rs)
 getrandom = { version = "0.3", optional = true }
 # Git folders (docs/spec/git-folder.md; owner decision, 2026-12-01): pure Rust, nothing for the
-# user to install. Only the object database, references and the index: no network or
-# transport features (remote sync is Beta). 0.90 is the newest release that builds on the
-# crate's rust-version (0.91 needs 1.95).
+# user to install. Only the object database, references, the index and the ignore rules
+# (`excludes`: a file git ignores is never committed): no network or transport features
+# (remote sync is Beta). 0.90 is the newest release that builds on the crate's rust-version
+# (0.91 needs 1.95).
 # No `attributes` feature: files are committed as their raw bytes and no filter program a
 # repository configures is ever run (docs/spec/git-folder.md, Saving in a git folder).
-gix = { version = "=0.90.0", default-features = false, features = ["sha1", "index"], optional = true }
+gix = { version = "=0.90.0", default-features = false, features = ["sha1", "index", "excludes"], optional = true }
 # Trace image natively (docs/spec/native-compute.md, Trace image): the web build's own tracer
 # crate, vendored vtracer and its locked crates; nothing new.
 gladoffice-trace-wasm = { path = "../../../../packages/trace-wasm/rust" }

@@ -783,6 +783,8 @@ export default {
     'Vyberte složku obsahující soubor {name} nebo některou z jejích nadřazených složek.',
   gitFolderLarge:
     '„{name}“ obsahuje velký soubor ({size}). Historie uchovává úplnou kopii při každé změně, takže se složka pokaždé o tolik zvětší.',
+  gitIgnoresDocument:
+    'Git ignoruje „{path}“, takže verze dokumentu „{name}“ se uchovávají na tomto zařízení, ne v historii složky.',
   saveWithNoteMenu: 'Uložit s poznámkou…',
   saveWithNote: 'Uložit s poznámkou',
   saveNote: 'Poznámka',

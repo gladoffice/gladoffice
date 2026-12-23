@@ -785,6 +785,8 @@ export default {
   gitFolderPickHolder: '「{name}」が入っているフォルダーか、その上位フォルダーを選んでください。',
   gitFolderLarge:
     '「{name}」には大きなファイル（{size}）が含まれています。変更ごとにファイル全体のコピーが履歴に残るため、そのたびにフォルダーの容量が同じ分だけ増えます。',
+  gitIgnoresDocument:
+    'Gitが「{path}」を無視するため、「{name}」のバージョンはフォルダーの履歴ではなく、このデバイスに保存されます。',
   saveWithNoteMenu: 'メモを付けて保存…',
   saveWithNote: 'メモを付けて保存',
   saveNote: 'メモ',
