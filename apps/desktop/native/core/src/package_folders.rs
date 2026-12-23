@@ -372,7 +372,8 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
-    #[cfg(unix)]
+    // APFS refuses such a name
+    #[cfg(all(unix, not(target_os = "macos")))]
     #[test]
     fn a_link_or_a_name_that_is_not_utf8_is_listed_as_other() {
         use std::os::unix::ffi::OsStrExt;
