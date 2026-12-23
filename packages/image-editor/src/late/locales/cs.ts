@@ -267,5 +267,10 @@ export default {
   lossMasks: 'ořezové a vektorové masky',
   lossAdjustments: 'některé korekční vrstvy a vrstvy výplně',
   lossGuides: 'vodítka',
+  lossChannels: 'alfa kanály',
+  lossPaths: 'uložené cesty',
+  lossComps: 'kompozice vrstev',
+  lossMotion: 'video pohyblivé fotografie',
+  lossHdr: 'Uložení vynechá mapu zisku HDR, takže fotografie na obrazovce HDR vypadá méně jasně.',
   lossColors: 'Barvy mimo sRGB byly převedeny do sRGB; při uložení se zapíšou převedené barvy.',
 } satisfies Record<keyof typeof en, string>

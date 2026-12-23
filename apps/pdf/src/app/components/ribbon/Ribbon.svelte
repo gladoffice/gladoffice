@@ -94,6 +94,18 @@
     });
   });
 
+  // A command that opens another tab (Home › Edit) goes with its own tab: the keyboard focus
+  // on it goes to the tab that opened, not to the page's body.
+  $effect.pre(() => {
+    void tab;
+    const active = document.activeElement;
+    if (!untrack(() => panel)?.contains(active) || !active?.matches(':focus-visible')) return;
+    void tick().then(() => {
+      if (document.activeElement === document.body)
+        strip?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
+    });
+  });
+
   /** Group widths measured expanded, for the current tab and language. */
   let groupWidths: number[] | null = null;
   let groupLabels: string[] = [];

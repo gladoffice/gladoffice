@@ -5,7 +5,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { encodeMp3 } from '../../packages/audio-core/src/encoders/mp3'
 import { encodeFlacFile } from '../../packages/audio-core/src/flac'
 import { readFlac } from '../../packages/audio-core/src/flac-decode'
 import { mp3Kbps } from '../../packages/audio-core/src/sniff'
@@ -19,7 +18,7 @@ test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium has th
 
 const enc = (text: string) => new TextEncoder().encode(text)
 const mp3Wasm = readFileSync(
-  join(import.meta.dirname, '../../packages/audio-core/src/encoders/rusty_mp3.wasm'),
+  join(__dirname, '../../packages/audio-core/src/encoders/rusty_mp3.wasm'),
 )
 
 /** Opens `name`, holding `bytes`, through the picker; a save picker answers `picked-<name>`. */
@@ -127,6 +126,8 @@ for (const reloaded of [false, true])
     page,
   }) => {
     const tone = Float32Array.from({ length: 22_050 }, (_, i) => Math.sin(i / 20) / 3)
+    // an ES module with import.meta: a static import would be compiled to require
+    const { encodeMp3 } = await import('../../packages/audio-core/src/encoders/mp3')
     const mp3 = await encodeMp3({ left: tone, sampleRate: 22_050 }, mp3Wasm, 64)
     await openOnDisk(page, 'memo.mp3', mp3)
     await reverse(page, 'memo.wav')
@@ -157,12 +158,12 @@ async function rotateAndSave(page: Page) {
 
 test('a two-page TIFF saves elsewhere and stays as it was', async ({ page }) => {
   const one = encodeTiff({ width: 4, height: 2, data: new Uint8ClampedArray(32).fill(200) })
-  // its directory once more at the end, as the next page's
+  // its directory (our writer's files are big-endian) once more at the end, as the next page's
   const read = new DataView(one.buffer, one.byteOffset)
-  const first = read.getUint32(4, true)
-  const next = first + 2 + read.getUint16(first, true) * 12
+  const first = read.getUint32(4)
+  const next = first + 2 + read.getUint16(first) * 12
   const tiff = Buffer.concat([one, one.subarray(first, next + 4)])
-  tiff.writeUInt32LE(one.length, next)
+  tiff.writeUInt32BE(one.length, next)
   await openOnDisk(page, 'scan.tif', tiff)
   await rotateAndSave(page)
   await expect.poll(async () => (await onDisk(page, 'picked-scan.tif'))?.length ?? 0).not.toBe(0)
@@ -188,7 +189,7 @@ test('a photo saves over its file with its EXIF, upright', async ({ page }) => {
   await openOnDisk(page, 'photo.jpg', photo)
   await rotateAndSave(page)
   await expect.poll(async () => (await onDisk(page, 'photo.jpg'))!.equals(photo)).toBe(false)
-  await expect(dirty(page)).toHaveCount(0)
+  await expect(dirty(page)).toBeHidden()
   const saved = (await onDisk(page, 'photo.jpg'))!
   expect(saved.includes('Kamera')).toBe(true)
   expect(saved.includes(Buffer.from(THUMBNAIL)), 'the old thumbnail').toBe(false)

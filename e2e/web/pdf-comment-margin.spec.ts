@@ -94,7 +94,7 @@ test('PDF comment cards align with page pins and avoid overlap while the active 
     element.style.height = '220px'
   })
   // Firefox can report fractional CSS-pixel rounding just below the requested height.
-  await expect.poll(async () => (await editor.boundingBox())!.height).toBeCloseTo(220, 2)
+  await expect.poll(async () => (await editor.boundingBox())?.height ?? NaN).toBeCloseTo(220, 2)
   await assertSeparated(frame)
   expect(Math.abs((await card.boundingBox())!.y - top)).toBeLessThan(1.5)
   await expect(editor).toBeFocused()

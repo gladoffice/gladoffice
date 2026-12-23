@@ -119,8 +119,49 @@ test('Previous and Next page turn the page through the view', async () => {
   named('Next page').click()
   named('Next page').click()
   named('Previous page').click()
+  await settle()
   expect(called('goRight')).toHaveLength(2)
   expect(called('goLeft')).toHaveLength(1)
+})
+
+test('a page turn asked for while the last one settles follows it; a held key adds none', async () => {
+  const { view, named } = await open()
+  // the view ignores a turn while one runs, as foliate-js's paginator does
+  let turned = 0
+  let finish: (() => void) | undefined
+  const turn = () => {
+    if (finish) return Promise.resolve()
+    turned += 1
+    return new Promise<void>((resolve) => {
+      finish = () => {
+        finish = undefined
+        resolve()
+      }
+    })
+  }
+  Object.defineProperties(view, { goRight: { value: turn }, next: { value: turn } })
+  const next = async () => {
+    finish!()
+    await settle()
+  }
+  named('Next page').click()
+  named('Next page').click()
+  await settle()
+  expect(turned).toBe(1)
+  await next()
+  expect(turned).toBe(2)
+  const shell = target.querySelector<HTMLElement>('.eb')!
+  const down = (repeat: boolean) =>
+    shell.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', repeat, bubbles: true }))
+  down(true)
+  down(true)
+  await next()
+  expect(turned).toBe(2)
+  // with nothing running, a held key turns
+  down(true)
+  await settle()
+  expect(turned).toBe(3)
+  await next()
 })
 
 test('Page Up and Down turn by a page, the arrows left and right; modified keys are left alone', async () => {
@@ -135,6 +176,7 @@ test('Page Up and Down turn by a page, the arrows left and right; modified keys 
   expect(key({ key: 'PageUp' })).toBe(true)
   expect(key({ key: 'PageDown' })).toBe(true)
   expect(key({ key: 'ArrowLeft' })).toBe(true)
+  await settle()
   expect(called('next')).toHaveLength(2)
   expect(called('prev')).toHaveLength(1)
   expect(called('goLeft')).toHaveLength(1)
@@ -346,6 +388,20 @@ test('a book closed right after a page turn keeps that place', async () => {
   await unmount(app!)
   app = undefined
   expect(loadBook('book-3')).toMatchObject({ position: 'epubcfi(/6/4!/4/2)', fraction: 0.5 })
+})
+
+test('a browser tab closed, reloaded or hidden right after a page turn keeps that place', async () => {
+  const { relocate } = await open('book-4')
+  const kept = () => loadBook('book-4').position
+  await relocate('epubcfi(/6/4!/4/2)', 'Chapter Two', 0.5)
+  expect(kept()).toBeUndefined()
+  window.dispatchEvent(new Event('pagehide'))
+  expect(kept()).toBe('epubcfi(/6/4!/4/2)')
+  await relocate('epubcfi(/6/4!/4/6)', 'Chapter Two', 0.6)
+  const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+  document.dispatchEvent(new Event('visibilitychange'))
+  visibility.mockRestore()
+  expect(kept()).toBe('epubcfi(/6/4!/4/6)')
 })
 
 test('a book opens again at its place with its highlights drawn', async () => {

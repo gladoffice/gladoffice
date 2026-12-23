@@ -46,20 +46,18 @@ test('an EPUB opens, turns pages and remembers its place', async ({ page }) => {
   await page.mouse.dblclick(word.x + 20, word.y + word.height / 2)
   await expect(root.getByRole('button', { name: 'Highlight', exact: true })).toBeVisible()
   await expect(root.getByRole('button', { name: 'Add note', exact: true })).toBeVisible()
-  // one turn at a time: a turn asked for while the last one still settles is not taken
-  const turns = (act: () => Promise<void>) =>
-    expect.poll(async () => {
-      await act()
-      return progress(root)
-    })
+  // each press once: one made while the last turn settles still counts
   const start = await progress(root)
-  await turns(() => root.getByRole('button', { name: 'Next page' }).click()).toBeGreaterThan(start)
+  await root.getByRole('button', { name: 'Next page' }).click()
+  await expect.poll(() => progress(root)).toBeGreaterThan(start)
   // the arrow keys turn pages too
   await root.locator('.eb').focus()
   const right = await progress(root)
-  await turns(() => page.keyboard.press('ArrowLeft')).toBeLessThan(right)
+  await page.keyboard.press('ArrowLeft')
+  await expect.poll(() => progress(root)).toBeLessThan(right)
   const left = await progress(root)
-  await turns(() => page.keyboard.press('ArrowRight')).toBeGreaterThan(left)
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(() => progress(root)).toBeGreaterThan(left)
   // the place is kept a moment after the last turn: at the page shown now
   const kept = () =>
     page.evaluate(() => {
@@ -101,11 +99,8 @@ test('an in-book link and the arrow keys work from inside the page', async ({ pa
   const start = await progress(root)
   await page.keyboard.press('ArrowRight')
   await expect.poll(() => progress(root)).toBeGreaterThan(start)
-  // the paginator ignores a key while its turn still animates: press again only then
-  await expect(async () => {
-    if ((await progress(root)) !== start) await page.keyboard.press('ArrowLeft')
-    await expect.poll(() => progress(root), { timeout: 2_000 }).toBe(start)
-  }).toPass({ timeout: 30_000 })
+  await page.keyboard.press('ArrowLeft')
+  await expect.poll(() => progress(root)).toBe(start)
   // the link goes to the place it names, and the page frame stays in the book; the
   // paginator ignores a link for 100 ms after a turn (paginator.js #locked): click again
   // when the first click fell in that window

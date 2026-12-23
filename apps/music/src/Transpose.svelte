@@ -4,7 +4,7 @@
   import { loadStretchRhythm } from '@gladoffice/music-core'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { lateText } from './late/strings.svelte'
-  import { fitOverlay, showPopover } from './overlay'
+  import { fitOverlay, holdFocus, showPopover } from './overlay'
   import { translate, type MusicKey, type MusicStrings } from './strings'
 
   /**
@@ -71,6 +71,7 @@
   aria-label={t('transpose')}
   tabindex="-1"
   use:showPopover
+  use:holdFocus
   use:fitOverlay={at}
   ontoggle={(event) => event.newState === 'closed' && onClose()}
 >

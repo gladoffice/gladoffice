@@ -8,6 +8,7 @@ import {
   qualityStart,
   savedAs,
   saveFlags,
+  warnLosses,
   WRITES,
 } from '../formats/image-file'
 import { CliError, EXIT } from '../result'
@@ -22,7 +23,9 @@ export async function produce(call: ExportCall): Promise<Produced> {
   const flags = saveFlags(call.args, target)
   const browser = pictureBrowser(call.ctx.env)
   try {
-    const { doc, format, bytes: source } = await loadPicture(call.input, browser, call.ctx)
+    const picture = await loadPicture(call.input, browser, call.ctx)
+    const { doc, format, bytes: source, loses } = picture
+    warnLosses(call.ctx, call.input, loses)
     const bytes = await encodePicture(doc, target, flags, browser, source)
     return {
       bytes,

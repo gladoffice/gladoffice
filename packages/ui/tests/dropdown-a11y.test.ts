@@ -2,7 +2,9 @@
 import { act, createElement, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushSync, mount as svelteMount, unmount } from 'svelte'
 import { Dropdown, type DropdownOption } from '../src/dropdown'
+import SvelteDropdown from '../src/svelte/Dropdown.svelte'
 
 const OPTIONS: DropdownOption[] = [
   { value: 'a', label: 'Alpha' },
@@ -65,6 +67,43 @@ const activeOption = (scope: HTMLElement): HTMLElement | null => {
   const id = trigger(scope).getAttribute('aria-activedescendant')
   return id ? document.getElementById(id) : null
 }
+
+/** the React and the Svelte trigger, named "Underline" with Beta chosen, then without a name */
+const NAMED: [string, () => string[]][] = [
+  [
+    'React',
+    () =>
+      ['Underline', undefined].map((ariaLabel) => {
+        act(() =>
+          root.render(
+            createElement(Dropdown, { value: 'b', options: OPTIONS, onPick: () => {}, ariaLabel }),
+          ),
+        )
+        return `${trigger(host).getAttribute('role')} ${trigger(host).getAttribute('aria-label')}`
+      }),
+  ],
+  [
+    'Svelte',
+    () =>
+      ['Underline', undefined].map((ariaLabel) => {
+        const app = svelteMount(SvelteDropdown, {
+          target: host,
+          props: { value: 'b', options: OPTIONS, onPick: () => {}, ariaLabel },
+        })
+        flushSync()
+        const name = `${trigger(host).getAttribute('role')} ${trigger(host).getAttribute('aria-label')}`
+        void unmount(app)
+        return name
+      }),
+  ],
+]
+
+describe('Dropdown name', () => {
+  // docs/spec/accessibility.md, Names, roles and states: a screen reader says the choice too
+  it.each(NAMED)('the %s trigger is a combobox named "label: value"', (_, names) => {
+    expect(names()).toEqual(['combobox Underline: Beta', 'combobox Beta'])
+  })
+})
 
 describe('Dropdown active option exposure', () => {
   it('has no activedescendant or controls reference while closed', () => {

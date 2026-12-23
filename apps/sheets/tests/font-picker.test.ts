@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import FontFamilyBox from '../src/chrome/controls/FontFamilyBox.svelte'
 import FormatCellsDialog from '../src/chrome/dialogs/FormatCellsDialog.svelte'
-import { click, mountChromePart, type Mounted } from './chrome-harness'
+import { click, keydown, mountChromePart, type Mounted } from './chrome-harness'
 
 const loads: {
   family: string
@@ -93,6 +93,28 @@ describe('the ribbon font box', () => {
     click(await pickerRow('Calibri'))
     await vi.waitFor(() => expect(mounted!.commands).toEqual(['font-family:Calibri']), 15_000)
     expect(loads).toEqual([])
+  })
+
+  it('Escape and a pick give the focus back to the font box', async () => {
+    mounted = mountChromePart(
+      FontFamilyBox,
+      { label: 'Font', value: 'Calibri' },
+      { actions: { selectionText: () => '' }, snapshot: {} },
+    )
+    const box = mounted.target.querySelector<HTMLButtonElement>('button.font-name')!
+    click(box)
+    await pickerRow('Calibri')
+    const search = document.querySelector<HTMLInputElement>('.font-picker input')!
+    search.focus()
+    keydown(search, { key: 'Escape' })
+    flushSync()
+    expect(document.querySelector('.font-picker')).toBeNull()
+    expect(document.activeElement).toBe(box)
+    click(box)
+    const row = await pickerRow('Calibri')
+    row.focus()
+    click(row)
+    expect(document.activeElement).toBe(box)
   })
 })
 

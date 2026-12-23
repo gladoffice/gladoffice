@@ -2,7 +2,7 @@
 // Wall-clock assertions in tests (docs/testing/e2e.md, Timing in tests).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { check, refused } from '../check-timing-asserts.mjs'
+import { boxesInPolls, check, refused } from '../check-timing-asserts.mjs'
 import { expectBudget, median, perfSkipReason } from '../testing/perf-gate.mjs'
 
 test('an elapsed time compared with a fixed upper limit is refused', () => {
@@ -68,6 +68,36 @@ test('a hang guard, a ratio, a lower limit, a budget or a media time is fine', (
   assert.deepEqual(
     refused(`${now}expect(durationMs).toBeLessThan(9)\nexpect(a[0] - t0[1]).toBeLessThan(2)`),
     [],
+  )
+})
+
+test('a box taken as given inside expect.poll is refused', () => {
+  assert.deepEqual(
+    boxesInPolls('await expect.poll(async () => (await bar.boundingBox())!.y).toBe(0)'),
+    [1],
+  )
+  // on a line of its own, in a poll that a comment and options surround
+  assert.deepEqual(
+    boxesInPolls(
+      "await expect\n  // ')'\n  .poll(\n    async () => {\n      const box = (await a.locator('b').boundingBox())!\n      return box.x\n    },\n    { timeout: 9 },\n  )\n  .toBe(0)",
+    ),
+    [5],
+  )
+  const fine = [
+    'const box = (await bar.boundingBox())!',
+    'await expect.poll(async () => (await bar.boundingBox())?.y).toBe(0)',
+    'await expect.poll(async () => names.get(id)!).toBe(0)',
+    // toPass runs its body again when it throws
+    'await expect(async () => {\n  expect((await bar.boundingBox())!.y).toBe(0)\n}).toPass()',
+  ]
+  for (const text of fine) assert.deepEqual(boxesInPolls(text), [], text)
+  // read with no clock in the file
+  assert.deepEqual(
+    check(
+      ['e2e/web/f.spec.ts'],
+      () => 'expect.poll(async () => (await bar.boundingBox())!.y).toBe(0)',
+    ),
+    ['e2e/web/f.spec.ts:1'],
   )
 })
 

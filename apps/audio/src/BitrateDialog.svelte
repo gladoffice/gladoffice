@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
 
   /**
@@ -35,7 +36,8 @@
 
   onMount(() => select.focus())
 
-  function keydown(event: KeyboardEvent) {
+  function keydown(event: KeyboardEvent & { currentTarget: HTMLElement }) {
+    wrapTab(event.currentTarget, event)
     if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()

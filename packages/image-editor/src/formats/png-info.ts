@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // A picture's Info in a PNG (docs/spec/image-editor.md, Formats › Info): written as iTXt
-// chunks right after IHDR, read back from tEXt, zTXt and iTXt. Loaded on use (a PNG save of a
-// picture with Info or opened from a file, a PNG open that has text chunks).
+// chunks right after IHDR, read back from tEXt, zTXt and iTXt. Loaded on use in the formats
+// worker (a PNG save of a picture with Info or opened from a file, a PNG open that has text
+// chunks or a profile).
 import { strFromU8, Unzlib } from 'fflate'
 import { concat, crc32, pngChunk } from '@gladoffice/platform/png'
 import {
@@ -13,6 +14,7 @@ import {
 } from '@gladoffice/gladformat/metadata'
 import type { ImageInfo } from '../agent/info'
 import { isPaperId, type PaperId } from '../brush/ids'
+import { lossesOf, profileLoss, type Loss } from './losses'
 
 /** the PNG keywords and their text, in the order written */
 function keywordsOf(info: ImageInfo): [string, string][] {
@@ -291,6 +293,18 @@ const MAX_PROFILE = 4 * 1024 * 1024
 export function pngProfile(png: Uint8Array): Uint8Array | undefined {
   const data = chunksOf(png).find((c) => c.type === 'iCCP')?.data
   return data && inflated(data.subarray(data.indexOf(0) + 2), { bytes: MAX_PROFILE }, MAX_PROFILE)
+}
+
+/** what saving over a PNG the browser decoded drops */
+export function pngLosses(png: Uint8Array): Loss[] {
+  const out = lossesOf(png)
+  try {
+    const profile = pngProfile(png)
+    return profile ? [...out, ...profileLoss(profile)] : out
+  } catch {
+    // a damaged profile: the picture still opens
+    return out
+  }
 }
 
 /** what a PNG holds beside its picture and Info: EXIF, XMP (uncompressed, as it is specified) and profile */

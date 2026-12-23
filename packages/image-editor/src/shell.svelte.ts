@@ -90,6 +90,9 @@ export async function mountEditor(
   context: EditorContext,
 ): Promise<EditorHandle> {
   let original = context.file
+  // every Save carries what this file held (formats/carry.ts), not what the last Save wrote: the
+  // picture's samples stay the ones read from it
+  const opened = original?.bytes
   const formats = await offeredFormats()
   /** whether a file of this name saves in its own format here */
   const saves = (file: string) =>
@@ -296,8 +299,8 @@ export async function mountEditor(
   // of its host's document, which takes it back as before (image-editor.md, Document). Nor does
   // a file go over one that holds more than a save keeps (What a file holds beside the picture)
   const loses = original && saves(original.name) ? (decoded?.loses ?? []) : []
-  if ((decoded?.scaled || loses.some((loss) => loss !== 'colors')) && !context.linked)
-    context.onSaveAsFirst?.()
+  const asks = loses.some((loss) => loss !== 'colors' && loss !== 'hdr')
+  if ((decoded?.scaled || asks) && !context.linked) context.onSaveAsFirst?.()
   // a camera RAW opened as its preview, an image scaled down and a file cut short: said once
   // (docs/spec/image-editor.md, Document and Formats)
   const notes: [Key, Params?][] = []
@@ -361,7 +364,7 @@ export async function mountEditor(
         doc,
         type,
         options,
-        original?.bytes,
+        opened,
         editor && ((chunk) => editor.context().t('pngTextDamaged', { chunk })),
       )
       written.set(bytes, point)

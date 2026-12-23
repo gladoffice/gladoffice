@@ -237,6 +237,7 @@ export interface ChromeActions {
   // A partly loaded workbook loads in full (started when none runs); resolves once that
   // ends. An AI's or a batch's export or Save As waits for it (spreadsheet.md, Formats and output).
   fullLoad(): Promise<void>
+  focusGrid(): void
   // ---- Find and Replace ----
   findWorkbook(): Workbook | null
   /// Selects a Find All result.

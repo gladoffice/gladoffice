@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import { showToast } from '@gladoffice/ui/toast-bus';
   import { t } from '@/web-svelte/reactive';
   import FormFillControls from '@/web-svelte/FormFillControls.svelte';
@@ -67,6 +68,7 @@
   const run = async (action: () => Promise<unknown>) => {
     if (pending || busy) return;
     const generation = documentStore.getState().sourceGeneration;
+    const pressed = window.document.activeElement;
     pending = true;
     try {
       await action();
@@ -75,6 +77,10 @@
         showToast(t('forms.fill.unavailable'), 'error');
     } finally {
       pending = false;
+      // a button disabled while it works loses the focus to the page's body
+      await tick();
+      if (window.document.activeElement === window.document.body)
+        (pressed as HTMLElement | null)?.focus();
     }
   };
 </script>

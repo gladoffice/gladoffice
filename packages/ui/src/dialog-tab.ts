@@ -12,7 +12,13 @@ export function wrapTab(dialog: HTMLElement, event: KeyboardEvent): void {
   if (event.key !== 'Tab' || event.defaultPrevented) return
   // in document order (jsdom lists a selector list's matches group by group)
   const items = [...dialog.querySelectorAll<HTMLElement>('*')].filter(
-    (el) => el.matches(TABBABLE) && el.tabIndex >= 0,
+    (el) =>
+      el.matches(TABBABLE) &&
+      el.tabIndex >= 0 &&
+      // Tab stops only on a group's picked radio and on nothing hidden: the edges are these
+      !el.matches('input[type="radio"]:not(:checked)') &&
+      // jsdom has no checkVisibility
+      el.checkVisibility?.({ visibilityProperty: true }) !== false,
   )
   const first = items[0]
   const last = items.at(-1)

@@ -7,6 +7,7 @@
  * BCJ2 and the other branch filters (such entries are listed and say so when opened).
  */
 import { inflateSync } from 'fflate'
+import { atOnce, inSlices } from '@gladoffice/platform/slices'
 import { ArchiveError, ENTRY_LIMIT, type Entry } from './archive'
 import { bcjX86, CorruptError, delta, lzma, lzma2 } from './lzma'
 
@@ -243,16 +244,16 @@ function checkMethods(streams: Streams) {
 export const FOLDER_LIMIT = ENTRY_LIMIT
 export const folderTooLarge = (size: number) => size > FOLDER_LIMIT
 
-function runCoder(coder: Coder, input: Uint8Array, size: number): Uint8Array {
+function* runCoder(coder: Coder, input: Uint8Array, size: number): Generator<void, Uint8Array> {
   if (folderTooLarge(size)) throw new ArchiveError('tooLarge')
   try {
     switch (coder.id) {
       case '00':
         return input.slice(0, size)
       case '21':
-        return lzma2(input, size)
+        return yield* lzma2(input, size)
       case '030101':
-        return lzma(input, coder.props, size)
+        return yield* lzma(input, coder.props, size)
       case '040108': {
         const out = inflateSync(input, { out: new Uint8Array(size) })
         if (out.length !== size) throw new CorruptError()
@@ -271,19 +272,23 @@ function runCoder(coder: Coder, input: Uint8Array, size: number): Uint8Array {
 }
 
 /** the folder's bytes; its coders form a chain of one-input, one-output steps */
-function decodeFolder(bytes: Uint8Array, streams: Streams, index: number): Uint8Array {
+function* decodeFolder(
+  bytes: Uint8Array,
+  streams: Streams,
+  index: number,
+): Generator<void, Uint8Array> {
   const folder = streams.folders[index]!
   let packStart = 32 + streams.packPos
   let packIndex = 0
   for (let i = 0; i < index; i++) packIndex += streams.folders[i]!.packed.length
   for (let i = 0; i < packIndex; i++) packStart += streams.packSizes[i]!
   if (folder.coders.some((c) => c.inputs !== 1 || c.outputs !== 1)) throw new ArchiveError('method')
-  const output = (out: number): Uint8Array => {
+  function* output(out: number): Generator<void, Uint8Array> {
     // coders have one output each, so output `out` is coder `out`'s, and so is its input
     const coder = folder.coders[out]!
     const bound = folder.bindPairs.find((p) => p.input === out)
     let input: Uint8Array
-    if (bound) input = output(bound.output)
+    if (bound) input = yield* output(bound.output)
     else {
       const k = folder.packed.indexOf(out)
       if (k < 0) throw new ArchiveError('corrupt')
@@ -293,9 +298,9 @@ function decodeFolder(bytes: Uint8Array, streams: Streams, index: number): Uint8
       if (start + size > bytes.length) throw new ArchiveError('corrupt')
       input = bytes.subarray(start, start + size)
     }
-    return runCoder(coder, input, folder.unpackSizes[out]!)
+    return yield* runCoder(coder, input, folder.unpackSizes[out]!)
   }
-  return output(mainOutput(folder))
+  return yield* output(mainOutput(folder))
 }
 
 function filetime(r: Reader): Date {
@@ -320,7 +325,7 @@ export function read7z(bytes: Uint8Array): Entry[] {
     if (level === 2) throw new ArchiveError('corrupt')
     const packed = readStreams(r)
     checkMethods(packed)
-    r = new Reader(decodeFolder(bytes, packed, 0))
+    r = new Reader(atOnce(decodeFolder(bytes, packed, 0)))
     id = r.number()
   }
   if (id !== ID.header) throw new ArchiveError('corrupt')
@@ -367,7 +372,7 @@ export function read7z(bytes: Uint8Array): Entry[] {
 
   // only the last unpacked folder (up to 500 MB) is kept: entries are read in archive
   // order, so one folder at a time serves Extract all
-  let last: { folder: number; data: Uint8Array } | undefined
+  let last: { folder: number; data: Promise<Uint8Array> } | undefined
   const entries: Entry[] = []
   let folder = 0
   let inFolder = 0
@@ -407,11 +412,27 @@ export function read7z(bytes: Uint8Array): Entry[] {
       read: async () => {
         if (entry.blocked) throw new ArchiveError('tooLarge')
         if (last?.folder !== at.folder) {
-          // let go of the old folder first, so two are never held while the next decodes
-          last = undefined
-          last = { folder: at.folder, data: decodeFolder(bytes, streams, at.folder) }
+          // the old folder is let go, and its decoding waited for, before the next one starts:
+          // two are never held
+          const before = last?.data.then(
+            () => {},
+            () => {},
+          )
+          last = {
+            folder: at.folder,
+            data: Promise.resolve(before).then(() =>
+              inSlices(decodeFolder(bytes, streams, at.folder)),
+            ),
+          }
         }
-        return last.data.slice(at.offset, at.offset + size)
+        const held = last
+        try {
+          return (await held.data).slice(at.offset, at.offset + size)
+        } catch (error) {
+          // memory may be free at the next try
+          if (last === held) last = undefined
+          throw error
+        }
       },
     }
     entries.push(entry)

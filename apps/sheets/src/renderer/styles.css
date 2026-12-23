@@ -1131,6 +1131,11 @@ button:active:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-ac
   outline: none;
 }
 
+.menu-select-edit:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
 .menu-select .menu-select-edit .menu-select-caret {
   flex: 0 0 auto;
   display: grid;

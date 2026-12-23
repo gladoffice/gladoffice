@@ -76,6 +76,71 @@ test('the tab close icon is not a nested control and Delete closes the tab', asy
   await expect(page.locator('.tab')).toHaveCount(0)
 })
 
+for (const kind of ['docs', 'sheets'] as const)
+  test(`${kind}: Escape in Version history gives the focus back to the editor`, async ({
+    page,
+  }) => {
+    await page.goto('./')
+    await page.locator(`.create-card.${kind}`).click()
+    const frame = await editor(page, kind)
+    await frame.locator('.gladoffice-file-menu-trigger').press('Enter')
+    await frame.getByRole('menuitem', { name: /Version history/ }).press('Enter')
+    const dialog = page.locator('#version-history-dialog')
+    await expect(dialog).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    // on a control or the document of the editor, not on the body of its page
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const inner = (document.activeElement as HTMLIFrameElement | null)?.contentDocument
+          return !!inner?.activeElement && inner.activeElement !== inner.body
+        }),
+      )
+      .toBe(true)
+  })
+
+test('a ScreenTip shows above a modal dialog', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('.create-card.docs').click()
+  const frame = await editor(page, 'docs')
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Insert', exact: true }).click()
+  await frame.locator('.ribbon-body').getByRole('button', { name: 'Bookmark', exact: true }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Bookmark', exact: true })
+  await dialog.getByRole('textbox').fill('Here')
+  await dialog.getByRole('button', { name: 'Add', exact: true }).click()
+  await dialog.locator('.bookmark-del').hover()
+  const tip = frame.locator('.ui-screentip')
+  await expect(tip).toBeVisible()
+  // the tip lets the pointer through; with the pointer on, what is drawn on top answers
+  const onTop = await tip.evaluate((el: HTMLElement) => {
+    el.style.pointerEvents = 'auto'
+    const box = el.getBoundingClientRect()
+    const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+    return el.contains(hit)
+  })
+  expect(onTop).toBe(true)
+})
+
+test("a toast's Undo works while a modal dialog is open", async ({ page }) => {
+  await page.goto('./')
+  await page.locator('.create-card.slides').click()
+  const frame = await editor(page, 'slides')
+  const slides = frame.locator('[data-slide-rail] [data-page-thumb]')
+  await expect(slides).toHaveCount(1)
+  await slides.first().press('Enter')
+  await expect(slides).toHaveCount(2)
+  await slides.nth(1).press('Delete')
+  await expect(slides).toHaveCount(1)
+  const undo = frame.locator('.app-toast-action')
+  // the toast waits while the pointer is on it
+  await undo.hover()
+  await frame.locator('.gladoffice-shortcuts-button').press('Enter')
+  await expect(frame.locator('dialog.gladoffice-shortcuts')).toBeVisible()
+  await undo.click()
+  await expect(slides).toHaveCount(2)
+})
+
 const on = { svg: featureSvg, video: featureVideo, '3d': feature3d }
 const cards = (homeCardRegistry as readonly HomeCardEntry[]).filter(
   (card) => !card.feature || on[card.feature],

@@ -121,8 +121,8 @@ gives `P + offset`. Offsets step by 20, as each such server's page also counts o
 | ------------------------------------ | ------------------ | ---------------------------- |
 | `e2e/web/stale-chunk.spec.ts`        | `P + 20`           | `GLADOFFICE_TEST_STALE_PORT` |
 | `e2e/web/bad-networks.spec.ts`       | `P + 40`           | `GLADOFFICE_TEST_NET_PORT`   |
-| `e2e/web/font-css.spec.ts`           | `P + 60`, `P + 80` |                              |
-| `e2e/web/video-model3d-html.spec.ts` | `P + 60`           |                              |
+| `e2e/web/font-css.spec.ts`           | `P + 60`, `P + 80` | none                         |
+| `e2e/web/video-model3d-html.spec.ts` | `P + 60`           | none                         |
 
 With a lane on 4704 the first two serve on 4724 and 4744. Lanes stay at least 100 apart (4174,
 …, 4704), which uses up their offsets: a new spec with a server of its own shares one of these
@@ -174,6 +174,11 @@ or `Date.now()` minus something, a name given one in the same file, or a bare na
 compared with a fixed upper limit is refused`, `a hang guard, a ratio, a lower limit, a budget
 or a media time is fine`, `only test files outside the upstream engines are read`, `a budget is
 checked in CI or on an idle machine, and only printed otherwise`.
+
+It also refuses `(await x.boundingBox())!` inside `expect.poll(…)`: an element drawn anew has no
+box for a moment, and a poll whose function throws fails at once instead of trying again. Return
+`?.width ?? NaN`, or false or null without a box. A box a helper function reads is not seen
+(`a box taken as given inside expect.poll is refused`).
 
 ### Slow CPU
 

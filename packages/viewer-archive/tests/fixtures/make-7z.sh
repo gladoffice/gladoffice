@@ -27,4 +27,10 @@ printf 'Packed with PPMd\n' > "$src/docs/ppmd.txt"
 rm -f mixed.7z
 (cd "$src" && 7z a -bd -m0=LZMA2 "$OLDPWD/mixed.7z" docs/readme.txt > /dev/null)
 (cd "$src" && 7z u -bd -m0=PPMd "$OLDPWD/mixed.7z" docs/ppmd.txt > /dev/null)
+# 2 MB that take many steps to unpack
+head -c 2097152 /dev/zero | tr '\0' 'a' > "$src/large.txt"
+for method in LZMA LZMA2; do
+  rm -f "large-$method.7z"
+  (cd "$src" && 7z a -bd -mtm=off -m0=$method "$OLDPWD/large-$method.7z" large.txt > /dev/null)
+done
 rm -r "$src"

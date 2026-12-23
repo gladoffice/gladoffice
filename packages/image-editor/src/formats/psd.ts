@@ -132,7 +132,13 @@ export function decodePsd(file: Uint8Array): {
   if ((psd.bitsPerChannel ?? 8) > 8) loses.add('bits')
   // CMYK, the one colour mode ag-psd reads whose colours RGB cannot hold
   if (psd.colorMode === 4) loses.add('cmyk')
-  if (psd.imageResources?.gridAndGuidesInformation?.guides?.length) loses.add('guides')
+  const { gridAndGuidesInformation, alphaChannelNames, savedPaths, workPath, layerComps } =
+    psd.imageResources ?? {}
+  if (gridAndGuidesInformation?.guides?.length) loses.add('guides')
+  // Photoshop lists the merged picture's transparency among its alpha channels
+  if (alphaChannelNames?.some((name) => name !== 'Transparency')) loses.add('channels')
+  if (savedPaths?.length || workPath) loses.add('paths')
+  if (layerComps?.list.length) loses.add('comps')
   let ids = 0
   const walk = (list: PsdLayer[], parent: number | undefined) => {
     for (const layer of list) {

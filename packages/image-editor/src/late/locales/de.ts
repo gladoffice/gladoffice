@@ -269,6 +269,12 @@ export default {
   lossMasks: 'Schnitt- und Vektormasken',
   lossAdjustments: 'einige Einstellungs- und Füllebenen',
   lossGuides: 'Hilfslinien',
+  lossChannels: 'Alphakanäle',
+  lossPaths: 'gespeicherte Pfade',
+  lossComps: 'Ebenenkompositionen',
+  lossMotion: 'das Video des Bewegungsfotos',
+  lossHdr:
+    'Beim Speichern wird die HDR-Verstärkungskarte weggelassen, sodass das Foto auf einem HDR-Bildschirm weniger hell wirkt.',
   lossColors:
     'Farben außerhalb von sRGB wurden in sRGB konvertiert; beim Speichern werden die konvertierten Farben geschrieben.',
 } satisfies Record<keyof typeof en, string>

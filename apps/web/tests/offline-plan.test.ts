@@ -403,11 +403,8 @@ describe('offline plan', () => {
       return codec.slice(start, codec.indexOf('\n}\n', start))
     }
     const otherFormats = new Set([
-      'formats/tga', // TGA
       'formats/pdf-page', // a PDF page
-      'formats/raw-preview', // camera RAW
       'formats/heic', // HEIC
-      'size/fit-editor', // TGA
       'animation/frames', // GIF
       'formats/orient', // a HEIC or a camera RAW turned upright
     ])

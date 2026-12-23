@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte'
   import { Redo2, Undo2 } from './vendor/lucide/late-icons'
   import Question from './Question.svelte'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { decode, encode } from './codec'
   import { docFrom, type PictureDoc } from './doc'
@@ -88,9 +89,14 @@
     let blob = await encode(flat, jpeg ? 'image/jpeg' : 'image/png')
     // the picture's paper goes with it, as Save writes it (Paper grain)
     if (!jpeg && doc.paper !== 'smooth') {
-      const { withPngPaper } = await import('./formats/png-info')
-      const bytes = withPngPaper(new Uint8Array(await blob.arrayBuffer()), doc.paper)
-      blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' })
+      const { runFormat } = await import('./formats/run')
+      const bytes = new Uint8Array(await blob.arrayBuffer())
+      const done = await runFormat<{ bytes: Uint8Array<ArrayBuffer> }>({
+        op: 'finish',
+        bytes,
+        paper: doc.paper,
+      })
+      blob = new Blob([done.bytes], { type: 'image/png' })
     }
     finish({
       blob,
@@ -153,6 +159,7 @@
   aria-modal="true"
   aria-labelledby={headingId}
   tabindex="-1"
+  onkeydown={(e) => wrapTab(e.currentTarget, e)}
   data-image-editor-modal
 >
   {#snippet head(menus?: Snippet)}

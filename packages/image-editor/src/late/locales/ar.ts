@@ -263,5 +263,10 @@ export default {
   lossMasks: 'أقنعة القص والأقنعة المتجهة',
   lossAdjustments: 'بعض طبقات التعديل والتعبئة',
   lossGuides: 'الأدلة',
+  lossChannels: 'قنوات ألفا',
+  lossPaths: 'المسارات المحفوظة',
+  lossComps: 'تراكيب الطبقات',
+  lossMotion: 'فيديو الصورة المتحركة',
+  lossHdr: 'الحفظ يستبعد خريطة كسب HDR، لذا تبدو الصورة أقل سطوعًا على شاشة HDR.',
   lossColors: 'حُوِّلت الألوان الخارجة عن نطاق sRGB إلى sRGB، والحفظ يكتب الألوان المحوَّلة.',
 } satisfies Record<keyof typeof en, string>

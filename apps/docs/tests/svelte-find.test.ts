@@ -88,6 +88,16 @@ function setup(
   }
   return { editor, target, props, button, fill, enter, combobox, pick, dispose }
 }
+it('Escape in the panel gives the focus back to the text', async () => {
+  const { editor, target, props } = setup()
+  const input = target.querySelector<HTMLInputElement>('input')!
+  input.focus()
+  input.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+  )
+  expect(props.onClose).toHaveBeenCalledOnce()
+  expect(document.activeElement).toBe(editor.view.dom)
+})
 it('Docs Svelte Find refreshes options, validates patterns and navigates capped results', async () => {
   const ui = setup()
   const input = await ui.fill('.find-input', 'cat')

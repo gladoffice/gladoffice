@@ -34,10 +34,12 @@ import {
   encodePicture,
   formatName,
   loadPicture,
+  notKept,
   previewPath,
   qualityStart,
   savedAs,
   saveFlags,
+  warnLosses,
   writePreview,
   WRITES,
 } from '../formats/image-file'
@@ -109,7 +111,8 @@ async function read(
       reason: 'invalid_argument',
       suggestion: 'choose another --preview path',
     })
-  const { doc, format } = await loadPicture(path, browser, ctx)
+  const { doc, format, loses } = await loadPicture(path, browser, ctx)
+  warnLosses(ctx, path, loses)
   const head = `${basename(path)}: ${formatName(format)}, ${doc.width} × ${doc.height} px, ${doc.layers.length} layer(s)`
   const preview = await writePreview(doc, previewAt)
   const seen = `preview: ${preview.path} (${preview.width} × ${preview.height} px PNG; ${preview.text})`
@@ -200,10 +203,15 @@ async function apply(
       import('@gladoffice/image-editor/doc'),
       import('@gladoffice/image-editor/pixels'),
     ])
-    return { doc: new PictureDoc(1, 1, blank(1, 1)), format: wanted!, bytes: new Uint8Array() }
+    return {
+      doc: new PictureDoc(1, 1, blank(1, 1)),
+      format: wanted!,
+      bytes: new Uint8Array(),
+      loses: [],
+    }
   }
   const source = creating ? new Uint8Array() : readInput(path)
-  const { doc, format, scaled, animation, notKept } = await load()
+  const { doc, format, scaled, animation, loses } = await load()
   const target = wanted ?? format
   const flags = saveFlags(args, target)
   // the Info is written into a PNG only (image-editor.md, Formats › Info): refused before
@@ -309,12 +317,6 @@ async function apply(
   }
   const warnings = (result as { warnings?: Warning[] }).warnings
   const warned = warnings?.length ? { warnings } : {}
-  if (flagBool(args, 'dry-run'))
-    return done({
-      summary: `dry run: ${applied} op(s) validated, nothing written`,
-      detail,
-      ...warned,
-    })
   // reads and selections (pickColor, autoEnhance's analyse, the select group) change nothing
   // a file keeps
   const selecting = new Set(imageOps().flatMap((d) => (d.group === 'select' ? [d.op] : [])))
@@ -327,13 +329,7 @@ async function apply(
     )
   }
   // a batch of only those: the file stays as it is (an animation keeps its frames)
-  if (out === undefined && ran.length && ran.every(reads))
-    return done({ summary: `read with ${applied} op(s), nothing written`, detail, ...warned })
-  const output = resolveOutput(out, ctx, {
-    fallback: path,
-    force: flagBool(args, 'force'),
-    fresh: out !== undefined,
-  })
+  const readsOnly = out === undefined && ran.length > 0 && ran.every(reads)
   // a batch that only sets the Info of a PNG (and reads) rewrites its text chunks, never its pixels, so
   // an animated PNG or a larger one than the editor opens keeps every other byte; a
   // conversion, a pixel op that applied or --colors encodes the picture
@@ -343,6 +339,20 @@ async function apply(
     flags.colors === undefined &&
     ran.length > 0 &&
     ran.every((op) => (op as { op?: string } | null)?.op === INFO_OP || reads(op))
+  if (!infoOnly && !readsOnly) warnLosses(ctx, path, loses)
+  if (flagBool(args, 'dry-run'))
+    return done({
+      summary: `dry run: ${applied} op(s) validated, nothing written`,
+      detail,
+      ...warned,
+    })
+  if (readsOnly)
+    return done({ summary: `read with ${applied} op(s), nothing written`, detail, ...warned })
+  const output = resolveOutput(out, ctx, {
+    fallback: path,
+    force: flagBool(args, 'force'),
+    fresh: out !== undefined,
+  })
   if (animation && !infoOnly && sameFile(output, path))
     throw new CliError(
       EXIT.usage,
@@ -356,10 +366,11 @@ async function apply(
     )
   // nor over a file that holds more than a save keeps (image-editor.md, What a file holds
   // beside the picture)
-  if (notKept && out === undefined && !infoOnly)
+  const dropped = notKept(loses)
+  if (dropped && out === undefined && !infoOnly)
     throw new CliError(
       EXIT.usage,
-      `${basename(path)} holds content a save does not keep: ${notKept}. Give --out, so the file stays as it is`,
+      `${basename(path)} holds content a save does not keep: ${dropped}. Give --out, so the file stays as it is`,
       undefined,
       {
         reason: 'invalid_argument',

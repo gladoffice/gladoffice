@@ -265,5 +265,10 @@ export default {
   lossMasks: 'क्लिपिंग और वेक्टर मास्क',
   lossAdjustments: 'कुछ एडजस्टमेंट और फ़िल लेयर',
   lossGuides: 'गाइड',
+  lossChannels: 'अल्फ़ा चैनल',
+  lossPaths: 'सहेजे गए पाथ',
+  lossComps: 'लेयर कम्प',
+  lossMotion: 'मोशन फ़ोटो का वीडियो',
+  lossHdr: 'सहेजने पर HDR गेन मैप छूट जाता है, इसलिए HDR स्क्रीन पर फ़ोटो कम चमकीली दिखती है।',
   lossColors: 'sRGB से बाहर के रंग sRGB में बदल दिए गए; सहेजने पर बदले हुए रंग लिखे जाते हैं।',
 } satisfies Record<keyof typeof en, string>

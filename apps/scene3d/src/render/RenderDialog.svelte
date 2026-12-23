@@ -22,6 +22,7 @@
     type RenderOptions,
     type RenderSource,
   } from '@gladoffice/scene3d-core/render'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import type { RenderStrings } from './strings.en'
 
@@ -157,6 +158,7 @@
     aria-busy={busy}
     tabindex="-1"
     onkeydown={(e) => {
+      wrapTab(e.currentTarget, e)
       if (e.key === 'Escape') {
         e.stopPropagation()
         cancel()

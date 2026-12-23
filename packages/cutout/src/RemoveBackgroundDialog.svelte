@@ -2,6 +2,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { filesInApp } from '@gladoffice/heavy-files/in-app'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import { isDownloadError } from './channel'
   import { findSubject, isStored } from './client'
   import { cornerColor, removeBackground, type Pixels } from './colour'
@@ -261,6 +262,7 @@
     aria-modal="true"
     aria-labelledby={headingId}
     tabindex="-1"
+    onkeydown={(e) => wrapTab(e.currentTarget, e)}
     class="gladoffice-dialog cutout-panel"
     data-remove-background
     data-busy-exempt

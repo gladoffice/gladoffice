@@ -5,9 +5,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { concat, encodePng, pngChunk } from '@gladoffice/platform/png'
 import { saveBytes } from '../src/codec'
 import { PictureDoc } from '../src/doc'
-import { PngTextError, readPngInfo, readPngPaper } from '../src/formats/png-info'
+import { readPngInfo, readPngPaper } from '../src/formats/png-info'
 import { exifBlock, jpegFile } from './file-parts'
 import { solid } from './harness'
+
+// the format worker's answers, without a worker, or its failure
+let broken = false
+vi.mock('../src/formats/run', async () => {
+  const { answer } = await import('../src/formats/formats.worker')
+  return {
+    runFormat: async (request: Parameters<typeof answer>[0]) => {
+      if (broken) throw new Error('the picture format failed')
+      return answer(request)
+    },
+  }
+})
 
 const encoded = encodePng(2, 2, new Uint8Array(16).fill(0))
 
@@ -38,7 +50,10 @@ beforeEach(() => {
     },
   )
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  broken = false
+  vi.unstubAllGlobals()
+})
 
 const picture = () => new PictureDoc(2, 2, solid(2, 2, [0, 0, 0, 255]))
 
@@ -70,9 +85,16 @@ describe('saveBytes', () => {
       (e: Error) => e,
     )
     expect(error?.message).toBe('bad Title')
-    expect(error?.cause).toBeInstanceOf(PngTextError)
     // without words, the reader's own error
-    await expect(saveBytes(picture(), 'image/png', undefined, opened)).rejects.toThrow(PngTextError)
+    await expect(saveBytes(picture(), 'image/png', undefined, opened)).rejects.toThrow(
+      /tEXt chunk "Title" is damaged/,
+    )
+  })
+
+  it("a save fails where the opened file's EXIF and profile cannot be carried", async () => {
+    broken = true
+    const photo = jpegFile({ exif: exifBlock() })
+    await expect(saveBytes(picture(), 'image/jpeg', undefined, photo)).rejects.toThrow(/failed/)
   })
 
   it("a PNG takes the opened JPEG's EXIF, and a BMP has no room for it", async () => {

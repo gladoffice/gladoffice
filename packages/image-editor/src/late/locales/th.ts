@@ -262,5 +262,10 @@ export default {
   lossMasks: 'คลิปปิ้งมาสก์และเวกเตอร์มาสก์',
   lossAdjustments: 'เลเยอร์ปรับแต่งและเลเยอร์เติมบางเลเยอร์',
   lossGuides: 'เส้นไกด์',
+  lossChannels: 'แชนเนลอัลฟา',
+  lossPaths: 'พาธที่บันทึกไว้',
+  lossComps: 'เลเยอร์คอมพ์',
+  lossMotion: 'วิดีโอของภาพถ่ายเคลื่อนไหว',
+  lossHdr: 'การบันทึกจะไม่รวมเกนแมป HDR ภาพถ่ายจึงดูสว่างน้อยลงบนหน้าจอ HDR',
   lossColors: 'สีที่อยู่นอก sRGB ถูกแปลงเป็น sRGB แล้ว การบันทึกจะเขียนสีที่แปลงแล้วลงไป',
 } satisfies Record<keyof typeof en, string>

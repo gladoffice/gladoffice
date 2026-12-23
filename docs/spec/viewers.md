@@ -414,7 +414,11 @@ inflates to at most 32 MB, a real font in full`).
   it has no identifier) are the FB2's. An FBZ without an FB2 is unreadable.
 
 - Paginated or scrolled reading; previous and next page by buttons, arrow keys, Page Up
-  and Down, and swipes; a progress slider with the chapter's name.
+  and Down, and swipes; a progress slider with the chapter's name. A button or key pressed
+  while the last turn still runs (it loads the next chapter, and the paginator takes no other
+  turn for 100 ms) turns the page after it, so paging quickly loses no press; a held key adds
+  no turn meanwhile, so it stops when released (`reader-ui.test.ts`: `a page turn asked for
+while the last one settles follows it; a held key adds none`).
 - A side panel with **Contents** (the book's table of contents, the current chapter
   marked), **Bookmarks** and **Notes** (highlights, each with an optional note). On a
   phone (600 px or narrower) the panel lies over the page; its button (a disclosure:
@@ -452,8 +456,10 @@ link and the arrow keys work from inside the page`).
 - The position, bookmarks, highlights and notes are remembered per book (keyed by the
   book's identifier, else a hash of its bytes) in `localStorage['gladoffice.ebook.readerState']`,
   at most 200 books, the oldest dropped first. The position is written half a second after the
-  last turn, or when the viewer closes before that (`reader-ui.test.ts`: `a book closed right
-after a page turn keeps that place`).
+  last turn, or before that when the viewer closes or the browser tab is hidden, closed or
+  reloaded: the storage is synchronous, so the write ends before the page does
+  (`reader-ui.test.ts`: `a book closed right after a page turn keeps that place`, `a browser
+tab closed, reloaded or hidden right after a page turn keeps that place`).
 - **Edit as a document**: one button in the File row converts the book to DOCX and opens
   it in a new Docs tab (`EditorContext.openNew`).
 - A DRM-protected book (an EPUB with `META-INF/encryption.xml` naming anything but font
@@ -557,6 +563,15 @@ is refused as too large, from a small file`). A 7z's solid folder is decoded who
   time serves Extract all; Extract takes the chosen entries in archive order too, whatever
   the tree's sorting: `Extract unpacks the chosen entries in archive order, whatever the tree
 shows`).
+- Unpacking and packing run in slices (quality.md, Long tasks yield), so the window answers
+  while a large entry opens or a zip is written: `a large LZMA 7z entry unpacks a step at a
+time, once for two readers`, `a large zip entry unpacks a step at a time`, `Save As ZIP packs
+a step at a time and keeps the dates` (`slices.test.ts`). An archive closed meanwhile opens
+  nothing: `an entry still unpacking when its archive closes opens nothing`. Small entries,
+  which an archive can hold by the thousand, go in one step without a stream of their own
+  (`small entries are unpacked and packed without a stream each`), and a 7z folder that
+  failed is tried again at the next read, as memory may be free then (`a folder that failed to
+unpack once is tried again`).
 - Crafted archives fail safely, as damaged (area review 2026-12-17; acceptance in
   `crafted.test.ts`): 7z file sizes past their folder, a count (files, folders, coders,
   streams) larger than the header could hold, a packed header packed more than twice
@@ -613,7 +628,9 @@ and lists the faces`.
 - **Glyphs**: every mapped character in a grid, grouped by Unicode block (our own compact
   block table, `blocks.ts`, which also names the scripts Info lists), with the code point
   on hover; clicking copies the character. Only the rows in sight are drawn.
-- **Save As** TTF (or OTF for CFF outlines: the sfnt unwrapped) and WOFF2.
+- **Save As** TTF (or OTF for CFF outlines: the sfnt unwrapped) and WOFF2, which compresses
+  in slices so that its progress shows (`the compressor pauses often, with progress on the
+way`, `Save As WOFF2 runs a step at a time: other tasks run meanwhile`).
 
 Acceptance (`packages/viewer-font/tests/`): `the name table gives family, style and
 version`, `the cmap lists every mapped character`, `a variable font lists its axes`, `a

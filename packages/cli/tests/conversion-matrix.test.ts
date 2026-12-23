@@ -1136,7 +1136,7 @@ beforeAll(async () => {
   })
   const sfnt = new Uint8Array(readFileSync(CARLITO))
   writeFileSync(FONTS.woff!, storedWoff(sfnt))
-  writeFileSync(FONTS.woff2!, sfntToWoff2(sfnt))
+  writeFileSync(FONTS.woff2!, await sfntToWoff2(sfnt))
   writeFileSync(FONTS.ttc!, fontCollection(sfnt))
   writeFileSync(FONTS.otc!, fontCollection(sfnt))
   // the Markdown rows run on a copy in `dir` (an allowed root), its picture beside it

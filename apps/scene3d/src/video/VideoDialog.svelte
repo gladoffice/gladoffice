@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { wrapTab } from '@gladoffice/ui/dialog-tab'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import { MIN_SIZE, type FramePlayer, type RenderSource } from '@gladoffice/scene3d-core/render'
   import type { Video, VideoRequest } from './encode'
@@ -175,6 +176,7 @@
     aria-labelledby="v3-title"
     tabindex="-1"
     onkeydown={(e) => {
+      wrapTab(e.currentTarget, e)
       if (e.key === 'Escape') {
         e.stopPropagation()
         cancel()

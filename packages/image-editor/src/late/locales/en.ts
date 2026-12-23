@@ -282,5 +282,10 @@ export const en = {
   lossMasks: 'clipping and vector masks',
   lossAdjustments: 'some adjustment and fill layers',
   lossGuides: 'guides',
+  lossChannels: 'alpha channels',
+  lossPaths: 'saved paths',
+  lossComps: 'layer comps',
+  lossMotion: 'the video of the motion photo',
+  lossHdr: 'Saving leaves out the HDR gain map, so the photo looks less bright on an HDR screen.',
   lossColors: 'Colors outside sRGB were converted to sRGB; saving writes the converted colors.',
 }

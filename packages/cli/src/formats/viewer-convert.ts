@@ -206,7 +206,7 @@ async function saveFont(bytes: Uint8Array, to: string, ctx: CommandContext): Pro
   if (to !== 'woff2') return { bytes: font, detail }
   if (sfnt.formatOf(bytes) === 'woff2') return { bytes, detail }
   const { sfntToWoff2 } = await import('@gladoffice/viewer-font/woff2-write')
-  return { bytes: sfntToWoff2(font), detail }
+  return { bytes: await sfntToWoff2(font), detail }
 }
 
 /**

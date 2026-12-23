@@ -7,8 +7,8 @@ package but an OLE compound file (CFB) holding an `EncryptionInfo` stream, an
 `EncryptedPackage` stream (the encrypted ZIP) and a `\x06DataSpaces` storage
 (MS-OFFCRYPTO). Docs opens and saves such files in the browser, with WebCrypto for
 AES and HMAC and `@noble/hashes` for the iterated password hash (100 000 chained
-SHA-512 rounds are too slow as awaited WebCrypto calls). Nothing leaves the
-browser.
+SHA-512 rounds are too slow as awaited WebCrypto calls), run in slices so that the
+window answers meanwhile (quality.md, Long tasks yield). Nothing leaves the browser.
 
 ## Opening
 
@@ -94,6 +94,7 @@ Acceptance criteria:
 - `MCP docs_check takes password for an encrypted docx`
 - `telling an encrypted docx from a ZIP reads only the first 8 bytes of a ZIP`
 - `decrypts an agile-encrypted docx made by msoffcrypto-tool`
+- `hashes the password a step at a time: other tasks run meanwhile`
 - `decrypts a standard-encrypted docx`
 - `rejects a wrong password and accepts the right one afterwards`
 - `refuses extensible encryption and CFB files without an encrypted package`

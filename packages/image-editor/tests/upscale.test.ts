@@ -20,6 +20,10 @@ const dialog = vi.hoisted(() => ({
   given: null as { width: number; height: number; maxSide: number; maxArea?: number } | null,
   open: null as null | ((target: HTMLElement) => Promise<void>),
 }))
+// the format worker's answers, on the page (jsdom has no Worker)
+vi.mock('../src/formats/run', async () => ({
+  runFormat: (await import('../src/formats/formats.worker')).answer,
+}))
 vi.mock('@gladoffice/cutout/upscale-dialog', () => ({
   openUpscale: async (o: {
     pixels: Pixels

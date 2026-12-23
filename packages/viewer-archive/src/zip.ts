@@ -3,8 +3,9 @@
  * A zip's entries from its central directory (sizes, dates and the encryption flag that
  * fflate's own reader does not give), each unpacked with fflate on demand.
  */
-import { inflateSync } from 'fflate'
+import { Inflate, inflateSync } from 'fflate'
 import { crc32 } from '@gladoffice/platform/png'
+import { inSlices } from '@gladoffice/platform/slices'
 import { ArchiveError, type Entry } from './archive'
 
 const utf8 = new TextDecoder('utf-8', { fatal: true })
@@ -103,10 +104,7 @@ export function readZip(bytes: Uint8Array): Entry[] {
       modified: dosDate(view.getUint16(at + 12, true), view.getUint16(at + 14, true)),
       read: async () => {
         if (entry.blocked) throw new ArchiveError('tooLarge')
-        const data = unpack(bytes, view, local, method, packed, size)
-        // damaged bytes of the right length are refused, never handed out
-        if (crc32(data) !== crc) throw new ArchiveError('corrupt')
-        return data
+        return inSlices(unpack(bytes, view, { local, method, packed, size, crc }))
       },
     }
     entries.push(entry)
@@ -115,32 +113,46 @@ export function readZip(bytes: Uint8Array): Entry[] {
   return entries
 }
 
-function unpack(
+/** packed bytes inflated between two yields */
+const STEP = 0x4000
+
+function* unpack(
   bytes: Uint8Array,
   view: DataView,
-  local: number,
-  method: number,
-  packed: number,
-  size: number,
-): Uint8Array {
+  entry: { local: number; method: number; packed: number; size: number; crc: number },
+): Generator<void, Uint8Array> {
+  const { local, method, packed, size } = entry
   if (local + 30 > bytes.length || view.getUint32(local, true) !== 0x04034b50)
     throw new ArchiveError('corrupt')
   const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true)
   const data = bytes.subarray(start, start + packed)
   if (data.length !== packed) throw new ArchiveError('corrupt')
-  if (method === 0) {
-    if (packed !== size) throw new ArchiveError('corrupt')
-    return data.slice()
-  }
-  if (method !== 8) throw new ArchiveError('method')
-  // inflated into the declared size: an entry that lies about it fails, never grows
+  if (method !== 0 && method !== 8) throw new ArchiveError('method')
+  // unpacked into the declared size: an entry that lies about it fails, never grows
   const out = new Uint8Array(size)
-  let result: Uint8Array
-  try {
-    result = inflateSync(data, { out })
-  } catch {
-    throw new ArchiveError('corrupt')
+  let end = 0
+  let crc = 0
+  const add = (part: Uint8Array) => {
+    if (end + part.length > size) throw new ArchiveError('corrupt')
+    out.set(part, end)
+    end += part.length
+    crc = crc32(part, crc)
   }
-  if (result.length !== size) throw new ArchiveError('corrupt')
-  return result
+  // a stream costs far more than a small entry's own work, and an archive can hold thousands
+  const inflate = method === 8 && packed > STEP ? new Inflate(add) : null
+  for (let from = 0; ; from += STEP) {
+    const last = from + STEP >= packed
+    const part = data.subarray(from, from + STEP)
+    try {
+      if (inflate) inflate.push(part, last)
+      else add(method === 8 ? inflateSync(data, { out }) : part)
+    } catch {
+      throw new ArchiveError('corrupt')
+    }
+    if (last) break
+    yield
+  }
+  // damaged bytes of the right length are refused, never handed out
+  if (end !== size || crc !== entry.crc) throw new ArchiveError('corrupt')
+  return out
 }

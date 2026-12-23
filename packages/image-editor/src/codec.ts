@@ -7,7 +7,8 @@ import { fitScale, type PictureDoc } from './doc'
 import { animated } from './formats/animated'
 import { canvasEncode, drawnPixels } from './formats/canvas-codec'
 import type { SaveOptions } from './formats/save-options'
-import type { LayeredReply } from './formats/formats.worker'
+import type { finish } from './formats/finish'
+import type { LayeredReply, PngReply, RawReply } from './formats/formats.worker'
 import type { Loss } from './formats/losses'
 import type { ImageInfo } from './agent/info'
 import type { PaperId } from './brush/ids'
@@ -183,7 +184,7 @@ async function layered(
   // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
   if (sized.some((l) => l.psd)) {
     const ours = (await import('./layers/psd')).fromPsd(sized)
-    if (ours.length < sized.length) loses.push('adjustments')
+    if (ours.length < sized.length && !loses.includes('adjustments')) loses.push('adjustments')
     sized = ours
   }
   return {
@@ -238,23 +239,22 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   const all = options.bytes ?? new Uint8Array(await blob.arrayBuffer())
   const decoded = await decodeFile(blob, all, options)
   // a camera RAW is a TIFF that is never saved over
-  if (!decoded.rawPreview) {
-    const loses = await (await import('./formats/sniff')).lossesOf(all)
-    if (loses.length) decoded.loses = loses
-  }
-  // a PNG's Info (docs/spec/image-editor.md, Formats › Info): the reader loads for a PNG with text only
-  if (pngText(all)) {
-    const { readPngInfo, readPngPaper } = await import('./formats/png-info')
-    const info = readPngInfo(all)
-    if (info) decoded.info = info
-    const paper = readPngPaper(all)
-    if (paper) decoded.paper = paper
-  }
+  if (decoded.rawPreview) return decoded
+  let loses: Loss[]
+  // a PNG's Info (docs/spec/image-editor.md, Formats › Info), paper and colour profile
+  if (pngParts(all)) {
+    const { runFormat } = await import('./formats/run')
+    const read = await runFormat<PngReply>({ op: 'read-png', bytes: all })
+    if (read.info) decoded.info = read.info
+    if (read.paper) decoded.paper = read.paper
+    loses = read.loses
+  } else loses = (await import('./formats/sniff')).lossesOf(all)
+  if (loses.length) decoded.loses = loses
   return decoded
 }
 
-/** whether a PNG has a tEXt, zTXt or iTXt chunk (the chunks' heads only) */
-function pngText(b: Uint8Array): boolean {
+/** whether a PNG has a text chunk or a colour profile (the chunks' heads only) */
+function pngParts(b: Uint8Array): boolean {
   if (b[0] !== 0x89 || b[1] !== 0x50 || b[2] !== 0x4e || b[3] !== 0x47) return false
   for (
     let at = 8;
@@ -262,7 +262,7 @@ function pngText(b: Uint8Array): boolean {
     at += 12 + (((b[at]! << 24) | (b[at + 1]! << 16) | (b[at + 2]! << 8) | b[at + 3]!) >>> 0)
   ) {
     const type = String.fromCharCode(...b.subarray(at + 4, at + 8))
-    if (type === 'tEXt' || type === 'zTXt' || type === 'iTXt') return true
+    if (type === 'tEXt' || type === 'zTXt' || type === 'iTXt' || type === 'iCCP') return true
     if (type === 'IEND') return false
   }
   return false
@@ -271,14 +271,6 @@ function pngText(b: Uint8Array): boolean {
 async function decodeFile(src: Blob, all: Uint8Array, options: DecodeOptions): Promise<Decoded> {
   let blob = src
   const extra = (await import('./formats/sniff')).sniffExtra(all, (blob as Partial<File>).name)
-  if (extra === 'tga') {
-    const pixels = (await import('./formats/tga')).decodeTga(all)
-    return {
-      pixels: (await import('./size/fit-editor')).fitToEditor(pixels),
-      type: 'image/x-tga',
-      ...scaledFrom(pixels.width, pixels.height),
-    }
-  }
   if (extra === 'pdf') {
     const pages = await (await import('./formats/pdf-page')).openPdf(all)
     try {
@@ -291,21 +283,23 @@ async function decodeFile(src: Blob, all: Uint8Array, options: DecodeOptions): P
   }
   let turn = 1
   if (extra === 'raw') {
-    const preview = (await import('./formats/raw-preview')).rawPreview(all)
-    if (!preview) throw named('RawNoPreview')
-    blob = new Blob([preview.jpeg.slice()], { type: 'image/jpeg' })
+    const { runFormat } = await import('./formats/run')
+    const preview = await runFormat<RawReply>({ op: 'raw-preview', bytes: all })
+    if (!preview.bytes) throw named('RawNoPreview')
+    blob = new Blob([preview.bytes as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' })
     turn = preview.orientation
   }
   const kind = extra === 'raw' ? null : sniff(all.subarray(0, 64))
-  if (kind === 'tiff') {
+  if (extra === 'tga' || kind === 'tiff') {
     const { runFormat } = await import('./formats/run')
-    // the file's bytes go in and the pixels come back transferred; the worker scales them
-    const bytes = new Uint8Array(await blob.arrayBuffer())
+    // a copy of the bytes goes in and the pixels come back transferred; the worker scales them
+    const bytes = all.slice()
     const { pixels, from } = await runFormat<{
       pixels: Pixels
       from: { width: number; height: number }
-    }>({ op: 'decode-tiff', bytes }, [bytes.buffer])
-    return { pixels, type: 'image/tiff', ...scaledFrom(from.width, from.height) }
+    }>({ op: extra === 'tga' ? 'decode-tga' : 'decode-tiff', bytes }, [bytes.buffer])
+    const type = extra === 'tga' ? 'image/x-tga' : 'image/tiff'
+    return { pixels, type, ...scaledFrom(from.width, from.height) }
   }
   if (kind === 'psd') {
     const { runFormat } = await import('./formats/run')
@@ -498,9 +492,7 @@ export async function encodeLayers(
       o,
     )
   if (byCanvas(type, o)) return encode(await flat(), type, o)
-  // TGA, BMP and ICO: our own small writers, on the page
-  if (type === 'image/x-tga')
-    return new Blob([(await import('./formats/tga')).encodeTga(await flat()).slice()], { type })
+  // BMP and ICO: our own small writers, on the page
   if (type === 'image/bmp')
     return new Blob([(await import('./formats/bmp')).encodeBmp(await flat()).slice()], { type })
   if (type === 'image/x-icon') return new Blob([(await icoBytes(await flat())).slice()], { type })
@@ -533,28 +525,30 @@ export async function encodeLayers(
       ? { op: 'encode-png', pixels: await flat(), colors: o.colors!, dither: !!o.dither }
       : type === 'image/webp'
         ? { op: 'encode-webp-lossless', pixels: await flat() }
-        : type === 'image/tiff'
-          ? { op: 'encode-tiff', pixels: await flat(), compression: o.compression ?? 'none' }
-          : type === 'image/gif'
-            ? {
-                op: 'encode-gif',
-                layers: plain(layers.filter((l) => !l.kind)),
-                width,
-                height,
-                options: o,
-              }
-            : {
-                op: 'encode-psd',
-                layers: plain(
-                  await (
-                    await import('./layers/psd')
-                  ).forPsd(withActive(layers, active), width, height),
-                ),
-                width,
-                height,
-                pixels: await flat(),
-                ...(paper ? { paper } : {}),
-              },
+        : type === 'image/x-tga'
+          ? { op: 'encode-tga', pixels: await flat() }
+          : type === 'image/tiff'
+            ? { op: 'encode-tiff', pixels: await flat(), compression: o.compression ?? 'none' }
+            : type === 'image/gif'
+              ? {
+                  op: 'encode-gif',
+                  layers: plain(layers.filter((l) => !l.kind)),
+                  width,
+                  height,
+                  options: o,
+                }
+              : {
+                  op: 'encode-psd',
+                  layers: plain(
+                    await (
+                      await import('./layers/psd')
+                    ).forPsd(withActive(layers, active), width, height),
+                  ),
+                  width,
+                  height,
+                  pixels: await flat(),
+                  ...(paper ? { paper } : {}),
+                },
   )
   return new Blob([bytes.slice()], { type })
 }
@@ -591,21 +585,18 @@ export async function saveBytes(
     doc.active,
     doc.paper,
   )
-  let bytes: Uint8Array = new Uint8Array(await blob.arrayBuffer())
-  if (source && CARRIES.has(type)) bytes = (await import('./formats/carry')).carried(bytes, source)
-  if (type !== 'image/png') return bytes
-  if (doc.info || source) {
-    const { withPngInfo, PngTextError } = await import('./formats/png-info')
-    try {
-      bytes = withPngInfo(bytes, doc.info, source)
-    } catch (error) {
-      if (!(error instanceof PngTextError) || !damaged) throw error
-      throw new Error(damaged(error.keyword ?? error.chunk), { cause: error })
-    }
-  }
-  if (doc.paper !== 'smooth' || source)
-    bytes = (await import('./formats/png-info')).withPngPaper(bytes, doc.paper)
-  return bytes
+  const bytes = new Uint8Array(await blob.arrayBuffer())
+  if (!CARRIES.has(type)) return bytes
+  if (!source && (type !== 'image/png' || (!doc.info && doc.paper === 'smooth'))) return bytes
+  const { runFormat } = await import('./formats/run')
+  const { info, paper } = doc
+  // a worker that cannot load or fails rejects here: the save fails rather than drop the parts
+  const done = await runFormat<ReturnType<typeof finish>>(
+    { op: 'finish', bytes, source, info, paper },
+    [bytes.buffer],
+  )
+  if ('damaged' in done) throw new Error(damaged ? damaged(done.damaged) : done.message)
+  return done.bytes
 }
 
 /** the layers with the one at `active` marked as the active layer */

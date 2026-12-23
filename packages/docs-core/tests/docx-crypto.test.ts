@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as CFB from 'cfb'
 import { strFromU8, unzipSync } from 'fflate'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { decryptDocx, DocxCryptoError, isEncryptedPackage } from '../src/docx-crypto'
 
 // the fixtures' password, set before the product became GladOffice
@@ -45,6 +45,24 @@ describe('encrypted Word files', () => {
     expect(isEncryptedPackage(bytes)).toBe(true)
     const opened = await decryptDocx(bytes, PASSWORD)
     expect(await firstText(opened.plain)).toBe('Agile secret text.')
+  })
+
+  it('hashes the password a step at a time: other tasks run meanwhile', async () => {
+    let now = 0
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => (now += 1000))
+    let tasks = 0
+    let running = true
+    const other = () => {
+      tasks++
+      if (running) setImmediate(other)
+    }
+    setImmediate(other)
+    // a wrong password ends right after the hash, before the package's many WebCrypto calls
+    expect(await failure(decryptDocx(fixture('agile.docx'), 'wrong'))).toBe('wrong-password')
+    running = false
+    clock.mockRestore()
+    // 100,000 rounds, 100 a step
+    expect(tasks).toBeGreaterThan(500)
   })
 
   it('decrypts a standard-encrypted docx', async () => {

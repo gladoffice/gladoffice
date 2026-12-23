@@ -153,6 +153,58 @@ it('a toast shows in the top layer', () => {
   shown.mockRestore()
 })
 
+it('a toast over a modal dialog sits inside it, so its button works, and outlives it', async () => {
+  // everything outside an open modal dialog is inert, the top layer included
+  open()
+  const dialog = document.body.appendChild(document.createElement('dialog'))
+  const inner = document.body.appendChild(document.createElement('dialog'))
+  dialog.showModal()
+  inner.showModal()
+  showToast('Slides deleted', 'info', undefined, { action: { label: 'Undo', onClick: () => {} } })
+  flushSync()
+  expect(toast()!.parentElement).toBe(inner)
+  // closed by its opener, or taken off the page: the toast moves to the dialog below, then out
+  inner.close()
+  await vi.waitFor(() => expect(toast()!.parentElement).toBe(dialog))
+  dialog.remove()
+  await vi.waitFor(() => expect(toast()!.parentElement).toBe(document.body))
+  vi.advanceTimersByTime(5200)
+  flushSync()
+  expect(toast()).toBeNull()
+})
+
+it('a toast waits while the keyboard focus is on it, then gives the focus back', () => {
+  open()
+  const before = document.body.appendChild(document.createElement('input'))
+  before.focus()
+  const run = vi.fn()
+  showToast('Slides deleted', 'info', undefined, { action: { label: 'Undo', onClick: run } })
+  flushSync()
+  const wait = (ms: number) => {
+    vi.advanceTimersByTime(ms)
+    flushSync()
+  }
+  const undo = toast()!.querySelector('button')!
+  undo.focus()
+  wait(20_000)
+  expect(toast()).not.toBeNull()
+  // the button goes away with the toast: the focus goes back where it was
+  undo.click()
+  expect(run).toHaveBeenCalledOnce()
+  expect(document.activeElement).toBe(before)
+  wait(300)
+  expect(toast()).toBeNull()
+  // left alone, it goes
+  showToast('Slides deleted', 'info', undefined, { action: { label: 'Undo', onClick: run } })
+  flushSync()
+  toast()!.querySelector('button')!.focus()
+  wait(20_000)
+  expect(toast()).not.toBeNull()
+  before.focus()
+  wait(1300)
+  expect(toast()).toBeNull()
+})
+
 it("a toast's action button runs its action and closes the toast", () => {
   open()
   const run = vi.fn()

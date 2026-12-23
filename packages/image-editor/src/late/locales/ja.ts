@@ -266,5 +266,10 @@ export default {
   lossMasks: 'クリッピングマスクとベクトルマスク',
   lossAdjustments: '一部の調整レイヤーと塗りつぶしレイヤー',
   lossGuides: 'ガイド',
+  lossChannels: 'アルファチャンネル',
+  lossPaths: '保存されたパス',
+  lossComps: 'レイヤーカンプ',
+  lossMotion: 'モーションフォトの動画',
+  lossHdr: '保存するとHDRゲインマップは含まれないため、HDR画面では写真の明るさが抑えられます。',
   lossColors: 'sRGB外の色はsRGBに変換されました。保存すると変換後の色が書き込まれます。',
 } satisfies Record<keyof typeof en, string>

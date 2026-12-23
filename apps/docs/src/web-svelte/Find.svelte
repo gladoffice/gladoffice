@@ -155,6 +155,7 @@
   function close() {
     search?.dispose()
     onClose()
+    if (!editor.isDestroyed) editor.view.focus()
   }
   function setOption(next: Partial<FindOptions>) {
     options = { ...options, ...next }

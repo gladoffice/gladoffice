@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Font viewer's readers and writers (docs/spec/viewers.md, Font).
+import { randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { deflateSync } from 'node:zlib'
 import { loadFontkit } from '@gladoffice/pdf-text'
 import { decompress } from 'woff2-encoder'
-import { beforeAll, expect, test } from 'vitest'
+import { beforeAll, expect, test, vi } from 'vitest'
 import { groupByBlock, scriptsOf } from '../src/blocks'
 import { fontFile } from '../src/load'
 import { collectionCount, collectionFace, collectionNames, readFont, tables } from '../src/sfnt'
@@ -127,9 +128,35 @@ test('a WOFF unwraps to the same tables', async () => {
   expect(readFont(file.sfnt).family).toBe('Roboto Mono')
 })
 
+test('Save As WOFF2 runs a step at a time: other tasks run meanwhile', async () => {
+  // a font of one table, 500 KB of noise: the most steps for its size
+  const noise = new Uint8Array(randomBytes(500_000))
+  const sfnt = new Uint8Array(28 + noise.length)
+  const view = new DataView(sfnt.buffer)
+  view.setUint32(0, 0x00010000)
+  view.setUint16(4, 1)
+  sfnt.set(new TextEncoder().encode('glyf'), 12)
+  view.setUint32(20, 28)
+  view.setUint32(24, noise.length)
+  sfnt.set(noise, 28)
+  let now = 0
+  const clock = vi.spyOn(performance, 'now').mockImplementation(() => (now += 1000))
+  let tasks = 0
+  let running = true
+  const other = () => {
+    tasks++
+    if (running) setImmediate(other)
+  }
+  setImmediate(other)
+  await sfntToWoff2(sfnt)
+  running = false
+  clock.mockRestore()
+  expect(tasks).toBeGreaterThan(100)
+})
+
 test('Save As WOFF2 decodes back to the same sfnt', async () => {
   for (const sfnt of [mono, variable]) {
-    const woff2 = sfntToWoff2(sfnt)
+    const woff2 = await sfntToWoff2(sfnt)
     expect(woff2.length).toBeLessThan(sfnt.length)
     // Google's decoder, and the repository's own, as the viewer opens a WOFF2
     expectSameTables(new Uint8Array(await decompress(woff2)), sfnt)

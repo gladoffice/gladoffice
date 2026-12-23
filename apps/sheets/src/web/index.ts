@@ -120,7 +120,11 @@ export async function mountEditor(
       bridge,
       () => disposed,
     ),
-    focus: () => window.focus(),
+    focus: () => {
+      window.focus()
+      // on the body the arrows and typing would go nowhere (after a dialog of the shell)
+      if (document.activeElement === document.body) frame.chrome.actions.focusGrid()
+    },
     dispose: () => {
       disposed = true
       if (linkHost.openLinked === context.openLinked) linkHost.openLinked = undefined

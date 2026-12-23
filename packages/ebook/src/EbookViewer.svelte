@@ -137,15 +137,31 @@
     const target = event.target as HTMLElement | null
     // a field keeps its keys, the shared Select's trigger and open list too
     if (target?.closest?.('input, textarea, select, [role="combobox"], [role="listbox"]')) return
-    const go = {
-      ArrowLeft: () => view!.goLeft(),
-      ArrowRight: () => view!.goRight(),
-      PageUp: () => view!.prev(),
-      PageDown: () => view!.next(),
-    }[event.key]
-    if (!go) return
+    const way = (
+      { ArrowLeft: 'goLeft', ArrowRight: 'goRight', PageUp: 'prev', PageDown: 'next' } as const
+    )[event.key]
+    if (!way) return
     event.preventDefault()
-    void go()
+    turn(way, event.repeat)
+  }
+
+  let turning = 0
+  let turns = Promise.resolve()
+  /**
+   * Turns a page once the turns before it are done: the paginator ignores a turn while one runs,
+   * which takes 100 ms and the loading of the next chapter. A held key (`repeat`) adds none.
+   */
+  function turn(way: 'goLeft' | 'goRight' | 'prev' | 'next', repeat = false) {
+    if (repeat && turning) return
+    turning += 1
+    const go = async () => {
+      try {
+        await view?.[way]()
+      } finally {
+        turning -= 1
+      }
+    }
+    turns = turns.then(go, go)
   }
 
   function readSelection(doc: Document, index: number) {
@@ -217,12 +233,21 @@
     element.style.cssText = 'display:block;width:100%;height:100%'
     let closed = false
     let timer: ReturnType<typeof setTimeout> | undefined
+    /** Writes a place not yet kept: half a second after a turn, or at once when the reader leaves. */
     const keepPlace = () => {
+      if (!timer) return
+      clearTimeout(timer)
       timer = undefined
       saved.position = cfi
       saved.fraction = fraction
       keep()
     }
+    const hidden = () => {
+      if (document.visibilityState === 'hidden') keepPlace()
+    }
+    // a phone may end a hidden page with no pagehide
+    document.addEventListener('visibilitychange', hidden)
+    window.addEventListener('pagehide', keepPlace)
     element.addEventListener('relocate', (event) => {
       const detail = (event as CustomEvent).detail
       fraction = detail.fraction ?? 0
@@ -312,12 +337,12 @@
     })()
     return () => {
       closed = true
+      view = null
       stopPoll()
       window.removeEventListener('blur', blur)
-      if (timer) {
-        clearTimeout(timer)
-        keepPlace()
-      }
+      document.removeEventListener('visibilitychange', hidden)
+      window.removeEventListener('pagehide', keepPlace)
+      keepPlace()
       observer.disconnect()
       media.removeEventListener('change', theme)
       element.close?.()
@@ -514,7 +539,7 @@
         class="eb-turn"
         aria-label={t('previousPage')}
         title={t('previousPage')}
-        onclick={() => view?.goLeft()}
+        onclick={() => turn('goLeft')}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
       </button>
@@ -524,7 +549,7 @@
         class="eb-turn"
         aria-label={t('nextPage')}
         title={t('nextPage')}
-        onclick={() => view?.goRight()}
+        onclick={() => turn('goRight')}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
       </button>

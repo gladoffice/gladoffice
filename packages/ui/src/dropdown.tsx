@@ -41,7 +41,7 @@ export function Dropdown<K extends string>({
   readonly onPick: (value: K) => void
   /** Extra class on the wrapper (apps set width there). */
   readonly className?: string
-  /** Control name for screen readers; defaults to the current option's label. */
+  /** Control name for screen readers, before the current option's label. */
   readonly ariaLabel?: string
   readonly disabled?: boolean
   /** ScreenTip text (data-tip on the trigger). */
@@ -124,6 +124,7 @@ export function Dropdown<K extends string>({
     <span ref={wrapRef} className={`gs-dd${className ? ` ${className}` : ''}`}>
       <button
         type="button"
+        role="combobox"
         className="gs-dd-btn"
         disabled={disabled}
         data-value={value}
@@ -132,7 +133,7 @@ export function Dropdown<K extends string>({
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         aria-activedescendant={activeOption === null ? undefined : optionId(activeOption)}
-        aria-label={ariaLabel ?? current?.label ?? value}
+        aria-label={[ariaLabel, current?.label ?? value].filter(Boolean).join(': ')}
         aria-required={ariaRequired}
         aria-invalid={ariaInvalid}
         onClick={() => (open ? setOpen(false) : openList())}
@@ -157,7 +158,7 @@ export function Dropdown<K extends string>({
         </span>
       </button>
       {open && (
-        <div ref={popRef} className="gs-dd-pop" role="listbox" id={listId}>
+        <div ref={popRef} className="gs-dd-pop" role="listbox" id={listId} aria-label={ariaLabel}>
           {options.map((o, i) => (
             <button
               key={o.value}

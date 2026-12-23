@@ -5,6 +5,7 @@
  * itself, several as one zip. Paths are sanitized, so nothing lands outside the folder.
  */
 import type { OfficeFile } from '@gladoffice/platform'
+import { inSlices } from '@gladoffice/platform/slices'
 import { safePath, type Archive, type Entry } from './archive'
 
 /** the part of a directory handle extraction uses */
@@ -85,14 +86,14 @@ export async function extractTo(
  * unpacked is left out and named in `skipped`
  */
 export async function zipOf(entries: Entry[]): Promise<{ bytes: Uint8Array; skipped: string[] }> {
-  const { zipSync } = await import('fflate')
-  const tree: Record<string, Uint8Array | [Uint8Array, { mtime?: Date; level?: 0 }]> = {}
+  // by path: two entries of one sanitized path are one file, the last
+  const files = new Map<string, { bytes: Uint8Array; mtime?: Date }>()
   const skipped: string[] = []
   for (const entry of entries) {
     const path = safePath(entry.path).join('/')
     if (!path) continue
     if (entry.dir) {
-      tree[`${path}/`] = new Uint8Array(0)
+      files.set(`${path}/`, { bytes: new Uint8Array(0) })
       continue
     }
     const bytes = await bytesOf(entry)
@@ -102,9 +103,10 @@ export async function zipOf(entries: Entry[]): Promise<{ bytes: Uint8Array; skip
     }
     const mtime =
       entry.modified && entry.modified.getFullYear() >= 1980 ? entry.modified : undefined
-    tree[path] = [bytes, mtime ? { mtime } : {}]
+    files.set(path, { bytes, ...(mtime ? { mtime } : {}) })
   }
-  return { bytes: zipSync(tree, { level: 6 }), skipped }
+  const { packZip } = await import('./zip-write')
+  return { bytes: await inSlices(packZip(files)), skipped }
 }
 
 /** Save As ZIP: a zip stays as it is; any other archive is rewritten as one */
