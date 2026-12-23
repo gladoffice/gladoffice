@@ -61,7 +61,7 @@ export function rawColors(file, source) {
   // A stylesheet is all style; a Svelte file only inside its <style> blocks.
   const styles = file.endsWith('.css')
     ? [{ css: source, at: 0 }]
-    : [...source.matchAll(/^(<style\b[^>]*>)([\s\S]*?)<\/style>/gm)].map((m) => ({
+    : [...source.matchAll(/^([ \t]*<style\b[^>]*>)([\s\S]*?)<\/style>/gm)].map((m) => ({
         css: m[2],
         at: m.index + m[1].length,
       }))

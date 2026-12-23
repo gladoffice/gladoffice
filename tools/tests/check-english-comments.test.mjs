@@ -55,6 +55,8 @@ test('TODO.md and markup, style and workflow comments keep Chinese only inside q
     assert.equal(status('a.toml', `# ${zh}\n`), 1)
     // a block comment without stars, and the code after it
     assert.equal(status('a.ts', `/*\n  ${zh}\n*/\n`), 1)
+    assert.equal(status('a.ts', `/*\n  a\n*/ // ${zh}\n`), 1)
+    assert.equal(status('a.ts', `/*\n  a\n*/ const a = '${zh}'\n`), 0)
     assert.equal(status('a.ts', `/* a */\nconst a = '${zh}'\n/* b */\n`), 0)
     assert.equal(status('a.ts', `const a = 'x/*'\nconst b = '${zh}'\n`), 0)
     // Japanese and Russian prose; a glyph or a quoted name is the subject

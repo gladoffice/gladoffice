@@ -90,10 +90,12 @@ for (const file of git.stdout.trim().split('\n')) {
           ? line.match(/(?:^|\s)#(.*)$/)?.[1]
           : isHashCode
             ? line.match(/(?:^|[^'"])#(.*)$/)?.[1]
-            : (blocks.get(index) ??
-              (line.match(/(?:^|[^:'"])\/\/(.*)$/) ??
-                line.match(/^\s*\*(.*)$/) ??
-                line.match(/\/\*(.*)$/))?.[1])
+            : blocks.has(index)
+              ? // a line comment may follow the closing `*/`
+                blocks.get(index) + (line.match(/\*\/(?:.*[^:'"])?\/\/(.*)$/)?.[1] ?? '')
+              : (line.match(/(?:^|[^:'"])\/\/(.*)$/) ??
+                  line.match(/^\s*\*(.*)$/) ??
+                  line.match(/\/\*(.*)$/))?.[1]
     const languageTable = file === 'docs/spec/i18n.md' && line.trimStart().startsWith('|')
     const prose = quotable ? text?.replace(QUOTED, '') : text
     if (

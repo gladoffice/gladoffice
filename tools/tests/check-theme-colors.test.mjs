@@ -38,5 +38,7 @@ test('a Svelte file is read inside its style block only, one on a single line to
   const file = '<div style="color:#123456">white: red;</div>\n'
   assert.deepEqual(rawColors('A.svelte', file), [])
   assert.deepEqual(rawColors('A.svelte', `${file}<style>.q { color: #abcdef }</style>`), [2])
+  const head = '<svelte:head>\n  <style>\n    .h { color: #abcdef }\n  </style>\n</svelte:head>\n'
+  assert.deepEqual(rawColors('A.svelte', head), [3])
   assert.deepEqual(rawColors('A.svelte', `${file}<style>\n.z { background: white }\n</style>`), [3])
 })
