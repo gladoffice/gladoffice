@@ -1186,6 +1186,8 @@ when the page finished loading before the call`). The desktop app registers none
       apps also use (desktop.md, What the app carries); a full or blocked cache only costs the
       next use a download, the checked pieces still run (`packages/heavy-files/tests/download.test.ts`:
       `a verified download still runs when Cache Storage is full`).
+      Speech to text's models (docs/spec/stt.md, 3) are listed there and kept the same way, their
+      content gzipped in the `stt` pack.
     - `tts/<hash>/` (gzipped): speech's model, voices and G2P data (docs/spec/tts.md, 6);
       absent when the build has none (`packages/tts/files/` empty), and speech then
       reports `missing`.

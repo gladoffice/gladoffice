@@ -2,7 +2,8 @@
 // The build's heavy files on use (docs/spec/architecture.md, Heavy files on use;
 // @gladoffice/heavy-files): Remove Background's, the AI fill's and Smart Upscale & Enhance's models (cutout/<hash>/), the one onnxruntime-web
 // runtime (ort/<hash>/) and speech's model, voices and G2P data (tts/<hash>/, gzipped; absent
-// when packages/tts/files/ is empty, and then speech reports "not available").
+// when packages/tts/files/ is empty, and then speech reports "not available"). Speech to text's
+// models are downloaded on their own (modelDownloads).
 import { existsSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import {
@@ -53,33 +54,9 @@ if (!denoiseShipped)
     `${DENOISE_MODEL_FILE} is missing (the denoise pack: bun run assets:fetch); building without the image editor's Smart Denoise.`,
   )
 
-/**
- * Colorize's and Smart Denoise's models (APP_DOWNLOADS), each at `models/<its SHA-256>/`, which
- * every deploy serves while the model is unchanged and the desktop and mobile apps, which do not
- * carry them, download from our site (docs/spec/desktop.md, What the app carries); their pieces'
- * sizes and SHA-256 are in the models' folder (`downloads.json`)
- */
-export const modelDownloads = modelFiles(() => ({
-  ...(colorizeShipped ? { [COLORIZE_MODEL_FILE]: colorizeModel } : {}),
-  ...(denoiseShipped ? { [DENOISE_MODEL_FILE]: denoiseModel } : {}),
-}))
-
-export const cutoutFiles = heavyFolder(
-  'cutout',
-  () => ({
-    [MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', MODEL_FILE),
-    // Smart Upscale & Enhance's model (docs/spec/image-editor.md), in git beside U²-Net
-    [UPSCALE_MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', UPSCALE_MODEL_FILE),
-    ...(aiFillShipped ? { [INPAINT_MODEL_FILE]: inpaintModel } : {}),
-  }),
-  { extra: () => ({ [DOWNLOADS_FILE]: modelDownloads.json() }) },
-)
-
-export const ortFiles = ortFolder
-
-/** every file under packages/tts/files/ but notes and licences (they go to the notices) */
-function speechSources(): Record<string, string> {
-  const root = resolve(repoRoot, 'packages/tts/files')
+/** every file under packages/<name>/files/ but notes and licences (they go to the notices) */
+function packageFiles(name: string): Record<string, string> {
+  const root = resolve(repoRoot, 'packages', name, 'files')
   const out: Record<string, string> = {}
   const walk = (dir: string) => {
     if (!existsSync(dir)) return
@@ -95,7 +72,44 @@ function speechSources(): Record<string, string> {
   return out
 }
 
-export const speechFiles = heavyFolder('tts', speechSources, { gzip: true })
+/**
+ * Speech to text's files as they are served (docs/spec/stt.md, 3): gzipped in the pack, named
+ * without `.gz`, which a host would announce as an encoding and the browser unpack
+ */
+const sttModels = () =>
+  Object.fromEntries(
+    Object.entries(packageFiles('stt')).map(([name, path]) => [
+      `stt/${name.replace(/\.gz$/, '')}`,
+      path,
+    ]),
+  )
+
+/**
+ * Colorize's, Smart Denoise's (APP_DOWNLOADS) and speech to text's models, each at `models/<its SHA-256>/`, which
+ * every deploy serves while the model is unchanged and the desktop and mobile apps, which do not
+ * carry them, download from our site (docs/spec/desktop.md, What the app carries); their pieces'
+ * sizes and SHA-256 are in the models' folder (`downloads.json`)
+ */
+export const modelDownloads = modelFiles(() => ({
+  ...(colorizeShipped ? { [COLORIZE_MODEL_FILE]: colorizeModel } : {}),
+  ...(denoiseShipped ? { [DENOISE_MODEL_FILE]: denoiseModel } : {}),
+  ...sttModels(),
+}))
+
+export const cutoutFiles = heavyFolder(
+  'cutout',
+  () => ({
+    [MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', MODEL_FILE),
+    // Smart Upscale & Enhance's model (docs/spec/image-editor.md), in git beside U²-Net
+    [UPSCALE_MODEL_FILE]: resolve(repoRoot, 'packages/cutout/assets', UPSCALE_MODEL_FILE),
+    ...(aiFillShipped ? { [INPAINT_MODEL_FILE]: inpaintModel } : {}),
+  }),
+  { extra: () => ({ [DOWNLOADS_FILE]: modelDownloads.json() }) },
+)
+
+export const ortFiles = ortFolder
+
+export const speechFiles = heavyFolder('tts', () => packageFiles('tts'), { gzip: true })
 
 /** the dev server answers each folder's files from their sources */
 export const heavyFilesDev = () =>

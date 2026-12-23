@@ -893,6 +893,27 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   unmodified. Built by `tools/tts/en/build.mjs`.
 - The build gzips every file into `tts/<hash>/` pieces of at most 20 MiB (docs/spec/tts.md, 6).
 
+## Speech to text files (packages/stt/files, the `stt` pack)
+
+- `base/` and `small/` `encoder.onnx`, `decoder.onnx`, `config.json`: Whisper base and small
+  by OpenAI (code and weights MIT, `LICENSE-whisper.txt` from openai/whisper at
+  `86098128c0b4f24f0e2aa2994de830614b474227`, unmodified), from the checkpoints at OpenAI's
+  own URLs, each checked against the SHA-256 in its URL (`tools/stt/model/fetch.py`).
+  Modified by GladOffice: exported to ONNX by our own PyTorch modules (the encoder also returns
+  every decoder layer's cross-attention keys and values; the decoder takes a self-attention
+  cache and returns the alignment heads' attention), then int8 dynamic quantisation of the
+  MatMul, Gather and Conv weights (`tools/stt/model/export.py`, `quantize.py`; 2026-12-10).
+  Training data, disclosed by the decision of 2026-12-10: OpenAI trained Whisper on
+  680,000 hours of audio and transcripts collected from the internet, not published.
+- `vocab.tiktoken`: Whisper's `multilingual.tiktoken` from the same commit, unmodified.
+- `vad.onnx`: Silero VAD v6 `silero_vad.onnx` (snakers4/silero-vad at
+  `446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4`, MIT), unmodified; `LICENSE-silero-vad.txt` unmodified.
+- `packages/stt/data/zh-script.json` (in git): single-character simplified and traditional
+  tables taken from OpenCC's conversion data (Apache-2.0) through opencc-js 1.4.2 by
+  `tools/stt/zh-script.mjs`.
+- The pack holds every model and data file gzipped (`<name>.gz`, level 9); the build cuts them into
+  pieces of at most 20 MiB under `models/<sha>/` (docs/spec/stt.md, 3).
+
 ## Image editor AI fill model (the `inpaint` pack, packages/cutout/inpaint; licence in packages/cutout/assets/inpaint)
 
 - `migan_pipeline_fp16.onnx` (14,225,979 bytes, sha256

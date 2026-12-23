@@ -189,12 +189,14 @@ function assTime(cs: number): string {
   return `${Math.floor(t / 360_000)}:${two(Math.floor((t % 360_000) / 6000))}:${two(Math.floor((t % 6000) / 100))}.${two(t % 100)}`
 }
 
-/** Han, kana and CJK marks: no space between such words */
-const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\u3000-\u303f\uff00-\uffef]/u
+/** Han, kana, CJK marks and the scripts written without spaces between words (Thai, Lao,
+ *  Burmese, Khmer): no space between such words */
+const UNSPACED =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Myanmar}\p{Script=Khmer}\u3000-\u303f\uff00-\uffef]/u
 
-/** the space between two words: none where either side is Chinese or Japanese */
+/** the space between two words: none where either side is written without spaces */
 const gap = (before: string, after: string) =>
-  before && !CJK.test(before.at(-1)!) && !CJK.test(after[0] ?? '') ? ' ' : ''
+  before && !UNSPACED.test(before.at(-1)!) && !UNSPACED.test(after[0] ?? '') ? ' ' : ''
 
 /** words as text, spaced as the language spaces them */
 const joinWords = (words: readonly { text: string }[]): string =>

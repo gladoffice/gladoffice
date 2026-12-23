@@ -3290,4 +3290,23 @@ export default {
   'The map reaches off the page; move or resize it': '地图超出页面范围，请移动地图或调整其尺寸',
   'The map already has {name}': '地图上已有{name}',
   'No city or country called {name} in the map data': '地图数据中没有名为“{name}”的城市或国家',
+  // ── speech to text (docs/spec/stt.md, 4)
+  'Transcribe speech…': 'Transcribe speech…',
+  'Transcribe speech': 'Transcribe speech',
+  Transcribe: 'Transcribe',
+  'Detect automatically': 'Detect automatically',
+  Model: 'Model',
+  'Standard ({size})': 'Standard ({size})',
+  'Better, slower ({size})': 'Better, slower ({size})',
+  'Speech to text is not available in this build.':
+    'Speech to text is not available in this build.',
+  'The speech stays on this device.': 'The speech stays on this device.',
+  'Downloading the speech model… {percent}%': 'Downloading the speech model… {percent}%',
+  'Transcribing… {percent}%': 'Transcribing… {percent}%',
+  'The speech could not be transcribed.': 'The speech could not be transcribed.',
+  'No speech was heard in this video.': 'No speech was heard in this video.',
+  'Replace the captions of this video with the transcript?':
+    'Replace the captions of this video with the transcript?',
+  '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}':
+    '{count, plural, one {Transcribed # caption} other {Transcribed # captions}}',
 } satisfies Record<keyof typeof en, string>

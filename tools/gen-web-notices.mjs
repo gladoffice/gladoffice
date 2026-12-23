@@ -559,7 +559,8 @@ export function generateWebNotices({
   // (apps/web/config/heavy-files.ts; docs/spec/architecture.md, Heavy files on use)
   cutout = false,
   // speech's model, voices and G2P data, written into tts/ after the notices when the build
-  // ships them (packages/tts/files/; docs/spec/tts.md, 1 and 6)
+  // ships them (packages/tts/files/; docs/spec/tts.md, 1 and 6), and speech to text's models
+  // (packages/stt/files/; docs/spec/stt.md, 3)
   speech = false,
   // the desktop app's spelling dictionaries, served from the font site's dict/ when the build
   // has them (packages/fonts/dict/; docs/spec/desktop-electron.md, Spelling in the documents
@@ -672,6 +673,17 @@ export function generateWebNotices({
         ...textsAt(speechFiles, true).filter(({ file }) => !SPEECH_LICENCES.includes(file)),
       ],
       "Kokoro-82M v1.1-zh by hexgrad (Apache-2.0), in the onnx-community ONNX export; its model card says the Chinese speakers' data was licensed from LongMaoData. One English voice (am_adam) is from Kokoro-82M v1.0 (Apache-2.0). Quantised and packed by GladOffice (ASSET-MODIFICATIONS.md).",
+    )
+  }
+
+  const sttFiles = join(root, 'packages/stt/files')
+  if (speech && existsSync(join(sttFiles, 'vad.onnx.gz'))) {
+    add(
+      'Model: Whisper base and small, Silero VAD v6, OpenCC character tables (speech to text)',
+      'MIT (Whisper and Silero VAD, code and weights); Apache-2.0 (OpenCC data)',
+      'https://github.com/openai/whisper',
+      textsAt(sttFiles),
+      'Whisper by OpenAI, exported to ONNX and quantised to 8 bits by GladOffice (ASSET-MODIFICATIONS.md), trained on 680,000 hours of audio and transcripts collected from the internet (not published). Silero VAD v6 by the Silero Team (MIT), unmodified. Chinese is put into one script with single-character tables from OpenCC (https://github.com/BYVoid/OpenCC, Apache-2.0), shipped in the worker.',
     )
   }
 

@@ -135,7 +135,12 @@ export function modelFiles(sources: () => Record<string, string>) {
     dev: {
       path: 'models',
       served: () =>
-        new Map([...all().values()].flat().map((p) => [p.piece.url.split('/').at(-1)!, p.bytes])),
+        new Map(
+          // the name after `models/<hash>/`, which may have folders of its own
+          [...all().values()]
+            .flat()
+            .map((p) => [p.piece.url.split('/').slice(2).join('/'), p.bytes]),
+        ),
     } as Pick<HeavyFolder, 'path' | 'served'>,
     write(outDir: string): number {
       let count = 0

@@ -111,6 +111,8 @@ export default {
     'Real-ESRGAN(이미지 확대에 사용. 개발진은 DF2K와 OST 이미지 데이터 세트로 모델을 학습시켰으며, DF2K에 포함된 DIV2K는 “학술 연구 목적으로만 제공”됨);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba 및 pypinyin(오프라인 텍스트 음성 변환; Kokoro 중국어 음성의 학습 데이터는 LongMaoData에서 라이선스를 받음);',
+  builtOnSpeechToText:
+    'Whisper, Silero VAD and OpenCC (offline speech to text; OpenAI trained Whisper on 680,000 hours of audio and transcripts collected from the internet, which it has not published);',
   enginesText: '각 라이선스와 크레딧은 {notices}에 있으며, 기타 감사의 글은 {notice}에 있습니다.',
   mtxText:
     'MicroType Express(MTX) 디코더는 MPL-2.0을 따릅니다. 소스 코드는 저장소의 {mtx}에 있습니다.',

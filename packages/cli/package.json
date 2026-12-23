@@ -49,6 +49,7 @@
     "@gladoffice/audio": "*",
     "@gladoffice/audio-core": "*",
     "@gladoffice/tts": "*",
+    "@gladoffice/stt": "*",
     "@gladoffice/bridge-protocol": "*",
     "@gladoffice/code": "*",
     "@gladoffice/cutout": "*",

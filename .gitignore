@@ -84,6 +84,8 @@ packages/templates/.render/
 /apps/svg/library/
 # offline speech: the model, voices and G2P data, packed the same way (docs/spec/tts.md)
 /packages/tts/files/
+# speech to text: the Whisper and VAD models and their data, packed the same way (docs/spec/stt.md, 3)
+/packages/stt/files/
 # the picture editor's AI fill model, packed the same way (docs/spec/image-editor.md, AI mode)
 /packages/cutout/inpaint/
 # the picture editor's Colorize model, packed the same way (docs/spec/image-editor.md, Colorize)

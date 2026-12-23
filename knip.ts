@@ -221,6 +221,10 @@ const config: KnipConfig = {
       // started with new Worker(new URL(…)) by src/client.ts
       entry: ['src/worker.ts'],
     },
+    'packages/stt': {
+      // started with new Worker(new URL(…)) by src/client.ts
+      entry: ['src/worker.ts'],
+    },
     'packages/tts-ui': {
       // Loaded with import.meta.glob (src/i18n.ts).
       entry: ['src/locales/*.ts'],

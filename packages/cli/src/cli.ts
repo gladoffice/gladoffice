@@ -23,6 +23,7 @@ import { model3dCommand, model3dSearchCommand } from './commands/model3d'
 import { svgCommand } from './commands/svg'
 import { audioCommand } from './commands/audio'
 import { ttsCommand } from './commands/tts'
+import { transcribeCommand } from './commands/transcribe'
 import { imageCommand } from './commands/image'
 import { infoCommand } from './commands/info'
 import { mcpCommand } from './commands/mcp'
@@ -100,6 +101,7 @@ export function defaultRegistry(
   registry
     .register(audioCommand)
     .register(ttsCommand)
+    .register(transcribeCommand)
     .register(imageCommand)
     .register(mergeCommand)
     .register(inspectCommand)

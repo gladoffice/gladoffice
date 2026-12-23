@@ -273,6 +273,18 @@
       "status": "covered"
     },
     {
+      "id": "cli.transcribe",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/transcribe-run.ts",
+      "tests": [
+        "packages/cli/tests/transcribe.test.ts › writes SRT from a WAV file",
+        "packages/cli/tests/transcribe.test.ts › writes text, JSON, VTT and ASS, and passes the language and model",
+        "packages/cli/tests/transcribe.test.ts › refuses a bad language, model or format, and says when the models are missing"
+      ],
+      "status": "covered",
+      "note": "no MCP tool of its own: the tool list is at its 96 KB budget (owner decision, 2026-12-03; docs/spec/stt.md, 5); MCP reaches a video's speech through design_apply transcribeCaptions"
+    },
+    {
       "id": "cli.bridge-host",
       "surface": "command",
       "defined": "packages/cli/src/commands/bridge-host.ts",

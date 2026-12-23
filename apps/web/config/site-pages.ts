@@ -588,6 +588,7 @@ function renderPage(
                 text('builtOnPictures'),
                 text('builtOnUpscale'),
                 text('builtOnSpeech'),
+                text('builtOnSpeechToText'),
                 text('mtxText', { mtx: link(MTX_SOURCE, 'packages/pptx-engine/src/vendor/mtx') }),
                 text('converterText', {
                   libreoffice: link(

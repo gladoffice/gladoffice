@@ -161,6 +161,7 @@ gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--quiet] [--out voi
 gladoffice audio check voice.wav [--target -16] --json
 gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3] [--bits 24] [--bitrate 128]
 gladoffice tts --text "Hello." --out hello.wav [--voice af_maple] [--speed 1.2] [--captions hello.srt]   # offline speech (Chinese, English), files from GLADOFFICE_TTS_DIR or a checkout, word times in detail.words
+gladoffice transcribe talk.mp4 [--out talk.srt|vtt|ass|txt|json] [--lang auto|zh|en…] [--model base|small] [--traditional]   # speech to text on this device (Whisper), files from GLADOFFICE_STT_DIR or a checkout
 gladoffice audio render talk.wav --out parts/talk.flac --labels   # one file per range label: "talk 01 Intro.flac"…
 gladoffice audio apply voice.wav --ops ops.json --out session.gladaudio [--folder]   # an Audio project: every track, clip and label, the sounds kept as they are
 gladoffice audio unpack session.gladaudio session-src.gladaudio   # and `audio pack <folder> <file.gladaudio>`: the folder form to keep in git

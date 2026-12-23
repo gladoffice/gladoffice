@@ -33,9 +33,9 @@ import { videoTags } from './tags'
 import type { Picture } from './draw'
 import type { FromWorker, ToWorker } from './video.worker'
 import { planAudio, type PlannedSound } from './audio-plan'
-import { RATE, framesIn, sourceKey, type AudioJob } from './audio-mix'
-import { readSources, type Decoded } from './audio-read'
-import { dataUrlBytes } from '@gladoffice/platform/base64'
+import { framesIn, sourceKey, type AudioJob } from './audio-mix'
+import { readSources } from './audio-read'
+import { decodeAudio } from './audio-decode'
 import { probeSound } from '../../media/probe'
 import { captionMeasurer, captionPicture, captionSpans } from './captions'
 import type { ExportChoice } from './animated-image'
@@ -114,22 +114,6 @@ class VideoUnsupportedError extends Error {
   constructor() {
     super('This browser cannot export video')
     this.name = 'VideoUnsupportedError'
-  }
-}
-
-/** a file's sound decoded at 48 kHz by the browser (an OfflineAudioContext resamples) */
-async function decodeAudio(src: string): Promise<Decoded> {
-  // data URLs are read here: the page's CSP lets fetch read blob URLs only
-  const bytes = src.startsWith('data:')
-    ? dataUrlBytes(src)
-    : new Uint8Array(await (await fetch(src)).arrayBuffer())
-  const context = new OfflineAudioContext(2, 1, RATE)
-  const buffer = await context.decodeAudioData(bytes.slice().buffer)
-  return {
-    sampleRate: buffer.sampleRate,
-    channels: Array.from({ length: buffer.numberOfChannels }, (_, c) =>
-      buffer.getChannelData(c).slice(),
-    ),
   }
 }
 

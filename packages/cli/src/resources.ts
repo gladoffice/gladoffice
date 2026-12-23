@@ -83,6 +83,13 @@ export function speechFilesDir(env: NodeJS.ProcessEnv, from = scriptDir()): stri
   return root && join(root, 'packages', 'tts', 'files')
 }
 
+/** The speech-to-text files in GLADOFFICE_STT_DIR or the checkout's packages/stt/files/. */
+export function sttFilesDir(env: NodeJS.ProcessEnv, from = scriptDir()): string | undefined {
+  if (env.GLADOFFICE_STT_DIR) return env.GLADOFFICE_STT_DIR
+  const root = checkoutRoot(from)
+  return root && join(root, 'packages', 'stt', 'files')
+}
+
 function firstExisting(candidates: (string | null)[]): string | null {
   return candidates.find((p): p is string => !!p && existsSync(p)) ?? null
 }

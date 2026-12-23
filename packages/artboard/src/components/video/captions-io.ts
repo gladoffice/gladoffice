@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Subtitle files in and out of a video document (docs/spec/video.md, 10): Import subtitles
 // on the Captions row and an .srt or .vtt dropped on the canvas replace the captions (after
-// a confirmation when there are any); Export subtitles saves them through the host.
+// a confirmation when there are any), as does a transcript of the video's speech; Export
+// subtitles saves them through the host.
 import { t } from '../../i18n'
 import { editor } from '../../store/editorStore.svelte'
 import { exportStem } from '../../utils/first-title'
 import { replaceCaptions } from '../../video/ops'
+import type { ResolvedTranscript } from '../../agent/op-common'
 import { readSubtitles, type SubtitleCue } from '@gladoffice/platform/subtitles'
 import { captionsFile, SUBTITLE_TYPES, type SubtitleFormat } from '../../video/subtitles'
 import { choiceDialog, toast } from '../overlays.svelte'
@@ -42,6 +44,35 @@ export async function importSubtitles(file: File): Promise<boolean> {
   replaceCaptions(cues)
   toast(
     t('{count, plural, one {Imported # caption} other {Imported # captions}}', {
+      count: editor.doc.captions?.cues.length ?? 0,
+    }),
+  )
+  return true
+}
+
+/**
+ * A transcript of the video's speech into the captions as one undo step (docs/spec/stt.md,
+ * 4); asks first when the video has captions. False when nothing was replaced.
+ */
+export async function applyTranscript(result: ResolvedTranscript | 'silent'): Promise<boolean> {
+  if (result === 'silent' || !result.cues.length) {
+    toast(t('No speech was heard in this video.'))
+    return false
+  }
+  if (editor.doc.captions?.cues.length) {
+    const ok = await choiceDialog({
+      title: t('Transcribe speech'),
+      message: t('Replace the captions of this video with the transcript?'),
+      choices: [
+        { id: 'cancel', label: t('Cancel') },
+        { id: 'replace', label: t('Replace'), primary: true },
+      ],
+    })
+    if (ok !== 'replace') return false
+  }
+  replaceCaptions(result.cues)
+  toast(
+    t('{count, plural, one {Transcribed # caption} other {Transcribed # captions}}', {
       count: editor.doc.captions?.cues.length ?? 0,
     }),
   )

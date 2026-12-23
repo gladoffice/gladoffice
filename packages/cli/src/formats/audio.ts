@@ -84,7 +84,7 @@ function noted(
 }
 
 /** The samples of a sound file: WAV and FLAC here, the rest in the local browser. */
-async function decodeAudioFile(
+export async function decodeAudioFile(
   bytes: Uint8Array,
   file: string,
   env?: NodeJS.ProcessEnv,

@@ -15,7 +15,7 @@
   import { onPressOutside } from '@gladoffice/ui/popover-dismiss'
   import CaptionStyle from './CaptionStyle.svelte'
   import LaneLabel from './LaneLabel.svelte'
-  import { importSubtitles, isSubtitleFile, subtitleFile } from './captions-io'
+  import { applyTranscript, importSubtitles, isSubtitleFile, subtitleFile } from './captions-io'
   import { drag } from './drag'
   import { timeline } from './state.svelte'
 
@@ -23,7 +23,8 @@
    * The Captions row (docs/spec/video.md, 10), above the audio rows: each cue a block with
    * its text; drag to move, an edge to trim, double-click or Enter to edit the text in
    * place, Delete removes, `+` adds a two-second cue at the playhead. Snapping and the
-   * keyboard as for clips. The row's menu imports and exports subtitle files, opens the
+   * keyboard as for clips. The row's menu imports and exports subtitle files, transcribes the
+   * video's speech (docs/spec/stt.md, 4), opens the
    * caption style and removes every caption. Every change is one undo step.
    */
   let {
@@ -50,6 +51,8 @@
   let styleAt = $state({ left: 0, bottom: 0 })
   let styleBox = $state<HTMLElement>()
   let picker = $state<HTMLInputElement>()
+  /** Transcribe speech…'s dialog, loaded on first use (docs/spec/stt.md, 4) */
+  let transcribe = $state<Promise<typeof import('./TranscribeDialog.svelte')> | null>(null)
 
   // a cue deleted or undone away is not selected
   $effect(() => {
@@ -227,6 +230,10 @@
     styleAt = { left: Math.max(8, box.left - 40), bottom: window.innerHeight - top + 4 }
     showContextMenu(box.left, box.bottom + 4, [
       { label: t('Import subtitles…'), onClick: () => picker?.click() },
+      {
+        label: t('Transcribe speech…'),
+        onClick: () => (transcribe = import('./TranscribeDialog.svelte')),
+      },
       { label: t('Export subtitles (.srt)'), onClick: () => void save('srt'), disabled: none },
       { label: t('Export subtitles (.vtt)'), onClick: () => void save('vtt'), disabled: none },
       'divider',
@@ -321,6 +328,16 @@
         if (file) void importSubtitles(file)
       }}
     />
+    {#if transcribe}
+      {#await transcribe then { default: TranscribeDialog }}
+        <TranscribeDialog
+          onDone={(result) => {
+            transcribe = null
+            if (result) void applyTranscript(result)
+          }}
+        />
+      {/await}
+    {/if}
     {#if styleOpen}
       <div
         bind:this={styleBox}

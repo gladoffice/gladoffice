@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The Captions row's menu (docs/spec/video.md, 10): Export subtitles as .srt and .vtt,
-// Caption style… and its controls (with what the caption then draws as), Remove all captions.
+// Transcribe speech…, Caption style… and its controls (with what the caption then draws as), Remove all captions.
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -15,6 +15,26 @@ import CaptionRow from './CaptionRow.svelte'
 import { timeline } from './state.svelte'
 
 const saved = vi.hoisted(() => [] as { blob: Blob; name: string }[])
+const stt = vi.hoisted(() => ({
+  transcribeVideo: vi.fn(async () => ({
+    language: 'en',
+    cues: [
+      {
+        start: 500,
+        end: 1500,
+        text: 'Spoken here',
+        words: [
+          { t0: 500, t1: 900, text: 'Spoken' },
+          { t0: 1000, t1: 1500, text: 'here' },
+        ],
+      },
+    ],
+  })),
+}))
+vi.mock('../../video/transcribe', () => ({ transcribeVideo: stt.transcribeVideo }))
+vi.mock('@gladoffice/stt/client', () => ({
+  transcriber: { availability: vi.fn(async () => ({ state: 'ready', bytes: 66_000_000 })) },
+}))
 vi.mock('../config', () => ({
   getEditorConfig: () => ({
     saveExport: vi.fn(async (blob: Blob, name: string) => void saved.push({ blob, name })),
@@ -218,5 +238,34 @@ it('Spoken words and Words to come set readColor and unreadColor', async () => {
   expect(editor.past.length - steps).toBe(2)
   editor.undo()
   expect(captionStyle(editor.doc).unreadColor).toBeUndefined()
+  view.unmount()
+})
+
+it('Transcribe speech replaces the captions', async () => {
+  const view = row()
+  const steps = editor.past.length
+  await menu(view, 'Transcribe speech…')
+  const run = await vi.waitFor(() => {
+    const button = document.querySelector<HTMLButtonElement>('[data-transcribe-run]')
+    expect(button?.disabled).toBe(false)
+    return button!
+    // the dialog loads on use: slow on a busy machine
+  }, 5000)
+  await fireEvent.click(run)
+  // the video has captions: the replacement is confirmed first
+  await vi.waitFor(() => expect(overlays.dialog).toBeTruthy(), 5000)
+  expect(stt.transcribeVideo).toHaveBeenCalledWith(
+    expect.objectContaining({ kind: 'video' }),
+    expect.objectContaining({ model: 'base' }),
+    expect.anything(),
+  )
+  expect(document.querySelector('[data-captions-transcribe]')).toBeNull()
+  overlays.dialog!.resolve('replace')
+  await vi.waitFor(() => expect(editor.doc.captions!.cues).toHaveLength(1))
+  expect(editor.doc.captions!.cues[0]).toMatchObject({ start: 500, text: 'Spoken here' })
+  expect(editor.doc.captions!.cues[0]!.words?.[1]).toMatchObject({ t0: 1000, t1: 1500 })
+  expect(editor.past.length - steps).toBe(1)
+  editor.undo()
+  expect(editor.doc.captions!.cues.map((c) => c.id)).toEqual(['a', 'b'])
   view.unmount()
 })

@@ -115,6 +115,8 @@ export default {
     'Real-ESRGAN (dùng để phóng to hình ảnh; các tác giả đã huấn luyện mô hình trên hai bộ ảnh DF2K và OST. DIV2K, một phần của DF2K, “chỉ được cung cấp cho mục đích nghiên cứu học thuật”);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba và pypinyin (chuyển văn bản thành giọng nói ngoại tuyến; dữ liệu huấn luyện cho các giọng tiếng Trung của Kokoro được cấp phép từ LongMaoData).',
+  builtOnSpeechToText:
+    'Whisper, Silero VAD and OpenCC (offline speech to text; OpenAI trained Whisper on 680,000 hours of audio and transcripts collected from the internet, which it has not published);',
   enginesText:
     'Giấy phép và thông tin ghi công của các thành phần này có trong {notices}; các lời cảm ơn bổ sung có trong {notice}.',
   mtxText:

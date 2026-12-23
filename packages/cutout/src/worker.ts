@@ -9,14 +9,12 @@
  * a model file is data, read only by onnxruntime.
  */
 import {
-  download,
   downloadBytes,
-  DOWNLOADS_FILE,
   loadFile,
   loadVerified,
   MODELS_CACHE,
+  readDownloads,
   readList,
-  type Piece,
 } from '@gladoffice/heavy-files'
 import { APP_DOWNLOADS } from './folder'
 import {
@@ -112,8 +110,7 @@ let gpu: Promise<boolean> | undefined
  */
 async function sourceOf(folder: string, site: string, model: string): Promise<ModelSource> {
   if (APP_DOWNLOADS.includes(model)) {
-    const bytes = await download([folder + DOWNLOADS_FILE], () => {})
-    const pieces = (JSON.parse(new TextDecoder().decode(bytes)) as Record<string, Piece[]>)[model]
+    const pieces = (await readDownloads(folder))[model]
     if (!pieces) throw new Error(`Cannot load ${model}: the build does not list it`)
     const store = await globalThis.caches?.open(MODELS_CACHE).catch(() => undefined)
     return {

@@ -78,6 +78,18 @@
       "note": "registered only for a video document (registerVideoOps)"
     },
     {
+      "id": "op.transcribeCaptions",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-transcribe.ts",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/agent/video-transcribe.test.ts › transcribeCaptions replaces captions with the transcript",
+        "packages/artboard/src/agent/video-transcribe.test.ts › transcribeCaptions without a transcript is refused, and a design refuses it",
+        "packages/cli/tests/design-transcribe.test.ts › design apply transcribeCaptions replaces the captions with the video speech"
+      ],
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
       "id": "op.addCaption",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/video-captions.ts",
