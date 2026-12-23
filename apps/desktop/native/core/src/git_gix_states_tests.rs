@@ -286,6 +286,128 @@ fn a_large_file_is_kept_whole() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
+/// Each path written, then committed when git itself would take it and refused when git ignores
+/// it, with nothing of it in git's data; whether git ignored each.
+fn as_git_ignores(dir: &Path, paths: &[&str]) -> Vec<bool> {
+    let mut ignored = Vec::new();
+    for path in paths {
+        let file = dir.join(path);
+        write(&file, &format!("the text of {path}\n"));
+        let (ignores, _) = try_git(dir, &["check-ignore", "-q", "--", path]);
+        assert_eq!(Gix.usable(&file).is_err(), ignores, "{path}: turning on");
+        let given = saved(&file);
+        assert_eq!(Gix.changes(&file, &given).is_err(), ignores, "{path}: changes");
+        match Gix.commit(&file, "Save", Some(&given)) {
+            Ok(version) => assert!(version.is_some() && !ignores, "{path}: git ignores it"),
+            Err(error) => {
+                assert!(ignores && error.contains("git ignores"), "{path}: {error}");
+                assert_eq!(git(dir, &["ls-files", "--", path]), "", "{path}");
+                let id = git(dir, &["hash-object", "--", path]);
+                assert!(!try_git(dir, &["cat-file", "-e", &id]).0, "{path} is in git's data");
+            }
+        }
+        ignored.push(ignores);
+    }
+    ignored
+}
+
+#[test]
+fn a_file_git_ignores_is_never_committed_by_gits_own_rules() {
+    let (dir, _) = repository("ignored");
+    let rules = "# c\n*.tmp\n/private/\n!private/x/ok.svg\nbuild/\n*.gladdoc/\nsp\\ \ntrail   \n\\#hash\nd?.svg\nz/**/q.svg\n[a-c]x.svg\n";
+    write(&dir.join(".gitignore"), rules);
+    write(&dir.join("a/.gitignore"), "*.svg\n!yes.svg\nkeep/*\n!keep/me.svg\n");
+    write(&dir.join("a/b/.gitignore"), "\u{feff}*.bom\r\n*.crlf\r\n");
+    write(&dir.join(".git/info/exclude"), "excl.svg\n");
+    let global = temp("ignored-global").join("rules");
+    write(&global, "glob.svg\n!excl.svg\n");
+    git(&dir, &["config", "core.excludesFile", global.to_str().unwrap()]);
+    let mut paths = vec![
+        "one.svg", "one.tmp", "private/x/ok.svg", "private/n.svg", "build/n.svg", "d.gladdoc/n.txt", "sp", "trail",
+        "#hash", "d1.svg", "z/q.svg", "z/a/b/q.svg", "ax.svg", "dx.svg", "a/no.svg", "a/yes.svg", "a/b/yes.svg",
+        "a/b/keep/me.svg", "a/b/keep/yes.svg", "a/keep/me.svg", "a/b/f.bom", "a/b/f.crlf", "excl.svg", "glob.svg",
+        "a/excl.svg", "A.TMP",
+    ];
+    // Windows drops a space at the end of a name
+    if !cfg!(windows) {
+        paths.push("sp ");
+    }
+    let ignored = as_git_ignores(&dir, &paths);
+    assert!(ignored.contains(&true) && ignored.contains(&false));
+    for folder in [&dir, global.parent().unwrap()] {
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+}
+
+#[test]
+fn the_default_global_ignore_file_is_read() {
+    const CHILD: &str = "GLADOFFICE_TEST_GLOBAL_IGNORE";
+    if std::env::var_os(CHILD).is_some() {
+        let (dir, _) = repository("global-ignore");
+        assert_eq!(as_git_ignores(&dir, &["secret.svg", "open.svg"]), [true, false]);
+        // a new history folder starts all the same when the format lines' file is ignored
+        let fresh = temp("global-ignore-new");
+        Gix.open_or_init(&fresh).unwrap();
+        assert_eq!(as_git_ignores(&fresh, &["secret.svg", "open.svg"]), [true, false]);
+        assert_eq!(git(&fresh, &["ls-files"]), "open.svg");
+        for folder in [&dir, &fresh] {
+            std::fs::remove_dir_all(folder).unwrap();
+        }
+        return;
+    }
+    // this test again in a process of its own: the home folder is the whole process's
+    let home = temp("global-home");
+    write(&home.join(".config/git/ignore"), "secret.svg\n.gitattributes\n");
+    for config in [None, Some(home.join(".config"))] {
+        let mut child = std::process::Command::new(std::env::current_exe().unwrap());
+        child.args(["--exact", "git_gix::tests::states::the_default_global_ignore_file_is_read"]);
+        child.env(CHILD, "1").env("HOME", &home).env("USERPROFILE", &home).env_remove("XDG_CONFIG_HOME");
+        if let Some(config) = config {
+            child.env("XDG_CONFIG_HOME", config);
+        }
+        let out = child.output().unwrap();
+        let text = String::from_utf8_lossy(&out.stdout);
+        assert!(out.status.success() && text.contains("1 passed"), "{text}");
+    }
+    std::fs::remove_dir_all(&home).unwrap();
+}
+
+#[test]
+fn a_tracked_file_stays_tracked_when_git_would_ignore_it() {
+    let (dir, _) = repository("ignored-tracked");
+    write(&dir.join(".gitignore"), "*.svg\n");
+    let deck = dir.join("deck.svg");
+    write(&deck, "one\n");
+    assert!(Gix.commit(&deck, "Save", None).is_err());
+    git(&dir, &["add", "-f", "deck.svg"]);
+    assert!(Gix.commit(&deck, "Save", None).unwrap().is_some());
+    write(&deck, "two\n");
+    assert!(Gix.usable(&deck).is_ok());
+    assert!(Gix.commit(&deck, "Save", None).unwrap().is_some());
+    // taken out of the index it is untracked for git, though the last version still has it
+    git(&dir, &["rm", "-q", "--cached", "deck.svg"]);
+    write(&deck, "three\n");
+    assert!(Gix.commit(&deck, "Save", None).unwrap_err().contains("git ignores deck.svg"));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_document_folder_with_an_ignored_file_makes_no_version() {
+    let (dir, document) = repository("ignored-part");
+    write(&dir.join(".gitignore"), "media/\n");
+    assert!(save(&document, "second\n").unwrap().is_some(), "none of its files is ignored");
+    write(&document.join("media/photo.png"), "a photo\n");
+    refused(&dir, &document, "git ignores report.gladdoc/media/photo.png");
+    // a whole folder git ignores
+    write(&dir.join(".gitignore"), "drafts/\n*.glad/\n");
+    for name in ["drafts/b.gladdoc", "deck.glad"] {
+        let other = dir.join(name);
+        write(&other.join("mimetype"), "application/vnd.gladoffice.document+zip");
+        refused(&dir, &other, "git ignores");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 #[test]
 fn the_format_lines_never_take_an_edit_of_the_users_along() {
     let (dir, document) = project("lines");

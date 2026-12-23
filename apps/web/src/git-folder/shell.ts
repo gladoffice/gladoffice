@@ -96,8 +96,15 @@ export async function planGitSave(tab: Tab): Promise<GitSave | undefined> {
 export const askSaveNote = (value = ''): Promise<string | undefined> =>
   askText({ title: t('saveWithNote'), label: t('saveNote'), value, confirm: t('save') })
 
+/** The native side's reason for a document git ignores (`not_ignored`, git_repo.rs). */
+const gitIgnores = (reason: string) => reason.includes('git ignores ')
+
+/** The ignored document each tab was told of: it stays so, and a notice at every save nags. */
+const toldIgnored = new WeakMap<Tab, string>()
+
 /** After a save: its version, with a notice when it failed; the save has succeeded anyway. */
 export function commitTabSave(
+  tab: Tab,
   plan: GitSave,
   saved: OfficeFile,
   options: { entries?: ReadonlyMap<string, Uint8Array>; message?: string; note?: string } = {},
@@ -117,7 +124,14 @@ export function commitTabSave(
         ),
     }),
   ).catch((error: unknown) => {
-    notify(() => t('versionKeepFailed', { name: saved.name, error: messageForError(error) }), true)
+    const ignored = gitIgnores(messageForError(error))
+    if (ignored && toldIgnored.get(tab) === plan.path) return undefined
+    if (ignored) toldIgnored.set(tab, plan.path)
+    notify(
+      () => t('versionKeepFailed', { name: saved.name, error: messageForError(error) }),
+      // the user's own git settings: nothing to report
+      ignored ? { input: true } : true,
+    )
     return undefined
   })
 }
@@ -212,7 +226,7 @@ export async function commitOutsideSave(
     if (!plan) return
     // not knowing what the bytes cover, every pending edit keeps its own version
     if (seen !== undefined) outside.cancel(tab, seen)
-    await commitTabSave(plan, file, { message: outsideAiMessage(agentName(), ['save']) })
+    await commitTabSave(tab, plan, file, { message: outsideAiMessage(agentName(), ['save']) })
   } finally {
     release()
   }
@@ -340,7 +354,7 @@ export async function enableGitFolder(tab: Tab): Promise<boolean> {
     const picked = reason.includes('does not hold')
     notify(
       () => (picked ? t('gitFolderPickHolder', { name: tab.title }) : reason),
-      picked ? { input: true } : error,
+      picked || gitIgnores(reason) ? { input: true } : error,
     )
     return false
   }

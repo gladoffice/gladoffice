@@ -82,6 +82,28 @@ fn current(repo: &gix::Repository) -> Result<gix::Head<'_>, String> {
     repo.head().map_err(|error| format!("Cannot read git's current branch of the history folder: {}", err(error)))
 }
 
+/// Refused when git ignores a file a version would hold, by git's own rules: one it tracks (the
+/// index has it) stays tracked whatever they say. A version without that file would restore a
+/// broken document. The shell knows this reason by its words (`gitIgnores`, git-folder/shell.ts).
+pub fn not_ignored<'a>(
+    repo: &gix::Repository,
+    index: &gix::index::State,
+    paths: impl IntoIterator<Item = &'a str>,
+) -> Result<(), String> {
+    let cannot = |error: String| format!("Cannot read git's ignore rules of the history folder: {error}");
+    let mut rules = repo.excludes(index, None, Default::default()).map_err(|error| cannot(err(error)))?;
+    for path in paths {
+        if index.entry_by_path(path.into()).is_some() {
+            continue;
+        }
+        let file = Some(gix::index::entry::Mode::FILE);
+        if rules.at_path(Path::new(path), file).map_err(|error| cannot(err(error)))?.is_excluded() {
+            return Err(format!("git ignores {path}, so GladOffice keeps no history of the document."));
+        }
+    }
+    Ok(())
+}
+
 /// Refused while a version would come in the way of git's own work, or be lost with it. Asked
 /// with the index lock held: a merge that started while the save waited has written its state.
 pub fn ready(repo: &gix::Repository, index: &gix::index::State, rel: &str) -> Result<(), String> {

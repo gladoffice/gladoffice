@@ -695,7 +695,7 @@ export async function saveTab(
     git?.savedOutsideEdits(tab, outsideSeen)
     if (git && landed) {
       const message = options.message ?? restored
-      void git.commitTabSave(landed, saved, {
+      void git.commitTabSave(tab, landed, saved, {
         ...(entries ? { entries } : {}),
         ...(message !== undefined ? { message } : {}),
         ...(note ? { note } : {}),

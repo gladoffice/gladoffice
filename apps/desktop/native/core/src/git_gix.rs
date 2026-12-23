@@ -16,7 +16,7 @@ use gix::objs::tree::{EntryKind, EntryMode};
 use gix::ObjectId;
 
 use crate::git_folder::{Comparison, Files, GitStore, Version};
-use crate::git_repo::{around, err, ready, tip};
+use crate::git_repo::{around, err, not_ignored, ready, tip};
 
 /// Who commits when git's configuration names nobody.
 const FALLBACK_NAME: &str = "GladOffice";
@@ -272,13 +272,21 @@ fn scan(
             if files.len() > MAX_ENTRIES {
                 return Err(TOO_LARGE.into());
             }
-            for (name, bytes) in files.iter().filter(|(name, _)| !hidden_name(name) && (!audio || audio_owned(name))) {
-                let path = if name.is_empty() { rel.to_owned() } else { format!("{rel}/{name}") };
+            let files: Vec<(String, &Vec<u8>)> = files
+                .iter()
+                .filter(|(name, _)| !hidden_name(name) && (!audio || audio_owned(name)))
+                .map(|(name, bytes)| (if name.is_empty() { rel.to_owned() } else { format!("{rel}/{name}") }, bytes))
+                .collect();
+            // before any is written into git's data
+            not_ignored(repo, index, files.iter().map(|(path, _)| path.as_str()))?;
+            for (path, bytes) in files {
                 add(path, bytes, false)?;
             }
         }
         None => {
-            for (path, file, executable) in working_files(document, rel, audio)? {
+            let files = working_files(document, rel, audio)?;
+            not_ignored(repo, index, files.iter().map(|(path, ..)| path.as_str()))?;
+            for (path, file, executable) in files {
                 add(path, &read_bounded(&file, MAX_BYTES)?, executable)?;
             }
         }
@@ -801,13 +809,21 @@ impl GitStore for Gix {
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
             Err(error) => return Err(err(error)),
         }
-        commit_path(&repo, &attributes, ".gitattributes", "Start history", None)?;
+        // git reads the lines from the file also when the user's global rules ignore it (`.*`):
+        // the history then starts with the document's first version
+        let index = repo.index_or_empty().map_err(err)?;
+        if not_ignored(&repo, &index, [".gitattributes"]).is_ok() {
+            commit_path(&repo, &attributes, ".gitattributes", "Start history", None)?;
+        }
         Ok(folder.to_path_buf())
     }
 
     fn usable(&self, document: &Path) -> Result<(), String> {
         let (repo, rel) = open(document)?;
-        no_filters(&repo, document, &rel, audio_folder(document, None))
+        let audio = audio_folder(document, None);
+        no_filters(&repo, document, &rel, audio)?;
+        let index = repo.index_or_empty().map_err(err)?;
+        not_ignored(&repo, &index, working_files(document, &rel, audio)?.iter().map(|(path, ..)| path.as_str()))
     }
 
     fn changes(&self, document: &Path, given: &Files) -> Result<Vec<String>, String> {

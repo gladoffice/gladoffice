@@ -151,6 +151,7 @@ beforeEach(async () => {
   f.files.path.mockImplementation((id: string) => `/work/${id}`)
   f.files.save.mockImplementation(async (file: unknown) => file)
   f.files.lastSaveResult.mockImplementation(() => undefined)
+  f.git.changes.mockImplementation(async () => [''])
   f.git.commit.mockImplementation(async () => 'c1')
   f.git.pickFolder.mockImplementation(async () => null)
   f.askConfirm.mockImplementation(async () => true)
@@ -178,6 +179,31 @@ it('a save in a git folder commits the bytes it produced and keeps no local vers
   expect(f.git.commit).toHaveBeenCalledWith('/work/report', 'Save: Report.svg', svgFile([2]))
   expect(f.store.record).not.toHaveBeenCalled()
   expect(tab.inGitFolder).toBe(true)
+})
+
+it('a document git ignores is saved without a version and says why once per tab', async () => {
+  // the native reason (`not_ignored`, git_repo.rs)
+  const ignored = new Error(
+    'git ignores private/a.svg, so GladOffice keeps no history of the document.',
+  )
+  f.git.changes.mockRejectedValue(ignored)
+  const failed = ([text]: unknown[]) => typeof text === 'function' && text() === 'versionKeepFailed'
+  const told = () => f.notify.mock.calls.filter(failed)
+  const tab = await mounted()
+  const other = await mounted('svg', { ...source, id: 'other' })
+  for (const saved of [tab, tab, other]) {
+    expect(await workspace.saveTab(saved)).toBe(true)
+    await settle()
+  }
+  expect(f.git.commit).not.toHaveBeenCalled()
+  expect(told()).toHaveLength(2)
+  // any other failure is told at every save
+  f.git.changes.mockRejectedValue(new Error('in the middle of a git merge'))
+  await workspace.saveTab(tab)
+  await settle()
+  await workspace.saveTab(tab)
+  await settle()
+  expect(told()).toHaveLength(4)
 })
 
 it("a package folder's version holds its entries as the folder writer left them", async () => {
