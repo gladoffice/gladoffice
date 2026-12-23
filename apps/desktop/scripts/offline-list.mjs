@@ -32,8 +32,9 @@ export function offlineList({ dist, sites }) {
     if (!site || !existsSync(folder)) continue
     for (const path of walk(folder)) {
       const name = relative(folder, path).replaceAll('\\', '/')
-      // the host's own rules, not a file it serves
-      if (name === '_headers') continue
+      // the host's own rules, not a file it serves; and the spelling dictionaries, which
+      // Chromium downloads past the offline store and keeps itself
+      if (name === '_headers' || name.startsWith('dict/')) continue
       const bytes = readFileSync(path)
       files[new URL(name, site).href] = [
         bytes.length,

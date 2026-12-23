@@ -61,6 +61,10 @@ function thumbnailOf(pins: Pins, i: number): number {
 
 class Mismatch extends Error {}
 
+/** the disk, or the user's quota on it, is full */
+const diskFull = (error: unknown) =>
+  ['ENOSPC', 'EDQUOT'].includes((error as NodeJS.ErrnoException).code ?? '')
+
 interface Options {
   dir: string
   /** read while the window opens: the start waits only for the switch */
@@ -78,6 +82,8 @@ export class OfflineStore {
   /** the list is read and the stale files are gone */
   readonly ready: Promise<void>
   list: Pins = NO_PINS
+  /** every kept file's size is looked at: a download waits for it, a page's request does not */
+  private sizesChecked: Promise<void> | undefined
   /** 1 at a pin's first index (PinBytes.first) whose file is on disk */
   private kept = new Uint8Array(0)
   private readonly pending = new Map<number, { job: Promise<void>; signal?: AbortSignal }>()
@@ -115,6 +121,7 @@ export class OfflineStore {
     this.kept = kept.slice()
     this.list = list
     this.changed(true)
+    this.sizesChecked = this.dropAllCutShort()
   }
 
   private isKept(i: number): boolean {
@@ -184,7 +191,8 @@ export class OfflineStore {
         length += chunk.length
         if (length > size) throw new Mismatch(`${key} does not match its pin`)
         hash.update(chunk)
-        await file.write(chunk)
+        // not write(), which may write less than it was given when the disk fills up
+        await file.appendFile(chunk)
         this.received += chunk.length
         this.changed()
       }
@@ -204,6 +212,11 @@ export class OfflineStore {
     if (!this.isKept(i)) return
     const found = await stat(join(this.dir, this.list.sha(i))).catch(() => undefined)
     if (found?.size !== this.list.size(i)) this.kept[this.list.bytes.first[i]!] = 0
+  }
+
+  private async dropAllCutShort(): Promise<void> {
+    for (let i = 0; i < this.list.count; i++) if (this.kept[i]) await this.dropCutShort(i)
+    this.changed(true)
   }
 
   /** A request to `gladoffice-offline://<host>/<path>`. */
@@ -246,6 +259,7 @@ export class OfflineStore {
 
   private async run(tier: Tier, signal: AbortSignal) {
     await this.ready
+    await this.sizesChecked
     if (this.noNetwork) throw new Error('offline')
     const { list } = this
     const pins: number[] = []
@@ -261,6 +275,7 @@ export class OfflineStore {
     this.changed(true)
     let next = 0
     let done = 0
+    let full = false
     const worker = async () => {
       while (next < pins.length && !signal.aborted) {
         const i = pins[next++]!
@@ -269,12 +284,21 @@ export class OfflineStore {
           done++
         } catch (error) {
           if (signal.aborted) break
+          if (diskFull(error)) {
+            full = true
+            this.pause()
+            break
+          }
           this.failed++
           if (error instanceof Mismatch) console.warn(error.message)
         }
       }
     }
     await Promise.all(Array.from({ length: AT_ONCE }, worker))
+    if (full)
+      throw new Error(
+        `no-space:${pins.reduce((left, i) => left + (this.isKept(i) ? 0 : list.size(i)), 0)}`,
+      )
     return { done, failed: this.failed, paused: signal.aborted }
   }
 

@@ -33,8 +33,11 @@ ${NO_ERROR_REPORTS}/*.woff2
   Cache-Control: no-cache
 `
 
-/** zip entries carry this date, so the same files make the same zip */
-const ZIP_DATE = new Date('2026-01-01T00:00:00Z')
+/**
+ * zip entries carry this date, so the same files make the same zip: local midnight, as a zip
+ * holds local time and a UTC date gave other bytes in another time zone
+ */
+const ZIP_DATE = new Date(2026, 0, 1)
 
 /**
  * A family's stylesheet (Fonts site, Stylesheets and downloads): one @font-face per hosted

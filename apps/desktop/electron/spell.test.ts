@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
 import { checkCall } from './commands'
-import { spellCommands, withoutSpelling } from './spell'
+import { spellCommands, spellingNetwork, withoutSpelling } from './spell'
 
 function fakeSession(active: string[] = ['en-US']) {
   return {
@@ -45,6 +45,20 @@ describe('spelling in the documents editor', () => {
     expect(session.setSpellCheckerDictionaryDownloadURL).toHaveBeenCalledWith(
       'https://font0.gladoffice.com/dict/',
     )
+  })
+
+  it('with no network a dictionary is asked for at no site, by any session', () => {
+    const [page, updates] = [fakeSession(), fakeSession()]
+    const asked = (session: typeof page) =>
+      session.setSpellCheckerDictionaryDownloadURL.mock.lastCall as unknown as [string]
+    spellCommands(page, 'linux')
+    spellingNetwork(page, false)
+    // a session made later sets the address again, and Chromium keeps one for all of them
+    withoutSpelling(updates)
+    expect(asked(page)[0]).toMatch(/^gladoffice-offline:/)
+    expect(asked(updates)).toEqual(asked(page))
+    spellingNetwork(page, true)
+    expect(asked(page)).toEqual(['https://font0.gladoffice.com/dict/'])
   })
 
   it('a word added or a language set tells every open tab to check again', () => {
