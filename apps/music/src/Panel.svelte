@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { ArrowDown, ArrowUp, Copy, Trash2, User, VolumeOff } from 'lucide'
+  import { refocusMoved } from '@gladoffice/ui/keep-focus'
   import { tabListKeydown } from '@gladoffice/ui/tab-keys'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { isComposing } from '@gladoffice/ui/composing'
@@ -153,6 +154,10 @@
       say({ key: 'trackDeleted', params: { track: trackName(track, strings) } })
   }
   const moveTrack = (id: string, to: number) => apply([{ op: 'moveTrack', track: id, to }])
+  function stepTrack(button: HTMLButtonElement, id: string, index: number, up: boolean): void {
+    moveTrack(id, up ? index : index + 2)
+    void refocusMoved(button, up)
+  }
 
   /** Rename: the header's name edits in place (double-click, Enter or F2); Escape cancels. */
   let renaming = $state<string | null>(null)
@@ -512,7 +517,7 @@
                   aria-label={t('moveTrackUp')}
                   title={t('moveTrackUp')}
                   disabled={index === 0}
-                  onclick={() => moveTrack(track.id, index)}
+                  onclick={(event) => stepTrack(event.currentTarget, track.id, index, true)}
                   ><Icon icon={ArrowUp} size={16} class="music-icon" /></button
                 >
                 <button
@@ -522,7 +527,7 @@
                   aria-label={t('moveTrackDown')}
                   title={t('moveTrackDown')}
                   disabled={index === doc.tracks.length - 1}
-                  onclick={() => moveTrack(track.id, index + 2)}
+                  onclick={(event) => stepTrack(event.currentTarget, track.id, index, false)}
                   ><Icon icon={ArrowDown} size={16} class="music-icon" /></button
                 >
                 <button

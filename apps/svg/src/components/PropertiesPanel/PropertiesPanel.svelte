@@ -819,7 +819,7 @@
 
     {#if nodes.length === 1 && first.type === 'foreign'}
       {@const ForeignSection = handleKit.need(() => {})?.ForeignSection}
-      {#key `${first.id}:${first.markup}`}
+      {#key first.id}
         {#if ForeignSection}<ForeignSection node={first} />{/if}
       {/key}
     {/if}
