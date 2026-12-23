@@ -87,8 +87,10 @@ export function desktopGitFolder(
 ): GitFolderHost {
   // a file, or a folder that cannot be listed, names none: the native side then takes every
   // file for the document's
-  const entriesOf = async (document: string) =>
-    packageFolderNames(await directory(document)).catch(() => undefined)
+  const entriesOf = (document: string) =>
+    directory(document)
+      .then(packageFolderNames)
+      .catch(() => undefined)
   return {
     folders: () => invoke<string[]>('git_folders'),
     pickFolder: (document) => invoke<string | null>('pick_folder', { currentPath: document }),
@@ -102,11 +104,12 @@ export function desktopGitFolder(
     folderOf: (path) => invoke<string | null>('git_folder_of', { path }),
     // the bytes a save produced go as the raw body
     changes: (path, files) => invoke<string[]>('git_changes', { path }, frameFiles(files)),
-    // no files: the native side reads the disk (turning on)
-    commit: (path, message, files) =>
+    // no files: the native side reads the disk (turning on), where the document's own files
+    // must be told from others
+    commit: async (path, message, files) =>
       invoke<string | null>(
         'git_commit',
-        { path, message },
+        files ? { path, message } : { path, message, entries: (await entriesOf(path)) ?? null },
         files ? frameFiles(files) : new Uint8Array(),
       ),
     log: (path) => invoke<GitVersion[]>('git_log', { path }),

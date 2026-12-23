@@ -44,7 +44,8 @@ pub trait GitStore: Send + Sync {
     /// Refused when `folder` cannot keep the document's history, before anything is made in it:
     /// attributes give the document a filter or an encoding (the app commits raw bytes and runs
     /// no program), or git ignores one of its files (`own`, by name below it; None: every file).
-    fn usable(&self, folder: &Path, document: &Path, own: Option<&[String]>) -> Result<(), String>;
+    /// The working folder of the repository the document is in already, None when it is in none.
+    fn usable(&self, folder: &Path, document: &Path, own: Option<&[String]>) -> Result<Option<PathBuf>, String>;
     /// The entries of the bytes a save produced that differ from the last version (no disk read).
     fn changes(&self, document: &Path, given: &Files) -> Result<Vec<String>, String>;
     /// Commit the document's path alone, and git's index for it: the bytes a save produced
@@ -73,7 +74,7 @@ impl GitStore for Unavailable {
     fn open_or_init(&self, _: &Path) -> Result<PathBuf, String> {
         Err(UNAVAILABLE.into())
     }
-    fn usable(&self, _: &Path, _: &Path, _: Option<&[String]>) -> Result<(), String> {
+    fn usable(&self, _: &Path, _: &Path, _: Option<&[String]>) -> Result<Option<PathBuf>, String> {
         Err(UNAVAILABLE.into())
     }
     fn changes(&self, _: &Path, _: &Files) -> Result<Vec<String>, String> {
@@ -146,8 +147,16 @@ impl GitFolders {
             return Err("The folder does not hold the document.".into());
         }
         // first: a refusal leaves no new repository behind
-        self.store.usable(Path::new(folder), Path::new(document), own)?;
-        let root = self.store.open_or_init(Path::new(folder))?;
+        let usable = || self.store.usable(Path::new(folder), Path::new(document), own);
+        let root = match usable()? {
+            Some(root) => root,
+            None => {
+                let root = self.store.open_or_init(Path::new(folder))?;
+                // settings for repositories in this place (`includeIf "gitdir:…"`) hold only now
+                usable()?;
+                root
+            }
+        };
         let mut folders = self.folders();
         if !folders.iter().any(|known| known == folder) {
             folders.push(folder.to_owned());
@@ -336,19 +345,27 @@ pub async fn git_changes(
 }
 
 /// Commit the document: the bytes its save produced (the body, framed), or what is on disk
-/// (an empty body: turning on).
+/// (an empty body: turning on, refused when git ignores one of the document's own files,
+/// `entries` as `git_folder_enable` takes them).
 pub async fn git_commit(
     git: &Arc<GitFolders>,
     grants: &Grants,
     path: String,
     message: String,
+    entries: Option<Vec<String>>,
     body: &[u8],
 ) -> Result<Option<String>, String> {
     document_granted(grants, &path)?;
     with_git_taking(
         git,
         || files_of(body),
-        move |git, files| git.store().commit(&git.document(&path)?, &message, files?.as_ref()),
+        move |git, files| {
+            let (document, files) = (git.document(&path)?, files?);
+            if files.is_none() {
+                git.store().usable(&document, &document, entries.as_deref())?;
+            }
+            git.store().commit(&document, &message, files.as_ref())
+        },
     )
     .await
 }
@@ -479,8 +496,8 @@ mod tests {
         fn open_or_init(&self, folder: &Path) -> Result<PathBuf, String> {
             Ok(folder.to_path_buf())
         }
-        fn usable(&self, _: &Path, _: &Path, _: Option<&[String]>) -> Result<(), String> {
-            Ok(())
+        fn usable(&self, _: &Path, _: &Path, _: Option<&[String]>) -> Result<Option<PathBuf>, String> {
+            Ok(None)
         }
         fn changes(&self, _: &Path, _: &Files) -> Result<Vec<String>, String> {
             Ok(vec![])

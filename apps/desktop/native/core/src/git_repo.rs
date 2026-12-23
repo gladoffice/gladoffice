@@ -93,12 +93,21 @@ pub fn ignored<'a>(
     paths: impl IntoIterator<Item = &'a str>,
 ) -> Result<BTreeSet<String>, String> {
     let cannot = |error: String| format!("Cannot read git's ignore rules of the history folder: {error}");
+    let mut repo = repo.clone();
+    // git reads a relative path from the working folder, gitoxide from the app's current one
+    let rules = repo.config_snapshot().string("core.excludesFile").map(|rules| rules.to_string());
+    let rules = rules.filter(|rules| !rules.is_empty() && !rules.starts_with(['~', '%']) && Path::new(rules).is_relative());
+    if let Some(rules) = rules.and_then(|rules| repo.workdir().map(|root| root.join(rules))) {
+        let mut config = repo.config_snapshot_mut();
+        config.set_raw_value("core.excludesFile", rules.to_string_lossy().as_ref()).map_err(|error| cannot(err(error)))?;
+        config.commit().map_err(|error| cannot(err(error)))?;
+    }
     let mut rules = repo.excludes(index, None, Default::default()).map_err(|error| cannot(err(error)))?;
     let mut ignored = BTreeSet::new();
     for path in paths {
         let file = Some(gix::index::entry::Mode::FILE);
         if index.entry_by_path(path.into()).is_none()
-            && rules.at_path(Path::new(path), file).map_err(|error| cannot(err(error)))?.is_excluded()
+            && rules.at_path(Path::new(path), file).map_err(|error| cannot(format!("{path}: {}", err(error))))?.is_excluded()
         {
             ignored.insert(path.to_owned());
         }
@@ -137,9 +146,10 @@ pub fn future(folder: &Path) -> Result<(gix::Repository, Scratch), String> {
     let name = format!("gladoffice-git-check-{}-{}-{time}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed));
     let dir = std::env::temp_dir().join(name);
     // never one that is there: another user could have put it in a shared temporary folder
-    std::fs::create_dir(&dir).map_err(err)?;
+    let cannot = |error: String| format!("GladOffice cannot use the system's temporary folder to check git's settings: {error}");
+    std::fs::create_dir(&dir).map_err(|error| cannot(err(error)))?;
     let scratch = Scratch(dir);
-    let mut repo = gix::init(&scratch.0).map_err(err)?;
+    let mut repo = gix::init(&scratch.0).map_err(|error| cannot(err(error)))?;
     repo.set_workdir(folder.to_path_buf()).map_err(err)?;
     Ok((repo, scratch))
 }

@@ -102,18 +102,29 @@ const gitIgnores = (reason: string) => reason.includes('git ignores ')
 /** The ignored document each tab was told of: it stays so, and a notice at every save nags. */
 const toldIgnored = new WeakMap<Tab, string>()
 
-/** After a save: its version, with a notice when it failed; the save has succeeded anyway. */
+/**
+ * After a save: its version, with a notice when it failed; the save has succeeded anyway.
+ * `keepLocal` keeps a local version, called when git ignores the document.
+ */
 export function commitTabSave(
   tab: Tab,
   plan: GitSave,
   saved: OfficeFile,
-  options: { entries?: ReadonlyMap<string, Uint8Array>; message?: string; note?: string } = {},
+  {
+    keepLocal,
+    ...options
+  }: {
+    entries?: ReadonlyMap<string, Uint8Array>
+    message?: string
+    note?: string
+    keepLocal?: () => void
+  } = {},
 ): Promise<string | null | undefined> {
   const git = host()
   if (!git) return Promise.resolve(undefined)
   const lang = htmlLang(currentLang())
-  return queued(plan.path, () =>
-    commitSaved(git, plan.path, saved, {
+  return queued(plan.path, async () => {
+    const version = await commitSaved(git, plan.path, saved, {
       ...options,
       large: (name, size) =>
         notify(
@@ -122,9 +133,12 @@ export function commitTabSave(
           undefined,
           { stay: true },
         ),
-    }),
-  ).catch((error: unknown) => {
+    })
+    toldIgnored.delete(tab)
+    return version
+  }).catch((error: unknown) => {
     const ignored = gitIgnores(messageForError(error))
+    if (ignored) keepLocal?.()
     if (ignored && toldIgnored.get(tab) === plan.path) return undefined
     if (ignored) toldIgnored.set(tab, plan.path)
     notify(

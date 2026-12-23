@@ -181,7 +181,7 @@ it('a save in a git folder commits the bytes it produced and keeps no local vers
   expect(tab.inGitFolder).toBe(true)
 })
 
-it('a document git ignores is saved without a version and says why once per tab', async () => {
+it('a document git ignores keeps local versions and says why once per tab', async () => {
   // the native reason (`not_ignored`, git_repo.rs)
   const ignored = new Error(
     'git ignores private/a.svg, so GladOffice keeps no history of the document.',
@@ -197,13 +197,38 @@ it('a document git ignores is saved without a version and says why once per tab'
   }
   expect(f.git.commit).not.toHaveBeenCalled()
   expect(told()).toHaveLength(2)
-  // any other failure is told at every save
+  expect(f.store.record).toHaveBeenCalledTimes(3)
+  // any other failure is told at every save, and keeps none
   f.git.changes.mockRejectedValue(new Error('in the middle of a git merge'))
   await workspace.saveTab(tab)
   await settle()
   await workspace.saveTab(tab)
   await settle()
   expect(told()).toHaveLength(4)
+  expect(f.store.record).toHaveBeenCalledTimes(3)
+  // git takes it again, then ignores it anew: told anew
+  f.git.changes.mockResolvedValue([''])
+  await workspace.saveTab(tab)
+  await settle()
+  expect(f.git.commit).toHaveBeenCalledOnce()
+  f.git.changes.mockRejectedValue(ignored)
+  await workspace.saveTab(tab)
+  await settle()
+  expect(told()).toHaveLength(5)
+})
+
+it('closing the window waits for the local version of a document git ignores', async () => {
+  let refuse!: (error: Error) => void
+  f.git.changes.mockImplementationOnce(() => new Promise((_, reject) => (refuse = reject)))
+  const tab = await mounted()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  await vi.waitFor(() => expect(f.git.changes).toHaveBeenCalled())
+  const { localVersionsSettled } = await import('../src/lib/workspace/save')
+  // as the close waits (main.ts)
+  const closing = Promise.all([localVersionsSettled(), shell.versionsSettled()])
+  refuse(new Error('git ignores report, so GladOffice keeps no history of the document.'))
+  await closing
+  expect(f.store.record).toHaveBeenCalledOnce()
 })
 
 it("a package folder's version holds its entries as the folder writer left them", async () => {

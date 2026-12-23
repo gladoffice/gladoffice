@@ -461,6 +461,79 @@ fn the_default_global_ignore_file_is_read() {
     std::fs::remove_dir_all(&home).unwrap();
 }
 
+#[tokio::test]
+async fn settings_for_the_folders_place_count_when_history_is_turned_on() {
+    const CHILD: &str = "GLADOFFICE_TEST_PLACE";
+    if std::env::var_os(CHILD).is_some() {
+        // `includeIf "gitdir:placed/"` (below) holds for the real repository alone
+        let dir = temp("place");
+        let folder = dir.join("placed");
+        let document = strays(&folder);
+        write(&document.join("media/photo.png"), "a photo\n");
+        let own = ["mimetype", "text/document.gdt", "media/photo.png"];
+        let error = enable(&folder, &document, Some(&own)).unwrap_err();
+        assert!(error.contains("git ignores report.gladdoc/media/photo.png"), "{error}");
+        // the first version asks again: never one without a file of the document's
+        let folders = std::sync::Arc::new(crate::git_folder::GitFolders::new(None, Box::new(Gix)));
+        let grants = crate::Grants::default();
+        grants.grant_folder(folder.to_str().unwrap());
+        let path = document.to_string_lossy().into_owned();
+        let own = || Some(own.map(str::to_owned).to_vec());
+        let rules = PathBuf::from(std::env::var_os("HOME").unwrap()).join("work.ignore");
+        write(&rules, "Thumbs.db\n");
+        folders.enable(folder.to_str().unwrap(), &path, own().as_deref()).unwrap();
+        write(&rules, "Thumbs.db\n*.png\n");
+        let first = || crate::git_folder::git_commit(&folders, &grants, path.clone(), "Save".into(), own(), &[]);
+        let error = first().await.unwrap_err();
+        assert!(error.contains("git ignores report.gladdoc/media/photo.png"), "{error}");
+        write(&rules, "Thumbs.db\n");
+        assert!(first().await.unwrap().is_some());
+        let kept = "report.gladdoc/media/photo.png\nreport.gladdoc/mimetype\nreport.gladdoc/text/document.gdt";
+        assert_eq!(git(&folder, &["ls-files", "report.gladdoc"]), kept);
+        // no temporary folder to ask git's rules in: the reason says so
+        let fresh = dir.join("fresh");
+        write(&fresh.join("a.svg"), "<svg/>");
+        for name in ["TMPDIR", "TMP", "TEMP"] {
+            std::env::set_var(name, dir.join("missing"));
+        }
+        let error = enable(&fresh, &fresh.join("a.svg"), None).unwrap_err();
+        assert!(error.contains("temporary folder"), "{error}");
+        std::fs::remove_dir_all(&dir).unwrap();
+        return;
+    }
+    let home = temp("place-home");
+    write(&home.join(".gitconfig"), "[includeIf \"gitdir:placed/\"]\npath=work.inc\n");
+    write(&home.join("work.inc"), "[core]\nexcludesFile=~/work.ignore\n");
+    write(&home.join("work.ignore"), "*.png\n");
+    let mut child = std::process::Command::new(std::env::current_exe().unwrap());
+    child.args(["--exact", "git_gix::tests::states::settings_for_the_folders_place_count_when_history_is_turned_on"]);
+    let out = child.env(CHILD, "1").env("HOME", &home).env("USERPROFILE", &home).output().unwrap();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(out.status.success() && text.contains("1 passed"), "{text}");
+    std::fs::remove_dir_all(&home).unwrap();
+}
+
+#[test]
+fn a_relative_ignore_file_is_read_from_the_working_folder() {
+    let (dir, _) = repository("ignored-relative");
+    write(&dir.join("own-rules"), "rel.svg\n");
+    git(&dir, &["config", "core.excludesFile", "own-rules"]);
+    assert_eq!(as_git_ignores(&dir, &["rel.svg", "a/rel.svg", "open.svg"]), [true, true, false]);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn turning_on_around_a_repository_that_holds_the_document_makes_no_other() {
+    let dir = temp("around");
+    let inner = dir.join("inner");
+    write(&inner.join("a.svg"), "<svg/>");
+    git(&inner, &["init", "-q"]);
+    let root = enable(&dir, &inner.join("a.svg"), None).unwrap();
+    assert!(Path::new(&root).ends_with("inner"), "{root}");
+    assert!(!dir.join(".git").exists() && !dir.join(".gitattributes").exists());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 #[test]
 fn a_tracked_file_stays_tracked_when_git_would_ignore_it() {
     let (dir, _) = repository("ignored-tracked");

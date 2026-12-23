@@ -827,8 +827,8 @@ impl GitStore for Gix {
         Ok(folder.to_path_buf())
     }
 
-    fn usable(&self, folder: &Path, document: &Path, own: Option<&[String]>) -> Result<(), String> {
-        let (repo, _scratch) = match around(start(document)?)? {
+    fn usable(&self, folder: &Path, document: &Path, own: Option<&[String]>) -> Result<Option<PathBuf>, String> {
+        let (repo, scratch) = match around(start(document)?)? {
             Some(repo) => (repo, None),
             None => future(folder).map(|(repo, scratch)| (repo, Some(scratch)))?,
         };
@@ -840,7 +840,8 @@ impl GitStore for Gix {
             None => working_files(document, &rel, audio)?.into_iter().map(|(path, ..)| path).collect(),
         };
         let index = repo.index_or_empty().map_err(err)?;
-        not_ignored(&repo, &index, files.iter().map(String::as_str))
+        not_ignored(&repo, &index, files.iter().map(String::as_str))?;
+        Ok(repo.workdir().filter(|_| scratch.is_none()).map(Path::to_path_buf))
     }
 
     fn changes(&self, document: &Path, given: &Files) -> Result<Vec<String>, String> {

@@ -8,7 +8,7 @@ mod states;
 
 /// Whether history can be turned on for the document in its own folder, every file its own.
 fn usable(document: &Path) -> Result<(), String> {
-    Gix.usable(document.parent().unwrap(), document, None)
+    Gix.usable(document.parent().unwrap(), document, None).map(|_| ())
 }
 
 fn head(repo: &gix::Repository) -> Option<ObjectId> {

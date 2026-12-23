@@ -54,7 +54,7 @@ it('a version comes back as its files, a single file under the empty name', asyn
       { path: '/w/é.svg', message: 'Save: é.svg' },
       new Uint8Array(frame([['', 'a']])),
     ],
-    ['git_commit', { path: '/w/a.svg', message: 'Start' }, new Uint8Array()],
+    ['git_commit', { path: '/w/a.svg', message: 'Start', entries: null }, new Uint8Array()],
     ['git_changes', { path: '/w/a.svg' }, new Uint8Array(frame([['', 'a']]))],
     ['git_set_note', { path: '/w/a.svg', version: 'c0ffee', note: 'Sent' }],
     ['git_read', { path: '/w/a.svg', version: 'c0ffee', entries: null }],
@@ -73,9 +73,11 @@ it("turning on names the files a package folder's format lists", async () => {
     '/w/a.svg': '<svg/>',
   }
   const enabled: unknown[] = []
+  let first: string[] | undefined
   fakeElectron((command, args) => {
     const { path } = args as { path: string }
     if (command === 'git_folder_enable') return void enabled.push(args)
+    if (command === 'git_commit') return void (first = (args as { entries: string[] }).entries)
     if (command === 'read_file') return new TextEncoder().encode(files[path]!).buffer
     if (command !== 'list_dir') throw new Error(command)
     const below = Object.keys(files).filter((name) => name.startsWith(`${path}/`))
@@ -91,6 +93,9 @@ it("turning on names the files a package folder's format lists", async () => {
     const git = desktopPlatformOptions().gitFolder!
     for (const name of ['a.gladdoc', 'broken.gladdoc', 'a.svg'])
       await git.enable('/w', `/w/${name}`)
+    // the first version is asked for the same files
+    await git.commit('/w/a.gladdoc', 'Start')
+    expect(first).toEqual(['mimetype', 'document.json', 'media/0123456789abcdef.png'])
     expect(enabled).toEqual([
       {
         folder: '/w',
@@ -119,6 +124,8 @@ it('the folder dialog starts where the document is', async () => {
 it('the desktop platform loads the git-folder calls on first use and forwards them', async () => {
   const calls: unknown[][] = []
   fakeElectron((command, args, body) => {
+    // turning on looks into the document's folder first: this one is a file
+    if (command === 'list_dir') throw new Error('not a folder')
     calls.push(body ? [command, args, body] : [command, args])
     return command === 'git_folders' ? ['/w'] : null
   })
@@ -133,7 +140,7 @@ it('the desktop platform loads the git-folder calls on first use and forwards th
     expect(await git.folderOf('/w/a.svg')).toBeNull()
     expect(calls).toEqual([
       ['git_folders', undefined],
-      ['git_commit', { path: '/w/a.svg', message: 'Start' }, new Uint8Array()],
+      ['git_commit', { path: '/w/a.svg', message: 'Start', entries: null }, new Uint8Array()],
       ['git_folder_of', { path: '/w/a.svg' }],
     ])
   } finally {
