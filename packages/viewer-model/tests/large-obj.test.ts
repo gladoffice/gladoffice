@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// A large OBJ is read in a worker (docs/spec/viewers.md, 3D model).
+// A large OBJ or STL is read in a worker (docs/spec/viewers.md, 3D model).
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { packObj, readObj } from '@gladoffice/scene3d-core/io/obj'
+import { packModel } from '@gladoffice/scene3d-core/io/obj'
 import { readForView } from '../src/read'
 
 const OBJ = 'v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n'
+const STL =
+  'solid a\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0\nendloop\nendfacet\nendsolid a\n'
 const bytes = (text: string) => new TextEncoder().encode(text)
 /** `text` made larger than the page reads itself, by a comment */
 const large = (text: string) => bytes(`${text}# ${'x'.repeat(1 << 20)}\n`)
@@ -19,10 +21,10 @@ class FakeWorker {
     workers.push(this)
     queueMicrotask(() => this.onmessage?.({ data: { ready: true } } as MessageEvent))
   }
-  postMessage({ id, request }: { id: number; request: Uint8Array }) {
+  postMessage({ id, request }: { id: number; request: [Uint8Array, string] }) {
     let reply: object
     try {
-      reply = { id, ok: true, value: packObj(readObj(request)).packed }
+      reply = { id, ok: true, value: packModel(...request).packed }
     } catch (error) {
       reply = { id, ok: false, name: 'Error', message: String(error) }
     }
@@ -39,11 +41,14 @@ afterEach(() => {
 })
 
 describe('a large OBJ', () => {
-  it('a large OBJ is read in a worker, a small one on the page', async () => {
+  it.each([
+    ['OBJ', OBJ],
+    ['STL', STL],
+  ])('a large %s is read in a worker, a small one on the page', async (ext, text) => {
     vi.stubGlobal('Worker', FakeWorker)
-    const small = await readForView(bytes(OBJ), 'a.obj')
+    const small = await readForView(bytes(text), `a.${ext.toLowerCase()}`)
     expect(workers).toHaveLength(0)
-    const big = await readForView(large(OBJ), 'A.OBJ')
+    const big = await readForView(large(text), `A.${ext}`)
     expect(workers).toHaveLength(1)
     expect(workers[0]!.terminated).toBe(true)
     expect(big.stats).toEqual(small.stats)
