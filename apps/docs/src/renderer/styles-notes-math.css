@@ -65,6 +65,22 @@
   margin-right: 0;
 }
 
+/* Each equation of a display block has a line of text, never lower than the paragraph's
+   (docs/spec/equations.md, 3). WebKit has no `inline math` and draws `inline` */
+.doc-formula-line {
+  display: block;
+}
+
+/* the block's own line has another font's baseline: aligned to it, it would grow by a pixel */
+.doc-formula-wrap {
+  vertical-align: top;
+}
+
+.doc-formula-line > math {
+  display: inline;
+  display: inline math;
+}
+
 /* one of several equations: at the height of its own, which follows it in the block */
 .doc-formula-edit.doc-formula-edit-line {
   top: auto;
