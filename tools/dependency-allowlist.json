@@ -57,7 +57,6 @@
   "@types/react": "in use when the gate started (2026-12-11)",
   "@types/react-dom": "in use when the gate started (2026-12-11)",
   "@types/three": "in use when the gate started (2026-12-11)",
-  "@typescript/native": "in use when the gate started (2026-12-11)",
   "@univerjs/core": "in use when the gate started (2026-12-11)",
   "@univerjs/data-validation": "in use when the gate started (2026-12-11)",
   "@univerjs/design": "in use when the gate started (2026-12-11)",

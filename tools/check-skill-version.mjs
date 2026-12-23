@@ -50,14 +50,17 @@ const changed = touched.filter((f) => SKILL_FILE.test(f) && existsSync(join(repo
 // a changed reference file beside it needs that bump as much as a changed SKILL.md body
 const references = touched.filter((f) => !SKILL_FILE.test(f))
 
-/** frontmatter fields the check cares about, and the body with the frontmatter removed */
+/**
+ * frontmatter fields the check cares about, and the text without its version line: the
+ * description decides when an agent picks the skill, so a change of it needs a bump too
+ */
 export function parseSkill(text) {
   const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(text)
   if (!m) return { name: null, version: null, body: text.trim() }
   const front = m[1]
   const name = /^name:\s*(\S+)\s*$/m.exec(front)?.[1] ?? null
   const version = /^\s+version:\s*['"]?(\d+\.\d+\.\d+)['"]?\s*$/m.exec(front)?.[1] ?? null
-  return { name, version, body: m[2].trim() }
+  return { name, version, body: `${front.replace(/^\s+version:.*$/m, '')}\n${m[2].trim()}` }
 }
 
 export function compareSemver(a, b) {
@@ -86,7 +89,9 @@ for (const file of changed) {
   if (cmp < 0)
     problems.push(`${file}: metadata.version went backwards (${prev.version} -> ${head.version})`)
   else if (cmp === 0 && head.body !== prev.body)
-    problems.push(`${file}: body changed but metadata.version is still ${prev.version}; bump it`)
+    problems.push(
+      `${file}: its text changed but metadata.version is still ${prev.version}; bump it`,
+    )
 }
 
 for (const file of references) {

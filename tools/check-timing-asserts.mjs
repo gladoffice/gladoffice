@@ -36,9 +36,6 @@ const SKIP = new RegExp(
 /** a file that reads a clock at all */
 const CLOCK = /\b(?:performance\.now|Date\.now)\(\)/
 const NOW = /\b(?:performance\.now|Date\.now)\(\)\s*-\s/
-// an upper limit only: a busy machine makes a lower one (it waited at least …) easier to meet
-const COMPARE = /\bexpect(?:\.soft)?\((.*)\)\s*\.(?:toBeLessThan|toBeLessThanOrEqual)\((.*)\)/
-const ASSERT = /\bassert(?:\.ok)?\((.*?)\s*<=?\s*(.*)\)/
 const ALLOWED = /hang guard/i
 /**
  * a subject that is only a name saying it is a time taken, such as one a page measured and
@@ -73,24 +70,57 @@ export function timeNames(text) {
   return { clocks, names, elapsed }
 }
 
+/**
+ * The upper limits a test asserts: `{ subject, limit, node }` of `expect(a).toBeLessThan(b)`,
+ * `expect(a < b).toBe(true)` and `assert(a < b)`. A lower limit (it waited at least …) is
+ * easier to meet on a busy machine, so it is none.
+ */
+function upperLimits(source) {
+  const out = []
+  const isLess = (node) =>
+    ts.isBinaryExpression(node) &&
+    (node.operatorToken.kind === ts.SyntaxKind.LessThanToken ||
+      node.operatorToken.kind === ts.SyntaxKind.LessThanEqualsToken)
+  const comparisons = (part, node) => {
+    if (isLess(part)) out.push({ subject: part.left, limit: part.right, node })
+    ts.forEachChild(part, (child) => comparisons(child, node))
+  }
+  const visit = (node) => {
+    ts.forEachChild(node, visit)
+    if (!ts.isCallExpression(node) || !node.arguments.length) return
+    const callee = node.expression
+    if (/^assert(?:\.ok)?$/.test(callee.getText(source))) comparisons(node.arguments[0], node)
+    if (!ts.isPropertyAccessExpression(callee) || !ts.isCallExpression(callee.expression)) return
+    const { expression, arguments: subjects } = callee.expression
+    if (!subjects.length || !/^expect(?:\.soft)?$/.test(expression.getText(source))) return
+    if (/^toBeLessThan(?:OrEqual)?$/.test(callee.name.text))
+      out.push({ subject: subjects[0], limit: node.arguments[0], node })
+    if (callee.name.text === 'toBe' && node.arguments[0].kind === ts.SyntaxKind.TrueKeyword)
+      comparisons(subjects[0], node)
+  }
+  visit(source)
+  return out
+}
+
 /** the lines (1-based) of `text` that compare a time with a fixed limit, unexplained */
 export function refused(text) {
   const { names, elapsed } = timeNames(text)
   const measured = (part) =>
     elapsed(part) || [...names].some((name) => new RegExp(`\\b${name}\\b`).test(part))
   const lines = text.split('\n')
-  const out = []
-  lines.forEach((line, i) => {
-    const compare = COMPARE.exec(line) ?? ASSERT.exec(line)
-    if (!compare) return
-    const [, subject, limit] = compare
-    if (!measured(subject) && !SAYS_TIME.test(subject)) return
+  const source = ts.createSourceFile('test.ts', text, ts.ScriptTarget.Latest, true)
+  const lineOf = (at) => source.getLineAndCharacterOfPosition(at).line
+  const out = new Set()
+  for (const { subject, limit, node } of upperLimits(source)) {
+    const time = subject.getText(source)
+    if (!measured(time) && !SAYS_TIME.test(time)) continue
     // a ratio within the same run: the limit is a time measured in the test too
-    if (measured(limit)) return
-    if (lines.slice(Math.max(0, i - 3), i + 1).some((l) => ALLOWED.test(l))) return
-    out.push(i + 1)
-  })
-  return out
+    if (measured(limit.getText(source))) continue
+    const first = lineOf(node.getStart(source))
+    const around = lines.slice(Math.max(0, first - 3), lineOf(node.end) + 1)
+    if (!around.some((l) => ALLOWED.test(l))) out.add(first + 1)
+  }
+  return [...out].sort((a, b) => a - b)
 }
 
 const calls = (node, method) =>

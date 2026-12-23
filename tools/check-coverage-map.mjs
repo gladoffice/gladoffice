@@ -12,7 +12,7 @@
 //   - an id found in the code has no entry (a new command: add it),
 //   - an entry is neither found by a source nor marked `manual` (a removed command),
 //   - an id is listed twice, a status is unknown, or a status lacks what it needs,
-//   - a listed test file does not exist, or its test name is not in that file,
+//   - a listed test file does not exist, or no test of it that runs has that name,
 //   - an entry is `missing` while MISSING_FAILS is on or its area is `strict`,
 //   - the counts table in coverage.md is out of date.
 import { globSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
@@ -59,6 +59,26 @@ function readText(root, file) {
   return existsSync(path) ? readFileSync(path, 'utf8') : null
 }
 
+const STRING = String.raw`('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|${'`'}(?:\\.|[^${'`'}\\])*${'`'})`
+/** `test('…'`, `it.each([…])('…'`, `test.describe('…'`: the modifiers and the title */
+const TITLE = new RegExp(
+  String.raw`^[ \t]*(?:test|it|describe)\b((?:\s*\.\s*\w+)*)(?:<[^>(]*>)?\s*\((?:[\s\S]*?\)\s*\()??\s*` +
+    STRING,
+  'gm',
+)
+/** `test(title, …` in a loop over a table: its titles are strings of the table */
+const TABLE_TEST = /^[ \t]*(?:test|it)\(\s*[a-z]\w*,/m
+const TABLE_STRING = new RegExp(String.raw`(?<=[[,:]\s*)` + STRING, 'g')
+
+/** The titles of the tests and groups of a test file that run, one a line. */
+export function runningTitles(text) {
+  const titles = [...text.matchAll(TITLE)]
+    .filter((m) => !/\b(?:skip|fixme|todo)\b/.test(m[1]))
+    .map((m) => m[2])
+  if (TABLE_TEST.test(text)) titles.push(...[...text.matchAll(TABLE_STRING)].map((m) => m[1]))
+  return titles.join('\n')
+}
+
 /** Problems in one area file, and its counts. */
 export function checkArea(area, root, { missingFails = MISSING_FAILS, read = readText } = {}) {
   const problems = []
@@ -101,11 +121,14 @@ export function checkArea(area, root, { missingFails = MISSING_FAILS, read = rea
     for (const ref of tests) {
       const [file, ...rest] = ref.split(SEP)
       const name = rest.join(SEP)
-      if (!testFiles.has(file)) testFiles.set(file, read(root, file))
-      const text = testFiles.get(file)
-      if (text === null) problems.push(`${where}: ${c.id}: test file ${file} does not exist`)
-      else if (name && !text.includes(name))
-        problems.push(`${where}: ${c.id}: no test named "${name}" in ${file}`)
+      if (!testFiles.has(file)) {
+        const text = read(root, file)
+        testFiles.set(file, text === null ? null : runningTitles(text))
+      }
+      const titles = testFiles.get(file)
+      if (titles === null) problems.push(`${where}: ${c.id}: test file ${file} does not exist`)
+      else if (name && !titles.includes(name))
+        problems.push(`${where}: ${c.id}: no test that runs is named "${name}" in ${file}`)
     }
   }
   for (const [id, source] of found)

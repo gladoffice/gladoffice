@@ -40,6 +40,7 @@ function checkout(t, suite = passing, dir = 'packages/sample', config) {
       scripts: {
         'test:affected': 'node tools/test-affected.mjs',
         'check:home-paths': 'echo ran-home-paths',
+        'check:new-deps': 'echo ran-new-deps',
       },
     }),
   )
@@ -276,14 +277,41 @@ test('an unrelated workspace edit preserves the key', (t) => {
   }
 })
 
-test('a tracked fixture outside the workspace invalidates its suite', (t) => {
-  const repo = checkout(t, passing, 'packages/audio-core')
-  const fixture = 'e2e/fixtures/conversion-matrix/viewers/tone.mp3'
-  repo.write(fixture, 'first sample')
-  repo.git('add', fixture)
-  const first = repo.key()
-  repo.write(fixture, 'second sample')
-  assert.notEqual(repo.key(), first)
+test('a dependency patch, a test helper or a shared fixture invalidates every suite', (t) => {
+  const repo = checkout(t)
+  for (const path of [
+    'patches/a@1.patch',
+    'tools/testing/perf-gate.mjs',
+    'fixtures/sheets/a.xlsx',
+  ]) {
+    const previous = repo.key()
+    repo.write(path, 'changed')
+    assert.notEqual(repo.key(), previous, path)
+  }
+})
+
+test('a run with a changed root file fails and says what is left to run', (t) => {
+  const repo = checkout(t)
+  assert.equal(repo.run().status, 0)
+  repo.write('bun.lock', 'changed')
+  const { status, output } = repo.run()
+  assert.notEqual(status, 0)
+  assert.match(output, /bun\.lock.*not run here/s)
+})
+
+test('a tracked file a suite reads outside its workspace invalidates it', (t) => {
+  for (const [dir, file] of [
+    ['packages/audio-core', 'e2e/fixtures/conversion-matrix/viewers/tone.mp3'],
+    ['packages/audio-core', 'docs/format/gladaudio.md'],
+    ['packages/viewer-video', 'e2e/fixtures/conversion-matrix/viewers/clip.mp4'],
+  ]) {
+    const repo = checkout(t, passing, dir)
+    repo.write(file, 'first sample')
+    repo.git('add', file)
+    const first = repo.key()
+    repo.write(file, 'second sample')
+    assert.notEqual(repo.key(), first, file)
+  }
 })
 
 test('a packed font manifest invalidates a consumer even when Git ignores it', (t) => {
@@ -355,6 +383,7 @@ test('partial, retried and external-input suites never record a green', (t) => {
     [passing, 'packages/trace-wasm', []],
     [passing, 'packages/bridge-protocol', []],
     [passing, 'packages/pptx-ops', []],
+    [passing, 'packages/cutout', []],
   ]) {
     const repo = checkout(t, suite, dir, config)
     const result = repo.run(...flags)

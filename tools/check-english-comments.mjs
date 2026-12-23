@@ -19,7 +19,10 @@ import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
 const HAN = /[\u3400-\u9fff]/
+// Kana and Cyrillic as prose (two hiragana, two words); a comment often names a single glyph.
+const OTHER_PROSE = /[\u3041-\u309f]{2}|[\u0400-\u04ff]{2,}\s+[\u0400-\u04ff]{2,}/
 const QUOTED = /`[^`]*`|"[^"]*"/g
+const QUOTED_OR_SINGLE = /`[^`]*`|"[^"]*"|(?<!\w)'[^']*'/g
 // a `/*` glued to other text is a value such as accept="image/*", not a comment
 const MARKUP_COMMENT = /(?<=^|[\s{};(])\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->|(?<=^|\s)\/\/.*$/gm
 
@@ -32,6 +35,16 @@ function commentsOnly(source) {
     end = index + comment.length
   }
   return kept
+}
+
+/** line index → its text, for the later lines of the block comments that begin a line */
+function blockLines(source) {
+  const out = new Map()
+  for (const { 0: comment, index } of source.matchAll(/^[ \t]*\/\*[\s\S]*?\*\//gm)) {
+    const first = source.slice(0, index).split('\n').length - 1
+    comment.split('\n').forEach((text, i) => i && out.set(first + i, text))
+  }
+  return out
 }
 
 // the file list outgrows spawnSync's 1 MiB default buffer (thousands of templates and pictures)
@@ -47,7 +60,7 @@ for (const file of git.stdout.trim().split('\n')) {
   const isCode = /\.(ts|tsx|mjs|cjs|js|rs)$/.test(file)
   const isHashCode = /\.(py|sh)$/.test(file)
   const isMarkup = /\.(svelte|astro|css)$/.test(file)
-  const isYaml = /\.ya?ml$/.test(file)
+  const isYaml = /\.(ya?ml|toml)$/.test(file)
   const isDoc =
     /\.(md|html?)$/.test(file) &&
     !file.includes('/ai/prompts/') &&
@@ -60,6 +73,7 @@ for (const file of git.stdout.trim().split('\n')) {
   if (!existsSync(join(root, file))) continue
   const source = readFileSync(join(root, file), 'utf8')
   const lines = (isMarkup ? commentsOnly(source) : source).split('\n')
+  const blocks = isCode ? blockLines(source) : new Map()
   const quotable = isMarkup || isYaml || file === 'TODO.md'
   lines.forEach((line, index) => {
     const docLine =
@@ -76,14 +90,15 @@ for (const file of git.stdout.trim().split('\n')) {
           ? line.match(/(?:^|\s)#(.*)$/)?.[1]
           : isHashCode
             ? line.match(/(?:^|[^'"])#(.*)$/)?.[1]
-            : (line.match(/(?:^|[^:'"])\/\/(.*)$/) ??
+            : (blocks.get(index) ??
+              (line.match(/(?:^|[^:'"])\/\/(.*)$/) ??
                 line.match(/^\s*\*(.*)$/) ??
-                line.match(/\/\*(.*)$/))?.[1]
+                line.match(/\/\*(.*)$/))?.[1])
     const languageTable = file === 'docs/spec/i18n.md' && line.trimStart().startsWith('|')
     const prose = quotable ? text?.replace(QUOTED, '') : text
     if (
       prose !== undefined &&
-      HAN.test(prose) &&
+      (HAN.test(prose) || OTHER_PROSE.test(text.replace(QUOTED_OR_SINGLE, ''))) &&
       !line.includes('lang-switcher') &&
       !languageTable
     ) {

@@ -36,6 +36,7 @@ const externalInputs = new Set([
   'apps/svg',
   'packages/artboard',
   'packages/cli',
+  'packages/cutout',
   'packages/docs-core',
   'packages/docx-engine',
   'packages/font-metrics',
@@ -71,7 +72,11 @@ const externalInputs = new Set([
 ])
 
 const extraInputs = {
-  'packages/audio-core': ['e2e/fixtures/conversion-matrix/viewers/tone.mp3'],
+  'packages/audio-core': [
+    'e2e/fixtures/conversion-matrix/viewers/tone.mp3',
+    'docs/format/gladaudio.md',
+  ],
+  'packages/viewer-video': ['e2e/fixtures/conversion-matrix/viewers/clip.mp4'],
   'packages/xlsx-gateway': ['packages/templates/src/fixtures/library/cutout.png'],
 }
 
@@ -96,6 +101,10 @@ export function workspaceKey(root, workspace, workspaces) {
     'package.json',
     ':(top,glob)vitest.*',
     ':(top,glob)tsconfig*.json',
+    // bun.lock holds only a patch's path; suites read the helpers and the sheets fixtures
+    'patches',
+    'tools/testing',
+    'fixtures/sheets',
     'tools/test-green-cache.mjs',
     ':(exclude,glob)**/node_modules/**',
   ]
