@@ -600,7 +600,8 @@ function groupParXml(gen: IdGen, g: { auto: boolean; items: Placed[] }): string 
 /**
  * Whether anims[i] continues a chart build begun before it. A build begins with its
  * background step or, when the file animates none (animBg="0"), with its first category or
- * series; an exit build after an entrance build is a build of its own.
+ * series; an exit build after an entrance build is a build of its own, and so are steps that
+ * start over at an earlier category or series.
  */
 function continuesChartBuild(anims: SlideAnimation[], i: number): boolean {
   const a = anims[i]!
@@ -610,7 +611,8 @@ function continuesChartBuild(anims: SlideAnimation[], i: number): boolean {
     if (b.spid !== a.spid || !b.chart) continue
     return (
       animClassOf(b.effect) === animClassOf(a.effect) &&
-      (b.chart.step === 'gridLegend' || b.chart.step === a.chart.step)
+      (b.chart.step === 'gridLegend' ||
+        (b.chart.step === a.chart.step && (a.chart.index ?? 0) > (b.chart.index ?? 0)))
     )
   }
   return false
@@ -641,8 +643,10 @@ function bldPsXml(all: SlideAnimation[]): string {
       if (a.chart) {
         // the build's steps follow its background: by category or by series
         const noBg = a.chart.step !== 'gridLegend'
-        const next = noBg ? a : all[all.indexOf(a) + 1]
-        const bld = next?.spid === a.spid && next.chart?.step === 'series' ? 'series' : 'category'
+        const next = noBg
+          ? a
+          : all.slice(all.indexOf(a) + 1).find((x) => x.spid === a.spid && x.chart)
+        const bld = next?.chart?.step === 'series' ? 'series' : 'category'
         return `<p:bldGraphic spid="${a.spid}" grpId="${before}"><p:bldSub><a:bldChart bld="${bld}"${noBg ? ' animBg="0"' : ''}/></p:bldSub></p:bldGraphic>`
       }
       return `<p:bldP spid="${a.spid}" grpId="${before}"/>`
@@ -802,7 +806,11 @@ function rebuildBldLst(timing: string, anims: SlideAnimation[]): string {
       (m, spid: string) =>
         !charts.has(Number(spid)) && targeted(spid, m.includes('<p:bldSub')) ? m : '',
     )
-  const newInner = ours + kept
+  // a chart animated as one object has its entry already
+  const newInner =
+    ours.replace(/<p:bldP (spid="\d+" grpId="\d+")\/>/g, (m, key: string) =>
+      kept.includes(`<p:bldGraphic ${key}><p:bldAsOne`) ? '' : m,
+    ) + kept
   const replacement = newInner ? `<p:bldLst>${newInner}</p:bldLst>` : ''
   return timing.slice(0, bldOpen.index) + replacement + timing.slice(close + '</p:bldLst>'.length)
 }
@@ -1196,6 +1204,8 @@ export function patchSlideTimingIncrementalXml(
     // Trigger/target unchanged (a paragraph change affects the bldP form); no later withPrev/afterPrev chain depends on this item's start/end
     if (o.trigger !== a.trigger || o.spid !== a.spid) return null
     if ((o.paragraph ?? null) !== (a.paragraph ?? null)) return null
+    // so does a chart step's change
+    if (JSON.stringify(o.chart) !== JSON.stringify(a.chart)) return null
     const next = anims[i + 1]
     if (next && next.trigger !== 'onClick') return null
     const span = nthEffectParSpan(timing, i)
