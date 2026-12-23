@@ -142,8 +142,10 @@ pub fn target(meta: &Meta) -> Result<String, String> {
 // document to other places are not followed, nor are its linked sections, DDE fields and
 // linked sheets updated, so a conversion never reads another file or address into its output.
 // The two number "never" differently: Writer 0 (sw/inc/linkenum.hxx), Calc 1 (ScLkUpdMode in
-// sc/inc/global.hxx, where 0 is always). The WebAssembly converter seeds the same text
-// (tools/lo-wasm/runtime/runner.js).
+// sc/inc/global.hxx, where 0 is always). LibreOffice loads some linked pictures (a `.doc`'s, a
+// workbook's) without asking `BlockUntrustedRefererLinks`, so its requests also go to a proxy
+// that is not there (port 9, discard), local addresses included (no exceptions). The
+// WebAssembly converter seeds the same text (tools/lo-wasm/runtime/runner.js).
 const PROFILE_SETTINGS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 <item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="MacroSecurityLevel" oor:op="fuse"><value>3</value></prop></item>
@@ -151,6 +153,12 @@ const PROFILE_SETTINGS: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 <item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="BlockUntrustedRefererLinks" oor:op="fuse"><value>true</value></prop></item>
 <item oor:path="/org.openoffice.Office.Writer/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>0</value></prop></item>
 <item oor:path="/org.openoffice.Office.Calc/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>1</value></prop></item>
+<item oor:path="/org.openoffice.Inet/Settings"><prop oor:name="ooInetProxyType" oor:op="fuse"><value>2</value></prop></item>
+<item oor:path="/org.openoffice.Inet/Settings"><prop oor:name="ooInetNoProxy" oor:op="fuse"><value></value></prop></item>
+<item oor:path="/org.openoffice.Inet/Settings"><prop oor:name="ooInetHTTPProxyName" oor:op="fuse"><value>127.0.0.1</value></prop></item>
+<item oor:path="/org.openoffice.Inet/Settings"><prop oor:name="ooInetHTTPProxyPort" oor:op="fuse"><value>9</value></prop></item>
+<item oor:path="/org.openoffice.Inet/Settings"><prop oor:name="ooInetHTTPSProxyName" oor:op="fuse"><value>127.0.0.1</value></prop></item>
+<item oor:path="/org.openoffice.Inet/Settings"><prop oor:name="ooInetHTTPSProxyPort" oor:op="fuse"><value>9</value></prop></item>
 </oor:items>
 "#;
 

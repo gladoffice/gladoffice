@@ -715,8 +715,11 @@ is a later decision); the web build and the mobile app keep the WebAssembly conv
   `Content/Update/Link` at never (Writer 0,
   Calc 1: the two number it differently):
   linked sections, DDE fields and linked sheets are **never updated**, so a conversion reads no
-  other file or address into its output. A stale `.lock` from a killed run is removed before
-  a new slot starts.
+  other file or address into its output. LibreOffice loads some linked pictures without asking
+  `BlockUntrustedRefererLinks` (a `.doc`'s, a workbook's; found 2026-12-23 with 26.2.5.2, five
+  requests for each), so the seed also sets a manual HTTP and HTTPS proxy that is not there
+  (127.0.0.1, port 9) with no exceptions: **no HTTP or HTTPS request leaves the machine**. A
+  stale `.lock` from a killed run is removed before a new slot starts.
 - **Timeout:** 180 s. Past it the whole process group is killed (the `soffice` launcher
   starts `soffice.bin` as its child; on Windows `taskkill /T`), the profile is deleted
   (it may be half written) and the call fails.
@@ -737,6 +740,7 @@ Acceptance criteria: native (`cargo test --lib native::libreoffice`):
 `a_profile_path_becomes_a_file_url`, `caps_answers_the_installed_libreoffice_or_null`,
 `converts_legacy_and_open_formats_to_ooxml`, `writes_legacy_formats_too`,
 `profiles_never_run_document_macros`, `a_documents_open_macro_never_runs_in_a_conversion`,
+`a_documents_linked_picture_is_never_fetched`,
 `the_seeded_profile_stops_an_open_macro_that_runs_without_it`,
 `a_document_libreoffice_cannot_read_never_answers_empty_bytes`,
 `a_pool_folder_another_user_could_reach_is_refused`,

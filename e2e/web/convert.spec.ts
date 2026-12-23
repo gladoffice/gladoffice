@@ -7,6 +7,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { strFromU8, unzipSync } from 'fflate'
 import { readFile } from 'node:fs/promises'
+import { createServer, type AddressInfo } from 'node:net'
 import { resolve } from 'node:path'
 import { FILTERS, type WritableFormat } from '@gladoffice/office-convert'
 import { converterManifest, repoRoot } from './helpers'
@@ -123,6 +124,148 @@ test('one LibreOffice converts file after file', async ({ page }) => {
   expect(await page.locator('iframe[src$="runner.html"]').count()).toBe(
     [writer, impress, calc].filter(Boolean).length,
   )
+})
+
+/** A flat OpenDocument file of that kind, its body as given. */
+const flatDocument = (kind: 'text' | 'spreadsheet', body: string, scripts = '') =>
+  `<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:script="urn:oasis:names:tc:opendocument:xmlns:script:1.0" xmlns:ooo="http://openoffice.org/2004/office" xmlns:dom="http://www.w3.org/2001/xml-events" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.${kind}">${scripts}<office:body><office:${kind}>${body}</office:${kind}></office:body></office:document>`
+
+const linkedPicture = (url: string, anchor = '') =>
+  `<draw:frame ${anchor} svg:width="3cm" svg:height="3cm"><draw:image xlink:href="${url}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>`
+
+/** A text with a linked section, a linked picture and a Basic macro run on load. */
+const linkingText = (origin: string) =>
+  flatDocument(
+    'text',
+    `<text:section text:name="Linked"><text:section-source xlink:href="${origin}/section.txt" text:filter-name="Text"/><text:p>Cached section</text:p></text:section><text:p>${linkedPicture(`${origin}/picture.png`, 'text:anchor-type="as-char"')}</text:p>`,
+    `<office:scripts><office:script script:language="ooo:Basic"><ooo:libraries><ooo:library-embedded ooo:name="Standard"><ooo:module ooo:name="Module1"><ooo:source-code>Sub Main
+Open "/tmp/macro-ran" For Output As #1
+Print #1, "ran"
+Close #1
+End Sub</ooo:source-code></ooo:module></ooo:library-embedded></ooo:libraries></office:script><office:event-listeners><script:event-listener script:language="ooo:script" script:event-name="dom:load" xlink:href="vnd.sun.star.script:Standard.Module1.Main?language=Basic&amp;location=document"/></office:event-listeners></office:scripts>`,
+  )
+
+/** A workbook with a linked picture, which Calc loads without asking about the referer. */
+const linkingWorkbook = (origin: string) =>
+  flatDocument(
+    'spreadsheet',
+    `<table:table table:name="Sheet1"><table:table-row><table:table-cell><text:p>Hello</text:p>${linkedPicture(`${origin}/picture.png`)}</table:table-cell></table:table-row></table:table>`,
+  )
+
+/**
+ * Writer updates a document's links by itself: the setting, which it follows for a file from
+ * anywhere only at the lowest macro security level.
+ */
+const LINKS_FOLLOWED = `<item oor:path="/org.openoffice.Office.Common/Security/Scripting"><prop oor:name="MacroSecurityLevel" oor:op="fuse"><value>0</value></prop></item>
+<item oor:path="/org.openoffice.Office.Writer/Content/Update"><prop oor:name="Link" oor:op="fuse"><value>2</value></prop></item>
+`
+
+type ConverterWindow = {
+  FS: {
+    readFile(path: string, options: { encoding: 'utf8' }): string
+    analyzePath(path: string): { exists: boolean }
+  }
+  /** the addresses of the frame's sockets, and those the policy refused */
+  seen: { sockets: string[]; refused: string[] }
+}
+
+test.describe('security settings', () => {
+  // the test answers runner.js itself, which a service worker would hide from it
+  test.use({ serviceWorkers: 'block' })
+
+  test('LibreOffice reads the security settings the converter writes, and a document reaches no address', async ({
+    page,
+    request,
+  }) => {
+    const manifest = await converterManifest(request)
+    test.skip(!manifest, 'built without GLADOFFICE_CONVERT_DIR')
+    const { writer, calc } = manifest!.modules
+    let connections = 0
+    const outside = createServer((socket) => {
+      connections++
+      socket.destroy()
+    })
+    await new Promise<void>((done) => outside.listen(0, '127.0.0.1', done))
+    const { port } = outside.address() as AddressInfo
+    const origin = `http://127.0.0.1:${port}`
+    const address = `ws://127.0.0.1:${port}/`
+    // where the settings send every request (port 9, discard)
+    const nowhere = 'ws://127.0.0.1:9/'
+
+    // LibreOffice's sockets are the frame's WebSockets (Emscripten)
+    await page.addInitScript(() => {
+      const seen: ConverterWindow['seen'] = { sockets: [], refused: [] }
+      Object.assign(window, { seen })
+      window.WebSocket = new Proxy(WebSocket, {
+        construct(target, args: [string]) {
+          seen.sockets.push(args[0])
+          return new target(...args)
+        },
+      })
+      addEventListener('securitypolicyviolation', (event) => {
+        if (event.effectiveDirective === 'connect-src') seen.refused.push(event.blockedURI)
+      })
+    })
+
+    /** Converts in a fresh LibreOffice: the output, and its frame's sockets and files. */
+    const convertFresh = async (dir: string, document: string, to: WritableFormat) => {
+      await page.goto('/')
+      const output = await convertIn(page, dir, Buffer.from(document), to)
+      const frame = page.frames().find((one) => one.url().endsWith('runner.html'))!
+      const inFrame = <T>(read: (window: ConverterWindow) => T) =>
+        frame.evaluate(`(${read.toString()})(window)`) as Promise<T>
+      return {
+        output,
+        seen: () => inFrame((window) => window.seen),
+        macroRan: () => inFrame((window) => window.FS.analyzePath('/tmp/macro-ran').exists),
+        settings: () =>
+          inFrame((window) =>
+            window.FS.readFile('/instdir/user/registrymodifications.xcu', { encoding: 'utf8' }),
+          ),
+      }
+    }
+    const items = (settings: string) => settings.match(/<item .*<\/item>/g) ?? []
+
+    try {
+      const script = await (await request.get(`/${writer}runner.js`)).text()
+      const written = items(script)
+      expect(written).not.toEqual([])
+      const text = await convertFresh(writer!, linkingText(origin), 'docx')
+      // LibreOffice writes its settings again from those it holds, with its own beside them
+      await expect.poll(text.settings).toContain('ooSetupInstCompleted')
+      expect(items(await text.settings())).toEqual(expect.arrayContaining(written))
+      expect(part(text.output, 'word/document.xml')).toContain('Cached section')
+      expect(await text.macroRan()).toBe(false)
+      // never tried: not one attempt for the policy to refuse
+      expect(await text.seen()).toEqual({ sockets: [], refused: [] })
+
+      // a picture LibreOffice asks for all the same goes nowhere, and the policy refuses that
+      const workbook = await convertFresh(calc!, linkingWorkbook(origin), 'xlsx')
+      await expect.poll(async () => (await workbook.seen()).refused).not.toEqual([])
+      expect(new Set((await workbook.seen()).sockets)).toEqual(new Set([nowhere]))
+
+      // The control: the same text without our settings, and one LibreOffice does not know.
+      // It follows the links, so it was the settings that stopped it; the policy refuses it.
+      const unknown = written[0]!.replace(/oor:name="\w+"/, 'oor:name="NoSuchSetting"')
+      await page.route('**/convert/*/runner.js', async (route) => {
+        const response = await route.fetch()
+        const body = (await response.text())
+          .replace(/<item [\s\S]*<\/item>/, unknown)
+          .replace('</oor:items>', `${LINKS_FOLLOWED}</oor:items>`)
+        await route.fulfill({ response, body })
+      })
+      const open = await convertFresh(writer!, linkingText(origin), 'docx')
+      await expect.poll(open.settings).toContain('ooSetupInstCompleted')
+      expect(await open.settings()).not.toContain('NoSuchSetting')
+      expect(part(open.output, 'word/document.xml')).not.toContain('Cached section')
+      await expect.poll(async () => (await open.seen()).sockets).toContain(address)
+      await expect.poll(async () => (await open.seen()).refused).not.toEqual([])
+      expect(connections).toBe(0)
+    } finally {
+      await new Promise((done) => outside.close(done))
+    }
+  })
 })
 
 // Opt-in comparison against a previous release. Both packages convert the same real
