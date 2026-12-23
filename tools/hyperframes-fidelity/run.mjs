@@ -69,10 +69,7 @@ async function startServer() {
   const config = ['--config', join(HERE, 'vite.config.ts')]
   if (!process.env.FIDELITY_NO_BUILD || !existsSync(join(HERE, 'dist/page.html'))) {
     console.log('building the page')
-    run(process.execPath, [...vite, 'build', ...config, '--logLevel', 'warn'], {
-      cwd: HERE,
-      stdio: 'inherit',
-    })
+    run(process.execPath, [...vite, 'build', ...config, '--logLevel', 'warn'], { cwd: HERE, stdio: 'inherit' })
   }
   // a build reads the fonts from `hosted/` beside its assets (packages/fonts/src/urls.ts)
   if (!existsSync(join(HERE, 'dist/hosted')))
@@ -83,13 +80,7 @@ async function startServer() {
   })
   const url = `http://127.0.0.1:${PORT}/page.html`
   for (let i = 0; ; i++) {
-    if (
-      await fetch(url).then(
-        (r) => r.ok,
-        () => false,
-      )
-    )
-      break
+    if (await fetch(url).then((r) => r.ok, () => false)) break
     if (i > 120) throw new Error('the preview server did not start')
     await new Promise((ok) => setTimeout(ok, 500))
   }
@@ -99,17 +90,7 @@ async function startServer() {
 /** seconds of a file's first stream of a kind, or null without one */
 function duration(file, kind) {
   const out = String(
-    run('ffprobe', [
-      '-v',
-      'error',
-      '-select_streams',
-      `${kind}:0`,
-      '-show_entries',
-      'stream=duration:format=duration',
-      '-of',
-      'json',
-      file,
-    ]),
+    run('ffprobe', ['-v', 'error', '-select_streams', `${kind}:0`, '-show_entries', 'stream=duration:format=duration', '-of', 'json', file]),
   )
   const j = JSON.parse(out)
   if (!j.streams?.length) return null
@@ -120,16 +101,7 @@ function duration(file, kind) {
  * own timestamps cannot pick a neighbouring frame) */
 function frames(file, dir) {
   mkdirSync(dir, { recursive: true })
-  run('ffmpeg', [
-    '-v',
-    'error',
-    '-y',
-    '-i',
-    file,
-    '-fps_mode',
-    'passthrough',
-    join(dir, '%04d.png'),
-  ])
+  run('ffmpeg', ['-v', 'error', '-y', '-i', file, '-fps_mode', 'passthrough', join(dir, '%04d.png')])
   return readdirSync(dir).filter((f) => f.endsWith('.png')).length
 }
 
@@ -141,22 +113,9 @@ function spawnSyncSafe(cmd, args) {
 
 /** SSIM (All), the mean absolute RGB difference (0–255) and the changed pixels of two PNGs */
 function compareFrames(a, b) {
-  const s = spawnSyncSafe('ffmpeg', [
-    '-nostats',
-    '-i',
-    a,
-    '-i',
-    b,
-    '-lavfi',
-    'ssim',
-    '-f',
-    'null',
-    '-',
-  ]).stderr
+  const s = spawnSyncSafe('ffmpeg', ['-nostats', '-i', a, '-i', b, '-lavfi', 'ssim', '-f', 'null', '-']).stderr
   const m = /All:([\d.]+)/.exec(s)
-  const raw = (f) =>
-    spawnSyncSafe('ffmpeg', ['-v', 'error', '-i', f, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'])
-      .stdout
+  const raw = (f) => spawnSyncSafe('ffmpeg', ['-v', 'error', '-i', f, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']).stdout
   const ra = raw(a),
     rb = raw(b)
   let sum = 0,
@@ -182,19 +141,7 @@ function compareFrames(a, b) {
 /** loudness (dBFS RMS) per STEP window of a file's sound, mono 8 kHz */
 function envelope(file) {
   if (duration(file, 'a') === null) return null
-  const pcm = spawnSyncSafe('ffmpeg', [
-    '-v',
-    'error',
-    '-i',
-    file,
-    '-ac',
-    '1',
-    '-ar',
-    '8000',
-    '-f',
-    'f32le',
-    '-',
-  ]).stdout
+  const pcm = spawnSyncSafe('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', '8000', '-f', 'f32le', '-']).stdout
   const samples = new Float32Array(pcm.buffer, pcm.byteOffset, pcm.length / 4)
   const win = Math.round(8000 * STEP)
   const out = []
@@ -218,9 +165,7 @@ async function main() {
   mkdirSync(OUT, { recursive: true })
   const glb = run('bun', [join(ROOT, 'e2e/web/scripts/moving-cube.ts')]).toString('base64')
   const server = await startServer()
-  const browser = await chromium.launch({
-    args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
-  })
+  const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] })
   const rows = []
   try {
     const page = await browser.newPage()
@@ -233,10 +178,7 @@ async function main() {
       if (existsSync(dir)) rmSync(dir, { recursive: true })
       mkdirSync(join(dir, 'frames'), { recursive: true })
       console.log(`${name}: exporting`)
-      const r = await page.evaluate(
-        ([n, g, f]) => window.__fidelity(n, { glb: g, fps: f }),
-        [name, glb, FPS],
-      )
+      const r = await page.evaluate(([n, g, f]) => window.__fidelity(n, { glb: g, fps: f }), [name, glb, FPS])
       const ours = join(dir, `ours.${r.ext}`)
       writeFileSync(ours, Buffer.from(r.video, 'base64'))
       writeFileSync(join(dir, 'hf.zip'), Buffer.from(r.zip, 'base64'))
@@ -244,35 +186,19 @@ async function main() {
       console.log(`${name}: HyperFrames render`)
       const hf = join(dir, 'hf.mp4')
       const t0 = Date.now()
-      run(
-        process.execPath,
-        [
-          CLI,
-          'render',
-          join(dir, 'hf'),
-          '-o',
-          hf,
-          '--fps',
-          String(FPS),
-          '--quality',
-          'delivery',
-          '--quiet',
-          '--no-wait',
-        ],
-        {
-          cwd: dir,
-          stdio: ['ignore', 'inherit', 'inherit'],
-          env: {
-            ...process.env,
-            HYPERFRAMES_NO_TELEMETRY: '1',
-            HF_CLI_TELEMETRY_DISABLED: '1',
-            DO_NOT_TRACK: '1',
-            HYPERFRAMES_NO_UPDATE_CHECK: '1',
-            HYPERFRAMES_BROWSER_PATH: headlessShell(),
-            TMPDIR: process.env.TMPDIR ?? join(homedir(), '.cache/gladoffice-e2e-tmp'),
-          },
+      run(process.execPath, [CLI, 'render', join(dir, 'hf'), '-o', hf, '--fps', String(FPS), '--quality', 'delivery', '--quiet', '--no-wait'], {
+        cwd: dir,
+        stdio: ['ignore', 'inherit', 'inherit'],
+        env: {
+          ...process.env,
+          HYPERFRAMES_NO_TELEMETRY: '1',
+          HF_CLI_TELEMETRY_DISABLED: '1',
+          DO_NOT_TRACK: '1',
+          HYPERFRAMES_NO_UPDATE_CHECK: '1',
+          HYPERFRAMES_BROWSER_PATH: headlessShell(),
+          TMPDIR: process.env.TMPDIR ?? join(homedir(), '.cache/gladoffice-e2e-tmp'),
         },
-      )
+      })
       const renderMs = Date.now() - t0
       const dOurs = duration(ours, 'v'),
         dHf = duration(hf, 'v')
@@ -297,12 +223,7 @@ async function main() {
       const ssims = compared.map((f) => f.ssim)
       const row = {
         name,
-        duration: {
-          ours: dOurs,
-          hf: dHf,
-          oursAudio: duration(ours, 'a'),
-          hfAudio: duration(hf, 'a'),
-        },
+        duration: { ours: dOurs, hf: dHf, oursAudio: duration(ours, 'a'), hfAudio: duration(hf, 'a') },
         frames: compared.length,
         frameCount: { ours: nOurs, hf: nHf },
         minSsim: Math.min(...ssims),
@@ -314,10 +235,7 @@ async function main() {
         lossy: r.lossy,
         renderMs,
       }
-      writeFileSync(
-        join(dir, 'compare.json'),
-        JSON.stringify({ ...row, perFrame: compared, sound }, null, 1),
-      )
+      writeFileSync(join(dir, 'compare.json'), JSON.stringify({ ...row, perFrame: compared, sound }, null, 1))
       rows.push(row)
       console.log(
         `${name}: ${compared.length} frames, SSIM min ${row.minSsim.toFixed(4)} mean ${row.meanSsim.toFixed(4)}, failures ${row.failures.join(' ') || 'none'}`,
