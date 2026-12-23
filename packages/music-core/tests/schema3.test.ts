@@ -526,6 +526,17 @@ describe('music schema 3 synth', () => {
     )
   const db = (x: Float64Array, from: number, to: number) => 20 * Math.log10(rms(x, sr, from, to))
 
+  it('a held note starts without the noise of its recording being cut', () => {
+    // the first 10 ms against the held level, in dB: at most `limit`
+    for (const [preset, midi, velocity, limit] of [
+      ['harmonica', 67, 0.3, 1], // 4 before
+    ] as const) {
+      const x = renderVoice(preset, defaults(preset), [midi], 0.4, velocity, 44_100, mulberry32(1))
+      const at = (from: number, to: number) => 20 * Math.log10(rms(x, 44_100, from, to))
+      expect(at(0, 0.01) - at(0.1, 0.4), `${preset} ${midi}`).toBeLessThan(limit)
+    }
+  })
+
   it('string section notes do not differ in level by how their players fall in phase', () => {
     for (const midi of [30, 33, 37, 69]) {
       const levels = [1, 2, 3, 4, 5, 6].map((seed) =>

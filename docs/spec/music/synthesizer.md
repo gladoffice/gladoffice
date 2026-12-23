@@ -248,7 +248,8 @@ beside the checkout); every `samples/...` folder in the music specs is relative 
   measured partials would sound as a tick (`starts a held note at its attack, not at the rumble its
 recording opens with`, `finds no noise at the start of a held note whose recording opens in
 mid-sound`); a struck or plucked recording that opens loud opens at its attack, and keeps its
-  noise (`keeps the attack noise of a struck note whose recording opens at its attack`). In
+  noise (`keeps the attack noise of a struck note whose recording opens at its attack`); in
+  playing, `a held note starts without the noise of its recording being cut`. In
   `doubleBass.bin` E2 and B flat 2 (pp) and B flat 3 and C sharp 4 (mf) were analysed this way on
   2026-12-23; the other notes and models still come from the analysis before it. The two soft ones
   come from the E string, `samples/iowa/bass/split/Bass.arco.pp.sulE.E2.wav` and
