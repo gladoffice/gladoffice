@@ -582,7 +582,8 @@ height; a click on the ruler seeks; Zoom to fit shows it all`.
   "Working…" in the toolbar and waits for that frame to paint before it starts (shell.md,
   Long actions). The mix is made in slices (quality.md, Long tasks
   yield; `a long mix is made in steps, its ducking going on over them sample for sample`), so
-  half an hour of cut sound leaves the page free, and an edit made meanwhile is heard: it is
+  half an hour of cut sound leaves the page free; so is the player's copy of a sound over about
+  100 s (`a long sound is copied to the player in steps`); and an edit made meanwhile is heard: it is
   mixed again (`an edit in the middle of the mix is heard`). It is made again only after an edit; a single track at volume 1 with
   one clip from the start plays its own samples, with no mix. A Stop while the mix is made
   wins (`a Stop in the middle of the mix wins: nothing plays`).

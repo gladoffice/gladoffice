@@ -46,6 +46,9 @@ import {
 // the effect runner and its Worker load with the first effect, not at Audio's opening
 const effectRun = () => import('./effect-run')
 
+/** frames whose copy to the player alone would hold the page (about 100 s) */
+const LONG = 5_000_000
+
 export class AudioController {
   /** the document; `version` changes whenever it does */
   doc: AudioDoc
@@ -693,23 +696,26 @@ export class AudioController {
     return ownSamples(this.doc)
   }
 
-  /**
-   * Makes the mix `#ready` gives, a step at a time, again when an edit comes in between; a
-   * later Play or a Stop (another `#request`) ends it.
-   */
-  *#mix(request: number): Generator<void, void> {
-    while (!this.#ready()) {
+  /** makes the mix `#ready` gives, and the player's copy of it */
+  *#prepare(): Generator<void, void> {
+    if (!this.#ready()) {
       const { tracks } = this.doc
-      const steps = mixSteps(this.doc)
-      let step = steps.next()
-      for (; !step.done && tracks === this.doc.tracks; step = steps.next()) {
+      const channels = yield* mixSteps(this.doc)
+      // surround is heard mixed down to stereo, as MP3 and Opus save it
+      this.#mixed = { tracks, channels: channels.length > 2 ? remap(channels, 2) : channels }
+    }
+    yield* this.player.load(this.#ready()!, this.rate)
+  }
+
+  /** `#prepare`, again after an edit in between, until `request` gives way to another */
+  *#prepareFor(request: number): Generator<void, void> {
+    for (let tracks; tracks !== this.doc.tracks;) {
+      tracks = this.doc.tracks
+      const steps = this.#prepare()
+      while (tracks === this.doc.tracks && !steps.next().done) {
         yield
         if (request !== this.#request) return
       }
-      if (!step.done || tracks !== this.doc.tracks) continue
-      const channels = step.value
-      // surround is heard mixed down to stereo, as MP3 and Opus save it
-      this.#mixed = { tracks, channels: channels.length > 2 ? remap(channels, 2) : channels }
     }
   }
 
@@ -790,12 +796,13 @@ export class AudioController {
       return
     }
     try {
-      if (!this.#ready()) {
+      if (!this.#ready() || this.doc.length > LONG) {
+        this.player.wake()
         this.busy = true
         try {
           await nextPaint()
           if (request !== this.#request) return
-          await inSlices(this.#mix(request))
+          await inSlices(this.#prepareFor(request))
         } finally {
           this.busy = false
         }

@@ -3,7 +3,9 @@
 // Long actions): what it does to the playback and the save being mixed.
 import type { AudioDoc, Channels } from '@gladoffice/audio-core'
 import { readWav } from '@gladoffice/audio-core'
+import { atOnce } from '@gladoffice/platform/slices'
 import { expect, it, vi } from 'vitest'
+import { Player } from '../src/player'
 import { click, open, ramp, RATE, setup, soundFile, sources, ui } from './harness'
 
 /** runs once, in the middle of the next mix */
@@ -63,6 +65,42 @@ it('an edit in the middle of the mix is heard', async () => {
   await vi.waitFor(() => expect(sources).toHaveLength(1))
   expect(copied[0]).toHaveLength(2 * RATE)
   expect(copied[0]!.every((v) => v === 0)).toBe(true)
+})
+
+it('a long sound is copied to the player in steps', () => {
+  const copies: [number, number, number][] = []
+  const Base = globalThis.AudioContext
+  vi.stubGlobal(
+    'AudioContext',
+    class extends Base {
+      override createBuffer(channels: number, length: number, rate: number) {
+        const buffer = super.createBuffer(channels, length, rate)
+        buffer.copyToChannel = (part: Float32Array, channel: number, at = 0) =>
+          void copies.push([channel, at, part.length])
+        return buffer
+      }
+    },
+  )
+  const player = new Player()
+  const sound = [new Float32Array(2_500_000), new Float32Array(2_500_000)]
+  let yields = 0
+  for (const _ of player.load(sound, RATE)) yields++
+  expect(yields).toBe(6)
+  // every frame of both channels once, in order
+  for (const channel of [0, 1]) {
+    const own = copies.filter(([c]) => c === channel)
+    let next = 0
+    for (const [, at, length] of own) {
+      expect(at).toBe(next)
+      next += length
+    }
+    expect(next).toBe(2_500_000)
+  }
+  // it is there now: Play starts from it, no second copy
+  atOnce(player.load(sound, RATE))
+  player.play(sound, RATE, 0)
+  expect(copies).toHaveLength(6)
+  expect(sources).toHaveLength(1)
 })
 
 it('a save has the sound as it was when its mix began; an edit made meanwhile stays unsaved', async () => {
