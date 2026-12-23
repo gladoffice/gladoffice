@@ -6,6 +6,7 @@
 // longer side; the mask is scaled back up to the picture. The notice names the step (the
 // model's download share while it loads); its Cancel and Escape stop the cut-out's worker.
 // Blur Background finds its subject the same way (`subjectMask`).
+import '../../late/words'
 import { isPlatformCancellation } from '@gladoffice/platform'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'

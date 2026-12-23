@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Blur and Sharpen: Size, Hardness, Strength; Dodge and Burn: Size, Hardness, Range, Exposure. -->
 <script lang="ts">
+  import '../../late/words'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import BrushSize from '../BrushSize.svelte'

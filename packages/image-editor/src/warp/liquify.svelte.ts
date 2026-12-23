@@ -5,6 +5,7 @@
 // pixel takes its colour from (bilinear in the field and in the picture); the preview is
 // redrawn where the field changed, once a frame. OK applies as one undo step, Cancel leaves
 // the layer as it was.
+import '../late/words'
 import type { TileEdit } from '../history'
 import { Adjustments, type Pending } from '../pending'
 import { sample, type Pixels } from '../pixels'
