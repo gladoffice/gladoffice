@@ -12,6 +12,7 @@ const METHODS = [
   'undoRun',
   'verifyResponse',
   'assess',
+  'listen',
 ] as const satisfies readonly Method[]
 
 /**
