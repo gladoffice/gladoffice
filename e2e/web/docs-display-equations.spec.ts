@@ -72,11 +72,11 @@ test('every display equation has at least a line of text to itself', async ({ pa
     [...el.querySelectorAll('p, .doc-protected-formula')].map((block) => ({
       height: block.getBoundingClientRect().height,
       maths: [...block.querySelectorAll('math')].map((math) => {
-        const { x, y, height } = math.getBoundingClientRect()
-        return { x, y, height }
+        const { x, y } = math.getBoundingClientRect()
+        return { x, y }
       }),
     })),
-  )) as { height: number; maths: Pick<Box, 'x' | 'y' | 'height'>[] }[]
+  )) as { height: number; maths: Pick<Box, 'x' | 'y'>[] }[]
   const line = plain!.height
   const step = (block: typeof plain) => block!.maths[1]!.y - block!.maths[0]!.y
   expect(Math.abs(one!.height - line)).toBeLessThan(2)
@@ -84,9 +84,9 @@ test('every display equation has at least a line of text to itself', async ({ pa
   expect(step(two)).toBeGreaterThan(line * 0.9)
   // m:jc left: both start at the same edge, whatever their widths
   expect(Math.abs(left!.maths[1]!.x - left!.maths[0]!.x)).toBeLessThan(2)
-  // a taller equation has a taller line
-  expect(fractions!.maths[0]!.height).toBeGreaterThan(line)
-  expect(step(fractions)).toBeGreaterThanOrEqual(fractions!.maths[0]!.height - 0.5)
+  // a taller equation has a taller line; the block tells, as Firefox gives `math` a text box
+  expect(fractions!.height).toBeGreaterThan(2 * line + 8)
+  expect(Math.abs(step(fractions) - fractions!.height / 2)).toBeLessThan(2)
 })
 
 test('two display equations in a paragraph each show Edit on their own line', async ({ page }) => {
