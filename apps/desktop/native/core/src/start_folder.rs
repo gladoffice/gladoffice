@@ -298,7 +298,8 @@ mod tests {
         assert_eq!(choose(None, None, || Some(documents), || Some(home.clone())), Some(home));
     }
 
-    #[cfg(unix)]
+    // APFS refuses such a name
+    #[cfg(all(unix, not(target_os = "macos")))]
     #[test]
     fn a_folder_whose_name_is_not_unicode_is_skipped() {
         use std::os::unix::ffi::OsStrExt;
