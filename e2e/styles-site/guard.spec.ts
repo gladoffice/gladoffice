@@ -12,19 +12,16 @@ test('no page reaches a live site, in the test’s own context or in one it open
     const foreign = outsideRequests(p)
     const all = outsideRequests(p, { ours: true })
     await p.goto('/styles/calendar')
-    const ask = (url: string) =>
-      p.evaluate((src) => {
-        new Image().src = src
-      }, url)
     // the live site would answer 404
     const ours = 'https://img0.gladoffice.com/no-such-picture.webp'
     const answered = p.waitForResponse(ours)
-    await ask(ours)
+    await p.evaluate((src) => {
+      new Image().src = src
+    }, ours)
     expect((await answered).status()).toBe(204)
-    const other = 'https://example.com/picture.webp'
-    const refused = p.waitForEvent('requestfailed', (request) => request.url() === other)
-    await ask(other)
-    await refused
+    // opened, not drawn: the page's own policy would stop the picture before guard.ts does
+    const other = 'https://example.com/'
+    await expect(p.goto(other)).rejects.toThrow()
     expect(foreign).toEqual([other])
     expect(all).toEqual(expect.arrayContaining([ours, other]))
   }
