@@ -1,0 +1,113 @@
+{
+  "title": "GladOffice-Desktop-App und Browsererweiterung | GladOffice",
+  "description": "Installieren Sie die GladOffice-Desktop-App unter Windows oder Linux, halten Sie sie aktuell, sehen Sie, wie sie sich von der Web-App unterscheidet, und erfahren Sie, was die Browsererweiterung tut.",
+  "h1": "Desktop-App und Browsererweiterung",
+  "lead": "Die Desktop-App ist GladOffice in einem eigenen Fenster, mit allem, was zum Öffnen, Konvertieren und Speichern von Dateien nötig ist. Die Browsererweiterung verbindet nur KI-Werkzeuge auf Ihrem Computer mit GladOffice in Ihrem Browser.",
+  "glyph": "monitor-down",
+  "sections": [
+    {
+      "h2": "Desktop-App installieren",
+      "steps": [
+        {
+          "title": "Herunterladen",
+          "text": "Klicken Sie in der oberen Leiste auf **Download und Speicher**. Die Desktop-Spalte bietet ein Installationsprogramm für Windows und zwei Downloads für Linux, ein AppImage und ein `.deb`, Ihr eigenes System zuerst."
+        },
+        {
+          "title": "Unter Windows",
+          "text": "Führen Sie das Installationsprogramm aus. Es installiert nur für Ihr Benutzerkonto und braucht keine Administratorrechte. Die Windows-App ist eine Testversion, und ihr Installationsprogramm ist noch nicht signiert. Deshalb meldet Windows möglicherweise **Der Computer wurde durch Windows geschützt** und nennt einen unbekannten Herausgeber. Wenn Sie die Datei von GladOffice heruntergeladen haben, wählen Sie **Weitere Informationen**, prüfen Sie, dass es sich um GladOffice handelt, und wählen Sie dann **Trotzdem ausführen**."
+        },
+        {
+          "title": "Unter Linux",
+          "text": "Installieren Sie das `.deb` mit Ihrer Softwareverwaltung, oder führen Sie `sudo apt install ./GladOffice-linux-amd64.deb` in dem Ordner aus, in den Sie es heruntergeladen haben. Dabei wird die Paketquelle von GladOffice hinzugefügt, damit die Aktualisierung Ihres Systems die App aktuell hält. Wenn vorher gefragt wird, können Sie ablehnen. Ein AppImage muss nicht installiert werden: Machen Sie die Datei ausführbar und starten Sie sie."
+        }
+      ],
+      "list": [
+        {
+          "text": "Eine Version für macOS gibt es noch nicht."
+        },
+        {
+          "text": "Weitere Linux-Pakete, ein `.rpm` und ein Flatpak, kommen mit der Beta-Version. Bis dahin läuft das AppImage auf Fedora und anderen Systemen.",
+          "coming": true
+        }
+      ]
+    },
+    {
+      "h2": "Unterschiede zur Web-App",
+      "list": [
+        {
+          "text": "Alles, was zum Öffnen, Konvertieren und Speichern eines Dokuments nötig ist, steckt in der App: der Dokumentkonverter, die Texterkennung in allen 21 Sprachen und **Hintergrund entfernen**. Nichts davon wird erst beim ersten Gebrauch heruntergeladen."
+        },
+        {
+          "text": "**Intelligent entrauschen** im Bildeditor lädt sein Modell dagegen bei der ersten Verwendung von der GladOffice-Website herunter."
+        },
+        {
+          "text": "Vorlagen, Bilder aus der Bibliothek und GladOffice-Schriften kommen weiterhin bei der ersten Verwendung von den GladOffice-Websites und bleiben im Zwischenspeicher der App. Ein Dokument, das nur die Schriften Ihres Systems und keine Bibliotheksbilder verwendet, funktioniert vollständig ohne Verbindung."
+        },
+        {
+          "text": "In den **Einstellungen** lädt **Offline-Nutzung** Vorlagen, Bilder und Schriften im Voraus herunter. **Vollständig offline arbeiten (ohne Netzwerk)** unterbindet jede Anfrage ins Internet, auch die Suche nach Updates."
+        },
+        {
+          "text": "Öffnen und Speichern nutzen die Dialoge Ihres Systems, und Speichern schreibt in die Datei, die Sie geöffnet haben. Die App liest und schreibt nur die Dateien und Ordner, die Sie ausgewählt haben."
+        },
+        {
+          "text": "Das Windows-Installationsprogramm und das `.deb` registrieren GladOffice für die Office-, OpenDocument-, PDF-, Text-, Markdown-, Musik- und GladOffice-Dateien, die es öffnet, sodass Ihr Dateimanager anbietet, sie damit zu öffnen. Ein AppImage registriert von sich aus nichts."
+        },
+        {
+          "text": "Unter **Versionsverlauf…** zeichnet **Verlauf in einem Ordner speichern…** jedes Speichern eines Dokuments als git-Commit auf. Die Commits werden nicht signiert, auch wenn in git `commit.gpgsign` aktiviert ist, denn GladOffice führt kein fremdes Programm aus."
+        },
+        {
+          "text": "Wird GladOffice gestartet, während es schon läuft, gehen die Dateien an das geöffnete Fenster."
+        },
+        {
+          "text": "Die Tab-Zeile ist die Titelleiste des Fensters, mit eigenen Schaltflächen zum Minimieren, Maximieren und Schließen."
+        }
+      ]
+    },
+    {
+      "h2": "Updates",
+      "list": [
+        {
+          "text": "Beim ersten Start des AppImage oder der Windows-App werden Sie gefragt, wie GladOffice sich aktualisieren soll: automatisch installieren (Voreinstellung), bei einer neuen Version nachfragen oder nicht suchen. Vor Ihrer Antwort wird nicht nach Updates gesucht."
+        },
+        {
+          "text": "In der App öffnet die Schaltfläche **Download und Speicher** in der oberen Leiste den Dialog **Updates und Speicher**. Er zeigt die Version und bietet **Nach Updates suchen**."
+        },
+        {
+          "text": "Wählen Sie unter **Updates** zwischen **Automatisch suchen und installieren** (Voreinstellung), **Suchen und mich benachrichtigen** und **Nicht suchen**."
+        },
+        {
+          "text": "Updates kommen aus den Veröffentlichungen von GladOffice auf GitHub. Bei automatischer Installation lädt die App eine neue Version im Hintergrund herunter und installiert sie, wenn Sie die App beenden. Jedes Update wird vor der Installation mit der eigenen Signatur von GladOffice geprüft. Besteht es die Prüfung nicht, wird es gelöscht."
+        },
+        {
+          "text": "Ein `.deb` aktualisiert sich nie selbst. Ist die Paketquelle von GladOffice (`apt.gladoffice.com`) hinzugefügt, bringt die Aktualisierung Ihres Systems neue Versionen. Ohne sie weist die App auf eine neue Version hin und bietet **Herunterladen** an."
+        }
+      ]
+    },
+    {
+      "h2": "Deinstallieren",
+      "list": [
+        {
+          "text": "Unter Windows öffnen Sie Einstellungen › Apps › Installierte Apps › GladOffice › Deinstallieren. Beim `.deb` führen Sie `sudo apt remove gladoffice` aus. Ein AppImage entfernen Sie, indem Sie seine Datei löschen."
+        }
+      ]
+    },
+    {
+      "h2": "Die Browsererweiterung",
+      "list": [
+        {
+          "text": "Mit der GladOffice-Erweiterung können KI-Werkzeuge, die auf Ihrem Computer laufen, etwa Claude Code oder Codex, in den Dokumenten arbeiten, die in GladOffice in Ihrem Browser geöffnet sind. Sie hat keinen eigenen Editor, nur ein kleines Fenster, das die Verbindung anzeigt, und eine Einstellungsseite. In den Stores für Browsererweiterungen ist sie noch nicht erhältlich."
+        },
+        {
+          "text": "Sie funktioniert nur auf gladoffice.com und verlangt zwei Berechtigungen: mit einem Programm auf Ihrem Computer zu kommunizieren und ihre eigenen Einstellungen zu speichern. Es wird nichts verbunden, bevor Sie es auf der Seite erlauben."
+        },
+        {
+          "text": "Sie braucht den Konnektor von GladOffice, ein kleines Programm, das Sie einmal installieren. Fehlt er, verlinkt ihr Fenster zur [Seite des Konnektors](/connector). Die Desktop-App braucht keine Erweiterung: KI-Werkzeuge erreichen sie über denselben Konnektor."
+        },
+        {
+          "text": "Auf ihrer Einstellungsseite befindet sich der Schalter für lokale Agenten ([KI einrichten](guides/ai)). Die Firefox-Version benötigt Firefox 140 oder neuer."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/ai", "guides/privacy"]
+}

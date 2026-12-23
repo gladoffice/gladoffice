@@ -1,0 +1,113 @@
+{
+  "title": "Apl desktop dan sambungan pelayar GladOffice | GladOffice",
+  "description": "Pasang apl desktop GladOffice pada Windows atau Linux, pastikan sentiasa terkini, lihat perbezaannya dengan apl web dan ketahui fungsi sambungan pelayar.",
+  "h1": "Apl desktop dan sambungan pelayar",
+  "lead": "Apl desktop ialah GladOffice dalam tetingkapnya sendiri, dengan semua yang diperlukan untuk membuka, menukar dan menyimpan fail. Sambungan pelayar hanya menghubungkan alat AI pada komputer anda dengan GladOffice dalam pelayar anda.",
+  "glyph": "monitor-down",
+  "sections": [
+    {
+      "h2": "Memasang apl desktop",
+      "steps": [
+        {
+          "title": "Muat turun",
+          "text": "Tekan **Muat turun dan storan** pada bar atas. Lajur desktop menawarkan pemasang untuk Windows dan dua muat turun untuk Linux, AppImage dan `.deb`, dengan sistem anda disenaraikan dahulu."
+        },
+        {
+          "title": "Pada Windows",
+          "text": "Jalankan pemasang. Ia memasang untuk akaun pengguna anda sahaja dan tidak memerlukan hak pentadbir. Apl Windows ialah versi ujian dan pemasangnya belum ditandatangani, jadi Windows mungkin memaparkan **Windows melindungi PC anda** dan menyatakan penerbit tidak diketahui. Jika anda memuat turunnya daripada GladOffice, pilih **Maklumat lanjut**, pastikan apl itu ialah GladOffice, kemudian **Jalankan juga**."
+        },
+        {
+          "title": "Pada Linux",
+          "text": "Pasang `.deb` dengan pemasang perisian anda, atau jalankan `sudo apt install ./GladOffice-linux-amd64.deb` dalam folder tempat anda memuat turunnya. Pakej ini menambah repositori pakej GladOffice supaya pengemas kini sistem memastikan apl sentiasa terkini; jika ditanya terlebih dahulu, anda boleh menolak. AppImage tidak perlu dipasang: jadikan fail itu boleh dilaksanakan dan mulakannya."
+        }
+      ],
+      "list": [
+        {
+          "text": "Belum ada versi untuk macOS."
+        },
+        {
+          "text": "Pakej Linux lain, `.rpm` dan Flatpak, akan hadir dalam keluaran Beta. Sehingga itu, AppImage berjalan pada Fedora dan sistem lain.",
+          "coming": true
+        }
+      ]
+    },
+    {
+      "h2": "Perbezaan dengan apl web",
+      "list": [
+        {
+          "text": "Semua yang diperlukan untuk membuka, menukar dan menyimpan dokumen ada di dalam apl: penukar dokumen, pengecaman teks dalam kesemua 21 bahasa dan **Alih keluar latar belakang**. Tiada satu pun dimuat turun semasa penggunaan pertama."
+        },
+        {
+          "text": "Namun, **Pengurangan hingar pintar** dalam editor imej memuat turun modelnya dari tapak GladOffice semasa penggunaan pertama."
+        },
+        {
+          "text": "Templat, imej pustaka dan fon GladOffice masih diambil dari tapak GladOffice semasa penggunaan pertama, lalu kekal dalam cache apl. Dokumen yang hanya menggunakan fon sistem anda dan tiada imej pustaka berfungsi sepenuhnya tanpa sambungan."
+        },
+        {
+          "text": "Dalam **Tetapan**, **Penggunaan luar talian** memuat turun templat, gambar dan fon lebih awal. **Bekerja sepenuhnya di luar talian (tanpa rangkaian)** menghentikan setiap permintaan ke internet, termasuk semakan kemas kini."
+        },
+        {
+          "text": "Buka dan Simpan menggunakan dialog sistem anda, dan Simpan menulis ke fail yang anda buka. Apl hanya membaca dan menulis fail serta folder yang anda pilih."
+        },
+        {
+          "text": "Pemasang Windows dan `.deb` mendaftarkan GladOffice untuk fail Office, OpenDocument, PDF, teks, Markdown, muzik dan GladOffice yang dibukanya, jadi pengurus fail anda menawarkan untuk membukanya dengan GladOffice. AppImage tidak mendaftarkan apa-apa dengan sendirinya."
+        },
+        {
+          "text": "Dalam **Sejarah versi…**, **Simpan sejarah dalam folder…** merekodkan setiap simpanan dokumen sebagai commit git; commit itu tidak ditandatangani, walaupun `commit.gpgsign` dalam git dihidupkan, kerana GladOffice tidak menjalankan sebarang program luar."
+        },
+        {
+          "text": "Memulakan GladOffice ketika ia sudah berjalan akan menyerahkan fail kepada tetingkap yang terbuka."
+        },
+        {
+          "text": "Baris tab ialah bar tajuk tetingkap, dengan butang minimumkan, maksimumkan dan tutup tersendiri."
+        }
+      ]
+    },
+    {
+      "h2": "Kemas kini",
+      "list": [
+        {
+          "text": "Kali pertama anda memulakan AppImage atau apl Windows, ia bertanya cara GladOffice patut mengemas kini: pasang secara automatik (lalai), tanya anda apabila ada versi baharu, atau jangan semak. Ia tidak mencari kemas kini sebelum anda menjawab."
+        },
+        {
+          "text": "Dalam apl, butang **Muat turun dan storan** pada bar atas membuka **Kemas kini dan storan**, yang menunjukkan versi dan mempunyai **Semak kemas kini**."
+        },
+        {
+          "text": "Di bawah **Kemas kini**, pilih **Semak dan pasang secara automatik** (lalai), **Semak dan beritahu saya** atau **Jangan semak**."
+        },
+        {
+          "text": "Kemas kini datang daripada keluaran GladOffice di GitHub. Dengan pemasangan automatik, apl memuat turun versi baharu di latar belakang dan memasangnya apabila anda keluar daripada apl. Setiap kemas kini disemak dengan tandatangan GladOffice sendiri sebelum dipasang; yang gagal semakan akan dipadamkan."
+        },
+        {
+          "text": "`.deb` tidak pernah mengemas kini dirinya sendiri. Jika repositori GladOffice (`apt.gladoffice.com`) telah ditambah, pengemas kini sistem membawa versi baharu; tanpanya, apl memberitahu tentang versi baharu dan menawarkan **Muat turun**."
+        }
+      ]
+    },
+    {
+      "h2": "Menyahpasang",
+      "list": [
+        {
+          "text": "Pada Windows, buka Tetapan › Apl › Apl yang dipasang › GladOffice › Nyahpasang. Untuk `.deb`, jalankan `sudo apt remove gladoffice`. AppImage dibuang dengan memadamkan failnya."
+        }
+      ]
+    },
+    {
+      "h2": "Sambungan pelayar",
+      "list": [
+        {
+          "text": "Sambungan GladOffice membolehkan alat AI yang anda jalankan pada komputer, seperti Claude Code atau Codex, bekerja dalam dokumen yang dibuka dalam GladOffice pada pelayar anda. Ia tidak mempunyai editor sendiri: hanya tetingkap kecil yang menunjukkan sambungan dan halaman tetapan. Ia belum ada di gedung sambungan pelayar."
+        },
+        {
+          "text": "Ia hanya berfungsi di gladoffice.com dan meminta dua kebenaran: berkomunikasi dengan program pada komputer anda, dan menyimpan tetapannya sendiri. Tiada apa-apa disambungkan sehingga anda membenarkannya pada halaman."
+        },
+        {
+          "text": "Ia memerlukan penyambung GladOffice, program kecil yang anda pasang sekali; jika penyambung tiada, tetingkapnya memautkan ke [halaman penyambung](/connector). Apl desktop tidak memerlukan sambungan pelayar: alat AI mencapainya melalui penyambung yang sama."
+        },
+        {
+          "text": "Halaman tetapannya mempunyai suis untuk ejen setempat ([Menyediakan AI](guides/ai)). Versi Firefox memerlukan Firefox 140 atau lebih baharu."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/ai", "guides/privacy"]
+}

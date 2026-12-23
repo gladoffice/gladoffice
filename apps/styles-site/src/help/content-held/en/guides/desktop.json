@@ -19,7 +19,7 @@
         },
         {
           "title": "On Windows",
-          "text": "Run the installer. It installs for your user only and needs no administrator rights. The installer is not signed yet, so Windows may say **Windows protected your PC**: choose **More info**, check that the app is GladOffice, then **Run anyway**.",
+          "text": "Run the installer. It installs for your user only and needs no administrator rights. The Windows app is a test build, and its installer is not signed yet, so Windows may say **Windows protected your PC** and name an unknown publisher. If you downloaded it from GladOffice, choose **More info**, check that the app is GladOffice, then **Run anyway**.",
           "src": [
             "docs/spec/desktop.md › Unsigned Windows installer",
             "docs/spec/shell.md › Install (Desktop downloads)"
@@ -27,7 +27,7 @@
         },
         {
           "title": "On Linux",
-          "text": "Install the `.deb` with your software installer or `apt`. It asks once whether to add GladOffice's package repository, so that your system's updater keeps the app current. An AppImage needs no installing: make the file executable and start it.",
+          "text": "Install the `.deb` with your software installer, or run `sudo apt install ./GladOffice-linux-amd64.deb` in the folder you downloaded it to. It adds GladOffice’s package repository, so that your system’s updater keeps the app current; if it asks first, you can say no. An AppImage needs no installing: make the file executable and start it.",
           "src": [
             "docs/spec/desktop.md › Apt repository (The question)",
             "general: an AppImage is a single executable file (AppImage documentation, Running an AppImage)"
@@ -36,11 +36,10 @@
       ],
       "list": [
         {
-          "text": "A macOS version is coming once it is signed by Apple.",
-          "coming": true,
+          "text": "There is no macOS version yet.",
           "src": [
             "docs/spec/desktop.md (macOS once its signing is set up)",
-            "docs/spec/desktop-electron.md › Packaging and signing (macOS: pending the Apple Developer account)"
+            "apps/web/src/install-offer.ts DESKTOP_DOWNLOADS macos"
           ]
         },
         {
@@ -61,8 +60,19 @@
           "src": ["docs/spec/desktop.md › What the app carries, Web-only features"]
         },
         {
+          "text": "The image editor’s **Smart Denoise** does download its model from GladOffice’s site, the first time you use it.",
+          "src": ["docs/spec/desktop.md › What the app carries (Two models on first use)"]
+        },
+        {
           "text": "Templates, library pictures and GladOffice fonts still come from GladOffice's sites the first time you use them, and stay in the app's cache. A document that uses only your system's fonts and no library pictures works fully without a connection.",
           "src": ["docs/spec/desktop.md › What the app carries (No service worker)"]
+        },
+        {
+          "text": "In **Settings**, **Offline use** downloads templates, pictures and fonts ahead of time. **Work fully offline (no network)** stops every request to the internet, update checks included.",
+          "src": [
+            "docs/spec/desktop.md › Offline mode",
+            "apps/web/src/settings/locales/en.ts settingsOffline, settingsOfflineNoNetwork"
+          ]
         },
         {
           "text": "Open and Save use your system's own dialogs, and Save writes to the file you opened. The app reads and writes only the files and folders you picked.",
@@ -73,7 +83,7 @@
           ]
         },
         {
-          "text": "The Windows installer and the `.deb` register GladOffice for the Office, OpenDocument, PDF, text, Markdown, music and GladOffice files it opens, so they open from your file manager. An AppImage registers nothing by itself.",
+          "text": "The Windows installer and the `.deb` register GladOffice for the Office, OpenDocument, PDF, text, Markdown, music and GladOffice files it opens, so your file manager offers to open them with it. An AppImage registers nothing by itself.",
           "src": [
             "docs/spec/desktop.md › Native integration (File associations)",
             "apps/desktop/electron-builder.json fileAssociations"
@@ -121,7 +131,7 @@
           ]
         },
         {
-          "text": "Updates come from GladOffice's releases on GitHub. Installing automatically, the app downloads a new version in the background and it runs from the next start. Every update is checked against GladOffice's own signature before it is installed; one that fails the check is deleted.",
+          "text": "Updates come from GladOffice’s releases on GitHub. Installing automatically, the app downloads a new version in the background and installs it when you quit the app. Every update is checked against GladOffice’s own signature before it is installed; one that fails the check is deleted.",
           "src": [
             "docs/spec/desktop.md › Updates (Source, What a new version leads to)",
             "docs/spec/desktop-electron.md › Updates (Our own signature check)",
@@ -129,7 +139,7 @@
           ]
         },
         {
-          "text": "A `.deb` never updates itself. With GladOffice's repository added, your system's updater brings new versions; without it, the app tells you about one and offers **Download**.",
+          "text": "A `.deb` never updates itself. With GladOffice’s repository (`apt.gladoffice.com`) added, your system’s updater brings new versions; without it, the app tells you about one and offers **Download**.",
           "src": [
             "docs/spec/desktop.md › Updates (a .deb never updates itself), Apt repository",
             "apps/desktop (cargo test) a_deb_install_never_updates_itself"
@@ -153,10 +163,11 @@
       "h2": "The browser extension",
       "list": [
         {
-          "text": "The GladOffice extension lets AI tools you run on your computer, such as Claude Code or Codex, work in the documents open in GladOffice in your browser. It has no editor of its own: just a small window that shows the connection and a settings page.",
+          "text": "The GladOffice extension lets AI tools you run on your computer, such as Claude Code or Codex, work in the documents open in GladOffice in your browser. It has no editor of its own: just a small window that shows the connection and a settings page. It is not in the browser extension stores yet.",
           "src": [
             "docs/spec/browser-bridge.md › Shape, Extension (W2c: background, content script, popup, options page)",
-            "docs/spec/agent-connector.md › Browser path: install flow"
+            "docs/spec/agent-connector.md › Browser path: install flow",
+            "TODO.md: CHROME_STORE_EXTENSION_IDS once the extension is in the stores"
           ]
         },
         {

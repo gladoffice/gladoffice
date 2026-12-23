@@ -1,0 +1,113 @@
+{
+  "title": "Desktopová aplikace a rozšíření prohlížeče GladOffice | GladOffice",
+  "description": "Nainstalujte desktopovou aplikaci GladOffice ve Windows nebo Linuxu, udržujte ji aktuální, podívejte se, čím se liší od webové aplikace, a zjistěte, k čemu slouží rozšíření prohlížeče.",
+  "h1": "Desktopová aplikace a rozšíření prohlížeče",
+  "lead": "Desktopová aplikace je GladOffice ve vlastním okně se vším potřebným pro otevírání, převod a ukládání souborů. Rozšíření prohlížeče pouze propojuje nástroje AI ve vašem počítači s GladOffice ve vašem prohlížeči.",
+  "glyph": "monitor-down",
+  "sections": [
+    {
+      "h2": "Instalace desktopové aplikace",
+      "steps": [
+        {
+          "title": "Stažení",
+          "text": "Klikněte v horní liště na **Stažení a úložiště**. Sloupec desktopové aplikace nabízí instalátor pro Windows a dva soubory pro Linux, AppImage a `.deb`, přičemž váš systém je uveden první."
+        },
+        {
+          "title": "Ve Windows",
+          "text": "Spusťte instalátor. Instaluje jen pro váš uživatelský účet a nepotřebuje práva správce. Aplikace pro Windows je testovací verze a její instalátor zatím není podepsaný, takže Windows mohou zobrazit **Systém Windows ochránil váš počítač** a uvést neznámého vydavatele. Pokud jste ho stáhli od GladOffice, zvolte **Další informace**, ověřte, že jde o GladOffice, a pak **Přesto spustit**."
+        },
+        {
+          "title": "V Linuxu",
+          "text": "Nainstalujte balíček `.deb` správcem softwaru, nebo ve složce, kam jste ho stáhli, spusťte `sudo apt install ./GladOffice-linux-amd64.deb`. Přidá repozitář balíčků GladOffice, takže aktualizace systému udržují aplikaci aktuální; pokud se vás nejdřív zeptá, můžete odmítnout. AppImage se neinstaluje: nastavte souboru právo ke spuštění a spusťte ho."
+        }
+      ],
+      "list": [
+        {
+          "text": "Verze pro macOS zatím není."
+        },
+        {
+          "text": "Další balíčky pro Linux, `.rpm` a Flatpak, přijdou ve verzi Beta. Do té doby AppImage funguje na Fedoře i jiných systémech.",
+          "coming": true
+        }
+      ]
+    },
+    {
+      "h2": "Čím se liší od webové aplikace",
+      "list": [
+        {
+          "text": "Vše, co dokument potřebuje k otevření, převodu a uložení, je přímo v aplikaci: převodník dokumentů, rozpoznávání textu ve všech 21 jazycích a **Odstranit pozadí**. Nic z toho se nestahuje při prvním použití."
+        },
+        {
+          "text": "**Chytré odšumění** v editoru obrázků si ale při prvním použití stáhne model z webu GladOffice."
+        },
+        {
+          "text": "Šablony, obrázky z knihovny a písma GladOffice se při prvním použití stále stahují z webů GladOffice a zůstávají v mezipaměti aplikace. Dokument, který používá jen písma vašeho systému a žádné obrázky z knihovny, funguje zcela bez připojení."
+        },
+        {
+          "text": "V **Nastavení** stáhne **Používání offline** šablony, obrázky a písma předem. **Pracovat zcela offline (bez sítě)** zastaví veškeré požadavky do internetu včetně kontroly aktualizací."
+        },
+        {
+          "text": "Otevření a uložení používají dialogová okna vašeho systému a ukládá se do souboru, který jste otevřeli. Aplikace čte a zapisuje jen soubory a složky, které jste vybrali."
+        },
+        {
+          "text": "Instalátor pro Windows a balíček `.deb` zaregistrují GladOffice pro soubory Office, OpenDocument, PDF, textové, Markdown, hudební a GladOffice, které otevírá, takže je správce souborů nabídne otevřít v něm. AppImage sám nic neregistruje."
+        },
+        {
+          "text": "V okně **Historie verzí…** zaznamenává volba **Uchovávat historii ve složce…** každé uložení dokumentu jako commit v gitu; commity nejsou podepsané, ani když je v gitu zapnuté `commit.gpgsign`, protože GladOffice nespouští žádné cizí programy."
+        },
+        {
+          "text": "Spustíte-li GladOffice, když už běží, soubory se předají otevřenému oknu."
+        },
+        {
+          "text": "Řada karet je záhlavím okna s vlastními tlačítky pro minimalizaci, maximalizaci a zavření."
+        }
+      ]
+    },
+    {
+      "h2": "Aktualizace",
+      "list": [
+        {
+          "text": "Při prvním spuštění AppImage nebo aplikace pro Windows se vás aplikace zeptá, jak se má GladOffice aktualizovat: instalovat automaticky (výchozí), upozornit na novou verzi, nebo nevyhledávat. Dokud neodpovíte, aktualizace nehledá."
+        },
+        {
+          "text": "V aplikaci otevře tlačítko **Stažení a úložiště** v horní liště okno **Aktualizace a úložiště**, které ukazuje verzi a nabízí **Vyhledat aktualizace**."
+        },
+        {
+          "text": "V části **Aktualizace** zvolte **Vyhledávat a instalovat automaticky** (výchozí), **Vyhledávat a upozornit** nebo **Nevyhledávat**."
+        },
+        {
+          "text": "Aktualizace pocházejí z vydání GladOffice na GitHubu. Při automatické instalaci aplikace stáhne novou verzi na pozadí a nainstaluje ji, když aplikaci ukončíte. Každá aktualizace se před instalací ověřuje vlastním podpisem GladOffice; ta, která ověřením neprojde, se smaže."
+        },
+        {
+          "text": "Balíček `.deb` se nikdy neaktualizuje sám. S přidaným repozitářem GladOffice (`apt.gladoffice.com`) přinášejí nové verze aktualizace systému; bez něj aplikace na novou verzi upozorní a nabídne **Stáhnout**."
+        }
+      ]
+    },
+    {
+      "h2": "Odinstalace",
+      "list": [
+        {
+          "text": "Ve Windows otevřete Nastavení › Aplikace › Nainstalované aplikace › GladOffice › Odinstalovat. U balíčku `.deb` spusťte `sudo apt remove gladoffice`. AppImage odstraníte smazáním jeho souboru."
+        }
+      ]
+    },
+    {
+      "h2": "Rozšíření prohlížeče",
+      "list": [
+        {
+          "text": "Rozšíření GladOffice umožňuje nástrojům AI spuštěným ve vašem počítači, například Claude Code nebo Codex, pracovat v dokumentech otevřených v GladOffice v prohlížeči. Nemá vlastní editor, jen malé okno se stavem připojení a stránku nastavení. V obchodech s rozšířeními prohlížečů zatím není."
+        },
+        {
+          "text": "Funguje jen na gladoffice.com a žádá o dvě oprávnění: komunikovat s programem ve vašem počítači a ukládat vlastní nastavení. Nic se nepřipojí, dokud to na stránce nepovolíte."
+        },
+        {
+          "text": "Potřebuje konektor GladOffice, malý program, který nainstalujete jednou; když chybí, okno rozšíření odkáže na [stránku konektoru](/connector). Desktopová aplikace rozšíření nepotřebuje: nástroje AI se k ní připojují stejným konektorem."
+        },
+        {
+          "text": "Na stránce nastavení rozšíření je přepínač místních agentů ([Nastavení AI](guides/ai)). Verze pro Firefox vyžaduje Firefox 140 nebo novější."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/ai", "guides/privacy"]
+}

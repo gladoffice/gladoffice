@@ -1,0 +1,113 @@
+{
+  "title": "Aplikasi desktop dan ekstensi browser GladOffice | GladOffice",
+  "description": "Pasang aplikasi desktop GladOffice di Windows atau Linux, jaga agar tetap mutakhir, lihat bedanya dengan aplikasi web, dan pelajari fungsi ekstensi browser.",
+  "h1": "Aplikasi desktop dan ekstensi browser",
+  "lead": "Aplikasi desktop adalah GladOffice dalam jendelanya sendiri, lengkap dengan semua yang diperlukan untuk membuka, mengonversi, dan menyimpan file. Ekstensi browser hanya menghubungkan alat AI di komputer Anda dengan GladOffice di browser.",
+  "glyph": "monitor-down",
+  "sections": [
+    {
+      "h2": "Memasang aplikasi desktop",
+      "steps": [
+        {
+          "title": "Unduh",
+          "text": "Tekan **Unduhan & penyimpanan** di bilah atas. Kolom desktop menawarkan penginstal untuk Windows dan dua unduhan untuk Linux, AppImage dan `.deb`, dengan sistem Anda di urutan pertama."
+        },
+        {
+          "title": "Di Windows",
+          "text": "Jalankan penginstal. Aplikasi dipasang hanya untuk akun pengguna Anda dan tidak memerlukan hak administrator. Aplikasi Windows masih berupa versi uji coba dan penginstalnya belum ditandatangani, sehingga Windows mungkin menampilkan **Windows melindungi PC Anda** dan menyebut penerbit tidak dikenal. Jika Anda mengunduhnya dari GladOffice, pilih **Info selengkapnya**, pastikan aplikasinya GladOffice, lalu **Tetap jalankan**."
+        },
+        {
+          "title": "Di Linux",
+          "text": "Pasang `.deb` dengan penginstal perangkat lunak Anda, atau jalankan `sudo apt install ./GladOffice-linux-amd64.deb` di folder tempat Anda mengunduhnya. Paket ini menambahkan repositori paket GladOffice agar pembaru sistem menjaga aplikasi tetap mutakhir; jika ditanya lebih dulu, Anda boleh menolak. AppImage tidak perlu dipasang: jadikan file dapat dieksekusi lalu jalankan."
+        }
+      ],
+      "list": [
+        {
+          "text": "Belum ada versi untuk macOS."
+        },
+        {
+          "text": "Paket Linux lain, `.rpm` dan Flatpak, akan hadir di rilis Beta. Sampai saat itu, AppImage berjalan di Fedora dan sistem lain.",
+          "coming": true
+        }
+      ]
+    },
+    {
+      "h2": "Bedanya dengan aplikasi web",
+      "list": [
+        {
+          "text": "Semua yang diperlukan dokumen untuk dibuka, dikonversi, dan disimpan ada di dalam aplikasi: pengonversi dokumen, pengenalan teks dalam seluruh 21 bahasa, dan **Hapus latar belakang**. Tidak satu pun diunduh saat pertama kali dipakai."
+        },
+        {
+          "text": "Namun, **Pengurangan derau cerdas** di editor gambar mengunduh modelnya dari situs GladOffice saat pertama kali dipakai."
+        },
+        {
+          "text": "Templat, gambar pustaka, dan font GladOffice tetap diambil dari situs GladOffice saat pertama kali dipakai, lalu disimpan di cache aplikasi. Dokumen yang hanya memakai font sistem Anda dan tanpa gambar pustaka berfungsi penuh tanpa koneksi."
+        },
+        {
+          "text": "Di **Pengaturan**, **Penggunaan luring** mengunduh templat, gambar, dan font lebih dulu. **Bekerja sepenuhnya luring (tanpa jaringan)** menghentikan semua permintaan ke internet, termasuk pemeriksaan pembaruan."
+        },
+        {
+          "text": "Buka dan Simpan memakai dialog sistem Anda, dan Simpan menulis ke file yang Anda buka. Aplikasi hanya membaca dan menulis file serta folder yang Anda pilih."
+        },
+        {
+          "text": "Penginstal Windows dan `.deb` mendaftarkan GladOffice untuk file Office, OpenDocument, PDF, teks, Markdown, musik, dan file GladOffice yang dapat dibukanya, sehingga pengelola file menawarkan untuk membukanya dengan GladOffice. AppImage tidak mendaftarkan apa pun dengan sendirinya."
+        },
+        {
+          "text": "Di **Riwayat versi…**, **Simpan riwayat di folder…** mencatat setiap penyimpanan dokumen sebagai commit git; commit tersebut tidak ditandatangani, sekalipun `commit.gpgsign` di git aktif, karena GladOffice tidak menjalankan program luar."
+        },
+        {
+          "text": "Jika GladOffice dijalankan saat sudah berjalan, file diteruskan ke jendela yang terbuka."
+        },
+        {
+          "text": "Deretan tab adalah bilah judul jendela, dengan tombol minimalkan, maksimalkan, dan tutup sendiri."
+        }
+      ]
+    },
+    {
+      "h2": "Pembaruan",
+      "list": [
+        {
+          "text": "Saat pertama kali menjalankan AppImage atau aplikasi Windows, aplikasi menanyakan cara GladOffice harus diperbarui: pasang otomatis (bawaan), tanyakan jika ada versi baru, atau jangan periksa. Aplikasi tidak mencari pembaruan sebelum Anda menjawab."
+        },
+        {
+          "text": "Di aplikasi, tombol **Unduhan & penyimpanan** di bilah atas membuka **Pembaruan & penyimpanan**, yang menampilkan versi dan memiliki **Periksa pembaruan**."
+        },
+        {
+          "text": "Di bawah **Pembaruan**, pilih **Periksa dan pasang otomatis** (bawaan), **Periksa dan beri tahu saya**, atau **Jangan periksa**."
+        },
+        {
+          "text": "Pembaruan berasal dari rilis GladOffice di GitHub. Pada pemasangan otomatis, aplikasi mengunduh versi baru di latar belakang dan memasangnya saat Anda keluar dari aplikasi. Setiap pembaruan diperiksa dengan tanda tangan GladOffice sendiri sebelum dipasang; yang tidak lolos pemeriksaan dihapus."
+        },
+        {
+          "text": "`.deb` tidak pernah memperbarui dirinya sendiri. Jika repositori GladOffice (`apt.gladoffice.com`) sudah ditambahkan, pembaru sistem membawa versi baru; tanpa itu, aplikasi memberi tahu adanya versi baru dan menawarkan **Unduh**."
+        }
+      ]
+    },
+    {
+      "h2": "Menghapus instalasi",
+      "list": [
+        {
+          "text": "Di Windows, buka Pengaturan › Aplikasi › Aplikasi terinstal › GladOffice › Uninstal. Untuk `.deb`, jalankan `sudo apt remove gladoffice`. AppImage dihapus dengan menghapus filenya."
+        }
+      ]
+    },
+    {
+      "h2": "Ekstensi browser",
+      "list": [
+        {
+          "text": "Ekstensi GladOffice memungkinkan alat AI yang Anda jalankan di komputer, seperti Claude Code atau Codex, bekerja dalam dokumen yang terbuka di GladOffice di browser. Ekstensi ini tidak punya editor sendiri: hanya jendela kecil yang menampilkan koneksi dan halaman pengaturan. Ekstensi ini belum tersedia di toko ekstensi browser."
+        },
+        {
+          "text": "Ekstensi hanya berfungsi di gladoffice.com dan meminta dua izin: berkomunikasi dengan program di komputer Anda, dan menyimpan pengaturannya sendiri. Tidak ada yang terhubung sampai Anda mengizinkannya di halaman."
+        },
+        {
+          "text": "Ekstensi memerlukan konektor GladOffice, program kecil yang dipasang sekali; jika konektor belum ada, jendelanya menautkan ke [halaman konektor](/connector). Aplikasi desktop tidak memerlukan ekstensi: alat AI menjangkaunya melalui konektor yang sama."
+        },
+        {
+          "text": "Halaman pengaturan ekstensi memuat sakelar untuk agen lokal ([Menyiapkan AI](guides/ai)). Versi Firefox memerlukan Firefox 140 atau yang lebih baru."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/ai", "guides/privacy"]
+}

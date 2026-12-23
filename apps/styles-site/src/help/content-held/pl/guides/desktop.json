@@ -1,0 +1,113 @@
+{
+  "title": "Aplikacja komputerowa i rozszerzenie przeglądarki GladOffice | GladOffice",
+  "description": "Zainstaluj aplikację komputerową GladOffice w systemie Windows lub Linux, aktualizuj ją, zobacz, czym różni się od aplikacji w przeglądarce, i dowiedz się, do czego służy rozszerzenie przeglądarki.",
+  "h1": "Aplikacja komputerowa i rozszerzenie przeglądarki",
+  "lead": "Aplikacja komputerowa to GladOffice we własnym oknie, ze wszystkim, co potrzebne do otwierania, konwertowania i zapisywania plików. Rozszerzenie przeglądarki służy tylko do łączenia narzędzi AI na Twoim komputerze z GladOffice w przeglądarce.",
+  "glyph": "monitor-down",
+  "sections": [
+    {
+      "h2": "Instalowanie aplikacji komputerowej",
+      "steps": [
+        {
+          "title": "Pobierz ją",
+          "text": "Kliknij **Pobieranie i pamięć** na górnym pasku. Kolumna aplikacji komputerowej zawiera instalator dla systemu Windows i dwa pliki dla systemu Linux, AppImage oraz `.deb`, przy czym Twój system jest na początku."
+        },
+        {
+          "title": "W systemie Windows",
+          "text": "Uruchom instalator. Instaluje aplikację tylko dla Twojego konta i nie wymaga uprawnień administratora. Aplikacja dla systemu Windows to wersja testowa, a jej instalator nie jest jeszcze podpisany, więc system może wyświetlić komunikat **System Windows ochronił ten komputer** i wskazać nieznanego wydawcę. Jeśli plik pochodzi od GladOffice, wybierz **Więcej informacji**, sprawdź, czy to aplikacja GladOffice, a potem **Uruchom mimo to**."
+        },
+        {
+          "title": "W systemie Linux",
+          "text": "Zainstaluj pakiet `.deb` w menedżerze oprogramowania albo uruchom `sudo apt install ./GladOffice-linux-amd64.deb` w folderze, do którego go pobrano. Pakiet dodaje repozytorium GladOffice, dzięki czemu aktualizator systemu utrzymuje aplikację w aktualnej wersji; jeśli przedtem pojawi się pytanie, możesz odmówić. AppImage nie wymaga instalacji: nadaj plikowi prawo do uruchamiania i go uruchom."
+        }
+      ],
+      "list": [
+        {
+          "text": "Nie ma jeszcze wersji dla systemu macOS."
+        },
+        {
+          "text": "Kolejne pakiety dla systemu Linux, `.rpm` i Flatpak, pojawią się w wersji Beta. Do tego czasu AppImage działa w systemie Fedora i innych.",
+          "coming": true
+        }
+      ]
+    },
+    {
+      "h2": "Czym różni się od aplikacji w przeglądarce",
+      "list": [
+        {
+          "text": "Wszystko, czego potrzeba do otwarcia, konwersji i zapisania dokumentu, znajduje się w aplikacji: konwerter dokumentów, rozpoznawanie tekstu we wszystkich 21 językach i **Usuń tło**. Nic z tego nie jest pobierane przy pierwszym użyciu."
+        },
+        {
+          "text": "Natomiast **Inteligentne odszumianie** w edytorze obrazów przy pierwszym użyciu pobiera swój model ze strony GladOffice."
+        },
+        {
+          "text": "Szablony, obrazy z biblioteki i czcionki GladOffice nadal są pobierane z witryn GladOffice przy pierwszym użyciu i zostają w pamięci podręcznej aplikacji. Dokument, który używa tylko czcionek Twojego systemu i żadnych obrazów z biblioteki, działa w pełni bez połączenia."
+        },
+        {
+          "text": "W obszarze **Ustawienia** funkcja **Korzystanie offline** pobiera z wyprzedzeniem szablony, obrazy i czcionki. **Pracuj całkowicie offline (bez sieci)** blokuje wszystkie połączenia z internetem, także sprawdzanie aktualizacji."
+        },
+        {
+          "text": "Otwieranie i zapisywanie korzysta z okien dialogowych Twojego systemu, a zapis trafia do otwartego pliku. Aplikacja odczytuje i zapisuje tylko wybrane przez Ciebie pliki i foldery."
+        },
+        {
+          "text": "Instalator dla systemu Windows i pakiet `.deb` rejestrują GladOffice dla otwieranych przez niego plików Office, OpenDocument, PDF, tekstowych, Markdown, muzycznych i GladOffice, dzięki czemu menedżer plików proponuje otwarcie ich w tej aplikacji. AppImage sam niczego nie rejestruje."
+        },
+        {
+          "text": "W oknie **Historia wersji…** opcja **Zachowuj historię w folderze…** rejestruje każde zapisanie dokumentu jako commit git; commity nie są podpisywane, także przy włączonym w git ustawieniu `commit.gpgsign`, ponieważ GladOffice nie uruchamia żadnych zewnętrznych programów."
+        },
+        {
+          "text": "Uruchomienie GladOffice, gdy już działa, przekazuje pliki do otwartego okna."
+        },
+        {
+          "text": "Wiersz kart jest paskiem tytułu okna i ma własne przyciski minimalizowania, maksymalizowania i zamykania."
+        }
+      ]
+    },
+    {
+      "h2": "Aktualizacje",
+      "list": [
+        {
+          "text": "Przy pierwszym uruchomieniu AppImage lub aplikacji dla systemu Windows zobaczysz pytanie, jak GladOffice ma się aktualizować: instalować automatycznie (domyślnie), pytać, gdy pojawi się nowa wersja, czy nie sprawdzać. Przed Twoją odpowiedzią aplikacja nie szuka aktualizacji."
+        },
+        {
+          "text": "W aplikacji przycisk **Pobieranie i pamięć** na górnym pasku otwiera okno **Aktualizacje i pamięć**, które pokazuje wersję i zawiera przycisk **Sprawdź dostępność aktualizacji**."
+        },
+        {
+          "text": "W sekcji **Aktualizacje** wybierz **Sprawdzaj i instaluj automatycznie** (domyślnie), **Sprawdzaj i powiadamiaj mnie** albo **Nie sprawdzaj**."
+        },
+        {
+          "text": "Aktualizacje pochodzą z wydań GladOffice w serwisie GitHub. Przy instalacji automatycznej aplikacja pobiera nową wersję w tle i instaluje ją, gdy zamkniesz aplikację. Każda aktualizacja jest przed instalacją sprawdzana z własnym podpisem GladOffice; ta, która nie przejdzie kontroli, zostaje usunięta."
+        },
+        {
+          "text": "Pakiet `.deb` nigdy nie aktualizuje się sam. Jeśli dodano repozytorium GladOffice (`apt.gladoffice.com`), nowe wersje przynosi aktualizator systemu; bez niego aplikacja informuje o nowej wersji i oferuje **Pobierz**."
+        }
+      ]
+    },
+    {
+      "h2": "Odinstalowywanie",
+      "list": [
+        {
+          "text": "W systemie Windows otwórz Ustawienia › Aplikacje › Zainstalowane aplikacje › GladOffice › Odinstaluj. Pakiet `.deb` usuniesz poleceniem `sudo apt remove gladoffice`. AppImage usuwa się przez skasowanie pliku."
+        }
+      ]
+    },
+    {
+      "h2": "Rozszerzenie przeglądarki",
+      "list": [
+        {
+          "text": "Rozszerzenie GladOffice pozwala narzędziom AI uruchomionym na Twoim komputerze, takim jak Claude Code czy Codex, pracować w dokumentach otwartych w GladOffice w przeglądarce. Nie ma własnego edytora: tylko małe okno pokazujące połączenie i stronę ustawień. Nie jest jeszcze dostępne w sklepach z rozszerzeniami przeglądarek."
+        },
+        {
+          "text": "Działa tylko na gladoffice.com i prosi o dwa uprawnienia: komunikację z programem na Twoim komputerze oraz przechowywanie własnych ustawień. Nic się nie połączy, dopóki nie zezwolisz na to na stronie."
+        },
+        {
+          "text": "Wymaga modułu połączenia GladOffice, małego programu instalowanego jeden raz; gdy go brakuje, okno rozszerzenia prowadzi do [strony modułu połączenia](/connector). Aplikacja komputerowa nie potrzebuje rozszerzenia: narzędzia AI łączą się z nią przez ten sam moduł."
+        },
+        {
+          "text": "Na stronie ustawień rozszerzenia znajduje się przełącznik lokalnych agentów ([Konfigurowanie AI](guides/ai)). Wersja dla Firefoksa wymaga Firefoksa 140 lub nowszego."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/ai", "guides/privacy"]
+}
