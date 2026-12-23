@@ -632,12 +632,12 @@ test(".glad website: an embed's Preview loads that embed and nothing else", asyn
   await embed.click()
   await embed.locator('[data-embed-preview]').click()
   steps.preview = 'pressed'
+  // the embed's own request is seen: Preview worked, and the recorder catches what a frame asks
+  await expect
+    .poll(() => recorder.seen().map((s) => `${s.outcome} ${s.url}`))
+    .toContain(`sent https://ext-${EMBED_CASE}.example.net/player`)
   await settle(page, 5000)
   const seen = await report(testInfo, steps, new RegExp(`^ext-${EMBED_CASE}\\.`))
-  // the embed's own request is seen: Preview worked, and the recorder catches what a frame asks
-  expect(recorder.seen().map((s) => `${s.outcome} ${s.url}`)).toContain(
-    `sent https://ext-${EMBED_CASE}.example.net/player`,
-  )
   expect(
     seen.map((s) => `${s.outcome} ${s.type} ${s.url}`),
     'requests besides the embed',

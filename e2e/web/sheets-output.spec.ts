@@ -288,18 +288,21 @@ test('the print frame lays Calibri out in Carlito when Calibri is not installed'
   await fileMenu(frame, /^Print/)
   const printed = frame.frameLocator('iframe.sheets-print')
   await expect(printed.locator('.sheet-page').first()).toContainText('Item 1')
-  const widths = await printed.locator('body').evaluate((body) => {
-    const width = (family: string) => {
-      const span = body.ownerDocument.createElement('span')
-      span.style.cssText = `font: 20pt ${family}; white-space: nowrap; position: absolute`
-      span.textContent = 'The quick brown fox jumps over the lazy dog'
-      body.append(span)
-      const result = span.getBoundingClientRect().width
-      span.remove()
-      return result
-    }
-    return { calibri: width('Calibri'), arial: width('Arial') }
-  })
-  expect(widths.calibri).toBeGreaterThan(0)
-  expect(widths.calibri).toBeLessThan(widths.arial * 0.95)
+  // the frame loads its fonts after its pages are in
+  await expect(async () => {
+    const widths = await printed.locator('body').evaluate((body) => {
+      const width = (family: string) => {
+        const span = body.ownerDocument.createElement('span')
+        span.style.cssText = `font: 20pt ${family}; white-space: nowrap; position: absolute`
+        span.textContent = 'The quick brown fox jumps over the lazy dog'
+        body.append(span)
+        const result = span.getBoundingClientRect().width
+        span.remove()
+        return result
+      }
+      return { calibri: width('Calibri'), arial: width('Arial') }
+    })
+    expect(widths.calibri).toBeGreaterThan(0)
+    expect(widths.calibri).toBeLessThan(widths.arial * 0.95)
+  }).toPass({ timeout: 30_000 })
 })

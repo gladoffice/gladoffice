@@ -163,9 +163,7 @@ test('website Present scrubs, pins, stacks and follows in-page links', async ({
   // the nav link scrolls to the stack (smoothly)
   await scrollTo(site, 0)
   await site.locator('a[data-el-id="nav"]').click()
-  await expect
-    .poll(async () => Math.abs((await look(site, 'stack')).top), { timeout: 5000 })
-    .toBeLessThan(2)
+  await expect.poll(async () => Math.abs((await look(site, 'stack')).top)).toBeLessThan(2)
 })
 
 test('reduced motion: website Present shows the page as designed', async ({ page }) => {

@@ -36,6 +36,7 @@ import {
   exportFromEditor,
   fontEmbeddingAnswer,
   markSaved,
+  requestSave,
   saveTab,
   unsavedEdit,
 } from './save'
@@ -104,6 +105,9 @@ function receive(tab: Tab, data: EditorToShell): void {
     // a busy frame took it late from the tab's name field (ci.yml burn-ins, 2026-12-20)
     if (workspace.active === tab.id && !(tab.frame && document.activeElement === tab.frame))
       tab.send({ type: 'focus' })
+    if (workspace.active === tab.id && tab.saveOnMount !== undefined)
+      void saveTab(tab, tab.saveOnMount)
+    tab.saveOnMount = undefined
   } else if (data.type === 'capture-progress') {
     if (requests.get(data.requestId)?.tabId === tab.id) armCaptureTimeout(data.requestId)
   } else if (data.type === 'capture-deferred') {
@@ -183,6 +187,7 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.failureLimit = data.limit === true
       tab.newerFormat = data.newer
       tab.mounted = false
+      tab.saveOnMount = undefined
       clearTimeout(tab.autosaveTimer)
     }
   } else if (data.type === 'font-embedding') {
@@ -279,7 +284,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (data.command === 'new' || data.command === 'new-from-template')
       void fileMenuNew(tab, data.command === 'new-from-template')
     else if (data.command === 'save' || data.command === 'save-as')
-      void saveTab(tab, data.command === 'save-as', data.format ? { preselect: data.format } : {})
+      requestSave(tab, data.command === 'save-as', data.format ? { preselect: data.format } : {})
     // File › Save with note… in a git folder (docs/spec/git-folder.md)
     else if (data.command === 'save-with-note') void saveTab(tab, false, { askNote: true })
     else if (data.command === 'open') void openFiles()

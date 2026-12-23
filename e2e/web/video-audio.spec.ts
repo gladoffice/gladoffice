@@ -175,9 +175,9 @@ test.describe('Record', () => {
       (await Promise.all(asks().map((p) => p.catch(() => 0)))).reduce((a, b) => a + b, 0)
     expect(await total()).toBe(0)
     await menu.locator('[data-voice-record]').click()
-    await expect.poll(total).toBe(1)
-    // the count-in, then the meter while it records
+    // the count-in, then the meter while it records; the count-in first, as it lasts only 3 s
     await expect(menu.locator('[data-voice-count]')).toBeVisible()
+    await expect.poll(total).toBe(1)
     await expect(menu.locator('[data-voice-time]')).toBeVisible({ timeout: 10_000 })
     await expect(menu.locator('[data-voice-level]')).toBeVisible()
     await page.waitForTimeout(1200)

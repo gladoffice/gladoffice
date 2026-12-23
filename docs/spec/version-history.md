@@ -106,7 +106,9 @@ history**, the × in the header.
   showing its date and time and its size in the interface language (`formatBytes`). The newest is
   selected. A document without a version (never saved, or saved only as copies) shows
   **No versions yet. Each save of this document keeps one here, on this device.** and no
-  actions.
+  actions. The list shows at once, and is read again when the versions saves are still
+  keeping (a large file's, a git folder's commit) are kept: such a version joins it, and the
+  selection stays where it was.
 - The actions (secondary first, the primary last):
   - **Preview**: opens the version in a new tab beside the current one, named
     "_name_ (_date time_)" (`versionCopyName`), as Duplicate opens a copy (shell.md, Tab menu):
@@ -206,6 +208,8 @@ Dialog (`apps/web/tests/components/version-history-dialog.test.ts`):
 
 - `shell: the version history dialog uses the shared dialog frame and lists versions newest first`
 - `a document without versions says so and offers no action`
+- `a version a save is still keeping joins the open list once kept, and the selection stays`
+- `a version git is still committing joins the open list once made` (`version-history-git.test.ts`)
 - `Restore is disabled for a version in another format`
 - `Compare shows only for a format the editor compares and hands it the version`
 

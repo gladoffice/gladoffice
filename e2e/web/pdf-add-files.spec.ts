@@ -98,6 +98,15 @@ test('PDF ribbon has no vertical scrollbar at 1280, 1024 and 768 px', async ({ p
   const frame = await openPdf(page)
   for (const width of [1280, 1024, 768]) {
     await page.setViewportSize({ width, height: 800 })
+    // the tab strip and the groups fit the new width in the frame after the resize
+    await frame
+      .locator('body')
+      .evaluate(
+        () =>
+          new Promise<void>((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => done())),
+          ),
+      )
     for (const id of ['home', 'pages', 'convert', 'edit', 'review', 'forms', 'protect']) {
       const tab = frame.getByTestId(`tab-${id}`)
       if (!(await tab.isVisible())) {

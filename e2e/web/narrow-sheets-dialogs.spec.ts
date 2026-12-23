@@ -243,6 +243,7 @@ test('Sheets phone charts keep recommendations data and format controls usable',
 })
 
 test('Sheets phone tables pivots slicers and timelines remain operable', async ({ page }) => {
+  test.slow()
   let frame = await openSheet(page)
   await ribbon(frame, 'Insert', 'Tables', /^Table$/)
   await expect(frame.locator('.status-msg')).toContainText(/table/i)

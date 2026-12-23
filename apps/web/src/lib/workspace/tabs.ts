@@ -612,6 +612,7 @@ function armLoading(tab: Tab): void {
   tab.loadingTimer = window.setTimeout(() => {
     if (tab.closed) return
     tab.failure = true
+    tab.saveOnMount = undefined
     tab.failureLimit = false
     tab.failureStack = undefined
     tab.failureMessage = undefined

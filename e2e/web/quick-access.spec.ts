@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Save, Undo and Redo right after File in every editor (docs/spec/shell.md, Quick access).
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { editor, fallbackFileApis, insertSlideShape, type EditorRoot } from './helpers'
+import {
+  editor,
+  fallbackFileApis,
+  imageToolReady,
+  insertSlideShape,
+  type EditorRoot,
+} from './helpers'
 
 type Card =
   'code' | 'docs' | 'sheets' | 'slides' | 'design' | 'web' | 'pdf' | 'music' | 'svg' | 'image'
@@ -99,6 +105,7 @@ const cases: Record<
     async edit(root, page) {
       // a brush stroke across the blank canvas
       await page.keyboard.press('b')
+      await imageToolReady(root as Locator, 'brush')
       const box = (await root.locator('[data-pe-canvas]').boundingBox())!
       const x = box.x + box.width / 2
       const y = box.y + box.height / 2

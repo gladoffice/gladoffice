@@ -9,13 +9,20 @@
 // the picture site (docs/spec/architecture.md, Pictures site), another origin of the same
 // site in production; without it from the template files' img/ folder. Several picture
 // sites are listed in order, comma-separated, as GLADOFFICE_IMAGES_URL lists them.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readdirSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { TEMPLATE_FOLDER, templateShardFile } from '@gladoffice/templates/shards'
 import { decodeSummary } from '@gladoffice/templates/summary-core'
-import { fallbackFileApis, goOffline, repoRoot, useTemplate, watchRefusals } from './helpers'
+import {
+  editor,
+  fallbackFileApis,
+  goOffline,
+  repoRoot,
+  useTemplate,
+  watchRefusals,
+} from './helpers'
 
 const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
 let site = templateSite
@@ -39,14 +46,6 @@ const firstPicture = readdirSync(resolve(templates, 'assets/img')).find(
 // a style picture of the image library, which has a thumbnail (IMAGES.md, Style pictures)
 const styleThumb = readdirSync(resolve(templates, 'assets/img/thumb')).sort()[0]!
 
-async function designReady(page: Page) {
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  return page.frameLocator('iframe[data-editor-kind="design"]').last()
-}
-
 async function openFromGallery(page: Page, category: string, index = 0) {
   await page
     .locator('.templates-section')
@@ -55,13 +54,15 @@ async function openFromGallery(page: Page, category: string, index = 0) {
   await useTemplate(
     page.getByRole('dialog', { name: 'Template library' }).getByTestId('template-card').nth(index),
   )
-  return designReady(page)
+  return editor(page, 'design')
 }
 
 /** Every picture on the canvas loaded, and each one is document data, not a URL. */
-async function picturesInlined(frame: Awaited<ReturnType<typeof designReady>>) {
+async function picturesInlined(frame: FrameLocator) {
   // the canvas only: the editor's template library previews by URL
   const images = frame.locator('.artboard-page-shell img')
+  // a canvas not drawn yet has no picture left to load
+  await expect(frame.locator('.artboard-page-shell').first()).toBeVisible()
   await expect
     .poll(async () =>
       images.evaluateAll((all) =>
@@ -186,7 +187,7 @@ test('pictures of a further picture site come from that site', async ({ page, re
   const card = gallery.getByTestId('template-card')
   await expect(card).toHaveCount(1, { timeout: 30_000 })
   await useTemplate(card, { timeout: 30_000 })
-  expect(await picturesInlined(await designReady(page))).toBeGreaterThan(0)
+  expect(await picturesInlined(await editor(page, 'design'))).toBeGreaterThan(0)
   expect(fromSecond.some((url) => url.includes('/img1-'))).toBe(true)
   expect(refusals).toEqual([])
 })

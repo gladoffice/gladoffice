@@ -102,6 +102,8 @@ export class Tab {
     return this.recoveryFile ?? this.seed ?? this.file
   }
   mounted = $state(false)
+  /** Save (false) or Save As (true) was pressed while the editor loaded: runs once it has mounted. */
+  saveOnMount?: boolean
   /** The editor shows its own opening progress, which the loading screen must not cover. */
   openingProgress = $state(false)
   /**

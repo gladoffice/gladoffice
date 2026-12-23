@@ -65,6 +65,13 @@ async function newSheet(page: Page) {
 const ribbon = (frame: FrameLocator, command: string) =>
   frame.locator(`[data-command="ribbon.${command}"]`).first()
 
+/** Copy or Cut, and its arrival on the system clipboard (asynchronous), where Paste reads it. */
+async function toClipboard(page: Page, frame: FrameLocator, command: 'copy' | 'cut') {
+  await page.evaluate(() => navigator.clipboard.writeText('before'))
+  await ribbon(frame, command).click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).not.toBe('before')
+}
+
 test('Sheets ribbon Copy then Paste copies the values and formats', async ({
   page,
   browserName,
@@ -74,7 +81,7 @@ test('Sheets ribbon Copy then Paste copies the values and formats', async ({
   test.skip(browserName === 'webkit', "Linux WebKit's clipboard cannot be read")
   const frame = await newSheet(page)
   await select(page, frame, 'A1:B1')
-  await ribbon(frame, 'copy').click()
+  await toClipboard(page, frame, 'copy')
   await select(page, frame, 'D3')
   await ribbon(frame, 'paste').click()
   await expect.poll(() => values(frame, 'D3:E3')).toEqual([[1, 'two']])
@@ -89,7 +96,7 @@ test('Sheets ribbon Cut then Paste moves the cells', async ({ page, browserName 
   test.skip(browserName === 'webkit', "Linux WebKit's clipboard cannot be read")
   const frame = await newSheet(page)
   await select(page, frame, 'A1:B1')
-  await ribbon(frame, 'cut').click()
+  await toClipboard(page, frame, 'cut')
   await select(page, frame, 'D3')
   await ribbon(frame, 'paste').click()
   await expect.poll(() => values(frame, 'D3:E3')).toEqual([[1, 'two']])

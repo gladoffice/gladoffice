@@ -8,7 +8,14 @@
   import { t } from '../i18n/runtime.svelte'
   import { changeLanguage } from '../lib/language-switch'
   import { theme, toggleTheme } from '../lib/theme.svelte'
-  import { workspace, activeTab, activate, openFiles, saveTab, ai } from '../lib/workspace.svelte'
+  import {
+    workspace,
+    activeTab,
+    activate,
+    openFiles,
+    requestSave,
+    ai,
+  } from '../lib/workspace.svelte'
   import { createNew } from '../lib/new-link.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import { openHomePage } from '../lib/ui.svelte'
@@ -49,8 +56,8 @@
       { id: 'open', label: t('openFile'), run: () => void openFiles() },
       ...(tab
         ? [
-            { id: 'save', label: t('save'), run: () => void saveTab(tab) },
-            { id: 'save-as', label: t('saveAs'), run: () => void saveTab(tab, true) },
+            { id: 'save', label: t('save'), run: () => requestSave(tab) },
+            { id: 'save-as', label: t('saveAs'), run: () => requestSave(tab, true) },
           ]
         : []),
       { id: 'home', label: t('home'), run: () => activate('home') },

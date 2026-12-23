@@ -223,6 +223,7 @@ test('the Animate panel sets the motion policy as one undo step', async ({ page 
 })
 
 test('every kind that animates offers the motion policy', async ({ page }) => {
+  test.slow()
   await fallbackFileApis(page)
   await page.goto('/')
   for (const kind of ['Slides', 'Website', 'Design'] as const) {

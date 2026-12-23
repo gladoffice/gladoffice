@@ -233,9 +233,13 @@ test('format tooltips flip and shift inside the viewport', async ({ page }) => {
   expect(bounds!.y + bounds!.height).toBeLessThan(anchor!.y)
   await page.setViewportSize({ width: 320, height: 480 })
   await expect(tip).toBeVisible()
-  const shifted = await tip.boundingBox()
-  expect(shifted!.x).toBeGreaterThanOrEqual(8)
-  expect(shifted!.x + shifted!.width).toBeLessThanOrEqual(312)
+  // the bubble moves its tooltip when the resize event reaches the page
+  await expect
+    .poll(async () => {
+      const shifted = (await tip.boundingBox())!
+      return shifted.x >= 8 && shifted.x + shifted.width <= 312
+    })
+    .toBe(true)
 
   await page.evaluate(() => {
     localStorage.setItem('gladoffice.ui.language', 'ar')
@@ -258,6 +262,7 @@ test('format tooltips flip and shift inside the viewport', async ({ page }) => {
 test('format tooltips open by keyboard and bubble actions work with Enter and Space', async ({
   page,
 }) => {
+  test.slow()
   await page.goto('/')
   const bubble = page.locator('.card-formats.docs[data-formats="opens"]')
   await page.locator('.create-card.docs').focus()
@@ -288,6 +293,7 @@ test('format tooltips open by keyboard and bubble actions work with Enter and Sp
 
 test('touch bubble taps act and long presses explain without acting', async ({ page, browser }) => {
   test.skip(browser.browserType().name() !== 'chromium', 'Held touch input uses Chromium CDP')
+  test.slow()
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     hasTouch: true,
@@ -382,6 +388,7 @@ test('mobile home fits the viewport and keeps every editor reachable', async ({ 
 })
 
 test('drag and drop, recent reopen, persistent tabs, and dirty close cancel', async ({ page }) => {
+  test.slow()
   await page.goto('/')
   await dropFile(
     page,
@@ -566,7 +573,7 @@ test('the gallery has its address: a category in it, Back closes it', async ({ p
   await expect(page).toHaveURL(/#\/home$|\/$/)
   // the address opens it again on that category; closing leaves Home
   await page.goto('/#/templates?category=poster')
-  await expect(gallery).toBeVisible({ timeout: 15_000 })
+  await expect(gallery).toBeVisible({ timeout: TEMPLATES_LOAD })
   await expect(gallery.getByRole('heading', { name: 'Poster' })).toBeVisible()
   await gallery.getByRole('button', { name: 'Close' }).first().click()
   await expect(gallery).toBeHidden()
@@ -576,7 +583,7 @@ test('the gallery has its address: a category in it, Back closes it', async ({ p
 test('a template link opens its preview', async ({ page }) => {
   await page.goto('/#/templates/website-taipei-studio-ledger-g8195')
   const preview = page.getByRole('dialog', { name: /Taipei/ })
-  await expect(preview).toBeVisible({ timeout: 15_000 })
+  await expect(preview).toBeVisible({ timeout: TEMPLATES_LOAD })
   await expect(preview.getByRole('button', { name: 'Use this template' })).toBeVisible()
   // no Copy link and no note under Use this template: the address bar holds the link
   await expect(preview.getByRole('button', { name: 'Copy link' })).toHaveCount(0)
@@ -596,7 +603,7 @@ for (const width of [1400, 390]) {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/#/templates/website-taipei-studio-ledger-g8195')
     const preview = page.getByRole('dialog', { name: /Taipei/ })
-    await expect(preview).toBeVisible({ timeout: 15_000 })
+    await expect(preview).toBeVisible({ timeout: TEMPLATES_LOAD })
     const madeWith = preview.locator('[data-made-with]')
     await expect(madeWith).toBeVisible()
     const box = (selector: string) =>
@@ -623,7 +630,7 @@ test('the Style row shows its names together with Made with', async ({ page }) =
   })
   await page.goto('/#/templates/website-lanterns-on-the-lawn-g10720')
   const preview = page.getByRole('dialog', { name: /Lanterns/ })
-  await expect(preview).toBeVisible({ timeout: 15_000 })
+  await expect(preview).toBeVisible({ timeout: TEMPLATES_LOAD })
   // the first moment Made with shows, the Style row is there too
   const seen = await page.waitForFunction(() =>
     document.querySelector('[data-made-with]')
@@ -640,8 +647,6 @@ test('the Style row shows its names together with Made with', async ({ page }) =
   // a slow browser's round trips do not count
   const linked = await page.waitForFunction(
     () => document.querySelector('[data-styles] a') && performance.now(),
-    undefined,
-    { timeout: 5_000 },
   )
   const named = ((await linked.jsonValue()) as number) - shown
   expectBudget(expect, 'style names after Made with, ms', named, 1_000)
@@ -656,7 +661,7 @@ test('the Style row shows its names together with Made with', async ({ page }) =
 test("the preview's Uses row links to the gallery filtered by that use", async ({ page }) => {
   await page.goto('/#/templates/poster-local1000-tech-startup-liquid-blob-g20702')
   const preview = page.locator('.template-preview')
-  await expect(preview).toBeVisible({ timeout: 15_000 })
+  await expect(preview).toBeVisible({ timeout: TEMPLATES_LOAD })
   const uses = preview.locator('[data-uses]')
   await expect(uses.locator('dt')).toHaveText('Use')
   // the use names of the reviewed vocabulary (packages/templates/uses/uses.json)
@@ -676,7 +681,7 @@ test('a preview with many pages keeps its facts inside the dialog', async ({ pag
   await page.goto('/#/templates/video-how-a-wing-lifts-a-plane-g35205')
   const preview = page.locator('.template-preview')
   await expect(preview.locator('.template-preview-pages .page-thumb')).toHaveCount(11, {
-    timeout: 15_000,
+    timeout: TEMPLATES_LOAD,
   })
   const sizes = await preview.evaluate((dialog) => {
     const strip = dialog.querySelector('.template-preview-pages')!
@@ -702,7 +707,7 @@ test("the preview's language list redraws the template and opens it in that lang
   const id = 'poster-dieppe-kite-festival-g2267'
   await page.goto(`/#/templates/${id}`)
   const preview = page.getByRole('dialog', { name: 'Dieppe Kite Festival Poster' })
-  await expect(preview).toBeVisible({ timeout: 15_000 })
+  await expect(preview).toBeVisible({ timeout: TEMPLATES_LOAD })
   const list = preview.getByRole('combobox', { name: 'Language' })
   // the interface language, which the template has (the shared Select: the trigger holds
   // the value, the rows show while its list is open)
@@ -732,7 +737,7 @@ test("the preview's language list redraws the template and opens it in that lang
   // the document is in Chinese, but its name is the interface's "Untitled …" (shell.md, Names
   // never come from a template)
   const frame = await editor(page, 'design')
-  await expect(frame.locator('body')).toContainText(/[\u4e00-\u9fff]{2}/, { timeout: 20_000 })
+  await expect(frame.locator('body')).toContainText(/[\u4e00-\u9fff]{2}/)
   await expect(page.locator('.tab.design[aria-selected="true"]')).toContainText('Untitled design')
 })
 
@@ -825,7 +830,7 @@ test("a gallery card's preview returns to the gallery on Back", async ({ page })
 test("Use this template in a card's preview opens the design", async ({ page }) => {
   await page.goto('/')
   const card = page.locator('.templates-section').getByTestId('template-card').first()
-  await expect(card).toBeVisible({ timeout: 15_000 })
+  await expect(card).toBeVisible({ timeout: TEMPLATES_LOAD })
   const entries = () => page.evaluate(() => history.length)
   const home = await entries()
   await card.click()

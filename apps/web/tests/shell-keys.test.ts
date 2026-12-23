@@ -15,12 +15,12 @@ vi.mock('../src/lib/ui.svelte', () => ({ ui: f.ui }))
 vi.mock('../src/lib/workspace.svelte', () => ({
   activeTab: () => f.tab,
   openFiles: vi.fn(async () => {}),
-  saveTab: vi.fn(async () => {}),
+  requestSave: vi.fn(),
   fileMenuNew: vi.fn(async () => {}),
 }))
 
 import { shellKeydown } from '../src/shell-keys'
-import { fileMenuNew, openFiles, saveTab } from '../src/lib/workspace.svelte'
+import { fileMenuNew, openFiles, requestSave } from '../src/lib/workspace.svelte'
 
 const press = (key: string, init: KeyboardEventInit = {}) => {
   const event = new KeyboardEvent('keydown', { key, ctrlKey: true, cancelable: true, ...init })
@@ -45,13 +45,13 @@ it('Ctrl+O and Command+O ask for a file, also on Home', () => {
 
 it('Ctrl+S saves the active tab and Ctrl+Shift+S saves it as', () => {
   expect(press('s').defaultPrevented).toBe(true)
-  expect(saveTab).toHaveBeenLastCalledWith(f.tab, false)
+  expect(requestSave).toHaveBeenLastCalledWith(f.tab, false)
   press('S', { shiftKey: true })
-  expect(saveTab).toHaveBeenLastCalledWith(f.tab, true)
+  expect(requestSave).toHaveBeenLastCalledWith(f.tab, true)
   // Home has nothing to save: the browser keeps the key
   f.tab = undefined
   expect(press('s').defaultPrevented).toBe(false)
-  expect(saveTab).toHaveBeenCalledTimes(2)
+  expect(requestSave).toHaveBeenCalledTimes(2)
 })
 
 it('Ctrl+P asks the active editor to print', () => {
@@ -80,5 +80,5 @@ it('a key an editor handled, Alt, or no Ctrl or Command leaves the shell alone',
   shellKeydown(handled)
   press('s', { altKey: true })
   press('s', { ctrlKey: false })
-  expect(saveTab).not.toHaveBeenCalled()
+  expect(requestSave).not.toHaveBeenCalled()
 })

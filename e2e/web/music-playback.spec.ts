@@ -53,13 +53,13 @@ test('music Canon plays within a second, shows preparing, and seeks to 1:00', as
     const [m, s] = (await music.locator('.music-clock').textContent())!.split(' / ')[0]!.split(':')
     return Number(m) * 60 + Number(s)
   }
-  await expect.poll(clock, { timeout: 10_000 }).toBeGreaterThanOrEqual(1)
+  await expect.poll(clock).toBeGreaterThanOrEqual(1)
 
   // seek while playing: playback goes on from 1:00
   const slider = music.getByRole('slider', { name: 'Playback position' })
   await expect(slider).toHaveAttribute('aria-valuetext', / of 4:\d\d$/)
   await slider.fill('60')
-  await expect.poll(clock, { timeout: 10_000 }).toBeGreaterThanOrEqual(60)
+  await expect.poll(clock).toBeGreaterThanOrEqual(60)
   await expect.poll(clock, { timeout: 30_000 }).toBeGreaterThanOrEqual(62)
   expect(await clock()).toBeLessThan(75)
   await expect(music.getByRole('button', { name: 'Pause', exact: true })).toBeVisible()

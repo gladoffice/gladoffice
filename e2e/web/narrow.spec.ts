@@ -65,18 +65,20 @@ test.beforeEach(async ({ page }) => {
 
 async function fitsAPhone(page: Page, kind: (typeof EDITORS)[number], width: number) {
   await page.locator(`.create-card.${kind}`).click()
+  await editor(page, kind === 'web' ? 'design' : kind)
   const host =
     kind === 'code'
       ? page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="code"]')
       : page.locator(`iframe[data-editor-kind="${kind === 'web' ? 'design' : kind}"]`).last()
-  await expect(host).toBeVisible({ timeout: 30_000 })
+  await expect(host).toBeVisible()
   const frame =
     kind === 'code' ? page.mainFrame() : (await (await host.elementHandle())!.contentFrame())!
   const trigger = frame.locator('.gladoffice-file-menu-trigger').first()
-  await expect(trigger).toBeVisible({ timeout: 30_000 })
+  await expect(trigger).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
-  expect(await misfits(page.mainFrame())).toEqual([])
-  if (kind !== 'code') expect(await misfits(frame)).toEqual([])
+  // the ribbons fold to the width they measure, a moment after they show
+  await expect.poll(() => misfits(page.mainFrame())).toEqual([])
+  if (kind !== 'code') await expect.poll(() => misfits(frame)).toEqual([])
 
   await trigger.click()
   // the File menu's own panel: the shell page also holds the narrow bar's Menu (shell.md, Narrow bar)
@@ -319,8 +321,8 @@ for (const [name, kind] of Object.entries(RIBBON_EDITORS)) {
 
 test('Sheets dialogs fit a phone', async ({ page }) => {
   await page.locator('.create-card.sheets').click()
-  const frame = page.frameLocator('iframe[data-editor-kind="sheets"]').last()
-  await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible({ timeout: 30_000 })
+  const frame = await editor(page, 'sheets')
+  await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
   // a cell in the grid takes the keyboard (the grid draws on canvases under overlays)
   await page.waitForTimeout(1500)
   await page.mouse.click(200, 520)
@@ -335,8 +337,7 @@ test('Sheets dialogs fit a phone', async ({ page }) => {
 for (const kind of ['slides', 'design'] as const)
   test(`${kind} dialogs fit a phone: Export and Print`, async ({ page }) => {
     await page.locator(`.create-card.${kind}`).click()
-    const frame = page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
-    await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible({ timeout: 30_000 })
+    const frame = await editor(page, kind)
     /** the open dialog lies inside the window and nothing in it scrolls sideways */
     const fits = async (name: string) => {
       const dialog = frame.getByRole('dialog', { name })
@@ -412,7 +413,7 @@ async function expectLanguageMenuInside(page: Page): Promise<Locator> {
     })
     expect(hit, label).toBe(true)
     // a trial click runs the same hit test as a click without switching the language
-    await item.click({ trial: true, timeout: 2000 })
+    await item.click({ trial: true, timeout: 30_000 })
   }
   expect(await page.evaluate(() => [window.scrollX, window.scrollY])).toEqual([0, 0])
   return list
@@ -460,6 +461,7 @@ for (const viewport of [
     test(`shell notices never cover an editor dialog at ${viewport.width} × ${viewport.height}`, async ({
       page,
     }) => {
+      test.slow()
       // a stack of notices takes at most a quarter of the phone's height and scrolls
       const notices = page.locator('#notices .notice')
       // an empty file of no known kind is refused (other unknown bytes open as hex)

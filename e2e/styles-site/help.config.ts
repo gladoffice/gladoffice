@@ -5,8 +5,10 @@
 //   GLADOFFICE_HELP_ALLOW_MISSING=1 node apps/styles-site/scripts/build-help.mjs --local-assets
 //   bunx playwright test -c e2e/styles-site/help.config.ts --project=chromium
 import { defineConfig, devices } from '@playwright/test'
+import { installCpuThrottle } from '../web/cpu-throttle'
 
 const port = 4900
+installCpuThrottle()
 
 export default defineConfig({
   testDir: '.',

@@ -14,7 +14,7 @@ import type {
   GroupElement,
   Page as DocPage,
 } from '../../packages/artboard/src/types'
-import { dropFile, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 const SHOTS = process.env.GLADOFFICE_SHOTS
@@ -193,11 +193,7 @@ test.beforeEach(async ({ page }) => {
 
 async function openSite(page: Page): Promise<FrameLocator> {
   await dropFile(page, 'Bakery.glad', gladBytes(sampleSite()), GLAD_MIME)
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  return page.frameLocator('iframe[data-editor-kind="design"]').last()
+  return editor(page, 'design')
 }
 
 const box = (frame: FrameLocator, id: string) =>
@@ -222,17 +218,22 @@ test('the width switch previews a website at tablet and phone', async ({ page })
   await switcher.locator('[data-width="tablet"]').click()
   await expect(frame.locator('[data-preview-width]')).toHaveValue('768')
   await expect(pageEl).toHaveCSS('width', '768px')
-  const t1 = await box(frame, 'card-1').boundingBox()
-  const t2 = await box(frame, 'card-2').boundingBox()
-  expect(Math.abs(t1!.y - t2!.y)).toBeLessThan(2)
+  // the texts measured at the new width move the cards once more, maybe between two reads
+  await expect(async () => {
+    const t1 = await box(frame, 'card-1').boundingBox()
+    const t2 = await box(frame, 'card-2').boundingBox()
+    expect(Math.abs(t1!.y - t2!.y)).toBeLessThan(2)
+  }).toPass({ timeout: 30_000 })
   await shot('tablet-768')
 
   // phone: one column, and the hero title takes its phone size
   await switcher.locator('[data-width="phone"]').click()
   await expect(pageEl).toHaveCSS('width', '390px')
-  const p1 = await box(frame, 'card-1').boundingBox()
-  const p2 = await box(frame, 'card-2').boundingBox()
-  expect(p2!.y).toBeGreaterThan(p1!.y + p1!.height - 2)
+  await expect(async () => {
+    const p1 = await box(frame, 'card-1').boundingBox()
+    const p2 = await box(frame, 'card-2').boundingBox()
+    expect(p2!.y).toBeGreaterThan(p1!.y + p1!.height - 2)
+  }).toPass({ timeout: 30_000 })
   await expect(frame.locator('[data-preview-height]')).toHaveValue('844')
   await expect(frame.locator('[data-viewport-frame]')).toBeVisible()
   await shot('phone-390')
@@ -446,10 +447,7 @@ test('an app offers its phone sizes and a tablet', async ({ page }) => {
   }
   doc.pages[0] = relayoutPage(screen, 390, estimateTextHeight, { kind: 'app', viewportHeight: 844 })
   await dropFile(page, 'App.glad', gladBytes(doc), GLAD_MIME)
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const frame = await editor(page, 'design')
   const buttons = frame.locator('[data-width-switch] button')
   await expect(buttons).toHaveCount(4)
   await frame.locator('[data-width-switch] [data-width="large"]').click()

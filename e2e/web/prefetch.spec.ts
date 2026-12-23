@@ -156,10 +156,14 @@ test.describe(() => {
       uploadThroughput: 1_000_000,
     })
     const home = await openHome(page, unmetered)
-    const finished = new Set<string>()
+    /** when each file was first in */
+    const finished = new Map<string, number>()
     const asked: [string, number][] = []
     page.on('request', (request) => asked.push([new URL(request.url()).pathname, Date.now()]))
-    page.on('requestfinished', (request) => finished.add(new URL(request.url()).pathname))
+    page.on('requestfinished', (request) => {
+      const { pathname } = new URL(request.url())
+      if (!finished.has(pathname)) finished.set(pathname, Date.now())
+    })
     const sheets = home.openingOf('sheets')
     // the preload's files that Sheets itself never asks for
     // (a chunk the shell page loaded itself, such as connect-meta, is no preload file)
@@ -175,7 +179,9 @@ test.describe(() => {
     await expect
       .poll(() => sheets.every((file) => finished.has(file)), { timeout: 90_000 })
       .toBe(true)
-    const done = Date.now()
+    // not the time now: the poll sees the last file up to a second late, and the preload may
+    // already have gone on
+    const done = Math.max(...sheets.map((file) => finished.get(file)!))
     // from the opening's first request until its files are in, no preload file starts: what
     // was in flight and not needed was aborted
     const opened = asked.find(([file]) => home.own('sheets').includes(file))![1]

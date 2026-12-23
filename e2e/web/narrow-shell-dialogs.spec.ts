@@ -181,15 +181,17 @@ test('Shell phone file picker notices and close confirmation handle long names',
 })
 
 test('Shell phone new designs and save formats remain usable', async ({ page }, info) => {
+  test.slow()
   await clickReachable(page.locator('.create-card.design'))
   const design = await editor(page, 'design')
   await clickReachable(design.locator('.gladoffice-file-menu-trigger'))
-  const next = page.waitForEvent('download')
   await clickReachable(design.getByRole('menuitem', { name: /^Save As/ }))
   // a design asks its type (.glad or a folder) and whether to embed fonts first
   // (shell.md, Save as type; font-embedding.md)
   const type = page.locator('#save-format-dialog')
   await inspectPhoneDialog(type)
+  // from here: the inspection can outlast the wait's timeout
+  const next = page.waitForEvent('download')
   await clickReachable(type.getByRole('button', { name: 'Save', exact: true }))
   const saved = await next
   const path = info.outputPath('phone.glad')

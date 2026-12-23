@@ -13,6 +13,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('format background applies a picture to all slides', async ({ page }, testInfo) => {
+  test.slow()
   await openFile(page, blank)
   const frame = await editor(page, 'slides')
   await frame.locator('[data-add-slide]').click()

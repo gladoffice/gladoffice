@@ -68,6 +68,8 @@ test('a DXF file opens, hides a layer and saves as SVG', async ({ page }, testIn
 
   // zoom and Fit move the drawing
   const transform = () => root.locator('[data-cad-transform]').getAttribute('transform')
+  // the drawing is up, unscaled, a frame before the view knows its size and fits it
+  await expect.poll(transform).not.toBe('matrix(1 0 0 1 0 0)')
   const fitted = await transform()
   await root.locator('[data-cad-zoom-in]').click()
   await expect.poll(transform).not.toBe(fitted)

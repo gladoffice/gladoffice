@@ -210,10 +210,11 @@ test('Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; C
   await frame.locator('#univer-container [contenteditable="true"]').first().focus()
 
   // while the cell is edited, Ctrl+Z takes back the typing and the editor stays open
+  // (letters typed over 300 ms apart are undo steps of their own, so one press per letter;
+  // a press with nothing left to take back does nothing)
   await page.keyboard.type('typo')
   await expect.poll(editing).toBe(true)
-  await page.keyboard.press(`${mod}+z`)
-  await page.keyboard.press(`${mod}+z`)
+  for (const _ of 'typo') await page.keyboard.press(`${mod}+z`)
   await expect.poll(editing).toBe(true)
   await page.keyboard.type('fine')
   await page.keyboard.press('Enter')
@@ -221,10 +222,8 @@ test('Sheets Ctrl+Z undoes typing in the cell editor, then the committed edit; C
 
   // Ctrl+Y in the editor redoes what Ctrl+Z took back
   await page.keyboard.type('kept')
-  await page.keyboard.press(`${mod}+z`)
-  await page.keyboard.press(`${mod}+z`)
-  await page.keyboard.press(`${mod}+y`)
-  await page.keyboard.press(`${mod}+y`)
+  for (const _ of 'kept') await page.keyboard.press(`${mod}+z`)
+  for (const _ of 'kept') await page.keyboard.press(`${mod}+y`)
   await page.keyboard.press('Enter')
   await expect.poll(() => value('A2')).toBe('kept')
 

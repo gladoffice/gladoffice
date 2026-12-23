@@ -51,7 +51,8 @@ function deck(): ArtboardDocument {
           width: 600,
           height: 400,
           fill: '#cc6633',
-          animation: fx('auto', { duration: 4000 }),
+          // long enough that a slow machine still finds it running in one window after the other
+          animation: fx('auto', { duration: 20_000 }),
         }),
       ],
     },

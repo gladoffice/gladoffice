@@ -12,6 +12,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { editorStore, enterEditMode, isEditorAttached } from '@/app/editor/editorSession';
+import { pageActions } from '@/app/document/pageActions';
 import { undoEditorOp } from '@/app/document/runDocumentOp';
 import { readPage } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
@@ -144,6 +145,33 @@ it('PDF Save keeps the text history of an unsigned document so Undo after Save r
   expect(toasts).toEqual([]);
 });
 
+it('PDF Save during a running Undo waits for it and writes the undone document', async () => {
+  await open(ORIGINAL);
+  const rotation = async (bytes: Uint8Array) => {
+    const doc = await PdfDocument.open(bytes);
+    try {
+      return doc.pageInfo(0).rotation;
+    } finally {
+      doc.dispose();
+    }
+  };
+  expect(await pageActions.rotate([0], 1)).toBe(true);
+  const openPdf = PdfDocument.open.bind(PdfDocument);
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  const held = vi.spyOn(PdfDocument, 'open').mockImplementationOnce(async (...args) => {
+    await gate;
+    return openPdf(...args);
+  });
+  const undone = undoEditorOp();
+  await waitFor(() => expect(held).toHaveBeenCalled());
+  const saving = handle!.save();
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  release();
+  expect(await undone).toBe(true);
+  expect(await rotation((await saving).bytes)).toBe(0);
+});
+
 it('PDF Save while typing in a form field waits for the commit its blur starts, so the saved file has the value', async () => {
   const blank = await PdfDocument.open(await makeFixture('blank'));
   createField(blank, 0, {
@@ -163,6 +191,42 @@ it('PDF Save while typing in a form field waits for the commit its blur starts, 
   const saved = await PdfDocument.open(file.bytes);
   try {
     expect(readFields(saved, 0)[0]?.value).toBe('Ada');
+  } finally {
+    saved.dispose();
+  }
+});
+
+it('PDF a field committed during running Undos lands after them, and the save has it', async () => {
+  const blank = await PdfDocument.open(await makeFixture('blank'));
+  createField(blank, 0, {
+    type: FIELD.TEXTFIELD,
+    rect: { left: 72, bottom: 700, right: 300, top: 724 },
+    name: 'name',
+  });
+  await open(blank.save());
+  blank.dispose();
+  expect(await pageActions.rotate([0], 1)).toBe(true);
+  expect(await pageActions.rotate([0], 1)).toBe(true);
+  const openPdf = PdfDocument.open.bind(PdfDocument);
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  const held = vi.spyOn(PdfDocument, 'open').mockImplementationOnce(async (...args) => {
+    await gate;
+    return openPdf(...args);
+  });
+  const first = undoEditorOp();
+  await waitFor(() => expect(held).toHaveBeenCalled());
+  // the field first, so it resumes before the second Undo takes the document
+  const field = formActions.setValue(0, 0, 'Ada');
+  const second = undoEditorOp();
+  const saving = handle!.save();
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  release();
+  expect(await Promise.all([first, second, field])).toEqual([true, true, true]);
+  const saved = await PdfDocument.open((await saving).bytes);
+  try {
+    expect(readFields(saved, 0)[0]?.value).toBe('Ada');
+    expect(saved.pageInfo(0).rotation).toBe(0);
   } finally {
     saved.dispose();
   }

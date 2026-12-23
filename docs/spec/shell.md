@@ -2953,6 +2953,11 @@ never shows a download bar`.
   it never appears in Recent files and leaves nothing in browser storage. Test:
   `a file picked with record false never becomes a recent file`.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
+  - Either one asked for while the tab's editor still loads (the key, in the shell or inside
+    the editor's frame, or the command palette; `requestSave`) is kept (the last one), and runs
+    once the editor has mounted, if the tab is still in front; an editor that cannot open
+    drops it. Tests: `a save asked for while the editor loads runs once it has mounted, in the
+front tab only`, `a kept save is dropped when the editor could not open in time`
   - Every editor tells the shell of every edit (`onEdit(rev)`, Save state), also one made while the
     document is already unsaved, never only when its unsaved state turns: a Save clears
     the tab only if no edit was told while it wrote, so an edit made during the write keeps

@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import { hashProtectionPassword, parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { buildDocx, IMAGE_PARAGRAPH_XML } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { allowClipboard, clipboardTestOptions, dropFile, editor } from './helpers'
-import { clickRibbonButton, revealRibbonControl } from './docs-ribbon-helpers'
+import { clickRibbonButton, openRibbonTab, revealRibbonControl } from './docs-ribbon-helpers'
 import {
   clickReachable,
   expectChromeRegion,
@@ -18,7 +18,8 @@ test.use({
   ...clipboardTestOptions,
   viewport: { width: 390, height: 844 },
   hasTouch: true,
-  actionTimeout: 5_000,
+  // reachability is checked by state (expectReachable); a click on a slow CPU may take longer
+  actionTimeout: 30_000,
 })
 
 async function openDocs(page: Page) {
@@ -44,7 +45,9 @@ async function openDocs(page: Page) {
 
 async function tab(frame: FrameLocator, name: string) {
   const control = frame.locator('.ribbon-tabs').getByRole('tab', { name, exact: true })
-  if ((await control.getAttribute('aria-selected')) !== 'true') await clickReachable(control)
+  if ((await control.getAttribute('aria-selected')) === 'true') return
+  await expectReachable(control)
+  await openRibbonTab(frame, (await control.getAttribute('data-ribbon-tab'))!)
 }
 
 async function fileItem(frame: FrameLocator, name: string | RegExp) {
@@ -199,6 +202,8 @@ test('Docs phone formatting and preferences retain usable controls', async ({ pa
   const { frame, content } = await openDocs(page)
   const paragraphs = content.locator(':scope > p')
   const markup = () => paragraphs.evaluateAll((nodes) => nodes.map((node) => node.outerHTML))
+  // paginated first: the page break marks the paragraph after it
+  await expect(content.locator('.page-gap:not(.page-gap-carry)')).toHaveCount(1)
   const original = await markup()
   for (const key of [
     'ControlOrMeta+d',

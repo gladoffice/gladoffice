@@ -111,8 +111,8 @@ test.describe('an exported website', () => {
     expect(await shown(web, s.last.id)).toBe(false)
     // its section comes into view: both cards play, the second 300 ms after the first
     await web.evaluate(() => window.scrollTo(0, 1100))
-    await frames(web)
-    expect(await shown(web, s.first.id)).toBe(true)
+    // (a timer shows each, after the frame that saw it in view)
+    await expect.poll(() => shown(web, s.first.id)).toBe(true)
     await expect.poll(() => shown(web, s.second.id)).toBe(true)
     // back up and down again: nothing hides again
     await web.evaluate(() => window.scrollTo(0, 0))
@@ -129,7 +129,7 @@ test.describe('an exported website', () => {
         },
         [s.rule.id, node.toString()] as const,
       )
-    await expect.poll(dash, { timeout: 5000 }).toBe('none')
+    await expect.poll(dash).toBe('none')
   })
 
   test('elements scrolled past appear at once', async ({ page, context }, testInfo) => {
@@ -149,7 +149,8 @@ test.describe('an exported website', () => {
       [s.middle.id, node.toString()] as const,
     )
     expect(playing).toBe(0)
-    expect(await shown(web, s.last.id)).toBe(true)
+    // the last one plays: a timer shows it after the frame that saw it in view
+    await expect.poll(() => shown(web, s.last.id)).toBe(true)
   })
 
   test('hover states also show on keyboard focus', async ({ page, context }, testInfo) => {
@@ -215,11 +216,12 @@ test('an exported deck draws, highlights, rides a route and wipes with a brush',
   doc.kind = 'deck'
   const outline = createShape({ x: 80, y: 80, width: 300, height: 200, stroke: '#222222' })
   outline.strokeWidth = 4
-  outline.animation = fx('draw-on', { duration: 2000 })
+  // 6 s: still playing when a loaded machine comes to pause them
+  outline.animation = fx('draw-on', { duration: 6000 })
   const words = createText({ text: 'Key words', x: 500, y: 80, width: 500, height: 80 })
-  words.animation = fx('highlighter', { duration: 2000 })
+  words.animation = fx('highlighter', { duration: 6000 })
   const route = createLine({ x: 80, y: 500, width: 1000, height: 20 })
-  route.animation = fx('route-draw', { duration: 2000 })
+  route.animation = fx('route-draw', { duration: 6000 })
   doc.pages[0]!.elements = [outline, words, route]
   doc.pages.push({ ...doc.pages[0]!, id: 'second', elements: [] })
   doc.pages[1]!.transition = { effect: 'brush-wipe', duration: 900 }
@@ -227,7 +229,7 @@ test('an exported deck draws, highlights, rides a route and wipes with a brush',
 
   const deck = await context.newPage()
   await deck.goto(url)
-  // half of each 2 s animation on its own clock: how far a wait gets depends on the machine
+  // half of each 6 s animation on its own clock: how far a wait gets depends on the machine
   await expect
     .poll(() =>
       deck.evaluate(
@@ -244,7 +246,7 @@ test('an exported deck draws, highlights, rides a route and wipes with a brush',
       const at = new Function(`return (${find})`)() as (id: string) => HTMLElement
       for (const animation of ids.flatMap((id) => at(id).getAnimations({ subtree: true }))) {
         animation.pause()
-        animation.currentTime = 1000
+        animation.currentTime = 3000
       }
       const path = at(ids[0]!).querySelector('svg path')!
       const mark = at(ids[1]!).querySelector<HTMLElement>('[data-motion-part="mark"]')!

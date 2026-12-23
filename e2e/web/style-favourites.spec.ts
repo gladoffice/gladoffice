@@ -26,7 +26,7 @@ async function pickerCard(page: Page, id: string, query: string) {
   const picker = gallery.locator('[data-style-picker]')
   await picker.getByRole('searchbox', { name: 'Search styles' }).fill(query)
   const card = picker.locator(`[data-style-card="${id}"]`)
-  await expect(card).toBeVisible({ timeout: 20_000 })
+  await expect(card).toBeVisible()
   return { gallery, picker, card }
 }
 

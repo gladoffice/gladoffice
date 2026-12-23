@@ -302,8 +302,7 @@ test('editor operations an AI run applies survive Save As and reopening', async 
 
   // Reopen the saved file: everything the run did is in it.
   await openFile(page, saved.path)
-  await editor(page, 'sheets')
-  const reopened = page.frameLocator('iframe[data-editor-kind="sheets"]').last()
+  const reopened = await editor(page, 'sheets')
   await expect.poll(() => sheetIds(reopened)).toHaveProperty('Sub')
   for (const [sheet, a1, value] of expected)
     await expect
@@ -372,8 +371,7 @@ test('an AI run edits a saved pivot table and the new layout survives reopening'
   // The saved pivot is now a file pivot: edit its layout in the reopened file.
   await page.unroute('https://api.anthropic.com/v1/messages')
   await openFile(page, saved.path)
-  await editor(page, 'sheets')
-  const reopened = page.frameLocator('iframe[data-editor-kind="sheets"]').last()
+  const reopened = await editor(page, 'sheets')
   await expect.poll(() => cellOf(reopened, 'Report', 'A2')).toBe('East')
   const second = await sheetIds(reopened)
   const edits = await mockMessages(page, [
@@ -416,8 +414,7 @@ test('an AI run edits a saved pivot table and the new layout survives reopening'
   expect(pivotXml).toMatch(/subtotal="max"/)
   expect(pivotXml).toMatch(/<location ref="A1:B5"/)
   await openFile(page, edited.path)
-  await editor(page, 'sheets')
-  const final = page.frameLocator('iframe[data-editor-kind="sheets"]').last()
+  const final = await editor(page, 'sheets')
   for (const [a1, value] of layout)
     await expect.poll(() => cellOf(final, 'Report', a1), { message: `reopened ${a1}` }).toBe(value)
 })

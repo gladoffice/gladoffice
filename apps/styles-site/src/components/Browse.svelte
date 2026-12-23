@@ -365,9 +365,12 @@
         onblur={() => (typing = false)}
       />
     </span>
+    <!-- inert, not disabled, until the island runs: a choice made before would be lost, and a
+         disabled look would flash on every page load -->
     <button
       type="button"
       class="browse-toggle"
+      inert={!mounted}
       aria-expanded={panelOpen}
       aria-controls="browse-panel"
       onclick={() => (panelOpen = !panelOpen)}
@@ -482,7 +485,7 @@
       </nav>
     {/if}
 
-    <div class="browse-panel" id="browse-panel" class:open={panelOpen}>
+    <div class="browse-panel" id="browse-panel" class:open={panelOpen} inert={!mounted}>
       {@render select(strings.era, 'era', view.era, defs.era)}
       {@render select(strings.region, 'region', view.region, defs.regions)}
       {@render select(strings.use, 'use', view.use, defs.uses)}

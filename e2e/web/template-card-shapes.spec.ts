@@ -64,20 +64,17 @@ test('website cards stay 16:10 and scroll through the page on hover', async ({ p
   await expect
     .poll(() => grid.locator('.card-scroll').evaluate((el) => el.getBoundingClientRect().height))
     .toBeGreaterThan(frameHeight * 1.5)
-  await page.waitForTimeout(800)
-  const mid = await scrollOffset(grid)
-  expect(mid).toBeLessThan(-5)
+  await expect.poll(() => scrollOffset(grid)).toBeLessThan(-5)
   await page.screenshot({ path: test.info().outputPath('website-card-mid-scroll.png') })
-  // at the end the bottom of the page meets the bottom of the card
+  // at the end the bottom of the page meets the bottom of the card; the scroll itself takes up
+  // to 8 s (TemplateCard's MAX_SCROLL)
   await expect
-    .poll(
-      () =>
-        grid.evaluate((card) => {
-          const frame = card.querySelector('[data-card-frame]')!.getBoundingClientRect()
-          const render = card.querySelector('.card-scroll')!.getBoundingClientRect()
-          return Math.abs(render.bottom - frame.bottom)
-        }),
-      { timeout: 10_000 },
+    .poll(() =>
+      grid.evaluate((card) => {
+        const frame = card.querySelector('[data-card-frame]')!.getBoundingClientRect()
+        const render = card.querySelector('.card-scroll')!.getBoundingClientRect()
+        return Math.abs(render.bottom - frame.bottom)
+      }),
     )
     .toBeLessThanOrEqual(2)
   await page.mouse.move(5, 5)

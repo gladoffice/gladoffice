@@ -26,6 +26,13 @@ const siteLanguages: Lang[] = [...LANGS]
 const swap: Partial<Record<Lang, Lang>> = { id: 'vi', vi: 'id', ms: 'he', he: 'ms' }
 const menuOrder = siteLanguages.map((lang) => swap[lang] ?? lang)
 
+/**
+ * A menu list pops in from scale(0.8) (.menu-pop), so boxes are only final once it settles; on
+ * a slow runner the transition may not have started when its animations are read.
+ */
+const settled = (list: Locator) =>
+  expect.poll(() => list.evaluate((element) => getComputedStyle(element).transform)).toBe('none')
+
 async function checkExternalAnchors(page: Page): Promise<void> {
   const links = await page
     .locator('a[href]')
@@ -278,23 +285,28 @@ test('the Information menu opens on hover, by keyboard and by tap and links the 
   // every interface language has pages of its own (site-pages.md: all 21 languages)
   await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'fr'))
   await page.reload()
-  expect(await infoLinks(page)).toEqual([
-    ['info-styles-link', 'fr/styles/'],
-    ['info-help-link', 'fr/help'],
-    ['info-licenses-link', 'fr/licenses'],
-    ['info-privacy-link', 'fr/privacy'],
-    ['info-about-link', 'fr/about'],
-  ])
+  // polled: the app draws its links after the page's load event
+  await expect
+    .poll(() => infoLinks(page))
+    .toEqual([
+      ['info-styles-link', 'fr/styles/'],
+      ['info-help-link', 'fr/help'],
+      ['info-licenses-link', 'fr/licenses'],
+      ['info-privacy-link', 'fr/privacy'],
+      ['info-about-link', 'fr/about'],
+    ])
   // English, with its labels
   await page.evaluate(() => localStorage.setItem('gladoffice.ui.language', 'en'))
   await page.reload()
-  expect(await infoLinks(page)).toEqual([
-    ['info-styles-link', 'styles/'],
-    ['info-help-link', 'help'],
-    ['info-licenses-link', 'licenses'],
-    ['info-privacy-link', 'privacy'],
-    ['info-about-link', 'about'],
-  ])
+  await expect
+    .poll(() => infoLinks(page))
+    .toEqual([
+      ['info-styles-link', 'styles/'],
+      ['info-help-link', 'help'],
+      ['info-licenses-link', 'licenses'],
+      ['info-privacy-link', 'privacy'],
+      ['info-about-link', 'about'],
+    ])
   await expect(page.locator('#info-list a')).toHaveText([
     'Styles',
     'Help',
@@ -552,9 +564,7 @@ test('the site language dropdown fits phone screens in both themes and text dire
       const list = await openBarSubmenu(page, 'language')
       await expect(list.getByRole('menuitemradio')).toHaveCount(siteLanguages.length)
       // measured once its pop has settled (the pop overshoots its size on the way)
-      await list.evaluate((element) =>
-        Promise.all(element.getAnimations().map((animation) => animation.finished)),
-      )
+      await settled(list)
       const box = (await list.boundingBox())!
       expect(box.x).toBeGreaterThanOrEqual(0)
       expect(box.x + box.width).toBeLessThanOrEqual(320)
@@ -868,6 +878,7 @@ test('static top bar navigation works on desktop and folds into a keyboard and t
         } else await expect(button).toBeHidden()
         await expect(nav).toBeVisible()
         await expect(link('Privacy')).toHaveAttribute('aria-current', 'page')
+        await settled(nav)
         const bounds = (await nav.boundingBox())!
         expect(bounds.x).toBeGreaterThanOrEqual(0)
         expect(bounds.x + bounds.width).toBeLessThanOrEqual(width)
@@ -969,11 +980,7 @@ test('the narrow bar collapses every icon into the Menu, with submenus, in both 
     await expect(rows.nth(10)).toHaveAttribute('data-github', '')
     await expect(rows.nth(10)).toHaveAttribute('target', '_blank')
     await expect(rows.nth(10)).toHaveAttribute('rel', 'noopener noreferrer')
-    // the list pops in from scale(0.8) (.menu-pop), so boxes are only final once it settles;
-    // on a slow runner the transition may not have started when its animations are read
-    await expect
-      .poll(() => list.evaluate((element) => getComputedStyle(element).transform))
-      .toBe('none')
+    await settled(list)
     for (const row of await rows.all())
       expect(Math.round((await box(row)).height)).toBeGreaterThanOrEqual(44)
     // the list stays inside the window
@@ -990,6 +997,8 @@ test('the narrow bar collapses every icon into the Menu, with submenus, in both 
     const languages = await openBarSubmenu(page, 'language')
     await expect(languages.getByRole('menuitemradio')).toHaveCount(siteLanguages.length)
     await expect(languages.locator('[aria-checked="true"]')).toHaveText(rtl ? 'עברית' : 'English')
+    await settled(list)
+    await settled(languages)
     const [outer, inner] = [await box(list), await box(languages)]
     if (rtl) expect(inner.x + inner.width).toBeGreaterThan(outer.x + outer.width)
     else expect(inner.x).toBeLessThan(outer.x)
@@ -1037,6 +1046,8 @@ test('the narrow bar collapses every icon into the Menu, with submenus, in both 
     await expect(link).toHaveAttribute('target', '_blank')
     await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   }
+  await settled(list)
+  await settled(info)
   expect((await box(info)).x).toBeLessThan((await box(list)).x)
   await context.close()
 })

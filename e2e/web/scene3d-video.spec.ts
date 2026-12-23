@@ -84,8 +84,11 @@ test('a two-second animation exports as a WebM with the asked size and length', 
   await dialog.locator('[data-testid="video-format"]').click()
   await dialog.locator('[role="option"][data-value="webm"]').click()
   const download = page.waitForEvent('download')
-  await dialog.locator('[data-testid="video-start"]').click()
-  await expect(dialog.locator('[data-testid="video-progress"]')).toBeVisible()
+  // the bar goes with the dialog when the export ends, so it is watched from before the click
+  await Promise.all([
+    dialog.locator('[data-testid="video-progress"]').waitFor(),
+    dialog.locator('[data-testid="video-start"]').click(),
+  ])
   const file = await download
   expect(file.suggestedFilename()).toMatch(/\.webm$/)
   const bytes = readFileSync((await file.path())!)

@@ -71,8 +71,8 @@ async function dragBy(page: Page, handle: Locator, dx: number) {
 
 /** the playhead moved to `ms` by a click on the ruler (the default zoom: 80 px a second) */
 async function seek(page: Page, ruler: Locator, ms: number) {
-  const box = (await ruler.boundingBox())!
-  await page.mouse.click(box.x + (ms * 80) / 1000, box.y + box.height / 2)
+  // a click, not the box read once: the timeline takes its height a frame after it opens
+  await ruler.click({ position: { x: (ms * 80) / 1000, y: 5 } })
 }
 
 test.describe('video captions', () => {

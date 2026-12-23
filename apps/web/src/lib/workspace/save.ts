@@ -446,6 +446,12 @@ export function currentTabFormat(tab: Tab): SaveFormat | undefined {
   )
 }
 
+/** The user's Save or Save As: kept for when the editor has mounted while it still loads. */
+export function requestSave(tab: Tab, saveAs = false, options?: { preselect?: string }): void {
+  if (tab.mounted) void saveTab(tab, saveAs, options)
+  else if (!tab.failure) tab.saveOnMount = saveAs
+}
+
 /**
  * Save the tab. `format` (a Save As format id) is chosen without the type dialog and
  * `signal` closes a "ready to save" prompt: both for the workspace control

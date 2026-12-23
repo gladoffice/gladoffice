@@ -11,7 +11,7 @@ import {
   toolReply,
   type MessageReply,
 } from './agent-helpers'
-import { fallbackFileApis, useTemplate } from './helpers'
+import { editor, fallbackFileApis, useTemplate } from './helpers'
 import { readFile } from 'node:fs/promises'
 import { gladDocument } from './glad-file'
 
@@ -32,8 +32,8 @@ async function openTemplate(page: Page, name: string): Promise<FrameLocator> {
   await gallery.getByPlaceholder('Search by name, tag or style').fill(name)
   await expect(gallery.getByTestId('template-card')).toHaveCount(1, { timeout: 60_000 })
   await useTemplate(gallery.getByTestId('template-card'))
-  const frame = page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind]')
-  await expect(frame.locator(canvas).first()).toBeVisible({ timeout: 30_000 })
+  const frame = await editor(page, 'design')
+  await expect(frame.locator(canvas).first()).toBeVisible()
   return frame
 }
 
