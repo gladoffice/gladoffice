@@ -24,8 +24,77 @@ describe('what a file holds beside its scene', () => {
       gltfWith((g) => (g.asset.copyright = 'M')),
       'm.gltf',
     )
-    const copy = glbPictures(await saveModel(object, 'glb', rest?.copyright))
+    const copy = glbPictures(await saveModel(object, 'glb', rest?.credit))
     expect(copy.json.asset.copyright).toBe('M')
+  })
+
+  test('a saved scene keeps the author, licence and source in its asset extras', async () => {
+    const extras = { author: 'A. Maker', license: 'CC0', source: 'https://example.com/tile' }
+    const { json } = await saved((g) => (g.asset.extras = extras))
+    expect(json.asset.extras).toEqual(extras)
+    const { object, rest } = await loadModel(
+      gltfWith((g) => (g.asset.extras = extras)),
+      'm.gltf',
+    )
+    const copy = glbPictures(await saveModel(object, 'glb', rest?.credit))
+    expect(copy.json.asset.extras).toEqual(extras)
+  })
+
+  test('the shown scene keeps its name', async () => {
+    const { json } = await saved((g) => {
+      g.scenes = [
+        { name: 'Front hall: day', nodes: [0] },
+        { name: 'Front hall: day', nodes: [0] },
+      ]
+      g.scene = 1
+    })
+    expect(json.scenes.map((s: { name?: string }) => s.name)).toEqual([
+      'Front hall: day',
+      'Front hall: day',
+    ])
+  })
+
+  test('a light keeps its children on every open and save, in the shown scene and another', async () => {
+    let bytes = gltfWith((g) => {
+      g.extensionsUsed = ['KHR_lights_punctual']
+      g.extensions = {
+        KHR_lights_punctual: { lights: [{ type: 'directional' }, { type: 'spot' }] },
+      }
+      const light = (index: number) => ({ extensions: { KHR_lights_punctual: { light: index } } })
+      g.nodes = [
+        { ...light(0), name: 'sun', children: [2] },
+        { ...light(1), name: 'other sun', children: [3] },
+        { mesh: 0, name: 'shade' },
+        { name: 'socket' },
+      ]
+      g.scenes = [{ nodes: [0] }, { nodes: [1] }]
+    })
+    const counts: number[][] = []
+    for (const name of ['a.gltf', 'a.glb', 'a.glb']) {
+      bytes = await (await SceneDoc.open(bytes, name)).save()
+      const { json } = glbPictures(bytes)
+      counts.push(json.scenes.map((s: any) => json.nodes[s.nodes[0]].children.length))
+      expect(json.nodes.map((n: { name?: string }) => n.name)).toEqual(
+        expect.arrayContaining(['shade', 'socket']),
+      )
+    }
+    // its own child and the target three writes as an empty node
+    expect(counts).toEqual([
+      [2, 2],
+      [2, 2],
+      [2, 2],
+    ])
+  })
+
+  test('the old specular-glossiness material is named and left out, as it would override an edit', async () => {
+    const { doc, json } = await saved((g) => {
+      g.extensionsUsed = ['KHR_materials_pbrSpecularGlossiness']
+      g.materials[0].extensions = {
+        KHR_materials_pbrSpecularGlossiness: { diffuseFactor: [0.5, 0.5, 0.5, 0.5] },
+      }
+    })
+    expect(doc.rest.notKept).toEqual(['KHR_materials_pbrSpecularGlossiness'])
+    expect(json.materials[0].extensions).toBeUndefined()
   })
 
   test('the other scenes of a file are written back after the shown one', async () => {

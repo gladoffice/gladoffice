@@ -7,6 +7,7 @@ export default {
   cannotOpenModel: '{name} tidak dapat ditambahkan: {error}',
   notKept:
     '{name} memiliki bagian yang tidak ikut tersimpan jika disimpan di sini: {list}. Saat pertama kali menyimpan, Anda akan ditanya lokasi penyimpanannya, sehingga file Anda tidak tertimpa.',
+  notKeptLinked: '{name} memiliki bagian yang tidak ikut tersimpan jika disimpan di sini: {list}.',
   otherAnimations: 'animasi adegan lainnya di file ini',
   notAModel: 'Jatuhkan file GLB, glTF, OBJ, atau STL untuk menambahkannya ke adegan.',
   noWebgl: 'Browser ini tidak dapat menampilkan 3D: WebGL nonaktif atau tidak tersedia.',

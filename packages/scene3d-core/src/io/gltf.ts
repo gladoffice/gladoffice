@@ -23,7 +23,7 @@ export interface GltfJson {
   textures?: { extensions?: { KHR_texture_basisu?: { source?: number } } }[]
   extensionsRequired?: string[]
   extensionsUsed?: string[]
-  asset?: { version?: string; copyright?: unknown }
+  asset?: { version?: string; copyright?: unknown; extras?: unknown }
   scene?: number
   scenes?: { name?: string; nodes?: number[] }[]
   nodes?: { children?: number[] }[]

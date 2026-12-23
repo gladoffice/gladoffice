@@ -111,7 +111,7 @@ describe('saving', () => {
   })
 
   it('a file with parts a save leaves out asks the shell for Save As and names them', async () => {
-    const open3d = async (extension: object) => {
+    const open3d = async (extension: object, linked?: boolean) => {
       const bytes = gltfWith((g) => {
         g.nodes = [{ mesh: 0, name: 'tile', extensions: { ACME_part: extension } }, {}]
         g.scenes = [{ nodes: [0] }, { nodes: [1] }]
@@ -135,7 +135,7 @@ describe('saving', () => {
         lastModified: 1,
       }
       const onSaveAsFirst = vi.fn()
-      const { host } = await open(file, { onSaveAsFirst })
+      const { host } = await open(file, { onSaveAsFirst, linked })
       return { onSaveAsFirst, said: host.querySelector('[role="alert"]')?.textContent ?? '' }
     }
     const lossy = await open3d({ ids: [1] })
@@ -143,6 +143,11 @@ describe('saving', () => {
     expect(lossy.said).toContain(
       'tile.glb has parts that saving here leaves out: ACME_part and the animations of its other scenes.',
     )
+    // a design's model goes back into the design: asking where would drop its link
+    const linked = await open3d({ ids: [1] }, true)
+    expect(linked.onSaveAsFirst).not.toHaveBeenCalled()
+    expect(linked.said).toContain('ACME_part and the animations of its other scenes.')
+    expect(linked.said).not.toContain('asks where')
     // what a save writes back asks nothing
     const kept = await open3d({ mode: 'calm' })
     expect(kept.onSaveAsFirst).not.toHaveBeenCalled()

@@ -7,6 +7,7 @@ export default {
   cannotOpenModel: '{name} tidak dapat ditambah: {error}',
   notKept:
     '{name} mempunyai bahagian yang akan tertinggal jika disimpan di sini: {list}. Kali pertama menyimpan, anda akan ditanya tempat untuk menyimpan, supaya fail anda tidak ditulis ganti.',
+  notKeptLinked: '{name} mempunyai bahagian yang akan tertinggal jika disimpan di sini: {list}.',
   otherAnimations: 'animasi babaknya yang lain',
   notAModel: 'Seret fail GLB, glTF, OBJ atau STL untuk menambahnya ke babak.',
   noWebgl: 'Pelayar ini tidak dapat memaparkan 3D: WebGL dimatikan atau tiada.',

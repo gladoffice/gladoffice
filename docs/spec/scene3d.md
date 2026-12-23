@@ -335,7 +335,8 @@ background, ambient, ambientColor, activeCamera }`. The optional `minor` is writ
 - Outside files are never fetched ([viewers.md](viewers.md), 3D model).
 - **What a file holds beside its scene** (`src/io/rest.ts`, 2026-12-23). A save writes back
   what it can carry safely and never leaves out the rest unasked:
-  - Written back: the file's `asset.copyright`; its other scenes, after the shown one, which
+  - Written back: the file's `asset.copyright` and `asset.extras` (often its author, license
+    and source); the shown scene's name; its other scenes, after the shown one, which
     becomes scene 0 (their nodes, meshes and materials; a node two scenes share becomes one
     in each); the address of a picture outside the file, which is blank here
     (`LoadOptions.keepOutside`, for the file a document is opened from only: a model added to
@@ -346,12 +347,17 @@ background, ambient, ambientColor, activeCamera }`. The optional `minor` is writ
     reference (one question too many beats a wrong reference), and so does an extension the
     file lists in `extensionsRequired`, or one anywhere else (the file, a mesh, a texture…).
   - Not written back: those extensions, `KHR_materials_diffuse_roughness` (three.js reads it
-    and does not write it) and the animations of the other scenes. `SceneDoc.rest.notKept`
-    names them. The editor then calls `onSaveAsFirst`, so that the first Save asks where
-    ([shell.md](shell.md), Save state), and its message bar names them. `model3d apply`
+    and does not write it), `KHR_materials_pbrSpecularGlossiness` (a second version of the
+    material, which would override an edit in programs that know it) and the animations of
+    the other scenes. `SceneDoc.rest.notKept` names them. The editor then calls
+    `onSaveAsFirst`, so that the first Save asks where ([shell.md](shell.md), Save state),
+    and its message bar names them. A linked tab (a design's model) only names them: asking
+    where would drop its link, and Save writes into the design. `model3d apply`
     refuses to write over the file (`unsupported`; `--out` another path), as `svg apply` does
     for a newer drawing, and otherwise lists them in `detail.not_kept`.
-  - The viewer's Save As writes the shown scene only, with the copyright.
+  - three.js writes a light's target as an empty node; opening drops it (an empty node without
+    a name), in every scene, and keeps a light's other children.
+  - The viewer's Save As writes the shown scene only, with the copyright and `asset.extras`.
 
   Acceptance (`packages/scene3d-core/tests/doc-rest.test.ts`): `a saved scene keeps the
 copyright of its file`, `the other scenes of a file are written back after the shown one`,
@@ -359,7 +365,10 @@ copyright of its file`, `the other scenes of a file are written back after the s
   `a picture outside the file is written back as its address`, `a model added to a scene
 brings no address of an outside picture`, `an unknown extension that refers to nothing is
 written back where it was`, `an unknown extension that may refer to another part, or that the
-file needs, is named and left out`; `a file with parts a save leaves out asks the shell for
+file needs, is named and left out`, `a saved scene keeps the author, licence and source in
+its asset extras`, `the shown scene keeps its name`, `a light keeps its children on every open
+and save, in the shown scene and another`, `the old specular-glossiness material is named and
+left out, as it would override an edit`; `a file with parts a save leaves out asks the shell for
 Save As and names them` (`apps/scene3d/tests/save.test.ts`); `model3d apply in place keeps the
 copyright, the other scenes and outside pictures`, `model3d apply never writes over a file
 with parts a save leaves out` (`packages/cli/tests/model3d-textures.test.ts`).

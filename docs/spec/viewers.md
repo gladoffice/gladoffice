@@ -894,7 +894,7 @@ model opens.
   wireframe, grid, axes, light rig and helpers belong to the view and never reach a saved
   file (a wireframe material would make the GLB exporter write lines). Hidden objects are
   left out of every format, and OBJ and STL are written at the objects' current places. A GLB
-  holds the shown scene only and keeps the file's copyright notice.
+  holds the shown scene only and keeps the file's copyright notice and `asset.extras`.
 - Reading, saving, the statistics and the view live in `@gladoffice/scene3d-core`
   (`./io` and `./view`, [scene3d.md](scene3d.md)), shared with the 3D editor;
   `packages/viewer-model` keeps the viewer's interface and strings.

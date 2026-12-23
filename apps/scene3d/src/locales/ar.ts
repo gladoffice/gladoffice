@@ -7,6 +7,7 @@ export default {
   cannotOpenModel: 'تعذرت إضافة {name}: {error}',
   notKept:
     'يحتوي {name} على أجزاء لن يشملها الحفظ هنا: {list}. أول عملية حفظ تسألك عن مكان الحفظ، حتى لا يُستبدل ملفك.',
+  notKeptLinked: 'يحتوي {name} على أجزاء لن يشملها الحفظ هنا: {list}.',
   otherAnimations: 'الرسوم المتحركة لمشاهده الأخرى',
   notAModel: 'أفلت ملف GLB أو glTF أو OBJ أو STL لإضافته إلى المشهد.',
   noWebgl: 'لا يستطيع هذا المتصفح عرض المحتوى ثلاثي الأبعاد: WebGL معطّل أو غير متوفر.',

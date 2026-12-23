@@ -7,6 +7,7 @@ export const en = {
   cannotOpenModel: '{name} could not be added: {error}',
   notKept:
     '{name} has parts that saving here leaves out: {list}. The first Save asks where to save, so your file is not overwritten.',
+  notKeptLinked: '{name} has parts that saving here leaves out: {list}.',
   otherAnimations: 'the animations of its other scenes',
   notAModel: 'Drop a GLB, glTF, OBJ or STL file to add it to the scene.',
   noWebgl: 'This browser cannot show 3D: WebGL is off or missing.',

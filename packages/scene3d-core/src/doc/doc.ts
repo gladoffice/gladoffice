@@ -146,7 +146,7 @@ const place = (o: Object3D, p: Placement) => {
 export class SceneDoc {
   readonly root = new Scene()
   /** what the opened file holds beside this scene; a save leaves out its `notKept` */
-  rest: ModelRest = { scenes: [], notKept: [] }
+  rest: ModelRest = { credit: {}, name: '', scenes: [], notKept: [] }
   private readonly ambient = new AmbientLight(0xffffff, 0.4)
   private settings: SceneSettings = {
     background: null,
