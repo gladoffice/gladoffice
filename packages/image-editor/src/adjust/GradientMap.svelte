@@ -2,6 +2,7 @@
 <!-- Gradient map: the foreground-to-background gradient or two colours of its own, the
      gradient shown, and Reverse (docs/spec/image-editor.md, More adjustments). -->
 <script lang="ts">
+  import '../late/words'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import Buttons from './Buttons.svelte'

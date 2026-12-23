@@ -5,6 +5,7 @@
      text layer) all its characters, else the defaults of the next text. Loaded when the Text
      tool is first chosen. -->
 <script lang="ts">
+  import '../late/words'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { EditorState } from '../editor/state.svelte'

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The magnetic lasso's options: Width, Contrast and Frequency (docs/spec/image-editor.md). -->
 <script lang="ts">
+  import '../../late/words'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import type { ToolOptionsProps } from '../context'
   import type { MagneticHandler } from '../magnetic'

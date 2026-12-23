@@ -3,6 +3,7 @@
      styles, Horizontal or Vertical, Bend and the two Distortions. OK hands the warp (null:
      None) to the session, which previews it live as the filter dialogs do. Loaded when the Text options' Warp text button is first pressed. -->
 <script lang="ts">
+  import '../late/words'
   import Select from '@gladoffice/ui/svelte/Select.svelte'
   import SliderField from '@gladoffice/ui/svelte/SliderField.svelte'
   import DialogHeader from '../DialogHeader.svelte'

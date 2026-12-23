@@ -4,6 +4,7 @@
  * Menus beside File), as the shared menu bar's entries. The bar's buttons draw at once; this
  * module loads when the bar is first pointed at or focused, or a menu opens (Budgets).
  */
+import '../late/words'
 import { IS_MAC } from '@gladoffice/i18n'
 import type { MenuBarEntry, MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
 import MenuBarSubmenu from '@gladoffice/ui/svelte/MenuBarSubmenu.svelte'
