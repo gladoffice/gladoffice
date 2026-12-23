@@ -7,8 +7,7 @@ import { DOG, PERSON } from './testing'
 
 describe('opening an asset', () => {
   it('opens a schema 1 asset with its rig and swatches', () => {
-    const text = PERSON.replace('"format":1', '"format":"glad-svg-asset","schema":1')
-    const { project, fromMetadata } = readSvgFile(text, 'people-walker-jacket-flat-cut.svg')
+    const { project, fromMetadata } = readSvgFile(PERSON, 'people-walker-jacket-flat-cut.svg')
     expect(fromMetadata).toBe(false)
     expect(project.name).toBe('Walker in a jacket')
     expect(project.asset).toEqual({
@@ -55,7 +54,11 @@ describe('opening an asset', () => {
   })
 
   it('opens a legacy asset and normalises its top view', () => {
-    const legacy = PERSON.replace('"view":"side"', '"view":"top-down"')
+    const legacy = PERSON.replace('"format":"glad-svg-asset","schema":1', '"format":1').replace(
+      '"view":"side"',
+      '"view":"top-down"',
+    )
+    expect(legacy).toContain('{"format":1,')
     const { project } = readSvgFile(legacy, 'person.svg')
     expect(project.asset?.view).toBe('top')
     expect(project.bones?.head).toBeDefined()
@@ -64,10 +67,7 @@ describe('opening an asset', () => {
   })
 
   it('opens a newer major asset as plain SVG', () => {
-    const future = PERSON.replace('"format":1', '"format":"glad-svg-asset","schema":1').replace(
-      '"schema":1',
-      '"schema":2',
-    )
+    const future = PERSON.replace('"schema":1', '"schema":2')
     const { project } = readSvgFile(future, 'person.svg')
     expect(project.rootIds.length).toBeGreaterThan(0)
     expect(project.asset).toBeUndefined()

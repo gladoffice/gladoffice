@@ -119,6 +119,16 @@ test('import puts approved assets into their bundles and rebuilds the index', as
   assert.deepEqual(pending.pending, [...TARGETS].sort())
 })
 
+test('import refuses an index without its format and schema', async () => {
+  const out = newOut()
+  mkdirSync(out, { recursive: true })
+  writeFileSync(join(out, 'index.json'), '{"version":1,"license":"CC0-1.0","assets":[]}')
+  await assert.rejects(
+    run({ approved: [DOG], from: [delivery({ [DOG]: fixture(DOG) })], out }),
+    /unsupported SVG library index/,
+  )
+})
+
 test('import refuses an asset with checker errors', async () => {
   const broken = fixture(PERSON).replace('</svg>', '<text x="1" y="1">Hi</text></svg>')
   const from = delivery({ [PERSON]: broken, [DOG]: fixture(DOG) })
@@ -410,7 +420,8 @@ test('a re-import replaces the hard links of a fetched library and leaves their 
 test('import keeps a declared start: "empty" and refuses it where nothing opens from nothing', async () => {
   const id = 'symbols-check-mark-mono-line'
   const meta = {
-    format: 1,
+    format: 'glad-svg-asset',
+    schema: 1,
     id,
     name: 'Check mark',
     tags: ['check', 'tick', 'done'],

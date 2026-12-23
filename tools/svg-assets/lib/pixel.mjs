@@ -109,7 +109,7 @@ function pxText(meta, frames) {
     ['name', meta.name],
     ['tags', (meta.tags ?? []).join(', ')],
     ['category', meta.category],
-    ['view', meta.view === 'top-down' ? 'top' : meta.view],
+    ['view', meta.view],
     ['grid', (p.grid ?? []).join('x')],
     ['palette', p.palette],
   ]
@@ -155,14 +155,7 @@ export function checkPixel({ root, meta, text, file, error, warn }) {
   const built = compilePx(pxText(meta, read.frames), PALETTES, { expectId })
   for (const q of built.errors) error(q.rule, q.message)
   for (const q of built.warnings) if (q.rule !== 'legend') warn(q.rule, q.message)
-  // The packed pixel SVGs use the previous converter's metadata, with the same pixels.
-  const current =
-    meta.format === 1 && meta.schema === undefined
-      ? text
-          .replace('"format":1,', '"format":"glad-svg-asset","schema":1,')
-          .replace('"view":"top-down"', '"view":"top"')
-      : text
-  if (built.svg && built.svg !== current)
+  if (built.svg && built.svg !== text)
     error(
       'pixel-source',
       'the file is not what the converter makes of its pixels: build it from its .px with tools/svg-assets/pixel/build.mjs',

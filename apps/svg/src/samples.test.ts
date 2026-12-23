@@ -879,14 +879,6 @@ describe('the library in the SVG assets source', () => {
     ])
   })
 
-  it('loads the legacy index from the current pack', async () => {
-    const lib = folder()
-    const { fetcher } = server({ [`${lib}index.json`]: { version: 1, assets: [entry()] } })
-    expect((await loadSvgAssets('en', [], base, lib, fetcher)).map((asset) => asset.id)).toEqual([
-      entry().id,
-    ])
-  })
-
   it("library names and tags come from the language's translations, English where missing", async () => {
     const lib = folder()
     const { fetcher, seen } = server({

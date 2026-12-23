@@ -46,6 +46,7 @@ export function readAssetMetadata(json: string): AssetMetadata | null {
     return null
   }
   if (!isObject(value) || !isObject(value.bones)) return null
+  // templates and the documents saved from them hold assets of before the format's name
   const legacy = value.format === 1 && value.schema === undefined
   if (!legacy && (value.format !== 'glad-svg-asset' || value.schema !== 1)) return null
   const bones: Record<string, AssetBone> = {}
