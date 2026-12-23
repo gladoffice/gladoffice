@@ -700,11 +700,11 @@ its unit suites from the same plan,
 
 A moved file counts at both its paths, and Markdown inside a workspace counts as code (prompt
 guides are imported and tested), except a README or a CHANGELOG. When a root file or a patch in
-`patches/` changed, `--run` runs what it planned and then exits 1, because `test:all` and
-`typecheck:all` are still to run (`changedFiles names both paths of a moved file`,
+`patches/` changed, a passing `--run` exits 0 and its last line says that the full suite,
+`test:all` and `typecheck:all`, is still needed (`changedFiles names both paths of a moved file`,
 `a prompt guide counts as code of its workspace, a README does not`,
-`a changed dependency patch needs a full run`; `tools/tests/test-green-cache.test.mjs`:
-`a run with a changed root file fails and says what is left to run`).
+`a changed dependency patch needs a full run`,
+`a passing run with a changed root file succeeds and says the full suite is still needed`).
 
 `test:affected` stays readable on a large diff: it runs only the tool tests the change
 names, in `node --test` commands of at most 20 files each (never a glob, which would take

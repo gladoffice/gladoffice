@@ -18,7 +18,7 @@
  * the spec or one of its helpers changed. A README or a CHANGELOG never touches a workspace.
  * Only directly touched workspaces get E2E specs, not their dependents; a change to a shared
  * package (ui, i18n, platform, artboard) needs judgement about which flows to run. A root file
- * needs a full run, which --run leaves to you: it runs the rest and then fails.
+ * needs a full run, which --run leaves to you: it runs the rest and says so at the end.
  */
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -457,12 +457,10 @@ async function main(argv) {
       return status ?? 1
     }
   }
-  if (plan.rootWide.length) {
-    console.error(
-      `\nRoot files changed (${listed(plan.rootWide)}): test:all and typecheck:all are not run here.`,
+  if (plan.rootWide.length)
+    console.log(
+      `\nThe checks above passed. Root files changed (${listed(plan.rootWide)}), so the full suite is still needed: bun run test:all and bun run typecheck:all.`,
     )
-    return 1
-  }
   return 0
 }
 

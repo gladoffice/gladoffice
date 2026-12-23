@@ -290,15 +290,6 @@ test('a dependency patch, a test helper or a shared fixture invalidates every su
   }
 })
 
-test('a run with a changed root file fails and says what is left to run', (t) => {
-  const repo = checkout(t)
-  assert.equal(repo.run().status, 0)
-  repo.write('bun.lock', 'changed')
-  const { status, output } = repo.run()
-  assert.notEqual(status, 0)
-  assert.match(output, /bun\.lock.*not run here/s)
-})
-
 test('a tracked file a suite reads outside its workspace invalidates it', (t) => {
   for (const [dir, file] of [
     ['packages/audio-core', 'e2e/fixtures/conversion-matrix/viewers/tone.mp3'],

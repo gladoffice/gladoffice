@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import {
   PIN_READERS,
   changedFiles,
@@ -322,6 +323,43 @@ test('changedFiles names both paths of a moved file', () => {
     git('commit', '-q', '-m', 'seed')
     git('mv', 'old.ts', 'new.ts')
     assert.deepEqual(changedFiles('next', root), ['new.ts', 'old.ts'])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('a passing run with a changed root file succeeds and says the full suite is still needed', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-test-affected-'))
+  try {
+    const source = fileURLToPath(new URL('../..', import.meta.url))
+    for (const dir of ['apps', 'packages', 'e2e/web', 'tools'])
+      mkdirSync(join(root, dir), { recursive: true })
+    for (const path of [
+      'corpus/corpus.mjs',
+      'packs',
+      'check-replacements.mjs',
+      'test-affected.mjs',
+      'test-green-cache.mjs',
+    ])
+      cpSync(join(source, 'tools', path), join(root, 'tools', path), { recursive: true })
+    symlinkSync(join(source, 'node_modules'), join(root, 'node_modules'), 'junction')
+    writeFileSync(join(root, '.gitignore'), 'node_modules\n')
+    writeFileSync(join(root, 'bun.lock'), 'lock')
+    const scripts = { 'check:home-paths': 'echo ran-home-paths' }
+    writeFileSync(join(root, 'package.json'), JSON.stringify({ private: true, scripts }))
+    const git = (...args) =>
+      execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd: root })
+    git('init', '-q', '-b', 'next')
+    git('add', '.')
+    git('commit', '-q', '-m', 'seed')
+    writeFileSync(join(root, 'bun.lock'), 'changed')
+    const run = spawnSync(process.execPath, ['tools/test-affected.mjs', '--run'], {
+      cwd: root,
+      encoding: 'utf8',
+    })
+    assert.equal(run.status, 0, run.stderr)
+    assert.match(run.stdout, /ran-home-paths/)
+    assert.match(run.stdout, /bun\.lock.*the full suite is still needed.*\n$/)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
