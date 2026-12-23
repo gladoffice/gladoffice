@@ -29,6 +29,20 @@ it('velocity 1 is brighter than 0.3 for each guitar and bass', () => {
   }
 })
 
+it('an accented electric guitar or bass note is not weaker than the same note at velocity 1', () => {
+  for (const name of ['cleanGuitar', 'distortionGuitar', 'fingerBass', 'slapBass'] as const) {
+    const [low, high] = GUITARS[name].range
+    for (let midi = low; midi <= high; midi += 3) {
+      const full = rmsAt(render(GUITARS[name], midi, 0.5, 1), 0.02, 0.4)
+      for (const velocity of [1.15, 1.3])
+        expect(
+          rmsAt(render(GUITARS[name], midi, 0.5, velocity), 0.02, 0.4),
+          `${name} ${midi} at ${velocity}`,
+        ).toBeGreaterThan(full * 0.7)
+    }
+  }
+})
+
 it('increasing distortion drive adds harmonics through the fitted cabinet', () => {
   for (const midi of [52, 64, 76]) {
     const low = render(GUITARS.distortionGuitar, midi, 1, 1, { drive: 1 })
