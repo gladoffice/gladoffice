@@ -154,6 +154,8 @@ describe("the editors' shared helpers", () => {
       'lib/workspace/copy-limit.ts',
     ])
       expect(sharedLibraryChunk(`/repo/apps/web/src/${file}`), file).toBe('file-lock')
+    for (const file of ['unknown-file.ts', 'hyperframes.ts'])
+      expect(sharedLibraryChunk(`/repo/apps/web/src/${file}`), file).toBe('unknown-file')
     // the playback report of Music, Audio, the video viewer and the artboard (shell.md): a
     // chunk of its own, so the openings that never play do not carry it; it imports nothing
     const playback = 'packages/platform/src/playback.ts'

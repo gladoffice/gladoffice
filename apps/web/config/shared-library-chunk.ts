@@ -40,6 +40,7 @@ import {
   menuSelect,
   synthPrng,
   unitFields,
+  unknownFile,
   uiShapes,
   upscaleParts,
   imageLateLocale,
@@ -92,6 +93,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (gitFolder.test(path)) return 'git-folder'
   // the same-file lock with its strip, one chunk after a file opens (config/shared-helpers.ts)
   if (fileLock.test(path)) return 'file-lock'
+  // what an opened file's bytes decide, one chunk on first use (config/shared-helpers.ts)
+  if (unknownFile.test(path)) return 'unknown-file'
   // the light field's popover, presets and insert: one chunk on first use (config/shared-helpers.ts)
   if (lightfieldEdit.test(path)) return 'lightfield-edit'
   // the code layer's runner, trust record and helpers as one chunk (config/shared-helpers.ts)

@@ -335,6 +335,15 @@ export const gitFolder =
   /\/apps\/web\/src\/(?:git-folder\/(?:shell|commit|messages|ai-commits)|lib\/workspace\/close-window)\.ts(?:\?|$)/
 
 /**
+ * What an opened file's bytes decide, as ONE lazy chunk, `unknown-file`: where a file its name
+ * does not place opens (docs/spec/conversions.md, Unknown files) and whether an `.html` or
+ * `.zip` holds a HyperFrames composition (video.md, 5, Import). In no first open and not in
+ * the shell's initial JavaScript (`unknownFileErrors` in tools/check-web-build), but in the
+ * offline copy (config/static-output.ts).
+ */
+export const unknownFile = /\/apps\/web\/src\/(?:unknown-file|hyperframes)\.ts$/
+
+/**
  * Same file in several windows (docs/spec/shell.md): the lock code and its read-only strip as
  * ONE lazy chunk, `file-lock`, loaded with the session's first file once the tab has opened;
  * in no first open and not in the shell's initial JavaScript (`fileLockErrors` in

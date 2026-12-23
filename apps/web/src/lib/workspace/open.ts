@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Opening files: picked, dropped or recent, with their recovery copies.
-import { type CompositionNote, asComposition, isComposition } from '../../hyperframes'
+import type { CompositionNote } from '../../hyperframes'
 import { FEATURE_VIDEO } from '@gladoffice/platform/features'
 import {
   type EditorKind,
@@ -98,11 +98,14 @@ export async function openFile(
   try {
     if (template) file = await fromTemplate(opened)
     // a composition opens as a new video only with Video on (video.md, Feature switch)
-    else if (!chosen && FEATURE_VIDEO && (await isComposition(opened))) {
-      template = true
-      // the design editor imports it as it opens and reports what it left out
-      file = asComposition(opened)
-      compositionNames.set(file.id, opened.name)
+    else if (!chosen && FEATURE_VIDEO && /\.(?:html?|zip)$/i.test(opened.name)) {
+      const { asComposition, isComposition } = await import('../../hyperframes')
+      if (await isComposition(opened)) {
+        template = true
+        // the design editor imports it as it opens and reports what it left out
+        file = asComposition(opened)
+        compositionNames.set(file.id, opened.name)
+      }
     }
   } catch (error) {
     notify(() => t('openNamedFailed', { name: opened.name, error: messageForError(error) }), error)

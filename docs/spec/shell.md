@@ -2524,7 +2524,8 @@ is fetched once`.
   an editor link's first visit). It also holds the routing of a file its name does not
   place (`unknown-file.ts`, with the legacy-text check), so such a file dropped offline
   still opens, as hex at the least (E2E `offline.spec.ts`: `hex: an unknown file opens as
-hex for the first time offline`).
+hex for the first time offline`), and in the same chunk the look at an `.html` or `.zip`
+  for a HyperFrames composition (`hyperframes.ts`).
 - **No editor before the first open** (owner decision, 2026-11-10, after a comparison
   with another web office suite; it replaces the idle prefetch of every editor of
   2026-10-28). On desktop Chromium, an unmetered first visit that opened one editor

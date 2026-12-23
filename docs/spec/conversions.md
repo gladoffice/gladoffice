@@ -1938,8 +1938,9 @@ picture batch dialog, `packages/viewer-hex`, the handouts writer, the JSON and H
 writers of Sheets, and the picture decoder inside the PDF editor, and the Batch convert page with its runner, hidden host and
 capability table (`convertErrors`).
 `unknownFileErrors` adds the magic-byte table (`packages/platform/src/magic.ts`), the
-legacy text reader (`packages/platform/src/text-legacy.ts`) and the unknown-file routing
-(`apps/web/src/unknown-file.ts`): none of them is in the initial shell or any editor's or
+legacy text reader (`packages/platform/src/text-legacy.ts`), the unknown-file routing
+(`apps/web/src/unknown-file.ts`) and the HyperFrames check that shares its chunk
+(`apps/web/src/hyperframes.ts`, for an opened `.html` or `.zip` only): none of them is in the initial shell or any editor's or
 viewer's first open, except the magic table in the hex viewer's, which names a file's type
 with it. Code & Text loads the legacy reader only for a file that is not UTF-8 or UTF-16
 with a BOM, Docs only for such a file, Sheets only with its CSV import.

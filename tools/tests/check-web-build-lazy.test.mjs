@@ -1198,7 +1198,10 @@ test('the magic table, legacy text and unknown-file routing load only for a file
       'assets/index.js': ['/r/apps/web/src/main.ts', '/r/packages/platform/src/text.ts'],
       'assets/hex.js': ['/r/packages/viewer-hex/src/index.ts'],
       'assets/magic.js': ['/r/packages/platform/src/magic.ts'],
-      'assets/unknown-file.js': ['/r/apps/web/src/unknown-file.ts'],
+      'assets/unknown-file.js': [
+        '/r/apps/web/src/unknown-file.ts',
+        '/r/apps/web/src/hyperframes.ts',
+      ],
       'assets/text-legacy.js': ['/r/packages/platform/src/text-legacy.ts'],
       'assets/code.js': ['/r/apps/code/src/mount.svelte.ts'],
     },
@@ -1214,6 +1217,7 @@ test('the magic table, legacy text and unknown-file routing load only for a file
   assert.match(errors, /magic-byte table entered the code first open: .*magic\.ts/)
   assert.match(errors, /magic-byte table entered the initial shell: .*magic\.ts/)
   assert.match(errors, /unknown-file routing entered the docs first open: .*unknown-file\.ts/)
+  assert.match(errors, /HyperFrames check entered the docs first open: .*hyperframes\.ts/)
   assert.doesNotMatch(errors, /hex first open/)
 })
 

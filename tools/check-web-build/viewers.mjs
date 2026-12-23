@@ -354,12 +354,14 @@ export function codeConvertErrors(report) {
  * What reads a file its name does not place (conversions.md, Budgets): the magic-byte table,
  * the legacy text reader and the unknown-file routing load only for such a file, so none
  * is in the initial shell or any editor's or viewer's first open. The hex viewer names a
- * file's type with the magic table, which is then its own first-open code.
+ * file's type with the magic table, which is then its own first-open code. The look at an
+ * `.html` or `.zip` for a HyperFrames composition shares the routing's chunk.
  */
 const unknownFileModules = [
   { name: 'The magic-byte table', pattern: /packages\/platform\/src\/magic\.ts$/, owner: 'hex' },
   { name: 'The legacy text reader', pattern: /packages\/platform\/src\/text-legacy\.ts$/ },
   { name: 'The unknown-file routing', pattern: /apps\/web\/src\/unknown-file\.ts$/ },
+  { name: 'The HyperFrames check', pattern: /apps\/web\/src\/hyperframes\.ts$/ },
 ]
 
 export function unknownFileErrors(report) {

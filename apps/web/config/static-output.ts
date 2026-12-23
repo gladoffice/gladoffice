@@ -102,7 +102,8 @@ export function staticOutput(): Plugin {
         const lock = findSourceChunk(chunks, '/apps/web/src/lib/workspace/file-lock.ts')
         if (!lock) this.error('The lazy same-file lock is missing.')
         // where a file its name does not place opens, with the legacy-text check it may load
-        // (unknown-file.ts): an unknown file dropped offline still opens, as hex at the least
+        // (unknown-file.ts): an unknown file dropped offline still opens, as hex at the least;
+        // the look at an .html or .zip for a composition (hyperframes.ts) is in the same chunk
         const unknown = findSourceChunk(chunks, '/apps/web/src/unknown-file.ts')
         const legacy = findSourceChunk(chunks, '/packages/platform/src/text-legacy.ts')
         if (!unknown || !legacy) this.error('The lazy unknown-file routing is missing.')
