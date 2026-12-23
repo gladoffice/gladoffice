@@ -141,7 +141,8 @@ a Windows release of `alpha.0` or an `alpha.0.dev.N` has the installer and no St
    ([deploy-cloudflare.md](deploy-cloudflare.md), step 9). After a system's first desktop
    release (or to point the Install dialog at a newer one) set its tag in
    `apps/web/src/desktop-releases.json` and commit it: the next web deploy's Install dialog
-   offers that system ([spec/shell.md](spec/shell.md), Install). **Before the app packages are
+   offers that system ([spec/shell.md](spec/shell.md), Install). With the first one, the desktop
+   guide goes live ([spec/help-site.md](spec/help-site.md), Guide pages). **Before the app packages are
    published**, with the web release deployed: `node tools/check-app-models.mjs <the app
 build's dist>` must say every model piece is on gladoffice.com (the apps download Colorize's
    and Smart Denoise's models from `models/<sha>/`; [spec/desktop.md](spec/desktop.md), What

@@ -1,0 +1,113 @@
+{
+  "title": "GladOffice-desktopapp en browserextensie | GladOffice",
+  "description": "Installeer de desktopapp van GladOffice op Windows of Linux, houd deze up-to-date, bekijk hoe deze verschilt van de webapp en lees wat de browserextensie doet.",
+  "h1": "Desktopapp en browserextensie",
+  "lead": "De desktopapp is GladOffice in een eigen venster, met alles om bestanden te openen, te converteren en op te slaan. De browserextensie verbindt alleen AI-hulpmiddelen op je computer met GladOffice in je browser.",
+  "glyph": "monitor-down",
+  "sections": [
+    {
+      "h2": "De desktopapp installeren",
+      "steps": [
+        {
+          "title": "Downloaden",
+          "text": "Klik op **Downloads en opslag** in de bovenste balk. De desktopkolom biedt een installatieprogramma voor Windows en twee downloads voor Linux, een AppImage en een `.deb`, waarbij je eigen systeem vooraan staat."
+        },
+        {
+          "title": "Op Windows",
+          "text": "Voer het installatieprogramma uit. Het installeert alleen voor jouw gebruikersaccount en heeft geen beheerdersrechten nodig. De Windows-app is een testversie en het installatieprogramma is nog niet ondertekend. Windows kan daarom **Windows heeft uw pc beveiligd** tonen en een onbekende uitgever noemen. Heb je het bij GladOffice gedownload, kies dan **Meer informatie**, controleer of de app GladOffice is en kies daarna **Toch uitvoeren**."
+        },
+        {
+          "title": "Op Linux",
+          "text": "Installeer de `.deb` met je softwarebeheer, of voer `sudo apt install ./GladOffice-linux-amd64.deb` uit in de map waarnaar je het hebt gedownload. Het pakket voegt de pakketbron van GladOffice toe, zodat de updater van je systeem de app bijwerkt; wordt het eerst gevraagd, dan kun je nee zeggen. Een AppImage hoef je niet te installeren: maak het bestand uitvoerbaar en start het."
+        }
+      ],
+      "list": [
+        {
+          "text": "Er is nog geen versie voor macOS."
+        },
+        {
+          "text": "Meer Linux-pakketten, een `.rpm` en een Flatpak, komen in de bètaversie. Tot die tijd werkt de AppImage op Fedora en andere systemen.",
+          "coming": true
+        }
+      ]
+    },
+    {
+      "h2": "Verschillen met de webapp",
+      "list": [
+        {
+          "text": "Alles wat nodig is om een document te openen, te converteren en op te slaan zit in de app: de documentconverter, tekstherkenning in alle 21 talen en **Achtergrond verwijderen**. Niets daarvan wordt pas bij het eerste gebruik gedownload."
+        },
+        {
+          "text": "**Slimme ruisonderdrukking** in de afbeeldingseditor downloadt wel het model van de site van GladOffice bij het eerste gebruik."
+        },
+        {
+          "text": "Sjablonen, afbeeldingen uit de bibliotheek en GladOffice-lettertypen komen bij het eerste gebruik nog steeds van de sites van GladOffice en blijven in de cache van de app. Een document dat alleen de lettertypen van je systeem en geen bibliotheekafbeeldingen gebruikt, werkt volledig zonder verbinding."
+        },
+        {
+          "text": "In **Instellingen** downloadt **Offlinegebruik** vooraf sjablonen, afbeeldingen en lettertypen. **Volledig offline werken (geen netwerk)** stopt elk verzoek naar internet, ook het controleren op updates."
+        },
+        {
+          "text": "Openen en Opslaan gebruiken de dialoogvensters van je systeem, en Opslaan schrijft naar het bestand dat je hebt geopend. De app leest en schrijft alleen de bestanden en mappen die je hebt gekozen."
+        },
+        {
+          "text": "Het Windows-installatieprogramma en de `.deb` registreren GladOffice voor de Office-, OpenDocument-, PDF-, tekst-, Markdown-, muziek- en GladOffice-bestanden die het opent, zodat je bestandsbeheerder aanbiedt ze ermee te openen. Een AppImage registreert uit zichzelf niets."
+        },
+        {
+          "text": "In **Versiegeschiedenis…** legt **Geschiedenis bewaren in een map…** elke keer dat een document wordt opgeslagen vast als git-commit; de commits worden niet ondertekend, ook niet als `commit.gpgsign` in git aanstaat, omdat GladOffice geen extern programma uitvoert."
+        },
+        {
+          "text": "Start je GladOffice terwijl het al draait, dan gaan de bestanden naar het geopende venster."
+        },
+        {
+          "text": "De rij tabbladen is de titelbalk van het venster, met eigen knoppen om te minimaliseren, te maximaliseren en te sluiten."
+        }
+      ]
+    },
+    {
+      "h2": "Updates",
+      "list": [
+        {
+          "text": "De eerste keer dat je de AppImage of de Windows-app start, vraagt de app hoe GladOffice moet updaten: automatisch installeren (standaard), het je vragen wanneer er een nieuwe versie is, of niet controleren. Vóór je antwoord zoekt de app niet naar updates."
+        },
+        {
+          "text": "In de app opent de knop **Downloads en opslag** in de bovenste balk **Updates en opslag**, met de versie en **Controleren op updates**."
+        },
+        {
+          "text": "Kies onder **Updates** voor **Automatisch controleren en installeren** (standaard), **Controleren en mij op de hoogte stellen** of **Niet controleren**."
+        },
+        {
+          "text": "Updates komen uit de releases van GladOffice op GitHub. Bij automatisch installeren downloadt de app een nieuwe versie op de achtergrond en installeert die wanneer je de app afsluit. Elke update wordt vóór installatie gecontroleerd met de eigen handtekening van GladOffice; komt een update niet door de controle, dan wordt deze verwijderd."
+        },
+        {
+          "text": "Een `.deb` werkt zichzelf nooit bij. Is de pakketbron van GladOffice (`apt.gladoffice.com`) toegevoegd, dan brengt de updater van je systeem nieuwe versies; zonder die bron meldt de app een nieuwe versie en biedt **Downloaden** aan."
+        }
+      ]
+    },
+    {
+      "h2": "Verwijderen",
+      "list": [
+        {
+          "text": "Open op Windows Instellingen › Apps › Geïnstalleerde apps › GladOffice › Verwijderen. Voer voor de `.deb` `sudo apt remove gladoffice` uit. Een AppImage verwijder je door het bestand te wissen."
+        }
+      ]
+    },
+    {
+      "h2": "De browserextensie",
+      "list": [
+        {
+          "text": "Met de GladOffice-extensie kunnen AI-hulpmiddelen die op je computer draaien, zoals Claude Code of Codex, werken in de documenten die in GladOffice in je browser openstaan. De extensie heeft geen eigen editor: alleen een klein venster dat de verbinding toont en een instellingenpagina. Ze staat nog niet in de extensiewinkels van browsers."
+        },
+        {
+          "text": "Ze werkt alleen op gladoffice.com en vraagt twee machtigingen: communiceren met een programma op je computer en haar eigen instellingen bewaren. Er wordt niets verbonden totdat je het op de pagina toestaat."
+        },
+        {
+          "text": "Ze heeft de connector van GladOffice nodig, een klein programma dat je één keer installeert; ontbreekt die, dan linkt het venster naar de [pagina van de connector](/connector). De desktopapp heeft geen extensie nodig: AI-hulpmiddelen bereiken de app via dezelfde connector."
+        },
+        {
+          "text": "Op de instellingenpagina staat de schakelaar voor lokale agents ([AI instellen](guides/ai)). De Firefox-versie vereist Firefox 140 of nieuwer."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/ai", "guides/privacy"]
+}

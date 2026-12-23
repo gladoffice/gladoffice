@@ -1,0 +1,113 @@
+{
+  "title": "Ứng dụng máy tính và tiện ích trình duyệt của GladOffice | GladOffice",
+  "description": "Cài đặt ứng dụng máy tính GladOffice trên Windows hoặc Linux, giữ cho ứng dụng luôn mới, xem ứng dụng khác bản web thế nào và tìm hiểu tiện ích trình duyệt làm gì.",
+  "h1": "Ứng dụng máy tính và tiện ích trình duyệt",
+  "lead": "Ứng dụng máy tính là GladOffice trong cửa sổ riêng, có sẵn mọi thứ để mở, chuyển đổi và lưu tệp. Tiện ích trình duyệt chỉ kết nối các công cụ AI trên máy tính của bạn với GladOffice trong trình duyệt.",
+  "glyph": "monitor-down",
+  "sections": [
+    {
+      "h2": "Cài đặt ứng dụng máy tính",
+      "steps": [
+        {
+          "title": "Tải xuống",
+          "text": "Nhấn **Tải xuống và lưu trữ** trên thanh trên cùng. Cột máy tính có một trình cài đặt cho Windows và hai bản tải cho Linux, gồm AppImage và `.deb`, hệ điều hành của bạn đứng trước."
+        },
+        {
+          "title": "Trên Windows",
+          "text": "Chạy trình cài đặt. Trình này chỉ cài cho tài khoản của bạn và không cần quyền quản trị. Ứng dụng Windows hiện là bản thử nghiệm và trình cài đặt chưa được ký, nên Windows có thể hiện **Windows đã bảo vệ PC của bạn** và ghi nhà phát hành không xác định. Nếu bạn tải tệp từ GladOffice, hãy chọn **Thông tin khác**, kiểm tra ứng dụng đúng là GladOffice, rồi chọn **Vẫn chạy**."
+        },
+        {
+          "title": "Trên Linux",
+          "text": "Cài gói `.deb` bằng trình cài đặt phần mềm, hoặc chạy `sudo apt install ./GladOffice-linux-amd64.deb` trong thư mục đã tải về. Gói này thêm kho gói của GladOffice để trình cập nhật của hệ thống giữ cho ứng dụng luôn mới; nếu được hỏi trước, bạn có thể từ chối. AppImage không cần cài đặt: cấp quyền thực thi cho tệp rồi chạy."
+        }
+      ],
+      "list": [
+        {
+          "text": "Chưa có phiên bản cho macOS."
+        },
+        {
+          "text": "Các gói Linux khác, `.rpm` và Flatpak, sẽ có trong bản Beta. Trước đó, AppImage chạy được trên Fedora và các hệ thống khác.",
+          "coming": true
+        }
+      ]
+    },
+    {
+      "h2": "Khác gì so với bản web",
+      "list": [
+        {
+          "text": "Mọi thứ cần để mở, chuyển đổi và lưu tài liệu đều có trong ứng dụng: trình chuyển đổi tài liệu, nhận dạng chữ cho cả 21 ngôn ngữ và **Xóa nền**. Không phần nào trong số này phải tải về khi dùng lần đầu."
+        },
+        {
+          "text": "Riêng **Khử nhiễu thông minh** trong trình chỉnh sửa ảnh tải mô hình từ trang của GladOffice khi dùng lần đầu."
+        },
+        {
+          "text": "Mẫu, ảnh trong thư viện và phông chữ GladOffice vẫn được lấy từ các trang của GladOffice khi dùng lần đầu và được giữ trong bộ nhớ đệm của ứng dụng. Tài liệu chỉ dùng phông chữ của hệ thống và không có ảnh thư viện thì hoạt động đầy đủ mà không cần kết nối."
+        },
+        {
+          "text": "Trong **Cài đặt**, mục **Sử dụng ngoại tuyến** tải trước mẫu, ảnh và phông chữ. **Làm việc hoàn toàn ngoại tuyến (không dùng mạng)** chặn mọi yêu cầu ra internet, kể cả việc kiểm tra bản cập nhật."
+        },
+        {
+          "text": "Mở và Lưu dùng hộp thoại của hệ thống, và Lưu ghi vào đúng tệp bạn đã mở. Ứng dụng chỉ đọc và ghi những tệp, thư mục bạn đã chọn."
+        },
+        {
+          "text": "Trình cài đặt Windows và gói `.deb` đăng ký GladOffice cho các tệp Office, OpenDocument, PDF, văn bản, Markdown, nhạc và tệp GladOffice mà nó mở được, nhờ đó trình quản lý tệp đề xuất mở chúng bằng GladOffice. AppImage tự nó không đăng ký gì."
+        },
+        {
+          "text": "Trong **Lịch sử phiên bản…**, mục **Lưu lịch sử vào thư mục…** ghi mỗi lần lưu tài liệu thành một commit git; các commit này không được ký, kể cả khi git bật `commit.gpgsign`, vì GladOffice không chạy chương trình bên ngoài nào."
+        },
+        {
+          "text": "Khi GladOffice đang chạy mà bạn mở lại, các tệp được chuyển cho cửa sổ đang mở."
+        },
+        {
+          "text": "Hàng thẻ chính là thanh tiêu đề của cửa sổ, có nút thu nhỏ, phóng to và đóng riêng."
+        }
+      ]
+    },
+    {
+      "h2": "Cập nhật",
+      "list": [
+        {
+          "text": "Lần đầu khởi động AppImage hoặc ứng dụng Windows, ứng dụng hỏi GladOffice nên cập nhật thế nào: tự động cài đặt (mặc định), hỏi bạn khi có phiên bản mới, hoặc không kiểm tra. Ứng dụng không tìm bản cập nhật trước khi bạn trả lời."
+        },
+        {
+          "text": "Trong ứng dụng, nút **Tải xuống và lưu trữ** trên thanh trên cùng mở **Cập nhật và lưu trữ**, nơi hiển thị phiên bản và có **Kiểm tra bản cập nhật**."
+        },
+        {
+          "text": "Trong **Cập nhật**, chọn **Tự động kiểm tra và cài đặt** (mặc định), **Kiểm tra và thông báo cho tôi** hoặc **Không kiểm tra**."
+        },
+        {
+          "text": "Bản cập nhật lấy từ các bản phát hành của GladOffice trên GitHub. Khi cài tự động, ứng dụng tải phiên bản mới ở chế độ nền và cài khi bạn thoát ứng dụng. Mỗi bản cập nhật được kiểm tra bằng chữ ký riêng của GladOffice trước khi cài; bản không qua kiểm tra sẽ bị xóa."
+        },
+        {
+          "text": "Gói `.deb` không bao giờ tự cập nhật. Nếu đã thêm kho của GladOffice (`apt.gladoffice.com`), trình cập nhật của hệ thống sẽ đưa về phiên bản mới; nếu không, ứng dụng báo có phiên bản mới và đề nghị **Tải xuống**."
+        }
+      ]
+    },
+    {
+      "h2": "Gỡ cài đặt",
+      "list": [
+        {
+          "text": "Trên Windows, mở Cài đặt › Ứng dụng › Ứng dụng đã cài đặt › GladOffice › Gỡ cài đặt. Với gói `.deb`, chạy `sudo apt remove gladoffice`. Với AppImage, chỉ cần xóa tệp."
+        }
+      ]
+    },
+    {
+      "h2": "Tiện ích trình duyệt",
+      "list": [
+        {
+          "text": "Tiện ích GladOffice cho phép các công cụ AI chạy trên máy tính của bạn, như Claude Code hay Codex, làm việc trong những tài liệu đang mở bằng GladOffice trên trình duyệt. Tiện ích không có trình chỉnh sửa riêng: chỉ có một cửa sổ nhỏ hiển thị trạng thái kết nối và một trang cài đặt. Tiện ích chưa có trên các cửa hàng tiện ích của trình duyệt."
+        },
+        {
+          "text": "Tiện ích chỉ hoạt động trên gladoffice.com và yêu cầu hai quyền: liên lạc với một chương trình trên máy tính của bạn và lưu cài đặt của chính nó. Không có gì được kết nối cho đến khi bạn cho phép trên trang."
+        },
+        {
+          "text": "Tiện ích cần trình kết nối GladOffice, một chương trình nhỏ chỉ cài một lần; khi thiếu, cửa sổ của tiện ích dẫn tới [trang trình kết nối](/connector). Ứng dụng máy tính không cần tiện ích: công cụ AI truy cập ứng dụng qua cùng trình kết nối đó."
+        },
+        {
+          "text": "Trang cài đặt của tiện ích có công tắc cho tác nhân cục bộ ([Thiết lập AI](guides/ai)). Bản Firefox cần Firefox 140 trở lên."
+        }
+      ]
+    }
+  ],
+  "related": ["guides/getting-started", "guides/ai", "guides/privacy"]
+}
