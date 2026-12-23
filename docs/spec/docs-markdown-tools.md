@@ -67,6 +67,7 @@ Acceptance criteria (test names):
 - `Markdown slash commands ignore composition and modified keys`
 - `Markdown slash commands refuse stale selection switches`
 - `Markdown slash commands refuse stale document switches`
+- `Markdown slash menu stays open while a save under another name ends`
 - `Markdown stale controls cannot mutate a replacement editor`
 - `Markdown equation insertion delegates to the current host without creating a second editor`
 - `Markdown insertion callbacks receive captured guards and preserve cancellation semantics`

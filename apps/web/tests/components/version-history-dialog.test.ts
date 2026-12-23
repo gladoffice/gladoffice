@@ -3,6 +3,7 @@
 // The Version history dialog (docs/spec/version-history.md, The dialog).
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import type { VersionEntry } from '../../src/versions/store'
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
@@ -74,7 +75,7 @@ afterEach(async () => {
 })
 
 async function open(entries: VersionEntry[], file = { id: 'report', name: 'Report.docx' }) {
-  f.tabs = [{ id: 't1', kind: 'docs', title: 'Report.docx', file }]
+  f.tabs = [createComponentProps({ id: 't1', kind: 'docs', title: 'Report.docx', file })]
   f.list.mockResolvedValue(entries)
   component = mount(VersionHistoryDialog, { target: document.body })
   ui.versionHistory = 't1'
@@ -203,4 +204,14 @@ it('Compare shows only for a format the editor compares and hands it the version
   dialog = await open([version('v', 1)])
   button(dialog, 'compare')!.click()
   expect(f.compare).toHaveBeenCalledWith(f.tabs[0], expect.objectContaining({ id: 'v' }))
+})
+
+it('a save that ends while the dialog is open keeps the list and the chosen version', async () => {
+  const dialog = await open([version('new', 2), version('old', 1)])
+  const rows = () => [...dialog.querySelectorAll<HTMLInputElement>('input[type=radio]')]
+  rows()[1]!.click()
+  flushSync()
+  f.tabs[0]!.file = { id: 'report', name: 'Report.docx' }
+  flushSync()
+  expect(rows().map((row) => row.checked)).toEqual([false, true])
 })

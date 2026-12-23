@@ -109,7 +109,8 @@ history**, the × in the header.
   **No versions yet. Each save of this document keeps one here, on this device.** and no
   actions. The list shows at once, and is read again when the versions saves are still
   keeping (a large file's, a git folder's commit) are kept: such a version joins it, and the
-  selection stays where it was.
+  selection stays where it was. A save that ends while the dialog is open empties neither:
+  `a save that ends while the dialog is open keeps the list and the chosen version`.
 - The actions (secondary first, the primary last):
   - **Preview**: opens the version in a new tab beside the current one, named
     "_name_ (_date time_)" (`versionCopyName`), as Duplicate opens a copy (shell.md, Tab menu):

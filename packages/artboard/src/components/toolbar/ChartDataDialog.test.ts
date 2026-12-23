@@ -4,6 +4,7 @@
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { expect, it } from 'vitest'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { createChart } from '../../chart/data'
 import ChartDataDialog from './ChartDataDialog.svelte'
 
@@ -24,4 +25,18 @@ it('"Color single values" stays on while the data is edited', async () => {
   )
   flushSync()
   expect(toggle.getAttribute('aria-checked')).toBe('true')
+})
+
+it('typed data stays when the chart is changed elsewhere while the dialog is open', async () => {
+  const el = createChart({ type: 'column' })
+  const props = createComponentProps({ open: true, onClose: () => {}, el })
+  render(ChartDataDialog, { props })
+  flushSync()
+  const value = document.querySelector<HTMLInputElement>('[data-value="0:0"]')!
+  value.value = '42'
+  await fireEvent.change(value)
+  // an agent's edit while the user types
+  props.el = { ...el, chart: { ...el.chart, legend: 'top' } }
+  flushSync()
+  expect(document.querySelector<HTMLInputElement>('[data-value="0:0"]')!.value).toBe('42')
 })

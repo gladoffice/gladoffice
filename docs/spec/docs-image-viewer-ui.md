@@ -20,7 +20,8 @@ pan and set 100%. Zoom buttons, `+`, `=`, `-` and wheel input compound immediate
 and clamp manual zoom to 5–1600%. Left-button dragging pans the image until mouse
 release or window blur. The original optional Save button calls the host callback.
 
-Source or document changes reset measurement, fit and drag state. Cached images
+Source or document changes reset measurement, fit and drag state; a save under another
+name, which changes neither, keeps zoom and pan. Cached images
 are measured after mount; late loads from detached images are ignored. Disposal
 removes input listeners and rejects callbacks or drag work from the old viewer.
 
@@ -37,6 +38,7 @@ update names without resetting zoom, pan or focused controls.
 - Cached and loaded images fit without enlargement and respond to window resize.
 - Zoom buttons, wheel and repeated keyboard input compound and clamp correctly.
 - Actual Size resets pan while manual zoom survives viewport changes.
+- Zoom and pan survive a save under another name, which leaves the picture and document as they were.
 - Left dragging pans and mouse release or window blur ends the gesture.
 - Source and document changes reject stale image loads and reset active gestures.
 - Viewer controls preserve optional Save and isolate backdrop dismissal.

@@ -13,13 +13,13 @@
   let { tab, fonts }: { tab: Tab; fonts: FontSubstitution[] } = $props()
   const key = $derived(fontNoticeKey(fonts))
   const id = $derived(tab.file?.id)
+  const needed = $derived(needsFontNotice(fonts))
   let shown = $state(false)
   let open = $state(false)
   // the details list loads on its first use
   let details = $state<Promise<typeof import('./FontNoticeDetails.svelte')>>()
 
   $effect(() => {
-    const needed = needsFontNotice(fonts)
     const [file, substituted] = [id, key]
     let live = true
     shown = false

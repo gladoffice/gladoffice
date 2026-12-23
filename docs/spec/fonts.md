@@ -799,7 +799,10 @@ itself the line says "a similar font" instead of a face.
   (the identity Recent files and version history use) with the set of its
   different-look families, in the shell settings (`shell.fontNotices`, the 200 most
   recently dismissed). The notice does not show for that file again until that set
-  changes. A failed read or write of the setting only means the notice shows again.
+  changes. A failed read or write of the setting only means the notice shows again. A new
+  report of the same families leaves a shown notice as it is (`the font notice stays, with its
+focused button, when the same fonts are reported again`,
+  `apps/web/tests/components/font-notice.test.ts`).
 - **The file is never changed.** The document keeps every name as written (docx
   `w:rFonts`, pptx `a:latin`, `a:ea` and `a:cs`, xlsx `<font><name>`); only the
   drawing substitutes.

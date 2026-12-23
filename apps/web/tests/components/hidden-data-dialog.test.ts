@@ -3,6 +3,7 @@
 // The Inspect document dialog (docs/spec/office-hidden-data.md, Editors).
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import type { HiddenFinding } from '@gladoffice/ooxml-repair/hidden-data'
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
@@ -74,7 +75,8 @@ afterEach(async () => {
 })
 
 async function open(findings: HiddenFinding[]) {
-  f.tabs = [{ id: 't1', kind: 'docs', title: 'Report.docx', editRev: 3, file: f.captured }]
+  const tab = { id: 't1', kind: 'docs', title: 'Report.docx', editRev: 3, file: f.captured }
+  f.tabs = [createComponentProps(tab)]
   f.inspect.mockResolvedValue(findings)
   component = mount(HiddenDataDialog, { target: document.body })
   ui.inspectDocument = 't1'
@@ -247,4 +249,21 @@ it('a document without hidden data says so and offers only Close', async () => {
   actions[0]!.click()
   flushSync()
   expect(ui.inspectDocument).toBeUndefined()
+})
+
+it('a save that ends while the dialog is open keeps the categories as the user ticked them', async () => {
+  f.capture.mockImplementation(async () => {
+    // the capture reads the tab's file, as the workspace's does
+    void f.tabs[0]?.file
+    return f.captured
+  })
+  const dialog = await open([{ category: 'comments', count: 1, items: [] }])
+  boxes(dialog)[0]!.click()
+  flushSync()
+  f.tabs[0]!.file = { id: 'report', name: 'Report.docx' }
+  flushSync()
+  await Promise.resolve()
+  flushSync()
+  expect(boxes(dialog).map((box) => box.checked)).toEqual([true])
+  expect(f.inspect).toHaveBeenCalledOnce()
 })

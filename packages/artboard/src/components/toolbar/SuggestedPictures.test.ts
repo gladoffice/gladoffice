@@ -4,6 +4,7 @@
 import { render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { editor } from '../../store/editorStore.svelte'
 import { createDocument, createImage, createText } from '../../utils/factory'
 import type { TemplateMeta } from '../../types'
@@ -101,6 +102,23 @@ describe('suggested pictures', () => {
     })
     await vi.waitFor(() => expect(asked).toHaveLength(1))
     expect(asked[0]).toMatchObject({ style: '', seed: editor.doc.id })
+  })
+
+  it('the suggestions stay when the same picture is edited', async () => {
+    const asked: unknown[] = []
+    const props = createComponentProps({
+      img: hero,
+      pictures: library(asked),
+      templates,
+      onPick: () => {},
+    })
+    render(SuggestedPictures, { props })
+    const first = () => document.querySelector('[data-suggested-picture="a.webp"]')
+    await vi.waitFor(() => expect(first()).toBeTruthy())
+    props.img = { ...hero, opacity: 0.5 }
+    flushSync()
+    expect(first()).toBeTruthy()
+    expect(asked).toHaveLength(1)
   })
 
   it('a library that cannot load says so', async () => {

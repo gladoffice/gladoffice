@@ -183,7 +183,10 @@ within their ranges`.
     (`ui.chartData` names the chart whose dialog is open). Acceptance: `double-clicking
 a chart opens Edit data` (`mount.test.ts`).
   - Edit data: a grid of categories by series; add and remove rows and columns, rename
-    series and categories, type numbers (blank for none). Changes are one undo step.
+    series and categories, type numbers (blank for none). Changes are one undo step. A change
+    of the chart from elsewhere (an agent's) while the dialog is open leaves the draft: `typed
+data stays when the chart is changed elsewhere while the dialog is open`
+    (`ChartDataDialog.test.ts`).
     "Color single values" opens on when the chart has a point colour and then stays as
     the user sets it while the data is edited.
 - **PPTX:** export writes a real chart part (`addChart`: data in the chart caches, so

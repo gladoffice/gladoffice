@@ -5,6 +5,7 @@
   // In a git folder the versions are the folder's history, with their messages, notes and
   // what each changed (docs/spec/git-folder.md, Version history in a git folder).
   // Loaded the first time it opens, with the store (one chunk, `version-history`).
+  import { untrack } from 'svelte'
   import { htmlLang } from '@gladoffice/i18n'
   import { type GitVersion, type OfficeFile, platform } from '@gladoffice/platform'
   import { currentLang, t } from '../i18n/runtime.svelte'
@@ -106,7 +107,8 @@
     if (!dialog.open) dialog.showModal()
     shown = open
     gitPath = undefined
-    reload(open)
+    // the listing reads the tab's file, which a save replaces
+    untrack(() => reload(open))
   })
   $effect(() => {
     if (!tab && dialog?.open) dialog.close()
