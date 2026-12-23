@@ -45,6 +45,7 @@ import { arcFromPath, PX } from './svg-arc'
 import {
   SVG_NAMESPACE,
   collectRootAttributes,
+  rootSizeAttributes,
   createPreservationContext,
   foreignNodeFromElement,
   isSafeImageHref,
@@ -980,7 +981,7 @@ export function importSvg(
       rootIds,
       tracks: [],
       preserved: {
-        rootAttributes,
+        rootAttributes: { ...rootAttributes, ...rootSizeAttributes(root, size) },
         head: preservation.head,
         defs: preservation.defs.join(''),
       },

@@ -294,6 +294,16 @@ recolours: the merged model keeps both`. Every animated sample, library asset an
   to the inch: `in`, `cm`, `mm`, `pt`, `pc`), so a drawing of `width="100mm"` keeps its
   look. Acceptance (`io/svg-import.test.ts`): `width and height in physical units become
 CSS px when there is no viewBox` (test depth, 2026-11-19).
+  **A save writes the root's own size back** (2026-12-24): its `width` and `height` as they
+  were written, units and percentages included, and none where the file had none; a size of 0
+  is not kept. The `viewBox` is the artboard; a root that had none gets one only where its size
+  is fixed (px or a physical unit). A resized artboard scales the lengths, each side by its own
+  factor (a percentage stays), so undoing the resize gives the first size again; a root with
+  neither a `viewBox` nor a fixed size then gets the artboard's px. The model keeps them in
+  `preserved.rootAttributes`, where `viewBox` is the artboard they were written for (two
+  numbers in place of four when the file had none); older versions read past them. The CLI,
+  Code mode and SVG exports write the same; frames for PNG, video and PDF have the artboard's
+  px. Acceptance: `io/svg-save-keeps.test.ts`, `a Save keeps the root's own size`.
 - **Import safety** (2026-11-23 audit of opened files; owner decisions 2026-11-23 and
   2026-11-24). Everything an opened, pasted or library SVG brings that reaches the canvas
   (markup the editor keeps as it is, `<defs>`, kept attributes, the metadata model's

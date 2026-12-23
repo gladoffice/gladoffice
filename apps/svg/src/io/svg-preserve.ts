@@ -457,6 +457,31 @@ export function collectRootAttributes(root: Element): Record<string, string> {
   return attributes
 }
 
+/** A root width or height that needs no viewBox to draw the artboard at its size. */
+const FIXED_LENGTH = /^\+?[\d.]+(px|in|cm|mm|pt|pc)?$/i
+
+/**
+ * The root's own `width` and `height`, and in `viewBox` the artboard they were written for,
+ * which the export scales them from (docs/spec/svg-editor.md, Imported size). Two numbers in
+ * place of four: the file has no viewBox and its size does not give one.
+ */
+export function rootSizeAttributes(
+  root: Element,
+  size: { width: number; height: number },
+): Record<string, string> {
+  const own = ['width', 'height'].flatMap((name) => {
+    const value = root.getAttribute(name)?.trim() ?? ''
+    return Number.parseFloat(value) > 0 ? [[name, value] as const] : []
+  })
+  const boxed =
+    root.hasAttribute('viewBox') ||
+    (own.length === 2 && own.every(([, value]) => FIXED_LENGTH.test(value)))
+  return {
+    ...Object.fromEntries(own),
+    viewBox: `${boxed ? '0 0 ' : ''}${size.width} ${size.height}`,
+  }
+}
+
 function containsScript(element: Element): boolean {
   if (element.localName === 'script') return true
   return Array.from(element.getElementsByTagName('*')).some((child) => child.localName === 'script')
