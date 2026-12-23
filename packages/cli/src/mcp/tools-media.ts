@@ -126,8 +126,16 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Check a .gladmusic score: bars not full, notes out of range, unknown chords or keys, values out of range, open slurs and hairpins; each finding with section, bar, note and track.',
+      'Check a .gladmusic score: bars not full, notes out of range, unknown chords or keys, values out of range, open slurs and hairpins; each finding with section, bar, note and track. With sound also the rendered score in figures, to judge the mix (detail.sound).',
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
+    options: [
+      {
+        key: 'sound',
+        kind: 'boolean',
+        description:
+          'render and measure too, seconds of work or more: loudness (LUFS), true peak (dBTP), tracks (LU against the mix of the tracks before reverb and master, loudest first; null: not heard), and per section in play order its bars as played, seconds, loudness, playing tracks and silences of 1 s or more (bar of the section)',
+      },
+    ],
   },
   {
     name: 'music_create',

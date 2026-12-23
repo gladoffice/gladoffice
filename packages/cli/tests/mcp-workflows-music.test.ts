@@ -5,8 +5,9 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { parseMusicFile } from '@gladoffice/music-core'
+import { MusicRenderer } from '@gladoffice/music-core/engine'
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
@@ -73,6 +74,35 @@ describe('mcp music workflow', () => {
     await ok('music_apply', { ...input, out: copy })
     expect(parseMusicFile(readFileSync(copy)).meta.title).toBe('Matrix Tune')
     expect(readFileSync(song)).toEqual(original)
+  })
+
+  it('music_check with sound gives the rendered score in figures, and an unchanged score is not rendered again', async () => {
+    const song = join(dir, 'sound.gladmusic')
+    await ok('music_create', { out: song, chords: 'C G', style: 'ambient' })
+    expect((await ok('music_check', { file: song })).detail.sound).toBeUndefined()
+    const update = vi.spyOn(MusicRenderer.prototype, 'update')
+    const checked = await ok('music_check', { file: song, sound: true })
+    const { sound } = checked.detail
+    expect(checked.detail.counts.error).toBe(0)
+    // the figures are data here, not said again in the summary
+    expect(checked.summary).not.toContain('LUFS')
+    expect(sound.lufs).toBeLessThan(0)
+    expect(sound.truePeakDb).toBeGreaterThan(sound.lufs)
+    expect(sound.sections[0]).toMatchObject({ section: 'a', bars: [1, 2], from: 0 })
+    // the empty melody plays nothing: no level for the whole, no entry in the section
+    expect(sound.tracks.melody).toBeNull()
+    expect(Object.keys(sound.sections[0].tracks)).toEqual(
+      ['pad', 'arp', 'bass']
+        .filter((id) => id in sound.sections[0].tracks)
+        .sort((a, b) => sound.tracks[b] - sound.tracks[a]),
+    )
+    expect((await ok('music_check', { file: song, sound: true })).detail.sound).toEqual(sound)
+    expect(update).toHaveBeenCalledTimes(1)
+    await ok('music_apply', { file: song, ops: [{ op: 'setTrackMix', track: 'pad', mute: true }] })
+    const muted = (await ok('music_check', { file: song, sound: true })).detail.sound
+    expect(muted.tracks.pad).toBeNull()
+    expect(update).toHaveBeenCalledTimes(2)
+    update.mockRestore()
   })
 
   it('mcp music workflow: write, harmonize, check, hear, engrave and exchange a song', async () => {

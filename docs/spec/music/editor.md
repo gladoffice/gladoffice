@@ -1418,7 +1418,9 @@ changed in plain words, in the interface language`).
   Acceptance (`apps/music/tests/surface.test.ts`): `music_apply lists the bars still to
 write after the written notes`.
 - `music_check {}`: the checker's findings as JSON (`code`, `severity`, section, bar,
-  note, track, message), the same list `music_check` gives outside agents.
+  note, track, message), the same list `music_check` gives outside agents. With
+  `sound: true` also `sound`, the rendered score in figures (synthesizer.md, Sound
+  measurements), or `soundError` when it cannot be measured.
 - `music_harmonize {section, bar?, toBar?, track?, voice?}`: chord suggestions from the
   melody with their degree, score and alternatives, without changing the score; the
   `harmonize` or `setChord` ops apply them.

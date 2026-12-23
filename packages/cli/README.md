@@ -141,6 +141,7 @@ gladoffice music read song.gladmusic [--section a] --json    # summary + the sco
 gladoffice music read song.gladmusic --timeline --json       # each played bar's start second, meter and tempo
 gladoffice music apply song.gladmusic --ops ops.json [--dry-run] [--quiet] [--out copy.gladmusic]   # every op of the editor (`gladoffice guide music`)
 gladoffice music check song.gladmusic --json
+gladoffice music check song.gladmusic --sound   # rendered and measured too: LUFS, true peak, each track's level, silences
 gladoffice music conform song.gladmusic --anchors anchors.json [--pulse 0.25] [--apply] --json   # a bar plan that puts the film's hits on downbeats
 gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3|flac] [--bits 24] [--start 0 --end 30] [--tail]
 gladoffice music render song.gladmusic --out check.wav --reference take.wav [--mix score|both|reference]   # the reference recording (WAV or FLAC) at its offset and volume, or alone aligned to bar 1

@@ -44,6 +44,16 @@ const TWINKLE = {
 /** Twinkle's first two bars as ABC notation */
 const TWINKLE_ABC = 'X:1\nT:Twinkle\nM:4/4\nL:1/4\nQ:1/4=100\nK:C\nC C G G | A A G2 |\n'
 
+it('music check --sound prints the figures as lines', async () => {
+  const dir = tempDir()
+  await song(dir, 'song.gladmusic', ['--chords', 'C', '--style', 'ambient'])
+  const r = await run(['music', 'check', 'song.gladmusic', '--sound'], { cwd: dir, env })
+  expect(r.code, r.stdout).toBe(0)
+  expect(r.stdout).toMatch(/^sound: -[\d.]+ LUFS, true peak -[\d.]+ dBTP, [\d.]+ s$/m)
+  expect(r.stdout).toMatch(/^tracks, LU against the mix: .*melody not heard/m)
+  expect(r.stdout).toMatch(/^a, bars 1-1, 0-[\d.]+ s: -[\d.]+ LUFS; /m)
+})
+
 async function song(dir: string, name = 'song.gladmusic', extra: string[] = []) {
   const r = await cli(['music', 'create', '--out', name, ...extra], dir)
   expect(r.code, r.stdout).toBe(0)

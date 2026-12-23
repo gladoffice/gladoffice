@@ -84,6 +84,67 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+describe('music player sound measurements', () => {
+  const figures = { lufs: -16 }
+  async function ready() {
+    const subject = player()
+    subject.render(score(), 0)
+    await vi.runOnlyPendingTimersAsync()
+    const worker = RenderWorker.latest
+    worker.settle()
+    const post = vi.spyOn(worker, 'postMessage')
+    /** the `count`th measurement is asked of the Worker, for render `id` */
+    const asked = (count: number, id: number) =>
+      vi.waitFor(() => {
+        const requests = post.mock.calls.map(([request]) => request)
+        expect(requests.filter((r) => r.type === 'measure')).toHaveLength(count)
+        expect(requests.at(-1)).toMatchObject({ type: 'measure', id })
+      })
+    return { subject, worker, post, asked }
+  }
+
+  it('measures a finished render in its Worker, and an unchanged score only once', async () => {
+    const { subject, worker, post, asked } = await ready()
+    const first = subject.measure()
+    await asked(1, 1)
+    worker.reply({ id: 1, kind: 'sound', sound: figures })
+    expect(await first).toEqual(figures)
+    expect(await subject.measure()).toEqual(figures)
+    expect(post).toHaveBeenCalledTimes(1)
+    // the render played on is still the score's
+    expect((await subject.current()).left.length).toBeGreaterThan(0)
+    // an edit is measured again, after its own render
+    subject.render(score(), 0)
+    const second = subject.measure()
+    await vi.runOnlyPendingTimersAsync()
+    worker.settle()
+    await asked(2, 2)
+    worker.reply({ id: 2, kind: 'sound', sound: { lufs: -20 } })
+    expect(await second).toEqual({ lufs: -20 })
+  })
+
+  it('a stopped, failed or closed measurement ends, and the next one starts again', async () => {
+    const { subject, worker, post, asked } = await ready()
+    const stop = new AbortController()
+    const stopped = outcome(subject.measure(stop.signal))
+    await asked(1, 1)
+    stop.abort(new Error('stopped'))
+    expect(await stopped).toBe('stopped')
+    expect(post).toHaveBeenLastCalledWith({ type: 'stop-measure', id: 1 })
+    worker.reply({ id: 1, kind: 'sound', sound: 'The score changed.' })
+    await vi.runAllTimersAsync()
+    const failed = outcome(subject.measure())
+    await asked(2, 1)
+    worker.reply({ id: 1, kind: 'sound', sound: 'The score changed.' })
+    expect(await failed).toBe('The score changed.')
+    await vi.runAllTimersAsync()
+    const closed = outcome(subject.measure())
+    await asked(3, 1)
+    subject.dispose()
+    expect(await closed).toBe('The music player is closed.')
+  })
+})
+
 describe('music player render failures', () => {
   it('worker render errors reject pending samples and playback without leaving rendering busy', async () => {
     const subject = player()

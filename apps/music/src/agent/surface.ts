@@ -43,9 +43,13 @@ import {
   readGuide,
 } from '@gladoffice/platform/op-catalog'
 import type { MusicDoc, MusicOp } from '@gladoffice/music-core'
+import type { ScoreSound } from '@gladoffice/audio-core/score-sound'
 import type { Address, MusicController } from '../controller.svelte'
 import { trackName } from '../names'
 import { en, translate, type MusicKey, type MusicStrings } from '../strings'
+
+/** The open score's sound in figures (docs/spec/music/synthesizer.md, Sound measurements). */
+export type MeasureSound = (signal: AbortSignal) => Promise<ScoreSound>
 
 /** Deleting or clearing this many bars in one batch is confirmed. */
 const LARGE_BAR_COUNT = 8
@@ -158,17 +162,17 @@ export interface LongCall {
  * Reports the call alive every 10 seconds, whatever it waits on, and stops it at 9
  * minutes, before the dock gives up on it (agent-rpc.md, Long calls).
  */
-function longCall<S>(run: AgentSurfaceRun<S>): LongCall {
+function longCall<S>(
+  run: AgentSurfaceRun<S>,
+  tooLong = 'Hearing the take took too long; nothing was written.',
+): LongCall {
   const stop = new AbortController()
   const onStop = () => stop.abort(run.signal.reason)
   if (run.signal.aborted) onStop()
   else run.signal.addEventListener('abort', onStop, { once: true })
   let done = 0
   const alive = setInterval(() => run.progress({ done, total: 10 }), ALIVE_MS)
-  const deadline = setTimeout(
-    () => stop.abort(new Error('Hearing the take took too long; nothing was written.')),
-    LONG_CALL_MAX_MS,
-  )
+  const deadline = setTimeout(() => stop.abort(new Error(tooLong)), LONG_CALL_MAX_MS)
   return {
     signal: stop.signal,
     progress(share) {
@@ -205,7 +209,7 @@ export const MUSIC_SYSTEM_PROMPT = [
   'Sections are addressed by id (Section id "a" in music_read), never its name; bars and notes are 1-based. Notes count within voice 1 (default) to 8. Each voice of a bar is exactly full: changing a duration consumes or leaves rests. Pitches are MIDI numbers or names such as "F#5"; durations are "1" (whole) "2" "4" "8" "16" "32" "64", with "." for one dot or ".." for two (one dot through 32nds, two through 16ths). Tuplets, grace notes, chords, expression and bar changes use the notes, expression and structure op groups; read guide for their fields.',
   'Use addTuplet/removeTuplet to group notes, insertGrace for a note before the beat, deleteVoice to remove an extra voice, setExpression for marks (dynamics pppp to ffff and accents such as sf or fp, hairpins and text crescendos, slurs, tremolo, ornaments, pizz./arco, 8va, expression words, rehearsal marks) and setBar for meter, key, tempo (also mid-bar tempoAt) and repeats. Op fields and defaults come from guide.',
   'Tracks are added, copied, moved, deleted and frozen (an auto track into editable notes) with the tracks group; moveNotes moves selected notes by steps, semitones or in time; setLyrics writes a phrase of lyrics into a lyric version (the default unless version or lang is given; lang adds the version of that language when there is none; the words in another language are another version: addLyricVersion, renameLyricVersion, deleteLyricVersion, and selectLyricVersion for the one the score shows); paste, deleteNotes and clearBars are the clipboard; the sound group sets instruments, the mix (level, pan, reverb, mute, solo; per section with setSectionMix), accompaniment patterns per track, section or bar, and the master.',
-  'music_check lists what is still wrong (overfull bars, notes out of range, unknown chords); music_harmonize suggests chords from the melody with alternatives without changing anything, and the harmonize or setChord ops apply them.',
+  'music_check lists what is still wrong (overfull bars, notes out of range, unknown chords), and with sound true it measures the rendered score, to judge a mix you cannot hear: use it when the mix, the balance or the loudness matters, not after every edit; music_harmonize suggests chords from the melody with alternatives without changing anything, and the harmonize or setChord ops apply them.',
   'To replace the score with one attached MusicXML, MXL, MIDI or ABC file, send importScore alone with file "attachment:0" (the first attachment) or "attachment:<id>".',
   'To find ready-made music, use music_library_search, and music_library_open to open a copy in a new tab.',
   'Write at most 4 bars per music_apply call, then continue with the next call. The tempo of the whole song is setGlobal bpm; setBar tempo only for a change mid-song the user asked for.',
@@ -274,8 +278,17 @@ export function musicTools(): AgentToolCapability[] {
       tool: {
         name: 'music_check',
         description:
-          "The checker's findings: overfull or underfull bars, notes out of an instrument's range, unknown chords or keys, parameters out of range, open slurs or hairpins.",
-        inputSchema: { type: 'object', properties: {} },
+          "The checker's findings: overfull or underfull bars, notes out of an instrument's range, unknown chords or keys, parameters out of range, open slurs or hairpins. With sound also the rendered score in figures, to judge the mix.",
+        inputSchema: {
+          type: 'object',
+          properties: {
+            sound: {
+              type: 'boolean',
+              description:
+                'measure the rendered score too, seconds of work or more: loudness (LUFS), true peak (dBTP), tracks (LU against the mix of the tracks before reverb and master, loudest first; null: not heard), and per section in play order its bars as played, seconds, loudness, playing tracks and silences of 1 s or more (bar of the section)',
+            },
+          },
+        },
       },
       effect: 'read',
     },
@@ -350,6 +363,7 @@ export function createMusicAgentSurface(
   /** the interface strings, for step summaries in the dock (English by default) */
   strings: () => MusicStrings = () => en,
   readAttachment?: AgentHostPort['readAttachment'],
+  measure?: MeasureSound,
 ): HostedAgentSurface<Address[]> {
   /** the history steps of each run */
   const runs = new Map<string, number[]>()
@@ -485,6 +499,24 @@ export function createMusicAgentSurface(
     }
   }
 
+  async function check(
+    withSound: boolean,
+    run: AgentSurfaceRun<Address[]>,
+  ): Promise<ToolExecution> {
+    const issues = checkScore(controller.doc)
+    const summary = 'Checked the score'
+    if (!withSound || !measure) return { output: JSON.stringify({ issues }), summary }
+    const call = longCall(run, 'Measuring the score took too long.')
+    try {
+      return { output: JSON.stringify({ issues, sound: await measure(call.signal) }), summary }
+    } catch (error) {
+      const soundError = error instanceof Error ? error.message : String(error)
+      return { output: JSON.stringify({ issues, soundError }), isError: true, summary }
+    } finally {
+      call.end()
+    }
+  }
+
   function harmonize(input: Record<string, unknown>): ToolExecution {
     const int = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) ? v : undefined)
     const section = typeof input.section === 'string' ? input.section : ''
@@ -550,11 +582,7 @@ export function createMusicAgentSurface(
           summary: section ? `Read section ${section}` : 'Read the score',
         }
       }
-      if (call.name === 'music_check')
-        return {
-          output: JSON.stringify({ issues: checkScore(controller.doc) }),
-          summary: 'Checked the score',
-        }
+      if (call.name === 'music_check') return check(call.input.sound === true, run)
       if (call.name === 'music_harmonize') return harmonize(call.input)
       if (call.name === 'guide')
         return { ...readGuide(topics, call.input), summary: 'Read the guide' }

@@ -454,6 +454,47 @@ state equals the stored one (it then stays equal, so the rest of the output is
 unchanged), or to the end. A change of tempo, length or reverb rebuilds the mix from the
 cached segments; a change of a master setting runs the master over the whole piece.
 
+### Sound measurements
+
+Decision, 2026-12-23: an agent judges the mix, not only the notes, from a few figures of the
+rendered score. `measureScore` (`packages/audio-core/src/score-sound.ts`) is the one core; the
+callers are `music_check {sound: true}` in the app and over MCP, and `music check --sound`.
+Nothing is rendered for them unless `sound` is asked for.
+
+- **What is measured**: the score from its start to its end, as `music render` writes it (the
+  tail after the end, the metronome and the reference recording are not in it), with the mutes
+  and solos as they are. Loudness is the Audio editor's meter (BS.1770-4), the true peak the
+  shared one (Annex 2).
+- **The figures**: `seconds`; `lufs` (integrated) and `truePeakDb` (dBTP), `null` for silence;
+  `tracks`, each track's loudness in LU against the mix of the tracks, loudest first, both
+  before the reverb and the master, so the master's level does not move them; `null` for a
+  track that is not heard (muted, silenced by a solo, or without notes). The gate leaves rests
+  out: a track that plays seldom has its level while it plays.
+- **Sections**, in play order (a section the form plays twice is there twice): the section's
+  id, `bars` (first and last as played, as `music read --timeline` numbers them), `from` and
+  `to` in seconds, `lufs`, `tracks` (those with notes in it, against the section's own mix) and
+  `silences`: stretches of the mix under -60 dBFS for a second or more that start in it, with
+  the section's own bar, the one the ops take. A section's loudness is taken over its whole
+  100 ms steps; one under about half a second has none (`null`).
+- **Cost**: a render, and about a third of its time again to measure. COST
+- **In the app** the render's Worker measures, from the segments it holds: the page's thread
+  stays free and nothing is rendered a second time. It waits for a render under way. Stop ends
+  it between two tracks, an edit too, with an error that says so. An unchanged score's figures
+  are kept, by the player for the open score and by the CLI's process (an MCP session) for the
+  last score measured.
+
+Acceptance: `measureScore gives a tone of known level its loudness, true peak, levels, bars and
+silences`, `measureScore measures a rendered score, a muted track as not heard, and renders
+nothing twice`, `measureScore ends when its pause throws, and gives a score without sound no
+figures` (`packages/audio-core/tests/score-sound.test.ts`); `the render worker measures the
+render it holds, and stops when asked or when the score changes`
+(`apps/music/tests/render-worker.test.ts`); `measures a finished render in its Worker, and an
+unchanged score only once` (`player.test.ts`); `music_check with sound measures the rendered
+score, and one that cannot play says why` (`surface.test.ts`); `music_check with sound gives the
+rendered score in figures, and an unchanged score is not rendered again`
+(`packages/cli/tests/mcp-workflows-music.test.ts`); `music check --sound prints the figures as
+lines` (`music.test.ts`).
+
 ### Metronome and count-in
 
 Owner, 2026-10-25: a click to play along with, and bars of clicks before playback

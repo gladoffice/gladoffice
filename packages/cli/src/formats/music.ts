@@ -27,6 +27,7 @@ import {
   type TimeSig,
 } from '@gladoffice/music-core'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
+import type { ScoreSound } from '@gladoffice/audio-core/score-sound'
 import { readMusicPackage } from '@gladoffice/music-core/package'
 // the strict check of kept instrument sounds, which the app loads on use
 import '@gladoffice/music-core/voice-check'
@@ -169,7 +170,7 @@ export function musicGuideText(group?: string): string {
     ...renderGroups(typed, group),
     ...groupExamples(catalog, group),
     '',
-    '`gladoffice music check` lists what is still wrong; `gladoffice music render --out song.wav` lets you hear it.',
+    '`gladoffice music check` lists what is still wrong; with --sound (music_check sound: true) it also renders the score and measures it, to judge the mix without hearing it: loudness (LUFS), true peak (dBTP), and per section its loudness, the level of each track that plays (LU against the mix of the tracks) and silences of a second or more. `gladoffice music render --out song.wav` lets you hear it.',
   ].join('\n')
   // the instrument presets once, not in every field that takes one
   const presets = PRESET_NAMES.join('|')
@@ -181,6 +182,42 @@ export function musicGuideText(group?: string): string {
 export { applyMusicOps }
 
 // ── check ──────────────────────────────────────────────────────────────
+
+/** the last score measured and its figures: an unchanged score is not rendered again */
+let measured: { score: string; sound: ScoreSound } | undefined
+
+/** `music check --sound`: the rendered score in figures (synthesizer.md, Sound measurements). */
+export async function musicSound(doc: MusicDoc): Promise<ScoreSound> {
+  const score = JSON.stringify(doc)
+  if (measured?.score !== score) {
+    await loadMusicData(doc)
+    const { MusicRenderer } = await import('@gladoffice/music-core/engine')
+    const { measureScore } = await import('@gladoffice/audio-core/score-sound')
+    measured = { score, sound: await measureScore(new MusicRenderer(), doc) }
+  }
+  return measured.sound
+}
+
+/** The figures as lines, for a person at the terminal. */
+export function musicSoundText(sound: ScoreSound): string {
+  const unit = (x: number | null, name: string) => (x === null ? 'silent' : `${x} ${name}`)
+  const levels = (tracks: ScoreSound['tracks']) =>
+    Object.entries(tracks)
+      .map(([id, level]) => `${id} ${level ?? 'not heard'}`)
+      .join(', ')
+  return [
+    `sound: ${unit(sound.lufs, 'LUFS')}, true peak ${unit(sound.truePeakDb, 'dBTP')}, ${sound.seconds} s`,
+    `tracks, LU against the mix: ${levels(sound.tracks)}`,
+    ...sound.sections.map(
+      (s) =>
+        `${s.section}, bars ${s.bars.join('-')}, ${s.from}-${s.to} s: ${unit(s.lufs, 'LUFS')}; ${levels(s.tracks)}${(
+          s.silences ?? []
+        )
+          .map((q) => `; silence of ${q.seconds} s from ${q.from} s (bar ${q.bar} of the section)`)
+          .join('')}`,
+    ),
+  ].join('\n')
+}
 
 const CODES = {
   'bar-underfull': true,

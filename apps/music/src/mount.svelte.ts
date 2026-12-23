@@ -564,6 +564,7 @@ export async function mountEditor(
       controller,
       () => props.strings,
       context.agentHost?.readAttachment?.bind(context.agentHost),
+      (signal) => player.measure(signal),
     )
   }
 

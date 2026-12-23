@@ -14,6 +14,7 @@ import { createAgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachme
 import { parseMusicFile } from '@gladoffice/music-core'
 import { writeWav } from '@gladoffice/audio-core'
 import { mountEditor } from '../src/index'
+import { Player } from '../src/player.svelte'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 
 // the conversion-matrix ABC, read from the e2e fixtures (no import leaves the workspace)
@@ -781,6 +782,28 @@ describe('music agent surface', () => {
     expect(missing!.output).toContain('unknown section "nope"')
     expect(await score()).toEqual(before)
     expect(context.onDirty).not.toHaveBeenCalledWith(true)
+    handle.dispose()
+  })
+
+  it('music_check with sound measures the rendered score, and one that cannot play says why', async () => {
+    const { run, handle, score } = await open()
+    const before = await score()
+    const figures = { lufs: -15.2 }
+    const measure = vi.spyOn(Player.prototype, 'measure').mockResolvedValueOnce(figures as never)
+    const [plain, sound] = await run('sound', [
+      { name: 'music_check', input: {} },
+      { name: 'music_check', input: { sound: true } },
+    ])
+    expect(JSON.parse(plain!.output)).toEqual({ issues: [] })
+    expect(JSON.parse(sound!.output)).toEqual({ issues: [], sound: figures })
+    expect(measure).toHaveBeenCalledTimes(1)
+    expect(sound!.mutated).toBeUndefined()
+    measure.mockRejectedValueOnce(new Error('no sound'))
+    const [failed] = await run('again', [{ name: 'music_check', input: { sound: true } }])
+    expect(failed!.isError).toBe(true)
+    expect(JSON.parse(failed!.output)).toEqual({ issues: [], soundError: 'no sound' })
+    expect(await score()).toEqual(before)
+    measure.mockRestore()
     handle.dispose()
   })
 
