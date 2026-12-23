@@ -283,8 +283,8 @@
   },
   "balkan-06": {
    "name": "Les fenêtres cueillent l’aube",
-   "description": "Une danse pleine d’espoir à la clarinette et au saxophone passe d’appels espacés à des unissons ensoleillés, pour les démonstrations de produits, les podcasts et les conclusions.",
-   "source": "ab182b371ba0"
+   "description": "Une danse pleine d’espoir aux sons d’anche pulsés passe d’appels espacés à des unissons ensoleillés, pour les démonstrations de produits, les podcasts et les conclusions.",
+   "source": "005d64396c26"
   },
   "balkan-07": {
    "name": "Encre le long des rails",
@@ -508,13 +508,13 @@
   },
   "blues-10": {
    "name": "Heures enfilées",
-   "description": "Une mélodie retenue au saxophone ténor rassemble claviers, basse en marche et batterie shuffle, maintenant l’attention et une progression régulière dans les récits contés.",
-   "source": "d79e7d29da00"
+   "description": "Une mélodie retenue au son pulsé rassemble claviers, basse en marche et batterie shuffle, maintenant l’attention et une progression régulière dans les récits contés.",
+   "source": "1c07706dc4df"
   },
   "bollywood-01": {
    "name": "Fil de cuivre",
-   "description": "Une mélodie ornée à l’harmonium tourne autour de cordes chaleureuses et de tambours à main syncopés pour les jeux propices à la concentration, les scènes pour enfants et les séances de travail.",
-   "source": "114e76b164ab"
+   "description": "Une mélodie ornée au son pulsé tourne autour de cordes chaleureuses et de tambours à main syncopés pour les jeux propices à la concentration, les scènes pour enfants et les séances de travail.",
+   "source": "39e6274eed05"
   },
   "bollywood-02": {
    "name": "Balcon de papier",
@@ -13123,8 +13123,8 @@
   },
   "game-battle-06": {
    "name": "Boussole d’obsidienne",
-   "description": "Un thème sombre de synthé lead, ponctué de signaux cristallins et d’un pont lumineux, accompagne les démonstrations tendues, les séquences de fin et les podcasts.",
-   "source": "3b0de2d21dcf"
+   "description": "Un thème sombre de synthétiseur à ondes pulsées, ponctué de signaux cristallins et d’un pont lumineux, accompagne les démonstrations tendues, les séquences de fin et les podcasts.",
+   "source": "7bfb0bbd787d"
   },
   "game-battle-07": {
    "name": "Papaye mécanique",
@@ -14703,8 +14703,8 @@
   },
   "japanese-city-pop-08": {
    "name": "Ourlet d’argent",
-   "description": "Une douce mélodie de flûte se déploie dans des accords doriens et 2 variations, apportant un mouvement mélancolique aux diaporamas et aux événements en soirée.",
-   "source": "c3e4de8d86e3"
+   "description": "Une douce mélodie à onde pulsée se déploie dans des accords doriens et 2 variations, apportant un mouvement mélancolique aux diaporamas et aux événements en soirée.",
+   "source": "03955c7eedf8"
   },
   "japanese-city-pop-09": {
    "name": "Enseignes de soda à la pêche",
@@ -15423,8 +15423,8 @@
   },
   "mbira-10": {
    "name": "Petite lanterne verte, variation",
-   "description": "Une mélodie ronde de flûte s’élève parmi des motifs imbriqués de cloches et de notes pincées, apportant un espoir discret aux vidéos, à la méditation et aux jeux délicats.",
-   "source": "519c43e7d85a"
+   "description": "Une mélodie ronde de synthétiseur à ondes pulsées s’élève parmi des motifs imbriqués de cloches et de notes pincées, apportant un espoir discret aux vidéos, à la méditation et aux jeux délicats.",
+   "source": "4a7d3f9d6d5f"
   },
   "meditation-01": {
    "name": "Porcelaine au soleil – refrain",
@@ -16268,7 +16268,7 @@
   },
   "reggae-20": {
    "name": "Signal de basalte",
-   "description": "Des appels de notes pincées sèches et des réponses sombres et pulsées se rejoignent sur une basse entraînante, apportant un élan obscur aux introductions, aux diaporamas et à l’étude.",
+   "description": "Des appels de notes pincées sèches et des réponses sombres à ondes pulsées se rejoignent sur une basse entraînante, apportant un élan obscur aux introductions, aux diaporamas et à l’étude.",
    "source": "8a31e765ca98"
   },
   "reggaeton-01": {
@@ -17713,8 +17713,8 @@
   },
   "video-score-117": {
    "name": "Ici, entre les cercles",
-   "description": "Un motif de boîte à musique en fa dièse mineur s’entoure de réponses aériennes de shakuhachi et de notes graves pincées de guitare en son clair à 102 BPM, pour les explications sur la navigation et la technologie, les cours sur l’espace et les documentaires.",
-   "source": "653851585d67"
+   "description": "Un motif de boîte à musique en fa dièse mineur s’entoure de réponses aériennes de quena et de notes graves pincées de guitare en son clair à 102 BPM, pour les explications sur la navigation et la technologie, les cours sur l’espace et les documentaires.",
+   "source": "2daf37e95a01"
   },
   "video-score-118": {
    "name": "La patience du métal",
