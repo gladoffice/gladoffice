@@ -6,7 +6,8 @@
 # report. The specs that need the pictures, other servers or local baselines, and the slow
 # ones, are left out
 # (e2e/web/ci-specs.ts, set `push`); the release suites (full.yml, release-lite.yml) run them,
-# on three browsers and three systems. Checks and unit tests run in ci.yml.
+# on three browsers and three systems. Checks and unit tests run in ci.yml. A pull request of
+# Dependabot's runs none of this (docs/testing/ci.md, Supply chain); its merge does.
 name: Browser build and round trips
 on:
   pull_request:
@@ -23,6 +24,7 @@ env:
   SHARDS: 16
 jobs:
   build:
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     # a full build took 13 min on a 20-thread machine at load 20-30 (2026-11-17)
     timeout-minutes: 40

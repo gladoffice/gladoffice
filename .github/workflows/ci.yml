@@ -9,7 +9,9 @@ name: CI
 # Rust tests they include and the sheets compatibility gate). The web build and the
 # browser round trips are web.yml; the slower rest is the release suites (full.yml,
 # release-lite.yml). Packaging
-# is the release workflow's: this one never builds installers.
+# is the release workflow's: this one never builds installers. A pull request of Dependabot's
+# runs `checks` and what `test:affected` names for its change (docs/testing/ci.md, Supply chain):
+# five at once filled every runner and held up a release (2026-12-23).
 
 on:
   push:
@@ -239,6 +241,7 @@ jobs:
 
   # its own job: one workspace after another, about 12 minutes locally (docs/testing/ci.md)
   typecheck:
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -263,6 +266,9 @@ jobs:
     with:
       platforms: linux-x64
       retention-days: 7
+    if: >-
+      github.event.pull_request.user.login != 'dependabot[bot]'
+      || startsWith(github.head_ref, 'dependabot/cargo/')
 
   # test:all in four shards (tools/ci/test-shard.mjs splits its commands by their measured
   # durations): about 20 minutes on one 20-thread machine, so one job would take longer than
@@ -278,7 +284,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: >-
+          ${{ fromJSON(github.event.pull_request.user.login == 'dependabot[bot]'
+          && '["affected"]' || '[1, 2, 3, 4]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -331,7 +339,12 @@ jobs:
 
       # every command of test:all (every workspace, cutout and the web unit tests) in one shard
       - name: Unit tests, shard ${{ matrix.shard }} of 4
+        if: matrix.shard != 'affected'
         run: node tools/ci/test-shard.mjs ${{ matrix.shard }}/4
+      # the unit tests and typechecks of the workspaces a Dependabot change reaches
+      - name: What the change needs
+        if: matrix.shard == 'affected'
+        run: bun run test:affected -- --run --base HEAD^1
 
       # Preservation gate: a no-op-adjacent edit through the OOXML gateway must
       # leave every untouched package entry byte-identical (fails closed otherwise).

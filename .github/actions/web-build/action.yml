@@ -51,7 +51,8 @@ runs:
           packages/templates/assets/img/thumb
           packages/geo/files
         include-hidden-files: true
-        # mostly WebP, WOFF2 and minified code
-        compression-level: 1
+        # mostly WebP, WOFF2 and minified code: compressing it at level 1 took 6 of the job's 21
+        # minutes, which every other job waits for (run 51378535232)
+        compression-level: 0
         retention-days: 2
         if-no-files-found: error
