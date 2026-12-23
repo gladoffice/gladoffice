@@ -606,6 +606,8 @@ takes both back`). When only the later part can be undone (the earlier is no lon
   - The editor's Redo right after Undo run gives back exactly what the run left, in one
     step; in Slides and Design a slide or page the redo brings back is the one shown
     (`Redo after Undo run restores exactly what the run left`; Slides t04, 2026-11-05).
+  - In Music and Audio a run can be heard before it is kept (Hear an AI edit before it is
+    kept, below).
   - A tool that derives a new document opens it as a new unsaved tab, undone or
     closed on its own.
   - Editor tools never save files. The AI saves, exports and opens or creates
@@ -616,6 +618,63 @@ takes both back`). When only the later part can be undone (the earlier is no lon
     and `document_export`, never "Never save, export"
     (`the editor prompt sends saving and exporting to the workspace tools`,
     `packages/platform/tests/agent-surface.test.ts` and each editor's agent test).
+- **Hear an AI edit before it is kept** (Music and Audio; owner decision, 2026-12-23: Beta).
+  After a run of the dock's assistant that changed what is heard, the dock shows one small
+  row above New chat: **Before | After**, **Keep**, **Discard**
+  (`apps/web/src/components/AgentListen.svelte`). Nothing else is added.
+  - **Before and After are Undo and Redo.** The document itself goes back to where the run
+    found it, and forward again. So the score or the tracks on screen, what plays, what Save
+    writes and what the recovery copy holds are always one and the same state, and the document
+    before the run costs nothing: the history already holds it, by reference (no second copy
+    of a sound). The row follows the history: the person's own Undo right after a run shows
+    Before, their Redo shows After.
+  - **A run is one edit.** When the run ends, its batches become one undo step, whether or not
+    it can be heard (`packages/platform/src/run-edits.ts`). A Continue joins the run it
+    continues, kept or not, so Before is always the state Discard and Undo run go back to. A
+    run whose batches are not the latest steps in a row (the person edited while it worked) is
+    not joined and offers nothing: their edit lies inside it.
+  - **Playback goes on at the same second.** What plays goes on until the other side has sound
+    there, then that takes over. Music already does so after every edit (music/editor.md,
+    Progressive playback). Audio makes the other mix while the old one sounds, with
+    "Working…" (audio.md, AI); no mix is kept for the side not heard, as two mixes of a
+    long sound are the copy this design avoids. Stopped or paused, the playhead stays. The same second is
+    another bar when the run changed the tempo or put bars in front, and a place past the end of the shorter
+    side ends playback.
+  - **Keep** shows After, if Before was shown, and closes the row: one undo step is left. **Discard** is
+    that run's Undo run: the document is exactly the one before, the run reads "Undone", and
+    Redo still brings the edit back.
+  - **The person does something else first.** Nothing asks, and nothing of theirs is lost:
+    an _edit_ goes on from what they see, so on After it keeps the run, and on
+    Before it drops the run, as an edit after Undo does; the row closes. _Undo_ past the run
+    closes it too. _Save_ writes the side shown and leaves the row open. _Closing the tab_ asks
+    about unsaved changes as always, about the side shown; the choice is not stored. _Another
+    run_ works on the side shown; the row's buttons wait while it runs, and its first edit
+    closes the old choice as the person's edit would. A run that only reads leaves it open.
+  - **Nothing audible changed**: no row. Compared is what plays, not what is written: for a
+    score the arranged notes, tempo, instruments, mix and master of the tracks that sound; for a sound the tracks
+    that sound, with adjoining parts of one clip taken as one. A renamed track, lyrics, labels,
+    Info, a split or an edit of a muted track show nothing; Undo run is there as ever.
+  - **Who gets it.** Runs of the tab's own conversation. An outside agent's runs (the bridge, a
+    local agent), the CLI and MCP write as before, and their batches stay the steps they
+    were; so do edits the Home conversation makes in a tab, which has no Undo run there either, except
+    that they become one step.
+  - The surface answers through one optional method, `listen` (agent-rpc.md). The dock asks
+    it after a run and after each change of the document. The code loads with the surface and
+    the dock, never with an editor's first open.
+  - Acceptance (`packages/platform/tests/run-edits.test.ts`): `a run of several batches is one
+step`, `Before and After are the run's undo and redo`, `an edit on either side closes the
+choice`, `Keep on Before brings the edit back and closes the choice`, `Undo run on Before
+only closes the choice`, `a Continue joins the run it continues, kept or not`, `an edit
+inside the run leaves its steps and offers nothing`, `an outside run keeps its steps and
+offers nothing`, `a change nobody hears offers nothing`; (`apps/audio/tests/agent-listen.test.ts`)
+    `Audio plays on at the same place when the side changes`, `Save writes the side shown`,
+    `Discard gives back the very same tracks`, `a rename, a split or a muted track offers
+nothing`; (`apps/music/tests/agent-listen.test.ts`) `Music switches between the score before
+and after a run`, `lyrics and names offer nothing`; (`apps/web/tests/components/agent-listen.test.ts`)
+    `the row shows only while the editor offers a choice`, `Discard is the run's Undo run`,
+    `the row waits while a run works`; (`e2e/web/ai-listen.spec.ts`) `Audio: an AI edit is heard
+before and after, then discarded`, `Music: an AI edit is heard before and after, then
+kept`.
 - **Where is X?** (owner design, 2026-12-05) The assistant answers "where is …" and "how do
   I …" from the editor's command search: `find_control` finds the control by the search's
   own ranking, `show_control` opens what holds it and spotlights it as the search does, and

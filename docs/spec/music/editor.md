@@ -1449,7 +1449,9 @@ section's mix`.
 - Acceptance: `music surface checks the score and suggests chords without
 editing` (`apps/music/tests/surface.test.ts`).
 - Run undo undoes a run's batches while they are still the latest changes, and answers
-  `not-latest` after a later edit, as Code & Text does.
+  `not-latest` after a later edit, as Code & Text does. A run of the dock's assistant is one
+  undo step once it ends, and can be heard before and after it before it is kept (ai.md, Hear
+  an AI edit before it is kept).
 
 ### Shell
 
