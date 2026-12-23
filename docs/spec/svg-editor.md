@@ -116,16 +116,25 @@ right-click`.
   `request('save')` on Mod+S, exports through `context.exportFile`, and opens a derived
   document (an imported Lottie file) through `context.openNew`.
 - **A large drawing opens in steps** (2026-12-23), so the window answers between them: the
-  markup is parsed once and imported in one task (about 1 s of work for 17,000 paths, still
-  to be split), the page gets a turn before the editor mounts, and the canvas first
-  draws at most 100 layers of each list (the drawing's, a group's), then half as many more a
-  turn until every list is whole (`CanvasStage/first-draw.svelte.ts`). From then on, and in a
-  drawing without a longer list, every change draws at once. The model, the Layers panel,
-  saving and exports have every layer from the start; the drawing ends the same. Acceptance:
-  `a long layer list is drawn in steps, in order, then whole`, `a layer added after the first
-draw shows at once` (`CanvasStage.first-draw.test.ts`), `the import parses the markup once`
-  (`io/svg-file.test.ts`); E2E (`e2e/web/large-open.spec.ts`): `a large SVG opens whole in the
-SVG Vector editor and as a picture`.
+  markup is parsed once (one task, the browser's own parser) and imported element by element
+  in 12 ms slices (`readSvgFileInSlices`: one generator, which the CLI, the agent and Code mode
+  run at once as `readSvgFile`, so the model is the same; it needs the DOM and measures text and
+  kept markup in the page, so it cannot run in a worker). The editor mounts once the whole
+  drawing is read: until then the tab is loading, with nothing to edit, undo or save, and a tab
+  closed meanwhile never shows one. The canvas then first draws 500 layers of the whole drawing,
+  whatever groups they are in, then half as many more a turn, in drawing order, until it is whole
+  (`CanvasStage/first-draw.svelte.ts`). A layer added meanwhile, and every change after it or
+  in a smaller drawing, draws at once. The model, the Layers panel, undo, saving and exports have
+  every layer from the first step; the drawing ends the same. A file saved by this editor is
+  checked against its model (`markupDiffers`) in one task, not split. Acceptance:
+  `a long layer list: drawn in steps, in order, then whole`, `many short groups: drawn in steps,
+in order, then whole`, `an edit and its undo during the first draw show at once, and the rest
+still comes`, `a layer added after the first draw shows at once`
+  (`CanvasStage.first-draw.test.ts`), `the import parses the markup once`, `a file read in slices
+is the same drawing, two at once too, and the page gets turns` (`io/svg-file.test.ts`), `a file
+still being read has no editor yet, and none that shows a part of it` (`mount.test.ts`); E2E
+  (`e2e/web/large-open.spec.ts`): `a large SVG opens whole in the SVG Vector editor and as a
+picture`, `large SVGs opened together, one closed while it loads, open whole`.
 - **State:** all editor state is per instance (several SVG tabs at once), created by
   `mountEditor` and released by `dispose()`: no module-level stores, window listeners or
   timers outlive a tab.

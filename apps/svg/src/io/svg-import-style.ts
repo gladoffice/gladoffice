@@ -12,7 +12,7 @@ import {
 } from '../model/geometry'
 import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
 import { parseDeclarations, resolveMatchedStyle, type CssRule, type Declarations } from './svg-css'
-import { ARC_ATTRIBUTES, viewportLength } from './svg-arc'
+import { ARC_ATTRIBUTES, PX, viewportLength } from './svg-arc'
 import type { PreservationContext } from './svg-preserve'
 
 export const SUPPORTED_ELEMENTS = new Set([
@@ -729,5 +729,44 @@ export function gradientPaint(
         : 0.5 * Math.max(bounds.width, bounds.height, 1),
     ...(focal.x !== center.x || focal.y !== center.y ? { focal } : {}),
     stops,
+  }
+}
+
+/** the root's width or height in CSS px: physical units converted, px and plain numbers as they are */
+function rootLength(
+  value: string | null,
+  fallback: number,
+  warnings: WarningList,
+  label: string,
+): number {
+  const unit = /(in|cm|mm|pt|pc)$/i.exec(value?.trim() ?? '')?.[1]?.toLowerCase()
+  const n = numeric(value, fallback, warnings, label)
+  return unit && Number.isFinite(Number.parseFloat(value!)) ? n * PX[unit]! : n
+}
+
+/** the drawing's size and origin: its viewBox, else its width and height */
+export function readSize(root: Element, warnings: WarningList) {
+  const viewBoxValues = (root.getAttribute('viewBox')?.match(NUMBER_PATTERN) ?? []).map(Number)
+  if (viewBoxValues.length === 4 && viewBoxValues[2] > 0 && viewBoxValues[3] > 0) {
+    return {
+      width: viewBoxValues[2],
+      height: viewBoxValues[3],
+      minX: viewBoxValues[0],
+      minY: viewBoxValues[1],
+    }
+  }
+  if (root.hasAttribute('viewBox'))
+    pushWarning(
+      warnings,
+      'Invalid SVG viewBox; used width and height instead.',
+      'io.svg.invalidViewBox',
+    )
+  const width = rootLength(root.getAttribute('width'), 800, warnings, '<svg> width')
+  const height = rootLength(root.getAttribute('height'), 600, warnings, '<svg> height')
+  return {
+    width: width > 0 ? width : 800,
+    height: height > 0 ? height : 600,
+    minX: 0,
+    minY: 0,
   }
 }

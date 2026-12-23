@@ -59,6 +59,26 @@ function key(tab: Tab, init: KeyboardEventInit): KeyboardEvent {
   return event
 }
 
+describe('opening', () => {
+  it('a file still being read has no editor yet, and none that shows a part of it', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const ctx = context(svgFile(SOURCE))
+    let handle: EditorHandle | undefined
+    const mounting = mountEditor(host, ctx).then((made) => (handle = made))
+    await Promise.resolve()
+    expect(handle).toBeUndefined()
+    expect(host.childElementCount).toBe(0)
+    await mounting
+    flushSync()
+    expect(host.querySelectorAll('.artboard [data-node-id]')).toHaveLength(2)
+    expect(ctx.onEdit).not.toHaveBeenCalled()
+    // unedited, it saves as the bytes it was opened from
+    expect((await handle!.save())!.bytes).toBe(ctx.file!.bytes)
+    handle!.dispose()
+    host.remove()
+  })
+})
+
 /**
  * Selects the topmost layer in the Layers panel and deletes it with the Delete key; the
  * Layers tab loads when it is first shown (svg-editor.md, Inspector tabs).
