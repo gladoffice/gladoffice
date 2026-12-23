@@ -13,6 +13,7 @@ function fontSet(...before: string[]) {
   const face = (family: string) => ({ family, status: 'loaded' })
   const faces = before.map(face)
   const set = Object.assign(new EventTarget(), {
+    status: 'loaded',
     ready: Promise.resolve(),
     [Symbol.iterator]: () => faces[Symbol.iterator](),
   })
@@ -21,7 +22,10 @@ function fontSet(...before: string[]) {
     loaded(...families: string[]) {
       const added = families.map((family) => ({ family, status: 'loading' }))
       faces.push(...added)
-      set.ready = Promise.resolve().then(() => added.forEach((one) => (one.status = 'loaded')))
+      set.status = 'loading'
+      set.ready = Promise.resolve().then(() => {
+        for (const one of [set, ...added]) one.status = 'loaded'
+      })
       set.dispatchEvent(new Event('loading'))
     },
   }
@@ -52,6 +56,18 @@ describe('font load redraw', () => {
     const dispose = installFontLoadRedraw(redraw, fonts.set, () => cache)
     // the face the grid measured while it was still loading
     fonts.loaded('"Pacifico"')
+    await new Promise((resolve) => setTimeout(resolve, 40))
+    expect(cache.size).toBe(0)
+    expect(redraw).toHaveBeenCalledTimes(1)
+    dispose()
+  })
+
+  it('a font already loading when the grid starts to listen redraws it too', async () => {
+    const fonts = fontSet()
+    const cache = measures('normal normal 11pt Pacifico, Noto Sans ')
+    const redraw = vi.fn()
+    fonts.loaded('Pacifico')
+    const dispose = installFontLoadRedraw(redraw, fonts.set, () => cache)
     await new Promise((resolve) => setTimeout(resolve, 40))
     expect(cache.size).toBe(0)
     expect(redraw).toHaveBeenCalledTimes(1)

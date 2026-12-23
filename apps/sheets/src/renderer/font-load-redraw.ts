@@ -88,6 +88,8 @@ export function installFontLoadRedraw(
     timer ??= setTimeout(flush, 16)
   }
   fonts.addEventListener('loading', onLoading)
+  // no event comes for a load that began before: at a cold start the fonts are on their way
+  if (fonts.status === 'loading') void onLoading()
   return () => {
     disposed = true
     fonts.removeEventListener('loading', onLoading)
