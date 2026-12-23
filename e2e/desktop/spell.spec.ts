@@ -38,6 +38,7 @@ test.afterEach(() => rm(folder, { recursive: true, force: true }))
  */
 async function noUpdates({ page }: Launched) {
   const question = page.locator('#update-setting-prompt[open]')
+  await question.waitFor({ timeout: 90_000 })
   await question.getByRole('radio', { name: "Don't check", exact: true }).check()
   await question.getByRole('button', { name: 'OK', exact: true }).click()
   await expect(question).toHaveCount(0)
@@ -108,6 +109,13 @@ async function rightClick({ page }: Launched, content: Locator, word: string) {
   await page.mouse.click(x + width / 2, y + height / 2, { button: 'right' })
 }
 
+/** as the user quits, the profile kept */
+async function quit({ app }: Launched) {
+  const exited = new Promise((done) => app.process().once('exit', done))
+  await app.evaluate(({ app }) => void setTimeout(() => app.quit(), 0))
+  await exited
+}
+
 /** the addresses in Chromium's net log, its own and refused requests included */
 async function asked(log: string): Promise<string[]> {
   const net = await readFile(log, 'utf8')
@@ -170,7 +178,37 @@ test('a misspelled word gets a red line and a suggestion, with a dictionary from
   expect(thirdParties(urls)).toEqual([])
 })
 
+test('a restart marks words though no language was ever chosen', async () => {
+  test.setTimeout(360_000)
+  const launched = await launchApp([LANG], [letter])
+  try {
+    await letterIn(launched)
+    // answered, so the next start does not ask over the letter
+    expect(await invoke(launched.page, 'updates_set_mode', { mode: 'off' })).toHaveProperty('ok')
+    await quit(launched)
+    // what the sessions without spelling leave in the profile, whenever Chromium saves it
+    const preferences = join(launched.userData, 'Preferences')
+    const saved = JSON.parse(await readFile(preferences, 'utf8'))
+    saved.browser = { ...saved.browser, enable_spellchecking: false }
+    saved.spellcheck = { ...saved.spellcheck, dictionaries: [] }
+    await writeFile(preferences, JSON.stringify(saved))
+
+    const next = await launchApp([LANG], [letter], launched.userData)
+    try {
+      const { content } = await letterIn(next)
+      await expectLine(next, content, 'recieve', true)
+      await expectLine(next, content, 'parcel', false)
+    } finally {
+      await next.close()
+    }
+  } finally {
+    await launched.close()
+  }
+})
+
 test('a second spelling language checks too, and both work offline once downloaded', async () => {
+  // three starts of the app, each up to half a minute on a busy machine
+  test.setTimeout(360_000)
   const log = join(folder, 'net.json')
   const launched = await launchApp([LANG, `--log-net-log=${log}`], [letter])
   try {
@@ -191,15 +229,18 @@ test('a second spelling language checks too, and both work offline once download
     await expectLine(launched, first.content, 'Straßenbanh', true)
     await expectLine(launched, first.content, 'recieve', true)
 
-    const exited = new Promise((done) => launched.app.process().once('exit', done))
-    await launched.app.evaluate(({ app }) => void setTimeout(() => app.quit(), 0))
-    await exited
+    await quit(launched)
     const urls = await asked(log)
     expect(urls).toEqual(expect.arrayContaining([ENGLISH, GERMAN]))
     expect(thirdParties(urls)).toEqual([])
 
     // no name resolves: as without a network
     const offline = ['--host-resolver-rules=MAP * ~NOTFOUND', LANG]
+    // a start that ends at once keeps the choice for the next one
+    const short = await launchApp(offline, [letter], launched.userData)
+    await letterIn(short)
+    await quit(short)
+
     const next = await launchApp(offline, [letter], launched.userData)
     try {
       const { content, menu } = await letterIn(next)

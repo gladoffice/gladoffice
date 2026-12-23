@@ -216,6 +216,21 @@ describe('desktop spelling in the documents editor', () => {
     editor.destroy()
   })
 
+  it("Chromium's own line is hidden, but not on Windows, where it can be the only one", () => {
+    stubHighlights()
+    const { wrap } = page()
+    for (const [system, hidden] of [
+      ['X11; Linux x86_64', true],
+      ['Macintosh; Intel Mac OS X 10_15_7', true],
+      ['Windows NT 10.0; Win64; x64', false],
+    ] as const) {
+      vi.stubGlobal('navigator', { userAgent: `Mozilla/5.0 (${system})` })
+      const stop = startSpellMarks(wrap)
+      expect('ownSpelling' in wrap.dataset, system).toBe(hidden)
+      stop()
+    }
+  })
+
   it('a word added to the dictionary loses its line, though the checker still refuses it', async () => {
     const { wrap, editor } = page()
     const highlights = stubHighlights()

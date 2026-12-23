@@ -2,7 +2,7 @@
 // The desktop app's main process (docs/spec/desktop-electron.md): the window, the app's three
 // schemes (the third for offline mode, desktop.md), the IPC gate in front of the addon, the system dialogs, the close guard, the
 // window's state, launches and the rules that keep the page to its own origin.
-import { writeFileSync } from 'node:fs'
+import { rmSync, writeFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import {
   BrowserWindow,
@@ -199,6 +199,7 @@ function mainWindow(): BrowserWindow {
 }
 
 const windowState = () => join(app.getPath('userData'), 'window-state.json')
+const spellingFile = () => join(app.getPath('userData'), 'spelling.json')
 
 function caller(event: IpcMainEvent | IpcMainInvokeEvent): Caller {
   const frame = event.senderFrame
@@ -532,6 +533,7 @@ function serveCommands(
     clear_app_data: async () => {
       quickbar?.forget()
       recent.waiting = null
+      rmSync(spellingFile(), { force: true })
       await native.clear_app_data()
       await session.defaultSession.clearStorageData()
       await session.defaultSession.clearCache()
@@ -612,7 +614,7 @@ if (!app.requestSingleInstanceLock()) {
     .whenReady()
     .then(async () => {
       // before any other session is made: each starts loading a dictionary at once (spell.ts)
-      const spelling = spellCommands(session.defaultSession, process.platform, () =>
+      const spelling = spellCommands(session.defaultSession, process.platform, spellingFile(), () =>
         send('spelling-changed', null),
       )
       protocol.handle('app', (request) => serveApp(folders.app, CSP, request))

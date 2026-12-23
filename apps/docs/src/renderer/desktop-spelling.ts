@@ -194,8 +194,10 @@ export function startSpellMarks(root: HTMLElement): () => void {
   redraws.add(later)
   // a word added or a language set in another tab: this tab's answers are stale too
   if (redraws.size === 1) stopHearing = app()?.on?.('spelling-changed', respell)
-  // Chromium marks an editor's words itself once it has the focus: desktop-spelling.css hides that line
-  root.dataset.ownSpelling = ''
+  // Chromium marks an editor's words itself once it has the focus: desktop-spelling.css hides that
+  // line. Not on Windows: for a language the system checks, the preload accepts every word
+  // (electron issue 28684), and Chromium's line is the only one
+  if (!/Windows/.test(navigator.userAgent)) root.dataset.ownSpelling = ''
   void respell()
   return () => {
     delete root.dataset.ownSpelling
