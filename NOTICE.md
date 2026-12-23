@@ -558,7 +558,7 @@ The optional WebAssembly converter uses LibreOffice under the Mozilla Public Lic
 source is the pinned LibreOffice core revision 6dd1d8df23886f8459ffbf08d662b1516b7f86a3:
 https://git.libreoffice.org/core/+/6dd1d8df23886f8459ffbf08d662b1516b7f86a3. GladOffice's
 patches and build scripts are in `tools/lo-wasm`:
-https://github.com/gladoffice/gladoffice/tree/main/tools/lo-wasm. The desktop app may instead
+https://github.com/gladoffice/gladoffice/tree/main/tools/lo-wasm. The Linux desktop app may instead
 run a LibreOffice the user installed (MPL-2.0); it is found on the user's system and never
 bundled, downloaded or redistributed.
 

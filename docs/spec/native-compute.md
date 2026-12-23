@@ -672,12 +672,25 @@ not from cores. The other gain is room: past WASM's 4 GB a workbook opens only n
 
 ### LibreOffice
 
-The desktop app converts the legacy and open office formats (doc, rtf, odt, ppt, odp,
+The desktop app on Linux converts the legacy and open office formats (doc, rtf, odt, ppt, odp,
 xls, ods and back; Pages, Numbers, Keynote, Visio and Publisher open-only) through the
 **LibreOffice installed on the user's system** instead of the WebAssembly converter
 (owner decision, 2026-12-05). LibreOffice is found, never bundled or downloaded (bundling
-is a later decision); the web build and the mobile app keep the WebAssembly converter
-([architecture.md](architecture.md), The converter).
+is a later decision); the web build, the mobile app and the desktop app on Windows and macOS
+use the WebAssembly converter ([architecture.md](architecture.md), The converter).
+
+- **Only where it is proven** (`used_on`; decision, 2026-12-23): on Windows and macOS the app
+  never looks for LibreOffice or starts it, `caps()` answers `null`, and the page goes
+  straight to the WebAssembly converter. What is known of each system:
+  - Linux: conversions and the two rules below (No other machine is contacted) were measured
+    with LibreOffice 26.2.5.2;
+  - Windows: with the profile below LibreOffice 26.8.3.1 converted none of 18 plain documents,
+    where the same settings without its list of content providers converted. The cause is not
+    known, and whether the rules hold there is not proven;
+  - macOS: nothing was run.
+
+  Below, what is said of Windows and macOS describes code that is kept for when they are
+  proven.
 
 - **Finding it** (`apps/desktop/native/core/src/native/libreoffice.rs`, `find`): the first
   `soffice` (or `libreoffice`; `soffice.com`, `soffice.exe` on Windows) on `PATH`, then the
@@ -721,9 +734,9 @@ is a later decision); the web build and the mobile app keep the WebAssembly conv
   (127.0.0.1, port 9) with no exceptions: **no HTTP or HTTPS request leaves the machine**. A
   stale `.lock` from a killed run is removed before a new slot starts.
 - **No other machine is contacted, whatever the scheme.** Those pictures (and a `.pptx`'s or
-  `.xlsx`'s linked one) were also asked for over `smb:`, `ftp:`, `sftp:` and `dav:` through the
-  desktop's network mounts (GIO), and a Windows share (`file://server/`, `\\server\`) would
-  be sent the user's sign-in hash. Two rules stop it on every system (2026-12-23):
+  `.xlsx`'s linked one) were also asked for over `smb:`, `ftp:` and `dav:` through the
+  desktop's network mounts (GIO), and on Windows a share (`file://server/`, `\\server\`)
+  could be sent the user's sign-in hash. Two rules stop it, proven on Linux only (2026-12-23):
   - the desktop's profile replaces LibreOffice's list of content providers (`profile_settings`)
     with two: files whose address starts with the pool's own folder, and
     `vnd.sun.star.expand`, which LibreOffice needs to start. Every other scheme, share and
@@ -753,7 +766,8 @@ is a later decision); the web build and the mobile app keep the WebAssembly conv
 Acceptance criteria: native (`cargo test --lib native::libreoffice`):
 `reads_the_version_soffice_prints`,
 `only_the_converters_formats_and_plain_filter_names_reach_soffice`,
-`a_profile_path_becomes_a_file_url`, `caps_answers_the_installed_libreoffice_or_null`,
+`a_profile_path_becomes_a_file_url`, `an_installed_libreoffice_is_used_only_where_that_is_proven`,
+`caps_answers_the_installed_libreoffice_or_null`,
 `converts_legacy_and_open_formats_to_ooxml`, `writes_legacy_formats_too`,
 `profiles_never_run_document_macros`, `a_documents_open_macro_never_runs_in_a_conversion`,
 `a_documents_linked_picture_is_never_fetched`,

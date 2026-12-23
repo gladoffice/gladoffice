@@ -163,6 +163,6 @@ rav1e's build calls, is a build tool and is not shipped.
 ## LibreOffice
 
 Native office conversions ([native-compute.md](native-compute.md), LibreOffice; owner,
-2026-12-10) run the user's own installed LibreOffice. The app finds it on the system and
+2026-12-10) run the user's own installed LibreOffice, on Linux only. The app finds it on the system and
 never bundles, downloads or redistributes it, and adds no crate, so nothing is added to the
 notices.
