@@ -363,6 +363,8 @@ rage-comic on the Chinese pages, and the Chinese for humor finds it through the 
   `tests/style-words.test.ts`). On a style page it sits in the top
   bar; Enter opens the first match. On Home the browser's own search box takes its place;
   without JavaScript the bar's form sends `?q=` to Home, which the browser reads.
+  A word typed before the search has loaded shows its results once it has
+  (`what is typed before the search has loaded shows its results once it has`).
 - **Style page** (`/styles/<style-id>`): a breadcrumb (family › sub-category › the style),
   the style's name, then up to three rows under it (owner decision, 2026-11-09): **Also
   called** (`alsoCalled`, the aliases), **Keywords** (`keywordsLabel`, the keywords) and

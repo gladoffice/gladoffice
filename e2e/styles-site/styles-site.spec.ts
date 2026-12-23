@@ -44,6 +44,24 @@ test('search finds a style and opens its page', async ({ page }) => {
   expect(foreign).toEqual([])
 })
 
+test('what is typed before the search has loaded shows its results once it has', async ({
+  page,
+}) => {
+  await guard(page)
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route(/\/Search[^/]*\.js$/, async (route) => {
+    await held
+    await route.fallback()
+  })
+  const asked = page.waitForRequest(/\/Search[^/]*\.js$/)
+  await page.goto('/styles/bauhaus')
+  await asked
+  await page.locator('header.shell-bar').getByRole('combobox').pressSequentially('ukiyo')
+  release()
+  await expect(page.getByRole('option').first()).toContainText(/Ukiyo/i)
+})
+
 test('a template card links to its preview and its Use link opens the template', async ({
   page,
 }) => {

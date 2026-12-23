@@ -55,6 +55,16 @@
       : '',
   )
 
+  function start() {
+    load()
+    open = true
+  }
+
+  // the field is there before this script: what was typed until now has had no event
+  function started(input: HTMLInputElement) {
+    if (document.activeElement === input) start()
+  }
+
   function key(event: KeyboardEvent) {
     if (isComposing(event)) return
     if (event.key === 'ArrowDown') {
@@ -96,13 +106,10 @@
   aria-controls={`${id}-list`}
   aria-autocomplete="list"
   bind:value={query}
-  onfocus={() => {
-    load()
-    open = true
-  }}
+  {@attach started}
+  onfocus={start}
   oninput={() => {
-    load()
-    open = true
+    start()
     active = 0
   }}
   onkeydown={key}
