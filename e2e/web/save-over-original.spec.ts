@@ -170,6 +170,8 @@ test('a JSON file with more in it than its table saves elsewhere and stays as it
 }) => {
   const json = '{"version":3,"items":[{"id":1,"n":"x"}]}'
   await editAndSave(page, 'Page.json', json)
+  const why = 'This file holds more than the sheet shows, so Save asks for a new file.'
+  await expect((await editor(page, 'sheets')).getByText(why)).toBeVisible()
   await expect.poll(async () => String(await onDisk(page, 'picked-Page.json'))).toContain('"key"')
   expect(String(await onDisk(page, 'Page.json'))).toBe(json)
 })
