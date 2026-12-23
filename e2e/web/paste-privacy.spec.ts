@@ -313,9 +313,10 @@ test('pasting HTML into a sheet requests nothing from another origin', async ({ 
   // and no table: Univer's cell editor drops clipboard HTML that holds one
   await copy(page, { html: remoteHtml(remote).replace(/<table[\s\S]*?<\/table>/, ''), text: '' })
   // an empty cell, alone: Firefox opens no cell editor on a double click inside the pasted
-  // range still selected, and the paste goes to the grid instead
-  await grid.click({ position: { x: 200, y: 280 } })
-  await grid.dblclick({ position: { x: 200, y: 280 } })
+  // range still selected, and the paste goes to the grid instead. Its middle: rows are 20 px
+  // high under a 20 px header, and a double click on the selection's border opens no editor
+  await grid.click({ position: { x: 200, y: 290 } })
+  await grid.dblclick({ position: { x: 200, y: 290 } })
   await expect.poll(() => api(frame, 'return api.getActiveWorkbook().isCellEditing()')).toBe(true)
   await page.keyboard.type('Cell ')
   await paste(page)
