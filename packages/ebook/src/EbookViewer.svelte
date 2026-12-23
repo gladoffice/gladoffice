@@ -137,15 +137,25 @@
     const target = event.target as HTMLElement | null
     // a field keeps its keys, the shared Select's trigger and open list too
     if (target?.closest?.('input, textarea, select, [role="combobox"], [role="listbox"]')) return
-    const go = {
-      ArrowLeft: () => view!.goLeft(),
-      ArrowRight: () => view!.goRight(),
-      PageUp: () => view!.prev(),
-      PageDown: () => view!.next(),
-    }[event.key]
-    if (!go) return
+    const way = (
+      { ArrowLeft: 'goLeft', ArrowRight: 'goRight', PageUp: 'prev', PageDown: 'next' } as const
+    )[event.key]
+    if (!way) return
     event.preventDefault()
-    void go()
+    turn(way, event.repeat)
+  }
+
+  let turning = 0
+  let turns = Promise.resolve()
+  /**
+   * Turns a page once the turns before it are done: the paginator ignores a turn while one runs,
+   * which takes 100 ms and the loading of the next chapter. A held key (`repeat`) adds none.
+   */
+  function turn(way: 'goLeft' | 'goRight' | 'prev' | 'next', repeat = false) {
+    if (repeat && turning) return
+    turning += 1
+    const go = () => Promise.resolve(view?.[way]()).finally(() => (turning -= 1))
+    turns = turns.then(go, go)
   }
 
   function readSelection(doc: Document, index: number) {
@@ -321,6 +331,7 @@
     })()
     return () => {
       closed = true
+      view = null
       stopPoll()
       window.removeEventListener('blur', blur)
       document.removeEventListener('visibilitychange', hidden)
@@ -522,7 +533,7 @@
         class="eb-turn"
         aria-label={t('previousPage')}
         title={t('previousPage')}
-        onclick={() => view?.goLeft()}
+        onclick={() => turn('goLeft')}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
       </button>
@@ -532,7 +543,7 @@
         class="eb-turn"
         aria-label={t('nextPage')}
         title={t('nextPage')}
-        onclick={() => view?.goRight()}
+        onclick={() => turn('goRight')}
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
       </button>

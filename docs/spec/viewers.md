@@ -414,7 +414,11 @@ inflates to at most 32 MB, a real font in full`).
   it has no identifier) are the FB2's. An FBZ without an FB2 is unreadable.
 
 - Paginated or scrolled reading; previous and next page by buttons, arrow keys, Page Up
-  and Down, and swipes; a progress slider with the chapter's name.
+  and Down, and swipes; a progress slider with the chapter's name. A button or key pressed
+  while the last turn still runs (it loads the next chapter, and the paginator takes no other
+  turn for 100 ms) turns the page after it, so paging quickly loses no press; a held key adds
+  no turn meanwhile, so it stops when released (`reader-ui.test.ts`: `a page turn asked for
+while the last one settles follows it; a held key adds none`).
 - A side panel with **Contents** (the book's table of contents, the current chapter
   marked), **Bookmarks** and **Notes** (highlights, each with an optional note). On a
   phone (600 px or narrower) the panel lies over the page; its button (a disclosure:
