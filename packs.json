@@ -149,7 +149,7 @@
     "tts-20261118tts-01.tar": {"tag":"assets-20261118tts","bytes":58052608,"sha256":"eed899a5637e3e86fe1aca2bfa61b20ac0b0a7b3dce527294d37cfefa9919735"}
   },
   "snapshots": {
-    "music": {"pack":"music-20261223-names.tar.zst","tag":"assets-20261223-names","bytes":11724832,"sha256":"ccc63b3440b367d583976deaa71458d57d37b93a522790d0b435a192e280b6c3","files":3712,"commit":"0c53c9a2c370ba451fa2510ea6a6b615a8389c37"},
+    "music": {"pack":"music-20261223-masters.tar.zst","tag":"assets-20261223-masters","bytes":11724883,"sha256":"9249439c680736eb8b85ca6e7e2244714fe3a47436079b08248b9a95c17d799d","files":3712,"commit":"b6f324452289197fe6aaf6b39f0ed91c1bde352b"},
     "templates": {"pack":"templates-20261222-templates.tar.zst","tag":"assets-20261222-templates","bytes":178493185,"sha256":"87a5227aa4c3735b1f9fe6ec889687e55030dc0d171ee312e1a5b957083bfec3","files":77137,"commit":"12d393d7e91bdf6790d0409552dcf4f5547602a4"}
   },
   "files": {
