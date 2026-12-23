@@ -2,6 +2,7 @@
 <!-- The page of a PDF to open (docs/spec/image-editor.md, Full image editor → Formats):
      its number and its thumbnail, asked when the PDF has more than one page. -->
 <script lang="ts">
+  import '../late/words'
   import DialogHeader from '../DialogHeader.svelte'
   import type { DialogProps } from '../tools/context'
   import type { PdfPages } from './pdf-page'
