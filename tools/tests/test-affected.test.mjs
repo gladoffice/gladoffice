@@ -339,7 +339,6 @@ test('a passing run with a changed root file succeeds and says the full suite is
       'packs',
       'check-replacements.mjs',
       'test-affected.mjs',
-      'test-green-cache.mjs',
     ])
       cpSync(join(source, 'tools', path), join(root, 'tools', path), { recursive: true })
     symlinkSync(join(source, 'node_modules'), join(root, 'node_modules'), 'junction')
