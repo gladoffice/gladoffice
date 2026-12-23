@@ -1883,7 +1883,7 @@ byte for byte` (`packages/platform/tests/base64.test.ts`).
   numeric reference is valid in HTML and in XML alike, where `&apos;` is not HTML 4's). The
   former copies differed and some left `"` alone, which let an attribute value end early.
   Escaping meant for another syntax stays where it is: CSS inside `<style>`, WebVTT cues
-  (`@gladoffice/platform/subtitles`) and Markdown. The CLI uses `escapeMarkup` too (its own
+  (`@gladoffice/subtitles-core`) and Markdown. The CLI uses `escapeMarkup` too (its own
   `escape-html.ts`, which left `'` alone, was removed on 2026-11-18). Acceptance:
   `escapeMarkup escapes the five markup characters`, `escapeMarkup keeps an attribute value
 inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escape.test.ts`).

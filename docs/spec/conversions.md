@@ -363,8 +363,8 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
 | `vtt`           | SRT                       |
 
 - `apps/code/src/convert/` holds the mapping (own code): `data.ts` (text → value →
-  text), `xml.ts`, `csv.ts`; subtitles go through `@gladoffice/platform/subtitles`
-  (`srtToVtt`, `vttToSrt`), the reader and writers the video editor uses too. `yaml` (ISC) and `smol-toml` (BSD-3-Clause)
+  text), `xml.ts`, `csv.ts`; subtitles go through `@gladoffice/subtitles-core`
+  (`convertText` of `/document`; [subtitles.md](subtitles.md)). `yaml` (ISC) and `smol-toml` (BSD-3-Clause)
   parse and write YAML and TOML; both load only when a conversion needs them. XML reads
   through `DOMParser` and writes through our own serializer.
 - **Value rules.** JSON output is indented by two spaces. CSV out needs a list of records
@@ -427,7 +427,7 @@ Acceptance (`apps/code/tests/convert.test.ts`):
 - `Save As writes the matrix subtitles as the CLI convert does` (on
   `e2e/fixtures/conversion-matrix/matrix.srt` and `matrix.vtt`; the CLI matrix rows
   `srt→vtt` and `vtt→srt` expect the same text)
-- `packages/platform/tests/subtitles.test.ts`: `with basic tags, <i>, <b> and <u> stay and
+- `packages/subtitles-core/tests/cues.test.ts`: `with basic tags, <i>, <b> and <u> stay and
 the text around them is escaped`, `SRT to WebVTT and back keep basic tags and write LF`
 - `Save As offers the conversions of the open file's format`
 - `only JSON to YAML is a lossless conversion; every other one writes a copy`

@@ -2,14 +2,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   readSubtitles,
-  srtToVtt,
-  vttToSrt,
   wordsToCues,
   writeAss,
   writeSrt,
   writeVtt,
   type SubtitleCue,
-} from '../src/subtitles'
+} from '../src/cues'
+import { convertText } from '../src/document'
 
 const CUES: SubtitleCue[] = [
   { start: 1000, end: 3500, text: 'Hello & welcome' },
@@ -88,15 +87,15 @@ describe('subtitle files', () => {
     const srt =
       '1\r\n00:00:01,000 --> 00:00:02,500\r\n<i>Hello</i> <font color="red">there</font>\r\n\r\n' +
       '2\r\n00:00:03,000 --> 00:00:04,000\r\nTwo\r\nlines\r\n'
-    const vtt = srtToVtt(srt)
+    const vtt = convertText(srt, 'srt', 'vtt').text
     expect(vtt).toBe(
       'WEBVTT\n\n00:00:01.000 --> 00:00:02.500\n<i>Hello</i> there\n\n00:00:03.000 --> 00:00:04.000\nTwo\nlines\n',
     )
-    expect(vttToSrt(vtt)).toBe(
+    expect(convertText(vtt, 'vtt', 'srt').text).toBe(
       '1\n00:00:01,000 --> 00:00:02,500\n<i>Hello</i> there\n\n2\n00:00:03,000 --> 00:00:04,000\nTwo\nlines\n',
     )
-    expect(srtToVtt('')).toBe('WEBVTT\n\n')
-    expect(vttToSrt('WEBVTT\n')).toBe('')
+    expect(convertText('', 'srt', 'vtt').text).toBe('WEBVTT\n\n')
+    expect(convertText('WEBVTT\n', 'vtt', 'srt').text).toBe('')
   })
 
   it('writes an ASS file with a karaoke tag per word', () => {
@@ -223,9 +222,12 @@ describe('subtitle files', () => {
         last = w.t1
       }
       expect(last).toBeLessThanOrEqual(cue.end)
-      expect(cue.words.map((w) => w.text).join('').replace(/[\s\p{P}]/gu, '')).toBe(
-        cue.text.replace(/[\s\p{P}]/gu, ''),
-      )
+      expect(
+        cue.words
+          .map((w) => w.text)
+          .join('')
+          .replace(/[\s\p{P}]/gu, ''),
+      ).toBe(cue.text.replace(/[\s\p{P}]/gu, ''))
     })
   })
 })

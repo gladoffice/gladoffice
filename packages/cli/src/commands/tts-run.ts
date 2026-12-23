@@ -8,7 +8,7 @@ import {
   writeSrt,
   writeVtt,
   type SubtitleCue,
-} from '@gladoffice/platform/subtitles'
+} from '@gladoffice/subtitles-core'
 import type { SpeakRequest, TtsLang } from '@gladoffice/tts'
 import { flagBool, flagString } from '../args'
 import { speak, VOICES } from '../formats/speech'

@@ -43,6 +43,7 @@
     "@gladoffice/markdown-docx": "*",
     "@gladoffice/ooxml-repair": "*",
     "@gladoffice/platform": "*",
+    "@gladoffice/subtitles-core": "*",
     "@gladoffice/ui": "*",
     "@lezer/highlight": "^1.2.5",
     "dompurify": "^3.5.2",

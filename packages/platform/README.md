@@ -149,15 +149,6 @@ their English concepts (`queryPositions`, `watchQueryPositions` for an effect); 
 before a query has words, and without a provider a query has none (docs/spec/libraries.md, 9).
 Imports nothing.
 
-## Subtitles
-
-`./subtitles` reads SubRip and WebVTT into cues in ms (`readSubtitles`) and writes them
-(`writeSrt`, `writeVtt`); with `basicTags` the text keeps `<i>`, `<b>` and `<u>`.
-`srtToVtt` and `vttToSrt` are Code & Text's Save As and the CLI's `convert`; the video
-editor imports and exports captions through the same functions. `writeAss` writes ASS with a
-karaoke tag per word when a cue has `words`, and `wordsToCues` groups speech's word times
-into cues (docs/spec/tts.md, 5). Pure, no DOM.
-
 ## Desktop app
 
 `src/desktop.ts` (its public parts exported from the package root) is the page's one way to

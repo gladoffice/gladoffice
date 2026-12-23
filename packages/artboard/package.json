@@ -93,6 +93,7 @@
     "@gladoffice/pptx-ops": "*",
     "@gladoffice/scene3d": "*",
     "@gladoffice/scene3d-core": "*",
+    "@gladoffice/subtitles-core": "*",
     "@gladoffice/tts-ui": "*",
     "@gladoffice/ui": "*",
     "@gladoffice/zip-gate": "*",
