@@ -51,8 +51,8 @@ a Windows release of `alpha.0` or an `alpha.0.dev.N` has the installer and no St
    Actions › Release suite (full) › Run workflow on `main`, or
    `gh workflow run full.yml --ref main`. Full for a formal release (Beta, 1.0.0, every
    minor or major), about 3-5 h; `release-lite.yml` for an Alpha, a patch or a tester build,
-   about 2-3 h (an Alpha takes either; owner decision, 2026-12-18). Both are estimates
-   until the first real runs. macOS never holds up a release (decision 2026-12-22): the suite
+   about 2 h (an Alpha takes either; owner decision, 2026-12-18; `docs/testing/ci.md` ›
+   Release suite times). macOS never holds up a release (decision 2026-12-22): the suite
    starts Release suite (macOS) as a run of its own, which nothing waits for; write the
    failures its issue lists into `TODO.md`. After site-only edits (Help text, style pages) trigger
    `release-sites.yml` instead, about 30-60 min. A failed run opens the issue "Release

@@ -14,6 +14,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { LOAD_SENSITIVE, NEEDS_BASELINES, NEEDS_SERVERS } from '../../../e2e/web/ci-specs.ts'
 import {
   rerunFailedFiles,
   runCommand,
@@ -22,6 +23,7 @@ import {
   weightOf,
   WEIGHTS,
 } from '../test-shard.mjs'
+import { addSeconds, e2eShard, specFiles } from '../e2e-shard.mjs'
 
 const pkg = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'))
 const commands = testCommands(pkg.scripts['test:all'], pkg.scripts)
@@ -120,6 +122,57 @@ test('the shards run every command of test:all once, and nothing else', () => {
     }
     assert.deepEqual([...all].sort(), [...commands].sort(), `${total} shards`)
   }
+})
+
+const times = JSON.parse(readFileSync(new URL('../e2e-times.json', import.meta.url), 'utf8'))
+
+test('the browser shards run every spec file of their set once, also one without a measured time', () => {
+  const all = specFiles()
+  const files = specFiles('full')
+  assert.ok(files.length > 400)
+  // what the set leaves out is what e2e/web/ci-specs.ts lists, no more
+  assert.deepEqual(
+    all.filter((file) => !files.includes(file)),
+    [...NEEDS_SERVERS, ...NEEDS_BASELINES, ...LOAD_SENSITIVE].sort(),
+  )
+  assert.ok(!specFiles('push').some((file) => file.endsWith('.nightly.spec.ts')))
+  for (const [system, browser, total] of [
+    ['linux', 'chromium', 6],
+    ['linux', 'firefox', 8],
+    ['linux', 'webkit', 10],
+    ['windows', 'chromium', 8],
+    // not measured: as on Linux
+    ['macos', 'webkit', 8],
+  ]) {
+    const more = [...files, 'new.spec.ts']
+    const parts = [...Array(total).keys()].map((i) =>
+      e2eShard(more, times, system, browser, i + 1, total),
+    )
+    assert.deepEqual(parts.flat().sort(), more.sort(), `${system} ${browser}`)
+    // Linux's columns are measured, so its shards are even: within a tenth
+    if (system !== 'linux') continue
+    const column = times.columns.indexOf(`${system}-${browser}`)
+    const loads = parts.map((part) =>
+      part.reduce((sum, file) => sum + (times.seconds[file]?.[column] ?? 30), 0),
+    )
+    assert.ok(Math.max(...loads) < Math.min(...loads) * 1.1, `${browser}: ${loads}`)
+  }
+  assert.throws(() => e2eShard(['a.spec.ts'], times, 'linux', 'webkit', 2, 2), /is empty/)
+  assert.throws(() => e2eShard(files, times, 'linux', 'webkit', NaN, 8), /No shard/)
+})
+
+test("the measured times are each file's last attempts, a Windows path among them", () => {
+  const spec = (file, ...durations) => ({
+    file,
+    tests: [{ results: durations.map((duration) => ({ duration })) }],
+  })
+  const report = {
+    suites: [
+      { specs: [spec('a.spec.ts', 9000, 2000)], suites: [{ specs: [spec('a.spec.ts', 500)] }] },
+      { specs: [spec('../D:\\a\\r\\e2e\\web\\b.spec.ts', 1000), spec('c.spec.ts')] },
+    ],
+  }
+  assert.deepEqual(addSeconds(report), { 'a.spec.ts': 2.5, 'b.spec.ts': 1, 'c.spec.ts': 0 })
 })
 
 test('the shards are balanced by the measured weights and the same on every run', () => {
@@ -229,5 +282,5 @@ test('ci.yml runs each shard of its matrix once', () => {
   )
   assert.ok(total > 1)
   const list = [...Array(total).keys()].map((n) => n + 1).join(', ')
-  assert.match(ci, new RegExp(`shard: \\[${list}\\]`))
+  assert.ok(ci.includes(`|| '[${list}]') }}`))
 })

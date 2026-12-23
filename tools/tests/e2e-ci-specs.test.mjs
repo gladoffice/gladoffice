@@ -214,18 +214,37 @@ test('no test runs on a schedule: the release suites are started by hand and sha
 test('the full suite runs set full in its shards and every server spec in the harness job', () => {
   const full = suite()
   assert.equal(full.match(/GLADOFFICE_E2E_SET: full/g)?.length, 2)
-  for (const [name, count] of [
-    ['LINUX_SHARDS', 8],
-    ['OS_SHARDS', 8],
-  ]) {
-    assert.equal(Number(full.match(new RegExp(`^ {2}${name}: (\\d+)$`, 'm'))?.[1]), count)
-    const list = [...Array(count).keys()].map((n) => n + 1).join(', ')
-    assert.match(full, new RegExp(`shard: \\[${list}\\]`), name)
-    assert.match(
-      full,
-      new RegExp(`--shard=\\$\\{\\{ matrix\\.shard \\}\\}/\\$\\{\\{ env\\.${name} \\}\\}`),
+  // every shard of its total has a job; tools/ci/e2e-shard.mjs deals the spec files out by their
+  // measured times (that no file is lost: tools/ci/tests/test-shard.test.mjs), and a step whose
+  // list fails stops there (bash -e), so Playwright never runs without one
+  const upTo = (count) => `[${[...Array(count).keys()].map((n) => n + 1).join(', ')}]`
+  const linux = job(full, 'linux')
+  assert.ok(linux.includes(`shard: ${upTo(10)}\n`))
+  for (const [browser, count] of Object.entries({ chromium: 6, firefox: 8, webkit: 10 })) {
+    assert.ok(linux.includes(`- { browser: ${browser}, shards: ${count} }\n`), browser)
+    assert.deepEqual(
+      [...linux.matchAll(new RegExp(`- \\{ browser: ${browser}, shard: (\\d+) \\}`, 'g'))].map(
+        (m) => +m[1],
+      ),
+      [7, 8, 9, 10].filter((n) => n > count),
     )
   }
+  assert.match(full, /^ {2}OS_SHARDS: 8$/m)
+  for (const name of ['macos-shards', 'windows-shards'])
+    assert.ok(job(full, name).includes(`shard: ${upTo(8)}\n`), name)
+  assert.doesNotMatch(full, /--shard=/)
+  const flat = full.replace(/\s*\\\n\s*/g, ' ')
+  for (const list of [
+    'linux ${{ matrix.browser }} ${{ matrix.shard }}/${{ matrix.shards }})\n',
+    '${{ matrix.target.name }} ${{ matrix.target.browser }} ${{ matrix.shard }}/${{ env.OS_SHARDS }})\n',
+  ])
+    assert.ok(flat.includes(`specs=$(node tools/ci/e2e-shard.mjs ${list}`), list)
+  assert.equal(flat.match(/playwright test [^\n]* \$specs --reporter=list,blob/g)?.length, 2)
+  // the report job puts the shards' files in one folder, so each has a name of its own
+  assert.equal(
+    flat.match(/BLOB_OUTPUT_NAME: .*browser \}\}-\$\{\{ matrix\.shard \}\}\.zip/g)?.length,
+    2,
+  )
   const harness = job(full, 'render-harness')
   assert.match(harness, /GLADOFFICE_RENDER_URL: http:\/\/127\.0\.0\.1:4400\//)
   for (const spec of NEEDS_SERVERS) assert.match(harness, new RegExp(`e2e/web/${spec}`))
@@ -238,7 +257,8 @@ test('the full suite runs set full in its shards and every server spec in the ha
   for (const spec of NEEDS_BASELINES) assert.match(visual, new RegExp(`e2e/web/${spec}`))
   assert.match(visual, /GLADOFFICE_VISUAL_BASELINES:/)
   // missing baselines fail the job: only a run asked to record writes any, and they are kept
-  // as an artifact, since a cache can be evicted between two suites
+  // as an artifact, since a cache can be evicted between two suites; from this branch or main
+  assert.match(visual, /last-artifact\.sh visual-baselines main "\$GITHUB_REF_NAME"\)"/)
   assert.doesNotMatch(visual, /actions\/cache|-d visual-baselines/)
   assert.match(visual, /if \[ -z "\$run" \]; then\s+echo "::error::[^\n]+\s+exit 1/)
   assert.match(visual, /update=none\s+if \[ "\$RECORD" = "true" \]; then update=all; fi/)
@@ -475,6 +495,30 @@ test('no work runs twice across the push tier, and nothing slow is left in it', 
   assert.ok(!existsSync(new URL('.github/workflows/e2e-nightly.yml', repo)))
 })
 
+test("a pull request of Dependabot's runs the checks its change needs, never the browser suite", () => {
+  const ci = workflow('ci.yml')
+  const notItself = "if: github.event.pull_request.user.login != 'dependabot[bot]'\n"
+  // every other job of web.yml comes after the build
+  assert.ok(job(workflow('web.yml'), 'build').includes(notItself))
+  for (const name of ['e2e', 'e2e-quarantine'])
+    assert.match(job(workflow('web.yml'), name), /^ {4}needs: build$/m, name)
+  assert.ok(job(ci, 'typecheck').includes(notItself))
+  assert.match(
+    job(ci, 'cli-native'),
+    /user\.login != 'dependabot\[bot\]'\s+\|\| startsWith\(github\.head_ref, 'dependabot\/cargo\/'\)/,
+  )
+  const unit = job(ci, 'test')
+  assert.match(
+    unit,
+    /user\.login == 'dependabot\[bot\]'\s+&& '\["affected"\]' \|\| '\[1, 2, 3, 4\]'\)/,
+  )
+  assert.match(
+    unit,
+    /if: matrix\.shard == 'affected'\n\s+run: bun run test:affected -- --run --base HEAD\^1\n/,
+  )
+  assert.doesNotMatch(job(ci, 'checks'), /dependabot/)
+})
+
 test('*.nightly.spec.ts files run in the release suites only, never on push', () => {
   assert.deepEqual(NIGHTLY, ['**/*.nightly.spec.ts'])
   assert.ok(ignoredSpecs('push').includes('**/*.nightly.spec.ts'))
@@ -671,18 +715,20 @@ test('every job that takes the full build checks that all of it arrived', () => 
   }
 })
 
-test("the sites job keeps the style site's renders between runs, apart from the deploy's", () => {
+test("the sites job keeps the style site's renders between runs as an artifact, apart from the deploy's", () => {
   const sites = job(suite(), 'sites')
   // the renders read the template pictures; the docs build runs the CLI, which needs the WASM
   assert.match(sites, /build: 'true'\n\s+packs: all\n/)
-  // it starts from its own renders, else the deploy's; it saves under its own prefix, which
-  // the deploy's `styles-renders-` restore never matches, so a suite run never hands a deploy
-  // its renders
+  // it starts from the last suite's renders, from any branch, else the deploy's cache; it saves
+  // an artifact, which no eviction takes and the deploy never reads, so a suite run never hands
+  // a deploy its renders
+  assert.match(sites, /last-artifact\.sh suite-styles-renders\)"\n/)
   assert.match(
     sites,
-    /uses: actions\/cache\/restore@[^\n]*\n\s+with:\n\s+path: apps\/styles-site\/\.cache\n\s+key: suite-styles-renders-\$\{\{ github\.run_id \}\}\n\s+restore-keys: \|\n\s+suite-styles-renders-\n\s+styles-renders-\n/,
+    /if: steps\.renders\.outputs\.found != 'true'\n\s+uses: actions\/cache\/restore@[^\n]*\n\s+with:\n\s+path: apps\/styles-site\/\.cache\n\s+key: styles-renders-none\n\s+restore-keys: styles-renders-\n/,
   )
-  assert.doesNotMatch(sites, /key: styles-renders-/)
+  assert.doesNotMatch(sites, /actions\/cache\/save/)
+  assert.doesNotMatch(workflow('release-web.yml'), /suite-styles-renders/)
   assert.match(
     workflow('release-web.yml'),
     /path: apps\/styles-site\/\.cache\n\s+key: styles-renders-\$\{\{ github\.run_id \}\}\n\s+restore-keys: styles-renders-\n/,
@@ -690,10 +736,11 @@ test("the sites job keeps the style site's renders between runs, apart from the 
   // saved even when a later step fails, so the next run renders only what changed
   assert.match(
     sites,
-    /if: \$\{\{ !cancelled\(\) \}\}\n\s+uses: actions\/cache\/save@[^\n]*\n\s+with:\n\s+path: apps\/styles-site\/\.cache/,
+    /if: \$\{\{ !cancelled\(\) \}\}\n\s+uses: actions\/upload-artifact@[^\n]*\n\s+with:\n\s+name: suite-styles-renders\n/,
   )
-  assert.ok(sites.indexOf('actions/cache/save') > sites.indexOf('build:styles-site'))
-  assert.ok(sites.indexOf('actions/cache/save') < sites.indexOf('Style site round trips'))
+  const kept = sites.indexOf('actions/upload-artifact')
+  assert.ok(kept > sites.indexOf('build:styles-site'))
+  assert.ok(kept < sites.indexOf('Style site round trips'))
 })
 
 test('every shared web build carries the content site and the CLI build inputs, and a server the tests wait for fails the step when it never answers', () => {
