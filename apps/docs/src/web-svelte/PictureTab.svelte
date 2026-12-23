@@ -28,6 +28,10 @@
   )
   const t = (key: StringKey) => translate(props.lang, key)
   const imageKey = $derived(props.formatState.imageKey)
+  // read through the ribbon's spread, a prop follows every new set of commands: only another
+  // value may reset the tab
+  const mainEditor = $derived(props.mainEditor)
+  const documentKey = $derived(props.documentKey)
   const disabled = $derived.by(() => {
     void ribbonState.revision
     return !actions.canEdit()
@@ -57,8 +61,8 @@
   let wrapTarget: PictureTarget | undefined
   $effect(() => {
     void imageKey
-    void props.mainEditor
-    void props.documentKey
+    void mainEditor
+    void documentKey
     lockAspect = true
     widthTarget = heightTarget = wrapTarget = undefined
   })
@@ -77,13 +81,13 @@
   async function reset() {
     if (resetting || !actions.canEdit()) return
     const owner = props.mainEditor
-    const documentKey = props.documentKey
+    const openedKey = documentKey
     const selected = imageKey
     // Leave the size field before decoding so its committed value can refresh.
     owner.view.focus()
     if (
       props.mainEditor !== owner ||
-      props.documentKey !== documentKey ||
+      documentKey !== openedKey ||
       imageKey !== selected ||
       !actions.canEdit()
     )

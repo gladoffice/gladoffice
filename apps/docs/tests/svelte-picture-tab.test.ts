@@ -55,10 +55,11 @@ function makeEditor() {
   })
   return editor
 }
-function render() {
+type TabProps = PictureTabProps & { lang: 'en' | (typeof LANGS)[number] }
+function render(given: (props: TabProps) => TabProps = (props) => props) {
   setMeasurementUnit('in')
   const editor = makeEditor()
-  const props = createComponentProps<PictureTabProps & { lang: 'en' | (typeof LANGS)[number] }>({
+  const props = createComponentProps<TabProps>({
     mainEditor: editor,
     formatState: computeFormatState(editor),
     canEdit: true,
@@ -73,7 +74,7 @@ function render() {
     props.formatState = computeFormatState(props.mainEditor)
   }
   editor.on('transaction', refresh)
-  const instance = flushSync(() => mount(PictureTab, { target: host, props }))
+  const instance = flushSync(() => mount(PictureTab, { target: host, props: given(props) }))
   let mounted = true
   const dispose = async () => {
     if (mounted) {
@@ -199,6 +200,28 @@ it('Svelte Picture Format edits exact units with per-picture aspect lock', () =>
     props.documentKey = 'second'
   })
   expect(host.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true)
+})
+it('Svelte Picture Format keeps the aspect lock off when only the ribbon commands are new', () => {
+  // the ribbon spreads its commands, so every prop read through the spread follows them too
+  const commands = createComponentProps({ current: {} })
+  const { host, editor } = render(
+    (props) =>
+      new Proxy(props, {
+        get(target, key, receiver) {
+          void commands.current
+          return Reflect.get(target, key, receiver)
+        },
+      }),
+  )
+  const lock = host.querySelector<HTMLInputElement>('input[type="checkbox"]')!
+  click(lock)
+  flushSync(() => {
+    commands.current = {}
+  })
+  expect(lock.checked).toBe(false)
+  type(field(host, 'Width'), '3 in')
+  key(field(host, 'Width'), 'Enter')
+  expect(attrs(editor)).toMatchObject({ imageWidthPx: 288, imageHeightPx: 100 })
 })
 it('Svelte Picture Format rejects stale size drafts and wrap choices', () => {
   const { host, editor } = render()
