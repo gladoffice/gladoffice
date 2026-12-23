@@ -135,11 +135,15 @@ test('presenting a website shows its exported HTML full screen and Esc leaves', 
   const startFile = await shown.getAttribute('data-web-present-frame')
   expect(startFile).toMatch(/^[a-z0-9-]+\.html$/)
   expect(startFile).not.toBe('index.html')
-  // full screen: the frame fills the window
-  const initial = (await shown.boundingBox())!
+  // full screen: the frame fills the window, once the browser has granted it (asked for as
+  // Present opens, not waited for)
+  await expect
+    .poll(async () => {
+      const [frameBox, all] = [(await shown.boundingBox())!, await windowOf(page, present)]
+      return frameBox.width >= all.width - 1 && frameBox.height >= all.height - 1
+    })
+    .toBe(true)
   const viewport = await windowOf(page, present)
-  expect(initial.width).toBeGreaterThanOrEqual(viewport.width - 1)
-  expect(initial.height).toBeGreaterThanOrEqual(viewport.height - 1)
   // the page's own fonts are there
   await expect
     .poll(() => site.locator('body').evaluate(() => document.fonts.size))

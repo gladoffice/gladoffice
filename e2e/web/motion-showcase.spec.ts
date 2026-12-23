@@ -62,8 +62,14 @@ for (const name of showcases) {
       // the app: press Next through every screen, each arriving with its transition
       const app = frame.frameLocator('[data-web-present-frame]')
       await expect(app.locator('.artboard-frame')).toBeVisible()
+      // every screen is a page of its own: Next again only once the new one shows, or the
+      // press lands on the old screen and is no step
+      const shown = frame.locator('[data-web-present-frame]')
       for (let i = 0; i < pageCount - 1; i++) {
+        const file = (await shown.getAttribute('data-web-present-frame'))!
         await app.locator('[data-el-id="next"]').click()
+        await expect(shown).not.toHaveAttribute('data-web-present-frame', file)
+        await expect(shown).toHaveAttribute('data-web-present-shown', 'true')
         await page.waitForTimeout(500)
       }
       await expect(app.locator('[data-el-id="next"]')).toContainText('Start again')
@@ -72,6 +78,8 @@ for (const name of showcases) {
     } else {
       // slides, videos and designs: page by page to the end screen
       const ended = frame.locator('[data-show-ended]')
+      // the show loads on its first use: keys pressed before it is there are lost
+      await expect(frame.locator('.artboard-tr').first()).toBeVisible()
       for (let i = 0; i < pageCount + 2 && !(await ended.isVisible()); i++) {
         // let each page start its effects before moving on
         await page.waitForTimeout(250)

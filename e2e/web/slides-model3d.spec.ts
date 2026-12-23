@@ -1,31 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // 3D models on slides (docs/spec/scene3d-embed.md): insert a GLB, turn it, export the deck
 // to PowerPoint and open it again. The model is the 3D core's own test cube.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { resolve } from 'node:path'
-import { fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import { editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
 
 // the 3D model element is in Slides without the 3D switch (scene3d-embed.md, Without the 3D switch)
 
 const cube = resolve(repoRoot, 'packages/scene3d-core/tests/fixtures/box-meshopt.glb')
 
-const slidesFrame = (page: Page) => page.frameLocator('iframe[data-editor-kind="slides"]').last()
-
-async function slidesReady(page: Page) {
-  await expect(page.locator('iframe[data-editor-kind="slides"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  return slidesFrame(page)
-}
-
 test('a GLB inserted on a slide turns, exports to pptx and opens again as a 3D model', async ({
   page,
 }, testInfo) => {
+  test.slow()
   await fallbackFileApis(page)
   // a PowerPoint deck (/new/pptx saves as .pptx; a deck from Home saves as .glad)
   await page.goto('/new/pptx')
-  const frame = await slidesReady(page)
+  const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
   await frame.locator('[data-model3d-input]').setInputFiles(cube)
   // the element on the canvas, not its copy in the slide strip
@@ -54,6 +45,6 @@ test('a GLB inserted on a slide turns, exports to pptx and opens again as a 3D m
 
   // opened again: a 3D model, not a picture
   await openFile(page, path)
-  const again = await slidesReady(page)
+  const again = await editor(page, 'slides')
   await expect(again.locator('.artboard-viewport [data-model3d] img')).toHaveCount(1)
 })

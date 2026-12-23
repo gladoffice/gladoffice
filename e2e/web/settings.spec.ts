@@ -141,6 +141,7 @@ test('settings opens at #/settings and closing returns to the previous route', a
   // Back closes it too
   await page.locator('#settings-button').click()
   await expect(dialog).toBeVisible()
+  await expect.poll(hash).toBe('#/settings')
   await page.goBack()
   await expect(dialog).toBeHidden()
   await expect.poll(hash).toBe(documentHash)

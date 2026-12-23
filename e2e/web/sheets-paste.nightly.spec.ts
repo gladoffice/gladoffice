@@ -33,7 +33,10 @@ async function copied(page: Parameters<typeof newSheet>[0]) {
   // copy once B1 is calculated, so its value goes on the clipboard
   await expect.poll(async () => (await cell(frame, 'B1')).v).toBe(6)
   await select(frame, 'A1:B1')
+  // the copy reaches the system clipboard asynchronously, and the pastes read it from there
+  await page.evaluate(() => navigator.clipboard.writeText('before'))
   await frame.locator('[data-command="ribbon.copy"]').first().click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).not.toBe('before')
   await select(frame, 'D3')
   return frame
 }

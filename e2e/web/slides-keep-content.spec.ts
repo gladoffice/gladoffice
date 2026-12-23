@@ -25,7 +25,6 @@ test.beforeEach(async ({ page }) => {
 const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
 
 test("applying a presentation template keeps a deck's content", async ({ page }, testInfo) => {
-  test.setTimeout(120_000)
   const frame = await editor(page, 'slides')
   const thumbs = frame.locator('[data-slide-rail] [data-page-thumb]')
 
@@ -65,7 +64,7 @@ test("applying a presentation template keeps a deck's content", async ({ page },
   const library = await openEditorTemplateLibrary(frame)
   await previewEditorTemplate(library, 'Ledger Freight Green Lane Review')
   await chooseEditorTemplate(library, 'keep')
-  await expect(frame.getByText(/^Template applied/)).toBeVisible({ timeout: 15_000 })
+  await expect(frame.getByText(/^Template applied/)).toBeVisible()
 
   // every text and the picture survive, in the template's design
   await expect(thumbs).toHaveCount(3)
@@ -77,8 +76,9 @@ test("applying a presentation template keeps a deck's content", async ({ page },
   await expect(thumbs.nth(2)).toContainText('Our new depot')
   for (const thumb of await thumbs.all()) await expect(thumb).not.toContainText('Ledger Freight')
   await expect(thumbs.nth(2).locator(`img[src="${pictureSrc}"]`)).toHaveCount(1)
-  // the template's design: more than the deck's own boxes
-  expect(await thumbs.nth(0).locator('[data-el-type]').count()).toBeGreaterThan(2)
+  // the template's design: more than the deck's own boxes (a thumbnail draws its elements a few
+  // at a time, PageThumbnail.svelte)
+  await expect.poll(() => thumbs.nth(0).locator('[data-el-type]').count()).toBeGreaterThan(2)
 
   // the bullets were fitted before their slide was drawn: Pretext ran in the page (the
   // canvas shrinks only boxes that already shrink, and this slide was never shown)

@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createDocument } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, Template } from '../../packages/artboard/src/types'
-import { dropFile, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
 const ID = 'website-cairo-horizon-journey-notes-g4527'
@@ -30,11 +30,7 @@ test("an Arabic template's export has the brand at the right and its DOM order i
     pages: JSON.parse(JSON.stringify(t.pages).replace(/"asset:[^"]*"/g, '""')),
   }
   await dropFile(page, 'Cairo.glad', gladBytes(doc), GLAD_MIME)
-  await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
-  await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
-  })
-  const frame = page.frameLocator('iframe[data-editor-kind="design"]').last()
+  const frame = await editor(page, 'design')
   await frame.locator('.gladoffice-file-menu-trigger').click()
   await frame.getByRole('menuitem', { name: /^Export design/ }).click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })

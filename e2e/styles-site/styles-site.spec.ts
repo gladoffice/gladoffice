@@ -278,7 +278,8 @@ test('a filter narrows the styles and Back restores them', async ({ page }) => {
   // a sub-category opens its page, where another filter narrows it in place
   await page.locator('.browse-side .subs .sub-tab', { hasText: 'East Asian painting' }).click()
   await expect(page).toHaveURL(/\/styles\/c\/painting\/east-asian-painting$/)
-  await expect(page.locator('.browse')).toBeVisible()
+  // the page's own markup shows before the browser runs, and a filter pressed then is lost
+  await expect(page.locator('body.browse-live')).toBeVisible()
   const sub = await cards(page).count()
   expect(sub).toBeLessThan(painting)
   await choose(page.locator('[data-filter="complexity"]'), '1')
@@ -320,7 +321,8 @@ test('the home search box finds styles by name', async ({ page }) => {
   // in French, by the English name; the header form's ?q= opens with the query
   await browser(page, '/fr/styles/?q=woodcut')
   await expect(page.getByRole('searchbox')).toHaveValue('woodcut')
-  expect(await cards(page).count()).toBeGreaterThan(0)
+  // the list is empty until the language's search index has loaded
+  await expect.poll(() => cards(page).count()).toBeGreaterThan(0)
 })
 
 test('the pager moves through the pages', async ({ page }) => {
@@ -342,6 +344,8 @@ test('the pager moves through the pages', async ({ page }) => {
   await page.locator('.browse .pager').getByRole('link', { name: 'Page 2', exact: true }).click()
   await expect(page).toHaveURL(/\/c\/crafts-folk\/page\/2$/)
   await expect(cards(page)).toHaveCount(48)
+  // the cards are in the page's own markup: a filter pressed before the browser runs is lost
+  await expect(page.locator('body.browse-live')).toBeVisible()
   // changing a filter goes back to page 1
   await choose(page.locator('[data-filter="complexity"]'), '5')
   await expect(page).toHaveURL(/\/c\/crafts-folk\?complexity=5$/)
@@ -389,10 +393,8 @@ test('without JavaScript the static pages link every style', async ({ browser: b
       .locator('.browse-static .style-card')
       .evaluateAll((list) => list.map((a) => a.getAttribute('href'))))
       seen.add(href!)
-    path = await page
-      .locator('link[rel="next"]')
-      .getAttribute('href', { timeout: 1000 })
-      .catch(() => null)
+    const next = page.locator('link[rel="next"]')
+    path = (await next.count()) ? await next.getAttribute('href') : null
     if (path) path = new URL(path).pathname
   }
   expect(pages).toBe(Math.ceil(all / 48))
@@ -1230,13 +1232,14 @@ test('the home page opens with the browser, without a hero', async ({ page }) =>
   expect((await h1.boundingBox())!.width).toBeLessThanOrEqual(1)
   // the search box and the filters start right under the top bar, no occasion band
   await expect(page.locator('.day-card')).toHaveCount(0)
+  // the day's status comes after its sheet and, when long, narrows the box: measure after it
+  const calendar = page.getByRole('link', { name: /Occasion templates — open the calendar$/ })
+  await expect(calendar).toBeVisible()
   const bar = (await page.locator('header.shell-bar').boundingBox())!
   const search = (await page.locator('#browse-q').boundingBox())!
   expect(search.y).toBeLessThan(bar.y + bar.height + 40)
   // not the full width: the occasion status and its calendar icon to its right
-  const gear = (await page
-    .getByRole('link', { name: /Occasion templates — open the calendar$/ })
-    .boundingBox())!
+  const gear = (await calendar.boundingBox())!
   expect(gear.x).toBeGreaterThan(search.x + search.width)
   expect(Math.abs(gear.y + gear.height / 2 - (search.y + search.height / 2))).toBeLessThan(6)
   // the further pages keep their compact heading
@@ -1480,10 +1483,10 @@ test("Home wears today's style before the first paint, with the occasion status 
     })
   })
   await page.goto('/styles/?today=2027-01-14')
-  // the day's sheet (by its date) is in place in the first frame
-  expect(await page.evaluate(() => (window as unknown as { atBody?: string }).atBody)).toMatch(
-    /^(0114|world-logic-day)$/,
-  )
+  // the day's sheet (by its date) is in place in the first frame, which may come after `load`
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { atBody?: string }).atBody ?? ''))
+    .toMatch(/^(0114|world-logic-day)$/)
   const root = page.locator('html')
   await expect(root).toHaveAttribute('data-today', 'world-logic-day')
   expect(
@@ -1713,11 +1716,12 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   ).toBeVisible()
   await page.goto('/styles/calendar?month=2026-04&today=2026-04-05')
   // choosing one shows its template's style here and says so, with its day
-  const before = await page.locator('html').getAttribute('data-today')
+  // the day's sheet is named by its date first, then by the occasion
+  await expect(page.locator('html')).toHaveAttribute('data-today', 'easter')
   const first = page.locator('.calendar-day').nth(0).locator('.calendar-occasion').first()
   const name = (await first.textContent())!.trim()
   await first.click()
-  await expect(page.locator('html')).not.toHaveAttribute('data-today', before!)
+  await expect(page.locator('html')).not.toHaveAttribute('data-today', 'easter')
   const chosen = await page.locator('html').getAttribute('data-today')
   expect(chosen).not.toBeNull()
   await expect(first).toHaveAttribute('aria-pressed', 'true')

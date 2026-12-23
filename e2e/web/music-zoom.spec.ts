@@ -6,7 +6,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { newScore, serializeText, type MusicDoc } from '@gladoffice/music-core'
-import { editor, fallbackFileApis, openFile } from './helpers'
+import { editor, fallbackFileApis, measure, openFile } from './helpers'
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'Chromium only (CDP touch)')
 
@@ -28,12 +28,7 @@ function emptySong(): MusicDoc {
 
 /** The first system's melody staff: its top line and half a space, on screen. */
 async function staff(music: Locator) {
-  const box = (await music
-    .locator('.music-system-svg')
-    .first()
-    .locator('.vf-stave')
-    .first()
-    .boundingBox())!
+  const box = await measure(music.locator('.music-system-svg').first().locator('.vf-stave').first())
   return { top: box.y, half: box.height / 8 }
 }
 
@@ -43,16 +38,16 @@ async function eventX(music: Locator, n: number): Promise<number> {
     .first()
     .locator('[data-track="melody"] .vf-stavenote')
     .nth(n)
-  const box = (await note.boundingBox())!
+  const box = await measure(note)
   return box.x + Math.min(box.width / 2, 8)
 }
 
 /** No system runs past the score area's width. */
 async function fitsWidth(music: Locator): Promise<void> {
-  const overflow = await music
-    .locator('.music-score')
-    .evaluate((el) => el.scrollWidth - el.clientWidth)
-  expect(overflow).toBeLessThanOrEqual(1)
+  // the new zoom applies to the old drawing until the systems are laid out for it
+  await expect
+    .poll(() => music.locator('.music-score').evaluate((el) => el.scrollWidth - el.clientWidth))
+    .toBeLessThanOrEqual(1)
 }
 
 test.beforeEach(async ({ page }) => {
@@ -80,7 +75,7 @@ test('music zoom: the status bar and Ctrl+wheel zoom the score, clicks still wri
   await expect(paper).toHaveCSS('zoom', '1.2')
   // the staff is drawn larger and the systems still fit the width
   await expect
-    .poll(async () => (await music.locator('.vf-stave').first().boundingBox())!.height)
+    .poll(async () => (await measure(music.locator('.vf-stave').first())).height)
     .toBeCloseTo(before.height * 1.2, 0)
   await fitsWidth(music)
 
@@ -90,6 +85,14 @@ test('music zoom: the status bar and Ctrl+wheel zoom the score, clicks still wri
   await page.mouse.click(await eventX(music, 0), top + 1 * half)
   await expect(status).toContainText('A, bar 1, note 1: Rest, Whole note')
   await music.getByRole('button', { name: 'Quarter note', exact: true }).click()
+  // drawn too: bar 1's four quarter rests (it had one rest)
+  await expect(
+    music
+      .locator('.music-system-svg')
+      .first()
+      .locator('[data-track="melody"] .vf-stavenote')
+      .nth(3),
+  ).toBeAttached()
   ;({ top, half } = await staff(music))
   // E5 is a step under the top line, C5 three
   await page.mouse.click(await eventX(music, 0), top + 1 * half)

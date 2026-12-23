@@ -22,6 +22,8 @@ test('PDF Reverse saves the reversed whole document and Undo restores its order'
   await reversed.frame.getByTestId('layout-reverse').click()
   await expect(reversed.frame.getByTestId('busy')).toHaveCount(0)
   await page.keyboard.press('ControlOrMeta+z')
+  // Undo reopens the document without a busy overlay; Redo is offered once it is through
+  await expect(reversed.frame.locator('[data-command="quick.redo"]')).toBeEnabled()
   await expect(reversed.frame.getByTestId('busy')).toHaveCount(0)
   const undone = await saveAndReopenPdf(page, info, 'reverse-undone.pdf')
   expect(await inspectPdf(undone.bytes, extractDocumentText)).toEqual(texts)

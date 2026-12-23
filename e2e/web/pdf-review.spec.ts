@@ -78,6 +78,8 @@ test('pdf highlights, comments, draws and places visual signatures', async ({ pa
   await frame.getByTestId('quicksign-tab-type').click()
   await frame.getByTestId('quicksign-typed').fill('Tom Chen')
   await frame.getByTestId('quicksign-place').click()
+  // the dialog closes once the signature is drawn; a click before that cancels it
+  await expect(frame.getByTestId('quicksign-dialog')).toHaveCount(0)
   await refreshCoordinates()
   await page.mouse.click(tx(400), ty(200))
   await expect(frame.locator('[data-testid^="annot-0-"][data-subtype="13"]')).toHaveCount(1)

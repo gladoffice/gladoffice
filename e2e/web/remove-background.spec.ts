@@ -120,6 +120,8 @@ test('one-click remove works offline after the first use', async ({
     await page.reload()
     // the design comes back in its tab; a new picture goes in, selected
     const frame = await addPicture(await editor(page, 'design'))
+    // addPicture() is content with the restored picture; the count needs the new one too
+    await expect(frame.locator(`${canvas} [data-el-type="image"] img`)).toHaveCount(2)
     const pictures = frame.locator(`${canvas} [data-el-type="image"] img[src^="data:image/webp"]`)
     const before = await pictures.count()
     await removeWithOneClick(frame, 'toolbar')

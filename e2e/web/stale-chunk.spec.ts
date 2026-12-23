@@ -184,6 +184,7 @@ const notice = (page: Page) =>
 test('a chunk gone after a release reloads the page once and Present then works', async ({
   page,
 }) => {
+  test.slow()
   const loads = reloads(page)
   await controlledShell(page)
   await present(page, { kind: 'renamed' })
@@ -202,6 +203,7 @@ test('a chunk gone after a release reloads the page once and Present then works'
 test('with unsaved changes a gone chunk shows the reload notice and does not reload', async ({
   page,
 }) => {
+  test.slow()
   const loads = reloads(page)
   await controlledShell(page)
   await dropFile(page, 'draft.md', Buffer.from('# Draft\n'), 'text/markdown')

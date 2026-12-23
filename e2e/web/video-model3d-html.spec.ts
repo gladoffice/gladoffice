@@ -16,6 +16,7 @@ import {
   fallbackFileApis,
   featureVideo,
   featureVideoOff,
+  lanePort,
   repoRoot,
 } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
@@ -108,7 +109,7 @@ test('the HyperFrames export of a moving 3D model loads its GLB from its folder 
   }
   // tools/serve-static.mjs reads a Cloudflare-style _headers file; the composition has none
   writeFileSync(join(folder, '_headers'), '')
-  const port = 4881
+  const port = lanePort(60)
   const server = spawn(
     process.execPath,
     [join(repoRoot, 'tools/serve-static.mjs'), folder, `${port}`],

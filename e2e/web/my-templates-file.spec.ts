@@ -42,9 +42,10 @@ async function clearBrowserData(page: Page): Promise<Page> {
     () =>
       new Promise<string>((resolve) => {
         const request = indexedDB.deleteDatabase('gladoffice-browser-v1')
+        // blocked is no outcome: the closed page's connection may take a moment to go, and
+        // success follows then
         request.onsuccess = () => resolve('deleted')
         request.onerror = () => resolve('error')
-        request.onblocked = () => resolve('blocked')
       }),
   )
   expect(outcome).toBe('deleted')
@@ -55,7 +56,7 @@ async function clearBrowserData(page: Page): Promise<Page> {
 test('save as template, clear the browser copy, open the template file and apply it', async ({
   page,
 }, testInfo) => {
-  test.setTimeout(120_000)
+  test.slow()
   await page.setViewportSize({ width: 1440, height: 900 })
   await fallbackFileApis(page)
   await page.goto('/')

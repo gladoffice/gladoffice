@@ -4,27 +4,20 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { newScore, serializeText } from '@gladoffice/music-core'
-import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis, openFile } from './helpers'
+import {
+  allowClipboard,
+  clipboardTestOptions,
+  editor,
+  fallbackFileApis,
+  measure,
+  openFile,
+} from './helpers'
 
 /** A song with an empty melody over two bars of chords and accompaniment. */
 async function emptySong(path: string): Promise<void> {
   const doc = newScore('Entry')
   doc.sections[0]!.bars = doc.sections[0]!.bars.slice(0, 2)
   await writeFile(path, serializeText(doc))
-}
-
-/**
- * An element's box. The status line follows an edit at once, but the score redraws its systems
- * in the frames after it (ScoreView: one per frame), and a redraw can detach the element between
- * Playwright finding it and measuring it, which gives no box: measure the redrawn one then.
- */
-async function measure(target: Locator) {
-  let box: Awaited<ReturnType<Locator['boundingBox']>> = null
-  await expect(async () => {
-    box = await target.boundingBox()
-    expect(box).not.toBeNull()
-  }).toPass()
-  return box!
 }
 
 /** The top line of the first system's melody staff, in page coordinates, and its step. */
@@ -137,6 +130,10 @@ test('writes a melody by clicking, drags a note, adds a chord note, deletes and 
   await expect(status).toContainText('bar 2, note 1: E5, Quarter note')
   await page.keyboard.press('ControlOrMeta+z')
   await expect(status).toContainText('bar 2, note 1: Rest')
+  // drawn too: the pasted notes had moved the ones the drag starts from
+  await expect(
+    music.locator('.music-system-svg').first().locator('[data-track="melody"] .vf-stavenote'),
+  ).toHaveCount(5)
 
   // drag the first note (E5) up two steps without selecting it first: G5
   await page.keyboard.press('Escape')
@@ -206,19 +203,20 @@ test("a click on a chord's head selects that note, the stem the chord; an empty 
 
   /** The noteheads of the chord, lowest first. */
   const heads = async () => {
-    const boxes = await Promise.all(
-      (await first().locator('.vf-notehead').all()).map(async (h) => (await h.boundingBox())!),
-    )
+    const boxes = await Promise.all((await first().locator('.vf-notehead').all()).map(measure))
     return boxes.sort((a, b) => b.y - a.y)
   }
   const click = async (box: { x: number; y: number; width: number; height: number }) =>
     page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
 
   // a click on the middle head selects E5 alone; ↑ moves only it
-  await click((await heads())[1]!)
+  const e5 = (await heads())[1]!
+  await click(e5)
   await expect(status).toContainText('bar 1, note 1: E5, Quarter note')
   await page.keyboard.press('ArrowUp')
   await expect(status).toContainText('bar 1, note 1: F5, Quarter note')
+  // drawn too: F5 beside G5 puts one of the two heads on the stem's other side
+  await expect.poll(async () => (await heads())[1]?.y ?? Infinity).toBeLessThan(e5.y)
   await expect(first().locator('.vf-notehead')).toHaveCount(3)
   // Alt+Shift+↓ walks down the chord to C5
   await page.keyboard.press('Alt+Shift+ArrowDown')
@@ -233,7 +231,7 @@ test("a click on a chord's head selects that note, the stem the chord; an empty 
   await expect(first().locator('.vf-notehead')).toHaveCount(3)
 
   // the stem selects the whole chord: Delete makes it a rest
-  const stem = (await first().locator('.vf-stem').boundingBox())!
+  const stem = await measure(first().locator('.vf-stem'))
   const tip =
     (await heads())[0]!.y > stem.y + stem.height / 2 ? stem.y + 3 : stem.y + stem.height - 3
   await page.mouse.click(stem.x + stem.width / 2, tip)

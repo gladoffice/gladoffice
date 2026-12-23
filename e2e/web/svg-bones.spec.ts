@@ -32,6 +32,9 @@ async function dragOnArtboard(page: Page, root: Locator, from: Point, to: Point)
 
 /** Drags the centre of `handle` to the artboard point `to`. */
 async function dragHandle(page: Page, root: Locator, handle: Locator, to: Point): Promise<void> {
+  // hover waits until the handle stands still: the stage refits a frame after the timeline
+  // opens or grows
+  await handle.hover()
   const box = (await handle.boundingBox())!
   const [x, y] = await artboardPoint(root, to)
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)

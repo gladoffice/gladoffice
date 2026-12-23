@@ -11,8 +11,6 @@ import { createDocument, createText } from '../../packages/artboard/src/utils/fa
 import { dropFile, editor, fallbackFileApis } from './helpers'
 import { GLAD_MIME, gladBytes } from './glad-file'
 
-test.setTimeout(120_000)
-
 function deck(): ArtboardDocument {
   const doc = createDocument({ name: 'Light', width: 1920, height: 1080 })
   doc.kind = 'deck'
@@ -63,9 +61,7 @@ const pixels = (canvas: Locator) =>
 async function plays(canvas: Locator) {
   await expect(canvas).toBeAttached({ timeout: 30_000 })
   const seen = new Set<string>()
-  await expect
-    .poll(async () => seen.add(await pixels(canvas)).size, { timeout: 15_000 })
-    .toBeGreaterThan(2)
+  await expect.poll(async () => seen.add(await pixels(canvas)).size).toBeGreaterThan(2)
   expect(Number((await pixels(canvas)).split(':')[1])).toBeGreaterThan(0)
 }
 

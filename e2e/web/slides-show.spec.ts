@@ -72,10 +72,20 @@ test('a timed slide advances on its own', async ({ page }) => {
   await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()
   await frame.locator('[data-advance-after] input').fill('0.5')
   await frame.locator('[data-advance-after] input').press('Enter')
+  // every count the show has had, kept in the page: slide 1 is up for only half a second, which
+  // a check from outside can miss
+  type Counts = Window & { counts?: string[] }
+  await frame.locator('body').evaluate((body) => {
+    const counts: string[] = ((window as Counts).counts = [])
+    new MutationObserver(() => {
+      const count = body.querySelector('.present-mode .page-count')?.textContent?.trim()
+      if (count && count !== counts.at(-1)) counts.push(count)
+    }).observe(body, { childList: true, characterData: true, subtree: true })
+  })
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
-  const counter = frame.locator('[role="toolbar"]').getByText(/\d+ \/ 2/)
-  await expect(counter).toHaveText('1 / 2')
-  await expect(counter).toHaveText('2 / 2', { timeout: 5000 })
+  await expect
+    .poll(() => frame.locator('body').evaluate(() => (window as Counts).counts))
+    .toEqual(['1 / 2', '2 / 2'])
 })
 
 test('a custom show plays its slides in its order', async ({ page }) => {

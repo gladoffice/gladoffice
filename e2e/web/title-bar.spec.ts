@@ -74,6 +74,8 @@ test("with the window controls overlay on the tab row stays clear of the browser
   const width = 1280
   for (const theme of ['light', 'dark'] as const) {
     if (theme === 'dark') await page.locator('#theme-button').click()
+    // a view transition applies the theme after the click
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
     await expect(page.locator('html')).toHaveAttribute('data-title-bar-overlay', '')
     // every control ends before the browser's buttons, with the bar's 16 px to spare
     const github = await box(page, '#github-link')

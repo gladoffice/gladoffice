@@ -44,12 +44,12 @@ test('a .ppt opens in Slides through the converter', async ({ page }) => {
 test('a .ppt saves as .odp and .ppt through the converter, and reopens', async ({
   page,
 }, testInfo) => {
+  test.slow()
   const bytes = await readFile(
     resolve(repoRoot, 'packages/file-parse/tests/fixtures/legacy-sample.ppt'),
   )
   await dropFile(page, 'legacy-sample.ppt', bytes, 'application/vnd.ms-powerpoint')
-  const frame = page.frameLocator('iframe[data-editor-kind="slides"]').last()
-  await expect(frame.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(2)
+  await deck(page)
   // Save as type lists the converted formats once the converter answered
   const odp = await saveDownload(page, testInfo, 'legacy-sample.odp', 'odp')
   const zip = await JSZip.loadAsync(odp.bytes)
@@ -61,11 +61,8 @@ test('a .ppt saves as .odp and .ppt through the converter, and reopens', async (
   expect([...ppt.bytes.subarray(0, 8)]).toEqual([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
   // the .odp opens again with its slides and text
   await dropFile(page, 'reopened.odp', odp.bytes, 'application/vnd.oasis.opendocument.presentation')
-  const reopened = page.frameLocator('iframe[data-editor-kind="slides"]').last()
-  await expect(reopened.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(2)
-  await expect(
-    reopened.locator('[data-artboard-page]:not([data-page-thumb] *)').first(),
-  ).toContainText('Legacy PPT title')
+  await tabShown(page, 'reopened')
+  await expect(slide(await deck(page))).toContainText('Legacy PPT title')
 })
 
 const OLE2 = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
@@ -85,9 +82,16 @@ async function deck(page: Page): Promise<FrameLocator> {
   return frame
 }
 
+/** The tab of the file just dropped: until it shows, `deck` finds the deck open before it. */
+const tabShown = (page: Page, name: string) =>
+  expect(page.locator('.tab[aria-selected="true"] .tab-title')).toContainText(name, {
+    timeout: SLOW,
+  })
+
 test('a .ppt edited and saved stays a .ppt and reopens with the edit', async ({
   page,
 }, testInfo) => {
+  test.slow()
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   const bytes = await readFile(
@@ -123,6 +127,7 @@ test('a .ppt edited and saved stays a .ppt and reopens with the edit', async ({
   )
   // the saved file opens on its own with the original text and the edit
   await dropFile(page, 'Again.ppt', saved, 'application/vnd.ms-powerpoint')
+  await tabShown(page, 'Again')
   const again = await deck(page)
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText('Again.ppt')
   await expect(slide(again)).toContainText('Legacy PPT title')

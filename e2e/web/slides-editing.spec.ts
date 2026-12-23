@@ -79,10 +79,17 @@ test('a picked shape is drawn by dragging on the slide; Shift keeps it square; E
   // (the slide's left edge sits under the panels; drag inside its visible part)
   await drag([0.2, 0.1], [0.5, 0.3])
   await expect(shapes).toHaveCount(1)
-  const drawn = (await shapes.first().boundingBox())!
-  const box = await slideBox()
-  expect(Math.abs(drawn.width / box.width - 0.3)).toBeLessThan(0.01)
-  expect(Math.abs(drawn.height / box.height - 0.2)).toBeLessThan(0.01)
+  // polled: the two boxes are read one after the other, and a refit may fall between them
+  await expect
+    .poll(async () => {
+      const drawn = (await shapes.first().boundingBox())!
+      const box = await slideBox()
+      return Math.max(
+        Math.abs(drawn.width / box.width - 0.3),
+        Math.abs(drawn.height / box.height - 0.2),
+      )
+    })
+    .toBeLessThan(0.01)
   // one shape per pick, as in PowerPoint
   await expect(frame.locator('[data-shape="rect"]').first()).toHaveAttribute(
     'aria-pressed',

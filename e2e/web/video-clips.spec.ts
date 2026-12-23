@@ -43,6 +43,8 @@ async function open(page: Page, doc: ArtboardDocument) {
 
 /** drag a handle by `dx` px in a few moves, as a hand does, maybe holding Alt */
 async function dragBy(page: Page, handle: Locator, dx: number, alt = false) {
+  // hover waits until the handle stands still: the timeline takes its height a frame after it opens
+  await handle.hover()
   const box = (await handle.boundingBox())!
   const x = box.x + box.width / 2
   const y = box.y + box.height / 2

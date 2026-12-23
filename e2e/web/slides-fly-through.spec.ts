@@ -25,7 +25,23 @@ const PLAIN = 'presentation-a-balcony-for-one-pot-g12009'
 /** a 3D space deck over the Earth's cities to the Moon */
 const GLOBE = 'presentation-one-moon-three-horizons-g35385'
 
-test.describe.configure({ timeout: 120_000 })
+/**
+ * `press` starts a flight in `page`, stepped until the rows probed in `target` are `enough`.
+ * The clock is paused meanwhile (the test installs it before the show or preview starts), so
+ * the flight shows the same frames however busy the machine is (a slow one drew only the first
+ * and last, 2026-12-14 and 2026-12-22).
+ */
+async function flyStepped(
+  page: Page,
+  target: Page | Frame,
+  press: () => Promise<void>,
+  enough: (rows: Awaited<ReturnType<typeof probeRows>>) => boolean,
+) {
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5_000))
+  await press()
+  for (let i = 0; i < 100 && !enough(await probeRows(target)); i++) await page.clock.runFor(50)
+  await page.clock.resume()
+}
 
 /** Page mode → Fly-through mode from the status bar; the ribbon's markers, one a slide */
 async function enterFlyThrough(frame: FrameLocator) {
@@ -50,6 +66,7 @@ test('a platformer fly-through plays in Present: the hero walks to the next stop
   page,
 }) => {
   const { frame, inner } = await openTemplate(page, STRIP)
+  await page.clock.install()
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   // the live layer behind the slides, the hero standing at the first stop
   const near = '.fly-through-show [data-fly-through-strip] [data-layer="near"]'
@@ -61,7 +78,12 @@ test('a platformer fly-through plays in Present: the hero walks to the next stop
     near: { selector: near, read: 'transform' },
     frame: { selector: hero, read: 'href' },
   })
-  await page.keyboard.press('ArrowRight')
+  await flyStepped(
+    page,
+    inner,
+    () => page.keyboard.press('ArrowRight'),
+    (rows) => seen(rows, 'near').size > 3 && seen(rows, 'frame').size > 1,
+  )
   // the camera travels: the near layer takes many places on the way, and the hero walks
   // (its picture changes frame by frame) until it stands at the next stop
   await expect
@@ -97,6 +119,7 @@ test('a platformer fly-through plays in Present: the hero walks to the next stop
 test('typing a slide number on a fly-through deck flies there', async ({ page }) => {
   // fly-through.md, 11.1: a jump plays a real move (the strip runs past the stops between)
   const { frame, inner } = await openTemplate(page, STRIP)
+  await page.clock.install()
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const near = '.fly-through-show [data-fly-through-strip] [data-layer="near"]'
   await expect(frame.locator(near)).toHaveAttribute('transform', /.+/, { timeout: 30_000 })
@@ -104,8 +127,15 @@ test('typing a slide number on a fly-through deck flies there', async ({ page })
   const last = Number(/\/\s*(\d+)/.exec(count ?? '')?.[1] ?? 3)
   await startProbes(inner, { near: { selector: near, read: 'transform' } })
   const started = Date.now()
-  await page.keyboard.type(String(last))
-  await page.keyboard.press('Enter')
+  await flyStepped(
+    page,
+    inner,
+    async () => {
+      await page.keyboard.type(String(last))
+      await page.keyboard.press('Enter')
+    },
+    (rows) => seen(rows, 'near').size > 5,
+  )
   // the camera travels through many places, and arrives within the 2.5 s cap (and some slack)
   await expect
     .poll(async () => seen(await probeRows(inner), 'near').size, { timeout: 15_000 })
@@ -159,11 +189,21 @@ test('Fly-through mode places a coin and the preview jumps it', async ({ page })
   await expect(frame.locator(`[data-strip-item="${coin}"]`)).toBeVisible()
 
   const preview = '[data-fly-through-preview]'
+  await page.clock.install()
   await startProbes(inner, {
     y: { selector: `${preview} [data-hero]`, read: 'y' },
     coin: { selector: `${preview} [data-coin="${coin}"]`, read: 'opacity' },
   })
-  await frame.locator('[data-fly-through-preview-button]').click()
+  await flyStepped(
+    page,
+    inner,
+    async () => {
+      await frame.locator('[data-fly-through-preview-button]').click()
+      // its parts load first: no step before the hero is there to move
+      await expect(frame.locator(`${preview} [data-hero]`)).toBeAttached()
+    },
+    (rows) => rows.some((r) => r.coin !== null && Number(r.coin) === 0),
+  )
   // when the hero reaches the coin's middle (it starts to pop) the hero is in the air, well
   // above where it stood
   await expect
@@ -267,15 +307,15 @@ test('a deck without a fly-through gets a 3D model fly-through from its model fi
 
 /**
  * ArrowRight in `page`, whose next board (probed as `board` in `target`) must move on its way
- * in. The flight is stepped on a paused clock, so it shows the same frames however busy the
- * machine is (a slow one drew only the first and last, 2026-12-14 and 2026-12-22).
+ * in.
  */
 async function flyBoardIn(page: Page, target: Page | Frame) {
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5_000))
-  await page.keyboard.press('ArrowRight')
-  for (let i = 0; i < 100 && seen(await probeRows(target), 'board').size <= 2; i++)
-    await page.clock.runFor(50)
-  await page.clock.resume()
+  await flyStepped(
+    page,
+    target,
+    () => page.keyboard.press('ArrowRight'),
+    (rows) => seen(rows, 'board').size > 2,
+  )
   expect(seen(await probeRows(target), 'board').size).toBeGreaterThan(2)
 }
 
@@ -328,6 +368,7 @@ test('a road deck on a 2D canvas plays in Present: the board and the road move t
   await enterFlyThrough(frame)
   await expect(frame.locator('[data-fly-through-slides]')).toHaveAttribute('value', 'canvas')
   await frame.locator('[data-command="fly-through.done"]').click()
+  await page.clock.install()
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
 
   const slide = '.present-mode .artboard-tr'
@@ -343,20 +384,16 @@ test('a road deck on a 2D canvas plays in Present: the board and the road move t
   await expect
     .poll(async () => seen(await probeRows(inner), 'road').size, { timeout: 30_000 })
     .toBeGreaterThan(0)
-  await page.keyboard.press('ArrowRight')
-
-  await expect
-    .poll(
-      async () => {
-        const moving = (await probeRows(inner)).filter(
-          (row) => row.slide === 'hidden' && row.board && row.road,
-        )
-        const first = moving[0]
-        return !!first && moving.some((row) => row.board !== first.board && row.road !== first.road)
-      },
-      { message: 'the board and road change between the same two frames', timeout: 15_000 },
-    )
-    .toBe(true)
+  const together = (rows: Awaited<ReturnType<typeof probeRows>>) => {
+    const moving = rows.filter((row) => row.slide === 'hidden' && row.board && row.road)
+    const first = moving[0]
+    return !!first && moving.some((row) => row.board !== first.board && row.road !== first.road)
+  }
+  await flyStepped(page, inner, () => page.keyboard.press('ArrowRight'), together)
+  expect(
+    together(await probeRows(inner)),
+    'the board and road change between the same two frames',
+  ).toBe(true)
   await expect(frame.locator('.present-mode .page-count')).toContainText('2 /')
   await expect(frame.locator(slide).getByText('The valley circuit', { exact: true })).toBeVisible()
   await page.keyboard.press('Escape')
@@ -440,6 +477,7 @@ test('a globe deck flies over its cities in Present', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   const { frame, inner } = await openTemplate(page, GLOBE)
+  await page.clock.install()
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   // the Earth, the Moon and the stars draw on the fly-through's WebGL canvas behind the slides
   await expect
@@ -454,17 +492,19 @@ test('a globe deck flies over its cities in Present', async ({ page }) => {
     leaving: { selector: '[data-fly-through-plane="0"]', read: 'style:opacity' },
     arriving: { selector: '[data-fly-through-plane="1"]', read: 'style:opacity' },
   })
-  await page.keyboard.press('ArrowRight')
   // the flight to the first city: the leaving slide fades out over the move's first 40 %, the
-  // arriving one in over its last 40 %. Software WebGL draws the globe at a few frames a
-  // second in flight, so the two fades together, not the arriving one alone, show the steps
-  const steps = async () => {
-    const rows = await probeRows(inner)
-    return seen(rows, 'leaving').size + seen(rows, 'arriving').size
-  }
-  await expect.poll(steps, { timeout: 15_000 }).toBeGreaterThan(3)
+  // arriving one in over its last 40 %; the two fades together show the steps
+  const steps = (rows: Awaited<ReturnType<typeof probeRows>>) =>
+    seen(rows, 'leaving').size + seen(rows, 'arriving').size
+  await flyStepped(
+    page,
+    inner,
+    () => page.keyboard.press('ArrowRight'),
+    (rows) => steps(rows) > 3,
+  )
+  expect(steps(await probeRows(inner))).toBeGreaterThan(3)
   // and it arrives: the second slide is the show's current one
-  await expect(frame.locator('.page-count')).toContainText('2 /', { timeout: 15_000 })
+  await expect(frame.locator('.page-count')).toContainText('2 /')
   await page.keyboard.press('Escape')
   expect(errors).toEqual([])
 })

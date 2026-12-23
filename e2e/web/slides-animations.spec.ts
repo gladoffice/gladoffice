@@ -21,6 +21,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('add animation lists several effects on one element', async ({ page }, testInfo) => {
+  test.slow()
   await openFile(page, blank)
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()

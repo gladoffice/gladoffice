@@ -11,7 +11,8 @@ const fixture = (name: string) => readFileSync(join(__dirname, 'fixtures', 'moti
 const POSTER = fixture('poster.webp')
 const CLIP = fixture('clip.mp4')
 
-test.use({ viewport: { width: 1440, height: 900 } })
+// once the service worker controls the page it answers the previews itself, past the route below
+test.use({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
 
 test.beforeEach(async ({ page }) => {
   await page.route(/\/motion\/[^/]+\.(?:webp|mp4)$/, (route) => {

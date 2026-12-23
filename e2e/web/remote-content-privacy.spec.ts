@@ -92,9 +92,9 @@ const svg = (r: string, tag: string) =>
  * longer than the usual wait.
  */
 async function opened(page: Page, kind: 'docs' | 'sheets' | 'slides') {
-  await expect(page.locator(`iframe[data-editor-kind="${kind}"]`).last()).toBeVisible({
-    timeout: 120_000,
-  })
+  await expect(
+    page.locator(`.editor-panel:not([hidden]) iframe[data-editor-kind="${kind}"]`),
+  ).toBeVisible({ timeout: 120_000 })
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
     timeout: 120_000,
   })
@@ -300,11 +300,11 @@ test('linked workbook pictures show placeholders without requests and survive sa
       expect(placeholderNote(await picture.getAttribute('src'))).toContain(
         'Remote image not loaded',
       )
-      expect(
-        await picture.evaluate(
-          (image: HTMLImageElement) => image.complete && image.naturalWidth > 0,
-        ),
-      ).toBe(true)
+      await expect
+        .poll(() =>
+          picture.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
+        )
+        .toBe(true)
     }
     await expect(frame.getByRole('img', { name: 'Picture 3', exact: true })).toHaveAttribute(
       'src',
@@ -427,18 +427,22 @@ test('an opened document requests nothing from another origin and keeps its link
       },
     ],
   })
-  await dropFile(
-    page,
-    'Remote.docx',
-    Buffer.from(bytes),
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  )
-  const frame = await opened(page, 'docs')
+  // the notice closes after 4 s, which the waits of opened() can outlast: watch from the drop
+  const [frame] = await Promise.all([
+    dropFile(
+      page,
+      'Remote.docx',
+      Buffer.from(bytes),
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    ).then(() => opened(page, 'docs')),
+    expect(
+      page
+        .frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind="docs"]')
+        .locator('.app-toast'),
+    ).toHaveText('Linked images are not loaded. Saving keeps the links.', { timeout: 120_000 }),
+  ])
   const content = frame.locator('.editor-scroll .tiptap').first()
   await expect(content.getByText('Remote document')).toBeVisible()
-  await expect(frame.locator('.app-toast')).toHaveText(
-    'Linked images are not loaded. Saving keeps the links.',
-  )
   // the linked pictures show the placeholder
   await expect
     .poll(() => content.locator(`img[src="${LINKED_PICTURE_PLACEHOLDER}"]`).count())

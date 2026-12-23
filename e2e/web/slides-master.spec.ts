@@ -62,7 +62,6 @@ test('slide master view edits a layout and the slides follow', async ({ page }) 
 })
 
 test("slide master view of a template deck shows the template's own design", async ({ page }) => {
-  test.setTimeout(120_000)
   const frame = await editor(page, 'slides')
   const thumbs = frame.locator('[data-slide-rail] [data-page-thumb]')
   // a template deck: Nderuva Judo, whose titles are set in Bangers
@@ -70,7 +69,7 @@ test("slide master view of a template deck shows the template's own design", asy
   const library = await openEditorTemplateLibrary(frame)
   await previewEditorTemplate(library, 'Nderuva Judo')
   await chooseEditorTemplate(library, 'use')
-  await expect(thumbs).toHaveCount(7, { timeout: 15_000 })
+  await expect(thumbs).toHaveCount(7)
   // thumbnails draw lazily: compare the drawn one, not its placeholder
   const first = await drawnThumb(thumbs.nth(0))
 

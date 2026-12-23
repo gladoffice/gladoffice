@@ -9,7 +9,10 @@ import { api, ribbonControl, select, selection } from './sheets-nightly-helpers'
 async function openText(page: Page, info: TestInfo, format: 'csv' | 'tsv') {
   const path = info.outputPath(`Values.${format}`)
   await writeFile(path, format === 'csv' ? 'name,count\nold,2\n' : 'name\tcount\nold\t2\n')
-  return openSheet(page, path)
+  const frame = await openSheet(page, path)
+  // the grid shows before the file's cells are in it
+  await expect.poll(() => cell(frame, 'A1')).toBe('name')
+  return frame
 }
 
 async function editA1(page: Page, frame: FrameLocator, value: string) {

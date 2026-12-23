@@ -51,12 +51,14 @@ for (const theme of ['light', 'dark'] as const)
           .toMatch(/rgba\(0, 0, 0, 0\)|transparent|none/)
         const rest = await edge(page, selector)
         await page.locator(selector).first().hover()
-        // past the 0.15 s background transition
-        await page.waitForTimeout(300)
-        const hovered = await edge(page, selector)
-        // at least the difference the solid --hover shows on Home's plain bar
-        const difference = Math.max(...rest.map((value, i) => Math.abs(value - hovered[i]!)))
-        expect(difference, `${selector} ${rest} -> ${hovered}`).toBeGreaterThanOrEqual(10)
+        // at least the difference the solid --hover shows on Home's plain bar, once the
+        // background has faded in
+        await expect
+          .poll(async () => {
+            const hovered = await edge(page, selector)
+            return Math.max(...rest.map((value, i) => Math.abs(value - hovered[i]!)))
+          }, `${selector} from ${rest}`)
+          .toBeGreaterThanOrEqual(10)
       }
     })
 
