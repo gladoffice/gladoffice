@@ -204,6 +204,18 @@ describe('fetching', () => {
     assert.equal(snapshotState(root, lock, 'templates'), 'stale')
   })
 
+  test('an extracted pack of the same name and other bytes is not taken for the pinned one', async () => {
+    const { lock, options } = await published('music', MUSIC)
+    await fetchSnapshot(temp(), lock, 'music', options)
+    // packed again under its tag, as after a rehearsal: the same name and number of files
+    const source = temp()
+    const next = { ...MUSIC, [`${M}pieces/air.gladmusic`]: 'final' }
+    await release(lock, 'music', next, 'assets-1', source)
+    const root = temp()
+    await fetchSnapshot(root, lock, 'music', { ...options, source })
+    present(root, next)
+  })
+
   test('a changed pin replaces the files and leaves the neighbours', async () => {
     const { out, lock, options } = await published('music', MUSIC)
     const root = temp()

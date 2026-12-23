@@ -150,7 +150,12 @@ export function editedFiles(root, group, cacheDir, stores = []) {
 async function openStore(lock, group, { source, cacheDir, keep, token, retryMs, log }) {
   const pin = lock.snapshots[group]
   const store = storePath(cacheDir, pin.pack)
-  const whole = () => listFiles(store, group).length === pin.files
+  // a tag packed again gives another pack of the same name, often with as many files
+  const hash = (dir) => join(dir, 'pack.sha256')
+  const whole = () =>
+    existsSync(hash(store)) &&
+    readFileSync(hash(store), 'utf8') === pin.sha256 &&
+    listFiles(store, group).length === pin.files
   if (keep && whole()) return store
   const packed = join(cacheDir, pin.pack)
   const cached = keep && existsSync(packed) && sha256File(packed) === pin.sha256
@@ -180,6 +185,7 @@ async function openStore(lock, group, { source, cacheDir, keep, token, retryMs, 
     if (files.length !== pin.files)
       throw new Error(`${pin.pack} holds ${files.length} files, packs.json says ${pin.files}`)
     if (keep) for (const rel of files) chmodSync(join(tmp, rel), 0o444)
+    writeFileSync(hash(tmp), pin.sha256)
     if (existsSync(store) && !(keep && whole())) renameSync(store, `${tmp}.old`)
     try {
       renameSync(tmp, store)
