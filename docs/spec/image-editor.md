@@ -3550,7 +3550,11 @@ the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
     each frame's delay on its layer (`Layer.delay`, which survives edits and undo like the
     layer's name); for such a picture **Use original timing** is on by default and writes
     those delays back (a frame without one takes the Frame delay). A plain Save of such a
-    GIF keeps the timing too.
+    GIF keeps the timing too. A plain Save writes one flat picture unless the picture is an
+    animation: it has a Frames group, layers with a GIF's delays, or was saved with a Frame
+    delay chosen on the card (which shows it for more than one layer). So a still GIF with a
+    second layer stays still (2026-12-24; `tests/save-options.test.ts`: `a still GIF with a
+second layer saves as one picture, until a Frame delay is chosen`).
   - **TIFF: Compression**, None (default, as before), LZW or Deflate, both with the
     horizontal predictor. UTIF.js writes uncompressed TIFF only, so the strips are
     compressed by our own code (LZW in `src/formats/lzw.ts`, Deflate through fflate) with
@@ -3571,8 +3575,9 @@ VP8L stream of the picture's size`, `the save options card shows each format's o
 an indexed PNG`, `an animated GIF keeps its frame timing through Save As`, `lossless WebP
 decodes to the same pixels and a Deflate TIFF opens again`.
 - **Flat formats** (usability review, 2026-11-13): after a layered image is saved to any
-  format but PSD (or GIF, whose frames are its layers; 2026-11-18), the notice says once a tab: "Saved as one flat image: only a PSD file keeps
-  the layers."
+  format but PSD (or as an animation, whose frames are its layers), the notice says once a tab: "Saved as one flat image: only a PSD file keeps
+  the layers." A still GIF says it too (`tests/save-dialogs.test.ts`: `a still GIF saved with a
+second layer says so too`).
 - **Image size…** (Image menu): width and height in pixels, percent, and Keep proportions
   (on). Resizes every layer with high-quality smoothing (`imageSmoothingQuality = 'high'`,
   stepped halving when shrinking below half) through the step that changes the picture's

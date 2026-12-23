@@ -506,16 +506,14 @@ export async function mountEditor(
       if (props.editor) void props.editor.enqueue(adopt, false)
       else adopt()
       // a layered image saved to a flat format: said once that only a PSD keeps the layers
-      if (
-        !saidFlat &&
-        doc.layers.length > 1 &&
-        typeFor(file.name) !== 'image/vnd.adobe.photoshop' &&
-        // an animated GIF keeps its layers as frames
-        typeFor(file.name) !== 'image/gif'
-      ) {
+      const { layers } = doc
+      if (layers.length < 2) return
+      const type = typeFor(file.name)
+      void codec().then(({ keepsLayers }) => {
+        if (saidFlat || keepsLayers(layers, type, chosen.get(type))) return
         saidFlat = true
         void sayOnce([['savedFlat']])
-      }
+      })
     },
     focus: () => container.querySelector<HTMLElement>('[data-pe-canvas]')?.focus(),
     undo() {

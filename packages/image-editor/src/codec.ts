@@ -476,10 +476,32 @@ export async function encode(
   return blob
 }
 
+/** whether a Frames group saves as frames in `type`: an APNG, animated WebP or GIF */
+const animates = (layers: readonly LayerData[], type: SaveType) =>
+  (type === 'image/png' || type === 'image/webp' || type === 'image/gif') &&
+  layers.some((l) => l.kind === 'group' && l.anim)
+
+/**
+ * whether a GIF of plain layers has a frame for each: they carry a GIF's delays, or a Save As
+ * chose a Frame delay. A plain Save of a still picture stays still.
+ */
+const framed = (layers: readonly LayerData[], o: SaveOptions) =>
+  o.delay !== undefined || layers.some((l) => l.delay !== undefined)
+
+/** whether a file of `type` holds the layers, or their frames, and not one flat picture */
+export const keepsLayers = (
+  layers: readonly LayerData[],
+  type: SaveType,
+  options: SaveOptions = {},
+): boolean =>
+  type === 'image/vnd.adobe.photoshop' ||
+  animates(layers, type) ||
+  (type === 'image/gif' && framed(layers, options))
+
 /**
  * encodes a layered picture: PSD keeps the layers, an animation (a Frames group) saves as
- * APNG, animated WebP or GIF, a GIF of plain layers makes a frame of each visible layer, the
- * others save the layers flattened (`options` as for `encode`)
+ * APNG, animated WebP or GIF, a GIF of plain layers makes a frame of each visible layer when
+ * asked for frames (`framed`), the others save the layers flattened (`options` as for `encode`)
  */
 export async function encodeLayers(
   layers: readonly LayerData[],
@@ -493,15 +515,12 @@ export async function encodeLayers(
   const o = optionsOf(options)
   const flat = async () => withoutHiddenColour(await flatLayers(layers, width, height))
   // an animation (a Frames group) as APNG, animated WebP or GIF (src/animation/, loaded only for one)
-  if (
-    (type === 'image/png' || type === 'image/webp' || type === 'image/gif') &&
-    layers.some((l) => l.kind === 'group' && l.anim)
-  )
+  if (animates(layers, type))
     return (await import('./animation/encode')).encodeAnimation(
       asLayers(layers),
       width,
       height,
-      type,
+      type as 'image/png' | 'image/webp' | 'image/gif',
       o,
     )
   if (byCanvas(type, o)) return encode(await flat(), type, o)
@@ -545,7 +564,9 @@ export async function encodeLayers(
             : type === 'image/gif'
               ? {
                   op: 'encode-gif',
-                  layers: plain(layers.filter((l) => !l.kind)),
+                  layers: framed(layers, o)
+                    ? plain(layers.filter((l) => !l.kind))
+                    : [{ name: '', visible: true, opacity: 1, pixels: await flat() }],
                   width,
                   height,
                   options: o,

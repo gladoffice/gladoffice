@@ -63,7 +63,8 @@
       case 'image/png':
         return { colors, dither }
       case 'image/gif':
-        return { colors, dither, delay, original: timed && original }
+        // a delay asks for frames (codec.ts, framed): none where the card shows no Frame delay
+        return { colors, dither, ...(frames > 1 ? { delay, original: timed && original } : {}) }
       case 'image/tiff':
         return { compression }
       default:
