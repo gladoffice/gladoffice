@@ -327,6 +327,7 @@ export default {
   restored: '已从本地恢复{n}个文件。请另存副本，以便在此浏览器之外保留你的工作。',
   safariKeepsCopies: 'Safari仅保留未保存的副本7天；安装App可长期保留。',
   restoreTabsFailed: '无法恢复已打开的标签页：{error}',
+  tabsNotReopened: '未重新打开：{names}。请从“最近的文件”打开；浏览器可能会请求权限。',
   updateReady: 'GladOffice有新版本可用。请重新加载以使用新版。',
   newVersionReload: 'GladOffice有新版本可用。请重新加载以继续。',
   reload: '重新加载',

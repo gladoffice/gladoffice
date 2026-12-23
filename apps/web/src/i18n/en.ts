@@ -416,6 +416,9 @@ export const en = {
     'Files restored from local recovery: {n}. Save a copy to keep your work outside this browser.',
   safariKeepsCopies: 'Safari keeps unsaved copies for 7 days; install the app to keep them.',
   restoreTabsFailed: 'Open tabs could not be restored: {error}',
+  // {names}: file names, separated by commas; the browser's own question about reading a file
+  tabsNotReopened:
+    'Not reopened: {names}. Open from Recent files; the browser may ask for permission.',
   updateReady: 'A new version of GladOffice is available. Reload to use it.',
   newVersionReload: 'A new version of GladOffice is available. Reload to continue.',
   reload: 'Reload',

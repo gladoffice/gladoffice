@@ -337,6 +337,8 @@ export default {
   safariKeepsCopies:
     'Safari बिना सहेजी कॉपियाँ 7 दिन रखता है; उन्हें बनाए रखने के लिए ऐप इंस्टॉल करें।',
   restoreTabsFailed: 'खुले टैब वापस नहीं लाए जा सके: {error}',
+  tabsNotReopened:
+    'दोबारा नहीं खुले: {names}. “हाल की फ़ाइलें” से खोलें; ब्राउज़र अनुमति माँग सकता है।',
   updateReady: 'GladOffice का नया वर्शन उपलब्ध है. नया वर्शन इस्तेमाल करने के लिए रीलोड करें.',
   newVersionReload: 'GladOffice का नया वर्शन उपलब्ध है. जारी रखने के लिए रीलोड करें.',
   reload: 'रीलोड करें',

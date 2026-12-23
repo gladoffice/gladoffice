@@ -730,9 +730,11 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         }),
       async recall(id) {
         // a tab restored from the last session: its file's handle, so `path` knows it again
-        if (handles.has(id)) return
-        const stored = await storage.get<StoredHandle>('handles', id)
-        if (stored) handles.set(id, stored.handle)
+        if (!handles.has(id)) {
+          const stored = await storage.get<StoredHandle>('handles', id)
+          if (stored) handles.set(id, stored.handle)
+        }
+        return !!handles.get(id)
       },
       path: pathOf,
       diskReader(id) {

@@ -343,6 +343,8 @@ export default {
   safariKeepsCopies:
     'Safari bewaart niet-opgeslagen kopieën 7 dagen; installeer de app om ze te behouden.',
   restoreTabsFailed: 'Geopende tabbladen konden niet worden hersteld: {error}',
+  tabsNotReopened:
+    'Niet opnieuw geopend: {names}. Open via “Recente bestanden”; de browser kan om toestemming vragen.',
   updateReady:
     'Er is een nieuwe versie van GladOffice beschikbaar. Laad opnieuw om de nieuwe versie te gebruiken.',
   newVersionReload:

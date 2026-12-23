@@ -341,6 +341,8 @@ export default {
   safariKeepsCopies:
     'Safariは未保存のコピーを7日間保持します。長期保存にはアプリをインストールしてください。',
   restoreTabsFailed: '開いていたタブを復元できませんでした: {error}',
+  tabsNotReopened:
+    '再び開けませんでした: {names}。「最近のファイル」から開いてください。ブラウザーがアクセス許可を求める場合があります。',
   updateReady:
     'GladOfficeの新しいバージョンが利用できます。新しいバージョンを使うには再読み込みしてください。',
   newVersionReload:

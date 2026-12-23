@@ -707,6 +707,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     )
     let recovered = 0
+    const missing: string[] = []
     for (const stored of session.tabs) {
       // a tab an older version saved under a renamed kind id (shell.md, Stored data)
       const saved = { ...stored, kind: currentKind(stored.kind) }
@@ -715,7 +716,11 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       const original = await platform.files.get(ownId)
       const recovery = await platform.autosave.get(saved.fileId)
       const file = recovery ?? original
-      if (!file) continue
+      if (!file) {
+        // still on disk, where only the user's click may read it (shell.md, Notices)
+        if (await platform.files.recall?.(ownId)) missing.push(saved.title)
+        continue
+      }
       // a document that was never saved is unsaved work only if the session says so
       const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
       const tab = restoredTab(saved.kind, original, recovery, { ...saved, dirty })
@@ -738,6 +743,8 @@ export async function restoreSession(startupRoute: string): Promise<void> {
         false,
       )
     if (recovered) notify(() => withCopiesLimit(t('restored', { n: recovered })))
+    if (missing.length)
+      notify(() => t('tabsNotReopened', { names: missing.join(', ') }), false, [], { stay: true })
   } catch (error) {
     notify(() => t('restoreTabsFailed', { error: messageForError(error) }), true)
   } finally {

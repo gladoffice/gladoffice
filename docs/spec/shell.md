@@ -3687,8 +3687,11 @@ shared toast` (`packages/artboard/src/components/overlays.test.ts`).
   disk. When the file was written through its handle, the older copy is dropped and the new
   one tried once more. If it still does not fit, only the handle and the record are kept: after a
   restart the tab opens the file from disk where the app may read it without asking (the desktop
-  app, a browser that remembers the permission), and is not restored elsewhere. After a download
-  the older copy stays, as it may be all there is. Tests (`packages/platform/tests/platform.test.ts`,
+  app, a browser that remembers the permission). Elsewhere the tab does not come back, and one notice that
+  stays names every such file and points to Recent files, where a click may ask for the permission
+  (`a tab whose file is only on disk and may not be read is named, not dropped in silence`,
+  `apps/web/tests/workspace-recovery.test.ts`); a file without a handle, removed from Recent files,
+  is not named. After a download the older copy stays, as it may be all there is. Tests (`packages/platform/tests/platform.test.ts`,
   `a save with browser storage full`): `never brings the older copy back after a restart`,
   `without leave to read the file, a restart has no copy rather than the older one`,
   `keeps the new copy when it fits once the older one is gone`.

@@ -338,6 +338,8 @@ export default {
   safariKeepsCopies:
     'Safari는 저장하지 않은 사본을 7일간 보관합니다. 계속 보관하려면 앱을 설치하세요.',
   restoreTabsFailed: '열린 탭을 복원할 수 없습니다: {error}',
+  tabsNotReopened:
+    '다시 열지 못함: {names}. “최근 파일”에서 여세요. 브라우저에서 권한을 요청할 수 있습니다.',
   updateReady: 'GladOffice 새 버전을 사용할 수 있습니다. 새 버전을 사용하려면 새로고침하세요.',
   newVersionReload: 'GladOffice 새 버전을 사용할 수 있습니다. 계속하려면 새로고침하세요.',
   reload: '새로고침',

@@ -331,6 +331,8 @@ export default {
   safariKeepsCopies:
     'Safari שומר עותקים שלא נשמרו למשך 7 ימים; יש להתקין את האפליקציה כדי לשמור אותם לאורך זמן.',
   restoreTabsFailed: 'לא ניתן לשחזר את הכרטיסיות הפתוחות: {error}',
+  tabsNotReopened:
+    'לא נפתחו מחדש: {names}. אפשר לפתוח מתוך ״קבצים אחרונים״; ייתכן שהדפדפן יבקש הרשאה.',
   updateReady: 'גרסה חדשה של GladOffice זמינה. יש לטעון מחדש כדי להשתמש בה.',
   newVersionReload: 'גרסה חדשה של GladOffice זמינה. יש לטעון מחדש כדי להמשיך.',
   reload: 'טעינה מחדש',

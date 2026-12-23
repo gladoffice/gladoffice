@@ -341,6 +341,8 @@ export default {
   safariKeepsCopies:
     'Safari uchovává neuložené kopie 7 dní; nainstalujte aplikaci, aby zůstaly uložené.',
   restoreTabsFailed: 'Otevřené karty se nepodařilo obnovit: {error}',
+  tabsNotReopened:
+    'Znovu neotevřeno: {names}. Otevřete z oblasti „Nedávné soubory“; prohlížeč může požádat o oprávnění.',
   updateReady:
     'Je k dispozici nová verze GladOffice. Načtěte stránku znovu, abyste mohli novou verzi používat.',
   newVersionReload:

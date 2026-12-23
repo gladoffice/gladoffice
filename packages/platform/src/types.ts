@@ -667,9 +667,9 @@ export interface Platform {
     get(id: string, options?: { ask?: boolean }): Promise<OfficeFile | undefined>
     /**
      * A tab restored from the last session takes its file's stored handle back, so `path`
-     * knows it (a git folder's history; docs/spec/git-folder.md).
+     * knows it (a git folder's history; docs/spec/git-folder.md). Whether it has one.
      */
-    recall?(id: string): Promise<void>
+    recall?(id: string): Promise<boolean>
     /**
      * Every stored file, last opened first, without its bytes (docs/spec/shell.md, Recent files).
      * `soFar` gets the files known already while an older app's still need their record; the
