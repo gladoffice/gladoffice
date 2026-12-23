@@ -4,20 +4,25 @@
 
 **One free office to rule them all. No account, no tracking**
 
-Open-source office suite in the browser (desktop apps to follow), purely static & local.
+Open-source office suite in the browser and on the desktop, purely static & local.
 Optional AI with your own API key, or Claude / Codex / other AI subscription through MCP.
 
 GladOffice opens, edits and saves Word, Excel, PowerPoint and PDF files, and makes designs,
-websites, videos, music, pictures and vector drawings, all in one browser tab. Your files
+websites, videos, music, pictures and vector drawings, all in one place. Your files
 are processed on your own device. The site is static files: there is no GladOffice server
 that sees your documents, no account and no analytics.
 
 - Use it: **<https://gladoffice.com>** (also installable as an app, below)
-- Source: <https://github.com/gladoffice/gladoffice> (public since 2026-12-19)
+- Desktop app for Linux and Windows (test builds):
+  [Releases](https://github.com/gladoffice/gladoffice/releases)
+- Command line and MCP server: `npx gladoffice`
+  ([npm](https://www.npmjs.com/package/gladoffice))
+- Source: <https://github.com/gladoffice/gladoffice>
 - Style library: <https://gladoffice.com/styles> · Guides to the apps and formats:
   <https://gladoffice.com/help> · For developers and AI agents: <https://gladoffice.com/docs>
-- Status: **pre-alpha** (`1.0.0-alpha.0`; the Alpha will be `1.0.0-alpha.1`). Expect
-  rough edges; keep copies of important files. See [Release status](#release-status).
+- Status: **pre-alpha** (the `1.0.0-alpha.0.dev` builds; the Alpha will be
+  `1.0.0-alpha.1`). Expect rough edges; keep copies of important files. See
+  [Release status](#release-status).
 
 GladOffice is based on GenOffice by Mainfunc, Inc. (Apache-2.0); see
 [Licence and credits](#licence-and-credits).
@@ -86,8 +91,8 @@ ordinary edits that Undo takes back. Four ways:
 - **A coding agent on your computer (ACP)**: the AI panel runs on an agent you installed
   and logged in to, so its own subscription pays: Codex (through `codex-acp`), GitHub
   Copilot CLI, Cursor CLI, OpenCode, Kimi Code, or any other agent that speaks ACP. Local
-  agents are off until you turn them on in the browser extension's settings (or, later, the
-  desktop app); use only agents whose terms allow a third-party app (Claude subscriptions
+  agents are off until you turn them on, in the browser extension's settings or in the
+  desktop app; use only agents whose terms allow a third-party app (Claude subscriptions
   do not). The extension is not in the browser stores yet; see
   [Command line and MCP](#command-line-and-mcp-connect-claude-codex-and-other-agents).
 - **Copy prompt**: for subscriptions that no other app may drive. Each AI action copies a
@@ -105,13 +110,14 @@ All made for GladOffice or taken from CC0 and public-domain sources (see
 - about **12,300 templates**: presentations, websites, mobile apps, videos, posters,
   resumes, social posts and more, most with their text in English, French, Spanish,
   Chinese, Japanese and Korean; the ones for a coming holiday move up as it nears
-- about **1,100 visual styles**, each with its own page on the style site
+- more than **1,100 visual styles**, each with its own page on the
+  [style site](https://gladoffice.com/styles)
 - about **44,900 images** in the image library: pictures, textures, decorations, graphics,
   logos and patterns
 - about **10,900 SVG assets**: symbols, objects, people, animals, nature, buildings and
   vehicles, some rigged to walk or run on their own skeleton
-- **101 sound effects** and about **3,400 music pieces** (about 1,290 originals and 2,100
-  restored public-domain classics), plus about 200 scores for videos
+- **101 sound effects** and about **3,660 music pieces**: about 1,290 originals, 200 scores
+  for videos and 2,170 public-domain classics
 
 ## Privacy
 
@@ -126,11 +132,11 @@ these settings, Test connection or Send (a local agent or your own AI tool talks
 own provider, as it always does); embedded content you add yourself (a video or a map)
 loads in the editor only after you press Preview, while a site you export loads its embeds
 as usual. API keys stay in memory unless you choose to remember them on this device.
-The desktop app, once released, checks for and downloads new versions from the project's
-GitHub releases as your update setting allows, and its first run asks for that setting
-before any check. The command line and MCP server download a picture from an http(s)
-address only when you (or your agent) wrote that address in a spec or op. The full text is
-at <https://gladoffice.com/privacy>.
+The desktop app checks for and downloads new versions from the project's GitHub releases as
+your update setting allows, and its first run asks for that setting before any check. The
+command line and MCP server download a picture from an http(s) address only when you (or your
+agent) wrote that address in a spec or op. The full text is at
+<https://gladoffice.com/privacy>.
 
 ## Install
 
@@ -142,21 +148,39 @@ the top bar, or your browser's Install button. The light install downloads each 
 first time you use it and keeps it for offline use; the full install downloads everything
 at once, including the converter for older formats, OCR and background removal.
 
-### Desktop app (coming)
+### Desktop app (Linux and Windows, test builds)
 
-The first Alpha release is the web app. The desktop app (Electron) follows as later Alpha
-releases: Linux first (an AppImage and a `.deb`), then Windows and macOS once their code
-signing is in place. Packages will be on the
-[Releases page](https://github.com/gladoffice/gladoffice/releases). The desktop app works
-offline, including the converter for older formats, text recognition and Remove
-background; templates, the image library, GladOffice fonts, spelling dictionaries and the
-Smart Denoise model load from our sites when first used. How it is built and packaged:
-[docs/spec/desktop-electron.md](docs/spec/desktop-electron.md).
+Download it from the [Releases page](https://github.com/gladoffice/gladoffice/releases/latest):
+
+- **Linux (x64)**: `GladOffice-linux-amd64.deb` for Ubuntu 22.04, Debian 12 and newer (it can
+  add our apt repository, so the system keeps the app current), or
+  `GladOffice-linux-x86_64.AppImage` for other systems.
+- **Windows 10 and 11 (x64)**: `GladOffice-windows-x64-setup.exe`. The installer is **not
+  signed yet**, so Windows SmartScreen warns about it: choose **More info**, then **Run
+  anyway**. Download it only from the Releases page.
+- **macOS** follows once the app is signed.
+
+The desktop app adds:
+
+- files that open and save in place, straight from the file manager, and updates when you
+  allow them
+- a **quick bar** on a global shortcut, and a **Convert with GladOffice** entry in the menus of
+  the file managers that take one (not GNOME Files)
+- **git folders**: Version history can keep every save of a document as a commit in a folder
+  of yours
+- offline use: opening, editing, converting older formats, text recognition and Remove
+  background work without a network. Templates, the image library, GladOffice fonts, spelling
+  dictionaries and the Smart Denoise model load from our sites when first used, or all at
+  once with Settings › **Download for offline use**
+
+How to check a download: [docs/spec/desktop.md](docs/spec/desktop.md#verifying-a-download).
+How the app is built: [docs/spec/desktop-electron.md](docs/spec/desktop-electron.md).
 
 ### Command line and MCP (connect Claude, Codex and other agents)
 
 The `gladoffice` npm package (Node 22.12 or newer) reads, creates, edits, checks and
-converts documents from the command line, and serves the same commands as an MCP server.
+converts documents from the command line, and serves the same commands as an MCP server. On
+Linux (glibc), Windows and macOS it also installs native code for AVIF, MP3 and Trace image.
 One command connects every coding agent and browser it finds on your computer:
 
     npx -y gladoffice setup            # undo with: npx -y gladoffice setup --remove
@@ -178,8 +202,8 @@ Other MCP clients take `{ "command": "npx", "args": ["-y", "gladoffice", "mcp"] 
 
 - **Files on disk**: the agent uses tools such as `docs_apply`, `sheet_apply`,
   `slides_apply`, `design_apply`, `pdf_apply`, `convert` and `render`.
-- **The document you have open**: install the GladOffice browser extension (or, later,
-  use the desktop app); the agent then calls `live_status` and `live_connect`, and the page
+- **The document you have open**: use the desktop app, or install the GladOffice browser
+  extension; the agent then calls `live_status` and `live_connect`, and the page
   asks you once to allow it. The extension is not in the browser stores yet: build it
   (`bun run --filter @gladoffice/extension build`), load `apps/extension/dist/dev-chrome/`
   unpacked in Chrome (Developer mode › Load unpacked) or `dist/dev-firefox/` as a temporary
@@ -201,8 +225,8 @@ stable with the `wasm32-unknown-unknown` target and `wasm-bindgen-cli` 0.2.114.
 
 Run `bun install` and `bun run assets:fetch` again after each pull. `packs.json` pins the
 pictures, fonts and model files to packs on the `assets-*` releases of
-[gladoffice/assets](https://github.com/gladoffice/assets); the
-first fetch downloads about 8.5 GB, and other clones on the same machine reuse it.
+[gladoffice/assets](https://github.com/gladoffice/assets), which also holds the sources of the
+templates and the music library; the first fetch downloads about 8.8 GB, and other clones on the same machine reuse it.
 
     bun run build            # spreadsheet WASM, then the static site in dist/
     bun run build:web        # the static site only
@@ -262,14 +286,15 @@ company. Product names are used only to describe file format compatibility.
 
 ## Release status
 
-GladOffice is in **Alpha**. The first public release (`v1.0.0-alpha.1`, 2026-12-19) is the
-web app with its PWA install, and the command line and MCP connector. Later Alpha releases
-add the desktop app (Linux first, then Windows and macOS once signed); the browser
-extension is not in the browser stores yet. It has not yet been
-used by many people, and compatibility with Office files has gaps. Keep backups of
-documents that matter. Known limits include: Save As into another format drops the undo
-history; the Document app paginates some documents differently from Word; parts of the
-Spreadsheet app's interface do not yet follow the dark theme.
+GladOffice is in **pre-alpha**: the web app with its PWA install, the command line and MCP
+server, and test builds of the desktop app for Linux and Windows are public. The macOS app
+waits for its signature, and the browser extension is not in the browser stores yet.
+
+GladOffice has not been used by many people yet, and compatibility with Office files has
+gaps. Keep backups of documents that matter. Known limits include: Save As into another
+format drops the undo history; the Document app paginates some documents differently from
+Word. Each version's changes and limits are on the
+[Releases page](https://github.com/gladoffice/gladoffice/releases).
 
 **Beta** (`1.0.0-beta`) is planned to bring:
 
