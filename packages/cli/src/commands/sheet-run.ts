@@ -62,6 +62,13 @@ const FORMULA_ERRORS = (message: string): Warning => ({ code: 'formula_error', m
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
+  if ((verb === 'read' || verb === 'check') && flagString(args, 'out') !== undefined)
+    throw new CliError(
+      EXIT.usage,
+      `--out works with sheet apply, not sheet ${verb}, which writes no file`,
+      undefined,
+      { reason: 'invalid_argument', suggestion: 'use --json and redirect the output to a file' },
+    )
   switch (verb) {
     case 'read':
       return read(file, args, ctx)

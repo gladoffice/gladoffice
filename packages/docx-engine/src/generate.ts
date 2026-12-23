@@ -1591,7 +1591,8 @@ export function patchShapeStyles(
       if (style.borderHex !== undefined) {
         const lnMatch = /<a:ln[\s>][\s\S]*?<\/a:ln>/.exec(spPr)
         if (lnMatch) {
-          spPr = spPr.replace(lnMatch[0], replaceFillSlot(lnMatch[0], style.borderHex))
+          const ln = replaceFillSlot(lnMatch[0], style.borderHex)
+          spPr = spPr.replace(lnMatch[0], () => ln)
         } else if (style.borderHex) {
           spPr = spPr.replace(
             '</wps:spPr>',
@@ -1599,7 +1600,7 @@ export function patchShapeStyles(
           )
         }
       }
-      drawingXml = drawingXml.replace(spPrMatch[0], spPr)
+      drawingXml = drawingXml.replace(spPrMatch[0], () => spPr)
     }
     out += paragraphXml.slice(cursor, drawing.start) + drawingXml
     cursor = drawing.end

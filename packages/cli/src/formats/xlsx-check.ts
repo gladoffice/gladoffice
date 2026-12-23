@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { unzipSync } from 'fflate'
 import { displayText } from '@gladoffice/sheets-core/display-text'
 import {
   builtinNumberFormat,
@@ -136,10 +137,10 @@ export async function checkWorkbook(
   // the small parts only: a worksheet can be very large
   for (const path of await entries.paths()) {
     if (!/^xl\/(?:tables|drawings|charts)\/[^/]+\.xml$/.test(path)) continue
-    const xml = await text(path)
-    // a UTF-16 part, read here as UTF-8: valid, but not readable
-    if (xml.includes('\0')) continue
-    if (!readXmlTags(xml))
+    const utf8 = await entries.readText(path)
+    const xml = utf8.includes('\0') ? utf16Text(bytes, path) : utf8
+    if (xml === undefined) continue
+    if (!isWellFormed(xml))
       issues.push({
         code: 'broken_xml',
         level: 'error',
@@ -149,6 +150,33 @@ export async function checkWorkbook(
     else if (/\/chart\d*\.xml$/.test(path)) checkChart(path, xml, sheets, issues)
   }
   return { issues, sheets: names }
+}
+
+/** A UTF-16 part, which Office reads; the package reader decodes every part as UTF-8.
+ * Undefined for an entry the package reader renamed. */
+function utf16Text(bytes: Uint8Array, path: string): string | undefined {
+  const part = unzipSync(bytes, { filter: (file) => file.name === path })[path]
+  if (!part) return undefined
+  const bigEndian = part[0] === 0xfe || part[0] === 0
+  return new TextDecoder(bigEndian ? 'utf-16be' : 'utf-16le').decode(part)
+}
+
+/** What `readXmlTags` lets pass and Excel does not: anything but one root, a raw `&`. A
+ * doctype counts as text outside the root, since an Office file may not have one. */
+function isWellFormed(xml: string): boolean {
+  const plain = xml.replace(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[[\s\S]*?\]\]>/g, (part) =>
+    part.startsWith('<![') ? 'x' : '',
+  )
+  const tags = readXmlTags(plain)
+  const [first] = tags ?? []
+  const last = tags?.at(-1)
+  return (
+    first !== undefined &&
+    last !== undefined &&
+    tags!.filter((tag) => tag.kind === 'start' && tag.depth === 0).length === 1 &&
+    (plain.slice(0, first.start) + plain.slice(last.end)).trim() === '' &&
+    !/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(plain)
+  )
 }
 
 // ── parsing ────────────────────────────────────────────────────────────

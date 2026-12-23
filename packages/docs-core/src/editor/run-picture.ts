@@ -144,8 +144,7 @@ function rewrap(xml: string, was: ImageWrap | null, wrap: ImageWrap | null): str
   const rank = Number(/relativeHeight="(\d+)"/.exec(anchor ?? '')?.[1] ?? RELATIVE_HEIGHT_BASE)
   let out = applyImageWrap(xml, wrap, undefined, undefined, rank - RELATIVE_HEIGHT_BASE)
   if (!anchor || !wrap) return out
-  out = out.replace(
-    /<wp:anchor\b[^>]*>/,
+  out = out.replace(/<wp:anchor\b[^>]*>/, () =>
     anchor.replace(/behindDoc="[^"]*"/, `behindDoc="${wrap === 'behind' ? 1 : 0}"`),
   )
   const keep = ['wp:simplePos', 'wp:positionV']
@@ -154,8 +153,7 @@ function rewrap(xml: string, was: ImageWrap | null, wrap: ImageWrap | null): str
   const after = element(out, WRAP_TAG)
   // a one-sided wrapText would put the picture back on the side it left
   if (before && after && /^<[\w:]+/.exec(before)![0] === /^<[\w:]+/.exec(after)![0])
-    out = out.replace(
-      after,
+    out = out.replace(after, () =>
       side(wrap) === side(was)
         ? before
         : before.replace(/(<wp:wrap\w+\b[^>]*?\bwrapText=")[^"]*"/, '$1bothSides"'),
@@ -163,7 +161,7 @@ function rewrap(xml: string, was: ImageWrap | null, wrap: ImageWrap | null): str
   for (const tag of keep) {
     const kept = element(xml, tag)
     const now = element(out, tag)
-    if (kept && now) out = out.replace(now, kept)
+    if (kept && now) out = out.replace(now, () => kept)
   }
   return out
 }

@@ -77,6 +77,7 @@ import { installFormulaLexerFix } from '../formula-lexer-fix'
 import { installErrorValueAlignment } from '../error-value-align'
 import { installCellWriteRule } from '../cell-write-rule'
 import { installMultilineText } from '../multiline-text'
+import { installFunctionCompletion } from '../function-completion'
 import { installUntouchedEdit } from '../untouched-edit'
 import { installCfDisplayKeyCompare } from '../cf-duplicate-key'
 import { installCfFormulaFold } from '../cf-formula-fold'
@@ -401,6 +402,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   // A plain value's line breaks, in a wrapped cell and in the cell editor.
   const multilineTextDisposable = installMultilineText(runtime)
   const untouchedEditDisposable = installUntouchedEdit(runtime)
+  const functionCompletionDisposable = installFunctionCompletion(runtime)
   // A file formula calling a function the engine lacks keeps its cached
   // value at install time — even when IFERROR/ISERROR would otherwise
   // swallow the #NAME? into the fallback literal.
@@ -884,6 +886,7 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
     cachedValueDisposable.dispose()
     multilineTextDisposable.dispose()
     untouchedEditDisposable.dispose()
+    functionCompletionDisposable.dispose()
     functionProbeDisposable.dispose()
     numberFormatFixDisposable.dispose()
     regionTypingDisposable.dispose()

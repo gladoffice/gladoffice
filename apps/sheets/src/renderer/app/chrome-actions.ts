@@ -172,12 +172,21 @@ export function createChromeActions(deps: ChromeActionDeps): ChromeActions {
         const context = csvExportContext()
         if (format === 'json')
           return (await import('../table-export')).activeSheetJsonRequest(context, source)
-        const file = context.lazyWorkbookRef.current?.file
+        const state = context.lazyWorkbookRef.current
+        const file = state?.file
+        const sheetId = univerRef.current?.univerAPI
+          .getActiveWorkbook()
+          ?.getActiveSheet()
+          ?.getSheetId()
         // read with another decimal than the save writes, its fields would mix the two
         const same = !file?.textDecimal || file.textDecimal === regionFormats().decimal
         const field =
           source !== undefined && file?.textDelimiter && same
-            ? (await import('../csv-source')).csvSourceField(source, file.textDelimiter)
+            ? (await import('../csv-source')).csvSourceField(
+                source,
+                file.textDelimiter,
+                state?.editJournal.cellMoves.get(sheetId ?? ''),
+              )
             : undefined
         return activeSheetCsvRequest(context, format, field)
       }),

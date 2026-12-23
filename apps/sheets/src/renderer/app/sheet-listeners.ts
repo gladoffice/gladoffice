@@ -48,7 +48,6 @@ import {
   recordDvChange,
   isSheetRemoved,
   recordPageSetup,
-  type StructuralJournalOp,
   shiftVisualForStructuralOp,
   recordSetNumfmt,
   recordRemoveNumfmt,
@@ -91,6 +90,7 @@ import {
   STRUCTURE_LOCK_COMMANDS,
   BLOCKED_COMMAND_PATTERN,
 } from '../app-constants'
+import { cellMoveOf, recordCellMove } from '../cell-moves'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { mapProtectedRanges } from '../protected-ranges'
 import { shiftPinnedCells } from '../formula-closure'
@@ -447,6 +447,10 @@ export function installJournalListener(deps: JournalListenerDeps) {
       }
       return
     }
+    const cellMove = cellMoveOf(event.id, params)
+    // only a CSV or TSV Save asks where a cell stood
+    if (cellMove && state.file.textDelimiter)
+      recordCellMove(state.editJournal.cellMoves, params.subUnitId, cellMove)
     if (event.id === REORDER_RANGE_MUTATION) {
       if (params.range) {
         journalRangeSnapshot(runtime, state, params.subUnitId, params.range, params.order)
@@ -457,26 +461,8 @@ export function installJournalListener(deps: JournalListenerDeps) {
       return
     }
     if (rowColumn || event.id === MOVE_ROWS_MUTATION) {
-      let structuralOp: StructuralJournalOp
-      if (rowColumn) {
-        const range = params.range
-        if (!range) return
-        const index = rowColumn.axis === 'row' ? range.startRow : range.startColumn
-        const count =
-          rowColumn.axis === 'row'
-            ? range.endRow - range.startRow + 1
-            : range.endColumn - range.startColumn + 1
-        if (count <= 0) return
-        structuralOp = { kind: rowColumn.kind, index, count }
-      } else {
-        const move = event.params as { sourceRange?: IRange; targetRange?: IRange } | undefined
-        if (!move?.sourceRange || !move.targetRange) return
-        const index = move.sourceRange.startRow
-        const count = move.sourceRange.endRow - move.sourceRange.startRow + 1
-        const before = move.targetRange.startRow
-        if (count <= 0 || (before >= index && before <= index + count)) return
-        structuralOp = { kind: 'move-rows', index, count, before }
-      }
+      if (!cellMove || !('index' in cellMove)) return
+      const structuralOp = cellMove
       const structuralSheetId = params.subUnitId
       // Refs are matched by live sheet name (they follow renames).
       const structuralSheetName =
