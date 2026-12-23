@@ -24,6 +24,19 @@
   unicode-range: U+0000-052F, U+1D00-1FFF, U+2000-206F, U+20A0-20CF, U+2113, U+2122;
 }
 
+/* Firefox passes over a second @font-face family while the first still loads, unless the
+   second is in use already: a hidden letter in each weight loads both faces */
+body::before,
+body::after {
+  content: 'a';
+  position: absolute;
+  visibility: hidden;
+  font-family: 'Inter fallback';
+}
+body::after {
+  font-weight: 700;
+}
+
 :root {
   /* tokens.css's stack with the scaled face after Inter (tests/font-fallback.test.ts) */
   --font-ui:
