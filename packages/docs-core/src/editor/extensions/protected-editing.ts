@@ -33,7 +33,16 @@ export function buildProtectedDom(node: PmNode): HTMLElement {
   const el = dom as HTMLElement
   const mathml = (node.attrs.formulaDisplay as FormulaDisplay | null)?.mathml
   const mathHost = el.querySelector?.('.doc-formula-math')
-  if (mathml && mathHost) mathHost.innerHTML = trustedHtml(mathml)
+  if (mathml && mathHost) {
+    mathHost.innerHTML = trustedHtml(mathml)
+    // MathML alone is only as high as its ink: each equation goes in a line of text
+    for (const math of [...mathHost.children]) {
+      const line = document.createElement('span')
+      line.className = 'doc-formula-line'
+      math.replaceWith(line)
+      line.append(math)
+    }
+  }
   el.querySelectorAll?.('.doc-field-math').forEach((host) => {
     host.innerHTML = trustedHtml(inlineMathML(host.getAttribute('data-omml') ?? ''))
   })
@@ -328,7 +337,7 @@ export function wireFormulaLatexEdit(
   const drawn = ommlFragmentsOf(formula.omml ?? '').flatMap((omml, i) =>
     ommlToMathML(omml) ? [i] : [],
   )
-  const maths = dom.querySelectorAll('.doc-formula-math > math')
+  const maths = dom.querySelectorAll('.doc-formula-line > math')
   if (maths.length < 2) {
     const button = formulaEditButton(getNode, getPos, drawn[0] ?? 0)
     ;(dom.querySelector('.doc-formula-wrap') ?? dom).appendChild(button)

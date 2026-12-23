@@ -55,6 +55,40 @@ test('a display equation beside text takes a line of its own', async ({ page }) 
   expect(y.x - q.x).toBeLessThan(4)
 })
 
+test('every display equation has at least a line of text to itself', async ({ page }) => {
+  const r = (token: string) => `<m:r><m:t>${token}</m:t></m:r>`
+  const fraction = `<m:f><m:num>${r('a')}</m:num><m:den>${r('b')}</m:den></m:f>`
+  const tall = display('q').replace(r('q'), fraction)
+  const paragraphs = [
+    text('<w:t>Plain</w:t>'),
+    display('x'),
+    display('x') + display('y'),
+    display('x', 'left') + display('a+b+c', 'left'),
+    tall + tall,
+  ]
+  const doc = await open(page, paragraphs.map((inner) => `<w:p>${inner}</w:p>`).join(''))
+  await expect(doc.locator('math')).toHaveCount(7)
+  const [plain, one, two, left, fractions] = (await doc.evaluate((el) =>
+    [...el.querySelectorAll('p, .doc-protected-formula')].map((block) => ({
+      height: block.getBoundingClientRect().height,
+      maths: [...block.querySelectorAll('math')].map((math) => {
+        const { x, y, height } = math.getBoundingClientRect()
+        return { x, y, height }
+      }),
+    })),
+  )) as { height: number; maths: Pick<Box, 'x' | 'y' | 'height'>[] }[]
+  const line = plain!.height
+  const step = (block: typeof plain) => block!.maths[1]!.y - block!.maths[0]!.y
+  expect(Math.abs(one!.height - line)).toBeLessThan(2)
+  expect(Math.abs(two!.height - 2 * line)).toBeLessThan(4)
+  expect(step(two)).toBeGreaterThan(line * 0.9)
+  // m:jc left: both start at the same edge, whatever their widths
+  expect(Math.abs(left!.maths[1]!.x - left!.maths[0]!.x)).toBeLessThan(2)
+  // a taller equation has a taller line
+  expect(fractions!.maths[0]!.height).toBeGreaterThan(line)
+  expect(step(fractions)).toBeGreaterThanOrEqual(fractions!.maths[0]!.height - 0.5)
+})
+
 test('two display equations in a paragraph each show Edit on their own line', async ({ page }) => {
   const doc = await open(page, `<w:p>${display('x')}${display('y')}</w:p>`)
   const maths = doc.locator('.doc-formula-math math')

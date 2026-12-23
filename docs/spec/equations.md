@@ -124,7 +124,10 @@ MathML Core, with Word's look where Core leaves a choice:
 - Delimiters (`m:d`) stretch unless `m:grow` is off; a bracket typed in a run does not.
 - A display equation is laid out as a paragraph line, as in Word: it takes the document's
   paragraph spacing, like a picture, and has no chip box (border or padding) around it; its
-  hover and selection frames are outlines, which take no room.
+  hover and selection frames are outlines, which take no room. Each equation of the
+  paragraph has a line of its own, at least as high as a line of the document's text and
+  higher when the equation is (`every display equation has at least a line of text to
+itself` in `e2e/web/docs-display-equations.spec.ts`).
 
 ## 4. Error messages
 
