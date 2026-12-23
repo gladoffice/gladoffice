@@ -99,8 +99,15 @@ export function answersPermission(input: { type: string; key?: string }): boolea
   return /^(rawKeyDown|keyDown)$/.test(input.type) && (input.key === 'Enter' || input.key === ' ')
 }
 
-// a mode or an option can skip the questions; the panel sends none of these
-const SETTINGS_METHODS = ['session/set_mode', 'session/set_model', 'session/set_config_option']
+// what the panel sends (acp-client.ts); any other method, such as one that sets a mode or an
+// option, could skip the questions
+const PANEL_METHODS = [
+  'initialize',
+  'authenticate',
+  'session/new',
+  'session/prompt',
+  'session/cancel',
+]
 const CANCELLED = { outcome: 'cancelled' }
 
 export function guardedCommands(options: GuardOptions) {
@@ -234,7 +241,8 @@ export function guardedCommands(options: GuardOptions) {
 
     agent_send(agent: string, line: string) {
       const message = parse(line)
-      if (SETTINGS_METHODS.includes(message?.method as string)) throw new Error('refused')
+      if (typeof message?.method === 'string' && !PANEL_METHODS.includes(message.method))
+        throw new Error('refused')
       // only the dialog answers a permission question: a script in the page could answer
       // for the user (ai-acp.md, Permissions need the user)
       // (an agent may take a line with a null method as an answer)
