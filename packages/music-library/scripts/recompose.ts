@@ -163,7 +163,11 @@ export function checkSong(
   if (lyrics) problems.push('has lyrics')
   const { doc, renames } = nameTracksByInstrument({ ...gate.doc, meta: { title, authors } })
   problems.push(...trackProblems(doc))
-  problems.push(...entryProblems(entry, pieceEntry(doc, meta, entry.author, entry.bytes)))
+  const now = pieceEntry(doc, meta, entry.author, entry.bytes)
+  problems.push(...entryProblems(entry, now))
+  const stated = /(\d+) (?:BPM|beats per minute)/.exec(meta.description)?.[1]
+  if (stated && Number(stated) !== now.bpm)
+    problems.push(`${now.bpm} BPM, the description says ${stated}`)
   if (entry.collection === 'video-score') {
     const old = library.doc(id)
     problems.push(...gridProblems(old, doc))

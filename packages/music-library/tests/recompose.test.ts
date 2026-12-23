@@ -106,6 +106,15 @@ describe('pieces composed again', () => {
       [(doc) => doc.sections[0]!.bars.pop(), /bars, not/],
       [(doc) => doc.form.push(...doc.form), /seconds .*, over 5 % from /],
       [(doc) => (doc.global.key = 'C major'), /key "C major", not/],
+      [
+        (doc) => {
+          for (const bar of doc.sections.flatMap((s) => s.bars)) {
+            if (bar.tempo) bar.tempo += 1
+            for (const change of bar.tempoAt ?? []) change.bpm += 1
+          }
+        },
+        /BPM, the description says/,
+      ],
       [(doc) => (doc.meta.title = 'Another'), /title "Another"/],
       [(doc) => (doc.meta.description = 'Another song.'), /description "Another song."/],
       [(doc) => (doc.meta.authors![0]!.name = 'Claude Opus 9.9 high'), /authors/],

@@ -507,7 +507,7 @@ with its catalogue entry as the meta; its one author is `--author` and its title
 a description in the file is the library's; it has no source, licence or lyrics; every track is
 playable and in range (Re-orchestration, never waived); no
 catalogue field changes but the author, the byte size, the instruments, and the length and main
-tempo by 5 % at most. So the name, description and tags stay, and their translations with them. A video score
+tempo by 5 % at most; a tempo the description states stays. So the name, description and tags stay, and their translations with them. A video score
 also keeps every bar's meter, length, section start and start time (within 1 ms) and its master
 block, as its film is cut to them. The stored file holds the title and the author alone, its
 tracks named by instrument (Track names after re-orchestration). `--add`'s own step then runs in
