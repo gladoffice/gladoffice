@@ -38,7 +38,11 @@ Classes used in the tables:
      (R/build-slide.ts:134, options at :74). That gives `viewport.scale = 1.5`, so every
      `RenderNode.box` is already in artboard px.
    - The render tree has already done the hard work:
-     - placeholder transforms are inherited from the layout or master;
+     - placeholder transforms are inherited from the layout or master (the boxes of
+       `doc.layouts` too, `layoutPlaceholders`: PowerPoint's own layouts leave out the
+       frame of a title or body that is where the master has it; `a moved title stays a
+title, and New Slide has its boxes, on a layout whose placeholders have the master's
+frame`);
      - group `chOff`/`chExt` scaling is applied (children are group-local, R/render-tree.ts:372);
      - rotation and flips are on `PlacedBox` (R/coords.ts:95);
      - preset geometry is resolved to `cornerRadiusPx`, `polygonPoints` or `pathData`

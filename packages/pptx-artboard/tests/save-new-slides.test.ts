@@ -358,6 +358,35 @@ describe('saving new slides onto the original', () => {
     ])
   })
 
+  // PowerPoint's own layouts leave the frame of a title or body like the master's out
+  it("a moved title stays a title, and New Slide has its boxes, on a layout whose placeholders have the master's frame", async () => {
+    const { doc, base } = await load(
+      new Uint8Array(readFileSync(resolve(repo, 'fixtures/slides/10-notes-sections-links.pptx'))),
+    )
+    const page = doc.pages[2]!
+    const title = page.elements.find((e) => e.type === 'text' && e.placeholder === 'title')!
+    title.x += 40
+    // the boxes New Slide puts on a slide of this layout
+    const layout = doc.layouts!.find((l) => l.name === 'Title and Content')!
+    expect(layout.placeholders.map((p) => p.role)).toEqual(['title', 'body'])
+    const [box] = layout.placeholders
+    const text = createText({ text: 'Added', x: box!.x, y: box!.y, width: box!.width })
+    const added = { ...createPage(), layout: layout.id }
+    added.elements = [{ ...text, placeholder: 'title' as const }]
+    doc.pages.push(added)
+    const saved = await savePptxOnto(doc, base)
+    const { deck } = await openPptx(saved.bytes)
+    const xml = (i: number) => strFromU8(unzipSync(saved.bytes)[deck.slides[i]!.path]!)
+    expect(xml(2)).toMatch(/<p:ph type="title"\/>/)
+    expect(xml(doc.pages.length - 1)).toMatch(/<p:ph type="title"\/>[\s\S]*Added/)
+    const back = (await importPptx(saved.bytes)).doc
+    const again = back.pages[2]!.elements.find(
+      (e) => e.type === 'text' && e.placeholder === 'title',
+    )
+    expect(again).toMatchObject({ x: title.x, text: (title as TextElement).text })
+    if (xmllintAvailable()) expect(await validatePptx(saved.bytes)).toEqual([])
+  })
+
   it('a slide whose layout changed is saved on the new layout, its placeholders where the page has them', async () => {
     const zip = fixture()
     // only Title and Content draws a logo

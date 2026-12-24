@@ -98,7 +98,7 @@ import {
   type NewChartKind,
   type NewChartOptions,
 } from './chart-insert'
-import { parseLayoutPlaceholders, placeholderSpXml, prepareInsertSlideWithLayout } from './layout'
+import { layoutPlaceholders, placeholderSpXml, prepareInsertSlideWithLayout } from './layout'
 import {
   chooseLayout,
   collectPart,
@@ -2645,7 +2645,7 @@ export function setSlideLayout(
   }
   opened.archive.entries.set(relsPath, Buffer.from(next, 'utf8'))
 
-  const layoutPhs = parseLayoutPlaceholders(opened.archive.readText(layoutPath) ?? '')
+  const layoutPhs = layoutPlaceholders(opened.archive, layoutPath)
   const taken = new Set<string>()
   let maxId = 1
   for (const el of slide.elements) {
