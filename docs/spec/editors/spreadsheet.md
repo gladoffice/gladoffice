@@ -668,7 +668,7 @@ last column (XFD) are LET names, not a column range`.
   1.87e-8 under ten decimals is 0.0000000187), `#` decimals dropping their trailing zeros
   (3174499.9999999995 under `#0.#################` is `3174500.`, the point kept as Excel
   keeps it), a scientific pattern rounds its mantissa the same way (1035 under `0.00E+00` is
-  `1.04E+03`, in `TEXT` too), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
+  `1.04E+03`, in `TEXT` too, and in the section of the value's sign), and elapsed seconds (`[s]`) count as a duration; an extended LCID's numeral shape (`[$-NNCCLLLL]`, NN
   02 to 10) gives that script's digits (123 under `[$-3000401]0` is U+0661 U+0662 U+0663;
   Persian 03 under an Arabic locale is the Eastern Arabic digits, as LibreOffice reads it); a
   `[$-411]` date spells out the Japanese era (`g` its letter, `gg` its first character, `ggg`
