@@ -66,7 +66,7 @@ export function paragraphWriter(
         allocateBookmarkId: () => 0,
         allocateRevisionId: () => '0',
       })
-      const merged = mergeParagraph(original, was, now)
+      const merged = mergeParagraph(original, was, now, carried)
       if (merged !== null) return merged
     }
     const own = lostMarkers(original, '').starts

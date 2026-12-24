@@ -333,9 +333,10 @@ one; an unedited paragraph costs nothing.
   deletion change what is round a character, not the character: marks between the characters stay.
 - **Deleted text goes, and what stood unseen inside it** (a proofing mark, an object the reader
   does not know). The ends of a range and the parts of a field begun in another paragraph stay,
-  as their other end is elsewhere. A bookmark or a comment goes when the document no longer has it.
+  as their other end is elsewhere. A bookmark goes when the document no longer has it. A comment
+  stays at the place of its text until it is deleted or its text stands in another paragraph.
 - **Typed text** goes in place of the text it replaces, or into the run beside it with the
-  same look.
+  same look, never into the run of a field's begin or end.
 - **The paragraph's own properties** are written as before, and only when they changed.
 - **When the original cannot be told piece by piece from the paragraph as opened** (an XML
   comment before its properties, `xml:space` on the part's root), or the edit cuts a

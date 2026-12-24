@@ -74,13 +74,26 @@ describe('an edited paragraph keeps its original XML', () => {
         expect(out).toBe(p(`<w:r><w:t>Keep</w:t></w:r>${open}${close}`))
       })
 
-    it('in a comment, whose range and mark go with the last of its text', () => {
+    it('in a comment, which stays at its place, or goes with its text to another paragraph', () => {
       const c = [
         '<w:commentRangeStart w:id="1"/>',
         '<w:commentRangeEnd w:id="1"/><w:r><w:commentReference w:id="1"/></w:r>',
       ]
       const own = p(`${r('Keep')}${c[0]}${r('secret')}${c[1]}`)
-      expect(mergeParagraph(own, own, p(r('Keep')))).toBe(p(r('Keep')))
+      expect(mergeParagraph(own, own, p(r('Keep')))).toBe(p(`${r('Keep')}${c.join('')}`))
+      expect(mergeParagraph(own, own, p(r('Keep')), new Set(['1']))).toBe(p(r('Keep')))
+    })
+
+    it('a new field between two words keeps the spaces of its code', () => {
+      const own = p(r('Dear ok.'))
+      const now = p(r('Dear ') + field(' MERGEFIELD Name ', r('Ann')) + r('ok.'))
+      expect(mergeParagraph(own, own, now)).toContain('> MERGEFIELD Name </w:instrText>')
+    })
+
+    it('text typed beside a field has a run of its own', () => {
+      const own = p(field(' MERGEFIELD Name ', r('Ann')))
+      const now = p(r('Z') + field(' MERGEFIELD Name ', r('Ann')) + r('!'))
+      expect(mergeParagraph(own, own, now)).toBe(now)
     })
 
     it('in a field: the whole field', () => {

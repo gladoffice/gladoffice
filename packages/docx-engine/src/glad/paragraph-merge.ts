@@ -189,17 +189,25 @@ function partsOf(pXml: string): [open: string, pPr: string, inner: string] {
  * The paragraph `original` with what differs between `opened` and `now`, the two as the writer
  * writes them. Null when the original cannot be told from `opened` piece by piece, or the edit
  * would cut a control or a simple field in two or change a link the original has as a field.
+ * A comment whose text went stays at its place, but for one in `carried`, which another paragraph has.
  */
-export function mergeParagraph(original: string, opened: string, now: string): string | null {
+export function mergeParagraph(
+  original: string,
+  opened: string,
+  now: string,
+  carried: ReadonlySet<string> = new Set(),
+): string | null {
   const [pTag, pPr, inner] = partsOf(original)
   const [, wasPPr, wasInner] = partsOf(opened)
   const [, isPPr, isInner] = partsOf(now)
   const [own, was, is] = [itemsOf(inner), itemsOf(wasInner), itemsOf(isInner)]
   // the writer puts a comment's marks where the original has them: they hold their place as text does
   const [ownMarks, wasMarks, isMarks] = [marksOf(own), marksOf(was), marksOf(is)]
+  const kept = ({ mark = '' }: Item) =>
+    mark.startsWith('w:comment') && !isMarks.has(mark) && !carried.has(mark.replace(/.*:/, ''))
   for (const item of [...own, ...was, ...is])
     if (item.mark?.startsWith('w:comment') && ownMarks.get(item.mark) === wasMarks.get(item.mark))
-      item.key = item.mark
+      if (!kept(item)) item.key = item.mark
 
   // each piece of the original by the one the writer made of it, and that by what it is now
   const wasOf = pairs(keyed(own), keyed(was), kindOf)
@@ -231,7 +239,10 @@ export function mergeParagraph(original: string, opened: string, now: string): s
     const path: Frame[] = []
     let extra: Frame[] = []
     let shared = 0
+    // text beside a field's begin or end has a run of its own, as in Word
+    const apart = mine.key.startsWith('w:fldChar') && item.key !== mine.key
     for (const { own: frame, was: from } of framePairs(mine.path, wasOf.get(mine)!.path)) {
+      if (apart && (frame ?? from)!.name === 'w:r') break
       if (!from) extra.push(frame!)
       else if (item.path[shared] && frameKey(item.path[shared]!) === frameKey(from)) {
         shared++
@@ -272,7 +283,7 @@ export function mergeParagraph(original: string, opened: string, now: string): s
       if (i === first) out.push(...made.splice(0))
       // in deleted text only the ends of ranges and the parts of a field stay
       const inside = i > first && i < end && !item.mark && !/^(?:w:fldChar|code)/.test(item.key)
-      const cut = item.mark && wasMarks.has(item.mark) && !isMarks.has(item.mark)
+      const cut = item.mark && wasMarks.has(item.mark) && !isMarks.has(item.mark) && !kept(item)
       ;(gone[i] || inside || cut ? lost : out).push(item)
     })
     out.push(...made)
@@ -285,10 +296,23 @@ export function mergeParagraph(original: string, opened: string, now: string): s
     out.push({ ...next, xml, path: next.xml ? pathBy(next, item, next).path : next.path })
   }
   const ownOf = new Map([...wasOf].map(([mine, from]) => [isOf.get(from), mine]))
-  for (const item of is)
+  // the spaces of a field's code count for nothing above: they are new where the code round them is
+  const inNewCode = (at: number) => {
+    const code = is[at]!.path.at(-1)
+    if (!code?.name.endsWith('nstrText')) return false
+    const beside = [-1, 1].flatMap((step) => {
+      let i = at
+      while (is[i]?.path.at(-1) === code && !is[i]!.key) i += step
+      return is[i]?.path.at(-1) === code ? [is[i]!] : []
+    })
+    return beside.length > 0 && !beside.some((item) => ownOf.has(item))
+  }
+  is.forEach((item, i) => {
     if (ownOf.has(item)) upTo(ownOf.get(item))
     else if (item.mark ? !ownMarks.has(item.mark) && !wasMarks.has(item.mark) : item.key)
       fresh.push(item)
+    else if (inNewCode(i)) fresh.push(item)
+  })
   upTo(undefined)
 
   // a run, a link or a tracked change whose text went goes too, and a field without its begin; a
