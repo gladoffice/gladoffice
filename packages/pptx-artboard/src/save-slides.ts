@@ -7,7 +7,7 @@ import {
   type Page,
 } from '@gladoffice/artboard/model'
 import {
-  connectionXml,
+  patchConnectionXml,
   deleteElement,
   deleteSlide,
   duplicateSlide,
@@ -414,7 +414,7 @@ export function rebindConnectors(
     else {
       // both branches of a markup-compatibility block carry the connector
       const every = new RegExp(cxnSp.source, 'g')
-      const xml = group!.anchor.originalXml.replace(every, (x) => connectionXml(x, patch) ?? x)
+      const xml = group!.anchor.originalXml.replace(every, (x) => patchConnectionXml(x, patch) ?? x)
       if (xml === group!.anchor.originalXml) continue
       group!.anchor.originalXml = xml
       slide.structureDirty = true

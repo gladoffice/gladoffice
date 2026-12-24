@@ -11,10 +11,16 @@
     "./table-grid": "./src/table-grid.ts",
     "./identity": "./src/identity.ts",
     "./chart-workbook": "./src/chart-workbook.ts",
+    "./chartex-build": "./src/chartex-build.ts",
     "./dgm-hier": "./src/dgm-hier.ts",
+    "./dgm-parts": "./src/dgm-parts.ts",
     "./model3d": "./src/model3d.ts",
     "./named-action": "./src/named-action.ts",
-    "./background-promote": "./src/background-promote.ts"
+    "./transition-kinds": "./src/transition-kinds.ts",
+    "./anim-presets": "./src/anim-presets.ts",
+    "./anim-behaviors": "./src/anim-behaviors.ts",
+    "./background-promote": "./src/background-promote.ts",
+    "./chart-subkind": "./src/chart-subkind.ts"
   },
   "scripts": {
     "typecheck": "node ../../tools/tsgo.mjs --noEmit",
@@ -23,10 +29,10 @@
   },
   "dependencies": {
     "buffer": "^6.0.3",
-    "@gladoffice/zip-gate": "*",
     "@noble/hashes": "^2.0.1",
-    "fast-xml-parser": "^5.12.0",
     "fflate": "^0.8.2",
+    "@gladoffice/zip-gate": "*",
+    "fast-xml-parser": "^5.12.1",
     "jszip": "^3.10.1",
     "@gladoffice/agent-core": "*"
   },
