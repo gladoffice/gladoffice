@@ -301,7 +301,6 @@ export async function runWorkbookDsl(
   ctx?: PathContext,
   opts: { sourcePath?: string } = {},
 ): Promise<DslOutcome> {
-  setSortLocale(regionLocale())
   const resolved = await resolveChartIds(rawOps, opts.sourcePath)
   rawOps = resolved.ops
   // one opening of the package for the cells and the metadata (Codex review 15), checking
@@ -414,6 +413,8 @@ export async function runWorkbookDsl(
               : normalized.op === 'subtotal'
                 ? expandSubtotal(normalized, adapter.getSnapshot())
                 : [normalized]
+    // no await from here to the sort: a conversion running beside it sets its own region
+    setSortLocale(regionLocale())
     const labelsBefore = labels.length
     for (const op of expanded) {
       ops.push(op)

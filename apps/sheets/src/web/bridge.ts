@@ -14,7 +14,6 @@ import { createBrowserServices } from './browser-services'
 import { contentDigest } from '@gladoffice/platform/content-digest'
 import { region } from '@gladoffice/platform/region'
 import { regionFormats, useRegionFormats } from '@gladoffice/sheets-core/region-formats'
-import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 import type { Repaired, TextOpened } from './engine-tasks'
 import { importable, isGladsheet, MIME, type CsvSource, type Source } from './importable'
 import type { CsvChoice } from '@gladoffice/xlsx-gateway/glad/csv-import'
@@ -269,7 +268,6 @@ export async function createSheetsBridge(
     // the Region's formats for this workbook (spreadsheet.md, Region formats)
     const code = region()
     useRegionFormats(code)
-    setSortLocale(regionFormats().locale)
     if (csv) {
       const opened = await client.run<TextOpened<Record<string, unknown>> | null>(
         'openText',

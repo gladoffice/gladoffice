@@ -711,11 +711,13 @@ last column (XFD) are LET names, not a column range`.
     come from `Intl`; Excel's one-letter `a/p` shows `a` or `p` in every region, as in Excel;
     a long date keeps the words `Intl` writes around it, an era too (`ค.ศ.` in Thailand);
   - the Format Cells dialog's preview shows its sample as the grid does;
-  - Sort (the ribbon, the menu, the assistant's `sortRange`) and `GROUPBY` order texts by the region's
-    language, digits in a sorted text by their number (`setSortLocale`,
-    `@gladoffice/xlsx-gateway/glad/text-order`): `follows the Region's language`,
-    `sort orders text as the assistant does, in the Region's language`. The CLI's `sortRange` takes the
-    computer's region, which is the app's default too;
+  - Sort (the ribbon, the menu, the assistant's `sortRange`) and `GROUPBY` have one order of texts: the
+    region's language, digits by their number (`item 2` before `item 10`)
+    (`@gladoffice/xlsx-gateway/glad/text-order`, set by `useRegionFormats`): `follows the Region's
+language`, `sort orders text as the assistant does, in the Region's language`, `GROUPBY orders its
+keys as Sort does`, `texts sort in the Region's language, in English without one`. The CLI's and the
+    MCP server's `sortRange` takes the computer's region, whatever ran before in the process: `sortRange
+keeps the computer's order after a conversion's region and after a DOM`;
   - `convert xlsx→csv --formatted` writes a formula the file stores without a value by its
     format, as the grid shows it (without `--formatted` the CLI writes values: conversions.md,
     Workbook to CSV values). One MCP server takes conversions that use a region one at a time, so each

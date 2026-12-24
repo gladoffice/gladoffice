@@ -14,6 +14,8 @@ import {
   type ChartGridValue,
   type SheetVisual,
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { regionLocale } from '@gladoffice/platform/region'
+import { setSortLocale } from '@gladoffice/xlsx-gateway/glad/text-order'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import {
   workbookOperationSchema,
@@ -236,6 +238,7 @@ export async function expandFormulaSort(
       reject,
     )
   }
+  setSortLocale(regionLocale())
   try {
     const writes = sortWithFormulas(
       { range, byColumn, order, ...(thenBy ? { thenBy } : {}), hasHeader },
