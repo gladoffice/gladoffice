@@ -7,12 +7,15 @@ const quote = (text: string) => {
   return `"${chars.length > LENGTH ? `${chars.slice(0, LENGTH).join('')}…` : text}"`
 }
 
+const hasLetter = (text: string) => /\p{L}/u.test(text)
+
 /**
  * What a PDF export says of the words that are in its page pictures only (`pictureTexts` of
  * `@gladoffice/pdf-text`; docs/spec/conversions.md, Export front door): none for no such word.
  */
 export function pictureTextNote(texts: readonly string[]): string | undefined {
-  const all = [...new Set(texts)]
+  // an axis would fill the few places with its numbers
+  const all = [...new Set(texts)].sort((a, b) => Number(hasLetter(b)) - Number(hasLetter(a)))
   if (!all.length) return undefined
   const count =
     all.length === 1

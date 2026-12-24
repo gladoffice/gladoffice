@@ -14,3 +14,9 @@ it('names the texts search does not find, each once, the first five', () => {
   expect(many).toContain('"a", "b", "c", "d", "e", …')
   expect(pictureTextNote(['x'.repeat(100)])).toContain(`"${'x'.repeat(60)}…"`)
 })
+
+it('names words before the numbers of an axis', () => {
+  expect(pictureTextNote(['0', '10', '20 %', '30', '40', '50', 'Q1', 'Sales'])).toContain(
+    '"Q1", "Sales", "0", "10", "20 %", …',
+  )
+})

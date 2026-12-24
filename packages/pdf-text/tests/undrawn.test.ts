@@ -3,6 +3,7 @@
 // Characters no face draws stay in the page picture on their own (src/words.ts,
 // `keepUndrawnInPicture`), so the rest of their text node is still real text.
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { toBase64 } from '@gladoffice/platform/base64'
 import { keepUndrawnInPicture, pictureTexts, readWords } from '../src'
 import { layOut, localLoader } from './helpers'
 
@@ -36,6 +37,22 @@ describe('pictureTexts', () => {
     )
     expect(words.map((word) => word.text)).toEqual(['Read', '•'])
     expect(left).toEqual(['North 12', 'สวัสดี and Latin'])
+  })
+
+  it('lists the words of an SVG picture that shows', () => {
+    layOut()
+    const svg = (text: string) =>
+      `<svg xmlns="http://www.w3.org/2000/svg"><text>${text}</text><text>•</text></svg>`
+    const url = (text: string) => `data:image/svg+xml,${encodeURIComponent(svg(text))}`
+    const box = (y: number) => `data-rect="0,${y},300,40"`
+    document.body.innerHTML =
+      `<div data-rect="0,0,400,100" style="overflow-x: visible; overflow-y: visible">` +
+      `<img ${box(0)} src="data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(svg('Q1 <tspan>Größe</tspan>')))}">` +
+      `<svg ${box(20)}><image ${box(20)} href="${url('Filled')}"/></svg>` +
+      `<img ${box(20)} src="data:image/png;base64,AAAA"><img ${box(20)} src="data:image/svg+xml,width=100%">` +
+      `<img ${box(20)} style="opacity: 0" src="${url('Unseen')}"><img ${box(200)} src="${url('Off')}"></div>`
+    const page = document.body.firstElementChild as HTMLElement
+    expect(pictureTexts(page, new Set())).toEqual(['Q1 Größe', 'Filled'])
   })
 })
 
