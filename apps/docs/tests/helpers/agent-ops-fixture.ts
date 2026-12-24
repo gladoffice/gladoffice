@@ -65,6 +65,7 @@ export function fixture(
   let begun = false
   const call = async (name: string, input: Record<string, unknown>): Promise<ToolExecution> => {
     if (!begun) {
+      await adapter.surface.inspect({})
       value(await adapter.surface.beginRun({ runId: 'run', attachmentIds }))
       begun = true
     }

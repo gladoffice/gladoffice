@@ -221,6 +221,7 @@ export function viewerAgent(
     domain: 'viewer',
     systemPrompt: () => VIEWER_SYSTEM_PROMPT,
     tools: () => tools,
+    now: () => [],
     selection: () => null,
     summarize: () => '',
     async document() {

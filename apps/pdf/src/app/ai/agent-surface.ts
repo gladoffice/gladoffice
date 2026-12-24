@@ -285,6 +285,15 @@ function labelled(tool: string, input: Record<string, unknown>): Record<string, 
   }
 }
 
+/** The gate's refusal as the kind that shows the person no error dialog. */
+function checkLook(run: AgentSurfaceRun<PdfAgentSelection>): void {
+  try {
+    run.check();
+  } catch (error) {
+    throw new PdfAgentFailure('stale', (error as Error).message);
+  }
+}
+
 export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): PdfAgentSurface {
   const runs = new Map<string, RunEdits>();
   /** Counts edits that bypass the PDF history (text typed in edit mode). */
@@ -378,6 +387,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     const pageCount = state.pages.length;
     const assertCurrent = () => {
       if (run.signal.aborted) throw new PdfAgentFailure('stale', 'The run was stopped.');
+      if (listed?.effect === 'edit') checkLook(run);
       const now = documentStore.getState();
       if (now.doc !== doc || now.sourceGeneration !== sourceGeneration || doc.isDisposed)
         throw new PdfAgentFailure('stale', 'The PDF was replaced.');
@@ -553,13 +563,11 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     systemPrompt: () => SYSTEM_PROMPT,
     tools: (selection) => advertised(catalog(selection)),
     // the history's last step: the document also counts repairs the editor makes by itself
-    places: {
-      now: () => historyStore.getState().past.at(-1),
-      used: (call) => /"(?:pages?|after|beforePage|order)":/.test(JSON.stringify(call.input)),
-      shown: /^(pdf_read_pages|pdf_text_search|pdf_\w+_list|render)$/,
-      words: 'page numbers',
-      read: 'pdf_pages_list or pdf_read_pages',
-    },
+    now: () => [
+      documentStore.getState().sourceGeneration,
+      historyStore.getState().past.at(-1),
+      unrecorded,
+    ],
     // A selection comes from the PDF's own Ask AI capture, never the dock's inspect.
     selection: () => null,
     summarize: (selection) => {
@@ -596,7 +604,9 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     },
     async execute(call, run) {
       try {
-        return await execute(call, run);
+        const edits =
+          catalog(run.selection).find((c) => c.tool.name === call.name)?.effect === 'edit';
+        return await (edits ? run.commit(() => execute(call, run)) : execute(call, run));
       } catch (error) {
         if (error instanceof PdfAgentFailure) {
           const pageCount = documentStore.getState().pages.length;

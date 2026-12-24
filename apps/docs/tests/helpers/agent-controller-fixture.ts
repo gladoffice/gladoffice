@@ -89,6 +89,7 @@ export async function fixture(input: JSONContent[] | string = PARAGRAPHS) {
     stores,
   })
   disposals.push(() => adapter.dispose())
+  await adapter.surface.inspect({})
   value(await adapter.surface.beginRun({ runId: 'run', attachmentIds: [] }))
   let n = 0
   const call = async (name: string, input: Record<string, unknown>) => {

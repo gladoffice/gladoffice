@@ -6,13 +6,6 @@ import type { Transaction } from '@tiptap/pm/state'
 import type { HeadingRef } from './headings'
 
 /**
- * Marks a transaction that only shows layout results (contents page numbers after a
- * repagination): no one's edit, so the AI's Undo run does not count it as a later edit
- * (docs/spec/docs-shared-agent.md).
- */
-export const LAYOUT_ONLY_META = 'gladofficeLayoutOnly'
-
-/**
  * Backfill tocLine fieldDisplay pages from freshly measured heading pages.
  *
  * `displays` is aligned with `headings` (document order): one formatted page
@@ -24,8 +17,7 @@ export const LAYOUT_ONLY_META = 'gladofficeLayoutOnly'
  * heading's page (extras reuse the last one, matching a stale TOC with more
  * lines than headings).
  *
- * Returns true when `tr` gained at least one node update; `tr` is then marked
- * `LAYOUT_ONLY_META`.
+ * Returns true when `tr` gained at least one node update.
  */
 export function applyTocPageDisplays(
   doc: PmNode,
@@ -64,6 +56,5 @@ export function applyTocPageDisplays(
     })
     changed = true
   })
-  if (changed) tr.setMeta(LAYOUT_ONLY_META, true)
   return changed
 }

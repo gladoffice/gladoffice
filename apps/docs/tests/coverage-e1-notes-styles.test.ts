@@ -58,6 +58,7 @@ async function openRun() {
     stores: doc.agentStores,
   })
   cleanup.push(() => agent.dispose())
+  await agent.surface.inspect({})
   ok(await agent.surface.beginRun({ runId: 'e1', attachmentIds: [] }))
   const offered = ok(await agent.surface.inspect({})).manifest.tools.map((tool) => tool.name)
   let seq = 0

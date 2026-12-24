@@ -27,6 +27,7 @@ import { deleteComment } from '../utils/comments'
 import { clamp, onDevicePixels } from '../utils/geometry'
 import type { SnapLine } from '../utils/snapping'
 import { clonePageWithNewIds, resizeDocument } from '../utils/resize'
+import { amendedStamp } from './edit-stamp'
 import { stackAdded } from './stack'
 import { copiedSlides, copySlides, pastedPages } from './slideClipboard'
 import { copiedElements, copyElements } from './shared-copy'
@@ -474,8 +475,7 @@ class EditorStore {
     this.future = this.future.map(amend)
     // a new stamp: the shell counts the change as a revision, also while the document is
     // already unsaved, so a save written before it never marks it saved (shell.md, Save state)
-    const stamp = Math.max(Date.now(), this.doc.updatedAt + 1)
-    this.doc = produce(amend(this.doc), (draft) => void (draft.updatedAt = stamp))
+    this.doc = produce(amend(this.doc), (d) => void (d.updatedAt = amendedStamp(d.updatedAt)))
     this.dirty = true
     return true
   }

@@ -26,6 +26,7 @@ async function setup(options: { selection?: boolean; bytes?: Uint8Array } = {}) 
   const selectionId = options.selection
     ? surface.captureSelection(pdfSelection('One True', [1]))!
     : undefined;
+  await surface.inspect({});
   expect(
     await surface.beginRun({
       runId: 'run',
@@ -181,6 +182,7 @@ it('PDF agent replaces a multi-line selection line by line in one history entry'
   const selectionId = surface.captureSelection(
     pdfSelection('first line of text,\r\nand the second line.', [1]),
   )!;
+  await surface.inspect({});
   await surface.beginRun({ runId: 'run', attachmentIds: [], selectionId });
   expect(
     await execute('pdf_replace_selection', {
@@ -199,6 +201,7 @@ it('PDF agent refuses a multi-line replacement with a different number of lines'
   const selectionId = surface.captureSelection(
     pdfSelection('first line of text,\r\nand the second line.', [1]),
   )!;
+  await surface.inspect({});
   await surface.beginRun({ runId: 'run', attachmentIds: [], selectionId });
   expect(
     await execute('pdf_replace_selection', { replacement: 'one long rewritten sentence.' }),

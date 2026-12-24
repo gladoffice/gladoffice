@@ -125,6 +125,7 @@ function open(doc: ArtboardDocument) {
 async function apply(runId: string, ops: unknown[], source = deck()) {
   const { agent, value } = open(source)
   const before = serializeDoc(editor.doc)
+  await agent.inspect({})
   value(await agent.beginRun({ runId, attachmentIds: [] }))
   const result = value(
     await agent.execute({ runId, call: { id: 'c1', name: 'design_apply', input: { ops } } }),
@@ -877,6 +878,7 @@ describe('design ops through the artboard agent surface', () => {
     source.pages[1]!.elements = [createText({ text: '{{Name}}' })]
     const { agent, value } = open(source)
     const runId = 'badges'
+    await agent.inspect({})
     value(await agent.beginRun({ runId, attachmentIds: [] }))
     const call = async (id: string, ops: unknown[]) =>
       JSON.parse(
@@ -1013,6 +1015,7 @@ describe('design ops through the artboard agent surface', () => {
     expect(serializeDoc(editor.doc)).toBe(before)
     // design_read gives the Info
     const { agent, value } = open({ ...source, info })
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'read', attachmentIds: [] }))
     const read = value(
       await agent.execute({ runId: 'read', call: { id: 'r', name: 'design_read', input: {} } }),
@@ -1366,6 +1369,7 @@ describe('design ops refuse what the editor would not make', () => {
   it('an op that removes the page on show shows the last one left', async () => {
     const { agent, value } = open(deck())
     editor.setPageIndex(2)
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'shown', attachmentIds: [] }))
     const ops = [{ op: 'removeSection', id: 's2', withSlides: true }]
     const result = value(
@@ -1393,6 +1397,7 @@ describe('design ops refuse what the editor would not make', () => {
     }
     expect(checkDesign(imported).errors).toEqual([expect.stringMatching(/c: invalid animation/)])
     const { agent, value } = open(imported)
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'imported', attachmentIds: [] }))
     const result = value(
       await agent.execute({
@@ -1415,6 +1420,7 @@ describe('design ops refuse what the editor would not make', () => {
 
   it('write_design takes the fields addElement takes, nothing else', async () => {
     const { agent, value } = open(deck())
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'describe', attachmentIds: [] }))
     const before = serializeDoc(editor.doc)
     const fade = { effect: 'spin', duration: 50, delay: 0, trigger: 'auto', order: 0 }
@@ -1446,6 +1452,7 @@ describe('design ops refuse what the editor would not make', () => {
     expect(result.isError).toBeFalsy()
     // a surface of its own reads what the run left
     const { agent: reader, value } = open(editor.doc)
+    await reader.inspect({})
     value(await reader.beginRun({ runId: 'read', attachmentIds: [] }))
     const read = value(
       await reader.execute({
@@ -1503,6 +1510,7 @@ describe('ops that name an element and a page', () => {
   /** two design_apply calls in one run on the fixture deck */
   async function twoBatches(first: unknown[], second: unknown[]) {
     const { agent, value } = open(deck())
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'pages', attachmentIds: [] }))
     const call = async (id: string, ops: unknown[]) =>
       JSON.parse(
@@ -1579,6 +1587,7 @@ describe('ops that name an element and a page', () => {
     site.kind = 'site'
     const { agent, value } = open(site)
     const before = serializeDoc(editor.doc)
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'site', attachmentIds: [] }))
     const reply = value(
       await agent.execute({

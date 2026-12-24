@@ -32,6 +32,8 @@ interface MergeWorkbooksDeps {
   runtime: UniverRuntime
   lazyWorkbookRef: { readonly current: LazyWorkbookState | null }
   setMessage: (message: string) => void
+  /** asked once every source is read, right before the workbook changes: a throw stops the merge */
+  ready?: () => void
 }
 
 /** Excel's sheet-name cap; the save path's sheetNameSchema enforces the same limit. */
@@ -224,6 +226,7 @@ async function mergeSourcesIntoCurrent(
         reads.push(await readSourceSheet(file, sheetMeta))
       }
     }
+    deps.ready?.()
     const undoBatch = beginUndoBatch(runtime, { userAction: true })
     try {
       // Every new sheet first, then their contents: the batch's Undo runs newest first, so

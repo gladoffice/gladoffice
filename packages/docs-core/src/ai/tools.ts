@@ -33,18 +33,11 @@ import {
   type NumIds,
   type SelectionScope,
 } from './protocol'
-import {
-  fail,
-  markDocSeen,
-  editedExternally,
-  staleSummaryOf,
-  STALE_DOC_ERROR,
-  resolveWritePosition,
-} from './tools/tool-helpers'
+import { fail, resolveWritePosition } from './tools/tool-helpers'
 import { executeAsyncTool, headerFooterPicture, setPictureWatermark } from './tools/image-tools'
 import { executeSyncTool } from './tools/sync-tool'
 export { AGENT_TOOLS } from './tools/agent-tools'
-export { markDocSeen, carryDocSeen, resolveWritePosition } from './tools/tool-helpers'
+export { resolveWritePosition } from './tools/tool-helpers'
 export { sniffImageMime } from './tools/image-tools'
 
 /**
@@ -218,8 +211,6 @@ export function executeTool(
       ),
     )
   const scope = frozen && frozen.doc === editor.state.doc ? frozen.scope : null
-  const staleSummary = staleSummaryOf(call)
-  if (staleSummary && editedExternally(editor)) return fail(staleSummary(), STALE_DOC_ERROR)
   // some edits have no revision form here (headers, notes, page setup…): the answer says so
   const tracked =
     (track || editor.storage.trackChanges?.enabled) && !NOT_CONTENT.test(call.name)
@@ -233,18 +224,8 @@ export function executeTool(
     recordedChanges(editor.state.doc) !== tracked
       ? exec
       : { ...exec, output: `${exec.output}\n${UNTRACKED_NOTE}` }
-  const settle = (exec: ToolExecution): ToolExecution => {
-    const readsDoc =
-      call.name === 'get_document_context' ||
-      call.name === 'read_blocks' ||
-      call.name === 'find_text'
-    if (exec.mutated || (readsDoc && !exec.isError)) markDocSeen(editor)
-    return noted(exec)
-  }
   // Async tools take a separate Promise branch; the other sync tools keep returning
-  // synchronously (doesn't break existing tests). No settle here: marking the doc
-  // seen after the long download would baptize user edits made meanwhile —
-  // insert_image maintains the baseline itself right at its synchronous write.
+  // synchronously (doesn't break existing tests).
   if (
     call.name === 'insert_image' ||
     call.name === 'insert_picture' ||
@@ -288,7 +269,7 @@ export function executeTool(
         if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
         throw error
       })
-  return settle(
+  return noted(
     executeSyncTool(editor, call, numIds, track, scope, comments, hf, pageSetup, extras, notes),
   )
 }
@@ -356,7 +337,6 @@ async function writeDocument(
   } else {
     insertBlocksAfter(editor, draft.indexBefore(), nodes, track)
   }
-  markDocSeen(editor)
   const note = result.truncated
     ? ' The stream ended early, so the content is INCOMPLETE (the user chose to keep it): the tail is missing. Say so and offer to finish the missing sections with write_document (afterBlockIndex at the end) or insert_content.'
     : ''

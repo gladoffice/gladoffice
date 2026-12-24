@@ -60,6 +60,7 @@ async function fixture(hostExtras: Partial<AgentHostPort> = {}, aiAvailable = tr
   let sequence = 0
   const begin = async (attachmentIds: string[] = []) => {
     const runId = `run-${++sequence}`
+    await binding.surface.inspect({})
     value(await binding.surface.beginRun({ runId, attachmentIds }))
     return { runId }
   }

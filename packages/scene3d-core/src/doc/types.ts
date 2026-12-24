@@ -176,4 +176,6 @@ export interface ApplyOptions {
    * intensity, a camera's field of view) also sets a key there, in the same undo step.
    */
   autoKey?: number
+  /** asked when the batch's turn in the queue comes: a throw stops it */
+  ready?(): void
 }

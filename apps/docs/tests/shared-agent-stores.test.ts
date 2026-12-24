@@ -127,6 +127,7 @@ it('reference insertions preserve the captured selection', async () => {
     editor.commands.setTextSelection({ from: 1, to: 6 })
     const selection = value(f.adapter.captureSelection())
     editor.commands.setTextSelection(editor.state.doc.content.size - 1)
+    await f.adapter.surface.inspect({})
     value(
       await f.adapter.surface.beginRun({
         runId: 'run',
@@ -157,6 +158,7 @@ it('Undo run and one Redo restore references across history pruning', async () =
   for (let i = undoDepth(editor.state); i < 120; i++)
     editor.view.dispatch(closeHistory(editor.state.tr.insertText('x', 1)))
   expect(undoDepth(editor.state)).toBe(120)
+  await f.call('list_sources', {})
   const before = editor.getJSON()
   const { tag } = JSON.parse((await f.call('add_source', { title: 'Notes' })).output)
   await f.call('insert_citation', { tag })
@@ -184,6 +186,7 @@ it('a generated source tag can be cited after reopening the document', async () 
   })
   expect(opened).toBe(true)
   f.adapter.refresh()
+  await f.adapter.surface.inspect({})
   value(await f.adapter.surface.beginRun({ runId: 'run', attachmentIds: [] }))
   await f.call('insert_citation', { tag })
   expect(f.controller.editor.state.doc.textContent).toContain(`(${author}, 2026)`)
@@ -302,6 +305,7 @@ it('a manual comment edit after an AI run keeps it and still lets older edits un
   const editor = f.controller.editor
   value(await f.adapter.surface.endRun({ runId: 'run' }))
   editor.view.dispatch(closeHistory(editor.state.tr.insertText('Mine ', 1)))
+  await f.adapter.surface.inspect({})
   value(await f.adapter.surface.beginRun({ runId: 'run2', attachmentIds: [] }))
   const added = value(
     await f.adapter.surface.execute({
@@ -428,6 +432,7 @@ it("set_track_changes switches the document's Track Changes mode outside the run
   // a document protected for tracked changes keeps tracking
   f.controller.setProtection({ enforced: true, edit: 'trackedChanges' })
   flushSync()
+  await f.adapter.surface.inspect({})
   value(await f.adapter.surface.beginRun({ runId: 'forced', attachmentIds: [] }))
   const off = value(
     await f.adapter.surface.execute({

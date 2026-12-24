@@ -15,6 +15,7 @@ import {
   AgentSurfaceError,
   createAgentSurface,
   SAVE_THROUGH_WORKSPACE,
+  type AgentSurfaceRun,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface'
 import { guideTool, opNamesArray } from '@gladoffice/platform/op-catalog'
@@ -227,12 +228,18 @@ export function createSceneAgentSurface(
   let changes = 0
   const off = doc.onChange(() => changes++)
 
-  async function apply(ops: unknown, runId: string): Promise<ToolExecution> {
+  async function apply(
+    ops: unknown,
+    { id: runId, check, commit }: AgentSurfaceRun<string[]>,
+  ): Promise<ToolExecution> {
     const run = runs.get(runId)
-    const result = await applyOps(doc, ops, {
-      recipes,
-      ...(hooks.library ? { library: hooks.library } : {}),
-    })
+    const result = await commit(() =>
+      applyOps(doc, ops, {
+        recipes,
+        ready: check,
+        ...(hooks.library ? { library: hooks.library } : {}),
+      }),
+    )
     if (!result.applied)
       return {
         output: JSON.stringify(result),
@@ -276,6 +283,7 @@ export function createSceneAgentSurface(
               }
             : entry,
         ),
+    now: () => [doc.stepId],
     selection: () => {
       const ids = hooks.selection?.() ?? []
       return ids.length ? [...ids] : null
@@ -336,7 +344,7 @@ export function createSceneAgentSurface(
         case 'guide':
           return { ...(await sceneGuide(call.input.topic, recipes)), summary: 'Read the guide' }
         case 'model3d_apply':
-          return apply(call.input.ops, run.id)
+          return apply(call.input.ops, run)
         default:
           throw new AgentSurfaceError('unsupported', `Unknown tool ${call.name}.`)
       }

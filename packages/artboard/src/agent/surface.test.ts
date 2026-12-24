@@ -518,42 +518,57 @@ describe('artboard agent surface', () => {
     await run.end()
   })
 
-  it('ops by page index after the user moved the pages are refused until the agent reads again', async () => {
+  it('every edit after the user added a page is refused, with the page, then goes through', async () => {
     const slides = deck()
     slides.pages.push(createPage())
-    const { begin } = open(slides)
-    const run = await begin('pages')
-    const second = editor.doc.pages[1]!.id
-    editor.mapDocument((d) => void d.pages.unshift(createPage()))
-    const now = editor.doc
-    const messages: string[] = []
+    const { agent, begin } = open(slides)
+    await begin('pages')
+    let turn = 0
+    const call = (name: string, input: Record<string, unknown>) =>
+      agent.execute({ runId: 'pages', call: { id: `c${++turn}`, name, input, turn } })
+    const mine = createText({ text: 'My own slide', width: 400, color: '#111111' })
     for (const [name, input] of [
       ['design_apply', { ops: [{ op: 'deleteSlide', page: 1 }] }],
-      ['design_apply', { ops: [{ op: 'addPage', after: 1 }] }],
-      ['design_apply', { ops: [{ op: 'movePage', page: second, to: 0 }] }],
       ['set_slide_notes', { page: 1, text: 'Wrong slide' }],
-      ['add_slide', { after: 1 }],
       // a rewrite of every page would take the new one away
       ['write_design', { document: {} }],
     ] as const) {
-      const refused = await run.call(name, input)
+      editor.mapDocument((d) => void d.pages.unshift({ ...createPage(), elements: [mine] }))
+      const now = editor.doc
+      const refused = await call(name, input)
       expect(refused).toMatchObject({ ok: false, code: 'stale' })
-      messages.push(refused.ok ? '' : refused.message)
+      expect(!refused.ok && refused.message).toContain('My own slide')
+      expect(editor.doc).toBe(now)
+      expect(
+        await call('design_apply', {
+          ops: [{ op: 'setFill', page: 0, fill: `#0000a${turn % 10}` }],
+        }),
+      ).toMatchObject({ ok: true, value: { mutated: true } })
     }
-    expect(messages[0]).toContain('design_read')
-    expect(editor.doc).toBe(now)
-    // an id still names its page
-    expect(
-      await run.call('design_apply', { ops: [{ op: 'setFill', page: second, fill: '#00aa88' }] }),
-    ).toMatchObject({ ok: true, value: { mutated: true } })
-    expect(await run.call('set_slide_notes', { page: 2, text: 'x' })).toMatchObject({ ok: false })
-    await run.call('design_read', {})
-    expect(await run.call('set_slide_notes', { page: 2, text: 'Second' })).toMatchObject({
-      ok: true,
-      value: { mutated: true },
+    // the numbers of the document as it was named
+    expect(await call('set_slide_notes', { page: 4, text: 'Second' })).toMatchObject({ ok: true })
+    expect(editor.doc.pages[4]!.notes).toBe('Second')
+  })
+
+  it('a deck built after the first look is no trap: a read opens it, and its rewrite goes through', async () => {
+    const { agent, begin } = open(deck())
+    await agent.inspect({})
+    editor.mapDocument((d) => {
+      for (let page = 0; page < 24; page++) {
+        const lines = Array.from({ length: 12 }, (_, line) =>
+          createText({
+            text: `My own line ${page}.${line} with some words`,
+            width: 400,
+            color: '#111111',
+          }),
+        )
+        d.pages.push({ ...createPage(), elements: lines })
+      }
     })
-    expect(editor.doc.pages.find((p) => p.id === second)!.notes).toBe('Second')
-    await run.end()
+    const run = await begin('rewrite')
+    const text = { type: 'text', text: 'New', x: 0, y: 0, width: 200, height: 40 }
+    const document = { kind: 'deck', width: 1920, height: 1080, pages: [{ elements: [text] }] }
+    expect(await run.call('write_design', { document })).toMatchObject({ ok: true })
   })
 
   it("a website's generated pages are no edit of the user's", async () => {
@@ -967,6 +982,7 @@ describe('artboard agent surface', () => {
       'svg_asset_search',
     ])
     expect(context.document).toContain('Slide Master view is open')
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'master', attachmentIds: [] }))
     const refused = await agent.execute({
       runId: 'master',

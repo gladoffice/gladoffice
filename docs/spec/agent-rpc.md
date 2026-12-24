@@ -21,13 +21,15 @@ this editor yet" in the dock.
 
 ```ts
 interface AgentSurface {
-  inspect(request: { selectionId?: string }): Promise<Reply<AgentContext>>
+  // reader: which AI asks, where several share one document (Places)
+  inspect(request: { selectionId?: string; reader?: string }): Promise<Reply<AgentContext>>
   beginRun(request: {
     runId: string
     selectionId?: string
     attachmentIds: string[]
     // a run the bridge's control begins: it never calls the user's provider (ai.md)
     outside?: boolean
+    reader?: string
   }): Promise<Reply<null>>
   execute(
     request: { runId: string; call: AgentToolCall },
@@ -142,57 +144,60 @@ Docs, Sheets and PDF ([pdf-agent.md](pdf-agent.md)).
 
 ## Places
 
-A model names lines, cells and pages by number, as it last saw them: in its context, in a
-read or after its own edit. An edit the person makes moves them, and the person's edit always
-wins: an edit tool's call that names such a place is then refused as `stale`, nothing changes,
-and the message says what may have moved and which tool to read with. A read clears it, so the
-run goes on. The host's `places` (`AgentPlaces`) says what to compare, which calls name a place
-and which tools show them; the helper does the rest. The run's own edits and its Undo run move
-nothing the model does not know:
+The person edits while an AI works. An AI never overwrites or deletes what the person did since
+it last looked, and never hits another place because the person's change moved things. One gate
+in `createAgentSurface`, which every tool call passes, keeps this for every editor; no tool, op or
+number is named anywhere:
 
-- An edit that names no place (text found by its words, an element by its id) still runs,
-  but it does not show the model what the person changed: places stay refused.
-- The dock's `inspect` during a run (its own look at the context) does not clear it.
-- The app's own assistant and an outside AI are told apart (`outside` in `inspect` and
-  `beginRun`): what one read or edited, the other has not seen.
-- A tool that waits (a picture, a template, speech) asks again with `run.assertPlaces()` as it
-  commits; it refuses a run that ended meanwhile (Stop, a timeout) as well.
-- From the third refusal of a run the message no longer says to read again: it says that the
-  user is still editing and asks the model to stop and say what is done and what is left. A
-  person who keeps typing would otherwise keep the model going, one paid request after another.
-- A call that will be refused is not asked about (`assess` answers null).
+- Every host gives **`now()`**: the document's content as identities (its tree, its stores, its
+  last history step) that differ after every change of the content. It stays the same for what is
+  nobody's edit: selection, scrolling, zoom, layout, spelling marks, autosave, recalculation and a
+  result that arrives late from an edit already made. The type requires it.
+- A tool changes the document only inside **`run.commit(write)`**. The gate knows by it which
+  changes are the AI's own; every other change is the person's, or another AI's. A tool that waits
+  while it writes calls `run.check()` again right before the change.
+- **An edit call is refused** (`stale`) when the content changed since its caller's last look, at
+  its start and again in `run.commit`. Each caller is a reader of its own: the app's assistant, and
+  one per workspace control (each outside AI, a dock or Home acting on another tab). A caller that
+  has never looked reads first.
+- **The refusal says what changed**, from the host's optional `changes(before, now)`, up to 8,000
+  characters. Without it, or when it is longer, the refusal only says that the document changed.
+- **What counts as a look:** the context (`inspect`), any answer of a read tool, an own edit, and a
+  refusal that printed the whole change. An answer counts from the model's next turn on (`turn` in
+  the call): calls written in one turn were written before its answers. An outside AI's calls carry
+  no turn, so a call counts what its caller had been answered when it arrived, and a refusal is no
+  look for it: it reads again. A read after a change says what changed as well, so a read of
+  another part, or a cut one, hides nothing.
+- **The end.** A refusal counts when the person changed something since the refusal before it; an
+  edit that goes through starts the count again. The third says that the user is still editing and
+  asks the model to stop. After it, a read opens the gate as before.
+- Undo run is the caller's own change. The dock's `inspect` during its run shows the model nothing,
+  and neither does a call the app makes itself (`turn: 'app'`, the design review), whose answer names
+  no change. A call that will be refused is not asked about (`assess` answers null).
 
-| Editor      | Changes when                           | Calls that name a place                                                         |
-| ----------- | -------------------------------------- | ------------------------------------------------------------------------------- |
-| Code & Text | the text changes                       | `text_apply` with any op but `replaceText`                                      |
-| Artboard    | pages are added, removed or moved      | ops with a page index, `movePage`; `write_…` and `apply_template` (whole pages) |
-| Sheets      | the person makes any undoable step     | `propose_operations`                                                            |
-| PDF         | the person makes a step of the history | edits with page numbers                                                         |
-| Music       | the score changes                      | `music_apply`                                                                   |
-| Audio       | the tracks or labels change            | `audio_apply`                                                                   |
+| Editor      | `now()`                                                       | Names the change       |
+| ----------- | ------------------------------------------------------------- | ---------------------- |
+| Code & Text | the text                                                      | the changed lines      |
+| Artboard    | the stamp of the last edit                                    | the changed pages      |
+| Docs        | the body without layout-only updates, and the document stores | the changed blocks     |
+| Music       | the score                                                     | the changed text lines |
+| Sheets      | the last undo step                                            | no                     |
+| PDF         | the last history step, and text typed in edit mode            | no                     |
+| Audio       | tracks, labels and tags                                       | no                     |
+| SVG         | the drawing                                                   | no                     |
+| Image       | the last history step                                         | no                     |
+| 3D          | the last step                                                 | no                     |
+| Viewers     | never changes                                                 | no                     |
 
-A website's generated pages, which the store makes by itself, are not counted (`a website's
-generated pages are no edit of the user's`, `packages/artboard/src/agent/surface.test.ts`).
-Docs has its own check of block indexes ([docs-shared-agent.md](docs-shared-agent.md), Edits by
-block index).
+The document's Info (title, author) is not part of `now()` in Docs and Sheets, nor are a sheet's
+page setup, theme and protection: they are no undo step there.
 
-- `an edit by a place the person moved is refused until the model reads, also after a wait`
-  (`packages/platform/tests/agent-surface.test.ts`)
-- `a run refused after the user typed reads again and goes on`
-  (`packages/ai-web/tests/agent-skill.test.ts`)
-- `ops by line number after the user typed are refused until the agent reads again`
-  (`apps/code/tests/agent-surface.test.ts`)
-- `ops by page index after the user moved the pages are refused until the agent reads again`
-  (`packages/artboard/src/agent/surface.test.ts`)
-- `cell addresses after a manual edit are refused until the agent reads again`
-  (`apps/sheets/tests/shared-agent.test.ts`)
-- `page numbers after a manual edit are refused until the agent reads again`
-  (`apps/pdf/tests/app/pdf-agent-document.test.ts`)
-- `bar numbers after a manual edit are refused until the agent reads again`
-  (`apps/music/tests/surface.test.ts`)
-- `seconds after a manual edit are refused until the agent reads again`, `an edit still working
-when its run ends, or when the person edits, changes nothing`
-  (`apps/audio/tests/agent.test.ts`)
+Acceptance: every editor runs one contract on its own surface
+(`packages/platform/tests/agent-gate-contract.ts`): `an edit after the person changed something is
+refused once, then goes through`, `a read and an edit written in one turn overwrite nothing`,
+`what is nobody's edit refuses nothing`, `an untouched document refuses none of 200 calls`, `the
+person, two AIs and Undo: an edit goes through only when its AI was told of every change`. An editor
+without it fails `apps/web/tests/agent-gate-registry.test.ts`.
 
 ## RPC
 

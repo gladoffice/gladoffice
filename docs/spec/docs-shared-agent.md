@@ -442,16 +442,10 @@ finds ink on a page with text (no blank note).
 
 ## Edits by block index
 
-The model addresses blocks by index, as it last saw them: in the document context of
-the message, in a read (`read_blocks`, `find_text` and the other read tools) or after
-its own edit. When the user typed, inserted, deleted or undid blocks since then, a call
-whose input holds a block index (`startBlockIndex`, `afterBlockIndex`, `blockIndexes`…)
-is refused as `stale` with "the document changed since you last read it … read the
-blocks again", and nothing changes. A read clears it. Attribute-only changes (such as
-the AI-change highlight going away) do not count; selection-based edits are mapped and
-never refused this way.
-
-- `an edit by block index after the user changed the blocks is refused until the model reads again`
+The model addresses blocks by index, as it last saw them. An edit after the user changed the
+document is refused with the changed blocks in words ([agent-rpc.md](agent-rpc.md), Places),
+whatever it addresses and however: a block, the selection or a document-wide setting. Layout
+results (contents page numbers) and a large file's streamed tail are no one's change.
 
 Step summaries (the dock shows them as given) are in the interface language and never
 show block indexes: they count paragraphs and name the heading the range sits under
@@ -536,9 +530,9 @@ be undone alone and filled again at once, so neither Undo run nor the editor's U
 could get past it. Undo run counts the run's history events as they are created, including when a
 ribbon refresh closes a group. Pruning older history leaves that count intact.
 
-Layout-only field updates are not later edits. After a repagination the editor
-rewrites the page numbers of the contents lines (`applyTocPageDisplays`) outside the
-history and marks the transaction `LAYOUT_ONLY_META`; a run whose last edit left the
+What changes the document outside the history is no later edit. After a repagination the editor
+rewrites the page numbers of the contents lines (`applyTocPageDisplays`) that way, and a large
+file's tail is added that way as it loads; a run whose last edit left the
 document just before such an update still counts as the latest, so its next edit
 joins its event and Undo run still works (`a contents page-number refresh after the
 run's edit is not a later edit`).
@@ -841,7 +835,7 @@ and in `e2e/web/docs-header-footer.spec.ts`,
   `e2e/web/docs-ai-undo-run.spec.ts`)
 - `body tools preserve track changes and mapped edit queues`
 - `a manual edit while a tool prepares refuses the call`
-- `a captured selection follows manual edits made before and between tool calls`
+- `words typed in the captured selection are named before it is replaced, and it follows them`
 - `a captured image remains the AI deletion target after another paragraph changes`
 - `an unreleased selection keeps mapping while temporary captures are released`
 - `an active selection keeps mapping after its capture is released or evicted`

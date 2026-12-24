@@ -103,6 +103,7 @@ async function fixture(options: { writer?: boolean } = {}) {
   const begin = async () => {
     const runId = `run-${++sequence}`
     snapshot = { ...snapshot, status: 'running', runId }
+    await binding.surface.inspect({})
     value(await binding.surface.beginRun({ runId, attachmentIds: [] }))
     return { runId }
   }

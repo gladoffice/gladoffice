@@ -15,19 +15,13 @@ import {
   countWords,
   getSelectionScope,
 } from '@gladoffice/docs-core/ai/protocol'
-import {
-  AGENT_TOOLS,
-  executeTool,
-  markDocSeen,
-  type FrozenSelection,
-} from '@gladoffice/docs-core/ai/tools'
+import { AGENT_TOOLS, executeTool, type FrozenSelection } from '@gladoffice/docs-core/ai/tools'
 import { bindDocsHost } from '@gladoffice/docs-core/host'
 import type { AiTrack } from '@gladoffice/docs-core/ai/protocol'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { saveEditorDocx } from './helpers/save-editor'
 import type { Reply } from '@gladoffice/platform'
 import { unzipSync } from 'fflate'
-import { appendStreamedNodes } from '../src/renderer/file-actions'
 import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 
 /**
@@ -109,7 +103,6 @@ function docsSkill(editor: Editor): AgentSkill {
     systemPrompt: AGENT_SYSTEM_PROMPT,
     tools: AGENT_TOOLS,
     buildContext: () => {
-      markDocSeen(editor)
       frozen = { scope: getSelectionScope(editor), doc: editor.state.doc }
       return buildDocContext(editor, frozen.scope)
     },
@@ -412,75 +405,6 @@ describe('content read/write tools', () => {
   })
 })
 
-describe('external-edit guard (document freshness baseline)', () => {
-  const read = (editor: Editor) =>
-    executeTool(editor, { id: 'r', name: 'get_document_context', input: {} }, NUM_IDS)
-  const replace = (editor: Editor) =>
-    executeTool(
-      editor,
-      {
-        id: 'w',
-        name: 'replace_blocks',
-        input: { startBlockIndex: 1, endBlockIndex: 1, html: '<p>rewritten</p>' },
-      },
-      NUM_IDS,
-    )
-
-  it('a streamed load tail is not a user edit; a real edit after it still is', async () => {
-    const editor = createEditor(fixture())
-    await read(editor)
-    appendStreamedNodes(editor, [para('streamed tail')])
-    const written = await replace(editor)
-    expect(written.isError).toBeFalsy()
-    expect(editor.state.doc.child(1).textContent).toBe('rewritten')
-    editor.view.dispatch(editor.state.tr.insertText('typed by user ', 2))
-    appendStreamedNodes(editor, [para('later tail')])
-    const stale = await replace(editor)
-    expect(stale.isError).toBe(true)
-    expect(stale.output).toContain('edited by the user')
-  })
-
-  it('index-addressed writes fail after a user edit, and succeed again after a re-read', async () => {
-    const editor = createEditor(fixture())
-    await read(editor)
-    // simulate a manual user edit between tool calls
-    editor.view.dispatch(editor.state.tr.insertText('typed by user ', 2))
-    const stale = await executeTool(
-      editor,
-      {
-        id: 'w',
-        name: 'apply_ops',
-        input: { ops: [{ op: 'deleteBlocks', target: { blockIndexes: [3] } }] },
-      },
-      NUM_IDS,
-    )
-    expect(stale.isError).toBe(true)
-    expect(stale.output).toContain('edited by the user')
-    expect(editor.state.doc.childCount).toBe(4) // nothing deleted
-    await executeTool(
-      editor,
-      { id: 'r2', name: 'read_blocks', input: { startBlockIndex: 0, endBlockIndex: 3 } },
-      NUM_IDS,
-    )
-    const retry = await replace(editor)
-    expect(retry.isError).toBeUndefined()
-    expect(editor.state.doc.child(1).textContent).toBe('rewritten')
-  })
-
-  it("the AI's own consecutive writes do not trip the guard", async () => {
-    const editor = createEditor(fixture())
-    await read(editor)
-    expect((await replace(editor)).isError).toBeUndefined()
-    const second = await executeTool(
-      editor,
-      { id: 'w2', name: 'insert_content', input: { html: '<p>appendix</p>', afterBlockIndex: 3 } },
-      NUM_IDS,
-    )
-    expect(second.isError).toBeUndefined()
-    expect(editor.state.doc.childCount).toBe(5)
-  })
-})
-
 describe('blank-document detection', () => {
   it('an image-only document is not blank: insert_content appends instead of wiping it', async () => {
     const editor = createEditor([
@@ -514,7 +438,7 @@ describe('blank-document detection', () => {
   })
 })
 
-describe('insert_image freshness baseline', () => {
+describe('insert_image', () => {
   /** jsdom never decodes images; fake one that reports a fixed natural size */
   class FakeImage {
     onload: (() => void) | null = null
@@ -544,39 +468,6 @@ describe('insert_image freshness baseline', () => {
       globalThis.Image = savedImage
     }
   }
-
-  const replaceFirstPara = (editor: Editor) =>
-    executeTool(
-      editor,
-      {
-        id: 'w',
-        name: 'replace_blocks',
-        input: { startBlockIndex: 2, endBlockIndex: 2, html: '<p>rewritten</p>' },
-      },
-      NUM_IDS,
-    )
-
-  // the regression: settling insert_image with markDocSeen after the download
-  // baptized user edits made mid-flight, letting index writes hit shifted blocks
-  it('user edits during the download keep index-addressed writes stale', async () => {
-    const editor = createEditor(fixture())
-    await executeTool(editor, { id: 'r', name: 'get_document_context', input: {} }, NUM_IDS)
-    await withImageStubs(editor, async (release) => {
-      const pending = executeTool(
-        editor,
-        { id: 't', name: 'insert_image', input: { url: 'https://example.com/a.png' } },
-        NUM_IDS,
-      )
-      // the user types while the download is in flight
-      editor.view.dispatch(editor.state.tr.insertText('typed by user ', 2))
-      release()
-      const exec = await pending
-      expect(exec.isError).toBeUndefined()
-      const stale = await replaceFirstPara(editor)
-      expect(stale.isError).toBe(true)
-      expect(stale.output).toContain('edited by the user')
-    })
-  })
 
   it('insert_image inserts the downloaded picture at the cursor scaled to maxWidthPx, saves it as word/media and a drawing, and undoes', async () => {
     const editor = createEditor(fixture())
@@ -653,23 +544,6 @@ describe('insert_image freshness baseline', () => {
     }
     expect(fetched).toBe(0)
     expect(JSON.stringify(editor.getJSON())).toBe(before)
-  })
-
-  it('an undisturbed insert_image keeps the baseline current (no forced re-read)', async () => {
-    const editor = createEditor(fixture())
-    await executeTool(editor, { id: 'r', name: 'get_document_context', input: {} }, NUM_IDS)
-    await withImageStubs(editor, async (release) => {
-      const pending = executeTool(
-        editor,
-        { id: 't', name: 'insert_image', input: { url: 'https://example.com/a.png' } },
-        NUM_IDS,
-      )
-      release()
-      const exec = await pending
-      expect(exec.isError).toBeUndefined()
-      const write = await replaceFirstPara(editor)
-      expect(write.isError).toBeUndefined()
-    })
   })
 })
 

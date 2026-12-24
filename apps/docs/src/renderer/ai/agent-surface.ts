@@ -17,18 +17,19 @@ import type {
 } from '@gladoffice/platform'
 import {
   AgentSurfaceError,
+  changedParts,
   createAgentSurface,
   type AgentSurfaceRun,
 } from '@gladoffice/platform/agent-surface'
 import { runAttachmentId } from '@gladoffice/platform/agent-attachment'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
-import { LAYOUT_ONLY_META } from '@gladoffice/docs-core/editor/toc-refresh'
 import {
   AGENT_SYSTEM_PROMPT,
   buildDocContext,
   getSelectionScope,
   parseHtmlFragment,
+  serializeRangeToHtml,
   type AiTrack,
   type NumIds,
   type SelectionScope,
@@ -39,7 +40,6 @@ import type {
   AiDocExtras,
 } from '@gladoffice/docs-core/ai/tools'
 import { AGENT_TOOLS } from '@gladoffice/docs-core/ai/tools/agent-tools'
-import { markDocSeen } from '@gladoffice/docs-core/ai/tools/tool-helpers'
 import { hasInfoOp } from '@gladoffice/docs-core/ai/info-tool'
 import type { AiPageSetupAccess } from '@gladoffice/docs-core/ai/page-setup'
 import { buildNotesContext, type AiNotesAccess } from '@gladoffice/docs-core/ai/note-ops'
@@ -157,17 +157,7 @@ interface RunEdits {
   doc?: ProseMirrorNode
   depth?: number
   stores?: DocsStoreSnapshot
-  /** The blocks as the model last saw them (`blockTexts`): its context, a read or its own edit. */
-  seen?: string
 }
-/** Each top-level block's kind and text: what a block index addresses. */
-function blockTexts(doc: ProseMirrorNode): string {
-  const blocks: string[] = []
-  doc.forEach((node) => blocks.push(`${node.type.name}:${node.textContent}`))
-  return blocks.join('\u0001')
-}
-/** A call that addresses blocks by index (startBlockIndex, afterBlockIndex, blockIndexes…). */
-const BY_INDEX = /"\w*[bB]lockIndex(?:es)?"\s*:/
 const READS = new Set([
   'get_document_context',
   'read_blocks',
@@ -318,16 +308,24 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
   /** Only the active run needs position mapping; ended runs retain their undo data. */
   let activeEdits: RunEdits | undefined
   let ownEdit = false
-  /** The blocks the last document context showed the model. */
-  let contextSeen: string | undefined
+  /** The body and the stores as somebody's last edit left them. */
+  let body = editor.state.doc
+  let stores = options.stores?.capture()
+  const content = () => {
+    current()
+    const after = options.stores?.capture()
+    if (after && (!stores || storesChanged({ before: stores, after }))) stores = after
+    return [body, stores, source] as const
+  }
   const follow = ({ transaction, appendedTransactions = [] }: EditorEvents['transaction']) => {
     for (const tr of [transaction, ...appendedTransactions])
       if (tr.docChanged) {
         surface.forEachSelection((selection) => remap(selection, tr.mapping, tr.doc, ownEdit))
         if (activeEdits) remap(activeEdits, tr.mapping, tr.doc, ownEdit)
-        // a layout-only update (contents page numbers) is no one's edit: a run it
-        // followed is still the latest
-        if (tr.getMeta(LAYOUT_ONLY_META))
+        // contents page numbers and a large file's streamed tail are no one's edit: a run
+        // they followed is still the latest
+        if (tr.getMeta('addToHistory') !== false) body = tr.doc
+        else
           for (const edits of runs.values())
             if (edits.doc && (edits.doc === tr.before || edits.doc.eq(tr.before)))
               edits.doc = tr.doc
@@ -342,6 +340,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       releaseStores()
       editor.off('transaction', follow)
       editor = next
+      body = editor.state.doc
       generation = nextGeneration
       source++
       runs.clear()
@@ -469,7 +468,6 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         ...(start.ranges ? { ranges: start.ranges.map((range) => ({ ...range })) } : {}),
         events: 0,
         undoSteps: 0,
-        ...(contextSeen === undefined ? {} : { seen: contextSeen }),
       }
       runs.set(run.id, edits)
     }
@@ -536,7 +534,6 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         available.notes,
       )
       gate()
-      edits.seen = blockTexts(editor.state.doc)
       return { ...execution, mutated: false }
     }
     if (!editable()) throw new AgentSurfaceError('forbidden', 'The document is read-only.')
@@ -578,25 +575,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       if (!execution) throw new AgentSurfaceError('stale', 'The run was stopped.')
       return { ...execution, mutated: false }
     }
-    // The user typed or inserted blocks since the model last saw them: an index may now
-    // name another paragraph, or the edit would overwrite the user's words.
-    if (
-      edits.seen !== undefined &&
-      BY_INDEX.test(JSON.stringify(call.input)) &&
-      blockTexts(editor.state.doc) !== edits.seen
-    )
-      throw new AgentSurfaceError(
-        'stale',
-        'The document changed since you last read it (the user edited it during the run), so block indexes may point elsewhere. Nothing was changed; read the blocks again (read_blocks or find_text), then edit.',
-      )
-    /** the document the block indexes were checked against */
-    const checked = editor.state.doc
     const picture = call.name === 'insert_picture' || call.name === 'replace_picture'
-    // and the document's edits outside its body (page setup, notes…): a picture call waits
-    // for a download, so it is checked against both (review r8)
-    const indexed = BY_INDEX.test(JSON.stringify(call.input))
-    const storesChecked =
-      indexed && (picture || call.name === 'set_watermark') ? options.stores?.capture() : undefined
     // a library picture or SVG asset in place of an attachment (agent-editors.md)
     const source = picture ? pictureSource(call.name, call.input) : 'url'
     if (typeof source === 'object') throw new AgentSurfaceError('invalid', source.error)
@@ -639,20 +618,6 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         throw new AgentSurfaceError('invalid', 'The attachment is not a supported image.')
       call = { ...call, input: { ...call.input, [imageField]: resolved.dataUrl } }
     }
-    // an index named before a download (library picture, attachment) still names the same
-    // block only when the document did not change meanwhile (review r6)
-    if (
-      indexed &&
-      // any change at all, pictures swapped included (their texts are empty; review r7)
-      ((editor.state.doc !== checked && !editor.state.doc.eq(checked)) ||
-        // page setup, notes, styles… changed meanwhile (review r8)
-        (!!storesChecked &&
-          storesChanged({ before: storesChecked, after: options.stores!.capture() })))
-    )
-      throw new AgentSurfaceError(
-        'stale',
-        'The document changed while the picture loaded, so block indexes may point elsewhere. Nothing was changed; read the blocks again, then edit.',
-      )
     const before = editor.state.doc
     // Canonical schema/tool execution on a detached editor: failed or late
     // asynchronous preparation never touches the user's document or history.
@@ -669,7 +634,6 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       stage.on('transaction', ({ transaction, appendedTransactions = [] }) => {
         for (const tr of [transaction, ...appendedTransactions]) steps.push(...tr.steps)
       })
-      markDocSeen(stage)
       const prepared = options.stores?.prepare(stage)
       const access = prepared?.accesses ?? options.getReads?.() ?? {}
       const track = options.getTrack?.()
@@ -714,22 +678,15 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       gate()
       if (!execution) throw new AgentSurfaceError('stale', 'The run was stopped.')
       if (!editable()) throw new AgentSurfaceError('forbidden', 'The document is read-only.')
-      // Steps were prepared against `before`: a manual change meanwhile refuses the call.
-      if (
-        !editor.state.doc.eq(before) ||
-        (prepared && !equalStoreValue(options.stores!.capture(), prepared.before))
-      )
-        throw new AgentSurfaceError(
-          'stale',
-          'The document changed while the tool ran. Nothing was changed; read it again.',
-        )
+      // Steps were prepared against `before`; what the gate lets pass moves no position
+      run.check()
       const storePatch = prepared ? { before: prepared.before, after: prepared.after() } : undefined
       const externalChanged = !!storePatch && storesChanged(storePatch)
       // Detached and live schemas have different NodeType identities. Rebuild
       // staged steps against the live schema before deciding whether content changed.
       const tr = editor.state.tr.setMeta(TRACK_IGNORE, true)
       for (const step of steps) tr.step(Step.fromJSON(editor.schema, step.toJSON()))
-      const bodyChanged = !before.eq(tr.doc)
+      const bodyChanged = !editor.state.doc.eq(tr.doc)
       if (execution.isError || (!bodyChanged && !externalChanged))
         return { ...execution, mutated: false }
       if (edits.ranges) {
@@ -772,7 +729,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       // The run's scope grows over text this edit inserts at its edges.
       ownEdit = true
       try {
-        editor.view.dispatch(tr)
+        run.commit(() => editor.view.dispatch(tr))
       } finally {
         ownEdit = false
       }
@@ -784,7 +741,6 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       )
         edits.scope = getSelectionScope(stage)
       edits.doc = editor.state.doc
-      edits.seen = blockTexts(editor.state.doc)
       const depth = undoDepth(editor.state)
       // A new event can lower the depth when ProseMirror prunes older events.
       if (!joins || depth !== edits.depth) edits.undoSteps++
@@ -801,6 +757,15 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     systemPrompt: () => SYSTEM_PROMPT + (options.openNew ? NEW_FILES : NO_NEW_FILES),
     tools,
     editable,
+    now: content,
+    changes([before, ...rest], [now, ...restNow]) {
+      if (rest.some((part, i) => part !== restNow[i])) return ''
+      const blocks = (now as ProseMirrorNode).children
+      return changedParts((before as ProseMirrorNode).children, blocks, (block) => {
+        const index = blocks.indexOf(block)
+        return index < 0 ? block.textContent : serializeRangeToHtml(editor, index, index)
+      })
+    },
     selection: () => {
       const now = current()
       return editor.state.selection.empty ? null : { source: now, scope: getSelectionScope(editor) }
@@ -813,7 +778,6 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     },
     document(captured) {
       const { scope, batch } = live(captured)
-      contextSeen = blockTexts(editor.state.doc)
       const available = reads()
       return [
         batch?.context ?? '',

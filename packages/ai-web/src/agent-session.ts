@@ -581,7 +581,8 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                   configuration && (pictures ? configuration : visionSibling(configuration))
                 const review = reviews
                   ? createDocumentReview({
-                      execute: (call, signal) => runSkill.executeTool(call, signal),
+                      execute: (call, signal) =>
+                        runSkill.executeTool({ ...call, turn: 'app' }, signal),
                       pictures,
                       // the user's words in this conversation (docs/spec/ai.md, Design review)
                       brief: () =>

@@ -330,16 +330,19 @@ export function createSheetsAgentSurface(
                   return { ok: false, reason: (error as Error).message }
                 }
                 assertCurrent()
-                run.assertPlaces()
                 const ctx = context()
-                const outcome = await applyChangePlan(plan, ctx, {
-                  images,
-                  agentGuard: { assertCurrent },
-                  verifyBeforeApply: () =>
-                    planStillMatches(plan, lazyWorkbookCellReader(ctx.workbook))
-                      ? null
-                      : { ok: false, reason: 'The workbook cells changed after planning.' },
-                })
+                const outcome = await run.commit(() =>
+                  applyChangePlan(plan, ctx, {
+                    images,
+                    agentGuard: { assertCurrent },
+                    verifyBeforeApply() {
+                      run.check()
+                      return planStillMatches(plan, lazyWorkbookCellReader(ctx.workbook))
+                        ? null
+                        : { ok: false, reason: 'The workbook cells changed after planning.' }
+                    },
+                  }),
+                )
                 ctx.setPendingEdits(journalSize(ctx.state.editJournal))
                 return outcome
               }),
@@ -423,14 +426,23 @@ export function createSheetsAgentSurface(
     const before = edits.items.length
     let failure: unknown
     const result = await recorded(edits, () =>
-      mergeAttachedWorkbooks(
-        { runtime: ctx.runtime, lazyWorkbookRef: ctx.lazyWorkbookRef, setMessage: ctx.setMessage },
-        // The structure lock is checked first, so nothing is read when locked.
-        async () => options.openForMerge!(await load()),
-      ).catch((error: unknown) => {
-        failure = error
-        return undefined
-      }),
+      run
+        .commit(() =>
+          mergeAttachedWorkbooks(
+            {
+              runtime: ctx.runtime,
+              lazyWorkbookRef: ctx.lazyWorkbookRef,
+              setMessage: ctx.setMessage,
+              ready: run.check,
+            },
+            // The structure lock is checked first, so nothing is read when locked.
+            async () => options.openForMerge!(await load()),
+          ),
+        )
+        .catch((error: unknown) => {
+          failure = error
+          return undefined
+        }),
     )
     ctx.setPendingEdits(journalSize(ctx.state.editJournal))
     const mutated = edits.items.length > before
@@ -502,16 +514,9 @@ export function createSheetsAgentSurface(
     systemPrompt: () => (merging() && editable() ? `${PROMPT}\n\n${MERGE_PROMPT}` : PROMPT),
     tools,
     editable,
-    // any step of the person's: a row moves the addresses, a value may stand where the AI writes
-    places: {
-      now() {
-        const ctx = options.executorContext()
-        return ctx ? undoStack(ctx).at(-1) : undefined
-      },
-      used: (call) => call.name === 'propose_operations',
-      shown: /^(get_workbook_context|read_\w+|find_cells)$/,
-      words: 'cell addresses',
-      read: 'read_range',
+    now() {
+      const ctx = options.executorContext()
+      return [ctx?.state, ctx && undoStack(ctx).at(-1)]
     },
     selection: options.selection,
     summarize: (selection) => `${selection.sheetId}!${selection.a1}`,

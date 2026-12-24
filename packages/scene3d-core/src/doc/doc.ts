@@ -392,9 +392,9 @@ export class SceneDoc {
     return run
   }
 
-  private async applyNow(ops: SceneOp[], label: string | undefined, options: ApplyOptions) {
+  private async applyNow(ops: SceneOp[], label?: string, { autoKey, ready }: ApplyOptions = {}) {
+    ready?.()
     if (!Array.isArray(ops)) throw new SceneOpError(0, '', 'operations must be a list')
-    const autoKey = options.autoKey
     if (autoKey !== undefined && (typeof autoKey !== 'number' || !Number.isFinite(autoKey)))
       throw new SceneOpError(0, '', 'autoKey must be the playhead time in seconds')
     const ran: Ran[] = []

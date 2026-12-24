@@ -16,7 +16,7 @@ import {
   type FloatSpec,
 } from '../floating-ops'
 import type { AiDocExtras, ToolExecution } from '../tools'
-import { fail, markDocSeen, editedExternally, STALE_DOC_ERROR, imageSizeOf } from './tool-helpers'
+import { fail, imageSizeOf } from './tool-helpers'
 
 /** Async tools: insert a web image or picture. */
 export async function executeAsyncTool(
@@ -223,11 +223,9 @@ async function insertPicture(
       if ('error' in built) return fail(summary, built.error)
     }
   }
-  if (editedExternally(editor)) return fail(summary, STALE_DOC_ERROR)
   const pos = insertPosition(editor, call.input.afterBlockIndex)
   if ('error' in pos) return fail(summary, pos.error)
   editor.chain().insertContentAt(pos.pos, built.node).run()
-  markDocSeen(editor)
   return {
     output: `Inserted the ${float ? 'floating ' : ''}picture (${built.widthPx}x${built.heightPx}px) after block ${at.after}.`,
     mutated: true,
@@ -281,20 +279,18 @@ async function cropPicture(
   )
 }
 
-/** Install new picture attrs after asynchronous preparation, unless the document moved on. */
+/** Install new picture attrs after asynchronous preparation. */
 function writePicture(
   editor: Editor,
   call: AgentToolCall,
   summary: string,
   attrsOf: (attrs: Record<string, unknown>) => Record<string, unknown>,
 ): ToolExecution {
-  if (editedExternally(editor)) return fail(summary, STALE_DOC_ERROR)
   const { blockIndex, pictureIndex } = call.input
   const target = pictureBlock(editor.state.doc, blockIndex, pictureIndex)
   if ('error' in target) return fail(summary, target.error)
   const attrs = attrsOf(target.attrs)
   editor.view.dispatch(setPictureAttrs(editor.state.tr, target.pos, target.node, attrs))
-  markDocSeen(editor)
   return {
     output: `Updated the picture in block ${blockIndex} (now ${attrs.imageWidthPx}x${attrs.imageHeightPx}px).`,
     mutated: true,
@@ -340,10 +336,6 @@ async function insertImageFromUrl(
         return fail(labels.failLabel, 'stopped by the user; the image was not inserted')
     }
     const dataUrl = `data:${picture.mime};base64,${picture.base64}`
-    // The download can take long: user edits made meanwhile must keep the
-    // freshness baseline stale, so only our own insertion may mark the doc
-    // seen. Checked right before the write — there is no async gap after.
-    const userEditedDuringFetch = editedExternally(editor)
     editor
       .chain()
       .focus()
@@ -360,7 +352,6 @@ async function insertImageFromUrl(
         },
       })
       .run()
-    if (!userEditedDuringFetch) markDocSeen(editor)
     return {
       output: `Inserted the image (${w}×${h}px).`,
       mutated: true,

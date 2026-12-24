@@ -39,6 +39,8 @@ export interface ApplyOptions {
   library?: ModelLibrary
   /** the undo step's label */
   label?: string
+  /** asked right before the batch runs, after every wait: a throw stops it */
+  ready?(): void
 }
 
 export type ApplyResult =
@@ -182,7 +184,7 @@ export async function applyOps(
     }
   const before = ids(doc.describe())
   try {
-    await doc.apply(await prepare(doc, ops, options), options.label)
+    await doc.apply(await prepare(doc, ops, options), options.label, options)
   } catch (error) {
     if (error instanceof Rejected) return { applied: false, failure: error.failure }
     if (!(error instanceof SceneOpError)) throw error

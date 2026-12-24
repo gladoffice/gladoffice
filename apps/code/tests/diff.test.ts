@@ -241,6 +241,7 @@ describe('Code & Text compare', () => {
       if (!reply.ok) throw new Error(reply.message)
       return reply.value
     }
+    await agent.inspect({})
     value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
     const result = value(
       await agent.execute({ runId: 'r', call: { id: 'c', name: 'text_diff', input: {} } }),

@@ -367,6 +367,7 @@ describe('changeCase', () => {
   it('a partial selection changes only the selected characters', async () => {
     const f = fixture([paragraph('keep this lower')])
     f.editor.commands.setTextSelection({ from: 6, to: 10 })
+    await f.adapter.surface.inspect({})
     value(
       await f.adapter.surface.beginRun({
         runId: 'sel',

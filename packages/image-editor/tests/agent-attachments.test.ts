@@ -68,6 +68,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe('the Image tab and attached pictures', () => {
   it('insertPicture adds an attached picture as a layer', async () => {
     const { doc, surface, apply } = open()
+    await surface.inspect({})
     expect((await surface.beginRun({ runId: 'r', attachmentIds: ['a', 'b'] })).ok).toBe(true)
     const done = await apply([{ op: 'insertPicture', name: 'attachment:0' }])
     expect(done.isError, done.output).toBeFalsy()
@@ -86,6 +87,7 @@ describe('the Image tab and attached pictures', () => {
 
   it('insertPicture refuses an attachment that is not a picture', async () => {
     const { doc, surface, apply } = open()
+    await surface.inspect({})
     expect((await surface.beginRun({ runId: 'r', attachmentIds: ['a', 'b'] })).ok).toBe(true)
     const fake = await apply([{ op: 'insertPicture', name: 'attachment:1' }])
     expect(fake.isError).toBe(true)
@@ -99,6 +101,7 @@ describe('the Image tab and attached pictures', () => {
 
   it('a Stop while an attached picture decodes adds nothing', async () => {
     const { doc, surface } = open()
+    await surface.inspect({})
     expect((await surface.beginRun({ runId: 'r', attachmentIds: ['a'] })).ok).toBe(true)
     decoded.during = () => surface.abortRun()
     const reply = await surface.execute({

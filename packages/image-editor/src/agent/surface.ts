@@ -223,10 +223,8 @@ export function createPictureAgentSurface(
     const selection = doc.selection
     let result: Awaited<ReturnType<typeof applyImageOps>>
     try {
-      run.signal.throwIfAborted()
       const late = await lateTexts(host.lang?.() ?? 'en')
-      run.signal.throwIfAborted()
-      result = await applyImageOps(doc, ops, { ...env(run), late })
+      result = await run.commit(() => applyImageOps(doc, ops, { ...env(run), late }))
     } finally {
       host.busy?.(false)
     }
@@ -295,6 +293,7 @@ export function createPictureAgentSurface(
     domain: 'image',
     systemPrompt: () => PICTURE_SYSTEM_PROMPT,
     tools: () => pictureTools(),
+    now: () => [host.doc(), host.doc().history.revision],
     selection: () => {
       const doc = host.doc()
       return doc.selection ? bounds(doc.selection, doc.width, doc.height) : null

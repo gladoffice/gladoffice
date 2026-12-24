@@ -116,19 +116,15 @@ describe('surface-backed agent skill', () => {
         { tool: tool('read'), effect: 'read' },
         { tool: tool('edit'), effect: 'edit' },
       ],
-      places: {
-        now: () => lines,
-        used: () => true,
-        shown: /^read$/,
-        words: 'line numbers',
-        read: 'read',
-      },
+      now: () => [lines],
       selection: () => null,
       summarize: () => '',
       document: () => lines.join('\n'),
-      execute(call) {
+      execute(call, run) {
         if (call.name === 'read') return { output: lines.join('\n'), summary: 'Read' }
-        lines = lines.map((line, at) => (at === call.input.line ? 'TWO' : line))
+        run.commit(() => {
+          lines = lines.map((line, at) => (at === call.input.line ? 'TWO' : line))
+        })
         return { output: 'ok', summary: 'Edited', mutated: true }
       },
       undoRun: () => 'gone',
@@ -147,7 +143,7 @@ describe('surface-backed agent skill', () => {
           if (results.length === 1) {
             lines = ['MINE', ...lines]
             call('edit', { line: 1 })
-          } else if (last.includes('read it again (read)')) call('read')
+          } else if (last.includes('Read the document again')) call('read')
           else if (last.includes('MINE')) call('edit', { line: 2 })
           else cb.onDelta('Done.')
           cb.onDone()
