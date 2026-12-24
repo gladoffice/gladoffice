@@ -1,0 +1,178 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/editors/spreadsheet-screen.md, A new PivotTable: slicers, Edit PivotTable and
+// Refresh on one made since the file was opened, before and after a save.
+import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
+import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { PivotFieldPicker, SlicerUiState } from '../src/renderer/panel-models'
+import {
+  handleCreateSlicer,
+  handleEditPivotApply,
+  handleOpenSlicerPicker,
+  handleRefreshPivot,
+  handleSlicerToggle,
+  pivotEditInitial,
+  type PivotActionContext,
+} from '../src/renderer/pivot-actions'
+import { editWorkbook, madeWorkbook } from './helpers/edit-workbook'
+import { InProcessWorker } from './helpers/in-process-worker'
+import { settle } from './ribbon-ops-harness'
+
+const client = new XlsxWorkerClient({
+  workerFactory: () => new InProcessWorker() as unknown as Worker,
+  timeoutMs: 60_000,
+})
+afterAll(() => client.dispose())
+let f: Awaited<ReturnType<typeof editWorkbook>>
+afterEach(() => f.dispose())
+
+let slicers: readonly SlicerUiState[]
+let messages: string[]
+let pickers: PivotFieldPicker[]
+let ctx: PivotActionContext
+
+/** Sum of Sales by Region, made at F1 of the sheet that holds its source, A1:C5. */
+beforeEach(async () => {
+  f = await editWorkbook(client, madeWorkbook())
+  ;[slicers, messages, pickers] = [[], [], []]
+  ctx = {
+    univerRef: f.refs.univerRef,
+    lazyWorkbookRef: f.refs.lazyWorkbookRef,
+    pivotEditContextRef: { current: null },
+    get slicers() {
+      return slicers
+    },
+    setSlicers: (update) => void (slicers = update(slicers)),
+    timelines: [],
+    setTimelines: () => {},
+    openFieldPicker: (_kind, picker) => void pickers.push(picker),
+    setMessage: (message) => void messages.push(message),
+    setPendingEdits: () => {},
+  }
+  f.worksheet.getRange('A1:C5').setValues([
+    ['Region', 'Rep', 'Sales'],
+    ['East', 'Ann', 1],
+    ['East', 'Bob', 2],
+    ['West', 'Ann', 4],
+    ['West', 'Cy', 8],
+  ])
+  await f.runOps([
+    {
+      op: 'add_pivot',
+      sheetId: 'data',
+      sourceRange: 'A1:C5',
+      targetCell: 'F1',
+      rowFields: ['Region'],
+      values: [{ field: 'Sales', agg: 'sum' }],
+    },
+  ])
+  await settle()
+  expect(cells('F1:G4').at(-1)?.[1]).toBe(15)
+})
+const cells = (a1: string) => f.worksheet.getRange(a1).getValues()
+const slicer = () => {
+  handleOpenSlicerPicker(ctx)
+  expect(messages.at(-1) ?? '', 'the picker opens').toBe('')
+  expect(handleCreateSlicer(ctx, pickers.at(-1)!, pickers.at(-1)!.fields[0]!.field)).toBeNull()
+  return slicers.at(-1)!
+}
+/** the file's pivots as a reader finds them: area, source, and the members shown per row field */
+async function saved() {
+  const { parts } = await f.saved()
+  return Object.keys(parts)
+    .filter((name) => /^xl\/pivotTables\/[^/]+\.xml$/.test(name))
+    .map((name) => {
+      const cache = /pivotCacheDefinition\d+\.xml/.exec(
+        parts[name.replace('pivotTables/', 'pivotTables/_rels/') + '.rels']!,
+      )![0]
+      const pivot = parsePivotDefinition(parts[name]!, parts[`xl/pivotCache/${cache}`]!)
+      return {
+        at: pivot.outputRef,
+        source: `${pivot.sourceSheet}!${pivot.sourceRef}`,
+        rows: pivot.rowFields.map((field) =>
+          pivot.fieldItems[field]!.filter((item) => item.x !== null && !item.hidden).map(
+            (item) => pivot.fields[field]!.sharedItems[item.x!],
+          ),
+        ),
+      }
+    })
+}
+
+describe.each([
+  ['before a save', false],
+  ['after a save', true],
+])('%s', (_when, first) => {
+  beforeEach(async () => {
+    if (first) await f.saved()
+    f.select('F2')
+    messages.length = 0
+  })
+
+  it('a slicer on a new PivotTable filters it, on screen and in the file', async () => {
+    const { id, members } = slicer()
+    expect(members.map(({ label }) => label)).toEqual(['East', 'West'])
+    handleSlicerToggle(ctx, id, members[0]!.member)
+    expect(cells('F2:G4').map((row) => row[1] ?? null)).toEqual([12, 12, null])
+    expect(await saved()).toEqual([{ at: 'F1:G3', source: 'Data!A1:C5', rows: [['West']] }])
+  })
+
+  it('Edit PivotTable lays a new PivotTable out anew, and the file has it once', async () => {
+    const seed = pivotEditInitial(ctx)
+    expect(seed?.initial, messages.join()).toMatchObject({ rowFieldIndices: [0], targetCell: 'F1' })
+    expect(
+      handleEditPivotApply(ctx, {
+        sourceRange: seed!.sourceRange,
+        rowFieldIndices: [1],
+        colFieldIndices: [],
+        groupings: [],
+        labelFilters: [],
+        valueFilters: [],
+        values: [{ fieldIndex: 2, agg: 'max' }],
+        targetCell: 'F1',
+      } as never),
+    ).toBeNull()
+    expect(cells('F2:G5').map((row) => row[1])).toEqual([4, 2, 8, 8])
+    expect(await saved()).toEqual([
+      { at: 'F1:G5', source: 'Data!A1:C5', rows: [['Ann', 'Bob', 'Cy']] },
+    ])
+  })
+
+  it('Refresh of a new PivotTable takes a region its source has since', async () => {
+    f.worksheet.getRange('A5:C5').setValues([['North', 'Cy', 8]])
+    expect(handleRefreshPivot(ctx)).toBeNull()
+    expect(cells('F2:G5')).toEqual([
+      ['East', 3],
+      ['West', 4],
+      ['North', 8],
+      [expect.any(String), 15],
+    ])
+    expect(await saved()).toEqual([
+      { at: 'F1:G5', source: 'Data!A1:C5', rows: [['East', 'West', 'North']] },
+    ])
+  })
+
+  it('Undo takes the slicer back, then the PivotTable, which no command finds any more', async () => {
+    const { id, members } = slicer()
+    handleSlicerToggle(ctx, id, members[0]!.member)
+    await settle()
+    await f.command('univer.command.undo')
+    expect(await saved()).toEqual([{ at: 'F1:G4', source: 'Data!A1:C5', rows: [['East', 'West']] }])
+    await f.command('univer.command.undo')
+    expect(await saved()).toEqual([])
+    expect(pivotEditInitial(ctx)).toBeNull()
+    await f.command('univer.command.redo')
+    expect(pivotEditInitial(ctx)).not.toBeNull()
+  })
+
+  it('a slicer follows a new PivotTable that an inserted row moved', async () => {
+    const { id, members } = slicer()
+    expect(await f.runOps([{ op: 'insert_rows', sheetId: 'data', row: 1, count: 1 }])).not.toBe(
+      false,
+    )
+    await settle()
+    expect(cells('F5:G5')[0]![1], messages.join()).toBe(15)
+    handleSlicerToggle(ctx, id, members[0]!.member)
+    expect(cells('F3:G5').map((row) => row[1] ?? null)).toEqual([12, 12, null])
+    expect(await saved()).toEqual([{ at: 'F2:G4', source: 'Data!A2:C6', rows: [['West']] }])
+  })
+})
