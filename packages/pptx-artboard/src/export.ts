@@ -143,7 +143,7 @@ async function picture(
   if (geometry)
     added.anchor.originalXml = added.anchor.originalXml.replace(
       /<a:prstGeom\b[^>]*\/>|<a:prstGeom\b[\s\S]*?<\/a:prstGeom>/,
-      geometry,
+      () => geometry,
     )
   // its border, along that outline
   const border = el.borderWidth && el.borderColor ? hexColor(el.borderColor) : null

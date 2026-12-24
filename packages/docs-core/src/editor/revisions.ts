@@ -32,6 +32,7 @@ import {
   PARAGRAPH_STRUCTURE_FIELDS,
   paragraphPropertiesChanged,
   paragraphSnapshot,
+  type RevisionRange,
   stripTrackMarker,
   TEXT_STYLE_FIELDS,
   TRACK_IGNORE,
@@ -47,28 +48,12 @@ import {
   splitsAndJoins,
 } from './tracked-splits'
 
-export interface RevisionRange {
-  from: number
-  to: number
-  kind:
-    | 'ins'
-    | 'del'
-    | 'both'
-    | 'pPrChange'
-    | 'moveFrom'
-    | 'moveTo'
-    | 'rPrChange'
-    | 'rowIns'
-    | 'rowDel'
-    | 'cellIns'
-    | 'cellDel'
-    | 'blockIns'
-    | 'blockDel'
-  author: string
-  date?: string
-}
-
-export { PARAGRAPH_FORMAT_FIELDS, TEXT_STYLE_FIELDS, TRACK_IGNORE } from './revision-fields'
+export {
+  PARAGRAPH_FORMAT_FIELDS,
+  TEXT_STYLE_FIELDS,
+  TRACK_IGNORE,
+  type RevisionRange,
+} from './revision-fields'
 
 /** contiguous revision ranges in document order (adjacent same-kind ranges merged) */
 export function collectRevisions(doc: PmNode): RevisionRange[] {
