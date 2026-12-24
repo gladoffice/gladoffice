@@ -51,7 +51,7 @@
     get muted() {
       return silent
     },
-    join: (id, player) => clips?.join(id, player),
+    join: (id, player) => clips?.join(id, player, silent),
   })
   /** the silent window's timeline commands no clip: its copies follow the other window's */
   const timeline = () => {
